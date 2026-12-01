@@ -1,0 +1,178 @@
+# Research goals for the team, written 2026-12-01 from the open questions for Adrian, Ian and Hunter.
+# We are starting cold, so each goal says what to find, why it matters, and what "done" looks like.
+# The Discord bot loads this file with /goal import. Edit goals in Discord after that, not here.
+#
+# Already decided (not goals): six-wheel rocker-bogie, all six driven (D-001); motor cost spread across teams.
+# Answered: no chassis CAD exists yet.
+
+goals:
+
+  # ---------------------------------------------------------------- Mechanical (Adrian)
+  - id: RG-A1
+    team: Mechanical
+    owner: Adrian
+    title: Rocker-bogie geometry from first principles
+    why: No chassis CAD exists. The sim uses guessed link lengths and pivot positions.
+    find:
+      - How rocker and bogie lengths, pivot heights and wheelbase are chosen in published rocker-bogie designs (NASA MER, JPL Open Source Rover, papers)
+      - The rule that gives equal load on all six wheels and how pivot height affects tipping on slopes
+      - Bar differential vs gear differential, pros and cons for a 30 kg cart, and which is easier to build with 2020 extrusion
+    done_when: A one-page sketch with numbers (wheelbase, rocker and bogie lengths, both pivot positions, differential type) and the source for each choice, posted in the goal thread
+    sources:
+      - https://ntrs.nasa.gov/api/citations/20040084284/downloads/20040084284.pdf
+      - https://open-source-rover.readthedocs.io/en/latest/mechanical/index.html
+      - https://doi.org/10.1016/j.matpr.2022.02.243
+    due: 2026-12-12
+
+  - id: RG-A2
+    team: Mechanical
+    owner: Adrian
+    title: Size targets benchmarked against real delivery robots
+    why: The envelope (680 x 560 x 550 mm), 150 mm wheels, 30 kg and the 400 x 340 x 300 mm bay are unconfirmed.
+    find:
+      - Dimensions, mass, wheel size and cargo volume of Starship, Kiwibot, Serve and Coco robots
+      - The width of the narrowest point on the SULB to Calumet Hall path and of campus doors (ties to RG-R1)
+      - What fits in the bay: a standard food delivery bag, a pizza box, a binder or textbook stack
+    done_when: A table of 4+ robots with sources, plus a yes/no or new number for each of our four targets
+    sources:
+      - https://www.starship.xyz/our-robots/
+    due: 2026-12-12
+
+  - id: RG-A3
+    team: Mechanical
+    owner: Adrian
+    title: Wheel axle support so the motor shaft carries no load
+    why: Pololu rates the 37D output shaft at roughly 1-1.5 kgf of side load; each wheel carries about 5 kgf.
+    find:
+      - How other builds support a wheel on bearings and couple it to a gearmotor (flexible coupler, dog drive, hex hub)
+      - Bearing type and size for a 6 mm or 8 mm axle in an extrusion frame, with part numbers and prices
+      - Who owns this design (Mechanical or Mechatronics); agree with Ian and Hunter
+    done_when: One axle-module concept (sketch or CAD) with a parts list and price for 6 sets
+    sources:
+      - https://www.pololu.com/product/4693/faqs
+    due: 2026-12-19
+
+  - id: RG-A4
+    team: Mechanical
+    owner: Adrian
+    title: Shell panels printable on PNW Bambu printers
+    why: The drone-style shell must split into ASA panels that fit the printers we can actually use.
+    find:
+      - Which Bambu models PNW has, bed size, whether they are enclosed, and how we book them
+      - ASA print settings that avoid warping on large flat panels; wall thickness and ribbing guidance
+      - How panels join (overlap seams, heat-set inserts, T-nuts into extrusion) and seal against rain
+    done_when: Printer list + bed size, and a test panel (about 200 x 200 mm) printed in ASA with a photo
+    due: 2026-12-19
+
+  - id: RG-A5
+    team: Mechanical
+    owner: Adrian
+    title: Settle the Mechanical budget figure
+    why: The workbook says $500 for Mechanical, the one-pager says $1,000. The sheet is $98 over even at $1,000 if it carries the 50 Ah battery.
+    find:
+      - The real grant amount from the award letter
+      - Which lines move if the battery moves to Electrical (see RG-E1)
+    done_when: Workbook updated with the correct grant and a positive "remaining" line
+    due: 2026-12-08
+
+  # ---------------------------------------------------------------- Drivetrain (Ian, Hunter)
+  - id: RG-D1
+    team: Mechatronics
+    owner: Ian
+    title: Drive wheel and hub for 150 mm, flat-free
+    why: The budget has pneumatic 6-8 in casters at $15. The sim assumes 150 mm. Ian already doubts pneumatics.
+    find:
+      - 3+ candidate wheels around 150 mm (solid rubber, foam-filled, TPU) that mount to a 6 mm shaft or a hub/axle from RG-A3
+      - Weight, tread, load rating, price, shipping time
+      - What a 150 mm vs 200 mm wheel does to top speed and climbing with the 50:1 motor
+    done_when: A short comparison table and a pick, with links and the total for 6 + 1 spare
+    due: 2026-12-12
+
+  - id: RG-D2
+    team: Mechatronics
+    owner: Hunter
+    title: Motor control wiring for six motors
+    why: One RoboClaw 2x30A has two channels. With six motors it runs three in parallel per side and closes the loop on one encoder per side.
+    find:
+      - What RoboClaw's docs say about motors in parallel on one channel, and the current headroom (3 A stall each)
+      - Whether reading the other four encoders on the Teensy 4.1 is practical, and what other builds do (the JPL rover uses three controllers)
+      - Cost and wiring of 2 RoboClaws vs 3 smaller ones vs 1 RoboClaw + Teensy
+    done_when: A recommended wiring diagram (photo of a hand sketch is fine) and its cost
+    sources:
+      - https://open-source-rover.readthedocs.io/en/latest/parts_list/extra_parts.html
+    due: 2026-12-12
+
+  - id: RG-D3
+    team: Mechatronics
+    owner: Ian
+    title: Gear ratio check for ramps and lips
+    why: In simulation, the 50:1 motor at its continuous rating climbs about 30 mm lips and the 1:12 ramp at about 0.55 m/s.
+    find:
+      - Pololu's 37D torque-speed curves for 30:1, 50:1 and 70:1 at 24 V
+      - Thrust per wheel and top speed for each on a 150 mm wheel with a 30 kg cart
+      - Whether 50:1 still makes sense, given the sim result
+    done_when: A table of the three ratios with thrust, speed and current, plus a keep/change call
+    sources:
+      - https://www.pololu.com/category/116/37d-metal-gearmotors
+    due: 2026-12-12
+
+  - id: RG-D4
+    team: Mechatronics
+    owner: Hunter
+    title: Regenerative energy and braking on a downhill
+    why: Ian flagged that the RoboClaw must handle regenerated energy. Coming down a ramp, the motors push current back into the battery.
+    find:
+      - How the RoboClaw handles regen (voltage clamp, recommended diodes or shunt) per its manual
+      - Whether the LiFePO4 BMS accepts charge current from regen, and what happens when it is full
+      - What the E-stop contactor does to regen when it opens
+    done_when: A paragraph and a parts list (if any) agreed with the Electrical team
+    due: 2026-12-19
+
+  - id: RG-D5
+    team: Mechatronics
+    owner: Ian
+    title: The ROS interface between motor control and the rest
+    why: The sim already uses /cmd_vel in and /odom out. The real Teensy must match so code moves from sim to robot unchanged.
+    find:
+      - How micro-ROS on a Teensy 4.1 publishes odometry and subscribes to velocity (examples, rates)
+      - Which messages and frames we use (geometry_msgs/Twist on /cmd_vel, nav_msgs/Odometry on /odom, frame ids odom and base_link)
+      - Where the PID vs lead-compensator comparison from your proposal plugs in, and what you need from the sim to test it
+    done_when: A one-page interface spec (topics, types, units, rates, frames) both teams sign off
+    due: 2026-12-19
+
+  - id: RG-D6
+    team: Mechatronics
+    owner: Hunter
+    title: Springs line and the order date
+    why: The rocker-bogie has no springs, but your vibration study may still want sprung sensor mounts.
+    find:
+      - Whether the $80 springs/shocks line is still needed for the sensor-mount study
+      - Lead times for motors, brackets, wheels and RoboClaw from Pololu
+    done_when: Updated drivetrain order list with the date it goes in
+    due: 2026-12-08
+
+  # ---------------------------------------------------------------- Electrical
+  - id: RG-E1
+    team: Electrical
+    owner: Electrical team
+    title: Battery choice, 20 Ah vs 50 Ah
+    why: Two batteries are budgeted (20 Ah on Electrical, 50 Ah on Mechanical); only one gets bought. The 50 Ah adds about 6 kg and cuts the ramp thrust margin from 34% to 11%.
+    find:
+      - Real power draw of the Jetson Orin Nano Super, sensors and an LTE router (datasheets), to replace the 80 W estimate
+      - Quotes for a 24 V 20 Ah LiFePO4 with a low-temperature charge cutoff, from 2 vendors
+      - Max discharge current needed for 6 motors at stall (18 A) vs the BMS rating
+    done_when: A pick with the quote, weight and dimensions, agreed with Adrian
+    due: 2026-12-12
+
+  # ---------------------------------------------------------------- Route (CS team)
+  - id: RG-R1
+    team: CS
+    owner: Jih, Justin, Andre
+    title: Survey the SULB to Calumet Hall route
+    why: Public PNW sources say nothing about curbs or ramps on this path. The sim world and the 30 mm lip limit depend on it.
+    find:
+      - A phone GPS track of the walk, with photos of every surface change, lip, drain and driveway crossing
+      - Height of any curb or lip (tape measure), the narrowest width, and ramp slopes (phone level app)
+      - Where a delivery starts and ends (outside or inside the door), and lighting at dusk
+    done_when: Photos + GPS track + a list of measured features posted in the goal thread
+    due: 2026-12-10

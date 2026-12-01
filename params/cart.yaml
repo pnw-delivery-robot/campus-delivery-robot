@@ -1,0 +1,89 @@
+# Single source of truth for the cart.
+# The Gazebo model, the drawings and (later) the build123d CAD are all generated from this file.
+# Units: metres, kilograms, radians, seconds, newton-metres, unless a key name says otherwise.
+#
+# STATUS: v0.1 proposal. No chassis CAD exists yet, so every geometry number below is a first
+# guess for Adrian to correct. Change numbers here, never in generated files.
+
+meta:
+  name: cart
+  version: 0.1.0
+
+envelope:            # outer limits the whole cart must fit inside
+  length: 0.680
+  width: 0.560
+  height: 0.550
+
+mass_budget:
+  all_up_max: 30.0   # cart without payload
+  payload_max: 5.0
+
+wheel:
+  radius: 0.075      # 150 mm wheel
+  width: 0.050
+  mass: 0.50         # wheel + hub, per wheel
+  friction: 0.9      # rubber on dry concrete, estimate
+
+drivetrain:
+  track_width: 0.480           # left wheel centre to right wheel centre
+  wheel_x:                     # axle positions along the cart, +x is forward
+    front: 0.250
+    middle: 0.000
+    rear: -0.250
+  motor:                       # Pololu 37D 24 V 50:1, item 4693
+    mass: 0.235
+    stall_torque: 2.26         # 23 kg.cm
+    continuous_torque: 0.56    # 25 % of stall, Pololu's continuous-load guidance
+    no_load_rpm: 200
+    sim_torque_limit: 1.13     # default cap in sim: half of stall (the peak-power point)
+  max_speed: 1.5
+  service_speed: 1.0
+  max_accel: 1.0
+
+suspension:
+  # Rocker carries the front wheel and the bogie pivot. Bogie carries the middle and rear wheels.
+  # Pivot placement gives equal static load on all six wheels when the centre of mass is at x = 0.
+  rocker_pivot: {x: 0.000, z: 0.250}
+  bogie_pivot: {x: -0.125, z: 0.150}
+  arm_y: 0.205                 # lateral position of the rocker and bogie arms
+  rocker_mass: 0.80            # per side, arm only
+  bogie_mass: 0.60             # per side, arm only
+  rocker_limit_deg: 25
+  bogie_limit_deg: 30
+  joint_damping: 0.3
+  differential:
+    # coupler: stiff spring-damper on (left + right rocker angle), cart_gazebo/plugins/rocker_differential.py.
+    #          Works with DART, the default engine. Chosen after the Dec 1 spike (docs/spikes/).
+    # mimic:   exact constraint, but DART refuses it and Bullet stalls at a 40 mm bump.
+    # none:    no differential; the body pitches freely. Control case only.
+    type: coupler
+    stiffness: 3000.0          # N.m/rad
+    damping: 20.0              # N.m.s/rad
+    multiplier: -1.0           # used by type: mimic
+
+body:                          # frame + battery + electronics + shell, lumped as one box
+  size: {x: 0.600, y: 0.360, z: 0.300}
+  centre: {x: 0.000, z: 0.330}
+  com_z: 0.280                 # battery sits low
+  mass: 22.79                  # chosen so the cart totals 30.0 kg with the 20 Ah battery
+
+cargo:
+  size: {x: 0.400, y: 0.340, z: 0.300}
+
+sensors:
+  imu:                         # Adafruit BNO085
+    pose: [0.0, 0.0, 0.300, 0.0, 0.0, 0.0]
+    rate: 100
+  lidar:                       # Slamtec RPLIDAR C1
+    pose: [0.200, 0.0, 0.505, 0.0, 0.0, 0.0]
+    rate: 10
+    samples: 500               # 0.72 deg angular resolution
+    range_min: 0.05
+    range_max: 12.0
+    noise_std: 0.01            # placeholder: datasheet gives +/-30 mm accuracy
+  camera:                      # Luxonis OAK-D Lite, colour camera only for now
+    pose: [0.305, 0.0, 0.400, 0.0, 0.0, 0.0]
+    rate: 15
+    width: 640
+    height: 360
+    hfov_deg: 69               # placeholder until the datasheet pass

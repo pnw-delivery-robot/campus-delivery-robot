@@ -1,0 +1,22 @@
+{
+  "lip_m": 0.015,
+  "torque_nm": 0.56,
+  "engine": "dart",
+  "speed_cmd": 0.6,
+  "differential": "coupler",
+  "samples": 1245,
+  "sim_seconds": 24.9,
+  "wall_seconds": 20.3,
+  "x_end_m": 12.5,
+  "passed_bump": true,
+  "passed_step": true,
+  "passed_ramp": true,
+  "rest_height_m": -0.0,
+  "rest_pitch_deg": -0.0,
+  "mimic_error_max_deg": 0.354,
+  "left_rocker_peak_on_bump_deg": 1.15,
+  "body_pitch_peak_on_bump_deg": 1.16,
+  "body_roll_peak_on_bump_deg": 1.18,
+  "body_pitch_peak_overall_deg": 4.79,
+  "avg_speed_mps": 0.546
+}

@@ -1,0 +1,17 @@
+# systemd unit for an always-on Linux box (Raspberry Pi 5, a lab machine).
+# Install:  sudo cp goals-bot.service /etc/systemd/system/ && sudo systemctl enable --now goals-bot
+# Edit User and the paths first.
+[Unit]
+Description=Campus delivery robot goals bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=robot
+WorkingDirectory=/home/robot/campus-delivery-robot/discord-bot
+ExecStart=/home/robot/campus-delivery-robot/discord-bot/.venv/bin/python bot.py
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

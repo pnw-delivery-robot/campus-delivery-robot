@@ -1,0 +1,14 @@
+# Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
+updated: 2026-12-01
+deliverables:
+  params_to_model: working
+  differential: verified
+  sensors: in_progress
+  worlds: in_progress
+  ros_launch_bridge: working
+  cad: not_started
+  perception: not_started
+  eval: not_started
+  repo_ci: in_progress
+  dev_env: in_progress
+  goals_bot: in_progress
