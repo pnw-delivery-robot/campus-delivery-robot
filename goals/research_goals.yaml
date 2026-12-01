@@ -1,6 +1,8 @@
 # Research goals for the team, written 2026-12-01 from the open questions for Adrian, Ian and Hunter.
 # We are starting cold, so each goal says what to find, why it matters, and what "done" looks like.
-# The Discord bot loads this file with /goal import. Edit goals in Discord after that, not here.
+# tools/seed_issues.py turns each goal into a GitHub issue (run by .github/workflows/seed-issues.yml).
+# After seeding, the issue is the live copy: discuss, update and close it on GitHub. Add new goals here
+# (or open an issue with the Research goal template) and re-run the workflow; existing issues are skipped.
 #
 # Already decided (not goals): six-wheel rocker-bogie, all six driven (D-001); motor cost spread across teams.
 # Answered: no chassis CAD exists yet.
@@ -17,7 +19,7 @@ goals:
       - How rocker and bogie lengths, pivot heights and wheelbase are chosen in published rocker-bogie designs (NASA MER, JPL Open Source Rover, papers)
       - The rule that gives equal load on all six wheels and how pivot height affects tipping on slopes
       - Bar differential vs gear differential, pros and cons for a 30 kg cart, and which is easier to build with 2020 extrusion
-    done_when: A one-page sketch with numbers (wheelbase, rocker and bogie lengths, both pivot positions, differential type) and the source for each choice, posted in the goal thread
+    done_when: A one-page sketch with numbers (wheelbase, rocker and bogie lengths, both pivot positions, differential type) and the source for each choice, posted in the issue
     sources:
       - https://ntrs.nasa.gov/api/citations/20040084284/downloads/20040084284.pdf
       - https://open-source-rover.readthedocs.io/en/latest/mechanical/index.html
@@ -28,7 +30,7 @@ goals:
     team: Mechanical
     owner: Adrian
     title: Size targets benchmarked against real delivery robots
-    why: The envelope (680 x 560 x 550 mm), 150 mm wheels, 30 kg and the 400 x 340 x 300 mm bay are unconfirmed.
+    why: The envelope (680 x 560 x 550 mm), 150 mm wheels, 30 kg and the 400 x 340 x 230 mm cargo tub (24 L) are unconfirmed.
     find:
       - Dimensions, mass, wheel size and cargo volume of Starship, Kiwibot, Serve and Coco robots
       - The width of the narrowest point on the SULB to Calumet Hall path and of campus doors (ties to RG-R1)
@@ -174,5 +176,5 @@ goals:
       - A phone GPS track of the walk, with photos of every surface change, lip, drain and driveway crossing
       - Height of any curb or lip (tape measure), the narrowest width, and ramp slopes (phone level app)
       - Where a delivery starts and ends (outside or inside the door), and lighting at dusk
-    done_when: Photos + GPS track + a list of measured features posted in the goal thread
+    done_when: Photos + GPS track + a list of measured features posted in the issue
     due: 2026-12-10

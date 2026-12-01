@@ -1,0 +1,8 @@
+# gitleaks config: default rules, plus an allowlist for vendored skill text that shows fake
+# keys as examples of what NOT to do.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Example (fake) secrets inside vendored skill documentation"
+paths = ['''^\.claude/skills/robotics-security/''', '''^\.claude/skills/docker-ros2-development/''']

@@ -1,0 +1,22 @@
+name: Research goal
+description: Something the team needs to find out before it can decide or build
+labels: [research-goal]
+body:
+  - type: textarea
+    id: why
+    attributes: { label: Why, description: What decision or design is waiting on this? }
+    validations: { required: true }
+  - type: textarea
+    id: find
+    attributes: { label: Find out, description: "One checkbox per question, e.g. - [ ] Bearing size for an 8 mm axle" }
+    validations: { required: true }
+  - type: textarea
+    id: done
+    attributes: { label: Done when, description: The concrete output (a table, a sketch, a number with a source) }
+    validations: { required: true }
+  - type: input
+    id: owner
+    attributes: { label: Owner and due date, placeholder: "Adrian, 2026-12-19" }
+  - type: textarea
+    id: sources
+    attributes: { label: Starting sources }

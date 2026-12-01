@@ -35,11 +35,28 @@ Label every sim result "simulation only". Gazebo cannot reproduce glare, rain or
 ## 5. Stop when a human must decide
 
 If a task needs a decision only the team can make (a part, a budget line, a design trade), stop and record it in
-`log/BLOCKERS.md` (and open a `needs-human` issue once the repo is on GitHub) instead of guessing.
+`log/BLOCKERS.md` and open a GitHub issue labelled `needs-human` instead of guessing.
 
 ## 6. Working conventions
 
 - Branches: `feat/...`, `fix/...`, `docs/...`, `spike/...`. Pull requests need one human review and passing tests.
 - Run `bash tests/ros_smoke.sh` and `python tests/drive_test.py --lip 0.03` before claiming the sim works.
+- Research goals and tasks are GitHub issues (`goals/research_goals.yaml` seeds them). The team Discord's
+  `#goals` channel shows issue and PR activity through a GitHub webhook; there is no bot.
 - The default physics engine is DART. The differential is a spring coupler because DART refuses mimic
   constraints (see `docs/spikes/2026-12-01-rocker-differential.md`).
+
+## 7. CAD
+
+- The cart is code: `cad/src/*.py` (build123d), run with the `cad` CLI. Read `cad/README.md` and the
+  `cad-iterate` skill before changing it, and run `cad run src/checks.py` before a PR.
+- The `cad` CLI sends telemetry by default: run `cad telemetry off` once and keep `DO_NOT_TRACK=1`.
+- Never commit third-party CAD (downloaded STEP/SLDPRT/SLDASM, GrabCAD models, the reference snapshot).
+  Use them to look at, not to copy from.
+- STEP files are build outputs (git-ignored); the GLB meshes in `cart_description/meshes/` are committed.
+
+## 8. Skills
+
+`.claude/skills/` holds project skills and vendored ones; `.claude/skills/VENDORED.md` lists what each is
+for, where it came from and its licence. Prefer the project skill when both cover a task (for example
+`sim-run` over the generic `gazebo` skill). Don't add hooks from third-party skill packs.

@@ -31,7 +31,7 @@ def main():
     subprocess.run([sys.executable, str(ROOT / "tools/gen_world.py"), "--sensors", "--lip", "0.03", "--out", str(tmp / "world.sdf")], check=True, capture_output=True)
     world = (tmp / "world.sdf").read_text()
     viewer = f"""
-    <model name="viewer"><static>true</static><pose>1.25 -1.15 0.75 0 0.38 2.35</pose><link name="l">
+    <model name="viewer"><static>true</static><pose>1.75 -1.6 0.95 0 0.36 2.35</pose><link name="l">
       <sensor name="viewer_cam" type="camera"><always_on>1</always_on><update_rate>5</update_rate><topic>viewer/image</topic>
         <camera><horizontal_fov>0.9</horizontal_fov><image><width>{args.width}</width><height>{args.height}</height></image>
         <clip><near>0.05</near><far>60</far></clip></camera></sensor></link></model>"""

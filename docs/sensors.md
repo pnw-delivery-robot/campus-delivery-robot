@@ -1,0 +1,32 @@
+# Sensor specs and where each number came from
+
+Every number in `params/cart.yaml` → `sensors` must trace to a row here. Read on 2026-12-01.
+"Not yet" means the sim uses a placeholder; the add-sensor skill fixes these.
+
+| Sensor | Spec | Value | Source |
+| --- | --- | --- | --- |
+| Slamtec RPLIDAR C1 | range | 0.05–12 m radius | [Slamtec C1 datasheet v1.1](https://cdn.shopify.com/s/files/1/0058/3145/8904/files/SLAMTEC_rplidar_datasheet_C1_v1.1_en.pdf) |
+| | scan rate, angular resolution | 10 Hz typical, 0.72° at 5 kHz | same |
+| | accuracy, resolution | ±30 mm, 15 mm | [Slamtec C1 spec page](https://www.slamtec.com/en/C1/Spec) |
+| | ambient light limit | 40,000 lux (direct sun is far brighter: outdoor test needed) | same |
+| | size, mass | 55.6 × 55.6 × 41.3 mm, 110 g | [Slamtec C1 dimensions](https://www.slamtec.com/en/c1/spec) |
+| Luxonis OAK-D Lite | size, mass | 91 × 28 × 17.5 mm, 61 g | [Luxonis DM9095 hardware page](https://docs.luxonis.com/projects/hardware/en/latest/pages/DM9095) |
+| | stereo baseline | 75 mm | same |
+| | depth range and error | ideal 40 cm–8 m; < 2 % error 0.4–3 m, < 4 % 3–6 m | same |
+| | FOVs, frame rates, colour resolution in sim | not yet (sim uses 69° HFOV, 640×360 at 15 Hz placeholders) | — |
+| Benewake TF-Luna | range | 0.2–8 m (90 % reflectivity), 0.2–2.5 m (10 %), indoor and outdoor 90 klux | [TF-Luna datasheet A05](https://files.waveshare.com/upload/c/c3/SJ-GU-TF-Luna_A05_Datasheet.pdf) |
+| | accuracy | ±6 cm at 0.2–3 m, ±2 % at 3–8 m (sim: 3 cm std noise) | same |
+| | rate, FOV, ambient | 1–250 Hz (100 Hz default), 2°, 70 klux | same |
+| | operating temperature | −10 to 60 °C (Hammond winters go below this) | same |
+| | size | 35 × 21.25 × 12.5 mm | same |
+| JSN-SR04T | all | not yet | — |
+| Adafruit BNO085 | noise density, rates | not yet (sim: 100 Hz, Gazebo default noise) | — |
+| SparkFun ZED-F9P | all | not yet (modelled later; not used in v1) | — |
+
+Motor numbers used by the sim (`drivetrain.motor`):
+
+| Pololu 37D 24 V 50:1 with encoder | Value | Source |
+| --- | --- | --- |
+| no-load speed, stall torque, stall current | 200 rpm, 23 kg·cm, 3 A | [Pololu item 4683 specs](https://pololu.com/product/4683/specs) |
+| continuous load guidance, shaft side load | ~25 % of stall; ~1–1.5 kgf radial | [Pololu 37D FAQ](https://www.pololu.com/product/4693/faqs) |
+| encoder | 64 CPR motor shaft, 3200 CPR output | [Pololu item 4693](https://www.pololu.com/product/4693) |

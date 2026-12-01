@@ -1,0 +1,81 @@
+# Checks on every pull request and push to main. Simulation results are "simulation only".
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+env:
+  DO_NOT_TRACK: "1"            # cad CLI telemetry off
+  COLCON_LOG_PATH: build/colcon_log
+jobs:
+  log-updated:
+    # Rule 1 in CLAUDE.md: a PR that changes code or params also updates log/LOG.md.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Require a log entry
+        run: |
+          changed=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+          echo "$changed"
+          if echo "$changed" | grep -qE '^(params|cad/src|tools|tests|cart_[a-z_]+)/'; then
+            echo "$changed" | grep -q '^log/LOG.md$' || { echo "::error::Add a log/LOG.md entry (CLAUDE.md rule 1)"; exit 1; }
+          fi
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  params:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - run: python tools/gen_model.py --sensors --out /tmp/model && python tools/gen_world.py --out /tmp/world.sdf
+
+  sim:
+    needs: params
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+          cache-environment: true
+      - name: Build
+        shell: bash -el {0}
+        run: colcon build
+      - name: ROS 2 smoke test (headless)
+        shell: bash -el {0}
+        run: source install/setup.bash && bash tests/ros_smoke.sh
+      - name: Obstacle drive test
+        shell: bash -el {0}
+        run: source install/setup.bash && python tests/drive_test.py --lip 0.03 | tee drive.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sim-logs, path: "drive.json\n/tmp/ros_smoke/" }
+
+  cad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv tool install cad && cad telemetry off && cad server start
+      - name: Design checks
+        working-directory: cad
+        run: cad run src/checks.py
+      - name: STEP export
+        working-directory: cad
+        run: cad run src/exports.py --no-renders
+      - uses: actions/upload-artifact@v4
+        with: { name: cart-step, path: cad/STEP/ }

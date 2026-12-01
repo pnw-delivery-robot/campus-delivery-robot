@@ -1,0 +1,17 @@
+# Turns goals/research_goals.yaml into GitHub issues, labels and milestones. Safe to re-run:
+# goals that already have an issue are skipped. Run it from the Actions tab ("Run workflow").
+name: Seed research-goal issues
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - run: python tools/seed_issues.py --repo "${{ github.repository }}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,32 @@
+{
+  "envelope_mm": {
+    "size_LxWxH": [
+      650.0,
+      530.2,
+      550.0
+    ],
+    "limit": [
+      680.0,
+      560.0,
+      550.0
+    ],
+    "pass": true
+  },
+  "flag_top_mm": 796.0,
+  "suspension_sweep": {
+    "poses": 13,
+    "interfering": [],
+    "rocker_clean_to_deg": 10,
+    "rocker_limit_deg": 10,
+    "pass": true
+  },
+  "ground_clearance_mm": 56.5,
+  "cargo_tub_litres": 24.1,
+  "cargo_with_lid_dome_litres": 31.3,
+  "tip_angle_deg": {
+    "sideways": 41.6,
+    "fore_aft": 42.8,
+    "note": "rigid-body estimate from params com_z; payload raises the CoM"
+  },
+  "failed": []
+}

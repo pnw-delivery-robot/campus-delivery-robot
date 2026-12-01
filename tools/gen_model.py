@@ -19,6 +19,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+MESH_DIR = ROOT / "cart_description" / "meshes"   # written by `cad run cad/src/exports.py`
 
 
 def box_inertia(m, x, y, z):
@@ -75,7 +76,19 @@ def revolute(name, parent, child, lower, upper, damping, extra_axis="", effort=N
     )
 
 
-def build(p: dict, torque_limit: float | None, sensors: bool) -> tuple[str, dict]:
+def mesh_visual(name: str, link_mesh: str, use_meshes: bool) -> str:
+    """A visual from the CAD export, or '' to fall back to primitives.
+
+    cad writes GLBs in metres (root node scale 0.001) and Y-up (root node rotated -90 deg about X,
+    the glTF convention). Gazebo Harmonic applies that root transform but does not convert Y-up
+    back to Z-up, so the visual is rolled +90 deg to undo it (checked with tools/snapshot.py)."""
+    if not use_meshes:
+        return ""
+    return (f'<visual name="{name}_cad"><pose>0 0 0 1.5708 0 0</pose><geometry><mesh>'
+            f'<uri>model://cart/meshes/{link_mesh}.glb</uri></mesh></geometry></visual>')
+
+
+def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool = False) -> tuple[str, dict]:
     w, d, s, b = p["wheel"], p["drivetrain"], p["suspension"], p["body"]
     r, half_track = w["radius"], d["track_width"] / 2
     motor = d["motor"]
@@ -89,40 +102,58 @@ def build(p: dict, torque_limit: float | None, sensors: bool) -> tuple[str, dict
     mass_total = 0.0
 
     # --- body ---------------------------------------------------------------------------
-    bs = b["size"]
-    ixx, iyy, izz = box_inertia(b["mass"], bs["x"], bs["y"], bs["z"])
+    T, U, L = b["tray"], b["upper"], b["lid"]
+    boxes = {  # name: (size x, y, z, centre z)
+        "tray": (T["x"], T["y"], T["z_max"] - T["z_min"], (T["z_min"] + T["z_max"]) / 2),
+        "upper": (U["x"], U["y"], U["z_max"] - U["z_min"], (U["z_min"] + U["z_max"]) / 2),
+        "lid": (L["x"], L["y"], L["z_max"] - U["z_max"], (U["z_max"] + L["z_max"]) / 2),
+    }
+    hx = max(v[0] for v in boxes.values())
+    hy = max(v[1] for v in boxes.values())
+    ixx, iyy, izz = box_inertia(b["mass"], hx, hy, L["z_max"] - T["z_min"])
     mass_total += b["mass"]
     body_sensors = ""
     if sensors:
         sp = p["sensors"]
         imu, lid, cam = sp["imu"], sp["lidar"], sp["camera"]
         pose = lambda v: " ".join(str(x) for x in v)  # noqa: E731
+        half = math.radians(lid.get("fov_deg", 360)) / 2
+        tof = "".join(f"""
+      <sensor name="tof_{i}" type="gpu_lidar"><pose>{pose(tp)}</pose><always_on>1</always_on>
+        <update_rate>100</update_rate><topic>tof/{'left' if tp[1] > 0 else 'right'}</topic>
+        <gz_frame_id>tof_{'left' if tp[1] > 0 else 'right'}_link</gz_frame_id>
+        <lidar><scan><horizontal><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></horizontal>
+          <vertical><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></vertical></scan>
+          <range><min>0.2</min><max>8.0</max><resolution>0.01</resolution></range>
+          <noise><type>gaussian</type><mean>0</mean><stddev>0.03</stddev></noise></lidar></sensor>""" for i, tp in enumerate(sp.get("tof", {}).get("poses", [])))
         body_sensors = f"""
       <sensor name="imu" type="imu"><pose>{pose(imu['pose'])}</pose><always_on>1</always_on>
         <update_rate>{imu['rate']}</update_rate><topic>imu</topic><gz_frame_id>imu_link</gz_frame_id></sensor>
       <sensor name="lidar" type="gpu_lidar"><pose>{pose(lid['pose'])}</pose><always_on>1</always_on>
         <update_rate>{lid['rate']}</update_rate><topic>scan</topic><gz_frame_id>lidar_link</gz_frame_id>
         <lidar><scan><horizontal><samples>{lid['samples']}</samples><resolution>1</resolution>
-          <min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal></scan>
+          <min_angle>{-half:.5f}</min_angle><max_angle>{half:.5f}</max_angle></horizontal></scan>
           <range><min>{lid['range_min']}</min><max>{lid['range_max']}</max><resolution>0.015</resolution></range>
           <noise><type>gaussian</type><mean>0</mean><stddev>{lid['noise_std']}</stddev></noise></lidar></sensor>
       <sensor name="camera" type="camera"><pose>{pose(cam['pose'])}</pose><always_on>1</always_on>
         <update_rate>{cam['rate']}</update_rate><topic>camera/image</topic><gz_frame_id>camera_link</gz_frame_id>
         <camera><horizontal_fov>{math.radians(cam['hfov_deg']):.4f}</horizontal_fov>
           <image><width>{cam['width']}</width><height>{cam['height']}</height></image>
-          <clip><near>0.05</near><far>50</far></clip></camera></sensor>"""
-    cz = b["centre"]["z"]
+          <clip><near>0.05</near><far>50</far></clip></camera></sensor>{tof}"""
+    colours = {"tray": dark, "upper": grey, "lid": light}
+    collisions = "".join(
+        f'<collision name="{n}_collision"><pose>0 0 {cz:.4f} 0 0 0</pose>'
+        f'<geometry><box><size>{sx} {sy} {sz:.4f}</size></box></geometry></collision>'
+        for n, (sx, sy, sz, cz) in boxes.items())
+    visuals = mesh_visual("body", "body", use_meshes) or "".join(
+        f'<visual name="{n}_visual"><pose>0 0 {cz:.4f} 0 0 0</pose>'
+        f'<geometry><box><size>{sx} {sy} {sz:.4f}</size></box></geometry>{material(colours[n])}</visual>'
+        for n, (sx, sy, sz, cz) in boxes.items())
     parts.append(f"""
     <link name="base_link">
-      {inertial(b['mass'], ixx, iyy, izz, f"{b['centre']['x']} 0 {b['com_z']} 0 0 0")}
-      <collision name="body_collision"><pose>{b['centre']['x']} 0 {cz} 0 0 0</pose>
-        <geometry><box><size>{bs['x']} {bs['y']} {bs['z']}</size></box></geometry></collision>
-      <visual name="body_lower"><pose>{b['centre']['x']} 0 {cz - bs['z'] * 0.2:.4f} 0 0 0</pose>
-        <geometry><box><size>{bs['x']} {bs['y']} {bs['z'] * 0.6:.4f}</size></box></geometry>{material(grey)}</visual>
-      <visual name="body_upper"><pose>{b['centre']['x']} 0 {cz + bs['z'] * 0.3:.4f} 0 0 0</pose>
-        <geometry><box><size>{bs['x']} {bs['y']} {bs['z'] * 0.4:.4f}</size></box></geometry>{material(light)}</visual>
-      <visual name="visor"><pose>{b['centre']['x'] + bs['x'] / 2:.4f} 0 {cz + bs['z'] * 0.2:.4f} 0 0 0</pose>
-        <geometry><box><size>0.012 {bs['y'] * 0.8:.4f} 0.07</size></box></geometry>{material(dark)}</visual>{body_sensors}
+      {inertial(b['mass'], ixx, iyy, izz, f"0 0 {b['com_z']} 0 0 0")}
+      {collisions}
+      {visuals}{body_sensors}
     </link>""")
 
     joints: list[str] = []
@@ -142,9 +173,7 @@ def build(p: dict, torque_limit: float | None, sensors: bool) -> tuple[str, dict
         parts.append(f"""
     <link name="{side}_rocker"><pose>{rp['x']} {y_arm} {rp['z']} 0 0 0</pose>
       {inertial(m_rocker, rx, ry, rz, f"{(front[0] + to_bogie[0]) / 2:.4f} 0 {front[1] / 2:.4f} 0 0 0")}
-      {bar_visual('arm_front', (0, 0), front, 0.02, dark)}
-      {bar_visual('arm_rear', (0, 0), to_bogie, 0.02, dark)}
-      <visual name="pivot"><pose>0 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.022</radius><length>0.03</length></cylinder></geometry>{material(accent)}</visual>
+      {mesh_visual("rocker", f"rocker_{side}", use_meshes) or (bar_visual('arm_front', (0, 0), front, 0.02, dark) + bar_visual('arm_rear', (0, 0), to_bogie, 0.02, dark))}
     </link>""")
         mimic = ""
         if side == "right" and s["differential"]["type"] == "mimic":  # only for engines that support mimic
@@ -163,9 +192,7 @@ def build(p: dict, torque_limit: float | None, sensors: bool) -> tuple[str, dict
         parts.append(f"""
     <link name="{side}_bogie"><pose>{bp['x']} {y_arm} {bp['z']} 0 0 0</pose>
       {inertial(m_bogie, bx, by, bz, f"0 0 {mid[1] / 2:.4f} 0 0 0")}
-      {bar_visual('arm_mid', (0, 0), mid, 0.02, dark)}
-      {bar_visual('arm_rear', (0, 0), rear, 0.02, dark)}
-      <visual name="pivot"><pose>0 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.018</radius><length>0.03</length></cylinder></geometry>{material(accent)}</visual>
+      {mesh_visual("bogie", f"bogie_{side}", use_meshes) or (bar_visual('arm_mid', (0, 0), mid, 0.02, dark) + bar_visual('arm_rear', (0, 0), rear, 0.02, dark))}
     </link>""")
         joints.append(revolute(f"{side}_bogie_joint", f"{side}_rocker", f"{side}_bogie", -lim_b, lim_b, s["joint_damping"]))
 
@@ -179,10 +206,7 @@ def build(p: dict, torque_limit: float | None, sensors: bool) -> tuple[str, dict
       <collision name="tyre_collision"><pose>0 0 0 1.5708 0 0</pose>
         <geometry><cylinder><radius>{r}</radius><length>{w['width']}</length></cylinder></geometry>
         <surface><friction><ode><mu>{w['friction']}</mu><mu2>{w['friction']}</mu2></ode></friction></surface></collision>
-      <visual name="tyre"><pose>0 0 0 1.5708 0 0</pose>
-        <geometry><cylinder><radius>{r}</radius><length>{w['width']}</length></cylinder></geometry>{material(dark)}</visual>
-      <visual name="hub"><pose>0 {sign * w['width'] / 2:.4f} 0 1.5708 0 0</pose>
-        <geometry><cylinder><radius>{r * 0.45:.4f}</radius><length>0.006</length></cylinder></geometry>{material(light)}</visual>
+      {mesh_visual("wheel", f"wheel_{side}", use_meshes) or f'<visual name="tyre"><pose>0 0 0 1.5708 0 0</pose><geometry><cylinder><radius>{r}</radius><length>{w["width"]}</length></cylinder></geometry>{material(dark)}</visual>'}
     </link>""")
             jn = f"{name}_joint"
             wheel_joint_names[side].append(jn)
@@ -230,8 +254,8 @@ def build(p: dict, torque_limit: float | None, sensors: bool) -> tuple[str, dict
         "mass_total_kg": round(mass_total, 3),
         "overall_length_m": round(wx["front"] - wx["rear"] + 2 * r, 3),
         "overall_width_m": round(d["track_width"] + w["width"], 3),
-        "overall_height_m": round(max(cz + bs["z"] / 2, p["sensors"]["lidar"]["pose"][2] + 0.021), 3),
-        "ground_clearance_m": round(cz - bs["z"] / 2, 3),
+        "overall_height_m": round(max(L["z_max"], p["sensors"]["lidar"]["pose"][2] + 0.021), 3),
+        "body_underside_m": round(T["z_min"], 3),
         "wheel_torque_limit_nm": tq,
         "top_speed_no_load_mps": round(max_wheel_speed * r, 3),
     }
@@ -249,15 +273,15 @@ def check(p: dict, summary: dict) -> list[str]:
         problems.append(f"height {summary['overall_height_m']} m exceeds envelope {e['height']} m")
     if summary["mass_total_kg"] > p["mass_budget"]["all_up_max"] + 1e-6:
         problems.append(f"mass {summary['mass_total_kg']} kg exceeds budget {p['mass_budget']['all_up_max']} kg")
-    body_half, arm_y = p["body"]["size"]["y"] / 2, p["suspension"]["arm_y"]
+    body_half, arm_y = p["body"]["tray"]["y"] / 2, p["suspension"]["arm_y"]
     wheel_inner = p["drivetrain"]["track_width"] / 2 - p["wheel"]["width"] / 2
     if not body_half < arm_y - 0.01:
         problems.append("rocker arm overlaps the body side")
     if not arm_y + 0.01 <= wheel_inner + 1e-9:
         problems.append("rocker arm overlaps the wheels")
-    cargo, body = p["cargo"]["size"], p["body"]["size"]
-    if cargo["x"] > body["x"] or cargo["y"] > body["y"] or cargo["z"] > body["z"]:
-        problems.append("cargo bay does not fit inside the body box")
+    cargo, up = p["cargo"]["size"], p["body"]["upper"]
+    if cargo["x"] > up["x"] or cargo["y"] > up["y"]:
+        problems.append("cargo tub does not fit inside the upper body")
     return problems
 
 
@@ -266,15 +290,23 @@ def main():
     ap.add_argument("--params", default=str(ROOT / "params/cart.yaml"))
     ap.add_argument("--out", default=str(ROOT / "cart_description/models/cart"))
     ap.add_argument("--torque-limit", type=float, default=None, help="override the per-wheel torque cap (N.m)")
-    ap.add_argument("--sensors", action="store_true", help="include IMU, LiDAR and camera sensors")
+    ap.add_argument("--sensors", action="store_true", help="include IMU, LiDAR, camera and ToF sensors")
+    ap.add_argument("--primitives", action="store_true", help="box/cylinder visuals even if CAD meshes exist")
     args = ap.parse_args()
 
     p = yaml.safe_load(Path(args.params).read_text())
-    sdf, summary = build(p, args.torque_limit, args.sensors)
+    use_meshes = not args.primitives and all(
+        (MESH_DIR / f"{n}.glb").exists() for n in ("body", "rocker_left", "rocker_right", "bogie_left",
+                                                   "bogie_right", "wheel_left", "wheel_right"))
+    sdf, summary = build(p, args.torque_limit, args.sensors, use_meshes)
+    summary["visuals"] = "cad meshes" if use_meshes else "primitives"
     problems = check(p, summary)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "model.sdf").write_text(sdf)
+    if use_meshes:
+        import shutil
+        shutil.copytree(MESH_DIR, out / "meshes", dirs_exist_ok=True)
     (out / "model.config").write_text(
         f"""<?xml version="1.0"?>
 <model><name>{p['meta']['name']}</name><version>{p['meta']['version']}</version>

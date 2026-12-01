@@ -24,3 +24,15 @@ rosbags/
 log/latest*
 log/build_*
 log/COLCON_IGNORE
+# CAD build outputs (CI artifacts) and scratch
+cad/STEP/
+cad/tmp/
+*.step
+*.stp
+# third-party CAD never goes in git (see CLAUDE.md section 7)
+*.SLDASM
+*.SLDPRT
+*.sldasm
+*.sldprt
+*.f3d
+*snapshot*.zip

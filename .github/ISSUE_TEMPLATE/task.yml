@@ -1,0 +1,15 @@
+name: Task
+description: Build or change something
+labels: [task]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What, description: The change, in a few sentences }
+    validations: { required: true }
+  - type: textarea
+    id: done
+    attributes: { label: Done when, description: "How we know it works: a test, a render, a log entry" }
+    validations: { required: true }
+  - type: input
+    id: area
+    attributes: { label: Area, placeholder: "cad / sim / perception / routing / hardware / docs" }

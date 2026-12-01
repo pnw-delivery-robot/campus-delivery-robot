@@ -1,0 +1,13 @@
+name: Bug
+description: Something is broken
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: Command you ran, what you expected, what you got (paste the error) }
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes: { label: Machine and setup, placeholder: "Windows 11 + WSL2, RoboStack env, commit abc123" }
+  - type: markdown
+    attributes: { value: "Don't paste `.env` contents, tokens or webhook URLs. Real values live in the team Discord." }

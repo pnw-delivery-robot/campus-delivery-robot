@@ -6,9 +6,15 @@ deliverables:
   sensors: in_progress
   worlds: in_progress
   ros_launch_bridge: working
-  cad: not_started
+  cad: working          # concept v0
+  routing_interface: in_progress
   perception: not_started
   eval: not_started
   repo_ci: in_progress
   dev_env: in_progress
-  goals_bot: in_progress
+  team_goals: in_progress   # GitHub issues + Discord webhook channel
+  agent_skills: working
+known_issues:
+  - joint_states_rate_ignored
+  - camera_rate_software_rendering
+  - suspension_stops_10_15_deg

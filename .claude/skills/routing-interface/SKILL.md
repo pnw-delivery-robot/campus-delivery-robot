@@ -1,0 +1,63 @@
+---
+name: routing-interface
+description: The interface between the cart's navigation stack and Andre Cereno's adaptive time-sensitive rerouting (senior design) - Nav2 Route Server graph in GeoJSON, per-edge cost updates through DynamicEdges, and traversal logs. Use when working on routing, the campus route graph, or Nav2 integration.
+---
+
+# Routing interface (for Andre's rerouting)
+
+Andre's design (poster v4): intersections are nodes, sidewalk segments are edges; each trip logs
+segment, time bin, predicted and actual duration; a predictor estimates each segment's time per
+15-min bin; predicted times become **edge costs in the Nav2 Route Server**; a reroute check
+switches when predicted time saved exceeds τ (10 s), with a 120 s backtrack penalty. Next step on
+his side: SUMO + TraCI with the real PNW campus map.
+
+Mismatch to settle with Andre: his prototype uses `v_nominal = 1.2 m/s` for edges with no history;
+the cart's `drivetrain.service_speed` in `params/cart.yaml` is 1.0 m/s. Read the value from params,
+don't hard-code either number.
+
+We do **not** build his routing. We provide the robot-side contract:
+
+## 1. Route graph
+
+- Format: Nav2 Route Server GeoJSON (`nav2_route::GeoJsonGraphFileLoader`), file
+  `cart_navigation/graphs/pnw_hammond.geojson` (to be created from the route survey, goal RG-R1).
+- Node ids: intersections and building entrances (SULB, Calumet Hall …). Edge ids: stable integers
+  (uint16 in `nav2_msgs/EdgeCost`). Edge metadata: `length_m`, `surface`, `has_lip_mm`, `name`.
+- Coordinates in the map frame used by slam_toolbox's saved map.
+
+## 2. Cost updates (Andre → robot)
+
+Verified 2026-12-01 against nav2_route on Jazzy (RoboStack build), with
+`edge_cost_functions: ["DistanceScorer", "DynamicEdgesScorer"]`:
+
+| Interface | Name | Type |
+| --- | --- | --- |
+| Edge cost updates (Andre calls) | `/route_server/DynamicEdgesScorer/adjust_edges` | `nav2_msgs/srv/DynamicEdges` |
+| Compute a route | `/compute_route` | `nav2_msgs/action/ComputeRoute` |
+| Compute and follow, with reroutes | `/compute_and_track_route` | `nav2_msgs/action/ComputeAndTrackRoute` |
+| Swap the graph at runtime | `/route_server/set_route_graph` | `nav2_msgs/srv/SetRouteGraph` |
+
+`DynamicEdges` request: `uint16[] closed_edges`, `uint16[] opened_edges`,
+`EdgeCost[] adjust_edges` (`uint16 edgeid`, `float32 cost`); response `bool success`.
+Andre's predictor sends predicted seconds per edge as `cost`. The route server is a lifecycle node:
+`ros2 lifecycle set /route_server configure` then `activate` (or a lifecycle manager).
+
+GeoJSON shape (Nav2's sample graphs in `share/nav2_route/graphs/`): nodes are `Point` features
+with `properties: {id, frame}`; edges are `MultiLineString` features with
+`properties: {id, startid, endid}` plus any metadata.
+
+## 3. Traversal log (robot → Andre)
+
+A node logs, per edge traversed: edge id, entry time, exit time, time bin, predicted duration,
+actual duration, pedestrian count from perception, stop events. Published on `/route/edge_log`
+(message to define in `cart_interfaces`) and appended to a CSV for his training data.
+
+## 4. Simulation
+
+His SUMO/TraCI simulation and our Gazebo sim share only this contract (graph + costs + logs).
+Do not couple them further without Andre.
+
+## How to verify
+
+`ros2 launch` of the route server loads the GeoJSON without errors, a `DynamicEdges` call changes
+the route returned by `ComputeRoute`, and a drive produces one log line per edge.

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Team Discord
+    url: https://discord.com/
+    about: Quick questions, env files and webhooks live in the private resources channel (ask Jih for an invite).
