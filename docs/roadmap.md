@@ -26,7 +26,8 @@ This file is the same list for people reading the repo; it is refreshed when a g
 - [x] Manual driving by gamepad or keyboard over autonomy (simulation; faked gamepad)
 - [x] PRs #15, #17, #21 and #22 merged (on Jih's instruction; no teammate has reviewed them)
 - [x] Two computers decided, battery maths done, parts placed, campus furniture and night tried in simulation (D-015)
-- [ ] Something that sees a bench seat chosen (issue #23)
+- [x] Something that sees a bench seat found and proven in simulation: a forward 3D LiDAR (D-016)
+- [ ] Jih: yes or no to buying it (issue #23) and to a caster change (issue #25)
 - [ ] Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu`, `/odom`; then Nav2
 
 ### Gate 1: every part chosen — end of December
@@ -44,6 +45,7 @@ This file is the same list for people reading the repo; it is refreshed when a g
 - [ ] Battery, fuse, converters and E-stop working on a bench
 - [ ] Raspberry Pi 5 running ROS 2 Jazzy with the LiDAR; Jetson running the camera; the two talking over Ethernet
 - [ ] VL53L1X two-zone test done on the Pi's I2C pins
+- [ ] 3D LiDAR (if bought): driver running on the Pi under Jazzy; a plank at seat height stopped for in sun and at night
 - [ ] GPS fix with corrections logged along the route
 
 ### Gate 3: it rolls — February

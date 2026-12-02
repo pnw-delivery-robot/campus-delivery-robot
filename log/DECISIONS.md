@@ -184,3 +184,34 @@ approached between the legs: the cart drove under the seat until the bucket hit.
 (3) Whether a Pi 5 carries Nav2 with a GPS position is not measured.
 Kinematics and mass in `params/cart.yaml` changed (body mass and centre of mass, LiDAR height): Adrian
 approves them at review (repo rule 2). Electrical (Samudra, JacJac) to confirm the battery and fuses.
+
+## D-016 · 2026-12-02 · A forward 3D LiDAR is proposed; the lip problem is the casters; two corrections (Jih, Claude)
+Jih asked how Starship-class robots sense, whether recent technology gives an alternative to their many
+cameras, and, if not, to fix the bench and lip results; the work was split between three agents.
+Found (sources in `docs/reports/2026-12-04-front-3d-lidar/` and the research notes in the PR): Starship uses
+9 to 12 cameras with radar, ultrasonics and time-of-flight and no LiDAR; Serve, Avride, Ottonomy and Coco 2
+use a 3D LiDAR with cameras. No operating robot relies on one 2D LiDAR. Camera-only needs fleet training
+data this team does not have.
+Chose, as a PROPOSAL (nothing bought, in no buying plan until Jih says so): **one Unitree 4D LiDAR L2 looking
+forward from the camera's post at 0.80 m, on the Raspberry Pi**, next to the 2D LiDAR and the curb sensors,
+which stay. Its cloud becomes a second clearance; the safety monitor takes the smaller of the two, and with
+the sensor fitted the cart does not drive without a fresh 3D clearance. SIMULATION ONLY: all 14 furniture
+kinds are stopped for at 1.27 to 1.39 m (the bench and the picnic table by the 3D sensor alone), curb stops
+4/4 with the camera node off, the campus route is not slowed.
+Cost: $419 to $477.80 plus about $15 for a USB-Ethernet adapter; about 10 W, so driving time 5.0 h → 3.9 h
+(estimate); 0.5 kg at 0.80 m; nothing under 8 cm is reported unless it is a full-width step; the maker's driver
+is verified only on ROS 2 Foxy, not on Jazzy or a Raspberry Pi. The model is an ideal sensor.
+Rejected: a depth camera as the stop (the OAK-D Lite is passive, so blind at night, and sits on the Jetson;
+an Orbbec Gemini 336L at $379 is the fallback if the L2 fails its bench checks); multizone time-of-flight
+chips (about 1 to 3 m in mild light, less in sun); the Livox Mid-360 ($899 or more: all the money left).
+Lips (`docs/reports/2026-12-04-lip-margin/`, 291 runs, SIMULATION ONLY): the driven wheels never stop the cart;
+one caster meeting a lip alone does. Bigger drive wheels, bigger casters, more torque, grip, weight shift and
+other gear ratios do not fix it. One caster on the centre line crosses 20 to 30 mm at 0.1 to 0.5 m/s but
+drops the sideways tip angle from about 40° to 28° (hand number). Not decided: issue #25.
+**Corrections to D-015:** (1) "At stall torque this cart crosses 30 mm from 0.3 m/s" is wrong. The cart was
+turned by the bump and left the track; the test judged by distance only. `tests/drive_test.py` now requires
+the cart to stay on the track and reach the landing. (2) "Putting 68 % of the weight on the driven wheels
+brings 30 mm at 0.6 back" was one run; the sweep finds no such effect at 0.3 or 0.5 m/s.
+Price found: the OAK-D Lite is $269 since July 2026, not the sheet's $169.
+Kinematics and mass in `params/cart.yaml` changed again (body mass, centre of mass, battery 3 cm further back):
+Adrian approves them at review (repo rule 2).

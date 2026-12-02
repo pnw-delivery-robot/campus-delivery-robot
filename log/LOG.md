@@ -1,5 +1,32 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (3D LiDAR proposal, lip sweep, two corrections; D-016) · Claude with Jih, three agents · feat/front-3d-lidar
+Did: Jih asked how Starship-class robots sense, whether recent technology gives an alternative to their many
+cameras, and to fix the bench and lip results with separate agents. PR #24 merged on his instruction.
+Agent 1 (web research): Starship uses 9 to 12 cameras with radar, ultrasonics and time-of-flight, no LiDAR;
+Serve, Avride, Ottonomy and Coco 2 use a 3D LiDAR with cameras; nobody uses one 2D LiDAR. Candidates priced;
+pick: Unitree 4D LiDAR L2 ($419 to $477.80), fallback Orbbec Gemini 336L ($379). The OAK-D Lite costs $269
+since July 2026, not $169.
+Agent 2 (lips, branch `spike/lip-margin`): 291 drive-test runs. The driven wheels never stop the cart; one
+caster meeting a lip alone does. Wheel size, caster size, torque, grip, weight shift and gear ratio do not
+help. One caster on the centre line does (branch `spike/one-centre-caster`, not merged) at the price of
+sideways stability. `tests/drive_test.py` now requires the cart to stay on the track.
+Agent 3 (this branch): `sensors.lidar3d` in the params, model, CAD and bridge; `cart_perception/sweep3d.py`
+and the `front_clearance` node; the safety monitor takes the smaller of the 2D and 3D clearances;
+`tools/lidar3d_mount.py`; `ros_smoke.sh` kills only its own processes.
+Evidence, SIMULATION ONLY: `docs/reports/2026-12-04-front-3d-lidar/` (furniture 14 of 14 stopped for at 1.27 to
+1.39 m, the bench and picnic table by the 3D sensor alone; control run without it drives under the bench
+again; curb stops 4/4 with the camera node off; campus route 54.6 % in 240 s, 1 stop; 18 unit tests) and
+`docs/reports/2026-12-04-lip-margin/` (sweep table). On the merged branch: drive test 20 mm and 30 mm pass with
+the stricter rule (30 mm flips with half a kilogram), mux check passes, smoke test passes, campus curbs 6/6,
+manual override check passes.
+**Corrections:** D-015 and the log entry below say the cart crosses 30 mm from 0.3 m/s at stall torque and that
+more weight on the driven wheels helps. Both are wrong (a cart that left the track was counted as a pass; one
+run was read as a trend). Comments on firmware#1 and #19 corrected.
+Open for a person: buy the 3D LiDAR or not (#23, plan v4 $3,650.05 is a proposal); the casters (#25).
+Not done: `robot_localization` and Nav2; the real L2 driver on Jazzy and a Pi; people on ramps with the 3D
+clearance; a sideways tip test; a pivoting caster beam in simulation; dusk and night runs; all hardware.
+
 ## 2026-12-02 (two computers, battery, placement, furniture, night, GPS; D-015) · Claude with Jih · feat/compute-gps-night
 Did: Jih's calls: Jetson for the AI only and another computer for the rest; a 12 V battery if the maths
 checks out; find the best spots for the parts; benches and other campus furniture in the detection test; the

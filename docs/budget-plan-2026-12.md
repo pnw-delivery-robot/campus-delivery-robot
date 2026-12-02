@@ -1,7 +1,26 @@
 # Spending plan under a $3,000–4,000 ceiling (2026-12-01)
 
-> **Plan v3 is the current one** (D-015, 2026-12-02): plan v2 (D-013, bare-bones cart) plus four changes. The
-> six-wheel plan is kept at the bottom because D-011 points at it.
+> **Plan v3 is the approved one** (D-015, 2026-12-02). **Plan v4 is a proposal** that adds a forward 3D LiDAR and
+> corrects one price (D-016). The six-wheel plan is kept at the bottom because D-011 points at it.
+
+## Plan v4 (D-016): a PROPOSAL, $3,650.05. Plan v3 stays the approved one until Jih says yes
+
+Drafted by Claude on 2026-12-02. It is plan v3 plus three lines:
+
+| Change against plan v3 | Cost | Why |
+| --- | --- | --- |
+| OAK-D Lite at today's price | +$100.00 | Luxonis raised it from $169 to $269 on 9 July 2026 (limited supply of its chip); the team sheet still says $169. Not a choice: plan v3 was $100 short |
+| + Unitree 4D LiDAR L2 | +$477.80 (RobotShop, in stock, tariffs included; $419 at unitree.com, stock unclear) | the forward 3D LiDAR that lets the cart see a bench seat, a scooter deck and a wheel stop (`docs/reports/2026-12-04-front-3d-lidar/`, simulation only). Risk: the maker's driver is verified only on ROS 2 Foxy |
+| + USB-Ethernet adapter for the Pi | +$15.00, estimate | the Pi's one Ethernet port is the link to the Jetson |
+
+| | Plan v3 | Plan v4 |
+| --- | --- | --- |
+| Perception line | $728.00 | $1,320.80 |
+| **Total** | **$3,057.25** | **$3,650.05** |
+
+About $350 would stay under the $4,000 ceiling. Fallback if the L2 fails its bench checks: an Orbbec Gemini
+336L depth camera, $379. Not in the plan: anything for the casters (issue #25); one caster fewer would save
+about $20, a pivoting caster beam is not priced.
 
 ## Plan v3 (D-015): one order, $3,057.25
 
