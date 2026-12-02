@@ -47,6 +47,21 @@ extra_paths:
     source: "PNW illustrated map shows walks from the north drive into the courtyard; position estimated"
     pts: [[-105, -259], [-105, -270], [-105, -288]]
 
+# Ground patches drawn over the 2023 photo where the campus has changed since. Visual only.
+site_patches:
+  - name: Calumet Hall site (was a parking lot in 2023)
+    source: "PNW illustrated map: lawns west and south of the building, drive along the north side; estimated"
+    material: grass
+    pts: [[-158, -343], [-66, -343], [-66, -268], [-158, -268], [-158, -343]]
+  - name: Calumet Hall apron
+    source: "walkway around the building on PNW's illustrated map; width estimated 3 m"
+    material: concrete
+    pts: [[-132, -321], [-79, -321], [-79, -279], [-132, -279], [-132, -321]]
+  - name: Calumet Hall courtyard walk
+    source: "PNW illustrated map; width estimated 2.5 m"
+    material: concrete
+    pts: [[-106.25, -279], [-103.75, -279], [-103.75, -259], [-106.25, -259], [-106.25, -279]]
+
 # Delivery endpoints. door = where the cart stops (estimated until surveyed); it is snapped to the walkway graph.
 endpoints:
   SULB: {building: Student Union and Library}

@@ -465,6 +465,16 @@ def main() -> None:
                              f"<geometry><polyline>{poly}<height>0.002</height></polyline></geometry>"
                              "<material><ambient>0.27 0.27 0.29 1</ambient><diffuse>0.27 0.27 0.29 1</diffuse></material>"
                              "</visual>")
+    PATCH = {"grass": "0.30 0.33 0.23", "concrete": "0.72 0.71 0.68", "asphalt": "0.25 0.25 0.27"}
+    for i, sp in enumerate(extra.get("site_patches", [])):
+        pk = sp["pts"][:-1] if sp["pts"][0] == sp["pts"][-1] else sp["pts"]
+        cx = sum(p[0] for p in pk) / len(pk)
+        cy = sum(p[1] for p in pk) / len(pk)
+        poly = "".join(f"<point>{x - cx:.2f} {y - cy:.2f}</point>" for x, y in pk)
+        c = PATCH.get(sp.get("material", "grass"), PATCH["grass"])
+        links.append(f'<visual name="patch{i}"><pose>{cx:.2f} {cy:.2f} {0.006 + 0.002 * i:.3f} 0 0 0</pose>'
+                     f"<geometry><polyline>{poly}<height>0.002</height></polyline></geometry>"
+                     f"<material><ambient>{c} 1</ambient><diffuse>{c} 1</diffuse></material></visual>")
     furniture = clutter(rng, paths, nodes, a.clutter, buildings) if a.clutter else []
     peds = ""
     ped_starts = []

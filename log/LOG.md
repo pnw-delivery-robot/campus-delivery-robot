@@ -1,5 +1,11 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (Calumet site) · Claude · feat/perception-mvp
+Did: `site_patches` in `pnw_hammond_extra.yaml` (visual ground patches where the campus changed after the
+2023 photo): lawn over the old parking lot at Calumet Hall, a 3 m apron and the courtyard walk.
+Evidence: `docs/img/campus_calumet.png`. OSM street furniture still not fetched (Overpass 504, then the
+OSM API was unreachable from the browser).
+
 ## 2026-12-02 (campus facades) · Claude · feat/perception-mvp
 Did: generic window bands (visual only, one per floor on walls > 6 m) so buildings read as buildings in the
 camera; re-rendered `docs/img/campus_*.png`. SULB -> Calumet Hall drive on the updated world: reached,
