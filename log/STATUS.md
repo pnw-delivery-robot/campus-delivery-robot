@@ -6,12 +6,13 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 
 | Deliverable | State |
 | --- | --- |
-| params → Gazebo model | working (CAD meshes as visuals, boxes as collisions) |
-| Rocker-bogie differential in sim | verified (spike 2026-12-01) |
+| Cart design v2 (bare bones, D-013) | in progress: decided on paper with proof (`docs/design-v2.md`, base-sizing report); params, model, CAD and tests not rebuilt |
+| params → Gazebo model | working for the six-wheel cart, which D-013 replaces (CAD meshes as visuals, boxes as collisions) |
+| Rocker-bogie differential in sim | verified (spike 2026-12-01); retired by D-013 |
 | Sensors in sim | in progress: IMU, LiDAR, colour camera, 2 × VL53L1X (two zones each) work; LiDAR/ToF/OAK-D size from datasheets; depth, ultrasonics, IMU noise not yet |
 | Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + public lidar: car surfaces at road level, lawns and walkways 0.15 m higher, 104 generated curb ramps, 1,110 real trees, 12 walking people, day/dusk/night; plain facades, Calumet Hall traced ±5 m, ramps and curbs not surveyed |
 | ROS 2 launch + bridge | working |
-| CAD (build123d) | working, concept v0: STEP, renders, sim meshes, automatic checks |
+| CAD (build123d) | working, concept v0 of the six-wheel cart: STEP, renders, sim meshes, automatic checks; v2 not drawn |
 | Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (279 nodes, 666 edges, SULB → Calumet Hall 364 m), unsurveyed |
 | Perception | in progress: MVP runs in sim (LiDAR tracks, ToF curbs, camera overlay, safety monitor); curb ramps passed and curbs stopped for with the two-zone VL53L1X detector; no camera detector, no depth, not on hardware |
 | Evaluation harness | in progress: live-sim scoring vs ground truth (people, curbs); no rosbag input, no baselines |
@@ -57,6 +58,11 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 - Campus accuracy checked against lidar (10 of 17 buildings; heights now measured): `docs/campus-accuracy.md`
 - Architecture, layer by layer, with what is missing: `docs/architecture.md`
 
+- Base and motors for the bare-bones cart, SIMULATION ONLY plus hand numbers: skid steer does not turn with
+  the small motors; two driven wheels and casters do; two 37D motors are too small; goBILDA 5203 71.2:1
+  carries the ramp at 14 % of stall: `docs/reports/2026-12-02-base-sizing/` (128 runs)
+- Decision D-013 and the v2 design with sources: `docs/design-v2.md`; buying list $2,842.26
+
 ## In progress
 
 - Research goals for Adrian, Ian, Hunter, Electrical, route survey: `goals/research_goals.yaml` → GitHub issues
@@ -73,16 +79,17 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 
 ## Broken / known issues
 
-- **The cart cannot skid-steer at rated motor torque** (simulation): no turning at 0.56 or 1.13 N·m per
-  wheel, partial at stall. Needs a steering decision (RG-D7). Until then the campus drive test runs at
-  stall torque as a what-if.
+- **The model, CAD and tests are one design behind**: they describe the six-wheel cart that D-013 replaces.
+  That cart cannot skid-steer at rated torque (simulation), which is why it was replaced; the campus drive
+  test still runs it at stall torque as a what-if.
+- v2 on paper: a 30 mm lip from a standstill needs near-stall torque; forward tip under hard braking
+  downhill is a hand estimate; RTK corrections have no internet link yet.
 
 - Curb sensing (two-zone VL53L1X) and 2.5 m/s² safety braking exist only in simulation; drops under about
   6 cm are not flagged by design. See `docs/reports/2026-12-02-placement/`.
 
 - `/joint_states` publishes every physics step (~1000 Hz); the rate setting is ignored by gz-sim 8.10
 - Camera reaches ~8.5 Hz of 15 Hz with software rendering on 2 CPU cores (smoke test passes it at ≥ 50 % with a WARN)
-- Suspension stops limited to rocker ±10°, bogie ±15° by the inboard motors hitting the tray (D-005)
 - `gz sim` and `parameter_bridge` exit with errors on shutdown (signal); harmless
 
 ## Blocked
@@ -92,11 +99,11 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 
 ## Next up
 
-0. Gate 1 of `docs/roadmap.md`: steering decision, battery product, wheel choice, frame sketch (D-012: no shell)
-
-1. Branch protection on main; org Project board
-2. Steering decision (RG-D7): corner steering vs stronger motors vs geometry
-3. Jih: Discord `#goals` channel + GitHub webhook (instructions in the wiki, How We Work)
-4. Adrian: review CAD v0 and the suspension-stop problem (D-005)
+0. Rebuild `params/cart.yaml`, the Gazebo model, the CAD and the tests for the v2 cart (D-013); braking and
+   tip test first; re-run the curb and drop tests
+1. Owners confirm D-013: motor and wheel, 12 V battery, GPS first; then order plan v2
+2. Walk the route with a ruler: every lip over 10 mm (issue #14)
+3. Branch protection on main; org Project board
+4. Jih: Discord `#goals` channel + GitHub webhook (instructions in the wiki, How We Work)
 5. Datasheet pass for the remaining sensors, then OAK-D Lite stereo depth in sim
 6. Dev container; verify the Mac and Windows setups

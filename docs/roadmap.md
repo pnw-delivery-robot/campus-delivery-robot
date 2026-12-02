@@ -3,6 +3,11 @@
 Written 2026-12-02. **The live copy is the GitHub issue [pnw-delivery-robot/campus-delivery-robot#18](https://github.com/pnw-delivery-robot/campus-delivery-robot/issues/18)**: tick boxes there.
 This file is the same list for people reading the repo; it is refreshed when a gate changes.
 
+> **2026-12-02, decision D-013:** the cart is now two driven wheels and two casters on an open frame, with the
+> RoboClaw on USB and no Teensy, shell, lid lock, LTE, ultrasonics or security hardware. Lines below that
+> mention six wheels, suspension, the Teensy, the shell or the security computer are out of date:
+> `docs/design-v2.md` has the current design and each team's first steps.
+
 | Team | Their list |
 | --- | --- |
 | Mechanical | [pnw-delivery-robot/campus-delivery-robot#19](https://github.com/pnw-delivery-robot/campus-delivery-robot/issues/19) |
@@ -21,7 +26,7 @@ This file is the same list for people reading the repo; it is refreshed when a g
 - [ ] PRs #15 and #17 reviewed and merged
 
 ### Gate 1: every part chosen — end of December
-- [ ] Steering decision (#12): **nothing can be ordered or drawn until this is made**
+- [x] Steering decision (#12): two driven wheels and casters, D-013 (owners still to confirm)
 - [ ] Battery product named (#13)
 - [ ] Wheel and hub named (#6)
 - [ ] Frame layout sketched, frame-first (D-012)

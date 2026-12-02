@@ -1,5 +1,40 @@
 # Spending plan under a $3,000–4,000 ceiling (2026-12-01)
 
+> **Plan v2 below replaces steps 1 to 3** since decision D-013 (2026-12-02, bare-bones cart). The older plan is
+> kept underneath because D-011 points at it.
+
+## Plan v2 (D-013): one order, $2,842.26
+
+Decided by Jih (co-lead) on 2026-12-02, drafted by Claude. Prices are the team sheet's unless marked;
+"estimate" means no product is chosen. No shipping or tax (bought through the school). **The team sheet itself
+is unchanged.** Design: `docs/design-v2.md`. Proof for the base and motors: `docs/reports/2026-12-02-base-sizing/`.
+
+| Team line | Items | Cost |
+| --- | --- | --- |
+| Mechatronics | 3 goBILDA 5203 71.2:1 motors (2 + 1 spare) $164.97, gobilda.com price · RoboClaw 2x30A $134.95 · BNO085 $29.50 · motor mounts, hubs $54 · 3 pneumatic 200 mm wheels (2 + 1 spare) $45 · 2 swivel casters 125 mm $40, estimate · bearings, shafts $50 · wiring $30 | $548.42 |
+| Perception | Jetson Orin Nano Super $399 · OAK-D Lite $169 · NVMe 500 GB $70 · fan $15 · USB cables $20 · 1 kg ASA for brackets $30 · consumables $25 | $728.00 |
+| Electrical | battery $200, now 12 V, product not chosen · charger $100 · 2 converters $70 · fuse block + disconnect $40 · E-stop + contactor $45 · remote kill relay $25 · wiring $60 · WAGO $40 · passives $30 | $610.00 |
+| Mechanical | extrusion $120 · brackets, T-nuts $50 · base plate $60 · bucket $15, estimate · electronics box + cable glands $25 · fasteners $30 · RPLIDAR C1 $79.99 · 2 VL53L1X $45.90 | $425.89 |
+| Routing | SparkFun ZED-F9P RTK GPS $259.95 · L1/L2 antenna $85 | $344.95 |
+| Comms | travel router for the lab ROS network | $35.00 |
+| Shared | one replacement fund for all teams | $150.00 |
+| **Total** | | **$2,842.26** |
+
+About $1,158 stays under the $4,000 ceiling. It is not allocated: likely uses are a second set of motors in
+the other gear ratio, a 3D LiDAR, or the LTE link if a phone hotspot is not enough for GPS corrections.
+
+Against the older plan: out go 7 Pololu motors ($392.49), 4 wheels, 2 Teensy boards ($80), INA226 ($10), the
+PCB ($30), 6 ultrasonics ($45), 2 kg of shell filament ($60), camera windows ($15), liner, hinges and gasket
+($55), the LTE router, antennas and SIM ($210), the rear camera ($30) and the ESP32 GPS bridge ($24). In come
+3 goBILDA motors, 2 casters, a bucket and the RTK GPS in the first order.
+
+Open: the 12 V battery and charger are budget numbers, not products (Samudra, JacJac); the motor and wheel
+choice needs Ian and Hunter's check; which grant pays for which line is still not settled.
+
+---
+
+## Superseded by plan v2: the six-wheel plan (D-011)
+
 Decided by Jih (co-lead) on 2026-12-01, drafted by Claude from the team budget sheet
 (`Delivery_Robot_Budget_by_Team.xlsx`, team drive, not in this repo). Decision record: D-011.
 Prices are the sheet's: "verified" there means the price was checked, not that the part was bought.

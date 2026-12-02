@@ -1,5 +1,20 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (bare-bones redesign, D-013) · Claude with Jih · docs/design-v2-bare-bones
+Did: Jih's call D-013, with proof for each part. `tools/base_sizing.py`: hand numbers from maker data and 128
+Gazebo runs of four candidate bases (turn, arc, 13 mm lip + 1:12 ramp with a restart, lips of 13/20/30 mm).
+`docs/design-v2.md` (the cart, wiring, software, risks with a test for each, first steps per team),
+`docs/budget-plan-2026-12.md` plan v2 ($2,842.26), D-013, blockers.
+Evidence (SIMULATION ONLY): `docs/reports/2026-12-02-base-sizing/`. Skid steer with the 37D motors: 0 % of the
+commanded turn at 25, 50 and 90 % of stall. Two driven wheels + casters: 100 % with every motor. Two 37D
+motors: 58 % of stall on the ramp; the 100:1 stops on it. goBILDA 5203 71.2:1: ramp at 14 %, restart in
+0.52 s, 13 and 20 mm lips from a crawl at half of stall, 30 mm only at 90 % or with a run-up.
+Found on the way: lips, not turning, are what the simple base gives up; casters in front fail the 30 mm lip;
+the RoboClaw manual read here describes no stop on lost communication.
+Not done: params, model, CAD, placement check and tests still describe the six-wheel cart. Not tried on any
+hardware. Motor maker data only; no part is bought. Jazzy support of the LiDAR, camera and RoboClaw drivers
+not checked. Owners have not confirmed (Adrian, Ian, Hunter, Samudra, JacJac, Andre, security team).
+
 ## 2026-12-02 (macOS setup notes) · Claude with Jih · feat/components-and-street-survey
 Did: exact zsh steps for Apple silicon in `docs/wiki/Getting-Started.md`. Checked that `environment.yml`
 still solves for osx-arm64 (dry run with CONDA_OVERRIDE_OSX=14.0: gz-sim8 8.10.0, ros_gz_bridge 1.0.24).

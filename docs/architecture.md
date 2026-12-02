@@ -1,5 +1,8 @@
 # Architecture: what exists and what is missing
 
+> Decision D-013 (2026-12-02) changes the drive, the firmware layer and the parts: read `docs/design-v2.md`
+> next to this page. The layers and the gaps below are otherwise unchanged.
+
 Written 2026-12-02. One row per layer of the system, bottom to top. "In simulation" is what runs today in
 ROS 2 + Gazebo. "On the real cart" is what exists as hardware or code that would run on it: today, nothing.
 To-do lists: `docs/roadmap.md` and the team issues it links.
