@@ -153,7 +153,7 @@ def build_body(lid_open_deg: float = 0.0):
     tsx, tsy, tsz = (params.mm(v) for v in sens["tof"]["size"])
     for i, pose in enumerate(sens["tof"]["poses"]):
         tof = pose_loc(pose) * bd.Box(tsz, tsy, tsx)
-        tof.color, tof.label = style.DARK, f"tf_luna_{i}"
+        tof.color, tof.label = style.DARK, f"vl53l1x_{i}"
         parts.append(tof)
 
     # ---- E-stop on the rear face, antenna flag on the left side ------------------------------

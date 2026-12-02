@@ -17,7 +17,7 @@ the build123d CAD, the Gazebo model and the test worlds are all generated from i
 | --- | --- | --- |
 | `params/cart.yaml` → Gazebo model, with param checks | working | `python tools/gen_model.py` |
 | Rocker-bogie with differential, driving in Gazebo Harmonic | verified | [spike report](docs/spikes/2026-12-01-rocker-differential.md) |
-| IMU, 2D LiDAR (RPLIDAR C1 datasheet range; 240° arc the body leaves clear), colour camera, two TF-Luna ToF curb sensors | working, headless | `tests/ros_drive_check.py` |
+| IMU, 2D LiDAR (RPLIDAR C1 datasheet range; 240° arc the body leaves clear), colour camera, two VL53L1X ToF curb sensors (two zones each) | working, headless | `tests/ros_drive_check.py` |
 | ROS 2 Jazzy launch + bridge (`/cmd_vel`, `/odom`, `/tf`, `/imu`, `/scan`, `/camera/image`, `/tof/left`, `/tof/right`, `/joint_states`, `/ground_truth`) | working | `bash tests/ros_smoke.sh` |
 | build123d CAD → STEP, renders, sim meshes, design checks | working (concept v0, for Adrian) | `cad/README.md`, `cad/checks.json` |
 | Nav2 Route Server interface for Andre's rerouting | interface verified, no campus graph yet | `routing-interface` skill |

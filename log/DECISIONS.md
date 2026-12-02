@@ -67,3 +67,17 @@ are level, median difference 1 cm).
 Why: curbs and ramps are what the cart and the ToF curb detector have to deal with; the 1 m of relief is not.
 Cost: a mesh is a skin, so `tests/campus_curb_test.py` must pass after any change to the ground.
 
+## D-011 · 2026-12-01 · Curb sensor, motors, battery, and a spending order (Jih)
+Chose: (1) the curb sensors are 2 x Pololu VL53L1X, each read as two zones; the sim, the pose (0.25 m, 28 deg
+down) and the curb detector follow (slope between two ground points; up to 1:12 either way is not a drop).
+(2) 7 drive motors: six driven wheels and one spare. (3) The 24 V 20 Ah LiFePO4 battery; the 50 Ah is not
+bought. (4) Buy in the order of `docs/budget-plan-2026-12.md`: step 1 is $3,025 of parts, steps 1 + 2 are
+$3,610 ($3,899 with shipping), under the $3,000-4,000 ceiling. (5) Safety stops brake at 2.5 m/s2.
+Rejected: keeping the TF-Luna model (not the part in the budget); raising the single-beam threshold (a ramp
+still reads as a drop of look-ahead / 12); four driven wheels (the sim cannot turn even with six at rated
+torque); the 50 Ah battery (about 10 cm too tall for the tray, 6 kg heavier, ramp thrust margin 34 % -> 11 %).
+Why: the sim must model what is bought, and the sheet's $5,123 does not fit the ceiling.
+Decided by Jih as co-lead on 2026-12-01 ("just make it happen", ceiling about $3,000-4,000); drafted by Claude.
+To confirm with the owners: Adrian (battery bay, mass), Ian and Hunter (motors, braking), Samudra and JacJac
+(battery, converters), each team for the lines moved to step 3.
+

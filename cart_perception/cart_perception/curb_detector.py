@@ -1,9 +1,14 @@
-"""Curb and drop-off detection from the two downward-pitched TF-Luna sensors.
+"""Curb and drop-off detection from the two downward-pitched VL53L1X sensors, each read as two zones.
 
-    /tof/left, /tof/right (LaserScan, 1 beam) -> rolling median -> ok / rise / drop
+    /tof/left, /tof/right  (LaserScan: the real driver sends [near, far]; the simulator sends a fan of rays)
+        -> near and far zone readings -> two ground points -> slope ahead -> ok / rise / drop
+A legal curb ramp (1:12) is "ok" in both directions; a curb falls away far more steeply. One range alone
+cannot tell them apart (issue #16, docs/reports/2026-12-02-placement).
 Publishes
-    /perception/curb         std_msgs/String  e.g. "left=ok right=drop" (+ ranges)
+    /perception/curb         std_msgs/String  e.g. "left=ok right=drop left_slope=0.01 right_slope=0.48"
     /perception/drop_ahead   std_msgs/Bool    true while either side sees a drop (the safety monitor stops)
+    /perception/curb_speed_limit  std_msgs/Float32  m/s: walking pace while the ground ahead slopes at all
+                                                    (a ramp, or the first sign of an edge), otherwise no limit
 """
 import math
 from collections import deque
@@ -13,7 +18,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
-from std_msgs.msg import Bool, String
+from std_msgs.msg import Bool, Float32, String
 
 from cart_perception import core
 
@@ -21,50 +26,53 @@ from cart_perception import core
 class CurbDetector(Node):
     def __init__(self):
         super().__init__("curb_detector")
-        self.declare_parameter("tof_z", 0.2)
-        self.declare_parameter("tof_pitch", 0.5236)
-        self.declare_parameter("threshold", 0.045)
-        self.declare_parameter("window", 7)
-        self.declare_parameter("calibrate_samples", 60)
-        z, pitch = self.get_parameter("tof_z").value, self.get_parameter("tof_pitch").value
-        self.geometric = core.tof_expected_range(z, pitch)
+        self.declare_parameter("tof_z", 0.25)
+        self.declare_parameter("tof_pitch", 0.4887)
+        self.declare_parameter("zone_half", math.radians(7.5))
+        self.declare_parameter("zone_offset", math.radians(6.0))
+        self.declare_parameter("slope_limit", core.RAMP_SLOPE + 0.035)
+        self.declare_parameter("caution_slope", 0.04)       # half a legal ramp: slow down from here
+        self.declare_parameter("caution_speed", 0.5)
+        self.declare_parameter("window", 3)
+        self.declare_parameter("calibrate_samples", 30)
         # Auto-zero: the first samples (cart standing on flat ground at start-up) set each sensor's flat-ground
-        # range, which absorbs mounting tolerance and how low the cart sits. Falls back to geometry.
+        # slope, which absorbs mounting tolerance. Kept only if it is small; otherwise zero.
         self.cal = {"left": [], "right": []}
-        self.expected_side = {"left": self.geometric, "right": self.geometric}
-        self.expected = self.geometric
+        self.zero = {"left": 0.0, "right": 0.0}
         w = self.get_parameter("window").value
         self.buf = {"left": deque(maxlen=w), "right": deque(maxlen=w)}
         self.state = {"left": "ok", "right": "ok"}
         self.pub = self.create_publisher(String, "/perception/curb", 10)
         self.drop = self.create_publisher(Bool, "/perception/drop_ahead", 10)
+        self.limit = self.create_publisher(Float32, "/perception/curb_speed_limit", 10)
         for side in ("left", "right"):
             self.create_subscription(LaserScan, f"/tof/{side}", lambda m, s=side: self._tof(s, m),
                                      qos_profile_sensor_data)
 
     def _tof(self, side, m):
-        r = m.ranges[0] if m.ranges else math.inf
-        r = r if r == r else math.inf
-        n_cal = self.get_parameter("calibrate_samples").value
+        g = lambda name: self.get_parameter(name).value  # noqa: E731
+        near, far = core.tof_zone_ranges(list(m.ranges), m.angle_min, m.angle_increment, g("zone_half"), g("zone_offset"))
+        slope = core.tof_slope(near, far, g("tof_z"), g("tof_pitch"), g("zone_offset"))
+        n_cal = g("calibrate_samples")
         if len(self.cal[side]) < n_cal:
-            if math.isfinite(r):
-                self.cal[side].append(r)
+            if slope is not None and math.isfinite(slope):
+                self.cal[side].append(slope)
             if len(self.cal[side]) == n_cal:
                 med = median(self.cal[side])
-                if abs(med - self.geometric) < 0.06:   # plausible flat ground: use it
-                    self.expected_side[side] = med
-                self.get_logger().info(f"{side} ToF flat-ground range {self.expected_side[side]:.3f} m "
-                                       f"(geometry {self.geometric:.3f} m)")
+                if abs(med) < 0.05:                    # plausible flat ground: use it
+                    self.zero[side] = med
+                self.get_logger().info(f"{side} ToF flat-ground slope offset {self.zero[side]:+.3f}")
             return
-        self.buf[side].append(r)
+        self.buf[side].append(math.inf if slope is None else slope)      # no far reading sorts as the steepest drop
         med = median(self.buf[side])
-        self.state[side] = core.classify_tof(med, self.expected_side[side], self.get_parameter("threshold").value)
+        self.state[side] = core.classify_slope(None if med == math.inf else med, self.zero[side], g("slope_limit"))
         if side == "right":  # publish once per pair
             msg = " ".join(f"{s}={self.state[s]}" for s in ("left", "right"))
-            rng = " ".join(f"{s}_m={median(self.buf[s]):.3f}" for s in ("left", "right") if self.buf[s])
-            exp = " ".join(f"{s}_expected_m={self.expected_side[s]:.3f}" for s in ("left", "right"))
-            self.pub.publish(String(data=f"{msg} {rng} {exp}"))
+            val = " ".join(f"{s}_slope={median(self.buf[s]):+.3f}" for s in ("left", "right") if self.buf[s])
+            self.pub.publish(String(data=f"{msg} {val}"))
             self.drop.publish(Bool(data="drop" in self.state.values()))
+            steep = max(abs(median(self.buf[s]) - self.zero[s]) for s in ("left", "right") if self.buf[s])
+            self.limit.publish(Float32(data=g("caution_speed") if steep > g("caution_slope") else 99.0))
 
 
 def main():

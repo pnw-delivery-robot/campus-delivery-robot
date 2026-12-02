@@ -1,5 +1,26 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (VL53L1X two-zone curb sensing, D-011) · Claude with Jih · feat/components-and-street-survey · issue #16
+Goal: Jih's call on 2026-12-01: the VL53L1X is the part, make the motor and battery decisions under a
+$3,000-4,000 ceiling, put the sensor in the sim with a two-zone curb detector and re-run perception.
+Did: `params/cart.yaml` `tof` is now 2 x VL53L1X (0.25 m, 28 deg down, 27 deg fan, two zones) and
+`drivetrain.max_decel: 2.5`; `gen_model.py` models the sensor as a fan of rays in the vertical plane;
+`cart_perception`: `tof_zone_ranges`, `tof_slope`, `classify_slope`, new `curb_detector` (slope ahead; up to
+1:12 either way is ok), walking-pace limit near slopes in `safety_monitor`; unit tests; `tests/campus_drop_test.py`;
+CAD re-exported (sensor moved, label `vl53l1x_N`); Teensy moved to the centre line; D-011;
+`docs/budget-plan-2026-12.md`; `params/components.yaml` (7 motors, 50 Ah dropped).
+Evidence (SIMULATION ONLY): `docs/reports/2026-12-02-placement/`: drop test 4/4 (stops 0.30 and 0.35 m
+before two curbs from 0.9 m/s, drives down two ramps); whole route with perception on: 99.5 % in 423 s
+(was 13 %, stalled), 97.5 % of people within 3 m tracked, median error 8.8 cm, 0 collisions.
+Problems found: (1) at 1 m/s2 braking the cart ran 0.45 m past the curb edge it had just detected: hence
+2.5 m/s2 and the walking-pace limit. (2) The visible ground had a 15 cm pit at the top of some ramps that the
+collision mesh did not have; the ToF saw it as a drop. Fixed in `campus_ground.py`. (3) 32 false track samples
+on the route run (1 before), probably the LiDAR plane on the ground while tilted on ramps: not checked.
+(4) A zone with most rays past the sensor's range must still give a reading, or every ramp is a drop.
+Trade-off written down: drops under about 6 cm are no longer flagged (2.3 cm before, with every ramp).
+Not done: `tests/curb_eval.py` on the test track (its 3 cm steps are below the new limit; marked in the file);
+dusk and night runs; anything on a real VL53L1X or with real motors braking; the team budget sheet itself.
+
 ## 2026-12-02 (street view, curb standards, bought parts, placement) · Claude with Jih · feat/components-and-street-survey · issue #16
 Goal: check the campus in Google Maps, look up US curb rules, put the parts the team budgeted into the CAD and
 test whether their placements make sense.

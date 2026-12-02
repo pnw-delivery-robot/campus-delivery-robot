@@ -301,6 +301,10 @@ def _surface_polys(g: Ground):
         tx, ty = bx + ux * L, by + uy * L
         e = 0.004
         polys.append([(bx - nx, by - ny, e), (tx - nx, ty - ny, g.curb + e), (tx + nx, ty + ny, g.curb + e), (bx + nx, by + ny, e)])
+        # level landing above the ramp, as in the collision mesh: without it the cameras and ToF sensors see a
+        # 15 cm pit wherever a 0.5 m cell was cut a little past the top of the ramp
+        lx, ly = tx + ux * 0.8, ty + uy * 0.8
+        polys.append([(tx - nx, ty - ny, g.curb + e), (lx - nx, ly - ny, g.curb + e), (lx + nx, ly + ny, g.curb + e), (tx + nx, ty + ny, g.curb + e)])
     return polys
 
 

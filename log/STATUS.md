@@ -8,12 +8,12 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 | --- | --- |
 | params → Gazebo model | working (CAD meshes as visuals, boxes as collisions) |
 | Rocker-bogie differential in sim | verified (spike 2026-12-01) |
-| Sensors in sim | in progress (ToF modelled as TF-Luna, budget buys VL53L1X): IMU, LiDAR, colour camera, 2 × TF-Luna work; LiDAR/ToF/OAK-D size from datasheets; depth, ultrasonics, IMU noise not yet |
+| Sensors in sim | in progress: IMU, LiDAR, colour camera, 2 × VL53L1X (two zones each) work; LiDAR/ToF/OAK-D size from datasheets; depth, ultrasonics, IMU noise not yet |
 | Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + public lidar: car surfaces at road level, lawns and walkways 0.15 m higher, 104 generated curb ramps, 1,110 real trees, 12 walking people, day/dusk/night; plain facades, Calumet Hall traced ±5 m, ramps and curbs not surveyed |
 | ROS 2 launch + bridge | working |
 | CAD (build123d) | working, concept v0: STEP, renders, sim meshes, automatic checks |
 | Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (279 nodes, 666 edges, SULB → Calumet Hall 364 m), unsurveyed |
-| Perception | in progress: MVP runs in sim (LiDAR tracks, ToF curbs, camera overlay, safety monitor); stalls at curb ramps on the new two-level campus (ToF reads a 1:12 ramp as a drop); no camera detector, no depth, not on hardware |
+| Perception | in progress: MVP runs in sim (LiDAR tracks, ToF curbs, camera overlay, safety monitor); curb ramps passed and curbs stopped for with the two-zone VL53L1X detector; no camera detector, no depth, not on hardware |
 | Evaluation harness | in progress: live-sim scoring vs ground truth (people, curbs); no rosbag input, no baselines |
 | Repo / CI | in progress: 5 public repos pushed (pnw-delivery-robot), wiki 9 pages, 14 research-goal issues seeded; CI green on GitHub (params, gitleaks, CAD checks, ROS smoke + drive test; run 46778703229); branch protection not set |
 | Dev env | in progress: conda/RoboStack on Linux verified; Mac, Windows, container not verified |
@@ -47,8 +47,9 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
   `docs/reports/2026-12-02-campus-levels/`
 
 - Bought parts listed with sizes (`params/components.yaml`) and placed in the CAD (`cart_inside`); placement
-  checked on paper: tray layout fits, LiDAR and camera poses pass, ToF pose and sensor model do not match
-  what is being bought: `docs/reports/2026-12-02-placement/`
+  checked on paper: tray layout fits, LiDAR and camera poses pass; ToF is now the VL53L1X at its new pose:
+  `docs/reports/2026-12-02-placement/`
+- Decisions D-011: VL53L1X, 7 motors, 20 Ah battery, spending order under $4,000: `docs/budget-plan-2026-12.md`
 - Campus checked in Street View (2011 inside, 2024 on the streets): `worlds_src/pnw_hammond_street_survey.yaml`
 
 ## In progress
@@ -69,10 +70,8 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
   wheel, partial at stall. Needs a steering decision (RG-D7). Until then the campus drive test runs at
   stall torque as a what-if.
 
-- **With perception on, the cart stalls at the first straight-on curb ramp downhill** (simulation, 47 m into
-  the campus route): the ToF curb detector reads a legal 1:12 ramp as a drop-off (7 cm more range, threshold
-  4.5 cm) and the safety monitor has no way out. Decision needed: `docs/reports/2026-12-02-campus-levels/`.
-  The 97 % / 0-false-track numbers of the perception MVP report are from the old flat world.
+- Curb sensing (two-zone VL53L1X) and 2.5 m/s² safety braking exist only in simulation; drops under about
+  6 cm are not flagged by design. See `docs/reports/2026-12-02-placement/`.
 
 - `/joint_states` publishes every physics step (~1000 Hz); the rate setting is ignored by gz-sim 8.10
 - Camera reaches ~8.5 Hz of 15 Hz with software rendering on 2 CPU cores (smoke test passes it at ≥ 50 % with a WARN)

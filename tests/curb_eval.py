@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""SIMULATION ONLY. Curb / step detection with the two TF-Luna sensors on the test track.
+"""SIMULATION ONLY. Curb / step detection on the test track. NOT RE-RUN since the curb sensors became
+two-zone VL53L1X (2026-12-01): its 3 cm steps are below what the slope test flags by design, and the
+constants below are for the old pose. Use tests/campus_drop_test.py for curbs and ramps.
 
 Drives straight over the test track (bump under the left wheels at x=2, a full-width step up at x=4
 and down at x=6, a 1:12 ramp at x=8) with the curb detector running, and reports where each event was

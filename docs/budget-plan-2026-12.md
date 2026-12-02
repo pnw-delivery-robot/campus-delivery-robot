@@ -1,0 +1,52 @@
+# Spending plan under a $3,000–4,000 ceiling (2026-12-01)
+
+Decided by Jih (co-lead) on 2026-12-01, drafted by Claude from the team budget sheet
+(`Delivery_Robot_Budget_by_Team.xlsx`, team drive, not in this repo). Decision record: D-011.
+Prices are the sheet's: "verified" there means the price was checked, not that the part was bought.
+**The team sheet itself is unchanged**: this is the order to buy in, not a new sheet.
+
+The sheet adds up to **$5,122.51** of parts, **$5,532** with its 8 % shipping. With the two extra motors, brackets and wheels below it would be $5,282.65. That is above the
+ceiling, so the plan is in three steps. Step 1 is the cart that can drive the route; nothing in steps 2 or 3 is needed for that.
+
+## The two calls
+
+| Question | Call | Why |
+| --- | --- | --- |
+| Motors | **7** Pololu 37D 24 V 50:1 (6 driven wheels + 1 spare), +$112.14 over the sheet's 5 | the design drives six wheels (Dec 2026 decision); the sim cannot turn even with six at rated torque (RG-D7), so four driven wheels is not an option; one spare because a stalled gearmotor is the likeliest thing to break |
+| Battery | **24 V 20 Ah LiFePO4** (Electrical's line, $200). The 50 Ah ($350) is not bought | the 50 Ah case is about 10 cm taller than the tray and 6 kg heavier, which cuts the ramp thrust margin from 34 % to 11 % (RG-E1); 20 Ah at roughly 60–100 W average is 5–8 hours, far more than a campus route needs |
+| Also dropped | suspension springs / shocks ($80) | a rocker-bogie has none |
+
+## Step 1: the cart drives the route — $3,024.83 parts, about $3,267 with shipping
+
+| Team line | Items | Cost |
+| --- | --- | --- |
+| Mechatronics | 7 motors $392.49 · RoboClaw 2x30A $134.95 · BNO085 $29.50 · 6 brackets + hubs $54 · 7 wheels $105 · bearings, shafts $50 · wiring $30 | $795.94 |
+| Perception | Jetson Orin Nano Super $399 · OAK-D Lite $169 · NVMe 500 GB $70 · fan $15 · USB cables $20 · camera windows $15 · 1 kg ASA $30 · consumables $25 | $743.00 |
+| Electrical | 20 Ah battery $200 · charger $100 · 2 converters $70 · fuse block + disconnect $40 · E-stop + contactor $45 · remote kill relay $25 · 2 Teensy 4.1 $80 · INA226 $10 · wiring $60 · 1 PCB $30 · WAGO $40 · passives $30 | $730.00 |
+| Mechanical | extrusion $120 · brackets, T-nuts $50 · base plate $60 · liner $30 · hinges, gasket $25 · cable glands $25 · fasteners $30 · RPLIDAR C1 $79.99 · 2 VL53L1X $45.90 · 6 ultrasonics $45 · 2 kg ASA $60 | $570.89 |
+| Comms | travel router for the lab ROS network | $35.00 |
+| Shared | one replacement fund for all teams (was five funds, $405) | $150.00 |
+
+## Step 2: if the ceiling is $4,000 — +$584.95, running total $3,609.78 parts, about $3,899 with shipping
+
+| Item | Cost | Why second |
+| --- | --- | --- |
+| LTE router $125, antennas $25, SIM for 3 months $60 | $210.00 | needed once the cart leaves lab Wi-Fi; three months covers spring testing |
+| Rear wide-angle USB camera | $30.00 | covers the 120° behind the cart that the LiDAR cannot see |
+| SparkFun ZED-F9P RTK GPS $259.95 + L1/L2 antenna $85 | $344.95 | Andre's rerouting does not use it in v1; buy when outdoor localisation needs it |
+
+## Step 3: not bought under this ceiling — $1,672.87
+
+50 Ah battery $350 · charging-station contacts $70 · 3 more PCBs $90 · LED screen $20 · springs $80 ·
+8 kg of ASA filament $239.92 (11 kg budgeted, 3 kept) · the per-team replacement funds beyond the shared
+one $255 · ESP32 boards $24 · cybersecurity items: backup GPS tracker and its subscription $136, SIM months
+4–8 $100, solenoid locks $30, NFC reader $23, tamper switch $15, ATECC608A $12, Raspberry Pi 5 and its supply
+$75, TPMs $48, RTL-SDR $84.95, vibration dampers $20.
+
+## What this does not settle
+
+- Which grant pays for which line: each grant has its own rules. The sixth and seventh motor sit in
+  Mechatronics here; the team had agreed to spread that cost.
+- The wheels (6–8 in pneumatic at $15 is an estimate; the sim uses 150 mm solid): RG-D1.
+- Whether the real motors and the RoboClaw can brake at 2.5 m/s² (the sim now assumes they can).
+- Shipping is the sheet's flat 8 %.

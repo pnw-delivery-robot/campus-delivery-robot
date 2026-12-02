@@ -85,7 +85,9 @@ def tof_candidate(name, x, z, pitch_deg, fov_deg, zones, noise, rate, front_edge
             xf, zf = rf * math.cos(p - off), z - rf * math.sin(p - off)
             return -(zf - zn) / (xf - xn)                                        # downhill slope seen, + = falling
         flat = cone_reading(z, p, f, "flat", 0)
-        ramp = max(stat("ramp", s) for s in starts)
+        # level cart at the top of a ramp reads less than 1:12 (the near zone is still on the flat), but once the
+        # body pitches on a ramp, level ground ahead reads a full 1:12 the other way: allow the whole 1:12
+        ramp = max(max(stat("ramp", s) for s in starts), RAMP)
         dx = z / math.tan(p - off) - z / math.tan(p + off)
         sigma = math.sqrt(2) * noise * math.sin(p) / dx
     threshold = ramp + 3 * sigma
@@ -177,6 +179,7 @@ def layout_check(cart, comp):
         ("battery -> fuse block", "power", run(at["battery_20ah"], at["fuse_disconnect"]), 0.6),
         ("fuse block -> RoboClaw", "power", run(at["fuse_disconnect"], at["roboclaw"]), 0.6),
     ]
+    problems += [f"{n} is {L} m, over the {lim} m limit for {k}" for n, k, L, lim in cables if L > lim]
     return {"tray_inside_mm": [round(float(v)) for v in room], "parts": len(boxes), "problems": problems,
             "inside_parts_mass_kg": round(m, 2), "inside_parts_com_mm": [round(float(v)) for v in com],
             "battery_50ah_fits_tray": bool((np.array(big) <= room + 0.5).all()),
@@ -203,25 +206,18 @@ def main():
     d, w, S = cart["drivetrain"], cart["wheel"], cart["sensors"]
     front_edge = d["wheel_x"]["front"] + w["radius"]
     v, acc = d["service_speed"], d["max_accel"]
-    stop = v * v / (2 * acc) + v * (0.1 + LATENCY)
+    brake = d.get("max_decel", acc)
+    stop = v * v / (2 * brake) + v * (0.1 + LATENCY)
     tx, tz = S["tof"]["poses"][0][0], S["tof"]["poses"][0][2]
     tp = math.degrees(S["tof"]["poses"][0][4])
     vl = comp["sensors"]["tof"]
-    K = dict(front_edge=front_edge, v_service=v, accel=acc, front_axle=d["wheel_x"]["front"])
-    tof = [tof_candidate("A  what the sim models: TF-Luna, 2 deg beam", tx, tz, tp, 2, 1, 0.03, 100, **K),
-           tof_candidate("B  bought VL53L1X, full 27 deg cone, same pose", tx, tz, tp, vl["fov_deg"], 1, 0.005, 50, **K),
-           tof_candidate("C  VL53L1X, 15 deg region of interest, same pose", tx, tz, tp, vl["roi_fov_deg"], 1, 0.005, 50, **K)]
-    best = None
-    for z in (0.20, 0.25, 0.30, 0.35, 0.40, 0.45):                    # two-zone search: height and pitch
-        for pitch in range(24, 61, 2):          # far zone stays 18 deg or more below level: the body pitches +/- 3 deg
-            c = tof_candidate(f"VL53L1X two zones, z {z:.2f} m, pitch {pitch} deg", tx, z, pitch, vl["roi_fov_deg"], 2, 0.005, 50, **K)
-            ok = (c["smallest_drop_told_from_a_ramp_m"] or 9) <= 0.6 * w["radius"] and c["cone_clears_bumper"] and c["range_ok_in_sun_short_mode"]
-            if ok and (best is None or c["max_speed_to_stop_in_time_mps"] > best["max_speed_to_stop_in_time_mps"]):
-                best = c
-    tof.append(tof_candidate("D  VL53L1X two zones, same pose", tx, tz, tp, vl["roi_fov_deg"], 2, 0.005, 50, **K))
-    if best:
-        best["name"] = "E  best found: " + best["name"]
-        tof.append(best)
+    K = dict(front_edge=front_edge, v_service=v, accel=S["tof"].get("brake", d.get("max_decel", acc)), front_axle=d["wheel_x"]["front"])
+    OLD = (0.20, 30)                   # the pose the sim used until 2026-12-01
+    tof = [tof_candidate("A  until 2026-12-01: TF-Luna, 2 deg beam, 0.20 m, 30 deg", tx, OLD[0], OLD[1], 2, 1, 0.03, 100, **K),
+           tof_candidate("B  VL53L1X, full 27 deg cone, one reading, old pose", tx, OLD[0], OLD[1], vl["fov_deg"], 1, 0.005, 50, **K),
+           tof_candidate("C  VL53L1X, two zones, old pose", tx, OLD[0], OLD[1], vl["roi_fov_deg"], 2, 0.005, 50, **K),
+           tof_candidate("D  in the sim now (params/cart.yaml): VL53L1X, two zones", tx, tz, round(tp), vl["roi_fov_deg"], 2, 0.005, 50, **K)]
+    best = tof[-1]
     lx, _, lz = S["lidar"]["pose"][:3]
     top = cart["body"]["lid"]["z_max"]
     lidar = [

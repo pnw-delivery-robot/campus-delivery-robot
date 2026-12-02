@@ -2,6 +2,7 @@
 
     ros2 launch cart_perception perception.launch.py [detector:=rfdetr] [use_sim_time:=true]
 """
+import math
 import os
 
 import yaml
@@ -25,7 +26,9 @@ def generate_launch_description():
         DeclareLaunchArgument("detector", default_value="none"),
         Node(package="cart_perception", executable="lidar_obstacles", parameters=[sim, mount]),
         Node(package="cart_perception", executable="curb_detector",
-             parameters=[sim, {"tof_z": float(tof[2]), "tof_pitch": float(tof[4])}]),
+             parameters=[sim, {"tof_z": float(tof[2]), "tof_pitch": float(tof[4]),
+                               "zone_half": math.radians(s["tof"].get("zone_fov_deg", 15) / 2),
+                               "zone_offset": math.radians(s["tof"].get("zone_offset_deg", 6))}]),
         Node(package="cart_perception", executable="camera_fusion",
              parameters=[sim, {"cam_x": float(cam["pose"][0]), "cam_y": float(cam["pose"][1]),
                                "cam_z": float(cam["pose"][2]), "hfov": float(cam["hfov_deg"]) * 3.14159265 / 180,

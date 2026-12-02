@@ -128,14 +128,19 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
         imu, lid, cam = sp["imu"], sp["lidar"], sp["camera"]
         pose = lambda v: " ".join(str(x) for x in v)  # noqa: E731
         half = math.radians(lid.get("fov_deg", 360)) / 2
+        tf = sp.get("tof", {})
+        tof_half = math.radians(tf.get("fov_deg", 27)) / 2
+        # VL53L1X: a 27 deg cone, modelled as a fan of rays in the VERTICAL plane (the sensor is rolled 90 deg, so
+        # the scan's "horizontal" angle is elevation: negative = steeper down). cart_perception turns the fan
+        # into the sensor's near and far zone readings. One LaserScan per sensor.
         tof = "".join(f"""
-      <sensor name="tof_{i}" type="gpu_lidar"><pose>{pose(tp)}</pose><always_on>1</always_on>
-        <update_rate>{sp.get("tof", {}).get("rate", 100)}</update_rate><topic>tof/{'left' if tp[1] > 0 else 'right'}</topic>
+      <sensor name="tof_{i}" type="gpu_lidar"><pose>{tp[0]} {tp[1]} {tp[2]} 1.5708 {tp[4]} {tp[5]}</pose><always_on>1</always_on>
+        <update_rate>{tf.get("rate", 25)}</update_rate><topic>tof/{'left' if tp[1] > 0 else 'right'}</topic>
         <gz_frame_id>tof_{'left' if tp[1] > 0 else 'right'}_link</gz_frame_id>
-        <lidar><scan><horizontal><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></horizontal>
+        <lidar><scan><horizontal><samples>{tf.get("rays", 19)}</samples><resolution>1</resolution><min_angle>{-tof_half:.4f}</min_angle><max_angle>{tof_half:.4f}</max_angle></horizontal>
           <vertical><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></vertical></scan>
-          <range><min>0.2</min><max>8.0</max><resolution>0.01</resolution></range>
-          <noise><type>gaussian</type><mean>0</mean><stddev>0.03</stddev></noise></lidar></sensor>""" for i, tp in enumerate(sp.get("tof", {}).get("poses", [])))
+          <range><min>{tf.get("range_min", 0.04)}</min><max>{tf.get("range_max", 1.3)}</max><resolution>0.001</resolution></range>
+          <noise><type>gaussian</type><mean>0</mean><stddev>{tf.get("noise_std", 0.005)}</stddev></noise></lidar></sensor>""" for i, tp in enumerate(tf.get("poses", [])))
         body_sensors = f"""
       <sensor name="imu" type="imu"><pose>{pose(imu['pose'])}</pose><always_on>1</always_on>
         <update_rate>{imu['rate']}</update_rate><topic>imu</topic><gz_frame_id>imu_link</gz_frame_id></sensor>
@@ -240,7 +245,7 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
       {left}{right}
       <wheel_separation>{d['track_width']}</wheel_separation><wheel_radius>{r}</wheel_radius>
       <max_linear_velocity>{d['max_speed']}</max_linear_velocity><min_linear_velocity>-{d['max_speed']}</min_linear_velocity>
-      <max_linear_acceleration>{d['max_accel']}</max_linear_acceleration><min_linear_acceleration>-{d['max_accel']}</min_linear_acceleration>
+      <max_linear_acceleration>{d['max_accel']}</max_linear_acceleration><min_linear_acceleration>-{d.get('max_decel', d['max_accel'])}</min_linear_acceleration>
       <topic>cmd_vel</topic><odom_topic>odom</odom_topic><tf_topic>tf</tf_topic>
       <frame_id>odom</frame_id><child_frame_id>base_link</child_frame_id><odom_publish_frequency>50</odom_publish_frequency>
     </plugin>

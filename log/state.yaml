@@ -16,9 +16,8 @@ deliverables:
   agent_skills: working
   robustness_dr: working   # simulation only
 known_issues:
-  - sim_tof_is_tf_luna_but_budget_buys_vl53l1x
-  - battery_50ah_too_tall_for_tray
-  - tof_curb_detector_stops_at_legal_curb_ramps   # sim, campus route metre 47
+  - two_zone_curb_sensing_untested_on_hardware
+  - braking_2p5_mps2_untested_on_hardware
   - cannot_skid_steer_at_rated_torque
   - joint_states_rate_ignored
   - camera_rate_software_rendering

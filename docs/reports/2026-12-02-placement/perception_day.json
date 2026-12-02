@@ -1,0 +1,25 @@
+{
+ "title": "SIMULATION ONLY - perception MVP on the PNW campus world",
+ "lighting": "day",
+ "sim_seconds": 423.3,
+ "wall_seconds": 1980.7,
+ "route_progress": 0.995,
+ "scored_scans": 4232,
+ "pedestrian_recall_within_3m": 0.975,
+ "pedestrian_samples_within_3m": 204,
+ "pedestrian_recall_3_to_8m": 0.98,
+ "pedestrian_samples_3_to_8m": 307,
+ "median_position_error_m": 0.088,
+ "track_precision_within_8m": 0.97,
+ "false_tracks_within_8m": 32,
+ "safety_stops": 5,
+ "time_stopped_s": 6.4,
+ "min_clearance_to_person_m": 0.44,
+ "collision_samples": 0,
+ "camera_frames_saved": 4,
+ "notes": [
+  "ground truth from Gazebo; people are simplified shapes",
+  "LiDAR is unaffected by lighting in sim",
+  "cart: what-if model (stall torque, grip 0.5) because the params cart cannot turn (RG-D7)"
+ ]
+}
