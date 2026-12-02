@@ -30,14 +30,20 @@ wheel:               # the two driven wheels: 200 mm (8 in) pneumatic, part not 
   mass: 1.00         # wheel + hub, per wheel; typical, not weighed
   friction: 0.9      # rubber on dry concrete, estimate
 
-caster:              # two swivel casters, 150 mm (6 in), part not chosen. 125 mm ones fail the 30 mm lip test
+caster:              # swivel caster, 150 mm (6 in), part not chosen. 125 mm ones fail the 30 mm lip test
+  # PROPOSAL, NOT APPROVED (spike/lip-margin, docs/reports/2026-12-04-lip-margin): ONE caster on the centre
+  # line instead of two at y = +/-0.155. A lip met by one of two casters lifts the weight off the driven wheel
+  # on that side and stops the cart below 0.5 m/s (simulation only); one centre caster cannot be caught alone.
+  # Cost: the sideways tip angle falls from about 40 to 28 degrees empty (hand number). Adrian decides.
+  # The generator always builds a mirrored pair, so the one caster is written as two half-weight casters in
+  # the same place (pin_y 0, masses halved). Before: pin_y 0.155, wheel_mass 0.40, fork_mass 0.30.
   pin_x: -0.390      # the vertical swivel pin, behind the drive axle
-  pin_y: 0.155       # left pin; the right one is mirrored
+  pin_y: 0.0         # on the centre line (was 0.155, mirrored)
   radius: 0.075
   width: 0.030
   trail: 0.040       # the wheel sits this far behind its pin when driving forward
-  wheel_mass: 0.40
-  fork_mass: 0.30
+  wheel_mass: 0.20   # half of one 0.40 kg caster wheel: see above
+  fork_mass: 0.15    # half of one 0.30 kg fork
   friction: 0.9
 
 drivetrain:
