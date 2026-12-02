@@ -36,3 +36,4 @@ cad/tmp/
 *.sldprt
 *.f3d
 *snapshot*.zip
+runs/

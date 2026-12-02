@@ -1,0 +1,422 @@
+#!/usr/bin/env python3
+"""Generate the PNW Hammond campus world and its walkway route graph from OpenStreetMap data.
+
+    python tools/gen_campus.py                                   # day, no clutter
+    python tools/gen_campus.py --lighting dusk --clutter 60 --seed 3
+    python tools/gen_campus.py --world /tmp/w.sdf --graph /tmp/g.geojson --map /tmp/m.png
+
+Inputs (committed):
+    worlds_src/pnw_hammond_osm.json     OSM extract (ODbL, (c) OpenStreetMap contributors), local metres
+    worlds_src/pnw_hammond_extra.yaml   things OSM lacks (Calumet Hall), delivery endpoints
+Outputs:
+    cart_gazebo/worlds/pnw_hammond.sdf               Gazebo world (generated, git-ignored)
+    cart_navigation/graphs/pnw_hammond.geojson       Nav2 Route Server graph (committed; ids are stable
+                                                     for the same OSM extract)
+    docs/img/pnw_hammond_map.png                     top-down map with the SULB -> Calumet Hall route
+
+Frame: x east, y north, metres, origin at the SULB centroid. This is NOT yet the SLAM map frame; the
+transform comes from the first real mapping run.
+
+What the world has: grass ground, walkway and road surfaces (visual), curbs along roads (collision,
+cut at crossings), extruded buildings (collision), optional random clutter beside walkways
+(benches, bins, light poles, trees) and lighting presets. No pedestrians yet.
+Simulation only: footprints come from OSM and one guessed building; heights are guessed from levels.
+"""
+from __future__ import annotations
+
+import argparse
+import heapq
+import json
+import math
+import random
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "worlds_src"
+
+WALK_WIDTH = {"footway": 2.0, "sidewalk": 1.8, "crossing": 2.5, "pedestrian": 4.0, "traffic_island": 2.0,
+              "service": 5.0, "steps": 2.0}
+GRAPH_KINDS = {"footway", "sidewalk", "crossing", "pedestrian", "traffic_island"}  # no steps, no service roads
+LIGHTING = {  # name: (sun diffuse, sun direction, ambient, background)
+    "day": ((0.95, 0.95, 0.92), (-0.4, 0.3, -0.85), (0.55, 0.55, 0.55), (0.62, 0.75, 0.9)),
+    "overcast": ((0.55, 0.56, 0.58), (-0.1, 0.1, -1.0), (0.6, 0.6, 0.62), (0.7, 0.72, 0.75)),
+    "dusk": ((0.85, 0.5, 0.3), (-0.9, 0.1, -0.2), (0.25, 0.22, 0.25), (0.45, 0.35, 0.4)),
+    "night": ((0.08, 0.08, 0.12), (-0.2, 0.1, -0.9), (0.06, 0.06, 0.08), (0.02, 0.02, 0.05)),
+}
+
+
+def kind(p: dict) -> str:
+    return p["fw"] if p["hw"] == "footway" and p["fw"] else p["hw"]
+
+
+def seg_len(a, b) -> float:
+    return math.hypot(b[0] - a[0], b[1] - a[1])
+
+
+def box(name, cx, cy, cz, sx, sy, sz, yaw, rgb, collide):
+    """One box as <visual> (+ <collision>) elements; many of these share one static link, which keeps the
+    physics engine fast (hundreds of separate links made the world crawl)."""
+    r, g, b = rgb
+    pose = f"<pose>{cx:.2f} {cy:.2f} {cz:.3f} 0 0 {yaw:.4f}</pose>"
+    geom = f"<geometry><box><size>{sx:.3f} {sy:.3f} {sz:.3f}</size></box></geometry>"
+    col = f'<collision name="{name}_c">{pose}{geom}</collision>' if collide else ""
+    return (f'{col}<visual name="{name}">{pose}{geom}<material><ambient>{r} {g} {b} 1</ambient>'
+            f"<diffuse>{r} {g} {b} 1</diffuse></material></visual>")
+
+
+def strip_links(prefix, pts, width, z, thick, rgb, collide=False, skip=None):
+    out = []
+    for i, (a, b) in enumerate(zip(pts[:-1], pts[1:])):
+        L = seg_len(a, b)
+        if L < 0.05:
+            continue
+        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        if skip and skip(mx, my):
+            continue
+        yaw = math.atan2(b[1] - a[1], b[0] - a[0])
+        out.append(box(f"{prefix}_{i}", mx, my, z, L + width * 0.5, width, thick, yaw, rgb, collide))
+    return out
+
+
+def polygon_area(pts):
+    return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts[:-1], pts[1:]))) / 2
+
+
+def building_model(i, b, defaults):
+    levels = b.get("levels") or defaults["default_levels"]
+    h = b.get("height") or levels * defaults["storey_height_m"]
+    pts = b["pts"][:-1] if b["pts"][0] == b["pts"][-1] else b["pts"]
+    poly = "".join(f"<point>{x:.2f} {y:.2f}</point>" for x, y in pts)
+    geom = f"<geometry><polyline>{poly}<height>{h:.1f}</height></polyline></geometry>"
+    shade = (0.78, 0.74, 0.68) if not b.get("approximate") else (0.85, 0.62, 0.45)
+    r, g, bl = shade
+    name = (b.get("name") or f"building_{i}").replace("&", "and")
+    return (f'\n    <model name="bldg_{i}"><static>true</static><link name="link">'
+            f'<collision name="c">{geom}</collision><visual name="v">{geom}<material><ambient>{r} {g} {bl} 1</ambient>'
+            f"<diffuse>{r} {g} {bl} 1</diffuse></material></visual></link>"
+            f"<!-- {name}{' (approximate)' if b.get('approximate') else ''} --></model>")
+
+
+def cyl(name, x, y, r, h, rgb):
+    pose = f"<pose>{x:.2f} {y:.2f} {h / 2:.2f} 0 0 0</pose>"
+    geom = f"<geometry><cylinder><radius>{r:.2f}</radius><length>{h}</length></cylinder></geometry>"
+    c = " ".join(str(v) for v in rgb)
+    return (f'<collision name="{name}_c">{pose}{geom}</collision><visual name="{name}">{pose}{geom}'
+            f"<material><ambient>{c} 1</ambient><diffuse>{c} 1</diffuse></material></visual>")
+
+
+def clutter(rng, paths, nodes, n):
+    """Random street furniture 1.5-3 m beside walkway segments (domain randomization)."""
+    segs = [(nodes[a], nodes[b]) for p in paths if kind(p) in GRAPH_KINDS for a, b in zip(p["n"][:-1], p["n"][1:])
+            if seg_len(nodes[a], nodes[b]) > 3]
+    def clear_of_paths(x, y, margin=1.7):
+        for p0, p1 in segs_all:
+            L2 = (p1[0] - p0[0]) ** 2 + (p1[1] - p0[1]) ** 2 or 1e-9
+            t = max(0, min(1, ((x - p0[0]) * (p1[0] - p0[0]) + (y - p0[1]) * (p1[1] - p0[1])) / L2))
+            if math.hypot(x - p0[0] - t * (p1[0] - p0[0]), y - p0[1] - t * (p1[1] - p0[1])) < margin:
+                return False
+        return True
+
+    segs_all = [(nodes[a], nodes[b]) for p in paths for a, b in zip(p["n"][:-1], p["n"][1:])]
+    items = []
+    k = 0
+    for _ in range(n * 20):
+        if k >= n:
+            break
+        a, b = rng.choice(segs)
+        t = rng.random()
+        x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+        L = seg_len(a, b)
+        nx, ny = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
+        off = rng.choice((-1, 1)) * rng.uniform(1.6, 3.0)
+        x, y = x + nx * off, y + ny * off
+        if not clear_of_paths(x, y):  # beside a walkway may be ON another one at junctions
+            continue
+        k += 1
+        yaw = math.atan2(b[1] - a[1], b[0] - a[0])
+        what = rng.choice(("bench", "bin", "pole", "tree", "tree"))
+        if what == "bench":
+            items.append(box(f"bench_{k}", x, y, 0.23, 1.6, 0.5, 0.45, yaw, (0.45, 0.32, 0.2), True))
+        elif what == "bin":
+            items.append(cyl(f"bin_{k}", x, y, 0.3, 1.0, (0.15, 0.3, 0.2)))
+        elif what == "pole":
+            items.append(cyl(f"pole_{k}", x, y, 0.08, 4.0, (0.2, 0.2, 0.22)))
+        else:
+            items.append(cyl(f"tree_{k}", x, y, rng.uniform(0.12, 0.3), 3.0, (0.35, 0.25, 0.15)))
+            items.append(f'<visual name="crown_{k}"><pose>{x:.2f} {y:.2f} 3.8 0 0 0</pose><geometry><sphere>'
+                         f'<radius>{rng.uniform(1.5, 2.8):.2f}</radius></sphere></geometry><material>'
+                         '<ambient>0.2 0.42 0.18 1</ambient><diffuse>0.2 0.42 0.18 1</diffuse></material></visual>')
+    return items
+
+
+def build_graph(paths, nodes):
+    """Walkway graph: graph nodes at path ends and junctions, one edge per direction between them."""
+    walk = [p for p in paths if kind(p) in GRAPH_KINDS]
+    use = {}
+    for p in walk:
+        for k, n in enumerate(p["n"]):
+            use[n] = use.get(n, 0) + (2 if k in (0, len(p["n"]) - 1) else 1)
+    junction = {n for n, c in use.items() if c >= 2}
+    edges = []  # (a, b, polyline, meta)
+    for p in sorted(walk, key=lambda p: p["id"]):
+        cur = [p["n"][0]]
+        for n in p["n"][1:]:
+            cur.append(n)
+            if n in junction or n == p["n"][-1]:
+                pts = [nodes[k] for k in cur]
+                L = sum(seg_len(a, b) for a, b in zip(pts[:-1], pts[1:]))
+                if L > 0.3:
+                    edges.append((cur[0], n, pts, {"osm_way": p["id"], "kind": kind(p), "length_m": round(L, 2),
+                                                   "surface": p.get("surface"), "name": p.get("name")}))
+                cur = [n]
+    return edges
+
+
+def dijkstra(adj, s, t):
+    dist, prev, pq = {s: 0.0}, {}, [(0.0, s)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if u == t:
+            break
+        if d > dist.get(u, 1e18):
+            continue
+        for v, w, e in adj.get(u, []):
+            if d + w < dist.get(v, 1e18):
+                dist[v], prev[v] = d + w, (u, e)
+                heapq.heappush(pq, (d + w, v))
+    if t not in dist:
+        return None, []
+    path, u = [], t
+    while u != s:
+        u, e = prev[u]
+        path.append(e)
+    return dist[t], path[::-1]
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--world", default=str(ROOT / "cart_gazebo/worlds/pnw_hammond.sdf"))
+    ap.add_argument("--graph", default=str(ROOT / "cart_navigation/graphs/pnw_hammond.geojson"))
+    ap.add_argument("--map", default=str(ROOT / "docs/img/pnw_hammond_map.png"))
+    ap.add_argument("--no-map", action="store_true", help="skip the PNG map")
+    ap.add_argument("--lighting", choices=list(LIGHTING), default="day")
+    ap.add_argument("--clutter", type=int, default=0, help="random benches/bins/poles/trees beside walkways")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--sensors", action="store_true", help="add the Sensors and IMU systems")
+    ap.add_argument("--rtf", type=float, default=1.0)
+    ap.add_argument("--no-cart", action="store_true")
+    ap.add_argument("--route-json", default=None, help="also write the SULB -> Calumet Hall waypoints here")
+    a = ap.parse_args()
+    rng = random.Random(a.seed)
+
+    osm = json.loads((SRC / "pnw_hammond_osm.json").read_text())
+    extra = yaml.safe_load((SRC / "pnw_hammond_extra.yaml").read_text())
+    nodes = osm["nodes"]
+    paths = osm["paths"]
+    buildings = osm["buildings"] + extra["buildings"]
+
+    # --- route graph ----------------------------------------------------------------------
+    edges = build_graph(paths, nodes)
+    gnodes = sorted({e[0] for e in edges} | {e[1] for e in edges})
+    nid = {n: i for i, n in enumerate(gnodes)}
+
+    def nearest_node(poly):
+        best = None
+        for n in gnodes:
+            x, y = nodes[n]
+            d = min(seg_point_dist(a, b, (x, y)) for a, b in zip(poly[:-1], poly[1:]))
+            if best is None or d < best[0]:
+                best = (d, n)
+        return best
+
+    def seg_point_dist(a, b, p):
+        L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2
+        t = 0 if L2 == 0 else max(0, min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L2))
+        return math.hypot(p[0] - a[0] - t * (b[0] - a[0]), p[1] - a[1] - t * (b[1] - a[1]))
+
+    endpoints = {}
+    for label, spec in extra["endpoints"].items():
+        b = next(b for b in buildings if b.get("name") == spec["building"])
+        d, n = nearest_node(b["pts"])
+        endpoints[label] = {"node": nid[n], "osm_node_index": n, "door_gap_m": round(d, 1)}
+
+    feats = []
+    for n in gnodes:
+        props = {"id": nid[n], "frame": "map"}
+        names = [k for k, v in endpoints.items() if v["osm_node_index"] == n]
+        if names:
+            props["metadata"] = {"name": names[0]}
+        feats.append({"type": "Feature", "properties": props,
+                      "geometry": {"type": "Point", "coordinates": [round(c, 2) for c in nodes[n]]}})
+    eid = len(gnodes)
+    adj = {}
+    edge_rows = []
+    for a_, b_, pts, meta in edges:
+        for s, t, poly in ((a_, b_, pts), (b_, a_, pts[::-1])):
+            feats.append({"type": "Feature",
+                          "properties": {"id": eid, "startid": nid[s], "endid": nid[t], "metadata": meta},
+                          "geometry": {"type": "MultiLineString",
+                                       "coordinates": [[[round(x, 2), round(y, 2)] for x, y in poly]]}})
+            adj.setdefault(nid[s], []).append((nid[t], meta["length_m"], (eid, poly, meta)))
+            edge_rows.append(eid)
+            eid += 1
+    assert eid < 65536, "edge ids must fit nav2_msgs/EdgeCost uint16"
+    graph = {"type": "FeatureCollection", "name": "pnw_hammond_walkways",
+             "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::3857"}},
+             "comment": ("Generated by tools/gen_campus.py from OpenStreetMap data (c) OpenStreetMap contributors, "
+                         f"ODbL 1.0, snapshot {osm['osm_base']}. Local campus frame (x east, y north, m, origin SULB "
+                         "centroid). Unsurveyed: see goal RG-R1."),
+             "features": feats}
+    Path(a.graph).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.graph).write_text(json.dumps(graph, indent=1))
+
+    s, t = endpoints["SULB"]["node"], endpoints["Calumet Hall"]["node"]
+    length, route = dijkstra(adj, s, t)
+    crossings = sum(1 for _, _, m in route if m["kind"] == "crossing")
+
+    # --- world ----------------------------------------------------------------------------
+    sun, sdir, amb, bg = LIGHTING[a.lighting]
+    road_pts = [r["pts"] for r in osm["roads"]]
+    crossing_xy = [nodes[n] for p in paths if kind(p) == "crossing" for n in p["n"]]
+
+    def near_crossing(x, y):
+        return any(math.hypot(x - cx, y - cy) < 4.0 for cx, cy in crossing_xy)
+
+    links = []
+    for i, p in enumerate(paths):
+        k = kind(p)
+        pts = [nodes[n] for n in p["n"]]
+        rgb = (0.3, 0.3, 0.32) if k == "service" else (0.72, 0.71, 0.68)
+        links += strip_links(f"walk{i}", pts, WALK_WIDTH.get(k, 2.0), 0.004 + 0.001 * (i % 3), 0.002, rgb)
+    curbs = []
+    for i, r in enumerate(osm["roads"]):
+        w = (r.get("lanes") or 2) * 3.3
+        links += strip_links(f"road{i}", r["pts"], w, 0.003, 0.002, (0.22, 0.22, 0.24))
+        for side in (-1, 1):  # curb lines offset from the centreline
+            off = []
+            for a_, b_ in zip(r["pts"][:-1], r["pts"][1:]):
+                L = seg_len(a_, b_) or 1
+                nx, ny = -(b_[1] - a_[1]) / L * side * w / 2, (b_[0] - a_[0]) / L * side * w / 2
+                off.append(((a_[0] + nx, a_[1] + ny), (b_[0] + nx, b_[1] + ny)))
+            for j, (p0, p1) in enumerate(off):
+                curbs += strip_links(f"curb{i}_{side}_{j}", [p0, p1], 0.15, 0.075, 0.15, (0.8, 0.8, 0.78),
+                                     collide=True, skip=near_crossing)
+    for i, pk in enumerate(osm["parking"]):
+        if len(pk) > 3:
+            cx = sum(p[0] for p in pk) / len(pk)
+            cy = sum(p[1] for p in pk) / len(pk)
+            if polygon_area(pk) > 50:
+                poly = "".join(f"<point>{x - cx:.2f} {y - cy:.2f}</point>" for x, y in pk[:-1])
+                links.append(f'<visual name="parking{i}"><pose>{cx:.2f} {cy:.2f} 0.001 0 0 0</pose>'
+                             f"<geometry><polyline>{poly}<height>0.002</height></polyline></geometry>"
+                             "<material><ambient>0.27 0.27 0.29 1</ambient><diffuse>0.27 0.27 0.29 1</diffuse></material>"
+                             "</visual>")
+    furniture = clutter(rng, paths, nodes, a.clutter) if a.clutter else []
+    bmodels = "".join(building_model(i, b, extra["defaults"]) for i, b in enumerate(buildings))
+    # spawn 3 m along the route (the SULB node touches the building wall), facing along it
+    route_pts = [q for _, poly, _ in route for q in poly] or [nodes[endpoints["SULB"]["osm_node_index"]]] * 2
+    acc, spawn, yaw0 = 0.0, route_pts[0], 0.0
+    for p0, p1 in zip(route_pts[:-1], route_pts[1:]):
+        L = seg_len(p0, p1)
+        yaw0 = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
+        if acc + L >= 3.0:
+            f = (3.0 - acc) / L
+            spawn = (p0[0] + f * (p1[0] - p0[0]), p0[1] + f * (p1[1] - p0[1]))
+            break
+        acc += L
+    sensors = ("\n    <plugin filename=\"gz-sim-sensors-system\" name=\"gz::sim::systems::Sensors\"><render_engine>ogre2</render_engine></plugin>"
+               "\n    <plugin filename=\"gz-sim-imu-system\" name=\"gz::sim::systems::Imu\"/>") if a.sensors else ""
+    cart = "" if a.no_cart else (f'\n    <include><uri>model://cart</uri><name>cart</name>'
+                                 f"<pose>{spawn[0]:.2f} {spawn[1]:.2f} 0.02 0 0 {yaw0:.3f}</pose></include>")
+    world = f"""<?xml version="1.0"?>
+<!-- GENERATED by tools/gen_campus.py (lighting={a.lighting}, clutter={a.clutter}, seed={a.seed}). Do not edit.
+     Map data (c) OpenStreetMap contributors, ODbL 1.0 (snapshot {osm['osm_base']}). Calumet Hall footprint is a guess. -->
+<sdf version="1.11">
+  <world name="pnw_hammond">
+    <physics name="1ms" type="ignored"><max_step_size>0.001</max_step_size><real_time_factor>{a.rtf}</real_time_factor></physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>{sensors}
+    <scene><ambient>{amb[0]} {amb[1]} {amb[2]} 1</ambient><background>{bg[0]} {bg[1]} {bg[2]} 1</background><shadows>true</shadows></scene>
+    <light type="directional" name="sun"><cast_shadows>true</cast_shadows><pose>0 0 50 0 0 0</pose>
+      <diffuse>{sun[0]} {sun[1]} {sun[2]} 1</diffuse><specular>0.2 0.2 0.2 1</specular>
+      <direction>{sdir[0]} {sdir[1]} {sdir[2]}</direction></light>
+    <model name="ground"><static>true</static><link name="link">
+      <collision name="c"><geometry><plane><normal>0 0 1</normal><size>1000 1400</size></plane></geometry>
+        <surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface></collision>
+      <visual name="v"><geometry><plane><normal>0 0 1</normal><size>1000 1400</size></plane></geometry>
+        <material><ambient>0.32 0.45 0.25 1</ambient><diffuse>0.32 0.45 0.25 1</diffuse></material></visual>
+    </link></model>
+    <model name="surfaces"><static>true</static><link name="link">{''.join(links)}</link></model>
+    <model name="curbs"><static>true</static><link name="link">{''.join(curbs)}</link></model>
+    <model name="furniture"><static>true</static><link name="link">{''.join(furniture)}</link></model>{bmodels}{cart}
+  </world>
+</sdf>
+"""
+    Path(a.world).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.world).write_text(world)
+
+    if a.route_json:
+        wps = []
+        for _, poly, _ in route:
+            for q in poly:
+                if not wps or seg_len(wps[-1], q) > 0.05:
+                    wps.append([round(q[0], 2), round(q[1], 2)])
+        Path(a.route_json).write_text(json.dumps({"from": "SULB", "to": "Calumet Hall", "length_m": round(length, 1),
+                                                  "edge_ids": [e[0] for e in route], "waypoints": wps}))
+
+    # --- map ------------------------------------------------------------------------------
+    if a.map and not a.no_map:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots(figsize=(8, 11))
+        for pk in osm["parking"]:
+            ax.fill(*zip(*pk), color="#d9d9d9", lw=0)
+        for r in osm["roads"]:
+            ax.plot(*zip(*r["pts"]), color="#9a9a9a", lw=6, solid_capstyle="round", zorder=1)
+        for p in paths:
+            k = kind(p)
+            ax.plot(*zip(*[nodes[n] for n in p["n"]]), color="#bdbdbd" if k == "service" else "#6c757d",
+                    lw=1.2 if k != "crossing" else 2.2, zorder=2, ls="-" if k != "crossing" else ":")
+        for b in buildings:
+            ax.fill(*zip(*b["pts"]), color="#f4a261" if b.get("approximate") else "#c9b79c",
+                    ec="#7a6a55", lw=0.8, zorder=3)
+            cx = sum(p[0] for p in b["pts"]) / len(b["pts"])
+            cy = sum(p[1] for p in b["pts"]) / len(b["pts"])
+            short = (b.get("name") or "").replace("Building", "").replace("Laboratory", "Lab")
+            ax.text(cx, cy, short[:28] + (" (approx.)" if b.get("approximate") else ""), fontsize=6,
+                    ha="center", va="center", zorder=5)
+        for _, poly, _ in route:
+            ax.plot(*zip(*poly), color="#e63946", lw=3.2, zorder=4)
+        for label, ep in endpoints.items():
+            x, y = nodes[ep["osm_node_index"]]
+            ax.plot(x, y, "o", color="#1d3557", ms=7, zorder=6)
+            ax.annotate(label, (x, y), xytext=(6, 6), textcoords="offset points", fontsize=8, weight="bold", zorder=6)
+        ax.set_aspect("equal")
+        ax.set_xlim(-280, 330)
+        ax.set_ylim(-520, 440)
+        ax.set_xlabel("x east (m)")
+        ax.set_ylabel("y north (m)")
+        ax.set_title(f"PNW Hammond walkways: SULB to Calumet Hall, {length:.0f} m (red)\n"
+                     "Map data (c) OpenStreetMap contributors (ODbL). Calumet Hall position approximate.",
+                     fontsize=9)
+        ax.grid(alpha=0.2)
+        fig.tight_layout()
+        Path(a.map).parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(a.map, dpi=130)
+
+    print(json.dumps({
+        "world": a.world, "graph": a.graph, "graph_nodes": len(gnodes), "graph_edges_directed": len(edge_rows),
+        "buildings": len(buildings), "curb_segments": len(curbs), "clutter": a.clutter,
+        "endpoints": {k: {"node": v["node"], "door_gap_m": v["door_gap_m"]} for k, v in endpoints.items()},
+        "route_sulb_to_calumet_m": round(length, 1) if length else None,
+        "route_edges": len(route), "route_street_crossings": crossings,
+        "route_edge_ids": [e[0] for e in route],
+    }, indent=1))
+
+
+if __name__ == "__main__":
+    main()

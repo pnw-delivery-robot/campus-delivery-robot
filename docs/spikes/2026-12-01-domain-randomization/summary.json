@@ -1,0 +1,103 @@
+{
+  "runs": 200,
+  "errors": 0,
+  "finished_course": 0.93,
+  "passed_bump": 0.995,
+  "passed_step": 0.935,
+  "note": "simulation only; ranges in tools/dr_batch.py RANGES",
+  "grip": [
+    {
+      "bin": "0.35-0.5",
+      "runs": 43,
+      "finished": 0.98
+    },
+    {
+      "bin": "0.5-0.65",
+      "runs": 48,
+      "finished": 0.96
+    },
+    {
+      "bin": "0.65-0.8",
+      "runs": 46,
+      "finished": 0.96
+    },
+    {
+      "bin": "0.8-1.01",
+      "runs": 63,
+      "finished": 0.86
+    }
+  ],
+  "lip_mm": [
+    {
+      "bin": "15-20",
+      "runs": 55,
+      "finished": 0.98
+    },
+    {
+      "bin": "20-25",
+      "runs": 51,
+      "finished": 1.0
+    },
+    {
+      "bin": "25-30",
+      "runs": 47,
+      "finished": 0.96
+    },
+    {
+      "bin": "30-36",
+      "runs": 47,
+      "finished": 0.77
+    }
+  ],
+  "weakest_wheel_torque_nm": [
+    {
+      "bin": "0-0.3",
+      "runs": 50,
+      "finished": 0.9
+    },
+    {
+      "bin": "0.3-0.6",
+      "runs": 46,
+      "finished": 0.89
+    },
+    {
+      "bin": "0.6-0.9",
+      "runs": 71,
+      "finished": 0.96
+    },
+    {
+      "bin": "0.9-1.2",
+      "runs": 33,
+      "finished": 0.97
+    }
+  ],
+  "payload_kg": [
+    {
+      "bin": "0-2.5",
+      "runs": 97,
+      "finished": 0.95
+    },
+    {
+      "bin": "2.5-5.01",
+      "runs": 103,
+      "finished": 0.91
+    }
+  ],
+  "motor_torque_nm": [
+    {
+      "bin": "0.56-0.75",
+      "runs": 63,
+      "finished": 0.87
+    },
+    {
+      "bin": "0.75-0.95",
+      "runs": 69,
+      "finished": 0.94
+    },
+    {
+      "bin": "0.95-1.14",
+      "runs": 68,
+      "finished": 0.97
+    }
+  ]
+}

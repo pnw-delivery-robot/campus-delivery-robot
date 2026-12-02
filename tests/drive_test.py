@@ -38,10 +38,10 @@ def pitch_roll(q):
     return pitch, roll
 
 
-def run(lip, torque, engine, speed, sim_seconds, csv_path, differential="coupler"):
+def run(lip, torque, engine, speed, sim_seconds, csv_path, differential="coupler", params_path=None):
     tmp = Path(os.environ.get("TMPDIR", "/tmp")) / f"cart_test_{os.getpid()}"
     models, world = tmp / "models", tmp / "world.sdf"
-    params = ROOT / "params/cart.yaml"
+    params = Path(params_path) if params_path else ROOT / "params/cart.yaml"
     if differential != "coupler":  # same cart with another differential model
         import yaml
         p = yaml.safe_load(params.read_text())
@@ -149,8 +149,10 @@ def main():
     ap.add_argument("--seconds", type=float, default=28.0)
     ap.add_argument("--csv", default=None)
     ap.add_argument("--differential", choices=["coupler", "mimic", "none"], default="coupler")
+    ap.add_argument("--params", default=None, help="params file (default params/cart.yaml)")
     args = ap.parse_args()
-    res = run(args.lip, args.torque, args.engine, args.speed, args.seconds, args.csv, args.differential)
+    res = run(args.lip, args.torque, args.engine, args.speed, args.seconds, args.csv, args.differential,
+              args.params)
     print(json.dumps(res, indent=2), flush=True)
     os._exit(0)  # gz-transport threads can abort a normal interpreter exit
 

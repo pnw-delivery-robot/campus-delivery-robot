@@ -22,7 +22,9 @@ the build123d CAD, the Gazebo model and the test worlds are all generated from i
 | build123d CAD → STEP, renders, sim meshes, design checks | working (concept v0, for Adrian) | `cad/README.md`, `cad/checks.json` |
 | Nav2 Route Server interface for Andre's rerouting | interface verified, no campus graph yet | `routing-interface` skill |
 | Stereo depth, ultrasonics, IMU noise from datasheets | not started | `docs/sensors.md` |
-| Campus walkway world, lighting presets, pedestrians | not started (route survey RG-R1) | |
+| PNW Hammond campus world + walkway route graph from OpenStreetMap, lighting presets, random clutter | working, unsurveyed (Calumet Hall position guessed, no pedestrians) | `docs/img/pnw_hammond_map.png` |
+| Domain randomization: 200 flawed carts on the test track | 93 % finish; steps ≥ 30 mm are the weak point | [spike](docs/spikes/2026-12-01-domain-randomization/README.md) |
+| Turning (skid steer) | **fails at rated motor torque**: steering decision needed (RG-D7) | same spike, part 2 |
 | Dev container | not started | |
 
 ## Quickstart (Linux, conda/RoboStack, verified)
@@ -45,6 +47,14 @@ python tests/drive_test.py --lip 0.03        # Gazebo-only obstacle test, prints
 python tools/snapshot.py                     # saves pictures of the cart to docs/img/
 ```
 
+Campus and robustness:
+
+```bash
+ros2 launch cart_bringup sim.launch.py world:=$(ros2 pkg prefix cart_gazebo)/share/cart_gazebo/worlds/pnw_hammond.sdf
+python tools/dr_batch.py --runs 50 --jobs 4      # domain randomization batch on the test track
+python tests/turn_test.py --grid                 # can the cart turn?
+```
+
 CAD (separate toolchain, see [`cad/README.md`](cad/README.md)):
 
 ```bash
@@ -63,10 +73,13 @@ the same packages for osx-arm64 and win-64, but nobody has run them for this rep
 ```
 params/cart.yaml        single source of truth: geometry, masses, motors, sensors
 cad/                    build123d CAD of the cart: src/, renders/, checks.json (STEP is a build output)
-tools/                  gen_model.py (SDF), gen_world.py (test track), snapshot.py, compare_renders.py
+tools/                  gen_model.py (SDF), gen_world.py (test track), gen_campus.py (campus), dr_batch.py,
+                        snapshot.py, compare_renders.py
 cart_description/       ROS package; builds the model from params at colcon build time; meshes/ from CAD
 cart_gazebo/            worlds, bridge config, rocker_differential.py (the differential)
 cart_bringup/           sim.launch.py
+cart_navigation/graphs/ Nav2 Route Server graph of the campus walkways (generated from OSM)
+worlds_src/             campus OSM extract (ODbL) + hand additions; tools/gen_campus.py builds the world
 tests/                  drive_test.py, ros_drive_check.py, ros_smoke.sh
 docs/                   sensors.md (cited specs), references.md (reading list), spikes/, wiki/ (wiki source)
 goals/                  research goals; seeded as GitHub issues by .github/workflows/seed-issues.yml
@@ -85,4 +98,4 @@ log/                    project log: read it before working, update it before fi
 Read [`CLAUDE.md`](CLAUDE.md). The short version: never commit `.env` files, keys, webhook URLs, PUIDs,
 emails or footage of real people; real values live in the team Discord's private resources channel.
 
-License: Apache-2.0.
+License: Apache-2.0. Campus map data © OpenStreetMap contributors, ODbL 1.0 (`worlds_src/`).

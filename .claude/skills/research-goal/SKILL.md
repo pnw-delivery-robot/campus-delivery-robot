@@ -1,12 +1,12 @@
 ---
 name: research-goal
-description: How to work a team research goal (GitHub issues labelled type:research, e.g. RG-A1 rocker geometry, RG-D1 wheel choice) - find sources, write findings, post evidence and close it. Use when a person or agent picks up a research goal.
+description: How to work a team research goal (GitHub issues labelled research-goal, e.g. RG-A1 rocker geometry, RG-D1 wheel choice) - find sources, write findings, post evidence and close it. Use when a person or agent picks up a research goal.
 ---
 
 # Working a research goal
 
 Research goals turn open design questions into findings the team can act on. They live as GitHub
-issues labelled `type:research`, seeded from `goals/research_goals.yaml`. Discussion and updates
+issues labelled `research-goal`, seeded from `goals/research_goals.yaml`. Discussion and updates
 also appear in the Discord goals channel through the GitHub webhook.
 
 1. **Assign yourself** on the issue and move it to "In progress" on the project board.

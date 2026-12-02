@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Drive the cart from SULB to Calumet Hall in the generated campus world, following the walkway
+route with a simple pure-pursuit controller on ground-truth pose (no Nav2, no SLAM yet).
+
+Proves the campus world, the route graph and the cart work together. Simulation only: flat ground,
+OSM footprints, a guessed Calumet Hall, no pedestrians.
+
+    python tests/campus_route_drive.py                       # day, no clutter
+    python tests/campus_route_drive.py --clutter 80 --seed 3 --lighting dusk
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from gz.msgs10.odometry_pb2 import Odometry
+from gz.msgs10.twist_pb2 import Twist
+from gz.transport13 import Node
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def yaw_of(q):
+    return math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
+
+
+def cross_track(p, wps):
+    best = 1e9
+    for a, b in zip(wps[:-1], wps[1:]):
+        L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 or 1e-9
+        t = max(0, min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L2))
+        best = min(best, math.hypot(p[0] - a[0] - t * (b[0] - a[0]), p[1] - a[1] - t * (b[1] - a[1])))
+    return best
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--speed", type=float, default=0.9)
+    ap.add_argument("--lookahead", type=float, default=1.5)
+    ap.add_argument("--clutter", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--lighting", default="day")
+    ap.add_argument("--params", default=None)
+    ap.add_argument("--torque", type=float, default=None, help="per-wheel torque cap, N.m (default params)")
+    ap.add_argument("--grip", type=float, default=None, help="tyre friction for all six wheels")
+    ap.add_argument("--wall-timeout", type=float, default=900)
+    a = ap.parse_args()
+
+    tmp = Path(os.environ.get("TMPDIR", "/tmp")) / f"campus_drive_{os.getpid()}"
+    (tmp / "models").mkdir(parents=True, exist_ok=True)
+    params = a.params or str(ROOT / "params/cart.yaml")
+    if a.grip is not None:
+        import yaml
+        pp = yaml.safe_load(Path(params).read_text())
+        pp.setdefault("randomization", {})["wheel_friction"] = {
+            f"{s}_{q}": a.grip for s in ("left", "right") for q in ("front", "middle", "rear")}
+        params = str(tmp / "params.yaml")
+        Path(params).write_text(yaml.safe_dump(pp))
+    extra = ["--torque-limit", str(a.torque)] if a.torque else []
+    subprocess.run([sys.executable, str(ROOT / "tools/gen_model.py"), "--params", params,
+                    "--out", str(tmp / "models/cart"), *extra], check=True, capture_output=True)
+    subprocess.run([sys.executable, str(ROOT / "tools/gen_campus.py"), "--world", str(tmp / "world.sdf"),
+                    "--graph", str(tmp / "graph.geojson"), "--no-map", "--rtf", "0", "--clutter", str(a.clutter),
+                    "--seed", str(a.seed), "--lighting", a.lighting, "--route-json", str(tmp / "route.json")],
+                   check=True, capture_output=True)
+    route = json.loads((tmp / "route.json").read_text())
+    wps = route["waypoints"]
+
+    plug = str(ROOT / "cart_gazebo/plugins")
+    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=f"campus{os.getpid()}",
+               GZ_SIM_SYSTEM_PLUGIN_PATH=plug + os.pathsep + os.environ.get("GZ_SIM_SYSTEM_PLUGIN_PATH", ""),
+               PYTHONPATH=plug + os.pathsep + os.environ.get("PYTHONPATH", ""))
+    os.environ["GZ_PARTITION"] = env["GZ_PARTITION"]
+    server = subprocess.Popen(["gz", "sim", "-s", "-r", "-v", "1", str(tmp / "world.sdf")], env=env,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, preexec_fn=os.setsid)
+    st = {"t": 0.0, "x": None, "y": None, "yaw": 0.0}
+
+    def on_odom(m: Odometry):
+        st["t"] = m.header.stamp.sec + m.header.stamp.nsec * 1e-9
+        st["x"], st["y"], st["yaw"] = m.pose.position.x, m.pose.position.y, yaw_of(m.pose.orientation)
+
+    node = Node()
+    node.subscribe(Odometry, "/ground_truth", on_odom)
+    pub = node.advertise("/cmd_vel", Twist)
+    start, idx, max_xte, xtes, travelled, last = time.time(), 0, 0.0, [], 0.0, None
+    goal = wps[-1]
+    reached = False
+    try:
+        while True:
+            if server.poll() is not None:
+                raise RuntimeError("gz sim exited:\n" + (server.stdout.read() or "")[-1500:])
+            if time.time() - start > a.wall_timeout:
+                break
+            time.sleep(0.02)
+            if st["x"] is None or st["t"] < 1.0:
+                continue
+            p = (st["x"], st["y"])
+            if last:
+                travelled += math.hypot(p[0] - last[0], p[1] - last[1])
+            last = p
+            if math.hypot(goal[0] - p[0], goal[1] - p[1]) < 1.0:
+                reached = True
+                break
+            while idx < len(wps) - 1 and math.hypot(wps[idx][0] - p[0], wps[idx][1] - p[1]) < a.lookahead:
+                idx += 1
+            tx, ty = wps[idx]
+            err = math.atan2(ty - p[1], tx - p[0]) - st["yaw"]
+            err = math.atan2(math.sin(err), math.cos(err))
+            cmd = Twist()
+            cmd.linear.x = a.speed * max(0.0, math.cos(err)) if abs(err) < 1.2 else 0.0
+            cmd.angular.z = max(-1.5, min(1.5, 2.0 * err))
+            pub.publish(cmd)
+            xte = cross_track(p, wps)
+            xtes.append(xte)
+            max_xte = max(max_xte, xte)
+    finally:
+        pub.publish(Twist())
+        os.killpg(os.getpgid(server.pid), signal.SIGTERM)
+        try:
+            server.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            os.killpg(os.getpgid(server.pid), signal.SIGKILL)
+    res = {"route": f"{route['from']} -> {route['to']}", "route_length_m": route["length_m"],
+           "reached_goal": reached, "sim_time_s": round(st["t"], 1), "wall_time_s": round(time.time() - start, 1),
+           "distance_driven_m": round(travelled, 1),
+           "avg_speed_mps": round(travelled / max(st["t"] - 1.0, 1e-3), 3),
+           "max_cross_track_m": round(max_xte, 2),
+           "mean_cross_track_m": round(sum(xtes) / max(len(xtes), 1), 3),
+           "clutter": a.clutter, "seed": a.seed, "lighting": a.lighting, "torque_nm": a.torque, "grip": a.grip,
+           "note": "simulation only"}
+    print(json.dumps(res, indent=1), flush=True)
+    os._exit(0 if reached else 1)
+
+
+if __name__ == "__main__":
+    main()

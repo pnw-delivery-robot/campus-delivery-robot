@@ -1,5 +1,22 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 · Claude (Opus) with Jih · no branch yet · no issue yet
+Goal: create the GitHub repos, a replica of the PNW campus, Disney-style domain randomization, and
+answer "is the wheel design good?".
+Did: created 5 public repos in the pnw-delivery-robot org (core, rerouting, perception, firmware, .github)
+with starter content (push pending: Claude GitHub App not installed); OSM extract of the Hammond campus
+(`worlds_src/`), `tools/gen_campus.py` (world with buildings, walkways, roads, curbs, random clutter,
+lighting presets; Nav2 route graph; map), Calumet Hall added by hand (not in OSM, position guessed);
+`tools/dr_batch.py` + per-wheel friction/torque and payload in `gen_model.py`; `tests/turn_test.py`;
+`tests/campus_route_drive.py`; skill `sim-robustness`; add-world skill updated; goal RG-D7; D-008, D-009.
+Evidence: `docs/spikes/2026-12-01-domain-randomization/` (200 runs, 93 % finish; turning table),
+`docs/img/pnw_hammond_map.png` (SULB → Calumet Hall 276 m, 0 street crossings).
+Problems found: the cart cannot turn at rated torque (skid-steer scrub > motor yaw moment); hundreds of
+separate static links made Gazebo crawl (merged into one link per layer); the SULB route node touches
+the building, so the cart spawns 3 m along the route.
+Didn't finish: pushing; campus drive at rated torque (impossible until RG-D7); pedestrians; Nav2 bringup.
+Next step: install the GitHub App and push; steering decision.
+
 ## 2026-12-01 (later) · Claude (Opus) with Jih · no branch yet · no issue yet
 Goal: CAD that looks like the reference renders, CAD → sim pipeline, more skills and references,
 replace the goals bot with GitHub issues + a Discord channel, prepare the GitHub org.

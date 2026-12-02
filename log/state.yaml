@@ -4,7 +4,7 @@ deliverables:
   params_to_model: working
   differential: verified
   sensors: in_progress
-  worlds: in_progress
+  worlds: in_progress     # test track + OSM campus
   ros_launch_bridge: working
   cad: working          # concept v0
   routing_interface: in_progress
@@ -14,7 +14,9 @@ deliverables:
   dev_env: in_progress
   team_goals: in_progress   # GitHub issues + Discord webhook channel
   agent_skills: working
+  robustness_dr: working   # simulation only
 known_issues:
+  - cannot_skid_steer_at_rated_torque
   - joint_states_rate_ignored
   - camera_rate_software_rendering
   - suspension_stops_10_15_deg

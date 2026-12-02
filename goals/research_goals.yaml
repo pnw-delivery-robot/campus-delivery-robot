@@ -153,6 +153,21 @@ goals:
     done_when: Updated drivetrain order list with the date it goes in
     due: 2026-12-08
 
+  - id: RG-D7
+    team: Mechatronics
+    owner: Ian, Hunter, Adrian
+    title: Can a six-wheel skid-steer cart turn? Steering decision
+    why: In simulation the cart cannot turn at all at rated motor torque; it only turns at stall torque (docs/spikes/2026-12-01-domain-randomization). The corner tyres must scrub sideways, and six 37D motors through 75 mm wheels don't give enough yaw moment. The wheelbase (0.50 m) is longer than the track (0.48 m).
+    find:
+      - Measure it - assemble one side (rocker, bogie, three wheels and motors) or the whole chassis, and measure the force to drag a corner wheel sideways on concrete with a luggage scale
+      - How other six-wheel skid-steer robots of 20-40 kg turn (motor torque, wheelbase vs track, dropped middle wheels) and how the JPL Open Source Rover does corner steering (servo, linkage, cost)
+      - Options with numbers - corner steering on 4 wheels, 100:1 gearmotors (torque x2, top speed 0.79 m/s), wider track, shorter wheelbase, middle wheels a few mm lower
+    done_when: A recommendation with the measurement, cost and mass of each option, agreed with Adrian; params updated in a PR
+    sources:
+      - https://github.com/nasa-jpl/open-source-rover
+      - https://www.pololu.com/product/4693/faqs
+    due: 2026-12-19
+
   # ---------------------------------------------------------------- Electrical
   - id: RG-E1
     team: Electrical

@@ -9,16 +9,17 @@ _Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with 
 | params → Gazebo model | working (CAD meshes as visuals, boxes as collisions) |
 | Rocker-bogie differential in sim | verified (spike 2026-12-01) |
 | Sensors in sim | in progress: IMU, LiDAR, colour camera, 2 × TF-Luna work; LiDAR/ToF/OAK-D size from datasheets; depth, ultrasonics, IMU noise not yet |
-| Worlds | in progress: test track only |
+| Worlds | in progress: test track; PNW Hammond campus from OpenStreetMap (Calumet Hall guessed, no pedestrians) |
 | ROS 2 launch + bridge | working |
 | CAD (build123d) | working, concept v0: STEP, renders, sim meshes, automatic checks |
-| Routing interface (Andre) | in progress: Nav2 Route Server interfaces verified, no campus graph |
+| Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (277 nodes, 662 edges), unsurveyed |
 | Perception | not started |
 | Evaluation harness | not started |
-| Repo / CI | in progress: local repo, GitHub org exists, CI workflow written, not pushed yet |
+| Repo / CI | in progress: 5 public repos created on GitHub; push blocked until the Claude GitHub App is installed on the org; CI written, not run on GitHub |
 | Dev env | in progress: conda/RoboStack on Linux verified; Mac, Windows, container not verified |
 | Team goals | in progress: goals as GitHub issues + Discord `#goals` channel webhook (bot removed, D-006) |
-| Agent skills | working: 15 project skills + 18 vendored (`.claude/skills/VENDORED.md`) |
+| Agent skills | working: 16 project skills + 18 vendored (`.claude/skills/VENDORED.md`) |
+| Robustness (domain randomization) | working: 200-run batch on the test track, turning test (spike 2026-12-01) |
 
 ## Done (with proof)
 
@@ -31,6 +32,11 @@ _Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with 
 - Nav2 Route Server on Jazzy: `/route_server/DynamicEdgesScorer/adjust_edges`, `/compute_route`,
   `/compute_and_track_route` confirmed (routing-interface skill)
 - foxglove_bridge runs on port 8765
+
+- Domain randomization, 200 flawed carts: 93 % finish the test track; full-width steps ≥ 30 mm are the weak
+  point (77 %): `docs/spikes/2026-12-01-domain-randomization/`
+- Campus world + route graph from OSM; SULB → Calumet Hall is 276 m of walkway, no street crossing:
+  `docs/img/pnw_hammond_map.png`
 
 ## In progress
 
@@ -45,6 +51,10 @@ _Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with 
 
 ## Broken / known issues
 
+- **The cart cannot skid-steer at rated motor torque** (simulation): no turning at 0.56 or 1.13 N·m per
+  wheel, partial at stall. Needs a steering decision (RG-D7). Until then the campus drive test runs at
+  stall torque as a what-if.
+
 - `/joint_states` publishes every physics step (~1000 Hz); the rate setting is ignored by gz-sim 8.10
 - Camera reaches ~8.5 Hz of 15 Hz with software rendering on 2 CPU cores (smoke test passes it at ≥ 50 % with a WARN)
 - Suspension stops limited to rocker ±10°, bogie ±15° by the inboard motors hitting the tray (D-005)
@@ -57,8 +67,9 @@ _Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with 
 
 ## Next up
 
-1. Push to GitHub, seed issues, wiki, board, branch protection, secret scanning
-2. Jih: Discord `#goals` channel + GitHub webhook (instructions in the wiki, How We Work)
-3. Adrian: review CAD v0 and the suspension-stop problem (D-005)
-4. Datasheet pass for the remaining sensors, then OAK-D Lite stereo depth in sim
-5. Dev container; verify the Mac and Windows setups
+1. Install the Claude GitHub App on the org, then push all repos, seed issues, wiki, board, protections
+2. Steering decision (RG-D7): corner steering vs stronger motors vs geometry
+3. Jih: Discord `#goals` channel + GitHub webhook (instructions in the wiki, How We Work)
+4. Adrian: review CAD v0 and the suspension-stop problem (D-005)
+5. Datasheet pass for the remaining sensors, then OAK-D Lite stereo depth in sim
+6. Dev container; verify the Mac and Windows setups

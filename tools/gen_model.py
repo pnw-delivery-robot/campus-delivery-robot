@@ -110,8 +110,18 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
     }
     hx = max(v[0] for v in boxes.values())
     hy = max(v[1] for v in boxes.values())
-    ixx, iyy, izz = box_inertia(b["mass"], hx, hy, L["z_max"] - T["z_min"])
-    mass_total += b["mass"]
+    # Domain randomization (tools/dr_batch.py) may add a "randomization" block to a copy of the
+    # params. cart.yaml itself never has one.
+    rnd = p.get("randomization") or {}
+    pay = rnd.get("payload") or {}
+    body_m, com = b["mass"], [0.0, 0.0, b["com_z"]]
+    if pay.get("mass"):  # payload lumped into the body: combined mass and centre of mass
+        pm = pay["mass"]
+        pc = [pay.get("x", 0.0), pay.get("y", 0.0), pay.get("z", b["com_z"])]
+        com = [(body_m * c + pm * q) / (body_m + pm) for c, q in zip(com, pc)]
+        body_m += pm
+    ixx, iyy, izz = box_inertia(body_m, hx, hy, L["z_max"] - T["z_min"])
+    mass_total += body_m
     body_sensors = ""
     if sensors:
         sp = p["sensors"]
@@ -151,7 +161,7 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
         for n, (sx, sy, sz, cz) in boxes.items())
     parts.append(f"""
     <link name="base_link">
-      {inertial(b['mass'], ixx, iyy, izz, f"0 0 {b['com_z']} 0 0 0")}
+      {inertial(body_m, ixx, iyy, izz, f"{com[0]:.4f} {com[1]:.4f} {com[2]:.4f} 0 0 0")}
       {collisions}
       {visuals}{body_sensors}
     </link>""")
@@ -200,17 +210,19 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
         for pos, parent in (("front", f"{side}_rocker"), ("middle", f"{side}_bogie"), ("rear", f"{side}_bogie")):
             name = f"{side}_{pos}_wheel"
             mass_total += wheel_mass
+            mu = (rnd.get("wheel_friction") or {}).get(f"{side}_{pos}", w["friction"])
+            wtq = tq * (rnd.get("wheel_torque_scale") or {}).get(f"{side}_{pos}", 1.0)
             parts.append(f"""
     <link name="{name}"><pose>{wx[pos]} {y_wheel} {r} 0 0 0</pose>
       {inertial(wheel_mass, wixx, wiyy, wizz)}
       <collision name="tyre_collision"><pose>0 0 0 1.5708 0 0</pose>
         <geometry><cylinder><radius>{r}</radius><length>{w['width']}</length></cylinder></geometry>
-        <surface><friction><ode><mu>{w['friction']}</mu><mu2>{w['friction']}</mu2></ode></friction></surface></collision>
+        <surface><friction><ode><mu>{mu}</mu><mu2>{mu}</mu2></ode></friction></surface></collision>
       {mesh_visual("wheel", f"wheel_{side}", use_meshes) or f'<visual name="tyre"><pose>0 0 0 1.5708 0 0</pose><geometry><cylinder><radius>{r}</radius><length>{w["width"]}</length></cylinder></geometry>{material(dark)}</visual>'}
     </link>""")
             jn = f"{name}_joint"
             wheel_joint_names[side].append(jn)
-            joints.append(revolute(jn, parent, name, None, None, 0.01, effort=tq, velocity=max_wheel_speed))
+            joints.append(revolute(jn, parent, name, None, None, 0.01, effort=round(wtq, 4), velocity=max_wheel_speed))
 
     left = "".join(f"<left_joint>{j}</left_joint>" for j in wheel_joint_names["left"])
     right = "".join(f"<right_joint>{j}</right_joint>" for j in wheel_joint_names["right"])
@@ -251,7 +263,8 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
 </sdf>
 """
     summary = {
-        "mass_total_kg": round(mass_total, 3),
+        "mass_total_kg": round(mass_total - pay.get("mass", 0.0), 3),   # cart only, without payload
+        "payload_kg": round(pay.get("mass", 0.0), 3),
         "overall_length_m": round(wx["front"] - wx["rear"] + 2 * r, 3),
         "overall_width_m": round(d["track_width"] + w["width"], 3),
         "overall_height_m": round(max(L["z_max"], p["sensors"]["lidar"]["pose"][2] + 0.021), 3),

@@ -17,12 +17,22 @@ full-width step, 1:12 ramp, two LiDAR posts). Generated worlds are never edited 
 3. Install it: add a custom command in `cart_gazebo/CMakeLists.txt` like the test track's.
 4. Launch: `ros2 launch cart_bringup sim.launch.py world:=$(ros2 pkg prefix cart_gazebo)/share/cart_gazebo/worlds/<name>.sdf`.
 
-## SULB → Calumet Hall walkway (planned, issue RG-R1 first)
+## PNW Hammond campus (built 2026-12-01 from OpenStreetMap)
 
-Build it from the route survey (GPS track, photos, measured lips and ramps), not from guesses.
-Until the survey: generic 400 m walkway, a 1:12 ramp, a 30 mm lip, one driveway crossing.
-Features to include: curbs and curb cuts, drop-offs, benches, trash cans, bikes/scooters, light
-poles, building entrances.
+`tools/gen_campus.py` builds `cart_gazebo/worlds/pnw_hammond.sdf` and the Nav2 route graph
+`cart_navigation/graphs/pnw_hammond.geojson` from `worlds_src/pnw_hammond_osm.json` (OSM extract, ODbL,
+local metres, origin at the SULB centroid) plus `worlds_src/pnw_hammond_extra.yaml` (things OSM lacks:
+Calumet Hall's footprint is a guess; delivery endpoints).
+
+- Flags: `--lighting day|overcast|dusk|night`, `--clutter N --seed S` (random benches, bins, poles,
+  trees beside walkways), `--sensors`, `--rtf 0` for tests, `--route-json` for the SULB → Calumet route.
+- Keep many small shapes in ONE static link (visuals and collisions with their own `<pose>`):
+  hundreds of separate links made DART crawl.
+- Replace guesses with the route survey (RG-R1): door positions, lips, ramps, curb cuts, surfaces.
+  Edit `pnw_hammond_extra.yaml`, never the generated files. Re-extracting OSM changes graph ids:
+  tell Andre first (his edge costs are keyed by id).
+- Test: `python tests/campus_route_drive.py` drives the route with pure pursuit on ground truth.
+- Still missing: pedestrians (actors), slopes and real curb cuts, street lights for night.
 
 ## Lighting presets
 

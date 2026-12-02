@@ -17,11 +17,12 @@ skills were copied from public repos at a pinned commit, with their licence file
 | `onshape-release` | exporting STEP for Adrian's Onshape work |
 | `sim-run` | running or debugging the Gazebo sim and its tests |
 | `add-sensor` | adding or correcting a sensor (datasheet first) |
-| `add-world` | building a test world or the campus walkway world |
+| `add-world` | building or changing a world (test track, the OSM campus world) |
 | `ros2-package` | creating a new ROS 2 package in this repo |
 | `routing-interface` | Nav2 Route Server graph, Andre's edge costs, traversal logs |
 | `perception-eval` | detector evaluation, datasets, privacy (blur) rules |
 | `dev-env-doctor` | an environment won't build or run on someone's machine |
+| `sim-robustness` | domain randomization batches, the turning test, the campus route drive |
 
 ## Vendored skills
 
