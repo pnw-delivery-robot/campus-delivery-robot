@@ -1,5 +1,13 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (budget without shipping, CAD research list, sim picture) · Claude with Jih · feat/components-and-street-survey
+Did: `docs/budget-plan-2026-12.md` no longer counts shipping or tax (parts are bought through the school):
+step 1 $3,025, steps 1 + 2 $3,634, then $320 of step 2b under $4,000; D-011 amended.
+`docs/cad-research-by-team.md`: what each team must find out before the CAD can use real parts.
+`tools/sim_dashboard.py` and `docs/img/sim_dashboard.png`: one picture of Gazebo and ROS 2 running together
+(a camera placed in the world, the cart's annotated camera, the LiDAR scan from above, topic rates).
+SIMULATION ONLY. Headless: there is no GUI window to photograph here.
+
 ## 2026-12-02 (VL53L1X two-zone curb sensing, D-011) · Claude with Jih · feat/components-and-street-survey · issue #16
 Goal: Jih's call on 2026-12-01: the VL53L1X is the part, make the motor and battery decisions under a
 $3,000-4,000 ceiling, put the sensor in the sim with a two-zone curb detector and re-run perception.

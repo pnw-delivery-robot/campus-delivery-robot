@@ -5,7 +5,8 @@ Decided by Jih (co-lead) on 2026-12-01, drafted by Claude from the team budget s
 Prices are the sheet's: "verified" there means the price was checked, not that the part was bought.
 **The team sheet itself is unchanged**: this is the order to buy in, not a new sheet.
 
-The sheet adds up to **$5,122.51** of parts, **$5,532** with its 8 % shipping. With the two extra motors, brackets and wheels below it would be $5,282.65. That is above the
+No shipping or tax is added anywhere below: parts are bought through the school (Jih, 2026-12-02). The sheet's
+own 8 % shipping lines are left out. The sheet adds up to **$5,122.51** of parts. With the two extra motors, brackets and wheels below it would be $5,282.65. That is above the
 ceiling, so the plan is in three steps. Step 1 is the cart that can drive the route; nothing in steps 2 or 3 is needed for that.
 
 ## The two calls
@@ -16,7 +17,7 @@ ceiling, so the plan is in three steps. Step 1 is the cart that can drive the ro
 | Battery | **24 V 20 Ah LiFePO4** (Electrical's line, $200). The 50 Ah ($350) is not bought | the 50 Ah case is about 10 cm taller than the tray and 6 kg heavier, which cuts the ramp thrust margin from 34 % to 11 % (RG-E1); 20 Ah at roughly 60–100 W average is 5–8 hours, far more than a campus route needs |
 | Also dropped | suspension springs / shocks ($80) | a rocker-bogie has none |
 
-## Step 1: the cart drives the route — $3,024.83 parts, about $3,267 with shipping
+## Step 1: the cart drives the route — $3,024.83
 
 | Team line | Items | Cost |
 | --- | --- | --- |
@@ -27,20 +28,24 @@ ceiling, so the plan is in three steps. Step 1 is the cart that can drive the ro
 | Comms | travel router for the lab ROS network | $35.00 |
 | Shared | one replacement fund for all teams (was five funds, $405) | $150.00 |
 
-## Step 2: if the ceiling is $4,000 — +$584.95, running total $3,609.78 parts, about $3,899 with shipping
+## Step 2: next — +$608.95, running total $3,633.78
 
 | Item | Cost | Why second |
 | --- | --- | --- |
 | LTE router $125, antennas $25, SIM for 3 months $60 | $210.00 | needed once the cart leaves lab Wi-Fi; three months covers spring testing |
 | Rear wide-angle USB camera | $30.00 | covers the 120° behind the cart that the LiDAR cannot see |
-| SparkFun ZED-F9P RTK GPS $259.95 + L1/L2 antenna $85 | $344.95 | Andre's rerouting does not use it in v1; buy when outdoor localisation needs it |
+| SparkFun ZED-F9P RTK GPS $259.95 + L1/L2 antenna $85 + 2 ESP32 boards $24 (its bridge) | $368.95 | Andre's rerouting does not use it in v1; buy when outdoor localisation needs it |
 
-## Step 3: not bought under this ceiling — $1,672.87
+## Step 2b: with what is left under $4,000 ($366), in this order — $320
 
-50 Ah battery $350 · charging-station contacts $70 · 3 more PCBs $90 · LED screen $20 · springs $80 ·
-8 kg of ASA filament $239.92 (11 kg budgeted, 3 kept) · the per-team replacement funds beyond the shared
-one $255 · ESP32 boards $24 · cybersecurity items: backup GPS tracker and its subscription $136, SIM months
-4–8 $100, solenoid locks $30, NFC reader $23, tamper switch $15, ATECC608A $12, Raspberry Pi 5 and its supply
+SIM for months 4–8 $100 · 3 more PCBs $90 · charging-station contacts $70 · 2 kg more ASA filament $60.
+That leaves about $46 under $4,000. Spare money beyond that goes down the step 3 list.
+
+## Step 3: later, or from other funds — $1,328.87
+
+50 Ah battery $350 (decided against, D-011) · LED screen $20 · springs $80 ·
+6 kg of ASA filament $179.92 (11 kg budgeted, 5 kept) · the per-team replacement funds beyond the shared
+one $255 · cybersecurity items: backup GPS tracker and its subscription $136, solenoid locks $30, NFC reader $23, tamper switch $15, ATECC608A $12, Raspberry Pi 5 and its supply
 $75, TPMs $48, RTL-SDR $84.95, vibration dampers $20.
 
 ## What this does not settle
@@ -49,4 +54,3 @@ $75, TPMs $48, RTL-SDR $84.95, vibration dampers $20.
   Mechatronics here; the team had agreed to spread that cost.
 - The wheels (6–8 in pneumatic at $15 is an estimate; the sim uses 150 mm solid): RG-D1.
 - Whether the real motors and the RoboClaw can brake at 2.5 m/s² (the sim now assumes they can).
-- Shipping is the sheet's flat 8 %.
