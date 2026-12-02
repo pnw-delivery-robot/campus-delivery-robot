@@ -93,9 +93,11 @@ def building_model(i, b, defaults):
     shade = b.get("color") or (0.78, 0.74, 0.68)
     r, g, bl = shade
     name = (b.get("name") or f"building_{i}").replace("&", "and")
+    windows = window_bands(pts, levels, h, b.get("storey_height_m", defaults["storey_height_m"]),
+                           b.get("windows", "bands"))
     return (f'\n    <model name="bldg_{i}"><static>true</static><link name="link">'
             f'<collision name="c">{geom}</collision><visual name="v">{geom}<material><ambient>{r} {g} {bl} 1</ambient>'
-            f"<diffuse>{r} {g} {bl} 1</diffuse></material></visual></link>"
+            f"<diffuse>{r} {g} {bl} 1</diffuse></material></visual>{windows}</link>"
             f"<!-- {name}{' (approximate)' if b.get('approximate') else ''} --></model>")
 
 
@@ -137,6 +139,32 @@ def write_ground_model(out: Path):
     </material></visual>{hi}
 </link></model></sdf>
 """)
+
+
+def window_bands(pts, levels, height, storey, style="bands"):
+    """Visual-only dark glass bands, one per floor on every wall longer than 6 m (generic: the real window
+    layout is not modelled). Slightly outside the wall so they render; no collision, so LiDAR is unchanged."""
+    if style == "none":
+        return ""
+    area2 = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
+    out_sign = 1 if area2 > 0 else -1   # counter-clockwise: the outside is to the right of each edge
+    vis = []
+    for k, (a, b) in enumerate(zip(pts, pts[1:] + pts[:1])):
+        L = math.dist(a, b)
+        if L < 6:
+            continue
+        yaw = math.atan2(b[1] - a[1], b[0] - a[0])
+        nx, ny = math.sin(yaw) * out_sign, -math.cos(yaw) * out_sign
+        cx, cy = (a[0] + b[0]) / 2 + nx * 0.04, (a[1] + b[1]) / 2 + ny * 0.04
+        for f in range(int(levels)):
+            z = f * storey + storey * 0.55
+            if z + 0.8 > height:
+                break
+            vis.append(f'<visual name="win_{k}_{f}"><pose>{cx:.2f} {cy:.2f} {z:.2f} 0 0 {yaw:.4f}</pose>'
+                       f'<geometry><box><size>{L - 2.0:.2f} 0.02 1.5</size></box></geometry>'
+                       "<material><ambient>0.12 0.15 0.18 1</ambient><diffuse>0.12 0.15 0.18 1</diffuse>"
+                       "<specular>0.6 0.6 0.6 1</specular></material></visual>")
+    return "".join(vis)
 
 
 CLUTTER_LOG: list = []   # where clutter went, for the perception evaluation's ground truth

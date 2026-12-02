@@ -1,5 +1,12 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (campus facades) · Claude · feat/perception-mvp
+Did: generic window bands (visual only, one per floor on walls > 6 m) so buildings read as buildings in the
+camera; re-rendered `docs/img/campus_*.png`. SULB -> Calumet Hall drive on the updated world: reached,
+364 m, mean cross-track 0.11 m (what-if cart, SIMULATION ONLY,
+`docs/spikes/2026-12-01-domain-randomization/campus_route_drive_v2.json`).
+Tried: OSM trees, lamps, benches, entrances (Overpass busy, retrying).
+
 ## 2026-12-02 (campus replica) · Claude with Jih · feat/perception-mvp · no issue
 Goal: make the Gazebo campus a closer copy of the real PNW Hammond campus, from public sources.
 Did: Indiana GIO 2023 aerial photo (CC0) as the ground texture (0.5 m campus, 0.15 m route strip), 1 m lidar

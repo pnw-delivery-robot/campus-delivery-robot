@@ -29,7 +29,7 @@ Apache-2.0 repo. Every number in `worlds_src/` names its source. Updated 2026-12
 
 - Calumet Hall footprint (±5 m), its door, and the courtyard walk.
 - Floors of Lawshe, Potter, SULB (from floor area), Gyte and the annex (default 2), all unlisted buildings (default 3).
-- Facades are plain colours. No windows, entrances, ramps, railings, curb cuts or real trees yet; the trees
+- Facades: plain colours with generic window bands (not the real window layout). No entrances, ramps, railings, curb cuts or real trees yet; the trees
   in the aerial photo are painted on the ground.
 - The 2023 photo shows a parking lot where Calumet Hall now stands.
 
