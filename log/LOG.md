@@ -1,5 +1,12 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (CI) · Claude (Opus) · main · no issue
+Goal: first CI run green.
+Did: gitleaks Action needs a licence for org repos, switched to the gitleaks CLI 8.30.1; Gazebo's
+sensors crashed on the runner (no OpenGL/EGL), so CI installs mesa EGL/GL drivers; the smoke test waits
+45 s for Gazebo in CI (`SMOKE_WAIT`) and prints the simulator log on failure.
+Evidence: GitHub Actions run 46778703229: params, secrets, cad, sim all passed.
+
 ## 2026-12-02 (later) · Claude (Opus) with Jih · main · no issue
 Goal: get everything onto GitHub.
 Did: installed the Claude GitHub App on pnw-delivery-robot (Jih approved in chat); pushed
