@@ -1,5 +1,29 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (cart v2 rebuilt; manual driving; D-014) · Claude with Jih · feat/cart-v2-model
+Did: Jih's calls: "finish everything", manual driving by gamepad or keyboard, the removed shell and security
+hardware stay out. Rebuilt for the two-wheel cart: `params/cart.yaml` v0.3 (base_link under the drive axle),
+`tools/gen_model.py` (two driven wheels, two swivel casters, a forward-tip check), the CAD (`frame.py`,
+`caster.py`, `cart.py`, checks, exports, meshes, renders), `params/components.yaml` and
+`tools/placement_eval.py`, and every test and launch file that assumed six wheels or the what-if cart.
+New: `tests/brake_tip_test.py`; `cart_bringup` `control.launch.py` with stock `twist_mux`, `joy` and
+`teleop_twist_joy` (gamepad over keyboard over autonomy, all through the safety monitor);
+`tests/teleop_mux_check.py`, `tests/campus_manual_override_check.py`; both new tests added to CI.
+Removed: the rocker differential plugin, the six-wheel CAD (shell, arms), the what-if cart and its worlds.
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-02-cart-v2/`): turning 100 % in 8 of 8 cases; obstacle track
+with 30 mm lips passed at 0.6 m/s; no caster lift braking at 2.5 m/s2 (6 cases); campus curbs 6/6; curb
+sensing 4/4, stopping 0.40 m before the edge; SULB to Calumet Hall reached at the params torque, 358 m in
+428 s; mux 7/7; a faked gamepad reverses the cart on the route and the route resumes; placement and CAD
+checks pass.
+Changed by a measurement (D-014): casters 150 mm (125 mm stop at the 30 mm one-sided lip); LiDAR low on the
+deck front, not on a mast; curb sensors and IMU on a USB-to-I2C bridge.
+Found: a 30 mm lip met at 0.3 m/s still stops the cart; the motors at half of stall cannot brake harder than
+about 3 m/s2 downhill, below the tip limit; removing `cart_gazebo`'s environment hook with the plugin also
+removed its model path (restored).
+Not done: nothing on hardware; a real gamepad; GPS and localisation in simulation; dusk and night runs; the
+domain-randomization batch on the new cart; older reports still describe the six-wheel cart. Owners have not
+reviewed (Adrian approves kinematics and mass at review).
+
 ## 2026-12-02 (bare-bones redesign, D-013) · Claude with Jih · docs/design-v2-bare-bones
 Did: Jih's call D-013, with proof for each part. `tools/base_sizing.py`: hand numbers from maker data and 128
 Gazebo runs of four candidate bases (turn, arc, 13 mm lip + 1:12 ramp with a restart, lips of 13/20/30 mm).

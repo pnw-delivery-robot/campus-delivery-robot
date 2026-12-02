@@ -25,6 +25,7 @@ import time
 from pathlib import Path
 
 import rclpy
+import yaml
 from geometry_msgs.msg import PoseArray
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
@@ -37,7 +38,9 @@ from ament_index_python.packages import get_package_share_directory
 
 ROOT = Path(__file__).resolve().parents[1]
 LIDAR_X, FOV = 0.275, math.radians(120)
-CART_HALF = (0.325, 0.265)   # half length, half width of the footprint (CAD envelope 650 x 530 mm)
+_FP = yaml.safe_load((Path(__file__).resolve().parents[1] / "params/cart.yaml").read_text())["footprint"]
+CART_X = (_FP["x_min"], _FP["x_max"])   # base_link is under the drive axle: the footprint is not centred on it
+CART_HALF_W = _FP["half_width"]
 PED_R = 0.2
 
 
@@ -87,7 +90,7 @@ class Recorder(Node):
         if self.peds:
             for q in self.peds.poses:
                 bx, by = to_base(q.position.x, q.position.y, self.cart)
-                dx, dy = max(0.0, abs(bx) - CART_HALF[0]), max(0.0, abs(by) - CART_HALF[1])
+                dx, dy = max(0.0, CART_X[0] - bx, bx - CART_X[1]), max(0.0, abs(by) - CART_HALF_W)
                 clear = math.hypot(dx, dy) - PED_R
                 self.min_clear = min(self.min_clear, clear)
                 if clear < 0:

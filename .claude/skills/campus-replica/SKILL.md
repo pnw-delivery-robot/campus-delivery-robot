@@ -25,7 +25,7 @@ ground model from them. Sources and their licences: `docs/campus-sources.md`. Ke
    `worlds_src/indiana/meta.json`; x = (lon − lon0)·cos(lat0)·111320, y = (lat − lat0)·110574).
 3. Edit `worlds_src/pnw_hammond_extra.yaml` (buildings, building_info, extra_paths, site_patches, ground, endpoints).
 4. `python tools/gen_campus.py` (graph + map), `colcon build`, `python tools/campus_snapshot.py --world
-   install/cart_gazebo/share/cart_gazebo/worlds/pnw_hammond_whatif.sdf` and look at the pictures.
+   install/cart_gazebo/share/cart_gazebo/worlds/pnw_hammond.sdf` and look at the pictures.
 5. `python tests/campus_route_drive.py --torque 2.26 --grip 0.5` still reaches Calumet Hall.
 6. Log entry + `docs/campus-sources.md`.
 

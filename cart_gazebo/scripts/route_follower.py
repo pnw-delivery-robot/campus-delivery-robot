@@ -3,7 +3,7 @@
 a stand-in for Nav2 until localization and the route server are wired up.
 
 The target is the point `lookahead` metres further along the route than the cart's projection onto
-it (the projection never moves backwards). Publishes /cmd_vel_in (the safety monitor turns it into
+it (the projection never moves backwards). Publishes /cmd_vel_auto (the command mux passes it to /cmd_vel_in unless a person is driving; the safety monitor turns that into
 /cmd_vel) and /route_follower/progress (0..1).
 """
 import json
@@ -22,7 +22,7 @@ class RouteFollower(Node):
         self.declare_parameter("route", "")
         self.declare_parameter("speed", 0.9)
         self.declare_parameter("lookahead", 1.5)
-        self.declare_parameter("output", "/cmd_vel_in")
+        self.declare_parameter("output", "/cmd_vel_auto")
         self.wps = json.load(open(self.get_parameter("route").value))["waypoints"]
         self.cum = [0.0]
         for a, b in zip(self.wps[:-1], self.wps[1:]):

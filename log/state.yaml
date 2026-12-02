@@ -1,8 +1,9 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
 updated: 2026-12-02
 deliverables:
-  design_v2: in_progress    # D-013 decided on paper; params, model, CAD, tests not rebuilt
-  params_to_model: working   # six-wheel cart, replaced by D-013
+  design_v2: working        # D-013, D-014: params v0.3, model, CAD, tests rebuilt; simulation only; owners' review open
+  params_to_model: working
+  manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; faked gamepad only
   differential: verified     # retired by D-013
   sensors: in_progress
   worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees
@@ -19,9 +20,11 @@ deliverables:
 known_issues:
   - two_zone_curb_sensing_untested_on_hardware
   - braking_2p5_mps2_untested_on_hardware
-  - model_cad_tests_still_six_wheel_cart   # D-013 not applied yet
-  - v2_lip_30mm_from_standstill_needs_near_stall   # simulation only
-  - v2_forward_tip_braking_downhill_untested
+  - lip_30mm_met_slowly_stops_the_cart   # simulation only
+  - nothing_looks_behind_the_cart
+  - gamepad_checked_with_fake_joy_only
+  - usb_i2c_bridge_untested
+  - older_reports_describe_the_six_wheel_cart
   - rtk_corrections_no_internet_link
   - joint_states_rate_ignored
   - camera_rate_software_rendering

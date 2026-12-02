@@ -6,8 +6,8 @@ if its curb faces do not hold, the cart ends up driving underneath the lawn with
 This test drives the cart straight at a curb from each of the four compass directions (it must stay on
 the road) and straight up two curb ramps (it must arrive on the raised level).
 
-    python tests/campus_curb_test.py                 # what-if cart: stall torque 2.26 N.m, grip 0.5
-    python tests/campus_curb_test.py --torque 1.13
+    python tests/campus_curb_test.py                 # the cart of params/cart.yaml
+    python tests/campus_curb_test.py --torque 2.29 --grip 0.5
 """
 from __future__ import annotations
 
@@ -64,8 +64,8 @@ def find_curbs(lv, near=(-70.0, -150.0)):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--torque", type=float, default=2.26)
-    ap.add_argument("--grip", type=float, default=0.5)
+    ap.add_argument("--torque", type=float, default=None, help="per-wheel torque cap, N.m (default: params sim_torque_limit)")
+    ap.add_argument("--grip", type=float, default=None, help="tyre friction on every wheel (default: params)")
     ap.add_argument("--speed", type=float, default=0.6)
     ap.add_argument("--out", default=None, help="write the result JSON here")
     a = ap.parse_args()
@@ -73,8 +73,11 @@ def main() -> None:
     (tmp / "models").mkdir(parents=True, exist_ok=True)
     import yaml
     pp = yaml.safe_load((ROOT / "params/cart.yaml").read_text())
-    pp.setdefault("randomization", {})["wheel_friction"] = {
-        f"{s}_{q}": a.grip for s in ("left", "right") for q in ("front", "middle", "rear")}
+    if a.torque is None:
+        a.torque = pp["drivetrain"]["motor"]["sim_torque_limit"]
+    if a.grip is None:
+        a.grip = pp["wheel"]["friction"]
+    pp.setdefault("randomization", {})["wheel_friction"] = {"all": a.grip}
     (tmp / "params.yaml").write_text(yaml.safe_dump(pp))
     subprocess.run([sys.executable, str(ROOT / "tools/gen_model.py"), "--params", str(tmp / "params.yaml"),
                     "--out", str(tmp / "models/cart"), "--torque-limit", str(a.torque)], check=True, capture_output=True)
@@ -91,10 +94,7 @@ def main() -> None:
         cases.append({"name": f"ramp {i + 1} at ({b[0]:.0f}, {b[1]:.0f})", "expect": "climbed",
                       "start": [b[0] - u[0] * 1.5, b[1] - u[1] * 1.5], "dir": u, "curb_at_m": 1.5})
 
-    plug = str(ROOT / "cart_gazebo/plugins")
-    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=f"curb{os.getpid()}",
-               GZ_SIM_SYSTEM_PLUGIN_PATH=plug + os.pathsep + os.environ.get("GZ_SIM_SYSTEM_PLUGIN_PATH", ""),
-               PYTHONPATH=plug + os.pathsep + os.environ.get("PYTHONPATH", ""))
+    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=f"curb{os.getpid()}")
     os.environ["GZ_PARTITION"] = env["GZ_PARTITION"]
     server = subprocess.Popen(["gz", "sim", "-s", "-r", "-v", "1", str(tmp / "world.sdf")], env=env,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, preexec_fn=os.setsid)
@@ -137,8 +137,9 @@ def main() -> None:
             wait_sim(10.0, go)
             wait_sim(1.0, Twist())
             adv = (st["x"] - sx) * dx + (st["y"] - sy) * dy
-            # stopped: the front wheels (0.25 m ahead of the centre) are still on the road side of the curb
-            ok = (adv < c["curb_at_m"] - 0.15 and st["z"] < 0.08) if c["expect"] == "stopped" else \
+            # stopped: the driven wheels are still on the road side of the curb. base_link is under their axle,
+            # so the axle stops about one wheel radius short of the curb face.
+            ok = (adv < c["curb_at_m"] - pp["wheel"]["radius"] + 0.03 and st["z"] < 0.08) if c["expect"] == "stopped" else \
                  (adv > c["curb_at_m"] + 1.8 and st["z"] > 0.13)
             results.append({"case": c["name"], "expect": c["expect"], "start": [round(sx, 1), round(sy, 1)],
                             "advance_m": round(adv, 2), "body_height_m": round(st["z"], 3), "pass": bool(ok)})

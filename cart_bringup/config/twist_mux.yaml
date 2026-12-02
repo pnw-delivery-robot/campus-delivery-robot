@@ -1,0 +1,19 @@
+# Who drives. The highest-priority source that has spoken in the last half second wins; when it goes quiet the
+# next one takes over. Output: /cmd_vel_in, which the safety monitor turns into /cmd_vel for the motors, so a
+# person on the gamepad or the keyboard is still stopped for people and curbs.
+twist_mux:
+  ros__parameters:
+    use_stamped: false
+    topics:
+      autonomy:            # the route follower today, Nav2 later
+        topic: cmd_vel_auto
+        timeout: 0.5
+        priority: 10
+      keyboard:            # tools/wasd_teleop.py
+        topic: cmd_vel_key
+        timeout: 0.5
+        priority: 90
+      gamepad:             # joy + teleop_twist_joy (cart_bringup/config/gamepad.yaml)
+        topic: cmd_vel_joy
+        timeout: 0.5
+        priority: 100

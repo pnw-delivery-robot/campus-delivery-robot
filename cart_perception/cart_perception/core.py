@@ -1,6 +1,6 @@
 """ROS-free perception logic, unit-tested in test/test_core.py.
 
-Frames: base_link is x forward, y left, z up, origin on the ground under the middle axle.
+Frames: base_link is x forward, y left, z up, origin on the ground under the middle of the drive axle.
 """
 from __future__ import annotations
 

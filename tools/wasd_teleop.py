@@ -5,12 +5,14 @@
     python tools/wasd_teleop.py                                                  # terminal 2 (keep it focused)
 
     W forward   S back   A turn left   D turn right   Q / E forward while turning
-    Shift = faster   Space = stop   X or Ctrl-C = quit
+    Shift = faster   Space = stop and hold   X or Ctrl-C = quit
 Hold a key to keep moving; let go and the cart stops after 0.4 s.
 
-By default the commands go to /cmd_vel_in, through the safety monitor: the cart still stops for people and
-curbs. `--raw` sends them straight to /cmd_vel (use it when perception is not running; nothing protects you).
-Simulation first: on the real cart a keyboard is not an E-stop.
+The commands go to /cmd_vel_key. The command mux (cart_bringup control.launch.py, part of campus.launch.py)
+puts the keyboard above autonomy and below the gamepad, and the safety monitor still stops the cart for people
+and curbs. With the route follower running, a held key takes over and the route continues about a second after
+you let go; Space holds the cart still until the next key. `--raw` sends straight to /cmd_vel (use it when
+neither the mux nor perception is running; nothing protects you). On the real cart a keyboard is not an E-stop.
 """
 import argparse
 import select
@@ -28,18 +30,18 @@ KEYS = {"w": (1, 0), "s": (-0.5, 0), "a": (0, 1), "d": (0, -1), "q": (1, 0.6), "
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", action="store_true", help="publish to /cmd_vel, bypassing the safety monitor")
-    ap.add_argument("--speed", type=float, default=0.8, help="m/s for W (Shift: 1.5x)")
+    ap.add_argument("--speed", type=float, default=0.55, help="m/s for W (Shift: 1.5x; the cart tops out at 0.85)")
     ap.add_argument("--turn", type=float, default=1.0, help="rad/s for A and D")
     a = ap.parse_args()
     rclpy.init()
     node = rclpy.create_node("wasd_teleop")
-    pub = node.create_publisher(Twist, "/cmd_vel" if a.raw else "/cmd_vel_in", 10)
+    pub = node.create_publisher(Twist, "/cmd_vel" if a.raw else "/cmd_vel_key", 10)
     fd = sys.stdin.fileno()
     old = termios.tcgetattr(fd) if sys.stdin.isatty() else None
     if old:
         tty.setcbreak(fd)
     print(__doc__.split("\n\n")[1], "\npublishing to", pub.topic_name, flush=True)
-    cmd, last = Twist(), 0.0
+    cmd, last, hold = Twist(), 0.0, False
     try:
         while rclpy.ok():
             if select.select([sys.stdin], [], [], 0.05)[0]:
@@ -50,10 +52,14 @@ def main():
                 lin, ang = KEYS.get(ch.lower(), (0, 0))
                 cmd = Twist()
                 cmd.linear.x, cmd.angular.z = lin * a.speed * fast, ang * a.turn
-                last = time.time()
-            if time.time() - last > 0.4:
+                last, hold = time.time(), ch == " "
+            idle = time.time() - last
+            if idle > 0.4:
                 cmd = Twist()
-            pub.publish(cmd)
+            # Go quiet a second after the last key, so the mux hands the cart back to autonomy.
+            # Space keeps sending zeros: the cart stays stopped until another key is pressed.
+            if idle <= 1.0 or hold or a.raw:
+                pub.publish(cmd)
     finally:
         pub.publish(Twist())
         if old:

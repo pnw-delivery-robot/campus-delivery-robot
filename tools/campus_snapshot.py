@@ -2,7 +2,7 @@
 """Pictures of the campus world from Gazebo itself (headless rendering, no GUI needed).
 
     source install/setup.bash
-    python tools/campus_snapshot.py --world install/cart_gazebo/share/cart_gazebo/worlds/pnw_hammond_whatif.sdf \
+    python tools/campus_snapshot.py --world install/cart_gazebo/share/cart_gazebo/worlds/pnw_hammond.sdf \
         --out docs/img
 Writes campus_aerial.png, campus_route.png, campus_calumet.png, campus_walkway.png, campus_curb_ramp.png,
 campus_trees.png and campus_onboard.png.

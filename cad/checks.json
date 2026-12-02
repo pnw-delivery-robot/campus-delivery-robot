@@ -1,32 +1,28 @@
 {
   "envelope_mm": {
     "size_LxWxH": [
-      650.0,
-      530.2,
-      550.0
+      645.0,
+      540.2,
+      850.5
     ],
     "limit": [
       680.0,
       560.0,
-      550.0
+      875.0
     ],
     "pass": true
   },
-  "flag_top_mm": 796.0,
-  "suspension_sweep": {
-    "poses": 13,
+  "bucket_rim_mm": 635.0,
+  "caster_sweep": {
+    "poses": 12,
     "interfering": [],
-    "rocker_clean_to_deg": 10,
-    "rocker_limit_deg": 10,
     "pass": true
   },
-  "ground_clearance_mm": 56.5,
-  "cargo_tub_litres": 24.1,
-  "cargo_with_lid_dome_litres": 31.3,
+  "ground_clearance_mm": 70.0,
+  "bucket_litres": 30.0,
   "tip_angle_deg": {
-    "sideways": 41.6,
-    "fore_aft": 42.8,
-    "note": "rigid-body estimate from params com_z; payload raises the CoM"
+    "sideways": 41.1,
+    "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []
 }

@@ -1,0 +1,42 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-02-18-15-52-607771-vm-4057
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gazebo-1]: process started with pid [4072]
+[INFO] [parameter_bridge-2]: process started with pid [4074]
+[INFO] [pedestrians.py-3]: process started with pid [4077]
+[INFO] [twist_mux-4]: process started with pid [4079]
+[INFO] [route_follower.py-5]: process started with pid [4082]
+[INFO] [lidar_obstacles-6]: process started with pid [4086]
+[INFO] [curb_detector-7]: process started with pid [4088]
+[INFO] [camera_fusion-8]: process started with pid [4090]
+[INFO] [safety_monitor-9]: process started with pid [4093]
+[twist_mux-4] [INFO] [1796235352.960879121] [twist_mux]: Topic handler 'topics.autonomy' subscribed to topic 'cmd_vel_auto': timeout = 0.500000s , priority = 10.
+[twist_mux-4] [INFO] [1796235352.962004006] [twist_mux]: Topic handler 'topics.gamepad' subscribed to topic 'cmd_vel_joy': timeout = 0.500000s , priority = 100.
+[twist_mux-4] [INFO] [1796235352.968572453] [twist_mux]: Topic handler 'topics.keyboard' subscribed to topic 'cmd_vel_key': timeout = 0.500000s , priority = 90.
+[pedestrians.py-3] [INFO] [1796235353.594900438] [pedestrians]: 12 pedestrians on pnw_hammond (simulation only)
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="cart"]/link[@name="base_link"]/sensor[@name="imu"]/gz_frame_id:/home/claude/campus-delivery-robot/install/cart_description/share/cart_description/models/cart/model.sdf:L11]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="cart"]/link[@name="base_link"]/sensor[@name="lidar"]/gz_frame_id:/home/claude/campus-delivery-robot/install/cart_description/share/cart_description/models/cart/model.sdf:L13]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="cart"]/link[@name="base_link"]/sensor[@name="camera"]/gz_frame_id:/home/claude/campus-delivery-robot/install/cart_description/share/cart_description/models/cart/model.sdf:L19]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="cart"]/link[@name="base_link"]/sensor[@name="tof_0"]/gz_frame_id:/home/claude/campus-delivery-robot/install/cart_description/share/cart_description/models/cart/model.sdf:L25]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gazebo-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="cart"]/link[@name="base_link"]/sensor[@name="tof_1"]/gz_frame_id:/home/claude/campus-delivery-robot/install/cart_description/share/cart_description/models/cart/model.sdf:L32]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[parameter_bridge-2] [INFO] [1796235354.033900174] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796235354.035495342] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796235354.038558049] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/odom (gz.msgs.Odometry) -> /odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796235354.041232838] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/tf (gz.msgs.Pose_V) -> /tf (tf2_msgs/msg/TFMessage)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796235354.042847956] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/joint_states (gz.msgs.Model) -> /joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796235354.045234151] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/ground_truth (gz.msgs.Odometry) -> /ground_truth (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796235354.046137188] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/imu (gz.msgs.IMU) -> /imu (sensor_msgs/msg/Imu)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796235354.047425805] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/scan (gz.msgs.LaserScan) -> /scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796235354.048115323] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/camera/image (gz.msgs.Image) -> /camera/image (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796235354.049142714] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/tof/left (gz.msgs.LaserScan) -> /tof/left (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-2] [INFO] [1796235354.050072180] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/tof/right (gz.msgs.LaserScan) -> /tof/right (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[gazebo-1] [1;33m[Wrn] [OBJLoader.cc:202] [0m[1;33mMissing material for shape[[0m[1;33m] [0m[1;33min OBJ file[[0m[1;33m/home/claude/campus-delivery-robot/install/cart_gazebo/share/cart_gazebo/models/pnw_ground/meshes/collision.obj[0m[1;33m][0m[1;33m[0m
+[gazebo-1] [1;33m[Wrn] [OBJLoader.cc:202] [0m[1;33mMissing material for shape[[0m[1;33m] [0m[1;33min OBJ file[[0m[1;33m/home/claude/campus-delivery-robot/install/cart_gazebo/share/cart_gazebo/models/pnw_ground/meshes/ground.obj[0m[1;33m][0m[1;33m[0m
+[gazebo-1] [1;33m[Wrn] [OBJLoader.cc:202] [0m[1;33mMissing material for shape[[0m[1;33m] [0m[1;33min OBJ file[[0m[1;33m/home/claude/campus-delivery-robot/install/cart_gazebo/share/cart_gazebo/models/pnw_ground/meshes/route.obj[0m[1;33m][0m[1;33m[0m
+[gazebo-1] [1;33m[Wrn] [OBJLoader.cc:202] [0m[1;33mMissing material for shape[[0m[1;33m] [0m[1;33min OBJ file[[0m[1;33m/home/claude/campus-delivery-robot/install/cart_gazebo/share/cart_gazebo/models/pnw_ground/meshes/curbs.obj[0m[1;33m][0m[1;33m[0m
+[gazebo-1] [1;33m[Wrn] [OBJLoader.cc:202] [0m[1;33mMissing material for shape[[0m[1;33m] [0m[1;33min OBJ file[[0m[1;33m/home/claude/campus-delivery-robot/install/cart_gazebo/share/cart_gazebo/models/pnw_ground/meshes/warning_strips.obj[0m[1;33m][0m[1;33m[0m
+[gazebo-1] [1;33m[Wrn] [OBJLoader.cc:202] [0m[1;33mMissing material for shape[[0m[1;33m] [0m[1;33min OBJ file[[0m[1;33m/home/claude/campus-delivery-robot/install/cart_gazebo/share/cart_gazebo/models/pnw_ground/meshes/trunks.obj[0m[1;33m][0m[1;33m[0m
+[gazebo-1] [1;33m[Wrn] [OBJLoader.cc:202] [0m[1;33mMissing material for shape[[0m[1;33m] [0m[1;33min OBJ file[[0m[1;33m/home/claude/campus-delivery-robot/install/cart_gazebo/share/cart_gazebo/models/pnw_ground/meshes/crowns.obj[0m[1;33m][0m[1;33m[0m
+[gazebo-1] [1;33m[Wrn] [Ogre2Camera.cc:421] [0m[1;33mOgre2Camera::SetVisibilityMask: Mask bits [0m[1;33mc0000000[0m[1;33m are set but will be ignored as they conflict with the [0m[1;33mreserved bits used internally by the ogre2 backend.[0m[1;33m[0m
+[parameter_bridge-2] [INFO] [1796235359.187373369] [ros_gz_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[curb_detector-7] [INFO] [1796235362.107372966] [curb_detector]: left ToF flat-ground slope offset -0.027
+[curb_detector-7] [INFO] [1796235362.108656840] [curb_detector]: right ToF flat-ground slope offset -0.028

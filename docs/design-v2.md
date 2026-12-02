@@ -3,9 +3,16 @@
 Decided by Jih (co-lead) on 2026-12-02, drafted by Claude. Decision record: D-013 in `log/DECISIONS.md`.
 Proof for the base and the motors: `docs/reports/2026-12-02-base-sizing/` (**simulation only**).
 
-**Status: decided on paper.** `params/cart.yaml`, the Gazebo model and the CAD still describe the six-wheel
-cart. They change in the next pull request, and Adrian reviews the kinematics and mass there (repo rule).
-Nothing below has been tried on hardware.
+**Status: built in simulation and CAD (2026-12-02).** `params/cart.yaml` v0.3, the Gazebo model, the CAD, the
+placement check and every test now describe this cart; results are in `docs/reports/2026-12-02-cart-v2/`
+(**simulation only**). Adrian reviews the kinematics and mass in that pull request (repo rule).
+Nothing below has been tried on hardware, and no part is bought.
+
+Building the model changed four details of the first draft of this page, each for a measured reason:
+the casters are 150 mm, not 125 (125 mm ones fail the 30 mm lip test); the LiDAR sits low on the front of the
+deck, not on a mast (a mast looks over children, benches and bollards); the two curb sensors and the IMU go
+through a small USB-to-I2C bridge (their cable runs to the Jetson would be over 0.5 m); and base_link is under
+the drive axle, the point the cart turns about. Decision record: D-014.
 
 ## The idea
 
@@ -30,30 +37,38 @@ rocker and bogie arms, the differential and five motors.
 
 ## The cart
 
-Proposal for `params/cart.yaml`. The numbers are the ones the simulator test used.
+These are the numbers in `params/cart.yaml`. x is measured forward from the drive axle.
 
 | Item | Value | Note |
 | --- | --- | --- |
 | Layout | two driven wheels in front, two swivel casters behind | casters in front fail the 30 mm lip in the simulator |
-| Drive wheels | 200 mm (8 in) pneumatic, 0.48 m apart, axle 0.17 m ahead of the frame centre | on their own bearings: a gearmotor shaft is not an axle (Pololu puts the 37D's limit at 1 to 1.5 kgf; goBILDA publishes none) |
-| Casters | 125 mm (5 in) swivel, 0.22 m behind the frame centre, 0.34 m apart | the weak point on lips and rough ground |
-| Motors | 2 × goBILDA 5203-2402-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder | top speed about 0.85 m/s. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s and less lip margin |
+| Drive wheels | 200 mm (8 in) pneumatic, 0.48 m apart | on their own bearings: a gearmotor shaft is not an axle (Pololu puts the 37D's limit at 1 to 1.5 kgf; goBILDA publishes none) |
+| Casters | 150 mm (6 in) swivel, pins 0.39 m behind the axle, 0.31 m apart | still the weak point on rough ground |
+| Motors | 2 × goBILDA 5203-2402-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder | top speed 0.85 m/s. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s |
 | Motor controller | RoboClaw 2x30A, USB to the Jetson | stall current is 9.2 A per motor, inside 30 A |
 | Battery | 12 V LiFePO4 (4 cells), product not chosen | **changed from 24 V** because the motors are 12 V. Samudra and JacJac to confirm |
-| Frame | 2020 extrusion, about 0.60 × 0.40 m, one deck plate | battery low and just behind the drive axle |
-| Cargo | a bucket or tote strapped on top | no lid, no lock |
-| Mass | about 19 kg empty, 25 kg with 5 kg of cargo | estimate, mostly typical weights |
-| Speed on slopes | 0.5 m/s (already the curb detector's rule) | |
+| Frame | 2020 extrusion, 0.60 × 0.40 m, deck plate 0.21 m above the ground | battery low and just behind the drive axle: 62 % of the weight on the driven wheels |
+| Cargo | a 30 L bucket or tote strapped on the top rails, rim at 0.635 m | no lid, no lock |
+| Size | 0.645 × 0.54 × 0.85 m with the mast | from the CAD checks |
+| Mass | 18.9 kg empty, about 24 kg with 5 kg of cargo | estimate, mostly typical weights |
+| Speed on slopes | 0.5 m/s (the curb detector's rule) | |
 
-Sensor places (to be checked with `tools/placement_eval.py` when the model is rebuilt):
+![The cart, CAD concept](../cad/renders/cart_iso.png)
 
-- RPLIDAR C1 on a front mast above the bucket rim, with a clear view all round. That is why the rear camera goes.
-- OAK-D Lite on the same mast, under the LiDAR.
-- 2 × VL53L1X at the front corners, same pose as today (0.25 m up, 28° down), so the curb-detector results carry over until re-tested.
-- BNO085 IMU near the centre of the deck.
-- ZED-F9P GPS: antenna on a metal plate at the highest point at the rear, receiver on USB.
-- E-stop mushroom button on top of the mast.
-- Electronics in a lidded plastic box on the deck. **An open frame keeps no rain off anything**: no driving in rain or slush until that box is real.
+Where the sensors are (`tools/placement_eval.py` passes; output in the cart v2 report):
+
+- RPLIDAR C1 on a 3 cm riser at the front of the deck, 0.26 m up: it sees shins, benches and bollards, over the
+  tops of the driven wheels. Clear arc 230°. **Nothing looks behind**: the rear camera and ultrasonics are
+  gone, the cart does not reverse on its own, and in a turn on the spot the tail sweeps sideways at up to
+  0.46 m/s through the blind arc.
+- OAK-D Lite on a post on the front top rail, 0.445 m up: the ground is in view from 0.87 m, a whole person from 2.7 m.
+- 2 × VL53L1X on the front rail, 0.25 m up, 28° down, the same height and angle as before. They look
+  0.64 m ahead of the front of the driven tyres, which are the first wheels to reach a drop.
+- BNO085 IMU on the deck near the axle.
+- ZED-F9P GPS: antenna on a 100 mm metal plate on top of the rear mast, receiver on USB.
+- E-stop mushroom button on the rear mast, facing back.
+- Jetson, RoboClaw, converters, fuse and contactor in one lidded plastic box at the rear of the deck.
+  **An open frame keeps no rain off anything**: no driving in rain or slush until that box is real.
 
 ## Wiring
 
@@ -62,8 +77,8 @@ Sensor places (to be checked with `tools/placement_eval.py` when the model is re
                                         ├─ 12 V regulated converter ── Jetson Orin Nano
                                         └─ 5 V converter ── USB hub, sensors
 
-Jetson USB:  RoboClaw · RPLIDAR C1 · OAK-D Lite · ZED-F9P
-Jetson I2C:  BNO085 · VL53L1X left · VL53L1X right        (to be bench-tested)
+Jetson USB:  RoboClaw · RPLIDAR C1 · OAK-D Lite · ZED-F9P · USB-to-I2C bridge · gamepad receiver (optional)
+USB-to-I2C bridge on the sensor shelf:  BNO085 · VL53L1X left · VL53L1X right        (to be bench-tested)
 E-stop button and the remote kill relay open the contactor coil; the same signal goes to a RoboClaw E-stop input.
 ```
 
@@ -82,6 +97,7 @@ ahead) go through the safety monitor as they do in the simulator.
 | Driving a path, avoiding obstacles | Nav2 | Open Navigation | Route Server already verified on Jazzy here |
 | **People, curbs, safety stops** | `cart_perception` | **ours (Jih, Justin): the perception paper** | runs in simulation |
 | **Which route, re-planned as conditions change** | rerouting package on the Nav2 Route Server | **ours (Andre): the time-sensitive rerouting paper** | interface verified |
+| Manual driving, and who has the cart | `joy` + `teleop_twist_joy` (gamepad), `tools/wasd_teleop.py` (keyboard), `twist_mux` | ROS community; the keyboard tool is ours | works in simulation; a real gamepad is not tried |
 | Start-up, simulation | `cart_bringup`, `cart_gazebo` | ours | working |
 
 Nothing of either paper is removed. "Our own navigation" in the earlier advice meant only the low-level
@@ -89,23 +105,57 @@ driving (follow a path, steer round a person), which Nav2 already does. Andre's 
 and feeds edge costs into Nav2's Route Server; Nav2 then drives it. The perception rule also stands: a LiDAR
 detection is never discarded because the camera sees nothing.
 
+## Driving it by hand
+
+One mux decides who has the cart: gamepad first, then keyboard, then autonomy. Whoever wins still goes through
+the safety monitor, so a person driving is also stopped for people and curbs. Half a second after the gamepad
+or keyboard goes quiet, autonomy has the cart again.
+
+```
+ros2 launch cart_bringup campus.launch.py gamepad:=true      # hold LB / L1 and push the left stick; RB / R1 = full speed
+python tools/wasd_teleop.py                                  # W A S D in a terminal; Space = stop and hold
+```
+
+Checked in simulation with a faked gamepad (`tests/teleop_mux_check.py`, `tests/campus_manual_override_check.py`):
+the cart follows the route, reverses while the gamepad says so, and takes the route up again.
+Not checked: a real gamepad (button numbers differ between pads), Bluetooth range, any of it on the real cart.
+A gamepad is not an E-stop: the E-stop button cuts motor power without any software.
+
+## Can it run with no internet?
+
+Everything on the cart runs on the Jetson and needs no network. The one exception is the GPS corrections,
+and there are two ways round it:
+
+- **Our own base station**: a second ZED-F9P on a tripod with a clear view of the sky, sending its
+  corrections to the cart over a pair of 915 MHz serial radios. SparkFun's tutorial does exactly this with
+  the board in our budget and reports a 14 mm fix. Cost: a second receiver ($259.95) and antenna ($85), plus
+  the radio pair (price not checked). Fully offline; the base has to be set up before each session or
+  mounted somewhere permanent.
+- **No corrections**: plain GPS is good to a metre or two, which is not enough to stay on a 1.2 m walkway
+  by itself.
+
+The free route for now is INDOT's network through a phone hotspot. If the team wants the cart independent of
+any network, the base station fits in the money left over.
+
 ## Risks, and the test that settles each
 
 | Risk | Test | Who |
 | --- | --- | --- |
-| Lips over 13 mm on the real route (casters, and 30 mm from a standstill) | walk SULB to Calumet Hall with a ruler: every lip, crack and joint over 10 mm, with a photo of the ground only (issue #14) | Jih, Justin, Andre |
-| Forward tip when braking hard downhill (driven wheels in front) | brake test in the rebuilt model on the flat and on a 1:12 down-ramp, cargo high; add two nose skids if the margin is thin | Claude with Adrian |
+| Lips on the real route. In simulation the cart crosses 13, 20 and 30 mm lips at 0.6 m/s, but a 30 mm lip met at 0.3 m/s or from a standstill stops it | walk SULB to Calumet Hall with a ruler: every lip, crack and joint over 10 mm, with a photo of the ground only (issue #14) | Jih, Justin, Andre |
+| Forward tip when braking hard downhill (driven wheels in front). Simulated: no caster lift at 2.5 m/s² on the flat or down a 1:12 ramp, empty or with 5 kg at the bucket rim; by hand it tips at about 5 m/s² | repeat on the real cart at walking pace with a spotter before any ramp | Ian, Hunter, Adrian |
+| Nothing sees behind the cart | decide after the first drives: slow turns on the spot, or put the $30 rear camera back | Jih, Justin |
 | 12 V instead of 24 V: currents double, the Jetson shares a battery with the motors | battery product named; Jetson on its own regulated converter; fuse sizes redone | Samudra, JacJac |
 | USB link to the RoboClaw under motor noise; what happens when the Jetson stops talking | wheels off the ground, pull the USB cable while driving: the wheels must stop. The manual read here describes no communication-loss stop, so the driver must send commands that expire | Ian, Hunter |
-| VL53L1X and IMU straight on the Jetson's I2C pins | bench test of the two-zone read on the Jetson. Fallback: one Teensy as a plain sensor reader, outside the drive and safety path | Jih, Justin |
-| RTK corrections need internet on the cart, and the LTE router is gone | phone hotspot in the bucket for the first tests; INDOT account requested (credentials go in the team Discord, never in the repo) | Andre, Comms |
+| VL53L1X and IMU through a USB-to-I2C bridge | bench test of the two-zone read through the bridge. Fallback: one Teensy as a plain sensor reader, outside the drive and safety path | Jih, Justin |
+| RTK corrections need internet on the cart, and the LTE router is gone | phone hotspot in the bucket for the first tests; INDOT account requested (credentials go in the team Discord, never in the repo); or our own base station (see "Can it run with no internet?") | Andre, Comms |
 | GPS next to buildings (both doors are beside walls) | log the fix quality along the route before trusting it; wheel odometry and IMU carry the gaps | Andre |
 | goBILDA motor: no continuous rating published (the 25 % rule is Pololu's) | one motor on a bench supply with a brake load for 10 minutes: current and temperature | Ian, Hunter |
-| Speed 0.85 m/s is slower than a person | accept, or swap to the 50.9:1 motor after the lip survey | Jih |
+| Speed 0.85 m/s is slower than a person | accept for the first build; a pair of 50.9:1 motors ($109.98) swaps in for about 1.2 m/s once the lip survey and the first drives are in | Jih |
+| Gamepad button numbers and range | plug the real pad in, `ros2 topic echo /joy`, correct `cart_bringup/config/gamepad.yaml` | whoever brings the pad |
 
 ## Who starts on what
 
-- **Mechanical (Adrian):** frame sketch to the numbers above; drive wheels on bearings; bucket mount; mast; electronics box.
+- **Mechanical (Adrian):** review `params/cart.yaml` and the CAD concept (`cad/renders/`, `cad/STEP/cart.step` from CI); drive wheels on bearings; caster plates; bucket mount; mast; electronics box.
 - **Mechatronics (Ian, Hunter):** confirm the motor and the wheel; RoboClaw speed loop with one motor and encoder; the cable-pull stop test.
 - **Electrical (Samudra, JacJac):** name the 12 V battery; fuse, disconnect, contactor and E-stop chain on a bench; the Jetson's converter.
 - **Perception (Jih, Justin):** JetPack 7.2 and ROS 2 Jazzy on the Jetson; LiDAR and camera drivers; VL53L1X two-zone bench test.
@@ -114,7 +164,7 @@ detection is never discarded because the camera sees nothing.
 
 ## Buying list
 
-`docs/budget-plan-2026-12.md`, section "Plan v2": $2,842.26, which leaves about $1,158 under $4,000.
+`docs/budget-plan-2026-12.md`, section "Plan v2": $2,849.26, which leaves about $1,151 under $4,000.
 
 ## Sources
 
@@ -124,4 +174,5 @@ detection is never discarded because the camera sees nothing.
 - INDOT InCORS real-time corrections: https://incors.in.gov/rtk.aspx
 - `ntrip_client`: https://index.ros.org/p/ntrip_client/ ; `ublox_dgnss`: https://index.ros.org/r/ublox_dgnss/
 - JetPack 7.2 and ROS 2 Jazzy on the Orin Nano (NVIDIA forum, September 2026): https://forums.developer.nvidia.com/t/is-ros2-jazzy-the-correct-version-to-use-with-jetpack-7-2-1-ubuntu-24-04/382439
+- Our own GPS base station: https://learn.sparkfun.com/tutorials/setting-up-a-rover-base-rtk-system/all
 - Motors and the Scout Mini price: see the base-sizing report.

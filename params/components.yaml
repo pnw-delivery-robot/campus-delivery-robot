@@ -1,7 +1,7 @@
 # The parts the team has budgeted, with the numbers that decide where they can go.
 # Source of the list: Delivery_Robot_Budget_by_Team.xlsx (team drive, not committed), read 2026-12-02.
 # status: verified = the budget marks the price as verified; estimate = a line with a guessed price and no
-# chosen product; dropped = decided against (docs/budget-plan-2026-12.md). NEITHER means "delivered": the grant money had not cleared on 2026-12-01.
+# chosen product; dropped = decided against (docs/budget-plan-2026-12.md, decisions D-011 and D-013). NEITHER means "delivered": the grant money had not cleared on 2026-12-01.
 # Sizes are millimetres (x along the cart, y across, z up, as mounted), masses kilograms.
 # size_source: datasheet = the maker's published figure; typical = a common size for this kind of part,
 # because the budget names no product (replace it when the part is chosen).
@@ -52,7 +52,7 @@ sensors:
   ultrasonic:
     part: JSN-SR04T waterproof ultrasonic
     team: Mechanical
-    status: estimate
+    status: dropped
     qty: 6
     size: [25.0, 23.5, 23.5]           # probe; the driver board (41 x 28 mm) sits inside on a 2.5 m lead
     mass: 0.020
@@ -77,12 +77,12 @@ sensors:
     size: [43.5, 43.2, 8.0]
     antenna_size: [82.0, 60.0, 22.5]   # u-blox ANN-MB-00 class antenna; needs a metal ground plane >= 100 mm across
     mass: 0.170
-    interface: "USB-C or I2C/UART to the ESP32 bridge; antenna on a 5 m SMA lead"
+    interface: "USB-C straight to the Jetson (D-013: no ESP32 bridge); antenna on a 5 m SMA lead"
     size_source: "typical: SparkFun board size and the ANN-MB-00 antenna; antenna model not in the budget"
   rear_camera:
     part: wide-angle USB camera (rear)
     team: Cybersecurity
-    status: estimate
+    status: dropped
     qty: 1
     size: [30.0, 38.0, 38.0]
     mass: 0.030
@@ -104,16 +104,26 @@ compute:
   teensy:
     part: Teensy 4.1 (micro-ROS)
     team: Electrical
-    status: verified
+    status: dropped
     qty: 1
     size: [61.0, 17.8, 4.1]
     mass: 0.004
     interface: "USB to the Jetson; UART to the RoboClaw; I2C to IMU and ToF; encoder inputs"
     size_source: "datasheet: PJRC Teensy 4.1"
+  usb_i2c:
+    part: USB to I2C bridge (for example Adafruit MCP2221A breakout)
+    team: Perception
+    status: estimate                    # not on the team sheet; about $7
+    qty: 1
+    size: [25.4, 17.8, 5.0]
+    mass: 0.003
+    interface: "USB to the Jetson; I2C to the two VL53L1X and the BNO085; 4 GPIO for the VL53L1X XSHUT pins"
+    why: "the I2C runs from the front sensors to the Jetson would be over 0.5 m; untested with the two-zone read"
+    size_source: "typical: 1.0 x 0.7 in breakout"
   pi5:
     part: Raspberry Pi 5 (1 GB), security / tamper computer
     team: Cybersecurity
-    status: verified
+    status: dropped
     qty: 1
     size: [85.0, 56.0, 17.0]
     mass: 0.046
@@ -122,7 +132,7 @@ compute:
   lte_router:
     part: 4G LTE router
     team: Cybersecurity
-    status: estimate
+    status: dropped
     qty: 1
     size: [100.0, 100.0, 30.0]
     mass: 0.200
@@ -130,13 +140,13 @@ compute:
 
 power:
   battery_20ah:
-    part: 24 V ~20 Ah LiFePO4 with BMS (Electrical's line)
+    part: "12 V LiFePO4 with BMS, 4 cells, about 20-30 Ah (the motors are 12 V, D-013); product not chosen"
     team: Electrical
     status: estimate
     qty: 1
     size: [260.0, 170.0, 110.0]
     mass: 5.5
-    size_source: "typical 8S 20 Ah pack; no product chosen (RG-E1)"
+    size_source: "the old 24 V 20 Ah estimate, kept until a 12 V product is named (RG-E1)"
   battery_50ah:
     part: "24 V 50 Ah lithium (Mechanical's line), NOT BEING BOUGHT (D-011), too tall for the tray and 6 kg heavier"
     team: Mechanical
@@ -149,19 +159,19 @@ power:
     part: BasicMicro RoboClaw 2x30A
     team: Mechatronics
     status: verified
-    qty: 1                              # one controller, two channels: all left motors on one, all right on the other
+    qty: 1                              # one controller, two channels: left motor on one, right motor on the other
     size: [74.0, 52.0, 17.0]
     mass: 0.061
-    note: "three 37D motors per channel stall at about 9 A together (3 A each): inside 30 A continuous"
+    note: "one goBILDA 5203 per channel stalls at 9.2 A: inside 30 A continuous. On USB to the Jetson (D-013)"
     size_source: "datasheet: BasicMicro RoboClaw 2x30A (not re-read here)"
   motors:
-    part: Pololu 37D 24 V 50:1 gearmotor with encoder
+    part: goBILDA 5203 Yellow Jacket 71.2:1, 12 V, with encoder (5203-2402-0071)
     team: Mechatronics
-    status: verified
-    qty: 7                              # 6 driven wheels + 1 spare (D-011; the budget sheet still says 5)
-    size: [72.0, 37.0, 37.0]
-    mass: 0.235
-    size_source: "datasheet: Pololu item 4693 (docs/sensors.md)"
+    status: estimate                    # price checked on gobilda.com ($54.99); not on the team sheet yet
+    qty: 3                              # 2 driven wheels + 1 spare (D-013)
+    size: [115.0, 38.0, 38.0]
+    mass: 0.45
+    size_source: "typical for this motor family; not from goBILDA's drawing"
   dcdc:
     part: DC-DC buck converters (24 -> 12 V, 24 -> 5 V)
     team: Electrical
@@ -179,7 +189,7 @@ power:
     mass: 0.200
     size_source: "typical"
   estop_contactor:
-    part: E-stop contactor (the mushroom button is on the shell)
+    part: E-stop contactor (the mushroom button is on the rear mast)
     team: Electrical
     status: estimate
     qty: 1
@@ -190,19 +200,22 @@ power:
 frame:
   extrusion: {part: "2020 aluminium extrusion, 1000 mm x 20", team: Mechanical, status: verified, section_mm: 20}
   base_plate: {part: "aluminium base plate", team: Mechanical, status: estimate}
-  wheels: {part: "6-8 in pneumatic wheels x5", team: Mechatronics, status: estimate,
-           note: "the sim and CAD use a 150 mm (5.9 in) solid wheel; RG-D1 decides"}
+  wheels: {part: "200 mm (8 in) pneumatic wheels x3 (2 driven + 1 spare)", team: Mechatronics, status: estimate,
+           note: "on their own bearings, not on the gearmotor shaft; RG-D1 names the wheel, hub and bearing"}
+  casters: {part: "150 mm (6 in) swivel casters x2", team: Mechatronics, status: estimate,
+            note: "125 mm casters fail the 30 mm lip test in simulation"}
+  bucket: {part: "bucket or tote, about 400 x 300 x 250 mm", team: Mechanical, status: estimate}
+  electronics_box: {part: "lidded plastic box for the Jetson, RoboClaw and converters", team: Mechanical, status: estimate}
 
-# Where the inside parts go in the tray (centre of each part, mm, cart frame: x forward, y left, z up from the
-# ground). First layout that passes tools/placement_eval.py; Adrian owns the real one (RG-A1, RG-A3).
+# Where the parts on the deck go (centre of each part, mm, base_link: x forward from the drive axle, y left, z up
+# from the ground). The deck top is at z = 208. First layout that passes tools/placement_eval.py; Adrian owns
+# the real one. The Jetson, RoboClaw, converters, fuse and contactor share one lidded box at the rear.
 layout:
-  battery_20ah:    {at: [-40, 0, 241], why: "heaviest part: on the base plate, between the axles, on the centre line"}
-  roboclaw:        {at: [-225, -96, 195], why: "next to the battery, short thick leads; motor leads leave to both sides"}
-  lte_router:      {at: [-225, -17, 201], why: "rear, antenna leads go up the rear corner, away from the GNSS antenna"}
-  fuse_disconnect: {at: [-225, 65, 206], why: "between the battery and everything else; reachable from the rear"}
-  estop_contactor: {at: [-225, 135, 214], why: "in the motor feed only, beside the fuse block"}
-  jetson:          {at: [185, 90, 204], why: "front left: short USB runs to the camera and LiDAR, far from the motor controller, by the front vent"}
-  teensy:          {at: [135, 0, 189], why: "on the centre line: both I2C runs to the ToF sensors are 0.46 m, under the 0.5 m limit"}
-  pi5:             {at: [200, -60, 195], rot90: true, why: "signal side, its own 5 V feed"}
-  dcdc:            {at: [135, -125, 199], why: "front right: 24 -> 12-19 V for the Jetson"}
-  dcdc_5v:         {part: dcdc, at: [205, -140, 199], why: "front right: 24 -> 5 V rail"}
+  battery_20ah:    {at: [-115, 0, 263], rot90: true, why: "heaviest part: low, on the centre line, just behind the drive axle, so 60 % of the weight is on the driven wheels"}
+  usb_i2c:         {at: [55, 60, 211], why: "on the sensor shelf: every I2C run (two ToF, IMU) stays under 0.5 m"}
+  jetson:          {at: [-270, 85, 226], why: "in the box, left: USB runs to the camera, LiDAR, GPS and RoboClaw are all under 1 m"}
+  roboclaw:        {at: [-270, -60, 217], why: "in the box, right: short power leads from the contactor, short USB to the Jetson"}
+  fuse_disconnect: {at: [-390, -100, 228], why: "rear right: between the battery and everything else, reachable from behind"}
+  estop_contactor: {at: [-390, -20, 236], why: "in the motor feed only, beside the fuse block"}
+  dcdc:            {at: [-390, 60, 221], why: "rear: 12 V regulated for the Jetson, so motor dips cannot reset it"}
+  dcdc_5v:         {part: dcdc, at: [-390, 125, 221], why: "rear left: 5 V rail"}

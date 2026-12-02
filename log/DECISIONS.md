@@ -119,3 +119,23 @@ everything"); drafted by Claude. To confirm with the owners: Adrian (kinematics 
 Hunter (motor, wheel, braking), Samudra and JacJac (12 V battery, fuses), Andre (GPS), the security team
 (whether a paper or grant line needs the removed hardware).
 
+## D-014 · 2026-12-02 · Cart v2 details settled while building the model; manual driving (Jih, Claude)
+Jih's calls: (1) the cart must also be drivable by hand, with a gamepad or a keyboard; (2) the removed shell,
+lock and security hardware stay out even if a presentation or proposal mentions them (the presentations
+change); (3) "finish everything": rebuild the model, CAD and tests for D-013.
+Chose, each for a measured reason (`docs/reports/2026-12-02-cart-v2/`, SIMULATION ONLY):
+(a) 150 mm casters, not 125: with 125 mm the cart stops at the 30 mm one-sided lip of the obstacle track at
+half of stall; with 150 mm it finishes. (b) The LiDAR low on the front of the deck (0.26 m, 230 deg clear),
+not on a mast above the bucket: a mast looks over children, benches and bollards. Nothing looks behind.
+(c) The two VL53L1X and the IMU on a USB-to-I2C bridge on the sensor shelf: their runs to the Jetson would be
+over the 0.5 m I2C rule. (d) base_link under the middle of the drive axle, the point the cart turns about.
+(e) One command mux (stock `twist_mux`): gamepad (stock `joy` + `teleop_twist_joy`) over keyboard
+(`tools/wasd_teleop.py`) over autonomy, all through the safety monitor. (f) The what-if cart (stall torque,
+low grip) is gone: every world uses the cart of `params/cart.yaml`.
+Rejected: keeping the rear camera (D-013 removed it; revisit after the first drives); a sticky manual mode
+(autonomy resumes 0.5 s after the pad goes quiet; revisit on hardware).
+Not decided: the motor ratio stays 71.2:1; Claude's advice is to keep it for the first build and buy a pair
+of 50.9:1 ($109.98) to swap in later. GPS corrections stay on INDOT's network over a hotspot; our own base
+station is the offline option if the team wants it.
+Kinematics and mass in `params/cart.yaml` changed: Adrian approves them at review (repo rule 2).
+

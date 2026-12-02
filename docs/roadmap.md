@@ -5,8 +5,8 @@ This file is the same list for people reading the repo; it is refreshed when a g
 
 > **2026-12-02, decision D-013:** the cart is now two driven wheels and two casters on an open frame, with the
 > RoboClaw on USB and no Teensy, shell, lid lock, LTE, ultrasonics or security hardware. Lines below that
-> mention six wheels, suspension, the Teensy, the shell or the security computer are out of date:
-> `docs/design-v2.md` has the current design and each team's first steps.
+> mention the Teensy, the shell or the security computer in the team lists are out of date:
+> `docs/design-v2.md` has the current design and each team's first steps. The gates below are updated.
 
 | Team | Their list |
 | --- | --- |
@@ -20,28 +20,31 @@ This file is the same list for people reading the repo; it is refreshed when a g
 ## Gates (proposed months; change them here when they move)
 
 ### Gate 0: it works in simulation — done, December
-- [x] Cart, sensors and suspension in Gazebo with ROS 2
+- [x] Cart and sensors in Gazebo with ROS 2 (rebuilt for the two-wheel cart on 2026-12-02)
 - [x] Campus world with roads, curbs, ramps, trees and people
 - [x] Perception MVP drives SULB to Calumet Hall without hitting anyone and stops before curbs
-- [ ] PRs #15 and #17 reviewed and merged
+- [x] Manual driving by gamepad or keyboard over autonomy (simulation; faked gamepad)
+- [ ] PRs #15, #17, #21 and the cart v2 model PR reviewed and merged
 
 ### Gate 1: every part chosen — end of December
 - [x] Steering decision (#12): two driven wheels and casters, D-013 (owners still to confirm)
 - [ ] Battery product named (#13)
 - [ ] Wheel and hub named (#6)
-- [ ] Frame layout sketched, frame-first (D-012)
-- [ ] Each team has confirmed its lines in the buying order (D-011)
+- [ ] Frame layout reviewed by Adrian (concept in `cad/`, D-013 and D-014)
+- [ ] Motor, wheel, caster and bearing named (firmware#1)
+- [ ] Each team has confirmed its lines in plan v2 of the buying order (D-013)
 - [ ] Route surveyed on foot (#14)
 
 ### Gate 2: parts ordered and working on a bench — January
-- [ ] Step 1 of `docs/budget-plan-2026-12.md` ordered
-- [ ] One motor turning from the controller; Teensy talking to ROS 2
+- [ ] Plan v2 of `docs/budget-plan-2026-12.md` ordered
+- [ ] One motor turning from the RoboClaw over USB from a laptop; the cable-pull stop test done
 - [ ] Battery, fuse, converters and E-stop working on a bench
-- [ ] Jetson running the perception nodes; VL53L1X two-zone test done
+- [ ] Jetson running the perception nodes; VL53L1X two-zone test done through the USB-to-I2C bridge
+- [ ] GPS fix with corrections logged along the route
 
 ### Gate 3: it rolls — February
-- [ ] Frame built, six wheels on, suspension moves freely
-- [ ] Drives by joystick on flat ground; E-stop cuts motor power
+- [ ] Frame built, two driven wheels and two casters on
+- [ ] Drives by gamepad on flat ground (`control.launch.py`); E-stop cuts motor power
 - [ ] Real speed, braking and turning measured and written into `params/cart.yaml`
 
 ### Gate 4: it sees — March
@@ -66,7 +69,8 @@ This file is the same list for people reading the repo; it is refreshed when a g
 - [ ] One update to the advisors from the `status` skill
 
 ## Open risks
-- The cart as specified cannot turn in simulation (#12).
+- Lips on the real route are unmeasured; in simulation a 30 mm lip met slowly stops the cart (#14).
+- Nothing looks behind the cart; an open frame keeps no rain off.
 - Curb sensing by two-zone VL53L1X and braking at 2.5 m/s² exist only in simulation.
 - Without a shell the electronics are in the weather.
 - The budget sheet adds up to $5,123 against a ceiling of about $4,000; the buying order fits, the sheet does not.
