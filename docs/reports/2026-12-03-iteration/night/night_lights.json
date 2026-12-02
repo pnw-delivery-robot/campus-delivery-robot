@@ -1,0 +1,194 @@
+{
+ "note": "simulation only: an uncalibrated renderer, no sensor noise, no glare; a rough guide, not a measurement",
+ "figures_are": "plain cylinders 1.7 m tall; light clothes = grey 0.75, dark clothes = grey 0.10",
+ "lights_off": {
+  "mean_brightness_0_255": 16.8,
+  "figures": [
+   {
+    "figure": "light clothes, 3 m",
+    "brightness_0_255": 21.0,
+    "upper_half_brightness_0_255": 21.0,
+    "ground_beside_0_255": 29.0,
+    "stands_out_by": 8.0
+   },
+   {
+    "figure": "dark clothes, 4 m",
+    "brightness_0_255": 3.0,
+    "upper_half_brightness_0_255": 3.0,
+    "ground_beside_0_255": 28.9,
+    "stands_out_by": 25.9
+   },
+   {
+    "figure": "light clothes, 6 m",
+    "brightness_0_255": 21.0,
+    "upper_half_brightness_0_255": 21.0,
+    "ground_beside_0_255": 25.7,
+    "stands_out_by": 4.7
+   },
+   {
+    "figure": "dark clothes, 7 m",
+    "brightness_0_255": 3.0,
+    "upper_half_brightness_0_255": 3.0,
+    "ground_beside_0_255": 27.0,
+    "stands_out_by": 24.0
+   },
+   {
+    "figure": "light clothes, 10 m",
+    "brightness_0_255": 21.0,
+    "upper_half_brightness_0_255": 21.0,
+    "ground_beside_0_255": 10.0,
+    "stands_out_by": 11.0
+   }
+  ]
+ },
+ "lights_on_aimed_15_deg_down": {
+  "mean_brightness_0_255": 32.3,
+  "figures": [
+   {
+    "figure": "light clothes, 3 m",
+    "brightness_0_255": 25.6,
+    "upper_half_brightness_0_255": 21.0,
+    "ground_beside_0_255": 29.0,
+    "stands_out_by": 3.4,
+    "gain_whole_body": 4.6,
+    "gain_upper_half": 0.0
+   },
+   {
+    "figure": "dark clothes, 4 m",
+    "brightness_0_255": 7.9,
+    "upper_half_brightness_0_255": 3.0,
+    "ground_beside_0_255": 65.4,
+    "stands_out_by": 57.5,
+    "gain_whole_body": 4.9,
+    "gain_upper_half": 0.0
+   },
+   {
+    "figure": "light clothes, 6 m",
+    "brightness_0_255": 53.7,
+    "upper_half_brightness_0_255": 21.0,
+    "ground_beside_0_255": 45.3,
+    "stands_out_by": 8.4,
+    "gain_whole_body": 32.7,
+    "gain_upper_half": 0.0
+   },
+   {
+    "figure": "dark clothes, 7 m",
+    "brightness_0_255": 13.1,
+    "upper_half_brightness_0_255": 3.0,
+    "ground_beside_0_255": 31.8,
+    "stands_out_by": 18.7,
+    "gain_whole_body": 10.1,
+    "gain_upper_half": 0.0
+   },
+   {
+    "figure": "light clothes, 10 m",
+    "brightness_0_255": 36.0,
+    "upper_half_brightness_0_255": 21.0,
+    "ground_beside_0_255": 38.0,
+    "stands_out_by": 2.1,
+    "gain_whole_body": 15.0,
+    "gain_upper_half": 0.0
+   }
+  ]
+ },
+ "lights_on_aimed_5_deg_down": {
+  "mean_brightness_0_255": 35.0,
+  "figures": [
+   {
+    "figure": "light clothes, 3 m",
+    "brightness_0_255": 66.3,
+    "upper_half_brightness_0_255": 21.0,
+    "ground_beside_0_255": 29.0,
+    "stands_out_by": 37.3,
+    "gain_whole_body": 45.3,
+    "gain_upper_half": 0.0
+   },
+   {
+    "figure": "dark clothes, 4 m",
+    "brightness_0_255": 36.9,
+    "upper_half_brightness_0_255": 8.9,
+    "ground_beside_0_255": 65.5,
+    "stands_out_by": 28.6,
+    "gain_whole_body": 33.9,
+    "gain_upper_half": 5.9
+   },
+   {
+    "figure": "light clothes, 6 m",
+    "brightness_0_255": 146.3,
+    "upper_half_brightness_0_255": 132.5,
+    "ground_beside_0_255": 45.5,
+    "stands_out_by": 100.8,
+    "gain_whole_body": 125.3,
+    "gain_upper_half": 111.5
+   },
+   {
+    "figure": "dark clothes, 7 m",
+    "brightness_0_255": 48.0,
+    "upper_half_brightness_0_255": 45.1,
+    "ground_beside_0_255": 37.4,
+    "stands_out_by": 10.6,
+    "gain_whole_body": 45.0,
+    "gain_upper_half": 42.1
+   },
+   {
+    "figure": "light clothes, 10 m",
+    "brightness_0_255": 74.4,
+    "upper_half_brightness_0_255": 74.0,
+    "ground_beside_0_255": 42.2,
+    "stands_out_by": 32.2,
+    "gain_whole_body": 53.4,
+    "gain_upper_half": 53.0
+   }
+  ]
+ },
+ "lights_on_aimed_0_deg_down": {
+  "mean_brightness_0_255": 31.7,
+  "figures": [
+   {
+    "figure": "light clothes, 3 m",
+    "brightness_0_255": 90.2,
+    "upper_half_brightness_0_255": 34.6,
+    "ground_beside_0_255": 29.0,
+    "stands_out_by": 61.2,
+    "gain_whole_body": 69.2,
+    "gain_upper_half": 13.6
+   },
+   {
+    "figure": "dark clothes, 4 m",
+    "brightness_0_255": 54.5,
+    "upper_half_brightness_0_255": 35.0,
+    "ground_beside_0_255": 65.5,
+    "stands_out_by": 11.0,
+    "gain_whole_body": 51.5,
+    "gain_upper_half": 32.0
+   },
+   {
+    "figure": "light clothes, 6 m",
+    "brightness_0_255": 159.2,
+    "upper_half_brightness_0_255": 158.2,
+    "ground_beside_0_255": 45.5,
+    "stands_out_by": 113.6,
+    "gain_whole_body": 138.2,
+    "gain_upper_half": 137.2
+   },
+   {
+    "figure": "dark clothes, 7 m",
+    "brightness_0_255": 50.7,
+    "upper_half_brightness_0_255": 50.4,
+    "ground_beside_0_255": 37.3,
+    "stands_out_by": 13.4,
+    "gain_whole_body": 47.7,
+    "gain_upper_half": 47.4
+   },
+   {
+    "figure": "light clothes, 10 m",
+    "brightness_0_255": 74.4,
+    "upper_half_brightness_0_255": 74.0,
+    "ground_beside_0_255": 42.2,
+    "stands_out_by": 32.2,
+    "gain_whole_body": 53.4,
+    "gain_upper_half": 53.0
+   }
+  ]
+ }
+}

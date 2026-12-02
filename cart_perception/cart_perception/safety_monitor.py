@@ -22,7 +22,8 @@ class SafetyMonitor(Node):
         super().__init__("safety_monitor")
         for name, default in (("lidar_x", 0.275), ("lidar_y", 0.0), ("lidar_yaw", 0.0), ("front_x", 0.325),
                               ("half_width", 0.265), ("margin", 0.15), ("decel", 0.8), ("react", 0.3),
-                              ("buffer", 0.6), ("resume_after", 1.0)):
+                              ("buffer", 0.6), ("resume_after", 1.0),
+                              ("body_x_min", 0.0), ("body_x_max", 0.0), ("body_half_width", 0.0)):
             self.declare_parameter(name, default)
         self.v = 0.0
         self.clear = float("inf")
@@ -42,8 +43,9 @@ class SafetyMonitor(Node):
 
     def _scan(self, scan):
         g = lambda n: self.get_parameter(n).value  # noqa: E731
+        body = (g("body_x_min"), g("body_x_max"), g("body_half_width")) if g("body_half_width") > 0 else None
         pts = core.scan_to_points(scan.ranges, scan.angle_min, scan.angle_increment,
-                                  (g("lidar_x"), g("lidar_y"), g("lidar_yaw")))
+                                  (g("lidar_x"), g("lidar_y"), g("lidar_yaw")), body=body)
         self.clear = core.corridor_min_distance(pts, g("front_x"), g("half_width") + g("margin"))
 
     def _cmd(self, cmd):

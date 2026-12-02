@@ -1,5 +1,9 @@
 # Spike: domain randomization on the test track, and can the cart turn? (2026-12-01)
 
+> **SUPERSEDED CART (2026-12-02).** This report was made with the six-wheel rocker-bogie cart, which decision
+> D-013 replaced with two driven wheels and two casters. The method and the campus world still apply; the
+> cart numbers do not. Current results: `docs/reports/2026-12-02-cart-v2/` and `docs/reports/2026-12-03-iteration/`.
+
 **Simulation only.** DART contact model, Coulomb friction, rigid tyres, flat concrete. Use these results
 to see which flaws matter, not as performance numbers for the real cart.
 

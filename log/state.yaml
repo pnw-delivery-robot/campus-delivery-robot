@@ -1,7 +1,7 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
 updated: 2026-12-02
 deliverables:
-  design_v2: working        # D-013, D-014: params v0.3, model, CAD, tests rebuilt; simulation only; owners' review open
+  design_v2: working        # D-013 to D-015: two computers, 12 V 20 Ah battery, placement search, LiDAR 0.30 m; simulation only; owners' review open
   params_to_model: working
   manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; faked gamepad only
   differential: verified     # retired by D-013
@@ -20,12 +20,14 @@ deliverables:
 known_issues:
   - two_zone_curb_sensing_untested_on_hardware
   - braking_2p5_mps2_untested_on_hardware
-  - lip_30mm_met_slowly_stops_the_cart   # simulation only
+  - cart_drives_under_a_bench_seat   # simulation only; 2D LiDAR, no fix yet
+  - lip_30mm_stops_the_cart_at_0p6_mps   # simulation only, half of stall; 20 mm from 0.5 m/s, 25 mm from 0.6
   - nothing_looks_behind_the_cart
-  - perception_false_tracks_and_position_error_up_on_new_cart   # simulation, cause not established
+  - perception_position_error_0p15_m_on_new_cart   # simulation, cause not established (false tracks: ground on ramps, labelled)
+  - nothing_localises_the_cart   # /gps/fix exists in sim, robot_localization and Nav2 not set up
+  - pi5_carrying_nav2_not_measured
   - gamepad_checked_with_fake_joy_only
-  - usb_i2c_bridge_untested
-  - older_reports_describe_the_six_wheel_cart
+  - vl53l1x_and_imu_on_pi_i2c_untested
   - rtk_corrections_no_internet_link
   - joint_states_rate_ignored
   - camera_rate_software_rendering

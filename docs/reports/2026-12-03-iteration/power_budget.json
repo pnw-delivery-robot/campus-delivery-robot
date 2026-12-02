@@ -1,0 +1,108 @@
+{
+ "note": "estimate from typical and assumed figures; nothing measured on the cart",
+ "assumptions": {
+  "c_rr": 0.025,
+  "drive_efficiency": 0.35,
+  "converter_efficiency": 0.9,
+  "usable_fraction": 0.9
+ },
+ "electronics_typical_w": {
+  "jetson": 16.0,
+  "raspberry pi": 8.0,
+  "lidar": 1.5,
+  "camera": 3.5,
+  "gps": 0.4,
+  "imu and curb sensors": 0.2,
+  "roboclaw logic": 0.6
+ },
+ "electronics_peak_w": {
+  "jetson": 25,
+  "raspberry pi": 12,
+  "lidar": 2.5,
+  "camera": 5.0,
+  "gps": 0.6,
+  "imu and curb sensors": 0.3,
+  "roboclaw logic": 1.0
+ },
+ "lights_w": 6,
+ "scenarios": [
+  {
+   "scenario": "standing still, everything on",
+   "motors_w": 0.0,
+   "electronics_w": 33.6,
+   "total_w": 33.6,
+   "amps_at_12p8v": 2.6,
+   "hours": 6.9,
+   "route_runs": 57
+  },
+  {
+   "scenario": "driving on the flat at 0.85 m/s, day",
+   "motors_w": 12.7,
+   "electronics_w": 33.6,
+   "total_w": 46.3,
+   "amps_at_12p8v": 3.6,
+   "hours": 5.0,
+   "route_runs": 41
+  },
+  {
+   "scenario": "driving on the flat at 0.85 m/s, night, both lights on",
+   "motors_w": 12.7,
+   "electronics_w": 40.2,
+   "total_w": 52.9,
+   "amps_at_12p8v": 4.1,
+   "hours": 4.4,
+   "route_runs": 36
+  },
+  {
+   "scenario": "a long 3 % slope at 0.85 m/s",
+   "motors_w": 28.0,
+   "electronics_w": 33.6,
+   "total_w": 61.5,
+   "amps_at_12p8v": 4.8,
+   "hours": 3.7,
+   "route_runs": 31
+  },
+  {
+   "scenario": "up a 1:12 ramp at 0.5 m/s",
+   "motors_w": 32.3,
+   "electronics_w": 33.6,
+   "total_w": 65.9,
+   "amps_at_12p8v": 5.1,
+   "hours": 3.5,
+   "route_runs": 29
+  }
+ ],
+ "checks": {
+  "battery": "12 V 20 Ah LiFePO4 with a 30 A BMS; reference product Bioenno BLF-1220A (D-015)",
+  "nominal_v": 12.8,
+  "capacity_ah": 20.0,
+  "energy_wh": 256.0,
+  "loaded_mass_kg": 21.4,
+  "worst_case_amps": 23.3,
+  "worst_case_is": "both motors stalled (9.2 A each) with every computer and light at its peak",
+  "bms_continuous_a": 30,
+  "bms_ok": true,
+  "margin_a": 6.7,
+  "fuses_a": {
+   "main": 30,
+   "motor feed (through the E-stop contactor)": 25,
+   "electronics": 10
+  },
+  "voltage_window_v": [
+   10.0,
+   14.6
+  ],
+  "voltage_notes": {
+   "RoboClaw 2x30A": "6-34 V: inside",
+   "Jetson Orin Nano": "9-19 V: inside even without a converter; the 12 V regulated converter is there so motor dips cannot reset it",
+   "Raspberry Pi 5": "5 V from its own 5 A converter",
+   "motors (12 V nominal)": "a full battery is 14.4 V, 20 % over nominal: more speed, set the RoboClaw's current limit to the motor's 9.2 A stall"
+  },
+  "top_speed_no_load_mps": {
+   "14.4 V": 1.06,
+   "12.8 V": 0.94,
+   "12.0 V": 0.88,
+   "11.0 V": 0.81
+  }
+ }
+}

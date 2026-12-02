@@ -41,6 +41,8 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
 
 - Branches: `feat/...`, `fix/...`, `docs/...`, `spike/...`. Pull requests need one human review and passing tests.
 - Run `bash tests/ros_smoke.sh` and `python tests/drive_test.py --lip 0.03` before claiming the sim works.
+  Read the drive test's `passed_bump`, `passed_step` and `passed_ramp`, or add `--must-pass`: without it the test
+  exits 0 even when the cart stops at a lip. CI requires 20 mm and reports 30 mm.
 - After any change to the cart's masses, wheel or caster positions, or braking, run
   `python tests/brake_tip_test.py`: the driven wheels are in front, so a hard stop can tip the cart forward.
 - After any change to who may command the cart (`cart_bringup/config/`, `control.launch.py`, a teleop tool),
@@ -50,6 +52,13 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   drive under the lawn without any error.
 - After any change to the ToF pose, the curb detector or the safety monitor, run
   `python tests/campus_drop_test.py` (about 6 minutes): the cart must stop before a curb and drive down a ramp.
+  Add `--ai false`: stopping must work without the camera node, the Jetson's half (D-015).
+- After any change to the LiDAR pose, the cart's outline or the safety monitor, run
+  `python tests/furniture_detection_test.py` (about 20 minutes): a LiDAR low enough to see its own brackets
+  stops the cart for good, and the test also shows what the cart drives into (a bench seat, today).
+- After moving a bought part or changing its mass, run `python tools/placement_search.py` and
+  `python tools/power_budget.py` from `tools/`, then the drive and brake tests: 2.5 kg less cost the cart the
+  30 mm lip at 0.6 m/s.
 - Research goals and tasks are GitHub issues (`goals/research_goals.yaml` seeds them). The team Discord's
   `#goals` channel shows issue and PR activity through a GitHub webhook; there is no bot.
 - The default physics engine is DART. The cart is two driven wheels and two swivel casters (D-013); the

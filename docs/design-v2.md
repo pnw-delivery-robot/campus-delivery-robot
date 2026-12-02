@@ -14,10 +14,16 @@ deck, not on a mast (a mast looks over children, benches and bollards); the two 
 through a small USB-to-I2C bridge (their cable runs to the Jetson would be over 0.5 m); and base_link is under
 the drive axle, the point the cart turns about. Decision record: D-014.
 
+**D-015 (2026-12-02) changed five more things**, with the numbers in `docs/reports/2026-12-03-iteration/`:
+a Raspberry Pi 5 is the robot computer and the Jetson does only the AI (`docs/architecture.md` has the
+table of who runs what); the curb sensors and the IMU go on the Pi's own I2C pins, so the USB-to-I2C bridge is
+gone; the battery is a named 12 V 20 Ah pack with a 30 A BMS; the LiDAR is 4 cm higher (0.30 m) because at
+0.26 m it saw the cart's own curb-sensor brackets; and there are two small headlights.
+
 ## The idea
 
 An open aluminium frame on two driven wheels and two casters, a bucket on top, the sensors on a mast, and
-bought parts talking to the Jetson over USB. ROS 2 stays, but only as the glue between packages other people
+bought parts talking over USB to a Raspberry Pi that drives the cart, with the Jetson beside it for the AI. ROS 2 stays, but only as the glue between packages other people
 maintain, plus the two things this team actually researches: perception and time-sensitive rerouting.
 
 ## What changed, and the proof
@@ -26,9 +32,9 @@ maintain, plus the two things this team actually researches: perception and time
 | --- | --- | --- | --- |
 | 1 | Six driven wheels on a rocker-bogie | Two driven wheels in front, two swivel casters behind | The six-wheel cart does not turn at rated or half-stall torque (`docs/spikes/2026-12-01-domain-randomization/`). Two wheels and casters turn at the commanded rate with every motor tried (base-sizing report). In the campus model the route crosses curbs on ramps, and a legal walkway lip is 13 mm at most (ADA 303), so a compliant route needs no rocker-bogie. The real ramps and lips are not surveyed yet (issue #14). |
 | 2 | 7 × Pololu 37D 24 V 50:1 | 2 × goBILDA 5203 Yellow Jacket 71.2:1 (+1 spare), 12 V | Two 37D motors need 58 % of stall on the ramp and the 100:1 version stalls there; the goBILDA 71.2:1 needs 14 %, and crosses 13 and 20 mm lips from a standstill at half of stall (base-sizing report). A bought base is out: the AgileX Scout Mini is $4,500 to $5,000, more than the whole budget. |
-| 3 | RoboClaw behind a Teensy running micro-ROS | RoboClaw 2x30A on USB, straight to the Jetson | The RoboClaw has a USB serial port, reads two quadrature encoders, runs closed-loop speed control itself, reads motor current and has E-stop inputs (Pololu product page, RoboClaw user manual). Basicmicro publishes a ROS 2 driver built on ros2_control. So the Teensy's drive firmware is work nobody has to write. |
+| 3 | RoboClaw behind a Teensy running micro-ROS | RoboClaw 2x30A on USB, straight to the robot computer (a Raspberry Pi since D-015) | The RoboClaw has a USB serial port, reads two quadrature encoders, runs closed-loop speed control itself, reads motor current and has E-stop inputs (Pololu product page, RoboClaw user manual). Basicmicro publishes a ROS 2 driver built on ros2_control. So the Teensy's drive firmware is work nobody has to write. |
 | 4 | RTK GPS "when needed" | RTK GPS in the first order | Nothing localises the cart today: every simulated drive uses Gazebo's true position (`docs/architecture.md`). Nav2 has an official GPS tutorial built on `robot_localization`, and INDOT's InCORS network gives free centimetre-level corrections over NTRIP. |
-| 5 | ROS 2 plus custom firmware and nodes | ROS 2 with stock packages only, plus `cart_perception` and the rerouting package | Each bought part has a maintained ROS 2 driver (table below); JetPack 7.2 puts Ubuntu 24.04 on the Orin Nano, where ROS 2 Jazzy installs from packages. Without ROS 2 the team would write those drivers, the logging and the time stamps itself. |
+| 5 | ROS 2 plus custom firmware and nodes | ROS 2 with stock packages only, plus `cart_perception` and the rerouting package | Each bought part has a maintained ROS 2 driver (table below); JetPack 7.2 puts Ubuntu 24.04 on the Orin Nano, where ROS 2 Jazzy installs from packages; Ubuntu 24.04 also runs on the Raspberry Pi 5 (the TurtleBot 4's Jazzy setup uses Ubuntu 24.04 on its Pi 4; not tried by us). Without ROS 2 the team would write those drivers, the logging and the time stamps itself. |
 
 Removed with D-013: the shell and lid, the lid lock, the LTE router with its antennas and SIM, the six
 ultrasonic sensors, the rear camera, the security hardware (Raspberry Pi 5, TPMs, NFC reader, tamper switch,
@@ -45,26 +51,33 @@ These are the numbers in `params/cart.yaml`. x is measured forward from the driv
 | Drive wheels | 200 mm (8 in) pneumatic, 0.48 m apart | on their own bearings: a gearmotor shaft is not an axle (Pololu puts the 37D's limit at 1 to 1.5 kgf; goBILDA publishes none) |
 | Casters | 150 mm (6 in) swivel, pins 0.39 m behind the axle, 0.31 m apart | still the weak point on rough ground |
 | Motors | 2 × goBILDA 5203-2402-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder | top speed 0.85 m/s. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s |
-| Motor controller | RoboClaw 2x30A, USB to the Jetson | stall current is 9.2 A per motor, inside 30 A |
-| Battery | 12 V LiFePO4 (4 cells), product not chosen | **changed from 24 V** because the motors are 12 V. Samudra and JacJac to confirm |
+| Motor controller | RoboClaw 2x30A, USB to the Raspberry Pi | stall current is 9.2 A per motor, inside 30 A |
+| Computers | Raspberry Pi 5 (4 GB) drives the cart; Jetson Orin Nano runs the camera AI and the rerouting AI; one Ethernet cable between them | the cart drives and stops with the Jetson off (D-015) |
+| Battery | 12 V 20 Ah LiFePO4 with a 30 A BMS; reference product Bioenno BLF-1220A (256 Wh, 2.4 kg) | about 5 h of driving on the flat, 4.4 h at night with the lights; worst case 23.3 A against the 30 A limit (power budget, an estimate). Samudra and JacJac to confirm |
+| Lights | 2 LED lights, about 3 W each, on the front top rail | for the camera at night |
 | Frame | 2020 extrusion, 0.60 × 0.40 m, deck plate 0.21 m above the ground | battery low and just behind the drive axle: 62 % of the weight on the driven wheels |
 | Cargo | a 30 L bucket or tote strapped on the top rails, rim at 0.635 m | no lid, no lock |
 | Size | 0.645 × 0.54 × 0.85 m with the mast | from the CAD checks |
-| Mass | 18.9 kg empty, about 24 kg with 5 kg of cargo | estimate, mostly typical weights |
+| Mass | 16.4 kg empty, about 21 kg with 5 kg of cargo | estimate, mostly typical weights; lighter than the first draft because the battery is a 2.4 kg pack |
 | Speed on slopes | 0.5 m/s (the curb detector's rule) | |
 
 ![The cart, CAD concept](../cad/renders/cart_iso.png)
 
 Where the sensors are (`tools/placement_eval.py` passes; output in the cart v2 report):
 
-- RPLIDAR C1 on a 3 cm riser at the front of the deck, 0.26 m up: it sees shins, benches and bollards, over the
-  tops of the driven wheels. Clear arc 230°. **Nothing looks behind**: the rear camera and ultrasonics are
+- RPLIDAR C1 on a riser at the front of the deck, 0.30 m up: the lowest height at which it does not see the
+  cart's own parts. It sees shins, bins, bollards, posts and bike racks; it does **not** see a bench or picnic
+  table approached between the legs, or anything lower than 0.30 m (iteration report). Clear arc 230°. **Nothing looks behind**: the rear camera and ultrasonics are
   gone, the cart does not reverse on its own, and in a turn on the spot the tail sweeps sideways at up to
   0.46 m/s through the blind arc.
 - OAK-D Lite on a post on the front top rail, 0.445 m up: the ground is in view from 0.87 m, a whole person from 2.7 m.
 - 2 × VL53L1X on the front rail, 0.25 m up, 28° down, the same height and angle as before. They look
   0.64 m ahead of the front of the driven tyres, which are the first wheels to reach a drop.
-- BNO085 IMU on the deck near the axle.
+- BNO085 IMU on the deck near the axle. Raspberry Pi 5 on the sensor shelf beside the LiDAR, so the I2C wires
+  to the IMU and the two curb sensors are 0.17 to 0.45 m long.
+- Battery on the centre line just behind the drive axle; Jetson and RoboClaw side by side in the rear box.
+  These spots come from `tools/placement_search.py`, which tried every arrangement that fits and kept the one
+  with 62 % of the weight on the driven wheels and the shortest cables.
 - ZED-F9P GPS: antenna on a 100 mm metal plate on top of the rear mast, receiver on USB.
 - E-stop mushroom button on the rear mast, facing back.
 - Jetson, RoboClaw, converters, fuse and contactor in one lidded plastic box at the rear of the deck.
@@ -75,10 +88,14 @@ Where the sensors are (`tools/placement_eval.py` passes; output in the cart v2 r
 ```
 12 V battery ── fuse + main disconnect ─┬─ E-stop contactor ── RoboClaw ── 2 motors (+ 2 encoders)
                                         ├─ 12 V regulated converter ── Jetson Orin Nano
-                                        └─ 5 V converter ── USB hub, sensors
+                                        ├─ 5 V 5 A converter ── Raspberry Pi 5
+                                        └─ switch ── 2 headlights
+Fuses: main 30 A, motor feed 25 A, electronics 10 A (power budget; Electrical to confirm).
 
-Jetson USB:  RoboClaw · RPLIDAR C1 · OAK-D Lite · ZED-F9P · USB-to-I2C bridge · gamepad receiver (optional)
-USB-to-I2C bridge on the sensor shelf:  BNO085 · VL53L1X left · VL53L1X right        (to be bench-tested)
+Raspberry Pi USB:   RoboClaw · RPLIDAR C1 · ZED-F9P · gamepad receiver (optional)
+Raspberry Pi I2C:   BNO085 · VL53L1X left · VL53L1X right                        (to be bench-tested)
+Jetson USB 3:       OAK-D Lite
+Raspberry Pi ── Ethernet ── Jetson
 E-stop button and the remote kill relay open the contactor coil; the same signal goes to a RoboClaw E-stop input.
 ```
 
@@ -89,6 +106,7 @@ ahead) go through the safety monitor as they do in the simulator.
 
 | Job | Package | Whose | State |
 | --- | --- | --- | --- |
+| *Where it runs* | *Raspberry Pi: every row except the camera, the camera part of perception and the rerouting AI, which run on the Jetson* | | |
 | Motors, wheel odometry | `basicmicro_ros2` (ros2_control) + `diff_drive_controller` | Basicmicro, ros-controls | exists; not tried by us; which ROS 2 versions it is tested on is not checked |
 | LiDAR | Slamtec's ROS 2 driver | Slamtec | not tried by us; Jazzy support not checked |
 | Camera | `depthai-ros` | Luxonis | not tried by us; Jazzy support not checked |
@@ -123,7 +141,7 @@ A gamepad is not an E-stop: the E-stop button cuts motor power without any softw
 
 ## Can it run with no internet?
 
-Everything on the cart runs on the Jetson and needs no network. The one exception is the GPS corrections,
+Everything on the cart runs on its two computers and needs no network. The one exception is the GPS corrections,
 and there are two ways round it:
 
 - **Our own base station**: a second ZED-F9P on a tripod with a clear view of the sky, sending its
@@ -141,13 +159,15 @@ any network, the base station fits in the money left over.
 
 | Risk | Test | Who |
 | --- | --- | --- |
+| **The LiDAR sees one slice, 0.30 m up.** In simulation the cart drove under a bench seat and a picnic-table seat until the bucket hit, with the safety monitor reporting "clear" | choose a second sensor for what is in front of the bucket (camera depth, or a small range sensor at seat height) before any drive among people: `needs-human` issue | Jih, Justin |
+| Does a Raspberry Pi 5 carry Nav2 with a GPS position at 0.85 m/s? | run the navigation stack on a real Pi 5 against a recorded drive and watch the CPU. Fallback: the planner moves to the Jetson, the safety monitor stays on the Pi | Jih, Justin, Andre |
 | Lips on the real route. In simulation the cart crosses 13, 20 and 30 mm lips at 0.6 m/s, but a 30 mm lip met at 0.3 m/s or from a standstill stops it | walk SULB to Calumet Hall with a ruler: every lip, crack and joint over 10 mm, with a photo of the ground only (issue #14) | Jih, Justin, Andre |
 | Forward tip when braking hard downhill (driven wheels in front). Simulated: no caster lift at 2.5 m/s² on the flat or down a 1:12 ramp, empty or with 5 kg at the bucket rim; by hand it tips at about 5 m/s² | repeat on the real cart at walking pace with a spotter before any ramp | Ian, Hunter, Adrian |
 | Nothing sees behind the cart | decide after the first drives: slow turns on the spot, or put the $30 rear camera back | Jih, Justin |
 | 12 V instead of 24 V: currents double, the Jetson shares a battery with the motors | battery product named; Jetson on its own regulated converter; fuse sizes redone | Samudra, JacJac |
-| USB link to the RoboClaw under motor noise; what happens when the Jetson stops talking | wheels off the ground, pull the USB cable while driving: the wheels must stop. The manual read here describes no communication-loss stop, so the driver must send commands that expire | Ian, Hunter |
-| VL53L1X and IMU through a USB-to-I2C bridge | bench test of the two-zone read through the bridge. Fallback: one Teensy as a plain sensor reader, outside the drive and safety path | Jih, Justin |
-| RTK corrections need internet on the cart, and the LTE router is gone | phone hotspot in the bucket for the first tests; INDOT account requested (credentials go in the team Discord, never in the repo); or our own base station (see "Can it run with no internet?") | Andre, Comms |
+| USB link to the RoboClaw under motor noise; what happens when the Pi stops talking | wheels off the ground, pull the USB cable while driving: the wheels must stop. The manual read here describes no communication-loss stop, so the driver must send commands that expire | Ian, Hunter |
+| VL53L1X two-zone read and the IMU on the Pi's I2C pins | bench test with one sensor on a breadboard. Fallback: a USB-to-I2C bridge or one Teensy as a plain sensor reader | Jih, Justin |
+| RTK corrections need internet on the cart, and the LTE router is gone | a phone hotspot or a spare phone with a data SIM in the bucket (the SIM is in the buying list); INDOT account requested (credentials go in the team Discord, never in the repo); or our own base station (see "Can it run with no internet?") | Andre, Comms |
 | GPS next to buildings (both doors are beside walls) | log the fix quality along the route before trusting it; wheel odometry and IMU carry the gaps | Andre |
 | goBILDA motor: no continuous rating published (the 25 % rule is Pololu's) | one motor on a bench supply with a brake load for 10 minutes: current and temperature | Ian, Hunter |
 | Speed 0.85 m/s is slower than a person | accept for the first build; a pair of 50.9:1 motors ($109.98) swaps in for about 1.2 m/s once the lip survey and the first drives are in | Jih |
@@ -157,14 +177,14 @@ any network, the base station fits in the money left over.
 
 - **Mechanical (Adrian):** review `params/cart.yaml` and the CAD concept (`cad/renders/`, `cad/STEP/cart.step` from CI); drive wheels on bearings; caster plates; bucket mount; mast; electronics box.
 - **Mechatronics (Ian, Hunter):** confirm the motor and the wheel; RoboClaw speed loop with one motor and encoder; the cable-pull stop test.
-- **Electrical (Samudra, JacJac):** name the 12 V battery; fuse, disconnect, contactor and E-stop chain on a bench; the Jetson's converter.
-- **Perception (Jih, Justin):** JetPack 7.2 and ROS 2 Jazzy on the Jetson; LiDAR and camera drivers; VL53L1X two-zone bench test.
+- **Electrical (Samudra, JacJac):** confirm the 12 V 20 Ah battery (30 A BMS or more) and the fuse sizes; fuse, disconnect, contactor and E-stop chain on a bench; the Jetson's and the Pi's converters.
+- **Perception (Jih, Justin):** Ubuntu 24.04 and ROS 2 Jazzy on the Raspberry Pi 5 with the LiDAR; JetPack 7.2 and ROS 2 Jazzy on the Jetson with the camera; VL53L1X two-zone bench test on the Pi's I2C pins.
 - **Routing (Andre):** InCORS account; Nav2's GPS tutorial in our simulator; the route graph and rerouting stay as designed.
 - **Comms and security:** lab network, hotspot for corrections, remote kill, SSH keys. Security hardware returns only if a paper or a grant line needs it: **Jih to check the grant proposals, which are not in this repo.**
 
 ## Buying list
 
-`docs/budget-plan-2026-12.md`, section "Plan v2": $2,849.26, which leaves about $1,151 under $4,000.
+`docs/budget-plan-2026-12.md`, section "Plan v3": $3,057.25, which leaves about $943 under $4,000.
 
 ## Sources
 
@@ -176,3 +196,8 @@ any network, the base station fits in the money left over.
 - JetPack 7.2 and ROS 2 Jazzy on the Orin Nano (NVIDIA forum, September 2026): https://forums.developer.nvidia.com/t/is-ros2-jazzy-the-correct-version-to-use-with-jetpack-7-2-1-ubuntu-24-04/382439
 - Our own GPS base station: https://learn.sparkfun.com/tutorials/setting-up-a-rover-base-rtk-system/all
 - Motors and the Scout Mini price: see the base-sizing report.
+- Two-computer robots: TurtleBot 4 manual https://turtlebot.github.io/turtlebot4-user-manual/software/overview.html ;
+  JPL Open Source Rover https://open-source-rover.readthedocs.io/en/stable/ ; Leo Rover Vision Pack
+  https://www.generationrobots.com/en/404467-vision-pack-for-leo-rover.html
+- Raspberry Pi 5 prices in 2026: https://www.tomshardware.com/raspberry-pi/component-shortages-drive-raspberry-pi-prices-up-by-up-to-23-percent-escalating-lpddr4-lpddr5-costs-trigger-the-third-price-hike-of-the-year
+- Battery (reference product): Bioenno Power BLF-1220A, maker's page.

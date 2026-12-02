@@ -24,22 +24,26 @@ This file is the same list for people reading the repo; it is refreshed when a g
 - [x] Campus world with roads, curbs, ramps, trees and people
 - [x] Perception MVP drives SULB to Calumet Hall without hitting anyone and stops before curbs
 - [x] Manual driving by gamepad or keyboard over autonomy (simulation; faked gamepad)
-- [ ] PRs #15, #17, #21 and the cart v2 model PR reviewed and merged
+- [x] PRs #15, #17, #21 and #22 merged (on Jih's instruction; no teammate has reviewed them)
+- [x] Two computers decided, battery maths done, parts placed, campus furniture and night tried in simulation (D-015)
+- [ ] Something that sees a bench seat chosen (`needs-human` issue)
+- [ ] Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu`, `/odom`; then Nav2
 
 ### Gate 1: every part chosen — end of December
 - [x] Steering decision (#12): two driven wheels and casters, D-013 (owners still to confirm)
-- [ ] Battery product named (#13)
+- [ ] Battery product named (#13): proposed 12 V 20 Ah LiFePO4 with a 30 A BMS (D-015); Electrical to confirm
 - [ ] Wheel and hub named (#6)
 - [ ] Frame layout reviewed by Adrian (concept in `cad/`, D-013 and D-014)
 - [ ] Motor, wheel, caster and bearing named (firmware#1)
-- [ ] Each team has confirmed its lines in plan v2 of the buying order (D-013)
+- [ ] Each team has confirmed its lines in plan v3 of the buying order (D-015)
 - [ ] Route surveyed on foot (#14)
 
 ### Gate 2: parts ordered and working on a bench — January
-- [ ] Plan v2 of `docs/budget-plan-2026-12.md` ordered
+- [ ] Plan v3 of `docs/budget-plan-2026-12.md` ordered
 - [ ] One motor turning from the RoboClaw over USB from a laptop; the cable-pull stop test done
 - [ ] Battery, fuse, converters and E-stop working on a bench
-- [ ] Jetson running the perception nodes; VL53L1X two-zone test done through the USB-to-I2C bridge
+- [ ] Raspberry Pi 5 running ROS 2 Jazzy with the LiDAR; Jetson running the camera; the two talking over Ethernet
+- [ ] VL53L1X two-zone test done on the Pi's I2C pins
 - [ ] GPS fix with corrections logged along the route
 
 ### Gate 3: it rolls — February

@@ -1,9 +1,37 @@
 # Spending plan under a $3,000–4,000 ceiling (2026-12-01)
 
-> **Plan v2 below replaces steps 1 to 3** since decision D-013 (2026-12-02, bare-bones cart). The older plan is
-> kept underneath because D-011 points at it.
+> **Plan v3 is the current one** (D-015, 2026-12-02): plan v2 (D-013, bare-bones cart) plus four changes. The
+> six-wheel plan is kept at the bottom because D-011 points at it.
 
-## Plan v2 (D-013): one order, $2,849.26
+## Plan v3 (D-015): one order, $3,057.25
+
+Decided by Jih (co-lead) on 2026-12-02, drafted by Claude. It is plan v2 below plus the second computer, a named
+battery, two lights and a data SIM. Prices are the team sheet's unless marked; "estimate" means no product is
+chosen. No shipping or tax (bought through the school). **The team sheet itself is unchanged.**
+
+| Change against plan v2 | Cost | Why |
+| --- | --- | --- |
+| + Raspberry Pi 5 (4 GB), case with fan, 64 GB card, Ethernet cable | +$142.00, estimate | the robot computer (D-015). The board's list price moved four times in 2026 and sources give $85 to $110 for 4 GB; $110 is used. The 8 GB board is $130 to $175 and the TurtleBot 4 does the same job on 4 GB |
+| − USB-to-I2C bridge | −$7.00 | the curb sensors and the IMU go on the Pi's own I2C pins |
+| Battery: Bioenno BLF-1220A, 12 V 20 Ah LiFePO4, 30 A continuous | $192.99 instead of the $200 estimate | the reference product of the power budget (`docs/reports/2026-12-03-iteration/`). Samudra and JacJac may pick another with a BMS of 30 A or more; a 20 A one is too small |
+| + 2 LED lights, 12 V, about 3 W each | +$20.00, estimate | night driving; a simulator comparison is in the same report |
+| + data SIM, 3 months | +$60.00, the sheet's price | GPS corrections over a phone hotspot or a spare phone in the bucket; no LTE router |
+
+| Team line | Plan v2 | Plan v3 |
+| --- | --- | --- |
+| Mechatronics | $548.42 | $690.42 |
+| Perception | $735.00 | $728.00 |
+| Electrical | $610.00 | $622.99 |
+| Mechanical | $425.89 | $425.89 |
+| Routing | $344.95 | $344.95 |
+| Comms | $35.00 | $95.00 |
+| Shared | $150.00 | $150.00 |
+| **Total** | **$2,849.26** | **$3,057.25** |
+
+About $943 stays under the $4,000 ceiling. The candidates listed under plan v2 still stand; one is new:
+**something that sees a bench seat** (the 2D LiDAR does not, see the iteration report). Not priced, not decided.
+
+## Plan v2 (D-013): $2,849.26 (the base of plan v3)
 
 Decided by Jih (co-lead) on 2026-12-02, drafted by Claude. Prices are the team sheet's unless marked;
 "estimate" means no product is chosen. No shipping or tax (bought through the school). **The team sheet itself

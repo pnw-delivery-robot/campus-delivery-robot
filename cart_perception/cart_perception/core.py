@@ -9,15 +9,22 @@ from dataclasses import dataclass, field
 
 
 # ---------------------------------------------------------------- LiDAR -> points -> clusters
-def scan_to_points(ranges, angle_min, angle_inc, mount=(0.0, 0.0, 0.0), rmin=0.05, rmax=12.0):
-    """LaserScan ranges to (x, y, bearing_index) in base_link. mount = (x, y, yaw) of the LiDAR."""
+def scan_to_points(ranges, angle_min, angle_inc, mount=(0.0, 0.0, 0.0), rmin=0.05, rmax=12.0, body=None, body_margin=0.03):
+    """LaserScan ranges to (x, y, bearing_index) in base_link. mount = (x, y, yaw) of the LiDAR.
+
+    body = (x_min, x_max, half_width) of the cart's own footprint: returns that land inside it (plus a small
+    margin) are the cart seeing itself, a bracket or a wheel, and are dropped. Without this the cart's own
+    front corners become obstacles 0.15 m away and the safety monitor never lets it move."""
     mx, my, myaw = mount
     pts = []
     for i, r in enumerate(ranges):
         if not (rmin <= r <= rmax) or math.isnan(r):
             continue
         a = angle_min + i * angle_inc + myaw
-        pts.append((mx + r * math.cos(a), my + r * math.sin(a), i))
+        x, y = mx + r * math.cos(a), my + r * math.sin(a)
+        if body and body[0] - body_margin <= x <= body[1] + body_margin and abs(y) <= body[2] + body_margin:
+            continue
+        pts.append((x, y, i))
     return pts
 
 
@@ -239,3 +246,22 @@ def project_box(x, y, width, cam, K, z0=0.0, z1=1.7):
     u_left, u_right = u0c - f * yl / xc, u0c - f * yr / xc
     v_top, v_bot = v0c - f * zt / xc, v0c - f * zb / xc
     return min(u_left, u_right), v_top, max(u_left, u_right), v_bot
+
+
+def height_above_wheel_plane(x: float, y: float, pitch: float, roll: float, lidar_x: float, lidar_z: float) -> float:
+    """Height of a LiDAR return above the flat plane the wheels stand on, for a tilted cart.
+
+    x, y: the return in base_link. pitch > 0 is nose down, roll > 0 is right side down (ROS convention).
+    A level cart gives lidar_z everywhere. On a curb ramp the scan plane tilts, and a few metres out it meets
+    the ground: those returns come out near zero (or near the other ground level, +-0.15 m on this campus).
+    """
+    return lidar_z - (x - lidar_x) * math.sin(pitch) + y * math.sin(roll)
+
+
+def possible_ground(x: float, y: float, pitch: float, roll: float, lidar_x: float, lidar_z: float,
+                    tilt_min: float = 0.026, margin: float = 0.20) -> bool:
+    """True when the cart is tilted more than tilt_min (1.5 deg) and the return is within `margin` of the ground.
+
+    This only LABELS a track. Nothing is discarded: a leg seen from a ramp can land in the same band.
+    """
+    return math.hypot(pitch, roll) > tilt_min and height_above_wheel_plane(x, y, pitch, roll, lidar_x, lidar_z) < margin

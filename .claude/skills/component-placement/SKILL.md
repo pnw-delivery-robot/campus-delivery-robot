@@ -6,7 +6,11 @@ description: Decide and check where the cart's bought parts go - LiDAR, cameras,
 # Component placement
 
 Inputs: `params/components.yaml` (what was bought: size, mass, field of view, power, connector, source),
-`params/cart.yaml` (where things are), the CAD meshes. Tool: `python tools/placement_eval.py`.
+`params/cart.yaml` (where things are), the CAD meshes. Tools, run from `tools/`: `python placement_eval.py`
+(checks one layout), `python placement_search.py` (tries every LiDAR height and deck arrangement and can
+`--apply` the best), `python power_budget.py` (battery current and running time).
+Two computers since D-015: sensors that must work for the cart to stop (LiDAR, curb sensors, IMU, GPS) plug
+into the Raspberry Pi; only the camera plugs into the Jetson. Keep I2C runs to the Pi under 0.5 m.
 Output: `docs/reports/<date>-placement/` and, when a pose wins, a change to `params/cart.yaml` only.
 
 ## Rule set 1: the part is what the receipt says

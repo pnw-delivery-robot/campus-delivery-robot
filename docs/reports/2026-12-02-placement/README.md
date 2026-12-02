@@ -1,5 +1,9 @@
 # Where the bought parts go, and whether that makes sense
 
+> **SUPERSEDED CART (2026-12-02).** This report was made with the six-wheel rocker-bogie cart, which decision
+> D-013 replaced with two driven wheels and two casters. The method and the campus world still apply; the
+> cart numbers do not. Current results: `docs/reports/2026-12-02-cart-v2/` and `docs/reports/2026-12-03-iteration/`.
+
 **Geometry on paper plus simulation, 2026-12-01/02. Nothing here has been mounted or measured on a robot.**
 Tool: `python tools/placement_eval.py --out docs/reports/2026-12-02-placement`. Parts and sizes:
 `params/components.yaml` (from the team budget sheet). Rules: the `component-placement` skill.

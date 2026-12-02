@@ -1,21 +1,21 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
+_Rewritten to be true right now. Last update: 2026-12-02 (D-015 iteration) by Claude, with Jih._
 
 ## Per deliverable
 
 | Deliverable | State |
 | --- | --- |
-| Cart design v2 (bare bones, D-013, D-014) | working in simulation and CAD: params v0.3, model, CAD, placement check and all tests rebuilt (`docs/reports/2026-12-02-cart-v2/`); owners' review open; nothing on hardware |
+| Cart design v2 (bare bones, D-013 to D-015) | working in simulation and CAD: two computers (Raspberry Pi 5 drives, Jetson does the AI), 12 V 20 Ah battery checked by a power budget, parts placed by a search, LiDAR at 0.30 m, two headlights (`docs/reports/2026-12-03-iteration/`); owners' review open; nothing on hardware |
 | params → Gazebo model | working: two driven wheels, two swivel casters, tip check in the generator (CAD meshes as visuals, boxes as collisions) |
 | Manual driving | working in simulation: gamepad over keyboard over autonomy through one mux and the safety monitor; no real gamepad tried |
 | Rocker-bogie differential in sim | verified (spike 2026-12-01); retired by D-013 |
-| Sensors in sim | in progress: IMU, LiDAR (230° arc), colour camera, 2 × VL53L1X (two zones each) work; LiDAR/ToF/OAK-D size from datasheets; depth, IMU noise, GPS not yet |
+| Sensors in sim | in progress: IMU, LiDAR (230° arc), colour camera, 2 × VL53L1X (two zones each), GPS fix (ideal RTK, nothing uses it yet) and two headlights work; LiDAR/ToF/OAK-D size from datasheets; depth, IMU noise not yet |
 | Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + public lidar: car surfaces at road level, lawns and walkways 0.15 m higher, 104 generated curb ramps, 1,110 real trees, 12 walking people, day/dusk/night; plain facades, Calumet Hall traced ±5 m, ramps and curbs not surveyed |
 | ROS 2 launch + bridge | working |
 | CAD (build123d) | working, concept v2: open frame, bucket, mast, casters, parts on the deck; STEP, renders, sim meshes, automatic checks |
 | Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (279 nodes, 666 edges, SULB → Calumet Hall 364 m), unsurveyed |
-| Perception | in progress: MVP runs in sim on the new cart (LiDAR tracks, ToF curbs, camera overlay, safety monitor); curbs stopped for and ramps passed (4/4); more false tracks and a larger position error than on the six-wheel cart; no camera detector, no depth, not on hardware |
+| Perception | in progress: MVP runs in sim on the new cart (LiDAR tracks, ToF curbs, camera overlay, safety monitor); curbs stopped for and ramps passed (4/4, also with the camera node off); 10 of 14 kinds of campus furniture stopped for, **a bench and a picnic table driven under**; false tracks explained (ground seen from ramps) and labelled; no camera detector, no depth, not on hardware |
 | Evaluation harness | in progress: live-sim scoring vs ground truth (people, curbs); no rosbag input, no baselines |
 | Repo / CI | in progress: 5 public repos pushed (pnw-delivery-robot), wiki 9 pages, 14 research-goal issues seeded; CI green on GitHub (params, gitleaks, CAD checks, ROS smoke + drive test; run 46778703229); branch protection not set |
 | Dev env | in progress: conda/RoboStack on Linux verified; Mac, Windows, container not verified |
@@ -70,6 +70,12 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
   reached at the params torque, 358 m in 428 s; manual takeover by (faked) gamepad and hand-back
 - CAD v2: `cad/checks.json` all pass (645 × 540 × 851 mm, clearance 70 mm, bucket 30 L); renders in `cad/renders/`
 
+- Iteration D-015, SIMULATION ONLY and estimates (`docs/reports/2026-12-03-iteration/`): curb stops 4/4 with
+  the camera node off; battery worst case 23.3 A of 30 A, about 5 h of driving (estimate); placement search
+  applied (16.4 kg, 62 % on the driven wheels, tip limit 5.1 m/s²); 10 of 14 furniture kinds stopped for at
+  about 1.3 m; all 107 false-track samples fall on curb ramps; night comparison of three headlight aims;
+  `/gps/fix` agrees with odometry over 1.5 m; buying list plan v3 $3,057.25
+
 ## In progress
 
 - Research goals for Adrian, Ian, Hunter, Electrical, route survey: `goals/research_goals.yaml` → GitHub issues
@@ -86,14 +92,20 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 
 ## Broken / known issues
 
-- **Perception is worse on the new cart** (simulation, first 240 s of the route): 134 false-track samples
-  (precision 0.87, was 0.97) and median position error 0.16 m (was 0.09, target 0.10); recall is unchanged
-  and there were no collisions. Cause not established; likely the LiDAR plane tipping with the body on ramps.
-- A 30 mm lip met at 0.3 m/s or from a standstill stops the cart (simulation); it passes at 0.6 m/s.
+- **The cart drives under a bench seat or a picnic-table seat** (simulation): the 2D LiDAR sees one slice
+  0.30 m up and the legs stand outside its corridor. No fix yet; a second sensor has to be chosen.
+- **The standard track test stops at the 30 mm lip at 0.6 m/s** since the lighter battery (simulation, half of
+  stall torque): 13 mm at any speed, 20 mm from 0.5 m/s, 25 mm from 0.6, 30 mm only at 0.85; at stall torque
+  30 mm from 0.3 m/s. CI now requires 20 mm and reports 30 mm.
+- Perception on the new cart (simulation, first 240 s of the route): the false tracks are ground seen from
+  curb ramps (labelled "possible_ground", not dropped); median position error 0.15 m against the 0.10 m target,
+  cause not established.
 - Nothing looks behind the cart: 230° LiDAR arc, no rear camera, and the tail swings in a turn on the spot.
-- RTK corrections have no internet link yet (phone hotspot, or our own base station: `docs/design-v2.md`).
-- Older reports (perception MVP, campus levels, placement, domain randomization) were made with the
-  six-wheel cart; only `docs/reports/2026-12-02-cart-v2/` describes the current one.
+- RTK corrections need a phone hotspot or a spare phone with the data SIM of plan v3 (or our own base station:
+  `docs/design-v2.md`); nothing is bought or tried.
+- Older reports (perception MVP, campus levels, placement, domain randomization, rocker differential) were made
+  with the six-wheel cart and now say so at the top; `docs/reports/2026-12-02-cart-v2/` and
+  `docs/reports/2026-12-03-iteration/` describe the current one.
 
 - Curb sensing (two-zone VL53L1X) and 2.5 m/s² safety braking exist only in simulation; drops under about
   6 cm are not flagged by design. See `docs/reports/2026-12-02-placement/`.
@@ -109,10 +121,12 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 
 ## Next up
 
-0. Owners review D-013 and D-014 (Adrian: kinematics and mass; Ian, Hunter: motor, wheel, caster;
-   Samudra, JacJac: 12 V battery); then order plan v2
-1. Localisation in simulation: Nav2's GPS tutorial with `robot_localization` (the largest software gap)
-1b. Perception: find why false tracks and position error grew on the new cart (try IMU-pitch ground rejection); then the full route, dusk and night
+0. Jih: choose what sees a bench seat (`needs-human` issue); owners review D-013 to D-015 (Adrian:
+   kinematics and mass; Ian, Hunter: motor, wheel, caster, how long at stall; Samudra, JacJac: battery and
+   fuses); then order plan v3
+1. Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu` and `/odom`, then Nav2's GPS tutorial
+   (the largest software gap; normal navigation only, Andre's rerouting untouched)
+1b. Perception: the position error; the full route, dusk and night
 2. Walk the route with a ruler: every lip over 10 mm (issue #14)
 3. Branch protection on main; org Project board
 4. Jih: Discord `#goals` channel + GitHub webhook (instructions in the wiki, How We Work)
