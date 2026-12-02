@@ -1,0 +1,242 @@
+{
+ "note": "geometry on paper, not measured on a robot",
+ "stopping_distance_at_service_speed_m": 0.25,
+ "service_speed_mps": 0.8,
+ "frame_front_m": 0.13,
+ "tof": [
+  {
+   "name": "B  VL53L1X, full 27 deg cone, one reading",
+   "x_m": 0.122,
+   "z_m": 0.25,
+   "pitch_deg": 28,
+   "fov_deg": 27,
+   "zones": 1,
+   "flat_range_m": 0.502,
+   "lookahead_past_front_tyre_m": 0.466,
+   "legal_ramp_reads_as": 0.097,
+   "unit": "m of extra range",
+   "smallest_drop_told_from_a_ramp_m": 0.06,
+   "sees_15cm_curb": true,
+   "max_speed_to_stop_in_time_mps": 1.36,
+   "stops_at_service_speed": true,
+   "cone_clears_bumper": true,
+   "range_ok_in_sun_short_mode": true
+  },
+  {
+   "name": "D  in the sim now (params/cart.yaml): VL53L1X, two zones",
+   "x_m": 0.122,
+   "z_m": 0.25,
+   "pitch_deg": 28,
+   "fov_deg": 15,
+   "zones": 2,
+   "flat_range_m": 0.523,
+   "lookahead_past_front_tyre_m": 0.641,
+   "legal_ramp_reads_as": 0.083,
+   "unit": "slope",
+   "smallest_drop_told_from_a_ramp_m": 0.06,
+   "sees_15cm_curb": true,
+   "max_speed_to_stop_in_time_mps": 1.58,
+   "stops_at_service_speed": true,
+   "cone_clears_bumper": true,
+   "range_ok_in_sun_short_mode": true
+  }
+ ],
+ "lidar": [
+  {
+   "name": "current: on the sensor shelf at the front of the deck",
+   "pose_m": [
+    0.09,
+    0,
+    0.26
+   ],
+   "clear_arc_deg": 230,
+   "lowest_thing_it_sees_m": 0.26,
+   "sees_15cm_curb": false,
+   "sees_shins": true,
+   "ground_hit_when_on_a_ramp_m": 3.12,
+   "ground_looks_like_an_obstacle_inside_2m_on_a_ramp": false,
+   "an_up_ramp_looks_like_a_wall": false,
+   "above_envelope_height": false,
+   "note": "rear 130 deg blocked by the uprights, battery and bucket; nothing covers it (see rear_view)"
+  },
+  {
+   "name": "high: on a mast above the bucket",
+   "pose_m": [
+    0.09,
+    0,
+    0.685
+   ],
+   "clear_arc_deg": 360,
+   "lowest_thing_it_sees_m": 0.685,
+   "sees_15cm_curb": false,
+   "sees_shins": false,
+   "ground_hit_when_on_a_ramp_m": 8.22,
+   "ground_looks_like_an_obstacle_inside_2m_on_a_ramp": false,
+   "an_up_ramp_looks_like_a_wall": false,
+   "above_envelope_height": true,
+   "note": "full circle, but looks over children, benches, bollards and curbs"
+  },
+  {
+   "name": "low: under the deck",
+   "pose_m": [
+    0.12,
+    0,
+    0.12
+   ],
+   "clear_arc_deg": 170,
+   "lowest_thing_it_sees_m": 0.12,
+   "sees_15cm_curb": true,
+   "sees_shins": true,
+   "ground_hit_when_on_a_ramp_m": 1.44,
+   "ground_looks_like_an_obstacle_inside_2m_on_a_ramp": true,
+   "an_up_ramp_looks_like_a_wall": true,
+   "above_envelope_height": false,
+   "note": "the driven wheels cut the arc; sees curbs but every ramp looks like a wall"
+  }
+ ],
+ "camera": [
+  {
+   "name": "current: on the front top rail, level",
+   "x_m": 0.0,
+   "z_m": 0.445,
+   "pitch_down_deg": 0,
+   "ground_visible_from_m": 0.87,
+   "ground_within_1m": true,
+   "whole_1p8m_person_from_m": 2.66,
+   "person_by_3m": true,
+   "depth_on_ground_from_m": 0.8,
+   "curb_in_depth_before_stopping_distance": true
+  },
+  {
+   "name": "top rail, 10 deg down",
+   "x_m": 0.0,
+   "z_m": 0.445,
+   "pitch_down_deg": 10,
+   "ground_visible_from_m": 0.59,
+   "ground_within_1m": true,
+   "whole_1p8m_person_from_m": 4.43,
+   "person_by_3m": false,
+   "depth_on_ground_from_m": 0.55,
+   "curb_in_depth_before_stopping_distance": false
+  },
+  {
+   "name": "on the rear mast, 0.80 m, 10 deg down",
+   "x_m": -0.44,
+   "z_m": 0.8,
+   "pitch_down_deg": 10,
+   "ground_visible_from_m": 1.06,
+   "ground_within_1m": false,
+   "whole_1p8m_person_from_m": 3.27,
+   "person_by_3m": false,
+   "depth_on_ground_from_m": 0.99,
+   "curb_in_depth_before_stopping_distance": true
+  }
+ ],
+ "rear_view": {
+  "lidar_blind_arc_deg": 130,
+  "tail_radius_m": 0.57,
+  "tail_speed_at_0p8_rad_s_mps": 0.46,
+  "note": "nothing looks behind (D-013 removed the rear camera and the ultrasonics); the cart does not reverse, and a pivot swings the tail sideways through this arc"
+ },
+ "layout": {
+  "room_on_the_deck_mm": [
+   575,
+   360,
+   157
+  ],
+  "parts": 8,
+  "problems": [],
+  "deck_parts_mass_kg": 6.35,
+  "deck_parts_com_mm": [
+   -147,
+   0,
+   258
+  ],
+  "cables": [
+   {
+    "run": "OAK-D Lite -> Jetson",
+    "kind": "USB 3",
+    "length_m": 0.72,
+    "limit_m": 2.0,
+    "ok": true
+   },
+   {
+    "run": "RPLIDAR C1 -> Jetson",
+    "kind": "USB 2",
+    "length_m": 0.6,
+    "limit_m": 5.0,
+    "ok": true
+   },
+   {
+    "run": "ToF left -> USB-I2C bridge",
+    "kind": "I2C",
+    "length_m": 0.24,
+    "limit_m": 0.5,
+    "ok": true
+   },
+   {
+    "run": "ToF right -> USB-I2C bridge",
+    "kind": "I2C",
+    "length_m": 0.4,
+    "limit_m": 0.5,
+    "ok": true
+   },
+   {
+    "run": "IMU -> USB-I2C bridge",
+    "kind": "I2C",
+    "length_m": 0.22,
+    "limit_m": 0.5,
+    "ok": true
+   },
+   {
+    "run": "USB-I2C bridge -> Jetson",
+    "kind": "USB 2",
+    "length_m": 0.46,
+    "limit_m": 5.0,
+    "ok": true
+   },
+   {
+    "run": "RoboClaw -> Jetson",
+    "kind": "USB 2",
+    "length_m": 0.19,
+    "limit_m": 1.0,
+    "ok": true
+   },
+   {
+    "run": "RoboClaw -> left motor and encoder",
+    "kind": "motor + 5 V encoder",
+    "length_m": 0.78,
+    "limit_m": 1.5,
+    "ok": true
+   },
+   {
+    "run": "RoboClaw -> right motor and encoder",
+    "kind": "motor + 5 V encoder",
+    "length_m": 0.63,
+    "limit_m": 1.5,
+    "ok": true
+   },
+   {
+    "run": "battery -> fuse block",
+    "kind": "power",
+    "length_m": 0.51,
+    "limit_m": 0.6,
+    "ok": true
+   },
+   {
+    "run": "fuse block -> contactor",
+    "kind": "power",
+    "length_m": 0.11,
+    "limit_m": 0.6,
+    "ok": true
+   },
+   {
+    "run": "contactor -> RoboClaw",
+    "kind": "power",
+    "length_m": 0.22,
+    "limit_m": 0.6,
+    "ok": true
+   }
+  ]
+ }
+}

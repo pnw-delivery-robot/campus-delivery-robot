@@ -15,7 +15,7 @@ Runs in simulation today; the same nodes are meant for the Jetson with the real 
 | Node | Does | Key parameters |
 | --- | --- | --- |
 | `lidar_obstacles` | splits the scan where neighbouring points are > 0.35 m apart; clusters ≤ 1.8 m wide are obstacles, wider ones are structure (walls); nearest-neighbour tracking with velocity; "moving" above 0.4 m/s | `cluster_gap`, `max_width`, `gate` |
-| `curb_detector` | TF-Luna ranges vs the flat-ground range (0.40 m at 30° pitch), 5-sample median: `drop` (+4.5 cm, or no return), `rise` (−4.5 cm), `ok` | `threshold`, `window` |
+| `curb_detector` | each VL53L1X is read as a near and a far zone: two ground points give the slope ahead. Up to a legal 1:12 ramp either way is `ok`; steeper falling is `drop` (so is no reading), steeper rising is `rise`. Median of 3, slope offset zeroed at start-up. Also publishes a walking-pace speed limit while the ground ahead slopes at all |
 | `camera_fusion` | draws every LiDAR track as a box on the camera image; with `detector:=rfdetr` labels tracks that overlap a camera detection (not run yet in this repo) | `detector`, `detector_every` |
 | `safety_monitor` | corridor = cart width + 15 cm; stop inside the stopping distance (v²/2a + v·0.3 s + 0.6 m, min 0.8 m), slow down up to 2x that + 1 m, stop on a drop-off; resumes after 1 s clear; turning in place allowed | `decel`, `margin`, `buffer` |
 

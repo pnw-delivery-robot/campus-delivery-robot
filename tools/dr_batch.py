@@ -29,21 +29,21 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-WHEELS = [f"{s}_{p}" for s in ("left", "right") for p in ("front", "middle", "rear")]
+WHEELS = ["left", "right"]   # the two driven wheels (D-013)
 
 # Ranges. Keep them physically plausible for a campus sidewalk; widen on purpose to find limits.
 RANGES = {
     "payload_kg": (0.0, 5.0),          # params mass.payload_max
-    "payload_x": (-0.10, 0.10),        # m, cargo tub is 0.40 long
+    "payload_x": (-0.35, -0.15),       # m, inside the bucket (0.40 long, centred 0.25 m behind the axle)
     "payload_y": (-0.08, 0.08),
-    "payload_z": (0.25, 0.40),
+    "payload_z": (0.42, 0.55),
     "grip": (0.35, 1.0),               # tyre friction coefficient (dry rubber on concrete ~0.9)
-    "motor_torque": (0.56, 1.13),      # N.m per wheel: continuous rating .. sim cap (half stall)
+    "motor_torque": (2.29, 4.59),      # N.m per wheel: 25 % of stall .. sim cap (half stall)
     "motor_spread": (0.85, 1.0),       # per-motor variation
     "weak_motor_p": 0.3,               # chance one motor is weak or dead
     "weak_motor_scale": (0.0, 0.5),
     "lip_m": (0.015, 0.035),
-    "speed": (0.4, 1.0),
+    "speed": (0.4, 0.85),
 }
 
 

@@ -5,10 +5,9 @@ Usage:
     python tools/gen_model.py [--params params/cart.yaml] [--out cart_description/models/cart]
                               [--torque-limit NM] [--sensors]
 
-The rocker-bogie has a closed kinematic loop (the differential between the two rockers).
-SDF/DART cannot take a link with two parent joints, so the differential is modelled as a
-mimic constraint: right_rocker_joint = -1 * left_rocker_joint. The body pitch then equals
-the average of the two rocker angles, which is what a real differential bar or gear does.
+The cart (decision D-013) is two driven wheels on one axle and two swivel casters behind it. base_link has its
+origin on the ground under the middle of the drive axle. Each caster is a fork that turns freely about a vertical
+pin and a wheel that trails behind the pin. The six-wheel rocker-bogie generator is in git history.
 """
 from __future__ import annotations
 
@@ -88,54 +87,78 @@ def mesh_visual(name: str, link_mesh: str, use_meshes: bool) -> str:
             f'<uri>model://cart/meshes/{link_mesh}.glb</uri></mesh></geometry></visual>')
 
 
+MESHES = ("body", "wheel_left", "wheel_right", "caster_fork", "caster_wheel")
+G = 9.81
+
+
+def mass_and_com(p: dict, payload: dict | None = None) -> tuple[float, list[float]]:
+    """Total mass and centre of mass of the cart (with an optional payload), in base_link."""
+    w, c, b, half = p["wheel"], p["caster"], p["body"], p["drivetrain"]["track_width"] / 2
+    items = [(b["mass"], b["com"])]
+    for sign in (1.0, -1.0):
+        items.append((w["mass"], [0.0, sign * half, w["radius"]]))
+        items.append((c["fork_mass"], [c["pin_x"], sign * c["pin_y"], c["radius"] + 0.05]))
+        items.append((c["wheel_mass"], [c["pin_x"] - c["trail"], sign * c["pin_y"], c["radius"]]))
+    if payload and payload.get("mass"):
+        bk = b["bucket"]
+        centre = [(bk["x_min"] + bk["x_max"]) / 2, 0.0, bk["z_min"] + 0.12]
+        items.append((payload["mass"], [payload.get("x", centre[0]), payload.get("y", 0.0), payload.get("z", centre[2])]))
+    m = sum(i[0] for i in items)
+    return m, [sum(i[0] * i[1][k] for i in items) / m for k in range(3)]
+
+
+def tip_limit(p: dict, payload_mass: float = 0.0, slope: float = 0.0) -> float:
+    """Braking (m/s2) at which the cart starts to tip forward about the drive axle, driving down `slope`."""
+    _, com = mass_and_com(p, {"mass": payload_mass} if payload_mass else None)
+    a = math.atan(slope)
+    return G * (-com[0] * math.cos(a) - com[2] * math.sin(a)) / com[2]
+
+
 def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool = False) -> tuple[str, dict]:
-    w, d, s, b = p["wheel"], p["drivetrain"], p["suspension"], p["body"]
+    w, c, d, b = p["wheel"], p["caster"], p["drivetrain"], p["body"]
     r, half_track = w["radius"], d["track_width"] / 2
     motor = d["motor"]
     tq = torque_limit if torque_limit is not None else motor["sim_torque_limit"]
     max_wheel_speed = motor["no_load_rpm"] * 2 * math.pi / 60  # rad/s
-    rp, bp, arm_y = s["rocker_pivot"], s["bogie_pivot"], s["arm_y"]
-    wx = d["wheel_x"]
-    dark, grey, accent, light = (0.12, 0.12, 0.13), (0.35, 0.36, 0.38), (0.95, 0.45, 0.1), (0.82, 0.83, 0.85)
+    dark, grey, light = (0.12, 0.12, 0.13), (0.62, 0.64, 0.66), (0.85, 0.5, 0.15)
 
     parts: list[str] = []
-    mass_total = 0.0
-
-    # --- body ---------------------------------------------------------------------------
-    T, U, L = b["tray"], b["upper"], b["lid"]
-    boxes = {  # name: (size x, y, z, centre z)
-        "tray": (T["x"], T["y"], T["z_max"] - T["z_min"], (T["z_min"] + T["z_max"]) / 2),
-        "upper": (U["x"], U["y"], U["z_max"] - U["z_min"], (U["z_min"] + U["z_max"]) / 2),
-        "lid": (L["x"], L["y"], L["z_max"] - U["z_max"], (U["z_max"] + L["z_max"]) / 2),
+    F, B, M = b["frame"], b["bucket"], b["mast"]
+    boxes = {  # name: (size x, y, z, centre x, y, z)
+        "frame": (F["x_max"] - F["x_min"], F["y"], F["z_max"] - F["z_min"], (F["x_min"] + F["x_max"]) / 2, 0.0, (F["z_min"] + F["z_max"]) / 2),
+        "bucket": (B["x_max"] - B["x_min"], B["y"], B["z_max"] - B["z_min"], (B["x_min"] + B["x_max"]) / 2, 0.0, (B["z_min"] + B["z_max"]) / 2),
+        "mast": (0.02, 0.02, M["z_max"] - F["z_max"], M["x"], M["y"], (M["z_max"] + F["z_max"]) / 2),
     }
-    hx = max(v[0] for v in boxes.values())
-    hy = max(v[1] for v in boxes.values())
     # Domain randomization (tools/dr_batch.py) may add a "randomization" block to a copy of the
     # params. cart.yaml itself never has one.
     rnd = p.get("randomization") or {}
     pay = rnd.get("payload") or {}
-    body_m, com = b["mass"], [0.0, 0.0, b["com_z"]]
+    body_m, com = b["mass"], list(b["com"])
     if pay.get("mass"):  # payload lumped into the body: combined mass and centre of mass
         pm = pay["mass"]
-        pc = [pay.get("x", 0.0), pay.get("y", 0.0), pay.get("z", b["com_z"])]
-        com = [(body_m * c + pm * q) / (body_m + pm) for c, q in zip(com, pc)]
+        pc = [pay.get("x", (B["x_min"] + B["x_max"]) / 2), pay.get("y", 0.0), pay.get("z", B["z_min"] + 0.12)]
+        com = [(body_m * q + pm * k) / (body_m + pm) for q, k in zip(com, pc)]
         body_m += pm
-    ixx, iyy, izz = box_inertia(body_m, hx, hy, L["z_max"] - T["z_min"])
-    mass_total += body_m
+    ixx, iyy, izz = box_inertia(body_m, F["x_max"] - F["x_min"], F["y"], B["z_max"] - F["z_min"])
     body_sensors = ""
     if sensors:
         sp = p["sensors"]
         imu, lid, cam = sp["imu"], sp["lidar"], sp["camera"]
         pose = lambda v: " ".join(str(x) for x in v)  # noqa: E731
         half = math.radians(lid.get("fov_deg", 360)) / 2
+        tf = sp.get("tof", {})
+        tof_half = math.radians(tf.get("fov_deg", 27)) / 2
+        # VL53L1X: a 27 deg cone, modelled as a fan of rays in the VERTICAL plane (the sensor is rolled 90 deg, so
+        # the scan's "horizontal" angle is elevation: negative = steeper down). cart_perception turns the fan
+        # into the sensor's near and far zone readings. One LaserScan per sensor.
         tof = "".join(f"""
-      <sensor name="tof_{i}" type="gpu_lidar"><pose>{pose(tp)}</pose><always_on>1</always_on>
-        <update_rate>{sp.get("tof", {}).get("rate", 100)}</update_rate><topic>tof/{'left' if tp[1] > 0 else 'right'}</topic>
+      <sensor name="tof_{i}" type="gpu_lidar"><pose>{tp[0]} {tp[1]} {tp[2]} 1.5708 {tp[4]} {tp[5]}</pose><always_on>1</always_on>
+        <update_rate>{tf.get("rate", 25)}</update_rate><topic>tof/{'left' if tp[1] > 0 else 'right'}</topic>
         <gz_frame_id>tof_{'left' if tp[1] > 0 else 'right'}_link</gz_frame_id>
-        <lidar><scan><horizontal><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></horizontal>
+        <lidar><scan><horizontal><samples>{tf.get("rays", 19)}</samples><resolution>1</resolution><min_angle>{-tof_half:.4f}</min_angle><max_angle>{tof_half:.4f}</max_angle></horizontal>
           <vertical><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></vertical></scan>
-          <range><min>0.2</min><max>8.0</max><resolution>0.01</resolution></range>
-          <noise><type>gaussian</type><mean>0</mean><stddev>0.03</stddev></noise></lidar></sensor>""" for i, tp in enumerate(sp.get("tof", {}).get("poses", [])))
+          <range><min>{tf.get("range_min", 0.04)}</min><max>{tf.get("range_max", 1.3)}</max><resolution>0.001</resolution></range>
+          <noise><type>gaussian</type><mean>0</mean><stddev>{tf.get("noise_std", 0.005)}</stddev></noise></lidar></sensor>""" for i, tp in enumerate(tf.get("poses", [])))
         body_sensors = f"""
       <sensor name="imu" type="imu"><pose>{pose(imu['pose'])}</pose><always_on>1</always_on>
         <update_rate>{imu['rate']}</update_rate><topic>imu</topic><gz_frame_id>imu_link</gz_frame_id></sensor>
@@ -150,15 +173,15 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
         <camera><horizontal_fov>{math.radians(cam['hfov_deg']):.4f}</horizontal_fov>
           <image><width>{cam['width']}</width><height>{cam['height']}</height></image>
           <clip><near>0.05</near><far>50</far></clip></camera></sensor>{tof}"""
-    colours = {"tray": dark, "upper": grey, "lid": light}
+    colours = {"frame": grey, "bucket": light, "mast": grey}
     collisions = "".join(
-        f'<collision name="{n}_collision"><pose>0 0 {cz:.4f} 0 0 0</pose>'
-        f'<geometry><box><size>{sx} {sy} {sz:.4f}</size></box></geometry></collision>'
-        for n, (sx, sy, sz, cz) in boxes.items())
+        f'<collision name="{n}_collision"><pose>{cx:.4f} {cy:.4f} {cz:.4f} 0 0 0</pose>'
+        f'<geometry><box><size>{sx:.4f} {sy:.4f} {sz:.4f}</size></box></geometry></collision>'
+        for n, (sx, sy, sz, cx, cy, cz) in boxes.items())
     visuals = mesh_visual("body", "body", use_meshes) or "".join(
-        f'<visual name="{n}_visual"><pose>0 0 {cz:.4f} 0 0 0</pose>'
-        f'<geometry><box><size>{sx} {sy} {sz:.4f}</size></box></geometry>{material(colours[n])}</visual>'
-        for n, (sx, sy, sz, cz) in boxes.items())
+        f'<visual name="{n}_visual"><pose>{cx:.4f} {cy:.4f} {cz:.4f} 0 0 0</pose>'
+        f'<geometry><box><size>{sx:.4f} {sy:.4f} {sz:.4f}</size></box></geometry>{material(colours[n])}</visual>'
+        for n, (sx, sy, sz, cx, cy, cz) in boxes.items())
     parts.append(f"""
     <link name="base_link">
       {inertial(body_m, ixx, iyy, izz, f"{com[0]:.4f} {com[1]:.4f} {com[2]:.4f} 0 0 0")}
@@ -166,81 +189,50 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
       {visuals}{body_sensors}
     </link>""")
 
-    joints: list[str] = []
-    wheel_joint_names = {"left": [], "right": []}
-    wheel_mass = w["mass"]
-    wixx, wiyy, wizz = cyl_inertia_y(wheel_mass, r, w["width"])
-    lim_r, lim_b = math.radians(s["rocker_limit_deg"]), math.radians(s["bogie_limit_deg"])
+    def friction(key: str, default: float) -> float:
+        wf = rnd.get("wheel_friction") or {}
+        return wf.get(key, wf.get("all", default))
 
-    for side, sign in (("left", 1.0), ("right", -1.0)):
-        y_arm, y_wheel = sign * arm_y, sign * half_track
-        # --- rocker: origin at the rocker pivot ----------------------------------------------
-        m_rocker = s["rocker_mass"] + motor["mass"]  # arm + front motor
-        front = (wx["front"] - rp["x"], r - rp["z"])
-        to_bogie = (bp["x"] - rp["x"], bp["z"] - rp["z"])
-        rx, ry, rz = box_inertia(m_rocker, abs(front[0]) + abs(to_bogie[0]), 0.02, abs(front[1]))
-        mass_total += m_rocker
-        parts.append(f"""
-    <link name="{side}_rocker"><pose>{rp['x']} {y_arm} {rp['z']} 0 0 0</pose>
-      {inertial(m_rocker, rx, ry, rz, f"{(front[0] + to_bogie[0]) / 2:.4f} 0 {front[1] / 2:.4f} 0 0 0")}
-      {mesh_visual("rocker", f"rocker_{side}", use_meshes) or (bar_visual('arm_front', (0, 0), front, 0.02, dark) + bar_visual('arm_rear', (0, 0), to_bogie, 0.02, dark))}
-    </link>""")
-        mimic = ""
-        if side == "right" and s["differential"]["type"] == "mimic":  # only for engines that support mimic
-            mimic = (
-                f'<mimic joint="left_rocker_joint" axis="axis"><multiplier>{s["differential"]["multiplier"]}</multiplier>'
-                f"<offset>0</offset><reference>0</reference></mimic>"
-            )
-        joints.append(revolute(f"{side}_rocker_joint", "base_link", f"{side}_rocker", -lim_r, lim_r, s["joint_damping"], mimic))
-
-        # --- bogie: origin at the bogie pivot ------------------------------------------------
-        m_bogie = s["bogie_mass"] + 2 * motor["mass"]
-        mid = (wx["middle"] - bp["x"], r - bp["z"])
-        rear = (wx["rear"] - bp["x"], r - bp["z"])
-        bx, by, bz = box_inertia(m_bogie, abs(mid[0]) + abs(rear[0]), 0.02, abs(mid[1]))
-        mass_total += m_bogie
-        parts.append(f"""
-    <link name="{side}_bogie"><pose>{bp['x']} {y_arm} {bp['z']} 0 0 0</pose>
-      {inertial(m_bogie, bx, by, bz, f"0 0 {mid[1] / 2:.4f} 0 0 0")}
-      {mesh_visual("bogie", f"bogie_{side}", use_meshes) or (bar_visual('arm_mid', (0, 0), mid, 0.02, dark) + bar_visual('arm_rear', (0, 0), rear, 0.02, dark))}
-    </link>""")
-        joints.append(revolute(f"{side}_bogie_joint", f"{side}_rocker", f"{side}_bogie", -lim_b, lim_b, s["joint_damping"]))
-
-        # --- wheels --------------------------------------------------------------------------
-        for pos, parent in (("front", f"{side}_rocker"), ("middle", f"{side}_bogie"), ("rear", f"{side}_bogie")):
-            name = f"{side}_{pos}_wheel"
-            mass_total += wheel_mass
-            mu = (rnd.get("wheel_friction") or {}).get(f"{side}_{pos}", w["friction"])
-            wtq = tq * (rnd.get("wheel_torque_scale") or {}).get(f"{side}_{pos}", 1.0)
-            parts.append(f"""
-    <link name="{name}"><pose>{wx[pos]} {y_wheel} {r} 0 0 0</pose>
-      {inertial(wheel_mass, wixx, wiyy, wizz)}
-      <collision name="tyre_collision"><pose>0 0 0 1.5708 0 0</pose>
-        <geometry><cylinder><radius>{r}</radius><length>{w['width']}</length></cylinder></geometry>
+    def tyre(name, x, y, radius, width, mass, mu, mesh):
+        ixx_, iyy_, izz_ = cyl_inertia_y(mass, radius, width)
+        cyl = f"<geometry><cylinder><radius>{radius}</radius><length>{width}</length></cylinder></geometry>"
+        return f"""
+    <link name="{name}"><pose>{x:.4f} {y:.4f} {radius} 0 0 0</pose>
+      {inertial(mass, ixx_, iyy_, izz_)}
+      <collision name="tyre_collision"><pose>0 0 0 1.5708 0 0</pose>{cyl}
         <surface><friction><ode><mu>{mu}</mu><mu2>{mu}</mu2></ode></friction></surface></collision>
-      {mesh_visual("wheel", f"wheel_{side}", use_meshes) or f'<visual name="tyre"><pose>0 0 0 1.5708 0 0</pose><geometry><cylinder><radius>{r}</radius><length>{w["width"]}</length></cylinder></geometry>{material(dark)}</visual>'}
-    </link>""")
-            jn = f"{name}_joint"
-            wheel_joint_names[side].append(jn)
-            joints.append(revolute(jn, parent, name, None, None, 0.01, effort=round(wtq, 4), velocity=max_wheel_speed))
+      {mesh_visual("wheel", mesh, use_meshes) or f'<visual name="tyre"><pose>0 0 0 1.5708 0 0</pose>{cyl}{material(dark)}</visual>'}
+    </link>"""
 
-    left = "".join(f"<left_joint>{j}</left_joint>" for j in wheel_joint_names["left"])
-    right = "".join(f"<right_joint>{j}</right_joint>" for j in wheel_joint_names["right"])
-    diff = s["differential"]
-    coupler = ""
-    if diff["type"] == "coupler":
-        coupler = f"""
-    <plugin filename="gz-sim-python-system-loader-system" name="gz::sim::systems::PythonSystemLoader">
-      <module_name>rocker_differential</module_name>
-      <left_joint>left_rocker_joint</left_joint><right_joint>right_rocker_joint</right_joint>
-      <stiffness>{diff['stiffness']}</stiffness><damping>{diff['damping']}</damping>
-    </plugin>"""
-    plugins = coupler + f"""
+    joints: list[str] = []
+    drive_joints = {}
+    for side, sign in (("left", 1.0), ("right", -1.0)):
+        # --- driven wheel -------------------------------------------------------------------
+        name = f"{side}_wheel"
+        parts.append(tyre(name, 0.0, sign * half_track, r, w["width"], w["mass"], friction(side, w["friction"]), f"wheel_{side}"))
+        wtq = tq * (rnd.get("wheel_torque_scale") or {}).get(side, 1.0)
+        drive_joints[side] = f"{name}_joint"
+        joints.append(revolute(drive_joints[side], "base_link", name, None, None, 0.01, effort=round(wtq, 4), velocity=max_wheel_speed))
+        # --- swivel caster: the fork turns about a vertical pin, the wheel trails behind it -------
+        fork, cw = f"{side}_caster_fork", f"{side}_caster_wheel"
+        pin_z = c["radius"] + 0.05
+        parts.append(f"""
+    <link name="{fork}"><pose>{c['pin_x']} {sign * c['pin_y']} {pin_z:.4f} 0 0 0</pose>
+      {inertial(c['fork_mass'], 3e-4, 3e-4, 2e-4)}
+      {mesh_visual("fork", "caster_fork", use_meshes) or f'<visual name="fork"><pose>{-c["trail"] / 2} 0 0.02 0 0 0</pose><geometry><box><size>{c["trail"] + 0.03} 0.04 0.04</size></box></geometry>{material(grey)}</visual>'}
+    </link>""")
+        parts.append(tyre(cw, c["pin_x"] - c["trail"], sign * c["pin_y"], c["radius"], c["width"], c["wheel_mass"],
+                          friction(f"{side}_caster", c["friction"]), "caster_wheel"))
+        joints.append(f'<joint name="{fork}_swivel" type="revolute"><parent>base_link</parent><child>{fork}</child>'
+                      f"<axis><xyz>0 0 1</xyz><dynamics><damping>0.005</damping></dynamics></axis></joint>")
+        joints.append(revolute(f"{cw}_joint", fork, cw, None, None, 0.002))
+
+    plugins = f"""
     <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
-      {left}{right}
+      <left_joint>{drive_joints['left']}</left_joint><right_joint>{drive_joints['right']}</right_joint>
       <wheel_separation>{d['track_width']}</wheel_separation><wheel_radius>{r}</wheel_radius>
       <max_linear_velocity>{d['max_speed']}</max_linear_velocity><min_linear_velocity>-{d['max_speed']}</min_linear_velocity>
-      <max_linear_acceleration>{d['max_accel']}</max_linear_acceleration><min_linear_acceleration>-{d['max_accel']}</min_linear_acceleration>
+      <max_linear_acceleration>{d['max_accel']}</max_linear_acceleration><min_linear_acceleration>-{d.get('max_decel', d['max_accel'])}</min_linear_acceleration>
       <topic>cmd_vel</topic><odom_topic>odom</odom_topic><tf_topic>tf</tf_topic>
       <frame_id>odom</frame_id><child_frame_id>base_link</child_frame_id><odom_publish_frequency>50</odom_publish_frequency>
     </plugin>
@@ -262,15 +254,24 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
   </model>
 </sdf>
 """
+    mass, cart_com = mass_and_com(p)
+    rear = min(F["x_min"], c["pin_x"] - c["trail"] - c["radius"])
     summary = {
-        "mass_total_kg": round(mass_total - pay.get("mass", 0.0), 3),   # cart only, without payload
+        "mass_total_kg": round(mass, 3),   # cart only, without payload
         "payload_kg": round(pay.get("mass", 0.0), 3),
-        "overall_length_m": round(wx["front"] - wx["rear"] + 2 * r, 3),
+        "com_m": [round(v, 3) for v in cart_com],
+        "drive_wheel_load_share": round((cart_com[0] - (c["pin_x"] - c["trail"])) / -(c["pin_x"] - c["trail"]), 2),
+        "overall_length_m": round(max(F["x_max"], r) - rear, 3),
         "overall_width_m": round(d["track_width"] + w["width"], 3),
-        "overall_height_m": round(max(L["z_max"], p["sensors"]["lidar"]["pose"][2] + 0.021), 3),
-        "body_underside_m": round(T["z_min"], 3),
+        "overall_height_m": round(M["z_max"] + 0.025, 3),
+        "body_underside_m": round(F["z_min"], 3),
         "wheel_torque_limit_nm": tq,
         "top_speed_no_load_mps": round(max_wheel_speed * r, 3),
+        "tip_forward_braking_mps2": {
+            "empty_flat": round(tip_limit(p), 2),
+            "loaded_flat": round(tip_limit(p, p["mass_budget"]["payload_max"]), 2),
+            "loaded_down_1in12": round(tip_limit(p, p["mass_budget"]["payload_max"], 1 / 12), 2),
+        },
     }
     return sdf, summary
 
@@ -286,15 +287,22 @@ def check(p: dict, summary: dict) -> list[str]:
         problems.append(f"height {summary['overall_height_m']} m exceeds envelope {e['height']} m")
     if summary["mass_total_kg"] > p["mass_budget"]["all_up_max"] + 1e-6:
         problems.append(f"mass {summary['mass_total_kg']} kg exceeds budget {p['mass_budget']['all_up_max']} kg")
-    body_half, arm_y = p["body"]["tray"]["y"] / 2, p["suspension"]["arm_y"]
-    wheel_inner = p["drivetrain"]["track_width"] / 2 - p["wheel"]["width"] / 2
-    if not body_half < arm_y - 0.01:
-        problems.append("rocker arm overlaps the body side")
-    if not arm_y + 0.01 <= wheel_inner + 1e-9:
-        problems.append("rocker arm overlaps the wheels")
-    cargo, up = p["cargo"]["size"], p["body"]["upper"]
-    if cargo["x"] > up["x"] or cargo["y"] > up["y"]:
-        problems.append("cargo tub does not fit inside the upper body")
+    w, c, d, b = p["wheel"], p["caster"], p["drivetrain"], p["body"]
+    if not b["frame"]["y"] / 2 + 0.005 <= d["track_width"] / 2 - w["width"] / 2 + 1e-9:
+        problems.append("the frame side overlaps the driven wheels")
+    if c["pin_y"] + c["trail"] + c["radius"] > d["track_width"] / 2 + w["width"] / 2 + 1e-9:
+        problems.append("a caster swings outside the width of the driven wheels")
+    if 2 * c["radius"] + 0.02 > b["frame"]["z_min"] + 1e-9:
+        problems.append("the casters do not fit under the frame")
+    bk, fr = b["bucket"], b["frame"]
+    if bk["x_min"] < fr["x_min"] or bk["x_max"] > fr["x_max"] or bk["y"] > fr["y"]:
+        problems.append("the bucket overhangs the frame")
+    if not 0.5 <= summary["drive_wheel_load_share"] <= 0.8:
+        problems.append(f"driven wheels carry {summary['drive_wheel_load_share']:.0%} of the weight (want 50-80 %)")
+    worst = min(summary["tip_forward_braking_mps2"].values())
+    need = 1.5 * d.get("max_decel", d["max_accel"])
+    if worst < need:
+        problems.append(f"tips forward at {worst} m/s2 of braking; safety stops need {need} (1.5 x max_decel)")
     return problems
 
 
@@ -305,7 +313,7 @@ def main():
     ap.add_argument("--torque-limit", type=float, default=None, help="override the per-wheel torque cap (N.m)")
     ap.add_argument("--sensors", action="store_true", help="include IMU, LiDAR, camera and ToF sensors")
     ap.add_argument("--primitives", action="store_true", help="box/cylinder visuals even if CAD meshes exist")
-    ap.add_argument("--grip", type=float, default=None, help="override tyre friction on all six wheels (what-if)")
+    ap.add_argument("--grip", type=float, default=None, help="override tyre friction on every wheel (what-if)")
     ap.add_argument("--tof-rate", type=float, default=None, help="override the ToF update rate (CPU budget)")
     args = ap.parse_args()
 
@@ -313,11 +321,8 @@ def main():
     if args.tof_rate is not None:
         p["sensors"].setdefault("tof", {})["rate"] = args.tof_rate
     if args.grip is not None:
-        p.setdefault("randomization", {})["wheel_friction"] = {
-            f"{s}_{q}": args.grip for s in ("left", "right") for q in ("front", "middle", "rear")}
-    use_meshes = not args.primitives and all(
-        (MESH_DIR / f"{n}.glb").exists() for n in ("body", "rocker_left", "rocker_right", "bogie_left",
-                                                   "bogie_right", "wheel_left", "wheel_right"))
+        p.setdefault("randomization", {})["wheel_friction"] = {"all": args.grip}
+    use_meshes = not args.primitives and all((MESH_DIR / f"{n}.glb").exists() for n in MESHES)
     sdf, summary = build(p, args.torque_limit, args.sensors, use_meshes)
     summary["visuals"] = "cad meshes" if use_meshes else "primitives"
     problems = check(p, summary)

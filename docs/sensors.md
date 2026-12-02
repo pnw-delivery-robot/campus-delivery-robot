@@ -14,11 +14,13 @@ Every number in `params/cart.yaml` → `sensors` must trace to a row here. Read 
 | | stereo baseline | 75 mm | same |
 | | depth range and error | ideal 40 cm–8 m; < 2 % error 0.4–3 m, < 4 % 3–6 m | same |
 | | FOVs, frame rates, colour resolution in sim | not yet (sim uses 69° HFOV, 640×360 at 15 Hz placeholders) | — |
-| Benewake TF-Luna | range | 0.2–8 m (90 % reflectivity), 0.2–2.5 m (10 %), indoor and outdoor 90 klux | [TF-Luna datasheet A05](https://files.waveshare.com/upload/c/c3/SJ-GU-TF-Luna_A05_Datasheet.pdf) |
+| Benewake TF-Luna (modelled until 2026-12-01; not being bought, rows kept for the record) | range | 0.2–8 m (90 % reflectivity), 0.2–2.5 m (10 %), indoor and outdoor 90 klux | [TF-Luna datasheet A05](https://files.waveshare.com/upload/c/c3/SJ-GU-TF-Luna_A05_Datasheet.pdf) |
 | | accuracy | ±6 cm at 0.2–3 m, ±2 % at 3–8 m (sim: 3 cm std noise) | same |
 | | rate, FOV, ambient | 1–250 Hz (100 Hz default), 2°, 70 klux | same |
 | | operating temperature | −10 to 60 °C (Hammond winters go below this) | same |
 | | size | 35 × 21.25 × 12.5 mm | same |
+| ST VL53L1X on the Pololu carrier (the curb sensor, in the sim since 2026-12-01 as two zones per sensor) | field of view, range, rate | 27° typical full FoV, up to 4 m, up to 50 Hz; region of interest size and position programmable | [st.com VL53L1X](https://www.st.com/en/imaging-and-photonics-solutions/vl53l1x.html) |
+| | range in sunlight, carrier size, I2C details | not yet (datasheet DS12385 not re-read; see `params/components.yaml`) | — |
 | JSN-SR04T | all | not yet | — |
 | Adafruit BNO085 | noise density, rates | not yet (sim: 100 Hz, Gazebo default noise) | — |
 | SparkFun ZED-F9P | all | not yet (modelled later; not used in v1) | — |

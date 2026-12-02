@@ -1,114 +1,116 @@
 # Single source of truth for the cart.
-# The Gazebo model, the drawings and (later) the build123d CAD are all generated from this file.
+# The Gazebo model, the CAD and the placement check are all generated from this file.
 # Units: metres, kilograms, radians, seconds, newton-metres, unless a key name says otherwise.
 #
-# STATUS: v0.2 proposal. No team chassis CAD exists yet, so every geometry number below is a first
-# guess for Adrian to correct. Change numbers here, never in generated files.
-# v0.2 (2026-12-01): body split into tray / upper body / lid to match the styled CAD in cad/;
-# sensors placed in the shell (LiDAR in a front notch, camera in the visor); arm_y narrowed.
+# FRAME: base_link is x forward, y left, z up, with its origin ON THE GROUND UNDER THE MIDDLE OF THE DRIVE AXLE.
+# That is the point the cart turns about, so sensor poses are measured from there.
+#
+# STATUS: v0.3 proposal (decision D-013, 2026-12-02): the bare-bones cart. Two driven wheels in front, two
+# swivel casters behind, an open extrusion frame, a bucket on top. No part is bought and no real chassis CAD
+# exists, so every geometry number is a first guess for Adrian to correct (he approves kinematics and mass).
+# Why these numbers: docs/design-v2.md and docs/reports/2026-12-02-base-sizing (simulation only).
+# v0.2 (the six-wheel rocker-bogie in a shell) is in git history; D-013 replaced it.
 
 meta:
   name: cart
-  version: 0.2.0
+  version: 0.3.0
 
 envelope:            # outer limits the whole cart must fit inside
   length: 0.680
   width: 0.560
-  height: 0.550
+  height: 0.875      # the GPS mast; the bucket rim is at 0.635
 
 mass_budget:
-  all_up_max: 30.0   # cart without payload
+  all_up_max: 22.0   # cart without payload
   payload_max: 5.0
 
-wheel:
-  radius: 0.075      # 150 mm wheel
-  width: 0.050
-  mass: 0.50         # wheel + hub, per wheel
+wheel:               # the two driven wheels: 200 mm (8 in) pneumatic, part not chosen (RG-D1)
+  radius: 0.100
+  width: 0.060
+  mass: 1.00         # wheel + hub, per wheel; typical, not weighed
   friction: 0.9      # rubber on dry concrete, estimate
 
+caster:              # two swivel casters, 150 mm (6 in), part not chosen. 125 mm ones fail the 30 mm lip test
+  pin_x: -0.390      # the vertical swivel pin, behind the drive axle
+  pin_y: 0.155       # left pin; the right one is mirrored
+  radius: 0.075
+  width: 0.030
+  trail: 0.040       # the wheel sits this far behind its pin when driving forward
+  wheel_mass: 0.40
+  fork_mass: 0.30
+  friction: 0.9
+
 drivetrain:
+  layout: diff_caster          # two driven wheels on one axle at x = 0, casters behind
   track_width: 0.480           # left wheel centre to right wheel centre
-  wheel_x:                     # axle positions along the cart, +x is forward
-    front: 0.250
-    middle: 0.000
-    rear: -0.250
-  motor:                       # Pololu 37D 24 V 50:1, item 4693
-    mass: 0.235
-    stall_torque: 2.26         # 23 kg.cm
-    continuous_torque: 0.56    # 25 % of stall, Pololu's continuous-load guidance
-    no_load_rpm: 200
-    sim_torque_limit: 1.13     # default cap in sim: half of stall (the peak-power point)
-  max_speed: 1.5
-  service_speed: 1.0
+  motor:                       # goBILDA 5203 Yellow Jacket 71.2:1, 5203-2402-0071, 12 V (gobilda.com)
+    mass: 0.45                 # typical, not weighed
+    stall_torque: 9.18         # 93.6 kg.cm
+    continuous_torque: 2.29    # 25 % of stall: Pololu's rule of thumb, goBILDA publishes none
+    no_load_rpm: 84
+    sim_torque_limit: 4.59     # default cap in sim: half of stall (the peak-power point)
+  max_speed: 0.85              # 84 rpm on a 200 mm wheel is 0.88 m/s with no load
+  service_speed: 0.80
   max_accel: 1.0
+  # Braking limit for a safety stop. With the driven wheels in front and nothing ahead of them the cart can
+  # tip forward: tools/gen_model.py refuses the params if the static tip limit is under 1.5 x this number,
+  # and tests/brake_tip_test.py brakes the simulated cart on the flat and down a 1:12 ramp.
+  # Whether the real motors and the RoboClaw brake this hard is NOT tested: Ian, Hunter.
+  max_decel: 2.5
 
-suspension:
-  # Rocker carries the front wheel and the bogie pivot. Bogie carries the middle and rear wheels.
-  # Pivot placement gives equal static load on all six wheels when the centre of mass is at x = 0.
-  rocker_pivot: {x: 0.000, z: 0.250}
-  bogie_pivot: {x: -0.125, z: 0.150}
-  arm_y: 0.198                 # lateral centre of the rocker and bogie arms (arms are 16 mm thick)
-  rocker_mass: 0.80            # per side, arm only
-  bogie_mass: 0.60             # per side, arm only
-  # Stops limited by the inboard motors: past these, a motor hits the tray (cad/checks.json,
-  # 2026-12-01). The sim used about 3 deg rocker / 6 deg bogie on 35 mm lips. Adrian: raise or
-  # notch the tray, or move the motors, to allow more travel. See log/DECISIONS.md D-005.
-  rocker_limit_deg: 10
-  bogie_limit_deg: 15
-  joint_damping: 0.3
-  differential:
-    # coupler: stiff spring-damper on (left + right rocker angle), cart_gazebo/plugins/rocker_differential.py.
-    #          Works with DART, the default engine. Chosen after the Dec 1 spike (docs/spikes/).
-    # mimic:   exact constraint, but DART refuses it and Bullet stalls at a 40 mm bump.
-    # none:    no differential; the body pitches freely. Control case only.
-    type: coupler
-    stiffness: 3000.0          # N.m/rad
-    damping: 20.0              # N.m.s/rad
-    multiplier: -1.0           # used by type: mimic
+body:                          # frame + deck + battery + electronics + bucket + mast, one rigid body
+  frame: {x_min: -0.470, x_max: 0.130, y: 0.400, z_min: 0.185, z_max: 0.385}   # 2020 extrusion: lower rails, uprights, top rails
+  deck_z: 0.208                # top of the 3 mm deck plate on the lower rails
+  uprights_x: [-0.460, -0.030] # the front pair stands behind the sensor shelf so the LiDAR sees past it
+  bucket: {x_min: -0.450, x_max: -0.050, y: 0.300, z_min: 0.385, z_max: 0.635}  # cargo, strapped on the top rails
+  mast: {x: -0.460, y: 0.0, z_max: 0.825}   # rear post: GPS antenna on top, E-stop button below it
+  com: [-0.160, 0.0, 0.275]    # from the part masses in tools/base_sizing.py and the layout in params/components.yaml
+  mass: 15.5                   # everything except the wheels and casters: estimate, mostly typical weights
 
-body:                          # frame + battery + electronics + shell, lumped as one rigid body
-  tray:  {x: 0.600, y: 0.360, z_min: 0.180, z_max: 0.300}   # black lower body: battery, Jetson, RoboClaw
-  upper: {x: 0.600, y: 0.430, z_min: 0.300, z_max: 0.490}   # grey band + black visor/rim around the cargo tub
-  lid:   {x: 0.620, y: 0.444, z_max: 0.550}                 # white lid, hinged at the rear
-  com_z: 0.270                 # battery sits low in the tray
-  mass: 22.79                  # chosen so the cart totals 30.0 kg with the 20 Ah battery
+footprint:                     # the rectangle the safety monitor and the scoring treat as "the cart"
+  x_min: -0.505                # rear edge of a trailing caster wheel
+  x_max: 0.130                 # frame front
+  half_width: 0.270            # outside of the tyres
 
 cargo:
-  # Removable PP/HDPE tub. 300 mm deep does not fit above the electronics tray at this ground
-  # clearance, so the tub is 190 mm plus ~40 mm under the domed lid: about 31 L. See goal RG-A2.
-  size: {x: 0.400, y: 0.340, z: 0.230}
+  size: {x: 0.400, y: 0.300, z: 0.250}      # the bucket: about 30 L
 
 sensors:
-  imu:                         # Adafruit BNO085
-    pose: [0.0, 0.0, 0.300, 0.0, 0.0, 0.0]
+  imu:                         # Adafruit BNO085, on the deck near the axle
+    pose: [-0.060, 0.0, 0.215, 0.0, 0.0, 0.0]
     rate: 100
-  lidar:                       # Slamtec RPLIDAR C1, in a notch at the front of the tray
-    pose: [0.275, 0.0, 0.225, 0.0, 0.0, 0.0]
-    fov_deg: 240               # the body blocks the rear 120 degrees
+  lidar:                       # Slamtec RPLIDAR C1 on the sensor shelf at the front of the deck, low so it sees legs, benches and bollards
+    pose: [0.090, 0.0, 0.260, 0.0, 0.0, 0.0]
+    fov_deg: 230               # the front uprights, the battery and the bucket block the rear 130 degrees
     rate: 10
-    samples: 333               # 0.72 deg angular resolution over 240 deg
+    samples: 319               # 0.72 deg angular resolution over 230 deg
     size: [0.0556, 0.0556, 0.0413]   # Slamtec C1 spec page
     range_min: 0.05
     range_max: 12.0
     noise_std: 0.01            # placeholder: datasheet gives +/-30 mm accuracy
-  camera:                      # Luxonis OAK-D Lite behind the front visor, colour camera only for now
-    pose: [0.312, 0.0, 0.440, 0.0, 0.0, 0.0]
+  camera:                      # Luxonis OAK-D Lite on the front top rail, colour camera only for now
+    pose: [0.000, 0.0, 0.445, 0.0, 0.0, 0.0]
     rate: 15
     width: 640
     height: 360
     hfov_deg: 69               # placeholder until the datasheet pass
     size: [0.091, 0.028, 0.0175]     # OAK-D Lite 91 x 28 x 17.5 mm, 75 mm stereo baseline (Luxonis DM9095 page)
-  tof:                         # Benewake TF-Luna x2, front corners, pitched 30 deg down for drop-offs
+  tof:                         # Pololu VL53L1X x2 (ST VL53L1X), on the front rail of the frame, for curbs and drop-offs
+    # Each sensor is read as TWO zones (its region of interest moved 6 deg down and 6 deg up): two ground
+    # points, so the slope ahead, so a legal 1:12 ramp can be told from a drop. Pose and zones chosen with
+    # tools/placement_eval.py (docs/reports/2026-12-02-placement, issue #16, D-011).
+    part: vl53l1x
     poses:
-      - [0.292, 0.150, 0.200, 0.0, 0.5236, 0.0]
-      - [0.292, -0.150, 0.200, 0.0, 0.5236, 0.0]
-    size: [0.035, 0.02125, 0.0125]   # TF-Luna datasheet A05
-  ultrasonic:                  # JSN-SR04T x6: two front, two rear, one each side
-    poses:
-      - [0.300, 0.090, 0.255, 0.0, 0.0, 0.0]
-      - [0.300, -0.090, 0.255, 0.0, 0.0, 0.0]
-      - [-0.300, 0.090, 0.255, 0.0, 0.0, 3.1416]
-      - [-0.300, -0.090, 0.255, 0.0, 0.0, 3.1416]
-      - [0.000, 0.180, 0.255, 0.0, 0.0, 1.5708]
-      - [0.000, -0.180, 0.255, 0.0, 0.0, -1.5708]
-    probe_diameter: 0.022      # placeholder until the datasheet pass
+      - [0.122, 0.150, 0.250, 0.0, 0.4887, 0.0]     # pitch 28 deg down; 0.008 m behind the frame front
+      - [0.122, -0.150, 0.250, 0.0, 0.4887, 0.0]
+    fov_deg: 27                # typical full field of view (st.com)
+    zone_fov_deg: 15           # smallest region of interest, 4 x 4 SPADs
+    zone_offset_deg: 6
+    rays: 19                   # sim only: rays across the 27 deg, in the vertical plane
+    rate: 25                   # two zones from a 50 Hz sensor
+    range_min: 0.04
+    range_max: 1.3             # short-distance mode, the one that keeps its range in sunlight
+    noise_std: 0.005           # assumption for short range; not measured by us
+    size: [0.0127, 0.0178, 0.0022]   # Pololu carrier 0.5 x 0.7 in
+  gnss:                        # SparkFun ZED-F9P: antenna on a 100 mm plate on top of the rear mast
+    antenna_pose: [-0.460, 0.0, 0.825, 0.0, 0.0, 0.0]

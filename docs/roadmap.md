@@ -1,0 +1,76 @@
+# Roadmap: from simulation to a cart that drives the route
+
+Written 2026-12-02. **The live copy is the GitHub issue [pnw-delivery-robot/campus-delivery-robot#18](https://github.com/pnw-delivery-robot/campus-delivery-robot/issues/18)**: tick boxes there.
+This file is the same list for people reading the repo; it is refreshed when a gate changes.
+
+> **2026-12-02, decision D-013:** the cart is now two driven wheels and two casters on an open frame, with the
+> RoboClaw on USB and no Teensy, shell, lid lock, LTE, ultrasonics or security hardware. Lines below that
+> mention the Teensy, the shell or the security computer in the team lists are out of date:
+> `docs/design-v2.md` has the current design and each team's first steps. The gates below are updated.
+
+| Team | Their list |
+| --- | --- |
+| Mechanical | [pnw-delivery-robot/campus-delivery-robot#19](https://github.com/pnw-delivery-robot/campus-delivery-robot/issues/19) |
+| Mechatronics | [pnw-delivery-robot/firmware#1](https://github.com/pnw-delivery-robot/firmware/issues/1) |
+| Electrical | [pnw-delivery-robot/firmware#2](https://github.com/pnw-delivery-robot/firmware/issues/2) |
+| Perception | [pnw-delivery-robot/perception#1](https://github.com/pnw-delivery-robot/perception/issues/1) |
+| Routing | [pnw-delivery-robot/rerouting#1](https://github.com/pnw-delivery-robot/rerouting/issues/1) |
+| Comms | [pnw-delivery-robot/campus-delivery-robot#20](https://github.com/pnw-delivery-robot/campus-delivery-robot/issues/20) |
+
+## Gates (proposed months; change them here when they move)
+
+### Gate 0: it works in simulation — done, December
+- [x] Cart and sensors in Gazebo with ROS 2 (rebuilt for the two-wheel cart on 2026-12-02)
+- [x] Campus world with roads, curbs, ramps, trees and people
+- [x] Perception MVP drives SULB to Calumet Hall without hitting anyone and stops before curbs
+- [x] Manual driving by gamepad or keyboard over autonomy (simulation; faked gamepad)
+- [ ] PRs #15, #17, #21 and the cart v2 model PR reviewed and merged
+
+### Gate 1: every part chosen — end of December
+- [x] Steering decision (#12): two driven wheels and casters, D-013 (owners still to confirm)
+- [ ] Battery product named (#13)
+- [ ] Wheel and hub named (#6)
+- [ ] Frame layout reviewed by Adrian (concept in `cad/`, D-013 and D-014)
+- [ ] Motor, wheel, caster and bearing named (firmware#1)
+- [ ] Each team has confirmed its lines in plan v2 of the buying order (D-013)
+- [ ] Route surveyed on foot (#14)
+
+### Gate 2: parts ordered and working on a bench — January
+- [ ] Plan v2 of `docs/budget-plan-2026-12.md` ordered
+- [ ] One motor turning from the RoboClaw over USB from a laptop; the cable-pull stop test done
+- [ ] Battery, fuse, converters and E-stop working on a bench
+- [ ] Jetson running the perception nodes; VL53L1X two-zone test done through the USB-to-I2C bridge
+- [ ] GPS fix with corrections logged along the route
+
+### Gate 3: it rolls — February
+- [ ] Frame built, two driven wheels and two casters on
+- [ ] Drives by gamepad on flat ground (`control.launch.py`); E-stop cuts motor power
+- [ ] Real speed, braking and turning measured and written into `params/cart.yaml`
+
+### Gate 4: it sees — March
+- [ ] Sensors mounted; real poses in `params/cart.yaml`
+- [ ] Route recorded by joystick; map built; localisation holds over the route
+- [ ] Curbs and people detected on the real route, supervised
+
+### Gate 5: it drives the route — April
+- [ ] SULB to Calumet Hall autonomously, with a person walking beside it and a hand on the stop
+- [ ] Rerouting takes the second path when an edge is made slow
+- [ ] Ten runs in a row without a touch
+
+### Gate 6: it is proven — May
+- [ ] The proposal's perception numbers on real data, with baselines
+- [ ] Rerouting results for senior design
+- [ ] Demo, reports, papers
+
+## For the team lead, every week
+- [ ] Which gate are we at, and which box moved since last week?
+- [ ] Who is blocked, and by whom? (each team list ends with "you block / you are blocked by")
+- [ ] Any decision waiting on a person? (`log/BLOCKERS.md`, issues labelled `needs-human`)
+- [ ] One update to the advisors from the `status` skill
+
+## Open risks
+- Lips on the real route are unmeasured; in simulation a 30 mm lip met slowly stops the cart (#14).
+- Nothing looks behind the cart; an open frame keeps no rain off.
+- Curb sensing by two-zone VL53L1X and braking at 2.5 m/s² exist only in simulation.
+- Without a shell the electronics are in the weather.
+- The budget sheet adds up to $5,123 against a ceiling of about $4,000; the buying order fits, the sheet does not.

@@ -12,7 +12,7 @@ from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
-from std_msgs.msg import Bool, String
+from std_msgs.msg import Bool, Float32, String
 
 from cart_perception import core
 
@@ -35,6 +35,8 @@ class SafetyMonitor(Node):
         self.status_pub = self.create_publisher(String, "/perception/safety", 10)
         self.create_subscription(Odometry, "/odom", lambda m: setattr(self, "v", m.twist.twist.linear.x), 20)
         self.create_subscription(Bool, "/perception/drop_ahead", lambda m: setattr(self, "drop", m.data), 10)
+        self.curb_limit = 99.0
+        self.create_subscription(Float32, "/perception/curb_speed_limit", lambda m: setattr(self, "curb_limit", m.data), 10)
         self.create_subscription(LaserScan, "/scan", self._scan, qos_profile_sensor_data)
         self.create_subscription(Twist, "/cmd_vel_in", self._cmd, 10)
 
@@ -66,7 +68,7 @@ class SafetyMonitor(Node):
         if cmd.linear.x <= 0:
             out.linear.x = cmd.linear.x  # reversing is the planner's call
         elif not blocked:
-            out.linear.x = cmd.linear.x * scale
+            out.linear.x = min(cmd.linear.x * scale, self.curb_limit)   # walking pace on ramps and near edges
         self.cmd_pub.publish(out)
         self.stop_pub.publish(Bool(data=blocked))
         reason = "drop-off" if self.drop else ("obstacle" if blocked else ("slow" if scale < 1 else "clear"))

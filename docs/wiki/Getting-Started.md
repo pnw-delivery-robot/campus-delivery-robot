@@ -21,8 +21,24 @@ bash tests/ros_smoke.sh                      # should end with all OK
 Works as above. Add `gui:=true` to `ros2 launch cart_bringup sim.launch.py` for the Gazebo window.
 
 ## macOS (Apple silicon)
-RoboStack has osx-arm64 builds. Gazebo's GUI on macOS needs the server and GUI in separate processes;
-start headless and watch with Foxglove (below). Not verified yet.
+Not run on a Mac yet. The environment solves for osx-arm64 (checked 2026-12-02: same versions as Linux,
+needs macOS 14 or newer). No Docker needed. In zsh, with Anaconda or Miniconda already installed:
+
+```zsh
+mkdir -p ~/Desktop/repos && cd ~/Desktop/repos
+git clone https://github.com/pnw-delivery-robot/campus-delivery-robot.git && cd campus-delivery-robot
+git checkout feat/components-and-street-survey     # until PRs #15 and #17 are merged
+conda env create -f environment.yml                # 10-20 min, about 880 MB
+conda activate cart-sim
+export COLCON_LOG_PATH=build/colcon_log
+colcon build && source install/setup.zsh           # zsh: setup.zsh, not setup.bash
+ros2 launch cart_bringup campus.launch.py gui:=true follow_route:=false
+```
+
+Then, in a second terminal (`conda activate cart-sim`, `cd` to the repo, `source install/setup.zsh`):
+`python tools/wasd_teleop.py` and drive with W A S D. The launch file starts Gazebo's simulation and its
+window as two processes on macOS, because Gazebo cannot run both in one there.
+If the window does not open, run headless and watch with Foxglove (below). Post what happened in an issue.
 
 ## Windows
 Use **WSL2 with Ubuntu 24.04** and follow the Linux steps (WSLg shows the Gazebo window). Native win-64

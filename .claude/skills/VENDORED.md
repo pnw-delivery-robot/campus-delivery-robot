@@ -24,6 +24,8 @@ skills were copied from public repos at a pinned commit, with their licence file
 | `dev-env-doctor` | an environment won't build or run on someone's machine |
 | `sim-robustness` | domain randomization batches, the turning test, the campus route drive |
 | `campus-replica` | making the Gazebo campus match the real PNW Hammond campus (sources, tracing, rules) |
+| `street-view-survey` | checking curbs, ramps and crossings in Google Maps / Street View and recording what was seen (look, don't take) |
+| `component-placement` | deciding and checking where the bought parts go: fields of view, blind zones, ramps vs curbs, heat, cables |
 
 ## Vendored skills
 
@@ -34,12 +36,24 @@ skills were copied from public repos at a pinned commit, with their licence file
 | `gazebo`, `navigation`, `foxglove`, `rviz2`, `testing` | [robium-ai/robium](https://github.com/robium-ai/robium) | `ce944953` | MIT (robium) |
 | `robot-perception`, `robotics-security`, `docker-ros2-development`, `robot-bringup` | [arpitg1304/robotics-agent-skills](https://github.com/arpitg1304/robotics-agent-skills) | `8a39029a` | Apache-2.0 |
 | `skill-creator` | [anthropics/skills](https://github.com/anthropics/skills) | `e4bb5d96` | Apache-2.0 |
+| `find-skills` | [vercel-labs/skills](https://github.com/vercel-labs/skills) | `43423acd` | MIT (Vercel, Inc.) |
 
 ### Local patches
 
 - `gazebo/SKILL.md`, `navigation/SKILL.md`: one line each, marked `[campus-delivery-robot patch]`,
   pointing to this repo's `sim-run`, `add-world` and `routing-interface` skills instead of robium's
   own project layout. Keep the marker so a re-vendor can find them.
+
+### How `find-skills` is used here
+
+It searches the public skills index with `npx skills find <words>`. Two house rules on top of its text:
+(1) never install what it finds with `-g -y`: a skill that looks useful is read first, its licence checked
+(MIT / Apache-2.0 only), then copied here at a pinned commit and listed in the table above; (2) the cloud
+workspace cannot reach `skills.sh` (every search returns "No skills found", even for "react"), so run the
+search on your own machine or use a web search. Searched 2026-12-02 for sensor placement, street-level
+survey and curb/accessibility skills: nothing better than what is already vendored (`robot-perception`
+covers sensor choice and calibration, not placement), so `street-view-survey` and `component-placement`
+were written here.
 
 ### Left out on purpose
 

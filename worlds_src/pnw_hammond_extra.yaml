@@ -87,7 +87,24 @@ ground:
   warning_strip_depth_m: 0.61
   warning_strip_source: >-
     detectable warning surface 24 in minimum in the direction of travel, full ramp width (PennDOT Pedestrian
-    Facilities Pocket Guide; Alaska DOT quick ADA standards). Colour is a guess (dark red); visual only.
+    Facilities Pocket Guide; Alaska DOT quick ADA standards). Colour: brick red, seen at two ramps on Woodmar
+    Ave in 2024 street-level imagery (pnw_hammond_street_survey.yaml, sv-003 and sv-004). Visual only.
+  # US rules the ground model is checked against (2026-12-02). None of these is a measurement of this campus.
+  standards:
+    curb_types: >-
+      AASHTO Green Book as summarised by TxDOT Roadway Design Manual 4.10.12: vertical curbs are 6 in or
+      higher, mountable (sloping) curbs are lower than 6 in, 4 in or less where vehicles must cross them.
+      Iowa DOT and Seattle use a 6 in standard curb. So 0.15 m is the low end of a vertical curb, and a
+      campus parking-lot edge can legitimately be a 4 in mountable curb or flush.
+    changes_in_level: >-
+      ADA 303 and PROWAG R302.6.2: up to 1/4 in (6.4 mm) may be vertical; 1/4 to 1/2 in (13 mm) must be
+      bevelled no steeper than 1:2; anything over 1/2 in must be a ramp of 1:12 or flatter. On a compliant
+      walkway the cart should therefore never meet a lip over 13 mm; the 30 mm lip test has a margin of 2.3.
+    walkway_width: "PROWAG R302.2: 48 in (1.22 m) continuous clear width; the cart is 0.53 m wide."
+    cross_slope: "ADA 405.3 / PROWAG R302.5.1: 1:48 (2.1 %) maximum. Not modelled: both levels are flat."
+    ramp_edges: >-
+      INDOT E 604-SWCR: return curbs beside a ramp are at least 3 in high. A ramp's sides are a drop unless
+      flared; the model uses return curbs (vertical sides).
   tree_source: >-
     positions, heights and crown widths from the 2018 lidar; trunk thickness and lowest-branch height are
     rules of thumb in tools/campus_ground.py (tree_shape). Trees since planted or removed are wrong.

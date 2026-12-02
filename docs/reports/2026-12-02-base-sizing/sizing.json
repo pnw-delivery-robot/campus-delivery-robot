@@ -1,0 +1,1298 @@
+{
+ "assumptions": {
+  "ramp": "1:12",
+  "long_slope": 0.03,
+  "c_rr": 0.025,
+  "c_rr_caster": 0.04,
+  "grip_for_turning": 0.7,
+  "patch_radius_m": 0.015,
+  "continuous_fraction": 0.25,
+  "short_fraction": 0.5,
+  "payload_kg": 5.0
+ },
+ "mass_estimate_kg": {
+  "2020 extrusion, about 5.8 m at 0.5 kg/m (typical)": 2.9,
+  "brackets, T-nuts, fasteners (typical)": 0.8,
+  "deck plate, 3 mm aluminium 0.60 x 0.40 m": 1.9,
+  "battery (params/components.yaml, 20 Ah estimate)": 5.5,
+  "2 gearmotors (typical 0.5 kg each)": 1.0,
+  "2 drive wheels, 200 mm pneumatic (typical 1.0 kg each)": 2.0,
+  "2 swivel casters, 125 mm (typical 0.7 kg each)": 1.4,
+  "Jetson, RoboClaw, LiDAR, camera, GPS, converters, fuse, contactor (params/components.yaml)": 1.3,
+  "wiring": 0.8,
+  "bucket / tote": 1.0,
+  "sensor mast": 0.3
+ },
+ "empty_mass_kg": 18.9,
+ "loaded_mass_kg": 23.9,
+ "motors": {
+  "pololu_37d_24v_50": {
+   "name": "Pololu 37D 24 V 50:1 (item 4693)",
+   "volts": 24,
+   "no_load_rpm": 200,
+   "stall_nm": 2.26,
+   "stall_a": 3.0,
+   "usd": 56.07,
+   "source": "params/cart.yaml (Pololu item 4693); price = the budget sheet's"
+  },
+  "pololu_37d_24v_100": {
+   "name": "Pololu 37D 24 V 100:1 (item 4695)",
+   "volts": 24,
+   "no_load_rpm": 100,
+   "stall_nm": 3.8245935,
+   "stall_a": 3.0,
+   "usd": 56.07,
+   "source": "pololu.com/product/4695/specs: 100 rpm, 39 kg.cm, max 8 W; $56.07 at 5+"
+  },
+  "gobilda_5203_51": {
+   "name": "goBILDA 5203 Yellow Jacket 50.9:1 (5203-2402-0051)",
+   "volts": 12,
+   "no_load_rpm": 117,
+   "stall_nm": 6.7077486,
+   "stall_a": 9.2,
+   "usd": 54.99,
+   "source": "gobilda.com Yellow Jacket list and servocity.com spec table: 12 V, 117 rpm, 68.4 kg.cm, 9.2 A stall"
+  },
+  "gobilda_5203_71": {
+   "name": "goBILDA 5203 Yellow Jacket 71.2:1 (5203-2402-0071)",
+   "volts": 12,
+   "no_load_rpm": 84,
+   "stall_nm": 9.1790244,
+   "stall_a": 9.2,
+   "usd": 54.99,
+   "source": "gobilda.com Yellow Jacket list: 84 rpm, 93.6 kg.cm"
+  }
+ },
+ "candidates": {
+  "skid4": {
+   "label": "4 driven wheels, skid steer (the six-wheel cart without its middle wheels)",
+   "layout": "skid",
+   "wheel_radius": 0.075,
+   "track": 0.48,
+   "wheelbase": 0.5,
+   "n_driven": 4,
+   "com_x": 0.0,
+   "motors": [
+    "pololu_37d_24v_50"
+   ]
+  },
+  "skid4_short": {
+   "label": "4 driven wheels, skid steer, short wheelbase, 200 mm wheels, stronger motors",
+   "layout": "skid",
+   "wheel_radius": 0.1,
+   "track": 0.48,
+   "wheelbase": 0.3,
+   "n_driven": 4,
+   "com_x": 0.0,
+   "motors": [
+    "gobilda_5203_51",
+    "gobilda_5203_71"
+   ]
+  },
+  "diff_front": {
+   "label": "2 driven wheels in front, 2 swivel casters behind",
+   "layout": "diff",
+   "wheel_radius": 0.1,
+   "track": 0.48,
+   "drive_x": 0.17,
+   "caster_x": -0.22,
+   "caster_y": 0.17,
+   "caster_radius": 0.0625,
+   "caster_trail": 0.04,
+   "n_driven": 2,
+   "com_x": 0.03,
+   "motors": [
+    "pololu_37d_24v_50",
+    "pololu_37d_24v_100",
+    "gobilda_5203_51",
+    "gobilda_5203_71"
+   ]
+  },
+  "diff_rear": {
+   "label": "2 driven wheels behind, 2 swivel casters in front (power-wheelchair layout)",
+   "layout": "diff",
+   "wheel_radius": 0.1,
+   "track": 0.48,
+   "drive_x": -0.17,
+   "caster_x": 0.22,
+   "caster_y": 0.17,
+   "caster_radius": 0.0625,
+   "caster_trail": 0.04,
+   "n_driven": 2,
+   "com_x": -0.03,
+   "motors": [
+    "gobilda_5203_71"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "base": "skid4",
+   "mass_kg": 25.0,
+   "mass_case": "design (estimate + payload, rounded up)",
+   "motor": "pololu_37d_24v_50",
+   "needs": {
+    "force_n": {
+     "flat": 6.1,
+     "long_slope_3pct": 13.5,
+     "ramp_1in12": 26.5,
+     "ramp_restart": 34.0
+    },
+    "torque_nm": {
+     "flat": 0.11,
+     "long_slope_3pct": 0.25,
+     "ramp_1in12": 0.5,
+     "ramp_restart": 0.64,
+     "turn_in_place": 3.35,
+     "lip_13mm_from_rest": 2.59,
+     "lip_20mm_from_rest": 3.13,
+     "lip_30mm_from_rest": 3.68
+    },
+    "turn_moment_nm": 42.9,
+    "drive_weight_share": 1.0
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.05,
+     "speed_m_s": 1.49,
+     "power_w": 2.2,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.11,
+     "speed_m_s": 1.4,
+     "power_w": 4.7,
+     "verdict": "ok"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.22,
+     "speed_m_s": 1.22,
+     "power_w": 8.2,
+     "verdict": "ok"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.28,
+     "speed_m_s": 1.13,
+     "power_w": 9.6,
+     "verdict": "short bursts only"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 1.48,
+     "speed_m_s": 0.0,
+     "power_w": 0.0,
+     "verdict": "no"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 1.15,
+     "verdict": "no"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 1.38,
+     "verdict": "no"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 1.63,
+     "verdict": "no"
+    }
+   },
+   "no_load_speed_m_s": 1.57,
+   "continuous_torque_nm": 0.56,
+   "peak_power_w": 11.8
+  },
+  {
+   "base": "skid4",
+   "mass_kg": 30.0,
+   "mass_case": "old limit (30 kg cart, the six-wheel budget)",
+   "motor": "pololu_37d_24v_50",
+   "needs": {
+    "force_n": {
+     "flat": 7.4,
+     "long_slope_3pct": 16.2,
+     "ramp_1in12": 31.8,
+     "ramp_restart": 40.8
+    },
+    "torque_nm": {
+     "flat": 0.14,
+     "long_slope_3pct": 0.3,
+     "ramp_1in12": 0.6,
+     "ramp_restart": 0.76,
+     "turn_in_place": 4.02,
+     "lip_13mm_from_rest": 3.11,
+     "lip_20mm_from_rest": 3.75,
+     "lip_30mm_from_rest": 4.41
+    },
+    "turn_moment_nm": 51.5,
+    "drive_weight_share": 1.0
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.06,
+     "speed_m_s": 1.47,
+     "power_w": 2.8,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.13,
+     "speed_m_s": 1.36,
+     "power_w": 5.4,
+     "verdict": "ok"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.27,
+     "speed_m_s": 1.15,
+     "power_w": 9.2,
+     "verdict": "short bursts only"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.34,
+     "speed_m_s": 1.04,
+     "power_w": 10.6,
+     "verdict": "short bursts only"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 1.78,
+     "speed_m_s": 0.0,
+     "power_w": 0.0,
+     "verdict": "no"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 1.38,
+     "verdict": "no"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 1.66,
+     "verdict": "no"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 1.95,
+     "verdict": "no"
+    }
+   },
+   "no_load_speed_m_s": 1.57,
+   "continuous_torque_nm": 0.56,
+   "peak_power_w": 11.8
+  },
+  {
+   "base": "skid4_short",
+   "mass_kg": 25.0,
+   "mass_case": "design (estimate + payload, rounded up)",
+   "motor": "gobilda_5203_51",
+   "needs": {
+    "force_n": {
+     "flat": 6.1,
+     "long_slope_3pct": 13.5,
+     "ramp_1in12": 26.5,
+     "ramp_restart": 34.0
+    },
+    "torque_nm": {
+     "flat": 0.15,
+     "long_slope_3pct": 0.34,
+     "ramp_1in12": 0.66,
+     "ramp_restart": 0.85,
+     "turn_in_place": 2.68,
+     "lip_13mm_from_rest": 3.02,
+     "lip_20mm_from_rest": 3.68,
+     "lip_30mm_from_rest": 4.38
+    },
+    "turn_moment_nm": 25.8,
+    "drive_weight_share": 1.0
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.02,
+     "speed_m_s": 1.2,
+     "power_w": 1.8,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.05,
+     "speed_m_s": 1.16,
+     "power_w": 4.0,
+     "verdict": "ok"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.1,
+     "speed_m_s": 1.1,
+     "power_w": 7.3,
+     "verdict": "ok"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.13,
+     "speed_m_s": 1.07,
+     "power_w": 9.1,
+     "verdict": "ok"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 0.4,
+     "speed_m_s": 0.74,
+     "power_w": 19.7,
+     "verdict": "short bursts only"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 0.45,
+     "verdict": "ok"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 0.55,
+     "verdict": "near stall"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 0.65,
+     "verdict": "near stall"
+    }
+   },
+   "no_load_speed_m_s": 1.23,
+   "continuous_torque_nm": 1.68,
+   "peak_power_w": 20.5
+  },
+  {
+   "base": "skid4_short",
+   "mass_kg": 25.0,
+   "mass_case": "design (estimate + payload, rounded up)",
+   "motor": "gobilda_5203_71",
+   "needs": {
+    "force_n": {
+     "flat": 6.1,
+     "long_slope_3pct": 13.5,
+     "ramp_1in12": 26.5,
+     "ramp_restart": 34.0
+    },
+    "torque_nm": {
+     "flat": 0.15,
+     "long_slope_3pct": 0.34,
+     "ramp_1in12": 0.66,
+     "ramp_restart": 0.85,
+     "turn_in_place": 2.68,
+     "lip_13mm_from_rest": 3.02,
+     "lip_20mm_from_rest": 3.68,
+     "lip_30mm_from_rest": 4.38
+    },
+    "turn_moment_nm": 25.8,
+    "drive_weight_share": 1.0
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.02,
+     "speed_m_s": 0.87,
+     "power_w": 1.3,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.04,
+     "speed_m_s": 0.85,
+     "power_w": 2.9,
+     "verdict": "ok"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.07,
+     "speed_m_s": 0.82,
+     "power_w": 5.4,
+     "verdict": "ok"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.09,
+     "speed_m_s": 0.8,
+     "power_w": 6.8,
+     "verdict": "ok"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 0.29,
+     "speed_m_s": 0.62,
+     "power_w": 16.7,
+     "verdict": "short bursts only"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 0.33,
+     "verdict": "ok"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 0.4,
+     "verdict": "ok"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 0.48,
+     "verdict": "ok"
+    }
+   },
+   "no_load_speed_m_s": 0.88,
+   "continuous_torque_nm": 2.29,
+   "peak_power_w": 20.2
+  },
+  {
+   "base": "skid4_short",
+   "mass_kg": 30.0,
+   "mass_case": "old limit (30 kg cart, the six-wheel budget)",
+   "motor": "gobilda_5203_51",
+   "needs": {
+    "force_n": {
+     "flat": 7.4,
+     "long_slope_3pct": 16.2,
+     "ramp_1in12": 31.8,
+     "ramp_restart": 40.8
+    },
+    "torque_nm": {
+     "flat": 0.18,
+     "long_slope_3pct": 0.4,
+     "ramp_1in12": 0.79,
+     "ramp_restart": 1.02,
+     "turn_in_place": 3.22,
+     "lip_13mm_from_rest": 3.63,
+     "lip_20mm_from_rest": 4.41,
+     "lip_30mm_from_rest": 5.25
+    },
+    "turn_moment_nm": 30.9,
+    "drive_weight_share": 1.0
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.03,
+     "speed_m_s": 1.19,
+     "power_w": 2.1,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.06,
+     "speed_m_s": 1.15,
+     "power_w": 4.6,
+     "verdict": "ok"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.12,
+     "speed_m_s": 1.08,
+     "power_w": 8.5,
+     "verdict": "ok"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.15,
+     "speed_m_s": 1.04,
+     "power_w": 10.6,
+     "verdict": "ok"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 0.48,
+     "speed_m_s": 0.64,
+     "power_w": 20.5,
+     "verdict": "short bursts only"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 0.54,
+     "verdict": "near stall"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 0.66,
+     "verdict": "near stall"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 0.78,
+     "verdict": "near stall"
+    }
+   },
+   "no_load_speed_m_s": 1.23,
+   "continuous_torque_nm": 1.68,
+   "peak_power_w": 20.5
+  },
+  {
+   "base": "skid4_short",
+   "mass_kg": 30.0,
+   "mass_case": "old limit (30 kg cart, the six-wheel budget)",
+   "motor": "gobilda_5203_71",
+   "needs": {
+    "force_n": {
+     "flat": 7.4,
+     "long_slope_3pct": 16.2,
+     "ramp_1in12": 31.8,
+     "ramp_restart": 40.8
+    },
+    "torque_nm": {
+     "flat": 0.18,
+     "long_slope_3pct": 0.4,
+     "ramp_1in12": 0.79,
+     "ramp_restart": 1.02,
+     "turn_in_place": 3.22,
+     "lip_13mm_from_rest": 3.63,
+     "lip_20mm_from_rest": 4.41,
+     "lip_30mm_from_rest": 5.25
+    },
+    "turn_moment_nm": 30.9,
+    "drive_weight_share": 1.0
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.02,
+     "speed_m_s": 0.86,
+     "power_w": 1.6,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.04,
+     "speed_m_s": 0.84,
+     "power_w": 3.4,
+     "verdict": "ok"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.09,
+     "speed_m_s": 0.8,
+     "power_w": 6.4,
+     "verdict": "ok"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.11,
+     "speed_m_s": 0.78,
+     "power_w": 8.0,
+     "verdict": "ok"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 0.35,
+     "speed_m_s": 0.57,
+     "power_w": 18.4,
+     "verdict": "short bursts only"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 0.4,
+     "verdict": "ok"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 0.48,
+     "verdict": "ok"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 0.57,
+     "verdict": "near stall"
+    }
+   },
+   "no_load_speed_m_s": 0.88,
+   "continuous_torque_nm": 2.29,
+   "peak_power_w": 20.2
+  },
+  {
+   "base": "diff_front",
+   "mass_kg": 25.0,
+   "mass_case": "design (estimate + payload, rounded up)",
+   "motor": "pololu_37d_24v_50",
+   "needs": {
+    "force_n": {
+     "flat": 6.1,
+     "long_slope_3pct": 13.5,
+     "ramp_1in12": 26.5,
+     "ramp_restart": 34.0
+    },
+    "torque_nm": {
+     "flat": 0.31,
+     "long_slope_3pct": 0.67,
+     "ramp_1in12": 1.32,
+     "ramp_restart": 1.7,
+     "turn_in_place": 0.63,
+     "lip_13mm_from_rest": 3.88,
+     "lip_20mm_from_rest": 4.72,
+     "lip_30mm_from_rest": 5.61
+    },
+    "turn_moment_nm": 3.0,
+    "drive_weight_share": 0.64
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.14,
+     "speed_m_s": 1.81,
+     "power_w": 5.6,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.3,
+     "speed_m_s": 1.47,
+     "power_w": 9.9,
+     "verdict": "short bursts only"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.58,
+     "speed_m_s": 0.87,
+     "power_w": 11.5,
+     "verdict": "no"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.75,
+     "speed_m_s": 0.52,
+     "power_w": 8.8,
+     "verdict": "no"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 0.28,
+     "speed_m_s": 1.51,
+     "power_w": 9.5,
+     "verdict": "short bursts only"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 1.72,
+     "verdict": "no"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 2.09,
+     "verdict": "no"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 2.48,
+     "verdict": "no"
+    }
+   },
+   "no_load_speed_m_s": 2.09,
+   "continuous_torque_nm": 0.56,
+   "peak_power_w": 11.8
+  },
+  {
+   "base": "diff_front",
+   "mass_kg": 25.0,
+   "mass_case": "design (estimate + payload, rounded up)",
+   "motor": "pololu_37d_24v_100",
+   "needs": {
+    "force_n": {
+     "flat": 6.1,
+     "long_slope_3pct": 13.5,
+     "ramp_1in12": 26.5,
+     "ramp_restart": 34.0
+    },
+    "torque_nm": {
+     "flat": 0.31,
+     "long_slope_3pct": 0.67,
+     "ramp_1in12": 1.32,
+     "ramp_restart": 1.7,
+     "turn_in_place": 0.63,
+     "lip_13mm_from_rest": 3.88,
+     "lip_20mm_from_rest": 4.72,
+     "lip_30mm_from_rest": 5.61
+    },
+    "turn_moment_nm": 3.0,
+    "drive_weight_share": 0.64
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.08,
+     "speed_m_s": 0.96,
+     "power_w": 3.0,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.18,
+     "speed_m_s": 0.86,
+     "power_w": 5.8,
+     "verdict": "ok"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.35,
+     "speed_m_s": 0.69,
+     "power_w": 9.1,
+     "verdict": "short bursts only"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.44,
+     "speed_m_s": 0.58,
+     "power_w": 9.9,
+     "verdict": "short bursts only"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 0.16,
+     "speed_m_s": 0.87,
+     "power_w": 5.5,
+     "verdict": "ok"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 1.01,
+     "verdict": "no"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 1.23,
+     "verdict": "no"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 1.47,
+     "verdict": "no"
+    }
+   },
+   "no_load_speed_m_s": 1.05,
+   "continuous_torque_nm": 0.96,
+   "peak_power_w": 10.0
+  },
+  {
+   "base": "diff_front",
+   "mass_kg": 25.0,
+   "mass_case": "design (estimate + payload, rounded up)",
+   "motor": "gobilda_5203_51",
+   "needs": {
+    "force_n": {
+     "flat": 6.1,
+     "long_slope_3pct": 13.5,
+     "ramp_1in12": 26.5,
+     "ramp_restart": 34.0
+    },
+    "torque_nm": {
+     "flat": 0.31,
+     "long_slope_3pct": 0.67,
+     "ramp_1in12": 1.32,
+     "ramp_restart": 1.7,
+     "turn_in_place": 0.63,
+     "lip_13mm_from_rest": 3.88,
+     "lip_20mm_from_rest": 4.72,
+     "lip_30mm_from_rest": 5.61
+    },
+    "turn_moment_nm": 3.0,
+    "drive_weight_share": 0.64
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.05,
+     "speed_m_s": 1.17,
+     "power_w": 3.6,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.1,
+     "speed_m_s": 1.1,
+     "power_w": 7.4,
+     "verdict": "ok"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.2,
+     "speed_m_s": 0.98,
+     "power_w": 13.0,
+     "verdict": "ok"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.25,
+     "speed_m_s": 0.91,
+     "power_w": 15.5,
+     "verdict": "short bursts only"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 0.09,
+     "speed_m_s": 1.11,
+     "power_w": 7.0,
+     "verdict": "ok"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 0.58,
+     "verdict": "near stall"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 0.7,
+     "verdict": "near stall"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 0.84,
+     "verdict": "near stall"
+    }
+   },
+   "no_load_speed_m_s": 1.23,
+   "continuous_torque_nm": 1.68,
+   "peak_power_w": 20.5
+  },
+  {
+   "base": "diff_front",
+   "mass_kg": 25.0,
+   "mass_case": "design (estimate + payload, rounded up)",
+   "motor": "gobilda_5203_71",
+   "needs": {
+    "force_n": {
+     "flat": 6.1,
+     "long_slope_3pct": 13.5,
+     "ramp_1in12": 26.5,
+     "ramp_restart": 34.0
+    },
+    "torque_nm": {
+     "flat": 0.31,
+     "long_slope_3pct": 0.67,
+     "ramp_1in12": 1.32,
+     "ramp_restart": 1.7,
+     "turn_in_place": 0.63,
+     "lip_13mm_from_rest": 3.88,
+     "lip_20mm_from_rest": 4.72,
+     "lip_30mm_from_rest": 5.61
+    },
+    "turn_moment_nm": 3.0,
+    "drive_weight_share": 0.64
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.03,
+     "speed_m_s": 0.85,
+     "power_w": 2.6,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.07,
+     "speed_m_s": 0.82,
+     "power_w": 5.5,
+     "verdict": "ok"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.14,
+     "speed_m_s": 0.75,
+     "power_w": 9.9,
+     "verdict": "ok"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.19,
+     "speed_m_s": 0.72,
+     "power_w": 12.2,
+     "verdict": "ok"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 0.07,
+     "speed_m_s": 0.82,
+     "power_w": 5.2,
+     "verdict": "ok"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 0.42,
+     "verdict": "ok"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 0.51,
+     "verdict": "near stall"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 0.61,
+     "verdict": "near stall"
+    }
+   },
+   "no_load_speed_m_s": 0.88,
+   "continuous_torque_nm": 2.29,
+   "peak_power_w": 20.2
+  },
+  {
+   "base": "diff_front",
+   "mass_kg": 30.0,
+   "mass_case": "old limit (30 kg cart, the six-wheel budget)",
+   "motor": "pololu_37d_24v_50",
+   "needs": {
+    "force_n": {
+     "flat": 7.4,
+     "long_slope_3pct": 16.2,
+     "ramp_1in12": 31.8,
+     "ramp_restart": 40.8
+    },
+    "torque_nm": {
+     "flat": 0.37,
+     "long_slope_3pct": 0.81,
+     "ramp_1in12": 1.59,
+     "ramp_restart": 2.04,
+     "turn_in_place": 0.76,
+     "lip_13mm_from_rest": 4.65,
+     "lip_20mm_from_rest": 5.66,
+     "lip_30mm_from_rest": 6.74
+    },
+    "turn_moment_nm": 3.6,
+    "drive_weight_share": 0.64
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.16,
+     "speed_m_s": 1.75,
+     "power_w": 6.5,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.36,
+     "speed_m_s": 1.34,
+     "power_w": 10.9,
+     "verdict": "short bursts only"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.7,
+     "speed_m_s": 0.62,
+     "power_w": 9.9,
+     "verdict": "no"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.9,
+     "speed_m_s": 0.2,
+     "power_w": 4.2,
+     "verdict": "no"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 0.34,
+     "speed_m_s": 1.39,
+     "power_w": 10.6,
+     "verdict": "short bursts only"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 2.06,
+     "verdict": "no"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 2.5,
+     "verdict": "no"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 2.98,
+     "verdict": "no"
+    }
+   },
+   "no_load_speed_m_s": 2.09,
+   "continuous_torque_nm": 0.56,
+   "peak_power_w": 11.8
+  },
+  {
+   "base": "diff_front",
+   "mass_kg": 30.0,
+   "mass_case": "old limit (30 kg cart, the six-wheel budget)",
+   "motor": "pololu_37d_24v_100",
+   "needs": {
+    "force_n": {
+     "flat": 7.4,
+     "long_slope_3pct": 16.2,
+     "ramp_1in12": 31.8,
+     "ramp_restart": 40.8
+    },
+    "torque_nm": {
+     "flat": 0.37,
+     "long_slope_3pct": 0.81,
+     "ramp_1in12": 1.59,
+     "ramp_restart": 2.04,
+     "turn_in_place": 0.76,
+     "lip_13mm_from_rest": 4.65,
+     "lip_20mm_from_rest": 5.66,
+     "lip_30mm_from_rest": 6.74
+    },
+    "turn_moment_nm": 3.6,
+    "drive_weight_share": 0.64
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.1,
+     "speed_m_s": 0.95,
+     "power_w": 3.5,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.21,
+     "speed_m_s": 0.83,
+     "power_w": 6.7,
+     "verdict": "ok"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.42,
+     "speed_m_s": 0.61,
+     "power_w": 9.7,
+     "verdict": "short bursts only"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.53,
+     "speed_m_s": 0.49,
+     "power_w": 10.0,
+     "verdict": "no"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 0.2,
+     "speed_m_s": 0.84,
+     "power_w": 6.4,
+     "verdict": "ok"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 1.22,
+     "verdict": "no"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 1.48,
+     "verdict": "no"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 1.76,
+     "verdict": "no"
+    }
+   },
+   "no_load_speed_m_s": 1.05,
+   "continuous_torque_nm": 0.96,
+   "peak_power_w": 10.0
+  },
+  {
+   "base": "diff_front",
+   "mass_kg": 30.0,
+   "mass_case": "old limit (30 kg cart, the six-wheel budget)",
+   "motor": "gobilda_5203_51",
+   "needs": {
+    "force_n": {
+     "flat": 7.4,
+     "long_slope_3pct": 16.2,
+     "ramp_1in12": 31.8,
+     "ramp_restart": 40.8
+    },
+    "torque_nm": {
+     "flat": 0.37,
+     "long_slope_3pct": 0.81,
+     "ramp_1in12": 1.59,
+     "ramp_restart": 2.04,
+     "turn_in_place": 0.76,
+     "lip_13mm_from_rest": 4.65,
+     "lip_20mm_from_rest": 5.66,
+     "lip_30mm_from_rest": 6.74
+    },
+    "turn_moment_nm": 3.6,
+    "drive_weight_share": 0.64
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.06,
+     "speed_m_s": 1.16,
+     "power_w": 4.3,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.12,
+     "speed_m_s": 1.08,
+     "power_w": 8.7,
+     "verdict": "ok"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.24,
+     "speed_m_s": 0.93,
+     "power_w": 14.9,
+     "verdict": "ok"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.3,
+     "speed_m_s": 0.85,
+     "power_w": 17.4,
+     "verdict": "short bursts only"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 0.11,
+     "speed_m_s": 1.09,
+     "power_w": 8.3,
+     "verdict": "ok"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 0.69,
+     "verdict": "near stall"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 0.84,
+     "verdict": "near stall"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 1.0,
+     "verdict": "no"
+    }
+   },
+   "no_load_speed_m_s": 1.23,
+   "continuous_torque_nm": 1.68,
+   "peak_power_w": 20.5
+  },
+  {
+   "base": "diff_front",
+   "mass_kg": 30.0,
+   "mass_case": "old limit (30 kg cart, the six-wheel budget)",
+   "motor": "gobilda_5203_71",
+   "needs": {
+    "force_n": {
+     "flat": 7.4,
+     "long_slope_3pct": 16.2,
+     "ramp_1in12": 31.8,
+     "ramp_restart": 40.8
+    },
+    "torque_nm": {
+     "flat": 0.37,
+     "long_slope_3pct": 0.81,
+     "ramp_1in12": 1.59,
+     "ramp_restart": 2.04,
+     "turn_in_place": 0.76,
+     "lip_13mm_from_rest": 4.65,
+     "lip_20mm_from_rest": 5.66,
+     "lip_30mm_from_rest": 6.74
+    },
+    "turn_moment_nm": 3.6,
+    "drive_weight_share": 0.64
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.04,
+     "speed_m_s": 0.84,
+     "power_w": 3.1,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.09,
+     "speed_m_s": 0.8,
+     "power_w": 6.5,
+     "verdict": "ok"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.17,
+     "speed_m_s": 0.73,
+     "power_w": 11.6,
+     "verdict": "ok"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.22,
+     "speed_m_s": 0.68,
+     "power_w": 14.0,
+     "verdict": "ok"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 0.08,
+     "speed_m_s": 0.81,
+     "power_w": 6.1,
+     "verdict": "ok"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 0.51,
+     "verdict": "near stall"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 0.62,
+     "verdict": "near stall"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 0.73,
+     "verdict": "near stall"
+    }
+   },
+   "no_load_speed_m_s": 0.88,
+   "continuous_torque_nm": 2.29,
+   "peak_power_w": 20.2
+  },
+  {
+   "base": "diff_rear",
+   "mass_kg": 25.0,
+   "mass_case": "design (estimate + payload, rounded up)",
+   "motor": "gobilda_5203_71",
+   "needs": {
+    "force_n": {
+     "flat": 6.1,
+     "long_slope_3pct": 13.5,
+     "ramp_1in12": 26.5,
+     "ramp_restart": 34.0
+    },
+    "torque_nm": {
+     "flat": 0.31,
+     "long_slope_3pct": 0.67,
+     "ramp_1in12": 1.32,
+     "ramp_restart": 1.7,
+     "turn_in_place": 0.63,
+     "lip_13mm_from_rest": 3.88,
+     "lip_20mm_from_rest": 4.72,
+     "lip_30mm_from_rest": 5.61
+    },
+    "turn_moment_nm": 3.0,
+    "drive_weight_share": 0.64
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.03,
+     "speed_m_s": 0.85,
+     "power_w": 2.6,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.07,
+     "speed_m_s": 0.82,
+     "power_w": 5.5,
+     "verdict": "ok"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.14,
+     "speed_m_s": 0.75,
+     "power_w": 9.9,
+     "verdict": "ok"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.19,
+     "speed_m_s": 0.72,
+     "power_w": 12.2,
+     "verdict": "ok"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 0.07,
+     "speed_m_s": 0.82,
+     "power_w": 5.2,
+     "verdict": "ok"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 0.42,
+     "verdict": "ok"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 0.51,
+     "verdict": "near stall"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 0.61,
+     "verdict": "near stall"
+    }
+   },
+   "no_load_speed_m_s": 0.88,
+   "continuous_torque_nm": 2.29,
+   "peak_power_w": 20.2
+  },
+  {
+   "base": "diff_rear",
+   "mass_kg": 30.0,
+   "mass_case": "old limit (30 kg cart, the six-wheel budget)",
+   "motor": "gobilda_5203_71",
+   "needs": {
+    "force_n": {
+     "flat": 7.4,
+     "long_slope_3pct": 16.2,
+     "ramp_1in12": 31.8,
+     "ramp_restart": 40.8
+    },
+    "torque_nm": {
+     "flat": 0.37,
+     "long_slope_3pct": 0.81,
+     "ramp_1in12": 1.59,
+     "ramp_restart": 2.04,
+     "turn_in_place": 0.76,
+     "lip_13mm_from_rest": 4.65,
+     "lip_20mm_from_rest": 5.66,
+     "lip_30mm_from_rest": 6.74
+    },
+    "turn_moment_nm": 3.6,
+    "drive_weight_share": 0.64
+   },
+   "motor_check": {
+    "flat": {
+     "fraction_of_stall": 0.04,
+     "speed_m_s": 0.84,
+     "power_w": 3.1,
+     "verdict": "ok"
+    },
+    "long_slope_3pct": {
+     "fraction_of_stall": 0.09,
+     "speed_m_s": 0.8,
+     "power_w": 6.5,
+     "verdict": "ok"
+    },
+    "ramp_1in12": {
+     "fraction_of_stall": 0.17,
+     "speed_m_s": 0.73,
+     "power_w": 11.6,
+     "verdict": "ok"
+    },
+    "ramp_restart": {
+     "fraction_of_stall": 0.22,
+     "speed_m_s": 0.68,
+     "power_w": 14.0,
+     "verdict": "ok"
+    },
+    "turn_in_place": {
+     "fraction_of_stall": 0.08,
+     "speed_m_s": 0.81,
+     "power_w": 6.1,
+     "verdict": "ok"
+    },
+    "lip_13mm_from_rest": {
+     "fraction_of_stall": 0.51,
+     "verdict": "near stall"
+    },
+    "lip_20mm_from_rest": {
+     "fraction_of_stall": 0.62,
+     "verdict": "near stall"
+    },
+    "lip_30mm_from_rest": {
+     "fraction_of_stall": 0.73,
+     "verdict": "near stall"
+    }
+   },
+   "no_load_speed_m_s": 0.88,
+   "continuous_torque_nm": 2.29,
+   "peak_power_w": 20.2
+  }
+ ]
+}

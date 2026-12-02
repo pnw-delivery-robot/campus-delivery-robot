@@ -6,8 +6,8 @@
     cad run src/exports.py            # STEP + sim meshes + renders
     cad run src/exports.py --no-renders
 
-- cad/STEP/cart.step, cart_lid_open.step      assembly for Adrian / Onshape (git-ignored; CI artifact)
-- cart_description/meshes/*.glb                one mesh per sim link, in the link's frame (committed,
+- cad/STEP/cart.step                           assembly for Adrian / Onshape (git-ignored; CI artifact)
+- cart_description/meshes/*.glb                one mesh per kind of sim link, in the link's frame (committed,
                                                so the sim runs without the CAD toolchain)
 - cad/renders/*.png                            fixed views, committed, compared on every PR
 """
@@ -16,9 +16,9 @@ from pathlib import Path
 
 from cad import model
 
-from arms import bogie_left, bogie_right, rocker_left, rocker_right
-from body import body
-from cart import cart, cart_lid_open, cart_on_a_bump
+from cart import cart, cart_turning
+from caster import caster_fork, caster_wheel
+from frame import body
 from wheel import wheel_left, wheel_right
 
 CAD = Path(__file__).resolve().parents[1]
@@ -31,16 +31,15 @@ VIEWS = {  # name: (model, camera)
     "cart_front": (cart, "right"),
     "cart_left_side": (cart, "back"),
     "cart_rear_iso": (cart, "215:20"),
-    "cart_lid_open": (cart_lid_open, "40:24"),
-    "cart_on_a_bump": (cart_on_a_bump, "back"),
+    "cart_from_above": (cart, "40:58"),            # the deck parts and the bucket from above
+    "cart_turning": (cart_turning, "215:20"),      # casters swung sideways
 }
 
 if __name__ == "__main__":
     (CAD / "STEP").mkdir(exist_ok=True)
     MESHES.mkdir(parents=True, exist_ok=True)
     model.export(cart(), CAD / "STEP/cart.step")
-    model.export(cart_lid_open(), CAD / "STEP/cart_lid_open.step")
-    for m in (body, rocker_left, rocker_right, bogie_left, bogie_right, wheel_left, wheel_right):
+    for m in (body, wheel_left, wheel_right, caster_fork, caster_wheel):
         model.export(m(), MESHES / f"{m.__name__}.glb", tolerance=0.4, angle=8)
     if "--no-renders" not in sys.argv:
         (CAD / "renders").mkdir(exist_ok=True)

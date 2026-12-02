@@ -2,7 +2,7 @@
 """Pictures of the campus world from Gazebo itself (headless rendering, no GUI needed).
 
     source install/setup.bash
-    python tools/campus_snapshot.py --world install/cart_gazebo/share/cart_gazebo/worlds/pnw_hammond_whatif.sdf \
+    python tools/campus_snapshot.py --world install/cart_gazebo/share/cart_gazebo/worlds/pnw_hammond.sdf \
         --out docs/img
 Writes campus_aerial.png, campus_route.png, campus_calumet.png, campus_walkway.png, campus_curb_ramp.png,
 campus_trees.png and campus_onboard.png.
@@ -26,6 +26,7 @@ VIEWS = {  # name: (x y z roll pitch yaw, horizontal fov)
     "campus_calumet": ("-99 -251 5.5 0 0.32 -1.95", 1.2),     # the drive crossing in front of Calumet Hall's courtyard
     "campus_walkway": ("-68 4 2.0 0 0.08 -1.65", 1.2),       # eye level near the start of the route
     "campus_curb_ramp": ("-62.5 9.5 1.6 0 0.28 -2.75", 1.1),  # the first drive crossing: ramp down, asphalt, ramp up
+    "campus_south_lot": ("-40 -120 30 0 0.55 -2.2", 1.2),      # Lawshe Hall, the south parking lot and its curbs
     "campus_trees": ("-66 -52 1.7 0 0.0 2.5", 1.2),          # eye level across the lawn west of the walkway
 }
 

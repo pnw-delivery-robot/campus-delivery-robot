@@ -1,6 +1,6 @@
 """ROS-free perception logic, unit-tested in test/test_core.py.
 
-Frames: base_link is x forward, y left, z up, origin on the ground under the middle axle.
+Frames: base_link is x forward, y left, z up, origin on the ground under the middle of the drive axle.
 """
 from __future__ import annotations
 
@@ -136,26 +136,65 @@ def to_base(x, y, pose):
 
 
 # ---------------------------------------------------------------- ToF curb / drop-off
+RAMP_SLOPE = 1.0 / 12.0     # steepest legal curb ramp (ADA 405.2 / 406)
+
+
 def tof_expected_range(z, pitch):
     """Range to flat ground for a sensor at height z pitched down by `pitch` radians."""
     return z / math.sin(pitch)
 
 
-def classify_tof(median_range, expected, threshold=0.045, max_range=8.0):
-    """'drop' (ground falls away or no return), 'rise' (step up, slope, low obstacle) or 'ok'.
-    At 30 deg pitch the range changes by 2x the height change, so 0.045 m ~ a 23 mm step."""
-    if median_range is None or math.isinf(median_range) or median_range >= max_range:
+def tof_lookahead(z, pitch, sensor_x):
+    """Where a ToF ray pitched down by `pitch` meets flat ground, in base_link x."""
+    return sensor_x + z / math.tan(pitch)
+
+
+def tof_zone_ranges(ranges, angle_min, angle_increment, zone_half, offset):
+    """(near, far) readings of a VL53L1X read as two zones.
+
+    The real driver sends two ranges: they pass straight through. The simulator sends a fan of rays in the
+    vertical plane (angle = elevation, negative = steeper down); a zone's reading is then the mean of its rays
+    weighted by returned signal (1/r^2). Rays past the sensor's range bring no signal back and are left out;
+    with fewer than a quarter of the rays returning, the zone has no reading (inf)."""
+    if len(ranges) == 2:
+        return ranges[0], ranges[1]
+
+    def zone(centre):
+        num = den = 0.0
+        hit = miss = 0
+        for i, r in enumerate(ranges):
+            if abs(angle_min + i * angle_increment - centre) <= zone_half + 1e-6:
+                if r == r and math.isfinite(r) and r > 0:
+                    num, den, hit = num + r / (r * r), den + 1 / (r * r), hit + 1
+                else:
+                    miss += 1
+        return num / den if hit and hit >= 0.25 * (hit + miss) else math.inf
+    return zone(-offset), zone(offset)
+
+
+def tof_slope(r_near, r_far, z, pitch, offset):
+    """How steeply the ground falls away between the two zones' ground points, as the cart sees it
+    (+ = falling, - = rising, 0 = flat; 1/12 is a legal ramp starting ahead). None without a far reading."""
+    if not (math.isfinite(r_near) and math.isfinite(r_far)):
+        return None
+    xn, zn = r_near * math.cos(pitch + offset), z - r_near * math.sin(pitch + offset)
+    xf, zf = r_far * math.cos(pitch - offset), z - r_far * math.sin(pitch - offset)
+    if xf - xn < 0.02:
+        return -math.inf            # the far zone hit something nearer than the near zone: a wall or a step up
+    return -(zf - zn) / (xf - xn)
+
+
+def classify_slope(slope, zero=0.0, limit=RAMP_SLOPE + 0.035):
+    """'drop', 'rise' or 'ok'. Anything up to a legal 1:12 ramp, either way, is 'ok': the limit is 1:12 plus
+    three standard deviations of the slope noise (5 mm range noise at the mounted pose gives about 0.011).
+    No far reading at all (slope None) is a drop: nothing came back from where ground should be."""
+    if slope is None:
         return "drop"
-    if median_range > expected + threshold:
+    if slope - zero > limit:
         return "drop"
-    if median_range < expected - threshold:
+    if slope - zero < -limit:
         return "rise"
     return "ok"
-
-
-def tof_lookahead(z, pitch, sensor_x):
-    """Where the ToF ray meets flat ground, in base_link x."""
-    return sensor_x + z / math.tan(pitch)
 
 
 # ---------------------------------------------------------------- safety corridor
