@@ -1,11 +1,11 @@
 # Spending plan under a $3,000–4,000 ceiling (2026-12-01)
 
-> **Plan v3 is the approved one** (D-015, 2026-12-02). **Plan v4 is a proposal** that adds a forward 3D LiDAR and
-> corrects one price (D-016). The six-wheel plan is kept at the bottom because D-011 points at it.
+> **Plan v4 is the approved one** (D-017, 2026-12-02): plan v3 plus a forward 3D LiDAR and one corrected price. The six-wheel plan is kept at the bottom because D-011 points at it.
 
-## Plan v4 (D-016): a PROPOSAL, $3,650.05. Plan v3 stays the approved one until Jih says yes
+## Plan v4 (D-016, approved by D-017): one order, $3,650.05
 
-Drafted by Claude on 2026-12-02. It is plan v3 plus three lines:
+Approved by Jih (co-lead) on 2026-12-02, drafted by Claude. Nothing is ordered yet. **The team sheet itself is
+unchanged**: its OAK-D Lite line still says $169. It is plan v3 plus three lines:
 
 | Change against plan v3 | Cost | Why |
 | --- | --- | --- |

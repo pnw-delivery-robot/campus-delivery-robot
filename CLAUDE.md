@@ -56,13 +56,14 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   Add `--ai false`: stopping must work without the camera node, the Jetson's half (D-015).
 - After any change to the LiDAR pose, the cart's outline or the safety monitor, run
   `python tests/furniture_detection_test.py` (about 20 minutes): a LiDAR low enough to see its own brackets
-  stops the cart for good. Run it once more with `--lidar3d false`: without the proposed 3D LiDAR the cart
+  stops the cart for good. Run it once more with `--lidar3d false`: without the 3D LiDAR the cart
   drives under a bench seat, and that row must keep showing it until the part is real.
 - After moving a bought part or changing its mass, run `python tools/placement_search.py` and
   `python tools/power_budget.py` from `tools/`, then the drive and brake tests. Lips are limited by one caster
   meeting the lip alone, not by the driven wheels (`docs/reports/2026-12-04-lip-margin/`): do not try to fix
   them with wheel size, torque or gearing.
-- The forward 3D LiDAR (`sensors.lidar3d`, Unitree L2) is a proposal until bought (D-016). It can add a stop and
+- The forward 3D LiDAR (`sensors.lidar3d`, Unitree L2) is approved (D-017) but not bought or bench-checked: its
+  simulator results are not evidence about the real unit. It can add a stop and
   never remove one; `perception.launch.py lidar3d:=false` and `gen_model.py --no-lidar3d` give the cart without it.
 - Research goals and tasks are GitHub issues (`goals/research_goals.yaml` seeds them). The team Discord's
   `#goals` channel shows issue and PR activity through a GitHub webhook; there is no bot.

@@ -215,3 +215,23 @@ brings 30 mm at 0.6 back" was one run; the sweep finds no such effect at 0.3 or 
 Price found: the OAK-D Lite is $269 since July 2026, not the sheet's $169.
 Kinematics and mass in `params/cart.yaml` changed again (body mass, centre of mass, battery 3 cm further back):
 Adrian approves them at review (repo rule 2).
+
+## D-017 · 2026-12-02 · Buy the forward 3D LiDAR (plan v4); keep two casters until the lips are measured (Jih)
+Jih said yes to both recommendations of D-016.
+(1) **Plan v4, $3,650.05, is the approved order**: plan v3 plus the Unitree 4D LiDAR L2 ($477.80 in stock at
+RobotShop, $419 at the maker), a USB-Ethernet adapter (about $15) and the OAK-D Lite at its current $269.
+About $350 stays under the $4,000 ceiling. Closes issue #23.
+(2) **The cart keeps its two casters for now.** The route's lips are measured first (issue #14). If none that
+one caster can meet alone is over 13 mm, nothing changes. If some are, the next step is to simulate two
+casters on a pivoting cross beam before considering one centre caster, which costs sideways stability
+(about 40° → 28°, hand number). Issue #25 stays open until the survey is in.
+Why: no operating sidewalk robot relies on one 2D LiDAR, the 3D sensor closed the bench gap in simulation
+without slowing the route, and it is the only sub-$900 unit found with a hemisphere view and a 5 cm blind
+zone. The caster change is not worth its cost before the real lips are known.
+Cost and risk accepted: about 10 W (driving time 5.0 h → 3.9 h, estimate); the maker's driver is verified
+only on ROS 2 Foxy. Fallback if it fails its bench checks: Orbbec Gemini 336L depth camera ($379), which
+plan v4's remainder does not fully cover alongside the L2.
+Bench checks before the real cart may rely on it: the driver at full rate on a Pi 5 under Jazzy with sane
+time stamps; a plank at 0.40 to 0.46 m approached at 0.85 m/s at noon and at night; a wheel stop, a scooter
+deck and dark wet asphalt; the sensor facing low sun; no false stops on a curb ramp.
+Not confirmed by the owners: each team's lines in plan v4, the team sheet's OAK-D Lite price.

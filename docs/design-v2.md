@@ -24,7 +24,8 @@ gone; the battery is a named 12 V 20 Ah pack with a 30 A BMS; the LiDAR is 4 cm 
 about $420 to $480) on the camera's post at 0.80 m, on the Pi: in simulation the cart then stops for all 14
 kinds of campus furniture, the bench included (`docs/reports/2026-12-04-front-3d-lidar/`). It is not bought.
 And lips: one caster meeting a lip alone is what stops the cart, not the driven wheels
-(`docs/reports/2026-12-04-lip-margin/`); what to do about the casters is issue #25.
+(`docs/reports/2026-12-04-lip-margin/`). D-017: Jih approved the buy, and the two casters stay until the
+route's lips are measured.
 
 ## The idea
 
@@ -76,7 +77,7 @@ Where the sensors are (`tools/placement_eval.py` passes; output in the cart v2 r
   table approached between the legs, or anything lower than 0.30 m (iteration report). Clear arc 230°. **Nothing looks behind**: the rear camera and ultrasonics are
   gone, the cart does not reverse on its own, and in a turn on the spot the tail sweeps sideways at up to
   0.46 m/s through the blind arc.
-- Proposed (D-016): Unitree L2 3D LiDAR on the same post, 0.80 m up, looking forward and 15° down, on the Pi
+- Approved, not bought (D-017): Unitree L2 3D LiDAR on the same post, 0.80 m up, looking forward and 15° down, on the Pi
   through a USB-Ethernet adapter. About 10 W: driving time drops from 5.0 h to 3.9 h (estimate).
 - OAK-D Lite on a post on the front top rail, 0.445 m up: the ground is in view from 0.87 m, a whole person from 2.7 m.
 - 2 × VL53L1X on the front rail, 0.25 m up, 28° down, the same height and angle as before. They look
@@ -193,8 +194,8 @@ any network, the base station fits in the money left over.
 
 ## Buying list
 
-`docs/budget-plan-2026-12.md`: plan v3, $3,057.25, is approved. Plan v4, $3,650.05, is a proposal: it adds the 3D
-LiDAR and corrects the OAK-D Lite's price ($269 since July 2026).
+`docs/budget-plan-2026-12.md`: plan v4, $3,650.05, approved by Jih on 2026-12-02 (D-017). It is plan v3 plus the 3D
+LiDAR, its adapter and the OAK-D Lite's current price ($269 since July 2026). Nothing is ordered yet.
 
 ## Sources
 
