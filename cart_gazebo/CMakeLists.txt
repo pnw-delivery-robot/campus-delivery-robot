@@ -29,7 +29,10 @@ foreach(v ${CAMPUS_VARIANTS})
             --model ${wmodel} --lighting ${wlight} --clutter 60 --seed 1 --pedestrians 12
             --graph ${CAMPUS_DATA}/pnw_hammond.geojson --route-json ${CAMPUS_DATA}/route_sulb_calumet.json
             --truth-json ${CAMPUS_DATA}/truth.json --ground-model-out ${CMAKE_CURRENT_BINARY_DIR}/models
-    DEPENDS ${REPO_ROOT}/tools/gen_campus.py ${REPO_ROOT}/worlds_src/pnw_hammond_osm.json
+            --levels-out ${CAMPUS_DATA}/levels.npz
+    DEPENDS ${REPO_ROOT}/tools/gen_campus.py ${REPO_ROOT}/tools/campus_ground.py
+            ${REPO_ROOT}/worlds_src/pnw_hammond_osm.json ${REPO_ROOT}/worlds_src/pnw_hammond_trees.json
+            ${REPO_ROOT}/worlds_src/indiana/car_surface_2018.png
             ${REPO_ROOT}/worlds_src/pnw_hammond_extra.yaml ${REPO_ROOT}/worlds_src/indiana/meta.json
             ${REPO_ROOT}/worlds_src/indiana/campus_ortho_2023.jpg
     COMMENT "Generating campus world ${wname}")

@@ -1,10 +1,10 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
-updated: 2026-12-01
+updated: 2026-12-02
 deliverables:
   params_to_model: working
   differential: verified
   sensors: in_progress
-  worlds: in_progress     # test track + OSM campus
+  worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees
   ros_launch_bridge: working
   cad: working          # concept v0
   routing_interface: in_progress
@@ -16,6 +16,7 @@ deliverables:
   agent_skills: working
   robustness_dr: working   # simulation only
 known_issues:
+  - tof_curb_detector_stops_at_legal_curb_ramps   # sim, campus route metre 47
   - cannot_skid_steer_at_rated_torque
   - joint_states_rate_ignored
   - camera_rate_software_rendering

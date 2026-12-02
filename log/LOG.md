@@ -1,5 +1,28 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (campus ground levels and trees) · Claude with Jih · feat/perception-mvp · no issue
+Goal: real trees, and roads versus walkways as real geometry with the right height differences, from data.
+Did: fetched the public USGS lidar point cloud for the campus (12 tiles, 821,085 points, 2018) and committed
+it; `tools/campus_lidar.py` derives car surfaces (asphalt has a weak laser echo; checked against the 2023
+photo), 1,130 trees (position, height, crown) and height differences; `tools/campus_ground.py` builds two
+ground levels (car surfaces at road level, lawns and walkways 0.15 m higher), 104 curb ramps at 1:12 with
+warning strips where a walkway meets a car surface, the photo draped over both levels, curb faces, trees, and
+one collision mesh; people, street furniture and the cart stand at the right height; `tests/campus_curb_test.py`
+(in CI); `--start-at`, `--trace` on the route drive; D-010.
+Measured (lidar): walkways are level with the lawn beside them (median -1 cm); where a car surface has a step
+beside it the median is 14.5 cm, but only 36 % of edges have one. The model uses one 0.15 m curb everywhere.
+Evidence (SIMULATION ONLY): `docs/reports/2026-12-02-campus-levels/` (curb test 6/6; SULB -> Calumet Hall
+reached, 360 m, 407 s, three drive crossings), `docs/img/campus_levels_map.png`, `campus_curb_ramp.png`,
+`campus_calumet.png`, `campus_trees.png`, `campus_aerial.png`.
+Problems found: (1) ~3,500 collision boxes ran at 0.06x real time; one mesh runs at 1.5x. (2) With half the
+curb faces wound backwards the cart drove through curbs and on underneath the lawn with no error. (3) With
+perception on, the cart stalls at the top of a curb ramp: the ToF curb detector reads a legal 1:12 ramp as a
+drop-off (new blocker; the perception numbers of the MVP report are from the flat world). (4) Sensors + people
+now run at 0.21x real time (was 0.3x).
+Not changed: the route graph (same 279 nodes, 666 edges, same ids). The curb detector and its threshold.
+Didn't finish: night/dusk perception runs on the new world; surveyed ramps; benches and lamp posts from data;
+lidar tiles for the far north and south of the photo; smooth diagonal curbs.
+
 ## 2026-12-02 (Calumet site) · Claude · feat/perception-mvp
 Did: `site_patches` in `pnw_hammond_extra.yaml` (visual ground patches where the campus changed after the
 2023 photo): lawn over the old parking lot at Calumet Hall, a 3 m apron and the courtyard walk.

@@ -60,7 +60,37 @@ site_patches:
   - name: Calumet Hall courtyard walk
     source: "PNW illustrated map; width estimated 2.5 m"
     material: concrete
-    pts: [[-106.25, -279], [-103.75, -279], [-103.75, -259], [-106.25, -259], [-106.25, -279]]
+    # starts at the south edge of the drive (y = -268): the walk crosses the drive at road level, with ramps
+    pts: [[-106.25, -279], [-103.75, -279], [-103.75, -268], [-106.25, -268], [-106.25, -279]]
+
+# Ground levels: car surfaces at the bottom, everything else one curb higher, ramps where walkways meet them.
+# The world is two flat levels (see tools/campus_ground.py for why), so one curb height is used everywhere.
+ground:
+  car_surface_mask: car_surface_2018.png     # worlds_src/indiana/, made by tools/campus_lidar.py
+  trees: pnw_hammond_trees.json              # worlds_src/, made by tools/campus_lidar.py
+  curb_height_m: 0.15
+  curb_height_source: >-
+    6 in design curb: INDOT's sidewalk curb ramp drawings were dimensioned for "an assumed 6-in. curb height"
+    (INDOT Design Memo 16-12, in.gov/dot). Measured on this campus from the 2018 lidar
+    (worlds_src/indiana/lidar_measurements.json): where a car surface has a step up beside it, the median step
+    is 0.145 m. Only about 4 in 10 car-surface edges have such a step; many parking-lot edges are flush or
+    lower. The model puts a full curb on all of them, which is the harder case for the cart. Not surveyed (RG-R1).
+  walkway_above_lawn_m: 0.0
+  walkway_above_lawn_source: >-
+    measured: walkway minus the lawn 2.5-4.5 m beside it, 2018 lidar ground points, about 2,200 places,
+    median -0.01 m, quartiles -0.055 to +0.035 m. Walkways here are level with the lawn, so both share one level.
+  ramp_slope: 0.0833
+  ramp_slope_source: >-
+    curb ramp running slope 1:12 (8.33 %) maximum: US Access Board ADA guide ch. 4 (section 405.2); INDOT
+    Standard Drawing E 604-SWCR ("running slope shall not exceed 8.33%"). Real ramps here are not surveyed: every
+    place a walkway meets a car surface gets one ramp of exactly this slope (1.8 m long for a 0.15 m curb).
+  warning_strip_depth_m: 0.61
+  warning_strip_source: >-
+    detectable warning surface 24 in minimum in the direction of travel, full ramp width (PennDOT Pedestrian
+    Facilities Pocket Guide; Alaska DOT quick ADA standards). Colour is a guess (dark red); visual only.
+  tree_source: >-
+    positions, heights and crown widths from the 2018 lidar; trunk thickness and lowest-branch height are
+    rules of thumb in tools/campus_ground.py (tree_shape). Trees since planted or removed are wrong.
 
 # Delivery endpoints. door = where the cart stops (estimated until surveyed); it is snapped to the walkway graph.
 endpoints:

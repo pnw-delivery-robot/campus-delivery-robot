@@ -23,11 +23,29 @@ ground model from them. Sources and their licences: `docs/campus-sources.md`. Ke
 1. Find the gap (compare `docs/img/pnw_hammond_map.png` with the aerial and with PNW's map).
 2. Measure: crop the aerial with a grid in campus metres (see how the log entries did it: pixel → local via
    `worlds_src/indiana/meta.json`; x = (lon − lon0)·cos(lat0)·111320, y = (lat − lat0)·110574).
-3. Edit `worlds_src/pnw_hammond_extra.yaml` (buildings, building_info, extra_paths, endpoints).
+3. Edit `worlds_src/pnw_hammond_extra.yaml` (buildings, building_info, extra_paths, site_patches, ground, endpoints).
 4. `python tools/gen_campus.py` (graph + map), `colcon build`, `python tools/campus_snapshot.py --world
    install/cart_gazebo/share/cart_gazebo/worlds/pnw_hammond_whatif.sdf` and look at the pictures.
 5. `python tests/campus_route_drive.py --torque 2.26 --grip 0.5` still reaches Calumet Hall.
 6. Log entry + `docs/campus-sources.md`.
+
+## Ground levels, curb ramps and trees
+
+- `tools/campus_lidar.py` reads the committed lidar tiles (`worlds_src/indiana/lidar/*.laz`, USGS, public domain)
+  and rewrites `car_surface_2018.png` (where cars drive), `pnw_hammond_trees.json` and
+  `lidar_measurements.json`. Needs `pip install scipy "laspy[lazrs]"`. Run it after changing OSM roads, the
+  thresholds at the top of the file, or after adding tiles; look at the mask over the photo before committing.
+- `tools/campus_ground.py` turns the mask into two levels (car surfaces at 0, everything else one curb up),
+  puts a 1:12 ramp wherever a walkway centreline changes level, and writes the photo-draped mesh, the curb
+  faces, the trees and **one collision mesh**. Do not go back to collision boxes: ~4,000 boxes made DART 30×
+  slower. Numbers and their sources: `ground:` in `pnw_hammond_extra.yaml`.
+- The survey is from 2018. Where the campus changed, add a `site_patches` entry (grass/concrete = raised,
+  asphalt = car surface); the 2023 photo check in `campus_lidar.py` catches rebuilt asphalt on its own.
+- A ramp in the wrong place is a walkway line crossing the mask edge: fix the walkway or the patch, not the ramp.
+- Check a change with `python tests/campus_route_drive.py --torque 2.26 --grip 0.5 --trace out.json`
+  (`--start-at 320` jumps to the last crossing) and look at `campus_curb_ramp.png`.
+- More lidar: the Entwine tiles are at `usgs-lidar-public.s3.amazonaws.com/IN_Statewide_Opt2_B1_2017/`
+  (EPSG:3857, `ept.json` for the layout). The workspace shell can't reach it; the browser can.
 
 ## Indiana GIO services (CC0)
 

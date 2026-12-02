@@ -22,7 +22,7 @@ the build123d CAD, the Gazebo model and the test worlds are all generated from i
 | build123d CAD → STEP, renders, sim meshes, design checks | working (concept v0, for Adrian) | `cad/README.md`, `cad/checks.json` |
 | Nav2 Route Server interface for Andre's rerouting | interface verified, no campus graph yet | `routing-interface` skill |
 | Stereo depth, ultrasonics, IMU noise from datasheets | not started | `docs/sensors.md` |
-| PNW Hammond campus world + walkway route graph from OpenStreetMap, lighting presets, random clutter | working, unsurveyed (Calumet Hall position guessed, no pedestrians) | `docs/img/pnw_hammond_map.png` |
+| PNW Hammond campus world: 2023 aerial photo, roads at road level with lawns and walkways one curb (0.15 m) higher, generated curb ramps, real trees from public lidar, walking people, lighting presets, walkway route graph | working, unsurveyed (Calumet Hall traced ±5 m, ramps generated, one curb height) | `docs/reports/2026-12-02-campus-levels/`, `docs/img/campus_levels_map.png` |
 | Domain randomization: 200 flawed carts on the test track | 93 % finish; steps ≥ 30 mm are the weak point | [spike](docs/spikes/2026-12-01-domain-randomization/README.md) |
 | Turning (skid steer) | **fails at rated motor torque**: steering decision needed (RG-D7) | same spike, part 2 |
 | Dev container | not started | |
@@ -79,7 +79,9 @@ cart_description/       ROS package; builds the model from params at colcon buil
 cart_gazebo/            worlds, bridge config, rocker_differential.py (the differential)
 cart_bringup/           sim.launch.py
 cart_navigation/graphs/ Nav2 Route Server graph of the campus walkways (generated from OSM)
-worlds_src/             campus OSM extract (ODbL) + hand additions; tools/gen_campus.py builds the world
+worlds_src/             campus OSM extract (ODbL), Indiana aerial photo and elevation (CC0), USGS lidar tiles
+                        (public domain) + hand additions; tools/gen_campus.py builds the world,
+                        tools/campus_lidar.py derives car surfaces and trees from the lidar
 tests/                  drive_test.py, ros_drive_check.py, ros_smoke.sh
 docs/                   sensors.md (cited specs), references.md (reading list), spikes/, wiki/ (wiki source)
 goals/                  research goals; seeded as GitHub issues by .github/workflows/seed-issues.yml
@@ -98,4 +100,5 @@ log/                    project log: read it before working, update it before fi
 Read [`CLAUDE.md`](CLAUDE.md). The short version: never commit `.env` files, keys, webhook URLs, PUIDs,
 emails or footage of real people; real values live in the team Discord's private resources channel.
 
-License: Apache-2.0. Campus map data © OpenStreetMap contributors, ODbL 1.0 (`worlds_src/`).
+License: Apache-2.0. Campus map data © OpenStreetMap contributors, ODbL 1.0 (`worlds_src/`); aerial photo and
+elevation: Indiana Geographic Information Office (CC0); lidar: USGS 3D Elevation Program (public domain).

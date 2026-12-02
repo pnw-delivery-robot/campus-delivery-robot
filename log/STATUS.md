@@ -1,6 +1,6 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with Jih._
+_Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 
 ## Per deliverable
 
@@ -9,11 +9,11 @@ _Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with 
 | params → Gazebo model | working (CAD meshes as visuals, boxes as collisions) |
 | Rocker-bogie differential in sim | verified (spike 2026-12-01) |
 | Sensors in sim | in progress: IMU, LiDAR, colour camera, 2 × TF-Luna work; LiDAR/ToF/OAK-D size from datasheets; depth, ultrasonics, IMU noise not yet |
-| Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + published building facts, 12 walking people, day/dusk/night; flat (no slopes), plain facades, Calumet Hall traced ±5 m |
+| Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + public lidar: car surfaces at road level, lawns and walkways 0.15 m higher, 104 generated curb ramps, 1,110 real trees, 12 walking people, day/dusk/night; plain facades, Calumet Hall traced ±5 m, ramps and curbs not surveyed |
 | ROS 2 launch + bridge | working |
 | CAD (build123d) | working, concept v0: STEP, renders, sim meshes, automatic checks |
 | Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (279 nodes, 666 edges, SULB → Calumet Hall 364 m), unsurveyed |
-| Perception | in progress: MVP runs in sim (LiDAR tracks, ToF curbs, camera overlay, safety monitor); no camera detector, no depth, not on hardware |
+| Perception | in progress: MVP runs in sim (LiDAR tracks, ToF curbs, camera overlay, safety monitor); stalls at curb ramps on the new two-level campus (ToF reads a 1:12 ramp as a drop); no camera detector, no depth, not on hardware |
 | Evaluation harness | in progress: live-sim scoring vs ground truth (people, curbs); no rosbag input, no baselines |
 | Repo / CI | in progress: 5 public repos pushed (pnw-delivery-robot), wiki 9 pages, 14 research-goal issues seeded; CI green on GitHub (params, gitleaks, CAD checks, ROS smoke + drive test; run 46778703229); branch protection not set |
 | Dev env | in progress: conda/RoboStack on Linux verified; Mac, Windows, container not verified |
@@ -42,6 +42,10 @@ _Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with 
   campus route; position error 12.5 cm (target 10); ToF warns only 0.17–0.29 m ahead:
   `docs/reports/2026-12-02-perception-mvp/`
 
+- Campus ground levels, SIMULATION ONLY: curbs stop the cart from four directions and ramps let it up
+  (6/6), SULB → Calumet Hall reached with three drive crossings (360 m, 407 s):
+  `docs/reports/2026-12-02-campus-levels/`
+
 ## In progress
 
 - Research goals for Adrian, Ian, Hunter, Electrical, route survey: `goals/research_goals.yaml` → GitHub issues
@@ -59,6 +63,11 @@ _Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with 
 - **The cart cannot skid-steer at rated motor torque** (simulation): no turning at 0.56 or 1.13 N·m per
   wheel, partial at stall. Needs a steering decision (RG-D7). Until then the campus drive test runs at
   stall torque as a what-if.
+
+- **With perception on, the cart stalls at the first straight-on curb ramp downhill** (simulation, 47 m into
+  the campus route): the ToF curb detector reads a legal 1:12 ramp as a drop-off (7 cm more range, threshold
+  4.5 cm) and the safety monitor has no way out. Decision needed: `docs/reports/2026-12-02-campus-levels/`.
+  The 97 % / 0-false-track numbers of the perception MVP report are from the old flat world.
 
 - `/joint_states` publishes every physics step (~1000 Hz); the rate setting is ignored by gz-sim 8.10
 - Camera reaches ~8.5 Hz of 15 Hz with software rendering on 2 CPU cores (smoke test passes it at ≥ 50 % with a WARN)

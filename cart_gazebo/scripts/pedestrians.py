@@ -8,7 +8,9 @@ close. Positions are set with Gazebo's set_pose_vector service, using sim time.
 Publishes the ground truth for the perception evaluation:
     /sim/pedestrians   geometry_msgs/PoseArray, frame "map" (the campus frame = Gazebo world frame)
 
-Parameters: graph (GeoJSON), route (route JSON from gen_campus.py), count, world, seed, rate.
+Parameters: graph (GeoJSON), route (route JSON from gen_campus.py), levels (surface height grid from
+gen_campus.py --levels-out: people stand on the raised walkways and step down to road level at crossings),
+count, world, seed, rate.
 """
 from __future__ import annotations
 
@@ -24,6 +26,23 @@ from rclpy.node import Node
 from gz.msgs10.boolean_pb2 import Boolean
 from gz.msgs10.pose_v_pb2 import Pose_V
 from gz.transport13 import Node as GzNode
+
+
+class Levels:
+    """Surface height (m) at a point, from the grid gen_campus.py writes. Flat zero without a file."""
+
+    def __init__(self, path):
+        self.z = None
+        if path:
+            import numpy as np
+            d = np.load(path)
+            self.z, self.x0, self.y1, self.res = d["z_mm"], float(d["x0"]), float(d["y1"]), float(d["res"])
+
+    def height(self, x, y):
+        if self.z is None:
+            return 0.0
+        c, r = int((x - self.x0) / self.res), int((self.y1 - y) / self.res)
+        return float(self.z[r, c]) / 1000.0 if 0 <= r < self.z.shape[0] and 0 <= c < self.z.shape[1] else 0.0
 
 
 def polyline_length(pts):
@@ -77,12 +96,14 @@ class Pedestrians(Node):
         super().__init__("pedestrians")
         self.declare_parameter("graph", "")
         self.declare_parameter("route", "")
+        self.declare_parameter("levels", "")
         self.declare_parameter("count", 12)
         self.declare_parameter("world", "pnw_hammond")
         self.declare_parameter("seed", 7)
         self.declare_parameter("rate", 10.0)
         g = self.get_parameter
         self.rng = random.Random(g("seed").value)
+        self.levels = Levels(g("levels").value)
         graph = json.load(open(g("graph").value))
         route = json.load(open(g("route").value))["waypoints"]
         self.edges = [f["geometry"]["coordinates"][0] for f in graph["features"]
@@ -138,7 +159,7 @@ class Pedestrians(Node):
                 w.side += max(-0.5 * dt, min(0.5 * dt, target * (1 if w.offset >= 0 else -1) - w.side))
             p = req.pose.add()
             p.name = f"ped_{i}"
-            p.position.x, p.position.y, p.position.z = x, y, 0.0
+            p.position.x, p.position.y, p.position.z = x, y, self.levels.height(x, y)
             p.orientation.z, p.orientation.w = math.sin(h / 2), math.cos(h / 2)
             q = Pose()
             q.position.x, q.position.y = x, y

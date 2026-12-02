@@ -4,7 +4,8 @@
     source install/setup.bash
     python tools/campus_snapshot.py --world install/cart_gazebo/share/cart_gazebo/worlds/pnw_hammond_whatif.sdf \
         --out docs/img
-Writes campus_aerial.png, campus_route.png, campus_walkway.png and campus_onboard.png.
+Writes campus_aerial.png, campus_route.png, campus_calumet.png, campus_walkway.png, campus_curb_ramp.png,
+campus_trees.png and campus_onboard.png.
 Viewpoints are in the campus frame (x east, y north, origin SULB centroid).
 """
 import argparse
@@ -22,8 +23,10 @@ ROOT = Path(__file__).resolve().parents[1]
 VIEWS = {  # name: (x y z roll pitch yaw, horizontal fov)
     "campus_aerial": ("-40 200 160 0 0.75 -1.57", 1.2),      # high north of campus, looking south
     "campus_route": ("-30 40 45 0 0.6 -2.0", 1.1),          # above SULB, looking down the route to Calumet Hall
-    "campus_calumet": ("-60 -235 18 0 0.45 -2.2", 1.1),      # the north drive, looking at Calumet Hall's courtyard
+    "campus_calumet": ("-99 -251 5.5 0 0.32 -1.95", 1.2),     # the drive crossing in front of Calumet Hall's courtyard
     "campus_walkway": ("-68 4 2.0 0 0.08 -1.65", 1.2),       # eye level near the start of the route
+    "campus_curb_ramp": ("-62.5 9.5 1.6 0 0.28 -2.75", 1.1),  # the first drive crossing: ramp down, asphalt, ramp up
+    "campus_trees": ("-66 -52 1.7 0 0.0 2.5", 1.2),          # eye level across the lawn west of the walkway
 }
 
 

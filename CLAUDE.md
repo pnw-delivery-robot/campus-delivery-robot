@@ -41,6 +41,9 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
 
 - Branches: `feat/...`, `fix/...`, `docs/...`, `spike/...`. Pull requests need one human review and passing tests.
 - Run `bash tests/ros_smoke.sh` and `python tests/drive_test.py --lip 0.03` before claiming the sim works.
+- After any change to the campus ground (`tools/campus_ground.py`, `tools/campus_lidar.py`, `worlds_src/`), run
+  `python tests/campus_curb_test.py`: the raised ground is one collision mesh, and a bad mesh lets the cart
+  drive under the lawn without any error.
 - Research goals and tasks are GitHub issues (`goals/research_goals.yaml` seeds them). The team Discord's
   `#goals` channel shows issue and PR activity through a GitHub webhook; there is no bot.
 - The default physics engine is DART. The differential is a spring coupler because DART refuses mimic

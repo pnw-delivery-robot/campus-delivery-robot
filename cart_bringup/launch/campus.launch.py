@@ -35,7 +35,8 @@ def _setup(context):
             launch_arguments={"world": os.path.join(gz, "worlds", world), "gui": LaunchConfiguration("gui")}.items()),
         Node(package="cart_gazebo", executable="pedestrians.py", name="pedestrians", parameters=[sim, {
             "graph": os.path.join(campus, "pnw_hammond.geojson"),
-            "route": os.path.join(campus, "route_sulb_calumet.json"), "count": 12}]),
+            "route": os.path.join(campus, "route_sulb_calumet.json"),
+            "levels": os.path.join(campus, "levels.npz"), "count": 12}]),
         Node(package="cart_gazebo", executable="route_follower.py", name="route_follower",
              condition=IfCondition(LaunchConfiguration("follow_route")),
              parameters=[sim, {"route": os.path.join(campus, "route_sulb_calumet.json")}]),

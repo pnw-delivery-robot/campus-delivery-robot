@@ -55,3 +55,15 @@ Rejected for now: Isaac Lab with thousands of parallel robots on a GPU. That tra
 (Disney's walking characters need one); our cart drives with classical control and Nav2.
 Why: answers the design questions we have today. Reopen if we decide to learn a controller (e.g. curb
 climbing or traction control) with Dr. Ni's GPUs.
+
+## D-010 · 2026-12-02 · Campus ground: two flat levels as one collision mesh
+Chose: car surfaces at road level (the ground plane), everything else 0.15 m higher, 1:12 ramps where a
+walkway meets a car surface; the raised level, its curb faces, the ramps and nearby tree trunks are ONE
+triangle mesh (`pnw_ground/meshes/collision.obj`, default FCL collision detector).
+Rejected: a height map of the real relief (DART contacts wrong, see campus-sources.md); ~3,500 collision
+boxes (correct, but 0.06x real time instead of 1.5x); the Bullet collision detector (the cart sinks 2.5 cm
+into the ground plane and jitters by 1 cm on the mesh); raising walkways above the lawn (the lidar says they
+are level, median difference 1 cm).
+Why: curbs and ramps are what the cart and the ToF curb detector have to deal with; the 1 m of relief is not.
+Cost: a mesh is a skin, so `tests/campus_curb_test.py` must pass after any change to the ground.
+
