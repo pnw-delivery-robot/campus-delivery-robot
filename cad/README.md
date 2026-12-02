@@ -5,14 +5,12 @@ The cart's shape is Python ([build123d](https://build123d.readthedocs.io/en/late
 the sim meshes and the design checks all follow. Adrian owns the mechanical design; this is the
 starting point he edits or replaces (D-001, RG-A1).
 
-![The cart, CAD v0](renders/cart_iso.png)
+![The cart, CAD v2](renders/cart_iso.png)
 
-> **D-012 (2026-12-02): the cart will be an open frame with the parts on it; this shell is built only if there
-> is time.** `cart_inside` (shell off) is the closer picture. A frame-first model is the next CAD step.
->
-> v0 is a concept: proportions from params, styling from a reference look (white shell, black visor,
-> red "eyes", lime accents). Wall thicknesses, fasteners, the battery bay and the electronics tray are
-> **not designed yet**. Nothing here has been printed or load-tested.
+> **Concept v2 (decision D-013, 2026-12-02): the bare-bones cart.** An open 2020-extrusion frame on two driven
+> wheels and two swivel casters, a bucket on top, a rear mast for the GPS antenna and the E-stop, and every
+> bought part as a box at its real outer size. Brackets, bearings, fasteners and the electronics box are **not
+> designed**. Nothing here has been built or load-tested. The shelled six-wheel cart (v0) is in git history.
 
 ## Files
 
@@ -20,15 +18,15 @@ starting point he edits or replaces (D-001, RG-A1).
 | --- | --- |
 | `src/lib/params.py` | loads `params/cart.yaml`, `mm()` converts metres to millimetres |
 | `src/lib/style.py` | colours |
-| `src/body.py` | tray, upper shell, visor, cargo tub, lid, sensors, lights, e-stop, flag; `build_body(lid_open_deg)` |
-| `src/arms.py` | rockers and bogies with the inboard motors, each in its own link frame (origin at its pivot) |
-| `src/wheel.py` | 150 mm wheel with tyre and hub |
-| `src/cart.py` | assembly: `cart`, `cart_lid_open`, `cart_on_a_bump` |
-| `src/components.py` | the bought parts as real-size boxes from `params/components.yaml`: `internals`, `cart_inside` (shell off) |
+| `src/frame.py` | the body: frame, deck, bucket, mast, sensors, motors, electronics box, the parts on the deck; `build_body()` |
+| `src/components.py` | the bought parts as real-size boxes from `params/components.yaml`: `internals` |
+| `src/wheel.py` | 200 mm driven wheel |
+| `src/caster.py` | swivel caster: `caster_fork`, `caster_wheel`, each in its sim link's frame |
+| `src/cart.py` | assembly: `cart`, `cart_turning` (casters swung sideways) |
 | `src/checks.py` | design checks → `checks.json`, exits 1 on failure |
 | `src/exports.py` | STEP, sim meshes, renders |
 
-Units are millimetres. Axes: X forward, Y left, Z up, origin on the ground under the middle axle.
+Units are millimetres. Axes: X forward, Y left, Z up, origin on the ground under the middle of the drive axle.
 
 ## Run it
 
@@ -36,7 +34,7 @@ Units are millimetres. Axes: X forward, Y left, Z up, origin on the ground under
 uv tool install cad && cad telemetry off   # once per machine; also export DO_NOT_TRACK=1
 cad server start
 cd cad
-cad run src/checks.py                      # ~2 min: envelope, suspension sweep, clearance, cargo, tip-over
+cad run src/checks.py                      # ~1 min: envelope, caster sweep, clearance, bucket, tip-over
 cad run src/exports.py                     # STEP + meshes + renders (add --no-renders to skip renders)
 python ../tools/compare_renders.py         # side-by-side of changed renders vs main, in cad/tmp/compare
 python ../tools/gen_model.py               # rebuild the Gazebo model with the new meshes
@@ -46,24 +44,23 @@ python ../tools/gen_model.py               # rebuild the Gazebo model with the n
 
 | Output | Where | In git? |
 | --- | --- | --- |
-| `cart.step`, `cart_lid_open.step` | `cad/STEP/` | no, CI artifact (import into Onshape: see the `onshape-release` skill) |
+| `cart.step` | `cad/STEP/` | no, CI artifact (import into Onshape: see the `onshape-release` skill) |
 | one GLB per sim link | `cart_description/meshes/` | yes, so the sim runs without the CAD tools |
 | six fixed views | `cad/renders/` | yes, reviewed on every PR |
 | check results | `cad/checks.json` | yes |
 
-## What the checks say today (2026-12-01)
+## What the checks say today (2026-12-02)
 
 | Check | Result |
 | --- | --- |
-| Envelope (flag excluded) | 650 × 530 × 550 mm, inside 680 × 560 × 550 |
-| Suspension sweep | clean up to rocker ±10°, bogie ±15° (13 poses) |
-| Ground clearance | 56.5 mm (needs ≥ 40) |
-| Cargo tub | 24.1 L, 31.3 L with the lid dome |
-| Static tip-over | 41.6° sideways, 42.8° fore/aft (from params masses, not weighed) |
+| Envelope (mast and antenna included) | 645 × 540 × 851 mm, inside 680 × 560 × 875; the bucket rim is at 635 mm |
+| Caster sweep | no caster touches the frame, a deck part or a driven wheel at any of 12 swivel angles |
+| Ground clearance | 70 mm (needs ≥ 40) |
+| Bucket | 30 L |
+| Static tip-over, sideways | 41.1° (from params masses, not weighed) |
 
-**The suspension stops are small** because the inboard motors on the front and rear wheels reach the
-tray at larger angles (D-005). A real rocker-bogie wants ±20–25°. Options for Adrian: notch or raise
-the tray, move the motors outboard or into the hub, or lengthen the arms.
+Fit and cable lengths of the deck parts are checked by `tools/placement_eval.py`; forward tip under braking by
+`tools/gen_model.py` and `tests/brake_tip_test.py`.
 
 ## Rules
 
@@ -72,5 +69,5 @@ the tray, move the motors outboard or into the hub, or lengthen the arms.
 - Run `checks.py` before a PR. A failing check blocks the merge.
 - The third-party reference model (`autonomous-delivery-robot-2` snapshot) is a style reference
   only. Never commit it or copy its geometry.
-- Skills: `cad-iterate` (how to change things), `cad-to-sim`, `rocker-bogie`, `onshape-release`,
+- Skills: `cad-iterate` (how to change things), `cad-to-sim`, `onshape-release`,
   plus the vendored `cad`, `render`, `engineering-drawing`, `fea`, `print3d`.

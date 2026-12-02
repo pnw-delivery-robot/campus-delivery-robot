@@ -24,6 +24,7 @@ from pathlib import Path
 
 import numpy as np
 import rclpy
+import yaml
 from ament_index_python.packages import get_package_share_directory
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
@@ -36,7 +37,9 @@ from gz.msgs10.pose_pb2 import Pose
 from gz.transport13 import Node as GzNode
 
 DIRS = ((0, 1), (1, 0), (0, -1), (-1, 0))
-BACK, FRONT_TYRE = 1.8, 0.325
+BACK = 1.8
+# front of the driven tyres, ahead of base_link (which is under their axle): the first thing to reach a drop
+FRONT_TYRE = yaml.safe_load((Path(__file__).resolve().parents[1] / "params/cart.yaml").read_text())["wheel"]["radius"]
 
 
 def pick(lv, truth, near=(-70.0, -150.0)):
@@ -105,7 +108,7 @@ def main():
     os.environ["GZ_PARTITION"] = env["GZ_PARTITION"]
     log = open(f"/tmp/drop_test_{os.getpid()}.log", "w")
     procs = [subprocess.Popen(["ros2", "launch", "cart_bringup", "sim.launch.py",
-                               f"world:={share / 'worlds/pnw_hammond_whatif.sdf'}", "gui:=false"],
+                               f"world:={share / 'worlds/pnw_hammond.sdf'}", "gui:=false"],
                               env=env, stdout=log, stderr=subprocess.STDOUT, preexec_fn=os.setsid),
              subprocess.Popen(["ros2", "launch", "cart_perception", "perception.launch.py"],
                               env=env, stdout=log, stderr=subprocess.STDOUT, preexec_fn=os.setsid)]
@@ -143,7 +146,7 @@ def main():
                 adv_max = max(adv_max, (n.x - sx) * dx + (n.y - sy) * dy)
                 reasons.add(n.safety.split(" ")[0] if n.safety else "")
             spin_sim(0.5, Twist())
-            if c["expect"] == "stopped":       # the front tyre (0.325 m ahead of the centre) never reached the edge
+            if c["expect"] == "stopped":       # the front of the driven tyres never reached the edge
                 ok = adv_max + FRONT_TYRE <= BACK + 0.02 and n.z > 0.12 and "drop-off" in reasons
                 margin = BACK - adv_max - FRONT_TYRE
             else:

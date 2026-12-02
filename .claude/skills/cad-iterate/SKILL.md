@@ -43,7 +43,7 @@ cad server start
 | Check | Fails when |
 | --- | --- |
 | envelope | cart (antenna flag excluded) exceeds `envelope` in params |
-| suspension_sweep | a wheel, arm or motor enters tray, band, visor/rim or tub anywhere in the rocker/bogie stop range (differential: right = -left) |
+| caster_sweep | a caster, swung to any angle, enters the frame, a deck part or a driven wheel |
 | ground_clearance | lowest non-tyre point below 40 mm |
 | reported only | cargo litres, tip-over angles, flag height |
 

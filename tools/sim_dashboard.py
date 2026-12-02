@@ -80,7 +80,7 @@ def main():
     a = ap.parse_args()
     gz_share = Path(get_package_share_directory("cart_gazebo"))
     campus = gz_share / "campus"
-    world = (gz_share / "worlds/pnw_hammond_whatif.sdf").read_text()
+    world = (gz_share / "worlds/pnw_hammond.sdf").read_text()
     cam = f"""<model name="side_cam"><static>true</static><pose>{CAM}</pose><link name="l">
       <sensor name="side_cam" type="camera"><always_on>1</always_on><update_rate>4</update_rate><topic>side_cam/image</topic>
         <camera><horizontal_fov>1.15</horizontal_fov><image><width>960</width><height>600</height></image>

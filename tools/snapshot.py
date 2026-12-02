@@ -36,9 +36,7 @@ def main():
         <camera><horizontal_fov>0.9</horizontal_fov><image><width>{args.width}</width><height>{args.height}</height></image>
         <clip><near>0.05</near><far>60</far></clip></camera></sensor></link></model>"""
     (tmp / "world.sdf").write_text(world.replace("<include>", viewer + "\n    <include>", 1))
-    plug = str(ROOT / "cart_gazebo/plugins")
-    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=f"snap{os.getpid()}",
-               GZ_SIM_SYSTEM_PLUGIN_PATH=plug, PYTHONPATH=plug + os.pathsep + os.environ.get("PYTHONPATH", ""))
+    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=f"snap{os.getpid()}")
     os.environ["GZ_PARTITION"] = env["GZ_PARTITION"]
     srv = subprocess.Popen(["gz", "sim", "-s", "-r", "--headless-rendering", "-v", "1", str(tmp / "world.sdf")],
                            env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=os.setsid)

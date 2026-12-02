@@ -1,7 +1,7 @@
 # /// script
 # dependencies = ["pyyaml"]
 # ///
-"""Drive wheel, 150 mm, in the wheel link's frame: origin at the axle centre, axle along Y.
+"""Drive wheel, 200 mm, in the wheel link's frame: origin at the axle centre, axle along Y.
 
 wheel_left has its decorated face to +Y (outboard on the left side), wheel_right to -Y.
 """

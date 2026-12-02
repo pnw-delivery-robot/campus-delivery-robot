@@ -19,7 +19,9 @@ ros2 launch cart_bringup sim.launch.py world:=/abs/path/world.sdf
 Campus (PNW Hammond from OpenStreetMap, 12 people walking, street furniture, perception running):
 
 ```bash
-ros2 launch cart_bringup campus.launch.py                        # what-if cart drives SULB -> Calumet Hall
+ros2 launch cart_bringup campus.launch.py                        # the cart drives SULB -> Calumet Hall
+ros2 launch cart_bringup campus.launch.py gamepad:=true          # a gamepad takes over while LB / L1 is held
+python tools/wasd_teleop.py                                       # keyboard takes over while a key is held
 ros2 launch cart_bringup campus.launch.py lighting:=night foxglove:=true
 ros2 launch cart_bringup campus.launch.py follow_route:=false     # you drive: publish /cmd_vel_in
 ```

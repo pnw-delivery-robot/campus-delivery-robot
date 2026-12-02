@@ -12,9 +12,8 @@ add_custom_command(
 # Campus worlds: <name> <cart model> <lighting>. 12 people, 60 pieces of street furniture, seed 1.
 set(CAMPUS_VARIANTS
   "pnw_hammond cart day"
-  "pnw_hammond_whatif cart_turn_whatif day"
-  "pnw_hammond_whatif_dusk cart_turn_whatif dusk"
-  "pnw_hammond_whatif_night cart_turn_whatif night")
+  "pnw_hammond_dusk cart dusk"
+  "pnw_hammond_night cart night")
 set(CAMPUS_OUTPUTS "")
 set(CAMPUS_DATA ${CMAKE_CURRENT_BINARY_DIR}/campus)
 foreach(v ${CAMPUS_VARIANTS})
@@ -40,7 +39,7 @@ foreach(v ${CAMPUS_VARIANTS})
   list(APPEND CAMPUS_OUTPUTS ${out})
 endforeach()
 add_custom_target(worlds ALL DEPENDS ${WORLD} ${CAMPUS_OUTPUTS})
-install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/worlds ${CMAKE_CURRENT_BINARY_DIR}/campus ${CMAKE_CURRENT_BINARY_DIR}/models config plugins DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/worlds ${CMAKE_CURRENT_BINARY_DIR}/campus ${CMAKE_CURRENT_BINARY_DIR}/models config DESTINATION share/${PROJECT_NAME})
 install(PROGRAMS scripts/pedestrians.py scripts/route_follower.py DESTINATION lib/${PROJECT_NAME})
 ament_environment_hooks(${CMAKE_CURRENT_SOURCE_DIR}/env-hooks/${PROJECT_NAME}.dsv.in)
 ament_package()

@@ -1,6 +1,6 @@
 # Last-Mile Campus Delivery Robot
 
-A six-wheel rocker-bogie cart that carries food, school supplies and parcels between buildings at
+A bare-bones cart (two driven wheels, two casters, an open frame and a bucket: decision D-013) that carries food, school supplies and parcels between buildings at
 Purdue University Northwest (Hammond), first route **SULB → Calumet Hall**, no street crossing.
 MVP by May 2027: autonomous driving on one route, plus time-sensitive rerouting.
 

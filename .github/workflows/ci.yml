@@ -84,12 +84,18 @@ jobs:
       - name: Obstacle drive test
         shell: bash -el {0}
         run: source install/setup.bash && python tests/drive_test.py --lip 0.03 | tee drive.json
+      - name: Braking does not tip the cart
+        shell: bash -el {0}
+        run: source install/setup.bash && python tests/brake_tip_test.py --out brake.json
+      - name: Gamepad over keyboard over autonomy
+        shell: bash -el {0}
+        run: source install/setup.bash && python tests/teleop_mux_check.py | tee mux.json
       - name: Campus curbs stop the cart, curb ramps let it up
         shell: bash -el {0}
         run: source install/setup.bash && python tests/campus_curb_test.py --out curbs.json
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: sim-logs, path: "drive.json\ncurbs.json\n/tmp/ros_smoke/" }
+        with: { name: sim-logs, path: "drive.json\ncurbs.json\nbrake.json\nmux.json\n/tmp/ros_smoke/" }
 
   cad:
     runs-on: ubuntu-latest

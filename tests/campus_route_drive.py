@@ -50,7 +50,7 @@ def main() -> None:
     ap.add_argument("--lighting", default="day")
     ap.add_argument("--params", default=None)
     ap.add_argument("--torque", type=float, default=None, help="per-wheel torque cap, N.m (default params)")
-    ap.add_argument("--grip", type=float, default=None, help="tyre friction for all six wheels")
+    ap.add_argument("--grip", type=float, default=None, help="tyre friction for every wheel")
     ap.add_argument("--wall-timeout", type=float, default=900)
     ap.add_argument("--detector", default=None, help="DART collision detector: fcl, bullet, ode or dart")
     ap.add_argument("--start-at", type=float, default=3.0, help="start this many metres along the route")
@@ -63,8 +63,7 @@ def main() -> None:
     if a.grip is not None:
         import yaml
         pp = yaml.safe_load(Path(params).read_text())
-        pp.setdefault("randomization", {})["wheel_friction"] = {
-            f"{s}_{q}": a.grip for s in ("left", "right") for q in ("front", "middle", "rear")}
+        pp.setdefault("randomization", {})["wheel_friction"] = {"all": a.grip}
         params = str(tmp / "params.yaml")
         Path(params).write_text(yaml.safe_dump(pp))
     extra = ["--torque-limit", str(a.torque)] if a.torque else []
@@ -78,10 +77,7 @@ def main() -> None:
     route = json.loads((tmp / "route.json").read_text())
     wps = route["waypoints"]
 
-    plug = str(ROOT / "cart_gazebo/plugins")
-    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=f"campus{os.getpid()}",
-               GZ_SIM_SYSTEM_PLUGIN_PATH=plug + os.pathsep + os.environ.get("GZ_SIM_SYSTEM_PLUGIN_PATH", ""),
-               PYTHONPATH=plug + os.pathsep + os.environ.get("PYTHONPATH", ""))
+    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=f"campus{os.getpid()}")
     os.environ["GZ_PARTITION"] = env["GZ_PARTITION"]
     server = subprocess.Popen(["gz", "sim", "-s", "-r", "-v", "1", str(tmp / "world.sdf")], env=env,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, preexec_fn=os.setsid)

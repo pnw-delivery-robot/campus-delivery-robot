@@ -92,3 +92,50 @@ of the tray and the camera behind a visor. They need frame brackets at the same 
 need a splash-proof box because nothing else keeps rain off them. `cart_inside` (shell off) is the closer
 picture today. Shell research (RG-A4) drops to "if time".
 
+## D-013 · 2026-12-02 · Bare-bones cart: two driven wheels, bought parts on USB, RTK GPS first (Jih)
+Reverses D-001 (six-wheel rocker-bogie) and the 7 motors and 24 V battery of D-011; D-002 and D-005 no longer apply.
+Chose: (1) two driven wheels in front and two swivel casters behind; no rocker-bogie, no differential.
+(2) Motors: 2 x goBILDA 5203 Yellow Jacket 71.2:1 (12 V, 84 rpm, 9.2 N.m stall) plus one spare, on 200 mm
+wheels; the battery therefore becomes 12 V. (3) The RoboClaw 2x30A goes on USB straight to the Jetson; no
+Teensy and no micro-ROS in the drive or safety path. (4) The ZED-F9P RTK GPS moves into the first order.
+(5) ROS 2 Jazzy stays, with stock packages (RoboClaw driver, LiDAR, camera, GPS, robot_localization, Nav2)
+plus cart_perception and the rerouting package. (6) Removed: shell and lid, lid lock, LTE router, six
+ultrasonics, rear camera, security hardware, custom PCB. Cargo is a bucket on an open frame.
+Rejected: four-wheel skid steer with the 37D motors (0 % of the commanded turn even at 90 % of stall) or
+with stronger motors (turns properly only at 90 % of stall); two 37D motors (58 % of stall on a 1:12 ramp;
+the 100:1 stops there); casters in front (30 mm lip not crossed); a bought base (Scout Mini $4,500-5,000);
+dropping ROS 2 (every bought part has a ROS 2 driver, and both papers' code is ROS 2).
+Why: the six-wheel cart cannot turn, nothing connects ROS to motors, nothing localises the cart, and few
+people are building. Fewer custom parts means fewer things only this team can fix.
+Evidence: `docs/reports/2026-12-02-base-sizing/` (128 simulator runs, SIMULATION ONLY, plus hand numbers
+from maker data), `docs/design-v2.md` (sources for the RoboClaw, Nav2 GPS, InCORS and JetPack claims).
+Cost: a 30 mm lip from a standstill needs near-stall torque, and casters are poor on rough ground; top speed
+about 0.85 m/s; the cart can tip forward under hard braking downhill (hand estimate, untested); an open
+frame keeps no rain off; RTK corrections need internet and the LTE router is gone.
+Not done yet: `params/cart.yaml`, the Gazebo model, the CAD, the placement check and the tests still
+describe the six-wheel cart. Papers: nothing of the perception or rerouting work is removed.
+Decided by Jih as co-lead on 2026-12-02 ("show me proof for each and we can change it ... lets re design
+everything"); drafted by Claude. To confirm with the owners: Adrian (kinematics and mass, repo rule), Ian and
+Hunter (motor, wheel, braking), Samudra and JacJac (12 V battery, fuses), Andre (GPS), the security team
+(whether a paper or grant line needs the removed hardware).
+
+## D-014 · 2026-12-02 · Cart v2 details settled while building the model; manual driving (Jih, Claude)
+Jih's calls: (1) the cart must also be drivable by hand, with a gamepad or a keyboard; (2) the removed shell,
+lock and security hardware stay out even if a presentation or proposal mentions them (the presentations
+change); (3) "finish everything": rebuild the model, CAD and tests for D-013.
+Chose, each for a measured reason (`docs/reports/2026-12-02-cart-v2/`, SIMULATION ONLY):
+(a) 150 mm casters, not 125: with 125 mm the cart stops at the 30 mm one-sided lip of the obstacle track at
+half of stall; with 150 mm it finishes. (b) The LiDAR low on the front of the deck (0.26 m, 230 deg clear),
+not on a mast above the bucket: a mast looks over children, benches and bollards. Nothing looks behind.
+(c) The two VL53L1X and the IMU on a USB-to-I2C bridge on the sensor shelf: their runs to the Jetson would be
+over the 0.5 m I2C rule. (d) base_link under the middle of the drive axle, the point the cart turns about.
+(e) One command mux (stock `twist_mux`): gamepad (stock `joy` + `teleop_twist_joy`) over keyboard
+(`tools/wasd_teleop.py`) over autonomy, all through the safety monitor. (f) The what-if cart (stall torque,
+low grip) is gone: every world uses the cart of `params/cart.yaml`.
+Rejected: keeping the rear camera (D-013 removed it; revisit after the first drives); a sticky manual mode
+(autonomy resumes 0.5 s after the pad goes quiet; revisit on hardware).
+Not decided: the motor ratio stays 71.2:1; Claude's advice is to keep it for the first build and buy a pair
+of 50.9:1 ($109.98) to swap in later. GPS corrections stay on INDOT's network over a hotspot; our own base
+station is the offline option if the team wants it.
+Kinematics and mass in `params/cart.yaml` changed: Adrian approves them at review (repo rule 2).
+
