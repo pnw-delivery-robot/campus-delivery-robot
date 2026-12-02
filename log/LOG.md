@@ -1,5 +1,30 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (street view, curb standards, bought parts, placement) · Claude with Jih · feat/components-and-street-survey · issue #16
+Goal: check the campus in Google Maps, look up US curb rules, put the parts the team budgeted into the CAD and
+test whether their placements make sense.
+Did: skills `street-view-survey`, `component-placement` (rule sets) and vendored `find-skills` (vercel-labs,
+MIT); looked at six places in Street View in Jih's open tab and wrote our own notes
+(`worlds_src/pnw_hammond_street_survey.yaml`); `ground.standards` in `pnw_hammond_extra.yaml` (AASHTO curb
+types, ADA 303 / PROWAG lips, widths); `params/components.yaml` from the team budget sheet;
+`cad/src/components.py` (`cart_inside`: the parts as real-size boxes on the base plate, own STEP and render);
+`tools/placement_eval.py` (in CI) and `docs/reports/2026-12-02-placement/`.
+Found: (1) Street View inside campus is from Jul 2011, the perimeter streets from 2024; no curb heights exist
+in Google Maps; the three route crossings cannot be seen. Ramps on Woodmar have brick-red warning strips and
+full curbs: agrees with the model. (2) The sim models TF-Luna ToF sensors; the budget buys Pololu VL53L1X.
+(3) One ToF beam cannot tell a 1:12 ramp from a drop (that is issue #16); the VL53L1X's movable region of
+interest gives two zones and a slope: at z 0.25 m, 26 deg down it stops from 1.06 m/s and tells drops of
+4.5 cm or more from a ramp, on paper. (4) LiDAR and camera poses pass their rules; the LiDAR cannot see a
+15 cm curb at any sensible height. (5) Ultrasonic beams meet the ground 0.44 m out. (6) The 50 Ah battery is
+about 10 cm too tall for the tray; the budget has 5 motors for 6 wheels.
+Evidence: `docs/reports/2026-12-02-placement/` (geometry on paper, nothing mounted), `cad/renders/cart_inside.png`.
+Not changed: sensor poses and the ToF model in `params/cart.yaml`, the curb detector, the ground model.
+The reference CAD (`autonomous-delivery-robot-2`) is one SolidWorks assembly file without its part files and
+six pictures: it cannot be opened or edited, so the code CAD (already styled after it) got the parts instead.
+`npx skills find` returns nothing from this workspace (skills.sh not reachable or no match): searched by hand.
+Didn't finish: VL53L1X in the sim and a two-zone curb detector; depth-image curb detection; datasheet re-read
+for sizes marked "typical" or "not re-read"; night/dusk perception runs; smooth diagonal curbs; real relief.
+
 ## 2026-12-02 (campus ground levels and trees) · Claude with Jih · feat/perception-mvp · no issue
 Goal: real trees, and roads versus walkways as real geometry with the right height differences, from data.
 Did: fetched the public USGS lidar point cloud for the campus (12 tiles, 821,085 points, 2018) and committed

@@ -19,6 +19,8 @@ Every number in `params/cart.yaml` → `sensors` must trace to a row here. Read 
 | | rate, FOV, ambient | 1–250 Hz (100 Hz default), 2°, 70 klux | same |
 | | operating temperature | −10 to 60 °C (Hammond winters go below this) | same |
 | | size | 35 × 21.25 × 12.5 mm | same |
+| ST VL53L1X on the Pololu carrier (**the ToF the budget buys; not yet in the sim**) | field of view, range, rate | 27° typical full FoV, up to 4 m, up to 50 Hz; region of interest size and position programmable | [st.com VL53L1X](https://www.st.com/en/imaging-and-photonics-solutions/vl53l1x.html) |
+| | range in sunlight, carrier size, I2C details | not yet (datasheet DS12385 not re-read; see `params/components.yaml`) | — |
 | JSN-SR04T | all | not yet | — |
 | Adafruit BNO085 | noise density, rates | not yet (sim: 100 Hz, Gazebo default noise) | — |
 | SparkFun ZED-F9P | all | not yet (modelled later; not used in v1) | — |

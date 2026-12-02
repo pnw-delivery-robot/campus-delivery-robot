@@ -8,7 +8,7 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 | --- | --- |
 | params → Gazebo model | working (CAD meshes as visuals, boxes as collisions) |
 | Rocker-bogie differential in sim | verified (spike 2026-12-01) |
-| Sensors in sim | in progress: IMU, LiDAR, colour camera, 2 × TF-Luna work; LiDAR/ToF/OAK-D size from datasheets; depth, ultrasonics, IMU noise not yet |
+| Sensors in sim | in progress (ToF modelled as TF-Luna, budget buys VL53L1X): IMU, LiDAR, colour camera, 2 × TF-Luna work; LiDAR/ToF/OAK-D size from datasheets; depth, ultrasonics, IMU noise not yet |
 | Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + public lidar: car surfaces at road level, lawns and walkways 0.15 m higher, 104 generated curb ramps, 1,110 real trees, 12 walking people, day/dusk/night; plain facades, Calumet Hall traced ±5 m, ramps and curbs not surveyed |
 | ROS 2 launch + bridge | working |
 | CAD (build123d) | working, concept v0: STEP, renders, sim meshes, automatic checks |
@@ -18,7 +18,7 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 | Repo / CI | in progress: 5 public repos pushed (pnw-delivery-robot), wiki 9 pages, 14 research-goal issues seeded; CI green on GitHub (params, gitleaks, CAD checks, ROS smoke + drive test; run 46778703229); branch protection not set |
 | Dev env | in progress: conda/RoboStack on Linux verified; Mac, Windows, container not verified |
 | Team goals | in progress: goals as GitHub issues + Discord `#goals` channel webhook (bot removed, D-006) |
-| Agent skills | working: 16 project skills + 18 vendored (`.claude/skills/VENDORED.md`) |
+| Agent skills | working: 18 project skills + 19 vendored (`.claude/skills/VENDORED.md`) |
 | Robustness (domain randomization) | working: 200-run batch on the test track, turning test (spike 2026-12-01) |
 
 ## Done (with proof)
@@ -45,6 +45,11 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 - Campus ground levels, SIMULATION ONLY: curbs stop the cart from four directions and ramps let it up
   (6/6), SULB → Calumet Hall reached with three drive crossings (360 m, 407 s):
   `docs/reports/2026-12-02-campus-levels/`
+
+- Bought parts listed with sizes (`params/components.yaml`) and placed in the CAD (`cart_inside`); placement
+  checked on paper: tray layout fits, LiDAR and camera poses pass, ToF pose and sensor model do not match
+  what is being bought: `docs/reports/2026-12-02-placement/`
+- Campus checked in Street View (2011 inside, 2024 on the streets): `worlds_src/pnw_hammond_street_survey.yaml`
 
 ## In progress
 

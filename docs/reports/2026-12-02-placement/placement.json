@@ -1,0 +1,306 @@
+{
+ "note": "geometry on paper, not measured on a robot",
+ "stopping_distance_at_service_speed_m": 0.65,
+ "service_speed_mps": 1.0,
+ "tof": [
+  {
+   "name": "A  what the sim models: TF-Luna, 2 deg beam",
+   "x_m": 0.292,
+   "z_m": 0.2,
+   "pitch_deg": 30.0000701530499,
+   "fov_deg": 2,
+   "zones": 1,
+   "flat_range_m": 0.4,
+   "lookahead_past_front_tyre_m": 0.313,
+   "legal_ramp_reads_as": 0.076,
+   "unit": "m of extra range",
+   "smallest_drop_told_from_a_ramp_m": 0.085,
+   "sees_15cm_curb": true,
+   "max_speed_to_stop_in_time_mps": 0.73,
+   "stops_at_service_speed": false,
+   "cone_clears_bumper": true,
+   "range_ok_in_sun_short_mode": true
+  },
+  {
+   "name": "B  bought VL53L1X, full 27 deg cone, same pose",
+   "x_m": 0.292,
+   "z_m": 0.2,
+   "pitch_deg": 30.0000701530499,
+   "fov_deg": 27,
+   "zones": 1,
+   "flat_range_m": 0.381,
+   "lookahead_past_front_tyre_m": 0.297,
+   "legal_ramp_reads_as": 0.06,
+   "unit": "m of extra range",
+   "smallest_drop_told_from_a_ramp_m": 0.04,
+   "sees_15cm_curb": true,
+   "max_speed_to_stop_in_time_mps": 0.7,
+   "stops_at_service_speed": false,
+   "cone_clears_bumper": true,
+   "range_ok_in_sun_short_mode": true
+  },
+  {
+   "name": "C  VL53L1X, 15 deg region of interest, same pose",
+   "x_m": 0.292,
+   "z_m": 0.2,
+   "pitch_deg": 30.0000701530499,
+   "fov_deg": 15,
+   "zones": 1,
+   "flat_range_m": 0.394,
+   "lookahead_past_front_tyre_m": 0.308,
+   "legal_ramp_reads_as": 0.07,
+   "unit": "m of extra range",
+   "smallest_drop_told_from_a_ramp_m": 0.045,
+   "sees_15cm_curb": true,
+   "max_speed_to_stop_in_time_mps": 0.72,
+   "stops_at_service_speed": false,
+   "cone_clears_bumper": true,
+   "range_ok_in_sun_short_mode": true
+  },
+  {
+   "name": "D  VL53L1X two zones, same pose",
+   "x_m": 0.292,
+   "z_m": 0.2,
+   "pitch_deg": 30.0000701530499,
+   "fov_deg": 15,
+   "zones": 2,
+   "flat_range_m": 0.394,
+   "lookahead_past_front_tyre_m": 0.416,
+   "legal_ramp_reads_as": 0.055,
+   "unit": "slope",
+   "smallest_drop_told_from_a_ramp_m": 0.04,
+   "sees_15cm_curb": true,
+   "max_speed_to_stop_in_time_mps": 0.83,
+   "stops_at_service_speed": false,
+   "cone_clears_bumper": true,
+   "range_ok_in_sun_short_mode": true
+  },
+  {
+   "name": "E  best found: VL53L1X two zones, z 0.25 m, pitch 26 deg",
+   "x_m": 0.292,
+   "z_m": 0.25,
+   "pitch_deg": 26,
+   "fov_deg": 15,
+   "zones": 2,
+   "flat_range_m": 0.558,
+   "lookahead_past_front_tyre_m": 0.654,
+   "legal_ramp_reads_as": 0.047,
+   "unit": "slope",
+   "smallest_drop_told_from_a_ramp_m": 0.045,
+   "sees_15cm_curb": true,
+   "max_speed_to_stop_in_time_mps": 1.06,
+   "stops_at_service_speed": true,
+   "cone_clears_bumper": true,
+   "range_ok_in_sun_short_mode": true
+  }
+ ],
+ "lidar": [
+  {
+   "name": "current: notch at the front of the tray",
+   "pose_m": [
+    0.275,
+    0,
+    0.225
+   ],
+   "clear_arc_deg": 240,
+   "lowest_thing_it_sees_m": 0.225,
+   "sees_15cm_curb": false,
+   "sees_shins": true,
+   "ground_hit_when_on_a_ramp_m": 2.7,
+   "ground_looks_like_an_obstacle_inside_2m_on_a_ramp": false,
+   "an_up_ramp_looks_like_a_wall": false,
+   "above_envelope_height": false,
+   "note": "rear 120 deg blocked by the body: rear ultrasonics and rear camera cover it"
+  },
+  {
+   "name": "low: under the front bumper",
+   "pose_m": [
+    0.31,
+    0,
+    0.12
+   ],
+   "clear_arc_deg": 172,
+   "lowest_thing_it_sees_m": 0.12,
+   "sees_15cm_curb": true,
+   "sees_shins": true,
+   "ground_hit_when_on_a_ramp_m": 1.44,
+   "ground_looks_like_an_obstacle_inside_2m_on_a_ramp": true,
+   "an_up_ramp_looks_like_a_wall": true,
+   "above_envelope_height": false,
+   "note": "front wheels cut the arc; sees curbs but every ramp looks like a wall"
+  },
+  {
+   "name": "high: mast above the lid, rear corner",
+   "pose_m": [
+    -0.27,
+    0.17,
+    0.62
+   ],
+   "clear_arc_deg": 360,
+   "lowest_thing_it_sees_m": 0.62,
+   "sees_15cm_curb": false,
+   "sees_shins": false,
+   "ground_hit_when_on_a_ramp_m": 7.44,
+   "ground_looks_like_an_obstacle_inside_2m_on_a_ramp": false,
+   "an_up_ramp_looks_like_a_wall": false,
+   "above_envelope_height": true,
+   "note": "full circle, but looks over small obstacles and curbs, shakes, and the lid opens past it"
+  },
+  {
+   "name": "brow: slot under the lid rim, front",
+   "pose_m": [
+    0.29,
+    0,
+    0.47
+   ],
+   "clear_arc_deg": 200,
+   "lowest_thing_it_sees_m": 0.47,
+   "sees_15cm_curb": false,
+   "sees_shins": false,
+   "ground_hit_when_on_a_ramp_m": 5.64,
+   "ground_looks_like_an_obstacle_inside_2m_on_a_ramp": false,
+   "an_up_ramp_looks_like_a_wall": false,
+   "above_envelope_height": false,
+   "note": "hip height: misses shins of children, benches' legs, bollards under 0.47 m"
+  }
+ ],
+ "camera": [
+  {
+   "name": "current: behind the visor, level",
+   "x_m": 0.312,
+   "z_m": 0.44,
+   "pitch_down_deg": 0,
+   "ground_visible_from_m": 0.86,
+   "ground_within_1m": true,
+   "whole_1p8m_person_from_m": 2.67,
+   "person_by_3m": true,
+   "depth_on_ground_from_m": 0.79,
+   "curb_in_depth_before_stopping_distance": true
+  },
+  {
+   "name": "visor, 10 deg down",
+   "x_m": 0.312,
+   "z_m": 0.44,
+   "pitch_down_deg": 10,
+   "ground_visible_from_m": 0.58,
+   "ground_within_1m": true,
+   "whole_1p8m_person_from_m": 4.45,
+   "person_by_3m": false,
+   "depth_on_ground_from_m": 0.54,
+   "curb_in_depth_before_stopping_distance": false
+  },
+  {
+   "name": "visor, 5 deg up",
+   "x_m": 0.312,
+   "z_m": 0.44,
+   "pitch_down_deg": -5,
+   "ground_visible_from_m": 1.09,
+   "ground_within_1m": false,
+   "whole_1p8m_person_from_m": 2.18,
+   "person_by_3m": true,
+   "depth_on_ground_from_m": 0.99,
+   "curb_in_depth_before_stopping_distance": true
+  },
+  {
+   "name": "low: front of the tray, level",
+   "x_m": 0.3,
+   "z_m": 0.26,
+   "pitch_down_deg": 0,
+   "ground_visible_from_m": 0.51,
+   "ground_within_1m": true,
+   "whole_1p8m_person_from_m": 3.02,
+   "person_by_3m": false,
+   "depth_on_ground_from_m": 0.47,
+   "curb_in_depth_before_stopping_distance": false
+  }
+ ],
+ "ultrasonic": {
+  "height_m": 0.255,
+  "beam_edge_meets_ground_at_m": 0.44,
+  "blind_zone_m": 0.25,
+  "ground_echo_inside_useful_range": true,
+  "tilt_up_to_clear_ground_to_2m_deg": 23
+ },
+ "layout": {
+  "tray_inside_mm": [
+   588,
+   348,
+   111
+  ],
+  "parts": 10,
+  "problems": [],
+  "inside_parts_mass_kg": 6.6,
+  "inside_parts_com_mm": [
+   -47,
+   4,
+   235
+  ],
+  "battery_50ah_fits_tray": false,
+  "battery_50ah_too_tall_by_mm": 104,
+  "cables": [
+   {
+    "run": "OAK-D Lite -> Jetson",
+    "kind": "USB 3",
+    "length_m": 0.57,
+    "limit_m": 2.0,
+    "ok": true
+   },
+   {
+    "run": "RPLIDAR C1 -> Jetson",
+    "kind": "USB 2",
+    "length_m": 0.25,
+    "limit_m": 5.0,
+    "ok": true
+   },
+   {
+    "run": "ToF left -> Teensy",
+    "kind": "I2C",
+    "length_m": 0.47,
+    "limit_m": 0.5,
+    "ok": true
+   },
+   {
+    "run": "ToF right -> Teensy",
+    "kind": "I2C",
+    "length_m": 0.32,
+    "limit_m": 0.5,
+    "ok": true
+   },
+   {
+    "run": "IMU -> Teensy",
+    "kind": "I2C",
+    "length_m": 0.38,
+    "limit_m": 0.5,
+    "ok": true
+   },
+   {
+    "run": "Teensy -> RoboClaw",
+    "kind": "UART",
+    "length_m": 0.5,
+    "limit_m": 3.0,
+    "ok": true
+   },
+   {
+    "run": "Teensy -> Jetson",
+    "kind": "USB 2",
+    "length_m": 0.27,
+    "limit_m": 5.0,
+    "ok": true
+   },
+   {
+    "run": "battery -> fuse block",
+    "kind": "power",
+    "length_m": 0.36,
+    "limit_m": 0.6,
+    "ok": true
+   },
+   {
+    "run": "fuse block -> RoboClaw",
+    "kind": "power",
+    "length_m": 0.21,
+    "limit_m": 0.6,
+    "ok": true
+   }
+  ]
+ }
+}

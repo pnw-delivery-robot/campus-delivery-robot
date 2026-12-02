@@ -21,6 +21,7 @@ starting point he edits or replaces (D-001, RG-A1).
 | `src/arms.py` | rockers and bogies with the inboard motors, each in its own link frame (origin at its pivot) |
 | `src/wheel.py` | 150 mm wheel with tyre and hub |
 | `src/cart.py` | assembly: `cart`, `cart_lid_open`, `cart_on_a_bump` |
+| `src/components.py` | the bought parts as real-size boxes from `params/components.yaml`: `internals`, `cart_inside` (shell off) |
 | `src/checks.py` | design checks → `checks.json`, exits 1 on failure |
 | `src/exports.py` | STEP, sim meshes, renders |
 

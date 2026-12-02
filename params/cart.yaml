@@ -98,6 +98,9 @@ sensors:
     height: 360
     hfov_deg: 69               # placeholder until the datasheet pass
     size: [0.091, 0.028, 0.0175]     # OAK-D Lite 91 x 28 x 17.5 mm, 75 mm stereo baseline (Luxonis DM9095 page)
+  # MISMATCH: the sim models a Benewake TF-Luna (one thin beam). The budget buys 2 x Pololu VL53L1X (27 deg
+  # cone). Proposed for the VL53L1X: z 0.25, pitch 26 deg, two zones per sensor
+  # (docs/reports/2026-12-02-placement, issue #16). Pose and model below are unchanged until that is decided.
   tof:                         # Benewake TF-Luna x2, front corners, pitched 30 deg down for drop-offs
     poses:
       - [0.292, 0.150, 0.200, 0.0, 0.5236, 0.0]
