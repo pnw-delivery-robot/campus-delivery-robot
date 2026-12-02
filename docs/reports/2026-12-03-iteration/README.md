@@ -126,7 +126,7 @@ walkways). Each stands 6 m ahead on flat ground. The cart drives at it at 0.6 m/
 - Not tried: things approached at an angle, glass, chains between bollards, anything overhanging above
   0.30 m other than a seat (a truck's tail lift, a barrier arm), children, dogs.
 
-What would close the bench gap, for Jih to choose (`needs-human` issue): the OAK-D's depth image turned into
+What would close the bench gap, for Jih to choose (issue #23): the OAK-D's depth image turned into
 "nearest thing in front of the bucket" (on the Jetson, so the stop would depend on the AI computer), or a
 small range sensor at seat height on the Pi (cheap, short range in sunlight), or a second LiDAR tilted
 down. None is tried.
@@ -213,7 +213,7 @@ things): Andre's rerouting was not touched.
 ## Not done
 
 - Localisation and Nav2 in the simulator (above).
-- The bench case has no fix: a second sensor has to be chosen first (`needs-human` issue).
+- The bench case has no fix: a second sensor has to be chosen first (issue #23).
 - Hardware: the Jetson and Pi set-up and the curb-sensor bench test need the parts on a desk.
 - The position error of tracked people (median 0.15 m against the proposal's 0.10 m) is not explained.
 

@@ -180,7 +180,7 @@ at any speed, 20 mm from 0.5 m/s, 25 mm from 0.6 and 30 mm only at 0.85; the hea
 the axle) brings 30 mm at 0.6 back and changes no other cell; not done, it is a kinematics change for one
 cell of the table. At stall torque this cart crosses 30 mm from 0.3 m/s.
 (2) **The 2D LiDAR does not see a bench or a picnic table
-approached between the legs: the cart drove under the seat until the bucket hit.** Not solved: BLOCKERS.
+approached between the legs: the cart drove under the seat until the bucket hit.** Not solved: BLOCKERS, issue #23.
 (3) Whether a Pi 5 carries Nav2 with a GPS position is not measured.
 Kinematics and mass in `params/cart.yaml` changed (body mass and centre of mass, LiDAR height): Adrian
 approves them at review (repo rule 2). Electrical (Samudra, JacJac) to confirm the battery and fuses.

@@ -159,7 +159,7 @@ any network, the base station fits in the money left over.
 
 | Risk | Test | Who |
 | --- | --- | --- |
-| **The LiDAR sees one slice, 0.30 m up.** In simulation the cart drove under a bench seat and a picnic-table seat until the bucket hit, with the safety monitor reporting "clear" | choose a second sensor for what is in front of the bucket (camera depth, or a small range sensor at seat height) before any drive among people: `needs-human` issue | Jih, Justin |
+| **The LiDAR sees one slice, 0.30 m up.** In simulation the cart drove under a bench seat and a picnic-table seat until the bucket hit, with the safety monitor reporting "clear" | choose a second sensor for what is in front of the bucket (camera depth, or a small range sensor at seat height) before any drive among people: issue #23 | Jih, Justin |
 | Does a Raspberry Pi 5 carry Nav2 with a GPS position at 0.85 m/s? | run the navigation stack on a real Pi 5 against a recorded drive and watch the CPU. Fallback: the planner moves to the Jetson, the safety monitor stays on the Pi | Jih, Justin, Andre |
 | Lips on the real route. In simulation the cart crosses 13, 20 and 30 mm lips at 0.6 m/s, but a 30 mm lip met at 0.3 m/s or from a standstill stops it | walk SULB to Calumet Hall with a ruler: every lip, crack and joint over 10 mm, with a photo of the ground only (issue #14) | Jih, Justin, Andre |
 | Forward tip when braking hard downhill (driven wheels in front). Simulated: no caster lift at 2.5 m/s² on the flat or down a 1:12 ramp, empty or with 5 kg at the bucket rim; by hand it tips at about 5 m/s² | repeat on the real cart at walking pace with a spotter before any ramp | Ian, Hunter, Adrian |

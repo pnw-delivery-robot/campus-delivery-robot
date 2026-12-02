@@ -121,7 +121,7 @@ _Rewritten to be true right now. Last update: 2026-12-02 (D-015 iteration) by Cl
 
 ## Next up
 
-0. Jih: choose what sees a bench seat (`needs-human` issue); owners review D-013 to D-015 (Adrian:
+0. Jih: choose what sees a bench seat (issue #23); owners review D-013 to D-015 (Adrian:
    kinematics and mass; Ian, Hunter: motor, wheel, caster, how long at stall; Samudra, JacJac: battery and
    fuses); then order plan v3
 1. Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu` and `/odom`, then Nav2's GPS tutorial

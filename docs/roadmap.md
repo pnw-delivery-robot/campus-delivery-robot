@@ -26,7 +26,7 @@ This file is the same list for people reading the repo; it is refreshed when a g
 - [x] Manual driving by gamepad or keyboard over autonomy (simulation; faked gamepad)
 - [x] PRs #15, #17, #21 and #22 merged (on Jih's instruction; no teammate has reviewed them)
 - [x] Two computers decided, battery maths done, parts placed, campus furniture and night tried in simulation (D-015)
-- [ ] Something that sees a bench seat chosen (`needs-human` issue)
+- [ ] Something that sees a bench seat chosen (issue #23)
 - [ ] Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu`, `/odom`; then Nav2
 
 ### Gate 1: every part chosen — end of December
