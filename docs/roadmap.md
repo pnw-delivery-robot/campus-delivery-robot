@@ -1,0 +1,67 @@
+# Roadmap: from simulation to a cart that drives the route
+
+Written 2026-12-02. **The live copy is the GitHub issue [pnw-delivery-robot/campus-delivery-robot#18](https://github.com/pnw-delivery-robot/campus-delivery-robot/issues/18)**: tick boxes there.
+This file is the same list for people reading the repo; it is refreshed when a gate changes.
+
+| Team | Their list |
+| --- | --- |
+| Mechanical | [pnw-delivery-robot/campus-delivery-robot#19](https://github.com/pnw-delivery-robot/campus-delivery-robot/issues/19) |
+| Mechatronics | [pnw-delivery-robot/firmware#1](https://github.com/pnw-delivery-robot/firmware/issues/1) |
+| Electrical | [pnw-delivery-robot/firmware#2](https://github.com/pnw-delivery-robot/firmware/issues/2) |
+| Perception | [pnw-delivery-robot/perception#1](https://github.com/pnw-delivery-robot/perception/issues/1) |
+| Routing | [pnw-delivery-robot/rerouting#1](https://github.com/pnw-delivery-robot/rerouting/issues/1) |
+| Comms | [pnw-delivery-robot/campus-delivery-robot#20](https://github.com/pnw-delivery-robot/campus-delivery-robot/issues/20) |
+
+## Gates (proposed months; change them here when they move)
+
+### Gate 0: it works in simulation — done, December
+- [x] Cart, sensors and suspension in Gazebo with ROS 2
+- [x] Campus world with roads, curbs, ramps, trees and people
+- [x] Perception MVP drives SULB to Calumet Hall without hitting anyone and stops before curbs
+- [ ] PRs #15 and #17 reviewed and merged
+
+### Gate 1: every part chosen — end of December
+- [ ] Steering decision (#12): **nothing can be ordered or drawn until this is made**
+- [ ] Battery product named (#13)
+- [ ] Wheel and hub named (#6)
+- [ ] Frame layout sketched, frame-first (D-012)
+- [ ] Each team has confirmed its lines in the buying order (D-011)
+- [ ] Route surveyed on foot (#14)
+
+### Gate 2: parts ordered and working on a bench — January
+- [ ] Step 1 of `docs/budget-plan-2026-12.md` ordered
+- [ ] One motor turning from the controller; Teensy talking to ROS 2
+- [ ] Battery, fuse, converters and E-stop working on a bench
+- [ ] Jetson running the perception nodes; VL53L1X two-zone test done
+
+### Gate 3: it rolls — February
+- [ ] Frame built, six wheels on, suspension moves freely
+- [ ] Drives by joystick on flat ground; E-stop cuts motor power
+- [ ] Real speed, braking and turning measured and written into `params/cart.yaml`
+
+### Gate 4: it sees — March
+- [ ] Sensors mounted; real poses in `params/cart.yaml`
+- [ ] Route recorded by joystick; map built; localisation holds over the route
+- [ ] Curbs and people detected on the real route, supervised
+
+### Gate 5: it drives the route — April
+- [ ] SULB to Calumet Hall autonomously, with a person walking beside it and a hand on the stop
+- [ ] Rerouting takes the second path when an edge is made slow
+- [ ] Ten runs in a row without a touch
+
+### Gate 6: it is proven — May
+- [ ] The proposal's perception numbers on real data, with baselines
+- [ ] Rerouting results for senior design
+- [ ] Demo, reports, papers
+
+## For the team lead, every week
+- [ ] Which gate are we at, and which box moved since last week?
+- [ ] Who is blocked, and by whom? (each team list ends with "you block / you are blocked by")
+- [ ] Any decision waiting on a person? (`log/BLOCKERS.md`, issues labelled `needs-human`)
+- [ ] One update to the advisors from the `status` skill
+
+## Open risks
+- The cart as specified cannot turn in simulation (#12).
+- Curb sensing by two-zone VL53L1X and braking at 2.5 m/s² exist only in simulation.
+- Without a shell the electronics are in the weather.
+- The budget sheet adds up to $5,123 against a ceiling of about $4,000; the buying order fits, the sheet does not.

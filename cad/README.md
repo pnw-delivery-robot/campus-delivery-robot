@@ -7,6 +7,9 @@ starting point he edits or replaces (D-001, RG-A1).
 
 ![The cart, CAD v0](renders/cart_iso.png)
 
+> **D-012 (2026-12-02): the cart will be an open frame with the parts on it; this shell is built only if there
+> is time.** `cart_inside` (shell off) is the closer picture. A frame-first model is the next CAD step.
+>
 > v0 is a concept: proportions from params, styling from a reference look (white shell, black visor,
 > red "eyes", lime accents). Wall thicknesses, fasteners, the battery bay and the electronics tray are
 > **not designed yet**. Nothing here has been printed or load-tested.

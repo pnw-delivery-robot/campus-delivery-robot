@@ -52,6 +52,8 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 - Decisions D-011: VL53L1X, 7 motors, 20 Ah battery, spending order under $4,000: `docs/budget-plan-2026-12.md`
 - Campus checked in Street View (2011 inside, 2024 on the streets): `worlds_src/pnw_hammond_street_survey.yaml`
 
+- Roadmap with gates and a to-do list per team: `docs/roadmap.md` (live copy: the Roadmap issue)
+
 ## In progress
 
 - Research goals for Adrian, Ian, Hunter, Electrical, route survey: `goals/research_goals.yaml` → GitHub issues
@@ -84,6 +86,8 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 - Real geometry: CAD v0 is a concept; Adrian decides the real one (RG-A1, RG-A3)
 
 ## Next up
+
+0. Gate 1 of `docs/roadmap.md`: steering decision, battery product, wheel choice, frame sketch (D-012: no shell)
 
 1. Branch protection on main; org Project board
 2. Steering decision (RG-D7): corner steering vs stronger motors vs geometry

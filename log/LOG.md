@@ -1,5 +1,12 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (roadmap and team to-do lists, D-012) · Claude with Jih · feat/components-and-street-survey
+Did: Jih's call D-012: frame and components first, shell only if time. Master to-do list from simulation to a
+driving cart as issue campus-delivery-robot#18, with one detailed list per team: campus-delivery-robot#19, firmware#1, firmware#2, perception#1, rerouting#1, campus-delivery-robot#20.
+`docs/roadmap.md` mirrors the master list. Gate months are proposals, not agreed dates.
+Not done: the CAD and sim still show the shelled body (see D-012); nobody is assigned on GitHub because the
+team's GitHub names are not known here.
+
 ## 2026-12-02 (budget without shipping, CAD research list, sim picture) · Claude with Jih · feat/components-and-street-survey
 Did: `docs/budget-plan-2026-12.md` no longer counts shipping or tax (parts are bought through the school):
 step 1 $3,025, steps 1 + 2 $3,634, then $320 of step 2b under $4,000; D-011 amended.

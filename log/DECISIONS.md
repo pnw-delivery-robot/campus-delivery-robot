@@ -82,3 +82,13 @@ Decided by Jih as co-lead on 2026-12-01 ("just make it happen", ceiling about $3
 To confirm with the owners: Adrian (battery bay, mass), Ian and Hunter (motors, braking), Samudra and JacJac
 (battery, converters), each team for the lines moved to step 3.
 
+## D-012 · 2026-12-02 · Frame and components first; a shell only if there is time (Jih)
+Chose: the cart is an open aluminium-extrusion frame with the parts mounted on it. The printed shell (the
+styled body in `cad/src/body.py`) is built only if everything else is done.
+Rejected: designing around the shell first (it is the least necessary part and the most print time).
+Why: one year, small budget; the frame carries everything that makes the cart drive.
+Consequences, not yet done: the CAD and the sim still show the shelled body and place the LiDAR in a notch
+of the tray and the camera behind a visor. They need frame brackets at the same poses, and the electronics
+need a splash-proof box because nothing else keeps rain off them. `cart_inside` (shell off) is the closer
+picture today. Shell research (RG-A4) drops to "if time".
+
