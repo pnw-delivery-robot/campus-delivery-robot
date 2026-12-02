@@ -15,7 +15,7 @@ _Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with 
 | Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (277 nodes, 662 edges), unsurveyed |
 | Perception | not started |
 | Evaluation harness | not started |
-| Repo / CI | in progress: 5 public repos created on GitHub; push blocked until the Claude GitHub App is installed on the org; CI written, not run on GitHub |
+| Repo / CI | in progress: 5 public repos pushed (pnw-delivery-robot), wiki 9 pages, 14 research-goal issues seeded; CI's first run in progress; branch protection not set |
 | Dev env | in progress: conda/RoboStack on Linux verified; Mac, Windows, container not verified |
 | Team goals | in progress: goals as GitHub issues + Discord `#goals` channel webhook (bot removed, D-006) |
 | Agent skills | working: 16 project skills + 18 vendored (`.claude/skills/VENDORED.md`) |
@@ -67,7 +67,7 @@ _Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with 
 
 ## Next up
 
-1. Install the Claude GitHub App on the org, then push all repos, seed issues, wiki, board, protections
+1. Check CI's first run on GitHub; branch protection on main; org Project board
 2. Steering decision (RG-D7): corner steering vs stronger motors vs geometry
 3. Jih: Discord `#goals` channel + GitHub webhook (instructions in the wiki, How We Work)
 4. Adrian: review CAD v0 and the suspension-stop problem (D-005)

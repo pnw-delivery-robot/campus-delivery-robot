@@ -9,5 +9,4 @@
 | Battery 20 Ah vs 50 Ah | Electrical, Adrian (RG-E1) | Mass, CoM |
 | Route not surveyed | Jih, Justin, Andre (RG-R1) | Real walkway world, route graph |
 | Cart can't skid-steer at rated torque (sim); steering decision | Ian, Hunter, Adrian (RG-D7) | Following any curved route |
-| Claude GitHub App not installed on the org | Jih (org owner) | Agents pushing to the repos |
 | Discord `#goals` channel + GitHub webhook | Jih (webhook URL is a secret, never in git) | Team sees issue updates in Discord |

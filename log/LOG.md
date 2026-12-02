@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (later) · Claude (Opus) with Jih · main · no issue
+Goal: get everything onto GitHub.
+Did: installed the Claude GitHub App on pnw-delivery-robot (Jih approved in chat); pushed
+campus-delivery-robot, rerouting, perception, firmware; filled .github through the web UI (the session
+can't attach repos whose names start with a dot); ran "Seed research-goal issues" → issues #1–#14 with
+labels and due-date milestones; wiki pages were created earlier through the web UI.
+Evidence: `git ls-remote` shows main on all 5 repos; Actions run #1 of the seed workflow succeeded.
+Didn't finish: branch protection, org Project board, CI's first result.
+
 ## 2026-12-02 · Claude (Opus) with Jih · no branch yet · no issue yet
 Goal: create the GitHub repos, a replica of the PNW campus, Disney-style domain randomization, and
 answer "is the wheel design good?".
