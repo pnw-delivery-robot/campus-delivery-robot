@@ -1,5 +1,15 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (plan v4 approved; casters wait for the lip survey; D-017) · Claude with Jih · docs/approve-plan-v4
+Did: Jih answered "yes" to the two recommendations of D-016. Recorded as D-017: the Unitree L2 3D LiDAR is
+approved (plan v4, $3,650.05, is the order); the cart keeps two casters until the route's lips are measured.
+`params/components.yaml`: the LiDAR and its adapter from "proposed" to "approved". Budget plan, design page,
+roadmap, status, blockers and CLAUDE.md say the same. Issue #23 closed with the decision; #25 stays open.
+Evidence: none new. The simulator results behind the decision are in `docs/reports/2026-12-04-front-3d-lidar/`
+and `docs/reports/2026-12-04-lip-margin/` (SIMULATION ONLY).
+Not done: nothing is ordered (the school buys); no teammate has confirmed plan v4; the team sheet still lists
+the OAK-D Lite at $169; the L2's bench checks; the lip survey (#14).
+
 ## 2026-12-02 (3D LiDAR proposal, lip sweep, two corrections; D-016) · Claude with Jih, three agents · feat/front-3d-lidar
 Did: Jih asked how Starship-class robots sense, whether recent technology gives an alternative to their many
 cameras, and to fix the bench and lip results with separate agents. PR #24 merged on his instruction.

@@ -1,6 +1,6 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-02 (D-016: 3D LiDAR proposal, lip sweep) by Claude, with Jih._
+_Rewritten to be true right now. Last update: 2026-12-02 (D-017: plan v4 approved) by Claude, with Jih._
 
 ## Per deliverable
 
@@ -100,12 +100,12 @@ _Rewritten to be true right now. Last update: 2026-12-02 (D-016: 3D LiDAR propos
 
 - **Without the proposed 3D LiDAR the cart drives under a bench seat or a picnic-table seat** (simulation): the
   2D LiDAR sees one slice 0.30 m up. With a forward 3D LiDAR modelled on the Unitree L2 all 14 furniture kinds
-  are stopped for (`docs/reports/2026-12-04-front-3d-lidar/`). The part is a proposal (D-016), not bought, and
+  are stopped for (`docs/reports/2026-12-04-front-3d-lidar/`). The part is approved (D-017, plan v4 $3,650.05) but not ordered, and
   its driver is unverified on Jazzy and on a Raspberry Pi.
 - **A lip that one caster meets alone stops the cart below a certain speed** (simulation, 291 runs,
   `docs/reports/2026-12-04-lip-margin/`): 13 mm passes at any speed, 20 mm needs 0.5 m/s, 25 mm needs 0.6,
   30 mm needs 0.85. The driven wheels are not the limit, and no wheel, torque or gearing change helps. The
-  30 mm test at 0.6 m/s flips with half a kilogram. Caster arrangement: issue #25. CI requires 20 mm.
+  30 mm test at 0.6 m/s flips with half a kilogram. Decided (D-017): two casters stay until the lips are measured (issue #25 open). CI requires 20 mm.
 - Perception on the new cart (simulation, first 240 s of the route): the false tracks are ground seen from
   curb ramps (labelled "possible_ground", not dropped); median position error 0.15 m against the 0.10 m target,
   cause not established.
@@ -130,9 +130,8 @@ _Rewritten to be true right now. Last update: 2026-12-02 (D-016: 3D LiDAR propos
 
 ## Next up
 
-0. Jih: say yes or no to the 3D LiDAR (plan v4, issue #23) and to a caster change (issue #25); owners review
-   D-013 to D-016 (Adrian: kinematics and mass; Ian, Hunter: motor, wheel, caster; Samudra, JacJac: battery
-   and fuses); then order
+0. Jih: order plan v4 ($3,650.05) through the school; owners review D-013 to D-017 (Adrian: kinematics and
+   mass; Ian, Hunter: motor, wheel, caster; Samudra, JacJac: battery and fuses)
 1. Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu` and `/odom`, then Nav2's GPS tutorial
    (the largest software gap; normal navigation only, Andre's rerouting untouched)
 1b. Perception: the position error; the full route, dusk and night

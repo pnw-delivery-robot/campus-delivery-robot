@@ -50,9 +50,9 @@ sensors:
       Confirmed as the part on 2026-12-01 (D-011). In the sim since then: params/cart.yaml `tof`, read as two
       zones per sensor (near and far), 0.25 m high, 28 deg down.
   lidar3d:
-    part: Unitree 4D LiDAR L2, forward-looking on a post above the camera (PROPOSED, issue #23)
+    part: Unitree 4D LiDAR L2, forward-looking on a post above the camera (approved to buy, D-017)
     team: Perception
-    status: proposed                    # not in any buying plan yet: Jih decides (docs/reports/2026-12-04-front-3d-lidar)
+    status: approved                    # Jih approved the buy on 2026-12-02 (D-017, plan v4); not ordered yet, not bench-checked
     qty: 1
     price_usd: {unitree_com: 419.00, robotshop_in_stock_tariffs_in: 477.80}   # read 2026-12-02 by the research agent, not checked to checkout
     size: [75.0, 75.0, 65.0]            # assumed, not from the research: check the maker's drawing
@@ -141,7 +141,7 @@ compute:
   usb_ethernet:
     part: USB 3 to Gigabit Ethernet adapter for the 3D LiDAR (or a 5-port switch instead)
     team: Perception
-    status: proposed                    # estimate about $15; only needed with the 3D LiDAR
+    status: approved                    # with the 3D LiDAR (D-017); estimate about $15, no product chosen
     qty: 1
     size: [60.0, 25.0, 15.0]
     mass: 0.030

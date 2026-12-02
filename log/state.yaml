@@ -1,7 +1,7 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
 updated: 2026-12-02
 deliverables:
-  design_v2: working        # D-013 to D-016 (3D LiDAR proposed): two computers, 12 V 20 Ah battery, placement search, LiDAR 0.30 m; simulation only; owners' review open
+  design_v2: working        # D-013 to D-017 (3D LiDAR approved, plan v4): two computers, 12 V 20 Ah battery, placement search, LiDAR 0.30 m; simulation only; owners' review open
   params_to_model: working
   manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; faked gamepad only
   differential: verified     # retired by D-013
@@ -20,7 +20,7 @@ deliverables:
 known_issues:
   - two_zone_curb_sensing_untested_on_hardware
   - braking_2p5_mps2_untested_on_hardware
-  - cart_drives_under_a_bench_seat_without_the_proposed_3d_lidar   # simulation only; Unitree L2 proposed (D-016), not bought, driver unverified
+  - real_cart_would_drive_under_a_bench_seat_until_the_3d_lidar_is_bought_and_checked   # Unitree L2 approved (D-017), not ordered, driver unverified
   - one_caster_at_a_lip_stops_the_cart   # simulation only: 20 mm needs 0.5 m/s, 25 mm 0.6, 30 mm 0.85; no wheel or torque change helps; issue #25
   - nothing_looks_behind_the_cart
   - perception_position_error_0p15_m_on_new_cart   # simulation, cause not established (false tracks: ground on ramps, labelled)
