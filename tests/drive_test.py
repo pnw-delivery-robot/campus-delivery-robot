@@ -38,6 +38,9 @@ def pitch_roll(q):
     return pitch, roll
 
 
+ON_TRACK = 0.70          # the step and the ramp are 2 m wide; the tyres are 0.27 m from the centre line
+
+
 def run(lip, torque, engine, speed, sim_seconds, csv_path, params_path=None):
     tmp = Path(os.environ.get("TMPDIR", "/tmp")) / f"cart_test_{os.getpid()}"
     models, world = tmp / "models", tmp / "world.sdf"
@@ -104,12 +107,20 @@ def run(lip, torque, engine, speed, sim_seconds, csv_path, params_path=None):
     driving = [r for r in rows if r[0] >= 2.0]
     x_end = rows[-1][1] if rows else float("nan")
     bump = [r for r in driving if 1.7 < r[1] < 2.7]          # crossing the one-sided bump
+    on_step = max((abs(r[5]) for r in driving if 4.0 < r[1] < 6.0), default=0.0)     # sideways, while on the step
+    rest_z = sum(r[2] for r in settled) / len(settled) if settled else 0.0
+    climbed = (rows[-1][2] - rest_z) if rows else 0.0                                # the landing is 0.25 m up
     result = {
         "lip_m": lip, "torque_nm": torque, "engine": engine, "speed_cmd": speed,
         "samples": len(rows), "sim_seconds": round(rows[-1][0], 2) if rows else 0,
         "wall_seconds": round(time.time() - start, 1),
         "x_end_m": round(x_end, 3),
-        "passed_bump": x_end > 3.0, "passed_step": x_end > 6.6, "passed_ramp": x_end > 11.5,
+        # far enough along x AND still on the 2 m wide track: a cart turned by the bump can drive past the
+        # step and beside the ramp, which used to count as a pass (lip-margin report, 2026-12-04)
+        "passed_bump": x_end > 3.0,
+        "passed_step": x_end > 6.6 and on_step <= ON_TRACK,
+        "passed_ramp": x_end > 11.5 and on_step <= ON_TRACK and climbed > 0.15,
+        "off_line_on_step_m": round(on_step, 3), "height_gained_m": round(climbed, 3),
         "rest_height_m": round(sum(r[2] for r in settled) / len(settled), 4) if settled else None,
         "rest_pitch_deg": round(math.degrees(sum(r[3] for r in settled) / len(settled)), 3) if settled else None,
         "sideways_drift_m": round(max((abs(r[5]) for r in driving), default=0.0), 3),
