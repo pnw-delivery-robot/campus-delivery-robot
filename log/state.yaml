@@ -22,6 +22,7 @@ known_issues:
   - braking_2p5_mps2_untested_on_hardware
   - lip_30mm_met_slowly_stops_the_cart   # simulation only
   - nothing_looks_behind_the_cart
+  - perception_false_tracks_and_position_error_up_on_new_cart   # simulation, cause not established
   - gamepad_checked_with_fake_joy_only
   - usb_i2c_bridge_untested
   - older_reports_describe_the_six_wheel_cart

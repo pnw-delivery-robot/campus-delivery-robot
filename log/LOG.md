@@ -1,5 +1,17 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (perception run on the new cart) · Claude with Jih · feat/cart-v2-model
+Did: `tests/campus_perception_eval.py --lighting day` on the rebuilt cart, first 240 s of the route (55 %).
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-02-cart-v2/perception_day/metrics.json`): people within 3 m
+tracked 100 % (147 samples), 3 to 8 m 99 %; no collisions; closest pass 0.54 m. Worse than the six-wheel cart:
+134 false-track samples (precision 0.87, was 0.97), median position error 0.16 m (was 0.09).
+Cause not established. Likely, unverified: without suspension the LiDAR plane tips with the body on ramps and
+meets the ground about 3 m ahead. Checked and ruled out: the LiDAR does not see the cart's own parts (0 of 319
+rays under 1 m on flat ground).
+Fixed afterwards, not re-run: the scoring read the LiDAR position and arc from constants of the old cart; it
+now reads `params/cart.yaml`. New simulator pictures of the cart in `docs/img/`.
+Not done: the full route, dusk, night; the pitch-aware ground rejection.
+
 ## 2026-12-02 (cart v2 rebuilt; manual driving; D-014) · Claude with Jih · feat/cart-v2-model
 Did: Jih's calls: "finish everything", manual driving by gamepad or keyboard, the removed shell and security
 hardware stay out. Rebuilt for the two-wheel cart: `params/cart.yaml` v0.3 (base_link under the drive axle),

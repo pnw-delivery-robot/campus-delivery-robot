@@ -16,3 +16,4 @@
 | Nothing looks behind the cart (230 deg LiDAR arc, no rear camera) | Jih, Justin | Turning on the spot near people |
 | Manual driving is checked with a faked gamepad only; button numbers of a real pad unverified | whoever brings the pad | Driving the real cart by hand |
 | VL53L1X two-zone read and the BNO085 through a USB-to-I2C bridge: untested | Jih, Justin | Curb sensing on the real cart |
+| Perception on the new cart: 134 false-track samples and 0.16 m median position error in the first 240 s of the route (simulation); cause not established | Jih, Justin | The proposal's 10 cm position target; trusting obstacle tracks on ramps |

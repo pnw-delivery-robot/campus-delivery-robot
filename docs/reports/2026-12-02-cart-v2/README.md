@@ -29,7 +29,7 @@ is gone: every result below is the cart of `params/cart.yaml` at its default tor
 | Placement (`tools/placement_eval.py`) | no layout problems; every cable run inside its limit; curb sensors look 0.64 m past the front of the driven tyres and the cart can stop from 1.58 m/s for what they see | `placement.json`, `placement_side_view.png` |
 | CAD checks (`cad run src/checks.py`) | envelope 645 × 540 × 851 mm inside the limit; no caster touches anything through a full swivel; clearance 70 mm; bucket 30 L | `cad/checks.json` |
 | ROS smoke test (`bash tests/ros_smoke.sh`) | all topics at their rates (camera 10.9 of 15 Hz with software rendering, as before) | run log only |
-PERCEPTION_ROW
+| Perception on the campus route, day, first 240 s (`tests/campus_perception_eval.py`) | 55 % of the route. People within 3 m tracked: 100 % (147 samples); 3 to 8 m: 99 %. No collisions, closest pass 0.54 m, 1 safety stop. **Worse than the six-wheel cart on two counts:** 134 false-track samples (track precision 0.87, was 0.97) and median position error 0.16 m (was 0.09; the target is 0.10) | `perception_day/metrics.json` |
 
 ## What changed because of a measurement
 
@@ -41,6 +41,18 @@ PERCEPTION_ROW
   (`docs/reports/2026-12-02-base-sizing/`).
 - **Hard braking does not tip it.** The hand numbers say the cart tips forward at 4.7 to 6.5 m/s² depending
   on load and slope; the motors at their default limit cannot brake harder than about 3 m/s² downhill.
+
+## Perception got worse, and why is not established
+
+The same perception code tracks people as well as before but reports more things that are not there, and
+places people less exactly. Not investigated yet. The likely cause, unverified: this cart has no suspension, so
+the whole body, and the LiDAR's scan plane with it, tips with every ramp. Nose-down on a 1:12 ramp the plane
+meets the ground about 3 m ahead, and the tracker has no way to know that is ground. The six-wheel cart
+showed the same thing in a smaller way (32 false-track samples "on ramps, unexplained"). A fix to try in
+`cart_perception`: use the IMU's pitch to drop LiDAR points that lie where the ground should be.
+Two cautions about the comparison: this run covers the first 240 s of the route and the earlier one the whole
+route; and this run still scored visibility with the old LiDAR position (corrected in the test afterwards,
+not re-run).
 
 ## What this does not show
 

@@ -15,7 +15,7 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 | ROS 2 launch + bridge | working |
 | CAD (build123d) | working, concept v2: open frame, bucket, mast, casters, parts on the deck; STEP, renders, sim meshes, automatic checks |
 | Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (279 nodes, 666 edges, SULB → Calumet Hall 364 m), unsurveyed |
-| Perception | in progress: MVP runs in sim (LiDAR tracks, ToF curbs, camera overlay, safety monitor); curb ramps passed and curbs stopped for with the two-zone VL53L1X detector; no camera detector, no depth, not on hardware |
+| Perception | in progress: MVP runs in sim on the new cart (LiDAR tracks, ToF curbs, camera overlay, safety monitor); curbs stopped for and ramps passed (4/4); more false tracks and a larger position error than on the six-wheel cart; no camera detector, no depth, not on hardware |
 | Evaluation harness | in progress: live-sim scoring vs ground truth (people, curbs); no rosbag input, no baselines |
 | Repo / CI | in progress: 5 public repos pushed (pnw-delivery-robot), wiki 9 pages, 14 research-goal issues seeded; CI green on GitHub (params, gitleaks, CAD checks, ROS smoke + drive test; run 46778703229); branch protection not set |
 | Dev env | in progress: conda/RoboStack on Linux verified; Mac, Windows, container not verified |
@@ -86,6 +86,9 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 
 ## Broken / known issues
 
+- **Perception is worse on the new cart** (simulation, first 240 s of the route): 134 false-track samples
+  (precision 0.87, was 0.97) and median position error 0.16 m (was 0.09, target 0.10); recall is unchanged
+  and there were no collisions. Cause not established; likely the LiDAR plane tipping with the body on ramps.
 - A 30 mm lip met at 0.3 m/s or from a standstill stops the cart (simulation); it passes at 0.6 m/s.
 - Nothing looks behind the cart: 230° LiDAR arc, no rear camera, and the tail swings in a turn on the spot.
 - RTK corrections have no internet link yet (phone hotspot, or our own base station: `docs/design-v2.md`).
@@ -109,6 +112,7 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 0. Owners review D-013 and D-014 (Adrian: kinematics and mass; Ian, Hunter: motor, wheel, caster;
    Samudra, JacJac: 12 V battery); then order plan v2
 1. Localisation in simulation: Nav2's GPS tutorial with `robot_localization` (the largest software gap)
+1b. Perception: find why false tracks and position error grew on the new cart (try IMU-pitch ground rejection); then the full route, dusk and night
 2. Walk the route with a ruler: every lip over 10 mm (issue #14)
 3. Branch protection on main; org Project board
 4. Jih: Discord `#goals` channel + GitHub webhook (instructions in the wiki, How We Work)

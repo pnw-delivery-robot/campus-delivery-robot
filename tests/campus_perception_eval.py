@@ -37,10 +37,12 @@ from vision_msgs.msg import Detection3DArray
 from ament_index_python.packages import get_package_share_directory
 
 ROOT = Path(__file__).resolve().parents[1]
-LIDAR_X, FOV = 0.275, math.radians(120)
+
 _FP = yaml.safe_load((Path(__file__).resolve().parents[1] / "params/cart.yaml").read_text())["footprint"]
 CART_X = (_FP["x_min"], _FP["x_max"])   # base_link is under the drive axle: the footprint is not centred on it
 CART_HALF_W = _FP["half_width"]
+_LID = yaml.safe_load((Path(__file__).resolve().parents[1] / "params/cart.yaml").read_text())["sensors"]["lidar"]
+LIDAR_X, FOV = _LID["pose"][0], math.radians(_LID["fov_deg"] / 2)   # where the LiDAR is and the arc it can see
 PED_R = 0.2
 
 
@@ -197,7 +199,7 @@ def main():
         "min_clearance_to_person_m": round(rec.min_clear, 2), "collision_samples": rec.collisions,
         "camera_frames_saved": rec.saved,
         "notes": ["ground truth from Gazebo; people are simplified shapes", "LiDAR is unaffected by lighting in sim",
-                  "cart: what-if model (stall torque, grip 0.5) because the params cart cannot turn (RG-D7)"],
+                  "cart: params/cart.yaml (two driven wheels, two casters, D-013)"],
     }
     (out / "metrics.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1), flush=True)
