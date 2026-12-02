@@ -1,5 +1,24 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (order list with prices checked; team sheet corrected; survey plan) · Claude with Jih · docs/order-list-and-survey-plan
+Did: Jih asked to "fix all of these": order plan v4, fix the team sheet, and say what the route survey needs
+so he can measure on Friday.
+(1) Order list: `docs/order-plan-v4.csv`, 43 lines. The prices of the 11 named products were read on the
+sellers' pages today. Found: Bioenno sells the BLF-1220A with its charger for $212.99, so the list is
+$3,570.05, $80 under plan v4. 31 lines are budget numbers with no product chosen. Nothing was ordered: the
+school buys, and an agent does not place orders.
+(2) Team budget workbook (on Jih's computer, not in this repo): OAK-D Lite $169 → $269 on the "AI - perception"
+and "total sheet" tabs, and a new first tab "Order plan v4" with formulas for totals by team line, by price
+status and by grant. Every other cell of the team tabs is unchanged (compared cell by cell); a copy of the
+workbook as it was is beside it. The Perception tab now shows $94 over its grant with its 8 % shipping line.
+(3) Survey: `docs/survey/` (README, stop map on the 2023 aerial photo, 76 rows of which 41 are must-have) and a
+fill-in Sheet in Jih's Claude account. The stops come from the model: three places where it puts the path at
+road level, six ramps it invented, and the two doors.
+Evidence: totals recomputed in Python against the workbook's formulas (both $3,570.05; 248 formulas, no
+errors); the map in `docs/survey/route_survey_stops.png`.
+Not done: the 31 products; the order itself; the survey; anything in the simulator. Not changed: any code,
+param or test.
+
 ## 2026-12-02 (plan v4 approved; casters wait for the lip survey; D-017) · Claude with Jih · docs/approve-plan-v4
 Did: Jih answered "yes" to the two recommendations of D-016. Recorded as D-017: the Unitree L2 3D LiDAR is
 approved (plan v4, $3,650.05, is the order); the cart keeps two casters until the route's lips are measured.

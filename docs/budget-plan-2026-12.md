@@ -4,8 +4,7 @@
 
 ## Plan v4 (D-016, approved by D-017): one order, $3,650.05
 
-Approved by Jih (co-lead) on 2026-12-02, drafted by Claude. Nothing is ordered yet. **The team sheet itself is
-unchanged**: its OAK-D Lite line still says $169. It is plan v3 plus three lines:
+Approved by Jih (co-lead) on 2026-12-02, drafted by Claude. Nothing is ordered yet. It is plan v3 plus three lines:
 
 | Change against plan v3 | Cost | Why |
 | --- | --- | --- |
@@ -21,6 +20,34 @@ unchanged**: its OAK-D Lite line still says $169. It is plan v3 plus three lines
 About $350 would stay under the $4,000 ceiling. Fallback if the L2 fails its bench checks: an Orbbec Gemini
 336L depth camera, $379. Not in the plan: anything for the casters (issue #25); one caster fewer would save
 about $20, a pivoting caster beam is not priced.
+
+### The order list for plan v4: $3,570.05
+
+`docs/order-plan-v4.csv`, one row per thing to buy, with seller, part number and link where there is one.
+The same list is the first tab ("Order plan v4") of the team's budget workbook, where it adds itself up.
+The team's own tabs in that workbook are unchanged except the OAK-D Lite price, corrected to $269 on
+2026-12-02.
+
+| | Lines | Amount |
+| --- | --- | --- |
+| Ready to order: seller named, price read on the seller's page on 2026-12-02 | 11 | $2,184.05 |
+| Waiting: a budget number, no product chosen. The owning team has to name one | 31 | $1,236.00 |
+| Reserve (replacement parts fund), nothing to order | 1 | $150.00 |
+| **Total** | 43 | **$3,570.05** |
+
+It is $80 under plan v4 because Bioenno sells the battery with its charger for $212.99; the plan had $192.99
+plus $100 for a charger. About $430 stays under the $4,000 ceiling.
+
+Checked on 2026-12-02 (read on the page, not through to checkout): goBILDA motor $54.99, RoboClaw 2x30A
+$134.95 (Pololu, backorders allowed), BNO085 $29.50, Raspberry Pi 5 4 GB $110 (CanaKit; Adafruit $130),
+Jetson Orin Nano Super kit $399, OAK-D Lite $269, Unitree L2 $477.80 (RobotShop, 11 in stock), Bioenno
+BLF-1220A with charger $212.99, RPLIDAR C1 $79.99, VL53L1X $22.95 (Pololu, backorders allowed), SparkFun
+ZED-F9P $259.95.
+
+Which grant pays, as a proposal in the workbook: each team line on its own grant, except the 3D LiDAR and
+its adapter ($492.80) on the Cybersecurity / Comms grant, because the Perception grant ($1,000) cannot carry
+them. With the OAK-D Lite at $269 the team's own Perception tab is already $94 over its grant once its 8 %
+shipping line is counted.
 
 ## Plan v3 (D-015): one order, $3,057.25
 

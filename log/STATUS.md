@@ -1,6 +1,6 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-02 (D-017: plan v4 approved) by Claude, with Jih._
+_Rewritten to be true right now. Last update: 2026-12-02 (order list, survey plan) by Claude, with Jih._
 
 ## Per deliverable
 
@@ -130,8 +130,10 @@ _Rewritten to be true right now. Last update: 2026-12-02 (D-017: plan v4 approve
 
 ## Next up
 
-0. Jih: order plan v4 ($3,650.05) through the school; owners review D-013 to D-017 (Adrian: kinematics and
-   mass; Ian, Hunter: motor, wheel, caster; Samudra, JacJac: battery and fuses)
+0. Jih: hand the ready lines of the order list to the school (11 lines, $2,184.05, `docs/order-plan-v4.csv`);
+   each team names a product for its 31 waiting lines ($1,236); owners review D-013 to D-017 (Adrian:
+   kinematics and mass; Ian, Hunter: motor, wheel, caster; Samudra, JacJac: battery and fuses)
+0b. Jih: route survey on Friday 2026-12-04 with `docs/survey/README.md` (41 must-have rows, about an hour)
 1. Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu` and `/odom`, then Nav2's GPS tutorial
    (the largest software gap; normal navigation only, Andre's rerouting untouched)
 1b. Perception: the position error; the full route, dusk and night

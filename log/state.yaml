@@ -24,6 +24,7 @@ known_issues:
   - one_caster_at_a_lip_stops_the_cart   # simulation only: 20 mm needs 0.5 m/s, 25 mm 0.6, 30 mm 0.85; no wheel or torque change helps; issue #25
   - nothing_looks_behind_the_cart
   - perception_position_error_0p15_m_on_new_cart   # simulation, cause not established (false tracks: ground on ramps, labelled)
+  - order_list_31_of_43_lines_have_no_product_chosen   # docs/order-plan-v4.csv
   - nothing_localises_the_cart   # /gps/fix exists in sim, robot_localization and Nav2 not set up
   - pi5_carrying_nav2_not_measured
   - gamepad_checked_with_fake_joy_only

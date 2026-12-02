@@ -1,0 +1,44 @@
+team_line,item,seller,part_no,qty,unit_price_usd,line_total_usd,price_status,paid_from_proposal,link,notes
+Mechatronics,"goBILDA 5203 Yellow Jacket gearmotor 71.2:1, 12 V, 84 rpm, encoder",goBILDA,5203-2402-0071,3,54.99,164.97,Checked 2026-12-02,Mechatronics grant,https://www.gobilda.com/yellow-jacket-planetary-gear-motors/,2 + 1 spare. Replaces the Pololu 37D motors (D-013).
+Mechatronics,RoboClaw 2x30A motor controller (V6B/V6F),Pololu,3684,1,134.95,134.95,Checked 2026-12-02,Mechatronics grant,https://www.pololu.com/product/3684,Page says backorders allowed: check stock before ordering.
+Mechatronics,Adafruit BNO085 IMU breakout,Adafruit,4754,1,29.5,29.5,Checked 2026-12-02,Mechatronics grant,https://www.adafruit.com/product/4754,
+Mechatronics,"Raspberry Pi 5, 4 GB (board only)",CanaKit,PI5-4GB,1,110,110,Checked 2026-12-02,Mechatronics grant,https://www.canakit.com/raspberry-pi-5-4gb.html,The robot computer (D-015). Adafruit lists the same board at $130.
+Mechatronics,Raspberry Pi 5 case with fan,,,1,15,15,Estimate: no product chosen,Mechatronics grant,,Official case with fan seen at $15.00 (Adafruit 5816).
+Mechatronics,"microSD card, 64 GB",,,1,12,12,Estimate: no product chosen,Mechatronics grant,,
+Mechatronics,"Ethernet cable, short (Pi to Jetson)",,,1,5,5,Estimate: no product chosen,Mechatronics grant,,
+Mechatronics,Motor mounts and hubs for the 8 mm REX shaft,,,1,54,54,Estimate: no product chosen,Mechatronics grant,,"Ian, Hunter to name. goBILDA Hyper Hub 8 mm REX is $7.99."
+Mechatronics,"Pneumatic drive wheels, 200 mm (8 in)",,,3,15,45,Estimate: no product chosen,Mechatronics grant,,"2 + 1 spare. Ian, Hunter to name; must fit the hub."
+Mechatronics,"Swivel casters, 150 mm (6 in)",,,2,20,40,Estimate: no product chosen,Mechatronics grant,,Caster arrangement is still open (issue #25): order after the lip survey.
+Mechatronics,"Bearings, shafts, hardware",,,1,50,50,Estimate: no product chosen,Mechatronics grant,,"Drive wheels run on their own bearings, not on the motor shaft."
+Mechatronics,Wiring and connectors (drive),,,1,30,30,Estimate: no product chosen,Mechatronics grant,,
+Perception,NVIDIA Jetson Orin Nano Super Developer Kit,SparkFun,DEV-22098,1,399,399,Checked 2026-12-02,Perception grant,https://www.sparkfun.com/nvidia-jetson-orin-nano-developer-kit.html,Authorized sellers only. $399 since NVIDIA's July 2026 increase.
+Perception,"Luxonis OAK-D Lite, fixed focus",Luxonis,OAK-D Lite FF,1,269,269,Checked 2026-12-02,Perception grant,https://shop.luxonis.com/pages/pricing-change-oak-lite-oak-1,$169 until 9 July 2026. Fixed focus is the variant for a vibrating robot.
+Perception,"NVMe SSD, 500 GB (for the Jetson)",,,1,70,70,Estimate: no product chosen,Perception grant,,SSD prices are rising: price it on the day.
+Perception,Cooling fan,,,1,15,15,Estimate: no product chosen,Perception grant,,
+Perception,USB cables,,,1,20,20,Estimate: no product chosen,Perception grant,,"One USB 3 cable for the camera, 2 m or less."
+Perception,"ASA filament, 1 kg (sensor brackets)",,,1,30,30,Estimate: no product chosen,Perception grant,,Sheet price $29.99.
+Perception,Consumables,,,1,25,25,Estimate: no product chosen,Perception grant,,
+Perception,Unitree 4D LiDAR L2 (forward 3D LiDAR),RobotShop,RB-Unt-104,1,477.8,477.8,Checked 2026-12-02,Cybersecurity / Comms grant,https://www.robotshop.com/products/unitree-4d-lidar-l2,"In stock (11 units), US tariffs included. $419 at shop.unitree.com with duty not included. Approved in D-017."
+Perception,USB-to-Ethernet adapter (L2 to the Pi),,,1,15,15,Estimate: no product chosen,Cybersecurity / Comms grant,,The Pi's own Ethernet port is the link to the Jetson.
+Electrical,"Bioenno BLF-1220A 12 V 20 Ah LiFePO4, option ""battery including charger""",Bioenno Power,BLF-1220A,1,212.99,212.99,Checked 2026-12-02,Electrical grant,https://www.bioennopower.com/products/12v-20ah-lfp-battery-pvc-blf-1220a,"Battery alone $192.99; with its 14.6 V charger $212.99. Plan v4 had $192.99 + $100 for a charger: $80 saved. 30 A continuous BMS. Samudra, JacJac to confirm."
+Electrical,"DC-DC converters: 12 V regulated (Jetson), 5 V 5 A (Raspberry Pi)",,,2,35,70,Estimate: no product chosen,Electrical grant,,"Samudra, JacJac to name."
+Electrical,"Fuse block, fuses (30 / 25 / 10 A), main disconnect",,,1,40,40,Estimate: no product chosen,Electrical grant,,Fuse sizes from the power budget; Electrical to confirm.
+Electrical,E-stop button and contactor,,,1,45,45,Estimate: no product chosen,Electrical grant,,Must cut motor power with no software. Safety part: Electrical chooses.
+Electrical,Wireless remote kill relay,,,1,25,25,Estimate: no product chosen,Electrical grant,,
+Electrical,"Wiring, XT60/XT90, crimps, heat shrink",,,1,60,60,Estimate: no product chosen,Electrical grant,,
+Electrical,WAGO connectors and box,,,1,40,40,Estimate: no product chosen,Electrical grant,,
+Electrical,"Capacitors, resistors, diodes",,,1,30,30,Estimate: no product chosen,Electrical grant,,
+Electrical,"LED lights, 12 V, about 3 W",,,2,10,20,Estimate: no product chosen,Electrical grant,,Aimed 5 degrees down (night comparison in the iteration report).
+Mechanical,"2020 aluminium extrusion, 1000 mm, 10-pack",,,2,60,120,Estimate: no product chosen,Mechanical grant,,Sheet marks this price verified; no seller recorded. Adrian to name.
+Mechanical,"Corner brackets, T-nuts, M5 screws",,,1,50,50,Estimate: no product chosen,Mechanical grant,,
+Mechanical,Aluminium base plate,,,1,60,60,Estimate: no product chosen,Mechanical grant,,
+Mechanical,"Bucket or tote, about 30 L",,,1,15,15,Estimate: no product chosen,Mechanical grant,,
+Mechanical,Electronics box and cable glands,,,1,25,25,Estimate: no product chosen,Mechanical grant,,
+Mechanical,Fasteners,,,1,30,30,Estimate: no product chosen,Mechanical grant,,
+Mechanical,Slamtec RPLIDAR C1,Waveshare,26535,1,79.99,79.99,Checked 2026-12-02,Mechanical grant,https://www.waveshare.com/product/robotics/drivers-sensors/lidar/rplidar-c1.htm,
+Mechanical,Pololu VL53L1X time-of-flight carrier,Pololu,3415,2,22.95,45.9,Checked 2026-12-02,Mechanical grant,https://www.pololu.com/product/3415,Curb sensors. Page says backorders allowed: check stock.
+Routing,"SparkFun GPS-RTK2 board, ZED-F9P",SparkFun,GPS-15136,1,259.95,259.95,Checked 2026-12-02,Routing grant,https://www.sparkfun.com/sparkfun-gps-rtk2-board-zed-f9p-qwiic-gps-15136.html,In stock.
+Routing,Multiband L1/L2 GNSS antenna and cable,,,1,85,85,Estimate: no product chosen,Routing grant,,Andre to name; the board has a U.FL connector.
+Comms,Travel router (lab ROS network),,,1,35,35,Estimate: no product chosen,Cybersecurity / Comms grant,,
+Comms,"Data SIM for GPS corrections, per month",,,3,20,60,Estimate: no product chosen,Cybersecurity / Comms grant,,3 months. For a hotspot or a spare phone in the bucket.
+Shared,Replacement parts fund,,,1,150,150,"Reserve, not an order",Not assigned,,One fund for all teams; nothing to order.

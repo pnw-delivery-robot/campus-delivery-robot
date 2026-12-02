@@ -37,7 +37,7 @@ This file is the same list for people reading the repo; it is refreshed when a g
 - [ ] Frame layout reviewed by Adrian (concept in `cad/`, D-013 and D-014)
 - [ ] Motor, wheel, caster and bearing named (firmware#1)
 - [ ] Each team has confirmed its lines in plan v4 of the buying order (D-017)
-- [ ] Route surveyed on foot (#14)
+- [ ] Route surveyed on foot (#14): planned for Friday 2026-12-04, field guide in `docs/survey/`
 
 ### Gate 2: parts ordered and working on a bench — January
 - [ ] Plan v4 of `docs/budget-plan-2026-12.md` ordered
