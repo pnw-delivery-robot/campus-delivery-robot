@@ -1,5 +1,10 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (macOS setup notes) · Claude with Jih · feat/components-and-street-survey
+Did: exact zsh steps for Apple silicon in `docs/wiki/Getting-Started.md`. Checked that `environment.yml`
+still solves for osx-arm64 (dry run with CONDA_OVERRIDE_OSX=14.0: gz-sim8 8.10.0, ros_gz_bridge 1.0.24).
+Not run on a Mac. A Docker image could not be built or tested here (no Docker daemon, no registry access).
+
 ## 2026-12-02 (WASD driving) · Claude with Jih · feat/components-and-street-survey
 Did: `tools/wasd_teleop.py`: drive the cart from a terminal with W A S D, through the safety monitor by default
 (`--raw` bypasses it). Evidence: headless campus sim, holding W moved the cart 4.70 m and it stood still after
