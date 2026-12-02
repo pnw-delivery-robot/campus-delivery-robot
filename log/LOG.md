@@ -1,5 +1,19 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (perception) · Claude with Jih · feat/perception-mvp · no issue
+Goal: campus in Gazebo with ROS 2 running, and an MVP of the perception side.
+Did: people in the campus world (`ped_N` models moved by `cart_gazebo/scripts/pedestrians.py`, ground truth
+on /sim/pedestrians); `campus.launch.py`; what-if cart model (stall torque, grip 0.5, ToF 25 Hz) built next
+to the params cart; `cart_perception` (lidar_obstacles, curb_detector, camera_fusion, safety_monitor,
+core.py with unit tests); pure-pursuit `route_follower.py`; `tests/campus_perception_eval.py`,
+`tests/curb_eval.py`; `tools/campus_snapshot.py` (written, not run yet).
+Evidence: `docs/reports/2026-12-02-perception-mvp/` (SIMULATION ONLY).
+Problems found: ToF curb warning is only 0.17-0.29 m ahead of the front tyre (30 deg pitch); the first
+curb detector false-flagged on flat ground until it auto-zeroed at start-up; campus runs at ~0.3x real time
+on 2 cores; position error 12.5 cm misses the 10 cm target.
+Didn't finish: RF-DETR path, stereo depth, baselines, rosbag-based evaluation, campus pictures.
+Next step: PNW source research to make the campus a closer replica.
+
 ## 2026-12-02 (CI) · Claude (Opus) · main · no issue
 Goal: first CI run green.
 Did: gitleaks Action needs a licence for org repos, switched to the gitleaks CLI 8.30.1; Gazebo's

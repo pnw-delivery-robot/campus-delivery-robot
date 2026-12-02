@@ -8,8 +8,8 @@ deliverables:
   ros_launch_bridge: working
   cad: working          # concept v0
   routing_interface: in_progress
-  perception: not_started
-  eval: not_started
+  perception: in_progress   # MVP in sim
+  eval: in_progress
   repo_ci: working        # CI green on GitHub 2026-12-02
   dev_env: in_progress
   team_goals: in_progress   # GitHub issues + Discord webhook channel

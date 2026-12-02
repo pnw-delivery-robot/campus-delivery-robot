@@ -9,15 +9,33 @@ add_custom_command(
   COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/tools/gen_world.py --lip 0.03 --sensors --out ${WORLD}
   DEPENDS ${REPO_ROOT}/tools/gen_world.py
   COMMENT "Generating test_track world")
-set(CAMPUS ${CMAKE_CURRENT_BINARY_DIR}/worlds/pnw_hammond.sdf)
-add_custom_command(
-  OUTPUT ${CAMPUS}
-  COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/tools/gen_campus.py --sensors --world ${CAMPUS}
-          --graph ${CMAKE_CURRENT_BINARY_DIR}/graphs/pnw_hammond.geojson --no-map
-  DEPENDS ${REPO_ROOT}/tools/gen_campus.py ${REPO_ROOT}/worlds_src/pnw_hammond_osm.json
-          ${REPO_ROOT}/worlds_src/pnw_hammond_extra.yaml
-  COMMENT "Generating PNW Hammond campus world")
-add_custom_target(worlds ALL DEPENDS ${WORLD} ${CAMPUS})
-install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/worlds config plugins DESTINATION share/${PROJECT_NAME})
+# Campus worlds: <name> <cart model> <lighting>. 12 people, 60 pieces of street furniture, seed 1.
+set(CAMPUS_VARIANTS
+  "pnw_hammond cart day"
+  "pnw_hammond_whatif cart_turn_whatif day"
+  "pnw_hammond_whatif_dusk cart_turn_whatif dusk"
+  "pnw_hammond_whatif_night cart_turn_whatif night")
+set(CAMPUS_OUTPUTS "")
+set(CAMPUS_DATA ${CMAKE_CURRENT_BINARY_DIR}/campus)
+foreach(v ${CAMPUS_VARIANTS})
+  separate_arguments(parts UNIX_COMMAND "${v}")
+  list(GET parts 0 wname)
+  list(GET parts 1 wmodel)
+  list(GET parts 2 wlight)
+  set(out ${CMAKE_CURRENT_BINARY_DIR}/worlds/${wname}.sdf)
+  add_custom_command(
+    OUTPUT ${out}
+    COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/tools/gen_campus.py --sensors --world ${out} --no-map
+            --model ${wmodel} --lighting ${wlight} --clutter 60 --seed 1 --pedestrians 12
+            --graph ${CAMPUS_DATA}/pnw_hammond.geojson --route-json ${CAMPUS_DATA}/route_sulb_calumet.json
+            --truth-json ${CAMPUS_DATA}/truth.json
+    DEPENDS ${REPO_ROOT}/tools/gen_campus.py ${REPO_ROOT}/worlds_src/pnw_hammond_osm.json
+            ${REPO_ROOT}/worlds_src/pnw_hammond_extra.yaml
+    COMMENT "Generating campus world ${wname}")
+  list(APPEND CAMPUS_OUTPUTS ${out})
+endforeach()
+add_custom_target(worlds ALL DEPENDS ${WORLD} ${CAMPUS_OUTPUTS})
+install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/worlds ${CMAKE_CURRENT_BINARY_DIR}/campus config plugins DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/pedestrians.py scripts/route_follower.py DESTINATION lib/${PROJECT_NAME})
 ament_environment_hooks(${CMAKE_CURRENT_SOURCE_DIR}/env-hooks/${PROJECT_NAME}.dsv.in)
 ament_package()

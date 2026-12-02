@@ -9,12 +9,12 @@ _Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with 
 | params → Gazebo model | working (CAD meshes as visuals, boxes as collisions) |
 | Rocker-bogie differential in sim | verified (spike 2026-12-01) |
 | Sensors in sim | in progress: IMU, LiDAR, colour camera, 2 × TF-Luna work; LiDAR/ToF/OAK-D size from datasheets; depth, ultrasonics, IMU noise not yet |
-| Worlds | in progress: test track; PNW Hammond campus from OpenStreetMap (Calumet Hall guessed, no pedestrians) |
+| Worlds | in progress: test track; PNW Hammond campus from OpenStreetMap with 12 walking people, day/dusk/night (Calumet Hall guessed) |
 | ROS 2 launch + bridge | working |
 | CAD (build123d) | working, concept v0: STEP, renders, sim meshes, automatic checks |
 | Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (277 nodes, 662 edges), unsurveyed |
-| Perception | not started |
-| Evaluation harness | not started |
+| Perception | in progress: MVP runs in sim (LiDAR tracks, ToF curbs, camera overlay, safety monitor); no camera detector, no depth, not on hardware |
+| Evaluation harness | in progress: live-sim scoring vs ground truth (people, curbs); no rosbag input, no baselines |
 | Repo / CI | in progress: 5 public repos pushed (pnw-delivery-robot), wiki 9 pages, 14 research-goal issues seeded; CI green on GitHub (params, gitleaks, CAD checks, ROS smoke + drive test; run 46778703229); branch protection not set |
 | Dev env | in progress: conda/RoboStack on Linux verified; Mac, Windows, container not verified |
 | Team goals | in progress: goals as GitHub issues + Discord `#goals` channel webhook (bot removed, D-006) |
@@ -38,6 +38,10 @@ _Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with 
 - Campus world + route graph from OSM; SULB → Calumet Hall is 276 m of walkway, no street crossing:
   `docs/img/pnw_hammond_map.png`
 
+- Perception MVP, SIMULATION ONLY: 97 % of people within 3 m tracked, 0 false tracks, 0 collisions on the
+  campus route; position error 12.5 cm (target 10); ToF warns only 0.17–0.29 m ahead:
+  `docs/reports/2026-12-02-perception-mvp/`
+
 ## In progress
 
 - Research goals for Adrian, Ian, Hunter, Electrical, route survey: `goals/research_goals.yaml` → GitHub issues
@@ -47,7 +51,7 @@ _Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with 
 
 - Datasheet pass for OAK-D Lite stereo/FOV, JSN-SR04T, BNO085 noise (`docs/sensors.md` lists the gaps)
 - Surveyed SULB → Calumet Hall data (doors, lips, ramps, curb cuts), pedestrians, Nav2 + SLAM bringup
-- Perception: no detector, no fusion, no evaluation harness yet
+- Perception: camera detector (RF-DETR) untested, no stereo depth, no real data
 - Dev container; Mac/Windows verification
 
 ## Broken / known issues

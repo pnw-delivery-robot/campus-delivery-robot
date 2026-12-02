@@ -130,7 +130,7 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
         half = math.radians(lid.get("fov_deg", 360)) / 2
         tof = "".join(f"""
       <sensor name="tof_{i}" type="gpu_lidar"><pose>{pose(tp)}</pose><always_on>1</always_on>
-        <update_rate>100</update_rate><topic>tof/{'left' if tp[1] > 0 else 'right'}</topic>
+        <update_rate>{sp.get("tof", {}).get("rate", 100)}</update_rate><topic>tof/{'left' if tp[1] > 0 else 'right'}</topic>
         <gz_frame_id>tof_{'left' if tp[1] > 0 else 'right'}_link</gz_frame_id>
         <lidar><scan><horizontal><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></horizontal>
           <vertical><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></vertical></scan>
@@ -305,9 +305,16 @@ def main():
     ap.add_argument("--torque-limit", type=float, default=None, help="override the per-wheel torque cap (N.m)")
     ap.add_argument("--sensors", action="store_true", help="include IMU, LiDAR, camera and ToF sensors")
     ap.add_argument("--primitives", action="store_true", help="box/cylinder visuals even if CAD meshes exist")
+    ap.add_argument("--grip", type=float, default=None, help="override tyre friction on all six wheels (what-if)")
+    ap.add_argument("--tof-rate", type=float, default=None, help="override the ToF update rate (CPU budget)")
     args = ap.parse_args()
 
     p = yaml.safe_load(Path(args.params).read_text())
+    if args.tof_rate is not None:
+        p["sensors"].setdefault("tof", {})["rate"] = args.tof_rate
+    if args.grip is not None:
+        p.setdefault("randomization", {})["wheel_friction"] = {
+            f"{s}_{q}": args.grip for s in ("left", "right") for q in ("front", "middle", "rear")}
     use_meshes = not args.primitives and all(
         (MESH_DIR / f"{n}.glb").exists() for n in ("body", "rocker_left", "rocker_right", "bogie_left",
                                                    "bogie_right", "wheel_left", "wheel_right"))

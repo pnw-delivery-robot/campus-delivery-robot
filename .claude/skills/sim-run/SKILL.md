@@ -16,6 +16,17 @@ ros2 launch cart_bringup sim.launch.py gui:=true       # Gazebo window: Linux wi
 ros2 launch cart_bringup sim.launch.py world:=/abs/path/world.sdf
 ```
 
+Campus (PNW Hammond from OpenStreetMap, 12 people walking, street furniture, perception running):
+
+```bash
+ros2 launch cart_bringup campus.launch.py                        # what-if cart drives SULB -> Calumet Hall
+ros2 launch cart_bringup campus.launch.py lighting:=night foxglove:=true
+ros2 launch cart_bringup campus.launch.py follow_route:=false     # you drive: publish /cmd_vel_in
+```
+
+In the campus launch, planners publish **`/cmd_vel_in`**; the perception safety monitor turns it into
+`/cmd_vel`. Runs at ~0.3x real time on 2 CPU cores with software rendering.
+
 Topics (ROS 2): `/cmd_vel` in; `/odom`, `/tf`, `/joint_states`, `/imu`, `/scan` (240° LiDAR),
 `/camera/image`, `/tof/left`, `/tof/right`, `/ground_truth` (perfect pose, for evaluation only),
 `/clock`.

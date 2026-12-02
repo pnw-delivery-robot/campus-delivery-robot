@@ -42,8 +42,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pyyaml
+      - run: pip install pyyaml pytest matplotlib
       - run: python tools/gen_model.py --sensors --out /tmp/model && python tools/gen_world.py --out /tmp/world.sdf
+      - name: Campus world and route graph generate
+        run: python tools/gen_campus.py --world /tmp/campus.sdf --graph /tmp/g.geojson --no-map --pedestrians 12 --clutter 60
+      - name: Perception logic tests
+        run: cd cart_perception && python -m pytest -q test
 
   sim:
     needs: params
