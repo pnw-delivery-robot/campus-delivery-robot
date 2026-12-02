@@ -54,12 +54,17 @@ _Rewritten to be true right now. Last update: 2026-12-02 by Claude, with Jih._
 
 - Roadmap with gates and a to-do list per team: `docs/roadmap.md` (live copy: the Roadmap issue)
 
+- Campus accuracy checked against lidar (10 of 17 buildings; heights now measured): `docs/campus-accuracy.md`
+- Architecture, layer by layer, with what is missing: `docs/architecture.md`
+
 ## In progress
 
 - Research goals for Adrian, Ian, Hunter, Electrical, route survey: `goals/research_goals.yaml` → GitHub issues
 - GitHub: branch protection and the org Project board (repos, wiki, issues and CI are done)
 
 ## Missing / not started
+
+- **Localisation and navigation**: no SLAM, no odometry fusion, no Nav2. Simulated drives use Gazebo's true position
 
 - Datasheet pass for OAK-D Lite stereo/FOV, JSN-SR04T, BNO085 noise (`docs/sensors.md` lists the gaps)
 - Surveyed SULB → Calumet Hall data (doors, lips, ramps, curb cuts), pedestrians, Nav2 + SLAM bringup

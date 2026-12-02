@@ -361,6 +361,10 @@ def main() -> None:
     paths = osm["paths"]
     info = extra.get("building_info", {})
     buildings = [dict(b, **info.get(b.get("name"), {})) for b in osm["buildings"]] + extra["buildings"]
+    hfile = SRC / "indiana" / "building_heights_2018.json"       # roof heights measured by lidar (tools/campus_accuracy.py)
+    if hfile.exists():
+        measured = {r["name"]: r["lidar_roof_m"] for r in json.loads(hfile.read_text())["buildings"] if r["lidar_roof_m"]}
+        buildings = [dict(b, height=measured[b["name"]]) if b.get("name") in measured else b for b in buildings]
     nodes = [list(n) for n in nodes]
     for ep in extra.get("extra_paths", []):
         ids = []

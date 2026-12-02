@@ -1,5 +1,17 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (campus accuracy audit, architecture gap map) · Claude with Jih · feat/components-and-street-survey
+Did: `tools/campus_accuracy.py` checks every building against the 2018 lidar and writes
+`worlds_src/indiana/building_heights_2018.json`; `gen_campus.py` now uses the measured roof height for the
+10 buildings it could check (the guesses were off by 1.9 m on average, 5 m at worst; 87-99 % of each outline
+has a roof under it). 5 buildings are outside our lidar tiles, 2 are newer than the survey.
+`docs/campus-accuracy.md` (scorecard), `docs/architecture.md` (12 layers: what runs in simulation, what
+exists for the real cart, what is missing), both linked from the Roadmap issue. New pictures in `docs/img/`
+(`campus_south_lot.png` added).
+Evidence: the table in `docs/campus-accuracy.md`; `tests/campus_curb_test.py` 6/6 on the rebuilt world.
+Largest gap written down: there is no localisation or Nav2 yet; every simulated drive uses Gazebo's true
+position.
+
 ## 2026-12-02 (roadmap and team to-do lists, D-012) · Claude with Jih · feat/components-and-street-survey
 Did: Jih's call D-012: frame and components first, shell only if time. Master to-do list from simulation to a
 driving cart as issue campus-delivery-robot#18, with one detailed list per team: campus-delivery-robot#19, firmware#1, firmware#2, perception#1, rerouting#1, campus-delivery-robot#20.
