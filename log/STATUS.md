@@ -41,12 +41,13 @@ _Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with 
 ## In progress
 
 - Research goals for Adrian, Ian, Hunter, Electrical, route survey: `goals/research_goals.yaml` → GitHub issues
-- GitHub: push, wiki, board, branch protection
+- GitHub: branch protection and the org Project board (repos, wiki, issues and CI are done)
 
 ## Missing / not started
 
 - Datasheet pass for OAK-D Lite stereo/FOV, JSN-SR04T, BNO085 noise (`docs/sensors.md` lists the gaps)
-- SULB → Calumet Hall world and route graph (blocked on the route survey), lighting presets, pedestrians
+- Surveyed SULB → Calumet Hall data (doors, lips, ramps, curb cuts), pedestrians, Nav2 + SLAM bringup
+- Perception: no detector, no fusion, no evaluation harness yet
 - Dev container; Mac/Windows verification
 
 ## Broken / known issues
