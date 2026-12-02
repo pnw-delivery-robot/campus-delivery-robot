@@ -1,5 +1,10 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (WASD driving) · Claude with Jih · feat/components-and-street-survey
+Did: `tools/wasd_teleop.py`: drive the cart from a terminal with W A S D, through the safety monitor by default
+(`--raw` bypasses it). Evidence: headless campus sim, holding W moved the cart 4.70 m and it stood still after
+the key was released (SIMULATION ONLY). Not tried: with the Gazebo window, or on macOS and Windows.
+
 ## 2026-12-02 (campus accuracy audit, architecture gap map) · Claude with Jih · feat/components-and-street-survey
 Did: `tools/campus_accuracy.py` checks every building against the 2018 lidar and writes
 `worlds_src/indiana/building_heights_2018.json`; `gen_campus.py` now uses the measured roof height for the

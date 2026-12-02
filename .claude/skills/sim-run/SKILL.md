@@ -68,3 +68,10 @@ never go in git (IRB).
 ## How to verify
 
 `bash tests/ros_smoke.sh` ends with `drove … m` and no FAIL lines.
+
+## Driving by hand
+
+`python tools/wasd_teleop.py` in a second terminal: W A S D, Space to stop, X to quit. It publishes to
+`/cmd_vel_in` (the safety monitor still stops for people and curbs); `--raw` goes straight to `/cmd_vel`.
+Launch with `follow_route:=false` so the route follower does not fight you, and `gui:=true` to watch.
+
