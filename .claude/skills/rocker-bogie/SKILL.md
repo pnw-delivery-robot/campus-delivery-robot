@@ -2,6 +2,10 @@
 name: rocker-bogie
 description: Domain knowledge for the cart's six-wheel rocker-bogie suspension - geometry rules, the differential, joint stops, how it is modelled in Gazebo and what the Dec 2026 spike measured. Use before changing suspension geometry, stops, motors or the differential, or when the sim's body pitch or climbing looks wrong.
 ---
+> **Retired by decision D-013 (2026-12-02).** The cart is now two driven wheels and two swivel casters; there is
+> no rocker-bogie in `params/cart.yaml`, the simulator or the CAD. This skill is kept as the record of what the
+> six-wheel design was and what its spikes measured (`docs/spikes/`). Do not apply it to the current cart.
+
 
 # Rocker-bogie
 

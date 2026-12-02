@@ -55,3 +55,87 @@ Rejected for now: Isaac Lab with thousands of parallel robots on a GPU. That tra
 (Disney's walking characters need one); our cart drives with classical control and Nav2.
 Why: answers the design questions we have today. Reopen if we decide to learn a controller (e.g. curb
 climbing or traction control) with Dr. Ni's GPUs.
+
+## D-010 · 2026-12-02 · Campus ground: two flat levels as one collision mesh
+Chose: car surfaces at road level (the ground plane), everything else 0.15 m higher, 1:12 ramps where a
+walkway meets a car surface; the raised level, its curb faces, the ramps and nearby tree trunks are ONE
+triangle mesh (`pnw_ground/meshes/collision.obj`, default FCL collision detector).
+Rejected: a height map of the real relief (DART contacts wrong, see campus-sources.md); ~3,500 collision
+boxes (correct, but 0.06x real time instead of 1.5x); the Bullet collision detector (the cart sinks 2.5 cm
+into the ground plane and jitters by 1 cm on the mesh); raising walkways above the lawn (the lidar says they
+are level, median difference 1 cm).
+Why: curbs and ramps are what the cart and the ToF curb detector have to deal with; the 1 m of relief is not.
+Cost: a mesh is a skin, so `tests/campus_curb_test.py` must pass after any change to the ground.
+
+## D-011 · 2026-12-01 · Curb sensor, motors, battery, and a spending order (Jih)
+Chose: (1) the curb sensors are 2 x Pololu VL53L1X, each read as two zones; the sim, the pose (0.25 m, 28 deg
+down) and the curb detector follow (slope between two ground points; up to 1:12 either way is not a drop).
+(2) 7 drive motors: six driven wheels and one spare. (3) The 24 V 20 Ah LiFePO4 battery; the 50 Ah is not
+bought. (4) Buy in the order of `docs/budget-plan-2026-12.md`: step 1 is $3,025 of parts, steps 1 + 2 are
+$3,634, under the $3,000-4,000 ceiling. No shipping or tax: parts are bought through the school
+(added 2026-12-02; the first version of this record counted 8 % shipping). (5) Safety stops brake at 2.5 m/s2.
+Rejected: keeping the TF-Luna model (not the part in the budget); raising the single-beam threshold (a ramp
+still reads as a drop of look-ahead / 12); four driven wheels (the sim cannot turn even with six at rated
+torque); the 50 Ah battery (about 10 cm too tall for the tray, 6 kg heavier, ramp thrust margin 34 % -> 11 %).
+Why: the sim must model what is bought, and the sheet's $5,123 does not fit the ceiling.
+Decided by Jih as co-lead on 2026-12-01 ("just make it happen", ceiling about $3,000-4,000); drafted by Claude.
+To confirm with the owners: Adrian (battery bay, mass), Ian and Hunter (motors, braking), Samudra and JacJac
+(battery, converters), each team for the lines moved to step 3.
+
+## D-012 · 2026-12-02 · Frame and components first; a shell only if there is time (Jih)
+Chose: the cart is an open aluminium-extrusion frame with the parts mounted on it. The printed shell (the
+styled body in `cad/src/body.py`) is built only if everything else is done.
+Rejected: designing around the shell first (it is the least necessary part and the most print time).
+Why: one year, small budget; the frame carries everything that makes the cart drive.
+Consequences, not yet done: the CAD and the sim still show the shelled body and place the LiDAR in a notch
+of the tray and the camera behind a visor. They need frame brackets at the same poses, and the electronics
+need a splash-proof box because nothing else keeps rain off them. `cart_inside` (shell off) is the closer
+picture today. Shell research (RG-A4) drops to "if time".
+
+## D-013 · 2026-12-02 · Bare-bones cart: two driven wheels, bought parts on USB, RTK GPS first (Jih)
+Reverses D-001 (six-wheel rocker-bogie) and the 7 motors and 24 V battery of D-011; D-002 and D-005 no longer apply.
+Chose: (1) two driven wheels in front and two swivel casters behind; no rocker-bogie, no differential.
+(2) Motors: 2 x goBILDA 5203 Yellow Jacket 71.2:1 (12 V, 84 rpm, 9.2 N.m stall) plus one spare, on 200 mm
+wheels; the battery therefore becomes 12 V. (3) The RoboClaw 2x30A goes on USB straight to the Jetson; no
+Teensy and no micro-ROS in the drive or safety path. (4) The ZED-F9P RTK GPS moves into the first order.
+(5) ROS 2 Jazzy stays, with stock packages (RoboClaw driver, LiDAR, camera, GPS, robot_localization, Nav2)
+plus cart_perception and the rerouting package. (6) Removed: shell and lid, lid lock, LTE router, six
+ultrasonics, rear camera, security hardware, custom PCB. Cargo is a bucket on an open frame.
+Rejected: four-wheel skid steer with the 37D motors (0 % of the commanded turn even at 90 % of stall) or
+with stronger motors (turns properly only at 90 % of stall); two 37D motors (58 % of stall on a 1:12 ramp;
+the 100:1 stops there); casters in front (30 mm lip not crossed); a bought base (Scout Mini $4,500-5,000);
+dropping ROS 2 (every bought part has a ROS 2 driver, and both papers' code is ROS 2).
+Why: the six-wheel cart cannot turn, nothing connects ROS to motors, nothing localises the cart, and few
+people are building. Fewer custom parts means fewer things only this team can fix.
+Evidence: `docs/reports/2026-12-02-base-sizing/` (128 simulator runs, SIMULATION ONLY, plus hand numbers
+from maker data), `docs/design-v2.md` (sources for the RoboClaw, Nav2 GPS, InCORS and JetPack claims).
+Cost: a 30 mm lip from a standstill needs near-stall torque, and casters are poor on rough ground; top speed
+about 0.85 m/s; the cart can tip forward under hard braking downhill (hand estimate, untested); an open
+frame keeps no rain off; RTK corrections need internet and the LTE router is gone.
+Not done yet: `params/cart.yaml`, the Gazebo model, the CAD, the placement check and the tests still
+describe the six-wheel cart. Papers: nothing of the perception or rerouting work is removed.
+Decided by Jih as co-lead on 2026-12-02 ("show me proof for each and we can change it ... lets re design
+everything"); drafted by Claude. To confirm with the owners: Adrian (kinematics and mass, repo rule), Ian and
+Hunter (motor, wheel, braking), Samudra and JacJac (12 V battery, fuses), Andre (GPS), the security team
+(whether a paper or grant line needs the removed hardware).
+
+## D-014 · 2026-12-02 · Cart v2 details settled while building the model; manual driving (Jih, Claude)
+Jih's calls: (1) the cart must also be drivable by hand, with a gamepad or a keyboard; (2) the removed shell,
+lock and security hardware stay out even if a presentation or proposal mentions them (the presentations
+change); (3) "finish everything": rebuild the model, CAD and tests for D-013.
+Chose, each for a measured reason (`docs/reports/2026-12-02-cart-v2/`, SIMULATION ONLY):
+(a) 150 mm casters, not 125: with 125 mm the cart stops at the 30 mm one-sided lip of the obstacle track at
+half of stall; with 150 mm it finishes. (b) The LiDAR low on the front of the deck (0.26 m, 230 deg clear),
+not on a mast above the bucket: a mast looks over children, benches and bollards. Nothing looks behind.
+(c) The two VL53L1X and the IMU on a USB-to-I2C bridge on the sensor shelf: their runs to the Jetson would be
+over the 0.5 m I2C rule. (d) base_link under the middle of the drive axle, the point the cart turns about.
+(e) One command mux (stock `twist_mux`): gamepad (stock `joy` + `teleop_twist_joy`) over keyboard
+(`tools/wasd_teleop.py`) over autonomy, all through the safety monitor. (f) The what-if cart (stall torque,
+low grip) is gone: every world uses the cart of `params/cart.yaml`.
+Rejected: keeping the rear camera (D-013 removed it; revisit after the first drives); a sticky manual mode
+(autonomy resumes 0.5 s after the pad goes quiet; revisit on hardware).
+Not decided: the motor ratio stays 71.2:1; Claude's advice is to keep it for the first build and buy a pair
+of 50.9:1 ($109.98) to swap in later. GPS corrections stay on INDOT's network over a hotspot; our own base
+station is the offline option if the team wants it.
+Kinematics and mass in `params/cart.yaml` changed: Adrian approves them at review (repo rule 2).
+

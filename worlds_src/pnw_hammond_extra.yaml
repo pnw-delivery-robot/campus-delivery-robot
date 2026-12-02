@@ -1,21 +1,118 @@
 # Hand-made additions to the OpenStreetMap extract (pnw_hammond_osm.json). Coordinates are metres in the
 # campus frame: x east, y north, origin at the centroid of the Student Union and Library (SULB).
-# Everything here is APPROXIMATE until the route survey (goal RG-R1) measures it.
+# Every entry says where it came from. "estimated" means derived, not measured; the route survey (RG-R1)
+# replaces estimates with measurements.
 
 buildings:
-  # Calumet Hall opened Aug 2026 and is not in OpenStreetMap yet (checked 2026-12-01). PNW says it is a
-  # 3-storey, ~42,000 sq ft hall at the NE corner of 173rd St and Woodmar Ave, just south of Lawshe Hall.
-  # Footprint guessed as 60 m x 22 m (about 1/3 of the floor area) between Lawshe and 173rd St.
+  # Calumet Hall opened Aug 2026 and is not in OpenStreetMap or the 2023 aerial photo.
+  # Footprint: U-shape opening north, traced from PNW's illustrated campus map (maps.pnw.edu, Calumet Hall
+  # entry) and scaled to the 2023 IndianaMap aerial using Woodmar Ave, 173rd St and the east parking lot
+  # as references. Accuracy about +/- 5 m. Area check: ~1,340 m2 x 3 floors ~ 42,000 sq ft (PNW: 3 floors,
+  # 42,000 sq ft, NE corner of 173rd St and Woodmar Ave, just south of Lawshe Hall).
   - name: Calumet Hall
     levels: 3
+    storey_height_m: 3.4
     approximate: true
-    pts: [[-148, -262], [-88, -262], [-88, -284], [-148, -284], [-148, -262]]
+    color: [0.62, 0.36, 0.28]
+    pts: [[-129, -318], [-82, -318], [-82, -282], [-92, -282], [-92, -294], [-120, -294], [-120, -282],
+          [-129, -282], [-129, -318]]
 
-# Delivery endpoints. "building" must match a building name; the generator snaps the door to the nearest
-# walkway node (replace with surveyed door positions later).
+  # Missing from OpenStreetMap (checked 2026-12-02), traced from the 2023 IndianaMap aerial (0.5 m pixels,
+  # +/- 1 m). The Gyte building has an open courtyard; the model is a solid block (roof only differs).
+  - name: Millard E. Gyte Science Building
+    levels: 2
+    level_source: "default, not verified (built 1951)"
+    color: [0.86, 0.84, 0.8]
+    pts: [[-129.6, 74], [-22, 74], [-22, 122], [-129.6, 122], [-129.6, 74]]
+  - name: Gyte Annex
+    levels: 2
+    level_source: "default, not verified"
+    pts: [[-22, 83], [-6, 83], [-6, 132], [-22, 132], [-22, 83]]
+
+# Floors and looks of OSM buildings. source: stated = published fact; estimated = published floor area /
+# OSM footprint (rounded); default = nothing found yet.
+building_info:
+  Student Union and Library: {levels: 3, source: "estimated: 155,000 sq ft / 5,300 m2 footprint = 2.7"}
+  Nils K. Nelson Bioscience Innovation Building: {levels: 3, extra_height_m: 4, color: [0.78, 0.8, 0.82],
+    source: "stated: 3 storeys + mechanical penthouse, silver aluminium composite panels (Structurepoint, Design & Build with Metal)"}
+  Classroom Office Building: {levels: 3, source: "stated: three-story, 100,000 sq ft (Purdue News 1998)"}
+  Edward D. Anderson Building: {levels: 3, color: [0.6, 0.35, 0.27], source: "stated: three-story brick structure (Wikipedia)"}
+  Donald S. Powers Computer Education Building: {levels: 2, source: "stated: two-story (Purdue News 1988)"}
+  C.H. Lawshe Hall: {levels: 3, source: "estimated: 54,000 sq ft / 2,040 m2 footprint = 2.5"}
+  Andrey A. Potter Laboratory Building: {levels: 3, source: "estimated: 30,000 sq ft / 1,060 m2 footprint = 2.6"}
+
+# Walkways OSM doesn't have (yet). Each is a polyline; ends within 3 m of an existing walkway join it.
+extra_paths:
+  - name: Calumet Hall courtyard walk
+    source: "PNW illustrated map shows walks from the north drive into the courtyard; position estimated"
+    pts: [[-105, -259], [-105, -270], [-105, -288]]
+
+# Ground patches drawn over the 2023 photo where the campus has changed since. Visual only.
+site_patches:
+  - name: Calumet Hall site (was a parking lot in 2023)
+    source: "PNW illustrated map: lawns west and south of the building, drive along the north side; estimated"
+    material: grass
+    pts: [[-158, -343], [-66, -343], [-66, -268], [-158, -268], [-158, -343]]
+  - name: Calumet Hall apron
+    source: "walkway around the building on PNW's illustrated map; width estimated 3 m"
+    material: concrete
+    pts: [[-132, -321], [-79, -321], [-79, -279], [-132, -279], [-132, -321]]
+  - name: Calumet Hall courtyard walk
+    source: "PNW illustrated map; width estimated 2.5 m"
+    material: concrete
+    # starts at the south edge of the drive (y = -268): the walk crosses the drive at road level, with ramps
+    pts: [[-106.25, -279], [-103.75, -279], [-103.75, -268], [-106.25, -268], [-106.25, -279]]
+
+# Ground levels: car surfaces at the bottom, everything else one curb higher, ramps where walkways meet them.
+# The world is two flat levels (see tools/campus_ground.py for why), so one curb height is used everywhere.
+ground:
+  car_surface_mask: car_surface_2018.png     # worlds_src/indiana/, made by tools/campus_lidar.py
+  trees: pnw_hammond_trees.json              # worlds_src/, made by tools/campus_lidar.py
+  curb_height_m: 0.15
+  curb_height_source: >-
+    6 in design curb: INDOT's sidewalk curb ramp drawings were dimensioned for "an assumed 6-in. curb height"
+    (INDOT Design Memo 16-12, in.gov/dot). Measured on this campus from the 2018 lidar
+    (worlds_src/indiana/lidar_measurements.json): where a car surface has a step up beside it, the median step
+    is 0.145 m. Only about 4 in 10 car-surface edges have such a step; many parking-lot edges are flush or
+    lower. The model puts a full curb on all of them, which is the harder case for the cart. Not surveyed (RG-R1).
+  walkway_above_lawn_m: 0.0
+  walkway_above_lawn_source: >-
+    measured: walkway minus the lawn 2.5-4.5 m beside it, 2018 lidar ground points, about 2,200 places,
+    median -0.01 m, quartiles -0.055 to +0.035 m. Walkways here are level with the lawn, so both share one level.
+  ramp_slope: 0.0833
+  ramp_slope_source: >-
+    curb ramp running slope 1:12 (8.33 %) maximum: US Access Board ADA guide ch. 4 (section 405.2); INDOT
+    Standard Drawing E 604-SWCR ("running slope shall not exceed 8.33%"). Real ramps here are not surveyed: every
+    place a walkway meets a car surface gets one ramp of exactly this slope (1.8 m long for a 0.15 m curb).
+  warning_strip_depth_m: 0.61
+  warning_strip_source: >-
+    detectable warning surface 24 in minimum in the direction of travel, full ramp width (PennDOT Pedestrian
+    Facilities Pocket Guide; Alaska DOT quick ADA standards). Colour: brick red, seen at two ramps on Woodmar
+    Ave in 2024 street-level imagery (pnw_hammond_street_survey.yaml, sv-003 and sv-004). Visual only.
+  # US rules the ground model is checked against (2026-12-02). None of these is a measurement of this campus.
+  standards:
+    curb_types: >-
+      AASHTO Green Book as summarised by TxDOT Roadway Design Manual 4.10.12: vertical curbs are 6 in or
+      higher, mountable (sloping) curbs are lower than 6 in, 4 in or less where vehicles must cross them.
+      Iowa DOT and Seattle use a 6 in standard curb. So 0.15 m is the low end of a vertical curb, and a
+      campus parking-lot edge can legitimately be a 4 in mountable curb or flush.
+    changes_in_level: >-
+      ADA 303 and PROWAG R302.6.2: up to 1/4 in (6.4 mm) may be vertical; 1/4 to 1/2 in (13 mm) must be
+      bevelled no steeper than 1:2; anything over 1/2 in must be a ramp of 1:12 or flatter. On a compliant
+      walkway the cart should therefore never meet a lip over 13 mm; the 30 mm lip test has a margin of 2.3.
+    walkway_width: "PROWAG R302.2: 48 in (1.22 m) continuous clear width; the cart is 0.53 m wide."
+    cross_slope: "ADA 405.3 / PROWAG R302.5.1: 1:48 (2.1 %) maximum. Not modelled: both levels are flat."
+    ramp_edges: >-
+      INDOT E 604-SWCR: return curbs beside a ramp are at least 3 in high. A ramp's sides are a drop unless
+      flared; the model uses return curbs (vertical sides).
+  tree_source: >-
+    positions, heights and crown widths from the 2018 lidar; trunk thickness and lowest-branch height are
+    rules of thumb in tools/campus_ground.py (tree_shape). Trees since planted or removed are wrong.
+
+# Delivery endpoints. door = where the cart stops (estimated until surveyed); it is snapped to the walkway graph.
 endpoints:
   SULB: {building: Student Union and Library}
-  Calumet Hall: {building: Calumet Hall}
+  Calumet Hall: {building: Calumet Hall, door: [-105, -288]}
 
 defaults:
   storey_height_m: 4.0

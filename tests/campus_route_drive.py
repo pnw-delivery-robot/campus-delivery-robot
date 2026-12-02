@@ -2,8 +2,9 @@
 """Drive the cart from SULB to Calumet Hall in the generated campus world, following the walkway
 route with a simple pure-pursuit controller on ground-truth pose (no Nav2, no SLAM yet).
 
-Proves the campus world, the route graph and the cart work together. Simulation only: flat ground,
-OSM footprints, a guessed Calumet Hall, no pedestrians.
+Proves the campus world, the route graph and the cart work together, including going down and up the
+curb ramps where the route crosses a drive. Simulation only: two flat ground levels, OSM footprints,
+a guessed Calumet Hall, no pedestrians.
 
     python tests/campus_route_drive.py                       # day, no clutter
     python tests/campus_route_drive.py --clutter 80 --seed 3 --lighting dusk
@@ -49,8 +50,11 @@ def main() -> None:
     ap.add_argument("--lighting", default="day")
     ap.add_argument("--params", default=None)
     ap.add_argument("--torque", type=float, default=None, help="per-wheel torque cap, N.m (default params)")
-    ap.add_argument("--grip", type=float, default=None, help="tyre friction for all six wheels")
+    ap.add_argument("--grip", type=float, default=None, help="tyre friction for every wheel")
     ap.add_argument("--wall-timeout", type=float, default=900)
+    ap.add_argument("--detector", default=None, help="DART collision detector: fcl, bullet, ode or dart")
+    ap.add_argument("--start-at", type=float, default=3.0, help="start this many metres along the route")
+    ap.add_argument("--trace", default=None, help="write [sim time, x, y, z] once a second to this JSON file")
     a = ap.parse_args()
 
     tmp = Path(os.environ.get("TMPDIR", "/tmp")) / f"campus_drive_{os.getpid()}"
@@ -59,37 +63,47 @@ def main() -> None:
     if a.grip is not None:
         import yaml
         pp = yaml.safe_load(Path(params).read_text())
-        pp.setdefault("randomization", {})["wheel_friction"] = {
-            f"{s}_{q}": a.grip for s in ("left", "right") for q in ("front", "middle", "rear")}
+        pp.setdefault("randomization", {})["wheel_friction"] = {"all": a.grip}
         params = str(tmp / "params.yaml")
         Path(params).write_text(yaml.safe_dump(pp))
     extra = ["--torque-limit", str(a.torque)] if a.torque else []
     subprocess.run([sys.executable, str(ROOT / "tools/gen_model.py"), "--params", params,
                     "--out", str(tmp / "models/cart"), *extra], check=True, capture_output=True)
     subprocess.run([sys.executable, str(ROOT / "tools/gen_campus.py"), "--world", str(tmp / "world.sdf"),
-                    "--graph", str(tmp / "graph.geojson"), "--no-map", "--rtf", "0", "--clutter", str(a.clutter),
-                    "--seed", str(a.seed), "--lighting", a.lighting, "--route-json", str(tmp / "route.json")],
+                    "--graph", str(tmp / "graph.geojson"), "--no-map", "--ground-model-out", str(tmp / "models"), "--rtf", "0", "--clutter", str(a.clutter),
+                    "--seed", str(a.seed), "--lighting", a.lighting, "--route-json", str(tmp / "route.json"),
+                    "--spawn-at", str(a.start_at), *(["--collision-detector", a.detector] if a.detector else [])],
                    check=True, capture_output=True)
     route = json.loads((tmp / "route.json").read_text())
     wps = route["waypoints"]
 
-    plug = str(ROOT / "cart_gazebo/plugins")
-    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=f"campus{os.getpid()}",
-               GZ_SIM_SYSTEM_PLUGIN_PATH=plug + os.pathsep + os.environ.get("GZ_SIM_SYSTEM_PLUGIN_PATH", ""),
-               PYTHONPATH=plug + os.pathsep + os.environ.get("PYTHONPATH", ""))
+    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=f"campus{os.getpid()}")
     os.environ["GZ_PARTITION"] = env["GZ_PARTITION"]
     server = subprocess.Popen(["gz", "sim", "-s", "-r", "-v", "1", str(tmp / "world.sdf")], env=env,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, preexec_fn=os.setsid)
-    st = {"t": 0.0, "x": None, "y": None, "yaw": 0.0}
+    st = {"t": 0.0, "x": None, "y": None, "yaw": 0.0, "z": 0.0, "zmin": 9.0, "zmax": -9.0, "pitch": 0.0}
 
     def on_odom(m: Odometry):
         st["t"] = m.header.stamp.sec + m.header.stamp.nsec * 1e-9
         st["x"], st["y"], st["yaw"] = m.pose.position.x, m.pose.position.y, yaw_of(m.pose.orientation)
+        q = m.pose.orientation
+        st["z"] = m.pose.position.z
+        if st["t"] > 2.0:
+            st["zmin"], st["zmax"] = min(st["zmin"], st["z"]), max(st["zmax"], st["z"])
+            st["pitch"] = max(st["pitch"], abs(math.asin(max(-1.0, min(1.0, 2 * (q.w * q.y - q.z * q.x))))))
 
     node = Node()
     node.subscribe(Odometry, "/ground_truth", on_odom)
     pub = node.advertise("/cmd_vel", Twist)
     start, idx, max_xte, xtes, travelled, last = time.time(), 0, 0.0, [], 0.0, None
+    trace = []
+    if a.start_at > 3.0:          # skip the waypoints behind the start
+        acc = 0.0
+        for k, (p0, p1) in enumerate(zip(wps[:-1], wps[1:])):
+            acc += math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+            if acc > a.start_at:
+                idx = k + 1
+                break
     goal = wps[-1]
     reached = False
     try:
@@ -102,6 +116,8 @@ def main() -> None:
             if st["x"] is None or st["t"] < 1.0:
                 continue
             p = (st["x"], st["y"])
+            if not trace or st["t"] - trace[-1][0] >= 1.0:
+                trace.append([round(st["t"], 1), round(p[0], 2), round(p[1], 2), round(st["z"], 3)])
             if last:
                 travelled += math.hypot(p[0] - last[0], p[1] - last[1])
             last = p
@@ -132,9 +148,14 @@ def main() -> None:
            "distance_driven_m": round(travelled, 1),
            "avg_speed_mps": round(travelled / max(st["t"] - 1.0, 1e-3), 3),
            "max_cross_track_m": round(max_xte, 2),
+           "body_height_range_m": [round(st["zmin"], 3), round(st["zmax"], 3)],
+           "max_body_pitch_deg": round(math.degrees(st["pitch"]), 1),
            "mean_cross_track_m": round(sum(xtes) / max(len(xtes), 1), 3),
            "clutter": a.clutter, "seed": a.seed, "lighting": a.lighting, "torque_nm": a.torque, "grip": a.grip,
            "note": "simulation only"}
+    if a.trace:
+        Path(a.trace).write_text(json.dumps({"note": "simulation only", "columns": ["sim_time_s", "x_m", "y_m", "z_m"],
+                                             "result": res, "trace": trace}))
     print(json.dumps(res, indent=1), flush=True)
     os._exit(0 if reached else 1)
 

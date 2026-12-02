@@ -1,0 +1,75 @@
+{
+ "note": "simulation only",
+ "speed_mps": 0.9,
+ "cases": [
+  {
+   "case": "curb, driving north",
+   "expect": "stopped",
+   "start": [
+    -144.0,
+    -125.8
+   ],
+   "advance_m": 1.18,
+   "body_height_m": 0.15,
+   "front_tyre_to_edge_m": 0.3,
+   "safety_states_seen": [
+    "clear",
+    "drop-off"
+   ],
+   "last_curb_msg": "left=drop right=drop left_slope=+0.170 right_slope=+0.170",
+   "pass": true
+  },
+  {
+   "case": "curb, driving east",
+   "expect": "stopped",
+   "start": [
+    -62.8,
+    -147.0
+   ],
+   "advance_m": 1.12,
+   "body_height_m": 0.15,
+   "front_tyre_to_edge_m": 0.35,
+   "safety_states_seen": [
+    "clear",
+    "drop-off"
+   ],
+   "last_curb_msg": "left=drop right=drop left_slope=+0.207 right_slope=+0.210",
+   "pass": true
+  },
+  {
+   "case": "ramp at (-139, -125)",
+   "expect": "passed",
+   "start": [
+    -142.6,
+    -125.4
+   ],
+   "advance_m": 5.19,
+   "body_height_m": -0.0,
+   "front_tyre_to_edge_m": null,
+   "safety_states_seen": [
+    "clear",
+    "slow"
+   ],
+   "last_curb_msg": "left=ok right=ok left_slope=-0.022 right_slope=-0.023",
+   "pass": true
+  },
+  {
+   "case": "ramp at (-9, -200)",
+   "expect": "passed",
+   "start": [
+    -10.5,
+    -202.9
+   ],
+   "advance_m": 5.11,
+   "body_height_m": -0.0,
+   "front_tyre_to_edge_m": null,
+   "safety_states_seen": [
+    "clear",
+    "slow"
+   ],
+   "last_curb_msg": "left=ok right=ok left_slope=-0.031 right_slope=-0.031",
+   "pass": true
+  }
+ ],
+ "all_pass": true
+}

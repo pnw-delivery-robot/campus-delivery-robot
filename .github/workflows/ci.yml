@@ -42,8 +42,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pyyaml
+      - run: pip install pyyaml pytest matplotlib
       - run: python tools/gen_model.py --sensors --out /tmp/model && python tools/gen_world.py --out /tmp/world.sdf
+      - name: Campus world and route graph generate
+        run: python tools/gen_campus.py --world /tmp/campus.sdf --graph /tmp/g.geojson --no-map --pedestrians 12 --clutter 60
+      - name: Bought parts fit the tray, cables within limits
+        run: python tools/placement_eval.py > /dev/null
+      - name: Perception logic tests
+        run: cd cart_perception && python -m pytest -q test
 
   sim:
     needs: params
@@ -78,9 +84,18 @@ jobs:
       - name: Obstacle drive test
         shell: bash -el {0}
         run: source install/setup.bash && python tests/drive_test.py --lip 0.03 | tee drive.json
+      - name: Braking does not tip the cart
+        shell: bash -el {0}
+        run: source install/setup.bash && python tests/brake_tip_test.py --out brake.json
+      - name: Gamepad over keyboard over autonomy
+        shell: bash -el {0}
+        run: source install/setup.bash && python tests/teleop_mux_check.py | tee mux.json
+      - name: Campus curbs stop the cart, curb ramps let it up
+        shell: bash -el {0}
+        run: source install/setup.bash && python tests/campus_curb_test.py --out curbs.json
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: sim-logs, path: "drive.json\n/tmp/ros_smoke/" }
+        with: { name: sim-logs, path: "drive.json\ncurbs.json\nbrake.json\nmux.json\n/tmp/ros_smoke/" }
 
   cad:
     runs-on: ubuntu-latest

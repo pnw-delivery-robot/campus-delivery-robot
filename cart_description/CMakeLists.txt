@@ -12,5 +12,7 @@ add_custom_command(
   COMMENT "Generating cart model from params/cart.yaml")
 add_custom_target(cart_model ALL DEPENDS ${GEN_DIR}/model.sdf)
 install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/models DESTINATION share/${PROJECT_NAME})
+# A copy of the params for launch files and nodes (mount poses, sizes). The source of truth stays params/.
+install(FILES ${REPO_ROOT}/params/cart.yaml DESTINATION share/${PROJECT_NAME}/params)
 ament_environment_hooks(${CMAKE_CURRENT_SOURCE_DIR}/env-hooks/${PROJECT_NAME}.dsv.in)
 ament_package()

@@ -16,6 +16,19 @@ ros2 launch cart_bringup sim.launch.py gui:=true       # Gazebo window: Linux wi
 ros2 launch cart_bringup sim.launch.py world:=/abs/path/world.sdf
 ```
 
+Campus (PNW Hammond from OpenStreetMap, 12 people walking, street furniture, perception running):
+
+```bash
+ros2 launch cart_bringup campus.launch.py                        # the cart drives SULB -> Calumet Hall
+ros2 launch cart_bringup campus.launch.py gamepad:=true          # a gamepad takes over while LB / L1 is held
+python tools/wasd_teleop.py                                       # keyboard takes over while a key is held
+ros2 launch cart_bringup campus.launch.py lighting:=night foxglove:=true
+ros2 launch cart_bringup campus.launch.py follow_route:=false     # you drive: publish /cmd_vel_in
+```
+
+In the campus launch, planners publish **`/cmd_vel_in`**; the perception safety monitor turns it into
+`/cmd_vel`. Runs at ~0.3x real time on 2 CPU cores with software rendering.
+
 Topics (ROS 2): `/cmd_vel` in; `/odom`, `/tf`, `/joint_states`, `/imu`, `/scan` (240° LiDAR),
 `/camera/image`, `/tof/left`, `/tof/right`, `/ground_truth` (perfect pose, for evaluation only),
 `/clock`.
@@ -57,3 +70,10 @@ never go in git (IRB).
 ## How to verify
 
 `bash tests/ros_smoke.sh` ends with `drove … m` and no FAIL lines.
+
+## Driving by hand
+
+`python tools/wasd_teleop.py` in a second terminal: W A S D, Space to stop, X to quit. It publishes to
+`/cmd_vel_in` (the safety monitor still stops for people and curbs); `--raw` goes straight to `/cmd_vel`.
+Launch with `follow_route:=false` so the route follower does not fight you, and `gui:=true` to watch.
+

@@ -1,0 +1,17 @@
+{
+ "route": "SULB -> Calumet Hall",
+ "route_length_m": 363.9,
+ "reached_goal": true,
+ "sim_time_s": 406.8,
+ "wall_time_s": 337.5,
+ "distance_driven_m": 359.5,
+ "avg_speed_mps": 0.886,
+ "max_cross_track_m": 0.68,
+ "mean_cross_track_m": 0.109,
+ "clutter": 60,
+ "seed": 1,
+ "lighting": "day",
+ "torque_nm": 2.26,
+ "grip": 0.5,
+ "note": "simulation only"
+}

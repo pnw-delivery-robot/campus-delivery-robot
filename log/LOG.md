@@ -1,5 +1,202 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (perception run on the new cart) · Claude with Jih · feat/cart-v2-model
+Did: `tests/campus_perception_eval.py --lighting day` on the rebuilt cart, first 240 s of the route (55 %).
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-02-cart-v2/perception_day/metrics.json`): people within 3 m
+tracked 100 % (147 samples), 3 to 8 m 99 %; no collisions; closest pass 0.54 m. Worse than the six-wheel cart:
+134 false-track samples (precision 0.87, was 0.97), median position error 0.16 m (was 0.09).
+Cause not established. Likely, unverified: without suspension the LiDAR plane tips with the body on ramps and
+meets the ground about 3 m ahead. Checked and ruled out: the LiDAR does not see the cart's own parts (0 of 319
+rays under 1 m on flat ground).
+Fixed afterwards, not re-run: the scoring read the LiDAR position and arc from constants of the old cart; it
+now reads `params/cart.yaml`. New simulator pictures of the cart in `docs/img/`.
+Not done: the full route, dusk, night; the pitch-aware ground rejection.
+
+## 2026-12-02 (cart v2 rebuilt; manual driving; D-014) · Claude with Jih · feat/cart-v2-model
+Did: Jih's calls: "finish everything", manual driving by gamepad or keyboard, the removed shell and security
+hardware stay out. Rebuilt for the two-wheel cart: `params/cart.yaml` v0.3 (base_link under the drive axle),
+`tools/gen_model.py` (two driven wheels, two swivel casters, a forward-tip check), the CAD (`frame.py`,
+`caster.py`, `cart.py`, checks, exports, meshes, renders), `params/components.yaml` and
+`tools/placement_eval.py`, and every test and launch file that assumed six wheels or the what-if cart.
+New: `tests/brake_tip_test.py`; `cart_bringup` `control.launch.py` with stock `twist_mux`, `joy` and
+`teleop_twist_joy` (gamepad over keyboard over autonomy, all through the safety monitor);
+`tests/teleop_mux_check.py`, `tests/campus_manual_override_check.py`; both new tests added to CI.
+Removed: the rocker differential plugin, the six-wheel CAD (shell, arms), the what-if cart and its worlds.
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-02-cart-v2/`): turning 100 % in 8 of 8 cases; obstacle track
+with 30 mm lips passed at 0.6 m/s; no caster lift braking at 2.5 m/s2 (6 cases); campus curbs 6/6; curb
+sensing 4/4, stopping 0.40 m before the edge; SULB to Calumet Hall reached at the params torque, 358 m in
+428 s; mux 7/7; a faked gamepad reverses the cart on the route and the route resumes; placement and CAD
+checks pass.
+Changed by a measurement (D-014): casters 150 mm (125 mm stop at the 30 mm one-sided lip); LiDAR low on the
+deck front, not on a mast; curb sensors and IMU on a USB-to-I2C bridge.
+Found: a 30 mm lip met at 0.3 m/s still stops the cart; the motors at half of stall cannot brake harder than
+about 3 m/s2 downhill, below the tip limit; removing `cart_gazebo`'s environment hook with the plugin also
+removed its model path (restored).
+Not done: nothing on hardware; a real gamepad; GPS and localisation in simulation; dusk and night runs; the
+domain-randomization batch on the new cart; older reports still describe the six-wheel cart. Owners have not
+reviewed (Adrian approves kinematics and mass at review).
+
+## 2026-12-02 (bare-bones redesign, D-013) · Claude with Jih · docs/design-v2-bare-bones
+Did: Jih's call D-013, with proof for each part. `tools/base_sizing.py`: hand numbers from maker data and 128
+Gazebo runs of four candidate bases (turn, arc, 13 mm lip + 1:12 ramp with a restart, lips of 13/20/30 mm).
+`docs/design-v2.md` (the cart, wiring, software, risks with a test for each, first steps per team),
+`docs/budget-plan-2026-12.md` plan v2 ($2,842.26), D-013, blockers.
+Evidence (SIMULATION ONLY): `docs/reports/2026-12-02-base-sizing/`. Skid steer with the 37D motors: 0 % of the
+commanded turn at 25, 50 and 90 % of stall. Two driven wheels + casters: 100 % with every motor. Two 37D
+motors: 58 % of stall on the ramp; the 100:1 stops on it. goBILDA 5203 71.2:1: ramp at 14 %, restart in
+0.52 s, 13 and 20 mm lips from a crawl at half of stall, 30 mm only at 90 % or with a run-up.
+Found on the way: lips, not turning, are what the simple base gives up; casters in front fail the 30 mm lip;
+the RoboClaw manual read here describes no stop on lost communication.
+Not done: params, model, CAD, placement check and tests still describe the six-wheel cart. Not tried on any
+hardware. Motor maker data only; no part is bought. Jazzy support of the LiDAR, camera and RoboClaw drivers
+not checked. Owners have not confirmed (Adrian, Ian, Hunter, Samudra, JacJac, Andre, security team).
+
+## 2026-12-02 (macOS setup notes) · Claude with Jih · feat/components-and-street-survey
+Did: exact zsh steps for Apple silicon in `docs/wiki/Getting-Started.md`. Checked that `environment.yml`
+still solves for osx-arm64 (dry run with CONDA_OVERRIDE_OSX=14.0: gz-sim8 8.10.0, ros_gz_bridge 1.0.24).
+Not run on a Mac. A Docker image could not be built or tested here (no Docker daemon, no registry access).
+
+## 2026-12-02 (WASD driving) · Claude with Jih · feat/components-and-street-survey
+Did: `tools/wasd_teleop.py`: drive the cart from a terminal with W A S D, through the safety monitor by default
+(`--raw` bypasses it). Evidence: headless campus sim, holding W moved the cart 4.70 m and it stood still after
+the key was released (SIMULATION ONLY). Not tried: with the Gazebo window, or on macOS and Windows.
+
+## 2026-12-02 (campus accuracy audit, architecture gap map) · Claude with Jih · feat/components-and-street-survey
+Did: `tools/campus_accuracy.py` checks every building against the 2018 lidar and writes
+`worlds_src/indiana/building_heights_2018.json`; `gen_campus.py` now uses the measured roof height for the
+10 buildings it could check (the guesses were off by 1.9 m on average, 5 m at worst; 87-99 % of each outline
+has a roof under it). 5 buildings are outside our lidar tiles, 2 are newer than the survey.
+`docs/campus-accuracy.md` (scorecard), `docs/architecture.md` (12 layers: what runs in simulation, what
+exists for the real cart, what is missing), both linked from the Roadmap issue. New pictures in `docs/img/`
+(`campus_south_lot.png` added).
+Evidence: the table in `docs/campus-accuracy.md`; `tests/campus_curb_test.py` 6/6 on the rebuilt world.
+Largest gap written down: there is no localisation or Nav2 yet; every simulated drive uses Gazebo's true
+position.
+
+## 2026-12-02 (roadmap and team to-do lists, D-012) · Claude with Jih · feat/components-and-street-survey
+Did: Jih's call D-012: frame and components first, shell only if time. Master to-do list from simulation to a
+driving cart as issue campus-delivery-robot#18, with one detailed list per team: campus-delivery-robot#19, firmware#1, firmware#2, perception#1, rerouting#1, campus-delivery-robot#20.
+`docs/roadmap.md` mirrors the master list. Gate months are proposals, not agreed dates.
+Not done: the CAD and sim still show the shelled body (see D-012); nobody is assigned on GitHub because the
+team's GitHub names are not known here.
+
+## 2026-12-02 (budget without shipping, CAD research list, sim picture) · Claude with Jih · feat/components-and-street-survey
+Did: `docs/budget-plan-2026-12.md` no longer counts shipping or tax (parts are bought through the school):
+step 1 $3,025, steps 1 + 2 $3,634, then $320 of step 2b under $4,000; D-011 amended.
+`docs/cad-research-by-team.md`: what each team must find out before the CAD can use real parts.
+`tools/sim_dashboard.py` and `docs/img/sim_dashboard.png`: one picture of Gazebo and ROS 2 running together
+(a camera placed in the world, the cart's annotated camera, the LiDAR scan from above, topic rates).
+SIMULATION ONLY. Headless: there is no GUI window to photograph here.
+
+## 2026-12-02 (VL53L1X two-zone curb sensing, D-011) · Claude with Jih · feat/components-and-street-survey · issue #16
+Goal: Jih's call on 2026-12-01: the VL53L1X is the part, make the motor and battery decisions under a
+$3,000-4,000 ceiling, put the sensor in the sim with a two-zone curb detector and re-run perception.
+Did: `params/cart.yaml` `tof` is now 2 x VL53L1X (0.25 m, 28 deg down, 27 deg fan, two zones) and
+`drivetrain.max_decel: 2.5`; `gen_model.py` models the sensor as a fan of rays in the vertical plane;
+`cart_perception`: `tof_zone_ranges`, `tof_slope`, `classify_slope`, new `curb_detector` (slope ahead; up to
+1:12 either way is ok), walking-pace limit near slopes in `safety_monitor`; unit tests; `tests/campus_drop_test.py`;
+CAD re-exported (sensor moved, label `vl53l1x_N`); Teensy moved to the centre line; D-011;
+`docs/budget-plan-2026-12.md`; `params/components.yaml` (7 motors, 50 Ah dropped).
+Evidence (SIMULATION ONLY): `docs/reports/2026-12-02-placement/`: drop test 4/4 (stops 0.30 and 0.35 m
+before two curbs from 0.9 m/s, drives down two ramps); whole route with perception on: 99.5 % in 423 s
+(was 13 %, stalled), 97.5 % of people within 3 m tracked, median error 8.8 cm, 0 collisions.
+Problems found: (1) at 1 m/s2 braking the cart ran 0.45 m past the curb edge it had just detected: hence
+2.5 m/s2 and the walking-pace limit. (2) The visible ground had a 15 cm pit at the top of some ramps that the
+collision mesh did not have; the ToF saw it as a drop. Fixed in `campus_ground.py`. (3) 32 false track samples
+on the route run (1 before), probably the LiDAR plane on the ground while tilted on ramps: not checked.
+(4) A zone with most rays past the sensor's range must still give a reading, or every ramp is a drop.
+Trade-off written down: drops under about 6 cm are no longer flagged (2.3 cm before, with every ramp).
+Not done: `tests/curb_eval.py` on the test track (its 3 cm steps are below the new limit; marked in the file);
+dusk and night runs; anything on a real VL53L1X or with real motors braking; the team budget sheet itself.
+
+## 2026-12-02 (street view, curb standards, bought parts, placement) · Claude with Jih · feat/components-and-street-survey · issue #16
+Goal: check the campus in Google Maps, look up US curb rules, put the parts the team budgeted into the CAD and
+test whether their placements make sense.
+Did: skills `street-view-survey`, `component-placement` (rule sets) and vendored `find-skills` (vercel-labs,
+MIT); looked at six places in Street View in Jih's open tab and wrote our own notes
+(`worlds_src/pnw_hammond_street_survey.yaml`); `ground.standards` in `pnw_hammond_extra.yaml` (AASHTO curb
+types, ADA 303 / PROWAG lips, widths); `params/components.yaml` from the team budget sheet;
+`cad/src/components.py` (`cart_inside`: the parts as real-size boxes on the base plate, own STEP and render);
+`tools/placement_eval.py` (in CI) and `docs/reports/2026-12-02-placement/`.
+Found: (1) Street View inside campus is from Jul 2011, the perimeter streets from 2024; no curb heights exist
+in Google Maps; the three route crossings cannot be seen. Ramps on Woodmar have brick-red warning strips and
+full curbs: agrees with the model. (2) The sim models TF-Luna ToF sensors; the budget buys Pololu VL53L1X.
+(3) One ToF beam cannot tell a 1:12 ramp from a drop (that is issue #16); the VL53L1X's movable region of
+interest gives two zones and a slope: at z 0.25 m, 26 deg down it stops from 1.06 m/s and tells drops of
+4.5 cm or more from a ramp, on paper. (4) LiDAR and camera poses pass their rules; the LiDAR cannot see a
+15 cm curb at any sensible height. (5) Ultrasonic beams meet the ground 0.44 m out. (6) The 50 Ah battery is
+about 10 cm too tall for the tray; the budget has 5 motors for 6 wheels.
+Evidence: `docs/reports/2026-12-02-placement/` (geometry on paper, nothing mounted), `cad/renders/cart_inside.png`.
+Not changed: sensor poses and the ToF model in `params/cart.yaml`, the curb detector, the ground model.
+The reference CAD (`autonomous-delivery-robot-2`) is one SolidWorks assembly file without its part files and
+six pictures: it cannot be opened or edited, so the code CAD (already styled after it) got the parts instead.
+`npx skills find` returns nothing from this workspace (skills.sh not reachable or no match): searched by hand.
+Didn't finish: VL53L1X in the sim and a two-zone curb detector; depth-image curb detection; datasheet re-read
+for sizes marked "typical" or "not re-read"; night/dusk perception runs; smooth diagonal curbs; real relief.
+
+## 2026-12-02 (campus ground levels and trees) · Claude with Jih · feat/perception-mvp · no issue
+Goal: real trees, and roads versus walkways as real geometry with the right height differences, from data.
+Did: fetched the public USGS lidar point cloud for the campus (12 tiles, 821,085 points, 2018) and committed
+it; `tools/campus_lidar.py` derives car surfaces (asphalt has a weak laser echo; checked against the 2023
+photo), 1,130 trees (position, height, crown) and height differences; `tools/campus_ground.py` builds two
+ground levels (car surfaces at road level, lawns and walkways 0.15 m higher), 104 curb ramps at 1:12 with
+warning strips where a walkway meets a car surface, the photo draped over both levels, curb faces, trees, and
+one collision mesh; people, street furniture and the cart stand at the right height; `tests/campus_curb_test.py`
+(in CI); `--start-at`, `--trace` on the route drive; D-010.
+Measured (lidar): walkways are level with the lawn beside them (median -1 cm); where a car surface has a step
+beside it the median is 14.5 cm, but only 36 % of edges have one. The model uses one 0.15 m curb everywhere.
+Evidence (SIMULATION ONLY): `docs/reports/2026-12-02-campus-levels/` (curb test 6/6; SULB -> Calumet Hall
+reached, 360 m, 407 s, three drive crossings), `docs/img/campus_levels_map.png`, `campus_curb_ramp.png`,
+`campus_calumet.png`, `campus_trees.png`, `campus_aerial.png`.
+Problems found: (1) ~3,500 collision boxes ran at 0.06x real time; one mesh runs at 1.5x. (2) With half the
+curb faces wound backwards the cart drove through curbs and on underneath the lawn with no error. (3) With
+perception on, the cart stalls at the top of a curb ramp: the ToF curb detector reads a legal 1:12 ramp as a
+drop-off (new blocker; the perception numbers of the MVP report are from the flat world). (4) Sensors + people
+now run at 0.21x real time (was 0.3x).
+Not changed: the route graph (same 279 nodes, 666 edges, same ids). The curb detector and its threshold.
+Didn't finish: night/dusk perception runs on the new world; surveyed ramps; benches and lamp posts from data;
+lidar tiles for the far north and south of the photo; smooth diagonal curbs.
+
+## 2026-12-02 (Calumet site) · Claude · feat/perception-mvp
+Did: `site_patches` in `pnw_hammond_extra.yaml` (visual ground patches where the campus changed after the
+2023 photo): lawn over the old parking lot at Calumet Hall, a 3 m apron and the courtyard walk.
+Evidence: `docs/img/campus_calumet.png`. OSM street furniture still not fetched (Overpass 504, then the
+OSM API was unreachable from the browser).
+
+## 2026-12-02 (campus facades) · Claude · feat/perception-mvp
+Did: generic window bands (visual only, one per floor on walls > 6 m) so buildings read as buildings in the
+camera; re-rendered `docs/img/campus_*.png`. SULB -> Calumet Hall drive on the updated world: reached,
+364 m, mean cross-track 0.11 m (what-if cart, SIMULATION ONLY,
+`docs/spikes/2026-12-01-domain-randomization/campus_route_drive_v2.json`).
+Tried: OSM trees, lamps, benches, entrances (Overpass busy, retrying).
+
+## 2026-12-02 (campus replica) · Claude with Jih · feat/perception-mvp · no issue
+Goal: make the Gazebo campus a closer copy of the real PNW Hammond campus, from public sources.
+Did: Indiana GIO 2023 aerial photo (CC0) as the ground texture (0.5 m campus, 0.15 m route strip), 1 m lidar
+DEM saved; Calumet Hall re-placed and re-shaped (U, 3 floors) from PNW's illustrated map scaled to the photo
+(it had been ~30 m off); Gyte Science Building + annex traced from the photo (missing in OSM); floors and
+colours for 7 buildings from published facts; courtyard walk and door point for Calumet Hall; street furniture
+kept out of buildings; map drawn over the photo; `docs/campus-sources.md`; skill `campus-replica`.
+Evidence: `docs/img/pnw_hammond_map.png`, `docs/img/campus_aerial.png`, `campus_calumet.png`, `campus_walkway.png`.
+Problems found: DART heightmap collisions are wrong (boxes slide, heights off by metres), so the world stays
+flat. The route graph changed (279 nodes, 666 edges; SULB -> Calumet Hall now 364 m): tell Andre.
+The Concept3D API call was blocked as unauthorized; the map was read through its normal UI instead.
+Didn't finish: facades, trees, entrances, curb cuts, slopes.
+
+## 2026-12-02 (perception) · Claude with Jih · feat/perception-mvp · no issue
+Goal: campus in Gazebo with ROS 2 running, and an MVP of the perception side.
+Did: people in the campus world (`ped_N` models moved by `cart_gazebo/scripts/pedestrians.py`, ground truth
+on /sim/pedestrians); `campus.launch.py`; what-if cart model (stall torque, grip 0.5, ToF 25 Hz) built next
+to the params cart; `cart_perception` (lidar_obstacles, curb_detector, camera_fusion, safety_monitor,
+core.py with unit tests); pure-pursuit `route_follower.py`; `tests/campus_perception_eval.py`,
+`tests/curb_eval.py`; `tools/campus_snapshot.py` (written, not run yet).
+Evidence: `docs/reports/2026-12-02-perception-mvp/` (SIMULATION ONLY).
+Problems found: ToF curb warning is only 0.17-0.29 m ahead of the front tyre (30 deg pitch); the first
+curb detector false-flagged on flat ground until it auto-zeroed at start-up; campus runs at ~0.3x real time
+on 2 cores; position error 12.5 cm misses the 10 cm target.
+Didn't finish: RF-DETR path, stereo depth, baselines, rosbag-based evaluation, campus pictures.
+Next step: PNW source research to make the campus a closer replica.
+
 ## 2026-12-02 (CI) · Claude (Opus) · main · no issue
 Goal: first CI run green.
 Did: gitleaks Action needs a licence for org repos, switched to the gitleaks CLI 8.30.1; Gazebo's

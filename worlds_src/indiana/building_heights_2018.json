@@ -1,0 +1,193 @@
+{
+ "source": "USGS 3DEP lidar IN_Statewide_Opt2_B1_2017 (Lake County 2018), height above the Indiana GIO bare-earth model; tools/campus_accuracy.py",
+ "note": "roof = median of single returns more than 2.5 m above ground, 2 m inside the footprint. None = fewer than 50 such returns: the building is newer than the survey or the footprint is in the wrong place.",
+ "buildings": [
+  {
+   "name": "169th St. Parking Garage",
+   "roof_returns": 8163,
+   "lidar_roof_m": 10.2,
+   "lidar_top_m": 12.3,
+   "model_before_m": 12.0,
+   "footprint_with_roof": 0.97,
+   "roof_returns_just_outside": 433,
+   "status": "measured",
+   "traced": false
+  },
+  {
+   "name": "Purdue Fitness & Recreation Center",
+   "roof_returns": 0,
+   "lidar_roof_m": null,
+   "lidar_top_m": null,
+   "model_before_m": 12.0,
+   "footprint_with_roof": 0.0,
+   "roof_returns_just_outside": 0,
+   "status": "outside the lidar tiles we have",
+   "traced": false
+  },
+  {
+   "name": "Peregrine Hall",
+   "roof_returns": 0,
+   "lidar_roof_m": null,
+   "lidar_top_m": null,
+   "model_before_m": 12.0,
+   "footprint_with_roof": 0.0,
+   "roof_returns_just_outside": 0,
+   "status": "outside the lidar tiles we have",
+   "traced": false
+  },
+  {
+   "name": "Griffin Hall",
+   "roof_returns": 0,
+   "lidar_roof_m": null,
+   "lidar_top_m": null,
+   "model_before_m": 12.0,
+   "footprint_with_roof": 0.0,
+   "roof_returns_just_outside": 0,
+   "status": "outside the lidar tiles we have",
+   "traced": false
+  },
+  {
+   "name": "C.H. Lawshe Hall",
+   "roof_returns": 3838,
+   "lidar_roof_m": 12.9,
+   "lidar_top_m": 13.0,
+   "model_before_m": 12.0,
+   "footprint_with_roof": 0.96,
+   "roof_returns_just_outside": 192,
+   "status": "measured",
+   "traced": false
+  },
+  {
+   "name": "Student Union and Library",
+   "roof_returns": 9753,
+   "lidar_roof_m": 13.3,
+   "lidar_top_m": 17.6,
+   "model_before_m": 12.0,
+   "footprint_with_roof": 0.92,
+   "roof_returns_just_outside": 311,
+   "status": "measured",
+   "traced": false
+  },
+  {
+   "name": "Donald S. Powers Computer Education Building",
+   "roof_returns": 3183,
+   "lidar_roof_m": 8.7,
+   "lidar_top_m": 9.6,
+   "model_before_m": 8.0,
+   "footprint_with_roof": 0.94,
+   "roof_returns_just_outside": 369,
+   "status": "measured",
+   "traced": false
+  },
+  {
+   "name": "Andrey A. Potter Laboratory Building",
+   "roof_returns": 1589,
+   "lidar_roof_m": 11.7,
+   "lidar_top_m": 11.8,
+   "model_before_m": 12.0,
+   "footprint_with_roof": 0.88,
+   "roof_returns_just_outside": 197,
+   "status": "measured",
+   "traced": false
+  },
+  {
+   "name": "Classroom Office Building",
+   "roof_returns": 7039,
+   "lidar_roof_m": 14.2,
+   "lidar_top_m": 14.3,
+   "model_before_m": 12.0,
+   "footprint_with_roof": 0.95,
+   "roof_returns_just_outside": 307,
+   "status": "measured",
+   "traced": false
+  },
+  {
+   "name": "Edward D. Anderson Building",
+   "roof_returns": 44,
+   "lidar_roof_m": null,
+   "lidar_top_m": null,
+   "model_before_m": 12.0,
+   "footprint_with_roof": 0.02,
+   "roof_returns_just_outside": 30,
+   "status": "outside the lidar tiles we have",
+   "traced": false
+  },
+  {
+   "name": "Gene Stratton Porter Hall",
+   "roof_returns": 3224,
+   "lidar_roof_m": 8.5,
+   "lidar_top_m": 8.6,
+   "model_before_m": 12.0,
+   "footprint_with_roof": 0.96,
+   "roof_returns_just_outside": 138,
+   "status": "measured",
+   "traced": false
+  },
+  {
+   "name": "Purdue University Police",
+   "roof_returns": 2009,
+   "lidar_roof_m": 7.0,
+   "lidar_top_m": 7.2,
+   "model_before_m": 12.0,
+   "footprint_with_roof": 0.99,
+   "roof_returns_just_outside": 84,
+   "status": "measured",
+   "traced": false
+  },
+  {
+   "name": "University Services",
+   "roof_returns": 0,
+   "lidar_roof_m": null,
+   "lidar_top_m": null,
+   "model_before_m": 12.0,
+   "footprint_with_roof": 0.0,
+   "roof_returns_just_outside": 3,
+   "status": "outside the lidar tiles we have",
+   "traced": false
+  },
+  {
+   "name": "Nils K. Nelson Bioscience Innovation Building",
+   "roof_returns": 1,
+   "lidar_roof_m": null,
+   "lidar_top_m": null,
+   "model_before_m": 16.0,
+   "footprint_with_roof": 0.0,
+   "roof_returns_just_outside": 1,
+   "status": "built after the 2018 survey",
+   "traced": false
+  },
+  {
+   "name": "Calumet Hall",
+   "roof_returns": 0,
+   "lidar_roof_m": null,
+   "lidar_top_m": null,
+   "model_before_m": 10.2,
+   "footprint_with_roof": 0.0,
+   "roof_returns_just_outside": 0,
+   "status": "built after the 2018 survey",
+   "traced": true
+  },
+  {
+   "name": "Millard E. Gyte Science Building",
+   "roof_returns": 8153,
+   "lidar_roof_m": 8.3,
+   "lidar_top_m": 11.6,
+   "model_before_m": 8.0,
+   "footprint_with_roof": 0.87,
+   "roof_returns_just_outside": 359,
+   "status": "measured",
+   "traced": true
+  },
+  {
+   "name": "Gyte Annex",
+   "roof_returns": 1226,
+   "lidar_roof_m": 5.3,
+   "lidar_top_m": 5.5,
+   "model_before_m": 8.0,
+   "footprint_with_roof": 0.94,
+   "roof_returns_just_outside": 215,
+   "status": "measured",
+   "traced": true
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+# What a person (or an agent) saw when looking at the campus in Google Maps Street View.
+# Rules: .claude/skills/street-view-survey/SKILL.md. Only our own words are kept here: no images, no
+# geometry and no heights read off pictures. Coordinates are campus-frame metres (x east, y north).
+# Looked on 2026-12-02 in the tab Jih opened (not signed in to anything, nothing contributed).
+#
+# What Google has for this campus:
+#   - Inside campus (parking lots, the lot edge next to the route): one drive, captured Jul 2011.
+#     Older than the 2018 lidar and the 2023 photo; the Nils K. Nelson building and Calumet Hall are not in it.
+#   - Woodmar Ave and 173rd St: captured May-Jul 2024 (the page offers more dates). Calumet Hall is not in
+#     these either: its site is still the parking lot.
+#   - No Street View on the walkways themselves, so none of the three places where the route goes down to
+#     road level can be seen.
+#   - Google Maps shows no curb height anywhere. A height can only be classed against things in the view.
+coverage_summary:
+  inside_campus: "2011-07 only"
+  perimeter_streets: "2024-05 to 2024-07"
+  route_crossings_visible: 0
+
+observations:
+  - id: sv-001
+    target: "drive crossing in front of Calumet Hall"
+    at: [-105.0, -265.0]
+    pano_from: [-109.2, -264.3]
+    heading_deg: 200
+    captured: "2011-07"
+    coverage: good
+    edge: unclear
+    ramp: unclear
+    warning_strip: unclear
+    notes: "In 2011 this spot is the middle of a parking lot: painted bays, a light pole, a bin. Nothing of today's drive, lawn or building."
+    model_says: "6 m drive at road level with a ramp on each side"
+    verdict: cannot_tell
+    action: "survey on foot (RG-R1)"
+  - id: sv-002
+    target: "west edge of the big south lot, next to the route walkway"
+    at: [-69.0, -184.0]
+    pano_from: [-68.8, -184.4]
+    heading_deg: 270
+    captured: "2011-07"
+    coverage: good
+    edge: unclear
+    ramp: unclear
+    warning_strip: unclear
+    notes: "Looking west from the lot edge: mown lawn with mature trees up to a brick building. The ground looks level from the lot edge to the building; the edge itself is below the camera and cannot be judged."
+    model_says: "walkway raised 0.15 m above the lot"
+    verdict: cannot_tell
+    action: "survey on foot (RG-R1)"
+  - id: sv-003
+    target: "corner of Woodmar Ave and 173rd St (south-west corner of campus)"
+    at: [-170.0, -355.0]
+    pano_from: [-172.4, -357.8]
+    heading_deg: 45
+    captured: "2024-06"
+    coverage: good
+    edge: full_curb
+    ramp: yes
+    warning_strip: yes
+    notes: "Full-height curb with a yellow painted face round the corner. One curb ramp at the corner with a brick-red warning strip; ladder crosswalk markings on both streets; lawn, shrubs and a campus sign behind."
+    model_says: "full curb, ramps where walkways meet the street"
+    verdict: agrees
+    action: "none"
+  - id: sv-004
+    target: "drive from Woodmar Ave into the west lot (leads to the diagonal drive the route crosses)"
+    at: [-160.0, -80.0]
+    pano_from: [-159.7, -82.2]
+    heading_deg: 90
+    captured: "2024-05"
+    coverage: good
+    edge: full_curb
+    ramp: yes
+    warning_strip: yes
+    notes: "Concrete sidewalk along Woodmar crosses the drive mouth. Where the sidewalk meets the drive there is a ramp with a brick-red warning strip. The drive has a full-height curb along the planting bed on its south side; lawn on the north side."
+    model_says: "drive at road level with a 0.15 m curb on both sides; ramps where the sidewalk crosses"
+    verdict: agrees
+    action: "none"
+  - id: sv-005
+    target: "Woodmar Ave beside the Calumet Hall site: is there a drive from Woodmar to the hall?"
+    at: [-162.0, -262.0]
+    pano_from: [-164.2, -258.7]
+    heading_deg: 90
+    captured: "2024-06"
+    coverage: good
+    edge: full_curb
+    ramp: "no"
+    warning_strip: "no"
+    notes: "Full curb along Woodmar, a grass verge with street trees, a sidewalk parallel to the street about one car length back, more lawn with trees, then the parking lot. No drive mouth here in 2024."
+    model_says: "the drive north of Calumet Hall is a leftover strip of the old lot (estimated)"
+    verdict: cannot_tell
+    action: "survey on foot: the 2024 view predates the building"
+  - id: sv-006
+    target: "173rd St south of the Calumet Hall site"
+    at: [-105.0, -358.0]
+    pano_from: [-105.6, -362.2]
+    heading_deg: 0
+    captured: "2024-07"
+    coverage: good
+    edge: full_curb
+    ramp: "no"
+    warning_strip: "no"
+    notes: "Full curb, grass verge, sidewalk, then a lawn strip with a row of trees in front of the parking lot. The trees stand roughly where the 2018 lidar has them."
+    model_says: "full curb along 173rd, trees from 2018 lidar on the lawn strip"
+    verdict: agrees
+    action: "none"
+
+what_it_changed:
+  - "Warning strips on ramps are brick red at both ramps seen (2024): the model's colour is no longer a guess."
+  - "Perimeter streets have full-height curbs with a verge between curb and sidewalk: agrees with the model."
+  - "Nothing inside campus could be checked: the 2011 drive predates every change on the route. The three route crossings stay on the on-foot survey list."

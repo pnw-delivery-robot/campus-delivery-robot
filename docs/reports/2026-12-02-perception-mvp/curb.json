@@ -1,0 +1,29 @@
+{
+ "title": "SIMULATION ONLY - ToF curb detection on the test track",
+ "speed_mps": 0.5,
+ "max_possible_warning_m": 0.313,
+ "events": {
+  "bump_left_up": {
+   "flagged": true,
+   "cart_x": 1.274,
+   "warning_before_front_tyre_m": 0.251
+  },
+  "step_up": {
+   "flagged": true,
+   "cart_x": 3.41,
+   "warning_before_front_tyre_m": 0.265
+  },
+  "step_down": {
+   "flagged": true,
+   "cart_x": 5.386,
+   "warning_before_front_tyre_m": 0.289
+  },
+  "ramp_start": {
+   "flagged": true,
+   "cart_x": 7.508,
+   "warning_before_front_tyre_m": 0.167
+  }
+ },
+ "false_flags_on_flat_ground": 0,
+ "flat_samples": 110
+}

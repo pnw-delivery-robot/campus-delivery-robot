@@ -5,7 +5,9 @@ description: The rules, metrics and method for evaluating the cart's perception 
 
 # Perception evaluation
 
-Status: harness not built yet (STATUS.md). These are the fixed rules it must follow.
+Status: MVP harness exists for simulation: `tests/campus_perception_eval.py` (people, campus) and
+`tests/curb_eval.py` (ToF on the test track). It scores live sim runs; the rosbag input for real data is
+not built yet. These are the fixed rules it must follow.
 
 ## Targets (from the research proposal)
 

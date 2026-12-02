@@ -20,7 +20,7 @@ from sensor_msgs.msg import Image, Imu, JointState, LaserScan
 MIN_FRACTION = {"/camera/image": 0.5}
 EXPECT = {"/odom": (Odometry, 50), "/imu": (Imu, 100), "/scan": (LaserScan, 10),
           "/camera/image": (Image, 15), "/joint_states": (JointState, None),
-          "/tof/left": (LaserScan, 100), "/tof/right": (LaserScan, 100)}
+          "/tof/left": (LaserScan, 25), "/tof/right": (LaserScan, 25)}   # VL53L1X: two zones from 50 Hz
 
 
 class Check(Node):
@@ -72,7 +72,7 @@ def main():
         print(f"{tag} {topic:15} {hz:6.1f} Hz (sim time)" + (f", expected {rate}" if rate else ""))
     print(f"LiDAR returns in last scan: {n.scan_valid}")
     for t, r in sorted(n.tof.items()):   # 30 deg down from 0.20 m: flat ground at ~0.40 m
-        print(f"ToF {t}: {r:.2f} m (flat ground expected ~0.40 m)")
+        print(f"ToF {t}: {r:.2f} m (steepest ray of the VL53L1X fan; flat ground expected ~0.38 m)")
     cmd = Twist()
     cmd.linear.x = 0.5
     x_start = n.x
