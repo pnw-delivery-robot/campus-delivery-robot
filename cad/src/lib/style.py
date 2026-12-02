@@ -1,7 +1,7 @@
 """The cart's look: colours only. Geometry lives in params/cart.yaml and the part scripts.
 
-Restyling (colours, accents) happens here without touching structure. The look follows the
-team's reference renders: white lid, grey band, black visor and lower body, lime accents.
+Restyling (colours, accents) happens here without touching structure. Bare-bones cart (D-013): aluminium
+frame, an orange bucket, each bought part in its own colour.
 """
 WHITE = "#ECECE8"
 GREY = "#B4B7BB"
@@ -20,3 +20,7 @@ LENS = "#0A0B0D"
 ESTOP_RED = "#D41F1F"
 ESTOP_YELLOW = "#F2C200"
 COPPER = "#B87333"
+ALU = "#C9CCD1"      # extrusion
+BUCKET = "#E08A2B"
+BOXGREY = "#D9D9D4"   # electronics box
+MOTOR = "#E3B31C"     # goBILDA Yellow Jacket

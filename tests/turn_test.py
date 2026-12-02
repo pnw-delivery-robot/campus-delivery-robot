@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Can the cart turn? Skid-steer turning test on flat ground.
+"""Can the cart turn? Turning test on flat ground.
 
-A six-wheel skid-steer cart turns by scrubbing its front and rear tyres sideways. If the motors can't
-overcome that scrub, the cart can't pivot or follow tight curves. This test commands (v, w) on flat
-ground and measures the yaw rate the cart actually reaches. Simulation only (DART contact model;
-real tyre scrub depends on tread, inflation and surface).
+Commands (v, w) and measures the yaw rate the cart actually reaches. The six-wheel skid-steer cart failed
+this (docs/spikes/2026-12-01-domain-randomization); the two-wheel cart of D-013 should reach the commanded
+rate at any torque. Simulation only (DART contact model, rigid tyres).
 
-    python tests/turn_test.py --torque 1.13 --grip 0.9 --v 0 --w 1.0
+    python tests/turn_test.py --torque 2.29 --grip 0.9 --v 0 --w 0.8
     python tests/turn_test.py --grid            # torque x grip x command table, JSON
 """
 from __future__ import annotations
@@ -34,8 +33,7 @@ def one(torque, grip, v, w, seconds=8.0):
     tmp = Path(os.environ.get("TMPDIR", "/tmp")) / f"turn_{os.getpid()}_{torque}_{grip}_{v}_{w}"
     (tmp / "models").mkdir(parents=True, exist_ok=True)
     p = yaml.safe_load((ROOT / "params/cart.yaml").read_text())
-    p["randomization"] = {"wheel_friction": {f"{s}_{q}": grip for s in ("left", "right")
-                                             for q in ("front", "middle", "rear")}}
+    p["randomization"] = {"wheel_friction": {"all": grip}}
     (tmp / "p.yaml").write_text(yaml.safe_dump(p))
     subprocess.run([sys.executable, str(ROOT / "tools/gen_model.py"), "--params", str(tmp / "p.yaml"),
                     "--out", str(tmp / "models/cart"), "--torque-limit", str(torque)], check=True, capture_output=True)
@@ -46,11 +44,8 @@ def one(torque, grip, v, w, seconds=8.0):
     # flat ground only: move the cart away from the obstacles
     s = s.replace("<pose>0 0 0.01 0 0 0</pose></include>", "<pose>-20 0 0.01 0 0 0</pose></include>")
     (tmp / "w.sdf").write_text(s)
-    plug = str(ROOT / "cart_gazebo/plugins")
     part = f"turn{os.getpid()}{int(time.time() * 1000) % 100000}"
-    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=part,
-               GZ_SIM_SYSTEM_PLUGIN_PATH=plug + os.pathsep + os.environ.get("GZ_SIM_SYSTEM_PLUGIN_PATH", ""),
-               PYTHONPATH=plug + os.pathsep + os.environ.get("PYTHONPATH", ""))
+    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=part)
     os.environ["GZ_PARTITION"] = part
     srv = subprocess.Popen(["gz", "sim", "-s", "-r", "-v", "1", str(tmp / "w.sdf")], env=env,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=os.setsid)
@@ -94,15 +89,17 @@ def one(torque, grip, v, w, seconds=8.0):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--torque", type=float, default=1.13)
+    ap.add_argument("--torque", type=float, default=2.29)
     ap.add_argument("--grip", type=float, default=0.9)
     ap.add_argument("--v", type=float, default=0.0)
-    ap.add_argument("--w", type=float, default=1.0)
+    ap.add_argument("--w", type=float, default=0.8)
     ap.add_argument("--grid", action="store_true")
     a = ap.parse_args()
     if a.grid:
         rows = []
-        for tq, g, (v, w) in itertools.product((0.56, 1.13, 2.26), (0.5, 0.9), ((0.0, 0.8), (0.6, 0.4))):
+        m = yaml.safe_load((ROOT / "params/cart.yaml").read_text())["drivetrain"]["motor"]
+        torques = (m["continuous_torque"], m["sim_torque_limit"])
+        for tq, g, (v, w) in itertools.product(torques, (0.5, 0.9), ((0.0, 0.8), (0.6, 0.4))):
             r = one(tq, g, v, w)
             rows.append(r)
             print(json.dumps(r), flush=True)

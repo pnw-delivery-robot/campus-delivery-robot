@@ -2,7 +2,7 @@
 <package format="3">
   <name>cart_gazebo</name>
   <version>0.1.0</version>
-  <description>Gazebo Harmonic worlds, the rocker differential system and the ROS bridge config.</description>
+  <description>Gazebo Harmonic worlds, the pedestrians, the route follower and the ROS bridge config.</description>
   <maintainer email="noreply@example.com">campus-delivery-robot team</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>

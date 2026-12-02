@@ -37,8 +37,7 @@ python tools/snapshot.py --out docs/img                  # pictures from a viewi
   Gazebo. If a mesh lies on its side, that roll is missing.
 - Masses and inertias come from `params/cart.yaml`, not from CAD solids (the CAD shell is solid,
   not hollow, so its mass is meaningless).
-- The differential is the spring coupler in `cart_gazebo/plugins/rocker_differential.py`
-  (see the rocker-bogie skill). Default physics engine: DART.
+- The cart is two driven wheels and two swivel casters (D-013): no differential. Default physics engine: DART.
 - Never edit generated files (`model.sdf`, worlds). Change the generator or the params.
 
 ## How to verify

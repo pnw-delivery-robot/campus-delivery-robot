@@ -3,7 +3,7 @@
 > **Plan v2 below replaces steps 1 to 3** since decision D-013 (2026-12-02, bare-bones cart). The older plan is
 > kept underneath because D-011 points at it.
 
-## Plan v2 (D-013): one order, $2,842.26
+## Plan v2 (D-013): one order, $2,849.26
 
 Decided by Jih (co-lead) on 2026-12-02, drafted by Claude. Prices are the team sheet's unless marked;
 "estimate" means no product is chosen. No shipping or tax (bought through the school). **The team sheet itself
@@ -11,17 +11,24 @@ is unchanged.** Design: `docs/design-v2.md`. Proof for the base and motors: `doc
 
 | Team line | Items | Cost |
 | --- | --- | --- |
-| Mechatronics | 3 goBILDA 5203 71.2:1 motors (2 + 1 spare) $164.97, gobilda.com price · RoboClaw 2x30A $134.95 · BNO085 $29.50 · motor mounts, hubs $54 · 3 pneumatic 200 mm wheels (2 + 1 spare) $45 · 2 swivel casters 125 mm $40, estimate · bearings, shafts $50 · wiring $30 | $548.42 |
-| Perception | Jetson Orin Nano Super $399 · OAK-D Lite $169 · NVMe 500 GB $70 · fan $15 · USB cables $20 · 1 kg ASA for brackets $30 · consumables $25 | $728.00 |
+| Mechatronics | 3 goBILDA 5203 71.2:1 motors (2 + 1 spare) $164.97, gobilda.com price · RoboClaw 2x30A $134.95 · BNO085 $29.50 · motor mounts, hubs $54 · 3 pneumatic 200 mm wheels (2 + 1 spare) $45 · 2 swivel casters 150 mm $40, estimate · bearings, shafts $50 · wiring $30 | $548.42 |
+| Perception | Jetson Orin Nano Super $399 · OAK-D Lite $169 · NVMe 500 GB $70 · fan $15 · USB cables $20 · 1 kg ASA for brackets $30 · consumables $25 · USB-to-I2C bridge $7, estimate | $735.00 |
 | Electrical | battery $200, now 12 V, product not chosen · charger $100 · 2 converters $70 · fuse block + disconnect $40 · E-stop + contactor $45 · remote kill relay $25 · wiring $60 · WAGO $40 · passives $30 | $610.00 |
 | Mechanical | extrusion $120 · brackets, T-nuts $50 · base plate $60 · bucket $15, estimate · electronics box + cable glands $25 · fasteners $30 · RPLIDAR C1 $79.99 · 2 VL53L1X $45.90 | $425.89 |
 | Routing | SparkFun ZED-F9P RTK GPS $259.95 · L1/L2 antenna $85 | $344.95 |
 | Comms | travel router for the lab ROS network | $35.00 |
 | Shared | one replacement fund for all teams | $150.00 |
-| **Total** | | **$2,842.26** |
+| **Total** | | **$2,849.26** |
 
-About $1,158 stays under the $4,000 ceiling. It is not allocated: likely uses are a second set of motors in
-the other gear ratio, a 3D LiDAR, or the LTE link if a phone hotspot is not enough for GPS corrections.
+About $1,151 stays under the $4,000 ceiling. It is not allocated. Candidates, none decided:
+
+| Option | Cost | Why |
+| --- | --- | --- |
+| A pair of goBILDA 5203 50.9:1 motors | $109.98 | same mounting; about 1.2 m/s instead of 0.85 once the lip survey and first drives are in (Claude's recommendation) |
+| Our own GPS base station: second ZED-F9P + antenna, plus a 915 MHz serial radio pair | $344.95 + radios (price not checked) | corrections with no internet (`docs/design-v2.md`) |
+| A gamepad | about $30, estimate | manual driving; any Xbox or PlayStation pad the team already owns works |
+| Rear camera | $30 | nothing looks behind the cart now |
+| A 3D LiDAR | not priced | later research |
 
 Against the older plan: out go 7 Pololu motors ($392.49), 4 wheels, 2 Teensy boards ($80), INA226 ($10), the
 PCB ($30), 6 ultrasonics ($45), 2 kg of shell filament ($60), camera windows ($15), liner, hinges and gasket

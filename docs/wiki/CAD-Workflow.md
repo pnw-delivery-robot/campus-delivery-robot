@@ -11,4 +11,4 @@ The cart is Python (build123d) driven by `params/cart.yaml`. Details: `cad/READM
 Adrian approves geometry and mass changes. Onshape is the final mechanical release, not the source
 (the `onshape-release` skill). Never commit third-party CAD.
 
-Open problem (D-005): the inboard motors limit the suspension to rocker ±10°, bogie ±15°.
+D-013 replaced the six-wheel suspension with two driven wheels and two casters; D-005's suspension stops no longer apply.

@@ -1,0 +1,21 @@
+{
+ "note": "simulation only; the gamepad is faked as /joy messages",
+ "1_autonomy": {
+  "mean_speed_mps": 0.85,
+  "route_progress": 0.0247
+ },
+ "2_gamepad_reverse": {
+  "mean_speed_mps": -0.4,
+  "route_progress": 0.0252
+ },
+ "3_autonomy_again": {
+  "mean_speed_mps": 0.85,
+  "route_progress": 0.0384
+ },
+ "checks": {
+  "drives the route alone": true,
+  "gamepad reverses the cart": true,
+  "route progress resumes": true
+ },
+ "all_pass": true
+}

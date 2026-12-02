@@ -17,8 +17,8 @@ def generate_launch_description():
     params = yaml.safe_load(open(os.path.join(get_package_share_directory("cart_description"), "params", "cart.yaml")))
     s = params["sensors"]
     lid, cam, tof = s["lidar"]["pose"], s["camera"], s["tof"]["poses"][0]
-    half_width = params["drivetrain"]["track_width"] / 2 + params["wheel"]["width"] / 2
-    front_x = params["envelope"]["length"] / 2 if "envelope" in params else 0.325
+    half_width = params["footprint"]["half_width"]
+    front_x = params["footprint"]["x_max"]     # base_link is under the drive axle, so the cart is not centred on it
     sim = {"use_sim_time": LaunchConfiguration("use_sim_time")}
     mount = {"lidar_x": float(lid[0]), "lidar_y": float(lid[1]), "lidar_yaw": float(lid[5])}
     return LaunchDescription([
