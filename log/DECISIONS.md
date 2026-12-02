@@ -139,3 +139,48 @@ of 50.9:1 ($109.98) to swap in later. GPS corrections stay on INDOT's network ov
 station is the offline option if the team wants it.
 Kinematics and mass in `params/cart.yaml` changed: Adrian approves them at review (repo rule 2).
 
+
+## D-015 · 2026-12-02 · Two computers, a named 12 V battery, LiDAR at 0.30 m, headlights, simulated GPS (Jih, Claude)
+Jih's calls: (1) the Jetson does only the AI, another computer does the rest ("whats the best arquitecture?");
+(2) a 12 V battery is fine "as long as the math check out"; (3) two lights for night; (4) find the best
+spots for the parts; (5) GPS and a phone SIM in; (6) routing work stays at normal navigation (get from A to B,
+go round things): Andre's rerouting is not touched.
+Chose (`docs/reports/2026-12-03-iteration/`, SIMULATION ONLY where a simulator is involved):
+(a) **Raspberry Pi 5 (4 GB) is the robot computer; the Jetson is the AI computer; one Ethernet cable.** The Pi
+has the RoboClaw, LiDAR, GPS, IMU and curb sensors and runs the motor driver, mux, safety monitor, curb
+detector, LiDAR tracker, localisation and Nav2. The Jetson has the camera and runs the camera detector, the
+fusion and the rerouting AI. Rule: the cart drives and stops with the Jetson off. Checked: the curb-stop test
+passes 4/4 with the camera node not running (`perception.launch.py ai:=false`). The same split is how Leo
+Rover (Pi + Jetson add-on), TurtleBot 4 (Pi 4B, 4 GB) and the JPL Open Source Rover (Pi + RoboClaw) are built.
+4 GB, not 8: the TurtleBot 4 does the same job on 4 GB, and the 8 GB board costs $130 to $175 in late 2026.
+(b) The curb sensors and the IMU on the Pi's own I2C pins (runs 0.17 to 0.45 m). The USB-to-I2C bridge of
+D-014 (c) is dropped.
+(c) **Battery: 12 V 20 Ah LiFePO4 with a 30 A BMS** (reference product Bioenno BLF-1220A, 256 Wh, 2.4 kg,
+$192.99). `tools/power_budget.py`: about 5.0 h driving on the flat, 4.4 h at night with the lights, 3.5 h
+on ramps; worst case 23.3 A against 30 A; fuses 30 / 25 / 10 A. A pack with a 20 A BMS is too small.
+(d) **LiDAR scan plane at 0.30 m** (was 0.26): at 0.26 m it saw the cart's own curb-sensor brackets and the
+safety monitor held the cart still. 0.30 m is the lowest height clear of the cart. Returns inside the cart's
+own footprint are also dropped in software.
+(e) Parts placed by `tools/placement_search.py`: battery on the centre line just behind the axle, Pi beside
+the LiDAR, Jetson and RoboClaw in the rear box (62 % of the weight on the driven wheels, tip limit
+5.1 m/s² loaded down a 1:12 ramp).
+(f) Two LED lights of about 3 W on the front top rail, aimed 5° down: at 15° down they light the ground and
+legs only (night comparison, an uncalibrated renderer).
+(g) A simulated GPS fix on `/gps/fix` (an ideal RTK fix at the antenna on the mast). Nothing uses it yet.
+(h) A "possible ground" label on LiDAR tracks while the cart is tilted. It is a label: no track is dropped.
+(i) Buying list: plan v3, $3,057.25 (`docs/budget-plan-2026-12.md`): + Pi 5 and its parts, + lights,
++ data SIM for GPS corrections over a hotspot, − USB-to-I2C bridge, battery named.
+Rejected: everything on the Jetson (model work, reflashing and containers could then stop the wheels);
+the Pi 5 with 8 GB (price); a 20 A-BMS battery (worst case 23.3 A); the LiDAR on a mast (D-014);
+discarding tracks that look like ground (a leg seen from a ramp lands in the same band).
+Cost, measured in this iteration: (1) the standard track test (30 mm lip at 0.6 m/s) now stops at the lip.
+The cart is 2.5 kg lighter with this battery. At the simulator's torque cap (half of stall) it crosses 13 mm
+at any speed, 20 mm from 0.5 m/s, 25 mm from 0.6 and 30 mm only at 0.85; the heavier cart of D-014 crossed
+30 mm from 0.6. Putting 68 % of the weight on the driven wheels (the frame about 35 mm further forward on
+the axle) brings 30 mm at 0.6 back and changes no other cell; not done, it is a kinematics change for one
+cell of the table. At stall torque this cart crosses 30 mm from 0.3 m/s.
+(2) **The 2D LiDAR does not see a bench or a picnic table
+approached between the legs: the cart drove under the seat until the bucket hit.** Not solved: BLOCKERS, issue #23.
+(3) Whether a Pi 5 carries Nav2 with a GPS position is not measured.
+Kinematics and mass in `params/cart.yaml` changed (body mass and centre of mass, LiDAR height): Adrian
+approves them at review (repo rule 2). Electrical (Samudra, JacJac) to confirm the battery and fuses.

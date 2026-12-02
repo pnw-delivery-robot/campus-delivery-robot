@@ -100,6 +100,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--speed", type=float, default=0.9)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--ai", default="true", help="false = without the camera node, the Jetson's half (D-015)")
     a = ap.parse_args()
     share = Path(get_package_share_directory("cart_gazebo"))
     lv, truth = np.load(share / "campus/levels.npz"), json.loads((share / "campus/truth.json").read_text())
@@ -110,7 +111,7 @@ def main():
     procs = [subprocess.Popen(["ros2", "launch", "cart_bringup", "sim.launch.py",
                                f"world:={share / 'worlds/pnw_hammond.sdf'}", "gui:=false"],
                               env=env, stdout=log, stderr=subprocess.STDOUT, preexec_fn=os.setsid),
-             subprocess.Popen(["ros2", "launch", "cart_perception", "perception.launch.py"],
+             subprocess.Popen(["ros2", "launch", "cart_perception", "perception.launch.py", f"ai:={a.ai}"],
                               env=env, stdout=log, stderr=subprocess.STDOUT, preexec_fn=os.setsid)]
     rclpy.init()
     n, gz = Probe(), GzNode()

@@ -64,8 +64,8 @@ body:                          # frame + deck + battery + electronics + bucket +
   uprights_x: [-0.460, -0.030] # the front pair stands behind the sensor shelf so the LiDAR sees past it
   bucket: {x_min: -0.450, x_max: -0.050, y: 0.300, z_min: 0.385, z_max: 0.635}  # cargo, strapped on the top rails
   mast: {x: -0.460, y: 0.0, z_max: 0.825}   # rear post: GPS antenna on top, E-stop button below it
-  com: [-0.160, 0.0, 0.275]    # from the part masses in tools/base_sizing.py and the layout in params/components.yaml
-  mass: 15.5                   # everything except the wheels and casters: estimate, mostly typical weights
+  com: [-0.163, 0.0, 0.279]    # from tools/placement_search.py: part masses and the deck layout
+  mass: 12.96                  # everything except the wheels and casters: tools/placement_search.py, mostly typical weights
 
 footprint:                     # the rectangle the safety monitor and the scoring treat as "the cart"
   x_min: -0.505                # rear edge of a trailing caster wheel
@@ -80,7 +80,9 @@ sensors:
     pose: [-0.060, 0.0, 0.215, 0.0, 0.0, 0.0]
     rate: 100
   lidar:                       # Slamtec RPLIDAR C1 on the sensor shelf at the front of the deck, low so it sees legs, benches and bollards
-    pose: [0.090, 0.0, 0.260, 0.0, 0.0, 0.0]
+    # 0.30 m up: 4 cm above the curb sensors' brackets and 10 cm above the tyres, so it does not see the cart
+    # itself (at 0.26 m it did: tests/furniture_detection_test.py), and still below a bench seat.
+    pose: [0.090, 0.0, 0.300, 0.0, 0.0, 0.0]
     fov_deg: 230               # the front uprights, the battery and the bucket block the rear 130 degrees
     rate: 10
     samples: 319               # 0.72 deg angular resolution over 230 deg
@@ -112,5 +114,16 @@ sensors:
     range_max: 1.3             # short-distance mode, the one that keeps its range in sunlight
     noise_std: 0.005           # assumption for short range; not measured by us
     size: [0.0127, 0.0178, 0.0022]   # Pololu carrier 0.5 x 0.7 in
+  lights:                      # two LED headlights on the front top rail, either side of the camera, tilted 5 deg down (night test: at 15 deg they light only legs)
+    poses:
+      - [-0.020, 0.150, 0.415, 0.0, 0.09, 0.0]
+      - [-0.020, -0.150, 0.415, 0.0, 0.09, 0.0]
+    cone_deg: 70               # full beam angle: a flood, not a spot
+    range: 12.0
+    intensity: 1.0             # sim only; not a calibrated light output
+    power_w: 3.0               # each
   gnss:                        # SparkFun ZED-F9P: antenna on a 100 mm plate on top of the rear mast
     antenna_pose: [-0.460, 0.0, 0.825, 0.0, 0.0, 0.0]
+    rate: 5                    # Hz in the simulator; the receiver does up to 20 Hz with RTK
+    noise_std_m: 0.014         # sim only: an ideal RTK fix (u-blox datasheet: 0.01 m + 1 ppm CEP). No multipath,
+                               # no dropouts beside buildings, no float or plain-GPS periods: not real GPS behaviour

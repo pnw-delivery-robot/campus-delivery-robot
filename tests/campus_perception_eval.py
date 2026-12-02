@@ -67,7 +67,9 @@ class Recorder(Node):
         super().__init__("perception_eval")
         self.truth, self.out = truth, out
         self.cart = self.peds = self.scan = None
-        self.stats = {"near": [0, 0], "far": [0, 0], "errors": [], "fp": 0, "det_real": 0, "frames": 0}
+        self.stats = {"near": [0, 0], "far": [0, 0], "errors": [], "fp": 0, "det_real": 0, "frames": 0,
+                      "ground_real": 0, "ground_fp": 0, "ground_person": 0}
+        self.fp_log, self.pitch, self.roll = [], 0.0, 0.0
         self.min_clear, self.collisions, self.stop_time, self.status = math.inf, 0, 0.0, ""
         self.progress, self.saved, self.last_save, self.t, self.stopped = 0.0, 0, -100.0, 0.0, False
         self.near_now = False
@@ -87,6 +89,9 @@ class Recorder(Node):
             dt = max(0.0, t - self.t)
         self.t = t
         self.cart = (m.pose.pose.position.x, m.pose.pose.position.y, yaw_of(m.pose.pose.orientation))
+        q = m.pose.pose.orientation
+        self.pitch = math.asin(max(-1.0, min(1.0, 2 * (q.w * q.y - q.z * q.x))))
+        self.roll = math.atan2(2 * (q.w * q.x + q.y * q.z), 1 - 2 * (q.x * q.x + q.y * q.y))
         if self.stopped:
             self.stop_time += dt
         if self.peds:
@@ -116,6 +121,8 @@ class Recorder(Node):
             return
         self.stats["frames"] += 1
         dets = [(d.bbox.center.position.x, d.bbox.center.position.y) for d in msg.detections]
+        label = {(d.bbox.center.position.x, d.bbox.center.position.y):
+                 (d.results[0].hypothesis.class_id if d.results else "") for d in msg.detections}
         gts = [to_base(q.position.x, q.position.y, self.cart) for q in self.peds.poses]
         self.near_now = False
         for gx, gy in gts:
@@ -140,10 +147,18 @@ class Recorder(Node):
             real = real or any(math.dist((wx, wy), (c["x"], c["y"])) <= c["radius"] + 0.6 for c in self.truth["clutter"])
             real = real or any(seg_dist((wx, wy), a, b) <= 1.0 for bl in self.truth["buildings"]
                                for a, b in zip(bl["pts"][:-1], bl["pts"][1:]))
+            ground = label[(dx, dy)] == "possible_ground"
+            if ground:                       # the tracker's own label: tilted cart, track where the scan meets the ground
+                self.stats["ground_real" if real else "ground_fp"] += 1
+                self.stats["ground_person"] += any(math.dist((dx, dy), g) <= 0.7 for g in gts)   # the label's cost
             if real:
                 self.stats["det_real"] += 1
             else:
                 self.stats["fp"] += 1
+                # where and when: to find out what the false tracks are (ground on a ramp? a curb? a tree?)
+                self.fp_log.append({"t": round(self.t, 1), "progress": round(self.progress, 4),
+                                    "base": [round(dx, 2), round(dy, 2)], "world": [round(wx, 1), round(wy, 1)],
+                                    "pitch_deg": round(math.degrees(self.pitch), 2), "roll_deg": round(math.degrees(self.roll), 2)})
 
     def _img(self, m):
         if not self.near_now or self.saved >= 4 or self.t - self.last_save < 20.0:
@@ -195,12 +210,19 @@ def main():
         "median_position_error_m": round(statistics.median(s["errors"]), 3) if s["errors"] else None,
         "track_precision_within_8m": round(s["det_real"] / (s["det_real"] + s["fp"]), 3) if s["det_real"] + s["fp"] else None,
         "false_tracks_within_8m": s["fp"],
+        "possible_ground_label": {
+            "false_tracks_carrying_it": s["ground_fp"], "real_things_carrying_it": s["ground_real"],
+            "of_those_people": s["ground_person"],
+            "false_tracks_left_without_it": s["fp"] - s["ground_fp"],
+            "precision_if_labelled_tracks_are_set_aside": (round((s["det_real"] - s["ground_real"]) / (s["det_real"] - s["ground_real"] + s["fp"] - s["ground_fp"]), 3)
+                                                           if s["det_real"] - s["ground_real"] + s["fp"] - s["ground_fp"] else None)},
         "safety_stops": stops, "time_stopped_s": round(rec.stop_time, 1),
         "min_clearance_to_person_m": round(rec.min_clear, 2), "collision_samples": rec.collisions,
         "camera_frames_saved": rec.saved,
         "notes": ["ground truth from Gazebo; people are simplified shapes", "LiDAR is unaffected by lighting in sim",
                   "cart: params/cart.yaml (two driven wheels, two casters, D-013)"],
     }
+    (out / "false_tracks.json").write_text(json.dumps(rec.fp_log) + "\n")
     (out / "metrics.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1), flush=True)
     os._exit(0)

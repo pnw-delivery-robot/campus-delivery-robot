@@ -73,3 +73,29 @@ def test_projection_centres_an_object_straight_ahead():
     K = core.intrinsics(640, 360, math.radians(69))
     u0, v0, u1, v1 = core.project_box(5.0, 0.0, 0.5, (0.312, 0.0, 0.44), K)
     assert abs((u0 + u1) / 2 - 320) < 1e-6 and v0 < 180 < v1
+
+
+def test_scan_ignores_the_carts_own_parts():
+    # LiDAR at x = 0.09; a return 0.155 m away at 76 deg is the cart's own front corner (a sensor bracket)
+    import math
+    ranges = [0.155, 3.0]
+    a0, inc = math.radians(76), math.radians(-76)          # second ray straight ahead
+    plain = core.scan_to_points(ranges, a0, inc, (0.09, 0.0, 0.0))
+    kept = core.scan_to_points(ranges, a0, inc, (0.09, 0.0, 0.0), body=(-0.505, 0.13, 0.27))
+    assert len(plain) == 2 and len(kept) == 1
+    assert abs(kept[0][0] - 3.09) < 1e-6 and abs(kept[0][1]) < 1e-6
+
+
+def test_possible_ground_only_labels_returns_where_a_tilted_scan_meets_the_ground():
+    import math
+    ramp = math.atan(1 / 12)                    # nose down on a 1:12 curb ramp
+    lidar = (0.09, 0.30)
+    # level cart: nothing is ground, however far
+    assert not core.possible_ground(8.0, 0.0, 0.0, 0.0, *lidar)
+    # nose down: the scan plane reaches the ground about 3.7 m ahead
+    assert abs(core.height_above_wheel_plane(3.70, 0.0, ramp, 0.0, *lidar)) < 0.01
+    assert core.possible_ground(5.0, 0.0, ramp, 0.0, *lidar)
+    assert not core.possible_ground(0.8, 0.0, ramp, 0.0, *lidar)      # close: still 0.24 m up, a shin
+    assert not core.possible_ground(-3.0, 0.0, ramp, 0.0, *lidar)     # behind: the plane rises
+    # the returns logged on the campus run: 7.5 m to the right while pitched 4.76 deg, lawn 0.15 m higher
+    assert core.possible_ground(2.04, -7.18, math.radians(4.76), 0.0, *lidar)

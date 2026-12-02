@@ -13,14 +13,15 @@ from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
-from sensor_msgs.msg import Image, Imu, JointState, LaserScan
+from sensor_msgs.msg import Image, Imu, JointState, LaserScan, NavSatFix
 
 # Pass bar is 60 % of the configured rate; the camera's is 50 % because software rendering on a
 # 2-core CPU (CI, cloud agents) reaches ~8 of 15 Hz. Below 90 % prints WARN either way.
 MIN_FRACTION = {"/camera/image": 0.5}
 EXPECT = {"/odom": (Odometry, 50), "/imu": (Imu, 100), "/scan": (LaserScan, 10),
           "/camera/image": (Image, 15), "/joint_states": (JointState, None),
-          "/tof/left": (LaserScan, 25), "/tof/right": (LaserScan, 25)}   # VL53L1X: two zones from 50 Hz
+          "/tof/left": (LaserScan, 25), "/tof/right": (LaserScan, 25),     # VL53L1X: two zones from 50 Hz
+          "/gps/fix": (NavSatFix, 5)}                                      # ZED-F9P antenna on the mast (ideal RTK fix)
 
 
 class Check(Node):
@@ -30,6 +31,7 @@ class Check(Node):
         self.x = None
         self.scan_valid = 0
         self.tof = {}
+        self.fix = None
         for topic, (typ, _) in EXPECT.items():
             self.create_subscription(typ, topic, lambda m, t=topic: self.on(t, m), qos_profile_sensor_data)
         self.pub = self.create_publisher(Twist, "/cmd_vel", 10)
@@ -40,6 +42,8 @@ class Check(Node):
             self.x = msg.pose.pose.position.x
         if topic == "/scan":
             self.scan_valid = sum(1 for r in msg.ranges if msg.range_min < r < msg.range_max)
+        if topic == "/gps/fix":
+            self.fix = (msg.latitude, msg.longitude)
         if topic.startswith("/tof/") and msg.ranges:
             self.tof[topic] = msg.ranges[0]
 
@@ -75,13 +79,21 @@ def main():
         print(f"ToF {t}: {r:.2f} m (steepest ray of the VL53L1X fan; flat ground expected ~0.38 m)")
     cmd = Twist()
     cmd.linear.x = 0.5
-    x_start = n.x
+    x_start, fix_start = n.x, n.fix
     spin_for(n, 5.0, cmd)
     spin_for(n, 1.0, Twist())
     moved = (n.x or 0) - (x_start or 0)
     good = moved > 1.0
     ok &= good
     print(f"{'OK  ' if good else 'FAIL'} drove {moved:.2f} m in 5 s at 0.5 m/s command (odometry)")
+    if fix_start and n.fix:   # the test track runs east: the GPS must report the same distance as the odometry
+        import math
+        east = (n.fix[1] - fix_start[1]) * math.cos(math.radians(fix_start[0])) * 111320
+        north = (n.fix[0] - fix_start[0]) * 110574
+        good = abs(math.hypot(east, north) - moved) < 0.15
+        ok &= good
+        print(f"{'OK  ' if good else 'FAIL'} GPS moved {east:.2f} m east, {north:.2f} m north (odometry {moved:.2f} m); "
+              f"fix {n.fix[0]:.6f}, {n.fix[1]:.6f}")
     n.destroy_node()
     rclpy.shutdown()
     sys.exit(0 if ok else 1)

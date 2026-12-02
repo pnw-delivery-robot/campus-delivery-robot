@@ -1,5 +1,9 @@
 # Campus ground: roads low, walkways and lawns one curb higher, real trees
 
+> **SUPERSEDED CART (2026-12-02).** This report was made with the six-wheel rocker-bogie cart, which decision
+> D-013 replaced with two driven wheels and two casters. The method and the campus world still apply; the
+> cart numbers do not. Current results: `docs/reports/2026-12-02-cart-v2/` and `docs/reports/2026-12-03-iteration/`.
+
 **Simulation only.** 2026-12-02, branch `feat/perception-mvp`.
 
 The campus world used to be one flat plane with the aerial photo on it. It now has two ground levels, curb

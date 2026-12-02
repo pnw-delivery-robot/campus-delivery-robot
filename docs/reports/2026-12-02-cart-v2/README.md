@@ -44,6 +44,13 @@ is gone: every result below is the cart of `params/cart.yaml` at its default tor
 
 ## Perception got worse, and why is not established
 
+> **Update, same day (`docs/reports/2026-12-03-iteration/`):** the false tracks are explained: every one of
+> them falls on a curb ramp, where the tilted scan plane meets the ground. Two more things in this report no
+> longer hold: the runs below used an installed model with box shapes instead of the CAD meshes (a missing
+> build dependency), and with the real meshes the LiDAR at 0.26 m sees the cart's own curb-sensor brackets;
+> it is at 0.30 m now. And with the lighter battery chosen later, the 30 mm obstacle track is no longer
+> passed at 0.6 m/s. The position error is still unexplained.
+
 The same perception code tracks people as well as before but reports more things that are not there, and
 places people less exactly. Not investigated yet. The likely cause, unverified: this cart has no suspension, so
 the whole body, and the LiDAR's scan plane with it, tips with every ramp. Nose-down on a 1:12 ramp the plane

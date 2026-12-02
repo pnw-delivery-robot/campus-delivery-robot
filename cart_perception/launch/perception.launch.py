@@ -9,6 +9,7 @@ import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
@@ -20,16 +21,21 @@ def generate_launch_description():
     half_width = params["footprint"]["half_width"]
     front_x = params["footprint"]["x_max"]     # base_link is under the drive axle, so the cart is not centred on it
     sim = {"use_sim_time": LaunchConfiguration("use_sim_time")}
-    mount = {"lidar_x": float(lid[0]), "lidar_y": float(lid[1]), "lidar_yaw": float(lid[5])}
+    fp = params["footprint"]
+    # where the LiDAR is, and the cart's own outline so it does not take its brackets and wheels for obstacles
+    mount = {"lidar_x": float(lid[0]), "lidar_y": float(lid[1]), "lidar_yaw": float(lid[5]),
+             "body_x_min": float(fp["x_min"]), "body_x_max": float(fp["x_max"]), "body_half_width": float(fp["half_width"])}
     return LaunchDescription([
         DeclareLaunchArgument("use_sim_time", default_value="true"),
         DeclareLaunchArgument("detector", default_value="none"),
-        Node(package="cart_perception", executable="lidar_obstacles", parameters=[sim, mount]),
+        # ai:=false leaves out the camera node (the Jetson's half): driving and stopping must not depend on it
+        DeclareLaunchArgument("ai", default_value="true"),
+        Node(package="cart_perception", executable="lidar_obstacles", parameters=[sim, mount, {"lidar_z": float(lid[2])}]),
         Node(package="cart_perception", executable="curb_detector",
              parameters=[sim, {"tof_z": float(tof[2]), "tof_pitch": float(tof[4]),
                                "zone_half": math.radians(s["tof"].get("zone_fov_deg", 15) / 2),
                                "zone_offset": math.radians(s["tof"].get("zone_offset_deg", 6))}]),
-        Node(package="cart_perception", executable="camera_fusion",
+        Node(package="cart_perception", executable="camera_fusion", condition=IfCondition(LaunchConfiguration("ai")),
              parameters=[sim, {"cam_x": float(cam["pose"][0]), "cam_y": float(cam["pose"][1]),
                                "cam_z": float(cam["pose"][2]), "hfov": float(cam["hfov_deg"]) * 3.14159265 / 180,
                                "width": int(cam["width"]), "height": int(cam["height"]),

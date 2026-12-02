@@ -179,14 +179,15 @@ def layout_check(cart, comp):
     at = {k: (np.array(v["at"], float)) for k, v in comp["layout"].items()}
     half, r = cart["drivetrain"]["track_width"] / 2 * 1000, cart["wheel"]["radius"] * 1000
     motor = {"left": np.array([0, half - 60, r]), "right": np.array([0, -half + 60, r])}
+    # Who talks to whom (decision D-015): the Raspberry Pi drives and reads the sensors; the Jetson only gets the camera.
     cables = [
         ("OAK-D Lite -> Jetson", "USB 3", run(mm(S["camera"]["pose"]), at["jetson"]), 2.0),
-        ("RPLIDAR C1 -> Jetson", "USB 2", run(mm(S["lidar"]["pose"]), at["jetson"]), 5.0),
-        ("ToF left -> USB-I2C bridge", "I2C", run(mm(S["tof"]["poses"][0]), at["usb_i2c"]), 0.5),
-        ("ToF right -> USB-I2C bridge", "I2C", run(mm(S["tof"]["poses"][1]), at["usb_i2c"]), 0.5),
-        ("IMU -> USB-I2C bridge", "I2C", run(mm(S["imu"]["pose"]), at["usb_i2c"]), 0.5),
-        ("USB-I2C bridge -> Jetson", "USB 2", run(at["usb_i2c"], at["jetson"]), 5.0),
-        ("RoboClaw -> Jetson", "USB 2", run(at["roboclaw"], at["jetson"]), 1.0),
+        ("RPLIDAR C1 -> Pi", "USB 2", run(mm(S["lidar"]["pose"]), at["pi5"]), 5.0),
+        ("ToF left -> Pi", "I2C", run(mm(S["tof"]["poses"][0]), at["pi5"]), 0.5),
+        ("ToF right -> Pi", "I2C", run(mm(S["tof"]["poses"][1]), at["pi5"]), 0.5),
+        ("IMU -> Pi", "I2C", run(mm(S["imu"]["pose"]), at["pi5"]), 0.5),
+        ("RoboClaw -> Pi", "USB 2", run(at["roboclaw"], at["pi5"]), 1.0),
+        ("Pi <-> Jetson", "Ethernet", run(at["pi5"], at["jetson"]), 5.0),
         ("RoboClaw -> left motor and encoder", "motor + 5 V encoder", run(at["roboclaw"], motor["left"]), 1.5),
         ("RoboClaw -> right motor and encoder", "motor + 5 V encoder", run(at["roboclaw"], motor["right"]), 1.5),
         ("battery -> fuse block", "power", run(at["battery_20ah"], at["fuse_disconnect"]), 0.6),
@@ -197,6 +198,17 @@ def layout_check(cart, comp):
     return {"room_on_the_deck_mm": [round(float(v)) for v in room], "parts": len(boxes), "problems": problems,
             "deck_parts_mass_kg": round(m, 2), "deck_parts_com_mm": [round(float(v)) for v in com],
             "cables": [{"run": n, "kind": k, "length_m": L, "limit_m": lim, "ok": L <= lim} for n, k, L, lim in cables]}
+
+
+def scan_plane_check(cart):
+    """Does anything on the cart cross the LiDAR's scan plane inside its clear arc? At 0.26 m the curb sensors'
+    brackets did, and the cart took its own front corners for obstacles (tests/furniture_detection_test.py)."""
+    S, w = cart["sensors"], cart["wheel"]
+    plane = S["lidar"]["pose"][2]
+    tyre_top = 2 * w["radius"]
+    bracket_top = max(p[2] for p in S["tof"]["poses"]) + 0.012          # the bracket ends 12 mm above the sensor
+    gaps = {"above_the_tyres_m": round(plane - tyre_top, 3), "above_the_curb_sensor_brackets_m": round(plane - bracket_top, 3)}
+    return dict(gaps, plane_m=plane, need_m=0.03, ok=all(v >= 0.03 for v in gaps.values()))
 
 
 def rear_view_check(cart):
@@ -245,7 +257,9 @@ def main():
             camera_candidate("on the rear mast, 0.80 m, 10 deg down", -0.44, 0.80, 10, cam["colour_fov_deg"]["v"], cam["stereo_fov_deg"]["v"], cam["depth_range_m"][0])]
     res = {"note": "geometry on paper, not measured on a robot", "stopping_distance_at_service_speed_m": round(stop, 2),
            "service_speed_mps": v, "frame_front_m": front_edge, "tof": tof, "lidar": lidar, "camera": cams,
-           "rear_view": rear_view_check(cart), "layout": layout_check(cart, comp)}
+           "scan_plane": scan_plane_check(cart), "rear_view": rear_view_check(cart), "layout": layout_check(cart, comp)}
+    if not res["scan_plane"]["ok"]:
+        res["layout"]["problems"].append(f"something on the cart is within 3 cm of the LiDAR's scan plane: {res['scan_plane']}")
     print(json.dumps(res, indent=1))
     if a.out:
         out = Path(a.out)

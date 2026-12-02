@@ -1,5 +1,9 @@
 # Spike: rocker-bogie differential in Gazebo Harmonic
 
+> **SUPERSEDED CART (2026-12-02).** This report was made with the six-wheel rocker-bogie cart, which decision
+> D-013 replaced with two driven wheels and two casters. The method and the campus world still apply; the
+> cart numbers do not. Current results: `docs/reports/2026-12-02-cart-v2/` and `docs/reports/2026-12-03-iteration/`.
+
 **Date:** 2026-12-01 · **Result:** works, with a spring coupler on the default DART engine · **Simulation only**
 
 ## Question

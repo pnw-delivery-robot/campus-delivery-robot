@@ -94,6 +94,10 @@ def build_body():
         parts.append(part(pose_loc(pose) * bd.Box(tsz, tsy, tsx), style.DARK, f"vl53l1x_{i}"))
         ty = params.mm(pose[1])
         parts.append(part(box(4, 20, params.mm(pose[2]) + 12 - z0 - RAIL, x1 - 2, ty, (z0 + RAIL + params.mm(pose[2]) + 12) / 2), style.ALU, f"tof_bracket_{i}"))
+    for i, lp in enumerate((sens.get("lights") or {}).get("poses", [])):
+        lamp = pose_loc(lp) * (bd.Rot(0, 90, 0) * bd.Cylinder(18, 30))
+        parts.append(part(lamp, style.LIGHT, f"headlight_{i}"))
+        parts.append(part(box(8, 20, params.mm(lp[2]) - 18 - z1, params.mm(lp[0]), params.mm(lp[1]), (z1 + params.mm(lp[2]) - 18) / 2), style.ALU, f"headlight_post_{i}"))
     imu = sens["imu"]["pose"]
     parts.append(part(box(25.4, 22.9, 4.6, params.mm(imu[0]), params.mm(imu[1]), params.mm(imu[2])), style.ACCENT, "bno085"))
 

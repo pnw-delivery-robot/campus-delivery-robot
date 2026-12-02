@@ -130,10 +130,12 @@ def main():
     ap.add_argument("--seconds", type=float, default=28.0)
     ap.add_argument("--csv", default=None)
     ap.add_argument("--params", default=None, help="params file (default params/cart.yaml)")
+    ap.add_argument("--must-pass", action="store_true", help="exit 1 unless the bump, the step and the ramp are all passed")
     args = ap.parse_args()
     res = run(args.lip, args.torque, args.engine, args.speed, args.seconds, args.csv, args.params)
     print(json.dumps(res, indent=2), flush=True)
-    os._exit(0)  # gz-transport threads can abort a normal interpreter exit
+    ok = res["passed_bump"] and res["passed_step"] and res["passed_ramp"]
+    os._exit(1 if args.must_pass and not ok else 0)  # gz-transport threads can abort a normal interpreter exit
 
 
 if __name__ == "__main__":

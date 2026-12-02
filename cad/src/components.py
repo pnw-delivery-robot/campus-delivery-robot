@@ -13,7 +13,7 @@ from cad import model
 from lib import params, style
 
 COMPONENTS_FILE = params.PARAMS_FILE.with_name("components.yaml")
-COLOUR = {"battery_20ah": "#2F6FB0", "roboclaw": "#C0392B", "jetson": "#6BAA2C", "usb_i2c": "#1E8449",
+COLOUR = {"battery_20ah": "#2F6FB0", "roboclaw": "#C0392B", "jetson": "#6BAA2C", "pi5": "#B03A6E",
           "dcdc": "#D68910", "dcdc_5v": "#D68910", "fuse_disconnect": "#7D3C98", "estop_contactor": "#F2C200"}
 
 

@@ -3,7 +3,9 @@
 /scan -> clusters -> obstacles (people, poles, bins, benches) tracked in the odom frame.
 Publishes
     /perception/obstacles   vision_msgs/Detection3DArray, base_link, one per confirmed track
-                            (id = track id, class "obstacle" or "moving", score 1.0)
+                            (id = track id, class "obstacle", "moving" or "possible_ground", score 1.0)
+                            "possible_ground": the cart is tilted (a curb ramp) and the track is where the tilted
+                            scan plane meets the ground. It is a label only: the track is still published.
     /perception/markers     visualization_msgs/MarkerArray for Foxglove / RViz
 LiDAR detections are never dropped because another sensor disagrees (fusion rule).
 """
@@ -13,7 +15,7 @@ import rclpy
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
-from sensor_msgs.msg import LaserScan
+from sensor_msgs.msg import Imu, LaserScan
 from vision_msgs.msg import Detection3D, Detection3DArray, ObjectHypothesisWithPose
 from visualization_msgs.msg import Marker, MarkerArray
 
@@ -25,12 +27,16 @@ class LidarObstacles(Node):
         super().__init__("lidar_obstacles")
         for name, default in (("lidar_x", 0.275), ("lidar_y", 0.0), ("lidar_yaw", 0.0), ("cluster_gap", 0.35),
                               ("min_points", 2), ("max_width", 1.8), ("range_max", 12.0), ("gate", 0.9),
-                              ("moving_speed", 0.4)):
+                              ("moving_speed", 0.4), ("lidar_z", 0.30), ("tilt_min", 0.026), ("ground_margin", 0.20),
+                              ("body_x_min", 0.0), ("body_x_max", 0.0), ("body_half_width", 0.0)):
             self.declare_parameter(name, default)
         p = lambda n: self.get_parameter(n).value  # noqa: E731
         self.mount = (p("lidar_x"), p("lidar_y"), p("lidar_yaw"))
+        self.body = (p("body_x_min"), p("body_x_max"), p("body_half_width")) if p("body_half_width") > 0 else None
         self.tracker = core.Tracker(gate=p("gate"))
         self.odom = (0.0, 0.0, 0.0)
+        self.pitch = self.roll = 0.0
+        self.create_subscription(Imu, "/imu", self._imu, qos_profile_sensor_data)
         self.pub = self.create_publisher(Detection3DArray, "/perception/obstacles", 10)
         self.mpub = self.create_publisher(MarkerArray, "/perception/markers", 10)
         self.create_subscription(Odometry, "/odom", self._odom, 20)
@@ -41,10 +47,15 @@ class LidarObstacles(Node):
         yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
         self.odom = (m.pose.pose.position.x, m.pose.pose.position.y, yaw)
 
+    def _imu(self, m):
+        q = m.orientation
+        self.pitch = math.asin(max(-1.0, min(1.0, 2 * (q.w * q.y - q.z * q.x))))
+        self.roll = math.atan2(2 * (q.w * q.x + q.y * q.z), 1 - 2 * (q.x * q.x + q.y * q.y))
+
     def _scan(self, scan):
         p = lambda n: self.get_parameter(n).value  # noqa: E731
         pts = core.scan_to_points(scan.ranges, scan.angle_min, scan.angle_increment, self.mount,
-                                  max(scan.range_min, 0.05), min(scan.range_max, p("range_max")))
+                                  max(scan.range_min, 0.05), min(scan.range_max, p("range_max")), body=self.body)
         clusters = core.segment(pts, p("cluster_gap"), p("min_points"))
         obs, structure = core.split_obstacles(clusters, p("max_width"))
         pose = self.odom
@@ -68,7 +79,9 @@ class LidarObstacles(Node):
             d.bbox.size.x = d.bbox.size.y = max(tr.width, 0.15)
             d.bbox.size.z = 1.0  # a 2D LiDAR can't measure height
             h = ObjectHypothesisWithPose()
-            h.hypothesis.class_id = "moving" if tr.speed > p("moving_speed") else "obstacle"
+            ground = core.possible_ground(bx, by, self.pitch, self.roll, self.mount[0], p("lidar_z"),
+                                          p("tilt_min"), p("ground_margin"))
+            h.hypothesis.class_id = "possible_ground" if ground else ("moving" if tr.speed > p("moving_speed") else "obstacle")
             h.hypothesis.score = 1.0
             h.pose.pose.position = d.bbox.center.position
             d.results.append(h)
@@ -81,7 +94,8 @@ class LidarObstacles(Node):
             m.scale.x = m.scale.y = max(tr.width, 0.15)
             m.scale.z = 1.0
             moving = tr.speed > p("moving_speed")
-            m.color.r, m.color.g, m.color.b, m.color.a = (1.0, 0.4, 0.1, 0.8) if moving else (0.2, 0.6, 1.0, 0.8)
+            m.color.r, m.color.g, m.color.b, m.color.a = ((0.5, 0.5, 0.5, 0.4) if ground else
+                                                          (1.0, 0.4, 0.1, 0.8) if moving else (0.2, 0.6, 1.0, 0.8))
             markers.markers.append(m)
         for i, c in enumerate(structure):
             m = Marker()

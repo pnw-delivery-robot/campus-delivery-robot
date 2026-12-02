@@ -1,5 +1,9 @@
 # SIMULATION ONLY: perception MVP on the PNW campus world (2026-12-02)
 
+> **SUPERSEDED CART (2026-12-02).** This report was made with the six-wheel rocker-bogie cart, which decision
+> D-013 replaced with two driven wheels and two casters. The method and the campus world still apply; the
+> cart numbers do not. Current results: `docs/reports/2026-12-02-cart-v2/` and `docs/reports/2026-12-03-iteration/`.
+
 Setup: `ros2 launch cart_bringup campus.launch.py` (campus from OpenStreetMap, 12 walking people, 60 pieces
 of street furniture, seed 1), cart driving SULB → Calumet Hall with pure pursuit on ground-truth pose,
 perception from `cart_perception`. Cart is the **what-if model** (stall torque, grip 0.5) because the params

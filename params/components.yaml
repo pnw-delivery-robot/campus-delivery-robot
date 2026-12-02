@@ -113,7 +113,7 @@ compute:
   usb_i2c:
     part: USB to I2C bridge (for example Adafruit MCP2221A breakout)
     team: Perception
-    status: estimate                    # not on the team sheet; about $7
+    status: dropped                     # D-015: the Raspberry Pi's own I2C pins do this job
     qty: 1
     size: [25.4, 17.8, 5.0]
     mass: 0.003
@@ -121,14 +121,17 @@ compute:
     why: "the I2C runs from the front sensors to the Jetson would be over 0.5 m; untested with the two-zone read"
     size_source: "typical: 1.0 x 0.7 in breakout"
   pi5:
-    part: Raspberry Pi 5 (1 GB), security / tamper computer
-    team: Cybersecurity
-    status: dropped
+    part: "Raspberry Pi 5 (4 GB) in a case with a fan: the robot computer (D-015)"
+    team: Mechatronics
+    status: estimate                    # 4 GB as in the TurtleBot 4; list price $85-110 in late 2026 (sources disagree); the 8 GB board is $130-175
     qty: 1
-    size: [85.0, 56.0, 17.0]
-    mass: 0.046
-    power_w: [3, 12]
-    size_source: "datasheet: Raspberry Pi 5 mechanical drawing"
+    size: [97.0, 66.0, 30.0]
+    mass: 0.090
+    power_w: [4, 12]
+    supply: "5 V, 5 A, from its own converter"
+    does: "RoboClaw, LiDAR, GPS, IMU, curb sensors, command mux, safety monitor, localisation, path following"
+    interface: "4 USB (RoboClaw, LiDAR, GPS, gamepad), I2C pins (2 x VL53L1X, BNO085), Ethernet to the Jetson"
+    size_source: "typical case around the 85 x 56 mm board (Raspberry Pi 5 mechanical drawing)"
   lte_router:
     part: 4G LTE router
     team: Cybersecurity
@@ -140,13 +143,15 @@ compute:
 
 power:
   battery_20ah:
-    part: "12 V LiFePO4 with BMS, 4 cells, about 20-30 Ah (the motors are 12 V, D-013); product not chosen"
+    part: "12 V 20 Ah LiFePO4 with a 30 A BMS; reference product Bioenno BLF-1220A (D-015)"
     team: Electrical
-    status: estimate
+    status: estimate                    # price read on bioennopower.com ($192.99); not on the team sheet
     qty: 1
-    size: [260.0, 170.0, 110.0]
-    mass: 5.5
-    size_source: "the old 24 V 20 Ah estimate, kept until a 12 V product is named (RG-E1)"
+    size: [160.0, 108.0, 83.0]
+    mass: 2.4
+    continuous_a: 30
+    peak_a: 40                          # for 3 s
+    size_source: "maker page: bioennopower.com BLF-1220A (160 x 108 x 83 mm, 2.4 kg, 30 A continuous)"
   battery_50ah:
     part: "24 V 50 Ah lithium (Mechanical's line), NOT BEING BOUGHT (D-011), too tall for the tray and 6 kg heavier"
     team: Mechanical
@@ -173,12 +178,21 @@ power:
     mass: 0.45
     size_source: "typical for this motor family; not from goBILDA's drawing"
   dcdc:
-    part: DC-DC buck converters (24 -> 12 V, 24 -> 5 V)
+    part: "DC-DC converters: 12 V regulated for the Jetson, 5 V 5 A for the Raspberry Pi"
     team: Electrical
     status: estimate
     qty: 2
     size: [65.0, 50.0, 25.0]
     mass: 0.080
+    size_source: "typical"
+  headlights:
+    part: 2 LED lights, about 3 W each, 12 V, on the front top rail
+    team: Electrical
+    status: estimate                    # not on the team sheet; about $10 each
+    qty: 2
+    size: [40.0, 40.0, 40.0]
+    mass: 0.10
+    power_w: [0, 3]
     size_source: "typical"
   fuse_disconnect:
     part: fuse block + main disconnect
@@ -211,11 +225,11 @@ frame:
 # from the ground). The deck top is at z = 208. First layout that passes tools/placement_eval.py; Adrian owns
 # the real one. The Jetson, RoboClaw, converters, fuse and contactor share one lidded box at the rear.
 layout:
-  battery_20ah:    {at: [-115, 0, 263], rot90: true, why: "heaviest part: low, on the centre line, just behind the drive axle, so 60 % of the weight is on the driven wheels"}
-  usb_i2c:         {at: [55, 60, 211], why: "on the sensor shelf: every I2C run (two ToF, IMU) stays under 0.5 m"}
-  jetson:          {at: [-270, 85, 226], why: "in the box, left: USB runs to the camera, LiDAR, GPS and RoboClaw are all under 1 m"}
-  roboclaw:        {at: [-270, -60, 217], why: "in the box, right: short power leads from the contactor, short USB to the Jetson"}
+  battery_20ah:    {at: [-50, 0, 249.5], why: "heaviest part: low, on the centre line, as far forward as fits, for weight on the driven wheels"}
+  pi5:             {at: [50, 110, 223], why: "on the sensor shelf: the I2C runs to both curb sensors and the IMU stay under 0.5 m; USB to the LiDAR is short"}
+  jetson:          {at: [-270, 85, 225.4], why: "in the box at the rear: only the camera's USB and one Ethernet cable reach it"}
+  roboclaw:        {at: [-270, -60, 216.5], why: "in the box: short power leads from the contactor, USB to the Pi under 1 m"}
   fuse_disconnect: {at: [-390, -100, 228], why: "rear right: between the battery and everything else, reachable from behind"}
-  estop_contactor: {at: [-390, -20, 236], why: "in the motor feed only, beside the fuse block"}
-  dcdc:            {at: [-390, 60, 221], why: "rear: 12 V regulated for the Jetson, so motor dips cannot reset it"}
-  dcdc_5v:         {part: dcdc, at: [-390, 125, 221], why: "rear left: 5 V rail"}
+  estop_contactor: {at: [-390, -20, 235.5], why: "in the motor feed only, beside the fuse block"}
+  dcdc:            {at: [-390, 60, 220.5], why: "rear: 12 V regulated for the Jetson, so motor dips cannot reset it"}
+  dcdc_5v:         {part: "dcdc", at: [-390, 125, 220.5], why: "rear left: 5 V 5 A for the Raspberry Pi"}

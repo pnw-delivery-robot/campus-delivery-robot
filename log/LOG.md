@@ -1,5 +1,39 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (two computers, battery, placement, furniture, night, GPS; D-015) · Claude with Jih · feat/compute-gps-night
+Did: Jih's calls: Jetson for the AI only and another computer for the rest; a 12 V battery if the maths
+checks out; find the best spots for the parts; benches and other campus furniture in the detection test; the
+cause of the false detections; two lights and a night look; GPS and a phone SIM; routing limited to normal
+navigation. Decision D-015.
+New: `tools/placement_search.py`, `tools/power_budget.py`, `tools/campus_furniture.py` (14 kinds, also used by
+the campus world), `tests/furniture_detection_test.py`, `tests/night_lights_test.py`; headlights and a GPS
+sensor in the model and worlds, `/gps/fix` bridged and in the smoke test; `perception.launch.py ai:=false`;
+`campus_drop_test.py --ai`; `drive_test.py --must-pass`; a "possible_ground" label in the LiDAR tracker;
+returns inside the cart's footprint dropped in the tracker and the safety monitor.
+Changed in `params/cart.yaml`: LiDAR at 0.30 m (was 0.26), body mass 12.96 kg and centre of mass from the
+placement search, lights, GPS rate and noise. `params/components.yaml`: Pi 5 in, USB-to-I2C bridge out,
+battery named, deck layout from the search. Buying list plan v3, $3,057.25.
+Evidence (`docs/reports/2026-12-03-iteration/`; SIMULATION ONLY for the simulator runs, estimates for power):
+curb stops 4/4 with the camera node off; campus curbs 6/6; braking test passes; power budget worst case
+23.3 A of 30 A, about 5.0 h driving; furniture: 10 of 14 kinds stopped for at about 1.3 m; perception run:
+recall 98.7 % / 98.1 %, 107 false-track samples, all on curb ramps, 83 of them labelled and no real thing
+labelled; night frames for three headlight aims; GPS fix moves 1.48 m for 1.47 m of odometry; CAD checks pass.
+Bad news found: (1) the cart drove under a bench seat and a picnic-table seat until the bucket hit, safety
+monitor "clear": the 2D LiDAR does not see them. Not fixed; BLOCKERS and a `needs-human` issue. (2) With the
+2.4 kg battery the standard `drive_test.py --lip 0.03` stops at the lip at 0.6 m/s (passes at 0.85; 25 mm
+passes from 0.6, 20 mm from 0.5, 13 mm always; 30 mm from 0.3 m/s at stall torque). CI now requires 20 mm and
+reports 30 mm. (3) Raspberry Pi 5 prices: $85 to $110 for 4 GB, $130 to $175 for 8 GB; 4 GB chosen.
+**Correction of the entry below ("perception run on the new cart"):** it says the LiDAR seeing the cart's own
+parts was checked and ruled out. That check ran against an installed model with box shapes, because
+`cart_description`'s build did not depend on the CAD meshes. With the meshes the LiDAR at 0.26 m sees the
+curb-sensor brackets (10 returns at 0.13 to 0.17 m) and the cart will not move. Fixed: build dependency,
+LiDAR height, footprint filter. The false tracks themselves are ground seen from ramps, as that entry guessed.
+Five older reports now carry a "superseded cart" banner; the cart v2 report has an update note.
+Not done: `robot_localization` and Nav2 (every drive still uses Gazebo's true position); anything that sees
+a bench seat; the label's cost with people on ramps; the position error (0.15 m); dusk and night perception
+runs; the full route; all hardware (Pi and Jetson set-up, curb sensors on the Pi's I2C pins). Andre's
+rerouting was not touched.
+
 ## 2026-12-02 (perception run on the new cart) · Claude with Jih · feat/cart-v2-model
 Did: `tests/campus_perception_eval.py --lighting day` on the rebuilt cart, first 240 s of the route (55 %).
 Evidence, SIMULATION ONLY (`docs/reports/2026-12-02-cart-v2/perception_day/metrics.json`): people within 3 m
