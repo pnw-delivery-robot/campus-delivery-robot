@@ -51,6 +51,11 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: System OpenGL/EGL drivers (software rendering for camera and LiDAR sensors)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1 libgles2 libegl-mesa0 libgl1-mesa-dri libglx-mesa0 \
+            libgbm1 libxt6 libxrender1 libxrandr2 libxi6 libxext6 libsm6 libice6 libxmu6 libxaw7
       - uses: mamba-org/setup-micromamba@v2
         with:
           environment-file: environment.yml
@@ -65,7 +70,11 @@ jobs:
         run: source install/setup.bash && bash tests/ros_smoke.sh
       - name: Show the simulator log
         if: failure()
-        run: tail -n 120 /tmp/ros_smoke/launch.log || true
+        shell: bash -el {0}
+        run: |
+          tail -n 60 /tmp/ros_smoke/launch.log || true
+          echo "--- missing libraries for the OGRE GL plugin:"
+          ldd "$CONDA_PREFIX"/lib/OGRE-Next/RenderSystem_GL3Plus.so | grep "not found" || echo none
       - name: Obstacle drive test
         shell: bash -el {0}
         run: source install/setup.bash && python tests/drive_test.py --lip 0.03 | tee drive.json
