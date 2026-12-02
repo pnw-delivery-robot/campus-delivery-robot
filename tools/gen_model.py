@@ -114,7 +114,17 @@ def tip_limit(p: dict, payload_mass: float = 0.0, slope: float = 0.0) -> float:
     return G * (-com[0] * math.cos(a) - com[2] * math.sin(a)) / com[2]
 
 
-def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool = False, lights: bool = True) -> tuple[str, dict]:
+def lidar3d_top(p: dict) -> float:
+    """Highest point of the forward 3D LiDAR's body, 0 if the cart has none."""
+    L3 = p["sensors"].get("lidar3d")
+    if not L3:
+        return 0.0
+    pitch, (sx, _, sz) = L3["pose"][4], L3["size"]
+    return L3["pose"][2] + 0.5 * (sx * abs(math.sin(pitch)) + sz * abs(math.cos(pitch)))
+
+
+def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool = False, lights: bool = True,
+          lidar3d: bool = True) -> tuple[str, dict]:
     w, c, d, b = p["wheel"], p["caster"], p["drivetrain"], p["body"]
     r, half_track = w["radius"], d["track_width"] / 2
     motor = d["motor"]
@@ -129,6 +139,9 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
         "bucket": (B["x_max"] - B["x_min"], B["y"], B["z_max"] - B["z_min"], (B["x_min"] + B["x_max"]) / 2, 0.0, (B["z_min"] + B["z_max"]) / 2),
         "mast": (0.02, 0.02, M["z_max"] - F["z_max"], M["x"], M["y"], (M["z_max"] + F["z_max"]) / 2),
     }
+    L3p = (p["sensors"].get("lidar3d") or {}).get("pose") if lidar3d else None
+    if L3p:   # the post that carries the forward 3D LiDAR (and the camera below it), on the front top rail
+        boxes["front_post"] = (0.02, 0.02, L3p[2] - F["z_max"], L3p[0] - 0.03, L3p[1], (L3p[2] + F["z_max"]) / 2)
     # Domain randomization (tools/dr_batch.py) may add a "randomization" block to a copy of the
     # params. cart.yaml itself never has one.
     rnd = p.get("randomization") or {}
@@ -168,6 +181,27 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
       <sensor name="navsat" type="navsat"><pose>{pose(gn['antenna_pose'])}</pose><always_on>1</always_on>
         <update_rate>{gn.get('rate', 5)}</update_rate><topic>gps/fix</topic><gz_frame_id>gnss_link</gz_frame_id>
         <navsat><position_sensing><horizontal>{gnoise.format(f'{gstd / 111320:.3e}')}</horizontal><vertical>{gnoise.format(gstd)}</vertical></position_sensing></navsat></sensor>""" if gn.get("antenna_pose") else ""
+        # Forward-looking 3D LiDAR (proposed Unitree L2). The unit scans "spokes" that run from its axis out to
+        # 6 deg past its base plane. With the Gazebo sensor's z axis laid along the unit's axis (that is what the
+        # pose's pitch does), Gazebo's "horizontal" angle is the spoke number and its "vertical" angle is the
+        # position along the spoke. Do not flatter the sensor: 216 spokes/s at 5.55 rev/s is 38.9 -> 38 spokes per
+        # revolution; 64,000 points/s / 216 spokes/s is 296.3 -> 296 points per spoke; 38 x 296 = 11,248 points
+        # per revolution against the real 64,000 / 5.55 = 11,532. Same pattern every revolution (the real
+        # one drifts, which fills gaps over time: not modelled).
+        l3 = ""
+        L3 = sp.get("lidar3d") if lidar3d else None
+        if L3:
+            n_spoke = int(L3["spokes_per_s"] / L3["rev_per_s"])
+            n_along = int(L3["points_per_s"] / L3["spokes_per_s"])
+            l3 = f"""
+      <sensor name="lidar3d" type="gpu_lidar"><pose>{pose(L3['pose'])}</pose><always_on>1</always_on>
+        <update_rate>{L3['rev_per_s']}</update_rate><topic>lidar3d</topic><gz_frame_id>lidar3d_link</gz_frame_id>
+        <lidar><scan><horizontal><samples>{n_spoke}</samples><resolution>1</resolution>
+          <min_angle>{-math.pi:.5f}</min_angle><max_angle>{math.pi - 2 * math.pi / n_spoke:.5f}</max_angle></horizontal>
+          <vertical><samples>{n_along}</samples><resolution>1</resolution>
+          <min_angle>{math.radians(L3['elevation_min_deg']):.5f}</min_angle><max_angle>{math.pi / 2:.5f}</max_angle></vertical></scan>
+          <range><min>{L3['range_min']}</min><max>{L3['range_max']}</max><resolution>0.001</resolution></range>
+          <noise><type>gaussian</type><mean>0</mean><stddev>{L3['noise_std']}</stddev></noise></lidar></sensor>"""
         body_sensors = f"""
       <sensor name="imu" type="imu"><pose>{pose(imu['pose'])}</pose><always_on>1</always_on>
         <update_rate>{imu['rate']}</update_rate><topic>imu</topic><gz_frame_id>imu_link</gz_frame_id></sensor>
@@ -181,7 +215,7 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
         <update_rate>{cam['rate']}</update_rate><topic>camera/image</topic><gz_frame_id>camera_link</gz_frame_id>
         <camera><horizontal_fov>{math.radians(cam['hfov_deg']):.4f}</horizontal_fov>
           <image><width>{cam['width']}</width><height>{cam['height']}</height></image>
-          <clip><near>0.05</near><far>50</far></clip></camera></sensor>{tof}{gps}"""
+          <clip><near>0.05</near><far>50</far></clip></camera></sensor>{tof}{gps}{l3}"""
     lamps = ""
     L_ = (p["sensors"].get("lights") or {}) if lights else {}
     for i, lp in enumerate(L_.get("poses", [])):
@@ -194,7 +228,7 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
         <direction>1 0 0</direction>
         <spot><inner_angle>{half * 0.7:.3f}</inner_angle><outer_angle>{half:.3f}</outer_angle><falloff>1.0</falloff></spot>
         <cast_shadows>false</cast_shadows></light>"""
-    colours = {"frame": grey, "bucket": light, "mast": grey}
+    colours = {"frame": grey, "bucket": light, "mast": grey, "front_post": grey}
     collisions = "".join(
         f'<collision name="{n}_collision"><pose>{cx:.4f} {cy:.4f} {cz:.4f} 0 0 0</pose>'
         f'<geometry><box><size>{sx:.4f} {sy:.4f} {sz:.4f}</size></box></geometry></collision>'
@@ -284,7 +318,7 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
         "drive_wheel_load_share": round((cart_com[0] - (c["pin_x"] - c["trail"])) / -(c["pin_x"] - c["trail"]), 2),
         "overall_length_m": round(max(F["x_max"], r) - rear, 3),
         "overall_width_m": round(d["track_width"] + w["width"], 3),
-        "overall_height_m": round(M["z_max"] + 0.025, 3),
+        "overall_height_m": round(max(M["z_max"] + 0.025, lidar3d_top(p)), 3),
         "body_underside_m": round(F["z_min"], 3),
         "wheel_torque_limit_nm": tq,
         "top_speed_no_load_mps": round(max_wheel_speed * r, 3),
@@ -337,6 +371,7 @@ def main():
     ap.add_argument("--grip", type=float, default=None, help="override tyre friction on every wheel (what-if)")
     ap.add_argument("--tof-rate", type=float, default=None, help="override the ToF update rate (CPU budget)")
     ap.add_argument("--no-lights", action="store_true", help="leave the two headlights out (night comparison)")
+    ap.add_argument("--no-lidar3d", action="store_true", help="leave the forward 3D LiDAR out (the cart of D-015, for comparison)")
     args = ap.parse_args()
 
     p = yaml.safe_load(Path(args.params).read_text())
@@ -345,7 +380,7 @@ def main():
     if args.grip is not None:
         p.setdefault("randomization", {})["wheel_friction"] = {"all": args.grip}
     use_meshes = not args.primitives and all((MESH_DIR / f"{n}.glb").exists() for n in MESHES)
-    sdf, summary = build(p, args.torque_limit, args.sensors, use_meshes, lights=not args.no_lights)
+    sdf, summary = build(p, args.torque_limit, args.sensors, use_meshes, lights=not args.no_lights, lidar3d=not args.no_lidar3d)
     summary["visuals"] = "cad meshes" if use_meshes else "primitives"
     problems = check(p, summary)
     out = Path(args.out)

@@ -1,0 +1,48 @@
+"""Forward 3D LiDAR -> how far the cart can drive before it meets something.
+
+    /lidar3d/points (PointCloud2, sensor frame)  ->  /perception/clear_3d (Float32, metres ahead of the cart's
+                                                     front; inf when the swept volume is clear)
+                                                     /perception/front_3d (String, for people and tests)
+Runs on the robot computer (numpy only). The safety monitor takes the smaller of this and the 2D LiDAR's
+corridor distance, so this node can only add stops. Logic and its limits: cart_perception/sweep3d.py.
+"""
+import math
+
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import PointCloud2
+from std_msgs.msg import Float32, String
+
+from cart_perception import sweep3d
+
+
+class FrontClearance(Node):
+    def __init__(self):
+        super().__init__("front_clearance")
+        for name, default in (("mount", [0.0, 0.0, 0.8, 0.0, 1.8326, 0.0]), ("front_x", 0.13), ("half_width", 0.27),
+                              ("margin", 0.15), ("top", 0.90), ("x_far", 6.0), ("h_min", 0.08), ("step_min", 0.04),
+                              ("min_points", 3), ("underside", 0.185),
+                              ("body_x_min", -0.505), ("body_x_max", 0.13), ("body_half_width", 0.27)):
+            self.declare_parameter(name, default)
+        self.pub = self.create_publisher(Float32, "/perception/clear_3d", 10)
+        self.spub = self.create_publisher(String, "/perception/front_3d", 10)
+        self.create_subscription(PointCloud2, "/lidar3d/points", self._cloud, qos_profile_sensor_data)
+
+    def _cloud(self, m):
+        g = lambda n: self.get_parameter(n).value  # noqa: E731
+        off = {f.name: f.offset for f in m.fields}
+        xyz = sweep3d.cloud_xyz(bytes(m.data), m.point_step, (off["x"], off["y"], off["z"]), m.width * m.height)
+        pts = sweep3d.to_base(xyz, list(g("mount")))
+        res = sweep3d.sweep_clearance(pts, g("front_x"), g("half_width"), g("margin"), g("top"),
+                                      (g("body_x_min"), g("body_x_max"), g("body_half_width")), g("x_far"),
+                                      h_min=g("h_min"), step_min=g("step_min"), min_points=g("min_points"),
+                                      underside=g("underside"))
+        self.pub.publish(Float32(data=float(res["clear_m"])))
+        self.spub.publish(String(data=f"{res['kind']} clear_m={res['clear_m']:.2f} points={res['points']} "
+                                      f"above_ground={res['obstacle_points']} returns={len(pts)}"))
+
+
+def main():
+    rclpy.init()
+    rclpy.spin(FrontClearance())

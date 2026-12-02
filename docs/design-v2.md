@@ -20,6 +20,12 @@ table of who runs what); the curb sensors and the IMU go on the Pi's own I2C pin
 gone; the battery is a named 12 V 20 Ah pack with a 30 A BMS; the LiDAR is 4 cm higher (0.30 m) because at
 0.26 m it saw the cart's own curb-sensor brackets; and there are two small headlights.
 
+**D-016 (2026-12-02) proposes one more sensor and corrects the lip story.** A forward 3D LiDAR (Unitree L2,
+about $420 to $480) on the camera's post at 0.80 m, on the Pi: in simulation the cart then stops for all 14
+kinds of campus furniture, the bench included (`docs/reports/2026-12-04-front-3d-lidar/`). It is not bought.
+And lips: one caster meeting a lip alone is what stops the cart, not the driven wheels
+(`docs/reports/2026-12-04-lip-margin/`); what to do about the casters is issue #25.
+
 ## The idea
 
 An open aluminium frame on two driven wheels and two casters, a bucket on top, the sensors on a mast, and
@@ -70,6 +76,8 @@ Where the sensors are (`tools/placement_eval.py` passes; output in the cart v2 r
   table approached between the legs, or anything lower than 0.30 m (iteration report). Clear arc 230°. **Nothing looks behind**: the rear camera and ultrasonics are
   gone, the cart does not reverse on its own, and in a turn on the spot the tail sweeps sideways at up to
   0.46 m/s through the blind arc.
+- Proposed (D-016): Unitree L2 3D LiDAR on the same post, 0.80 m up, looking forward and 15° down, on the Pi
+  through a USB-Ethernet adapter. About 10 W: driving time drops from 5.0 h to 3.9 h (estimate).
 - OAK-D Lite on a post on the front top rail, 0.445 m up: the ground is in view from 0.87 m, a whole person from 2.7 m.
 - 2 × VL53L1X on the front rail, 0.25 m up, 28° down, the same height and angle as before. They look
   0.64 m ahead of the front of the driven tyres, which are the first wheels to reach a drop.
@@ -159,9 +167,10 @@ any network, the base station fits in the money left over.
 
 | Risk | Test | Who |
 | --- | --- | --- |
-| **The LiDAR sees one slice, 0.30 m up.** In simulation the cart drove under a bench seat and a picnic-table seat until the bucket hit, with the safety monitor reporting "clear" | choose a second sensor for what is in front of the bucket (camera depth, or a small range sensor at seat height) before any drive among people: issue #23 | Jih, Justin |
+| **The 2D LiDAR sees one slice, 0.30 m up.** Without a second sensor the cart drove under a bench seat in simulation. The proposed forward 3D LiDAR closes it in simulation (14 of 14 kinds stopped for) | buy decision (issue #23); then on a bench: the driver on Jazzy on a Pi 5, a plank at 0.40 to 0.46 m approached at 0.85 m/s at noon and at night, a wheel stop, dark wet asphalt, low sun | Jih, Justin |
+| The 3D LiDAR model is an ideal sensor: no motion distortion, no warm-up, 5.5 turns a second, nothing under 8 cm reported | the same bench checks; keep the 2D LiDAR and the curb sensors, which do not depend on it | Jih, Justin |
 | Does a Raspberry Pi 5 carry Nav2 with a GPS position at 0.85 m/s? | run the navigation stack on a real Pi 5 against a recorded drive and watch the CPU. Fallback: the planner moves to the Jetson, the safety monitor stays on the Pi | Jih, Justin, Andre |
-| Lips on the real route. In simulation the cart crosses 13, 20 and 30 mm lips at 0.6 m/s, but a 30 mm lip met at 0.3 m/s or from a standstill stops it | walk SULB to Calumet Hall with a ruler: every lip, crack and joint over 10 mm, with a photo of the ground only (issue #14) | Jih, Justin, Andre |
+| Lips on the real route. In simulation one caster meeting a lip alone stops the cart: 13 mm passes at any speed, 20 mm needs 0.5 m/s, 25 mm needs 0.6, 30 mm needs 0.85; bigger wheels or more torque do not help (issue #25 for the casters) | walk SULB to Calumet Hall with a ruler: every lip, crack and joint over 10 mm, with a photo of the ground only (issue #14) | Jih, Justin, Andre |
 | Forward tip when braking hard downhill (driven wheels in front). Simulated: no caster lift at 2.5 m/s² on the flat or down a 1:12 ramp, empty or with 5 kg at the bucket rim; by hand it tips at about 5 m/s² | repeat on the real cart at walking pace with a spotter before any ramp | Ian, Hunter, Adrian |
 | Nothing sees behind the cart | decide after the first drives: slow turns on the spot, or put the $30 rear camera back | Jih, Justin |
 | 12 V instead of 24 V: currents double, the Jetson shares a battery with the motors | battery product named; Jetson on its own regulated converter; fuse sizes redone | Samudra, JacJac |
@@ -184,7 +193,8 @@ any network, the base station fits in the money left over.
 
 ## Buying list
 
-`docs/budget-plan-2026-12.md`, section "Plan v3": $3,057.25, which leaves about $943 under $4,000.
+`docs/budget-plan-2026-12.md`: plan v3, $3,057.25, is approved. Plan v4, $3,650.05, is a proposal: it adds the 3D
+LiDAR and corrects the OAK-D Lite's price ($269 since July 2026).
 
 ## Sources
 

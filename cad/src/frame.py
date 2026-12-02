@@ -89,6 +89,13 @@ def build_body():
     parts.append(part(box(RAIL, RAIL, cz - ch / 2 - z1, ux[1], 0, (z1 + cz - ch / 2) / 2), style.ALU, "camera_post"))
     parts.append(part(box(cx - cd - ux[1], 30, 4, (ux[1] + cx - cd) / 2, 0, cz - ch / 2 - 2), style.ALU, "camera_bracket"))
     parts.append(part(box(cd, cw, ch, cx - cd / 2, 0, cz), style.LENS, "oak_d_lite"))
+    l3 = sens.get("lidar3d")
+    if l3:   # PROPOSED forward 3D LiDAR (issue #23): the camera's post carried on up, the unit tilted forward on top
+        x3, z3 = params.mm(l3["pose"][0]), params.mm(l3["pose"][2])
+        s3 = [params.mm(v) for v in l3["size"]]
+        parts.append(part(box(RAIL, RAIL, z3 - 30 - (cz - ch / 2), ux[1], 0, (z3 - 30 + cz - ch / 2) / 2), style.ALU, "lidar3d_post"))
+        parts.append(part(box(x3 - ux[1] + 10, 40, 4, (ux[1] + x3) / 2, 0, z3 - 30 - 2), style.ALU, "lidar3d_bracket"))
+        parts.append(part(pose_loc(l3["pose"]) * bd.Box(*s3), style.DARK, "lidar3d_unitree_l2"))
     tsx, tsy, tsz = (params.mm(v) for v in sens["tof"]["size"])
     for i, pose in enumerate(sens["tof"]["poses"]):
         parts.append(part(pose_loc(pose) * bd.Box(tsz, tsy, tsx), style.DARK, f"vl53l1x_{i}"))

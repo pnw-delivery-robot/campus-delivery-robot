@@ -4,6 +4,9 @@
 Forward speed is scaled down as the corridor ahead (cart width + margin) gets closer to the stopping
 distance, and set to zero inside it or when a drop-off is seen. Turning in place stays allowed.
 Uses the raw /scan points, not the tracker, so a clustering mistake can't hide an obstacle.
+A second clearance comes from the forward 3D LiDAR (/perception/clear_3d, front_clearance node): the monitor
+acts on the smaller of the two, so the 3D sensor can add a stop and can never remove one. With require_3d
+the cart does not move while that clearance is missing or older than clear3d_timeout.
 Publishes /perception/stop (Bool) and /perception/safety (String status).
 """
 import rclpy
@@ -23,8 +26,11 @@ class SafetyMonitor(Node):
         for name, default in (("lidar_x", 0.275), ("lidar_y", 0.0), ("lidar_yaw", 0.0), ("front_x", 0.325),
                               ("half_width", 0.265), ("margin", 0.15), ("decel", 0.8), ("react", 0.3),
                               ("buffer", 0.6), ("resume_after", 1.0),
-                              ("body_x_min", 0.0), ("body_x_max", 0.0), ("body_half_width", 0.0)):
+                              ("body_x_min", 0.0), ("body_x_max", 0.0), ("body_half_width", 0.0),
+                              ("require_3d", False), ("clear3d_timeout", 1.0)):
             self.declare_parameter(name, default)
+        self.clear3d, self.clear3d_at = float("inf"), None
+        self.create_subscription(Float32, "/perception/clear_3d", self._clear3d, 10)
         self.v = 0.0
         self.clear = float("inf")
         self.drop = False
@@ -48,11 +54,20 @@ class SafetyMonitor(Node):
                                   (g("lidar_x"), g("lidar_y"), g("lidar_yaw")), body=body)
         self.clear = core.corridor_min_distance(pts, g("front_x"), g("half_width") + g("margin"))
 
+    def _clear3d(self, m):
+        self.clear3d, self.clear3d_at = m.data, self.get_clock().now().nanoseconds * 1e-9
+
     def _cmd(self, cmd):
         g = lambda n: self.get_parameter(n).value  # noqa: E731
         now = self.get_clock().now().nanoseconds * 1e-9
         stop_d = core.stopping_distance(max(self.v, cmd.linear.x), g("decel"), g("react"), g("buffer"))
-        scale = core.speed_scale(self.clear, stop_d, 2 * stop_d + 1.0)
+        fresh = self.clear3d_at is not None and now - self.clear3d_at <= g("clear3d_timeout")
+        clear3d = self.clear3d if fresh else float("inf")
+        no_3d = g("require_3d") and not fresh           # the sensor that guards the bucket is silent: do not drive
+        clear = min(self.clear, clear3d)
+        scale = 0.0 if no_3d else core.speed_scale(clear, stop_d, 2 * stop_d + 1.0)
+        limit = 2 * stop_d + 1.0
+        by = ("3d" if clear3d < self.clear else "2d") if clear < limit else "-"
         blocked = scale == 0.0 or self.drop
         if blocked:
             self.clear_since = None
@@ -73,8 +88,10 @@ class SafetyMonitor(Node):
             out.linear.x = min(cmd.linear.x * scale, self.curb_limit)   # walking pace on ramps and near edges
         self.cmd_pub.publish(out)
         self.stop_pub.publish(Bool(data=blocked))
-        reason = "drop-off" if self.drop else ("obstacle" if blocked else ("slow" if scale < 1 else "clear"))
-        self.status_pub.publish(String(data=f"{reason} clear_m={self.clear:.2f} stop_m={stop_d:.2f} "
+        reason = ("drop-off" if self.drop else "no-3d-lidar" if no_3d else
+                  ("obstacle" if blocked else ("slow" if scale < 1 else "clear")))
+        c3 = f"{clear3d:.2f}" if fresh else "none"
+        self.status_pub.publish(String(data=f"{reason} clear_m={self.clear:.2f} clear3d_m={c3} by={by} stop_m={stop_d:.2f} "
                                              f"scale={scale:.2f} stops={self.stops}"))
 
 

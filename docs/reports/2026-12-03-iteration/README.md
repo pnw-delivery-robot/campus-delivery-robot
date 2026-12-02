@@ -74,6 +74,11 @@ fits (`placement_search.json`); `python tools/placement_eval.py` checks the resu
 
 ## 4. Lips: one step worse with the lighter battery
 
+> **Correction, 2026-12-02 (`docs/reports/2026-12-04-lip-margin/`, 291 runs):** two statements in this section
+> are wrong. The cart does **not** cross 30 mm from 0.3 m/s at stall torque: it was turned by the bump and
+> left the track, and the test judged by distance only (fixed). And weight on the driven wheels is not the
+> lever: the driven wheels never stop the cart, one caster meeting the lip alone does. The speed table holds.
+
 `python tests/drive_test.py --lip 0.03` (0.6 m/s, the repo's standard check) **now stops at the 30 mm lip.**
 Sweep (`lip_sweep.json`), wheel torque capped at half of stall as everywhere in the simulator:
 
@@ -213,7 +218,7 @@ things): Andre's rerouting was not touched.
 ## Not done
 
 - Localisation and Nav2 in the simulator (above).
-- The bench case has no fix: a second sensor has to be chosen first (issue #23).
+- The bench case: closed in simulation afterwards by a proposed forward 3D LiDAR (`docs/reports/2026-12-04-front-3d-lidar/`).
 - Hardware: the Jetson and Pi set-up and the curb-sensor bench test need the parts on a desk.
 - The position error of tracked people (median 0.15 m against the proposal's 0.10 m) is not explained.
 

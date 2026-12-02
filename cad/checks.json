@@ -21,7 +21,7 @@
   "ground_clearance_mm": 70.0,
   "bucket_litres": 30.0,
   "tip_angle_deg": {
-    "sideways": 40.7,
+    "sideways": 39.1,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []

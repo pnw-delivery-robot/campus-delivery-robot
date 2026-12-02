@@ -10,7 +10,7 @@ and stop with the Jetson switched off.**
 
 | | Raspberry Pi 5 (4 GB): the robot computer | Jetson Orin Nano: the AI computer |
 | --- | --- | --- |
-| Plugged into it | RoboClaw (USB), RPLIDAR C1 (USB), ZED-F9P GPS (USB), gamepad receiver (USB), BNO085 and 2 × VL53L1X on its own I2C pins | OAK-D Lite (USB 3) |
+| Plugged into it | RoboClaw (USB), RPLIDAR C1 (USB), ZED-F9P GPS (USB), gamepad receiver (USB), BNO085 and 2 × VL53L1X on its own I2C pins; proposed: Unitree L2 3D LiDAR (Ethernet through a USB adapter) | OAK-D Lite (USB 3) |
 | Runs | motor driver and wheel odometry, command mux, **safety monitor**, curb detector, LiDAR obstacle tracker, localisation (`robot_localization`), Nav2 path following and obstacle avoidance, logging | camera driver, camera detector, camera + LiDAR fusion, the rerouting AI (Andre's paper), any training or model evaluation |
 | If it dies | the cart stops: the RoboClaw gets no more commands (the driver must send commands that expire) and the E-stop still cuts power | the cart keeps driving on LiDAR and curb sensors, with no camera labels and on the last route it was given |
 | Start it in the simulator with | `perception.launch.py ai:=false` | `perception.launch.py` (default `ai:=true` adds the camera fusion node) |
@@ -62,9 +62,11 @@ To-do lists: `docs/roadmap.md` and the team issues it links.
 2. **Nothing connects ROS to motors.** Layer 3 is a plugin until a RoboClaw and one motor are on a bench.
 3. **No power or safety design on a bench.** The battery maths is done (`docs/reports/2026-12-03-iteration/`),
    the wiring is a sketch. Nothing may drive near people before the E-stop chain exists.
-4. **The LiDAR sees one slice of the world, 0.30 m up.** A bench approached between its legs, a scooter's
-   deck and a car-park wheel stop are missed (same report). The cart needs a second way to see what is in
-   front of the bucket before it drives among people.
+4. **The 2D LiDAR sees one slice of the world, 0.30 m up.** A bench approached between its legs, a scooter's
+   deck and a car-park wheel stop are missed. A forward 3D LiDAR closes this in simulation (D-016,
+   `docs/reports/2026-12-04-front-3d-lidar/`); it is a proposal until it is bought and bench-checked.
+   How the commercial robots do it: Starship uses cameras with radar, ultrasonics and time-of-flight and no
+   LiDAR; Serve, Avride, Ottonomy and Coco 2 use a 3D LiDAR with cameras. None relies on one 2D LiDAR.
 
 (The steering gap of the six-wheel cart is closed by D-013: two driven wheels and casters turn as commanded.)
 

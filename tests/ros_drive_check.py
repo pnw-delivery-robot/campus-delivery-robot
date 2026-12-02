@@ -13,7 +13,7 @@ from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
-from sensor_msgs.msg import Image, Imu, JointState, LaserScan, NavSatFix
+from sensor_msgs.msg import Image, Imu, JointState, LaserScan, NavSatFix, PointCloud2
 
 # Pass bar is 60 % of the configured rate; the camera's is 50 % because software rendering on a
 # 2-core CPU (CI, cloud agents) reaches ~8 of 15 Hz. Below 90 % prints WARN either way.
@@ -21,7 +21,8 @@ MIN_FRACTION = {"/camera/image": 0.5}
 EXPECT = {"/odom": (Odometry, 50), "/imu": (Imu, 100), "/scan": (LaserScan, 10),
           "/camera/image": (Image, 15), "/joint_states": (JointState, None),
           "/tof/left": (LaserScan, 25), "/tof/right": (LaserScan, 25),     # VL53L1X: two zones from 50 Hz
-          "/gps/fix": (NavSatFix, 5)}                                      # ZED-F9P antenna on the mast (ideal RTK fix)
+          "/gps/fix": (NavSatFix, 5),                                      # ZED-F9P antenna on the mast (ideal RTK fix)
+          "/lidar3d/points": (PointCloud2, 5.55)}                          # proposed forward 3D LiDAR: one cloud per revolution
 
 
 class Check(Node):
@@ -80,12 +81,15 @@ def main():
     cmd = Twist()
     cmd.linear.x = 0.5
     x_start, fix_start = n.x, n.fix
-    spin_for(n, 5.0, cmd)
+    t_start, w_start = n.get_clock().now(), time.time()
+    while (n.get_clock().now() - t_start).nanoseconds * 1e-9 < 5.0 and time.time() - w_start < 120:   # 5 s of SIM time:
+        n.pub.publish(cmd)                                                # a slow machine must not fail the drive
+        rclpy.spin_once(n, timeout_sec=0.05)
     spin_for(n, 1.0, Twist())
     moved = (n.x or 0) - (x_start or 0)
-    good = moved > 1.0
+    good = moved > 1.8
     ok &= good
-    print(f"{'OK  ' if good else 'FAIL'} drove {moved:.2f} m in 5 s at 0.5 m/s command (odometry)")
+    print(f"{'OK  ' if good else 'FAIL'} drove {moved:.2f} m in 5 s of sim time at 0.5 m/s command (odometry)")
     if fix_start and n.fix:   # the test track runs east: the GPS must report the same distance as the odometry
         import math
         east = (n.fix[1] - fix_start[1]) * math.cos(math.radians(fix_start[0])) * 111320

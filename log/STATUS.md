@@ -1,6 +1,6 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-02 (D-015 iteration) by Claude, with Jih._
+_Rewritten to be true right now. Last update: 2026-12-02 (D-016: 3D LiDAR proposal, lip sweep) by Claude, with Jih._
 
 ## Per deliverable
 
@@ -10,12 +10,12 @@ _Rewritten to be true right now. Last update: 2026-12-02 (D-015 iteration) by Cl
 | params → Gazebo model | working: two driven wheels, two swivel casters, tip check in the generator (CAD meshes as visuals, boxes as collisions) |
 | Manual driving | working in simulation: gamepad over keyboard over autonomy through one mux and the safety monitor; no real gamepad tried |
 | Rocker-bogie differential in sim | verified (spike 2026-12-01); retired by D-013 |
-| Sensors in sim | in progress: IMU, LiDAR (230° arc), colour camera, 2 × VL53L1X (two zones each), GPS fix (ideal RTK, nothing uses it yet) and two headlights work; LiDAR/ToF/OAK-D size from datasheets; depth, IMU noise not yet |
+| Sensors in sim | in progress: IMU, LiDAR (230° arc), a proposed forward 3D LiDAR (ideal model of the Unitree L2), colour camera, 2 × VL53L1X (two zones each), GPS fix (ideal RTK, nothing uses it yet) and two headlights work; LiDAR/ToF/OAK-D size from datasheets; depth, IMU noise not yet |
 | Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + public lidar: car surfaces at road level, lawns and walkways 0.15 m higher, 104 generated curb ramps, 1,110 real trees, 12 walking people, day/dusk/night; plain facades, Calumet Hall traced ±5 m, ramps and curbs not surveyed |
 | ROS 2 launch + bridge | working |
 | CAD (build123d) | working, concept v2: open frame, bucket, mast, casters, parts on the deck; STEP, renders, sim meshes, automatic checks |
 | Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (279 nodes, 666 edges, SULB → Calumet Hall 364 m), unsurveyed |
-| Perception | in progress: MVP runs in sim on the new cart (LiDAR tracks, ToF curbs, camera overlay, safety monitor); curbs stopped for and ramps passed (4/4, also with the camera node off); 10 of 14 kinds of campus furniture stopped for, **a bench and a picnic table driven under**; false tracks explained (ground seen from ramps) and labelled; no camera detector, no depth, not on hardware |
+| Perception | in progress: MVP runs in sim on the new cart (LiDAR tracks, ToF curbs, camera overlay, safety monitor); curbs stopped for and ramps passed (4/4, also with the camera node off); 10 of 14 kinds of campus furniture stopped for, with the proposed 3D LiDAR all 14 kinds including the bench and the picnic table (without it those two are driven under); false tracks explained (ground seen from ramps) and labelled; no camera detector, no depth, not on hardware |
 | Evaluation harness | in progress: live-sim scoring vs ground truth (people, curbs); no rosbag input, no baselines |
 | Repo / CI | in progress: 5 public repos pushed (pnw-delivery-robot), wiki 9 pages, 14 research-goal issues seeded; CI green on GitHub (params, gitleaks, CAD checks, ROS smoke + drive test; run 46778703229); branch protection not set |
 | Dev env | in progress: conda/RoboStack on Linux verified; Mac, Windows, container not verified |
@@ -76,6 +76,12 @@ _Rewritten to be true right now. Last update: 2026-12-02 (D-015 iteration) by Cl
   about 1.3 m; all 107 false-track samples fall on curb ramps; night comparison of three headlight aims;
   `/gps/fix` agrees with odometry over 1.5 m; buying list plan v3 $3,057.25
 
+- Forward 3D LiDAR proposal, SIMULATION ONLY (`docs/reports/2026-12-04-front-3d-lidar/`): 14 of 14 furniture
+  kinds stopped for at 1.27 to 1.39 m; curb stops 4/4 with the camera node off; campus route not slowed;
+  11 new unit tests
+- Lip sweep, SIMULATION ONLY (`docs/reports/2026-12-04-lip-margin/`): 291 runs; the drive test now requires
+  the cart to stay on the track
+
 ## In progress
 
 - Research goals for Adrian, Ian, Hunter, Electrical, route survey: `goals/research_goals.yaml` → GitHub issues
@@ -92,11 +98,14 @@ _Rewritten to be true right now. Last update: 2026-12-02 (D-015 iteration) by Cl
 
 ## Broken / known issues
 
-- **The cart drives under a bench seat or a picnic-table seat** (simulation): the 2D LiDAR sees one slice
-  0.30 m up and the legs stand outside its corridor. No fix yet; a second sensor has to be chosen.
-- **The standard track test stops at the 30 mm lip at 0.6 m/s** since the lighter battery (simulation, half of
-  stall torque): 13 mm at any speed, 20 mm from 0.5 m/s, 25 mm from 0.6, 30 mm only at 0.85; at stall torque
-  30 mm from 0.3 m/s. CI now requires 20 mm and reports 30 mm.
+- **Without the proposed 3D LiDAR the cart drives under a bench seat or a picnic-table seat** (simulation): the
+  2D LiDAR sees one slice 0.30 m up. With a forward 3D LiDAR modelled on the Unitree L2 all 14 furniture kinds
+  are stopped for (`docs/reports/2026-12-04-front-3d-lidar/`). The part is a proposal (D-016), not bought, and
+  its driver is unverified on Jazzy and on a Raspberry Pi.
+- **A lip that one caster meets alone stops the cart below a certain speed** (simulation, 291 runs,
+  `docs/reports/2026-12-04-lip-margin/`): 13 mm passes at any speed, 20 mm needs 0.5 m/s, 25 mm needs 0.6,
+  30 mm needs 0.85. The driven wheels are not the limit, and no wheel, torque or gearing change helps. The
+  30 mm test at 0.6 m/s flips with half a kilogram. Caster arrangement: issue #25. CI requires 20 mm.
 - Perception on the new cart (simulation, first 240 s of the route): the false tracks are ground seen from
   curb ramps (labelled "possible_ground", not dropped); median position error 0.15 m against the 0.10 m target,
   cause not established.
@@ -121,9 +130,9 @@ _Rewritten to be true right now. Last update: 2026-12-02 (D-015 iteration) by Cl
 
 ## Next up
 
-0. Jih: choose what sees a bench seat (issue #23); owners review D-013 to D-015 (Adrian:
-   kinematics and mass; Ian, Hunter: motor, wheel, caster, how long at stall; Samudra, JacJac: battery and
-   fuses); then order plan v3
+0. Jih: say yes or no to the 3D LiDAR (plan v4, issue #23) and to a caster change (issue #25); owners review
+   D-013 to D-016 (Adrian: kinematics and mass; Ian, Hunter: motor, wheel, caster; Samudra, JacJac: battery
+   and fuses); then order
 1. Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu` and `/odom`, then Nav2's GPS tutorial
    (the largest software gap; normal navigation only, Andre's rerouting untouched)
 1b. Perception: the position error; the full route, dusk and night

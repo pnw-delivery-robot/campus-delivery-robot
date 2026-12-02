@@ -64,8 +64,8 @@ body:                          # frame + deck + battery + electronics + bucket +
   uprights_x: [-0.460, -0.030] # the front pair stands behind the sensor shelf so the LiDAR sees past it
   bucket: {x_min: -0.450, x_max: -0.050, y: 0.300, z_min: 0.385, z_max: 0.635}  # cargo, strapped on the top rails
   mast: {x: -0.460, y: 0.0, z_max: 0.825}   # rear post: GPS antenna on top, E-stop button below it
-  com: [-0.163, 0.0, 0.279]    # from tools/placement_search.py: part masses and the deck layout
-  mass: 12.96                  # everything except the wheels and casters: tools/placement_search.py, mostly typical weights
+  com: [-0.162, 0.0, 0.295]    # from tools/placement_search.py: part masses and the deck layout
+  mass: 13.48                  # everything except the wheels and casters: tools/placement_search.py, mostly typical weights
 
 footprint:                     # the rectangle the safety monitor and the scoring treat as "the cart"
   x_min: -0.505                # rear edge of a trailing caster wheel
@@ -90,6 +90,26 @@ sensors:
     range_min: 0.05
     range_max: 12.0
     noise_std: 0.01            # placeholder: datasheet gives +/-30 mm accuracy
+  lidar3d:                     # PROPOSED, not bought: Unitree 4D LiDAR L2, looking forward and down from a post at the front
+    # Why: the 2D LiDAR sees one slice 0.30 m up and the cart drove under a bench seat (issue #23).
+    # Figures from the maker's page as read by the research of 2026-12-02 (docs/reports/2026-12-04-front-3d-lidar);
+    # "assumed" = not in that research. Nothing is measured by us.
+    # Mount chosen with tools/lidar3d_mount.py (geometry only): 0.80 m up on the camera's post, the unit's axis
+    # 15 deg below level (pitch 105 deg). Against the low mount (0.53 m): 6 % of the rays lost on the cart instead
+    # of 19 %, ground seen from the cart's front instead of from 0.35 m, and the fewest returns on any test
+    # target 32 at 2 m and 15 at 3 m instead of 23 and 6. Against pitch 70 or 90 deg at the same height:
+    # 9 to 10 returns at 2 m. The top of the unit is at 0.845 m, under the mast's 0.85 m.
+    pose: [0.000, 0.0, 0.800, 0.0, 1.8326, 0.0]
+    elevation_min_deg: -6      # the view is a hemisphere of 360 x 96 deg around the unit's axis: 6 deg past its base plane
+    spokes_per_s: 216          # vertical scanning rate
+    rev_per_s: 5.55            # rotation of the scan about the unit's axis: one full cloud every 0.18 s
+    points_per_s: 64000        # effective
+    range_min: 0.05
+    range_max: 15.0            # 30 m at 90 % reflectivity, 15 m at 10 %: the dark-surface figure is used
+    noise_std: 0.02            # assumed: no accuracy figure in the research
+    size: [0.075, 0.075, 0.065]      # assumed from memory of the maker's drawing; check before designing the bracket
+    mass: 0.230
+    power_w: [10, 13]          # typical, and with its self-heating on
   camera:                      # Luxonis OAK-D Lite on the front top rail, colour camera only for now
     pose: [0.000, 0.0, 0.445, 0.0, 0.0, 0.0]
     rate: 15

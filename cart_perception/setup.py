@@ -23,5 +23,6 @@ setup(
         "curb_detector = cart_perception.curb_detector:main",
         "camera_fusion = cart_perception.camera_fusion:main",
         "safety_monitor = cart_perception.safety_monitor:main",
+        "front_clearance = cart_perception.front_clearance:main",
     ]},
 )

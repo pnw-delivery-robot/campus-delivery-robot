@@ -26,12 +26,14 @@ USABLE = 0.90                # of the nominal capacity, leaving the last 10 % in
 # electronics, watts (typical, peak). From components.yaml where a part gives power_w; the rest typical.
 ELECTRONICS = {"lidar": (1.5, 2.5), "camera": (3.5, 5.0), "gps": (0.4, 0.6), "imu and curb sensors": (0.2, 0.3),
                "roboclaw logic": (0.6, 1.0)}
+# The proposed forward 3D LiDAR is added in main() from params/cart.yaml (sensors.lidar3d.power_w) when it is there.
 ROUTE_SECONDS = 428          # SULB to Calumet Hall in the simulator (docs/reports/2026-12-02-cart-v2)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=None)
+    ap.add_argument("--no-lidar3d", action="store_true", help="the cart of D-015, without the proposed forward 3D LiDAR")
     a = ap.parse_args()
     cart = yaml.safe_load((ROOT / "params/cart.yaml").read_text())
     comp = yaml.safe_load((ROOT / "params/components.yaml").read_text())
@@ -40,8 +42,12 @@ def main():
     wh = v_nom * ah
     mass = gen_model.mass_and_com(cart)[0] + cart["mass_budget"]["payload_max"]
     jet, pi, light = comp["compute"]["jetson"]["power_w"], comp["compute"]["pi5"]["power_w"], comp["power"]["headlights"]
-    typ = {"jetson": (jet[0] + jet[1]) / 2, "raspberry pi": (pi[0] + pi[1]) / 2, **{k: v[0] for k, v in ELECTRONICS.items()}}
-    peak = {"jetson": jet[1], "raspberry pi": pi[1], **{k: v[1] for k, v in ELECTRONICS.items()}}
+    extra = dict(ELECTRONICS)
+    l3 = cart["sensors"].get("lidar3d")
+    if l3 and not a.no_lidar3d:
+        extra["3d lidar and its USB-Ethernet adapter"] = (l3["power_w"][0] + 1.0, l3["power_w"][1] + 1.0)   # adapter: about 1 W, typical
+    typ = {"jetson": (jet[0] + jet[1]) / 2, "raspberry pi": (pi[0] + pi[1]) / 2, **{k: v[0] for k, v in extra.items()}}
+    peak = {"jetson": jet[1], "raspberry pi": pi[1], **{k: v[1] for k, v in extra.items()}}
     lights = light["qty"] * light["power_w"][1]
 
     def drive_w(slope, speed):
