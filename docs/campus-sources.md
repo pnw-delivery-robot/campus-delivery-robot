@@ -19,6 +19,8 @@ Apache-2.0 repo. Every number in `worlds_src/` names its source. Updated 2026-12
 
 | Source | Why not |
 | --- | --- |
+| OSM trees, street lamps, benches, bins, bike racks, entrances, kerbs, barriers | None are mapped for the campus (Overpass query, 2026-12-02): these have to come from the survey or from tracing |
+| Mapillary street-level photos | The API needs an account token; no PNW coverage checked yet |
 | Concept3D map API (`api.concept3d.com`) | The page's key is PNW's; we only read the map like a visitor does |
 | PNW photos, virtual tour (pnw.edu/visit) | Copyrighted: fine to look at for floors, colours and entrances; never committed or used as textures |
 | Google Maps / Earth 3D | Terms forbid extracting geometry or imagery |
