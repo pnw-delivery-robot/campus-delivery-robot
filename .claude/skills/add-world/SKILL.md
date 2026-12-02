@@ -19,7 +19,7 @@ full-width step, 1:12 ramp, two LiDAR posts). Generated worlds are never edited 
 
 ## PNW Hammond campus (built 2026-12-01 from OpenStreetMap)
 
-`tools/gen_campus.py` builds `cart_gazebo/worlds/pnw_hammond.sdf` and the Nav2 route graph
+`tools/gen_campus.py` (see also the `campus-replica` skill and `docs/campus-sources.md`) builds `cart_gazebo/worlds/pnw_hammond.sdf` and the Nav2 route graph
 `cart_navigation/graphs/pnw_hammond.geojson` from `worlds_src/pnw_hammond_osm.json` (OSM extract, ODbL,
 local metres, origin at the SULB centroid) plus `worlds_src/pnw_hammond_extra.yaml` (things OSM lacks:
 Calumet Hall's footprint is a guess; delivery endpoints).
@@ -32,7 +32,9 @@ Calumet Hall's footprint is a guess; delivery endpoints).
   Edit `pnw_hammond_extra.yaml`, never the generated files. Re-extracting OSM changes graph ids:
   tell Andre first (his edge costs are keyed by id).
 - Test: `python tests/campus_route_drive.py` drives the route with pure pursuit on ground truth.
-- Still missing: pedestrians (actors), slopes and real curb cuts, street lights for night.
+- Ground is the 2023 IndianaMap aerial photo (`--ground photo`, default). People walk (`ped_N`, moved by
+  `cart_gazebo/scripts/pedestrians.py`). Still missing: slopes (DART heightmaps misbehave), real curb
+  cuts, street lights for night, facades.
 
 ## Lighting presets
 

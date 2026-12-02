@@ -23,6 +23,7 @@ skills were copied from public repos at a pinned commit, with their licence file
 | `perception-eval` | detector evaluation, datasets, privacy (blur) rules |
 | `dev-env-doctor` | an environment won't build or run on someone's machine |
 | `sim-robustness` | domain randomization batches, the turning test, the campus route drive |
+| `campus-replica` | making the Gazebo campus match the real PNW Hammond campus (sources, tracing, rules) |
 
 ## Vendored skills
 

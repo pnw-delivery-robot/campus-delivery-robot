@@ -67,7 +67,7 @@ def main() -> None:
     subprocess.run([sys.executable, str(ROOT / "tools/gen_model.py"), "--params", params,
                     "--out", str(tmp / "models/cart"), *extra], check=True, capture_output=True)
     subprocess.run([sys.executable, str(ROOT / "tools/gen_campus.py"), "--world", str(tmp / "world.sdf"),
-                    "--graph", str(tmp / "graph.geojson"), "--no-map", "--rtf", "0", "--clutter", str(a.clutter),
+                    "--graph", str(tmp / "graph.geojson"), "--no-map", "--ground-model-out", str(tmp / "models"), "--rtf", "0", "--clutter", str(a.clutter),
                     "--seed", str(a.seed), "--lighting", a.lighting, "--route-json", str(tmp / "route.json")],
                    check=True, capture_output=True)
     route = json.loads((tmp / "route.json").read_text())

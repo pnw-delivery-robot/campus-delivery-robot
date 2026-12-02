@@ -28,14 +28,15 @@ foreach(v ${CAMPUS_VARIANTS})
     COMMAND ${Python3_EXECUTABLE} ${REPO_ROOT}/tools/gen_campus.py --sensors --world ${out} --no-map
             --model ${wmodel} --lighting ${wlight} --clutter 60 --seed 1 --pedestrians 12
             --graph ${CAMPUS_DATA}/pnw_hammond.geojson --route-json ${CAMPUS_DATA}/route_sulb_calumet.json
-            --truth-json ${CAMPUS_DATA}/truth.json
+            --truth-json ${CAMPUS_DATA}/truth.json --ground-model-out ${CMAKE_CURRENT_BINARY_DIR}/models
     DEPENDS ${REPO_ROOT}/tools/gen_campus.py ${REPO_ROOT}/worlds_src/pnw_hammond_osm.json
-            ${REPO_ROOT}/worlds_src/pnw_hammond_extra.yaml
+            ${REPO_ROOT}/worlds_src/pnw_hammond_extra.yaml ${REPO_ROOT}/worlds_src/indiana/meta.json
+            ${REPO_ROOT}/worlds_src/indiana/campus_ortho_2023.jpg
     COMMENT "Generating campus world ${wname}")
   list(APPEND CAMPUS_OUTPUTS ${out})
 endforeach()
 add_custom_target(worlds ALL DEPENDS ${WORLD} ${CAMPUS_OUTPUTS})
-install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/worlds ${CMAKE_CURRENT_BINARY_DIR}/campus config plugins DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/worlds ${CMAKE_CURRENT_BINARY_DIR}/campus ${CMAKE_CURRENT_BINARY_DIR}/models config plugins DESTINATION share/${PROJECT_NAME})
 install(PROGRAMS scripts/pedestrians.py scripts/route_follower.py DESTINATION lib/${PROJECT_NAME})
 ament_environment_hooks(${CMAKE_CURRENT_SOURCE_DIR}/env-hooks/${PROJECT_NAME}.dsv.in)
 ament_package()

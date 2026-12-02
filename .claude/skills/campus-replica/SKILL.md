@@ -1,0 +1,37 @@
+---
+name: campus-replica
+description: Make the Gazebo PNW Hammond campus closer to the real one - find public sources (OpenStreetMap, IndianaMap aerial photos and lidar elevation, PNW maps and pages, open street-level photos), trace or measure buildings, walkways, doors and curbs, record every number's source, regenerate the world and check it with pictures. Use for any change to worlds_src/ or tools/gen_campus.py.
+---
+
+# Campus replica
+
+Inputs live in `worlds_src/`; `tools/gen_campus.py` builds worlds, the route graph, the map and the aerial
+ground model from them. Sources and their licences: `docs/campus-sources.md`. Keep that file current.
+
+## Rules
+
+1. **Every number gets a source** in `pnw_hammond_extra.yaml` (`source:` / comment): stated, measured,
+   traced from <image>, estimated from <data>, or default.
+2. **Only commit what the licence allows**: OSM (ODbL, attribution), Indiana GIO imagery and elevation (CC0),
+   our own photos (faces and plates blurred). PNW photos, the virtual tour and Google imagery are for looking
+   at and measuring only, never committed or used as textures.
+3. Don't call private APIs with someone else's key; read public pages like a visitor.
+4. Re-extracting OSM renumbers the route graph: tell Andre first (his edge costs use the ids).
+
+## Workflow
+
+1. Find the gap (compare `docs/img/pnw_hammond_map.png` with the aerial and with PNW's map).
+2. Measure: crop the aerial with a grid in campus metres (see how the log entries did it: pixel → local via
+   `worlds_src/indiana/meta.json`; x = (lon − lon0)·cos(lat0)·111320, y = (lat − lat0)·110574).
+3. Edit `worlds_src/pnw_hammond_extra.yaml` (buildings, building_info, extra_paths, endpoints).
+4. `python tools/gen_campus.py` (graph + map), `colcon build`, `python tools/campus_snapshot.py --world
+   install/cart_gazebo/share/cart_gazebo/worlds/pnw_hammond_whatif.sdf` and look at the pictures.
+5. `python tests/campus_route_drive.py --torque 2.26 --grip 0.5` still reaches Calumet Hall.
+6. Log entry + `docs/campus-sources.md`.
+
+## Indiana GIO services (CC0)
+
+`https://di-ingov.img.arcgis.com/arcgis/rest/services/DynamicWebMercator/<name>/ImageServer/exportImage`
+with `Indiana_Current_Imagery` (photo) or `Indiana_2016_2020_DEM` (elevation, feet, `format=bsq&pixelType=F32`).
+The server keeps pixels square in degrees: compute height = width × Δlat/Δlon or it widens the box.
+The workspace shell can't reach these hosts; the browser can.

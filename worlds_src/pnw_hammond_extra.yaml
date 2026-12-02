@@ -1,21 +1,56 @@
 # Hand-made additions to the OpenStreetMap extract (pnw_hammond_osm.json). Coordinates are metres in the
 # campus frame: x east, y north, origin at the centroid of the Student Union and Library (SULB).
-# Everything here is APPROXIMATE until the route survey (goal RG-R1) measures it.
+# Every entry says where it came from. "estimated" means derived, not measured; the route survey (RG-R1)
+# replaces estimates with measurements.
 
 buildings:
-  # Calumet Hall opened Aug 2026 and is not in OpenStreetMap yet (checked 2026-12-01). PNW says it is a
-  # 3-storey, ~42,000 sq ft hall at the NE corner of 173rd St and Woodmar Ave, just south of Lawshe Hall.
-  # Footprint guessed as 60 m x 22 m (about 1/3 of the floor area) between Lawshe and 173rd St.
+  # Calumet Hall opened Aug 2026 and is not in OpenStreetMap or the 2023 aerial photo.
+  # Footprint: U-shape opening north, traced from PNW's illustrated campus map (maps.pnw.edu, Calumet Hall
+  # entry) and scaled to the 2023 IndianaMap aerial using Woodmar Ave, 173rd St and the east parking lot
+  # as references. Accuracy about +/- 5 m. Area check: ~1,340 m2 x 3 floors ~ 42,000 sq ft (PNW: 3 floors,
+  # 42,000 sq ft, NE corner of 173rd St and Woodmar Ave, just south of Lawshe Hall).
   - name: Calumet Hall
     levels: 3
+    storey_height_m: 3.4
     approximate: true
-    pts: [[-148, -262], [-88, -262], [-88, -284], [-148, -284], [-148, -262]]
+    color: [0.62, 0.36, 0.28]
+    pts: [[-129, -318], [-82, -318], [-82, -282], [-92, -282], [-92, -294], [-120, -294], [-120, -282],
+          [-129, -282], [-129, -318]]
 
-# Delivery endpoints. "building" must match a building name; the generator snaps the door to the nearest
-# walkway node (replace with surveyed door positions later).
+  # Missing from OpenStreetMap (checked 2026-12-02), traced from the 2023 IndianaMap aerial (0.5 m pixels,
+  # +/- 1 m). The Gyte building has an open courtyard; the model is a solid block (roof only differs).
+  - name: Millard E. Gyte Science Building
+    levels: 2
+    level_source: "default, not verified (built 1951)"
+    color: [0.86, 0.84, 0.8]
+    pts: [[-129.6, 74], [-22, 74], [-22, 122], [-129.6, 122], [-129.6, 74]]
+  - name: Gyte Annex
+    levels: 2
+    level_source: "default, not verified"
+    pts: [[-22, 83], [-6, 83], [-6, 132], [-22, 132], [-22, 83]]
+
+# Floors and looks of OSM buildings. source: stated = published fact; estimated = published floor area /
+# OSM footprint (rounded); default = nothing found yet.
+building_info:
+  Student Union and Library: {levels: 3, source: "estimated: 155,000 sq ft / 5,300 m2 footprint = 2.7"}
+  Nils K. Nelson Bioscience Innovation Building: {levels: 3, extra_height_m: 4, color: [0.78, 0.8, 0.82],
+    source: "stated: 3 storeys + mechanical penthouse, silver aluminium composite panels (Structurepoint, Design & Build with Metal)"}
+  Classroom Office Building: {levels: 3, source: "stated: three-story, 100,000 sq ft (Purdue News 1998)"}
+  Edward D. Anderson Building: {levels: 3, color: [0.6, 0.35, 0.27], source: "stated: three-story brick structure (Wikipedia)"}
+  Donald S. Powers Computer Education Building: {levels: 2, source: "stated: two-story (Purdue News 1988)"}
+  C.H. Lawshe Hall: {levels: 3, source: "estimated: 54,000 sq ft / 2,040 m2 footprint = 2.5"}
+  Andrey A. Potter Laboratory Building: {levels: 3, source: "estimated: 30,000 sq ft / 1,060 m2 footprint = 2.6"}
+
+# Walkways OSM doesn't have (yet). Each is a polyline; ends within 3 m of an existing walkway join it.
+extra_paths:
+  - name: Calumet Hall courtyard walk
+    source: "PNW illustrated map shows walks from the north drive into the courtyard; position estimated"
+    pts: [[-105, -259], [-105, -270], [-105, -288]]
+
+# Delivery endpoints. door = where the cart stops (estimated until surveyed); it is snapped to the walkway graph.
 endpoints:
   SULB: {building: Student Union and Library}
-  Calumet Hall: {building: Calumet Hall}
+  Calumet Hall: {building: Calumet Hall, door: [-105, -288]}
 
 defaults:
   storey_height_m: 4.0

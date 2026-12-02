@@ -20,9 +20,10 @@ from gz.transport13 import Node
 
 ROOT = Path(__file__).resolve().parents[1]
 VIEWS = {  # name: (x y z roll pitch yaw, horizontal fov)
-    "campus_aerial": ("-10 140 140 0 0.85 -1.50", 1.2),      # high above the north quad, looking south
-    "campus_route": ("-95 25 22 0 0.55 -0.95", 1.1),        # over SULB's west side, down the route
-    "campus_walkway": ("-62 6 2.2 0 0.12 -2.35", 1.2),      # eye level behind the cart at the start
+    "campus_aerial": ("-40 200 160 0 0.75 -1.57", 1.2),      # high north of campus, looking south
+    "campus_route": ("-30 40 45 0 0.6 -2.0", 1.1),          # above SULB, looking down the route to Calumet Hall
+    "campus_calumet": ("-60 -235 18 0 0.45 -2.2", 1.1),      # the north drive, looking at Calumet Hall's courtyard
+    "campus_walkway": ("-68 4 2.0 0 0.08 -1.65", 1.2),       # eye level near the start of the route
 }
 
 

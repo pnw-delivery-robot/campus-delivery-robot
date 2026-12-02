@@ -9,10 +9,10 @@ _Rewritten to be true right now. Last update: 2026-12-01 by Claude (Opus), with 
 | params → Gazebo model | working (CAD meshes as visuals, boxes as collisions) |
 | Rocker-bogie differential in sim | verified (spike 2026-12-01) |
 | Sensors in sim | in progress: IMU, LiDAR, colour camera, 2 × TF-Luna work; LiDAR/ToF/OAK-D size from datasheets; depth, ultrasonics, IMU noise not yet |
-| Worlds | in progress: test track; PNW Hammond campus from OpenStreetMap with 12 walking people, day/dusk/night (Calumet Hall guessed) |
+| Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + published building facts, 12 walking people, day/dusk/night; flat (no slopes), plain facades, Calumet Hall traced ±5 m |
 | ROS 2 launch + bridge | working |
 | CAD (build123d) | working, concept v0: STEP, renders, sim meshes, automatic checks |
-| Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (277 nodes, 662 edges), unsurveyed |
+| Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (279 nodes, 666 edges, SULB → Calumet Hall 364 m), unsurveyed |
 | Perception | in progress: MVP runs in sim (LiDAR tracks, ToF curbs, camera overlay, safety monitor); no camera detector, no depth, not on hardware |
 | Evaluation harness | in progress: live-sim scoring vs ground truth (people, curbs); no rosbag input, no baselines |
 | Repo / CI | in progress: 5 public repos pushed (pnw-delivery-robot), wiki 9 pages, 14 research-goal issues seeded; CI green on GitHub (params, gitleaks, CAD checks, ROS smoke + drive test; run 46778703229); branch protection not set |

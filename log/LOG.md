@@ -1,5 +1,18 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (campus replica) · Claude with Jih · feat/perception-mvp · no issue
+Goal: make the Gazebo campus a closer copy of the real PNW Hammond campus, from public sources.
+Did: Indiana GIO 2023 aerial photo (CC0) as the ground texture (0.5 m campus, 0.15 m route strip), 1 m lidar
+DEM saved; Calumet Hall re-placed and re-shaped (U, 3 floors) from PNW's illustrated map scaled to the photo
+(it had been ~30 m off); Gyte Science Building + annex traced from the photo (missing in OSM); floors and
+colours for 7 buildings from published facts; courtyard walk and door point for Calumet Hall; street furniture
+kept out of buildings; map drawn over the photo; `docs/campus-sources.md`; skill `campus-replica`.
+Evidence: `docs/img/pnw_hammond_map.png`, `docs/img/campus_aerial.png`, `campus_calumet.png`, `campus_walkway.png`.
+Problems found: DART heightmap collisions are wrong (boxes slide, heights off by metres), so the world stays
+flat. The route graph changed (279 nodes, 666 edges; SULB -> Calumet Hall now 364 m): tell Andre.
+The Concept3D API call was blocked as unauthorized; the map was read through its normal UI instead.
+Didn't finish: facades, trees, entrances, curb cuts, slopes.
+
 ## 2026-12-02 (perception) · Claude with Jih · feat/perception-mvp · no issue
 Goal: campus in Gazebo with ROS 2 running, and an MVP of the perception side.
 Did: people in the campus world (`ped_N` models moved by `cart_gazebo/scripts/pedestrians.py`, ground truth
