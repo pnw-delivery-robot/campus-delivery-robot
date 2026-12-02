@@ -113,6 +113,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=None)
     ap.add_argument("--kinds", default=None, help="comma-separated subset of kinds")
+    ap.add_argument("--side", type=float, default=SIDE, help="how far to the side the second pass goes by (m)")
+    ap.add_argument("--lidar3d", default="auto", help="false = run perception without the forward 3D LiDAR (the cart of D-015)")
     a = ap.parse_args()
     kinds = a.kinds.split(",") if a.kinds else list(cf.CATALOGUE)
     cart = yaml.safe_load((ROOT / "params/cart.yaml").read_text())
@@ -126,7 +128,8 @@ def main():
     log = open(tmp / "launch.log", "w")
     procs = [subprocess.Popen(["ros2", "launch", "cart_bringup", "sim.launch.py", f"world:={tmp / 'furniture.sdf'}", "gui:=false"],
                               env=env, stdout=log, stderr=subprocess.STDOUT, preexec_fn=os.setsid),
-             subprocess.Popen(["ros2", "launch", "cart_perception", "perception.launch.py"],
+             subprocess.Popen(["ros2", "launch", "cart_perception", "perception.launch.py"]
+                              + ([] if a.lidar3d == "auto" else [f"lidar3d:={a.lidar3d}"]),
                               env=env, stdout=log, stderr=subprocess.STDOUT, preexec_fn=os.setsid)]
     rclpy.init()
     n, gz = Probe(), GzNode()
@@ -149,7 +152,7 @@ def main():
         for i, k in enumerate(kinds):
             ox, oy, r = AHEAD, LANE * i, cf.CATALOGUE[k]["radius"]
             row = {"kind": k, "scan_plane_m": plane, "what_the_plane_meets": cf.crossing(k, plane)}
-            for mode, y0 in (("in_the_way", oy), ("beside", oy - SIDE)):
+            for mode, y0 in (("in_the_way", oy), ("beside", oy - a.side)):
                 req = Pose()
                 req.name = "cart"
                 req.position.x, req.position.y, req.position.z = 0.0, y0, 0.02
@@ -159,23 +162,35 @@ def main():
                 go = Twist()
                 go.linear.x = SPEED
                 first, reasons, x_max, t0, drop_seen = None, set(), 0.0, n.t, False
+                by, seen3d, seen2d = set(), None, None
                 limit = 11.0 if mode == "in_the_way" else 13.0
                 while n.t - t0 < limit:
                     spin_sim(0.1, go)
                     x_max = max(x_max, n.x)
                     reasons.add(n.safety.split(" ")[0])
                     drop_seen |= n.drop
+                    f = dict(kv.split("=", 1) for kv in n.safety.split(" ")[1:] if "=" in kv)
+                    if n.safety.split(" ")[0] in ("slow", "obstacle") and f.get("by", "-") != "-":
+                        by.add(f["by"])
+                    gap_now = round(ox + near_face(k, half_w) - (n.x + front), 2)
+                    if seen3d is None and f.get("clear3d_m", "none") not in ("none", "inf"):
+                        seen3d = gap_now          # how far the item was when the 3D clearance first became finite
+                    if seen2d is None and f.get("clear_m", "inf") != "inf":
+                        seen2d = gap_now
                     if first is None and any(math.hypot(dx - ox, dy - oy) <= r + 0.5 for dx, dy in n.dets):
                         first = round(math.hypot(ox - n.x, oy - n.y), 2)
                     if mode == "beside" and n.x > ox + 1.5:
                         break
                 res = {"reported_as_obstacle": first is not None, "first_reported_at_m": first, "safety_states": sorted(reasons),
-                       "last_safety_message": n.safety, "cart_reached_x_m": round(x_max, 2)}
+                       "last_safety_message": n.safety, "cart_reached_x_m": round(x_max, 2),
+                       "slowed_or_stopped_by": sorted(by), "in_3d_clearance_from_m": seen3d, "in_2d_corridor_from_m": seen2d}
                 if mode == "in_the_way":
                     gap = ox + near_face(k, half_w) - (x_max + front)      # front of the tyres to the first solid part
-                    lidar = "slow" in reasons or "clear_m=inf" not in n.safety
+                    lidar = bool(by) or "slow" in reasons or "clear_m=inf" not in n.safety
                     res.update(gap_to_item_m=round(gap, 2), curb_sensors_fired=bool(drop_seen),
                                outcome=("drove into or under it" if gap <= 0.03 else
+                                        "stopped by the 3D LiDAR" if lidar and by == {"3d"} else
+                                        "stopped by both LiDARs" if lidar and by == {"2d", "3d"} else
                                         "stopped by the LiDAR" if lidar else
                                         "stopped by the curb sensors" if drop_seen else "stopped, cause not logged"))
                 row[mode] = res
@@ -194,9 +209,9 @@ def main():
                 os.killpg(os.getpgid(p.pid), signal.SIGKILL)
             except ProcessLookupError:
                 pass
-    res = {"note": "simulation only", "speed_mps": SPEED, "kinds": rows,
+    res = {"note": "simulation only", "speed_mps": SPEED, "passing_beside_at_m": a.side, "kinds": rows,
            "summary": {o: [r["kind"] for r in rows if r["in_the_way"]["outcome"] == o]
-                       for o in ("stopped by the LiDAR", "stopped by the curb sensors", "stopped, cause not logged",
+                       for o in ("stopped by the LiDAR", "stopped by both LiDARs", "stopped by the 3D LiDAR", "stopped by the curb sensors", "stopped, cause not logged",
                                  "drove into or under it")}}
     res["summary"]["not_reported_beside"] = [r["kind"] for r in rows if not r["beside"]["reported_as_obstacle"]]
     if a.out:

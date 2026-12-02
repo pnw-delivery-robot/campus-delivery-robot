@@ -1,0 +1,552 @@
+{
+ "note": "geometry on paper; masses mostly typical",
+ "lidar_heights": [
+  {
+   "height_m": 0.2,
+   "sees_itself": true,
+   "under_the_top_rails": true,
+   "furniture_kinds_crossed": 13,
+   "missed": [
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": true,
+   "ground_met_on_a_1in12_ramp_at_m": 2.4,
+   "best": false
+  },
+  {
+   "height_m": 0.22,
+   "sees_itself": true,
+   "under_the_top_rails": true,
+   "furniture_kinds_crossed": 13,
+   "missed": [
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": true,
+   "ground_met_on_a_1in12_ramp_at_m": 2.6,
+   "best": false
+  },
+  {
+   "height_m": 0.24,
+   "sees_itself": true,
+   "under_the_top_rails": true,
+   "furniture_kinds_crossed": 13,
+   "missed": [
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": true,
+   "ground_met_on_a_1in12_ramp_at_m": 2.9,
+   "best": false
+  },
+  {
+   "height_m": 0.26,
+   "sees_itself": true,
+   "under_the_top_rails": true,
+   "furniture_kinds_crossed": 13,
+   "missed": [
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": true,
+   "ground_met_on_a_1in12_ramp_at_m": 3.1,
+   "best": false
+  },
+  {
+   "height_m": 0.28,
+   "sees_itself": true,
+   "under_the_top_rails": true,
+   "furniture_kinds_crossed": 13,
+   "missed": [
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": true,
+   "ground_met_on_a_1in12_ramp_at_m": 3.4,
+   "best": false
+  },
+  {
+   "height_m": 0.3,
+   "sees_itself": false,
+   "under_the_top_rails": true,
+   "furniture_kinds_crossed": 13,
+   "missed": [
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": true,
+   "ground_met_on_a_1in12_ramp_at_m": 3.6,
+   "best": true
+  },
+  {
+   "height_m": 0.32,
+   "sees_itself": false,
+   "under_the_top_rails": true,
+   "furniture_kinds_crossed": 13,
+   "missed": [
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": true,
+   "ground_met_on_a_1in12_ramp_at_m": 3.8,
+   "best": false
+  },
+  {
+   "height_m": 0.34,
+   "sees_itself": false,
+   "under_the_top_rails": true,
+   "furniture_kinds_crossed": 13,
+   "missed": [
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": true,
+   "ground_met_on_a_1in12_ramp_at_m": 4.1,
+   "best": false
+  },
+  {
+   "height_m": 0.36,
+   "sees_itself": false,
+   "under_the_top_rails": false,
+   "furniture_kinds_crossed": 13,
+   "missed": [
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": true,
+   "ground_met_on_a_1in12_ramp_at_m": 4.3,
+   "best": false
+  },
+  {
+   "height_m": 0.38,
+   "sees_itself": false,
+   "under_the_top_rails": false,
+   "furniture_kinds_crossed": 13,
+   "missed": [
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": true,
+   "ground_met_on_a_1in12_ramp_at_m": 4.6,
+   "best": false
+  },
+  {
+   "height_m": 0.4,
+   "sees_itself": false,
+   "under_the_top_rails": false,
+   "furniture_kinds_crossed": 13,
+   "missed": [
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": true,
+   "ground_met_on_a_1in12_ramp_at_m": 4.8,
+   "best": false
+  },
+  {
+   "height_m": 0.42,
+   "sees_itself": false,
+   "under_the_top_rails": false,
+   "furniture_kinds_crossed": 13,
+   "missed": [
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": true,
+   "ground_met_on_a_1in12_ramp_at_m": 5.0,
+   "best": false
+  },
+  {
+   "height_m": 0.44,
+   "sees_itself": false,
+   "under_the_top_rails": false,
+   "furniture_kinds_crossed": 13,
+   "missed": [
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": true,
+   "ground_met_on_a_1in12_ramp_at_m": 5.3,
+   "best": false
+  },
+  {
+   "height_m": 0.46,
+   "sees_itself": false,
+   "under_the_top_rails": false,
+   "furniture_kinds_crossed": 13,
+   "missed": [
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": false,
+   "ground_met_on_a_1in12_ramp_at_m": 5.5,
+   "best": false
+  },
+  {
+   "height_m": 0.48,
+   "sees_itself": false,
+   "under_the_top_rails": false,
+   "furniture_kinds_crossed": 12,
+   "missed": [
+    "cone",
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": false,
+   "ground_met_on_a_1in12_ramp_at_m": 5.8,
+   "best": false
+  },
+  {
+   "height_m": 0.5,
+   "sees_itself": false,
+   "under_the_top_rails": false,
+   "furniture_kinds_crossed": 12,
+   "missed": [
+    "cone",
+    "wheel_stop"
+   ],
+   "only_thin_parts": [
+    "bike_rack",
+    "scooter"
+   ],
+   "sees_shins": false,
+   "ground_met_on_a_1in12_ramp_at_m": 6.0,
+   "best": false
+  }
+ ],
+ "fixed_masses_kg_x_z": {
+  "frame extrusion, 5.8 m": [
+   2.9,
+   -0.17,
+   0.285
+  ],
+  "brackets and fasteners": [
+   0.8,
+   -0.17,
+   0.285
+  ],
+  "deck plate": [
+   1.9,
+   -0.17,
+   0.207
+  ],
+  "2 gearmotors": [
+   0.9,
+   0.0,
+   0.1
+  ],
+  "bucket": [
+   1.0,
+   -0.25,
+   0.51
+  ],
+  "mast, antenna, E-stop": [
+   0.57,
+   -0.46,
+   0.62
+  ],
+  "LiDAR, camera, curb sensors, IMU, lights": [
+   0.45,
+   0.07,
+   0.33
+  ],
+  "wiring": [
+   0.8,
+   -0.2,
+   0.23
+  ],
+  "electronics box": [
+   0.3,
+   -0.33,
+   0.25
+  ],
+  "3D LiDAR, its post and bracket": [
+   0.49,
+   -0.02,
+   0.7
+  ],
+  "USB-Ethernet adapter": [
+   0.03,
+   0.05,
+   0.23
+  ]
+ },
+ "deck_layouts_that_fit": 80,
+ "best": {
+  "battery_x_mm": -80,
+  "battery_turned": false,
+  "pi": "front shelf, left of the LiDAR",
+  "box": "jetson left, RoboClaw right",
+  "layout": {
+   "battery_20ah": {
+    "at": [
+     -80,
+     0,
+     249.5
+    ]
+   },
+   "pi5": {
+    "at": [
+     50,
+     110,
+     223.0
+    ]
+   },
+   "jetson": {
+    "at": [
+     -270,
+     85,
+     225.4
+    ]
+   },
+   "roboclaw": {
+    "at": [
+     -270,
+     -60,
+     216.5
+    ]
+   },
+   "fuse_disconnect": {
+    "at": [
+     -390,
+     -100,
+     228.0
+    ]
+   },
+   "estop_contactor": {
+    "at": [
+     -390,
+     -20,
+     235.5
+    ]
+   },
+   "dcdc": {
+    "at": [
+     -390,
+     60,
+     220.5
+    ]
+   },
+   "dcdc_5v": {
+    "part": "dcdc",
+    "at": [
+     -390,
+     125,
+     220.5
+    ]
+   }
+  },
+  "body_mass_kg": 13.48,
+  "body_com_m": [
+   -0.162,
+   0.0,
+   0.295
+  ],
+  "cart_mass_kg": 16.88,
+  "drive_wheel_share": 0.62,
+  "tip_loaded_down_ramp_mps2": 4.92,
+  "cable_total_m": 6.15,
+  "score": -0.112
+ },
+ "next_best": [
+  {
+   "battery_x_mm": -80,
+   "battery_turned": true,
+   "pi": "front shelf, left of the LiDAR",
+   "box": "jetson left, RoboClaw right",
+   "body_mass_kg": 13.48,
+   "body_com_m": [
+    -0.162,
+    0.0,
+    0.295
+   ],
+   "cart_mass_kg": 16.88,
+   "drive_wheel_share": 0.62,
+   "tip_loaded_down_ramp_mps2": 4.92,
+   "cable_total_m": 6.15,
+   "score": -0.112
+  },
+  {
+   "battery_x_mm": -80,
+   "battery_turned": false,
+   "pi": "front shelf, right of the LiDAR",
+   "box": "jetson right, RoboClaw left",
+   "body_mass_kg": 13.48,
+   "body_com_m": [
+    -0.162,
+    0.0,
+    0.295
+   ],
+   "cart_mass_kg": 16.88,
+   "drive_wheel_share": 0.62,
+   "tip_loaded_down_ramp_mps2": 4.92,
+   "cable_total_m": 6.2,
+   "score": -0.115
+  },
+  {
+   "battery_x_mm": -80,
+   "battery_turned": true,
+   "pi": "front shelf, right of the LiDAR",
+   "box": "jetson right, RoboClaw left",
+   "body_mass_kg": 13.48,
+   "body_com_m": [
+    -0.162,
+    0.0,
+    0.295
+   ],
+   "cart_mass_kg": 16.88,
+   "drive_wheel_share": 0.62,
+   "tip_loaded_down_ramp_mps2": 4.92,
+   "cable_total_m": 6.2,
+   "score": -0.115
+  },
+  {
+   "battery_x_mm": -80,
+   "battery_turned": false,
+   "pi": "front shelf, right of the LiDAR",
+   "box": "jetson left, RoboClaw right",
+   "body_mass_kg": 13.48,
+   "body_com_m": [
+    -0.162,
+    0.0,
+    0.295
+   ],
+   "cart_mass_kg": 16.88,
+   "drive_wheel_share": 0.62,
+   "tip_loaded_down_ramp_mps2": 4.92,
+   "cable_total_m": 6.22,
+   "score": -0.116
+  },
+  {
+   "battery_x_mm": -80,
+   "battery_turned": true,
+   "pi": "front shelf, right of the LiDAR",
+   "box": "jetson left, RoboClaw right",
+   "body_mass_kg": 13.48,
+   "body_com_m": [
+    -0.162,
+    0.0,
+    0.295
+   ],
+   "cart_mass_kg": 16.88,
+   "drive_wheel_share": 0.62,
+   "tip_loaded_down_ramp_mps2": 4.92,
+   "cable_total_m": 6.22,
+   "score": -0.116
+  },
+  {
+   "battery_x_mm": -80,
+   "battery_turned": false,
+   "pi": "front shelf, left of the LiDAR",
+   "box": "jetson right, RoboClaw left",
+   "body_mass_kg": 13.48,
+   "body_com_m": [
+    -0.162,
+    0.0,
+    0.295
+   ],
+   "cart_mass_kg": 16.88,
+   "drive_wheel_share": 0.62,
+   "tip_loaded_down_ramp_mps2": 4.92,
+   "cable_total_m": 6.27,
+   "score": -0.118
+  },
+  {
+   "battery_x_mm": -80,
+   "battery_turned": true,
+   "pi": "front shelf, left of the LiDAR",
+   "box": "jetson right, RoboClaw left",
+   "body_mass_kg": 13.48,
+   "body_com_m": [
+    -0.162,
+    0.0,
+    0.295
+   ],
+   "cart_mass_kg": 16.88,
+   "drive_wheel_share": 0.62,
+   "tip_loaded_down_ramp_mps2": 4.92,
+   "cable_total_m": 6.27,
+   "score": -0.118
+  },
+  {
+   "battery_x_mm": -70,
+   "battery_turned": false,
+   "pi": "front shelf, left of the LiDAR",
+   "box": "jetson left, RoboClaw right",
+   "body_mass_kg": 13.48,
+   "body_com_m": [
+    -0.161,
+    0.0,
+    0.295
+   ],
+   "cart_mass_kg": 16.88,
+   "drive_wheel_share": 0.621,
+   "tip_loaded_down_ramp_mps2": 4.9,
+   "cable_total_m": 6.16,
+   "score": -0.122
+  },
+  {
+   "battery_x_mm": -70,
+   "battery_turned": true,
+   "pi": "front shelf, left of the LiDAR",
+   "box": "jetson left, RoboClaw right",
+   "body_mass_kg": 13.48,
+   "body_com_m": [
+    -0.161,
+    0.0,
+    0.295
+   ],
+   "cart_mass_kg": 16.88,
+   "drive_wheel_share": 0.621,
+   "tip_loaded_down_ramp_mps2": 4.9,
+   "cable_total_m": 6.16,
+   "score": -0.122
+  }
+ ]
+}

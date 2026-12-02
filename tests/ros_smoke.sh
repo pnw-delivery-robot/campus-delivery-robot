@@ -5,9 +5,10 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=${OUT:-/tmp/ros_smoke}; mkdir -p "$OUT"
 export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-42} GZ_PARTITION=smoke$$
-ros2 launch cart_bringup sim.launch.py > "$OUT/launch.log" 2>&1 &
+setsid ros2 launch cart_bringup sim.launch.py > "$OUT/launch.log" 2>&1 &
 LAUNCH=$!
-cleanup(){ kill -INT $LAUNCH 2>/dev/null; sleep 3; pkill -f "gz sim" 2>/dev/null; pkill -f parameter_bridge 2>/dev/null; true; }
+# stop only what this script started (its own process group): other simulations may be running on the machine
+cleanup(){ kill -INT -- -$LAUNCH 2>/dev/null; sleep 3; kill -KILL -- -$LAUNCH 2>/dev/null; true; }
 trap cleanup EXIT
 sleep "${SMOKE_WAIT:-15}"   # CI runners start Gazebo slower
 python3 "$HERE/ros_drive_check.py"

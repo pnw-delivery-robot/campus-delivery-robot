@@ -1,0 +1,592 @@
+{
+ "note": "simulation only",
+ "speed_mps": 0.6,
+ "kinds": [
+  {
+   "kind": "bench",
+   "scan_plane_m": 0.3,
+   "what_the_plane_meets": {
+    "parts_crossed": 2,
+    "widest_m": 0.4,
+    "narrowest_m": 0.4
+   },
+   "in_the_way": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 5.28,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=inf clear3d_m=1.29 by=3d stop_m=1.00 scale=0.14 stops=1",
+    "cart_reached_x_m": 4.31,
+    "slowed_or_stopped_by": [
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 5.64,
+    "in_2d_corridor_from_m": null,
+    "gap_to_item_m": 1.33,
+    "curb_sensors_fired": false,
+    "outcome": "stopped by the 3D LiDAR"
+   },
+   "beside": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.14,
+    "safety_states": [
+     "clear"
+    ],
+    "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.00 scale=1.00 stops=1",
+    "cart_reached_x_m": 7.54,
+    "slowed_or_stopped_by": [],
+    "in_3d_clearance_from_m": null,
+    "in_2d_corridor_from_m": null
+   }
+  },
+  {
+   "kind": "picnic_table",
+   "scan_plane_m": 0.3,
+   "what_the_plane_meets": {
+    "parts_crossed": 4,
+    "widest_m": 0.08,
+    "narrowest_m": 0.08
+   },
+   "in_the_way": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.0,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=inf clear3d_m=1.20 by=3d stop_m=1.00 scale=0.10 stops=1",
+    "cart_reached_x_m": 3.85,
+    "slowed_or_stopped_by": [
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 5.12,
+    "in_2d_corridor_from_m": null,
+    "gap_to_item_m": 1.27,
+    "curb_sensors_fired": false,
+    "outcome": "stopped by the 3D LiDAR"
+   },
+   "beside": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.14,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=inf clear3d_m=1.12 by=3d stop_m=1.00 scale=0.06 stops=1",
+    "cart_reached_x_m": 4.02,
+    "slowed_or_stopped_by": [
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 2.6,
+    "in_2d_corridor_from_m": null
+   }
+  },
+  {
+   "kind": "bin",
+   "scan_plane_m": 0.3,
+   "what_the_plane_meets": {
+    "parts_crossed": 1,
+    "widest_m": 0.6,
+    "narrowest_m": 0.6
+   },
+   "in_the_way": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.0,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=1.33 clear3d_m=1.29 by=3d stop_m=1.00 scale=0.14 stops=1",
+    "cart_reached_x_m": 4.23,
+    "slowed_or_stopped_by": [
+     "2d",
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 5.57,
+    "in_2d_corridor_from_m": 5.57,
+    "gap_to_item_m": 1.34,
+    "curb_sensors_fired": false,
+    "outcome": "stopped by both LiDARs"
+   },
+   "beside": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.14,
+    "safety_states": [
+     "clear"
+    ],
+    "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.00 scale=1.00 stops=1",
+    "cart_reached_x_m": 7.5,
+    "slowed_or_stopped_by": [],
+    "in_3d_clearance_from_m": null,
+    "in_2d_corridor_from_m": null
+   }
+  },
+  {
+   "kind": "recycling_station",
+   "scan_plane_m": 0.3,
+   "what_the_plane_meets": {
+    "parts_crossed": 1,
+    "widest_m": 1.2,
+    "narrowest_m": 1.2
+   },
+   "in_the_way": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.0,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=1.34 clear3d_m=1.30 by=3d stop_m=1.00 scale=0.15 stops=1",
+    "cart_reached_x_m": 4.27,
+    "slowed_or_stopped_by": [
+     "2d",
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 5.62,
+    "in_2d_corridor_from_m": 5.62,
+    "gap_to_item_m": 1.35,
+    "curb_sensors_fired": false,
+    "outcome": "stopped by both LiDARs"
+   },
+   "beside": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.14,
+    "safety_states": [
+     "clear"
+    ],
+    "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.00 scale=1.00 stops=1",
+    "cart_reached_x_m": 7.55,
+    "slowed_or_stopped_by": [],
+    "in_3d_clearance_from_m": null,
+    "in_2d_corridor_from_m": null
+   }
+  },
+  {
+   "kind": "lamp_post",
+   "scan_plane_m": 0.3,
+   "what_the_plane_meets": {
+    "parts_crossed": 2,
+    "widest_m": 0.3,
+    "narrowest_m": 0.16
+   },
+   "in_the_way": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 5.99,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=1.35 clear3d_m=1.30 by=3d stop_m=1.00 scale=0.15 stops=1",
+    "cart_reached_x_m": 4.37,
+    "slowed_or_stopped_by": [
+     "2d",
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 5.71,
+    "in_2d_corridor_from_m": 5.71,
+    "gap_to_item_m": 1.35,
+    "curb_sensors_fired": false,
+    "outcome": "stopped by both LiDARs"
+   },
+   "beside": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.13,
+    "safety_states": [
+     "clear"
+    ],
+    "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.00 scale=1.00 stops=1",
+    "cart_reached_x_m": 7.51,
+    "slowed_or_stopped_by": [],
+    "in_3d_clearance_from_m": null,
+    "in_2d_corridor_from_m": null
+   }
+  },
+  {
+   "kind": "bollard",
+   "scan_plane_m": 0.3,
+   "what_the_plane_meets": {
+    "parts_crossed": 1,
+    "widest_m": 0.16,
+    "narrowest_m": 0.16
+   },
+   "in_the_way": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.0,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=1.37 clear3d_m=1.30 by=3d stop_m=1.00 scale=0.15 stops=1",
+    "cart_reached_x_m": 4.42,
+    "slowed_or_stopped_by": [
+     "2d",
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 5.79,
+    "in_2d_corridor_from_m": 5.79,
+    "gap_to_item_m": 1.37,
+    "curb_sensors_fired": false,
+    "outcome": "stopped by both LiDARs"
+   },
+   "beside": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.14,
+    "safety_states": [
+     "clear"
+    ],
+    "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.00 scale=1.00 stops=1",
+    "cart_reached_x_m": 7.56,
+    "slowed_or_stopped_by": [],
+    "in_3d_clearance_from_m": null,
+    "in_2d_corridor_from_m": null
+   }
+  },
+  {
+   "kind": "bike_rack",
+   "scan_plane_m": 0.3,
+   "what_the_plane_meets": {
+    "parts_crossed": 6,
+    "widest_m": 0.05,
+    "narrowest_m": 0.05
+   },
+   "in_the_way": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 5.4,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=1.27 clear3d_m=1.20 by=3d stop_m=1.00 scale=0.10 stops=1",
+    "cart_reached_x_m": 3.77,
+    "slowed_or_stopped_by": [
+     "2d",
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 5.04,
+    "in_2d_corridor_from_m": 5.04,
+    "gap_to_item_m": 1.27,
+    "curb_sensors_fired": false,
+    "outcome": "stopped by both LiDARs"
+   },
+   "beside": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.02,
+    "safety_states": [
+     "clear"
+    ],
+    "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.00 scale=1.00 stops=1",
+    "cart_reached_x_m": 7.56,
+    "slowed_or_stopped_by": [],
+    "in_3d_clearance_from_m": null,
+    "in_2d_corridor_from_m": null
+   }
+  },
+  {
+   "kind": "bicycle",
+   "scan_plane_m": 0.3,
+   "what_the_plane_meets": {
+    "parts_crossed": 2,
+    "widest_m": 0.66,
+    "narrowest_m": 0.66
+   },
+   "in_the_way": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.0,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=1.37 clear3d_m=1.30 by=3d stop_m=1.00 scale=0.15 stops=1",
+    "cart_reached_x_m": 4.46,
+    "slowed_or_stopped_by": [
+     "2d",
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 5.85,
+    "in_2d_corridor_from_m": 5.85,
+    "gap_to_item_m": 1.39,
+    "curb_sensors_fired": false,
+    "outcome": "stopped by both LiDARs"
+   },
+   "beside": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.14,
+    "safety_states": [
+     "clear"
+    ],
+    "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.00 scale=1.00 stops=1",
+    "cart_reached_x_m": 7.56,
+    "slowed_or_stopped_by": [],
+    "in_3d_clearance_from_m": null,
+    "in_2d_corridor_from_m": null
+   }
+  },
+  {
+   "kind": "scooter",
+   "scan_plane_m": 0.3,
+   "what_the_plane_meets": {
+    "parts_crossed": 1,
+    "widest_m": 0.04,
+    "narrowest_m": 0.04
+   },
+   "in_the_way": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 3.53,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=inf clear3d_m=1.30 by=3d stop_m=1.00 scale=0.15 stops=1",
+    "cart_reached_x_m": 4.44,
+    "slowed_or_stopped_by": [
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 5.81,
+    "in_2d_corridor_from_m": 3.15,
+    "gap_to_item_m": 1.37,
+    "curb_sensors_fired": false,
+    "outcome": "stopped by the 3D LiDAR"
+   },
+   "beside": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 5.67,
+    "safety_states": [
+     "clear"
+    ],
+    "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.01 scale=1.00 stops=1",
+    "cart_reached_x_m": 7.51,
+    "slowed_or_stopped_by": [],
+    "in_3d_clearance_from_m": null,
+    "in_2d_corridor_from_m": null
+   }
+  },
+  {
+   "kind": "hydrant",
+   "scan_plane_m": 0.3,
+   "what_the_plane_meets": {
+    "parts_crossed": 1,
+    "widest_m": 0.24,
+    "narrowest_m": 0.24
+   },
+   "in_the_way": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.0,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=1.37 clear3d_m=1.30 by=3d stop_m=1.00 scale=0.15 stops=1",
+    "cart_reached_x_m": 4.38,
+    "slowed_or_stopped_by": [
+     "2d",
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 5.75,
+    "in_2d_corridor_from_m": 5.75,
+    "gap_to_item_m": 1.37,
+    "curb_sensors_fired": false,
+    "outcome": "stopped by both LiDARs"
+   },
+   "beside": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.14,
+    "safety_states": [
+     "clear"
+    ],
+    "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.01 scale=1.00 stops=1",
+    "cart_reached_x_m": 7.56,
+    "slowed_or_stopped_by": [],
+    "in_3d_clearance_from_m": null,
+    "in_2d_corridor_from_m": null
+   }
+  },
+  {
+   "kind": "planter",
+   "scan_plane_m": 0.3,
+   "what_the_plane_meets": {
+    "parts_crossed": 1,
+    "widest_m": 1.0,
+    "narrowest_m": 1.0
+   },
+   "in_the_way": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.0,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=1.30 clear3d_m=1.20 by=3d stop_m=1.00 scale=0.10 stops=1",
+    "cart_reached_x_m": 4.05,
+    "slowed_or_stopped_by": [
+     "2d",
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 5.37,
+    "in_2d_corridor_from_m": 5.37,
+    "gap_to_item_m": 1.32,
+    "curb_sensors_fired": false,
+    "outcome": "stopped by both LiDARs"
+   },
+   "beside": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.14,
+    "safety_states": [
+     "clear"
+    ],
+    "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.01 scale=1.00 stops=1",
+    "cart_reached_x_m": 7.51,
+    "slowed_or_stopped_by": [],
+    "in_3d_clearance_from_m": null,
+    "in_2d_corridor_from_m": null
+   }
+  },
+  {
+   "kind": "a_frame_sign",
+   "scan_plane_m": 0.3,
+   "what_the_plane_meets": {
+    "parts_crossed": 1,
+    "widest_m": 0.6,
+    "narrowest_m": 0.6
+   },
+   "in_the_way": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.0,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=1.37 clear3d_m=1.30 by=3d stop_m=1.00 scale=0.15 stops=1",
+    "cart_reached_x_m": 4.45,
+    "slowed_or_stopped_by": [
+     "2d",
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 5.84,
+    "in_2d_corridor_from_m": 5.84,
+    "gap_to_item_m": 1.39,
+    "curb_sensors_fired": false,
+    "outcome": "stopped by both LiDARs"
+   },
+   "beside": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.14,
+    "safety_states": [
+     "clear"
+    ],
+    "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.01 scale=1.00 stops=1",
+    "cart_reached_x_m": 7.56,
+    "slowed_or_stopped_by": [],
+    "in_3d_clearance_from_m": null,
+    "in_2d_corridor_from_m": null
+   }
+  },
+  {
+   "kind": "cone",
+   "scan_plane_m": 0.3,
+   "what_the_plane_meets": {
+    "parts_crossed": 1,
+    "widest_m": 0.14,
+    "narrowest_m": 0.14
+   },
+   "in_the_way": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.0,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=1.35 clear3d_m=1.30 by=3d stop_m=1.00 scale=0.15 stops=1",
+    "cart_reached_x_m": 4.43,
+    "slowed_or_stopped_by": [
+     "2d",
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 5.73,
+    "in_2d_corridor_from_m": 5.73,
+    "gap_to_item_m": 1.3,
+    "curb_sensors_fired": false,
+    "outcome": "stopped by both LiDARs"
+   },
+   "beside": {
+    "reported_as_obstacle": true,
+    "first_reported_at_m": 6.13,
+    "safety_states": [
+     "clear"
+    ],
+    "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.01 scale=1.00 stops=1",
+    "cart_reached_x_m": 7.51,
+    "slowed_or_stopped_by": [],
+    "in_3d_clearance_from_m": null,
+    "in_2d_corridor_from_m": null
+   }
+  },
+  {
+   "kind": "wheel_stop",
+   "scan_plane_m": 0.3,
+   "what_the_plane_meets": {
+    "parts_crossed": 0,
+    "widest_m": 0.0,
+    "narrowest_m": 0.0
+   },
+   "in_the_way": {
+    "reported_as_obstacle": false,
+    "first_reported_at_m": null,
+    "safety_states": [
+     "clear",
+     "slow"
+    ],
+    "last_safety_message": "slow clear_m=inf clear3d_m=1.30 by=3d stop_m=1.00 scale=0.15 stops=1",
+    "cart_reached_x_m": 4.44,
+    "slowed_or_stopped_by": [
+     "3d"
+    ],
+    "in_3d_clearance_from_m": 5.78,
+    "in_2d_corridor_from_m": null,
+    "gap_to_item_m": 1.35,
+    "curb_sensors_fired": false,
+    "outcome": "stopped by the 3D LiDAR"
+   },
+   "beside": {
+    "reported_as_obstacle": false,
+    "first_reported_at_m": null,
+    "safety_states": [
+     "clear"
+    ],
+    "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.01 scale=1.00 stops=1",
+    "cart_reached_x_m": 7.5,
+    "slowed_or_stopped_by": [],
+    "in_3d_clearance_from_m": null,
+    "in_2d_corridor_from_m": null
+   }
+  }
+ ],
+ "summary": {
+  "stopped by the LiDAR": [],
+  "stopped by both LiDARs": [
+   "bin",
+   "recycling_station",
+   "lamp_post",
+   "bollard",
+   "bike_rack",
+   "bicycle",
+   "hydrant",
+   "planter",
+   "a_frame_sign",
+   "cone"
+  ],
+  "stopped by the 3D LiDAR": [
+   "bench",
+   "picnic_table",
+   "scooter",
+   "wheel_stop"
+  ],
+  "stopped by the curb sensors": [],
+  "stopped, cause not logged": [],
+  "drove into or under it": [],
+  "not_reported_beside": [
+   "wheel_stop"
+  ]
+ }
+}

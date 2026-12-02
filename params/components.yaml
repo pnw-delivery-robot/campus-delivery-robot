@@ -49,6 +49,24 @@ sensors:
     note: >-
       Confirmed as the part on 2026-12-01 (D-011). In the sim since then: params/cart.yaml `tof`, read as two
       zones per sensor (near and far), 0.25 m high, 28 deg down.
+  lidar3d:
+    part: Unitree 4D LiDAR L2, forward-looking on a post above the camera (PROPOSED, issue #23)
+    team: Perception
+    status: proposed                    # not in any buying plan yet: Jih decides (docs/reports/2026-12-04-front-3d-lidar)
+    qty: 1
+    price_usd: {unitree_com: 419.00, robotshop_in_stock_tariffs_in: 477.80}   # read 2026-12-02 by the research agent, not checked to checkout
+    size: [75.0, 75.0, 65.0]            # assumed, not from the research: check the maker's drawing
+    mass: 0.230
+    fov_deg: {around_the_axis: 360, from_the_axis: 96}
+    range_m: [0.05, 30.0]               # 30 m at 90 % reflectivity, 15 m at 10 %
+    points_per_s: 64000
+    rate_hz: 5.55                       # one full sweep; 216 vertical scans a second
+    power_w: [10, 13]                   # 13 with its self-heating on; supply voltage not found
+    interface: "Ethernet (UDP) or UART; on the Pi through a USB-Ethernet adapter, because the Pi's one Ethernet port is the Jetson link"
+    size_source: "maker's page via the research of 2026-12-02 for everything but the size"
+    note: >-
+      Maker's ROS 2 driver is verified on Foxy only; Jazzy on a Raspberry Pi 5 is an open request on its tracker.
+      A community Jazzy node exists. Nothing is tried by us. In the sim since 2026-12-02: params/cart.yaml `lidar3d`.
   ultrasonic:
     part: JSN-SR04T waterproof ultrasonic
     team: Mechanical
@@ -120,6 +138,15 @@ compute:
     interface: "USB to the Jetson; I2C to the two VL53L1X and the BNO085; 4 GPIO for the VL53L1X XSHUT pins"
     why: "the I2C runs from the front sensors to the Jetson would be over 0.5 m; untested with the two-zone read"
     size_source: "typical: 1.0 x 0.7 in breakout"
+  usb_ethernet:
+    part: USB 3 to Gigabit Ethernet adapter for the 3D LiDAR (or a 5-port switch instead)
+    team: Perception
+    status: proposed                    # estimate about $15; only needed with the 3D LiDAR
+    qty: 1
+    size: [60.0, 25.0, 15.0]
+    mass: 0.030
+    power_w: [0.5, 1.5]
+    size_source: "typical"
   pi5:
     part: "Raspberry Pi 5 (4 GB) in a case with a fan: the robot computer (D-015)"
     team: Mechatronics
@@ -225,7 +252,7 @@ frame:
 # from the ground). The deck top is at z = 208. First layout that passes tools/placement_eval.py; Adrian owns
 # the real one. The Jetson, RoboClaw, converters, fuse and contactor share one lidded box at the rear.
 layout:
-  battery_20ah:    {at: [-50, 0, 249.5], why: "heaviest part: low, on the centre line, as far forward as fits, for weight on the driven wheels"}
+  battery_20ah:    {at: [-80, 0, 249.5], why: "heaviest part: low, on the centre line, as far forward as fits, for weight on the driven wheels"}
   pi5:             {at: [50, 110, 223], why: "on the sensor shelf: the I2C runs to both curb sensors and the IMU stay under 0.5 m; USB to the LiDAR is short"}
   jetson:          {at: [-270, 85, 225.4], why: "in the box at the rear: only the camera's USB and one Ethernet cable reach it"}
   roboclaw:        {at: [-270, -60, 216.5], why: "in the box: short power leads from the contactor, USB to the Pi under 1 m"}

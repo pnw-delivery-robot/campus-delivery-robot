@@ -188,6 +188,8 @@ def layout_check(cart, comp):
         ("IMU -> Pi", "I2C", run(mm(S["imu"]["pose"]), at["pi5"]), 0.5),
         ("RoboClaw -> Pi", "USB 2", run(at["roboclaw"], at["pi5"]), 1.0),
         ("Pi <-> Jetson", "Ethernet", run(at["pi5"], at["jetson"]), 5.0),
+        *([("3D LiDAR -> Pi (through a USB-Ethernet adapter)", "Ethernet", run(mm(S["lidar3d"]["pose"]), at["pi5"]), 5.0)]
+          if S.get("lidar3d") else []),
         ("RoboClaw -> left motor and encoder", "motor + 5 V encoder", run(at["roboclaw"], motor["left"]), 1.5),
         ("RoboClaw -> right motor and encoder", "motor + 5 V encoder", run(at["roboclaw"], motor["right"]), 1.5),
         ("battery -> fuse block", "power", run(at["battery_20ah"], at["fuse_disconnect"]), 0.6),

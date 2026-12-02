@@ -10,7 +10,8 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PythonExpression
+from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.actions import Node
 
 
@@ -25,11 +26,24 @@ def generate_launch_description():
     # where the LiDAR is, and the cart's own outline so it does not take its brackets and wheels for obstacles
     mount = {"lidar_x": float(lid[0]), "lidar_y": float(lid[1]), "lidar_yaw": float(lid[5]),
              "body_x_min": float(fp["x_min"]), "body_x_max": float(fp["x_max"]), "body_half_width": float(fp["half_width"])}
+    # forward 3D LiDAR (proposed, issue #23): present when params/cart.yaml has sensors.lidar3d
+    l3 = s.get("lidar3d")
+    body = params["body"]
+    top = max(body["mast"]["z_max"] + 0.025, (l3["pose"][2] + 0.05) if l3 else 0.0) + 0.05     # the cart's height plus 5 cm
+    has_3d = LaunchConfiguration("lidar3d")
     return LaunchDescription([
         DeclareLaunchArgument("use_sim_time", default_value="true"),
         DeclareLaunchArgument("detector", default_value="none"),
         # ai:=false leaves out the camera node (the Jetson's half): driving and stopping must not depend on it
         DeclareLaunchArgument("ai", default_value="true"),
+        # lidar3d:=false runs the cart of D-015 (2D LiDAR and curb sensors only), for comparison
+        DeclareLaunchArgument("lidar3d", default_value="true" if l3 else "false"),
+        Node(package="cart_perception", executable="front_clearance", condition=IfCondition(has_3d),
+             parameters=[sim, {"mount": [float(v) for v in (l3 or {"pose": [0.0] * 6})["pose"]],
+                               "front_x": float(front_x), "half_width": float(half_width), "top": float(top),
+                               "underside": float(body["frame"]["z_min"]),
+                               "body_x_min": float(fp["x_min"]), "body_x_max": float(fp["x_max"]),
+                               "body_half_width": float(fp["half_width"])}]),
         Node(package="cart_perception", executable="lidar_obstacles", parameters=[sim, mount, {"lidar_z": float(lid[2])}]),
         Node(package="cart_perception", executable="curb_detector",
              parameters=[sim, {"tof_z": float(tof[2]), "tof_pitch": float(tof[4]),
@@ -41,5 +55,7 @@ def generate_launch_description():
                                "width": int(cam["width"]), "height": int(cam["height"]),
                                "detector": LaunchConfiguration("detector")}]),
         Node(package="cart_perception", executable="safety_monitor",
-             parameters=[sim, mount, {"half_width": float(half_width), "front_x": float(front_x)}]),
+             parameters=[sim, mount, {"half_width": float(half_width), "front_x": float(front_x),
+                                      # with the 3D LiDAR fitted, no fresh 3D clearance means no driving
+                                      "require_3d": ParameterValue(PythonExpression(["'", has_3d, "' == 'true'"]), value_type=bool)}]),
     ])
