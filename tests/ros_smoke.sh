@@ -9,5 +9,5 @@ ros2 launch cart_bringup sim.launch.py > "$OUT/launch.log" 2>&1 &
 LAUNCH=$!
 cleanup(){ kill -INT $LAUNCH 2>/dev/null; sleep 3; pkill -f "gz sim" 2>/dev/null; pkill -f parameter_bridge 2>/dev/null; true; }
 trap cleanup EXIT
-sleep 15
+sleep "${SMOKE_WAIT:-15}"   # CI runners start Gazebo slower
 python3 "$HERE/ros_drive_check.py"
