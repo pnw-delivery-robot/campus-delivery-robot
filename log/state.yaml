@@ -6,7 +6,7 @@ deliverables:
   manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; faked gamepad only
   differential: verified     # retired by D-013
   sensors: in_progress
-  worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; no covered walkways or real furniture positions
+  worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; 2 of 17 buildings with covered walkways, columns, courtyard (sizes estimated)
   ros_launch_bridge: working
   cad: working          # concept v0
   routing_interface: in_progress

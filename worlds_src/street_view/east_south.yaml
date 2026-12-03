@@ -1,0 +1,254 @@
+group: east_south
+looked_on: 2026-12-03
+status: >
+  INCOMPLETE. Stopped under rule 9 of the brief: the browser on Jih's Mac stopped answering twice in a row
+  (a 60 s timeout, then "device not connected to the bridge") after about 32 useful views. Porter Hall is
+  partly surveyed (west, south, north and east seen at least once), the 169th St. Parking Garage has its
+  south, east and part of its west side seen. Police, University Services, Fitness & Recreation Center,
+  Peregrine Hall and Griffin Hall were NOT looked at. Every page load took 30 to 60 s because the browser
+  pane was hidden and shared. My tab (tab-5) could not be closed: the device was still disconnected.
+views_used_about: 32
+
+buildings:
+  - name: "Gene Stratton Porter Hall"
+    imagery: [{captured: "2011-07", by: "Google Street View"}]
+    newer_imagery_note: "no 2024 view of this building was found; 171st St (2024) is screened from it by lawn trees and was only used for the garage"
+    cameras_used_campus_m: [[75.5, 57.0], [69.5, 63.2], [119.6, 68.7], [119.0, 80.3], [50.3, 79.0], [31.3, 85.8], [79.9, 121.3]]
+    cameras_under_a_roof_campus_m: [[50.3, 79.0]]
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: 2
+    facades:
+      - side: west (the named main entrance)
+        edge_campus_m: [[41.9, 78.0], [47.9, 116.2]]
+        seen: good
+        imagery_used: "2011-07 Google Street View, cameras [31.3, 85.8] and [50.3, 79.0]"
+        material: "buff / tan brick, two storeys, dark-framed windows set in pairs on both storeys; the entrance wall under the canopy is pale cut-stone panels"
+        ground_floor: mixed
+        covered_walkway:
+          extent: >
+            a flat concrete entrance canopy at the south-west corner only: it covers the west doors and wraps
+            round the corner onto the south side. North of the canopy the west wall is plain two-storey brick
+            with windows. The canopy is one storey high; a lower brick block and then the main two-storey
+            block rise behind it.
+          columns: {count: "4 seen: 3 along the west edge and 1 more round the corner on the south side; others may be hidden", shape: round, cladding: "bare concrete", width_class: "about one third of the double door's width"}
+          column_rows_deep: 1
+          depth_class: "about two door widths between the columns and the doors (judged from the west view)"
+          clear_height_class: "a door plus its transom"
+          floor: "plain concrete, flush with the concrete walks that meet it"
+          roof_openings: "2 square openings in the canopy slab with sloping sides (light wells), seen from underneath"
+          fascia: "deep plain concrete band, about half a door tall, carrying the building name in raised letters on the west side"
+        doors:
+          - {where: "west wall under the canopy, facing west", kind: "double glass door in a dark frame, sidelights and transom", steps: 0, ramp: no, handrail: no}
+          - {where: "under the canopy on the south-facing wall, beside the stone relief panels", kind: "glazed dark-framed door or vestibule with transom; the glazing stands on a low concrete curb", steps: "0 seen, threshold not clear", ramp: no, handrail: no}
+        fixed_things:
+          - {kind: bin, count: 1, where: "under the canopy, just north of the west doors"}
+          - {kind: sign, count: 1, where: "building name in raised letters on the canopy fascia"}
+          - {kind: other, count: 2, where: "carved stone relief panels (plants), one above the other, on the wall under the canopy; flat on the wall, not an obstacle"}
+        notes: >
+          Camera [50.3, 79.0] stood under the canopy with a ceiling above it; that point lies on the model's
+          footprint edge. Inference, not a measurement: the footprint probably includes the canopy roof, so the
+          strip of the footprint west of the main west wall and south of the main south wall at this corner is
+          open underneath. Concrete walks leave the canopy to the west, south-west and south across lawn.
+        confidence: medium
+      - side: south
+        edge_campus_m: [[41.9, 78.0], [113.6, 81.7]]
+        seen: partly
+        imagery_used: "2011-07 Google Street View, cameras [75.5, 57.0], [69.5, 63.2], [119.6, 68.7]"
+        material: "buff / tan brick, two storeys, dark-framed windows in pairs, one pair per bay on each storey"
+        ground_floor: mixed
+        covered_walkway:
+          extent: "only the western end, where the entrance canopy wraps round from the west side (see west facade)"
+          columns: {count: "at least 1 round column on this side", shape: round, cladding: "bare concrete", width_class: "about one third of a double door"}
+          column_rows_deep: 1
+        doors: []
+        fixed_things:
+          - {kind: lamp_post, count: 1, where: "in the lawn south of the facade, a few metres north-west of camera [69.5, 63.2]; square pole, one box-shaped head on a short arm"}
+          - {kind: bench, count: 1, where: "beside a lawn path west of camera [119.6, 68.7] (exact spot not fixed)"}
+        notes: "Lawn with mature trees in front; the trees hide much of the middle and east end, so bays could not be counted and a door in the east part cannot be ruled out. Panoramas exist only on a lawn path roughly a third of a facade length south of the wall."
+        confidence: medium
+      - side: east (end wall)
+        edge_campus_m: [[113.6, 81.7], [113.8, 106.1]]
+        seen: partly
+        imagery_used: "2011-07 Google Street View, camera [119.0, 80.3]"
+        material: "blank buff brick, two storeys, one tall glass-block panel high up near the link"
+        ground_floor: solid
+        doors: []
+        fixed_things: []
+        notes: "Only the southern half was seen. Shrubs and a small tree against the wall."
+        confidence: medium
+      - side: link to the parking garage (south face of the link)
+        edge_campus_m: [[113.7, 89.5], [128.1, 88.0]]
+        seen: good
+        imagery_used: "2011-07 Google Street View, cameras [119.6, 68.7] and [119.0, 80.3]"
+        material: "one storey; flat grey metal panel fascia two panel rows tall above dark-framed glazing that runs the full width"
+        ground_floor: solid
+        doors: [{where: "about the middle of the link's south face", kind: "double glass door, exit sign over it", steps: 0, ramp: no, handrail: no}]
+        fixed_things:
+          - {kind: bin, count: 1, where: "left (west) of the link door, round tan stone-finish type"}
+          - {kind: other, count: 1, where: "short dark post right (east) of the walk at the door: bollard or ash urn, not resolved"}
+          - {kind: sign, count: 1, where: "low campus sign board beside the walk south-east of the door (carried the 2011 campus name; may have been replaced)"}
+          - {kind: lamp_post, count: 1, where: "next to that sign, tall pole with one box head"}
+        notes: "A straight concrete walk runs north to this door from the lawn path south of Porter. The link is an enclosed glazed corridor, not an open covered way: a robot cannot pass under it. The model shows it as part of the Porter block and that is about right, but it is one storey, not two."
+        confidence: high
+      - side: north
+        edge_campus_m: [[47.9, 116.2], [113.8, 106.1]]
+        seen: partly
+        imagery_used: "2011-07 Google Street View, camera [79.9, 121.3] (in the car park north of the building)"
+        material: "buff brick, two storeys; the middle section has a row of about 7 window units on the upper storey and a few on the ground floor; the east block's north wall is nearly blank with a few blind brick panels"
+        ground_floor: solid
+        doors: [{where: "east end of the middle section", kind: "single grey service door", steps: "not seen clearly", ramp: no, handrail: no}]
+        fixed_things:
+          - {kind: other, count: 1, where: "service yard against the middle of the north wall: brick wall sections about door height with chain-link gates between them (3 gate openings seen)"}
+        notes: "Asphalt car park with painted stalls runs right up to the service yard. The north wing (west end) shows a blank brick east wall with one upper window. No covered walkway on this side."
+        confidence: medium
+    courtyards: []
+    not_in_the_model:
+      - "flat concrete entrance canopy on round concrete columns at the south-west corner (west doors, wrapping onto the south side); open underneath, with 2 light wells in its roof"
+      - "the glazed one-storey link to the parking garage is lower than the hall and has a double door on its south face"
+      - "brick-walled service yard with chain-link gates against the north wall"
+      - "west doors and link door are level with the walks (no steps seen)"
+    could_not_see:
+      - "middle and east end of the south facade at ground level: hidden by trees"
+      - "north wing's west and north walls, and the north half of the east end wall"
+      - "north face of the link to the garage"
+      - "whether the south side has any door other than at the canopy"
+
+  - name: "169th St. Parking Garage"
+    imagery:
+      - {captured: "2024-05", by: "Google Street View"}
+      - {captured: "2011-07", by: "Google Street View"}
+    cameras_used_campus_m: [[160.1, 46.6], [208.8, 46.2], [223.6, 153.4], [218.1, 101.0], [119.0, 80.3], [79.9, 121.3]]
+    camera_imagery: "[160.1, 46.6], [208.8, 46.2], [223.6, 153.4] are 2024-05 (171st St and Wicker Ave); [218.1, 101.0] (Wicker Ave sidewalk), [119.0, 80.3], [79.9, 121.3] are 2011-07"
+    cameras_under_a_roof_campus_m: []
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: "3 parking levels: ground level, one covered deck above it, and an open roof deck; the corner stair towers show 4 window levels (one more than the decks)"
+    facades:
+      - side: south (faces 171st St)
+        edge_campus_m: [[128.4, 62.1], [198.7, 62.7]]
+        seen: good
+        imagery_used: "2024-05 Google Street View, cameras [160.1, 46.6] and [208.8, 46.2]"
+        material: "dark red brick piers and a red brick beam; tan concrete spandrel panels; tall grey perforated metal screens standing above the brick at roof-deck level"
+        ground_floor: open_under_building
+        open_decks: "yes. Ground level is open between the piers but closed off with black diagonal mesh grilles; the deck above is open above a tan spandrel; the roof deck is behind the grey screens"
+        doors: [{where: "base of the south-west stair tower, reached by a concrete walk from the 171st St sidewalk", kind: "pedestrian door (not seen closely)", steps: "not seen", ramp: "not resolved", handrail: "not resolved"}]
+        fixed_things:
+          - {kind: sign, count: 1, where: "brick monument sign with the university name in a shrub bed at the corner of 171st St and Wicker Ave, south-east of the garage"}
+          - {kind: sign, count: 1, where: "speed limit sign on a post at the 171st St kerb near the south-west tower"}
+          - {kind: lamp_post, count: "several", where: "on the roof deck, single poles"}
+          - {kind: other, count: 1, where: "low concrete wall rising along the lawn edge beside the south-west tower walk: cheek wall of a ramp or a retaining wall, not resolved"}
+        notes: "No vehicle entrance on this side in the parts seen (west end, middle and east end). A lawn strip with a row of trees separates the garage from the sidewalk. Brick piers were not counted reliably (3 in one view of the middle)."
+        confidence: medium
+      - side: east (faces Wicker Ave)
+        edge_campus_m: [[198.7, 62.7], [197.9, 148.9]]
+        seen: good
+        imagery_used: "2011-07 Google Street View from the sidewalk at [218.1, 101.0]; 2024-05 from [223.6, 153.4] for the north end"
+        material: "same as the south side: red brick piers and beam, tan spandrels, grey screens on top"
+        ground_floor: open_under_building
+        open_decks: "yes, same pattern; ground-level openings have black mesh grilles"
+        doors: [{where: "base of the north-east stair tower", kind: "pedestrian door, a concrete walk runs to it from the Wicker Ave sidewalk", steps: "not seen", ramp: "not resolved", handrail: "not resolved"}]
+        fixed_things:
+          - {kind: planter, count: "continuous", where: "planting beds with shrubs and ornamental grass between the sidewalk and the garage lawn (2011)"}
+          - {kind: lamp_post, count: 1, where: "on the lawn just south-east of the north-east tower (2024)"}
+          - {kind: other, count: 1, where: "low sloping concrete wall against the east face just south of the north-east tower (2024): ramp cheek or retaining wall, not resolved"}
+        notes: "No vehicle entrance seen on this side. Row of trees on the lawn."
+        confidence: medium
+      - side: west (faces Porter Hall and the car park)
+        edge_campus_m: [[128.4, 62.1], [127.6, 148.2]]
+        seen: partly
+        imagery_used: "2011-07 Google Street View, cameras [119.0, 80.3] (south end, close) and [79.9, 121.3] (north part, far)"
+        material: "red brick piers and beam, tan spandrels, grey screens on top; the south-west stair tower has a tall dark glass wall on its west face"
+        ground_floor: mixed
+        open_decks: "yes above ground level; the ground level near the south end looked glazed or grilled rather than open (not sure)"
+        doors: [{where: "the glazed link from Porter Hall joins this face (footprint y about 88 to 92)", kind: "indoor connection through the link; link has its own double door on the south side", steps: 0, ramp: no, handrail: no}]
+        fixed_things: [{kind: other, count: "row", where: "trees in a lawn strip along the north part of this face"}]
+        notes: "Only the south end was seen close. From the car park the north part shows open decks and a north-west stair tower with a pitched roof."
+        confidence: low
+      - side: north (faces the large car park)
+        edge_campus_m: [[127.6, 148.2], [197.9, 148.9]]
+        seen: partly
+        imagery_used: "2024-05 Google Street View from [223.6, 153.4], seen end-on only"
+        material: "same red brick and tan spandrels, open decks"
+        ground_floor: "not resolved"
+        doors: []
+        fixed_things: []
+        notes: "A concrete walk runs west along this face from the north-east tower. The vehicle entrance was NOT found on the south or east sides, so it should be on this side or the west side; not confirmed."
+        confidence: low
+    stair_towers: "3 seen: south-west (brick, paired windows on 4 levels to the south, glass wall to the west), north-east and north-west (brick, pitched roofs, 4 window levels). No tower seen at the south-east corner."
+    not_in_the_model:
+      - "open decks: the sides are brick piers with open bays, not walls; ground-level bays have black mesh grilles (a robot cannot drive in through them)"
+      - "brick stair towers at the south-west, north-east and north-west corners, taller than the decks"
+      - "tall grey perforated screens above the brick on every side seen"
+      - "lawn strips with tree rows on the south, east and west sides"
+    could_not_see:
+      - "where cars enter and leave: not on the south or east side; north and west sides not seen well enough"
+      - "north face straight on; middle of the west face"
+      - "doors at the stair towers close up (steps, ramps, rails)"
+
+  - name: "Purdue University Police"
+    imagery: []
+    cameras_used_campus_m: []
+    facades: []
+    could_not_see: ["whole building: not looked at, browser connection lost before reaching it"]
+
+  - name: "University Services"
+    imagery: []
+    cameras_used_campus_m: []
+    facades: []
+    could_not_see: ["whole building: not looked at, browser connection lost before reaching it"]
+
+  - name: "Purdue Fitness & Recreation Center"
+    imagery: []
+    cameras_used_campus_m: []
+    facades: []
+    could_not_see: ["whole building: not looked at, browser connection lost before reaching it"]
+
+  - name: "Peregrine Hall"
+    imagery: []
+    cameras_used_campus_m: []
+    facades: []
+    could_not_see: ["whole building: not looked at, browser connection lost before reaching it"]
+
+  - name: "Griffin Hall"
+    imagery: []
+    cameras_used_campus_m: []
+    facades: []
+    could_not_see: ["whole building: not looked at, browser connection lost before reaching it"]
+
+walkways_and_ground:
+  - at_campus_m: [50.3, 79.0]
+    what: "concrete floor under Porter Hall's entrance canopy, flush with the walks; round concrete columns at the canopy edge"
+    notes: "2011-07. Walks leave to the west, south-west and south across lawn. No curb or step seen."
+  - at_campus_m: [31.3, 85.8]
+    what: "straight concrete walk running east to Porter Hall's west doors"
+    notes: "2011-07. Lawn and trees both sides; a manhole cover in the lawn north of the walk."
+  - at_campus_m: [119.0, 80.3]
+    what: "concrete walk running north to the double door of the Porter-to-garage link, level"
+    notes: "2011-07. Bin and a short post beside the door, sign board and lamp post beside the walk."
+  - at_campus_m: [75.5, 57.0]
+    what: "lawn path south of Porter Hall with a lamp post beside it; benches, a campus sign and a red post or hydrant further south towards 171st St"
+    notes: "2011-07. Positions of the street-side items not fixed."
+  - at_campus_m: [79.9, 121.3]
+    what: "asphalt car park north of Porter Hall, painted stalls, cracked surface"
+    notes: "2011-07. Tall lamp post in the car park to the north-east. No walkway seen along Porter's north wall."
+  - at_campus_m: [160.1, 46.6]
+    what: "concrete sidewalk on the north side of 171st St, gravel verge between it and the road, lawn with trees between it and the garage"
+    notes: "2024-05. Overhead power lines on poles along the street."
+  - at_campus_m: [208.8, 46.2]
+    what: "corner of 171st St and Wicker Ave: sidewalk, shrub bed with a brick monument sign"
+    notes: "2024-05."
+  - at_campus_m: [223.6, 153.4]
+    what: "concrete walk from the Wicker Ave sidewalk west to the garage's north-east stair tower and on along the garage's north side; large car park to the north"
+    notes: "2024-05."
+
+summary: >
+  Survey cut short by the browser connection (rule 9): only Gene Stratton Porter Hall and the parking garage
+  were looked at; five buildings have no data. Porter Hall (2011 imagery only) is two storeys of buff brick
+  with paired windows; its named west entrance at the south-west corner has a flat concrete canopy on round
+  concrete columns (4 seen) that wraps onto the south side, open underneath, with level double glass doors
+  and a bin: the model has none of this, and the model footprint probably includes the canopy roof
+  (inference from one under-roof camera position). A one-storey glazed link with a level double door joins
+  Porter to the garage. Porter's north wall has a brick and chain-link service yard facing a car park.
+  The garage (2024 imagery on 171st St and Wicker Ave, 2011 elsewhere) is red brick piers with open decks on
+  the south, east and west sides, ground level closed by black mesh grilles, a roof deck behind tall grey
+  screens, and brick stair towers at three corners. The car entrance was not found: it is not on the south
+  or east side. Confidence: medium for what is recorded, low for the garage's north and west sides.

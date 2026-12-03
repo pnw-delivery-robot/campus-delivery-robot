@@ -38,7 +38,13 @@ def main():
     ap.add_argument("--width", type=int, default=1280)
     ap.add_argument("--height", type=int, default=720)
     ap.add_argument("--settle", type=float, default=20.0, help="wall seconds before grabbing frames")
+    ap.add_argument("--views-json", default=None,
+                    help='take these views instead of the standard ones: {"name": ["x y z roll pitch yaw", fov], ...}')
     a = ap.parse_args()
+    if a.views_json:
+        import json
+        VIEWS.clear()
+        VIEWS.update({k: tuple(v) for k, v in json.loads(Path(a.views_json).read_text()).items()})
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp())
@@ -62,7 +68,8 @@ def main():
         time.sleep(a.settle)
         got.clear()
         t0 = time.time()
-        while len(got) < len(VIEWS) + 1 and time.time() - t0 < 300:
+        want = len(VIEWS) + (1 if "<name>cart</name>" in world else 0)     # plus the cart's own camera
+        while len(got) < want and time.time() - t0 < 300:
             time.sleep(0.5)
     finally:
         os.killpg(os.getpgid(srv.pid), signal.SIGTERM)

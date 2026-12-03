@@ -11,7 +11,7 @@ _Rewritten to be true right now. Last update: 2026-12-02 (order list, survey pla
 | Manual driving | working in simulation: gamepad over keyboard over autonomy through one mux and the safety monitor; no real gamepad tried |
 | Rocker-bogie differential in sim | verified (spike 2026-12-01); retired by D-013 |
 | Sensors in sim | in progress: IMU, LiDAR (230° arc), a proposed forward 3D LiDAR (ideal model of the Unitree L2), colour camera, 2 × VL53L1X (two zones each), GPS fix (ideal RTK, nothing uses it yet) and two headlights work; LiDAR/ToF/OAK-D size from datasheets; depth, IMU noise not yet |
-| Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + public lidar: car surfaces at road level, lawns and walkways 0.15 m higher, 104 generated curb ramps, 1,110 real trees, 12 walking people, day/dusk/night; plain facades, Calumet Hall traced ±5 m, ramps and curbs not surveyed; no covered walkways, columns or real furniture positions (seen in Jih's videos of 2 Dec, `docs/survey/video-notes-2026-12-02.md`) |
+| Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + public lidar: car surfaces at road level, lawns and walkways 0.15 m higher, 102 generated curb ramps, 1,110 real trees, 12 walking people, day/dusk/night; plain facades, Calumet Hall traced ±5 m, ramps and curbs not surveyed; since 3 Dec the Student Union's covered walkway (8 piers, benches, tables) and Gyte's open floor on 17 columns and its courtyard are built, from 2011 Street View counts and lidar outlines with estimated sizes (`docs/reports/2026-12-03-campus-buildings/`); the other 14 buildings are still solid blocks, and the Street View survey is incomplete |
 | ROS 2 launch + bridge | working |
 | CAD (build123d) | working, concept v2: open frame, bucket, mast, casters, parts on the deck; STEP, renders, sim meshes, automatic checks |
 | Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (279 nodes, 666 edges, SULB → Calumet Hall 364 m), unsurveyed |
@@ -52,7 +52,7 @@ _Rewritten to be true right now. Last update: 2026-12-02 (order list, survey pla
   checked on paper: tray layout fits, LiDAR and camera poses pass; ToF is now the VL53L1X at its new pose:
   `docs/reports/2026-12-02-placement/`
 - Decisions D-011: VL53L1X, 7 motors, 20 Ah battery, spending order under $4,000: `docs/budget-plan-2026-12.md`
-- Campus checked in Street View (2011 inside, 2024 on the streets): `worlds_src/pnw_hammond_street_survey.yaml`
+- Campus looked at in Street View (Jul 2011 inside, walkways included; 2024 on the streets): `worlds_src/street_view/` (five areas, incomplete) and `worlds_src/pnw_hammond_street_survey.yaml`
 
 - Roadmap with gates and a to-do list per team: `docs/roadmap.md` (live copy: the Roadmap issue)
 

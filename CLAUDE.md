@@ -53,6 +53,11 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
 - After any change to the campus ground (`tools/campus_ground.py`, `tools/campus_lidar.py`, `worlds_src/`), run
   `python tests/campus_curb_test.py`: the raised ground is one collision mesh, and a bad mesh lets the cart
   drive under the lawn without any error.
+- After any change to building details (`worlds_src/pnw_hammond_building_details.yaml`,
+  `tools/campus_buildings.py`), run `python tests/campus_buildings_check.py` (no simulator), then
+  `python tests/campus_covered_walkway_test.py` (about 10 minutes): the cart must drive under a roof and beside
+  columns without stopping, and stop for a table in its lane. Every entry in that file names its source;
+  Street View gives counts and kinds, never lengths (`street-view-survey` skill).
 - After any change to the ToF pose, the curb detector or the safety monitor, run
   `python tests/campus_drop_test.py` (about 6 minutes): the cart must stop before a curb and drive down a ramp.
   Add `--ai false`: stopping must work without the camera node, the Jetson's half (D-015).

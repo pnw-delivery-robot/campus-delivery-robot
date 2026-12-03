@@ -56,6 +56,13 @@ def to_base(x, y, pose):
     return dx * math.cos(yaw) + dy * math.sin(yaw), -dx * math.sin(yaw) + dy * math.cos(yaw)
 
 
+def rect_wall_dist(p, r):
+    """Distance from point p to the outline of the rectangle r = (x0, y0, x1, y1)."""
+    x0, y0, x1, y1 = r
+    corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+    return min(seg_dist(p, a, b) for a, b in zip(corners[:-1], corners[1:]))
+
+
 def seg_dist(p, a, b):
     L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 or 1e-9
     t = max(0, min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L2))
@@ -147,6 +154,8 @@ class Recorder(Node):
             real = real or any(math.dist((wx, wy), (c["x"], c["y"])) <= c["radius"] + 0.6 for c in self.truth["clutter"])
             real = real or any(seg_dist((wx, wy), a, b) <= 1.0 for bl in self.truth["buildings"]
                                for a, b in zip(bl["pts"][:-1], bl["pts"][1:]))
+            real = real or any(rect_wall_dist((wx, wy), r) <= 1.0     # walls behind a covered walkway, courtyard walls
+                               for g in self.truth.get("ground_floor_walls", []) for r in g["rects"])
             ground = label[(dx, dy)] == "possible_ground"
             if ground:                       # the tracker's own label: tilted cart, track where the scan meets the ground
                 self.stats["ground_real" if real else "ground_fp"] += 1

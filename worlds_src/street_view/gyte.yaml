@@ -1,0 +1,195 @@
+group: gyte
+looked_on: 2026-12-03
+status: "INCOMPLETE - the browser connection dropped twice in a row after about 40 panorama loads (brief rule 9), so the survey stopped there. Everything below was seen before that. The connection was back a few minutes later (my tab closed normally), so a short follow-up run can finish the open items listed under could_not_see."
+method_note: "All views are Google Street View, Jul 2011 (date read from the page's title card). 16 camera positions. No image was saved. Counts and classes only; no lengths were read off a picture."
+buildings:
+  - name: "Millard E. Gyte Science Building"
+    imagery: [{captured: "2011-07", by: "Google Street View"}]
+    cameras_used_campus_m:
+      - [-35.1, 84.5]    # A  under the south wing, east part
+      - [-44.5, 84.3]    # B  under the south wing
+      - [-63.7, 84.5]    # C  under the south wing
+      - [-77.7, 81.8]    # D  under the south wing, west end, beside door G-3
+      - [-70.5, 64.9]    # F  south lawn path, looking at the south side
+      - [-61.9, 49.2]    # E  south lawn path, further out (trees hide the building)
+      - [-21.4, 79.7]    # G  just outside the east mouth of the covered floor
+      - [-12.4, 81.2]    # H  path east of the east mouth
+      - [-33.4, 140.1]   # L  asphalt yard north of the building
+      - [-69.2, 132.6]   # M  north side, at the foot of an outside stair
+      - [-118.5, 133.1]  # N  north side, in front of the north-west entrance
+      - [-136.4, 100.1]  # W  west of the building: found, but only a thumbnail looking north was seen (trees); the west facade was NOT looked at
+    cameras_under_a_roof_campus_m: [[-35.1, 84.5], [-44.5, 84.3], [-63.7, 84.5], [-77.7, 81.8]]
+    cameras_inside_footprint_open_sky_campus_m: []
+    panorama_search_inside_footprint: "Asked for panoramas at [-40,100], [-60,100], [-80,100], [-100,100], [-120,100]: each snapped to A, C, D, D and W. So Google has no camera in the courtyard or anywhere else inside the rectangle; the only cameras inside it are the four under the south wing, all at y 82 to 85."
+    storeys_seen: 2
+    layout_in_our_words: >
+      Not a solid block. A two-storey brick building wrapped around an open courtyard. The SOUTH wing has an
+      enclosed upper storey only: its ground floor is an open paved floor on two rows of round columns, from the
+      east end of the building west to the entrance lobby of the west block. North of that open floor lies the
+      courtyard (lawn and trees), with the two-storey north wing behind it and a brick east wing on its east
+      side. The west block is solid. One can stand on the south lawn and look under the south wing straight
+      into the courtyard.
+    facades:
+      - side: south
+        edge_campus_m: [[-129.6, 74], [-22, 74]]
+        seen: partly
+        material: "upper storey: red-brown brick below one long band of dark-framed windows, the band split into groups by light stone piers; a light concrete band and a flat white soffit under it. West block part: tall blank brick wall, two storeys high, no windows, low brick planter wall at its foot."
+        ground_floor: mixed
+        covered_walkway:
+          extent: "the eastern part of the facade: from the east end (x about -22) west to the west block's entrance (x about -78 to -82). West of that the ground floor is solid brick."
+          columns:
+            shape: round
+            cladding: "small light-grey mosaic tiles (grid of tiny tiles visible close up)"
+            width_class: "a bit narrower than one door leaf"
+            count_south_row: 10
+            count_south_row_note: "counted from inside at A (looking west and east) and at D; one view suggests 11. Medium confidence."
+            count_north_row: 7
+            count_north_row_note: "7 or 8: the 90-degree view from A gives 7, the narrow view from A gives 8. The north row is shorter than the south row: it stops at the east wing's wall in the east and at the glass entrance lobby in the west."
+          column_rows_deep: 2
+          rows_note: "one row along each long edge of the open floor, nothing in the middle; the columns stand in pairs across the aisle"
+          depth_class: "the two rows stand about one column spacing apart (bays look square); the soffit runs a little beyond each row"
+          clear_height_class: "about one and a half doors (judged against the glass doors at the west end)"
+          floor: "concrete, with one rectangular red brick-paver panel per bay down the middle, each panel framed by a brick band; at least 7 panels between camera A and the west end"
+          ceiling: "flat, white, recessed round lights in two lines"
+          open_sides: "both long sides: south to the lawn, north to the courtyard, no wall, rail or kerb seen along either edge"
+        doors:
+          - {where: "west end of the open floor, facing east down the aisle", kind: "dark glass entrance wall of the west block, double doors with side glazing, light stone piers", steps: 0, ramp: no, handrail: no}
+          - {where: "north-west corner of the open floor, glass lobby facing south, red number sign G-3 and the building's name on the glass", kind: "glass", steps: 0, ramp: no, handrail: no, note: "a notice on the stone pier beside it points to a barrier-free entrance somewhere else"}
+          - {where: "north side of the open floor, about one bay in from the east mouth, facing south", kind: "double glass doors with side lights and top lights, dark metal frame, set in a wall of light stone panels (the south end of the east wing)", steps: 0, ramp: no, handrail: no}
+        fixed_things:
+          - {kind: bin, count: 1, where: "beside the westmost south-row column: dark cylinder with vertical slats and a dome lid"}
+          - {kind: bin, count: 1, where: "beside a south-row column, second or third from the east end: light concrete"}
+          - {kind: other, count: 1, where: "west end, right beside camera D: six-sided concrete top seen from above only, probably a concrete bin or ash urn"}
+          - {kind: slab_bench, count: 2, where: "south edge of the paving at the west end, one each side of the walk that leaves to the south: flat, backless"}
+          - {kind: sign, count: 1, where: "west end near the bin: sandwich board (movable)"}
+          - {kind: sign, count: 1, where: "on the fascia above the west-end entrance: building name plate, seen from the south lawn"}
+          - {kind: rail, count: 1, where: "courtyard side near the west entrance: short handrail on posts, purpose not seen"}
+        notes: "No picnic tables stood under the roof in Jul 2011 (one stood in the courtyard). Seen from the south lawn path at F the open floor shows as a band of daylight under the upper storey with the courtyard and north wing visible through it."
+        confidence: medium
+      - side: east
+        edge_campus_m: [[-22, 74], [-22, 122]]
+        seen: partly
+        material: "end of the south wing: blank brick wall over the open mouth of the covered floor. North of y about 83 this side is hidden behind the Gyte Annex."
+        ground_floor: mixed
+        notes: "the covered floor is open at its east end: a concrete path with shrubs on both sides leads out east, flush"
+        confidence: medium
+      - side: north
+        edge_campus_m: [[-22, 122], [-129.6, 122]]
+        seen: partly
+        material: "two storeys: two long bands of dark-framed windows divided into groups by light piers, brick between, light stone bands at the sills; small low openings near the ground (vents or basement lights)"
+        ground_floor: solid
+        doors:
+          - {where: "near the west end, x about -118: two-storey-high glazed bay in a light stone surround, facing north, small number sign that looks like G-5", kind: "double glass doors, wall lamp each side", steps: 0, ramp: no, handrail: no}
+          - {where: "x about -70: door on the upper level reached by an outside steel stair", kind: "single door in a stone-framed opening", steps: 10, ramp: no, handrail: "both sides", note: "step count approximate"}
+        fixed_things:
+          - {kind: bin, count: 1, where: "in front of the north-west entrance: square or six-sided pebble-concrete bin"}
+          - {kind: steps, count: 1, where: "x about -70, y about 125 to 132: outside steel stair with rails"}
+          - {kind: sign, count: 1, where: "in the asphalt yard near x -30, y 132: sign on a post with a concrete base"}
+        notes: "At camera M [-69.2, 132.6] a brick wall stands close on the west side and runs further north than the camera: some part of the building projects north of the modelled edge (y 122) around x -72 to -80, or the camera position is several metres off. Not resolved. North of the facade is an asphalt yard, not lawn."
+        confidence: medium
+      - side: west
+        edge_campus_m: [[-129.6, 122], [-129.6, 74]]
+        seen: not_at_all
+        notes: "a panorama exists at [-136.4, 100.1]; the connection dropped before it was used"
+        confidence: low
+    courtyards:
+      - where: "north of the open ground floor of the south wing: between the west block's entrance lobby (x about -78) and the east wing (x about -32), from y about 88 north to the north wing"
+        open_to_sky: yes
+        entered_from: "the whole north edge of the open floor under the south wing: paving, then lawn, no wall, step or rail seen. A paved strip also runs north from the open floor along the foot of the east wing."
+        ground: "lawn, bark-mulch beds, a planting bed along the east wing's wall"
+        faces: "north side: two storeys with long window bands like the outer north facade. East side: brick with windows in light stone surrounds, two storeys. West side: brick, with the glass lobby at its south end."
+        fixed_things:
+          - {kind: bench, count: 2, where: "on the lawn near the trees (at least two)"}
+          - {kind: picnic_table, count: 1, where: "west part of the courtyard, seen from D"}
+          - {kind: other, count: 3, where: "trees in mulch beds (at least three)"}
+    match_with_the_night_video: "The video's place fits Gyte's open ground floor: round columns clad in small grey tiles, brick paver panels in a concrete floor, bins beside columns, a six-sided concrete piece at the west end. The wooden picnic tables under the roof are not in the 2011 pictures."
+    not_in_the_model:
+      - "open ground floor under the south wing: about 9 bays long, one bay deep, two rows of round tiled columns, upper storey above"
+      - "courtyard open to the sky, entered at ground level from that open floor"
+      - "the building is a ring (west block, north wing, east wing, south wing on columns), not a solid rectangle"
+      - "three ground-level glass entrances opening onto the covered floor (west end, north-west lobby G-3, east end north side)"
+      - "tall glazed entrance on the north facade near the west end"
+      - "outside steel stair on the north side near x -70"
+      - "bins beside columns, slab benches at the west end of the covered floor"
+      - "blank two-storey brick wall on the south side of the west block"
+    could_not_see:
+      - "west facade: not looked at (connection lost)"
+      - "south facade west of x about -90: seen only at a flat angle from F"
+      - "courtyard interior: no panorama stands in it; seen only from the covered floor"
+      - "exact column count: the planned oblique count views were cut off; north row 7 or 8, south row 10 or 11"
+      - "whether the west-end doors have a threshold: the floor looked flush from 10 to 40 m away"
+      - "north facade between x -110 and -80"
+  - name: "Gyte Annex"
+    imagery: [{captured: "2011-07", by: "Google Street View"}]
+    cameras_used_campus_m: [[-12.4, 81.2], [-2.3, 94.5], [-2.4, 115.1], [-2.5, 132.8], [-33.4, 140.1], [-21.4, 79.7]]
+    cameras_under_a_roof_campus_m: []
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: 1
+    storeys_note: "one tall storey over a half-sunk basement lit by glass-block windows at ground level. The model's 2 levels does not fit; the 5.3 m lidar roof does."
+    attached_to_gyte: "yes, as far as seen: from G and H the brick wall runs on without a gap from the glass door at the east end of Gyte's covered floor round to the Annex's south face, and from the north (L) the Annex's low block joins the taller Gyte wall. The joint itself was seen only at an angle. Medium confidence."
+    kind_of_building: "plain flat-roofed brick laboratory or workshop block, lower than Gyte, few windows on its north half"
+    facades:
+      - side: south
+        edge_campus_m: [[-22, 83], [-6, 83]]
+        seen: partly
+        material: "brick, a group of three tall windows in one light stone frame"
+        ground_floor: solid
+        fixed_things: [{kind: planter, count: 1, where: "shrub bed along the foot of the wall"}]
+        confidence: medium
+      - side: east
+        edge_campus_m: [[-6, 83], [-6, 132]]
+        seen: good
+        material: "brick with a light coping. South half: groups of three windows in a light stone frame, glass-block windows below them at ground level. North half: no windows, metal louvres, glass-block windows at ground level."
+        ground_floor: solid
+        doors: []
+        fixed_things: []
+        notes: "a gravel strip lies against the wall, then lawn; the camera path runs 3 to 4 m east of the wall. No door seen on this side from the three camera positions."
+        confidence: medium
+      - side: north
+        edge_campus_m: [[-6, 132], [-22, 132]]
+        seen: partly
+        material: "a lower one-storey brick block with a metal roof edge at the north end; the taller Gyte wall and a brick roof structure show behind it"
+        ground_floor: solid
+        doors: [{where: "north-west corner area, facing the asphalt yard, name sign above", kind: "glass door", steps: 0, ramp: no, handrail: no, note: "seen from 15 m at L, small in the view"}]
+        confidence: low
+      - side: west
+        edge_campus_m: [[-22, 132], [-22, 83]]
+        seen: not_at_all
+        notes: "this side is where the Annex meets Gyte's east wing"
+        confidence: low
+    not_in_the_model: ["one tall storey with glass-block basement windows, not two levels", "lower block at the north end", "entrance at the north-west corner facing the yard"]
+    could_not_see: ["west side and the joint with Gyte", "roof", "north facade square-on"]
+walkways_and_ground:
+  - at_campus_m: [-77.7, 81.8]
+    what: "wide concrete walk leaving the west end of the covered floor to the south, flush, forking into two paths with a lamp post at the fork"
+    notes: "slab benches on both sides where it leaves the paving"
+  - at_campus_m: [-70.5, 64.9]
+    what: "concrete path running north to the west-end entrance under the south wing"
+    notes: "lawn and trees both sides, a low brick planter wall at the west block"
+  - at_campus_m: [-61.9, 49.2]
+    what: "lamp_post with a banner beside the south lawn path, flower bed"
+    notes: ""
+  - at_campus_m: [-12.4, 81.2]
+    what: "concrete path from the east mouth of the covered floor going east, shrubs both sides"
+    notes: "flush with the covered floor, no step seen"
+  - at_campus_m: [-2.4, 115.1]
+    what: "path along the east side of the Annex, gravel strip against the wall"
+    notes: "cameras at y 94.5, 115.1 and 132.8"
+  - at_campus_m: [-33.4, 140.1]
+    what: "asphalt yard north of Gyte and the Annex, round manhole cover in it"
+    notes: "vehicles can reach this side"
+  - at_campus_m: [-69.2, 132.6]
+    what: "steps, about 10 risers, steel, rail both sides, up to a door on Gyte's upper level"
+    notes: "not a route for a wheeled robot"
+summary: >
+  Gyte is a two-storey brick ring around a courtyard, not a solid block. Its south wing stands on round,
+  grey-mosaic-tiled columns: the ground floor there is an open paved aisle about 9 bays long and one bay deep
+  (two column rows, south row 10 or 11 columns, north row 7 or 8), concrete floor with a framed brick-paver
+  panel in each bay, flat white ceiling with round lights, clear height about one and a half doors. The four
+  cameras under that roof are at y 82 to 85, x -35 to -78; no camera stands anywhere else inside the
+  rectangle. The courtyard ("hole in the middle") lies north of the aisle and is entered from it at ground
+  level along its whole length; it holds lawn, trees, benches and a picnic table. Glass doors open onto the
+  aisle at the west end, at the north-west lobby (sign G-3) and near the east end. The night video's tiled
+  columns, paver panels and bins match this aisle (high confidence). The Annex is one tall brick storey over
+  a glass-block basement, attached to Gyte's east side (medium confidence). Not done because the browser
+  connection dropped: the west facade, a clean column recount, close views of thresholds.

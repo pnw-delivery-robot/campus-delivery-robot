@@ -1,0 +1,137 @@
+# Details of buildings that the one-solid-block model lacks: covered walkways under upper floors, columns,
+# courtyards, and furniture that stands at a known place. tools/campus_buildings.py builds them; a building
+# that is not listed here is one solid block of its footprint, as before.
+#
+# Coordinates: campus frame, metres, x east, y north. Clear heights are above the ground under the building.
+#
+# WHERE EACH KIND OF NUMBER COMES FROM (2026-12-03):
+#   outlines, courtyards, roof edges: the 2018 lidar (worlds_src/indiana/lidar, public domain), +/- 0.5 m.
+#   what is there, how many, what kind: Google Street View of July 2011, looked at by survey agents and
+#     written down in our own words (worlds_src/street_view/*.yaml). Counts and kinds only: no length was
+#     read off a picture (.claude/skills/street-view-survey). 2011 is old; Jih says the campus has changed
+#     little apart from the Nils K. Nelson building and Calumet Hall.
+#   furniture of today: Jih's own videos of 2 Dec 2026 (docs/survey/video-notes-2026-12-02.md).
+#   everything marked "estimated": a guess from the above (a count spread evenly, a size class turned into
+#     metres). The route survey with a tape replaces these (docs/survey/route_survey_rows.csv, stops A and V).
+# Nothing here is measured on site. Simulation only.
+
+buildings:
+  Student Union and Library:
+    open_ground_floor:
+      - name: covered walkway along the north side (where a delivery starts)
+        pts: [[-49.5, 12.2], [22.0, 12.2], [22.0, 18.7], [-49.5, 18.7]]
+        clear_height_m: 3.0
+        source: >-
+          seen: Street View Jul 2011, four cameras stood under this roof (worlds_src/street_view/sulb.yaml): the
+          ground floor is open along the north side from the north-west corner to an end wall, 7 bays, open at
+          its west end. North edge and west end: the lidar roof edge. East end wall at x = 22.0: estimated
+          (7 bays of about 10 m; the survey could not place it). Depth 6.5 m: estimated from what stands in it
+          (a bench row, a lane, the paver patches with tables, a lane wider than a double door). Clear height:
+          estimated from "about one and a half doors".
+        confidence: "that it exists and on which side: high; length, depth and height: low"
+    columns:
+      - row: {from: [-49.05, 18.25], to: [21.55, 18.25], count: 8}
+        shape: square
+        size_m: 0.9
+        color: [0.55, 0.3, 0.22]
+        source: >-
+          count: 8 square red-brown brick piers seen (Street View Jul 2011; could be 7 or 9, trees block any
+          single view). Positions: spread evenly, estimated. Size: estimated from "a little wider than a door leaf".
+    doors:        # written down, not built: the walls are solid either way
+      - {name: C-2, at: [-46.0, 12.2], facing: north, kind: "double door, flush, no step seen", source: "seen: Street View Jul 2011; position estimated. A tube rail stands beside it: purpose not seen, check on site"}
+      - {name: C-1, at: [16.51, 12.2], facing: north, kind: "main entrance, two double doors, flush", source: "seen: Street View Jul 2011, easternmost bay; position estimated"}
+      - {name: east end wall door, at: [22.0, 15.5], facing: west, kind: "single flush door", source: "seen: Street View Jul 2011; position estimated"}
+    furniture:
+      - {kind: slab_bench, at: [-47.07, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-44.01, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-40.95, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-36.98, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-33.92, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-30.86, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-26.9, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-23.84, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-20.77, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-16.81, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-13.75, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-10.69, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-6.73, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-3.66, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: slab_bench, at: [-0.6, 18.25], yaw_deg: 0, source: "seen: about 3 per bay between the piers (Street View Jul 2011, 7 counted in three bays; Jih's video of 2 Dec 2026: ten or more). Positions and total estimated"}
+      - {kind: round_table, at: [-33.92, 15.9], yaw_deg: 0, source: "seen: round pedestal tables on the brick paver patches in the middle of the walkway (Jih's video of 2 Dec 2026); one patch per bay in 2011. How many and where: estimated"}
+      - {kind: round_table, at: [-23.84, 15.9], yaw_deg: 0, source: "seen: round pedestal tables on the brick paver patches in the middle of the walkway (Jih's video of 2 Dec 2026); one patch per bay in 2011. How many and where: estimated"}
+      - {kind: round_table, at: [-13.75, 15.9], yaw_deg: 0, source: "seen: round pedestal tables on the brick paver patches in the middle of the walkway (Jih's video of 2 Dec 2026); one patch per bay in 2011. How many and where: estimated"}
+      - {kind: round_table, at: [-3.66, 15.9], yaw_deg: 0, source: "seen: round pedestal tables on the brick paver patches in the middle of the walkway (Jih's video of 2 Dec 2026); one patch per bay in 2011. How many and where: estimated"}
+      - {kind: bin, at: [12.36, 17.4], source: "seen: a concrete bin at each pier of the entrance bay (Street View Jul 2011); position estimated"}
+      - {kind: bin, at: [20.65, 17.4], source: "seen: a concrete bin at each pier of the entrance bay (Street View Jul 2011); position estimated"}
+      - {kind: bin, at: [-44.4, 12.7], source: "seen: a concrete bin beside door C-2 (Street View Jul 2011); position estimated"}
+    seen_not_built:
+      - "the walkway's back wall is not straight: a door recess, a window wall on a brick kerb, a wall block that projects into the walkway, the entrance alcove"
+      - "a ground-level shrub bed closes the north edge of the western bays: the ways out are the west end and the entrance bays"
+      - "globe lamps on the piers and the back wall; a bike rack and a notice case at the projecting wall (2011)"
+      - "a low flat roof about 3.5 m up south of the building, x -2 to 41, y -41 to -32 (2018 lidar); one 2011 camera stood under it at its east end beside a brick pier. Whether it is open underneath for its whole length is not known, so it is not built"
+      - "a canopy over a doorway on the west side, about x -53 to -50, y -9 to 3 (2018 lidar: low roof; Street View 2011: a flat slab on two supports)"
+      - "the east wing is a lower, windowless brick block with a one-storey lean-to along its east wall and a switchback ramp with rails to a canopied door at its north end"
+      - "an entrance plaza north of the main entrance: a kerbed planting island, three benches with backs, two bins, an information board on two posts"
+
+  Millard E. Gyte Science Building:
+    open_ground_floor:
+      - name: open floor under the south wing (the place to sit that Jih describes)
+        pts: [[-83, 77.5], [-22, 77.5], [-22, 88.5], [-32.5, 88.5], [-32.5, 90], [-83, 90]]
+        clear_height_m: 3.0
+        source: >-
+          seen: Street View Jul 2011, four cameras stood under this roof (worlds_src/street_view/gyte.yaml): the
+          south wing has an upper storey only, on round columns, from the east end to the west block's glass
+          entrance, open to the lawn on the south and to the courtyard on the north. Outline: the lidar roof of
+          the south wing (y 77.5 to 90) between the west block (x = -83) and the east end; the east wing's end
+          wall at y = 88.5 is estimated. Clear height: estimated from "about one and a half doors".
+        confidence: "that it exists and where: high; the west end and the height: low"
+    courtyards:
+      - name: the courtyard ("a hole in the middle")
+        pts: [[-75.5, 90], [-32.5, 90], [-32.5, 105.5], [-75.5, 105.5]]
+        source: "measured: 2018 lidar, ground returns inside the roof outline, +/- 0.5 m. Seen from the open floor (Street View Jul 2011): lawn, mulch beds, trees, benches, entered at ground level along its whole south edge"
+    columns:
+      - row: {from: [-23.0, 78.6], to: [-78.8, 78.6], count: 10}
+        shape: round
+        size_m: 0.6
+        color: [0.75, 0.76, 0.78]
+        source: >-
+          count: 10 (possibly 11) round columns clad in small grey tiles in the south row (Street View Jul 2011).
+          Spacing 6.2 m: estimated, 9 bays over the 56 m of the south wing; it also puts exactly 7 columns
+          between the east wing and the glass lobby, which is the count seen in the north row. Row 1.1 m inside
+          the lidar roof edge: estimated. Diameter: estimated from "a bit narrower than a door leaf".
+      - row: {from: [-35.4, 88.9], to: [-72.6, 88.9], count: 7}
+        shape: round
+        size_m: 0.6
+        color: [0.75, 0.76, 0.78]
+        source: >-
+          count: 7 (possibly 8) in the north row, which stops at the east wing and at the glass lobby (Street
+          View Jul 2011). Opposite the south row's columns: seen ("they stand in pairs across the aisle").
+          Row position estimated. The survey judged the two rows about one bay apart, which would be 6 m, not
+          the 10 m used here: to be measured.
+    furniture:
+      - {kind: slab_bench, at: [-80.8, 76.6], yaw_deg: 0, source: "seen: two flat backless benches at the south edge of the paving at the west end, one each side of the walk that leaves south (Street View Jul 2011); position estimated"}
+      - {kind: slab_bench, at: [-74.6, 76.6], yaw_deg: 0, source: "seen: as above; position estimated"}
+      - {kind: bin, at: [-78.8, 79.6], source: "seen: a bin beside the westmost south column (Street View Jul 2011); position estimated"}
+      - {kind: bin, at: [-29.2, 79.6], source: "seen: a light concrete bin beside the second or third south column from the east (Street View Jul 2011); position estimated"}
+      - {kind: picnic_table, at: [-50.9, 83.75], yaw_deg: 0, source: "seen: wooden picnic tables under this roof (Jih's video of 2 Dec 2026; none there in 2011). How many and where: estimated"}
+      - {kind: picnic_table, at: [-63.3, 83.75], yaw_deg: 0, source: "seen: as above; estimated"}
+    doors:
+      - {name: west end, at: [-83, 83.5], facing: east, kind: "glass entrance wall of the west block, double doors, flush", source: "seen: Street View Jul 2011; position estimated"}
+      - {name: G-3, at: [-79, 90], facing: south, kind: "glass lobby at the north-west corner of the open floor", source: "seen: Street View Jul 2011; position estimated"}
+      - {name: east end, at: [-27, 88.5], facing: south, kind: "double glass doors in the east wing's end wall, flush", source: "seen: Street View Jul 2011; position estimated"}
+    seen_not_built:
+      - "one framed brick paver panel per bay down the middle of the open floor; a flat white ceiling with round lights"
+      - "the glass lobby (G-3) at the north-west corner of the open floor; a short handrail near it on the courtyard side"
+      - "benches and a picnic table in the courtyard (the courtyard's trees are the lidar's)"
+      - "an outside steel stair of about ten steps on the north side near x = -70; a tall glazed entrance on the north side near x = -118"
+      - "the west facade: not looked at"
+
+# Seen in the same survey and not built, with the reason. Details: worlds_src/street_view/*.yaml.
+seen_not_built_elsewhere:
+  - "Gene Stratton Porter Hall: a flat canopy on round concrete columns (4 seen) at the south-west entrance. Extent not known"
+  - "Donald S. Powers building: a small recessed porch with one square pier on the north side, about x -108 to -104, y 230 to 236"
+  - "the links Potter to Classroom Office Building and Classroom Office Building to Anderson are one-storey glazed corridors; the model has them at full height (it has one height per building)"
+  - "C.H. Lawshe Hall: the brick ground floor is set back under the upper storeys on the east side; no columns seen"
+  - "169th St. Parking Garage: open decks between brick piers, stair towers at three corners; the car entrance was not found"
+  - "along the route: lamp posts at the walkway's west edge (5 seen between y -78 and -210), a notice board on two posts near [-72, -146] whose board reaches from knee to head height, a round drain grate at the junction near y -76. Not built: the modelled walkway line lies about 2 m west of the real walkway's centre there (2023 aerial), so anything placed at the real edge would stand on the modelled route"
+  - "not looked at (the browser on Jih's Mac dropped out): the Police building, University Services, the Fitness and Recreation Center, Peregrine and Griffin Halls, the route south of y = -200, most of the Student Union's south and west sides"

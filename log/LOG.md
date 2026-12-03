@@ -1,5 +1,42 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-03 (campus buildings from Street View and lidar: the Student Union's covered walkway, Gyte's open floor and courtyard) · Claude with Jih · feat/campus-building-details
+Correction first: the entry of 2026-12-02 on the Street View look, and `worlds_src/pnw_hammond_street_survey.yaml`,
+said Street View does not cover the campus walkways. That was wrong: the July 2011 imagery covers most of them,
+also under the Gyte building and under the Student Union's covered walkway. Jih pointed it out.
+Did: Jih asked for the campus to match the real one building by building, down to the pillars, using Google
+Maps' street-level view and several agents.
+(1) Five survey agents, one browser tab each on Jih's Mac, one area each (Student Union, Gyte, north-west
+buildings, east and south buildings, the route). They wrote counts, kinds and the camera positions the page
+reports, in our own words, to `worlds_src/street_view/*.yaml`. No picture was saved, traced or measured; the
+screenshots the tools cached were deleted. All five stopped at about 40 views: the connection to the Mac dropped.
+(2) `tools/campus_buildings.py` + `worlds_src/pnw_hammond_building_details.yaml`: open ground floors under
+upper storeys, courtyards, columns, furniture at a known place. `gen_campus.py --no-details` builds the old
+campus (identical to the old generator's output on the same inputs, apart from window-band names).
+(3) In the campus now: the Student Union's covered walkway on its north side (8 brick piers, 15 slab benches,
+4 round tables, 3 bins; a delivery from door C-2 starts under this roof); Gyte as a ring round a courtyard with
+an open floor under its south wing on 17 round columns; Gyte Annex one storey. Outlines of the Student Union,
+Gyte and the annex now come from the 2018 lidar (the OpenStreetMap outline and our photo trace were 2 to 3.5 m
+off). The drive west of the Student Union is one road-level stretch (2023 aerial photo): two generated curb
+ramps on the route are gone, at survey stops B2 and C1.
+(4) New tests: `tests/campus_buildings_check.py` (no simulator, in CI) and
+`tests/campus_covered_walkway_test.py`. `tools/campus_snapshot.py --views-json` takes chosen views.
+(5) Survey list: 9 rows added (now 102, 59 must), in the CSV and the Sheet.
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-03-campus-buildings/`): building check passes; curb test 6/6;
+route drive reaches Calumet Hall in 427.6 s; drop test without the camera node 4/4; covered-walkway test 3/3
+(27 m out of the Student Union's walkway and 30 m along Gyte's open floor at 0.9 m/s with no slowing; stopped
+1.37 m before a picnic table in the lane, by the 3D LiDAR). Five pictures from the simulator in the report.
+Honest limits: the imagery is from 2011. Lengths under the roofs are estimates: the walkway's length, depth and
+height, pier and column spacing and size, every furniture position. The route graph is unchanged (same edges,
+same 363.9 m).
+Not done: the survey is incomplete (not looked at: Police, University Services, Fitness and Recreation Center,
+Peregrine and Griffin Halls, the route south of y = -200, most of the Student Union's south and west sides,
+Gyte's west side). Seen and not built: lamp posts and a notice board at the walkway's edge near Lawshe Hall,
+because the modelled walkway line lies about 2 m west of the real walkway there (2023 aerial); one-storey
+links between the north-west buildings; canopies at the Student Union and Porter Hall. The simulated GPS still
+works under the roofs. The 240 s perception run on the route and the 20-minute furniture test were not re-run
+(the safety monitor, the LiDAR poses and the cart's outline did not change).
+
 ## 2026-12-02 (Jih's campus videos: what the simulator lacks there; two new furniture shapes tested) · Claude with Jih · feat/campus-video-notes
 Did: Jih sent three night videos of the Gyte building and SULB (16.5 s, 4.2 s, 3.6 s; no measurements) and
 said the simulator still lacks things at these places. The videos are not in the repo: people walk through

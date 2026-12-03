@@ -30,6 +30,8 @@ foreach(v ${CAMPUS_VARIANTS})
             --truth-json ${CAMPUS_DATA}/truth.json --ground-model-out ${CMAKE_CURRENT_BINARY_DIR}/models
             --levels-out ${CAMPUS_DATA}/levels.npz
     DEPENDS ${REPO_ROOT}/tools/gen_campus.py ${REPO_ROOT}/tools/campus_ground.py
+            ${REPO_ROOT}/tools/campus_buildings.py ${REPO_ROOT}/tools/campus_furniture.py
+            ${REPO_ROOT}/worlds_src/pnw_hammond_building_details.yaml
             ${REPO_ROOT}/worlds_src/pnw_hammond_osm.json ${REPO_ROOT}/worlds_src/pnw_hammond_trees.json
             ${REPO_ROOT}/worlds_src/indiana/car_surface_2018.png
             ${REPO_ROOT}/worlds_src/indiana/building_heights_2018.json

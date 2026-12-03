@@ -29,6 +29,20 @@ ground model from them. Sources and their licences: `docs/campus-sources.md`. Ke
 5. `python tests/campus_route_drive.py --torque 2.26 --grip 0.5` still reaches Calumet Hall.
 6. Log entry + `docs/campus-sources.md`.
 
+## Buildings that are not solid blocks
+
+- `worlds_src/pnw_hammond_building_details.yaml` + `tools/campus_buildings.py`: open ground floors under upper
+  storeys (`open_ground_floor`, with a clear height), `courtyards`, `columns` (a `row`, a `grid` or a list),
+  `canopies` and `furniture` at a known place. A building not listed there stays one solid block.
+- Cut-outs must run along x or y (the campus is on a north-south grid). Every entry needs a `source`.
+- Where numbers come from: outlines and roof edges from the lidar (`worlds_src/indiana/lidar`, load with
+  `campus_lidar.load_points()`; roofs lean in the aerial photo, lidar points do not); what is there and how many
+  from Street View (`street-view-survey` skill: counts and kinds, never lengths); the rest is `estimated` until
+  the tape survey. Write down what was seen and not built under `seen_not_built`.
+- After a change: `python tests/campus_buildings_check.py` (no simulator), `colcon build`, pictures with
+  `python tools/campus_snapshot.py --views-json <file>`, then `python tests/campus_covered_walkway_test.py`.
+- `python tools/gen_campus.py --no-details` builds the campus of solid blocks, for comparison.
+
 ## Ground levels, curb ramps and trees
 
 - `tools/campus_lidar.py` reads the committed lidar tiles (`worlds_src/indiana/lidar/*.laz`, USGS, public domain)

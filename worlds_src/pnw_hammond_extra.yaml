@@ -17,22 +17,33 @@ buildings:
     pts: [[-129, -318], [-82, -318], [-82, -282], [-92, -282], [-92, -294], [-120, -294], [-120, -282],
           [-129, -282], [-129, -318]]
 
-  # Missing from OpenStreetMap (checked 2026-12-02), traced from the 2023 IndianaMap aerial (0.5 m pixels,
-  # +/- 1 m). The Gyte building has an open courtyard; the model is a solid block (roof only differs).
+  # Missing from OpenStreetMap (checked 2026-12-02). Outlines from the 2018 lidar (worlds_src/indiana/lidar,
+  # roof returns more than 4 m above the ground, 0.5 m cells, about +/- 0.5 m), which replaced a trace from
+  # the 2023 aerial photo on 2026-12-03: the photo had the south wall 2 to 3.5 m too far south (roofs lean in
+  # an aerial photo, lidar points do not). Gyte is a ring round a courtyard with an open ground floor under its
+  # south wing: worlds_src/pnw_hammond_building_details.yaml.
   - name: Millard E. Gyte Science Building
     levels: 2
-    level_source: "default, not verified (built 1951)"
-    color: [0.86, 0.84, 0.8]
-    pts: [[-129.6, 74], [-22, 74], [-22, 122], [-129.6, 122], [-129.6, 74]]
+    level_source: "seen: two storeys on the south and north sides (Street View Jul 2011, worlds_src/street_view/gyte.yaml)"
+    color: [0.62, 0.36, 0.28]
+    color_source: "seen: red-brown brick (Street View Jul 2011)"
+    pts: [[-129, 75.5], [-83, 75.5], [-83, 77.5], [-22, 77.5], [-22, 122.5], [-76, 122.5], [-76, 125], [-129, 125],
+          [-129, 75.5]]
   - name: Gyte Annex
-    levels: 2
-    level_source: "default, not verified"
-    pts: [[-22, 83], [-6, 83], [-6, 132], [-22, 132], [-22, 83]]
+    levels: 1
+    level_source: "seen: one tall storey over a half-sunk basement (Street View Jul 2011); lidar roof 5.3 m"
+    color: [0.62, 0.36, 0.28]
+    pts: [[-22, 85], [-6, 85], [-6, 127], [-22, 127], [-22, 85]]
 
 # Floors and looks of OSM buildings. source: stated = published fact; estimated = published floor area /
 # OSM footprint (rounded); default = nothing found yet.
 building_info:
-  Student Union and Library: {levels: 3, source: "estimated: 155,000 sq ft / 5,300 m2 footprint = 2.7"}
+  # pts replaces the OpenStreetMap outline, which lies 2 to 3.5 m north and west of the roof the 2018 lidar
+  # measured (returns more than 6 m above the ground, 0.5 m cells, about +/- 0.5 m). The east wing (x 40 to 55)
+  # is lower (8.7 to 11.6 m) and a centre block higher (17.6 m); the model uses one height.
+  Student Union and Library: {levels: 3, source: "seen: open ground floor plus two upper floors on the north side (Street View Jul 2011); 155,000 sq ft / 5,300 m2 footprint = 2.7",
+    color: [0.74, 0.72, 0.68],
+    pts: [[-49.5, -31], [55, -31], [55, 9], [40, 9], [40, 18.7], [-49.5, 18.7], [-49.5, -31]]}
   Nils K. Nelson Bioscience Innovation Building: {levels: 3, extra_height_m: 4, color: [0.78, 0.8, 0.82],
     source: "stated: 3 storeys + mechanical penthouse, silver aluminium composite panels (Structurepoint, Design & Build with Metal)"}
   Classroom Office Building: {levels: 3, source: "stated: three-story, 100,000 sq ft (Purdue News 1998)"}
@@ -49,6 +60,16 @@ extra_paths:
 
 # Ground patches drawn over the 2023 photo where the campus has changed since. Visual only.
 site_patches:
+  # The drive west of the Student Union: the 2018 mask has it about 2 m too narrow between y -12 and -22, so
+  # the generator took the marked walking lane on it for a raised sidewalk. On the 2023 photo (15 cm pixels)
+  # the asphalt is 8 m wide and continuous, with a yellow ladder-marked lane on it; Street View of Jul 2011 shows
+  # the lane on the asphalt at road level and the walkway from the Student Union meeting it flush
+  # (worlds_src/street_view/route.yaml).
+  - name: drive west of the Student Union
+    material: asphalt
+    source: "traced from the 2023 IndianaMap aerial (route_ortho_2023_15cm.jpg), +/- 0.5 m"
+    visual: false      # the photo shows it as it is; only the level is corrected
+    pts: [[-76.5, -17], [-76.5, 8], [-68.5, 8], [-68.5, -26], [-74.5, -26], [-76.5, -17]]
   - name: Calumet Hall site (was a parking lot in 2023)
     source: "PNW illustrated map: lawns west and south of the building, drive along the north side; estimated"
     material: grass
@@ -111,7 +132,9 @@ ground:
 
 # Delivery endpoints. door = where the cart stops (estimated until surveyed); it is snapped to the walkway graph.
 endpoints:
-  SULB: {building: Student Union and Library}
+  # door C-2: a double door at the west end of the covered walkway on the north side, in its back wall
+  # (Street View Jul 2011). Position estimated from the walkway's west end, not measured.
+  SULB: {building: Student Union and Library, door: [-46.0, 12.2]}
   Calumet Hall: {building: Calumet Hall, door: [-105, -288]}
 
 defaults:
