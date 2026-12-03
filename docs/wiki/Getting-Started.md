@@ -21,13 +21,14 @@ bash tests/ros_smoke.sh                      # should end with all OK
 Works as above. Add `gui:=true` to `ros2 launch cart_bringup sim.launch.py` for the Gazebo window.
 
 ## macOS (Apple silicon)
-Not run on a Mac yet. The environment solves for osx-arm64 (checked 2026-12-02: same versions as Linux,
-needs macOS 14 or newer). No Docker needed. In zsh, with Anaconda or Miniconda already installed:
+**Partly run** (2026-12-02, Jih's Mac, Anaconda): the environment installs, `colcon build` works and the
+keyboard teleop starts and publishes. Not reported yet: whether the Gazebo window opens, whether the simulated
+sensors render and whether `bash tests/ros_smoke.sh` passes. Needs macOS 14 or newer. No Docker needed.
+In zsh, with Anaconda or Miniconda already installed:
 
 ```zsh
 mkdir -p ~/Desktop/repos && cd ~/Desktop/repos
 git clone https://github.com/pnw-delivery-robot/campus-delivery-robot.git && cd campus-delivery-robot
-git checkout feat/components-and-street-survey     # until PRs #15 and #17 are merged
 conda env create -f environment.yml                # 10-20 min, about 880 MB
 conda activate cart-sim
 export COLCON_LOG_PATH=build/colcon_log
@@ -35,10 +36,27 @@ colcon build && source install/setup.zsh           # zsh: setup.zsh, not setup.b
 ros2 launch cart_bringup campus.launch.py gui:=true follow_route:=false
 ```
 
-Then, in a second terminal (`conda activate cart-sim`, `cd` to the repo, `source install/setup.zsh`):
-`python tools/wasd_teleop.py` and drive with W A S D. The launch file starts Gazebo's simulation and its
-window as two processes on macOS, because Gazebo cannot run both in one there.
-If the window does not open, run headless and watch with Foxglove (below). Post what happened in an issue.
+Then, in a **new** terminal window:
+
+```zsh
+cd ~/Desktop/repos/campus-delivery-robot
+conda activate cart-sim && source install/setup.zsh
+python tools/wasd_teleop.py                        # W A S D, Shift = faster, Space = stop, X = quit
+```
+
+The launch file starts Gazebo's simulation and its window as two processes on macOS, because Gazebo cannot
+run both in one there.
+
+- **`command not found: ament_zsh_to_array`** appears when `conda activate cart-sim` is run again in a
+  terminal that already sourced `install/setup.zsh`. It is harmless (everything is still set up); a new
+  terminal window avoids it.
+- **The cart does not move.** The safety monitor does not let the cart drive without a fresh cloud from the
+  simulated 3D LiDAR, and nobody has confirmed that Gazebo renders the sensors on macOS. Check with
+  `ros2 topic hz /lidar3d/points` (should be about 5.5 Hz). If it is silent, `python tools/wasd_teleop.py --raw`
+  drives the wheels directly, with nothing stopping the cart for obstacles.
+- **The window does not open or is very slow.** Leave out `gui:=true` and watch with Foxglove (below).
+
+Post what happened in an issue labelled `dev-env`, with the output of `bash tests/ros_smoke.sh`.
 
 ## Windows
 Use **WSL2 with Ubuntu 24.04** and follow the Linux steps (WSLg shows the Gazebo window). Native win-64
