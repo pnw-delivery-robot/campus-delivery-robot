@@ -9,7 +9,8 @@ picture back and compares it with the ground the cart actually drives on (campus
     cannot tell: shadow, a roof). Stretches where it shows lawn are listed: there the walkway line is not
     where the real walkway is. The painted picture cannot answer this, it draws every mapped walkway;
   * a lawn the model itself defines (the Calumet Hall site patch) is green;
-  * the curbs of the diagonal drive south-west of the Student Union are straight lines in the built mesh.
+  * the curbs of the diagonal drive south-west of the Student Union are straight lines in the built mesh;
+  * a walkway's two painted edges are straight and parallel (measured on one walk).
 
 It checks looks against levels. It says nothing about whether the levels are right. Simulation only.
 
@@ -32,6 +33,7 @@ SHARE = ROOT / "install/cart_gazebo/share/cart_gazebo"
 CAR_DARK_ROUTE, CAR_DARK_CAMPUS = 0.93, 0.80     # share of road-level ground that must be dark (15 cm, 50 cm picture)
 ROUTE_OFF = 0.08                                  # share of the raised route the photo may show as not concrete
 LAWN_GREEN = 0.95
+EDGE_SPREAD = 0.15                                # m: how much a walkway's painted edge may wander along a straight stretch
 STRAIGHT_RMS, STRAIGHT_MAX = 0.1, 0.25            # m: a curb line may stray this much from a straight line
 
 
@@ -167,6 +169,32 @@ def main() -> int:
     out["diagonal_drive_curbs"] = {"sides": sides, "width_m": round(float(abs(np.median(across[across > 0]) - np.median(across[across < 0]))), 2),
                                    "rms_allowed_m": STRAIGHT_RMS, "max_allowed_m": STRAIGHT_MAX, "pass": passed,
                                    "meaning": "how far each curb line strays from a straight line over 28 m; the old 0.5 m grid gave a staircase"}
+
+    # 5. a walkway's edges are two straight parallel lines: the walk from the Student Union's south-west corner
+    #    to the dock court (pnw_hammond_extra.yaml, path_corrections), read across every half metre
+    (ax, ay), (bx, by) = (-66.5, -9.4), (-51.9, -34.2)
+    length = math.hypot(bx - ax, by - ay)
+    ux, uy = (bx - ax) / length, (by - ay) / length
+    lefts, rights = [], []
+    for t in np.arange(3.0, length - 3.0, 0.5):
+        cx, cy = ax + ux * t, ay + uy * t
+        if route_pic.at(cx, cy) != "light":
+            continue
+        edge = []
+        for side in (-1, 1):
+            d = 0.0
+            while d < 4.0 and route_pic.at(cx - uy * side * (d + 0.05), cy + ux * side * (d + 0.05)) == "light":
+                d += 0.05
+            edge.append(d)
+        lefts.append(edge[0])
+        rights.append(edge[1])
+    spread = round(float(max(np.std(lefts), np.std(rights))), 3) if len(lefts) > 10 else None
+    passed = spread is not None and spread <= EDGE_SPREAD
+    ok &= passed
+    out["walkway_edges"] = {"walk": "Student Union south-west corner to the dock court", "sections": len(lefts),
+                            "width_m": round(float(np.median(lefts) + np.median(rights)), 2) if lefts else None,
+                            "edge_spread_m": spread, "allowed_m": EDGE_SPREAD, "pass": bool(passed),
+                            "meaning": "standard deviation of each edge's distance from the walkway's line; a ragged edge is 0.3 m or more"}
 
     out["all_pass"] = bool(ok)
     text = json.dumps(out, indent=1)

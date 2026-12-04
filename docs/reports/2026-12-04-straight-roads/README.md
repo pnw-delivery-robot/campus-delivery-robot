@@ -160,6 +160,32 @@ Not done: the other walkway lines on campus have not been checked against the ph
 lies beside its real walk, the picture now shows two strips side by side. The line near Lawshe Hall (2 m off,
 in BLOCKERS) is one.
 
+## Fifth pass, same day: straight path lines
+
+Jih, with a Street View frame of a walk (two straight parallel edges): "straighten the pathlines."
+
+The strips of the fourth pass had the photo's ragged outline added to them, so every walkway bulged where the
+photo happened to see a little more. Now each stretch of a mapped walkway is drawn as ONE strip with two
+straight parallel edges, and the photo's own ragged version of that stretch is taken out:
+
+- where the photo shows the walkway, the strip's two edges are read off it (the concrete across the line
+  every half metre, the median over the stretch), so the width is the real one, +/- 0.2 m;
+- where it shows nothing (trees, shadow), the strip has the map's standard width, centred on the line;
+- a paved place 7.5 m wide or more (the plaza) keeps the photo's outline;
+- paving the photo "sees" within 2.5 m of a building outline is no longer trusted (it is the roof's own
+  bright edge, leaning out over the wall), unless the map has a walkway there.
+
+On the route picture: 31 stretches with edges read off the photo, 28 at map width, 4 paved places. On the
+whole-campus picture (50 cm pixels): 365, 264, 55.
+
+Looks only: the ground meshes are byte-identical before and after. New in the look check: the two painted
+edges of the walk from the Student Union's south-west corner each wander 0.06 m (standard deviation) along
+25 m; its width reads 1.6 m (Street View: one panel wide). Pictures: `walk_edges_before_after.jpg`,
+`paths_from_above_before_after.jpg`, `route_north_half_ground_picture.jpg`, `peregrine_path_eye_level.jpg`.
+
+Not straightened: the edges of the car parks where cars and painted stalls stood in the photo (the traced
+outline still has teeth of up to a metre there), and anything the map has no line for.
+
 ## What is still wrong
 
 - **Edges under shadow and parked cars keep the 2018 outline**, smoothed: up to 1.5 m off. The west car park's

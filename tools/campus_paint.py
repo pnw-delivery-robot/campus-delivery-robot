@@ -12,7 +12,8 @@ a walkway from a lawn from a drive in the simulator. This makes the picture that
   pads         concrete at road level (site patches of that material), a little greyer than a walkway;
   walkway      where the photo shows concrete: bright and colourless, or grey and colourless in shade; and where
                OpenStreetMap has a walkway and the photo is in shadow there or shows nothing within 2.5 m of
-               it (coarse pixels), light; edges redrawn as straight runs;
+               it (coarse pixels), light. Every mapped walkway is one strip with straight parallel edges,
+               its width read off the photo where the photo shows it;
   grass        everything else, green. Under building outlines too: the buildings stand on it.
 The photo's own light and dark is kept faintly on top, so tree shadows and joints still show.
 
@@ -71,6 +72,66 @@ def _straighten(mask: np.ndarray, smooth_px: float, tol_px: float, min_area_px: 
             if len(ring) >= 3 and (k == 0 or abs(area(ring)) >= min_area_px):
                 d.polygon([tuple(q) for q in ring.tolist()], fill=0 if k else 255)
     return np.asarray(out) > 127
+
+
+ROOF_LEAN = 2.5        # m: photo-seen paving this close to a building outline is not trusted (the roof's own edge)
+REACH, NEAR, MAX_OFF, PLAZA = 5.0, 1.0, 1.5, 7.5      # m: how far across a walkway line the photo is read; how
+#   near the line concrete must lie to belong to it; how far a walkway's middle may lie from its line; from what
+#   width on it is a paved place, not a walkway
+
+
+def _strips(seen: np.ndarray, walks: list, x0: float, y1: float, mx: float, my: float):
+    """One straight-edged strip per stretch of mapped walkway. Returns ([(quad, [quads to clear])], counts).
+    quad: the strip's four corners in metres. To clear: where the photo's own ragged run of that walkway lies."""
+    H, W = seen.shape
+    lat = np.arange(-REACH, REACH + 1e-6, max(mx, my))
+    mid = len(lat) // 2
+    out, counts = [], {"edges read off the photo": 0, "map width, photo shows nothing": 0, "paved place, photo kept": 0}
+    for width, pts in walks:
+        for a, b in zip(pts[:-1], pts[1:]):
+            L = math.hypot(b[0] - a[0], b[1] - a[1])
+            if L < 0.3:
+                continue
+            ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+            nx, ny = -uy, ux
+            ts = np.arange(0.25, L, 0.5) if L >= 1.0 else np.array([L / 2])
+            px = a[0] + ux * ts[:, None] + nx * lat[None, :]
+            py = a[1] + uy * ts[:, None] + ny * lat[None, :]
+            u, v = ((px - x0) / mx).astype(int), ((y1 - py) / my).astype(int)
+            ok = (u >= 0) & (u < W) & (v >= 0) & (v < H)
+            on_picture = bool(ok[:, mid].any())
+            rows = np.zeros(u.shape, bool)
+            rows[ok] = seen[v[ok], u[ok]]
+            runs = []                                          # (t, left, right) of the concrete at the line
+            for k in range(len(ts)):
+                r = rows[k]
+                close = np.nonzero(r & (np.abs(lat) <= NEAR))[0]
+                if not len(close):
+                    continue
+                i = j = int(close[np.argmin(np.abs(close - mid))])
+                while i > 0 and r[i - 1]:
+                    i -= 1
+                while j < len(lat) - 1 and r[j + 1]:
+                    j += 1
+                runs.append((float(ts[k]), float(lat[i]), float(lat[j])))
+            left, right, kind = -width / 2, width / 2, "map width, photo shows nothing"
+            if len(runs) >= max(3, 0.3 * len(ts)):
+                lo, hi = float(np.median([r[1] for r in runs])), float(np.median([r[2] for r in runs]))
+                if hi - lo >= PLAZA:
+                    kind = "paved place, photo kept"
+                elif abs((lo + hi) / 2) <= MAX_OFF and hi - lo >= 0.9:
+                    left, right, kind = lo, hi, "edges read off the photo"
+            counts[kind] += on_picture
+            e = (right - left) / 2                              # square ends, so strips meet at corners
+
+            def quad(t0, t1, l, r):
+                return [(a[0] + ux * t0 + nx * l, a[1] + uy * t0 + ny * l), (a[0] + ux * t1 + nx * l, a[1] + uy * t1 + ny * l),
+                        (a[0] + ux * t1 + nx * r, a[1] + uy * t1 + ny * r), (a[0] + ux * t0 + nx * r, a[1] + uy * t0 + ny * r)]
+            cleared = []
+            if kind == "edges read off the photo":             # take out the photo's version of this stretch
+                cleared = [quad(t - 0.3, t + 0.3, l - 0.3, r + 0.3) for t, l, r in runs if r - l <= (right - left) + 1.5]
+            out.append((quad(-e, L + e, left, right), cleared))
+    return out, counts
 
 
 KERB = 0.4             # m, the concrete band drawn along every car surface (the curb's top)
@@ -150,7 +211,11 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
         ImageFilter.GaussianBlur(3.0 / (f * mx)))
     around = np.asarray(around.resize((W, H), Image.BILINEAR)).astype(np.float32)
     shaded = (lum > 75) & (lum > 1.35 * (around + 5)) & (chroma < 0.17 * a.max(2)) & (B >= R - 26)
-    seen = (lit | shaded) & ~is_roof & on_campus
+    # roofs lean on the photo: the bright edge of a roof lies up to a few metres outside the building's outline
+    # and reads as a ragged band of concrete along the wall. Paving that close to a wall is drawn only where
+    # the map has a walkway.
+    by_roof = _morph(is_roof, max(1, int(round(ROOF_LEAN / mx))), True)
+    seen = (lit | shaded) & ~by_roof & on_campus
     k = max(1, int(round(0.35 / mx)))
     seen = _morph(_morph(seen, k, False), k, True)             # drop specks
     seen = _morph(_morph(seen, 2 * k, True), 2 * k, False)     # close joints and thin shadows
@@ -178,8 +243,21 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     # the photo shows it in pieces wherever a tree stands over it (Jih, 4 Dec: "the tree is covering the paths
     # but they are straight"). Where a line lies beside the real concrete, both show: fix the line
     # (`path_corrections`), the picture is not the place to hide it.
-    filled = on_map & ~is_roof
     evidence = np.where(seen, 255, np.where(in_shadow | is_roof | is_paved, 128, 0)).astype(np.uint8)
+    # A walkway has two straight, parallel edges (Jih, 4 Dec: "straighten the pathlines"). So each stretch of a
+    # mapped walkway is drawn as one strip with straight edges: where its edges are is read off the photo
+    # (the concrete seen across the line every half metre, median over the stretch), and the photo's own
+    # ragged version of the same walkway is taken out. Where the photo shows nothing (trees, shadow) the strip
+    # has the map's width, centred on the line. Wide paved places (a plaza) keep the photo's outline.
+    strips, counts = _strips(seen, walks, x0, y1, mx, my)
+    strip_im, clear_im = Image.new("L", (W, H), 0), Image.new("L", (W, H), 0)
+    ds, dc = ImageDraw.Draw(strip_im), ImageDraw.Draw(clear_im)
+    for quad, cleared in strips:
+        ds.polygon(to_px(quad), fill=255)
+        for q in cleared:
+            dc.polygon(to_px(q), fill=255)
+    seen = seen & ~(np.asarray(clear_im) > 127)
+    filled = (np.asarray(strip_im) > 127) & ~is_roof
 
     forced = np.zeros((H, W), np.uint8)                        # 1 grass, 2 concrete: later patches lie on earlier ones
     for material, pts in patches:
@@ -230,6 +308,7 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     # what the photo itself says, for tests/campus_ground_look_check.py: 255 concrete, 128 cannot tell
     # (shadow, under a roof), 0 something else
     picture.info["evidence"] = Image.fromarray(evidence)
+    picture.info["strips"] = counts
     return picture
 
 
@@ -251,7 +330,7 @@ def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campu
         old = json.loads(stamp.read_text())
         if old.get("inputs") == h.hexdigest() and all((out_dir / n).exists() for n in old.get("walkway_share", {})):
             return old["walkway_share"]
-    done = {}
+    done, strips = {}, {}
     for key, name in (("img", "aerial.jpg"), ("route_img", "route.jpg")):
         if key not in meta:
             continue
@@ -261,7 +340,8 @@ def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campu
         im.info["evidence"].save(out_dir / (Path(name).stem + "_photo_concrete.png"), optimize=True)
         a = np.asarray(im).astype(int)
         done[name] = round(float(((a[..., 0] > 150) & (abs(a[..., 0] - a[..., 2]) < 40)).mean()), 3)
-    stamp.write_text(json.dumps({"inputs": h.hexdigest(), "walkway_share": done}))
+        strips[name] = im.info["strips"]
+    stamp.write_text(json.dumps({"inputs": h.hexdigest(), "walkway_share": done, "walkway_stretches": strips}))
     return done
 
 

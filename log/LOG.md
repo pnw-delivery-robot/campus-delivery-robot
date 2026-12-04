@@ -1,5 +1,24 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-04 (path lines straightened: one straight-edged strip per stretch of walkway) · Claude with Jih · feat/campus-building-details
+Did: Jih, with a Street View frame of a walk: "straighten the pathlines." After the last pass every walkway
+was a straight strip with the photo's ragged outline added on top, so its edges bulged.
+(1) `tools/campus_paint.py`: each stretch of a mapped walkway is one strip with two straight parallel edges.
+Where the photo shows the walkway, the edges are read off it (median over the stretch) and the photo's ragged
+version of that stretch is removed; where it shows nothing, map width centred on the line; paved places
+7.5 m wide or more keep the photo's outline.
+(2) Photo-seen paving within 2.5 m of a building outline is dropped unless mapped: it was the roof's bright
+edge leaning over the wall.
+(3) `tests/campus_ground_look_check.py`: a check that a walkway's two painted edges are straight (one walk).
+Evidence, SIMULATION ONLY, looks only (`docs/reports/2026-12-04-straight-roads/`, "Fifth pass"): ground meshes
+byte-identical before and after, so no simulator test was rerun; before/after pictures; the walk from the
+Student Union's south-west corner: each edge wanders 0.06 m over 25 m, width 1.6 m; look check and building
+check pass.
+Limits: car-park edges where cars stood in the photo still have teeth of up to a metre; real entrance aprons
+right at a wall are no longer drawn unless the map has a walkway to the door; widths under trees are the
+map's standard widths.
+Next: straighten the car-park edges; check the remaining walkway lines against the photo.
+
 ## 2026-12-04 (paths connected and straight; walkway lines moved onto the real walks; route 356.2 m) · Claude with Jih · feat/campus-building-details
 Did: Jih sent Google's satellite picture of the paths beside the Student Union: "these are paths and are
 connected. not 2 squares and the tree is covering the paths but they are striaght. genuinly, go to google
