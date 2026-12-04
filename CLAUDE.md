@@ -61,7 +61,7 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   it cannot show that the edge is wrong.
 - After any change to building details (`worlds_src/pnw_hammond_building_details.yaml`,
   `tools/campus_buildings.py`), run `python tests/campus_buildings_check.py` (no simulator), then
-  `python tests/campus_covered_walkway_test.py` (15 to 30 minutes): the cart must drive under a roof and beside
+  `python tests/campus_covered_walkway_test.py` (about 30 minutes): the cart must drive under a roof and beside
   columns without stopping, and stop for a table in its lane. Every entry in that file names its source;
   Street View gives counts and kinds, never lengths (`street-view-survey` skill).
 - After any change to the ToF pose, the curb detector or the safety monitor, run

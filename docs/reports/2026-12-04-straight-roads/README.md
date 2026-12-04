@@ -83,11 +83,42 @@ Top: the photo as it lay on the ground until this morning. Bottom: now. Same cam
 
 Not rerun: the furniture test (20 minutes or more; it does not stand on a curb) and the perception evaluation.
 
-Run times: the first version cut the road-level sheet along the curb too and drew curb faces on both sides
+Run times (second pass): the first version cut the road-level sheet along the curb too and drew curb faces on both sides
 (173,000 visual triangles); the drop test took 16 minutes with it and the covered-walkway test 29. With road
 level as one sheet and one-sided curb faces (87,000 visual triangles; 47,000 before today) the drop test takes
 9 minutes. The covered-walkway test was not timed again with the slimmer meshes; it passed with the fat ones,
 and the collision mesh is the same in both.
+
+## Third pass, same day: the service drive as Jih drew it
+
+Jih, with a Street View frame and a sketch: "you got the wall right, that is pure asphalt since there is a
+transition between peregrine path walkable to asphalt car drivable. then there is a yellow square to indicate
+human path. ... its like, straight but there is an extra bit of concrete so just for the wall. and its a
+square. its like, how it is drawn on paint. a lot of these constructions are straight, diagonals and squigles".
+
+That answered the open question (the lane is paint on asphalt, not a concrete sidewalk) and showed what the
+tracing had got wrong here: wobbly edges under the wall's shadow, and no pad. This stretch is now drawn by hand
+with straight lines, read off the 15 cm aerial (+/- 0.3 m), as five site patches in `pnw_hammond_extra.yaml`:
+
+| Thing | Where (campus metres) | Source |
+|---|---|---|
+| Drive, asphalt, straight, a dead end at the north | x -74.4 to -68.3, y -18.5 to 23.4 | aerial; asphalt: Jih |
+| Yellow walking lane painted on it | x -74.3 to -72.2, y -30.7 to 23.3, cross lines every 1.53 m | Jih; Street View Jul 2011; aerial |
+| Pad between the lane and the wall, concrete, at road level | x -76.55 to -74.4, y -13.3 to 8.3 | Jih ("an extra bit of concrete just for the wall ... a square"); aerial |
+| Wall | x -76.7, y -13.2 to 8.3 (21.5 m; it was 23.7 m at x -77.0) | aerial at higher zoom; Jih: "you got the wall right" |
+| Concrete walk turns into the asphalt drive | y 23.4 at the north, y -31 at the south | Jih; aerial |
+| Mouth of the diagonal drive | straight kerb lines from (-74.4, -18.2) and (-68.3, -21.6) to x = -79 | aerial |
+
+New in the tools: a site-patch material `concrete_at_road_level`, `markings:` (the ladder lane is drawn as
+yellow lines in the ground picture), `picture: false` (a patch that sets levels only) and `walked_on: true`
+(a walkway line down a marked lane on asphalt stays at road level; before, the generator raised the lane into
+a sidewalk north of y = 8). Pictures: `lane_wall_pad.jpg`, `lane_pad_from_above.jpg`,
+`service_drive_ground_picture.jpg`.
+
+Tests after this pass (simulation only): curb test 6/6; route drive reaches Calumet Hall in 427.5 s; covered-walkway test 4/4, including 26 m down the walking lane with the wall 3.1 m to one side (it took 28 minutes; yesterday about 10, and the slimmer visual meshes did not bring it back, so the cause is not found: the collision mesh is 2.7 times bigger, or the machine was slower); look check and building check pass. The route is unchanged (363.9 m). The drop test was not run again after this pass (4/4 before it; nothing it uses changed).
+
+Still a guess here: the lawn west of the lane is flush with the asphalt in Jih's frame, and the model has a
+0.15 m curb there, as along every car surface. The pad's corners are rounded by the 0.5 m smoothing.
 
 ## What is still wrong
 

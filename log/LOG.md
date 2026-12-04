@@ -1,5 +1,34 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-04 (the service drive as Jih drew it: straight, a pad at the wall, the yellow lane on asphalt) · Claude with Jih · feat/campus-building-details
+Did: Jih sent a Street View frame and a sketch: "you got the wall right, that is pure asphalt since there is a
+transition between peregrine path walkable to asphalt car drivable. then there is a yellow square to indicate
+human path ... its like, straight but there is an extra bit of concrete so just for the wall. and its a square
+... a lot of these constructions are straight, diagonals and squigles". That answers survey row 112 (the lane
+is paint on asphalt) and shows what the tracing got wrong here: wobbly edges under the wall's shadow, no pad.
+(1) The stretch from x -79 to the drive's east kerb, y -38 to 24.5, is drawn by hand with straight lines read
+off the 15 cm aerial (+/- 0.3 m), as five site patches: the drive (x -74.4 to -68.3, a dead end at y 23.4), a
+concrete pad at road level between the lane and the wall (x -76.55 to -74.4, y -13.3 to 8.3), the mouth of the
+diagonal drive, and two "back to lawn" patches under them.
+(2) The wall: x -76.7, y -13.2 to 8.3 (21.5 m; it was x -77.0 and 23.7 m; the dark patch at its north end is a
+tree, as in Jih's frame).
+(3) The walking lane is drawn: `markings:` in `pnw_hammond_extra.yaml`, kind `ladder_lane`, yellow, x -74.3 to
+-72.2, y -30.7 to 23.3, cross lines every 1.53 m.
+(4) Generator: site-patch material `concrete_at_road_level`; `picture: false` (levels only); `walked_on: true`
+(a walkway line down a marked lane on asphalt stays at road level). Without the last one the generator raised
+the lane into a sidewalk wherever lawn lay beside it; it had been doing that north of y = 8 all along.
+(5) Survey row 112 answered in the CSV and the Sheet; the Street View note rc-05 carries the answer.
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-04-straight-roads/`, "Third pass"): pictures of the lane, the
+pad and the wall; the lane is at road level from y 23.5 to -31 with a curb ramp at each end; route unchanged
+(363.9 m); 99 curb ramps; curb test 6/6; route drive 427.5 s; covered-walkway test 4/4; look check and building
+check pass. Not rerun after this pass: drop test (4/4 before it), furniture test, perception evaluation.
+Not explained: the covered-walkway test took 28 min (about 10 yesterday). Slimmer visual meshes did not bring
+it back. Either the bigger collision mesh (102,000 triangles, 38,000 before) or the machine.
+Limits: the lawn west of the lane is flush with the asphalt in Jih's frame; the model has a 0.15 m curb there
+as along every car surface. The pad's corners are rounded by the 0.5 m smoothing. Elsewhere the outlines are
+still the tracer's, with its wobbles where cars and shadows were.
+Next: find why the covered-walkway test is slow; move the walkway line at Calumet Hall; Jih's survey.
+
 ## 2026-12-04 (roads where the asphalt is, straight curbs; a second Street View look) · Claude with Jih · feat/campus-building-details
 Did: Jih, on this morning's repaint: "your roads are wrong use google maps for these dont use satelite, use
 the walking around campus thing. some lines are not straight / make sense since diagonals are diagonals, also,

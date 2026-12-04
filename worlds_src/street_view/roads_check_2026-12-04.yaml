@@ -56,6 +56,10 @@ views:
       model (wall, lane on the asphalt, flush apron). QUESTION for the walk: on the 2023 aerial the lane looks
       light with dark cross lines, like concrete slabs with joints, not like yellow lines on dark asphalt. Was
       the lane rebuilt as a concrete sidewalk? The model has it as asphalt at road level.
+    answer: >-
+      Jih, 4 Dec, on site knowledge and with a frame of this same view: "that is pure asphalt", with "a yellow
+      square to indicate human path", and "an extra bit of concrete" between the lane and the wall, "a
+      square". So: paint on asphalt, and a rectangular concrete pad at the wall. Both are in the model now.
   - id: rc-06
     at: [-73.7, -29.0]
     heading_deg: 200

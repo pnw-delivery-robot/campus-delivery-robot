@@ -152,14 +152,17 @@ buildings:
 # building (PNW Hammond campus map, Aug 2020): the line the delivery route follows, not a path to Peregrine Hall.
 structures:
   - kind: wall
-    name: screen wall on the west edge of the service drive, beside the walking lane
-    line: [[-77.0, -13.2], [-77.0, 10.5]]
+    name: screen wall west of the service drive, on the far side of the pad beside the walking lane
+    line: [[-76.7, -13.2], [-76.7, 8.3]]
     height_m: 1.3
     thickness_m: 0.25
     source: >-
-      position and length: 2023 aerial, +/- 0.3 m. A free-standing concrete wall of cast panels, about chest
-      high, lawn at the same level behind it: seen (Street View Jul 2011; still standing in May 2024, seen
-      from Woodmar Avenue). Height estimated from "chest high".
+      position and length: 2023 aerial at 15 cm, +/- 0.3 m (read again on 4 Dec at higher zoom: 21.5 m long,
+      not 23.7; the dark patch north of its end is a tree). A free-standing concrete wall of cast panels, about
+      chest high, lawn at the same level behind it: seen (Street View Jul 2011; still standing in May 2024,
+      seen from Woodmar Avenue). Jih, 4 Dec: "you got the wall right"; it stands on the west edge of a
+      rectangular pad, 2 m from the lane (site patch "pad between the walking lane and the wall"). Height
+      estimated from "chest high".
   - kind: wall
     name: north wall of the Student Union's loading-dock court
     line: [[-65.5, 4.2], [-52.6, 4.2]]
@@ -212,6 +215,9 @@ structures:
       +/- 2 m. Where each upright stands on the pad: estimated (a row; the real ones fan out). Google has no
       close view: the walk imagery is from Jul 2011, when this was lawn.
 
+# Jih, later on 4 Dec, with a Street View frame and a sketch: the wall is right; the drive beside it is pure
+#   asphalt with the yellow walking lane painted on it; between the lane and the wall there is an extra
+#   rectangular pad of concrete; "a lot of these constructions are straight, diagonals and squigles".
 # What Jih confirmed on 4 Dec 2026:
 #   the wall on the west edge of the service drive beside the walking lane IS the wall he meant on Peregrine Path;
 #   trucks do sometimes pass the loading dock across the walking lane: keep the dock as built, no trucks modelled;

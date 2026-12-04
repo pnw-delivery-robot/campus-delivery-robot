@@ -60,18 +60,52 @@ extra_paths:
 
 # Ground patches where the campus has changed since the 2023 photo, or where the photo is unclear. Asphalt ones
 # also lower the ground to road level. With the clear ground picture (the default) they are painted into it;
-# with `--ground-look photo` they are drawn over the photo unless `visual: false`.
+# with `--ground-look photo` they are drawn over the photo unless `visual: false`. `picture: false`: levels only.
+# Materials: grass and concrete are raised ground; asphalt and concrete_at_road_level are car surface.
 site_patches:
-  # The drive west of the Student Union: the 2018 mask has it about 2 m too narrow between y -12 and -22, so
-  # the generator took the marked walking lane on it for a raised sidewalk. On the 2023 photo (15 cm pixels)
-  # the asphalt is 8 m wide and continuous, with a yellow ladder-marked lane on it; Street View of Jul 2011 shows
-  # the lane on the asphalt at road level and the walkway from the Student Union meeting it flush
-  # (worlds_src/street_view/route.yaml).
+  # The service drive west of the Student Union, as Jih drew it on 4 Dec ("its like, straight but there is an
+  # extra bit of concrete so just for the wall. and its a square ... a lot of these constructions are
+  # straight"): one straight strip of asphalt with the yellow walking lane down its west side, and a
+  # rectangular pad between the lane and the wall. "that is pure asphalt since there is a transition between
+  # peregrine path walkable to asphalt car drivable": the concrete walk from the north turns into this asphalt
+  # at y = 23.4, and back into a concrete walk at y = -31. Read off the 2023 aerial at 15 cm (+/- 0.3 m):
+  #   wall x = -76.7, from y = -13.2 to 8.3 | pad x -76.55 to -74.4 | lane x -74.3 to -72.2 | asphalt to the
+  #   east kerb at x = -68.3 | the drive is a dead end at y = 23.4.
+  # The five patches below replace the traced outline between x = -79 and the drive's east kerb
+  # (tools/campus_roads.py left wobbles under the wall's shadow and took the lane's paint for concrete).
+  - name: ground beside the service drive, back to lawn level before the drive and the pad are laid on it
+    material: grass
+    picture: false     # levels only: the photo decides how the lawn looks
+    source: "2023 IndianaMap aerial (route_ortho_2023_15cm.jpg): lawn west of the lane north of the pad and south of it; Jih's Street View frame shows the lawn at the pad's north edge"
+    pts: [[-79, -38], [-68.3, -38], [-68.3, 24.5], [-79, 24.5], [-79, -38]]
+  - name: lawn east of the drive, south of the loading dock, back to lawn level up to the kerb
+    material: grass
+    picture: false
+    source: "2023 IndianaMap aerial (route_ortho_2023_15cm.jpg): the east kerb is one straight line at x = -68.3 from the dock down to the bend at y = -21.6; full kerb here (Street View Jul 2011)"
+    pts: [[-68.3, -38], [-66, -38], [-66, -10.3], [-68.3, -10.3], [-68.3, -38]]
   - name: drive west of the Student Union
     material: asphalt
-    source: "traced from the 2023 IndianaMap aerial (route_ortho_2023_15cm.jpg), +/- 0.5 m"
+    source: "2023 IndianaMap aerial (route_ortho_2023_15cm.jpg), +/- 0.3 m; straight, as Jih drew it; asphalt: Jih, 4 Dec"
     visual: false      # the photo shows it as it is; only the level is corrected
-    pts: [[-76.5, -17], [-76.5, 8], [-68.5, 8], [-68.5, -26], [-74.5, -26], [-76.5, -17]]
+    walked_on: true    # the walkway line runs down the marked lane ON this asphalt: it stays at road level
+    pts: [[-74.4, -18.5], [-68.3, -18.5], [-68.3, 23.4], [-74.4, 23.4], [-74.4, -18.5]]
+  - name: where the diagonal drive leaves the service drive
+    material: asphalt
+    source: >-
+      2023 IndianaMap aerial (route_ortho_2023_15cm.jpg), +/- 0.3 m: the asphalt side of the two light kerb
+      strips, drawn as straight lines; the lane ends and the concrete walk begins at y = -31. West of x = -79
+      the traced outline carries on.
+    visual: false
+    walked_on: true
+    pts: [[-74.4, -18.2], [-79, -25.3], [-79, -37.3], [-74.4, -31.9], [-74.4, -31.0], [-72.2, -31.0], [-72.2, -28.9],
+          [-68.3, -21.6], [-68.3, -18.5], [-74.4, -18.5], [-74.4, -18.2]]
+  - name: pad between the walking lane and the wall
+    material: concrete_at_road_level
+    source: >-
+      Jih, 4 Dec: "an extra bit of concrete so just for the wall. and its a square". Extent: 2023 aerial,
+      +/- 0.3 m. Flush with the drive: no edge between the pad and the lane in Jih's Street View frame
+      (Jul 2011) or on the aerial. Whether there is a lip today: not known.
+    pts: [[-76.55, -13.3], [-74.4, -13.3], [-74.4, 8.3], [-76.55, 8.3], [-76.55, -13.3]]
   # The bell tower's round pad. The tower's own shadows lie across it on the photo, so the clear ground picture
   # (tools/campus_paint.py) cannot find its south edge. Same level as the lawn round it: no level changes.
   - name: bell tower pad
@@ -92,6 +126,19 @@ site_patches:
     material: concrete
     # starts at the south edge of the drive (y = -268): the walk crosses the drive at road level, with ramps
     pts: [[-106.25, -279], [-103.75, -279], [-103.75, -268], [-106.25, -268], [-106.25, -279]]
+
+# Painted lines the model draws itself (in the ground picture; no height).
+markings:
+  - kind: ladder_lane
+    name: yellow walking lane on the service drive west of the Student Union
+    from: [-73.25, 23.3]
+    to: [-73.25, -30.7]
+    width_m: 2.1
+    rung_spacing_m: 1.53
+    source: >-
+      Jih, 4 Dec: "a yellow square to indicate human path", on the asphalt. Two long yellow lines with cross
+      lines: seen (Street View Jul 2011). Position, length, width and the spacing of the cross lines: 2023
+      aerial at 15 cm, +/- 0.2 m (spacing from about 16 cross lines in 24 m).
 
 # Ground levels: car surfaces at the bottom, everything else one curb higher, ramps where walkways meet them.
 # The world is two flat levels (see tools/campus_ground.py for why), so one curb height is used everywhere.

@@ -8,6 +8,8 @@ a walkway from a lawn from a drive in the simulator. This makes the picture that
   car surface  where the model's ground is at road level (cut along the same edge as the meshes), dark;
                bright paint on it (the yellow walking lane, parking lines) is kept from the photo;
   curb top     a 0.4 m concrete band along every car surface, because the model has a curb along every one;
+  road paint   the yellow ladder-marked walking lane and other `markings` of pnw_hammond_extra.yaml, drawn as lines;
+  pads         concrete at road level (site patches of that material), a little greyer than a walkway;
   walkway      where the photo shows concrete: bright and colourless, or grey and colourless in shade; and where
                OpenStreetMap has a walkway and the photo is in shadow there or shows nothing within 2.5 m of
                it (coarse pixels), light; edges redrawn as straight runs;
@@ -34,6 +36,7 @@ import campus_ground as cg
 
 SRC = Path(__file__).resolve().parents[1] / "worlds_src"
 GRASS, WALK, ASPHALT = (84, 128, 62), (205, 202, 192), (62, 62, 66)
+FLUSH, YELLOW = (176, 174, 168), (222, 186, 48)     # concrete at road level (a pad beside a drive); road paint
 
 
 def _morph(mask: np.ndarray, px: int, grow: bool) -> np.ndarray:
@@ -77,7 +80,7 @@ PATH_MARGIN = 14.0     # and this far from a campus walkway
 
 def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, roofs: list, walks: list,
           campus: list = (), paved: list = (), open_sky: list = (), campus_paths: list = (),
-          patches: list = (), ramps: list = (), up: int = 2) -> Image.Image:
+          patches: list = (), ramps: list = (), markings: list = (), up: int = 2) -> Image.Image:
     """photo: the aerial picture; ext: its lon/lat box; raised: campus_ground's Ground.raised (share of each
     cell that is raised ground; under one half is road level); roofs: building outlines [[(x, y), ...]]; walks: [(width_m, [(x, y), ...])] from OpenStreetMap;
     campus: outlines of campus buildings and car parks - further than CAMPUS_MARGIN from all of them only the
@@ -88,7 +91,9 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     (the floor under a roof on columns); open_sky: courtyards inside a building outline; patches: the site
     patches of pnw_hammond_extra.yaml, [(material, [(x, y), ...])] in file order - places where the photo is
     out of date or unclear, painted plainly as grass or concrete (asphalt ones are already in `car`); ramps:
-    outlines of the curb ramps, which are concrete although the ground model cuts them into the car surface."""
+    outlines of the curb ramps, which are concrete although the ground model cuts them into the car surface;
+    markings: painted lines the model knows about (pnw_hammond_extra.yaml `markings`), drawn instead of what
+    the photo shows of them."""
     kx, ky = math.cos(math.radians(lat0)) * 111320, 110574
     im = Image.open(photo).convert("RGB")
     im = im.resize((im.width * up, im.height * up), Image.BICUBIC)
@@ -177,7 +182,8 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
 
     forced = np.zeros((H, W), np.uint8)                        # 1 grass, 2 concrete: later patches lie on earlier ones
     for material, pts in patches:
-        forced[area_mask([pts], step=1)] = {"grass": 1, "concrete": 2}.get(material, 0)
+        forced[area_mask([pts], step=1)] = {"grass": 1, "concrete": 2, "concrete_at_road_level": 3}.get(material, 0)
+    flush = (forced == 3) & is_car                             # paving at road level, like a pad beside a drive
     is_ramp = area_mask(ramps, step=1) if len(ramps) else np.zeros((H, W), bool)
     is_car &= ~is_ramp
     walk = ((seen | filled | is_paved) & (forced != 1)) | (forced == 2)
@@ -192,25 +198,46 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     out[:] = GRASS
     out[walk] = WALK
     out[is_car] = ASPHALT
+    out[flush] = FLUSH
     shade = np.clip((lum + 20) / (_blur(lum, 6 / mx) + 20), 0.80, 1.18)      # the photo's own light and dark, faint
     shade[((forced > 0) & ~is_car) | is_ramp] = 1.0             # not where the photo shows something else
     out *= shade[..., None]
-    paint_on_asphalt = is_car & (lum > 150)                   # markings, and concrete laid flush in a drive
+    painted = Image.new("L", (W, H), 0)                        # markings the model draws itself
+    lines_px = max(1, int(round(0.12 / mx)))
+    d = ImageDraw.Draw(painted)
+    own = []
+    for mk in markings:
+        if mk.get("kind") != "ladder_lane":
+            continue
+        (ax, ay), (bx, by) = mk["from"], mk["to"]
+        L = math.hypot(bx - ax, by - ay)
+        ux, uy = (bx - ax) / L, (by - ay) / L
+        nx, ny = -uy * mk["width_m"] / 2, ux * mk["width_m"] / 2
+        own.append([(ax - nx, ay - ny), (bx - nx, by - ny), (bx + nx, by + ny), (ax + nx, ay + ny)])
+        for s_ in (-1, 1):                                     # the two long lines
+            d.line(to_px([(ax + s_ * nx, ay + s_ * ny), (bx + s_ * nx, by + s_ * ny)]), fill=255, width=lines_px)
+        for k in range(int(L / mk["rung_spacing_m"]) + 1):     # the rungs
+            t = k * mk["rung_spacing_m"]
+            d.line(to_px([(ax + ux * t - nx, ay + uy * t - ny), (ax + ux * t + nx, ay + uy * t + ny)]), fill=255, width=lines_px)
+    own_area = _morph(area_mask(own, step=1), max(1, int(round(0.3 / mx))), True) if own else np.zeros((H, W), bool)
+    paint_on_asphalt = is_car & (lum > 150) & ~flush & ~own_area   # markings, and concrete laid flush in a drive
     out[paint_on_asphalt] = np.clip(a[paint_on_asphalt] * 1.05, 0, 255)
+    out[(np.asarray(painted) > 127) & is_car] = YELLOW
     edge = _morph(walk, 1, True) & ~walk & ~is_car             # a thin darker line round every walkway
     out[edge] *= 0.72
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
 def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campus: list = (), paved: list = (),
-              open_sky: list = (), campus_paths: list = (), patches: list = (), ramps: list = ()) -> dict:
+              open_sky: list = (), campus_paths: list = (), patches: list = (), ramps: list = (),
+              markings: list = ()) -> dict:
     """Write aerial.jpg (and route.jpg) into out_dir. Returns {name: share of the picture that is walkway}.
     Painting takes about half a minute, so it is skipped when nothing it depends on has changed."""
     import hashlib
     meta = json.loads((SRC / "indiana" / "meta.json").read_text())
     h = hashlib.sha256(Path(__file__).read_bytes() + Path(__file__).with_name("campus_roads.py").read_bytes())
     h.update(np.asarray(raised, dtype=np.float32).tobytes())
-    h.update(json.dumps([roofs, walks, campus, paved, open_sky, campus_paths, patches, ramps], sort_keys=True, default=float).encode())
+    h.update(json.dumps([roofs, walks, campus, paved, open_sky, campus_paths, patches, ramps, markings], sort_keys=True, default=float).encode())
     for key in ("img", "route_img"):
         if key in meta:
             h.update((SRC / "indiana" / meta[key]["file"]).read_bytes())
@@ -224,7 +251,7 @@ def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campu
         if key not in meta:
             continue
         im = paint(SRC / "indiana" / meta[key]["file"], meta[key]["ext"], meta["lat0"], meta["lon0"], raised, roofs, walks,
-                   campus, paved, open_sky, campus_paths, patches, ramps)
+                   campus, paved, open_sky, campus_paths, patches, ramps, markings)
         im.save(out_dir / name, quality=90)
         a = np.asarray(im).astype(int)
         done[name] = round(float(((a[..., 0] > 150) & (abs(a[..., 0] - a[..., 2]) < 40)).mean()), 3)
@@ -256,7 +283,7 @@ if __name__ == "__main__":
     blds = [dict(b, **info.get(b.get("name"), {})) for b in osm["buildings"]] + extra["buildings"]
     car_ = np.array(Image.open(SRC / "indiana" / extra["ground"]["car_surface_mask"]).convert("1"), dtype=bool).copy()
     for sp in extra.get("site_patches", []):
-        car_[cg._poly_mask([sp["pts"]])] = sp.get("material", "grass") == "asphalt"
+        car_[cg._poly_mask([sp["pts"]])] = sp.get("material", "grass") in cg.ROAD_LEVEL
     widths = {"footway": 2.0, "sidewalk": 1.8, "crossing": 2.5, "pedestrian": 4.0, "traffic_island": 2.0}
     kinds_ = [(p.get("fw") or p.get("hw"), [osm["nodes"][n] for n in p["n"]]) for p in osm["paths"]]
     walks_ = [(widths[k], pts) for k, pts in kinds_ if k in widths]
@@ -269,4 +296,5 @@ if __name__ == "__main__":
     print(json.dumps(paint_all(Path(a_.out), (~car_).astype(np.float32), [b["pts"] for b in blds] + [b["pts"] for b in osm["buildings"]], walks_,
                                [b["pts"] for b in blds] + osm["parking"], paved_, yards_,
                                [pts for k, pts in kinds_ if k in widths and k != "sidewalk"],
-                               [[sp.get("material", "grass"), sp["pts"]] for sp in extra.get("site_patches", [])])))
+                               [[sp.get("material", "grass"), sp["pts"]] for sp in extra.get("site_patches", [])
+                                if sp.get("picture") is not False], (), extra.get("markings", []))))

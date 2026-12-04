@@ -41,6 +41,7 @@ def _poly_mask(polys):
     return np.array(im, dtype=bool)
 
 
+ROAD_LEVEL = ("asphalt", "concrete_at_road_level")       # site-patch materials that are car surface; the rest is raised
 SS = 4                                                   # sub-cells per cell side when shapes are drawn
 SMOOTH = 0.5                                             # m: the grid's steps are smoothed over this before meshing
 
@@ -63,6 +64,15 @@ def _disk_set(mask, x, y, radius, value):
         for cc in range(max(0, c - k), min(W, c + k + 1)):
             if math.hypot(X0 + (cc + .5) * RES - x, Y1 - (rr + .5) * RES - y) <= radius:
                 mask[rr, cc] = value
+
+
+def _inside(q, poly):
+    """Is point q inside the polygon (even-odd rule)?"""
+    x, y, hit = q[0], q[1], False
+    for (xa, ya), (xb, yb) in zip(poly, list(poly[1:]) + [poly[0]]):
+        if (ya > y) != (yb > y) and x < xa + (y - ya) / (yb - ya) * (xb - xa):
+            hit = not hit
+    return hit
 
 
 def _ring_area(ring):
@@ -155,13 +165,20 @@ def build(extra, walk_lines, buildings):
         cov[r0:r1, c0:c1] = traced[r0:r1, c0:c1]
     for sp in extra.get("site_patches", []):                   # the campus as it is now, where the survey is older
         m = _coverage([sp["pts"]])
-        cov = cov * (1 - m) + m * (1.0 if sp.get("material", "grass") == "asphalt" else 0.0)
+        cov = cov * (1 - m) + m * (1.0 if sp.get("material", "grass") in ROAD_LEVEL else 0.0)
     cov *= 1 - _coverage([b["pts"] for b in buildings])
     car = cov > 0.5
 
     def is_car(q):
         c, r = _cell(*q)
         return bool(car[r, c]) if 0 <= c < W and 0 <= r < H else False
+
+    # car surfaces people are meant to walk on (a marked walking lane down the side of a drive): a walkway line
+    # along one of these is not a sidewalk the lidar merged with the road, so step 1 must not raise it
+    lanes = [sp["pts"] for sp in extra.get("site_patches", []) if sp.get("walked_on")]
+
+    def walked_on(q):
+        return any(_inside(q, p) for p in lanes)
 
     # 1. where does each walkway really cross a car surface, and where does it only graze its edge?
     #    A stretch of walkway on a car surface with car surface on BOTH sides is a crossing (or a concrete walk
@@ -186,7 +203,7 @@ def build(extra, walk_lines, buildings):
             for i0, i1 in _runs(keep):                         # too short to be a crossing: raised as well
                 if (i1 - i0) * SAMPLE < (1.0 if k == "crossing" else 2.0):
                     keep[i0:i1] = [False] * (i1 - i0)
-            carve += [(P[i], w / 2 + 0.3) for i in range(len(P)) if centre[i] and not keep[i]]
+            carve += [(P[i], w / 2 + 0.3) for i in range(len(P)) if centre[i] and not keep[i] and not walked_on(P[i])]
             runs = _runs(keep)
             for (a0, a1), (b0, b1) in zip(runs[:-1], runs[1:]):    # a short island between two crossings: cut through
                 if (b0 - a1) * SAMPLE < 2 * L + 1.0:

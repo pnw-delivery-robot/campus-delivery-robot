@@ -8,7 +8,7 @@ nobody walking). The cart is put under a roof and told to drive straight at 0.9 
     west end: it must get out from under the roof;
   - Gyte, open floor under the south wing, in the lane between the tables and the north columns: it must get
     through;
-  - the service drive west of the Student Union, down the marked walking lane with a chest-high wall 3.4 m
+  - the service drive west of the Student Union, down the marked walking lane with a chest-high wall 3.1 m
     to one side and the dock walls' ends to the other: it must get through;
   - Gyte, the same floor down the middle, where a picnic table stands: it must stop before the table.
 The places and sizes are those of worlds_src/pnw_hammond_building_details.yaml, most of which are estimates.

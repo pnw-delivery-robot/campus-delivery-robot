@@ -124,7 +124,7 @@ def building_model(i, b, defaults, plan=None):
 
 
 def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roofs=(), walks=(), campus=(), paved=(),
-                       open_sky=(), campus_paths=(), patches=()):
+                       open_sky=(), campus_paths=(), patches=(), markings=()):
     """The 2023 IndianaMap aerial photo (CC0) draped over the two ground levels and the curb ramps, the curb
     faces, the warning strips on the ramps and the trees. Visual only; collisions are in the world file.
     look "clear": the photo repainted so that grass, walkways and car surfaces can be told apart
@@ -142,7 +142,8 @@ def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roof
         as_lists = lambda polys: [list(map(list, p)) for p in polys]  # noqa: E731
         campus_paint.paint_all(tex, ground.raised, as_lists(roofs), [[w, list(map(list, pts))] for w, pts in walks],
                                as_lists(campus), as_lists(paved), as_lists(open_sky), as_lists(campus_paths),
-                               [[m, list(map(list, pts))] for m, pts in patches], campus_paint.ramp_outlines(ground.ramps))
+                               [[m, list(map(list, pts))] for m, pts in patches], campus_paint.ramp_outlines(ground.ramps),
+                               list(markings))
     else:
         (tex / "painted.json").unlink(missing_ok=True)
         shutil.copyfile(SRC / "indiana" / meta["img"]["file"], tex / "aerial.jpg")
@@ -526,7 +527,9 @@ def main() -> None:
                            paved=[r["pts"] for p in plans.values() for r in p["roofed"]]
                            + [c["pts"] for d in details["buildings"].values() for c in d.get("canopies") or []],
                            open_sky=yards, campus_paths=[pts for k, w, pts in walk_lines if k != "sidewalk"],
-                           patches=[(sp.get("material", "grass"), sp["pts"]) for sp in extra.get("site_patches", [])])
+                           patches=[(sp.get("material", "grass"), sp["pts"]) for sp in extra.get("site_patches", [])
+                                    if sp.get("picture") is not False],
+                           markings=extra.get("markings", []))
     if a.levels_out:
         cg.save_levels(ground, Path(a.levels_out))
     for i, p in enumerate(paths if not photo else []):
@@ -534,11 +537,14 @@ def main() -> None:
         pts = [nodes[n] for n in p["n"]]
         rgb = (0.3, 0.3, 0.32) if k == "service" else (0.72, 0.71, 0.68)
         links += strip_links(f"walk{i}", pts, WALK_WIDTH.get(k, 2.0), ground.curb + 0.004 + 0.001 * (i % 3), 0.002, rgb)
-    PATCH = {"grass": "0.30 0.33 0.23", "concrete": "0.72 0.71 0.68", "asphalt": "0.25 0.25 0.27"}
+    PATCH = {"grass": "0.30 0.33 0.23", "concrete": "0.72 0.71 0.68", "asphalt": "0.25 0.25 0.27",
+             "concrete_at_road_level": "0.66 0.65 0.63"}
     for i, sp in enumerate(extra.get("site_patches", [])):
         if sp.get("visual") is False:            # the photo already shows it; the patch only corrects the levels
             continue
         if photo and a.ground_look == "clear":   # painted into the ground picture, in the same colours as the rest
+            continue
+        if sp.get("picture") is False:           # levels only: the photo decides how it looks
             continue
         pk = sp["pts"][:-1] if sp["pts"][0] == sp["pts"][-1] else sp["pts"]
         cx = sum(p[0] for p in pk) / len(pk)
