@@ -3,18 +3,23 @@
 # geometry and no heights read off pictures. Coordinates are campus-frame metres (x east, y north).
 # Looked on 2026-12-02 in the tab Jih opened (not signed in to anything, nothing contributed).
 #
+# CORRECTION, 2026-12-03: the look of 2026-12-02 concluded that Street View does not cover the walkways.
+# That was wrong. The July 2011 imagery covers most walkways inside the campus, including under the Gyte
+# building and under the Student Union's covered walkway; that look only tried a few places and gave up.
+# A second, wider survey on 2026-12-03 is in worlds_src/street_view/*.yaml (five files, one per area). The
+# rows below stand as written; sv-001 and sv-002 could be looked at again from the walkways.
+#
 # What Google has for this campus:
-#   - Inside campus (parking lots, the lot edge next to the route): one drive, captured Jul 2011.
-#     Older than the 2018 lidar and the 2023 photo; the Nils K. Nelson building and Calumet Hall are not in it.
+#   - Inside campus: walkways, plazas and parking lots, captured Jul 2011. Older than the 2018 lidar and the
+#     2023 photo; the Nils K. Nelson building and Calumet Hall are not in it, and the area south of the
+#     Student Union has been rebuilt since (2023 aerial photo).
 #   - Woodmar Ave and 173rd St: captured May-Jul 2024 (the page offers more dates). Calumet Hall is not in
 #     these either: its site is still the parking lot.
-#   - No Street View on the walkways themselves, so none of the three places where the route goes down to
-#     road level can be seen.
 #   - Google Maps shows no curb height anywhere. A height can only be classed against things in the view.
 coverage_summary:
-  inside_campus: "2011-07 only"
+  inside_campus: "2011-07, walkways included (corrected 2026-12-03)"
   perimeter_streets: "2024-05 to 2024-07"
-  route_crossings_visible: 0
+  route_crossings_visible: "the north one (2011, flush, no ramp: worlds_src/street_view/route.yaml); the others not looked at yet"
 
 observations:
   - id: sv-001

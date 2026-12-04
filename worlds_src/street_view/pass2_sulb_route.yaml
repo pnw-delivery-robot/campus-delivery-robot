@@ -1,0 +1,366 @@
+group: pass2_sulb_route
+looked_on: 2026-12-03
+status: "DONE - second pass, 73 panorama views (budget about 110). All six items of the task were looked at. A first attempt today got no views (the Mac was not connected, five failures in a row); this run had no connection errors. My tab (tab-8) is closed."
+imagery_note: >
+  Dates read from the page for every view. Campus walkways: Google Street View, image capture Jul 2011.
+  Woodmar Ave: Google Street View, Jun 2024. 173rd St: Google Street View, Jul 2024. No photo spheres by others were used.
+  No lengths were read off pictures: only counts, kinds, yes/no facts and size classes. Coordinates are camera
+  positions from the page URL converted to campus metres, or the lead's own lidar and footprint numbers quoted back.
+  Camera positions from 2011 can be off by a few metres, more under a roof. No people, faces or plates recorded.
+how_to_read: "Every entry says NEW (not in the first pass), CONFIRMS, REFINES or CORRECTS (changes something in sulb.yaml or route.yaml)."
+
+buildings:
+  - name: "Student Union and Library"
+    imagery: [{captured: "2011-07", by: "Google Street View"}]
+    cameras_used_campus_m:
+      - [-55.4, 12.0]    # route start, outside the north-west corner
+      - [-63.1, 8.3]     # on the route walkway, near its west end
+      - [-72.3, 7.3]     # on the asphalt drive, west of the walkway's end
+      - [-73.5, -5.6]    # on the drive, opposite the loading dock
+      - [-73.6, -16.8]   # on the drive, opposite the south-west part of the west wall
+      - [-73.7, -29.0]   # on the drive, opposite the south-west corner
+      - [-47.3, -39.4]   # walkway south of the south wall, west part
+      - [-11.5, -37.3]   # walkway just west of the low roof
+      - [-1.6, -36.5]    # under the low roof, west end
+      - [8.5, -36.6]     # under the low roof
+      - [19.9, -36.4]    # under the low roof, at the east end of the bump
+      - [41.9, -36.1]    # under the low roof, east end
+      - [19.0, -47.3]    # brick plaza south of the low roof
+      - [2.6, -47.3]     # brick plaza south of the low roof
+    cameras_under_a_roof_campus_m: [[-1.6, -36.5], [8.5, -36.6], [19.9, -36.4], [41.9, -36.1]]
+    cameras_under_a_roof_note: "All four are OUTSIDE the buildings.json footprint (south of its south edge) and inside the lead's low-roof rectangle x -2 to 41, y -41 to -32: the low roof is open underneath and a camera travelled its whole length."
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: 3
+    facades:
+      - side: west
+        status_vs_first_pass: "CORRECTS and adds. First pass: 'doorway under a flat concrete canopy slab on two supports: kind not seen'. It is the LOADING DOCK."
+        edge_campus_m: [[-53.1, -29.5], [-52.9, 14.3]]
+        seen: good
+        material: "red-brown brick, windowless, full height, from the north-west corner to the south-west corner; light ribbed band at the top"
+        ground_floor: solid
+        loading_dock:
+          where: "the low roof the lead measured at x -53 to -50, y -9 to 3; seen head-on from the drive camera [-73.5, -5.6] and obliquely from [-63.1, 8.3] and [-55.4, 12.0]"
+          canopy: "one flat concrete slab with a deep fascia, projecting west from the brick wall; round recessed lights in its soffit; two floodlights on the wall above it"
+          supports: {count: 2, shape: square, cladding: "red-brown brick, stack-bonded look", width_class: "about one door leaf", where: "one under each outer (west) corner of the slab"}
+          clear_height_class: "about one and a half doors above the dock platform"
+          platform: "raised dock platform across the whole width between the two piers, height class: about a third of a door (truck-bed height); its front edge carries a row of dock bumper blocks and a yellow-painted strip"
+          doors:
+            - {kind: "large roll-up dock door, dark", count: 2, where: "side by side in the back wall, each with a small number sign above", steps: "on the raised platform", ramp: no}
+            - {kind: "single flush door, light coloured", count: 1, where: "right (south) end of the back wall, beside the south pier", steps: "on the raised platform", ramp: no}
+          steps: "a short flight of steps with a black tube handrail at the south end of the platform, leading up from the apron (riser count not readable)"
+          ramp: "none seen: no pedestrian or cart ramp up to the platform"
+          apron: "asphalt, the same surface as the drive, running east from the drive to the foot of the platform; no curb, no joint, no visible step between drive and apron; whether the apron slopes down towards the dock cannot be told"
+          walls: "a concrete wall on EACH side of the apron (see walkways_and_ground at [-63.1, 8.3] and [-73.5, -5.6])"
+          things_in_2011: "a box truck backed to the dock in two of the three panoramas, a green dumpster on the apron against the north wall (both movable)"
+        doors: []   # no door at ground level on the west side other than the dock
+        fixed_things:
+          - {kind: planter, count: 1, where: "ground-level bed of shrubs and daylilies between the route walkway and the north apron wall, from the north-west corner to the drive (first pass had it; confirmed)"}
+          - {kind: other, what: "narrow concrete strip along the foot of the west wall, between the wall and the bed, from the north-west corner southwards", count: 1, where: "seen in one view from [-55.4, 12.0] only: low confidence"}
+          - {kind: planter, count: 1, where: "tall shrubs against the foot of the west wall south of the dock, down to the south-west corner"}
+          - {kind: sign, count: 2, where: "small notices fixed on the two dock piers, above robot height"}
+        notes: "Jul 2011. A robot has no reason to enter the apron: it is a dead end with a raised platform. The route passes its mouth on the drive. Vehicles back in here, so the mouth of the apron on the drive (about y -9 to 3 on the drive's east side) is a place where trucks cross the route."
+        confidence: high
+      - side: south-west corner
+        status_vs_first_pass: "NEW (first pass: not seen)"
+        edge_campus_m: [[-53.1, -29.5], [-53.1, -29.5]]
+        seen: good
+        material: "plain brick corner, windowless on the west face; tall shrubs at its foot; lawn around it"
+        ground_floor: solid
+        doors: []
+        fixed_things:
+          - {kind: lamp_post, count: 2, where: "dark posts with banners in the lawn between the drive's east curb and the corner, one of them right behind the curb"}
+        notes: "Jul 2011, from [-73.6, -16.8] and [-73.7, -29.0]. No door, step, ramp or canopy at the corner. A concrete walkway leaves the drive's east side north of the corner, crosses the lawn and runs east along the south side of the building (camera [-47.3, -39.4] stood on it)."
+        confidence: medium
+      - side: south
+        status_vs_first_pass: "CORRECTS and fills in. First pass saw one camera at the east end and wrote extent unknown, pier count unknown. The low roof is an OPEN covered walk, not a room."
+        edge_campus_m: [[52.8, -30.4], [-53.1, -29.5]]
+        seen: good
+        material: "west part (x -53 to 0): brick base, above it light panels with tall narrow dark window strips, shrub bed along the foot. The bump (x 0 to 21): one storey, dark glass in dark frames on a low brick kerb, with a pale concrete fascia over it. East part (x 21 to 53): brick wall with a few small square windows at ground level, pine trees and ground cover at its foot. Above everything a tall windowless brick block."
+        ground_floor: mixed
+        covered_walkway:
+          extent: "the whole low roof the lead measured (x -2 to 41, y -41 to -32), and it goes on past x 41: at its east end the roof sweeps round in a curve to the south-east"
+          open_or_walled: "OPEN underneath on the south side and at both ends. Not a walled room. Along the bump (x 0 to 21) the roof meets the glazed one-storey wall of the building; east of the bump it stands FREE of the south wall, with a strip of ground cover and pine trees (open to the sky) between the roof and the brick wall."
+          columns: {count: 7, shape: square, cladding: "red-brown brick, stack-bonded look", width_class: "about one door leaf, a little more"}
+          column_count_note: "ONE row. 6 counted looking east from [-11.5, -37.3] (zoomed), 7 counted looking west from [41.9, -36.1]; neither view shows the whole row, so 7 is a lower bound for x -2 to 41: could be 8 or 9. More piers carry the curved part east of x 41 (3 seen)."
+          column_rows_deep: 1
+          column_row_position: "along the NORTH side of the paved walk (the building side). There are NO piers along the south edge: the roof cantilevers south over the walk. Looking up and south from [8.5, -36.6] the ceiling ends in a straight edge with nothing under it."
+          depth_class: "from the pier row to the roof's south edge: about one and a half to two double doors, all of it clear"
+          clear_height_class: "about one and a half doors"
+          ceiling: "flat, pale, with round recessed lights"
+          floor: "west half: red brick pavers in herringbone, flush with the brick plaza to the south; concrete slabs in front of the doors. East part (east of the bump): plain concrete slabs, 2 across, lawn flush on the south side. No step, kerb or ramp seen anywhere along it."
+          leads_to: "west end: a concrete walkway that runs on west along the south side of the building to the drive near the south-west corner. South: straight out onto a brick-paved plaza. East end: the curved roof follows a curved concrete drop-off drive (a loop with a planted island) at the south-east corner; a van and a pickup stood on it in 2011, so the east end meets a CAR SURFACE, concrete, with no curb seen between the walk and the loop."
+        doors:
+          - where: "west end of the low roof, first bay east of the corner pier (about x 0 to 5), facing south"
+            kind: "two double doors side by side (4 leaves), dark metal with glass; a small sign above reads C-5 as far as I could read it"
+            steps: 0
+            ramp: no
+            handrail: no
+          - where: "east end of the bump (about x 13 to 20), between two piers, facing south; the building-name plate on the fascia is just west of it"
+            kind: "two double doors side by side (4 leaves), dark metal with glass"
+            steps: 0
+            ramp: no
+            handrail: no
+        doors_note: "Two separate entrances, a bay of tall shrubs in front of the window wall between them. Both at grade. Their x positions are from the footprint's bump, not measured."
+        loading_dock: "none on the south side (it is on the west side)"
+        fixed_things:
+          - {kind: bin, count: 4, where: "square exposed-aggregate concrete bins about waist high, standing against piers: one each side of both entrances"}
+          - {kind: bin, count: 1, where: "small dark bin beside the west entrance doors"}
+          - {kind: other, what: "red emergency call post, taller than a door, with a pipe arch on top", count: 1, where: "in the ground-cover bed just west of the low roof's west end, a step off the walkway"}
+          - {kind: lamp_post, count: 1, where: "slim pole in the lawn wedge where two walkways fork, near [-47.3, -39.4], within an arm's length of both walkway edges"}
+          - {kind: bench, count: 3, where: "metal slat benches with backs on the brick plaza south of the low roof (2011)"}
+          - {kind: lamp_post, count: 1, where: "post with a banner in the planting bed south of the plaza"}
+          - {kind: sign, count: 1, where: "building-name plate fixed on the fascia, above head height"}
+          - {kind: planter, count: 2, where: "ground-level beds: tall shrubs between the two entrances; ground cover and pines between the free-standing part of the roof and the south wall"}
+        notes: "Jul 2011. A robot coming along the south side can drive the whole length under the roof on flush paving, with the pier row on its north side and nothing fixed on its south side."
+        confidence: high
+    courtyards: []
+    not_in_the_model:
+      - "loading dock on the west side: canopy slab on 2 brick piers, raised platform, 2 roll-up doors, 1 single door, steps with a rail, asphalt apron between two concrete walls"
+      - "covered walk along the south side: flat roof on ONE row of at least 7 square brick piers on its north side, open to the south, brick paver floor, running on east into a curved roof round a drop-off loop"
+      - "two south entrances under that roof (4 leaves each), at grade"
+      - "one-storey glazed bump on the south side (x 0 to 21)"
+      - "free-standing concrete walls beside the route's first stretch and beside the dock apron"
+      - "brick-paved plaza south of the low roof with benches, bins, a lamp post and flower beds"
+      - "red emergency call post at the west end of the low roof"
+    could_not_see:
+      - "how many risers the dock steps have; whether the dock apron slopes"
+      - "the exact pier count of the south covered walk in one view (7 is a lower bound)"
+      - "the curved east end of the low roof beyond x 41: seen from its west end only"
+      - "the middle of the west wall between the dock and the south-west corner at close range (seen from the drive across a lawn)"
+      - "the tube rail beside door C-2 (first pass's open question): one try from [-43.4, 18.2] did not show the door"
+
+  - name: "C.H. Lawshe Hall"
+    imagery: [{captured: "2011-07", by: "Google Street View"}, {captured: "2024-06", by: "Google Street View"}]
+    cameras_used_campus_m:
+      - [-72.7, -148.3]   # plaza east of the building (2011)
+      - [-68.4, -155.6]   # on the route, south edge of the plaza (2011)
+      - [-100.4, -117.7]  # walkway north of the building (2011)
+      - [-99.6, -192.6]   # walkway south of the building (2011)
+      - [-137.0, -153.5]  # asphalt drive along the west side (2011)
+      - [-162.9, -159.3]  # Woodmar Ave (Jun 2024)
+    cameras_under_a_roof_campus_m: []
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: 3
+    facades:
+      - side: east
+        status_vs_first_pass: "CONFIRMS and answers one open question"
+        edge_campus_m: [[-90.3, -124.4], [-90.7, -186.0]]
+        seen: partly
+        material: "as the first pass: two upper storeys of pale concrete with ribbon windows between vertical fins, brick ground floor set back under them"
+        ground_floor: mixed
+        notes: "Jul 2011, from [-68.4, -155.6]. The upper storeys overhang the ground floor along the whole part of the east side that can be seen from the plaza (entrance and the stretch south of it): the first pass had only the north-east corner. No columns under the overhang. Glass entrance doors at grade at the end of the wide walk, name band above them."
+        confidence: medium
+      - side: north
+        status_vs_first_pass: "NEW"
+        edge_campus_m: [[-109.3, -124.3], [-90.3, -124.4]]
+        seen: partly
+        material: "upper storeys pale concrete with windows between fins; ground floor brick, mostly hidden by tall shrubs and trees"
+        ground_floor: solid
+        doors:
+          - {where: "west end of the north side, in the inside corner where the footprint steps north (near [-109, -122])", kind: "dark door with a narrow glass slot, in a brick wall, under the overhanging upper floor", steps: 0, ramp: no, handrail: no}
+        fixed_things:
+          - {kind: bin, count: 1, where: "square exposed-aggregate bin beside the walkway to that door"}
+          - {kind: planter, count: 1, where: "shrub and tree bed along the foot of the north wall"}
+        notes: "Jul 2011, from [-100.4, -117.7]. A concrete walkway leads to the door, flush; another runs east towards the route. Trees hide most of the wall."
+        confidence: low
+      - side: south
+        status_vs_first_pass: "NEW"
+        edge_campus_m: [[-90.7, -186.0], [-109.1, -185.9]]
+        seen: partly
+        material: "upper storeys pale concrete with ribbon windows; ground floor brick, set back; at the west end a windowless brick block the full height of the building (looks like a stair tower)"
+        ground_floor: solid
+        doors:
+          - {where: "west end of the south side, in the recess between the brick block and the main wall (near [-108, -187])", kind: "dark single door under the overhanging upper floor", steps: 0, ramp: no, handrail: no}
+        fixed_things:
+          - {kind: planter, count: 1, where: "tree and shrub beds along the foot of the south wall"}
+          - {kind: picnic_table, count: 1, where: "on the lawn south-east of the building (2011, movable)"}
+        notes: "Jul 2011, from [-99.6, -192.6]. Concrete walkway to the door, flush; a walkway runs east from here towards the route. Trees hide most of the wall."
+        confidence: low
+      - side: west
+        status_vs_first_pass: "NEW"
+        edge_campus_m: [[-127.4, -140.4], [-127.6, -169.3]]
+        seen: good
+        material: "pale concrete: a fascia band with the building's name at first-floor level, one storey of windows between fins above it (12 windows counted in one 2024 view, more hidden by a tree), a blank concrete band at the top. Ground floor in deep shade behind brick piers."
+        ground_floor: covered_walkway
+        covered_walkway:
+          extent: "the whole west front between the two end blocks"
+          columns: {count: 6, shape: square, cladding: "red-brown brick", width_class: "about one door"}
+          column_count_note: "One row. Jun 2024 from Woodmar Ave: 4 evenly spaced piers counted, the south end hidden by a tree. Jul 2011 from the drive: 3 at the north end and 3 at the south end, with the middle out of view. 6 is my best single figure; could be 5 to 8."
+          column_rows_deep: 1
+          depth_class: "about two double doors from the piers back to the ground-floor wall"
+          clear_height_class: "about one and a half doors"
+          floor: "a paved landing one curb height above the asphalt drive; its edge along the drive is a yellow-painted curb, the whole length"
+        doors:
+          - {where: "about the middle of the west front, behind the piers", kind: "glass doors (seen in the Jun 2024 view)", steps: "one curb up from the drive; none seen from the landing to the door", ramp: "not seen: no curb ramp could be made out along the yellow curb", handrail: no}
+        fixed_things:
+          - {kind: other, what: "large stones, 3, on the landing between two piers", count: 3, where: "middle of the west front (2011 and 2024)"}
+          - {kind: sign, count: 1, where: "dark upright directory sign, about head high, in the lawn between the drive and Woodmar Ave (2024)"}
+          - {kind: other, what: "flag pole", count: 1, where: "in the same lawn (2024)"}
+          - {kind: other, what: "ground floodlight on a short stand", count: 2, where: "in the same lawn (2024)"}
+          - {kind: sign, count: 1, where: "small sign on a post at the yellow curb (2024)"}
+        notes: "A one-lane asphalt drive runs along the whole west front between the building and a lawn; this is a car surface with a full curb. West side is the same in Jul 2011 and Jun 2024 as far as seen."
+        confidence: medium
+    courtyards: []
+    not_in_the_model:
+      - "covered drop-off walk along the west front on one row of about 6 square brick piers, with a yellow curb to an asphalt drive"
+      - "doors in recessed corners at the west ends of the north and south sides, under the overhanging upper floors"
+      - "full-height windowless brick block at the south-west"
+      - "east overhang runs along the entrance and south of it, not only at the north-east corner"
+    could_not_see:
+      - "most of the north and south ground-floor walls: trees and shrubs"
+      - "whether the west curb has a curb ramp anywhere"
+      - "the north-west and south-west stepped corners of the footprint at close range"
+
+walkways_and_ground:
+  # ---------- item 1: the first 35 m of the route ----------
+  - at_campus_m: [-55.4, 12.0]
+    what: "route start: open west end of the covered walkway onto open paving, then a concrete walkway heading west-south-west"
+    status_vs_first_pass: "CONFIRMS, with detail (first pass had one unloaded view)"
+    notes: "Jul 2011. Under the roof and outside it the paving is flush concrete slabs with tooled joints: no step, kerb or threshold where the roof ends. The opening is between the brick corner pier (north) and the brick end of the west wall (south), each with a globe lamp above head height; a round metal bin stands outside against the corner pier. The walkway leaves straight, concrete, 2 panels across at its west half (one joint down the middle), about 2 people side by side."
+  - at_campus_m: [-63.1, 8.3]
+    what: "route walkway between the corner and the drive: edges and fixed things within 2 m"
+    status_vs_first_pass: "REFINES"
+    notes: "Jul 2011. SOUTH edge, all the way: a ground-level planting bed (shrubs, daylilies; no kerb, soil level with the walkway) about two walkway widths deep, and behind it a concrete WALL. NORTH edge, all the way: lawn level with the walkway, no kerb. Fixed things within 2 m: (1) one lamp post on a round concrete base in the lawn at the north edge, at the west end where the apron starts, base less than half a walkway width from the edge; (2) the west end of the concrete wall, which stands right at the south side of the apron. The sculpture on a pedestal (a bird) stands in its own mulch bed in the lawn several walkway widths north of the walkway: outside 2 m. No bench, bin, sign, bollard or drain on this stretch."
+  - at_campus_m: [-63.1, 8.3]
+    what: "concrete wall along the south side of the route's first stretch (free-standing wall; it is also the north wall of the loading-dock apron)"
+    status_vs_first_pass: "REFINES (first pass: 'a concrete wall about waist high')"
+    notes: "Jul 2011. Board-marked cast concrete, top level, thickness class: about as thick as a kerb is wide. It runs from the dock towards the drive and ENDS at the edge of the drive beside the apron. Seen from the walkway side over the planting it stands about waist high; seen from the asphalt side it is about chest high, as tall as the dumpster parked against it. So the ground on its north (bed) side is probably a little higher than the apron on its south side: it may hold the bed up by about a knee height. Low confidence on that difference."
+  - at_campus_m: [-72.3, 7.3]
+    what: "how the concrete meets the asphalt: FLUSH apron, no curb, no ramp, no warning strip, no paint"
+    status_vs_first_pass: "CONFIRMS (seen this time from both sides: from the walkway looking down, and from the asphalt looking back east)"
+    notes: "Jul 2011. The walkway's last slabs flare out on the SOUTH side into a short apron of 2 to 3 slabs that runs level onto the asphalt. The asphalt edge is ragged and patched but level with the concrete: no lip that can be seen. No truncated-dome strip, no crosswalk paint, no bollard. MODEL (road level from about [-68, 6], a ramp at the north end): the car surface does start here; the 'ramp' in reality is this flush apron, with no level change to speak of."
+  - at_campus_m: [-72.3, 7.3]
+    what: "asphalt drive at the route's joining point: west wall and what lies north"
+    status_vs_first_pass: "REFINES (first pass did not look north or closely at the west wall)"
+    notes: "Jul 2011. WEST side: a free-standing concrete wall of 5 or more cast panels, about chest high, standing on the asphalt's west edge with yellow-painted stalls in front of it. The lawn behind it is at the same level as the asphalt: a screen wall, not a retaining wall. Its north end is about level with the walkway's apron; north of that end the asphalt meets lawn with no curb. NORTH: the asphalt narrows to a one-lane drive running north through the lawn, yellow ladder marks continuing on its west side, with two short light-coloured posts (bollards), one each side, where it narrows a few car lengths north. EAST side south of the apron: the dock apron opens off the drive (see next)."
+  - at_campus_m: [-73.5, -5.6]
+    what: "mouth of the loading-dock apron on the east side of the drive, with a second concrete wall"
+    status_vs_first_pass: "NEW"
+    notes: "Jul 2011. The apron is asphalt continuous with the drive: no curb, no gutter. Its SOUTH side is a second concrete wall like the first, about chest high, running west from the building and ending short of the drive; south of it lawn and a large tree. So the route on the drive passes, on its east side from north to south: the end of the north wall, the open mouth of the apron, the end of the south wall, then a concrete curb with lawn above it."
+  - at_campus_m: [-73.6, -16.8]
+    what: "east edge of the drive south of the dock: curb, lawn, a side walkway"
+    status_vs_first_pass: "CONFIRMS"
+    notes: "Jul 2011. Concrete curb about one curb height, lawn above it. A drain inlet grate sits in the gutter at the foot of the east curb near camera [-73.7, -29.0]. A concrete walkway leaves the curb line and crosses the lawn east-south-east to the south side of the Student Union."
+  # ---------- item 3: south side of the Student Union ----------
+  - at_campus_m: [-47.3, -39.4]
+    what: "concrete walkway along the south side of the Student Union, from the drive to the low roof"
+    status_vs_first_pass: "NEW"
+    notes: "Jul 2011. Concrete, single panels, lawn flush both sides; a shrub bed between it and the building. Near this camera it forks: one arm east along the building to the low roof, one south-east across the lawn. A slim pole stands in the lawn wedge of the fork."
+  - at_campus_m: [19.0, -47.3]
+    what: "brick-paved plaza south of the low roof"
+    status_vs_first_pass: "NEW"
+    notes: "Jul 2011. Red brick pavers in herringbone, flush with the paving under the roof. On it or at its edge: 3 metal slat benches with backs, one square concrete bin, a lamp post with a banner in a planting bed, flower beds with low plants, a curved concrete path leaving south-east. A car park lies south of the beds."
+  - at_campus_m: [41.9, -36.1]
+    what: "east end of the covered walk: curved roof round a concrete drop-off loop (car surface)"
+    status_vs_first_pass: "REFINES (first pass: 'a canopy that runs south or east towards a car park')"
+    notes: "Jul 2011. The roof curves to the south-east on brick piers along the outside of a curved concrete drive with a planted island in the middle. Vehicles stood on the drive under the roof. No curb seen between walk and drive."
+  # ---------- item 5: Lawshe Hall plaza, y -140 to -150 ----------
+  - at_campus_m: [-68.4, -155.6]
+    what: "notice board on two posts at the north side of the Lawshe plaza: exactly where"
+    status_vs_first_pass: "REFINES and CORRECTS one point (first pass: 'stands in the paving at the west edge of the walkway')"
+    notes: >
+      Jul 2011, seen from [-68.4, -155.6] (zoomed) and [-72.7, -148.3]. SIDE: west side of the route walkway.
+      WHERE ALONG IT: at the corner where the 2-panel walkway from the north meets the north edge of the wide plaza
+      (first panel of the walkway north of the plaza). HOW FAR OFF: it does NOT stand in the walkway itself: it stands on
+      its own small concrete pad that juts out west from the walkway's west edge, about half a walkway width deep; the
+      nearer post is about a quarter of a walkway width off the walkway's edge line, the farther post behind it.
+      WHICH WAY IT FACES: the two posts stand one behind the other along the walkway, so the board is PARALLEL to the
+      walkway (it runs north-south); its glazed face looks EAST onto the walkway. A panel also shows from the south-west,
+      so it may be two-sided (not certain). SIZE CLASS: two dark round posts about head high; the board's bottom edge is
+      about knee to thigh high, its top about head high. A robot that stays on the walkway's two panels passes beside
+      it, not under it; a robot cutting the corner onto the pad would meet the posts.
+  - at_campus_m: [-68.4, -155.6]
+    what: "lamp posts at the Lawshe plaza and just north of it: side and distance from the edge"
+    status_vs_first_pass: "REFINES"
+    notes: >
+      Jul 2011. (1) Grey round lamp post with banners: WEST of the walkway, in the mulch bed with small ornamental
+      trees at the north-west corner of the junction; about two walkway widths west of the walkway's west edge and
+      less than one walkway width north of the plaza's north edge. Not within reach of a robot on the paving.
+      (2) Dark slim lamp post with a box light: WEST edge of the walkway, a few walkway panels north of the notice
+      board, its base in the lawn about a third to half a walkway width from the edge. (3) No lamp post on the EAST
+      side of the walkway here: the east side is a lawn strip with trees, then the parking lot.
+  - at_campus_m: [-68.4, -155.6]
+    what: "other fixed things and level changes at the plaza"
+    status_vs_first_pass: "NEW details"
+    notes: "Jul 2011. A round cast-iron drain grate is set flush in the plaza paving just south-east of this camera, on the east part of the junction. The planting bed at the south-west corner of the junction has a low concrete kerb (about ankle high) along the plaza; the building-name sign in it is a dark slab about chest high, a step back from the paving. Short yellow posts (bollards) stand at the parking-lot end of the plaza, one near each corner. The plaza's east end meets the parking lot where cars park nose-in: a concrete edge is there, but whether it is a full curb or flush could still not be told."
+  # ---------- item 4: route south of y = -200 ----------
+  - at_campus_m: [-69.0, -218.5]
+    what: "route walkway, straight south"
+    status_vs_first_pass: "NEW (first pass stopped at y = -200)"
+    notes: "Jul 2011. Same concrete walkway, 2 panels across with a centre joint, lawn level with both edges, no kerb, no cracks or lifted joints seen. One dark lamp post at the WEST edge a few panels south of the camera, base in the lawn less than half a walkway width from the edge. Just past it a concrete walkway branches off to the west, flush. East: small trees in mulch rings a walkway width or more from the edge, then a lawn strip and the parking lot."
+  - at_campus_m: [-68.7, -227.6]
+    what: "route walkway; a branch leaves to the south-west"
+    status_vs_first_pass: "NEW"
+    notes: "Jul 2011. The branch curves away south-west with a mulch bed in the wedge between the two; all flush. Main walkway goes on south."
+  - at_campus_m: [-69.4, -235.9]
+    what: "route walkway widens at a junction and bends a little east of south"
+    status_vs_first_pass: "NEW"
+    notes: "Jul 2011. Wider concrete where walkways meet; tree mulch rings on the east side; lawn on the west. Nothing fixed in the paving."
+  - at_campus_m: [-68.9, -244.0]
+    what: "last stretch of walkway before the car surface"
+    status_vs_first_pass: "NEW"
+    notes: "Jul 2011. Concrete walkway heading south-south-east to the edge of a large asphalt area. One lamp post at the WEST edge near its south end, within an arm's length of the edge. Lawn both sides, a tree east."
+  - at_campus_m: [-60.9, -259.6]
+    what: "walkway MEETS A CAR SURFACE: concrete pad at the north edge of an asphalt drive; a concrete sidewalk starts west from here"
+    status_vs_first_pass: "NEW"
+    notes: "Jul 2011. The walkway ends on a concrete pad at the edge of asphalt. The Street View camera rolled from the walkway over this pad onto the asphalt, and no curb face shows at the pad: it looks flush. No warning strip, no crosswalk paint. South of it: a two-lane asphalt drive with a dashed white centre line and white arrows, then a large parking lot. A lamp post stands in the lawn corner between the walkway and the sidewalk, close to both edges."
+  - at_campus_m: [-76.8, -261.1]
+    what: "concrete sidewalk along the NORTH edge of the asphalt drive, heading west (the route's leg towards x -105)"
+    status_vs_first_pass: "NEW"
+    notes: "Jul 2011. One panel wide, about 2 people side by side, directly against the asphalt with no grass strip. Its south edge is a low curb: a curb face shows at camera [-95.9, -264.6], less clearly here. Lawn with large trees on its north side, level with it. Camera stood on the drive."
+  - at_campus_m: [-95.9, -264.6]
+    what: "same sidewalk; red emergency call post"
+    status_vs_first_pass: "NEW"
+    notes: "Jul 2011. A red emergency call post, taller than a door, stands in the lawn at the sidewalk's north edge on a small pad, within half a walkway width of the edge, west of this camera. Tree with a mulch ring about one walkway width north of the sidewalk at [-108.3, -260.9]. South of the drive: parking lot with yellow stall lines and hatched islands, a bin and a sign post on a striped concrete base at the end of a parking row, lamp masts."
+  - at_campus_m: [-108.3, -260.9]
+    what: "where the route turns south towards Calumet Hall: in 2011 a drive and a parking lot"
+    status_vs_first_pass: "NEW"
+    notes: "Jul 2011. South of the sidewalk there is only asphalt: the two-lane drive, then a parking lot with yellow stall lines as far as can be seen. No building, no walkway going south. The 2011 picture is useful down to the sidewalk at about y -260 and NOT south of it."
+  - at_campus_m: [-165.6, -268.7]
+    what: "Woodmar Ave, Jun 2024: the place where the model has Calumet Hall is a PARKING LOT, no building"
+    status_vs_first_pass: "NEW - needs the lead's attention"
+    notes: >
+      Google Street View, image capture Jun 2024, cameras [-165.6, -268.7] and [-170.4, -297.5] on Woodmar Ave,
+      looking east, north-east and south-east; and Google Street View, Jul 2024, camera [-105.7, -362.2] on 173rd St
+      looking north. In all of them the ground where buildings.json puts Calumet Hall (x -129 to -82, y -318 to -282) is
+      an open asphalt parking lot with white stall lines and lamp masts, behind a street-side row of trees and a shrub
+      bed. No building, no construction fence. From the street inwards: street curb, grass verge, city sidewalk,
+      lawn with trees, shrub bed, parking lot. So either Calumet Hall was built after Jul 2024 or its footprint in
+      buildings.json is not where the building is. Google has no picture of the drive in front of it or of its west
+      side. The drive near [-105, -262] is hidden from Woodmar Ave by trees and shrubs; only parked cars and stall
+      lines show in that direction.
+  - at_campus_m: [-154.8, -265.7]
+    what: "coverage note"
+    notes: "The nearest panoramas west of the route at this latitude ([-154.8, -265.7] and [-163.2, -328.5]) are Jul 2011 walkway panoramas under trees facing a parking lot: no use for Calumet Hall."
+
+model_crossings_judged:
+  - stop: "B and C merged (the corrected model: road level from about [-68, 6] to [-74, -32], a ramp at each end only)"
+    imagery_2011: "north end agrees; south end not looked at again in this pass"
+    notes: "North end: the walkway runs FLUSH onto asphalt over a short flared concrete apron at about [-67, 6]; there is no curb to ramp down from. A ramp in the model there should be near-flat. Between there and y -32 the 2011 drive is plain asphalt at one level, with the dock apron opening off its east side at about y -9 to 3."
+  - stop: E
+    model: "road level in front of Calumet Hall around [-105, -262], ramps at both ends"
+    imagery: "cannot be judged"
+    notes: "Jul 2011: a concrete sidewalk with a low curb runs along the north edge of an asphalt drive here, and the walkway from the north meets the asphalt on a flush pad at [-60.9, -259.6]. Jun and Jul 2024 street imagery still shows a parking lot and no Calumet Hall. Nothing in Google's imagery shows today's crossing."
+
+summary: >
+  73 views; campus walkways Jul 2011, Woodmar Ave Jun 2024, 173rd St Jul 2024.
+  (1) First 35 m of the route: concrete walkway 2 panels across, lawn flush on the north, a ground-level planting bed
+  and then a concrete wall on the south; one lamp post on a round base at the north edge at the west end; the walkway
+  flares into a short apron and meets the asphalt drive FLUSH, no curb, strip or paint (high confidence, seen from both
+  sides).
+  (2) The Student Union's west 'canopy' is the LOADING DOCK: slab on 2 brick piers, raised platform, 2 roll-up doors
+  and 1 single door, steps with a rail, asphalt apron between two chest-high concrete walls (high confidence). Trucks
+  cross the route at its mouth. The south-west corner is plain brick with shrubs.
+  (3) The low roof on the south side is an OPEN covered walk, not a room: one row of at least 7 square brick piers on
+  its north side, roof cantilevered south, brick paver floor, two at-grade entrances (4 door leaves each), running on
+  east into a curved roof round a concrete drop-off loop. No dock on the south side (high confidence; pier count medium).
+  (4) Route y -200 to -260: unbroken concrete walkway, lamp posts at the WEST edge, two flush branches west, ending on
+  a flush pad at an asphalt drive at [-60.9, -259.6]; from there a sidewalk with a low curb runs west along the drive.
+  South of y -260 the 2011 picture is drive and parking lot.
+  (5) Jun and Jul 2024 street imagery shows a PARKING LOT and no building where buildings.json puts Calumet Hall:
+  the lead should check when it was built or where it really stands. Crossing E cannot be judged from Google.
+  (6) Lawshe plaza: the notice board stands on its own pad off the WEST edge of the walkway at the plaza's north edge,
+  board parallel to the walkway, face to the east; banner lamp post two walkway widths west; next lamp post at the west
+  edge a third to half a walkway width off.
+  (7) Lawshe Hall: west front is a covered drop-off walk on about 6 brick piers with a yellow curb to an asphalt drive;
+  doors in recessed corners at the west ends of the north and south sides; trees hide most of those two walls.

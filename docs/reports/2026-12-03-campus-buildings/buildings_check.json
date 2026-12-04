@@ -1,0 +1,13 @@
+{
+ "pass": true,
+ "buildings_with_details": 2,
+ "placed_things": 28,
+ "structures": 6,
+ "problems": [],
+ "notes": [
+  "Student Union and Library: 15 columns, 5 boxes, roofed 465 m2, courtyards 0 m2",
+  "Millard E. Gyte Science Building: 19 columns, 11 boxes, roofed 747 m2, courtyards 666 m2",
+  "structures[4] (steps, outside stair on Gyte's north side, between Gyte and the Powers building): 10 risers of 170 mm: not for the cart",
+  "route checked: 1464 points against 8 wall boxes, 34 columns, 28 placed things"
+ ]
+}

@@ -1,5 +1,234 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-04 (path lines straightened: one straight-edged strip per stretch of walkway) · Claude with Jih · feat/campus-building-details
+Did: Jih, with a Street View frame of a walk: "straighten the pathlines." After the last pass every walkway
+was a straight strip with the photo's ragged outline added on top, so its edges bulged.
+(1) `tools/campus_paint.py`: each stretch of a mapped walkway is one strip with two straight parallel edges.
+Where the photo shows the walkway, the edges are read off it (median over the stretch) and the photo's ragged
+version of that stretch is removed; where it shows nothing, map width centred on the line; paved places
+7.5 m wide or more keep the photo's outline.
+(2) Photo-seen paving within 2.5 m of a building outline is dropped unless mapped: it was the roof's bright
+edge leaning over the wall.
+(3) `tests/campus_ground_look_check.py`: a check that a walkway's two painted edges are straight (one walk).
+Evidence, SIMULATION ONLY, looks only (`docs/reports/2026-12-04-straight-roads/`, "Fifth pass"): ground meshes
+byte-identical before and after, so no simulator test was rerun; before/after pictures; the walk from the
+Student Union's south-west corner: each edge wanders 0.06 m over 25 m, width 1.6 m; look check and building
+check pass.
+Limits: car-park edges where cars stood in the photo still have teeth of up to a metre; real entrance aprons
+right at a wall are no longer drawn unless the map has a walkway to the door; widths under trees are the
+map's standard widths.
+Next: straighten the car-park edges; check the remaining walkway lines against the photo.
+
+## 2026-12-04 (paths connected and straight; walkway lines moved onto the real walks; route 356.2 m) · Claude with Jih · feat/campus-building-details
+Did: Jih sent Google's satellite picture of the paths beside the Student Union: "these are paths and are
+connected. not 2 squares and the tree is covering the paths but they are striaght. genuinly, go to google
+maps, use the person mode and go around campus." The picture had shown two curb-ramp squares at the drive with
+broken bits of walkway behind them.
+(1) Street View again, in Chrome: six views on those walks (rc-15 to rc-20 in
+`worlds_src/street_view/roads_check_2026-12-04.yaml`, 20 in all). Straight strips of concrete, one or two
+panels wide, unbroken from the drive to the building. Jul 2011; this side was not rebuilt. Screenshots deleted.
+(2) `tools/campus_paint.py`: every mapped walkway is drawn as one straight strip along its line; before, only
+where the photo showed concrete, which under trees is pieces.
+(3) `path_corrections:` (new, `tools/gen_campus.py` and `pnw_hammond_extra.yaml`): moves a walkway node or adds
+corners to a segment, without changing the graph's nodes and edges. Three corrections from the 15 cm aerial:
+the walk from the Student Union's south-west corner to the dock court (OpenStreetMap had it 3 to 4 m west);
+Peregrine Path's corner at the sidewalk north of Calumet Hall (6 m east, on the lawn); that sidewalk's line
+(1.3 m north of the sidewalk). This closes the "route off the concrete at Calumet Hall" blocker.
+(4) The route: same 11 edges, 356.2 m (363.9).
+(5) `tests/campus_ground_look_check.py`: asks the photo (a mask the painter now writes beside the picture),
+not the painted picture, what lies under the route.
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-04-straight-roads/`, "Fourth pass"): pictures of the walks
+from above and at eye level; photo shows concrete under 93.8 % of the raised route, not concrete under 6.0 %
+(the last 18 m, on the Calumet Hall site, a car park on the 2023 photo); curb test 6/6; route drive reaches
+Calumet Hall in 418.8 s, largest pitch 6.7 degrees (5.5 before); look check and building check pass. Not rerun:
+covered-walkway, drop and furniture tests.
+Limits: the other walkway lines have not been checked against the photo one by one; where one lies beside its
+real walk the picture now shows two strips (Lawshe Hall, in BLOCKERS). Walkway widths are standard widths
+(2.0 m footway), not measured ones.
+Next: check the remaining walkway lines along the route against the photo; why the covered-walkway test is slow.
+
+## 2026-12-04 (the service drive as Jih drew it: straight, a pad at the wall, the yellow lane on asphalt) · Claude with Jih · feat/campus-building-details
+Did: Jih sent a Street View frame and a sketch: "you got the wall right, that is pure asphalt since there is a
+transition between peregrine path walkable to asphalt car drivable. then there is a yellow square to indicate
+human path ... its like, straight but there is an extra bit of concrete so just for the wall. and its a square
+... a lot of these constructions are straight, diagonals and squigles". That answers survey row 112 (the lane
+is paint on asphalt) and shows what the tracing got wrong here: wobbly edges under the wall's shadow, no pad.
+(1) The stretch from x -79 to the drive's east kerb, y -38 to 24.5, is drawn by hand with straight lines read
+off the 15 cm aerial (+/- 0.3 m), as five site patches: the drive (x -74.4 to -68.3, a dead end at y 23.4), a
+concrete pad at road level between the lane and the wall (x -76.55 to -74.4, y -13.3 to 8.3), the mouth of the
+diagonal drive, and two "back to lawn" patches under them.
+(2) The wall: x -76.7, y -13.2 to 8.3 (21.5 m; it was x -77.0 and 23.7 m; the dark patch at its north end is a
+tree, as in Jih's frame).
+(3) The walking lane is drawn: `markings:` in `pnw_hammond_extra.yaml`, kind `ladder_lane`, yellow, x -74.3 to
+-72.2, y -30.7 to 23.3, cross lines every 1.53 m.
+(4) Generator: site-patch material `concrete_at_road_level`; `picture: false` (levels only); `walked_on: true`
+(a walkway line down a marked lane on asphalt stays at road level). Without the last one the generator raised
+the lane into a sidewalk wherever lawn lay beside it; it had been doing that north of y = 8 all along.
+(5) Survey row 112 answered in the CSV and the Sheet; the Street View note rc-05 carries the answer.
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-04-straight-roads/`, "Third pass"): pictures of the lane, the
+pad and the wall; the lane is at road level from y 23.5 to -31 with a curb ramp at each end; route unchanged
+(363.9 m); 99 curb ramps; curb test 6/6; route drive 427.5 s; covered-walkway test 4/4; look check and building
+check pass. Not rerun after this pass: drop test (4/4 before it), furniture test, perception evaluation.
+Not explained: the covered-walkway test took 28 min (about 10 yesterday). Slimmer visual meshes did not bring
+it back. Either the bigger collision mesh (102,000 triangles, 38,000 before) or the machine.
+Limits: the lawn west of the lane is flush with the asphalt in Jih's frame; the model has a 0.15 m curb there
+as along every car surface. The pad's corners are rounded by the 0.5 m smoothing. Elsewhere the outlines are
+still the tracer's, with its wobbles where cars and shadows were.
+Next: find why the covered-walkway test is slow; move the walkway line at Calumet Hall; Jih's survey.
+
+## 2026-12-04 (roads where the asphalt is, straight curbs; a second Street View look) · Claude with Jih · feat/campus-building-details
+Did: Jih, on this morning's repaint: "your roads are wrong use google maps for these dont use satelite, use
+the walking around campus thing. some lines are not straight / make sense since diagonals are diagonals, also,
+pic one destroys the walkpath and car. Use common sense like it looks like a walk path and a car path. not
+grass". All three were true: the car surfaces were the 2018 lidar grid (on the diagonal drive south-west of the
+Student Union its edge was 1.5 m inside the real asphalt, the car park east of Peregrine Path stopped 6 m short
+of its kerb), every diagonal was a 0.5 m staircase in the curb itself, and the concrete kerb strip along the
+drive had been painted as grass.
+(1) `tools/campus_roads.py` (new): traces the car surfaces along the route from the 15 cm photo of 2023 into
+`worlds_src/indiana/car_outline_2023_route.json` (3 outlines, 244 corners). The 2018 grid still says which
+areas are car surfaces; the photo moves their edges (2 m either way, 12 m outwards where plain asphalt joins).
+(2) `tools/campus_ground.py`: levels are built from the share of each cell that is car surface, smoothed over
+0.5 m, and the collision mesh and the visual mesh are both cut where that crosses one half (marching squares),
+so curbs are straight lines with rounded corners. `levels.npz` carries the field as `raised`.
+(3) `tools/campus_paint.py`: the dark area is cut along the same edge; walkway outlines are redrawn as straight
+runs; a 0.4 m concrete band (the curb's top) runs along every car surface.
+(4) `tests/campus_curb_test.py` reads where the curb face stands from `raised` instead of assuming a cell edge
+(same pass rule). `tests/campus_ground_look_check.py` also checks that the diagonal drive's curbs are straight.
+(5) Street View, as asked: four views in the built-in browser, then ten in Chrome (Brave) once Jih had
+connected it. Every panorama on the campus drives and paths is from Jul 2011. Between the Student Union and
+the plaza it shows a layout that is gone: an asphalt drive with the ladder lane running straight south where
+the 2023 aerial has a concrete walk, no diagonal drive, no plaza, no bell tower, a car park where Calumet Hall
+stands. So it could confirm kinds where nothing was rebuilt (the wall and lane west of the Student Union, the
+kerb and sidewalk north of the drive at Calumet Hall, Peregrine Path beside the east car park) and nothing
+about positions. Notes: `worlds_src/street_view/roads_check_2026-12-04.yaml`. No Google picture was kept.
+(6) Survey list: 3 more rows (113, 67 must), CSV and Sheet: what the walking lane is made of today, the
+diagonal drive's kerbs, where walks meet it.
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-04-straight-roads/`): six before/after pictures and the traced
+outlines over the photo; diagonal drive's curb lines within 0.07 m rms / 0.18 m max of straight (north-west)
+and 0.004 / 0.011 m (south-east); 6,796 of 2.3 million cells changed level (1,278 m2 more road, 421 m2 more
+raised); route unchanged (363.9 m), 99 curb ramps (102); curb test 6/6; route drive reaches Calumet Hall in
+427.6 s as before; drop test without the camera node 4/4 (stops 0.44 and 0.52 m before the edge);
+covered-walkway test 4/4; look check, building check and ROS smoke test pass. Not rerun: furniture test,
+perception evaluation.
+Went wrong on the way: the first cut made 173,000 visual triangles and the sensor tests ran 2.5 times slower
+(drop test 16 min); road level is now one sheet and curb faces one-sided (87,000), drop test 9 min. The curb
+test failed once because it assumed the curb on a cell edge; the cart had stopped correctly 0.10 m short.
+Limits: under shadow and parked cars, and off the route strip, edges are still the 2018 grid (+/- 1.5 m);
+colour is not height (a curb is still assumed everywhere, a ramp wherever a walk meets a car surface); thin
+raised strips under about 1 m are smoothed away; the curb band is drawn also where there is no real kerb.
+Open question for Jih (survey row 112): the walking lane west of the Student Union is yellow paint on asphalt
+in 2011 and looks like concrete slabs on the 2023 aerial. The model has it as asphalt at road level.
+Next: move the walkway line onto the sidewalk at Calumet Hall; Jih's route survey.
+
+## 2026-12-04 (the campus ground repainted: road dark, walkways light, lawns green) · Claude with Jih · feat/campus-building-details
+Did: Jih: "walkway, street and grass does not look apart, they look blended in. please fix these". The ground
+was the 2023 spring aerial photo as it is: brown lawns, grey concrete, grey asphalt, shadows over all three.
+(1) `tools/campus_paint.py` (new; Pillow and numpy only) repaints it: dark where the model's ground is at road
+level (the same grid the heights come from; painted lines kept from the photo), light where the photo shows
+concrete (bright grey, or shaded concrete found by contrast, kept only where it connects to a mapped walkway
+or a large paved area) and where the model says paving (floors under roofs, canopies, curb ramps, concrete
+site patches), green elsewhere. The photo is trusted for paving only on campus (30 m from a campus building or
+car park, 14 m from a campus walkway): further out it took house roofs and driveways for walkways.
+(2) `tools/gen_campus.py --ground-look clear|photo`, clear by default. Site patches are painted into the
+picture instead of drawn over it; Calumet Hall's lawn no longer shows the 2023 car park's lines.
+(3) New site patch "bell tower pad" (round, 8.4 m, 2023 aerial): the tower's shadows hid its south edge. Same
+level as the lawn.
+(4) `tests/campus_ground_look_check.py` (new, no simulator, in CI): reads the built picture back against the
+ground levels and the route.
+(5) Jih's answers of today written down (details file, survey list rows 104 and 105, blockers): the wall
+beside the walking lane is the wall he meant; trucks do pass the dock, keep it as built; buildings need a
+correct outside only; what Google cannot show only needs to be there.
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-04-clear-ground/`): seven before/after pictures from the same
+cameras; `collision.obj`, `ground.obj` and `curbs.obj` byte-identical before and after and with
+`--ground-look photo`; curb test 6/6; ground look check passes (road level dark 98 % on the route picture,
+88.5 % on the coarse campus picture, never green; lawn 100 % green; route on painted walkway 85.6 %); building
+check and ROS smoke test pass. Not rerun: route drive, drop test, furniture test, covered-walkway test (none
+reads the picture; the meshes did not change).
+Found, not fixed: with the colours apart, the route's line runs along the north edge of the sidewalk for
+35.5 m in front of Calumet Hall (about 1 m off its middle) and cuts 7.5 m across a lawn corner at (-64, -254);
+a small car park east of the path there (x -62 to -50, y -240 to -256) is asphalt on the photo and raised
+lawn in the model. In BLOCKERS.
+Limits: the picture is painted from the car-surface grid, so it cannot show that the grid is wrong; edges are
+good to about half a metre; walkways under dense tree shadow come from OpenStreetMap lines at standard widths;
+the camera now sees a drawing of the ground, cleaner than the real one.
+Next: move the walkway line onto the sidewalk and add the car park, then the route drive and curb test; Jih's
+route survey (today).
+
+## 2026-12-03 (second pass: Peregrine Path, its walls and the bell tower; walls, raised ground, ramps and steps in the generator) · Claude with Jih · feat/campus-building-details
+Did: Jih asked to keep going and to do "peregrine path", with its wall, its level changes and the bell.
+(1) Three survey agents, one tab each; the connection to the Mac held this time. New files in
+`worlds_src/street_view/`: `pass2_sulb_route.yaml`, `pass2_buildings.yaml`, `peregrine_path.yaml`.
+(2) The name: Peregrine Path is PNW's name for the outdoor walk between Lawshe Hall and Gyte (PNW campus map,
+Aug 2020), the line the delivery route follows, not a path to Peregrine Hall. The agent sent to the housing
+area found that on PNW's map after surveying the housing (level walks, no wall, no steps, no bell there).
+(3) Google's walk imagery is from Jul 2011, before the path was rebuilt and the bell tower put up (2021-22),
+so positions come from the 2023 aerial photo (15 cm, CC0).
+(4) `tools/campus_buildings.py`: `structures:` in the details file: walls, raised ground, ramps, steps and
+one-off things. Sunken ground cannot be made.
+(5) Built: the concrete screen wall on the west edge of the service drive beside the walking lane; the two
+walls of the Student Union's loading-dock court; the dock platform; the bell tower (seven uprights on its
+pad, 10 m west of the path); the covered walk on 7 brick piers south of the Student Union; a stair on Gyte's
+north side (Jih: "between gyte and powers, there are some stairs in gyte"). Corrected: Gyte's columns are 11
+and 8, not 10 and 7, in rows 7.0 m apart, not 10.3 m.
+(6) Jih on the ground, written into the details file: paths stand a little above the grass (the 2018 lidar has
+them level within a few centimetres, so the model keeps one level); parking lots are lower (modelled); ramps,
+stairs and accessible ways are mixed (the model has a 1:12 ramp everywhere a walkway meets a car surface and
+cannot know better); Gyte has an accessibility ramp at its left entrance facing the Student Union (written
+down, not built: which door and how high are not known).
+(7) Survey list: 8 more rows (now 110, 64 must), in the CSV and the Sheet.
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-03-campus-buildings/`): building check passes (34 columns, 28
+placed things, 6 structures); route drive reaches Calumet Hall in 427.6 s with the walls in; curb test 6/6;
+covered-walkway test 4/4, which now includes 26 m down the walking lane between the screen wall and the dock
+walls (one brief slowing to 0.73 of speed by the 2D LiDAR, no stop). Four more pictures in the report.
+A first choice of test lane at Gyte was blocked by a bin placed beside a column; the cart stopped for it;
+the test uses the other lane (`covered_walkway_south_lane_blocked.json`).
+Honest limits: wall heights (1.3 m) and the dock height (1.2 m) are from "chest high" and "waist high"; the
+bell tower's heights are from shadow lengths, +/- 2 m, and where its uprights stand on the pad is a guess;
+PNW's page says five beams, seven were counted. Whether the wall found is the one Jih means is not confirmed.
+Trucks backing into the dock court across the walking lane are not modelled (new blocker).
+Not done: 14 buildings are still solid blocks (what was seen at them is written down under
+`seen_not_built_elsewhere`); the route between y = -78 and -146, the Nelson building and Calumet Hall cannot
+be seen in Google's pictures; the drop test and the furniture test were not re-run (ground, monitor and
+LiDARs unchanged). One covered-walkway run was thrown away: the cloud workspace restarted and two runs
+overlapped on one ROS domain.
+
+## 2026-12-03 (campus buildings from Street View and lidar: the Student Union's covered walkway, Gyte's open floor and courtyard) · Claude with Jih · feat/campus-building-details
+Correction first: the entry of 2026-12-02 on the Street View look, and `worlds_src/pnw_hammond_street_survey.yaml`,
+said Street View does not cover the campus walkways. That was wrong: the July 2011 imagery covers most of them,
+also under the Gyte building and under the Student Union's covered walkway. Jih pointed it out.
+Did: Jih asked for the campus to match the real one building by building, down to the pillars, using Google
+Maps' street-level view and several agents.
+(1) Five survey agents, one browser tab each on Jih's Mac, one area each (Student Union, Gyte, north-west
+buildings, east and south buildings, the route). They wrote counts, kinds and the camera positions the page
+reports, in our own words, to `worlds_src/street_view/*.yaml`. No picture was saved, traced or measured; the
+screenshots the tools cached were deleted. All five stopped at about 40 views: the connection to the Mac dropped.
+(2) `tools/campus_buildings.py` + `worlds_src/pnw_hammond_building_details.yaml`: open ground floors under
+upper storeys, courtyards, columns, furniture at a known place. `gen_campus.py --no-details` builds the old
+campus (identical to the old generator's output on the same inputs, apart from window-band names).
+(3) In the campus now: the Student Union's covered walkway on its north side (8 brick piers, 15 slab benches,
+4 round tables, 3 bins; a delivery from door C-2 starts under this roof); Gyte as a ring round a courtyard with
+an open floor under its south wing on 17 round columns; Gyte Annex one storey. Outlines of the Student Union,
+Gyte and the annex now come from the 2018 lidar (the OpenStreetMap outline and our photo trace were 2 to 3.5 m
+off). The drive west of the Student Union is one road-level stretch (2023 aerial photo): two generated curb
+ramps on the route are gone, at survey stops B2 and C1.
+(4) New tests: `tests/campus_buildings_check.py` (no simulator, in CI) and
+`tests/campus_covered_walkway_test.py`. `tools/campus_snapshot.py --views-json` takes chosen views.
+(5) Survey list: 9 rows added (now 102, 59 must), in the CSV and the Sheet.
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-03-campus-buildings/`): building check passes; curb test 6/6;
+route drive reaches Calumet Hall in 427.6 s; drop test without the camera node 4/4; covered-walkway test 3/3
+(27 m out of the Student Union's walkway and 30 m along Gyte's open floor at 0.9 m/s with no slowing; stopped
+1.37 m before a picnic table in the lane, by the 3D LiDAR). Five pictures from the simulator in the report.
+Honest limits: the imagery is from 2011. Lengths under the roofs are estimates: the walkway's length, depth and
+height, pier and column spacing and size, every furniture position. The route graph is unchanged (same edges,
+same 363.9 m).
+Not done: the survey is incomplete (not looked at: Police, University Services, Fitness and Recreation Center,
+Peregrine and Griffin Halls, the route south of y = -200, most of the Student Union's south and west sides,
+Gyte's west side). Seen and not built: lamp posts and a notice board at the walkway's edge near Lawshe Hall,
+because the modelled walkway line lies about 2 m west of the real walkway there (2023 aerial); one-storey
+links between the north-west buildings; canopies at the Student Union and Porter Hall. The simulated GPS still
+works under the roofs. The 240 s perception run on the route and the 20-minute furniture test were not re-run
+(the safety monitor, the LiDAR poses and the cart's outline did not change).
+
 ## 2026-12-02 (Jih's campus videos: what the simulator lacks there; two new furniture shapes tested) · Claude with Jih · feat/campus-video-notes
 Did: Jih sent three night videos of the Gyte building and SULB (16.5 s, 4.2 s, 3.6 s; no measurements) and
 said the simulator still lacks things at these places. The videos are not in the repo: people walk through

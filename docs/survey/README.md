@@ -26,9 +26,14 @@ end. The stop positions come from the model, so a real ramp may be a few metres 
 | One brick paver and one walkway panel | V | with those two sizes the rest of the videos can be scaled by counting |
 | The drop at the walkway's edge; the sign on two posts | D, V | a wheel leaving the slab; the cart is 875 mm tall |
 
-That is 53 rows marked "must" (about an hour and a quarter) and 40 marked "if time": `route_survey_rows.csv`.
-Twelve of the "must" rows and five of the others were added on 2 December from Jih's videos. Stop "V" is the
-covered walkway and the places in those videos; it is not a pin on the map. If time runs short, the ramps and
+That is 67 rows marked "must" (about an hour and three quarters) and 46 marked "if time": `route_survey_rows.csv`.
+Three of the "must" rows were added on 4 December, after the roads were traced from the aerial photo: what the
+walking lane beside the wall is made of, the kerbs of the diagonal drive, and where walks meet that drive.
+Twelve of the "must" rows were added on 2 December from Jih's videos and ten on 3 December from the Street View
+survey (`worlds_src/street_view/`). Stop "V" is the covered walkways and the places in those videos; it is
+not a pin on the map. Since 3 December the model has no ramp at stops B2 and C1: it has one road-level
+stretch from B1 to C2, as the 2023 aerial photo shows. The rows for B2 and C1 stay: write "flush" if that is
+what is there. If time runs short, the ramps and
 lips (stops B to E) come first: they decide the casters. The fill-in
 copy is a Sheet in Jih's Claude account; this CSV is the same list for anyone else.
 
@@ -41,10 +46,10 @@ copy is a Sheet in Jih's Claude account; this CSV is the same list for anyone el
 | B2 | ramp back up | 37 | 41.584246, -87.474979 |
 | C1 | ramp down | 49 | 41.584137, -87.474980 |
 | C2 | ramp back up | 58 | 41.584055, -87.474981 |
-| D | the long walkway south | 60 to 337 | 41.583536, -87.474931 (D1 on the map) |
-| E1 | ramp down in front of Calumet Hall | 338 | 41.581971, -87.475355 |
-| E2 | ramp back up | 344 | 41.581920, -87.475355 |
-| F | Calumet Hall door, the end | 364 | 41.581743, -87.475355 |
+| D | the long walkway south | 60 to 330 | 41.583536, -87.474931 (D1 on the map) |
+| E1 | ramp down in front of Calumet Hall | 331 | 41.581971, -87.475355 |
+| E2 | ramp back up | 336 | 41.581920, -87.475355 |
+| F | Calumet Hall door, the end | 356 | 41.581743, -87.475355 |
 
 ## How to measure
 

@@ -1,0 +1,349 @@
+group: northwest
+looked_on: 2026-12-03
+status: "INCOMPLETE - stopped after about 38 of the 120 budgeted views: the browser bridge to the Mac disconnected twice in a row (brief rule 9). Everything below was seen before that. Tab tab-6 could not be closed."
+method_notes:
+  - "All views are Google Street View panoramas opened with the brief's URL recipe; camera positions are the ones the page URL reported, converted with the brief's formulas."
+  - "Distances between a camera and a facade below are differences of those page coordinates and buildings.json, not read off a picture."
+  - "Date read from the page as 'Jul 2011', Google Street View, at cameras [-117.3,156.1] [-66.2,180.0] [-90.9,243.8] [-111.3,244.4] [-105.7,238.4] [-43.3,196.8] [-60.9,242.5] [-63.4,255.9] [-56.8,262.7] [-67.5,308.0] [-105.5,324.2] [-163.2,272.2]."
+  - "Date NOT read (page had not shown it yet when I read it) at cameras [-121.5,234.1] [-42.7,222.2] [-162.5,210.4] [-69.2,344.6] [-64.0,394.9] [-99.6,434.7]. They look like the same summer series but that is not confirmed."
+  - "No panorama exists in the gap between Powers and Potter, along Powers' west wall, along CLO's west wall (nearest is 24 m west), or inside any of the four footprints: every such request snapped to a camera outside."
+
+buildings:
+  - name: "Donald S. Powers Computer Education Building"
+    imagery: [{captured: "2011-07", by: "Google Street View"}]
+    cameras_used_campus_m: [[-117.3, 156.1], [-66.2, 180.0], [-90.9, 243.8], [-111.3, 244.4], [-105.7, 238.4], [-121.5, 234.1], [-162.5, 210.4]]
+    cameras_under_a_roof_campus_m: []
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: 2
+    facades:
+      - side: north, east part (with the entrance notch)
+        edge_campus_m: [[-108.3, 235.6], [-90.2, 235.6]]
+        seen: good
+        material: "red-brown brick; two wide cream concrete bands, one at first-floor level and one at the parapet; a taller plain brick block rises behind the parapet"
+        ground_floor: mixed
+        covered_walkway:
+          extent: "not a walkway: one recessed entrance porch cut into the west end of this part, at the jog near [-108, 236] running back to about [-106, 230]; open to the north and, as far as I could tell, to the west"
+          columns: {count: 1, shape: square, cladding: "plain cream concrete, with a stepped (corbelled) head where it meets the band above", width_class: "about as wide as a door"}
+          column_rows_deep: 1
+          depth_class: "about three to four door widths from the pier back to the door"
+          clear_height_class: "about one and a third doors (door plus transom reaches the ceiling)"
+          floor: "plain concrete, level with the walk that leads in from the north; no step seen"
+        doors:
+          - {where: "back of the porch, facing north", kind: "glass door with side lights and transom in a dark metal frame; daylight shows through the lobby from the far side", steps: 0, ramp: no, handrail: no}
+          - {where: "near the east end of this wall", kind: "single grey metal service door on a small concrete pad", steps: 0, ramp: no, handrail: no}
+        fixed_things:
+          - {kind: other, count: 1, where: "metal utility cabinet on the pad beside the service door"}
+          - {kind: lamp_post, count: 1, where: "on the lawn at about [-111, 244], pale tapered pole, right beside the walk junction"}
+          - {kind: other, count: 1, where: "small timber platform or steps with a rail at the north-east corner near [-90, 236]; could be temporary"}
+        notes: "Porch seen from two cameras ([-111.3,244.4] looking south-east and [-105.7,238.4] looking straight in). Counted one pier both times. Shrubs fill the bed between the walk and the wall east of the porch."
+        confidence: medium
+      - side: north, west part
+        edge_campus_m: [[-128.2, 229.3], [-108.3, 229.3]]
+        seen: partly
+        material: "brick with a cream band between the floors; upper floor is a continuous strip of dark windows under a dark overhanging fascia; cream concrete pier at the north-west corner"
+        ground_floor: solid
+        fixed_things:
+          - {kind: other, count: 1, where: "stepped cream concrete block at the foot of the north-west corner (kerb or cheek wall), about knee to waist high"}
+        notes: "Dense evergreens stand tight against this wall and hide the ground floor from the only camera ([-121.5,234.1])."
+        confidence: low
+      - side: west
+        edge_campus_m: [[-128.2, 193.6], [-128.2, 229.3]]
+        seen: not_at_all
+        notes: "Nearest cameras are 34 m west at x about -162.5; tree crowns hide the whole wall. Lawn with trees lies between."
+        confidence: low
+      - side: south-west eight-sided corner tower
+        edge_campus_m: [[-109.5, 182.5], [-125.4, 182.8]]
+        seen: partly
+        material: "same brick with cream bands at first-floor level and at the parapet; each visible face has a group of dark windows on the upper floor"
+        ground_floor: solid
+        notes: "Two storeys. Each visible face has one wide, low, segmental-arched recess in the brick at ground level (3 faces seen); from 26 m away I could not tell whether the arches are glazed, blind or open. In Jul 2011 the ground south of the tower was a fenced building site, so paving and furniture there are unknown."
+        confidence: low
+      - side: south (main block)
+        edge_campus_m: [[-109.5, 186.8], [-90.9, 186.8]]
+        seen: partly
+        material: "brick with a cream band, two storeys, seen only at a slant beside the tower"
+        ground_floor: solid
+        confidence: low
+      - side: east (faces the gap to Potter)
+        edge_campus_m: [[-90.2, 235.6], [-90.3, 197.9]]
+        seen: not_at_all
+        notes: "No panorama in the gap. The gap is closed at its north end by the single-storey Potter-CLO link (see Classroom Office Building)."
+        confidence: low
+      - side: south-east single-storey link wing, east face
+        edge_campus_m: [[-71.0, 177.4], [-71.0, 200.8]]
+        seen: good
+        material: "one storey only; cream stone or precast panel cladding with a plain parapet; large dark-tinted window bays between cream piers (3 bays seen north of the door)"
+        ground_floor: solid
+        doors:
+          - {where: "south end of the east face, about [-71, 179]", kind: "glass door in a dark bronze frame with a glazed side panel", steps: 0, ramp: no, handrail: no}
+        fixed_things:
+          - {kind: sign, count: 1, where: "building-name plaque fixed to the wall north of the door"}
+          - {kind: sign, count: 2, where: "small signs on posts standing in the planting bed along the wall"}
+          - {kind: planter, count: 1, where: "continuous planting bed along the foot of the wall, so nothing can drive against the wall"}
+          - {kind: other, count: 1, where: "wall-mounted cylinder light beside the door"}
+        notes: "The footprint strips [-74.3..-71, 177..201] and [-90.9..-74.3, 193..198] are this enclosed one-storey corridor wing, not part of the two-storey block and not an open canopy. The ground east of it is an asphalt service and parking yard."
+        confidence: medium
+    courtyards: []
+    not_in_the_model:
+      - "recessed entrance porch with one square cream concrete pier at the north side, about [-108..-104, 230..236]"
+      - "eight-sided two-storey corner tower with arched ground-floor recesses at the south-west (the footprint has the shape; the model has no arches)"
+      - "the south-east strips of the footprint are a one-storey stone-clad corridor wing with an east door, lower than the main block"
+      - "cream concrete bands at first-floor level and parapet; continuous dark window strip on the upper floor"
+      - "no covered walkway, colonnade or bridge was seen on any side I could see"
+    could_not_see:
+      - "west facade: hidden by trees from 34 m"
+      - "east facade and the gap to Potter: no panorama"
+      - "south facade and the tower at close range: one camera 26 m south, behind a 2011 construction fence"
+      - "whether the north porch is also open on its west side: likely, not certain"
+
+  - name: "Andrey A. Potter Laboratory Building"
+    imagery: [{captured: "2011-07", by: "Google Street View"}]
+    cameras_used_campus_m: [[-66.2, 180.0], [-43.3, 196.8], [-42.7, 222.2], [-60.9, 242.5], [-90.9, 243.8]]
+    cameras_under_a_roof_campus_m: []
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: 3
+    facades:
+      - side: south
+        edge_campus_m: [[-71.0, 197.7], [-57.1, 197.7]]
+        seen: good
+        material: "tall, almost windowless red-brown brick wall (two small windows high up at the west end); a set-back brick penthouse on the roof; a dark glass-walled corner at the south-west where the footprint steps"
+        ground_floor: solid
+        doors:
+          - {where: "middle of the wall, under a flat projecting concrete canopy with brick side walls", kind: "service or loading entrance, dark opening", steps: unknown, ramp: unknown, handrail: unknown}
+        fixed_things:
+          - {kind: bollard, count: 1, where: "yellow post near the east side of the service entrance"}
+          - {kind: lamp_post, count: 1, where: "tall dark parking-lot pole east of the yard"}
+        notes: "The ground in front, from this wall south past [-66, 180], is an asphalt service and parking yard (a car surface), not a walkway. A one-storey brick piece with a pale coping stands at the south-east corner."
+        confidence: medium
+      - side: east
+        edge_campus_m: [[-55.9, 229.8], [-55.9, 200.9]]
+        seen: partly
+        material: "red-brown brick with a pale band; only the lowest storey shows under the tree crowns"
+        ground_floor: solid
+        fixed_things:
+          - {kind: sign, count: 1, where: "campus map board on posts (dark frame, gold header) beside the walk at about [-46, 196]"}
+        notes: "Lawn with trees and a shrub bed between the walk (x about -43) and the wall. No door seen. Upper storeys hidden by foliage from both cameras."
+        confidence: low
+      - side: north
+        edge_campus_m: [[-79.1, 237.3], [-55.6, 237.3]]
+        seen: good
+        material: "red-brown brick; three rows of tall narrow windows, each in a pale stone surround, evenly spaced"
+        ground_floor: solid
+        fixed_things:
+          - {kind: lamp_post, count: 1, where: "pale pole beside the walk, roughly halfway between [-61, 242] and the link door"}
+          - {kind: other, count: 1, where: "wall-mounted light at first-floor level near the east end"}
+        notes: "A concrete walk runs along this wall, a shrub bed between walk and wall, from about [-61, 242] west to the east door of the Potter-CLO link. Level, no steps seen."
+        confidence: high
+      - side: west (faces the gap to Powers)
+        edge_campus_m: [[-81.8, 207.2], [-81.7, 229.1]]
+        seen: partly
+        material: "seen at a slant from the north only: pale ribbed panels with dark window strips between brick piers"
+        ground_floor: solid
+        confidence: low
+    courtyards: []
+    not_in_the_model:
+      - "flat concrete canopy over a service entrance on the south side"
+      - "roof penthouse; dark glass south-west corner"
+      - "three rows of narrow windows in stone surrounds on the north side"
+      - "no covered walkway or colonnade seen"
+    could_not_see:
+      - "east facade above the ground storey (trees)"
+      - "west facade and the gap to Powers at close range: no panorama"
+      - "the service entrance's threshold (vehicles in front)"
+
+  - name: "Classroom Office Building"
+    imagery: [{captured: "2011-07", by: "Google Street View"}]
+    cameras_used_campus_m: [[-90.9, 243.8], [-111.3, 244.4], [-60.9, 242.5], [-63.4, 255.9], [-56.8, 262.7], [-67.5, 308.0], [-105.5, 324.2], [-163.2, 272.2]]
+    cameras_under_a_roof_campus_m: []
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: 3
+    facades:
+      - side: south
+        edge_campus_m: [[-139.0, 256.5], [-93.8, 256.7]]
+        seen: good
+        material: "red-brown brick with thin pale stone bands; ground storey is solid brick; first and second floors each have an even row of square windows (9 per row in one view of the east half)"
+        ground_floor: solid
+        doors:
+          - {where: "east half, the more westerly of the two", kind: "double grey metal door, flush with the wall", steps: 0, ramp: no, handrail: no}
+          - {where: "east half, the more easterly, straight north of [-111, 244]", kind: "single grey metal door, flush with the wall; a concrete walk runs to it from the junction at [-111, 244]", steps: 0, ramp: no, handrail: no}
+        notes: "Lawn between this wall and Powers; no plaza. West half not looked at."
+        confidence: medium
+      - side: south-east step (stair block)
+        edge_campus_m: [[-93.8, 253.8], [-85.8, 245.1]]
+        seen: partly
+        material: "taller, nearly blank brick block with thin pale bands and a few small windows"
+        ground_floor: solid
+        confidence: medium
+      - side: Potter-CLO link, west face
+        edge_campus_m: [[-87.0, 245.1], [-83.5, 229.1]]
+        seen: good
+        material: "ONE storey; glazed corridor with brick piers banded in pale stone and a sloping green standing-seam metal roof; in the middle a taller brick entrance block with a projecting roof slab"
+        ground_floor: solid
+        doors:
+          - {where: "entrance block at about [-87, 242], facing west", kind: "double glass doors with a transom, dark bronze frames; a door-number plate above", steps: 0, ramp: no, handrail: no}
+        fixed_things:
+          - {kind: bin, count: 1, where: "square exposed-aggregate bin left (north) of the door"}
+          - {kind: bollard, count: 1, where: "short post right (south) of the door, at the walk edge"}
+        notes: "This is a ground-level enclosed corridor, not a bridge: nothing passes under it. It closes the north end of the Powers-Potter gap."
+        confidence: high
+      - side: Potter-CLO link, east face
+        edge_campus_m: [[-79.1, 245.2], [-79.1, 231.0]]
+        seen: good
+        material: "same one-storey glazed corridor and green metal roof; a matching brick entrance block with a green hipped roof"
+        ground_floor: solid
+        doors:
+          - {where: "entrance block at about [-79, 242], facing east, at the end of the walk along Potter's north wall", kind: "double glass doors with a transom", steps: 0, ramp: no, handrail: no}
+        fixed_things:
+          - {kind: sign, count: 1, where: "small plaque beside the door"}
+        confidence: medium
+      - side: east, entrance bay
+        edge_campus_m: [[-78.6, 259.9], [-78.7, 283.1]]
+        seen: partly
+        material: "a two-storey brick bay pushes out east to a point at about [-69, 268]; green hipped metal roof with deep eaves; ground floor is dark storefront glass between brick piers banded in pale stone; the three-storey main block rises behind"
+        ground_floor: solid
+        fixed_things:
+          - {kind: lamp_post, count: 1, where: "pale pole at about [-63, 256] with a stencilled number"}
+          - {kind: lamp_post, count: 1, where: "pole with a banner beside the walk north-east of the bay"}
+        notes: "Trees on the lawn hid the doors themselves. Walks pass on both sides of the lawn in front."
+        confidence: low
+      - side: east, north part
+        edge_campus_m: [[-83.8, 283.0], [-83.9, 321.1]]
+        seen: partly
+        material: "three storeys; brick with thin pale bands; square windows in groups on the upper two floors; dark glazing at ground level at the south end; rounded parapet corner"
+        ground_floor: solid
+        notes: "Shrubs and trees along the foot of the wall. The nearest walk is 16 m east at x about -67."
+        confidence: medium
+      - side: west
+        edge_campus_m: [[-139.0, 256.5], [-139.1, 293.0]]
+        seen: partly
+        material: "three storeys; upper two floors have rows of paired square windows with continuous pale bands; ground floor is brick piers banded in pale stone with dark bays between them (at least 5 bays seen in the middle of the wall)"
+        ground_floor: solid
+        notes: "UNRESOLVED: from 24 m away, behind a row of 5 or more small trees, I could not tell whether the dark ground-floor bays are glass flush with the piers or set back behind them (which would make a covered walk). Needs a closer look or another source. Lawn, not paving, lies in front."
+        confidence: low
+      - side: CLO-Anderson link, east face
+        edge_campus_m: [[-116.3, 314.8], [-116.3, 334.9]]
+        seen: good
+        material: "ONE storey; the same glazed corridor type: brick piers banded in pale stone, dark-framed glass, sloping green standing-seam roof, and a taller brick entrance block with a green hipped roof in the middle"
+        ground_floor: solid
+        doors:
+          - {where: "entrance block at about [-116, 324], facing east into the court between CLO and Anderson", kind: "double glass doors with a transom", steps: 0, ramp: no, handrail: no}
+        fixed_things:
+          - {kind: bin, count: 1, where: "square exposed-aggregate bin left (south) of the door"}
+          - {kind: sign, count: 1, where: "small plaque right of the door"}
+        notes: "Ground-level enclosed corridor, not a bridge. A concrete walk crosses the court lawn to the door from about [-105, 324]. Shrubs along the corridor's foot. West face not seen."
+        confidence: high
+    courtyards:
+      - {where: "between CLO's north wall (y about 315 to 322) and Anderson's south wall (y about 335), east of the link, around [-105, 324]", open_to_sky: yes, entered_from: "the east (open side) and through the link door", ground: "lawn with one concrete walk to the link door", fixed_things: [{kind: bin, count: 1, where: "by the link door"}]}
+    not_in_the_model:
+      - "both links (to Potter and to Anderson) are one-storey glazed corridors with green metal roofs and a doorway block; the model raises them to full building height"
+      - "two-storey pointed entrance bay with a green hipped roof on the east side"
+      - "open lawn court between CLO and Anderson, east of the link"
+      - "two flush metal doors on the south wall with walks to them"
+      - "no bridge or underpass anywhere I looked: every join between these buildings is closed at ground level"
+    could_not_see:
+      - "west facade at close range: the possible set-back ground floor is unresolved"
+      - "north-west arm and the west side of the CLO-Anderson link"
+      - "the east entrance doors (trees)"
+      - "west half of the south wall"
+
+  - name: "Edward D. Anderson Building"
+    imagery: [{captured: "2011-07", by: "Google Street View", note: "date read on the page only at camera [-105.5,324.2]; not read at the other three"}]
+    cameras_used_campus_m: [[-105.5, 324.2], [-69.2, 344.6], [-64.0, 394.9], [-99.6, 434.7]]
+    cameras_under_a_roof_campus_m: []
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: 2
+    facades:
+      - side: east, south part (loading side)
+        edge_campus_m: [[-93.6, 334.9], [-93.5, 369.8]]
+        seen: good
+        material: "tall red-brown brick wall, almost blank: two small square windows high up, metal louvres near the top toward the north end, pale coping"
+        ground_floor: solid
+        doors:
+          - {where: "toward the north end of this wall", kind: "loading dock under a flat projecting canopy, with dock doors", steps: unknown, ramp: unknown, handrail: unknown}
+        notes: "The ground in front is an asphalt parking and service yard with marked stalls, one of them an accessible stall. A car surface, not a walkway."
+        confidence: medium
+      - side: east end of the east wing
+        edge_campus_m: [[-71.9, 369.7], [-71.9, 395.3]]
+        seen: good
+        material: "red-brown brick; one window in a pale stone surround on the upper level; metal louvre high up; a dark corrugated-metal screen wall and a grey roll-up door at ground level"
+        ground_floor: solid
+        doors:
+          - {where: "north half", kind: "grey roll-up service door at grade", steps: 0, ramp: no, handrail: no}
+        fixed_things:
+          - {kind: slab_bench, count: 1, where: "against the wall south of the metal screen"}
+          - {kind: other, count: 1, where: "low flat canopy with a dark fascia at the south end of this wall"}
+        notes: "A patch of brick pavers and a curb separate the asphalt from the apron at the wall. Steel parts stored here in the picture looked temporary and are not recorded."
+        confidence: medium
+      - side: north
+        edge_campus_m: [[-105.8, 405.0], [-74.9, 404.9]]
+        seen: partly
+        material: "brick piers with tall narrow window strips between them, two storeys"
+        ground_floor: solid
+        notes: "Seen from 30 m north across a lawn with trees."
+        confidence: low
+      - side: south (court side)
+        edge_campus_m: [[-130.5, 334.9], [-93.6, 334.9]]
+        seen: partly
+        material: "plain brick, blank upper part, pale coping; seen only at a slant from the court"
+        ground_floor: solid
+        confidence: low
+      - side: west
+        edge_campus_m: [[-130.5, 342.9], [-130.4, 387.0]]
+        seen: not_at_all
+        confidence: low
+    courtyards: []
+    not_in_the_model:
+      - "loading dock with a flat canopy on the east side; roll-up door and metal screen at the east end"
+      - "asphalt parking and service yard east of the building"
+      - "no covered walkway or colonnade seen"
+    could_not_see:
+      - "west facade and north-west part: not reached before the browser disconnected"
+      - "south wall at close range"
+      - "storey count is uncertain: the east block is a tall blank box; two storeys counted on the north side only"
+
+walkways_and_ground:
+  - at_campus_m: [-111.3, 244.4]
+    what: "walk junction on the lawn between Powers and CLO, with a lamp post"
+    notes: "Concrete walks leave toward the south-west (to about [-121, 234] and on past Powers' north-west corner), east (to the link door at [-87, 242]), north (to CLO's single metal door) and south-east (into the Powers porch). All level in the pictures."
+  - at_campus_m: [-106.0, 236.0]
+    what: "mouth of the Powers north entrance porch, one square pier"
+    notes: "The only roofed ground I found in this group. Camera [-105.7,238.4] stands just outside it, under open sky."
+  - at_campus_m: [-87.0, 242.0]
+    what: "west door of the one-storey Potter-CLO link; bin and short post beside it"
+    notes: "A robot cannot pass from the Powers side to the Potter side here except through two sets of doors (west door, corridor, east door at about [-79, 242])."
+  - at_campus_m: [-61.0, 242.0]
+    what: "walk along Potter's north wall, lamp post beside it"
+    notes: "Runs west to the link's east door; continues east and north toward [-63, 256] and [-57, 263]."
+  - at_campus_m: [-116.0, 324.0]
+    what: "east door of the one-storey CLO-Anderson link, reached by a walk across the court lawn"
+    notes: "Again a closed corridor: no way through at ground level except the doors."
+  - at_campus_m: [-66.2, 180.0]
+    what: "asphalt service and parking yard south of Potter and east of the Powers link wing"
+    notes: "Car surface. Vehicles stood right up to the buildings."
+  - at_campus_m: [-69.2, 344.6]
+    what: "asphalt parking and service yard east of Anderson, marked stalls, loading dock"
+    notes: "Car surface. Date of this picture not read."
+  - at_campus_m: [-117.3, 156.1]
+    what: "path south of Powers' corner tower, blocked by a construction fence in Jul 2011"
+    notes: "A cream stone-clad wall with a tall dark glazed opening, a wall lantern and a six-sided exposed-aggregate bin stands immediately east of this camera, and a brick-and-stone wall a little further north-east. buildings.json has nothing here (Gyte's north edge is y 122, Powers' south edge y 177). Either the camera position is well off or there is a structure between Gyte and Powers that the model lacks. For whoever surveys Gyte."
+  - at_campus_m: [-46.0, 196.0]
+    what: "campus map sign board on posts beside the walk east of Potter"
+    notes: ""
+  - at_campus_m: [-163.0, 240.0]
+    what: "north-south line of cameras 24 to 35 m west of Powers and CLO (found at y 199, 210 and 272)"
+    notes: "Lawn with trees between it and the buildings; a low monument-style sign near [-160, 208]. I did not check whether this line is a walk or a street edge."
+  - at_campus_m: [-100.0, 245.0]
+    what: "Founder's Plaza: NOT found here"
+    notes: "The ground between Powers, Potter and CLO, and the CLO-Anderson court, are lawn with narrow concrete walks, no paved plaza. I did not see the west sides of CLO and Anderson or the north-west corner, so it could still be there or in another group's area."
+
+summary: >
+  Incomplete: about 38 views before the browser bridge dropped. None of the four buildings showed a
+  covered walkway, colonnade, bridge or underpass on the sides I could see. The one roofed ground is a
+  small recessed entrance porch on Powers' north side with a single square cream concrete pier (medium
+  confidence, two cameras). The joins between buildings (Potter-CLO and CLO-Anderson) are one-storey
+  glazed corridors with green metal roofs and a doorway block each: closed at ground level, so a robot
+  cannot cut through, and the model has them at full height (high confidence). Powers' south-east
+  footprint strips are likewise a one-storey stone-clad corridor wing. Powers is 2 storeys, Potter and
+  CLO 3; Anderson uncertain. South of Potter and east of Anderson the ground is asphalt service yard,
+  not walkway. Open questions: whether CLO's west ground floor is set back behind its brick piers,
+  what Powers' tower arches are, all west facades, and where Founder's Plaza is.

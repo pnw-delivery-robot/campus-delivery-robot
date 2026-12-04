@@ -41,6 +41,8 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import campus_ground as cg  # noqa: E402
 import campus_furniture  # noqa: E402
+import campus_buildings as cb  # noqa: E402
+import campus_paint  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "worlds_src"
@@ -93,10 +95,21 @@ def polygon_area(pts):
     return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts[:-1], pts[1:]))) / 2
 
 
-def building_model(i, b, defaults):
+def building_height(b, defaults):
     levels = b.get("levels") or defaults["default_levels"]
-    h = b.get("height") or levels * b.get("storey_height_m", defaults["storey_height_m"]) + b.get("extra_height_m", 0)
+    return b.get("height") or levels * b.get("storey_height_m", defaults["storey_height_m"]) + b.get("extra_height_m", 0)
+
+
+def building_model(i, b, defaults, plan=None):
+    """One solid block of the footprint, or, with a `plan` from campus_buildings, slabs with the open ground
+    floor, courtyards and columns that worlds_src/pnw_hammond_building_details.yaml describes."""
+    levels = b.get("levels") or defaults["default_levels"]
+    h = building_height(b, defaults)
     pts = b["pts"][:-1] if b["pts"][0] == b["pts"][-1] else b["pts"]
+    if plan:
+        windows = window_bands(pts, levels, h, b.get("storey_height_m", defaults["storey_height_m"]),
+                               b.get("windows", "bands"), skip=lambda x, y, nx, ny, z: cb.wall_missing(x, y, nx, ny, plan, z))
+        return cb.sdf(i, plan, b.get("color") or (0.78, 0.74, 0.68), windows)
     poly = "".join(f"<point>{x:.2f} {y:.2f}</point>" for x, y in pts)
     geom = f"<geometry><polyline>{poly}<height>{h:.1f}</height></polyline></geometry>"
     shade = b.get("color") or (0.78, 0.74, 0.68)
@@ -110,9 +123,12 @@ def building_model(i, b, defaults):
             f"<!-- {name}{' (approximate)' if b.get('approximate') else ''} --></model>")
 
 
-def write_ground_model(out: Path, ground, trees, solid_trees):
+def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roofs=(), walks=(), campus=(), paved=(),
+                       open_sky=(), campus_paths=(), patches=(), markings=()):
     """The 2023 IndianaMap aerial photo (CC0) draped over the two ground levels and the curb ramps, the curb
-    faces, the warning strips on the ramps and the trees. Visual only; collisions are in the world file."""
+    faces, the warning strips on the ramps and the trees. Visual only; collisions are in the world file.
+    look "clear": the photo repainted so that grass, walkways and car surfaces can be told apart
+    (tools/campus_paint.py); "photo": the photo as it is."""
     meta = json.loads((SRC / "indiana" / "meta.json").read_text())
     lat0, lon0 = meta["lat0"], meta["lon0"]
     kx, ky = math.cos(math.radians(lat0)) * 111320, 110574
@@ -122,11 +138,20 @@ def write_ground_model(out: Path, ground, trees, solid_trees):
     tex = out / "pnw_ground" / "materials" / "textures"
     tex.mkdir(parents=True, exist_ok=True)
     import shutil
-    shutil.copyfile(SRC / "indiana" / meta["img"]["file"], tex / "aerial.jpg")
+    if look == "clear":
+        as_lists = lambda polys: [list(map(list, p)) for p in polys]  # noqa: E731
+        campus_paint.paint_all(tex, ground.raised, as_lists(roofs), [[w, list(map(list, pts))] for w, pts in walks],
+                               as_lists(campus), as_lists(paved), as_lists(open_sky), as_lists(campus_paths),
+                               [[m, list(map(list, pts))] for m, pts in patches], campus_paint.ramp_outlines(ground.ramps),
+                               list(markings))
+    else:
+        (tex / "painted.json").unlink(missing_ok=True)
+        shutil.copyfile(SRC / "indiana" / meta["img"]["file"], tex / "aerial.jpg")
     photos = [("ground.obj", extent(meta["img"]["ext"]), True)]
     hi = ""
     if "route_img" in meta:  # sharper strip along the SULB -> Calumet Hall route (0.15 m pixels)
-        shutil.copyfile(SRC / "indiana" / meta["route_img"]["file"], tex / "route.jpg")
+        if look != "clear":
+            shutil.copyfile(SRC / "indiana" / meta["route_img"]["file"], tex / "route.jpg")
         photos.append(("route.obj", extent(meta["route_img"]["ext"]), True))
         hi = textured("route_strip", "route.obj", "route.jpg", 0.006)
     cg.write_ground_meshes(ground, trees, out / "pnw_ground" / "meshes", photos)
@@ -162,7 +187,7 @@ def plain(name, mesh, rgb, z):
             "</material></visual>")
 
 
-def window_bands(pts, levels, height, storey, style="bands"):
+def window_bands(pts, levels, height, storey, style="bands", skip=None):
     """Visual-only dark glass bands, one per floor on every wall longer than 6 m (generic: the real window
     layout is not modelled). Slightly outside the wall so they render; no collision, so LiDAR is unchanged."""
     if style == "none":
@@ -176,15 +201,30 @@ def window_bands(pts, levels, height, storey, style="bands"):
             continue
         yaw = math.atan2(b[1] - a[1], b[0] - a[0])
         nx, ny = math.sin(yaw) * out_sign, -math.cos(yaw) * out_sign
-        cx, cy = (a[0] + b[0]) / 2 + nx * 0.04, (a[1] + b[1]) / 2 + ny * 0.04
         for f in range(int(levels)):
             z = f * storey + storey * 0.55
             if z + 0.8 > height:
                 break
-            vis.append(f'<visual name="win_{k}_{f}"><pose>{cx:.2f} {cy:.2f} {z:.2f} 0 0 {yaw:.4f}</pose>'
-                       f'<geometry><box><size>{L - 2.0:.2f} 0.02 1.5</size></box></geometry>'
-                       "<material><ambient>0.12 0.15 0.18 1</ambient><diffuse>0.12 0.15 0.18 1</diffuse>"
-                       "<specular>0.6 0.6 0.6 1</specular></material></visual>")
+            runs = [(1.0, L - 1.0)]          # where along the edge the band goes
+            if skip:                         # leave out the stretches with no wall at this height
+                n = max(1, int(L / 0.5))
+                solid = [not skip(a[0] + (b[0] - a[0]) * (i + 0.5) / n, a[1] + (b[1] - a[1]) * (i + 0.5) / n, nx, ny, z)
+                         for i in range(n)]
+                runs, s0 = [], None
+                for i, ok in enumerate(solid + [False]):
+                    if ok and s0 is None:
+                        s0 = i
+                    if not ok and s0 is not None:
+                        if (i - s0) * L / n >= 4.0:
+                            runs.append((s0 * L / n + 1.0, i * L / n - 1.0))
+                        s0 = None
+            ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+            for j, (t0, t1) in enumerate(runs):
+                mx, my = a[0] + ux * (t0 + t1) / 2 + nx * 0.04, a[1] + uy * (t0 + t1) / 2 + ny * 0.04
+                vis.append(f'<visual name="win_{k}_{f}_{j}"><pose>{mx:.2f} {my:.2f} {z:.2f} 0 0 {yaw:.4f}</pose>'
+                           f'<geometry><box><size>{t1 - t0:.2f} 0.02 1.5</size></box></geometry>'
+                           "<material><ambient>0.12 0.15 0.18 1</ambient><diffuse>0.12 0.15 0.18 1</diffuse>"
+                           "<specular>0.6 0.6 0.6 1</specular></material></visual>")
     return "".join(vis)
 
 
@@ -278,6 +318,37 @@ def clutter(rng, paths, nodes, n, buildings=(), ground=None, trees=()):
     return items
 
 
+def correct_paths(corrections, paths, nodes):
+    """Put walkway lines where the walkways are (pnw_hammond_extra.yaml `path_corrections`). OpenStreetMap's
+    lines are drawn by hand and lie up to a few metres off. Two kinds, both leave the graph's edges as they are:
+      move: [x, y], to: [x, y]                  the node within 1 m of `move` goes to `to`;
+      between: [[x, y], [x, y]], via: [[x, y]]  extra corners on the segment that joins those two nodes."""
+    used = {n for p in paths for n in p["n"]}
+
+    def node_at(q):
+        best = min(used, key=lambda n: math.dist(nodes[n], q))
+        if math.dist(nodes[best], q) > 1.0:
+            raise SystemExit(f"path_corrections: no walkway node within 1 m of {q}")
+        return best
+    for pc in corrections:
+        if "move" in pc:
+            nodes[node_at(pc["move"])] = [float(pc["to"][0]), float(pc["to"][1])]
+            continue
+        a, b = node_at(pc["between"][0]), node_at(pc["between"][1])
+        done = False
+        for p in paths:
+            for k, (u, v) in enumerate(zip(p["n"][:-1], p["n"][1:])):
+                if {u, v} == {a, b}:
+                    via = pc["via"] if u == a else pc["via"][::-1]
+                    ids = list(range(len(nodes), len(nodes) + len(via)))
+                    nodes.extend([float(q[0]), float(q[1])] for q in via)
+                    p["n"][k + 1:k + 1] = ids
+                    done = True
+                    break
+        if not done:
+            raise SystemExit(f"path_corrections: no walkway segment between {pc['between']}")
+
+
 def build_graph(paths, nodes):
     """Walkway graph: graph nodes at path ends and junctions, one edge per direction between them."""
     walk = [p for p in paths if kind(p) in GRAPH_KINDS]
@@ -340,11 +411,18 @@ def main() -> None:
     ap.add_argument("--truth-json", default=None, help="write clutter, building and pedestrian start positions here")
     ap.add_argument("--ground", choices=["photo", "drawn"], default="photo",
                     help="photo: 2023 IndianaMap aerial photo on the ground (CC0); drawn: grey strips from OSM")
+    ap.add_argument("--ground-look", choices=["clear", "photo"], default="clear",
+                    help="clear: the photo repainted, grass green, walkways light, car surfaces dark "
+                         "(tools/campus_paint.py); photo: the aerial photo as it is. Looks only: no height changes")
     ap.add_argument("--ground-model-out", default=None,
                     help="write the pnw_ground model (photo on the ground levels, curbs, trees) here; must be on "
                          "GZ_SIM_RESOURCE_PATH")
     ap.add_argument("--collision-detector", choices=["fcl", "bullet", "ode", "dart"], default=None,
                     help="DART collision detector for this world (default: whatever gz-physics picks, fcl)")
+    ap.add_argument("--details", default=str(cb.DETAILS), help="building details file")
+    ap.add_argument("--no-details", action="store_true",
+                    help="every building as one solid block and no placed furniture (the campus before "
+                         "worlds_src/pnw_hammond_building_details.yaml)")
     ap.add_argument("--spawn-at", type=float, default=3.0, help="where the cart starts: metres along the route")
     ap.add_argument("--levels-out", default=None, help="write the surface height grid (.npz) for pedestrians.py")
     ap.add_argument("--tree-collision-range", type=float, default=25.0,
@@ -363,6 +441,7 @@ def main() -> None:
         measured = {r["name"]: r["lidar_roof_m"] for r in json.loads(hfile.read_text())["buildings"] if r["lidar_roof_m"]}
         buildings = [dict(b, height=measured[b["name"]]) if b.get("name") in measured else b for b in buildings]
     nodes = [list(n) for n in nodes]
+    correct_paths(extra.get("path_corrections", []), paths, nodes)
     for ep in extra.get("extra_paths", []):
         ids = []
         for q in ep["pts"]:
@@ -459,12 +538,30 @@ def main() -> None:
     walk_lines = [(kind(p), WALK_WIDTH.get(kind(p), 2.0), [nodes[n] for n in p["n"]])
                   for p in paths if kind(p) in GRAPH_KINDS]
     ground = cg.build(extra, walk_lines, buildings)
-    trees = cg.load_trees(extra, walk_lines, buildings, ground, inside)
+    details = {"buildings": {}, "furniture": [], "structures": []} if a.no_details else cb.load(Path(a.details))
+    unknown = set(details["buildings"]) - {b.get("name") for b in buildings}
+    assert not unknown, f"building details for buildings that do not exist: {sorted(unknown)}"
+    plans = {b["name"]: cb.plan(b, details["buildings"][b["name"]], building_height(b, extra["defaults"]), ground.curb)
+             for b in buildings if b.get("name") in details["buildings"]}
+    yards = [c for p in plans.values() for c in p["courtyards"]]
+
+    def in_building(x, y, pts, margin=0.0):      # a courtyard is not inside its building: its trees stay
+        return inside(x, y, pts, margin) and not any(cb.inside(x, y, c) for c in yards)
+    trees = cg.load_trees(extra, walk_lines, buildings, ground, in_building)
     solid_trees = [t for t in trees if t[4] <= a.tree_collision_range]
     for x, y, h, _, _ in solid_trees:      # known static obstacles for the perception evaluation
         CLUTTER_LOG.append({"kind": "tree", "x": x, "y": y, "radius": round(cg.tree_shape(h)[0], 2)})
     if photo and a.ground_model_out:
-        write_ground_model(Path(a.ground_model_out), ground, [t[:4] for t in trees], [t[:4] for t in solid_trees])
+        write_ground_model(Path(a.ground_model_out), ground, [t[:4] for t in trees], [t[:4] for t in solid_trees],
+                           a.ground_look, [b["pts"] for b in buildings] + [b["pts"] for b in osm["buildings"]],
+                           [(w, pts) for k, w, pts in walk_lines],
+                           campus=[b["pts"] for b in buildings] + list(osm.get("parking", [])),
+                           paved=[r["pts"] for p in plans.values() for r in p["roofed"]]
+                           + [c["pts"] for d in details["buildings"].values() for c in d.get("canopies") or []],
+                           open_sky=yards, campus_paths=[pts for k, w, pts in walk_lines if k != "sidewalk"],
+                           patches=[(sp.get("material", "grass"), sp["pts"]) for sp in extra.get("site_patches", [])
+                                    if sp.get("picture") is not False],
+                           markings=extra.get("markings", []))
     if a.levels_out:
         cg.save_levels(ground, Path(a.levels_out))
     for i, p in enumerate(paths if not photo else []):
@@ -472,8 +569,15 @@ def main() -> None:
         pts = [nodes[n] for n in p["n"]]
         rgb = (0.3, 0.3, 0.32) if k == "service" else (0.72, 0.71, 0.68)
         links += strip_links(f"walk{i}", pts, WALK_WIDTH.get(k, 2.0), ground.curb + 0.004 + 0.001 * (i % 3), 0.002, rgb)
-    PATCH = {"grass": "0.30 0.33 0.23", "concrete": "0.72 0.71 0.68", "asphalt": "0.25 0.25 0.27"}
+    PATCH = {"grass": "0.30 0.33 0.23", "concrete": "0.72 0.71 0.68", "asphalt": "0.25 0.25 0.27",
+             "concrete_at_road_level": "0.66 0.65 0.63"}
     for i, sp in enumerate(extra.get("site_patches", [])):
+        if sp.get("visual") is False:            # the photo already shows it; the patch only corrects the levels
+            continue
+        if photo and a.ground_look == "clear":   # painted into the ground picture, in the same colours as the rest
+            continue
+        if sp.get("picture") is False:           # levels only: the photo decides how it looks
+            continue
         pk = sp["pts"][:-1] if sp["pts"][0] == sp["pts"][-1] else sp["pts"]
         cx = sum(p[0] for p in pk) / len(pk)
         cy = sum(p[1] for p in pk) / len(pk)
@@ -483,6 +587,17 @@ def main() -> None:
                      f"<geometry><polyline>{poly}<height>0.002</height></polyline></geometry>"
                      f"<material><ambient>{c} 1</ambient><diffuse>{c} 1</diffuse></material></visual>")
     furniture = clutter(rng, paths, nodes, a.clutter, buildings, ground, solid_trees) if a.clutter else []
+    placed = list(details["furniture"]) + [f for d in details["buildings"].values() for f in d.get("furniture") or []]
+    for k, f in enumerate(placed):               # furniture that stands at a known place
+        x, y = f["at"]
+        yaw = math.radians(f.get("yaw_deg", 0.0))
+        CLUTTER_LOG.append({"kind": f["kind"], "x": round(x, 2), "y": round(y, 2), "yaw": round(yaw, 3),
+                            "radius": campus_furniture.CATALOGUE[f["kind"]]["radius"], "placed": True})
+        furniture.append(campus_furniture.sdf(f["kind"], f"placed_{f['kind']}_{k}", x, y,
+                                              ground.height(x, y) + cb.platform_top(details["structures"], x, y), yaw))
+    for p in plans.values():                     # columns are known static obstacles too
+        for c in p["columns"]:
+            CLUTTER_LOG.append({"kind": "column", "x": c["x"], "y": c["y"], "radius": round(c["size_m"] * 0.71, 2)})
     peds = ""
     ped_starts = []
     if a.pedestrians:
@@ -494,7 +609,9 @@ def main() -> None:
             yaw = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
             ped_starts.append([round(p0[0], 2), round(p0[1], 2)])
             peds += pedestrian_model(i, p0[0], p0[1], yaw, prng, ground.height(p0[0], p0[1]))
-    bmodels = "".join(building_model(i, b, extra["defaults"]) for i, b in enumerate(buildings))
+    bmodels = "".join(building_model(i, b, extra["defaults"], plans.get(b.get("name"))) for i, b in enumerate(buildings))
+    structs_sdf, struct_things, wall_lines = cb.structures_sdf(details["structures"], ground.height)
+    CLUTTER_LOG.extend(struct_things)
     # spawn 3 m along the route (the SULB node touches the building wall), facing along it
     route_pts = [q for _, poly, _ in route for q in poly] or [nodes[endpoints["SULB"]["osm_node_index"]]] * 2
     acc, spawn, yaw0 = 0.0, route_pts[0], 0.0
@@ -541,7 +658,7 @@ def main() -> None:
     {'<include><uri>model://pnw_ground</uri><name>aerial_photo</name></include>' if photo else ''}
     <model name="surfaces"><static>true</static><link name="link">{''.join(links)}</link></model>
     <model name="ground_levels"><static>true</static><link name="link">{levels_sdf}</link></model>
-    <model name="furniture"><static>true</static><link name="link">{''.join(furniture)}</link></model>{bmodels}{peds}{cart}
+    <model name="furniture"><static>true</static><link name="link">{''.join(furniture)}</link></model>{bmodels}{structs_sdf}{peds}{cart}
   </world>
 </sdf>
 """
@@ -554,7 +671,16 @@ def main() -> None:
             "note": "ground truth for perception evaluation (simulation only)", "frame": "map (campus frame)",
             "clutter": CLUTTER_LOG, "pedestrian_starts": ped_starts,
             "ground": {"curb_height_m": ground.curb, "ramps": ground.ramps},
-            "buildings": [{"name": b.get("name"), "pts": b["pts"]} for b in buildings]}))
+            "buildings": [{"name": b.get("name"), "pts": b["pts"]} for b in buildings],
+            # buildings with details: the walls that really stand at ground level, the roofed open areas
+            # (no sky above: no GPS there on the real cart) and the courtyards
+            "ground_floor_walls": [{"building": n, "rects": [list(r) for r in p["slabs"][0]["rects"]]} for n, p in plans.items()],
+            "roofed_areas": [{"building": n, "pts": r["pts"], "clear_height_m": r["clear_height_m"]}
+                             for n, p in plans.items() for r in p["roofed"]],
+            "courtyards": [{"building": n, "pts": c} for n, p in plans.items() for c in p["courtyards"]],
+            "walls": wall_lines,
+            "raised_ground": [{"kind": st["kind"], **{k: st[k] for k in ("pts", "top_m", "from", "to", "width_m", "rise_m", "risers") if k in st}}
+                              for st in details["structures"] if st.get("kind") in ("platform", "ramp", "steps")]}))
 
     if a.route_json:
         wps = []
@@ -596,6 +722,13 @@ def main() -> None:
             short = (b.get("name") or "").replace("Building", "").replace("Laboratory", "Lab")
             ax.text(cx, cy, short[:28] + (" (approx.)" if b.get("approximate") else ""), fontsize=6,
                     ha="center", va="center", zorder=5)
+        for p in plans.values():                 # roofed open ground floors, courtyards, columns
+            for r in p["roofed"]:
+                ax.fill(*zip(*r["pts"]), color="#8ecae6", ec="#219ebc", lw=0.6, zorder=3.5, alpha=0.8)
+            for c in p["courtyards"]:
+                ax.fill(*zip(*c), color="#b7e4c7", ec="#52b788", lw=0.6, zorder=3.5, alpha=0.9)
+            if p["columns"]:
+                ax.plot([c["x"] for c in p["columns"]], [c["y"] for c in p["columns"]], ".", color="#023047", ms=1.6, zorder=3.6)
         for _, poly, _ in route:
             ax.plot(*zip(*poly), color="#e63946", lw=3.2, zorder=4)
         for label, ep in endpoints.items():

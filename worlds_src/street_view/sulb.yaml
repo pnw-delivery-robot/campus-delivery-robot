@@ -1,0 +1,169 @@
+group: sulb
+looked_on: 2026-12-03
+status: "INCOMPLETE - stopped early by brief rule 9: the browser stopped answering twice in a row (a 60 s timeout, then 'device not connected') after about 41 views; it answered again a few minutes later when I closed my tab, so a second run can finish the rest. North side is done in depth; east side seen from one camera; south side seen from one camera at its east end only; west side seen in one low-resolution view only."
+buildings:
+  - name: "Student Union and Library"
+    imagery: [{captured: "2011-07", by: "Google Street View"}]   # every panorama used said "Image capture: Jul 2011"
+    cameras_used_campus_m:
+      - [-55.4, 12.0]   # outside the north-west corner (the lead's panorama)
+      - [-43.4, 18.2]   # west end of the north walkway, at the roof edge
+      - [-21.7, 15.8]   # in the north walkway
+      - [0.2, 15.2]     # in the north walkway, beside the projecting wall
+      - [9.1, 13.6]     # in the north walkway, at the main entrance (really a few metres further east: see notes)
+      - [-23.7, 55.8]   # north lawn, facade hidden by trees
+      - [-41.6, 29.3]   # north-west lawn
+      - [17.4, 30.9]    # plaza north of the main entrance
+      - [43.1, 40.1]    # sidewalk north-east of the building
+      - [67.1, -15.4]   # sidewalk east of the building
+      - [41.9, -36.1]   # just south of the south wall, east end, under a canopy
+    cameras_under_a_roof_campus_m: [[-43.4, 18.2], [-21.7, 15.8], [0.2, 15.2], [9.1, 13.6], [41.9, -36.1]]
+    cameras_under_a_roof_note: "The first four are inside the footprint: the ground floor is open there. [41.9, -36.1] is about 6 m OUTSIDE the south edge and still has a flat white ceiling overhead: a canopy south of the wall, or camera error."
+    cameras_inside_footprint_open_sky_campus_m: []   # no courtyard found; none looked for on the south half
+    storeys_seen: 3   # north part: open ground floor + 2 upper floors. East part is a windowless brick block with no floor lines.
+    facades:
+      - side: north
+        edge_campus_m: [[-52.8, 21.2], [37.6, 20.7]]
+        seen: good
+        material: "Brick piers rise the full height of the building as brick strips, each with a dark window strip on both sides. Between them light exposed-aggregate concrete panels, 3 panels wide per bay, one horizontal joint between the two upper storeys. Ribbed concrete band at the roof. A heavy concrete edge beam runs over the open ground floor; it carries the lettering 'Student Union & Library' over the entrance bay."
+        ground_floor: mixed
+        covered_walkway:
+          extent: "From the north-west corner east to an end wall, 7 bays. The last stretch of the facade east of that end wall (to the corner at x=37.6) is closed at ground level: brick wall to about waist height with windows above."
+          open_ends: "West end: open to the air (the roof just stops; you walk out between the corner pier and the brick end of the west wall). East end: closed by a wall with one door."
+          columns: {count: 8, shape: square, cladding: "red-brown brick, stack-bonded look with light joints", width_class: "a little wider than one door leaf"}
+          column_count_note: "8 outer piers = 7 bays, counting the corner pier and the pier at the east end wall. Put together from four camera positions inside and two outside; trees stop any single view from showing all of them. Count confidence: medium (could be 7 or 9)."
+          column_position_hint: "NOT measured: the piers I could place fall near the footprint's own north-edge vertices (x = -52.8, -44.1, -0.1, 10.5, 21.5), with three more evenly spaced between -44 and 0. Check on site or on the aerial photo before using."
+          bay_width_class: "wide: about three slab benches stand in a row between two piers with gaps between them"
+          column_rows_deep: 1
+          depth_class: "deep: from outside to inside there is the bench row, a clear lane, the brick paver patches with a table on each, and another clear lane wider than a double door along the glass. The Street View camera travelled down the middle."
+          clear_height_class: "about one and a half doors. The ceiling has two levels: a lower flat band along the back wall and a higher part towards the piers; the edge beam hangs lower than both, about a pier-width deep."
+          floor: "concrete slabs, flush, joints only; rectangular brick paver patches in the middle of the bays and one at the west end. No step, kerb or ramp seen anywhere along it."
+          back_wall_west_to_east: "(1) recess with exposed-aggregate panels and door C-2; (2) long window wall: dark glass in dark metal frames, panes about a door wide and a door high, on a brick kerb a few bricks high, with brick piers in it; (3) a short plain light-panel wall; (4) a wall block that projects into the walkway, exposed-aggregate panels on a brick base, glazed notice case on its north face; (5) the entrance alcove with the C-1 doors; (6) the east end wall."
+        doors:
+          - where: "west end of the walkway, in the back wall, facing north; a few metres in from the open west end (first bay)"
+            kind: "double door, dark metal, one narrow glass slot per leaf, glazed transom, sign 'C-2' above; brick surround; small wall plaque to its right"
+            steps: 0
+            ramp: "none seen"
+            handrail: "A dark bent tube rail stands on the floor just left (east) of the door. Seen in one view only, small; I could not tell whether it guards a step or ramp at the door or is something else. CHECK ON SITE."
+          - where: "easternmost bay = main entrance bay, back wall, facing north, under the building name"
+            kind: "two double doors side by side (4 leaves), dark metal, narrow glass slot per leaf, pull handles, glazed transom, sign 'C-1' above the left pair"
+            steps: 0
+            ramp: no
+            handrail: no
+          - where: "east end wall of the walkway, facing west"
+            kind: "single flush dark door without glass, in the middle of five wall panels; a small box on the wall to its right"
+            steps: 0
+            ramp: no
+            handrail: no
+        fixed_things:
+          - {kind: slab_bench, count: 7, where: "outer edge between the piers, long side along the walkway; 7 is what I saw in three western bays (about 3 per bay). None in the entrance bay. The other bays were not counted, so the true total is higher (the lead's 'ten or more' fits)."}
+          - {kind: other, what: "brick paver patch in the floor (flush)", count: 4, where: "middle of the bays, at least 4 seen; in 2011 a wooden picnic table stood on each (movable). The lead's videos show round pedestal tables there now: I could not confirm those from 2011 imagery."}
+          - {kind: other, what: "globe lamp on a bracket", count: null, where: "one on every pier and several on the back wall, at about door-top height: above a small robot"}
+          - {kind: bin, count: 3, where: "square exposed-aggregate concrete bins about waist high: one at each of the two piers of the entrance bay, one just right (west) of door C-2"}
+          - {kind: bin, count: 2, where: "round metal bins: one at the pier west of the entrance bay, one at the west end near the corner pier"}
+          - {kind: bike_rack, count: 1, where: "against the back wall beside the projecting wall block, about the middle of the walkway (2011)"}
+          - {kind: other, what: "glazed notice case fixed to the wall, above robot height", count: 1, where: "north face of the projecting wall block"}
+          - {kind: sign, count: 2, where: "folding sandwich boards on the floor in front of C-2 and C-1 (movable, 2011)"}
+          - {kind: planter, count: null, where: "ground-level shrub and hosta bed (no raised wall seen) along the outside of the walkway between the piers in the western bays: no way out to the north there. The walkway opens to paving only at its west end and at the two or three eastern bays in front of the main entrance."}
+        notes: "This is the covered walkway of the night videos: brick piers outside, window wall inside, slab benches on brick bases between the piers, paver patches in the middle, a door at the far (east) end. It is at SULB, north side, not at Gyte. A robot leaving by C-2 or C-1 starts under a roof, on flush concrete; from C-2 it is one short bay under the roof to the open west end, which is the route's first waypoint [-52.9, 14.3]. Camera positions under the roof are off by several metres: the camera Google puts at [9.1, 13.6] stood in the entrance bay, whose piers I place near x=10.5 and 21.5."
+        confidence: medium
+      - side: north-east notch
+        edge_campus_m: [[37.6, 20.7], [37.5, 11.9], [53.1, 11.8]]
+        seen: partly
+        material: "red-brown brick block behind trees"
+        ground_floor: solid
+        doors: []
+        fixed_things: []
+        notes: "Seen only from [43.1, 40.1] across a lawn: trees, shrubs and flower beds fill the notch. No walkway seen into it."
+        confidence: low
+      - side: east
+        edge_campus_m: [[53.1, 11.8], [52.8, -30.4]]
+        seen: good
+        material: "plain red-brown brick, no windows; two metal louvre grilles high up; light ribbed band along the top. A one-storey brick lean-to (about one and a half doors high, flat roof with machines on it) stands against the foot of the wall for most of its length."
+        ground_floor: solid
+        doors:
+          - {where: "north end of the east facade, beyond the north end of the lean-to", kind: "door under a flat concrete canopy, hidden by a tree: kind not seen", steps: "not seen", ramp: "yes: a switchback ramp of concrete with black metal rails on both sides leads up to it from the sidewalk", handrail: yes}
+        fixed_things:
+          - {kind: ramp, count: 1, where: "north end of the east facade, switchback, rails both sides"}
+          - {kind: rail, count: null, where: "both sides of that ramp, black metal, two horizontal bars"}
+          - {kind: planter, count: 1, where: "kerbed flower bed between the ramp and the sidewalk"}
+          - {kind: lamp_post, count: 2, where: "one at the ramp, one on the lawn east of the wall (tagged C6)"}
+        notes: "Lawn between the wall and a north-south concrete sidewalk (camera [67.1, -15.4] stood on it). North of the ramp, a drive with a box truck and cars parked in 2011: the service side is probably here, at the north-east. No dock door was seen. At the south-east corner a flat canopy on square columns runs south or east from the building towards a car park (2 columns seen)."
+        confidence: medium
+      - side: south
+        edge_campus_m: [[52.8, -30.4], [-53.1, -29.5]]
+        seen: partly
+        material: "east end: red-brown brick, pine trees and a shrub bed against it"
+        ground_floor: mixed
+        covered_walkway:
+          extent: "unknown. At [41.9, -36.1], a few metres south of the wall, the camera stands under a flat white ceiling with a brick pier beside it and a planted strip between it and the wall: a canopy that runs beside the building, not under it. The same or a joined canopy shows at the south-east corner from the east. Length, pier count and where it leads: not seen."
+          columns: {count: null, shape: square, cladding: "brick", width_class: "about one door leaf"}
+          column_rows_deep: null
+          floor: "not seen"
+        doors: []
+        fixed_things: []
+        notes: "Only one camera, east end. The middle and west of the south facade, the bump at x 0 to 21, any south doors and any dock were NOT seen."
+        confidence: low
+      - side: west
+        edge_campus_m: [[-53.1, -29.5], [-52.9, 14.3]]
+        seen: partly
+        material: "red-brown brick, windowless near the north-west corner; light concrete panels above at the corner"
+        ground_floor: solid
+        doors:
+          - {where: "some way south of the north-west corner", kind: "doorway under a flat concrete canopy slab on two supports: kind not seen", steps: "not seen", ramp: "not seen", handrail: "not seen"}
+        fixed_things:
+          - {kind: planter, count: 1, where: "ground-level shrub bed along the foot of the west wall, from the corner southwards, between the wall and the path"}
+        notes: "One low-resolution oblique view from [-55.4, 12.0] (the page had not finished loading). A white box truck stood beyond the canopy in 2011, so vehicles reach the west or south-west side. Everything here needs a second look."
+        confidence: low
+    courtyards: []
+    not_in_the_model:
+      - "covered walkway under the two upper floors along the north side: 7 bays, 8 square brick piers, open west end, closed east end, deep enough for furniture plus two lanes"
+      - "the ground-floor back wall of that walkway is set back and not straight: door recess, window wall, a projecting wall block, entrance alcove"
+      - "three doors under the walkway: C-2 (west end, double), C-1 (main, two double doors), one single door in the east end wall"
+      - "row of slab benches between the piers, brick paver patches with tables, bins at the piers, globe lamps on the piers"
+      - "shrub bed closing the north edge of the western bays"
+      - "entrance plaza north of the eastern bays with a kerbed planting island, benches, bins, a sign board"
+      - "brick piers running up the north facade with dark window strips; panel facade; ribbed roof band"
+      - "east part is a different, windowless brick block with a one-storey brick lean-to at its foot"
+      - "switchback ramp with rails and a canopied door at the north end of the east facade"
+      - "canopy on brick piers beside the south wall at the east end, and at the south-east corner"
+      - "canopied doorway on the west facade"
+    could_not_see:
+      - "south facade west of x=40, including the bump between x=0 and x=21: survey stopped before I got there"
+      - "west facade close up, the south-west corner and the first 30 m of the delivery route south-west of [-53, 14]: one unloaded view only"
+      - "what the tube rail beside door C-2 is for"
+      - "the loading dock or service door itself (trucks were parked north-east and west in 2011)"
+      - "the round pedestal tables of the night videos: 2011 shows wooden picnic tables on the same paver patches"
+      - "north facade bay count in one single view: trees"
+      - "whether there is a courtyard: no camera stood inside the southern two thirds of the footprint"
+walkways_and_ground:
+  - at_campus_m: [-50, 16]
+    what: "open west end of the covered walkway: flush concrete slabs run from under the roof straight onto the open paving at the north-west corner, no step or kerb seen"
+    notes: "Position approximate (from the footprint corner, not measured). Corner brick pier on the north side with a globe lamp; a backless bench and a round bin stand beside it outside; a brick paver patch in the floor just inside."
+  - at_campus_m: [-48, 27]
+    what: "concrete path leaving the north-west corner to the north-north-west across a lawn"
+    notes: "Position approximate. Beside it: a backless bench on a paved pad, a lamp post, a brown metal box on a pedestal post (about chest high), a round drain cover in the paving, wooden picnic tables on the lawn. Seen from [-43.4, 18.2]."
+  - at_campus_m: [-58, 8]
+    what: "concrete path leaving the north-west corner to the south-west (the delivery route), shrub bed on its building side, lawn on the other, towards a drive with a lamp post"
+    notes: "Position approximate; low-resolution view from [-55.4, 12.0]. No step seen, surface joints not judged."
+  - at_campus_m: [12, 27]
+    what: "entrance plaza north of the main entrance bay"
+    notes: "Position approximate. Concrete slabs laid in arcs in front of the entrance, a band of brick pavers in herringbone, a kerbed planting island with shrubs, 3 metal slat benches with backs along its west side, 2 round metal bins, an information board on two posts, a lamp post, a manhole cover. Paths leave it north, west (across the lawn) and east. All flush as far as seen."
+  - at_campus_m: [43.1, 40.1]
+    what: "straight concrete sidewalk running from the plaza north-east across the lawn"
+    notes: "Camera position. Lawn both sides, a round cover in the lawn beside it."
+  - at_campus_m: [67.1, -15.4]
+    what: "north-south concrete sidewalk east of the building, lawn between it and the wall"
+    notes: "Camera position. It meets the foot of the switchback ramp at the north end of the east facade and a drive beyond."
+summary: |
+  The covered walkway of the night videos is at SULB, along the NORTH facade, under the two upper floors
+  (confidence high for which building and side). It runs from the north-west corner 7 bays east to an end
+  wall; 8 square brick piers on the outside (count medium: trees), window wall and door recesses inside.
+  Its west end is open and is the route start: a robot leaving by door C-2 (double door, first bay) starts
+  under a roof on flush concrete and reaches open air after one short bay. No step or ramp seen along the
+  walkway; a tube rail beside C-2 needs a look on site. Main entrance C-1 (two double doors) is in the
+  easternmost bay; a single door is in the east end wall. Slab benches line the outer edge (about 3 per
+  bay), paver patches with tables sit in the middle, a shrub bed closes the north edge of the western bays.
+  East part of the building is a windowless brick block with a low lean-to and a railed switchback ramp at
+  its north end; trucks parked north-east in 2011. A canopy on brick piers stands beside the south wall at
+  the east end. NOT surveyed: most of the south facade, the west facade close up, the south-west corner and
+  the start of the route: the browser dropped out and the brief says to stop. All imagery July 2011.

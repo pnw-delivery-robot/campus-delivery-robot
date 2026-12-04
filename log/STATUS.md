@@ -1,6 +1,6 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-02 (order list, survey plan) by Claude, with Jih._
+_Rewritten to be true right now. Last update: 2026-12-04 (path lines straightened: one straight-edged strip per stretch of walkway) by Claude, with Jih._
 
 ## Per deliverable
 
@@ -11,10 +11,10 @@ _Rewritten to be true right now. Last update: 2026-12-02 (order list, survey pla
 | Manual driving | working in simulation: gamepad over keyboard over autonomy through one mux and the safety monitor; no real gamepad tried |
 | Rocker-bogie differential in sim | verified (spike 2026-12-01); retired by D-013 |
 | Sensors in sim | in progress: IMU, LiDAR (230° arc), a proposed forward 3D LiDAR (ideal model of the Unitree L2), colour camera, 2 × VL53L1X (two zones each), GPS fix (ideal RTK, nothing uses it yet) and two headlights work; LiDAR/ToF/OAK-D size from datasheets; depth, IMU noise not yet |
-| Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + public lidar: car surfaces at road level, lawns and walkways 0.15 m higher, 104 generated curb ramps, 1,110 real trees, 12 walking people, day/dusk/night; plain facades, Calumet Hall traced ±5 m, ramps and curbs not surveyed; no covered walkways, columns or real furniture positions (seen in Jih's videos of 2 Dec, `docs/survey/video-notes-2026-12-02.md`) |
+| Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + public lidar: car surfaces at road level, lawns and walkways 0.15 m higher, 99 generated curb ramps, 1,110 real trees, 12 walking people, day/dusk/night; plain facades, Calumet Hall traced ±5 m, ramps and curbs not surveyed; since 3 Dec the Student Union's covered walkway (8 piers, benches, tables) and Gyte's open floor on 17 columns and its courtyard are built, from 2011 Street View counts and lidar outlines with estimated sizes (`docs/reports/2026-12-03-campus-buildings/`); also the walls, the loading dock and the bell tower on Peregrine Path (the route's own walk), the covered walk south of the Student Union and a stair at Gyte; 14 buildings are still solid blocks (Jih, 4 Dec: a correct outside shell is enough), though all but the Nils K. Nelson building and Calumet Hall have been looked at and written down; since 4 Dec the ground picture is repainted, car surfaces dark, walkways light, lawns green, looks only (`docs/reports/2026-12-04-clear-ground/`), which showed the route running along the edge of the sidewalk for 42 m at Calumet Hall; also since 4 Dec the car surfaces along the route are outlines traced from the 15 cm photo of 2023 instead of the 2018 lidar grid (edges +/- 0.5 m in the sun, the 2018 grid under shadow and off the route), and curbs are straight lines, not 0.5 m staircases (`docs/reports/2026-12-04-straight-roads/`); 99 curb ramps; the service drive west of the Student Union is drawn by hand from Jih's sketch (straight asphalt, the yellow walking lane painted on it, a concrete pad at the wall); every mapped walkway is drawn as one strip with straight parallel edges (width read off the photo where it shows), and three walkway lines were moved onto the real walks |
 | ROS 2 launch + bridge | working |
 | CAD (build123d) | working, concept v2: open frame, bucket, mast, casters, parts on the deck; STEP, renders, sim meshes, automatic checks |
-| Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (279 nodes, 666 edges, SULB → Calumet Hall 364 m), unsurveyed |
+| Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (279 nodes, 666 edges, SULB → Calumet Hall 356 m since three walkway lines were moved onto the real walks on 4 Dec; 364 m before), unsurveyed |
 | Perception | in progress: MVP runs in sim on the new cart (LiDAR tracks, ToF curbs, camera overlay, safety monitor); curbs stopped for and ramps passed (4/4, also with the camera node off); 10 of 14 kinds of campus furniture stopped for, with the proposed 3D LiDAR all 14 kinds including the bench and the picnic table (without it those two are driven under); two shapes seen on campus, a slab bench and a round pedestal table (sizes estimated), are stopped for either way, but without the 3D LiDAR the cart stops 0.3 to 0.4 m late for the table and passes 5 cm from its seat; false tracks explained (ground seen from ramps) and labelled; no camera detector, no depth, not on hardware |
 | Evaluation harness | in progress: live-sim scoring vs ground truth (people, curbs); no rosbag input, no baselines |
 | Repo / CI | in progress: 5 public repos pushed (pnw-delivery-robot), wiki 9 pages, 14 research-goal issues seeded; CI green on GitHub (params, gitleaks, CAD checks, ROS smoke + drive test; run 46778703229); branch protection not set |
@@ -44,6 +44,12 @@ _Rewritten to be true right now. Last update: 2026-12-02 (order list, survey pla
   campus route; position error 12.5 cm (target 10); ToF warns only 0.17–0.29 m ahead:
   `docs/reports/2026-12-02-perception-mvp/`
 
+- Car surfaces along the route follow the asphalt on the 2023 photo, SIMULATION ONLY: the diagonal drive's curbs are
+  straight within 0.07 m rms; curbs 6/6, route drive 427.6 s, drop test without the camera 4/4, covered walkway 4/4:
+  `docs/reports/2026-12-04-straight-roads/`
+- Campus ground reads as road, walkway and lawn, SIMULATION ONLY, looks only: road level dark in 98 % of samples on the
+  route picture, lawn 100 % green, route on painted walkway for 85.6 % of its raised length; ground meshes unchanged,
+  curbs 6/6: `docs/reports/2026-12-04-clear-ground/`
 - Campus ground levels, SIMULATION ONLY: curbs stop the cart from four directions and ramps let it up
   (6/6), SULB → Calumet Hall reached with three drive crossings (360 m, 407 s):
   `docs/reports/2026-12-02-campus-levels/`
@@ -52,7 +58,7 @@ _Rewritten to be true right now. Last update: 2026-12-02 (order list, survey pla
   checked on paper: tray layout fits, LiDAR and camera poses pass; ToF is now the VL53L1X at its new pose:
   `docs/reports/2026-12-02-placement/`
 - Decisions D-011: VL53L1X, 7 motors, 20 Ah battery, spending order under $4,000: `docs/budget-plan-2026-12.md`
-- Campus checked in Street View (2011 inside, 2024 on the streets): `worlds_src/pnw_hammond_street_survey.yaml`
+- Campus looked at in Street View (Jul 2011 inside, walkways included; 2024 on the streets): `worlds_src/street_view/` (eight files, two passes) and `worlds_src/pnw_hammond_street_survey.yaml`
 
 - Roadmap with gates and a to-do list per team: `docs/roadmap.md` (live copy: the Roadmap issue)
 

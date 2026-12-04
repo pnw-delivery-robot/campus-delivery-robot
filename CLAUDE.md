@@ -50,11 +50,22 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   run `python tests/teleop_mux_check.py`: gamepad over keyboard over autonomy, all through the safety monitor.
   After a change to `tools/wasd_teleop.py`, also `python tests/teleop_quit_check.py`: Ctrl-C and X must both
   end with a stop command (with `--raw` nothing else stops the cart).
-- After any change to the campus ground (`tools/campus_ground.py`, `tools/campus_lidar.py`, `worlds_src/`), run
-  `python tests/campus_curb_test.py`: the raised ground is one collision mesh, and a bad mesh lets the cart
-  drive under the lawn without any error.
+- After any change to the campus ground (`tools/campus_ground.py`, `tools/campus_lidar.py`, `tools/campus_roads.py`,
+  `worlds_src/`), run `python tests/campus_curb_test.py`: the raised ground is one collision mesh, and a bad mesh
+  lets the cart drive under the lawn without any error. Along the route the car surfaces are outlines traced
+  from the 15 cm aerial photo (`tools/campus_roads.py`; look at its `--look` pictures before committing its
+  output). Street View says what a strip is, never where its edge is, and on the campus paths it is from 2011.
+- After any change to how the campus ground looks (`tools/campus_paint.py`, walkway lines, site patches), rebuild
+  and run `python tests/campus_ground_look_check.py` (no simulator): road level must be dark, the route light,
+  lawns green, the diagonal drive's curbs straight. The picture is painted from the same edge as the heights, so
+  it cannot show that the edge is wrong.
+- After any change to building details (`worlds_src/pnw_hammond_building_details.yaml`,
+  `tools/campus_buildings.py`), run `python tests/campus_buildings_check.py` (no simulator), then
+  `python tests/campus_covered_walkway_test.py` (about 30 minutes): the cart must drive under a roof and beside
+  columns without stopping, and stop for a table in its lane. Every entry in that file names its source;
+  Street View gives counts and kinds, never lengths (`street-view-survey` skill).
 - After any change to the ToF pose, the curb detector or the safety monitor, run
-  `python tests/campus_drop_test.py` (about 6 minutes): the cart must stop before a curb and drive down a ramp.
+  `python tests/campus_drop_test.py` (about 9 minutes): the cart must stop before a curb and drive down a ramp.
   Add `--ai false`: stopping must work without the camera node, the Jetson's half (D-015).
 - After any change to the LiDAR pose, the cart's outline or the safety monitor, run
   `python tests/furniture_detection_test.py` (about 20 minutes): a LiDAR low enough to see its own brackets

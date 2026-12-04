@@ -21,7 +21,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "worlds_src"
@@ -41,6 +41,22 @@ def _poly_mask(polys):
     return np.array(im, dtype=bool)
 
 
+ROAD_LEVEL = ("asphalt", "concrete_at_road_level")       # site-patch materials that are car surface; the rest is raised
+SS = 4                                                   # sub-cells per cell side when shapes are drawn
+SMOOTH = 0.5                                             # m: the grid's steps are smoothed over this before meshing
+
+
+def _coverage(polys, holes=()):
+    """Share of every cell covered by the polygons (0 to 1): the same shapes as _poly_mask, without the staircase."""
+    im = Image.new("L", (W * SS, H * SS), 0)
+    d = ImageDraw.Draw(im)
+    for fill, group in ((255, polys), (0, holes)):
+        for p in group:
+            if len(p) >= 3:
+                d.polygon([((x - X0) / RES * SS, (Y1 - y) / RES * SS) for x, y in p], fill=fill)
+    return np.asarray(im.reduce(SS), dtype=np.float32) / 255
+
+
 def _disk_set(mask, x, y, radius, value):
     c, r = _cell(x, y)
     k = int(math.ceil(radius / RES)) + 1
@@ -50,12 +66,26 @@ def _disk_set(mask, x, y, radius, value):
                 mask[rr, cc] = value
 
 
+def _inside(q, poly):
+    """Is point q inside the polygon (even-odd rule)?"""
+    x, y, hit = q[0], q[1], False
+    for (xa, ya), (xb, yb) in zip(poly, list(poly[1:]) + [poly[0]]):
+        if (ya > y) != (yb > y) and x < xa + (y - ya) / (yb - ya) * (xb - xa):
+            hit = not hit
+    return hit
+
+
+def _ring_area(ring):
+    return 0.5 * sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, list(ring[1:]) + [ring[0]]))
+
+
 def rectangles(mask):
     """Cover the True cells with rectangles (c0, r0, c1, r1), merging equal runs of consecutive rows."""
     out, open_ = [], {}
-    for r in range(H + 1):
+    h = mask.shape[0]
+    for r in range(h + 1):
         runs = set()
-        if r < H:
+        if r < h:
             d = np.diff(np.r_[0, mask[r].astype(np.int8), 0])
             runs = set(zip(np.nonzero(d == 1)[0].tolist(), np.nonzero(d == -1)[0].tolist()))
         for k in list(open_):
@@ -67,8 +97,14 @@ def rectangles(mask):
 
 
 class Ground:
-    def __init__(self, car, curb, ramps, z):
+    """car: which 0.5 m cells are at road level; z: surface height per cell; raised: how much of each cell is
+    raised ground, 0 to 1, smoothed - the meshes are cut where it crosses one half, so their edges are straight
+    lines and curves, not the grid's staircase."""
+
+    def __init__(self, car, curb, ramps, z, raised=None):
         self.car, self.curb, self.ramps, self.z = car, curb, ramps, z
+        self.raised = (~car).astype(np.float32) if raised is None else raised
+        self._cut = None
 
     def is_car(self, x, y):
         c, r = _cell(x, y)
@@ -115,14 +151,34 @@ def build(extra, walk_lines, buildings):
     L = curb / slope                                           # ramp length on the ground
     car = np.array(Image.open(SRC / "indiana" / spec["car_surface_mask"]).convert("1"), dtype=bool).copy()
     assert car.shape == (H, W), car.shape
+    cov = car.astype(np.float32)                               # share of each cell that is car surface
+    if spec.get("car_outline"):                                # along the route: outlines traced from the 15 cm photo
+        doc = json.loads((SRC / "indiana" / spec["car_outline"]).read_text())
+        e = doc["extent"]
+        c0, r0 = _cell(e["x0"], e["y1"])
+        c1, r1 = _cell(e["x1"], e["y0"])
+        traced = np.zeros((H, W), np.float32)
+        for p in sorted(doc["polygons"], key=lambda p: -abs(_ring_area(p["outer"]))):    # islands after what holds them
+            m = _coverage([p["outer"]], p["holes"])
+            hole = _coverage(p["holes"]) if p["holes"] else 0.0
+            traced = np.maximum(traced * (1 - hole), m)
+        cov[r0:r1, c0:c1] = traced[r0:r1, c0:c1]
     for sp in extra.get("site_patches", []):                   # the campus as it is now, where the survey is older
-        m = _poly_mask([sp["pts"]])
-        car[m] = sp.get("material", "grass") == "asphalt"
-    car[_poly_mask([b["pts"] for b in buildings])] = False
+        m = _coverage([sp["pts"]])
+        cov = cov * (1 - m) + m * (1.0 if sp.get("material", "grass") in ROAD_LEVEL else 0.0)
+    cov *= 1 - _coverage([b["pts"] for b in buildings])
+    car = cov > 0.5
 
     def is_car(q):
         c, r = _cell(*q)
         return bool(car[r, c]) if 0 <= c < W and 0 <= r < H else False
+
+    # car surfaces people are meant to walk on (a marked walking lane down the side of a drive): a walkway line
+    # along one of these is not a sidewalk the lidar merged with the road, so step 1 must not raise it
+    lanes = [sp["pts"] for sp in extra.get("site_patches", []) if sp.get("walked_on")]
+
+    def walked_on(q):
+        return any(_inside(q, p) for p in lanes)
 
     # 1. where does each walkway really cross a car surface, and where does it only graze its edge?
     #    A stretch of walkway on a car surface with car surface on BOTH sides is a crossing (or a concrete walk
@@ -147,7 +203,7 @@ def build(extra, walk_lines, buildings):
             for i0, i1 in _runs(keep):                         # too short to be a crossing: raised as well
                 if (i1 - i0) * SAMPLE < (1.0 if k == "crossing" else 2.0):
                     keep[i0:i1] = [False] * (i1 - i0)
-            carve += [(P[i], w / 2 + 0.3) for i in range(len(P)) if centre[i] and not keep[i]]
+            carve += [(P[i], w / 2 + 0.3) for i in range(len(P)) if centre[i] and not keep[i] and not walked_on(P[i])]
             runs = _runs(keep)
             for (a0, a1), (b0, b1) in zip(runs[:-1], runs[1:]):    # a short island between two crossings: cut through
                 if (b0 - a1) * SAMPLE < 2 * L + 1.0:
@@ -159,6 +215,8 @@ def build(extra, walk_lines, buildings):
             _disk_set(car, x, y, rad, True)
         if (before == car).all():
             break
+    changed = car != (cov > 0.5)                               # what step 1 carved or sank
+    cov[changed] = car[changed]
 
     # 2. a ramp at every place a walkway centreline changes level
     ramps = []
@@ -191,6 +249,17 @@ def build(extra, walk_lines, buildings):
                           "surface_width_m": round(max(1.5, w) + 1.4, 2), "kind": k})
 
     # 3. cut the ramps out of the raised ground and record the surface height everywhere
+    slots = []
+    for rp in ramps:
+        (bx, by), (ux, uy), wr = rp["bottom"], rp["uphill"], rp["width_m"]
+        nx, ny = -uy * wr / 2, ux * wr / 2
+        ax, ay, tx, ty = bx - 0.5 * ux, by - 0.5 * uy, bx + L * ux, by + L * uy
+        slots.append([(ax - nx, ay - ny), (tx - nx, ty - ny), (tx + nx, ty + ny), (ax + nx, ay + ny)])
+    cov = np.maximum(cov, _coverage(slots))
+    # the edge the meshes are cut at: smoothed, so a diagonal kerb is a line and a corner has a kerb's radius
+    raised = np.asarray(Image.fromarray(np.round((1 - cov) * 255).astype(np.uint8)).filter(
+        ImageFilter.GaussianBlur(SMOOTH / RES)), dtype=np.float32) / 255
+    car = raised < 0.5
     z = np.where(car, 0.0, curb).astype(np.float32)
     for rp in ramps:
         (bx, by), (ux, uy), wr = rp["bottom"], rp["uphill"], rp["width_m"]
@@ -203,7 +272,7 @@ def build(extra, walk_lines, buildings):
                 if -0.5 <= along <= L and abs(across) <= wr / 2:
                     car[rr, cc] = True
                     z[rr, cc] = min(float(z[rr, cc]), max(0.0, along / L) * curb) if along > 0 else 0.0
-    return Ground(car, curb, ramps, z)
+    return Ground(car, curb, ramps, z, raised)
 
 
 # ---- SDF pieces --------------------------------------------------------------------------------------
@@ -289,12 +358,130 @@ def _clip(poly, x0, x1, y0, y1):
     return poly
 
 
+def _cut(g: Ground):
+    """Cut the ground where g.raised crosses one half (marching squares between cell centres).
+    Returns raised_rects, car_rects [(xa, xb, ya, yb)], raised_polys, car_polys [[(x, y), ...] counter-clockwise]
+    and walls [(xa, ya, xb, yb, nx, ny)] with the normal pointing from the raised ground to the car surface.
+    Squares wholly on one side are merged into rectangles; only squares the edge passes through are cut."""
+    if g._cut is not None:
+        return g._cut
+    f = g.raised
+    ins = f >= 0.5
+    count = ins[1:, :-1].astype(np.int8) + ins[1:, 1:] + ins[:-1, 1:] + ins[:-1, :-1]
+
+    def rects(mask):
+        return [(X0 + (c0 + .5) * RES, X0 + (c1 + .5) * RES, Y1 - (r1 + .5) * RES, Y1 - (r0 + .5) * RES)
+                for c0, r0, c1, r1 in rectangles(mask)]
+    raised_polys, car_polys, walls = [], [], []
+    # Long straight edges along the grid first: where the edge crosses a run of squares at one height (or one
+    # x), the run is one rectangle on each side and one wall, not a piece per square.
+    done = np.zeros(count.shape, bool)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        tv = (0.5 - f[:-1, :]) / (f[1:, :] - f[:-1, :])          # crossing on the line from node (r, c) down to (r+1, c)
+        th = (0.5 - f[:, :-1]) / (f[:, 1:] - f[:, :-1])          # ... from node (r, c) right to (r, c+1)
+        same_y = np.abs(tv[:, :-1] - tv[:, 1:]) < 1e-4            # (nan where the line is not crossed: False)
+        same_x = np.abs(th[:-1, :] - th[1:, :]) < 1e-4
+    nw, ne, sw, se = ins[:-1, :-1], ins[:-1, 1:], ins[1:, :-1], ins[1:, 1:]
+    for north_up in (True, False):
+        flat = (nw & ne & ~sw & ~se if north_up else ~nw & ~ne & sw & se) & same_y
+        for r in np.nonzero(flat.any(1))[0].tolist():
+            t = np.round(tv[r, :-1], 4)
+            for c0, c1 in _runs(flat[r]):
+                a = c0
+                for c in range(c0 + 1, c1 + 1):                    # split where the height changes
+                    if c == c1 or t[c] != t[a]:
+                        xa, xb = X0 + (a + .5) * RES, X0 + (c + .5) * RES
+                        yn, ys = Y1 - (r + .5) * RES, Y1 - (r + 1.5) * RES
+                        yc = yn - float(tv[r, a]) * RES
+                        up, down = (xa, xb, yc, yn), (xa, xb, ys, yc)
+                        if not north_up:
+                            up, down = down, up
+                        for (x_0, x_1, y_0, y_1), group in ((up, raised_polys), (down, car_polys)):
+                            if y_1 - y_0 > 1e-6:
+                                group.append([(x_0, y_0), (x_1, y_0), (x_1, y_1), (x_0, y_1)])
+                        walls.append((xa, yc, xb, yc, 0.0, -1.0 if north_up else 1.0))
+                        a = c
+                done[r, c0:c1] = True
+    for west_up in (True, False):
+        flat = (nw & sw & ~ne & ~se if west_up else ~nw & ~sw & ne & se) & same_x & ~done
+        for c in np.nonzero(flat.any(0))[0].tolist():
+            t = np.round(th[:-1, c], 4)
+            for r0, r1 in _runs(flat[:, c]):
+                a = r0
+                for r in range(r0 + 1, r1 + 1):
+                    if r == r1 or t[r] != t[a]:
+                        yb, ya = Y1 - (a + .5) * RES, Y1 - (r + .5) * RES
+                        xw, xe = X0 + (c + .5) * RES, X0 + (c + 1.5) * RES
+                        xc = xw + float(th[a, c]) * RES
+                        up, down = (xw, xc, ya, yb), (xc, xe, ya, yb)
+                        if not west_up:
+                            up, down = down, up
+                        for (x_0, x_1, y_0, y_1), group in ((up, raised_polys), (down, car_polys)):
+                            if x_1 - x_0 > 1e-6:
+                                group.append([(x_0, y_0), (x_1, y_0), (x_1, y_1), (x_0, y_1)])
+                        walls.append((xc, ya, xc, yb, 1.0 if west_up else -1.0, 0.0))
+                        a = r
+                done[r0:r1, c] = True
+    for r, c in np.argwhere((count > 0) & (count < 4) & ~done).tolist():
+        xw, xe, ys, yn = X0 + (c + .5) * RES, X0 + (c + 1.5) * RES, Y1 - (r + 1.5) * RES, Y1 - (r + .5) * RES
+        P = ((xw, ys), (xe, ys), (xe, yn), (xw, yn))                       # SW, SE, NE, NW: counter-clockwise
+        V = (float(f[r + 1, c]), float(f[r + 1, c + 1]), float(f[r, c + 1]), float(f[r, c]))
+        I = [v >= 0.5 for v in V]
+
+        def cross(k):                                                      # where the edge k -> k+1 is crossed
+            a, b, p, q = V[k], V[(k + 1) % 4], P[k], P[(k + 1) % 4]
+            t = (0.5 - a) / (b - a)
+            return (p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1]))
+
+        def pieces(flag):                                                  # one polygon per run of corners on a side
+            out = []
+            for k in range(4):
+                if I[k] == flag and I[k - 1] != flag:
+                    poly, j = [cross((k - 1) % 4)], k
+                    while I[j % 4] == flag:
+                        poly.append(P[j % 4])
+                        j += 1
+                    poly.append(cross((j - 1) % 4))
+                    out.append(poly)
+            return out
+
+        def joined(flag):                                                  # a saddle's two corners as one hexagon
+            poly = []
+            for k in range(4):
+                if I[k] == flag:
+                    poly += [cross((k - 1) % 4), P[k], cross(k)]
+            return [poly]
+        up, down = pieces(True), pieces(False)
+        split, sign = down, 1.0                                            # walls close the pieces of this side
+        if len(up) == 2:                                                   # saddle: the middle goes to the majority
+            if sum(V) >= 2.0:
+                up = joined(True)
+            else:
+                down, split, sign = joined(False), up, -1.0
+        raised_polys += up
+        car_polys += down
+        for poly in split:
+            (xa, ya), (xb, yb), (px, py) = poly[-1], poly[0], poly[1]
+            if math.hypot(xb - xa, yb - ya) < 1e-6:
+                continue
+            nx, ny = -(yb - ya), xb - xa
+            if (nx * (px - xa) + ny * (py - ya)) * sign < 0:
+                nx, ny = -nx, -ny
+            n = math.hypot(nx, ny)
+            walls.append((xa, ya, xb, yb, nx / n, ny / n))
+    g._cut = (rects(count == 4), rects(count == 0), raised_polys, car_polys, walls)
+    return g._cut
+
+
 def _surface_polys(g: Ground):
-    polys = []
-    for mask, zz in ((g.car, 0.0), (~g.car, g.curb)):
-        for c0, r0, c1, r1 in rectangles(mask):
-            xa, xb, ya, yb = X0 + c0 * RES, X0 + c1 * RES, Y1 - r1 * RES, Y1 - r0 * RES
-            polys.append([(xa, ya, zz), (xb, ya, zz), (xb, yb, zz), (xa, yb, zz)])
+    # road level is one sheet under everything (the raised ground and the ramps lie on top of it): cutting it
+    # along the curb as well tripled the triangles the cameras and the LiDAR have to draw
+    xa, xb, ya, yb = X0, X0 + W * RES, Y1 - H * RES, Y1
+    polys = [[(xa, ya, 0.0), (xb, ya, 0.0), (xb, yb, 0.0), (xa, yb, 0.0)]]
+    raised_rects, _, raised_polys, _, _ = _cut(g)
+    for xa, xb, ya, yb in raised_rects:
+        polys.append([(xa, ya, g.curb), (xb, ya, g.curb), (xb, yb, g.curb), (xa, yb, g.curb)])
+    polys += [[(x, y, g.curb) for x, y in p] for p in raised_polys if len(p) >= 3]
     for rp in g.ramps:
         (bx, by), (ux, uy), L, wr = rp["bottom"], rp["uphill"], rp["length_m"], rp["surface_width_m"]
         nx, ny = -uy * wr / 2, ux * wr / 2
@@ -309,28 +496,16 @@ def _surface_polys(g: Ground):
 
 
 def _curb_walls(g: Ground, o: Obj, both_sides):
-    """Vertical faces wherever a raised cell touches a car cell."""
-    raised = ~g.car
-
-    def wall(xa, ya, xb, yb, normal):
+    """Vertical faces along the edge between the raised ground and the car surfaces."""
+    for xa, ya, xb, yb, nx, ny in _cut(g)[4]:
         # counter-clockwise seen from the car side, so the face normal points out of the raised ground: the
         # collision detector pushes along that normal (with the wrong winding the cart is pulled through)
-        if (yb - ya) * normal[0] - (xb - xa) * normal[1] < 0:
+        if (yb - ya) * nx - (xb - xa) * ny < 0:
             xa, ya, xb, yb = xb, yb, xa, ya
         quad = [(xa, ya, 0.0), (xb, yb, 0.0), (xb, yb, g.curb), (xa, ya, g.curb)]
-        o.tri(quad, [(0, 0)] * 4, normal)
+        o.tri(quad, [(0, 0)] * 4, (nx, ny, 0))
         if both_sides:
-            o.tri(quad[::-1], [(0, 0)] * 4, (-normal[0], -normal[1], 0))
-    for r in range(1, H):                                    # edges between row r-1 (north) and row r (south)
-        d = raised[r - 1].astype(np.int8) - raised[r].astype(np.int8)
-        for sign in (1, -1):
-            for c0, c1 in _runs(d == sign):
-                wall(X0 + c0 * RES, Y1 - r * RES, X0 + c1 * RES, Y1 - r * RES, (0, -sign, 0))
-    for c in range(1, W):
-        d = raised[:, c - 1].astype(np.int8) - raised[:, c].astype(np.int8)
-        for sign in (1, -1):
-            for r0, r1 in _runs(d == sign):
-                wall(X0 + c * RES, Y1 - r0 * RES, X0 + c * RES, Y1 - r1 * RES, (sign, 0, 0))
+            o.tri(quad[::-1], [(0, 0)] * 4, (-nx, -ny, 0))
 
 
 def write_collision_mesh(g: Ground, path: Path, solid_trees=(), max_edge=40.0):
@@ -339,8 +514,11 @@ def write_collision_mesh(g: Ground, path: Path, solid_trees=(), max_edge=40.0):
     world, DART steps 30 times slower with the boxes (every shape costs time on every step)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     o = Obj()
-    for c0, r0, c1, r1 in rectangles(~g.car):
-        xa, xb, ya, yb = X0 + c0 * RES, X0 + c1 * RES, Y1 - r1 * RES, Y1 - r0 * RES
+    raised_rects, _, raised_polys, _, _ = _cut(g)
+    for poly in raised_polys:
+        if len(poly) >= 3:
+            o.tri([(x, y, g.curb) for x, y in poly], [(0, 0)] * len(poly), (0, 0, 1))
+    for xa, xb, ya, yb in raised_rects:
         nx, ny = max(1, math.ceil((xb - xa) / max_edge)), max(1, math.ceil((yb - ya) / max_edge))
         for i in range(nx):                                  # no triangle longer than max_edge
             for j in range(ny):
@@ -380,7 +558,7 @@ def write_ground_meshes(g: Ground, trees, out_dir: Path, photos):
                 o.tri(q, [((x - px0) / (px1 - px0), (y - py0) / (py1 - py0)) for x, y, _ in q], (0, 0, 1))
         o.write(out_dir / name, "GENERATED by tools/gen_campus.py: campus ground surface, two levels and curb ramps")
     o = Obj()
-    _curb_walls(g, o, both_sides=True)
+    _curb_walls(g, o, both_sides=False)                      # seen from the car side only: the back is inside the ground
     o.write(out_dir / "curbs.obj", "GENERATED: curb faces between car surfaces and the raised ground")
     # detectable warning strips at the foot of each ramp (0.61 m = 24 in deep, full width)
     o = Obj()
@@ -440,4 +618,7 @@ def _seg_dist(a, b, p):
 def save_levels(g: Ground, path: Path):
     """Surface height grid for anything that must stand on the ground (pedestrians.py)."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(path, z_mm=np.round(g.z * 1000).astype(np.uint8), x0=X0, y1=Y1, res=RES)
+    # raised: share of each cell that is raised ground, smoothed; the curb face stands where it crosses one half
+    # between cell centres (the meshes are cut there), which is up to half a cell from the edge of the z grid
+    np.savez_compressed(path, z_mm=np.round(g.z * 1000).astype(np.uint8), x0=X0, y1=Y1, res=RES,
+                        raised=g.raised.astype(np.float16))

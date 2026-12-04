@@ -1,0 +1,127 @@
+group: route
+looked_on: 2026-12-03
+status: "INCOMPLETE - stopped at y = -200 of the route (about 215 m of 364 m) because the browser on the Mac stopped answering twice in a row (brief rule 9). About 40 of the 120 panorama views were used. Not done: the route south of y = -200, model crossing E, the Woodmar Ave 2024 view of Calumet Hall, Lawshe Hall's other three sides."
+imagery_note: "All views so far: Google Street View, image capture Jul 2011 (date read from the page). No measurements were read off pictures; positions are camera positions from the page URL, converted to campus metres."
+coverage_note: "Panoramas follow the route from the start to the junction at y = -76. From there the 2011 camera left the route (went south-west to Lawshe Hall's east wall) and came back to the route's walkway at y = -148. No panorama stands on the route between y = -78 and y = -146: that stretch was seen only from its two ends."
+buildings:
+  - name: "C.H. Lawshe Hall"
+    imagery: [{captured: "2011-07", by: "Google Street View"}]
+    cameras_used_campus_m: [[-85.2, -94.3], [-89.8, -104.4], [-91.3, -113.5], [-90.5, -122.5], [-72.7, -148.3]]
+    cameras_under_a_roof_campus_m: []
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: 3
+    facades:
+      - side: east
+        edge_campus_m: [[-90.3, -124.4], [-90.7, -186.0]]
+        seen: partly
+        material: "upper two storeys: pale precast concrete (exposed aggregate) with ribbon windows divided by vertical concrete fins; ground floor: red brick, set back under the upper storeys"
+        ground_floor: mixed
+        covered_walkway:
+          extent: "at least the northern part of the east side, from the north-east corner south (seen from one camera at the corner)"
+          columns: {count: 0, shape: "none seen: the upper floor overhangs without columns at the north-east corner"}
+          column_rows_deep: 0
+          depth_class: "about one walkway width (the walkway runs against the brick wall, partly under the overhang)"
+          clear_height_class: "about one and a half doors"
+          floor: "concrete walkway, 1 to 2 panels wide"
+        doors: [{where: "main entrance about the middle of the east side, at the end of the wide walkway from [-72.7, -148.3]", kind: "double glass, recessed under the upper storeys", steps: 0, ramp: no, handrail: no}]
+        fixed_things:
+          - {kind: bin, count: 1, where: "beside the main east entrance"}
+          - {kind: sign, count: 1, where: "building name band on a low concrete wall left (south) of the entrance"}
+        notes: "Jul 2011. Round recessed lights in the soffit of the overhang at the north-east corner. Narrow slit windows in the brick ground-floor wall. Entrance seen from about 20 m away only: steps = 0 is what it looks like, not certain."
+        confidence: medium
+    courtyards: []
+    not_in_the_model: ["upper storeys overhang the brick ground floor on the east side (walkway runs under the edge of the overhang at the north-east corner)", "recessed main entrance on the east side", "ground floor is brick, upper floors concrete"]
+    could_not_see: ["south, west and north facades: not looked at before the browser connection was lost", "whether the east overhang continues the whole length of the east side: seen from the north-east corner and from 20 m east of the entrance only", "any columns: none seen, but the ground floor was only seen from two places"]
+walkways_and_ground:
+  - at_campus_m: [-55.4, 12.0]
+    what: "start of route: concrete walkway heading south-west from the Student Union"
+    notes: "Jul 2011. Concrete, 2 panels across (one joint down the middle), about 2 people side by side. Left (south-east) side: raised planting bed, then a concrete wall about waist high. Right side: lawn level with the walkway. A sculpture on a pedestal in the lawn a few metres right of the walkway. One lamp post (round concrete base) in the lawn less than a walkway width from the right edge, near the far end."
+  - at_campus_m: [-63.1, 8.3]
+    what: "walkway meets ASPHALT, flush (no curb seen), no warning strip, no crosswalk markings; faces south-west. Model crossing B, north end"
+    notes: "Jul 2011. The concrete walkway ends in a short flared concrete apron that runs flush onto an asphalt drive at about [-67, 6]. Concrete wall about waist high on the left of the apron (end of the planter wall), lamp post on a round concrete base on the right. No truncated-dome strip, no paint. MODEL B (road level from about [-68, 6] to [-74, -11], ramp at each end): 2011 imagery AGREES that the car surface starts here; the north 'ramp' is this flush apron (no curb, no step). It DISAGREES about the south end: see [-73.5, -5.6]."
+  - at_campus_m: [-72.3, 7.3]
+    what: "asphalt drive that the route follows south (cars can drive here)"
+    notes: "Jul 2011. Asphalt, cracked, about two cars wide here. West edge: a long concrete wall about chest high with yellow-painted stalls in front of it. East side: end of another concrete wall. No walkway beside the drive. Did not look north of here."
+  - at_campus_m: [-73.5, -5.6]
+    what: "asphalt drive continues south; yellow ladder-marked strip along the west side. Model crossing B, south end"
+    notes: "Jul 2011. A strip marked by two long yellow lines with yellow cross lines at regular spacing runs down the west third of the drive (the camera travelled in it; a marked walking lane or a row of small stalls: cannot tell from the picture). West concrete wall ends near here; beyond it the asphalt is level with the lawn, no curb. East side: concrete curb, lawn above it. MODEL B south end (ramp near [-74, -11]): 2011 imagery DISAGREES - there is no ramp and no change of level near y = -11; the asphalt simply continues south."
+  - at_campus_m: [-73.6, -16.8]
+    what: "asphalt drive at road level. Model has the path RAISED between y = -11 and y = -23"
+    notes: "Jul 2011. MODEL (path raised from -11 to -23): 2011 imagery DISAGREES - the marked strip stays on the asphalt at road level the whole way; nothing raised. The only raised ground is the east side: a concrete curb with lawn, and a concrete side walkway that comes in from the east at about y = -20. Two dark lamp posts in the east lawn near the curb between y = -20 and y = -40. Big tree at the west edge of the asphalt, trunk about one stride from the edge, mulch ring."
+  - at_campus_m: [-73.7, -29.0]
+    what: "asphalt drive, straight, ladder strip continues. Model crossing C"
+    notes: "Jul 2011. MODEL C (road level from about [-74, -23] to [-74, -32], ramp at each end): 2011 imagery AGREES that this is road level, DISAGREES about the ramps - no ramp at -23 or at -32, the same asphalt runs through without a joint or step. West edge level with lawn, east edge curb. CHANGED SINCE 2011 (2023 aerial photo, per the lead): south of about y = -27 this drive is now a concrete walkway, and a separate asphalt drive leaves south-west from about [-72, -22]; the 2011 picture cannot show how the new walkway meets the asphalt at y = -27."
+  - at_campus_m: [-73.7, -40.3]
+    what: "asphalt drive, straight - changed since 2011 (2023 aerial photo): now a concrete walkway"
+    notes: "Jul 2011. Nothing fixed within 2 m on the west side. East: curb, lawn, trees. Kept as a record of 2011 only."
+  - at_campus_m: [-73.7, -52.5]
+    what: "drive bends east toward a parking lot; ladder strip goes straight on south - changed since 2011 (2023 aerial photo)"
+    notes: "Jul 2011. East curb curves away to the east. Kept as a record of 2011 only."
+  - at_campus_m: [-74.1, -64.5]
+    what: "south end of the ladder-marked strip - changed since 2011 (2023 aerial photo)"
+    notes: "Jul 2011. The strip ended at about y = -72 at a patch where concrete walkways start: one south, one west. Kept as a record of 2011 only."
+  - at_campus_m: [-72.1, -76.4]
+    what: "junction (the lead calls it the plaza at y = -78): in 2011 asphalt met three concrete walkways here, all flush, no warning strip, no crosswalk paint - the asphalt part has changed since 2011 (2023 aerial photo)"
+    notes: "Jul 2011. Walkway south (the route): concrete, starts 2 panels across then 1 panel wide, about 2 people side by side, started flush at the asphalt; tree with mulch ring just west of its start, trunk about one walkway width from the edge. Walkway west: concrete, 2 panels across, with a round drain grate in a square concrete collar right at the junction; lamp post on a square concrete base at its north edge. A third walkway ran east along the north side of the drive; yellow hydrant in the lawn beside it about 15 m east. A brick monument sign with a shrub bed stands in the lawn south-west of the junction, several metres from any walkway."
+  - at_campus_m: [-72.1, -76.4]
+    what: "route walkway from y = -78 to about y = -146, seen only from its north end (no panorama on it)"
+    notes: "Jul 2011. Straight concrete walkway, single panels, about 2 people side by side, lawn level with it on both sides. East: a lawn strip several walkway widths wide with trees, then a parking lot with concrete wheel stops. West edge: 2 dark square lamp posts with box lights seen from here (about 12 m and about 35 m south), each right at the walkway edge. No drive crosses it as far as can be seen. CAUTION: the Nils K. Nelson building did not exist in 2011; the east side of this stretch is certain to have changed."
+  - at_campus_m: [-85.2, -94.3]
+    what: "NOT on the route: diagonal walkway from the junction to Lawshe Hall (where the 2011 camera went)"
+    notes: "Jul 2011. Concrete, 2 panels across. A round cast-iron drain cover sits IN the walkway on the centre joint. Lamp post at the edge. Trees with mulch rings both sides. A small notice box on a single short post beside the walkway near the building corner, top about chest height."
+  - at_campus_m: [-72.7, -148.3]
+    what: "route walkway crosses a wide concrete plaza between Lawshe Hall's east entrance and the parking lot; no car surface on the route itself"
+    notes: "Jul 2011. West: concrete walkway 4 panels across (5 to 6 people side by side) to Lawshe's entrance. East: concrete plaza about 5 panels wide running to the parking lot, where parked cars nose up to its edge; whether that edge is a curb or flush cannot be told; one bin at that edge. FIXED THINGS at the route: a notice board on TWO round posts stands in the paving at the west edge of the walkway just north of the plaza - board bottom about knee height, top about head height, so something 0.9 m tall would meet the board; a grey round lamp post with banners in the mulch bed about 2 walkway widths west; a planting bed (tall grass, daylilies) with a low building-name sign on two short posts fills the south-west corner of the junction, bed edge against the walkway. Looking north from here the walkway runs on unbroken (lawn and tree beds west, lawn strip and parking lot east) as far as can be seen, about to y = -115; one more slim post at the west edge about 15 m north."
+  - at_campus_m: [-69.1, -165.0]
+    what: "route walkway, straight south"
+    notes: "Jul 2011. Concrete, 2 panels across (centre joint), about 3 people side by side; joints tooled, no raised joints or cracks seen. Lawn level with both edges. West edge: dark square lamp post with a box light, base within an arm's length of the edge, about 10 m south; big tree, trunk about one and a half walkway widths west. East: lawn strip 2 to 3 walkway widths, then the parking lot curb."
+  - at_campus_m: [-68.8, -173.3]
+    what: "route walkway, straight south"
+    notes: "Jul 2011. Same as above."
+  - at_campus_m: [-68.8, -184.4]
+    what: "route walkway, straight south"
+    notes: "Jul 2011. Same walkway. Lamp post at the west edge about 8 m south. Small ornamental trees in mulch beds on the east side between walkway and parking lot, trunks more than a walkway width away."
+  - at_campus_m: [-69.8, -200.4]
+    what: "route walkway, straight south"
+    notes: "Jul 2011. Same walkway. Lamp post at the west edge about 8 m south. Lamp posts counted along the west edge between y = -150 and y = -210: 3. A walkway branches west farther south."
+  - at_campus_m: [-69.8, -200.4]
+    what: "NOT SURVEYED: route south of y = -200 (to Calumet Hall), model crossing E at about [-105, -259] to [-105, -265]"
+    notes: "Browser connection lost before these were looked at. Model crossing E: cannot tell. Where the 2011 imagery stops being useful near the south end (parking lot where Calumet Hall now stands, expected below about y = -240): not established. Woodmar Ave 2024 imagery: not looked at. Last thing seen looking south from here: the walkway carries on straight, a walkway branches west some way ahead, and a road or parking area with red signs lies far ahead."
+model_crossings_judged:
+  - stop: B
+    model: "road level from about [-68, 6] to [-74, -11], ramp at each end"
+    imagery_2011: "agrees in part"
+    notes: "Car surface does start at about [-67, 6]: the walkway runs flush onto asphalt over a short flared concrete apron, no curb, no warning strip, no paint. No ramp or level change at the south end near y = -11: the asphalt continues."
+  - stop: "raised path between y = -11 and y = -23"
+    model: "path raised"
+    imagery_2011: "disagrees"
+    notes: "The yellow ladder-marked strip is on the asphalt at road level throughout. Only the east side (curb, lawn, a side walkway joining at about y = -20) is raised."
+  - stop: C
+    model: "road level from about [-74, -23] to [-74, -32], ramp at each end"
+    imagery_2011: "agrees it is road level, disagrees about ramps"
+    notes: "In 2011 the same asphalt ran through with no ramp at either end. The area was rebuilt after 2011 (2023 aerial photo, per the lead): south of about y = -27 it is now a concrete walkway, so the 2011 picture cannot say what the south end of C looks like today."
+  - stop: E
+    model: "road level in front of Calumet Hall from about [-105, -259] to [-105, -265]"
+    imagery_2011: "cannot tell"
+    notes: "Not reached: browser connection lost. Calumet Hall did not exist in 2011 in any case."
+summary: >
+  INCOMPLETE: the browser on the Mac disconnected twice in a row after about 40 views; the route was walked from the
+  start to y = -200 only. All imagery is Google Street View, Jul 2011.
+  (1) In 2011 the route from about y = +6 to y = -72 was not a walkway but an asphalt drive at road level with a
+  yellow ladder-marked strip on its west side; the walkway from the Student Union meets it FLUSH at about [-67, 6]
+  (no curb, no ramp to speak of, no warning strip, no paint). High confidence for 2011. Per the lead the part south
+  of y = -27 has since been rebuilt as a concrete walkway, so those notes are a 2011 record only.
+  (2) Model B agrees in part (north end right, no ramp at the south end); the model's raised stretch -11 to -23 is
+  not there in 2011; model C is road level but without ramps. Model E not reached.
+  (3) No panorama stands on the route between y = -78 and y = -146; seen from both ends it is one unbroken concrete
+  walkway beside a parking lot with no drive across it (medium confidence, and the Nelson building has changed its
+  east side since).
+  (4) From y = -148 to y = -200 the route is a straight concrete walkway 2 panels across, lawn level with both edges,
+  no cracks or raised joints seen, with dark square lamp posts right at its WEST edge (3 counted from -150 to -210;
+  2 more seen between -78 and -115). High confidence for 2011.
+  (5) Things a 0.9 m robot could meet: a notice board on two posts standing in the paving at the west edge of the
+  walkway at about [-72, -146] (board from knee to head height); lamp post bases within an arm's length of the edge;
+  a planting bed tight against the walkway at the Lawshe plaza.
+  (6) Lawshe Hall: 3 storeys, brick ground floor set back under concrete upper storeys on the east side, recessed
+  glass entrance at grade facing a wide concrete plaza that runs east to the parking lot. Other sides not seen.
+

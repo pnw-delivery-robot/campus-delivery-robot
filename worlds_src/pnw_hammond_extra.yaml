@@ -17,22 +17,33 @@ buildings:
     pts: [[-129, -318], [-82, -318], [-82, -282], [-92, -282], [-92, -294], [-120, -294], [-120, -282],
           [-129, -282], [-129, -318]]
 
-  # Missing from OpenStreetMap (checked 2026-12-02), traced from the 2023 IndianaMap aerial (0.5 m pixels,
-  # +/- 1 m). The Gyte building has an open courtyard; the model is a solid block (roof only differs).
+  # Missing from OpenStreetMap (checked 2026-12-02). Outlines from the 2018 lidar (worlds_src/indiana/lidar,
+  # roof returns more than 4 m above the ground, 0.5 m cells, about +/- 0.5 m), which replaced a trace from
+  # the 2023 aerial photo on 2026-12-03: the photo had the south wall 2 to 3.5 m too far south (roofs lean in
+  # an aerial photo, lidar points do not). Gyte is a ring round a courtyard with an open ground floor under its
+  # south wing: worlds_src/pnw_hammond_building_details.yaml.
   - name: Millard E. Gyte Science Building
     levels: 2
-    level_source: "default, not verified (built 1951)"
-    color: [0.86, 0.84, 0.8]
-    pts: [[-129.6, 74], [-22, 74], [-22, 122], [-129.6, 122], [-129.6, 74]]
+    level_source: "seen: two storeys on the south and north sides (Street View Jul 2011, worlds_src/street_view/gyte.yaml)"
+    color: [0.62, 0.36, 0.28]
+    color_source: "seen: red-brown brick (Street View Jul 2011)"
+    pts: [[-129, 75.5], [-83, 75.5], [-83, 77.5], [-22, 77.5], [-22, 122.5], [-76, 122.5], [-76, 125], [-129, 125],
+          [-129, 75.5]]
   - name: Gyte Annex
-    levels: 2
-    level_source: "default, not verified"
-    pts: [[-22, 83], [-6, 83], [-6, 132], [-22, 132], [-22, 83]]
+    levels: 1
+    level_source: "seen: one tall storey over a half-sunk basement (Street View Jul 2011); lidar roof 5.3 m"
+    color: [0.62, 0.36, 0.28]
+    pts: [[-22, 85], [-6, 85], [-6, 127], [-22, 127], [-22, 85]]
 
 # Floors and looks of OSM buildings. source: stated = published fact; estimated = published floor area /
 # OSM footprint (rounded); default = nothing found yet.
 building_info:
-  Student Union and Library: {levels: 3, source: "estimated: 155,000 sq ft / 5,300 m2 footprint = 2.7"}
+  # pts replaces the OpenStreetMap outline, which lies 2 to 3.5 m north and west of the roof the 2018 lidar
+  # measured (returns more than 6 m above the ground, 0.5 m cells, about +/- 0.5 m). The east wing (x 40 to 55)
+  # is lower (8.7 to 11.6 m) and a centre block higher (17.6 m); the model uses one height.
+  Student Union and Library: {levels: 3, source: "seen: open ground floor plus two upper floors on the north side (Street View Jul 2011); 155,000 sq ft / 5,300 m2 footprint = 2.7",
+    color: [0.74, 0.72, 0.68],
+    pts: [[-49.5, -31], [55, -31], [55, 9], [40, 9], [40, 18.7], [-49.5, 18.7], [-49.5, -31]]}
   Nils K. Nelson Bioscience Innovation Building: {levels: 3, extra_height_m: 4, color: [0.78, 0.8, 0.82],
     source: "stated: 3 storeys + mechanical penthouse, silver aluminium composite panels (Structurepoint, Design & Build with Metal)"}
   Classroom Office Building: {levels: 3, source: "stated: three-story, 100,000 sq ft (Purdue News 1998)"}
@@ -45,10 +56,89 @@ building_info:
 extra_paths:
   - name: Calumet Hall courtyard walk
     source: "PNW illustrated map shows walks from the north drive into the courtyard; position estimated"
-    pts: [[-105, -259], [-105, -270], [-105, -288]]
+    pts: [[-105, -260.4], [-105, -270], [-105, -288]]
 
-# Ground patches drawn over the 2023 photo where the campus has changed since. Visual only.
+# Walkway lines put where the walkways are. OpenStreetMap's lines are hand-drawn and lie up to a few metres
+# off; a line in the wrong place puts the walkway, its curb ramps and the route in the wrong place. Jih, 4 Dec,
+# with Google's satellite picture: "these are paths and are connected ... the tree is covering the paths but
+# they are straight". Positions: 2023 IndianaMap aerial at 15 cm, +/- 0.3 m. What they are: seen in Street
+# View (Jul 2011, worlds_src/street_view/roads_check_2026-12-04.yaml). The graph keeps its nodes and edges.
+path_corrections:
+  - name: walk from the Student Union's south-west corner to the service drive
+    between: [[-51.3, -36.5], [-69.6, -5.3]]
+    via: [[-51.9, -34.2], [-66.5, -9.4]]
+    source: >-
+      a straight concrete walk one panel wide from the building's corner to the asphalt at the south-west
+      corner of the loading-dock court (Street View rc-16, rc-17). Line: fitted to the bright strip on the 2023
+      aerial at 15 cm, read across it every metre (it lies partly under bare trees), +/- 0.4 m. OpenStreetMap
+      ran it 3 to 4 m further west, across the lawn to the middle of the drive.
+  - name: where Peregrine Path reaches the sidewalk north of Calumet Hall
+    move: [-61.5, -259]
+    to: [-67.6, -260.4]
+    source: >-
+      2023 aerial: the path (4.7 m wide, x -70 to -65.3) runs straight south to the sidewalk and ends in a curb
+      ramp with a red warning strip; the sidewalk is 1.6 m wide, centre y = -260.4, right behind the kerb
+      (Street View rc-14). OpenStreetMap had the corner 6 m east on the lawn and the sidewalk 1.3 m north.
+  - name: west end of that sidewalk
+    move: [-128.2, -259.3]
+    to: [-128.2, -260.4]
+    source: "2023 aerial: sidewalk centre y = -260.4"
+
+# Ground patches where the campus has changed since the 2023 photo, or where the photo is unclear. Asphalt ones
+# also lower the ground to road level. With the clear ground picture (the default) they are painted into it;
+# with `--ground-look photo` they are drawn over the photo unless `visual: false`. `picture: false`: levels only.
+# Materials: grass and concrete are raised ground; asphalt and concrete_at_road_level are car surface.
 site_patches:
+  # The service drive west of the Student Union, as Jih drew it on 4 Dec ("its like, straight but there is an
+  # extra bit of concrete so just for the wall. and its a square ... a lot of these constructions are
+  # straight"): one straight strip of asphalt with the yellow walking lane down its west side, and a
+  # rectangular pad between the lane and the wall. "that is pure asphalt since there is a transition between
+  # peregrine path walkable to asphalt car drivable": the concrete walk from the north turns into this asphalt
+  # at y = 23.4, and back into a concrete walk at y = -31. Read off the 2023 aerial at 15 cm (+/- 0.3 m):
+  #   wall x = -76.7, from y = -13.2 to 8.3 | pad x -76.55 to -74.4 | lane x -74.3 to -72.2 | asphalt to the
+  #   east kerb at x = -68.3 | the drive is a dead end at y = 23.4.
+  # The five patches below replace the traced outline between x = -79 and the drive's east kerb
+  # (tools/campus_roads.py left wobbles under the wall's shadow and took the lane's paint for concrete).
+  - name: ground beside the service drive, back to lawn level before the drive and the pad are laid on it
+    material: grass
+    picture: false     # levels only: the photo decides how the lawn looks
+    source: "2023 IndianaMap aerial (route_ortho_2023_15cm.jpg): lawn west of the lane north of the pad and south of it; Jih's Street View frame shows the lawn at the pad's north edge"
+    pts: [[-79, -38], [-68.3, -38], [-68.3, 24.5], [-79, 24.5], [-79, -38]]
+  - name: lawn east of the drive, south of the loading dock, back to lawn level up to the kerb
+    material: grass
+    picture: false
+    source: "2023 IndianaMap aerial (route_ortho_2023_15cm.jpg): the east kerb is one straight line at x = -68.3 from the dock down to the bend at y = -21.6; full kerb here (Street View Jul 2011)"
+    pts: [[-68.3, -38], [-66, -38], [-66, -10.3], [-68.3, -10.3], [-68.3, -38]]
+  - name: drive west of the Student Union
+    material: asphalt
+    source: "2023 IndianaMap aerial (route_ortho_2023_15cm.jpg), +/- 0.3 m; straight, as Jih drew it; asphalt: Jih, 4 Dec"
+    visual: false      # the photo shows it as it is; only the level is corrected
+    walked_on: true    # the walkway line runs down the marked lane ON this asphalt: it stays at road level
+    pts: [[-74.4, -18.5], [-68.3, -18.5], [-68.3, 23.4], [-74.4, 23.4], [-74.4, -18.5]]
+  - name: where the diagonal drive leaves the service drive
+    material: asphalt
+    source: >-
+      2023 IndianaMap aerial (route_ortho_2023_15cm.jpg), +/- 0.3 m: the asphalt side of the two light kerb
+      strips, drawn as straight lines; the lane ends and the concrete walk begins at y = -31. West of x = -79
+      the traced outline carries on.
+    visual: false
+    walked_on: true
+    pts: [[-74.4, -18.2], [-79, -25.3], [-79, -37.3], [-74.4, -31.9], [-74.4, -31.0], [-72.2, -31.0], [-72.2, -28.9],
+          [-68.3, -21.6], [-68.3, -18.5], [-74.4, -18.5], [-74.4, -18.2]]
+  - name: pad between the walking lane and the wall
+    material: concrete_at_road_level
+    source: >-
+      Jih, 4 Dec: "an extra bit of concrete so just for the wall. and its a square". Extent: 2023 aerial,
+      +/- 0.3 m. Flush with the drive: no edge between the pad and the lane in Jih's Street View frame
+      (Jul 2011) or on the aerial. Whether there is a lip today: not known.
+    pts: [[-76.55, -13.3], [-74.4, -13.3], [-74.4, 8.3], [-76.55, 8.3], [-76.55, -13.3]]
+  # The bell tower's round pad. The tower's own shadows lie across it on the photo, so the clear ground picture
+  # (tools/campus_paint.py) cannot find its south edge. Same level as the lawn round it: no level changes.
+  - name: bell tower pad
+    material: concrete
+    source: "2023 IndianaMap aerial (route_ortho_2023_15cm.jpg): round, about 8.4 m across, centred at [-83.9, -64.6], +/- 0.5 m"
+    visual: false      # the photo shows it; drawn only in the clear ground picture
+    pts: [[-79.7, -64.6], [-80.0, -63.0], [-80.9, -61.6], [-82.3, -60.7], [-83.9, -60.4], [-85.5, -60.7], [-86.9, -61.6], [-87.8, -63.0], [-88.1, -64.6], [-87.8, -66.2], [-86.9, -67.6], [-85.5, -68.5], [-83.9, -68.8], [-82.3, -68.5], [-80.9, -67.6], [-80.0, -66.2], [-79.7, -64.6]]
   - name: Calumet Hall site (was a parking lot in 2023)
     source: "PNW illustrated map: lawns west and south of the building, drive along the north side; estimated"
     material: grass
@@ -63,10 +153,27 @@ site_patches:
     # starts at the south edge of the drive (y = -268): the walk crosses the drive at road level, with ramps
     pts: [[-106.25, -279], [-103.75, -279], [-103.75, -268], [-106.25, -268], [-106.25, -279]]
 
+# Painted lines the model draws itself (in the ground picture; no height).
+markings:
+  - kind: ladder_lane
+    name: yellow walking lane on the service drive west of the Student Union
+    from: [-73.25, 23.3]
+    to: [-73.25, -30.7]
+    width_m: 2.1
+    rung_spacing_m: 1.53
+    source: >-
+      Jih, 4 Dec: "a yellow square to indicate human path", on the asphalt. Two long yellow lines with cross
+      lines: seen (Street View Jul 2011). Position, length, width and the spacing of the cross lines: 2023
+      aerial at 15 cm, +/- 0.2 m (spacing from about 16 cross lines in 24 m).
+
 # Ground levels: car surfaces at the bottom, everything else one curb higher, ramps where walkways meet them.
 # The world is two flat levels (see tools/campus_ground.py for why), so one curb height is used everywhere.
 ground:
   car_surface_mask: car_surface_2018.png     # worlds_src/indiana/, made by tools/campus_lidar.py
+  # Along the route the 2018 grid is replaced by outlines traced from the 15 cm photo of 2023: the grid was up
+  # to 1.5 m off the real edge of the asphalt there, and a staircase on every diagonal. Jih, 4 Dec: "your roads
+  # are wrong ... diagonals are diagonals". Made by tools/campus_roads.py; edges +/- 0.3 m in the sun.
+  car_outline: car_outline_2023_route.json
   trees: pnw_hammond_trees.json              # worlds_src/, made by tools/campus_lidar.py
   curb_height_m: 0.15
   curb_height_source: >-
@@ -111,7 +218,9 @@ ground:
 
 # Delivery endpoints. door = where the cart stops (estimated until surveyed); it is snapped to the walkway graph.
 endpoints:
-  SULB: {building: Student Union and Library}
+  # door C-2: a double door at the west end of the covered walkway on the north side, in its back wall
+  # (Street View Jul 2011). Position estimated from the walkway's west end, not measured.
+  SULB: {building: Student Union and Library, door: [-46.0, 12.2]}
   Calumet Hall: {building: Calumet Hall, door: [-105, -288]}
 
 defaults:

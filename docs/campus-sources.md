@@ -1,7 +1,7 @@
 # Campus replica: sources and what each one gives
 
 The Gazebo campus (`tools/gen_campus.py`) is built only from sources we are allowed to use in a public
-Apache-2.0 repo. Every number in `worlds_src/` names its source. Updated 2026-12-02.
+Apache-2.0 repo. Every number in `worlds_src/` names its source. Updated 2026-12-03.
 
 ## Used
 
@@ -13,12 +13,14 @@ Apache-2.0 repo. Every number in `worlds_src/` names its source. Updated 2026-12
 | USGS 3DEP lidar point cloud, project `IN_Statewide_Opt2_B1_2017` (Lake County flown 2018, ~2 points/m², public Entwine tiles on `usgs-lidar-public.s3.amazonaws.com`) | (1) which ground is asphalt that cars drive on: asphalt returns a weak laser echo; (2) every tree: position, height, crown width; (3) measured height steps between car surfaces, lawns and walkways | public domain (USGS) | `worlds_src/indiana/lidar/*.laz` (12 tiles, 4 MB) → `tools/campus_lidar.py` → `car_surface_2018.png`, `pnw_hammond_trees.json`, `lidar_measurements.json` |
 | The same lidar, roofs | roof height of 10 buildings and a check of their outlines (`tools/campus_accuracy.py`) | public domain (USGS) | `worlds_src/indiana/building_heights_2018.json`, `docs/campus-accuracy.md` |
 | US Access Board ADA guide ch. 4; INDOT Design Memo 16-12 and Standard Drawing E 604-SWCR; PennDOT pedestrian pocket guide | curb ramp slope 1:12 (8.33 %) maximum, 6 in design curb, 24 in detectable warning strip across the ramp | public rules | `ground:` in `pnw_hammond_extra.yaml` |
-| Google Street View, looked at only (2026-12-02; rules in the `street-view-survey` skill) | our own notes on curbs, ramps and warning strips at six places. Inside campus the imagery is from Jul 2011 (no Nils K. Nelson building, no Calumet Hall); Woodmar Ave and 173rd St are from 2024. No curb heights: Google Maps has none | our words only; no image or geometry kept | `worlds_src/pnw_hammond_street_survey.yaml` |
+| Google Street View, looked at only (2026-12-02 and 2026-12-03; rules in the `street-view-survey` skill) | what is there, how many and what kind: covered walkways under upper floors, rows of columns and piers, a courtyard, doors, fixed furniture, where walkways meet asphalt. Counts and kinds only: no length is read off a picture. Inside campus the imagery is from Jul 2011 and covers the walkways (no Nils K. Nelson building, no Calumet Hall); Woodmar Ave and 173rd St are from 2024 | our words only; no image or geometry kept | `worlds_src/street_view/*.yaml` (five areas, incomplete: the browser dropped out), `worlds_src/pnw_hammond_street_survey.yaml` |
+| The same lidar, outlines (2026-12-03) | outline of Gyte, its annex and its courtyard, and of the Student Union, from returns more than 4 to 6 m above the ground, about ± 0.5 m. Replaces the OpenStreetMap outline of the Student Union (2 to 3.5 m off) and our photo trace of Gyte (south wall 2 to 3.5 m off) | public domain (USGS) | `pnw_hammond_extra.yaml`, `pnw_hammond_building_details.yaml` |
+| Jih's own videos, 2 Dec 2026 | which furniture stands under the roofs today (round tables, slab benches, picnic tables) | ours; not committed (people walk through them) | `docs/survey/video-notes-2026-12-02.md` |
 | AASHTO curb types (via TxDOT), ADA 303 and PROWAG R302 | vertical curb = 6 in or more, mountable = less; lips over 1/2 in must be ramped; 48 in clear width | public rules | `ground.standards` in `pnw_hammond_extra.yaml` |
 | PNW illustrated campus map (maps.pnw.edu, Concept3D) | Calumet Hall's position and U-shape (not in OSM or the 2023 photo) | © PNW; used to measure, not copied | footprint in `pnw_hammond_extra.yaml` |
 | PNW news and facilities pages, Purdue capital projects page | Calumet Hall: 3 floors, 42,000 sq ft, NE corner of 173rd and Woodmar | facts | `pnw_hammond_extra.yaml` |
 | Wikipedia, Purdue News (1988, 1998), Structurepoint, Design & Build with Metal | floors and floor areas of SULB, CLO, Anderson, Powers, Lawshe, Potter, Nelson | facts | `building_info` in `pnw_hammond_extra.yaml` |
-| Our own tracing of the 2023 photo | Gyte Science Building and Gyte Annex (missing from OSM) | ours | `pnw_hammond_extra.yaml` |
+| Our own tracing of the 2023 photo | the asphalt drive west of the Student Union (15 cm pixels). Until 2026-12-03 also Gyte and its annex, now from lidar | ours | `site_patches` in `pnw_hammond_extra.yaml` |
 
 ## Checked, not used (and why)
 
@@ -47,6 +49,23 @@ What the lidar measured on this campus (`worlds_src/indiana/lidar_measurements.j
 Curb ramps are not surveyed. The generator puts one 1:12 ramp (1.8 m long, with a warning strip) at each of the
 104 places where a walkway centreline goes from the raised level to a car surface. A walkway that only runs
 along a curb stays raised; a walkway island shorter than two ramps is cut through at road level.
+
+## Where the car surfaces end (2026-12-04)
+
+Along the route (x -150 to -30, y -335 to +35) the car surfaces are outlines traced from the 2023 IndianaMap
+photo at 15 cm (`tools/campus_roads.py` -> `worlds_src/indiana/car_outline_2023_route.json`), edges +/- 0.5 m in
+the sun; under shadow and parked cars the 2018 lidar grid is kept (+/- 1.5 m). Elsewhere: the 2018 grid.
+Google Street View was looked at for what the strips are (`worlds_src/street_view/roads_check_2026-12-04.yaml`);
+on the campus paths it is from July 2011 and shows the layout from before the path was rebuilt, so it gives no
+positions. Report: `docs/reports/2026-12-04-straight-roads/`.
+
+## How the ground looks (2026-12-04)
+
+The ground picture is the 2023 aerial repainted by `tools/campus_paint.py`: dark where the model's ground is at
+road level, light where the photo shows concrete (on campus) or the model says paving (floors under roofs,
+ramps, concrete site patches), green elsewhere. It adds no source: every pixel comes from the photo, the
+car-surface grid, OpenStreetMap walkway lines or `pnw_hammond_extra.yaml`. `--ground-look photo` gives the
+photo itself. Report: `docs/reports/2026-12-04-clear-ground/`.
 
 ## Still estimated (replace with the route survey, RG-R1)
 

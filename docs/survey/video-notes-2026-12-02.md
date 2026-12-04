@@ -8,7 +8,10 @@ Gyte building and SULB. **The videos are not in this repo and will not be:** peo
 shape and from typical products, and is marked as one. The survey of Friday 4 December replaces them
 (`route_survey_rows.csv`, the rows with stop "V").
 
-Which building each video shows is not confirmed. They are described by what is in them.
+Which building each video shows was not known when this was written. **Update, 3 December:** matched to
+Street View of July 2011 (`worlds_src/street_view/`): video 1 starts on Gyte's open floor under its south wing
+(round tiled columns); videos 2 and 3 are the Student Union's covered walkway on its north side (brick piers).
+Both are now in the campus model (`worlds_src/pnw_hammond_building_details.yaml`), with estimated sizes.
 
 ## Video 1 (16.5 s): from under a building, along a lit walkway, to a junction
 

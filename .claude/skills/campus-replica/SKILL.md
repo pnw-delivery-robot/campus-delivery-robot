@@ -29,6 +29,20 @@ ground model from them. Sources and their licences: `docs/campus-sources.md`. Ke
 5. `python tests/campus_route_drive.py --torque 2.26 --grip 0.5` still reaches Calumet Hall.
 6. Log entry + `docs/campus-sources.md`.
 
+## Buildings that are not solid blocks
+
+- `worlds_src/pnw_hammond_building_details.yaml` + `tools/campus_buildings.py`: open ground floors under upper
+  storeys (`open_ground_floor`, with a clear height), `courtyards`, `columns` (a `row`, a `grid` or a list),
+  `canopies` and `furniture` at a known place. A building not listed there stays one solid block.
+- Cut-outs must run along x or y (the campus is on a north-south grid). Every entry needs a `source`.
+- Where numbers come from: outlines and roof edges from the lidar (`worlds_src/indiana/lidar`, load with
+  `campus_lidar.load_points()`; roofs lean in the aerial photo, lidar points do not); what is there and how many
+  from Street View (`street-view-survey` skill: counts and kinds, never lengths); the rest is `estimated` until
+  the tape survey. Write down what was seen and not built under `seen_not_built`.
+- After a change: `python tests/campus_buildings_check.py` (no simulator), `colcon build`, pictures with
+  `python tools/campus_snapshot.py --views-json <file>`, then `python tests/campus_covered_walkway_test.py`.
+- `python tools/gen_campus.py --no-details` builds the campus of solid blocks, for comparison.
+
 ## Ground levels, curb ramps and trees
 
 - `tools/campus_lidar.py` reads the committed lidar tiles (`worlds_src/indiana/lidar/*.laz`, USGS, public domain)
@@ -42,6 +56,19 @@ ground model from them. Sources and their licences: `docs/campus-sources.md`. Ke
 - The survey is from 2018. Where the campus changed, add a `site_patches` entry (grass/concrete = raised,
   asphalt = car surface); the 2023 photo check in `campus_lidar.py` catches rebuilt asphalt on its own.
 - A ramp in the wrong place is a walkway line crossing the mask edge: fix the walkway or the patch, not the ramp.
+- `tools/campus_roads.py` traces the car surfaces along the route from the 15 cm photo and writes
+  `worlds_src/indiana/car_outline_2023_route.json` (straight-edged outlines; the 2018 grid still decides which
+  areas are car surfaces at all). Run it with `--look <dir>` and look at the pictures before committing. A car
+  surface it gets wrong is fixed with a site patch, not by editing the JSON.
+- The ground's edge is not on the 0.5 m grid any more: `Ground.raised` is a smoothed share per cell, and the
+  collision mesh, the visual mesh and the picture are all cut where it crosses one half. `levels.npz` carries
+  it as `raised`; anything that needs to know where a curb face stands reads that, not the edge of a cell.
+- `tools/campus_paint.py` paints the ground picture: car surfaces dark (from the same grid as the heights),
+  walkways light (from the photo, on campus only), the rest green. Looks only. `--ground-look photo` gives the
+  untouched photo. After changing it, the walkways, the site patches or the car-surface grid, rebuild, run
+  `python tests/campus_ground_look_check.py` and look at pictures (`tools/campus_snapshot.py --views-json
+  docs/reports/2026-12-04-clear-ground/views.json`). Green under the route in that check means the walkway
+  line is off the real concrete: move the line, do not widen the paint.
 - Check a change with `python tests/campus_route_drive.py --torque 2.26 --grip 0.5 --trace out.json`
   (`--start-at 320` jumps to the last crossing) and look at `campus_curb_ramp.png`.
 - More lidar: the Entwine tiles are at `usgs-lidar-public.s3.amazonaws.com/IN_Statewide_Opt2_B1_2017/`

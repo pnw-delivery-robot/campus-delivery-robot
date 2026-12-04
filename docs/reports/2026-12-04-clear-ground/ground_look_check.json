@@ -1,0 +1,62 @@
+{
+ "simulation_only": true,
+ "road_level": {
+  "route picture (15 cm)": {
+   "samples": 1537,
+   "share": {
+    "dark": 0.98,
+    "light": 0.02
+   },
+   "dark_needed": 0.93,
+   "pass": true
+  },
+  "campus picture (50 cm)": {
+   "samples": 20000,
+   "share": {
+    "dark": 0.885,
+    "light": 0.115
+   },
+   "dark_needed": 0.8,
+   "pass": true
+  }
+ },
+ "route_on_raised_ground": {
+  "samples": 613,
+  "light_share": 0.856,
+  "light_needed": 0.8,
+  "pass": true,
+  "not_on_painted_walkway_m": 43.0,
+  "where": [
+   {
+    "from": [
+     -65.7,
+     -251.3
+    ],
+    "to": [
+     -62.2,
+     -257.6
+    ],
+    "length_m": 7.5
+   },
+   {
+    "from": [
+     -70.5,
+     -259.0
+    ],
+    "to": [
+     -105.0,
+     -259.7
+    ],
+    "length_m": 35.5
+   }
+  ],
+  "meaning": "here the route's line runs along the edge of, or beside, the concrete seen on the aerial photo"
+ },
+ "lawn": {
+  "samples": 1360,
+  "green_share": 1.0,
+  "green_needed": 0.95,
+  "pass": true
+ },
+ "all_pass": true
+}

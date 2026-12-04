@@ -58,8 +58,32 @@ def find_curbs(lv, near=(-70.0, -150.0)):
                     if best is None or d < best[0]:
                         best = (d, x, y)
         if best:   # (x, y) is on the curb line (within one cell); start 1.5 m back on the road
-            out[name] = {"start": [best[1] - dx * 1.5, best[2] - dy * 1.5], "dir": [dx, dy], "curb_at_m": 1.5}
+            start = [best[1] - dx * 1.5, best[2] - dy * 1.5]
+            out[name] = {"start": start, "dir": [dx, dy], "curb_at_m": curb_distance(lv, start, (dx, dy), 1.5)}
     return out
+
+
+def curb_distance(lv, start, direction, guess):
+    """Metres from `start` along `direction` to the curb face, for the first of the cart's wheels to reach it.
+    The face stands where the smoothed `raised` field crosses one half between cell centres (the ground meshes
+    are cut there), which need not be on a cell edge since the outlines come from the aerial photo."""
+    if "raised" not in lv.files:
+        return guess
+    f, x0, y1, res = lv["raised"].astype(np.float32), float(lv["x0"]), float(lv["y1"]), float(lv["res"])
+
+    def at(x, y):                                              # bilinear between cell centres
+        u, v = (x - x0) / res - 0.5, (y1 - y) / res - 0.5
+        c, r = int(math.floor(u)), int(math.floor(v))
+        a, b = u - c, v - r
+        return float((1 - b) * ((1 - a) * f[r, c] + a * f[r, c + 1]) + b * ((1 - a) * f[r + 1, c] + a * f[r + 1, c + 1]))
+    (sx, sy), (dx, dy) = start, direction
+    first = None
+    for lat in (-0.3, 0.0, 0.3):                               # across the cart's track
+        for d in np.arange(0.0, 3.5, 0.01):
+            if at(sx - dy * lat + dx * d, sy + dx * lat + dy * d) >= 0.5:
+                first = d if first is None else min(first, d)
+                break
+    return guess if first is None else round(float(first), 3)
 
 
 def main() -> None:
@@ -142,6 +166,7 @@ def main() -> None:
             ok = (adv < c["curb_at_m"] - pp["wheel"]["radius"] + 0.03 and st["z"] < 0.08) if c["expect"] == "stopped" else \
                  (adv > c["curb_at_m"] + 1.8 and st["z"] > 0.13)
             results.append({"case": c["name"], "expect": c["expect"], "start": [round(sx, 1), round(sy, 1)],
+                            "curb_at_m": round(c["curb_at_m"], 2),
                             "advance_m": round(adv, 2), "body_height_m": round(st["z"], 3), "pass": bool(ok)})
     finally:
         pub.publish(Twist())

@@ -6,7 +6,9 @@ description: Walk the PNW Hammond campus in Google Maps / Street View (or any st
 # Street-view survey of the campus
 
 Purpose: turn "the generator guessed a ramp here" into "someone looked: there is / is not one".
-Output: rows in `worlds_src/pnw_hammond_street_survey.yaml`. Nothing else leaves the browser.
+Output: rows in `worlds_src/pnw_hammond_street_survey.yaml` (curbs and ramps) or a file per area in
+`worlds_src/street_view/` (buildings: covered walkways, columns, courtyards, doors, fixed furniture; the brief
+used on 2026-12-03 is in `docs/reports/2026-12-03-campus-buildings/survey-brief.md`). Nothing else leaves the browser.
 
 ## Rule set A: what Google imagery may be used for
 
@@ -31,6 +33,10 @@ Output: rows in `worlds_src/pnw_hammond_street_survey.yaml`. Nothing else leaves
 3. Go to a place by URL, not by dragging: `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=<lat>,<lon>&heading=<deg>&pitch=<deg>&fov=<deg>`.
    Campus frame to lat/lon: `lat = 41.5843428125 + y/110574`, `lon = -87.47409410624999 + x/83261.6`
    (x east, y north, metres; `worlds_src/indiana/meta.json`).
+   Inside the campus the July 2011 imagery covers most walkways, also under building overhangs (a first look
+   on 2026-12-02 wrongly concluded it did not). In a background tab the panorama stays blank until a
+   screenshot is taken: navigate, wait 2 s, a small throwaway screenshot, wait 4 to 7 s, the real screenshot.
+   `fov=30` zooms in for counting. More than two or three tabs at once made the browser on the Mac drop out.
 4. Street View only exists where a camera went. If the URL lands on the map instead of a panorama, or the
    panorama is more than ~25 m from the target, record `coverage: none` for that target and move on. Do not
    substitute a guess.

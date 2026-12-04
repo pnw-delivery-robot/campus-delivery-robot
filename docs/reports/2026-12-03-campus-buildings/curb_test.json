@@ -1,0 +1,76 @@
+{
+ "note": "simulation only",
+ "torque_nm": 4.59,
+ "grip": 0.9,
+ "speed_mps": 0.6,
+ "curb_height_m": 0.15,
+ "cases": [
+  {
+   "case": "curb facing north",
+   "expect": "stopped",
+   "start": [
+    -58.0,
+    -128.5
+   ],
+   "advance_m": 1.4,
+   "body_height_m": 0.0,
+   "pass": true
+  },
+  {
+   "case": "curb facing east",
+   "expect": "stopped",
+   "start": [
+    -121.5,
+    -173.0
+   ],
+   "advance_m": 1.4,
+   "body_height_m": -0.0,
+   "pass": true
+  },
+  {
+   "case": "curb facing south",
+   "expect": "stopped",
+   "start": [
+    -131.0,
+    -123.5
+   ],
+   "advance_m": 1.4,
+   "body_height_m": 0.0,
+   "pass": true
+  },
+  {
+   "case": "curb facing west",
+   "expect": "stopped",
+   "start": [
+    -59.5,
+    -147.0
+   ],
+   "advance_m": 1.4,
+   "body_height_m": -0.0,
+   "pass": true
+  },
+  {
+   "case": "ramp 1 at (-105, -262)",
+   "expect": "climbed",
+   "start": [
+    -105.0,
+    -263.5
+   ],
+   "advance_m": 5.92,
+   "body_height_m": 0.15,
+   "pass": true
+  },
+  {
+   "case": "ramp 2 at (-105, -268)",
+   "expect": "climbed",
+   "start": [
+    -105.0,
+    -266.5
+   ],
+   "advance_m": 5.89,
+   "body_height_m": 0.15,
+   "pass": true
+  }
+ ],
+ "all_pass": true
+}

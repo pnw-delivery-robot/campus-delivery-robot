@@ -46,6 +46,8 @@ jobs:
       - run: python tools/gen_model.py --sensors --out /tmp/model && python tools/gen_world.py --out /tmp/world.sdf
       - name: Campus world and route graph generate
         run: python tools/gen_campus.py --world /tmp/campus.sdf --graph /tmp/g.geojson --no-map --pedestrians 12 --clutter 60
+      - name: Building details hold together (covered walkways, columns, courtyards, placed furniture)
+        run: python tests/campus_buildings_check.py
       - name: Bought parts fit the tray, cables within limits
         run: python tools/placement_eval.py > /dev/null && python tools/power_budget.py
       - name: Perception logic tests
@@ -98,12 +100,15 @@ jobs:
       - name: Quitting the keyboard teleop ends with a stop
         shell: bash -el {0}
         run: source install/setup.bash && python tests/teleop_quit_check.py | tee teleop_quit.json
+      - name: Campus ground reads as road, walkway and lawn
+        shell: bash -el {0}
+        run: source install/setup.bash && python tests/campus_ground_look_check.py --out ground_look.json
       - name: Campus curbs stop the cart, curb ramps let it up
         shell: bash -el {0}
         run: source install/setup.bash && python tests/campus_curb_test.py --out curbs.json
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: sim-logs, path: "drive.json\ndrive_30mm.json\ncurbs.json\nbrake.json\nmux.json\n/tmp/ros_smoke/" }
+        with: { name: sim-logs, path: "drive.json\ndrive_30mm.json\ncurbs.json\nground_look.json\nbrake.json\nmux.json\n/tmp/ros_smoke/" }
 
   cad:
     runs-on: ubuntu-latest
