@@ -31,12 +31,14 @@ foreach(v ${CAMPUS_VARIANTS})
             --levels-out ${CAMPUS_DATA}/levels.npz
     DEPENDS ${REPO_ROOT}/tools/gen_campus.py ${REPO_ROOT}/tools/campus_ground.py
             ${REPO_ROOT}/tools/campus_buildings.py ${REPO_ROOT}/tools/campus_furniture.py
+            ${REPO_ROOT}/tools/campus_paint.py
             ${REPO_ROOT}/worlds_src/pnw_hammond_building_details.yaml
             ${REPO_ROOT}/worlds_src/pnw_hammond_osm.json ${REPO_ROOT}/worlds_src/pnw_hammond_trees.json
             ${REPO_ROOT}/worlds_src/indiana/car_surface_2018.png
             ${REPO_ROOT}/worlds_src/indiana/building_heights_2018.json
             ${REPO_ROOT}/worlds_src/pnw_hammond_extra.yaml ${REPO_ROOT}/worlds_src/indiana/meta.json
             ${REPO_ROOT}/worlds_src/indiana/campus_ortho_2023.jpg
+            ${REPO_ROOT}/worlds_src/indiana/route_ortho_2023_15cm.jpg
     COMMENT "Generating campus world ${wname}")
   list(APPEND CAMPUS_OUTPUTS ${out})
 endforeach()

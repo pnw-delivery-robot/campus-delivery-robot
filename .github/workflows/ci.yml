@@ -100,12 +100,15 @@ jobs:
       - name: Quitting the keyboard teleop ends with a stop
         shell: bash -el {0}
         run: source install/setup.bash && python tests/teleop_quit_check.py | tee teleop_quit.json
+      - name: Campus ground reads as road, walkway and lawn
+        shell: bash -el {0}
+        run: source install/setup.bash && python tests/campus_ground_look_check.py --out ground_look.json
       - name: Campus curbs stop the cart, curb ramps let it up
         shell: bash -el {0}
         run: source install/setup.bash && python tests/campus_curb_test.py --out curbs.json
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: sim-logs, path: "drive.json\ndrive_30mm.json\ncurbs.json\nbrake.json\nmux.json\n/tmp/ros_smoke/" }
+        with: { name: sim-logs, path: "drive.json\ndrive_30mm.json\ncurbs.json\nground_look.json\nbrake.json\nmux.json\n/tmp/ros_smoke/" }
 
   cad:
     runs-on: ubuntu-latest

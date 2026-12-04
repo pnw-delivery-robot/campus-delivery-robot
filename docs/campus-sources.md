@@ -50,6 +50,14 @@ Curb ramps are not surveyed. The generator puts one 1:12 ramp (1.8 m long, with 
 104 places where a walkway centreline goes from the raised level to a car surface. A walkway that only runs
 along a curb stays raised; a walkway island shorter than two ramps is cut through at road level.
 
+## How the ground looks (2026-12-04)
+
+The ground picture is the 2023 aerial repainted by `tools/campus_paint.py`: dark where the model's ground is at
+road level, light where the photo shows concrete (on campus) or the model says paving (floors under roofs,
+ramps, concrete site patches), green elsewhere. It adds no source: every pixel comes from the photo, the
+car-surface grid, OpenStreetMap walkway lines or `pnw_hammond_extra.yaml`. `--ground-look photo` gives the
+photo itself. Report: `docs/reports/2026-12-04-clear-ground/`.
+
 ## Still estimated (replace with the route survey, RG-R1)
 
 - Calumet Hall footprint (±5 m), its door, and the courtyard walk.

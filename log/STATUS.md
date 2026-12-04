@@ -1,6 +1,6 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-02 (order list, survey plan) by Claude, with Jih._
+_Rewritten to be true right now. Last update: 2026-12-04 (campus ground repainted so road, walkway and lawn can be told apart) by Claude, with Jih._
 
 ## Per deliverable
 
@@ -11,7 +11,7 @@ _Rewritten to be true right now. Last update: 2026-12-02 (order list, survey pla
 | Manual driving | working in simulation: gamepad over keyboard over autonomy through one mux and the safety monitor; no real gamepad tried |
 | Rocker-bogie differential in sim | verified (spike 2026-12-01); retired by D-013 |
 | Sensors in sim | in progress: IMU, LiDAR (230° arc), a proposed forward 3D LiDAR (ideal model of the Unitree L2), colour camera, 2 × VL53L1X (two zones each), GPS fix (ideal RTK, nothing uses it yet) and two headlights work; LiDAR/ToF/OAK-D size from datasheets; depth, IMU noise not yet |
-| Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + public lidar: car surfaces at road level, lawns and walkways 0.15 m higher, 102 generated curb ramps, 1,110 real trees, 12 walking people, day/dusk/night; plain facades, Calumet Hall traced ±5 m, ramps and curbs not surveyed; since 3 Dec the Student Union's covered walkway (8 piers, benches, tables) and Gyte's open floor on 17 columns and its courtyard are built, from 2011 Street View counts and lidar outlines with estimated sizes (`docs/reports/2026-12-03-campus-buildings/`); also the walls, the loading dock and the bell tower on Peregrine Path (the route's own walk), the covered walk south of the Student Union and a stair at Gyte; 14 buildings are still solid blocks, though all but the Nils K. Nelson building and Calumet Hall have been looked at and written down |
+| Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + public lidar: car surfaces at road level, lawns and walkways 0.15 m higher, 102 generated curb ramps, 1,110 real trees, 12 walking people, day/dusk/night; plain facades, Calumet Hall traced ±5 m, ramps and curbs not surveyed; since 3 Dec the Student Union's covered walkway (8 piers, benches, tables) and Gyte's open floor on 17 columns and its courtyard are built, from 2011 Street View counts and lidar outlines with estimated sizes (`docs/reports/2026-12-03-campus-buildings/`); also the walls, the loading dock and the bell tower on Peregrine Path (the route's own walk), the covered walk south of the Student Union and a stair at Gyte; 14 buildings are still solid blocks (Jih, 4 Dec: a correct outside shell is enough), though all but the Nils K. Nelson building and Calumet Hall have been looked at and written down; since 4 Dec the ground picture is repainted, car surfaces dark, walkways light, lawns green, looks only (`docs/reports/2026-12-04-clear-ground/`), which showed the route running along the edge of the sidewalk for 43 m at Calumet Hall and a car park missing from the levels there |
 | ROS 2 launch + bridge | working |
 | CAD (build123d) | working, concept v2: open frame, bucket, mast, casters, parts on the deck; STEP, renders, sim meshes, automatic checks |
 | Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (279 nodes, 666 edges, SULB → Calumet Hall 364 m), unsurveyed |
@@ -44,6 +44,9 @@ _Rewritten to be true right now. Last update: 2026-12-02 (order list, survey pla
   campus route; position error 12.5 cm (target 10); ToF warns only 0.17–0.29 m ahead:
   `docs/reports/2026-12-02-perception-mvp/`
 
+- Campus ground reads as road, walkway and lawn, SIMULATION ONLY, looks only: road level dark in 98 % of samples on the
+  route picture, lawn 100 % green, route on painted walkway for 85.6 % of its raised length; ground meshes unchanged,
+  curbs 6/6: `docs/reports/2026-12-04-clear-ground/`
 - Campus ground levels, SIMULATION ONLY: curbs stop the cart from four directions and ramps let it up
   (6/6), SULB → Calumet Hall reached with three drive crossings (360 m, 407 s):
   `docs/reports/2026-12-02-campus-levels/`

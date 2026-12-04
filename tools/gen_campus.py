@@ -42,6 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import campus_ground as cg  # noqa: E402
 import campus_furniture  # noqa: E402
 import campus_buildings as cb  # noqa: E402
+import campus_paint  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "worlds_src"
@@ -122,9 +123,12 @@ def building_model(i, b, defaults, plan=None):
             f"<!-- {name}{' (approximate)' if b.get('approximate') else ''} --></model>")
 
 
-def write_ground_model(out: Path, ground, trees, solid_trees):
+def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roofs=(), walks=(), campus=(), paved=(),
+                       open_sky=(), campus_paths=(), patches=()):
     """The 2023 IndianaMap aerial photo (CC0) draped over the two ground levels and the curb ramps, the curb
-    faces, the warning strips on the ramps and the trees. Visual only; collisions are in the world file."""
+    faces, the warning strips on the ramps and the trees. Visual only; collisions are in the world file.
+    look "clear": the photo repainted so that grass, walkways and car surfaces can be told apart
+    (tools/campus_paint.py); "photo": the photo as it is."""
     meta = json.loads((SRC / "indiana" / "meta.json").read_text())
     lat0, lon0 = meta["lat0"], meta["lon0"]
     kx, ky = math.cos(math.radians(lat0)) * 111320, 110574
@@ -134,11 +138,19 @@ def write_ground_model(out: Path, ground, trees, solid_trees):
     tex = out / "pnw_ground" / "materials" / "textures"
     tex.mkdir(parents=True, exist_ok=True)
     import shutil
-    shutil.copyfile(SRC / "indiana" / meta["img"]["file"], tex / "aerial.jpg")
+    if look == "clear":
+        as_lists = lambda polys: [list(map(list, p)) for p in polys]  # noqa: E731
+        campus_paint.paint_all(tex, ground.car, as_lists(roofs), [[w, list(map(list, pts))] for w, pts in walks],
+                               as_lists(campus), as_lists(paved), as_lists(open_sky), as_lists(campus_paths),
+                               [[m, list(map(list, pts))] for m, pts in patches], campus_paint.ramp_outlines(ground.ramps))
+    else:
+        (tex / "painted.json").unlink(missing_ok=True)
+        shutil.copyfile(SRC / "indiana" / meta["img"]["file"], tex / "aerial.jpg")
     photos = [("ground.obj", extent(meta["img"]["ext"]), True)]
     hi = ""
     if "route_img" in meta:  # sharper strip along the SULB -> Calumet Hall route (0.15 m pixels)
-        shutil.copyfile(SRC / "indiana" / meta["route_img"]["file"], tex / "route.jpg")
+        if look != "clear":
+            shutil.copyfile(SRC / "indiana" / meta["route_img"]["file"], tex / "route.jpg")
         photos.append(("route.obj", extent(meta["route_img"]["ext"]), True))
         hi = textured("route_strip", "route.obj", "route.jpg", 0.006)
     cg.write_ground_meshes(ground, trees, out / "pnw_ground" / "meshes", photos)
@@ -367,6 +379,9 @@ def main() -> None:
     ap.add_argument("--truth-json", default=None, help="write clutter, building and pedestrian start positions here")
     ap.add_argument("--ground", choices=["photo", "drawn"], default="photo",
                     help="photo: 2023 IndianaMap aerial photo on the ground (CC0); drawn: grey strips from OSM")
+    ap.add_argument("--ground-look", choices=["clear", "photo"], default="clear",
+                    help="clear: the photo repainted, grass green, walkways light, car surfaces dark "
+                         "(tools/campus_paint.py); photo: the aerial photo as it is. Looks only: no height changes")
     ap.add_argument("--ground-model-out", default=None,
                     help="write the pnw_ground model (photo on the ground levels, curbs, trees) here; must be on "
                          "GZ_SIM_RESOURCE_PATH")
@@ -504,7 +519,14 @@ def main() -> None:
     for x, y, h, _, _ in solid_trees:      # known static obstacles for the perception evaluation
         CLUTTER_LOG.append({"kind": "tree", "x": x, "y": y, "radius": round(cg.tree_shape(h)[0], 2)})
     if photo and a.ground_model_out:
-        write_ground_model(Path(a.ground_model_out), ground, [t[:4] for t in trees], [t[:4] for t in solid_trees])
+        write_ground_model(Path(a.ground_model_out), ground, [t[:4] for t in trees], [t[:4] for t in solid_trees],
+                           a.ground_look, [b["pts"] for b in buildings] + [b["pts"] for b in osm["buildings"]],
+                           [(w, pts) for k, w, pts in walk_lines],
+                           campus=[b["pts"] for b in buildings] + list(osm.get("parking", [])),
+                           paved=[r["pts"] for p in plans.values() for r in p["roofed"]]
+                           + [c["pts"] for d in details["buildings"].values() for c in d.get("canopies") or []],
+                           open_sky=yards, campus_paths=[pts for k, w, pts in walk_lines if k != "sidewalk"],
+                           patches=[(sp.get("material", "grass"), sp["pts"]) for sp in extra.get("site_patches", [])])
     if a.levels_out:
         cg.save_levels(ground, Path(a.levels_out))
     for i, p in enumerate(paths if not photo else []):
@@ -515,6 +537,8 @@ def main() -> None:
     PATCH = {"grass": "0.30 0.33 0.23", "concrete": "0.72 0.71 0.68", "asphalt": "0.25 0.25 0.27"}
     for i, sp in enumerate(extra.get("site_patches", [])):
         if sp.get("visual") is False:            # the photo already shows it; the patch only corrects the levels
+            continue
+        if photo and a.ground_look == "clear":   # painted into the ground picture, in the same colours as the rest
             continue
         pk = sp["pts"][:-1] if sp["pts"][0] == sp["pts"][-1] else sp["pts"]
         cx = sum(p[0] for p in pk) / len(pk)

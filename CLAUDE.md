@@ -53,6 +53,9 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
 - After any change to the campus ground (`tools/campus_ground.py`, `tools/campus_lidar.py`, `worlds_src/`), run
   `python tests/campus_curb_test.py`: the raised ground is one collision mesh, and a bad mesh lets the cart
   drive under the lawn without any error.
+- After any change to how the campus ground looks (`tools/campus_paint.py`, walkway lines, site patches), rebuild
+  and run `python tests/campus_ground_look_check.py` (no simulator): road level must be dark, the route light,
+  lawns green. The picture is painted from the same grid as the heights, so it cannot show that the grid is wrong.
 - After any change to building details (`worlds_src/pnw_hammond_building_details.yaml`,
   `tools/campus_buildings.py`), run `python tests/campus_buildings_check.py` (no simulator), then
   `python tests/campus_covered_walkway_test.py` (about 10 minutes): the cart must drive under a roof and beside

@@ -1,5 +1,39 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-04 (the campus ground repainted: road dark, walkways light, lawns green) · Claude with Jih · feat/campus-building-details
+Did: Jih: "walkway, street and grass does not look apart, they look blended in. please fix these". The ground
+was the 2023 spring aerial photo as it is: brown lawns, grey concrete, grey asphalt, shadows over all three.
+(1) `tools/campus_paint.py` (new; Pillow and numpy only) repaints it: dark where the model's ground is at road
+level (the same grid the heights come from; painted lines kept from the photo), light where the photo shows
+concrete (bright grey, or shaded concrete found by contrast, kept only where it connects to a mapped walkway
+or a large paved area) and where the model says paving (floors under roofs, canopies, curb ramps, concrete
+site patches), green elsewhere. The photo is trusted for paving only on campus (30 m from a campus building or
+car park, 14 m from a campus walkway): further out it took house roofs and driveways for walkways.
+(2) `tools/gen_campus.py --ground-look clear|photo`, clear by default. Site patches are painted into the
+picture instead of drawn over it; Calumet Hall's lawn no longer shows the 2023 car park's lines.
+(3) New site patch "bell tower pad" (round, 8.4 m, 2023 aerial): the tower's shadows hid its south edge. Same
+level as the lawn.
+(4) `tests/campus_ground_look_check.py` (new, no simulator, in CI): reads the built picture back against the
+ground levels and the route.
+(5) Jih's answers of today written down (details file, survey list rows 104 and 105, blockers): the wall
+beside the walking lane is the wall he meant; trucks do pass the dock, keep it as built; buildings need a
+correct outside only; what Google cannot show only needs to be there.
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-04-clear-ground/`): seven before/after pictures from the same
+cameras; `collision.obj`, `ground.obj` and `curbs.obj` byte-identical before and after and with
+`--ground-look photo`; curb test 6/6; ground look check passes (road level dark 98 % on the route picture,
+88.5 % on the coarse campus picture, never green; lawn 100 % green; route on painted walkway 85.6 %); building
+check and ROS smoke test pass. Not rerun: route drive, drop test, furniture test, covered-walkway test (none
+reads the picture; the meshes did not change).
+Found, not fixed: with the colours apart, the route's line runs along the north edge of the sidewalk for
+35.5 m in front of Calumet Hall (about 1 m off its middle) and cuts 7.5 m across a lawn corner at (-64, -254);
+a small car park east of the path there (x -62 to -50, y -240 to -256) is asphalt on the photo and raised
+lawn in the model. In BLOCKERS.
+Limits: the picture is painted from the car-surface grid, so it cannot show that the grid is wrong; edges are
+good to about half a metre; walkways under dense tree shadow come from OpenStreetMap lines at standard widths;
+the camera now sees a drawing of the ground, cleaner than the real one.
+Next: move the walkway line onto the sidewalk and add the car park, then the route drive and curb test; Jih's
+route survey (today).
+
 ## 2026-12-03 (second pass: Peregrine Path, its walls and the bell tower; walls, raised ground, ramps and steps in the generator) · Claude with Jih · feat/campus-building-details
 Did: Jih asked to keep going and to do "peregrine path", with its wall, its level changes and the bell.
 (1) Three survey agents, one tab each; the connection to the Mac held this time. New files in

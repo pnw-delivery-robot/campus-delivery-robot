@@ -56,6 +56,12 @@ ground model from them. Sources and their licences: `docs/campus-sources.md`. Ke
 - The survey is from 2018. Where the campus changed, add a `site_patches` entry (grass/concrete = raised,
   asphalt = car surface); the 2023 photo check in `campus_lidar.py` catches rebuilt asphalt on its own.
 - A ramp in the wrong place is a walkway line crossing the mask edge: fix the walkway or the patch, not the ramp.
+- `tools/campus_paint.py` paints the ground picture: car surfaces dark (from the same grid as the heights),
+  walkways light (from the photo, on campus only), the rest green. Looks only. `--ground-look photo` gives the
+  untouched photo. After changing it, the walkways, the site patches or the car-surface grid, rebuild, run
+  `python tests/campus_ground_look_check.py` and look at pictures (`tools/campus_snapshot.py --views-json
+  docs/reports/2026-12-04-clear-ground/views.json`). Green under the route in that check means the walkway
+  line is off the real concrete: move the line, do not widen the paint.
 - Check a change with `python tests/campus_route_drive.py --torque 2.26 --grip 0.5 --trace out.json`
   (`--start-at 320` jumps to the last crossing) and look at `campus_curb_ramp.png`.
 - More lidar: the Entwine tiles are at `usgs-lidar-public.s3.amazonaws.com/IN_Statewide_Opt2_B1_2017/`

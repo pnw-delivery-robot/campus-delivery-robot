@@ -58,7 +58,9 @@ extra_paths:
     source: "PNW illustrated map shows walks from the north drive into the courtyard; position estimated"
     pts: [[-105, -259], [-105, -270], [-105, -288]]
 
-# Ground patches drawn over the 2023 photo where the campus has changed since. Visual only.
+# Ground patches where the campus has changed since the 2023 photo, or where the photo is unclear. Asphalt ones
+# also lower the ground to road level. With the clear ground picture (the default) they are painted into it;
+# with `--ground-look photo` they are drawn over the photo unless `visual: false`.
 site_patches:
   # The drive west of the Student Union: the 2018 mask has it about 2 m too narrow between y -12 and -22, so
   # the generator took the marked walking lane on it for a raised sidewalk. On the 2023 photo (15 cm pixels)
@@ -70,6 +72,13 @@ site_patches:
     source: "traced from the 2023 IndianaMap aerial (route_ortho_2023_15cm.jpg), +/- 0.5 m"
     visual: false      # the photo shows it as it is; only the level is corrected
     pts: [[-76.5, -17], [-76.5, 8], [-68.5, 8], [-68.5, -26], [-74.5, -26], [-76.5, -17]]
+  # The bell tower's round pad. The tower's own shadows lie across it on the photo, so the clear ground picture
+  # (tools/campus_paint.py) cannot find its south edge. Same level as the lawn round it: no level changes.
+  - name: bell tower pad
+    material: concrete
+    source: "2023 IndianaMap aerial (route_ortho_2023_15cm.jpg): round, about 8.4 m across, centred at [-83.9, -64.6], +/- 0.5 m"
+    visual: false      # the photo shows it; drawn only in the clear ground picture
+    pts: [[-79.7, -64.6], [-80.0, -63.0], [-80.9, -61.6], [-82.3, -60.7], [-83.9, -60.4], [-85.5, -60.7], [-86.9, -61.6], [-87.8, -63.0], [-88.1, -64.6], [-87.8, -66.2], [-86.9, -67.6], [-85.5, -68.5], [-83.9, -68.8], [-82.3, -68.5], [-80.9, -67.6], [-80.0, -66.2], [-79.7, -64.6]]
   - name: Calumet Hall site (was a parking lot in 2023)
     source: "PNW illustrated map: lawns west and south of the building, drive along the north side; estimated"
     material: grass

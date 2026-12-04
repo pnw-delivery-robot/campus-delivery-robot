@@ -212,6 +212,10 @@ structures:
       +/- 2 m. Where each upright stands on the pad: estimated (a row; the real ones fan out). Google has no
       close view: the walk imagery is from Jul 2011, when this was lawn.
 
+# What Jih confirmed on 4 Dec 2026:
+#   the wall on the west edge of the service drive beside the walking lane IS the wall he meant on Peregrine Path;
+#   trucks do sometimes pass the loading dock across the walking lane: keep the dock as built, no trucks modelled;
+#   buildings only need a correct outside (a shell); what Google cannot show only needs to be there.
 # What Jih says about the ground (3 Dec 2026), and what the model does with it:
 #   "paths are slightly elevated than grass": the 2018 lidar has walkways level with the lawn beside them
 #     (median -0.01 m over about 2,200 places, half of them between -0.055 and +0.035 m), so the model keeps
