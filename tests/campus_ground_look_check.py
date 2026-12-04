@@ -5,9 +5,9 @@ The ground picture is painted by tools/campus_paint.py when the campus world is 
 picture back and compares it with the ground the cart actually drives on (campus/levels.npz):
 
   * where the ground is at road level, the picture is dark (painted lines excepted);
-  * where the delivery route runs on the raised level, the picture is light. Where it is green instead, the
-    map's walkway line runs along the edge of, or beside, the concrete on the aerial photo: those stretches
-    are listed, they are places where the modelled walkway is not quite where the real one is;
+  * where the delivery route runs on the raised level, the aerial photo itself shows concrete under it (or
+    cannot tell: shadow, a roof). Stretches where it shows lawn are listed: there the walkway line is not
+    where the real walkway is. The painted picture cannot answer this, it draws every mapped walkway;
   * a lawn the model itself defines (the Calumet Hall site patch) is green;
   * the curbs of the diagonal drive south-west of the Student Union are straight lines in the built mesh.
 
@@ -30,7 +30,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 SHARE = ROOT / "install/cart_gazebo/share/cart_gazebo"
 CAR_DARK_ROUTE, CAR_DARK_CAMPUS = 0.93, 0.80     # share of road-level ground that must be dark (15 cm, 50 cm picture)
-ROUTE_LIGHT = 0.80                                # share of the raised part of the route that must be light
+ROUTE_OFF = 0.08                                  # share of the raised route the photo may show as not concrete
 LAWN_GREEN = 0.95
 STRAIGHT_RMS, STRAIGHT_MAX = 0.1, 0.25            # m: a curb line may stray this much from a straight line
 
@@ -94,18 +94,30 @@ def main() -> int:
         ok &= passed
         out["road_level"][name] = {"samples": n, "share": share, "dark_needed": need, "pass": passed}
 
-    # 2. the route on the raised level -> light
+    # 2. the route on the raised level -> on concrete in the PHOTO. The painted picture draws every mapped
+    #    walkway, so it cannot answer this; the painter keeps what the photo itself shows beside it
+    #    (255 concrete, 128 cannot tell: shadow or under a roof, 0 something else).
+    ev_route = Picture(tex / "route_photo_concrete.png", meta["route_img"]["ext"], meta["lat0"], meta["lon0"])
+    ev_campus = Picture(tex / "aerial_photo_concrete.png", meta["img"]["ext"], meta["lat0"], meta["lon0"])
+
+    def evidence(x, y):
+        for pic in (ev_route, ev_campus):
+            h, w, _ = pic.a.shape
+            u, v = int((x - pic.x0) / (pic.x1 - pic.x0) * w), int((pic.y1 - y) / (pic.y1 - pic.y0) * h)
+            if 0 <= u < w and 0 <= v < h:
+                g = int(pic.a[v, u, 0])
+                return "concrete" if g > 200 else "cannot tell" if g > 60 else "not concrete"
+        return "cannot tell"
     wp = json.loads((SHARE / "campus/route_sulb_calumet.json").read_text())["waypoints"]
     pts = []
     for (xa, ya), (xb, yb) in zip(wp, wp[1:]):
         n = max(1, int(math.dist((xa, ya), (xb, yb)) / 0.5))
         pts += [(xa + (xb - xa) * i / n, ya + (yb - ya) * i / n) for i in range(n)]
-    raised = [(x, y, route_pic.at(x, y) or campus_pic.at(x, y)) for x, y in pts
-              if int(z[int((y1 - y) / res), int((x - x0) / res)]) == curb]
-    light = sum(k == "light" for _, _, k in raised) / max(1, len(raised))
+    raised = [(x, y, evidence(x, y)) for x, y in pts if int(z[int((y1 - y) / res), int((x - x0) / res)]) == curb]
+    share = {k: round(sum(e == k for _, _, e in raised) / max(1, len(raised)), 3) for k in ("concrete", "cannot tell", "not concrete")}
     runs, run = [], []
-    for x, y, k in raised:
-        if k != "light":
+    for x, y, e in raised:
+        if e == "not concrete":
             if run and math.dist((x, y), run[-1]) > 1.0:
                 runs.append(run)
                 run = []
@@ -114,12 +126,15 @@ def main() -> int:
         runs.append(run)
     off = [{"from": [round(r[0][0], 1), round(r[0][1], 1)], "to": [round(r[-1][0], 1), round(r[-1][1], 1)],
             "length_m": round(0.5 * len(r), 1)} for r in runs if len(r) >= 4]
-    passed = light >= ROUTE_LIGHT
+    for o in off:                                              # the hall was built after the photo was taken
+        if o["from"][1] < -268 and o["to"][1] < -268:
+            o["note"] = "on the Calumet Hall site, which is a car park on the 2023 photo"
+    passed = share["not concrete"] <= ROUTE_OFF
     ok &= passed
     out["route_on_raised_ground"] = {
-        "samples": len(raised), "light_share": round(light, 3), "light_needed": ROUTE_LIGHT, "pass": passed,
-        "not_on_painted_walkway_m": round(sum(o["length_m"] for o in off), 1), "where": off,
-        "meaning": "here the route's line runs along the edge of, or beside, the concrete seen on the aerial photo"}
+        "samples": len(raised), "photo_shows": share, "not_concrete_allowed": ROUTE_OFF, "pass": passed,
+        "off_the_concrete_m": round(sum(o["length_m"] for o in off), 1), "where": off,
+        "meaning": "what the 2023 aerial photo shows under the route's line where the model has a walkway"}
 
     # 3. a lawn the model defines -> green (the Calumet Hall site, west of the apron)
     lawn = [(x, y) for x in np.arange(-155, -135, 1.0) for y in np.arange(-340, -272, 1.0)]

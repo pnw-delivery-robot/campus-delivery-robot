@@ -120,6 +120,46 @@ Tests after this pass (simulation only): curb test 6/6; route drive reaches Calu
 Still a guess here: the lawn west of the lane is flush with the asphalt in Jih's frame, and the model has a
 0.15 m curb there, as along every car surface. The pad's corners are rounded by the 0.5 m smoothing.
 
+## Fourth pass, same day: paths are connected and straight
+
+Jih, with Google's satellite picture of the paths beside the Student Union: "you see, these are paths and are
+connected. not 2 squares and the tree is covering the paths but they are striaght. genuinly, go to google
+maps, use the person mode and go around campus."
+
+What he saw in the third-pass picture: two grey squares (curb ramps) at the drive with broken bits of walkway
+behind them. The cause was two things. The painter drew a walkway only where the aerial photo showed concrete,
+and under trees it shows pieces. And OpenStreetMap's line for the walk to the building's south-west corner
+lay 3 to 4 m off the real one, so there was nothing to fill the gaps with.
+
+- **Walked it in Street View** (six more views, rc-15 to rc-20 in the notes): the walks beside the Student
+  Union are straight strips of concrete, one or two panels wide, each running without a gap from the drive to
+  the building. Still all Jul 2011, but nothing was rebuilt on this side.
+- **Every mapped walkway is now drawn as one straight strip** along its line, at its width, whatever the photo
+  shows. What the photo shows is added to it (plazas, wider aprons).
+- **Walkway lines moved onto the real walks** (`path_corrections:` in `pnw_hammond_extra.yaml`, new; the graph
+  keeps its nodes and edges):
+  - the walk from the Student Union's south-west corner to the dock court, fitted to the bright strip on the
+    15 cm aerial (+/- 0.4 m);
+  - Peregrine Path's corner at the sidewalk north of Calumet Hall, 6 m west, and that sidewalk's line 1.3 m
+    south onto the sidewalk (this was the 42 m the first report found).
+- **The route** keeps its 11 edges and is 356.2 m (363.9 before): the corner at Calumet Hall no longer swings
+  out over the lawn.
+- **The look check** now asks the photo, not the painted picture, what lies under the route (the picture
+  draws every mapped walkway, so it would always say yes): concrete under 93.8 % of the raised route, cannot
+  tell 0.2 %, not concrete 6.0 %, all of that the last 18 m on the Calumet Hall site, which is a car park on
+  the 2023 photo.
+
+Pictures: `paths_beside_student_union_ground_picture.jpg`, `paths_beside_student_union_from_above.jpg`,
+`walk_from_sw_corner_to_drive.jpg` (the same view as Street View rc-17), `calumet_sidewalk_ground_picture.jpg`.
+
+Tests after this pass (simulation only): curb test 6/6; route drive reaches Calumet Hall in 418.8 s (356.2 m;
+largest body pitch 6.7 degrees, 5.5 before); look check and building check pass. Not rerun after this pass:
+covered-walkway test (4/4 after the third pass; no building detail changed), drop test, furniture test.
+
+Not done: the other walkway lines on campus have not been checked against the photo one by one. Where one
+lies beside its real walk, the picture now shows two strips side by side. The line near Lawshe Hall (2 m off,
+in BLOCKERS) is one.
+
 ## What is still wrong
 
 - **Edges under shadow and parked cars keep the 2018 outline**, smoothed: up to 1.5 m off. The west car park's
@@ -134,8 +174,6 @@ Still a guess here: the lawn west of the lane is flush with the asphalt in Jih's
   none on the west side of the service drive).
 - **Smoothing over 0.5 m removes raised strips under about 1 m wide** (thin kerbed islands in car parks) and rounds
   every corner.
-- **The route's line still runs along the edge of the sidewalk at Calumet Hall** (34.5 m) and across a lawn corner
-  (7.5 m): that is the walkway line from OpenStreetMap, not the roads. Next.
 - **Meshes are bigger**: 102,000 collision triangles (38,000 before), 87,000 visual ground and curb triangles
   (47,000 before). The drop test takes 9 minutes instead of about 6.
 - `tests/campus_curb_test.py` now measures where the curb face stands from the smooth edge instead of assuming

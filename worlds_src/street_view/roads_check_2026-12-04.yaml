@@ -5,7 +5,7 @@
 # Positions are campus metres (x east, y north), taken from the panorama's own coordinates.
 method: >-
   Google Maps panoramas opened by coordinate. rc-01 to rc-04 in the built-in browser at low resolution;
-  rc-05 to rc-14 in Chrome (Brave) after Jih: "use the google maps walking simulator to go around campus and
+  rc-05 to rc-20 in Chrome (Brave) after Jih: "use the google maps walking simulator to go around campus and
   take photo and see how different places look like". Screenshots were looked at and deleted; camera
   positions are the panoramas' own, converted to campus metres.
 imagery_date: "every panorama on the campus drives and paths that was opened says Jul 2011 (read from the page)"
@@ -120,9 +120,49 @@ views:
       east (rc-03, date now read: Jul 2011) the same: sidewalk directly along the kerb for the whole length,
       a sign post "173rd N Lot" at the car park's corner on the south side. The route's walkway line should
       be in the middle of this sidewalk.
+  # Third look, in Chrome, after Jih sent Google's satellite picture of the paths beside the Student Union:
+  # "these are paths and are connected ... the tree is covering the paths but they are straight. genuinly, go
+  # to google maps, use the person mode and go around campus."
+  - id: rc-15
+    at: [-63.1, 8.4]
+    heading_deg: 60
+    imagery: Jul 2011
+    what: "the walk from the service drive to the Student Union's north-west corner: straight concrete, 2 panels across"
+    notes: "Lawn with picnic tables under trees on the north side, a planted bed (daylilies, shrubs) along the dock side, the covered walkway's brick piers ahead."
+  - id: rc-16
+    at: [-73.6, -16.8]
+    heading_deg: 140
+    imagery: Jul 2011
+    what: "from the drive, looking south-east: beyond the east kerb a straight concrete walk one panel wide runs across the lawn to the building's south-west corner"
+    notes: "Lamp posts with banners along it, trees in the lawn. It starts at the asphalt by the loading dock."
+  - id: rc-17
+    at: [-54.4, -31.6]
+    heading_deg: 300
+    imagery: Jul 2011
+    what: "standing on that walk near the building's corner, looking back to the drive: one straight strip of concrete, lawn level with it both sides"
+    notes: "A lamp post on a small pad at its edge, trees in mulch rings beside it, the screen wall beyond the drive, the dock court's low wall to the right."
+  - id: rc-18
+    at: [-54.4, -31.6]
+    heading_deg: 120
+    imagery: Jul 2011
+    what: "the same walk rounds the building's south-west corner and widens into the walk along the south side"
+    notes: "Brick wall with shrubs on the left."
+  - id: rc-19
+    at: [-73.7, -40.3]
+    heading_deg: 90
+    imagery: Jul 2011
+    what: "a concrete walk 2 panels across runs east from the kerb towards the Student Union's south side, straight"
+    notes: "Lamp post, trees, lawn. The map's line at y = -36.5."
+  - id: rc-20
+    at: [-43.4, 18.2]
+    heading_deg: 200
+    imagery: Jul 2011
+    what: "under the covered walkway on the north side: double doors (C-2), a litter bin, a field of brick pavers in the concrete floor"
+    notes: "As in sulb.yaml."
 conclusions:
   - "What each strip is (walk, lawn, drive, kerb) agrees with the 2023 aerial at rc-02, rc-03 and rc-04."
   - "At rc-01 the walk-around imagery shows a layout that no longer exists. Around the plaza and the bell tower only the aerial photo and a walk on site can say what is there now."
   - "Between the Student Union and the plaza the campus was rebuilt after 2011: in 2011 an asphalt drive with the ladder lane ran straight south to y = -76; on the 2023 aerial that line is a concrete walk and the drive runs diagonally to the west car park. Fourteen views, all Jul 2011: Google has no later walk-around picture of this part."
   - "Cannot be seen from the street at all: today's diagonal drive, the plaza, the bell tower from close up, Calumet Hall and the ground in front of it. Their outlines are from the aerial photo only."
+  - "The walks beside the Student Union are straight strips of concrete, one or two panels wide, each running from one thing to the next without a gap (rc-15 to rc-19). Trees stand over them, so the aerial photo shows them in pieces: the model draws each as one strip along its line."
   - "Seen and not in the model: a red emergency call post beside the sidewalk at about [-108, -261]; a litter bin and a lot sign on the south side of that drive (2011, the car park is gone)."

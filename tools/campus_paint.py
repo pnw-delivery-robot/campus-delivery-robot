@@ -173,12 +173,13 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
         grow = nxt
     seen &= np.asarray(grow.resize((W, H), Image.NEAREST).filter(ImageFilter.MaxFilter(2 * g + 1))) > 127
 
-    # OpenStreetMap walkways the photo does not show (nothing seen within 2.5 m): draw them
-    small = Image.fromarray((seen * 255).astype(np.uint8)).resize((max(1, W // 4), max(1, H // 4)), Image.BOX)
-    near = np.asarray(small.filter(ImageFilter.MaxFilter(2 * max(1, int(round(2.5 / (4 * mx)))) + 1))
-                      .resize((W, H), Image.NEAREST)) > 20
     in_shadow = _blur(lum, 1.5 / mx) < 85                      # a building's or a tree's shadow: the photo cannot tell
-    filled = on_map & (~near | in_shadow) & ~is_roof
+    # ... and all the others too, as straight strips: a walkway is one connected thing from end to end, and
+    # the photo shows it in pieces wherever a tree stands over it (Jih, 4 Dec: "the tree is covering the paths
+    # but they are straight"). Where a line lies beside the real concrete, both show: fix the line
+    # (`path_corrections`), the picture is not the place to hide it.
+    filled = on_map & ~is_roof
+    evidence = np.where(seen, 255, np.where(in_shadow | is_roof | is_paved, 128, 0)).astype(np.uint8)
 
     forced = np.zeros((H, W), np.uint8)                        # 1 grass, 2 concrete: later patches lie on earlier ones
     for material, pts in patches:
@@ -225,7 +226,11 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     out[(np.asarray(painted) > 127) & is_car] = YELLOW
     edge = _morph(walk, 1, True) & ~walk & ~is_car             # a thin darker line round every walkway
     out[edge] *= 0.72
-    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+    picture = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+    # what the photo itself says, for tests/campus_ground_look_check.py: 255 concrete, 128 cannot tell
+    # (shadow, under a roof), 0 something else
+    picture.info["evidence"] = Image.fromarray(evidence)
+    return picture
 
 
 def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campus: list = (), paved: list = (),
@@ -253,6 +258,7 @@ def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campu
         im = paint(SRC / "indiana" / meta[key]["file"], meta[key]["ext"], meta["lat0"], meta["lon0"], raised, roofs, walks,
                    campus, paved, open_sky, campus_paths, patches, ramps, markings)
         im.save(out_dir / name, quality=90)
+        im.info["evidence"].save(out_dir / (Path(name).stem + "_photo_concrete.png"), optimize=True)
         a = np.asarray(im).astype(int)
         done[name] = round(float(((a[..., 0] > 150) & (abs(a[..., 0] - a[..., 2]) < 40)).mean()), 3)
     stamp.write_text(json.dumps({"inputs": h.hexdigest(), "walkway_share": done}))

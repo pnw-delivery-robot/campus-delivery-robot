@@ -318,6 +318,37 @@ def clutter(rng, paths, nodes, n, buildings=(), ground=None, trees=()):
     return items
 
 
+def correct_paths(corrections, paths, nodes):
+    """Put walkway lines where the walkways are (pnw_hammond_extra.yaml `path_corrections`). OpenStreetMap's
+    lines are drawn by hand and lie up to a few metres off. Two kinds, both leave the graph's edges as they are:
+      move: [x, y], to: [x, y]                  the node within 1 m of `move` goes to `to`;
+      between: [[x, y], [x, y]], via: [[x, y]]  extra corners on the segment that joins those two nodes."""
+    used = {n for p in paths for n in p["n"]}
+
+    def node_at(q):
+        best = min(used, key=lambda n: math.dist(nodes[n], q))
+        if math.dist(nodes[best], q) > 1.0:
+            raise SystemExit(f"path_corrections: no walkway node within 1 m of {q}")
+        return best
+    for pc in corrections:
+        if "move" in pc:
+            nodes[node_at(pc["move"])] = [float(pc["to"][0]), float(pc["to"][1])]
+            continue
+        a, b = node_at(pc["between"][0]), node_at(pc["between"][1])
+        done = False
+        for p in paths:
+            for k, (u, v) in enumerate(zip(p["n"][:-1], p["n"][1:])):
+                if {u, v} == {a, b}:
+                    via = pc["via"] if u == a else pc["via"][::-1]
+                    ids = list(range(len(nodes), len(nodes) + len(via)))
+                    nodes.extend([float(q[0]), float(q[1])] for q in via)
+                    p["n"][k + 1:k + 1] = ids
+                    done = True
+                    break
+        if not done:
+            raise SystemExit(f"path_corrections: no walkway segment between {pc['between']}")
+
+
 def build_graph(paths, nodes):
     """Walkway graph: graph nodes at path ends and junctions, one edge per direction between them."""
     walk = [p for p in paths if kind(p) in GRAPH_KINDS]
@@ -410,6 +441,7 @@ def main() -> None:
         measured = {r["name"]: r["lidar_roof_m"] for r in json.loads(hfile.read_text())["buildings"] if r["lidar_roof_m"]}
         buildings = [dict(b, height=measured[b["name"]]) if b.get("name") in measured else b for b in buildings]
     nodes = [list(n) for n in nodes]
+    correct_paths(extra.get("path_corrections", []), paths, nodes)
     for ep in extra.get("extra_paths", []):
         ids = []
         for q in ep["pts"]:

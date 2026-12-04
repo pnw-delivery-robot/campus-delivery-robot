@@ -2,11 +2,11 @@
  "simulation_only": true,
  "road_level": {
   "route picture (15 cm)": {
-   "samples": 1600,
+   "samples": 1650,
    "share": {
     "dark": 0.961,
-    "other": 0.008,
-    "light": 0.031
+    "light": 0.032,
+    "other": 0.007
    },
    "dark_needed": 0.93,
    "pass": true
@@ -14,8 +14,8 @@
   "campus picture (50 cm)": {
    "samples": 20000,
    "share": {
-    "dark": 0.886,
-    "light": 0.114,
+    "dark": 0.889,
+    "light": 0.11,
     "other": 0.001
    },
    "dark_needed": 0.8,
@@ -23,36 +23,30 @@
   }
  },
  "route_on_raised_ground": {
-  "samples": 615,
-  "light_share": 0.862,
-  "light_needed": 0.8,
+  "samples": 599,
+  "photo_shows": {
+   "concrete": 0.938,
+   "cannot tell": 0.002,
+   "not concrete": 0.06
+  },
+  "not_concrete_allowed": 0.08,
   "pass": true,
-  "not_on_painted_walkway_m": 42.0,
+  "off_the_concrete_m": 18.0,
   "where": [
    {
     "from": [
-     -65.4,
-     -251.8
-    ],
-    "to": [
-     -62.0,
-     -258.1
-    ],
-    "length_m": 7.5
-   },
-   {
-    "from": [
-     -71.0,
-     -259.0
+     -105.0,
+     -270.0
     ],
     "to": [
      -105.0,
-     -259.2
+     -287.5
     ],
-    "length_m": 34.5
+    "length_m": 18.0,
+    "note": "on the Calumet Hall site, which is a car park on the 2023 photo"
    }
   ],
-  "meaning": "here the route's line runs along the edge of, or beside, the concrete seen on the aerial photo"
+  "meaning": "what the 2023 aerial photo shows under the route's line where the model has a walkway"
  },
  "lawn": {
   "samples": 1360,

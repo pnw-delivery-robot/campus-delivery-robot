@@ -38,7 +38,7 @@
    ],
    "curb_at_m": 1.39,
    "advance_m": 1.29,
-   "body_height_m": 0.0,
+   "body_height_m": -0.0,
    "pass": true
   },
   {
@@ -61,7 +61,7 @@
     -264.0
    ],
    "curb_at_m": 1.5,
-   "advance_m": 5.89,
+   "advance_m": 5.88,
    "body_height_m": 0.15,
    "pass": true
   },
@@ -73,7 +73,7 @@
     -266.5
    ],
    "curb_at_m": 1.5,
-   "advance_m": 5.89,
+   "advance_m": 5.88,
    "body_height_m": 0.15,
    "pass": true
   }

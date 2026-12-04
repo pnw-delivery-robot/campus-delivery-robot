@@ -46,10 +46,10 @@ copy is a Sheet in Jih's Claude account; this CSV is the same list for anyone el
 | B2 | ramp back up | 37 | 41.584246, -87.474979 |
 | C1 | ramp down | 49 | 41.584137, -87.474980 |
 | C2 | ramp back up | 58 | 41.584055, -87.474981 |
-| D | the long walkway south | 60 to 337 | 41.583536, -87.474931 (D1 on the map) |
-| E1 | ramp down in front of Calumet Hall | 338 | 41.581971, -87.475355 |
-| E2 | ramp back up | 344 | 41.581920, -87.475355 |
-| F | Calumet Hall door, the end | 364 | 41.581743, -87.475355 |
+| D | the long walkway south | 60 to 330 | 41.583536, -87.474931 (D1 on the map) |
+| E1 | ramp down in front of Calumet Hall | 331 | 41.581971, -87.475355 |
+| E2 | ramp back up | 336 | 41.581920, -87.475355 |
+| F | Calumet Hall door, the end | 356 | 41.581743, -87.475355 |
 
 ## How to measure
 

@@ -1,5 +1,33 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-04 (paths connected and straight; walkway lines moved onto the real walks; route 356.2 m) · Claude with Jih · feat/campus-building-details
+Did: Jih sent Google's satellite picture of the paths beside the Student Union: "these are paths and are
+connected. not 2 squares and the tree is covering the paths but they are striaght. genuinly, go to google
+maps, use the person mode and go around campus." The picture had shown two curb-ramp squares at the drive with
+broken bits of walkway behind them.
+(1) Street View again, in Chrome: six views on those walks (rc-15 to rc-20 in
+`worlds_src/street_view/roads_check_2026-12-04.yaml`, 20 in all). Straight strips of concrete, one or two
+panels wide, unbroken from the drive to the building. Jul 2011; this side was not rebuilt. Screenshots deleted.
+(2) `tools/campus_paint.py`: every mapped walkway is drawn as one straight strip along its line; before, only
+where the photo showed concrete, which under trees is pieces.
+(3) `path_corrections:` (new, `tools/gen_campus.py` and `pnw_hammond_extra.yaml`): moves a walkway node or adds
+corners to a segment, without changing the graph's nodes and edges. Three corrections from the 15 cm aerial:
+the walk from the Student Union's south-west corner to the dock court (OpenStreetMap had it 3 to 4 m west);
+Peregrine Path's corner at the sidewalk north of Calumet Hall (6 m east, on the lawn); that sidewalk's line
+(1.3 m north of the sidewalk). This closes the "route off the concrete at Calumet Hall" blocker.
+(4) The route: same 11 edges, 356.2 m (363.9).
+(5) `tests/campus_ground_look_check.py`: asks the photo (a mask the painter now writes beside the picture),
+not the painted picture, what lies under the route.
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-04-straight-roads/`, "Fourth pass"): pictures of the walks
+from above and at eye level; photo shows concrete under 93.8 % of the raised route, not concrete under 6.0 %
+(the last 18 m, on the Calumet Hall site, a car park on the 2023 photo); curb test 6/6; route drive reaches
+Calumet Hall in 418.8 s, largest pitch 6.7 degrees (5.5 before); look check and building check pass. Not rerun:
+covered-walkway, drop and furniture tests.
+Limits: the other walkway lines have not been checked against the photo one by one; where one lies beside its
+real walk the picture now shows two strips (Lawshe Hall, in BLOCKERS). Walkway widths are standard widths
+(2.0 m footway), not measured ones.
+Next: check the remaining walkway lines along the route against the photo; why the covered-walkway test is slow.
+
 ## 2026-12-04 (the service drive as Jih drew it: straight, a pad at the wall, the yellow lane on asphalt) · Claude with Jih · feat/campus-building-details
 Did: Jih sent a Street View frame and a sketch: "you got the wall right, that is pure asphalt since there is a
 transition between peregrine path walkable to asphalt car drivable. then there is a yellow square to indicate

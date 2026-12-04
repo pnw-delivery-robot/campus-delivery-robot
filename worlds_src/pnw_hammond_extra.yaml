@@ -56,7 +56,33 @@ building_info:
 extra_paths:
   - name: Calumet Hall courtyard walk
     source: "PNW illustrated map shows walks from the north drive into the courtyard; position estimated"
-    pts: [[-105, -259], [-105, -270], [-105, -288]]
+    pts: [[-105, -260.4], [-105, -270], [-105, -288]]
+
+# Walkway lines put where the walkways are. OpenStreetMap's lines are hand-drawn and lie up to a few metres
+# off; a line in the wrong place puts the walkway, its curb ramps and the route in the wrong place. Jih, 4 Dec,
+# with Google's satellite picture: "these are paths and are connected ... the tree is covering the paths but
+# they are straight". Positions: 2023 IndianaMap aerial at 15 cm, +/- 0.3 m. What they are: seen in Street
+# View (Jul 2011, worlds_src/street_view/roads_check_2026-12-04.yaml). The graph keeps its nodes and edges.
+path_corrections:
+  - name: walk from the Student Union's south-west corner to the service drive
+    between: [[-51.3, -36.5], [-69.6, -5.3]]
+    via: [[-51.9, -34.2], [-66.5, -9.4]]
+    source: >-
+      a straight concrete walk one panel wide from the building's corner to the asphalt at the south-west
+      corner of the loading-dock court (Street View rc-16, rc-17). Line: fitted to the bright strip on the 2023
+      aerial at 15 cm, read across it every metre (it lies partly under bare trees), +/- 0.4 m. OpenStreetMap
+      ran it 3 to 4 m further west, across the lawn to the middle of the drive.
+  - name: where Peregrine Path reaches the sidewalk north of Calumet Hall
+    move: [-61.5, -259]
+    to: [-67.6, -260.4]
+    source: >-
+      2023 aerial: the path (4.7 m wide, x -70 to -65.3) runs straight south to the sidewalk and ends in a curb
+      ramp with a red warning strip; the sidewalk is 1.6 m wide, centre y = -260.4, right behind the kerb
+      (Street View rc-14). OpenStreetMap had the corner 6 m east on the lawn and the sidewalk 1.3 m north.
+  - name: west end of that sidewalk
+    move: [-128.2, -259.3]
+    to: [-128.2, -260.4]
+    source: "2023 aerial: sidewalk centre y = -260.4"
 
 # Ground patches where the campus has changed since the 2023 photo, or where the photo is unclear. Asphalt ones
 # also lower the ground to road level. With the clear ground picture (the default) they are painted into it;
