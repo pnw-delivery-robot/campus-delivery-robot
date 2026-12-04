@@ -1,0 +1,326 @@
+group: peregrine_path
+looked_on: 2026-12-03
+status: "DONE. Two parts: (A) the housing area the task first named (about 68 views), (B) the real Peregrine Path in the campus core, added when the lead changed the plan mid-task (about 31 views plus web pages). No connection errors. My tab was closed at the end."
+views_used: 99
+
+# READ THIS FIRST -------------------------------------------------------------------------------------------
+name_check:
+  finding: >
+    "Peregrine Path" is very probably NOT the path to Peregrine Hall. PNW's own Hammond campus map (Aug 2020 PDF
+    on pnw.edu, found by a web search) defines it as, in its words, "the exterior pathway between Lawshe Hall and
+    the Gyte Building" plus an indoor corridor from Gyte on through the buildings to the north. PNW news pages
+    (Nov 2021, Apr 2022) say the steel bell tower was built in 2021-22 near Lawshe Hall and the Nils K. Nelson
+    building, in the south-west of the campus. So the wall, the level changes and the bell Jih means are most
+    likely on the campus-core walk between Lawshe Hall (y about -120) and Gyte (y about +75): the same line the
+    SULB to Calumet Hall route follows (route.yaml), not at the housing.
+  what_google_has_there: >
+    The walkway panoramas in the campus core are Google Street View Jul 2011 only (checked at cameras
+    [-89.8, -104.4], [-99.5, -88.3] and [-74.1, -64.5]: the page offers no other date). Jul 2011 is before the
+    bell tower (2022), the Nelson building and the rebuilt walk, so the bell and whatever was built with it are
+    NOT in Google's walkway imagery. Woodmar Avenue, the street on the west edge, has May and Jun 2024 imagery,
+    and the bell tower can be seen from there across the lawn, about 75 m away (see walkways_and_ground).
+  sources: ["pnw.edu Hammond campus map PDF, Aug 2020", "pnw.edu news: bell tower under construction (Nov 2021), bell tower celebration (Apr 2022)"]
+
+imagery_note: "Housing area: Google Street View Jul 2011 on the walkways and in the parking lots; May 2024 on the drive between the two halls and on 173rd Street east of about x = 200; Jun 2024 on 173rd Street farther west. Dates read from the page. No photo spheres by others were used."
+brief_correction: "Griffin Hall IS in the Jul 2011 pictures (4 storeys, same style as Peregrine, arched west entrance at about [250, -395]). It was not built in 2016."
+
+housing_area_answer_to_the_task: >
+  THE WALL: none found. No retaining wall, seat wall or free-standing masonry wall anywhere on the walks around
+  Peregrine Hall and Griffin Hall, in Jul 2011 or in May 2024. The only wall-like thing is a head-high timber
+  picket fence (a bin or service yard) tight against the south edge of the walk in Peregrine's south-west court.
+  LEVEL CHANGES: none found. No steps, no ramp with rails, no bank. Every hall door seen is at grade. The ground
+  looks level from 173rd Street to the south parking lots; the 0.5 to 1 m of the lidar model is spread too gently
+  to see. Kerbs exist only where walks meet the drive and the parking lots.
+  THE BELL: not here. Free-standing things here: a flagpole, sign boards on posts, a teal sculpture, tall red
+  posts, lamp posts, hydrants, a timber-fenced yard, bin enclosures.
+
+buildings:
+  - name: "Peregrine Hall"
+    imagery: [{captured: "2011-07", by: "Google Street View"}, {captured: "2024-05", by: "Google Street View"}]
+    cameras_used_campus_m: [[66.2, -406.9], [103.4, -401.3], [149.6, -404.5], [184.4, -400.7], [212.5, -405.5], [118.5, -432.0], [181.9, -452.7], [83.7, -455.3], [138.9, -498.6], [227.1, -445.8], [226.1, -415.4], [226.8, -465.6], [224.1, -395.1]]
+    cameras_under_a_roof_campus_m: []
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: 4
+    shape_note: "A long east-west bar with one wing running south from its middle (a T). The spaces either side of the wing are open courts, not enclosed courtyards."
+    facades:
+      - side: north (the long side facing 173rd Street)
+        edge_campus_m: [[79.5, -408.8], [205.3, -409.5]]
+        seen: good
+        material: "projecting bays in red-brown brick on the lower storeys with pale stone-look bands and sills; recessed bays and the top storey in tan horizontal siding; single windows; green metal roofs with gables"
+        ground_floor: solid
+        doors: []
+        fixed_things:
+          - {kind: planter, count: 1, where: "ground-level shrub bed along the whole foot of the wall, between wall and walk"}
+          - {kind: sign, count: 1, where: "small wall sign and a wall box on a brick bay near x = 150"}
+        notes: "Jul 2011 from three cameras. No door seen on this side. Near x = 150 the walk runs within about one walk-width of the wall."
+        confidence: high
+      - side: west end
+        edge_campus_m: [[74.0, -414.4], [74.0, -420.8]]
+        seen: good
+        material: "tan siding, brick at the foot"
+        ground_floor: solid
+        doors: [{where: "under a porch at the west end", kind: "single door with a small window", steps: 0, ramp: no, handrail: no}]
+        fixed_things:
+          - {kind: other, what: "entrance porch: hipped blue-green metal roof carried on one square brick pier at its outer corner, about one door high to the eaves", count: 1, where: "west end"}
+          - {kind: other, what: "grey metal cabinet standing under the porch", count: 1, where: "against the wall"}
+        notes: "Jul 2011. The porch floor is a concrete slab level with the walk that leads to it. No step, no rail."
+        confidence: high
+      - side: east end
+        edge_campus_m: [[211.7, -415.3], [211.7, -422.3]]
+        seen: good
+        material: "tan siding, brick on the lower storey of the corner bay"
+        ground_floor: solid
+        doors: [{where: "under a porch at the east end", kind: "single door", steps: 0, ramp: no, handrail: no}]
+        fixed_things:
+          - {kind: other, what: "entrance porch like the west one: green hipped metal roof on a brick pier", count: 1, where: "east end"}
+          - {kind: hydrant, count: 1, where: "on the lawn north-east of the porch"}
+        notes: "Jul 2011 and May 2024. A narrow concrete walk (1 panel) winds from the porch east to the drive and south to the parking lot."
+        confidence: high
+      - side: south side of the bar, west of the wing (south-west court)
+        edge_campus_m: [[79.5, -427.4], [132.6, -427.7]]
+        seen: partly
+        material: "tan siding on all four storeys"
+        ground_floor: solid
+        doors: [{where: "inner corner where the wing meets the bar, about [136.5, -425]", kind: "plain dark door, no canopy", steps: 0, ramp: no, handrail: no}]
+        fixed_things:
+          - {kind: other, what: "air-conditioning units on the ground at the foot of the wall", count: null, where: "near x = 120"}
+        notes: "Jul 2011 from [118.5, -432.0]."
+        confidence: medium
+      - side: south side of the bar, east of the wing (south-east court)
+        edge_campus_m: [[152.3, -428.4], [205.7, -428.3]]
+        seen: partly
+        material: "tan siding with paler panels on the bays"
+        ground_floor: solid
+        doors: [{where: "inner corner where the wing meets the bar, about [148, -425]", kind: "door at the end of a flared concrete walk from the parking lot: kind not seen", steps: 0, ramp: no, handrail: no}]
+        notes: "Jul 2011 from [181.9, -452.7], about 40 m away."
+        confidence: low
+      - side: south end of the wing
+        edge_campus_m: [[139.1, -487.1], [144.9, -487.1]]
+        seen: good
+        material: "tan siding"
+        ground_floor: solid
+        doors: [{where: "under a porch at the south end of the wing", kind: "not seen clearly", steps: 0, ramp: no, handrail: no}]
+        fixed_things:
+          - {kind: other, what: "entrance porch: green hipped metal roof on brick piers", count: 1, where: "south end of the wing"}
+        notes: "Jul 2011 from [138.9, -498.6]. Cars park nose-in along a kerb just south of the walk in front of the porch."
+        confidence: medium
+    courtyards:
+      - {where: "south-west court, x 80 to 132, y -428 to -500", open_to_sky: yes, entered_from: "open to the south and west; walks from the west end and from the fork at [66, -407]", ground: "lawn, one concrete walk, a parking court with a loop drive", fixed_things: [{kind: other, what: "head-high timber picket fence around a yard, its north side tight against the walk at y about -432", count: 1}, {kind: lamp_post, count: 1, where: "at the walk's north edge"}]}
+      - {where: "south-east court, x 152 to 212, y -428 to -500", open_to_sky: yes, entered_from: "open to the south and east", ground: "lawn and a parking lot", fixed_things: [{kind: sign, count: 2, where: "accessible-parking sign posts where the walk meets the lot"}, {kind: lamp_post, count: 2}, {kind: other, what: "timber-fenced bin enclosure at the lot's east edge (2024)", count: 1}, {kind: bike_rack, count: 1, where: "beside that enclosure (2024)"}]}
+    not_in_the_model: ["three entrance porches with hipped metal roofs on brick piers (west end, east end, south end of the wing)", "doors at the two inner corners where the wing meets the bar", "the T shape leaves two open courts with parking", "timber-fenced yard tight against the walk in the south-west court"]
+    could_not_see: ["west and east sides of the wing close up", "any step or threshold at the doors closer than about 8 m"]
+
+  - name: "Griffin Hall"
+    imagery: [{captured: "2011-07", by: "Google Street View"}, {captured: "2024-05", by: "Google Street View"}]
+    cameras_used_campus_m: [[248.3, -394.9], [224.1, -395.1], [226.8, -465.6], [236.5, -495.8], [264.5, -358.8], [321.1, -354.9], [381.1, -355.4]]
+    cameras_under_a_roof_campus_m: []
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: 4
+    shape_note: "An L: a north-south wing along the drive and an east-west bar along 173rd Street. The inside of the L (south-east) was not seen."
+    facades:
+      - side: west (facing the drive between the halls)
+        edge_campus_m: [[250.8, -387.0], [249.8, -478.3]]
+        seen: good
+        material: "brick on the lower two storeys of the bays, tan siding above; the entrance block at the north end is brick with a gable"
+        ground_floor: solid
+        doors: [{where: "north end of the west side, about [250.8, -396]: main entrance", kind: "two glass doors with side lights, set back inside a brick arch about two storeys high, arched window above; door tag V-1 (2011)", steps: 0, ramp: no, handrail: no}]
+        fixed_things:
+          - {kind: other, what: "forecourt of red brick pavers in front of the arch, flush with the concrete walks", count: 1, where: "at the entrance"}
+          - {kind: bin, count: 2, where: "one each side of the arch (one six-sided concrete, one dark)"}
+          - {kind: other, what: "tall red post (about one and a half doors high) beside the walk to the entrance; an emergency phone post by its look, not confirmed", count: 1, where: "north of the entrance walk (2024)"}
+          - {kind: planter, count: 1, where: "shrub bed along the foot of the wall south of the entrance"}
+        notes: "Jul 2011 from [248.3, -394.9] at the door; May 2024 from the drive. A concrete walk (1 panel) runs south along this side between lawn strips."
+        confidence: high
+      - side: north (facing 173rd Street)
+        edge_campus_m: [[250.8, -387.0], [369.6, -388.1]]
+        seen: partly
+        material: "brick lower storeys, tan siding above, gabled bays"
+        ground_floor: solid
+        doors: []
+        notes: "May 2024 from 173rd Street through trees, 30 m away. Level lawn between street and building. Nothing wall-like seen at [264, -388], the spot the lidar model flags as steep."
+        confidence: low
+      - side: south end of the north-south wing
+        edge_campus_m: [[255.3, -485.0], [261.7, -485.0]]
+        seen: partly
+        material: "tan siding"
+        ground_floor: solid
+        doors: [{where: "under a porch at the south end", kind: "not seen", steps: 0, ramp: no, handrail: no}]
+        fixed_things:
+          - {kind: other, what: "entrance porch with a green hipped metal roof", count: 1, where: "south end"}
+          - {kind: other, what: "tall red post beside the walk", count: 1, where: "west of the porch"}
+          - {kind: other, what: "bin enclosure with a dumpster", count: 1, where: "south-east of the porch, beside the south drive"}
+        notes: "Jul 2011 from [236.5, -495.8]."
+        confidence: medium
+    courtyards: [{where: "inside of the L, south of the bar and east of the wing", open_to_sky: yes, entered_from: "not seen", ground: "not seen", fixed_things: []}]
+    not_in_the_model: ["two-storey brick entrance arch with a recessed glass entrance and a brick-paver forecourt on the west side", "porch at the south end of the wing"]
+    could_not_see: ["south side of the bar, east side of the wing and the court between them: no panorama (tried [300, -410])", "east end: seen only from 173rd Street 45 m away", "north walk along the bar: no panorama on it"]
+
+  - name: "Purdue Fitness & Recreation Center"
+    imagery: [{captured: "2011-07", by: "Google Street View"}, {captured: "2024-06", by: "Google Street View"}]
+    cameras_used_campus_m: [[17.4, -414.6], [66.2, -406.9], [-8.6, -349.8]]
+    cameras_under_a_roof_campus_m: [[17.4, -414.6]]
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: 2
+    facades:
+      - side: north-east corner notch (the entrance)
+        edge_campus_m: [[19.5, -410.4], [19.3, -421.7]]
+        seen: good
+        material: "red-brown brick walls, dark metal door frames"
+        ground_floor: covered_walkway
+        covered_walkway:
+          extent: "a flat entrance canopy at the north-east corner; the camera stood under it"
+          columns: {count: null, shape: "not seen"}
+          floor: "concrete, flush with the walk"
+        doors: [{where: "under the canopy, facing north-east", kind: "double glass doors in a dark frame, door tag K-1", steps: 0, ramp: no, handrail: no}]
+        fixed_things:
+          - {kind: kiosk, count: 1, where: "notice case on a single post beside the walk north of the entrance"}
+        notes: "Jul 2011. A walk leaves the canopy north-west through trees and ground-cover planting towards the 173rd Street crossing."
+        confidence: medium
+      - side: east
+        edge_campus_m: [[51.2, -422.1], [50.4, -477.8]]
+        seen: partly
+        material: "red brick lower part, dark grey ribbed metal upper part, no windows"
+        ground_floor: solid
+        fixed_things:
+          - {kind: other, what: "chain-link fenced compound at the foot of the wall", count: 1, where: "northern half of the east wall"}
+        notes: "Jul 2011 from [66.2, -406.9]. A wide concrete walk runs south along this side with a lawn strip between."
+        confidence: medium
+    could_not_see: ["north, west and south sides: not looked at (the lead moved the work to the campus core)"]
+
+walkways_and_ground:
+  # ---- housing area ---------------------------------------------------------------------------------------
+  - at_campus_m: [-8.6, -349.8]
+    what: "173rd Street crossing between the campus core and the halls: signalised junction, marked crosswalk through a cut in a raised median, flush landings with red-brown strips"
+    notes: "Jun 2024, Google Street View. Traffic signals on mast arms. Crosswalk: two white lines across 173rd just east of the Fitness Center drive (drive at about x = -20). The raised concrete median (kerb height, rounded nose) is cut through at road level where the crosswalk passes; a red-brown strip (the look of a detectable warning surface) lies across each edge of the cut and along the south kerb line. South side: a wide flush concrete landing, then a concrete walk 2 to 3 panels across heading south-east over level lawn to the Fitness Center; a notice case on a post under a tree beside it. Jul 2011 from [-5.5, -349.8]: same crossing, plus a roofed bus shelter on the south side that is gone in 2024."
+  - at_campus_m: [63.9, -349.9]
+    what: "173rd Street at x = 64: NO crossing"
+    notes: "Jun 2024. South side: plain kerb, lawn, trees. North side: concrete sidewalk along the street; an old cracked asphalt strip runs north from behind the sidewalk (not joined to the street)."
+  - at_campus_m: [207.4, -362.7]
+    what: "walk from the halls reaches 173rd Street at about x = 211: full yellow-painted kerb, no curb ramp seen, no crosswalk"
+    notes: "May 2024. Concrete walk, 1 panel wide, across level lawn. Beside it: a flagpole in a small planted bed (about 3 walk-widths east of the walk), a blue sign board on two posts (west), a yellow hydrant. A second walk curves south-east to the housing drive entrance (about x = 228), which has stop signs and yellow kerbs. No sidewalk along the south side of 173rd here."
+  - at_campus_m: [66.2, -406.9]
+    what: "walkway fork at Peregrine Hall's west end"
+    notes: "Jul 2011. Concrete, level lawn both sides, no kerb, no step. Branches: north-west towards the 173rd crossing (lamp posts with banners at its edge); south along the Fitness Center's east wall (2 panels across, 3 to 4 people side by side); east along Peregrine's north side; south-east to Peregrine's west porch. One lamp post with a banner stands in the lawn inside the fork."
+  - at_campus_m: [103.4, -401.3]
+    what: "north walk along Peregrine Hall; teal sculpture on the lawn"
+    notes: "Jul 2011. Concrete walk 2 panels across. A teal abstract sculpture (curved fins) stands on a mulch bed in the lawn north-west of this camera, a few walk-widths north of the walk."
+  - at_campus_m: [184.4, -400.7]
+    what: "north walk meets a parking lot north-east of Peregrine"
+    notes: "Jul 2011. Cars park nose-in right at the walk's north edge. Lamp post with a banner at the south edge."
+  - at_campus_m: [224.1, -395.1]
+    what: "zebra crosswalk across the drive between the halls, to Griffin Hall's west entrance"
+    notes: "May 2024. Wide white bars on asphalt. The east landing has a yellow-painted kerb piece (curb ramp); a concrete walk leads on to the arch. Kerbs on both sides of the drive elsewhere."
+  - at_campus_m: [226.1, -415.4]
+    what: "drive between the halls: walk from Peregrine's east porch meets the drive kerb"
+    notes: "May 2024. Concrete walks run just behind the kerb on both sides of the drive, with nose-in parking stalls (some marked accessible) south of here. Lawn level with the walks."
+  - at_campus_m: [118.5, -432.0]
+    what: "walk in Peregrine's south-west court: head-high timber picket fence tight against the walk's south edge"
+    notes: "Jul 2011. Concrete walk 1 panel wide. The fence runs along the south edge for many panels to the west; a chain-link gate shows behind it. A robot here has the fence on one side and lawn on the other. No steps, no ramp."
+  - at_campus_m: [181.9, -452.7]
+    what: "parking lot south-east of Peregrine; walk meets the lot at a marked access aisle"
+    notes: "Jul 2011. Blue-hatched aisle between accessible stalls; the concrete walk starts there and looks flush with the asphalt. Lamp posts on round concrete bases stand in the lot."
+  - at_campus_m: [226.5, -499.6]
+    what: "south end of the drive: large level parking lot"
+    notes: "May 2024. A red post stands beside a lamp post on a hatched island (emergency phone post by its look, not confirmed)."
+  - at_campus_m: [300.0, -410.0]
+    what: "coverage: none"
+    notes: "No Street View imagery south of Griffin Hall's bar."
+  # ---- PEREGRINE PATH (campus core) -------------------------------------------------------------------------
+  - at_campus_m: [-84, -64.5]
+    what: "BELL TOWER (very probably): cluster of tall pale uprights of different heights on the lawn, seen from Woodmar Avenue in 2024"
+    notes: "Google Street View May 2024 from [-160.3, -62.2] (view centred on it at heading 92) and [-164.0, -23.1] (heading 117), Jun 2024 from [-162.2, -109.7] (heading 59.7). Position = where those three view directions cross (the three pairs agree within 2 m); not a length read off a picture, but still an estimate: confirm on the aerial photo. About 7 uprights counted from two directions (PNW's text says five steel I-beams: counts disagree, check on site); the tallest stand far above the others and are hidden at the top by a tree, the shortest are about a third of the tallest. Low pale planter boxes and small evergreen shrubs around the foot. A concrete walk passes on its west side over level lawn. In Jul 2011 this spot was lawn with trees beside the asphalt drive. It is about 10 m west of the robot route's line x = -74 near y = -64. Expected on the 2023 aerial photo: yes."
+  # Everything below: Google Street View Jul 2011 unless a line says 2024. "aerial_2023" = would the public 2023
+  # aerial photo be expected to still show it (my guess, for the lead to check).
+  - at_campus_m: [-72.3, 7.3]
+    what: "THE WALL, west one: free-standing concrete wall along the WEST edge of the asphalt service drive, about chest high"
+    notes: "Jul 2011 from [-72.3, 7.3] (its north end is beside this camera), [-73.5, -5.6] (wall on both sides of the view) and [-73.6, -16.8] (its south end is a few metres north of this camera). So it runs north-south from about y = +8 to about y = -10, a little west of x = -76. Pale concrete in vertical panels, about 10 to 12 panels (two counts, not exact). SIDE: west of the path. The yellow ladder-marked walking strip runs ALONG ITS EAST FOOT, with a narrow mulch strip between strip and wall; the path does not go over or through it. LEVELS: none - at both ends the lawn wraps round the wall end level with the asphalt, and lawn lies behind it; it is a screen wall, not a retaining wall. No drop, no rail. 2024: the wall is still there, seen from Woodmar Avenue in May 2024 (best from camera [-167.9, 6.0], also [-164.0, -23.1] and [-160.3, -62.2], about 90 m away): its west face stands clear above the lawn, which agrees with a free-standing wall. aerial_2023: yes."
+  - at_campus_m: [-63.1, 8.3]
+    what: "THE WALL, north dock wall: concrete wall between the walk from the Student Union and the loading-dock court; the court is LOWER than the walk"
+    notes: "Jul 2011 from [-55.4, 12.0], [-63.1, 8.3], [-72.3, 7.3] and [-73.5, -5.6]. Runs from a tall end pier beside the drive at about [-66, 6] east-south-east to the Student Union's west wall. SIDE: south-east (left, walking from the Union) of the walk. Between walk and wall lies a planting bed (shrubs, daylilies) about one to two walk-widths deep, level with the walk. HEIGHT CLASS: knee to waist above the bed on the walk side; about as high as a dumpster (chest to head) on the court side - so the court floor is lower than the walk by something between knee and waist (class only, low confidence; the lidar model should give the number). The path runs along the TOP side; the drop is behind the wall and the bed, so there is no open drop and no rail. A dumpster stood against the wall's court side at its west end. aerial_2023: yes (it belongs to the dock)."
+  - at_campus_m: [-68, -6]
+    what: "THE WALL, south dock wall: concrete wall on the south side of the loading-dock court, about chest high"
+    notes: "Jul 2011 from [-72.3, 7.3] and [-73.6, -16.8]. Starts at the drive's east edge at about [-68, -6] and runs east to the building. Lawn on its south side, level with the drive's kerb. A small utility cart was parked at its west end. aerial_2023: yes."
+  - at_campus_m: [-60, 0]
+    what: "LEVEL CHANGE: loading-dock court of the Student Union, west side - asphalt court between the two dock walls, opening onto the service drive between about y = +5 and y = -5"
+    notes: "Jul 2011. The court lies east of the drive and is entered by trucks straight off it; a box truck stood at the dock. At the building: a raised dock platform (about waist high, the height of a truck bed) with two roll-up doors under a flat concrete canopy - this is the low roof at x -53 to -50, y -9 to 3 in the lidar. The court meets the drive flush (same asphalt). FOR THE ROBOT: where the route's walk reaches the drive at about [-67, 6] it is right at the court's mouth; trucks turn in and out across the walking strip here. Step-free: yes, the whole way; the walk's flared concrete apron meets the asphalt flush. aerial_2023: yes."
+  - at_campus_m: [-74.2, 29.0]
+    what: "north end of the asphalt: the concrete walk from the plaza becomes the asphalt service drive between two square concrete planter boxes"
+    notes: "Jul 2011. Camera stands on a concrete walk 2 panels across. A few panels south of it the walk ends flush at asphalt; one square concrete planter box (knee to waist high, planted) stands at each side of the joint, the gap between them about the width of the walk. From there south the path IS the asphalt drive, with a walking strip marked by two long yellow lines and cross lines (a ladder). No kerb, no step. aerial_2023: unknown - the lead says the drive was rebuilt as a concrete walk south of about y = -27; whether the planters and this joint survive is not known."
+  - at_campus_m: [-74.9, 40.5]
+    what: "round paver plaza on the path (probably Founder's Plaza): circular planted bed in the middle, a paver ring round it, curved benches on the ring"
+    notes: "Jul 2011. The camera stood on the ring. Brick-pattern concrete pavers laid in rings, flush with the concrete walks that leave it north (to Gyte), south (to the drive), east and west (a straight paver walk about 3 people wide, with benches and wildflower beds). The middle is a round bed of ornamental grass: a robot must go ROUND it. Fixed things: curved slatted metal benches with backs (at least 5 seen, on the outer part of the ring), one round ribbed metal bin on the ring's north side, a notice board on two posts beside the walk to the north, lamp posts with banners. No kerb, no step, no wall. aerial_2023: probably yes."
+  - at_campus_m: [-70.5, 64.9]
+    what: "walk from Gyte's south entrance to the round plaza"
+    notes: "Jul 2011. Concrete, 1 panel wide (2 people). A big tree stands about one walk-width east of it; lawn both sides, level. Gardens of tall wildflowers and timber or metal benches lie south and east, along the paver walk at y about 49 (camera [-61.9, 49.2])."
+  - at_campus_m: [-57.9, 42.0]
+    what: "second walk: from the paver walk south-east to the Student Union's north-west corner"
+    notes: "Jul 2011, cameras [-57.9, 42.0] and [-53.5, 34.2]. Concrete, 2 panels across. Lawn with trees and 4 timber picnic tables to the west of it; dark lamp posts at its edge; a round drain cover in the lawn. Level."
+  - at_campus_m: [-67, 13]
+    what: "sculpture: a white bird with spread wings on a tree-stump pedestal, a second lower stump beside it, in a round flower bed"
+    notes: "Jul 2011 from [-63.1, 8.3] looking north-west. Stands in the lawn between the walk from the Union and the asphalt drive, north of the apron: two to three walk-widths from the walk, about one from the drive's east edge. Position judged from one view, not crossed. aerial_2023: unknown (small)."
+  - at_campus_m: [-73.7, -29.2]
+    what: "service drive south of the dock: full kerb along the EAST edge, none on the west"
+    notes: "Jul 2011. East edge: concrete kerb with a storm-drain grate in the gutter, lawn behind it slightly higher; concrete walks cross that lawn to the Union's south-west corner and meet the drive at about y = -20. West edge: asphalt level with lawn. Dark square lamp posts with box lights in the east lawn. aerial_2023: changed here (rebuilt south of about y = -27, per the lead)."
+  - at_campus_m: [-74.1, -64.5]
+    what: "where the bell tower now stands: in 2011 lawn and trees, level"
+    notes: "Jul 2011, looking west from the drive: lawn, trees in mulch rings, a parking lot beyond. Nothing built."
+  - at_campus_m: [-72.1, -76.4]
+    what: "junction at y = -76: brick structure with a shrub bed in the lawn south-west of it; walk west to the parking lot"
+    notes: "Jul 2011. The west walk is concrete, 2 panels across, lamp post at its north edge. The brick structure (the first pass called it a monument sign) stands several walk-widths south of that walk. Farther west, near [-99, -88], a brown-red upright sculpture stands on a round planted bed beside the walk (seen from camera [-99.5, -88.3]). aerial_2023: unknown."
+  - at_campus_m: [-150, -45]
+    what: "2024, from Woodmar Avenue: level lawn between the street and the path; a tall blue upright sculpture on the lawn"
+    notes: "May 2024 from [-160.3, -62.2]. The blue sculpture is seen at heading about 83 from that camera, between the street and the Student Union; its distance was not established (the at_campus_m here is only the direction, not a position). Concrete walks cross the lawn; dark lamp posts along the walk in front of the Union's west side. No steps, banks or new walls could be made out from the street."
+
+peregrine_path_from_the_web:    # facts in our words; page and date for each
+  - fact: "Peregrine Path is the outdoor walk between Lawshe Hall and the Gyte building, continued indoors as a corridor from Gyte through the Gyte Annex and Powers to the Anderson building; it is marked on campus maps and guide signs."
+    source: "PNW Hammond campus map PDF, Aug 2020 (pnw.edu); same text on an older copy of the map hosted by the Chicago ACS section"
+  - fact: "The name is older than PNW: Purdue Calumet's 2008 master plan already speaks of 'the existing Peregrine Path' as a corridor of buildings."
+    source: "Purdue University Calumet Master Plan Report, Mar 2008 (purdue.edu), seen as a search snippet only"
+  - fact: "Bell tower: steel I-beams of different sizes, meant to look like a mountain peak; one electric aluminium bell on a fixture at the top; several benches planned at the foot of the beams; concrete base poured 9 Nov 2021; first beams set later that month; builder Larson-Danielson; in the south-west of the campus by Lawshe Hall, near the Student Union and the Nelson building."
+    source: "pnw.edu news, 'Bell Tower Under Construction at Hammond Campus', 23 Nov 2021"
+  - fact: "Bell tower finished Apr 2022, first chimes 29 Apr 2022; five I-beams spiral upward and the tallest meet at a diamond-shaped top; the PNW logo is set at the bottom centre of the structure and its walkway; steel given by Lenex Steel; designed by PNW technology students as a 2019-20 capstone. No height, no plaza, no seat wall, no steps are mentioned."
+    source: "pnw.edu news, 'Purdue Northwest Celebrates New Campus Bell Tower', 29 Apr 2022"
+  - fact: "Nils K. Nelson Bioscience Innovation Building: opened autumn 2020, about 68,000 sq ft, three floors plus a penthouse, brick ground floor with lighter metal panels above, placed next to the main parking lot as the campus's new front door. None of the pages says anything about walls, terraces, steps, ramps or a plaza outside it."
+    source: "pnw.edu story 21 Aug 2020; ArchDaily project page (CannonDesign), 2021; Alucobond blog 26 Apr 2021"
+  - fact: "Outdoor sculptures on the Hammond campus are partly on loan and change (the Odyssey exhibit): any sculpture seen in 2011 may be gone and others added."
+    source: "press pieces on PNW's Odyssey sculpture exhibit, 2016-2017 (search snippets)"
+  - not_found: "No public page found that names a wall, an amphitheatre, steps, a ramp, a clock or a gateway on Peregrine Path, or gives the bell tower's height."
+
+peregrine_path_what_it_is_in_the_pictures: >
+  In Jul 2011 the outdoor Peregrine Path ran, north to south: Gyte's south entrance [-70.5, 65], a short concrete
+  walk, the round paver plaza at about [-75, 40], a concrete walk to about y = 22, then the asphalt service drive
+  with a yellow ladder-marked walking strip from y = 22 to y = -72 along x = -73 to -74, then a concrete walk on
+  to Lawshe Hall. The robot's route joins it at about [-67, 6], at the mouth of the Student Union's loading dock.
+  The whole line is step-free and flush in 2011; the only level change is the dock court beside it.
+
+cameras_used_campus_core_campus_m:
+  street_view_2011: [[-70.5, 64.9], [-61.9, 49.2], [-57.9, 42.0], [-53.5, 34.2], [-74.9, 40.5], [-74.2, 29.0], [-55.4, 12.0], [-63.1, 8.3], [-72.3, 7.3], [-73.5, -5.6], [-73.6, -16.8], [-73.7, -29.2], [-74.1, -64.5], [-72.1, -76.4], [-99.5, -88.3], [-89.8, -104.4], [-162.9, 57.6]]
+  street_view_2024_woodmar_avenue: [[-160.3, -62.2], [-164.0, -23.1], [-162.2, -109.7], [-167.9, 6.0]]
+  no_panorama_between: "y = 7.3 and y = 29.0 on the drive (a request at y = 18 snapped back to [-72.3, 7.3]); stations on this line are about 10 to 20 m apart, not every 10 m"
+
+could_not_see:
+  - "anything on Peregrine Path built after Jul 2011 from close up: the bell tower's base, benches, paving and logo; the rebuilt walk south of y = -27; the Nelson building's west side and whatever walls, steps or ramps came with it"
+  - "the path between y = -78 and y = -146: no panorama on it (first pass said the same)"
+  - "how high the dock walls and the west wall are in metres, and the drop into the dock court: classes only"
+  - "Griffin Hall's court and east end; Peregrine's wing sides; three sides of the Fitness Center"
+
+summary: >
+  (1) NAME: "Peregrine Path" is PNW's name for the outdoor walk between Lawshe Hall and Gyte in the campus core
+  (campus map, 2020), not the path to Peregrine Hall. High confidence.
+  (2) HOUSING (what was first asked): no wall, no steps, no ramp, no bell around Peregrine and Griffin Halls; level
+  walks, porches at grade, a signalised crosswalk over 173rd Street at about x = 0 with flush landings. Griffin Hall
+  already stands in the Jul 2011 pictures. High confidence for what was seen; Griffin's court not seen.
+  (3) THE WALL is most likely the concrete walls at the Student Union's loading dock, where the route meets the
+  path: a free-standing chest-high wall along the west edge of the drive from about y = +8 to -10 (walking strip
+  at its foot, no level change), and two dock walls east of the drive; the dock court between them is lower than
+  the walk. Jul 2011, good views; the west wall still shows in May 2024 from Woodmar Avenue. Whether this is the
+  wall Jih means: medium confidence - ask him.
+  (4) THE BELL: a cluster of about 7 tall pale uprights at about [-84, -64.5], about 10 m west of the route's line,
+  seen only from Woodmar Avenue in 2024, 75 m away; position from three crossed view directions. PNW: steel
+  I-beams, built Nov 2021 to Apr 2022, benches at the foot, logo in the walkway. Medium-high confidence it is the
+  tower; its base was not seen.
+  (5) OTHER STRUCTURES on the path in 2011: a round paver plaza with a planted centre and curved benches at about
+  [-75, 40]; two concrete planter boxes where the walk becomes asphalt near y = 22; a bird sculpture on a stump
+  near [-67, 13]; a full kerb along the drive's east edge south of the dock; lamp posts; a brick structure at the
+  y = -76 junction.
+  (6) Google has only Jul 2011 on the campus-core walks: nothing built since can be checked there.

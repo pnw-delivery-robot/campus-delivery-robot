@@ -6,8 +6,10 @@ Campus world, sensors on, the curb detector, both LiDARs and the safety monitor 
 nobody walking). The cart is put under a roof and told to drive straight at 0.9 m/s:
   - Student Union, covered walkway on the north side, in the lane along the window wall, heading for the open
     west end: it must get out from under the roof;
-  - Gyte, open floor under the south wing, in the lane between the south columns and the tables: it must get
+  - Gyte, open floor under the south wing, in the lane between the tables and the north columns: it must get
     through;
+  - the service drive west of the Student Union, down the marked walking lane with a chest-high wall 3.4 m
+    to one side and the dock walls' ends to the other: it must get through;
   - Gyte, the same floor down the middle, where a picnic table stands: it must stop before the table.
 The places and sizes are those of worlds_src/pnw_hammond_building_details.yaml, most of which are estimates.
 
@@ -43,8 +45,10 @@ from gz.transport13 import Node as GzNode
 CASES = [
     {"name": "Student Union: out of the covered walkway by its west end", "start": (-28.0, 13.7), "dir": (-1, 0),
      "drive_m": 27.0, "expect": "through"},
-    {"name": "Gyte: along the open floor beside the tables", "start": (-26.0, 81.0), "dir": (-1, 0),
+    {"name": "Gyte: along the open floor between the tables and the north columns", "start": (-26.0, 85.7), "dir": (-1, 0),
      "drive_m": 30.0, "expect": "through"},
+    {"name": "Service drive: down the walking lane between the screen wall and the dock walls", "start": (-73.6, 9.0), "dir": (0, -1),
+     "drive_m": 26.0, "expect": "through"},
     {"name": "Gyte: down the middle of the open floor, a picnic table in the way", "start": (-30.0, 83.75), "dir": (-1, 0),
      "drive_m": 30.0, "expect": "stopped"},
 ]

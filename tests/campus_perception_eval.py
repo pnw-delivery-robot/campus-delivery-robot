@@ -156,6 +156,8 @@ class Recorder(Node):
                                for a, b in zip(bl["pts"][:-1], bl["pts"][1:]))
             real = real or any(rect_wall_dist((wx, wy), r) <= 1.0     # walls behind a covered walkway, courtyard walls
                                for g in self.truth.get("ground_floor_walls", []) for r in g["rects"])
+            real = real or any(seg_dist((wx, wy), a, b) <= 1.0          # free-standing and retaining walls
+                               for w in self.truth.get("walls", []) for a, b in zip(w["line"][:-1], w["line"][1:]))
             ground = label[(dx, dy)] == "possible_ground"
             if ground:                       # the tracker's own label: tilted cart, track where the scan meets the ground
                 self.stats["ground_real" if real else "ground_fp"] += 1

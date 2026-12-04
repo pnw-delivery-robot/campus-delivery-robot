@@ -136,6 +136,35 @@ def main():
         if any(math.hypot(x - c["x"], y - c["y"]) < c["size_m"] / 2 + 0.15 for c in cols):
             problems.append(f"placed {f['kind']} at ({x}, {y}) stands on a column")
 
+    # structures: walls, raised ground, ramps, steps, one-off things
+    structs = det.get("structures", [])
+    wall_segs = []
+    for k, st in enumerate(structs):
+        what = f"structures[{k}] ({st.get('kind')}{', ' + st['name'] if st.get('name') else ''})"
+        if not st.get("source"):
+            problems.append(f"{what} has no source")
+        if st.get("kind") not in cb.STRUCTURE_KINDS:
+            problems.append(f"{what}: unknown kind")
+            continue
+        if st["kind"] == "wall":
+            wall_segs += [(a, b, float(st.get("thickness_m", 0.3))) for a, b in zip(st["line"][:-1], st["line"][1:])]
+        if st["kind"] == "platform":
+            try:
+                cb.check_rectilinear(st["pts"], what)
+            except ValueError as e:
+                problems.append(str(e))
+        if st["kind"] in ("ramp", "steps"):
+            run = math.dist(st["from"], st["to"])
+            slope = float(st["rise_m"]) / run
+            if st["kind"] == "ramp":
+                notes.append(f"{what}: slope 1:{1 / slope:.1f}" + (" (steeper than the 1:12 a wheelchair ramp may have)" if slope > 1 / 12 + 1e-6 else ""))
+            else:
+                notes.append(f"{what}: {st['risers']} risers of {float(st['rise_m']) / int(st['risers']) * 1000:.0f} mm: not for the cart")
+    try:
+        cb.structures_sdf(structs, lambda x, y: curb)
+    except (ValueError, KeyError, TypeError) as e:
+        problems.append(f"structures do not build: {e!r}")
+
     # the route as last generated, if there is one (colcon build writes it)
     route_file = ROOT / "install/cart_gazebo/share/cart_gazebo/campus/route_sulb_calumet.json"
     if route_file.exists():
@@ -153,6 +182,13 @@ def main():
             dmin = min(math.hypot(x - c["x"], y - c["y"]) for x, y in pts)
             if dmin < c["size_m"] / 2 + CART_HALF_WIDTH + 0.33:
                 problems.append(f"the route passes {dmin:.2f} m from the column at ({c['x']}, {c['y']})")
+        for a, b, t in wall_segs:
+            dmin = min(seg_dist(q, a, b) for q in pts)
+            if dmin < t / 2 + CART_HALF_WIDTH + 0.15:
+                problems.append(f"the route passes {dmin:.2f} m from the wall {a} - {b}")
+        for st in structs:
+            if st.get("kind") == "steps" and min(seg_dist(q, st["from"], st["to"]) for q in pts) < float(st["width_m"]) / 2:
+                problems.append(f"the route goes over the steps at {st['from']}")
         for owner, f in placed:
             if f.get("kind") in cf.CATALOGUE:
                 dmin = min(math.hypot(x - f["at"][0], y - f["at"][1]) for x, y in pts)
@@ -162,7 +198,7 @@ def main():
     else:
         notes.append("route not checked: no generated route (run colcon build first)")
 
-    print(json.dumps({"pass": not problems, "buildings_with_details": len(det["buildings"]), "placed_things": len(placed),
+    print(json.dumps({"pass": not problems, "buildings_with_details": len(det["buildings"]), "placed_things": len(placed), "structures": len(structs),
                       "problems": problems, "notes": notes}, indent=1))
     sys.exit(0 if not problems else 1)
 

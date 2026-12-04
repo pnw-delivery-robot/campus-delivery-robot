@@ -1,0 +1,503 @@
+group: pass2_buildings
+looked_on: 2026-12-03
+status: >
+  DONE for items 1 to 5 and 7 of the task; item 6 (Peregrine Hall, Griffin Hall) was dropped on the lead's
+  instruction (another agent has them). About 82 panorama views of the 120 budgeted. A first attempt found the
+  browser bridge down (five failures in a row) and stopped; the lead restarted the run and the connection then
+  held to the end. One tab (tab-7) was used and closed.
+method_note: >
+  All views are Google Street View (no photo spheres by others). Date read from the page title card each time.
+  No image was saved. Counts, kinds and size classes only. Camera positions are the ones the page URL reported,
+  converted with the brief's formulas. Where a ratio is given (Gyte row gap against column spacing) it is a size
+  class judged inside the same views, not a length. The page caps the field of view at 90 (a request for 100
+  or 110 is shown at 90) and the number is the vertical angle of the tall browser pane, so "widest view" below
+  means about 79 degrees side to side.
+
+buildings:
+  - name: "Purdue Fitness & Recreation Center"
+    new_or_correction: "new (first pass did not look at it)"
+    imagery: [{captured: "2024-05", by: "Google Street View"}, {captured: "2011-07", by: "Google Street View"}]
+    camera_imagery: "2024-05: [-45.1,-448.3] [-45.0,-428.6] [-45.0,-438.0] (street along the west side) and [17.2,-522.7] [27.0,-520.1] [46.6,-515.8] (car park south of the building). 2011-07: all others (campus walks and lawn)."
+    cameras_used_campus_m: [[9.8, -397.2], [-45.1, -448.3], [64.6, -428.3], [-45.0, -428.6], [17.2, -522.7], [-43.5, -473.2], [-45.0, -438.0], [-42.1, -493.0], [27.0, -520.1], [63.9, -472.9], [37.7, -410.1], [17.4, -414.6], [-27.6, -398.4], [46.6, -515.8]]
+    cameras_under_a_roof_campus_m: [[17.4, -414.6]]
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: "1 for the west, north and south parts (low). The east part is one tall windowless hall, about twice as high as the low parts."
+    layout_in_our_words: >
+      A low one-storey brick building wrapped round a tall box (the gym hall) on the east side. Every low part
+      has the same look: red-brown brick wall about one door and a half high, with a deep band of dark grey-green
+      standing-seam metal above it (a mansard-like fascia about half as tall as the brick below). The tall hall
+      is brick in its lower half and grey-green ribbed metal in its upper half. Two entrances are recessed
+      porches under the roof (west and north); neither is in the model.
+    facades:
+      - side: west (faces the street; main entrance)
+        edge_campus_m: [[-28.1, -461.3], [-29.4, -410.4]]
+        seen: good
+        imagery_used: "2024-05 from the street at [-45.0,-428.6], [-45.0,-438.0], [-45.1,-448.3]; 2011-07 from [-43.5,-473.2]"
+        material: "red-brown brick, one storey, small square dark windows, deep dark grey-green standing-seam metal fascia above; a taller block with a brick band between two metal bands rises behind"
+        ground_floor: mixed
+        covered_walkway:
+          extent: "not a walkway: one entrance porch that sticks out west of the wall (the footprint jog x -38.2 to about -29, y -437.4 to -429.4). Open to the west across its whole width; brick side walls north and south."
+          columns: {count: 2, shape: square, cladding: "red-brown brick piers, one at each outer corner of the porch", width_class: "about as wide as one door leaf"}
+          column_rows_deep: 1
+          depth_class: "doors stand about two to three door widths behind the piers"
+          clear_height_class: "about one door and a quarter (door plus a low transom)"
+          floor: "plain concrete, flush with the wide concrete walk that comes straight from the street sidewalk"
+          fascia: "the same deep metal band wraps the porch; a large sign board with the building name is fixed to its west face"
+        doors:
+          - {where: "back of the porch, facing west", kind: "bank of dark-framed glass doors, about 4 leaves", steps: 0, ramp: no, handrail: no}
+        fixed_things:
+          - {kind: sign, count: 1, where: "building-name board on the porch fascia"}
+          - {kind: sign, count: 1, where: "small plaque on the south pier, facing west"}
+          - {kind: bin, count: 1, where: "inside the porch against the north side wall"}
+          - {kind: other, count: 1, where: "wall-mounted metal box (ash urn or cabinet) on the north pier's north face"}
+          - {kind: slab_bench, count: 1, where: "on the lawn south of the porch beside the shrub bed (2024)"}
+          - {kind: slab_bench, count: 1, where: "on the lawn north-west of the porch near the sidewalk (2024, seen at the edge of one view)"}
+          - {kind: sign, count: 1, where: "small sign on a post in the planting bed in front of the west wall, about y -448"}
+          - {kind: planter, count: 1, where: "shrub beds along the foot of the wall both sides of the porch"}
+        notes: "Lawn with large trees between the street sidewalk and the wall. No step or curb between the sidewalk, the walk and the porch floor."
+        confidence: high
+      - side: north
+        edge_campus_m: [[-29.4, -410.4], [19.5, -410.4]]
+        seen: partly
+        imagery_used: "2011-07 from [9.8,-397.2], [-27.6,-398.4], [17.4,-414.6]"
+        material: "same one-storey brick with small square windows and the deep dark metal fascia"
+        ground_floor: mixed
+        covered_walkway:
+          extent: "one recessed entrance porch cut into the north-east corner of this block, around x 13 to 19.5, y -410.4 to about -418. Camera [17.4,-414.6] stood in it with a flat white soffit overhead; that point is 4 m inside the model footprint."
+          columns: {count: 1, shape: round, cladding: "slim dark steel post at the porch's outer north edge", width_class: "about a hand wide"}
+          column_rows_deep: 1
+          depth_class: "about two to three door widths from the roof edge to the doors"
+          clear_height_class: "about one door and a quarter"
+          floor: "plain concrete, flush with the walk"
+          open_sides: "north and north-west; a brick wall closes the east side"
+        doors:
+          - {where: "back of the porch, facing north", kind: "dark-framed glass doors, 2 leaves with glazed side panels, a door-number plate on the glass", steps: 0, ramp: no, handrail: no}
+        fixed_things:
+          - {kind: sign, count: 1, where: "sign on a post beside the walk about halfway between [9.8,-397.2] and the porch"}
+          - {kind: planter, count: 1, where: "shrub and ground-cover beds along the wall"}
+        notes: "A concrete walk curves from the lawn path at about [9.8,-397.2] south-east into the porch. Dense trees and evergreens hide much of the wall. East of the porch (x 19.5 to 51, y -422) evergreens hide the wall completely from [37.7,-410.1]; the tall hall's dark metal upper wall shows above them."
+        confidence: medium
+      - side: east (the tall hall)
+        edge_campus_m: [[51.2, -422.1], [50.4, -477.8]]
+        seen: good
+        imagery_used: "2011-07 from [64.6,-428.3] and [63.9,-472.9]; 2024-05 from [46.6,-515.8]"
+        material: "tall windowless wall: red-brown brick lower half with brick pilasters, grey-green ribbed metal upper half"
+        ground_floor: solid
+        doors:
+          - {where: "north part, about y -430", kind: "2 dark service openings (roll-up or double doors) side by side", steps: 0, ramp: no, handrail: no}
+          - {where: "south part, about y -470", kind: "dark double service door", steps: 0, ramp: no, handrail: no}
+          - {where: "south-east corner (x about 45 to 50, y about -478 to -486)", kind: "glazed door at ground level (2024)", steps: "not resolved", ramp: "not resolved", handrail: "not resolved"}
+        fixed_things:
+          - {kind: other, count: 1, where: "chain-link fence compound along the foot of this wall for most of its length, with a double gate near the north end; stored equipment inside (2011)"}
+        notes: "A concrete apron lies inside the fence; lawn outside it. In 2024 a drive with a yellow-painted kerb curves round the south-east corner."
+        confidence: medium
+      - side: south
+        edge_campus_m: [[-23.3, -484.0], [45.1, -486.4]]
+        seen: partly
+        imagery_used: "2024-05 from the car park at [17.2,-522.7], [27.0,-520.1], [46.6,-515.8]; 2011-07 from [-42.1,-493.0]"
+        material: "one-storey brick with small square windows and the deep dark metal fascia; the tall hall rises behind the east half"
+        ground_floor: mixed
+        covered_walkway:
+          extent: "one roofed service bay about in the middle (near the footprint jog x 9 to 18, y -484 to -491): the roof and its deep metal fascia carry on over a recess that is open to the south, about three door widths deep; an asphalt drive with yellow-painted kerbs runs straight to it from the car park"
+          columns: {count: 2, shape: square, cladding: "red-brown brick piers, one each side of the opening (the west one about two doors wide, the east one about one door wide)", width_class: "see cladding"}
+          column_rows_deep: 1
+          clear_height_class: "about one door and a half"
+          floor: "concrete pad at the doors, level with the asphalt drive as far as the fov 30 view shows"
+        doors:
+          - {where: "back wall of the service bay, east half, facing south", kind: "2 pairs of dark-framed glazed double doors side by side", steps: 0, ramp: no, handrail: no}
+        fixed_things:
+          - {kind: other, count: 1, where: "chain-link enclosure beside the service bay on its east side"}
+          - {kind: sign, count: 4, where: "parking signs on posts along the car park's north kerb, x about 20 to 45"}
+          - {kind: lamp_post, count: 1, where: "dark pole at the car park's north kerb, about x 35"}
+          - {kind: bin, count: 1, where: "at the kerb corner where the service drive leaves the car park, about [12, -505]"}
+        notes: "A lawn strip with large trees separates the car park from the wall; the car park has a raised kerb. West of the service bay the wall was seen only from far."
+        confidence: medium
+    courtyards: []
+    not_in_the_model:
+      - "west entrance porch on 2 brick piers, open to the west, level with the walk from the street"
+      - "north entrance porch recessed into the block (camera stood under its roof at [17.4,-414.6]), one slim steel post"
+      - "the building is low (one storey) on the west, north and south, with one tall windowless hall on the east; the model has one flat block"
+      - "roofed service bay on the south side with a drive into it"
+      - "chain-link compound along the east wall"
+    could_not_see:
+      - "north wall east of the north porch (evergreens)"
+      - "south wall west of the service bay at close range"
+      - "threshold of the south-east corner door"
+
+  - name: "Purdue University Police"
+    new_or_correction: "new"
+    imagery: [{captured: "2011-07", by: "Google Street View"}]
+    newer_imagery_note: "no 2024 panorama was offered at any point tried round this building; all five cameras are 2011-07 on campus drives and car-park aisles"
+    cameras_used_campus_m: [[51.9, 245.9], [74.2, 247.8], [26.3, 294.0], [26.5, 316.0], [84.5, 246.4]]
+    cameras_under_a_roof_campus_m: []
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: "1 tall storey: the walls are about two and a half doors high and blank above door height; windows only at ground level on the west side"
+    facades:
+      - side: west (entrance side, faces a car park)
+        edge_campus_m: [[44.6, 265.1], [44.4, 310.6]]
+        seen: good
+        material: "red-brown brick, divided into bays by thin pale vertical strips (about 8 bays); plain pale coping; 2 round metal stacks on the roof"
+        ground_floor: solid
+        doors:
+          - {where: "a little south of the middle: north end of a one-door-high pale concrete frame set flush in the wall", kind: "single glazed door with a red door-number plate above; 7 narrow tall window strips between pale concrete fins fill the rest of the frame to the south", steps: "not resolved (the foot was hidden)", ramp: "not resolved", handrail: no}
+          - {where: "north end, beside the north-west corner", kind: "dark single door", steps: "not resolved", ramp: no, handrail: no}
+        fixed_things:
+          - {kind: sign, count: 1, where: "name plaque high on the wall near the north-west corner"}
+          - {kind: sign, count: 1, where: "low sign board standing in the shrub bed at the north-west corner"}
+          - {kind: hydrant, count: 1, where: "on the lawn near the north-west corner, yellow"}
+          - {kind: other, count: 1, where: "red standpipe post against the wall at the north-west corner"}
+          - {kind: bin, count: 1, where: "at the kerb by the north-west corner, dark with a pale band"}
+          - {kind: lamp_post, count: 1, where: "tall pole on the lawn strip in front of the entrance frame"}
+        notes: "A lawn strip lies between the car-park stalls and the wall; the stalls come right up to it. No canopy, no columns, nothing recessed."
+        confidence: medium
+      - side: south (faces a campus drive)
+        edge_campus_m: [[44.6, 265.1], [68.2, 265.3]]
+        seen: good
+        material: "blank red-brown brick with brick pilasters, no windows, no door seen"
+        ground_floor: solid
+        doors: []
+        fixed_things:
+          - {kind: other, count: 1, where: "chain-link utility compound against the east half of this wall, with a tank or generator inside"}
+          - {kind: bollard, count: 4, where: "yellow, in a row at the kerb in front of that compound"}
+          - {kind: other, count: 1, where: "large tree at the south-west corner"}
+        notes: "The drive south of the building has a double yellow centre line and a raised kerb on the building side. South of the drive: a car park with a kerbed island holding a lamp post, a bin and a sign post near [62, 240]."
+        confidence: high
+      - side: east
+        edge_campus_m: [[68.2, 265.3], [68.2, 310.8]]
+        seen: partly
+        material: "seen at a slant from [84.5,246.4] only: a pale painted or panel wall, lower-looking than the brick; trees and a dark board fence enclose a yard east of the building"
+        ground_floor: solid
+        notes: "No panorama east of the building: requests at [80,288] and [80,330] snapped to the drive and the west aisle."
+        confidence: low
+      - side: north (faces a service lane)
+        edge_campus_m: [[68.2, 310.8], [44.4, 310.6]]
+        seen: partly
+        material: "same brick with pale vertical strips, seen at a flat angle from [26.5,316.0]"
+        ground_floor: solid
+        fixed_things:
+          - {kind: other, count: 1, where: "FREE-STANDING carport on the north side of the service lane, opposite this wall: flat white roof on slim posts, open sides, at least 5 bays, vehicles under it; roughly x 0 to 40, y 325 to 335 (position judged from one view at [26.5,316.0], low confidence). Not in buildings.json."}
+        notes: "Vehicles parked along the wall in the lane."
+        confidence: low
+    courtyards: []
+    not_in_the_model:
+      - "one tall blank storey, not window bands; entrance frame with door and 7 window strips on the west side"
+      - "fenced utility compound and 4 yellow bollards on the south side"
+      - "free-standing carport north of the service lane (not a building in buildings.json)"
+      - "no covered walkway, canopy or column anywhere seen"
+    could_not_see:
+      - "east facade square-on and the yard behind the fence"
+      - "north facade square-on"
+      - "the foot of the west entrance door (steps or level)"
+
+  - name: "University Services"
+    new_or_correction: "new"
+    imagery: [{captured: "2024-05", by: "Google Street View"}, {captured: "2024-07", by: "Google Street View (169th St, far view of the north side)"}]
+    cameras_used_campus_m: [[167.7, 302.0], [191.9, 304.3], [226.8, 347.3], [147.9, 439.7]]
+    camera_imagery: "[167.7,302.0] and [191.9,304.3]: 2024-05, car-park aisle south of the building. [226.8,347.3]: 2024-05, Wicker Ave. [147.9,439.7]: 2024-07, 169th St."
+    cameras_under_a_roof_campus_m: []
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: "1 tall storey (shed-type building); the office end on the south side has tall two-pane windows but no second window row"
+    facades:
+      - side: south (faces a car park)
+        edge_campus_m: [[112.7, 338.0], [175.3, 338.4]]
+        seen: good
+        material: "tan vertical ribbed metal siding with a deeper band of lighter tan ribbed metal along the top (about a quarter of the wall height); low-pitch roof behind"
+        ground_floor: solid
+        doors:
+          - {where: "a little east of the middle of the part seen (about x 150 to 160)", kind: "single glazed door with a side light and transom, dark frame", steps: "0 seen (foot partly hidden by parked cars)", ramp: no, handrail: no}
+        fixed_things:
+          - {kind: sign, count: 5, where: "parking signs on posts in the planting island between the aisle and the stalls, about y 310"}
+          - {kind: lamp_post, count: 2, where: "tall poles in the planting islands near [175, 305] and [190, 308], with banners"}
+          - {kind: other, count: 1, where: "tall red emergency call post in the planting island near [188, 306]"}
+          - {kind: other, count: 1, where: "louvre vent on the wall east of the door"}
+        notes: "A lawn strip with small trees and shrubs lies between the stalls and the wall. The car park has kerbed planting islands."
+        confidence: medium
+      - side: east (faces Wicker Ave across a car park)
+        edge_campus_m: [[175.3, 338.4], [175.1, 370.2]]
+        seen: good
+        material: "same tan ribbed metal over a pale concrete base course"
+        ground_floor: solid
+        doors:
+          - {where: "middle and north part", kind: "2 large grey overhead (roll-up) doors; a third may be hidden by a tree", steps: "not resolved (they may sit on a raised dock: a pale concrete base runs under them)", ramp: "not resolved", handrail: no}
+          - {where: "south of the overhead doors", kind: "single glazed door", steps: "not resolved", ramp: no, handrail: no}
+        fixed_things:
+          - {kind: planter, count: 1, where: "shrub hedge between the avenue's sidewalk lawn and the car park"}
+        notes: "Service vehicles park in front. Street trees and a concrete sidewalk along the avenue."
+        confidence: medium
+      - side: north
+        edge_campus_m: [[175.1, 370.2], [112.5, 369.8]]
+        seen: partly
+        material: "low long tan and brown wall seen from 70 m across a lawn with large trees; nothing else resolved"
+        ground_floor: solid
+        confidence: low
+      - side: west
+        edge_campus_m: [[112.5, 369.8], [112.7, 338.0]]
+        seen: not_at_all
+        confidence: low
+    courtyards: []
+    not_in_the_model:
+      - "metal-sided shed with a low-pitch roof, not a flat block with window bands"
+      - "overhead service doors on the east side"
+      - "no covered walkway, canopy or column seen"
+    could_not_see:
+      - "west facade; north facade at close range"
+      - "whether the east overhead doors are at grade or dock height"
+
+  - name: "Millard E. Gyte Science Building"
+    new_or_correction: "follow-up: corrects the first pass's column counts and row-gap class, adds the west facade"
+    imagery: [{captured: "2011-07", by: "Google Street View"}]
+    cameras_used_campus_m: [[-136.4, 100.1], [-35.1, 84.5], [-63.7, 84.5], [-77.7, 81.8], [-70.5, 64.9]]
+    cameras_under_a_roof_campus_m: [[-35.1, 84.5], [-63.7, 84.5], [-77.7, 81.8]]
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: 2
+    facades:
+      - side: west
+        edge_campus_m: [[-129.6, 122], [-129.6, 74]]
+        seen: partly
+        imagery_used: "2011-07 from [-136.4,100.1], about 7 m from the wall; headings 40, 90, 125, 185"
+        material: "red-brown brick, two storeys; windows in groups inside pale stone frames; the entrance has tall pale stone jambs"
+        ground_floor: solid
+        doors:
+          - {where: "a little south-east of the camera, about y 93 to 97", kind: "dark double glass doors in a pale stone surround, red door-number plate above, a wall lantern on each jamb", steps: 0, ramp: no, handrail: no}
+        fixed_things:
+          - {kind: rail, count: 1, where: "black metal railing along the foot of the wall north of the door, guarding a sunken light well in front of a ground-level window group (LEVEL CHANGE: a drop behind the rail)"}
+          - {kind: planter, count: 1, where: "raised brick planter with a pale coping against the wall south of the door, about knee to waist high (WALL)"}
+          - {kind: bin, count: 1, where: "square pebble-concrete bin at the south side of the door"}
+          - {kind: other, count: 1, where: "timber edge of a bench or planter in the bed north-west of the camera (seen at the picture's edge only)"}
+        notes: "A wide concrete walk runs to the door, flush; a narrower walk curves away south-west along the brick planter. Lawn and trees to the west and south. Trees hid the upper storey and everything north of about y 110 and south of about y 85."
+        confidence: medium
+      - side: south (covered floor under the south wing; recount)
+        edge_campus_m: [[-129.6, 74], [-22, 74]]
+        seen: good
+        ground_floor: covered_walkway
+        covered_walkway:
+          columns:
+            shape: round
+            cladding: "small light-grey mosaic tiles (confirmed close up at [-77.7,81.8])"
+            count_south_row: 11
+            count_north_row: 8
+            count_method: >
+              SETTLES THE FIRST PASS'S RANGES (10 or 11, and 7 or 8) at the upper value of each. Counted from
+              camera C [-63.7,84.5] in six views (widest view east and west, fov 30 east, fov 40 west, and
+              straight south and straight north), checked from A [-35.1,84.5] (fov 30 and 80 west, widest
+              view east) and D [-77.7,81.8] (widest view east, fov 30 at heading 80, widest view south-west
+              and west). A view along the aisle cannot show a column that stands level with the camera; the
+              views straight south and straight north from C show one such column in each row, and A has one
+              too. South row from C: 3 to the west + 1 level with the camera + 7 to the east = 11. South row
+              from A: 8 to the west + 1 level + 2 to the east = 11. North row from C: 2 west + 1 level +
+              5 east = 8; from D: 6 seen to the east + the 2 nearest outside the picture = 8. The same
+              columns were matched between the wide and the narrow view each time, and between cameras by
+              the bins that stand beside them.
+            count_confidence: "south row 11: high (two cameras agree). North row 8: high for C, medium for D (its two nearest columns were outside the picture)."
+            bays: "south row 10 bays; north row 7 bays"
+            how_the_rows_line_up: "columns stand in pairs across the aisle. The south row runs one column further west than the north row (the north row stops at the glass lobby G-3) and two columns further east (the north row stops at the east wing's stone-faced wall)."
+            note_on_the_browser: "the page caps the field of view at 90: a request for fov=100 or 110 is shown at 90 (the URL says 90y). The number is the VERTICAL field of view of the tall browser pane, so the picture is narrower sideways than the number suggests (about 79 degrees at fov 90)."
+          column_rows_deep: 2
+          depth_class: >
+            CORRECTS THE FIRST PASS ("about one column spacing; bays look square"): the gap between the two
+            rows is wider than the spacing between neighbouring columns in a row, by about a quarter to a
+            third: about one and a quarter times, clearly less than one and a half times and nowhere near
+            twice. Compared with: the same rows' own column spacing, in the same views. At C and at A the
+            first column ahead in each row and the column level with the camera fix how far the camera
+            stands from each row in units of that row's spacing (C: about 0.66 spacings from the south row
+            and 0.61 from the north row, sum 1.27; A: about 0.75 and 0.5, sum 1.25). Angles only, no
+            lengths. Medium confidence; a bay is a little deeper across the aisle than it is long.
+          floor: "as the first pass said: concrete with one framed red brick-paver panel per bay"
+        fixed_things:
+          - {kind: other, count: 1, where: "six-sided pale concrete ash urn or bin at the foot of the SECOND south-row column from the west end, on its north-east side"}
+          - {kind: bin, count: 1, where: "dark slatted bin with a dome lid just north of the WESTMOST south-row column, against the west block's brick wall"}
+          - {kind: sign, count: 1, where: "sandwich board between the westmost and second south-row columns (movable)"}
+          - {kind: slab_bench, count: 2, where: "side by side at the south edge of the paving, along the foot of the west block's blank brick wall, south-west of the westmost column; dark flat seats on metal legs"}
+          - {kind: bin, count: 1, where: "pale pebble-concrete bin on the aisle side of the SECOND south-row column from the east end"}
+          - {kind: rail, count: 1, where: "short handrail on posts on the courtyard side just east of the G-3 glass lobby (first pass saw it too)"}
+          - {kind: other, count: 1, where: "metal rack or bench against the east wing's brick wall, just outside the east mouth on the north side"}
+        notes: "The west block's wall that the benches stand against is plain brick, two storeys, with a camera or lamp fixed high on it. The east wing's south end is faced in pale stone panels with dark-framed glass doors, and it stands where the north row would otherwise continue."
+        confidence: medium
+    not_in_the_model:
+      - "west entrance: level double glass doors in a stone surround at about y 95"
+      - "sunken light well with a railing along the west wall north of that door; raised brick planter south of it"
+      - "column counts for the open floor: 11 in the south row, 8 in the north row; rows about one and a quarter column spacings apart"
+    could_not_see:
+      - "west facade north of about y 110 and south of about y 85 (trees; only one panorama exists)"
+      - "the upper storey of the west facade"
+
+  - name: "Gene Stratton Porter Hall"
+    new_or_correction: "follow-up on the south-west entrance canopy only: corrects the first pass's column count (4 seen) to 5 and its light-well count (2) to 3, adds how the columns are arranged and that the walls are set back"
+    imagery: [{captured: "2011-07", by: "Google Street View"}]
+    newer_imagery_note: "no 2024 view of the canopy: every camera near it is 2011-07"
+    cameras_used_campus_m: [[31.3, 85.8], [50.3, 79.0], [41.7, 76.2], [69.5, 63.2], [43.6, 55.5]]
+    cameras_under_a_roof_campus_m: [[50.3, 79.0]]
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: "canopy 1 storey; a 2-storey buff brick block rises behind it"
+    facades:
+      - side: south-west entrance canopy (west and south sides of the footprint's south-west block)
+        edge_campus_m: [[41.9, 91.3], [41.9, 78.0], [55.8, 78.0]]
+        seen: good
+        imagery_used: "2011-07: [31.3,85.8] looking east; [41.7,76.2] just outside the canopy's south-west corner looking north, north-east and east (plus one fov 35 view north); [50.3,79.0] under the canopy looking west, north-west, north, east and south; [69.5,63.2] looking north-west with fov 40"
+        material: "flat concrete canopy slab with a deep plain concrete fascia (about half a door tall) on the west and south sides, the building name in raised dark letters on the west fascia. Under it: pale cut-stone panel walls, dark bronze-framed glass."
+        ground_floor: open_under_building
+        covered_walkway:
+          extent: >
+            the canopy roofs the whole south-west block of the footprint: along the west side from the
+            building's main west wall (about y 91) south to the corner, and along the south side from the
+            corner east to about x 56, where the fascia stops one short step past the last column. In bays:
+            2 bays along the west side and 2 bays along the south side, counting the corner column in both.
+          columns:
+            count: 5
+            shape: round
+            cladding: "bare pale concrete"
+            width_class: "about one third of a double door's width (as the first pass said)"
+            arrangement: >
+              2 stand in a north-south line under the west fascia (the northern one near the canopy's
+              north-west end, with a dark bin at its foot); 2 stand in an east-west line under the south
+              fascia (the eastern one at the canopy's east end); the fifth stands at the south-west corner but
+              diagonally INBOARD of it, so the slab's outer corner itself hangs free with no column under it.
+              Seen from the west camera the five read as one receding diagonal line (4 visible, the fifth
+              hidden behind another), which is why the first pass took 3 of them for a west row.
+            count_method: "5 separate columns in the views from [41.7,76.2] (2 to the north, 1 to the north-east, 2 to the east); the same 5 from under the canopy at [50.3,79.0] (1 beside the camera to the south-west, 1 to the east, 2 to the north-west, the northmost not in the picture); 4 in the west view; 2 in the south-east view with a tree trunk hiding the rest"
+            count_confidence: "medium to high: three cameras agree; a sixth column hidden in every view is unlikely but not excluded"
+          column_rows_deep: 1
+          wall_set_back: >
+            YES. No wall stands at the fascia line. On the south side the pale stone wall (with two carved
+            relief panels one above the other, and a third on a short return wall) stands about two to three
+            door widths north of the south columns, and 2 dark-framed glass bay windows on low stone bases
+            push out from it. On the west side a dark-framed glass vestibule with the entrance doors pushes
+            west to within about two door widths of the west columns; north of the vestibule the main
+            two-storey brick wall begins. East of the canopy's end the south wall is a two-tier dark glass
+            wall with a shrub bed at its foot.
+          depth_class: "about two to three door widths clear between columns and walls on both sides"
+          clear_height_class: "a door plus its transom (as the first pass said)"
+          floor: "concrete slabs in a grid, flush with the concrete walks that leave to the west, south-west, south and east; no step or kerb seen"
+          roof_openings: "3 square openings (light wells) with sloping pale sides in the canopy slab: one near the south-west corner, one over the west part, one over the east part. First pass saw 2."
+        doors:
+          - {where: "glass vestibule on the west side under the canopy", kind: "dark-framed glass doors with a transom and a door-number plate above; a notice board fixed on the glass beside them", steps: 0, ramp: no, handrail: no}
+        fixed_things:
+          - {kind: bin, count: 1, where: "dark bin at the foot of the north-west column"}
+          - {kind: bin, count: 1, where: "pale pebble-concrete bin beside the west doors (seen from the west camera)"}
+          - {kind: other, count: 2, where: "low stone base blocks under the two glass bay windows, about knee high; they reach out into the covered floor (WALLS a robot can hit)"}
+          - {kind: other, count: 1, where: "low stone block beside the west doors, about knee high (bench-like plinth)"}
+          - {kind: sign, count: 1, where: "sandwich board at the canopy's east end (movable)"}
+          - {kind: lamp_post, count: 1, where: "square pole with one box head on a short arm beside the walk that reaches the canopy's east end from the south-east, a few metres from the last column"}
+          - {kind: sign, count: 1, where: "FREE-STANDING campus sign board on two posts in the lawn south of the canopy, roughly 20 to 30 m south of camera [50.3,79.0]"}
+          - {kind: other, count: 1, where: "wall-mounted loudspeaker or lamp on the brick wall north of the vestibule"}
+        notes: "The first pass's inference holds: the model footprint includes the canopy roof, so the whole south-west block (about x 42 to 56, y 78 to 91) is roof over open floor except for the vestibule, the bay windows and their stone bases."
+        confidence: medium
+    not_in_the_model:
+      - "the south-west block of the footprint is a canopy on 5 round columns, open underneath, with 3 light wells; the real walls stand two to three door widths inside its edge"
+      - "glass vestibule (west doors) and two glass bay windows on stone bases under the canopy"
+    could_not_see:
+      - "the canopy from straight south (shrubs fill the only panorama there)"
+      - "whether the vestibule has a second door on its south face"
+
+  - name: "Classroom Office Building"
+    new_or_correction: "follow-up on the west side at ground level only: settles the first pass's open question"
+    imagery: [{captured: "2011-07", by: "Google Street View"}]
+    newer_imagery_note: "the only panorama is the first pass's, 24 m west of the wall on a lawn path; none closer and none from 2024"
+    cameras_used_campus_m: [[-163.2, 272.2]]
+    cameras_under_a_roof_campus_m: []
+    cameras_inside_footprint_open_sky_campus_m: []
+    storeys_seen: 3
+    facades:
+      - side: west
+        edge_campus_m: [[-139.0, 256.5], [-139.1, 293.0]]
+        seen: partly
+        imagery_used: "2011-07 from [-163.2,272.2]: heading 90 at fov 90 and at fov 30, heading 60 at fov 90"
+        material: "ground storey: red-brown brick piers, each with one pale stone band at about waist height, standing on a continuous pale stone base course; between the piers large windows in brown frames, 2 or 3 lights per bay. Upper two storeys as the first pass said."
+        ground_floor: solid
+        set_back_answer: >
+          NOT a covered walk. In the fov 30 view the glass sits between the piers, at most one pier depth
+          behind their faces, lit rooms show straight through it, and the lawn runs up to the stone base with
+          no paving under or along the wall. The dark bays the first pass saw are windows. 4 piers and 3 full
+          bays filled the fov 30 view; at least 6 bays in all.
+        doors: []
+        fixed_things:
+          - {kind: other, count: 6, where: "row of small trees on the lawn a few metres in front of the wall (at least 6)"}
+          - {kind: sign, count: 1, where: "FREE-STANDING low building-name sign board in a round planted bed on the lawn north-north-east of the camera, roughly at [-157, 281] (judged from one view)"}
+          - {kind: other, count: 1, where: "small brick vent panels in the base course under each pier"}
+        notes: "No door seen on this side in the part visible. A lower brick wing shows further north (the north-west arm), not looked at closely."
+        confidence: medium
+    not_in_the_model: ["ground storey of brick piers with large windows between them; no arcade"]
+    could_not_see: ["west side south of about y 262 and north of about y 290 at ground level (trees)", "north-west arm"]
+
+walkways_and_ground:
+  - at_campus_m: [-45.0, -428.6]
+    what: "wide concrete walk from the street sidewalk east into the Fitness Center's west porch, level"
+    notes: "2024-05. No curb or step."
+  - at_campus_m: [9.8, -397.2]
+    what: "lawn path north of the Fitness Center with a branch curving into the north porch; sign post beside the branch"
+    notes: "2011-07."
+  - at_campus_m: [17.2, -522.7]
+    what: "asphalt car park and service drive south of the Fitness Center, raised kerbs round the lawn, yellow-painted kerb along the drive"
+    notes: "2024-05. Car surface."
+  - at_campus_m: [51.9, 245.9]
+    what: "campus drive south of the Police building, double yellow line, raised kerb; 4 yellow bollards and a fenced utility compound on its north side"
+    notes: "2011-07. Car surface."
+  - at_campus_m: [26.5, 316.0]
+    what: "car-park aisle west of the Police building and a service lane along its north side; free-standing carport north of the lane; a long row of yellow bollards across the big car park to the south-west"
+    notes: "2011-07. Car surface."
+  - at_campus_m: [167.7, 302.0]
+    what: "car park south of University Services with kerbed planting islands, sign posts, lamp posts and a red emergency call post"
+    notes: "2024-05. Car surface."
+  - at_campus_m: [-136.4, 100.1]
+    what: "walk junction at Gyte's west door: wide walk to the door, narrower walk curving south-west past a raised brick planter"
+    notes: "2011-07. Railing and sunken light well on the north side of the door."
+  - at_campus_m: [41.7, 76.2]
+    what: "concrete floor at the south-west corner of Porter Hall's canopy, flush with the lawn walks"
+    notes: "2011-07. Columns to the north, north-east and east of this point; the slab corner overhead has no column."
+  - at_campus_m: [-163.2, 272.2]
+    what: "lawn path west of the Classroom Office Building; building-name sign board in a planted bed to the north-north-east"
+    notes: "2011-07. Lawn between the path and the building; no walk along the wall."
+
+  # ---------- Founder's Plaza (item 7): the paved walk between Gyte and the Student Union ----------
+  - at_campus_m: [-61.9, 49.2]
+    what: "Founder's Plaza, general: one straight walk paved with small grey rectangular unit pavers, about as wide as 5 or 6 people side by side, with planting beds of tall perennials and grasses along both edges; flush with the beds, no kerb"
+    notes: >
+      2011-07, Google Street View, cameras on the walk at [-150.1,46.3], [-126.1,48.5], [-103.2,52.2],
+      [-79.4,48.8], [-61.9,49.2], [-9.5,55.9], [34.0,60.7], [43.6,55.5] and beside its east end at [69.5,63.2].
+      By those camera positions the walk runs at about y 46 to 61, a little south of the y 47 to 68 in the
+      task. No bell, sculpture, kiosk, wall, step or level change was seen anywhere on it in 2011. It is level
+      and unobstructed down the middle; every fixed thing below stands at an edge or off it. The imagery is
+      15 years old: anything built since is not here.
+  - at_campus_m: [-150.1, 46.3]
+    what: "west end of Founder's Plaza at the street: 4 bollards in a row across the mouth"
+    notes: "2011-07. Short stone-coloured bollards about knee to waist high, evenly spaced; each gap is clearly wider than a person but narrower than a car (not judged more closely than that). Two kerbed planting beds (kerb about ankle high), each with a tree, flank the mouth; the paving widens to a concrete slab apron that meets the asphalt street. Whether the apron meets the street flush or over a kerb could not be told."
+  - at_campus_m: [-126.1, 48.5]
+    what: "red emergency call post (tall, blue lamp on top) and a lamp post (grey square pole, box head) together on a small concrete pad at the NORTH edge of the walk"
+    notes: "2011-07. Both off the paving by less than one walk width. A concrete walk branches off to the north-east here."
+  - at_campus_m: [-103.2, 52.2]
+    what: "lamp post (square pole, box head) at the north edge of the walk; shrub hedge along the south edge"
+    notes: "2011-07."
+  - at_campus_m: [-79.4, 48.8]
+    what: "seating bay on the SOUTH side of the walk: a paved ring round a central bed of ornamental grass, 4 metal slat benches with backs on its outer edge, 1 round pebble-concrete bin where the ring meets the walk"
+    notes: "2011-07. Paved in the same pavers, flush with the walk. Flower beds round it. On the north side opposite: a lamp post and the concrete walk that runs north to the west end of Gyte's covered floor."
+  - at_campus_m: [-61.9, 49.2]
+    what: "hydrant (yellow) in the planting bed a few metres south of the walk, east of this camera (about x -45)"
+    notes: "2011-07. A second narrower path runs parallel on the south side behind small trees."
+  - at_campus_m: [-9.5, 55.9]
+    what: "middle stretch: pavers with flower beds on the north side and a meadow of ornamental grass on the south side; one slim lamp post beside the walk to the west"
+    notes: "2011-07. Gyte's columns show across the lawn to the north-west."
+  - at_campus_m: [43.6, 55.5]
+    what: "red emergency call post and a lamp post (dark square pole, box head) together on a concrete pad at the NORTH edge of the walk, a few metres east of this camera"
+    notes: "2011-07. East of here the paved walk narrows and curves towards the street; a short post stands at its far end (bollard or marker, not resolved)."
+  - at_campus_m: [69.5, 63.2]
+    what: "east end: lawn and a concrete sidewalk along the street; FREE-STANDING sign board in a timber frame on two posts near the sidewalk, and a notice box on a single post just behind it, both east of this camera"
+    notes: "2011-07. Overhead lines on poles along the street. Positions of the two signs not fixed (roughly x 80 to 90, y 60 to 65)."
+
+summary: >
+  Fitness & Recreation Center (2024 street and car-park views plus 2011 walks): a low one-storey brick building
+  with a deep dark metal fascia, wrapped round one tall windowless hall on the east. Two entrances are roofed
+  porches the model lacks: the west one stands out on 2 brick piers, the north one is cut into the block (a
+  camera stood under its roof 4 m inside the footprint) with one slim steel post. A roofed service bay with
+  doors at grade opens on the south side. Police (2011 only): one tall blank brick storey, entrance frame with
+  a door and 7 window strips on the west, fenced utility compound and 4 yellow bollards on the south, and a
+  free-standing carport north of its service lane that buildings.json does not have. University Services
+  (2024): a tan metal-sided shed, overhead doors on the east. None of these three has a covered walkway.
+  Gyte: the west side has a level double door in a stone surround, a railed sunken light well north of it and a
+  raised brick planter south of it. Column recount: south row 11, north row 8 (the upper value of each
+  first-pass range; the columns level with the camera are what the aisle views miss); the rows stand about one
+  and a quarter column spacings apart, not one. Porter canopy: 5 round columns, not 4: two on the west line,
+  two on the south line and one diagonally inboard of the corner; 2 bays each way; 3 light wells; the walls are
+  set back two to three door widths. Classroom Office Building west side: windows between brick piers, no
+  covered walk. Founder's Plaza (2011): a level paver walk with beds both sides; 4 bollards at its west end,
+  two red emergency posts with lamp posts on its north edge, a seating ring with 4 benches on its south side;
+  no bell, sculpture, kiosk, wall or level change on it then.

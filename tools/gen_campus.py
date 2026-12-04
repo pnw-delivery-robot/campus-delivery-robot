@@ -490,7 +490,7 @@ def main() -> None:
     walk_lines = [(kind(p), WALK_WIDTH.get(kind(p), 2.0), [nodes[n] for n in p["n"]])
                   for p in paths if kind(p) in GRAPH_KINDS]
     ground = cg.build(extra, walk_lines, buildings)
-    details = {"buildings": {}, "furniture": []} if a.no_details else cb.load(Path(a.details))
+    details = {"buildings": {}, "furniture": [], "structures": []} if a.no_details else cb.load(Path(a.details))
     unknown = set(details["buildings"]) - {b.get("name") for b in buildings}
     assert not unknown, f"building details for buildings that do not exist: {sorted(unknown)}"
     plans = {b["name"]: cb.plan(b, details["buildings"][b["name"]], building_height(b, extra["defaults"]), ground.curb)
@@ -531,7 +531,8 @@ def main() -> None:
         yaw = math.radians(f.get("yaw_deg", 0.0))
         CLUTTER_LOG.append({"kind": f["kind"], "x": round(x, 2), "y": round(y, 2), "yaw": round(yaw, 3),
                             "radius": campus_furniture.CATALOGUE[f["kind"]]["radius"], "placed": True})
-        furniture.append(campus_furniture.sdf(f["kind"], f"placed_{f['kind']}_{k}", x, y, ground.height(x, y), yaw))
+        furniture.append(campus_furniture.sdf(f["kind"], f"placed_{f['kind']}_{k}", x, y,
+                                              ground.height(x, y) + cb.platform_top(details["structures"], x, y), yaw))
     for p in plans.values():                     # columns are known static obstacles too
         for c in p["columns"]:
             CLUTTER_LOG.append({"kind": "column", "x": c["x"], "y": c["y"], "radius": round(c["size_m"] * 0.71, 2)})
@@ -547,6 +548,8 @@ def main() -> None:
             ped_starts.append([round(p0[0], 2), round(p0[1], 2)])
             peds += pedestrian_model(i, p0[0], p0[1], yaw, prng, ground.height(p0[0], p0[1]))
     bmodels = "".join(building_model(i, b, extra["defaults"], plans.get(b.get("name"))) for i, b in enumerate(buildings))
+    structs_sdf, struct_things, wall_lines = cb.structures_sdf(details["structures"], ground.height)
+    CLUTTER_LOG.extend(struct_things)
     # spawn 3 m along the route (the SULB node touches the building wall), facing along it
     route_pts = [q for _, poly, _ in route for q in poly] or [nodes[endpoints["SULB"]["osm_node_index"]]] * 2
     acc, spawn, yaw0 = 0.0, route_pts[0], 0.0
@@ -593,7 +596,7 @@ def main() -> None:
     {'<include><uri>model://pnw_ground</uri><name>aerial_photo</name></include>' if photo else ''}
     <model name="surfaces"><static>true</static><link name="link">{''.join(links)}</link></model>
     <model name="ground_levels"><static>true</static><link name="link">{levels_sdf}</link></model>
-    <model name="furniture"><static>true</static><link name="link">{''.join(furniture)}</link></model>{bmodels}{peds}{cart}
+    <model name="furniture"><static>true</static><link name="link">{''.join(furniture)}</link></model>{bmodels}{structs_sdf}{peds}{cart}
   </world>
 </sdf>
 """
@@ -612,7 +615,10 @@ def main() -> None:
             "ground_floor_walls": [{"building": n, "rects": [list(r) for r in p["slabs"][0]["rects"]]} for n, p in plans.items()],
             "roofed_areas": [{"building": n, "pts": r["pts"], "clear_height_m": r["clear_height_m"]}
                              for n, p in plans.items() for r in p["roofed"]],
-            "courtyards": [{"building": n, "pts": c} for n, p in plans.items() for c in p["courtyards"]]}))
+            "courtyards": [{"building": n, "pts": c} for n, p in plans.items() for c in p["courtyards"]],
+            "walls": wall_lines,
+            "raised_ground": [{"kind": st["kind"], **{k: st[k] for k in ("pts", "top_m", "from", "to", "width_m", "rise_m", "risers") if k in st}}
+                              for st in details["structures"] if st.get("kind") in ("platform", "ramp", "steps")]}))
 
     if a.route_json:
         wps = []

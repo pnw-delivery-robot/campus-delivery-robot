@@ -27,11 +27,12 @@ CONCRETE = (0.72, 0.71, 0.68)
 
 
 def load(path: Path = DETAILS) -> dict:
-    """{"buildings": {name: {...}}, "furniture": [...]}; empty when the file does not exist."""
+    """{"buildings": {name: {...}}, "furniture": [...], "structures": [...]}; empty when the file does not exist."""
     if not Path(path).exists():
-        return {"buildings": {}, "furniture": []}
+        return {"buildings": {}, "furniture": [], "structures": []}
     d = yaml.safe_load(Path(path).read_text()) or {}
-    return {"buildings": d.get("buildings") or {}, "furniture": d.get("furniture") or []}
+    return {"buildings": d.get("buildings") or {}, "furniture": d.get("furniture") or [],
+            "structures": d.get("structures") or []}
 
 
 def ring(pts: list) -> list:
@@ -209,6 +210,100 @@ def wall_missing(x: float, y: float, nx: float, ny: float, p: dict, z: float) ->
         if any(inside(qx, qy, c) for c in p["courtyards"]):
             return True
     return False
+
+
+# ---- structures that are not buildings: walls, raised ground, ramps, steps, one-off things -------------------
+#   - kind: wall      line: [[x, y], ...]  height_m  thickness_m (0.3)
+#   - kind: platform  pts: rectilinear polygon  top_m (above the ground under it): raised ground one can stand on
+#   - kind: ramp      from: [x, y] (bottom)  to: [x, y] (top)  width_m  rise_m
+#   - kind: steps     from: [x, y] (bottom)  to: [x, y] (top)  width_m  rise_m  risers
+#   - kind: thing     at: [x, y]  yaw_deg  parts: [["box", x, y, z, sx, sy, sz] | ["cyl", x, y, z, r, h], ...]
+# All stand on the ground as it is (the campus ground has two flat levels); a platform, ramp or flight of steps
+# adds height on top of it. Sunken ground cannot be made this way.
+STRUCTURE_KINDS = ("wall", "platform", "ramp", "steps", "thing")
+
+
+def _obox(name, cx, cy, cz, sx, sy, sz, yaw, rgb, pitch=0.0, collide=True) -> str:
+    pose = f"<pose>{cx:.3f} {cy:.3f} {cz:.3f} 0 {pitch:.4f} {yaw:.4f}</pose>"
+    geom = f"<geometry><box><size>{sx:.3f} {sy:.3f} {sz:.3f}</size></box></geometry>"
+    c = f"{rgb[0]} {rgb[1]} {rgb[2]}"
+    col = f'<collision name="{name}_c">{pose}{geom}</collision>' if collide else ""
+    return (f'{col}<visual name="{name}">{pose}{geom}<material><ambient>{c} 1</ambient><diffuse>{c} 1</diffuse>'
+            "</material></visual>")
+
+
+def platform_top(structures: list, x: float, y: float) -> float:
+    """Height that platforms add at (x, y): the highest platform the point stands on, else 0."""
+    return max([float(st["top_m"]) for st in structures if st.get("kind") == "platform" and inside(x, y, st["pts"])],
+               default=0.0)
+
+
+def structures_sdf(structures: list, ground_height) -> tuple:
+    """(SDF of one static model, [known obstacles for the truth file], [wall lines]). ground_height(x, y) -> z."""
+    import math
+    parts, obstacles, walls = [], [], []
+    for i, st in enumerate(structures):
+        kind = st.get("kind")
+        if kind not in STRUCTURE_KINDS:
+            raise ValueError(f"structures[{i}]: unknown kind {kind!r}")
+        rgb = st.get("color") or CONCRETE
+        if kind == "wall":
+            h, t = float(st["height_m"]), float(st.get("thickness_m", 0.3))
+            for k, (a, b) in enumerate(zip(st["line"][:-1], st["line"][1:])):
+                L = math.dist(a, b)
+                z0 = min(ground_height(*a), ground_height(*b))
+                top = max(ground_height(*a), ground_height(*b)) + h
+                parts.append(_obox(f"wall{i}_{k}", (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (z0 + top) / 2, L + t, t, top - z0,
+                                   math.atan2(b[1] - a[1], b[0] - a[0]), rgb))
+            walls.append({"line": st["line"], "thickness_m": t, "height_m": h})
+        elif kind == "platform":
+            check_rectilinear(st["pts"], f"structures[{i}] platform")
+            q = ring(st["pts"])
+            z0 = min(ground_height(x, y) for x, y in q)
+            top = max(ground_height(x, y) for x, y in q) + float(st["top_m"])
+            for k, (x0, y0, x1, y1) in enumerate(decompose(st["pts"], [])):
+                parts.append(_box(f"plat{i}_{k}", x0, y0, x1, y1, z0, top, rgb))
+        elif kind in ("ramp", "steps"):
+            a, b, w, rise = st["from"], st["to"], float(st["width_m"]), float(st["rise_m"])
+            run = math.dist(a, b)
+            yaw = math.atan2(b[1] - a[1], b[0] - a[0])
+            ux, uy = (b[0] - a[0]) / run, (b[1] - a[1]) / run
+            z0 = ground_height(*a)
+            if kind == "ramp":
+                th, t = math.atan2(rise, run), 0.25
+                mx, my, mz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z0 + rise / 2       # middle of the top surface
+                cx, cy, cz = mx + ux * math.sin(th) * t / 2, my + uy * math.sin(th) * t / 2, mz - math.cos(th) * t / 2
+                parts.append(_obox(f"ramp{i}", cx, cy, cz, math.hypot(run, rise), w, t, yaw, rgb, pitch=-th))
+            else:
+                n = int(st["risers"])
+                for k in range(n):                       # solid stair: tread k runs from its riser to the top end
+                    d0 = run * k / n
+                    parts.append(_obox(f"step{i}_{k}", a[0] + ux * (d0 + run) / 2, a[1] + uy * (d0 + run) / 2,
+                                       z0 + rise * (k + 0.5) / n, run - d0, w, rise / n, yaw, rgb))
+        else:
+            x, y = st["at"]
+            yaw = math.radians(st.get("yaw_deg", 0.0))
+            z0 = ground_height(x, y)
+            c, s_ = math.cos(yaw), math.sin(yaw)
+            rmax = 0.0
+            for k, p in enumerate(st["parts"]):
+                px, py = x + p[1] * c - p[2] * s_, y + p[1] * s_ + p[2] * c
+                if p[0] == "box":
+                    parts.append(_obox(f"thing{i}_{k}", px, py, z0 + p[3], p[4], p[5], p[6], yaw, rgb))
+                    rmax = max(rmax, math.hypot(p[1], p[2]) + math.hypot(p[4], p[5]) / 2)
+                else:
+                    pose = f"<pose>{px:.3f} {py:.3f} {z0 + p[3]:.3f} 0 0 0</pose>"
+                    geom = f"<geometry><cylinder><radius>{p[4]:.3f}</radius><length>{p[5]:.3f}</length></cylinder></geometry>"
+                    col = f"{rgb[0]} {rgb[1]} {rgb[2]}"
+                    parts.append(f'<collision name="thing{i}_{k}_c">{pose}{geom}</collision><visual name="thing{i}_{k}">{pose}{geom}'
+                                 f"<material><ambient>{col} 1</ambient><diffuse>{col} 1</diffuse></material></visual>")
+                    rmax = max(rmax, math.hypot(p[1], p[2]) + p[4])
+            obstacles.append({"kind": st.get("name", "thing"), "x": round(x, 2), "y": round(y, 2), "radius": round(rmax, 2)})
+    if not parts:
+        return "", obstacles, walls
+    return (f'\n    <model name="structures"><static>true</static><link name="link">{"".join(parts)}</link>'
+            "<!-- walls, raised ground, ramps, steps and one-off things from worlds_src/pnw_hammond_building_details.yaml --></model>",
+            obstacles, walls)
 
 
 def summary(buildings: list, details: dict, heights: dict) -> list:

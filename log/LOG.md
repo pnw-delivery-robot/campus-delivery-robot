@@ -1,5 +1,43 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-03 (second pass: Peregrine Path, its walls and the bell tower; walls, raised ground, ramps and steps in the generator) · Claude with Jih · feat/campus-building-details
+Did: Jih asked to keep going and to do "peregrine path", with its wall, its level changes and the bell.
+(1) Three survey agents, one tab each; the connection to the Mac held this time. New files in
+`worlds_src/street_view/`: `pass2_sulb_route.yaml`, `pass2_buildings.yaml`, `peregrine_path.yaml`.
+(2) The name: Peregrine Path is PNW's name for the outdoor walk between Lawshe Hall and Gyte (PNW campus map,
+Aug 2020), the line the delivery route follows, not a path to Peregrine Hall. The agent sent to the housing
+area found that on PNW's map after surveying the housing (level walks, no wall, no steps, no bell there).
+(3) Google's walk imagery is from Jul 2011, before the path was rebuilt and the bell tower put up (2021-22),
+so positions come from the 2023 aerial photo (15 cm, CC0).
+(4) `tools/campus_buildings.py`: `structures:` in the details file: walls, raised ground, ramps, steps and
+one-off things. Sunken ground cannot be made.
+(5) Built: the concrete screen wall on the west edge of the service drive beside the walking lane; the two
+walls of the Student Union's loading-dock court; the dock platform; the bell tower (seven uprights on its
+pad, 10 m west of the path); the covered walk on 7 brick piers south of the Student Union; a stair on Gyte's
+north side (Jih: "between gyte and powers, there are some stairs in gyte"). Corrected: Gyte's columns are 11
+and 8, not 10 and 7, in rows 7.0 m apart, not 10.3 m.
+(6) Jih on the ground, written into the details file: paths stand a little above the grass (the 2018 lidar has
+them level within a few centimetres, so the model keeps one level); parking lots are lower (modelled); ramps,
+stairs and accessible ways are mixed (the model has a 1:12 ramp everywhere a walkway meets a car surface and
+cannot know better); Gyte has an accessibility ramp at its left entrance facing the Student Union (written
+down, not built: which door and how high are not known).
+(7) Survey list: 8 more rows (now 110, 64 must), in the CSV and the Sheet.
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-03-campus-buildings/`): building check passes (34 columns, 28
+placed things, 6 structures); route drive reaches Calumet Hall in 427.6 s with the walls in; curb test 6/6;
+covered-walkway test 4/4, which now includes 26 m down the walking lane between the screen wall and the dock
+walls (one brief slowing to 0.73 of speed by the 2D LiDAR, no stop). Four more pictures in the report.
+A first choice of test lane at Gyte was blocked by a bin placed beside a column; the cart stopped for it;
+the test uses the other lane (`covered_walkway_south_lane_blocked.json`).
+Honest limits: wall heights (1.3 m) and the dock height (1.2 m) are from "chest high" and "waist high"; the
+bell tower's heights are from shadow lengths, +/- 2 m, and where its uprights stand on the pad is a guess;
+PNW's page says five beams, seven were counted. Whether the wall found is the one Jih means is not confirmed.
+Trucks backing into the dock court across the walking lane are not modelled (new blocker).
+Not done: 14 buildings are still solid blocks (what was seen at them is written down under
+`seen_not_built_elsewhere`); the route between y = -78 and -146, the Nelson building and Calumet Hall cannot
+be seen in Google's pictures; the drop test and the furniture test were not re-run (ground, monitor and
+LiDARs unchanged). One covered-walkway run was thrown away: the cloud workspace restarted and two runs
+overlapped on one ROS domain.
+
 ## 2026-12-03 (campus buildings from Street View and lidar: the Student Union's covered walkway, Gyte's open floor and courtyard) · Claude with Jih · feat/campus-building-details
 Correction first: the entry of 2026-12-02 on the Street View look, and `worlds_src/pnw_hammond_street_survey.yaml`,
 said Street View does not cover the campus walkways. That was wrong: the July 2011 imagery covers most of them,
