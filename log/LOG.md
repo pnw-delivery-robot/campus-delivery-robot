@@ -1,5 +1,28 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (Jih's campus videos: what the simulator lacks there; two new furniture shapes tested) · Claude with Jih · feat/campus-video-notes
+Did: Jih sent three night videos of the Gyte building and SULB (16.5 s, 4.2 s, 3.6 s; no measurements) and
+said the simulator still lacks things at these places. The videos are not in the repo: people walk through
+them (rule 3).
+(1) `docs/survey/video-notes-2026-12-02.md`: what the videos show against what the simulator has. The main
+gaps: covered walkways under the buildings with columns and piers (buildings are solid blocks), rows of slab
+benches and round pedestal tables in them, brick paver patches in the floor, yellow lamps with dark gaps, a
+shiny wet floor, a sign on two posts, a handrail at a door. If the SULB door is under a roof, every delivery
+starts without a GPS fix; the simulated GPS works everywhere.
+(2) Two shapes added to `tools/campus_furniture.py` from the videos, sizes estimated: `slab_bench` and
+`round_table` (plus the same table turned 45 degrees). Weight 0: not scattered on the campus, whose world is
+unchanged. `tests/furniture_detection_test.py` measures the nearest solid part for turned things too.
+(3) Survey list: 17 rows added (12 must), in `docs/survey/route_survey_rows.csv` and in the Sheet in Jih's
+Claude account. Now 93 rows, 53 must.
+Evidence, SIMULATION ONLY, estimated shapes (`docs/reports/2026-12-02-campus-video-furniture/`): with the 3D
+LiDAR all three are stopped for 1.26 to 1.35 m before the nearest solid part. Without it nothing is hit, but
+the cart stops 0.90 to 0.98 m before the round table's seat where it aims for 1.3 m, and it passes 5 cm from a
+seat at full speed while reporting a clear path. With the 3D LiDAR it slows to a crawl there and waits.
+The 14 earlier kinds give the same nearest-part numbers as before the test change (compared kind by kind).
+Not done: no covered walkway, column, paver patch or real furniture position is in the campus model: each
+needs Friday's measurements. Which building each video shows is not confirmed. The detection test was run
+for the three new kinds only (the monitor, the LiDAR pose and the outline did not change).
+
 ## 2026-12-02 (keyboard teleop: Ctrl-C now ends with a stop; first run on a Mac) · Claude with Jih · fix/teleop-ctrl-c
 Did: Jih ran the setup on his Mac (Apple silicon, Anaconda) and pasted what the keyboard teleop printed.
 (1) Bug: Ctrl-C in `tools/wasd_teleop.py` ended in a Python error ("publisher's context is invalid"). rclpy's

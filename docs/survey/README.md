@@ -21,8 +21,15 @@ end. The stop positions come from the model, so a real ramp may be a few metres 
 | Benches within 1 m of the path, and one bench's seat height | D | where the 3D LiDAR has to look (the cart's bucket is 385 to 635 mm up) |
 | Door thresholds, and which doors | A, F | where a delivery starts and ends; Calumet Hall is a car park in the 2023 photo |
 | A GPS track of the walk | all | the route graph and the GPS tests |
+| Is the SULB door under a roof, and how far to open sky | A | GPS has no fix under a roof; the model has the door in the open |
+| The round tables and slab benches of the covered walkway: seat heights, how far the seats stick out past their legs, the narrowest gap between them | V | whether the cart can pass there at all, and how far the 2D LiDAR misjudges a table (added 2 Dec from Jih's videos, `video-notes-2026-12-02.md`) |
+| One brick paver and one walkway panel | V | with those two sizes the rest of the videos can be scaled by counting |
+| The drop at the walkway's edge; the sign on two posts | D, V | a wheel leaving the slab; the cart is 875 mm tall |
 
-That is 41 rows marked "must" (about an hour) and 35 marked "if time": `route_survey_rows.csv`. The fill-in
+That is 53 rows marked "must" (about an hour and a quarter) and 40 marked "if time": `route_survey_rows.csv`.
+Twelve of the "must" rows and five of the others were added on 2 December from Jih's videos. Stop "V" is the
+covered walkway and the places in those videos; it is not a pin on the map. If time runs short, the ramps and
+lips (stops B to E) come first: they decide the casters. The fill-in
 copy is a Sheet in Jih's Claude account; this CSV is the same list for anyone else.
 
 ## Stops

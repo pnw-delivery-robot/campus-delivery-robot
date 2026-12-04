@@ -41,26 +41,38 @@ import campus_furniture as cf  # noqa: E402
 LANE, AHEAD, SIDE, SPEED = 7.0, 6.0, 1.3, 0.6
 
 
-ACROSS = ("bench", "picnic_table", "bike_rack", "bicycle", "scooter", "recycling_station")   # long side across the path
+ACROSS = ("bench", "picnic_table", "bike_rack", "bicycle", "scooter", "recycling_station", "slab_bench")   # long side across the path
+
+
+def test_yaw(kind: str) -> float:
+    """How the item is turned in its lane: its own "test_yaw", else a quarter turn for the long kinds."""
+    return cf.CATALOGUE[kind].get("test_yaw", math.pi / 2 if kind in ACROSS else 0.0)
 
 
 def near_face(kind: str, half_width: float) -> float:
-    """How far before the item's centre its first solid part is, counting only parts in the cart's swept width."""
+    """How far before the item's centre its first solid part is, counting only what is in the cart's swept width.
+    Each part is sampled on a 2 cm grid and turned by the item's yaw, so it also holds for items set at an angle."""
+    c, s = math.cos(test_yaw(kind)), math.sin(test_yaw(kind))
     near = None
     for p in cf.CATALOGUE[kind]["parts"]:
-        if p[0] == "box":
-            x, y, hx, hy = p[1], p[2], p[4] / 2, p[5] / 2
+        cx, cy = p[1] * c - p[2] * s, p[1] * s + p[2] * c
+        if p[0] == "cyl":                        # round: the same from every side
+            r = p[4]
+            pts = [(cx - math.sqrt(max(r * r - d * d, 0.0)), cy + d) for d in (r * (k / 50 - 1) for k in range(101))]
         else:
-            x, y, hx, hy = p[1], p[2], p[4], p[4]
-        if kind in ACROSS:                       # turned a quarter turn: the item's x becomes the world's y
-            x, y, hx, hy = -y, x, hy, hx
-        if abs(y) - hy < half_width:
-            near = x - hx if near is None else min(near, x - hx)
+            hx, hy = p[4] / 2, p[5] / 2
+            nx, ny = max(2, int(2 * hx / 0.02) + 1), max(2, int(2 * hy / 0.02) + 1)
+            pts = [(cx + u * c - v * s, cy + u * s + v * c)
+                   for u in (-hx + 2 * hx * i / (nx - 1) for i in range(nx))
+                   for v in (-hy + 2 * hy * j / (ny - 1) for j in range(ny))]
+        for x, y in pts:
+            if abs(y) < half_width and (near is None or x < near):
+                near = x
     return near if near is not None else 0.0
 
 
 def world(kinds, lights="day") -> str:
-    items = "".join(cf.sdf(k, k, AHEAD, LANE * i, 0.0, math.pi / 2 if k in ACROSS else 0.0)
+    items = "".join(cf.sdf(k, k, AHEAD, LANE * i, 0.0, test_yaw(k))
                     for i, k in enumerate(kinds))
     return f"""<?xml version="1.0"?>
 <sdf version="1.11">

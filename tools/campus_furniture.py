@@ -20,7 +20,22 @@ WOOD, METAL, DARK, GREEN, RED, CONCRETE, BLUE, ORANGE = ((0.45, 0.32, 0.2), (0.5
                                                          (0.15, 0.3, 0.2), (0.75, 0.15, 0.12), (0.62, 0.62, 0.6),
                                                          (0.15, 0.3, 0.6), (0.9, 0.45, 0.1))
 
-# kind: {"radius": for scoring and spacing, "colour", "parts": [...], "weight": how often gen_campus places it}
+
+
+def _round_table() -> list:
+    """Top 1.16 m across and 0.76 m up, four seats 0.47 m up reaching 0.98 m from the centre. Each seat sits on
+    a leg that leans outward, so at the 2D LiDAR's height the leg ends about 0.26 m inside the seat's edge."""
+    parts = [("cyl", 0, 0, 0.73, 0.58, 0.06), ("box", 0, 0, 0.35, 0.20, 0.20, 0.70)]
+    for ux, uy in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+        along = lambda r, t: (r, t) if ux else (t, r)      # box size: radial length, tangential width  # noqa: E731
+        parts += [("box", 0.80 * ux, 0.80 * uy, 0.44, *along(0.36, 0.80), 0.06),      # the seat, 0.62 to 0.98 m out
+                  ("box", 0.30 * ux, 0.30 * uy, 0.11, *along(0.40, 0.08), 0.22),      # leg, low part, 0.10 to 0.50 m out
+                  ("box", 0.56 * ux, 0.56 * uy, 0.315, *along(0.32, 0.08), 0.19)]     # leg, high part, 0.40 to 0.72 m out
+    return parts
+
+
+# kind: {"radius": for scoring and spacing, "colour", "parts": [...], "weight": how often gen_campus places it,
+#        "test_yaw": how the detection test turns it (default: long side across the path for the long kinds)}
 CATALOGUE = {
     "bench": {"radius": 0.85, "colour": WOOD, "weight": 5, "parts": [
         ("box", 0, 0, 0.43, 1.5, 0.45, 0.05), ("box", 0, -0.20, 0.66, 1.5, 0.05, 0.40),
@@ -48,6 +63,16 @@ CATALOGUE = {
     "cone": {"radius": 0.15, "colour": ORANGE, "weight": 1, "parts": [("box", 0, 0, 0.015, 0.28, 0.28, 0.03), ("cyl", 0, 0, 0.25, 0.07, 0.45)]},
     # car-park furniture: never placed beside walkways by gen_campus (weight 0), used by the detection test
     "wheel_stop": {"radius": 0.9, "colour": CONCRETE, "weight": 0, "parts": [("box", 0, 0, 0.06, 0.15, 1.8, 0.12)]},
+    # Seen at PNW Hammond in Jih's videos of 2026-12-02 (docs/survey/video-notes-2026-12-02.md). The SHAPES are
+    # from the videos; every SIZE is an estimate from typical products, to be replaced by the route survey.
+    # Weight 0: not scattered at random; they get placed where they really stand once that is measured.
+    # A concrete slab on a narrower brick base: rows of them between the columns of a covered walkway.
+    "slab_bench": {"radius": 0.75, "colour": CONCRETE, "weight": 0, "parts": [
+        ("box", 0, 0, 0.40, 1.40, 0.50, 0.10), ("box", 0, 0, 0.175, 0.90, 0.30, 0.35)]},
+    # A round pedestal table with four seats that stick out from a centre base on sloping legs.
+    "round_table": {"radius": 1.0, "colour": DARK, "weight": 0, "parts": _round_table()},
+    # The same table turned 45 degrees: the cart comes at the gap between two seats, under the table top.
+    "round_table_diagonal": {"radius": 1.0, "colour": DARK, "weight": 0, "test_yaw": math.pi / 4, "parts": _round_table()},
 }
 
 
