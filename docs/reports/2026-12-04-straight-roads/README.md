@@ -1,0 +1,111 @@
+# Roads where the asphalt is, with straight edges
+
+SIMULATION ONLY. This one changes the ground the cart drives on, not only its looks.
+
+## Why
+
+Jih, 4 Dec, on the repainted ground: "your roads are wrong use google maps for these dont use satelite, use
+the walking around campus thing. some lines are not straight / make sense since diagonals are diagonals,
+also, pic one destroys the walkpath and car. Use common sense like it looks like a walk path and a car path.
+not grass".
+
+He was right on all three counts:
+
+1. **The car surfaces were in the wrong place.** They came from the 2018 lidar on a 0.5 m grid made from 1 m
+   cells. On the diagonal drive south-west of the Student Union the grid's south-east edge was 1.5 m inside
+   the real asphalt, and the car park east of Peregrine Path stopped 6 m short of its real kerb. The repaint
+   coloured everything outside the grid green, so real asphalt and the kerb beside it turned into lawn.
+2. **Diagonals were staircases**, in the picture and in the curb itself (0.5 m blocks).
+3. **The kerb strip along the drive was painted as grass.** It is concrete.
+
+## What changed
+
+| | Before | Now |
+|---|---|---|
+| Where car surfaces end, along the route | 2018 lidar grid | outlines traced from the 15 cm aerial photo of 2023 (`tools/campus_roads.py` -> `worlds_src/indiana/car_outline_2023_route.json`, 3 outlines, 244 corners), then site patches as before |
+| Elsewhere on campus | 2018 grid | 2018 grid (no 15 cm photo there) |
+| The curb's shape | faces along 0.5 m cells | cut where a smoothed field crosses one half (marching squares between cell centres, smoothed over 0.5 m): straight lines, corners with a kerb's radius. Collision mesh and visual mesh are cut the same way |
+| Walkway edges in the picture | the photo's pixels | outlines smoothed over 0.25 m and simplified to straight runs within 0.2 m |
+| Along every car surface | lawn | a 0.4 m concrete band: the curb's top |
+
+How the tracing decides (in the tool's own header too): the 2018 grid still says which areas are car
+surfaces. Within 2 m of a 2018 edge a pixel is car surface if it is asphalt-grey, not if it is lawn or
+concrete, unchanged if it is paint, a parked vehicle or deep shadow. Plain asphalt that joins a known car
+surface extends it by up to 12 m. Building outlines plus 3 m are never asphalt. Outlines are smoothed over
+0.5 m and simplified to straight runs within 0.6 m.
+
+## About "use the walk-around view, not satellite"
+
+I looked (built-in browser, four views, notes in `worlds_src/street_view/roads_check_2026-12-04.yaml`), and it
+cannot do this job on its own, for two reasons:
+
+- **Google's walk-around pictures on the campus paths are from July 2011.** At (-74, -40), the place in Jih's
+  picture one, the 2011 view shows an asphalt drive with the yellow ladder lane, lawn right beside it and no
+  sidewalk. The 2023 aerial shows a concrete walk there and the drive bending away with a concrete kerb on
+  both sides: the path was rebuilt (the bell tower went up in 2021-22). Following the 2011 view would rebuild
+  a layout that is gone.
+- **A street-level picture gives kinds, not positions**: it says "sidewalk directly along the drive", it does
+  not say where the edge is to half a metre. The aerial does.
+
+So the split is: Street View for what a strip is, the 2023 aerial for where it is, and Jih on site for what
+changed since. Where the two could be compared (the drive's east kerb, the sidewalk along the drive at Calumet
+Hall, Peregrine Path south of Lawshe) they agree.
+
+## Pictures
+
+Top: the photo as it lay on the ground until this morning. Bottom: now. Same camera.
+
+| File | View |
+|---|---|
+| `before_after_peregrine_path.jpg` | Jih's picture one: eye level beside the diagonal drive, looking south |
+| `before_after_plaza_above.jpg` | the plaza, the bell tower pad and the drive |
+| `before_after_route_above.jpg` | from above the Student Union, looking down the route |
+| `before_after_walk_start.jpg` | the drive west of the Student Union |
+| `before_after_south_lot.jpg` | the east car park and Peregrine Path beside it |
+| `before_after_calumet.jpg` | the drive and the crossing in front of Calumet Hall |
+| `outlines_over_photo_north.jpg`, `..._south.jpg` | the traced outlines (blue, cyan edge) over the 2023 photo; red is the 2018 grid, smoothed |
+
+## Numbers (simulation only)
+
+| Check | Result | File |
+|---|---|---|
+| Diagonal drive, how far each curb line strays from a straight line over 28 m (built curb mesh) | 0.07 m rms / 0.18 m max on the north-west side, 0.004 m / 0.011 m on the south-east; width 6.4 m. Limits in the check: 0.1 m rms, 0.25 m max | `ground_look_check.json` |
+| Road level is dark, lawn is green in the picture | 97.7 % dark on the route picture, never green; lawn 100 % green | `ground_look_check.json` |
+| Route on painted walkway | 86.2 % of its raised length; 42 m not (the walkway line at Calumet Hall, see below) | `ground_look_check.json` |
+| Levels changed against this morning | 6,796 of 2.3 million cells: 1,278 m2 more road, 421 m2 more raised ground. On the route 17 of 721 samples: three curb ramps moved by 1 to 2 m (at the Student Union walk, at y = -33, at Calumet Hall) | |
+| Curb ramps on the campus | 99 (102 before) | |
+| Route | unchanged: same 11 edges, 363.9 m | |
+| `tests/campus_curb_test.py` | 6/6: stopped 0.09 to 0.11 m short of the curb face from four directions, climbed two ramps | `curb_test.json` |
+| `tests/campus_route_drive.py` (physics only) | reaches Calumet Hall in 427.6 s of simulated time, as before; 375 s of real time | `route_drive.json` |
+| `tests/campus_drop_test.py --ai false` | 4/4: front tyre stops 0.44 and 0.52 m before the edge, two ramps driven down | `drop_test_without_ai.json` |
+| `tests/campus_covered_walkway_test.py` | 4/4, including 26 m down the walking lane of the service drive | `covered_walkway.json` |
+| `tests/campus_buildings_check.py`, `bash tests/ros_smoke.sh` | pass | |
+
+Not rerun: the furniture test (20 minutes or more; it does not stand on a curb) and the perception evaluation.
+
+Run times: the first version cut the road-level sheet along the curb too and drew curb faces on both sides
+(173,000 visual triangles); the drop test took 16 minutes with it and the covered-walkway test 29. With road
+level as one sheet and one-sided curb faces (87,000 visual triangles; 47,000 before today) the drop test takes
+9 minutes. The covered-walkway test was not timed again with the slimmer meshes; it passed with the fat ones,
+and the collision mesh is the same in both.
+
+## What is still wrong
+
+- **Edges under shadow and parked cars keep the 2018 outline**, smoothed: up to 1.5 m off. The west car park's
+  west edge and the lots' edges where cars stood in the photo are the least sure.
+- **Only the route strip** (x -150 to -30, y -335 to +35) has 15 cm pixels. The rest of the campus keeps the 2018
+  grid, now with smoothed edges but the same position errors. Where the strip ends, an edge can jump by up to
+  1.5 m.
+- **It sees colour, not height.** A kerb, a flush edge and a painted line look alike from above. The model still
+  puts a 0.15 m curb along every car surface and a 1:12 ramp where a walkway meets one. Jih's route survey is
+  the only thing that can say where the real kerbs, flush edges and ramps are.
+- **The curb band** is drawn along every car surface, also where the real edge has no kerb (the 2011 view shows
+  none on the west side of the service drive).
+- **Smoothing over 0.5 m removes raised strips under about 1 m wide** (thin kerbed islands in car parks) and rounds
+  every corner.
+- **The route's line still runs along the edge of the sidewalk at Calumet Hall** (34.5 m) and across a lawn corner
+  (7.5 m): that is the walkway line from OpenStreetMap, not the roads. Next.
+- **Meshes are bigger**: 102,000 collision triangles (38,000 before), 87,000 visual ground and curb triangles
+  (47,000 before). The drop test takes 9 minutes instead of about 6.
+- `tests/campus_curb_test.py` now measures where the curb face stands from the smooth edge instead of assuming
+  a cell edge. The pass rule is unchanged: the axle stops one wheel radius short of the face.

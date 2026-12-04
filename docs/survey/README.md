@@ -26,7 +26,9 @@ end. The stop positions come from the model, so a real ramp may be a few metres 
 | One brick paver and one walkway panel | V | with those two sizes the rest of the videos can be scaled by counting |
 | The drop at the walkway's edge; the sign on two posts | D, V | a wheel leaving the slab; the cart is 875 mm tall |
 
-That is 64 rows marked "must" (about an hour and three quarters) and 46 marked "if time": `route_survey_rows.csv`.
+That is 67 rows marked "must" (about an hour and three quarters) and 46 marked "if time": `route_survey_rows.csv`.
+Three of the "must" rows were added on 4 December, after the roads were traced from the aerial photo: what the
+walking lane beside the wall is made of, the kerbs of the diagonal drive, and where walks meet that drive.
 Twelve of the "must" rows were added on 2 December from Jih's videos and ten on 3 December from the Street View
 survey (`worlds_src/street_view/`). Stop "V" is the covered walkways and the places in those videos; it is
 not a pin on the map. Since 3 December the model has no ramp at stops B2 and C1: it has one road-level

@@ -97,6 +97,10 @@ site_patches:
 # The world is two flat levels (see tools/campus_ground.py for why), so one curb height is used everywhere.
 ground:
   car_surface_mask: car_surface_2018.png     # worlds_src/indiana/, made by tools/campus_lidar.py
+  # Along the route the 2018 grid is replaced by outlines traced from the 15 cm photo of 2023: the grid was up
+  # to 1.5 m off the real edge of the asphalt there, and a staircase on every diagonal. Jih, 4 Dec: "your roads
+  # are wrong ... diagonals are diagonals". Made by tools/campus_roads.py; edges +/- 0.3 m in the sun.
+  car_outline: car_outline_2023_route.json
   trees: pnw_hammond_trees.json              # worlds_src/, made by tools/campus_lidar.py
   curb_height_m: 0.15
   curb_height_source: >-

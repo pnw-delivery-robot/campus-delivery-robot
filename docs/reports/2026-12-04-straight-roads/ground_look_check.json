@@ -1,0 +1,82 @@
+{
+ "simulation_only": true,
+ "road_level": {
+  "route picture (15 cm)": {
+   "samples": 1578,
+   "share": {
+    "dark": 0.977,
+    "light": 0.023
+   },
+   "dark_needed": 0.93,
+   "pass": true
+  },
+  "campus picture (50 cm)": {
+   "samples": 20000,
+   "share": {
+    "dark": 0.882,
+    "light": 0.118,
+    "other": 0.0
+   },
+   "dark_needed": 0.8,
+   "pass": true
+  }
+ },
+ "route_on_raised_ground": {
+  "samples": 617,
+  "light_share": 0.862,
+  "light_needed": 0.8,
+  "pass": true,
+  "not_on_painted_walkway_m": 42.0,
+  "where": [
+   {
+    "from": [
+     -65.4,
+     -251.8
+    ],
+    "to": [
+     -62.0,
+     -258.1
+    ],
+    "length_m": 7.5
+   },
+   {
+    "from": [
+     -71.0,
+     -259.0
+    ],
+    "to": [
+     -105.0,
+     -259.2
+    ],
+    "length_m": 34.5
+   }
+  ],
+  "meaning": "here the route's line runs along the edge of, or beside, the concrete seen on the aerial photo"
+ },
+ "lawn": {
+  "samples": 1360,
+  "green_share": 1.0,
+  "green_needed": 0.95,
+  "pass": true
+ },
+ "diagonal_drive_curbs": {
+  "sides": [
+   {
+    "points": 156,
+    "rms_m": 0.073,
+    "max_m": 0.184
+   },
+   {
+    "points": 156,
+    "rms_m": 0.004,
+    "max_m": 0.011
+   }
+  ],
+  "width_m": 6.37,
+  "rms_allowed_m": 0.1,
+  "max_allowed_m": 0.25,
+  "pass": true,
+  "meaning": "how far each curb line strays from a straight line over 28 m; the old 0.5 m grid gave a staircase"
+ },
+ "all_pass": true
+}

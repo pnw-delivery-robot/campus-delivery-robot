@@ -140,7 +140,7 @@ def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roof
     import shutil
     if look == "clear":
         as_lists = lambda polys: [list(map(list, p)) for p in polys]  # noqa: E731
-        campus_paint.paint_all(tex, ground.car, as_lists(roofs), [[w, list(map(list, pts))] for w, pts in walks],
+        campus_paint.paint_all(tex, ground.raised, as_lists(roofs), [[w, list(map(list, pts))] for w, pts in walks],
                                as_lists(campus), as_lists(paved), as_lists(open_sky), as_lists(campus_paths),
                                [[m, list(map(list, pts))] for m, pts in patches], campus_paint.ramp_outlines(ground.ramps))
     else:

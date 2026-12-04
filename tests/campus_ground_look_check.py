@@ -8,7 +8,8 @@ picture back and compares it with the ground the cart actually drives on (campus
   * where the delivery route runs on the raised level, the picture is light. Where it is green instead, the
     map's walkway line runs along the edge of, or beside, the concrete on the aerial photo: those stretches
     are listed, they are places where the modelled walkway is not quite where the real one is;
-  * a lawn the model itself defines (the Calumet Hall site patch) is green.
+  * a lawn the model itself defines (the Calumet Hall site patch) is green;
+  * the curbs of the diagonal drive south-west of the Student Union are straight lines in the built mesh.
 
 It checks looks against levels. It says nothing about whether the levels are right. Simulation only.
 
@@ -31,6 +32,7 @@ SHARE = ROOT / "install/cart_gazebo/share/cart_gazebo"
 CAR_DARK_ROUTE, CAR_DARK_CAMPUS = 0.93, 0.80     # share of road-level ground that must be dark (15 cm, 50 cm picture)
 ROUTE_LIGHT = 0.80                                # share of the raised part of the route that must be light
 LAWN_GREEN = 0.95
+STRAIGHT_RMS, STRAIGHT_MAX = 0.1, 0.25            # m: a curb line may stray this much from a straight line
 
 
 def kind(rgb) -> str:
@@ -125,6 +127,31 @@ def main() -> int:
     passed = green >= LAWN_GREEN
     ok &= passed
     out["lawn"] = {"samples": len(lawn), "green_share": round(green, 3), "green_needed": LAWN_GREEN, "pass": passed}
+
+    # 4. a diagonal is a diagonal: the two curb lines of the drive that runs south-west from the Student Union
+    #    to the west car park (2023 aerial: straight, kerbs on both sides), read from the built curb mesh
+    pts = []
+    for line in (SHARE / "models/pnw_ground/meshes/curbs.obj").read_text().splitlines():
+        if line.startswith("v "):
+            x, y, zz = map(float, line.split()[1:])
+            if -106 < x < -80 and -72 < y < -36 and zz < 0.01:
+                pts.append((x, y))
+    pts = np.array(pts)
+    centre = pts.mean(0)
+    along_dir = np.linalg.svd(pts - centre)[2][0]
+    along, across = (pts - centre) @ along_dir, (pts - centre) @ np.array([-along_dir[1], along_dir[0]])
+    sides = []
+    for side in (across < 0, across > 0):
+        keep = side & (np.abs(along) < 14)
+        line_fit = np.polyfit(along[keep], across[keep], 1)
+        off = across[keep] - np.polyval(line_fit, along[keep])
+        sides.append({"points": int(keep.sum()), "rms_m": round(float(np.sqrt((off ** 2).mean())), 3),
+                      "max_m": round(float(np.abs(off).max()), 3)})
+    passed = all(s["rms_m"] <= STRAIGHT_RMS and s["max_m"] <= STRAIGHT_MAX for s in sides)
+    ok &= passed
+    out["diagonal_drive_curbs"] = {"sides": sides, "width_m": round(float(abs(np.median(across[across > 0]) - np.median(across[across < 0]))), 2),
+                                   "rms_allowed_m": STRAIGHT_RMS, "max_allowed_m": STRAIGHT_MAX, "pass": passed,
+                                   "meaning": "how far each curb line strays from a straight line over 28 m; the old 0.5 m grid gave a staircase"}
 
     out["all_pass"] = bool(ok)
     text = json.dumps(out, indent=1)

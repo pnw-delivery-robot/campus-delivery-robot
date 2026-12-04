@@ -31,7 +31,8 @@ foreach(v ${CAMPUS_VARIANTS})
             --levels-out ${CAMPUS_DATA}/levels.npz
     DEPENDS ${REPO_ROOT}/tools/gen_campus.py ${REPO_ROOT}/tools/campus_ground.py
             ${REPO_ROOT}/tools/campus_buildings.py ${REPO_ROOT}/tools/campus_furniture.py
-            ${REPO_ROOT}/tools/campus_paint.py
+            ${REPO_ROOT}/tools/campus_paint.py ${REPO_ROOT}/tools/campus_roads.py
+            ${REPO_ROOT}/worlds_src/indiana/car_outline_2023_route.json
             ${REPO_ROOT}/worlds_src/pnw_hammond_building_details.yaml
             ${REPO_ROOT}/worlds_src/pnw_hammond_osm.json ${REPO_ROOT}/worlds_src/pnw_hammond_trees.json
             ${REPO_ROOT}/worlds_src/indiana/car_surface_2018.png

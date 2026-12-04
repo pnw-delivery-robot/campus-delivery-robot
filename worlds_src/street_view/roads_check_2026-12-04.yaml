@@ -1,0 +1,124 @@
+# Street View look at three road edges, 4 Dec 2026, after Jih: "your roads are wrong use google maps for these
+# dont use satelite, use the walking around campus thing".
+# Our own notes of what was seen. No Google picture is saved, traced or used as a texture. Street View gives
+# kinds and counts, never lengths: where an edge IS comes from the 2023 aerial photo (tools/campus_roads.py).
+# Positions are campus metres (x east, y north), taken from the panorama's own coordinates.
+method: >-
+  Google Maps panoramas opened by coordinate. rc-01 to rc-04 in the built-in browser at low resolution;
+  rc-05 to rc-14 in Chrome (Brave) after Jih: "use the google maps walking simulator to go around campus and
+  take photo and see how different places look like". Screenshots were looked at and deleted; camera
+  positions are the panoramas' own, converted to campus metres.
+imagery_date: "every panorama on the campus drives and paths that was opened says Jul 2011 (read from the page)"
+views:
+  - id: rc-01
+    at: [-73.7, -40.3]
+    heading_deg: 200
+    imagery: Jul 2011
+    what: "asphalt drive with the yellow ladder-marked walking lane along its west side; the camera stood in the lane"
+    notes: >-
+      West edge: the lane lies right beside the lawn, no sidewalk, edge flush or a low kerb. East edge: a
+      concrete kerb, lawn behind it slightly higher, a paved walk crossing that lawn. OUT OF DATE HERE: on the
+      2023 aerial this spot is a concrete walk running south to the plaza, and the drive bends away to the
+      south-west with a light concrete kerb strip on both sides. The path was rebuilt after 2011 (the bell
+      tower went up in 2021-22). The model follows the 2023 aerial.
+  - id: rc-02
+    at: [-73.7, -40.3]
+    heading_deg: 110
+    imagery: Jul 2011
+    what: "the drive's east edge: full concrete kerb, lawn and trees behind it"
+    notes: "Same panorama as rc-01. Agrees with peregrine_path.yaml: full kerb along the east edge."
+  - id: rc-03
+    at: [-90, -264]
+    heading_deg: 80
+    imagery: Jul 2011
+    what: "the drive north of today's Calumet Hall, looking east"
+    notes: >-
+      Asphalt with a dashed centre line. North side: a concrete sidewalk directly along the drive, lawn and a
+      row of trees behind it. South side: a car park with hatched painted islands, where the hall now stands.
+      Agrees with the 2023 aerial and with the painted ground: sidewalk, then drive. The route's line should
+      run on that sidewalk; in the model it runs along its north edge (BLOCKERS).
+  - id: rc-04
+    at: [-67, -230]
+    heading_deg: 180
+    imagery: Jul 2011
+    what: "Peregrine Path south of Lawshe Hall, looking south"
+    notes: >-
+      Concrete walk about 2 panels across, lawn level with it on both sides, a mulched tree bed on each side,
+      a car park beyond a lawn strip to the east. Agrees with the model: walk, lawn strip, car park.
+  - id: rc-05
+    at: [-73.5, -5.6]
+    heading_deg: 180
+    imagery: Jul 2011
+    what: "service drive west of the Student Union: asphalt, the yellow ladder-marked lane down its west part, a concrete panel wall along the west edge"
+    notes: >-
+      The wall is waist to chest high, in panels, lawn behind it. East side: a concrete walk comes in from the
+      Student Union and meets the asphalt flush over an apron; south of that a kerb and lawn. Agrees with the
+      model (wall, lane on the asphalt, flush apron). QUESTION for the walk: on the 2023 aerial the lane looks
+      light with dark cross lines, like concrete slabs with joints, not like yellow lines on dark asphalt. Was
+      the lane rebuilt as a concrete sidewalk? The model has it as asphalt at road level.
+  - id: rc-06
+    at: [-73.7, -29.0]
+    heading_deg: 200
+    imagery: Jul 2011
+    what: "the same drive further south: asphalt running straight on south, ladder lane on the west half"
+    notes: "East: concrete kerb, lawn, trees. West: lawn right beside the lane. OUT OF DATE: see rc-01."
+  - id: rc-07
+    at: [-73.7, -52.6]
+    heading_deg: 220
+    imagery: Jul 2011
+    what: "still asphalt with the ladder lane, lawn on the west side; nearest panorama to the middle of today's diagonal drive, 16 m from it"
+    notes: >-
+      The 2011 camera went straight south along x = -74, where the 2023 aerial has a concrete walk. No
+      panorama stands on today's diagonal drive: it cannot be seen from street level at all.
+  - id: rc-08
+    at: [-72.1, -76.4]
+    heading_deg: 180
+    imagery: Jul 2011
+    what: "where the 2011 drive ended: asphalt gives way to concrete walks, one straight on south, one wider to the south-west"
+    notes: "A lamp post, a brick sign in a planted bed, trees in mulch rings, a car park to the east. No plaza as on the 2023 aerial."
+  - id: rc-09
+    at: [-72.1, -76.4]
+    heading_deg: 250
+    imagery: Jul 2011
+    what: "concrete walks branching west and south-west across lawn; a manhole cover in the walk; a brick kiosk in a planted bed"
+    notes: "No bell tower: it was built in 2021-22. The walks' layout differs from the 2023 aerial."
+  - id: rc-10
+    at: [-119.3, -96.3]
+    heading_deg: 60
+    imagery: Jul 2011
+    what: "a concrete walk one panel wide across open lawn, level with it"
+    notes: "Trees with mulch rings beside it; a car park in the distance to the east."
+  - id: rc-11
+    at: [-90.5, -122.5]
+    heading_deg: 180
+    imagery: Jul 2011
+    what: "Lawshe Hall's north-east corner: a concrete walk along the east wall under the overhanging upper floors"
+    notes: "Brick ground floor set back under precast upper floors, shrubs at the corner, lawn and a mulched tree beside the walk. As in route.yaml."
+  - id: rc-12
+    at: [-69.8, -200.4]
+    heading_deg: 180
+    imagery: Jul 2011
+    what: "Peregrine Path: concrete walk, lawn level with it both sides, a dark lamp post at its west edge"
+    notes: "East: a row of small trees in a mulch bed, then the kerb of the car park a few metres from the walk. Agrees with the traced outline (walk, lawn strip with trees, car park)."
+  - id: rc-13
+    at: [-60.9, -259.6]
+    heading_deg: 200
+    imagery: Jul 2011
+    what: "the car park where Calumet Hall now stands: asphalt, painted arrows, a kerbed island with lawn, trees and a litter bin"
+    notes: "Gone: the hall was built here. Nothing about today's ground in front of the hall can be read from Google."
+  - id: rc-14
+    at: [-109.3, -264.3]
+    heading_deg: 10
+    imagery: Jul 2011
+    what: "north edge of the drive in front of today's Calumet Hall: a full kerb, a concrete sidewalk right behind it, lawn and trees behind that"
+    notes: >-
+      A red emergency call post stands in the lawn at the sidewalk's north edge. From [-95.9, -264.6] looking
+      east (rc-03, date now read: Jul 2011) the same: sidewalk directly along the kerb for the whole length,
+      a sign post "173rd N Lot" at the car park's corner on the south side. The route's walkway line should
+      be in the middle of this sidewalk.
+conclusions:
+  - "What each strip is (walk, lawn, drive, kerb) agrees with the 2023 aerial at rc-02, rc-03 and rc-04."
+  - "At rc-01 the walk-around imagery shows a layout that no longer exists. Around the plaza and the bell tower only the aerial photo and a walk on site can say what is there now."
+  - "Between the Student Union and the plaza the campus was rebuilt after 2011: in 2011 an asphalt drive with the ladder lane ran straight south to y = -76; on the 2023 aerial that line is a concrete walk and the drive runs diagonally to the west car park. Fourteen views, all Jul 2011: Google has no later walk-around picture of this part."
+  - "Cannot be seen from the street at all: today's diagonal drive, the plaza, the bell tower from close up, Calumet Hall and the ground in front of it. Their outlines are from the aerial photo only."
+  - "Seen and not in the model: a red emergency call post beside the sidewalk at about [-108, -261]; a litter bin and a lot sign on the south side of that drive (2011, the car park is gone)."

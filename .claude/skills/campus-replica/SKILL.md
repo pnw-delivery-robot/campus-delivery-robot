@@ -56,6 +56,13 @@ ground model from them. Sources and their licences: `docs/campus-sources.md`. Ke
 - The survey is from 2018. Where the campus changed, add a `site_patches` entry (grass/concrete = raised,
   asphalt = car surface); the 2023 photo check in `campus_lidar.py` catches rebuilt asphalt on its own.
 - A ramp in the wrong place is a walkway line crossing the mask edge: fix the walkway or the patch, not the ramp.
+- `tools/campus_roads.py` traces the car surfaces along the route from the 15 cm photo and writes
+  `worlds_src/indiana/car_outline_2023_route.json` (straight-edged outlines; the 2018 grid still decides which
+  areas are car surfaces at all). Run it with `--look <dir>` and look at the pictures before committing. A car
+  surface it gets wrong is fixed with a site patch, not by editing the JSON.
+- The ground's edge is not on the 0.5 m grid any more: `Ground.raised` is a smoothed share per cell, and the
+  collision mesh, the visual mesh and the picture are all cut where it crosses one half. `levels.npz` carries
+  it as `raised`; anything that needs to know where a curb face stands reads that, not the edge of a cell.
 - `tools/campus_paint.py` paints the ground picture: car surfaces dark (from the same grid as the heights),
   walkways light (from the photo, on campus only), the rest green. Looks only. `--ground-look photo` gives the
   untouched photo. After changing it, the walkways, the site patches or the car-surface grid, rebuild, run

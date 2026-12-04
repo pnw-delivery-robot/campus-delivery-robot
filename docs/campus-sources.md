@@ -50,6 +50,15 @@ Curb ramps are not surveyed. The generator puts one 1:12 ramp (1.8 m long, with 
 104 places where a walkway centreline goes from the raised level to a car surface. A walkway that only runs
 along a curb stays raised; a walkway island shorter than two ramps is cut through at road level.
 
+## Where the car surfaces end (2026-12-04)
+
+Along the route (x -150 to -30, y -335 to +35) the car surfaces are outlines traced from the 2023 IndianaMap
+photo at 15 cm (`tools/campus_roads.py` -> `worlds_src/indiana/car_outline_2023_route.json`), edges +/- 0.5 m in
+the sun; under shadow and parked cars the 2018 lidar grid is kept (+/- 1.5 m). Elsewhere: the 2018 grid.
+Google Street View was looked at for what the strips are (`worlds_src/street_view/roads_check_2026-12-04.yaml`);
+on the campus paths it is from July 2011 and shows the layout from before the path was rebuilt, so it gives no
+positions. Report: `docs/reports/2026-12-04-straight-roads/`.
+
 ## How the ground looks (2026-12-04)
 
 The ground picture is the 2023 aerial repainted by `tools/campus_paint.py`: dark where the model's ground is at

@@ -5,11 +5,12 @@ The 2023 aerial photo (IndianaMap, CC0) was taken in early spring: brown lawns, 
 run into each other, and long shadows cover parts of the walks. Draped on the ground as it is, nobody can tell
 a walkway from a lawn from a drive in the simulator. This makes the picture that is draped instead:
 
-  car surface  where the model's ground is at road level (the same mask the physics uses, edges smoothed), dark;
+  car surface  where the model's ground is at road level (cut along the same edge as the meshes), dark;
                bright paint on it (the yellow walking lane, parking lines) is kept from the photo;
+  curb top     a 0.4 m concrete band along every car surface, because the model has a curb along every one;
   walkway      where the photo shows concrete: bright and colourless, or grey and colourless in shade; and where
                OpenStreetMap has a walkway and the photo is in shadow there or shows nothing within 2.5 m of
-               it (coarse pixels), light;
+               it (coarse pixels), light; edges redrawn as straight runs;
   grass        everything else, green. Under building outlines too: the buildings stand on it.
 The photo's own light and dark is kept faintly on top, so tree shadows and joints still show.
 
@@ -47,15 +48,38 @@ def _blur(a: np.ndarray, radius: float) -> np.ndarray:
     return np.asarray(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius))).astype(np.float32)
 
 
+def _straighten(mask: np.ndarray, smooth_px: float, tol_px: float, min_area_px: float) -> np.ndarray:
+    """A mask redrawn from its own outlines after smoothing and Douglas-Peucker simplification."""
+    import contourpy
+    from campus_roads import area, simplify
+    z = np.pad(mask, 1).astype(np.uint8) * 255
+    z = np.asarray(Image.fromarray(z).filter(ImageFilter.GaussianBlur(smooth_px)), dtype=np.float32) / 255
+    polys, offsets = contourpy.contour_generator(z=z, fill_type=contourpy.FillType.OuterOffset).filled(0.5, 2.0)
+    items = []
+    for pts, offs in zip(polys, offsets):
+        rings = [pts[a:b - 1] - 0.5 for a, b in zip(offs[:-1], offs[1:])]       # -1 for the padding, +0.5 to pixel corners
+        size = abs(area(rings[0]))
+        if size >= min_area_px:
+            items.append((size, [simplify(r, tol_px) for r in rings]))
+    out = Image.new("L", (mask.shape[1], mask.shape[0]), 0)
+    d = ImageDraw.Draw(out)
+    for _, rings in sorted(items, key=lambda t: -t[0]):                         # islands after what holds them
+        for k, ring in enumerate(rings):
+            if len(ring) >= 3 and (k == 0 or abs(area(ring)) >= min_area_px):
+                d.polygon([tuple(q) for q in ring.tolist()], fill=0 if k else 255)
+    return np.asarray(out) > 127
+
+
+KERB = 0.4             # m, the concrete band drawn along every car surface (the curb's top)
 CAMPUS_MARGIN = 30.0   # the photo is trusted to show paving this far from a campus building or car park
 PATH_MARGIN = 14.0     # and this far from a campus walkway
 
 
-def paint(photo: Path, ext: dict, lat0: float, lon0: float, car: np.ndarray, roofs: list, walks: list,
+def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, roofs: list, walks: list,
           campus: list = (), paved: list = (), open_sky: list = (), campus_paths: list = (),
           patches: list = (), ramps: list = (), up: int = 2) -> Image.Image:
-    """photo: the aerial picture; ext: its lon/lat box; car: the car-surface grid of campus_ground (True = road
-    level); roofs: building outlines [[(x, y), ...]]; walks: [(width_m, [(x, y), ...])] from OpenStreetMap;
+    """photo: the aerial picture; ext: its lon/lat box; raised: campus_ground's Ground.raised (share of each
+    cell that is raised ground; under one half is road level); roofs: building outlines [[(x, y), ...]]; walks: [(width_m, [(x, y), ...])] from OpenStreetMap;
     campus: outlines of campus buildings and car parks - further than CAMPUS_MARGIN from all of them only the
     streets and the mapped sidewalks are drawn, because there the photo's light patches are house roofs and
     driveways (empty: the photo is trusted everywhere); campus_paths: walkways that are not street sidewalks,
@@ -77,11 +101,12 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, car: np.ndarray, roo
     def to_px(pts):
         return [((x - x0) / mx, (y1 - y) / my) for x, y in pts]
 
-    # the physics' car surface, resampled to this picture and its staircase edge smoothed
-    xs, ys = x0 + (np.arange(W) + 0.5) * mx, y1 - (np.arange(H) + 0.5) * my
-    c = np.clip(((xs - cg.X0) / cg.RES).astype(int), 0, cg.W - 1)
-    r = np.clip(((cg.Y1 - ys) / cg.RES).astype(int), 0, cg.H - 1)
-    is_car = _blur(car[np.ix_(r, c)] * 255.0, 0.45 / mx) > 127
+    # the ground model's own edge: `raised` is cut at one half for the meshes (campus_ground._cut), and
+    # here in the same way, so the dark area ends where the curb face stands
+    field = Image.fromarray(np.asarray(raised, dtype=np.float32), mode="F").transform(
+        (W, H), Image.EXTENT, ((x0 - cg.X0) / cg.RES, (cg.Y1 - y1) / cg.RES, (x1 - cg.X0) / cg.RES, (cg.Y1 - y0) / cg.RES),
+        Image.BILINEAR)
+    is_car = np.asarray(field) < 0.5
     mask = Image.new("L", (W, H), 0)
     d = ImageDraw.Draw(mask)
     for p in roofs:
@@ -155,7 +180,14 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, car: np.ndarray, roo
         forced[area_mask([pts], step=1)] = {"grass": 1, "concrete": 2}.get(material, 0)
     is_ramp = area_mask(ramps, step=1) if len(ramps) else np.zeros((H, W), bool)
     is_car &= ~is_ramp
-    walk = ((((seen | filled | is_paved) & (forced != 1)) | (forced == 2)) & ~is_car) | is_ramp
+    walk = ((seen | filled | is_paved) & (forced != 1)) | (forced == 2)
+    # straight edges: the walkways as outlines, smoothed over 0.25 m and simplified to straight runs within
+    # 0.2 m, then drawn again. A walkway's edge is a line, not the photo's pixel noise.
+    walk = _straighten(walk, 0.25 / mx, 0.2 / mx, 1.5 / (mx * my))
+    # the curb's top: a concrete band along every car surface, because the model has a curb along every one
+    # (width estimated; real kerbs here are about 0.15 m of kerb and up to 0.6 m of gutter, by the photo)
+    kerb = _morph(is_car, max(1, int(round(KERB / mx))), True) & ~is_car & (forced != 1)
+    walk = ((walk | kerb) & ~is_car) | is_ramp
     out = np.empty((H, W, 3), np.float32)
     out[:] = GRASS
     out[walk] = WALK
@@ -170,14 +202,14 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, car: np.ndarray, roo
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
-def paint_all(out_dir: Path, car: np.ndarray, roofs: list, walks: list, campus: list = (), paved: list = (),
+def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campus: list = (), paved: list = (),
               open_sky: list = (), campus_paths: list = (), patches: list = (), ramps: list = ()) -> dict:
     """Write aerial.jpg (and route.jpg) into out_dir. Returns {name: share of the picture that is walkway}.
     Painting takes about half a minute, so it is skipped when nothing it depends on has changed."""
     import hashlib
     meta = json.loads((SRC / "indiana" / "meta.json").read_text())
-    h = hashlib.sha256(Path(__file__).read_bytes())
-    h.update(np.packbits(car).tobytes())
+    h = hashlib.sha256(Path(__file__).read_bytes() + Path(__file__).with_name("campus_roads.py").read_bytes())
+    h.update(np.asarray(raised, dtype=np.float32).tobytes())
     h.update(json.dumps([roofs, walks, campus, paved, open_sky, campus_paths, patches, ramps], sort_keys=True, default=float).encode())
     for key in ("img", "route_img"):
         if key in meta:
@@ -191,7 +223,7 @@ def paint_all(out_dir: Path, car: np.ndarray, roofs: list, walks: list, campus: 
     for key, name in (("img", "aerial.jpg"), ("route_img", "route.jpg")):
         if key not in meta:
             continue
-        im = paint(SRC / "indiana" / meta[key]["file"], meta[key]["ext"], meta["lat0"], meta["lon0"], car, roofs, walks,
+        im = paint(SRC / "indiana" / meta[key]["file"], meta[key]["ext"], meta["lat0"], meta["lon0"], raised, roofs, walks,
                    campus, paved, open_sky, campus_paths, patches, ramps)
         im.save(out_dir / name, quality=90)
         a = np.asarray(im).astype(int)
@@ -234,7 +266,7 @@ if __name__ == "__main__":
     yards_ = [c["pts"] for d_ in det.values() for c in d_.get("courtyards") or []]
     Path(a_.out).mkdir(parents=True, exist_ok=True)
     # (no curb ramps here: those come from the ground model that gen_campus.py builds)
-    print(json.dumps(paint_all(Path(a_.out), car_, [b["pts"] for b in blds] + [b["pts"] for b in osm["buildings"]], walks_,
+    print(json.dumps(paint_all(Path(a_.out), (~car_).astype(np.float32), [b["pts"] for b in blds] + [b["pts"] for b in osm["buildings"]], walks_,
                                [b["pts"] for b in blds] + osm["parking"], paved_, yards_,
                                [pts for k, pts in kinds_ if k in widths and k != "sidewalk"],
                                [[sp.get("material", "grass"), sp["pts"]] for sp in extra.get("site_patches", [])])))

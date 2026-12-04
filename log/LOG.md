@@ -1,5 +1,49 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-04 (roads where the asphalt is, straight curbs; a second Street View look) · Claude with Jih · feat/campus-building-details
+Did: Jih, on this morning's repaint: "your roads are wrong use google maps for these dont use satelite, use
+the walking around campus thing. some lines are not straight / make sense since diagonals are diagonals, also,
+pic one destroys the walkpath and car. Use common sense like it looks like a walk path and a car path. not
+grass". All three were true: the car surfaces were the 2018 lidar grid (on the diagonal drive south-west of the
+Student Union its edge was 1.5 m inside the real asphalt, the car park east of Peregrine Path stopped 6 m short
+of its kerb), every diagonal was a 0.5 m staircase in the curb itself, and the concrete kerb strip along the
+drive had been painted as grass.
+(1) `tools/campus_roads.py` (new): traces the car surfaces along the route from the 15 cm photo of 2023 into
+`worlds_src/indiana/car_outline_2023_route.json` (3 outlines, 244 corners). The 2018 grid still says which
+areas are car surfaces; the photo moves their edges (2 m either way, 12 m outwards where plain asphalt joins).
+(2) `tools/campus_ground.py`: levels are built from the share of each cell that is car surface, smoothed over
+0.5 m, and the collision mesh and the visual mesh are both cut where that crosses one half (marching squares),
+so curbs are straight lines with rounded corners. `levels.npz` carries the field as `raised`.
+(3) `tools/campus_paint.py`: the dark area is cut along the same edge; walkway outlines are redrawn as straight
+runs; a 0.4 m concrete band (the curb's top) runs along every car surface.
+(4) `tests/campus_curb_test.py` reads where the curb face stands from `raised` instead of assuming a cell edge
+(same pass rule). `tests/campus_ground_look_check.py` also checks that the diagonal drive's curbs are straight.
+(5) Street View, as asked: four views in the built-in browser, then ten in Chrome (Brave) once Jih had
+connected it. Every panorama on the campus drives and paths is from Jul 2011. Between the Student Union and
+the plaza it shows a layout that is gone: an asphalt drive with the ladder lane running straight south where
+the 2023 aerial has a concrete walk, no diagonal drive, no plaza, no bell tower, a car park where Calumet Hall
+stands. So it could confirm kinds where nothing was rebuilt (the wall and lane west of the Student Union, the
+kerb and sidewalk north of the drive at Calumet Hall, Peregrine Path beside the east car park) and nothing
+about positions. Notes: `worlds_src/street_view/roads_check_2026-12-04.yaml`. No Google picture was kept.
+(6) Survey list: 3 more rows (113, 67 must), CSV and Sheet: what the walking lane is made of today, the
+diagonal drive's kerbs, where walks meet it.
+Evidence, SIMULATION ONLY (`docs/reports/2026-12-04-straight-roads/`): six before/after pictures and the traced
+outlines over the photo; diagonal drive's curb lines within 0.07 m rms / 0.18 m max of straight (north-west)
+and 0.004 / 0.011 m (south-east); 6,796 of 2.3 million cells changed level (1,278 m2 more road, 421 m2 more
+raised); route unchanged (363.9 m), 99 curb ramps (102); curb test 6/6; route drive reaches Calumet Hall in
+427.6 s as before; drop test without the camera node 4/4 (stops 0.44 and 0.52 m before the edge);
+covered-walkway test 4/4; look check, building check and ROS smoke test pass. Not rerun: furniture test,
+perception evaluation.
+Went wrong on the way: the first cut made 173,000 visual triangles and the sensor tests ran 2.5 times slower
+(drop test 16 min); road level is now one sheet and curb faces one-sided (87,000), drop test 9 min. The curb
+test failed once because it assumed the curb on a cell edge; the cart had stopped correctly 0.10 m short.
+Limits: under shadow and parked cars, and off the route strip, edges are still the 2018 grid (+/- 1.5 m);
+colour is not height (a curb is still assumed everywhere, a ramp wherever a walk meets a car surface); thin
+raised strips under about 1 m are smoothed away; the curb band is drawn also where there is no real kerb.
+Open question for Jih (survey row 112): the walking lane west of the Student Union is yellow paint on asphalt
+in 2011 and looks like concrete slabs on the 2023 aerial. The model has it as asphalt at road level.
+Next: move the walkway line onto the sidewalk at Calumet Hall; Jih's route survey.
+
 ## 2026-12-04 (the campus ground repainted: road dark, walkways light, lawns green) · Claude with Jih · feat/campus-building-details
 Did: Jih: "walkway, street and grass does not look apart, they look blended in. please fix these". The ground
 was the 2023 spring aerial photo as it is: brown lawns, grey concrete, grey asphalt, shadows over all three.
