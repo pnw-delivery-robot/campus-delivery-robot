@@ -1,5 +1,25 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-02 (keyboard teleop: Ctrl-C now ends with a stop; first run on a Mac) · Claude with Jih · fix/teleop-ctrl-c
+Did: Jih ran the setup on his Mac (Apple silicon, Anaconda) and pasted what the keyboard teleop printed.
+(1) Bug: Ctrl-C in `tools/wasd_teleop.py` ended in a Python error ("publisher's context is invalid"). rclpy's
+own Ctrl-C handler shut ROS down before the tool's last line could send the stop command, and the error then
+skipped the line that gives the terminal back. Through the mux this cost nothing (a silent keyboard times out).
+With `--raw` it meant the cart's last command was whatever key was held 0.4 s before, and nothing else stops a
+`--raw` cart. Fix: the tool handles Ctrl-C itself, sends the stop three times, then shuts ROS down; the
+terminal is restored first. Quitting with X always worked.
+(2) New `tests/teleop_quit_check.py` (no simulator; runs the tool on a pseudo-terminal): Ctrl-C and X, with and
+without `--raw`. In CI.
+(3) Wiki, Mac section: the stale "check out feat/components-and-street-survey" line is gone; the Mac is
+recorded as partly run; the harmless `ament_zsh_to_array` message is explained (it appears when
+`conda activate` is run again in a terminal that already sourced `install/setup.zsh`).
+Evidence: `python tests/teleop_quit_check.py` passes 4 of 4 on the fixed tool and fails 2 of 4 (both Ctrl-C
+cases) on the tool from `main`; `python tests/teleop_mux_check.py` passes. Linux only: the fix was not run on
+the Mac.
+Not done: the Mac is not verified. Known from Jih's terminal: the environment exists, the workspace built and
+the teleop node starts. Not known: whether Gazebo's window opens, whether the simulated sensors render (the
+safety monitor does not let the cart drive without the 3D LiDAR cloud) and whether `tests/ros_smoke.sh` passes.
+
 ## 2026-12-02 (order list with prices checked; team sheet corrected; survey plan) · Claude with Jih · docs/order-list-and-survey-plan
 Did: Jih asked to "fix all of these": order plan v4, fix the team sheet, and say what the route survey needs
 so he can measure on Friday.

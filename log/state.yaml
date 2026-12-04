@@ -13,7 +13,7 @@ deliverables:
   perception: in_progress   # MVP in sim
   eval: in_progress
   repo_ci: working        # CI green on GitHub 2026-12-02
-  dev_env: in_progress
+  dev_env: in_progress   # Linux verified; Mac partly run (env, build, teleop start; Gazebo window and sensors not reported)
   team_goals: in_progress   # GitHub issues + Discord webhook channel
   agent_skills: working
   robustness_dr: working   # simulation only

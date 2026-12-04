@@ -23,6 +23,7 @@ import tty
 
 import rclpy
 from geometry_msgs.msg import Twist
+from rclpy.signals import SignalHandlerOptions
 
 KEYS = {"w": (1, 0), "s": (-0.5, 0), "a": (0, 1), "d": (0, -1), "q": (1, 0.6), "e": (1, -0.6)}
 
@@ -33,7 +34,9 @@ def main():
     ap.add_argument("--speed", type=float, default=0.55, help="m/s for W (Shift: 1.5x; the cart tops out at 0.85)")
     ap.add_argument("--turn", type=float, default=1.0, help="rad/s for A and D")
     a = ap.parse_args()
-    rclpy.init()
+    # Ctrl-C is handled here, not by rclpy: rclpy's handler shuts ROS down first, and then the stop
+    # command below cannot be sent (and the terminal was left in raw mode).
+    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     node = rclpy.create_node("wasd_teleop")
     pub = node.create_publisher(Twist, "/cmd_vel" if a.raw else "/cmd_vel_key", 10)
     fd = sys.stdin.fileno()
@@ -60,12 +63,19 @@ def main():
             # Space keeps sending zeros: the cart stays stopped until another key is pressed.
             if idle <= 1.0 or hold or a.raw:
                 pub.publish(cmd)
+    except KeyboardInterrupt:
+        pass
     finally:
-        pub.publish(Twist())
         if old:
             termios.tcsetattr(fd, termios.TCSADRAIN, old)
-        node.destroy_node()
-        rclpy.shutdown()
+        try:
+            for _ in range(3):  # the last word is always "stop"
+                pub.publish(Twist())
+                time.sleep(0.02)
+            node.destroy_node()
+            rclpy.shutdown()
+        except Exception as e:  # ROS already gone: nothing left to stop through
+            print("could not send the stop command:", e, file=sys.stderr)
 
 
 if __name__ == "__main__":

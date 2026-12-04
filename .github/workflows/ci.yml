@@ -95,6 +95,9 @@ jobs:
       - name: Gamepad over keyboard over autonomy
         shell: bash -el {0}
         run: source install/setup.bash && python tests/teleop_mux_check.py | tee mux.json
+      - name: Quitting the keyboard teleop ends with a stop
+        shell: bash -el {0}
+        run: source install/setup.bash && python tests/teleop_quit_check.py | tee teleop_quit.json
       - name: Campus curbs stop the cart, curb ramps let it up
         shell: bash -el {0}
         run: source install/setup.bash && python tests/campus_curb_test.py --out curbs.json

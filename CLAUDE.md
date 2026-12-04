@@ -48,6 +48,8 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   `python tests/brake_tip_test.py`: the driven wheels are in front, so a hard stop can tip the cart forward.
 - After any change to who may command the cart (`cart_bringup/config/`, `control.launch.py`, a teleop tool),
   run `python tests/teleop_mux_check.py`: gamepad over keyboard over autonomy, all through the safety monitor.
+  After a change to `tools/wasd_teleop.py`, also `python tests/teleop_quit_check.py`: Ctrl-C and X must both
+  end with a stop command (with `--raw` nothing else stops the cart).
 - After any change to the campus ground (`tools/campus_ground.py`, `tools/campus_lidar.py`, `worlds_src/`), run
   `python tests/campus_curb_test.py`: the raised ground is one collision mesh, and a bad mesh lets the cart
   drive under the lawn without any error.

@@ -18,7 +18,7 @@ _Rewritten to be true right now. Last update: 2026-12-02 (order list, survey pla
 | Perception | in progress: MVP runs in sim on the new cart (LiDAR tracks, ToF curbs, camera overlay, safety monitor); curbs stopped for and ramps passed (4/4, also with the camera node off); 10 of 14 kinds of campus furniture stopped for, with the proposed 3D LiDAR all 14 kinds including the bench and the picnic table (without it those two are driven under); false tracks explained (ground seen from ramps) and labelled; no camera detector, no depth, not on hardware |
 | Evaluation harness | in progress: live-sim scoring vs ground truth (people, curbs); no rosbag input, no baselines |
 | Repo / CI | in progress: 5 public repos pushed (pnw-delivery-robot), wiki 9 pages, 14 research-goal issues seeded; CI green on GitHub (params, gitleaks, CAD checks, ROS smoke + drive test; run 46778703229); branch protection not set |
-| Dev env | in progress: conda/RoboStack on Linux verified; Mac, Windows, container not verified |
+| Dev env | in progress: conda/RoboStack on Linux verified; Mac partly run (env, build and teleop start on Jih's Mac; Gazebo window, sensors and the smoke test not reported); Windows, container not verified |
 | Team goals | in progress: goals as GitHub issues + Discord `#goals` channel webhook (bot removed, D-006) |
 | Agent skills | working: 18 project skills + 19 vendored (`.claude/skills/VENDORED.md`) |
 | Robustness (domain randomization) | working: 200-run batch on the test track, turning test (spike 2026-12-01) |
