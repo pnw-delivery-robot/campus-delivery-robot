@@ -123,7 +123,7 @@ def lidar3d_top(p: dict) -> float:
     return L3["pose"][2] + 0.5 * (sx * abs(math.sin(pitch)) + sz * abs(math.cos(pitch)))
 
 
-def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool = False, lights: bool = True,
+def build(p: dict, torque_limit: float | None, sensors: bool | str, use_meshes: bool = False, lights: bool = True,
           lidar3d: bool = True) -> tuple[str, dict]:
     w, c, d, b = p["wheel"], p["caster"], p["drivetrain"], p["body"]
     r, half_track = w["radius"], d["track_width"] / 2
@@ -202,7 +202,10 @@ def build(p: dict, torque_limit: float | None, sensors: bool, use_meshes: bool =
           <min_angle>{math.radians(L3['elevation_min_deg']):.5f}</min_angle><max_angle>{math.pi / 2:.5f}</max_angle></vertical></scan>
           <range><min>{L3['range_min']}</min><max>{L3['range_max']}</max><resolution>0.001</resolution></range>
           <noise><type>gaussian</type><mean>0</mean><stddev>{L3['noise_std']}</stddev></noise></lidar></sensor>"""
-        body_sensors = f"""
+        imu_sdf = f"""
+      <sensor name="imu" type="imu"><pose>{pose(imu['pose'])}</pose><always_on>1</always_on>
+        <update_rate>{imu['rate']}</update_rate><topic>imu</topic><gz_frame_id>imu_link</gz_frame_id></sensor>"""
+        body_sensors = imu_sdf + gps if sensors == "position" else f"""
       <sensor name="imu" type="imu"><pose>{pose(imu['pose'])}</pose><always_on>1</always_on>
         <update_rate>{imu['rate']}</update_rate><topic>imu</topic><gz_frame_id>imu_link</gz_frame_id></sensor>
       <sensor name="lidar" type="gpu_lidar"><pose>{pose(lid['pose'])}</pose><always_on>1</always_on>
@@ -367,6 +370,8 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "cart_description/models/cart"))
     ap.add_argument("--torque-limit", type=float, default=None, help="override the per-wheel torque cap (N.m)")
     ap.add_argument("--sensors", action="store_true", help="include IMU, LiDAR, camera and ToF sensors")
+    ap.add_argument("--position-sensors", action="store_true",
+                    help="include only the IMU and the GPS antenna: nothing to render, so localisation tests run fast")
     ap.add_argument("--primitives", action="store_true", help="box/cylinder visuals even if CAD meshes exist")
     ap.add_argument("--grip", type=float, default=None, help="override tyre friction on every wheel (what-if)")
     ap.add_argument("--tof-rate", type=float, default=None, help="override the ToF update rate (CPU budget)")
@@ -380,7 +385,7 @@ def main():
     if args.grip is not None:
         p.setdefault("randomization", {})["wheel_friction"] = {"all": args.grip}
     use_meshes = not args.primitives and all((MESH_DIR / f"{n}.glb").exists() for n in MESHES)
-    sdf, summary = build(p, args.torque_limit, args.sensors, use_meshes, lights=not args.no_lights, lidar3d=not args.no_lidar3d)
+    sdf, summary = build(p, args.torque_limit, "position" if args.position_sensors else args.sensors, use_meshes, lights=not args.no_lights, lidar3d=not args.no_lidar3d)
     summary["visuals"] = "cad meshes" if use_meshes else "primitives"
     problems = check(p, summary)
     out = Path(args.out)

@@ -71,6 +71,12 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   `python tests/furniture_detection_test.py` (about 20 minutes): a LiDAR low enough to see its own brackets
   stops the cart for good. Run it once more with `--lidar3d false`: without the 3D LiDAR the cart
   drives under a bench seat, and that row must keep showing it until the part is real.
+- After any change to how the cart knows where it is (`cart_bringup/config/localization.yaml`,
+  `localization.launch.py`, `cart_gazebo/scripts/sensor_conditions.py`, `route_follower.py`), run
+  `python tests/campus_localization_test.py --case rtk` and `--case door` (about 11 minutes each; `--list` shows
+  the rest). The follower steers on the cart's own estimate, and the test compares it with the simulator's true
+  position. The GPS, wheel and gyro errors in `sensor_conditions.py` are assumptions, not measurements: a
+  result says what the estimate does with such errors, never how good the real GPS is beside a building.
 - After moving a bought part or changing its mass, run `python tools/placement_search.py` and
   `python tools/power_budget.py` from `tools/`, then the drive and brake tests. Lips are limited by one caster
   meeting the lip alone, not by the driven wheels (`docs/reports/2026-12-04-lip-margin/`): do not try to fix

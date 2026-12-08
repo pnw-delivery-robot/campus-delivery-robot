@@ -24,6 +24,8 @@ ros2 launch cart_bringup campus.launch.py gamepad:=true          # a gamepad tak
 python tools/wasd_teleop.py                                       # keyboard takes over while a key is held
 ros2 launch cart_bringup campus.launch.py lighting:=night foxglove:=true
 ros2 launch cart_bringup campus.launch.py follow_route:=false     # you drive: publish /cmd_vel_in
+ros2 launch cart_bringup campus.launch.py pose:=truth             # follow the route on Gazebo's true position (the old way)
+ros2 launch cart_bringup campus.launch.py gps:=plain              # GPS without RTK corrections (also: float, none)
 ```
 
 In the campus launch, planners publish **`/cmd_vel_in`**; the perception safety monitor turns it into

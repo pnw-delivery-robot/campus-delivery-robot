@@ -35,6 +35,7 @@ dependencies:
   - ros-jazzy-nav2-route
   - ros-jazzy-nav2-msgs
   - ros-jazzy-nav2-lifecycle-manager
+  - ros-jazzy-robot-localization   # where the cart is: wheels + gyro + GPS (cart_bringup localization.launch.py)
   - ros-jazzy-foxglove-bridge
   - ros-jazzy-twist-mux           # who drives: gamepad > keyboard > autonomy
   - ros-jazzy-joy                 # gamepad

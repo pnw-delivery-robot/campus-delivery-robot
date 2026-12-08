@@ -403,6 +403,11 @@ def main() -> None:
     ap.add_argument("--clutter", type=int, default=0, help="random benches/bins/poles/trees beside walkways")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--sensors", action="store_true", help="add the Sensors and IMU systems")
+    ap.add_argument("--position-sensors", action="store_true",
+                    help="add only the IMU and GPS systems (for a cart built with gen_model.py --position-sensors)")
+    ap.add_argument("--spawn-pose", default=None,
+                    help="x,y,yaw_deg: start the cart here instead of on the route (a pickup point under a roof); "
+                         "write it as --spawn-pose=-40,14.3,180 when x is negative")
     ap.add_argument("--rtf", type=float, default=1.0)
     ap.add_argument("--no-cart", action="store_true")
     ap.add_argument("--route-json", default=None, help="also write the SULB -> Calumet Hall waypoints here")
@@ -623,9 +628,15 @@ def main() -> None:
             spawn = (p0[0] + f * (p1[0] - p0[0]), p0[1] + f * (p1[1] - p0[1]))
             break
         acc += L
+    if a.spawn_pose:
+        sx, sy, syaw = (float(v) for v in a.spawn_pose.split(","))
+        spawn, yaw0 = (sx, sy), math.radians(syaw)
     sensors = ("\n    <plugin filename=\"gz-sim-sensors-system\" name=\"gz::sim::systems::Sensors\"><render_engine>ogre2</render_engine></plugin>"
                "\n    <plugin filename=\"gz-sim-imu-system\" name=\"gz::sim::systems::Imu\"/>"
                "\n    <plugin filename=\"gz-sim-navsat-system\" name=\"gz::sim::systems::NavSat\"/>") if a.sensors else ""
+    if a.position_sensors:      # IMU and GPS only: no render engine, so the simulation runs several times faster
+        sensors = ("\n    <plugin filename=\"gz-sim-imu-system\" name=\"gz::sim::systems::Imu\"/>"
+                   "\n    <plugin filename=\"gz-sim-navsat-system\" name=\"gz::sim::systems::NavSat\"/>")
     cart = "" if a.no_cart else (f'\n    <include><uri>model://{a.model}</uri><name>cart</name>'
                                  f"<pose>{spawn[0]:.2f} {spawn[1]:.2f} {ground.height(*spawn) + 0.02:.3f} 0 0 {yaw0:.3f}</pose></include>")
     # photo mode: one collision mesh inside the pnw_ground model (fast); drawn mode: boxes (slow, self-contained)
@@ -689,7 +700,11 @@ def main() -> None:
                 if not wps or seg_len(wps[-1], q) > 0.05:
                     wps.append([round(q[0], 2), round(q[1], 2)])
         Path(a.route_json).write_text(json.dumps({"from": "SULB", "to": "Calumet Hall", "length_m": round(length, 1),
-                                                  "edge_ids": [e[0] for e in route], "waypoints": wps}))
+                                                  "edge_ids": [e[0] for e in route], "waypoints": wps,
+                                                  # where the cart is put down and which way it faces (campus frame,
+                                                  # radians), and the latitude/longitude of the frame's origin
+                                                  "start_pose": [round(spawn[0], 2), round(spawn[1], 2), round(yaw0, 3)],
+                                                  "origin_latlon": [gps_lat0, gps_lon0]}))
 
     # --- map ------------------------------------------------------------------------------
     if a.map and not a.no_map:

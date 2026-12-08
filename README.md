@@ -79,7 +79,8 @@ tools/                  gen_model.py (SDF), gen_world.py (test track), gen_campu
                         snapshot.py, compare_renders.py
 cart_description/       ROS package; builds the model from params at colcon build time; meshes/ from CAD
 cart_gazebo/            worlds, bridge config, pedestrians, route follower
-cart_bringup/           sim.launch.py, campus.launch.py, control.launch.py (command mux, gamepad)
+cart_bringup/           sim.launch.py, campus.launch.py, control.launch.py (command mux, gamepad),
+                        localization.launch.py (where the cart is: wheels + gyro + GPS)
 cart_navigation/graphs/ Nav2 Route Server graph of the campus walkways (generated from OSM)
 worlds_src/             campus OSM extract (ODbL), Indiana aerial photo and elevation (CC0), USGS lidar tiles
                         (public domain) + hand additions; tools/gen_campus.py builds the world,

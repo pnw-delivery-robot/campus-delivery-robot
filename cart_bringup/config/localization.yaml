@@ -1,0 +1,114 @@
+# Where the cart is: wheel odometry + gyro + GPS, with robot_localization (the layout of Nav2's GPS tutorial).
+#
+#   ekf_odom          wheels + gyro            -> odom -> base_link   smooth, drifts, never jumps
+#   navsat_transform  GPS fix                  -> /odometry/gps       the fix as x, y in the map frame
+#   ekf_map           wheels + gyro + that     -> map -> odom         does not drift while there is a fix; may jump
+#
+# The map frame is the campus frame of the simulator and of the route graph: x east, y north, metres, origin at
+# the datum the launch file passes in. Topics are set by cart_bringup/launch/localization.launch.py.
+# Tuned in SIMULATION ONLY (docs/reports/2026-12-05-localization/): the noise numbers are not from our parts.
+ekf_odom:
+  ros__parameters:
+    world_frame: odom
+    frequency: 30.0
+    two_d_mode: true                # the cart lives on the ground: no height, roll or pitch in the estimate
+    sensor_timeout: 0.2
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    publish_tf: true
+    print_diagnostics: false
+    # order of every *_config: x y z, roll pitch yaw, vx vy vz, vroll vpitch vyaw, ax ay az
+    # Wheels: forward speed, sideways speed (always 0: the cart cannot slide sideways) and turn rate. The wheel
+    # odometry message must carry honest covariances: a wide one for the turn rate, so that the gyro leads.
+    odom0: /odom
+    odom0_config: [false, false, false,  false, false, false,  true, true, false,  false, false, true,  false, false, false]
+    odom0_queue_size: 10
+    # IMU: turn rate only. No heading from it: a compass next to motors and steel is not trusted, so the
+    # heading comes from the known start pose and then from how the GPS position moves while driving.
+    imu0: /imu
+    imu0_config: [false, false, false,  false, false, false,  false, false, false,  false, false, true,  false, false, false]
+    imu0_queue_size: 20
+    # How fast the estimate becomes unsure of itself without a fix. Scaled by speed squared, so a cart that
+    # stands still stays as sure as it was. Position (rows 1, 2): about 0.4 m after 20 m at 0.85 m/s. Heading
+    # (row 6) is kept small on purpose: only the gyro moves it, and a large number here makes the position
+    # unsure within a few metres (0.01 gave 13 degrees after 6 m).
+    dynamic_process_noise_covariance: true
+    process_noise_covariance: [
+      0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.00002, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.05, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+ekf_map:
+  ros__parameters:
+    world_frame: map
+    frequency: 30.0
+    two_d_mode: true                # the cart lives on the ground: no height, roll or pitch in the estimate
+    sensor_timeout: 0.2
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    publish_tf: true
+    print_diagnostics: false
+    # order of every *_config: x y z, roll pitch yaw, vx vy vz, vroll vpitch vyaw, ax ay az
+    # Wheels: forward speed, sideways speed (always 0: the cart cannot slide sideways) and turn rate. The wheel
+    # odometry message must carry honest covariances: a wide one for the turn rate, so that the gyro leads.
+    odom0: /odom
+    odom0_config: [false, false, false,  false, false, false,  true, true, false,  false, false, true,  false, false, false]
+    odom0_queue_size: 10
+    # IMU: turn rate only. No heading from it: a compass next to motors and steel is not trusted, so the
+    # heading comes from the known start pose and then from how the GPS position moves while driving.
+    imu0: /imu
+    imu0_config: [false, false, false,  false, false, false,  false, false, false,  false, false, true,  false, false, false]
+    imu0_queue_size: 20
+    # How fast the estimate becomes unsure of itself without a fix. Scaled by speed squared, so a cart that
+    # stands still stays as sure as it was. Position (rows 1, 2): about 0.4 m after 20 m at 0.85 m/s. Heading
+    # (row 6) is kept small on purpose: only the gyro moves it, and a large number here makes the position
+    # unsure within a few metres (0.01 gave 13 degrees after 6 m).
+    dynamic_process_noise_covariance: true
+    process_noise_covariance: [
+      0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.00002, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.05, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    # GPS, already turned into map x, y by navsat_transform. Its covariance is the receiver's own.
+    odom1: /odometry/gps
+    odom1_config: [true, true, false,  false, false, false,  false, false, false,  false, false, false,  false, false, false]
+    odom1_queue_size: 10
+    # How sure the start pose is (initial_estimate_covariance) comes from the launch argument start_pose_std.
+
+navsat_transform:
+  ros__parameters:
+    frequency: 10.0
+    delay: 0.0
+    zero_altitude: true
+    publish_filtered_gps: false
+    broadcast_cartesian_transform: false
+    use_odometry_yaw: true
+    wait_for_datum: true            # the map's origin is a fixed latitude/longitude, not "where the cart woke up"
+    use_local_cartesian: true       # east/north metres around the datum; UTM would turn the map 0.3 degrees here
+    magnetic_declination_radians: 0.0
+    yaw_offset: 0.0
