@@ -1,7 +1,7 @@
 # Campus replica: sources and what each one gives
 
 The Gazebo campus (`tools/gen_campus.py`) is built only from sources we are allowed to use in a public
-Apache-2.0 repo. Every number in `worlds_src/` names its source. Updated 2026-12-03.
+Apache-2.0 repo. Every number in `worlds_src/` names its source. Updated 2026-12-08.
 
 ## Used
 
@@ -21,6 +21,8 @@ Apache-2.0 repo. Every number in `worlds_src/` names its source. Updated 2026-12
 | PNW news and facilities pages, Purdue capital projects page | Calumet Hall: 3 floors, 42,000 sq ft, NE corner of 173rd and Woodmar | facts | `pnw_hammond_extra.yaml` |
 | Wikipedia, Purdue News (1988, 1998), Structurepoint, Design & Build with Metal | floors and floor areas of SULB, CLO, Anderson, Powers, Lawshe, Potter, Nelson | facts | `building_info` in `pnw_hammond_extra.yaml` |
 | Our own tracing of the 2023 photo | the asphalt drive west of the Student Union (15 cm pixels). Until 2026-12-03 also Gyte and its annex, now from lidar | ours | `site_patches` in `pnw_hammond_extra.yaml` |
+| Our own generated pictures and shapes (8 Dec 2026, `tools/blender/`, headless Blender 5.3) | how building fronts and tree crowns look: six kinds of wall (brick, concrete, panels, a parking deck) with generic windows, five crown shapes, a leaf picture, grain on the ground picture | ours | `worlds_src/assets/`, `tools/campus_looks.py` |
+| Google Street View, looked at only (8 Dec 2026) | what two buildings on the route are made of: the Student Union dark brown brick, Lawshe Hall cream concrete with ribbon windows over a brick ground floor | not copied: notes only | `worlds_src/street_view/facades_2026-12-08.yaml`, `facade:` in `pnw_hammond_extra.yaml` |
 
 ## Checked, not used (and why)
 
@@ -32,6 +34,8 @@ Apache-2.0 repo. Every number in `worlds_src/` names its source. Updated 2026-12
 | PNW photos, virtual tour (pnw.edu/visit) | Copyrighted: fine to look at for floors, colours and entrances; never committed or used as textures |
 | Google Maps / Earth 3D geometry and imagery | Terms forbid extracting geometry or imagery. Looking is fine: see the street-level row above |
 | Indiana 2026 orthophoto | Does not cover Lake County |
+| Google Photorealistic 3D Tiles (what Blosm and similar Blender add-ons import to copy a city) | Google's Map Tiles API policies rule out offline use, object detection, machine interpretation, geodata extraction and 3D objects derived from the tiles; a public repo would republish them; they contain real cars and people; and the mesh is one fused skin with no separate curbs, doors or furniture. Asked by Jih on 8 Dec 2026 |
+| Blosm's OpenStreetMap import (GPL add-on, run headless on 8 Dec 2026) | 14 plain boxes with default heights (Police building 12.3 m, lidar 7.0 m): OpenStreetMap has no heights or roof shapes here, and our generator already uses the lidar. Its textured mode needs a paid asset pack |
 | DEM as a Gazebo heightmap | DART's heightmap contacts were wrong in tests (boxes slid tens of metres, heights off by up to 6 m). The ground is two flat levels instead (below); the real 1 m fall along the route is not modelled |
 | Raised ground as ~4,000 collision boxes | Correct, but DART then steps 30× slower (it pays for every shape on every step: 1.3 s of sim per 25 s). One triangle mesh for the whole raised level runs at 1.5–2× real time and the cart drives on it |
 
@@ -66,6 +70,17 @@ road level, light where the photo shows concrete (on campus) or the model says p
 ramps, concrete site patches), green elsewhere. It adds no source: every pixel comes from the photo, the
 car-surface grid, OpenStreetMap walkway lines or `pnw_hammond_extra.yaml`. `--ground-look photo` gives the
 photo itself. Report: `docs/reports/2026-12-04-clear-ground/`.
+
+## How buildings and trees look (2026-12-08)
+
+`tools/campus_looks.py` adds thin textured panels 3.5 cm outside every wall (a 3.6 m bay of brick or concrete
+with windows, repeated; doors that were written down get a door bay) and replaces the eight-sided tree crowns
+with five lumpy shapes scaled to each tree's lidar height and width. A sky replaces the flat background by day.
+Nothing the cart drives on or bumps into changes; trunks are untouched. What is real: which KIND of front the
+Student Union and Lawshe Hall have (seen), Anderson, Nelson and the garage (stated or seen earlier). What is
+generic: every window, bay and storey size, and the fronts of the ten buildings nobody has looked at (grey
+concrete, as plain as before). `gen_campus.py --plain-looks` gives the old look.
+Report: `docs/reports/2026-12-08-campus-looks/`.
 
 ## Still estimated (replace with the route survey, RG-R1)
 

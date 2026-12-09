@@ -52,6 +52,17 @@ def _blur(a: np.ndarray, radius: float) -> np.ndarray:
     return np.asarray(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius))).astype(np.float32)
 
 
+def _grain(H: int, W: int, tile: int, band: tuple, seed: int) -> np.ndarray:
+    """Noise between about -1 and 1 that repeats every `tile` pixels without a seam (filtered in the frequency
+    domain; `band`: the wavelengths kept, as cycles per tile), laid over an H x W picture."""
+    rng = np.random.default_rng(seed)
+    fy, fx = np.meshgrid(np.fft.fftfreq(tile), np.fft.fftfreq(tile), indexing="ij")
+    f = np.hypot(fx, fy) * tile
+    x = np.real(np.fft.ifft2(np.fft.fft2(rng.standard_normal((tile, tile))) * ((f >= band[0]) & (f <= band[1]))))
+    x = np.clip(x / (2.5 * x.std()), -1.0, 1.0).astype(np.float32)
+    return np.tile(x, (H // tile + 1, W // tile + 1))[:H, :W]
+
+
 def _straighten(mask: np.ndarray, smooth_px: float, tol_px: float, min_area_px: float) -> np.ndarray:
     """A mask redrawn from its own outlines after smoothing and Douglas-Peucker simplification."""
     import contourpy
@@ -280,7 +291,15 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     out[flush] = FLUSH
     shade = np.clip((lum + 20) / (_blur(lum, 6 / mx) + 20), 0.80, 1.18)      # the photo's own light and dark, faint
     shade[((forced > 0) & ~is_car) | is_ramp] = 1.0             # not where the photo shows something else
+    shade = np.where(walk, np.clip(shade, 0.86, 1.06), shade)   # concrete in full sun must not burn out to white
     out *= shade[..., None]
+    # grain, so that a lawn is not one flat green and asphalt not one flat grey when seen from the cart's height.
+    # Looks only: each kind stays well inside the colour range tests/campus_ground_look_check.py reads it by.
+    clumps, fine = _grain(H, W, 512, (2.0, 9.0), 11), _grain(H, W, 384, (40.0, 150.0), 12)
+    lawn = ~walk & ~is_car & ~flush
+    amp = np.where(lawn, 0.075, np.where(walk, 0.012, 0.03)).astype(np.float32)
+    out *= (1.0 + amp * clumps + np.where(lawn, 0.07, np.where(walk, 0.03, 0.06)).astype(np.float32) * fine)[..., None]
+    out[..., 0] *= 1.0 + np.where(lawn, 0.07, 0.0).astype(np.float32) * _grain(H, W, 640, (1.0, 4.0), 13)   # drier patches
     painted = Image.new("L", (W, H), 0)                        # markings the model draws itself
     lines_px = max(1, int(round(0.12 / mx)))
     d = ImageDraw.Draw(painted)

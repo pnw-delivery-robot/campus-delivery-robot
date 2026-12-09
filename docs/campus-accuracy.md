@@ -1,7 +1,7 @@
 # How accurate is the Gazebo campus?
 
-Checked 2026-12-02 against the public lidar survey (`python tools/campus_accuracy.py`) and the 2023 aerial photo.
-**Short answer: where things are is right to about a metre or two; how things look is not right at all.**
+Checked 2026-12-02 (looks updated 2026-12-08) against the public lidar survey (`python tools/campus_accuracy.py`) and the 2023 aerial photo.
+**Short answer: where things are is right to about a metre or two; how things look is generic (brick and concrete fronts of the right kind for 5 of 17 buildings since 8 Dec, `docs/reports/2026-12-08-campus-looks/`).**
 Simulation only. Nothing here has been checked with a tape measure yet (route survey, issue #14).
 
 ![south lot](img/campus_south_lot.png)
@@ -13,7 +13,7 @@ Simulation only. Nothing here has been checked with a tape measure yet (route su
 | Building positions and outlines | 17 buildings | **good**: for the 10 we could check, 87–99 % of each outline has a roof under it | 2018 lidar |
 | Building heights | lidar roof height for 10; guesses for 7 | **good for 10** (flat roof to about half a metre; roof plant and penthouses are not modelled). Before this check the guesses were off by 1.9 m on average, 5 m at worst | 2018 lidar |
 | Buildings we could not check | 5 outside our lidar tiles (Fitness Center, Peregrine, Griffin, Anderson, University Services); 2 built after 2018 (Nils K. Nelson, Calumet Hall) | **unknown**; Calumet Hall is traced from a drawing, ±5 m | none yet |
-| Building fronts, doors, windows | plain boxes with generic window bands, no doors | **wrong** | by eye |
+| Building fronts, doors, windows | since 8 Dec: brick or concrete fronts with windows on every wall, of six kinds; 6 doors at written-down places | **right in kind for 5 of 17 buildings** (Student Union, Lawshe seen; Anderson, Nelson, garage stated or seen earlier); windows, bays and storeys are generic; 12 buildings not looked at | Street View notes, `facade:` sources |
 | Roads, drives, parking lots | every asphalt surface, 23 % of the area | **good**: edges within about 1 m; diagonal edges are stepped in 0.5 m cells | lidar echo strength + 2023 photo |
 | Curbs | a 15 cm step at every asphalt edge | **partly**: where a real curb exists it is 14.5 cm (median), but only about a third of edges have one | lidar; 2024 street imagery on Woodmar |
 | Curb ramps | 104, one wherever a walkway meets a road | **unverified**: generated, 1:12, not where the real ones are | none |
@@ -21,10 +21,10 @@ Simulation only. Nothing here has been checked with a tape measure yet (route su
 | Walkway surface | none of its own: it is the aerial photo; level with the grass | **right in height** (measured), **poor to look at** | lidar |
 | Ground picture | 2023 aerial photo, 15 cm pixels along the route, 50 cm elsewhere | sharp from above, a smear at eye level | Indiana GIO |
 | Slopes | none: two flat levels | **missing**: the real ground falls about 1 m along the route, 3 % at most | lidar elevation, not used in physics |
-| Trees | 1,110 | **good in position and height** as of 2018 (about 1 m); trunk thickness guessed; crowns are blobs | 2018 lidar |
+| Trees | 1,110 | **good in position and height** as of 2018 (about 1 m); trunk thickness guessed; since 8 Dec crowns are lumpy shapes with leaves instead of eight-sided blobs, still not the real species | 2018 lidar |
 | Benches, lamps, bins, bike racks | 60 placed at random | **wrong**: not the real ones | none |
 | People | 12 simple figures walking the paths | made up | none |
-| Light and weather | day, dusk, night; no rain, snow or glare | limited | none |
+| Light and weather | day (with a sky since 8 Dec), dusk, night; no rain, snow or glare | limited | none |
 | Map coordinates | metres east and north of the SULB centre, tied to latitude and longitude | **good**: GPS data can be placed on it | `worlds_src/indiana/meta.json` |
 
 ## What it is good for, and what not

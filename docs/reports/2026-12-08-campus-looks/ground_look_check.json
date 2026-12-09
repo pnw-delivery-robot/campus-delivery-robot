@@ -1,0 +1,97 @@
+{
+ "simulation_only": true,
+ "road_level": {
+  "route picture (15 cm)": {
+   "samples": 1650,
+   "share": {
+    "dark": 0.961,
+    "light": 0.032,
+    "other": 0.007
+   },
+   "dark_needed": 0.93,
+   "pass": true
+  },
+  "campus picture (50 cm)": {
+   "samples": 20000,
+   "share": {
+    "dark": 0.889,
+    "light": 0.11,
+    "other": 0.001
+   },
+   "dark_needed": 0.8,
+   "pass": true
+  }
+ },
+ "route_on_raised_ground": {
+  "samples": 599,
+  "photo_shows": {
+   "concrete": 0.93,
+   "cannot tell": 0.002,
+   "not concrete": 0.068
+  },
+  "not_concrete_allowed": 0.08,
+  "pass": true,
+  "off_the_concrete_m": 20.5,
+  "where": [
+   {
+    "from": [
+     -53.3,
+     14.1
+    ],
+    "to": [
+     -55.1,
+     13.1
+    ],
+    "length_m": 2.5
+   },
+   {
+    "from": [
+     -105.0,
+     -270.0
+    ],
+    "to": [
+     -105.0,
+     -287.5
+    ],
+    "length_m": 18.0,
+    "note": "on the Calumet Hall site, which is a car park on the 2023 photo"
+   }
+  ],
+  "meaning": "what the 2023 aerial photo shows under the route's line where the model has a walkway"
+ },
+ "lawn": {
+  "samples": 1360,
+  "green_share": 1.0,
+  "green_needed": 0.95,
+  "pass": true
+ },
+ "diagonal_drive_curbs": {
+  "sides": [
+   {
+    "points": 156,
+    "rms_m": 0.073,
+    "max_m": 0.184
+   },
+   {
+    "points": 156,
+    "rms_m": 0.004,
+    "max_m": 0.011
+   }
+  ],
+  "width_m": 6.37,
+  "rms_allowed_m": 0.1,
+  "max_allowed_m": 0.25,
+  "pass": true,
+  "meaning": "how far each curb line strays from a straight line over 28 m; the old 0.5 m grid gave a staircase"
+ },
+ "walkway_edges": {
+  "walk": "Student Union south-west corner to the dock court",
+  "sections": 46,
+  "width_m": 1.6,
+  "edge_spread_m": 0.059,
+  "allowed_m": 0.15,
+  "pass": true,
+  "meaning": "standard deviation of each edge's distance from the walkway's line; a ragged edge is 0.3 m or more"
+ },
+ "all_pass": true
+}

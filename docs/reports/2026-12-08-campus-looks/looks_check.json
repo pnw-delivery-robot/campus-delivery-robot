@@ -1,0 +1,32 @@
+{
+ "note": "looks only; no simulator",
+ "passed": true,
+ "problems": [],
+ "buildings": 17,
+ "facade_kinds": {
+  "169th St. Parking Garage": "garage_brick",
+  "Andrey A. Potter Laboratory Building": "concrete_grey",
+  "C.H. Lawshe Hall": "concrete_cream",
+  "Calumet Hall": "brick_red",
+  "Classroom Office Building": "concrete_grey",
+  "Donald S. Powers Computer Education Building": "concrete_grey",
+  "Edward D. Anderson Building": "brick_red",
+  "Gene Stratton Porter Hall": "concrete_grey",
+  "Griffin Hall": "concrete_grey",
+  "Gyte Annex": "brick_red",
+  "Millard E. Gyte Science Building": "brick_red",
+  "Nils K. Nelson Bioscience Innovation Building": "panel_silver",
+  "Peregrine Hall": "concrete_grey",
+  "Purdue Fitness & Recreation Center": "concrete_grey",
+  "Purdue University Police": "concrete_grey",
+  "Student Union and Library": "brick_brown",
+  "University Services": "concrete_grey"
+ },
+ "walls": 488,
+ "panels": 1937,
+ "door_bays": 6,
+ "doors_without_a_wall": [],
+ "trees": 1130,
+ "crown_triangles_if_all_detailed": 361600,
+ "panel_offset_m": 0.035
+}
