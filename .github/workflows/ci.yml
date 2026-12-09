@@ -53,8 +53,33 @@ jobs:
       - name: Perception logic tests
         run: cd cart_perception && python -m pytest -q test
 
+  changes:
+    # The Gazebo simulator is frozen (D-018). Its job runs only when a change touches something other
+    # than the Unity work, docs, the log, CAD or agent files. Anything not on this list still runs it.
+    runs-on: ubuntu-latest
+    outputs:
+      gazebo: ${{ steps.diff.outputs.gazebo }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            changed=$(git diff --name-only "origin/$BASE_REF"...HEAD)
+          else
+            changed=$(git diff --name-only "$BEFORE" HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD)
+          fi
+          echo "$changed"
+          rest=$(echo "$changed" | grep -vE '^(unity/|unity_bridge/|docs/|log/|tools/unity_|tests/unity_|README\.md$|CLAUDE\.md$|\.claude/|goals/|cad/)' || true)
+          if [ -n "$rest" ]; then echo "gazebo=true" >> "$GITHUB_OUTPUT"; else echo "gazebo=false" >> "$GITHUB_OUTPUT"; fi
+
   sim:
-    needs: params
+    needs: [params, changes]
+    if: needs.changes.outputs.gazebo == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
