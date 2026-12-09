@@ -81,6 +81,20 @@ Jih, 9 Dec 2026: "use multiple data as reference". One source alone got a lamp p
 - Check the speed before adding triangles: the campus runs at about 0.3 times real time with every sensor
   rendering on two CPU cores.
 
+## Things that stand at a known place, and things placed by rule
+
+- `furniture:` in `pnw_hammond_building_details.yaml` lists single things (a bench, a lamp post), each with a
+  source that says WHERE from one source and WHAT from another.
+- `stall_rows:` holds rows of parking stalls as measured lines (`lines_y`) and what lies between them (`bays`).
+  `furniture_rules:` places things from them: `one_per_stall` put the 13 stall signs there. A new rule goes into
+  `tools/campus_buildings.py furniture_from_rules`; the buildings check validates rows and rules.
+- Read lines and edges off the 2023 photo as numbers (a brightness profile across them), not by eye; enlarge the
+  photo with a metre grid to see what the numbers mean. A tall thing leans in an aerial photo: a lamp post is a
+  dark bar up to 2 m long, not a dot.
+- New kinds go into `tools/campus_furniture.py` with weight 0 (the random scatter must not change) and are run
+  through `python tests/furniture_detection_test.py --kinds <new kinds>`, with and without `--lidar3d false`.
+- Things beside the route must not stop the cart: `tests/campus_covered_walkway_test.py` drives past them.
+
 ## Ground levels, curb ramps and trees
 
 - `tools/campus_lidar.py` reads the committed lidar tiles (`worlds_src/indiana/lidar/*.laz`, USGS, public domain)

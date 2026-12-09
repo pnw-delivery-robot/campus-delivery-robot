@@ -1,5 +1,24 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-09 (furnishing the main walk by rule: IN PROGRESS, not merged) · Claude with Jih · feat/furnish-the-main-walk-by-rule
+Did: Jih: "ok build." after the plan in `docs/campus-game-techniques.md`. Work stopped for a handoff before its
+last test; this entry says where it stands. Whoever finishes it adds an entry above this one.
+(1) Three new kinds in `tools/campus_furniture.py`: `sign_post`, `light_pole`, `round_planter` (weight 0, the
+random scatter is unchanged).
+(2) `worlds_src/pnw_hammond_building_details.yaml`: a lamp post at (-65.9, -134.3), two car-park light poles on
+their islands, two round planters; `stall_rows` (the two groups of accessible stalls as measured lines, 6 and
+7 stalls); `furniture_rules` with `one_per_stall`, which places 13 stall sign posts. 19 placed things in all,
+each seen in two sources: where from the 2023 state photo, what from the satellite view Jih sent.
+(3) `tools/campus_buildings.py`: `stalls()`, `furniture_from_rules()`, `load()` returns rule-placed furniture
+too. The buildings check validates stall rows and rules. Two site patches draw the light-pole islands.
+(4) `tests/campus_covered_walkway_test.py` has a fifth drive: down the main walk past the lamp post and signs.
+Evidence so far (simulation only): `docs/reports/2026-12-09-furnishing/`. Buildings, ground-look and
+walk-lines checks pass; curbs 6/6; route drive 414.8 s, 0 m on lawn; all four kinds are stopped for when in the
+way and only reported when 1.3 m beside, with and without the 3D LiDAR.
+NOT done: the covered-walkway test (stopped after its first drive; the new fifth drive has not run), the ROS
+smoke test, simulator pictures, STATUS. Not built: the south lamp post (two sources disagree by 10 m).
+Next: run the two tests, take the pictures, update STATUS, open the pull request.
+
 ## 2026-12-09 (several sources; the north dark mark is a lamp post; game-world techniques) · Claude with Jih · docs/several-sources-and-game-techniques
 Did: no code. Three things Jih said today, written where the next agent finds them.
 (1) He asked where my pictures come from and sent a sharper satellite view of the main walk: "isnt google maps

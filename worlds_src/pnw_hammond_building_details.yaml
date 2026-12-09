@@ -269,9 +269,60 @@ furniture:
       15 cm, a dark bar about 1.8 m long with its shadow, in the middle of its pad (site patch "bench pad on
       the north side of the walk to Lawshe Hall's east door"), +/- 0.3 m. Kind of bench, height and which way
       it faces: not seen; the catalogue's park bench with a back.
+  # Furnishing of the main walk and its car park, 9 Dec 2026. Jih: "use multiple data as reference". Every entry
+  # here was looked at in two sources: WHERE from the 2023 state photo (15 cm, measured), WHAT from the
+  # satellite view Jih sent (worlds_src/street_view/satellite_view_2026-12-09.yaml). Every size is the
+  # catalogue's typical one. docs/reports/2026-12-09-furnishing/.
+  - kind: lamp_post
+    at: [-65.9, -134.3]
+    source: "where: 2023 state photo, a dark mark 0.6 m by 2 m at the joint between the walk and the apron, +/- 0.3 m (a tall thing leans in an aerial photo, so its foot may be up to 1 m off along y). what: satellite view sat-01, a post with a thin shadow at that place. Height and kind of lamp: not seen; the catalogue's 4 m post"
+  - kind: light_pole
+    at: [-55.05, -157.6]
+    source: "where: 2023 state photo, the middle of a square concrete island (x -56.6 to -53.5, y -159.2 to -156.0) with a dark foot at (-55.1, -157.4). what: satellite view sat-03, a pole foot in the middle of the island. Height: not seen; the catalogue's 8.75 m"
+  - kind: light_pole
+    at: [-34.35, -157.6]
+    source: "where: 2023 state photo, the middle of the second island (west edge x -35.9, y -159.0 to -156.2; its east edge is at the picture's edge, taken as the same size). what: satellite view sat-03. Height: not seen"
+  - kind: round_planter
+    at: [-71.8, -152.5]
+    source: "where: 2023 state photo, a ring about 1 m across with its shadow to the north, at the north-east corner of the planting bed south of the walk to Lawshe Hall, +/- 0.3 m. what: satellite view sat-04, a round planter with flowers there. Size: the catalogue's"
+  - kind: round_planter
+    at: [-71.75, -158.9]
+    source: "where: 2023 state photo, the same ring at the bed's south-east corner, +/- 0.3 m. what: satellite view sat-04"
+
+# Rows of parking stalls, measured. A row's head is the line a car's nose points at (x = head_x); `lines_y` are
+# the painted lines across the row, north to south; `bays` says what lies between each pair. Used to place
+# things by rule (below), and later parked cars.
+stall_rows:
+  - name: accessible stalls beside the main walk, north group
+    head_x: -64.3
+    stalls_run: east           # from the head into the stall
+    depth_m: 5.6
+    accessible: true
+    lines_y: [-130.9, -132.3, -134.7, -137.2, -138.6, -141.1, -143.6, -145.0, -147.5, -150.0, -151.5]
+    bays: [aisle, stall, stall, aisle, stall, stall, aisle, stall, stall, aisle]
+    source: "measured: 2023 state photo. Lines: brightness peaks across x -63.2 to -60.8, +/- 0.2 m (the photo's pixel is 0.2 m along y). A wheelchair symbol in each of the six stalls (y -133.8, -136.0, -140.1, -142.4, -146.4, -148.8). Head: the apron's edge, x -64.3; a white wheel stop at x -63.67 in every stall. The satellite view shows the same pattern: hatched aisle, two stalls, four times over"
+  - name: accessible stalls beside the main walk, south group
+    head_x: -64.3
+    stalls_run: east
+    depth_m: 5.6
+    accessible: true
+    lines_y: [-160.0, -161.4, -164.7, -168.1, -169.5, -172.0, -174.5, -175.9, -178.5, -180.9, -182.3, -184.8]
+    bays: [aisle, stall, stall, aisle, stall, stall, aisle, stall, stall, aisle, stall]
+    source: "measured: 2023 state photo, as the north group. The first two stalls are 3.3 and 3.4 m wide, the rest 2.4 to 2.6 m. A wheelchair symbol in each of the seven stalls (y -163.1, -166.4, -170.8, -173.3, -177.2, -179.6, -183.6)"
+
+# Furniture placed by rule (tools/campus_buildings.py furniture_from_rules).
+furniture_rules:
+  - rule: one_per_stall
+    kind: sign_post
+    rows: ["accessible stalls beside the main walk, north group", "accessible stalls beside the main walk, south group"]
+    from_head_m: 0.3            # estimated: just behind the wheel stop, on the asphalt at the apron's edge
+    from_first_line_m: 0.45     # estimated: a little inside the stall's north line
+    yaw_deg: 0                  # the plate faces along the stall
+    source: "what and how many: satellite view sat-02, a short post with a short shadow at the head of every accessible stall in view (five clear ones), each a little inside its stall's north line and just west of the wheel stop. Applied to all 13 stalls by rule. where: from the stall lines of the 2023 state photo; the two offsets are estimates, +/- 0.4 m. Height and plate: the catalogue's"
 
 seen_not_built_elsewhere:
-  - "main walk beside the car park: two dark marks about 2 m by 0.6 m, long side north-south, at the joint between the walk and the apron, at [-65.9, -134.3] and [-66.0, -162.9] (2023 aerial, 15 cm; re-read on 9 Dec). The north one is a lamp post (a satellite view Jih sent on 9 Dec shows a post with its shadow there: worlds_src/street_view/satellite_view_2026-12-09.yaml); not built yet. The south one is unclear: that view shows clear paving there and a lamp post about 10 m further south. It stands where the model cuts its curb ramp from the south access aisle (the real apron is flush there). A row of wheel stops along the apron's edge at x = -63.7: painted in the ground picture, no collision. A sign post at the head of every accessible stall (same satellite view): not built"
+  - "main walk beside the car park, the south dark mark at [-66.0, -162.9] (2023 aerial, 15 cm): the same look as the north one, which is a lamp post and built. Not built: a satellite view Jih sent on 9 Dec shows clear paving there and a lamp post about 10 m further south, at about y -173, where the 2023 photo shows nothing. It stands where the model cuts its curb ramp from the south access aisle (the real apron is flush there)"
+  - "main walk beside the car park, seen in the 2023 aerial and not built: a white wheel stop in every accessible stall at x = -63.67 (painted in the ground picture, no collision); four more ring-shaped planters round the planting bed south of the walk to Lawshe Hall, at about [-79.8, -152.5], [-79.7, -158.9], [-87.3, -152.5] and [-87.3, -158.9] (one source only: the satellite view has them under a tree); a light-coloured bar 2 m long in that bed at [-74.5, -156.3] (bench or sign); a light box or board about 1 m by 1.5 m at the walk's west edge at [-70.8, -144.8]; small dark dots on the car park's centre line at x = -46.6, y -140 to -146 (bollards?)"
   - "Gene Stratton Porter Hall: a flat canopy on round concrete columns (4 seen) at the south-west entrance. Extent not known"
   - "Donald S. Powers building: a small recessed porch with one square pier on the north side, about x -108 to -104, y 230 to 236"
   - "the links Potter to Classroom Office Building and Classroom Office Building to Anderson are one-storey glazed corridors; the model has them at full height (it has one height per building)"

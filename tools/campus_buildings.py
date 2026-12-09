@@ -27,12 +27,53 @@ CONCRETE = (0.72, 0.71, 0.68)
 
 
 def load(path: Path = DETAILS) -> dict:
-    """{"buildings": {name: {...}}, "furniture": [...], "structures": [...]}; empty when the file does not exist."""
+    """{"buildings": {name: {...}}, "furniture": [...], "structures": [...], "stall_rows": [...],
+    "furniture_rules": [...]}; empty when the file does not exist. `furniture` is what stands at a known place:
+    the things listed one by one, then the things the rules place (each carries its rule's source)."""
     if not Path(path).exists():
-        return {"buildings": {}, "furniture": [], "structures": []}
+        return {"buildings": {}, "furniture": [], "structures": [], "stall_rows": [], "furniture_rules": []}
     d = yaml.safe_load(Path(path).read_text()) or {}
-    return {"buildings": d.get("buildings") or {}, "furniture": d.get("furniture") or [],
-            "structures": d.get("structures") or []}
+    rows, rules = d.get("stall_rows") or [], d.get("furniture_rules") or []
+    return {"buildings": d.get("buildings") or {}, "furniture": (d.get("furniture") or []) + furniture_from_rules(rules, rows),
+            "structures": d.get("structures") or [], "stall_rows": rows, "furniture_rules": rules}
+
+
+def stalls(row: dict) -> list:
+    """The bays of one row of parking stalls: [{"use": "stall" | "aisle", "first", "last"}], where first and
+    last are the bay's two lines along the row. A row has its head (the end a car's nose points at) on the line
+    x = head_x and its lines at `lines_y`, in order along the row."""
+    lines, bays = row["lines_y"], row["bays"]
+    if len(bays) != len(lines) - 1:
+        raise ValueError(f"stall row '{row.get('name')}': {len(lines)} lines make {len(lines) - 1} bays, {len(bays)} are named")
+    if any((b - a) * (lines[-1] - lines[0]) <= 0 for a, b in zip(lines[:-1], lines[1:])):
+        raise ValueError(f"stall row '{row.get('name')}': lines_y must run one way")
+    return [{"use": u, "first": float(a), "last": float(b)} for u, a, b in zip(bays, lines[:-1], lines[1:])]
+
+
+def furniture_from_rules(rules: list, rows: list) -> list:
+    """Furniture placed by rule instead of one by one. One kind of rule so far:
+
+      one_per_stall   one `kind` at every stall (not aisle) of the named `rows`: `from_head_m` into the stall
+                      from its head line, `from_first_line_m` from the stall's first line along the row."""
+    by_name = {r["name"]: r for r in rows}
+    out = []
+    for k, rule in enumerate(rules):
+        if rule.get("rule") != "one_per_stall":
+            raise ValueError(f"furniture_rules[{k}]: unknown rule {rule.get('rule')}")
+        for name in rule["rows"]:
+            if name not in by_name:
+                raise ValueError(f"furniture_rules[{k}]: no stall row named '{name}'")
+            row = by_name[name]
+            into = 1.0 if row.get("stalls_run", "east") == "east" else -1.0       # from the head into the stall
+            for bay in stalls(row):
+                if bay["use"] != "stall":
+                    continue
+                along = 1.0 if bay["last"] > bay["first"] else -1.0
+                out.append({"kind": rule["kind"], "yaw_deg": float(rule.get("yaw_deg", 0.0)),
+                            "at": [round(row["head_x"] + into * float(rule.get("from_head_m", 0.0)), 2),
+                                   round(bay["first"] + along * float(rule.get("from_first_line_m", 0.0)), 2)],
+                            "source": rule.get("source"), "by_rule": f"furniture_rules[{k}] on '{name}'"})
+    return out
 
 
 def ring(pts: list) -> list:

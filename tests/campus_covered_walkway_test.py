@@ -51,6 +51,10 @@ CASES = [
      "drive_m": 26.0, "expect": "through"},
     {"name": "Gyte: down the middle of the open floor, a picnic table in the way", "start": (-30.0, 83.75), "dir": (-1, 0),
      "drive_m": 30.0, "expect": "stopped"},
+    # not under a roof: the route's own line down the main walk, past the lamp post 2.1 m to its left and the
+    # 13 stall signs 4 m to its left (placed 9 Dec 2026). Things that stand beside the path must not stop the cart.
+    {"name": "Main walk: past the lamp post and the stall signs beside the car park", "start": (-68.0, -128.0), "dir": (0, -1),
+     "drive_m": 30.0, "expect": "through"},
 ]
 
 

@@ -1,0 +1,17 @@
+{
+ "pass": true,
+ "buildings_with_details": 3,
+ "placed_things": 47,
+ "structures": 6,
+ "problems": [],
+ "notes": [
+  "Student Union and Library: 15 columns, 5 boxes, roofed 465 m2, courtyards 0 m2",
+  "Millard E. Gyte Science Building: 19 columns, 11 boxes, roofed 747 m2, courtyards 666 m2",
+  "C.H. Lawshe Hall: 6 columns, 28 boxes, roofed 123 m2, courtyards 0 m2",
+  "stall row 'accessible stalls beside the main walk, north group': 6 stalls, 4 aisles",
+  "stall row 'accessible stalls beside the main walk, south group': 7 stalls, 4 aisles",
+  "furniture at known places: 6 listed one by one, 13 placed by rule",
+  "structures[4] (steps, outside stair on Gyte's north side, between Gyte and the Powers building): 10 risers of 170 mm: not for the cart",
+  "route checked: 1433 points against 21 wall boxes, 40 columns, 47 placed things"
+ ]
+}

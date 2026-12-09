@@ -14,7 +14,7 @@ seen:
       is measured on the 2023 photo), with a thin shadow falling west across the walk, a bit over twice as long
       as the shadows of the stall signs. Two sources agree that something stands here; this one says what.
     verdict: agrees
-    action: "furnishing: one lamp post at the 2023 photo's position"
+    action: "built 9 Dec: a lamp post at [-65.9, -134.3] (`furniture` in pnw_hammond_building_details.yaml)"
   - id: sat-01b
     what: "the south dark bar of the 2023 state photo, at [-66.0, -162.9]"
     notes: >-
@@ -28,20 +28,21 @@ seen:
     notes: >-
       One short post at the head of every accessible stall, on the apron's edge at the stall line, each with a
       short shadow. The model has none (the apron is clear concrete).
-    action: "furnishing by rule: one sign post at the head of each accessible stall, from the stall lines of the 2023 photo"
+    action: "built 9 Dec by rule: 13 sign posts, one per accessible stall (`furniture_rules`, `stall_rows`)"
   - id: sat-03
     what: "light poles in the car park"
     notes: "One dark pole base in the middle of each of the two square concrete islands in view."
     model_says: "the islands are concrete at road level (site patches, 8 Dec); nothing stands on them"
-    action: "furnishing by rule: one pole in the middle of each such island"
+    action: "built 9 Dec: a light pole in the middle of each of the two islands, and the islands drawn in the ground picture"
   - id: sat-04
     what: "the two paved places west of the walk"
     notes: >-
-      The upper one (the bench pad built on 8 Dec) has a bench near its far end and a low sign board at the corner
-      where it meets the walk. Round planters with flowers stand beside both places. The lower one lies under a
-      tree's crown and could not be read.
+      The upper one (the bench pad built on 8 Dec) has a bench near its far end and a low light-coloured board
+      or box at the corner where it meets the walk. South of the walk to Lawshe Hall lies a planting bed: a round
+      planter with flowers at each of its two corners beside the main walk, and a light-coloured bar inside
+      it (a bench or a sign). The rest of the bed is under a tree's crown.
     model_says: "one bench on the upper pad; no planters, no sign board"
-    action: "furnishing by rule: planters at the corners; the sign board after a look from street level"
+    action: "built 9 Dec: the two round planters at the east corners of the planting bed, where the 2023 photo shows them too. Not built: the bench and the sign board (kind unclear from above)"
   - id: sat-05
     what: "a round cover in the walk's surface between the two stall groups"
     notes: "Flush with the concrete; nothing for the cart."

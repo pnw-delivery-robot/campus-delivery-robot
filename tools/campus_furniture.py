@@ -73,6 +73,16 @@ CATALOGUE = {
     "round_table": {"radius": 1.0, "colour": DARK, "weight": 0, "parts": _round_table()},
     # The same table turned 45 degrees: the cart comes at the gap between two seats, under the table top.
     "round_table_diagonal": {"radius": 1.0, "colour": DARK, "weight": 0, "test_yaw": math.pi / 4, "parts": _round_table()},
+    # Seen beside the main walk and its car park (2023 state photo and a satellite view, 9 Dec 2026:
+    # worlds_src/street_view/satellite_view_2026-12-09.yaml). What they are is seen; every size is a typical one.
+    # A parking sign: a thin post with a plate at head height. At the 2D LiDAR's height it is 6 cm wide.
+    "sign_post": {"radius": 0.2, "colour": METAL, "weight": 0, "parts": [
+        ("cyl", 0, 0, 1.05, 0.03, 2.1), ("box", 0, 0, 1.87, 0.03, 0.30, 0.45)]},
+    # A car-park light: a concrete base, a tall pole, a head.
+    "light_pole": {"radius": 0.3, "colour": DARK, "weight": 0, "parts": [
+        ("cyl", 0, 0, 0.375, 0.30, 0.75), ("cyl", 0, 0, 4.75, 0.09, 8.0), ("box", 0.35, 0, 8.7, 0.9, 0.35, 0.15)]},
+    # A round planter, knee high.
+    "round_planter": {"radius": 0.5, "colour": WOOD, "weight": 0, "parts": [("cyl", 0, 0, 0.30, 0.45, 0.60)]},
 }
 
 

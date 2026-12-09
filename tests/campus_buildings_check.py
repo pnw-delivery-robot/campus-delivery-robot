@@ -121,6 +121,24 @@ def main():
                      f"roofed {sum(cb.area(r['pts']) for r in p['roofed']):.0f} m2, "
                      f"courtyards {sum(cb.area(c) for c in p['courtyards']):.0f} m2")
 
+    for k, row in enumerate(det["stall_rows"]):            # rows of parking stalls, measured
+        if not row.get("source"):
+            problems.append(f"stall_rows[{k}] ({row.get('name')}) has no source")
+        try:
+            bays = cb.stalls(row)
+        except ValueError as e:
+            problems.append(str(e))
+            continue
+        odd = [round(abs(b["last"] - b["first"]), 2) for b in bays
+               if not (2.2 <= abs(b["last"] - b["first"]) <= 3.8 if b["use"] == "stall" else 1.0 <= abs(b["last"] - b["first"]) <= 2.6)]
+        if odd:
+            problems.append(f"stall row '{row['name']}': bays of {odd} m are not the width of a stall (2.2 to 3.8 m) or an aisle (1.0 to 2.6 m)")
+        notes.append(f"stall row '{row['name']}': {sum(b['use'] == 'stall' for b in bays)} stalls, {sum(b['use'] == 'aisle' for b in bays)} aisles")
+    for k, rule in enumerate(det["furniture_rules"]):
+        if not rule.get("source"):
+            problems.append(f"furniture_rules[{k}] ({rule.get('kind')}) has no source")
+    by_rule = sum(1 for f in det["furniture"] if f.get("by_rule"))
+    notes.append(f"furniture at known places: {len(det['furniture']) - by_rule} listed one by one, {by_rule} placed by rule")
     placed = [("campus", f) for f in det["furniture"]] + [(n, f) for n, dd in det["buildings"].items() for f in dd.get("furniture") or []]
     walls = [r for p in plans.values() for r in p["slabs"][0]["rects"]]
     cols = [c for p in plans.values() for c in p["columns"]]

@@ -550,7 +550,8 @@ def main() -> None:
         paths.append({"id": 10_000_000 + len(paths), "hw": "footway", "fw": None, "name": ep["name"],
                       "surface": None, "n": ids})
 
-    details = {"buildings": {}, "furniture": [], "structures": []} if a.no_details else cb.load(Path(a.details))
+    details = ({"buildings": {}, "furniture": [], "structures": [], "stall_rows": [], "furniture_rules": []}
+               if a.no_details else cb.load(Path(a.details)))
 
     # --- route graph ----------------------------------------------------------------------
     edges = build_graph(paths, nodes)

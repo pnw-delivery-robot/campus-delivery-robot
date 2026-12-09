@@ -460,6 +460,20 @@ site_patches:
       2023 IndianaMap aerial at 15 cm, +/- 0.2 m. At road level: its east edge is flush with the asphalt by the
       2018 lidar (+1 cm, one place). A lawn strip lies between it and the walk.
     pts: [[-64.3, -189.7], [-58.6, -189.7], [-58.6, -184.75], [-64.3, -184.75], [-64.3, -189.7]]
+  - name: light pole island in the car park, west
+    material: concrete_at_road_level
+    source: >-
+      2023 IndianaMap aerial at 15 cm: a square of concrete in the asphalt, edges read as numbers
+      (tools/campus_photo_profile.py), +/- 0.2 m, a dark pole foot in its middle. A satellite view shows the
+      same (worlds_src/street_view/satellite_view_2026-12-09.yaml, sat-03). Whether it stands above the asphalt
+      is not known: drawn at road level, the pole on it has its own base.
+    pts: [[-56.6, -159.2], [-53.5, -159.2], [-53.5, -156.0], [-56.6, -156.0], [-56.6, -159.2]]
+  - name: light pole island in the car park, east
+    material: concrete_at_road_level
+    source: >-
+      2023 IndianaMap aerial at 15 cm, as the west one: west edge x -35.9, y -159.0 to -156.2. Its east edge is
+      at the 15 cm picture's edge, so the island is taken as the same size as the west one.
+    pts: [[-35.9, -159.1], [-32.8, -159.1], [-32.8, -156.1], [-35.9, -156.1], [-35.9, -159.1]]
   - name: drive north of Calumet Hall, in front of the corner island at the sidewalk's west end
     material: asphalt
     visual: false

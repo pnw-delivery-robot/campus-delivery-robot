@@ -15,7 +15,8 @@ wheels, LiDAR and cameras, and that lives in a public repo. Simulation only.
 ## Order of work
 
 1. Furnishing by rule along the route, with the lamp post beside the north accessible stalls first
-   (`worlds_src/street_view/satellite_view_2026-12-09.yaml`).
+   (`worlds_src/street_view/satellite_view_2026-12-09.yaml`). Begun 9 Dec: the lamp post, 13 stall signs by
+   rule, two car-park light poles, two planters (`docs/reports/2026-12-09-furnishing/`).
 2. Parked cars in the stalls beside the main walk: the cart's LiDAR and camera see them all along that stretch.
 3. People with a shape, then people who follow the paths and a timetable.
 4. The same rules off the route, once a 15 cm photo of the whole campus is in the repo.
