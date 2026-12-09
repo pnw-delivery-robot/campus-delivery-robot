@@ -31,7 +31,12 @@ newer and gives positions; the 2018 lidar gives heights. So:
    what the simulator has there (`model_says`); `--views views.json` gives the same stops to
    `tools/campus_snapshot.py`, `--rows rows.yaml` writes empty survey rows; `where "<link>"` turns the link a
    page ends up at into campus metres. The tool never contacts Google and saves no picture.
-4. Only then open Street View, for what the photo cannot tell: what a strip IS (a walk, a planting bed, a loading
+4. Street View's coverage layer (`.../maps/@<lat>,<lon>,19z/data=!5m1!1e5`: the lines that light up when the
+   little person is picked up) is a checklist of walks that existed in July 2011 (Jih, 8 Dec). It is the
+   camera's track: it also runs down car-park aisles and across lawn, and lies several metres off. A line the
+   graph lacks is a question, not a walk: open a panorama on it, then confirm and place the walk on the 2023
+   photo. Open the map with its centre about 20 m west of the place: a panel covers the left half.
+5. Only then open Street View, for what the photo cannot tell: what a strip IS (a walk, a planting bed, a loading
    apron), whether an edge is a curb, where a door is.
 
 ## Rule set A: what Google imagery may be used for

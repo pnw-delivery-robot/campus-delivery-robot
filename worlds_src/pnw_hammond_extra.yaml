@@ -458,6 +458,16 @@ site_patches:
       2023 IndianaMap aerial at 15 cm: the island's kerb is in line with the sidewalk's (asphalt from
       y = -261.2); the traced outline bulged 2 m into the drive under a tree's shadow. +/- 0.5 m (shadow).
     pts: [[-138.0, -261.2], [-126.5, -261.2], [-126.5, -263.8], [-138.0, -263.8], [-138.0, -261.2]]
+  # Jih, 8 Dec, looking at the ground picture: "there is a bench near the whites that is touching the grass". The
+  # picture drew this pad as two white prongs with grass between them: the bench and its shadow hid the middle.
+  - name: bench pad on the north side of the walk to Lawshe Hall's east door
+    material: concrete
+    visual: false      # the photo shows it; drawn only in the clear ground picture
+    source: >-
+      2023 IndianaMap aerial at 15 cm (tools/campus_photo_profile.py, docs/reports/2026-12-08-bench-pad/):
+      a concrete pad x -82.0 to -78.1, from y = -144.0 down to the walk's north edge, lawn on its other three
+      sides, +/- 0.2 m. Same level as the lawn and the walk: no level change.
+    pts: [[-82.0, -147.3], [-78.1, -147.3], [-78.1, -144.0], [-82.0, -144.0], [-82.0, -147.3]]
   - name: Calumet Hall site (was a parking lot in 2023)
     source: "PNW illustrated map: lawns west and south of the building, drive along the north side; estimated"
     material: grass

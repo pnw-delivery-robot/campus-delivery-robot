@@ -1,5 +1,32 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-08 (a bench and its pad beside the walk to Lawshe Hall; Google's map compared on the route strip) · Claude with Jih · feat/bench-pad-beside-the-walk
+Did: Jih, on the ground picture of the main walk: "there is a bench near the whites that is touching the grass.
+and the parking lot to walking path is erroneous. also, i think google maps has marked all of the walkable
+paths that is possible." PR #35 (car park) merged before this.
+(1) The two white prongs on the picture are one concrete pad with a bench in the middle (2023 aerial; the bench
+and its shadow hid the middle). Pad as a `site_patches` entry (x -82.0 to -78.1, y -144.0 to the walk); the
+bench as the first top-level `furniture:` entry in `worlds_src/pnw_hammond_building_details.yaml`, at
+(-80.0, -145.4). Its kind, height and facing are estimated.
+(2) The car park to walk transition he saw was the picture from before PR #35: fixed there (straight edge,
+pads at road level, ramps at the two access aisles). `now.jpg` in the report shows the same stretch today.
+(3) Jih, a little later: "when I say google maps, i mean the person i can drag and walk around the paths and
+stuff. some of those paths are already mapped out": Street View's coverage layer. Looked at over the route
+strip, nothing saved. It is the July 2011 camera track: along nearly every walk, but also down car-park
+aisles and across lawn, and several metres off (Google's outline of Lawshe Hall lies about 7 m from ours). So
+it says which places were joined on foot, not where a walk is. One line checked: along Lawshe Hall's north
+side, between two dead ends of the graph. The panorama shows the walk ending at the north door, then shrubs
+and lawn: no walk, the graph is right. (Before his second message I had looked at Google's ordinary map
+layer: hand-drawn lines like OpenStreetMap's, without the two walks to Lawshe Hall's east side.)
+Evidence (simulation only): `docs/reports/2026-12-08-bench-pad/`. Buildings, ground-look, walk-lines and looks
+checks pass; curbs 6/6; route drive reaches Calumet Hall in 419.8 s; ROS smoke passes; covered-walkway test 4/4.
+Limits: two more dark bars of the same size on the apron beside the car park, at (-66.2, -134.3) and
+(-66.2, -162.5), are NOT built: I cannot tell benches from bike racks or signs from above, and the second
+stands in the model's curb ramp from the south access aisle. Written under `seen_not_built_elsewhere`.
+The coverage lines on the rest of the campus have not been gone through.
+Next: Jih to say what the two bars on the apron are; go through every Street View coverage line on the campus
+(a walk the graph lacks is confirmed on the 2023 photo and placed from it); ramps with flared sides.
+
 ## 2026-12-08 (the car park beside the main walk: straight edge, pads, access aisles; where the real step is) · Claude with Jih · fix/car-park-edge
 Did: Jih: "walkable human path, curb and like. car stuff. merge per feature". PR #34 (walkway lines) merged.
 (1) `tools/campus_photo_profile.py` (new): the photo's brightness across an edge, median over a stretch, and
