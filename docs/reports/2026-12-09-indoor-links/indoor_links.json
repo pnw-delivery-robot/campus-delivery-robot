@@ -1,0 +1,123 @@
+{
+ "closed_edges": [
+  333,
+  334,
+  337,
+  338,
+  339,
+  340,
+  341,
+  342,
+  343,
+  344,
+  345,
+  346
+ ],
+ "links": 6,
+ "length_m": 309.4,
+ "well_inside_m": 234.1,
+ "list": [
+  {
+   "edges": [
+    333,
+    334
+   ],
+   "name": "Peregrine Path",
+   "length_m": 85.41,
+   "well_inside_m": 33.3,
+   "from": [
+    -79.2,
+    78.1
+   ],
+   "to": [
+    -73.3,
+    158
+   ]
+  },
+  {
+   "edges": [
+    337,
+    338
+   ],
+   "name": "Peregrine Path",
+   "length_m": 7.5,
+   "well_inside_m": 7.5,
+   "from": [
+    -72.8,
+    180.6
+   ],
+   "to": [
+    -72.8,
+    188.1
+   ]
+  },
+  {
+   "edges": [
+    339,
+    340
+   ],
+   "name": "Peregrine Path",
+   "length_m": 63.6,
+   "well_inside_m": 57.6,
+   "from": [
+    -72.8,
+    188.1
+   ],
+   "to": [
+    -81.6,
+    242.7
+   ]
+  },
+  {
+   "edges": [
+    341,
+    342
+   ],
+   "name": "Peregrine Path",
+   "length_m": 3.1,
+   "well_inside_m": 3.1,
+   "from": [
+    -81.6,
+    242.7
+   ],
+   "to": [
+    -84.7,
+    242.7
+   ]
+  },
+  {
+   "edges": [
+    343,
+    344
+   ],
+   "name": "Peregrine Path",
+   "length_m": 112.21,
+   "well_inside_m": 98.0,
+   "from": [
+    -84.7,
+    242.7
+   ],
+   "to": [
+    -118.5,
+    322.2
+   ]
+  },
+  {
+   "edges": [
+    345,
+    346
+   ],
+   "name": "Peregrine Path",
+   "length_m": 37.6,
+   "well_inside_m": 34.6,
+   "from": [
+    -118.5,
+    322.2
+   ],
+   "to": [
+    -118.8,
+    359.8
+   ]
+  }
+ ]
+}

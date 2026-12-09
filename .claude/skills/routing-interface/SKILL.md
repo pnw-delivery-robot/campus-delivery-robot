@@ -24,6 +24,10 @@ We do **not** build his routing. We provide the robot-side contract:
 - Node ids: intersections and building entrances (SULB, Calumet Hall …). Edge ids: stable integers
   (uint16 in `nav2_msgs/EdgeCost`). Edge metadata: `length_m`, `surface`, `has_lip_mm`, `name`.
 - Coordinates in the map frame used by slam_toolbox's saved map.
+- Links through a building (PNW's indoor ways, 6 links, 309 m) carry `indoor: true` and `indoor_m` in their
+  metadata. The cart never goes indoors (Jih, 9 Dec 2026): `python tools/campus_surface.py indoor` prints their
+  ids as `closed_edges` for the service below; our own planner in `tools/gen_campus.py` already leaves them out.
+  Ids and geometry are unchanged by the marking.
 
 ## 2. Cost updates (Andre → robot)
 
