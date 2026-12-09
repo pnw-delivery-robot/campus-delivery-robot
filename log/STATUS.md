@@ -1,6 +1,6 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-08 (car park beside the main walk) by Claude, with Jih._
+_Rewritten to be true right now. Last update: 2026-12-08 (bench pad beside the walk to Lawshe Hall) by Claude, with Jih._
 
 ## Per deliverable
 

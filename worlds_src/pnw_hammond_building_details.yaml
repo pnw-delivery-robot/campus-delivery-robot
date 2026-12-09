@@ -233,7 +233,19 @@ structures:
 #     wrong has to come from the survey: the model cannot guess it.
 
 # Seen in the same survey and not built, with the reason. Details: worlds_src/street_view/*.yaml.
+# Furniture that stands at a known place and belongs to no building.
+furniture:
+  - kind: bench
+    at: [-80.0, -145.4]
+    yaw_deg: 180       # long side east-west (seen); facing the walk to its south (estimated)
+    source: >-
+      Jih, 8 Dec 2026: "there is a bench near the whites that is touching the grass". Position: 2023 aerial at
+      15 cm, a dark bar about 1.8 m long with its shadow, in the middle of its pad (site patch "bench pad on
+      the north side of the walk to Lawshe Hall's east door"), +/- 0.3 m. Kind of bench, height and which way
+      it faces: not seen; the catalogue's park bench with a back.
+
 seen_not_built_elsewhere:
+  - "main walk beside the car park (2023 aerial, 8 Dec): two dark bars about 1.8 m by 0.5 m, long side north-south, on the concrete apron at [-66.2, -134.3] and [-66.2, -162.5]: benches, bike racks or signs, not known which. The second stands where the model cuts its curb ramp from the south access aisle (the real apron is flush there). A row of wheel stops along the apron's edge at x = -63.7: painted in the ground picture, no collision"
   - "Gene Stratton Porter Hall: a flat canopy on round concrete columns (4 seen) at the south-west entrance. Extent not known"
   - "Donald S. Powers building: a small recessed porch with one square pier on the north side, about x -108 to -104, y 230 to 236"
   - "the links Potter to Classroom Office Building and Classroom Office Building to Anderson are one-storey glazed corridors; the model has them at full height (it has one height per building)"
