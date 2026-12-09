@@ -329,6 +329,15 @@ path_corrections:
       tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-69.7, -77.6) to (-67.6, -260.4): x =
       -67.98, 4.0 m wide, 187 readings, rms 0.13 m; walk (-92.1, -202.7) to (-69.1, -245.0): fitted middle, 2.3
       m wide, 52 readings, rms 0.11 m.
+  - name: the walk beside the west car park, under Lawshe Hall's west roof
+    between: [[-126.5, -125.8], [-127.0, -175.4]]
+    via: [[-126.4, -138.6], [-124.9, -141.6], [-124.9, -168.2], [-127.0, -171.4]]
+    source: >-
+      estimated, 8 Dec. The line ran through the row of brick piers under Lawshe Hall's west roof (building
+      details). It now runs between the piers' inner face (x = -126.5) and the roof strip's back edge
+      (x = -123.35), where the Street View camera of Jul 2011 walked. The photo cannot see under the roof:
+      what it showed as a light strip at x = -127 is the hall's cream wall leaning in the picture, which the
+      fit of PR #34 took for concrete. Where the walk really runs under the roof: not known.
 
 # Ground patches where the campus has changed since the 2023 photo, or where the photo is unclear. Asphalt ones
 # also lower the ground to road level. With the clear ground picture (the default) they are painted into it;

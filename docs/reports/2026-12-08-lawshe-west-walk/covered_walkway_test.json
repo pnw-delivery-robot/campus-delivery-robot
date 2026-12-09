@@ -1,0 +1,89 @@
+{
+ "note": "simulation only",
+ "all_pass": true,
+ "cases": [
+  {
+   "case": "Student Union: out of the covered walkway by its west end",
+   "expect": "through",
+   "start": [
+    -28.0,
+    13.7
+   ],
+   "advance_m": 27.07,
+   "wanted_m": 27.0,
+   "off_line_m": 0.0,
+   "safety_states": [
+    "clear"
+   ],
+   "slowed_or_stopped_by": [],
+   "lowest_speed_scale": 1.0,
+   "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.38 scale=1.00 stops=1",
+   "next_thing_in_the_lane": null,
+   "pass": true
+  },
+  {
+   "case": "Gyte: along the open floor between the tables and the north columns",
+   "expect": "through",
+   "start": [
+    -26.0,
+    85.7
+   ],
+   "advance_m": 30.13,
+   "wanted_m": 30.0,
+   "off_line_m": 0.0,
+   "safety_states": [
+    "clear"
+   ],
+   "slowed_or_stopped_by": [],
+   "lowest_speed_scale": 1.0,
+   "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.38 scale=1.00 stops=1",
+   "next_thing_in_the_lane": null,
+   "pass": true
+  },
+  {
+   "case": "Service drive: down the walking lane between the screen wall and the dock walls",
+   "expect": "through",
+   "start": [
+    -73.6,
+    9.0
+   ],
+   "advance_m": 26.02,
+   "wanted_m": 26.0,
+   "off_line_m": 0.0,
+   "safety_states": [
+    "clear"
+   ],
+   "slowed_or_stopped_by": [],
+   "lowest_speed_scale": 1.0,
+   "last_safety_message": "clear clear_m=inf clear3d_m=inf by=- stop_m=1.38 scale=1.00 stops=1",
+   "next_thing_in_the_lane": null,
+   "pass": true
+  },
+  {
+   "case": "Gyte: down the middle of the open floor, a picnic table in the way",
+   "expect": "stopped",
+   "start": [
+    -30.0,
+    83.75
+   ],
+   "advance_m": 15.73,
+   "wanted_m": 30.0,
+   "off_line_m": 0.0,
+   "safety_states": [
+    "clear",
+    "slow",
+    "obstacle"
+   ],
+   "slowed_or_stopped_by": [
+    "3d"
+   ],
+   "lowest_speed_scale": 0.0,
+   "last_safety_message": "obstacle clear_m=1.60 clear3d_m=1.38 by=3d stop_m=1.38 scale=0.00 stops=2",
+   "next_thing_in_the_lane": {
+    "kind": "picnic_table",
+    "edge_at_m": 1.37
+   },
+   "pass": true
+  }
+ ]
+}
