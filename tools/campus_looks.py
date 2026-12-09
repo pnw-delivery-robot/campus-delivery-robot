@@ -49,22 +49,42 @@ def _ccw(pts: list) -> list:
     return pts if area2 > 0 else pts[::-1]
 
 
-def _runs(a, b, L, nx, ny, z, plan, min_len=0.6):
-    """Stretches of the edge a-b that have a wall at height z: [(t0, t1)] in metres from a."""
-    if not plan:
-        return [(0.0, L)]
-    n = max(1, int(L / 0.25))
-    solid = [not cb.wall_missing(a[0] + (b[0] - a[0]) * (i + 0.5) / n, a[1] + (b[1] - a[1]) * (i + 0.5) / n, nx, ny, plan, z)
-             for i in range(n)]
-    out, s0 = [], None
-    for i, ok in enumerate(solid + [False]):
-        if ok and s0 is None:
-            s0 = i
-        if not ok and s0 is not None:
-            if (i - s0) * L / n >= min_len:
-                out.append((s0 * L / n, i * L / n))
-            s0 = None
-    return out
+def _plan_walls(plan: dict, z: float) -> list:
+    """Walls of a building with open floors or courtyards, at height z: [(a, c)] with the outside to the right
+    of a -> c. They are the outer faces of the rectangles it is built from at that height, so the back wall of
+    a covered walkway and the walls round a courtyard are walls too, not only the outline."""
+    rects = [r for s in plan["slabs"] if s["z0"] - 1e-9 <= z < s["z1"] for r in s["rects"]]
+
+    def solid(x, y):
+        return any(r[0] - 1e-6 < x < r[2] + 1e-6 and r[1] - 1e-6 < y < r[3] + 1e-6 for r in rects)
+    faces: dict = {}
+    for x0, y0, x1, y1 in rects:
+        for along_x, const, lo, hi, sign in ((True, y0, x0, x1, -1), (True, y1, x0, x1, 1),
+                                             (False, x0, y0, y1, -1), (False, x1, y0, y1, 1)):
+            n = max(1, round((hi - lo) / 0.25))
+            step = (hi - lo) / n
+            for i in range(n):
+                t = lo + (i + 0.5) * step
+                out = (t, const + sign * 0.05) if along_x else (const + sign * 0.05, t)
+                if not solid(*out):
+                    faces.setdefault((along_x, round(const, 3), sign), []).append((lo + i * step, lo + (i + 1) * step))
+    walls = []
+    for (along_x, const, sign), iv in sorted(faces.items()):
+        iv.sort()
+        merged = [list(iv[0])]
+        for t0, t1 in iv[1:]:
+            if t0 <= merged[-1][1] + 1e-6:
+                merged[-1][1] = max(merged[-1][1], t1)
+            else:
+                merged.append([t0, t1])
+        for t0, t1 in merged:
+            if t1 - t0 < 0.6:
+                continue
+            if along_x:
+                walls.append(((t0, const), (t1, const)) if sign < 0 else ((t1, const), (t0, const)))
+            else:
+                walls.append(((const, t1), (const, t0)) if sign < 0 else ((const, t0), (const, t1)))
+    return walls
 
 
 def facades(buildings: list, plans: dict, defaults: dict, base_z: float, doors: dict, atlas: dict) -> tuple:
@@ -73,7 +93,7 @@ def facades(buildings: list, plans: dict, defaults: dict, base_z: float, doors: 
     rows = atlas["rows"]
     eps = 0.0006                                  # keep a hair inside each row of the picture
     meshes: dict = {}
-    count = {"walls": 0, "panels": 0, "doors": 0}
+    count = {"walls": 0, "panels": 0, "doors": 0, "doors_without_a_wall": []}
     for b in buildings:
         kind = facade_of(b)
         mesh = meshes.setdefault(kind, cg.Obj())
@@ -85,46 +105,78 @@ def facades(buildings: list, plans: dict, defaults: dict, base_z: float, doors: 
         levels = max(1, int(b.get("levels") or round((h - base_z - parapet) / 3.7)))
         storey = (h - base_z - parapet) / levels
         blank = b.get("windows") == "none"
-        bdoors = [d["at"] for d in doors.get(b.get("name"), [])]
-        for a, c in zip(pts, pts[1:] + pts[:1]):
-            L = math.dist(a, c)
-            if L < 0.4:
-                continue
-            ux, uy = (c[0] - a[0]) / L, (c[1] - a[1]) / L
-            nx, ny = uy, -ux                       # outside is to the right of a counter-clockwise outline
-            count["walls"] += 1
+        bdoors = {d.get("name", str(k)): d["at"] for k, d in enumerate(doors.get(b.get("name"), []))}
+        placed = set()
+        for f in range(levels + 1):
+            top = f == levels
+            z0 = base_z + f * storey
+            z1 = h if top else z0 + storey
+            row = "parapet" if top else "ground" if f == 0 else "typical"
+            walls = _plan_walls(plan, (z0 + z1) / 2) if plan else list(zip(pts, pts[1:] + pts[:1]))
+            for a, c in walls:
+                L = math.dist(a, c)
+                if L < 0.4:
+                    continue
+                ux, uy = (c[0] - a[0]) / L, (c[1] - a[1]) / L
+                nx, ny = uy, -ux                   # the outside is to the right of a -> c
+                count["walls"] += f == 0
 
-            def quad(t0, t1, z0, z1, row, u0, u1):
-                v0, v1 = rows[row][0] + eps, rows[row][1] - eps
-                p = lambda t, z: (a[0] + ux * t + nx * PROUD, a[1] + uy * t + ny * PROUD, z)  # noqa: E731
-                mesh.tri([p(t0, z0), p(t1, z0), p(t1, z1), p(t0, z1)], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], (nx, ny, 0.0))
-                count["panels"] += 1
+                def quad(t0, t1, row, u0, u1):
+                    v0, v1 = rows[row][0] + eps, rows[row][1] - eps
+                    p = lambda t, z: (a[0] + ux * t + nx * PROUD, a[1] + uy * t + ny * PROUD, z)  # noqa: E731
+                    mesh.tri([p(t0, z0), p(t1, z0), p(t1, z1), p(t0, z1)], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)],
+                             (nx, ny, 0.0))
+                    count["panels"] += 1
 
-            for f in range(levels + 1):
-                top = f == levels
-                z0 = base_z + f * storey
-                z1 = h if top else z0 + storey
-                row = "parapet" if top else "ground" if f == 0 else "typical"
-                for t0, t1 in _runs(a, c, L, nx, ny, (z0 + z1) / 2, plan):
-                    R = t1 - t0
-                    n = max(1, round(R / bay))
-                    if not top and (blank or R < 2.4):          # too short for a window: plain wall, not squeezed
-                        quad(t0, t1, z0, z1, "blank", 0.0, R / bay)
-                        continue
-                    here = set()
-                    if f == 0:                                  # a door written down for this wall
-                        for dx, dy in bdoors:
-                            t = (dx - a[0]) * ux + (dy - a[1]) * uy
-                            off = abs((dx - a[0]) * nx + (dy - a[1]) * ny)
-                            if off < 1.5 and t0 <= t <= t1:
-                                here.add(min(n - 1, int((t - t0) / (R / n))))
-                    if not here:
-                        quad(t0, t1, z0, z1, row, 0.0, float(n))
-                        continue
-                    for k in range(n):
-                        quad(t0 + R * k / n, t0 + R * (k + 1) / n, z0, z1, "door" if k in here else row, 0.0, 1.0)
-                    count["doors"] += len(here)
+                n = max(1, round(L / bay))
+                if not top and (blank or L < 2.4):              # too short for a window: plain wall, not squeezed
+                    quad(0.0, L, "blank", 0.0, L / bay)
+                    continue
+                here = {}
+                if f == 0:                                      # a door written down for this wall
+                    for name, (dx, dy) in bdoors.items():
+                        t = (dx - a[0]) * ux + (dy - a[1]) * uy
+                        if abs((dx - a[0]) * nx + (dy - a[1]) * ny) < 1.5 and 0 <= t <= L and name not in placed:
+                            here[min(n - 1, int(t / (L / n)))] = name
+                if not here:
+                    quad(0.0, L, row, 0.0, float(n))
+                    continue
+                for k in range(n):
+                    quad(L * k / n, L * (k + 1) / n, "door" if k in here else row, 0.0, 1.0)
+                placed |= set(here.values())
+                count["doors"] += len(here)
+        count["doors_without_a_wall"] += [f"{b.get('name')}: {n}" for n in bdoors if n not in placed]
+        # square piers of a brick building are brick too (round columns stay plain concrete)
+        if plan and kind.startswith("brick"):
+            v0 = rows["blank"][0] + eps
+            for col in plan["columns"]:
+                if col["shape"] == "round":
+                    continue
+                x, y, hs, top_z = col["x"], col["y"], col["size_m"] / 2 + PROUD, col["top_z"]
+                v1 = v0 + (rows["blank"][1] - rows["blank"][0] - 2 * eps) * min(1.0, (top_z - base_z) / atlas["storey_m"])
+                u1 = col["size_m"] / bay
+                for (ax, ay), (bx, by), n in ((( -1, -1), (1, -1), (0.0, -1.0)), ((1, -1), (1, 1), (1.0, 0.0)),
+                                             ((1, 1), (-1, 1), (0.0, 1.0)), ((-1, 1), (-1, -1), (-1.0, 0.0))):
+                    mesh.tri([(x + ax * hs, y + ay * hs, base_z), (x + bx * hs, y + by * hs, base_z),
+                              (x + bx * hs, y + by * hs, top_z), (x + ax * hs, y + ay * hs, top_z)],
+                             [(0.0, v0), (u1, v0), (u1, v1), (0.0, v1)], (n[0], n[1], 0.0))
+                count["piers"] = count.get("piers", 0) + 1
     return meshes, count
+
+
+ROOF_COLOUR = "0.30 0.30 0.31"     # a dark flat roof, whatever the walls are made of
+
+
+def roofs_of_plans(plans: dict) -> "cg.Obj":
+    """A thin dark cover on the roof of every building that is built from rectangles (the others get theirs as
+    a polyline in the world file): seen from above, a roof is not the colour of the walls."""
+    mesh = cg.Obj()
+    for p in plans.values():
+        top = max(p["slabs"], key=lambda s: s["z1"])
+        z = top["z1"] + 0.03
+        for x0, y0, x1, y1 in top["rects"]:
+            mesh.tri([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [(0, 0)] * 4, (0.0, 0.0, 1.0))
+    return mesh
 
 
 def cg_height(b, defaults):
@@ -151,6 +203,12 @@ def write_facades(out: Path, buildings, plans, defaults, base_z, details) -> str
     <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0.08 0.08 0.08 1</specular>
       <pbr><metal><albedo_map>materials/textures/facade_{kind}.jpg</albedo_map><roughness>0.8</roughness><metalness>0</metalness></metal></pbr>
     </material></visual>""")
+    roofs = roofs_of_plans(plans)
+    if roofs.f:
+        roofs.write(out / "meshes" / "roofs.obj", "GENERATED: dark roof covers (tools/campus_looks.py). Looks only.")
+        vis.append(f'<visual name="roofs"><cast_shadows>false</cast_shadows><geometry><mesh><uri>meshes/roofs.obj</uri></mesh>'
+                   f"</geometry><material><ambient>{ROOF_COLOUR} 1</ambient><diffuse>{ROOF_COLOUR} 1</diffuse>"
+                   "<specular>0.02 0.02 0.02 1</specular></material></visual>")
     write_facades.last = count
     return "\n  ".join(vis)
 

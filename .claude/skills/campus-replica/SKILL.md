@@ -43,6 +43,22 @@ ground model from them. Sources and their licences: `docs/campus-sources.md`. Ke
   `python tools/campus_snapshot.py --views-json <file>`, then `python tests/campus_covered_walkway_test.py`.
 - `python tools/gen_campus.py --no-details` builds the campus of solid blocks, for comparison.
 
+## How it looks: building fronts, tree crowns, sky
+
+- `tools/campus_looks.py` adds textured panels 3.5 cm outside every wall and shaped tree crowns; the pictures
+  and shapes are in `worlds_src/assets/`, made by the scripts in `tools/blender/` (headless Blender; read its
+  README). The simulator build does not need Blender. Visual only: never move a collision, a height or a trunk
+  from there. `gen_campus.py --plain-looks` gives flat walls, blob crowns and no sky.
+- A building's kind of front is `facade:` in `pnw_hammond_extra.yaml` with a source (seen, stated or estimated);
+  without one it gets `concrete_grey`. Street View may say WHAT a wall is made of, never how wide a window is,
+  and no Google or PNW picture is ever a texture. Google's 3D tiles (Blosm's city import) are not allowed at
+  all: `docs/campus-sources.md`.
+- The LiDARs and the ToF sensors see visual meshes. After changing the looks: `python tests/campus_looks_check.py`
+  (no simulator), `colcon build`, pictures (`tools/campus_snapshot.py --views-json
+  docs/reports/2026-12-08-campus-looks/views.json`), then `python tests/campus_covered_walkway_test.py`.
+- Check the speed before adding triangles: the campus runs at about 0.3 times real time with every sensor
+  rendering on two CPU cores.
+
 ## Ground levels, curb ramps and trees
 
 - `tools/campus_lidar.py` reads the committed lidar tiles (`worlds_src/indiana/lidar/*.laz`, USGS, public domain)

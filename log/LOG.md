@@ -1,5 +1,44 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-08 (campus looks: brick and concrete fronts, shaped tree crowns, a sky; Blosm and Google's 3D city tried or ruled out) · Claude with Jih · feat/campus-looks
+Did: Jih asked what else would raise the quality of the Gazebo campus and whether Blender assets could be added
+(a friend rebuilds Boston in Blender from Google Maps), then: "lets add, Blosm, add more stuff to improve
+qualities using different technologies" and "cant you go around campus and keep doing what you were doing".
+(1) Google's 3D city (what Blosm imports to make a city look real) is not used: Google's Map Tiles API policies
+rule out offline use, object detection, machine interpretation and 3D objects derived from the tiles; the repo
+is public; the mesh has real cars and people in it and no separate curbs or doors. Told Jih; recorded in
+`docs/campus-sources.md`.
+(2) Blosm's OpenStreetMap import, run headless on our 14 outlines: 14 plain boxes with default heights (Police
+building 12.3 m, lidar 7.0 m). Worse than the generator. Not added.
+(3) Headless Blender as a tool instead (`bpy` 5.3.1 from PyPI in its own environment, `tools/blender/`):
+`make_facades.py` bakes six kinds of building front (one 3.6 m bay each: brick or concrete, windows, a door
+bay, a parapet), `make_trees.py` makes five tree-crown shapes and a leaf picture. Output committed in
+`worlds_src/assets/` (1.2 MB); the simulator build does not need Blender.
+(4) `tools/campus_looks.py` (new): a textured panel 3.5 cm outside every wall, including the back wall of the
+covered walkway and courtyard walls; door bays at the 6 doors already written down; brick on square piers;
+dark roofs; a crown shape scaled to every lidar tree (320 triangles near the route, about 110 elsewhere);
+Gazebo's sky by day. `gen_campus.py --plain-looks` gives the old look.
+(5) Street View, built-in browser (Brave was not connected; only one panorama loaded sharp): the Student Union
+is dark brown brick, Lawshe Hall cream concrete with ribbon windows over a brick ground floor
+(`worlds_src/street_view/facades_2026-12-08.yaml`). `facade:` entries with sources in `pnw_hammond_extra.yaml`.
+(6) `tools/campus_paint.py`: grain on lawn, asphalt and concrete; sunlit concrete no longer burns out to white.
+(7) `tests/campus_looks_check.py` (new, in CI, no simulator); `tools/campus_snapshot.py` now fails loudly when
+the simulator cannot read the world (a colour above 1 made it hang silently for 7 minutes).
+Evidence, SIMULATION ONLY, looks only (`docs/reports/2026-12-08-campus-looks/`): before/after pictures;
+looks check, buildings check and ground look check pass; curbs 6/6; route drive reaches Calumet Hall in 420.2 s
+(418.8 s on 4 Dec); ROS smoke test passes; covered walkway test 4/4 with the panels on the walls and piers the
+LiDARs see; speed with every sensor rendering 0.314 and 0.315 of real time against 0.332 and 0.324 with the
+plain looks (about 4 % slower, two runs each, 2 CPU cores).
+Limits: windows, bays and storeys are generic; 12 of 17 buildings have a front nobody looked at; people are
+still cylinders, furniture still boxes; the ground is still one picture; not tried on a Mac; the drop test, the
+furniture test and the perception evaluation were not rerun (their geometry is unchanged except that walls and
+square piers are 3.5 cm fatter to a LiDAR).
+Parked: the position estimate from wheels, gyro and GPS (asked for on 4 Dec) is unfinished on a local branch
+`feat/localization`, not pushed: 1 of 14 test cases was run before the session paused (start under the roof:
+18.6 m without a fix, estimate at most 0.35 m off, goal reached; simulation only).
+Next: people a camera can recognise (MakeHuman for Blender, output CC0); the furniture kit and the remaining
+fronts from our own photos; walkway, road and lawn as their own surfaces; finish the position estimate.
+
 ## 2026-12-04 (path lines straightened: one straight-edged strip per stretch of walkway) · Claude with Jih · feat/campus-building-details
 Did: Jih, with a Street View frame of a walk: "straighten the pathlines." After the last pass every walkway
 was a straight strip with the photo's ragged outline added on top, so its edges bulged.

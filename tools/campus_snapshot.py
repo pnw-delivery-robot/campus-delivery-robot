@@ -12,6 +12,7 @@ import argparse
 import os
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -73,6 +74,10 @@ def main():
             time.sleep(0.5)
     finally:
         os.killpg(os.getpgid(srv.pid), signal.SIGTERM)
+    if not got:      # the simulator never sent a picture: almost always a world file it could not read
+        print("no pictures: the simulator did not render. Run `gz sim -s -r --headless-rendering -v 3 <world>` "
+              "and read its first error.", file=sys.stderr)
+        os._exit(1)
     from PIL import Image as PILImage
     for name, msg in got.items():
         mode = "RGB" if len(msg.data) == msg.width * msg.height * 3 else "RGBA"

@@ -122,6 +122,11 @@ def building_model(i, b, defaults, plan=None, fronts=False):
     name = (b.get("name") or f"building_{i}").replace("&", "and")
     windows = window_bands(pts, levels, h, b.get("storey_height_m", defaults["storey_height_m"]),
                            b.get("windows", "bands"))
+    if fronts:      # seen from above, a roof is not the colour of the walls
+        rc = campus_looks.ROOF_COLOUR
+        windows += (f'<visual name="roof"><pose>0 0 {h:.2f} 0 0 0</pose><cast_shadows>false</cast_shadows><geometry><polyline>{poly}'
+                    f"<height>0.06</height></polyline></geometry><material><ambient>{rc} 1</ambient><diffuse>{rc} 1</diffuse>"
+                    "<specular>0.02 0.02 0.02 1</specular></material></visual>")
     return (f'\n    <model name="bldg_{i}"><static>true</static><link name="link">'
             f'<collision name="c">{geom}</collision><visual name="v">{geom}<material><ambient>{r} {g} {bl} 1</ambient>'
             f"<diffuse>{r} {g} {bl} 1</diffuse></material></visual>{windows}</link>"

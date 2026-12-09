@@ -64,6 +64,11 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   `python tests/campus_covered_walkway_test.py` (about 30 minutes): the cart must drive under a roof and beside
   columns without stopping, and stop for a table in its lane. Every entry in that file names its source;
   Street View gives counts and kinds, never lengths (`street-view-survey` skill).
+- After any change to how buildings and trees look (`tools/campus_looks.py`, `worlds_src/assets/`,
+  `tools/blender/`, a `facade:` entry), run `python tests/campus_looks_check.py` (no simulator), rebuild, look at
+  pictures, then `python tests/campus_covered_walkway_test.py`: the LiDARs see visual meshes, so a panel that
+  stands off its wall moves what they measure. The looks never change a collision, a height or a trunk. Google's
+  3D tiles and photos are never a texture or geometry (`docs/campus-sources.md`); Blender scripts make ours.
 - After any change to the ToF pose, the curb detector or the safety monitor, run
   `python tests/campus_drop_test.py` (about 9 minutes): the cart must stop before a curb and drive down a ramp.
   Add `--ai false`: stopping must work without the camera node, the Jetson's half (D-015).

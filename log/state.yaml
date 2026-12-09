@@ -1,12 +1,12 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
-updated: 2026-12-04
+updated: 2026-12-08
 deliverables:
   design_v2: working        # D-013 to D-017 (3D LiDAR approved, plan v4): two computers, 12 V 20 Ah battery, placement search, LiDAR 0.30 m; simulation only; owners' review open
   params_to_model: working
   manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; faked gamepad only
   differential: verified     # retired by D-013
   sensors: in_progress
-  worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; Student Union and Gyte with covered walks, columns, courtyard; walls, dock, bell tower on Peregrine Path (sizes mostly estimated); ground repainted dark/light/green; car surfaces along the route traced from the 2023 photo, straight curbs; walkways drawn as connected strips, 3 lines corrected, route 356 m
+  worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; Student Union and Gyte with covered walks, columns, courtyard; walls, dock, bell tower on Peregrine Path (sizes mostly estimated); ground repainted dark/light/green; car surfaces along the route traced from the 2023 photo, straight curbs; walkways drawn as connected strips, 3 lines corrected, route 356 m; brick and concrete building fronts, shaped tree crowns, sky (looks only, generic windows)
   ros_launch_bridge: working
   cad: working          # concept v0
   routing_interface: in_progress
@@ -18,6 +18,9 @@ deliverables:
   agent_skills: working
   robustness_dr: working   # simulation only
 known_issues:
+  - people_in_the_simulator_are_cylinders_no_camera_detector_can_be_tested_on_them
+  - building_fronts_are_generic_12_of_17_buildings_not_looked_at
+  - position_estimate_unfinished_on_a_local_branch_feat_localization
   - two_zone_curb_sensing_untested_on_hardware
   - braking_2p5_mps2_untested_on_hardware
   - real_cart_would_drive_under_a_bench_seat_until_the_3d_lidar_is_bought_and_checked   # Unitree L2 approved (D-017), not ordered, driver unverified

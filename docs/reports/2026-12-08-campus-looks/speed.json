@@ -1,0 +1,26 @@
+{
+ "note": "simulation only: campus with every sensor rendering, headless, software rendering, 2 CPU cores; 40 s of wall time after a 45 s warm-up; two runs each, taken in turn",
+ "real_time_factor": {
+  "plain_looks": [
+   0.332,
+   0.324
+  ],
+  "new_looks": [
+   0.314,
+   0.315
+  ]
+ },
+ "camera_frames_per_simulated_second": {
+  "plain_looks": [
+   15.1,
+   15.1
+  ],
+  "new_looks": [
+   15.2,
+   15.1
+  ]
+ },
+ "before_this_work_on_main": [
+  0.319
+ ]
+}
