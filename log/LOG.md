@@ -1,5 +1,32 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-08 (path or grass: the simulator knows which; a review of every walkway line) · Claude with Jih · feat/path-and-grass-split
+Did: Jih: "merge and stuff. keep reviewing, go inside the walking of the paths and stuff and find where some
+paths are not how 'human' walkable is. like, say, path and grass are merged, we need that split and like
+parking lots everything should be like a replica of pnw." PR #36 (bench pad) was merged before this.
+(1) The split, in what the simulator knows: `tools/campus_paint.py` writes what each pixel is (lawn, pavement,
+car surface, paving at road level) beside the picture, from the same masks (`*_surface.png`).
+`tools/campus_surface.py` (new) reads it: `at`, `trace`, `lines`; solid buildings count as `building`.
+(2) `tests/campus_route_drive.py` reports `metres_driven_on` and fails above 2 m on lawn.
+`tests/campus_walk_lines_check.py` fails above 5 m of line over lawn on the route picture and lists lines
+through solid buildings.
+(3) The review, all 9,444 m of walkway line: lawn under the line 0 m on the route picture, 56 m on the whole
+campus (none on the route). Lines inside buildings that are solid blocks: 308 m. Of these 29 m are Lawshe
+Hall's west front, a covered walk on piers that the model has not opened (Street View Jul 2011, already under
+`seen_not_built_elsewhere`); about 280 m are Peregrine Path north of the Student Union, which OpenStreetMap
+maps through the buildings: PNW's indoor way, with doors.
+Evidence (simulation only): `docs/reports/2026-12-08-path-and-grass/`. The route drive: 308 m on pavement,
+42 m on car surface (the walking lane and the Calumet Hall crossing), 0 m on lawn. Ground-look, walk-lines,
+buildings and looks checks pass; curbs 6/6; route drive reaches Calumet Hall in 419.7 s; ROS smoke passes.
+Found about my own PR #34: beside Lawshe Hall's west wall the walkway fit read the leaning cream wall face on
+the photo as concrete, so that walk's line (x = -127.0, y -141 to -169) is less sure than its 0.07 m says.
+Limits: a split in what the simulator knows, not in what the cart feels: lawn and pavement have the same grip
+and height. The surface map is the painter's reading of the 2023 photo: a walk drawn in the wrong place is
+"pavement" there too. Outside the route picture the photo is 50 cm, too coarse to fit walks or read car-park
+edges.
+Next: open Lawshe Hall's west covered walk; ask Jih and Andre whether the indoor Peregrine Path links stay in
+the graph; a 15 cm photo of the whole campus (needs Jih's yes to a download through his browser).
+
 ## 2026-12-08 (a bench and its pad beside the walk to Lawshe Hall; Google's map compared on the route strip) · Claude with Jih · feat/bench-pad-beside-the-walk
 Did: Jih, on the ground picture of the main walk: "there is a bench near the whites that is touching the grass.
 and the parking lot to walking path is erroneous. also, i think google maps has marked all of the walkable

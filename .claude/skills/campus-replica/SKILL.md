@@ -74,6 +74,10 @@ ground model from them. Sources and their licences: `docs/campus-sources.md`. Ke
 - The survey is from 2018. Where the campus changed, add a `site_patches` entry (grass/concrete = raised,
   asphalt = car surface); the 2023 photo check in `campus_lidar.py` catches rebuilt asphalt on its own.
 - A ramp in the wrong place is a walkway line crossing the mask edge: fix the walkway or the patch, not the ramp.
+- Path or grass: `python tools/campus_surface.py at x,y` says what the ground is (lawn, pavement, car surface,
+  paving at road level, building); `lines` lists every walkway line with lawn under it or inside a solid
+  building; `trace <file>` says what a recorded drive drove on. The map is written by the painter
+  (`*_surface.png`), so it knows what the picture shows, not what is really there.
 - Walkway lines come from OpenStreetMap, drawn by hand: they run along a walk's edge or a metre or two beside it.
   `python tools/campus_walk_fit.py --yaml --look <dir>` reads the 15 cm photo across every straight walk, fits
   one straight line to each walk's middle (along the campus grid where the walk follows it) and prints the

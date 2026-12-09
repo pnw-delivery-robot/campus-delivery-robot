@@ -1,0 +1,20 @@
+676 stretches of walkway line, 9444 m; 56 m of them with lawn under the line and 0.6 m either side. On the 15 cm route picture: 0 m of 1279 m.
+Inside a building (a solid block in the simulator, an indoor way in reality): 308 m on 14 stretches of 3 m or more:
+  indoors  57.0 m of  57.0  [-84.7, 242.7] -> [-85.5, 299.7]  Peregrine Path
+  indoors  43.0 m of  42.9  [-72.8, 188.1] -> [-72.8, 231]  Peregrine Path
+  indoors  35.0 m of  57.1  [-79.2, 78.1] -> [-79.2, 135.2]  Peregrine Path
+  indoors  33.0 m of  32.9  [-85.5, 299.7] -> [-118.4, 299.9]  Peregrine Path
+  indoors  29.0 m of  49.6  [-127.0, -175.4] -> [-126.5, -125.8]  
+  indoors  25.0 m of  24.9  [-118.6, 334.9] -> [-118.8, 359.8]  Peregrine Path
+  indoors  22.5 m of  22.3  [-118.4, 299.9] -> [-118.5, 322.2]  Peregrine Path
+  indoors  12.5 m of  12.7  [-118.5, 322.2] -> [-118.6, 334.9]  Peregrine Path
+  indoors  11.5 m of  11.7  [-81.8, 231] -> [-81.6, 242.7]  Peregrine Path
+  indoors   7.5 m of   7.5  [-72.8, 180.6] -> [-72.8, 188.1]  Peregrine Path
+  indoors   6.5 m of   6.3  [-72.8, 231] -> [-79.1, 231]  Peregrine Path
+  indoors   3.5 m of   3.5  [119.6, 88.9] -> [120.1, 92.4]  
+  indoors   3.0 m of   3.2  [-72.8, 177.4] -> [-72.8, 180.6]  Peregrine Path
+  indoors   3.0 m of   3.1  [-81.6, 242.7] -> [-84.7, 242.7]  Peregrine Path
+Lawn under the line:
+  lawn  22.5 m of  22.9 (longest run 22.0)  [-155.7, -276] -> [-159.9, -298.5]  25 cm  
+  lawn  15.0 m of  34.5 (longest run  6.0)  [86.2, 54.7] -> [111.6, 78.1]  25 cm  
+  lawn   9.0 m of  12.8 (longest run  9.0)  [-153.8, -263.3] -> [-155.7, -276]  25 cm  
