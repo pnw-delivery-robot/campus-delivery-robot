@@ -1,5 +1,23 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-09 (the Gazebo simulator is frozen; Unity takes over) · Claude with Jih · docs/freeze-gazebo-simulator
+Did: no simulator code. The professor asked for the simulator in Unity with ML-Agents, on the model of his
+IndustryNav benchmark. Jih: "park all 3 gazebos ... kill that part of the project so that we dont have to
+worry about gazebo." Decision D-018.
+(1) Frozen: the Gazebo simulator as it stands on `main` at `0449e7f` (branch `frozen/gazebo-2026-12-09`).
+(2) Parked, not merged: `feat/furnish-the-main-walk-by-rule` (`459dafc`; its fifth covered-walkway drive, past
+the new lamp post and stall signs, has never run), `feat/campus-photo-15cm` (`a6c50a0`), `feat/localization`
+(`95a85ea`).
+(3) CI: a new `changes` job looks at the changed files; the 20-minute `sim` job runs only when something other
+than `unity/`, `unity_bridge/`, `docs/`, `log/`, `tools/unity_*`, `tests/unity_*`, `README.md`, `CLAUDE.md`,
+`.claude/`, `goals/` or `cad/` changed. The `params` job still builds the campus on every pull request.
+(4) `CLAUDE.md`, `README.md` and `log/STATUS.md` say so at the top, so the next agent does not keep building
+Gazebo.
+Kept alive: `worlds_src/`, the campus generator, `params/cart.yaml`, CAD, perception. Unity is exported from them.
+Limits: nothing here was run in a simulator. Every simulation result in this repo is a Gazebo result; none is
+reproduced in Unity yet. The CI change is checked only by this pull request's own run.
+Next: the Unity pull request (campus export at 1:1 with hollow buildings, the ML-Agents bridge, `docs/unity/`).
+
 ## 2026-12-09 (several sources; the north dark mark is a lamp post; game-world techniques) · Claude with Jih · docs/several-sources-and-game-techniques
 Did: no code. Three things Jih said today, written where the next agent finds them.
 (1) He asked where my pictures come from and sent a sharper satellite view of the main walk: "isnt google maps

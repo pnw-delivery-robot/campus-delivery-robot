@@ -1,6 +1,12 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-09 (several sources, game-world techniques) by Claude, with Jih._
+_Rewritten to be true right now. Last update: 2026-12-09 (Gazebo simulator frozen, D-018) by Claude, with Jih._
+
+> **Since 9 Dec 2026 the Gazebo simulator is frozen (D-018).** Everything below marked "working in simulation"
+> is a Gazebo result on `main` at `0449e7f` and is no longer maintained. The simulator moves to Unity 6 with
+> ML-Agents. `worlds_src/`, the campus generator, `params/cart.yaml`, the CAD and the perception code stay:
+> Unity is built from them. Parked branches: `feat/furnish-the-main-walk-by-rule`, `feat/campus-photo-15cm`,
+> `feat/localization`.
 
 ## Per deliverable
 
@@ -147,14 +153,17 @@ _Rewritten to be true right now. Last update: 2026-12-09 (several sources, game-
 
 ## Next up
 
+00. Unity: the campus exported at 1:1 with hollow buildings, a cart that Python can see through and drive
+    (ML-Agents), then the Gazebo checks rebuilt one by one. Not started in this pull request.
+
 0. Jih: hand the ready lines of the order list to the school (11 lines, $2,184.05, `docs/order-plan-v4.csv`);
    each team names a product for its 31 waiting lines ($1,236); owners review D-013 to D-017 (Adrian:
    kinematics and mass; Ian, Hunter: motor, wheel, caster; Samudra, JacJac: battery and fuses)
 0b. Jih: route survey on Friday 2026-12-04 with `docs/survey/README.md` (41 must-have rows, about an hour)
-1. Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu` and `/odom`, then Nav2's GPS tutorial
+1. (parked with the Gazebo simulator, D-018) Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu` and `/odom`, then Nav2's GPS tutorial
    (the largest software gap; normal navigation only, Andre's rerouting untouched)
-1b. Perception: the position error; the full route, dusk and night
-1c. Campus: furnishing by rule along the route, parked cars, people who walk the paths (`docs/campus-game-techniques.md`);
+1b. (parked, D-018) Perception: the position error; the full route, dusk and night
+1c. (parked, D-018; the measured data carries to Unity) Campus: furnishing by rule along the route, parked cars, people who walk the paths (`docs/campus-game-techniques.md`);
     a 15 cm photo of the whole campus (Jih said yes to the download; it needs his desktop app connected)
 2. Walk the route with a ruler: every lip over 10 mm (issue #14)
 3. Branch protection on main; org Project board

@@ -235,3 +235,25 @@ Bench checks before the real cart may rely on it: the driver at full rate on a P
 time stamps; a plank at 0.40 to 0.46 m approached at 0.85 m/s at noon and at night; a wheel stop, a scooter
 deck and dark wet asphalt; the sensor facing low sun; no false stops on a curb ramp.
 Not confirmed by the owners: each team's lines in plan v4, the team sheet's OAK-D Lite price.
+
+## D-018 · 2026-12-09 · The Gazebo simulator is frozen; the simulator moves to Unity (Jih)
+Jih, after the professor asked for Unity: "park all 3 gazebos. lets stop it there and kill that part of the
+project so that we dont have to worry about gazebo."
+(1) **Frozen as of `main` at `0449e7f`** (branch `frozen/gazebo-2026-12-09`): the Gazebo world files, `cart_gazebo/`,
+the ROS 2 launch and bridge, the simulator tests in `tests/` and the `sim-run`, `add-world`, `cad-to-sim` and
+`gazebo` skills. Nobody is asked to keep them passing. CI runs the simulator job only when a pull request
+touches those files.
+(2) **Parked, not merged, not deleted:** `feat/furnish-the-main-walk-by-rule` (`459dafc`, one 55-minute test
+short of a pull request), `feat/campus-photo-15cm` (`a6c50a0`), `feat/localization` (`95a85ea`).
+(3) **Kept alive, because Unity is built from them:** `worlds_src/` and the campus generator
+(`tools/gen_campus.py` and the `tools/campus_*.py` it uses), `params/cart.yaml`, the CAD, the perception code.
+The measured campus is the asset; Gazebo was one output of it.
+(4) **New simulator work is Unity 6 with ML-Agents**, modelled on the professor's IndustryNav benchmark: Python
+reads what the cart sees and sends actions. It arrives in its own pull requests (`unity/`, `docs/unity/`).
+Why: the professor wants his other projects ported onto this robot, and they run on Unity with ML-Agents.
+Cost accepted: every "working in simulation" result in `log/STATUS.md` is a Gazebo result. None of them has
+been reproduced in Unity. Lawn drag, curb lips, the safety monitor, the furniture and curb tests and the
+route drive have no Unity counterpart yet.
+Not decided: whether ROS 2 stays for the real cart; who maintains Gazebo if a teammate still needs it.
+Worth bringing back first: the 15 cm photo of the whole campus on `feat/campus-photo-15cm` is data, not
+simulator. The Unity ground would use it.

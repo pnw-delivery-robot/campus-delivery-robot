@@ -1,5 +1,14 @@
 # Rules for people and agents working in this repo
 
+## 0. The Gazebo simulator is frozen (D-018, 9 Dec 2026)
+
+Do not extend the Gazebo simulator: `cart_gazebo/`, the ROS 2 launch and bridge, the generated worlds, the
+simulator tests. New simulator work is Unity 6 with ML-Agents (`unity/`, `unity_bridge/`, `docs/unity/`).
+`worlds_src/`, `tools/gen_campus.py` and the `tools/campus_*.py` it uses, `params/cart.yaml`, the CAD and the
+perception code are still in use: Unity is built from them, and rules 1 to 5, 7 and 8 apply as before. The
+test rules in section 6 apply only to a change that touches the frozen files. A Unity result is "simulation
+only" like a Gazebo one, and a Gazebo result says nothing about Unity until it is reproduced there.
+
 ## 1. Read the log first, update it last
 
 Before doing anything: read `log/STATUS.md`, `log/BLOCKERS.md`, the newest ~10 entries in `log/LOG.md`, and any
