@@ -91,6 +91,28 @@ REACH, NEAR, MAX_OFF, PLAZA = 5.0, 1.0, 1.5, 7.5      # m: how far across a walk
 #   width on it is a paved place, not a walkway
 
 
+ADJOINS, ADJOINS_FOR = 1.0, 3.0    # m: concrete that reaches this far outside a strip's edge, for this long a stretch,
+#   is paving that adjoins the walk (an apron, a landing) and stays in the picture; anything less is the walk's own
+#   ragged edge and is taken out. Before 8 Dec a run up to 1.5 m wider than its strip was taken out whole, which
+#   painted the 1.6 m apron beside the main walk as lawn wherever the photo read it a pixel narrow.
+
+
+def _adjoining(excess: list, step: float = 0.5) -> list:
+    """Which readings lie in a stretch of at least ADJOINS_FOR metres where the concrete reaches ADJOINS past the edge."""
+    out, i = [False] * len(excess), 0
+    while i < len(excess):
+        if excess[i] <= ADJOINS:
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(excess) and excess[j + 1] > ADJOINS:
+            j += 1
+        if (j - i + 1) * step >= ADJOINS_FOR:
+            out[i:j + 1] = [True] * (j - i + 1)
+        i = j + 1
+    return out
+
+
 def _strips(seen: np.ndarray, walks: list, x0: float, y1: float, mx: float, my: float):
     """One straight-edged strip per stretch of mapped walkway. Returns ([(quad, [quads to clear])], counts).
     quad: the strip's four corners in metres. To clear: where the photo's own ragged run of that walkway lies."""
@@ -139,8 +161,14 @@ def _strips(seen: np.ndarray, walks: list, x0: float, y1: float, mx: float, my: 
                 return [(a[0] + ux * t0 + nx * l, a[1] + uy * t0 + ny * l), (a[0] + ux * t1 + nx * l, a[1] + uy * t1 + ny * l),
                         (a[0] + ux * t1 + nx * r, a[1] + uy * t1 + ny * r), (a[0] + ux * t0 + nx * r, a[1] + uy * t0 + ny * r)]
             cleared = []
-            if kind == "edges read off the photo":             # take out the photo's version of this stretch
-                cleared = [quad(t - 0.3, t + 0.3, l - 0.3, r + 0.3) for t, l, r in runs if r - l <= (right - left) + 1.5]
+            if kind == "edges read off the photo":             # take out the photo's version of this stretch,
+                beyond_l = _adjoining([left - l for t, l, r in runs])     # but not paving that adjoins the walk
+                beyond_r = _adjoining([r - right for t, l, r in runs])
+                for (t, l, r), bl, br in zip(runs, beyond_l, beyond_r):
+                    if bl or br:
+                        cleared.append(quad(t - 0.3, t + 0.3, left if bl else min(left, l - 0.3), right if br else max(right, r + 0.3)))
+                    elif r - l <= (right - left) + 1.5:
+                        cleared.append(quad(t - 0.3, t + 0.3, l - 0.3, r + 0.3))
             out.append((quad(-e, L + e, left, right), cleared))
     return out, counts
 

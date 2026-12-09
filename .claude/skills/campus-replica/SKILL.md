@@ -82,6 +82,13 @@ ground model from them. Sources and their licences: `docs/campus-sources.md`. Ke
   each correction with its source, run `python tools/gen_campus.py` and commit the regenerated graph and map,
   then `python tests/campus_walk_lines_check.py`. `move` keeps the graph's ids; tell Andre that lengths changed.
   It only sees the route picture (x -150 to -30, y -335 to 35): the rest of the campus needs a 15 cm photo first.
+- Where is an edge, exactly? `python tools/campus_photo_profile.py x -67,-57 --over -192,-222` prints the photo's
+  brightness across it (the median over the stretch, so one parked car does not move it) and the edges it finds,
+  to about 0.2 m. Is it a curb? `python tools/campus_edge_step.py x,y x,y --raised left|right` (2018 lidar).
+  Write a site patch from those numbers, with straight edges; put the readings in the report. A car-surface
+  edge traced by `campus_roads.py` beside parked cars, hatching or wheel stops is wrong by a metre or two.
+- A walk line that ends on a hatched aisle or a marked lane: give that asphalt patch `walked_on: true`, or the
+  ground builder raises a bump under the line's end.
 - `tools/campus_roads.py` traces the car surfaces along the route from the 15 cm photo and writes
   `worlds_src/indiana/car_outline_2023_route.json` (straight-edged outlines; the 2018 grid still decides which
   areas are car surfaces at all). Run it with `--look <dir>` and look at the pictures before committing. A car

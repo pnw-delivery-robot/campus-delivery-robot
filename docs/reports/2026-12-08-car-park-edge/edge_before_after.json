@@ -1,0 +1,15 @@
+{
+ "before": {
+  "places": 190,
+  "rms_m": 1.17,
+  "largest_m": 4.4,
+  "more_than_half_a_metre_off": 126
+ },
+ "after": {
+  "places": 190,
+  "rms_m": 0.09,
+  "largest_m": 0.4,
+  "more_than_half_a_metre_off": 0
+ },
+ "what": "the model's curb line along the car park's west edge (where the raised share crosses one half, every 0.5 m from y = -131.75 to -246) against the edge read off the 2023 photo: x = -64.3 north of y = -189.7, x = -63.8 south of it. Left out: the two pads (raised before, at road level now) and 1.6 m either side of the two curb ramps at y = -149.4 and -162.2, where the bumps were before"
+}
