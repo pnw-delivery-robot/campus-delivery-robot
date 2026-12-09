@@ -1,5 +1,28 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-09 (several sources; the north dark mark is a lamp post; game-world techniques) · Claude with Jih · docs/several-sources-and-game-techniques
+Did: no code. Three things Jih said today, written where the next agent finds them.
+(1) He asked where my pictures come from and sent a sharper satellite view of the main walk: "isnt google maps
+on 2026 data? use multiple data as reference." The `campus-replica` skill now has a table of which source
+answers which question (state photo: where; state lidar: how high; Google's views: what and whether still
+there, looked at only; OpenStreetMap: names and connections) and the rule to look at two before building or
+closing anything.
+(2) What his view shows, in our own words: `worlds_src/street_view/satellite_view_2026-12-09.yaml`. The north
+of the two dark marks on the apron (8 Dec) is a lamp post: a post with its shadow stands there, scaled against
+the stall group. The south mark is unclear: clear paving there, a lamp post about 10 m further south. Also a
+sign post at the head of every accessible stall, light poles on the car park's islands, planters. Nothing is
+built yet. Positions of the two marks re-read on the 2023 photo: (-65.9, -134.3) and (-66.0, -162.9).
+(3) `docs/campus-game-techniques.md`: his five game-industry techniques against this simulator. Taken:
+procedural scattering by rule, and people who behave. Not taken: Google's 3D tiles (policy and a fused mesh),
+world models (pictures, no geometry). Generated assets only from our own generators.
+Mistakes of mine today, corrected in the notes: I first told Jih both marks were gone and that the lamp posts
+stand on the walk's west edge. Enlarged and scaled, the north mark is a post on the east side; what I saw on
+the west edge were shadow tips. Also tried and dropped: finding lamp posts in the 2018 lidar (2 points per m2,
+a pole returns nothing).
+Limits: the satellite view carries no capture date; nothing here is measured on site.
+Next: furnishing by rule along the route (the north lamp post, stall sign posts, island light poles, planters),
+each checked against two sources; parked cars; people.
+
 ## 2026-12-09 (indoor links out of the planner) · Claude with Jih · feat/indoor-links-out-of-the-planner
 Did: Jih, asked whether the cart ever goes indoors: "no". The 8 Dec review had found about 280 m of route-graph
 line through buildings the simulator has as solid blocks: OpenStreetMap's Peregrine Path north of the Student

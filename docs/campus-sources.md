@@ -22,6 +22,7 @@ Apache-2.0 repo. Every number in `worlds_src/` names its source. Updated 2026-12
 | Wikipedia, Purdue News (1988, 1998), Structurepoint, Design & Build with Metal | floors and floor areas of SULB, CLO, Anderson, Powers, Lawshe, Potter, Nelson | facts | `building_info` in `pnw_hammond_extra.yaml` |
 | Our own tracing of the 2023 photo | the asphalt drive west of the Student Union (15 cm pixels). Until 2026-12-03 also Gyte and its annex, now from lidar | ours | `site_patches` in `pnw_hammond_extra.yaml` |
 | Our own generated pictures and shapes (8 Dec 2026, `tools/blender/`, headless Blender 5.3) | how building fronts and tree crowns look: six kinds of wall (brick, concrete, panels, a parking deck) with generic windows, five crown shapes, a leaf picture, grain on the ground picture | ours | `worlds_src/assets/`, `tools/campus_looks.py` |
+| A satellite view Jih sent (9 Dec 2026; app and capture date not on the picture), looked at only | what stands on the main walk beside the car park: a lamp post where the 2023 photo has a dark mark, sign posts at the accessible stalls, light poles on the car park's islands, planters | not copied: notes only | `worlds_src/street_view/satellite_view_2026-12-09.yaml` |
 | Google Street View, looked at only (8 Dec 2026) | what two buildings on the route are made of: the Student Union dark brown brick, Lawshe Hall cream concrete with ribbon windows over a brick ground floor | not copied: notes only | `worlds_src/street_view/facades_2026-12-08.yaml`, `facade:` in `pnw_hammond_extra.yaml` |
 
 ## Checked, not used (and why)
