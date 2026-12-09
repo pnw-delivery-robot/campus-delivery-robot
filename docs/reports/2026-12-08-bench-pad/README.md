@@ -46,5 +46,10 @@ Not done: going through every coverage line on the campus this way. That is the 
 
 ## Checks (simulation only)
 
-Buildings, ground-look, walk-lines and looks checks pass. Curb test, route drive, ROS smoke and the
-covered-walkway test: results in this folder.
+| Check | Result |
+|---|---|
+| `tests/campus_buildings_check.py`, `campus_ground_look_check.py`, `campus_walk_lines_check.py`, `campus_looks_check.py` | pass |
+| `tests/campus_curb_test.py` | 6 of 6 (`curb_test.json`) |
+| `tests/campus_route_drive.py --torque 2.26 --grip 0.5` | Calumet Hall reached in 419.8 s of simulated time; furthest from the line 1.01 m (`route_drive.json`) |
+| `bash tests/ros_smoke.sh` | pass |
+| `tests/campus_covered_walkway_test.py` | 4 of 4 (`covered_walkway_test.json`) |

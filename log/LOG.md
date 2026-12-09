@@ -19,7 +19,7 @@ side, between two dead ends of the graph. The panorama shows the walk ending at 
 and lawn: no walk, the graph is right. (Before his second message I had looked at Google's ordinary map
 layer: hand-drawn lines like OpenStreetMap's, without the two walks to Lawshe Hall's east side.)
 Evidence (simulation only): `docs/reports/2026-12-08-bench-pad/`. Buildings, ground-look, walk-lines and looks
-checks pass; curb test, route drive, ROS smoke and covered-walkway test results in that folder.
+checks pass; curbs 6/6; route drive reaches Calumet Hall in 419.8 s; ROS smoke passes; covered-walkway test 4/4.
 Limits: two more dark bars of the same size on the apron beside the car park, at (-66.2, -134.3) and
 (-66.2, -162.5), are NOT built: I cannot tell benches from bike racks or signs from above, and the second
 stands in the model's curb ramp from the south access aisle. Written under `seen_not_built_elsewhere`.
