@@ -1,0 +1,1428 @@
+{
+ "walks": [
+  {
+   "from": [
+    -105.0,
+    -260.4
+   ],
+   "to": [
+    -105.0,
+    -288.0
+   ],
+   "length_m": 27.6,
+   "on_route": true,
+   "name": "Calumet Hall courtyard walk",
+   "why_no_fit": "the photo shows concrete with both edges at 0 of 55 places",
+   "fit": null
+  },
+  {
+   "from": [
+    -90.5,
+    -148.1
+   ],
+   "to": [
+    -62.1,
+    -148.5
+   ],
+   "length_m": 28.4,
+   "on_route": false,
+   "name": "Peregrine Path",
+   "why_no_fit": null,
+   "fit": {
+    "a": -1.262,
+    "b": 0.014,
+    "rms": 0.13,
+    "on_grid": true,
+    "n": 23,
+    "asked": 57,
+    "width": 4.682,
+    "width_spread": 0.371,
+    "off_a": -1.262,
+    "off_b": -0.862,
+    "s": [
+     3.7499503703471837,
+     18.749751851735947
+    ],
+    "off_read": 1.19,
+    "off_first": -1.171,
+    "off_last": -0.921
+   }
+  },
+  {
+   "from": [
+    -69.7,
+    -77.6
+   ],
+   "to": [
+    -67.6,
+    -260.4
+   ],
+   "length_m": 182.8,
+   "on_route": true,
+   "name": "Peregrine Path",
+   "why_no_fit": null,
+   "fit": {
+    "a": 1.721,
+    "b": -0.011,
+    "rms": 0.134,
+    "on_grid": true,
+    "n": 187,
+    "asked": 366,
+    "width": 3.985,
+    "width_spread": 0.149,
+    "off_a": 1.721,
+    "off_b": -0.379,
+    "s": [
+     15.149000400891849,
+     179.5739641160492
+    ],
+    "off_read": 1.721,
+    "off_first": 1.721,
+    "off_last": 0.033
+   }
+  },
+  {
+   "from": [
+    -74.3,
+    -77.6
+   ],
+   "to": [
+    -42.7,
+    -81.0
+   ],
+   "length_m": 31.8,
+   "on_route": true,
+   "name": "Peregrine Path",
+   "why_no_fit": "the photo shows concrete with both edges at 0 of 63 places",
+   "fit": null
+  },
+  {
+   "from": [
+    -73.3,
+    38.8
+   ],
+   "to": [
+    -74.3,
+    -77.6
+   ],
+   "length_m": 116.4,
+   "on_route": true,
+   "name": "Peregrine Path",
+   "why_no_fit": null,
+   "fit": {
+    "a": -0.157,
+    "b": 0.009,
+    "rms": 0.091,
+    "on_grid": true,
+    "n": 79,
+    "asked": 221,
+    "width": 2.889,
+    "width_spread": 0.1,
+    "off_a": -0.157,
+    "off_b": 0.843,
+    "s": [
+     69.65431003190155,
+     111.6542969346287
+    ],
+    "off_read": 0.798,
+    "off_first": 0.414,
+    "off_last": 0.789
+   }
+  },
+  {
+   "from": [
+    -67.6,
+    -260.4
+   ],
+   "to": [
+    -58.4,
+    -264.7
+   ],
+   "length_m": 10.2,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": "the concrete there runs 24 deg off the line: another walk's",
+   "fit": null
+  },
+  {
+   "from": [
+    -92.1,
+    -202.7
+   ],
+   "to": [
+    -69.1,
+    -245.0
+   ],
+   "length_m": 48.1,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": 0.401,
+    "b": -0.0,
+    "rms": 0.106,
+    "on_grid": false,
+    "n": 52,
+    "asked": 96,
+    "width": 2.291,
+    "width_spread": 0.199,
+    "off_a": 0.401,
+    "off_b": 0.401,
+    "s": [
+     2.398624071721928,
+     37.398624071721926
+    ],
+    "off_read": 0.401,
+    "off_first": 0.401,
+    "off_last": 0.401
+   }
+  },
+  {
+   "from": [
+    -105.4,
+    -185.9
+   ],
+   "to": [
+    -92.1,
+    -202.7
+   ],
+   "length_m": 21.4,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": 0.276,
+    "b": -0.0,
+    "rms": 0.076,
+    "on_grid": false,
+    "n": 13,
+    "asked": 43,
+    "width": 2.391,
+    "width_spread": 0.207,
+    "off_a": 0.276,
+    "off_b": 0.276,
+    "s": [
+     7.177319011019561,
+     15.677319011019563
+    ],
+    "off_read": 0.276,
+    "off_first": 0.276,
+    "off_last": 0.276
+   }
+  },
+  {
+   "from": [
+    -67.6,
+    -260.4
+   ],
+   "to": [
+    -128.2,
+    -260.4
+   ],
+   "length_m": 60.6,
+   "on_route": true,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": 0.027,
+    "b": 0.0,
+    "rms": 0.064,
+    "on_grid": true,
+    "n": 104,
+    "asked": 121,
+    "width": 1.594,
+    "width_spread": 0.199,
+    "off_a": 0.027,
+    "off_b": 0.027,
+    "s": [
+     3.1500000000000057,
+     58.150000000000006
+    ],
+    "off_read": 0.027,
+    "off_first": 0.027,
+    "off_last": 0.027
+   }
+  },
+  {
+   "from": [
+    -126.8,
+    -81.6
+   ],
+   "to": [
+    -128.2,
+    -260.4
+   ],
+   "length_m": 178.8,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": 0.645,
+    "b": -0.001,
+    "rms": 0.09,
+    "on_grid": false,
+    "n": 194,
+    "asked": 358,
+    "width": 2.69,
+    "width_spread": 0.149,
+    "off_a": 0.645,
+    "off_b": 0.473,
+    "s": [
+     0.35240706489023266,
+     177.6538564452984
+    ],
+    "off_read": 0.78,
+    "off_first": 0.655,
+    "off_last": 0.478
+   }
+  },
+  {
+   "from": [
+    -152.4,
+    -125.2
+   ],
+   "to": [
+    -113.9,
+    -125.5
+   ],
+   "length_m": 38.5,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": -0.621,
+    "b": 0.008,
+    "rms": 0.168,
+    "on_grid": true,
+    "n": 26,
+    "asked": 68,
+    "width": 2.789,
+    "width_spread": 0.249,
+    "off_a": -0.621,
+    "off_b": -0.321,
+    "s": [
+     6.352565243723069,
+     27.851492124728424
+    ],
+    "off_read": 0.491,
+    "off_first": -0.47,
+    "off_last": -0.321
+   }
+  },
+  {
+   "from": [
+    -91.7,
+    -186.0
+   ],
+   "to": [
+    -92.1,
+    -202.7
+   ],
+   "length_m": 16.7,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": 0.992,
+    "b": 0.024,
+    "rms": 0.133,
+    "on_grid": true,
+    "n": 24,
+    "asked": 33,
+    "width": 2.391,
+    "width_spread": 0.165,
+    "off_a": 0.992,
+    "off_b": 1.392,
+    "s": [
+     4.954789732289363,
+     16.454789732289342
+    ],
+    "off_read": 1.386,
+    "off_first": 1.135,
+    "off_last": 1.362
+   }
+  },
+  {
+   "from": [
+    -90.8,
+    -105.9
+   ],
+   "to": [
+    -91.1,
+    -124.4
+   ],
+   "length_m": 18.5,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": "the photo shows concrete with both edges at 8 of 37 places",
+   "fit": null
+  },
+  {
+   "from": [
+    -90.8,
+    -105.9
+   ],
+   "to": [
+    -104.4,
+    -124.3
+   ],
+   "length_m": 22.9,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": "the photo shows concrete with both edges at 8 of 46 places",
+   "fit": null
+  },
+  {
+   "from": [
+    -76.6,
+    -78.4
+   ],
+   "to": [
+    -90.8,
+    -105.9
+   ],
+   "length_m": 30.9,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": 0.739,
+    "b": 0.009,
+    "rms": 0.052,
+    "on_grid": false,
+    "n": 44,
+    "asked": 62,
+    "width": 2.69,
+    "width_spread": 0.199,
+    "off_a": 0.739,
+    "off_b": 1.019,
+    "s": [
+     7.699798060730544,
+     30.19979806073054
+    ],
+    "off_read": 1.012,
+    "off_first": 0.817,
+    "off_last": 1.003
+   }
+  },
+  {
+   "from": [
+    -74.3,
+    -77.6
+   ],
+   "to": [
+    -127.1,
+    -100.2
+   ],
+   "length_m": 57.4,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": 0.797,
+    "b": 0.003,
+    "rms": 0.073,
+    "on_grid": false,
+    "n": 62,
+    "asked": 115,
+    "width": 2.391,
+    "width_spread": 0.149,
+    "off_a": 0.797,
+    "off_b": 0.974,
+    "s": [
+     17.183631043176472,
+     53.683457560370414
+    ],
+    "off_read": 0.974,
+    "off_first": 0.974,
+    "off_last": 0.974
+   }
+  },
+  {
+   "from": [
+    -134.2,
+    -183.3
+   ],
+   "to": [
+    -113.4,
+    -183.9
+   ],
+   "length_m": 20.8,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": "no straight line through the readings (6 of 42 agree)",
+   "fit": null
+  },
+  {
+   "from": [
+    -134.2,
+    -180.9
+   ],
+   "to": [
+    -134.2,
+    -183.3
+   ],
+   "length_m": 2.4,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": "the photo shows concrete with both edges at 5 of 5 places",
+   "fit": null
+  },
+  {
+   "from": [
+    -127.7,
+    -175.4
+   ],
+   "to": [
+    -134.2,
+    -180.9
+   ],
+   "length_m": 8.5,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": "no straight line through the readings (6 of 17 agree)",
+   "fit": null
+  },
+  {
+   "from": [
+    -90.6,
+    -161.4
+   ],
+   "to": [
+    -61.9,
+    -161.8
+   ],
+   "length_m": 28.7,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": -0.785,
+    "b": 0.014,
+    "rms": 0.195,
+    "on_grid": true,
+    "n": 24,
+    "asked": 57,
+    "width": 4.035,
+    "width_spread": 0.464,
+    "off_a": -0.785,
+    "off_b": -0.385,
+    "s": [
+     4.752142459472733,
+     17.252141700994255
+    ],
+    "off_read": 0.717,
+    "off_first": -0.703,
+    "off_last": -0.553
+   }
+  },
+  {
+   "from": [
+    -70.7,
+    -36.4
+   ],
+   "to": [
+    53.6,
+    -36.9
+   ],
+   "length_m": 124.3,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": -0.61,
+    "b": 0.004,
+    "rms": 0.095,
+    "on_grid": true,
+    "n": 37,
+    "asked": 78,
+    "width": 2.291,
+    "width_spread": 0.299,
+    "off_a": -0.61,
+    "off_b": -0.11,
+    "s": [
+     0.1502576339597094,
+     36.650105741326925
+    ],
+    "off_read": 0.609,
+    "off_first": -0.604,
+    "off_last": -0.51
+   }
+  },
+  {
+   "from": [
+    5.4,
+    -36.5
+   ],
+   "to": [
+    -69.7,
+    -77.6
+   ],
+   "length_m": 85.6,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": 0.696,
+    "b": -0.023,
+    "rms": 0.065,
+    "on_grid": false,
+    "n": 51,
+    "asked": 87,
+    "width": 2.391,
+    "width_spread": 0.1,
+    "off_a": 0.696,
+    "off_b": -1.237,
+    "s": [
+     43.86834929623734,
+     76.86243261388928
+    ],
+    "off_read": 0.874,
+    "off_first": 0.455,
+    "off_last": -0.832
+   }
+  },
+  {
+   "from": [
+    -51.3,
+    -36.5
+   ],
+   "to": [
+    -24.0,
+    -60.6
+   ],
+   "length_m": 36.4,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": "no straight line through the readings (12 of 50 agree)",
+   "fit": null
+  },
+  {
+   "from": [
+    -73.6,
+    1.8
+   ],
+   "to": [
+    -51.9,
+    -34.2
+   ],
+   "length_m": 42.0,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": "no straight line through the readings (18 of 84 agree)",
+   "fit": null
+  },
+  {
+   "from": [
+    -51.9,
+    -34.2
+   ],
+   "to": [
+    -51.3,
+    -36.5
+   ],
+   "length_m": 2.4,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": "the photo shows concrete with both edges at 2 of 5 places",
+   "fit": null
+  },
+  {
+   "from": [
+    -70.7,
+    4.5
+   ],
+   "to": [
+    -73.6,
+    1.8
+   ],
+   "length_m": 4.0,
+   "on_route": true,
+   "name": "footway",
+   "why_no_fit": "the photo shows concrete with both edges at 0 of 8 places",
+   "fit": null
+  },
+  {
+   "from": [
+    -52.9,
+    14.3
+   ],
+   "to": [
+    -70.7,
+    4.5
+   ],
+   "length_m": 20.3,
+   "on_route": true,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": 0.912,
+    "b": 0.011,
+    "rms": 0.107,
+    "on_grid": false,
+    "n": 17,
+    "asked": 41,
+    "width": 2.59,
+    "width_spread": 0.221,
+    "off_a": 0.912,
+    "off_b": 1.137,
+    "s": [
+     4.069448811422033,
+     16.569448811422035
+    ],
+    "off_read": 1.095,
+    "off_first": 0.985,
+    "off_last": 1.084
+   }
+  },
+  {
+   "from": [
+    -76.3,
+    75.6
+   ],
+   "to": [
+    -48.5,
+    24.9
+   ],
+   "length_m": 57.8,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": 0.018,
+    "b": 0.0,
+    "rms": 0.126,
+    "on_grid": false,
+    "n": 8,
+    "asked": 19,
+    "width": 1.793,
+    "width_spread": 0.293,
+    "off_a": 0.018,
+    "off_b": 0.018,
+    "s": [
+     51.68902182858996,
+     57.18889197165796
+    ],
+    "off_read": 0.024,
+    "off_first": -0.007,
+    "off_last": 0.007
+   }
+  },
+  {
+   "from": [
+    -48.5,
+    24.9
+   ],
+   "to": [
+    -44.1,
+    21.1
+   ],
+   "length_m": 5.8,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": "the photo shows concrete with both edges at 0 of 12 places",
+   "fit": null
+  },
+  {
+   "from": [
+    -27.8,
+    76.9
+   ],
+   "to": [
+    -44.1,
+    21.1
+   ],
+   "length_m": 58.1,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": "the photo shows concrete with both edges at 0 of 25 places",
+   "fit": null
+  },
+  {
+   "from": [
+    -18.7,
+    -48.7
+   ],
+   "to": [
+    -34.7,
+    -80.8
+   ],
+   "length_m": 35.9,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": "the photo shows concrete with both edges at 0 of 12 places",
+   "fit": null
+  },
+  {
+   "from": [
+    -13.7,
+    -80.1
+   ],
+   "to": [
+    -42.7,
+    -81.0
+   ],
+   "length_m": 29.0,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": "the photo shows concrete with both edges at 0 of 21 places",
+   "fit": null
+  },
+  {
+   "from": [
+    -69.7,
+    -77.6
+   ],
+   "to": [
+    -34.3,
+    -124.5
+   ],
+   "length_m": 58.8,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": "the photo shows concrete with both edges at 21 of 118 places",
+   "fit": null
+  },
+  {
+   "from": [
+    51.3,
+    -123.9
+   ],
+   "to": [
+    -69.7,
+    -125.6
+   ],
+   "length_m": 121.0,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": 2.049,
+    "b": -0.014,
+    "rms": 0.151,
+    "on_grid": true,
+    "n": 53,
+    "asked": 76,
+    "width": 3.088,
+    "width_spread": 0.267,
+    "off_a": 2.049,
+    "off_b": 0.348,
+    "s": [
+     89.26653730922736,
+     116.76255673859792
+    ],
+    "off_read": 1.335,
+    "off_first": 1.304,
+    "off_last": 0.511
+   }
+  },
+  {
+   "from": [
+    -55.3,
+    -96.6
+   ],
+   "to": [
+    -69.7,
+    -117.0
+   ],
+   "length_m": 25.0,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": 0.782,
+    "b": 0.036,
+    "rms": 0.051,
+    "on_grid": false,
+    "n": 27,
+    "asked": 50,
+    "width": 1.992,
+    "width_spread": 0.141,
+    "off_a": 0.782,
+    "off_b": 1.692,
+    "s": [
+     3.720382456021775,
+     16.72038245602178
+    ],
+    "off_read": 1.392,
+    "off_first": 0.954,
+    "off_last": 1.355
+   }
+  },
+  {
+   "from": [
+    -76.6,
+    -78.4
+   ],
+   "to": [
+    -108.3,
+    -79.1
+   ],
+   "length_m": 31.7,
+   "on_route": false,
+   "name": "footway",
+   "why_no_fit": null,
+   "fit": {
+    "a": 0.79,
+    "b": -0.022,
+    "rms": 0.07,
+    "on_grid": true,
+    "n": 33,
+    "asked": 63,
+    "width": 4.085,
+    "width_spread": 0.05,
+    "off_a": 0.79,
+    "off_b": 0.09,
+    "s": [
+     13.75,
+     30.75
+    ],
+    "off_read": 0.486,
+    "off_first": 0.464,
+    "off_last": 0.155
+   }
+  }
+ ],
+ "moves": [
+  {
+   "from": [
+    -52.9,
+    14.3
+   ],
+   "to": [
+    -52.45,
+    13.51
+   ],
+   "by_m": 0.91,
+   "on_route": true,
+   "walks": [
+    "walk (-52.9, 14.3) to (-70.7, 4.5): fitted middle, 2.6 m wide, 17 readings, rms 0.11 m"
+   ]
+  },
+  {
+   "from": [
+    -70.7,
+    4.5
+   ],
+   "to": [
+    -70.14,
+    3.51
+   ],
+   "by_m": 1.14,
+   "on_route": true,
+   "walks": [
+    "walk (-52.9, 14.3) to (-70.7, 4.5): fitted middle, 2.6 m wide, 17 readings, rms 0.11 m"
+   ]
+  },
+  {
+   "from": [
+    -73.8,
+    -24.3
+   ],
+   "to": [
+    -73.46,
+    -24.3
+   ],
+   "by_m": 0.34,
+   "on_route": true,
+   "walks": [
+    "walk (-73.3, 38.8) to (-74.3, -77.6): x = -73.46, 2.9 m wide, 79 readings, rms 0.09 m"
+   ]
+  },
+  {
+   "from": [
+    -70.7,
+    -36.4
+   ],
+   "to": [
+    -70.7,
+    -37.01
+   ],
+   "by_m": 0.61,
+   "on_route": false,
+   "walks": [
+    "walk (-70.7, -36.4) to (53.6, -36.9): y = -37.01, 2.3 m wide, 37 readings, rms 0.10 m"
+   ]
+  },
+  {
+   "from": [
+    -51.3,
+    -36.5
+   ],
+   "to": [
+    -51.3,
+    -37.01
+   ],
+   "by_m": 0.51,
+   "on_route": false,
+   "walks": [
+    "walk (-70.7, -36.4) to (53.6, -36.9): y = -37.01, 2.3 m wide, 37 readings, rms 0.10 m"
+   ]
+  },
+  {
+   "from": [
+    -18.7,
+    -48.7
+   ],
+   "to": [
+    -18.26,
+    -49.55
+   ],
+   "by_m": 0.95,
+   "on_route": false,
+   "walks": [
+    "walk (5.4, -36.5) to (-69.7, -77.6): fitted middle, 2.4 m wide, 51 readings, rms 0.07 m"
+   ]
+  },
+  {
+   "from": [
+    -29.5,
+    -54.6
+   ],
+   "to": [
+    -29.18,
+    -55.21
+   ],
+   "by_m": 0.69,
+   "on_route": false,
+   "walks": [
+    "walk (5.4, -36.5) to (-69.7, -77.6): fitted middle, 2.4 m wide, 51 readings, rms 0.07 m"
+   ]
+  },
+  {
+   "from": [
+    -69.7,
+    -77.6
+   ],
+   "to": [
+    -67.98,
+    -75.32
+   ],
+   "by_m": 2.86,
+   "on_route": true,
+   "walks": [
+    "walk (-69.7, -77.6) to (-67.6, -260.4): x = -67.98, 4.0 m wide, 187 readings, rms 0.13 m",
+    "walk (5.4, -36.5) to (-69.7, -77.6): fitted middle, 2.4 m wide, 51 readings, rms 0.07 m"
+   ]
+  },
+  {
+   "from": [
+    -74.3,
+    -77.6
+   ],
+   "to": [
+    -73.46,
+    -78.1
+   ],
+   "by_m": 0.98,
+   "on_route": true,
+   "walks": [
+    "walk (-73.3, 38.8) to (-74.3, -77.6): x = -73.46, 2.9 m wide, 79 readings, rms 0.09 m",
+    "walk (-74.3, -77.6) to (-127.1, -100.2): fitted middle, 2.4 m wide, 62 readings, rms 0.07 m"
+   ]
+  },
+  {
+   "from": [
+    -76.6,
+    -78.4
+   ],
+   "to": [
+    -76.17,
+    -79.22
+   ],
+   "by_m": 0.93,
+   "on_route": false,
+   "walks": [
+    "walk (-76.6, -78.4) to (-90.8, -105.9): fitted middle, 2.7 m wide, 44 readings, rms 0.05 m",
+    "walk (-74.3, -77.6) to (-127.1, -100.2): fitted middle, 2.4 m wide, 62 readings, rms 0.07 m",
+    "walk (-76.6, -78.4) to (-108.3, -79.1): y = -79.19, 4.1 m wide, 33 readings, rms 0.07 m"
+   ]
+  },
+  {
+   "from": [
+    -126.8,
+    -81.6
+   ],
+   "to": [
+    -126.16,
+    -81.61
+   ],
+   "by_m": 0.64,
+   "on_route": false,
+   "walks": [
+    "walk (-126.8, -81.6) to (-128.2, -260.4): fitted middle, 2.7 m wide, 194 readings, rms 0.09 m"
+   ]
+  },
+  {
+   "from": [
+    -55.3,
+    -96.6
+   ],
+   "to": [
+    -54.65,
+    -97.03
+   ],
+   "by_m": 0.78,
+   "on_route": false,
+   "walks": [
+    "walk (-55.3, -96.6) to (-69.7, -117.0): fitted middle, 2.0 m wide, 27 readings, rms 0.05 m"
+   ]
+  },
+  {
+   "from": [
+    -127.1,
+    -100.2
+   ],
+   "to": [
+    -126.32,
+    -100.93
+   ],
+   "by_m": 1.06,
+   "on_route": false,
+   "walks": [
+    "walk (-126.8, -81.6) to (-128.2, -260.4): fitted middle, 2.7 m wide, 194 readings, rms 0.09 m",
+    "walk (-74.3, -77.6) to (-127.1, -100.2): fitted middle, 2.4 m wide, 62 readings, rms 0.07 m"
+   ]
+  },
+  {
+   "from": [
+    -90.8,
+    -105.9
+   ],
+   "to": [
+    -89.89,
+    -106.36
+   ],
+   "by_m": 1.02,
+   "on_route": false,
+   "walks": [
+    "walk (-76.6, -78.4) to (-90.8, -105.9): fitted middle, 2.7 m wide, 44 readings, rms 0.05 m"
+   ]
+  },
+  {
+   "from": [
+    -69.7,
+    -117.0
+   ],
+   "to": [
+    -67.98,
+    -117.46
+   ],
+   "by_m": 1.78,
+   "on_route": true,
+   "walks": [
+    "walk (-69.7, -77.6) to (-67.6, -260.4): x = -67.98, 4.0 m wide, 187 readings, rms 0.13 m",
+    "walk (-55.3, -96.6) to (-69.7, -117.0): fitted middle, 2.0 m wide, 27 readings, rms 0.05 m"
+   ]
+  },
+  {
+   "from": [
+    -34.3,
+    -124.5
+   ],
+   "to": [
+    -34.3,
+    -125.95
+   ],
+   "by_m": 1.45,
+   "on_route": false,
+   "walks": [
+    "walk (51.3, -123.9) to (-69.7, -125.6): y = -125.95, 3.1 m wide, 53 readings, rms 0.15 m"
+   ]
+  },
+  {
+   "from": [
+    -152.4,
+    -125.2
+   ],
+   "to": [
+    -152.4,
+    -125.82
+   ],
+   "by_m": 0.62,
+   "on_route": false,
+   "walks": [
+    "walk (-152.4, -125.2) to (-113.9, -125.5): y = -125.82, 2.8 m wide, 26 readings, rms 0.17 m"
+   ]
+  },
+  {
+   "from": [
+    -127.3,
+    -125.5
+   ],
+   "to": [
+    -126.54,
+    -125.82
+   ],
+   "by_m": 0.82,
+   "on_route": false,
+   "walks": [
+    "walk (-126.8, -81.6) to (-128.2, -260.4): fitted middle, 2.7 m wide, 194 readings, rms 0.09 m",
+    "walk (-152.4, -125.2) to (-113.9, -125.5): y = -125.82, 2.8 m wide, 26 readings, rms 0.17 m"
+   ]
+  },
+  {
+   "from": [
+    -137.8,
+    -125.5
+   ],
+   "to": [
+    -137.8,
+    -125.82
+   ],
+   "by_m": 0.32,
+   "on_route": false,
+   "walks": [
+    "walk (-152.4, -125.2) to (-113.9, -125.5): y = -125.82, 2.8 m wide, 26 readings, rms 0.17 m"
+   ]
+  },
+  {
+   "from": [
+    -113.9,
+    -125.5
+   ],
+   "to": [
+    -113.9,
+    -125.82
+   ],
+   "by_m": 0.32,
+   "on_route": false,
+   "walks": [
+    "walk (-152.4, -125.2) to (-113.9, -125.5): y = -125.82, 2.8 m wide, 26 readings, rms 0.17 m"
+   ]
+  },
+  {
+   "from": [
+    -69.7,
+    -125.6
+   ],
+   "to": [
+    -67.98,
+    -125.95
+   ],
+   "by_m": 1.76,
+   "on_route": true,
+   "walks": [
+    "walk (-69.7, -77.6) to (-67.6, -260.4): x = -67.98, 4.0 m wide, 187 readings, rms 0.13 m",
+    "walk (51.3, -123.9) to (-69.7, -125.6): y = -125.95, 3.1 m wide, 53 readings, rms 0.15 m"
+   ]
+  },
+  {
+   "from": [
+    -90.5,
+    -148.1
+   ],
+   "to": [
+    -90.5,
+    -149.36
+   ],
+   "by_m": 1.26,
+   "on_route": false,
+   "walks": [
+    "walk (-90.5, -148.1) to (-62.1, -148.5): y = -149.36, 4.7 m wide, 23 readings, rms 0.13 m"
+   ]
+  },
+  {
+   "from": [
+    -62.1,
+    -148.5
+   ],
+   "to": [
+    -62.1,
+    -149.36
+   ],
+   "by_m": 0.86,
+   "on_route": false,
+   "walks": [
+    "walk (-90.5, -148.1) to (-62.1, -148.5): y = -149.36, 4.7 m wide, 23 readings, rms 0.13 m"
+   ]
+  },
+  {
+   "from": [
+    -69.7,
+    -148.5
+   ],
+   "to": [
+    -67.98,
+    -149.36
+   ],
+   "by_m": 1.92,
+   "on_route": true,
+   "walks": [
+    "walk (-90.5, -148.1) to (-62.1, -148.5): y = -149.36, 4.7 m wide, 23 readings, rms 0.13 m",
+    "walk (-69.7, -77.6) to (-67.6, -260.4): x = -67.98, 4.0 m wide, 187 readings, rms 0.13 m"
+   ]
+  },
+  {
+   "from": [
+    -90.6,
+    -161.4
+   ],
+   "to": [
+    -90.6,
+    -162.18
+   ],
+   "by_m": 0.78,
+   "on_route": false,
+   "walks": [
+    "walk (-90.6, -161.4) to (-61.9, -161.8): y = -162.18, 4.0 m wide, 24 readings, rms 0.20 m"
+   ]
+  },
+  {
+   "from": [
+    -69.6,
+    -161.7
+   ],
+   "to": [
+    -67.98,
+    -162.18
+   ],
+   "by_m": 1.69,
+   "on_route": true,
+   "walks": [
+    "walk (-69.7, -77.6) to (-67.6, -260.4): x = -67.98, 4.0 m wide, 187 readings, rms 0.13 m",
+    "walk (-90.6, -161.4) to (-61.9, -161.8): y = -162.18, 4.0 m wide, 24 readings, rms 0.20 m"
+   ]
+  },
+  {
+   "from": [
+    -61.9,
+    -161.8
+   ],
+   "to": [
+    -61.9,
+    -162.18
+   ],
+   "by_m": 0.38,
+   "on_route": false,
+   "walks": [
+    "walk (-90.6, -161.4) to (-61.9, -161.8): y = -162.18, 4.0 m wide, 24 readings, rms 0.20 m"
+   ]
+  },
+  {
+   "from": [
+    -127.7,
+    -175.4
+   ],
+   "to": [
+    -126.98,
+    -175.41
+   ],
+   "by_m": 0.72,
+   "on_route": false,
+   "walks": [
+    "walk (-126.8, -81.6) to (-128.2, -260.4): fitted middle, 2.7 m wide, 194 readings, rms 0.09 m"
+   ]
+  },
+  {
+   "from": [
+    -127.7,
+    -183.5
+   ],
+   "to": [
+    -127.05,
+    -183.51
+   ],
+   "by_m": 0.65,
+   "on_route": false,
+   "walks": [
+    "walk (-126.8, -81.6) to (-128.2, -260.4): fitted middle, 2.7 m wide, 194 readings, rms 0.09 m"
+   ]
+  },
+  {
+   "from": [
+    -105.4,
+    -185.9
+   ],
+   "to": [
+    -105.18,
+    -185.73
+   ],
+   "by_m": 0.28,
+   "on_route": false,
+   "walks": [
+    "walk (-105.4, -185.9) to (-92.1, -202.7): fitted middle, 2.4 m wide, 13 readings, rms 0.08 m"
+   ]
+  },
+  {
+   "from": [
+    -91.7,
+    -186.0
+   ],
+   "to": [
+    -90.71,
+    -186.0
+   ],
+   "by_m": 0.99,
+   "on_route": false,
+   "walks": [
+    "walk (-91.7, -186.0) to (-92.1, -202.7): x = -90.71, 2.4 m wide, 24 readings, rms 0.13 m"
+   ]
+  },
+  {
+   "from": [
+    -92.1,
+    -202.7
+   ],
+   "to": [
+    -90.74,
+    -204.12
+   ],
+   "by_m": 1.96,
+   "on_route": false,
+   "walks": [
+    "walk (-92.1, -202.7) to (-69.1, -245.0): fitted middle, 2.3 m wide, 52 readings, rms 0.11 m",
+    "walk (-105.4, -185.9) to (-92.1, -202.7): fitted middle, 2.4 m wide, 13 readings, rms 0.08 m",
+    "walk (-91.7, -186.0) to (-92.1, -202.7): x = -90.71, 2.4 m wide, 24 readings, rms 0.13 m"
+   ]
+  },
+  {
+   "from": [
+    -69.1,
+    -245.0
+   ],
+   "to": [
+    -67.98,
+    -246.22
+   ],
+   "by_m": 1.66,
+   "on_route": true,
+   "walks": [
+    "walk (-69.7, -77.6) to (-67.6, -260.4): x = -67.98, 4.0 m wide, 187 readings, rms 0.13 m",
+    "walk (-92.1, -202.7) to (-69.1, -245.0): fitted middle, 2.3 m wide, 52 readings, rms 0.11 m"
+   ]
+  },
+  {
+   "from": [
+    -67.6,
+    -260.4
+   ],
+   "to": [
+    -67.98,
+    -260.43
+   ],
+   "by_m": 0.38,
+   "on_route": true,
+   "walks": [
+    "walk (-69.7, -77.6) to (-67.6, -260.4): x = -67.98, 4.0 m wide, 187 readings, rms 0.13 m",
+    "walk (-67.6, -260.4) to (-128.2, -260.4): y = -260.43, 1.6 m wide, 104 readings, rms 0.06 m"
+   ]
+  },
+  {
+   "from": [
+    -128.2,
+    -260.4
+   ],
+   "to": [
+    -127.73,
+    -260.43
+   ],
+   "by_m": 0.47,
+   "on_route": false,
+   "walks": [
+    "walk (-67.6, -260.4) to (-128.2, -260.4): y = -260.43, 1.6 m wide, 104 readings, rms 0.06 m",
+    "walk (-126.8, -81.6) to (-128.2, -260.4): fitted middle, 2.7 m wide, 194 readings, rms 0.09 m"
+   ]
+  }
+ ]
+}

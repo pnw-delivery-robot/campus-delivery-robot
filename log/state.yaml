@@ -6,7 +6,7 @@ deliverables:
   manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; faked gamepad only
   differential: verified     # retired by D-013
   sensors: in_progress
-  worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; Student Union and Gyte with covered walks, columns, courtyard; walls, dock, bell tower on Peregrine Path (sizes mostly estimated); ground repainted dark/light/green; car surfaces along the route traced from the 2023 photo, straight curbs; walkways drawn as connected strips, 3 lines corrected, route 356 m; brick and concrete building fronts, shaped tree crowns, sky (looks only, generic windows)
+  worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; Student Union and Gyte with covered walks, columns, courtyard; walls, dock, bell tower on Peregrine Path (sizes mostly estimated); ground repainted dark/light/green; car surfaces along the route traced from the 2023 photo, straight curbs; walkways drawn as connected strips; walkway lines on the route picture fitted to the 2023 photo (within 0.2 m, checked in CI), route 356 m; brick and concrete building fronts, shaped tree crowns, sky (looks only, generic windows)
   ros_launch_bridge: working
   cad: working          # concept v0
   routing_interface: in_progress
@@ -18,7 +18,8 @@ deliverables:
   agent_skills: working
   robustness_dr: working   # simulation only
 known_issues:
-  - route_line_runs_along_the_west_edge_of_the_main_walk_for_180_m   # found 8 Dec with tools/campus_tiles.py; fix in its own pull request
+  - walkway_lines_off_the_route_picture_not_fitted_to_a_photo   # the rest of the campus has a 50 cm photo only; 15 of 34 walks on the route picture cannot be measured (roof, shadow, plaza)
+  - car_park_edge_beside_the_main_walk_has_teeth_and_two_bumps   # found 8 Dec with tools/campus_tiles.py; next pull request
   - people_in_the_simulator_are_cylinders_no_camera_detector_can_be_tested_on_them
   - building_fronts_are_generic_12_of_17_buildings_not_looked_at
   - position_estimate_unfinished_on_a_local_branch_feat_localization
