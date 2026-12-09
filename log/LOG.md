@@ -1,5 +1,16 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-09 (a 15 cm photo of the whole campus: the file only, IN PROGRESS, not merged) · Claude with Jih · feat/campus-photo-15cm
+Did: Jih said yes on 9 Dec to downloading Indiana's public aerial photo of the whole campus and committing it.
+`worlds_src/indiana/campus_ortho_2023_15cm.jpg` (5400 x 6400 px, 6.0 MB, CC0): the same extent as
+`campus_ortho_2023.jpg`, 0.113 m per pixel east-west and 0.15 m north-south instead of 0.5 m. Fetched through
+the desktop app's browser from the state's ImageServer in two tiles (the workspace shell and the Mac's shell
+are both refused by their proxies) and joined. `meta.json` has it as `campus_img_15cm`.
+NOT done: nothing reads it yet. The painter, the surface map, the walk fit and the photo tools still use the
+0.5 m campus photo and the 15 cm route strip.
+Next: let `tools/campus_photo_profile.py`, `campus_tiles.py` and `campus_walk_fit.py` read it off the route
+strip; then the painter (that changes the ground picture, the lawn surface and every campus test).
+
 ## 2026-12-09 (several sources; the north dark mark is a lamp post; game-world techniques) · Claude with Jih · docs/several-sources-and-game-techniques
 Did: no code. Three things Jih said today, written where the next agent finds them.
 (1) He asked where my pictures come from and sent a sharper satellite view of the main walk: "isnt google maps

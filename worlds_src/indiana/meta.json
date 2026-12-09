@@ -54,5 +54,23 @@
   "res_y_m": 0.19924609585353695,
   "source": "IGIO Indiana_Current_Imagery (Lake County 2023, 6-inch), CC0",
   "file": "route_ortho_2023_15cm.jpg"
+ },
+ "campus_img_15cm": {
+  "W": 5400,
+  "H": 6400,
+  "ext": {
+   "xmin": -87.47745686059335,
+   "ymin": 41.57963950775281,
+   "xmax": -87.47013086005961,
+   "ymax": 41.588322619860826,
+   "spatialReference": {
+    "wkid": 4326,
+    "latestWkid": 4326
+   }
+  },
+  "res_x_m": 0.113,
+  "res_y_m": 0.15,
+  "source": "IGIO Indiana_Current_Imagery (Lake County 2023, 6-inch), CC0. exportImage in two tiles of 5400 x 3200 (bboxSR and imageSR 4326, jpg quality 85), fetched through the browser on 9 Dec 2026 and joined; pixels are square in degrees",
+  "file": "campus_ortho_2023_15cm.jpg"
  }
 }
