@@ -16,8 +16,8 @@ width from end to end), and says where each corner and junction has to move to: 
 walk, or where the fitted lines of two walks cross.
 
 It suggests; a person looks at the pictures and writes the corrections with their source into
-`worlds_src/pnw_hammond_extra.yaml`. What it cannot see: a walk under a roof or in deep shadow (no fit, the
-line stays), a walk rebuilt since 2023, and anything outside the 15 cm picture.
+`worlds_src/pnw_hammond_extra.yaml`. What it cannot see: a walk under a roof (not read at all: beside a tall
+light wall the photo shows the wall leaning, which reads as concrete) or in deep shadow (no fit, the line stays), a walk rebuilt since 2023, and anything outside the 15 cm picture.
 """
 from __future__ import annotations
 
@@ -49,6 +49,15 @@ def find_share(arg):
         if (p / "campus/levels.npz").exists():
             return p
     raise SystemExit("no built campus: run colcon build, or give --share <.../share/cart_gazebo>")
+
+
+def _inside(x: float, y: float, poly: list) -> bool:
+    n, c = len(poly), False
+    for i in range(n):
+        (x1, y1), (x2, y2) = poly[i][:2], poly[(i + 1) % n][:2]
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            c = not c
+    return c
 
 
 class Evidence:
@@ -206,6 +215,12 @@ def fit(share: Path):
     graph = json.loads((share / "campus/pnw_hammond.geojson").read_text())
     route = json.loads((share / "campus/route_sulb_calumet.json").read_text())["waypoints"]
     pts, stretches, walks, route_pts = walks_of(graph, route)
+    # under a roof the photo shows the roof, and beside a tall wall it shows the wall leaning: no reading there
+    truth = json.loads((share / "campus/truth.json").read_text())
+    roofs = [b["pts"] for b in truth.get("buildings", [])]
+
+    def under_a_roof(p):
+        return any(_inside(p[0], p[1], poly) for poly in roofs)
     out = []
     for w in walks:
         A, B = np.array(pts[w["a"]]), np.array(pts[w["b"]])
@@ -221,7 +236,7 @@ def fit(share: Path):
             l = float(np.linalg.norm(Q - P))
             for t in np.arange(0.25, l, 0.5):
                 p = P + (Q - P) * t / l
-                if not ev.inside(p):
+                if not ev.inside(p) or under_a_roof(p):
                     continue
                 asked += 1
                 r = ev.across(p, n)

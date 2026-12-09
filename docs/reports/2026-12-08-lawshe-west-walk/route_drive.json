@@ -1,0 +1,28 @@
+{
+ "route": "SULB -> Calumet Hall",
+ "route_length_m": 356.2,
+ "reached_goal": true,
+ "sim_time_s": 420.1,
+ "wall_time_s": 304.5,
+ "distance_driven_m": 350.9,
+ "avg_speed_mps": 0.837,
+ "max_cross_track_m": 1.08,
+ "body_height_range_m": [
+  -0.0,
+  0.151
+ ],
+ "max_body_pitch_deg": 7.2,
+ "mean_cross_track_m": 0.147,
+ "clutter": 0,
+ "seed": 0,
+ "lighting": "day",
+ "torque_nm": 2.26,
+ "grip": 0.5,
+ "note": "simulation only",
+ "metres_driven_on": {
+  "pavement": 308.3,
+  "car surface": 42.1,
+  "lawn": 0.3
+ },
+ "stayed_on_paths": true
+}

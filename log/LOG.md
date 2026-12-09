@@ -1,5 +1,25 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-08 (Lawshe Hall's west front: the covered walk on brick piers opened) · Claude with Jih · feat/lawshe-west-covered-walk
+Did: follows the review of PR #37, which found the walk beside the west car park 29 m inside a solid wall.
+(1) `C.H. Lawshe Hall` in `worlds_src/pnw_hammond_building_details.yaml`: an open ground floor on the 4.2 m
+strip of the lidar roof outline along the west front (x -127.6 to -123.35, y -169.3 to -140.45, clear height
+3.0 m estimated) and 6 square brick piers along its edge. Seen: Street View Jul 2011, a camera stood under
+that roof (soffit with recessed lights, brick piers, glazed doors set back). Count of piers from Street
+View; every length estimated.
+(2) `path_corrections`: that walk's line now runs under the roof between the piers and the wall (estimated);
+it used to pass through the pier row. Graph ids unchanged, one link got four corners. Graph and map
+regenerated.
+(3) `tools/campus_walk_fit.py` does not read the photo under a roof outline any more: beside this hall's
+cream wall the photo shows the wall leaning as a light strip, and the fit of PR #34 took it for concrete.
+Evidence (simulation only): `docs/reports/2026-12-08-lawshe-west-walk/` (pictures of the front and of the
+lane under the roof). Lines through solid buildings 308 m -> 280 m. Buildings and walk-lines checks pass;
+curbs 6/6; route drive reaches Calumet Hall in 420.1 s; ROS smoke passes; covered-walkway test 4/4 (none of
+its cases drives under this roof).
+Limits: depth of the recess, the doors and what stands under the roof are not known; nothing here was
+measured on site. The 280 m left are Peregrine Path's indoor part north of the Student Union (BLOCKERS).
+Next: Jih and Andre on indoor links; a 15 cm photo of the whole campus; ramps with flared sides.
+
 ## 2026-12-08 (path or grass: the simulator knows which; a review of every walkway line) · Claude with Jih · feat/path-and-grass-split
 Did: Jih: "merge and stuff. keep reviewing, go inside the walking of the paths and stuff and find where some
 paths are not how 'human' walkable is. like, say, path and grass are merged, we need that split and like
