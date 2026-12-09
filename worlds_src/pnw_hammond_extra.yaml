@@ -514,6 +514,16 @@ ground:
   car_outline: car_outline_2023_route.json
   trees: pnw_hammond_trees.json              # worlds_src/, made by tools/campus_lidar.py
   curb_height_m: 0.15
+  # The lawn is its own surface, so that a cart that leaves the path struggles
+  # (Jih, 9 Dec 2026). Simulation only: none of these numbers is measured on PNW's lawns. To measure the two
+  # rolling-resistance numbers, pull the loaded cart across a walk and across a lawn with a luggage scale at two
+  # steady speeds: force / weight. tests/campus_grass_test.py, docs/reports/2026-12-09-grass/.
+  turf:
+    above_walk_m: 0.015         # estimate: turf stands a little proud of the concrete beside it
+    crr: 0.2                    # estimate, soft lawn: rolling resistance per unit of weight at a crawl. Small hard
+                                # wheels on firm concrete are near 0.015
+    crr_per_mps: 0.2            # estimate: how much it grows per m/s. With both, the cart on the torque its motors
+                                # can sustain (2.26 N.m a wheel) drops to about half speed on the lawn
   curb_height_source: >-
     6 in design curb: INDOT's sidewalk curb ramp drawings were dimensioned for "an assumed 6-in. curb height"
     (INDOT Design Memo 16-12, in.gov/dot). Measured on this campus from the 2018 lidar

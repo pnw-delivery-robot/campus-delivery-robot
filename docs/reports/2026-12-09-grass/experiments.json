@@ -1,0 +1,95 @@
+{
+ "note": "simulation only. All at 2.26 N.m a wheel (what the motors sustain), wheel grip 0.5, commanded 0.6 m/s unless said. Distances are along the drive.",
+ "ten_second_drives": [
+  {
+   "lawn": "1.5 cm proud, ground mu 0.35, ground slip 0.03",
+   "walk_m": 5.9,
+   "lawn_m": 5.91
+  },
+  {
+   "lawn": "the same, 1 m tiles tilted by 2 cm",
+   "walk_m": 5.9,
+   "lawn_m": 5.85
+  },
+  {
+   "lawn": "ground slip 0.3, tiles tilted by 2.5 cm",
+   "walk_m": 5.9,
+   "lawn_m": 5.85
+  },
+  {
+   "lawn": "flat, rolling resistance 0.1 of the weight",
+   "walk_m": 5.9,
+   "lawn_m": 5.89
+  }
+ ],
+ "eight_second_drives_walk_4.70_m": [
+  {
+   "rolling_resistance": "0.15",
+   "lawn_m": 4.69
+  },
+  {
+   "rolling_resistance": "0.2",
+   "lawn_m": 4.55
+  },
+  {
+   "rolling_resistance": "0.25",
+   "lawn_m": 2.95
+  },
+  {
+   "rolling_resistance": "0.3",
+   "lawn_m": 0.37
+  },
+  {
+   "rolling_resistance": "0.5",
+   "lawn_m": 0.22
+  },
+  {
+   "rolling_resistance": "0.1, ground slip 1.0",
+   "lawn_m": 4.7
+  },
+  {
+   "rolling_resistance": "0.15 + 0.15 per m/s",
+   "lawn_m": 4.53,
+   "at_0.9_mps": 5.0
+  },
+  {
+   "rolling_resistance": "0.15 + 0.25 per m/s",
+   "lawn_m": 3.29,
+   "at_0.9_mps": 3.32
+  },
+  {
+   "rolling_resistance": "0.2 + 0.2 per m/s (chosen)",
+   "lawn_m": 2.16,
+   "at_0.9_mps": 2.45,
+   "walk_at_0.9_mps": 6.59
+  }
+ ],
+ "does_ground_friction_count": [
+  {
+   "what": "lawn mu 0.05, 0.2, 0.28, 0.35, 0.5 with rolling resistance 0.15 + 0.15 per m/s (39.6 N to pull)",
+   "lawn_m": "4.53 to 4.54 every time"
+  },
+  {
+   "what": "the same with the lawn as a model of its own, mu 0.05",
+   "lawn_m": 4.53
+  },
+  {
+   "what": "every ground surface mu 0.02, on the walk",
+   "walk_m": 4.7
+  },
+  {
+   "what": "wheels mu 0.1 instead of 0.5, lawn mu 0.35",
+   "walk_m": 4.78,
+   "lawn_m": 0.17
+  },
+  {
+   "what": "wheels mu 0.1, lawn mu 0.9",
+   "lawn_m": 0.17
+  }
+ ],
+ "reading": [
+  "Less grip, tyre slip and bumps on the ground changed nothing: the wheels are speed-controlled and nothing asked more of them.",
+  "A ground surface's friction and slip settings have no effect in this build (DART 6.19.5, gz-physics 7.5.0); the wheels' own friction does.",
+  "A constant rolling resistance is a cliff with a flat torque cap: nothing up to 0.2, a stall at 0.3. Growing with speed, the cart settles at the speed where the drag equals what the motors give."
+ ]
+}

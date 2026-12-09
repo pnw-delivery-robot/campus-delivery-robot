@@ -1,12 +1,12 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
-updated: 2026-12-08
+updated: 2026-12-09
 deliverables:
   design_v2: working        # D-013 to D-017 (3D LiDAR approved, plan v4): two computers, 12 V 20 Ah battery, placement search, LiDAR 0.30 m; simulation only; owners' review open
   params_to_model: working
   manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; faked gamepad only
   differential: verified     # retired by D-013
   sensors: in_progress
-  worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; Student Union and Gyte with covered walks, columns, courtyard; walls, dock, bell tower on Peregrine Path (sizes mostly estimated); ground repainted dark/light/green; car surfaces along the route traced from the 2023 photo, straight curbs; walkways drawn as connected strips; walkway lines on the route picture fitted to the 2023 photo (within 0.2 m, checked in CI), route 356 m; brick and concrete building fronts, shaped tree crowns, sky (looks only, generic windows)
+  worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; Student Union and Gyte with covered walks, columns, courtyard; walls, dock, bell tower on Peregrine Path (sizes mostly estimated); ground repainted dark/light/green; car surfaces along the route traced from the 2023 photo, straight curbs; walkways drawn as connected strips; walkway lines on the route picture fitted to the 2023 photo (within 0.2 m, checked in CI), route 356 m; brick and concrete building fronts, shaped tree crowns, sky (looks only, generic windows); lawn as its own surface with rolling resistance (chosen numbers, grass test in CI)
   ros_launch_bridge: working
   cad: working          # concept v0
   routing_interface: in_progress
@@ -19,7 +19,10 @@ deliverables:
   robustness_dr: working   # simulation only
 known_issues:
   - 280_m_of_walkway_links_run_through_solid_buildings_peregrine_path_indoors_north_of_the_student_union   # tools/campus_surface.py lines
-  - lawn_and_pavement_have_the_same_grip_and_height_the_cart_cannot_feel_the_difference   # the surface map knows it since 8 Dec
+  - grass_numbers_are_chosen_not_measured_rolling_resistance_0p2_plus_0p2_per_mps_lip_1p5_cm   # docs/reports/2026-12-09-grass/
+  - ground_friction_has_no_effect_in_this_simulator_build_only_the_wheels_friction_counts   # DART 6.19.5, gz-physics 7.5.0
+  - simulated_motors_have_a_flat_torque_cap_with_the_default_cap_the_cart_does_not_slow_on_grass   # BLOCKERS
+  - perception_does_not_see_the_edge_of_a_path_only_the_map_keeps_the_cart_on_it
   - walkway_lines_off_the_route_picture_not_fitted_to_a_photo   # the rest of the campus has a 50 cm photo only; 15 of 34 walks on the route picture cannot be measured (roof, shadow, plaza)
   - real_drop_of_about_10_cm_at_the_main_walks_east_edge_south_of_y_-190_is_not_in_the_model   # 2018 lidar; the model's step is 2.2 m further east, at the car park's flush edge
   - two_dark_bars_on_the_apron_beside_the_car_park_not_built_bench_rack_or_sign_unknown   # one stands in the model's curb ramp from the south access aisle; Jih to say what they are

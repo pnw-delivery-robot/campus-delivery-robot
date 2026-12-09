@@ -1,0 +1,97 @@
+{
+ "note": "simulation only: the grass numbers are estimates, not measurements of PNW's lawns",
+ "torque_nm": 2.26,
+ "grip": 0.5,
+ "speed_mps": 0.6,
+ "turf": null,
+ "rolling_resistance_plugin": [],
+ "cases": [
+  {
+   "case": "on the walk",
+   "start": [
+    -68.0,
+    -196.0
+   ],
+   "seconds": 10.0,
+   "advance_m": 5.91,
+   "sideways_m": 0.0,
+   "end": [
+    -68.0,
+    -201.91
+   ],
+   "body_height_at_start_m": 0.15,
+   "body_height_at_end_m": 0.15
+  },
+  {
+   "case": "on the lawn",
+   "start": [
+    -73.5,
+    -196.0
+   ],
+   "seconds": 10.0,
+   "advance_m": 5.9,
+   "sideways_m": -0.0,
+   "end": [
+    -73.5,
+    -201.9
+   ],
+   "body_height_at_start_m": 0.15,
+   "body_height_at_end_m": 0.15
+  },
+  {
+   "case": "off the walk",
+   "start": [
+    -68.6,
+    -212.0
+   ],
+   "seconds": 10.0,
+   "advance_m": 5.91,
+   "sideways_m": 0.0,
+   "end": [
+    -74.51,
+    -212.0
+   ],
+   "body_height_at_start_m": 0.15,
+   "body_height_at_end_m": 0.15
+  },
+  {
+   "case": "back onto the walk",
+   "start": [
+    -73.5,
+    -226.0
+   ],
+   "seconds": 20.0,
+   "advance_m": 11.72,
+   "sideways_m": -0.1,
+   "end": [
+    -61.78,
+    -226.1
+   ],
+   "body_height_at_start_m": 0.15,
+   "body_height_at_end_m": 0.0
+  },
+  {
+   "case": "one side on the lawn",
+   "start": [
+    -69.9,
+    -202.0
+   ],
+   "seconds": 10.0,
+   "advance_m": 5.9,
+   "sideways_m": 0.0,
+   "end": [
+    -69.9,
+    -207.9
+   ],
+   "body_height_at_start_m": 0.15,
+   "body_height_at_end_m": 0.15
+  }
+ ],
+ "lawn_over_walk": 1.0,
+ "walk_is_easy": true,
+ "lawn_is_hard": false,
+ "gets_back": true,
+ "left_the_walk": true,
+ "pulled_towards_the_lawn_m": -0.0,
+ "all_pass": null
+}

@@ -32,6 +32,42 @@ def yaw_of(q):
     return math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
 
 
+class Pursuit:
+    """Pure pursuit, as cart_gazebo/scripts/route_follower.py does it: aim at the point `lookahead` metres further
+    along the route than the cart's own place on it (which never moves backwards). Until 9 Dec this test aimed at
+    the next waypoint instead: after a corner it steered for a waypoint 35 m off and rode beside the line all the
+    way, with its wheels over the edge of a 1.6 m sidewalk. On grass that now pulls the cart off."""
+
+    def __init__(self, wps, lookahead, s0=0.0):
+        self.wps, self.lookahead, self.s = wps, lookahead, s0
+        self.cum = [0.0]
+        for a, b in zip(wps[:-1], wps[1:]):
+            self.cum.append(self.cum[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+
+    def target(self, x, y):
+        best = None
+        for i, (a, b) in enumerate(zip(self.wps[:-1], self.wps[1:])):
+            L = self.cum[i + 1] - self.cum[i]
+            if L <= 0 or self.cum[i + 1] < self.s - 0.5 or self.cum[i] > self.s + 5.0:
+                continue                                   # stay on the stretch of route we are on
+            t = max(0.0, min(1.0, ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / (L * L)))
+            sp = self.cum[i] + t * L
+            if not self.s - 0.5 <= sp <= self.s + 5.0:
+                continue
+            d = math.hypot(x - a[0] - t * (b[0] - a[0]), y - a[1] - t * (b[1] - a[1]))
+            if best is None or d < best[0]:
+                best = (d, sp)
+        if best:
+            self.s = max(self.s, best[1])
+        want = min(self.cum[-1], self.s + self.lookahead)
+        for i in range(len(self.wps) - 1):
+            if self.cum[i + 1] >= want and self.cum[i + 1] > self.cum[i]:
+                a, b = self.wps[i], self.wps[i + 1]
+                f = (want - self.cum[i]) / (self.cum[i + 1] - self.cum[i])
+                return a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1])
+        return tuple(self.wps[-1])
+
+
 def cross_track(p, wps):
     best = 1e9
     for a, b in zip(wps[:-1], wps[1:]):
@@ -80,7 +116,9 @@ def main() -> None:
     route = json.loads((tmp / "route.json").read_text())
     wps = route["waypoints"]
 
-    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=f"campus{os.getpid()}")
+    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=f"campus{os.getpid()}",
+               GZ_SIM_SYSTEM_PLUGIN_PATH=os.pathsep.join(      # the lawn's rolling resistance (plugins/terrain_drag.py)
+                   [str(ROOT / "cart_gazebo/plugins")] + [p for p in [os.environ.get("GZ_SIM_SYSTEM_PLUGIN_PATH")] if p]))
     os.environ["GZ_PARTITION"] = env["GZ_PARTITION"]
     server = subprocess.Popen(["gz", "sim", "-s", "-r", "-v", "1", str(tmp / "world.sdf")], env=env,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, preexec_fn=os.setsid)
@@ -98,15 +136,9 @@ def main() -> None:
     node = Node()
     node.subscribe(Odometry, "/ground_truth", on_odom)
     pub = node.advertise("/cmd_vel", Twist)
-    start, idx, max_xte, xtes, travelled, last = time.time(), 0, 0.0, [], 0.0, None
+    start, max_xte, xtes, travelled, last = time.time(), 0.0, [], 0.0, None
     trace = []
-    if a.start_at > 3.0:          # skip the waypoints behind the start
-        acc = 0.0
-        for k, (p0, p1) in enumerate(zip(wps[:-1], wps[1:])):
-            acc += math.hypot(p1[0] - p0[0], p1[1] - p0[1])
-            if acc > a.start_at:
-                idx = k + 1
-                break
+    pursuit = Pursuit(wps, a.lookahead, a.start_at if a.start_at > 3.0 else 0.0)
     goal = wps[-1]
     reached = False
     try:
@@ -127,9 +159,7 @@ def main() -> None:
             if math.hypot(goal[0] - p[0], goal[1] - p[1]) < 1.0:
                 reached = True
                 break
-            while idx < len(wps) - 1 and math.hypot(wps[idx][0] - p[0], wps[idx][1] - p[1]) < a.lookahead:
-                idx += 1
-            tx, ty = wps[idx]
+            tx, ty = pursuit.target(*p)
             err = math.atan2(ty - p[1], tx - p[0]) - st["yaw"]
             err = math.atan2(math.sin(err), math.cos(err))
             cmd = Twist()
