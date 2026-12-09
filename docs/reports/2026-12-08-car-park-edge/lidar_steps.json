@@ -1,0 +1,355 @@
+{
+ "source": "USGS 3DEP lidar, 2018, ground points (worlds_src/indiana/lidar)",
+ "how": "tools/campus_edge_step.py",
+ "readings": [
+  {
+   "name": "apron edge, north part",
+   "from": [
+    -64.3,
+    -133.0
+   ],
+   "to": [
+    -64.3,
+    -147.0
+   ],
+   "higher_side_assumed": "west (right of the direction of travel)",
+   "bands_m": [
+    0.5,
+    2.0
+   ],
+   "steps_cm": [
+    -2,
+    2,
+    4,
+    0,
+    0
+   ],
+   "median_cm": 0.0,
+   "says": "median 0.0 cm over 5 of 5 places: flush (2018 lidar)"
+  },
+  {
+   "name": "apron edge, south part",
+   "from": [
+    -64.4,
+    -165.0
+   ],
+   "to": [
+    -64.4,
+    -183.0
+   ],
+   "higher_side_assumed": "west (right of the direction of travel)",
+   "bands_m": [
+    0.5,
+    2.0
+   ],
+   "steps_cm": [
+    2,
+    0,
+    1,
+    -2,
+    -2,
+    2
+   ],
+   "median_cm": 0.5,
+   "says": "median 0.5 cm over 6 of 6 places: flush (2018 lidar)"
+  },
+  {
+   "name": "pad between the aisles, east edge",
+   "from": [
+    -59.0,
+    -152.5
+   ],
+   "to": [
+    -59.0,
+    -159.5
+   ],
+   "higher_side_assumed": "west (right of the direction of travel)",
+   "bands_m": [
+    0.5,
+    2.0
+   ],
+   "steps_cm": [
+    -2,
+    -3
+   ],
+   "median_cm": -2.8,
+   "says": "median -2.8 cm over 2 of 2 places: flush (2018 lidar)"
+  },
+  {
+   "name": "pad between the aisles, north edge",
+   "from": [
+    -64.0,
+    -151.5
+   ],
+   "to": [
+    -59.5,
+    -151.5
+   ],
+   "higher_side_assumed": "west (right of the direction of travel)",
+   "bands_m": [
+    0.5,
+    2.0
+   ],
+   "steps_cm": [
+    -4
+   ],
+   "median_cm": -4.5,
+   "says": "median -4.5 cm over 1 of 1 places: flush (2018 lidar)"
+  },
+  {
+   "name": "pad at y -187, east edge",
+   "from": [
+    -58.6,
+    -185.2
+   ],
+   "to": [
+    -58.6,
+    -189.2
+   ],
+   "higher_side_assumed": "west (right of the direction of travel)",
+   "bands_m": [
+    0.5,
+    2.0
+   ],
+   "steps_cm": [
+    1
+   ],
+   "median_cm": 1.0,
+   "says": "median 1.0 cm over 1 of 1 places: flush (2018 lidar)"
+  },
+  {
+   "name": "kerb beside the lawn strip",
+   "from": [
+    -63.9,
+    -192.0
+   ],
+   "to": [
+    -63.9,
+    -245.0
+   ],
+   "higher_side_assumed": "west (right of the direction of travel)",
+   "bands_m": [
+    0.5,
+    2.0
+   ],
+   "steps_cm": [
+    1,
+    0,
+    -10,
+    -8,
+    -4,
+    null,
+    null,
+    null,
+    3,
+    3,
+    null,
+    null,
+    5,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "median_cm": 0.5,
+   "says": "median 0.5 cm over 8 of 18 places: flush (2018 lidar)"
+  },
+  {
+   "name": "main walk against the car park, across the apron",
+   "from": [
+    -65.0,
+    -133.0
+   ],
+   "to": [
+    -65.0,
+    -183.0
+   ],
+   "higher_side_assumed": "west (right of the direction of travel)",
+   "bands_m": [
+    1.5,
+    3.5
+   ],
+   "steps_cm": [
+    -4,
+    3,
+    4,
+    5,
+    9,
+    10,
+    10,
+    12,
+    8,
+    4,
+    4,
+    4
+   ],
+   "median_cm": 4.5,
+   "says": "median 4.5 cm over 12 of 12 places, between bands 5.0 m apart on centres: a curb, or a fall of 0.9 % with no step at all; measure each edge between them with the default bands to tell (2018 lidar)"
+  },
+  {
+   "name": "main walk against the car park, across the lawn strip",
+   "from": [
+    -65.0,
+    -192.0
+   ],
+   "to": [
+    -65.0,
+    -245.0
+   ],
+   "higher_side_assumed": "west (right of the direction of travel)",
+   "bands_m": [
+    1.5,
+    3.5
+   ],
+   "steps_cm": [
+    6,
+    15,
+    9,
+    9,
+    10,
+    12,
+    10,
+    12,
+    14,
+    null,
+    null,
+    12,
+    9
+   ],
+   "median_cm": 10.0,
+   "says": "median 10.0 cm over 11 of 13 places, between bands 5.0 m apart on centres: a curb, or a fall of 2.0 % with no step at all; measure each edge between them with the default bands to tell (2018 lidar)"
+  },
+  {
+   "name": "lawn west of the main walk against the walk",
+   "from": [
+    -70.0,
+    -192.0
+   ],
+   "to": [
+    -70.0,
+    -245.0
+   ],
+   "higher_side_assumed": "west: the lawn",
+   "bands_m": [
+    1.5,
+    3.5
+   ],
+   "steps_cm": [
+    12,
+    12,
+    13,
+    12,
+    8,
+    7,
+    9,
+    6,
+    8,
+    null,
+    null,
+    8,
+    11
+   ],
+   "median_cm": 9.0,
+   "says": "median 9.0 cm over 11 of 13 places, between bands 5.0 m apart on centres: a curb, or a fall of 1.8 % with no step at all; measure each edge between them with the default bands to tell (2018 lidar)"
+  },
+  {
+   "name": "main walk's east edge against the lawn strip",
+   "from": [
+    -66.0,
+    -192.0
+   ],
+   "to": [
+    -66.0,
+    -245.0
+   ],
+   "higher_side_assumed": "the walk",
+   "bands_m": [
+    0.5,
+    2.0
+   ],
+   "steps_cm": [
+    6,
+    30,
+    20,
+    16,
+    11,
+    8,
+    8,
+    null,
+    null,
+    null,
+    null,
+    9,
+    null
+   ],
+   "median_cm": 10.0,
+   "says": "median 10.0 cm over 8 of 13 places: a full curb (2018 lidar)"
+  },
+  {
+   "name": "main walk's west edge against the lawn",
+   "from": [
+    -70.0,
+    -192.0
+   ],
+   "to": [
+    -70.0,
+    -245.0
+   ],
+   "higher_side_assumed": "the walk",
+   "bands_m": [
+    0.5,
+    2.0
+   ],
+   "steps_cm": [
+    -6,
+    -4,
+    -5,
+    -4,
+    -4,
+    null,
+    null,
+    0,
+    null,
+    null,
+    null,
+    -4,
+    null
+   ],
+   "median_cm": -4.0,
+   "says": "median -4.0 cm over 7 of 13 places: flush (2018 lidar)"
+  },
+  {
+   "name": "main walk's east edge against the apron",
+   "from": [
+    -66.0,
+    -133.0
+   ],
+   "to": [
+    -66.0,
+    -183.0
+   ],
+   "higher_side_assumed": "the walk",
+   "bands_m": [
+    0.5,
+    2.0
+   ],
+   "steps_cm": [
+    -6,
+    -2,
+    2,
+    3,
+    4,
+    10,
+    10,
+    8,
+    6,
+    -2,
+    3,
+    3
+   ],
+   "median_cm": 3.0,
+   "says": "median 3.0 cm over 12 of 12 places: flush (2018 lidar)"
+  }
+ ]
+}

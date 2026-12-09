@@ -62,16 +62,25 @@ def main():
     ap.add_argument("b", help="x,y of its end")
     ap.add_argument("--raised", choices=["left", "right"], required=True, help="which side should be the higher one")
     ap.add_argument("--every", type=float, default=4.0)
+    ap.add_argument("--near", type=float, default=0.5, help="m from the line where each side's band starts")
+    ap.add_argument("--far", type=float, default=2.0, help="m from the line where it ends (to compare two "
+                    "surfaces with a strip between them, e.g. a walk and a car park: --near 1.5 --far 3.5)")
     a = ap.parse_args(_protect_points(sys.argv[1:]))
     import campus_lidar
     pa, pb = _xy(a.a), _xy(a.b)
-    rows = steps(campus_lidar.load_points(), pa, pb, a.raised == "right", a.every)
+    rows = steps(campus_lidar.load_points(), pa, pb, a.raised == "right", a.every, a.near, a.far)
     vals = [r[1] for r in rows if r[1] is not None]
     print("step, cm, every %.0f m: " % a.every + " ".join("--" if r[1] is None else f"{r[1] * 100:.0f}" for r in rows))
     if vals:
         med = float(np.median(vals)) * 100
         kind = "a full curb" if med >= 10 else "a low curb" if med >= 5 else "flush" if med > -5 else "the other side is the higher one"
-        print(f"median {med:.1f} cm over {len(vals)} of {len(rows)} places: {kind} (2018 lidar)")
+        if a.near > 0.5:      # bands far apart: a fall across the ground reads as a step
+            apart = a.near + a.far
+            print(f"median {med:.1f} cm over {len(vals)} of {len(rows)} places, between bands {apart:.1f} m apart on centres: "
+                  f"a curb, or a fall of {abs(med) / apart:.1f} % with no step at all; measure each edge between them "
+                  "with the default bands to tell (2018 lidar)")
+        else:
+            print(f"median {med:.1f} cm over {len(vals)} of {len(rows)} places: {kind} (2018 lidar)")
     else:
         print("no place with enough ground points on both sides")
 

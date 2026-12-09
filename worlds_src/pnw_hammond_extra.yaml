@@ -385,6 +385,79 @@ site_patches:
     source: "2023 IndianaMap aerial (route_ortho_2023_15cm.jpg): round, about 8.4 m across, centred at [-83.9, -64.6], +/- 0.5 m"
     visual: false      # the photo shows it; drawn only in the clear ground picture
     pts: [[-79.7, -64.6], [-80.0, -63.0], [-80.9, -61.6], [-82.3, -60.7], [-83.9, -60.4], [-85.5, -60.7], [-86.9, -61.6], [-87.8, -63.0], [-88.1, -64.6], [-87.8, -66.2], [-86.9, -67.6], [-85.5, -68.5], [-83.9, -68.8], [-82.3, -68.5], [-80.9, -67.6], [-80.0, -66.2], [-79.7, -64.6]]
+  # The car park east of the main walk (Peregrine Path), y -127 to -254. Its edge was traced from the 2023
+  # photo by tools/campus_roads.py, which took parked cars, hatched paint and tree shadow for edge: teeth of up to
+  # 2 m, two bumps where walk lines end in the access aisles, the south-west corner 1.2 m off. Jih, 8 Dec: "walkable
+  # human path, curb and like. car stuff". Read off the same photo at 15 cm, as brightness across each edge
+  # (median over the stretch), +/- 0.2 m (docs/reports/2026-12-08-car-park-edge/measurements.json):
+  #   planting bed at the north end      x -66.2 to -58.4 (kerbs included), y -131.0 to -126.9
+  #   concrete apron beside the walk     ends at x = -64.3, from y = -131.0 to -184.75; wheel stops at x = -63.7
+  #   hatched access aisles              y -151.45 to -147.5 and y -164.8 to -160.0, out to x = -58.95
+  #   concrete pad between the aisles    x -64.3 to -58.95, y -160.0 to -151.45
+  #   concrete pad further south         x -64.3 to -58.6, y -189.7 to -184.75
+  #   lawn strip with a kerb             strip x -66.1 to -64.2, kerb x -64.1 to -63.8, from y = -189.7 to -246.6
+  #   south-west corner                  kerb along y = -246.85 to x = -59, then along x = -58.45 down to the
+  #                                      south kerb, y = -254.2 (asphalt edge y = -253.7), read to x = -35
+  # Heights, 2018 lidar (tools/campus_edge_step.py): the apron's edge, both pads and the lawn strip are FLUSH with
+  # the asphalt (steps of -3 to +3 cm); the walk itself lies about 10 cm above the car park 5 m away, a 2 % fall
+  # across the apron, not a curb. The model has two levels and puts its 15 cm step on the apron's edge and the
+  # kerb: the harder case for the cart (see `ground:` below). The pads are therefore at road level.
+  - name: car park east of the main walk, raised ground up to its real edge
+    material: grass
+    picture: false     # levels only: the photo decides what is apron, lawn strip, bed and kerb
+    source: "2023 IndianaMap aerial (route_ortho_2023_15cm.jpg), brightness across each edge, +/- 0.2 m; see the comment above"
+    pts: [[-66.5, -126.9], [-58.4, -126.9], [-58.4, -131.0], [-64.3, -131.0], [-64.3, -189.7], [-63.8, -189.7],
+          [-63.8, -246.6], [-59.0, -246.6], [-58.3, -247.4], [-58.3, -253.7], [-31.0, -253.7], [-31.0, -255.5],
+          [-66.5, -255.5], [-66.5, -126.9]]
+  - name: car park east of the main walk, asphalt up to its real edge
+    material: asphalt
+    visual: false      # the photo shows it; only the level is corrected
+    source: >-
+      2023 IndianaMap aerial at 15 cm, +/- 0.2 m: asphalt from x = -64.3 (north of y = -189.7) and from the
+      kerb's face at x = -63.8 (south of it). Along the apron a row of wheel stops at x = -63.7 (also Street
+      View Jul 2011): seen, not built.
+    pts: [[-64.3, -131.0], [-59.0, -131.0], [-59.0, -246.6], [-63.8, -246.6], [-63.8, -189.7], [-64.3, -189.7],
+          [-64.3, -131.0]]
+  - name: car park, south-west corner and south edge
+    material: asphalt
+    visual: false
+    source: >-
+      2023 IndianaMap aerial at 15 cm, +/- 0.2 m: kerb along x = -58.45 (asphalt from -58.3) and along
+      y = -254.2 (asphalt to -253.7), the same at x -57 to -50 and x -45 to -35. East of x = -31 the picture
+      ends and the older outline carries on, half a metre further north.
+    pts: [[-59.0, -246.6], [-55.0, -246.6], [-55.0, -253.0], [-31.0, -253.0], [-31.0, -253.7], [-58.3, -253.7],
+          [-58.3, -247.4], [-59.0, -246.6]]
+  - name: access aisle, north (hatched, where the walk from the west ends)
+    material: asphalt
+    visual: false
+    walked_on: true    # a hatched aisle is for people: the walk line that ends in it stays at road level
+    source: "2023 IndianaMap aerial at 15 cm: hatching between the painted lines at y = -147.5 and the pad's edge at y = -151.45, +/- 0.2 m"
+    pts: [[-64.3, -151.45], [-58.95, -151.45], [-58.95, -147.5], [-64.3, -147.5], [-64.3, -151.45]]
+  - name: access aisle, south
+    material: asphalt
+    visual: false
+    walked_on: true
+    source: "2023 IndianaMap aerial at 15 cm: hatching between the pad's edge at y = -160.0 and the painted line at y = -164.8, +/- 0.2 m"
+    pts: [[-64.3, -164.8], [-58.95, -164.8], [-58.95, -160.0], [-64.3, -160.0], [-64.3, -164.8]]
+  - name: concrete pad between the two access aisles
+    material: concrete_at_road_level
+    source: >-
+      2023 IndianaMap aerial at 15 cm, +/- 0.2 m. At road level: its east and north edges are flush with the
+      asphalt by the 2018 lidar (-3 cm each, tools/campus_edge_step.py). Whether it has a lip today: not known.
+    pts: [[-64.3, -160.0], [-58.95, -160.0], [-58.95, -151.45], [-64.3, -151.45], [-64.3, -160.0]]
+  - name: concrete pad in the car park at y = -187
+    material: concrete_at_road_level
+    source: >-
+      2023 IndianaMap aerial at 15 cm, +/- 0.2 m. At road level: its east edge is flush with the asphalt by the
+      2018 lidar (+1 cm, one place). A lawn strip lies between it and the walk.
+    pts: [[-64.3, -189.7], [-58.6, -189.7], [-58.6, -184.75], [-64.3, -184.75], [-64.3, -189.7]]
+  - name: drive north of Calumet Hall, in front of the corner island at the sidewalk's west end
+    material: asphalt
+    visual: false
+    source: >-
+      2023 IndianaMap aerial at 15 cm: the island's kerb is in line with the sidewalk's (asphalt from
+      y = -261.2); the traced outline bulged 2 m into the drive under a tree's shadow. +/- 0.5 m (shadow).
+    pts: [[-138.0, -261.2], [-126.5, -261.2], [-126.5, -263.8], [-138.0, -263.8], [-138.0, -261.2]]
   - name: Calumet Hall site (was a parking lot in 2023)
     source: "PNW illustrated map: lawns west and south of the building, drive along the north side; estimated"
     material: grass

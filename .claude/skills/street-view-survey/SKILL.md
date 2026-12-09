@@ -22,7 +22,9 @@ newer and gives positions; the 2018 lidar gives heights. So:
    measures it: where the photo shows concrete across every walkway line, one straight line per walk, and the
    corrections that put each corner on it. Read a width or an edge off the photo with a tool, not by eye: on
    4 Dec an eyeballed walk was written down 0.7 m too wide and 0.4 m off.
-2. `python tools/campus_edge_step.py x,y x,y --raised left|right` says how high the step across a line is by
+2. `python tools/campus_photo_profile.py x -67,-57 --over -192,-222` reads an edge's position off the photo as
+   numbers (brightness across it, median over the stretch), to about 0.2 m.
+   `python tools/campus_edge_step.py x,y x,y --raised left|right` says how high the step across a line is by
    the lidar: about 15 cm is a full curb, about 0 is flush. Nothing rebuilt after 2018 is in it (the bell tower
    walk and its drive, the Calumet Hall site).
 3. `python tools/street_view_walk.py route --every 25` lists the stops of a walk with a panorama link each and

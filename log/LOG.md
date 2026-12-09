@@ -1,5 +1,35 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-08 (the car park beside the main walk: straight edge, pads, access aisles; where the real step is) · Claude with Jih · fix/car-park-edge
+Did: Jih: "walkable human path, curb and like. car stuff. merge per feature". PR #34 (walkway lines) merged.
+(1) `tools/campus_photo_profile.py` (new): the photo's brightness across an edge, median over a stretch, and
+the edges it finds, to about 0.2 m. Reading edges by eye had been wrong before (4 Dec, 0.7 m).
+(2) Nine `site_patches` for the car park east of the main walk, y -127 to -254 (each with its source): the
+planting bed at the north end, the apron's edge (x = -64.3), two hatched access aisles (`walked_on`), the pad
+between them and the pad at y = -187 (both at road level), the kerb beside the lawn strip (x = -63.8), the
+south-west corner and south kerb, and the drive in front of the corner island at the sidewalk's west end.
+(3) `tools/campus_paint.py`: paving that adjoins a walk for 3 m or more stays in the picture (the apron was
+painted as lawn for 20 m). `tools/campus_edge_step.py`: `--near`/`--far`, and it says when wide bands make a
+slope read as a step.
+Evidence (simulation only): `docs/reports/2026-12-08-car-park-edge/`. The model's curb line against the edge
+read off the photo, every 0.5 m over 115 m: 1.17 m rms before (largest 4.4 m, 126 of 190 places more than
+0.5 m off), 0.09 m after (largest 0.4 m, none). The two bumps in the access aisles are gone; curb ramps at
+(-64.5, -149.4) and (-64.5, -162.2) instead. Ground-look, walk-lines, buildings and looks checks pass; curbs
+6/6; route drive reaches Calumet Hall in 420.0 s, furthest from its line 0.94 m; ROS smoke passes.
+Measured, 2018 lidar (`lidar_steps.json`): the car park's west edge is flush everywhere (apron 0 cm, pads -3
+and +1 cm, kerb with lawn strip 0.5 cm). The walk lies 4.5 cm above the car park across the apron: a gentle
+fall. South of y = -190 the real step is at the WALK'S EAST EDGE: the planting strip lies about 10 cm below
+the walk (8 places, 6 to 30 cm). The model has a 15 cm curb at the flush edge and nothing at that drop.
+Not done: (a) that drop. The model has no low ground that is not a car surface; and the lidar is from 2018.
+Jih walks there: is the strip lower than the path today? (b) The curb ramp at the main walk's south end: the
+model still has a bulge in the drive and a ramp out in the lane. A straight kerb there cuts a 1.8 m ramp with
+vertical sides across the 1.6 m sidewalk where the route turns; the same at x = -105 where the route crosses.
+Needs ramps with flared sides. (c) Wheel stops along the apron: painted, not built. (d) Other car parks.
+Limits: edges good to about 0.2 m, 0.5 m at the corner island (shadow); east of x = -31 the 15 cm picture
+ends and the south kerb jumps 0.5 m; nothing checked on foot.
+Next: curb ramps with flares, then the kerb of the drive north of Calumet Hall; a 15 cm photo of the whole
+campus; lamp posts on the main walk's west edge.
+
 ## 2026-12-08 (walkway lines put on their walkways: the route no longer runs along the main walk's edge) · Claude with Jih · fix/walk-lines-on-the-concrete
 Did: Jih: "keep going around campus and fixing issues like pathing ... walkable human path", and, when I said
 some panoramas were blurred: "the paths are all straight and same width. like what you did in peregrine path
