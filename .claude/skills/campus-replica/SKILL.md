@@ -18,6 +18,26 @@ ground model from them. Sources and their licences: `docs/campus-sources.md`. Ke
 3. Don't call private APIs with someone else's key; read public pages like a visitor.
 4. Re-extracting OSM renumbers the route graph: tell Andre first (his edge costs use the ids).
 
+## Several sources, each for what it is good at
+
+Jih, 9 Dec 2026: "use multiple data as reference". One source alone got a lamp post wrong twice in one day.
+
+| Question | Source | May be committed? |
+| --- | --- | --- |
+| Where is an edge, how long, how wide | 2023 state photo (15 cm on the route strip), measured with `tools/campus_photo_profile.py` | yes (CC0) |
+| How high, which roof outline, where trees stand | 2018 state lidar (2 points per m2: it does not see lamp posts or signs) | yes (public domain) |
+| What a thing is, how many, is it still there | Google's satellite view and Street View, looked at in the browser | no: notes in our own words only |
+| What a path or building is called, how paths connect | OpenStreetMap | yes (ODbL) |
+
+- Before building or closing anything, look at it in at least two of these. Where they disagree, the newer look
+  wins on what is there and the measured one on where it is. Write the disagreement down.
+- A position never comes from a Google picture as a length. It may come as "beside what": the third stall line,
+  the pad's corner, the joint between walk and apron, each of which is measured on the state photo.
+- Read the capture date off the page. The year in a map's copyright line is not it; Street View on the campus
+  paths is from July 2011.
+- Enlarge before concluding. A lamp post seen from above is a dot and a thin shadow; the shadow's tip is not
+  where the post stands.
+
 ## Workflow
 
 1. Find the gap: `python tools/campus_tiles.py --out /tmp/tiles` (the 2023 photo beside the painted ground along

@@ -1,0 +1,49 @@
+# A satellite view of the main walk beside the car park that Jih sent on 9 Dec 2026 (a phone screenshot, taken in
+# leaf; the app and the capture date were not on the picture). Our own notes of what was seen. The picture is not
+# saved, traced or used as a texture. Kinds and counts only: every position below is "beside what" in terms of
+# things already measured on the 2023 state photo, never a length read off this picture.
+# Jih, 9 Dec: "isnt google maps on 2026 data? use multiple data as reference."
+imagery: "not read: the screenshot shows no date. The year in a map's copyright line is not the capture date"
+covers: "the main walk and the car park's accessible stalls, about y -128 to -250 (campus metres)"
+seen:
+  - id: sat-01
+    what: "the north dark bar of the 2023 state photo, at [-65.9, -134.3]"
+    notes: >-
+      A lamp post stands there: a dark base at the joint between the walk and the apron, about three and a half
+      metres below the top of the north group of accessible stalls (scaled against the stall group, whose length
+      is measured on the 2023 photo), with a thin shadow falling west across the walk, a bit over twice as long
+      as the shadows of the stall signs. Two sources agree that something stands here; this one says what.
+    verdict: agrees
+    action: "furnishing: one lamp post at the 2023 photo's position"
+  - id: sat-01b
+    what: "the south dark bar of the 2023 state photo, at [-66.0, -162.9]"
+    notes: >-
+      Clear paving at that place in this view. A second lamp post like the first stands about ten metres further
+      south, beside the south group of stalls. The 2023 photo shows no mark where that one stands. Whether the 2023
+      mark was a post that has since moved, or something else, cannot be told from above.
+    verdict: cannot_tell
+    action: "not built; a look from the ground"
+  - id: sat-02
+    what: "sign posts at the accessible stalls"
+    notes: >-
+      One short post at the head of every accessible stall, on the apron's edge at the stall line, each with a
+      short shadow. The model has none (the apron is clear concrete).
+    action: "furnishing by rule: one sign post at the head of each accessible stall, from the stall lines of the 2023 photo"
+  - id: sat-03
+    what: "light poles in the car park"
+    notes: "One dark pole base in the middle of each of the two square concrete islands in view."
+    model_says: "the islands are concrete at road level (site patches, 8 Dec); nothing stands on them"
+    action: "furnishing by rule: one pole in the middle of each such island"
+  - id: sat-04
+    what: "the two paved places west of the walk"
+    notes: >-
+      The upper one (the bench pad built on 8 Dec) has a bench near its far end and a low sign board at the corner
+      where it meets the walk. Round planters with flowers stand beside both places. The lower one lies under a
+      tree's crown and could not be read.
+    model_says: "one bench on the upper pad; no planters, no sign board"
+    action: "furnishing by rule: planters at the corners; the sign board after a look from street level"
+  - id: sat-05
+    what: "a round cover in the walk's surface between the two stall groups"
+    notes: "Flush with the concrete; nothing for the cart."
+    action: none
+not_recorded: "cars and anyone on foot (they move); the stalls' paint (already read off the 2023 photo)"

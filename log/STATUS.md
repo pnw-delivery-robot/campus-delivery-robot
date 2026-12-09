@@ -1,6 +1,6 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-09 (indoor links out of the planner) by Claude, with Jih._
+_Rewritten to be true right now. Last update: 2026-12-09 (several sources, game-world techniques) by Claude, with Jih._
 
 ## Per deliverable
 
@@ -154,6 +154,8 @@ _Rewritten to be true right now. Last update: 2026-12-09 (indoor links out of th
 1. Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu` and `/odom`, then Nav2's GPS tutorial
    (the largest software gap; normal navigation only, Andre's rerouting untouched)
 1b. Perception: the position error; the full route, dusk and night
+1c. Campus: furnishing by rule along the route, parked cars, people who walk the paths (`docs/campus-game-techniques.md`);
+    a 15 cm photo of the whole campus (Jih said yes to the download; it needs his desktop app connected)
 2. Walk the route with a ruler: every lip over 10 mm (issue #14)
 3. Branch protection on main; org Project board
 4. Jih: Discord `#goals` channel + GitHub webhook (instructions in the wiki, How We Work)

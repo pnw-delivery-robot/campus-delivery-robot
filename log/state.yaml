@@ -25,7 +25,7 @@ known_issues:
   - perception_does_not_see_the_edge_of_a_path_only_the_map_keeps_the_cart_on_it
   - walkway_lines_off_the_route_picture_not_fitted_to_a_photo   # the rest of the campus has a 50 cm photo only; 15 of 34 walks on the route picture cannot be measured (roof, shadow, plaza)
   - real_drop_of_about_10_cm_at_the_main_walks_east_edge_south_of_y_-190_is_not_in_the_model   # 2018 lidar; the model's step is 2.2 m further east, at the car park's flush edge
-  - two_dark_bars_on_the_apron_beside_the_car_park_not_built_bench_rack_or_sign_unknown   # one stands in the model's curb ramp from the south access aisle; Jih to say what they are
+  - lamp_post_beside_the_north_accessible_stalls_not_built_the_mark_at_the_south_stalls_unclear   # worlds_src/street_view/satellite_view_2026-12-09.yaml
   - curb_ramp_at_the_main_walks_south_end_not_modelled_bulge_and_ramp_in_the_drive_instead   # needs ramps with flared sides
   - people_in_the_simulator_are_cylinders_no_camera_detector_can_be_tested_on_them
   - building_fronts_are_generic_12_of_17_buildings_not_looked_at
