@@ -118,7 +118,9 @@ def main() -> None:
         cases.append({"name": f"ramp {i + 1} at ({b[0]:.0f}, {b[1]:.0f})", "expect": "climbed",
                       "start": [b[0] - u[0] * 1.5, b[1] - u[1] * 1.5], "dir": u, "curb_at_m": 1.5})
 
-    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=f"curb{os.getpid()}")
+    env = dict(os.environ, GZ_SIM_RESOURCE_PATH=str(tmp / "models"), GZ_PARTITION=f"curb{os.getpid()}",
+               GZ_SIM_SYSTEM_PLUGIN_PATH=os.pathsep.join(      # the lawn's rolling resistance (plugins/terrain_drag.py)
+                   [str(ROOT / "cart_gazebo/plugins")] + [p for p in [os.environ.get("GZ_SIM_SYSTEM_PLUGIN_PATH")] if p]))
     os.environ["GZ_PARTITION"] = env["GZ_PARTITION"]
     server = subprocess.Popen(["gz", "sim", "-s", "-r", "-v", "1", str(tmp / "world.sdf")], env=env,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, preexec_fn=os.setsid)

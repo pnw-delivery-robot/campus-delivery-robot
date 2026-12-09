@@ -49,5 +49,7 @@ endforeach()
 add_custom_target(worlds ALL DEPENDS ${WORLD} ${CAMPUS_OUTPUTS})
 install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/worlds ${CMAKE_CURRENT_BINARY_DIR}/campus ${CMAKE_CURRENT_BINARY_DIR}/models config DESTINATION share/${PROJECT_NAME})
 install(PROGRAMS scripts/pedestrians.py scripts/route_follower.py DESTINATION lib/${PROJECT_NAME})
+# Gazebo systems written in Python (the lawn's rolling resistance); found through GZ_SIM_SYSTEM_PLUGIN_PATH
+install(FILES plugins/terrain_drag.py DESTINATION share/${PROJECT_NAME}/plugins)
 ament_environment_hooks(${CMAKE_CURRENT_SOURCE_DIR}/env-hooks/${PROJECT_NAME}.dsv.in)
 ament_package()

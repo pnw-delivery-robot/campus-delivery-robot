@@ -106,6 +106,12 @@ ground model from them. Sources and their licences: `docs/campus-sources.md`. Ke
   `python tests/campus_ground_look_check.py` and look at pictures (`tools/campus_snapshot.py --views-json
   docs/reports/2026-12-04-clear-ground/views.json`). Green under the route in that check means the walkway
   line is off the real concrete: move the line, do not widen the paint.
+- Lawn is its own collision surface (`meshes/turf.obj`, 1.5 cm above the walks, from the painter's surface map)
+  and every wheel on it is held back by rolling resistance (`cart_gazebo/plugins/terrain_drag.py`, a Gazebo
+  Python system that reads `pnw_ground/turf.npz`). Numbers: `ground.turf`, all estimates. Do not try to give
+  a ground surface less grip or tyre slip in its `<surface>`: neither does anything in this build (DART 6.19,
+  gz-physics 7.5), only the wheels' own friction counts (`docs/reports/2026-12-09-grass/`). `--no-turf` gives
+  the campus without it. Check with `python tests/campus_grass_test.py --torque 2.26 --grip 0.5`.
 - Check a change with `python tests/campus_route_drive.py --torque 2.26 --grip 0.5 --trace out.json`
   (`--start-at 320` jumps to the last crossing) and look at `campus_curb_ramp.png`.
 - More lidar: the Entwine tiles are at `usgs-lidar-public.s3.amazonaws.com/IN_Statewide_Opt2_B1_2017/`

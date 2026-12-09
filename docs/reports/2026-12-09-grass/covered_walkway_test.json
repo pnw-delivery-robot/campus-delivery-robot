@@ -1,0 +1,5 @@
+{
+ "all_pass": true,
+ "cases": 4,
+ "note_on_this_run": "simulation only. During the first two cases a second perception stack and safety monitor, left over from an aborted run of this test, were still running beside the test's own (same code, same inputs); they were stopped before cases three and four."
+}

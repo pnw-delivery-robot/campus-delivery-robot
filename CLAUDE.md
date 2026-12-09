@@ -55,6 +55,12 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   lets the cart drive under the lawn without any error. Along the route the car surfaces are outlines traced
   from the 15 cm aerial photo (`tools/campus_roads.py`; look at its `--look` pictures before committing its
   output). Street View says what a strip is, never where its edge is, and on the campus paths it is from 2011.
+- After any change to the lawn as a surface (`ground.turf`, the turf code in `tools/campus_ground.py`,
+  `cart_gazebo/plugins/terrain_drag.py`), run `python tests/campus_grass_test.py --torque 2.26 --grip 0.5`
+  (about 4 minutes), then the curb test and the route drive: the cart must get clearly less far on grass, still
+  move, and get back onto the walk. A ground surface's friction does nothing in this simulator build, only the
+  wheels' own counts; grass is rolling resistance from that plugin. Its numbers are estimates, never evidence
+  about the real cart on real grass.
 - After any change to how the campus ground looks (`tools/campus_paint.py`, walkway lines, site patches), rebuild
   and run `python tests/campus_ground_look_check.py` (no simulator): road level must be dark, the route light,
   lawns green, the diagonal drive's curbs straight. The picture is painted from the same edge as the heights, so

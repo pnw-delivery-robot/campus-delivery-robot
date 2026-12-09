@@ -36,6 +36,7 @@ from pathlib import Path
 
 import sys
 
+import numpy as np
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -134,7 +135,7 @@ def building_model(i, b, defaults, plan=None, fronts=False):
 
 
 def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roofs=(), walks=(), campus=(), paved=(),
-                       open_sky=(), campus_paths=(), patches=(), markings=(), looks=None):
+                       open_sky=(), campus_paths=(), patches=(), markings=(), looks=None, turf=None):
     """The 2023 IndianaMap aerial photo (CC0) draped over the two ground levels and the curb ramps, the curb
     faces, the warning strips on the ramps and the trees. Visual only; collisions are in the world file.
     look "clear": the photo repainted so that grass, walkways and car surfaces can be told apart
@@ -177,6 +178,30 @@ def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roof
         crowns_sdf += "\n  " + campus_looks.write_facades(out / "pnw_ground", looks["buildings"], looks["plans"],
                                                           looks["defaults"], ground.curb, looks["details"])
     cg.write_collision_mesh(ground, out / "pnw_ground" / "meshes" / "collision.obj", solid_trees)
+    turf_obj = out / "pnw_ground" / "meshes" / "turf.obj"
+    turf_obj.unlink(missing_ok=True)
+    (out / "pnw_ground" / "turf.npz").unlink(missing_ok=True)
+    if turf and look == "clear":          # the lawn as its own collision surface: needs the painter's surface map
+        from PIL import Image
+        maps = []                         # the sharp one first
+        for key, name in (("route_img", "route_surface.png"), ("img", "aerial_surface.png")):
+            if key in meta and (tex / name).exists():
+                maps.append((np.asarray(Image.open(tex / name)), extent(meta[key]["ext"])))
+
+        def surface_at(X, Y):
+            res = np.full(X.shape, 255, np.uint8)             # off every map: not lawn
+            for a, (x0, x1, y0, y1) in reversed(maps):
+                h, w = a.shape
+                inside = (X >= x0) & (X < x1) & (Y > y0) & (Y <= y1)
+                u = np.clip(((X - x0) / (x1 - x0) * w).astype(int), 0, w - 1)
+                v = np.clip(((y1 - Y) / (y1 - y0) * h).astype(int), 0, h - 1)
+                res = np.where(inside, a[v, u], res)
+            return res
+        cells = cg.turf_cells(ground, surface_at, [list(map(tuple, p)) for p in roofs])
+        n = cg.write_turf_mesh(ground, cells, turf_obj, turf["above_walk_m"])
+        cg.save_turf_cells(cells, out / "pnw_ground" / "turf.npz")
+        print(f"turf: {int(cells.sum()) * cg.RES ** 2:.0f} m2 of lawn, {n} triangles, "
+              f"{turf['above_walk_m'] * 100:.1f} cm above the walks", file=sys.stderr)
     (out / "pnw_ground" / "model.config").write_text(
         '<?xml version="1.0"?><model><name>pnw_ground</name><version>2.0</version><sdf version="1.11">model.sdf</sdf>'
         "<description>PNW Hammond campus ground: 2023 IndianaMap orthophoto (Indiana GIO, CC0) on two levels, "
@@ -441,6 +466,8 @@ def main() -> None:
     ap.add_argument("--collision-detector", choices=["fcl", "bullet", "ode", "dart"], default=None,
                     help="DART collision detector for this world (default: whatever gz-physics picks, fcl)")
     ap.add_argument("--details", default=str(cb.DETAILS), help="building details file")
+    ap.add_argument("--no-turf", action="store_true",
+                    help="lawn and walks as one surface, as before 9 Dec: the cart drives on grass as on concrete")
     ap.add_argument("--plain-looks", action="store_true",
                     help="flat walls with dark bands, eight-sided tree crowns and no sky: the look before 8 Dec 2026 "
                          "(tools/campus_looks.py; collisions, heights and trunks are the same either way)")
@@ -576,6 +603,10 @@ def main() -> None:
     solid_trees = [t for t in trees if t[4] <= a.tree_collision_range]
     for x, y, h, _, _ in solid_trees:      # known static obstacles for the perception evaluation
         CLUTTER_LOG.append({"kind": "tree", "x": x, "y": y, "radius": round(cg.tree_shape(h)[0], 2)})
+    # the lawn as its own collision surface with rolling resistance on it, so that a cart that leaves the path
+    # struggles (`ground.turf`)
+    turf = None if a.no_turf else dict(cg.TURF, **{k: v for k, v in (extra.get("ground", {}).get("turf") or {}).items()
+                                                   if k in cg.TURF})
     if photo and a.ground_model_out:
         write_ground_model(Path(a.ground_model_out), ground, [t[:4] for t in trees], [t[:4] for t in solid_trees],
                            a.ground_look, [b["pts"] for b in buildings] + [b["pts"] for b in osm["buildings"]],
@@ -588,7 +619,7 @@ def main() -> None:
                                     if sp.get("picture") is not False],
                            markings=extra.get("markings", []),
                            looks={"buildings": buildings, "plans": plans, "defaults": extra["defaults"],
-                                  "details": details} if rich else None)
+                                  "details": details} if rich else None, turf=turf)
     if a.levels_out:
         cg.save_levels(ground, Path(a.levels_out))
     for i, p in enumerate(paths if not photo else []):
@@ -659,6 +690,11 @@ def main() -> None:
     # photo mode: one collision mesh inside the pnw_ground model (fast); drawn mode: boxes (slow, self-contained)
     levels_sdf = ('<collision name="raised"><geometry><mesh><uri>model://pnw_ground/meshes/collision.obj</uri></mesh>'
                   f"</geometry>{cg.FRICTION}</collision>") if photo else cg.collision_sdf(ground, visuals=True)
+    drag = ""
+    if photo and turf and a.ground_look == "clear":
+        levels_sdf += "\n      " + cg.turf_sdf()
+        if turf["crr"] > 0 and not a.no_cart:     # rolling resistance on the same cells (cart_gazebo/plugins/terrain_drag.py)
+            drag = "\n    " + cg.turf_plugin_sdf(turf["crr"], turf["crr_per_mps"])
     detector = f"<dart><collision_detector>{a.collision_detector}</collision_detector></dart>" if a.collision_detector else ""
     sky = "<sky></sky>" if rich and a.lighting == "day" else ""      # a sky with clouds instead of one flat colour
     gps_lat0, gps_lon0 = osm["origin_latlon"]      # the campus frame origin: what the simulated GPS reports at (0, 0)
@@ -673,7 +709,7 @@ def main() -> None:
       <latitude_deg>{gps_lat0}</latitude_deg><longitude_deg>{gps_lon0}</longitude_deg><elevation>180</elevation><heading_deg>0</heading_deg></spherical_coordinates>
     <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
     <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
-    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>{sensors}
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>{sensors}{drag}
     <scene><ambient>{amb[0]} {amb[1]} {amb[2]} 1</ambient><background>{bg[0]} {bg[1]} {bg[2]} 1</background><shadows>true</shadows>{sky}</scene>
     <light type="directional" name="sun"><cast_shadows>true</cast_shadows><pose>0 0 50 0 0 0</pose>
       <diffuse>{sun[0]} {sun[1]} {sun[2]} 1</diffuse><specular>0.2 0.2 0.2 1</specular>

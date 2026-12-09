@@ -1,5 +1,39 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-09 (grass holds the cart back; the route drive follows its line) · Claude with Jih · feat/grass-the-cart-struggles-on
+Did: Jih, asked whether grass should be harder to drive on: "yes, but the main idea is that the cart stay on
+path, if it deviates then yes, it should struggle."
+(1) The lawn is its own collision surface: `tools/campus_ground.py` writes `meshes/turf.obj` from the painter's
+surface map, every 0.5 m cell that is lawn all over, away from curbs, ramps and buildings (320,462 m2, 21,830
+triangles), 1.5 cm above the walks (estimate). Collision only: cameras and LiDARs see what they saw.
+(2) Rolling resistance on it: `cart_gazebo/plugins/terrain_drag.py` (new), a Gazebo system written in Python,
+loaded by the generated world and found through `GZ_SIM_SYSTEM_PLUGIN_PATH` (environment hook). Every wheel
+over lawn is pushed back with (0.2 + 0.2 per m/s) x the weight it carries (`ground.turf`, both numbers chosen,
+not measured). `gen_campus.py --no-turf` builds the campus without it.
+(3) `tests/campus_grass_test.py` (new, in CI, about 4 minutes) and a rule in CLAUDE.md.
+(4) `tests/campus_route_drive.py` follows the route by pure pursuit now, as `route_follower.py` always did. It
+used to aim at the next waypoint: after the corner at the main walk's south end it rode 0.5 to 0.9 m beside
+the line along a 1.6 m sidewalk, wheels over the edge. With grass that pulled the cart off (6.8 m on lawn,
+the test failed). Path tracking only: no route, graph or cost changed.
+Evidence (simulation only): `docs/reports/2026-12-09-grass/`. At 2.26 N.m a wheel, 0.6 m/s commanded, 10 s:
+5.91 m on the walk, 2.92 m on the lawn (49 %); the cart gets onto the lawn and back onto the walk; along the
+walk's edge with the right wheels on grass it is pulled 2.8 m into the lawn. Without the lawn surface: 5.90 m
+on the lawn. Route drive: reaches Calumet Hall in 414.8 s (420.1 on 8 Dec), 306.7 m on pavement, 42.6 m on car
+surface, 0 m on lawn; furthest from its line 0.32 m (1.08 m on 8 Dec), on average 0.007 m (0.147 m). Curbs 6/6;
+ground-look and walk-lines checks pass; ROS smoke passes; covered-walkway test 4/4 (not required for this change;
+its first two cases ran with a leftover second perception stack from an aborted run beside the test's own).
+Found on the way (`experiments.json`):
+- A ground surface's friction and slip settings do nothing in this build (DART 6.19.5, gz-physics 7.5.0): lawn
+  mu 0.05 to 0.5 gave the same drive, every ground surface at mu 0.02 changed nothing on the walk. The wheels'
+  own mu counts. The campus ground's `mu 0.9` has never done anything, and a wet patch cannot be made that way.
+- Bumps of 2 to 2.5 cm and less grip did not slow the cart: speed-controlled wheels, nothing asked more of them.
+- With the simulator's default motor cap (4.59 N.m, flat) the cart does not slow on this lawn (5.89 m): it pulls
+  53 N, 2.6 N.m a wheel, above the 2.29 N.m the motors sustain. The real motor's torque falls with speed.
+Limits: every grass number is an estimate; nothing here says how the real cart drives on real grass. No grip
+loss on grass, no rough ground. The perception stack still does not see a path's edge.
+Next: the team on the motor curve in the simulator (BLOCKERS); pull the real cart with a scale on a walk and
+on a lawn; indoor links marked in the route graph; a 15 cm photo of the whole campus; furnishing.
+
 ## 2026-12-08 (Lawshe Hall's west front: the covered walk on brick piers opened) · Claude with Jih · feat/lawshe-west-covered-walk
 Did: follows the review of PR #37, which found the walk beside the west car park 29 m inside a solid wall.
 (1) `C.H. Lawshe Hall` in `worlds_src/pnw_hammond_building_details.yaml`: an open ground floor on the 4.2 m
