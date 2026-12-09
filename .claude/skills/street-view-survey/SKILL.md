@@ -10,6 +10,25 @@ Output: rows in `worlds_src/pnw_hammond_street_survey.yaml` (curbs and ramps) or
 `worlds_src/street_view/` (buildings: covered walkways, columns, courtyards, doors, fixed furniture; the brief
 used on 2026-12-03 is in `docs/reports/2026-12-03-campus-buildings/survey-brief.md`). Nothing else leaves the browser.
 
+## Start from above, then walk
+
+Street View on the campus paths is from July 2011 and in full leaf. The 2023 aerial photo (15 cm, CC0) is
+newer and gives positions; the 2018 lidar gives heights. So:
+
+1. `python tools/campus_tiles.py --out /tmp/tiles` puts the photo beside the painted ground, tile by tile along
+   the route, with the walkway graph, the route, the ramps and the model's curb line drawn on both. A walkway
+   line that is not on its walkway, an edge with teeth and a ramp in a lawn show at once.
+   `--at x,y --size 30,22 --px 30` is a close-up.
+2. `python tools/campus_edge_step.py x,y x,y --raised left|right` says how high the step across a line is by
+   the lidar: about 15 cm is a full curb, about 0 is flush. Nothing rebuilt after 2018 is in it (the bell tower
+   walk and its drive, the Calumet Hall site).
+3. `python tools/street_view_walk.py route --every 25` lists the stops of a walk with a panorama link each and
+   what the simulator has there (`model_says`); `--views views.json` gives the same stops to
+   `tools/campus_snapshot.py`, `--rows rows.yaml` writes empty survey rows; `where "<link>"` turns the link a
+   page ends up at into campus metres. The tool never contacts Google and saves no picture.
+4. Only then open Street View, for what the photo cannot tell: what a strip IS (a walk, a planting bed, a loading
+   apron), whether an edge is a curb, where a door is.
+
 ## Rule set A: what Google imagery may be used for
 
 1. **Look, don't take.** No screenshots, tiles, panoramas or 3D geometry are saved to disk, committed,
@@ -37,6 +56,11 @@ used on 2026-12-03 is in `docs/reports/2026-12-03-campus-buildings/survey-brief.
    on 2026-12-02 wrongly concluded it did not). In a background tab the panorama stays blank until a
    screenshot is taken: navigate, wait 2 s, a small throwaway screenshot, wait 4 to 7 s, the real screenshot.
    `fov=30` zooms in for counting. More than two or three tabs at once made the browser on the Mac drop out.
+   The same in the desktop app's built-in browser (8 Dec 2026, when Brave was not connected): open the first
+   stop with `preview_start`, then `navigate` in that one tab; wait 3 s, a screenshot at scale 0.15, wait 7 s,
+   the real screenshot at scale 0.6. Without the small screenshot every panorama after the first stays blurred.
+   The capture month is on the page: `document.body.innerText.match(/(Jan|...|Dec)[a-z]* 20\d\d/)`; where the
+   camera stood is the `@lat,lon` of `location.href` (`street_view_walk.py where`).
 4. Street View only exists where a camera went. If the URL lands on the map instead of a panorama, or the
    panorama is more than ~25 m from the target, record `coverage: none` for that target and move on. Do not
    substitute a guess.

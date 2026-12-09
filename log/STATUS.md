@@ -1,6 +1,6 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-08 (campus looks: building fronts, tree crowns, sky) by Claude, with Jih._
+_Rewritten to be true right now. Last update: 2026-12-08 (tools for walking the campus) by Claude, with Jih._
 
 ## Per deliverable
 

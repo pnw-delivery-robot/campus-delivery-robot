@@ -18,6 +18,7 @@ deliverables:
   agent_skills: working
   robustness_dr: working   # simulation only
 known_issues:
+  - route_line_runs_along_the_west_edge_of_the_main_walk_for_180_m   # found 8 Dec with tools/campus_tiles.py; fix in its own pull request
   - people_in_the_simulator_are_cylinders_no_camera_detector_can_be_tested_on_them
   - building_fronts_are_generic_12_of_17_buildings_not_looked_at
   - position_estimate_unfinished_on_a_local_branch_feat_localization

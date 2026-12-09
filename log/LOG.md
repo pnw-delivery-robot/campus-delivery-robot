@@ -1,5 +1,26 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-08 (tools for walking the campus: Street View stops, photo-against-paint tiles, curb or flush by lidar) · Claude with Jih · feat/street-view-walk
+Did: Jih: "keep going around campus and fixing issues like pathing ... walkable human path, curb and like. car
+stuff. merge per feature ... lowkey add an mcp / skill for it." PR #32 (campus looks) merged on that word.
+Three small tools and the `street-view-survey` skill updated; no MCP server (it could only fetch Google's
+pictures through an API whose terms rule our use out; the browser is the right tool for looking).
+(1) `tools/street_view_walk.py`: stops along the route or any line with a panorama link each and what the
+simulator has there (level, ramps and curbs ahead, left and right); the same stops as views for
+`campus_snapshot.py`; empty survey rows; a panorama link back to campus metres. Contacts nothing, saves nothing.
+(2) `tools/campus_tiles.py`: the 2023 aerial photo beside the painted ground, tile by tile along the route,
+with the walkway graph, the route, the ramps and the model's curb line on both.
+(3) `tools/campus_edge_step.py`: the step across any line from the 2018 lidar ground points.
+(4) The skill: start from above, then walk; and how to get sharp panoramas in the desktop app's built-in
+browser (a small throwaway screenshot before the real one; found in the skill's own Chrome notes).
+Evidence: the tools run on the built campus; no simulator result. First things they showed (fixes follow in
+their own pull requests): the route's line runs along the WEST EDGE of the main walk south of the bell tower
+for about 180 m (walk x -70.2 to -66.6, line at -70.1) and 0.9 m north of the concrete on its first stretch;
+by the lidar the drive north of Calumet Hall has a full curb on its north side (median 15 cm, 5 places) and
+the car park beside the main walk is flush with the lawn (1 to 3 cm), where the model has a curb.
+Limits: the lidar is from 2018 and knows nothing rebuilt since; Street View on the paths is from July 2011.
+Next: fit the walkway lines to the photo; straighten the car-park edge.
+
 ## 2026-12-08 (campus looks: brick and concrete fronts, shaped tree crowns, a sky; Blosm and Google's 3D city tried or ruled out) · Claude with Jih · feat/campus-looks
 Did: Jih asked what else would raise the quality of the Gazebo campus and whether Blender assets could be added
 (a friend rebuilds Boston in Blender from Google Maps), then: "lets add, Blosm, add more stuff to improve

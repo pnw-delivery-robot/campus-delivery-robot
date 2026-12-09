@@ -20,7 +20,9 @@ ground model from them. Sources and their licences: `docs/campus-sources.md`. Ke
 
 ## Workflow
 
-1. Find the gap (compare `docs/img/pnw_hammond_map.png` with the aerial and with PNW's map).
+1. Find the gap: `python tools/campus_tiles.py --out /tmp/tiles` (the 2023 photo beside the painted ground along
+   the route, with the graph, the route, the ramps and the curb line on both), or compare
+   `docs/img/pnw_hammond_map.png` with the aerial and with PNW's map. Curb or flush: `tools/campus_edge_step.py`.
 2. Measure: crop the aerial with a grid in campus metres (see how the log entries did it: pixel → local via
    `worlds_src/indiana/meta.json`; x = (lon − lon0)·cos(lat0)·111320, y = (lat − lat0)·110574).
 3. Edit `worlds_src/pnw_hammond_extra.yaml` (buildings, building_info, extra_paths, site_patches, ground, endpoints).
