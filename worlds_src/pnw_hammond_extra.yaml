@@ -10,6 +10,7 @@ buildings:
   # as references. Accuracy about +/- 5 m. Area check: ~1,340 m2 x 3 floors ~ 42,000 sq ft (PNW: 3 floors,
   # 42,000 sq ft, NE corner of 173rd St and Woodmar Ave, just south of Lawshe Hall).
   - name: Calumet Hall
+    facade: brick_red     # estimated: follows the wall colour already in this entry; not looked at
     levels: 3
     storey_height_m: 3.4
     approximate: true
@@ -23,6 +24,7 @@ buildings:
   # an aerial photo, lidar points do not). Gyte is a ring round a courtyard with an open ground floor under its
   # south wing: worlds_src/pnw_hammond_building_details.yaml.
   - name: Millard E. Gyte Science Building
+    facade: brick_red     # estimated: follows the wall colour already in this entry; not looked at
     levels: 2
     level_source: "seen: two storeys on the south and north sides (Street View Jul 2011, worlds_src/street_view/gyte.yaml)"
     color: [0.62, 0.36, 0.28]
@@ -30,6 +32,7 @@ buildings:
     pts: [[-129, 75.5], [-83, 75.5], [-83, 77.5], [-22, 77.5], [-22, 122.5], [-76, 122.5], [-76, 125], [-129, 125],
           [-129, 75.5]]
   - name: Gyte Annex
+    facade: brick_red     # estimated: follows the wall colour already in this entry; not looked at
     levels: 1
     level_source: "seen: one tall storey over a half-sunk basement (Street View Jul 2011); lidar roof 5.3 m"
     color: [0.62, 0.36, 0.28]
@@ -37,19 +40,27 @@ buildings:
 
 # Floors and looks of OSM buildings. source: stated = published fact; estimated = published floor area /
 # OSM footprint (rounded); default = nothing found yet.
+# `facade`: the kind of front a building gets (tools/campus_looks.py; the pictures are in worlds_src/assets/facades,
+# baked by tools/blender/make_facades.py): brick_brown, brick_red, concrete_cream, concrete_grey, panel_silver,
+# garage_brick. The KIND is what was seen or stated; the window rhythm, bay width and storey heights are generic.
+# A building without one gets concrete_grey: not seen, so it stays as plain as it was (grey, ribbon windows).
 building_info:
   # pts replaces the OpenStreetMap outline, which lies 2 to 3.5 m north and west of the roof the 2018 lidar
   # measured (returns more than 6 m above the ground, 0.5 m cells, about +/- 0.5 m). The east wing (x 40 to 55)
   # is lower (8.7 to 11.6 m) and a centre block higher (17.6 m); the model uses one height.
   Student Union and Library: {levels: 3, source: "seen: open ground floor plus two upper floors on the north side (Street View Jul 2011); 155,000 sq ft / 5,300 m2 footprint = 2.7",
     color: [0.74, 0.72, 0.68],
+    facade: brick_brown,
+    facade_source: "seen: dark brown brick with a lighter band at the roof edge; a grey ribbed stair block at the west end; glazing between brick piers on the north side (Street View Jul 2011, from the service drive looking east and from the north-west, looked at 8 Dec 2026). The colour above is what the block had before and is used with --plain-looks",
     pts: [[-49.5, -31], [55, -31], [55, 9], [40, 9], [40, 18.7], [-49.5, 18.7], [-49.5, -31]]}
-  Nils K. Nelson Bioscience Innovation Building: {levels: 3, extra_height_m: 4, color: [0.78, 0.8, 0.82],
+  Nils K. Nelson Bioscience Innovation Building: {levels: 3, extra_height_m: 4, color: [0.78, 0.8, 0.82], facade: panel_silver,
     source: "stated: 3 storeys + mechanical penthouse, silver aluminium composite panels (Structurepoint, Design & Build with Metal)"}
   Classroom Office Building: {levels: 3, source: "stated: three-story, 100,000 sq ft (Purdue News 1998)"}
-  Edward D. Anderson Building: {levels: 3, color: [0.6, 0.35, 0.27], source: "stated: three-story brick structure (Wikipedia)"}
+  Edward D. Anderson Building: {levels: 3, color: [0.6, 0.35, 0.27], facade: brick_red, source: "stated: three-story brick structure (Wikipedia)"}
+  169th St. Parking Garage: {facade: garage_brick, facade_source: "seen: open decks between brick piers (Street View, worlds_src/pnw_hammond_building_details.yaml seen_not_built_elsewhere)"}
   Donald S. Powers Computer Education Building: {levels: 2, source: "stated: two-story (Purdue News 1988)"}
-  C.H. Lawshe Hall: {levels: 3, source: "estimated: 54,000 sq ft / 2,040 m2 footprint = 2.5"}
+  C.H. Lawshe Hall: {levels: 3, source: "estimated: 54,000 sq ft / 2,040 m2 footprint = 2.5", facade: concrete_cream,
+    facade_source: "seen: cream concrete, the two upper floors with ribbon windows under a deep ledge, a dark brick ground floor set back under them (Street View Jul 2011, from Peregrine Path looking west-south-west, looked at 8 Dec 2026)"}
   Andrey A. Potter Laboratory Building: {levels: 3, source: "estimated: 30,000 sq ft / 1,060 m2 footprint = 2.6"}
 
 # Walkways OSM doesn't have (yet). Each is a polyline; ends within 3 m of an existing walkway join it.

@@ -15,6 +15,8 @@ set(CAMPUS_VARIANTS
   "pnw_hammond_dusk cart dusk"
   "pnw_hammond_night cart night")
 set(CAMPUS_OUTPUTS "")
+# building fronts and tree crowns (looks only): pictures and shapes made with Blender, committed
+file(GLOB CAMPUS_ASSETS ${REPO_ROOT}/worlds_src/assets/facades/* ${REPO_ROOT}/worlds_src/assets/trees/*)
 set(CAMPUS_DATA ${CMAKE_CURRENT_BINARY_DIR}/campus)
 foreach(v ${CAMPUS_VARIANTS})
   separate_arguments(parts UNIX_COMMAND "${v}")
@@ -32,6 +34,7 @@ foreach(v ${CAMPUS_VARIANTS})
     DEPENDS ${REPO_ROOT}/tools/gen_campus.py ${REPO_ROOT}/tools/campus_ground.py
             ${REPO_ROOT}/tools/campus_buildings.py ${REPO_ROOT}/tools/campus_furniture.py
             ${REPO_ROOT}/tools/campus_paint.py ${REPO_ROOT}/tools/campus_roads.py
+            ${REPO_ROOT}/tools/campus_looks.py ${CAMPUS_ASSETS}
             ${REPO_ROOT}/worlds_src/indiana/car_outline_2023_route.json
             ${REPO_ROOT}/worlds_src/pnw_hammond_building_details.yaml
             ${REPO_ROOT}/worlds_src/pnw_hammond_osm.json ${REPO_ROOT}/worlds_src/pnw_hammond_trees.json

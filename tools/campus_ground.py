@@ -546,8 +546,9 @@ def write_collision_mesh(g: Ground, path: Path, solid_trees=(), max_edge=40.0):
     return len(o.f)
 
 
-def write_ground_meshes(g: Ground, trees, out_dir: Path, photos):
-    """photos: [(obj name, (x0, x1, y0, y1) of the picture in metres, clip?)]."""
+def write_ground_meshes(g: Ground, trees, out_dir: Path, photos, blob_crowns=True):
+    """photos: [(obj name, (x0, x1, y0, y1) of the picture in metres, clip?)]. blob_crowns False: the crowns
+    come from tools/campus_looks.py instead (the trunks, which the LiDAR meets, are written here either way)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     polys = _surface_polys(g)
     for name, (px0, px1, py0, py1), clip in photos:
@@ -590,7 +591,10 @@ def write_ground_meshes(g: Ground, trees, out_dir: Path, photos):
                 lm = (la + lb) / 2
                 crowns.tri(quad, [(0, 0)] * 4, (math.cos(lm) * (ca + cb) / 2, math.cos(lm) * (sa + sb) / 2, math.sin(lm)))
     trunks.write(out_dir / "trunks.obj", "GENERATED: tree trunks (positions and heights from lidar, thickness estimated)")
-    crowns.write(out_dir / "crowns.obj", "GENERATED: tree crowns (height and width from lidar)")
+    if blob_crowns:
+        crowns.write(out_dir / "crowns.obj", "GENERATED: tree crowns (height and width from lidar)")
+    else:
+        (out_dir / "crowns.obj").unlink(missing_ok=True)
 
 
 def load_trees(extra, walk_lines, buildings, g: Ground, inside):

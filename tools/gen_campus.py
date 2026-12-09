@@ -43,6 +43,7 @@ import campus_ground as cg  # noqa: E402
 import campus_furniture  # noqa: E402
 import campus_buildings as cb  # noqa: E402
 import campus_paint  # noqa: E402
+import campus_looks  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "worlds_src"
@@ -100,9 +101,13 @@ def building_height(b, defaults):
     return b.get("height") or levels * b.get("storey_height_m", defaults["storey_height_m"]) + b.get("extra_height_m", 0)
 
 
-def building_model(i, b, defaults, plan=None):
+def building_model(i, b, defaults, plan=None, fronts=False):
     """One solid block of the footprint, or, with a `plan` from campus_buildings, slabs with the open ground
-    floor, courtyards and columns that worlds_src/pnw_hammond_building_details.yaml describes."""
+    floor, courtyards and columns that worlds_src/pnw_hammond_building_details.yaml describes.
+    fronts: the walls get textured panels from tools/campus_looks.py, so no dark bands here, and the block
+    behind the panels takes the colour of its kind of wall."""
+    if fronts:
+        b = dict(b, windows="none", color=campus_looks.WALL_COLOUR[campus_looks.facade_of(b)])
     levels = b.get("levels") or defaults["default_levels"]
     h = building_height(b, defaults)
     pts = b["pts"][:-1] if b["pts"][0] == b["pts"][-1] else b["pts"]
@@ -124,11 +129,13 @@ def building_model(i, b, defaults, plan=None):
 
 
 def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roofs=(), walks=(), campus=(), paved=(),
-                       open_sky=(), campus_paths=(), patches=(), markings=()):
+                       open_sky=(), campus_paths=(), patches=(), markings=(), looks=None):
     """The 2023 IndianaMap aerial photo (CC0) draped over the two ground levels and the curb ramps, the curb
     faces, the warning strips on the ramps and the trees. Visual only; collisions are in the world file.
     look "clear": the photo repainted so that grass, walkways and car surfaces can be told apart
-    (tools/campus_paint.py); "photo": the photo as it is."""
+    (tools/campus_paint.py); "photo": the photo as it is.
+    looks: None for flat walls and eight-sided tree crowns, or what tools/campus_looks.py needs to add building
+    fronts and shaped crowns to this model: {buildings, plans, defaults, details}."""
     meta = json.loads((SRC / "indiana" / "meta.json").read_text())
     lat0, lon0 = meta["lat0"], meta["lon0"]
     kx, ky = math.cos(math.radians(lat0)) * 111320, 110574
@@ -154,7 +161,16 @@ def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roof
             shutil.copyfile(SRC / "indiana" / meta["route_img"]["file"], tex / "route.jpg")
         photos.append(("route.obj", extent(meta["route_img"]["ext"]), True))
         hi = textured("route_strip", "route.obj", "route.jpg", 0.006)
-    cg.write_ground_meshes(ground, trees, out / "pnw_ground" / "meshes", photos)
+    cg.write_ground_meshes(ground, trees, out / "pnw_ground" / "meshes", photos, blob_crowns=looks is None)
+    if looks is None:
+        crowns_sdf = plain("crowns", "crowns.obj", "0.24 0.36 0.19", 0.0)
+        for old in (out / "pnw_ground" / "meshes").glob("facade_*.obj"):
+            old.unlink()
+    else:
+        route_box = extent(meta["route_img"]["ext"]) if "route_img" in meta else extent(meta["img"]["ext"])
+        crowns_sdf = campus_looks.write_crowns(out / "pnw_ground" / "meshes", trees, ground, route_box)
+        crowns_sdf += "\n  " + campus_looks.write_facades(out / "pnw_ground", looks["buildings"], looks["plans"],
+                                                          looks["defaults"], ground.curb, looks["details"])
     cg.write_collision_mesh(ground, out / "pnw_ground" / "meshes" / "collision.obj", solid_trees)
     (out / "pnw_ground" / "model.config").write_text(
         '<?xml version="1.0"?><model><name>pnw_ground</name><version>2.0</version><sdf version="1.11">model.sdf</sdf>'
@@ -168,7 +184,7 @@ def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roof
   {plain("curb_faces", "curbs.obj", "0.74 0.73 0.70", 0.0)}
   {plain("warning_strips", "warning_strips.obj", "0.55 0.2 0.16", 0.0)}
   {plain("trunks", "trunks.obj", "0.33 0.26 0.2", 0.0)}
-  {plain("crowns", "crowns.obj", "0.24 0.36 0.19", 0.0)}
+  {crowns_sdf}
 </link></model></sdf>
 """)
 
@@ -176,7 +192,7 @@ def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roof
 def textured(name, mesh, image, z):
     return f"""<visual name="{name}"><pose>0 0 {z} 0 0 0</pose>
     <geometry><mesh><uri>meshes/{mesh}</uri></mesh></geometry>
-    <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+    <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0.02 0.02 0.02 1</specular>
       <pbr><metal><albedo_map>materials/textures/{image}</albedo_map><roughness>0.95</roughness><metalness>0</metalness></metal></pbr>
     </material></visual>"""
 
@@ -420,6 +436,9 @@ def main() -> None:
     ap.add_argument("--collision-detector", choices=["fcl", "bullet", "ode", "dart"], default=None,
                     help="DART collision detector for this world (default: whatever gz-physics picks, fcl)")
     ap.add_argument("--details", default=str(cb.DETAILS), help="building details file")
+    ap.add_argument("--plain-looks", action="store_true",
+                    help="flat walls with dark bands, eight-sided tree crowns and no sky: the look before 8 Dec 2026 "
+                         "(tools/campus_looks.py; collisions, heights and trunks are the same either way)")
     ap.add_argument("--no-details", action="store_true",
                     help="every building as one solid block and no placed furniture (the campus before "
                          "worlds_src/pnw_hammond_building_details.yaml)")
@@ -538,6 +557,7 @@ def main() -> None:
     walk_lines = [(kind(p), WALK_WIDTH.get(kind(p), 2.0), [nodes[n] for n in p["n"]])
                   for p in paths if kind(p) in GRAPH_KINDS]
     ground = cg.build(extra, walk_lines, buildings)
+    rich = photo and not a.plain_looks           # building fronts, shaped tree crowns, a sky (looks only)
     details = {"buildings": {}, "furniture": [], "structures": []} if a.no_details else cb.load(Path(a.details))
     unknown = set(details["buildings"]) - {b.get("name") for b in buildings}
     assert not unknown, f"building details for buildings that do not exist: {sorted(unknown)}"
@@ -561,7 +581,9 @@ def main() -> None:
                            open_sky=yards, campus_paths=[pts for k, w, pts in walk_lines if k != "sidewalk"],
                            patches=[(sp.get("material", "grass"), sp["pts"]) for sp in extra.get("site_patches", [])
                                     if sp.get("picture") is not False],
-                           markings=extra.get("markings", []))
+                           markings=extra.get("markings", []),
+                           looks={"buildings": buildings, "plans": plans, "defaults": extra["defaults"],
+                                  "details": details} if rich else None)
     if a.levels_out:
         cg.save_levels(ground, Path(a.levels_out))
     for i, p in enumerate(paths if not photo else []):
@@ -609,7 +631,8 @@ def main() -> None:
             yaw = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
             ped_starts.append([round(p0[0], 2), round(p0[1], 2)])
             peds += pedestrian_model(i, p0[0], p0[1], yaw, prng, ground.height(p0[0], p0[1]))
-    bmodels = "".join(building_model(i, b, extra["defaults"], plans.get(b.get("name"))) for i, b in enumerate(buildings))
+    bmodels = "".join(building_model(i, b, extra["defaults"], plans.get(b.get("name")), fronts=rich)
+                      for i, b in enumerate(buildings))
     structs_sdf, struct_things, wall_lines = cb.structures_sdf(details["structures"], ground.height)
     CLUTTER_LOG.extend(struct_things)
     # spawn 3 m along the route (the SULB node touches the building wall), facing along it
@@ -632,6 +655,7 @@ def main() -> None:
     levels_sdf = ('<collision name="raised"><geometry><mesh><uri>model://pnw_ground/meshes/collision.obj</uri></mesh>'
                   f"</geometry>{cg.FRICTION}</collision>") if photo else cg.collision_sdf(ground, visuals=True)
     detector = f"<dart><collision_detector>{a.collision_detector}</collision_detector></dart>" if a.collision_detector else ""
+    sky = "<sky></sky>" if rich and a.lighting == "day" else ""      # a sky with clouds instead of one flat colour
     gps_lat0, gps_lon0 = osm["origin_latlon"]      # the campus frame origin: what the simulated GPS reports at (0, 0)
     world = f"""<?xml version="1.0"?>
 <!-- GENERATED by tools/gen_campus.py (lighting={a.lighting}, clutter={a.clutter}, seed={a.seed}). Do not edit.
@@ -645,7 +669,7 @@ def main() -> None:
     <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
     <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
     <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>{sensors}
-    <scene><ambient>{amb[0]} {amb[1]} {amb[2]} 1</ambient><background>{bg[0]} {bg[1]} {bg[2]} 1</background><shadows>true</shadows></scene>
+    <scene><ambient>{amb[0]} {amb[1]} {amb[2]} 1</ambient><background>{bg[0]} {bg[1]} {bg[2]} 1</background><shadows>true</shadows>{sky}</scene>
     <light type="directional" name="sun"><cast_shadows>true</cast_shadows><pose>0 0 50 0 0 0</pose>
       <diffuse>{sun[0]} {sun[1]} {sun[2]} 1</diffuse><specular>0.2 0.2 0.2 1</specular>
       <direction>{sdir[0]} {sdir[1]} {sdir[2]}</direction></light>
