@@ -6,7 +6,7 @@ Simulation playground and design source for a bare-bones delivery cart at Purdue
 the build123d CAD, the Gazebo model and the test worlds are all generated from it.
 
 > **9 Dec 2026: the Gazebo simulator is frozen (decision D-018).** The simulator is moving to Unity 6 with
-> ML-Agents. The Gazebo files stay in the repo as they were on that day (tag `gazebo-frozen-2026-12-09`) and
+> ML-Agents. The Gazebo files stay in the repo as they were on that day (branch `frozen/gazebo-2026-12-09`) and
 > nobody keeps them passing. `worlds_src/`, the campus generator, `params/cart.yaml` and the CAD stay in
 > use: the Unity campus and cart are built from them.
 

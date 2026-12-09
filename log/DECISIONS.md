@@ -239,7 +239,7 @@ Not confirmed by the owners: each team's lines in plan v4, the team sheet's OAK-
 ## D-018 · 2026-12-09 · The Gazebo simulator is frozen; the simulator moves to Unity (Jih)
 Jih, after the professor asked for Unity: "park all 3 gazebos. lets stop it there and kill that part of the
 project so that we dont have to worry about gazebo."
-(1) **Frozen as of `main` at `0449e7f`** (tag `gazebo-frozen-2026-12-09`): the Gazebo world files, `cart_gazebo/`,
+(1) **Frozen as of `main` at `0449e7f`** (branch `frozen/gazebo-2026-12-09`): the Gazebo world files, `cart_gazebo/`,
 the ROS 2 launch and bridge, the simulator tests in `tests/` and the `sim-run`, `add-world`, `cad-to-sim` and
 `gazebo` skills. Nobody is asked to keep them passing. CI runs the simulator job only when a pull request
 touches those files.

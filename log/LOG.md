@@ -4,7 +4,7 @@
 Did: no simulator code. The professor asked for the simulator in Unity with ML-Agents, on the model of his
 IndustryNav benchmark. Jih: "park all 3 gazebos ... kill that part of the project so that we dont have to
 worry about gazebo." Decision D-018.
-(1) Frozen: the Gazebo simulator as it stands on `main` at `0449e7f` (tag `gazebo-frozen-2026-12-09`).
+(1) Frozen: the Gazebo simulator as it stands on `main` at `0449e7f` (branch `frozen/gazebo-2026-12-09`).
 (2) Parked, not merged: `feat/furnish-the-main-walk-by-rule` (`459dafc`; its fifth covered-walkway drive, past
 the new lamp post and stall signs, has never run), `feat/campus-photo-15cm` (`a6c50a0`), `feat/localization`
 (`95a85ea`).
