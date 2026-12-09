@@ -1,5 +1,26 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-09 (indoor links out of the planner) · Claude with Jih · feat/indoor-links-out-of-the-planner
+Did: Jih, asked whether the cart ever goes indoors: "no". The 8 Dec review had found about 280 m of route-graph
+line through buildings the simulator has as solid blocks: OpenStreetMap's Peregrine Path north of the Student
+Union, PNW's indoor way.
+(1) `tools/gen_campus.py` marks a link `indoor: true` (with `indoor_m`) when 3 m or more of its line is more
+than 1.5 m inside a building outline and not under an open ground floor or in a courtyard. Its planner leaves
+such links out. Six links, 309.4 m, edge ids 333 to 346 without 335 and 336.
+(2) For Andre: no id changed and no line moved (945 features, same geometry, only those 12 edges' metadata
+grew). `python tools/campus_surface.py indoor` prints the ids as `closed_edges` for the route server.
+(3) `tests/campus_walk_lines_check.py` fails when a route uses an indoor link or when more than 25 m of line
+is inside solid buildings on unmarked links (20.5 m today: wall clips and one doorway). The map draws indoor
+links dashed purple.
+Evidence: `docs/reports/2026-12-09-indoor-links/`. Walk-lines and buildings checks pass. The SULB to Calumet
+Hall route file is byte for byte the same, so no simulator run was made.
+Limits: nobody checked on site which doors the indoor way uses or whether a stretch is an open breezeway. The
+first link's 38 m outdoors between Gyte and Powers are closed with it, being one link. One graph node (the
+path's north end inside Anderson) can no longer be reached. Five junctions 1.5 to 2.5 m inside an outline are
+entrances where outdoor walks meet; they stay open and are among the 20.5 m.
+Next: rule-based furnishing checked against several sources (Jih, 9 Dec: "use multiple data as reference");
+people who walk the paths; a 15 cm photo of the whole campus.
+
 ## 2026-12-09 (grass holds the cart back; the route drive follows its line) · Claude with Jih · feat/grass-the-cart-struggles-on
 Did: Jih, asked whether grass should be harder to drive on: "yes, but the main idea is that the cart stay on
 path, if it deviates then yes, it should struggle."

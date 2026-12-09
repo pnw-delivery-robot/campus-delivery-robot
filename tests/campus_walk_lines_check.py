@@ -27,6 +27,7 @@ import campus_walk_fit as wf  # noqa: E402
 
 ROUTE_OFF, OTHER_OFF = 0.3, 0.5      # m: how far a line may lie from the middle of its concrete (measured to +/- 0.2 m)
 LAWN_UNDER_LINES_M = 5.0             # metres of walkway line on the route picture whose own middle may be painted lawn
+INSIDE_UNMARKED_M = 25.0      # metres of line inside solid buildings on links that are not marked indoor (20.5 m on 9 Dec: wall clips, one doorway)
 MIN_MEASURED_ROUTE = 0.75            # share of the route's raised length that the photo must be able to measure
 
 
@@ -77,13 +78,24 @@ def main() -> int:
         "whole_campus_m": sum(r["lawn_m"] for r in lines),
         "longest": [{k: r[k] for k in ("from", "to", "lawn_m", "length_m")} for r in lines[:5] if r["lawn_m"] >= 3]}
     indoors = sorted((r for r in lines if r["inside_a_building_m"] >= 3), key=lambda r: -r["inside_a_building_m"])
+    marked = campus_surface.indoor_links(share)
+    unmarked_m = sum(r["inside_a_building_m"] for r in lines if not r["indoor_link"])
+    route = json.loads((share / "campus/route_sulb_calumet.json").read_text())
+    on_route = sorted(set(route.get("edge_ids", [])) & set(marked["closed_edges"]))
     out["lines_inside_buildings"] = {
         "whole_campus_m": sum(r["inside_a_building_m"] for r in lines), "stretches": len(indoors),
-        "meaning": "walkway lines that cross a building the simulator has as a solid block: an indoor way, or a "
-                   "covered walk the model has not opened. Listed, not failed: see log/BLOCKERS.md",
-        "longest": [{k: r[k] for k in ("from", "to", "inside_a_building_m", "length_m", "name")} for r in indoors[:12]]}
+        "on_links_marked_indoor_m": sum(r["inside_a_building_m"] for r in lines if r["indoor_link"]),
+        "on_other_links_m": unmarked_m, "allowed_on_other_links_m": INSIDE_UNMARKED_M,
+        "indoor_links": {k: marked[k] for k in ("links", "length_m", "closed_edges")},
+        "indoor_links_on_the_route": on_route,
+        "pass": unmarked_m <= INSIDE_UNMARKED_M and not on_route,
+        "meaning": "walkway lines that cross a building the simulator has as a solid block. Links well inside one "
+                   "are marked `indoor` in the route graph and no route is planned over them (the cart never goes "
+                   "indoors). What is left on other links is a walk clipping a wall or ending in a doorway",
+        "longest": [{k: r[k] for k in ("from", "to", "inside_a_building_m", "length_m", "name", "indoor_link")} for r in indoors[:12]]}
     out["all_pass"] = (not bad and out["committed_graph_is_the_built_one"]
-                       and out["route_walks_measured_share"] >= MIN_MEASURED_ROUTE and out["lines_over_lawn"]["pass"])
+                       and out["route_walks_measured_share"] >= MIN_MEASURED_ROUTE and out["lines_over_lawn"]["pass"]
+                       and out["lines_inside_buildings"]["pass"])
     text = json.dumps(out, indent=1)
     print(text)
     if a.out:

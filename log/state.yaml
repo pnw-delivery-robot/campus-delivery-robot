@@ -18,7 +18,7 @@ deliverables:
   agent_skills: working
   robustness_dr: working   # simulation only
 known_issues:
-  - 280_m_of_walkway_links_run_through_solid_buildings_peregrine_path_indoors_north_of_the_student_union   # tools/campus_surface.py lines
+  - 20_m_of_walkway_line_clips_building_walls_or_ends_in_a_doorway_not_fixed   # tools/campus_surface.py lines; indoor links are marked and left out since 9 Dec
   - grass_numbers_are_chosen_not_measured_rolling_resistance_0p2_plus_0p2_per_mps_lip_1p5_cm   # docs/reports/2026-12-09-grass/
   - ground_friction_has_no_effect_in_this_simulator_build_only_the_wheels_friction_counts   # DART 6.19.5, gz-physics 7.5.0
   - simulated_motors_have_a_flat_torque_cap_with_the_default_cap_the_cart_does_not_slow_on_grass   # BLOCKERS

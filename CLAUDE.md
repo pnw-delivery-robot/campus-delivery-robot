@@ -72,7 +72,8 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   --yaml --look <dir>` says where a line should be; look at its pictures before writing a correction. Then the
   curb test and the route drive: a moved line moves its curb ramps and the route. The route drive fails when
   more than 2 m of it is on lawn (`metres_driven_on`); `python tools/campus_surface.py lines` lists lines over
-  lawn or through a solid building.
+  lawn or through a solid building. Links well inside a building are marked `indoor` by the generator and no
+  route is planned over them: the cart never goes indoors (`python tools/campus_surface.py indoor`).
 - After any change to building details (`worlds_src/pnw_hammond_building_details.yaml`,
   `tools/campus_buildings.py`), run `python tests/campus_buildings_check.py` (no simulator), then
   `python tests/campus_covered_walkway_test.py` (about 30 minutes): the cart must drive under a roof and beside

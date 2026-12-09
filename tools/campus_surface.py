@@ -6,10 +6,10 @@
     python tools/campus_surface.py trace route_trace.json       # metres a recorded drive spent on each surface
     python tools/campus_surface.py lines                        # walkway lines that run over lawn, longest first
     python tools/campus_surface.py lines --look /tmp/lawn       # ... with a picture of each
+    python tools/campus_surface.py indoor                       # links through buildings: the ids to close in the route server
 
-The simulator's ground has two heights: car surfaces, and everything else. A walk and the lawn beside it are
-the same height and the same collision mesh, so nothing in the physics tells them apart. The painted ground
-picture does (tools/campus_paint.py), and since 8 Dec it also writes what each pixel is: lawn, pavement, car
+The simulator's ground has two heights: car surfaces, and everything else. The painted ground picture
+(tools/campus_paint.py) also writes what each pixel is: lawn, pavement, car
 surface, or paving at road level (`*_surface.png` beside the picture). This reads that map: 7.5 cm along the
 route (x -150 to -30, y -335 to 35), 25 cm elsewhere.
 
@@ -144,13 +144,32 @@ def lines_over_lawn(share: Path, surface: Surface, reach: float = 0.6) -> list:
                     rows.append({"from": [round(v, 1) for v in a], "to": [round(v, 1) for v in b], "length_m": round(L, 1),
                                  "lawn_m": lawn, "longest_run_m": max(runs, default=0.0), "inside_a_building_m": indoors,
                                  "sharp_photo": surface.sharp((a[0] + b[0]) / 2, (a[1] + b[1]) / 2),
+                                 "indoor_link": bool(f["properties"]["metadata"].get("indoor")),
                                  "name": f["properties"]["metadata"].get("name")})
     return sorted(rows, key=lambda r: -r["lawn_m"])
 
 
+def indoor_links(share: Path) -> dict:
+    """The links of the route graph marked `indoor` (tools/gen_campus.py): through a building, never driven.
+    `closed_edges` is ready for nav2_msgs/srv/DynamicEdges (both directions of every link)."""
+    graph = json.loads((share / "campus/pnw_hammond.geojson").read_text())
+    ind = [f for f in graph["features"] if f["geometry"]["type"] == "MultiLineString"
+           and f["properties"]["metadata"].get("indoor")]
+    one_way = [f for f in ind if f["properties"]["startid"] < f["properties"]["endid"]]
+    return {"closed_edges": sorted(f["properties"]["id"] for f in ind), "links": len(one_way),
+            "length_m": round(sum(f["properties"]["metadata"]["length_m"] for f in one_way), 1),
+            "well_inside_m": round(sum(f["properties"]["metadata"]["indoor_m"] for f in one_way), 1),
+            "list": [{"edges": sorted(g["properties"]["id"] for g in ind
+                                      if {g["properties"]["startid"], g["properties"]["endid"]}
+                                      == {f["properties"]["startid"], f["properties"]["endid"]}),
+                      "name": f["properties"]["metadata"].get("name"), "length_m": f["properties"]["metadata"]["length_m"],
+                      "well_inside_m": f["properties"]["metadata"]["indoor_m"],
+                      "from": f["geometry"]["coordinates"][0][0], "to": f["geometry"]["coordinates"][0][-1]} for f in one_way]}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=["at", "trace", "lines"])
+    ap.add_argument("what", choices=["at", "trace", "lines", "indoor"])
     ap.add_argument("arg", nargs="?", help="x,y for `at`; a trace JSON of tests/campus_route_drive.py for `trace`")
     ap.add_argument("--share", default=None)
     ap.add_argument("--min", type=float, default=3.0, help="lines: list stretches with at least this many metres on lawn")
@@ -158,6 +177,12 @@ def main():
     ap.add_argument("--json", default=None)
     a = ap.parse_args(_protect(sys.argv[1:]))
     share = find_share(a.share)
+    if a.what == "indoor":
+        res = indoor_links(share)
+        print(json.dumps(res, indent=1))
+        if a.json:
+            Path(a.json).write_text(json.dumps(res, indent=1))
+        return 0
     s = Surface(share)
     if a.what == "at":
         x, y = _xy(a.arg)
@@ -178,7 +203,8 @@ def main():
         print(f"Inside a building (a solid block in the simulator, an indoor way in reality): "
               f"{sum(r['inside_a_building_m'] for r in rows):.0f} m on {len(inside)} stretches of {a.min:.0f} m or more:")
         for r in inside:
-            print(f"  indoors {r['inside_a_building_m']:5.1f} m of {r['length_m']:5.1f}  {r['from']} -> {r['to']}  {r['name'] or ''}")
+            print(f"  indoors {r['inside_a_building_m']:5.1f} m of {r['length_m']:5.1f}  {r['from']} -> {r['to']}  {r['name'] or ''}"
+                  + ("  [indoor link: the planner leaves it out]" if r["indoor_link"] else "  [NOT marked: a line or an outline in the wrong place?]"))
         print("Lawn under the line:")
         listed = [r for r in rows if r["lawn_m"] >= a.min]
         for r in listed:
