@@ -173,6 +173,7 @@ def _strips(seen: np.ndarray, walks: list, x0: float, y1: float, mx: float, my: 
     return out, counts
 
 
+SURFACE = {"lawn": 0, "pavement": 80, "car surface": 160, "paving at road level": 240}    # grey values of *_surface.png
 KERB = 0.4             # m, the concrete band drawn along every car surface (the curb's top)
 CAMPUS_MARGIN = 30.0   # the photo is trusted to show paving this far from a campus building or car park
 PATH_MARGIN = 14.0     # and this far from a campus walkway
@@ -312,6 +313,10 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     # (width estimated; real kerbs here are about 0.15 m of kerb and up to 0.6 m of gutter, by the photo)
     kerb = _morph(is_car, max(1, int(round(KERB / mx))), True) & ~is_car & (forced != 1)
     walk = ((walk | kerb) & ~is_car) | is_ramp
+    # what each pixel IS, for anything that has to tell a path from the grass beside it (tools/campus_surface.py):
+    # the picture only shows it. Same masks as the paint, so the two cannot disagree.
+    surface = np.where(is_car, np.where(flush, SURFACE["paving at road level"], SURFACE["car surface"]),
+                       np.where(walk, SURFACE["pavement"], SURFACE["lawn"])).astype(np.uint8)
     out = np.empty((H, W, 3), np.float32)
     out[:] = GRASS
     out[walk] = WALK
@@ -356,6 +361,7 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     # (shadow, under a roof), 0 something else
     picture.info["evidence"] = Image.fromarray(evidence)
     picture.info["strips"] = counts
+    picture.info["surface"] = Image.fromarray(surface)
     return picture
 
 
@@ -385,6 +391,7 @@ def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campu
                    campus, paved, open_sky, campus_paths, patches, ramps, markings)
         im.save(out_dir / name, quality=90)
         im.info["evidence"].save(out_dir / (Path(name).stem + "_photo_concrete.png"), optimize=True)
+        im.info["surface"].save(out_dir / (Path(name).stem + "_surface.png"), optimize=True)
         a = np.asarray(im).astype(int)
         done[name] = round(float(((a[..., 0] > 150) & (abs(a[..., 0] - a[..., 2]) < 40)).mean()), 3)
         strips[name] = im.info["strips"]

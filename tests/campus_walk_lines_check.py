@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import campus_walk_fit as wf  # noqa: E402
 
 ROUTE_OFF, OTHER_OFF = 0.3, 0.5      # m: how far a line may lie from the middle of its concrete (measured to +/- 0.2 m)
+LAWN_UNDER_LINES_M = 5.0             # metres of walkway line on the route picture whose own middle may be painted lawn
 MIN_MEASURED_ROUTE = 0.75            # share of the route's raised length that the photo must be able to measure
 
 
@@ -67,8 +68,22 @@ def main() -> int:
         "meaning": "off_m: distance between a walkway line and the middle of the concrete the 2023 photo shows, "
                    "where the photo was read; not_measured: roof, shadow, a paved place or too little to read",
     }
+    # where the model's paths are not paths: a line whose own middle is lawn, or inside a solid building
+    import campus_surface
+    lines = campus_surface.lines_over_lawn(share, campus_surface.Surface(share))
+    sharp_lawn = sum(r["lawn_m"] for r in lines if r["sharp_photo"])
+    out["lines_over_lawn"] = {
+        "on_the_route_picture_m": sharp_lawn, "allowed_m": LAWN_UNDER_LINES_M, "pass": sharp_lawn <= LAWN_UNDER_LINES_M,
+        "whole_campus_m": sum(r["lawn_m"] for r in lines),
+        "longest": [{k: r[k] for k in ("from", "to", "lawn_m", "length_m")} for r in lines[:5] if r["lawn_m"] >= 3]}
+    indoors = sorted((r for r in lines if r["inside_a_building_m"] >= 3), key=lambda r: -r["inside_a_building_m"])
+    out["lines_inside_buildings"] = {
+        "whole_campus_m": sum(r["inside_a_building_m"] for r in lines), "stretches": len(indoors),
+        "meaning": "walkway lines that cross a building the simulator has as a solid block: an indoor way, or a "
+                   "covered walk the model has not opened. Listed, not failed: see log/BLOCKERS.md",
+        "longest": [{k: r[k] for k in ("from", "to", "inside_a_building_m", "length_m", "name")} for r in indoors[:12]]}
     out["all_pass"] = (not bad and out["committed_graph_is_the_built_one"]
-                       and out["route_walks_measured_share"] >= MIN_MEASURED_ROUTE)
+                       and out["route_walks_measured_share"] >= MIN_MEASURED_ROUTE and out["lines_over_lawn"]["pass"])
     text = json.dumps(out, indent=1)
     print(text)
     if a.out:

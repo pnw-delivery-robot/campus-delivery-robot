@@ -41,6 +41,9 @@ def cross_track(p, wps):
     return best
 
 
+OFF_PATH_ALLOWED_M = 2.0     # metres of the drive that may lie on lawn before the test fails: the route is on paths
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--speed", type=float, default=0.9)
@@ -153,11 +156,25 @@ def main() -> None:
            "mean_cross_track_m": round(sum(xtes) / max(len(xtes), 1), 3),
            "clutter": a.clutter, "seed": a.seed, "lighting": a.lighting, "torque_nm": a.torque, "grip": a.grip,
            "note": "simulation only"}
+    # a path is not the grass beside it: where did the cart actually drive? (tools/campus_surface.py; None when
+    # the built campus has no surface map)
+    on_lawn = 0.0
+    try:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import campus_surface
+        res["metres_driven_on"] = campus_surface.along(campus_surface.Surface(campus_surface.find_share()),
+                                                       [(p[1], p[2]) for p in trace])
+        on_lawn = res["metres_driven_on"].get("lawn", 0.0) + res["metres_driven_on"].get("building", 0.0)
+        res["stayed_on_paths"] = on_lawn <= OFF_PATH_ALLOWED_M
+    except (SystemExit, OSError, KeyError) as e:
+        res["metres_driven_on"] = None
+        res["stayed_on_paths"] = None
+        print(f"no surface map: {e}", file=sys.stderr)
     if a.trace:
         Path(a.trace).write_text(json.dumps({"note": "simulation only", "columns": ["sim_time_s", "x_m", "y_m", "z_m"],
                                              "result": res, "trace": trace}))
     print(json.dumps(res, indent=1), flush=True)
-    os._exit(0 if reached else 1)
+    os._exit(0 if reached and on_lawn <= OFF_PATH_ALLOWED_M else 1)
 
 
 if __name__ == "__main__":
