@@ -59,6 +59,12 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   and run `python tests/campus_ground_look_check.py` (no simulator): road level must be dark, the route light,
   lawns green, the diagonal drive's curbs straight. The picture is painted from the same edge as the heights, so
   it cannot show that the edge is wrong.
+- After any change to walkway lines (`path_corrections`, `extra_paths`, the OpenStreetMap extract), run
+  `python tools/gen_campus.py` (it rewrites the committed route graph and map: commit both), rebuild and run
+  `python tests/campus_walk_lines_check.py` (no simulator): every line the 15 cm photo can measure must lie on
+  the middle of its walk, and the committed graph must be the built one. `python tools/campus_walk_fit.py
+  --yaml --look <dir>` says where a line should be; look at its pictures before writing a correction. Then the
+  curb test and the route drive: a moved line moves its curb ramps and the route.
 - After any change to building details (`worlds_src/pnw_hammond_building_details.yaml`,
   `tools/campus_buildings.py`), run `python tests/campus_buildings_check.py` (no simulator), then
   `python tests/campus_covered_walkway_test.py` (about 30 minutes): the cart must drive under a roof and beside

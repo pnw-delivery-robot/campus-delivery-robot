@@ -17,7 +17,7 @@ Simulation only. Nothing here has been checked with a tape measure yet (route su
 | Roads, drives, parking lots | every asphalt surface, 23 % of the area | **good**: edges within about 1 m; diagonal edges are stepped in 0.5 m cells | lidar echo strength + 2023 photo |
 | Curbs | a 15 cm step at every asphalt edge | **partly**: where a real curb exists it is 14.5 cm (median), but only about a third of edges have one | lidar; 2024 street imagery on Woodmar |
 | Curb ramps | 104, one wherever a walkway meets a road | **unverified**: generated, 1:12, not where the real ones are | none |
-| Walkway network | 279 points, 666 links, from OpenStreetMap | **fair**: lines within 1–2 m; widths assumed; one path traced by us | OSM over the photo |
+| Walkway network | 279 points, 666 links, from OpenStreetMap; since 8 Dec the lines on the route picture are fitted to the photo | **good along the route** (19 straight walks measured: lines within 0.2 m of the middle of their concrete, widths read off the photo, 1.6 to 4.7 m; before, 17 of them were 0.3 to 1.7 m off); **fair elsewhere** (lines within 1–2 m, widths assumed); walks under roofs, in shadow or on paved places are not measured | 2023 aerial at 15 cm (`tools/campus_walk_fit.py`, `tests/campus_walk_lines_check.py`); OSM over the photo elsewhere |
 | Walkway surface | none of its own: it is the aerial photo; level with the grass | **right in height** (measured), **poor to look at** | lidar |
 | Ground picture | 2023 aerial photo, 15 cm pixels along the route, 50 cm elsewhere | sharp from above, a smear at eye level | Indiana GIO |
 | Slopes | none: two flat levels | **missing**: the real ground falls about 1 m along the route, 3 % at most | lidar elevation, not used in physics |

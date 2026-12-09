@@ -85,15 +85,250 @@ path_corrections:
       ran it 3 to 4 m further west, across the lawn to the middle of the drive.
   - name: where Peregrine Path reaches the sidewalk north of Calumet Hall
     move: [-61.5, -259]
-    to: [-67.6, -260.4]
+    to: [-68.0, -260.4]
     source: >-
-      2023 aerial: the path (4.7 m wide, x -70 to -65.3) runs straight south to the sidewalk and ends in a curb
-      ramp with a red warning strip; the sidewalk is 1.6 m wide, centre y = -260.4, right behind the kerb
-      (Street View rc-14). OpenStreetMap had the corner 6 m east on the lawn and the sidewalk 1.3 m north.
+      2023 aerial at 15 cm: the path is 4.0 m wide (x -70.0 to -66.0, middle x = -67.98 over 180 m, 187 readings,
+      rms 0.13 m: tools/campus_walk_fit.py, 8 Dec; the 4 Dec entry had it 4.7 m wide and 0.4 m further east,
+      read by eye) and runs straight south to the sidewalk, where it ends in a curb ramp with a red warning
+      strip; the sidewalk is 1.6 m wide, centre y = -260.4, right behind the kerb (Street View rc-14).
+      OpenStreetMap had the corner 6 m east on the lawn and the sidewalk 1.3 m north.
   - name: west end of that sidewalk
     move: [-128.2, -259.3]
-    to: [-128.2, -260.4]
-    source: "2023 aerial: sidewalk centre y = -260.4"
+    to: [-127.7, -260.4]
+    source: "2023 aerial: sidewalk centre y = -260.43 (104 readings, rms 0.06 m); the walk from the north meets it at x = -127.7 (tools/campus_walk_fit.py, 8 Dec)"
+  # 8 Dec: every straight walk on the 15 cm route picture measured with tools/campus_walk_fit.py (where the photo
+  # shows concrete across the line, every half metre; one straight line per walk through the middles; walks
+  # that follow the campus grid get one x or one y). Jih: "the paths are all straight and same width". Each
+  # corner goes onto its walk's fitted line, or to where two walks' lines cross. OpenStreetMap ran these
+  # lines along a walk's edge or beside it: the main walk's line lay 1.7 m west of its middle for 180 m.
+  # Pictures of every fit: docs/reports/2026-12-08-walk-lines/. Accuracy +/- 0.2 m.
+  - name: Peregrine Path beside the service drive, at the walk from the Student Union's north-west corner
+    move: [-73.6, 1.8]
+    to: [-73.4, 1.8]
+    source: >-
+      one straight line x = -73.4 from here to the plaza: the painted lane is x -74.3 to -72.2 (Jih, 4 Dec), the
+      concrete walk south of it x -74.9 to -72.0 (2023 aerial at 15 cm, read at y -40 to -70); the fit over
+      both gives x = -73.46 (79 readings, rms 0.09 m).
+  - name: "walk from the Student Union's north-west corner to the service drive, east end"
+    move: [-52.9, 14.3]
+    to: [-52.5, 13.5]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-52.9, 14.3) to (-70.7, 4.5): fitted middle,
+      2.6 m wide, 17 readings, rms 0.11 m.
+  - name: "the same walk, west end"
+    move: [-70.7, 4.5]
+    to: [-70.1, 3.5]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-52.9, 14.3) to (-70.7, 4.5): fitted middle,
+      2.6 m wide, 17 readings, rms 0.11 m.
+  - name: "Peregrine Path beside the service drive (the yellow lane), at the walk from the south-west corner"
+    move: [-73.8, -24.3]
+    to: [-73.4, -24.3]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-73.3, 38.8) to (-74.3, -77.6): x = -73.46,
+      2.9 m wide, 79 readings, rms 0.09 m. Set to x = -73.4, the one line chosen for this walk (see the entry
+      above).
+  - name: "corner at (-70.7, -36.4)"
+    move: [-70.7, -36.4]
+    to: [-70.7, -37.0]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-70.7, -36.4) to (53.6, -36.9): y = -37.01,
+      2.3 m wide, 37 readings, rms 0.10 m.
+  - name: "corner at (-51.3, -36.5)"
+    move: [-51.3, -36.5]
+    to: [-51.3, -37.0]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-70.7, -36.4) to (53.6, -36.9): y = -37.01,
+      2.3 m wide, 37 readings, rms 0.10 m.
+  - name: "corner at (-18.7, -48.7)"
+    move: [-18.7, -48.7]
+    to: [-18.3, -49.5]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (5.4, -36.5) to (-69.7, -77.6): fitted
+      middle, 2.4 m wide, 51 readings, rms 0.07 m.
+  - name: "corner at (-29.5, -54.6)"
+    move: [-29.5, -54.6]
+    to: [-29.2, -55.2]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (5.4, -36.5) to (-69.7, -77.6): fitted
+      middle, 2.4 m wide, 51 readings, rms 0.07 m.
+  - name: north end of the main walk (Peregrine Path south of the plaza)
+    move: [-69.7, -77.6]
+    to: [-68.0, -78.1]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-69.7, -77.6) to (-67.6, -260.4): x =
+      -67.98, 4.0 m wide, 187 readings, rms 0.13 m; walk (5.4, -36.5) to (-69.7, -77.6): fitted middle, 2.4 m
+      wide, 51 readings, rms 0.07 m. Kept level with the lane's end (y = -78.1) so that the route crosses the
+      plaza at a right angle; the walk from the north-east gets a corner at its own crossing instead (next
+      entry).
+  - name: the walk from the north-east, where it reaches the main walk's line in the plaza
+    between: [[-29.2, -55.2], [-68.0, -78.1]]
+    via: [[-68.0, -75.3]]
+    source: >-
+      tools/campus_walk_fit.py, 8 Dec: the fitted middle of this walk (2.4 m wide, 51 readings, rms 0.07 m)
+      crosses the main walk's line x = -67.98 at y = -75.3, on the plaza's paving.
+  - name: Peregrine Path where it reaches the plaza north of the bell tower walk
+    move: [-74.3, -77.6]
+    to: [-73.4, -78.1]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-73.3, 38.8) to (-74.3, -77.6): x = -73.46,
+      2.9 m wide, 79 readings, rms 0.09 m; walk (-74.3, -77.6) to (-127.1, -100.2): fitted middle, 2.4 m wide,
+      62 readings, rms 0.07 m. On the line x = -73.4.
+  - name: "corner at (-76.6, -78.4)"
+    move: [-76.6, -78.4]
+    to: [-76.2, -79.2]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-76.6, -78.4) to (-90.8, -105.9): fitted
+      middle, 2.7 m wide, 44 readings, rms 0.05 m; walk (-74.3, -77.6) to (-127.1, -100.2): fitted middle, 2.4
+      m wide, 62 readings, rms 0.07 m; walk (-76.6, -78.4) to (-108.3, -79.1): y = -79.19, 4.1 m wide, 33
+      readings, rms 0.07 m.
+  - name: "corner at (-126.8, -81.6)"
+    move: [-126.8, -81.6]
+    to: [-126.2, -81.6]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-126.8, -81.6) to (-128.2, -260.4): fitted
+      middle, 2.7 m wide, 194 readings, rms 0.09 m.
+  - name: "corner at (-55.3, -96.6)"
+    move: [-55.3, -96.6]
+    to: [-54.6, -97.0]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-55.3, -96.6) to (-69.7, -117.0): fitted
+      middle, 2.0 m wide, 27 readings, rms 0.05 m.
+  - name: "corner at (-127.1, -100.2)"
+    move: [-127.1, -100.2]
+    to: [-126.3, -100.9]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-126.8, -81.6) to (-128.2, -260.4): fitted
+      middle, 2.7 m wide, 194 readings, rms 0.09 m; walk (-74.3, -77.6) to (-127.1, -100.2): fitted middle, 2.4
+      m wide, 62 readings, rms 0.07 m.
+  - name: "corner at (-90.8, -105.9)"
+    move: [-90.8, -105.9]
+    to: [-89.9, -106.4]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-76.6, -78.4) to (-90.8, -105.9): fitted
+      middle, 2.7 m wide, 44 readings, rms 0.05 m.
+  - name: "main walk, where the short diagonal from the north-east joins"
+    move: [-69.7, -117.0]
+    to: [-68.0, -117.5]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-69.7, -77.6) to (-67.6, -260.4): x =
+      -67.98, 4.0 m wide, 187 readings, rms 0.13 m; walk (-55.3, -96.6) to (-69.7, -117.0): fitted middle, 2.0
+      m wide, 27 readings, rms 0.05 m.
+  - name: "corner at (-34.3, -124.5)"
+    move: [-34.3, -124.5]
+    to: [-34.3, -126.0]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (51.3, -123.9) to (-69.7, -125.6): y =
+      -125.95, 3.1 m wide, 53 readings, rms 0.15 m.
+  - name: "corner at (-152.4, -125.2)"
+    move: [-152.4, -125.2]
+    to: [-152.4, -125.8]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-152.4, -125.2) to (-113.9, -125.5): y =
+      -125.82, 2.8 m wide, 26 readings, rms 0.17 m.
+  - name: "corner at (-127.3, -125.5)"
+    move: [-127.3, -125.5]
+    to: [-126.5, -125.8]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-126.8, -81.6) to (-128.2, -260.4): fitted
+      middle, 2.7 m wide, 194 readings, rms 0.09 m; walk (-152.4, -125.2) to (-113.9, -125.5): y = -125.82, 2.8
+      m wide, 26 readings, rms 0.17 m.
+  - name: "corner at (-137.8, -125.5)"
+    move: [-137.8, -125.5]
+    to: [-137.8, -125.8]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-152.4, -125.2) to (-113.9, -125.5): y =
+      -125.82, 2.8 m wide, 26 readings, rms 0.17 m.
+  - name: "corner at (-113.9, -125.5)"
+    move: [-113.9, -125.5]
+    to: [-113.9, -125.8]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-152.4, -125.2) to (-113.9, -125.5): y =
+      -125.82, 2.8 m wide, 26 readings, rms 0.17 m.
+  - name: "main walk, crossing with the walk along the car park's north edge"
+    move: [-69.7, -125.6]
+    to: [-68.0, -126.0]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-69.7, -77.6) to (-67.6, -260.4): x =
+      -67.98, 4.0 m wide, 187 readings, rms 0.13 m; walk (51.3, -123.9) to (-69.7, -125.6): y = -125.95, 3.1 m
+      wide, 53 readings, rms 0.15 m.
+  - name: "corner at (-90.5, -148.1)"
+    move: [-90.5, -148.1]
+    to: [-90.5, -149.4]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-90.5, -148.1) to (-62.1, -148.5): y =
+      -149.36, 4.7 m wide, 23 readings, rms 0.13 m.
+  - name: "corner at (-62.1, -148.5)"
+    move: [-62.1, -148.5]
+    to: [-62.1, -149.4]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-90.5, -148.1) to (-62.1, -148.5): y =
+      -149.36, 4.7 m wide, 23 readings, rms 0.13 m.
+  - name: "main walk, crossing with the north walk to the west car park's access aisle"
+    move: [-69.7, -148.5]
+    to: [-68.0, -149.4]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-90.5, -148.1) to (-62.1, -148.5): y =
+      -149.36, 4.7 m wide, 23 readings, rms 0.13 m; walk (-69.7, -77.6) to (-67.6, -260.4): x = -67.98, 4.0 m
+      wide, 187 readings, rms 0.13 m.
+  - name: "corner at (-90.6, -161.4)"
+    move: [-90.6, -161.4]
+    to: [-90.6, -162.2]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-90.6, -161.4) to (-61.9, -161.8): y =
+      -162.18, 4.0 m wide, 24 readings, rms 0.20 m.
+  - name: "main walk, crossing with the south walk to the access aisle"
+    move: [-69.6, -161.7]
+    to: [-68.0, -162.2]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-69.7, -77.6) to (-67.6, -260.4): x =
+      -67.98, 4.0 m wide, 187 readings, rms 0.13 m; walk (-90.6, -161.4) to (-61.9, -161.8): y = -162.18, 4.0 m
+      wide, 24 readings, rms 0.20 m.
+  - name: "corner at (-61.9, -161.8)"
+    move: [-61.9, -161.8]
+    to: [-61.9, -162.2]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-90.6, -161.4) to (-61.9, -161.8): y =
+      -162.18, 4.0 m wide, 24 readings, rms 0.20 m.
+  - name: "corner at (-127.7, -175.4)"
+    move: [-127.7, -175.4]
+    to: [-127.0, -175.4]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-126.8, -81.6) to (-128.2, -260.4): fitted
+      middle, 2.7 m wide, 194 readings, rms 0.09 m.
+  - name: "corner at (-127.7, -183.5)"
+    move: [-127.7, -183.5]
+    to: [-127.0, -183.5]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-126.8, -81.6) to (-128.2, -260.4): fitted
+      middle, 2.7 m wide, 194 readings, rms 0.09 m.
+  - name: "corner at (-105.4, -185.9)"
+    move: [-105.4, -185.9]
+    to: [-105.2, -185.7]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-105.4, -185.9) to (-92.1, -202.7): fitted
+      middle, 2.4 m wide, 13 readings, rms 0.08 m.
+  - name: "corner at (-91.7, -186.0)"
+    move: [-91.7, -186.0]
+    to: [-90.7, -186.0]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-91.7, -186.0) to (-92.1, -202.7): x =
+      -90.71, 2.4 m wide, 24 readings, rms 0.13 m.
+  - name: "corner at (-92.1, -202.7)"
+    move: [-92.1, -202.7]
+    to: [-90.7, -204.1]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-92.1, -202.7) to (-69.1, -245.0): fitted
+      middle, 2.3 m wide, 52 readings, rms 0.11 m; walk (-105.4, -185.9) to (-92.1, -202.7): fitted middle, 2.4
+      m wide, 13 readings, rms 0.08 m; walk (-91.7, -186.0) to (-92.1, -202.7): x = -90.71, 2.4 m wide, 24
+      readings, rms 0.13 m.
+  - name: "main walk, where the diagonal from the north-west joins"
+    move: [-69.1, -245.0]
+    to: [-68.0, -246.2]
+    source: >-
+      tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-69.7, -77.6) to (-67.6, -260.4): x =
+      -67.98, 4.0 m wide, 187 readings, rms 0.13 m; walk (-92.1, -202.7) to (-69.1, -245.0): fitted middle, 2.3
+      m wide, 52 readings, rms 0.11 m.
 
 # Ground patches where the campus has changed since the 2023 photo, or where the photo is unclear. Asphalt ones
 # also lower the ground to road level. With the clear ground picture (the default) they are painted into it;

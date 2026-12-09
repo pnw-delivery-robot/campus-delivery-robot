@@ -1,5 +1,39 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-08 (walkway lines put on their walkways: the route no longer runs along the main walk's edge) · Claude with Jih · fix/walk-lines-on-the-concrete
+Did: Jih: "keep going around campus and fixing issues like pathing ... walkable human path", and, when I said
+some panoramas were blurred: "the paths are all straight and same width. like what you did in peregrine path
+and other places wher you fixed some paths." PR #33 (the walk tools) merged on his "merge per feature".
+(1) `tools/campus_walk_fit.py` (new): reads where the 2023 aerial (15 cm) shows concrete across every walkway
+line, every half metre; joins stretches that run on straight into one walk; fits ONE straight line to each
+walk's middle (a walk along the campus grid gets one x or one y); says where each corner belongs (on its
+line, or where two walks' lines cross); `--yaml` prints the corrections, `--look` a picture per walk.
+(2) 34 corners moved, one added, the two corners moved by eye on 4 Dec corrected (0.4 and 0.5 m):
+`path_corrections` in `worlds_src/pnw_hammond_extra.yaml`, each with its walk's line, width, readings and
+scatter. By hand: Peregrine Path beside the service drive is one line x = -73.4; the route crosses the plaza
+at a right angle (y = -78.1) instead of going 2.8 m north and back to where the north-east walk's line
+crosses, and that walk got a corner there.
+(3) `tests/campus_walk_lines_check.py` (new, in CI, no simulator): every line the photo can measure lies
+within 0.3 m (route) or 0.5 m of the middle of its concrete, and the committed route graph is the built one.
+(4) `cart_navigation/graphs/pnw_hammond.geojson` and `docs/img/pnw_hammond_map.png` regenerated.
+Found on the way: the committed graph had not been regenerated since 2 Dec and lacked the two corners moved
+on 4 Dec (points 114 and 277, 6.6 and 1.2 m). The simulator builds its own copy, so no test was wrong; the
+file Andre reads was. The new check fails when that happens again.
+Evidence (simulation only): `docs/reports/2026-12-08-walk-lines/`. Before: 17 of the 19 measurable straight
+walks on the route picture 0.28 to 1.72 m off; the main walk is 4.0 m wide (x -70.0 to -66.0) and the
+route's line was at x = -69.7 for 180 m. After: worst 0.07 m on the route, 0.16 m elsewhere. Walk-lines,
+ground-look, buildings and looks checks pass; curbs 6/6; route drive reaches Calumet Hall in 419.9 s
+(420.2 s before), furthest from its line 0.97 m (1.23 m); ROS smoke passes.
+For Andre: 32 graph points moved by at most 2.0 m, 46 links changed length by at most 2.0 m, no id changed
+(`graph_changes.json` in the report).
+Limits: 15 of 34 walks are not measured (roof, shadow, paved places wider than 7.5 m, too short); two are on
+the route (the plaza crossing, and the Calumet Hall courtyard walk, which is a guess). Only the route
+picture is 15 cm; walks leaving it keep their old corners beyond and two bend by about 1 m at its edge. The
+yellow lane's paint counts as a walk. Curb ramps moved with their lines; none checked against a real ramp.
+My own earlier reading by eye was off: on 4 Dec I wrote the main walk as 4.7 m wide and 0.4 m further east.
+Next: the car park's edge beside the main walk (teeth where cars stood, two bumps at the access aisles, the
+concrete strip painted as lawn); a 15 cm photo of the whole campus so the other walks can be fitted.
+
 ## 2026-12-08 (tools for walking the campus: Street View stops, photo-against-paint tiles, curb or flush by lidar) · Claude with Jih · feat/street-view-walk
 Did: Jih: "keep going around campus and fixing issues like pathing ... walkable human path, curb and like. car
 stuff. merge per feature ... lowkey add an mcp / skill for it." PR #32 (campus looks) merged on that word.

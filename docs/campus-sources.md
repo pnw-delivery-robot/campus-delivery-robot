@@ -71,6 +71,15 @@ ramps, concrete site patches), green elsewhere. It adds no source: every pixel c
 car-surface grid, OpenStreetMap walkway lines or `pnw_hammond_extra.yaml`. `--ground-look photo` gives the
 photo itself. Report: `docs/reports/2026-12-04-clear-ground/`.
 
+## Where the walkway lines are (2026-12-08)
+
+OpenStreetMap's walkway lines are hand-drawn. Along the route they are now fitted to the 2023 aerial at 15 cm
+(`tools/campus_walk_fit.py`): where the photo shows concrete across each line, one straight line through the
+middles, corners where two walks' lines cross. It adds no source: the photo is the same CC0 picture, the
+corrections are our own measurements (`path_corrections` in `pnw_hammond_extra.yaml`, each with the walk's
+fitted line, its width, the number of readings and their scatter). The graph keeps OpenStreetMap's nodes and
+edges, so the ODbL attribution stands. Report: `docs/reports/2026-12-08-walk-lines/`.
+
 ## How buildings and trees look (2026-12-08)
 
 `tools/campus_looks.py` adds thin textured panels 3.5 cm outside every wall (a 3.6 m bay of brick or concrete

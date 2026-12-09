@@ -74,6 +74,14 @@ ground model from them. Sources and their licences: `docs/campus-sources.md`. Ke
 - The survey is from 2018. Where the campus changed, add a `site_patches` entry (grass/concrete = raised,
   asphalt = car surface); the 2023 photo check in `campus_lidar.py` catches rebuilt asphalt on its own.
 - A ramp in the wrong place is a walkway line crossing the mask edge: fix the walkway or the patch, not the ramp.
+- Walkway lines come from OpenStreetMap, drawn by hand: they run along a walk's edge or a metre or two beside it.
+  `python tools/campus_walk_fit.py --yaml --look <dir>` reads the 15 cm photo across every straight walk, fits
+  one straight line to each walk's middle (along the campus grid where the walk follows it) and prints the
+  `path_corrections` that put each corner on its line or where two lines cross. Look at the pictures, choose
+  by hand at a plaza (the route should cross it at a right angle; give the other walk a `via` corner), write
+  each correction with its source, run `python tools/gen_campus.py` and commit the regenerated graph and map,
+  then `python tests/campus_walk_lines_check.py`. `move` keeps the graph's ids; tell Andre that lengths changed.
+  It only sees the route picture (x -150 to -30, y -335 to 35): the rest of the campus needs a 15 cm photo first.
 - `tools/campus_roads.py` traces the car surfaces along the route from the 15 cm photo and writes
   `worlds_src/indiana/car_outline_2023_route.json` (straight-edged outlines; the 2018 grid still decides which
   areas are car surfaces at all). Run it with `--look <dir>` and look at the pictures before committing. A car
