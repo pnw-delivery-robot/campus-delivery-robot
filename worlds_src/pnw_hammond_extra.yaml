@@ -11,6 +11,7 @@ buildings:
   # 42,000 sq ft, NE corner of 173rd St and Woodmar Ave, just south of Lawshe Hall).
   - name: Calumet Hall
     facade: brick_red     # estimated: follows the wall colour already in this entry; not looked at
+    facade_source: "estimated: no picture we may use shows it (built Apr 2025 to Aug 2026; Street View on Woodmar Ave is Jun 2024, the campus walk Jul 2011, the aerial 2023: all show the car park) and PNW's pages state no wall material (worlds_src/street_view/fronts_2026-12-10.yaml fr-12)"
     levels: 3
     storey_height_m: 3.4
     approximate: true
@@ -24,7 +25,8 @@ buildings:
   # an aerial photo, lidar points do not). Gyte is a ring round a courtyard with an open ground floor under its
   # south wing: worlds_src/pnw_hammond_building_details.yaml.
   - name: Millard E. Gyte Science Building
-    facade: brick_red     # estimated: follows the wall colour already in this entry; not looked at
+    facade: brick_red_ribbon
+    facade_source: "seen: red-brown brick; the upper floor a band of dark-framed windows in groups between pale stone piers over a pale sill band; the ground floor open under the cover on round pale columns, glazed entrance behind (Street View Jul 2011, worlds_src/street_view/fronts_2026-12-10.yaml fr-10)"
     levels: 2
     level_source: "seen: two storeys on the south and north sides (Street View Jul 2011, worlds_src/street_view/gyte.yaml)"
     color: [0.62, 0.36, 0.28]
@@ -32,7 +34,8 @@ buildings:
     pts: [[-129, 75.5], [-83, 75.5], [-83, 77.5], [-22, 77.5], [-22, 122.5], [-76, 122.5], [-76, 125], [-129, 125],
           [-129, 75.5]]
   - name: Gyte Annex
-    facade: brick_red     # estimated: follows the wall colour already in this entry; not looked at
+    facade: brick_red
+    facade_source: "seen: red-brown brick, a tall wall mostly without windows, glass-block windows low down at the half-sunk floor, louvres; no door of its own on the east side (Street View Jul 2011, worlds_src/street_view/fronts_2026-12-10.yaml fr-11)"
     levels: 1
     level_source: "seen: one tall storey over a half-sunk basement (Street View Jul 2011); lidar roof 5.3 m"
     color: [0.62, 0.36, 0.28]
@@ -41,8 +44,12 @@ buildings:
 # Floors and looks of OSM buildings. source: stated = published fact; estimated = published floor area /
 # OSM footprint (rounded); default = nothing found yet.
 # `facade`: the kind of front a building gets (tools/campus_looks.py; the pictures are in worlds_src/assets/facades,
-# baked by tools/blender/make_facades.py): brick_brown, brick_red, concrete_cream, concrete_grey, panel_silver,
-# garage_brick. The KIND is what was seen or stated; the window rhythm, bay width and storey heights are generic.
+# baked by tools/blender/make_facades.py): brick_brown, brick_red, brick_buff, brick_red_ribbon (red-brown brick,
+# ribbon windows over a pale band), brick_red_metal (brick ground floor, dark grey-green ribbed metal above),
+# concrete_cream, concrete_grey, panel_silver, garage_brick, siding_tan (tan lap siding over a brick ground floor,
+# white frames), metal_tan (tan ribbed metal sheeting, no windows). The KIND is what was seen or stated
+# (`facade_source`; the 10 Dec walk is worlds_src/street_view/fronts_2026-12-10.yaml); the window rhythm, bay
+# width and storey heights are generic. `windows: none` = plain walls (only door bays where written down).
 # A building without one gets concrete_grey: not seen, so it stays as plain as it was (grey, ribbon windows).
 building_info:
   # pts replaces the OpenStreetMap outline, which lies 2 to 3.5 m north and west of the roof the 2018 lidar
@@ -55,13 +62,34 @@ building_info:
     pts: [[-49.5, -31], [55, -31], [55, 9], [40, 9], [40, 18.7], [-49.5, 18.7], [-49.5, -31]]}
   Nils K. Nelson Bioscience Innovation Building: {levels: 3, extra_height_m: 4, color: [0.78, 0.8, 0.82], facade: panel_silver,
     source: "stated: 3 storeys + mechanical penthouse, silver aluminium composite panels (Structurepoint, Design & Build with Metal)"}
-  Classroom Office Building: {levels: 3, source: "stated: three-story, 100,000 sq ft (Purdue News 1998)"}
+  Classroom Office Building: {levels: 3, source: "stated: three-story, 100,000 sq ft (Purdue News 1998)", facade: brick_red,
+    facade_source: "seen: red-brown brick (dark, purplish in shade) with thin pale stone bands at the floors and sills; the upper floors even rows of square punched windows; the ground floor brick piers with large windows between (Street View Jul 2011, worlds_src/street_view/fronts_2026-12-10.yaml fr-06)"}
   Edward D. Anderson Building: {levels: 3, color: [0.6, 0.35, 0.27], facade: brick_red, source: "stated: three-story brick structure (Wikipedia)"}
   169th St. Parking Garage: {facade: garage_brick, facade_source: "seen: open decks between brick piers (Street View, worlds_src/pnw_hammond_building_details.yaml seen_not_built_elsewhere)"}
-  Donald S. Powers Computer Education Building: {levels: 2, source: "stated: two-story (Purdue News 1988)"}
+  Donald S. Powers Computer Education Building: {levels: 2, source: "stated: two-story (Purdue News 1988)", facade: brick_red_ribbon,
+    facade_source: "seen: red-brown brick in a cream concrete frame (piers, a wide band at the first floor, a band under the parapet); the upper floor a ribbon of dark windows under dark sloping hoods, the ground floor brick panels with a low strip of window (Street View May 2024, worlds_src/street_view/fronts_2026-12-10.yaml fr-04)",
+    outline_source: "OpenStreetMap's outline as moved onto the 2018 lidar (building_moves, +1.97 -0.51; pts is in that moved frame and is not moved again) without the one-storey corridor wing that ran south from the connecting block (x -72.33 to -69.05, y 176.89 to 192.69): demolished with the Gyte Annex about 2020 (The PNW Pioneer, 'Gyte Annex to be demolished'; PNW Facilities Renewal Plan, May to Aug 2020); lawn and a 2.5 m walk on the 2023 IndianaMap aerial; Street View Jul 2011 and a current satellite view in worlds_src/street_view/walls_2026-12-10.yaml (wbw-02, wbw-03). OSM's own outline (moved) still has it and still steers the door nodes and the ground painting: two site patches (10 Dec, later) put the ground there back. docs/reports/2026-12-10-walks-by-walls/",
+    pts: [[-106.33, 235.09], [-104.33, 235.09], [-88.23, 235.09], [-88.33, 197.39], [-73.03, 197.29], [-73.03, 198.69],
+          [-73.03, 200.29], [-69.03, 200.29], [-69.03, 197.19], [-69.05, 192.69], [-86.53, 192.69], [-88.93, 192.69],
+          [-88.93, 186.29], [-107.53, 186.29], [-107.53, 181.99], [-112.93, 176.49], [-117.53, 176.49], [-123.43, 182.29],
+          [-123.33, 193.09], [-125.03, 193.09], [-126.33, 193.09], [-126.23, 228.79], [-122.73, 228.79], [-106.33, 228.79],
+          [-106.33, 235.09]]}
+  Purdue Fitness & Recreation Center: {facade: brick_red_metal,
+    facade_source: "seen: red-brown brick at the ground floor with small dark windows, a deep sloping band of dark grey-green standing-seam metal above it; the tall hall behind brick below and grey-green ribbed metal above; entrance recessed under the metal overhang with glass doors (Street View May 2024 from Woodmar Ave, worlds_src/street_view/fronts_2026-12-10.yaml fr-01)"}
+  Peregrine Hall: {facade: siding_tan,
+    facade_source: "seen: red-brown brick on the lowest storey (higher on some bays), tan lap siding above, white-framed tall windows, pitched shingle roofs over the bays; entrance through a tall round brick arch with glass doors and a fanlight (Street View Jul 2011, worlds_src/street_view/fronts_2026-12-10.yaml fr-02)"}
+  Griffin Hall: {facade: siding_tan,
+    facade_source: "seen: tan lap siding over a red-brown brick lowest storey, white-framed windows, steep pitched shingle roof with a gable end; a one-storey porch with a blue-green hipped metal roof on brick piers (Street View May 2024 from 173rd St, worlds_src/street_view/fronts_2026-12-10.yaml fr-03)"}
+  Gene Stratton Porter Hall: {facade: brick_buff,
+    facade_source: "seen: buff / tan brick, two storeys, wide punched windows in dark frames, thin metal coping; entrance under a deep flat concrete canopy on round pale columns with a glass vestibule (Street View Jul 2011, worlds_src/street_view/fronts_2026-12-10.yaml fr-07)"}
+  Purdue University Police: {facade: brick_red, windows: none,
+    facade_source: "seen: one tall storey of red-brown brick divided into bays by thin pale vertical strips, no windows above door height; the entrance a pale concrete frame with a glazed door and a row of narrow window strips (not drawn: windows none) (Street View Jul 2011, worlds_src/street_view/fronts_2026-12-10.yaml fr-08)"}
+  University Services: {facade: metal_tan, windows: none,
+    facade_source: "seen: tan vertical ribbed metal sheeting with a lighter band along the top, one storey, low-pitch roof, a few windows and doors only at the south office end (Street View May 2024, worlds_src/street_view/fronts_2026-12-10.yaml fr-09)"}
   C.H. Lawshe Hall: {levels: 3, source: "estimated: 54,000 sq ft / 2,040 m2 footprint = 2.5", facade: concrete_cream,
     facade_source: "seen: cream concrete, the two upper floors with ribbon windows under a deep ledge, a dark brick ground floor set back under them (Street View Jul 2011, from Peregrine Path looking west-south-west, looked at 8 Dec 2026)"}
-  Andrey A. Potter Laboratory Building: {levels: 3, source: "estimated: 30,000 sq ft / 1,060 m2 footprint = 2.6"}
+  Andrey A. Potter Laboratory Building: {levels: 3, source: "estimated: 30,000 sq ft / 1,060 m2 footprint = 2.6", facade: brick_red,
+    facade_source: "seen: red-brown brick; the north wall three rows of tall narrow punched windows with pale sills; the east wall brick piers with pale ribbed panels between them over a brick ground storey (not drawn: the panels); entrance through the glazed link with a green hipped roof towards Powers (Street View Jul 2011, worlds_src/street_view/fronts_2026-12-10.yaml fr-05)"}
 
 # OpenStreetMap's building outlines lie about 1.5 m west and 0.3 m north of the roofs in the 2018 lidar, on
 # buildings 7 m and 14 m tall alike, and the 2023 aerial agrees with the lidar to 0.2 m
@@ -581,6 +609,29 @@ path_corrections:
   # walk stay: one is a 2.01 m move (the junction at y = 158), the others are within 2 m of the Powers building.
   - {move: [-73.5, 140.2], to: [-71.96, 140.20], source: "50 cm aerial, light strip across x north and south of the canopy, 10 Dec round 3 (see the comment above)"}
   - {move: [-73.7, 135.2], to: [-72.11, 135.20], source: "50 cm aerial, light strip across x north and south of the canopy, 10 Dec round 3 (see the comment above)"}
+  # 10 Dec, later: walks by the walls the building outlines moved onto on 10 Dec (D-021), found by
+  # `tools/campus_surface.py lines` (13 m of line inside a wall off the indoor links) and by looking again at every
+  # walk within 3 m of a moved wall (docs/reports/2026-12-10-walks-by-walls/). A walk that ended in a doorway ends
+  # on the moved wall's face; one the photo puts 0.5 m or more off its line moves by the round-3 rules. The four
+  # lines in Powers' corridor wing are fixed by taking the wing (gone since 2020) out of Powers' outline
+  # (building_info above) and two site patches below.
+  # Lawshe Hall's two south doors: the walks ended 0.6 and 0.3 m inside the moved south wall (y = -186.2 at the
+  # west door, -186.3 at the east one). The west one slides along its diagonal walk to the wall.
+  - {move: [-105.2, -185.7], to: [-104.81, -186.20], source: "walk to Lawshe Hall's south-west door (8 Dec entry above) ended 0.6 m inside the outline moved onto the 2018 lidar on 10 Dec: its end goes along the walk to the south wall's face, y = -186.2"}
+  - {move: [-90.7, -186.0], to: [-90.70, -186.30], source: "walk to Lawshe Hall's south-east door (8 Dec entry above) ended 0.3 m inside the moved outline: its end goes onto the south wall's face, y = -186.3 (the lidar's roof edge is there too)"}
+  # The Potter-CLO link: the walks from both sides ended at junctions in the middle of its entrance block, 2.3 and
+  # 2.5 m inside the moved outline. The junctions go onto the block's faces, where the doors are; the indoor line up
+  # the corridor keeps its place with an extra corner.
+  - {move: [-84.7, 242.7], to: [-85.03, 242.19], source: "Potter-CLO link, west door: Street View Jul 2011 (worlds_src/street_view/northwest.yaml, the link's west face: an entrance block with double glass doors facing west, no step); onto the moved outline's west face of that block, x = -85.03; y as the building's move put the node"}
+  - {move: [-81.6, 242.7], to: [-77.13, 242.19], source: "Potter-CLO link, east door: Street View Jul 2011 (northwest.yaml, the link's east face: the matching entrance block, doors facing east, at the end of the walk along Potter's north wall, no step); onto the moved outline's east face, x = -77.13"}
+  - {between: [[-85.03, 242.19], [-85.5, 299.7]], via: [[-82.73, 242.19]], source: "keeps the indoor line from the link up the Classroom Office Building where the building's move put it (x = -82.73 at the link), not along the outside of the west wall the moved door node would draw it on"}
+  # Griffin Hall: the walk into the notch on the south side ended 0.75 m inside the outline moved 1.55 m east.
+  - {move: [262.5, -483.8], to: [263.25, -483.80], source: "walk into Griffin Hall's south notch ended 0.75 m inside the outline moved onto the 2018 lidar on 10 Dec: its end goes onto the notch's west face, x = 263.25"}
+  # Walks within 3 m of a moved wall, read again (50 cm aerial, walk_fit --wide --split 40 --profile, and the
+  # brightness across each walk): one walk west of Griffin Hall is 0.74 m off along its whole length. Both its ends
+  # move; the south one is a T joint and slides along the cross walk's line (round 3 put that line at y = -481.61).
+  - {move: [248.6, -470.8], to: [249.34, -470.80], source: "50 cm aerial, walk_fit --wide --split 40 --profile, 10 Dec walks by walls: walk (248.6, -470.8) to (248.6, -481.6): middle of the light strip in the photo, 1.5 m wide, 3 windows of 8 m, rms 0.04 m, light strip +0.01 m off it; brightness across it, y -480 to -472: strip x 248.6 to 250.1, peak 161 at 249.25, ground 105 either side. Ends 2.0 m from Griffin Hall's moved wall"}
+  - {move: [248.6, -481.61], to: [249.34, -481.61], source: "the same walk's south end (a T joint), onto the same middle along the cross walk's line; brightness across the walk at y -481.5 to -477: peak 165 at 249.25, ground 103 to 112 either side"}
 
 # Ground patches where the campus has changed since the 2023 photo, or where the photo is unclear. Asphalt ones
 # also lower the ground to road level. With the clear ground picture (the default) they are painted into it;
@@ -721,9 +772,17 @@ site_patches:
       sides, +/- 0.2 m. Same level as the lawn and the walk: no level change.
     pts: [[-82.0, -147.3], [-78.1, -147.3], [-78.1, -144.0], [-82.0, -144.0], [-82.0, -147.3]]
   - name: Calumet Hall site (was a parking lot in 2023)
-    source: "PNW illustrated map: lawns west and south of the building, drive along the north side; estimated"
+    # Redrawn 10 Dec (docs/reports/2026-12-10-walks-by-walls/): until then x -158 to -66, y -343 to -268, drawn
+    # from the illustrated map, which painted grass over 28 m of the walk under the trees west of the lot.
+    source: >-
+      What it covers: the 2023 car park, which is gone (PNW illustrated map: lawns west and south of the building,
+      drive along the north side). Where: the 2023 IndianaMap aerial. The lot's asphalt as
+      worlds_src/indiana/car_outline_2023_route.json traces it from the 15 cm photo reaches x = -150.1 (where that
+      tracing stops), x = -71.0 in the east and y = -330.9 in the south; across its west side the 50 cm export puts
+      the kerb at x = -148.3 (y -276 and -301), with lawn and the walk under the trees west of it. North edge kept
+      at the drive along the north side. +/- 0.5 m.
     material: grass
-    pts: [[-158, -343], [-66, -343], [-66, -268], [-158, -268], [-158, -343]]
+    pts: [[-150.5, -331.0], [-71.0, -331.0], [-71.0, -268.0], [-150.5, -268.0], [-150.5, -331.0]]
   - name: Calumet Hall apron
     source: "walkway around the building on PNW's illustrated map; width estimated 3 m"
     material: concrete
@@ -837,6 +896,20 @@ site_patches:
     material: grass
     source: "2023 IndianaMap aerial at 50 cm: the 28 m2 painted as paving is the lit fringe of the building's shadow, lawn-coloured (red minus blue +10 to +17, brightness 90 to 105). Street View Jul 2011 (gv-12): mown lawn with a young tree, a shrub bed along the wall, no paving"
     pts: [[-82.0, 302.5], [-79.0, 302.5], [-79.0, 315.5], [-82.0, 315.5], [-82.0, 302.5]]
+  # 10 Dec, later: where Powers' one-storey corridor wing stood (out of its outline since, building_info `pts`;
+  # docs/reports/2026-12-10-walks-by-walls/). The 2018 lidar has the wing's roof here, so its car-surface grid
+  # has no ground and filled the strip from the drive east of it (a road-level strip 1 m into the walk), and
+  # OSM's outline, which still has the wing, keeps the photo from painting the walks. These two put back what
+  # the 2023 aerial shows.
+  - name: where Powers' corridor wing stood, back to lawn level
+    material: grass
+    picture: false     # levels only: the concrete patch below paints the walks, the rest is lawn
+    source: "OpenStreetMap's wing outline as moved on 10 Dec (x -72.33 to -69.13 at y = 176.89, -69.05 at 192.69). 2023 IndianaMap aerial at 50 cm: lawn and a planting bed either side of the walk, no paving east of x = -69.8 (brightness 97 to 146 across x -69.5 to -68.5 between y = 181 and 189); a current satellite view (worlds_src/street_view/walls_2026-12-10.yaml wbw-03): a planting bed with trees along the walk's east side"
+    pts: [[-72.33, 176.89], [-69.13, 176.89], [-69.05, 192.69], [-72.33, 192.69], [-72.33, 176.89]]
+  - name: Peregrine Path and the walk across it where Powers' corridor wing stood
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm, brightness across and along (tools campus_photo_profile reading), +/- 0.3 m: the north-south walk x -72.25 to -69.8 (half height between lawn 105 and walk 207), bright from the east-west walk up to y = 189.8; y 189.8 to 192.69 darker (118 to 156: shade or the low block's roof leaning onto it) and drawn as walk up to the block's south face, as the satellite view shows it (wbw-03); the east-west walk y 177.9 to 180.5. Only inside the wing's outline: outside it the photo paints them as before"
+    pts: [[-72.33, 177.9], [-72.25, 177.9], [-72.25, 176.89], [-69.8, 176.89], [-69.8, 177.9], [-69.12, 177.9], [-69.11, 180.5], [-69.8, 180.5], [-69.8, 192.69], [-72.25, 192.69], [-72.25, 180.5], [-72.33, 180.5], [-72.33, 177.9]]
   # 10 Dec, round 2 of the unsure ground (docs/reports/2026-12-10-ragged-ground/, Street View in
   # worlds_src/street_view/ground_2026-12-10_round2.yaml): ragged paving the paint drew from the photo's outline, taken
   # largest and nearest the route first. Edges are read as brightness profiles (medians over stretches), never by eye.
@@ -965,7 +1038,8 @@ ground:
     (INDOT Design Memo 16-12, in.gov/dot). Measured on this campus from the 2018 lidar
     (worlds_src/indiana/lidar_measurements.json): where a car surface has a step up beside it, the median step
     is 0.145 m. Only about 4 in 10 car-surface edges have such a step; many parking-lot edges are flush or
-    lower. The model puts a full curb on all of them, which is the harder case for the cart. Not surveyed (RG-R1).
+    lower. The model puts a full curb on all of them, which is the harder case for the cart, except the street
+    edges in `kerbs` below, measured flush and seen with no curb. Not surveyed (RG-R1).
   walkway_above_lawn_m: 0.0
   walkway_above_lawn_source: >-
     measured: walkway minus the lawn 2.5-4.5 m beside it, 2018 lidar ground points, about 2,200 places,
@@ -996,6 +1070,75 @@ ground:
     ramp_edges: >-
       INDOT E 604-SWCR: return curbs beside a ramp are at least 3 in high. A ramp's sides are a drop unless
       flared; the model uses return curbs (vertical sides).
+  # Street edges with no curb. The two levels put a 15 cm curb along every car surface; a `flush` entry draws
+  # that edge as a grade instead: the lawn slopes from the street (0 m) up to the raised level over grade_m,
+  # built like a curb ramp as long as the edge, with no warning strip and lawn on top (tools/campus_ground.py
+  # grades_from). from/to: a line along the street within 4 m of the edge; the grade's foot is put on the
+  # street's edge as the levels have it (the build stops if that edge is not straight). raised: the side of
+  # from -> to the lawn is on. An entry needs the 2018 lidar to read the edge as flush AND Street View to show
+  # no raised curb; positions come from the lidar and the car-surface mask, never from Street View.
+  # Lawn lower than the street (170th) cannot be drawn: the model has nothing below road level, so a grade up
+  # is the nearest it has. No edge here measured as a low curb, so `kind: low` is not drawn.
+  # docs/reports/2026-12-10-kerbs/.
+  kerbs:
+    - name: 172nd Street, north side, Ontario Avenue to x = 194
+      kind: flush
+      from: [137.0, -157.3]
+      to: [194.0, -157.3]
+      raised: left
+      grade_m: 3.5
+      source: >-
+        2018 lidar ground points (tools/campus_edge_step.py steps(), lawn 0.5-2 m from the edge minus the street
+        0.5-2 m inside it, 4 m stretches): x 136-196 median -1 cm, 11 of 15 stretches read, all within -5..+4
+        cm; across the street (0.5 m bins, x 136-190) the lawn is +10 cm about 3 m from the edge and +15 cm by
+        4.5 m. Street View May 2024 (worlds_src/street_view/streets_2026-12-10.yaml sw-01,
+        ground_2026-12-10_campus.yaml gv-08): no raised curb on either side, lawns and driveway aprons meet the
+        paving flush. x 196-218 reads 8-15 cm in the lidar: left with its curb.
+    - name: 172nd Street, south side, Ontario Avenue to the alley
+      kind: flush
+      from: [138.0, -157.3]
+      to: [171.0, -157.3]
+      raised: right
+      grade_m: 3.5
+      source: >-
+        2018 lidar as the north side: x 136-176 median +0.5 cm, 10 of 10 stretches read, all within -7..+6 cm.
+        Street View May 2024 sw-01: no raised curb. East of the alley (x 180-218) the lidar has no reading: left
+        with its curb.
+    - name: 170th Street, north side, x = 238 to 314
+      kind: flush
+      from: [238.0, 244.0]
+      to: [314.0, 244.0]
+      raised: left
+      grade_m: 3.5
+      source: >-
+        2018 lidar across the street (0.5 m bins, x 234-262): the verges lie 5-25 cm below the street's middle,
+        no step up anywhere; the model cannot go below the street, so a grade up is drawn. Street View May 2024
+        (worlds_src/street_view/streets_2026-12-10.yaml sw-03): no raised curb on either side, lawns and a
+        driveway meet the paving flush; the same paving runs west to the cross street and east past x = 300.
+    - name: 170th Street, south side, x = 238 to 314
+      kind: flush
+      from: [238.0, 242.5]
+      to: [314.0, 241.5]
+      raised: right
+      grade_m: 3.5
+      source: >-
+        as the north side (2018 lidar cross profile; Street View May 2024 sw-03).
+  # Lawn as low as the car surface beside it: at road level in the levels, so the model's step stands at the
+  # walk's own edge, where the lidar has it; drawn as lawn (tools/campus_paint.py, tools/unity_look/ground.py).
+  # No turf on it (turf is raised ground only), so no lawn drag either. docs/reports/2026-12-10-kerbs/.
+  lawn_at_road_level:
+    - name: planting strip between the main walk and the car park, y = -189.7 to -246.6
+      pts: [[-66.1, -189.7], [-63.8, -189.7], [-63.8, -246.6], [-65.9, -246.6], [-66.1, -189.7]]
+      source: >-
+        Where: 2023 IndianaMap aerial at 15 cm (tools/campus_photo_profile.py, +/- 0.2 m;
+        docs/reports/2026-12-08-car-park-edge/measurements.json): the walk's concrete ends at x = -66.1 (y -192
+        to -222) and -65.9 (y -227 to -245); the kerb's face at x = -63.8 (the asphalt site patch starts there);
+        north and south ends where the car park's raised edge turns (site patches above). Heights: 2018 lidar
+        (tools/campus_edge_step.py, docs/reports/2026-12-08-car-park-edge/lidar_steps.json): the walk's east
+        edge stands 10 cm above the strip (median of 8 places, 6 to 30 cm), the strip is flush with the asphalt
+        across the kerb (0.5 cm, 8 places), the walk's west edge is flush with its lawn (-4 cm). The model's
+        step is one curb height (0.15 m), as everywhere. Whether it is still a drop today, and a drop or a
+        steep slope: log/BLOCKERS.md (an on-foot look).
   tree_source: >-
     positions, heights and crown widths from the 2018 lidar; trunk thickness and lowest-branch height are
     rules of thumb in tools/campus_ground.py (tree_shape). Trees since planted or removed are wrong.

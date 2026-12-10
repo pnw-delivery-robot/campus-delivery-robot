@@ -103,14 +103,30 @@ class Ground:
     raised ground, 0 to 1, smoothed - the meshes are cut where it crosses one half, so their edges are straight
     lines and curves, not the grid's staircase."""
 
-    def __init__(self, car, curb, ramps, z, raised=None):
+    def __init__(self, car, curb, ramps, z, raised=None, grades=(), low_lawns=()):
         self.car, self.curb, self.ramps, self.z = car, curb, ramps, z
+        self.grades = list(grades)          # street edges with no curb (`ground.kerbs`): lawn graded down to the street
+        self.low_lawns = list(low_lawns)    # lawn as low as the car surface (`ground.lawn_at_road_level`): outlines
         self.raised = (~car).astype(np.float32) if raised is None else raised
         self._cut = None
+
+    @property
+    def slopes(self):
+        """Every sloping surface: the curb ramps, then the grades. Built the same way, but grades carry no
+        warning strip and are lawn, not pavement."""
+        return self.ramps + self.grades
 
     def is_car(self, x, y):
         c, r = _cell(x, y)
         return bool(self.car[r, c]) if 0 <= c < W and 0 <= r < H else False
+
+    def on_grade(self, x, y, margin=0.0):
+        """Is the point on one of the grades (their sloping part, from the street's edge up)?"""
+        return any(_in_slope(rp, x, y, 0.0, rp["length_m"], margin) for rp in self.grades)
+
+    def on_low_lawn(self, x, y):
+        """Is the point on lawn that lies at road level (`ground.lawn_at_road_level`)?"""
+        return any(_inside((x, y), p) for p in self.low_lawns)
 
     def height(self, x, y):
         """Surface height (m) at a point: 0 on car surfaces, the curb height elsewhere, in between on ramps."""
@@ -146,6 +162,95 @@ def _runs(flags):
     return out
 
 
+def _in_slope(rp, x, y, a0, a1, margin=0.0):
+    """Is (x, y) on a ramp or grade between a0 and a1 m uphill from its foot, within its cut width (+ margin)?"""
+    (bx, by), (ux, uy) = rp["bottom"], rp["uphill"]
+    dx, dy = x - bx, y - by
+    along, across = dx * ux + dy * uy, -dx * uy + dy * ux
+    return a0 - margin <= along <= a1 + margin and abs(across) <= rp["width_m"] / 2 + margin
+
+
+def _field(cov):
+    """Share of each cell that is raised ground, smoothed over SMOOTH: the meshes are cut where it crosses 0.5."""
+    return np.asarray(Image.fromarray(np.round((1 - cov) * 255).astype(np.uint8)).filter(
+        ImageFilter.GaussianBlur(SMOOTH / RES)), dtype=np.float32) / 255
+
+
+def _field_at(f, x, y):
+    """The field between cell centres (bilinear), as the meshes and the Unity checks read it."""
+    fx, fy = (x - X0) / RES - 0.5, (Y1 - y) / RES - 0.5
+    c0, r0 = int(math.floor(fx)), int(math.floor(fy))
+    if not (0 <= c0 < W - 1 and 0 <= r0 < H - 1):
+        return 0.0
+    ax, ay = fx - c0, fy - r0
+    return float(f[r0, c0] * (1 - ax) * (1 - ay) + f[r0, c0 + 1] * ax * (1 - ay) + f[r0 + 1, c0] * (1 - ax) * ay
+                 + f[r0 + 1, c0 + 1] * ax * ay)
+
+
+# m: how straight the street's edge must be under a `kerbs` entry. The grade's foot is one straight line and its
+# road-level apron reaches 0.5 m back from it, so with the edge never more than 0.45 m off the line no raised
+# sliver is left between the street and the grade (and where the edge lies behind the line, the grade's first
+# 0.45 m on the street rises under 2 cm). The 2018 mask's edges are a 0.5 m staircase wherever a street is not
+# square to the grid, so a straight street reads up to 0.25 m either side of its line.
+GRADE_FIT_RMS, GRADE_FIT_MAX = 0.25, 0.45
+
+
+def grades_from(kerbs, cov):
+    """`ground.kerbs` in pnw_hammond_extra.yaml: street edges that have no curb (`kind: flush`). The model's
+    ground has two flat levels, so a flush edge is drawn as a grade: the raised ground is cut away along the
+    street's edge and replaced by one sloping plane from the street (0 m) up to the raised level over `grade_m`,
+    built like a curb ramp as long as the edge (no warning strip, lawn on top, return curbs at its two ends).
+    The line `from` -> `to` only says which edge and how far: the grade's foot is put on the street's edge as the
+    level field has it (where it crosses one half), fitted as one straight line; the build stops if that edge is
+    not straight there. Only `flush` is drawn: no street edge here has measured as a low curb."""
+    if not kerbs:
+        return []
+    f = _field(cov)
+    out = []
+    for k in kerbs:
+        if k.get("kind", "flush") != "flush":
+            raise SystemExit(f"ground.kerbs {k['name']!r}: kind {k.get('kind')!r}; only 'flush' is drawn")
+        a, b = np.asarray(k["from"], float), np.asarray(k["to"], float)
+        L = float(np.hypot(*(b - a)))
+        u = (b - a) / L
+        n = np.array([-u[1], u[0]]) * (1 if k["raised"] == "left" else -1)       # towards the raised side
+        ts, offs = [], []
+        steps = np.arange(-4.0, 4.0001, 0.05)
+        for t in np.arange(0.0, L + 1e-6, 0.5):
+            p = a + u * t
+            v = [_field_at(f, *(p + n * s_)) for s_ in steps]
+            hits = [i for i in range(len(steps) - 1) if v[i] < 0.5 <= v[i + 1]]
+            if not hits:
+                continue
+            i = min(hits, key=lambda j: abs(steps[j]))
+            ts.append(t)
+            offs.append(steps[i] + (0.5 - v[i]) / (v[i + 1] - v[i]) * 0.05)
+        if len(ts) < 0.8 * (L / 0.5 + 1):
+            raise SystemExit(f"ground.kerbs {k['name']!r}: no street edge within 4 m of the line for "
+                             f"{100 - 100 * len(ts) / (L / 0.5 + 1):.0f} % of it")
+        c1, c0 = np.polyfit(ts, offs, 1)
+        res_ = np.asarray(offs) - (c0 + c1 * np.asarray(ts))
+        rms, worst = float(np.sqrt(np.mean(res_ ** 2))), float(np.abs(res_).max())
+        if rms > GRADE_FIT_RMS or worst > GRADE_FIT_MAX:
+            raise SystemExit(f"ground.kerbs {k['name']!r}: the street's edge is not straight there "
+                             f"({rms:.2f} m rms, {worst:.2f} m at worst from one line); split the entry")
+        p0, p1 = a + n * c0, b + n * (c0 + c1 * L)
+        d = p1 - p0
+        wid = float(np.hypot(*d))
+        up = np.array([-d[1], d[0]]) / wid
+        if up @ n < 0:
+            up = -up
+        mid = (p0 + p1) / 2
+        out.append({"bottom": [round(float(mid[0]), 2), round(float(mid[1]), 2)],
+                    "uphill": [round(float(up[0]), 4), round(float(up[1]), 4)],
+                    "length_m": round(float(k["grade_m"]), 2), "width_m": round(wid, 2),
+                    # 0.4 m longer at each end than the cut, as a ramp is wider than its cut: hidden under the
+                    # raised ground there, and no slot is left between the grade and the cells beside it
+                    "surface_width_m": round(wid + 0.8, 2), "kind": "flush_edge", "name": k["name"],
+                    "edge_fit_rms_m": round(rms, 3), "edge_fit_max_m": round(worst, 3)})
+    return out
+
+
 def build(extra, walk_lines, buildings):
     """walk_lines: [(kind, width_m, [[x, y], ...])] for every walkway. Returns a Ground."""
     spec = extra["ground"]
@@ -168,6 +273,12 @@ def build(extra, walk_lines, buildings):
     for sp in extra.get("site_patches", []):                   # the campus as it is now, where the survey is older
         m = _coverage([sp["pts"]])
         cov = cov * (1 - m) + m * (1.0 if sp.get("material", "grass") in ROAD_LEVEL else 0.0)
+    # lawn as low as the car surface beside it (`ground.lawn_at_road_level`): at road level, so the step is at
+    # the walk's own edge; tools/campus_paint.py and tools/unity_look/ground.py draw it as lawn
+    low_lawns = [lp["pts"] for lp in spec.get("lawn_at_road_level") or []]
+    if low_lawns:
+        m = _coverage(low_lawns)
+        cov = cov * (1 - m) + m
     cov *= 1 - _coverage([b["pts"] for b in buildings])
     car = cov > 0.5
 
@@ -199,9 +310,15 @@ def build(extra, walk_lines, buildings):
                 off = w / 2 + 0.8
                 both = [is_car((p[0] - t[1] * off, p[1] + t[0] * off)) and is_car((p[0] + t[1] * off, p[1] - t[0] * off))
                         for p, t in zip(P, T)]
-                # majority over +/- 1 m, so one odd cell does not split a crossing
-                keep = [centre[i] and 2 * sum(both[max(0, i - win):i + win + 1]) >= len(both[max(0, i - win):i + win + 1])
-                        for i in range(len(P))]
+                # majority over +/- 1 m, so one odd cell does not split a crossing; only samples on the car surface
+                # vote: at the end of a crossing the samples already on the raised walk have lawn on both sides,
+                # and counting them raised the crossing's last metre, so the curb was carved out into the road
+                # by the walk's half width (2.3 m at Founders Plaza on Woodmar Avenue, 10 Dec 2026)
+                keep = []
+                for i in range(len(P)):
+                    lo_, hi_ = max(0, i - win), i + win + 1
+                    votes = [b for b, c in zip(both[lo_:hi_], centre[lo_:hi_]) if c]
+                    keep.append(centre[i] and 2 * sum(votes) >= len(votes))
             for i0, i1 in _runs(keep):                         # too short to be a crossing: raised as well
                 if (i1 - i0) * SAMPLE < (1.0 if k == "crossing" else 2.0):
                     keep[i0:i1] = [False] * (i1 - i0)
@@ -219,6 +336,8 @@ def build(extra, walk_lines, buildings):
             break
     changed = car != (cov > 0.5)                               # what step 1 carved or sank
     cov[changed] = car[changed]
+    # 1b. street edges with no curb: a grade from the street up to the raised level (`ground.kerbs`)
+    grades = grades_from(spec.get("kerbs") or [], cov)
 
     # 2. a ramp at every place a walkway centreline changes level
     ramps = []
@@ -244,6 +363,8 @@ def build(extra, walk_lines, buildings):
             ux, uy = ux / n, uy / n
             if any(math.dist(B, r["bottom"]) < 1.2 for r in ramps):
                 continue
+            if any(_in_slope(gr, B[0], B[1], -0.5, gr["length_m"], 0.3) for gr in grades):
+                continue                                                # a flush edge: walked over as it is
             ramps.append({"bottom": [round(B[0], 2), round(B[1], 2)], "uphill": [round(ux, 4), round(uy, 4)],
                           "length_m": round(L, 2), "width_m": round(max(1.5, w) + 0.6, 2),
                           # the sloping surface is built wider than the cut in the raised ground, so that no
@@ -252,29 +373,35 @@ def build(extra, walk_lines, buildings):
 
     # 3. cut the ramps out of the raised ground and record the surface height everywhere
     slots = []
-    for rp in ramps:
+    sloped = [(rp, L) for rp in ramps] + [(gr, gr["length_m"]) for gr in grades]
+    for rp, Ls in sloped:
         (bx, by), (ux, uy), wr = rp["bottom"], rp["uphill"], rp["width_m"]
         nx, ny = -uy * wr / 2, ux * wr / 2
-        ax, ay, tx, ty = bx - 0.5 * ux, by - 0.5 * uy, bx + L * ux, by + L * uy
+        ax, ay, tx, ty = bx - 0.5 * ux, by - 0.5 * uy, bx + Ls * ux, by + Ls * uy
         slots.append([(ax - nx, ay - ny), (tx - nx, ty - ny), (tx + nx, ty + ny), (ax + nx, ay + ny)])
     cov = np.maximum(cov, _coverage(slots))
     # the edge the meshes are cut at: smoothed, so a diagonal kerb is a line and a corner has a kerb's radius
-    raised = np.asarray(Image.fromarray(np.round((1 - cov) * 255).astype(np.uint8)).filter(
-        ImageFilter.GaussianBlur(SMOOTH / RES)), dtype=np.float32) / 255
+    raised = _field(cov)
     car = raised < 0.5
     z = np.where(car, 0.0, curb).astype(np.float32)
-    for rp in ramps:
+    for rp, Ls in sloped:
         (bx, by), (ux, uy), wr = rp["bottom"], rp["uphill"], rp["width_m"]
+        grade = rp.get("kind") == "flush_edge"
         c, r = _cell(bx, by)
-        k = int((L + 3) / RES)
+        k = int((math.hypot(Ls, wr / 2) + 3) / RES)
         for rr in range(max(0, r - k), min(H, r + k + 1)):
             for cc in range(max(0, c - k), min(W, c + k + 1)):
                 dx, dy = X0 + (cc + .5) * RES - bx, Y1 - (rr + .5) * RES - by
                 along, across = dx * ux + dy * uy, -dx * uy + dy * ux
-                if -0.5 <= along <= L and abs(across) <= wr / 2:
+                if -0.5 <= along <= Ls and abs(across) <= wr / 2:
                     car[rr, cc] = True
-                    z[rr, cc] = min(float(z[rr, cc]), max(0.0, along / L) * curb) if along > 0 else 0.0
-    return Ground(car, curb, ramps, z, raised)
+                    h = max(0.0, along / Ls) * curb if along > 0 else 0.0
+                    # a ramp only lowers what it cuts (and its cells already at road level stay at 0, as before); a
+                    # grade is the lawn's own surface, 3.5 m of it, so its slope is the height there
+                    z[rr, cc] = h if grade else min(float(z[rr, cc]), h)
+                elif grade and Ls < along <= Ls + 0.5 and abs(across) <= wr / 2:
+                    z[rr, cc] = curb        # the lawn above a grade's top, where the smoothed edge leaves a cell at 0
+    return Ground(car, curb, ramps, z, raised, grades, low_lawns)
 
 
 # ---- SDF pieces --------------------------------------------------------------------------------------
@@ -294,7 +421,7 @@ def collision_sdf(g: Ground, visuals=False):
             out.append(f'<visual name="sv{i}">{pose}{geom}<material><ambient>0.32 0.45 0.25 1</ambient>'
                        "<diffuse>0.32 0.45 0.25 1</diffuse></material></visual>")
     t = 0.2
-    for i, rp in enumerate(g.ramps):
+    for i, rp in enumerate(g.slopes):
         (bx, by), (ux, uy), L, wr = rp["bottom"], rp["uphill"], rp["length_m"], rp["surface_width_m"]
         th = math.atan2(g.curb, L)
         yaw = math.atan2(uy, ux)
@@ -484,7 +611,7 @@ def _surface_polys(g: Ground):
     for xa, xb, ya, yb in raised_rects:
         polys.append([(xa, ya, g.curb), (xb, ya, g.curb), (xb, yb, g.curb), (xa, yb, g.curb)])
     polys += [[(x, y, g.curb) for x, y in p] for p in raised_polys if len(p) >= 3]
-    for rp in g.ramps:
+    for rp in g.slopes:
         (bx, by), (ux, uy), L, wr = rp["bottom"], rp["uphill"], rp["length_m"], rp["surface_width_m"]
         nx, ny = -uy * wr / 2, ux * wr / 2
         tx, ty = bx + ux * L, by + uy * L
@@ -527,7 +654,7 @@ def write_collision_mesh(g: Ground, path: Path, solid_trees=(), max_edge=40.0):
                 x_0, x_1 = xa + (xb - xa) * i / nx, xa + (xb - xa) * (i + 1) / nx
                 y_0, y_1 = ya + (yb - ya) * j / ny, ya + (yb - ya) * (j + 1) / ny
                 o.tri([(x_0, y_0, g.curb), (x_1, y_0, g.curb), (x_1, y_1, g.curb), (x_0, y_1, g.curb)], [(0, 0)] * 4, (0, 0, 1))
-    for rp in g.ramps:
+    for rp in g.slopes:
         (bx, by), (ux, uy), L, wr = rp["bottom"], rp["uphill"], rp["length_m"], rp["surface_width_m"]
         nx, ny = -uy * wr / 2, ux * wr / 2
         tx, ty = bx + ux * L, by + uy * L
@@ -692,7 +819,9 @@ def load_trees(extra, walk_lines, buildings, g: Ground, inside):
     patches = [sp["pts"] for sp in extra.get("site_patches", [])]
     keep = []
     for x, y, h, cr in rows:
-        if g.is_car(x, y) or any(inside(x, y, b["pts"], 1.5) for b in buildings) or any(inside(x, y, p) for p in patches):
+        # a tree on a car surface goes; one on a lawn graded down to a street, or on lawn at road level, stays
+        if (g.is_car(x, y) and not g.on_grade(x, y) and not g.on_low_lawn(x, y)) \
+                or any(inside(x, y, b["pts"], 1.5) for b in buildings) or any(inside(x, y, p) for p in patches):
             continue
         near = min((_seg_dist(a, b, (x, y)) for a, b in segs), default=1e9)
         if near < 1.6:                                   # a trunk on a walkway that exists today

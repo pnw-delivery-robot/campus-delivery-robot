@@ -181,7 +181,8 @@ PATH_MARGIN = 14.0     # and this far from a campus walkway
 
 def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, roofs: list, walks: list,
           campus: list = (), paved: list = (), open_sky: list = (), campus_paths: list = (),
-          patches: list = (), ramps: list = (), markings: list = (), houses: list = (), up: int = 2) -> Image.Image:
+          patches: list = (), ramps: list = (), markings: list = (), houses: list = (), grades: list = (),
+          low_lawns: list = (), up: int = 2) -> Image.Image:
     """photo: the aerial picture; ext: its lon/lat box; raised: campus_ground's Ground.raised (share of each
     cell that is raised ground; under one half is road level); roofs: building outlines [[(x, y), ...]]; walks: [(width_m, [(x, y), ...])] from OpenStreetMap;
     campus: outlines of campus buildings and car parks - further than CAMPUS_MARGIN from all of them only the
@@ -196,7 +197,10 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     markings: painted lines the model knows about (pnw_hammond_extra.yaml `markings`), drawn instead of what
     the photo shows of them; houses: blocks of houses next to the campus (`house_blocks`) - the model has no
     houses, and there the photo's light patches are roofs and driveways, so only streets and mapped walkways are
-    drawn, as further than CAMPUS_MARGIN from the campus."""
+    drawn, as further than CAMPUS_MARGIN from the campus; grades: outlines of the street edges with no curb
+    (campus_ground `grades`), lawn graded down to the street: lawn, not car surface, and no kerb band;
+    low_lawns: outlines of lawn at road level (`ground.lawn_at_road_level`): lawn, with the kerb band on the walk
+    beside it, where the step is."""
     kx, ky = math.cos(math.radians(lat0)) * 111320, 110574
     im = Image.open(photo).convert("RGB")
     im = im.resize((im.width * up, im.height * up), Image.BICUBIC)
@@ -308,15 +312,20 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
         forced[area_mask([pts], step=1)] = {"grass": 1, "concrete": 2, "concrete_at_road_level": 3}.get(material, 0)
     flush = (forced == 3) & is_car                             # paving at road level, like a pad beside a drive
     is_ramp = area_mask(ramps, step=1) if len(ramps) else np.zeros((H, W), bool)
-    is_car &= ~is_ramp
+    is_grade = area_mask(grades, step=1) & ~is_ramp if len(grades) else np.zeros((H, W), bool)
+    is_car &= ~is_ramp & ~is_grade
     walk = ((seen | filled | is_paved) & (forced != 1)) | (forced == 2)
     # straight edges: the walkways as outlines, smoothed over 0.25 m and simplified to straight runs within
     # 0.2 m, then drawn again. A walkway's edge is a line, not the photo's pixel noise.
     walk = _straighten(walk, 0.25 / mx, 0.2 / mx, 1.5 / (mx * my))
     # the curb's top: a concrete band along every car surface, because the model has a curb along every one
     # (width estimated; real kerbs here are about 0.15 m of kerb and up to 0.6 m of gutter, by the photo)
-    kerb = _morph(is_car, max(1, int(round(KERB / mx))), True) & ~is_car & (forced != 1)
+    kerb = _morph(is_car, max(1, int(round(KERB / mx))), True) & ~is_car & (forced != 1) & ~is_grade
     walk = ((walk | kerb) & ~is_car) | is_ramp
+    if len(low_lawns):                                         # lawn, though as low as the car surface
+        low = area_mask(low_lawns, step=1) & is_car & ~is_ramp
+        is_car &= ~low
+        walk &= ~low
     # what each pixel IS, for anything that has to tell a path from the grass beside it (tools/campus_surface.py):
     # the picture only shows it. Same masks as the paint, so the two cannot disagree.
     surface = np.where(is_car, np.where(flush, SURFACE["paving at road level"], SURFACE["car surface"]),
@@ -371,14 +380,15 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
 
 def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campus: list = (), paved: list = (),
               open_sky: list = (), campus_paths: list = (), patches: list = (), ramps: list = (),
-              markings: list = (), houses: list = ()) -> dict:
+              markings: list = (), houses: list = (), grades: list = (), low_lawns: list = ()) -> dict:
     """Write aerial.jpg (and route.jpg) into out_dir. Returns {name: share of the picture that is walkway}.
     Painting takes about half a minute, so it is skipped when nothing it depends on has changed."""
     import hashlib
     meta = json.loads((SRC / "indiana" / "meta.json").read_text())
     h = hashlib.sha256(Path(__file__).read_bytes() + Path(__file__).with_name("campus_roads.py").read_bytes())
     h.update(np.asarray(raised, dtype=np.float32).tobytes())
-    h.update(json.dumps([roofs, walks, campus, paved, open_sky, campus_paths, patches, ramps, markings, houses], sort_keys=True, default=float).encode())
+    h.update(json.dumps([roofs, walks, campus, paved, open_sky, campus_paths, patches, ramps, markings, houses]
+                        + ([grades, low_lawns] if len(grades) or len(low_lawns) else []), sort_keys=True, default=float).encode())
     for key in ("img", "route_img"):
         if key in meta:
             h.update((SRC / "indiana" / meta[key]["file"]).read_bytes())
@@ -392,7 +402,7 @@ def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campu
         if key not in meta:
             continue
         im = paint(SRC / "indiana" / meta[key]["file"], meta[key]["ext"], meta["lat0"], meta["lon0"], raised, roofs, walks,
-                   campus, paved, open_sky, campus_paths, patches, ramps, markings, houses)
+                   campus, paved, open_sky, campus_paths, patches, ramps, markings, houses, grades, low_lawns)
         im.save(out_dir / name, quality=90)
         im.info["evidence"].save(out_dir / (Path(name).stem + "_photo_concrete.png"), optimize=True)
         im.info["surface"].save(out_dir / (Path(name).stem + "_surface.png"), optimize=True)
@@ -403,13 +413,15 @@ def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campu
     return done
 
 
-def ramp_outlines(ramps: list) -> list:
-    """campus_ground's ramps as outlines: the cut in the raised ground, from the bottom edge to the top."""
+def ramp_outlines(ramps: list, foot: float = 0.5, top: float = 0.0) -> list:
+    """campus_ground's ramps (or grades) as outlines: the cut in the raised ground, from `foot` m below the bottom
+    edge (the ramp's own road-level apron; 0 for a grade, whose apron is street) to `top` m past the top (a grade's
+    top edge runs along its whole length, and the smoothed level edge wanders a few centimetres past it)."""
     out = []
     for rp in ramps:
         (bx, by), (ux, uy), L, w = rp["bottom"], rp["uphill"], rp["length_m"], rp["width_m"]
         nx, ny = -uy * w / 2, ux * w / 2
-        bx, by, tx, ty = bx - 0.5 * ux, by - 0.5 * uy, bx + ux * L, by + uy * L
+        bx, by, tx, ty = bx - foot * ux, by - foot * uy, bx + ux * (L + top), by + uy * (L + top)
         out.append([[bx - nx, by - ny], [tx - nx, ty - ny], [tx + nx, ty + ny], [bx + nx, by + ny]])
     return out
 

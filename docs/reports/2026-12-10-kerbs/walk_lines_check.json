@@ -1,0 +1,851 @@
+{
+ "simulation_only": true,
+ "walks_on_the_route_picture": 37,
+ "measured": 20,
+ "worst_on_route_m": 0.07,
+ "worst_elsewhere_m": 0.46,
+ "lines_off_their_walk": [],
+ "route_walks_measured_share": 0.82,
+ "committed_graph_is_the_built_one": true,
+ "walks": [
+  {
+   "from": [
+    -127.0,
+    -171.4
+   ],
+   "to": [
+    -127.7,
+    -260.4
+   ],
+   "length_m": 89.0,
+   "on_route": false,
+   "off_m": 0.46,
+   "width_m": 2.69,
+   "readings": 118,
+   "rms_m": 0.15,
+   "on_grid": true,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    -126.2,
+    -81.6
+   ],
+   "to": [
+    -126.4,
+    -138.6
+   ],
+   "length_m": 57.0,
+   "on_route": false,
+   "off_m": 0.18,
+   "width_m": 2.79,
+   "readings": 75,
+   "rms_m": 0.12,
+   "on_grid": true,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    53.6,
+    -36.9
+   ],
+   "to": [
+    -70.7,
+    -37.0
+   ],
+   "length_m": 124.3,
+   "on_route": false,
+   "off_m": 0.16,
+   "width_m": 2.29,
+   "readings": 37,
+   "rms_m": 0.09,
+   "on_grid": true,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    -90.7,
+    -204.1
+   ],
+   "to": [
+    -68.0,
+    -246.2
+   ],
+   "length_m": 47.8,
+   "on_route": false,
+   "off_m": 0.14,
+   "width_m": 2.29,
+   "readings": 50,
+   "rms_m": 0.1,
+   "on_grid": false,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    -108.3,
+    -79.1
+   ],
+   "to": [
+    -76.2,
+    -79.2
+   ],
+   "length_m": 32.1,
+   "on_route": false,
+   "off_m": 0.1,
+   "width_m": 4.08,
+   "readings": 34,
+   "rms_m": 0.08,
+   "on_grid": true,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    -113.9,
+    -125.8
+   ],
+   "to": [
+    -152.4,
+    -125.8
+   ],
+   "length_m": 38.5,
+   "on_route": false,
+   "off_m": 0.08,
+   "width_m": 2.79,
+   "readings": 28,
+   "rms_m": 0.18,
+   "on_grid": true,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    -73.3,
+    38.8
+   ],
+   "to": [
+    -73.4,
+    -78.1
+   ],
+   "length_m": 116.9,
+   "on_route": true,
+   "off_m": 0.07,
+   "width_m": 2.89,
+   "readings": 79,
+   "rms_m": 0.09,
+   "on_grid": true,
+   "allowed_m": 0.3,
+   "pass": true
+  },
+  {
+   "from": [
+    -61.9,
+    -162.2
+   ],
+   "to": [
+    -88.9,
+    -162.2
+   ],
+   "length_m": 27.0,
+   "on_route": false,
+   "off_m": 0.07,
+   "width_m": 3.98,
+   "readings": 23,
+   "rms_m": 0.17,
+   "on_grid": true,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    -52.5,
+    13.5
+   ],
+   "to": [
+    -73.4,
+    1.8
+   ],
+   "length_m": 24.0,
+   "on_route": true,
+   "off_m": 0.06,
+   "width_m": 2.49,
+   "readings": 19,
+   "rms_m": 0.13,
+   "on_grid": false,
+   "allowed_m": 0.3,
+   "pass": true
+  },
+  {
+   "from": [
+    -68.0,
+    -75.3
+   ],
+   "to": [
+    -68.0,
+    -260.4
+   ],
+   "length_m": 185.1,
+   "on_route": true,
+   "off_m": 0.03,
+   "width_m": 4.08,
+   "readings": 186,
+   "rms_m": 0.13,
+   "on_grid": true,
+   "allowed_m": 0.3,
+   "pass": true
+  },
+  {
+   "from": [
+    -105.2,
+    -185.7
+   ],
+   "to": [
+    -90.7,
+    -204.1
+   ],
+   "length_m": 23.4,
+   "on_route": false,
+   "off_m": 0.03,
+   "width_m": 2.34,
+   "readings": 12,
+   "rms_m": 0.06,
+   "on_grid": false,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    -68.0,
+    -260.4
+   ],
+   "to": [
+    -127.7,
+    -260.4
+   ],
+   "length_m": 59.7,
+   "on_route": true,
+   "off_m": 0.03,
+   "width_m": 1.59,
+   "readings": 104,
+   "rms_m": 0.06,
+   "on_grid": true,
+   "allowed_m": 0.3,
+   "pass": true
+  },
+  {
+   "from": [
+    -62.1,
+    -149.4
+   ],
+   "to": [
+    -88.8,
+    -149.4
+   ],
+   "length_m": 26.7,
+   "on_route": false,
+   "off_m": 0.02,
+   "width_m": 4.68,
+   "readings": 18,
+   "rms_m": 0.09,
+   "on_grid": true,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    -90.7,
+    -186.0
+   ],
+   "to": [
+    -90.7,
+    -204.1
+   ],
+   "length_m": 18.1,
+   "on_route": false,
+   "off_m": 0.02,
+   "width_m": 2.39,
+   "readings": 26,
+   "rms_m": 0.16,
+   "on_grid": true,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    -76.2,
+    -79.2
+   ],
+   "to": [
+    -89.9,
+    -106.4
+   ],
+   "length_m": 30.5,
+   "on_route": false,
+   "off_m": 0.02,
+   "width_m": 2.64,
+   "readings": 44,
+   "rms_m": 0.05,
+   "on_grid": false,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    -73.4,
+    -78.1
+   ],
+   "to": [
+    -126.3,
+    -100.9
+   ],
+   "length_m": 57.6,
+   "on_route": false,
+   "off_m": 0.02,
+   "width_m": 2.39,
+   "readings": 62,
+   "rms_m": 0.06,
+   "on_grid": false,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    5.4,
+    -36.5
+   ],
+   "to": [
+    -68.0,
+    -75.3
+   ],
+   "length_m": 83.0,
+   "on_route": false,
+   "off_m": 0.02,
+   "width_m": 2.39,
+   "readings": 52,
+   "rms_m": 0.06,
+   "on_grid": false,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    -76.3,
+    75.6
+   ],
+   "to": [
+    -48.5,
+    24.9
+   ],
+   "length_m": 57.8,
+   "on_route": false,
+   "off_m": 0.02,
+   "width_m": 1.79,
+   "readings": 8,
+   "rms_m": 0.13,
+   "on_grid": false,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    51.3,
+    -125.5
+   ],
+   "to": [
+    -68.0,
+    -126.0
+   ],
+   "length_m": 119.3,
+   "on_route": false,
+   "off_m": 0.02,
+   "width_m": 3.09,
+   "readings": 54,
+   "rms_m": 0.16,
+   "on_grid": true,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    -54.6,
+    -97.0
+   ],
+   "to": [
+    -68.0,
+    -117.5
+   ],
+   "length_m": 24.5,
+   "on_route": false,
+   "off_m": 0.02,
+   "width_m": 1.99,
+   "readings": 27,
+   "rms_m": 0.05,
+   "on_grid": false,
+   "allowed_m": 0.5,
+   "pass": true
+  },
+  {
+   "from": [
+    -105.0,
+    -260.4
+   ],
+   "to": [
+    -105.0,
+    -288.0
+   ],
+   "length_m": 27.6,
+   "on_route": true,
+   "not_measured": "the photo shows concrete with both edges at 0 of 55 places"
+  },
+  {
+   "from": [
+    -73.4,
+    -78.1
+   ],
+   "to": [
+    -13.7,
+    -80.1
+   ],
+   "length_m": 59.7,
+   "on_route": true,
+   "not_measured": "the photo shows concrete with both edges at 0 of 83 places"
+  },
+  {
+   "from": [
+    -68.0,
+    -260.4
+   ],
+   "to": [
+    -58.4,
+    -264.7
+   ],
+   "length_m": 10.5,
+   "on_route": false,
+   "not_measured": "no straight line through the readings (4 of 21 agree)"
+  },
+  {
+   "from": [
+    -124.9,
+    -168.2
+   ],
+   "to": [
+    -127.0,
+    -171.4
+   ],
+   "length_m": 3.8,
+   "on_route": false,
+   "not_measured": "the photo shows concrete with both edges at 0 of 4 places"
+  },
+  {
+   "from": [
+    -126.4,
+    -138.6
+   ],
+   "to": [
+    -124.9,
+    -141.6
+   ],
+   "length_m": 3.4,
+   "on_route": false,
+   "not_measured": "the photo shows concrete with both edges at 2 of 5 places"
+  },
+  {
+   "from": [
+    -89.9,
+    -106.4
+   ],
+   "to": [
+    -89.4,
+    -124.7
+   ],
+   "length_m": 18.3,
+   "on_route": false,
+   "not_measured": "the photo shows concrete with both edges at 7 of 37 places"
+  },
+  {
+   "from": [
+    -89.9,
+    -106.4
+   ],
+   "to": [
+    -102.7,
+    -124.6
+   ],
+   "length_m": 22.3,
+   "on_route": false,
+   "not_measured": "the photo shows concrete with both edges at 9 of 45 places"
+  },
+  {
+   "from": [
+    -134.2,
+    -183.3
+   ],
+   "to": [
+    -111.7,
+    -184.2
+   ],
+   "length_m": 22.5,
+   "on_route": false,
+   "not_measured": "no straight line through the readings (8 of 45 agree)"
+  },
+  {
+   "from": [
+    -134.2,
+    -180.9
+   ],
+   "to": [
+    -134.2,
+    -183.3
+   ],
+   "length_m": 2.4,
+   "on_route": false,
+   "not_measured": "the photo shows concrete with both edges at 5 of 5 places"
+  },
+  {
+   "from": [
+    -127.0,
+    -175.4
+   ],
+   "to": [
+    -134.2,
+    -180.9
+   ],
+   "length_m": 9.1,
+   "on_route": false,
+   "not_measured": "no straight line through the readings (6 of 18 agree)"
+  },
+  {
+   "from": [
+    -51.3,
+    -37.0
+   ],
+   "to": [
+    -24.0,
+    -60.6
+   ],
+   "length_m": 36.1,
+   "on_route": false,
+   "not_measured": "no straight line through the readings (11 of 50 agree)"
+  },
+  {
+   "from": [
+    -73.4,
+    1.8
+   ],
+   "to": [
+    -51.9,
+    -34.2
+   ],
+   "length_m": 41.9,
+   "on_route": false,
+   "not_measured": "no straight line through the readings (17 of 84 agree)"
+  },
+  {
+   "from": [
+    -51.9,
+    -34.2
+   ],
+   "to": [
+    -51.3,
+    -37.0
+   ],
+   "length_m": 2.9,
+   "on_route": false,
+   "not_measured": "the photo shows concrete with both edges at 2 of 6 places"
+  },
+  {
+   "from": [
+    -48.5,
+    24.9
+   ],
+   "to": [
+    -43.2,
+    20.8
+   ],
+   "length_m": 6.7,
+   "on_route": false,
+   "not_measured": "the photo shows concrete with both edges at 0 of 13 places"
+  },
+  {
+   "from": [
+    -27.8,
+    76.9
+   ],
+   "to": [
+    -43.2,
+    20.8
+   ],
+   "length_m": 58.1,
+   "on_route": false,
+   "not_measured": "the photo shows concrete with both edges at 0 of 26 places"
+  },
+  {
+   "from": [
+    -18.3,
+    -49.5
+   ],
+   "to": [
+    -34.7,
+    -80.8
+   ],
+   "length_m": 35.3,
+   "on_route": false,
+   "not_measured": "the photo shows concrete with both edges at 0 of 12 places"
+  },
+  {
+   "from": [
+    -68.0,
+    -78.1
+   ],
+   "to": [
+    -34.3,
+    -126.0
+   ],
+   "length_m": 58.6,
+   "on_route": false,
+   "not_measured": "the photo shows concrete with both edges at 15 of 117 places"
+  }
+ ],
+ "meaning": "off_m: distance between a walkway line and the middle of the concrete the 2023 photo shows, where the photo was read; not_measured: roof, shadow, a paved place or too little to read",
+ "lines_over_lawn": {
+  "on_the_route_picture_m": 0.5,
+  "allowed_m": 5.0,
+  "pass": true,
+  "whole_campus_m": 34.0,
+  "longest": [
+   {
+    "from": [
+     -154.7,
+     -276.2
+    ],
+    "to": [
+     -158.7,
+     -298.7
+    ],
+    "lawn_m": 19.0,
+    "length_m": 22.9
+   },
+   {
+    "from": [
+     -152.8,
+     -263.4
+    ],
+    "to": [
+     -154.7,
+     -276.2
+    ],
+    "lawn_m": 9.0,
+    "length_m": 12.9
+   }
+  ]
+ },
+ "lines_inside_buildings": {
+  "whole_campus_m": 280.0,
+  "stretches": 14,
+  "on_links_marked_indoor_m": 266.0,
+  "on_other_links_m": 14.0,
+  "allowed_on_other_links_m": 25.0,
+  "indoor_links": {
+   "links": 9,
+   "length_m": 418.2,
+   "closed_edges": [
+    333,
+    334,
+    337,
+    338,
+    339,
+    340,
+    341,
+    342,
+    343,
+    344,
+    345,
+    346,
+    613,
+    614,
+    805,
+    806,
+    807,
+    808
+   ]
+  },
+  "indoor_links_on_the_route": [],
+  "pass": true,
+  "meaning": "walkway lines that cross a building the simulator has as a solid block. Links well inside one are marked `indoor` in the route graph and no route is planned over them (the cart never goes indoors). What is left on other links is a walk clipping a wall or ending in a doorway",
+  "longest": [
+   {
+    "from": [
+     -82.7,
+     242.2
+    ],
+    "to": [
+     -83.5,
+     299.2
+    ],
+    "inside_a_building_m": 57.0,
+    "length_m": 57.0,
+    "name": "Peregrine Path",
+    "indoor_link": true
+   },
+   {
+    "from": [
+     -70.8,
+     187.6
+    ],
+    "to": [
+     -69.6,
+     231.3
+    ],
+    "inside_a_building_m": 42.5,
+    "length_m": 43.7,
+    "name": "Peregrine Path",
+    "indoor_link": true
+   },
+   {
+    "from": [
+     -79.2,
+     78.1
+    ],
+    "to": [
+     -79.2,
+     135.2
+    ],
+    "inside_a_building_m": 35.0,
+    "length_m": 57.1,
+    "name": "Peregrine Path",
+    "indoor_link": true
+   },
+   {
+    "from": [
+     -83.5,
+     299.2
+    ],
+    "to": [
+     -116.4,
+     299.4
+    ],
+    "inside_a_building_m": 33.0,
+    "length_m": 32.9,
+    "name": "Peregrine Path",
+    "indoor_link": true
+   },
+   {
+    "from": [
+     -116.6,
+     334.4
+    ],
+    "to": [
+     -116.8,
+     359.3
+    ],
+    "inside_a_building_m": 25.0,
+    "length_m": 24.9,
+    "name": "Peregrine Path",
+    "indoor_link": true
+   },
+   {
+    "from": [
+     -116.4,
+     299.4
+    ],
+    "to": [
+     -116.5,
+     321.7
+    ],
+    "inside_a_building_m": 22.5,
+    "length_m": 22.3,
+    "name": "Peregrine Path",
+    "indoor_link": true
+   },
+   {
+    "from": [
+     -116.5,
+     321.7
+    ],
+    "to": [
+     -116.6,
+     334.4
+    ],
+    "inside_a_building_m": 12.5,
+    "length_m": 12.7,
+    "name": "Peregrine Path",
+    "indoor_link": true
+   },
+   {
+    "from": [
+     -79.8,
+     230.5
+    ],
+    "to": [
+     -79.6,
+     242.2
+    ],
+    "inside_a_building_m": 11.5,
+    "length_m": 11.7,
+    "name": "Peregrine Path",
+    "indoor_link": true
+   },
+   {
+    "from": [
+     -70.8,
+     180.1
+    ],
+    "to": [
+     -70.8,
+     187.6
+    ],
+    "inside_a_building_m": 7.5,
+    "length_m": 7.5,
+    "name": "Peregrine Path",
+    "indoor_link": true
+   },
+   {
+    "from": [
+     -69.6,
+     231.3
+    ],
+    "to": [
+     -75.9,
+     231.3
+    ],
+    "inside_a_building_m": 6.5,
+    "length_m": 6.3,
+    "name": "Peregrine Path",
+    "indoor_link": true
+   },
+   {
+    "from": [
+     121.1,
+     88.6
+    ],
+    "to": [
+     121.6,
+     92.1
+    ],
+    "inside_a_building_m": 3.5,
+    "length_m": 3.5,
+    "name": null,
+    "indoor_link": true
+   },
+   {
+    "from": [
+     -70.8,
+     176.9
+    ],
+    "to": [
+     -70.8,
+     180.1
+    ],
+    "inside_a_building_m": 3.0,
+    "length_m": 3.2,
+    "name": "Peregrine Path",
+    "indoor_link": false
+   }
+  ]
+ },
+ "all_pass": true
+}

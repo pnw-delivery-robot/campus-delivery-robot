@@ -8,7 +8,7 @@ deliverables:
   manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; faked gamepad only
   differential: verified     # retired by D-013
   sensors: in_progress
-  worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; Student Union and Gyte with covered walks, columns, courtyard; walls, dock, bell tower on Peregrine Path (sizes mostly estimated); ground repainted dark/light/green; car surfaces along the route traced from the 2023 photo, straight curbs; walkways drawn as connected strips; walkway lines on the route picture fitted to the 2023 photo (within 0.2 m, checked in CI), route 356 m; brick and concrete building fronts, shaped tree crowns, sky (looks only, generic windows); lawn as its own surface with rolling resistance (chosen numbers, grass test in CI); street sidewalks OSM does not map read off the 2023 aerial (10 Dec); building outlines on the 2018 lidar roofs since 10 Dec (D-021)
+  worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; Student Union and Gyte with covered walks, columns, courtyard; walls, dock, bell tower on Peregrine Path (sizes mostly estimated); ground repainted dark/light/green; car surfaces along the route traced from the 2023 photo, straight curbs; walkways drawn as connected strips; walkway lines on the route picture fitted to the 2023 photo (within 0.2 m, checked in CI), route 356 m; brick, concrete, siding and metal building fronts of the kind seen (16 of 17), shaped tree crowns, sky (looks only, generic windows); lawn as its own surface with rolling resistance (chosen numbers, grass test in CI); street sidewalks OSM does not map read off the 2023 aerial (10 Dec); building outlines on the 2018 lidar roofs since 10 Dec (D-021); roof heights re-measured inside them (none changed by more than 0.3 m) and the fronts of 16 of 17 buildings right in kind since 10 Dec (docs/reports/2026-12-10-building-heights-fronts/); walks by the moved walls, Powers' demolished corridor wing out of its outline and its east lean-to roof built (10 Dec, docs/reports/2026-12-10-walks-by-walls/)
   ros_launch_bridge: working
   cad: working          # concept v0
   routing_interface: in_progress
@@ -20,30 +20,25 @@ deliverables:
   agent_skills: working
   robustness_dr: working   # simulation only
 known_issues:
-  - 13_m_of_walkway_line_clips_building_walls_or_ends_in_a_doorway_not_fixed   # tools/campus_surface.py lines; indoor links are marked and left out since 9 Dec, links through a building's doors since 10 Dec
-  - walks_meeting_at_powers_corridor_end_1p5_m_inside_its_outline_left_open_not_checked_on_site   # node 55, docs/reports/2026-12-10-door-links/
   - grass_numbers_are_chosen_not_measured_rolling_resistance_0p2_plus_0p2_per_mps_lip_1p5_cm   # docs/reports/2026-12-09-grass/
   - ground_friction_has_no_effect_in_the_finalized_gazebo_build_only_the_wheels_friction_counts   # DART 6.19.5, gz-physics 7.5.0; history (D-022)
   - simulated_motors_have_a_flat_torque_cap_with_the_default_cap_the_cart_does_not_slow_on_grass   # BLOCKERS
   - perception_does_not_see_the_edge_of_a_path_only_the_map_keeps_the_cart_on_it
   - walkway_lines_off_the_route_picture_fitted_only_to_a_50_cm_photo   # 136 points moved (9-10 Dec, tools/campus_walk_fit.py --wide, round 3 --split --profile: south sidewalk, narrow walks, under trees, canopy); points within 2 m of a building and moves under 0.5 m left; 15 of 34 walks on the route picture cannot be measured (roof, shadow, plaza)
-  - calumet_hall_site_grass_patch_paints_grass_over_28_m_of_the_walk_under_trees   # the patch is estimated from the illustrated map; the walk is on the 2023 photo; nobody has checked it since Calumet Hall was built (docs/reports/2026-12-10-walk-lines-round-3/)
   - ragged_paving_edges_and_lawn_islands_on_campus_81_places_left_each_with_a_verdict   # 94 places 1,360 m2 -> 81 places 1,018 m2 (docs/reports/2026-12-10-ragged-ground/): 45 handed over to streets, walks, buildings; 16 lawn islands in deep shadow 973 m2 unread; 171st south and 170th unread under trees
   - lidar_2018_out_of_date_north_of_gyte_building_demolished_before_2023   # x -106 to -47, y 139.5 to 169; its seven phantom trunks dropped by site patches (docs/reports/2026-12-10-ragged-ground/)
   - concrete_streets_drawn_dark_like_asphalt   # widths measured since 10 Dec (docs/reports/2026-12-10-street-widths/): 171st 9.3, 172nd 5.5, Woodmar 9.2 m
-  - streets_without_a_raised_curb_get_a_15_cm_curb_in_the_model   # 172nd and 170th Street, worlds_src/street_view/streets_2026-12-10.yaml sw-01, sw-03
-  - lidar_covered_margin_reaches_9_m_past_the_tiles_so_streets_leaving_them_have_10_m_gaps   # Wicker Avenue north edge, 173rd Street east edge, 1,290 m2 of OSM car parks; 170th filled 10 Dec (docs/reports/2026-12-10-170th-street-gap/)
-  - 170th_street_drawn_4_m_west_and_9_m_east_of_the_filled_stretch_about_6_m_real   # docs/reports/2026-12-10-170th-street-gap/
-  - founders_plaza_curb_ramp_placed_about_2_m_into_woodmar_avenue   # generator carve where a walk ends on car surface (tools/campus_ground.py build)
-  - model_puts_a_15_cm_curb_along_every_car_surface_172nd_street_seems_to_have_none   # worlds_src/street_view/ground_2026-12-10_campus.yaml gv-08
-  - walk_east_of_powers_at_x_-87p8_runs_0p4_m_from_the_moved_wall_under_an_unbuilt_low_canopy   # off the route; building outlines moved onto the 2018 lidar on 10 Dec (D-021, docs/reports/2026-12-10-building-offsets/)
-  - building_roof_heights_not_re-measured_inside_the_moved_outlines   # worlds_src/indiana/building_heights_2018.json: the garage would read 0.1 m lower, Anderson from 3 % of its roof
+
   - campus_frame_mixes_wgs84_osm_and_nad83_photo_lidar_about_1p2_m_apart   # the walk lines' shift equals NAD83(2011) minus WGS 84 here; the moved building outlines are NAD83 (lidar); matters for GPS and RTK
-  - real_drop_of_about_10_cm_at_the_main_walks_east_edge_south_of_y_-190_is_not_in_the_model   # 2018 lidar; the model's step is 2.2 m further east, at the car park's flush edge
   - lamp_post_beside_the_north_accessible_stalls_not_built_the_mark_at_the_south_stalls_unclear   # worlds_src/street_view/satellite_view_2026-12-09.yaml
-  - curb_ramp_at_the_main_walks_south_end_not_modelled_bulge_and_ramp_in_the_drive_instead   # needs ramps with flared sides
+  - curb_ramp_at_the_main_walks_south_end_not_modelled_bulge_and_ramp_in_the_drive_instead   # needs ramps with flared sides (tapered curb faces, which the export check forbids) and the walk line's correction; docs/reports/2026-12-10-kerbs/
+  - main_walks_east_edge_drawn_as_a_15_cm_vertical_step_from_2018_lidar_not_checked_today   # ground.lawn_at_road_level; lidar 10 cm (6 to 30); drop or slope: BLOCKERS
+  - 170th_street_verges_lie_5_to_25_cm_below_the_street_drawn_as_a_lawn_grade_up   # the model has nothing below road level; docs/reports/2026-12-10-kerbs/
+  - flush_street_edges_and_the_low_planting_strip_have_no_turf_so_no_lawn_drag   # ground.kerbs grades, ground.lawn_at_road_level
   - people_in_the_simulator_are_cylinders_no_camera_detector_can_be_tested_on_them
-  - building_fronts_are_generic_12_of_17_buildings_not_looked_at
+  - calumet_hall_front_estimated_no_imagery_we_may_use_shows_it_built   # opened Aug 2026; worlds_src/street_view/fronts_2026-12-10.yaml fr-12; our own photos on the route survey (issue #14)
+  - building_fronts_right_in_kind_but_window_rhythm_storeys_pitched_roofs_and_entrances_generic   # 16 of 17 fronts seen since 10 Dec (docs/reports/2026-12-10-building-heights-fronts/); Peregrine and Griffin have pitched roofs the model does not draw; Police and University Services entrances not drawn
+  - seven_building_heights_are_estimates_outside_or_at_the_edge_of_the_lidar_tiles_or_built_after_2018   # Fitness Center, Peregrine, Griffin, University Services outside; Anderson 3 % of its roof seen; Nelson and Calumet Hall newer
   - position_estimate_unfinished_kept_as_the_tag_archive_feat_localization
   - two_zone_curb_sensing_untested_on_hardware
   - braking_2p5_mps2_untested_on_hardware
