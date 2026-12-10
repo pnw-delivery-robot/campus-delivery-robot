@@ -6,8 +6,8 @@ world finalized at the tag `gazebo-final` was. Where things are and how high the
 both. The rows on looks (fronts, walkway surface, ground picture, furniture, people, light) describe the Gazebo
 world of 8 Dec; Unity's looks are new and are described in `docs/unity/layers.md` and `docs/unity/life.md`.
 
-Checked 2026-12-02 (looks updated 2026-12-08) against the public lidar survey (`python tools/campus_accuracy.py`) and the 2023 aerial photo.
-**Short answer: where things are is right to about a metre or two; how things look is generic (brick and concrete fronts of the right kind for 5 of 17 buildings since 8 Dec, `docs/reports/2026-12-08-campus-looks/`).**
+Checked 2026-12-02 (looks updated 2026-12-08; heights re-measured and fronts looked at 2026-12-10) against the public lidar survey (`python tools/campus_accuracy.py`) and the 2023 aerial photo.
+**Short answer: where things are is right to about a metre or two; how things look is generic (fronts of the right kind for 16 of 17 buildings since 10 Dec, `docs/reports/2026-12-10-building-heights-fronts/`; windows generic).**
 Simulation only. Nothing here has been checked with a tape measure yet (route survey, issue #14).
 
 ![south lot](img/campus_south_lot.png)
@@ -16,10 +16,10 @@ Simulation only. Nothing here has been checked with a tape measure yet (route su
 
 | Thing | In the world | How good | How we know |
 | --- | --- | --- | --- |
-| Building positions and outlines | 17 buildings | **good**: for the 10 we could check, 87–99 % of each outline has a roof under it | 2018 lidar |
-| Building heights | lidar roof height for 10; guesses for 7 | **good for 10** (flat roof to about half a metre; roof plant and penthouses are not modelled). Before this check the guesses were off by 1.9 m on average, 5 m at worst | 2018 lidar |
+| Building positions and outlines | 17 buildings | **good**: for the 10 we could check, 86–100 % of each outline has a roof under it (since 10 Dec the outlines sit on the lidar roofs, D-021) | 2018 lidar |
+| Building heights | lidar roof height for 10; guesses for 7 | **good for 10** (flat roof to about half a metre; roof plant and penthouses are not modelled); re-measured inside the moved outlines on 10 Dec, none changed by more than 0.3 m. Before this check the guesses were off by 1.9 m on average, 5 m at worst | 2018 lidar |
 | Buildings we could not check | 5 outside our lidar tiles (Fitness Center, Peregrine, Griffin, Anderson, University Services); 2 built after 2018 (Nils K. Nelson, Calumet Hall) | **unknown**; Calumet Hall is traced from a drawing, ±5 m | none yet |
-| Building fronts, doors, windows | since 8 Dec: brick or concrete fronts with windows on every wall, of six kinds; 6 doors at written-down places | **right in kind for 5 of 17 buildings** (Student Union, Lawshe seen; Anderson, Nelson, garage stated or seen earlier); windows, bays and storeys are generic; 12 buildings not looked at | Street View notes, `facade:` sources |
+| Building fronts, doors, windows | since 8 Dec: fronts with windows on every wall; since 10 Dec of eleven kinds (brick, buff brick, brick with a window ribbon, brick and metal, lap siding, ribbed metal, concrete, panels), blank where no windows were seen; 6 doors at written-down places | **right in kind for 16 of 17 buildings** (11 looked at on 10 Dec, `worlds_src/street_view/fronts_2026-12-10.yaml`; Calumet Hall estimated, built after every picture we may use); windows, bays, storeys, pitched roofs and entrances are generic | Street View notes, `facade:` sources |
 | Roads, drives, parking lots | every asphalt surface, 23 % of the area | **good**: edges within about 1 m (traced from the photo along the route, the 2018 grid elsewhere); since 8 Dec the car park beside the main walk is read off the photo edge by edge: its west edge within 0.1 m of the reading (it was 1.2 m off, with teeth where cars and wheel stops stood); the readings themselves are good to about 0.2 m. Other car parks along the route still have traced edges | lidar echo strength + 2023 photo; `tools/campus_photo_profile.py` |
 | Curbs | a 15 cm step at every asphalt edge | **partly**: where a real curb exists it is 14.5 cm (median), but only about a third of edges have one. Measured 8 Dec beside the main walk: the car park's whole west edge is flush (apron, pads, kerb with lawn strip: 0 to 3 cm), and the real step is at the walk's east edge, about 10 cm down into the planting strip south of y = -190. The model has neither right there: a curb at the flush edge, nothing at the drop | lidar; 2024 street imagery on Woodmar; `docs/reports/2026-12-08-car-park-edge/` |
 | Curb ramps | 104, one wherever a walkway meets a road | **unverified**: generated, 1:12, not where the real ones are | none |
@@ -46,27 +46,29 @@ Simulation only. Nothing here has been checked with a tape measure yet (route su
 
 ## Buildings, one by one
 
-| Building | height before (guess) | lidar roof | lidar top | footprint with a roof under it |
-| --- | --- | --- | --- | --- |
-| 169th St. Parking Garage | 12.0 m | 10.2 m | 12.3 m | 97 % |
-| Purdue Fitness & Recreation Center | 12.0 m | outside the lidar tiles we have |  | 0 % |
-| Peregrine Hall | 12.0 m | outside the lidar tiles we have |  | 0 % |
-| Griffin Hall | 12.0 m | outside the lidar tiles we have |  | 0 % |
-| C.H. Lawshe Hall | 12.0 m | 12.9 m | 13.0 m | 96 % |
-| Student Union and Library | 12.0 m | 13.3 m | 17.6 m | 92 % |
-| Donald S. Powers Computer Education Building | 8.0 m | 8.7 m | 9.6 m | 94 % |
-| Andrey A. Potter Laboratory Building | 12.0 m | 11.7 m | 11.8 m | 88 % |
-| Classroom Office Building | 12.0 m | 14.2 m | 14.3 m | 95 % |
-| Edward D. Anderson Building | 12.0 m | outside the lidar tiles we have |  | 2 % |
-| Gene Stratton Porter Hall | 12.0 m | 8.5 m | 8.6 m | 96 % |
-| Purdue University Police | 12.0 m | 7.0 m | 7.2 m | 99 % |
-| University Services | 12.0 m | outside the lidar tiles we have |  | 0 % |
-| Nils K. Nelson Bioscience Innovation Buildin | 16.0 m | built after the 2018 survey |  | 0 % |
-| Calumet Hall | 10.2 m | built after the 2018 survey |  | 0 % |
-| Millard E. Gyte Science Building | 8.0 m | 8.3 m | 11.6 m | 87 % |
-| Gyte Annex | 8.0 m | 5.3 m | 5.5 m | 94 % |
+Measured 10 Dec inside the moved outlines (`python tools/campus_accuracy.py`, `docs/reports/2026-12-10-building-heights-fronts/`).
 
-10 of 17 buildings measured. Guessed height minus lidar: median +0.0 m, mean absolute 1.9 m, worst +5.0 m.
+| Building | height before (guess) | lidar roof (median) | quartiles | lidar top (p90) | outline with a roof under it |
+| --- | --- | --- | --- | --- | --- |
+| 169th St. Parking Garage | 12.0 m | 10.1 m | 9.5 to 11.2 m | 12.3 m | 99 % |
+| Purdue Fitness & Recreation Center | 12.0 m | outside the lidar tiles we have |  |  | 0 % |
+| Peregrine Hall | 12.0 m | outside the lidar tiles we have |  |  | 0 % |
+| Griffin Hall | 12.0 m | outside the lidar tiles we have |  |  | 0 % |
+| C.H. Lawshe Hall | 12.0 m | 12.9 m | 12.9 to 13.0 m | 13.0 m | 97 % |
+| Student Union and Library | 12.0 m | 13.3 m | 13.2 to 13.7 m | 17.6 m | 100 % |
+| Donald S. Powers Computer Education Building | 8.0 m | 8.7 m | 8.7 to 8.7 m | 9.0 m | 97 % |
+| Andrey A. Potter Laboratory Building | 12.0 m | 11.7 m | 11.7 to 11.8 m | 11.8 m | 92 % |
+| Classroom Office Building | 12.0 m | 14.2 m | 14.2 to 14.2 m | 14.3 m | 97 % |
+| Edward D. Anderson Building | 12.0 m | at the edge of the lidar tiles: 3 % of the roof seen, not used | 12.1 to 12.5 m |  | 3 % |
+| Gene Stratton Porter Hall | 12.0 m | 8.5 m | 8.4 to 8.6 m | 8.6 m | 97 % |
+| Purdue University Police | 12.0 m | 7.0 m | 6.9 to 7.1 m | 7.1 m | 99 % |
+| University Services | 12.0 m | outside the lidar tiles we have |  |  | 0 % |
+| Nils K. Nelson Bioscience Innovation Buildin | 16.0 m | built after the 2018 survey |  |  | 0 % |
+| Calumet Hall | 10.2 m | built after the 2018 survey |  |  | 0 % |
+| Millard E. Gyte Science Building | 8.0 m | 8.3 m | 8.1 to 8.6 m | 11.6 m | 86 % |
+| Gyte Annex | 4.0 m | 5.3 m | 5.1 to 5.4 m | 5.4 m | 98 % |
+
+10 of 17 buildings measured. Guessed height minus lidar: median -0.5 m, mean absolute 1.7 m, worst +5.0 m.
 
 ## What would raise the accuracy most, in order
 

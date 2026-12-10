@@ -27,10 +27,15 @@
  },
  "styles": [
   "brick_brown",
+  "brick_buff",
   "brick_red",
+  "brick_red_metal",
+  "brick_red_ribbon",
   "concrete_cream",
   "concrete_grey",
   "garage_brick",
-  "panel_silver"
+  "metal_tan",
+  "panel_silver",
+  "siding_tan"
  ]
 }
