@@ -19,6 +19,7 @@ How:
     one (28,000-40,000). Cells of weak single-return ground echoes, at least 3 m wide, are car surfaces.
     Concrete streets (171st, 172nd, Woodmar) cannot be told from sidewalks this way and come from the
     OpenStreetMap centreline at the width measured across each (CONCRETE_STREETS), drawn on the 0.5 m cells.
+    So does a stretch of a street the echo misses for another reason (170th Street at the tiles' east edge).
     Asphalt of 2018 that the 2023 aerial photo shows as light concrete or lawn (the plaza south of the
     Nils K. Nelson building, for one) is taken out again.
   * trees: anything 3 m or more above the bare-earth model that is not a building and returns several echoes
@@ -70,7 +71,18 @@ CONCRETE_STREETS = {
     # photo only: brightness 4.92 [4.55, 5.91] m (21 stretches), saturation 6.22 [5.40, 7.47] (18). Middle: +0.06
     # and -0.81 disagree, so on the line.
     "172nd Street": [((-1e9, 1e9), 5.5, 0.0)],
+    # Only x = 250 to 274, where the lidar finds nothing (docs/reports/2026-12-10-170th-street-gap/). Not sparse
+    # points (0.5 per m2, as all along the street): the weak-echo strip in the street's middle fades out between
+    # x = 250 and 256 and the paving east of it echoes like concrete (median 28,800 at x 256 to 262); then the 12
+    # tiles end at x = 262.5, inside the margin where `covered` still trusts them, so OpenStreetMap is not drawn
+    # either until x = 272. Street View May 2024: one narrow street of pale, coarse paving (no joints seen), no
+    # raised curb, lawns flush. Photo over the whole street: brightness 6.16 [5.49, 7.54] m (13 stretches),
+    # saturation 6.04 [5.82, 7.36] (11); in this stretch 9 of 10 readings put the middle south of the line
+    # (medians -0.24 and -0.58), where the 2018 asphalt strip west of it lies. The rest of the street is as before.
+    "170th Street": [((250.0, 274.0), 6.0, -0.4)],
 }
+# streets concrete along their whole length: not in the asphalt width median, not drawn again outside the tiles
+WHOLLY_CONCRETE = {k for k, v in CONCRETE_STREETS.items() if any(lo <= -1e9 and hi >= 1e9 for (lo, hi), _, _ in v)}
 
 
 def kind(p):
@@ -231,11 +243,11 @@ def car_surface(P, osm, extra):
         if len(w) >= 5:
             widths.setdefault(r_["name"], []).extend(w)
     widths = {k: round(float(np.median(v)), 1) for k, v in widths.items()}
-    asphalt_named = [v for k, v in widths.items() if k not in CONCRETE_STREETS]
+    asphalt_named = [v for k, v in widths.items() if k not in WHOLLY_CONCRETE]
     default_w = round(float(np.median(asphalt_named)), 1) if asphalt_named else 9.0
     # everything outside the lidar tiles: OpenStreetMap geometry at the measured width (the default where none)
     for r_ in osm["roads"]:
-        if r_["name"] not in CONCRETE_STREETS:
+        if r_["name"] not in WHOLLY_CONCRETE:
             car |= line_mask([r_["pts"]], widths.get(r_["name"], default_w) / 2, res) & ~covered
     car |= (line_mask(service, 2.5, res) | polygon_mask(osm["parking"], res)) & ~covered
     car &= ~buildings

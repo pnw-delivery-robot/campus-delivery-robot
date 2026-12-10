@@ -44,6 +44,14 @@
     "width_m": 5.5,
     "middle_from_osm_m": 0.0
    }
+  ],
+  "170th Street": [
+   {
+    "from": 250.0,
+    "to": 274.0,
+    "width_m": 6.0,
+    "middle_from_osm_m": -0.4
+   }
   ]
  },
  "cells_without_lidar_use": "OpenStreetMap geometry",
@@ -57,14 +65,14 @@
    ]
   },
   "ground_beside_car_surface_minus_car_surface": {
-   "n": 2086,
+   "n": 2046,
    "median_m": 0.04,
    "quartiles_m": [
     -0.025,
     0.11
    ]
   },
-  "share_of_car_edges_with_a_step_over_8cm": 0.34,
+  "share_of_car_edges_with_a_step_over_8cm": 0.35,
   "median_of_steps_over_8cm_m": 0.14,
   "note": "single lidar heights are good to about 5 cm; medians over hundreds of places are much better. The outside point is 1.5 m beyond the edge, so it sits on lawn, verge or sidewalk."
  }

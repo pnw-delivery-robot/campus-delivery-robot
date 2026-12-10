@@ -56,6 +56,25 @@ Not run: Gazebo curb test and route drive (frozen, D-018). Found: `claude/fix-ca
 north sidewalk "Ontario to Wicker" starts at x = 133.5, 0.8 m inside Ontario's new east curb: trim it to
 about 134.7 when merging. Evidence: `docs/reports/2026-12-10-ontario-width/`. Simulation only.
 
+## 2026-12-10 late (the gap in 170th Street at the lidar's east edge) · Claude with Jih · claude/pensive-lederberg-300a63
+Did: found by the campus-surfaces session: 170th Street was lawn, 15 cm up, for 18 m at x = 254 to 272 between two
+road-level stretches; the 2023 aerial shows street. Why: not sparse points (0.5 per m2 all along). (1) In 2018
+only a 4 m strip in the street's middle echoed weakly like asphalt; it fades out between x = 250 and 256 and the
+street east of it echoes like concrete (median 28,800). Street View May 2024 (`worlds_src/street_view/
+streets_2026-12-10.yaml`, sw-03): one pale, coarse paving all along, no joints seen, no raised curb. (2) The 12
+lidar tiles end at x = 262.5, but `covered` reaches about 9 m past the last point, and OSM roads are drawn only
+outside it, so x = 262.5 to 272 was drawn by neither. Fix: `CONCRETE_STREETS` in `tools/campus_lidar.py` gets a
+stretch of 170th, x = 250 to 274, 6.0 m wide (photo over the whole street: brightness 6.16, saturation 6.04 m,
+`tools/campus_street_width.py`), middle 0.4 m south of OSM; a street concrete only in part keeps its asphalt
+width and its OSM drawing outside the tiles (`WHOLLY_CONCRETE`). Mask: one piece added, 116 m2 at x = 250 to
+272.5, y = 240.5 to 246.5, nothing removed (an unchanged re-run reproduced the committed files byte for byte).
+Trees byte-identical. Graph, map, route (356.2 m), 101 ramps and 1,105 trees unchanged; the height grid differs
+only in the gap. Ground look check and walk line check pass (walk numbers identical); `tools/unity_look/
+build_all.py` into a scratch folder: every layer check passes. Evidence: `docs/reports/2026-12-10-170th-street-gap/`.
+Found, not changed: the same margin leaves ~10 m gaps in Wicker Avenue (north edge) and 173rd Street (east edge)
+and 1,290 m2 of OSM car parks undrawn; 170th is drawn 4 m west of the stretch and 9 m east of it, about 6 m real.
+Not run: Gazebo curb test and route drive (frozen, D-018); Unity project not rebuilt. Simulation only.
+
 ## 2026-12-10 late (the concrete streets at the widths they have) · Claude with Jih · claude/fix-concrete-street-widths-ec87fc
 Did: from the ground-survey session: "give the concrete streets the widths they really have". 171st, 172nd and
 Woodmar were drawn from OSM's line at one 9.5 m default (the median of the asphalt streets, one of them Ontario's

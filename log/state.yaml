@@ -29,7 +29,9 @@ known_issues:
   - calumet_hall_site_grass_patch_paints_grass_over_28_m_of_the_walk_under_trees   # the patch is estimated from the illustrated map; the walk is on the 2023 photo; nobody has checked it since Calumet Hall was built (docs/reports/2026-12-10-walk-lines-round-3/)
   - ragged_paving_edges_and_lawn_islands_on_campus_drawn_from_the_photo_outline_left_as_they_are   # 102 places 1,386 m2 off walks and kerbs (docs/reports/2026-12-10-campus-surfaces/); street sidewalks now site patches; 171st south and 170th unread under trees
   - concrete_streets_drawn_dark_like_asphalt   # widths measured since 10 Dec (docs/reports/2026-12-10-street-widths/): 171st 9.3, 172nd 5.5, Woodmar 9.2 m
-  - streets_without_a_raised_curb_get_a_15_cm_curb_in_the_model   # 172nd Street, worlds_src/street_view/streets_2026-12-10.yaml sw-01
+  - streets_without_a_raised_curb_get_a_15_cm_curb_in_the_model   # 172nd and 170th Street, worlds_src/street_view/streets_2026-12-10.yaml sw-01, sw-03
+  - lidar_covered_margin_reaches_9_m_past_the_tiles_so_streets_leaving_them_have_10_m_gaps   # Wicker Avenue north edge, 173rd Street east edge, 1,290 m2 of OSM car parks; 170th filled 10 Dec (docs/reports/2026-12-10-170th-street-gap/)
+  - 170th_street_drawn_4_m_west_and_9_m_east_of_the_filled_stretch_about_6_m_real   # docs/reports/2026-12-10-170th-street-gap/
   - founders_plaza_curb_ramp_placed_about_2_m_into_woodmar_avenue   # generator carve where a walk ends on car surface (tools/campus_ground.py build)
   - model_puts_a_15_cm_curb_along_every_car_surface_172nd_street_seems_to_have_none   # worlds_src/street_view/ground_2026-12-10_campus.yaml gv-08
   - osm_building_outlines_about_1p55_m_west_0p3_m_north_of_the_2018_lidar_roofs_not_moved   # docs/reports/2026-12-10-building-offsets/; 7 of 14 OSM buildings measured; team question (issue #50, BLOCKERS); walk lines were 0.83 m west, 0.70 m north (docs/reports/2026-12-10-campus-walk-lines/)
