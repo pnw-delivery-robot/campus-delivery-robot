@@ -27,7 +27,7 @@ import campus_walk_fit as wf  # noqa: E402
 
 ROUTE_OFF, OTHER_OFF = 0.3, 0.5      # m: how far a line may lie from the middle of its concrete (measured to +/- 0.2 m)
 LAWN_UNDER_LINES_M = 5.0             # metres of walkway line on the route picture whose own middle may be painted lawn
-INSIDE_UNMARKED_M = 25.0      # metres of line inside solid buildings on links that are not marked indoor (20.5 m on 9 Dec: wall clips, one doorway)
+INSIDE_UNMARKED_M = 25.0      # metres of line inside solid buildings on links that are not marked indoor (13.5 m on 10 Dec: walks meeting at or ending in doorways, two wall clips)
 MIN_MEASURED_ROUTE = 0.75            # share of the route's raised length that the photo must be able to measure
 
 

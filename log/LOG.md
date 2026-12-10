@@ -215,6 +215,31 @@ the tool fits it as one 160 m walk and finds no straight line, so it is not move
 Evidence: `docs/reports/2026-12-10-campus-walk-lines/`. Walk line check all pass; `tools/unity_look/build_all.py`
 into a scratch folder: every layer check passes (truth 26/26, ground 14/14). Unity project not rebuilt. Simulation only.
 
+## 2026-12-10 (no route through building doors) · Claude with Jih · fix/door-links-indoor
+Did: follows the Street View walk of 9 Dec (pw-05): the walk to Gene Stratton Porter Hall's glass link door ran
+on through the one-storey link, 3.5 m inside the outline and never 1.7 m from a wall, and stayed open to the
+planner (the 9 Dec rule needs 3 m more than 1.5 m inside).
+(1) `tools/gen_campus.py`: a link is also indoor when its line goes in through one wall of a solid building and
+out through another, with the outline more than 1.5 m beyond the line on both sides (`through_walls()`). That
+catches the Gene Stratton Porter link (8.5 m on its smaller side) and none of the wall clips (0.26 m at most).
+(2) `worlds_src/pnw_hammond_extra.yaml`, new `indoor_links`: links closed by hand with a source, for walks through
+a building that OpenStreetMap splits at a node inside it. One case: the Classroom Office-Anderson link, a
+corridor with a glass door on each face (Street View Jul 2011, `entrances_2026-12-09.yaml`, `northwest.yaml`);
+both walks to its doors closed. Geometry cannot tell it from Powers' corridor end, where the walks meet 1.5 m
+inside an outline that the aerial shows about 3 m too long; that junction stays open.
+(3) Every indoor link now says why (`indoor_why`). 9 links, 412.6 m: new are 613/614, 805 to 808. For Andre: no
+id changed, no line moved (945 features, same geometry). `closed_edges` in the report.
+Evidence: `docs/reports/2026-12-10-door-links/` (picture of the three places, walk-lines check, indoor list).
+`tests/campus_walk_lines_check.py --share` all pass, committed graph is the built one; line inside buildings on
+unmarked links 20.5 m -> 13.5 m; `tools/campus_surface.py indoor` lists 613/614; the SULB to Calumet Hall route
+file is byte for byte the same. Nodes inside a building that a route could pass through: 2 -> 1 (Powers).
+Limits: the Unity ground painter (`tools/unity_look/ground.py`) lines up walk panels only along open links, so
+on the three newly closed links (about 103 m, nearly all outdoors) the walks would get the plaza pattern; not
+rebuilt (no shapely here). A closed link is closed whole, including its outdoor walk up to the door. Not run:
+Gazebo tests (frozen, D-018; nothing moved). Nothing measured on site.
+Next: someone on site at Powers' corridor end (do the walks meet in front of it?); the Unity ground painter to
+line up panels on the outdoor part of indoor links.
+
 ## 2026-12-09 (Street View walk over the walkway lines the photo cannot settle) · Claude with Jih · fix/east-walk-lines
 Did: Jih: "keep going around pnw using the walking through google maps to fix the paths". Picked the lines from
 `tools/campus_surface.py lines` (over lawn, inside buildings) and `tools/campus_walk_fit.py` (no fit), opened

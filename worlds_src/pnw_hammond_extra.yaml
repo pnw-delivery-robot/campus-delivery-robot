@@ -900,6 +900,24 @@ endpoints:
   SULB: {building: Student Union and Library, door: [-46.0, 12.2]}
   Calumet Hall: {building: Calumet Hall, door: [-105, -288]}
 
+# Route-graph links no route is planned over (`indoor: true`), beyond the ones tools/gen_campus.py finds itself
+# (a line well inside a building, or in through one wall and out through another). Here: a walk through a
+# building that OpenStreetMap splits at a node inside it. Each half only ends inside, and the generator cannot
+# tell that from walks meeting a path in front of a door where the outline is a little long (Powers' corridor
+# end, 10 Dec), so it is listed by hand. What it is: Street View; where: the aerial. `at`: a point within 1 m of
+# the link's line and of no other link (the build stops otherwise). The cart never goes indoors (Jih, 9 Dec).
+indoor_links:
+  - name: Classroom Office-Anderson link, walk to its west door
+    at: [-125.0, 322.1]
+    source: >-
+      Street View Jul 2011, worlds_src/street_view/entrances_2026-12-09.yaml ("link to Anderson, west face") and
+      northwest.yaml (its east face): a one-storey enclosed corridor with a glass double door on each face and a
+      walk to each; "people pass through it, a cart cannot". This walk (from Woodmar Ave) and the court walk meet
+      the indoor Peregrine Path at one node inside the corridor, so together they run through it.
+  - name: Classroom Office-Anderson link, walk to its east door
+    at: [-114.0, 322.2]
+    source: the same two notes; the other half of the walk through the link, across the court to its east door
+
 defaults:
   storey_height_m: 4.0
   default_levels: 3
