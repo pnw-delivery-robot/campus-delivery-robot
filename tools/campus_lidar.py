@@ -17,8 +17,8 @@ Outputs (committed, read by tools/gen_campus.py):
 How:
   * car surfaces: asphalt returns a weak laser echo (about 10,000-20,000 here), concrete and grass a strong
     one (28,000-40,000). Cells of weak single-return ground echoes, at least 3 m wide, are car surfaces.
-    Concrete streets (171st, 172nd, part of Woodmar) cannot be told from sidewalks this way and come from the
-    OpenStreetMap centreline with the width measured on the asphalt streets.
+    Concrete streets (171st, 172nd, Woodmar) cannot be told from sidewalks this way and come from the
+    OpenStreetMap centreline at the width measured across each (CONCRETE_STREETS), drawn on the 0.5 m cells.
     Asphalt of 2018 that the 2023 aerial photo shows as light concrete or lawn (the plaza south of the
     Nils K. Nelson building, for one) is taken out again.
   * trees: anything 3 m or more above the bare-earth model that is not a building and returns several echoes
@@ -49,7 +49,28 @@ MIN_CAR_WIDTH_M = 3.0
 PHOTO_CONCRETE_MIN_VALUE = 172       # brightness (0-255) of the 2023 photo above which pavement is concrete
 PHOTO_LAWN_MIN_SATURATION = 0.2      # colourfulness above which the photo shows lawn or soil, not pavement
 SERVICE_DRIVE_WIDTH_M = 4.5          # the diagonal drive south of SULB measures 4.5 m on the 15 cm photo
-CONCRETE_STREETS = {"171st Street", "172nd Street", "Woodmar Avenue"}
+# Concrete streets echo like a sidewalk, so the lidar cannot find them: each is drawn from OpenStreetMap's line at
+# its own curb-to-curb width. Rows: (from, to) along the street (y for a north-south street, x for an east-west
+# one), width in m, and where the street's middle lies from OpenStreetMap's line in m (+ = east of a north-south
+# street, north of an east-west one; moved only where every reading there is puts it on the same side, all along).
+# Measured 10 Dec 2026 with tools/campus_street_width.py (docs/reports/2026-12-10-street-widths/): medians over
+# stretches of 5 m [quartiles], three readings: the lidar's curb step (2018), the 2023 50 cm photo's brightness
+# and its saturation. Ontario Avenue is concrete too: a `street` site patch in pnw_hammond_extra.yaml.
+CONCRETE_STREETS = {
+    # lidar step 9.18 [9.07, 9.38] m north of 171st (51 stretches), 9.21 [9.12, 9.41] south of it (49); photo
+    # brightness 8.98 and 9.30, saturation 9.74 and 9.85. Middle not moved: lidar -0.39 [-0.56, -0.11] north of
+    # 171st and +0.40 [+0.08, +0.76] south of it (brightness -0.12 and +0.65, saturation -0.08 and +0.32): the
+    # street is straight (curbs at x = -175.8 and -166.5 from y = 10 to 106) and OSM's line wanders about it.
+    "Woodmar Avenue": [((-1e9, 1e9), 9.2, 0.0)],
+    # lidar step 9.29 [9.23, 9.58] m west of Woodmar (11 stretches), middle -0.88 [-1.00, -0.54]; east of Ontario
+    # (lidar too sparse) photo saturation 10.01 [8.00, 10.88], middle -0.74 [-1.16, -0.01]. Saturation reads
+    # 0.2 to 0.8 m wide where both exist. Street View May 2024: concrete, a gravel strip on the north side.
+    "171st Street": [((-1e9, 1e9), 9.3, -0.9)],
+    # no curb to step over (Street View May 2024: narrow jointed concrete, lawns and driveways meet it flush), so
+    # photo only: brightness 4.92 [4.55, 5.91] m (21 stretches), saturation 6.22 [5.40, 7.47] (18). Middle: +0.06
+    # and -0.81 disagree, so on the line.
+    "172nd Street": [((-1e9, 1e9), 5.5, 0.0)],
+}
 
 
 def kind(p):
@@ -114,6 +135,34 @@ def line_mask(lines, half_width, res=GRID["res"]):
     return ndi.distance_transform_edt(~m) * res <= half_width
 
 
+def street_band(pts, half_width, shift, north_south, span):
+    """0.5 m cells within half_width of the polyline moved `shift` m across itself (+ = east for a north-south
+    street, north for an east-west one), only where the cell's y (north-south) or x (east-west) lies in span."""
+    res, W, H = GRID["res"], GRID["W"], GRID["H"]
+    m = np.zeros((H, W), bool)
+    for a, b in zip(pts[:-1], pts[1:]):
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        d = b - a
+        L = math.hypot(d[0], d[1])
+        if L == 0:
+            continue
+        n = np.array([-d[1], d[0]]) / L
+        if (n[0] if north_south else n[1]) < 0:
+            n = -n
+        a = a + shift * n
+        lo, hi = np.minimum(a, a + d) - half_width - res, np.maximum(a, a + d) + half_width + res
+        c0, c1 = max(0, int((lo[0] - GRID["x0"]) / res)), min(W, int((hi[0] - GRID["x0"]) / res) + 1)
+        r0, r1 = max(0, int((GRID["y1"] - hi[1]) / res)), min(H, int((GRID["y1"] - lo[1]) / res) + 1)
+        if c1 <= c0 or r1 <= r0:
+            continue
+        X, Y = np.meshgrid(GRID["x0"] + (np.arange(c0, c1) + .5) * res, GRID["y1"] - (np.arange(r0, r1) + .5) * res)
+        t = np.clip(((X - a[0]) * d[0] + (Y - a[1]) * d[1]) / (L * L), 0, 1)
+        along = Y if north_south else X
+        m[r0:r1, c0:c1] |= ((np.hypot(X - a[0] - t * d[0], Y - a[1] - t * d[1]) <= half_width)
+                            & (along >= span[0]) & (along < span[1]))
+    return m
+
+
 def disk(radius_cells):
     k = int(math.ceil(radius_cells))
     yy, xx = np.ogrid[-k:k + 1, -k:k + 1]
@@ -133,7 +182,8 @@ def car_surface(P, osm, extra):
     dark = have & (s / np.maximum(n, 1) < ASPHALT_MAX_INTENSITY)
     # cells with no ground point (parked cars, gaps): take the majority of the neighbours that have one
     kd, kh = ndi.uniform_filter(dark.astype(float), 5), ndi.uniform_filter(have.astype(float), 5)
-    buildings = polygon_mask([b["pts"] for b in osm["buildings"]] + [b["pts"] for b in extra["buildings"]], res)
+    building_polys = [b["pts"] for b in osm["buildings"]] + [b["pts"] for b in extra["buildings"]]
+    buildings = polygon_mask(building_polys, res)
     filled = dark | (~have & (kh > 0.12) & (kd / np.maximum(kh, 1e-6) > 0.5) & ~buildings)
     filled = ndi.binary_closing(filled, disk(1.5)) & ~buildings
     wide = ndi.binary_opening(filled, disk(MIN_CAR_WIDTH_M / 2 / res))
@@ -183,20 +233,28 @@ def car_surface(P, osm, extra):
     widths = {k: round(float(np.median(v)), 1) for k, v in widths.items()}
     asphalt_named = [v for k, v in widths.items() if k not in CONCRETE_STREETS]
     default_w = round(float(np.median(asphalt_named)), 1) if asphalt_named else 9.0
-    # concrete streets, and everything outside the lidar tiles: OpenStreetMap geometry
+    # everything outside the lidar tiles: OpenStreetMap geometry at the measured width (the default where none)
     for r_ in osm["roads"]:
-        hw = (default_w if r_["name"] in CONCRETE_STREETS or r_["name"] not in widths else widths[r_["name"]]) / 2
-        m = line_mask([r_["pts"]], hw, res)
-        car |= m if r_["name"] in CONCRETE_STREETS else (m & ~covered)
+        if r_["name"] not in CONCRETE_STREETS:
+            car |= line_mask([r_["pts"]], widths.get(r_["name"], default_w) / 2, res) & ~covered
     car |= (line_mask(service, 2.5, res) | polygon_mask(osm["parking"], res)) & ~covered
     car &= ~buildings
     # to 0.5 m cells with rounded corners
     up = ndi.zoom(car.astype(float), res / GRID["res"], order=1)
-    up = ndi.gaussian_filter(up, 0.8) > 0.5
+    up = (ndi.gaussian_filter(up, 0.8) > 0.5)[:GRID["H"], :GRID["W"]]
+    # concrete streets at their own width, on the 0.5 m cells (on the 1 m cells a width moves in steps of 1 m)
+    concrete = np.zeros_like(up)
+    for r_ in osm["roads"]:
+        ns = abs(r_["pts"][-1][1] - r_["pts"][0][1]) > abs(r_["pts"][-1][0] - r_["pts"][0][0])
+        for span, width, shift in CONCRETE_STREETS.get(r_["name"], []):
+            concrete |= street_band(r_["pts"], width / 2, shift, ns, span)
+    up |= concrete & ~polygon_mask(building_polys, GRID["res"])
     sq = np.ones((5, 5), bool)                    # straighten: curbs are straight, 1 m lidar cells wobble
     up = ndi.binary_opening(ndi.binary_closing(up, sq), sq)
-    return up[:GRID["H"], :GRID["W"]], {"asphalt_in_2018_rebuilt_by_2023_m2": int(rebuilt.sum() * res * res), "street_width_m": widths, "default_street_width_m": default_w,
-                                         "cells_without_lidar_use": "OpenStreetMap geometry"}
+    concrete_info = {k: [{"from": lo if lo > -1e9 else None, "to": hi if hi < 1e9 else None, "width_m": w, "middle_from_osm_m": sh}
+                         for (lo, hi), w, sh in v] for k, v in CONCRETE_STREETS.items()}
+    return up, {"asphalt_in_2018_rebuilt_by_2023_m2": int(rebuilt.sum() * res * res), "street_width_m": widths, "default_street_width_m": default_w,
+                "concrete_street_width_m": concrete_info, "cells_without_lidar_use": "OpenStreetMap geometry"}
 
 
 def trees(P, osm, extra, car):

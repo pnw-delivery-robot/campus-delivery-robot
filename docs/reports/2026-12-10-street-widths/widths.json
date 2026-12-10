@@ -1,0 +1,7577 @@
+{
+ "how": "tools/campus_street_width.py",
+ "photo": "IndianaMap 2023 aerial, 50 cm export (campus_ortho_2023.jpg), CC0",
+ "lidar": "USGS 3DEP IN_Statewide_Opt2_B1_2017 (Lake County 2018), class 2 ground points",
+ "middle": "+ = north of OpenStreetMap's line (east-west street) or east of it (north-south street)",
+ "streets": {
+  "Woodmar Avenue": {
+   "runs": "north-south",
+   "sections": {
+    "north of 171st Street": {
+     "stretches": 68,
+     "brightness": {
+      "n": 65,
+      "width_m": 8.98,
+      "width_quartiles_m": [
+       8.22,
+       9.48
+      ],
+      "middle_m": -0.12,
+      "middle_quartiles_m": [
+       -0.45,
+       0.32
+      ]
+     },
+     "saturation": {
+      "n": 61,
+      "width_m": 9.74,
+      "width_quartiles_m": [
+       9.49,
+       10.15
+      ],
+      "middle_m": -0.08,
+      "middle_quartiles_m": [
+       -0.49,
+       0.32
+      ]
+     },
+     "lidar_step": {
+      "n": 51,
+      "width_m": 9.18,
+      "width_quartiles_m": [
+       9.07,
+       9.38
+      ],
+      "middle_m": -0.39,
+      "middle_quartiles_m": [
+       -0.56,
+       -0.11
+      ]
+     }
+    },
+    "171st to 173rd Street": {
+     "stretches": 65,
+     "brightness": {
+      "n": 53,
+      "width_m": 9.3,
+      "width_quartiles_m": [
+       8.13,
+       9.75
+      ],
+      "middle_m": 0.65,
+      "middle_quartiles_m": [
+       -0.12,
+       0.97
+      ]
+     },
+     "saturation": {
+      "n": 55,
+      "width_m": 9.85,
+      "width_quartiles_m": [
+       9.37,
+       10.47
+      ],
+      "middle_m": 0.32,
+      "middle_quartiles_m": [
+       -0.21,
+       0.81
+      ]
+     },
+     "lidar_step": {
+      "n": 49,
+      "width_m": 9.21,
+      "width_quartiles_m": [
+       9.12,
+       9.41
+      ],
+      "middle_m": 0.4,
+      "middle_quartiles_m": [
+       0.08,
+       0.76
+      ]
+     }
+    },
+    "south of 173rd Street": {
+     "stretches": 27,
+     "brightness": {
+      "n": 20,
+      "width_m": 8.29,
+      "width_quartiles_m": [
+       7.2,
+       8.89
+      ],
+      "middle_m": 0.65,
+      "middle_quartiles_m": [
+       0.34,
+       1.52
+      ]
+     },
+     "saturation": {
+      "n": 25,
+      "width_m": 9.29,
+      "width_quartiles_m": [
+       8.77,
+       9.94
+      ],
+      "middle_m": -0.01,
+      "middle_quartiles_m": [
+       -0.37,
+       0.4
+      ]
+     },
+     "lidar_step": {
+      "n": 3,
+      "width_m": 9.4,
+      "width_quartiles_m": [
+       9.36,
+       9.41
+      ],
+      "middle_m": 0.63,
+      "middle_quartiles_m": [
+       0.57,
+       0.65
+      ]
+     }
+    }
+   },
+   "stretches": [
+    {
+     "at": [
+      -172.3,
+      420.7
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.83,
+      "middle_m": 0.75
+     },
+     "saturation": {
+      "width_m": 9.55,
+      "middle_m": 0.67
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -172.2,
+      415.7
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.53,
+      "middle_m": 0.94
+     },
+     "saturation": {
+      "width_m": 9.55,
+      "middle_m": 0.86
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -172.2,
+      410.7
+     ],
+     "section": "north of 171st Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.39,
+      "middle_m": 0.94
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -172.2,
+      405.7
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.68,
+      "middle_m": 0.72
+     },
+     "saturation": {
+      "width_m": 9.04,
+      "middle_m": 0.4
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -172.1,
+      400.7
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.74,
+      "middle_m": 0.5
+     },
+     "saturation": {
+      "width_m": 9.37,
+      "middle_m": 0.69
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -172.1,
+      395.7
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.39,
+      "middle_m": 0.56
+     },
+     "saturation": {
+      "width_m": 9.63,
+      "middle_m": 0.88
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -172.1,
+      387.3
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 11.3,
+      "middle_m": -0.46
+     },
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -172.0,
+      382.3
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.24,
+      "middle_m": -0.04
+     },
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -172.0,
+      377.3
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.65,
+      "middle_m": 0.32
+     },
+     "saturation": {
+      "width_m": 9.51,
+      "middle_m": 0.67
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.9,
+      372.3
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.67,
+      "middle_m": 0.08
+     },
+     "saturation": {
+      "width_m": 9.83,
+      "middle_m": 0.55
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.9,
+      362.4
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 7.11,
+      "middle_m": 0.22
+     },
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.8,
+      357.4
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.37,
+      "middle_m": 0.39
+     },
+     "saturation": {
+      "width_m": 9.38,
+      "middle_m": 0.32
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.8,
+      352.4
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.07,
+      "middle_m": 0.78
+     },
+     "saturation": {
+      "width_m": 10.59,
+      "middle_m": 1.16
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.8,
+      347.4
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.95,
+      "middle_m": 0.1
+     },
+     "saturation": {
+      "width_m": 12.18,
+      "middle_m": 0.64
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.7,
+      342.4
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.79,
+      "middle_m": 0.08
+     },
+     "saturation": {
+      "width_m": 11.25,
+      "middle_m": 0.74
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.7,
+      337.4
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.45,
+      "middle_m": 0.25
+     },
+     "saturation": {
+      "width_m": 10.23,
+      "middle_m": 0.69
+     },
+     "lidar_step": {
+      "width_m": 9.11,
+      "middle_m": 0.04
+     }
+    },
+    {
+     "at": [
+      -171.7,
+      332.4
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.27,
+      "middle_m": 0.25
+     },
+     "saturation": {
+      "width_m": 9.84,
+      "middle_m": 0.23
+     },
+     "lidar_step": {
+      "width_m": 9.0,
+      "middle_m": 0.25
+     }
+    },
+    {
+     "at": [
+      -171.6,
+      327.4
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.0,
+      "middle_m": 0.9
+     },
+     "saturation": {
+      "width_m": 9.56,
+      "middle_m": 0.23
+     },
+     "lidar_step": {
+      "width_m": 9.05,
+      "middle_m": 0.39
+     }
+    },
+    {
+     "at": [
+      -171.6,
+      317.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 7.58,
+      "middle_m": 0.61
+     },
+     "saturation": {
+      "width_m": 11.32,
+      "middle_m": 1.14
+     },
+     "lidar_step": {
+      "width_m": 10.13,
+      "middle_m": 0.52
+     }
+    },
+    {
+     "at": [
+      -171.6,
+      312.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 4.73,
+      "middle_m": 0.26
+     },
+     "saturation": {
+      "width_m": 9.4,
+      "middle_m": 0.23
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.5,
+      307.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.47,
+      "middle_m": -0.13
+     },
+     "saturation": {
+      "width_m": 10.61,
+      "middle_m": 0.44
+     },
+     "lidar_step": {
+      "width_m": 9.17,
+      "middle_m": 0.09
+     }
+    },
+    {
+     "at": [
+      -171.5,
+      302.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.42,
+      "middle_m": -0.28
+     },
+     "saturation": {
+      "width_m": 9.93,
+      "middle_m": 0.09
+     },
+     "lidar_step": {
+      "width_m": 9.27,
+      "middle_m": 0.2
+     }
+    },
+    {
+     "at": [
+      -171.5,
+      297.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 7.05,
+      "middle_m": -1.15
+     },
+     "saturation": {
+      "width_m": 8.41,
+      "middle_m": -0.42
+     },
+     "lidar_step": {
+      "width_m": 9.0,
+      "middle_m": -0.0
+     }
+    },
+    {
+     "at": [
+      -171.5,
+      292.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 10.26,
+      "middle_m": -0.15
+     },
+     "saturation": {
+      "width_m": 9.16,
+      "middle_m": -0.08
+     },
+     "lidar_step": {
+      "width_m": 9.02,
+      "middle_m": -0.09
+     }
+    },
+    {
+     "at": [
+      -171.4,
+      287.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.37,
+      "middle_m": -0.16
+     },
+     "saturation": {
+      "width_m": 9.73,
+      "middle_m": 0.15
+     },
+     "lidar_step": {
+      "width_m": 9.08,
+      "middle_m": 0.07
+     }
+    },
+    {
+     "at": [
+      -171.4,
+      282.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.28,
+      "middle_m": -0.37
+     },
+     "saturation": {
+      "width_m": 10.0,
+      "middle_m": 0.23
+     },
+     "lidar_step": {
+      "width_m": 9.04,
+      "middle_m": -0.06
+     }
+    },
+    {
+     "at": [
+      -171.4,
+      277.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.48,
+      "middle_m": 0.04
+     },
+     "saturation": {
+      "width_m": 10.09,
+      "middle_m": 0.38
+     },
+     "lidar_step": {
+      "width_m": 9.35,
+      "middle_m": -0.2
+     }
+    },
+    {
+     "at": [
+      -171.4,
+      272.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.98,
+      "middle_m": -0.08
+     },
+     "saturation": {
+      "width_m": 9.52,
+      "middle_m": 0.1
+     },
+     "lidar_step": {
+      "width_m": 9.29,
+      "middle_m": -0.11
+     }
+    },
+    {
+     "at": [
+      -171.4,
+      267.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.07,
+      "middle_m": -0.05
+     },
+     "saturation": {
+      "width_m": 9.02,
+      "middle_m": -0.22
+     },
+     "lidar_step": {
+      "width_m": 9.02,
+      "middle_m": 0.09
+     }
+    },
+    {
+     "at": [
+      -171.3,
+      262.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.84,
+      "middle_m": -0.52
+     },
+     "saturation": {
+      "width_m": 9.83,
+      "middle_m": -0.14
+     },
+     "lidar_step": {
+      "width_m": 8.97,
+      "middle_m": -0.06
+     }
+    },
+    {
+     "at": [
+      -171.3,
+      257.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.72,
+      "middle_m": -0.12
+     },
+     "saturation": {
+      "width_m": 9.91,
+      "middle_m": 0.21
+     },
+     "lidar_step": {
+      "width_m": 9.09,
+      "middle_m": -0.1
+     }
+    },
+    {
+     "at": [
+      -171.3,
+      252.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.92,
+      "middle_m": 0.09
+     },
+     "saturation": {
+      "width_m": 11.93,
+      "middle_m": -0.88
+     },
+     "lidar_step": {
+      "width_m": 9.36,
+      "middle_m": -0.18
+     }
+    },
+    {
+     "at": [
+      -171.3,
+      247.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.05,
+      "middle_m": -0.23
+     },
+     "saturation": {
+      "width_m": 9.13,
+      "middle_m": -1.68
+     },
+     "lidar_step": {
+      "width_m": 9.64,
+      "middle_m": -0.39
+     }
+    },
+    {
+     "at": [
+      -171.2,
+      242.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.49,
+      "middle_m": -0.36
+     },
+     "saturation": {
+      "width_m": 12.49,
+      "middle_m": -0.49
+     },
+     "lidar_step": {
+      "width_m": 9.51,
+      "middle_m": -0.39
+     }
+    },
+    {
+     "at": [
+      -171.2,
+      237.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 5.89,
+      "middle_m": -0.97
+     },
+     "saturation": {
+      "width_m": 8.14,
+      "middle_m": -1.82
+     },
+     "lidar_step": {
+      "width_m": 9.08,
+      "middle_m": -0.29
+     }
+    },
+    {
+     "at": [
+      -171.2,
+      232.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 7.0,
+      "middle_m": -1.03
+     },
+     "saturation": {
+      "width_m": 9.15,
+      "middle_m": -2.14
+     },
+     "lidar_step": {
+      "width_m": 9.01,
+      "middle_m": -0.32
+     }
+    },
+    {
+     "at": [
+      -171.2,
+      227.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.22,
+      "middle_m": -0.47
+     },
+     "saturation": {
+      "width_m": 10.3,
+      "middle_m": -0.97
+     },
+     "lidar_step": {
+      "width_m": 9.02,
+      "middle_m": -0.2
+     }
+    },
+    {
+     "at": [
+      -171.1,
+      222.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.79,
+      "middle_m": -0.45
+     },
+     "saturation": {
+      "width_m": 8.56,
+      "middle_m": -0.69
+     },
+     "lidar_step": {
+      "width_m": 9.17,
+      "middle_m": -0.25
+     }
+    },
+    {
+     "at": [
+      -171.1,
+      217.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.68,
+      "middle_m": -0.78
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 9.01,
+      "middle_m": -0.34
+     }
+    },
+    {
+     "at": [
+      -171.1,
+      212.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 7.14,
+      "middle_m": -1.42
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 9.13,
+      "middle_m": -0.34
+     }
+    },
+    {
+     "at": [
+      -171.1,
+      207.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 9.33,
+      "middle_m": -0.39
+     }
+    },
+    {
+     "at": [
+      -171.1,
+      202.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 10.17,
+      "middle_m": -1.18
+     },
+     "saturation": {
+      "width_m": 10.2,
+      "middle_m": 0.17
+     },
+     "lidar_step": {
+      "width_m": 9.63,
+      "middle_m": -0.68
+     }
+    },
+    {
+     "at": [
+      -171.0,
+      197.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.79,
+      "middle_m": -0.87
+     },
+     "saturation": {
+      "width_m": 9.98,
+      "middle_m": 0.03
+     },
+     "lidar_step": {
+      "width_m": 9.07,
+      "middle_m": -0.39
+     }
+    },
+    {
+     "at": [
+      -171.0,
+      192.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.38,
+      "middle_m": -1.29
+     },
+     "saturation": {
+      "width_m": 10.24,
+      "middle_m": 0.08
+     },
+     "lidar_step": {
+      "width_m": 9.21,
+      "middle_m": -0.36
+     }
+    },
+    {
+     "at": [
+      -171.0,
+      187.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.17,
+      "middle_m": -0.41
+     },
+     "saturation": {
+      "width_m": 10.13,
+      "middle_m": 0.11
+     },
+     "lidar_step": {
+      "width_m": 9.01,
+      "middle_m": -0.54
+     }
+    },
+    {
+     "at": [
+      -171.0,
+      182.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.92,
+      "middle_m": -0.31
+     },
+     "saturation": {
+      "width_m": 9.87,
+      "middle_m": -0.04
+     },
+     "lidar_step": {
+      "width_m": 9.39,
+      "middle_m": -0.58
+     }
+    },
+    {
+     "at": [
+      -170.9,
+      177.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.28,
+      "middle_m": -0.47
+     },
+     "saturation": {
+      "width_m": 10.2,
+      "middle_m": -0.25
+     },
+     "lidar_step": {
+      "width_m": 9.28,
+      "middle_m": -0.56
+     }
+    },
+    {
+     "at": [
+      -170.9,
+      172.6
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.05,
+      "middle_m": -0.25
+     },
+     "saturation": {
+      "width_m": 9.74,
+      "middle_m": -0.31
+     },
+     "lidar_step": {
+      "width_m": 9.35,
+      "middle_m": -0.35
+     }
+    },
+    {
+     "at": [
+      -170.9,
+      164.2
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.77,
+      "middle_m": 1.63
+     },
+     "saturation": {
+      "width_m": 10.77,
+      "middle_m": 0.28
+     },
+     "lidar_step": {
+      "width_m": 9.73,
+      "middle_m": -0.16
+     }
+    },
+    {
+     "at": [
+      -170.9,
+      159.2
+     ],
+     "section": "north of 171st Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 9.51,
+      "middle_m": -0.36
+     },
+     "lidar_step": {
+      "width_m": 9.68,
+      "middle_m": -0.56
+     }
+    },
+    {
+     "at": [
+      -170.8,
+      154.2
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.64,
+      "middle_m": -0.87
+     },
+     "saturation": {
+      "width_m": 9.51,
+      "middle_m": -0.46
+     },
+     "lidar_step": {
+      "width_m": 9.52,
+      "middle_m": -0.55
+     }
+    },
+    {
+     "at": [
+      -170.8,
+      149.2
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.09,
+      "middle_m": -0.28
+     },
+     "saturation": {
+      "width_m": 9.38,
+      "middle_m": -0.49
+     },
+     "lidar_step": {
+      "width_m": 9.47,
+      "middle_m": -0.42
+     }
+    },
+    {
+     "at": [
+      -170.8,
+      139.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.22,
+      "middle_m": 1.68
+     },
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -170.8,
+      134.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 5.8,
+      "middle_m": 0.94
+     },
+     "saturation": {
+      "width_m": 9.64,
+      "middle_m": -0.67
+     },
+     "lidar_step": {
+      "width_m": 9.42,
+      "middle_m": -0.61
+     }
+    },
+    {
+     "at": [
+      -170.8,
+      129.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 7.67,
+      "middle_m": 0.53
+     },
+     "saturation": {
+      "width_m": 9.49,
+      "middle_m": -0.3
+     },
+     "lidar_step": {
+      "width_m": 9.12,
+      "middle_m": -0.55
+     }
+    },
+    {
+     "at": [
+      -170.8,
+      124.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.79,
+      "middle_m": -0.15
+     },
+     "saturation": {
+      "width_m": 9.35,
+      "middle_m": -0.5
+     },
+     "lidar_step": {
+      "width_m": 9.05,
+      "middle_m": -0.56
+     }
+    },
+    {
+     "at": [
+      -170.7,
+      119.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 7.23,
+      "middle_m": 0.63
+     },
+     "saturation": {
+      "width_m": 9.56,
+      "middle_m": -0.44
+     },
+     "lidar_step": {
+      "width_m": 9.37,
+      "middle_m": -0.56
+     }
+    },
+    {
+     "at": [
+      -170.7,
+      114.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.82,
+      "middle_m": -0.43
+     },
+     "saturation": {
+      "width_m": 10.08,
+      "middle_m": -0.35
+     },
+     "lidar_step": {
+      "width_m": 9.29,
+      "middle_m": -0.55
+     }
+    },
+    {
+     "at": [
+      -170.7,
+      109.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.97,
+      "middle_m": -0.88
+     },
+     "saturation": {
+      "width_m": 9.84,
+      "middle_m": -0.45
+     },
+     "lidar_step": {
+      "width_m": 9.22,
+      "middle_m": -0.5
+     }
+    },
+    {
+     "at": [
+      -170.7,
+      104.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.5,
+      "middle_m": -0.7
+     },
+     "saturation": {
+      "width_m": 10.15,
+      "middle_m": -0.34
+     },
+     "lidar_step": {
+      "width_m": 9.39,
+      "middle_m": -0.58
+     }
+    },
+    {
+     "at": [
+      -170.7,
+      99.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.41,
+      "middle_m": -0.09
+     },
+     "saturation": {
+      "width_m": 9.72,
+      "middle_m": -0.39
+     },
+     "lidar_step": {
+      "width_m": 9.84,
+      "middle_m": -0.79
+     }
+    },
+    {
+     "at": [
+      -170.7,
+      94.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.44,
+      "middle_m": -0.25
+     },
+     "saturation": {
+      "width_m": 9.43,
+      "middle_m": -0.52
+     },
+     "lidar_step": {
+      "width_m": 9.51,
+      "middle_m": -0.64
+     }
+    },
+    {
+     "at": [
+      -170.7,
+      89.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 6.73,
+      "middle_m": 0.93
+     },
+     "saturation": {
+      "width_m": 10.26,
+      "middle_m": -0.08
+     },
+     "lidar_step": {
+      "width_m": 9.29,
+      "middle_m": -0.62
+     }
+    },
+    {
+     "at": [
+      -170.7,
+      84.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.77,
+      "middle_m": -0.29
+     },
+     "saturation": {
+      "width_m": 9.59,
+      "middle_m": -0.55
+     },
+     "lidar_step": {
+      "width_m": 9.15,
+      "middle_m": -0.71
+     }
+    },
+    {
+     "at": [
+      -170.7,
+      79.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 7.66,
+      "middle_m": 0.26
+     },
+     "saturation": {
+      "width_m": 8.58,
+      "middle_m": -0.93
+     },
+     "lidar_step": {
+      "width_m": 9.17,
+      "middle_m": -0.68
+     }
+    },
+    {
+     "at": [
+      -170.6,
+      74.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.23,
+      "middle_m": 0.36
+     },
+     "saturation": {
+      "width_m": 9.72,
+      "middle_m": -0.54
+     },
+     "lidar_step": {
+      "width_m": 9.17,
+      "middle_m": -0.56
+     }
+    },
+    {
+     "at": [
+      -170.6,
+      69.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 8.71,
+      "middle_m": 0.05
+     },
+     "saturation": {
+      "width_m": 9.94,
+      "middle_m": -0.59
+     },
+     "lidar_step": {
+      "width_m": 9.1,
+      "middle_m": -0.61
+     }
+    },
+    {
+     "at": [
+      -170.6,
+      64.0
+     ],
+     "section": "north of 171st Street",
+     "brightness": {
+      "width_m": 9.62,
+      "middle_m": -0.52
+     },
+     "saturation": {
+      "width_m": 9.98,
+      "middle_m": -0.49
+     },
+     "lidar_step": {
+      "width_m": 9.18,
+      "middle_m": -0.53
+     }
+    },
+    {
+     "at": [
+      -171.1,
+      27.8
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.43,
+      "middle_m": -0.12
+     },
+     "saturation": {
+      "width_m": 9.81,
+      "middle_m": -0.13
+     },
+     "lidar_step": {
+      "width_m": 9.14,
+      "middle_m": 0.04
+     }
+    },
+    {
+     "at": [
+      -171.3,
+      22.8
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.05,
+      "middle_m": 0.15
+     },
+     "saturation": {
+      "width_m": 10.51,
+      "middle_m": -0.76
+     },
+     "lidar_step": {
+      "width_m": 9.29,
+      "middle_m": 0.2
+     }
+    },
+    {
+     "at": [
+      -171.2,
+      13.5
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 10.04,
+      "middle_m": 0.28
+     },
+     "saturation": {
+      "width_m": 9.96,
+      "middle_m": 0.17
+     },
+     "lidar_step": {
+      "width_m": 9.13,
+      "middle_m": 0.37
+     }
+    },
+    {
+     "at": [
+      -170.8,
+      8.5
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 10.24,
+      "middle_m": 0.56
+     },
+     "saturation": {
+      "width_m": 10.15,
+      "middle_m": 0.32
+     },
+     "lidar_step": {
+      "width_m": 9.19,
+      "middle_m": 0.32
+     }
+    },
+    {
+     "at": [
+      -169.8,
+      0.1
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.13,
+      "middle_m": 1.43
+     },
+     "saturation": {
+      "width_m": 11.16,
+      "middle_m": -0.39
+     },
+     "lidar_step": {
+      "width_m": 9.52,
+      "middle_m": 0.34
+     }
+    },
+    {
+     "at": [
+      -168.9,
+      -4.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.47,
+      "middle_m": 1.13
+     },
+     "saturation": {
+      "width_m": 11.01,
+      "middle_m": -0.3
+     },
+     "lidar_step": {
+      "width_m": 9.2,
+      "middle_m": 0.02
+     }
+    },
+    {
+     "at": [
+      -168.0,
+      -9.8
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.28,
+      "middle_m": 0.7
+     },
+     "saturation": {
+      "width_m": 8.44,
+      "middle_m": 0.68
+     },
+     "lidar_step": {
+      "width_m": 9.12,
+      "middle_m": 0.06
+     }
+    },
+    {
+     "at": [
+      -167.1,
+      -14.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.55,
+      "middle_m": -0.2
+     },
+     "saturation": {
+      "width_m": 9.81,
+      "middle_m": 0.1
+     },
+     "lidar_step": {
+      "width_m": 9.11,
+      "middle_m": 0.01
+     }
+    },
+    {
+     "at": [
+      -166.3,
+      -19.6
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 10.99,
+      "middle_m": -1.0
+     },
+     "saturation": {
+      "width_m": 11.52,
+      "middle_m": -0.89
+     },
+     "lidar_step": {
+      "width_m": 9.28,
+      "middle_m": -0.03
+     }
+    },
+    {
+     "at": [
+      -165.4,
+      -24.5
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 10.37,
+      "middle_m": -0.57
+     },
+     "saturation": {
+      "width_m": 12.32,
+      "middle_m": -1.14
+     },
+     "lidar_step": {
+      "width_m": 9.3,
+      "middle_m": -0.01
+     }
+    },
+    {
+     "at": [
+      -164.5,
+      -29.5
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 9.94,
+      "middle_m": -0.28
+     }
+    },
+    {
+     "at": [
+      -162.4,
+      -42.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.44,
+      "middle_m": -0.22
+     },
+     "saturation": {
+      "width_m": 6.09,
+      "middle_m": -1.57
+     },
+     "lidar_step": {
+      "width_m": 9.34,
+      "middle_m": -0.08
+     }
+    },
+    {
+     "at": [
+      -161.5,
+      -54.4
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 9.19,
+      "middle_m": 0.12
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -161.5,
+      -59.4
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.77,
+      "middle_m": 0.29
+     },
+     "saturation": {
+      "width_m": 10.6,
+      "middle_m": 0.08
+     },
+     "lidar_step": {
+      "width_m": 9.36,
+      "middle_m": 0.32
+     }
+    },
+    {
+     "at": [
+      -161.5,
+      -64.4
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 9.85,
+      "middle_m": 0.61
+     },
+     "lidar_step": {
+      "width_m": 9.54,
+      "middle_m": 0.37
+     }
+    },
+    {
+     "at": [
+      -161.5,
+      -69.4
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 10.08,
+      "middle_m": 0.65
+     },
+     "saturation": {
+      "width_m": 10.51,
+      "middle_m": 0.71
+     },
+     "lidar_step": {
+      "width_m": 9.77,
+      "middle_m": 0.91
+     }
+    },
+    {
+     "at": [
+      -161.5,
+      -80.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 8.66,
+      "middle_m": -0.06
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -161.5,
+      -85.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -161.5,
+      -90.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -161.5,
+      -95.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 9.95,
+      "middle_m": -0.3
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -161.5,
+      -100.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 6.5,
+      "middle_m": -0.54
+     },
+     "saturation": {
+      "width_m": 10.44,
+      "middle_m": -0.73
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -161.5,
+      -105.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 5.66,
+      "middle_m": -0.33
+     },
+     "saturation": {
+      "width_m": 8.61,
+      "middle_m": -0.68
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -161.5,
+      -110.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.4,
+      "middle_m": 1.95
+     },
+     "saturation": {
+      "width_m": 10.63,
+      "middle_m": 1.14
+     },
+     "lidar_step": {
+      "width_m": 9.99,
+      "middle_m": 1.19
+     }
+    },
+    {
+     "at": [
+      -161.5,
+      -115.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.74,
+      "middle_m": 1.36
+     },
+     "saturation": {
+      "width_m": 12.32,
+      "middle_m": -0.29
+     },
+     "lidar_step": {
+      "width_m": 9.65,
+      "middle_m": 0.77
+     }
+    },
+    {
+     "at": [
+      -161.5,
+      -120.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 6.46,
+      "middle_m": 1.62
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 9.55,
+      "middle_m": 0.59
+     }
+    },
+    {
+     "at": [
+      -161.5,
+      -125.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.12,
+      "middle_m": 0.78
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 9.31,
+      "middle_m": 0.63
+     }
+    },
+    {
+     "at": [
+      -161.5,
+      -130.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.05,
+      "middle_m": 1.55
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 9.08,
+      "middle_m": 0.62
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -135.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.63,
+      "middle_m": 1.83
+     },
+     "saturation": {
+      "width_m": 12.07,
+      "middle_m": -0.09
+     },
+     "lidar_step": {
+      "width_m": 9.16,
+      "middle_m": 0.75
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -140.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.01,
+      "middle_m": 0.94
+     },
+     "saturation": {
+      "width_m": 10.02,
+      "middle_m": 0.46
+     },
+     "lidar_step": {
+      "width_m": 9.12,
+      "middle_m": 0.75
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -145.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.35,
+      "middle_m": 1.85
+     },
+     "saturation": {
+      "width_m": 7.75,
+      "middle_m": 2.22
+     },
+     "lidar_step": {
+      "width_m": 9.02,
+      "middle_m": 0.74
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -150.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.5,
+      "middle_m": 0.65
+     },
+     "saturation": {
+      "width_m": 10.55,
+      "middle_m": 0.94
+     },
+     "lidar_step": {
+      "width_m": 9.13,
+      "middle_m": 0.61
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -155.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.54,
+      "middle_m": 0.68
+     },
+     "saturation": {
+      "width_m": 9.89,
+      "middle_m": 0.79
+     },
+     "lidar_step": {
+      "width_m": 9.04,
+      "middle_m": 0.6
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -160.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 10.06,
+      "middle_m": 0.96
+     },
+     "saturation": {
+      "width_m": 10.73,
+      "middle_m": 1.0
+     },
+     "lidar_step": {
+      "width_m": 9.07,
+      "middle_m": 0.79
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -165.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.57,
+      "middle_m": 0.9
+     },
+     "saturation": {
+      "width_m": 9.63,
+      "middle_m": 0.72
+     },
+     "lidar_step": {
+      "width_m": 9.1,
+      "middle_m": 0.76
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -170.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.3,
+      "middle_m": 0.77
+     },
+     "saturation": {
+      "width_m": 8.66,
+      "middle_m": 0.32
+     },
+     "lidar_step": {
+      "width_m": 9.13,
+      "middle_m": 0.74
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -175.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.45,
+      "middle_m": 0.99
+     },
+     "saturation": {
+      "width_m": 9.37,
+      "middle_m": 0.78
+     },
+     "lidar_step": {
+      "width_m": 9.29,
+      "middle_m": 0.9
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -180.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 11.62,
+      "middle_m": 1.29
+     },
+     "saturation": {
+      "width_m": 8.62,
+      "middle_m": 0.08
+     },
+     "lidar_step": {
+      "width_m": 9.7,
+      "middle_m": 1.1
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -188.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -161.6,
+      -193.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 10.13,
+      "middle_m": 0.97
+     },
+     "saturation": {
+      "width_m": 9.6,
+      "middle_m": 0.75
+     },
+     "lidar_step": {
+      "width_m": 9.63,
+      "middle_m": 0.98
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -198.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 8.98,
+      "middle_m": 0.21
+     },
+     "lidar_step": {
+      "width_m": 9.41,
+      "middle_m": 0.7
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -203.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 10.2,
+      "middle_m": 0.9
+     },
+     "saturation": {
+      "width_m": 9.76,
+      "middle_m": 0.61
+     },
+     "lidar_step": {
+      "width_m": 9.81,
+      "middle_m": 0.65
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -208.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 10.03,
+      "middle_m": 1.03
+     },
+     "saturation": {
+      "width_m": 9.78,
+      "middle_m": 0.84
+     },
+     "lidar_step": {
+      "width_m": 8.63,
+      "middle_m": 1.07
+     }
+    },
+    {
+     "at": [
+      -161.6,
+      -213.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.75,
+      "middle_m": 0.88
+     },
+     "saturation": {
+      "width_m": 9.58,
+      "middle_m": 0.74
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -161.7,
+      -218.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.85,
+      "middle_m": 0.97
+     },
+     "saturation": {
+      "width_m": 10.12,
+      "middle_m": 1.07
+     },
+     "lidar_step": {
+      "width_m": 8.45,
+      "middle_m": 0.93
+     }
+    },
+    {
+     "at": [
+      -161.7,
+      -223.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.71,
+      "middle_m": 1.0
+     },
+     "saturation": {
+      "width_m": 10.02,
+      "middle_m": 1.13
+     },
+     "lidar_step": {
+      "width_m": 8.83,
+      "middle_m": 0.92
+     }
+    },
+    {
+     "at": [
+      -161.7,
+      -228.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.07,
+      "middle_m": 0.67
+     },
+     "saturation": {
+      "width_m": 9.62,
+      "middle_m": 0.94
+     },
+     "lidar_step": {
+      "width_m": 8.91,
+      "middle_m": 0.92
+     }
+    },
+    {
+     "at": [
+      -161.7,
+      -233.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.61,
+      "middle_m": 0.92
+     },
+     "saturation": {
+      "width_m": 10.26,
+      "middle_m": 1.35
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -161.7,
+      -238.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -162.0,
+      -249.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 7.89,
+      "middle_m": 2.55
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -162.3,
+      -254.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.25,
+      "middle_m": 0.32
+     },
+     "saturation": {
+      "width_m": 10.09,
+      "middle_m": 0.94
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -162.7,
+      -259.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.49,
+      "middle_m": 0.34
+     },
+     "saturation": {
+      "width_m": 9.42,
+      "middle_m": 0.84
+     },
+     "lidar_step": {
+      "width_m": 8.95,
+      "middle_m": 1.34
+     }
+    },
+    {
+     "at": [
+      -163.8,
+      -270.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 7.8,
+      "middle_m": 1.92
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -164.5,
+      -275.1
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.59,
+      "middle_m": -0.34
+     },
+     "saturation": {
+      "width_m": 10.69,
+      "middle_m": 1.66
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -165.3,
+      -280.0
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.48,
+      "middle_m": -0.73
+     },
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -166.0,
+      -285.0
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.89,
+      "middle_m": -0.14
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 9.19,
+      "middle_m": 0.4
+     }
+    },
+    {
+     "at": [
+      -166.8,
+      -289.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.86,
+      "middle_m": -0.17
+     },
+     "saturation": {
+      "width_m": 9.43,
+      "middle_m": 0.24
+     },
+     "lidar_step": {
+      "width_m": 9.42,
+      "middle_m": 0.29
+     }
+    },
+    {
+     "at": [
+      -167.5,
+      -294.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.78,
+      "middle_m": -0.31
+     },
+     "saturation": {
+      "width_m": 9.37,
+      "middle_m": -0.04
+     },
+     "lidar_step": {
+      "width_m": 9.08,
+      "middle_m": 0.31
+     }
+    },
+    {
+     "at": [
+      -168.3,
+      -299.8
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.39,
+      "middle_m": -0.09
+     },
+     "saturation": {
+      "width_m": 9.48,
+      "middle_m": 0.11
+     },
+     "lidar_step": {
+      "width_m": 9.22,
+      "middle_m": 0.16
+     }
+    },
+    {
+     "at": [
+      -169.0,
+      -304.8
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.93,
+      "middle_m": -0.43
+     },
+     "saturation": {
+      "width_m": 9.46,
+      "middle_m": -0.06
+     },
+     "lidar_step": {
+      "width_m": 9.3,
+      "middle_m": 0.08
+     }
+    },
+    {
+     "at": [
+      -169.8,
+      -313.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 10.14,
+      "middle_m": -0.56
+     },
+     "saturation": {
+      "width_m": 8.11,
+      "middle_m": 0.68
+     },
+     "lidar_step": {
+      "width_m": 9.44,
+      "middle_m": -0.08
+     }
+    },
+    {
+     "at": [
+      -170.0,
+      -318.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.41,
+      "middle_m": 0.23
+     },
+     "saturation": {
+      "width_m": 10.36,
+      "middle_m": -0.82
+     },
+     "lidar_step": {
+      "width_m": 9.37,
+      "middle_m": -0.31
+     }
+    },
+    {
+     "at": [
+      -170.1,
+      -323.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.7,
+      "middle_m": 0.66
+     },
+     "saturation": {
+      "width_m": 10.02,
+      "middle_m": -0.68
+     },
+     "lidar_step": {
+      "width_m": 9.39,
+      "middle_m": -0.31
+     }
+    },
+    {
+     "at": [
+      -170.3,
+      -328.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.8,
+      "middle_m": 0.64
+     },
+     "saturation": {
+      "width_m": 10.58,
+      "middle_m": -0.51
+     },
+     "lidar_step": {
+      "width_m": 9.19,
+      "middle_m": -0.15
+     }
+    },
+    {
+     "at": [
+      -170.5,
+      -333.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.76,
+      "middle_m": 0.53
+     },
+     "saturation": {
+      "width_m": 10.24,
+      "middle_m": -0.48
+     },
+     "lidar_step": {
+      "width_m": 9.21,
+      "middle_m": 0.09
+     }
+    },
+    {
+     "at": [
+      -170.6,
+      -338.2
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.43,
+      "middle_m": 0.44
+     },
+     "saturation": {
+      "width_m": 9.0,
+      "middle_m": 0.42
+     },
+     "lidar_step": {
+      "width_m": 9.13,
+      "middle_m": 0.35
+     }
+    },
+    {
+     "at": [
+      -171.2,
+      -374.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 8.8,
+      "middle_m": 1.16
+     },
+     "saturation": {
+      "width_m": 8.77,
+      "middle_m": -0.22
+     },
+     "lidar_step": {
+      "width_m": 9.31,
+      "middle_m": 0.51
+     }
+    },
+    {
+     "at": [
+      -171.2,
+      -379.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 8.29,
+      "middle_m": 1.01
+     },
+     "saturation": {
+      "width_m": 7.66,
+      "middle_m": 0.34
+     },
+     "lidar_step": {
+      "width_m": 9.4,
+      "middle_m": 0.63
+     }
+    },
+    {
+     "at": [
+      -171.2,
+      -384.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 8.25,
+      "middle_m": 1.04
+     },
+     "saturation": {
+      "width_m": 8.02,
+      "middle_m": -0.01
+     },
+     "lidar_step": {
+      "width_m": 9.41,
+      "middle_m": 0.66
+     }
+    },
+    {
+     "at": [
+      -171.2,
+      -389.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 9.12,
+      "middle_m": 0.32
+     },
+     "saturation": {
+      "width_m": 9.5,
+      "middle_m": 0.05
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.2,
+      -394.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 8.82,
+      "middle_m": 0.27
+     },
+     "saturation": {
+      "width_m": 8.89,
+      "middle_m": -0.12
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.2,
+      -399.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 7.22,
+      "middle_m": 1.82
+     },
+     "saturation": {
+      "width_m": 9.38,
+      "middle_m": 0.11
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.2,
+      -404.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 8.29,
+      "middle_m": 3.04
+     },
+     "saturation": {
+      "width_m": 9.19,
+      "middle_m": -0.37
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.2,
+      -409.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 6.13,
+      "middle_m": 2.51
+     },
+     "saturation": {
+      "width_m": 9.94,
+      "middle_m": 0.27
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.2,
+      -414.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 5.54,
+      "middle_m": 0.27
+     },
+     "saturation": {
+      "width_m": 11.32,
+      "middle_m": -0.21
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.2,
+      -419.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 12.21,
+      "middle_m": -0.44
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.2,
+      -424.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 11.24,
+      "middle_m": -0.94
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.2,
+      -429.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 8.93,
+      "middle_m": -0.43
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.2,
+      -434.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 9.31,
+      "middle_m": 0.36
+     },
+     "saturation": {
+      "width_m": 8.95,
+      "middle_m": -0.17
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.2,
+      -439.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 9.65,
+      "middle_m": 0.45
+     },
+     "saturation": {
+      "width_m": 8.37,
+      "middle_m": -0.5
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.2,
+      -444.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.2,
+      -449.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 4.2,
+      "middle_m": 0.34
+     },
+     "saturation": {
+      "width_m": 7.5,
+      "middle_m": -1.34
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.2,
+      -454.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 8.07,
+      "middle_m": 0.15
+     },
+     "saturation": {
+      "width_m": 8.08,
+      "middle_m": -1.1
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.3,
+      -459.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 8.3,
+      "middle_m": 0.1
+     },
+     "saturation": {
+      "width_m": 8.17,
+      "middle_m": -0.1
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.3,
+      -464.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 9.39,
+      "middle_m": 0.41
+     },
+     "saturation": {
+      "width_m": 9.91,
+      "middle_m": 0.5
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.3,
+      -469.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 8.8,
+      "middle_m": 0.73
+     },
+     "saturation": {
+      "width_m": 9.29,
+      "middle_m": 0.7
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.3,
+      -474.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 9.22,
+      "middle_m": 0.56
+     },
+     "saturation": {
+      "width_m": 9.91,
+      "middle_m": 0.42
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.3,
+      -479.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 9.62,
+      "middle_m": 0.4
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.3,
+      -484.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 9.01,
+      "middle_m": 0.35
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.3,
+      -489.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.38,
+      "middle_m": 1.0
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.3,
+      -494.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 7.13,
+      "middle_m": 2.86
+     },
+     "saturation": {
+      "width_m": 10.43,
+      "middle_m": 1.04
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.3,
+      -499.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 6.8,
+      "middle_m": 2.09
+     },
+     "saturation": {
+      "width_m": 10.34,
+      "middle_m": 0.58
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -171.3,
+      -504.9
+     ],
+     "section": "south of 173rd Street",
+     "brightness": {
+      "width_m": 7.61,
+      "middle_m": 1.42
+     },
+     "saturation": null,
+     "lidar_step": null
+    }
+   ]
+  },
+  "171st Street": {
+   "runs": "east-west",
+   "sections": {
+    "west of Woodmar Avenue": {
+     "stretches": 13,
+     "brightness": {
+      "n": 4,
+      "width_m": 9.79,
+      "width_quartiles_m": [
+       9.21,
+       10.82
+      ],
+      "middle_m": -1.4,
+      "middle_quartiles_m": [
+       -2.12,
+       -0.2
+      ]
+     },
+     "saturation": {
+      "n": 12,
+      "width_m": 10.09,
+      "width_quartiles_m": [
+       9.57,
+       11.45
+      ],
+      "middle_m": -0.64,
+      "middle_quartiles_m": [
+       -0.9,
+       -0.14
+      ]
+     },
+     "lidar_step": {
+      "n": 11,
+      "width_m": 9.29,
+      "width_quartiles_m": [
+       9.23,
+       9.58
+      ],
+      "middle_m": -0.88,
+      "middle_quartiles_m": [
+       -1.0,
+       -0.54
+      ]
+     }
+    },
+    "east campus drive to Ontario Avenue": {
+     "stretches": 7,
+     "brightness": {
+      "n": 0
+     },
+     "saturation": {
+      "n": 1,
+      "width_m": 7.38,
+      "width_quartiles_m": [
+       7.38,
+       7.38
+      ],
+      "middle_m": -1.06,
+      "middle_quartiles_m": [
+       -1.06,
+       -1.06
+      ]
+     },
+     "lidar_step": {
+      "n": 1,
+      "width_m": 10.74,
+      "width_quartiles_m": [
+       10.74,
+       10.74
+      ],
+      "middle_m": -1.91,
+      "middle_quartiles_m": [
+       -1.91,
+       -1.91
+      ]
+     }
+    },
+    "east of Ontario Avenue": {
+     "stretches": 26,
+     "brightness": {
+      "n": 1,
+      "width_m": 11.45,
+      "width_quartiles_m": [
+       11.45,
+       11.45
+      ],
+      "middle_m": -1.04,
+      "middle_quartiles_m": [
+       -1.04,
+       -1.04
+      ]
+     },
+     "saturation": {
+      "n": 17,
+      "width_m": 10.01,
+      "width_quartiles_m": [
+       8.0,
+       10.88
+      ],
+      "middle_m": -0.74,
+      "middle_quartiles_m": [
+       -1.16,
+       -0.01
+      ]
+     },
+     "lidar_step": {
+      "n": 0
+     }
+    }
+   },
+   "stretches": [
+    {
+     "at": [
+      81.5,
+      45.2
+     ],
+     "section": "east campus drive to Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      86.5,
+      45.1
+     ],
+     "section": "east campus drive to Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      91.5,
+      45.1
+     ],
+     "section": "east campus drive to Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      96.5,
+      45.0
+     ],
+     "section": "east campus drive to Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      101.5,
+      45.0
+     ],
+     "section": "east campus drive to Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      106.5,
+      44.9
+     ],
+     "section": "east campus drive to Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 7.38,
+      "middle_m": -1.06
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      111.5,
+      44.9
+     ],
+     "section": "east campus drive to Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 10.74,
+      "middle_m": -1.91
+     }
+    },
+    {
+     "at": [
+      146.9,
+      44.6
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 11.14,
+      "middle_m": 0.72
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      151.9,
+      44.6
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.88,
+      "middle_m": 0.51
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      156.9,
+      44.5
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.01,
+      "middle_m": 0.13
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      161.9,
+      44.5
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.75,
+      "middle_m": 0.67
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      166.9,
+      44.5
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 8.87,
+      "middle_m": -0.74
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      171.9,
+      44.4
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 7.6,
+      "middle_m": -0.71
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      182.5,
+      44.4
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 8.0,
+      "middle_m": -1.0
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      187.5,
+      44.4
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      192.5,
+      44.3
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      197.5,
+      44.3
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      202.5,
+      44.3
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      207.5,
+      44.3
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.06,
+      "middle_m": -0.01
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      212.5,
+      44.3
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 7.59,
+      "middle_m": -0.75
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      246.1,
+      43.9
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 9.22,
+      "middle_m": -1.41
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      251.1,
+      43.8
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 8.09,
+      "middle_m": -2.14
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      256.1,
+      43.7
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 11.45,
+      "middle_m": -1.04
+     },
+     "saturation": {
+      "width_m": 7.44,
+      "middle_m": -2.19
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      261.1,
+      43.7
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 6.98,
+      "middle_m": -2.62
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      266.1,
+      43.6
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 11.34,
+      "middle_m": -1.16
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      271.1,
+      43.5
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      282.0,
+      43.3
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 14.03,
+      "middle_m": -0.36
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      287.0,
+      43.3
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      292.0,
+      43.2
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 11.33,
+      "middle_m": -0.48
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      297.0,
+      43.1
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      302.0,
+      43.1
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.72,
+      "middle_m": -0.93
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      307.0,
+      43.0
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      312.0,
+      42.9
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -264.7,
+      6.2
+     ],
+     "section": "west of Woodmar Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.98,
+      "middle_m": -0.54
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -256.0,
+      7.3
+     ],
+     "section": "west of Woodmar Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 11.94,
+      "middle_m": -0.5
+     },
+     "lidar_step": {
+      "width_m": 9.6,
+      "middle_m": -0.88
+     }
+    },
+    {
+     "at": [
+      -251.2,
+      8.7
+     ],
+     "section": "west of Woodmar Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 12.0,
+      "middle_m": -0.87
+     },
+     "lidar_step": {
+      "width_m": 9.38,
+      "middle_m": -1.06
+     }
+    },
+    {
+     "at": [
+      -246.4,
+      10.1
+     ],
+     "section": "west of Woodmar Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 12.13,
+      "middle_m": -0.73
+     },
+     "lidar_step": {
+      "width_m": 9.29,
+      "middle_m": -0.98
+     }
+    },
+    {
+     "at": [
+      -235.2,
+      15.2
+     ],
+     "section": "west of Woodmar Avenue",
+     "brightness": {
+      "width_m": 8.34,
+      "middle_m": -2.05
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 10.2,
+      "middle_m": -0.46
+     }
+    },
+    {
+     "at": [
+      -231.4,
+      18.4
+     ],
+     "section": "west of Woodmar Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 11.29,
+      "middle_m": -0.33
+     },
+     "lidar_step": {
+      "width_m": 9.56,
+      "middle_m": -0.61
+     }
+    },
+    {
+     "at": [
+      -223.4,
+      26.2
+     ],
+     "section": "west of Woodmar Avenue",
+     "brightness": {
+      "width_m": 10.09,
+      "middle_m": 1.49
+     },
+     "saturation": {
+      "width_m": 10.0,
+      "middle_m": 1.08
+     },
+     "lidar_step": {
+      "width_m": 9.24,
+      "middle_m": -0.27
+     }
+    },
+    {
+     "at": [
+      -220.2,
+      30.0
+     ],
+     "section": "west of Woodmar Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.17,
+      "middle_m": -0.97
+     },
+     "lidar_step": {
+      "width_m": 9.21,
+      "middle_m": -0.4
+     }
+    },
+    {
+     "at": [
+      -211.7,
+      38.1
+     ],
+     "section": "west of Woodmar Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 9.36,
+      "middle_m": -0.82
+     },
+     "lidar_step": {
+      "width_m": 9.81,
+      "middle_m": -1.09
+     }
+    },
+    {
+     "at": [
+      -207.4,
+      40.6
+     ],
+     "section": "west of Woodmar Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 9.81,
+      "middle_m": 0.42
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      -198.3,
+      44.5
+     ],
+     "section": "west of Woodmar Avenue",
+     "brightness": {
+      "width_m": 13.03,
+      "middle_m": -0.76
+     },
+     "saturation": {
+      "width_m": 9.64,
+      "middle_m": -2.28
+     },
+     "lidar_step": {
+      "width_m": 9.25,
+      "middle_m": -1.02
+     }
+    },
+    {
+     "at": [
+      -193.4,
+      45.7
+     ],
+     "section": "west of Woodmar Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 9.01,
+      "middle_m": 0.5
+     },
+     "lidar_step": {
+      "width_m": 9.16,
+      "middle_m": -0.92
+     }
+    },
+    {
+     "at": [
+      -185.3,
+      46.7
+     ],
+     "section": "west of Woodmar Avenue",
+     "brightness": {
+      "width_m": 9.5,
+      "middle_m": -2.33
+     },
+     "saturation": {
+      "width_m": 8.02,
+      "middle_m": -2.99
+     },
+     "lidar_step": {
+      "width_m": 9.18,
+      "middle_m": -0.76
+     }
+    }
+   ]
+  },
+  "172nd Street": {
+   "runs": "east-west",
+   "sections": {
+    "east of Ontario Avenue": {
+     "stretches": 26,
+     "brightness": {
+      "n": 21,
+      "width_m": 4.92,
+      "width_quartiles_m": [
+       4.55,
+       5.91
+      ],
+      "middle_m": 0.06,
+      "middle_quartiles_m": [
+       -0.31,
+       0.52
+      ]
+     },
+     "saturation": {
+      "n": 18,
+      "width_m": 6.22,
+      "width_quartiles_m": [
+       5.4,
+       7.47
+      ],
+      "middle_m": -0.81,
+      "middle_quartiles_m": [
+       -1.14,
+       -0.29
+      ]
+     },
+     "lidar_step": {
+      "n": 1,
+      "width_m": 6.42,
+      "width_quartiles_m": [
+       6.42,
+       6.42
+      ],
+      "middle_m": 0.21,
+      "middle_quartiles_m": [
+       0.21,
+       0.21
+      ]
+     }
+    }
+   },
+   "stretches": [
+    {
+     "at": [
+      147.4,
+      -157.2
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 3.12,
+      "middle_m": 0.88
+     },
+     "saturation": {
+      "width_m": 5.5,
+      "middle_m": -0.43
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      152.4,
+      -157.2
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 4.92,
+      "middle_m": -0.28
+     },
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      157.4,
+      -157.3
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 5.15,
+      "middle_m": -0.24
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      162.4,
+      -157.4
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 5.36,
+      "middle_m": 0.07
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      167.4,
+      -157.4
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 7.55,
+      "middle_m": -0.82
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      172.4,
+      -157.5
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      182.9,
+      -157.7
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 6.13,
+      "middle_m": -0.68
+     },
+     "saturation": {
+      "width_m": 6.72,
+      "middle_m": -0.55
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      187.9,
+      -157.7
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 5.37,
+      "middle_m": -0.31
+     },
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      192.9,
+      -157.8
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 7.43,
+      "middle_m": 0.52
+     },
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      197.9,
+      -157.9
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 5.82,
+      "middle_m": 1.44
+     },
+     "saturation": {
+      "width_m": 9.08,
+      "middle_m": -1.55
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      202.9,
+      -158.0
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 6.47,
+      "middle_m": -0.47
+     },
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      207.9,
+      -158.0
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 6.21,
+      "middle_m": -0.98
+     },
+     "saturation": {
+      "width_m": 5.98,
+      "middle_m": -0.8
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      212.9,
+      -158.1
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 5.91,
+      "middle_m": -0.64
+     },
+     "saturation": {
+      "width_m": 6.06,
+      "middle_m": -0.86
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      246.2,
+      -161.2
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 4.77,
+      "middle_m": 0.06
+     },
+     "saturation": {
+      "width_m": 6.21,
+      "middle_m": -0.45
+     },
+     "lidar_step": {
+      "width_m": 6.42,
+      "middle_m": 0.21
+     }
+    },
+    {
+     "at": [
+      251.2,
+      -161.2
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 4.33,
+      "middle_m": 0.39
+     },
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      256.2,
+      -161.2
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 4.7,
+      "middle_m": 0.56
+     },
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      261.2,
+      -161.2
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 5.04,
+      "middle_m": -0.4
+     },
+     "saturation": {
+      "width_m": 7.0,
+      "middle_m": -1.05
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      266.2,
+      -161.2
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 4.55,
+      "middle_m": -0.18
+     },
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      271.2,
+      -161.2
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 4.66,
+      "middle_m": 0.02
+     },
+     "saturation": {
+      "width_m": 5.27,
+      "middle_m": 0.49
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      283.2,
+      -161.2
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 5.43,
+      "middle_m": 0.18
+     },
+     "saturation": {
+      "width_m": 7.6,
+      "middle_m": -1.47
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      288.2,
+      -161.2
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 4.38,
+      "middle_m": 0.04
+     },
+     "saturation": {
+      "width_m": 6.24,
+      "middle_m": -1.12
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      293.2,
+      -161.2
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 6.3,
+      "middle_m": 0.47
+     },
+     "saturation": {
+      "width_m": 7.5,
+      "middle_m": -0.0
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      298.2,
+      -161.2
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 4.42,
+      "middle_m": 1.54
+     },
+     "saturation": {
+      "width_m": 4.83,
+      "middle_m": 1.28
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      303.2,
+      -161.1
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.02,
+      "middle_m": -2.47
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      308.2,
+      -161.1
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 3.91,
+      "middle_m": 0.53
+     },
+     "saturation": {
+      "width_m": 4.52,
+      "middle_m": -1.14
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      313.2,
+      -161.1
+     ],
+     "section": "east of Ontario Avenue",
+     "brightness": {
+      "width_m": 4.6,
+      "middle_m": 0.26
+     },
+     "saturation": {
+      "width_m": 7.37,
+      "middle_m": -1.3
+     },
+     "lidar_step": null
+    }
+   ]
+  },
+  "Ontario Avenue": {
+   "runs": "north-south",
+   "sections": {
+    "171st to 173rd Street": {
+     "stretches": 68,
+     "brightness": {
+      "n": 60,
+      "width_m": 7.93,
+      "width_quartiles_m": [
+       6.98,
+       8.82
+      ],
+      "middle_m": 0.46,
+      "middle_quartiles_m": [
+       -0.05,
+       0.82
+      ]
+     },
+     "saturation": {
+      "n": 62,
+      "width_m": 9.48,
+      "width_quartiles_m": [
+       8.41,
+       9.95
+      ],
+      "middle_m": 0.28,
+      "middle_quartiles_m": [
+       -0.01,
+       0.59
+      ]
+     },
+     "lidar_step": {
+      "n": 55,
+      "width_m": 9.29,
+      "width_quartiles_m": [
+       9.2,
+       9.46
+      ],
+      "middle_m": 0.53,
+      "middle_quartiles_m": [
+       0.44,
+       0.6
+      ]
+     }
+    }
+   },
+   "stretches": [
+    {
+     "at": [
+      127.9,
+      25.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.85,
+      "middle_m": -0.58
+     },
+     "saturation": {
+      "width_m": 9.94,
+      "middle_m": -0.02
+     },
+     "lidar_step": {
+      "width_m": 9.39,
+      "middle_m": 0.45
+     }
+    },
+    {
+     "at": [
+      128.0,
+      20.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.36,
+      "middle_m": -0.27
+     },
+     "saturation": {
+      "width_m": 9.72,
+      "middle_m": -0.06
+     },
+     "lidar_step": {
+      "width_m": 9.3,
+      "middle_m": 0.44
+     }
+    },
+    {
+     "at": [
+      128.0,
+      15.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.96,
+      "middle_m": 0.13
+     },
+     "saturation": {
+      "width_m": 9.15,
+      "middle_m": 0.15
+     },
+     "lidar_step": {
+      "width_m": 9.43,
+      "middle_m": 0.54
+     }
+    },
+    {
+     "at": [
+      128.0,
+      10.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.22,
+      "middle_m": 0.59
+     },
+     "saturation": {
+      "width_m": 9.65,
+      "middle_m": 0.81
+     },
+     "lidar_step": {
+      "width_m": 9.63,
+      "middle_m": 0.54
+     }
+    },
+    {
+     "at": [
+      128.0,
+      5.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.99,
+      "middle_m": 0.21
+     },
+     "saturation": {
+      "width_m": 9.92,
+      "middle_m": 0.81
+     },
+     "lidar_step": {
+      "width_m": 9.62,
+      "middle_m": 0.54
+     }
+    },
+    {
+     "at": [
+      128.0,
+      0.7
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.16,
+      "middle_m": -0.16
+     },
+     "lidar_step": {
+      "width_m": 9.92,
+      "middle_m": 0.38
+     }
+    },
+    {
+     "at": [
+      128.0,
+      -4.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.76,
+      "middle_m": -0.04
+     },
+     "saturation": {
+      "width_m": 9.47,
+      "middle_m": 0.08
+     },
+     "lidar_step": {
+      "width_m": 9.07,
+      "middle_m": 0.18
+     }
+    },
+    {
+     "at": [
+      128.0,
+      -9.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.6,
+      "middle_m": -0.07
+     },
+     "saturation": {
+      "width_m": 7.31,
+      "middle_m": 0.63
+     },
+     "lidar_step": {
+      "width_m": 9.27,
+      "middle_m": 0.51
+     }
+    },
+    {
+     "at": [
+      128.0,
+      -14.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.95,
+      "middle_m": 0.44
+     },
+     "saturation": {
+      "width_m": 6.82,
+      "middle_m": 1.0
+     },
+     "lidar_step": {
+      "width_m": 9.5,
+      "middle_m": 0.61
+     }
+    },
+    {
+     "at": [
+      128.1,
+      -19.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.85,
+      "middle_m": 0.6
+     },
+     "saturation": {
+      "width_m": 8.14,
+      "middle_m": 0.44
+     },
+     "lidar_step": {
+      "width_m": 9.28,
+      "middle_m": 0.54
+     }
+    },
+    {
+     "at": [
+      128.1,
+      -24.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.45,
+      "middle_m": 0.81
+     },
+     "saturation": {
+      "width_m": 8.35,
+      "middle_m": 0.48
+     },
+     "lidar_step": {
+      "width_m": 9.3,
+      "middle_m": 0.56
+     }
+    },
+    {
+     "at": [
+      128.1,
+      -29.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 7.95,
+      "middle_m": 0.17
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      128.1,
+      -34.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 7.71,
+      "middle_m": 0.17
+     },
+     "lidar_step": {
+      "width_m": 9.36,
+      "middle_m": 0.57
+     }
+    },
+    {
+     "at": [
+      128.1,
+      -39.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.18,
+      "middle_m": -0.02
+     },
+     "lidar_step": {
+      "width_m": 9.29,
+      "middle_m": 0.5
+     }
+    },
+    {
+     "at": [
+      128.1,
+      -44.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 6.2,
+      "middle_m": 1.14
+     },
+     "saturation": {
+      "width_m": 10.44,
+      "middle_m": -0.11
+     },
+     "lidar_step": {
+      "width_m": 9.57,
+      "middle_m": 0.46
+     }
+    },
+    {
+     "at": [
+      128.1,
+      -49.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 6.38,
+      "middle_m": 1.3
+     },
+     "saturation": {
+      "width_m": 9.63,
+      "middle_m": -0.31
+     },
+     "lidar_step": {
+      "width_m": 9.29,
+      "middle_m": 0.5
+     }
+    },
+    {
+     "at": [
+      128.1,
+      -54.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 6.98,
+      "middle_m": -0.43
+     },
+     "saturation": {
+      "width_m": 9.49,
+      "middle_m": -0.5
+     },
+     "lidar_step": {
+      "width_m": 9.16,
+      "middle_m": 0.53
+     }
+    },
+    {
+     "at": [
+      128.2,
+      -59.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.78,
+      "middle_m": -0.37
+     },
+     "saturation": {
+      "width_m": 9.19,
+      "middle_m": -0.11
+     },
+     "lidar_step": {
+      "width_m": 9.09,
+      "middle_m": 0.61
+     }
+    },
+    {
+     "at": [
+      128.2,
+      -64.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 5.73,
+      "middle_m": -0.15
+     },
+     "saturation": {
+      "width_m": 6.93,
+      "middle_m": -0.41
+     },
+     "lidar_step": {
+      "width_m": 9.13,
+      "middle_m": 0.66
+     }
+    },
+    {
+     "at": [
+      128.2,
+      -69.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.42,
+      "middle_m": 0.76
+     },
+     "saturation": {
+      "width_m": 8.09,
+      "middle_m": 0.59
+     },
+     "lidar_step": {
+      "width_m": 9.07,
+      "middle_m": 0.61
+     }
+    },
+    {
+     "at": [
+      128.2,
+      -74.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.42,
+      "middle_m": -0.03
+     },
+     "saturation": {
+      "width_m": 9.06,
+      "middle_m": 0.06
+     },
+     "lidar_step": {
+      "width_m": 9.21,
+      "middle_m": 0.65
+     }
+    },
+    {
+     "at": [
+      128.2,
+      -79.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.34,
+      "middle_m": 0.45
+     },
+     "saturation": {
+      "width_m": 9.95,
+      "middle_m": 0.07
+     },
+     "lidar_step": {
+      "width_m": 9.23,
+      "middle_m": 0.54
+     }
+    },
+    {
+     "at": [
+      128.2,
+      -84.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.45,
+      "middle_m": -0.01
+     },
+     "lidar_step": {
+      "width_m": 9.34,
+      "middle_m": 0.48
+     }
+    },
+    {
+     "at": [
+      128.2,
+      -89.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.21,
+      "middle_m": 0.39
+     },
+     "saturation": {
+      "width_m": 9.93,
+      "middle_m": 0.42
+     },
+     "lidar_step": {
+      "width_m": 9.29,
+      "middle_m": 0.5
+     }
+    },
+    {
+     "at": [
+      128.2,
+      -94.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.55,
+      "middle_m": 0.43
+     },
+     "saturation": {
+      "width_m": 10.11,
+      "middle_m": 0.74
+     },
+     "lidar_step": {
+      "width_m": 8.95,
+      "middle_m": 0.62
+     }
+    },
+    {
+     "at": [
+      128.3,
+      -99.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.79,
+      "middle_m": 0.62
+     },
+     "saturation": {
+      "width_m": 10.78,
+      "middle_m": 0.38
+     },
+     "lidar_step": {
+      "width_m": 9.43,
+      "middle_m": 0.61
+     }
+    },
+    {
+     "at": [
+      128.3,
+      -104.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.47,
+      "middle_m": 2.26
+     },
+     "saturation": {
+      "width_m": 9.94,
+      "middle_m": 0.72
+     },
+     "lidar_step": {
+      "width_m": 9.53,
+      "middle_m": 0.59
+     }
+    },
+    {
+     "at": [
+      128.3,
+      -109.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.07,
+      "middle_m": 0.29
+     },
+     "saturation": {
+      "width_m": 9.95,
+      "middle_m": 0.28
+     },
+     "lidar_step": {
+      "width_m": 9.12,
+      "middle_m": 0.6
+     }
+    },
+    {
+     "at": [
+      128.3,
+      -114.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.64,
+      "middle_m": 0.86
+     },
+     "saturation": {
+      "width_m": 10.11,
+      "middle_m": 0.27
+     },
+     "lidar_step": {
+      "width_m": 9.33,
+      "middle_m": 0.67
+     }
+    },
+    {
+     "at": [
+      128.3,
+      -119.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 9.82,
+      "middle_m": 0.28
+     },
+     "lidar_step": {
+      "width_m": 9.13,
+      "middle_m": 0.81
+     }
+    },
+    {
+     "at": [
+      128.3,
+      -124.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.59,
+      "middle_m": 1.4
+     },
+     "saturation": {
+      "width_m": 7.71,
+      "middle_m": 0.7
+     },
+     "lidar_step": {
+      "width_m": 9.27,
+      "middle_m": 0.64
+     }
+    },
+    {
+     "at": [
+      128.3,
+      -129.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 6.98,
+      "middle_m": 1.36
+     },
+     "saturation": {
+      "width_m": 7.1,
+      "middle_m": 1.13
+     },
+     "lidar_step": {
+      "width_m": 9.31,
+      "middle_m": 0.49
+     }
+    },
+    {
+     "at": [
+      128.3,
+      -134.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 6.48,
+      "middle_m": 1.47
+     },
+     "saturation": {
+      "width_m": 7.84,
+      "middle_m": 1.02
+     },
+     "lidar_step": {
+      "width_m": 9.23,
+      "middle_m": 0.54
+     }
+    },
+    {
+     "at": [
+      128.4,
+      -139.3
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 6.76,
+      "middle_m": 1.96
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 9.23,
+      "middle_m": 0.55
+     }
+    },
+    {
+     "at": [
+      128.5,
+      -175.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.33,
+      "middle_m": 0.48
+     },
+     "saturation": {
+      "width_m": 9.44,
+      "middle_m": -0.11
+     },
+     "lidar_step": {
+      "width_m": 9.21,
+      "middle_m": 0.72
+     }
+    },
+    {
+     "at": [
+      128.5,
+      -180.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.94,
+      "middle_m": 0.83
+     },
+     "saturation": {
+      "width_m": 8.5,
+      "middle_m": 0.58
+     },
+     "lidar_step": {
+      "width_m": 9.19,
+      "middle_m": 0.51
+     }
+    },
+    {
+     "at": [
+      128.5,
+      -185.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.28,
+      "middle_m": 0.47
+     },
+     "saturation": {
+      "width_m": 8.24,
+      "middle_m": 0.53
+     },
+     "lidar_step": {
+      "width_m": 9.27,
+      "middle_m": 0.47
+     }
+    },
+    {
+     "at": [
+      128.6,
+      -190.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.04,
+      "middle_m": 0.44
+     },
+     "saturation": {
+      "width_m": 8.47,
+      "middle_m": 0.76
+     },
+     "lidar_step": {
+      "width_m": 9.41,
+      "middle_m": 0.56
+     }
+    },
+    {
+     "at": [
+      128.6,
+      -195.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 11.2,
+      "middle_m": -0.55
+     },
+     "saturation": {
+      "width_m": 8.63,
+      "middle_m": 0.79
+     },
+     "lidar_step": {
+      "width_m": 10.12,
+      "middle_m": 0.31
+     }
+    },
+    {
+     "at": [
+      128.6,
+      -200.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.74,
+      "middle_m": -0.57
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 10.17,
+      "middle_m": 0.58
+     }
+    },
+    {
+     "at": [
+      128.6,
+      -205.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.09,
+      "middle_m": 0.05
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 9.9,
+      "middle_m": 0.8
+     }
+    },
+    {
+     "at": [
+      128.6,
+      -210.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.5,
+      "middle_m": 0.49
+     },
+     "saturation": {
+      "width_m": 8.2,
+      "middle_m": 0.32
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      128.7,
+      -215.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.57,
+      "middle_m": 0.54
+     },
+     "saturation": {
+      "width_m": 8.26,
+      "middle_m": 0.68
+     },
+     "lidar_step": {
+      "width_m": 8.58,
+      "middle_m": 0.39
+     }
+    },
+    {
+     "at": [
+      128.7,
+      -220.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.75,
+      "middle_m": -0.44
+     },
+     "saturation": {
+      "width_m": 10.06,
+      "middle_m": -0.48
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      128.7,
+      -225.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 5.9,
+      "middle_m": 0.97
+     },
+     "saturation": {
+      "width_m": 9.6,
+      "middle_m": -0.4
+     },
+     "lidar_step": {
+      "width_m": 8.27,
+      "middle_m": 0.3
+     }
+    },
+    {
+     "at": [
+      128.7,
+      -230.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.57,
+      "middle_m": 0.73
+     },
+     "saturation": {
+      "width_m": 9.78,
+      "middle_m": 0.32
+     },
+     "lidar_step": {
+      "width_m": 8.78,
+      "middle_m": 0.48
+     }
+    },
+    {
+     "at": [
+      128.8,
+      -235.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 6.43,
+      "middle_m": 1.18
+     },
+     "saturation": {
+      "width_m": 9.72,
+      "middle_m": 0.25
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      128.8,
+      -240.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 6.62,
+      "middle_m": 0.94
+     },
+     "saturation": {
+      "width_m": 9.32,
+      "middle_m": 0.66
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      128.8,
+      -245.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.81,
+      "middle_m": 0.04
+     },
+     "saturation": {
+      "width_m": 9.38,
+      "middle_m": 0.38
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      128.8,
+      -250.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.89,
+      "middle_m": -0.46
+     },
+     "saturation": {
+      "width_m": 9.33,
+      "middle_m": 0.46
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      128.8,
+      -255.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 7.54,
+      "middle_m": -0.0
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      128.9,
+      -260.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.26,
+      "middle_m": 0.67
+     },
+     "saturation": {
+      "width_m": 10.16,
+      "middle_m": 0.12
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      128.9,
+      -265.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": null,
+     "saturation": {
+      "width_m": 8.7,
+      "middle_m": -0.22
+     },
+     "lidar_step": {
+      "width_m": 9.66,
+      "middle_m": 0.62
+     }
+    },
+    {
+     "at": [
+      128.9,
+      -270.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.48,
+      "middle_m": 1.11
+     },
+     "saturation": {
+      "width_m": 9.59,
+      "middle_m": 0.31
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      128.9,
+      -275.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.12,
+      "middle_m": 0.75
+     },
+     "saturation": {
+      "width_m": 9.21,
+      "middle_m": 0.22
+     },
+     "lidar_step": {
+      "width_m": 9.79,
+      "middle_m": 0.89
+     }
+    },
+    {
+     "at": [
+      129.0,
+      -280.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 5.08,
+      "middle_m": 0.4
+     },
+     "saturation": {
+      "width_m": 8.39,
+      "middle_m": -1.15
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      129.0,
+      -285.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 8.78,
+      "middle_m": 0.87
+     },
+     "saturation": {
+      "width_m": 10.38,
+      "middle_m": -0.28
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      129.0,
+      -290.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 4.46,
+      "middle_m": 0.33
+     },
+     "saturation": {
+      "width_m": 11.33,
+      "middle_m": -0.0
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      129.0,
+      -295.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 4.88,
+      "middle_m": -0.64
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 9.8,
+      "middle_m": 0.32
+     }
+    },
+    {
+     "at": [
+      129.0,
+      -300.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 5.53,
+      "middle_m": -1.35
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 10.12,
+      "middle_m": 0.19
+     }
+    },
+    {
+     "at": [
+      129.1,
+      -305.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.09,
+      "middle_m": 0.47
+     },
+     "saturation": {
+      "width_m": 11.44,
+      "middle_m": 0.59
+     },
+     "lidar_step": {
+      "width_m": 9.48,
+      "middle_m": 0.37
+     }
+    },
+    {
+     "at": [
+      129.1,
+      -310.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 5.7,
+      "middle_m": -1.15
+     },
+     "saturation": {
+      "width_m": 11.71,
+      "middle_m": 0.5
+     },
+     "lidar_step": {
+      "width_m": 9.11,
+      "middle_m": 0.44
+     }
+    },
+    {
+     "at": [
+      129.1,
+      -315.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.15,
+      "middle_m": -0.68
+     },
+     "saturation": {
+      "width_m": 10.77,
+      "middle_m": 0.96
+     },
+     "lidar_step": {
+      "width_m": 9.28,
+      "middle_m": 0.36
+     }
+    },
+    {
+     "at": [
+      129.1,
+      -320.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.08,
+      "middle_m": 1.28
+     },
+     "saturation": {
+      "width_m": 9.78,
+      "middle_m": 0.28
+     },
+     "lidar_step": {
+      "width_m": 9.15,
+      "middle_m": 0.39
+     }
+    },
+    {
+     "at": [
+      129.2,
+      -325.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 6.87,
+      "middle_m": -0.87
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 9.34,
+      "middle_m": 0.42
+     }
+    },
+    {
+     "at": [
+      129.2,
+      -330.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 7.9,
+      "middle_m": 0.44
+     },
+     "saturation": {
+      "width_m": 9.7,
+      "middle_m": 0.28
+     },
+     "lidar_step": {
+      "width_m": 9.25,
+      "middle_m": 0.42
+     }
+    },
+    {
+     "at": [
+      129.2,
+      -335.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.81,
+      "middle_m": 0.57
+     },
+     "saturation": {
+      "width_m": 9.41,
+      "middle_m": 0.4
+     },
+     "lidar_step": {
+      "width_m": 9.21,
+      "middle_m": 0.47
+     }
+    },
+    {
+     "at": [
+      129.2,
+      -340.9
+     ],
+     "section": "171st to 173rd Street",
+     "brightness": {
+      "width_m": 9.96,
+      "middle_m": 0.54
+     },
+     "saturation": {
+      "width_m": 9.23,
+      "middle_m": 0.42
+     },
+     "lidar_step": {
+      "width_m": 9.34,
+      "middle_m": 0.42
+     }
+    }
+   ]
+  },
+  "Wicker Avenue": {
+   "runs": "north-south",
+   "sections": {
+    "all": {
+     "stretches": 135,
+     "brightness": {
+      "n": 124,
+      "width_m": 10.48,
+      "width_quartiles_m": [
+       9.23,
+       11.23
+      ],
+      "middle_m": 0.56,
+      "middle_quartiles_m": [
+       0.31,
+       0.81
+      ]
+     },
+     "saturation": {
+      "n": 125,
+      "width_m": 10.86,
+      "width_quartiles_m": [
+       10.3,
+       11.2
+      ],
+      "middle_m": 0.45,
+      "middle_quartiles_m": [
+       0.24,
+       0.7
+      ]
+     },
+     "lidar_step": {
+      "n": 47,
+      "width_m": 10.93,
+      "width_quartiles_m": [
+       10.69,
+       11.09
+      ],
+      "middle_m": 0.55,
+      "middle_quartiles_m": [
+       0.44,
+       0.73
+      ]
+     }
+    }
+   },
+   "stretches": [
+    {
+     "at": [
+      226.1,
+      421.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.13,
+      "middle_m": -0.56
+     },
+     "saturation": {
+      "width_m": 10.86,
+      "middle_m": 0.48
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.1,
+      416.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.35,
+      "middle_m": 0.55
+     },
+     "saturation": {
+      "width_m": 10.99,
+      "middle_m": 0.5
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.1,
+      411.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.33,
+      "middle_m": 0.59
+     },
+     "saturation": {
+      "width_m": 11.04,
+      "middle_m": 0.55
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.2,
+      406.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.38,
+      "middle_m": 0.56
+     },
+     "saturation": {
+      "width_m": 11.05,
+      "middle_m": 0.51
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.2,
+      401.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.47,
+      "middle_m": 0.57
+     },
+     "saturation": {
+      "width_m": 11.1,
+      "middle_m": 0.47
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.2,
+      396.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 12.77,
+      "middle_m": 1.22
+     },
+     "saturation": {
+      "width_m": 11.57,
+      "middle_m": 0.68
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.2,
+      391.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.5,
+      "middle_m": 0.56
+     },
+     "saturation": {
+      "width_m": 11.18,
+      "middle_m": 0.44
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.3,
+      386.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.44,
+      "middle_m": 0.55
+     },
+     "saturation": {
+      "width_m": 11.16,
+      "middle_m": 0.47
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.3,
+      381.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.46,
+      "middle_m": 0.53
+     },
+     "saturation": {
+      "width_m": 11.17,
+      "middle_m": 0.45
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.3,
+      376.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.38,
+      "middle_m": 0.5
+     },
+     "saturation": {
+      "width_m": 11.03,
+      "middle_m": 0.38
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.3,
+      371.6
+     ],
+     "section": "all",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.77,
+      "middle_m": 0.24
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.4,
+      366.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.41,
+      "middle_m": 0.0
+     },
+     "saturation": {
+      "width_m": 11.02,
+      "middle_m": 0.36
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.4,
+      361.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.87,
+      "middle_m": 0.19
+     },
+     "saturation": {
+      "width_m": 11.0,
+      "middle_m": 0.34
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.4,
+      356.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.81,
+      "middle_m": 0.13
+     },
+     "saturation": {
+      "width_m": 11.14,
+      "middle_m": 0.31
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.4,
+      351.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.18,
+      "middle_m": 0.42
+     },
+     "saturation": {
+      "width_m": 11.24,
+      "middle_m": 0.33
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.5,
+      346.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.94,
+      "middle_m": 0.46
+     },
+     "saturation": {
+      "width_m": 10.92,
+      "middle_m": 0.13
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.5,
+      341.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.17,
+      "middle_m": 0.49
+     },
+     "saturation": {
+      "width_m": 11.05,
+      "middle_m": 0.33
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.5,
+      336.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.69,
+      "middle_m": 0.69
+     },
+     "saturation": {
+      "width_m": 11.14,
+      "middle_m": 0.35
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.6,
+      331.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 12.71,
+      "middle_m": 0.22
+     },
+     "saturation": {
+      "width_m": 11.5,
+      "middle_m": 0.03
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.6,
+      319.3
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 13.2,
+      "middle_m": -0.36
+     },
+     "saturation": {
+      "width_m": 10.67,
+      "middle_m": 0.65
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.6,
+      314.3
+     ],
+     "section": "all",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.6,
+      309.3
+     ],
+     "section": "all",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.6,
+      304.3
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.51,
+      "middle_m": 0.61
+     },
+     "saturation": {
+      "width_m": 11.2,
+      "middle_m": 0.47
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.5,
+      299.3
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.62,
+      "middle_m": 0.58
+     },
+     "saturation": {
+      "width_m": 11.13,
+      "middle_m": 0.4
+     },
+     "lidar_step": {
+      "width_m": 10.87,
+      "middle_m": 0.52
+     }
+    },
+    {
+     "at": [
+      226.5,
+      294.3
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.51,
+      "middle_m": 0.57
+     },
+     "saturation": {
+      "width_m": 11.1,
+      "middle_m": 0.4
+     },
+     "lidar_step": {
+      "width_m": 11.34,
+      "middle_m": 0.37
+     }
+    },
+    {
+     "at": [
+      226.5,
+      289.3
+     ],
+     "section": "all",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.6,
+      "middle_m": 0.17
+     },
+     "lidar_step": {
+      "width_m": 11.25,
+      "middle_m": 0.88
+     }
+    },
+    {
+     "at": [
+      226.5,
+      284.3
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.54,
+      "middle_m": -0.36
+     },
+     "saturation": {
+      "width_m": 10.01,
+      "middle_m": -0.19
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.5,
+      279.3
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.46,
+      "middle_m": 0.64
+     },
+     "saturation": {
+      "width_m": 11.04,
+      "middle_m": 0.51
+     },
+     "lidar_step": {
+      "width_m": 10.7,
+      "middle_m": 0.54
+     }
+    },
+    {
+     "at": [
+      226.5,
+      274.3
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.49,
+      "middle_m": 0.68
+     },
+     "saturation": {
+      "width_m": 11.2,
+      "middle_m": 0.49
+     },
+     "lidar_step": {
+      "width_m": 10.73,
+      "middle_m": 0.41
+     }
+    },
+    {
+     "at": [
+      226.5,
+      269.3
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.01,
+      "middle_m": 0.6
+     },
+     "saturation": {
+      "width_m": 10.88,
+      "middle_m": 0.4
+     },
+     "lidar_step": {
+      "width_m": 11.16,
+      "middle_m": 0.52
+     }
+    },
+    {
+     "at": [
+      226.4,
+      264.3
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.19,
+      "middle_m": 0.7
+     },
+     "saturation": {
+      "width_m": 11.07,
+      "middle_m": 0.5
+     },
+     "lidar_step": {
+      "width_m": 10.8,
+      "middle_m": 0.4
+     }
+    },
+    {
+     "at": [
+      226.4,
+      259.3
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.24,
+      "middle_m": 0.66
+     },
+     "saturation": {
+      "width_m": 11.01,
+      "middle_m": 0.46
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.5,
+      225.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.51,
+      "middle_m": 0.82
+     },
+     "saturation": {
+      "width_m": 11.4,
+      "middle_m": 0.74
+     },
+     "lidar_step": {
+      "width_m": 10.68,
+      "middle_m": 0.44
+     }
+    },
+    {
+     "at": [
+      226.5,
+      220.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.59,
+      "middle_m": 0.81
+     },
+     "saturation": {
+      "width_m": 11.28,
+      "middle_m": 0.79
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.5,
+      215.7
+     ],
+     "section": "all",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 10.05,
+      "middle_m": 0.86
+     }
+    },
+    {
+     "at": [
+      226.5,
+      210.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.52,
+      "middle_m": -0.2
+     },
+     "saturation": {
+      "width_m": 9.42,
+      "middle_m": -0.24
+     },
+     "lidar_step": {
+      "width_m": 10.75,
+      "middle_m": 0.43
+     }
+    },
+    {
+     "at": [
+      226.5,
+      205.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.61,
+      "middle_m": 0.84
+     },
+     "saturation": {
+      "width_m": 11.21,
+      "middle_m": 0.67
+     },
+     "lidar_step": {
+      "width_m": 10.66,
+      "middle_m": 0.48
+     }
+    },
+    {
+     "at": [
+      226.6,
+      200.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.64,
+      "middle_m": 0.83
+     },
+     "saturation": {
+      "width_m": 11.45,
+      "middle_m": 0.68
+     },
+     "lidar_step": {
+      "width_m": 10.85,
+      "middle_m": 0.43
+     }
+    },
+    {
+     "at": [
+      226.6,
+      195.7
+     ],
+     "section": "all",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 11.23,
+      "middle_m": 0.44
+     }
+    },
+    {
+     "at": [
+      226.6,
+      190.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.16,
+      "middle_m": -0.51
+     },
+     "saturation": {
+      "width_m": 10.09,
+      "middle_m": 0.01
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.6,
+      185.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.16,
+      "middle_m": -0.48
+     },
+     "saturation": {
+      "width_m": 9.58,
+      "middle_m": -0.11
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.6,
+      180.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.65,
+      "middle_m": 0.34
+     },
+     "saturation": {
+      "width_m": 10.58,
+      "middle_m": 0.29
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.6,
+      175.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.95,
+      "middle_m": 1.04
+     },
+     "saturation": {
+      "width_m": 10.74,
+      "middle_m": 0.33
+     },
+     "lidar_step": {
+      "width_m": 10.9,
+      "middle_m": 0.32
+     }
+    },
+    {
+     "at": [
+      226.7,
+      170.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.85,
+      "middle_m": 0.47
+     },
+     "saturation": {
+      "width_m": 10.82,
+      "middle_m": 0.2
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.7,
+      165.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.34,
+      "middle_m": 0.65
+     },
+     "saturation": {
+      "width_m": 11.38,
+      "middle_m": 0.46
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.7,
+      160.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.17,
+      "middle_m": 0.67
+     },
+     "saturation": {
+      "width_m": 11.04,
+      "middle_m": 0.48
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.7,
+      155.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.72,
+      "middle_m": 0.49
+     },
+     "saturation": {
+      "width_m": 10.72,
+      "middle_m": 0.42
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.7,
+      150.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.76,
+      "middle_m": 0.42
+     },
+     "saturation": {
+      "width_m": 10.39,
+      "middle_m": 0.28
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.7,
+      145.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.26,
+      "middle_m": 0.74
+     },
+     "saturation": {
+      "width_m": 10.45,
+      "middle_m": 0.33
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.8,
+      140.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.23,
+      "middle_m": 0.75
+     },
+     "saturation": {
+      "width_m": 11.1,
+      "middle_m": 0.71
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.8,
+      135.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 8.6,
+      "middle_m": -0.6
+     },
+     "saturation": {
+      "width_m": 11.13,
+      "middle_m": 0.7
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.8,
+      130.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 8.55,
+      "middle_m": -0.63
+     },
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.8,
+      125.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 8.81,
+      "middle_m": -0.47
+     },
+     "saturation": null,
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.8,
+      120.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 8.98,
+      "middle_m": -0.41
+     },
+     "saturation": {
+      "width_m": 12.06,
+      "middle_m": 1.09
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.9,
+      115.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.2,
+      "middle_m": 0.23
+     },
+     "saturation": {
+      "width_m": 11.99,
+      "middle_m": 1.04
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.9,
+      110.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.37,
+      "middle_m": 0.34
+     },
+     "saturation": {
+      "width_m": 11.94,
+      "middle_m": 1.02
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.9,
+      105.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 8.89,
+      "middle_m": -0.33
+     },
+     "saturation": {
+      "width_m": 9.63,
+      "middle_m": -0.08
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.9,
+      100.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.27,
+      "middle_m": 0.39
+     },
+     "saturation": {
+      "width_m": 10.26,
+      "middle_m": 0.26
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.9,
+      95.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.11,
+      "middle_m": 0.74
+     },
+     "saturation": {
+      "width_m": 10.29,
+      "middle_m": 0.23
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      226.9,
+      90.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.6,
+      "middle_m": 0.44
+     },
+     "saturation": {
+      "width_m": 10.31,
+      "middle_m": 0.22
+     },
+     "lidar_step": {
+      "width_m": 10.21,
+      "middle_m": 0.73
+     }
+    },
+    {
+     "at": [
+      227.0,
+      85.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.47,
+      "middle_m": 0.54
+     },
+     "saturation": {
+      "width_m": 10.54,
+      "middle_m": 0.39
+     },
+     "lidar_step": {
+      "width_m": 9.96,
+      "middle_m": 0.62
+     }
+    },
+    {
+     "at": [
+      227.0,
+      80.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.6,
+      "middle_m": 0.44
+     },
+     "saturation": {
+      "width_m": 10.7,
+      "middle_m": 0.38
+     },
+     "lidar_step": {
+      "width_m": 9.9,
+      "middle_m": 0.64
+     }
+    },
+    {
+     "at": [
+      227.0,
+      75.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.58,
+      "middle_m": 0.42
+     },
+     "saturation": {
+      "width_m": 10.49,
+      "middle_m": 0.33
+     },
+     "lidar_step": {
+      "width_m": 9.97,
+      "middle_m": 0.72
+     }
+    },
+    {
+     "at": [
+      227.0,
+      70.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.5,
+      "middle_m": 0.49
+     },
+     "saturation": {
+      "width_m": 10.36,
+      "middle_m": 0.33
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.0,
+      65.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.64,
+      "middle_m": 0.51
+     },
+     "saturation": {
+      "width_m": 10.49,
+      "middle_m": 0.35
+     },
+     "lidar_step": {
+      "width_m": 9.96,
+      "middle_m": 0.68
+     }
+    },
+    {
+     "at": [
+      227.0,
+      60.7
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.01,
+      "middle_m": 0.46
+     },
+     "saturation": {
+      "width_m": 10.67,
+      "middle_m": 0.3
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.2,
+      25.2
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.6,
+      "middle_m": 0.74
+     },
+     "saturation": {
+      "width_m": 11.28,
+      "middle_m": 0.21
+     },
+     "lidar_step": {
+      "width_m": 10.52,
+      "middle_m": 0.79
+     }
+    },
+    {
+     "at": [
+      227.2,
+      20.2
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.12,
+      "middle_m": 0.55
+     },
+     "saturation": {
+      "width_m": 11.29,
+      "middle_m": 0.46
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.2,
+      15.2
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.95,
+      "middle_m": 0.45
+     },
+     "saturation": {
+      "width_m": 10.84,
+      "middle_m": 0.71
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.2,
+      10.2
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.86,
+      "middle_m": 0.59
+     },
+     "saturation": {
+      "width_m": 10.21,
+      "middle_m": 0.86
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.2,
+      5.2
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.59,
+      "middle_m": 0.92
+     },
+     "saturation": {
+      "width_m": 10.62,
+      "middle_m": 0.29
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.2,
+      0.2
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.16,
+      "middle_m": 1.36
+     },
+     "saturation": {
+      "width_m": 9.71,
+      "middle_m": 0.82
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.2,
+      -4.8
+     ],
+     "section": "all",
+     "brightness": null,
+     "saturation": {
+      "width_m": 8.11,
+      "middle_m": -1.25
+     },
+     "lidar_step": {
+      "width_m": 11.08,
+      "middle_m": 1.15
+     }
+    },
+    {
+     "at": [
+      227.3,
+      -9.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.05,
+      "middle_m": 0.94
+     },
+     "saturation": {
+      "width_m": 10.36,
+      "middle_m": 0.74
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.3,
+      -14.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.32,
+      "middle_m": 0.77
+     },
+     "saturation": {
+      "width_m": 11.51,
+      "middle_m": 0.39
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.3,
+      -19.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.42,
+      "middle_m": 0.54
+     },
+     "saturation": {
+      "width_m": 9.92,
+      "middle_m": 0.56
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.3,
+      -24.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.48,
+      "middle_m": 0.2
+     },
+     "saturation": {
+      "width_m": 10.46,
+      "middle_m": 0.54
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.3,
+      -29.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.65,
+      "middle_m": 0.58
+     },
+     "saturation": {
+      "width_m": 11.88,
+      "middle_m": 0.68
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.3,
+      -34.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.75,
+      "middle_m": 0.83
+     },
+     "saturation": {
+      "width_m": 11.83,
+      "middle_m": 0.85
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.3,
+      -39.8
+     ],
+     "section": "all",
+     "brightness": null,
+     "saturation": {
+      "width_m": 10.94,
+      "middle_m": 1.27
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.4,
+      -44.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.39,
+      "middle_m": 0.94
+     },
+     "saturation": {
+      "width_m": 10.84,
+      "middle_m": 1.15
+     },
+     "lidar_step": {
+      "width_m": 11.01,
+      "middle_m": 0.42
+     }
+    },
+    {
+     "at": [
+      227.4,
+      -49.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 8.91,
+      "middle_m": 1.45
+     },
+     "saturation": {
+      "width_m": 9.83,
+      "middle_m": 1.41
+     },
+     "lidar_step": {
+      "width_m": 10.17,
+      "middle_m": 0.67
+     }
+    },
+    {
+     "at": [
+      227.4,
+      -54.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.11,
+      "middle_m": 1.21
+     },
+     "saturation": {
+      "width_m": 10.95,
+      "middle_m": 1.21
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.4,
+      -59.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.88,
+      "middle_m": 1.08
+     },
+     "saturation": {
+      "width_m": 11.34,
+      "middle_m": 1.28
+     },
+     "lidar_step": {
+      "width_m": 10.17,
+      "middle_m": 0.17
+     }
+    },
+    {
+     "at": [
+      227.4,
+      -64.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 8.74,
+      "middle_m": 1.65
+     },
+     "saturation": {
+      "width_m": 9.24,
+      "middle_m": 1.61
+     },
+     "lidar_step": {
+      "width_m": 10.41,
+      "middle_m": 0.54
+     }
+    },
+    {
+     "at": [
+      227.4,
+      -69.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.56,
+      "middle_m": 1.25
+     },
+     "saturation": {
+      "width_m": 10.98,
+      "middle_m": -0.06
+     },
+     "lidar_step": {
+      "width_m": 10.97,
+      "middle_m": 0.9
+     }
+    },
+    {
+     "at": [
+      227.5,
+      -74.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 12.4,
+      "middle_m": 0.8
+     },
+     "saturation": {
+      "width_m": 12.46,
+      "middle_m": 0.01
+     },
+     "lidar_step": {
+      "width_m": 10.99,
+      "middle_m": 0.72
+     }
+    },
+    {
+     "at": [
+      227.5,
+      -79.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 12.33,
+      "middle_m": 1.23
+     },
+     "saturation": {
+      "width_m": 12.4,
+      "middle_m": 0.16
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.5,
+      -84.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 4.77,
+      "middle_m": -1.66
+     },
+     "saturation": {
+      "width_m": 10.81,
+      "middle_m": -0.15
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.5,
+      -89.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 5.49,
+      "middle_m": -2.17
+     },
+     "saturation": {
+      "width_m": 10.83,
+      "middle_m": 0.44
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.5,
+      -94.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 8.96,
+      "middle_m": 1.12
+     },
+     "saturation": {
+      "width_m": 8.79,
+      "middle_m": 0.21
+     },
+     "lidar_step": {
+      "width_m": 11.47,
+      "middle_m": 0.74
+     }
+    },
+    {
+     "at": [
+      227.5,
+      -99.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.84,
+      "middle_m": 0.41
+     },
+     "saturation": {
+      "width_m": 10.39,
+      "middle_m": -0.5
+     },
+     "lidar_step": {
+      "width_m": 11.42,
+      "middle_m": 0.81
+     }
+    },
+    {
+     "at": [
+      227.5,
+      -104.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 8.72,
+      "middle_m": 1.88
+     },
+     "saturation": {
+      "width_m": 9.14,
+      "middle_m": 1.9
+     },
+     "lidar_step": {
+      "width_m": 11.2,
+      "middle_m": 0.83
+     }
+    },
+    {
+     "at": [
+      227.6,
+      -109.8
+     ],
+     "section": "all",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 11.09,
+      "middle_m": 0.97
+     }
+    },
+    {
+     "at": [
+      227.6,
+      -114.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.93,
+      "middle_m": 0.82
+     },
+     "saturation": {
+      "width_m": 10.89,
+      "middle_m": 1.02
+     },
+     "lidar_step": {
+      "width_m": 10.93,
+      "middle_m": 0.84
+     }
+    },
+    {
+     "at": [
+      227.6,
+      -119.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 6.86,
+      "middle_m": 0.65
+     },
+     "saturation": {
+      "width_m": 7.63,
+      "middle_m": 0.58
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.6,
+      -124.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 8.16,
+      "middle_m": -0.13
+     },
+     "saturation": {
+      "width_m": 10.55,
+      "middle_m": 1.19
+     },
+     "lidar_step": {
+      "width_m": 11.05,
+      "middle_m": 0.74
+     }
+    },
+    {
+     "at": [
+      227.6,
+      -129.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.47,
+      "middle_m": -0.16
+     },
+     "saturation": {
+      "width_m": 10.74,
+      "middle_m": 1.14
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.6,
+      -134.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.15,
+      "middle_m": 0.59
+     },
+     "saturation": {
+      "width_m": 12.34,
+      "middle_m": 0.37
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.6,
+      -139.8
+     ],
+     "section": "all",
+     "brightness": null,
+     "saturation": {
+      "width_m": 12.63,
+      "middle_m": 0.17
+     },
+     "lidar_step": {
+      "width_m": 11.01,
+      "middle_m": 0.67
+     }
+    },
+    {
+     "at": [
+      227.7,
+      -144.8
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.09,
+      "middle_m": 0.32
+     },
+     "saturation": {
+      "width_m": 11.86,
+      "middle_m": 0.68
+     },
+     "lidar_step": {
+      "width_m": 11.04,
+      "middle_m": 0.53
+     }
+    },
+    {
+     "at": [
+      227.7,
+      -178.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 7.01,
+      "middle_m": 0.61
+     },
+     "saturation": {
+      "width_m": 8.03,
+      "middle_m": 0.56
+     },
+     "lidar_step": {
+      "width_m": 10.84,
+      "middle_m": 0.43
+     }
+    },
+    {
+     "at": [
+      227.7,
+      -183.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 7.37,
+      "middle_m": 0.27
+     },
+     "saturation": {
+      "width_m": 8.72,
+      "middle_m": 0.39
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.8,
+      -188.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.43,
+      "middle_m": 1.42
+     },
+     "saturation": {
+      "width_m": 9.53,
+      "middle_m": 0.93
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.8,
+      -193.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.56,
+      "middle_m": 1.4
+     },
+     "saturation": {
+      "width_m": 9.71,
+      "middle_m": 1.12
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.8,
+      -198.6
+     ],
+     "section": "all",
+     "brightness": null,
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 10.9,
+      "middle_m": 0.68
+     }
+    },
+    {
+     "at": [
+      227.8,
+      -203.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 8.7,
+      "middle_m": 1.52
+     },
+     "saturation": {
+      "width_m": 9.14,
+      "middle_m": 1.3
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.8,
+      -208.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 12.37,
+      "middle_m": 1.42
+     },
+     "saturation": {
+      "width_m": 13.46,
+      "middle_m": 0.94
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.8,
+      -213.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.22,
+      "middle_m": 0.86
+     },
+     "saturation": {
+      "width_m": 9.99,
+      "middle_m": 0.1
+     },
+     "lidar_step": {
+      "width_m": 11.02,
+      "middle_m": 0.77
+     }
+    },
+    {
+     "at": [
+      227.8,
+      -218.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 7.96,
+      "middle_m": 0.49
+     },
+     "saturation": {
+      "width_m": 8.56,
+      "middle_m": 0.28
+     },
+     "lidar_step": {
+      "width_m": 10.83,
+      "middle_m": 0.67
+     }
+    },
+    {
+     "at": [
+      227.8,
+      -223.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 8.9,
+      "middle_m": 0.98
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 11.29,
+      "middle_m": 0.46
+     }
+    },
+    {
+     "at": [
+      227.8,
+      -228.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.63,
+      "middle_m": 0.35
+     },
+     "saturation": null,
+     "lidar_step": {
+      "width_m": 11.38,
+      "middle_m": 0.39
+     }
+    },
+    {
+     "at": [
+      227.8,
+      -233.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.05,
+      "middle_m": 0.71
+     },
+     "saturation": {
+      "width_m": 9.89,
+      "middle_m": 0.8
+     },
+     "lidar_step": {
+      "width_m": 11.11,
+      "middle_m": 0.55
+     }
+    },
+    {
+     "at": [
+      227.9,
+      -238.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.58,
+      "middle_m": 0.7
+     },
+     "saturation": {
+      "width_m": 8.54,
+      "middle_m": 0.11
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.9,
+      -243.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 8.1,
+      "middle_m": 0.13
+     },
+     "saturation": {
+      "width_m": 9.25,
+      "middle_m": -0.32
+     },
+     "lidar_step": {
+      "width_m": 11.1,
+      "middle_m": 0.56
+     }
+    },
+    {
+     "at": [
+      227.9,
+      -248.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 8.71,
+      "middle_m": 1.44
+     },
+     "saturation": {
+      "width_m": 9.75,
+      "middle_m": 0.7
+     },
+     "lidar_step": {
+      "width_m": 11.0,
+      "middle_m": 0.48
+     }
+    },
+    {
+     "at": [
+      227.9,
+      -253.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 13.52,
+      "middle_m": 0.03
+     },
+     "saturation": {
+      "width_m": 11.22,
+      "middle_m": 0.19
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.9,
+      -258.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.84,
+      "middle_m": 0.5
+     },
+     "saturation": {
+      "width_m": 11.03,
+      "middle_m": 0.65
+     },
+     "lidar_step": {
+      "width_m": 10.82,
+      "middle_m": 0.47
+     }
+    },
+    {
+     "at": [
+      227.9,
+      -263.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.45,
+      "middle_m": 0.48
+     },
+     "saturation": {
+      "width_m": 10.38,
+      "middle_m": 0.53
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.9,
+      -268.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.23,
+      "middle_m": 1.01
+     },
+     "saturation": {
+      "width_m": 9.79,
+      "middle_m": 0.7
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.9,
+      -273.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.12,
+      "middle_m": 0.94
+     },
+     "saturation": {
+      "width_m": 11.74,
+      "middle_m": 0.03
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      227.9,
+      -278.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.12,
+      "middle_m": 0.26
+     },
+     "saturation": {
+      "width_m": 10.36,
+      "middle_m": -0.5
+     },
+     "lidar_step": {
+      "width_m": 11.02,
+      "middle_m": 0.36
+     }
+    },
+    {
+     "at": [
+      227.9,
+      -283.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 5.18,
+      "middle_m": -0.45
+     },
+     "saturation": {
+      "width_m": 10.57,
+      "middle_m": -0.35
+     },
+     "lidar_step": {
+      "width_m": 11.09,
+      "middle_m": 0.45
+     }
+    },
+    {
+     "at": [
+      228.0,
+      -288.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 7.41,
+      "middle_m": -0.48
+     },
+     "saturation": {
+      "width_m": 12.43,
+      "middle_m": 0.49
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      228.0,
+      -293.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.96,
+      "middle_m": 0.98
+     },
+     "saturation": {
+      "width_m": 12.85,
+      "middle_m": 0.7
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      228.0,
+      -298.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.05,
+      "middle_m": 0.43
+     },
+     "saturation": {
+      "width_m": 10.3,
+      "middle_m": 0.16
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      228.0,
+      -303.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.65,
+      "middle_m": 0.99
+     },
+     "saturation": {
+      "width_m": 11.73,
+      "middle_m": 0.77
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      228.0,
+      -308.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.75,
+      "middle_m": 0.81
+     },
+     "saturation": {
+      "width_m": 11.27,
+      "middle_m": 0.59
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      228.0,
+      -313.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 5.49,
+      "middle_m": -1.1
+     },
+     "saturation": {
+      "width_m": 8.87,
+      "middle_m": 0.46
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      228.0,
+      -318.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 5.06,
+      "middle_m": -1.24
+     },
+     "saturation": {
+      "width_m": 10.52,
+      "middle_m": 1.17
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      228.0,
+      -323.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 9.75,
+      "middle_m": -0.78
+     },
+     "saturation": {
+      "width_m": 12.25,
+      "middle_m": -0.08
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      228.0,
+      -328.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 6.34,
+      "middle_m": -0.91
+     },
+     "saturation": {
+      "width_m": 9.13,
+      "middle_m": -0.83
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      228.0,
+      -333.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 10.84,
+      "middle_m": 0.93
+     },
+     "saturation": {
+      "width_m": 10.05,
+      "middle_m": 0.02
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      228.1,
+      -338.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.45,
+      "middle_m": 0.64
+     },
+     "saturation": {
+      "width_m": 11.33,
+      "middle_m": 0.3
+     },
+     "lidar_step": null
+    },
+    {
+     "at": [
+      228.1,
+      -343.6
+     ],
+     "section": "all",
+     "brightness": {
+      "width_m": 11.75,
+      "middle_m": 0.74
+     },
+     "saturation": {
+      "width_m": 10.86,
+      "middle_m": 0.5
+     },
+     "lidar_step": null
+    }
+   ]
+  }
+ }
+}

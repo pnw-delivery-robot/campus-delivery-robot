@@ -35,6 +35,85 @@ illustrated map; whether that walk is still there since Calumet Hall was built i
 junction at (-73.3, 158), a 2.0 to 2.1 m move; points within 2 m of buildings; moves under 0.5 m.
 Simulation only.
 
+## 2026-12-10 late (the concrete streets at the widths they have) · Claude with Jih · claude/fix-concrete-street-widths-ec87fc
+Did: from the ground-survey session: "give the concrete streets the widths they really have". 171st, 172nd and
+Woodmar were drawn from OSM's line at one 9.5 m default (the median of the asphalt streets, one of them Ontario's
+bad 5.5 m reading), and the 1 m cells drew that as 9 m. (1) `tools/campus_street_width.py` (new): every 5 m,
+the curb step in the 2018 lidar and the brightness and saturation edges on the 2023 50 cm aerial, medians with
+quartiles (`docs/reports/2026-12-10-street-widths/widths.json`). Woodmar 9.18 and 9.21 m (lidar, 51 and 49
+stretches, quartiles 9.07 to 9.41), 171st 9.29 m with its middle 0.88 m south of OSM (lidar west of Woodmar; the
+photo east of Ontario agrees), 172nd about 5.5 m (photo only: brightness 4.9, saturation 6.2). Street View May
+2024 (`worlds_src/street_view/streets_2026-12-10.yaml`): 172nd has no raised curb; 171st east of Ontario has a
+gravel strip on its north side. (2) `CONCRETE_STREETS` in `tools/campus_lidar.py`: width and middle per street,
+drawn on the 0.5 m cells; Woodmar 9.2 on the line (OSM wanders about 0.4 m either side of its straight curbs; a
+first try that followed it lost the Founder's Plaza ramp), 171st 9.3 shifted 0.9 m south, 172nd 5.5. Default
+and asphalt streets unchanged. (3) Re-run: mask +547 / -1,052 m², all within 9 m of the three streets; trees
+1,133 -> 1,135 (one gone at Woodmar, three back beside 171st and 172nd). The unchanged re-run already differed
+from the committed files (Gyte's outline moved since 2 Dec: 41 m² road level, 3 trees); that drift is in too.
+Checked (scratch builds): route, graph, map and the 101 ramps unchanged; ground look and walk line checks all
+pass; `tools/campus_surface.py lines` the same; `tools/unity_look/build_all.py` into scratch: every layer check
+passes (Unity project not rebuilt).
+Not run: Gazebo curb test and route drive (frozen, D-018). Found: Ontario is about 9.3 m curb to curb by the
+lidar, its patch 7 m (left alone); the Founder's Plaza ramp sits 2 m into Woodmar (older generator carve).
+Evidence: `docs/reports/2026-12-10-street-widths/`. Simulation only.
+
+## 2026-12-10 later still (street sidewalks kept clear of the redrawn concrete streets) · Claude with Jih · claude/fix-campus-surfaces-6f2078
+Did: the street-widths work (commit `d3fd382`, not merged) moves 171st Street about 1 m south and narrows 172nd.
+Built its car surfaces with this branch's patches in scratch. Two sidewalk pieces would have covered 3 cells each
+of the moved 171st (Ontario east, Woodmar west); a third came inside the 0.4 m margin (Wicker east). Their north
+ends are cut 0.5 to 1 m, so every piece clears both grounds: now 2,426 m, 3,128 m². Checked on both: no car cell
+under any piece, no level changed; on today's ground graph, map and route byte-identical, ground look check and
+walk line check pass. Evidence: `docs/reports/2026-12-10-campus-surfaces/` (README, `measurements.json`
+`clearance`). Left: once that work lands, Ontario's and Wicker's east sidewalks could run 1 to 2.5 m closer to
+the narrowed 172nd. Simulation only.
+
+## 2026-12-10 later (the rest of the unsure ground: street sidewalks, a trench under spruces, houses past Wicker) · Claude with Jih · claude/fix-campus-surfaces-6f2078
+Did: the ground the 10 Dec survey left unsure, with site patches and house blocks only (no walk line, route edge
+or `path_corrections`: the walk-lines work owns those). Every edge was read off the 2023 aerial as brightness
+numbers. Street View was used only for what a strip is (`worlds_src/street_view/ground_2026-12-10_campus.yaml`,
+gv-06 to gv-12, nothing kept).
+(1) Sidewalks OSM does not map were lawn: both sides of Ontario, Woodmar's west side, Wicker's east side and
+173rd's north side. They are now 15 `concrete` pieces, 2,428 m and 3,131 m². Middle lines come from 5 m
+stretches (straight within 0.09 to 0.20 m rms). Widths come from sunlit stretches scaled by 1.12 (calibrated on a
+walk the 15 cm picture measures): 1.1 to 1.5 m, +/- 0.3 m. Each piece stops 0.4 m short of every car surface, so
+no level changes; 10 lidar trees on them dropped (1,100 to 1,090).
+(2) A 7 m road-level trench with curbs under the spruce row north of the Classroom Office Building (no lidar
+ground under the trees, filled from the car park): `grass`.
+(3) Lawshe Hall's overhang edge and the lit fringe of a shadow at the Classroom Office Building, both painted as
+paving: `grass`.
+(4) Houses north of 170th Street east of Wicker drawn as paving: two `house_blocks`, leaving out the mapped car
+park.
+Before to after: paving islands on lawn 13 / 172 m² to 8 / 59 m²; ragged paving off walks, kerbs and patches
+123 / 1,667 m² to 102 / 1,386 m²; lawn islands in shadow 18 to 15. The 10 Dec ragged measure rose (14,920 to
+18,286 m²) because it counts any strip under 2.2 m wide, the new sidewalks included.
+Evidence: `docs/reports/2026-12-10-campus-surfaces/` (before/after picture, measurements, scripts). Ground look
+check and walk line check pass on a scratch build. Graph, map and route are byte-identical to the committed
+ones. `tools/unity_look/build_all.py` into a scratch folder: every layer check passes (truth 57, ground 26/26,
+buildings 14/14, props). Unity project not rebuilt. Gazebo not run (D-018).
+Left: 172nd has no sidewalk (gv-08 agrees; no raised curb either, the model has one); 171st south and 170th under
+trees; the 170th gap at x 254 to 272 and Woodmar's width for the street-widths work; Lawshe's outline is its
+ground floor, 3.6 m inside the roof edge. Simulation only.
+
+## 2026-12-10 late (building outlines against the 2018 lidar roofs: OSM's are about 1.5 m west) · Claude with Jih · claude/spike-building-offsets-a015af
+Did: task from the campus session: do the OSM building outlines share the walk lines' shift (0.83 m west,
+0.70 m north of the 2023 photo)? New `tools/campus_building_fit.py` (measures, changes nothing): roof points in
+the lidar point tiles (planar first returns over 2.5 m, trees left out), each wall's roof edge from the share of
+roof points across it, one shift per building from opposite walls so that eaves go into a separate `grow`.
+Found: yes in direction, not in size. 7 of the 14 OSM outlines measured (the rest outside the tiles or newer):
+1.55 m west (quartiles 1.50 to 1.65) and 0.30 m north (0.26 to 0.66) of the roofs, the same on 7 m and 14 m
+buildings (not a lean). Grows are small (median 0.0 m): flat roofs, little eave. A second reading from roof
+points alone agrees within 0.5 m except at the garage. Gyte, traced on this lidar, reads back within 0.15 m.
+The 2023 photo agrees with the lidar on the ground to 0.2 m (27 squares); its roofs lean up to a third of the
+height (Lawshe 4.6 m south), so it cannot place a wall, but where a wall's foot or a low roof shows (Lawshe's west
+wing, the Student Union's north face) it sits on the lidar's side of OSM's line. Also: the walk lines' shift is
+the NAD83(2011) to WGS 84 difference at this place (0.84 m west, 0.88 m north): the photo and lidar are NAD83,
+OSM is WGS 84, and the campus frame mixes them (not proven: no surveyed mark).
+Not changed: no outline moved. Moving them is a team decision: open question in `log/DECISIONS.md`, row in
+`log/BLOCKERS.md`, issue #50 (`needs-human`, opened with Jih's OK).
+Evidence: `docs/reports/2026-12-10-building-offsets/` (table, pictures of three buildings on the lidar and the
+photo, a summary chart, `building_fit.json`). Not run: Unity rebuild, route drive (nothing moved). A new file
+under `tools/` starts CI's frozen Gazebo job by its path filter; it changes nothing there. Simulation only.
+
 ## 2026-12-10 (grass tufts along the lawn edges read as grass in Unity) · Claude with Jih · fix/unity-grass-tufts
 Did: the ~2,100 grass tufts along the lawn edges near the route showed as dark green blobs in Unity and in the web
 viewer (first run, `main_walk_south.jpg`). Looks only, `tools/unity_look/ground.py` and `ground_textures.py`.
