@@ -35,6 +35,27 @@ illustrated map; whether that walk is still there since Calumet Hall was built i
 junction at (-73.3, 158), a 2.0 to 2.1 m move; points within 2 m of buildings; moves under 0.5 m.
 Simulation only.
 
+## 2026-12-10 late (Ontario Avenue at the width it has) · Claude with Jih · claude/stoic-cohen-b95e2d
+Did: from the ground-survey session: "widen the street site patch for Ontario Avenue". Since that survey the
+patch was x = 125 to 132 (7 m), read off the photo, where tree shade and parked cars pull the edges in.
+(1) `python tools/campus_street_width.py "Ontario Avenue" --look`: lidar curb step 9.29 m [9.20, 9.46] over 55
+of 68 stretches, middle 0.53 m east of OSM's line. In the straightened picture the steps lie on the street's
+visible edges. The street leans like OSM's line, 0.3 m west for every 100 m north.
+(2) The patch in `worlds_src/pnw_hammond_extra.yaml` is now 9.3 m wide and leans with the street:
+[[125.0, -349.5], [134.3, -349.5], [133.1, 35.5], [123.8, 35.5]], the median width either side of a Theil-Sen
+line through the lidar middles. 91 % / 85 % of the west / east steps lie within 0.3 m of its edges (a rectangle at
+x = 124.4 to 133.7: 42 % / 31 %).
+(3) Built into scratch before and after: the built curbs lie 0.02 m (west) and 0.08 m (east) from the lidar's at
+the median (before 0.73 and 1.24 m inside). 832.5 m² went from raised to road level, all inside the patch. Route,
+graph, map and the 101 ramps are unchanged (graph and map byte-identical, not in this commit). Trees 1,105 ->
+1,101: four lidar tree tops on the new street edges, dropped by the existing rule.
+Checked: ground look check all pass (road level dark on the 50 cm picture 0.885 -> 0.882); walk line check
+all pass with byte-identical output; `tools/campus_surface.py lines` the same; `tools/unity_look/build_all.py` into
+scratch: every layer check passes (truth 57, ground 26/26, buildings 14/14, props). Unity project not rebuilt.
+Not run: Gazebo curb test and route drive (frozen, D-018). Found: `claude/fix-campus-surfaces-6f2078`'s 173rd
+north sidewalk "Ontario to Wicker" starts at x = 133.5, 0.8 m inside Ontario's new east curb: trim it to
+about 134.7 when merging. Evidence: `docs/reports/2026-12-10-ontario-width/`. Simulation only.
+
 ## 2026-12-10 late (the concrete streets at the widths they have) · Claude with Jih · claude/fix-concrete-street-widths-ec87fc
 Did: from the ground-survey session: "give the concrete streets the widths they really have". 171st, 172nd and
 Woodmar were drawn from OSM's line at one 9.5 m default (the median of the asphalt streets, one of them Ontario's

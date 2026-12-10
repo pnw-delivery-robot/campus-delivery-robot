@@ -29,7 +29,6 @@ known_issues:
   - calumet_hall_site_grass_patch_paints_grass_over_28_m_of_the_walk_under_trees   # the patch is estimated from the illustrated map; the walk is on the 2023 photo; nobody has checked it since Calumet Hall was built (docs/reports/2026-12-10-walk-lines-round-3/)
   - ragged_paving_edges_and_lawn_islands_on_campus_drawn_from_the_photo_outline_left_as_they_are   # 102 places 1,386 m2 off walks and kerbs (docs/reports/2026-12-10-campus-surfaces/); street sidewalks now site patches; 171st south and 170th unread under trees
   - concrete_streets_drawn_dark_like_asphalt   # widths measured since 10 Dec (docs/reports/2026-12-10-street-widths/): 171st 9.3, 172nd 5.5, Woodmar 9.2 m
-  - ontario_avenue_patch_7_m_wide_the_lidar_curb_step_says_about_9_3_m   # worlds_src/pnw_hammond_extra.yaml; docs/reports/2026-12-10-street-widths/
   - streets_without_a_raised_curb_get_a_15_cm_curb_in_the_model   # 172nd Street, worlds_src/street_view/streets_2026-12-10.yaml sw-01
   - founders_plaza_curb_ramp_placed_about_2_m_into_woodmar_avenue   # generator carve where a walk ends on car surface (tools/campus_ground.py build)
   - model_puts_a_15_cm_curb_along_every_car_surface_172nd_street_seems_to_have_none   # worlds_src/street_view/ground_2026-12-10_campus.yaml gv-08

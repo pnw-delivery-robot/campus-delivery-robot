@@ -691,10 +691,12 @@ site_patches:
     # the lidar finds car surfaces by their weak echo, and a concrete street echoes like a sidewalk: it found only
     # pieces of this one, so the model had a lawn with 15 cm deep pits in it. 171st, 172nd and Woodmar are concrete
     # too and come from OpenStreetMap in tools/campus_lidar.py; adding Ontario there would change their width.
-    source: "2023 IndianaMap aerial at 50 cm: one low-saturation grey strip x = 125.0 to 132.0 (medians of 63 stretches of 5 m, quartiles 125-126 and 131-132.75, +/- 0.5 m), centred on OpenStreetMap's line at x = 128.5; ends at the north edge of 173rd Street and the south edge of 171st Street. Street View May 2024 (gv-01): a jointed concrete street with a curb, a lawn strip and a sidewalk on both sides"
+    # Until 10 Dec x = 125 to 132 (7 m), read off the photo, whose edges tree shade and parked cars pull inwards.
+    # The street leans like OpenStreetMap's line (x falls 0.3 m per 100 m northwards), so the patch leans too.
+    source: "2018 lidar (USGS 3DEP, class-2 ground), curb step read every 5 m by tools/campus_street_width.py: 9.29 m curb to curb (quartiles 9.20 to 9.46, 55 of 68 stretches), middle 0.53 m east of OpenStreetMap's line; edges are one straight line fitted to the middles (Theil-Sen, 0.32 m west per 100 m north) at that width, within 0.3 m of 91 % of the west and 85 % of the east steps. The 2023 IndianaMap aerial at 50 cm reads it 7.9 m by brightness and 9.5 m by saturation. Ends at the north edge of 173rd Street and the south edge of 171st Street. Street View May 2024 (gv-01): a jointed concrete street with a curb, a lawn strip and a sidewalk on both sides. docs/reports/2026-12-10-ontario-width/"
     material: street
     visual: false
-    pts: [[125.0, -349.5], [132.0, -349.5], [132.0, 35.5], [125.0, 35.5], [125.0, -349.5]]
+    pts: [[125.0, -349.5], [134.3, -349.5], [133.1, 35.5], [123.8, 35.5], [125.0, -349.5]]
   - name: bare ground in the lawn south of 173rd Street
     source: "2023 IndianaMap aerial at 50 cm: a light, irregular patch, painted as paving; Street View May 2024 (gv-04): worn bare soil in the lawn, no paving, no curb. Outline: the painted patch plus 0.5 m"
     material: grass
