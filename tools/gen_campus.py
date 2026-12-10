@@ -578,8 +578,8 @@ def main() -> None:
     a = ap.parse_args()
     rng = random.Random(a.seed)
 
-    osm = json.loads((SRC / "pnw_hammond_osm.json").read_text())
     extra = yaml.safe_load((SRC / "pnw_hammond_extra.yaml").read_text())
+    osm = cb.load_osm(extra)                 # building outlines moved onto the 2018 lidar (`building_moves`)
     nodes = osm["nodes"]
     paths = osm["paths"]
     info = extra.get("building_info", {})
@@ -589,7 +589,12 @@ def main() -> None:
         measured = {r["name"]: r["lidar_roof_m"] for r in json.loads(hfile.read_text())["buildings"] if r["lidar_roof_m"]}
         buildings = [dict(b, height=measured[b["name"]]) if b.get("name") in measured else b for b in buildings]
     nodes = [list(n) for n in nodes]
+    osm_nodes = [list(n) for n in nodes]
     correct_paths(extra.get("path_corrections", []), paths, nodes)
+    # doors and indoor ways move with their building; a node path_corrections placed is where the photo has it
+    walk_nodes = {n for p in paths if kind(p) in GRAPH_KINDS for n in p["n"]}
+    cb.follow_buildings(osm["buildings"], nodes,
+                        {n for n in walk_nodes if n < len(osm_nodes) and nodes[n] == osm_nodes[n]})
     for ep in extra.get("extra_paths", []):
         ids = []
         for q in ep["pts"]:

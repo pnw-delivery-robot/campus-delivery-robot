@@ -697,8 +697,22 @@ def load_trees(extra, walk_lines, buildings, g: Ground, inside):
         near = min((_seg_dist(a, b, (x, y)) for a, b in segs), default=1e9)
         if near < 1.6:                                   # a trunk on a walkway that exists today
             continue
-        keep.append((x, y, h, cr, near))
+        keep.append((x, y, h, min(cr, crown_room(x, y, buildings, inside)), near))
     return keep
+
+
+CROWN_WIDEST = 1.06     # campus_looks.write_crowns draws a crown up to 6 % wider than its radius
+
+
+def crown_room(x, y, buildings, inside):
+    """The widest crown radius that keeps a tree's crown out of the buildings beside it. The lidar gives a crown's
+    width, not its shape: beside a wall a real crown is lopsided, ours are round."""
+    d = 1e9
+    for b in buildings:
+        q = b["pts"][:-1] if b["pts"][0] == b["pts"][-1] else b["pts"]
+        if not inside(x, y, q):                          # a tree in a courtyard is not kept off its own building
+            d = min(d, min(_seg_dist(a, c, (x, y)) for a, c in zip(q, q[1:] + q[:1])))
+    return max(0.5, (d - 0.1) / CROWN_WIDEST)
 
 
 def _seg_dist(a, b, p):

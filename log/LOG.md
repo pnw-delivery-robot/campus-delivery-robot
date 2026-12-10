@@ -4,7 +4,8 @@
 Did: Jih, 10 Dec: "merge all into main and squash all branches, theres too many, keep unity as the source of truth
 of the project from now on so update every documentation, gazebo will be left as it is as a 'finalized' version /
 dropped", then "why not add like a [...] branch for gazebo or like a gazebo old, archived".
-(1) Merged: #44, #47, #48, #49 (merge commits), then #51 to #56 squashed. #56 carried the three commits that had no
+(1) Merged: #44, #47, #48, #49 (merge commits), then #51 to #57 squashed (#57: the building outlines moved onto
+the lidar, D-021, Jih's own session). #56 carried the three commits that had no
 pull request (Ontario Avenue at 9.3 m, the 170th Street gap, no route through building doors) and one rebuild with
 everything in: the committed graph is the built one, walk-line and ground-look checks pass, every Unity layer check
 passes (truth 30/30, ground 14/14, buildings, props), route 356.2 m, 101 curb ramps, 28 m of lawn under walk lines.
@@ -15,8 +16,8 @@ are tags: `archive/feat/furnish-the-main-walk-by-rule`, `archive/feat/campus-pho
 `gazebo-archived`, both at `0449e7f` (replacing the branch `frozen/gazebo-2026-12-09`).
 (3) D-022 in `log/DECISIONS.md`: Unity 6 with ML-Agents is the simulator of record; Gazebo is finalized and kept
 unchanged as history; params, `worlds_src/`, the generator, the CAD and the real cart's ROS 2 code stay. It
-supersedes D-018 (1) and (4); D-018 (2) changes in form (parked branches became tags). D-021 is left to the
-building-outline move of issue #50, decided the same day on another branch.
+supersedes D-018 (1) and (4); D-018 (2) changes in form (parked branches became tags). D-021 is the
+building-outline move of issue #50 (#57).
 (4) `CLAUDE.md`: rule 0 rewritten; section 6 names the Unity check for each kind of change (`build_all.py`, the
 `unity_bridge` tests, `CampusBatch.Report`, the EditMode tests, screenshots). Where Unity has none it says "no Unity
 test yet" and names the Gazebo test at `gazebo-final` as the last evidence: lips, braking, curbs, grass, the route
@@ -36,6 +37,27 @@ someone decides to drop it; the comment "frozen (D-018)" in `.github/workflows/c
 #18) are not updated. Pull requests #52 to #56 were merged without waiting for their own CI (the combined result was
 checked locally instead). Simulation only.
 
+## 2026-12-10 late (building outlines moved onto the 2018 lidar roofs, issue #50 option 1) · Claude with Jih · claude/spike-building-offsets-a015af
+Did: Jih: "fix the issue, move it and check" (D-021). (1) `building_moves` in `worlds_src/pnw_hammond_extra.yaml`,
+applied by `campus_buildings.load_osm()`, which the generator, painter, accuracy table and checks now read:
+Gene Stratton Porter and the garage +1.51/-0.27, Lawshe +1.67/-0.30, Powers, Classroom Office and Anderson
++1.97/-0.51, Potter +3.17/+0.30 (read in two steps; cut back where it then reached 1 m2 into each neighbour,
+`tools/campus_building_fit.py --cut`), Police +1.50/-0.79, the five unmeasurable ones the median +1.55/-0.30, the
+Student Union kept (traced outline). (2) `follow_buildings`: 47 walk points OSM put on a wall (doors) or inside
+(Peregrine Path indoors) move with their building; two Lawshe east door ends placed by `path_corrections` set on
+the moved wall. A first try without it put 35 m of walk inside buildings (limit 25) and lost two indoor marks.
+(3) Lawshe's west front from the lidar: the canopy (3.8 to 4.0 m, x = -129.0 to the wall), the wing's ground
+floor open behind it, the six piers under the canopy's edge. (4) Tree crowns no wider than their distance to a
+building (`campus_ground.crown_room`): 5 of 1,135 narrower; one reached 1.3 m into the Classroom Office Building.
+(5) `campus_building_fit.py --model` measures the built outlines: +0.04 m east, -0.03 m north left (were +1.55,
+-0.30). Graph and map regenerated.
+Evidence: `docs/reports/2026-12-10-building-offsets/` section "Moved". On main after PR #56: same graph ids, same
+18 indoor edges, route 356.2 m with the same waypoints; walk-line check all pass (inside buildings off indoor links
+14.0 m, was 13.5); building check pass with the built route; ground-look and looks checks pass; `tools/unity_look/build_all.py`
+into a scratch folder: every layer check passes (truth 57/57, ground 30/30, buildings 14/14, props; the first build failed
+three, all fixed: Potter's overlaps, the crown, Lawshe's canopy 8 cm in its slanted wall). Not run: the Unity
+project rebuild, a route drive (Gazebo frozen). Left: a walk east of Powers 0.4 m from its moved wall (off the
+route), roof heights not re-measured, the datum question (BLOCKERS). Simulation only.
 ## 2026-12-10 late (walk lines the 9-10 Dec rounds left out: south sidewalk, narrow walks, under trees, canopy) · Claude with Jih · claude/fix-unfitted-walk-lines-d95cae
 Did: a task from Jih's coordinating session: put on their concrete the walk lines the 10 Dec round left out
 (`docs/reports/2026-12-10-campus-walk-lines/`, "Not done").

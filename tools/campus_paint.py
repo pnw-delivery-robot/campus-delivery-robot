@@ -421,8 +421,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="/tmp/painted")
     a_ = ap.parse_args()
-    osm = json.loads((SRC / "pnw_hammond_osm.json").read_text())
+    import campus_buildings as cb
     extra = yaml.safe_load((SRC / "pnw_hammond_extra.yaml").read_text())
+    osm = cb.load_osm(extra)
     info = extra.get("building_info", {})
     blds = [dict(b, **info.get(b.get("name"), {})) for b in osm["buildings"]] + extra["buildings"]
     car_ = np.array(Image.open(SRC / "indiana" / extra["ground"]["car_surface_mask"]).convert("1"), dtype=bool).copy()
