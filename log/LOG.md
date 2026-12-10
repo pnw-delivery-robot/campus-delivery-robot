@@ -1,5 +1,22 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 (walk lines across the rest of the campus; OSM is about 1 m north-west of the 2023 aerial) · Claude with Jih · fix/east-walk-lines
+Did: Jih: "last iteration, keep going around campus and keep fixing stuff".
+(1) Found: off the 15 cm route picture, OpenStreetMap's walk lines lie about 0.8 m west and 0.7 m north of the
+concrete on the 2023 aerial (median of 35 north-south and 16 east-west walks), the same way the route walks
+were off on 8 Dec. The OSM building outlines may share it: not checked (the repo's 2018 lidar grid is bare ground).
+(2) `tools/campus_walk_fit.py --wide`: the fit, on the 50 cm export of the photo, for the walks off the 15 cm
+picture; fits wider than 3.5 m or rms over 0.25 m are not trusted. Without `--wide` nothing changes.
+(3) 78 `move` entries from it in `worlds_src/pnw_hammond_extra.yaml` (0.5 to 2 m, strips 1.4 m wide or more,
+nothing inside or within 2 m of a building: a first try moved three indoor Peregrine Path points and that link
+lost its `indoor` mark; caught by `tests/campus_walk_lines_check.py`, fixed). Graph and map regenerated; route,
+indoor links and edge ids unchanged. Median shift left 0.44 m.
+(4) Street View Jul 2011, pw-06 to pw-08: two of the moved strips are walks; Peregrine Path north of the Student
+Union is under a canopy beside a ramp (its two moves left out); the south street sidewalk is 1 to 2 m off but
+the tool fits it as one 160 m walk and finds no straight line, so it is not moved.
+Evidence: `docs/reports/2026-12-10-campus-walk-lines/`. Walk line check all pass; `tools/unity_look/build_all.py`
+into a scratch folder: every layer check passes (truth 26/26, ground 14/14). Unity project not rebuilt. Simulation only.
+
 ## 2026-12-09 (Street View walk over the walkway lines the photo cannot settle) · Claude with Jih · fix/east-walk-lines
 Did: Jih: "keep going around pnw using the walking through google maps to fix the paths". Picked the lines from
 `tools/campus_surface.py lines` (over lawn, inside buildings) and `tools/campus_walk_fit.py` (no fit), opened

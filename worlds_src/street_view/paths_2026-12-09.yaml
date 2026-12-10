@@ -55,6 +55,34 @@ views:
       the graph line goes on through the link, 3.5 m inside the building outline, and that link is not marked
       indoor (less than 3 m of it is well inside), so a route could be planned through Gene Stratton Porter
       Hall's link doors. Not changed here. Whether the link has a door on its north side too: not seen.
+  # 10 Dec, second round: three of the walks `tools/campus_walk_fit.py --wide` moved, to see what the strip is.
+  - id: pw-06
+    at: [-69.2, 132.6]
+    heading_deg: 0
+    imagery: Jul 2011
+    what: "a narrow passage between two brick buildings: a flat metal canopy on posts over a door on the left, a concrete ramp with metal handrails on the right, concrete paving"
+    model: "Peregrine Path at x = -73.6, y 135 to 140; the 50 cm fit put its middle 2.2 m east"
+    verdict: cannot_tell
+    notes: "From above the photo sees the canopy and the ramp, not the walk: those two moves were left out."
+  - id: pw-07
+    at: [-42.6, 305.1]
+    heading_deg: 0
+    imagery: Jul 2011
+    what: "a straight concrete walk, about two people wide, along the west edge of a car park (accessible stalls right beside it, a kerb between); lawn on the left; an emergency call post beside the walk"
+    model: "walk at x = -43.5 from y = 186 to 363; the 50 cm fit puts its middle 1.0 to 1.4 m east"
+    verdict: agrees
+    notes: "A walk, not a kerb strip. Moved onto the fit, 10 Dec."
+  - id: pw-08
+    at: [-61.3, -343.1]
+    heading_deg: 90
+    imagery: Jul 2011
+    what: "a concrete sidewalk, one panel wide, with a lawn strip between it and the street (a glass bus shelter and a planter on that strip at the kerb); a shrub bed and trees on the other side"
+    model: "street sidewalk at y = -342 to -345; read stretch by stretch, its middle lies 1.0 to 2.0 m south of the line"
+    verdict: disagrees
+    notes: >-
+      The bright strip is the sidewalk itself: the lawn strip separates it from the kerb. NOT moved:
+      `tools/campus_walk_fit.py` takes the whole 160 m sidewalk as one straight walk, it bends a little, and no one
+      straight line fits it (68 of 320 readings agree), so it suggests nothing here.
 not_looked_at:
   - "the walks on the route picture with no fit (Lawshe Hall's north-east corner, the walk south of Lawshe at y = -183.6, the diagonal (-68, -78) -> (-34, -126)): earlier passes (route.yaml, pass2_sulb_route.yaml) describe them; nothing new was looked at"
   - "Calumet Hall and its courtyard walk: the hall opened in Aug 2026, after every picture there is (2011 and 2024 Street View, the 2023 aerial show the car park). Already recorded in entrances_2026-12-09.yaml; nothing to check"
