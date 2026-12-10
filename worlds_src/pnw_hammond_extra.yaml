@@ -610,6 +610,41 @@ site_patches:
     material: concrete
     # starts at the south edge of the drive (y = -268): the walk crosses the drive at road level, with ramps
     pts: [[-106.25, -279], [-103.75, -279], [-103.75, -268], [-106.25, -268], [-106.25, -279]]
+  # 10 Dec: places where the ground was unsure, checked in Street View (worlds_src/street_view/ground_2026-12-10.yaml)
+  - name: Ontario Avenue between 173rd and 171st Street
+    # the lidar finds car surfaces by their weak echo, and a concrete street echoes like a sidewalk: it found only
+    # pieces of this one, so the model had a lawn with 15 cm deep pits in it. 171st, 172nd and Woodmar are concrete
+    # too and come from OpenStreetMap in tools/campus_lidar.py; adding Ontario there would change their width.
+    source: "2023 IndianaMap aerial at 50 cm: one low-saturation grey strip x = 125.0 to 132.0 (medians of 63 stretches of 5 m, quartiles 125-126 and 131-132.75, +/- 0.5 m), centred on OpenStreetMap's line at x = 128.5; ends at the north edge of 173rd Street and the south edge of 171st Street. Street View May 2024 (gv-01): a jointed concrete street with a curb, a lawn strip and a sidewalk on both sides"
+    material: street
+    visual: false
+    pts: [[125.0, -349.5], [132.0, -349.5], [132.0, 35.5], [125.0, 35.5], [125.0, -349.5]]
+  - name: bare ground in the lawn south of 173rd Street
+    source: "2023 IndianaMap aerial at 50 cm: a light, irregular patch, painted as paving; Street View May 2024 (gv-04): worn bare soil in the lawn, no paving, no curb. Outline: the painted patch plus 0.5 m"
+    material: grass
+    pts: [[-12.0, -512.9], [7.2, -512.9], [7.2, -490.3], [-12.0, -490.3], [-12.0, -512.9]]
+
+# Blocks of houses next to the campus. The model has no houses; within 30 m of a campus building or car park
+# tools/campus_paint.py trusts the photo to show paving, and here that drew roofs and driveways as concrete
+# patches on the lawn. Inside these only streets and mapped walkways are drawn, as further from the campus.
+# Each holds no campus building, car park or walkway line (checked 10 Dec). Rectangles between the streets'
+# kerbs, from OpenStreetMap's street lines and the 2023 aerial.
+house_blocks:
+  - name: houses between the east campus drive and Ontario Avenue
+    source: "2023 IndianaMap aerial at 50 cm: house roofs, garages and an alley; west edge 2 m east of the drive's sidewalk"
+    pts: [[82, -349], [124, -349], [124, 35], [82, 35], [82, -349]]
+  - name: houses between Ontario Avenue and Wicker Avenue
+    source: "2023 IndianaMap aerial at 50 cm: house roofs and driveways; Street View May 2024 (gv-01): houses with front lawns"
+    pts: [[133, -349], [222, -349], [222, 35], [133, 35], [133, -349]]
+  - name: houses east of Wicker Avenue, south of 170th Street
+    source: "2023 IndianaMap aerial at 50 cm: house roofs and driveways"
+    pts: [[233, -349], [330, -349], [330, 236], [233, 236], [233, -349]]
+  - name: houses west of Woodmar Avenue
+    source: "2023 IndianaMap aerial at 50 cm: house roofs, driveways and a pool; the street's own sidewalk on that side is not mapped"
+    pts: [[-280, -350], [-184, -350], [-184, 440], [-280, 440], [-280, -350]]
+  - name: houses south of 173rd Street, west of the south car park
+    source: "2023 IndianaMap aerial at 50 cm: house roofs and driveways; east edge 7 m west of OpenStreetMap's car park (x = -109)"
+    pts: [[-280, -525], [-116, -525], [-116, -364], [-280, -364], [-280, -525]]
 
 # Painted lines the model draws itself (in the ground picture; no height).
 markings:

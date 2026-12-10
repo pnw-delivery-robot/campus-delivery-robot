@@ -135,7 +135,7 @@ def building_model(i, b, defaults, plan=None, fronts=False):
 
 
 def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roofs=(), walks=(), campus=(), paved=(),
-                       open_sky=(), campus_paths=(), patches=(), markings=(), looks=None, turf=None):
+                       open_sky=(), campus_paths=(), patches=(), markings=(), looks=None, turf=None, houses=()):
     """The 2023 IndianaMap aerial photo (CC0) draped over the two ground levels and the curb ramps, the curb
     faces, the warning strips on the ramps and the trees. Visual only; collisions are in the world file.
     look "clear": the photo repainted so that grass, walkways and car surfaces can be told apart
@@ -156,7 +156,7 @@ def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roof
         campus_paint.paint_all(tex, ground.raised, as_lists(roofs), [[w, list(map(list, pts))] for w, pts in walks],
                                as_lists(campus), as_lists(paved), as_lists(open_sky), as_lists(campus_paths),
                                [[m, list(map(list, pts))] for m, pts in patches], campus_paint.ramp_outlines(ground.ramps),
-                               list(markings))
+                               list(markings), as_lists(houses))
     else:
         (tex / "painted.json").unlink(missing_ok=True)
         shutil.copyfile(SRC / "indiana" / meta["img"]["file"], tex / "aerial.jpg")
@@ -657,7 +657,7 @@ def main() -> None:
                            open_sky=yards, campus_paths=[pts for k, w, pts in walk_lines if k != "sidewalk"],
                            patches=[(sp.get("material", "grass"), sp["pts"]) for sp in extra.get("site_patches", [])
                                     if sp.get("picture") is not False],
-                           markings=extra.get("markings", []),
+                           markings=extra.get("markings", []), houses=[b["pts"] for b in extra.get("house_blocks", [])],
                            looks={"buildings": buildings, "plans": plans, "defaults": extra["defaults"],
                                   "details": details} if rich else None, turf=turf)
     if a.levels_out:

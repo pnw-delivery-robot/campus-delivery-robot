@@ -41,7 +41,9 @@ def _poly_mask(polys):
     return np.array(im, dtype=bool)
 
 
-ROAD_LEVEL = ("asphalt", "concrete_at_road_level")       # site-patch materials that are car surface; the rest is raised
+# site-patch materials that are car surface; the rest is raised. "street": a street the lidar mask missed, drawn
+# like every other street whatever it is made of (Ontario Avenue is concrete, like 171st, 172nd and Woodmar)
+ROAD_LEVEL = ("asphalt", "concrete_at_road_level", "street")
 SS = 4                                                   # sub-cells per cell side when shapes are drawn
 SMOOTH = 0.5                                             # m: the grid's steps are smoothed over this before meshing
 

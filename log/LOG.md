@@ -1,5 +1,22 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 late (unsure ground checked in Street View and fixed at its source) · Claude with Jih · fix/east-walk-lines
+Did: Jih: "keep going around campus through google maps and fix the blurred and unsured floors, grass patches and
+rough places". Scanned the painted surface map for paving alone on a lawn (17 places, 1,062 m²), lawn alone in
+paving (292) and ragged paving edges (362), looked at each kind on the 2023 aerial, and opened five places in
+Street View (`worlds_src/street_view/ground_2026-12-10.yaml`, gv-01 to gv-05: three agree). Fixed:
+(1) Ontario Avenue was a lawn with 15 cm road-level pits along 385 m: the lidar finds asphalt by its weak echo and
+this street is concrete (gv-01, May 2024). Not added to `CONCRETE_STREETS` in `tools/campus_lidar.py`: that would
+also change the width of 171st, 172nd and Woodmar. A site patch of a new material `street` instead
+(`tools/campus_ground.py` ROAD_LEVEL), x = 125 to 132 read off the photo.
+(2) Bare soil south of 173rd Street drawn as a 229 m² concrete patch (gv-04): a grass patch.
+(3) House roofs and driveways next to the campus drawn as concrete patches: `house_blocks` (five rectangles, no
+campus building, car park or walk in them) where `tools/campus_paint.py` draws only streets and mapped walks.
+After: paving alone on a lawn 13 places, 172 m². Route, graph, map, 101 ramps and 1,100 trees unchanged.
+Evidence: `docs/reports/2026-12-10-ground-survey/`. Ground look check and walk line check all pass;
+`tools/unity_look/build_all.py` into a scratch folder: every layer check passes. Unity project not rebuilt.
+Left: ragged paving edges on the campus itself, sidewalks OSM does not map (Ontario, west Woodmar). Simulation only.
+
 ## 2026-12-10 (walk lines across the rest of the campus; OSM is about 1 m north-west of the 2023 aerial) · Claude with Jih · fix/east-walk-lines
 Did: Jih: "last iteration, keep going around campus and keep fixing stuff".
 (1) Found: off the 15 cm route picture, OpenStreetMap's walk lines lie about 0.8 m west and 0.7 m north of the
