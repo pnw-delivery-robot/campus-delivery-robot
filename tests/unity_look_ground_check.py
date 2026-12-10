@@ -28,6 +28,10 @@ What it checks:
     the lawn visual, sampled raised pavement by a walk, plaza, curb or ramp visual;
   * trees: one trunk and one crown instance at every truth trunk (campus.glb tree_trunks), within 5 cm, trunk
     radius within 1 cm; every solid trunk (collision_tree_trunks) has one;
+  * grass tufts (if any): a single-sided alpha-cut material (cut-off at most 0.5), every normal within 10 degrees
+    of up, every card written in both windings, so both sides are lit as the lawn (a double-sided material has the
+    renderer reverse the normal on back faces: up became down and the tufts were dark blobs); every blade base of
+    every instance over the lawn visual and at its height (within 5 mm);
   * budget: the GLB at most 15 MB.
 Simulation only.
 """
@@ -361,7 +365,7 @@ def main() -> int:
             worst_n = max(worst_n, float(np.abs(np.linalg.norm(N.reshape(-1, 3), axis=1) - 1).max()))
             geo = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
             ok = np.linalg.norm(geo, axis=1) > 2e-6          # triangles over 1 mm2 (float32 cannot orient less)
-            dbl = bool(g.materials[mi].doubleSided) or mnodes.get(n.name, {}).get("category") == "crown"
+            dbl = bool(g.materials[mi].doubleSided) or mnodes.get(n.name, {}).get("category") in ("crown", "grass_tuft")
             if not dbl:
                 ww = int(((geo[ok] * N[ok].mean(1)).sum(1) < 0).sum())
                 wrong_wind += ww
@@ -385,7 +389,8 @@ def main() -> int:
             up = (geo[:, 1] / np.maximum(np.linalg.norm(geo, axis=1), 1e-15)) > 0.5
             surf.setdefault(n.name, []).append(Tc[up])
     surf = {k: np.concatenate(v) for k, v in surf.items() if sum(len(x) for x in v)}
-    check("normals unit length, triangles over 1 mm2 wound with their normals (single-sided; crowns' bent foliage normals left out)", worst_n < 1e-3 and wrong_wind == 0,
+    check("normals unit length, triangles over 1 mm2 wound with their normals (single-sided; crowns' bent foliage normals and "
+          "the tufts' up normals left out: the tufts have their own check)", worst_n < 1e-3 and wrong_wind == 0,
           f"worst |n|-1 = {worst_n:.1e}; {wrong_wind} of {total_tris} wound against their normals {info.get('wound_against_normals', '')}")
     check("texture at its true size: UV distance x tile = metres (edges over 5 cm, within 1 %)", uvn > 0 and uvbad <= 0.001 * uvn,
           f"{uvbad} of {uvn} edges off by more than 1 %")
@@ -547,6 +552,54 @@ def main() -> int:
     check("reverse: raised pavement (no lawn within 1.5 map pixels) is covered by walk, plaza, curb or ramp (0.1 % allowed: "
           "pavement specks under 2 map pixels are dropped when the maps are vectorised)", wrong <= 0.001 * max(int(sure.sum()), 1),
           f"{int(sure.sum())} points: {wrong} under something else {kinds or ''}")
+
+    # ---- grass tufts ------------------------------------------------------------------------------------
+    for n in [n for n in mesh_nodes if mnodes.get(n.name, {}).get("category") == "grass_tuft"]:
+        ext = (n.extensions or {}).get("EXT_mesh_gpu_instancing")
+        prims = G.tris(n.mesh)
+        mats = [g.materials[mi] for *_, mi in prims]
+        P = np.concatenate([p for p, *_ in prims])
+        N = np.concatenate([q for _, q, *_ in prims])
+        single = all(not m.doubleSided and m.alphaMode == "MASK" and 0 < (m.alphaCutoff if m.alphaCutoff is not None else 0.5) <= 0.5
+                     for m in mats)
+        min_up = float(N[..., 1].min())
+        # both windings: the same three corners once each way (corners put in one order, then the sign of the
+        # triangle's own normal against that order's)
+        corners = np.round(P, 5)
+        canon = np.array([sorted(map(tuple, t)) for t in corners])
+        geo = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+        sgn = np.sign((geo * np.cross(canon[:, 1] - canon[:, 0], canon[:, 2] - canon[:, 0])).sum(1)).astype(int)
+        seen = {}
+        for c, s_ in zip(canon, sgn):
+            seen.setdefault(c.tobytes(), set()).add(int(s_))
+        one_way = sum(1 for v in seen.values() if v != {-1, 1})
+        check("grass tufts lit as the lawn: single-sided alpha-cut material (cut-off at most 0.5), normals within 10 "
+              "degrees of up, every card in both windings",
+              single and min_up >= math.cos(math.radians(10)) and one_way == 0,
+              f"{len(P)} triangles; materials {[(m.name, m.alphaMode, m.alphaCutoff, 'double' if m.doubleSided else 'single') for m in mats]}; "
+              f"lowest normal y {min_up:.3f}; {one_way} of {len(seen)} cards written one way only")
+        if not ext:
+            continue
+        T = G.acc(ext["attributes"]["TRANSLATION"]).astype(float)
+        Q = G.acc(ext["attributes"]["ROTATION"]).astype(float)
+        S = G.acc(ext["attributes"]["SCALE"]).astype(float)
+        V = P.reshape(-1, 3)
+        base = np.unique(np.round(V[np.abs(V[:, 1]) < 1e-6], 6), axis=0)
+        u, w = Q[:, None, :3], Q[:, None, 3:4]
+        B = base[None] * S[:, None]
+        B = B + 2 * np.cross(u, np.cross(u, B) + w * B) + T[:, None]
+        Bc = to_campus(B).reshape(-1, 3)
+        z, lab = vis.top(Bc[:, :2])
+        lawn_k = vis_names.index("ground_lawn")
+        off = int((lab != lawn_k).sum())
+        dz = np.abs(z - Bc[:, 2])
+        dz[lab != lawn_k] = 0
+        what = {str(vis_names[k] if k >= 0 else "nothing"): int(c) for k, c in zip(*np.unique(lab[lab != lawn_k], return_counts=True))}
+        check("grass tufts stand on the lawn: every blade base of every instance over the lawn visual, within 5 mm of its height",
+              off == 0 and float(dz.max(initial=0)) <= 0.005,
+              f"{len(T)} instances x {len(base)} bases: {off} not over the lawn {what or ''}; worst height {float(dz.max(initial=0)):.4f} m")
+        info["tufts"] = info.get("tufts", 0) + int(len(T))
+        info["tuft_bases_off_lawn"] = info.get("tuft_bases_off_lawn", 0) + off
 
     # ---- trees ------------------------------------------------------------------------------------------
     def instances(name_prefix):
