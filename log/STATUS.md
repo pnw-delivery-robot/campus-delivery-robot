@@ -1,6 +1,6 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-09 (Gazebo simulator frozen, D-018) by Claude, with Jih._
+_Rewritten to be true right now. Last update: 2026-12-10 (Unity campus and bridge, D-019) by Claude, with Jih._
 
 > **Since 9 Dec 2026 the Gazebo simulator is frozen (D-018).** Everything below marked "working in simulation"
 > is a Gazebo result on `main` at `0449e7f` and is no longer maintained. The simulator moves to Unity 6 with
@@ -153,8 +153,9 @@ _Rewritten to be true right now. Last update: 2026-12-09 (Gazebo simulator froze
 
 ## Next up
 
-00. Unity: the campus exported at 1:1 with hollow buildings, a cart that Python can see through and drive
-    (ML-Agents), then the Gazebo checks rebuilt one by one. Not started in this pull request.
+00. Unity (D-019): the campus exports at 1:1 with hollow buildings and passes its check in Python; the package,
+    project and ML-Agents bridge are written and never run in Unity. Next: Jih opens it on the Mac
+    (`docs/unity/README.md`, First run), the licence question to Dr. Ni, then the LiDARs on `RaycastCommand`.
 
 0. Jih: hand the ready lines of the order list to the school (11 lines, $2,184.05, `docs/order-plan-v4.csv`);
    each team names a product for its 31 waiting lines ($1,236); owners review D-013 to D-017 (Adrian:

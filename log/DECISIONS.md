@@ -257,3 +257,29 @@ route drive have no Unity counterpart yet.
 Not decided: whether ROS 2 stays for the real cart; who maintains Gazebo if a teammate still needs it.
 Worth bringing back first: the 15 cm photo of the whole campus on `feat/campus-photo-15cm` is data, not
 simulator. The Unity ground would use it.
+
+## D-019 · 2026-12-10 · How the Unity simulator is built (Claude, for Jih to confirm)
+After D-018. Jih: build the campus in Unity at 1:1 "since we are going to have to use lidar", buildings
+"empty indoors so that we can also port indoors stuff", and the ML-Agents link so his Python can run vision
+models on what the cart sees.
+(1) **Versions:** Unity 6000.3.30f1 (6.3 LTS), URP 17.3.0 installed but not yet switched on, ML-Agents
+`com.unity.ml-agents` 4.2.0 with Python `mlagents-envs` 1.1.0 (both communicator API 1.5.0; Python 3.10.1 to
+3.10.12), glTFast 6.19.0, AI Navigation 2.0.17, Input System 1.20.1, Test Framework 1.6.0. Where each was
+checked: `docs/unity/campus-import.md`, `docs/unity/python-bridge.md`.
+(2) **The campus stays generated.** `tools/gen_campus.py` stays the source of truth; `tools/unity_export.py`
+writes `campus.glb` (20 MB, glTF X = minus east, Y up, Z north, so Unity shows X east, Z north),
+`campus_manifest.json` and `cart.json`. They are git-ignored build outputs, like STEP files, and CI rebuilds
+and checks them (`unity-export`). Scale is checked by four anchors 100 m and 10 m apart.
+(3) **Every building is a hollow shell:** 0.30 m walls inside the outline, roof and floor slabs, nothing
+inside. Doors are cut only where `pnw_hammond_building_details.yaml` writes a position (6, all estimated).
+Street View entrances (70) are listed in the manifest by wall side and words, never cut: Street View gives no
+position (campus-replica and street-view-survey rules).
+(4) **The bridge follows IndustryNav's shape:** behaviour `CampusCart`, camera sensor `ego` plus 4 vector
+observations (east, north, heading, speed), 3 continuous actions laid out like IndustryNav's signal, its
+environment parameters (`spawn_x` ... `use_ai_control`), one custom side channel. So the professor's agents
+can drive this cart later with little change.
+(5) **LiDAR:** our own sensors on `RaycastCommand` against the mesh colliders, not yet built. Unity Simulation
+Pro's sensors need a Unity Industry licence, and its ray-traced LiDAR does not run on macOS.
+Not decided: the Unity licence (`log/BLOCKERS.md`); URP or HDRP for good (IndustryNav uses HDRP); a NavMesh
+agent type for the cart (the walk-person NavMesh leaves out the service drive the route uses).
+

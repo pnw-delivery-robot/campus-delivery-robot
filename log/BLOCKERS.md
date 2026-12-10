@@ -2,6 +2,9 @@
 
 | Blocker | Owner | Blocks |
 | --- | --- | --- |
+| Which Unity licence the project may use. Unity's terms count an academic institution's whole budget against Unity Personal's 200,000 USD limit, so Personal may not cover a university lab; the Student plan covers non-commercial student work. Unity Simulation Pro needs Unity Industry (`docs/unity/research/lidar-and-reconstruction.md` 1.7) | Jih to ask Dr. Ni (his lab runs IndustryNav on Unity) | Using Unity for the lab project at all |
+| Nothing of the Unity simulator has been compiled or run in Unity: package resolution, the campus import, PNW > Build Campus Scene, the EditMode tests, the cart, the Python connection (`docs/unity/README.md`, First run) | Jih, on the Mac with Unity 6000.3.30f1 | Every Unity claim |
+| The Unitree L2 in `params/cart.yaml` disagrees with Unitree's SDK: about 78 half-sweeps per turn against 38 spokes, 90 deg default field of view against 96 (`docs/unity/research/lidar-and-reconstruction.md` 1.1). Change it with the `add-sensor` skill, cited | Jih, Justin | A faithful 3D LiDAR in Unity |
 | CAD v0 is a concept; the real chassis, wall thickness, battery bay are undesigned | Adrian (RG-A1, RG-A3) | Real cart geometry, printing |
 | Size targets (envelope, wheel, mass, cargo) not confirmed | Adrian (RG-A2) | params v1 |
 | Wheel + hub part not chosen | Ian, Hunter (RG-D1) | Wheel radius, axle design |
