@@ -8,7 +8,7 @@ deliverables:
   manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; faked gamepad only
   differential: verified     # retired by D-013
   sensors: in_progress
-  worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; Student Union and Gyte with covered walks, columns, courtyard; walls, dock, bell tower on Peregrine Path (sizes mostly estimated); ground repainted dark/light/green; car surfaces along the route traced from the 2023 photo, straight curbs; walkways drawn as connected strips; walkway lines on the route picture fitted to the 2023 photo (within 0.2 m, checked in CI), route 356 m; brick, concrete, siding and metal building fronts of the kind seen (16 of 17), shaped tree crowns, sky (looks only, generic windows); lawn as its own surface with rolling resistance (chosen numbers, grass test in CI); street sidewalks OSM does not map read off the 2023 aerial (10 Dec); building outlines on the 2018 lidar roofs since 10 Dec (D-021); roof heights re-measured inside them (none changed by more than 0.3 m) and the fronts of 16 of 17 buildings right in kind since 10 Dec (docs/reports/2026-12-10-building-heights-fronts/)
+  worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; Student Union and Gyte with covered walks, columns, courtyard; walls, dock, bell tower on Peregrine Path (sizes mostly estimated); ground repainted dark/light/green; car surfaces along the route traced from the 2023 photo, straight curbs; walkways drawn as connected strips; walkway lines on the route picture fitted to the 2023 photo (within 0.2 m, checked in CI), route 356 m; brick, concrete, siding and metal building fronts of the kind seen (16 of 17), shaped tree crowns, sky (looks only, generic windows); lawn as its own surface with rolling resistance (chosen numbers, grass test in CI); street sidewalks OSM does not map read off the 2023 aerial (10 Dec); building outlines on the 2018 lidar roofs since 10 Dec (D-021); roof heights re-measured inside them (none changed by more than 0.3 m) and the fronts of 16 of 17 buildings right in kind since 10 Dec (docs/reports/2026-12-10-building-heights-fronts/); walks by the moved walls, Powers' demolished corridor wing out of its outline and its east lean-to roof built (10 Dec, docs/reports/2026-12-10-walks-by-walls/)
   ros_launch_bridge: working
   cad: working          # concept v0
   routing_interface: in_progress
@@ -20,14 +20,11 @@ deliverables:
   agent_skills: working
   robustness_dr: working   # simulation only
 known_issues:
-  - 13_m_of_walkway_line_clips_building_walls_or_ends_in_a_doorway_not_fixed   # tools/campus_surface.py lines; indoor links are marked and left out since 9 Dec, links through a building's doors since 10 Dec
-  - walks_meeting_at_powers_corridor_end_1p5_m_inside_its_outline_left_open_not_checked_on_site   # node 55, docs/reports/2026-12-10-door-links/
   - grass_numbers_are_chosen_not_measured_rolling_resistance_0p2_plus_0p2_per_mps_lip_1p5_cm   # docs/reports/2026-12-09-grass/
   - ground_friction_has_no_effect_in_the_finalized_gazebo_build_only_the_wheels_friction_counts   # DART 6.19.5, gz-physics 7.5.0; history (D-022)
   - simulated_motors_have_a_flat_torque_cap_with_the_default_cap_the_cart_does_not_slow_on_grass   # BLOCKERS
   - perception_does_not_see_the_edge_of_a_path_only_the_map_keeps_the_cart_on_it
   - walkway_lines_off_the_route_picture_fitted_only_to_a_50_cm_photo   # 136 points moved (9-10 Dec, tools/campus_walk_fit.py --wide, round 3 --split --profile: south sidewalk, narrow walks, under trees, canopy); points within 2 m of a building and moves under 0.5 m left; 15 of 34 walks on the route picture cannot be measured (roof, shadow, plaza)
-  - calumet_hall_site_grass_patch_paints_grass_over_28_m_of_the_walk_under_trees   # the patch is estimated from the illustrated map; the walk is on the 2023 photo; nobody has checked it since Calumet Hall was built (docs/reports/2026-12-10-walk-lines-round-3/)
   - ragged_paving_edges_and_lawn_islands_on_campus_drawn_from_the_photo_outline_left_as_they_are   # 102 places 1,386 m2 off walks and kerbs (docs/reports/2026-12-10-campus-surfaces/); street sidewalks now site patches; 171st south and 170th unread under trees
   - concrete_streets_drawn_dark_like_asphalt   # widths measured since 10 Dec (docs/reports/2026-12-10-street-widths/): 171st 9.3, 172nd 5.5, Woodmar 9.2 m
   - streets_without_a_raised_curb_get_a_15_cm_curb_in_the_model   # 172nd and 170th Street, worlds_src/street_view/streets_2026-12-10.yaml sw-01, sw-03
@@ -35,7 +32,6 @@ known_issues:
   - 170th_street_drawn_4_m_west_and_9_m_east_of_the_filled_stretch_about_6_m_real   # docs/reports/2026-12-10-170th-street-gap/
   - founders_plaza_curb_ramp_placed_about_2_m_into_woodmar_avenue   # generator carve where a walk ends on car surface (tools/campus_ground.py build)
   - model_puts_a_15_cm_curb_along_every_car_surface_172nd_street_seems_to_have_none   # worlds_src/street_view/ground_2026-12-10_campus.yaml gv-08
-  - walk_east_of_powers_at_x_-87p8_runs_0p4_m_from_the_moved_wall_under_an_unbuilt_low_canopy   # off the route; building outlines moved onto the 2018 lidar on 10 Dec (D-021, docs/reports/2026-12-10-building-offsets/)
   - campus_frame_mixes_wgs84_osm_and_nad83_photo_lidar_about_1p2_m_apart   # the walk lines' shift equals NAD83(2011) minus WGS 84 here; the moved building outlines are NAD83 (lidar); matters for GPS and RTK
   - real_drop_of_about_10_cm_at_the_main_walks_east_edge_south_of_y_-190_is_not_in_the_model   # 2018 lidar; the model's step is 2.2 m further east, at the car park's flush edge
   - lamp_post_beside_the_north_accessible_stalls_not_built_the_mark_at_the_south_stalls_unclear   # worlds_src/street_view/satellite_view_2026-12-09.yaml
