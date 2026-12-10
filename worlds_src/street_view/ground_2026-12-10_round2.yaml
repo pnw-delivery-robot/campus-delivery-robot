@@ -22,7 +22,7 @@ views:
     what: "the west side of a residential street: a curb, a lawn strip, a concrete sidewalk, then front lawns up to the houses; no second walk further west"
     model: "south of the jog in Woodmar Avenue (y = -10) the 10 Dec sidewalk piece 1 of 3 lay about 10 m west of the street, on the front lawns, and the real sidewalk beside the street was lawn"
     verdict: disagrees
-    action: "a `grass` patch over the earlier piece exactly, and a `concrete` sidewalk read off the 50 cm aerial along the street (1.6 m, following the jog), cut 0.4 m short of every car surface"
+    action: "the earlier piece corrected in place: its points are now the sidewalk read off the 50 cm aerial along the street (1.6 m, following the bend and the jog), cut 0.4 m short of every car surface; nothing is left on the front lawns"
   - id: gr2-02
     at: [-103.2, 52.2]
     heading_deg: [0, 180]
