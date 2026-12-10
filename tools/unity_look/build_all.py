@@ -60,7 +60,8 @@ def main() -> None:
     for layer in built:
         check = ROOT / "tests" / f"unity_look_{layer}_check.py"
         if check.exists():
-            run([PY, check, "--dir", out], f"{layer} layer check")
+            extra = {"ground": ["--from", work], "props": ["--truth", out, "--from", work]}.get(layer, [])
+            run([PY, check, "--dir", out, *extra], f"{layer} layer check")
     print(f"[build_all] done: truth + {', '.join(built) or 'no layers'} in {out}")
 
 
