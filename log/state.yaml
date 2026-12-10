@@ -27,10 +27,13 @@ known_issues:
   - perception_does_not_see_the_edge_of_a_path_only_the_map_keeps_the_cart_on_it
   - walkway_lines_off_the_route_picture_fitted_only_to_a_50_cm_photo   # 80 points moved (9-10 Dec, tools/campus_walk_fit.py --wide); 0.44 m median left; the 160 m south sidewalk not fitted; 15 of 34 walks on the route picture cannot be measured (roof, shadow, plaza)
   - ragged_paving_edges_and_lawn_islands_on_campus_drawn_from_the_photo_outline_left_as_they_are   # 102 places 1,386 m2 off walks and kerbs (docs/reports/2026-12-10-campus-surfaces/); street sidewalks now site patches; 171st south and 170th unread under trees
+  - concrete_streets_drawn_dark_like_asphalt   # widths measured since 10 Dec (docs/reports/2026-12-10-street-widths/): 171st 9.3, 172nd 5.5, Woodmar 9.2 m
+  - ontario_avenue_patch_7_m_wide_the_lidar_curb_step_says_about_9_3_m   # worlds_src/pnw_hammond_extra.yaml; docs/reports/2026-12-10-street-widths/
+  - streets_without_a_raised_curb_get_a_15_cm_curb_in_the_model   # 172nd Street, worlds_src/street_view/streets_2026-12-10.yaml sw-01
+  - founders_plaza_curb_ramp_placed_about_2_m_into_woodmar_avenue   # generator carve where a walk ends on car surface (tools/campus_ground.py build)
   - model_puts_a_15_cm_curb_along_every_car_surface_172nd_street_seems_to_have_none   # worlds_src/street_view/ground_2026-12-10_campus.yaml gv-08
   - osm_building_outlines_about_1p55_m_west_0p3_m_north_of_the_2018_lidar_roofs_not_moved   # docs/reports/2026-12-10-building-offsets/; 7 of 14 OSM buildings measured; team question (issue #50, BLOCKERS); walk lines were 0.83 m west, 0.70 m north (docs/reports/2026-12-10-campus-walk-lines/)
   - campus_frame_mixes_wgs84_osm_and_nad83_photo_lidar_about_1p2_m_apart   # the walk lines' shift equals NAD83(2011) minus WGS 84 here; matters for GPS and RTK
-  - concrete_streets_drawn_dark_like_asphalt_and_their_width_is_one_median   # 171st, 172nd, Woodmar from OSM at 9.5 m (tools/campus_lidar.py); Ontario Avenue a `street` site patch at 7 m
   - walk_to_gene_stratton_porter_halls_link_door_runs_on_through_the_link_not_marked_indoor   # worlds_src/street_view/paths_2026-12-09.yaml pw-05
   - real_drop_of_about_10_cm_at_the_main_walks_east_edge_south_of_y_-190_is_not_in_the_model   # 2018 lidar; the model's step is 2.2 m further east, at the car park's flush edge
   - lamp_post_beside_the_north_accessible_stalls_not_built_the_mark_at_the_south_stalls_unclear   # worlds_src/street_view/satellite_view_2026-12-09.yaml

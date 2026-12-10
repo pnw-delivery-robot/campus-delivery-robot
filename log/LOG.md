@@ -1,5 +1,27 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 late (the concrete streets at the widths they have) · Claude with Jih · claude/fix-concrete-street-widths-ec87fc
+Did: from the ground-survey session: "give the concrete streets the widths they really have". 171st, 172nd and
+Woodmar were drawn from OSM's line at one 9.5 m default (the median of the asphalt streets, one of them Ontario's
+bad 5.5 m reading), and the 1 m cells drew that as 9 m. (1) `tools/campus_street_width.py` (new): every 5 m,
+the curb step in the 2018 lidar and the brightness and saturation edges on the 2023 50 cm aerial, medians with
+quartiles (`docs/reports/2026-12-10-street-widths/widths.json`). Woodmar 9.18 and 9.21 m (lidar, 51 and 49
+stretches, quartiles 9.07 to 9.41), 171st 9.29 m with its middle 0.88 m south of OSM (lidar west of Woodmar; the
+photo east of Ontario agrees), 172nd about 5.5 m (photo only: brightness 4.9, saturation 6.2). Street View May
+2024 (`worlds_src/street_view/streets_2026-12-10.yaml`): 172nd has no raised curb; 171st east of Ontario has a
+gravel strip on its north side. (2) `CONCRETE_STREETS` in `tools/campus_lidar.py`: width and middle per street,
+drawn on the 0.5 m cells; Woodmar 9.2 on the line (OSM wanders about 0.4 m either side of its straight curbs; a
+first try that followed it lost the Founder's Plaza ramp), 171st 9.3 shifted 0.9 m south, 172nd 5.5. Default
+and asphalt streets unchanged. (3) Re-run: mask +547 / -1,052 m², all within 9 m of the three streets; trees
+1,133 -> 1,135 (one gone at Woodmar, three back beside 171st and 172nd). The unchanged re-run already differed
+from the committed files (Gyte's outline moved since 2 Dec: 41 m² road level, 3 trees); that drift is in too.
+Checked (scratch builds): route, graph, map and the 101 ramps unchanged; ground look and walk line checks all
+pass; `tools/campus_surface.py lines` the same; `tools/unity_look/build_all.py` into scratch: every layer check
+passes (Unity project not rebuilt).
+Not run: Gazebo curb test and route drive (frozen, D-018). Found: Ontario is about 9.3 m curb to curb by the
+lidar, its patch 7 m (left alone); the Founder's Plaza ramp sits 2 m into Woodmar (older generator carve).
+Evidence: `docs/reports/2026-12-10-street-widths/`. Simulation only.
+
 ## 2026-12-10 later still (street sidewalks kept clear of the redrawn concrete streets) · Claude with Jih · claude/fix-campus-surfaces-6f2078
 Did: the street-widths work (commit `d3fd382`, not merged) moves 171st Street about 1 m south and narrows 172nd.
 Built its car surfaces with this branch's patches in scratch. Two sidewalk pieces would have covered 3 cells each

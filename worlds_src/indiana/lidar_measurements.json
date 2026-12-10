@@ -8,9 +8,9 @@
   "W": 1220,
   "H": 1920
  },
- "car_surface_share": 0.237,
- "trees": 1130,
- "trees_dropped_on_pavement": 121,
+ "car_surface_share": 0.236,
+ "trees": 1135,
+ "trees_dropped_on_pavement": 119,
  "asphalt_in_2018_rebuilt_by_2023_m2": 4169,
  "street_width_m": {
   "Ontario Avenue": 5.5,
@@ -20,10 +20,36 @@
   "173rd Street": 14.5
  },
  "default_street_width_m": 9.5,
+ "concrete_street_width_m": {
+  "Woodmar Avenue": [
+   {
+    "from": null,
+    "to": null,
+    "width_m": 9.2,
+    "middle_from_osm_m": 0.0
+   }
+  ],
+  "171st Street": [
+   {
+    "from": null,
+    "to": null,
+    "width_m": 9.3,
+    "middle_from_osm_m": -0.9
+   }
+  ],
+  "172nd Street": [
+   {
+    "from": null,
+    "to": null,
+    "width_m": 5.5,
+    "middle_from_osm_m": 0.0
+   }
+  ]
+ },
  "cells_without_lidar_use": "OpenStreetMap geometry",
  "heights": {
   "walkway_minus_lawn_beside_it": {
-   "n": 2227,
+   "n": 2228,
    "median_m": -0.01,
    "quartiles_m": [
     -0.055,
@@ -31,15 +57,15 @@
    ]
   },
   "ground_beside_car_surface_minus_car_surface": {
-   "n": 2067,
-   "median_m": 0.045,
+   "n": 2086,
+   "median_m": 0.04,
    "quartiles_m": [
     -0.025,
-    0.115
+    0.11
    ]
   },
-  "share_of_car_edges_with_a_step_over_8cm": 0.36,
-  "median_of_steps_over_8cm_m": 0.145,
+  "share_of_car_edges_with_a_step_over_8cm": 0.34,
+  "median_of_steps_over_8cm_m": 0.14,
   "note": "single lidar heights are good to about 5 cm; medians over hundreds of places are much better. The outside point is 1.5 m beyond the edge, so it sits on lawn, verge or sidewalk."
  }
 }
