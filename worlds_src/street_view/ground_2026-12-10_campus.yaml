@@ -1,0 +1,80 @@
+# Street View look at the rest of the unsure ground, 10 Dec 2026 (later), the follow-up of ground_2026-12-10.yaml:
+# street sidewalks OpenStreetMap does not map, the north-east corner past Wicker Avenue, lawn islands in shadow and
+# paving islands on lawn.
+# Our own notes of what was seen. No Google picture is saved, traced or used as a texture. Street View gives
+# kinds, never lengths or positions: where an edge IS and how wide a strip is come from the 2023 IndianaMap
+# aerial (CC0), read as brightness profiles. What changed is in worlds_src/pnw_hammond_extra.yaml (the site
+# patches of "10 Dec, later" and two house_blocks) and docs/reports/2026-12-10-campus-surfaces/.
+# Positions are campus metres (x east, y north): the panoramas' own coordinates, converted. They can be a few
+# metres off and place nothing.
+method: >-
+  Picked from the painted surface map of a scratch build (`*_surface.png` of tools/campus_paint.py): sides of
+  streets that were all lawn although the photo shows a light line along them, lawn islands where the photo is
+  in shadow, and paving islands on lawn. Each was first read on the 2023 aerial; Street View was opened only to
+  say what a strip is (sidewalk, lawn, driveway, curb). Panoramas opened by coordinate in the built-in browser,
+  one tab, looked at and not kept. No one was signed in and no setting was changed. No people or number plates
+  are described.
+views:
+  - id: gv-06
+    at: [227.7, 298.2]
+    heading_deg: 90
+    imagery: May 2024
+    what: "the east side of a wide street: a curb, a lawn strip, a concrete sidewalk, then single-storey houses with front lawns and driveways"
+    model: "Wicker Avenue's east side was lawn all along; north of 170th Street the paint drew house roofs, driveways and an alley as paving"
+    verdict: disagrees
+    action: "five `concrete` sidewalk pieces read off the aerial (1.3 m); two `house_blocks` north of 170th Street east of Wicker, leaving out the mapped car park"
+  - id: gv-07
+    at: [-169.6, 100.5]
+    heading_deg: 270
+    imagery: May 2024
+    what: "the west side of a residential street: a curb, a lawn strip, a concrete sidewalk crossed by driveways, houses"
+    model: "Woodmar Avenue's west side was lawn, with a few pieces of paving where driveways meet it"
+    verdict: disagrees
+    action: "three `concrete` sidewalk pieces read off the aerial (1.1 m)"
+    notes: "How wide the street itself is in the model belongs to the street-widths work and is not changed here."
+  - id: gv-08
+    at: [197.4, -157.7]
+    heading_deg: 90
+    imagery: May 2024
+    what: "a narrow residential street; lawns run to the street's edge on both sides, no sidewalk and no raised curb in view"
+    model: "172nd Street: lawn on both sides, a 15 cm curb along the street"
+    verdict: agrees
+    notes: "The lawn is right. The model puts a raised curb along every car surface; here there seems to be none. Not changed: it is a street the route never uses."
+  - id: gv-09
+    at: [177.9, -362.4]
+    heading_deg: 0
+    imagery: May 2024
+    what: "the north side of 173rd Street: a curb, a lawn strip, a concrete sidewalk, then lawns"
+    model: "lawn all along the north side of 173rd Street east of the east campus drive"
+    verdict: disagrees
+    action: "four `concrete` sidewalk pieces from the east campus drive to past Wicker Avenue, read off the aerial (1.4 to 1.5 m)"
+  - id: gv-10
+    at: [-67.4, 322.4]
+    heading_deg: 0
+    imagery: Jul 2011
+    what: "mown lawn, a row of tall spruces with a low hedge at their feet, parked cars only beyond the hedge; no drive through the trees"
+    model: "a 7 m wide road-level trench with curbs through the lawn under the spruces (the lidar has no ground point under them, and the car-surface mask filled the gap from the car park)"
+    verdict: disagrees
+    action: "site patch `grass` from the drive's kerb to the car park's aisle, leaving the two lidar trees of the row outside it"
+  - id: gv-11
+    at: [-81.9, -161.8]
+    heading_deg: 250
+    imagery: Jul 2011
+    what: "a building whose upper storeys overhang a recessed ground floor; south of the door walk, mulch beds and lawn reach the wall"
+    model: "Lawshe Hall, east side: a 1 m strip of paving in the lawn along the overhang's lit edge"
+    verdict: disagrees
+    action: "site patch `grass` over the strip"
+    notes: "The building's outline in the model is the ground floor; the roof edge on the photo is about 3.6 m further east. Part of that gap may be the 1.5 m westward offset of OSM outlines found by the building-outlines work (docs/reports/2026-12-10-building-offsets/ on its branch)."
+  - id: gv-12
+    at: [-67.5, 308.0]
+    heading_deg: 270
+    imagery: Jul 2011
+    what: "mown lawn with a young tree and a shrub bed beside a diagonal walk; no paving apart from the walk"
+    model: "a 28 m2 paving island in the lawn west of the diagonal walk, at the edge of the Classroom Office Building's shadow"
+    verdict: disagrees
+    action: "site patch `grass` over it"
+not_looked_at:
+  - "Ontario Avenue's two sidewalks: gv-01 of ground_2026-12-10.yaml already shows a lawn strip and a concrete sidewalk on both sides; the new patches (1.4 m) are read off the aerial"
+  - "171st Street's south side east of Ontario and 170th Street: in tree shadow on the aerial, so even a sidewalk Street View showed could not be placed; left as lawn"
+  - "Woodmar Avenue south of y = -268: the aerial shows no clear line there; left as lawn"
+  - "ragged paving at (-7.8, -404.8) and (-101.9, 136.5): in building shadow on the aerial, left as they are"

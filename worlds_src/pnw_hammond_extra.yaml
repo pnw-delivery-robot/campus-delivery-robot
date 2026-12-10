@@ -623,6 +623,91 @@ site_patches:
     source: "2023 IndianaMap aerial at 50 cm: a light, irregular patch, painted as paving; Street View May 2024 (gv-04): worn bare soil in the lawn, no paving, no curb. Outline: the painted patch plus 0.5 m"
     material: grass
     pts: [[-12.0, -512.9], [7.2, -512.9], [7.2, -490.3], [-12.0, -490.3], [-12.0, -512.9]]
+  # 10 Dec, later: the rest of the unsure ground (docs/reports/2026-12-10-campus-surfaces/, Street View in
+  # worlds_src/street_view/ground_2026-12-10_campus.yaml). Street sidewalks OpenStreetMap does not map were lawn in
+  # the model; each is read off the photo as a straight line (scratch tool of that report: brightness across the
+  # side of the street in 5 m stretches, the middle as the centroid of what is brighter than the lawn either side).
+  # Widths at 50 cm are about a tenth short: a campus walk read the same way gave 2.28 m where the 15 cm picture
+  # shows 2.55 m, so the sunlit readings are scaled by 1.12. 172nd Street has none (gv-08); 171st's south side
+  # east of Ontario and 170th Street cannot be read under the trees and are left as lawn. A sidewalk patch drops any
+  # lidar tree whose top stands over it, as the generator does for trees on mapped walks.
+  - name: sidewalk on the west side of Ontario Avenue
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (32 of 70 clear, straight within 0.17 m rms), width 1.4 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-01 (May 2024): a lawn strip and a concrete sidewalk on both sides"
+    pts: [[121.94, -350.50], [120.63, 38.00], [119.23, 38.00], [120.54, -350.50], [121.94, -350.50]]
+  - name: sidewalk on the east side of Ontario Avenue, piece 1 of 2
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (55 of 72 clear, straight within 0.18 m rms), width 1.4 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-01 (May 2024): a lawn strip and a concrete sidewalk on both sides"
+    pts: [[138.76, -351.50], [138.09, -163.00], [136.69, -163.00], [137.36, -351.50], [138.76, -351.50]]
+  - name: sidewalk on the east side of Ontario Avenue, piece 2 of 2
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (55 of 72 clear, straight within 0.18 m rms), width 1.4 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-01 (May 2024): a lawn strip and a concrete sidewalk on both sides"
+    pts: [[138.05, -151.50], [137.37, 39.50], [135.97, 39.49], [136.65, -151.50], [138.05, -151.50]]
+  - name: sidewalk on the west side of Woodmar Avenue, piece 1 of 3
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (44 of 126 clear, straight within 0.14 m rms), width 1.1 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-07 (May 2024): curb, lawn strip, concrete sidewalk crossed by driveways, houses"
+    pts: [[-179.62, -268.00], [-179.95, -12.00], [-181.05, -12.00], [-180.72, -268.00], [-179.62, -268.00]]
+  - name: sidewalk on the west side of Woodmar Avenue, piece 2 of 3
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (44 of 126 clear, straight within 0.14 m rms), width 1.1 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-07 (May 2024): curb, lawn strip, concrete sidewalk crossed by driveways, houses"
+    pts: [[-179.96, -7.50], [-180.02, 41.50], [-181.12, 41.50], [-181.06, -7.50], [-179.96, -7.50]]
+  - name: sidewalk on the west side of Woodmar Avenue, piece 3 of 3
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (44 of 126 clear, straight within 0.14 m rms), width 1.1 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-07 (May 2024): curb, lawn strip, concrete sidewalk crossed by driveways, houses"
+    pts: [[-180.03, 51.50], [-180.53, 434.00], [-181.63, 434.00], [-181.13, 51.50], [-180.03, 51.50]]
+  - name: sidewalk on the east side of Wicker Avenue, piece 1 of 5
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (70 of 135 clear, straight within 0.13 m rms), width 1.3 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-06 (May 2024): curb, lawn strip, concrete sidewalk, houses"
+    pts: [[238.63, -352.50], [238.16, -166.50], [236.86, -166.50], [237.33, -352.50], [238.63, -352.50]]
+  - name: sidewalk on the east side of Wicker Avenue, piece 2 of 5
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (70 of 135 clear, straight within 0.13 m rms), width 1.3 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-06 (May 2024): curb, lawn strip, concrete sidewalk, houses"
+    pts: [[238.13, -155.50], [237.87, -51.00], [236.57, -51.00], [236.83, -155.50], [238.13, -155.50]]
+  - name: sidewalk on the east side of Wicker Avenue, piece 3 of 5
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (70 of 135 clear, straight within 0.13 m rms), width 1.3 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-06 (May 2024): curb, lawn strip, concrete sidewalk, houses"
+    pts: [[237.86, -46.50], [237.64, 38.50], [236.34, 38.50], [236.56, -46.50], [237.86, -46.50]]
+  - name: sidewalk on the east side of Wicker Avenue, piece 4 of 5
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (70 of 135 clear, straight within 0.13 m rms), width 1.3 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-06 (May 2024): curb, lawn strip, concrete sidewalk, houses"
+    pts: [[237.62, 49.50], [237.13, 241.50], [235.83, 241.50], [236.32, 49.50], [237.62, 49.50]]
+  - name: sidewalk on the east side of Wicker Avenue, piece 5 of 5
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (70 of 135 clear, straight within 0.13 m rms), width 1.3 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-06 (May 2024): curb, lawn strip, concrete sidewalk, houses"
+    pts: [[237.12, 246.50], [236.65, 434.00], [235.35, 434.00], [235.82, 246.50], [237.12, 246.50]]
+  - name: sidewalk on the north side of 173rd Street, east campus drive to Ontario Avenue
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (8 of 8 clear, straight within 0.20 m rms), width 1.5 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-09 (May 2024, east of Ontario): curb, lawn strip, concrete sidewalk"
+    pts: [[79.99, -347.08], [124.49, -347.66], [124.51, -346.16], [80.01, -345.58], [79.99, -347.08]]
+  - name: sidewalk on the north side of 173rd Street, Ontario to Wicker Avenue
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (10 of 17 clear, straight within 0.19 m rms), width 1.4 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-09 (May 2024): curb, lawn strip, concrete sidewalk"
+    pts: [[133.50, -347.67], [222.99, -348.29], [223.00, -346.89], [133.50, -346.27], [133.50, -347.67]]
+  - name: sidewalk on the north side of 173rd Street, east of Wicker Avenue, piece 1 of 2
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (10 of 18 clear, straight within 0.09 m rms), width 1.5 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-09 (May 2024, west of Wicker): curb, lawn strip, concrete sidewalk"
+    pts: [[234.49, -348.83], [296.49, -349.26], [296.50, -347.76], [234.51, -347.33], [234.49, -348.83]]
+  - name: sidewalk on the north side of 173rd Street, east of Wicker Avenue, piece 2 of 2
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (10 of 18 clear, straight within 0.09 m rms), width 1.5 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-09 (May 2024, west of Wicker): curb, lawn strip, concrete sidewalk"
+    pts: [[302.49, -349.30], [324.49, -349.45], [324.50, -347.95], [302.50, -347.80], [302.49, -349.30]]
+  - name: lawn under the row of spruces north of the Classroom Office Building
+    # the lidar has no ground point under the spruces, and tools/campus_lidar.py fills such cells from the car
+    # park beside them: a 7 m wide road-level trench with curbs ran through the lawn. The two lidar trees of the
+    # row (y = 332.5) are left outside the patch, which would otherwise drop them.
+    material: grass
+    source: "2023 IndianaMap aerial at 50 cm: lawn south of the trees continuous from x = -80.9 (the drive's kerb) to -48; the hatched aisle begins at x = -53.1; the trees and their shadow end at y = 341 (brightness profiles). Street View Jul 2011 (gv-10): mown lawn, a row of tall spruces with a low hedge at their feet, the parked cars only beyond the hedge"
+    pts: [[-80.9, 333.0], [-73.5, 333.0], [-73.5, 331.5], [-59.5, 331.5], [-59.5, 333.0], [-53.5, 333.0], [-53.5, 340.0], [-80.9, 340.0], [-80.9, 333.0]]
+  - name: lawn under the overhang on Lawshe Hall's east side
+    # the upper storeys overhang the ground floor by about 3.5 m; their lit edge on the photo (x = -87.4) was
+    # painted as a 1 m strip of paving in the lawn
+    material: grass
+    source: "2023 IndianaMap aerial at 15 cm: uniform roof from the outline to a bright parapet line at x = -87.4, then the building's shadow; no paving edge between y = -184 and -164. Street View Jul 2011 (gv-11): upper storeys overhang a recessed ground floor; south of the door walk mulch beds and lawn reach the wall"
+    pts: [[-89.0, -184.5], [-86.8, -184.5], [-86.8, -164.0], [-89.0, -164.0], [-89.0, -184.5]]
+  - name: lawn west of the diagonal walk at the Classroom Office Building
+    material: grass
+    source: "2023 IndianaMap aerial at 50 cm: the 28 m2 painted as paving is the lit fringe of the building's shadow, lawn-coloured (red minus blue +10 to +17, brightness 90 to 105). Street View Jul 2011 (gv-12): mown lawn with a young tree, a shrub bed along the wall, no paving"
+    pts: [[-82.0, 302.5], [-79.0, 302.5], [-79.0, 315.5], [-82.0, 315.5], [-82.0, 302.5]]
 
 # Blocks of houses next to the campus. The model has no houses; within 30 m of a campus building or car park
 # tools/campus_paint.py trusts the photo to show paving, and here that drew roofs and driveways as concrete
@@ -645,6 +730,15 @@ house_blocks:
   - name: houses south of 173rd Street, west of the south car park
     source: "2023 IndianaMap aerial at 50 cm: house roofs and driveways; east edge 7 m west of OpenStreetMap's car park (x = -109)"
     pts: [[-280, -525], [-116, -525], [-116, -364], [-280, -364], [-280, -525]]
+  # 10 Dec, later: the corner north of 170th Street was still drawn as paving (roofs, driveways, an alley). Two
+  # rectangles leave out the car park at its top right (OpenStreetMap, x 279 to 323, y 381 to 428), its walk and
+  # 169th Street's sidewalk.
+  - name: houses east of Wicker Avenue, north of 170th Street
+    source: "2023 IndianaMap aerial at 50 cm: house roofs, garages, back yards and an alley; Street View May 2024 (gv-06): single-storey houses with front lawns"
+    pts: [[233, 236], [327, 236], [327, 378], [233, 378], [233, 236]]
+  - name: houses east of Wicker Avenue, west of the car park north of 170th Street
+    source: "2023 IndianaMap aerial at 50 cm: house roofs and driveways; south of 169th Street's sidewalk (y = 435)"
+    pts: [[233, 378], [276, 378], [276, 433.4], [233, 433.4], [233, 378]]
 
 # Painted lines the model draws itself (in the ground picture; no height).
 markings:
