@@ -124,7 +124,7 @@ _Rewritten to be true right now. Last update: 2026-12-10 late (building outlines
   7 of 14 OSM buildings, quartiles 1.50 to 1.65 m and 0.26 to 0.66 m; the 2023 photo agrees with the lidar to
   0.2 m; `docs/reports/2026-12-10-building-offsets/`). The walk lines were off 0.83 m west, 0.70 m north and
   many are now moved, so walls and walks no longer share one error. Moving the buildings is a team decision
-  (BLOCKERS, DECISIONS open question). Also found: the walk lines' shift equals the NAD83(2011) to WGS 84
+  (issue #50, BLOCKERS, DECISIONS open question). Also found: the walk lines' shift equals the NAD83(2011) to WGS 84
   difference here (0.84 m west, 0.88 m north): the campus frame mixes the two datums.
 - **A ground surface's friction does nothing in this simulator build** (DART 6.19.5, gz-physics 7.5.0): only the
   wheels' own friction counts. No wet or icy patch can be made by giving the ground less grip, and grass has no

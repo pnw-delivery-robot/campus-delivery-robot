@@ -317,4 +317,4 @@ error into `docs/campus-accuracy.md`.
 Also open: the walk lines' shift equals NAD83(2011) minus WGS 84 at this place (0.84 m east, 0.88 m south for
 2018), so the campus frame most likely mixes OSM's WGS 84 with the photo's and lidar's NAD83. Which datum does it
 claim, for GPS and RTK later?
-Who: Jih, with Andre for the route graph and GPS. Nothing is moved until then.
+Who: Jih, with Andre for the route graph and GPS (issue #50). Nothing is moved until then.

@@ -15,7 +15,7 @@ wing, the Student Union's north face) it sits on the lidar's side of OSM's line.
 the NAD83(2011) to WGS 84 difference at this place (0.84 m west, 0.88 m north): the photo and lidar are NAD83,
 OSM is WGS 84, and the campus frame mixes them (not proven: no surveyed mark).
 Not changed: no outline moved. Moving them is a team decision: open question in `log/DECISIONS.md`, row in
-`log/BLOCKERS.md`, draft `needs-human` issue in the report (not opened: asking Jih first).
+`log/BLOCKERS.md`, issue #50 (`needs-human`, opened with Jih's OK).
 Evidence: `docs/reports/2026-12-10-building-offsets/` (table, pictures of three buildings on the lidar and the
 photo, a summary chart, `building_fit.json`). Not run: Unity rebuild, route drive (nothing moved). A new file
 under `tools/` starts CI's frozen Gazebo job by its path filter; it changes nothing there. Simulation only.

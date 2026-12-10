@@ -142,7 +142,7 @@ photo (+/- 5 m).
 
 ## Open question for the team (written to `log/BLOCKERS.md` and `log/DECISIONS.md`)
 
-Draft of a GitHub issue, label `needs-human`. **Not opened**: waiting for Jih's go-ahead.
+Opened as issue #50 (label `needs-human`) with Jih's OK. The text:
 
 > **Building outlines are about 1.5 m west of where the 2018 lidar puts them: move them?**
 >
