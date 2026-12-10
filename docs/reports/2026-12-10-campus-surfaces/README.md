@@ -44,7 +44,7 @@ Shares of the painted map along each new sidewalk's middle line (`scripts/along.
 1. **Street sidewalks that OpenStreetMap does not map** were lawn. Gv-01 (May 2024) shows both sides of Ontario
    Avenue. Gv-06, gv-07 and gv-09 (May 2024) show Wicker's east side, Woodmar's west side and 173rd's north side.
    Each has a curb, a lawn strip, then a concrete sidewalk. The sidewalks are now 15 `concrete` site patches,
-   2,428 m long and 3,131 m² in all.
+   2,426 m long and 3,128 m² in all.
    - **Where they are.** `scripts/sidewalk.py` reads the median brightness across the street side in 5 m
      stretches. The middle is the centroid of what is brighter than the lawn on either side. A straight line is
      fitted through it with outliers trimmed. Between 8 and 70 stretches were clear per side, and the lines are
@@ -54,7 +54,10 @@ Shares of the painted map along each new sidewalk's middle line (`scripts/along.
      shows 2.55 m, so the readings are scaled by 1.12. That gives Ontario 1.4 m, Woodmar 1.1 m, Wicker 1.3 m and
      173rd 1.4 to 1.5 m, each +/- 0.3 m.
    - **Where they stop.** `scripts/strips.py` cuts each strip 0.4 m short of every car surface (driveways, side
-     streets), so no patch changes a level. A site patch drops the lidar trees inside it, as the generator does
+     streets), so no patch changes a level. The cut holds on today's ground and on the street-widths work's
+     redrawn concrete streets (commit `d3fd382`: 171st about 1 m further south, 172nd narrower). Three north ends
+     at 171st are 0.5 to 1 m shorter for it. Built both ways in scratch: no car cell under any piece, no level
+     changed. Untrimmed, two of them would have covered 3 cells each of the moved 171st Street. A site patch drops the lidar trees inside it, as the generator does
      for trees on mapped walks: 10 trees in all.
    - Every value is in `measurements.json`.
 2. **A road-level trench under the spruce row north of the Classroom Office Building** (gv-10, Jul 2011: lawn,
@@ -107,8 +110,10 @@ Shares of the painted map along each new sidewalk's middle line (`scripts/along.
   street.
 - **171st Street's south side east of Ontario, and 170th Street**: in tree shadow on the aerial, so they were
   not readable. Both are left as lawn.
-- **170th Street between x of about 254 and 272** shows a gap in the car surface. Left to the street-widths work
-  (told).
+- **170th Street between x of about 254 and 266** shows a gap in the car surface, at the edge of the lidar's
+  coverage. 170th is not a concrete street, so the street-widths work left it too. It is passed on as a follow-up.
+- **Once the street-widths work lands**, the sidewalks could run 1 to 2.5 m closer to the narrowed 172nd Street
+  (Ontario east and Wicker east). Not done now: on today's ground that would cover car cells.
 - **Woodmar Avenue's own width**: the model's street and the photo's disagree. About 400 m² of the refined
   ragged area lies along it. Left to the street-widths work.
 - **Lawshe Hall's outline** is its ground floor. The photo's roof edge is about 3.6 m further east. The

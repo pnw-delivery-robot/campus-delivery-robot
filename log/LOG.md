@@ -1,5 +1,15 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 later still (street sidewalks kept clear of the redrawn concrete streets) · Claude with Jih · claude/fix-campus-surfaces-6f2078
+Did: the street-widths work (commit `d3fd382`, not merged) moves 171st Street about 1 m south and narrows 172nd.
+Built its car surfaces with this branch's patches in scratch. Two sidewalk pieces would have covered 3 cells each
+of the moved 171st (Ontario east, Woodmar west); a third came inside the 0.4 m margin (Wicker east). Their north
+ends are cut 0.5 to 1 m, so every piece clears both grounds: now 2,426 m, 3,128 m². Checked on both: no car cell
+under any piece, no level changed; on today's ground graph, map and route byte-identical, ground look check and
+walk line check pass. Evidence: `docs/reports/2026-12-10-campus-surfaces/` (README, `measurements.json`
+`clearance`). Left: once that work lands, Ontario's and Wicker's east sidewalks could run 1 to 2.5 m closer to
+the narrowed 172nd. Simulation only.
+
 ## 2026-12-10 later (the rest of the unsure ground: street sidewalks, a trench under spruces, houses past Wicker) · Claude with Jih · claude/fix-campus-surfaces-6f2078
 Did: the ground the 10 Dec survey left unsure, with site patches and house blocks only (no walk line, route edge
 or `path_corrections`: the walk-lines work owns those). Every edge was read off the 2023 aerial as brightness

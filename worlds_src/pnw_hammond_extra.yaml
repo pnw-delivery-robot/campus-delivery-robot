@@ -630,7 +630,9 @@ site_patches:
   # Widths at 50 cm are about a tenth short: a campus walk read the same way gave 2.28 m where the 15 cm picture
   # shows 2.55 m, so the sunlit readings are scaled by 1.12. 172nd Street has none (gv-08); 171st's south side
   # east of Ontario and 170th Street cannot be read under the trees and are left as lawn. A sidewalk patch drops any
-  # lidar tree whose top stands over it, as the generator does for trees on mapped walks.
+  # lidar tree whose top stands over it, as the generator does for trees on mapped walks. The pieces stop 0.4 m
+  # short of the car surfaces both as they are and as the street-widths work redraws the concrete streets (171st
+  # about 1 m further south, 172nd narrower): three north ends at 171st are 0.5 to 1 m shorter for it.
   - name: sidewalk on the west side of Ontario Avenue
     material: concrete
     source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (32 of 70 clear, straight within 0.17 m rms), width 1.4 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-01 (May 2024): a lawn strip and a concrete sidewalk on both sides"
@@ -642,7 +644,7 @@ site_patches:
   - name: sidewalk on the east side of Ontario Avenue, piece 2 of 2
     material: concrete
     source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (55 of 72 clear, straight within 0.18 m rms), width 1.4 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-01 (May 2024): a lawn strip and a concrete sidewalk on both sides"
-    pts: [[138.05, -151.50], [137.37, 39.50], [135.97, 39.49], [136.65, -151.50], [138.05, -151.50]]
+    pts: [[138.05, -151.50], [137.37, 38.50], [135.97, 38.49], [136.65, -151.50], [138.05, -151.50]]
   - name: sidewalk on the west side of Woodmar Avenue, piece 1 of 3
     material: concrete
     source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (44 of 126 clear, straight within 0.14 m rms), width 1.1 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-07 (May 2024): curb, lawn strip, concrete sidewalk crossed by driveways, houses"
@@ -650,7 +652,7 @@ site_patches:
   - name: sidewalk on the west side of Woodmar Avenue, piece 2 of 3
     material: concrete
     source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (44 of 126 clear, straight within 0.14 m rms), width 1.1 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-07 (May 2024): curb, lawn strip, concrete sidewalk crossed by driveways, houses"
-    pts: [[-179.96, -7.50], [-180.02, 41.50], [-181.12, 41.50], [-181.06, -7.50], [-179.96, -7.50]]
+    pts: [[-179.96, -7.50], [-180.02, 40.50], [-181.12, 40.50], [-181.06, -7.50], [-179.96, -7.50]]
   - name: sidewalk on the west side of Woodmar Avenue, piece 3 of 3
     material: concrete
     source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (44 of 126 clear, straight within 0.14 m rms), width 1.1 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-07 (May 2024): curb, lawn strip, concrete sidewalk crossed by driveways, houses"
@@ -666,7 +668,7 @@ site_patches:
   - name: sidewalk on the east side of Wicker Avenue, piece 3 of 5
     material: concrete
     source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (70 of 135 clear, straight within 0.13 m rms), width 1.3 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-06 (May 2024): curb, lawn strip, concrete sidewalk, houses"
-    pts: [[237.86, -46.50], [237.64, 38.50], [236.34, 38.50], [236.56, -46.50], [237.86, -46.50]]
+    pts: [[237.86, -46.50], [237.64, 38.00], [236.34, 38.00], [236.56, -46.50], [237.86, -46.50]]
   - name: sidewalk on the east side of Wicker Avenue, piece 4 of 5
     material: concrete
     source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (70 of 135 clear, straight within 0.13 m rms), width 1.3 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-06 (May 2024): curb, lawn strip, concrete sidewalk, houses"

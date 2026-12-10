@@ -9329,7 +9329,7 @@
   },
   {
    "name": "sidewalk on the east side of Ontario Avenue, piece 2 of 2",
-   "length_m": 191.0,
+   "length_m": 190.0,
    "trees_inside": [],
    "pts": [
     [
@@ -9338,11 +9338,11 @@
     ],
     [
      137.37,
-     39.5
+     38.5
     ],
     [
      135.97,
-     39.49
+     38.49
     ],
     [
      136.65,
@@ -9388,7 +9388,7 @@
   },
   {
    "name": "sidewalk on the west side of Woodmar Avenue, piece 2 of 3",
-   "length_m": 49.0,
+   "length_m": 48.0,
    "trees_inside": [],
    "pts": [
     [
@@ -9397,11 +9397,11 @@
     ],
     [
      -180.02,
-     41.5
+     40.5
     ],
     [
      -181.12,
-     41.5
+     40.5
     ],
     [
      -181.06,
@@ -9501,7 +9501,7 @@
   },
   {
    "name": "sidewalk on the east side of Wicker Avenue, piece 3 of 5",
-   "length_m": 85.0,
+   "length_m": 84.5,
    "trees_inside": [],
    "pts": [
     [
@@ -9510,11 +9510,11 @@
     ],
     [
      237.64,
-     38.5
+     38.0
     ],
     [
      236.34,
-     38.5
+     38.0
     ],
     [
      236.56,
@@ -9706,5 +9706,6 @@
     ]
    ]
   }
- ]
+ ],
+ "clearance": "Each piece stops 0.4 m short of the car surfaces both on c7123d0 and on the street-widths commit d3fd382 (171st about 1 m further south, 172nd narrower): three north ends at 171st were cut 0.5 to 1 m for it. Checked on both: no car cell under any piece, no level changed."
 }
