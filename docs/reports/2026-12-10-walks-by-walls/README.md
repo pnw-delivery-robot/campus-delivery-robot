@@ -77,8 +77,9 @@ building still stands: the 2023 aerial shows its roof and the 2018 lidar a roof 
 down in 2020 stood north of Gyte, where the 2018 lidar has a 5 to 6 m roof (x -108 to -47, y 138 to 175). The
 2023 aerial shows lawn and walks there, and the model has no building there. The corridor wing with the
 "Gyte Annex" door (wbw-02) ran south to it, and Google's map labels that lawn "Gyte Annex" (wbw-03). So the
-model's "Gyte Annex" entry is probably another building under the wrong name. Nothing was changed: renaming it
-is a follow-up.
+model's "Gyte Annex" entry is probably another building under the wrong name. PR #60 looked at its east wall
+(`worlds_src/street_view/fronts_2026-12-10.yaml` fr-11): brick, reached through Gyte, no door of its own. That
+fits a part of Gyte more than a separate annex. Nothing was changed: renaming it is a follow-up.
 
 ## Results (scratch build, simulation only)
 
@@ -113,5 +114,6 @@ Not run: Unity itself (`CampusBatch.BuildAll`, `CampusBatch.Report`, the EditMod
 - The walk under the lean-to keeps OSM's line, 0.4 m from the wall. Where it really runs cannot be read from above.
 - The three dark metres of the walk next to the block (y 189.8 to 192.69) are drawn as walk on the satellite
   view's word. On the aerial they are shaded.
-- Roof heights (`worlds_src/indiana/building_heights_2018.json`, PR #60) were measured inside OSM's outline with
-  the wing. The wing is lower (4.1 to 4.5 m) than the main block (8.7 m).
+- PR #60 measured Powers' roof height inside OSM's outline, which still has the wing: 8.7 m
+  (`worlds_src/indiana/building_heights_2018.json`). It reads points 2 m inside the outline, and the wing is
+  3.3 m wide, so the wing gave no points and the height holds without it.
