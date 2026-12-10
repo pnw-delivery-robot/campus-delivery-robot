@@ -54,7 +54,7 @@ jobs:
         run: cd cart_perception && python -m pytest -q test
 
   unity-export:
-    # The Unity campus (D-018, D-019): exported at 1:1 and checked without Unity (about 3 minutes):
+    # The Unity campus (D-018, D-019, D-022): exported at 1:1 and checked without Unity (about 3 minutes):
     # anchors, axes, every building's outline, height and 0.30 m shell, empty insides, curbs, the route.
     runs-on: ubuntu-latest
     steps:
@@ -62,6 +62,15 @@ jobs:
       - run: pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless
       - name: Build the campus for Unity (truth, ground, buildings, props) and check every layer
         run: python tools/unity_look/build_all.py --out /tmp/unity_campus --work /tmp/unity_work
+      - name: The campus built for Unity - walk lines on their walks (and the committed route graph is the built one), ground reads as road, walk and lawn, fronts and crowns complete
+        run: |
+          mkdir -p /tmp/share/campus && cd /tmp/share
+          ln -s /tmp/unity_work/levels.npz campus/levels.npz && ln -s /tmp/unity_work/truth.json campus/truth.json
+          ln -s /tmp/unity_work/g.geojson campus/pnw_hammond.geojson && ln -s /tmp/unity_work/route.json campus/route_sulb_calumet.json
+          ln -s /tmp/unity_work/models models && cd "$GITHUB_WORKSPACE"
+          python tests/campus_walk_lines_check.py --share /tmp/share --out walk_lines.json
+          python tests/campus_ground_look_check.py --share /tmp/share --out ground_look.json
+          python tests/campus_looks_check.py --out looks.json
 
   unity-bridge:
     # Python side of the ML-Agents bridge, no Unity. mlagents-envs 1.1.0 needs Python 3.10.1 to 3.10.12.
@@ -74,12 +83,12 @@ jobs:
       - run: VIRTUAL_ENV=/tmp/v310 uv pip install "./unity_bridge[test]" pyyaml
       - run: cd unity_bridge && /tmp/v310/bin/python -m pytest -q
 
-  changes:
-    # The Gazebo simulator is finalized (D-022; tag gazebo-final, branch gazebo-archived) and kept as history. Its job runs only when a change touches something other
-    # than the Unity work, docs, the log, CAD or agent files. Anything not on this list still runs it.
+  ros:
+    # The real cart's ROS 2 code (no simulator): who may command the cart, gamepad over keyboard over autonomy,
+    # all through the safety monitor; quitting the keyboard teleop ends with a stop. The Gazebo tests that ran here
+    # are finalized with Gazebo (D-022, D-023; tag gazebo-final). Runs when the ROS 2 code or its environment changes.
     runs-on: ubuntu-latest
-    outputs:
-      gazebo: ${{ steps.diff.outputs.gazebo }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -94,76 +103,25 @@ jobs:
           else
             changed=$(git diff --name-only "$BEFORE" HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD)
           fi
-          echo "$changed"
-          rest=$(echo "$changed" | grep -vE '^(unity/|unity_bridge/|docs/|log/|tools/unity_|tests/unity_|README\.md$|CLAUDE\.md$|\.claude/|goals/|cad/)' || true)
-          if [ -n "$rest" ]; then echo "gazebo=true" >> "$GITHUB_OUTPUT"; else echo "gazebo=false" >> "$GITHUB_OUTPUT"; fi
-
-  sim:
-    needs: [params, changes]
-    if: needs.changes.outputs.gazebo == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - name: System OpenGL/EGL drivers (software rendering for camera and LiDAR sensors)
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libegl1 libgl1 libgles2 libegl-mesa0 libgl1-mesa-dri libglx-mesa0 \
-            libgbm1 libxt6 libxrender1 libxrandr2 libxi6 libxext6 libsm6 libice6 libxmu6 libxaw7
+          if echo "$changed" | grep -qE '^(cart_[a-z_]+/|tools/wasd_teleop\.py$|tests/teleop_|environment\.yml$|params/|\.github/workflows/)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - uses: mamba-org/setup-micromamba@v2
+        if: steps.diff.outputs.run == 'true'
         with:
           environment-file: environment.yml
           cache-environment: true
       - name: Build
+        if: steps.diff.outputs.run == 'true'
         shell: bash -el {0}
         run: colcon build
-      - name: ROS 2 smoke test (headless)
-        shell: bash -el {0}
-        env:
-          SMOKE_WAIT: "45"
-        run: source install/setup.bash && bash tests/ros_smoke.sh
-      - name: Show the simulator log
-        if: failure()
-        shell: bash -el {0}
-        run: |
-          tail -n 60 /tmp/ros_smoke/launch.log || true
-          echo "--- missing libraries for the OGRE GL plugin:"
-          ldd "$CONDA_PREFIX"/lib/OGRE-Next/RenderSystem_GL3Plus.so | grep "not found" || echo none
-      - name: Obstacle drive test
-        shell: bash -el {0}
-        # 20 mm must pass (the ADA maximum is 13 mm). 30 mm is reported, not required: since the lighter
-        # battery of D-015 the cart stops at a 30 mm lip at 0.6 m/s (docs/reports/2026-12-03-iteration/).
-        run: |
-          source install/setup.bash
-          python tests/drive_test.py --lip 0.02 --must-pass | tee drive.json
-          python tests/drive_test.py --lip 0.03 | tee drive_30mm.json
-      - name: Braking does not tip the cart
-        shell: bash -el {0}
-        run: source install/setup.bash && python tests/brake_tip_test.py --out brake.json
       - name: Gamepad over keyboard over autonomy
+        if: steps.diff.outputs.run == 'true'
         shell: bash -el {0}
         run: source install/setup.bash && python tests/teleop_mux_check.py | tee mux.json
       - name: Quitting the keyboard teleop ends with a stop
+        if: steps.diff.outputs.run == 'true'
         shell: bash -el {0}
         run: source install/setup.bash && python tests/teleop_quit_check.py | tee teleop_quit.json
-      - name: Campus ground reads as road, walkway and lawn
-        shell: bash -el {0}
-        run: source install/setup.bash && python tests/campus_ground_look_check.py --out ground_look.json
-      - name: Campus walkway lines lie on their walkways, and the committed route graph is the built one
-        shell: bash -el {0}
-        run: source install/setup.bash && python tests/campus_walk_lines_check.py --out walk_lines.json
-      - name: Campus building fronts and tree crowns are complete and stay off the walls
-        shell: bash -el {0}
-        run: source install/setup.bash && python tests/campus_looks_check.py --out looks.json
-      - name: Campus curbs stop the cart, curb ramps let it up
-        shell: bash -el {0}
-        run: source install/setup.bash && python tests/campus_curb_test.py --out curbs.json
-      - name: Grass holds the cart back, the walk does not, and the cart gets back onto the walk
-        shell: bash -el {0}
-        run: source install/setup.bash && python tests/campus_grass_test.py --torque 2.26 --grip 0.5 --out grass.json
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: sim-logs, path: "drive.json\ndrive_30mm.json\ncurbs.json\ngrass.json\nground_look.json\nwalk_lines.json\nlooks.json\nbrake.json\nmux.json\n/tmp/ros_smoke/" }
 
   cad:
     runs-on: ubuntu-latest

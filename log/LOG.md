@@ -1,5 +1,15 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 late (CI without Gazebo, D-023) · Claude with Jih · ci/drop-gazebo-sim
+Did: removed the `sim` and `changes` CI jobs (Jih: "clean ci", "we are using unity"). Moved what was not Gazebo:
+`unity-export` now runs `tests/campus_walk_lines_check.py` (also: the committed route graph is the built one),
+`tests/campus_ground_look_check.py` (new `--share`) and `tests/campus_looks_check.py` on its own build; a `ros` job
+runs `tests/teleop_mux_check.py` and `tests/teleop_quit_check.py` when `cart_*/`, the teleop tool, params, the
+environment or the workflow change. CLAUDE.md, STATUS and D-023 say so. Also: the repo's About text named the
+six-wheel rocker-bogie and Gazebo Harmonic; it now names the two driven wheels and casters and Unity 6.
+Evidence: the three campus checks pass locally against a `build_all.py` work folder (exit 0 each); the PR's CI.
+Limits: no Unity test for lips, braking, curbs, grass, drops or furniture yet; nothing in CI drives the cart.
+
 ## 2026-12-10 late (ragged ground round 2: unsure paving and lawn settled, Woodmar sidewalk piece corrected) · Claude with Jih · claude/fix-ragged-ground-10ef96
 Did: a task from Jih's coordinating session: settle the ragged paving and lawn islands that
 `docs/reports/2026-12-10-campus-surfaces/` left, largest and nearest the route first, and the slivers D-021 left

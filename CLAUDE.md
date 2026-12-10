@@ -11,8 +11,8 @@ them.
 A Gazebo result says nothing about Unity until it is reproduced there. Still in use, because Unity is built from
 them: `params/cart.yaml` (rule 2), `worlds_src/`, `tools/gen_campus.py` and the `tools/campus_*.py` it uses, and
 the CAD. The ROS 2 code for the real cart (perception, curb detector, safety monitor, command mux, teleop, Nav2)
-is not dropped; only the Gazebo simulator is. CI's `sim` job still runs the Gazebo tests, unchanged, on a change
-outside the Unity work, docs, log, CAD and agent files, until someone decides to drop it.
+is not dropped; only the Gazebo simulator is. CI runs no Gazebo test any more (D-023): the campus checks run on
+the Unity build (`unity-export`), and the `ros` job checks the real cart's teleop and command mux.
 
 ## 1. Read the log first, update it last
 

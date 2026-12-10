@@ -353,4 +353,13 @@ takes it through the covered walkway or along the route; for each, the Gazebo te
 evidence.
 CI: the `sim` job (Gazebo) still runs unchanged, when a pull request touches files outside the Unity work, docs,
 log, CAD and agent files (the `changes` job), until someone decides to drop it.
-Not decided: dropping the `sim` CI job; whether ROS 2 stays on the real cart (left open by D-018, not changed here).
+Not decided: whether ROS 2 stays on the real cart (left open by D-018, not changed here).
+
+## D-023 · 2026-12-10 · CI runs no Gazebo test (Jih)
+Jih, 10 Dec: "we are using unity", "clean ci". The `sim` job (colcon build, Gazebo smoke test, lip, braking, curb
+and grass drives in Gazebo; 10 to 12 minutes on every campus pull request) and the `changes` job that gated it are
+removed. What it checked that is not Gazebo stays: the walk-line, ground-look and looks checks now run in
+`unity-export` on the campus `build_all.py` builds (the ground-look check got `--share`); the teleop mux and
+teleop quit checks run in a new `ros` job, only when the ROS 2 code, the teleop tool, the params, the environment
+or the workflow change. The Gazebo tests stay at the tag `gazebo-final`. Lips, braking, curbs, grass, drops and
+furniture have no test in CI until Unity has them (CLAUDE.md section 6).
