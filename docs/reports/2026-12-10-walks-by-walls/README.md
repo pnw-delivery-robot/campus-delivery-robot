@@ -48,3 +48,15 @@ Checks run on the after build, all passing:
 
 Not finished: the `tools/unity_look/build_all.py` layer checks on the scratch build (started, result not read),
 the log, STATUS and state.yaml updates, and the pull request.
+
+**`build_all.py` FAILS on this build (truth layer check, bldg_06 Powers).** The ground, buildings and props
+layers built, but the Unity export check fails on two counts:
+
+- Powers' shell: area off by 1.23 %, walls up to 45 m off the outline, 4 rays that do not meet its own shell
+  first. The wing's cut-out (x -72.4 to -69.0, y 176.8 to 192.69) reaches 0.07 to 0.13 m past the slanted
+  outline.
+- 2 points of the canopy lie inside the wall: its west edge at x = -88.3 is inside the wall where the wall is at
+  x = -88.23.
+
+To fix before merging: fit the cut-out inside the outline (or take the wing out of the outline) and start the
+canopy at the wall's face.
