@@ -178,9 +178,9 @@ python docs/reports/2026-12-10-walk-lines-round-3/calib.py A /tmp/calibration.js
 - **The Peregrine Path junction at (-73.3, 158.0)**, north of the canopy. It would need a 2.0 to 2.1 m move,
   just over the limit. The points further north on that walk are within 2 m of the Powers building.
 - **Points within 2 m of a building (18)**, so that indoor links stay indoor. These wait for the building
-  outlines. A branch not merged yet (`claude/spike-building-offsets-a015af`,
-  `docs/reports/2026-12-10-building-offsets/`) measures the OSM outlines about 1.55 m west and 0.3 m north of
-  the lidar roofs, which line up with the photo. Until the outlines move, a walk fitted onto the photo on a
+  outlines. `docs/reports/2026-12-10-building-offsets/` (#51) measures the OSM outlines about 1.55 m west and
+  0.3 m north of the lidar roofs, which line up with the photo; whether to move them is a team question
+  (issue #50, `log/BLOCKERS.md`). Until the outlines move, a walk fitted onto the photo on a
   building's west side sits about 1.5 m closer to the model's wall than to the real one. This round kept every
   moved point 2 m or more from the model's walls, and the line length through walls not marked indoor stayed
   at 20.5 m.
