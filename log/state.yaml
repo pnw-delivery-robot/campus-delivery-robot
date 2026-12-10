@@ -2,7 +2,7 @@
 updated: 2026-12-10
 deliverables:
   gazebo_simulator: frozen   # D-018, main at 0449e7f, branch frozen/gazebo-2026-12-09; the states below that say "working" in simulation are Gazebo results, no longer maintained
-  unity_simulator: in_progress   # D-019, D-020: four layers built and checked in Python (build_all.py); Unity package with doors, people, lawn drag; nothing compiled or run in Unity yet
+  unity_simulator: in_progress   # D-019, D-020: four layers built and checked in Python (build_all.py); built inside Unity 6000.3.30f1 on Jih's Mac 10 Dec: report clean, EditMode 44/44 (docs/reports/2026-12-10-unity-first-run/); Play mode and the Python link not run yet
   design_v2: working        # D-013 to D-017 (3D LiDAR approved, plan v4): two computers, 12 V 20 Ah battery, placement search, LiDAR 0.30 m; simulation only; owners' review open
   params_to_model: working
   manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; faked gamepad only

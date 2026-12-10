@@ -565,7 +565,9 @@ namespace Pnw.CampusSim.Tests
                 }
 
                 tested++;
-                float startY = b.TopU - b.roof_thickness_m - UnderRoofGap;
+                // Under the lowest roof the building has in the scene: the truth layer's slab, or the buildings layer's
+                // roof, which sits one parapet below the measured top (roof_membrane_u in its manifest).
+                float startY = Mathf.Min(b.TopU - b.roof_thickness_m, LayerRoofUnderside(b.id)) - UnderRoofGap;
                 Vector3 start = CampusFrame.ToUnity(plan.x, plan.y, startY);
                 float reach = startY + 1f;
 
@@ -603,6 +605,32 @@ namespace Pnw.CampusSim.Tests
         }
 
         // ---------------------------------------------------------------- helpers
+
+        /// <summary>
+        /// The lowest underside of the buildings layer's roof colliders for one building (category building_roof),
+        /// or +infinity when that layer is not in the scene. Object.FindObjectsByType&lt;T&gt;(FindObjectsSortMode).
+        /// </summary>
+        static float LayerRoofUnderside(string buildingId)
+        {
+            float lowest = float.PositiveInfinity;
+            CampusSurface[] marks = UnityEngine.Object.FindObjectsByType<CampusSurface>(FindObjectsSortMode.None);
+            for (int i = 0; i < marks.Length; i++)
+            {
+                if (marks[i].Layer != CampusLayerManifest.Buildings || marks[i].BuildingId != buildingId
+                    || marks[i].Category != "building_roof")
+                {
+                    continue;
+                }
+
+                Collider[] colliders = marks[i].GetComponentsInChildren<Collider>(true);
+                for (int c = 0; c < colliders.Length; c++)
+                {
+                    lowest = Mathf.Min(lowest, colliders[c].bounds.min.y);
+                }
+            }
+
+            return lowest;
+        }
 
         /// <summary>The world box around a building's wall, roof and floor meshes.</summary>
         bool TryGetShellBox(CampusBuildingEntry b, out Bounds box, out string problem)

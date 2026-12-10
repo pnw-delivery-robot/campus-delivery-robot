@@ -1,0 +1,49 @@
+EditMode tests, Unity 6000.3.30f1, unity test --mode EditMode (Unity CLI 1.0.1), 2026-12-10 05:11:29Z
+total 44, passed 44, failed 0, inconclusive 0, skipped 0
+
+Passed   CampusExportTests.ImportedModel_AnchorsSitWhereTheContractPutsThem
+Passed   CampusExportTests.Manifest_IsSchema1InMetresAndSimulationOnly
+Passed   CampusExportTests.Route_WaypointsAddUpToTheRouteLength
+Passed   CampusLayerManifestTests.Example_ParsesAsTheContractSays
+Passed   CampusLayerManifestTests.Manifest_IsRefusedForAnotherLayerOrAnUnknownCollider
+Passed   CampusLayerManifestTests.Names_FollowTheContract
+Passed   CampusLayerManifestTests.OpenSign_TurnsTheFreeEdgeTowardsTheSwingSide
+Passed   CampusLayerManifestTests.PhysicMaterialTable_CoversEverySurface
+Passed   CampusLayerSceneTests.Doors_EveryDoorHasAControllerWithItsHingesWhereTheManifestSays
+Passed   CampusLayerSceneTests.Doors_OpenToTheSideTheManifestSays
+Passed   CampusLayerSceneTests.Layer_EveryNodeHasItsCollider("ground")
+Passed   CampusLayerSceneTests.Layer_EveryNodeHasItsCollider("buildings")
+Passed   CampusLayerSceneTests.Layer_EveryNodeHasItsCollider("props")
+Passed   CampusLayerSceneTests.Layer_HidesTheTruthGroupsItNames("ground")
+Passed   CampusLayerSceneTests.Layer_HidesTheTruthGroupsItNames("buildings")
+Passed   CampusLayerSceneTests.Layer_HidesTheTruthGroupsItNames("props")
+Passed   CampusLayerSceneTests.Layer_ReplacesTheTruthCollidersItNames("ground")
+Passed   CampusLayerSceneTests.Layer_ReplacesTheTruthCollidersItNames("buildings")
+Passed   CampusLayerSceneTests.Layer_ReplacesTheTruthCollidersItNames("props")
+Passed   CampusScaleTests.Scene_AnchorDistancesAre100And10Metres
+Passed   CampusScaleTests.Scene_AnchorsAreOnTheWorldAxes
+Passed   CampusScaleTests.Scene_CartSpawnIsOnTheFirstWaypoint
+Passed   CampusScaleTests.Scene_EveryBuildingMatchesItsFootprintAndHeight
+Passed   CampusScaleTests.Scene_EveryManifestNodeIsMarkedAsTheManifestSays
+Passed   CampusScaleTests.Scene_IsNotMirrored
+Passed   CampusScaleTests.Scene_RayDownInsideEachHollowBuildingHitsItsFloorFirst
+Passed   LawnDragLawTests.Force_MatchesTheTable(51.2931f,0.0f,0.0f)
+Passed   LawnDragLawTests.Force_MatchesTheTable(51.2931f,0.025f,5.258f)
+Passed   LawnDragLawTests.Force_MatchesTheTable(51.2931f,0.05f,10.772f)
+Passed   LawnDragLawTests.Force_MatchesTheTable(51.2931f,0.3f,13.336f)
+Passed   LawnDragLawTests.Force_MatchesTheTable(51.2931f,0.6f,16.414f)
+Passed   LawnDragLawTests.Force_MatchesTheTable(51.2931f,0.8f,18.466f)
+Passed   LawnDragLawTests.Force_MatchesTheTable(51.2931f,-0.6f,16.414f)
+Passed   LawnDragLawTests.Force_MatchesTheTable(31.5033f,0.6f,10.081f)
+Passed   LawnDragLawTests.Force_MatchesTheTable(31.5033f,0.8f,11.341f)
+Passed   LawnDragLawTests.Force_UsesTheGazeboNumbers
+Passed   LawnDragLawTests.StandingLoads_AreTheGazeboShares
+Passed   LawnDragLawTests.StandingLoads_FromCartJson
+Passed   LawnDragLawTests.StepSideSpeed_DragStopsButNeverReverses
+Passed   LawnDragLawTests.StepSideSpeed_SettlesWhereTheMotorMeetsTheDrag
+Passed   LawnDragLawTests.StepSideSpeed_WithoutACapGivesWhatTheDriveAsked
+Passed   LawnDragLawTests.SustainedSpeed_MatchesTheTable(2.29f,0.383f)
+Passed   LawnDragLawTests.SustainedSpeed_MatchesTheTable(2.26f,0.365f)
+Passed   LawnDragLawTests.SustainedSpeed_MatchesTheTable(4.59f,1.772f)
+
+Simulation only.

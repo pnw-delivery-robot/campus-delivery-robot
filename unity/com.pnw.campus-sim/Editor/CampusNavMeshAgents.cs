@@ -62,7 +62,8 @@ namespace Pnw.CampusSim.Editor
         public static int EnsureCartAgentType(float radius, float height, out bool created)
         {
             created = false;
-            int id = -1;
+            int id = 0;
+            bool found = false;   // agent type ids can be negative (Unity 6000.3.30f1 made -1372625422), so no sentinel id
             int count = NavMesh.GetSettingsCount();
             for (int i = 0; i < count; i++)
             {
@@ -70,11 +71,12 @@ namespace Pnw.CampusSim.Editor
                 if (NavMesh.GetSettingsNameFromID(settings.agentTypeID) == CartAgentName)
                 {
                     id = settings.agentTypeID;
+                    found = true;
                     break;
                 }
             }
 
-            if (id < 0)
+            if (!found)
             {
                 id = NavMesh.CreateSettings().agentTypeID;
                 created = true;
@@ -117,6 +119,18 @@ namespace Pnw.CampusSim.Editor
             if (names.arraySize < all.arraySize)
             {
                 names.arraySize = all.arraySize;
+            }
+
+            // Builds before 10 Dec 2026 read a negative id as "none yet" and added a "PNW Cart" every time: keep this
+            // one, remove the others (both arrays, from the end, so the indices below stay right).
+            for (int i = all.arraySize - 1; i >= 0; i--)
+            {
+                if (i != index && names.GetArrayElementAtIndex(i).stringValue == CartAgentName)
+                {
+                    all.DeleteArrayElementAtIndex(i);
+                    names.DeleteArrayElementAtIndex(i);
+                    if (i < index) index--;
+                }
             }
 
             SerializedProperty entry = all.GetArrayElementAtIndex(index);

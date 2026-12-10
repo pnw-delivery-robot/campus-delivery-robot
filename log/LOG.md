@@ -1,5 +1,26 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 (the campus built inside Unity for the first time) · Claude with Jih · feat/unity-campus-look
+Did: the `unity-campus` skill on Jih's Mac, through the Unity CLI 1.0.1, no menu clicking. Unity 6000.3.30f1,
+Personal licence and Editor terms were already in place on that machine.
+(1) `python tools/unity_look/build_all.py`: every check passes (truth, ground, buildings 14/14, props). The
+`cart-sim` env lacks scipy, shapely and pygltflib; a separate venv with CI's list was used.
+(2) `CampusBatch.BuildAll` twice (exit 2 after the URP switch, then 0), `Screenshot`, `Report` (no errors, no
+warnings), `unity test --mode EditMode`: 44/44. The package compiled on the first try.
+(3) Three bugs only Unity could show, fixed: the ground and props layers were skipped (glTFast names a GLB's only
+root node after the file when it has no animation; `CampusLayerLoader` now takes and renames it); a new "PNW Cart"
+NavMesh agent type on every build (agent type ids are negative; `CampusNavMeshAgents` used -1 for "none", now
+keeps a flag and removes the duplicates); the hollow-building ray test started above the buildings layer's roof,
+which sits one parapet lower (test fixed, model unchanged).
+(4) Jih opened the project and saw nothing: the Editor reopens the last session's scenes, and batch runs leave
+none, so it started on an empty scene. New `Editor/CampusSceneAutoOpen.cs` opens the campus scene when the Editor
+starts on an empty one (never in batch mode, never over an open scene); its log line was seen on the next start.
+Pictures and report: `docs/reports/2026-12-10-unity-first-run/`.
+Limits: Play mode, the walk-around camera by hand and the Python link were not run. Grass tufts render as dark
+clumps. The cart's NavMesh covers about 1 km2 because it takes in the road-level plane. glTFast resolves to
+6.21.0, not the 6.19.0 the package asks for. Simulation only.
+Next: Play mode and the Python link (`unity-campus` skill, steps 7 and 8); commit what Unity generated.
+
 ## 2026-12-10 (the campus rebuilt in layers: grass, walks, buildings, doors, props, life) · Claude with Jih · feat/unity-campus-look
 Did: D-020. Five agents in parallel, checked here.
 (1) `tools/unity_look/`: ground (12.4 MB: lawn, concrete walks with joints, asphalt with stall lines and

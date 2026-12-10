@@ -18,6 +18,8 @@
 // GltfImporter.cs imports with AnimationMethod.Mecanim at design time; ImportScene makes the scene's single root
 // node the main object when the file has no animation, and the scene object (with that node as its child and an
 // Animator from GameObjectInstantiator.AddAnimation) when it has. So the layer's root node is looked for by name.
+// Run in Unity 6000.3.30f1 (10 Dec 2026): the main object of a GLB with no animation carries the file's name
+// (campus_ground), not the node's (CampusGround), so the loader takes it as the root and renames it.
 //
 // NEVER RUN IN UNITY. Unity API checked in UnityCsReference 6000.3.30f1: Modules/AssetDatabase/Editor/ScriptBindings/
 // AssetDatabase.bindings.cs LoadAssetAtPath<T>; Modules/Physics/ScriptBindings MeshCollider (sharedMesh, convex),
@@ -76,6 +78,21 @@ namespace Pnw.CampusSim.Editor
     public static class CampusLayerLoader
     {
         const string LogPrefix = "[CampusSim] ";
+
+        /// <summary>
+        /// True when the instance itself is the layer's root node under the file's name: no object has the root's
+        /// name, and every node the manifest lists is under the instance.
+        /// </summary>
+        static bool IsCollapsedRoot(CampusLayerResult result, CampusLayerManifest manifest)
+        {
+            if (manifest == null || manifest.nodes == null || manifest.nodes.Length == 0) return false;
+            for (int i = 0; i < manifest.nodes.Length; i++)
+            {
+                if (manifest.nodes[i] == null || result.Find(manifest.nodes[i].name) == null) return false;
+            }
+
+            return true;
+        }
 
         public static string GlbPath(string layer)
         {
@@ -206,6 +223,15 @@ namespace Pnw.CampusSim.Editor
             }
 
             result.root = instance.name == rootName ? instance.transform : result.Find(rootName);
+            if (result.root == null && IsCollapsedRoot(result, result.manifest))
+            {
+                // A GLB with no animation: glTFast made its single root node the main object, and Unity named that
+                // object after the file (campus_ground, not CampusGround), as it names the truth layer "campus".
+                // Seen in Unity 6000.3.30f1 with glTFast 6.21.0 (resolved) on 10 Dec 2026. Same fix as CampusSceneBuilder: rename it.
+                instance.name = rootName;
+                result.root = instance.transform;
+            }
+
             if (result.root == null)
             {
                 result.problem = GlbPath(layer) + " has no node named " + rootName + " (docs/unity/layers.md: one root node per layer)";
