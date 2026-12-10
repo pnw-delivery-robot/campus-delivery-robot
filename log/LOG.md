@@ -20,6 +20,33 @@ Evidence: `docs/reports/2026-12-10-building-offsets/` (table, pictures of three 
 photo, a summary chart, `building_fit.json`). Not run: Unity rebuild, route drive (nothing moved). A new file
 under `tools/` starts CI's frozen Gazebo job by its path filter; it changes nothing there. Simulation only.
 
+## 2026-12-10 (grass tufts along the lawn edges read as grass in Unity) · Claude with Jih · fix/unity-grass-tufts
+Did: the ~2,100 grass tufts along the lawn edges near the route showed as dark green blobs in Unity and in the web
+viewer (first run, `main_walk_south.jpg`). Looks only, `tools/unity_look/ground.py` and `ground_textures.py`.
+(1) Cause, lighting: the cards were double-sided with every normal straight up. A renderer reverses the normal on
+a back face of a double-sided material (glTF; glTFast's shader graphs flip it with Is Front Face; three.js too),
+so every back face was lit as facing the ground. Now single-sided cards written in both windings, normal up on
+both: both sides lit as the lawn. Cut-off 0.4 (was 0.5); colour factor the lawn's own tint where they stand.
+(2) Cause, placement: the strips were turned with `yaw_quat(-yaw)`, which mirrors the yaw in glTF's frame (X is
+-east): on a 45-degree edge a 1 m strip stood across it. Measured on the old file: 9,954 of 33,872 blade bases
+(29 %) stood on walks, plazas, curbs or ramps. Now `yaw + pi`, along the chord of the edge, 6 cm inside it, blades
+leaning up to 3 cm over the walk; a strip with any base off the lawn is left out and 0.5 m strips fill the bends.
+1,989 strips of 1 m and 212 of 0.5 m: about 2,095 of the 2,137 m of lawn edge within 30 m of the route.
+(3) Shape: a fringe of cards along the edge and crossed clumps (16 cards a metre), a new 512 x 256 texture of
+blade fans in the lawn's palette with the colour spread under the transparent pixels for the mip levels.
+(4) `tests/unity_look_ground_check.py`: two new checks per tuft node (lit as the lawn: single-sided, normals up,
+both windings; every blade base over the lawn visual at its height). The old file fails both (26 of 28); the new
+passes 30 of 30.
+Evidence (simulation only): `docs/reports/2026-12-10-unity-tufts/` (before and after crops, 4K crops of the
+nearest edges, check JSON before and after). `build_all.py`: every check passes. In Unity 6000.3.30f1 on Jih's
+Mac, in this branch's worktree: `BuildAll` exit 0 (ground 23 nodes on 4,413 objects, so `EXT_mesh_gpu_instancing`
+arrives intact: one object per instance), `Report` no errors or warnings, EditMode 44 of 44; the main walk shows
+a fringe of grass in the lawn's colour, no dark clumps.
+Limits: looks only; blade sizes and colours chosen, nothing measured. The fringe is a little lighter than the
+lawn. Not tried in Play mode, at dusk or night, or through the cart's camera. The web viewer still hides the
+tufts. The crowns' leaf cards use the same kind of double-sided material and were not touched.
+Next: the web viewer can show the tufts again; look at the crowns' leaf cards the same way.
+
 ## 2026-12-10 late (unsure ground checked in Street View and fixed at its source) · Claude with Jih · fix/east-walk-lines
 Did: Jih: "keep going around campus through google maps and fix the blurred and unsured floors, grass patches and
 rough places". Scanned the painted surface map for paving alone on a lawn (17 places, 1,062 m²), lawn alone in
