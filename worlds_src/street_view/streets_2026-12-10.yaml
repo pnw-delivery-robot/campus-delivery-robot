@@ -1,0 +1,27 @@
+# Street View look at two concrete streets next to the campus, 10 Dec 2026, while measuring the concrete streets'
+# widths (tools/campus_lidar.py CONCRETE_STREETS, docs/reports/2026-12-10-street-widths/).
+# Our own notes of what was seen. No Google picture is saved, traced or used as a texture. Street View gives
+# kinds, never lengths or positions: the widths come from the 2023 IndianaMap aerial (CC0) and the 2018 lidar.
+# Positions are campus metres (x east, y north): the panoramas' own coordinates, converted. They can be a few
+# metres off and place nothing.
+method: >-
+  Opened by coordinate in the built-in browser, one tab, two views at the first stop and one at the second;
+  looked at and not kept. No one was signed in. No people or number plates are described. Woodmar Avenue and
+  171st Street west of Woodmar were not opened: the lidar shows a curb step on both sides along their length.
+views:
+  - id: sw-01
+    at: [177.6, -157.5]
+    heading_deg: [90, 200]
+    imagery: May 2024
+    what: "172nd Street: a narrow street of jointed, cracked and patched concrete; no raised curb on either side: lawn strips and driveway aprons meet the paving flush, a storm drain inlet sits at the edge; a concrete alley leaves it to the south"
+    model: "before: 9 m of road level (the default width); after: 5.5 m, read off the 2023 aerial (light paving between lawns)"
+    verdict: agrees
+    notes: "The model puts a 15 cm curb at every car-surface edge; this street has none. Off the campus, not on any route."
+  - id: sw-02
+    at: [179.4, 46.4]
+    heading_deg: 90
+    imagery: May 2024
+    what: "171st Street east of Ontario Avenue: a two-lane street of jointed concrete; on the north side a strip of gravel between the paving and a lawn, the campus sidewalk beyond; on the south side lawns and driveways to the paving edge"
+    model: "after: 9.3 m, middle 0.9 m south of OpenStreetMap's line (lidar curb step west of Woodmar, photo here)"
+    verdict: agrees
+    notes: "The gravel strip is as light and grey as concrete on the 50 cm aerial: the photo's saturation edge on the north side lies on the gravel's outer edge, not on the street's."
