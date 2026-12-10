@@ -1,0 +1,360 @@
+{
+ "simulation_only": true,
+ "lidar_along_170th": {
+  "band": "y 241 to 247 (the street on the 2023 photo); middle 3 m = y 242.5 to 245.5",
+  "asphalt_max_echo": 22000,
+  "by_x": [
+   {
+    "x_from": 234,
+    "x_to": 242,
+    "points_all_classes": 24,
+    "points_per_m2": 0.5,
+    "single_return_ground": 21,
+    "echo_median": 19440.0,
+    "weak_echo_share": 0.67,
+    "middle_3m_echo_median": 19080.0,
+    "middle_3m_weak_share": 0.93
+   },
+   {
+    "x_from": 242,
+    "x_to": 250,
+    "points_all_classes": 22,
+    "points_per_m2": 0.46,
+    "single_return_ground": 22,
+    "echo_median": 29300.0,
+    "weak_echo_share": 0.36,
+    "middle_3m_echo_median": 19530.0,
+    "middle_3m_weak_share": 0.7
+   },
+   {
+    "x_from": 250,
+    "x_to": 256,
+    "points_all_classes": 18,
+    "points_per_m2": 0.5,
+    "single_return_ground": 17,
+    "echo_median": 28100.0,
+    "weak_echo_share": 0.47,
+    "middle_3m_echo_median": 23770.0,
+    "middle_3m_weak_share": 0.5
+   },
+   {
+    "x_from": 256,
+    "x_to": 262,
+    "points_all_classes": 19,
+    "points_per_m2": 0.53,
+    "single_return_ground": 18,
+    "echo_median": 28900.0,
+    "weak_echo_share": 0.06,
+    "middle_3m_echo_median": 28800.0,
+    "middle_3m_weak_share": 0.0
+   },
+   {
+    "x_from": 262,
+    "x_to": 272,
+    "points_all_classes": 0,
+    "points_per_m2": 0.0,
+    "single_return_ground": 0,
+    "echo_median": null,
+    "weak_echo_share": null,
+    "middle_3m_echo_median": null,
+    "middle_3m_weak_share": null
+   },
+   {
+    "x_from": 272,
+    "x_to": 300,
+    "points_all_classes": 0,
+    "points_per_m2": 0.0,
+    "single_return_ground": 0,
+    "echo_median": null,
+    "weak_echo_share": null,
+    "middle_3m_echo_median": null,
+    "middle_3m_weak_share": null
+   }
+  ],
+  "last_lidar_point_x": 262.5,
+  "covered_reaches_x": 271.5,
+  "note": "covered = more than 5 % of the 25 x 25 m window around a 1 m cell has a single-return ground point"
+ },
+ "mask_change": {
+  "added_cells_0p5m": 464,
+  "added_m2": 116.0,
+  "removed_cells": 0,
+  "added_x": [
+   250.0,
+   272.5
+  ],
+  "added_y": [
+   240.5,
+   246.5
+  ],
+  "pieces": 1
+ },
+ "width_tool": {
+  "command": "python tools/campus_street_width.py \"170th Street\"",
+  "result": {
+   "how": "tools/campus_street_width.py",
+   "photo": "IndianaMap 2023 aerial, 50 cm export (campus_ortho_2023.jpg), CC0",
+   "lidar": "USGS 3DEP IN_Statewide_Opt2_B1_2017 (Lake County 2018), class 2 ground points",
+   "middle": "+ = north of OpenStreetMap's line (east-west street) or east of it (north-south street)",
+   "streets": {
+    "170th Street": {
+     "runs": "east-west",
+     "sections": {
+      "all": {
+       "stretches": 13,
+       "brightness": {
+        "n": 13,
+        "width_m": 6.16,
+        "width_quartiles_m": [
+         5.49,
+         7.54
+        ],
+        "middle_m": -0.11,
+        "middle_quartiles_m": [
+         -0.65,
+         0.01
+        ]
+       },
+       "saturation": {
+        "n": 11,
+        "width_m": 6.04,
+        "width_quartiles_m": [
+         5.82,
+         7.36
+        ],
+        "middle_m": -0.4,
+        "middle_quartiles_m": [
+         -0.53,
+         0.1
+        ]
+       },
+       "lidar_step": {
+        "n": 2,
+        "width_m": 11.27,
+        "width_quartiles_m": [
+         10.99,
+         11.54
+        ],
+        "middle_m": -0.39,
+        "middle_quartiles_m": [
+         -0.57,
+         -0.21
+        ]
+       }
+      }
+     },
+     "stretches": [
+      {
+       "at": [
+        245.4,
+        244.3
+       ],
+       "section": "all",
+       "brightness": {
+        "width_m": 5.39,
+        "middle_m": 0.0
+       },
+       "saturation": {
+        "width_m": 6.04,
+        "middle_m": -0.4
+       },
+       "lidar_step": {
+        "width_m": 10.72,
+        "middle_m": -0.03
+       }
+      },
+      {
+       "at": [
+        250.4,
+        244.2
+       ],
+       "section": "all",
+       "brightness": {
+        "width_m": 6.99,
+        "middle_m": -0.24
+       },
+       "saturation": {
+        "width_m": 7.82,
+        "middle_m": -0.7
+       },
+       "lidar_step": null
+      },
+      {
+       "at": [
+        255.4,
+        244.1
+       ],
+       "section": "all",
+       "brightness": {
+        "width_m": 6.16,
+        "middle_m": 0.01
+       },
+       "saturation": {
+        "width_m": 7.09,
+        "middle_m": -0.48
+       },
+       "lidar_step": {
+        "width_m": 11.81,
+        "middle_m": -0.75
+       }
+      },
+      {
+       "at": [
+        260.4,
+        244.0
+       ],
+       "section": "all",
+       "brightness": {
+        "width_m": 7.81,
+        "middle_m": -0.74
+       },
+       "saturation": {
+        "width_m": 5.9,
+        "middle_m": -0.4
+       },
+       "lidar_step": null
+      },
+      {
+       "at": [
+        265.4,
+        243.9
+       ],
+       "section": "all",
+       "brightness": {
+        "width_m": 5.9,
+        "middle_m": -0.65
+       },
+       "saturation": {
+        "width_m": 7.63,
+        "middle_m": -1.63
+       },
+       "lidar_step": null
+      },
+      {
+       "at": [
+        270.4,
+        243.8
+       ],
+       "section": "all",
+       "brightness": {
+        "width_m": 7.54,
+        "middle_m": -0.11
+       },
+       "saturation": {
+        "width_m": 10.43,
+        "middle_m": -0.58
+       },
+       "lidar_step": null
+      },
+      {
+       "at": [
+        281.4,
+        243.5
+       ],
+       "section": "all",
+       "brightness": {
+        "width_m": 6.33,
+        "middle_m": -0.65
+       },
+       "saturation": {
+        "width_m": 7.03,
+        "middle_m": 0.42
+       },
+       "lidar_step": null
+      },
+      {
+       "at": [
+        286.4,
+        243.4
+       ],
+       "section": "all",
+       "brightness": {
+        "width_m": 8.0,
+        "middle_m": -1.14
+       },
+       "saturation": {
+        "width_m": 5.26,
+        "middle_m": 0.09
+       },
+       "lidar_step": null
+      },
+      {
+       "at": [
+        291.4,
+        243.3
+       ],
+       "section": "all",
+       "brightness": {
+        "width_m": 5.74,
+        "middle_m": 0.29
+       },
+       "saturation": null,
+       "lidar_step": null
+      },
+      {
+       "at": [
+        296.4,
+        243.2
+       ],
+       "section": "all",
+       "brightness": {
+        "width_m": 9.17,
+        "middle_m": 1.72
+       },
+       "saturation": null,
+       "lidar_step": null
+      },
+      {
+       "at": [
+        301.4,
+        243.1
+       ],
+       "section": "all",
+       "brightness": {
+        "width_m": 5.04,
+        "middle_m": 0.27
+       },
+       "saturation": {
+        "width_m": 5.21,
+        "middle_m": 0.12
+       },
+       "lidar_step": null
+      },
+      {
+       "at": [
+        306.4,
+        243.0
+       ],
+       "section": "all",
+       "brightness": {
+        "width_m": 5.38,
+        "middle_m": -0.2
+       },
+       "saturation": {
+        "width_m": 5.87,
+        "middle_m": -0.06
+       },
+       "lidar_step": null
+      },
+      {
+       "at": [
+        311.4,
+        242.9
+       ],
+       "section": "all",
+       "brightness": {
+        "width_m": 5.49,
+        "middle_m": 0.01
+       },
+       "saturation": {
+        "width_m": 5.77,
+        "middle_m": 0.23
+       },
+       "lidar_step": null
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -35,6 +35,46 @@ illustrated map; whether that walk is still there since Calumet Hall was built i
 junction at (-73.3, 158), a 2.0 to 2.1 m move; points within 2 m of buildings; moves under 0.5 m.
 Simulation only.
 
+## 2026-12-10 late (Ontario Avenue at the width it has) · Claude with Jih · claude/stoic-cohen-b95e2d
+Did: from the ground-survey session: "widen the street site patch for Ontario Avenue". Since that survey the
+patch was x = 125 to 132 (7 m), read off the photo, where tree shade and parked cars pull the edges in.
+(1) `python tools/campus_street_width.py "Ontario Avenue" --look`: lidar curb step 9.29 m [9.20, 9.46] over 55
+of 68 stretches, middle 0.53 m east of OSM's line. In the straightened picture the steps lie on the street's
+visible edges. The street leans like OSM's line, 0.3 m west for every 100 m north.
+(2) The patch in `worlds_src/pnw_hammond_extra.yaml` is now 9.3 m wide and leans with the street:
+[[125.0, -349.5], [134.3, -349.5], [133.1, 35.5], [123.8, 35.5]], the median width either side of a Theil-Sen
+line through the lidar middles. 91 % / 85 % of the west / east steps lie within 0.3 m of its edges (a rectangle at
+x = 124.4 to 133.7: 42 % / 31 %).
+(3) Built into scratch before and after: the built curbs lie 0.02 m (west) and 0.08 m (east) from the lidar's at
+the median (before 0.73 and 1.24 m inside). 832.5 m² went from raised to road level, all inside the patch. Route,
+graph, map and the 101 ramps are unchanged (graph and map byte-identical, not in this commit). Trees 1,105 ->
+1,101: four lidar tree tops on the new street edges, dropped by the existing rule.
+Checked: ground look check all pass (road level dark on the 50 cm picture 0.885 -> 0.882); walk line check
+all pass with byte-identical output; `tools/campus_surface.py lines` the same; `tools/unity_look/build_all.py` into
+scratch: every layer check passes (truth 57, ground 26/26, buildings 14/14, props). Unity project not rebuilt.
+Not run: Gazebo curb test and route drive (frozen, D-018). Found: `claude/fix-campus-surfaces-6f2078`'s 173rd
+north sidewalk "Ontario to Wicker" starts at x = 133.5, 0.8 m inside Ontario's new east curb: trim it to
+about 134.7 when merging. Evidence: `docs/reports/2026-12-10-ontario-width/`. Simulation only.
+
+## 2026-12-10 late (the gap in 170th Street at the lidar's east edge) · Claude with Jih · claude/pensive-lederberg-300a63
+Did: found by the campus-surfaces session: 170th Street was lawn, 15 cm up, for 18 m at x = 254 to 272 between two
+road-level stretches; the 2023 aerial shows street. Why: not sparse points (0.5 per m2 all along). (1) In 2018
+only a 4 m strip in the street's middle echoed weakly like asphalt; it fades out between x = 250 and 256 and the
+street east of it echoes like concrete (median 28,800). Street View May 2024 (`worlds_src/street_view/
+streets_2026-12-10.yaml`, sw-03): one pale, coarse paving all along, no joints seen, no raised curb. (2) The 12
+lidar tiles end at x = 262.5, but `covered` reaches about 9 m past the last point, and OSM roads are drawn only
+outside it, so x = 262.5 to 272 was drawn by neither. Fix: `CONCRETE_STREETS` in `tools/campus_lidar.py` gets a
+stretch of 170th, x = 250 to 274, 6.0 m wide (photo over the whole street: brightness 6.16, saturation 6.04 m,
+`tools/campus_street_width.py`), middle 0.4 m south of OSM; a street concrete only in part keeps its asphalt
+width and its OSM drawing outside the tiles (`WHOLLY_CONCRETE`). Mask: one piece added, 116 m2 at x = 250 to
+272.5, y = 240.5 to 246.5, nothing removed (an unchanged re-run reproduced the committed files byte for byte).
+Trees byte-identical. Graph, map, route (356.2 m), 101 ramps and 1,105 trees unchanged; the height grid differs
+only in the gap. Ground look check and walk line check pass (walk numbers identical); `tools/unity_look/
+build_all.py` into a scratch folder: every layer check passes. Evidence: `docs/reports/2026-12-10-170th-street-gap/`.
+Found, not changed: the same margin leaves ~10 m gaps in Wicker Avenue (north edge) and 173rd Street (east edge)
+and 1,290 m2 of OSM car parks undrawn; 170th is drawn 4 m west of the stretch and 9 m east of it, about 6 m real.
+Not run: Gazebo curb test and route drive (frozen, D-018); Unity project not rebuilt. Simulation only.
+
 ## 2026-12-10 late (the concrete streets at the widths they have) · Claude with Jih · claude/fix-concrete-street-widths-ec87fc
 Did: from the ground-survey session: "give the concrete streets the widths they really have". 171st, 172nd and
 Woodmar were drawn from OSM's line at one 9.5 m default (the median of the asphalt streets, one of them Ontario's
@@ -174,6 +214,31 @@ Union is under a canopy beside a ramp (its two moves left out); the south street
 the tool fits it as one 160 m walk and finds no straight line, so it is not moved.
 Evidence: `docs/reports/2026-12-10-campus-walk-lines/`. Walk line check all pass; `tools/unity_look/build_all.py`
 into a scratch folder: every layer check passes (truth 26/26, ground 14/14). Unity project not rebuilt. Simulation only.
+
+## 2026-12-10 (no route through building doors) · Claude with Jih · fix/door-links-indoor
+Did: follows the Street View walk of 9 Dec (pw-05): the walk to Gene Stratton Porter Hall's glass link door ran
+on through the one-storey link, 3.5 m inside the outline and never 1.7 m from a wall, and stayed open to the
+planner (the 9 Dec rule needs 3 m more than 1.5 m inside).
+(1) `tools/gen_campus.py`: a link is also indoor when its line goes in through one wall of a solid building and
+out through another, with the outline more than 1.5 m beyond the line on both sides (`through_walls()`). That
+catches the Gene Stratton Porter link (8.5 m on its smaller side) and none of the wall clips (0.26 m at most).
+(2) `worlds_src/pnw_hammond_extra.yaml`, new `indoor_links`: links closed by hand with a source, for walks through
+a building that OpenStreetMap splits at a node inside it. One case: the Classroom Office-Anderson link, a
+corridor with a glass door on each face (Street View Jul 2011, `entrances_2026-12-09.yaml`, `northwest.yaml`);
+both walks to its doors closed. Geometry cannot tell it from Powers' corridor end, where the walks meet 1.5 m
+inside an outline that the aerial shows about 3 m too long; that junction stays open.
+(3) Every indoor link now says why (`indoor_why`). 9 links, 412.6 m: new are 613/614, 805 to 808. For Andre: no
+id changed, no line moved (945 features, same geometry). `closed_edges` in the report.
+Evidence: `docs/reports/2026-12-10-door-links/` (picture of the three places, walk-lines check, indoor list).
+`tests/campus_walk_lines_check.py --share` all pass, committed graph is the built one; line inside buildings on
+unmarked links 20.5 m -> 13.5 m; `tools/campus_surface.py indoor` lists 613/614; the SULB to Calumet Hall route
+file is byte for byte the same. Nodes inside a building that a route could pass through: 2 -> 1 (Powers).
+Limits: the Unity ground painter (`tools/unity_look/ground.py`) lines up walk panels only along open links, so
+on the three newly closed links (about 103 m, nearly all outdoors) the walks would get the plaza pattern; not
+rebuilt (no shapely here). A closed link is closed whole, including its outdoor walk up to the door. Not run:
+Gazebo tests (frozen, D-018; nothing moved). Nothing measured on site.
+Next: someone on site at Powers' corridor end (do the walks meet in front of it?); the Unity ground painter to
+line up panels on the outdoor part of indoor links.
 
 ## 2026-12-09 (Street View walk over the walkway lines the photo cannot settle) · Claude with Jih · fix/east-walk-lines
 Did: Jih: "keep going around pnw using the walking through google maps to fix the paths". Picked the lines from

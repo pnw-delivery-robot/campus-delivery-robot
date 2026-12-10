@@ -446,6 +446,75 @@ def indoor_metres(pts, footprints, open_areas, step=0.25) -> float:
     return total
 
 
+def _seg_dist(p, a, b) -> float:
+    L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 or 1e-12
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L2))
+    return math.hypot(p[0] - a[0] - t * (b[0] - a[0]), p[1] - a[1] - t * (b[1] - a[1]))
+
+
+# A link is also indoor when its line goes in through one wall of a solid building and out through another,
+# however little of it is well inside. Found 9 Dec (Street View pw-05): the walk to Gene Stratton Porter Hall's
+# glass link door runs on through the one-storey link between the two wings, 3.5 m inside the outline and never
+# more than 1.7 m from a wall, so the rule above missed it. What tells a walk through a building from one that
+# clips a corner or runs just inside a wall (an outline or a line a little off) is the building on both sides
+# of the stretch: through a building, the outline reaches far beyond the line on either side (8.5 m at Gene
+# Stratton Porter); clipping it does not, on one side (0.26 m at most, on 10 Dec). The bar is INDOOR_FROM_WALL_M.
+# Not decided by geometry: a crossing that OpenStreetMap splits at a node inside a building (two walks meeting
+# the indoor way at a door on each side of a corridor). Its two links each only end inside, exactly like walks
+# that meet a path in front of a door where the outline is a little long (Powers' corridor end, 10 Dec). Those
+# are listed by hand, with their source, as `indoor_links` in worlds_src/pnw_hammond_extra.yaml.
+def through_walls(pts, buildings, open_areas, step=0.25) -> list:
+    """Names of the solid buildings a polyline enters through one wall and leaves through another, with the
+    outline more than INDOOR_FROM_WALL_M beyond the stretch inside on both sides."""
+    s = []
+    for p, q in zip(pts[:-1], pts[1:]):
+        n = max(1, int(round(seg_len(p, q) / step)))
+        s += [(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n) for k in range(n)]
+    s.append((pts[-1][0], pts[-1][1]))
+    out = []
+    for b in buildings:
+        f = cb.ring(b["pts"])
+        edges = list(zip(f, f[1:] + f[:1]))
+        ins = [inside(x, y, b["pts"]) and not any(cb.inside(x, y, o) for o in open_areas) for x, y in s]
+        k = 0
+        while k < len(s):
+            if not ins[k]:
+                k += 1
+                continue
+            j = k
+            while j + 1 < len(s) and ins[j + 1]:
+                j += 1
+            if k > 0 and j < len(s) - 1:                  # outside at both ends of the stretch
+                ent = ((s[k - 1][0] + s[k][0]) / 2, (s[k - 1][1] + s[k][1]) / 2)
+                ext = ((s[j][0] + s[j + 1][0]) / 2, (s[j][1] + s[j + 1][1]) / 2)
+                ea = min(range(len(f)), key=lambda i: _seg_dist(ent, *edges[i]))
+                ec = min(range(len(f)), key=lambda i: _seg_dist(ext, *edges[i]))
+                # in and out through the outline (not along an open area's edge), and not the same wall twice
+                walls = _seg_dist(ent, *edges[ea]) <= step and _seg_dist(ext, *edges[ec]) <= step
+                if walls and ea != ec:
+                    line = s[k - 1:j + 2]
+                    reach = lambda v: min(_seg_dist(v, a, c) for a, c in zip(line[:-1], line[1:]))  # noqa: E731
+                    side1 = [f[(ea + 1 + i) % len(f)] for i in range((ec - ea) % len(f))]   # entry to exit
+                    side2 = [f[(ec + 1 + i) % len(f)] for i in range((ea - ec) % len(f))]   # exit back to entry
+                    if min(max(map(reach, side1)), max(map(reach, side2))) > INDOOR_FROM_WALL_M:
+                        out.append(b.get("name") or "a building")
+            k = j + 1
+    return out
+
+
+def listed_indoor(entries, edges) -> dict:
+    """`indoor_links` of worlds_src/pnw_hammond_extra.yaml: {edge index: entry}. Each `at` must lie within 1 m of
+    exactly one link's line, so a moved line or a stale entry stops the build instead of closing the wrong link."""
+    out = {}
+    for e in entries or []:
+        near = [i for i, (_, _, pts, _) in enumerate(edges)
+                if min(_seg_dist(e["at"], a, c) for a, c in zip(pts[:-1], pts[1:])) <= 1.0]
+        if len(near) != 1:
+            raise SystemExit(f"indoor_links: {e['at']} ({e.get('name')}) is within 1 m of {len(near)} links, not one")
+        out[near[0]] = e
+    return out
+
+
 def dijkstra(adj, s, t):
     dist, prev, pq = {s: 0.0}, {}, [(0.0, s)]
     while pq:
@@ -557,12 +626,23 @@ def main() -> None:
     # Links that run through a building the cart cannot enter. OpenStreetMap maps PNW's indoor ways (Peregrine
     # Path north of the Student Union) as footways through the buildings. Jih, 9 Dec 2026: the cart never goes
     # indoors. Such a link keeps its id and gets `indoor: true`; no route is planned over it.
+    # Also closed: a link that goes in through one wall and out through another (through_walls()), and the links
+    # listed in pnw_hammond_extra.yaml `indoor_links`. `indoor_why` says which.
     open_areas = [o["pts"] for d in details["buildings"].values()
                   for o in (d.get("open_ground_floor") or []) + (d.get("courtyards") or [])]
-    for _, _, pts, meta in edges:
+    listed = listed_indoor(extra.get("indoor_links"), edges)
+    for i, (_, _, pts, meta) in enumerate(edges):
         m = indoor_metres(pts, [b["pts"] for b in buildings], open_areas)
+        through = through_walls(pts, buildings, open_areas)
         if m >= INDOOR_AT_LEAST_M:
-            meta["indoor"], meta["indoor_m"] = True, round(m, 1)
+            why = "well inside a building"
+        elif through:
+            why = "through " + ", ".join(sorted(set(through)))
+        elif i in listed:
+            why = "listed: " + listed[i]["name"]
+        else:
+            continue
+        meta["indoor"], meta["indoor_m"], meta["indoor_why"] = True, round(m, 1), why
     gnodes = sorted({e[0] for e in edges} | {e[1] for e in edges})
     nid = {n: i for i, n in enumerate(gnodes)}
 

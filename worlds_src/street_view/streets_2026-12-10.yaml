@@ -25,3 +25,12 @@ views:
     model: "after: 9.3 m, middle 0.9 m south of OpenStreetMap's line (lidar curb step west of Woodmar, photo here)"
     verdict: agrees
     notes: "The gravel strip is as light and grey as concrete on the 50 cm aerial: the photo's saturation edge on the north side lies on the gravel's outer edge, not on the street's."
+  # added later on 10 Dec 2026, for the gap in 170th Street (docs/reports/2026-12-10-170th-street-gap/)
+  - id: sw-03
+    at: [256.9, 245.4]
+    heading_deg: [90, 270]
+    imagery: May 2024
+    what: "170th Street where the model had lawn (x 250 to 272): one narrow two-way street of pale, coarse paving, worn, no joints seen (concrete or chip seal, cannot tell); no raised curb on either side: lawns and a driveway meet it flush. The same paving runs west to a stop sign at the cross street and on east past x = 300"
+    model: "before: road level x 236 to 254 (4 m, the 2018 asphalt strip), lawn x 254 to 272, road level from x 272 (OpenStreetMap at the 9.5 m default); after: 6 m from x = 250 to 274, read off the 2023 aerial"
+    verdict: agrees
+    notes: "The model puts a 15 cm curb at every car-surface edge; this street has none. Off the campus, not on any route."

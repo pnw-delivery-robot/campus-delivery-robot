@@ -1,0 +1,180 @@
+{
+ "closed_edges": [
+  333,
+  334,
+  337,
+  338,
+  339,
+  340,
+  341,
+  342,
+  343,
+  344,
+  345,
+  346,
+  613,
+  614,
+  805,
+  806,
+  807,
+  808
+ ],
+ "links": 9,
+ "length_m": 412.6,
+ "well_inside_m": 235.6,
+ "list": [
+  {
+   "edges": [
+    333,
+    334
+   ],
+   "name": "Peregrine Path",
+   "length_m": 85.41,
+   "well_inside_m": 33.3,
+   "from": [
+    -79.2,
+    78.1
+   ],
+   "to": [
+    -73.3,
+    158
+   ]
+  },
+  {
+   "edges": [
+    337,
+    338
+   ],
+   "name": "Peregrine Path",
+   "length_m": 7.5,
+   "well_inside_m": 7.5,
+   "from": [
+    -72.8,
+    180.6
+   ],
+   "to": [
+    -72.8,
+    188.1
+   ]
+  },
+  {
+   "edges": [
+    339,
+    340
+   ],
+   "name": "Peregrine Path",
+   "length_m": 63.6,
+   "well_inside_m": 57.6,
+   "from": [
+    -72.8,
+    188.1
+   ],
+   "to": [
+    -81.6,
+    242.7
+   ]
+  },
+  {
+   "edges": [
+    341,
+    342
+   ],
+   "name": "Peregrine Path",
+   "length_m": 3.1,
+   "well_inside_m": 3.1,
+   "from": [
+    -81.6,
+    242.7
+   ],
+   "to": [
+    -84.7,
+    242.7
+   ]
+  },
+  {
+   "edges": [
+    343,
+    344
+   ],
+   "name": "Peregrine Path",
+   "length_m": 112.21,
+   "well_inside_m": 98.0,
+   "from": [
+    -84.7,
+    242.7
+   ],
+   "to": [
+    -118.5,
+    322.2
+   ]
+  },
+  {
+   "edges": [
+    345,
+    346
+   ],
+   "name": "Peregrine Path",
+   "length_m": 37.6,
+   "well_inside_m": 34.6,
+   "from": [
+    -118.5,
+    322.2
+   ],
+   "to": [
+    -118.8,
+    359.8
+   ]
+  },
+  {
+   "edges": [
+    613,
+    614
+   ],
+   "name": null,
+   "length_m": 28.77,
+   "well_inside_m": 0.5,
+   "from": [
+    120.3,
+    81.7
+   ],
+   "to": [
+    120.3,
+    110.3
+   ]
+  },
+  {
+   "edges": [
+    805,
+    806
+   ],
+   "name": null,
+   "length_m": 45.77,
+   "well_inside_m": 0.3,
+   "from": [
+    -118.5,
+    322.2
+   ],
+   "to": [
+    -163.4,
+    318.2
+   ]
+  },
+  {
+   "edges": [
+    807,
+    808
+   ],
+   "name": null,
+   "length_m": 28.64,
+   "well_inside_m": 0.7,
+   "from": [
+    -118.5,
+    322.2
+   ],
+   "to": [
+    -90.6,
+    326.2
+   ]
+  }
+ ]
+}

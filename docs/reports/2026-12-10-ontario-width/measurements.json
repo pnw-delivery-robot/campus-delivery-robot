@@ -1,0 +1,1811 @@
+{
+ "simulation_only": true,
+ "what": "Ontario Avenue between 173rd and 171st Street: curb positions every 5 m from the 2018 lidar curb step (tools/campus_street_width.py), and where the built model's curbs stand before and after this change (levels.npz 'raised' crossing one half, the line the meshes are cut on)",
+ "sources": {
+  "lidar": "USGS 3DEP IN_Statewide_Opt2_B1_2017 (Lake County 2018), class 2 ground points",
+  "photo": "IndianaMap 2023 aerial, 50 cm export, CC0",
+  "osm": "OpenStreetMap contributors, ODbL 1.0"
+ },
+ "summary": {
+  "stretches": 68,
+  "brightness": {
+   "n": 60,
+   "width_m": 7.93,
+   "width_quartiles_m": [
+    6.98,
+    8.82
+   ],
+   "middle_m": 0.46,
+   "middle_quartiles_m": [
+    -0.05,
+    0.82
+   ]
+  },
+  "saturation": {
+   "n": 62,
+   "width_m": 9.48,
+   "width_quartiles_m": [
+    8.41,
+    9.95
+   ],
+   "middle_m": 0.28,
+   "middle_quartiles_m": [
+    -0.01,
+    0.59
+   ]
+  },
+  "lidar_step": {
+   "n": 55,
+   "width_m": 9.29,
+   "width_quartiles_m": [
+    9.2,
+    9.46
+   ],
+   "middle_m": 0.53,
+   "middle_quartiles_m": [
+    0.44,
+    0.6
+   ]
+  }
+ },
+ "fit": {
+  "rule": "Theil-Sen line through the lidar middles, median lidar width either side",
+  "middle_x": "128.539 - 0.003162 * y",
+  "width_m": 9.29,
+  "patch_pts": [
+   [
+    125.0,
+    -349.5
+   ],
+   [
+    134.3,
+    -349.5
+   ],
+   [
+    133.1,
+    35.5
+   ],
+   [
+    123.8,
+    35.5
+   ]
+  ],
+  "steps_within_0.3_m_of_the_patch_edge": {
+   "west": 0.91,
+   "east": 0.85
+  },
+  "steps_within_0.3_m_of_a_rectangle_x_124.4_to_133.7": {
+   "west": 0.42,
+   "east": 0.31
+  }
+ },
+ "built": {
+  "before": {
+   "width_m_median": 7.11,
+   "west_minus_lidar_m": 0.73,
+   "east_minus_lidar_m": -1.24
+  },
+  "after": {
+   "width_m_median": 9.39,
+   "west_minus_lidar_m": 0.02,
+   "east_minus_lidar_m": 0.08,
+   "within_0.3_m": {
+    "west": 0.89,
+    "east": 0.85
+   }
+  },
+  "raised_to_road_level_m2": 832.5,
+  "road_level_to_raised_m2": 0.0
+ },
+ "trees_dropped": [
+  {
+   "x": 124.5,
+   "y": -40.5,
+   "h": 10.2
+  },
+  {
+   "x": 132.5,
+   "y": -54.5,
+   "h": 13.7
+  },
+  {
+   "x": 124.5,
+   "y": -276.5,
+   "h": 14.2
+  },
+  {
+   "x": 124.5,
+   "y": -287.5,
+   "h": 14.5
+  }
+ ],
+ "stretches": [
+  {
+   "osm_line_at": [
+    127.9,
+    25.7
+   ],
+   "lidar_curbs_x": [
+    123.66,
+    133.04
+   ],
+   "photo_brightness": {
+    "width_m": 8.85,
+    "middle_m": -0.58
+   },
+   "photo_saturation": {
+    "width_m": 9.94,
+    "middle_m": -0.02
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    123.75,
+    133.11
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.0,
+    20.7
+   ],
+   "lidar_curbs_x": [
+    123.79,
+    133.09
+   ],
+   "photo_brightness": {
+    "width_m": 9.36,
+    "middle_m": -0.27
+   },
+   "photo_saturation": {
+    "width_m": 9.72,
+    "middle_m": -0.06
+   },
+   "model_curbs_x_before": [
+    124.63,
+    133.85
+   ],
+   "model_curbs_x_after": [
+    123.75,
+    133.86
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.0,
+    15.7
+   ],
+   "lidar_curbs_x": [
+    123.82,
+    133.25
+   ],
+   "photo_brightness": {
+    "width_m": 8.96,
+    "middle_m": 0.13
+   },
+   "photo_saturation": {
+    "width_m": 9.15,
+    "middle_m": 0.15
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    123.86,
+    133.22
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.0,
+    10.7
+   ],
+   "lidar_curbs_x": [
+    123.72,
+    133.35
+   ],
+   "photo_brightness": {
+    "width_m": 8.22,
+    "middle_m": 0.59
+   },
+   "photo_saturation": {
+    "width_m": 9.65,
+    "middle_m": 0.81
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    123.89,
+    133.25
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.0,
+    5.7
+   ],
+   "lidar_curbs_x": [
+    123.73,
+    133.35
+   ],
+   "photo_brightness": {
+    "width_m": 8.99,
+    "middle_m": 0.21
+   },
+   "photo_saturation": {
+    "width_m": 9.92,
+    "middle_m": 0.81
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    123.89,
+    133.25
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.0,
+    0.7
+   ],
+   "lidar_curbs_x": [
+    123.42,
+    133.34
+   ],
+   "photo_brightness": null,
+   "photo_saturation": {
+    "width_m": 10.16,
+    "middle_m": -0.16
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    123.89,
+    133.25
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.0,
+    -4.3
+   ],
+   "lidar_curbs_x": [
+    123.65,
+    132.72
+   ],
+   "photo_brightness": {
+    "width_m": 8.76,
+    "middle_m": -0.04
+   },
+   "photo_saturation": {
+    "width_m": 9.47,
+    "middle_m": 0.08
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    123.89,
+    133.25
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.0,
+    -9.3
+   ],
+   "lidar_curbs_x": [
+    123.87,
+    133.14
+   ],
+   "photo_brightness": {
+    "width_m": 8.6,
+    "middle_m": -0.07
+   },
+   "photo_saturation": {
+    "width_m": 7.31,
+    "middle_m": 0.63
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    123.89,
+    133.25
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.0,
+    -14.3
+   ],
+   "lidar_curbs_x": [
+    123.86,
+    133.36
+   ],
+   "photo_brightness": {
+    "width_m": 7.95,
+    "middle_m": 0.44
+   },
+   "photo_saturation": {
+    "width_m": 6.82,
+    "middle_m": 1.0
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    123.89,
+    133.25
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.1,
+    -19.3
+   ],
+   "lidar_curbs_x": [
+    124.0,
+    133.28
+   ],
+   "photo_brightness": {
+    "width_m": 7.85,
+    "middle_m": 0.6
+   },
+   "photo_saturation": {
+    "width_m": 8.14,
+    "middle_m": 0.44
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    123.89,
+    133.25
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.1,
+    -24.3
+   ],
+   "lidar_curbs_x": [
+    124.01,
+    133.31
+   ],
+   "photo_brightness": {
+    "width_m": 7.45,
+    "middle_m": 0.81
+   },
+   "photo_saturation": {
+    "width_m": 8.35,
+    "middle_m": 0.48
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.0,
+    133.39
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.1,
+    -29.3
+   ],
+   "lidar_curbs_x": null,
+   "photo_brightness": null,
+   "photo_saturation": {
+    "width_m": 7.95,
+    "middle_m": 0.17
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.0,
+    133.39
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.1,
+    -34.3
+   ],
+   "lidar_curbs_x": [
+    123.99,
+    133.35
+   ],
+   "photo_brightness": null,
+   "photo_saturation": {
+    "width_m": 7.71,
+    "middle_m": 0.17
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.0,
+    133.39
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.1,
+    -39.3
+   ],
+   "lidar_curbs_x": [
+    123.95,
+    133.25
+   ],
+   "photo_brightness": null,
+   "photo_saturation": {
+    "width_m": 10.18,
+    "middle_m": -0.02
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.0,
+    133.39
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.1,
+    -44.3
+   ],
+   "lidar_curbs_x": [
+    123.78,
+    133.34
+   ],
+   "photo_brightness": {
+    "width_m": 6.2,
+    "middle_m": 1.14
+   },
+   "photo_saturation": {
+    "width_m": 10.44,
+    "middle_m": -0.11
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.0,
+    133.39
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.1,
+    -49.3
+   ],
+   "lidar_curbs_x": [
+    123.95,
+    133.25
+   ],
+   "photo_brightness": {
+    "width_m": 6.38,
+    "middle_m": 1.3
+   },
+   "photo_saturation": {
+    "width_m": 9.63,
+    "middle_m": -0.31
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.0,
+    133.39
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.1,
+    -54.3
+   ],
+   "lidar_curbs_x": [
+    124.05,
+    133.21
+   ],
+   "photo_brightness": {
+    "width_m": 6.98,
+    "middle_m": -0.43
+   },
+   "photo_saturation": {
+    "width_m": 9.49,
+    "middle_m": -0.5
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.0,
+    133.39
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.2,
+    -59.3
+   ],
+   "lidar_curbs_x": [
+    124.27,
+    133.35
+   ],
+   "photo_brightness": {
+    "width_m": 7.78,
+    "middle_m": -0.37
+   },
+   "photo_saturation": {
+    "width_m": 9.19,
+    "middle_m": -0.11
+   },
+   "model_curbs_x_before": [
+    125.0,
+    133.0
+   ],
+   "model_curbs_x_after": [
+    124.0,
+    133.39
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.2,
+    -64.3
+   ],
+   "lidar_curbs_x": [
+    124.29,
+    133.42
+   ],
+   "photo_brightness": {
+    "width_m": 5.73,
+    "middle_m": -0.15
+   },
+   "photo_saturation": {
+    "width_m": 6.93,
+    "middle_m": -0.41
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.97
+   ],
+   "model_curbs_x_after": [
+    124.11,
+    133.5
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.2,
+    -69.3
+   ],
+   "lidar_curbs_x": [
+    124.28,
+    133.34
+   ],
+   "photo_brightness": {
+    "width_m": 7.42,
+    "middle_m": 0.76
+   },
+   "photo_saturation": {
+    "width_m": 8.09,
+    "middle_m": 0.59
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.11,
+    133.5
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.2,
+    -74.3
+   ],
+   "lidar_curbs_x": [
+    124.24,
+    133.45
+   ],
+   "photo_brightness": {
+    "width_m": 8.42,
+    "middle_m": -0.03
+   },
+   "photo_saturation": {
+    "width_m": 9.06,
+    "middle_m": 0.06
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.11,
+    133.5
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.2,
+    -79.3
+   ],
+   "lidar_curbs_x": [
+    124.12,
+    133.35
+   ],
+   "photo_brightness": {
+    "width_m": 9.34,
+    "middle_m": 0.45
+   },
+   "photo_saturation": {
+    "width_m": 9.95,
+    "middle_m": 0.07
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.98
+   ],
+   "model_curbs_x_after": [
+    124.11,
+    133.5
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.2,
+    -84.3
+   ],
+   "lidar_curbs_x": [
+    124.01,
+    133.35
+   ],
+   "photo_brightness": null,
+   "photo_saturation": {
+    "width_m": 10.45,
+    "middle_m": -0.01
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.11,
+    133.5
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.2,
+    -89.3
+   ],
+   "lidar_curbs_x": [
+    124.05,
+    133.34
+   ],
+   "photo_brightness": {
+    "width_m": 9.21,
+    "middle_m": 0.39
+   },
+   "photo_saturation": {
+    "width_m": 9.93,
+    "middle_m": 0.42
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.11,
+    133.5
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.2,
+    -94.3
+   ],
+   "lidar_curbs_x": [
+    124.34,
+    133.29
+   ],
+   "photo_brightness": {
+    "width_m": 8.55,
+    "middle_m": 0.43
+   },
+   "photo_saturation": {
+    "width_m": 10.11,
+    "middle_m": 0.74
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.11,
+    133.5
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.3,
+    -99.3
+   ],
+   "lidar_curbs_x": [
+    124.2,
+    133.63
+   ],
+   "photo_brightness": {
+    "width_m": 9.79,
+    "middle_m": 0.62
+   },
+   "photo_saturation": {
+    "width_m": 10.78,
+    "middle_m": 0.38
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.17,
+    133.54
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.3,
+    -104.3
+   ],
+   "lidar_curbs_x": [
+    124.13,
+    133.66
+   ],
+   "photo_brightness": {
+    "width_m": 8.47,
+    "middle_m": 2.26
+   },
+   "photo_saturation": {
+    "width_m": 9.94,
+    "middle_m": 0.72
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.25,
+    133.61
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.3,
+    -109.3
+   ],
+   "lidar_curbs_x": [
+    124.34,
+    133.46
+   ],
+   "photo_brightness": {
+    "width_m": 9.07,
+    "middle_m": 0.29
+   },
+   "photo_saturation": {
+    "width_m": 9.95,
+    "middle_m": 0.28
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.25,
+    133.61
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.3,
+    -114.3
+   ],
+   "lidar_curbs_x": [
+    124.3,
+    133.63
+   ],
+   "photo_brightness": {
+    "width_m": 8.64,
+    "middle_m": 0.86
+   },
+   "photo_saturation": {
+    "width_m": 10.11,
+    "middle_m": 0.27
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.25,
+    133.61
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.3,
+    -119.3
+   ],
+   "lidar_curbs_x": [
+    124.55,
+    133.68
+   ],
+   "photo_brightness": null,
+   "photo_saturation": {
+    "width_m": 9.82,
+    "middle_m": 0.28
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.25,
+    133.61
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.3,
+    -124.3
+   ],
+   "lidar_curbs_x": [
+    124.3,
+    133.57
+   ],
+   "photo_brightness": {
+    "width_m": 7.59,
+    "middle_m": 1.4
+   },
+   "photo_saturation": {
+    "width_m": 7.71,
+    "middle_m": 0.7
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.25,
+    133.61
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.3,
+    -129.3
+   ],
+   "lidar_curbs_x": [
+    124.14,
+    133.45
+   ],
+   "photo_brightness": {
+    "width_m": 6.98,
+    "middle_m": 1.36
+   },
+   "photo_saturation": {
+    "width_m": 7.1,
+    "middle_m": 1.13
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.25,
+    133.61
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.3,
+    -134.3
+   ],
+   "lidar_curbs_x": [
+    124.23,
+    133.46
+   ],
+   "photo_brightness": {
+    "width_m": 6.48,
+    "middle_m": 1.47
+   },
+   "photo_saturation": {
+    "width_m": 7.84,
+    "middle_m": 1.02
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.25,
+    133.61
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.4,
+    -139.3
+   ],
+   "lidar_curbs_x": [
+    124.34,
+    133.57
+   ],
+   "photo_brightness": {
+    "width_m": 6.76,
+    "middle_m": 1.96
+   },
+   "photo_saturation": null,
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.39,
+    133.75
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.5,
+    -175.9
+   ],
+   "lidar_curbs_x": [
+    124.61,
+    133.82
+   ],
+   "photo_brightness": {
+    "width_m": 8.33,
+    "middle_m": 0.48
+   },
+   "photo_saturation": {
+    "width_m": 9.44,
+    "middle_m": -0.11
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.14
+   ],
+   "model_curbs_x_after": [
+    124.41,
+    133.77
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.5,
+    -180.9
+   ],
+   "lidar_curbs_x": [
+    124.41,
+    133.6
+   ],
+   "photo_brightness": {
+    "width_m": 8.94,
+    "middle_m": 0.83
+   },
+   "photo_saturation": {
+    "width_m": 8.5,
+    "middle_m": 0.58
+   },
+   "model_curbs_x_before": [
+    125.0,
+    133.0
+   ],
+   "model_curbs_x_after": [
+    124.5,
+    133.89
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.5,
+    -185.9
+   ],
+   "lidar_curbs_x": [
+    124.33,
+    133.6
+   ],
+   "photo_brightness": {
+    "width_m": 8.28,
+    "middle_m": 0.47
+   },
+   "photo_saturation": {
+    "width_m": 8.24,
+    "middle_m": 0.53
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.5,
+    133.89
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.6,
+    -190.9
+   ],
+   "lidar_curbs_x": [
+    124.45,
+    133.87
+   ],
+   "photo_brightness": {
+    "width_m": 9.04,
+    "middle_m": 0.44
+   },
+   "photo_saturation": {
+    "width_m": 8.47,
+    "middle_m": 0.76
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.5,
+    133.89
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.6,
+    -195.9
+   ],
+   "lidar_curbs_x": [
+    123.85,
+    133.97
+   ],
+   "photo_brightness": {
+    "width_m": 11.2,
+    "middle_m": -0.55
+   },
+   "photo_saturation": {
+    "width_m": 8.63,
+    "middle_m": 0.79
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.5,
+    133.89
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.6,
+    -200.9
+   ],
+   "lidar_curbs_x": [
+    124.1,
+    134.27
+   ],
+   "photo_brightness": {
+    "width_m": 9.74,
+    "middle_m": -0.57
+   },
+   "photo_saturation": null,
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.5,
+    133.89
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.6,
+    -205.9
+   ],
+   "lidar_curbs_x": [
+    124.45,
+    134.35
+   ],
+   "photo_brightness": {
+    "width_m": 7.09,
+    "middle_m": 0.05
+   },
+   "photo_saturation": null,
+   "model_curbs_x_before": [
+    125.0,
+    132.87
+   ],
+   "model_curbs_x_after": [
+    124.5,
+    133.89
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.6,
+    -210.9
+   ],
+   "lidar_curbs_x": null,
+   "photo_brightness": {
+    "width_m": 7.5,
+    "middle_m": 0.49
+   },
+   "photo_saturation": {
+    "width_m": 8.2,
+    "middle_m": 0.32
+   },
+   "model_curbs_x_before": [
+    125.0,
+    133.0
+   ],
+   "model_curbs_x_after": [
+    124.5,
+    133.89
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.7,
+    -215.9
+   ],
+   "lidar_curbs_x": [
+    124.8,
+    133.38
+   ],
+   "photo_brightness": {
+    "width_m": 7.57,
+    "middle_m": 0.54
+   },
+   "photo_saturation": {
+    "width_m": 8.26,
+    "middle_m": 0.68
+   },
+   "model_curbs_x_before": [
+    125.0,
+    133.86
+   ],
+   "model_curbs_x_after": [
+    124.61,
+    134.0
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.7,
+    -220.9
+   ],
+   "lidar_curbs_x": null,
+   "photo_brightness": {
+    "width_m": 8.75,
+    "middle_m": -0.44
+   },
+   "photo_saturation": {
+    "width_m": 10.06,
+    "middle_m": -0.48
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.61,
+    134.0
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.7,
+    -225.9
+   ],
+   "lidar_curbs_x": [
+    124.86,
+    133.13
+   ],
+   "photo_brightness": {
+    "width_m": 5.9,
+    "middle_m": 0.97
+   },
+   "photo_saturation": {
+    "width_m": 9.6,
+    "middle_m": -0.4
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.61,
+    134.0
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.7,
+    -230.9
+   ],
+   "lidar_curbs_x": [
+    124.79,
+    133.57
+   ],
+   "photo_brightness": {
+    "width_m": 9.57,
+    "middle_m": 0.73
+   },
+   "photo_saturation": {
+    "width_m": 9.78,
+    "middle_m": 0.32
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.61,
+    134.0
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.8,
+    -235.9
+   ],
+   "lidar_curbs_x": null,
+   "photo_brightness": {
+    "width_m": 6.43,
+    "middle_m": 1.18
+   },
+   "photo_saturation": {
+    "width_m": 9.72,
+    "middle_m": 0.25
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.61,
+    134.0
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.8,
+    -240.9
+   ],
+   "lidar_curbs_x": null,
+   "photo_brightness": {
+    "width_m": 6.62,
+    "middle_m": 0.94
+   },
+   "photo_saturation": {
+    "width_m": 9.32,
+    "middle_m": 0.66
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.61,
+    134.0
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.8,
+    -245.9
+   ],
+   "lidar_curbs_x": null,
+   "photo_brightness": {
+    "width_m": 8.81,
+    "middle_m": 0.04
+   },
+   "photo_saturation": {
+    "width_m": 9.38,
+    "middle_m": 0.38
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.61,
+    134.0
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.8,
+    -250.9
+   ],
+   "lidar_curbs_x": null,
+   "photo_brightness": {
+    "width_m": 7.89,
+    "middle_m": -0.46
+   },
+   "photo_saturation": {
+    "width_m": 9.33,
+    "middle_m": 0.46
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.61,
+    134.0
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.8,
+    -255.9
+   ],
+   "lidar_curbs_x": null,
+   "photo_brightness": null,
+   "photo_saturation": {
+    "width_m": 7.54,
+    "middle_m": -0.0
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.75,
+    134.11
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.9,
+    -260.9
+   ],
+   "lidar_curbs_x": null,
+   "photo_brightness": {
+    "width_m": 8.26,
+    "middle_m": 0.67
+   },
+   "photo_saturation": {
+    "width_m": 10.16,
+    "middle_m": 0.12
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.86
+   ],
+   "model_curbs_x_after": [
+    124.75,
+    134.11
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.9,
+    -265.9
+   ],
+   "lidar_curbs_x": [
+    124.69,
+    134.35
+   ],
+   "photo_brightness": null,
+   "photo_saturation": {
+    "width_m": 8.7,
+    "middle_m": -0.22
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.75,
+    134.11
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.9,
+    -270.9
+   ],
+   "lidar_curbs_x": null,
+   "photo_brightness": {
+    "width_m": 7.48,
+    "middle_m": 1.11
+   },
+   "photo_saturation": {
+    "width_m": 9.59,
+    "middle_m": 0.31
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.75,
+    134.11
+   ]
+  },
+  {
+   "osm_line_at": [
+    128.9,
+    -275.9
+   ],
+   "lidar_curbs_x": [
+    124.89,
+    134.69
+   ],
+   "photo_brightness": {
+    "width_m": 8.12,
+    "middle_m": 0.75
+   },
+   "photo_saturation": {
+    "width_m": 9.21,
+    "middle_m": 0.22
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.86
+   ],
+   "model_curbs_x_after": [
+    124.75,
+    134.11
+   ]
+  },
+  {
+   "osm_line_at": [
+    129.0,
+    -280.9
+   ],
+   "lidar_curbs_x": null,
+   "photo_brightness": {
+    "width_m": 5.08,
+    "middle_m": 0.4
+   },
+   "photo_saturation": {
+    "width_m": 8.39,
+    "middle_m": -1.15
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.75,
+    134.11
+   ]
+  },
+  {
+   "osm_line_at": [
+    129.0,
+    -285.9
+   ],
+   "lidar_curbs_x": null,
+   "photo_brightness": {
+    "width_m": 8.78,
+    "middle_m": 0.87
+   },
+   "photo_saturation": {
+    "width_m": 10.38,
+    "middle_m": -0.28
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.75,
+    134.11
+   ]
+  },
+  {
+   "osm_line_at": [
+    129.0,
+    -290.9
+   ],
+   "lidar_curbs_x": null,
+   "photo_brightness": {
+    "width_m": 4.46,
+    "middle_m": 0.33
+   },
+   "photo_saturation": {
+    "width_m": 11.33,
+    "middle_m": -0.0
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.75,
+    134.11
+   ]
+  },
+  {
+   "osm_line_at": [
+    129.0,
+    -295.9
+   ],
+   "lidar_curbs_x": [
+    124.42,
+    134.22
+   ],
+   "photo_brightness": {
+    "width_m": 4.88,
+    "middle_m": -0.64
+   },
+   "photo_saturation": null,
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.89,
+    134.25
+   ]
+  },
+  {
+   "osm_line_at": [
+    129.0,
+    -300.9
+   ],
+   "lidar_curbs_x": [
+    124.13,
+    134.25
+   ],
+   "photo_brightness": {
+    "width_m": 5.53,
+    "middle_m": -1.35
+   },
+   "photo_saturation": null,
+   "model_curbs_x_before": [
+    125.0,
+    133.85
+   ],
+   "model_curbs_x_after": [
+    124.89,
+    134.25
+   ]
+  },
+  {
+   "osm_line_at": [
+    129.1,
+    -305.9
+   ],
+   "lidar_curbs_x": [
+    124.73,
+    134.21
+   ],
+   "photo_brightness": {
+    "width_m": 7.09,
+    "middle_m": 0.47
+   },
+   "photo_saturation": {
+    "width_m": 11.44,
+    "middle_m": 0.59
+   },
+   "model_curbs_x_before": [
+    125.0,
+    134.0
+   ],
+   "model_curbs_x_after": [
+    124.89,
+    134.25
+   ]
+  },
+  {
+   "osm_line_at": [
+    129.1,
+    -310.9
+   ],
+   "lidar_curbs_x": [
+    124.98,
+    134.09
+   ],
+   "photo_brightness": {
+    "width_m": 5.7,
+    "middle_m": -1.15
+   },
+   "photo_saturation": {
+    "width_m": 11.71,
+    "middle_m": 0.5
+   },
+   "model_curbs_x_before": [
+    124.0,
+    133.86
+   ],
+   "model_curbs_x_after": [
+    124.0,
+    134.25
+   ]
+  },
+  {
+   "osm_line_at": [
+    129.1,
+    -315.9
+   ],
+   "lidar_curbs_x": [
+    124.82,
+    134.1
+   ],
+   "photo_brightness": {
+    "width_m": 7.15,
+    "middle_m": -0.68
+   },
+   "photo_saturation": {
+    "width_m": 10.77,
+    "middle_m": 0.96
+   },
+   "model_curbs_x_before": [
+    125.0,
+    133.0
+   ],
+   "model_curbs_x_after": [
+    124.89,
+    134.25
+   ]
+  },
+  {
+   "osm_line_at": [
+    129.1,
+    -320.9
+   ],
+   "lidar_curbs_x": [
+    124.91,
+    134.06
+   ],
+   "photo_brightness": {
+    "width_m": 7.08,
+    "middle_m": 1.28
+   },
+   "photo_saturation": {
+    "width_m": 9.78,
+    "middle_m": 0.28
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.26
+   ],
+   "model_curbs_x_after": [
+    124.89,
+    134.25
+   ]
+  },
+  {
+   "osm_line_at": [
+    129.2,
+    -325.9
+   ],
+   "lidar_curbs_x": [
+    124.95,
+    134.29
+   ],
+   "photo_brightness": {
+    "width_m": 6.87,
+    "middle_m": -0.87
+   },
+   "photo_saturation": null,
+   "model_curbs_x_before": [
+    125.0,
+    132.86
+   ],
+   "model_curbs_x_after": [
+    124.89,
+    134.25
+   ]
+  },
+  {
+   "osm_line_at": [
+    129.2,
+    -330.9
+   ],
+   "lidar_curbs_x": [
+    124.99,
+    134.24
+   ],
+   "photo_brightness": {
+    "width_m": 7.9,
+    "middle_m": 0.44
+   },
+   "photo_saturation": {
+    "width_m": 9.7,
+    "middle_m": 0.28
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    124.98,
+    134.36
+   ]
+  },
+  {
+   "osm_line_at": [
+    129.2,
+    -335.9
+   ],
+   "lidar_curbs_x": [
+    125.06,
+    134.27
+   ],
+   "photo_brightness": {
+    "width_m": 9.81,
+    "middle_m": 0.57
+   },
+   "photo_saturation": {
+    "width_m": 9.41,
+    "middle_m": 0.4
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    125.0,
+    134.39
+   ]
+  },
+  {
+   "osm_line_at": [
+    129.2,
+    -340.9
+   ],
+   "lidar_curbs_x": [
+    124.95,
+    134.29
+   ],
+   "photo_brightness": {
+    "width_m": 9.96,
+    "middle_m": 0.54
+   },
+   "photo_saturation": {
+    "width_m": 9.23,
+    "middle_m": 0.42
+   },
+   "model_curbs_x_before": [
+    125.0,
+    132.11
+   ],
+   "model_curbs_x_after": [
+    125.0,
+    134.39
+   ]
+  }
+ ]
+}

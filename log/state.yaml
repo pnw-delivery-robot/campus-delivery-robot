@@ -20,7 +20,8 @@ deliverables:
   agent_skills: working
   robustness_dr: working   # simulation only
 known_issues:
-  - 20_m_of_walkway_line_clips_building_walls_or_ends_in_a_doorway_not_fixed   # tools/campus_surface.py lines; indoor links are marked and left out since 9 Dec
+  - 13_m_of_walkway_line_clips_building_walls_or_ends_in_a_doorway_not_fixed   # tools/campus_surface.py lines; indoor links are marked and left out since 9 Dec, links through a building's doors since 10 Dec
+  - walks_meeting_at_powers_corridor_end_1p5_m_inside_its_outline_left_open_not_checked_on_site   # node 55, docs/reports/2026-12-10-door-links/
   - grass_numbers_are_chosen_not_measured_rolling_resistance_0p2_plus_0p2_per_mps_lip_1p5_cm   # docs/reports/2026-12-09-grass/
   - ground_friction_has_no_effect_in_this_simulator_build_only_the_wheels_friction_counts   # DART 6.19.5, gz-physics 7.5.0
   - simulated_motors_have_a_flat_torque_cap_with_the_default_cap_the_cart_does_not_slow_on_grass   # BLOCKERS
@@ -29,13 +30,13 @@ known_issues:
   - calumet_hall_site_grass_patch_paints_grass_over_28_m_of_the_walk_under_trees   # the patch is estimated from the illustrated map; the walk is on the 2023 photo; nobody has checked it since Calumet Hall was built (docs/reports/2026-12-10-walk-lines-round-3/)
   - ragged_paving_edges_and_lawn_islands_on_campus_drawn_from_the_photo_outline_left_as_they_are   # 102 places 1,386 m2 off walks and kerbs (docs/reports/2026-12-10-campus-surfaces/); street sidewalks now site patches; 171st south and 170th unread under trees
   - concrete_streets_drawn_dark_like_asphalt   # widths measured since 10 Dec (docs/reports/2026-12-10-street-widths/): 171st 9.3, 172nd 5.5, Woodmar 9.2 m
-  - ontario_avenue_patch_7_m_wide_the_lidar_curb_step_says_about_9_3_m   # worlds_src/pnw_hammond_extra.yaml; docs/reports/2026-12-10-street-widths/
-  - streets_without_a_raised_curb_get_a_15_cm_curb_in_the_model   # 172nd Street, worlds_src/street_view/streets_2026-12-10.yaml sw-01
+  - streets_without_a_raised_curb_get_a_15_cm_curb_in_the_model   # 172nd and 170th Street, worlds_src/street_view/streets_2026-12-10.yaml sw-01, sw-03
+  - lidar_covered_margin_reaches_9_m_past_the_tiles_so_streets_leaving_them_have_10_m_gaps   # Wicker Avenue north edge, 173rd Street east edge, 1,290 m2 of OSM car parks; 170th filled 10 Dec (docs/reports/2026-12-10-170th-street-gap/)
+  - 170th_street_drawn_4_m_west_and_9_m_east_of_the_filled_stretch_about_6_m_real   # docs/reports/2026-12-10-170th-street-gap/
   - founders_plaza_curb_ramp_placed_about_2_m_into_woodmar_avenue   # generator carve where a walk ends on car surface (tools/campus_ground.py build)
   - model_puts_a_15_cm_curb_along_every_car_surface_172nd_street_seems_to_have_none   # worlds_src/street_view/ground_2026-12-10_campus.yaml gv-08
   - osm_building_outlines_about_1p55_m_west_0p3_m_north_of_the_2018_lidar_roofs_not_moved   # docs/reports/2026-12-10-building-offsets/; 7 of 14 OSM buildings measured; team question (issue #50, BLOCKERS); walk lines were 0.83 m west, 0.70 m north (docs/reports/2026-12-10-campus-walk-lines/)
   - campus_frame_mixes_wgs84_osm_and_nad83_photo_lidar_about_1p2_m_apart   # the walk lines' shift equals NAD83(2011) minus WGS 84 here; matters for GPS and RTK
-  - walk_to_gene_stratton_porter_halls_link_door_runs_on_through_the_link_not_marked_indoor   # worlds_src/street_view/paths_2026-12-09.yaml pw-05
   - real_drop_of_about_10_cm_at_the_main_walks_east_edge_south_of_y_-190_is_not_in_the_model   # 2018 lidar; the model's step is 2.2 m further east, at the car park's flush edge
   - lamp_post_beside_the_north_accessible_stalls_not_built_the_mark_at_the_south_stalls_unclear   # worlds_src/street_view/satellite_view_2026-12-09.yaml
   - curb_ramp_at_the_main_walks_south_end_not_modelled_bulge_and_ramp_in_the_drive_instead   # needs ramps with flared sides
