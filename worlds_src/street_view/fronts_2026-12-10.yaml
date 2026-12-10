@@ -1,0 +1,186 @@
+# What the fronts of the twelve buildings that still had a generic or estimated `facade:` look like, so that each
+# can be given the right KIND of front (10 Dec 2026). Four things per building: wall material, window pattern,
+# entrance kind, colour class. Our own words. No Google picture is saved, traced or used as a texture; the fronts
+# in the campus are baked by tools/blender/make_facades.py, and only the kind written here chooses one.
+# No length, height or count is read off a picture as a measurement; no person or number plate is described.
+# Camera positions are where the page's address said the camera stood (lat, lon), turned into campus metres
+# (x east, y north) with the formulas in the street-view-survey skill. Earlier notes on the same walls, by
+# other walks, are named under `agrees_with`: where they and this walk agree, the kind rests on both.
+group: fronts
+looked_on: 2026-12-10
+method_note: >-
+  Panoramas opened by coordinate in the Claude desktop app's built-in browser, one tab, not signed in, no
+  settings or cookies touched. Each stop: wait, a small throwaway screenshot, wait, the real look (field of view
+  80 to 90, once 35 to make out the window kind on Powers). Capture month read from the page each time. Two
+  kinds of imagery: the walking camera on the campus paths (Jul 2011, full leaf, older than the 2023 aerial)
+  and the street camera on Woodmar Ave and 173rd St (May and Jun 2024). Screenshots were looked at and deleted.
+  The 2023 IndianaMap aerial (50 cm, CC0) was looked at over every outline for the roof (flat or pitched,
+  light or dark) and for what stands where Calumet Hall now is.
+words: >-
+  wall material: brick (with the colour class), lap siding (horizontal boards), ribbed metal (vertical ribs),
+  concrete. Window pattern: punched = separate openings in a solid wall; ribbon = a horizontal band of windows;
+  none = blank wall. Entrance kind: what marks the main door seen (canopy, porch, arch, recess, vestibule,
+  plain door). Colour class: how the wall reads from the walk in daylight, not a measured colour.
+targets:
+  - id: fr-01
+    building: "Purdue Fitness & Recreation Center"
+    views:
+      - {lat: 41.5803814, lon: -87.4746339, camera_campus_m: [-44.9, -438.0], heading_deg: 90, captured: "2024-05", from: "Woodmar Ave sidewalk, west side, street camera"}
+    wall_material: "brick at the ground floor; above it a deep sloping band of standing-seam metal; the tall hall behind is brick in its lower part and ribbed metal in its upper part"
+    window_pattern: "few: small dark punched windows in the brick, none in the metal"
+    entrance_kind: "recess under the metal overhang, framed by two brick piers, with a group of glass doors; a name board on the fascia"
+    colour_class: "red-brown brick, dark grey-green metal"
+    roof_2023_aerial: "flat, grey; the hall's roof lighter"
+    agrees_with: ["pass2_buildings.yaml (2024-05, 2011-07)", "facades_2026-12-10.yaml west and north"]
+    facade_set: brick_red_metal
+    confidence: high
+  - id: fr-02
+    building: "Peregrine Hall"
+    views:
+      - {lat: 41.580685, lon: -87.472432, camera_campus_m: [138.4, -404.5], heading_deg: 170, captured: "2011-07", from: "walk along the north wall, walking camera"}
+      - {lat: 41.580685, lon: -87.472432, camera_campus_m: [138.4, -404.5], heading_deg: 110, captured: "2011-07", from: "same place, looking east along the wall"}
+    wall_material: "brick on the lowest storey and on some bays higher up; lap siding on the upper storeys of the other bays"
+    window_pattern: "punched, tall, one or two per bay on each storey, white frames"
+    entrance_kind: "a tall round brick arch in stepped courses over a recessed porch; glass doors with white frames and a round-topped fanlight over them"
+    colour_class: "red-brown brick, tan siding, white trim"
+    roof_2023_aerial: "pitched, grey-green, a hip over each bay"
+    agrees_with: ["peregrine_path.yaml", "facades_2026-12-10.yaml north"]
+    facade_set: siding_tan
+    not_drawn: "the bays coming forward and back, the pitched roofs (the model has a flat block)"
+    confidence: high
+  - id: fr-03
+    building: "Griffin Hall"
+    views:
+      - {lat: 41.581129, lon: -87.4694004, camera_campus_m: [390.8, -355.4], heading_deg: 215, captured: "2024-05", from: "173rd St, street camera, the east end across a lawn"}
+    wall_material: "lap siding above a brick lowest storey"
+    window_pattern: "punched, tall, in stacked columns, white frames"
+    entrance_kind: "one-storey porch with a hipped metal roof on brick piers"
+    colour_class: "pale tan siding, red-brown brick, white trim, blue-green porch roof"
+    roof_2023_aerial: "pitched, grey-green, a hip over each bay, like Peregrine Hall"
+    agrees_with: ["facades_2026-12-10.yaml east end", "entrances_2026-12-09.yaml"]
+    facade_set: siding_tan
+    not_drawn: "the pitched roofs and gables"
+    confidence: medium
+  - id: fr-04
+    building: "Donald S. Powers Computer Education Building"
+    views:
+      - {lat: 41.5861867, lon: -87.4761315, camera_campus_m: [-169.6, 203.9], heading_deg: 95, captured: "2024-05", from: "Woodmar Ave sidewalk, street camera"}
+      - {lat: 41.5861867, lon: -87.4761315, camera_campus_m: [-169.6, 203.9], heading_deg: 88, captured: "2024-05", from: "same place, narrow view"}
+    wall_material: "brick panels in a frame of smooth concrete: piers, a wide band at the first floor, a band under a brick parapet"
+    window_pattern: "ribbon: the upper floor one long band of dark windows under dark sloping hoods; the ground floor a low strip of window over each brick panel"
+    entrance_kind: "doors in a bay at the end of the wall (a dark opening at the right end seen from here)"
+    colour_class: "red-brown brick, cream concrete, dark glass"
+    roof_2023_aerial: "flat, light grey"
+    agrees_with: ["entrances_2026-12-09.yaml west", "facades_2026-12-10.yaml west"]
+    facade_set: brick_red_ribbon
+    not_drawn: "the sloping hoods"
+    confidence: high
+  - id: fr-05
+    building: "Andrey A. Potter Laboratory Building"
+    views:
+      - {lat: 41.5862749, lon: -87.4746149, camera_campus_m: [-43.4, 213.6], heading_deg: 265, captured: "2011-07", from: "campus walk east of the building, walking camera"}
+      - {lat: 41.5865929, lon: -87.4749392, camera_campus_m: [-70.4, 248.8], heading_deg: 190, captured: "2011-07", from: "walk north of the building, walking camera"}
+    wall_material: "brick; on the east wall pale ribbed panels fill the fields between brick piers above a brick ground storey"
+    window_pattern: "north wall punched: three rows of tall narrow windows with pale sills; east wall a low dark window strip under the panels"
+    entrance_kind: "through a glazed link to the west, a brick pavilion with pale bands, glass double doors and a green hipped metal roof"
+    colour_class: "red-brown brick, pale grey panels, green roof on the link"
+    roof_2023_aerial: "flat, dark grey; the link's green hipped roof at the north-west corner"
+    agrees_with: ["northwest.yaml", "entrances_2026-12-09.yaml east", "facades_2026-12-10.yaml east"]
+    facade_set: brick_red
+    not_drawn: "the pale ribbed panels on the east and west walls"
+    confidence: medium
+  - id: fr-06
+    building: "Classroom Office Building"
+    views:
+      - {lat: 41.5868812, lon: -87.476052, camera_campus_m: [-163.0, 280.7], heading_deg: 85, captured: "2011-07", from: "lawn path off Woodmar Ave, walking camera"}
+    wall_material: "brick with thin pale stone bands at the floor lines and sills"
+    window_pattern: "punched: even rows of square windows on the two upper floors; the ground floor brick piers with large windows between"
+    entrance_kind: "not on this wall; the 2023 aerial shows a pavilion with a green pyramid roof on the east side"
+    colour_class: "red-brown brick, dark (purplish in the shade this view had), pale bands"
+    roof_2023_aerial: "flat, dark grey"
+    agrees_with: ["northwest.yaml", "pass2_buildings.yaml west", "facades_2026-12-10.yaml west"]
+    facade_set: brick_red
+    confidence: medium
+  - id: fr-07
+    building: "Gene Stratton Porter Hall"
+    views:
+      - {lat: 41.585032, lon: -87.4735934, camera_campus_m: [41.7, 76.2], heading_deg: 40, captured: "2011-07", from: "outside the south-west corner of the canopy, walking camera"}
+      - {lat: 41.5855547, lon: -87.4730409, camera_campus_m: [87.7, 134.0], heading_deg: 198, captured: "2011-07", from: "car park north of the hall, walking camera"}
+    wall_material: "brick; pale cut-stone panels under the canopy"
+    window_pattern: "punched: wide windows in dark frames, two panes side by side, on both storeys"
+    entrance_kind: "deep flat concrete canopy with a tall plain fascia on round pale concrete columns, over a glass vestibule and glass bays"
+    colour_class: "buff / tan brick, pale concrete"
+    roof_2023_aerial: "flat, light grey"
+    agrees_with: ["east_south.yaml", "pass2_buildings.yaml", "facades_2026-12-10.yaml north"]
+    facade_set: brick_buff
+    confidence: high
+  - id: fr-08
+    building: "Purdue University Police"
+    views:
+      - {lat: 41.5870013, lon: -87.4737782, camera_campus_m: [26.3, 294.0], heading_deg: 100, captured: "2011-07", from: "car park aisle west of the building, walking camera"}
+    wall_material: "brick, one tall storey, divided into bays by thin pale vertical strips"
+    window_pattern: "none above door height; only a row of narrow window strips beside the entrance"
+    entrance_kind: "a pale concrete frame flush in the wall holding a glazed door and the narrow window strips"
+    colour_class: "red-brown brick, pale strips and coping"
+    roof_2023_aerial: "flat, light grey, with rooftop units"
+    agrees_with: ["pass2_buildings.yaml west"]
+    facade_set: "brick_red, windows: none"
+    not_drawn: "the entrance frame and its window strips (no door is written down for this building)"
+    confidence: high
+  - id: fr-09
+    building: "University Services"
+    views:
+      - {lat: 41.5870736, lon: -87.4720805, camera_campus_m: [167.7, 302.0], heading_deg: 10, captured: "2024-05", from: "car park aisle south of the building, street camera"}
+    wall_material: "vertical ribbed metal sheeting with a lighter band along the top; a shed"
+    window_pattern: "none on most of it; a few windows and doors at the south office end"
+    entrance_kind: "plain doors at the south office end; overhead doors (earlier notes)"
+    colour_class: "tan / beige metal"
+    roof_2023_aerial: "low pitch, very light"
+    agrees_with: ["pass2_buildings.yaml", "facades_2026-12-10.yaml north"]
+    facade_set: "metal_tan, windows: none"
+    confidence: high
+  - id: fr-10
+    building: "Millard E. Gyte Science Building"
+    views:
+      - {lat: 41.5848934, lon: -87.4744819, camera_campus_m: [-32.3, 60.9], heading_deg: 345, captured: "2011-07", from: "lawn walk south of the building, walking camera"}
+    wall_material: "brick on the upper floor; the ground floor open under the building, on round pale concrete columns"
+    window_pattern: "ribbon: the upper floor a band of dark-framed windows in groups between pale stone piers, over a pale sill band"
+    entrance_kind: "glazed doors behind the covered walk, under the upper floor"
+    colour_class: "red-brown brick, pale stone and concrete"
+    roof_2023_aerial: "flat, white membrane"
+    agrees_with: ["gyte.yaml", "facades_2026-12-10.yaml south"]
+    facade_set: brick_red_ribbon
+    confidence: high
+  - id: fr-11
+    building: "Gyte Annex"
+    views:
+      - {lat: 41.5853836, lon: -87.4741225, camera_campus_m: [-2.4, 115.1], heading_deg: 260, captured: "2011-07", from: "walk east of the annex, walking camera"}
+    wall_material: "brick"
+    window_pattern: "east wall: none in the tall upper part; glass-block windows and louvres low down at the half-sunk floor"
+    entrance_kind: "none on the east wall (reached through Gyte)"
+    colour_class: "red-brown brick"
+    roof_2023_aerial: "flat, dark grey"
+    agrees_with: ["gyte.yaml"]
+    facade_set: brick_red
+    not_drawn: "the glass-block windows; other walls of the annex have tall windows in pale frames (gyte.yaml), so windows are kept"
+    confidence: medium
+  - id: fr-12
+    building: "Calumet Hall"
+    views:
+      - {lat: 41.5816526, lon: -87.4761402, camera_campus_m: [-170.4, -297.5], heading_deg: 90, captured: "2024-06", from: "Woodmar Ave, street camera"}
+      - {lat: 41.5815995, lon: -87.4760267, camera_campus_m: [-160.9, -303.3], heading_deg: 90, captured: "2011-07", from: "campus walk, walking camera"}
+    coverage: none
+    what_was_seen: "trees, shrubs and the car park the hall was later built on; no building in either"
+    other_sources: "the 2023 aerial shows the car park; PNW says building began Apr 2025 and the hall opened Aug 2026, three storeys, 42,000 sq ft, and gives no wall material (pnw.edu Calumet Hall pages, read 10 Dec 2026)"
+    facade_set: "brick_red, estimated (unchanged)"
+    action: "our own photos on the route survey (issue #14)"
+summary:
+  seen_and_set: 11
+  kinds_changed: {Purdue Fitness & Recreation Center: "concrete_grey -> brick_red_metal", Peregrine Hall: "concrete_grey -> siding_tan", Griffin Hall: "concrete_grey -> siding_tan", Donald S. Powers Computer Education Building: "concrete_grey -> brick_red_ribbon", Andrey A. Potter Laboratory Building: "concrete_grey -> brick_red", Classroom Office Building: "concrete_grey -> brick_red", Gene Stratton Porter Hall: "concrete_grey -> brick_buff", Purdue University Police: "concrete_grey -> brick_red (windows none)", University Services: "concrete_grey -> metal_tan (windows none)", Millard E. Gyte Science Building: "brick_red (estimated) -> brick_red_ribbon (seen)", Gyte Annex: "brick_red (estimated) -> brick_red (seen)"}
+  not_seen: ["Calumet Hall: newer than every picture we may use"]
+  new_kinds: "brick_buff, brick_red_ribbon, brick_red_metal, siding_tan, metal_tan (tools/blender/make_facades.py, 10 Dec 2026)"
+  note: >-
+    Unity's own buildings layer (tools/unity_look/buildings.py STYLES, built from the earlier notes) already draws
+    these walls in the same kinds, and nothing in this walk disagrees with it; it hides the truth layer's fronts
+    that `facade:` chooses. So the `facade:` kinds matter where that layer is missing and in the generator's
+    world; the record here backs both.

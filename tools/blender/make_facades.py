@@ -33,9 +33,16 @@ def lin(rgb):
 
 # colours as one sees them (sRGB): two brick tones and the mortar; concrete; frames
 BRICK = {"brown": (lin((0.36, 0.21, 0.16)), lin((0.44, 0.27, 0.20)), lin((0.50, 0.45, 0.40))),
-         "red": (lin((0.55, 0.29, 0.22)), lin((0.63, 0.35, 0.26)), lin((0.66, 0.62, 0.56)))}
+         "red": (lin((0.55, 0.29, 0.22)), lin((0.63, 0.35, 0.26)), lin((0.66, 0.62, 0.56))),
+         "buff": (lin((0.69, 0.58, 0.42)), lin((0.76, 0.65, 0.48)), lin((0.80, 0.77, 0.70)))}
 CONCRETE = {"cream": lin((0.80, 0.75, 0.64)), "grey": lin((0.68, 0.67, 0.64)), "silver": lin((0.72, 0.74, 0.76))}
+# sheet and siding walls (10 Dec 2026): one tone and the shadow line between laps or ribs
+SHEET = {"tan": (lin((0.78, 0.70, 0.54)), lin((0.55, 0.48, 0.36))),             # lap siding
+         "metal_tan": (lin((0.72, 0.64, 0.50)), lin((0.52, 0.45, 0.34))),       # ribbed metal
+         "metal_tan_light": (lin((0.81, 0.75, 0.63)), lin((0.60, 0.55, 0.45))),
+         "greygreen": (lin((0.33, 0.38, 0.36)), lin((0.20, 0.24, 0.23)))}
 FRAME = lin((0.20, 0.19, 0.18))             # dark bronze window frames
+WHITE = lin((0.88, 0.88, 0.86))             # white window frames (the residence halls)
 
 # kind of wall -> what each row is made of
 STYLES = {
@@ -45,6 +52,20 @@ STYLES = {
     "concrete_grey": dict(wall=("concrete", "grey"), windows="ribbon", ground=("concrete", "grey"), cap=CONCRETE["grey"]),
     "panel_silver": dict(wall=("panel", "silver"), windows="ribbon", ground=("panel", "silver"), cap=CONCRETE["silver"]),
     "garage_brick": dict(wall=("brick", "brown"), windows="deck", ground=("brick", "brown"), cap=CONCRETE["grey"]),
+    # added 10 Dec 2026 after the Street View walk in worlds_src/street_view/fronts_2026-12-10.yaml (kinds only)
+    "brick_buff": dict(wall=("brick", "buff"), windows="punched", ground=("brick", "buff"), cap=CONCRETE["grey"]),
+    # red-brown brick, a ribbon of windows on each floor over a pale concrete band
+    "brick_red_ribbon": dict(wall=("brick", "red"), windows="ribbon", ground=("brick", "red"), cap=CONCRETE["cream"],
+                             band=CONCRETE["cream"]),
+    # red-brown brick at the ground floor with small windows, dark grey-green ribbed metal above
+    "brick_red_metal": dict(wall=("ribbed", "greygreen"), windows="none", ground=("brick", "red"), cap=SHEET["greygreen"][1],
+                            ground_hole=(1.2, 1.3, 1.2, 1.2)),
+    # tan lap siding over a red-brown brick ground floor, tall white-framed windows
+    "siding_tan": dict(wall=("siding", "tan"), windows="punched", ground=("brick", "red"), cap=SHEET["greygreen"][1],
+                       frame=WHITE, hole=(0.95, 0.85, 1.7, 1.9), ground_hole=(0.95, 0.85, 1.7, 1.9)),
+    # tan ribbed metal sheeting, no windows, a lighter band at the top
+    "metal_tan": dict(wall=("ribbed", "metal_tan"), windows="none", ground=("ribbed", "metal_tan"),
+                      cap=SHEET["metal_tan_light"][0], parapet=("ribbed", "metal_tan_light")),
 }
 
 
@@ -116,6 +137,41 @@ def brick_material(tone):
     return m
 
 
+def sheet_material(kind, tone):
+    """Lap siding (horizontal laps 0.18 m) or ribbed metal (vertical ribs every 0.3 m): the brick pattern with
+    one brick as wide as the wall, its mortar as the shadow line; for ribs the coordinates are turned."""
+    face, line = SHEET[tone]
+    m, nt, bsdf = material(f"{kind}_{tone}")
+    co = wall_coords(nt)
+    if kind == "ribbed":
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        comb = nt.nodes.new("ShaderNodeCombineXYZ")
+        nt.links.new(co, sep.inputs[0])
+        nt.links.new(sep.outputs["X"], comb.inputs["Y"])
+        nt.links.new(sep.outputs["Y"], comb.inputs["X"])
+        co = comb.outputs[0]
+    away = nt.nodes.new("ShaderNodeVectorMath")         # the one joint of the 100 m "brick" falls far outside the bay
+    away.operation = "ADD"
+    away.inputs[1].default_value = (50.0, 0.0, 0.0)
+    nt.links.new(co, away.inputs[0])
+    co = away.outputs[0]
+    br = nt.nodes.new("ShaderNodeTexBrick")
+    br.offset, br.offset_frequency, br.squash = 0.0, 1, 1.0
+    br.inputs["Color1"].default_value = (*face, 1)
+    br.inputs["Color2"].default_value = (*face, 1)
+    br.inputs["Mortar"].default_value = (*line, 1)
+    br.inputs["Scale"].default_value = 1.0
+    br.inputs["Mortar Size"].default_value = 0.012 if kind == "siding" else 0.03
+    br.inputs["Mortar Smooth"].default_value = 0.6
+    br.inputs["Bias"].default_value = 0.0
+    br.inputs["Brick Width"].default_value = 100.0
+    br.inputs["Row Height"].default_value = 0.18 if kind == "siding" else 0.3
+    nt.links.new(co, br.inputs["Vector"])
+    nt.links.new(mottle(nt, br.outputs["Color"], co, 1.1, 0.05), bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.8 if kind == "siding" else 0.55
+    return m
+
+
 def flat_material(name, rgb, rough=0.85, mott=0.07, scale=2.5):
     m, nt, bsdf = material(name)
     nt.links.new(mottle(nt, rgb, wall_coords(nt), scale, mott), bsdf.inputs["Base Color"])
@@ -163,6 +219,8 @@ def wall_material(kind, tone, mats):
     if key not in mats:
         if kind == "brick":
             mats[key] = brick_material(tone)
+        elif kind in ("siding", "ribbed"):
+            mats[key] = sheet_material(kind, tone)
         elif kind == "panel":
             mats[key] = flat_material(f"panel_{tone}", CONCRETE[tone], rough=0.45, mott=0.03, scale=0.6)
         else:
@@ -198,12 +256,14 @@ def solid_around(x_off, z0, hole, mat, name, thick=0.3):
 
 def build(style):
     s = STYLES[style]
-    mats = {"glass": glass_material(), "frame": flat_material("frame", FRAME, rough=0.5, mott=0.0),
+    mats = {"glass": glass_material(), "frame": flat_material("frame", s.get("frame", FRAME), rough=0.5, mott=0.0),
             "sill": flat_material("sill", CONCRETE["grey"], mott=0.05),
             "dark": flat_material("dark", lin((0.08, 0.08, 0.09)), mott=0.0),
             "cap": flat_material("cap", s["cap"], mott=0.05)}
     wall = wall_material(*s["wall"], mats)
     ground = wall_material(*s["ground"], mats)
+    top = wall_material(*s["parapet"], mats) if "parapet" in s else wall
+    band = flat_material("band", s["band"], mott=0.05) if "band" in s else None
     z_of = {r: i * STOREY for i, r in enumerate(ROWS)}
     for b in (-1, 0, 1):                       # the bay and a copy on each side, so shading runs across the seam
         xo = b * BAY - BAY / 2
@@ -211,12 +271,14 @@ def build(style):
         # ---- blank wall and parapet
         box(f"{n}_blank", xo, xo + BAY, z_of["blank"], z_of["blank"] + STOREY, 0.0, 0.3, wall)
         zp = z_of["parapet"]
-        box(f"{n}_par", xo, xo + BAY, zp, zp + PARAPET - 0.12, 0.0, 0.3, wall)
+        box(f"{n}_par", xo, xo + BAY, zp, zp + PARAPET - 0.12, 0.0, 0.3, top)
         box(f"{n}_cap", xo, xo + BAY, zp + PARAPET - 0.12, zp + PARAPET, -0.05, 0.3, mats["cap"])
         # ---- typical floor
         z0 = z_of["typical"]
-        if s["windows"] == "punched":
-            hole = (0.75, 0.95, 2.1, 1.75)
+        if s["windows"] == "none":                # sheeting or blank wall, no window
+            box(f"{n}_typ", xo, xo + BAY, z0, z0 + STOREY, 0.0, 0.3, wall)
+        elif s["windows"] == "punched":
+            hole = s.get("hole", (0.75, 0.95, 2.1, 1.75))
             solid_around(xo, z0, hole, wall, f"{n}_typ")
             opening(hole[0], z0 + hole[1], hole[2], hole[3], 0.14, mats, 1, xo, f"{n}_typ")
             box(f"{n}_sill", xo + hole[0] - 0.06, xo + hole[0] + hole[2] + 0.06, z0 + hole[1] - 0.09, z0 + hole[1], -0.04, 0.14, mats["sill"])
@@ -225,7 +287,9 @@ def build(style):
             hole = (0.0, 1.0, BAY, 1.55)
             solid_around(xo, z0, hole, wall, f"{n}_typ")
             opening(0.0, z0 + 1.0, BAY, 1.55, 0.22, mats, 2, xo, f"{n}_typ")
-            box(f"{n}_shade", xo, xo + BAY, z0 + 2.55, z0 + 2.75, -0.22, 0.3, wall)     # the ledge over the windows
+            box(f"{n}_shade", xo, xo + BAY, z0 + 2.55, z0 + 2.75, -0.22, 0.3, band or wall)     # the ledge over the windows
+            if band:                           # a pale band under the windows, at sill level
+                box(f"{n}_band", xo, xo + BAY, z0 + 0.62, z0 + 1.0, -0.03, 0.3, band)
             if s["wall"][0] == "panel":
                 for k in range(1, 3):          # panel joints
                     box(f"{n}_j{k}", xo + BAY * k / 3 - 0.006, xo + BAY * k / 3 + 0.006, z0, z0 + 1.0, -0.002, 0.01, mats["dark"])
@@ -243,8 +307,11 @@ def build(style):
             box(f"{n}_grail", xo + 0.6, xo + BAY, z0, z0 + 1.1, 0.03, 0.3, mats["sill"])
             box(f"{n}_gbeam", xo + 0.6, xo + BAY, z0 + STOREY - 0.6, z0 + STOREY, 0.03, 0.3, mats["sill"])
             box(f"{n}_gvoid", xo + 0.6, xo + BAY, z0 + 1.1, z0 + STOREY - 0.6, 1.2, 1.25, mats["dark"])
+        elif s["windows"] == "none" and "ground_hole" not in s:
+            box(f"{n}_gnd", xo, xo + BAY, z0, z0 + STOREY, 0.0, 0.3, ground)
         else:
-            hole = (0.75, 0.9, 2.1, 1.9) if s["windows"] == "punched" or s["ground"][0] == "brick" else (0.0, 0.9, BAY, 1.75)
+            hole = s.get("ground_hole") or ((0.75, 0.9, 2.1, 1.9) if s["windows"] == "punched" or s["ground"][0] == "brick"
+                                            else (0.0, 0.9, BAY, 1.75))
             solid_around(xo, z0, hole, ground, f"{n}_gnd")
             opening(hole[0], z0 + hole[1], hole[2], hole[3], 0.16, mats, 1 if hole[2] < BAY else 2, xo, f"{n}_gnd")
             box(f"{n}_gsill", xo + hole[0] - 0.06, xo + hole[0] + hole[2] + 0.06, z0 + hole[1] - 0.09, z0 + hole[1], -0.04, 0.14, mats["sill"])

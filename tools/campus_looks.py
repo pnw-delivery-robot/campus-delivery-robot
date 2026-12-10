@@ -4,9 +4,10 @@
 Nothing here changes a collision, a height or a trunk: the cart's wheels and its 2D LiDAR meet the same world.
 The camera sees a different one, and so does a person looking at the simulator.
 
-  building fronts  one thin textured panel per wall, 3.5 cm outside it, repeating a 3.6 m bay of brick or
-                   concrete with windows (worlds_src/assets/facades/*.jpg, baked by tools/blender/make_facades.py).
-                   Which kind a building gets: `facade:` in worlds_src/pnw_hammond_extra.yaml, with its source.
+  building fronts  one thin textured panel per wall, 3.5 cm outside it, repeating a 3.6 m bay of brick,
+                   concrete, siding or metal with windows (worlds_src/assets/facades/*.jpg, baked by
+                   tools/blender/make_facades.py; eleven kinds since 10 Dec 2026). Which kind a building gets:
+                   `facade:` in worlds_src/pnw_hammond_extra.yaml, with its source (`windows: none`: plain walls).
                    The window rhythm is generic. Doors written down in pnw_hammond_building_details.yaml get a
                    door bay at their place.
   tree crowns      one of five lumpy shapes per tree (worlds_src/assets/trees/*.obj, made by
@@ -30,7 +31,10 @@ PROUD = 0.035                    # how far a front panel stands out from its wal
 DEFAULT_FACADE = "concrete_grey"
 # what a wall of each kind looks like from far away: the colour of the block behind the panels
 WALL_COLOUR = {"brick_brown": (0.38, 0.23, 0.17), "brick_red": (0.56, 0.31, 0.23), "concrete_cream": (0.78, 0.73, 0.62),
-               "concrete_grey": (0.66, 0.65, 0.62), "panel_silver": (0.70, 0.72, 0.74), "garage_brick": (0.40, 0.25, 0.19)}
+               "concrete_grey": (0.66, 0.65, 0.62), "panel_silver": (0.70, 0.72, 0.74), "garage_brick": (0.40, 0.25, 0.19),
+               # added 10 Dec 2026 (worlds_src/street_view/fronts_2026-12-10.yaml)
+               "brick_buff": (0.73, 0.62, 0.46), "brick_red_ribbon": (0.56, 0.31, 0.23),
+               "brick_red_metal": (0.33, 0.38, 0.36), "siding_tan": (0.78, 0.70, 0.54), "metal_tan": (0.72, 0.64, 0.50)}
 HI_MARGIN = 45.0                 # trees this close to the route picture get the detailed crown, m
 TINTS = {"a": "1 1 1", "b": "0.84 0.96 0.78", "c": "1 0.95 0.72"}        # three greens; SDF colours stop at 1
 

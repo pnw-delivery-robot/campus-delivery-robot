@@ -29,6 +29,73 @@ planting strip, lawn at road level by design. `tests/campus_walk_lines_check.py`
 Limits: not rebuilt in the Unity Editor; no Unity test drives over a grade or down the new step. The lidar is
 from 2018; nothing surveyed. Grades and the strip carry no turf (no lawn drag). Simulation only.
 
+## 2026-12-10 late (walks by the moved walls; Powers' demolished corridor wing out of its outline, its east lean-to built) · Claude · claude/fix-walks-by-walls-b07517
+Did: after the building outlines moved onto the 2018 lidar roofs (D-021), fixed the walks that sat wrong against
+them and three open walk issues, for the session working on the campus look (D-020).
+(1) `path_corrections` (10 Dec, later): the walk ends at Lawshe Hall's two south doors, the Potter-CLO link's two
+doors and Griffin Hall's south notch go onto the moved walls' faces. One walk west of Griffin Hall moves 0.74 m
+east onto its concrete (50 cm aerial, `campus_walk_fit.py --wide --split --profile`). Six other walks within 3 m
+of a moved wall were left, each for a stated rule.
+(2) Powers' one-storey corridor wing (x -72.33 to -69.05, y 176.89 to 192.69) is out of Powers' outline. It went
+south from the connecting block to the Gyte Annex. The 2018 lidar still has its roof; the 2023 aerial shows lawn
+and a 2.5 m walk. Sources: The PNW Pioneer, "Gyte Annex to be demolished"
+(https://pnwpioneer.com/5189/news/gyte-annex-to-be-demolished); PNW Facilities Renewal Plan (demolition May to Aug
+2020); Street View Jul 2011 and a current satellite view (`worlds_src/street_view/walls_2026-12-10.yaml`, wbw-02,
+wbw-03).
+- Powers gets a `building_info` `pts`: OSM's outline as moved, minus the wing, not moved again.
+- Two site patches put the ground back where the wing stood, at lawn level, and paint its walks as concrete.
+- Peregrine Path from node 55 to node 56 (edges 337/338) is outdoors: 8 indoor links, 418.1 m, 16 edge ids.
+- A first try with a `courtyards` cut-out squared the tower's 45-degree corners and failed the Unity export
+  check, so Powers has no details entry.
+- Powers has no open courtyard: no lidar ground return more than 1 m inside its outline.
+(3) Powers' east lean-to roof is built as a `structures` thing: the lidar's sloping roof from the wall to
+x = -86.4, y 197.4 to 233.8, and the grey metal lean-to of wbw-01. The walk under it stays.
+(4) Calumet Hall's site patch is redrawn on the 2023 lot's kerbs: x -150.5 to -71, y -331 to -268. It was
+x -158 to -66, y -343 to -268, and painted grass over 28 m of walk.
+(5) Found, not changed: the model's "Gyte Annex" (x -22 to -6, y 85 to 127) still stands in 2023. The annex PNW
+took down stood north of Gyte, where the model has lawn already. The entry is probably misnamed (report).
+Evidence: `docs/reports/2026-12-10-walks-by-walls/` (README, before_after.jpg, indoor before/after). Measured on a
+scratch build:
+- walk line inside buildings off indoor links: 14.0 -> 0.0 m (0.8 m of lines along two faces);
+- lawn under walk lines: 34.0 -> 6.5 m;
+- route SULB to Calumet Hall: 356.2 m, same 11 edges;
+- 101 curb ramps; 1,104 trees (1,087: the old patch dropped a tree row);
+- graph ids unchanged, 7 nodes moved 0.3 to 2.5 m;
+- Powers against the lidar roof: +0.44/+0.04 m before, +0.58/-0.09 m after; the east wall reads the lean-to.
+Checks: `tools/unity_look/build_all.py` (every layer check passes, Powers' shell included),
+`tests/campus_walk_lines_check.py`, `tests/campus_buildings_check.py`, `tests/campus_ground_look_check.py`,
+`tests/campus_looks_check.py`: all pass. The committed graph and map are the built ones.
+Limits: Unity itself not run (`CampusBatch`, EditMode, screenshots). What closes the block's south face where the
+wing met it has not been seen since 2011. The lean-to is one box at estimated heights, and its known-obstacle
+circle in the truth's `clutter` is 18.2 m (read only by the finalized Gazebo perception evaluation). Simulation
+only.
+
+## 2026-12-10 late (roof heights inside the moved outlines; fronts of 11 buildings looked at and set) · Claude with Jih · fix/building-heights-fronts
+Did: a side session of the 10 Dec campus work. (1) Heights: `tools/campus_accuracy.py` now measures every
+building inside the outlines moved onto the lidar (D-021): single-return, non-ground, non-noise points 2.5 to 60 m
+above the bare earth, 2 m inside the outline; median, quartiles, 90th percentile, the share of the outline with a
+roof under it, and the returns in a 2 m ring just outside. A building counts as measured with 50 returns and over
+half its outline covered (Anderson, 3 % at the tiles' edge, is left as an estimate). `building_heights_2018.json`
+rewritten with its source. (2) Fronts: the 12 buildings with a generic or estimated `facade:` looked at in Street
+View (one tab, not signed in, screenshots looked at and deleted) and on the 2023 aerial; wall material, window
+pattern, entrance kind and colour class with the capture month in `worlds_src/street_view/fronts_2026-12-10.yaml`.
+Five new kinds baked by `tools/blender/make_facades.py` (bpy 5.3.1): `brick_buff`, `brick_red_ribbon`,
+`brick_red_metal`, `siding_tan`, `metal_tan`; `windows: none` for the Police building and University Services.
+Nine buildings went from grey concrete to their kind, Gyte and its Annex from estimated to seen; Calumet Hall stays
+estimated (built after every picture we may use).
+Evidence: `docs/reports/2026-12-10-building-heights-fronts/`. No building's roof changed by more than 0.3 m: the
+garage 10.2 -> 10.1 m, the rest equal to 0.1 m; returns just outside fell (garage 433 -> 27, Powers 369 -> 195,
+Gyte 359 -> 163). 16 of 17 fronts right in kind (5 of 17 on 8 Dec). Before/after Cycles renders of the truth layer
+for 11 buildings. `tests/campus_buildings_check.py` and `tests/campus_looks_check.py` pass (11 kinds, 1946 panels,
+6 door bays); `build_all.py` into scratch: every step and layer check ok, committed graph and map unchanged;
+`unity_bridge` tests 63 passed (Python 3.10.12, mlagents-envs 1.1.0; grpcio would not build on this arm64 Mac, no
+test imports it); Unity 6000.3.30f1: `BuildAll` exit 0, `Report` no errors or warnings, EditMode 44/44,
+`Screenshot` three pictures looked at. Simulation only.
+Limits: Unity's buildings layer hides the truth layer's fronts and draws its own styles, which already agree with
+every kind found here, so the `facade:` kinds show in Unity only where that layer is missing. Window rhythm,
+storeys, Peregrine's and Griffin's pitched roofs, Powers' hoods, Potter's pale panels and the Police and University
+Services entrances are not drawn. Seven heights are still estimates. The campus-path views are from Jul 2011.
+
 ## 2026-12-10 late (two stale Gazebo references after D-022) · Claude with Jih · docs/stale-gazebo-refs
 Did: the CI workflow's comment on the `sim` job said the Gazebo simulator is "frozen (D-018)"; it now says finalized
 (D-022, tag `gazebo-final`, branch `gazebo-archived`). Comment only: the job runs exactly as before. The known issue
