@@ -22,17 +22,26 @@ Add to this file when you find something useful; say in one line why it matters 
 | [build123d docs](https://build123d.readthedocs.io/en/latest/) · [repo](https://github.com/gumyr/build123d) | The CAD library used in `cad/src/`. |
 | [CadQuery](https://github.com/CadQuery/cadquery) | Same OpenCascade kernel; many examples translate directly to build123d. |
 | [text-to-cad](https://github.com/earthtojake/text-to-cad) | The `cad` CLI and the vendored `cad`, `render`, `engineering-drawing`, `fea`, `print3d`, `pcb`, `robot-simulation` skills. Turn telemetry off (see `.claude/skills/VENDORED.md`). |
-| [SDFormat specification](http://sdformat.org/spec) | What `tools/gen_model.py` writes. Check here before adding a tag. |
+| [SDFormat specification](http://sdformat.org/spec) | What `tools/gen_model.py` writes for the finalized Gazebo model (history). |
 
-## Simulation (ROS 2 Jazzy + Gazebo Harmonic)
+## Simulation: Unity 6 with ML-Agents (the simulator since D-022)
+
+| Source | Why |
+| --- | --- |
+| [docs/unity/](unity/README.md) | Our own notes: versions, where each was checked, the campus import, the layers, the Python bridge; research notes in `docs/unity/research/` with their sources. |
+| [ML-Agents repo](https://github.com/Unity-Technologies/ml-agents) | `com.unity.ml-agents` 4.2.0 and Python `mlagents-envs` 1.1.0, the link `unity_bridge/` uses. |
+| [glTFast repo](https://github.com/Unity-Technologies/com.unity.cloud.gltfast) | Imports the campus GLBs. |
+| [RaycastCommand reference](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/raycastcommand) | The planned way to simulate the two LiDARs (`docs/unity/research/lidar-and-reconstruction.md`). |
+
+## ROS 2 Jazzy (the real cart), and the finalized Gazebo simulator (history, tag `gazebo-final`)
 
 | Source | Why |
 | --- | --- |
 | [ROS 2 Jazzy docs](https://docs.ros.org/en/jazzy/) | Concepts, tutorials, QoS, launch. |
-| [Gazebo Harmonic docs](https://gazebosim.org/docs/harmonic/) · [gz-sim repo](https://github.com/gazebosim/gz-sim) | Sensors, systems, Python system plugins (our differential is one). |
-| [ros_gz](https://github.com/gazebosim/ros_gz) | The bridge in `cart_gazebo/config/bridge.yaml`. |
 | [RoboStack getting started](https://robostack.github.io/GettingStarted.html) | How our conda environment installs ROS 2 on Linux, macOS and Windows. |
-| [gz_ros2_control](https://github.com/ros-controls/gz_ros2_control) | If we move from the diff-drive system to ros2_control for the real motor drivers. |
+| [Gazebo Harmonic docs](https://gazebosim.org/docs/harmonic/) · [gz-sim repo](https://github.com/gazebosim/gz-sim) | History: sensors, systems, Python system plugins (the old differential was one). |
+| [ros_gz](https://github.com/gazebosim/ros_gz) | History: the bridge in `cart_gazebo/config/bridge.yaml`. |
+| [gz_ros2_control](https://github.com/ros-controls/gz_ros2_control) | History: was the path from Gazebo's diff-drive system to ros2_control. |
 
 ## Navigation and routing (Andre, Justin)
 
@@ -57,4 +66,4 @@ Add to this file when you find something useful; say in one line why it matters 
 
 | Source | Why |
 | --- | --- |
-| [Foxglove bridge docs](https://docs.foxglove.dev/docs/visualization/ros-foxglove-bridge) · [repo](https://github.com/foxglove/ros-foxglove-bridge) | Watch the sim from a browser on any OS (port 8765). Installed in `environment.yml`. |
+| [Foxglove bridge docs](https://docs.foxglove.dev/docs/visualization/ros-foxglove-bridge) · [repo](https://github.com/foxglove/ros-foxglove-bridge) | Watch ROS 2 topics from a browser on any OS (port 8765); the Gazebo sim used it. Installed in `environment.yml`. |

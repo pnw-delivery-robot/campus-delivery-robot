@@ -3,14 +3,16 @@
 For a student new to Unity. **Simulation only**: the campus model is built from maps, aerial photos and
 public lidar, not measured on site, and nothing a Unity run shows says anything about the real cart.
 
-**Status, 10 Dec 2026: none of this has been run in Unity.** Nobody had a Unity Editor on the machine where
-it was written. What was checked instead, and how, is in [What is verified](#what-is-verified-and-what-never-ran).
-The first person to open the project is the first test; please write down what happened in `log/LOG.md`.
+**Status:** written on 10 Dec 2026 on a machine without a Unity Editor; what was checked then, and how, is in
+[What is verified](#what-is-verified-and-what-never-ran). Later that day the campus was built inside Unity on
+Jih's Mac through the Unity CLI: it compiles, `CampusBatch.Report` is clean and the EditMode tests pass
+(`docs/reports/2026-12-10-unity-first-run/`). Play mode and the Python link have not been run. Unity is the
+project's simulator (D-022); the Gazebo world finalized at the tag `gazebo-final` came from the same source.
 
 ## 1. The path, in one picture
 
 ```
-worlds_src/ + tools/gen_campus.py          the measured campus (the same source Gazebo was built from)
+worlds_src/ + tools/gen_campus.py          the measured campus (the finalized Gazebo world came from it too)
         |
         v   python tools/unity_export.py   (runs the generator into a temp folder, about 80 s, then exports)
 unity/com.pnw.campus-sim/Campus/

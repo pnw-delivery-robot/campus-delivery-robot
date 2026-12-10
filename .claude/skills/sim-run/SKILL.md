@@ -1,79 +1,62 @@
 ---
 name: sim-run
-description: Launch the campus delivery cart simulation headless (or with GUI), drive it with a scripted or teleop command, record a rosbag (MCAP), take pictures, and view it in Foxglove or RViz. Use whenever someone needs the sim running, a recording, or evidence from a drive.
+description: Run the campus delivery cart simulation in Unity (the simulator since D-022) - build the campus scene through the Unity CLI, walk it or drive the cart in Play mode, drive it from Python through ML-Agents, save frames and screenshots as evidence, and check it with the CampusBatch report and the EditMode tests. Also how to reach the finalized Gazebo simulator (tag gazebo-final) as history. Use whenever someone needs the sim running, a recording, or evidence from a drive.
 ---
 
-# Running the simulation
+# Running the simulation (Unity)
 
-Environment: the `cart-sim` conda env (environment.yml) or the dev container; workspace built
-with `colcon build` and sourced (`source install/setup.bash`).
+The simulator is Unity 6 with ML-Agents (D-022, `docs/unity/README.md`). Building and checking the campus inside
+Unity, step by step and with the failure fixes, is the `unity-campus` skill: follow it for anything that builds.
+This page is the short version for running, driving and taking evidence. Every result is **simulation only**.
 
-## Launch
-
-```bash
-ros2 launch cart_bringup sim.launch.py                 # headless: works on every machine and in CI
-ros2 launch cart_bringup sim.launch.py gui:=true       # Gazebo window: Linux with a GPU, or WSLg
-ros2 launch cart_bringup sim.launch.py world:=/abs/path/world.sdf
-```
-
-Campus (PNW Hammond from OpenStreetMap, 12 people walking, street furniture, perception running):
+## Build and start
 
 ```bash
-ros2 launch cart_bringup campus.launch.py                        # the cart drives SULB -> Calumet Hall
-ros2 launch cart_bringup campus.launch.py gamepad:=true          # a gamepad takes over while LB / L1 is held
-python tools/wasd_teleop.py                                       # keyboard takes over while a key is held
-ros2 launch cart_bringup campus.launch.py lighting:=night foxglove:=true
-ros2 launch cart_bringup campus.launch.py follow_route:=false     # you drive: publish /cmd_vel_in
+python tools/unity_look/build_all.py                       # generator, truth and look layers, every check
+unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll   # twice on a fresh project
+unity open unity/CampusSim --until-ready                   # the Editor opens the campus scene
 ```
 
-In the campus launch, planners publish **`/cmd_vel_in`**; the perception safety monitor turns it into
-`/cmd_vel`. Runs at ~0.3x real time on 2 CPU cores with software rendering.
-
-Topics (ROS 2): `/cmd_vel` in; `/odom`, `/tf`, `/joint_states`, `/imu`, `/scan` (240° LiDAR),
-`/camera/image`, `/tof/left`, `/tof/right`, `/ground_truth` (perfect pose, for evaluation only),
-`/clock`.
+Then press Play (`unity command editor.playmode start`, or in the Editor). Never change the campus in the scene:
+change `worlds_src/`, the generator or `params/cart.yaml` and rebuild.
 
 ## Drive
 
-```bash
-ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.5}}"     # straight
-ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{angular: {z: 0.5}}"    # turn in place
-```
-
-Scripted, repeatable runs: `python tests/drive_test.py` (Gazebo-only, JSON result) or
-`python tests/ros_drive_check.py` (ROS side) with the sim launched.
-
-## Record
+- **By hand:** click in the Game view, W A S D and the mouse walk the campus (Shift runs, F flies); **C** gives
+  W A S D to the cart while Python is not connected (`docs/unity/life.md`, walk-around camera).
+- **From Python** (Python 3.10.12, `docs/unity/python-bridge.md`): start this, then press Play within 120 s.
 
 ```bash
-mkdir -p rosbags
-ros2 bag record -s mcap -o rosbags/$(date +%Y%m%d-%H%M)-<what> \
-  /clock /tf /odom /ground_truth /joint_states /imu /scan /camera/image /tof/left /tof/right
+python -m unity_bridge.run_vision --model unity_bridge.demo_models:walkway_follower \
+    --steps 300 --save-frames runs/<date>-<what>
 ```
 
-`rosbags/` is git-ignored. Sim bags hold no people, but keep the habit: recordings of real people
-never go in git (IRB).
+Any function frame -> (forward m/s, turn rad/s) can be the model. Python gets the `ego` camera (640 x 360) and four
+numbers (east, north, heading, speed): the simulator's truth, never a measurement.
 
-## See it
+## Record and see it
 
-- Pictures without a GUI: `python tools/snapshot.py --out docs/img`.
-- Foxglove (all OSes, browser): run `foxglove_bridge` next to the sim and open Foxglove in a browser
-  at `ws://localhost:8765`. Install it in the env with `ros-jazzy-foxglove-bridge` if missing.
-- RViz: `rviz2`, fixed frame `odom`.
-
-## Known behaviour
-
-- Real-time factor ~0.65 with software rendering on 2 CPU cores; the camera reaches ~8 of 15 Hz.
-  GPU machines run at real time.
-- `gz sim` and `parameter_bridge` print errors on shutdown (signals). Harmless.
+- Frames: `--save-frames` writes one PNG per step and a `steps.csv`. `runs/` holds no real people, but keep the
+  habit: recordings of real people never go in git (IRB).
+- Pictures: `unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.Screenshot -outDir <dir>`
+  (overview, the main walk at eye height, the Student Union's west side). Look at every one: pink is a missing
+  shader, black is no light or a camera inside a wall.
 
 ## How to verify
 
-`bash tests/ros_smoke.sh` ends with `drove … m` and no FAIL lines.
+`CampusBatch.Report` with no errors (anchors "1:1, X east, Z north", layers, doors, NavMeshes) and
+`unity test unity/CampusSim --mode EditMode` exit 0. Play mode and the Python link have never been run yet
+(`log/BLOCKERS.md`): the first run of each is itself the result to write in `log/LOG.md`.
 
-## Driving by hand
+Not in Unity yet: the LiDARs, ToF curb sensors, IMU, GPS, the safety monitor, curb lips. No Unity test yet drives
+the cart over a lip, against a curb or along the route; `CLAUDE.md` section 6 names the Gazebo test at
+`gazebo-final` that was the last evidence for each.
 
-`python tools/wasd_teleop.py` in a second terminal: W A S D, Space to stop, X to quit. It publishes to
-`/cmd_vel_in` (the safety monitor still stops for people and curbs); `--raw` goes straight to `/cmd_vel`.
-Launch with `follow_route:=false` so the route follower does not fight you, and `gui:=true` to watch.
+## Gazebo (finalized, history)
 
+The Gazebo simulator is finalized at the tag `gazebo-final` (`0449e7f`, also the branch `gazebo-archived`) and nobody keeps
+it passing. To look at
+it: `git checkout gazebo-final`, the `cart-sim` conda env, `colcon build`, then `ros2 launch cart_bringup
+sim.launch.py` (headless; `gui:=true` for the window) or `campus.launch.py` (route follower, people, perception),
+`bash tests/ros_smoke.sh` and `python tests/drive_test.py`. That version of this skill has the topics, the
+rosbag command and the known behaviour. A Gazebo result says nothing about Unity until it is reproduced there.

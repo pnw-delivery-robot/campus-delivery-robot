@@ -1,7 +1,13 @@
 ---
 name: sim-robustness
-description: Domain randomization and robustness testing for the delivery cart in simulation - run hundreds of flawed carts (payload, grip, weak or dead motors, lip height, speed) in parallel, the skid-steer turning test, and the campus route drive; read which flaws break the cart. Use before changing motors, wheels, suspension or mass, and when asked "how robust is it".
+description: Domain randomization and robustness testing for the delivery cart in simulation - run hundreds of flawed carts (payload, grip, weak or dead motors, lip height, speed) in parallel, the skid-steer turning test, and the campus route drive; read which flaws break the cart. Every tool here is Gazebo's, finalized at the tag gazebo-final; the simulator is Unity since D-022 and has no robustness batch yet. Use before changing motors, wheels, suspension or mass, and when asked "how robust is it".
 ---
+
+> **Gazebo, finalized (D-022).** Everything below ran in the Gazebo simulator, which is finalized at the tag
+> `gazebo-final` and kept as history: nobody keeps these tools passing, and their results say nothing about
+> Unity until reproduced there. Unity has no robustness batch yet. ML-Agents environment parameters
+> (`docs/unity/python-bridge.md`) are where per-run randomization would go in Unity; nothing uses them for that
+> yet. A Unity batch is new work with its own log entry and report.
 
 # Robustness in simulation (domain randomization)
 

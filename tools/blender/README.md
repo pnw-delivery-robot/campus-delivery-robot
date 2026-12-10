@@ -2,7 +2,10 @@
 
 The campus's building fronts and tree crowns are made here, by script, with headless Blender. **The simulator
 does not need Blender**: what these scripts write is committed in `worlds_src/assets/`, and
-`tools/campus_looks.py` (plain Python) puts it into the world. Looks only: no collision, height or trunk changes.
+`tools/campus_looks.py` (plain Python) puts it into the generated campus. In Unity (the simulator since D-022)
+that is the truth layer `campus.glb`, which shows them only where a look layer is missing; the look layers make
+their own fronts and crowns in code (`tools/unity_look/`, `docs/unity/layers.md`). The Gazebo world at the tag
+`gazebo-final` used them too. Looks only: no collision, height or trunk changes.
 
 ## Set-up (once, outside the ROS environment)
 
@@ -19,9 +22,8 @@ Not checked on a Mac; the desktop Blender's own Python (`blender -b -P script.py
 | `make_facades.py [kind ...] [--samples 64]` | `worlds_src/assets/facades/<kind>.jpg`, `atlas.json` | about 75 s a kind on two CPU cores |
 | `make_trees.py` | `worlds_src/assets/trees/crown_<shape>_<hi\|lo>.obj`, `leaves.jpg` | 10 s |
 
-After running one: `colcon build --packages-select cart_gazebo`, `python tests/campus_looks_check.py`, and look at
-pictures (`python tools/campus_snapshot.py --world install/.../pnw_hammond.sdf --views-json
-docs/reports/2026-12-08-campus-looks/views.json`).
+After running one: `python tests/campus_looks_check.py`, then `python tools/unity_look/build_all.py`, and look
+at pictures (`CampusBatch.Screenshot`, the `unity-campus` skill).
 
 ## Rules
 

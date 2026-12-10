@@ -1,5 +1,42 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 late (Unity is the source of truth, Gazebo finalized, D-022; every PR merged, branches cleaned up) · Claude with Jih · docs/unity-source-of-truth
+Did: Jih, 10 Dec: "merge all into main and squash all branches, theres too many, keep unity as the source of truth
+of the project from now on so update every documentation, gazebo will be left as it is as a 'finalized' version /
+dropped", then "why not add like a [...] branch for gazebo or like a gazebo old, archived".
+(1) Merged: #44, #47, #48, #49 (merge commits), then #51 to #57 squashed (#57: the building outlines moved onto
+the lidar, D-021, Jih's own session). #56 carried the three commits that had no
+pull request (Ontario Avenue at 9.3 m, the 170th Street gap, no route through building doors) and one rebuild with
+everything in: the committed graph is the built one, walk-line and ground-look checks pass, every Unity layer check
+passes (truth 30/30, ground 14/14, buildings, props), route 356.2 m, 101 curb ramps, 28 m of lawn under walk lines.
+The squash merges of #53 and #54 left conflict markers in two rows of `log/STATUS.md`; #56 repaired them.
+(2) Branches: every branch but `main` was deleted from GitHub once its work was in `main` (39). The unfinished ones
+are tags: `archive/feat/furnish-the-main-walk-by-rule`, `archive/feat/campus-photo-15cm`, `archive/feat/localization`,
+`archive/spike/one-centre-caster`. The finalized Gazebo simulator is the tag `gazebo-final` and the branch
+`gazebo-archived`, both at `0449e7f` (replacing the branch `frozen/gazebo-2026-12-09`).
+(3) D-022 in `log/DECISIONS.md`: Unity 6 with ML-Agents is the simulator of record; Gazebo is finalized and kept
+unchanged as history; params, `worlds_src/`, the generator, the CAD and the real cart's ROS 2 code stay. It
+supersedes D-018 (1) and (4); D-018 (2) changes in form (parked branches became tags). D-021 is the
+building-outline move of issue #50 (#57).
+(4) `CLAUDE.md`: rule 0 rewritten; section 6 names the Unity check for each kind of change (`build_all.py`, the
+`unity_bridge` tests, `CampusBatch.Report`, the EditMode tests, screenshots). Where Unity has none it says "no Unity
+test yet" and names the Gazebo test at `gazebo-final` as the last evidence: lips, braking, curbs, grass, the route
+drive, the covered walkway, drops, furniture.
+(5) README, wiki (4 pages), architecture, roadmap, design-v2, sensors, references, the campus-*.md notes,
+`docs/unity/`, the cad, Blender and assets READMEs, `cart_perception/README.md` and the PR template: Unity first,
+Gazebo as history. Skills `sim-run`, `add-world`, `cad-to-sim`, `add-sensor`, `dev-env-doctor` and `campus-replica`
+moved to Unity, each with a Gazebo history section; seven others reworded; `VENDORED.md` lists `unity-campus`. No
+vendored skill edited.
+(6) `log/BLOCKERS.md`: removed, as no longer applying with Gazebo dropped: "The covered-walkway test takes 28 min
+since the roads were redone on 4 Dec (about 10 before), the drop test 9 (about 6). [...] Cause not pinned down".
+The localisation row now points at the tag `archive/feat/localization`.
+Evidence: the merged pull requests; this branch's diff; `git grep -i gazebo` on the living docs shows only history,
+D-018/D-022 and vendored skills.
+Limits: no code, test, CI workflow or params changed by the docs. CI's `sim` job (Gazebo) still runs unchanged until
+someone decides to drop it; the comment "frozen (D-018)" in `.github/workflows/ci.yml` and the live roadmap (issue
+#18) are not updated. Pull requests #52 to #56 were merged without waiting for their own CI (the combined result was
+checked locally instead). Simulation only.
+
 ## 2026-12-10 late (building outlines moved onto the 2018 lidar roofs, issue #50 option 1) · Claude with Jih · claude/spike-building-offsets-a015af
 Did: Jih: "fix the issue, move it and check" (D-021). (1) `building_moves` in `worlds_src/pnw_hammond_extra.yaml`,
 applied by `campus_buildings.load_osm()`, which the generator, painter, accuracy table and checks now read:

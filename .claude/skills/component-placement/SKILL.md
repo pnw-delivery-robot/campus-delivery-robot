@@ -52,8 +52,10 @@ Output: `docs/reports/<date>-placement/` and, when a pose wins, a change to `par
 2. Score every candidate with `tools/placement_eval.py`: self-occlusion by the CAD meshes, coverage of the
    ground and of a person-sized target, blind distance, the ramp/curb separation for ToF, cable length to
    its port. Geometry first: it is exact and takes seconds.
-3. Only the winner (and the current pose, as the baseline) goes to the simulator: `tests/curb_eval.py`,
-   `tests/campus_perception_eval.py`, `bash tests/ros_smoke.sh`.
+3. Only the winner (and the current pose, as the baseline) goes to the simulator. Those tests
+   (`tests/curb_eval.py`, `tests/campus_perception_eval.py`, `bash tests/ros_smoke.sh`) are Gazebo's, finalized
+   at `gazebo-final`; Unity has no LiDAR or ToF sensor yet, so there is no Unity test yet for a sensor pose.
+   Say so in the report: the evidence is the geometry of step 2.
 4. A pose that scores better on paper but fails a hard rule in rule set 2 loses.
 5. Report the table, the picture and the losers. "Optimal" means best of the candidates tried against
    these rules, in simulation; say so.

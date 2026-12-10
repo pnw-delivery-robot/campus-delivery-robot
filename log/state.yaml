@@ -1,8 +1,8 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
 updated: 2026-12-10
 deliverables:
-  gazebo_simulator: frozen   # D-018, main at 0449e7f, branch frozen/gazebo-2026-12-09; the states below that say "working" in simulation are Gazebo results, no longer maintained
-  unity_simulator: in_progress   # D-019, D-020: four layers built and checked in Python (build_all.py); built inside Unity 6000.3.30f1 on Jih's Mac 10 Dec: report clean, EditMode 44/44 (docs/reports/2026-12-10-unity-first-run/); grass tufts read as grass, ground check 30/30 (docs/reports/2026-12-10-unity-tufts/, looks only); Play mode and the Python link not run yet
+  gazebo_simulator: finalized   # D-022 (was frozen, D-018): tag gazebo-final and branch gazebo-archived at 0449e7f; the states below that say "working" in simulation are Gazebo results, history
+  unity_simulator: in_progress   # simulator of record and source of truth since D-022; D-019, D-020: four layers built and checked in Python (build_all.py); built inside Unity 6000.3.30f1 on Jih's Mac 10 Dec: report clean, EditMode 44/44 (docs/reports/2026-12-10-unity-first-run/); grass tufts read as grass, ground check 30/30 (docs/reports/2026-12-10-unity-tufts/, looks only); Play mode and the Python link not run yet
   design_v2: working        # D-013 to D-017 (3D LiDAR approved, plan v4): two computers, 12 V 20 Ah battery, placement search, LiDAR 0.30 m; simulation only; owners' review open
   params_to_model: working
   manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; faked gamepad only
@@ -15,7 +15,7 @@ deliverables:
   perception: in_progress   # MVP in sim
   eval: in_progress
   repo_ci: working        # CI green on GitHub 2026-12-02
-  dev_env: in_progress   # Linux verified; Mac partly run (env, build, teleop start; Gazebo window and sensors not reported)
+  dev_env: in_progress   # Linux verified; Mac: env, build, teleop start; Unity 6000.3.30f1 and the CLI run (10 Dec); Gazebo no longer needed (D-022)
   team_goals: in_progress   # GitHub issues + Discord webhook channel
   agent_skills: working
   robustness_dr: working   # simulation only
@@ -23,7 +23,7 @@ known_issues:
   - 13_m_of_walkway_line_clips_building_walls_or_ends_in_a_doorway_not_fixed   # tools/campus_surface.py lines; indoor links are marked and left out since 9 Dec, links through a building's doors since 10 Dec
   - walks_meeting_at_powers_corridor_end_1p5_m_inside_its_outline_left_open_not_checked_on_site   # node 55, docs/reports/2026-12-10-door-links/
   - grass_numbers_are_chosen_not_measured_rolling_resistance_0p2_plus_0p2_per_mps_lip_1p5_cm   # docs/reports/2026-12-09-grass/
-  - ground_friction_has_no_effect_in_this_simulator_build_only_the_wheels_friction_counts   # DART 6.19.5, gz-physics 7.5.0
+  - ground_friction_has_no_effect_in_the_finalized_gazebo_build_only_the_wheels_friction_counts   # DART 6.19.5, gz-physics 7.5.0; history (D-022)
   - simulated_motors_have_a_flat_torque_cap_with_the_default_cap_the_cart_does_not_slow_on_grass   # BLOCKERS
   - perception_does_not_see_the_edge_of_a_path_only_the_map_keeps_the_cart_on_it
   - walkway_lines_off_the_route_picture_fitted_only_to_a_50_cm_photo   # 136 points moved (9-10 Dec, tools/campus_walk_fit.py --wide, round 3 --split --profile: south sidewalk, narrow walks, under trees, canopy); points within 2 m of a building and moves under 0.5 m left; 15 of 34 walks on the route picture cannot be measured (roof, shadow, plaza)

@@ -23,9 +23,11 @@ not built yet. These are the fixed rules it must follow.
 ## Rules
 
 - **Simulation is for development, never for performance claims.** Every sim report is stamped
-  "SIMULATION ONLY" in its title. Sim cannot reproduce glare, rain or snow.
+  "SIMULATION ONLY" in its title. The simulator (Unity since D-022) has no glare, rain or snow.
 - Fusion rule: never discard a LiDAR detection because the camera sees nothing.
-- Ground truth in sim: Gazebo poses (`/ground_truth`, actor poses), never the system under test.
+- Ground truth in sim: the simulator's own poses (in Unity the cart's 4-number observation and the scene's
+  objects; in Gazebo, history at `gazebo-final`, `/ground_truth` and actor poses), never the system under test.
+  The live-sim scoring (`tests/campus_perception_eval.py`) ran in Gazebo; no Unity version yet.
 - Latency = detection publish time − sensor header stamp. Claims only from the Jetson.
 - Detector: RF-DETR Nano (Apache-2.0). YOLO (Ultralytics) is AGPL-3.0: do not add it.
 - The OAK-D Lite is passive stereo: no depth in the dark. Night detection relies on LiDAR.

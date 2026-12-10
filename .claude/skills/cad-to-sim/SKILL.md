@@ -1,45 +1,45 @@
 ---
 name: cad-to-sim
-description: Regenerate the cart's Gazebo model (SDF, meshes, inertias, sensors) from params/cart.yaml and the CAD exports, then prove it spawns, drives, articulates over lips and publishes every sensor topic. Use after any change to params, cad/src or tools/gen_model.py.
+description: Carry a change of params/cart.yaml or the CAD into the simulator. Since D-022 the simulator is Unity - the cart there is cart.json, written from params/cart.yaml by tools/unity_export.py and checked by build_all.py, the unity_bridge tests and the EditMode tests. The Gazebo model (SDF from tools/gen_model.py with the CAD meshes) is finalized at the tag gazebo-final and is history only. Use after any change to params, cad/src or tools/gen_model.py.
 ---
 
-# CAD → simulation
+# CAD and params → simulation (Unity)
 
-Pipeline: `params/cart.yaml` → `cad run cad/src/exports.py` (meshes) → `tools/gen_model.py` (SDF)
-→ `colcon build` (installs model + world) → tests.
+`params/cart.yaml` stays the one source of the cart's geometry, masses, motor limits and sensor specs (rule 2).
+Pipeline today: `params/cart.yaml` → `tools/unity_export.py` writes `cart.json` (run by `build_all.py`) → Unity
+builds the cart from it (`PNW > Add Cart To Scene`, `CampusBatch.AddCart` inside `BuildAll`). The Unity cart is
+made of primitives sized by `cart.json`; the CAD meshes are not used there. Never shape the cart in the Unity
+Editor.
 
 ## Steps
 
 ```bash
-cad run cad/src/exports.py --no-renders          # only if CAD changed: writes cart_description/meshes/*.glb
-python tools/gen_model.py --sensors               # prints mass/size summary and runs param checks
-gz sdf -k cart_description/models/cart/model.sdf  # must print "Valid." (gz_frame_id warnings are expected)
-export COLCON_LOG_PATH=build/colcon_log           # colcon's default log/ is the project log
-colcon build && source install/setup.bash
-python tests/drive_test.py --lip 0.03 --torque 0.56     # Gazebo-only: bump, step, 1:12 ramp
-bash tests/ros_smoke.sh                                  # ROS 2: every topic at rate + 5 s drive
-python tools/snapshot.py --out docs/img                  # pictures from a viewing camera and the onboard camera
+cad run cad/src/exports.py --no-renders          # only if CAD changed: STEP, meshes, and the design checks first
+python tools/unity_look/build_all.py             # cart.json from the params; its check holds it to params/cart.yaml
+python -m pytest unity_bridge/tests              # Python 3.10.12: mass and centre of mass equal tools/gen_model.py's
+unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll
+unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.Report
+unity test unity/CampusSim --mode EditMode       # LawnDragLawTests read the standing loads from cart.json
 ```
 
 ## What must hold
 
-| Test | Pass |
+| Check | Pass |
 | --- | --- |
-| gen_model param checks | `param checks: ok` (envelope, mass ≤ budget, arms clear body and wheels, tub fits) |
-| drive_test | `passed_bump`, `passed_step`, `passed_ramp` all true; `mimic_error_max_deg` < 1 |
-| ros_smoke | no FAIL lines; WARN on camera rate is expected with software rendering |
-| snapshot | the cart looks like `cad/renders/cart_iso.png`, upright, wheels on the ground |
+| `build_all.py` | every check passes, including "cart.json repeats params/cart.yaml" |
+| `unity_bridge` tests | all pass |
+| `CampusBatch.Report` | no errors; the cart is in the scene |
+| EditMode tests | exit 0 |
+| a screenshot or Play mode look | the cart upright, wheels on the ground (Play mode never run yet: say so if not done) |
 
-## Conventions
+Not in Unity yet: driving over lips and ramps, hard braking, sensor topics. After a change to masses, wheel or caster
+positions or braking there is no Unity test yet; `tests/drive_test.py` and `tests/brake_tip_test.py` at
+`gazebo-final` were the last evidence (`CLAUDE.md` section 6). Kinematics and mass changes: Adrian approves.
 
-- Visual meshes come from CAD; collisions stay primitive boxes and cylinders (fast, stable physics).
-- cad's GLBs are metres and Y-up; `gen_model.py` rolls mesh visuals +90° to make them Z-up in
-  Gazebo. If a mesh lies on its side, that roll is missing.
-- Masses and inertias come from `params/cart.yaml`, not from CAD solids (the CAD shell is solid,
-  not hollow, so its mass is meaningless).
-- The cart is two driven wheels and two swivel casters (D-013): no differential. Default physics engine: DART.
-- Never edit generated files (`model.sdf`, worlds). Change the generator or the params.
+## Gazebo model (finalized, history)
 
-## How to verify
-
-All four rows above pass, and `log/LOG.md` gets the drive_test JSON line and the snapshot path.
+At the tag `gazebo-final` the cart was an SDF model: `tools/gen_model.py --sensors` (masses and inertias from the
+params, CAD meshes from `cart_description/meshes/` as visuals rolled +90° to Z-up, primitive collisions), checked
+with `gz sdf -k`, `colcon build`, `python tests/drive_test.py --lip 0.03`, `bash tests/ros_smoke.sh` and
+`python tools/snapshot.py`, on DART. Nobody keeps it passing. `tools/gen_model.py` is still read for the mass and
+centre of mass by `unity_bridge/tests/test_cart_mass_matches_gen_model.py`.

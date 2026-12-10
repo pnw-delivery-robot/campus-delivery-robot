@@ -1,10 +1,34 @@
 # Getting started
 
-The sim runs in a conda environment from RoboStack (ROS 2 Jazzy + Gazebo Harmonic).
-**Verified: Linux x86_64.** macOS and Windows use the same file but nobody has run them yet; if you do,
-post what happened in an issue labelled `dev-env` (the `dev-env-doctor` skill helps).
+Two parts. The simulator is **Unity 6 with ML-Agents** (D-022, 10 Dec 2026). The real cart's software is ROS 2
+Jazzy, in a conda environment from RoboStack. The Gazebo simulator is finalized at the tag `gazebo-final` and kept
+as history (last section).
 
-## All systems
+## The simulator: Unity
+
+**Checked on Jih's Mac (Apple silicon), 10 Dec 2026**, through the Unity CLI with no menu clicking. Windows and
+Linux PCs with a desktop follow the same steps; nobody has tried them yet. Full steps: `docs/unity/README.md` and
+the `unity-campus` skill (an agent can do all of it).
+
+1. Licence and sign-in are yours to do: Unity Personal for now (issue #45); which licence the lab may use is a
+   question for Dr. Ni (`log/BLOCKERS.md`).
+2. The Unity CLI and Unity 6000.3.30f1 (`unity-campus` skill, step 2).
+3. From the repo root, with Python and these packages:
+   ```bash
+   pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless
+   python tools/unity_look/build_all.py    # every check must pass
+   unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll   # twice on a fresh project
+   unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.Report
+   unity test unity/CampusSim --mode EditMode
+   ```
+4. Open `unity/CampusSim`, press Play, click in the Game view and walk with W A S D (`docs/unity/README.md`,
+   First run, step 7). Play mode has not been tried yet: write down what looks wrong.
+5. The Python bridge needs Python 3.10.12: `docs/unity/python-bridge.md`.
+
+## The real cart's ROS 2 code
+
+**Verified: Linux x86_64.** macOS and Windows use the same file but have not been fully run; if you do, post what
+happened in an issue labelled `dev-env` (the `dev-env-doctor` skill helps).
 
 ```bash
 git clone https://github.com/pnw-delivery-robot/campus-delivery-robot.git
@@ -14,56 +38,30 @@ micromamba create -f environment.yml
 micromamba activate cart-sim
 export COLCON_LOG_PATH=build/colcon_log      # our log/ folder is the project log
 colcon build && source install/setup.bash
-bash tests/ros_smoke.sh                      # should end with all OK
+python -m pytest cart_perception/test        # perception, curb detector, safety monitor logic
+python tests/teleop_mux_check.py             # gamepad over keyboard over autonomy, no simulator
 ```
 
-## Linux (Ubuntu 24.04, CachyOS, …)
-Works as above. Add `gui:=true` to `ros2 launch cart_bringup sim.launch.py` for the Gazebo window.
-
-## macOS (Apple silicon)
+### macOS (Apple silicon)
 **Partly run** (2026-12-02, Jih's Mac, Anaconda): the environment installs, `colcon build` works and the
-keyboard teleop starts and publishes. Not reported yet: whether the Gazebo window opens, whether the simulated
-sensors render and whether `bash tests/ros_smoke.sh` passes. Needs macOS 14 or newer. No Docker needed.
-In zsh, with Anaconda or Miniconda already installed:
-
-```zsh
-mkdir -p ~/Desktop/repos && cd ~/Desktop/repos
-git clone https://github.com/pnw-delivery-robot/campus-delivery-robot.git && cd campus-delivery-robot
-conda env create -f environment.yml                # 10-20 min, about 880 MB
-conda activate cart-sim
-export COLCON_LOG_PATH=build/colcon_log
-colcon build && source install/setup.zsh           # zsh: setup.zsh, not setup.bash
-ros2 launch cart_bringup campus.launch.py gui:=true follow_route:=false
-```
-
-Then, in a **new** terminal window:
-
-```zsh
-cd ~/Desktop/repos/campus-delivery-robot
-conda activate cart-sim && source install/setup.zsh
-python tools/wasd_teleop.py                        # W A S D, Shift = faster, Space = stop, X = quit
-```
-
-The launch file starts Gazebo's simulation and its window as two processes on macOS, because Gazebo cannot
-run both in one there.
+keyboard teleop starts and publishes. Needs macOS 14 or newer. No Docker needed. In zsh, with Anaconda or
+Miniconda already installed: `conda env create -f environment.yml` (10-20 min, about 880 MB), `conda activate
+cart-sim`, then `source install/setup.zsh` (not `setup.bash`) after `colcon build`.
 
 - **`command not found: ament_zsh_to_array`** appears when `conda activate cart-sim` is run again in a
   terminal that already sourced `install/setup.zsh`. It is harmless (everything is still set up); a new
   terminal window avoids it.
-- **The cart does not move.** The safety monitor does not let the cart drive without a fresh cloud from the
-  simulated 3D LiDAR, and nobody has confirmed that Gazebo renders the sensors on macOS. Check with
-  `ros2 topic hz /lidar3d/points` (should be about 5.5 Hz). If it is silent, `python tools/wasd_teleop.py --raw`
-  drives the wheels directly, with nothing stopping the cart for obstacles.
-- **The window does not open or is very slow.** Leave out `gui:=true` and watch with Foxglove (below).
 
-Post what happened in an issue labelled `dev-env`, with the output of `bash tests/ros_smoke.sh`.
+### Windows
+Use **WSL2 with Ubuntu 24.04** and follow the Linux steps. Native win-64 RoboStack exists but is not verified.
 
-## Windows
-Use **WSL2 with Ubuntu 24.04** and follow the Linux steps (WSLg shows the Gazebo window). Native win-64
-RoboStack exists but is not verified.
+## The Gazebo simulator (finalized, history)
 
-## Watch the sim from any browser
-`ros2 launch foxglove_bridge foxglove_bridge_launch.xml` → open Foxglove, connect to `ws://localhost:8765`.
+`git checkout gazebo-final` and read that version of this page. It launched with
+`ros2 launch cart_bringup sim.launch.py` (`gui:=true` for the window) or `campus.launch.py`, was checked with
+`bash tests/ros_smoke.sh`, and could be watched in Foxglove (`ros2 launch foxglove_bridge
+foxglove_bridge_launch.xml`, then `ws://localhost:8765`). Whether its window and sensors worked on macOS was never
+reported. Nobody keeps it passing.
 
 ## CAD tools (only if you work on the CAD)
 `uv tool install cad && cad telemetry off && cad server start`, then see [[CAD Workflow]].

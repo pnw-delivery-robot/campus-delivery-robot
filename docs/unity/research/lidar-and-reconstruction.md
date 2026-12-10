@@ -153,7 +153,8 @@ size is unknown until we own a unit [U]. What follows from this and the manual:
 - All spokes meet at the axis, so density is highest there and falls towards the rim, as the manual says [V: W2].
   Our mount points the axis forward and 15 deg down [V: F1], which puts the dense region where the cart is going.
 
-**Our Gazebo model differs from this.** It has 38 spokes a turn, each with 296 points from the axis to the rim,
+**Our Gazebo model (finalized at `gazebo-final`; built from `spokes_per_s`, `rev_per_s` and `points_per_s` in
+`params/cart.yaml`, which still hold these numbers) differs from this.** It has 38 spokes a turn, each with 296 points from the axis to the rim,
 identical every turn [V: F4]. The real unit has about 78 half-sweeps a turn with about 145 points each [U: from
 the above]. Points per turn are the same; azimuth gaps are half as wide and points along a spoke half as dense.
 The mount study counted returns on test shapes with the 38-spoke pattern [V: F4], so its counts will change. This

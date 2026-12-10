@@ -1,7 +1,9 @@
 # Architecture: what exists and what is missing
 
 > Decision D-013 (2026-12-02) changes the drive, the firmware layer and the parts: read `docs/design-v2.md`
-> next to this page. The layers and the gaps below are otherwise unchanged.
+> next to this page. Since 10 Dec 2026 (D-022) the simulator is Unity 6 with ML-Agents (`docs/unity/`); the
+> Gazebo simulator is finalized at the tag `gazebo-final` and kept as history. The real cart's software below
+> (ROS 2 on the Pi and the Jetson) is unchanged.
 
 ## Which computer does what (D-015, 2026-12-02)
 
@@ -13,7 +15,7 @@ and stop with the Jetson switched off.**
 | Plugged into it | RoboClaw (USB), RPLIDAR C1 (USB), ZED-F9P GPS (USB), gamepad receiver (USB), BNO085 and 2 × VL53L1X on its own I2C pins; approved, not bought: Unitree L2 3D LiDAR (Ethernet through a USB adapter) | OAK-D Lite (USB 3) |
 | Runs | motor driver and wheel odometry, command mux, **safety monitor**, curb detector, LiDAR obstacle tracker, localisation (`robot_localization`), Nav2 path following and obstacle avoidance, logging | camera driver, camera detector, camera + LiDAR fusion, the rerouting AI (Andre's paper), any training or model evaluation |
 | If it dies | the cart stops: the RoboClaw gets no more commands (the driver must send commands that expire) and the E-stop still cuts power | the cart keeps driving on LiDAR and curb sensors, with no camera labels and on the last route it was given |
-| Start it in the simulator with | `perception.launch.py ai:=false` | `perception.launch.py` (default `ai:=true` adds the camera fusion node) |
+| Start it with (Gazebo did this at `gazebo-final`; no Unity link to ROS 2 yet) | `perception.launch.py ai:=false` | `perception.launch.py` (default `ai:=true` adds the camera fusion node) |
 
 Why split at all: the Jetson is the only part that can run a neural network at camera rate, and model work
 means reflashing, new JetPack versions and containers that break. None of that should be able to stop the
@@ -35,35 +37,38 @@ https://open-source-rover.readthedocs.io/en/stable/ · Leo Rover Vision Pack int
 
 ## Layers
 
-Written 2026-12-02. One row per layer of the system, bottom to top. "In simulation" is what runs today in
-ROS 2 + Gazebo. "On the real cart" is what exists as hardware or code that would run on it: today, nothing.
-To-do lists: `docs/roadmap.md` and the team issues it links.
+Written 2026-12-02; the Unity column added 2026-12-10 (D-022). One row per layer of the system, bottom to top.
+"In Unity" is what the simulator of record has today (`docs/unity/`), simulation only. "In Gazebo" is what the
+finalized Gazebo simulator had at `gazebo-final`: history, not reproduced in Unity. "On the real cart" is what
+exists as hardware or code that would run on it: today, nothing. To-do lists: `docs/roadmap.md` and the team
+issues it links.
 
-| # | Layer | In simulation today | On the real cart | Missing piece | Owner |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Frame, suspension, wheels | model generated from `params/cart.yaml`; drives, climbs 3 cm lips and 1:12 ramps | nothing | frame-first design (D-012); **steering decision: the cart cannot turn at rated torque** | Mechanical, Mechatronics |
-| 2 | Power and safety chain | not modelled | nothing | battery product, wiring diagram, E-stop that cuts motor power, remote stop | Electrical |
-| 3 | Motor control | Gazebo's diff-drive plugin stands in for it | nothing | RoboClaw on USB to the Pi with Basicmicro's ROS 2 driver (D-013, D-015); commands that expire when the Pi goes quiet | Mechatronics |
-| 4 | Sensor drivers | Gazebo sensors bridged to ROS: `/scan`, `/camera/image`, `/tof/left`, `/tof/right`, `/imu`, `/gps/fix` (an ideal RTK fix) | nothing | real drivers: RPLIDAR, OAK-D, BNO085, and a VL53L1X driver that sends two zone ranges | Perception, Mechatronics |
-| 5 | Robot description | SDF generated for Gazebo | nothing | a URDF and transform tree for the real cart (sensor poses as measured) | Perception |
-| 6 | Perception | LiDAR tracks, two-zone curb detector, camera overlay, safety monitor | nothing | a camera detector (RF-DETR Nano), stereo depth, curb detection from depth, running on the Jetson | Perception |
-| 7 | **Localisation and mapping** | **none: the cart is told its true position by Gazebo.** A simulated GPS fix is published since 2026-12-02 but nothing uses it yet | nothing | `robot_localization` fusing wheel odometry, IMU and GPS (Nav2's GPS tutorial); SLAM only if GPS beside the buildings is not good enough | Perception, Routing |
-| 8 | **Navigation** | a simple route follower on that true position | nothing | Nav2: local planner, costmap from the LiDAR, recovery behaviours, the Route Server | Perception, Routing |
-| 9 | Routing | campus graph generated; Route Server interface checked | nothing | the rerouting nodes, edge cost updates, a second route | Routing |
-| 10 | Operations | Foxglove view, headless launch, tests | nothing | joystick driving, start on boot, logging, lab network, LTE | Comms, Perception |
-| 11 | Evaluation | scoring against Gazebo ground truth | nothing | scoring from recorded real drives, camera-only and LiDAR-only baselines | Perception |
-| 12 | Simulation world | PNW Hammond campus (see `docs/campus-accuracy.md`) | n/a | survey numbers, eye-level looks | Perception |
+| # | Layer | In Unity (simulator of record) | In Gazebo (history, `gazebo-final`) | On the real cart | Missing piece | Owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Frame, suspension, wheels | `cart.json` from `params/cart.yaml`; a first cart model (speed set every physics step), never driven in Play mode | model generated from `params/cart.yaml`; drove, climbed 3 cm lips and 1:12 ramps | nothing | frame-first design (D-012); **steering decision: the cart cannot turn at rated torque** | Mechanical, Mechatronics |
+| 2 | Power and safety chain | not modelled | not modelled | nothing | battery product, wiring diagram, E-stop that cuts motor power, remote stop | Electrical |
+| 3 | Motor control | two wheel speeds with a flat torque cap (`DiffDrive`, `LawnDrag`); never run in Play mode | Gazebo's diff-drive plugin stood in for it | nothing | RoboClaw on USB to the Pi with Basicmicro's ROS 2 driver (D-013, D-015); commands that expire when the Pi goes quiet | Mechatronics |
+| 4 | Sensor drivers | the `ego` camera (640 x 360) to Python through ML-Agents; no LiDAR, ToF, IMU or GPS yet | Gazebo sensors bridged to ROS: `/scan`, `/camera/image`, `/tof/left`, `/tof/right`, `/imu`, `/gps/fix` (an ideal RTK fix) | nothing | real drivers: RPLIDAR, OAK-D, BNO085, and a VL53L1X driver that sends two zone ranges | Perception, Mechatronics |
+| 5 | Robot description | `cart.json`, written from `params/cart.yaml` | SDF generated for Gazebo | nothing | a URDF and transform tree for the real cart (sensor poses as measured) | Perception |
+| 6 | Perception | none in Unity; a Python vision model can drive from the camera (`run_vision`), never run | LiDAR tracks, two-zone curb detector, camera overlay, safety monitor (the ROS 2 code in `cart_perception/`) | nothing | a camera detector (RF-DETR Nano), stereo depth, curb detection from depth, running on the Jetson | Perception |
+| 7 | **Localisation and mapping** | **none: Python is told the cart's true position** (the 4-number observation) | **none: the cart was told its true position by Gazebo.** A simulated GPS fix was published but nothing used it | nothing | `robot_localization` fusing wheel odometry, IMU and GPS (Nav2's GPS tutorial); SLAM only if GPS beside the buildings is not good enough | Perception, Routing |
+| 8 | **Navigation** | a cart NavMesh agent type on walks and roads; nothing drives it yet | a simple route follower on that true position | nothing | Nav2: local planner, costmap from the LiDAR, recovery behaviours, the Route Server | Perception, Routing |
+| 9 | Routing | the generator's route (356.2 m) in the manifest | campus graph generated; Route Server interface checked | nothing | the rerouting nodes, edge cost updates, a second route | Routing |
+| 10 | Operations | the Unity CLI and `CampusBatch` (build, report, screenshots), a walk-around camera | Foxglove view, headless launch, tests | nothing | joystick driving, start on boot, logging, lab network, LTE | Comms, Perception |
+| 11 | Evaluation | none yet | scoring against Gazebo ground truth | nothing | scoring from recorded real drives, camera-only and LiDAR-only baselines | Perception |
+| 12 | Simulation world | the PNW Hammond campus at 1:1 in layers: ground, hollow buildings with 76 doors, props, people (`docs/unity/layers.md`) | the same campus from the same generator (see `docs/campus-accuracy.md`) | n/a | survey numbers, eye-level looks | Perception |
 
 ## The gaps that matter most
 
-1. **The cart does not know where it is.** Every drive in simulation uses Gazebo's true position. Layers 7 and 8 do
-   not exist. This is the largest piece of software still to write, and it can start now, in simulation:
-   the simulated GPS fix (`/gps/fix`), IMU and wheel odometry are there to feed `robot_localization`.
-2. **Nothing connects ROS to motors.** Layer 3 is a plugin until a RoboClaw and one motor are on a bench.
+1. **The cart does not know where it is.** Every simulated drive used Gazebo's true position, and Unity gives
+   Python the true position too. Layers 7 and 8 do not exist. This is the largest piece of software still to
+   write. Gazebo had the simulated GPS fix (`/gps/fix`), IMU and wheel odometry to feed `robot_localization`
+   (the unfinished work is kept as the tag `archive/feat/localization`); Unity has no IMU, GPS or ROS 2 link yet.
+2. **Nothing connects ROS to motors.** Layer 3 is simulated until a RoboClaw and one motor are on a bench.
 3. **No power or safety design on a bench.** The battery maths is done (`docs/reports/2026-12-03-iteration/`),
    the wiring is a sketch. Nothing may drive near people before the E-stop chain exists.
 4. **The 2D LiDAR sees one slice of the world, 0.30 m up.** A bench approached between its legs, a scooter's
-   deck and a car-park wheel stop are missed. A forward 3D LiDAR closes this in simulation (D-016,
+   deck and a car-park wheel stop are missed. A forward 3D LiDAR closed this in Gazebo (D-016,
    `docs/reports/2026-12-04-front-3d-lidar/`); the part is approved (D-017) but not bought or bench-checked.
    How the commercial robots do it: Starship uses cameras with radar, ultrasonics and time-of-flight and no
    LiDAR; Serve, Avride, Ottonomy and Coco 2 use a 3D LiDAR with cameras. None relies on one 2D LiDAR.
@@ -72,6 +77,6 @@ To-do lists: `docs/roadmap.md` and the team issues it links.
 
 ## Order that keeps people unblocked
 
-- Now, in parallel: wiring diagram and E-stop chain (2), RoboClaw on a bench (3), localisation and Nav2 in
-  simulation (7, 8), rerouting against the simulated campus (9).
+- Now, in parallel: wiring diagram and E-stop chain (2), RoboClaw on a bench (3), the LiDARs and the drive in
+  Unity (1, 3, 4), localisation and Nav2 (7, 8), rerouting against the campus graph (9).
 - When parts arrive: bench tests of 2, 3, 4; then the rolling chassis; then sensors and 5; then 7 and 8 on real data.

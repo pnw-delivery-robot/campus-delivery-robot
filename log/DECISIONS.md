@@ -320,3 +320,37 @@ Lawshe Hall's west front is rebuilt from the lidar (canopy, open wing, piers).
 (4) A building moved apart from neighbours it touches is cut back to their walls (Potter).
 Not decided: which datum the campus frame claims (WGS 84 or NAD83), for GPS and RTK (BLOCKERS). The route graph
 keeps its ids and the route is unchanged, so Andre's interface is not touched.
+
+## D-022 · 2026-12-10 · Unity is the project's simulator and its source of truth; Gazebo is finalized and dropped (Jih)
+Jih: "keep unity as the source of truth of the project from now on so update every documentation, gazebo will be
+left as it is as a 'finalized' version / dropped."
+(1) **Unity 6 with ML-Agents is the simulator of record** (`unity/`, `unity_bridge/`, `docs/unity/`, built by
+`tools/unity_look/build_all.py` and put into Unity with the `unity-campus` skill; D-019, D-020). Every new
+simulation result comes from Unity and is labelled "simulation only". `CLAUDE.md`, the docs and the project skills
+say so; `CLAUDE.md` section 6 names the Unity check for each kind of change.
+(2) **Gazebo is finalized and dropped.** Its files stay in the repo unchanged, as history: `cart_gazebo/`, the
+Gazebo launch and bridge, the generated Gazebo worlds, the Gazebo tests in `tests/`, and the vendored `gazebo`
+skill (the project skills keep their Gazebo steps in a "history" section). The finalized version is the tag
+`gazebo-final`, at `0449e7f` (in `main`); Jih asked for a branch too, so the branch `gazebo-archived` points at the same commit.
+Nobody fixes, extends or maintains it; whoever still needs it checks out the tag. A Gazebo result says nothing
+about Unity until it is reproduced there.
+(3) **Unchanged:** `params/cart.yaml` stays the one source of geometry, masses, motor limits and sensor specs
+(rule 2). `worlds_src/`, `tools/gen_campus.py` and the `tools/campus_*.py` it uses, and the CAD stay in use: the
+Unity campus and cart are built from them. Geometry is never edited in the Unity scene or Editor. Only the Gazebo
+simulator is dropped: the ROS 2 code for the real cart (perception, curb detector, safety monitor, command mux,
+teleop, Nav2) is not.
+Supersedes D-018 (1) and (4): "frozen" becomes "finalized and dropped", the branch `frozen/gazebo-2026-12-09` gives
+way to the tag `gazebo-final` (the branch was deleted), and the Gazebo test rules of `CLAUDE.md` section 6 give
+way to Unity checks. D-018 (3) stands: the measured campus is the asset. D-018 (2) changes in form only: the parked branches are still
+not merged, but on the same day (Jih: "merge all into main and squash all branches, theres too many") every branch
+but `main` was deleted from GitHub once its work was in `main`, and the unfinished ones are kept as tags:
+`archive/feat/furnish-the-main-walk-by-rule`, `archive/feat/campus-photo-15cm`, `archive/feat/localization` and
+`archive/spike/one-centre-caster` (still needs Adrian's approval). `git push origin archive/<name>^{commit}:refs/heads/<name>`
+brings one back as a branch.
+Cost: every "working in simulation" result in `log/STATUS.md` is still a Gazebo result. No Unity test yet drives
+the cart over a lip, brakes it hard, meets a curb, drives it on the lawn, stops it before a drop or for furniture,
+takes it through the covered walkway or along the route; for each, the Gazebo test at `gazebo-final` was the last
+evidence.
+CI: the `sim` job (Gazebo) still runs unchanged, when a pull request touches files outside the Unity work, docs,
+log, CAD and agent files (the `changes` job), until someone decides to drop it.
+Not decided: dropping the `sim` CI job; whether ROS 2 stays on the real cart (left open by D-018, not changed here).

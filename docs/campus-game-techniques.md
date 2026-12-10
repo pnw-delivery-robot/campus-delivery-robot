@@ -4,6 +4,11 @@ Jih, 9 Dec: "do a lot of cleanup AI stuff for campus. also, i found this in the 
 can apply some techniques." He listed five. This is what each means for a Gazebo campus that has to be true for
 wheels, LiDAR and cameras, and that lives in a public repo. Simulation only.
 
+> Since 10 Dec 2026 the simulator is Unity (D-022); Gazebo is finalized at the tag `gazebo-final`. What is said
+> below about the data and the generator carries over. The Unity props and people (`docs/unity/layers.md`,
+> `docs/unity/life.md`) have since taken up two of the techniques: parked cars in stalls, sign posts at the
+> accessible stalls and light poles on the car-park islands, each read off the photo; and people who walk the walks.
+
 | Technique | Take it? | Here |
 | --- | --- | --- |
 | Streaming real-world geography (Cesium, Google Photorealistic 3D Tiles) | No | Google's tile policies rule out saving the tiles, extracting geometry and machine use (`docs/campus-sources.md`). The mesh is one fused skin: no curb a wheel can meet, no separate lamp post for the LiDAR, real cars and people baked in. The open version of the same idea is what `tools/gen_campus.py` already does: state lidar for heights and trees, the state photo for surfaces, OpenStreetMap for paths and outlines. |

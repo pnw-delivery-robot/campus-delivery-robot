@@ -2,7 +2,9 @@
 
 The cart's shape is Python ([build123d](https://build123d.readthedocs.io/en/latest/)) driven by the same
 `params/cart.yaml` as the simulation. Change a number in params, re-run, and the STEP file, the renders,
-the sim meshes and the design checks all follow. Adrian owns the mechanical design; this is the
+the meshes and the design checks all follow. The simulator is Unity (D-022): its cart is built from primitives
+sized by `cart.json`, which `tools/unity_export.py` writes from the same params. The meshes below were for the
+Gazebo model, finalized at the tag `gazebo-final`. Adrian owns the mechanical design; this is the
 starting point he edits or replaces (D-001, RG-A1).
 
 ![The cart, CAD v2](renders/cart_iso.png)
@@ -37,7 +39,7 @@ cd cad
 cad run src/checks.py                      # ~1 min: envelope, caster sweep, clearance, bucket, tip-over
 cad run src/exports.py                     # STEP + meshes + renders (add --no-renders to skip renders)
 python ../tools/compare_renders.py         # side-by-side of changed renders vs main, in cad/tmp/compare
-python ../tools/gen_model.py               # rebuild the Gazebo model with the new meshes
+python ../tools/unity_look/build_all.py    # the Unity campus and cart.json rebuilt from params, every check
 ```
 
 ## Outputs
@@ -45,7 +47,7 @@ python ../tools/gen_model.py               # rebuild the Gazebo model with the n
 | Output | Where | In git? |
 | --- | --- | --- |
 | `cart.step` | `cad/STEP/` | no, CI artifact (import into Onshape: see the `onshape-release` skill) |
-| one GLB per sim link | `cart_description/meshes/` | yes, so the sim runs without the CAD tools |
+| one GLB per sim link | `cart_description/meshes/` | yes (the finalized Gazebo model used them) |
 | six fixed views | `cad/renders/` | yes, reviewed on every PR |
 | check results | `cad/checks.json` | yes |
 
@@ -69,5 +71,5 @@ Fit and cable lengths of the deck parts are checked by `tools/placement_eval.py`
 - Run `checks.py` before a PR. A failing check blocks the merge.
 - The third-party reference model (`autonomous-delivery-robot-2` snapshot) is a style reference
   only. Never commit it or copy its geometry.
-- Skills: `cad-iterate` (how to change things), `cad-to-sim`, `onshape-release`,
-  plus the vendored `cad`, `render`, `engineering-drawing`, `fea`, `print3d`.
+- Skills: `cad-iterate` (how to change things), `onshape-release`, plus the vendored `cad`, `render`,
+  `engineering-drawing`, `fea`, `print3d`. `cad-to-sim` is about the finalized Gazebo model (history).

@@ -1,12 +1,15 @@
 ---
 name: campus-replica
-description: Make the Gazebo PNW Hammond campus closer to the real one - find public sources (OpenStreetMap, IndianaMap aerial photos and lidar elevation, PNW maps and pages, open street-level photos), trace or measure buildings, walkways, doors and curbs, record every number's source, regenerate the world and check it with pictures. Use for any change to worlds_src/ or tools/gen_campus.py.
+description: Make the generated PNW Hammond campus (the one Unity, the simulator since D-022, is built from) closer to the real one - find public sources (OpenStreetMap, IndianaMap aerial photos and lidar elevation, PNW maps and pages, open street-level photos), trace or measure buildings, walkways, doors and curbs, record every number's source, regenerate the campus and check it with tools/unity_look/build_all.py and pictures. Use for any change to worlds_src/ or tools/gen_campus.py.
 ---
 
 # Campus replica
 
-Inputs live in `worlds_src/`; `tools/gen_campus.py` builds worlds, the route graph, the map and the aerial
-ground model from them. Sources and their licences: `docs/campus-sources.md`. Keep that file current.
+Inputs live in `worlds_src/`; `tools/gen_campus.py` builds the campus, the route graph, the map and the aerial
+ground model from them. Unity (the simulator since D-022) is built from that output by
+`python tools/unity_look/build_all.py`; the Gazebo world the generator also writes is history (tag
+`gazebo-final`). Change the data or the generator, never the Unity scene. Sources and their licences:
+`docs/campus-sources.md`. Keep that file current.
 
 ## Rules
 
@@ -46,9 +49,11 @@ Jih, 9 Dec 2026: "use multiple data as reference". One source alone got a lamp p
 2. Measure: crop the aerial with a grid in campus metres (see how the log entries did it: pixel → local via
    `worlds_src/indiana/meta.json`; x = (lon − lon0)·cos(lat0)·111320, y = (lat − lat0)·110574).
 3. Edit `worlds_src/pnw_hammond_extra.yaml` (buildings, building_info, extra_paths, site_patches, ground, endpoints).
-4. `python tools/gen_campus.py` (graph + map), `colcon build`, `python tools/campus_snapshot.py --world
-   install/cart_gazebo/share/cart_gazebo/worlds/pnw_hammond.sdf` and look at the pictures.
-5. `python tests/campus_route_drive.py --torque 2.26 --grip 0.5` still reaches Calumet Hall.
+4. `python tools/gen_campus.py` (graph + map), `python tools/unity_look/build_all.py` (every layer check; its
+   truth check holds Unity's route, curbs and ground to the generator's), then in Unity `CampusBatch.BuildAll`
+   and `CampusBatch.Screenshot` (the `unity-campus` skill), and look at the pictures.
+5. The cart still reaching Calumet Hall: no Unity test yet; `tests/campus_route_drive.py` at `gazebo-final`
+   was the last evidence.
 6. Log entry + `docs/campus-sources.md`.
 
 ## Buildings that are not solid blocks
@@ -61,8 +66,9 @@ Jih, 9 Dec 2026: "use multiple data as reference". One source alone got a lamp p
   `campus_lidar.load_points()`; roofs lean in the aerial photo, lidar points do not); what is there and how many
   from Street View (`street-view-survey` skill: counts and kinds, never lengths); the rest is `estimated` until
   the tape survey. Write down what was seen and not built under `seen_not_built`.
-- After a change: `python tests/campus_buildings_check.py` (no simulator), `colcon build`, pictures with
-  `python tools/campus_snapshot.py --views-json <file>`, then `python tests/campus_covered_walkway_test.py`.
+- After a change: `python tests/campus_buildings_check.py` (no simulator), `build_all.py` (outlines, heights,
+  hollow shells, doors), Unity pictures. Driving under a roof and beside columns: no Unity test yet;
+  `tests/campus_covered_walkway_test.py` at `gazebo-final` was the last evidence.
 - `python tools/gen_campus.py --no-details` builds the campus of solid blocks, for comparison.
 
 ## How it looks: building fronts, tree crowns, sky
@@ -75,11 +81,11 @@ Jih, 9 Dec 2026: "use multiple data as reference". One source alone got a lamp p
   without one it gets `concrete_grey`. Street View may say WHAT a wall is made of, never how wide a window is,
   and no Google or PNW picture is ever a texture. Google's 3D tiles (Blosm's city import) are not allowed at
   all: `docs/campus-sources.md`.
-- The LiDARs and the ToF sensors see visual meshes. After changing the looks: `python tests/campus_looks_check.py`
-  (no simulator), `colcon build`, pictures (`tools/campus_snapshot.py --views-json
-  docs/reports/2026-12-08-campus-looks/views.json`), then `python tests/campus_covered_walkway_test.py`.
-- Check the speed before adding triangles: the campus runs at about 0.3 times real time with every sensor
-  rendering on two CPU cores.
+- In Unity these fronts and crowns are in the truth layer `campus.glb` only, under the look layers, which make
+  their own in code (`tools/unity_look/`, `docs/unity/layers.md`). Gazebo's LiDARs saw visual meshes; Unity's are
+  to cast against colliders (D-019). After changing the looks: `python tests/campus_looks_check.py` (no
+  simulator), `build_all.py`, Unity pictures.
+- Mind the size before adding triangles: each Unity layer GLB has a budget its check enforces (15 MB).
 
 ## Ground levels, curb ramps and trees
 
@@ -89,8 +95,8 @@ Jih, 9 Dec 2026: "use multiple data as reference". One source alone got a lamp p
   thresholds at the top of the file, or after adding tiles; look at the mask over the photo before committing.
 - `tools/campus_ground.py` turns the mask into two levels (car surfaces at 0, everything else one curb up),
   puts a 1:12 ramp wherever a walkway centreline changes level, and writes the photo-draped mesh, the curb
-  faces, the trees and **one collision mesh**. Do not go back to collision boxes: ~4,000 boxes made DART 30×
-  slower. Numbers and their sources: `ground:` in `pnw_hammond_extra.yaml`.
+  faces, the trees and **one collision mesh** (Unity's ground colliders are this mesh, in the truth layer's
+  `Collision` group). Do not go back to collision boxes: in Gazebo ~4,000 boxes made DART 30× slower. Numbers and their sources: `ground:` in `pnw_hammond_extra.yaml`.
 - The survey is from 2018. Where the campus changed, add a `site_patches` entry (grass/concrete = raised,
   asphalt = car surface); the 2023 photo check in `campus_lidar.py` catches rebuilt asphalt on its own.
 - A ramp in the wrong place is a walkway line crossing the mask edge: fix the walkway or the patch, not the ramp.
@@ -122,18 +128,19 @@ Jih, 9 Dec 2026: "use multiple data as reference". One source alone got a lamp p
   it as `raised`; anything that needs to know where a curb face stands reads that, not the edge of a cell.
 - `tools/campus_paint.py` paints the ground picture: car surfaces dark (from the same grid as the heights),
   walkways light (from the photo, on campus only), the rest green. Looks only. `--ground-look photo` gives the
-  untouched photo. After changing it, the walkways, the site patches or the car-surface grid, rebuild, run
-  `python tests/campus_ground_look_check.py` and look at pictures (`tools/campus_snapshot.py --views-json
-  docs/reports/2026-12-04-clear-ground/views.json`). Green under the route in that check means the walkway
-  line is off the real concrete: move the line, do not widen the paint.
-- Lawn is its own collision surface (`meshes/turf.obj`, 1.5 cm above the walks, from the painter's surface map)
-  and every wheel on it is held back by rolling resistance (`cart_gazebo/plugins/terrain_drag.py`, a Gazebo
-  Python system that reads `pnw_ground/turf.npz`). Numbers: `ground.turf`, all estimates. Do not try to give
-  a ground surface less grip or tyre slip in its `<surface>`: neither does anything in this build (DART 6.19,
-  gz-physics 7.5), only the wheels' own friction counts (`docs/reports/2026-12-09-grass/`). `--no-turf` gives
-  the campus without it. Check with `python tests/campus_grass_test.py --torque 2.26 --grip 0.5`.
-- Check a change with `python tests/campus_route_drive.py --torque 2.26 --grip 0.5 --trace out.json`
-  (`--start-at 320` jumps to the last crossing) and look at `campus_curb_ramp.png`.
+  untouched photo. Unity's ground layer takes its surface maps (which raised ground is walk, which is lawn).
+  After changing it, the walkways, the site patches or the car-surface grid, rebuild, run
+  `python tests/campus_ground_look_check.py`, then `build_all.py`, and look at pictures (`tools/campus_tiles.py`,
+  Unity screenshots). Green under the route in that check means the walkway line is off the real concrete: move
+  the line, do not widen the paint.
+- Lawn is its own collision surface (`meshes/turf.obj`, 1.5 cm above the walks, from the painter's surface map;
+  in Unity the truth layer's `collision_turf`), and every wheel on it is held back by rolling resistance: in
+  Unity `LawnDrag` (`docs/unity/life.md`, checked by the EditMode `LawnDragLawTests`), the law Gazebo's
+  `cart_gazebo/plugins/terrain_drag.py` had at `gazebo-final`. Numbers: `ground.turf`, all estimates.
+  `--no-turf` gives the campus without it. Driving on grass: no Unity test yet;
+  `tests/campus_grass_test.py` at `gazebo-final` was the last evidence (`docs/reports/2026-12-09-grass/`).
+- Check a change with `build_all.py` and Unity pictures. The route drive (`tests/campus_route_drive.py`) and
+  `campus_curb_ramp.png` were Gazebo's (history, `gazebo-final`); no Unity route drive yet.
 - More lidar: the Entwine tiles are at `usgs-lidar-public.s3.amazonaws.com/IN_Statewide_Opt2_B1_2017/`
   (EPSG:3857, `ept.json` for the layout). The workspace shell can't reach it; the browser can.
 

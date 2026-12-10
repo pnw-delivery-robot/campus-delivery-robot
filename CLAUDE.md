@@ -1,13 +1,18 @@
 # Rules for people and agents working in this repo
 
-## 0. The Gazebo simulator is frozen (D-018, 9 Dec 2026)
+## 0. Unity is the simulator; Gazebo is finalized (D-022, 10 Dec 2026)
 
-Do not extend the Gazebo simulator: `cart_gazebo/`, the ROS 2 launch and bridge, the generated worlds, the
-simulator tests. New simulator work is Unity 6 with ML-Agents (`unity/`, `unity_bridge/`, `docs/unity/`).
-`worlds_src/`, `tools/gen_campus.py` and the `tools/campus_*.py` it uses, `params/cart.yaml`, the CAD and the
-perception code are still in use: Unity is built from them, and rules 1 to 5, 7 and 8 apply as before. The
-test rules in section 6 apply only to a change that touches the frozen files. A Unity result is "simulation
-only" like a Gazebo one, and a Gazebo result says nothing about Unity until it is reproduced there.
+The project's simulator of record is Unity 6 with ML-Agents: `unity/`, `unity_bridge/`, `docs/unity/`, built by
+`python tools/unity_look/build_all.py` and put into Unity with the `unity-campus` skill. Every new simulation
+result comes from Unity and is labelled "simulation only". The Gazebo simulator is finalized and dropped:
+`cart_gazebo/`, the Gazebo launch and bridge, the generated Gazebo worlds and the Gazebo tests stay in the repo
+unchanged, as history. The finalized version is the tag `gazebo-final` (`0449e7f`), also kept as the branch `gazebo-archived`. Do not extend or fix
+them.
+A Gazebo result says nothing about Unity until it is reproduced there. Still in use, because Unity is built from
+them: `params/cart.yaml` (rule 2), `worlds_src/`, `tools/gen_campus.py` and the `tools/campus_*.py` it uses, and
+the CAD. The ROS 2 code for the real cart (perception, curb detector, safety monitor, command mux, teleop, Nav2)
+is not dropped; only the Gazebo simulator is. CI's `sim` job still runs the Gazebo tests, unchanged, on a change
+outside the Unity work, docs, log, CAD and agent files, until someone decides to drop it.
 
 ## 1. Read the log first, update it last
 
@@ -23,9 +28,10 @@ Why: agents do not remember earlier sessions, and three people plus many agent r
 
 ## 2. One source of truth
 
-Geometry, masses, motor limits and sensor specs live in `params/cart.yaml`. Generated files
-(`*/models/cart/model.sdf`, worlds) are never edited by hand: change the params or the generator.
-Adrian approves changes to kinematics and mass.
+Geometry, masses, motor limits and sensor specs live in `params/cart.yaml`. Generated files (the Unity campus
+GLBs, manifests and `cart.json` in `unity/com.pnw.campus-sim/Campus/`, the Unity scene `CampusBatch` builds, and
+the Gazebo `model.sdf` and worlds) are never edited by hand, in the Unity Editor or anywhere else: change the
+params or the generator and rebuild. Adrian approves changes to kinematics and mass.
 
 ## 3. Secrets and personal data
 
@@ -39,7 +45,7 @@ Adrian approves changes to kinematics and mass.
 
 ## 4. Simulation is not evidence of real performance
 
-Label every sim result "simulation only". Gazebo cannot reproduce glare, rain or snow.
+Label every sim result "simulation only". The Unity campus has no glare, rain or snow (nor had Gazebo).
 
 ## 5. Stop when a human must decide
 
@@ -49,70 +55,76 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
 ## 6. Working conventions
 
 - Branches: `feat/...`, `fix/...`, `docs/...`, `spike/...`. Pull requests need one human review and passing tests.
-- Run `bash tests/ros_smoke.sh` and `python tests/drive_test.py --lip 0.03` before claiming the sim works.
-  Read the drive test's `passed_bump`, `passed_step` and `passed_ramp`, or add `--must-pass`: without it the test
-  exits 0 even when the cart stops at a lip. A pass needs the cart on the track and up on the landing.
-  CI requires 20 mm and reports 30 mm, which flips with half a kilogram.
-- After any change to the cart's masses, wheel or caster positions, or braking, run
-  `python tests/brake_tip_test.py`: the driven wheels are in front, so a hard stop can tip the cart forward.
-- After any change to who may command the cart (`cart_bringup/config/`, `control.launch.py`, a teleop tool),
-  run `python tests/teleop_mux_check.py`: gamepad over keyboard over autonomy, all through the safety monitor.
-  After a change to `tools/wasd_teleop.py`, also `python tests/teleop_quit_check.py`: Ctrl-C and X must both
-  end with a stop command (with `--raw` nothing else stops the cart).
+- Before claiming the simulator works: `python tools/unity_look/build_all.py` (generator, truth and look layers,
+  every layer check), `python -m pytest unity_bridge/tests` (Python 3.10.12, no Unity), and on a machine with
+  Unity the `unity-campus` skill: `CampusBatch.BuildAll`, `CampusBatch.Report` with no errors,
+  `unity test unity/CampusSim --mode EditMode`, and a look at `CampusBatch.Screenshot`'s pictures. Driving over a
+  bump, a lip or a ramp: no Unity test yet; the Gazebo drive test at `gazebo-final` was the last evidence (CI
+  required 20 mm; 30 mm at 0.6 m/s flips with half a kilogram).
+- After any change to the cart's masses, wheel or caster positions, or braking, run `build_all.py` (`cart.json`
+  must repeat `params/cart.yaml`) and the `unity_bridge` tests. A hard stop can tip the cart forward (driven
+  wheels in front): no Unity test yet; `tests/brake_tip_test.py` at `gazebo-final` was the last evidence.
+- After any change to who may command the real cart (`cart_bringup/config/`, `control.launch.py`, a teleop tool),
+  run `python tests/teleop_mux_check.py` (ROS 2, no simulator): gamepad over keyboard over autonomy, all through
+  the safety monitor. After a change to `tools/wasd_teleop.py`, also `python tests/teleop_quit_check.py`: Ctrl-C
+  and X must both end with a stop command (with `--raw` nothing else stops the cart).
 - After any change to the campus ground (`tools/campus_ground.py`, `tools/campus_lidar.py`, `tools/campus_roads.py`,
-  `worlds_src/`), run `python tests/campus_curb_test.py`: the raised ground is one collision mesh, and a bad mesh
-  lets the cart drive under the lawn without any error. Along the route the car surfaces are outlines traced
-  from the 15 cm aerial photo (`tools/campus_roads.py`; look at its `--look` pictures before committing its
-  output). Street View says what a strip is, never where its edge is, and on the campus paths it is from 2011.
+  `worlds_src/`), run `build_all.py`: its truth check holds Unity's curbs, raised ground and collision mesh to the
+  generator's levels, and its ground check puts every walk, lawn and curb at those heights. The cart meeting a
+  curb: no Unity test yet; `tests/campus_curb_test.py` at `gazebo-final` was the last evidence. Along the route
+  the car surfaces are outlines traced from the 15 cm aerial photo (`tools/campus_roads.py`; look at its `--look`
+  pictures before committing its output). Street View says what a strip is, never where its edge is, and on the
+  campus paths it is from 2011.
 - After any change to the lawn as a surface (`ground.turf`, the turf code in `tools/campus_ground.py`,
-  `cart_gazebo/plugins/terrain_drag.py`), run `python tests/campus_grass_test.py --torque 2.26 --grip 0.5`
-  (about 4 minutes), then the curb test and the route drive: the cart must get clearly less far on grass, still
-  move, and get back onto the walk. A ground surface's friction does nothing in this simulator build, only the
-  wheels' own counts; grass is rolling resistance from that plugin. Its numbers are estimates, never evidence
-  about the real cart on real grass.
+  `unity/com.pnw.campus-sim/Runtime/Life/LawnDrag.cs`), run `build_all.py` and the EditMode tests
+  (`LawnDragLawTests`, `docs/unity/life.md`). Grass is rolling resistance on every wheel on the lawn; its numbers
+  are chosen, never evidence about the real cart on real grass. The cart slowing on grass and getting back onto
+  the walk: no Unity test yet; `tests/campus_grass_test.py` at `gazebo-final` was the last evidence.
 - After any change to how the campus ground looks (`tools/campus_paint.py`, walkway lines, site patches), rebuild
   and run `python tests/campus_ground_look_check.py` (no simulator): road level must be dark, the route light,
-  lawns green, the diagonal drive's curbs straight. The picture is painted from the same edge as the heights, so
-  it cannot show that the edge is wrong.
+  lawns green, the diagonal drive's curbs straight; then `build_all.py` (Unity's walks follow its surface maps).
+  The picture is painted from the same edge as the heights, so it cannot show that the edge is wrong.
 - After any change to walkway lines (`path_corrections`, `extra_paths`, the OpenStreetMap extract), run
   `python tools/gen_campus.py` (it rewrites the committed route graph and map: commit both), rebuild and run
   `python tests/campus_walk_lines_check.py` (no simulator): every line the 15 cm photo can measure must lie on
   the middle of its walk, and the committed graph must be the built one. `python tools/campus_walk_fit.py
-  --yaml --look <dir>` says where a line should be; look at its pictures before writing a correction. Then the
-  curb test and the route drive: a moved line moves its curb ramps and the route. The route drive fails when
-  more than 2 m of it is on lawn (`metres_driven_on`); `python tools/campus_surface.py lines` lists lines over
-  lawn or through a solid building. Links well inside a building or in through one wall and out through
-  another are marked `indoor` by the generator (`indoor_links` in `worlds_src/pnw_hammond_extra.yaml` lists the
-  ones it cannot tell, with sources) and no route is planned over them: the cart never goes indoors
-  (`python tools/campus_surface.py indoor`).
+  --yaml --look <dir>` says where a line should be; look at its pictures before writing a correction. Then
+  `build_all.py`: a moved line moves its curb ramps and the route. `python tools/campus_surface.py lines` lists
+  lines over lawn or through a solid building. The cart driving the route: no Unity test yet;
+  `tests/campus_route_drive.py` at `gazebo-final` was the last evidence (it failed with over 2 m on lawn). Links
+  well inside a building or in through one wall and out through another are marked `indoor` by the generator
+  (`indoor_links` in `worlds_src/pnw_hammond_extra.yaml` lists the ones it cannot tell, with sources) and no route
+  is planned over them: the cart never goes indoors (`python tools/campus_surface.py indoor`).
 - After any change to building details (`worlds_src/pnw_hammond_building_details.yaml`,
-  `tools/campus_buildings.py`), run `python tests/campus_buildings_check.py` (no simulator), then
-  `python tests/campus_covered_walkway_test.py` (about 30 minutes): the cart must drive under a roof and beside
-  columns without stopping, and stop for a table in its lane. Every entry in that file names its source;
-  Street View gives counts and kinds, never lengths (`street-view-survey` skill).
-- After any change to how buildings and trees look (`tools/campus_looks.py`, `worlds_src/assets/`,
-  `tools/blender/`, a `facade:` entry), run `python tests/campus_looks_check.py` (no simulator), rebuild, look at
-  pictures, then `python tests/campus_covered_walkway_test.py`: the LiDARs see visual meshes, so a panel that
-  stands off its wall moves what they measure. The looks never change a collision, a height or a trunk. Google's
-  3D tiles and photos are never a texture or geometry (`docs/campus-sources.md`); Blender scripts make ours.
-- After any change to the ToF pose, the curb detector or the safety monitor, run
-  `python tests/campus_drop_test.py` (about 9 minutes): the cart must stop before a curb and drive down a ramp.
-  Add `--ai false`: stopping must work without the camera node, the Jetson's half (D-015).
-- After any change to the LiDAR pose, the cart's outline or the safety monitor, run
-  `python tests/furniture_detection_test.py` (about 20 minutes): a LiDAR low enough to see its own brackets
-  stops the cart for good. Run it once more with `--lidar3d false`: without the 3D LiDAR the cart
-  drives under a bench seat, and that row must keep showing it until the part is real.
+  `tools/campus_buildings.py`), run `python tests/campus_buildings_check.py` (no simulator), then `build_all.py`
+  (outlines, heights, hollow shells, doors). The cart under a roof, beside columns and stopping for a table: no
+  Unity test yet; `tests/campus_covered_walkway_test.py` at `gazebo-final` was the last evidence. Every entry in
+  that file names its source; Street View gives counts and kinds, never lengths (`street-view-survey` skill).
+- After any change to how buildings, trees and props look (`tools/campus_looks.py`, `worlds_src/assets/`,
+  `tools/blender/`, a `facade:` entry, `tools/unity_look/`), run `python tests/campus_looks_check.py` (no
+  simulator), `build_all.py`, rebuild in Unity and look at `CampusBatch.Screenshot`'s pictures. The looks never
+  change a collider, a height or a trunk; Unity's LiDARs are to cast against colliders (D-019), where Gazebo's saw
+  visual meshes. Google's 3D tiles and photos are never a texture or geometry (`docs/campus-sources.md`); Blender
+  scripts and `tools/unity_look/` make ours.
+- After any change to the ToF pose, the curb detector or the safety monitor (ROS 2 code of the real cart), run
+  `python -m pytest cart_perception/test`. Stopping before a curb and driving down a ramp, also without the
+  camera node (the Jetson's half, D-015): no Unity test yet; `tests/campus_drop_test.py` at `gazebo-final` was
+  the last evidence.
+- After any change to the LiDAR pose, the cart's outline or the safety monitor, run the same tests. Stopping for
+  campus furniture: no Unity test yet (no LiDAR in Unity); `tests/furniture_detection_test.py` at `gazebo-final`
+  was the last evidence: a LiDAR that sees its own brackets stops the cart for good, and without the 3D LiDAR
+  the cart drove under a bench seat.
 - After moving a bought part or changing its mass, run `python tools/placement_search.py` and
-  `python tools/power_budget.py` from `tools/`, then the drive and brake tests. Lips are limited by one caster
-  meeting the lip alone, not by the driven wheels (`docs/reports/2026-12-04-lip-margin/`): do not try to fix
-  them with wheel size, torque or gearing.
+  `python tools/power_budget.py` from `tools/`, then `build_all.py` and the `unity_bridge` tests. Lips are limited
+  by one caster meeting the lip alone, not by the driven wheels (`docs/reports/2026-12-04-lip-margin/`): do not
+  try to fix them with wheel size, torque or gearing.
 - The forward 3D LiDAR (`sensors.lidar3d`, Unitree L2) is approved (D-017) but not bought or bench-checked: its
-  simulator results are not evidence about the real unit. It can add a stop and
-  never remove one; `perception.launch.py lidar3d:=false` and `gen_model.py --no-lidar3d` give the cart without it.
+  simulator results are not evidence about the real unit. It can add a stop and never remove one;
+  `perception.launch.py lidar3d:=false` gives the cart's software without it.
 - Research goals and tasks are GitHub issues (`goals/research_goals.yaml` seeds them). The team Discord's
   `#goals` channel shows issue and PR activity through a GitHub webhook; there is no bot.
-- The default physics engine is DART. The cart is two driven wheels and two swivel casters (D-013); the
-  six-wheel rocker-bogie and its differential are in git history and `docs/spikes/`.
+- The cart is two driven wheels and two swivel casters (D-013); the rocker-bogie is in git history and
+  `docs/spikes/`. Unity's cart is a first model (`docs/unity/python-bridge.md`), not compared with the real one.
 
 ## 7. CAD
 
@@ -127,4 +139,5 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
 
 `.claude/skills/` holds project skills and vendored ones; `.claude/skills/VENDORED.md` lists what each is
 for, where it came from and its licence. Prefer the project skill when both cover a task (for example
-`sim-run` over the generic `gazebo` skill). Don't add hooks from third-party skill packs.
+`unity-campus` over the generic `scenario-unity-*` skills). The vendored `gazebo` skill and `sim-robustness`
+describe the finalized Gazebo simulator only. Don't add hooks from third-party skill packs.
