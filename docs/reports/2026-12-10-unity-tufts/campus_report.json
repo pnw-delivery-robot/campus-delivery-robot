@@ -1,0 +1,171 @@
+{
+    "generated": "2026-12-10T17:41:19Z",
+    "scene": "Assets/Scenes/PnwHammondCampus.unity",
+    "renderPipeline": "UniversalRenderPipelineAsset Assets/Settings/PnwCampus_URP.asset",
+    "note": "Simulation only: this describes the model in Unity, not the real campus.",
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "anchors": {
+        "bound": true,
+        "eastMetres": 100.0,
+        "northMetres": 100.0,
+        "upMetres": 10.0,
+        "handedness": 1.0,
+        "worstAnchorErrorMetres": 0.0,
+        "scaleAndAxesOk": true
+    },
+    "layers": [
+        {
+            "layer": "ground",
+            "filesPresent": true,
+            "inScene": true,
+            "manifestProblem": "",
+            "manifestNodes": 23,
+            "markedObjects": 4424
+        },
+        {
+            "layer": "buildings",
+            "filesPresent": true,
+            "inScene": true,
+            "manifestProblem": "",
+            "manifestNodes": 273,
+            "markedObjects": 273
+        },
+        {
+            "layer": "props",
+            "filesPresent": true,
+            "inScene": true,
+            "manifestProblem": "",
+            "manifestNodes": 111,
+            "markedObjects": 111
+        }
+    ],
+    "markedObjectsBySurface": [
+        {
+            "name": "buildings/Building",
+            "count": 127
+        },
+        {
+            "name": "buildings/Door",
+            "count": 109
+        },
+        {
+            "name": "buildings/None",
+            "count": 19
+        },
+        {
+            "name": "buildings/Structure",
+            "count": 18
+        },
+        {
+            "name": "ground/Curb",
+            "count": 1
+        },
+        {
+            "name": "ground/Lawn",
+            "count": 2204
+        },
+        {
+            "name": "ground/None",
+            "count": 1
+        },
+        {
+            "name": "ground/Road",
+            "count": 5
+        },
+        {
+            "name": "ground/Tree",
+            "count": 2209
+        },
+        {
+            "name": "ground/Walk",
+            "count": 4
+        },
+        {
+            "name": "props/Furniture",
+            "count": 52
+        },
+        {
+            "name": "props/Vehicle",
+            "count": 59
+        },
+        {
+            "name": "truth/Building",
+            "count": 54
+        },
+        {
+            "name": "truth/Curb",
+            "count": 1
+        },
+        {
+            "name": "truth/Furniture",
+            "count": 29
+        },
+        {
+            "name": "truth/Lawn",
+            "count": 1
+        },
+        {
+            "name": "truth/None",
+            "count": 18
+        },
+        {
+            "name": "truth/Road",
+            "count": 1
+        },
+        {
+            "name": "truth/Structure",
+            "count": 6
+        },
+        {
+            "name": "truth/Tree",
+            "count": 1
+        },
+        {
+            "name": "truth/Walk",
+            "count": 1
+        }
+    ],
+    "collidersByType": [
+        {
+            "name": "BoxCollider",
+            "count": 162
+        },
+        {
+            "name": "CharacterController",
+            "count": 1
+        },
+        {
+            "name": "MeshCollider",
+            "count": 150
+        },
+        {
+            "name": "MeshCollider convex",
+            "count": 59
+        },
+        {
+            "name": "SphereCollider",
+            "count": 4
+        },
+        {
+            "name": "trigger BoxCollider",
+            "count": 76
+        }
+    ],
+    "doors": {
+        "inManifest": 76,
+        "controllers": 76,
+        "leaves": 109,
+        "withoutController": []
+    },
+    "navmesh": {
+        "peopleBaked": true,
+        "cartBaked": true,
+        "cartAgentType": "PNW Cart",
+        "totalAreaSquareMetres": 1053366.7
+    },
+    "people": 1,
+    "cartInScene": true,
+    "walkAroundCameraInScene": true
+}
