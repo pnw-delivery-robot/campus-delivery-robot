@@ -8,7 +8,7 @@
   "W": 1220,
   "H": 1920
  },
- "car_surface_share": 0.236,
+ "car_surface_share": 0.239,
  "trees": 1135,
  "trees_dropped_on_pavement": 119,
  "asphalt_in_2018_rebuilt_by_2023_m2": 4169,
@@ -47,10 +47,10 @@
   ],
   "170th Street": [
    {
-    "from": 250.0,
-    "to": 274.0,
+    "from": null,
+    "to": null,
     "width_m": 6.0,
-    "middle_from_osm_m": -0.4
+    "middle_from_osm_m": -0.25
    }
   ]
  },
@@ -65,15 +65,15 @@
    ]
   },
   "ground_beside_car_surface_minus_car_surface": {
-   "n": 2046,
+   "n": 2054,
    "median_m": 0.04,
    "quartiles_m": [
-    -0.025,
-    0.11
+    -0.02,
+    0.115
    ]
   },
-  "share_of_car_edges_with_a_step_over_8cm": 0.35,
-  "median_of_steps_over_8cm_m": 0.14,
+  "share_of_car_edges_with_a_step_over_8cm": 0.36,
+  "median_of_steps_over_8cm_m": 0.145,
   "note": "single lidar heights are good to about 5 cm; medians over hundreds of places are much better. The outside point is 1.5 m beyond the edge, so it sits on lawn, verge or sidewalk."
  }
 }

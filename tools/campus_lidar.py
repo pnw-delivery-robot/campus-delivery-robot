@@ -19,7 +19,7 @@ How:
     one (28,000-40,000). Cells of weak single-return ground echoes, at least 3 m wide, are car surfaces.
     Concrete streets (171st, 172nd, Woodmar) cannot be told from sidewalks this way and come from the
     OpenStreetMap centreline at the width measured across each (CONCRETE_STREETS), drawn on the 0.5 m cells.
-    So does a stretch of a street the echo misses for another reason (170th Street at the tiles' east edge).
+    So does a street the echo misses for another reason (170th Street, pale paving fading out of the tiles).
     Asphalt of 2018 that the 2023 aerial photo shows as light concrete or lawn (the plaza south of the
     Nils K. Nelson building, for one) is taken out again.
   * trees: anything 3 m or more above the bare-earth model that is not a building and returns several echoes
@@ -50,6 +50,7 @@ MIN_CAR_WIDTH_M = 3.0
 PHOTO_CONCRETE_MIN_VALUE = 172       # brightness (0-255) of the 2023 photo above which pavement is concrete
 PHOTO_LAWN_MIN_SATURATION = 0.2      # colourfulness above which the photo shows lawn or soil, not pavement
 SERVICE_DRIVE_WIDTH_M = 4.5          # the diagonal drive south of SULB measures 4.5 m on the 15 cm photo
+COVERED_M = 2.0                      # m from the nearest lidar point (any class) within which the lidar decides
 # Concrete streets echo like a sidewalk, so the lidar cannot find them: each is drawn from OpenStreetMap's line at
 # its own curb-to-curb width. Rows: (from, to) along the street (y for a north-south street, x for an east-west
 # one), width in m, and where the street's middle lies from OpenStreetMap's line in m (+ = east of a north-south
@@ -71,15 +72,19 @@ CONCRETE_STREETS = {
     # photo only: brightness 4.92 [4.55, 5.91] m (21 stretches), saturation 6.22 [5.40, 7.47] (18). Middle: +0.06
     # and -0.81 disagree, so on the line.
     "172nd Street": [((-1e9, 1e9), 5.5, 0.0)],
-    # Only x = 250 to 274, where the lidar finds nothing (docs/reports/2026-12-10-170th-street-gap/). Not sparse
+    # First (10 Dec) only x = 250 to 274, where the lidar finds nothing (docs/reports/2026-12-10-170th-street-gap/). Not sparse
     # points (0.5 per m2, as all along the street): the weak-echo strip in the street's middle fades out between
     # x = 250 and 256 and the paving east of it echoes like concrete (median 28,800 at x 256 to 262); then the 12
     # tiles end at x = 262.5, inside the margin where `covered` still trusts them, so OpenStreetMap is not drawn
     # either until x = 272. Street View May 2024: one narrow street of pale, coarse paving (no joints seen), no
     # raised curb, lawns flush. Photo over the whole street: brightness 6.16 [5.49, 7.54] m (13 stretches),
     # saturation 6.04 [5.82, 7.36] (11); in this stretch 9 of 10 readings put the middle south of the line
-    # (medians -0.24 and -0.58), where the 2018 asphalt strip west of it lies. The rest of the street is as before.
-    "170th Street": [((250.0, 274.0), 6.0, -0.4)],
+    # (medians -0.24 and -0.58), where the 2018 asphalt strip west of it lies.
+    # Since the later 10 Dec change (docs/reports/2026-12-10-kerbs/) the whole street is drawn so: it was 4 m west
+    # of the stretch (the 2018 asphalt strip only) and 9 m east of it (the default width outside the tiles). Over
+    # the whole street the middle reads -0.11 [-0.65, 0.01] (brightness) and -0.40 [-0.53, 0.10] (saturation):
+    # both south, so -0.25, one straight line (the street and OpenStreetMap's line are straight).
+    "170th Street": [((-1e9, 1e9), 6.0, -0.25)],
 }
 # streets concrete along their whole length: not in the asphalt width median, not drawn again outside the tiles
 WHOLLY_CONCRETE = {k for k, v in CONCRETE_STREETS.items() if any(lo <= -1e9 and hi >= 1e9 for (lo, hi), _, _ in v)}
@@ -199,7 +204,16 @@ def car_surface(P, osm, extra):
     filled = dark | (~have & (kh > 0.12) & (kd / np.maximum(kh, 1e-6) > 0.5) & ~buildings)
     filled = ndi.binary_closing(filled, disk(1.5)) & ~buildings
     wide = ndi.binary_opening(filled, disk(MIN_CAR_WIDTH_M / 2 / res))
-    covered = ndi.uniform_filter(have.astype(float), 25) > 0.05          # where the 12 tiles have data at all
+    window = ndi.uniform_filter(have.astype(float), 25) > 0.05           # the photo's service drives are read here
+    # where the lidar decides what is a car surface: within COVERED_M of one of its points (any class). The 25 m
+    # window above reaches about 9 m past the last point at the tiles' edges, where neither the lidar nor
+    # OpenStreetMap drew anything: 10 m gaps in Wicker Avenue (north) and 173rd Street (east), 170th Street
+    # until 10 Dec, and 1,290 m2 of mapped car parks (docs/reports/2026-12-10-kerbs/)
+    allp = np.zeros((H, W), bool)
+    ca, ra = cells(P["x"], P["y"], res, GRID["x0"], GRID["y1"])
+    ok = (ca >= 0) & (ca < W) & (ra >= 0) & (ra < H)
+    allp[ra[ok], ca[ok]] = True
+    covered = ndi.distance_transform_edt(~allp) * res <= COVERED_M
     # keep asphalt that belongs to the road network: touches a street, service drive or parking lot in OSM
     nodes = osm["nodes"]
     service = [[nodes[k] for k in p["n"]] for p in osm["paths"] if kind(p) == "service"]
@@ -218,7 +232,7 @@ def car_surface(P, osm, extra):
     keep = np.unique(lab[seeds & car])
     car = np.isin(lab, keep[keep > 0])
     # narrow or newer drives: an OpenStreetMap service drive that the 2023 photo shows as dark pavement
-    drives = line_mask(service, SERVICE_DRIVE_WIDTH_M / 2, res) & (val < 145) & (sat < 0.13) & covered
+    drives = line_mask(service, SERVICE_DRIVE_WIDTH_M / 2, res) & (val < 145) & (sat < 0.13) & window
     car |= ndi.binary_opening(ndi.binary_closing(drives, disk(1.5)), disk(1.0))
     # street widths, measured where the street is asphalt
     widths = {}

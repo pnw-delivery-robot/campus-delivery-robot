@@ -1,5 +1,34 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 late (streets, kerbs and curb ramps the known issues flagged) · Claude, a session started by the campus-look session · claude/fix-campus-kerbs-ba6b3f
+Did: the six street, kerb and ramp known issues, each at its source. (1) `ground.kerbs` (new, in
+`worlds_src/pnw_hammond_extra.yaml`): a street edge the 2018 lidar reads flush and Street View (May 2024, sw-01,
+sw-03, gv-08) shows with no curb is drawn as a 3.5 m lawn grade instead of a 15 cm kerb
+(`tools/campus_ground.py` `grades_from`, the foot fitted to the street's edge, the build stops if that edge is not
+straight): 172nd Street north x 137-194 and south x 138-171 (steps -1 and +0.5 cm), 170th Street both sides x
+238-314 (verges 5-25 cm below the street, which the model cannot draw). 172nd x 196-218 and east of Wicker read
+8-20 cm and keep their kerb; no edge measured low, so only `flush` exists. Carried into truth.json
+`ground.grades`, the painter (lawn, no kerb band) and the Unity ground layer (`ground_grades`). (2)
+`tools/campus_lidar.py`: the lidar decides car surface only within 2 m of one of its points instead of a 25 m
+window that reached 9 m past the tiles: Wicker north, 173rd east, edge car parks (+1,784 m2). (3) 170th Street 6 m
+along its whole length, 0.25 m south of OSM (photo, 13 stretches). (4) Step 1 of the ground build: only
+car-surface samples vote whether a walk stretch is a crossing; the ends of crossings were raised, which carved the
+Founders Plaza ramp 2.3 m into Woodmar Avenue. (5) `ground.lawn_at_road_level` (new): the planting strip east of
+the main walk is lawn at road level, so the 0.15 m step is at the walk's edge as in the 2018 lidar (painter, Unity
+`ground_lawn_low`); BLOCKERS keeps the question whether it is a drop today. (6) The flared ramp at the main walk's
+south end: not done. Flares need tapered curb faces, which the truth-layer check forbids, and the walk line that
+makes the bulge belongs to the walks session (report, BLOCKERS). Outside the owned files, small edits to carry
+the new kinds: `tools/gen_campus.py`, `tools/campus_paint.py`, `tools/unity_look/ground.py`.
+Evidence: `docs/reports/2026-12-10-kerbs/` (before/after pictures, measurements, every ramp change). Scratch build
+of `tools/unity_look/build_all.py`: every layer check passes; curb ramps 101 -> 102 (77 same, 22 moved back to
+their kerbs, 2 gone: a false down-and-up at x = -10, 3 new in the filled margins); route 356.2 m on the same 11
+edges with the same 4 ramps; trees 1,087; the built graph equals the committed one. `tests/campus_ground_look_check.py`
+passes, but road-level green is 0.8 % of the route picture against a 1 % limit (0 before): all of it is the
+planting strip, lawn at road level by design. `tests/campus_walk_lines_check.py` passes as before;
+`tools/campus_surface.py lines` is unchanged.
+Limits: not rebuilt in the Unity Editor; no Unity test drives over a grade or down the new step. The lidar is
+from 2018; nothing surveyed. Grades and the strip carry no turf (no lawn drag). Simulation only.
+
 ## 2026-12-10 late (two stale Gazebo references after D-022) · Claude with Jih · docs/stale-gazebo-refs
 Did: the CI workflow's comment on the `sim` job said the Gazebo simulator is "frozen (D-018)"; it now says finalized
 (D-022, tag `gazebo-final`, branch `gazebo-archived`). Comment only: the job runs exactly as before. The known issue

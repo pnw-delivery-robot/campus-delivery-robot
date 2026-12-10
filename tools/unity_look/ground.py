@@ -13,9 +13,12 @@ Where things are comes from the measured data, never from how they look:
   * the lawn's own surface (turf, 1.5 cm above the walks): the generator's turf mesh and turf.npz;
   * curb ramps and the place of their warning strips: the generator's ramps (truth.json `ground.ramps`), slope
     1:12, strip 0.61 m deep from 5 cm above the foot, as tools/campus_ground.py builds them;
+  * street edges with no curb: the generator's grades (truth.json `ground.grades`, from `ground.kerbs`), built
+    like a ramp as long as the edge, lawn on top and no warning strip;
   * which raised ground is pavement and which is lawn: the generator's surface maps (`*_surface.png`, written
     by tools/campus_paint.py from the 2023 photo and OpenStreetMap; 7.5 cm along the route, 25 cm elsewhere);
   * concrete pads at road level: worlds_src/pnw_hammond_extra.yaml site patches of that material;
+  * lawn at road level: worlds_src/pnw_hammond_extra.yaml `ground.lawn_at_road_level`;
   * car parks: OpenStreetMap's parking areas (worlds_src/pnw_hammond_osm.json);
   * painted lines: the yellow walking lane (`markings` in pnw_hammond_extra.yaml), a crosswalk wherever an
     OpenStreetMap crossing runs over a car surface (route graph, kind "crossing"), and parking-stall lines where
@@ -103,6 +106,7 @@ class Inputs:
         assert (float(t["x0"]), float(t["y1"]), float(t["res"])) == (GX0, GY1, GRES)
         self.curb = float(self.truth["ground"]["curb_height_m"])
         self.ramps = self.truth["ground"]["ramps"]
+        self.grades = self.truth["ground"].get("grades", [])      # flush street edges: sloping lawn, no strip
         meta = json.loads((SRC / "indiana" / "meta.json").read_text())
         kx, ky = math.cos(math.radians(meta["lat0"])) * 111320, 110574
         self.maps = {}
@@ -205,9 +209,11 @@ def raised_region(inp: Inputs):
 
 
 def ramp_geoms(inp: Inputs):
-    """Per ramp: (sloped quad, landing quad, warning strip quad, frame) in campus metres."""
+    """Per ramp: (sloped quad, landing quad, warning strip quad, frame) in campus metres. The grades (flush
+    street edges) come after the ramps, as the generator lists them (`Ground.slopes`), with no strip."""
     out = []
-    for rp in inp.ramps:
+    for rp in list(inp.ramps) + list(inp.grades):
+        grade = rp.get("kind") == "flush_edge"
         (bx, by), (ux, uy), L = rp["bottom"], rp["uphill"], rp["length_m"]
         ws, wr = rp["surface_width_m"], rp["width_m"]
         nx, ny = -uy, ux
@@ -221,8 +227,8 @@ def ramp_geoms(inp: Inputs):
         d0, d1 = 0.05, 0.05 + float(inp.extra["ground"].get("warning_strip_depth_m", 0.61))
         strip = Polygon([(bx + ux * d0 - nx * hw, by + uy * d0 - ny * hw), (bx + ux * d1 - nx * hw, by + uy * d1 - ny * hw),
                          (bx + ux * d1 + nx * hw, by + uy * d1 + ny * hw), (bx + ux * d0 + nx * hw, by + uy * d0 + ny * hw)])
-        out.append({"quad": quad, "landing": landing, "strip": strip, "b": (bx, by), "u": (ux, uy), "L": L,
-                    "kind": rp.get("kind")})
+        out.append({"quad": quad, "landing": landing, "strip": Polygon() if grade else strip, "b": (bx, by), "u": (ux, uy),
+                    "L": L, "kind": rp.get("kind"), "grade": grade})
     return out
 
 
@@ -374,10 +380,12 @@ def build_regions(inp: Inputs):
         LAWN = clean(shapely.union(LAWN, left), 0.0)
     pads_src = [Polygon(sp["pts"]) for sp in inp.extra.get("site_patches", []) if sp.get("material") == "concrete_at_road_level"]
     PADS = clean(shapely.intersection(CAR, shapely.union_all(pads_src)), 0.05) if pads_src else Polygon()
-    ASPH = clean(shapely.difference(CAR, PADS), 1e-4)
+    low_src = [Polygon(lp["pts"]) for lp in inp.extra["ground"].get("lawn_at_road_level") or []]
+    LOWL = clean(shapely.intersection(shapely.difference(CAR, PADS), shapely.union_all(low_src)), 0.05) if low_src else Polygon()
+    ASPH = clean(shapely.difference(CAR, shapely.union(PADS, LOWL)), 1e-4)
     PARK = shapely.union_all([shapely.make_valid(Polygon(p)) for p in inp.osm["parking"]])
     log(f"walk {WALK_ALL.area:.0f} m2, lawn {LAWN.area:.0f} m2 (+ turf), pads {PADS.area:.0f} m2  ({time.time() - t0:.1f} s)")
-    return {"R": R, "R0": R0, "BOX": BOXG, "ramps": ramps, "CAR": CAR, "ASPH": ASPH, "PADS": PADS, "PARK": PARK,
+    return {"R": R, "R0": R0, "BOX": BOXG, "ramps": ramps, "CAR": CAR, "ASPH": ASPH, "PADS": PADS, "LOWL": LOWL, "PARK": PARK,
             "faces": faces, "face_n": face_n, "CHAMF": CHAMF, "CURB_TOP": CURB_TOP, "TURF": TURF, "PAV": PAV,
             "WALK_ALL": WALK_ALL, "LAWN": LAWN}
 
@@ -1352,7 +1360,7 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
     add_node("ground_plazas", "plaza", "walk", [(plazas, M["plaza"])])
 
     # curb ramps and warning strips
-    ramps, strips = Part(), Part()
+    ramps, strips, grades = Part(), Part(), Part()
     rshapes = [shapely.union(rp["quad"], rp["landing"]) for rp in reg["ramps"]]
     rtree = shapely.STRtree(rshapes)
 
@@ -1379,10 +1387,18 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
                 for c in cutters:
                     parts = [q for p_ in parts for q in polys(shapely.intersection(p_, c)) + polys(shapely.difference(p_, c))]
                 return [q for q in parts if q.area > 1e-9]
-            surf_t = np.concatenate([triangulate_cells(q, 0.15) for q in split(rp["surface"])] or [np.zeros((0, 3, 2))])
-            strip_t = np.concatenate([triangulate_cells(q, 0.15) for q in split(rp["strip_v"])] or [np.zeros((0, 3, 2))])
+            tri = lambda g_: np.concatenate([triangulate_cells(q, 0.15) for q in split(g_)] or [np.zeros((0, 3, 2))])  # noqa: E731
         else:
-            surf_t, strip_t = tri_geom(rp["surface"]), tri_geom(rp["strip_v"])
+            tri = tri_geom
+        if rp["grade"]:
+            # lawn graded down to the street; where the surface maps have pavement on it (a walk meeting the
+            # street), walk
+            paved = clean(shapely.intersection(rp["surface"], reg["PAV"]), 1e-6)
+            grades.add(*flat(tri(clean(shapely.difference(rp["surface"], paved), 1e-6)), zr, uv_g, tint_l,
+                             normals="faces", nudge=1e-3))
+            ramps.add(*flat(tri(paved), zr, planar_uv(tile["walk"], ang, (bx, by)), normals="faces", nudge=1e-3))
+            continue
+        surf_t, strip_t = tri(rp["surface"]), tri(rp["strip_v"])
         ramps.add(*flat(surf_t, zr, planar_uv(tile["walk"], ang, (bx, by)), normals="faces", nudge=1e-3))
         strips.add(*flat(strip_t, lambda e, n: zr(e, n, STRIP_LIFT), planar_uv(tile["domes"], ang, (bx, by)), normals="faces",
                          nudge=1e-3))
@@ -1390,6 +1406,11 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
         notes.append(f"{n_overlap} curb ramps overlap another; there the surface follows the higher of the two, as the collision does")
     add_node("ground_ramps", "curb_ramp", "walk", [(ramps, M["walk"])])
     add_node("ground_warning_domes", "warning_strip", "walk", [(strips, M["domes"])])
+    n_grades = sum(1 for rp in reg["ramps"] if rp["grade"])
+    if n_grades:
+        add_node("ground_grades", "lawn_grade", "lawn", [(grades, M["grass"])])
+        notes.append(f"{n_grades} street edges with no curb (truth.json ground.grades): lawn sloping from the street up "
+                     "to the raised level, as the collision; no warning strip")
 
     # asphalt, pads and paint
     white, yel, pnotes = paint_regions(inp, reg, segs)
@@ -1407,6 +1428,11 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
     add_node("ground_roads", "road", "road", [(roads, M["road"])])
     add_node("ground_car_parks", "car_park", "road", [(parks, M["park"])])
     add_node("ground_pads", "pad", "road", [(pads, M["pad"])])
+    if not reg["LOWL"].is_empty:                               # lawn as low as the car surface beside it
+        low = Part()
+        low.add(*flat(tri_geom(reg["LOWL"]), 0.0, uv_g, tint_l))
+        add_node("ground_lawn_low", "lawn_low", "lawn", [(low, M["grass"])])
+        notes.append(f"lawn at road level (ground.lawn_at_road_level): {reg['LOWL'].area:.0f} m2")
     pw, py = Part(), Part()
     pw.add(*flat(tri_geom(white), PAINT_LIFT, planar_uv(tile["paint"])))
     py.add(*flat(tri_geom(yel), PAINT_LIFT, planar_uv(tile["paint"])))
@@ -1519,7 +1545,7 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
         "extensions_required": ["EXT_mesh_gpu_instancing"],
         "inputs": {"generator_run": str(src), "truth_layer": "campus.glb, campus_manifest.json",
                    "truth_generated": inp.manifest.get("generated", "")},
-        "counts": {"trees": len(trees), "curb_ramps": len(reg["ramps"]), "tufts": int(n_tufts),
+        "counts": {"trees": len(trees), "curb_ramps": len(reg["ramps"]) - n_grades, "flush_edges": n_grades, "tufts": int(n_tufts),
                    "triangles_stored": int(glb.stats["triangles_stored"]), "triangles_drawn": int(glb.stats["triangles_drawn"]),
                    "bytes": int(size)},
         "notes": notes + [
