@@ -147,27 +147,40 @@ buildings:
       - "the west side: a level double glass door in a stone surround near y = 95, a sunken light well with a rail north of it (a drop), a raised brick planter south of it (Street View Jul 2011, one view)"
   C.H. Lawshe Hall:
     open_ground_floor:
-      - name: covered walk along the west front, beside the west car park
-        pts: [[-127.6, -169.3], [-123.35, -169.3], [-123.35, -140.45], [-127.6, -140.45]]
+      - name: ground floor of the west wing, open under the upper floors behind the covered walk
+        pts: [[-125.93, -169.6], [-121.68, -169.6], [-121.68, -140.75], [-125.93, -140.75]]
         clear_height_m: 3.0
         source: >-
-          seen: Street View Jul 2011, a camera stood under this roof at about (-127.4, -158.9): a flat soffit
-          with recessed lights on square brick piers, open to the car park, glazed entrance doors set back
-          under it. Extent: the strip of the lidar roof outline that stands out 4.2 m from the rest of the
-          west front (x -127.6 to -123.35, y -169.3 to -140.45). The soffit looked at least 6 m deep, so the
-          entrance is recessed further than this strip: not built. Clear height estimated (one storey).
-          Found by `tools/campus_surface.py lines` on 8 Dec: the walk beside the car park ran 29 m inside a
-          solid wall here.
-        confidence: "that it is open and has brick piers: high; depth, height and what stands under it: low"
+          seen: Street View Jul 2011, a camera stood under the covered walk at about (-127.4, -158.9): a flat
+          soffit with recessed lights on square brick piers, open to the car park, glazed entrance doors set back
+          under it; the soffit looked at least 6 m deep. Extent: the west wing's strip of the outline (OSM's, moved
+          onto the 2018 lidar on 10 Dec: the wing's 9 m roof reaches x = -126.2 in the lidar), 4.25 m deep, which
+          with the canopy in front makes about 7.4 m. How deep the glazed wall is set back: not known. Clear height
+          estimated (one storey). Found by `tools/campus_surface.py lines` on 8 Dec: the walk beside the car park
+          ran 29 m inside a solid wall here.
+        confidence: "that it is open: high; how deep, how high and what stands under it: low"
+    canopies:
+      - name: covered walk along the west front, beside the west car park
+        pts: [[-129.0, -169.2], [-125.93, -169.2], [-125.93, -140.8], [-129.0, -140.8]]
+        underside_m: 3.45
+        thickness_m: 0.4
+        source: >-
+          measured: 2018 lidar, a flat roof 3.8 to 4.0 m above the ground (153 first returns) from x = -129.0 (+/-
+          0.3) to the wing's wall, y = -169.2 to -140.8, below the wing's 9 m roof. It is the one-storey roof Street
+          View shows over the walk (Jul 2011). A box: it stops at the wall's south end (x = -125.93; the outline's west
+          wall slants 0.2 m over its length). Until 10 Dec the model had no roof here: the open strip stood where
+          OSM's outline put the wing. Thickness estimated, so the underside is too.
     columns:
-      - row: {from: [-126.95, -168.3], to: [-126.95, -141.45], count: 6}
+      - row: {from: [-128.35, -168.2], to: [-128.35, -141.8], count: 6}
         shape: square
         size_m: 0.9
+        height_m: 3.45
         color: [0.55, 0.3, 0.22]
         source: >-
-          count: about 6 square red-brown brick piers along the west edge (Street View Jul 2011, second pass
-          of 3 Dec and one more view on 8 Dec; one pier stood within 2 m of the camera). Positions: spread
-          evenly along the roof edge, estimated. Size: estimated from the nearest one, about a door wide.
+          count: about 6 square red-brown brick piers along the walk's open side (Street View Jul 2011, second
+          pass of 3 Dec and one more view on 8 Dec; one pier stood within 2 m of the camera). Positions: under the
+          canopy's outer edge, 1 m in from its ends, spread evenly: estimated. Size: estimated from the nearest one,
+          about a door wide. Up to the canopy's underside.
     seen_not_built:
       - "a planting bed with boulders outside the piers; glazed double doors in the recessed wall; whether the walk runs under the roof for its whole length or only past the doors"
 

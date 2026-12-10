@@ -1,7 +1,8 @@
 # Do the building outlines share the walk lines' shift? (10 Dec 2026)
 
-Simulation only: this measures the campus model's inputs against public survey data. Nothing in the model was
-changed, no simulator was run, and nothing here says anything about the real cart.
+Simulation only: this measures the campus model's inputs against public survey data, and nothing here says
+anything about the real cart. The outlines were measured first with nothing moved (everything down to "Not
+done"). Later on 10 Dec Jih chose option 1 and they were moved: see [Moved onto the lidar](#moved-onto-the-lidar-10-dec-option-1).
 
 ## Answer
 
@@ -181,3 +182,88 @@ made this page: every wall's reading, its spread and its profile.
 - The OSM history of the building outlines (source, imagery).
 - A surveyed mark to settle the datum question.
 - Nothing was moved, rebuilt or driven: no Unity build, no route drive (Gazebo is frozen, D-018).
+
+## Moved onto the lidar (10 Dec, option 1)
+
+Jih, 10 Dec: "fix the issue, move it and check". `building_moves` in `worlds_src/pnw_hammond_extra.yaml`, applied
+by `tools/campus_buildings.py` `load_osm()` before anything builds or checks the campus (the generator, the
+painter, the accuracy table, the checks). Buildings that share a wall in OSM move as one group; translation only
+(the fitted turns, 0.4 to 0.6 degrees, are under 1.6 standard errors).
+
+| Group | east (m) | north (m) | From |
+|---|---|---|---|
+| Gene Stratton Porter Hall, the garage | +1.51 | -0.27 | Gene Stratton Porter's fit (the garage, rms 0.70 m, agrees) |
+| C.H. Lawshe Hall | +1.67 | -0.30 | its fit, 5 walls |
+| Powers, Classroom Office Building, Anderson | +1.97 | -0.51 | Powers' fit (8 walls) and the Classroom Office Building's; Anderson is joined to them |
+| Andrey A. Potter Laboratory | +3.17 | +0.30 | read in two steps: moved with its neighbours, its walls read a further +1.20 east, +0.81 north. Moved apart from them, two of its corners reached into them (0.95 and 1.07 m2): its outline is cut back to their walls (`tools/campus_building_fit.py --cut`) |
+| Purdue University Police | +1.50 | -0.79 | its fit, 4 walls |
+| Fitness & Recreation, Peregrine, Griffin, University Services, Nils K. Nelson | +1.55 | -0.30 | not measurable: the median |
+| Student Union and Library | kept | | `building_info` already gives it an outline traced on this lidar |
+
+Calumet Hall (traced on the 2023 photo, +/- 5 m) and Gyte (traced on this lidar) are not OSM buildings and stay.
+
+**Re-measured** (`--model`, `moved/building_fit_moved.json`): the 7 measured OSM buildings now sit +0.04 m east
+(quartiles +0.02 to +0.10) and -0.03 m north (-0.07 to +0.03) of their roofs; one shift for all 44 walls
++0.10 ± 0.13 east, +0.02 ± 0.12 north. Powers reads +0.44 ± 0.22: its east wall's reading takes in a low canopy
+(3.2 to 3.9 m up, x = -88.0 to -86.5) that is not built.
+
+What moved with the outlines:
+- **Doors and indoor ways.** A walkway point OSM put on a building's wall (a door) or inside it (Peregrine Path
+  indoors) moves with its building, within 0.5 m of OSM's own wall (`follow_buildings`): 47 points. Points that
+  `path_corrections` placed on the photo stay where they are; two of those were door ends on Lawshe Hall's east
+  wall, now set at the moved wall. Without this, walks ended 1.7 to 4.5 m inside the moved buildings, and two
+  Peregrine Path links moved partly out of their building and lost their `indoor` mark.
+- **Lawshe Hall's west front**, rebuilt from the lidar. OSM's west wall ran through the covered walk. Now the
+  wing's wall is the moved OSM wall (x = -125.9 to -125.7; the wing's 9 m roof ends at -126.2 in the lidar), its
+  ground floor is open behind it (4.25 m deep), and the covered walk's own roof is a canopy 3.8 to 4.0 m up from x = -129.0 to the wall,
+  with the six brick piers under its outer edge.
+- **Tree crowns** stay out of walls: a crown is no wider than its distance to the nearest building it stands
+  outside of (`tools/campus_ground.py` `crown_room`). With the move one crown reached 1.3 m into the Classroom
+  Office Building. 5 of 1,135 crowns are narrower (4.5 to 2.9 m beside that building, 5.5 to 4.65 m, 4.3 to 4.06 m;
+  and two beside Gyte, which did not move, 5.5 and 5.0 to 4.6 m, that reached into it already); trunks and
+  collisions do not change.
+
+![moved](moved/moved_lawshe_powers.png)
+
+| Lidar on the moved outlines | | |
+|---|---|---|
+| ![Lawshe](moved/lidar_lawshe_hall.png) | ![Powers](moved/lidar_donald_powers_computer_education_buildin.png) | ![Potter](moved/lidar_andrey_potter_laboratory_building.png) |
+
+### Checks (simulation only, no simulator run)
+
+On main as of PR #56 (PR #51, which measured the outlines, was merged before the move; the move came after main's
+door links, `indoor_links`, and its third round of walk lines): "before" is that main, built in a scratch folder.
+
+| | before the move | after |
+|---|---|---|
+| route graph | 279 nodes, 666 edges, 18 indoor edges (9 links) | the same ids; the same 18 indoor edges (two read 57.5 m indoors, were 57.6) |
+| route SULB to Calumet Hall | 356.2 m | 356.2 m, the same waypoints and edges |
+| `tests/campus_walk_lines_check.py` | all pass | all pass; walk line inside a building, links not indoor: 13.5 m before, 14.0 m now (limit 25); over lawn on the route picture 0.0 to 0.5 m, campus-wide 34 m both |
+| `tests/campus_buildings_check.py` (with the built route) | pass | pass: 1,433 route points against the walls, columns and placed things |
+| `tests/campus_ground_look_check.py` | all pass | all pass (road level 96.3 to 96.4 % dark on the route picture) |
+| `tests/campus_looks_check.py` | pass | pass, 17 buildings, 1,135 trees |
+| `tools/unity_look/build_all.py` into a scratch folder | every layer check passes (log, 10 Dec) | every layer check passes: truth (the export check) 57/57, ground 30/30, buildings 14/14, props. The first build after the move failed three: Potter's two overlaps, the tree crown in the Classroom Office Building, and Lawshe's canopy 8 cm into its slanted west wall (now a box that stops at the wall) |
+
+The committed graph and map (`cart_navigation/graphs/pnw_hammond.geojson`, `docs/img/pnw_hammond_map.png`) are
+regenerated, and the walk-line check confirms the committed graph is the built one. The Unity project itself was
+not rebuilt, and no route drive was run (Gazebo is frozen, D-018).
+
+### Left as it is
+
+- The walk east of Powers at x = -87.9 to -87.8 (y = 202 to 229) now runs 0.40 to 0.45 m from Powers' moved wall,
+  under the low canopy the lidar shows there (not built): a cart on the line would pass 0.15 m from the wall. Not on the
+  route. The photo cannot see under the canopy, so the walk was not moved.
+- Roof heights (`worlds_src/indiana/building_heights_2018.json`) were not re-measured into the committed file:
+  inside the moved outlines the garage reads 0.1 m lower and Anderson would get a height from 3 % of its roof.
+- The lidar and photo tracers (`tools/campus_lidar.py`, `tools/campus_roads.py`) read OSM's own outlines, only
+  to keep roofs out of the ground, grown by 3 m or more; their committed outputs were not re-run.
+- The datum question (WGS 84 or NAD83 for the campus frame) is still open.
+
+Reproduce:
+
+```bash
+python tools/gen_campus.py --world <scratch>/campus.sdf    # rewrites the committed graph and map
+python tools/campus_building_fit.py --model --json moved/building_fit_moved.json --look moved \
+    --buildings "C.H. Lawshe Hall,Donald S. Powers Computer Education Building,Andrey A. Potter Laboratory Building"
+python tools/campus_building_fit.py --cut "Andrey A. Potter Laboratory Building"
+```

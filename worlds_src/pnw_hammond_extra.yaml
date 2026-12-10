@@ -63,6 +63,51 @@ building_info:
     facade_source: "seen: cream concrete, the two upper floors with ribbon windows under a deep ledge, a dark brick ground floor set back under them (Street View Jul 2011, from Peregrine Path looking west-south-west, looked at 8 Dec 2026)"}
   Andrey A. Potter Laboratory Building: {levels: 3, source: "estimated: 30,000 sq ft / 1,060 m2 footprint = 2.6"}
 
+# OpenStreetMap's building outlines lie about 1.5 m west and 0.3 m north of the roofs in the 2018 lidar, on
+# buildings 7 m and 14 m tall alike, and the 2023 aerial agrees with the lidar to 0.2 m
+# (docs/reports/2026-12-10-building-offsets/, issue #50). Jih, 10 Dec 2026: move them. tools/campus_buildings.py
+# load_osm() moves each outline before anything builds or checks the campus. Buildings that share a wall are one
+# group and move together. Translation only: the turns the fit finds (0.4 to 0.6 degrees) are within 1.6
+# standard errors of none. east_m/north_m: `python tools/campus_building_fit.py --yaml`, each axis weighted by
+# 1/se^2 over the group's buildings read from both sides along it; +/- one standard error. Every OSM building
+# is in one group. Measured again after the move: docs/reports/2026-12-10-building-offsets/moved/.
+building_moves:
+  - buildings: ["169th St. Parking Garage", "Gene Stratton Porter Hall"]
+    east_m: 1.51    # +/- 0.17
+    north_m: -0.27  # +/- 0.13
+    source: "measured: 2018 lidar roof edges; Gene Stratton Porter Hall +1.51 -0.27 (8 walls), the garage +1.44 -0.25 (4 walls, rms 0.70 m: open decks)"
+  - buildings: ["C.H. Lawshe Hall"]
+    east_m: 1.67    # +/- 0.22
+    north_m: -0.30  # +/- 0.32
+    source: "measured: 2018 lidar roof edges, 5 walls (the west covered walk's canopy, a lower roof beyond the wall, dropped)"
+  - buildings: ["Donald S. Powers Computer Education Building", "Classroom Office Building",
+                "Edward D. Anderson Building"]
+    east_m: 1.97    # +/- 0.12
+    north_m: -0.51  # +/- 0.10
+    source: "measured: 2018 lidar roof edges; Powers +2.00 -0.53 (8 walls), Classroom Office +1.59 -0.10 (6 walls). Anderson (outside the lidar tiles) is joined to them and moves with them"
+  - buildings: ["Andrey A. Potter Laboratory Building"]
+    east_m: 3.17    # +/- 0.12
+    north_m: 0.30   # +/- 0.20
+    source: "measured: 2018 lidar roof edges, in two steps. On OSM's own outline too few of its walls could be read (the Powers building and the Classroom Office Building stand beyond them). Moved with them (+1.97 -0.51), its west and east walls read the roof a further +1.20 +/- 0.12 m east and its north and south walls +0.81 +/- 0.20 m north (tools/campus_building_fit.py --model, 10 Dec): OSM drew it apart from its neighbours. Moved apart from them, two of its corners reached into them (0.95 and 1.07 m2): pts is its moved outline cut back to their walls (tools/campus_building_fit.py --cut)"
+    cut_by: ["Donald S. Powers Computer Education Building", "Classroom Office Building"]
+    pts: [[-71.83, 200.29], [-73.03, 200.29], [-73.03, 199.5], [-76.43, 199.5], [-76.43, 203.7], [-80.83, 203.7],
+          [-80.83, 207.5], [-78.63, 207.5], [-78.534, 228.59], [-77.23, 228.59], [-77.187, 229.4], [-76.03, 229.4],
+          [-75.93, 231.3], [-75.93, 237.6], [-52.43, 237.6], [-52.43, 236.8], [-46.73, 236.9], [-46.73, 230.1],
+          [-52.73, 230.1], [-52.73, 201.2], [-49.03, 201.2], [-49.13, 192.5], [-53.93, 192.5], [-53.93, 198.0],
+          [-67.83, 198.0], [-67.83, 201.1], [-71.83, 201.1], [-71.83, 200.29]]
+  - buildings: ["Purdue University Police"]
+    east_m: 1.50    # +/- 0.33
+    north_m: -0.79  # +/- 0.38
+    source: "measured: 2018 lidar roof edges, 4 walls"
+  - buildings: ["Purdue Fitness & Recreation Center", "Peregrine Hall", "Griffin Hall", "University Services",
+                "Nils K. Nelson Bioscience Innovation Building"]
+    east_m: 1.55    # quartiles 1.50 to 1.65
+    north_m: -0.30  # quartiles -0.66 to -0.26
+    source: "not measured (the first four outside the 12 lidar tiles, Nelson built after the 2018 survey): the median over the measured OSM buildings"
+  - buildings: ["Student Union and Library"]
+    keep: true
+    source: "building_info above gives it an outline traced on the 2018 lidar; OSM's own stays where it is for the ground painting that still reads it"
+
 # Walkways OSM doesn't have (yet). Each is a polyline; ends within 3 m of an existing walkway join it.
 extra_paths:
   - name: Calumet Hall courtyard walk
@@ -254,10 +299,11 @@ path_corrections:
       wide, 53 readings, rms 0.15 m.
   - name: "corner at (-90.5, -148.1)"
     move: [-90.5, -148.1]
-    to: [-90.5, -149.4]
+    to: [-88.84, -149.4]
     source: >-
       tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-90.5, -148.1) to (-62.1, -148.5): y =
-      -149.36, 4.7 m wide, 23 readings, rms 0.13 m.
+      -149.36, 4.7 m wide, 23 readings, rms 0.13 m. x: the door in Lawshe Hall's east wall, which moved 1.67 m
+      east onto the 2018 lidar on 10 Dec (building_moves); it was OSM's wall at x = -90.5.
   - name: "corner at (-62.1, -148.5)"
     move: [-62.1, -148.5]
     to: [-62.1, -149.4]
@@ -273,10 +319,11 @@ path_corrections:
       wide, 187 readings, rms 0.13 m.
   - name: "corner at (-90.6, -161.4)"
     move: [-90.6, -161.4]
-    to: [-90.6, -162.2]
+    to: [-88.94, -162.2]
     source: >-
       tools/campus_walk_fit.py, 2023 aerial at 15 cm, 8 Dec. walk (-90.6, -161.4) to (-61.9, -161.8): y =
-      -162.18, 4.0 m wide, 24 readings, rms 0.20 m.
+      -162.18, 4.0 m wide, 24 readings, rms 0.20 m. x: the door in Lawshe Hall's east wall, moved with the wall
+      on 10 Dec (as above).
   - name: "main walk, crossing with the south walk to the access aisle"
     move: [-69.6, -161.7]
     to: [-68.0, -162.2]

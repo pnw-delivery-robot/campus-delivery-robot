@@ -5,6 +5,7 @@
     python tools/campus_building_fit.py --json out.json  # the same as numbers, wall by wall
     python tools/campus_building_fit.py --look DIR       # pictures: lidar roof points with the outline drawn,
                                                          # the 2023 photo round three buildings, a summary
+    python tools/campus_building_fit.py --cut NAME       # a moved building's outline cut back to the neighbours it overlaps
 
 On 10 Dec 2026 OpenStreetMap's walk lines were found to lie about 0.8 m west and 0.7 m north of their concrete
 on the 2023 IndianaMap aerial (docs/reports/2026-12-10-campus-walk-lines/). The building outlines come from the
@@ -138,15 +139,33 @@ def classify(P):
     return roof, other
 
 
-def buildings():
-    """The outlines the generator builds (truth.json `buildings`): OSM's, then pnw_hammond_extra.yaml's."""
-    osm = json.loads((SRC / "pnw_hammond_osm.json").read_text())
+MODEL = False      # --model: measure the outlines the generator builds now
+
+
+def buildings(model=None):
+    """The outlines to measure: OpenStreetMap's own (pnw_hammond_osm.json), then pnw_hammond_extra.yaml's. With
+    --model, the ones the generator builds now (truth.json `buildings`): OSM's moved by `building_moves`, an
+    outline in `building_info` in place of OSM's, then the extra ones."""
+    model = MODEL if model is None else model
     extra = yaml.safe_load((SRC / "pnw_hammond_extra.yaml").read_text())
-    out = [{"name": b["name"], "pts": b["pts"], "source": "OpenStreetMap"} for b in osm["buildings"]]
+    if model:
+        import campus_buildings as cb
+        osm = cb.load_osm(extra)
+    else:
+        osm = json.loads((SRC / "pnw_hammond_osm.json").read_text())
+    info = extra.get("building_info") or {}
+    out = []
+    for b in osm["buildings"]:
+        own = (info.get(b["name"]) or {}).get("pts")
+        if model and own:
+            out.append({"name": b["name"], "pts": own, "source": "building_info (traced on this lidar)", "osm": False})
+        else:
+            src = "OpenStreetMap" + (", moved %+.2f %+.2f" % tuple(b["moved_m"]) if b.get("moved_m") else "")
+            out.append({"name": b["name"], "pts": b["pts"], "source": src, "osm": True, "replaced": bool(own)})
     for b in extra["buildings"]:
         src = "pnw_hammond_extra.yaml (approximate drawing)" if b.get("approximate") else \
             "pnw_hammond_extra.yaml (traced on this lidar: a check of the method)"
-        out.append({"name": b["name"], "pts": b["pts"], "source": src})
+        out.append({"name": b["name"], "pts": b["pts"], "source": src, "osm": False})
     return out
 
 
@@ -388,7 +407,8 @@ def measure(P, roof, other, rng):
         c = poly.mean(axis=0)
         inside = MplPath(poly).contains_points(np.c_[P["x"], P["y"]])
         n_roof_in = int((roof & inside).sum())
-        rec = {"name": b["name"], "source": b["source"], "centroid": c, "roof_points_inside": n_roof_in,
+        rec = {"name": b["name"], "source": b["source"], "osm": b["osm"], "replaced": b.get("replaced", False),
+               "centroid": c, "roof_points_inside": n_roof_in,
                "area_m2": float(0.5 * abs(np.sum(poly[:, 0] * np.roll(poly[:, 1], -1)
                                                  - np.roll(poly[:, 0], -1) * poly[:, 1])))}
         if n_roof_in < 200:
@@ -532,6 +552,58 @@ def datum_shift(lat, lon, epoch):
 
 
 # ---------------------------------------------------------------------------------------------- what a move touches
+def suggest_moves(results, overall):
+    """`building_moves` for pnw_hammond_extra.yaml, as text. OSM buildings that touch move as one group, so a
+    shared wall stays shared: by the fits of the group's measured buildings, each axis weighted by 1/se**2 over
+    the buildings read from both sides along it, else by `overall` (the median over all measured buildings).
+    Translation only. An OSM building whose outline `building_info` replaces is kept where OSM has it."""
+    from shapely.geometry import Polygon
+    pts = {b["name"]: b["pts"] for b in buildings(model=False)}
+    osm = [r for r in results if r["osm"]]
+    poly = {r["name"]: Polygon(pts[r["name"]]).buffer(0) for r in osm}
+    groups = []
+    for r in osm:
+        if r["replaced"]:
+            groups.append([r])
+            continue
+        hit = [g for g in groups if not g[0]["replaced"] and any(poly[r["name"]].distance(poly[q["name"]]) < 0.1 for q in g)]
+        merged = [r] + [q for g in hit for q in g]
+        groups = [g for g in groups if all(g is not h for h in hit)] + [sorted(merged, key=lambda q: osm.index(q))]
+    groups.sort(key=lambda g: osm.index(g[0]))
+    lines = ["building_moves:"]
+    for g in groups:
+        names = "[" + ", ".join(json.dumps(r["name"]) for r in g) + "]"
+        if g[0]["replaced"]:
+            lines += ["  - buildings: " + names, "    keep: true",
+                      '    source: "building_info gives this building an outline traced on the 2018 lidar; OSM\'s own is kept for what still reads it"']
+            continue
+        move, why = [], []
+        for ax, se_k, both in (("east", "se_east", "east_both_sides"), ("north", "se_north", "north_both_sides")):
+            v = [(r["fit"][ax], r["fit"][se_k]) for r in g if r.get("fit") and r["fit"][both]]
+            if v:
+                w = np.array([1 / max(se, 0.05) ** 2 for _, se in v])
+                move.append((float(np.sum(w * [x for x, _ in v]) / w.sum()), float(1 / math.sqrt(w.sum()))))
+            else:
+                move.append((overall["east" if ax == "east" else "north"], None))
+        for r in g:
+            f = r.get("fit")
+            if f:
+                why.append("%s %+.2f%s %+.2f%s (%d walls)" % (r["name"], f["east"], "" if f["east_both_sides"] else "*",
+                                                           f["north"], "" if f["north_both_sides"] else "*", f["edges_used"]))
+            else:
+                why.append("%s not measured (%s)" % (r["name"], r.get("skip", "too few walls")))
+        how = ("measured: 2018 lidar roof edges, tools/campus_building_fit.py --yaml: " if any(m[1] for m in move)
+               else "not measured: the median over the measured buildings; ")
+        how += "; ".join(why)
+        if any(m[1] is None for m in move) and any(m[1] for m in move):
+            how += "; an axis with no building read from both sides takes the median"
+        lines += ["  - buildings: " + names,
+                  "    east_m: %.2f" % move[0][0] + ("    # +/- %.2f" % move[0][1] if move[0][1] else ""),
+                  "    north_m: %.2f" % move[1][0] + ("    # +/- %.2f" % move[1][1] if move[1][1] else ""),
+                  "    source: " + json.dumps(how)]
+    return "\n".join(lines)
+
+
 def walks_against(results, overall):
     """Metres of the committed route graph's walk lines inside, and within 1 m outside, the measured OSM
     buildings: as they are, and moved by their own fit (an axis read from one side only takes `overall`)."""
@@ -552,7 +624,7 @@ def walks_against(results, overall):
     rows = []
     for r in results:
         f = r.get("fit")
-        if not f or r["source"] != "OpenStreetMap":
+        if not f or not r["osm"]:
             continue
         dx = f["east"] if f["east_both_sides"] else overall[0]
         dy = f["north"] if f["north_both_sides"] else overall[1]
@@ -594,7 +666,8 @@ def look(P, roof, results, names, outdir):
         rr = m & roof
         sc = ax.scatter(P["x"][rr], P["y"][rr], s=2.5, c=P["hag"][rr], cmap="viridis", lw=0, label="roof points")
         cl = np.vstack([poly, poly[:1]])
-        ax.plot(cl[:, 0], cl[:, 1], color="#d62728", lw=1.6, label="outline in the model (OpenStreetMap)")
+        ax.plot(cl[:, 0], cl[:, 1], color="#d62728", lw=1.6,
+                label="outline in the model now (moved onto the lidar)" if MODEL else "OpenStreetMap's own outline")
         sh = cl + np.array([f["east"], f["north"]])
         ax.plot(sh[:, 0], sh[:, 1], color="#1f77b4", lw=1.2, ls="--",
                 label="the same moved %+.2f m east, %+.2f m north" % (f["east"], f["north"]))
@@ -648,7 +721,7 @@ def look_summary(results, reg, datum, outdir):
     fig, ax = plt.subplots(figsize=(7.5, 6), dpi=110)
     for r in results:
         f = r.get("fit")
-        if not f or r["source"] != "OpenStreetMap":
+        if not f or not r["osm"]:
             continue
         ok = f["east_both_sides"] and f["north_both_sides"]
         ax.errorbar(f["east"], f["north"], xerr=f["se_east"], yerr=f["se_north"], fmt="o" if ok else "o",
@@ -685,6 +758,50 @@ def look_summary(results, reg, datum, outdir):
 
 
 # ---------------------------------------------------------------------------------------------- main
+def cut_outline(name: str) -> str:
+    """`pts` for building_moves: the building's moved outline less where it overlaps the moved outlines of its
+    group's `cut_by` (or of every building it overlaps), as YAML text."""
+    from shapely.geometry import Polygon
+    import campus_buildings as cb
+    extra = yaml.safe_load((SRC / "pnw_hammond_extra.yaml").read_text())
+    groups = extra.get("building_moves") or []
+    g = next((g for g in groups if g.get("buildings") == [name]), None)
+    if g is None:
+        raise SystemExit(f"--cut: {name} is not alone in a building_moves group")
+    g.pop("pts", None)
+    osm = json.loads((SRC / "pnw_hammond_osm.json").read_text())
+    cb.move_buildings(osm["buildings"], groups)
+    polys = {b["name"]: Polygon(cb.ring(b["pts"])).buffer(0) for b in osm["buildings"] if b.get("name")}
+    own = polys[name]
+    by = g.get("cut_by") or [n for n, q in polys.items() if n != name and own.intersection(q).area > 1e-4]
+    cut = own
+    for n in by:
+        cut = cut.difference(polys[n])
+    cut = cut.simplify(0.005)
+    if cut.geom_type != "Polygon":
+        raise SystemExit(f"--cut: {name} falls apart into {cut.geom_type}")
+    lost = {n: round(own.intersection(polys[n]).area, 2) for n in by}
+    pts = [[round(x, 3), round(y, 3)] for x, y in cut.exterior.coords]
+    return (f"    cut_by: {json.dumps(by)}    # overlap in m2 before the cut: {lost}\n"
+            f"    pts: {json.dumps(pts)}")
+
+
+def _clean(o):
+    if isinstance(o, dict):
+        return {k: _clean(v) for k, v in o.items() if k not in ("a", "b", "u")}
+    if isinstance(o, (list, tuple)):
+        return [_clean(v) for v in o]
+    if isinstance(o, np.ndarray):
+        return [round(float(v), 3) for v in o]
+    if isinstance(o, (bool, np.bool_)):
+        return bool(o)
+    if isinstance(o, (np.floating, float)):
+        return round(float(o), 3)
+    if isinstance(o, np.integer):
+        return int(o)
+    return o
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--json", default=None, help="write every number here")
@@ -692,13 +809,26 @@ def main():
     ap.add_argument("--buildings", default="Purdue University Police,C.H. Lawshe Hall,Gene Stratton Porter Hall",
                     help="comma-separated names for --look")
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--model", action="store_true",
+                    help="measure the outlines the generator builds now (OSM's moved by `building_moves`)")
+    ap.add_argument("--yaml", action="store_true", help="print the `building_moves` the fit suggests")
+    ap.add_argument("--cut", default=None, metavar="NAME",
+                    help="print `cut_by` and `pts` for a building moved apart from neighbours it now overlaps, and stop")
     a = ap.parse_args()
+    if a.cut:
+        print(cut_outline(a.cut))
+        return
+    global MODEL
+    MODEL = a.model
+    if a.model and a.yaml:
+        raise SystemExit("--yaml reads OpenStreetMap's own outlines: leave out --model")
     rng = np.random.default_rng(a.seed)
     P = load_points()
     roof, other = classify(P)
     results = measure(P, roof, other, rng)
 
-    print("Building outlines against the 2018 lidar roofs. Measures only; nothing in the model changes.")
+    print("Building outlines %s against the 2018 lidar roofs. Measures only; nothing in the model changes."
+          % ("as the generator builds them now" if a.model else "as OpenStreetMap has them"))
     print("east/north: how far the outline must move to sit on the roof (* = read from walls on one side only);")
     print("grow: roof edge beyond the outline on every side (eaves, the laser spot); last point: the second reading")
     print("%-46s %5s %15s %15s %6s %6s %5s  %-13s  %s" % ("building", "edges", "east m", "north m", "grow",
@@ -715,20 +845,32 @@ def main():
             f["north"], " " if f["north_both_sides"] else "*", f["se_north"], f["grow"],
             "%+.2f" % f["turn_deg"] if f["turn_fitted"] else "-", f["rms"],
             "%+.2f %+.2f" % (g["east"], g["north"]) if g else "-", r["source"].split(" (")[0]))
-        if r["source"] == "OpenStreetMap":
+        if r["osm"]:
             if f["east_both_sides"]:
                 osm_e.append(f["east"])
             if f["north_both_sides"]:
                 osm_n.append(f["north"])
     osm_e, osm_n = np.array(osm_e), np.array(osm_n)
-    pooled = pooled_fit([r for r in results if r["source"] == "OpenStreetMap"])
+    pooled = pooled_fit([r for r in results if r["osm"]])
     print()
-    print("OpenStreetMap buildings: %d measured east-west, %d north-south" % (len(osm_e), len(osm_n)))
+    print("OpenStreetMap buildings%s: %d measured east-west, %d north-south"
+          % (" (moved)" if a.model else "", len(osm_e), len(osm_n)))
     print("  median %+.2f m east (quartiles %+.2f to %+.2f), %+.2f m north (quartiles %+.2f to %+.2f)"
           % (np.median(osm_e), *np.percentile(osm_e, [25, 75]), np.median(osm_n), *np.percentile(osm_n, [25, 75])))
     print("  one shift for all (each building its own grow and turn): %+.2f ± %.2f m east, %+.2f ± %.2f m north"
           " over %d walls, rms %.2f m" % (pooled["east"], pooled["se_east"], pooled["north"], pooled["se_north"],
                                           pooled["edges"], pooled["rms"]))
+    overall = {"east": round(float(np.median(osm_e)), 2), "north": round(float(np.median(osm_n)), 2)}
+    if a.yaml:
+        print()
+        print(suggest_moves(results, overall))
+    if a.model:
+        if a.json:
+            Path(a.json).write_text(json.dumps(_clean({"mode": "model", "buildings": results, "pooled_osm": pooled,
+                                                       "median_osm": overall}), indent=1) + "\n")
+        if a.look:
+            look(P, roof, results, set(a.buildings.split(",")), Path(a.look))
+        return
     w = WALK_LINES
     print("  walk lines (10 Dec, against the 2023 photo): %+.2f m east (q %+.2f to %+.2f), %+.2f m north "
           "(q %+.2f to %+.2f)" % (w["east_m"], *w["east_q"], w["north_m"], *w["north_q"]))
@@ -762,21 +904,7 @@ def main():
                      np.median(e), np.median(n), *np.percentile(e, [25, 75]), *np.percentile(n, [25, 75])))
 
     if a.json:
-        def clean(o):
-            if isinstance(o, dict):
-                return {k: clean(v) for k, v in o.items() if k not in ("a", "b", "u")}
-            if isinstance(o, (list, tuple)):
-                return [clean(v) for v in o]
-            if isinstance(o, np.ndarray):
-                return [round(float(v), 3) for v in o]
-            if isinstance(o, (bool, np.bool_)):
-                return bool(o)
-            if isinstance(o, (np.floating, float)):
-                return round(float(o), 3)
-            if isinstance(o, np.integer):
-                return int(o)
-            return o
-        Path(a.json).write_text(json.dumps(clean({
+        Path(a.json).write_text(json.dumps(_clean({
             "buildings": results, "pooled_osm": pooled, "walk_lines": WALK_LINES, "walks_against": rows,
             "datum_nad83_minus_itrf2008": datum, "lidar_vs_photo": reg}), indent=1) + "\n")
     if a.look:
