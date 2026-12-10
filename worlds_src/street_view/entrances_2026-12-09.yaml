@@ -1,0 +1,512 @@
+# Where the doors are and what the walls look like, building by building, for the hollow shells in Unity.
+# Looked at in Google Maps Street View on 9 Dec 2026. Our own notes of what was seen: no Google picture is saved,
+# traced or used as a texture, and no Google text is copied. Street View says WHAT is there and HOW MANY, never a
+# length or an exact place: a door is written as "which wall, roughly where along it", never as coordinates.
+# Camera positions are where the page's address said the camera stood (latitude, longitude; campus metres x east,
+# y north beside them). They are not read off a picture.
+group: entrances
+looked_on: 2026-12-09
+method_note: >-
+  Panoramas opened by coordinate in the Claude desktop app's built-in browser, one tab, not signed in. Each stop:
+  a wide view, then a narrow one (field of view 15 to 40) where a door had to be told from a window. The capture
+  month was read from the page each time. Two kinds of imagery: the street camera on Woodmar Ave, 169th St and
+  the other streets (May to Jul 2024) and the walking camera on the campus paths and sidewalks (Jul 2011, in full
+  leaf). The 2011 pictures are older than the 2023 state photo and weaker evidence; each wall says which was
+  used. Earlier notes in this folder (northwest, east_south, gyte, sulb, route, pass2_*, peregrine_path) already
+  hold many doors: this file adds walls and doors they did not reach and says so where it only confirms.
+door_words: >-
+  leaves = door leaves counted (2 = a double door); kind = glass or solid; canopy = what covers it; steps = flush,
+  steps or unclear; opens_onto = the walk or surface in front. "unclear" means looked at and not settled.
+buildings:
+  - name: "Edward D. Anderson Building"
+    earlier_notes: "northwest.yaml (east side and loading dock; west not reached, north at a slant)"
+    storeys_seen: "2 or 3 rows of windows in the tall strips of the west wall (counted through trees, not settled); the north wall shows 2 tall rows"
+    facades:
+      - side: west
+        seen: good
+        views:
+          - {lat: 41.58771, lon: -87.47613, camera_campus_m: [-169.5, 372.6], heading_deg: 80, captured: "2024-05", from: "Woodmar Ave, street camera"}
+          - {lat: 41.58741, lon: -87.47605, camera_campus_m: [-162.8, 338.7], heading_deg: 92, captured: "2011-07", from: "east sidewalk of Woodmar Ave, walking camera"}
+          - {lat: 41.58782, lon: -87.47577, camera_campus_m: [-139.6, 384.5], heading_deg: 80, captured: "2011-07", from: "walk in front of the north door, walking camera"}
+        material: >-
+          red-brown brick, pale coping. Windows stand in tall narrow strips with pale panels between the floors,
+          spaced along the wall; small paired windows at ground level. Clipped shrubs along the foot of the wall.
+        entrances:
+          - where: "south end of the west wall, close to the south-west corner"
+            leaves: "at least 2 (a double door with glazed side panels; not countable behind a parked vehicle)"
+            kind: glass, dark frame
+            canopy: "flat concrete slab with a deep pale fascia, standing out from the wall on square pale piers (2 seen)"
+            steps: flush
+            opens_onto: "a wide concrete walk that runs straight east from the Woodmar Ave sidewalk to the door"
+            imagery: "2011-07 close; the canopy is still there in the 2024-05 street view"
+          - where: "north end of the long west wall, just before the wall steps back to the east; it faces west"
+            leaves: 2
+            kind: "dark-framed leaves with a tall glass pane in each, set back between short brick side walls"
+            canopy: "thin flat slab over the recess"
+            steps: flush
+            opens_onto: "a concrete walk that runs west from the door (2011); in 2024 the paved drive from Woodmar Ave passes in front"
+            imagery: "2011-07 from close by, 2024-05 from the street"
+        fixed_things:
+          - "lamp post beside the walk to the south door (2011)"
+          - "low stone sign board in the planting bed where that walk meets the sidewalk (2011, carried the campus name of that year)"
+          - "small box on a post right of the north door (card reader or bin, not resolved)"
+          - "dark metal sculpture and a lamp post on the lawn south of the drive (2024)"
+          - "a tall evergreen either side of the north door (2011)"
+        notes: "Two doors on this side, one at each end of the long wall; none seen between them."
+        confidence: high
+      - side: north
+        seen: partly
+        views:
+          - {lat: 41.58833, lon: -87.47527, camera_campus_m: [-97.8, 441.3], heading_deg: 180, captured: "2024-07", from: "169th St, street camera"}
+          - {lat: 41.58833, lon: -87.47509, camera_campus_m: [-82.9, 441.2], heading_deg: 188, captured: "2024-07", from: "169th St, street camera"}
+        material: "dark red-brown brick; tall narrow strips of dark glazing between brick piers, two rows high"
+        entrances: []
+        notes: >-
+          No door in the parts seen from two places on the street (trees hide pieces of the wall between them).
+          Lawn with large trees from the street sidewalk to the wall and no walk across it, so a public door here
+          is unlikely. The flat canopy of the loading dock on the east side shows past the north-east corner.
+        confidence: medium
+    could_not_see: ["south wall towards the court (earlier notes: at a slant only)"]
+
+  - name: "Classroom Office Building"
+    earlier_notes: "northwest.yaml (links, south wall), pass2_buildings.yaml (west wall); the east entrance doors were hidden by trees"
+    storeys_seen: 3
+    facades:
+      - side: east
+        seen: good
+        views:
+          - {lat: 41.58697, lon: -87.47485, camera_campus_m: [-63.0, 290.4], heading_deg: 235, captured: "2011-07", from: "campus walk east of the building, walking camera"}
+          - {lat: 41.58672, lon: -87.47478, camera_campus_m: [-56.8, 262.7], heading_deg: 270, captured: "2011-07", from: "lawn path east of the pointed bay, walking camera"}
+        material: >-
+          red-brown brick with thin pale stone bands; square windows in dark frames on the two upper floors. The
+          pointed two-storey bay has a green standing-seam metal roof; its ground floor is dark glazing on low brick
+          sills between banded brick piers (windows, not doors), with a planting bed round the point.
+        entrances:
+          - where: "about the middle of the east side, in a one-storey brick block that stands out just north of the pointed bay"
+            leaves: "2 seen (a double door); a second pair beside it is possible"
+            kind: glass, dark bronze frame
+            canopy: "the door is set back inside the brick block, whose flat roof covers it; a name board is fixed on the block above the opening"
+            steps: flush
+            opens_onto: "a forecourt of red brick pavers that joins the north-south concrete walk east of the building"
+            imagery: "2011-07"
+        fixed_things:
+          - "square exposed-aggregate bin left (south) of the door"
+          - "bicycle rack against the block's south side"
+          - "display box on a post and a short round concrete urn on the forecourt"
+          - "lamp post at the edge of the walk"
+        notes: "This is the building's named front door: the earlier pass could not see it for the trees."
+        confidence: high
+      - side: west
+        seen: partly
+        views:
+          - {lat: 41.58688, lon: -87.47605, camera_campus_m: [-163.0, 280.7], heading_deg: 90, captured: "2011-07", from: "east sidewalk of Woodmar Ave, walking camera"}
+        material: "as pass2_buildings.yaml: banded brick piers with dark glazing between them at ground level, two floors of square windows above"
+        entrances: []
+        notes: "Confirms the earlier note: no door in the middle of the west wall; lawn with a row of five small trees runs up to it and no walk crosses the lawn."
+        confidence: medium
+      - side: "link to Anderson, west face"
+        seen: good
+        views:
+          - {lat: 41.58726, lon: -87.47572, camera_campus_m: [-135.3, 322.1], heading_deg: 90, captured: "2011-07", from: "walk from Woodmar Ave to the link door, walking camera"}
+          - {lat: 41.58714, lon: -87.47606, camera_campus_m: [-163.5, 309.6], heading_deg: 90, captured: "2011-07", from: "east sidewalk of Woodmar Ave, walking camera"}
+        material: >-
+          one storey: glazed corridor between brick piers banded in pale stone, under a sloping green
+          standing-seam metal roof; in the middle a taller brick doorway block with a green hipped roof (the same
+          make as the east face written down in northwest.yaml)
+        entrances:
+          - where: "middle of the link's west face, in the doorway block"
+            leaves: 2
+            kind: glass, dark bronze frame, with a glazed transom over
+            canopy: "none; the doors are in the face of the doorway block"
+            steps: flush
+            opens_onto: "a straight concrete walk that comes east across the lawn from the Woodmar Ave sidewalk"
+            imagery: "2011-07"
+        fixed_things:
+          - "red emergency phone post right (south) of the door"
+          - "small pedestal bin and a wall plaque right of the door; a door-number plate over it"
+          - "lamp post beside the walk"
+        notes: >-
+          With the east door already written down, the link has a door on each face: people pass through it,
+          a cart cannot (two sets of doors).
+        confidence: high
+    could_not_see: ["north-west arm at ground level (pine branches)"]
+
+  - name: "Donald S. Powers Computer Education Building"
+    earlier_notes: "northwest.yaml (north porch, south-east link door; west wall hidden, south behind a 2011 building-site fence)"
+    storeys_seen: 2
+    facades:
+      - side: west
+        seen: good
+        views:
+          - {lat: 41.58619, lon: -87.47613, camera_campus_m: [-169.6, 203.9], heading_deg: 92, captured: "2024-05", from: "Woodmar Ave, street camera"}
+          - {lat: 41.58580, lon: -87.47613, camera_campus_m: [-169.4, 161.4], heading_deg: 62, captured: "2024-05", from: "Woodmar Ave, street camera"}
+          - {lat: 41.58619, lon: -87.47613, camera_campus_m: [-169.6, 203.9], heading_deg: 91, fov_deg: 15, captured: "2024-05", from: "Woodmar Ave, street camera, narrow view"}
+        material: >-
+          red-brown brick with wide cream concrete bands at first-floor level and under the parapet. Ground floor:
+          a cream concrete frame of wide bays with stepped (corbelled) heads; each bay is filled with a brick
+          panel under a low strip of dark window, on a stepped cream plinth. Upper floor: a strip of dark windows
+          under sloping dark brown ribbed-metal hoods.
+        entrances:
+          - where: "south end of the west side, in the short west-facing wall between the last cream bay and the angled faces of the corner tower"
+            leaves: 1
+            kind: solid, light grey metal
+            canopy: none
+            steps: "unclear: a run of metal pipe railing stands in front of it (a landing with a ramp or a few steps)"
+            opens_onto: "a paved strip along the foot of the wall beside the car park south-west of the building"
+            imagery: "2024-05"
+          - where: "two doors, one either side of the cream pier between the first and the second bay counted from the south end (about the middle of the whole west side with the tower)"
+            leaves: "1 each (2 doors)"
+            kind: solid, dark, flush; a small plate over the northern one
+            canopy: "none of their own; each stands back in the frame under the stepped head"
+            steps: flush
+            opens_onto: "a narrow paved strip at the foot of the wall, then lawn; no walk crosses the lawn to them"
+            imagery: "2024-05, narrow view (field of view 15)"
+        fixed_things:
+          - "pale concrete pad with a slab bench on the lawn off the north part of the wall (2024)"
+        notes: >-
+          Lawn from the Woodmar Ave sidewalk to the wall. Three solid doors and no glass one: these read as exits
+          and service doors, not a public front (the named entrance is the north porch).
+        confidence: medium
+      - side: south (with the corner tower)
+        seen: partly
+        views:
+          - {lat: 41.58575, lon: -87.47550, camera_campus_m: [-117.3, 156.1], heading_deg: 0, captured: "2011-07", from: "campus path south of the building, walking camera"}
+          - {lat: 41.58580, lon: -87.47613, camera_campus_m: [-169.4, 161.4], heading_deg: 62, captured: "2024-05", from: "Woodmar Ave, street camera"}
+        material: "the tower's faces repeat the west wall: cream frame with stepped heads and brick panels below, a dark window strip in each face above, cream bands"
+        entrances: []
+        notes: >-
+          No door on the tower faces that look south and south-west. In 2011 this side was a fenced building
+          site; in 2024 a car park lies south of the building. The main block's south wall east of the tower
+          was seen only at a slant: a door there is not ruled out.
+        confidence: low
+    could_not_see: ["east wall and the gap to Potter (no panorama)", "south wall east of the tower, square-on"]
+
+  - name: "Andrey A. Potter Laboratory Building"
+    earlier_notes: "northwest.yaml (south service entrance, north wall)"
+    storeys_seen: "ground storey of brick with tall panelled walling above it (3 by the earlier count)"
+    facades:
+      - side: east
+        seen: good
+        views:
+          - {lat: 41.58644, lon: -87.47462, camera_campus_m: [-43.6, 231.8], heading_deg: 255, captured: "2011-07", from: "campus walk east of the building, walking camera"}
+          - {lat: 41.58627, lon: -87.47461, camera_campus_m: [-43.4, 213.6], heading_deg: 270, captured: "2011-07", from: "campus walk east of the building, walking camera"}
+          - {lat: 41.58612, lon: -87.47461, camera_campus_m: [-43.3, 196.7], heading_deg: 280, captured: "2011-07", from: "campus walk east of the building, walking camera"}
+        material: >-
+          red-brown brick ground storey, blank; brick piers rise the full height and between them the wall above
+          is large pale ribbed panels over one low strip of dark window. The north-east corner block is brick
+          with one small window in a pale surround and a pale concrete band over the doorway.
+        entrances:
+          - where: "north end of the east side, in the small block at the north-east corner; it faces east"
+            leaves: 2
+            kind: "dark leaves, mostly solid, each with a narrow glass pane"
+            canopy: "the door stands back under the upper floor, between two square red-brown brick piers; a pale concrete band runs over the opening"
+            steps: flush
+            opens_onto: "a short concrete walk from the north-south walk east of the building"
+            imagery: "2011-07"
+        fixed_things:
+          - "building-name board on the brick wall above and north of the doorway"
+          - "shrub beds either side of the walk to the door"
+        notes: >-
+          This is the building's named entrance; the earlier pass had only the south service entrance. No door in
+          the middle bays or at the south-east corner (blank brick behind a tree; a low one-storey brick part
+          adjoins there). Lawn and small trees between the walk and the wall.
+        confidence: high
+    could_not_see: ["west wall (no panorama in the gap to Powers)"]
+
+  - name: "Millard E. Gyte Science Building"
+    earlier_notes: "gyte.yaml and pass2_buildings.yaml (south covered floor, north doors, west door from one 2011 panorama)"
+    storeys_seen: 2
+    facades:
+      - side: west
+        seen: good
+        views:
+          - {lat: 41.58525, lon: -87.47613, camera_campus_m: [-169.6, 100.5], heading_deg: 97, captured: "2024-05", from: "Woodmar Ave, street camera"}
+        material: >-
+          red-brown brick, pale coping. North of the door: two floors of windows in groups of three inside pale
+          stone frames. South of the door: a blank brick wall.
+        entrances:
+          - where: "a little south of the middle of the west wall"
+            leaves: 2
+            kind: glass, dark frame, with a glazed side panel
+            canopy: "none; a pale stone surround frames the doorway"
+            steps: flush
+            opens_onto: "a concrete walk that curves across the lawn from the Woodmar Ave sidewalk"
+            imagery: "2024-05 (confirms the 2011 note: the door is still there)"
+        fixed_things:
+          - "building-name sign board in a planting bed on the lawn south-west of the door"
+          - "short post or bin beside the walk north of the door"
+        confidence: medium
+      - side: north
+        seen: partly
+        views:
+          - {lat: 41.58554, lon: -87.47493, camera_campus_m: [-69.2, 132.6], heading_deg: 180, captured: "2011-07", from: "asphalt yard north of the building, walking camera"}
+        entrances: []
+        notes: >-
+          Same panorama as gyte.yaml, nothing new: it confirms the single door at the head of an outside flight of
+          about ten steps with pipe handrails on both sides. That door is half a storey up: not a door a cart can use.
+        confidence: medium
+    could_not_see: ["the far north end of the west wall (tree)"]
+
+  - name: "169th St. Parking Garage"
+    earlier_notes: "east_south.yaml (south and east sides, stair-tower doors; the car entrance was not found)"
+    storeys_seen: "ground level and one covered deck above it in these views (earlier count: 3 parking levels with the roof deck)"
+    facades:
+      - side: north
+        seen: good
+        views:
+          - {lat: 41.58577, lon: -87.47213, camera_campus_m: [163.5, 157.4], heading_deg: 180, captured: "2011-07", from: "car park drive north of the garage, walking camera"}
+        material: "red-brown brick piers; tan concrete band between the levels; open deck above"
+        entrances:
+          - where: "about the middle of the north face: THE CAR ENTRANCE AND EXIT"
+            leaves: "not a door: 3 open lanes seen side by side under the deck, a brick pier between the first and the second"
+            kind: "open vehicle lanes. One lane is signed no-entry and has a barrier arm and a pay pedestal on a kerb island (the way out); the other two pass under hanging clearance bars, one with a lit entry sign over it"
+            canopy: "the deck above"
+            steps: "flush for cars; the lanes are parted by yellow-painted raised kerb islands with yellow posts"
+            opens_onto: "the car park drive north of the garage"
+            imagery: "2011-07"
+        fixed_things:
+          - "name board on the wall over the entrance"
+          - "hanging clearance bars over two lanes (the figure printed on them was 8 ft 2 in: the sign's own words, not a measurement of ours)"
+          - "yellow posts at the foot of the brick pier and on the islands; barrier arm and pedestal at the exit lane"
+        notes: "Settles the open question in east_south.yaml: cars go in and out on the north side. No pedestrian door was seen beside the lanes."
+        confidence: high
+      - side: west
+        seen: partly
+        views:
+          - {lat: 41.58535, lon: -87.47265, camera_campus_m: [120.6, 110.9], heading_deg: 90, captured: "2011-07", from: "lawn path between Porter Hall and the garage, walking camera"}
+        material: "red-brown brick piers and a brick beam at the top; tan concrete band; the ground-level bays are closed with dark metal mesh screens"
+        entrances: []
+        notes: "No door and no car opening in the three middle bays; a lawn strip runs along the foot. A metal utility cabinet stands on the lawn."
+        confidence: medium
+    could_not_see: ["stair-tower doors close up (as before)", "north face east and west of the entrance"]
+
+  - name: "Gene Stratton Porter Hall"
+    earlier_notes: "east_south.yaml and pass2_buildings.yaml (west doors under the canopy, link door, north service door)"
+    storeys_seen: 2
+    facades:
+      - side: south
+        seen: partly
+        views:
+          - {lat: 41.58483, lon: -87.47299, camera_campus_m: [91.9, 54.1], heading_deg: 12, captured: "2011-07", from: "lawn path south of the hall, walking camera"}
+        material: "buff brick, two floors of dark-framed windows in pairs. About the middle the wall steps back behind a pale concrete end panel; the set-back part is in shade behind a clipped hedge"
+        entrances: []
+        notes: >-
+          No door could be made out. The hedge runs across the foot of the set-back part, which speaks against a
+          door there, but dark tall openings in the shade were not resolved: unclear, not "none". A concrete walk
+          leaves the lawn path towards the north-east (to the link door already written down). A lamp post and a
+          campus sign box stand by the path.
+        confidence: low
+      - side: north
+        seen: good
+        views:
+          - {lat: 41.58555, lon: -87.47304, camera_campus_m: [87.7, 134.0], heading_deg: 198, captured: "2011-07", from: "car park north of the hall, walking camera"}
+        material: "buff brick, two floors; a row of window units on each floor of the middle part; a lower blank brick part to the east"
+        entrances:
+          - where: "west end of the middle part, in the corner where it meets the wing that stands out to the north"
+            leaves: "1 wide or 2 (flush grey door about as wide as a window unit)"
+            kind: solid, grey metal
+            canopy: none
+            steps: flush
+            opens_onto: "the car park asphalt"
+            imagery: "2011-07"
+        fixed_things:
+          - "service yard against the middle of the wall: brick wall sections about door height with slatted chain-link gates between them (as the earlier note)"
+        notes: >-
+          east_south.yaml puts one grey service door at the EAST end of the middle part. This view shows one at
+          the WEST end. Either the earlier note named the wrong end or there are two: check on foot.
+        confidence: medium
+      - side: west, north of the entrance canopy
+        seen: partly
+        views:
+          - {lat: 41.58532, lon: -87.47387, camera_campus_m: [19.0, 108.0], heading_deg: 90, captured: "2011-07", from: "lawn west of the hall, walking camera"}
+        material: "buff brick with a row of dark-framed windows; the grey concrete canopy on round columns shows at the south-west corner"
+        entrances: []
+        notes: "No door seen north of the canopy; lawn with large trees runs up to the wall."
+        confidence: low
+    could_not_see: ["south wall east of the step, at ground level", "north wall of the north wing"]
+
+  - name: "Purdue University Police"
+    earlier_notes: "pass2_buildings.yaml (west entrance side, blank south wall)"
+    storeys_seen: "1 tall storey"
+    facades:
+      - side: north
+        seen: partly
+        views:
+          - {lat: 41.58720, lon: -87.47378, camera_campus_m: [26.5, 316.0], heading_deg: 100, captured: "2011-07", from: "service lane north-west of the building, walking camera"}
+        material: "red-brown brick with pale vertical strips and a pale stone strip at the corner"
+        entrances:
+          - where: "along the west half of the north wall"
+            leaves: unclear
+            kind: "unclear: at least 4 dark door-height openings in pale frames and one light-coloured flush door among them; which are doors and which are tall windows was not settled at this flat angle"
+            canopy: none
+            steps: "flush as far as seen"
+            opens_onto: "marked parking bays on the service lane"
+            imagery: "2011-07"
+        fixed_things:
+          - "name board high on the west wall at the north-west corner; red emergency phone post, a low sign board in a planting bed and a hydrant at that corner"
+          - "west side, seen again from the same place: the pale entrance block with upright fins and the walk to it are as pass2_buildings.yaml says; nothing new"
+          - "open-sided vehicle shelter on posts on the far (north) side of the lane"
+        confidence: low
+      - side: east
+        seen: partly
+        views:
+          - {lat: 41.58657, lon: -87.47322, camera_campus_m: [72.6, 246.0], heading_deg: 348, captured: "2011-07", from: "campus drive south of the building, walking camera"}
+        material: "pale ribbed metal sheeting with a louvre high up (not brick like the other three sides)"
+        entrances: []
+        notes: >-
+          Seen at a slant; a large shrub hides the foot of the wall and a fenced yard lies east of it, so a door
+          is not ruled out. A chain-link yard with a generator set stands against the east end of the south wall,
+          with yellow posts along the drive.
+        confidence: low
+    could_not_see: ["east wall square-on", "north wall square-on"]
+
+  - name: "Calumet Hall"
+    facades: []
+    coverage: none
+    views_tried:
+      - {lat: 41.58165, lon: -87.47614, camera_campus_m: [-170.3, -297.5], heading_deg: 90, captured: "2024-06", from: "Woodmar Ave, street camera"}
+      - {lat: 41.58107, lon: -87.47536, camera_campus_m: [-105.6, -362.2], heading_deg: 0, captured: "2024-07", from: "173rd St, street camera"}
+      - {lat: 41.58198, lon: -87.47540, camera_campus_m: [-108.3, -260.9], heading_deg: 180, captured: "2011-07", from: "car park north of the site, walking camera"}
+    notes: >-
+      All three views show a car park with lawn strips and trees where the hall now stands: the newest street
+      pictures (Jun and Jul 2024) are older than the building (opened Aug 2026). Nothing about its walls or doors
+      can come from Street View yet. Its door stays the estimate in pnw_hammond_extra.yaml until someone walks there.
+    could_not_see: ["the whole building: every wall and every door"]
+
+  - name: "Nils K. Nelson Bioscience Innovation Building"
+    facades: []
+    coverage: none
+    views_tried:
+      - {lat: 41.58369, lon: -87.47416, camera_campus_m: [-5.5, -72.7], heading_deg: 180, captured: "2011-07", from: "walking camera"}
+      - {lat: 41.58326, lon: -87.47416, camera_campus_m: [-5.5, -119.7], heading_deg: 0, captured: "2011-07", from: "walking camera"}
+    notes: >-
+      The only pictures here are from Jul 2011 and show the car park that the building later replaced (the
+      Student Union shows beyond it). No street camera passes close. Nothing about its walls or doors can come
+      from Street View.
+    could_not_see: ["the whole building: every wall and every door"]
+
+  - name: "University Services"
+    earlier_notes: "pass2_buildings.yaml (south and east sides)"
+    facades: []
+    coverage: "none for the west side: the nearest panorama to a point off the west wall is about 80 m away, by the police building"
+    views_tried:
+      - {lat: 41.58846, lon: -87.47234, camera_campus_m: [146.1, 455.0], heading_deg: 180, captured: "2024-05", from: "169th St, street camera, narrow view", result: "a long low dark wall behind large trees across a lawn; no door or opening made out"}
+    could_not_see: ["west wall", "north wall at close range"]
+
+  - name: "Griffin Hall"
+    earlier_notes: "peregrine_path.yaml (west entrance block, north side, south end of the wing; the east end only from far off)"
+    storeys_seen: 4
+    facades:
+      - side: east end
+        seen: good
+        views:
+          - {lat: 41.58113, lon: -87.46940, camera_campus_m: [390.8, -355.4], heading_deg: 203, captured: "2024-05", from: "173rd St, street camera, wide and narrow view"}
+        material: "tan horizontal siding on four storeys with white-framed windows; red-brown brick on the lowest storey south of the porch; gabled roof end"
+        entrances:
+          - where: "at the north-east corner of the hall, on its east end"
+            leaves: unclear
+            kind: "unclear: the door stands in shade at the back of the porch"
+            canopy: "one-storey open porch with a blue-green hipped metal roof on square red-brown brick piers (2 seen at the front)"
+            steps: flush
+            opens_onto: "a concrete walk that runs from the porch to the asphalt drive east of the hall and on along the east end"
+            imagery: "2024-05"
+        fixed_things:
+          - "red emergency phone post on the walk in front of the porch"
+          - "lamp posts beside the drive; a fenced bin yard at the south end of the drive"
+        confidence: medium
+      - side: north
+        seen: partly
+        views:
+          - {lat: 41.58110, lon: -87.47034, camera_campus_m: [312.2, -358.8], heading_deg: 180, captured: "2024-05", from: "173rd St, street camera"}
+        material: "gabled bays: tan siding, and red-brown brick with a pale band on the lower three storeys of some bays"
+        entrances: []
+        notes: "Confirms the earlier note: no door seen in the middle of the north side. Trees and shrubs along the foot; a walk runs along the building between two lawn strips."
+        confidence: low
+    coverage: "none south of the hall or beside the wing: the page reported no imagery at points off the east end and south side"
+    could_not_see: ["south side of the bar and the court (as before)"]
+
+  - name: "C.H. Lawshe Hall"
+    earlier_notes: "route.yaml and pass2_sulb_route.yaml (east and west doors; north and south doors at low confidence)"
+    facades:
+      - side: north
+        seen: partly
+        views:
+          - {lat: 41.58351, lon: -87.47540, camera_campus_m: [-108.8, -92.2], heading_deg: 188, captured: "2011-07", from: "lawn north of the hall, walking camera"}
+        material: "as before: red-brown brick ground floor set back under pale concrete upper floors; a brick pier stands under the overhang near the north-east corner"
+        entrances: []
+        notes: "Nothing new: trees and tall shrubs hide the ground floor. A concrete walk passes along the north side. The earlier low-confidence door is neither confirmed nor ruled out."
+        confidence: low
+      - side: south
+        seen: not_at_all
+        views:
+          - {lat: 41.58260, lon: -87.47529, camera_campus_m: [-99.6, -192.6], heading_deg: 0, captured: "2011-07", from: "walk at the south-east corner, walking camera"}
+        notes: "The camera stands inside the tree crowns: brick below, pale concrete and windows above, no door resolved."
+        confidence: low
+    could_not_see: ["north and south ground-floor walls (trees), as in the earlier notes"]
+
+  - name: "Student Union and Library"
+    earlier_notes: "sulb.yaml and pass2_sulb_route.yaml hold its doors (north 3, east 1, south 2, west loading dock)"
+    facades: []
+    views_tried:
+      - {lat: 41.58471, lon: -87.47358, camera_campus_m: [43.1, 40.1], heading_deg: 215, captured: "2011-07", from: "walk north-east of the building, walking camera", result: "trees in front of the north-east part; nothing new"}
+    could_not_see: ["north-east notch (still at low confidence in sulb.yaml)"]
+
+  - name: "Purdue Fitness & Recreation Center"
+    earlier_notes: "pass2_buildings.yaml (all four sides with doors) and peregrine_path.yaml"
+    facades: []
+    not_looked_at_again: "the earlier notes stand"
+
+  - name: "Peregrine Hall"
+    earlier_notes: "peregrine_path.yaml (six sides with doors)"
+    facades: []
+    not_looked_at_again: "the earlier notes stand"
+
+  - name: "Gyte Annex"
+    earlier_notes: "gyte.yaml (one glass door at the north-west corner area, low confidence)"
+    facades: []
+    not_looked_at_again: "no time left; its west side joins the Gyte building and has no panorama"
+
+could_not_see:
+  - "Calumet Hall, all of it: every picture (2011, Jun 2024, Jul 2024) shows the car park that stood there before"
+  - "Nils K. Nelson building, all of it: only Jul 2011 pictures, which show a car park"
+  - "University Services: west wall (no panorama), north wall (trees, far)"
+  - "Powers: east wall and the south wall east of the corner tower"
+  - "Potter: west wall (the gap to Powers has no panorama)"
+  - "Classroom Office Building: north-west arm at ground level"
+  - "Anderson: south wall towards the court"
+  - "Porter Hall: south wall east of the step at ground level; north wing's north wall"
+  - "Police: east and north walls square-on (which of the north wall's openings are doors)"
+  - "Griffin Hall: south side and court; the door itself inside the east porch"
+  - "Lawshe Hall: north and south ground-floor walls (trees)"
+  - "Parking garage: stair-tower doors close up"
+  - "Student Union: north-east notch"
+  - "not looked at again in this pass: Fitness & Recreation Center, Peregrine Hall, Gyte Annex"
+
+questions_for_a_walk_on_foot:
+  - "Porter Hall north side: is the grey service door at the west end of the middle part, the east end, or both?"
+  - "Powers west wall: what are the two dark doors beside the middle pier (exits? plant rooms?), and is there a ramp or steps at the grey door by the tower?"
+  - "Police north wall: which openings are doors?"
+  - "Griffin Hall east porch: how many leaves, glass or solid?"
+  - "Calumet Hall and Nelson: every door (no imagery at all)."
+
+summary:
+  buildings_in_the_model: 17
+  buildings_with_new_wall_or_door_notes_here: 9   # Anderson, Classroom Office, Powers, Potter, Gyte, parking garage, Porter, Police, Griffin
+  looked_at_with_nothing_new: 3                    # Lawshe, University Services, Student Union
+  no_imagery_of_the_building: 2                    # Calumet Hall, Nelson
+  not_looked_at_again: 3                           # Fitness & Recreation Center, Peregrine Hall, Gyte Annex
+  entrances_written_down_here: 12
+  entrances_how_counted: >-
+    11 pedestrian doors at 10 places (Anderson west 2; Classroom Office east 1 and the Anderson link's west
+    face 1; Powers west 3 doors at 2 places; Potter east 1; Gyte west 1; Porter north 1; Griffin east porch 1,
+    leaves not seen) and the parking garage's car entrance on its north side. 8 of the door places and the car
+    entrance are new to this folder; Gyte's west door and Porter's north door were in earlier notes (Porter's
+    at the other end of the wall). The Police north wall's openings are written down but not counted: unclear.
+  imagery: >-
+    Street camera May, Jun and Jul 2024 (Woodmar Ave, 169th St, 173rd St): Anderson west and north, Powers
+    west, Gyte west, Griffin, University Services, the Calumet Hall site. Walking camera Jul 2011 (campus paths,
+    sidewalks, car parks): everything else, in full leaf and older than the 2023 state photo.
+  browser: >-
+    Built-in browser of the Claude desktop app, one tab, no sign-in, no consent banner, no CAPTCHA; every call
+    reached it. About 50 panorama views; two answered that there is no imagery (east and south of Griffin Hall). The tool kept a temporary copy of each view it showed in the cloud
+    workspace's temp folder; those copies were deleted during and after the walk. Nothing from Google is in the repo.

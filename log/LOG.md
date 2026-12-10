@@ -1,5 +1,32 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 (the campus in Unity at 1:1, hollow buildings, the ML-Agents bridge) · Claude with Jih · feat/unity-campus-sim
+Did: the first Unity simulator (D-019), built by several Claude agents in parallel and checked here.
+(1) `tools/unity_export.py`: the campus generator's output to `campus.glb` (20.1 MB, 408,335 triangles),
+`campus_manifest.json` and `cart.json`, 1 unit = 1 m. All 17 buildings are hollow shells (0.30 m walls, roof and
+floor slabs). 6 doors cut where the building details write a position; 70 Street View entrances listed, none cut.
+`tests/unity_export_check.py`: 57 of 57 checks pass on a fresh export (`docs/reports/2026-12-09-unity-export/`,
+`verify.json`, three pictures drawn from the GLB). Building outlines within 0.05 % of area, heights exact,
+anchors 100 m and 10 m, route 356.2 m.
+(2) `unity/com.pnw.campus-sim/`: menus PNW > Build Campus Scene (glb, colliders, surface tags, NavMesh on walks,
+CartSpawn), PNW > Campus Report, PNW > Add Cart To Scene; `CartAgent` (behaviour `CampusCart`, camera `ego`
+640 x 360, 4 vector observations, 3 continuous actions laid out like IndustryNav's); EditMode scale tests.
+`unity/CampusSim/` is a minimal project on Unity 6000.3.30f1.
+(3) `unity_bridge/`: `CampusEnv` and `run_vision` (any model function drives the cart from its camera).
+63 tests pass on Python 3.10.12 with mlagents-envs 1.1.0; side-channel bytes match a golden file written by our
+C# compiled with ML-Agents' own side-channel C# under Mono (33 checks).
+(4) `worlds_src/street_view/entrances_2026-12-09.yaml`: doors and walls of 9 buildings from Street View
+(2024 street camera, 2011 paths); Calumet Hall and Nelson could not be seen.
+(5) Research in `docs/unity/research/`: data sources, LiDAR simulation and rebuilding the campus from the
+cart's sensors, third-party Unity skills. 8 vetted skills vendored (`.claude/skills/VENDORED.md`).
+(6) CI: jobs `unity-export` and `unity-bridge`.
+Limits: nothing has been compiled or run in Unity; all C# passes two C# parsers (Roslyn, tree-sitter) and part
+of it compiles against stubs. URP is installed but not switched on. Door positions are estimates. The garage is
+a closed shell though Street View shows open decks. 205 cells of raised ground the generator's height grid
+does not record (its collision mesh has them; mostly 2 cm). Simulation only.
+Next: Jih opens it on the Mac (`docs/unity/README.md`, First run); the licence question to Dr. Ni; then the
+LiDARs on `RaycastCommand`.
+
 ## 2026-12-09 (the Gazebo simulator is frozen; Unity takes over) · Claude with Jih · docs/freeze-gazebo-simulator
 Did: no simulator code. The professor asked for the simulator in Unity with ML-Agents, on the model of his
 IndustryNav benchmark. Jih: "park all 3 gazebos ... kill that part of the project so that we dont have to

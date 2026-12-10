@@ -1,0 +1,59 @@
+# Unity's standard ignores, for unity/CampusSim and any other project under unity/. The patterns are not
+# anchored, so they also match inside a project folder (unity/CampusSim/Library/ ...).
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# Editor and IDE files Unity or the IDE regenerates
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+.vs/
+.vscode/
+.idea/
+.gradle/
+.consulo/
+ExportedObj/
+sysinfo.txt
+crashlytics-build.properties
+
+# Builds and exported packages
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# The campus export: written by `python tools/unity_export.py`, about 20 MB, regenerated after every clone.
+# Its .meta files go too: Unity makes campus.glb.meta (with a new GUID) on each machine.
+com.pnw.campus-sim/Campus/*.glb
+com.pnw.campus-sim/Campus/*.glb.meta
+com.pnw.campus-sim/Campus/*.json
+com.pnw.campus-sim/Campus/*.json.meta
+com.pnw.campus-sim/Campus.meta
+
+# What PNW > Build Campus Scene writes. The scene refers to campus.glb by that per-machine GUID, so it is a
+# build output like the STEP files: rebuild it with the menu, do not commit it.
+CampusSim/Assets/Scenes/PnwHammondCampus.unity
+CampusSim/Assets/Scenes/PnwHammondCampus.unity.meta
+CampusSim/Assets/Scenes/PnwHammondCampus/
+CampusSim/Assets/Scenes/PnwHammondCampus.meta

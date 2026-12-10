@@ -1,0 +1,284 @@
+// PNW > Add Cart To Scene: builds a simple cart from cart.json in the open scene, ready for Python
+// (unity_bridge) to see through its camera and drive it through ML-Agents.
+//
+// Where: at the root object "CartSpawn" (CampusSceneBuilder.CartSpawnName: the first route waypoint, facing
+// along the route) when the scene has one, else at the world origin facing +Z. An existing cart (any object
+// with a CartAgent) is removed first: unity_bridge drives one cart.
+//
+// What (all from cart.json, metres and kilograms; written by tools/unity_export.py from params/cart.yaml):
+//   CampusCart                 Rigidbody (total mass and centre of mass as tools/gen_model.py mass_and_com),
+//                              CartAgent, BehaviorParameters ("CampusCart", 4 vector observations, 3 continuous
+//                              actions), DecisionRequester (every 5 physics steps, acting in between),
+//                              CartCameraRig + CameraSensorComponent "ego"
+//     Body                     BoxCollider of the envelope (length x width, from the underside to envelope.height)
+//       BodyVisual             a cube primitive, no collider
+//     WheelLeft, WheelRight    SphereCollider of wheel.radius at (0, +-track_width/2, wheel.radius)
+//       Tyre                   a cylinder primitive wheel.width wide, no collider
+//     CasterLeft, CasterRight  SphereCollider of caster.radius at (pin_x - trail, +-pin_y, caster.radius)
+//       Tyre                   a cylinder primitive caster.width wide, no collider
+//     EgoCamera                Camera at sensors.camera.pose (made by CartCameraRig.Configure)
+// Every cart-frame position goes through CartFrame (Runtime/Bridge/CartFrame.cs): cart x forward, y left, z up
+// becomes Unity (-y, z, x); Unity is left-handed, x right, y up, z forward.
+//
+// Simplifications, all simulation only: the wheels are frictionless spheres that only carry the cart (CartAgent
+// sets its speed and turn rate directly); a sphere of wheel.radius is wider than the tyre; the casters do not
+// swivel; the body is one box up to the mast's top; the inertia comes from these colliders, not from the cart.
+//
+// NEVER COMPILED OR RUN IN UNITY when written (10 Dec 2026). Unity Editor API checked against UnityCsReference
+// 6000.0.86f1 (df94b56, which has the Editor sources); runtime API against 6000.3.30f1 (1f5017e) too;
+// ML-Agents API against com.unity.ml-agents release/4.2.0 (82ce499). docs/unity/python-bridge.md has the list.
+
+using System.Globalization;
+using Unity.MLAgents;
+using Unity.MLAgents.Actuators;
+using Unity.MLAgents.Policies;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+namespace Pnw.CampusSim.Editor
+{
+    public static class CartBuilder
+    {
+        public const string MenuPath = "PNW/Add Cart To Scene";
+        public const string CartJsonPath = CampusSceneBuilder.PackageRoot + "/Campus/cart.json";
+        public const string CartObjectName = "CampusCart";
+        public const int DecisionPeriod = 5;
+
+        [MenuItem(MenuPath)]
+        public static void AddCartToScene()
+        {
+            try
+            {
+                GameObject cart = Build();
+                // Selection.bindings.cs: activeGameObject.
+                Selection.activeGameObject = cart;
+            }
+            catch (CampusBuildException e)
+            {
+                Debug.LogError("[CartBuilder] " + e.Message);
+                // EditorUtility.bindings.cs: DisplayDialog(string title, string message, string ok).
+                EditorUtility.DisplayDialog("Add Cart To Scene", e.Message, "OK");
+            }
+        }
+
+        /// <summary>Builds the cart and returns its root. Throws CampusBuildException with what to do.</summary>
+        public static GameObject Build()
+        {
+            // Modules/AssetDatabase/Editor/ScriptBindings/AssetDatabase.bindings.cs: LoadAssetAtPath<T>(string).
+            TextAsset json = AssetDatabase.LoadAssetAtPath<TextAsset>(CartJsonPath);
+            if (json == null)
+            {
+                throw new CampusBuildException("No " + CartJsonPath + ". Run `python tools/unity_export.py` in the repo: it "
+                    + "writes cart.json (and the campus) into unity/" + CampusSceneBuilder.PackageName + "/Campus/.");
+            }
+            CartConfig config;
+            string problem;
+            if (!CartConfig.TryParse(json, out config, out problem))
+            {
+                throw new CampusBuildException(problem);
+            }
+            CheckGeometry(config);
+
+            float totalMass;
+            Vector3 comCart;
+            if (!config.TryTotalMassAndCom(out totalMass, out comCart, out problem))
+            {
+                throw new CampusBuildException(problem);
+            }
+            if (problem != null) Debug.LogWarning("[CartBuilder] " + problem);
+
+            // Runtime/Export/SceneManager/SceneManager.bindings.cs: GetActiveScene(); Scene.cs: GetRootGameObjects().
+            Scene scene = SceneManager.GetActiveScene();
+            Undo.SetCurrentGroupName("Add Cart To Scene");
+            int undoGroup = Undo.GetCurrentGroup();
+            RemoveExistingCarts(scene);
+
+            Transform spawn = FindRoot(scene, CampusSceneBuilder.CartSpawnName);
+            Vector3 position = spawn != null ? spawn.position : Vector3.zero;
+            Quaternion rotation = spawn != null ? spawn.rotation : Quaternion.identity;
+            position += Vector3.up * CartAgent.GroundClearanceAtSpawn;   // wheels just above the ground, not in it
+
+            var root = new GameObject(CartObjectName);
+            // Editor/Mono/Undo/Undo.bindings.cs: RegisterCreatedObjectUndo(Object, string). Undoing it removes the
+            // root and everything built under it below.
+            Undo.RegisterCreatedObjectUndo(root, "Add Cart To Scene");
+            root.transform.SetPositionAndRotation(position, rotation);
+
+            // ---- body
+            float bottom = BodyUnderside(config);
+            float height = config.envelope.height - bottom;
+            float centreX = 0.5f * (config.footprint.x_min + config.footprint.x_max);
+            var body = Child(root.transform, "Body", CartFrame.ToUnityPosition(centreX, 0f, bottom + 0.5f * height));
+            var box = body.AddComponent<BoxCollider>();
+            box.size = CartFrame.ToUnitySize(config.envelope.length, config.envelope.width, height);
+            Visual(body.transform, "BodyVisual", PrimitiveType.Cube, box.size, Quaternion.identity);
+
+            // ---- wheels and casters
+            float half = 0.5f * config.drivetrain.track_width;
+            Collider[] wheels =
+            {
+                Wheel(root.transform, "WheelLeft", 0f, half, config.wheel.radius, config.wheel.width),
+                Wheel(root.transform, "WheelRight", 0f, -half, config.wheel.radius, config.wheel.width),
+                Wheel(root.transform, "CasterLeft", config.caster.pin_x - config.caster.trail, config.caster.pin_y,
+                    config.caster.radius, config.caster.width),
+                Wheel(root.transform, "CasterRight", config.caster.pin_x - config.caster.trail, -config.caster.pin_y,
+                    config.caster.radius, config.caster.width),
+            };
+
+            // ---- rigid body. Modules/Physics/ScriptBindings/Rigidbody.bindings.cs: mass, automaticCenterOfMass,
+            // centerOfMass, interpolation, isKinematic, useGravity. CartAgent sets mass and centre again at start
+            // from the same cart.json, so the two cannot drift apart.
+            Rigidbody rigidbody = Undo.AddComponent<Rigidbody>(root);
+            rigidbody.mass = totalMass;
+            rigidbody.automaticCenterOfMass = false;
+            rigidbody.centerOfMass = CartFrame.ToUnityPosition(comCart.x, comCart.y, comCart.z);
+            rigidbody.interpolation = RigidbodyInterpolation.None;   // see CartAgent.ConfigureBody
+            rigidbody.isKinematic = false;
+            rigidbody.useGravity = true;
+
+            // ---- ML-Agents. Undo.AddComponent<T>(GameObject) also adds what [RequireComponent] asks for:
+            // CartAgent needs a Rigidbody (there) and Agent needs BehaviorParameters (com.unity.ml-agents
+            // Runtime/Agent.cs). In Edit mode no Awake runs: Agent and DecisionRequester are not [ExecuteAlways].
+            CartAgent agent = Undo.AddComponent<CartAgent>(root);
+            agent.CartJson = json;
+            agent.WheelColliders = wheels;
+
+            // Runtime/Policies/BehaviorParameters.cs: BehaviorName, TeamId, BehaviorType, BrainParameters;
+            // BrainParameters.cs: VectorObservationSize, NumStackedVectorObservations, ActionSpec;
+            // Actuators/ActionSpec.cs: MakeContinuous. CartAgent.Awake sets the same values again at runtime.
+            BehaviorParameters behavior = root.GetComponent<BehaviorParameters>();
+            behavior.BehaviorName = CartAgent.CampusBehaviorName;
+            behavior.TeamId = 0;
+            behavior.BehaviorType = BehaviorType.Default;   // Python when connected, else the keyboard (Heuristic)
+            behavior.BrainParameters.VectorObservationSize = CartAgent.VectorObservationSize;
+            behavior.BrainParameters.NumStackedVectorObservations = 1;
+            behavior.BrainParameters.ActionSpec = ActionSpec.MakeContinuous(CartAgent.ActionSize);
+
+            // Runtime/DecisionRequester.cs: public fields DecisionPeriod, TakeActionsBetweenDecisions; added after
+            // the Agent (com.unity.ml-agents.tests RuntimeAPITest.cs: "DecisionRequester has to be added after Agent").
+            DecisionRequester requester = Undo.AddComponent<DecisionRequester>(root);
+            requester.DecisionPeriod = DecisionPeriod;
+            requester.TakeActionsBetweenDecisions = true;
+
+            // Camera child and the "ego" CameraSensorComponent, saved with the scene; Play mode finds them again.
+            CartCameraRig rig = Undo.AddComponent<CartCameraRig>(root);
+            rig.Configure(config);
+
+            // Editor/Mono/EditorSceneManager.bindings.cs: MarkSceneDirty(Scene).
+            EditorSceneManager.MarkSceneDirty(scene);
+            Undo.CollapseUndoOperations(undoGroup);
+
+            CultureInfo c = CultureInfo.InvariantCulture;
+            Debug.Log(string.Format(c,
+                "[CartBuilder] {0} at ({1:F3}, {2:F3}, {3:F3}) yaw {4:F1} deg ({5}); {6:F2} kg, centre of mass "
+                + "(x {7:F3}, y {8:F3}, z {9:F3}) m in the cart frame; body {10:F2} x {11:F2} m from {12:F3} to {13:F3} m "
+                + "({14}); camera {15} x {16}; behaviour {17}?team=0, {18} vector observations, {19} continuous "
+                + "actions, a decision every {20} physics steps of {21:F3} s. Simulation only.",
+                CartObjectName, position.x, position.y, position.z, rotation.eulerAngles.y,
+                spawn != null ? "at " + CampusSceneBuilder.CartSpawnName : "no " + CampusSceneBuilder.CartSpawnName + " in the scene: world origin",
+                totalMass, comCart.x, comCart.y, comCart.z, config.envelope.length, config.envelope.width, bottom,
+                config.envelope.height, config.HasBodyFrame ? "underside from body.frame.z_min" : "underside = caster diameter, a stand-in: cart.json has no body.frame",
+                rig.Width, rig.Height, CartAgent.CampusBehaviorName, CartAgent.VectorObservationSize, CartAgent.ActionSize,
+                DecisionPeriod, Time.fixedDeltaTime));
+            return root;
+        }
+
+        /// <summary>
+        /// Height of the body box's underside above the ground. cart.json schema 1 does not carry params/cart.yaml
+        /// body.frame, so until it does the caster wheel's diameter stands in: the casters swivel under the frame,
+        /// so the frame cannot be lower than their top (0.15 m against the YAML's 0.185 m frame z_min).
+        /// </summary>
+        static float BodyUnderside(CartConfig config)
+        {
+            if (config.HasBodyFrame) return config.body.frame.z_min;
+            return 2f * config.caster.radius;
+        }
+
+        static void CheckGeometry(CartConfig config)
+        {
+            string missing = "";
+            if (config.envelope.length <= 0f || config.envelope.width <= 0f || config.envelope.height <= 0f) missing += " envelope";
+            if (config.footprint.x_max <= config.footprint.x_min) missing += " footprint";
+            if (config.wheel.radius <= 0f || config.wheel.width <= 0f) missing += " wheel.radius/width";
+            if (config.caster.radius <= 0f || config.caster.width <= 0f || config.caster.pin_y <= 0f) missing += " caster";
+            if (!config.HasDriveLimits) missing += " drivetrain";
+            if (!config.HasCameraPose || !config.HasCameraFov) missing += " sensors.camera";
+            if (missing.Length > 0)
+            {
+                throw new CampusBuildException("cart.json lacks or has zero:" + missing + ". Re-run tools/unity_export.py.");
+            }
+            if (2f * config.caster.radius >= config.envelope.height)
+            {
+                throw new CampusBuildException("cart.json: the casters are taller than the envelope.");
+            }
+        }
+
+        static void RemoveExistingCarts(Scene scene)
+        {
+            GameObject[] roots = scene.GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+            {
+                // GameObject.bindings.cs: GetComponentsInChildren<T>(bool includeInactive).
+                CartAgent[] agents = roots[i].GetComponentsInChildren<CartAgent>(true);
+                for (int j = 0; j < agents.Length; j++)
+                {
+                    if (agents[j] == null) continue;
+                    Debug.Log("[CartBuilder] removing the existing cart \"" + agents[j].gameObject.name + "\".");
+                    // Undo.bindings.cs: DestroyObjectImmediate(Object).
+                    Undo.DestroyObjectImmediate(agents[j].gameObject);
+                }
+            }
+        }
+
+        static Transform FindRoot(Scene scene, string name)
+        {
+            GameObject[] roots = scene.GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+            {
+                if (roots[i].name == name) return roots[i].transform;
+            }
+            return null;
+        }
+
+        static GameObject Child(Transform parent, string name, Vector3 localPosition)
+        {
+            var child = new GameObject(name);
+            child.transform.SetParent(parent, false);
+            child.transform.localPosition = localPosition;
+            child.transform.localRotation = Quaternion.identity;
+            return child;
+        }
+
+        /// <summary>A primitive for looks only: scaled to size, its own collider removed.</summary>
+        static void Visual(Transform parent, string name, PrimitiveType type, Vector3 scale, Quaternion localRotation)
+        {
+            // Runtime/Export/Scripting/GameObject.bindings.cs: CreatePrimitive(PrimitiveType). A cube is 1 m on a
+            // side; a cylinder is 1 m across and 2 m tall along its local +Y, which is why its Y scale is half
+            // the width below. Each comes with a collider (Box, Capsule) that is removed here.
+            GameObject visual = GameObject.CreatePrimitive(type);
+            visual.name = name;
+            Collider collider = visual.GetComponent<Collider>();
+            if (collider != null) Object.DestroyImmediate(collider);
+            visual.transform.SetParent(parent, false);
+            visual.transform.localPosition = Vector3.zero;
+            visual.transform.localRotation = localRotation;
+            visual.transform.localScale = scale;
+        }
+
+        /// <summary>A wheel centred at (x, y, radius) in the cart frame: an unscaled sphere collider and a tyre.</summary>
+        static Collider Wheel(Transform root, string name, float x, float y, float radius, float width)
+        {
+            GameObject wheel = Child(root, name, CartFrame.ToUnityPosition(x, y, radius));
+            // SphereCollider.bindings.cs: radius. On an unscaled object, so the radius is metres.
+            var sphere = wheel.AddComponent<SphereCollider>();
+            sphere.radius = radius;
+            // Math.bindings.cs: Quaternion.FromToRotation. The cylinder's axis (+Y) turned onto the axle.
+            Quaternion axle = Quaternion.FromToRotation(Vector3.up, CartFrame.AxleDirection);
+            Visual(wheel.transform, "Tyre", PrimitiveType.Cylinder, new Vector3(2f * radius, 0.5f * width, 2f * radius), axle);
+            return sphere;
+        }
+    }
+}

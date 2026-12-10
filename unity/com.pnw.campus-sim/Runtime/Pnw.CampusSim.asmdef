@@ -1,0 +1,24 @@
+{
+    "name": "Pnw.CampusSim",
+    "rootNamespace": "Pnw.CampusSim",
+    "references": [
+        "Unity.ML-Agents",
+        "Unity.InferenceEngine",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.0.0",
+            "define": "PNW_CAMPUS_SIM_INPUT_SYSTEM"
+        }
+    ],
+    "noEngineReferences": false
+}

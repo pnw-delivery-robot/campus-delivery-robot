@@ -1,0 +1,21 @@
+{
+    "name": "Pnw.CampusSim.Editor",
+    "rootNamespace": "Pnw.CampusSim.Editor",
+    "references": [
+        "Pnw.CampusSim",
+        "Unity.AI.Navigation",
+        "Unity.ML-Agents",
+        "Unity.InferenceEngine"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

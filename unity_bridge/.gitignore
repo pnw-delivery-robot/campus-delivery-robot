@@ -1,0 +1,2 @@
+# Packaging leftovers of `pip install ./unity_bridge` (the root .gitignore already has build/ and __pycache__/).
+*.egg-info/

@@ -1,0 +1,1637 @@
+{
+ "passed": true,
+ "simulation_only": true,
+ "checked": {
+  "dir": "/home/claude/campus-delivery-robot/unity/com.pnw.campus-sim/Campus",
+  "reference": "tools/gen_campus.py outputs",
+  "manifest_generated": "2026-12-10T02:15:31Z",
+  "source_commit": "279700c21cd663c335467f7e6a2afb1e893e0948"
+ },
+ "failed": [],
+ "summary": {
+  "glb_mb": 20.13,
+  "textures": [
+   [
+    "aerial",
+    2440,
+    2892
+   ],
+   [
+    "route",
+    1600,
+    3714
+   ],
+   [
+    "leaves",
+    256,
+    256
+   ],
+   [
+    "facade_brick_brown",
+    512,
+    2176
+   ],
+   [
+    "facade_brick_red",
+    512,
+    2176
+   ],
+   [
+    "facade_concrete_cream",
+    512,
+    2176
+   ],
+   [
+    "facade_concrete_grey",
+    512,
+    2176
+   ],
+   [
+    "facade_garage_brick",
+    512,
+    2176
+   ],
+   [
+    "facade_panel_silver",
+    512,
+    2176
+   ]
+  ],
+  "triangles": 408335,
+  "groups": {
+   "Anchors": {
+    "nodes": 4,
+    "triangles": 0
+   },
+   "Ground": {
+    "nodes": 4,
+    "triangles": 52485
+   },
+   "Curbs": {
+    "nodes": 1,
+    "triangles": 38916
+   },
+   "Trees": {
+    "nodes": 4,
+    "triangles": 174168
+   },
+   "Buildings": {
+    "nodes": 63,
+    "triangles": 17848
+   },
+   "Structures": {
+    "nodes": 6,
+    "triangles": 252
+   },
+   "Furniture": {
+    "nodes": 29,
+    "triangles": 2160
+   },
+   "Collision": {
+    "nodes": 5,
+    "triangles": 122506
+   }
+  },
+  "buildings": [
+   {
+    "id": "bldg_00",
+    "name": "169th St. Parking Garage",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 6061.05,
+    "roof_area_m2": 6061.04,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 6061.05,
+    "height_m": 10.2,
+    "sdf_height_m": 10.2,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 52,
+    "wall_rays_skipped": 0,
+    "wall_thickness_min_m": 0.29999,
+    "wall_thickness_max_m": 0.30001,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 2000,
+    "inside_points_in_a_solid": 0,
+    "rays": 12000,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   },
+   {
+    "id": "bldg_01",
+    "name": "Purdue Fitness & Recreation Center",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 5562.46,
+    "roof_area_m2": 5562.46,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 5562.46,
+    "height_m": 12.0,
+    "sdf_height_m": 12.0,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 104,
+    "wall_rays_skipped": 0,
+    "wall_thickness_min_m": 0.29998,
+    "wall_thickness_max_m": 0.30002,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 1892,
+    "inside_points_in_a_solid": 0,
+    "rays": 11352,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   },
+   {
+    "id": "bldg_02",
+    "name": "Peregrine Hall",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 3274.39,
+    "roof_area_m2": 3274.39,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 3274.39,
+    "height_m": 12.0,
+    "sdf_height_m": 12.0,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 342,
+    "wall_rays_skipped": 0,
+    "wall_thickness_min_m": 0.29998,
+    "wall_thickness_max_m": 0.30002,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 1708,
+    "inside_points_in_a_solid": 0,
+    "rays": 10248,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   },
+   {
+    "id": "bldg_03",
+    "name": "Griffin Hall",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 3438.52,
+    "roof_area_m2": 3438.52,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 3438.52,
+    "height_m": 12.0,
+    "sdf_height_m": 12.0,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 342,
+    "wall_rays_skipped": 0,
+    "wall_thickness_min_m": 0.29998,
+    "wall_thickness_max_m": 0.30002,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 1760,
+    "inside_points_in_a_solid": 0,
+    "rays": 10560,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   },
+   {
+    "id": "bldg_04",
+    "name": "C.H. Lawshe Hall",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 2038.93,
+    "roof_area_m2": 2039.92,
+    "area_dev_pct": 0.0486,
+    "roof_volume_over_thickness_m2": 2039.91,
+    "height_m": 12.9,
+    "sdf_height_m": 12.9,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 87,
+    "wall_rays_skipped": 5,
+    "wall_thickness_min_m": 0.29999,
+    "wall_thickness_max_m": 0.30009,
+    "wall_off_outline_max_m": 0.1,
+    "wall_off_outline_tol_m": 0.11,
+    "inside_points": 1774,
+    "inside_points_in_a_solid": 0,
+    "rays": 10644,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   },
+   {
+    "id": "bldg_05",
+    "name": "Student Union and Library",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 5048.15,
+    "roof_area_m2": 5048.15,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 5048.15,
+    "height_m": 13.3,
+    "sdf_height_m": 13.3,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 33,
+    "wall_rays_skipped": 3,
+    "wall_thickness_min_m": 0.3,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 1828,
+    "inside_points_in_a_solid": 0,
+    "rays": 10968,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 36,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 3
+   },
+   {
+    "id": "bldg_06",
+    "name": "Donald S. Powers Computer Education Building",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 1980.93,
+    "roof_area_m2": 1980.93,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 1980.93,
+    "height_m": 8.7,
+    "sdf_height_m": 8.7,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 98,
+    "wall_rays_skipped": 0,
+    "wall_thickness_min_m": 0.3,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 1824,
+    "inside_points_in_a_solid": 0,
+    "rays": 10944,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   },
+   {
+    "id": "bldg_07",
+    "name": "Andrey A. Potter Laboratory Building",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 1058.1,
+    "roof_area_m2": 1058.1,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 1058.1,
+    "height_m": 11.7,
+    "sdf_height_m": 11.7,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 70,
+    "wall_rays_skipped": 0,
+    "wall_thickness_min_m": 0.29999,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 1660,
+    "inside_points_in_a_solid": 0,
+    "rays": 9960,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   },
+   {
+    "id": "bldg_08",
+    "name": "Classroom Office Building",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 3679.47,
+    "roof_area_m2": 3679.47,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 3679.48,
+    "height_m": 14.2,
+    "sdf_height_m": 14.2,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 150,
+    "wall_rays_skipped": 0,
+    "wall_thickness_min_m": 0.29999,
+    "wall_thickness_max_m": 0.30002,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 1880,
+    "inside_points_in_a_solid": 0,
+    "rays": 11280,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   },
+   {
+    "id": "bldg_09",
+    "name": "Edward D. Anderson Building",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 2874.57,
+    "roof_area_m2": 2874.57,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 2874.57,
+    "height_m": 12.0,
+    "sdf_height_m": 12.0,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 72,
+    "wall_rays_skipped": 0,
+    "wall_thickness_min_m": 0.29998,
+    "wall_thickness_max_m": 0.30002,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 1876,
+    "inside_points_in_a_solid": 0,
+    "rays": 11256,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   },
+   {
+    "id": "bldg_10",
+    "name": "Gene Stratton Porter Hall",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 1912.82,
+    "roof_area_m2": 1912.83,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 1912.83,
+    "height_m": 8.5,
+    "sdf_height_m": 8.5,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 108,
+    "wall_rays_skipped": 0,
+    "wall_thickness_min_m": 0.3,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 1772,
+    "inside_points_in_a_solid": 0,
+    "rays": 10632,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   },
+   {
+    "id": "bldg_11",
+    "name": "Purdue University Police",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 1077.9,
+    "roof_area_m2": 1077.9,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 1077.91,
+    "height_m": 7.0,
+    "sdf_height_m": 7.0,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 36,
+    "wall_rays_skipped": 0,
+    "wall_thickness_min_m": 0.29999,
+    "wall_thickness_max_m": 0.30001,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 1624,
+    "inside_points_in_a_solid": 0,
+    "rays": 9744,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   },
+   {
+    "id": "bldg_12",
+    "name": "University Services",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 1990.15,
+    "roof_area_m2": 1990.15,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 1990.15,
+    "height_m": 12.0,
+    "sdf_height_m": 12.0,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 30,
+    "wall_rays_skipped": 0,
+    "wall_thickness_min_m": 0.29999,
+    "wall_thickness_max_m": 0.30002,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 1920,
+    "inside_points_in_a_solid": 0,
+    "rays": 11520,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   },
+   {
+    "id": "bldg_13",
+    "name": "Nils K. Nelson Bioscience Innovation Building",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 2074.65,
+    "roof_area_m2": 2074.65,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 2074.65,
+    "height_m": 16.0,
+    "sdf_height_m": 16.0,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 24,
+    "wall_rays_skipped": 0,
+    "wall_thickness_min_m": 0.3,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 1856,
+    "inside_points_in_a_solid": 0,
+    "rays": 11136,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   },
+   {
+    "id": "bldg_14",
+    "name": "Calumet Hall",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 1356.0,
+    "roof_area_m2": 1356.0,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 1356.0,
+    "height_m": 10.2,
+    "sdf_height_m": 10.2,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 48,
+    "wall_rays_skipped": 0,
+    "wall_thickness_min_m": 0.29999,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 1848,
+    "inside_points_in_a_solid": 0,
+    "rays": 11088,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   },
+   {
+    "id": "bldg_15",
+    "name": "Millard E. Gyte Science Building",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 4373.0,
+    "roof_area_m2": 4373.0,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 4373.0,
+    "height_m": 8.3,
+    "sdf_height_m": 8.3,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 35,
+    "wall_rays_skipped": 5,
+    "wall_thickness_min_m": 0.3,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 1448,
+    "inside_points_in_a_solid": 0,
+    "rays": 8688,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 48,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 3
+   },
+   {
+    "id": "bldg_16",
+    "name": "Gyte Annex",
+    "bbox_dev_m": 0.0,
+    "z_dev_m": 0.0,
+    "source_area_m2": 672.0,
+    "roof_area_m2": 672.0,
+    "area_dev_pct": 0.0,
+    "roof_volume_over_thickness_m2": 672.0,
+    "height_m": 5.3,
+    "sdf_height_m": 5.3,
+    "roof_thickness_m": 0.3,
+    "floor_top_u": 0.16,
+    "wall_rays": 24,
+    "wall_rays_skipped": 0,
+    "wall_thickness_min_m": 0.3,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "wall_off_outline_tol_m": 0.011,
+    "inside_points": 936,
+    "inside_points_in_a_solid": 0,
+    "rays": 5616,
+    "rays_not_meeting_own_shell_first": 0,
+    "rays_out_through_a_door": 0,
+    "first_met_instead": {},
+    "wall_core_is_solid": true,
+    "doors": 0
+   }
+  ],
+  "buildings_worst": {
+   "bbox_dev_m": 0.0,
+   "area_dev_pct": 0.0486,
+   "height_dev_m": 0.0,
+   "roof_thickness_dev_m": 1e-06,
+   "wall_thickness_dev_m": 9.2e-05,
+   "wall_off_outline_m_exact_outlines": 0.0,
+   "wall_rays": 1655,
+   "inside_points": 29606,
+   "inside_points_in_a_solid": 0,
+   "rays": 177636,
+   "rays_not_meeting_own_shell_first": 0,
+   "rays_out_through_a_door": 84,
+   "wall_rays_skipped": 13
+  },
+  "doors": {
+   "cut": 6,
+   "buildings_with_a_door": 2,
+   "not_cut": 1,
+   "rows": [
+    {
+     "building": "bldg_05",
+     "name": "C-2",
+     "e": -46.0,
+     "n": 12.2,
+     "open": true,
+     "wall_all_round": true,
+     "front_panel_open": true,
+     "has_source": true,
+     "snap_m": 0.0,
+     "shift_m": 0.0
+    },
+    {
+     "building": "bldg_05",
+     "name": "C-1",
+     "e": 16.51,
+     "n": 12.2,
+     "open": true,
+     "wall_all_round": true,
+     "front_panel_open": true,
+     "has_source": true,
+     "snap_m": 0.0,
+     "shift_m": 0.0
+    },
+    {
+     "building": "bldg_05",
+     "name": "east end wall door",
+     "e": 22.0,
+     "n": 15.5,
+     "open": true,
+     "wall_all_round": true,
+     "front_panel_open": true,
+     "has_source": true,
+     "snap_m": 0.0,
+     "shift_m": 0.0
+    },
+    {
+     "building": "bldg_15",
+     "name": "west end",
+     "e": -83.0,
+     "n": 83.5,
+     "open": true,
+     "wall_all_round": true,
+     "front_panel_open": true,
+     "has_source": true,
+     "snap_m": 0.0,
+     "shift_m": 0.0
+    },
+    {
+     "building": "bldg_15",
+     "name": "G-3",
+     "e": -79.0,
+     "n": 90.0,
+     "open": true,
+     "wall_all_round": true,
+     "front_panel_open": true,
+     "has_source": true,
+     "snap_m": 0.0,
+     "shift_m": 0.0
+    },
+    {
+     "building": "bldg_15",
+     "name": "east end",
+     "e": -27.0,
+     "n": 88.5,
+     "open": true,
+     "wall_all_round": true,
+     "front_panel_open": true,
+     "has_source": true,
+     "snap_m": 0.0,
+     "shift_m": 0.0
+    }
+   ]
+  },
+  "entrances_noted": {
+   "total": 70,
+   "by_building": {
+    "169th St. Parking Garage": 4,
+    "Purdue Fitness & Recreation Center": 7,
+    "Peregrine Hall": 5,
+    "Griffin Hall": 3,
+    "C.H. Lawshe Hall": 4,
+    "Student Union and Library": 9,
+    "Donald S. Powers Computer Education Building": 5,
+    "Andrey A. Potter Laboratory Building": 2,
+    "Classroom Office Building": 7,
+    "Edward D. Anderson Building": 4,
+    "Gene Stratton Porter Hall": 6,
+    "Purdue University Police": 3,
+    "University Services": 3,
+    "Millard E. Gyte Science Building": 7,
+    "Gyte Annex": 1
+   }
+  },
+  "levels": {
+   "curb_height_m": 0.15,
+   "curb_face_rise_m": [
+    0.15000000596046448,
+    0.15000000596046448
+   ],
+   "curb_corners_off_half_max": 0.0006,
+   "ground_picture_step_m": 0.15,
+   "ground_picture_raised_u": 0.153,
+   "ground_picture_road_u": 0.003,
+   "turf_u": [
+    0.165,
+    0.165
+   ],
+   "sampled_cells": 3000,
+   "export_equals_generator_collision_cells": 3000,
+   "export_equals_generator_picture_cells": 3000,
+   "known_gap_ramp_feet": [
+    {
+     "e": 154.25,
+     "n": 231.25,
+     "levels_npz_u": 0.0,
+     "levels_npz_raised": 0.0,
+     "export_collision_u": 0.0208,
+     "generator_collision_u": 0.0208,
+     "export_picture_u": 0.0278,
+     "generator_picture_u": 0.0278,
+     "ramp_bottom": [
+      153.9,
+      231.5
+     ],
+     "ramp_width_m": 2.6,
+     "ramp_surface_width_m": 3.4,
+     "along_m": 0.25,
+     "across_m": 0.35
+    },
+    {
+     "e": 76.25,
+     "n": 246.25,
+     "levels_npz_u": 0.0,
+     "levels_npz_raised": 0.0,
+     "export_collision_u": 0.0439,
+     "generator_collision_u": 0.0439,
+     "export_picture_u": 0.0509,
+     "generator_picture_u": 0.0509,
+     "ramp_bottom": [
+      75.5,
+      245.15
+     ],
+     "ramp_width_m": 2.6,
+     "ramp_surface_width_m": 3.4,
+     "along_m": 0.53,
+     "across_m": 1.22
+    }
+   ]
+  },
+  "route": {
+   "length_m": 356.155,
+   "waypoints": 15
+  }
+ },
+ "checks": [
+  {
+   "check": "file size under the limit",
+   "passed": true,
+   "value": 20.13,
+   "expected": "<= 40.0 MB",
+   "source": "campus.glb on disk"
+  },
+  {
+   "check": "glTF version",
+   "passed": true,
+   "value": "2.0",
+   "expected": "2.0",
+   "source": "campus.glb asset"
+  },
+  {
+   "check": "root node",
+   "passed": true,
+   "value": "PnwHammondCampus",
+   "expected": "PnwHammondCampus",
+   "source": "campus.glb scene"
+  },
+  {
+   "check": "groups under the root",
+   "passed": true,
+   "value": [
+    "Anchors",
+    "Ground",
+    "Curbs",
+    "Trees",
+    "Buildings",
+    "Structures",
+    "Furniture",
+    "Collision"
+   ],
+   "expected": [
+    "Anchors",
+    "Ground",
+    "Curbs",
+    "Trees",
+    "Buildings",
+    "Structures",
+    "Furniture",
+    "Collision"
+   ],
+   "source": "campus.glb scene graph"
+  },
+  {
+   "check": "node names are unique",
+   "passed": true,
+   "value": 0,
+   "expected": 0,
+   "source": "campus.glb nodes"
+  },
+  {
+   "check": "no node is scaled, turned or moved (anchors aside)",
+   "passed": true,
+   "value": 0,
+   "expected": 0,
+   "source": "campus.glb node transforms: 1 unit = 1 metre"
+  },
+  {
+   "check": "indices: 32-bit only where a primitive has more than 65535 vertices",
+   "passed": true,
+   "value": {
+    "uint32": 2,
+    "uint16": 111
+   },
+   "expected": "uint32 exactly when needed",
+   "source": "campus.glb accessors"
+  },
+  {
+   "check": "textures are embedded and decode",
+   "passed": true,
+   "value": 9,
+   "expected": "all, at least one",
+   "source": "campus.glb images (decoded with Pillow)",
+   "detail": [
+    [
+     "aerial",
+     2440,
+     2892
+    ],
+    [
+     "route",
+     1600,
+     3714
+    ],
+    [
+     "leaves",
+     256,
+     256
+    ],
+    [
+     "facade_brick_brown",
+     512,
+     2176
+    ],
+    [
+     "facade_brick_red",
+     512,
+     2176
+    ],
+    [
+     "facade_concrete_cream",
+     512,
+     2176
+    ],
+    [
+     "facade_concrete_grey",
+     512,
+     2176
+    ],
+    [
+     "facade_garage_brick",
+     512,
+     2176
+    ],
+    [
+     "facade_panel_silver",
+     512,
+     2176
+    ]
+   ]
+  },
+  {
+   "check": "a second reader (trimesh) opens the file and counts the same triangles",
+   "passed": true,
+   "value": 408335,
+   "expected": 408335,
+   "source": "trimesh.load"
+  },
+  {
+   "check": "the four anchors exist and are empty",
+   "passed": true,
+   "value": [
+    "anchor_east_100",
+    "anchor_north_100",
+    "anchor_origin",
+    "anchor_up_10"
+   ],
+   "expected": [
+    "anchor_east_100",
+    "anchor_north_100",
+    "anchor_origin",
+    "anchor_up_10"
+   ],
+   "source": "campus.glb Anchors"
+  },
+  {
+   "check": "anchor_origin is at the origin",
+   "passed": true,
+   "value": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "expected": [
+    0,
+    0,
+    0
+   ],
+   "source": "campus.glb"
+  },
+  {
+   "check": "anchor east: distance from the origin",
+   "passed": true,
+   "value": 100.0,
+   "expected": 100.0,
+   "source": "campus.glb node translations"
+  },
+  {
+   "check": "anchor north: distance from the origin",
+   "passed": true,
+   "value": 100.0,
+   "expected": 100.0,
+   "source": "campus.glb node translations"
+  },
+  {
+   "check": "anchor up: distance from the origin",
+   "passed": true,
+   "value": 10.0,
+   "expected": 10.0,
+   "source": "campus.glb node translations"
+  },
+  {
+   "check": "glTF axes: east is -X, up is +Y, north is +Z",
+   "passed": true,
+   "value": {
+    "east": [
+     -100.0,
+     0.0,
+     0.0
+    ],
+    "north": [
+     0.0,
+     0.0,
+     100.0
+    ],
+    "up": [
+     0.0,
+     10.0,
+     0.0
+    ]
+   },
+   "expected": {
+    "east": [
+     -100,
+     0,
+     0
+    ],
+    "north": [
+     0,
+     0,
+     100
+    ],
+    "up": [
+     0,
+     10,
+     0
+    ]
+   },
+   "source": "campus.glb anchors"
+  },
+  {
+   "check": "east, north, up is a right-handed set in the file",
+   "passed": true,
+   "value": 100000.0,
+   "expected": "> 0",
+   "source": "(east x north) . up from the anchors"
+  },
+  {
+   "check": "after a standard glTF import (X negated) Unity would show X = east, Y = up, Z = north",
+   "passed": true,
+   "value": {
+    "east": [
+     100.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     -0.0,
+     10.0,
+     0.0
+    ],
+    "north": [
+     -0.0,
+     0.0,
+     100.0
+    ]
+   },
+   "expected": "east +X, up +Y, north +Z",
+   "source": "arithmetic on the anchors; NOT run in Unity"
+  },
+  {
+   "check": "manifest anchors are the GLB's",
+   "passed": true,
+   "value": {
+    "anchor_origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "anchor_east_100": [
+     100.0,
+     0.0,
+     0.0
+    ],
+    "anchor_north_100": [
+     0.0,
+     100.0,
+     0.0
+    ],
+    "anchor_up_10": [
+     0.0,
+     0.0,
+     10.0
+    ]
+   },
+   "expected": {
+    "anchor_origin": [
+     0,
+     0,
+     0
+    ],
+    "anchor_east_100": [
+     100,
+     0,
+     0
+    ],
+    "anchor_north_100": [
+     0,
+     100,
+     0
+    ],
+    "anchor_up_10": [
+     0,
+     0,
+     10
+    ]
+   },
+   "source": "campus_manifest.json"
+  },
+  {
+   "check": "normals are unit length",
+   "passed": true,
+   "value": 4.847955348274979e-08,
+   "expected": "< 0.001 off",
+   "source": "campus.glb NORMAL accessors"
+  },
+  {
+   "check": "every triangle is counter-clockwise seen from the side its normals point to (glTF space)",
+   "passed": true,
+   "value": 0,
+   "expected": 0,
+   "source": "campus.glb, 408335 triangles"
+  },
+  {
+   "check": "every manifest node is a mesh node of the GLB",
+   "passed": true,
+   "value": [],
+   "expected": [],
+   "source": "campus_manifest.json nodes"
+  },
+  {
+   "check": "every mesh node of the GLB is in the manifest",
+   "passed": true,
+   "value": [],
+   "expected": [],
+   "source": "campus.glb nodes"
+  },
+  {
+   "check": "manifest node names are unique",
+   "passed": true,
+   "value": 0,
+   "expected": 0,
+   "source": "campus_manifest.json nodes"
+  },
+  {
+   "check": "manifest nodes use the agreed categories, colliders and surfaces",
+   "passed": true,
+   "value": [],
+   "expected": [],
+   "source": "campus_manifest.json nodes"
+  },
+  {
+   "check": "campus_manifest.json: objects and flat arrays only (JsonUtility)",
+   "passed": true,
+   "value": 0,
+   "expected": 0,
+   "source": "campus_manifest.json"
+  },
+  {
+   "check": "manifest header",
+   "passed": true,
+   "value": {
+    "schema": 1,
+    "units": "metres",
+    "generator": "tools/unity_export.py",
+    "source_commit": "279700c21cd663c335467f7e6a2afb1e893e0948"
+   },
+   "expected": "schema 1, metres, a commit",
+   "source": "campus_manifest.json"
+  },
+  {
+   "check": "origin latitude and longitude are the generator's",
+   "passed": true,
+   "value": [
+    41.5843428125,
+    -87.47409410624999
+   ],
+   "expected": [
+    41.5843428125,
+    -87.47409410624999
+   ],
+   "source": "SDF spherical_coordinates"
+  },
+  {
+   "check": "17 buildings, in the generator's order, with its names",
+   "passed": true,
+   "value": 17,
+   "expected": 17,
+   "source": "truth.json buildings, SDF bldg_* models"
+  },
+  {
+   "check": "bldg_00 169th St. Parking Garage: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 10.2,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.29999,
+    "wall_thickness_max_m": 0.30001,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 2000,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 10.2, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_01 Purdue Fitness & Recreation Center: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 12.0,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.29998,
+    "wall_thickness_max_m": 0.30002,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 1892,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 12.0, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_02 Peregrine Hall: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 12.0,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.29998,
+    "wall_thickness_max_m": 0.30002,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 1708,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 12.0, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_03 Griffin Hall: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 12.0,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.29998,
+    "wall_thickness_max_m": 0.30002,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 1760,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 12.0, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_04 C.H. Lawshe Hall: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0486,
+    "height_m": 12.9,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.29999,
+    "wall_thickness_max_m": 0.30009,
+    "wall_off_outline_max_m": 0.1,
+    "inside_points": 1774,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 12.9, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.11 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_05 Student Union and Library: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 13.3,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.3,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 1828,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 13.3, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_06 Donald S. Powers Computer Education Building: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 8.7,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.3,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 1824,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 8.7, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_07 Andrey A. Potter Laboratory Building: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 11.7,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.29999,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 1660,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 11.7, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_08 Classroom Office Building: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 14.2,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.29999,
+    "wall_thickness_max_m": 0.30002,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 1880,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 14.2, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_09 Edward D. Anderson Building: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 12.0,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.29998,
+    "wall_thickness_max_m": 0.30002,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 1876,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 12.0, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_10 Gene Stratton Porter Hall: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 8.5,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.3,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 1772,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 8.5, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_11 Purdue University Police: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 7.0,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.29999,
+    "wall_thickness_max_m": 0.30001,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 1624,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 7.0, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_12 University Services: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 12.0,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.29999,
+    "wall_thickness_max_m": 0.30002,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 1920,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 12.0, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_13 Nils K. Nelson Bioscience Innovation Building: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 16.0,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.3,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 1856,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 16.0, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_14 Calumet Hall: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 10.2,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.29999,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 1848,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 10.2, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_15 Millard E. Gyte Science Building: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 8.3,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.3,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 1448,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 8.3, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "bldg_16 Gyte Annex: box, area, height, roof and walls 0.30 m, empty inside",
+   "passed": true,
+   "value": {
+    "bbox_dev_m": 0.0,
+    "area_dev_pct": 0.0,
+    "height_m": 5.3,
+    "roof_thickness_m": 0.3,
+    "wall_thickness_min_m": 0.3,
+    "wall_thickness_max_m": 0.3,
+    "wall_off_outline_max_m": 0.0,
+    "inside_points": 936,
+    "inside_points_in_a_solid": 0,
+    "rays_not_meeting_own_shell_first": 0
+   },
+   "expected": "box <= 0.01 m, area <= 0.1 %, height 5.3, roof 0.3, walls 0.3 +/- 0.001, on the outline within 0.011 m, nothing inside",
+   "source": "truth.json outline, SDF height; campus.glb read by ray casting and winding numbers"
+  },
+  {
+   "check": "every door in the manifest is an opening of its stated size with a source",
+   "passed": true,
+   "value": 6,
+   "expected": "all open, framed, sourced",
+   "source": "campus.glb walls and front panels, rays 2 cm inside and outside each opening"
+  },
+  {
+   "check": "no door is cut from a Street View note; every door or entrance in the notes is listed per building, without coordinates",
+   "passed": true,
+   "value": {
+    "doors_from_street_view": 0,
+    "entrances_noted": 70,
+    "in_the_notes": 70,
+    "with_a_coordinate": 0,
+    "buildings_where_counts_differ": 0
+   },
+   "expected": "0 doors; as many listed as the notes hold; no coordinate",
+   "source": "worlds_src/street_view/*.yaml (doors and entrances lists, counted here); campus_manifest.json buildings[].doors and entrances_noted"
+  },
+  {
+   "check": "front panels, building details, structures and furniture lie outside every shell (not in a wall, roof or floor, not in the empty inside)",
+   "passed": true,
+   "value": {
+    "points": 34048,
+    "in_a_wall_roof_or_floor": 0,
+    "in_the_empty_inside": 0
+   },
+   "expected": "0 and 0",
+   "source": "campus.glb facade_* panels, bldg_*_details(_visual), Structures, Furniture against every building's walls, roof and floor"
+  },
+  {
+   "check": "curb faces: vertical, from u = 0 up to exactly the curb height",
+   "passed": true,
+   "value": {
+    "triangles": 38916,
+    "rise_min_m": 0.15000000596046448,
+    "rise_max_m": 0.15000000596046448
+   },
+   "expected": "0.15 m",
+   "source": "truth.json ground.curb_height_m; campus.glb curb_faces"
+  },
+  {
+   "check": "curb faces stand where the generator's level field crosses one half",
+   "passed": true,
+   "value": 0.0006,
+   "expected": "< 0.02 (field runs 0 to 1)",
+   "source": "levels.npz raised (tools/campus_ground.py cuts its meshes there); campus.glb curb_faces corners",
+   "detail": {
+    "corners": 58374
+   }
+  },
+  {
+   "check": "raised ground (collision): 0.15 m up where the generator says raised; on car cells only where the generator's own mesh has a ramp foot",
+   "passed": true,
+   "value": {
+    "raised_cells": 1500,
+    "at_curb_height": 1500,
+    "car_cells": 1500,
+    "car_cells_with_raised_ground": 2,
+    "of_these_the_generators_own_ramp": 2,
+    "cells_where_export_equals_generator_mesh": 3000
+   },
+   "expected": "all at 0.15; on car cells none, or the generator's own ramp surface (known gap, listed); export = generator mesh on every cell",
+   "source": "levels.npz (raised >= 0.999 and z = 150 mm; raised <= 0.001 and z = 0), 1500 cells each, seed 0; campus.glb collision_raised_ground; generator's models/pnw_ground/meshes/collision.obj (read by this check)",
+   "detail": [
+    {
+     "e": 154.25,
+     "n": 231.25,
+     "levels_npz_u": 0.0,
+     "levels_npz_raised": 0.0,
+     "export_collision_u": 0.0208,
+     "generator_collision_u": 0.0208,
+     "export_picture_u": 0.0278,
+     "generator_picture_u": 0.0278,
+     "ramp_bottom": [
+      153.9,
+      231.5
+     ],
+     "ramp_width_m": 2.6,
+     "ramp_surface_width_m": 3.4,
+     "along_m": 0.25,
+     "across_m": 0.35
+    },
+    {
+     "e": 76.25,
+     "n": 246.25,
+     "levels_npz_u": 0.0,
+     "levels_npz_raised": 0.0,
+     "export_collision_u": 0.0439,
+     "generator_collision_u": 0.0439,
+     "export_picture_u": 0.0509,
+     "generator_picture_u": 0.0509,
+     "ramp_bottom": [
+      75.5,
+      245.15
+     ],
+     "ramp_width_m": 2.6,
+     "ramp_surface_width_m": 3.4,
+     "along_m": 0.53,
+     "across_m": 1.22
+    }
+   ]
+  },
+  {
+   "check": "ground picture mesh: the same step between the two levels, and the generator's own picture on every sampled cell",
+   "passed": true,
+   "value": {
+    "step_m": 0.15,
+    "raised_u": 0.153,
+    "road_u": 0.003,
+    "road_cells_not_flat": 2,
+    "of_these_on_a_ramp_foot": 2,
+    "cells_where_export_equals_generator_picture": 3000
+   },
+   "expected": "0.15 m step; flat except on the listed ramp feet; equal to the generator's picture on all 3000 cells",
+   "source": "the same cells; campus.glb ground_aerial; generator's pnw_ground visual 'aerial' (meshes/ground.obj with its pose)"
+  },
+  {
+   "check": "route length is the generator's",
+   "passed": true,
+   "value": {
+    "from_manifest_waypoints_m": 356.155,
+    "manifest_length_m": 356.2,
+    "route_json_m": 356.2
+   },
+   "expected": "356.2 m within 0.1 m",
+   "source": "route.json from tools/gen_campus.py --route-json"
+  },
+  {
+   "check": "route waypoints are the generator's",
+   "passed": true,
+   "value": 15,
+   "expected": 15,
+   "source": "route.json"
+  },
+  {
+   "check": "route waypoint heights are the generator's level grid",
+   "passed": true,
+   "value": [
+    0.15,
+    0.0,
+    0.0,
+    0.0,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15
+   ],
+   "expected": [
+    0.15,
+    0.0,
+    0.0,
+    0.0,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15,
+    0.15
+   ],
+   "source": "levels.npz z_mm"
+  },
+  {
+   "check": "cart.json: objects and flat arrays only (JsonUtility)",
+   "passed": true,
+   "value": 0,
+   "expected": 0,
+   "source": "cart.json"
+  },
+  {
+   "check": "cart.json repeats params/cart.yaml (envelope, mass, wheel, track, speeds, camera, lidar, lidar3d)",
+   "passed": true,
+   "value": {
+    "envelope": {
+     "length": 0.68,
+     "width": 0.56,
+     "height": 0.875
+    },
+    "track_width": 0.48,
+    "wheel_radius": 0.1,
+    "max_speed": 0.85
+   },
+   "expected": "equal to the YAML",
+   "source": "params/cart.yaml"
+  }
+ ]
+}

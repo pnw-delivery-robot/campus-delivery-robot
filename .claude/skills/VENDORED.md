@@ -37,12 +37,30 @@ skills were copied from public repos at a pinned commit, with their licence file
 | `robot-perception`, `robotics-security`, `docker-ros2-development`, `robot-bringup` | [arpitg1304/robotics-agent-skills](https://github.com/arpitg1304/robotics-agent-skills) | `8a39029a` | Apache-2.0 |
 | `skill-creator` | [anthropics/skills](https://github.com/anthropics/skills) | `e4bb5d96` | Apache-2.0 |
 | `find-skills` | [vercel-labs/skills](https://github.com/vercel-labs/skills) | `43423acd` | MIT (Vercel, Inc.) |
+| `scenario-unity-expert`, `scenario-unity-world-building`, `scenario-unity-rendering-lighting`, `scenario-unity-performance` (SKILL.md and references/ only) | [scenario-labs/skills](https://github.com/scenario-labs/skills) | `65cdc363` | MIT (Scenario Inc.) |
+| `unity-navmesh`, `unity-csharp-scripting` (SKILL.md, references/, scripts/), `unity-physics` | [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | `38c4a026` | Apache-2.0 (LICENSE and NOTICE kept) |
+| `unity-physics-queries` | [Nice-Wolf-Studio/unity-claude-skills](https://github.com/Nice-Wolf-Studio/unity-claude-skills) | `a149d3e9` | MIT (Nice-Wolf-Studio) |
 
 ### Local patches
 
 - `gazebo/SKILL.md`, `navigation/SKILL.md`: one line each, marked `[campus-delivery-robot patch]`,
   pointing to this repo's `sim-run`, `add-world` and `routing-interface` skills instead of robium's
   own project layout. Keep the marker so a re-vendor can find them.
+- Unity skills (added 2026-12-10, for the Unity 6 simulator; vetting in the 2026-12-09 skills report): each
+  vendored `SKILL.md` has a `> **Vendored** from ...` header under its frontmatter naming the repo, commit,
+  licence and what was removed. Frontmatter is unchanged.
+  - `scenario-unity-*` (four skills): removed the sentence telling the agent to load missing sibling skills
+    with `skill_get` (Scenario's MCP server) or from Scenario's install page; in
+    `scenario-unity-expert/references/live-channels.md` removed the `curl ... | bash` installer command and the
+    `claude mcp add` line. The `scripts/` folders (macOS-only Python toolkit `ut_*.py`, AgentKit and runtime C#
+    that the toolkit copies into a Unity project) are **not vendored**; the text still names `ut_*` and
+    `AgentKit`, and each header says so. Treat their Unity 6.3 facts as unverified until reproduced here,
+    and the "MCP" and Unity CLI sections of `live-channels.md` as background only: this repo adds no MCP server.
+  - `unity-csharp-scripting`: removed the `curl ... | bash` installer command from `references/agent-checks.md`.
+    `scripts/check_unity_project.py` is kept (standard library only; reads project files, writes nothing,
+    starts no process, no network; checked when vendored). Nothing runs it automatically.
+  - `unity-navmesh`, `unity-physics`, `unity-physics-queries`: text unchanged apart from the header.
+    `unity-physics-queries` names a `unity-foundations` skill that is not vendored.
 
 ### How `find-skills` is used here
 
@@ -56,6 +74,15 @@ covers sensor choice and calibration, not placement), so `street-view-survey` an
 were written here.
 
 ### Left out on purpose
+
+- **Unity packs not vendored** (vetting 2026-12-09): `tjboudreaux/cc-plugin-unity-gamedev` (wrong code, paid A*
+  package), `IdoCohen560/claude-unity-game-studio` (hooks, MCP server, setup script; only
+  `unity-physics-queries` was taken, from its upstream), `Privnoval016/Unity-Skills` and `punkouter26/PoSumo`
+  (no licence file), `akillness/oh-my-unity3d` (no licence file, wrong facts), `Besty0728/Unity-Skills` and
+  `akiojin/unity-mcp-server` (editor-control servers), Unity App UI skills (Unity Companion License).
+  `unity-3d-math` from Nice-Wolf-Studio has a wrong cross-product line.
+- **scenario-labs toolkit and repo hooks**: the repo root carries `SessionStart` and `PreToolUse` hooks and the
+  skills ship macOS-only scripts; none were copied. A person on a Mac may read the toolkit later.
 
 - **dbwls99706 hooks**: the upstream repo ships Claude Code hooks; hooks run commands automatically,
   so they were not copied. Only the skill text and its helper scripts are here.
