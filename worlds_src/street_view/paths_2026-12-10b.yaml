@@ -1,0 +1,60 @@
+# Street View look at the walks moved in the third round of 10 Dec 2026 (walk lines the 9-10 Dec rounds left out:
+# the sidewalk along the south street, narrow walks, Peregrine Path under the canopy north of the Student Union).
+# Our own notes of what was seen. No Google picture is saved, traced or used as a texture. Street View says what a
+# strip IS; where it is comes from the 2023 IndianaMap aerial (worlds_src/pnw_hammond_extra.yaml path_corrections,
+# "10 Dec, round 3"; docs/reports/2026-12-10-walk-lines-round-3/). Positions are campus metres (x east, y north),
+# where the camera stood, converted from the page's address; they can be a few metres off and place nothing.
+method: >-
+  Panoramas opened by coordinate in the desktop app's built-in browser, one tab, navigated within it; looked at and
+  not kept. No one was signed in and no setting was changed. The capture month is read from the page.
+imagery_date: "every panorama opened says Jul 2011 (read from the page): older than the 2023 aerial"
+views:
+  - id: pwb-01
+    at: [-69.2, 132.6]
+    heading_deg: [180, 355]
+    imagery: Jul 2011
+    what: >-
+      The same camera as pw-06, south of the canopy. Looking north: a flat metal canopy on posts over a concrete
+      walk that runs north between brick walls (a bin under it), and beside it on the east a ramp with metal
+      handrails rising along a gravel bed. Looking south: paving in front of a brick building with an outside stair.
+    model: "Peregrine Path at x = -73.5 to -73.7, y 135 to 140, under the canopy; the open walk north of it reads x = -71.3"
+    verdict: agrees
+    notes: >-
+      One walk goes straight on under the canopy to the open walk north of it; the photo cannot see it there.
+      Its two points go onto the line between the walk's middle read north of the canopy and the paving's middle
+      south of it (moves of 1.5 and 1.6 m).
+  - id: pwb-02
+    at: [-27.6, -341.3]
+    heading_deg: [300, 70]
+    imagery: Jul 2011
+    what: >-
+      Standing on the south street's sidewalk at its east end. Westward: one concrete walk, one panel wide, with a
+      lawn strip between it and the street and a planted bed of tall grass with trees on the campus side. Eastward:
+      the walk meets a wide concrete drive entrance from the street, a planted island with the campus sign, and
+      traffic lights at the corner.
+    model: "sidewalk line y = -340.6 to -345.5 from x = -4 to -162; the photo puts the walk's middle 1 to 2 m south of it from x = -31 west"
+    verdict: agrees
+    notes: >-
+      The light strip the fit used is the sidewalk itself (as pw-08 found further west). East of x = -27 the line
+      crosses the drive entrance, which is why that piece has no walk to fit: its points are left where they are.
+  - id: pwb-03
+    at: [-11.7, 393.4]
+    heading_deg: 0
+    imagery: Jul 2011
+    what: "a narrow concrete walk, one panel wide, straight north beside a drive, a lawn strip with trees between them; open lawn on the other side"
+    model: "walk at x = -11.2 from y = 367 to 415 (and -11.9 to -12.0 north of it); the fit puts its middle 0.6 to 0.8 m east, 1.3 m wide"
+    verdict: agrees
+    notes: "A walk under 1.4 m wide, the kind the 10 Dec round left out. Moved onto the fit."
+  - id: pwb-04
+    at: [-163.0, 300.4]
+    heading_deg: 0
+    imagery: Jul 2011
+    what: "a narrow concrete sidewalk, one panel wide, along the west street, a lawn strip with a fire hydrant between it and the kerb, trees over it, lawn on the campus side"
+    model: "west street sidewalk at x = -163.2 to -163.5; the photo puts a 1.3 to 1.7 m strip 1.0 to 1.4 m east of the line"
+    verdict: agrees
+    notes: >-
+      The light strip is the sidewalk, not the kerb. The concrete picture misses it in places (under 3 pixels wide
+      and under trees); the photo's own brightness shows it. Moved where the rules allow.
+not_looked_at:
+  - "the walk under trees west of Calumet Hall's car park (x = -152 to -162, y -184 to -318): pw-03 (9 Dec) already says it is a narrow concrete walk under a row of trees"
+  - "the other moved walks: each is a straight light strip 1 to 3.5 m wide in the 2023 aerial, most of them street sidewalks"
