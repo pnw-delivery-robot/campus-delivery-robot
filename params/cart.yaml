@@ -1,5 +1,6 @@
 # Single source of truth for the cart.
-# The Gazebo model, the CAD and the placement check are all generated from this file.
+# The Unity cart (cart.json), the CAD and the placement check are all generated from this file (the Gazebo model was
+# too, until D-024: tag gazebo-final).
 # Units: metres, kilograms, radians, seconds, newton-metres, unless a key name says otherwise.
 #
 # FRAME: base_link is x forward, y left, z up, with its origin ON THE GROUND UNDER THE MIDDLE OF THE DRIVE AXLE.
@@ -54,7 +55,7 @@ drivetrain:
   max_accel: 1.0
   # Braking limit for a safety stop. With the driven wheels in front and nothing ahead of them the cart can
   # tip forward: tools/gen_model.py refuses the params if the static tip limit is under 1.5 x this number,
-  # and tests/brake_tip_test.py brakes the simulated cart on the flat and down a 1:12 ramp.
+  # and tests/brake_tip_test.py (tag gazebo-final) braked the simulated cart on the flat and down a 1:12 ramp.
   # Whether the real motors and the RoboClaw brake this hard is NOT tested: Ian, Hunter.
   max_decel: 2.5
 
@@ -81,7 +82,7 @@ sensors:
     rate: 100
   lidar:                       # Slamtec RPLIDAR C1 on the sensor shelf at the front of the deck, low so it sees legs, benches and bollards
     # 0.30 m up: 4 cm above the curb sensors' brackets and 10 cm above the tyres, so it does not see the cart
-    # itself (at 0.26 m it did: tests/furniture_detection_test.py), and still below a bench seat.
+    # itself (at 0.26 m it did: tests/furniture_detection_test.py at the tag gazebo-final), and still below a bench seat.
     pose: [0.090, 0.0, 0.300, 0.0, 0.0, 0.0]
     fov_deg: 230               # the front uprights, the battery and the bucket block the rear 130 degrees
     rate: 10

@@ -142,12 +142,12 @@ the safety monitor, so a person driving is also stopped for people and curbs. Ha
 or keyboard goes quiet, autonomy has the cart again.
 
 ```
-ros2 launch cart_bringup campus.launch.py gamepad:=true      # hold LB / L1 and push the left stick; RB / R1 = full speed
+ros2 launch cart_bringup control.launch.py gamepad:=true     # hold LB / L1 and push the left stick; RB / R1 = full speed
 python tools/wasd_teleop.py                                  # W A S D in a terminal; Space = stop and hold
 ```
 
 Checked with a faked gamepad (`tests/teleop_mux_check.py`, no simulator; `tests/campus_manual_override_check.py`,
-in Gazebo): the cart follows the route, reverses while the gamepad says so, and takes the route up again.
+in Gazebo, at the tag `gazebo-final`): the cart follows the route, reverses while the gamepad says so, and takes the route up again.
 Not checked: a real gamepad (button numbers differ between pads), Bluetooth range, any of it on the real cart.
 A gamepad is not an E-stop: the E-stop button cuts motor power without any software.
 

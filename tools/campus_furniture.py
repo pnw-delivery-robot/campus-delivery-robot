@@ -6,7 +6,8 @@ own frame (x along the item, z up from the ground, z = centre of the part). Size
 measurements of anything at PNW. What matters for the cart is WHERE each thing is solid: a 2D LiDAR only sees
 what crosses its scan plane, so a bench is two thin legs to it, and a parking block is nothing.
 
-Used by tools/gen_campus.py (random furniture beside walkways) and tests/furniture_detection_test.py.
+Used by tools/gen_campus.py (random furniture beside walkways); tests/furniture_detection_test.py used it until
+D-024 (tag gazebo-final).
 
     python tools/campus_furniture.py --plane 0.26       # what a scan plane at this height meets, per kind
 """

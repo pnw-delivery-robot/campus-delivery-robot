@@ -51,7 +51,7 @@ Both are now in the campus model (`worlds_src/pnw_hammond_building_details.yaml`
 
 ## What was added to the simulator from this
 
-Two shapes in `tools/campus_furniture.py`, used by `tests/furniture_detection_test.py`. They are **not** placed
+Two shapes in `tools/campus_furniture.py`, used by `tests/furniture_detection_test.py` (Gazebo, at the tag `gazebo-final`). They are **not** placed
 on the campus: where they stand is not measured.
 
 | Shape | Sizes used (all estimates) |

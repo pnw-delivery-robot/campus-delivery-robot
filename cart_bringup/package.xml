@@ -2,14 +2,11 @@
 <package format="3">
   <name>cart_bringup</name>
   <version>0.1.0</version>
-  <description>Top-level launch for the cart simulation.</description>
+  <description>Top-level launch for the real cart: command mux and teleop (control.launch.py).</description>
   <maintainer email="noreply@example.com">campus-delivery-robot team</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <exec_depend>cart_description</exec_depend>
-  <exec_depend>cart_gazebo</exec_depend>
-  <exec_depend>ros_gz_sim</exec_depend>
-  <exec_depend>ros_gz_bridge</exec_depend>
   <exec_depend>cart_perception</exec_depend>
   <exec_depend>foxglove_bridge</exec_depend>
   <exec_depend>twist_mux</exec_depend>

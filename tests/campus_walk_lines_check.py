@@ -12,7 +12,7 @@ file is what the routing team reads, and it had gone two corrections stale witho
 It cannot see a walk under a roof, in deep shadow, rebuilt since 2023 or outside the route picture: those are
 listed as "not measured", not passed. Simulation inputs only: says nothing about how the cart drives.
 
-    colcon build --packages-select cart_gazebo && python tests/campus_walk_lines_check.py
+    python tools/unity_look/build_all.py && python tests/campus_walk_lines_check.py [--share <its --work>]
 """
 from __future__ import annotations
 

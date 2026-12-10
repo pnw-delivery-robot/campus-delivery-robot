@@ -114,6 +114,7 @@ One row per target in `worlds_src/pnw_hammond_street_survey.yaml`:
 - `agrees`: nothing to change; the row is the evidence.
 - `disagrees` and the view is good: fix the input, not the output: a `site_patches` entry, a walkway
   correction in `extra_paths`, or an entry under `ground.overrides` (see `campus-replica`). Then
-  `python tests/campus_curb_test.py` and the route drive.
+  `python tools/unity_look/build_all.py` (its truth and ground checks) and Unity pictures; the curb test and
+  route drive were Gazebo's, at the tag `gazebo-final`.
 - `cannot_tell` or `coverage: none`: add the target to the on-foot survey list (RG-R1). Do not change the world.
 - A single old panorama never overrides the 2023 photo plus lidar when they agree with each other.

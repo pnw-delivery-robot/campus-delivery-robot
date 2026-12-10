@@ -1,18 +1,20 @@
 # Rules for people and agents working in this repo
 
-## 0. Unity is the simulator; Gazebo is finalized (D-022, 10 Dec 2026)
+## 0. Unity is the simulator; Gazebo is finalized and removed (D-022, D-024, 10 Dec 2026)
 
 The project's simulator of record is Unity 6 with ML-Agents: `unity/`, `unity_bridge/`, `docs/unity/`, built by
 `python tools/unity_look/build_all.py` and put into Unity with the `unity-campus` skill. Every new simulation
-result comes from Unity and is labelled "simulation only". The Gazebo simulator is finalized and dropped:
-`cart_gazebo/`, the Gazebo launch and bridge, the generated Gazebo worlds and the Gazebo tests stay in the repo
-unchanged, as history. The finalized version is the tag `gazebo-final` (`0449e7f`), also kept as the branch `gazebo-archived`. Do not extend or fix
-them.
+result comes from Unity and is labelled "simulation only". The Gazebo simulator is finalized (D-022) and removed
+from `main` (D-024): `cart_gazebo/`, the Gazebo launch and bridge, the world and model writers and the Gazebo tests
+live only at the tag `gazebo-final` (`0449e7f`), also kept as the branch `gazebo-archived`. Do not bring them back
+or fix them there.
 A Gazebo result says nothing about Unity until it is reproduced there. Still in use, because Unity is built from
 them: `params/cart.yaml` (rule 2), `worlds_src/`, `tools/gen_campus.py` and the `tools/campus_*.py` it uses, and
-the CAD. The ROS 2 code for the real cart (perception, curb detector, safety monitor, command mux, teleop, Nav2)
-is not dropped; only the Gazebo simulator is. CI runs no Gazebo test any more (D-023): the campus checks run on
-the Unity build (`unity-export`), and the `ros` job checks the real cart's teleop and command mux.
+the CAD. `build_all.py`'s work folder (`build/campus/` by default) is the built campus the campus tools and
+checks read (`--share` to give another). The ROS 2 code for the real cart (perception, curb detector, safety
+monitor, command mux, teleop, Nav2) is not dropped; only the Gazebo simulator is. CI runs no Gazebo test any more
+(D-023): the campus checks run on the Unity build (`unity-export`), and the `ros` job checks the real cart's
+teleop and command mux.
 
 ## 1. Read the log first, update it last
 
@@ -30,7 +32,7 @@ Why: agents do not remember earlier sessions, and three people plus many agent r
 
 Geometry, masses, motor limits and sensor specs live in `params/cart.yaml`. Generated files (the Unity campus
 GLBs, manifests and `cart.json` in `unity/com.pnw.campus-sim/Campus/`, the Unity scene `CampusBatch` builds, and
-the Gazebo `model.sdf` and worlds) are never edited by hand, in the Unity Editor or anywhere else: change the
+the built campus in `build/campus/`) are never edited by hand, in the Unity Editor or anywhere else: change the
 params or the generator and rebuild. Adrian approves changes to kinematics and mass.
 
 ## 3. Secrets and personal data
@@ -59,11 +61,11 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   every layer check), `python -m pytest unity_bridge/tests` (Python 3.10.12, no Unity), and on a machine with
   Unity the `unity-campus` skill: `CampusBatch.BuildAll`, `CampusBatch.Report` with no errors,
   `unity test unity/CampusSim --mode EditMode`, and a look at `CampusBatch.Screenshot`'s pictures. Driving over a
-  bump, a lip or a ramp: no Unity test yet; the Gazebo drive test at `gazebo-final` was the last evidence (CI
+  bump, a lip or a ramp: no Unity test yet; the Gazebo drive test (`tests/drive_test.py`) at the tag `gazebo-final` was the last evidence (CI
   required 20 mm; 30 mm at 0.6 m/s flips with half a kilogram).
 - After any change to the cart's masses, wheel or caster positions, or braking, run `build_all.py` (`cart.json`
   must repeat `params/cart.yaml`) and the `unity_bridge` tests. A hard stop can tip the cart forward (driven
-  wheels in front): no Unity test yet; `tests/brake_tip_test.py` at `gazebo-final` was the last evidence.
+  wheels in front): no Unity test yet; `tests/brake_tip_test.py` at the tag `gazebo-final` was the last evidence.
 - After any change to who may command the real cart (`cart_bringup/config/`, `control.launch.py`, a teleop tool),
   run `python tests/teleop_mux_check.py` (ROS 2, no simulator): gamepad over keyboard over autonomy, all through
   the safety monitor. After a change to `tools/wasd_teleop.py`, also `python tests/teleop_quit_check.py`: Ctrl-C
@@ -71,7 +73,7 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
 - After any change to the campus ground (`tools/campus_ground.py`, `tools/campus_lidar.py`, `tools/campus_roads.py`,
   `worlds_src/`), run `build_all.py`: its truth check holds Unity's curbs, raised ground and collision mesh to the
   generator's levels, and its ground check puts every walk, lawn and curb at those heights. The cart meeting a
-  curb: no Unity test yet; `tests/campus_curb_test.py` at `gazebo-final` was the last evidence. Along the route
+  curb: no Unity test yet; `tests/campus_curb_test.py` at the tag `gazebo-final` was the last evidence. Along the route
   the car surfaces are outlines traced from the 15 cm aerial photo (`tools/campus_roads.py`; look at its `--look`
   pictures before committing its output). Street View says what a strip is, never where its edge is, and on the
   campus paths it is from 2011.
@@ -79,26 +81,27 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   `unity/com.pnw.campus-sim/Runtime/Life/LawnDrag.cs`), run `build_all.py` and the EditMode tests
   (`LawnDragLawTests`, `docs/unity/life.md`). Grass is rolling resistance on every wheel on the lawn; its numbers
   are chosen, never evidence about the real cart on real grass. The cart slowing on grass and getting back onto
-  the walk: no Unity test yet; `tests/campus_grass_test.py` at `gazebo-final` was the last evidence.
-- After any change to how the campus ground looks (`tools/campus_paint.py`, walkway lines, site patches), rebuild
-  and run `python tests/campus_ground_look_check.py` (no simulator): road level must be dark, the route light,
-  lawns green, the diagonal drive's curbs straight; then `build_all.py` (Unity's walks follow its surface maps).
+  the walk: no Unity test yet; `tests/campus_grass_test.py` at the tag `gazebo-final` was the last evidence.
+- After any change to how the campus ground looks (`tools/campus_paint.py`, walkway lines, site patches), run
+  `build_all.py` (Unity's walks follow its surface maps), then `python tests/campus_ground_look_check.py` (no
+  simulator; it reads `build/campus/`): road level must be dark, the route light, lawns green, the diagonal
+  drive's curbs straight.
   The picture is painted from the same edge as the heights, so it cannot show that the edge is wrong.
 - After any change to walkway lines (`path_corrections`, `extra_paths`, the OpenStreetMap extract), run
-  `python tools/gen_campus.py` (it rewrites the committed route graph and map: commit both), rebuild and run
-  `python tests/campus_walk_lines_check.py` (no simulator): every line the 15 cm photo can measure must lie on
+  `python tools/gen_campus.py` (it rewrites the committed route graph and map: commit both), run
+  `build_all.py` and then `python tests/campus_walk_lines_check.py` (no simulator; it reads `build/campus/`): every line the 15 cm photo can measure must lie on
   the middle of its walk, and the committed graph must be the built one. `python tools/campus_walk_fit.py
-  --yaml --look <dir>` says where a line should be; look at its pictures before writing a correction. Then
-  `build_all.py`: a moved line moves its curb ramps and the route. `python tools/campus_surface.py lines` lists
+  --yaml --look <dir>` says where a line should be; look at its pictures before writing a correction. A
+  moved line moves its curb ramps and the route. `python tools/campus_surface.py lines` lists
   lines over lawn or through a solid building. The cart driving the route: no Unity test yet;
-  `tests/campus_route_drive.py` at `gazebo-final` was the last evidence (it failed with over 2 m on lawn). Links
+  `tests/campus_route_drive.py` at the tag `gazebo-final` was the last evidence (it failed with over 2 m on lawn). Links
   well inside a building or in through one wall and out through another are marked `indoor` by the generator
   (`indoor_links` in `worlds_src/pnw_hammond_extra.yaml` lists the ones it cannot tell, with sources) and no route
   is planned over them: the cart never goes indoors (`python tools/campus_surface.py indoor`).
 - After any change to building details (`worlds_src/pnw_hammond_building_details.yaml`,
   `tools/campus_buildings.py`), run `python tests/campus_buildings_check.py` (no simulator), then `build_all.py`
   (outlines, heights, hollow shells, doors). The cart under a roof, beside columns and stopping for a table: no
-  Unity test yet; `tests/campus_covered_walkway_test.py` at `gazebo-final` was the last evidence. Every entry in
+  Unity test yet; `tests/campus_covered_walkway_test.py` at the tag `gazebo-final` was the last evidence. Every entry in
   that file names its source; Street View gives counts and kinds, never lengths (`street-view-survey` skill).
 - After any change to how buildings, trees and props look (`tools/campus_looks.py`, `worlds_src/assets/`,
   `tools/blender/`, a `facade:` entry, `tools/unity_look/`), run `python tests/campus_looks_check.py` (no
@@ -108,10 +111,10 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   scripts and `tools/unity_look/` make ours.
 - After any change to the ToF pose, the curb detector or the safety monitor (ROS 2 code of the real cart), run
   `python -m pytest cart_perception/test`. Stopping before a curb and driving down a ramp, also without the
-  camera node (the Jetson's half, D-015): no Unity test yet; `tests/campus_drop_test.py` at `gazebo-final` was
+  camera node (the Jetson's half, D-015): no Unity test yet; `tests/campus_drop_test.py` at the tag `gazebo-final` was
   the last evidence.
 - After any change to the LiDAR pose, the cart's outline or the safety monitor, run the same tests. Stopping for
-  campus furniture: no Unity test yet (no LiDAR in Unity); `tests/furniture_detection_test.py` at `gazebo-final`
+  campus furniture: no Unity test yet (no LiDAR in Unity); `tests/furniture_detection_test.py` at the tag `gazebo-final`
   was the last evidence: a LiDAR that sees its own brackets stops the cart for good, and without the 3D LiDAR
   the cart drove under a bench seat.
 - After moving a bought part or changing its mass, run `python tools/placement_search.py` and
@@ -139,5 +142,5 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
 
 `.claude/skills/` holds project skills and vendored ones; `.claude/skills/VENDORED.md` lists what each is
 for, where it came from and its licence. Prefer the project skill when both cover a task (for example
-`unity-campus` over the generic `scenario-unity-*` skills). The vendored `gazebo` skill and `sim-robustness`
-describe the finalized Gazebo simulator only. Don't add hooks from third-party skill packs.
+`unity-campus` over the generic `scenario-unity-*` skills). The `gazebo`, `sim-robustness` and `rocker-bogie`
+skills left with D-024 (tag `gazebo-final`). Don't add hooks from third-party skill packs.

@@ -363,3 +363,32 @@ removed. What it checked that is not Gazebo stays: the walk-line, ground-look an
 teleop quit checks run in a new `ros` job, only when the ROS 2 code, the teleop tool, the params, the environment
 or the workflow change. The Gazebo tests stay at the tag `gazebo-final`. Lips, braking, curbs, grass, drops and
 furniture have no test in CI until Unity has them (CLAUDE.md section 6).
+
+Not decided: dropping the `sim` CI job; whether ROS 2 stays on the real cart (left open by D-018, not changed here).
+
+## D-024 · 2026-12-10 · The Gazebo simulator leaves `main`; it lives only at the tag `gazebo-final` (Jih)
+Jih: "clean the codebase, since we don't use gazebo anymore".
+(1) **Removed from `main`:** `cart_gazebo/` (bridge config, the lawn's rolling-resistance plugin, the people and
+route-follower nodes), `cart_bringup/launch/sim.launch.py` and `campus.launch.py`, `tools/gen_world.py`,
+`tools/sim_dashboard.py`, `tools/campus_snapshot.py`, `tools/snapshot.py`, `tools/dr_batch.py`, the Gazebo runs of
+`tools/base_sizing.py --sim`, the SDF writer of `tools/gen_model.py`, the 15 tests that need Gazebo running
+(`tests/drive_test.py`, `brake_tip_test.py`, `turn_test.py`, `night_lights_test.py`, `ros_smoke.sh`,
+`ros_drive_check.py`, `campus_curb_test.py`, `campus_grass_test.py`, `campus_drop_test.py`, `campus_route_drive.py`,
+`campus_covered_walkway_test.py`, `furniture_detection_test.py`, `campus_perception_eval.py`, `curb_eval.py`,
+`campus_manual_override_check.py`), Gazebo and `ros_gz` in `environment.yml`, and the `gazebo`, `sim-robustness`
+and `rocker-bogie` skills (the rocker-bogie left with D-013). All of it is unchanged at the tag `gazebo-final`
+(`0449e7f`) and the branch `gazebo-archived`; `git checkout gazebo-final` brings it back to look at or run.
+(2) **Kept and rerouted:** the campus generator still writes its SDF world, because `tools/unity_export.py` reads
+it; the built campus the campus tools and checks read (`campus/`, `models/`) is `tools/unity_look/build_all.py`'s
+work folder, `build/campus/` by default, instead of `install/cart_gazebo/share/cart_gazebo` after `colcon build`;
+`--share` still names another. `tools/gen_model.py` keeps the mass, centre of mass, size and tip checks (read by
+`tools/placement_search.py` and `unity_bridge/tests`). `cart_description` installs the CAD meshes and the params;
+`cart_bringup` keeps `control.launch.py`; `cart_perception` and `cart_navigation` are unchanged. The committed route
+graph and map are unchanged.
+Partly reverses D-022 (2), which kept the Gazebo files on `main` "unchanged, as history". D-022 (1) and (3) stand.
+Why: nobody runs them since D-022 (and since D-023 CI does not either); they made every search and every agent
+read two simulators.
+Cost: the tests that were the last evidence for lips, braking, curbs, grass, drops, furniture, the covered walkway
+and the route (`CLAUDE.md` section 6) can no longer be run from `main`, only at the tag, and they test Gazebo, not
+Unity. `params/cart.yaml` keeps `sim_torque_limit` (the Unity cart reads it) and its comments say where the
+removed tests are.

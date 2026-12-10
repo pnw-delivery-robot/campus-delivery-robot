@@ -9,7 +9,8 @@ Inputs (committed):
     worlds_src/pnw_hammond_osm.json     OSM extract (ODbL, (c) OpenStreetMap contributors), local metres
     worlds_src/pnw_hammond_extra.yaml   things OSM lacks (Calumet Hall), delivery endpoints
 Outputs:
-    cart_gazebo/worlds/pnw_hammond.sdf               Gazebo world (generated, git-ignored)
+    build/campus/pnw_hammond.sdf                     SDF world, what tools/unity_export.py reads (generated,
+                                                     git-ignored; tools/unity_look/build_all.py runs this itself)
     cart_navigation/graphs/pnw_hammond.geojson       Nav2 Route Server graph (committed; ids are stable
                                                      for the same OSM extract)
     docs/img/pnw_hammond_map.png                     top-down map with the SULB -> Calumet Hall route
@@ -280,7 +281,7 @@ CLUTTER_LOG: list = []   # where clutter went, for the perception evaluation's g
 
 def pedestrian_model(i, x, y, yaw, rng, z=0.0):
     """A walking person, simplified: two legs (what a 2D LiDAR at knee height sees), torso, head.
-    Static; tools in cart_gazebo/scripts/pedestrians.py move it with set_pose."""
+    Static; at the tag gazebo-final cart_gazebo/scripts/pedestrians.py moved it with set_pose."""
     shirt = rng.choice(("0.75 0.2 0.2", "0.2 0.35 0.75", "0.2 0.6 0.3", "0.9 0.75 0.2", "0.3 0.3 0.3", "0.85 0.85 0.85"))
     pants = rng.choice(("0.15 0.15 0.2", "0.25 0.3 0.45", "0.35 0.3 0.25"))
     skin = rng.choice(("0.95 0.8 0.65", "0.8 0.6 0.45", "0.55 0.4 0.3", "0.35 0.25 0.2"))
@@ -539,7 +540,7 @@ def dijkstra(adj, s, t):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--world", default=str(ROOT / "cart_gazebo/worlds/pnw_hammond.sdf"))
+    ap.add_argument("--world", default=str(ROOT / "build/campus/pnw_hammond.sdf"))
     ap.add_argument("--graph", default=str(ROOT / "cart_navigation/graphs/pnw_hammond.geojson"))
     ap.add_argument("--map", default=str(ROOT / "docs/img/pnw_hammond_map.png"))
     ap.add_argument("--no-map", action="store_true", help="skip the PNG map")
@@ -550,7 +551,7 @@ def main() -> None:
     ap.add_argument("--rtf", type=float, default=1.0)
     ap.add_argument("--no-cart", action="store_true")
     ap.add_argument("--route-json", default=None, help="also write the SULB -> Calumet Hall waypoints here")
-    ap.add_argument("--pedestrians", type=int, default=0, help="people models (ped_0..), moved by pedestrians.py")
+    ap.add_argument("--pedestrians", type=int, default=0, help="people models (ped_0..), standing (truth.json has their starts)")
     ap.add_argument("--model", default="cart", help="model:// name of the cart to include")
     ap.add_argument("--truth-json", default=None, help="write clutter, building and pedestrian start positions here")
     ap.add_argument("--ground", choices=["photo", "drawn"], default="photo",
@@ -573,7 +574,7 @@ def main() -> None:
                     help="every building as one solid block and no placed furniture (the campus before "
                          "worlds_src/pnw_hammond_building_details.yaml)")
     ap.add_argument("--spawn-at", type=float, default=3.0, help="where the cart starts: metres along the route")
-    ap.add_argument("--levels-out", default=None, help="write the surface height grid (.npz) for pedestrians.py")
+    ap.add_argument("--levels-out", default=None, help="write the surface height grid (.npz) the campus tools and checks read")
     ap.add_argument("--tree-collision-range", type=float, default=25.0,
                     help="trees within this many metres of a walkway get a solid trunk; the rest are visual")
     a = ap.parse_args()
@@ -819,7 +820,7 @@ def main() -> None:
     drag = ""
     if photo and turf and a.ground_look == "clear":
         levels_sdf += "\n      " + cg.turf_sdf()
-        if turf["crr"] > 0 and not a.no_cart:     # rolling resistance on the same cells (cart_gazebo/plugins/terrain_drag.py)
+        if turf["crr"] > 0 and not a.no_cart:     # rolling resistance on the same cells (Unity: LawnDrag.cs)
             drag = "\n    " + cg.turf_plugin_sdf(turf["crr"], turf["crr_per_mps"])
     detector = f"<dart><collision_detector>{a.collision_detector}</collision_detector></dart>" if a.collision_detector else ""
     sky = "<sky></sky>" if rich and a.lighting == "day" else ""      # a sky with clouds instead of one flat colour

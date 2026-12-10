@@ -7,8 +7,8 @@ the Unity campus and cart are generated from it and from the measured campus in 
 
 > **Since 10 Dec 2026 Unity is the project's simulator (decision D-022).** Unity 6 with ML-Agents (`unity/`,
 > `unity_bridge/`, `docs/unity/`) is the simulator of record: every new simulation result comes from it. The
-> Gazebo simulator is finalized and dropped. Its files stay in the repo unchanged, as history; the finalized
-> version is the tag `gazebo-final`. `worlds_src/`, the campus generator, `params/cart.yaml` and the CAD stay in
+> Gazebo simulator is finalized and dropped, and its files left `main` (D-024); the finalized version is the tag
+> `gazebo-final` (also the branch `gazebo-archived`). `worlds_src/`, the campus generator, `params/cart.yaml` and the CAD stay in
 > use: the Unity campus and cart are built from them. The ROS 2 code for the real cart stays.
 
 | CAD (build123d) | The campus in Unity (10 Dec 2026, simulation only) |
@@ -92,13 +92,11 @@ worlds_src/             campus OSM extract (ODbL), Indiana aerial photo and elev
 tools/                  gen_campus.py (campus generator) and the campus_*.py it uses, unity_export.py and
                         unity_look/ (the Unity campus), placement_search.py, power_budget.py, wasd_teleop.py
 cart_perception/        perception, curb detector, safety monitor (ROS 2, for the real cart)
-cart_bringup/           control.launch.py (command mux, gamepad); sim.launch.py, campus.launch.py (Gazebo, history)
+cart_bringup/           control.launch.py (command mux, gamepad)
 cart_navigation/graphs/ Nav2 Route Server graph of the campus walkways (generated from OSM)
-cart_description/       ROS package: a copy of the params for the nodes, meshes/ from CAD, and the Gazebo cart
-                        model generated at build time (history)
-cart_gazebo/            the finalized Gazebo simulator (history, tag gazebo-final)
-tests/                  unity_*_check.py and campus_*_check.py (no simulator), teleop checks; the rest are
-                        Gazebo tests (history)
+cart_description/       ROS package: a copy of the params for the nodes and meshes/ from CAD
+tests/                  unity_*_check.py and campus_*_check.py (no simulator), teleop checks; the Gazebo
+                        tests are at the tag gazebo-final (D-024)
 docs/                   unity/ (the simulator), sensors.md, references.md, reports/, spikes/, wiki/ (wiki source)
 goals/                  research goals; seeded as GitHub issues by .github/workflows/seed-issues.yml
 log/                    project log: read it before working, update it before finishing

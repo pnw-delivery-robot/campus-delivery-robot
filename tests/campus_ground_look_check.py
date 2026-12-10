@@ -14,7 +14,7 @@ picture back and compares it with the ground the cart actually drives on (campus
 
 It checks looks against levels. It says nothing about whether the levels are right. Simulation only.
 
-    colcon build --packages-select cart_gazebo && python tests/campus_ground_look_check.py
+    python tools/unity_look/build_all.py && python tests/campus_ground_look_check.py [--share <its --work>]
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-SHARE = ROOT / "install/cart_gazebo/share/cart_gazebo"
+SHARE = ROOT / "build/campus"     # tools/unity_look/build_all.py's default --work
 CAR_DARK_ROUTE, CAR_DARK_CAMPUS = 0.93, 0.80     # share of road-level ground that must be dark (15 cm, 50 cm picture)
 ROUTE_OFF = 0.08                                  # share of the raised route the photo may show as not concrete
 LAWN_GREEN = 0.95
@@ -66,7 +66,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=None, help="write the result JSON here")
     ap.add_argument("--share", default=None, help="a built campus (campus/, models/), e.g. from build_all.py's --work;"
-                    " default: the colcon install")
+                    " default: build/campus")
     a = ap.parse_args()
     global SHARE
     if a.share:

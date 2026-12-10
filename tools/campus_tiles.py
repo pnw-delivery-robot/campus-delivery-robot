@@ -3,7 +3,7 @@
 lines drawn on both. The quickest way to see a walkway line that is not on its walkway, a car-surface edge
 with teeth, or a ramp in the wrong place.
 
-    source install/setup.bash          # needs a built campus
+    python tools/unity_look/build_all.py   # needs a built campus (build/campus/, or give --share)
     python tools/campus_tiles.py --out /tmp/tiles                 # 8 tiles along SULB -> Calumet Hall
     python tools/campus_tiles.py --at -66,7 --size 30,22 --px 30 --out /tmp/tiles     # one close-up
 
@@ -38,10 +38,8 @@ def _xy(s: str) -> tuple:
 
 
 def find_share(arg):
-    for p in ([Path(arg)] if arg else []) + [ROOT / "install/cart_gazebo/share/cart_gazebo", ROOT / "build/cart_gazebo"]:
-        if (p / "campus/levels.npz").exists():
-            return p
-    raise SystemExit("no built campus: run colcon build, or give --share <.../share/cart_gazebo>")
+    import campus_surface
+    return campus_surface.find_share(arg)
 
 
 def main():

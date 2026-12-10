@@ -1026,7 +1026,7 @@ ground:
   # The lawn is its own surface, so that a cart that leaves the path struggles
   # (Jih, 9 Dec 2026). Simulation only: none of these numbers is measured on PNW's lawns. To measure the two
   # rolling-resistance numbers, pull the loaded cart across a walk and across a lawn with a luggage scale at two
-  # steady speeds: force / weight. tests/campus_grass_test.py, docs/reports/2026-12-09-grass/.
+  # steady speeds: force / weight. tests/campus_grass_test.py (tag gazebo-final), docs/reports/2026-12-09-grass/.
   turf:
     above_walk_m: 0.015         # estimate: turf stands a little proud of the concrete beside it
     crr: 0.2                    # estimate, soft lawn: rolling resistance per unit of weight at a crawl. Small hard

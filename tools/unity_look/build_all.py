@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Build every campus file Unity needs, then check each one (D-019, D-020).
 
-    python tools/unity_look/build_all.py [--out unity/com.pnw.campus-sim/Campus] [--work /tmp/campus_work]
+    python tools/unity_look/build_all.py [--out unity/com.pnw.campus-sim/Campus] [--work build/campus]
 
-1. runs the campus generator into --work (never over the repo's tracked files),
+1. runs the campus generator into --work (never over the repo's tracked files); --work is then a built campus
+   (campus/, models/) that the campus tools and checks read by default (--share),
 2. writes the truth layer (tools/unity_export.py) and every look layer present in tools/unity_look/,
 3. runs each layer's check, and stops at the first failure with its exit code.
 
@@ -32,10 +33,24 @@ def run(cmd: list, what: str) -> None:
     print(f"[build_all] ok: {what} ({time.time() - t:.0f} s)", flush=True)
 
 
+def share_layout(work: Path) -> None:
+    """Make --work a built campus for tools/campus_surface.py's find_share: campus/ holds the generator's data
+    under the names the campus tools and checks read (models/ is already there)."""
+    campus = work / "campus"
+    campus.mkdir(exist_ok=True)
+    for name, src in (("levels.npz", "levels.npz"), ("truth.json", "truth.json"),
+                      ("pnw_hammond.geojson", "g.geojson"), ("route_sulb_calumet.json", "route.json")):
+        link = campus / name
+        if link.is_symlink() or link.exists():
+            link.unlink()
+        link.symlink_to(Path("..") / src)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=ROOT / "unity/com.pnw.campus-sim/Campus")
-    ap.add_argument("--work", type=Path, default=Path("/tmp/campus_work"))
+    ap.add_argument("--work", type=Path, default=ROOT / "build/campus",
+                    help="the generator's output; also the built campus the campus tools and checks read (--share)")
     ap.add_argument("--skip-checks", action="store_true", help="build only (for a quick look)")
     a = ap.parse_args()
     out, work = a.out.resolve(), a.work.resolve()
@@ -45,6 +60,7 @@ def main() -> None:
     run([PY, "tools/gen_campus.py", "--world", work / "campus.sdf", "--graph", work / "g.geojson", "--no-map",
          "--no-cart", "--truth-json", work / "truth.json", "--ground-model-out", work / "models",
          "--levels-out", work / "levels.npz", "--route-json", work / "route.json"], "campus generator")
+    share_layout(work)
     run([PY, "tools/unity_export.py", "--from", work, "--out", out], "truth layer")
     built = []
     for layer in LAYERS:
