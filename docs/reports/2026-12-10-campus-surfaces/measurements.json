@@ -1,0 +1,9711 @@
+{
+ "simulation_only": true,
+ "what": "Street sidewalks read off the 2023 IndianaMap aerial at 50 cm (scripts/sidewalk.py), the site-patch pieces cut from them (scripts/strips.py), and the calibration of the width reading against a campus walk measured on the 15 cm picture.",
+ "how_to_read": "Each side: 5 m stretches across the street side; per stretch the median profile's peak and lawn brightness, the middle (centroid of brightness above the lawn) and width (excess / (concrete - lawn)). 'fit' is the straight middle line after trimming outliers, its two ends as [across, along] (x then y for a north-south street, y then x for an east-west one). The sunlit run (--contrast 45) keeps only stretches clearly brighter than the lawn: its width_median times 1.12 is the patch width.",
+ "width_scale": {
+  "value": 1.12,
+  "why": "the campus walk at x = -127.4, y -255 to -180 reads 2.28 m (median of sunlit stretches) on the 50 cm picture where the 15 cm picture shows 2.55 m"
+ },
+ "calibration": {
+  "all_stretches": {
+   "rows": [
+    {
+     "from": -255.0,
+     "to": -250.0,
+     "peak": 162,
+     "lawn": 94,
+     "middle": -127.34,
+     "width": 1.8,
+     "peak_rb": 19.9
+    },
+    {
+     "from": -250.0,
+     "to": -245.0,
+     "peak": 175,
+     "lawn": 87,
+     "middle": -127.45,
+     "width": 2.26,
+     "peak_rb": 21.8
+    },
+    {
+     "from": -245.0,
+     "to": -240.0,
+     "peak": 177,
+     "lawn": 90,
+     "middle": -127.6,
+     "width": 2.65,
+     "peak_rb": 20.0
+    },
+    {
+     "from": -240.0,
+     "to": -235.0,
+     "peak": 180,
+     "lawn": 100,
+     "middle": -127.52,
+     "width": 2.53,
+     "peak_rb": 23.0
+    },
+    {
+     "from": -235.0,
+     "to": -230.0,
+     "peak": 177,
+     "lawn": 101,
+     "middle": -127.5,
+     "width": 2.55,
+     "peak_rb": 23.0
+    },
+    {
+     "from": -230.0,
+     "to": -225.0,
+     "peak": 173,
+     "lawn": 104,
+     "middle": -127.47,
+     "width": 2.43,
+     "peak_rb": 24.0
+    },
+    {
+     "from": -225.0,
+     "to": -220.0,
+     "peak": 163,
+     "lawn": 104,
+     "middle": -127.36,
+     "width": 1.84,
+     "peak_rb": 20.4
+    },
+    {
+     "from": -220.0,
+     "to": -215.0,
+     "peak": 156,
+     "lawn": 108,
+     "middle": -127.47,
+     "width": 1.63,
+     "peak_rb": 18.0
+    },
+    {
+     "from": -215.0,
+     "to": -210.0,
+     "peak": 171,
+     "lawn": 103,
+     "middle": -127.31,
+     "width": 2.28,
+     "peak_rb": 20.0
+    },
+    {
+     "from": -210.0,
+     "to": -205.0,
+     "peak": 144,
+     "lawn": 96,
+     "middle": -127.27,
+     "width": 1.28,
+     "peak_rb": 17.8
+    },
+    {
+     "from": -205.0,
+     "to": -200.0,
+     "peak": 164,
+     "lawn": 106,
+     "middle": -127.24,
+     "width": 1.72,
+     "peak_rb": 17.7
+    },
+    {
+     "from": -200.0,
+     "to": -195.0,
+     "peak": 146,
+     "lawn": 79,
+     "middle": -126.73,
+     "width": 1.52,
+     "peak_rb": 18.0
+    },
+    {
+     "from": -195.0,
+     "to": -190.0,
+     "peak": 178,
+     "lawn": 97,
+     "middle": -126.83,
+     "width": 2.34,
+     "peak_rb": 21.2
+    },
+    {
+     "from": -190.0,
+     "to": -185.0,
+     "peak": 182,
+     "lawn": 124,
+     "middle": -127.12,
+     "width": 2.88,
+     "peak_rb": 17.9
+    },
+    {
+     "from": -185.0,
+     "to": -180.0,
+     "peak": 187,
+     "lawn": 107,
+     "middle": -127.32,
+     "width": 2.45,
+     "peak_rb": 22.7
+    }
+   ],
+   "fit": {
+    "ends": [
+     [
+      -127.53,
+      -255.0
+     ],
+     [
+      -127.21,
+      -180.0
+     ]
+    ],
+    "rms": 0.09,
+    "stretches": 15,
+    "used": 13,
+    "width_median": 2.28,
+    "width_quartiles": [
+     1.8,
+     2.53
+    ],
+    "concrete_ref": 175.0
+   }
+  },
+  "sunlit_stretches": {
+   "rows": [
+    {
+     "from": -255.0,
+     "to": -250.0,
+     "peak": 162,
+     "lawn": 94,
+     "middle": -127.34,
+     "width": 1.8,
+     "peak_rb": 19.9
+    },
+    {
+     "from": -250.0,
+     "to": -245.0,
+     "peak": 175,
+     "lawn": 87,
+     "middle": -127.45,
+     "width": 2.26,
+     "peak_rb": 21.8
+    },
+    {
+     "from": -245.0,
+     "to": -240.0,
+     "peak": 177,
+     "lawn": 90,
+     "middle": -127.6,
+     "width": 2.65,
+     "peak_rb": 20.0
+    },
+    {
+     "from": -240.0,
+     "to": -235.0,
+     "peak": 180,
+     "lawn": 100,
+     "middle": -127.52,
+     "width": 2.53,
+     "peak_rb": 23.0
+    },
+    {
+     "from": -235.0,
+     "to": -230.0,
+     "peak": 177,
+     "lawn": 101,
+     "middle": -127.5,
+     "width": 2.55,
+     "peak_rb": 23.0
+    },
+    {
+     "from": -230.0,
+     "to": -225.0,
+     "peak": 173,
+     "lawn": 104,
+     "middle": -127.47,
+     "width": 2.43,
+     "peak_rb": 24.0
+    },
+    {
+     "from": -225.0,
+     "to": -220.0,
+     "peak": 163,
+     "lawn": 104,
+     "middle": -127.36,
+     "width": 1.84,
+     "peak_rb": 20.4
+    },
+    {
+     "from": -220.0,
+     "to": -215.0,
+     "peak": 156,
+     "lawn": 108,
+     "middle": -127.47,
+     "width": 1.63,
+     "peak_rb": 18.0
+    },
+    {
+     "from": -215.0,
+     "to": -210.0,
+     "peak": 171,
+     "lawn": 103,
+     "middle": -127.31,
+     "width": 2.28,
+     "peak_rb": 20.0
+    },
+    {
+     "from": -210.0,
+     "to": -205.0,
+     "peak": 144,
+     "lawn": 96,
+     "middle": -127.27,
+     "width": 1.28,
+     "peak_rb": 17.8
+    },
+    {
+     "from": -205.0,
+     "to": -200.0,
+     "peak": 164,
+     "lawn": 106,
+     "middle": -127.24,
+     "width": 1.72,
+     "peak_rb": 17.7
+    },
+    {
+     "from": -200.0,
+     "to": -195.0,
+     "peak": 146,
+     "lawn": 79,
+     "middle": -126.73,
+     "width": 1.52,
+     "peak_rb": 18.0
+    },
+    {
+     "from": -195.0,
+     "to": -190.0,
+     "peak": 178,
+     "lawn": 97,
+     "middle": -126.83,
+     "width": 2.34,
+     "peak_rb": 21.2
+    },
+    {
+     "from": -190.0,
+     "to": -185.0,
+     "peak": 182,
+     "lawn": 124,
+     "middle": -127.12,
+     "width": 2.88,
+     "peak_rb": 17.9
+    },
+    {
+     "from": -185.0,
+     "to": -180.0,
+     "peak": 187,
+     "lawn": 107,
+     "middle": -127.32,
+     "width": 2.45,
+     "peak_rb": 22.7
+    }
+   ],
+   "fit": {
+    "ends": [
+     [
+      -127.53,
+      -255.0
+     ],
+     [
+      -127.21,
+      -180.0
+     ]
+    ],
+    "rms": 0.09,
+    "stretches": 15,
+    "used": 13,
+    "width_median": 2.28,
+    "width_quartiles": [
+     1.8,
+     2.53
+    ],
+    "concrete_ref": 175.0
+   }
+  }
+ },
+ "sides": {
+  "ontario_W": {
+   "where": "Ontario Avenue, west side: x 116 to 124, y -345 to 32",
+   "all_stretches": {
+    "rows": [
+     {
+      "from": -345.0,
+      "to": -340.0,
+      "peak": 162,
+      "lawn": 119,
+      "middle": 121.29,
+      "width": 1.02,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -340.0,
+      "to": -335.0,
+      "peak": 133,
+      "lawn": 113,
+      "middle": 121.11,
+      "width": 0.4,
+      "peak_rb": 20.1
+     },
+     {
+      "from": -335.0,
+      "to": -330.0,
+      "peak": 131,
+      "lawn": 109,
+      "middle": 121.09,
+      "width": 0.46,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -330.0,
+      "to": -325.0,
+      "peak": 131,
+      "lawn": 100,
+      "middle": 121.09,
+      "width": 0.43,
+      "peak_rb": 17.1
+     },
+     {
+      "from": -325.0,
+      "to": -320.0,
+      "peak": 160,
+      "lawn": 106,
+      "middle": 121.42,
+      "width": 1.27,
+      "peak_rb": 22.3
+     },
+     {
+      "from": -320.0,
+      "to": -315.0,
+      "peak": 129,
+      "lawn": 106,
+      "middle": 120.5,
+      "width": 0.54,
+      "peak_rb": 25.9
+     },
+     {
+      "from": -315.0,
+      "to": -310.0,
+      "peak": 132,
+      "lawn": 123,
+      "middle": 117.92,
+      "width": 0.21,
+      "peak_rb": 30.3
+     },
+     {
+      "from": -310.0,
+      "to": -305.0,
+      "peak": 129,
+      "lawn": 123,
+      "middle": 118.08,
+      "width": 0.22,
+      "peak_rb": 25.4
+     },
+     {
+      "from": -305.0,
+      "to": -300.0,
+      "peak": 161,
+      "lawn": 125,
+      "middle": 120.97,
+      "width": 0.64,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -300.0,
+      "to": -295.0,
+      "peak": 175,
+      "lawn": 159,
+      "middle": 116.78,
+      "width": 1.17,
+      "peak_rb": 14.1
+     },
+     {
+      "from": -295.0,
+      "to": -290.0,
+      "peak": 139,
+      "lawn": 130,
+      "middle": 118.07,
+      "width": 0.22,
+      "peak_rb": 28.8
+     },
+     {
+      "from": -290.0,
+      "to": -285.0,
+      "peak": 128,
+      "lawn": 120,
+      "middle": 118.68,
+      "width": 0.16,
+      "peak_rb": 30.0
+     },
+     {
+      "from": -285.0,
+      "to": -280.0,
+      "peak": 130,
+      "lawn": 121,
+      "middle": 120.39,
+      "width": 0.13,
+      "peak_rb": 23.8
+     },
+     {
+      "from": -280.0,
+      "to": -275.0,
+      "peak": 160,
+      "lawn": 119,
+      "middle": 120.88,
+      "width": 0.85,
+      "peak_rb": 26.0
+     },
+     {
+      "from": -275.0,
+      "to": -270.0,
+      "peak": 141,
+      "lawn": 124,
+      "middle": 120.34,
+      "width": 0.41,
+      "peak_rb": 21.8
+     },
+     {
+      "from": -270.0,
+      "to": -265.0,
+      "peak": 140,
+      "lawn": 113,
+      "middle": 120.66,
+      "width": 0.76,
+      "peak_rb": 21.8
+     },
+     {
+      "from": -265.0,
+      "to": -260.0,
+      "peak": 176,
+      "lawn": 171,
+      "middle": 123.39,
+      "width": 1.01,
+      "peak_rb": 14.2
+     },
+     {
+      "from": -260.0,
+      "to": -255.0,
+      "peak": 172,
+      "lawn": 170,
+      "middle": 123.43,
+      "width": 0.17,
+      "peak_rb": 20.0
+     },
+     {
+      "from": -255.0,
+      "to": -250.0,
+      "peak": 162,
+      "lawn": 102,
+      "middle": 120.92,
+      "width": 1.44,
+      "peak_rb": 21.8
+     },
+     {
+      "from": -250.0,
+      "to": -245.0,
+      "peak": 166,
+      "lawn": 110,
+      "middle": 120.87,
+      "width": 1.39,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -245.0,
+      "to": -240.0,
+      "peak": 169,
+      "lawn": 121,
+      "middle": 120.98,
+      "width": 1.23,
+      "peak_rb": 19.1
+     },
+     {
+      "from": -240.0,
+      "to": -235.0,
+      "peak": 147,
+      "lawn": 113,
+      "middle": 120.97,
+      "width": 0.61,
+      "peak_rb": 18.1
+     },
+     {
+      "from": -235.0,
+      "to": -230.0,
+      "peak": 123,
+      "lawn": 110,
+      "middle": 121.01,
+      "width": 0.18,
+      "peak_rb": 15.3
+     },
+     {
+      "from": -230.0,
+      "to": -225.0,
+      "peak": 124,
+      "lawn": 103,
+      "middle": 120.85,
+      "width": 0.32,
+      "peak_rb": 17.2
+     },
+     {
+      "from": -225.0,
+      "to": -220.0,
+      "peak": 121,
+      "lawn": 121,
+      "middle": 123.9,
+      "width": 0.0,
+      "peak_rb": 15.9
+     },
+     {
+      "from": -215.0,
+      "to": -210.0,
+      "peak": 100,
+      "lawn": 79,
+      "middle": 120.73,
+      "width": 0.26,
+      "peak_rb": 10.0
+     },
+     {
+      "from": -210.0,
+      "to": -205.0,
+      "peak": 102,
+      "lawn": 74,
+      "middle": 120.52,
+      "width": 0.4,
+      "peak_rb": 10.0
+     },
+     {
+      "from": -205.0,
+      "to": -200.0,
+      "peak": 103,
+      "lawn": 75,
+      "middle": 121.05,
+      "width": 0.59,
+      "peak_rb": 12.0
+     },
+     {
+      "from": -200.0,
+      "to": -195.0,
+      "peak": 152,
+      "lawn": 150,
+      "middle": 123.45,
+      "width": 0.03,
+      "peak_rb": 15.8
+     },
+     {
+      "from": -195.0,
+      "to": -190.0,
+      "peak": 131,
+      "lawn": 111,
+      "middle": 121.07,
+      "width": 0.33,
+      "peak_rb": 19.2
+     },
+     {
+      "from": -190.0,
+      "to": -185.0,
+      "peak": 131,
+      "lawn": 107,
+      "middle": 120.88,
+      "width": 0.36,
+      "peak_rb": 20.9
+     },
+     {
+      "from": -185.0,
+      "to": -180.0,
+      "peak": 133,
+      "lawn": 105,
+      "middle": 120.9,
+      "width": 0.41,
+      "peak_rb": 23.0
+     },
+     {
+      "from": -180.0,
+      "to": -175.0,
+      "peak": 113,
+      "lawn": 87,
+      "middle": 120.5,
+      "width": 0.68,
+      "peak_rb": 20.9
+     },
+     {
+      "from": -175.0,
+      "to": -170.0,
+      "peak": 121,
+      "lawn": 79,
+      "middle": 120.65,
+      "width": 0.77,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -170.0,
+      "to": -165.0,
+      "peak": 111,
+      "lawn": 106,
+      "middle": 116.75,
+      "width": 0.05,
+      "peak_rb": 19.0
+     },
+     {
+      "from": -165.0,
+      "to": -160.0,
+      "peak": 115,
+      "lawn": 91,
+      "middle": 120.75,
+      "width": 0.29,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -160.0,
+      "to": -155.0,
+      "peak": 116,
+      "lawn": 98,
+      "middle": 120.87,
+      "width": 0.29,
+      "peak_rb": 20.8
+     },
+     {
+      "from": -155.0,
+      "to": -150.0,
+      "peak": 110,
+      "lawn": 90,
+      "middle": 120.93,
+      "width": 0.25,
+      "peak_rb": 15.0
+     },
+     {
+      "from": -150.0,
+      "to": -145.0,
+      "peak": 107,
+      "lawn": 77,
+      "middle": 120.61,
+      "width": 0.42,
+      "peak_rb": 13.0
+     },
+     {
+      "from": -145.0,
+      "to": -140.0,
+      "peak": 97,
+      "lawn": 73,
+      "middle": 120.82,
+      "width": 0.35,
+      "peak_rb": 7.0
+     },
+     {
+      "from": -140.0,
+      "to": -135.0,
+      "peak": 94,
+      "lawn": 79,
+      "middle": 120.49,
+      "width": 0.19,
+      "peak_rb": 9.2
+     },
+     {
+      "from": -135.0,
+      "to": -130.0,
+      "peak": 120,
+      "lawn": 96,
+      "middle": 120.38,
+      "width": 0.28,
+      "peak_rb": 13.5
+     },
+     {
+      "from": -130.0,
+      "to": -125.0,
+      "peak": 153,
+      "lawn": 117,
+      "middle": 120.4,
+      "width": 0.81,
+      "peak_rb": 21.9
+     },
+     {
+      "from": -125.0,
+      "to": -120.0,
+      "peak": 162,
+      "lawn": 119,
+      "middle": 120.54,
+      "width": 1.06,
+      "peak_rb": 21.7
+     },
+     {
+      "from": -120.0,
+      "to": -115.0,
+      "peak": 168,
+      "lawn": 115,
+      "middle": 120.2,
+      "width": 1.27,
+      "peak_rb": 18.9
+     },
+     {
+      "from": -115.0,
+      "to": -110.0,
+      "peak": 157,
+      "lawn": 100,
+      "middle": 120.38,
+      "width": 1.07,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -110.0,
+      "to": -105.0,
+      "peak": 165,
+      "lawn": 107,
+      "middle": 120.42,
+      "width": 1.19,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -105.0,
+      "to": -100.0,
+      "peak": 170,
+      "lawn": 112,
+      "middle": 120.39,
+      "width": 1.23,
+      "peak_rb": 19.8
+     },
+     {
+      "from": -100.0,
+      "to": -95.0,
+      "peak": 155,
+      "lawn": 114,
+      "middle": 120.4,
+      "width": 0.94,
+      "peak_rb": 21.6
+     },
+     {
+      "from": -95.0,
+      "to": -90.0,
+      "peak": 161,
+      "lawn": 120,
+      "middle": 120.41,
+      "width": 0.89,
+      "peak_rb": 19.2
+     },
+     {
+      "from": -90.0,
+      "to": -85.0,
+      "peak": 167,
+      "lawn": 113,
+      "middle": 120.52,
+      "width": 1.08,
+      "peak_rb": 21.9
+     },
+     {
+      "from": -85.0,
+      "to": -80.0,
+      "peak": 162,
+      "lawn": 118,
+      "middle": 120.35,
+      "width": 1.11,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -80.0,
+      "to": -75.0,
+      "peak": 154,
+      "lawn": 127,
+      "middle": 120.09,
+      "width": 0.64,
+      "peak_rb": 23.1
+     },
+     {
+      "from": -75.0,
+      "to": -70.0,
+      "peak": 150,
+      "lawn": 131,
+      "middle": 120.05,
+      "width": 0.45,
+      "peak_rb": 22.7
+     },
+     {
+      "from": -70.0,
+      "to": -65.0,
+      "peak": 131,
+      "lawn": 118,
+      "middle": 117.45,
+      "width": 0.38,
+      "peak_rb": 27.0
+     },
+     {
+      "from": -65.0,
+      "to": -60.0,
+      "peak": 128,
+      "lawn": 118,
+      "middle": 119.34,
+      "width": 0.18,
+      "peak_rb": 24.1
+     },
+     {
+      "from": -60.0,
+      "to": -55.0,
+      "peak": 131,
+      "lawn": 114,
+      "middle": 119.64,
+      "width": 0.37,
+      "peak_rb": 21.6
+     },
+     {
+      "from": -55.0,
+      "to": -50.0,
+      "peak": 129,
+      "lawn": 101,
+      "middle": 119.86,
+      "width": 0.55,
+      "peak_rb": 18.7
+     },
+     {
+      "from": -50.0,
+      "to": -45.0,
+      "peak": 122,
+      "lawn": 99,
+      "middle": 120.06,
+      "width": 0.39,
+      "peak_rb": 17.3
+     },
+     {
+      "from": -45.0,
+      "to": -40.0,
+      "peak": 111,
+      "lawn": 85,
+      "middle": 120.3,
+      "width": 0.57,
+      "peak_rb": 15.0
+     },
+     {
+      "from": -40.0,
+      "to": -35.0,
+      "peak": 110,
+      "lawn": 67,
+      "middle": 120.57,
+      "width": 0.71,
+      "peak_rb": 15.1
+     },
+     {
+      "from": -35.0,
+      "to": -30.0,
+      "peak": 110,
+      "lawn": 82,
+      "middle": 120.79,
+      "width": 0.64,
+      "peak_rb": 17.1
+     },
+     {
+      "from": -30.0,
+      "to": -25.0,
+      "peak": 114,
+      "lawn": 86,
+      "middle": 120.13,
+      "width": 0.55,
+      "peak_rb": 16.8
+     },
+     {
+      "from": -25.0,
+      "to": -20.0,
+      "peak": 110,
+      "lawn": 97,
+      "middle": 120.08,
+      "width": 0.24,
+      "peak_rb": 17.0
+     },
+     {
+      "from": -20.0,
+      "to": -15.0,
+      "peak": 120,
+      "lawn": 97,
+      "middle": 120.39,
+      "width": 0.42,
+      "peak_rb": 15.7
+     },
+     {
+      "from": -5.0,
+      "to": 0.0,
+      "peak": 153,
+      "lawn": 148,
+      "middle": 123.75,
+      "width": 0.06,
+      "peak_rb": 16.0
+     },
+     {
+      "from": 0.0,
+      "to": 5.0,
+      "peak": 154,
+      "lawn": 150,
+      "middle": 123.76,
+      "width": 0.05,
+      "peak_rb": 16.0
+     },
+     {
+      "from": 10.0,
+      "to": 15.0,
+      "peak": 138,
+      "lawn": 133,
+      "middle": 123.77,
+      "width": 0.04,
+      "peak_rb": 23.4
+     },
+     {
+      "from": 15.0,
+      "to": 20.0,
+      "peak": 138,
+      "lawn": 135,
+      "middle": 123.79,
+      "width": 0.02,
+      "peak_rb": 15.9
+     },
+     {
+      "from": 20.0,
+      "to": 25.0,
+      "peak": 153,
+      "lawn": 101,
+      "middle": 120.06,
+      "width": 0.77,
+      "peak_rb": 20.1
+     }
+    ],
+    "fit": {
+     "ends": [
+      [
+       121.22,
+       -345.0
+      ],
+      [
+       119.95,
+       32.0
+      ]
+     ],
+     "rms": 0.17,
+     "stretches": 70,
+     "used": 32,
+     "width_median": 0.79,
+     "width_quartiles": [
+      0.6,
+      1.09
+     ],
+     "concrete_ref": 175.0
+    }
+   },
+   "sunlit_stretches": {
+    "rows": [
+     {
+      "from": -345.0,
+      "to": -340.0,
+      "peak": 162,
+      "lawn": 119,
+      "middle": 121.29,
+      "width": 1.02,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -340.0,
+      "to": -335.0,
+      "peak": 133,
+      "lawn": 113,
+      "middle": 121.11,
+      "width": 0.4,
+      "peak_rb": 20.1
+     },
+     {
+      "from": -335.0,
+      "to": -330.0,
+      "peak": 131,
+      "lawn": 109,
+      "middle": 121.09,
+      "width": 0.46,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -330.0,
+      "to": -325.0,
+      "peak": 131,
+      "lawn": 100,
+      "middle": 121.09,
+      "width": 0.43,
+      "peak_rb": 17.1
+     },
+     {
+      "from": -325.0,
+      "to": -320.0,
+      "peak": 160,
+      "lawn": 106,
+      "middle": 121.42,
+      "width": 1.27,
+      "peak_rb": 22.3
+     },
+     {
+      "from": -320.0,
+      "to": -315.0,
+      "peak": 129,
+      "lawn": 106,
+      "middle": 120.5,
+      "width": 0.54,
+      "peak_rb": 25.9
+     },
+     {
+      "from": -315.0,
+      "to": -310.0,
+      "peak": 132,
+      "lawn": 123,
+      "middle": 117.92,
+      "width": 0.21,
+      "peak_rb": 30.3
+     },
+     {
+      "from": -310.0,
+      "to": -305.0,
+      "peak": 129,
+      "lawn": 123,
+      "middle": 118.08,
+      "width": 0.22,
+      "peak_rb": 25.4
+     },
+     {
+      "from": -305.0,
+      "to": -300.0,
+      "peak": 161,
+      "lawn": 125,
+      "middle": 120.97,
+      "width": 0.64,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -300.0,
+      "to": -295.0,
+      "peak": 175,
+      "lawn": 159,
+      "middle": 116.78,
+      "width": 1.17,
+      "peak_rb": 14.1
+     },
+     {
+      "from": -295.0,
+      "to": -290.0,
+      "peak": 139,
+      "lawn": 130,
+      "middle": 118.07,
+      "width": 0.22,
+      "peak_rb": 28.8
+     },
+     {
+      "from": -290.0,
+      "to": -285.0,
+      "peak": 128,
+      "lawn": 120,
+      "middle": 118.68,
+      "width": 0.16,
+      "peak_rb": 30.0
+     },
+     {
+      "from": -285.0,
+      "to": -280.0,
+      "peak": 130,
+      "lawn": 121,
+      "middle": 120.39,
+      "width": 0.13,
+      "peak_rb": 23.8
+     },
+     {
+      "from": -280.0,
+      "to": -275.0,
+      "peak": 160,
+      "lawn": 119,
+      "middle": 120.88,
+      "width": 0.85,
+      "peak_rb": 26.0
+     },
+     {
+      "from": -275.0,
+      "to": -270.0,
+      "peak": 141,
+      "lawn": 124,
+      "middle": 120.34,
+      "width": 0.41,
+      "peak_rb": 21.8
+     },
+     {
+      "from": -270.0,
+      "to": -265.0,
+      "peak": 140,
+      "lawn": 113,
+      "middle": 120.66,
+      "width": 0.76,
+      "peak_rb": 21.8
+     },
+     {
+      "from": -265.0,
+      "to": -260.0,
+      "peak": 176,
+      "lawn": 171,
+      "middle": 123.39,
+      "width": 1.01,
+      "peak_rb": 14.2
+     },
+     {
+      "from": -260.0,
+      "to": -255.0,
+      "peak": 172,
+      "lawn": 170,
+      "middle": 123.43,
+      "width": 0.17,
+      "peak_rb": 20.0
+     },
+     {
+      "from": -255.0,
+      "to": -250.0,
+      "peak": 162,
+      "lawn": 102,
+      "middle": 120.92,
+      "width": 1.44,
+      "peak_rb": 21.8
+     },
+     {
+      "from": -250.0,
+      "to": -245.0,
+      "peak": 166,
+      "lawn": 110,
+      "middle": 120.87,
+      "width": 1.39,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -245.0,
+      "to": -240.0,
+      "peak": 169,
+      "lawn": 121,
+      "middle": 120.98,
+      "width": 1.23,
+      "peak_rb": 19.1
+     },
+     {
+      "from": -240.0,
+      "to": -235.0,
+      "peak": 147,
+      "lawn": 113,
+      "middle": 120.97,
+      "width": 0.61,
+      "peak_rb": 18.1
+     },
+     {
+      "from": -235.0,
+      "to": -230.0,
+      "peak": 123,
+      "lawn": 110,
+      "middle": 121.01,
+      "width": 0.18,
+      "peak_rb": 15.3
+     },
+     {
+      "from": -230.0,
+      "to": -225.0,
+      "peak": 124,
+      "lawn": 103,
+      "middle": 120.85,
+      "width": 0.32,
+      "peak_rb": 17.2
+     },
+     {
+      "from": -225.0,
+      "to": -220.0,
+      "peak": 121,
+      "lawn": 121,
+      "middle": 123.9,
+      "width": 0.0,
+      "peak_rb": 15.9
+     },
+     {
+      "from": -215.0,
+      "to": -210.0,
+      "peak": 100,
+      "lawn": 79,
+      "middle": 120.73,
+      "width": 0.26,
+      "peak_rb": 10.0
+     },
+     {
+      "from": -210.0,
+      "to": -205.0,
+      "peak": 102,
+      "lawn": 74,
+      "middle": 120.52,
+      "width": 0.4,
+      "peak_rb": 10.0
+     },
+     {
+      "from": -205.0,
+      "to": -200.0,
+      "peak": 103,
+      "lawn": 75,
+      "middle": 121.05,
+      "width": 0.59,
+      "peak_rb": 12.0
+     },
+     {
+      "from": -200.0,
+      "to": -195.0,
+      "peak": 152,
+      "lawn": 150,
+      "middle": 123.45,
+      "width": 0.03,
+      "peak_rb": 15.8
+     },
+     {
+      "from": -195.0,
+      "to": -190.0,
+      "peak": 131,
+      "lawn": 111,
+      "middle": 121.07,
+      "width": 0.33,
+      "peak_rb": 19.2
+     },
+     {
+      "from": -190.0,
+      "to": -185.0,
+      "peak": 131,
+      "lawn": 107,
+      "middle": 120.88,
+      "width": 0.36,
+      "peak_rb": 20.9
+     },
+     {
+      "from": -185.0,
+      "to": -180.0,
+      "peak": 133,
+      "lawn": 105,
+      "middle": 120.9,
+      "width": 0.41,
+      "peak_rb": 23.0
+     },
+     {
+      "from": -180.0,
+      "to": -175.0,
+      "peak": 113,
+      "lawn": 87,
+      "middle": 120.5,
+      "width": 0.68,
+      "peak_rb": 20.9
+     },
+     {
+      "from": -175.0,
+      "to": -170.0,
+      "peak": 121,
+      "lawn": 79,
+      "middle": 120.65,
+      "width": 0.77,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -170.0,
+      "to": -165.0,
+      "peak": 111,
+      "lawn": 106,
+      "middle": 116.75,
+      "width": 0.05,
+      "peak_rb": 19.0
+     },
+     {
+      "from": -165.0,
+      "to": -160.0,
+      "peak": 115,
+      "lawn": 91,
+      "middle": 120.75,
+      "width": 0.29,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -160.0,
+      "to": -155.0,
+      "peak": 116,
+      "lawn": 98,
+      "middle": 120.87,
+      "width": 0.29,
+      "peak_rb": 20.8
+     },
+     {
+      "from": -155.0,
+      "to": -150.0,
+      "peak": 110,
+      "lawn": 90,
+      "middle": 120.93,
+      "width": 0.25,
+      "peak_rb": 15.0
+     },
+     {
+      "from": -150.0,
+      "to": -145.0,
+      "peak": 107,
+      "lawn": 77,
+      "middle": 120.61,
+      "width": 0.42,
+      "peak_rb": 13.0
+     },
+     {
+      "from": -145.0,
+      "to": -140.0,
+      "peak": 97,
+      "lawn": 73,
+      "middle": 120.82,
+      "width": 0.35,
+      "peak_rb": 7.0
+     },
+     {
+      "from": -140.0,
+      "to": -135.0,
+      "peak": 94,
+      "lawn": 79,
+      "middle": 120.49,
+      "width": 0.19,
+      "peak_rb": 9.2
+     },
+     {
+      "from": -135.0,
+      "to": -130.0,
+      "peak": 120,
+      "lawn": 96,
+      "middle": 120.38,
+      "width": 0.28,
+      "peak_rb": 13.5
+     },
+     {
+      "from": -130.0,
+      "to": -125.0,
+      "peak": 153,
+      "lawn": 117,
+      "middle": 120.4,
+      "width": 0.81,
+      "peak_rb": 21.9
+     },
+     {
+      "from": -125.0,
+      "to": -120.0,
+      "peak": 162,
+      "lawn": 119,
+      "middle": 120.54,
+      "width": 1.06,
+      "peak_rb": 21.7
+     },
+     {
+      "from": -120.0,
+      "to": -115.0,
+      "peak": 168,
+      "lawn": 115,
+      "middle": 120.2,
+      "width": 1.27,
+      "peak_rb": 18.9
+     },
+     {
+      "from": -115.0,
+      "to": -110.0,
+      "peak": 157,
+      "lawn": 100,
+      "middle": 120.38,
+      "width": 1.07,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -110.0,
+      "to": -105.0,
+      "peak": 165,
+      "lawn": 107,
+      "middle": 120.42,
+      "width": 1.19,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -105.0,
+      "to": -100.0,
+      "peak": 170,
+      "lawn": 112,
+      "middle": 120.39,
+      "width": 1.23,
+      "peak_rb": 19.8
+     },
+     {
+      "from": -100.0,
+      "to": -95.0,
+      "peak": 155,
+      "lawn": 114,
+      "middle": 120.4,
+      "width": 0.94,
+      "peak_rb": 21.6
+     },
+     {
+      "from": -95.0,
+      "to": -90.0,
+      "peak": 161,
+      "lawn": 120,
+      "middle": 120.41,
+      "width": 0.89,
+      "peak_rb": 19.2
+     },
+     {
+      "from": -90.0,
+      "to": -85.0,
+      "peak": 167,
+      "lawn": 113,
+      "middle": 120.52,
+      "width": 1.08,
+      "peak_rb": 21.9
+     },
+     {
+      "from": -85.0,
+      "to": -80.0,
+      "peak": 162,
+      "lawn": 118,
+      "middle": 120.35,
+      "width": 1.11,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -80.0,
+      "to": -75.0,
+      "peak": 154,
+      "lawn": 127,
+      "middle": 120.09,
+      "width": 0.64,
+      "peak_rb": 23.1
+     },
+     {
+      "from": -75.0,
+      "to": -70.0,
+      "peak": 150,
+      "lawn": 131,
+      "middle": 120.05,
+      "width": 0.45,
+      "peak_rb": 22.7
+     },
+     {
+      "from": -70.0,
+      "to": -65.0,
+      "peak": 131,
+      "lawn": 118,
+      "middle": 117.45,
+      "width": 0.38,
+      "peak_rb": 27.0
+     },
+     {
+      "from": -65.0,
+      "to": -60.0,
+      "peak": 128,
+      "lawn": 118,
+      "middle": 119.34,
+      "width": 0.18,
+      "peak_rb": 24.1
+     },
+     {
+      "from": -60.0,
+      "to": -55.0,
+      "peak": 131,
+      "lawn": 114,
+      "middle": 119.64,
+      "width": 0.37,
+      "peak_rb": 21.6
+     },
+     {
+      "from": -55.0,
+      "to": -50.0,
+      "peak": 129,
+      "lawn": 101,
+      "middle": 119.86,
+      "width": 0.55,
+      "peak_rb": 18.7
+     },
+     {
+      "from": -50.0,
+      "to": -45.0,
+      "peak": 122,
+      "lawn": 99,
+      "middle": 120.06,
+      "width": 0.39,
+      "peak_rb": 17.3
+     },
+     {
+      "from": -45.0,
+      "to": -40.0,
+      "peak": 111,
+      "lawn": 85,
+      "middle": 120.3,
+      "width": 0.57,
+      "peak_rb": 15.0
+     },
+     {
+      "from": -40.0,
+      "to": -35.0,
+      "peak": 110,
+      "lawn": 67,
+      "middle": 120.57,
+      "width": 0.71,
+      "peak_rb": 15.1
+     },
+     {
+      "from": -35.0,
+      "to": -30.0,
+      "peak": 110,
+      "lawn": 82,
+      "middle": 120.79,
+      "width": 0.64,
+      "peak_rb": 17.1
+     },
+     {
+      "from": -30.0,
+      "to": -25.0,
+      "peak": 114,
+      "lawn": 86,
+      "middle": 120.13,
+      "width": 0.55,
+      "peak_rb": 16.8
+     },
+     {
+      "from": -25.0,
+      "to": -20.0,
+      "peak": 110,
+      "lawn": 97,
+      "middle": 120.08,
+      "width": 0.24,
+      "peak_rb": 17.0
+     },
+     {
+      "from": -20.0,
+      "to": -15.0,
+      "peak": 120,
+      "lawn": 97,
+      "middle": 120.39,
+      "width": 0.42,
+      "peak_rb": 15.7
+     },
+     {
+      "from": -5.0,
+      "to": 0.0,
+      "peak": 153,
+      "lawn": 148,
+      "middle": 123.75,
+      "width": 0.06,
+      "peak_rb": 16.0
+     },
+     {
+      "from": 0.0,
+      "to": 5.0,
+      "peak": 154,
+      "lawn": 150,
+      "middle": 123.76,
+      "width": 0.05,
+      "peak_rb": 16.0
+     },
+     {
+      "from": 10.0,
+      "to": 15.0,
+      "peak": 138,
+      "lawn": 133,
+      "middle": 123.77,
+      "width": 0.04,
+      "peak_rb": 23.4
+     },
+     {
+      "from": 15.0,
+      "to": 20.0,
+      "peak": 138,
+      "lawn": 135,
+      "middle": 123.79,
+      "width": 0.02,
+      "peak_rb": 15.9
+     },
+     {
+      "from": 20.0,
+      "to": 25.0,
+      "peak": 153,
+      "lawn": 101,
+      "middle": 120.06,
+      "width": 0.77,
+      "peak_rb": 20.1
+     }
+    ],
+    "fit": {
+     "ends": [
+      [
+       121.33,
+       -345.0
+      ],
+      [
+       119.9,
+       32.0
+      ]
+     ],
+     "rms": 0.13,
+     "stretches": 70,
+     "used": 10,
+     "width_median": 1.23,
+     "width_quartiles": [
+      1.11,
+      1.27
+     ],
+     "concrete_ref": 175.0
+    }
+   }
+  },
+  "ontario_E": {
+   "where": "Ontario Avenue, east side: x 133 to 141, y -345 to 32",
+   "all_stretches": {
+    "rows": [
+     {
+      "from": -345.0,
+      "to": -340.0,
+      "peak": 164,
+      "lawn": 107,
+      "middle": 138.06,
+      "width": 1.31,
+      "peak_rb": 24.8
+     },
+     {
+      "from": -340.0,
+      "to": -335.0,
+      "peak": 170,
+      "lawn": 105,
+      "middle": 138.13,
+      "width": 1.25,
+      "peak_rb": 24.8
+     },
+     {
+      "from": -335.0,
+      "to": -330.0,
+      "peak": 164,
+      "lawn": 105,
+      "middle": 138.17,
+      "width": 1.4,
+      "peak_rb": 23.6
+     },
+     {
+      "from": -330.0,
+      "to": -325.0,
+      "peak": 158,
+      "lawn": 117,
+      "middle": 137.85,
+      "width": 0.88,
+      "peak_rb": 18.2
+     },
+     {
+      "from": -325.0,
+      "to": -320.0,
+      "peak": 141,
+      "lawn": 106,
+      "middle": 137.93,
+      "width": 0.85,
+      "peak_rb": 18.2
+     },
+     {
+      "from": -320.0,
+      "to": -315.0,
+      "peak": 123,
+      "lawn": 104,
+      "middle": 138.03,
+      "width": 0.5,
+      "peak_rb": 17.0
+     },
+     {
+      "from": -315.0,
+      "to": -310.0,
+      "peak": 143,
+      "lawn": 97,
+      "middle": 137.82,
+      "width": 0.95,
+      "peak_rb": 16.0
+     },
+     {
+      "from": -310.0,
+      "to": -305.0,
+      "peak": 130,
+      "lawn": 89,
+      "middle": 137.94,
+      "width": 0.59,
+      "peak_rb": 16.0
+     },
+     {
+      "from": -305.0,
+      "to": -300.0,
+      "peak": 140,
+      "lawn": 95,
+      "middle": 138.03,
+      "width": 0.7,
+      "peak_rb": 15.1
+     },
+     {
+      "from": -300.0,
+      "to": -295.0,
+      "peak": 115,
+      "lawn": 78,
+      "middle": 137.9,
+      "width": 0.41,
+      "peak_rb": 10.5
+     },
+     {
+      "from": -295.0,
+      "to": -290.0,
+      "peak": 124,
+      "lawn": 71,
+      "middle": 138.02,
+      "width": 0.77,
+      "peak_rb": 10.4
+     },
+     {
+      "from": -290.0,
+      "to": -285.0,
+      "peak": 172,
+      "lawn": 103,
+      "middle": 137.75,
+      "width": 1.5,
+      "peak_rb": 25.0
+     },
+     {
+      "from": -285.0,
+      "to": -280.0,
+      "peak": 172,
+      "lawn": 103,
+      "middle": 137.7,
+      "width": 1.4,
+      "peak_rb": 24.2
+     },
+     {
+      "from": -280.0,
+      "to": -275.0,
+      "peak": 158,
+      "lawn": 105,
+      "middle": 137.6,
+      "width": 1.08,
+      "peak_rb": 25.0
+     },
+     {
+      "from": -275.0,
+      "to": -270.0,
+      "peak": 154,
+      "lawn": 104,
+      "middle": 137.63,
+      "width": 1.11,
+      "peak_rb": 23.0
+     },
+     {
+      "from": -270.0,
+      "to": -265.0,
+      "peak": 176,
+      "lawn": 159,
+      "middle": 137.46,
+      "width": 1.22,
+      "peak_rb": 16.2
+     },
+     {
+      "from": -265.0,
+      "to": -260.0,
+      "peak": 176,
+      "lawn": 120,
+      "middle": 137.49,
+      "width": 1.62,
+      "peak_rb": 23.3
+     },
+     {
+      "from": -260.0,
+      "to": -255.0,
+      "peak": 173,
+      "lawn": 119,
+      "middle": 137.48,
+      "width": 1.4,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -255.0,
+      "to": -250.0,
+      "peak": 174,
+      "lawn": 114,
+      "middle": 137.42,
+      "width": 1.63,
+      "peak_rb": 24.1
+     },
+     {
+      "from": -250.0,
+      "to": -245.0,
+      "peak": 143,
+      "lawn": 101,
+      "middle": 138.02,
+      "width": 0.91,
+      "peak_rb": 21.7
+     },
+     {
+      "from": -245.0,
+      "to": -240.0,
+      "peak": 126,
+      "lawn": 93,
+      "middle": 137.97,
+      "width": 0.55,
+      "peak_rb": 15.0
+     },
+     {
+      "from": -240.0,
+      "to": -235.0,
+      "peak": 124,
+      "lawn": 92,
+      "middle": 137.66,
+      "width": 0.44,
+      "peak_rb": 13.8
+     },
+     {
+      "from": -230.0,
+      "to": -225.0,
+      "peak": 165,
+      "lawn": 111,
+      "middle": 137.56,
+      "width": 1.26,
+      "peak_rb": 23.0
+     },
+     {
+      "from": -225.0,
+      "to": -220.0,
+      "peak": 151,
+      "lawn": 111,
+      "middle": 137.51,
+      "width": 0.79,
+      "peak_rb": 25.4
+     },
+     {
+      "from": -220.0,
+      "to": -215.0,
+      "peak": 130,
+      "lawn": 102,
+      "middle": 137.54,
+      "width": 0.49,
+      "peak_rb": 21.0
+     },
+     {
+      "from": -215.0,
+      "to": -210.0,
+      "peak": 130,
+      "lawn": 95,
+      "middle": 137.52,
+      "width": 0.59,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -210.0,
+      "to": -205.0,
+      "peak": 118,
+      "lawn": 86,
+      "middle": 137.34,
+      "width": 0.53,
+      "peak_rb": 15.3
+     },
+     {
+      "from": -205.0,
+      "to": -200.0,
+      "peak": 139,
+      "lawn": 97,
+      "middle": 137.4,
+      "width": 0.76,
+      "peak_rb": 19.9
+     },
+     {
+      "from": -200.0,
+      "to": -195.0,
+      "peak": 151,
+      "lawn": 108,
+      "middle": 137.54,
+      "width": 0.71,
+      "peak_rb": 18.8
+     },
+     {
+      "from": -195.0,
+      "to": -190.0,
+      "peak": 154,
+      "lawn": 96,
+      "middle": 137.41,
+      "width": 0.9,
+      "peak_rb": 20.0
+     },
+     {
+      "from": -185.0,
+      "to": -180.0,
+      "peak": 135,
+      "lawn": 95,
+      "middle": 137.57,
+      "width": 0.59,
+      "peak_rb": 17.8
+     },
+     {
+      "from": -180.0,
+      "to": -175.0,
+      "peak": 127,
+      "lawn": 101,
+      "middle": 137.6,
+      "width": 0.34,
+      "peak_rb": 20.0
+     },
+     {
+      "from": -175.0,
+      "to": -170.0,
+      "peak": 117,
+      "lawn": 88,
+      "middle": 137.72,
+      "width": 0.56,
+      "peak_rb": 16.0
+     },
+     {
+      "from": -170.0,
+      "to": -165.0,
+      "peak": 94,
+      "lawn": 71,
+      "middle": 137.23,
+      "width": 0.25,
+      "peak_rb": 12.0
+     },
+     {
+      "from": -165.0,
+      "to": -160.0,
+      "peak": 83,
+      "lawn": 70,
+      "middle": 137.74,
+      "width": 0.1,
+      "peak_rb": 8.0
+     },
+     {
+      "from": -160.0,
+      "to": -155.0,
+      "peak": 112,
+      "lawn": 90,
+      "middle": 136.4,
+      "width": 0.62,
+      "peak_rb": 10.0
+     },
+     {
+      "from": -155.0,
+      "to": -150.0,
+      "peak": 130,
+      "lawn": 109,
+      "middle": 134.25,
+      "width": 0.17,
+      "peak_rb": 12.9
+     },
+     {
+      "from": -150.0,
+      "to": -145.0,
+      "peak": 155,
+      "lawn": 100,
+      "middle": 137.36,
+      "width": 0.97,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -145.0,
+      "to": -140.0,
+      "peak": 164,
+      "lawn": 113,
+      "middle": 137.27,
+      "width": 1.0,
+      "peak_rb": 25.0
+     },
+     {
+      "from": -140.0,
+      "to": -135.0,
+      "peak": 161,
+      "lawn": 107,
+      "middle": 137.18,
+      "width": 1.18,
+      "peak_rb": 25.0
+     },
+     {
+      "from": -135.0,
+      "to": -130.0,
+      "peak": 151,
+      "lawn": 110,
+      "middle": 137.43,
+      "width": 0.95,
+      "peak_rb": 25.0
+     },
+     {
+      "from": -130.0,
+      "to": -125.0,
+      "peak": 174,
+      "lawn": 122,
+      "middle": 137.19,
+      "width": 1.53,
+      "peak_rb": 25.0
+     },
+     {
+      "from": -125.0,
+      "to": -120.0,
+      "peak": 170,
+      "lawn": 120,
+      "middle": 137.18,
+      "width": 1.38,
+      "peak_rb": 24.8
+     },
+     {
+      "from": -120.0,
+      "to": -115.0,
+      "peak": 178,
+      "lawn": 163,
+      "middle": 134.55,
+      "width": 2.53,
+      "peak_rb": 22.8
+     },
+     {
+      "from": -115.0,
+      "to": -110.0,
+      "peak": 177,
+      "lawn": 111,
+      "middle": 137.18,
+      "width": 1.55,
+      "peak_rb": 24.8
+     },
+     {
+      "from": -110.0,
+      "to": -105.0,
+      "peak": 161,
+      "lawn": 117,
+      "middle": 137.04,
+      "width": 1.03,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -105.0,
+      "to": -100.0,
+      "peak": 180,
+      "lawn": 160,
+      "middle": 136.95,
+      "width": 1.21,
+      "peak_rb": 20.0
+     },
+     {
+      "from": -95.0,
+      "to": -90.0,
+      "peak": 150,
+      "lawn": 130,
+      "middle": 137.65,
+      "width": 0.8,
+      "peak_rb": 25.1
+     },
+     {
+      "from": -90.0,
+      "to": -85.0,
+      "peak": 165,
+      "lawn": 131,
+      "middle": 137.02,
+      "width": 1.08,
+      "peak_rb": 22.3
+     },
+     {
+      "from": -85.0,
+      "to": -80.0,
+      "peak": 165,
+      "lawn": 131,
+      "middle": 137.37,
+      "width": 1.56,
+      "peak_rb": 24.7
+     },
+     {
+      "from": -80.0,
+      "to": -75.0,
+      "peak": 151,
+      "lawn": 110,
+      "middle": 137.34,
+      "width": 1.48,
+      "peak_rb": 24.7
+     },
+     {
+      "from": -75.0,
+      "to": -70.0,
+      "peak": 172,
+      "lawn": 104,
+      "middle": 137.19,
+      "width": 1.76,
+      "peak_rb": 21.7
+     },
+     {
+      "from": -70.0,
+      "to": -65.0,
+      "peak": 158,
+      "lawn": 101,
+      "middle": 137.17,
+      "width": 1.45,
+      "peak_rb": 20.2
+     },
+     {
+      "from": -65.0,
+      "to": -60.0,
+      "peak": 140,
+      "lawn": 96,
+      "middle": 137.31,
+      "width": 1.03,
+      "peak_rb": 20.2
+     },
+     {
+      "from": -60.0,
+      "to": -55.0,
+      "peak": 137,
+      "lawn": 87,
+      "middle": 137.28,
+      "width": 1.17,
+      "peak_rb": 20.2
+     },
+     {
+      "from": -55.0,
+      "to": -50.0,
+      "peak": 132,
+      "lawn": 93,
+      "middle": 137.48,
+      "width": 0.83,
+      "peak_rb": 20.5
+     },
+     {
+      "from": -50.0,
+      "to": -45.0,
+      "peak": 123,
+      "lawn": 82,
+      "middle": 136.84,
+      "width": 0.79,
+      "peak_rb": 17.0
+     },
+     {
+      "from": -45.0,
+      "to": -40.0,
+      "peak": 148,
+      "lawn": 128,
+      "middle": 136.27,
+      "width": 0.8,
+      "peak_rb": 24.8
+     },
+     {
+      "from": -40.0,
+      "to": -35.0,
+      "peak": 152,
+      "lawn": 111,
+      "middle": 136.79,
+      "width": 1.01,
+      "peak_rb": 26.1
+     },
+     {
+      "from": -35.0,
+      "to": -30.0,
+      "peak": 175,
+      "lawn": 164,
+      "middle": 134.53,
+      "width": 1.27,
+      "peak_rb": 22.5
+     },
+     {
+      "from": -30.0,
+      "to": -25.0,
+      "peak": 139,
+      "lawn": 115,
+      "middle": 136.73,
+      "width": 0.5,
+      "peak_rb": 24.1
+     },
+     {
+      "from": -25.0,
+      "to": -20.0,
+      "peak": 145,
+      "lawn": 113,
+      "middle": 136.76,
+      "width": 0.61,
+      "peak_rb": 23.1
+     },
+     {
+      "from": -20.0,
+      "to": -15.0,
+      "peak": 130,
+      "lawn": 128,
+      "middle": 133.2,
+      "width": 0.01,
+      "peak_rb": 23.3
+     },
+     {
+      "from": -15.0,
+      "to": -10.0,
+      "peak": 165,
+      "lawn": 145,
+      "middle": 135.47,
+      "width": 1.29,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -10.0,
+      "to": -5.0,
+      "peak": 139,
+      "lawn": 114,
+      "middle": 136.6,
+      "width": 0.52,
+      "peak_rb": 19.8
+     },
+     {
+      "from": -5.0,
+      "to": 0.0,
+      "peak": 141,
+      "lawn": 113,
+      "middle": 136.8,
+      "width": 0.49,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 0.0,
+      "to": 5.0,
+      "peak": 151,
+      "lawn": 109,
+      "middle": 136.55,
+      "width": 0.96,
+      "peak_rb": 23.9
+     },
+     {
+      "from": 5.0,
+      "to": 10.0,
+      "peak": 154,
+      "lawn": 113,
+      "middle": 136.51,
+      "width": 0.98,
+      "peak_rb": 22.3
+     },
+     {
+      "from": 10.0,
+      "to": 15.0,
+      "peak": 141,
+      "lawn": 98,
+      "middle": 136.64,
+      "width": 0.73,
+      "peak_rb": 22.9
+     },
+     {
+      "from": 15.0,
+      "to": 20.0,
+      "peak": 121,
+      "lawn": 103,
+      "middle": 136.87,
+      "width": 0.43,
+      "peak_rb": 15.1
+     },
+     {
+      "from": 20.0,
+      "to": 25.0,
+      "peak": 115,
+      "lawn": 104,
+      "middle": 136.73,
+      "width": 0.15,
+      "peak_rb": 17.0
+     },
+     {
+      "from": 25.0,
+      "to": 30.0,
+      "peak": 115,
+      "lawn": 115,
+      "middle": 140.85,
+      "width": 0.0,
+      "peak_rb": 31.9
+     }
+    ],
+    "fit": {
+     "ends": [
+      [
+       138.04,
+       -345.0
+      ],
+      [
+       136.69,
+       32.0
+      ]
+     ],
+     "rms": 0.18,
+     "stretches": 72,
+     "used": 55,
+     "width_median": 0.96,
+     "width_quartiles": [
+      0.7,
+      1.29
+     ],
+     "concrete_ref": 175.0
+    }
+   },
+   "sunlit_stretches": {
+    "rows": [
+     {
+      "from": -345.0,
+      "to": -340.0,
+      "peak": 164,
+      "lawn": 107,
+      "middle": 138.06,
+      "width": 1.31,
+      "peak_rb": 24.8
+     },
+     {
+      "from": -340.0,
+      "to": -335.0,
+      "peak": 170,
+      "lawn": 105,
+      "middle": 138.13,
+      "width": 1.25,
+      "peak_rb": 24.8
+     },
+     {
+      "from": -335.0,
+      "to": -330.0,
+      "peak": 164,
+      "lawn": 105,
+      "middle": 138.17,
+      "width": 1.4,
+      "peak_rb": 23.6
+     },
+     {
+      "from": -330.0,
+      "to": -325.0,
+      "peak": 158,
+      "lawn": 117,
+      "middle": 137.85,
+      "width": 0.88,
+      "peak_rb": 18.2
+     },
+     {
+      "from": -325.0,
+      "to": -320.0,
+      "peak": 141,
+      "lawn": 106,
+      "middle": 137.93,
+      "width": 0.85,
+      "peak_rb": 18.2
+     },
+     {
+      "from": -320.0,
+      "to": -315.0,
+      "peak": 123,
+      "lawn": 104,
+      "middle": 138.03,
+      "width": 0.5,
+      "peak_rb": 17.0
+     },
+     {
+      "from": -315.0,
+      "to": -310.0,
+      "peak": 143,
+      "lawn": 97,
+      "middle": 137.82,
+      "width": 0.95,
+      "peak_rb": 16.0
+     },
+     {
+      "from": -310.0,
+      "to": -305.0,
+      "peak": 130,
+      "lawn": 89,
+      "middle": 137.94,
+      "width": 0.59,
+      "peak_rb": 16.0
+     },
+     {
+      "from": -305.0,
+      "to": -300.0,
+      "peak": 140,
+      "lawn": 95,
+      "middle": 138.03,
+      "width": 0.7,
+      "peak_rb": 15.1
+     },
+     {
+      "from": -300.0,
+      "to": -295.0,
+      "peak": 115,
+      "lawn": 78,
+      "middle": 137.9,
+      "width": 0.41,
+      "peak_rb": 10.5
+     },
+     {
+      "from": -295.0,
+      "to": -290.0,
+      "peak": 124,
+      "lawn": 71,
+      "middle": 138.02,
+      "width": 0.77,
+      "peak_rb": 10.4
+     },
+     {
+      "from": -290.0,
+      "to": -285.0,
+      "peak": 172,
+      "lawn": 103,
+      "middle": 137.75,
+      "width": 1.5,
+      "peak_rb": 25.0
+     },
+     {
+      "from": -285.0,
+      "to": -280.0,
+      "peak": 172,
+      "lawn": 103,
+      "middle": 137.7,
+      "width": 1.4,
+      "peak_rb": 24.2
+     },
+     {
+      "from": -280.0,
+      "to": -275.0,
+      "peak": 158,
+      "lawn": 105,
+      "middle": 137.6,
+      "width": 1.08,
+      "peak_rb": 25.0
+     },
+     {
+      "from": -275.0,
+      "to": -270.0,
+      "peak": 154,
+      "lawn": 104,
+      "middle": 137.63,
+      "width": 1.11,
+      "peak_rb": 23.0
+     },
+     {
+      "from": -270.0,
+      "to": -265.0,
+      "peak": 176,
+      "lawn": 159,
+      "middle": 137.46,
+      "width": 1.22,
+      "peak_rb": 16.2
+     },
+     {
+      "from": -265.0,
+      "to": -260.0,
+      "peak": 176,
+      "lawn": 120,
+      "middle": 137.49,
+      "width": 1.62,
+      "peak_rb": 23.3
+     },
+     {
+      "from": -260.0,
+      "to": -255.0,
+      "peak": 173,
+      "lawn": 119,
+      "middle": 137.48,
+      "width": 1.4,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -255.0,
+      "to": -250.0,
+      "peak": 174,
+      "lawn": 114,
+      "middle": 137.42,
+      "width": 1.63,
+      "peak_rb": 24.1
+     },
+     {
+      "from": -250.0,
+      "to": -245.0,
+      "peak": 143,
+      "lawn": 101,
+      "middle": 138.02,
+      "width": 0.91,
+      "peak_rb": 21.7
+     },
+     {
+      "from": -245.0,
+      "to": -240.0,
+      "peak": 126,
+      "lawn": 93,
+      "middle": 137.97,
+      "width": 0.55,
+      "peak_rb": 15.0
+     },
+     {
+      "from": -240.0,
+      "to": -235.0,
+      "peak": 124,
+      "lawn": 92,
+      "middle": 137.66,
+      "width": 0.44,
+      "peak_rb": 13.8
+     },
+     {
+      "from": -230.0,
+      "to": -225.0,
+      "peak": 165,
+      "lawn": 111,
+      "middle": 137.56,
+      "width": 1.26,
+      "peak_rb": 23.0
+     },
+     {
+      "from": -225.0,
+      "to": -220.0,
+      "peak": 151,
+      "lawn": 111,
+      "middle": 137.51,
+      "width": 0.79,
+      "peak_rb": 25.4
+     },
+     {
+      "from": -220.0,
+      "to": -215.0,
+      "peak": 130,
+      "lawn": 102,
+      "middle": 137.54,
+      "width": 0.49,
+      "peak_rb": 21.0
+     },
+     {
+      "from": -215.0,
+      "to": -210.0,
+      "peak": 130,
+      "lawn": 95,
+      "middle": 137.52,
+      "width": 0.59,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -210.0,
+      "to": -205.0,
+      "peak": 118,
+      "lawn": 86,
+      "middle": 137.34,
+      "width": 0.53,
+      "peak_rb": 15.3
+     },
+     {
+      "from": -205.0,
+      "to": -200.0,
+      "peak": 139,
+      "lawn": 97,
+      "middle": 137.4,
+      "width": 0.76,
+      "peak_rb": 19.9
+     },
+     {
+      "from": -200.0,
+      "to": -195.0,
+      "peak": 151,
+      "lawn": 108,
+      "middle": 137.54,
+      "width": 0.71,
+      "peak_rb": 18.8
+     },
+     {
+      "from": -195.0,
+      "to": -190.0,
+      "peak": 154,
+      "lawn": 96,
+      "middle": 137.41,
+      "width": 0.9,
+      "peak_rb": 20.0
+     },
+     {
+      "from": -185.0,
+      "to": -180.0,
+      "peak": 135,
+      "lawn": 95,
+      "middle": 137.57,
+      "width": 0.59,
+      "peak_rb": 17.8
+     },
+     {
+      "from": -180.0,
+      "to": -175.0,
+      "peak": 127,
+      "lawn": 101,
+      "middle": 137.6,
+      "width": 0.34,
+      "peak_rb": 20.0
+     },
+     {
+      "from": -175.0,
+      "to": -170.0,
+      "peak": 117,
+      "lawn": 88,
+      "middle": 137.72,
+      "width": 0.56,
+      "peak_rb": 16.0
+     },
+     {
+      "from": -170.0,
+      "to": -165.0,
+      "peak": 94,
+      "lawn": 71,
+      "middle": 137.23,
+      "width": 0.25,
+      "peak_rb": 12.0
+     },
+     {
+      "from": -165.0,
+      "to": -160.0,
+      "peak": 83,
+      "lawn": 70,
+      "middle": 137.74,
+      "width": 0.1,
+      "peak_rb": 8.0
+     },
+     {
+      "from": -160.0,
+      "to": -155.0,
+      "peak": 112,
+      "lawn": 90,
+      "middle": 136.4,
+      "width": 0.62,
+      "peak_rb": 10.0
+     },
+     {
+      "from": -155.0,
+      "to": -150.0,
+      "peak": 130,
+      "lawn": 109,
+      "middle": 134.25,
+      "width": 0.17,
+      "peak_rb": 12.9
+     },
+     {
+      "from": -150.0,
+      "to": -145.0,
+      "peak": 155,
+      "lawn": 100,
+      "middle": 137.36,
+      "width": 0.97,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -145.0,
+      "to": -140.0,
+      "peak": 164,
+      "lawn": 113,
+      "middle": 137.27,
+      "width": 1.0,
+      "peak_rb": 25.0
+     },
+     {
+      "from": -140.0,
+      "to": -135.0,
+      "peak": 161,
+      "lawn": 107,
+      "middle": 137.18,
+      "width": 1.18,
+      "peak_rb": 25.0
+     },
+     {
+      "from": -135.0,
+      "to": -130.0,
+      "peak": 151,
+      "lawn": 110,
+      "middle": 137.43,
+      "width": 0.95,
+      "peak_rb": 25.0
+     },
+     {
+      "from": -130.0,
+      "to": -125.0,
+      "peak": 174,
+      "lawn": 122,
+      "middle": 137.19,
+      "width": 1.53,
+      "peak_rb": 25.0
+     },
+     {
+      "from": -125.0,
+      "to": -120.0,
+      "peak": 170,
+      "lawn": 120,
+      "middle": 137.18,
+      "width": 1.38,
+      "peak_rb": 24.8
+     },
+     {
+      "from": -120.0,
+      "to": -115.0,
+      "peak": 178,
+      "lawn": 163,
+      "middle": 134.55,
+      "width": 2.53,
+      "peak_rb": 22.8
+     },
+     {
+      "from": -115.0,
+      "to": -110.0,
+      "peak": 177,
+      "lawn": 111,
+      "middle": 137.18,
+      "width": 1.55,
+      "peak_rb": 24.8
+     },
+     {
+      "from": -110.0,
+      "to": -105.0,
+      "peak": 161,
+      "lawn": 117,
+      "middle": 137.04,
+      "width": 1.03,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -105.0,
+      "to": -100.0,
+      "peak": 180,
+      "lawn": 160,
+      "middle": 136.95,
+      "width": 1.21,
+      "peak_rb": 20.0
+     },
+     {
+      "from": -95.0,
+      "to": -90.0,
+      "peak": 150,
+      "lawn": 130,
+      "middle": 137.65,
+      "width": 0.8,
+      "peak_rb": 25.1
+     },
+     {
+      "from": -90.0,
+      "to": -85.0,
+      "peak": 165,
+      "lawn": 131,
+      "middle": 137.02,
+      "width": 1.08,
+      "peak_rb": 22.3
+     },
+     {
+      "from": -85.0,
+      "to": -80.0,
+      "peak": 165,
+      "lawn": 131,
+      "middle": 137.37,
+      "width": 1.56,
+      "peak_rb": 24.7
+     },
+     {
+      "from": -80.0,
+      "to": -75.0,
+      "peak": 151,
+      "lawn": 110,
+      "middle": 137.34,
+      "width": 1.48,
+      "peak_rb": 24.7
+     },
+     {
+      "from": -75.0,
+      "to": -70.0,
+      "peak": 172,
+      "lawn": 104,
+      "middle": 137.19,
+      "width": 1.76,
+      "peak_rb": 21.7
+     },
+     {
+      "from": -70.0,
+      "to": -65.0,
+      "peak": 158,
+      "lawn": 101,
+      "middle": 137.17,
+      "width": 1.45,
+      "peak_rb": 20.2
+     },
+     {
+      "from": -65.0,
+      "to": -60.0,
+      "peak": 140,
+      "lawn": 96,
+      "middle": 137.31,
+      "width": 1.03,
+      "peak_rb": 20.2
+     },
+     {
+      "from": -60.0,
+      "to": -55.0,
+      "peak": 137,
+      "lawn": 87,
+      "middle": 137.28,
+      "width": 1.17,
+      "peak_rb": 20.2
+     },
+     {
+      "from": -55.0,
+      "to": -50.0,
+      "peak": 132,
+      "lawn": 93,
+      "middle": 137.48,
+      "width": 0.83,
+      "peak_rb": 20.5
+     },
+     {
+      "from": -50.0,
+      "to": -45.0,
+      "peak": 123,
+      "lawn": 82,
+      "middle": 136.84,
+      "width": 0.79,
+      "peak_rb": 17.0
+     },
+     {
+      "from": -45.0,
+      "to": -40.0,
+      "peak": 148,
+      "lawn": 128,
+      "middle": 136.27,
+      "width": 0.8,
+      "peak_rb": 24.8
+     },
+     {
+      "from": -40.0,
+      "to": -35.0,
+      "peak": 152,
+      "lawn": 111,
+      "middle": 136.79,
+      "width": 1.01,
+      "peak_rb": 26.1
+     },
+     {
+      "from": -35.0,
+      "to": -30.0,
+      "peak": 175,
+      "lawn": 164,
+      "middle": 134.53,
+      "width": 1.27,
+      "peak_rb": 22.5
+     },
+     {
+      "from": -30.0,
+      "to": -25.0,
+      "peak": 139,
+      "lawn": 115,
+      "middle": 136.73,
+      "width": 0.5,
+      "peak_rb": 24.1
+     },
+     {
+      "from": -25.0,
+      "to": -20.0,
+      "peak": 145,
+      "lawn": 113,
+      "middle": 136.76,
+      "width": 0.61,
+      "peak_rb": 23.1
+     },
+     {
+      "from": -20.0,
+      "to": -15.0,
+      "peak": 130,
+      "lawn": 128,
+      "middle": 133.2,
+      "width": 0.01,
+      "peak_rb": 23.3
+     },
+     {
+      "from": -15.0,
+      "to": -10.0,
+      "peak": 165,
+      "lawn": 145,
+      "middle": 135.47,
+      "width": 1.29,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -10.0,
+      "to": -5.0,
+      "peak": 139,
+      "lawn": 114,
+      "middle": 136.6,
+      "width": 0.52,
+      "peak_rb": 19.8
+     },
+     {
+      "from": -5.0,
+      "to": 0.0,
+      "peak": 141,
+      "lawn": 113,
+      "middle": 136.8,
+      "width": 0.49,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 0.0,
+      "to": 5.0,
+      "peak": 151,
+      "lawn": 109,
+      "middle": 136.55,
+      "width": 0.96,
+      "peak_rb": 23.9
+     },
+     {
+      "from": 5.0,
+      "to": 10.0,
+      "peak": 154,
+      "lawn": 113,
+      "middle": 136.51,
+      "width": 0.98,
+      "peak_rb": 22.3
+     },
+     {
+      "from": 10.0,
+      "to": 15.0,
+      "peak": 141,
+      "lawn": 98,
+      "middle": 136.64,
+      "width": 0.73,
+      "peak_rb": 22.9
+     },
+     {
+      "from": 15.0,
+      "to": 20.0,
+      "peak": 121,
+      "lawn": 103,
+      "middle": 136.87,
+      "width": 0.43,
+      "peak_rb": 15.1
+     },
+     {
+      "from": 20.0,
+      "to": 25.0,
+      "peak": 115,
+      "lawn": 104,
+      "middle": 136.73,
+      "width": 0.15,
+      "peak_rb": 17.0
+     },
+     {
+      "from": 25.0,
+      "to": 30.0,
+      "peak": 115,
+      "lawn": 115,
+      "middle": 140.85,
+      "width": 0.0,
+      "peak_rb": 31.9
+     }
+    ],
+    "fit": {
+     "ends": [
+      [
+       137.97,
+       -345.0
+      ],
+      [
+       136.74,
+       32.0
+      ]
+     ],
+     "rms": 0.14,
+     "stretches": 72,
+     "used": 24,
+     "width_median": 1.29,
+     "width_quartiles": [
+      1.06,
+      1.46
+     ],
+     "concrete_ref": 175.0
+    }
+   }
+  },
+  "woodmar_W": {
+   "where": "Woodmar Avenue, west side: x -184.5 to -177.5, y -270 to 440",
+   "all_stretches": {
+    "rows": [
+     {
+      "from": -270.0,
+      "to": -265.0,
+      "peak": 142,
+      "lawn": 134,
+      "middle": -181.2,
+      "width": 0.18,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -265.0,
+      "to": -260.0,
+      "peak": 115,
+      "lawn": 114,
+      "middle": -177.92,
+      "width": 0.01,
+      "peak_rb": 29.9
+     },
+     {
+      "from": -260.0,
+      "to": -255.0,
+      "peak": 116,
+      "lawn": 114,
+      "middle": -178.56,
+      "width": 0.05,
+      "peak_rb": 29.0
+     },
+     {
+      "from": -255.0,
+      "to": -250.0,
+      "peak": 141,
+      "lawn": 111,
+      "middle": -179.36,
+      "width": 0.95,
+      "peak_rb": 25.0
+     },
+     {
+      "from": -245.0,
+      "to": -240.0,
+      "peak": 101,
+      "lawn": 93,
+      "middle": -183.17,
+      "width": 0.19,
+      "peak_rb": 19.3
+     },
+     {
+      "from": -240.0,
+      "to": -235.0,
+      "peak": 159,
+      "lawn": 156,
+      "middle": -178.59,
+      "width": 0.2,
+      "peak_rb": 22.1
+     },
+     {
+      "from": -235.0,
+      "to": -230.0,
+      "peak": 114,
+      "lawn": 93,
+      "middle": -180.19,
+      "width": 0.53,
+      "peak_rb": 24.9
+     },
+     {
+      "from": -230.0,
+      "to": -225.0,
+      "peak": 170,
+      "lawn": 84,
+      "middle": -180.1,
+      "width": 1.47,
+      "peak_rb": 23.7
+     },
+     {
+      "from": -225.0,
+      "to": -220.0,
+      "peak": 153,
+      "lawn": 83,
+      "middle": -180.31,
+      "width": 1.0,
+      "peak_rb": 15.6
+     },
+     {
+      "from": -215.0,
+      "to": -210.0,
+      "peak": 109,
+      "lawn": 97,
+      "middle": -180.21,
+      "width": 0.17,
+      "peak_rb": 22.6
+     },
+     {
+      "from": -210.0,
+      "to": -205.0,
+      "peak": 102,
+      "lawn": 97,
+      "middle": -178.87,
+      "width": 0.08,
+      "peak_rb": 24.2
+     },
+     {
+      "from": -205.0,
+      "to": -200.0,
+      "peak": 157,
+      "lawn": 156,
+      "middle": -177.99,
+      "width": 0.06,
+      "peak_rb": 20.6
+     },
+     {
+      "from": -200.0,
+      "to": -195.0,
+      "peak": 116,
+      "lawn": 106,
+      "middle": -181.86,
+      "width": 0.23,
+      "peak_rb": 22.6
+     },
+     {
+      "from": -190.0,
+      "to": -185.0,
+      "peak": 184,
+      "lawn": 182,
+      "middle": -177.93,
+      "width": 0.85,
+      "peak_rb": 21.7
+     },
+     {
+      "from": -185.0,
+      "to": -180.0,
+      "peak": 173,
+      "lawn": 110,
+      "middle": -179.8,
+      "width": 1.75,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -180.0,
+      "to": -175.0,
+      "peak": 163,
+      "lawn": 107,
+      "middle": -182.07,
+      "width": 1.17,
+      "peak_rb": 22.1
+     },
+     {
+      "from": -175.0,
+      "to": -170.0,
+      "peak": 147,
+      "lawn": 104,
+      "middle": -181.76,
+      "width": 0.55,
+      "peak_rb": 20.4
+     },
+     {
+      "from": -170.0,
+      "to": -165.0,
+      "peak": 147,
+      "lawn": 102,
+      "middle": -181.57,
+      "width": 0.48,
+      "peak_rb": 16.2
+     },
+     {
+      "from": -165.0,
+      "to": -160.0,
+      "peak": 104,
+      "lawn": 92,
+      "middle": -181.43,
+      "width": 0.14,
+      "peak_rb": 15.8
+     },
+     {
+      "from": -160.0,
+      "to": -155.0,
+      "peak": 96,
+      "lawn": 93,
+      "middle": -183.85,
+      "width": 0.02,
+      "peak_rb": 19.1
+     },
+     {
+      "from": -155.0,
+      "to": -150.0,
+      "peak": 186,
+      "lawn": 179,
+      "middle": -183.64,
+      "width": 5.21,
+      "peak_rb": 16.9
+     },
+     {
+      "from": -145.0,
+      "to": -140.0,
+      "peak": 109,
+      "lawn": 108,
+      "middle": -177.76,
+      "width": 0.0,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -140.0,
+      "to": -135.0,
+      "peak": 107,
+      "lawn": 106,
+      "middle": -184.3,
+      "width": 0.0,
+      "peak_rb": 12.4
+     },
+     {
+      "from": -130.0,
+      "to": -125.0,
+      "peak": 96,
+      "lawn": 95,
+      "middle": -177.71,
+      "width": 0.0,
+      "peak_rb": 21.4
+     },
+     {
+      "from": -125.0,
+      "to": -120.0,
+      "peak": 184,
+      "lawn": 174,
+      "middle": -180.38,
+      "width": 15.88,
+      "peak_rb": 17.2
+     },
+     {
+      "from": -120.0,
+      "to": -115.0,
+      "peak": 157,
+      "lawn": 141,
+      "middle": -183.17,
+      "width": 0.2,
+      "peak_rb": 15.0
+     },
+     {
+      "from": -115.0,
+      "to": -110.0,
+      "peak": 195,
+      "lawn": 110,
+      "middle": -180.66,
+      "width": 0.97,
+      "peak_rb": 12.2
+     },
+     {
+      "from": -110.0,
+      "to": -105.0,
+      "peak": 120,
+      "lawn": 112,
+      "middle": -179.2,
+      "width": 0.17,
+      "peak_rb": 26.7
+     },
+     {
+      "from": -100.0,
+      "to": -95.0,
+      "peak": 128,
+      "lawn": 125,
+      "middle": -178.38,
+      "width": 0.05,
+      "peak_rb": 37.0
+     },
+     {
+      "from": -95.0,
+      "to": -90.0,
+      "peak": 130,
+      "lawn": 129,
+      "middle": -177.67,
+      "width": 0.0,
+      "peak_rb": 27.6
+     },
+     {
+      "from": -90.0,
+      "to": -85.0,
+      "peak": 129,
+      "lawn": 122,
+      "middle": -181.22,
+      "width": 0.06,
+      "peak_rb": 26.1
+     },
+     {
+      "from": -85.0,
+      "to": -80.0,
+      "peak": 118,
+      "lawn": 109,
+      "middle": -181.98,
+      "width": 0.19,
+      "peak_rb": 23.2
+     },
+     {
+      "from": -80.0,
+      "to": -75.0,
+      "peak": 110,
+      "lawn": 107,
+      "middle": -178.65,
+      "width": 0.02,
+      "peak_rb": 23.9
+     },
+     {
+      "from": -75.0,
+      "to": -70.0,
+      "peak": 121,
+      "lawn": 115,
+      "middle": -178.4,
+      "width": 0.1,
+      "peak_rb": 20.2
+     },
+     {
+      "from": -70.0,
+      "to": -65.0,
+      "peak": 122,
+      "lawn": 104,
+      "middle": -178.77,
+      "width": 0.41,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -65.0,
+      "to": -60.0,
+      "peak": 120,
+      "lawn": 99,
+      "middle": -180.56,
+      "width": 0.3,
+      "peak_rb": 18.5
+     },
+     {
+      "from": -60.0,
+      "to": -55.0,
+      "peak": 152,
+      "lawn": 145,
+      "middle": -183.84,
+      "width": 0.12,
+      "peak_rb": 12.4
+     },
+     {
+      "from": -55.0,
+      "to": -50.0,
+      "peak": 166,
+      "lawn": 72,
+      "middle": -179.63,
+      "width": 1.58,
+      "peak_rb": 14.0
+     },
+     {
+      "from": -50.0,
+      "to": -45.0,
+      "peak": 137,
+      "lawn": 136,
+      "middle": -184.16,
+      "width": 0.01,
+      "peak_rb": 8.8
+     },
+     {
+      "from": -45.0,
+      "to": -40.0,
+      "peak": 122,
+      "lawn": 111,
+      "middle": -180.31,
+      "width": 0.36,
+      "peak_rb": 23.8
+     },
+     {
+      "from": -35.0,
+      "to": -30.0,
+      "peak": 156,
+      "lawn": 150,
+      "middle": -181.61,
+      "width": 0.15,
+      "peak_rb": 19.5
+     },
+     {
+      "from": -30.0,
+      "to": -25.0,
+      "peak": 142,
+      "lawn": 127,
+      "middle": -180.52,
+      "width": 0.45,
+      "peak_rb": 27.0
+     },
+     {
+      "from": -25.0,
+      "to": -20.0,
+      "peak": 124,
+      "lawn": 98,
+      "middle": -180.51,
+      "width": 0.74,
+      "peak_rb": 23.0
+     },
+     {
+      "from": -20.0,
+      "to": -15.0,
+      "peak": 106,
+      "lawn": 99,
+      "middle": -179.37,
+      "width": 0.13,
+      "peak_rb": 17.5
+     },
+     {
+      "from": -15.0,
+      "to": -10.0,
+      "peak": 118,
+      "lawn": 118,
+      "middle": -177.66,
+      "width": 0.0,
+      "peak_rb": 16.0
+     },
+     {
+      "from": -10.0,
+      "to": -5.0,
+      "peak": 108,
+      "lawn": 103,
+      "middle": -177.79,
+      "width": 0.02,
+      "peak_rb": 14.0
+     },
+     {
+      "from": -5.0,
+      "to": 0.0,
+      "peak": 102,
+      "lawn": 84,
+      "middle": -178.85,
+      "width": 0.25,
+      "peak_rb": 14.9
+     },
+     {
+      "from": 0.0,
+      "to": 5.0,
+      "peak": 94,
+      "lawn": 77,
+      "middle": -182.59,
+      "width": 0.21,
+      "peak_rb": 13.0
+     },
+     {
+      "from": 5.0,
+      "to": 10.0,
+      "peak": 111,
+      "lawn": 79,
+      "middle": -179.77,
+      "width": 0.44,
+      "peak_rb": 12.8
+     },
+     {
+      "from": 10.0,
+      "to": 15.0,
+      "peak": 105,
+      "lawn": 92,
+      "middle": -180.24,
+      "width": 0.19,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 15.0,
+      "to": 20.0,
+      "peak": 132,
+      "lawn": 98,
+      "middle": -180.31,
+      "width": 0.7,
+      "peak_rb": 18.2
+     },
+     {
+      "from": 20.0,
+      "to": 25.0,
+      "peak": 124,
+      "lawn": 88,
+      "middle": -180.51,
+      "width": 0.67,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 25.0,
+      "to": 30.0,
+      "peak": 127,
+      "lawn": 104,
+      "middle": -180.79,
+      "width": 0.53,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 30.0,
+      "to": 35.0,
+      "peak": 133,
+      "lawn": 84,
+      "middle": -180.53,
+      "width": 0.92,
+      "peak_rb": 17.3
+     },
+     {
+      "from": 35.0,
+      "to": 40.0,
+      "peak": 138,
+      "lawn": 81,
+      "middle": -180.54,
+      "width": 1.01,
+      "peak_rb": 17.8
+     },
+     {
+      "from": 40.0,
+      "to": 45.0,
+      "peak": 187,
+      "lawn": 142,
+      "middle": -183.06,
+      "width": 1.51,
+      "peak_rb": 12.1
+     },
+     {
+      "from": 45.0,
+      "to": 50.0,
+      "peak": 174,
+      "lawn": 145,
+      "middle": -180.36,
+      "width": 1.27,
+      "peak_rb": 9.8
+     },
+     {
+      "from": 50.0,
+      "to": 55.0,
+      "peak": 151,
+      "lawn": 125,
+      "middle": -181.18,
+      "width": 1.44,
+      "peak_rb": 17.1
+     },
+     {
+      "from": 55.0,
+      "to": 60.0,
+      "peak": 143,
+      "lawn": 115,
+      "middle": -181.2,
+      "width": 0.83,
+      "peak_rb": 22.4
+     },
+     {
+      "from": 60.0,
+      "to": 65.0,
+      "peak": 111,
+      "lawn": 101,
+      "middle": -180.06,
+      "width": 0.26,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 65.0,
+      "to": 70.0,
+      "peak": 109,
+      "lawn": 93,
+      "middle": -181.18,
+      "width": 0.45,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 70.0,
+      "to": 75.0,
+      "peak": 107,
+      "lawn": 86,
+      "middle": -180.91,
+      "width": 0.5,
+      "peak_rb": 13.2
+     },
+     {
+      "from": 75.0,
+      "to": 80.0,
+      "peak": 95,
+      "lawn": 81,
+      "middle": -180.89,
+      "width": 0.18,
+      "peak_rb": 11.0
+     },
+     {
+      "from": 80.0,
+      "to": 85.0,
+      "peak": 104,
+      "lawn": 89,
+      "middle": -178.82,
+      "width": 0.2,
+      "peak_rb": 11.0
+     },
+     {
+      "from": 85.0,
+      "to": 90.0,
+      "peak": 102,
+      "lawn": 99,
+      "middle": -184.28,
+      "width": 0.01,
+      "peak_rb": 17.0
+     },
+     {
+      "from": 90.0,
+      "to": 95.0,
+      "peak": 121,
+      "lawn": 96,
+      "middle": -180.47,
+      "width": 0.28,
+      "peak_rb": 13.0
+     },
+     {
+      "from": 100.0,
+      "to": 105.0,
+      "peak": 121,
+      "lawn": 90,
+      "middle": -180.64,
+      "width": 0.44,
+      "peak_rb": 13.0
+     },
+     {
+      "from": 105.0,
+      "to": 110.0,
+      "peak": 109,
+      "lawn": 94,
+      "middle": -180.87,
+      "width": 0.19,
+      "peak_rb": 12.1
+     },
+     {
+      "from": 110.0,
+      "to": 115.0,
+      "peak": 127,
+      "lawn": 92,
+      "middle": -180.61,
+      "width": 0.5,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 115.0,
+      "to": 120.0,
+      "peak": 120,
+      "lawn": 96,
+      "middle": -180.53,
+      "width": 0.3,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 120.0,
+      "to": 125.0,
+      "peak": 103,
+      "lawn": 97,
+      "middle": -180.61,
+      "width": 0.07,
+      "peak_rb": 17.5
+     },
+     {
+      "from": 125.0,
+      "to": 130.0,
+      "peak": 97,
+      "lawn": 88,
+      "middle": -180.59,
+      "width": 0.11,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 130.0,
+      "to": 135.0,
+      "peak": 94,
+      "lawn": 80,
+      "middle": -179.91,
+      "width": 0.27,
+      "peak_rb": 11.0
+     },
+     {
+      "from": 135.0,
+      "to": 140.0,
+      "peak": 93,
+      "lawn": 79,
+      "middle": -180.64,
+      "width": 0.09,
+      "peak_rb": 5.8
+     },
+     {
+      "from": 140.0,
+      "to": 145.0,
+      "peak": 127,
+      "lawn": 89,
+      "middle": -180.98,
+      "width": 0.51,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 145.0,
+      "to": 150.0,
+      "peak": 126,
+      "lawn": 90,
+      "middle": -180.73,
+      "width": 0.86,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 150.0,
+      "to": 155.0,
+      "peak": 148,
+      "lawn": 108,
+      "middle": -180.76,
+      "width": 0.77,
+      "peak_rb": 18.8
+     },
+     {
+      "from": 155.0,
+      "to": 160.0,
+      "peak": 140,
+      "lawn": 113,
+      "middle": -180.73,
+      "width": 0.51,
+      "peak_rb": 19.0
+     },
+     {
+      "from": 160.0,
+      "to": 165.0,
+      "peak": 149,
+      "lawn": 115,
+      "middle": -180.83,
+      "width": 0.78,
+      "peak_rb": 18.3
+     },
+     {
+      "from": 165.0,
+      "to": 170.0,
+      "peak": 119,
+      "lawn": 106,
+      "middle": -180.77,
+      "width": 0.24,
+      "peak_rb": 16.2
+     },
+     {
+      "from": 170.0,
+      "to": 175.0,
+      "peak": 126,
+      "lawn": 99,
+      "middle": -180.47,
+      "width": 0.65,
+      "peak_rb": 17.8
+     },
+     {
+      "from": 175.0,
+      "to": 180.0,
+      "peak": 113,
+      "lawn": 100,
+      "middle": -180.89,
+      "width": 0.24,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 180.0,
+      "to": 185.0,
+      "peak": 118,
+      "lawn": 93,
+      "middle": -180.94,
+      "width": 0.63,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 185.0,
+      "to": 190.0,
+      "peak": 113,
+      "lawn": 92,
+      "middle": -180.74,
+      "width": 0.48,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 195.0,
+      "to": 200.0,
+      "peak": 117,
+      "lawn": 96,
+      "middle": -180.28,
+      "width": 0.48,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 200.0,
+      "to": 205.0,
+      "peak": 147,
+      "lawn": 104,
+      "middle": -180.26,
+      "width": 1.03,
+      "peak_rb": 16.1
+     },
+     {
+      "from": 210.0,
+      "to": 215.0,
+      "peak": 166,
+      "lawn": 112,
+      "middle": -180.8,
+      "width": 1.25,
+      "peak_rb": 20.2
+     },
+     {
+      "from": 215.0,
+      "to": 220.0,
+      "peak": 161,
+      "lawn": 109,
+      "middle": -180.82,
+      "width": 1.23,
+      "peak_rb": 19.0
+     },
+     {
+      "from": 220.0,
+      "to": 225.0,
+      "peak": 145,
+      "lawn": 100,
+      "middle": -180.91,
+      "width": 0.98,
+      "peak_rb": 19.5
+     },
+     {
+      "from": 225.0,
+      "to": 230.0,
+      "peak": 137,
+      "lawn": 89,
+      "middle": -180.78,
+      "width": 0.98,
+      "peak_rb": 16.8
+     },
+     {
+      "from": 230.0,
+      "to": 235.0,
+      "peak": 126,
+      "lawn": 89,
+      "middle": -180.96,
+      "width": 0.75,
+      "peak_rb": 16.8
+     },
+     {
+      "from": 235.0,
+      "to": 240.0,
+      "peak": 127,
+      "lawn": 87,
+      "middle": -181.31,
+      "width": 0.81,
+      "peak_rb": 16.1
+     },
+     {
+      "from": 240.0,
+      "to": 245.0,
+      "peak": 163,
+      "lawn": 103,
+      "middle": -180.75,
+      "width": 1.5,
+      "peak_rb": 15.9
+     },
+     {
+      "from": 245.0,
+      "to": 250.0,
+      "peak": 167,
+      "lawn": 106,
+      "middle": -180.89,
+      "width": 1.37,
+      "peak_rb": 20.1
+     },
+     {
+      "from": 250.0,
+      "to": 255.0,
+      "peak": 164,
+      "lawn": 120,
+      "middle": -180.8,
+      "width": 0.94,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 255.0,
+      "to": 260.0,
+      "peak": 152,
+      "lawn": 115,
+      "middle": -180.9,
+      "width": 0.84,
+      "peak_rb": 21.2
+     },
+     {
+      "from": 260.0,
+      "to": 265.0,
+      "peak": 145,
+      "lawn": 108,
+      "middle": -181.22,
+      "width": 0.69,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 265.0,
+      "to": 270.0,
+      "peak": 125,
+      "lawn": 106,
+      "middle": -181.06,
+      "width": 0.27,
+      "peak_rb": 18.2
+     },
+     {
+      "from": 270.0,
+      "to": 275.0,
+      "peak": 126,
+      "lawn": 99,
+      "middle": -180.61,
+      "width": 0.57,
+      "peak_rb": 16.6
+     },
+     {
+      "from": 275.0,
+      "to": 280.0,
+      "peak": 150,
+      "lawn": 144,
+      "middle": -178.35,
+      "width": 0.18,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 280.0,
+      "to": 285.0,
+      "peak": 128,
+      "lawn": 99,
+      "middle": -180.81,
+      "width": 0.48,
+      "peak_rb": 16.8
+     },
+     {
+      "from": 285.0,
+      "to": 290.0,
+      "peak": 132,
+      "lawn": 98,
+      "middle": -180.79,
+      "width": 0.5,
+      "peak_rb": 16.8
+     },
+     {
+      "from": 300.0,
+      "to": 305.0,
+      "peak": 120,
+      "lawn": 85,
+      "middle": -180.3,
+      "width": 0.69,
+      "peak_rb": 16.9
+     },
+     {
+      "from": 305.0,
+      "to": 310.0,
+      "peak": 109,
+      "lawn": 88,
+      "middle": -180.65,
+      "width": 0.24,
+      "peak_rb": 17.0
+     },
+     {
+      "from": 310.0,
+      "to": 315.0,
+      "peak": 150,
+      "lawn": 130,
+      "middle": -180.88,
+      "width": 0.45,
+      "peak_rb": 18.4
+     },
+     {
+      "from": 315.0,
+      "to": 320.0,
+      "peak": 150,
+      "lawn": 109,
+      "middle": -180.85,
+      "width": 0.88,
+      "peak_rb": 23.9
+     },
+     {
+      "from": 320.0,
+      "to": 325.0,
+      "peak": 157,
+      "lawn": 110,
+      "middle": -181.0,
+      "width": 0.76,
+      "peak_rb": 23.9
+     },
+     {
+      "from": 325.0,
+      "to": 330.0,
+      "peak": 153,
+      "lawn": 117,
+      "middle": -180.98,
+      "width": 0.67,
+      "peak_rb": 24.8
+     },
+     {
+      "from": 330.0,
+      "to": 335.0,
+      "peak": 165,
+      "lawn": 117,
+      "middle": -181.12,
+      "width": 1.02,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 335.0,
+      "to": 340.0,
+      "peak": 158,
+      "lawn": 116,
+      "middle": -180.98,
+      "width": 0.86,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 340.0,
+      "to": 345.0,
+      "peak": 147,
+      "lawn": 121,
+      "middle": -181.18,
+      "width": 0.57,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 345.0,
+      "to": 350.0,
+      "peak": 134,
+      "lawn": 96,
+      "middle": -181.14,
+      "width": 0.81,
+      "peak_rb": 19.6
+     },
+     {
+      "from": 350.0,
+      "to": 355.0,
+      "peak": 137,
+      "lawn": 129,
+      "middle": -183.61,
+      "width": 0.15,
+      "peak_rb": 17.4
+     },
+     {
+      "from": 355.0,
+      "to": 360.0,
+      "peak": 122,
+      "lawn": 82,
+      "middle": -180.67,
+      "width": 0.46,
+      "peak_rb": 11.9
+     },
+     {
+      "from": 365.0,
+      "to": 370.0,
+      "peak": 131,
+      "lawn": 115,
+      "middle": -181.21,
+      "width": 0.34,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 370.0,
+      "to": 375.0,
+      "peak": 133,
+      "lawn": 107,
+      "middle": -180.96,
+      "width": 0.53,
+      "peak_rb": 22.3
+     },
+     {
+      "from": 375.0,
+      "to": 380.0,
+      "peak": 140,
+      "lawn": 110,
+      "middle": -181.0,
+      "width": 0.54,
+      "peak_rb": 21.8
+     },
+     {
+      "from": 380.0,
+      "to": 385.0,
+      "peak": 135,
+      "lawn": 114,
+      "middle": -180.74,
+      "width": 0.37,
+      "peak_rb": 18.6
+     },
+     {
+      "from": 395.0,
+      "to": 400.0,
+      "peak": 138,
+      "lawn": 102,
+      "middle": -181.01,
+      "width": 0.56,
+      "peak_rb": 20.6
+     },
+     {
+      "from": 400.0,
+      "to": 405.0,
+      "peak": 134,
+      "lawn": 102,
+      "middle": -181.26,
+      "width": 0.64,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 410.0,
+      "to": 415.0,
+      "peak": 156,
+      "lawn": 122,
+      "middle": -181.03,
+      "width": 0.73,
+      "peak_rb": 25.8
+     },
+     {
+      "from": 415.0,
+      "to": 420.0,
+      "peak": 132,
+      "lawn": 113,
+      "middle": -181.41,
+      "width": 0.34,
+      "peak_rb": 21.4
+     },
+     {
+      "from": 420.0,
+      "to": 425.0,
+      "peak": 117,
+      "lawn": 93,
+      "middle": -180.95,
+      "width": 0.4,
+      "peak_rb": 17.1
+     },
+     {
+      "from": 425.0,
+      "to": 430.0,
+      "peak": 145,
+      "lawn": 98,
+      "middle": -180.87,
+      "width": 1.06,
+      "peak_rb": 19.5
+     },
+     {
+      "from": 430.0,
+      "to": 435.0,
+      "peak": 133,
+      "lawn": 121,
+      "middle": -180.17,
+      "width": 0.43,
+      "peak_rb": 22.7
+     },
+     {
+      "from": 435.0,
+      "to": 440.0,
+      "peak": 149,
+      "lawn": 135,
+      "middle": -178.98,
+      "width": 0.41,
+      "peak_rb": 12.7
+     }
+    ],
+    "fit": {
+     "ends": [
+      [
+       -180.17,
+       -270.0
+      ],
+      [
+       -181.09,
+       440.0
+      ]
+     ],
+     "rms": 0.14,
+     "stretches": 126,
+     "used": 44,
+     "width_median": 0.77,
+     "width_quartiles": [
+      0.57,
+      0.98
+     ],
+     "concrete_ref": 175.0
+    }
+   },
+   "sunlit_stretches": {
+    "rows": [
+     {
+      "from": -270.0,
+      "to": -265.0,
+      "peak": 142,
+      "lawn": 134,
+      "middle": -181.2,
+      "width": 0.18,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -265.0,
+      "to": -260.0,
+      "peak": 115,
+      "lawn": 114,
+      "middle": -177.92,
+      "width": 0.01,
+      "peak_rb": 29.9
+     },
+     {
+      "from": -260.0,
+      "to": -255.0,
+      "peak": 116,
+      "lawn": 114,
+      "middle": -178.56,
+      "width": 0.05,
+      "peak_rb": 29.0
+     },
+     {
+      "from": -255.0,
+      "to": -250.0,
+      "peak": 141,
+      "lawn": 111,
+      "middle": -179.36,
+      "width": 0.95,
+      "peak_rb": 25.0
+     },
+     {
+      "from": -245.0,
+      "to": -240.0,
+      "peak": 101,
+      "lawn": 93,
+      "middle": -183.17,
+      "width": 0.19,
+      "peak_rb": 19.3
+     },
+     {
+      "from": -240.0,
+      "to": -235.0,
+      "peak": 159,
+      "lawn": 156,
+      "middle": -178.59,
+      "width": 0.2,
+      "peak_rb": 22.1
+     },
+     {
+      "from": -235.0,
+      "to": -230.0,
+      "peak": 114,
+      "lawn": 93,
+      "middle": -180.19,
+      "width": 0.53,
+      "peak_rb": 24.9
+     },
+     {
+      "from": -230.0,
+      "to": -225.0,
+      "peak": 170,
+      "lawn": 84,
+      "middle": -180.1,
+      "width": 1.47,
+      "peak_rb": 23.7
+     },
+     {
+      "from": -225.0,
+      "to": -220.0,
+      "peak": 153,
+      "lawn": 83,
+      "middle": -180.31,
+      "width": 1.0,
+      "peak_rb": 15.6
+     },
+     {
+      "from": -215.0,
+      "to": -210.0,
+      "peak": 109,
+      "lawn": 97,
+      "middle": -180.21,
+      "width": 0.17,
+      "peak_rb": 22.6
+     },
+     {
+      "from": -210.0,
+      "to": -205.0,
+      "peak": 102,
+      "lawn": 97,
+      "middle": -178.87,
+      "width": 0.08,
+      "peak_rb": 24.2
+     },
+     {
+      "from": -205.0,
+      "to": -200.0,
+      "peak": 157,
+      "lawn": 156,
+      "middle": -177.99,
+      "width": 0.06,
+      "peak_rb": 20.6
+     },
+     {
+      "from": -200.0,
+      "to": -195.0,
+      "peak": 116,
+      "lawn": 106,
+      "middle": -181.86,
+      "width": 0.23,
+      "peak_rb": 22.6
+     },
+     {
+      "from": -190.0,
+      "to": -185.0,
+      "peak": 184,
+      "lawn": 182,
+      "middle": -177.93,
+      "width": 0.85,
+      "peak_rb": 21.7
+     },
+     {
+      "from": -185.0,
+      "to": -180.0,
+      "peak": 173,
+      "lawn": 110,
+      "middle": -179.8,
+      "width": 1.75,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -180.0,
+      "to": -175.0,
+      "peak": 163,
+      "lawn": 107,
+      "middle": -182.07,
+      "width": 1.17,
+      "peak_rb": 22.1
+     },
+     {
+      "from": -175.0,
+      "to": -170.0,
+      "peak": 147,
+      "lawn": 104,
+      "middle": -181.76,
+      "width": 0.55,
+      "peak_rb": 20.4
+     },
+     {
+      "from": -170.0,
+      "to": -165.0,
+      "peak": 147,
+      "lawn": 102,
+      "middle": -181.57,
+      "width": 0.48,
+      "peak_rb": 16.2
+     },
+     {
+      "from": -165.0,
+      "to": -160.0,
+      "peak": 104,
+      "lawn": 92,
+      "middle": -181.43,
+      "width": 0.14,
+      "peak_rb": 15.8
+     },
+     {
+      "from": -160.0,
+      "to": -155.0,
+      "peak": 96,
+      "lawn": 93,
+      "middle": -183.85,
+      "width": 0.02,
+      "peak_rb": 19.1
+     },
+     {
+      "from": -155.0,
+      "to": -150.0,
+      "peak": 186,
+      "lawn": 179,
+      "middle": -183.64,
+      "width": 5.21,
+      "peak_rb": 16.9
+     },
+     {
+      "from": -145.0,
+      "to": -140.0,
+      "peak": 109,
+      "lawn": 108,
+      "middle": -177.76,
+      "width": 0.0,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -140.0,
+      "to": -135.0,
+      "peak": 107,
+      "lawn": 106,
+      "middle": -184.3,
+      "width": 0.0,
+      "peak_rb": 12.4
+     },
+     {
+      "from": -130.0,
+      "to": -125.0,
+      "peak": 96,
+      "lawn": 95,
+      "middle": -177.71,
+      "width": 0.0,
+      "peak_rb": 21.4
+     },
+     {
+      "from": -125.0,
+      "to": -120.0,
+      "peak": 184,
+      "lawn": 174,
+      "middle": -180.38,
+      "width": 15.88,
+      "peak_rb": 17.2
+     },
+     {
+      "from": -120.0,
+      "to": -115.0,
+      "peak": 157,
+      "lawn": 141,
+      "middle": -183.17,
+      "width": 0.2,
+      "peak_rb": 15.0
+     },
+     {
+      "from": -115.0,
+      "to": -110.0,
+      "peak": 195,
+      "lawn": 110,
+      "middle": -180.66,
+      "width": 0.97,
+      "peak_rb": 12.2
+     },
+     {
+      "from": -110.0,
+      "to": -105.0,
+      "peak": 120,
+      "lawn": 112,
+      "middle": -179.2,
+      "width": 0.17,
+      "peak_rb": 26.7
+     },
+     {
+      "from": -100.0,
+      "to": -95.0,
+      "peak": 128,
+      "lawn": 125,
+      "middle": -178.38,
+      "width": 0.05,
+      "peak_rb": 37.0
+     },
+     {
+      "from": -95.0,
+      "to": -90.0,
+      "peak": 130,
+      "lawn": 129,
+      "middle": -177.67,
+      "width": 0.0,
+      "peak_rb": 27.6
+     },
+     {
+      "from": -90.0,
+      "to": -85.0,
+      "peak": 129,
+      "lawn": 122,
+      "middle": -181.22,
+      "width": 0.06,
+      "peak_rb": 26.1
+     },
+     {
+      "from": -85.0,
+      "to": -80.0,
+      "peak": 118,
+      "lawn": 109,
+      "middle": -181.98,
+      "width": 0.19,
+      "peak_rb": 23.2
+     },
+     {
+      "from": -80.0,
+      "to": -75.0,
+      "peak": 110,
+      "lawn": 107,
+      "middle": -178.65,
+      "width": 0.02,
+      "peak_rb": 23.9
+     },
+     {
+      "from": -75.0,
+      "to": -70.0,
+      "peak": 121,
+      "lawn": 115,
+      "middle": -178.4,
+      "width": 0.1,
+      "peak_rb": 20.2
+     },
+     {
+      "from": -70.0,
+      "to": -65.0,
+      "peak": 122,
+      "lawn": 104,
+      "middle": -178.77,
+      "width": 0.41,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -65.0,
+      "to": -60.0,
+      "peak": 120,
+      "lawn": 99,
+      "middle": -180.56,
+      "width": 0.3,
+      "peak_rb": 18.5
+     },
+     {
+      "from": -60.0,
+      "to": -55.0,
+      "peak": 152,
+      "lawn": 145,
+      "middle": -183.84,
+      "width": 0.12,
+      "peak_rb": 12.4
+     },
+     {
+      "from": -55.0,
+      "to": -50.0,
+      "peak": 166,
+      "lawn": 72,
+      "middle": -179.63,
+      "width": 1.58,
+      "peak_rb": 14.0
+     },
+     {
+      "from": -50.0,
+      "to": -45.0,
+      "peak": 137,
+      "lawn": 136,
+      "middle": -184.16,
+      "width": 0.01,
+      "peak_rb": 8.8
+     },
+     {
+      "from": -45.0,
+      "to": -40.0,
+      "peak": 122,
+      "lawn": 111,
+      "middle": -180.31,
+      "width": 0.36,
+      "peak_rb": 23.8
+     },
+     {
+      "from": -35.0,
+      "to": -30.0,
+      "peak": 156,
+      "lawn": 150,
+      "middle": -181.61,
+      "width": 0.15,
+      "peak_rb": 19.5
+     },
+     {
+      "from": -30.0,
+      "to": -25.0,
+      "peak": 142,
+      "lawn": 127,
+      "middle": -180.52,
+      "width": 0.45,
+      "peak_rb": 27.0
+     },
+     {
+      "from": -25.0,
+      "to": -20.0,
+      "peak": 124,
+      "lawn": 98,
+      "middle": -180.51,
+      "width": 0.74,
+      "peak_rb": 23.0
+     },
+     {
+      "from": -20.0,
+      "to": -15.0,
+      "peak": 106,
+      "lawn": 99,
+      "middle": -179.37,
+      "width": 0.13,
+      "peak_rb": 17.5
+     },
+     {
+      "from": -15.0,
+      "to": -10.0,
+      "peak": 118,
+      "lawn": 118,
+      "middle": -177.66,
+      "width": 0.0,
+      "peak_rb": 16.0
+     },
+     {
+      "from": -10.0,
+      "to": -5.0,
+      "peak": 108,
+      "lawn": 103,
+      "middle": -177.79,
+      "width": 0.02,
+      "peak_rb": 14.0
+     },
+     {
+      "from": -5.0,
+      "to": 0.0,
+      "peak": 102,
+      "lawn": 84,
+      "middle": -178.85,
+      "width": 0.25,
+      "peak_rb": 14.9
+     },
+     {
+      "from": 0.0,
+      "to": 5.0,
+      "peak": 94,
+      "lawn": 77,
+      "middle": -182.59,
+      "width": 0.21,
+      "peak_rb": 13.0
+     },
+     {
+      "from": 5.0,
+      "to": 10.0,
+      "peak": 111,
+      "lawn": 79,
+      "middle": -179.77,
+      "width": 0.44,
+      "peak_rb": 12.8
+     },
+     {
+      "from": 10.0,
+      "to": 15.0,
+      "peak": 105,
+      "lawn": 92,
+      "middle": -180.24,
+      "width": 0.19,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 15.0,
+      "to": 20.0,
+      "peak": 132,
+      "lawn": 98,
+      "middle": -180.31,
+      "width": 0.7,
+      "peak_rb": 18.2
+     },
+     {
+      "from": 20.0,
+      "to": 25.0,
+      "peak": 124,
+      "lawn": 88,
+      "middle": -180.51,
+      "width": 0.67,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 25.0,
+      "to": 30.0,
+      "peak": 127,
+      "lawn": 104,
+      "middle": -180.79,
+      "width": 0.53,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 30.0,
+      "to": 35.0,
+      "peak": 133,
+      "lawn": 84,
+      "middle": -180.53,
+      "width": 0.92,
+      "peak_rb": 17.3
+     },
+     {
+      "from": 35.0,
+      "to": 40.0,
+      "peak": 138,
+      "lawn": 81,
+      "middle": -180.54,
+      "width": 1.01,
+      "peak_rb": 17.8
+     },
+     {
+      "from": 40.0,
+      "to": 45.0,
+      "peak": 187,
+      "lawn": 142,
+      "middle": -183.06,
+      "width": 1.51,
+      "peak_rb": 12.1
+     },
+     {
+      "from": 45.0,
+      "to": 50.0,
+      "peak": 174,
+      "lawn": 145,
+      "middle": -180.36,
+      "width": 1.27,
+      "peak_rb": 9.8
+     },
+     {
+      "from": 50.0,
+      "to": 55.0,
+      "peak": 151,
+      "lawn": 125,
+      "middle": -181.18,
+      "width": 1.44,
+      "peak_rb": 17.1
+     },
+     {
+      "from": 55.0,
+      "to": 60.0,
+      "peak": 143,
+      "lawn": 115,
+      "middle": -181.2,
+      "width": 0.83,
+      "peak_rb": 22.4
+     },
+     {
+      "from": 60.0,
+      "to": 65.0,
+      "peak": 111,
+      "lawn": 101,
+      "middle": -180.06,
+      "width": 0.26,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 65.0,
+      "to": 70.0,
+      "peak": 109,
+      "lawn": 93,
+      "middle": -181.18,
+      "width": 0.45,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 70.0,
+      "to": 75.0,
+      "peak": 107,
+      "lawn": 86,
+      "middle": -180.91,
+      "width": 0.5,
+      "peak_rb": 13.2
+     },
+     {
+      "from": 75.0,
+      "to": 80.0,
+      "peak": 95,
+      "lawn": 81,
+      "middle": -180.89,
+      "width": 0.18,
+      "peak_rb": 11.0
+     },
+     {
+      "from": 80.0,
+      "to": 85.0,
+      "peak": 104,
+      "lawn": 89,
+      "middle": -178.82,
+      "width": 0.2,
+      "peak_rb": 11.0
+     },
+     {
+      "from": 85.0,
+      "to": 90.0,
+      "peak": 102,
+      "lawn": 99,
+      "middle": -184.28,
+      "width": 0.01,
+      "peak_rb": 17.0
+     },
+     {
+      "from": 90.0,
+      "to": 95.0,
+      "peak": 121,
+      "lawn": 96,
+      "middle": -180.47,
+      "width": 0.28,
+      "peak_rb": 13.0
+     },
+     {
+      "from": 100.0,
+      "to": 105.0,
+      "peak": 121,
+      "lawn": 90,
+      "middle": -180.64,
+      "width": 0.44,
+      "peak_rb": 13.0
+     },
+     {
+      "from": 105.0,
+      "to": 110.0,
+      "peak": 109,
+      "lawn": 94,
+      "middle": -180.87,
+      "width": 0.19,
+      "peak_rb": 12.1
+     },
+     {
+      "from": 110.0,
+      "to": 115.0,
+      "peak": 127,
+      "lawn": 92,
+      "middle": -180.61,
+      "width": 0.5,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 115.0,
+      "to": 120.0,
+      "peak": 120,
+      "lawn": 96,
+      "middle": -180.53,
+      "width": 0.3,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 120.0,
+      "to": 125.0,
+      "peak": 103,
+      "lawn": 97,
+      "middle": -180.61,
+      "width": 0.07,
+      "peak_rb": 17.5
+     },
+     {
+      "from": 125.0,
+      "to": 130.0,
+      "peak": 97,
+      "lawn": 88,
+      "middle": -180.59,
+      "width": 0.11,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 130.0,
+      "to": 135.0,
+      "peak": 94,
+      "lawn": 80,
+      "middle": -179.91,
+      "width": 0.27,
+      "peak_rb": 11.0
+     },
+     {
+      "from": 135.0,
+      "to": 140.0,
+      "peak": 93,
+      "lawn": 79,
+      "middle": -180.64,
+      "width": 0.09,
+      "peak_rb": 5.8
+     },
+     {
+      "from": 140.0,
+      "to": 145.0,
+      "peak": 127,
+      "lawn": 89,
+      "middle": -180.98,
+      "width": 0.51,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 145.0,
+      "to": 150.0,
+      "peak": 126,
+      "lawn": 90,
+      "middle": -180.73,
+      "width": 0.86,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 150.0,
+      "to": 155.0,
+      "peak": 148,
+      "lawn": 108,
+      "middle": -180.76,
+      "width": 0.77,
+      "peak_rb": 18.8
+     },
+     {
+      "from": 155.0,
+      "to": 160.0,
+      "peak": 140,
+      "lawn": 113,
+      "middle": -180.73,
+      "width": 0.51,
+      "peak_rb": 19.0
+     },
+     {
+      "from": 160.0,
+      "to": 165.0,
+      "peak": 149,
+      "lawn": 115,
+      "middle": -180.83,
+      "width": 0.78,
+      "peak_rb": 18.3
+     },
+     {
+      "from": 165.0,
+      "to": 170.0,
+      "peak": 119,
+      "lawn": 106,
+      "middle": -180.77,
+      "width": 0.24,
+      "peak_rb": 16.2
+     },
+     {
+      "from": 170.0,
+      "to": 175.0,
+      "peak": 126,
+      "lawn": 99,
+      "middle": -180.47,
+      "width": 0.65,
+      "peak_rb": 17.8
+     },
+     {
+      "from": 175.0,
+      "to": 180.0,
+      "peak": 113,
+      "lawn": 100,
+      "middle": -180.89,
+      "width": 0.24,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 180.0,
+      "to": 185.0,
+      "peak": 118,
+      "lawn": 93,
+      "middle": -180.94,
+      "width": 0.63,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 185.0,
+      "to": 190.0,
+      "peak": 113,
+      "lawn": 92,
+      "middle": -180.74,
+      "width": 0.48,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 195.0,
+      "to": 200.0,
+      "peak": 117,
+      "lawn": 96,
+      "middle": -180.28,
+      "width": 0.48,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 200.0,
+      "to": 205.0,
+      "peak": 147,
+      "lawn": 104,
+      "middle": -180.26,
+      "width": 1.03,
+      "peak_rb": 16.1
+     },
+     {
+      "from": 210.0,
+      "to": 215.0,
+      "peak": 166,
+      "lawn": 112,
+      "middle": -180.8,
+      "width": 1.25,
+      "peak_rb": 20.2
+     },
+     {
+      "from": 215.0,
+      "to": 220.0,
+      "peak": 161,
+      "lawn": 109,
+      "middle": -180.82,
+      "width": 1.23,
+      "peak_rb": 19.0
+     },
+     {
+      "from": 220.0,
+      "to": 225.0,
+      "peak": 145,
+      "lawn": 100,
+      "middle": -180.91,
+      "width": 0.98,
+      "peak_rb": 19.5
+     },
+     {
+      "from": 225.0,
+      "to": 230.0,
+      "peak": 137,
+      "lawn": 89,
+      "middle": -180.78,
+      "width": 0.98,
+      "peak_rb": 16.8
+     },
+     {
+      "from": 230.0,
+      "to": 235.0,
+      "peak": 126,
+      "lawn": 89,
+      "middle": -180.96,
+      "width": 0.75,
+      "peak_rb": 16.8
+     },
+     {
+      "from": 235.0,
+      "to": 240.0,
+      "peak": 127,
+      "lawn": 87,
+      "middle": -181.31,
+      "width": 0.81,
+      "peak_rb": 16.1
+     },
+     {
+      "from": 240.0,
+      "to": 245.0,
+      "peak": 163,
+      "lawn": 103,
+      "middle": -180.75,
+      "width": 1.5,
+      "peak_rb": 15.9
+     },
+     {
+      "from": 245.0,
+      "to": 250.0,
+      "peak": 167,
+      "lawn": 106,
+      "middle": -180.89,
+      "width": 1.37,
+      "peak_rb": 20.1
+     },
+     {
+      "from": 250.0,
+      "to": 255.0,
+      "peak": 164,
+      "lawn": 120,
+      "middle": -180.8,
+      "width": 0.94,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 255.0,
+      "to": 260.0,
+      "peak": 152,
+      "lawn": 115,
+      "middle": -180.9,
+      "width": 0.84,
+      "peak_rb": 21.2
+     },
+     {
+      "from": 260.0,
+      "to": 265.0,
+      "peak": 145,
+      "lawn": 108,
+      "middle": -181.22,
+      "width": 0.69,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 265.0,
+      "to": 270.0,
+      "peak": 125,
+      "lawn": 106,
+      "middle": -181.06,
+      "width": 0.27,
+      "peak_rb": 18.2
+     },
+     {
+      "from": 270.0,
+      "to": 275.0,
+      "peak": 126,
+      "lawn": 99,
+      "middle": -180.61,
+      "width": 0.57,
+      "peak_rb": 16.6
+     },
+     {
+      "from": 275.0,
+      "to": 280.0,
+      "peak": 150,
+      "lawn": 144,
+      "middle": -178.35,
+      "width": 0.18,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 280.0,
+      "to": 285.0,
+      "peak": 128,
+      "lawn": 99,
+      "middle": -180.81,
+      "width": 0.48,
+      "peak_rb": 16.8
+     },
+     {
+      "from": 285.0,
+      "to": 290.0,
+      "peak": 132,
+      "lawn": 98,
+      "middle": -180.79,
+      "width": 0.5,
+      "peak_rb": 16.8
+     },
+     {
+      "from": 300.0,
+      "to": 305.0,
+      "peak": 120,
+      "lawn": 85,
+      "middle": -180.3,
+      "width": 0.69,
+      "peak_rb": 16.9
+     },
+     {
+      "from": 305.0,
+      "to": 310.0,
+      "peak": 109,
+      "lawn": 88,
+      "middle": -180.65,
+      "width": 0.24,
+      "peak_rb": 17.0
+     },
+     {
+      "from": 310.0,
+      "to": 315.0,
+      "peak": 150,
+      "lawn": 130,
+      "middle": -180.88,
+      "width": 0.45,
+      "peak_rb": 18.4
+     },
+     {
+      "from": 315.0,
+      "to": 320.0,
+      "peak": 150,
+      "lawn": 109,
+      "middle": -180.85,
+      "width": 0.88,
+      "peak_rb": 23.9
+     },
+     {
+      "from": 320.0,
+      "to": 325.0,
+      "peak": 157,
+      "lawn": 110,
+      "middle": -181.0,
+      "width": 0.76,
+      "peak_rb": 23.9
+     },
+     {
+      "from": 325.0,
+      "to": 330.0,
+      "peak": 153,
+      "lawn": 117,
+      "middle": -180.98,
+      "width": 0.67,
+      "peak_rb": 24.8
+     },
+     {
+      "from": 330.0,
+      "to": 335.0,
+      "peak": 165,
+      "lawn": 117,
+      "middle": -181.12,
+      "width": 1.02,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 335.0,
+      "to": 340.0,
+      "peak": 158,
+      "lawn": 116,
+      "middle": -180.98,
+      "width": 0.86,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 340.0,
+      "to": 345.0,
+      "peak": 147,
+      "lawn": 121,
+      "middle": -181.18,
+      "width": 0.57,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 345.0,
+      "to": 350.0,
+      "peak": 134,
+      "lawn": 96,
+      "middle": -181.14,
+      "width": 0.81,
+      "peak_rb": 19.6
+     },
+     {
+      "from": 350.0,
+      "to": 355.0,
+      "peak": 137,
+      "lawn": 129,
+      "middle": -183.61,
+      "width": 0.15,
+      "peak_rb": 17.4
+     },
+     {
+      "from": 355.0,
+      "to": 360.0,
+      "peak": 122,
+      "lawn": 82,
+      "middle": -180.67,
+      "width": 0.46,
+      "peak_rb": 11.9
+     },
+     {
+      "from": 365.0,
+      "to": 370.0,
+      "peak": 131,
+      "lawn": 115,
+      "middle": -181.21,
+      "width": 0.34,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 370.0,
+      "to": 375.0,
+      "peak": 133,
+      "lawn": 107,
+      "middle": -180.96,
+      "width": 0.53,
+      "peak_rb": 22.3
+     },
+     {
+      "from": 375.0,
+      "to": 380.0,
+      "peak": 140,
+      "lawn": 110,
+      "middle": -181.0,
+      "width": 0.54,
+      "peak_rb": 21.8
+     },
+     {
+      "from": 380.0,
+      "to": 385.0,
+      "peak": 135,
+      "lawn": 114,
+      "middle": -180.74,
+      "width": 0.37,
+      "peak_rb": 18.6
+     },
+     {
+      "from": 395.0,
+      "to": 400.0,
+      "peak": 138,
+      "lawn": 102,
+      "middle": -181.01,
+      "width": 0.56,
+      "peak_rb": 20.6
+     },
+     {
+      "from": 400.0,
+      "to": 405.0,
+      "peak": 134,
+      "lawn": 102,
+      "middle": -181.26,
+      "width": 0.64,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 410.0,
+      "to": 415.0,
+      "peak": 156,
+      "lawn": 122,
+      "middle": -181.03,
+      "width": 0.73,
+      "peak_rb": 25.8
+     },
+     {
+      "from": 415.0,
+      "to": 420.0,
+      "peak": 132,
+      "lawn": 113,
+      "middle": -181.41,
+      "width": 0.34,
+      "peak_rb": 21.4
+     },
+     {
+      "from": 420.0,
+      "to": 425.0,
+      "peak": 117,
+      "lawn": 93,
+      "middle": -180.95,
+      "width": 0.4,
+      "peak_rb": 17.1
+     },
+     {
+      "from": 425.0,
+      "to": 430.0,
+      "peak": 145,
+      "lawn": 98,
+      "middle": -180.87,
+      "width": 1.06,
+      "peak_rb": 19.5
+     },
+     {
+      "from": 430.0,
+      "to": 435.0,
+      "peak": 133,
+      "lawn": 121,
+      "middle": -180.17,
+      "width": 0.43,
+      "peak_rb": 22.7
+     },
+     {
+      "from": 435.0,
+      "to": 440.0,
+      "peak": 149,
+      "lawn": 135,
+      "middle": -178.98,
+      "width": 0.41,
+      "peak_rb": 12.7
+     }
+    ],
+    "fit": {
+     "ends": [
+      [
+       -180.23,
+       -270.0
+      ],
+      [
+       -181.08,
+       440.0
+      ]
+     ],
+     "rms": 0.12,
+     "stretches": 126,
+     "used": 14,
+     "width_median": 1.02,
+     "width_quartiles": [
+      0.98,
+      1.25
+     ],
+     "concrete_ref": 175.0
+    }
+   }
+  },
+  "wicker_E": {
+   "where": "Wicker Avenue, east side: x 234.5 to 240, y -345 to 440",
+   "all_stretches": {
+    "rows": [
+     {
+      "from": -345.0,
+      "to": -340.0,
+      "peak": 175,
+      "lawn": 108,
+      "middle": 237.92,
+      "width": 1.33,
+      "peak_rb": 18.2
+     },
+     {
+      "from": -340.0,
+      "to": -335.0,
+      "peak": 137,
+      "lawn": 95,
+      "middle": 237.78,
+      "width": 0.86,
+      "peak_rb": 14.4
+     },
+     {
+      "from": -335.0,
+      "to": -330.0,
+      "peak": 139,
+      "lawn": 109,
+      "middle": 237.83,
+      "width": 0.61,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -330.0,
+      "to": -325.0,
+      "peak": 139,
+      "lawn": 119,
+      "middle": 237.92,
+      "width": 0.36,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -310.0,
+      "to": -305.0,
+      "peak": 109,
+      "lawn": 84,
+      "middle": 237.42,
+      "width": 0.57,
+      "peak_rb": 13.0
+     },
+     {
+      "from": -300.0,
+      "to": -295.0,
+      "peak": 106,
+      "lawn": 82,
+      "middle": 238.02,
+      "width": 0.45,
+      "peak_rb": 11.0
+     },
+     {
+      "from": -295.0,
+      "to": -290.0,
+      "peak": 108,
+      "lawn": 80,
+      "middle": 238.09,
+      "width": 0.38,
+      "peak_rb": 12.8
+     },
+     {
+      "from": -290.0,
+      "to": -285.0,
+      "peak": 97,
+      "lawn": 82,
+      "middle": 237.8,
+      "width": 0.24,
+      "peak_rb": 13.0
+     },
+     {
+      "from": -275.0,
+      "to": -270.0,
+      "peak": 136,
+      "lawn": 80,
+      "middle": 238.04,
+      "width": 0.89,
+      "peak_rb": 12.0
+     },
+     {
+      "from": -270.0,
+      "to": -265.0,
+      "peak": 107,
+      "lawn": 98,
+      "middle": 238.02,
+      "width": 0.1,
+      "peak_rb": 14.8
+     },
+     {
+      "from": -250.0,
+      "to": -245.0,
+      "peak": 137,
+      "lawn": 100,
+      "middle": 237.61,
+      "width": 0.74,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -245.0,
+      "to": -240.0,
+      "peak": 114,
+      "lawn": 96,
+      "middle": 237.5,
+      "width": 0.39,
+      "peak_rb": 15.5
+     },
+     {
+      "from": -240.0,
+      "to": -235.0,
+      "peak": 111,
+      "lawn": 88,
+      "middle": 237.73,
+      "width": 0.38,
+      "peak_rb": 15.0
+     },
+     {
+      "from": -235.0,
+      "to": -230.0,
+      "peak": 101,
+      "lawn": 82,
+      "middle": 237.59,
+      "width": 0.24,
+      "peak_rb": 14.8
+     },
+     {
+      "from": -230.0,
+      "to": -225.0,
+      "peak": 131,
+      "lawn": 96,
+      "middle": 237.72,
+      "width": 0.56,
+      "peak_rb": 21.1
+     },
+     {
+      "from": -225.0,
+      "to": -220.0,
+      "peak": 157,
+      "lawn": 115,
+      "middle": 237.81,
+      "width": 0.87,
+      "peak_rb": 23.3
+     },
+     {
+      "from": -220.0,
+      "to": -215.0,
+      "peak": 161,
+      "lawn": 114,
+      "middle": 237.82,
+      "width": 0.97,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -210.0,
+      "to": -205.0,
+      "peak": 174,
+      "lawn": 111,
+      "middle": 237.59,
+      "width": 1.42,
+      "peak_rb": 22.4
+     },
+     {
+      "from": -205.0,
+      "to": -200.0,
+      "peak": 178,
+      "lawn": 112,
+      "middle": 237.58,
+      "width": 1.54,
+      "peak_rb": 22.2
+     },
+     {
+      "from": -200.0,
+      "to": -195.0,
+      "peak": 182,
+      "lawn": 178,
+      "middle": 235.55,
+      "width": 3.37,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -195.0,
+      "to": -190.0,
+      "peak": 172,
+      "lawn": 124,
+      "middle": 237.55,
+      "width": 1.5,
+      "peak_rb": 24.2
+     },
+     {
+      "from": -190.0,
+      "to": -185.0,
+      "peak": 180,
+      "lawn": 127,
+      "middle": 236.9,
+      "width": 1.93,
+      "peak_rb": 21.8
+     },
+     {
+      "from": -185.0,
+      "to": -180.0,
+      "peak": 167,
+      "lawn": 116,
+      "middle": 236.75,
+      "width": 1.44,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -180.0,
+      "to": -175.0,
+      "peak": 166,
+      "lawn": 105,
+      "middle": 236.73,
+      "width": 1.38,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -175.0,
+      "to": -170.0,
+      "peak": 136,
+      "lawn": 103,
+      "middle": 236.87,
+      "width": 0.75,
+      "peak_rb": 23.8
+     },
+     {
+      "from": -170.0,
+      "to": -165.0,
+      "peak": 127,
+      "lawn": 104,
+      "middle": 237.43,
+      "width": 0.49,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -165.0,
+      "to": -160.0,
+      "peak": 165,
+      "lawn": 164,
+      "middle": 234.7,
+      "width": 0.02,
+      "peak_rb": 9.7
+     },
+     {
+      "from": -155.0,
+      "to": -150.0,
+      "peak": 122,
+      "lawn": 105,
+      "middle": 237.39,
+      "width": 0.29,
+      "peak_rb": 16.7
+     },
+     {
+      "from": -150.0,
+      "to": -145.0,
+      "peak": 136,
+      "lawn": 100,
+      "middle": 237.61,
+      "width": 0.43,
+      "peak_rb": 15.8
+     },
+     {
+      "from": -140.0,
+      "to": -135.0,
+      "peak": 145,
+      "lawn": 107,
+      "middle": 237.6,
+      "width": 0.66,
+      "peak_rb": 18.2
+     },
+     {
+      "from": -135.0,
+      "to": -130.0,
+      "peak": 136,
+      "lawn": 107,
+      "middle": 237.48,
+      "width": 0.43,
+      "peak_rb": 18.6
+     },
+     {
+      "from": -130.0,
+      "to": -125.0,
+      "peak": 157,
+      "lawn": 114,
+      "middle": 237.32,
+      "width": 0.87,
+      "peak_rb": 21.7
+     },
+     {
+      "from": -125.0,
+      "to": -120.0,
+      "peak": 137,
+      "lawn": 112,
+      "middle": 237.38,
+      "width": 0.31,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -120.0,
+      "to": -115.0,
+      "peak": 159,
+      "lawn": 108,
+      "middle": 237.51,
+      "width": 0.87,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -115.0,
+      "to": -110.0,
+      "peak": 157,
+      "lawn": 103,
+      "middle": 237.33,
+      "width": 0.72,
+      "peak_rb": 21.0
+     },
+     {
+      "from": -110.0,
+      "to": -105.0,
+      "peak": 192,
+      "lawn": 190,
+      "middle": 234.73,
+      "width": 0.55,
+      "peak_rb": 16.4
+     },
+     {
+      "from": -105.0,
+      "to": -100.0,
+      "peak": 139,
+      "lawn": 104,
+      "middle": 237.28,
+      "width": 0.66,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -100.0,
+      "to": -95.0,
+      "peak": 142,
+      "lawn": 114,
+      "middle": 236.7,
+      "width": 1.08,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -80.0,
+      "to": -75.0,
+      "peak": 145,
+      "lawn": 144,
+      "middle": 234.67,
+      "width": 0.0,
+      "peak_rb": 27.6
+     },
+     {
+      "from": -70.0,
+      "to": -65.0,
+      "peak": 161,
+      "lawn": 140,
+      "middle": 236.72,
+      "width": 1.14,
+      "peak_rb": 19.2
+     },
+     {
+      "from": -65.0,
+      "to": -60.0,
+      "peak": 142,
+      "lawn": 119,
+      "middle": 237.4,
+      "width": 0.37,
+      "peak_rb": 21.0
+     },
+     {
+      "from": -60.0,
+      "to": -55.0,
+      "peak": 138,
+      "lawn": 97,
+      "middle": 237.36,
+      "width": 0.65,
+      "peak_rb": 16.0
+     },
+     {
+      "from": -55.0,
+      "to": -50.0,
+      "peak": 115,
+      "lawn": 91,
+      "middle": 237.36,
+      "width": 0.37,
+      "peak_rb": 16.0
+     },
+     {
+      "from": -50.0,
+      "to": -45.0,
+      "peak": 133,
+      "lawn": 91,
+      "middle": 237.42,
+      "width": 0.63,
+      "peak_rb": 17.8
+     },
+     {
+      "from": -45.0,
+      "to": -40.0,
+      "peak": 127,
+      "lawn": 101,
+      "middle": 237.28,
+      "width": 0.45,
+      "peak_rb": 18.2
+     },
+     {
+      "from": -40.0,
+      "to": -35.0,
+      "peak": 165,
+      "lawn": 155,
+      "middle": 236.83,
+      "width": 0.36,
+      "peak_rb": 23.0
+     },
+     {
+      "from": -35.0,
+      "to": -30.0,
+      "peak": 135,
+      "lawn": 104,
+      "middle": 237.43,
+      "width": 0.79,
+      "peak_rb": 23.0
+     },
+     {
+      "from": -30.0,
+      "to": -25.0,
+      "peak": 147,
+      "lawn": 99,
+      "middle": 237.19,
+      "width": 0.9,
+      "peak_rb": 22.7
+     },
+     {
+      "from": -25.0,
+      "to": -20.0,
+      "peak": 157,
+      "lawn": 115,
+      "middle": 237.03,
+      "width": 0.75,
+      "peak_rb": 23.3
+     },
+     {
+      "from": -20.0,
+      "to": -15.0,
+      "peak": 154,
+      "lawn": 119,
+      "middle": 237.01,
+      "width": 0.63,
+      "peak_rb": 28.4
+     },
+     {
+      "from": -15.0,
+      "to": -10.0,
+      "peak": 157,
+      "lawn": 119,
+      "middle": 237.13,
+      "width": 0.71,
+      "peak_rb": 24.4
+     },
+     {
+      "from": -10.0,
+      "to": -5.0,
+      "peak": 153,
+      "lawn": 143,
+      "middle": 235.37,
+      "width": 0.25,
+      "peak_rb": 23.0
+     },
+     {
+      "from": -5.0,
+      "to": 0.0,
+      "peak": 127,
+      "lawn": 95,
+      "middle": 237.04,
+      "width": 0.68,
+      "peak_rb": 14.1
+     },
+     {
+      "from": 0.0,
+      "to": 5.0,
+      "peak": 120,
+      "lawn": 77,
+      "middle": 236.89,
+      "width": 0.64,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 5.0,
+      "to": 10.0,
+      "peak": 114,
+      "lawn": 75,
+      "middle": 236.87,
+      "width": 0.59,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 10.0,
+      "to": 15.0,
+      "peak": 124,
+      "lawn": 74,
+      "middle": 237.01,
+      "width": 0.75,
+      "peak_rb": 10.0
+     },
+     {
+      "from": 15.0,
+      "to": 20.0,
+      "peak": 130,
+      "lawn": 80,
+      "middle": 237.07,
+      "width": 0.71,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 20.0,
+      "to": 25.0,
+      "peak": 158,
+      "lawn": 114,
+      "middle": 236.91,
+      "width": 0.87,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 25.0,
+      "to": 30.0,
+      "peak": 167,
+      "lawn": 118,
+      "middle": 236.92,
+      "width": 1.01,
+      "peak_rb": 23.2
+     },
+     {
+      "from": 30.0,
+      "to": 35.0,
+      "peak": 163,
+      "lawn": 113,
+      "middle": 236.9,
+      "width": 1.03,
+      "peak_rb": 24.8
+     },
+     {
+      "from": 35.0,
+      "to": 40.0,
+      "peak": 182,
+      "lawn": 140,
+      "middle": 236.81,
+      "width": 1.99,
+      "peak_rb": 17.8
+     },
+     {
+      "from": 40.0,
+      "to": 45.0,
+      "peak": 154,
+      "lawn": 128,
+      "middle": 238.01,
+      "width": 0.54,
+      "peak_rb": 10.7
+     },
+     {
+      "from": 45.0,
+      "to": 50.0,
+      "peak": 174,
+      "lawn": 137,
+      "middle": 236.92,
+      "width": 2.36,
+      "peak_rb": 18.2
+     },
+     {
+      "from": 50.0,
+      "to": 55.0,
+      "peak": 189,
+      "lawn": 183,
+      "middle": 235.66,
+      "width": 8.57,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 55.0,
+      "to": 60.0,
+      "peak": 144,
+      "lawn": 125,
+      "middle": 236.97,
+      "width": 0.44,
+      "peak_rb": 21.7
+     },
+     {
+      "from": 60.0,
+      "to": 65.0,
+      "peak": 134,
+      "lawn": 133,
+      "middle": 234.67,
+      "width": 0.0,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 65.0,
+      "to": 70.0,
+      "peak": 128,
+      "lawn": 111,
+      "middle": 236.77,
+      "width": 0.15,
+      "peak_rb": 19.0
+     },
+     {
+      "from": 70.0,
+      "to": 75.0,
+      "peak": 105,
+      "lawn": 88,
+      "middle": 237.07,
+      "width": 0.39,
+      "peak_rb": 13.2
+     },
+     {
+      "from": 75.0,
+      "to": 80.0,
+      "peak": 97,
+      "lawn": 92,
+      "middle": 236.45,
+      "width": 0.09,
+      "peak_rb": 11.2
+     },
+     {
+      "from": 80.0,
+      "to": 85.0,
+      "peak": 120,
+      "lawn": 99,
+      "middle": 237.47,
+      "width": 0.54,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 90.0,
+      "to": 95.0,
+      "peak": 131,
+      "lawn": 99,
+      "middle": 236.92,
+      "width": 0.52,
+      "peak_rb": 16.0
+     },
+     {
+      "from": 95.0,
+      "to": 100.0,
+      "peak": 121,
+      "lawn": 102,
+      "middle": 236.94,
+      "width": 0.24,
+      "peak_rb": 14.9
+     },
+     {
+      "from": 100.0,
+      "to": 105.0,
+      "peak": 110,
+      "lawn": 99,
+      "middle": 236.88,
+      "width": 0.12,
+      "peak_rb": 14.7
+     },
+     {
+      "from": 105.0,
+      "to": 110.0,
+      "peak": 119,
+      "lawn": 98,
+      "middle": 236.61,
+      "width": 0.38,
+      "peak_rb": 12.1
+     },
+     {
+      "from": 110.0,
+      "to": 115.0,
+      "peak": 108,
+      "lawn": 91,
+      "middle": 236.73,
+      "width": 0.43,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 115.0,
+      "to": 120.0,
+      "peak": 108,
+      "lawn": 96,
+      "middle": 237.47,
+      "width": 0.18,
+      "peak_rb": 14.7
+     },
+     {
+      "from": 120.0,
+      "to": 125.0,
+      "peak": 120,
+      "lawn": 106,
+      "middle": 237.38,
+      "width": 0.24,
+      "peak_rb": 16.0
+     },
+     {
+      "from": 130.0,
+      "to": 135.0,
+      "peak": 121,
+      "lawn": 120,
+      "middle": 239.8,
+      "width": 0.0,
+      "peak_rb": 16.2
+     },
+     {
+      "from": 135.0,
+      "to": 140.0,
+      "peak": 126,
+      "lawn": 87,
+      "middle": 236.8,
+      "width": 0.88,
+      "peak_rb": 14.0
+     },
+     {
+      "from": 140.0,
+      "to": 145.0,
+      "peak": 123,
+      "lawn": 89,
+      "middle": 236.19,
+      "width": 0.62,
+      "peak_rb": 13.8
+     },
+     {
+      "from": 145.0,
+      "to": 150.0,
+      "peak": 108,
+      "lawn": 89,
+      "middle": 236.79,
+      "width": 0.29,
+      "peak_rb": 12.8
+     },
+     {
+      "from": 150.0,
+      "to": 155.0,
+      "peak": 107,
+      "lawn": 98,
+      "middle": 236.23,
+      "width": 0.1,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 155.0,
+      "to": 160.0,
+      "peak": 103,
+      "lawn": 94,
+      "middle": 236.52,
+      "width": 0.08,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 160.0,
+      "to": 165.0,
+      "peak": 111,
+      "lawn": 98,
+      "middle": 236.44,
+      "width": 0.19,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 165.0,
+      "to": 170.0,
+      "peak": 112,
+      "lawn": 90,
+      "middle": 236.54,
+      "width": 0.25,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 175.0,
+      "to": 180.0,
+      "peak": 121,
+      "lawn": 105,
+      "middle": 236.44,
+      "width": 0.21,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 180.0,
+      "to": 185.0,
+      "peak": 116,
+      "lawn": 102,
+      "middle": 236.35,
+      "width": 0.15,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 185.0,
+      "to": 190.0,
+      "peak": 131,
+      "lawn": 103,
+      "middle": 236.57,
+      "width": 0.44,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 190.0,
+      "to": 195.0,
+      "peak": 130,
+      "lawn": 101,
+      "middle": 236.46,
+      "width": 0.34,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 195.0,
+      "to": 200.0,
+      "peak": 175,
+      "lawn": 175,
+      "middle": 234.71,
+      "width": 0.04,
+      "peak_rb": 16.4
+     },
+     {
+      "from": 200.0,
+      "to": 205.0,
+      "peak": 184,
+      "lawn": 99,
+      "middle": 236.49,
+      "width": 1.76,
+      "peak_rb": 23.7
+     },
+     {
+      "from": 205.0,
+      "to": 210.0,
+      "peak": 182,
+      "lawn": 106,
+      "middle": 236.37,
+      "width": 1.76,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 210.0,
+      "to": 215.0,
+      "peak": 182,
+      "lawn": 104,
+      "middle": 236.41,
+      "width": 1.76,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 215.0,
+      "to": 220.0,
+      "peak": 182,
+      "lawn": 162,
+      "middle": 236.3,
+      "width": 1.94,
+      "peak_rb": 20.5
+     },
+     {
+      "from": 220.0,
+      "to": 225.0,
+      "peak": 141,
+      "lawn": 112,
+      "middle": 236.36,
+      "width": 0.67,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 225.0,
+      "to": 230.0,
+      "peak": 142,
+      "lawn": 113,
+      "middle": 236.41,
+      "width": 0.67,
+      "peak_rb": 18.7
+     },
+     {
+      "from": 230.0,
+      "to": 235.0,
+      "peak": 131,
+      "lawn": 108,
+      "middle": 236.27,
+      "width": 0.37,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 235.0,
+      "to": 240.0,
+      "peak": 148,
+      "lawn": 124,
+      "middle": 236.1,
+      "width": 0.52,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 250.0,
+      "to": 255.0,
+      "peak": 156,
+      "lawn": 105,
+      "middle": 236.38,
+      "width": 0.81,
+      "peak_rb": 19.8
+     },
+     {
+      "from": 255.0,
+      "to": 260.0,
+      "peak": 168,
+      "lawn": 112,
+      "middle": 236.35,
+      "width": 1.13,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 260.0,
+      "to": 265.0,
+      "peak": 170,
+      "lawn": 112,
+      "middle": 236.32,
+      "width": 1.19,
+      "peak_rb": 24.0
+     },
+     {
+      "from": 265.0,
+      "to": 270.0,
+      "peak": 171,
+      "lawn": 103,
+      "middle": 236.4,
+      "width": 1.39,
+      "peak_rb": 24.0
+     },
+     {
+      "from": 270.0,
+      "to": 275.0,
+      "peak": 164,
+      "lawn": 154,
+      "middle": 236.3,
+      "width": 0.3,
+      "peak_rb": 17.8
+     },
+     {
+      "from": 275.0,
+      "to": 280.0,
+      "peak": 159,
+      "lawn": 104,
+      "middle": 236.28,
+      "width": 0.93,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 280.0,
+      "to": 285.0,
+      "peak": 154,
+      "lawn": 103,
+      "middle": 236.3,
+      "width": 0.95,
+      "peak_rb": 23.1
+     },
+     {
+      "from": 285.0,
+      "to": 290.0,
+      "peak": 178,
+      "lawn": 174,
+      "middle": 236.18,
+      "width": 2.55,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 290.0,
+      "to": 295.0,
+      "peak": 170,
+      "lawn": 110,
+      "middle": 236.36,
+      "width": 1.28,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 295.0,
+      "to": 300.0,
+      "peak": 162,
+      "lawn": 115,
+      "middle": 236.26,
+      "width": 1.06,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 300.0,
+      "to": 305.0,
+      "peak": 151,
+      "lawn": 117,
+      "middle": 236.27,
+      "width": 0.83,
+      "peak_rb": 21.8
+     },
+     {
+      "from": 305.0,
+      "to": 310.0,
+      "peak": 167,
+      "lawn": 131,
+      "middle": 236.15,
+      "width": 0.87,
+      "peak_rb": 18.4
+     },
+     {
+      "from": 310.0,
+      "to": 315.0,
+      "peak": 188,
+      "lawn": 182,
+      "middle": 236.22,
+      "width": 3.15,
+      "peak_rb": 16.9
+     },
+     {
+      "from": 315.0,
+      "to": 320.0,
+      "peak": 180,
+      "lawn": 113,
+      "middle": 236.27,
+      "width": 1.67,
+      "peak_rb": 23.0
+     },
+     {
+      "from": 320.0,
+      "to": 325.0,
+      "peak": 179,
+      "lawn": 113,
+      "middle": 236.21,
+      "width": 1.6,
+      "peak_rb": 21.9
+     },
+     {
+      "from": 325.0,
+      "to": 330.0,
+      "peak": 165,
+      "lawn": 115,
+      "middle": 236.27,
+      "width": 1.05,
+      "peak_rb": 24.0
+     },
+     {
+      "from": 330.0,
+      "to": 335.0,
+      "peak": 174,
+      "lawn": 162,
+      "middle": 236.15,
+      "width": 1.18,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 335.0,
+      "to": 340.0,
+      "peak": 159,
+      "lawn": 123,
+      "middle": 236.25,
+      "width": 1.0,
+      "peak_rb": 21.1
+     },
+     {
+      "from": 340.0,
+      "to": 345.0,
+      "peak": 169,
+      "lawn": 116,
+      "middle": 236.2,
+      "width": 1.35,
+      "peak_rb": 25.0
+     },
+     {
+      "from": 345.0,
+      "to": 350.0,
+      "peak": 151,
+      "lawn": 109,
+      "middle": 236.26,
+      "width": 0.87,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 350.0,
+      "to": 355.0,
+      "peak": 138,
+      "lawn": 99,
+      "middle": 236.88,
+      "width": 1.02,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 355.0,
+      "to": 360.0,
+      "peak": 127,
+      "lawn": 105,
+      "middle": 236.8,
+      "width": 0.66,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 360.0,
+      "to": 365.0,
+      "peak": 140,
+      "lawn": 105,
+      "middle": 236.5,
+      "width": 0.66,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 365.0,
+      "to": 370.0,
+      "peak": 177,
+      "lawn": 177,
+      "middle": 239.69,
+      "width": 0.15,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 370.0,
+      "to": 375.0,
+      "peak": 177,
+      "lawn": 167,
+      "middle": 236.98,
+      "width": 3.36,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 375.0,
+      "to": 380.0,
+      "peak": 159,
+      "lawn": 119,
+      "middle": 236.09,
+      "width": 0.99,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 380.0,
+      "to": 385.0,
+      "peak": 157,
+      "lawn": 131,
+      "middle": 236.39,
+      "width": 0.83,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 385.0,
+      "to": 390.0,
+      "peak": 161,
+      "lawn": 129,
+      "middle": 236.25,
+      "width": 0.94,
+      "peak_rb": 19.2
+     },
+     {
+      "from": 390.0,
+      "to": 395.0,
+      "peak": 171,
+      "lawn": 150,
+      "middle": 235.99,
+      "width": 0.84,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 395.0,
+      "to": 400.0,
+      "peak": 169,
+      "lawn": 121,
+      "middle": 236.36,
+      "width": 1.39,
+      "peak_rb": 22.5
+     },
+     {
+      "from": 400.0,
+      "to": 405.0,
+      "peak": 168,
+      "lawn": 118,
+      "middle": 236.37,
+      "width": 1.27,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 405.0,
+      "to": 410.0,
+      "peak": 146,
+      "lawn": 120,
+      "middle": 236.25,
+      "width": 0.67,
+      "peak_rb": 17.7
+     },
+     {
+      "from": 410.0,
+      "to": 415.0,
+      "peak": 125,
+      "lawn": 102,
+      "middle": 235.79,
+      "width": 0.28,
+      "peak_rb": 10.2
+     },
+     {
+      "from": 415.0,
+      "to": 420.0,
+      "peak": 109,
+      "lawn": 87,
+      "middle": 236.14,
+      "width": 0.42,
+      "peak_rb": 8.0
+     },
+     {
+      "from": 420.0,
+      "to": 425.0,
+      "peak": 116,
+      "lawn": 111,
+      "middle": 235.61,
+      "width": 0.08,
+      "peak_rb": 13.9
+     },
+     {
+      "from": 430.0,
+      "to": 435.0,
+      "peak": 120,
+      "lawn": 104,
+      "middle": 235.69,
+      "width": 0.22,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 435.0,
+      "to": 440.0,
+      "peak": 132,
+      "lawn": 128,
+      "middle": 234.76,
+      "width": 0.03,
+      "peak_rb": 5.9
+     }
+    ],
+    "fit": {
+     "ends": [
+      [
+       237.96,
+       -345.0
+      ],
+      [
+       235.98,
+       440.0
+      ]
+     ],
+     "rms": 0.13,
+     "stretches": 135,
+     "used": 70,
+     "width_median": 0.87,
+     "width_quartiles": [
+      0.66,
+      1.11
+     ],
+     "concrete_ref": 175.0
+    }
+   },
+   "sunlit_stretches": {
+    "rows": [
+     {
+      "from": -345.0,
+      "to": -340.0,
+      "peak": 175,
+      "lawn": 108,
+      "middle": 237.92,
+      "width": 1.33,
+      "peak_rb": 18.2
+     },
+     {
+      "from": -340.0,
+      "to": -335.0,
+      "peak": 137,
+      "lawn": 95,
+      "middle": 237.78,
+      "width": 0.86,
+      "peak_rb": 14.4
+     },
+     {
+      "from": -335.0,
+      "to": -330.0,
+      "peak": 139,
+      "lawn": 109,
+      "middle": 237.83,
+      "width": 0.61,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -330.0,
+      "to": -325.0,
+      "peak": 139,
+      "lawn": 119,
+      "middle": 237.92,
+      "width": 0.36,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -310.0,
+      "to": -305.0,
+      "peak": 109,
+      "lawn": 84,
+      "middle": 237.42,
+      "width": 0.57,
+      "peak_rb": 13.0
+     },
+     {
+      "from": -300.0,
+      "to": -295.0,
+      "peak": 106,
+      "lawn": 82,
+      "middle": 238.02,
+      "width": 0.45,
+      "peak_rb": 11.0
+     },
+     {
+      "from": -295.0,
+      "to": -290.0,
+      "peak": 108,
+      "lawn": 80,
+      "middle": 238.09,
+      "width": 0.38,
+      "peak_rb": 12.8
+     },
+     {
+      "from": -290.0,
+      "to": -285.0,
+      "peak": 97,
+      "lawn": 82,
+      "middle": 237.8,
+      "width": 0.24,
+      "peak_rb": 13.0
+     },
+     {
+      "from": -275.0,
+      "to": -270.0,
+      "peak": 136,
+      "lawn": 80,
+      "middle": 238.04,
+      "width": 0.89,
+      "peak_rb": 12.0
+     },
+     {
+      "from": -270.0,
+      "to": -265.0,
+      "peak": 107,
+      "lawn": 98,
+      "middle": 238.02,
+      "width": 0.1,
+      "peak_rb": 14.8
+     },
+     {
+      "from": -250.0,
+      "to": -245.0,
+      "peak": 137,
+      "lawn": 100,
+      "middle": 237.61,
+      "width": 0.74,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -245.0,
+      "to": -240.0,
+      "peak": 114,
+      "lawn": 96,
+      "middle": 237.5,
+      "width": 0.39,
+      "peak_rb": 15.5
+     },
+     {
+      "from": -240.0,
+      "to": -235.0,
+      "peak": 111,
+      "lawn": 88,
+      "middle": 237.73,
+      "width": 0.38,
+      "peak_rb": 15.0
+     },
+     {
+      "from": -235.0,
+      "to": -230.0,
+      "peak": 101,
+      "lawn": 82,
+      "middle": 237.59,
+      "width": 0.24,
+      "peak_rb": 14.8
+     },
+     {
+      "from": -230.0,
+      "to": -225.0,
+      "peak": 131,
+      "lawn": 96,
+      "middle": 237.72,
+      "width": 0.56,
+      "peak_rb": 21.1
+     },
+     {
+      "from": -225.0,
+      "to": -220.0,
+      "peak": 157,
+      "lawn": 115,
+      "middle": 237.81,
+      "width": 0.87,
+      "peak_rb": 23.3
+     },
+     {
+      "from": -220.0,
+      "to": -215.0,
+      "peak": 161,
+      "lawn": 114,
+      "middle": 237.82,
+      "width": 0.97,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -210.0,
+      "to": -205.0,
+      "peak": 174,
+      "lawn": 111,
+      "middle": 237.59,
+      "width": 1.42,
+      "peak_rb": 22.4
+     },
+     {
+      "from": -205.0,
+      "to": -200.0,
+      "peak": 178,
+      "lawn": 112,
+      "middle": 237.58,
+      "width": 1.54,
+      "peak_rb": 22.2
+     },
+     {
+      "from": -200.0,
+      "to": -195.0,
+      "peak": 182,
+      "lawn": 178,
+      "middle": 235.55,
+      "width": 3.37,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -195.0,
+      "to": -190.0,
+      "peak": 172,
+      "lawn": 124,
+      "middle": 237.55,
+      "width": 1.5,
+      "peak_rb": 24.2
+     },
+     {
+      "from": -190.0,
+      "to": -185.0,
+      "peak": 180,
+      "lawn": 127,
+      "middle": 236.9,
+      "width": 1.93,
+      "peak_rb": 21.8
+     },
+     {
+      "from": -185.0,
+      "to": -180.0,
+      "peak": 167,
+      "lawn": 116,
+      "middle": 236.75,
+      "width": 1.44,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -180.0,
+      "to": -175.0,
+      "peak": 166,
+      "lawn": 105,
+      "middle": 236.73,
+      "width": 1.38,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -175.0,
+      "to": -170.0,
+      "peak": 136,
+      "lawn": 103,
+      "middle": 236.87,
+      "width": 0.75,
+      "peak_rb": 23.8
+     },
+     {
+      "from": -170.0,
+      "to": -165.0,
+      "peak": 127,
+      "lawn": 104,
+      "middle": 237.43,
+      "width": 0.49,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -165.0,
+      "to": -160.0,
+      "peak": 165,
+      "lawn": 164,
+      "middle": 234.7,
+      "width": 0.02,
+      "peak_rb": 9.7
+     },
+     {
+      "from": -155.0,
+      "to": -150.0,
+      "peak": 122,
+      "lawn": 105,
+      "middle": 237.39,
+      "width": 0.29,
+      "peak_rb": 16.7
+     },
+     {
+      "from": -150.0,
+      "to": -145.0,
+      "peak": 136,
+      "lawn": 100,
+      "middle": 237.61,
+      "width": 0.43,
+      "peak_rb": 15.8
+     },
+     {
+      "from": -140.0,
+      "to": -135.0,
+      "peak": 145,
+      "lawn": 107,
+      "middle": 237.6,
+      "width": 0.66,
+      "peak_rb": 18.2
+     },
+     {
+      "from": -135.0,
+      "to": -130.0,
+      "peak": 136,
+      "lawn": 107,
+      "middle": 237.48,
+      "width": 0.43,
+      "peak_rb": 18.6
+     },
+     {
+      "from": -130.0,
+      "to": -125.0,
+      "peak": 157,
+      "lawn": 114,
+      "middle": 237.32,
+      "width": 0.87,
+      "peak_rb": 21.7
+     },
+     {
+      "from": -125.0,
+      "to": -120.0,
+      "peak": 137,
+      "lawn": 112,
+      "middle": 237.38,
+      "width": 0.31,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -120.0,
+      "to": -115.0,
+      "peak": 159,
+      "lawn": 108,
+      "middle": 237.51,
+      "width": 0.87,
+      "peak_rb": 22.0
+     },
+     {
+      "from": -115.0,
+      "to": -110.0,
+      "peak": 157,
+      "lawn": 103,
+      "middle": 237.33,
+      "width": 0.72,
+      "peak_rb": 21.0
+     },
+     {
+      "from": -110.0,
+      "to": -105.0,
+      "peak": 192,
+      "lawn": 190,
+      "middle": 234.73,
+      "width": 0.55,
+      "peak_rb": 16.4
+     },
+     {
+      "from": -105.0,
+      "to": -100.0,
+      "peak": 139,
+      "lawn": 104,
+      "middle": 237.28,
+      "width": 0.66,
+      "peak_rb": 24.0
+     },
+     {
+      "from": -100.0,
+      "to": -95.0,
+      "peak": 142,
+      "lawn": 114,
+      "middle": 236.7,
+      "width": 1.08,
+      "peak_rb": 18.0
+     },
+     {
+      "from": -80.0,
+      "to": -75.0,
+      "peak": 145,
+      "lawn": 144,
+      "middle": 234.67,
+      "width": 0.0,
+      "peak_rb": 27.6
+     },
+     {
+      "from": -70.0,
+      "to": -65.0,
+      "peak": 161,
+      "lawn": 140,
+      "middle": 236.72,
+      "width": 1.14,
+      "peak_rb": 19.2
+     },
+     {
+      "from": -65.0,
+      "to": -60.0,
+      "peak": 142,
+      "lawn": 119,
+      "middle": 237.4,
+      "width": 0.37,
+      "peak_rb": 21.0
+     },
+     {
+      "from": -60.0,
+      "to": -55.0,
+      "peak": 138,
+      "lawn": 97,
+      "middle": 237.36,
+      "width": 0.65,
+      "peak_rb": 16.0
+     },
+     {
+      "from": -55.0,
+      "to": -50.0,
+      "peak": 115,
+      "lawn": 91,
+      "middle": 237.36,
+      "width": 0.37,
+      "peak_rb": 16.0
+     },
+     {
+      "from": -50.0,
+      "to": -45.0,
+      "peak": 133,
+      "lawn": 91,
+      "middle": 237.42,
+      "width": 0.63,
+      "peak_rb": 17.8
+     },
+     {
+      "from": -45.0,
+      "to": -40.0,
+      "peak": 127,
+      "lawn": 101,
+      "middle": 237.28,
+      "width": 0.45,
+      "peak_rb": 18.2
+     },
+     {
+      "from": -40.0,
+      "to": -35.0,
+      "peak": 165,
+      "lawn": 155,
+      "middle": 236.83,
+      "width": 0.36,
+      "peak_rb": 23.0
+     },
+     {
+      "from": -35.0,
+      "to": -30.0,
+      "peak": 135,
+      "lawn": 104,
+      "middle": 237.43,
+      "width": 0.79,
+      "peak_rb": 23.0
+     },
+     {
+      "from": -30.0,
+      "to": -25.0,
+      "peak": 147,
+      "lawn": 99,
+      "middle": 237.19,
+      "width": 0.9,
+      "peak_rb": 22.7
+     },
+     {
+      "from": -25.0,
+      "to": -20.0,
+      "peak": 157,
+      "lawn": 115,
+      "middle": 237.03,
+      "width": 0.75,
+      "peak_rb": 23.3
+     },
+     {
+      "from": -20.0,
+      "to": -15.0,
+      "peak": 154,
+      "lawn": 119,
+      "middle": 237.01,
+      "width": 0.63,
+      "peak_rb": 28.4
+     },
+     {
+      "from": -15.0,
+      "to": -10.0,
+      "peak": 157,
+      "lawn": 119,
+      "middle": 237.13,
+      "width": 0.71,
+      "peak_rb": 24.4
+     },
+     {
+      "from": -10.0,
+      "to": -5.0,
+      "peak": 153,
+      "lawn": 143,
+      "middle": 235.37,
+      "width": 0.25,
+      "peak_rb": 23.0
+     },
+     {
+      "from": -5.0,
+      "to": 0.0,
+      "peak": 127,
+      "lawn": 95,
+      "middle": 237.04,
+      "width": 0.68,
+      "peak_rb": 14.1
+     },
+     {
+      "from": 0.0,
+      "to": 5.0,
+      "peak": 120,
+      "lawn": 77,
+      "middle": 236.89,
+      "width": 0.64,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 5.0,
+      "to": 10.0,
+      "peak": 114,
+      "lawn": 75,
+      "middle": 236.87,
+      "width": 0.59,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 10.0,
+      "to": 15.0,
+      "peak": 124,
+      "lawn": 74,
+      "middle": 237.01,
+      "width": 0.75,
+      "peak_rb": 10.0
+     },
+     {
+      "from": 15.0,
+      "to": 20.0,
+      "peak": 130,
+      "lawn": 80,
+      "middle": 237.07,
+      "width": 0.71,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 20.0,
+      "to": 25.0,
+      "peak": 158,
+      "lawn": 114,
+      "middle": 236.91,
+      "width": 0.87,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 25.0,
+      "to": 30.0,
+      "peak": 167,
+      "lawn": 118,
+      "middle": 236.92,
+      "width": 1.01,
+      "peak_rb": 23.2
+     },
+     {
+      "from": 30.0,
+      "to": 35.0,
+      "peak": 163,
+      "lawn": 113,
+      "middle": 236.9,
+      "width": 1.03,
+      "peak_rb": 24.8
+     },
+     {
+      "from": 35.0,
+      "to": 40.0,
+      "peak": 182,
+      "lawn": 140,
+      "middle": 236.81,
+      "width": 1.99,
+      "peak_rb": 17.8
+     },
+     {
+      "from": 40.0,
+      "to": 45.0,
+      "peak": 154,
+      "lawn": 128,
+      "middle": 238.01,
+      "width": 0.54,
+      "peak_rb": 10.7
+     },
+     {
+      "from": 45.0,
+      "to": 50.0,
+      "peak": 174,
+      "lawn": 137,
+      "middle": 236.92,
+      "width": 2.36,
+      "peak_rb": 18.2
+     },
+     {
+      "from": 50.0,
+      "to": 55.0,
+      "peak": 189,
+      "lawn": 183,
+      "middle": 235.66,
+      "width": 8.57,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 55.0,
+      "to": 60.0,
+      "peak": 144,
+      "lawn": 125,
+      "middle": 236.97,
+      "width": 0.44,
+      "peak_rb": 21.7
+     },
+     {
+      "from": 60.0,
+      "to": 65.0,
+      "peak": 134,
+      "lawn": 133,
+      "middle": 234.67,
+      "width": 0.0,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 65.0,
+      "to": 70.0,
+      "peak": 128,
+      "lawn": 111,
+      "middle": 236.77,
+      "width": 0.15,
+      "peak_rb": 19.0
+     },
+     {
+      "from": 70.0,
+      "to": 75.0,
+      "peak": 105,
+      "lawn": 88,
+      "middle": 237.07,
+      "width": 0.39,
+      "peak_rb": 13.2
+     },
+     {
+      "from": 75.0,
+      "to": 80.0,
+      "peak": 97,
+      "lawn": 92,
+      "middle": 236.45,
+      "width": 0.09,
+      "peak_rb": 11.2
+     },
+     {
+      "from": 80.0,
+      "to": 85.0,
+      "peak": 120,
+      "lawn": 99,
+      "middle": 237.47,
+      "width": 0.54,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 90.0,
+      "to": 95.0,
+      "peak": 131,
+      "lawn": 99,
+      "middle": 236.92,
+      "width": 0.52,
+      "peak_rb": 16.0
+     },
+     {
+      "from": 95.0,
+      "to": 100.0,
+      "peak": 121,
+      "lawn": 102,
+      "middle": 236.94,
+      "width": 0.24,
+      "peak_rb": 14.9
+     },
+     {
+      "from": 100.0,
+      "to": 105.0,
+      "peak": 110,
+      "lawn": 99,
+      "middle": 236.88,
+      "width": 0.12,
+      "peak_rb": 14.7
+     },
+     {
+      "from": 105.0,
+      "to": 110.0,
+      "peak": 119,
+      "lawn": 98,
+      "middle": 236.61,
+      "width": 0.38,
+      "peak_rb": 12.1
+     },
+     {
+      "from": 110.0,
+      "to": 115.0,
+      "peak": 108,
+      "lawn": 91,
+      "middle": 236.73,
+      "width": 0.43,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 115.0,
+      "to": 120.0,
+      "peak": 108,
+      "lawn": 96,
+      "middle": 237.47,
+      "width": 0.18,
+      "peak_rb": 14.7
+     },
+     {
+      "from": 120.0,
+      "to": 125.0,
+      "peak": 120,
+      "lawn": 106,
+      "middle": 237.38,
+      "width": 0.24,
+      "peak_rb": 16.0
+     },
+     {
+      "from": 130.0,
+      "to": 135.0,
+      "peak": 121,
+      "lawn": 120,
+      "middle": 239.8,
+      "width": 0.0,
+      "peak_rb": 16.2
+     },
+     {
+      "from": 135.0,
+      "to": 140.0,
+      "peak": 126,
+      "lawn": 87,
+      "middle": 236.8,
+      "width": 0.88,
+      "peak_rb": 14.0
+     },
+     {
+      "from": 140.0,
+      "to": 145.0,
+      "peak": 123,
+      "lawn": 89,
+      "middle": 236.19,
+      "width": 0.62,
+      "peak_rb": 13.8
+     },
+     {
+      "from": 145.0,
+      "to": 150.0,
+      "peak": 108,
+      "lawn": 89,
+      "middle": 236.79,
+      "width": 0.29,
+      "peak_rb": 12.8
+     },
+     {
+      "from": 150.0,
+      "to": 155.0,
+      "peak": 107,
+      "lawn": 98,
+      "middle": 236.23,
+      "width": 0.1,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 155.0,
+      "to": 160.0,
+      "peak": 103,
+      "lawn": 94,
+      "middle": 236.52,
+      "width": 0.08,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 160.0,
+      "to": 165.0,
+      "peak": 111,
+      "lawn": 98,
+      "middle": 236.44,
+      "width": 0.19,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 165.0,
+      "to": 170.0,
+      "peak": 112,
+      "lawn": 90,
+      "middle": 236.54,
+      "width": 0.25,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 175.0,
+      "to": 180.0,
+      "peak": 121,
+      "lawn": 105,
+      "middle": 236.44,
+      "width": 0.21,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 180.0,
+      "to": 185.0,
+      "peak": 116,
+      "lawn": 102,
+      "middle": 236.35,
+      "width": 0.15,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 185.0,
+      "to": 190.0,
+      "peak": 131,
+      "lawn": 103,
+      "middle": 236.57,
+      "width": 0.44,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 190.0,
+      "to": 195.0,
+      "peak": 130,
+      "lawn": 101,
+      "middle": 236.46,
+      "width": 0.34,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 195.0,
+      "to": 200.0,
+      "peak": 175,
+      "lawn": 175,
+      "middle": 234.71,
+      "width": 0.04,
+      "peak_rb": 16.4
+     },
+     {
+      "from": 200.0,
+      "to": 205.0,
+      "peak": 184,
+      "lawn": 99,
+      "middle": 236.49,
+      "width": 1.76,
+      "peak_rb": 23.7
+     },
+     {
+      "from": 205.0,
+      "to": 210.0,
+      "peak": 182,
+      "lawn": 106,
+      "middle": 236.37,
+      "width": 1.76,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 210.0,
+      "to": 215.0,
+      "peak": 182,
+      "lawn": 104,
+      "middle": 236.41,
+      "width": 1.76,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 215.0,
+      "to": 220.0,
+      "peak": 182,
+      "lawn": 162,
+      "middle": 236.3,
+      "width": 1.94,
+      "peak_rb": 20.5
+     },
+     {
+      "from": 220.0,
+      "to": 225.0,
+      "peak": 141,
+      "lawn": 112,
+      "middle": 236.36,
+      "width": 0.67,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 225.0,
+      "to": 230.0,
+      "peak": 142,
+      "lawn": 113,
+      "middle": 236.41,
+      "width": 0.67,
+      "peak_rb": 18.7
+     },
+     {
+      "from": 230.0,
+      "to": 235.0,
+      "peak": 131,
+      "lawn": 108,
+      "middle": 236.27,
+      "width": 0.37,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 235.0,
+      "to": 240.0,
+      "peak": 148,
+      "lawn": 124,
+      "middle": 236.1,
+      "width": 0.52,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 250.0,
+      "to": 255.0,
+      "peak": 156,
+      "lawn": 105,
+      "middle": 236.38,
+      "width": 0.81,
+      "peak_rb": 19.8
+     },
+     {
+      "from": 255.0,
+      "to": 260.0,
+      "peak": 168,
+      "lawn": 112,
+      "middle": 236.35,
+      "width": 1.13,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 260.0,
+      "to": 265.0,
+      "peak": 170,
+      "lawn": 112,
+      "middle": 236.32,
+      "width": 1.19,
+      "peak_rb": 24.0
+     },
+     {
+      "from": 265.0,
+      "to": 270.0,
+      "peak": 171,
+      "lawn": 103,
+      "middle": 236.4,
+      "width": 1.39,
+      "peak_rb": 24.0
+     },
+     {
+      "from": 270.0,
+      "to": 275.0,
+      "peak": 164,
+      "lawn": 154,
+      "middle": 236.3,
+      "width": 0.3,
+      "peak_rb": 17.8
+     },
+     {
+      "from": 275.0,
+      "to": 280.0,
+      "peak": 159,
+      "lawn": 104,
+      "middle": 236.28,
+      "width": 0.93,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 280.0,
+      "to": 285.0,
+      "peak": 154,
+      "lawn": 103,
+      "middle": 236.3,
+      "width": 0.95,
+      "peak_rb": 23.1
+     },
+     {
+      "from": 285.0,
+      "to": 290.0,
+      "peak": 178,
+      "lawn": 174,
+      "middle": 236.18,
+      "width": 2.55,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 290.0,
+      "to": 295.0,
+      "peak": 170,
+      "lawn": 110,
+      "middle": 236.36,
+      "width": 1.28,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 295.0,
+      "to": 300.0,
+      "peak": 162,
+      "lawn": 115,
+      "middle": 236.26,
+      "width": 1.06,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 300.0,
+      "to": 305.0,
+      "peak": 151,
+      "lawn": 117,
+      "middle": 236.27,
+      "width": 0.83,
+      "peak_rb": 21.8
+     },
+     {
+      "from": 305.0,
+      "to": 310.0,
+      "peak": 167,
+      "lawn": 131,
+      "middle": 236.15,
+      "width": 0.87,
+      "peak_rb": 18.4
+     },
+     {
+      "from": 310.0,
+      "to": 315.0,
+      "peak": 188,
+      "lawn": 182,
+      "middle": 236.22,
+      "width": 3.15,
+      "peak_rb": 16.9
+     },
+     {
+      "from": 315.0,
+      "to": 320.0,
+      "peak": 180,
+      "lawn": 113,
+      "middle": 236.27,
+      "width": 1.67,
+      "peak_rb": 23.0
+     },
+     {
+      "from": 320.0,
+      "to": 325.0,
+      "peak": 179,
+      "lawn": 113,
+      "middle": 236.21,
+      "width": 1.6,
+      "peak_rb": 21.9
+     },
+     {
+      "from": 325.0,
+      "to": 330.0,
+      "peak": 165,
+      "lawn": 115,
+      "middle": 236.27,
+      "width": 1.05,
+      "peak_rb": 24.0
+     },
+     {
+      "from": 330.0,
+      "to": 335.0,
+      "peak": 174,
+      "lawn": 162,
+      "middle": 236.15,
+      "width": 1.18,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 335.0,
+      "to": 340.0,
+      "peak": 159,
+      "lawn": 123,
+      "middle": 236.25,
+      "width": 1.0,
+      "peak_rb": 21.1
+     },
+     {
+      "from": 340.0,
+      "to": 345.0,
+      "peak": 169,
+      "lawn": 116,
+      "middle": 236.2,
+      "width": 1.35,
+      "peak_rb": 25.0
+     },
+     {
+      "from": 345.0,
+      "to": 350.0,
+      "peak": 151,
+      "lawn": 109,
+      "middle": 236.26,
+      "width": 0.87,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 350.0,
+      "to": 355.0,
+      "peak": 138,
+      "lawn": 99,
+      "middle": 236.88,
+      "width": 1.02,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 355.0,
+      "to": 360.0,
+      "peak": 127,
+      "lawn": 105,
+      "middle": 236.8,
+      "width": 0.66,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 360.0,
+      "to": 365.0,
+      "peak": 140,
+      "lawn": 105,
+      "middle": 236.5,
+      "width": 0.66,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 365.0,
+      "to": 370.0,
+      "peak": 177,
+      "lawn": 177,
+      "middle": 239.69,
+      "width": 0.15,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 370.0,
+      "to": 375.0,
+      "peak": 177,
+      "lawn": 167,
+      "middle": 236.98,
+      "width": 3.36,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 375.0,
+      "to": 380.0,
+      "peak": 159,
+      "lawn": 119,
+      "middle": 236.09,
+      "width": 0.99,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 380.0,
+      "to": 385.0,
+      "peak": 157,
+      "lawn": 131,
+      "middle": 236.39,
+      "width": 0.83,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 385.0,
+      "to": 390.0,
+      "peak": 161,
+      "lawn": 129,
+      "middle": 236.25,
+      "width": 0.94,
+      "peak_rb": 19.2
+     },
+     {
+      "from": 390.0,
+      "to": 395.0,
+      "peak": 171,
+      "lawn": 150,
+      "middle": 235.99,
+      "width": 0.84,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 395.0,
+      "to": 400.0,
+      "peak": 169,
+      "lawn": 121,
+      "middle": 236.36,
+      "width": 1.39,
+      "peak_rb": 22.5
+     },
+     {
+      "from": 400.0,
+      "to": 405.0,
+      "peak": 168,
+      "lawn": 118,
+      "middle": 236.37,
+      "width": 1.27,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 405.0,
+      "to": 410.0,
+      "peak": 146,
+      "lawn": 120,
+      "middle": 236.25,
+      "width": 0.67,
+      "peak_rb": 17.7
+     },
+     {
+      "from": 410.0,
+      "to": 415.0,
+      "peak": 125,
+      "lawn": 102,
+      "middle": 235.79,
+      "width": 0.28,
+      "peak_rb": 10.2
+     },
+     {
+      "from": 415.0,
+      "to": 420.0,
+      "peak": 109,
+      "lawn": 87,
+      "middle": 236.14,
+      "width": 0.42,
+      "peak_rb": 8.0
+     },
+     {
+      "from": 420.0,
+      "to": 425.0,
+      "peak": 116,
+      "lawn": 111,
+      "middle": 235.61,
+      "width": 0.08,
+      "peak_rb": 13.9
+     },
+     {
+      "from": 430.0,
+      "to": 435.0,
+      "peak": 120,
+      "lawn": 104,
+      "middle": 235.69,
+      "width": 0.22,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 435.0,
+      "to": 440.0,
+      "peak": 132,
+      "lawn": 128,
+      "middle": 234.76,
+      "width": 0.03,
+      "peak_rb": 5.9
+     }
+    ],
+    "fit": {
+     "ends": [
+      [
+       237.99,
+       -345.0
+      ],
+      [
+       235.95,
+       440.0
+      ]
+     ],
+     "rms": 0.12,
+     "stretches": 135,
+     "used": 30,
+     "width_median": 1.16,
+     "width_quartiles": [
+      0.94,
+      1.41
+     ],
+     "concrete_ref": 175.0
+    }
+   }
+  },
+  "r173_Na": {
+   "where": "173rd Street, north side, Ontario to Wicker: y -353.5 to -346, x 133 to 222",
+   "all_stretches": {
+    "rows": [
+     {
+      "from": 133.0,
+      "to": 138.0,
+      "peak": 167,
+      "lawn": 158,
+      "middle": -346.88,
+      "width": 0.27,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 138.0,
+      "to": 143.0,
+      "peak": 174,
+      "lawn": 137,
+      "middle": -346.76,
+      "width": 1.05,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 143.0,
+      "to": 148.0,
+      "peak": 167,
+      "lawn": 113,
+      "middle": -346.86,
+      "width": 0.92,
+      "peak_rb": 20.9
+     },
+     {
+      "from": 148.0,
+      "to": 153.0,
+      "peak": 173,
+      "lawn": 112,
+      "middle": -346.95,
+      "width": 1.09,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 153.0,
+      "to": 158.0,
+      "peak": 158,
+      "lawn": 116,
+      "middle": -347.41,
+      "width": 0.78,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 158.0,
+      "to": 163.0,
+      "peak": 178,
+      "lawn": 116,
+      "middle": -347.13,
+      "width": 1.42,
+      "peak_rb": 25.0
+     },
+     {
+      "from": 163.0,
+      "to": 168.0,
+      "peak": 175,
+      "lawn": 117,
+      "middle": -347.28,
+      "width": 1.34,
+      "peak_rb": 23.0
+     },
+     {
+      "from": 168.0,
+      "to": 173.0,
+      "peak": 169,
+      "lawn": 117,
+      "middle": -347.47,
+      "width": 1.31,
+      "peak_rb": 23.6
+     },
+     {
+      "from": 173.0,
+      "to": 178.0,
+      "peak": 172,
+      "lawn": 116,
+      "middle": -347.43,
+      "width": 1.29,
+      "peak_rb": 23.6
+     },
+     {
+      "from": 178.0,
+      "to": 183.0,
+      "peak": 149,
+      "lawn": 135,
+      "middle": -348.46,
+      "width": 0.93,
+      "peak_rb": 15.1
+     },
+     {
+      "from": 183.0,
+      "to": 188.0,
+      "peak": 134,
+      "lawn": 123,
+      "middle": -351.81,
+      "width": 0.15,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 188.0,
+      "to": 193.0,
+      "peak": 124,
+      "lawn": 116,
+      "middle": -351.59,
+      "width": 0.12,
+      "peak_rb": 20.1
+     },
+     {
+      "from": 198.0,
+      "to": 203.0,
+      "peak": 135,
+      "lawn": 114,
+      "middle": -347.51,
+      "width": 0.38,
+      "peak_rb": 19.9
+     },
+     {
+      "from": 203.0,
+      "to": 208.0,
+      "peak": 143,
+      "lawn": 131,
+      "middle": -352.08,
+      "width": 0.3,
+      "peak_rb": 17.0
+     },
+     {
+      "from": 208.0,
+      "to": 213.0,
+      "peak": 155,
+      "lawn": 141,
+      "middle": -352.03,
+      "width": 0.36,
+      "peak_rb": 22.2
+     },
+     {
+      "from": 213.0,
+      "to": 218.0,
+      "peak": 157,
+      "lawn": 117,
+      "middle": -347.58,
+      "width": 0.88,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 218.0,
+      "to": 223.0,
+      "peak": 165,
+      "lawn": 122,
+      "middle": -347.31,
+      "width": 1.19,
+      "peak_rb": 22.9
+     }
+    ],
+    "fit": {
+     "ends": [
+      [
+       -346.96,
+       133.0
+      ],
+      [
+       -347.58,
+       222.0
+      ]
+     ],
+     "rms": 0.19,
+     "stretches": 17,
+     "used": 10,
+     "width_median": 1.14,
+     "width_quartiles": [
+      0.95,
+      1.31
+     ],
+     "concrete_ref": 175.0
+    }
+   },
+   "sunlit_stretches": {
+    "rows": [
+     {
+      "from": 133.0,
+      "to": 138.0,
+      "peak": 167,
+      "lawn": 158,
+      "middle": -346.88,
+      "width": 0.27,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 138.0,
+      "to": 143.0,
+      "peak": 174,
+      "lawn": 137,
+      "middle": -346.76,
+      "width": 1.05,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 143.0,
+      "to": 148.0,
+      "peak": 167,
+      "lawn": 113,
+      "middle": -346.86,
+      "width": 0.92,
+      "peak_rb": 20.9
+     },
+     {
+      "from": 148.0,
+      "to": 153.0,
+      "peak": 173,
+      "lawn": 112,
+      "middle": -346.95,
+      "width": 1.09,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 153.0,
+      "to": 158.0,
+      "peak": 158,
+      "lawn": 116,
+      "middle": -347.41,
+      "width": 0.78,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 158.0,
+      "to": 163.0,
+      "peak": 178,
+      "lawn": 116,
+      "middle": -347.13,
+      "width": 1.42,
+      "peak_rb": 25.0
+     },
+     {
+      "from": 163.0,
+      "to": 168.0,
+      "peak": 175,
+      "lawn": 117,
+      "middle": -347.28,
+      "width": 1.34,
+      "peak_rb": 23.0
+     },
+     {
+      "from": 168.0,
+      "to": 173.0,
+      "peak": 169,
+      "lawn": 117,
+      "middle": -347.47,
+      "width": 1.31,
+      "peak_rb": 23.6
+     },
+     {
+      "from": 173.0,
+      "to": 178.0,
+      "peak": 172,
+      "lawn": 116,
+      "middle": -347.43,
+      "width": 1.29,
+      "peak_rb": 23.6
+     },
+     {
+      "from": 178.0,
+      "to": 183.0,
+      "peak": 149,
+      "lawn": 135,
+      "middle": -348.46,
+      "width": 0.93,
+      "peak_rb": 15.1
+     },
+     {
+      "from": 183.0,
+      "to": 188.0,
+      "peak": 134,
+      "lawn": 123,
+      "middle": -351.81,
+      "width": 0.15,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 188.0,
+      "to": 193.0,
+      "peak": 124,
+      "lawn": 116,
+      "middle": -351.59,
+      "width": 0.12,
+      "peak_rb": 20.1
+     },
+     {
+      "from": 198.0,
+      "to": 203.0,
+      "peak": 135,
+      "lawn": 114,
+      "middle": -347.51,
+      "width": 0.38,
+      "peak_rb": 19.9
+     },
+     {
+      "from": 203.0,
+      "to": 208.0,
+      "peak": 143,
+      "lawn": 131,
+      "middle": -352.08,
+      "width": 0.3,
+      "peak_rb": 17.0
+     },
+     {
+      "from": 208.0,
+      "to": 213.0,
+      "peak": 155,
+      "lawn": 141,
+      "middle": -352.03,
+      "width": 0.36,
+      "peak_rb": 22.2
+     },
+     {
+      "from": 213.0,
+      "to": 218.0,
+      "peak": 157,
+      "lawn": 117,
+      "middle": -347.58,
+      "width": 0.88,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 218.0,
+      "to": 223.0,
+      "peak": 165,
+      "lawn": 122,
+      "middle": -347.31,
+      "width": 1.19,
+      "peak_rb": 22.9
+     }
+    ],
+    "fit": {
+     "ends": [
+      [
+       -346.59,
+       133.0
+      ],
+      [
+       -348.47,
+       222.0
+      ]
+     ],
+     "rms": 0.05,
+     "stretches": 17,
+     "used": 6,
+     "width_median": 1.3,
+     "width_quartiles": [
+      1.14,
+      1.33
+     ],
+     "concrete_ref": 175.0
+    }
+   }
+  },
+  "r173_Nb": {
+   "where": "173rd Street, north side, east of Wicker: y -353.5 to -346, x 238 to 328",
+   "all_stretches": {
+    "rows": [
+     {
+      "from": 238.0,
+      "to": 243.0,
+      "peak": 176,
+      "lawn": 129,
+      "middle": -348.22,
+      "width": 1.09,
+      "peak_rb": 26.0
+     },
+     {
+      "from": 243.0,
+      "to": 248.0,
+      "peak": 157,
+      "lawn": 135,
+      "middle": -352.05,
+      "width": 0.51,
+      "peak_rb": 18.6
+     },
+     {
+      "from": 248.0,
+      "to": 253.0,
+      "peak": 157,
+      "lawn": 139,
+      "middle": -352.1,
+      "width": 0.49,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 253.0,
+      "to": 258.0,
+      "peak": 156,
+      "lawn": 105,
+      "middle": -348.18,
+      "width": 0.95,
+      "peak_rb": 23.0
+     },
+     {
+      "from": 258.0,
+      "to": 263.0,
+      "peak": 171,
+      "lawn": 134,
+      "middle": -348.14,
+      "width": 1.45,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 263.0,
+      "to": 268.0,
+      "peak": 175,
+      "lawn": 168,
+      "middle": -348.2,
+      "width": 1.32,
+      "peak_rb": 17.7
+     },
+     {
+      "from": 268.0,
+      "to": 273.0,
+      "peak": 130,
+      "lawn": 117,
+      "middle": -352.0,
+      "width": 0.2,
+      "peak_rb": 19.9
+     },
+     {
+      "from": 273.0,
+      "to": 278.0,
+      "peak": 128,
+      "lawn": 122,
+      "middle": -351.95,
+      "width": 0.1,
+      "peak_rb": 16.1
+     },
+     {
+      "from": 278.0,
+      "to": 283.0,
+      "peak": 144,
+      "lawn": 128,
+      "middle": -347.95,
+      "width": 0.29,
+      "peak_rb": 14.0
+     },
+     {
+      "from": 283.0,
+      "to": 288.0,
+      "peak": 174,
+      "lawn": 117,
+      "middle": -348.4,
+      "width": 1.52,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 288.0,
+      "to": 293.0,
+      "peak": 165,
+      "lawn": 113,
+      "middle": -348.42,
+      "width": 1.38,
+      "peak_rb": 15.4
+     },
+     {
+      "from": 293.0,
+      "to": 298.0,
+      "peak": 168,
+      "lawn": 120,
+      "middle": -348.5,
+      "width": 1.33,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 298.0,
+      "to": 303.0,
+      "peak": 176,
+      "lawn": 133,
+      "middle": -348.75,
+      "width": 1.56,
+      "peak_rb": 10.2
+     },
+     {
+      "from": 303.0,
+      "to": 308.0,
+      "peak": 181,
+      "lawn": 122,
+      "middle": -348.57,
+      "width": 1.73,
+      "peak_rb": 15.4
+     },
+     {
+      "from": 308.0,
+      "to": 313.0,
+      "peak": 149,
+      "lawn": 130,
+      "middle": -347.85,
+      "width": 0.58,
+      "peak_rb": 12.1
+     },
+     {
+      "from": 313.0,
+      "to": 318.0,
+      "peak": 149,
+      "lawn": 133,
+      "middle": -347.45,
+      "width": 0.4,
+      "peak_rb": 10.6
+     },
+     {
+      "from": 318.0,
+      "to": 323.0,
+      "peak": 180,
+      "lawn": 140,
+      "middle": -348.61,
+      "width": 1.54,
+      "peak_rb": 23.2
+     },
+     {
+      "from": 323.0,
+      "to": 328.0,
+      "peak": 179,
+      "lawn": 147,
+      "middle": -348.72,
+      "width": 2.4,
+      "peak_rb": 18.0
+     }
+    ],
+    "fit": {
+     "ends": [
+      [
+       -348.1,
+       238.0
+      ],
+      [
+       -348.73,
+       328.0
+      ]
+     ],
+     "rms": 0.09,
+     "stretches": 18,
+     "used": 10,
+     "width_median": 1.48,
+     "width_quartiles": [
+      1.34,
+      1.56
+     ],
+     "concrete_ref": 175.0
+    }
+   },
+   "sunlit_stretches": {
+    "rows": [
+     {
+      "from": 238.0,
+      "to": 243.0,
+      "peak": 176,
+      "lawn": 129,
+      "middle": -348.22,
+      "width": 1.09,
+      "peak_rb": 26.0
+     },
+     {
+      "from": 243.0,
+      "to": 248.0,
+      "peak": 157,
+      "lawn": 135,
+      "middle": -352.05,
+      "width": 0.51,
+      "peak_rb": 18.6
+     },
+     {
+      "from": 248.0,
+      "to": 253.0,
+      "peak": 157,
+      "lawn": 139,
+      "middle": -352.1,
+      "width": 0.49,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 253.0,
+      "to": 258.0,
+      "peak": 156,
+      "lawn": 105,
+      "middle": -348.18,
+      "width": 0.95,
+      "peak_rb": 23.0
+     },
+     {
+      "from": 258.0,
+      "to": 263.0,
+      "peak": 171,
+      "lawn": 134,
+      "middle": -348.14,
+      "width": 1.45,
+      "peak_rb": 20.0
+     },
+     {
+      "from": 263.0,
+      "to": 268.0,
+      "peak": 175,
+      "lawn": 168,
+      "middle": -348.2,
+      "width": 1.32,
+      "peak_rb": 17.7
+     },
+     {
+      "from": 268.0,
+      "to": 273.0,
+      "peak": 130,
+      "lawn": 117,
+      "middle": -352.0,
+      "width": 0.2,
+      "peak_rb": 19.9
+     },
+     {
+      "from": 273.0,
+      "to": 278.0,
+      "peak": 128,
+      "lawn": 122,
+      "middle": -351.95,
+      "width": 0.1,
+      "peak_rb": 16.1
+     },
+     {
+      "from": 278.0,
+      "to": 283.0,
+      "peak": 144,
+      "lawn": 128,
+      "middle": -347.95,
+      "width": 0.29,
+      "peak_rb": 14.0
+     },
+     {
+      "from": 283.0,
+      "to": 288.0,
+      "peak": 174,
+      "lawn": 117,
+      "middle": -348.4,
+      "width": 1.52,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 288.0,
+      "to": 293.0,
+      "peak": 165,
+      "lawn": 113,
+      "middle": -348.42,
+      "width": 1.38,
+      "peak_rb": 15.4
+     },
+     {
+      "from": 293.0,
+      "to": 298.0,
+      "peak": 168,
+      "lawn": 120,
+      "middle": -348.5,
+      "width": 1.33,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 298.0,
+      "to": 303.0,
+      "peak": 176,
+      "lawn": 133,
+      "middle": -348.75,
+      "width": 1.56,
+      "peak_rb": 10.2
+     },
+     {
+      "from": 303.0,
+      "to": 308.0,
+      "peak": 181,
+      "lawn": 122,
+      "middle": -348.57,
+      "width": 1.73,
+      "peak_rb": 15.4
+     },
+     {
+      "from": 308.0,
+      "to": 313.0,
+      "peak": 149,
+      "lawn": 130,
+      "middle": -347.85,
+      "width": 0.58,
+      "peak_rb": 12.1
+     },
+     {
+      "from": 313.0,
+      "to": 318.0,
+      "peak": 149,
+      "lawn": 133,
+      "middle": -347.45,
+      "width": 0.4,
+      "peak_rb": 10.6
+     },
+     {
+      "from": 318.0,
+      "to": 323.0,
+      "peak": 180,
+      "lawn": 140,
+      "middle": -348.61,
+      "width": 1.54,
+      "peak_rb": 23.2
+     },
+     {
+      "from": 323.0,
+      "to": 328.0,
+      "peak": 179,
+      "lawn": 147,
+      "middle": -348.72,
+      "width": 2.4,
+      "peak_rb": 18.0
+     }
+    ],
+    "fit": {
+     "ends": [
+      [
+       -348.14,
+       238.0
+      ],
+      [
+       -348.67,
+       328.0
+      ]
+     ],
+     "rms": 0.04,
+     "stretches": 18,
+     "used": 6,
+     "width_median": 1.35,
+     "width_quartiles": [
+      1.15,
+      1.48
+     ],
+     "concrete_ref": 175.0
+    }
+   }
+  },
+  "172_N": {
+   "where": "172nd Street, north side (no sidewalk found)",
+   "all_stretches": {
+    "rows": [
+     {
+      "from": 135.0,
+      "to": 140.0,
+      "peak": 112,
+      "lawn": 111,
+      "middle": -145.18,
+      "width": 0.0,
+      "peak_rb": 23.0
+     },
+     {
+      "from": 140.0,
+      "to": 145.0,
+      "peak": 109,
+      "lawn": 108,
+      "middle": -145.74,
+      "width": 0.01,
+      "peak_rb": 25.0
+     },
+     {
+      "from": 150.0,
+      "to": 155.0,
+      "peak": 123,
+      "lawn": 123,
+      "middle": -145.2,
+      "width": 0.0,
+      "peak_rb": 18.0
+     },
+     {
+      "from": 155.0,
+      "to": 160.0,
+      "peak": 96,
+      "lawn": 92,
+      "middle": -146.18,
+      "width": 0.05,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 160.0,
+      "to": 165.0,
+      "peak": 75,
+      "lawn": 73,
+      "middle": -151.41,
+      "width": 0.02,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 165.0,
+      "to": 170.0,
+      "peak": 86,
+      "lawn": 76,
+      "middle": -151.04,
+      "width": 0.1,
+      "peak_rb": 12.0
+     },
+     {
+      "from": 170.0,
+      "to": 175.0,
+      "peak": 145,
+      "lawn": 119,
+      "middle": -149.99,
+      "width": 0.55,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 180.0,
+      "to": 185.0,
+      "peak": 126,
+      "lawn": 114,
+      "middle": -148.69,
+      "width": 0.3,
+      "peak_rb": 16.0
+     },
+     {
+      "from": 185.0,
+      "to": 190.0,
+      "peak": 126,
+      "lawn": 112,
+      "middle": -148.29,
+      "width": 0.35,
+      "peak_rb": 20.1
+     },
+     {
+      "from": 190.0,
+      "to": 195.0,
+      "peak": 132,
+      "lawn": 105,
+      "middle": -147.11,
+      "width": 0.3,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 195.0,
+      "to": 200.0,
+      "peak": 151,
+      "lawn": 130,
+      "middle": -147.84,
+      "width": 0.28,
+      "peak_rb": 25.3
+     },
+     {
+      "from": 200.0,
+      "to": 205.0,
+      "peak": 134,
+      "lawn": 108,
+      "middle": -149.29,
+      "width": 0.37,
+      "peak_rb": 21.0
+     },
+     {
+      "from": 205.0,
+      "to": 210.0,
+      "peak": 112,
+      "lawn": 98,
+      "middle": -146.67,
+      "width": 0.34,
+      "peak_rb": 17.9
+     },
+     {
+      "from": 210.0,
+      "to": 215.0,
+      "peak": 100,
+      "lawn": 97,
+      "middle": -149.39,
+      "width": 0.08,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 220.0,
+      "to": 225.0,
+      "peak": 160,
+      "lawn": 158,
+      "middle": -152.51,
+      "width": 0.04,
+      "peak_rb": 17.0
+     },
+     {
+      "from": 250.0,
+      "to": 255.0,
+      "peak": 124,
+      "lawn": 118,
+      "middle": -151.78,
+      "width": 0.08,
+      "peak_rb": -2.4
+     },
+     {
+      "from": 260.0,
+      "to": 265.0,
+      "peak": 149,
+      "lawn": 148,
+      "middle": -145.17,
+      "width": 0.0,
+      "peak_rb": 17.8
+     },
+     {
+      "from": 265.0,
+      "to": 270.0,
+      "peak": 106,
+      "lawn": 97,
+      "middle": -146.61,
+      "width": 0.19,
+      "peak_rb": 19.0
+     },
+     {
+      "from": 270.0,
+      "to": 275.0,
+      "peak": 106,
+      "lawn": 99,
+      "middle": -151.0,
+      "width": 0.17,
+      "peak_rb": 16.3
+     },
+     {
+      "from": 275.0,
+      "to": 280.0,
+      "peak": 132,
+      "lawn": 116,
+      "middle": -151.41,
+      "width": 0.22,
+      "peak_rb": 15.7
+     },
+     {
+      "from": 280.0,
+      "to": 285.0,
+      "peak": 123,
+      "lawn": 119,
+      "middle": -151.37,
+      "width": 0.09,
+      "peak_rb": 12.1
+     },
+     {
+      "from": 290.0,
+      "to": 295.0,
+      "peak": 110,
+      "lawn": 101,
+      "middle": -146.76,
+      "width": 0.17,
+      "peak_rb": 13.0
+     },
+     {
+      "from": 295.0,
+      "to": 300.0,
+      "peak": 106,
+      "lawn": 96,
+      "middle": -147.7,
+      "width": 0.27,
+      "peak_rb": 16.9
+     },
+     {
+      "from": 300.0,
+      "to": 305.0,
+      "peak": 143,
+      "lawn": 127,
+      "middle": -151.56,
+      "width": 0.43,
+      "peak_rb": 14.9
+     },
+     {
+      "from": 310.0,
+      "to": 315.0,
+      "peak": 100,
+      "lawn": 99,
+      "middle": -152.06,
+      "width": 0.01,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 320.0,
+      "to": 325.0,
+      "peak": 134,
+      "lawn": 124,
+      "middle": -150.11,
+      "width": 0.16,
+      "peak_rb": 20.5
+     }
+    ],
+    "fit": {
+     "ends": [
+      [
+       -150.99,
+       135.0
+      ],
+      [
+       -143.16,
+       328.0
+      ]
+     ],
+     "rms": 1.12,
+     "stretches": 26,
+     "used": 3,
+     "width_median": 0.37,
+     "width_quartiles": [
+      0.33,
+      0.46
+     ],
+     "concrete_ref": 175.0
+    }
+   }
+  },
+  "172_S": {
+   "where": "172nd Street, south side (no sidewalk found)",
+   "all_stretches": {
+    "rows": [
+     {
+      "from": 145.0,
+      "to": 150.0,
+      "peak": 56,
+      "lawn": 55,
+      "middle": -169.33,
+      "width": 0.0,
+      "peak_rb": 1.0
+     },
+     {
+      "from": 150.0,
+      "to": 155.0,
+      "peak": 87,
+      "lawn": 76,
+      "middle": -167.43,
+      "width": 0.28,
+      "peak_rb": 10.8
+     },
+     {
+      "from": 155.0,
+      "to": 160.0,
+      "peak": 89,
+      "lawn": 83,
+      "middle": -166.66,
+      "width": 0.1,
+      "peak_rb": 13.0
+     },
+     {
+      "from": 160.0,
+      "to": 165.0,
+      "peak": 96,
+      "lawn": 92,
+      "middle": -165.33,
+      "width": 0.04,
+      "peak_rb": 14.2
+     },
+     {
+      "from": 165.0,
+      "to": 170.0,
+      "peak": 86,
+      "lawn": 73,
+      "middle": -166.61,
+      "width": 0.23,
+      "peak_rb": 9.8
+     },
+     {
+      "from": 170.0,
+      "to": 175.0,
+      "peak": 62,
+      "lawn": 56,
+      "middle": -164.41,
+      "width": 0.09,
+      "peak_rb": -6.7
+     },
+     {
+      "from": 175.0,
+      "to": 180.0,
+      "peak": 114,
+      "lawn": 100,
+      "middle": -164.93,
+      "width": 0.4,
+      "peak_rb": 9.0
+     },
+     {
+      "from": 180.0,
+      "to": 185.0,
+      "peak": 119,
+      "lawn": 116,
+      "middle": -168.52,
+      "width": 0.06,
+      "peak_rb": 13.8
+     },
+     {
+      "from": 195.0,
+      "to": 200.0,
+      "peak": 101,
+      "lawn": 99,
+      "middle": -169.23,
+      "width": 0.01,
+      "peak_rb": 14.7
+     },
+     {
+      "from": 210.0,
+      "to": 215.0,
+      "peak": 99,
+      "lawn": 99,
+      "middle": -169.4,
+      "width": 0.0,
+      "peak_rb": 15.5
+     },
+     {
+      "from": 215.0,
+      "to": 220.0,
+      "peak": 119,
+      "lawn": 102,
+      "middle": -164.82,
+      "width": 0.57,
+      "peak_rb": 22.0
+     },
+     {
+      "from": 225.0,
+      "to": 230.0,
+      "peak": 166,
+      "lawn": 164,
+      "middle": -165.92,
+      "width": 0.39,
+      "peak_rb": 10.0
+     },
+     {
+      "from": 230.0,
+      "to": 235.0,
+      "peak": 170,
+      "lawn": 167,
+      "middle": -165.46,
+      "width": 0.76,
+      "peak_rb": 12.9
+     },
+     {
+      "from": 235.0,
+      "to": 240.0,
+      "peak": 150,
+      "lawn": 143,
+      "middle": -163.0,
+      "width": 0.21,
+      "peak_rb": 12.8
+     },
+     {
+      "from": 240.0,
+      "to": 245.0,
+      "peak": 148,
+      "lawn": 140,
+      "middle": -162.48,
+      "width": 0.1,
+      "peak_rb": 10.0
+     },
+     {
+      "from": 250.0,
+      "to": 255.0,
+      "peak": 164,
+      "lawn": 163,
+      "middle": -162.37,
+      "width": 0.03,
+      "peak_rb": 7.4
+     },
+     {
+      "from": 255.0,
+      "to": 260.0,
+      "peak": 163,
+      "lawn": 158,
+      "middle": -162.34,
+      "width": 0.1,
+      "peak_rb": 8.0
+     },
+     {
+      "from": 260.0,
+      "to": 265.0,
+      "peak": 163,
+      "lawn": 157,
+      "middle": -162.9,
+      "width": 0.17,
+      "peak_rb": 8.1
+     },
+     {
+      "from": 265.0,
+      "to": 270.0,
+      "peak": 135,
+      "lawn": 108,
+      "middle": -167.75,
+      "width": 1.12,
+      "peak_rb": -6.0
+     },
+     {
+      "from": 270.0,
+      "to": 275.0,
+      "peak": 126,
+      "lawn": 86,
+      "middle": -164.71,
+      "width": 0.43,
+      "peak_rb": 14.4
+     },
+     {
+      "from": 290.0,
+      "to": 295.0,
+      "peak": 162,
+      "lawn": 155,
+      "middle": -162.37,
+      "width": 0.11,
+      "peak_rb": 13.0
+     },
+     {
+      "from": 295.0,
+      "to": 300.0,
+      "peak": 111,
+      "lawn": 111,
+      "middle": -169.35,
+      "width": 0.0,
+      "peak_rb": 4.8
+     },
+     {
+      "from": 310.0,
+      "to": 315.0,
+      "peak": 163,
+      "lawn": 162,
+      "middle": -162.34,
+      "width": 0.01,
+      "peak_rb": 11.9
+     },
+     {
+      "from": 315.0,
+      "to": 320.0,
+      "peak": 113,
+      "lawn": 110,
+      "middle": -162.36,
+      "width": 0.02,
+      "peak_rb": 8.0
+     },
+     {
+      "from": 320.0,
+      "to": 325.0,
+      "peak": 141,
+      "lawn": 134,
+      "middle": -163.6,
+      "width": 0.23,
+      "peak_rb": 11.0
+     },
+     {
+      "from": 325.0,
+      "to": 330.0,
+      "peak": 121,
+      "lawn": 117,
+      "middle": -164.22,
+      "width": 0.07,
+      "peak_rb": 13.0
+     }
+    ],
+    "fit": null
+   }
+  },
+  "171_S": {
+   "where": "171st Street, south side east of Ontario (shadow, not readable)",
+   "all_stretches": {
+    "rows": [
+     {
+      "from": 138.0,
+      "to": 143.0,
+      "peak": 129,
+      "lawn": 127,
+      "middle": 37.29,
+      "width": 0.03,
+      "peak_rb": 28.8
+     },
+     {
+      "from": 143.0,
+      "to": 148.0,
+      "peak": 133,
+      "lawn": 132,
+      "middle": 38.15,
+      "width": 0.01,
+      "peak_rb": 31.1
+     },
+     {
+      "from": 148.0,
+      "to": 153.0,
+      "peak": 129,
+      "lawn": 125,
+      "middle": 37.45,
+      "width": 0.04,
+      "peak_rb": 33.8
+     },
+     {
+      "from": 153.0,
+      "to": 158.0,
+      "peak": 133,
+      "lawn": 130,
+      "middle": 37.67,
+      "width": 0.09,
+      "peak_rb": 34.1
+     },
+     {
+      "from": 158.0,
+      "to": 163.0,
+      "peak": 133,
+      "lawn": 127,
+      "middle": 32.56,
+      "width": 0.04,
+      "peak_rb": 31.0
+     },
+     {
+      "from": 163.0,
+      "to": 168.0,
+      "peak": 130,
+      "lawn": 128,
+      "middle": 31.28,
+      "width": 0.01,
+      "peak_rb": 25.5
+     },
+     {
+      "from": 168.0,
+      "to": 173.0,
+      "peak": 130,
+      "lawn": 115,
+      "middle": 35.27,
+      "width": 0.68,
+      "peak_rb": 14.0
+     },
+     {
+      "from": 173.0,
+      "to": 178.0,
+      "peak": 135,
+      "lawn": 125,
+      "middle": 34.47,
+      "width": 0.35,
+      "peak_rb": 16.3
+     },
+     {
+      "from": 178.0,
+      "to": 183.0,
+      "peak": 139,
+      "lawn": 132,
+      "middle": 33.14,
+      "width": 0.43,
+      "peak_rb": 15.3
+     },
+     {
+      "from": 188.0,
+      "to": 193.0,
+      "peak": 156,
+      "lawn": 156,
+      "middle": 38.4,
+      "width": 0.0,
+      "peak_rb": 14.0
+     },
+     {
+      "from": 208.0,
+      "to": 213.0,
+      "peak": 98,
+      "lawn": 91,
+      "middle": 32.34,
+      "width": 0.09,
+      "peak_rb": 15.0
+     },
+     {
+      "from": 213.0,
+      "to": 218.0,
+      "peak": 104,
+      "lawn": 92,
+      "middle": 37.35,
+      "width": 0.13,
+      "peak_rb": 14.9
+     },
+     {
+      "from": 218.0,
+      "to": 223.0,
+      "peak": 136,
+      "lawn": 112,
+      "middle": 37.3,
+      "width": 0.46,
+      "peak_rb": 10.9
+     }
+    ],
+    "fit": null
+   }
+  }
+ },
+ "lines_used": [
+  {
+   "name": "sidewalk on the west side of Ontario Avenue",
+   "a": [
+    121.28,
+    -362
+   ],
+   "b": [
+    119.9,
+    47
+   ],
+   "width": 1.4,
+   "source": "ontario_W"
+  },
+  {
+   "name": "sidewalk on the east side of Ontario Avenue",
+   "a": [
+    138.1,
+    -362
+   ],
+   "b": [
+    136.64,
+    47
+   ],
+   "width": 1.4,
+   "source": "ontario_E"
+  },
+  {
+   "name": "sidewalk on the west side of Woodmar Avenue",
+   "a": [
+    -180.17,
+    -268
+   ],
+   "b": [
+    -181.08,
+    434.0
+   ],
+   "width": 1.1,
+   "source": "woodmar_W"
+  },
+  {
+   "name": "sidewalk on the east side of Wicker Avenue",
+   "a": [
+    238.0,
+    -362
+   ],
+   "b": [
+    236.0,
+    434.0
+   ],
+   "width": 1.3,
+   "source": "wicker_E"
+  },
+  {
+   "name": "sidewalk on the north side of 173rd Street, east campus drive to Ontario Avenue",
+   "a": [
+    80,
+    -346.33
+   ],
+   "b": [
+    126,
+    -346.93
+   ],
+   "width": 1.5,
+   "source": "r173_Nc"
+  },
+  {
+   "name": "sidewalk on the north side of 173rd Street, Ontario to Wicker Avenue",
+   "a": [
+    131,
+    -346.95
+   ],
+   "b": [
+    226,
+    -347.61
+   ],
+   "width": 1.4,
+   "source": "r173_Na"
+  },
+  {
+   "name": "sidewalk on the north side of 173rd Street, east of Wicker Avenue",
+   "a": [
+    232,
+    -348.06
+   ],
+   "b": [
+    330,
+    -348.74
+   ],
+   "width": 1.5,
+   "source": "r173_Nb"
+  }
+ ],
+ "note_r173_Nc": "173rd Street's north side from the east campus drive to Ontario was read with the campus stretch of the same side (41 of 41 clear, width median 2.61 m before the cut west of x = 80); its line ((84, -346.38), (124, -346.90)) and 1.5 m width are in lines_used; no separate file was kept.",
+ "pieces": [
+  {
+   "name": "sidewalk on the west side of Ontario Avenue",
+   "length_m": 388.5,
+   "trees_inside": [
+    [
+     119.5,
+     29.5
+    ],
+    [
+     120.5,
+     -159.5
+    ],
+    [
+     120.5,
+     -224.5
+    ],
+    [
+     120.5,
+     -232.5
+    ]
+   ],
+   "pts": [
+    [
+     121.94,
+     -350.5
+    ],
+    [
+     120.63,
+     38.0
+    ],
+    [
+     119.23,
+     38.0
+    ],
+    [
+     120.54,
+     -350.5
+    ],
+    [
+     121.94,
+     -350.5
+    ]
+   ]
+  },
+  {
+   "name": "sidewalk on the east side of Ontario Avenue, piece 1 of 2",
+   "length_m": 188.5,
+   "trees_inside": [],
+   "pts": [
+    [
+     138.76,
+     -351.5
+    ],
+    [
+     138.09,
+     -163.0
+    ],
+    [
+     136.69,
+     -163.0
+    ],
+    [
+     137.36,
+     -351.5
+    ],
+    [
+     138.76,
+     -351.5
+    ]
+   ]
+  },
+  {
+   "name": "sidewalk on the east side of Ontario Avenue, piece 2 of 2",
+   "length_m": 190.0,
+   "trees_inside": [],
+   "pts": [
+    [
+     138.05,
+     -151.5
+    ],
+    [
+     137.37,
+     38.5
+    ],
+    [
+     135.97,
+     38.49
+    ],
+    [
+     136.65,
+     -151.5
+    ],
+    [
+     138.05,
+     -151.5
+    ]
+   ]
+  },
+  {
+   "name": "sidewalk on the west side of Woodmar Avenue, piece 1 of 3",
+   "length_m": 256.0,
+   "trees_inside": [
+    [
+     -180.5,
+     -162.5
+    ]
+   ],
+   "pts": [
+    [
+     -179.62,
+     -268.0
+    ],
+    [
+     -179.95,
+     -12.0
+    ],
+    [
+     -181.05,
+     -12.0
+    ],
+    [
+     -180.72,
+     -268.0
+    ],
+    [
+     -179.62,
+     -268.0
+    ]
+   ]
+  },
+  {
+   "name": "sidewalk on the west side of Woodmar Avenue, piece 2 of 3",
+   "length_m": 48.0,
+   "trees_inside": [],
+   "pts": [
+    [
+     -179.96,
+     -7.5
+    ],
+    [
+     -180.02,
+     40.5
+    ],
+    [
+     -181.12,
+     40.5
+    ],
+    [
+     -181.06,
+     -7.5
+    ],
+    [
+     -179.96,
+     -7.5
+    ]
+   ]
+  },
+  {
+   "name": "sidewalk on the west side of Woodmar Avenue, piece 3 of 3",
+   "length_m": 382.5,
+   "trees_inside": [],
+   "pts": [
+    [
+     -180.03,
+     51.5
+    ],
+    [
+     -180.53,
+     434.0
+    ],
+    [
+     -181.63,
+     434.0
+    ],
+    [
+     -181.13,
+     51.5
+    ],
+    [
+     -180.03,
+     51.5
+    ]
+   ]
+  },
+  {
+   "name": "sidewalk on the east side of Wicker Avenue, piece 1 of 5",
+   "length_m": 186.0,
+   "trees_inside": [
+    [
+     237.5,
+     -290.5
+    ]
+   ],
+   "pts": [
+    [
+     238.63,
+     -352.5
+    ],
+    [
+     238.16,
+     -166.5
+    ],
+    [
+     236.86,
+     -166.5
+    ],
+    [
+     237.33,
+     -352.5
+    ],
+    [
+     238.63,
+     -352.5
+    ]
+   ]
+  },
+  {
+   "name": "sidewalk on the east side of Wicker Avenue, piece 2 of 5",
+   "length_m": 104.5,
+   "trees_inside": [],
+   "pts": [
+    [
+     238.13,
+     -155.5
+    ],
+    [
+     237.87,
+     -51.0
+    ],
+    [
+     236.57,
+     -51.0
+    ],
+    [
+     236.83,
+     -155.5
+    ],
+    [
+     238.13,
+     -155.5
+    ]
+   ]
+  },
+  {
+   "name": "sidewalk on the east side of Wicker Avenue, piece 3 of 5",
+   "length_m": 84.5,
+   "trees_inside": [],
+   "pts": [
+    [
+     237.86,
+     -46.5
+    ],
+    [
+     237.64,
+     38.0
+    ],
+    [
+     236.34,
+     38.0
+    ],
+    [
+     236.56,
+     -46.5
+    ],
+    [
+     237.86,
+     -46.5
+    ]
+   ]
+  },
+  {
+   "name": "sidewalk on the east side of Wicker Avenue, piece 4 of 5",
+   "length_m": 192.0,
+   "trees_inside": [
+    [
+     236.5,
+     135.5
+    ],
+    [
+     237.5,
+     95.5
+    ],
+    [
+     237.5,
+     89.5
+    ]
+   ],
+   "pts": [
+    [
+     237.62,
+     49.5
+    ],
+    [
+     237.13,
+     241.5
+    ],
+    [
+     235.83,
+     241.5
+    ],
+    [
+     236.32,
+     49.5
+    ],
+    [
+     237.62,
+     49.5
+    ]
+   ]
+  },
+  {
+   "name": "sidewalk on the east side of Wicker Avenue, piece 5 of 5",
+   "length_m": 187.5,
+   "trees_inside": [],
+   "pts": [
+    [
+     237.12,
+     246.5
+    ],
+    [
+     236.65,
+     434.0
+    ],
+    [
+     235.35,
+     434.0
+    ],
+    [
+     235.82,
+     246.5
+    ],
+    [
+     237.12,
+     246.5
+    ]
+   ]
+  },
+  {
+   "name": "sidewalk on the north side of 173rd Street, east campus drive to Ontario Avenue",
+   "length_m": 44.5,
+   "trees_inside": [],
+   "pts": [
+    [
+     79.99,
+     -347.08
+    ],
+    [
+     124.49,
+     -347.66
+    ],
+    [
+     124.51,
+     -346.16
+    ],
+    [
+     80.01,
+     -345.58
+    ],
+    [
+     79.99,
+     -347.08
+    ]
+   ]
+  },
+  {
+   "name": "sidewalk on the north side of 173rd Street, Ontario to Wicker Avenue",
+   "length_m": 89.5,
+   "trees_inside": [
+    [
+     200.5,
+     -347.5
+    ]
+   ],
+   "pts": [
+    [
+     133.5,
+     -347.67
+    ],
+    [
+     222.99,
+     -348.29
+    ],
+    [
+     223.0,
+     -346.89
+    ],
+    [
+     133.5,
+     -346.27
+    ],
+    [
+     133.5,
+     -347.67
+    ]
+   ]
+  },
+  {
+   "name": "sidewalk on the north side of 173rd Street, east of Wicker Avenue, piece 1 of 2",
+   "length_m": 62.0,
+   "trees_inside": [],
+   "pts": [
+    [
+     234.49,
+     -348.83
+    ],
+    [
+     296.49,
+     -349.26
+    ],
+    [
+     296.5,
+     -347.76
+    ],
+    [
+     234.51,
+     -347.33
+    ],
+    [
+     234.49,
+     -348.83
+    ]
+   ]
+  },
+  {
+   "name": "sidewalk on the north side of 173rd Street, east of Wicker Avenue, piece 2 of 2",
+   "length_m": 22.0,
+   "trees_inside": [],
+   "pts": [
+    [
+     302.49,
+     -349.3
+    ],
+    [
+     324.49,
+     -349.45
+    ],
+    [
+     324.5,
+     -347.95
+    ],
+    [
+     302.5,
+     -347.8
+    ],
+    [
+     302.49,
+     -349.3
+    ]
+   ]
+  }
+ ],
+ "clearance": "Each piece stops 0.4 m short of the car surfaces both on c7123d0 and on the street-widths commit d3fd382 (171st about 1 m further south, 172nd narrower): three north ends at 171st were cut 0.5 to 1 m for it. Checked on both: no car cell under any piece, no level changed."
+}

@@ -1,5 +1,42 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 later still (street sidewalks kept clear of the redrawn concrete streets) · Claude with Jih · claude/fix-campus-surfaces-6f2078
+Did: the street-widths work (commit `d3fd382`, not merged) moves 171st Street about 1 m south and narrows 172nd.
+Built its car surfaces with this branch's patches in scratch. Two sidewalk pieces would have covered 3 cells each
+of the moved 171st (Ontario east, Woodmar west); a third came inside the 0.4 m margin (Wicker east). Their north
+ends are cut 0.5 to 1 m, so every piece clears both grounds: now 2,426 m, 3,128 m². Checked on both: no car cell
+under any piece, no level changed; on today's ground graph, map and route byte-identical, ground look check and
+walk line check pass. Evidence: `docs/reports/2026-12-10-campus-surfaces/` (README, `measurements.json`
+`clearance`). Left: once that work lands, Ontario's and Wicker's east sidewalks could run 1 to 2.5 m closer to
+the narrowed 172nd. Simulation only.
+
+## 2026-12-10 later (the rest of the unsure ground: street sidewalks, a trench under spruces, houses past Wicker) · Claude with Jih · claude/fix-campus-surfaces-6f2078
+Did: the ground the 10 Dec survey left unsure, with site patches and house blocks only (no walk line, route edge
+or `path_corrections`: the walk-lines work owns those). Every edge was read off the 2023 aerial as brightness
+numbers. Street View was used only for what a strip is (`worlds_src/street_view/ground_2026-12-10_campus.yaml`,
+gv-06 to gv-12, nothing kept).
+(1) Sidewalks OSM does not map were lawn: both sides of Ontario, Woodmar's west side, Wicker's east side and
+173rd's north side. They are now 15 `concrete` pieces, 2,428 m and 3,131 m². Middle lines come from 5 m
+stretches (straight within 0.09 to 0.20 m rms). Widths come from sunlit stretches scaled by 1.12 (calibrated on a
+walk the 15 cm picture measures): 1.1 to 1.5 m, +/- 0.3 m. Each piece stops 0.4 m short of every car surface, so
+no level changes; 10 lidar trees on them dropped (1,100 to 1,090).
+(2) A 7 m road-level trench with curbs under the spruce row north of the Classroom Office Building (no lidar
+ground under the trees, filled from the car park): `grass`.
+(3) Lawshe Hall's overhang edge and the lit fringe of a shadow at the Classroom Office Building, both painted as
+paving: `grass`.
+(4) Houses north of 170th Street east of Wicker drawn as paving: two `house_blocks`, leaving out the mapped car
+park.
+Before to after: paving islands on lawn 13 / 172 m² to 8 / 59 m²; ragged paving off walks, kerbs and patches
+123 / 1,667 m² to 102 / 1,386 m²; lawn islands in shadow 18 to 15. The 10 Dec ragged measure rose (14,920 to
+18,286 m²) because it counts any strip under 2.2 m wide, the new sidewalks included.
+Evidence: `docs/reports/2026-12-10-campus-surfaces/` (before/after picture, measurements, scripts). Ground look
+check and walk line check pass on a scratch build. Graph, map and route are byte-identical to the committed
+ones. `tools/unity_look/build_all.py` into a scratch folder: every layer check passes (truth 57, ground 26/26,
+buildings 14/14, props). Unity project not rebuilt. Gazebo not run (D-018).
+Left: 172nd has no sidewalk (gv-08 agrees; no raised curb either, the model has one); 171st south and 170th under
+trees; the 170th gap at x 254 to 272 and Woodmar's width for the street-widths work; Lawshe's outline is its
+ground floor, 3.6 m inside the roof edge. Simulation only.
+
 ## 2026-12-10 late (building outlines against the 2018 lidar roofs: OSM's are about 1.5 m west) · Claude with Jih · claude/spike-building-offsets-a015af
 Did: task from the campus session: do the OSM building outlines share the walk lines' shift (0.83 m west,
 0.70 m north of the 2023 photo)? New `tools/campus_building_fit.py` (measures, changes nothing): roof points in
