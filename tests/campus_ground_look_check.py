@@ -65,7 +65,12 @@ class Picture:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=None, help="write the result JSON here")
+    ap.add_argument("--share", default=None, help="a built campus (campus/, models/), e.g. from build_all.py's --work;"
+                    " default: the colcon install")
     a = ap.parse_args()
+    global SHARE
+    if a.share:
+        SHARE = Path(a.share)
     tex = SHARE / "models/pnw_ground/materials/textures"
     if not (tex / "painted.json").exists():
         print("FAIL: no painted ground in the build (built with --ground-look photo, or not built)")
