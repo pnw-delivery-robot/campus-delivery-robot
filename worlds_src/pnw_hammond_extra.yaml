@@ -771,9 +771,11 @@ site_patches:
     source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (55 of 72 clear, straight within 0.18 m rms), width 1.4 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-01 (May 2024): a lawn strip and a concrete sidewalk on both sides"
     pts: [[138.05, -151.50], [137.37, 38.50], [135.97, 38.49], [136.65, -151.50], [138.05, -151.50]]
   - name: sidewalk on the west side of Woodmar Avenue, piece 1 of 3
+    # corrected 10 Dec (round 2, docs/reports/2026-12-10-ragged-ground/): this piece first lay at x = -180.4, on the front
+    # lawns. The 10 Dec scan searched only x -184.5 to -177.5, and Street View gv-07 was taken north of the jog.
     material: concrete
-    source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (44 of 126 clear, straight within 0.14 m rms), width 1.1 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-07 (May 2024): curb, lawn strip, concrete sidewalk crossed by driveways, houses"
-    pts: [[-179.62, -268.00], [-179.95, -12.00], [-181.05, -12.00], [-180.72, -268.00], [-179.62, -268.00]]
+    source: "2023 IndianaMap aerial at 50 cm, read across Woodmar Avenue south of the jog (x -184 to -164): the only line is beside the street, middle x = -170.4 (8 of 8 windows; 30 of 31 clear 5 m stretches from y = -251 to -58, rms 0.11 m), bending with the street to x = -180.0 at 173rd Street and west with the jog to x = -177.7 at y = -10; nothing along x = -180.4. Middle = centroid of the brightness above the lawn (peaks 150 to 189 against lawn 100 to 125); width 1.6 m = the median of the sunlit stretches (1.41) times 1.12, the 10 Dec calibration, +/- 0.3 m; cut 0.4 m short of every car surface. Faint under trees between y = -20 and -10 (25 to 38 above the lawn). Street View Jun 2024 (gr2-01): a curb, a lawn strip, a concrete sidewalk, front lawns, nothing further west"
+    pts: [[-179.79, -307.9], [-178.49, -298.88], [-177.19, -290.87], [-175.79, -282.86], [-174.29, -274.85], [-172.69, -266.88], [-170.89, -250.96], [-171.32, -58.03], [-172.2, -46.08], [-172.99, -40.11], [-173.58, -36.17], [-175.79, -28.15], [-176.49, -22.13], [-178.3, -14.11], [-178.38, -12.4], [-176.78, -12.4], [-176.7, -13.89], [-174.91, -21.87], [-174.21, -27.85], [-172.02, -35.83], [-171.41, -39.89], [-170.6, -45.92], [-169.72, -57.97], [-169.29, -251.04], [-171.11, -267.12], [-172.71, -275.15], [-174.21, -283.14], [-175.61, -291.13], [-176.91, -299.12], [-178.21, -308.1], [-179.2, -318.04], [-179.2, -348.6], [-180.8, -348.6], [-180.8, -317.96], [-179.79, -307.9]]
   - name: sidewalk on the west side of Woodmar Avenue, piece 2 of 3
     material: concrete
     source: "2023 IndianaMap aerial at 50 cm: middle line read in 5 m stretches (44 of 126 clear, straight within 0.14 m rms), width 1.1 m from the sunlit ones, +/- 0.3 m; stops 0.4 m short of every car surface. Street View gv-07 (May 2024): curb, lawn strip, concrete sidewalk crossed by driveways, houses"
@@ -838,21 +840,6 @@ site_patches:
   # 10 Dec, round 2 of the unsure ground (docs/reports/2026-12-10-ragged-ground/, Street View in
   # worlds_src/street_view/ground_2026-12-10_round2.yaml): ragged paving the paint drew from the photo's outline, taken
   # largest and nearest the route first. Edges are read as brightness profiles (medians over stretches), never by eye.
-  # South of y = -10 Woodmar Avenue jogs about 10 m east (the model's kerbs: x -166 and -157 there, -176 and -167
-  # north of it). Its west sidewalk follows the street, 4 to 5 m from the kerb; the "piece 1 of 3" patch above was
-  # read in a window west of the jog's street (x -184.5 to -177.5) and lies on the front lawns. The grass patch
-  # below covers that piece exactly; the concrete one after it is the sidewalk the photo shows.
-  - name: front lawns west of Woodmar Avenue south of the jog (under the earlier sidewalk piece 1 of 3)
-    material: grass
-    source: "2023 IndianaMap aerial at 50 cm: no sidewalk along x = -180.4 between y = -268 and -12 (median brightness across it in 8 windows of 8 to 30 m: lawn, no peak brighter than the lawn by more than 10, except where driveways cross); the sidewalk is at x = -170.4 (next patch). Covers the earlier piece exactly (0.05 m wider either side); the lidar tree at (-180.5, -162.5) that piece dropped stays dropped"
-    pts: [[-181.10, -268.00], [-179.57, -268.00], [-179.57, -12.00], [-181.10, -12.00], [-181.10, -268.00]]
-  - name: sidewalk on the west side of Woodmar Avenue, south of the jog
-    material: concrete
-    # middle line: x = -180.0 from 173rd Street to y = -318, bending east with the street to x = -170.1 at y = -251,
-    # straight to x = -170.5 at y = -58 (30 of 31 clear 5 m stretches, rms 0.11 m), then west with the jog to
-    # x = -177.7 at y = -10; cut 0.4 m short of every car surface (173rd Street at y = -349, the side street at y = -12)
-    source: "2023 IndianaMap aerial at 50 cm: middle read in 4 and 5 m stretches as the centroid of the brightness above the lawn either side (peaks 150 to 189 against lawn 100 to 125); width 1.6 m = the median of the sunlit stretches (1.41) times 1.12, the same calibration as the 10 Dec sidewalks, +/- 0.3 m. Between y = -20 and -10 under trees the strip is faint (25 to 38 above the lawn). Street View Jun 2024 (gr2-01): a curb, a lawn strip, a concrete sidewalk, front lawns, nothing further west"
-    pts: [[-179.79, -307.9], [-178.49, -298.88], [-177.19, -290.87], [-175.79, -282.86], [-174.29, -274.85], [-172.69, -266.88], [-170.89, -250.96], [-171.32, -58.03], [-172.2, -46.08], [-172.99, -40.11], [-173.58, -36.17], [-175.79, -28.15], [-176.49, -22.13], [-178.3, -14.11], [-178.38, -12.4], [-176.78, -12.4], [-176.7, -13.89], [-174.91, -21.87], [-174.21, -27.85], [-172.02, -35.83], [-171.41, -39.89], [-170.6, -45.92], [-169.72, -57.97], [-169.29, -251.04], [-171.11, -267.12], [-172.71, -275.15], [-174.21, -283.14], [-175.61, -291.13], [-176.91, -299.12], [-178.21, -308.1], [-179.2, -318.04], [-179.2, -348.6], [-180.8, -348.6], [-180.8, -317.96], [-179.79, -307.9]]
   - name: walk from the main walk to Lawshe Hall's east door
     # the paint stopped this walk 2.3 m short of the wall, at a tree's shadow across it, with a rounded end
     material: concrete
