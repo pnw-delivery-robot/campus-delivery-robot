@@ -156,7 +156,8 @@ def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roof
         campus_paint.paint_all(tex, ground.raised, as_lists(roofs), [[w, list(map(list, pts))] for w, pts in walks],
                                as_lists(campus), as_lists(paved), as_lists(open_sky), as_lists(campus_paths),
                                [[m, list(map(list, pts))] for m, pts in patches], campus_paint.ramp_outlines(ground.ramps),
-                               list(markings), as_lists(houses))
+                               list(markings), as_lists(houses), campus_paint.ramp_outlines(ground.grades, foot=0.0, top=0.3),
+                               as_lists(ground.low_lawns))
     else:
         (tex / "painted.json").unlink(missing_ok=True)
         shutil.copyfile(SRC / "indiana" / meta["img"]["file"], tex / "aerial.jpg")
@@ -860,7 +861,7 @@ def main() -> None:
         Path(a.truth_json).write_text(json.dumps({
             "note": "ground truth for perception evaluation (simulation only)", "frame": "map (campus frame)",
             "clutter": CLUTTER_LOG, "pedestrian_starts": ped_starts,
-            "ground": {"curb_height_m": ground.curb, "ramps": ground.ramps},
+            "ground": {"curb_height_m": ground.curb, "ramps": ground.ramps, "grades": ground.grades},
             "buildings": [{"name": b.get("name"), "pts": b["pts"]} for b in buildings],
             # buildings with details: the walls that really stand at ground level, the roofed open areas
             # (no sky above: no GPS there on the real cart) and the courtyards
@@ -945,7 +946,7 @@ def main() -> None:
         "world": a.world, "graph": a.graph, "graph_nodes": len(gnodes), "graph_edges_directed": len(edge_rows),
         "buildings": len(buildings), "clutter": a.clutter,
         "ground": {"curb_height_m": ground.curb, "car_surface_share": round(float(ground.car.mean()), 3),
-                   "raised_boxes": len(cg.rectangles(~ground.car)), "curb_ramps": len(ground.ramps),
+                   "raised_boxes": len(cg.rectangles(~ground.car)), "curb_ramps": len(ground.ramps), "flush_edges": len(ground.grades),
                    "trees": len(trees), "trees_with_solid_trunk": len(solid_trees)}, "pedestrians": a.pedestrians,
         "endpoints": {k: {"node": v["node"], "door_gap_m": v["door_gap_m"]} for k, v in endpoints.items()},
         "route_sulb_to_calumet_m": round(length, 1) if length else None,

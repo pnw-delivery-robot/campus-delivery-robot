@@ -978,7 +978,8 @@ ground:
     (INDOT Design Memo 16-12, in.gov/dot). Measured on this campus from the 2018 lidar
     (worlds_src/indiana/lidar_measurements.json): where a car surface has a step up beside it, the median step
     is 0.145 m. Only about 4 in 10 car-surface edges have such a step; many parking-lot edges are flush or
-    lower. The model puts a full curb on all of them, which is the harder case for the cart. Not surveyed (RG-R1).
+    lower. The model puts a full curb on all of them, which is the harder case for the cart, except the street
+    edges in `kerbs` below, measured flush and seen with no curb. Not surveyed (RG-R1).
   walkway_above_lawn_m: 0.0
   walkway_above_lawn_source: >-
     measured: walkway minus the lawn 2.5-4.5 m beside it, 2018 lidar ground points, about 2,200 places,
@@ -1009,6 +1010,75 @@ ground:
     ramp_edges: >-
       INDOT E 604-SWCR: return curbs beside a ramp are at least 3 in high. A ramp's sides are a drop unless
       flared; the model uses return curbs (vertical sides).
+  # Street edges with no curb. The two levels put a 15 cm curb along every car surface; a `flush` entry draws
+  # that edge as a grade instead: the lawn slopes from the street (0 m) up to the raised level over grade_m,
+  # built like a curb ramp as long as the edge, with no warning strip and lawn on top (tools/campus_ground.py
+  # grades_from). from/to: a line along the street within 4 m of the edge; the grade's foot is put on the
+  # street's edge as the levels have it (the build stops if that edge is not straight). raised: the side of
+  # from -> to the lawn is on. An entry needs the 2018 lidar to read the edge as flush AND Street View to show
+  # no raised curb; positions come from the lidar and the car-surface mask, never from Street View.
+  # Lawn lower than the street (170th) cannot be drawn: the model has nothing below road level, so a grade up
+  # is the nearest it has. No edge here measured as a low curb, so `kind: low` is not drawn.
+  # docs/reports/2026-12-10-kerbs/.
+  kerbs:
+    - name: 172nd Street, north side, Ontario Avenue to x = 194
+      kind: flush
+      from: [137.0, -157.3]
+      to: [194.0, -157.3]
+      raised: left
+      grade_m: 3.5
+      source: >-
+        2018 lidar ground points (tools/campus_edge_step.py steps(), lawn 0.5-2 m from the edge minus the street
+        0.5-2 m inside it, 4 m stretches): x 136-196 median -1 cm, 11 of 15 stretches read, all within -5..+4
+        cm; across the street (0.5 m bins, x 136-190) the lawn is +10 cm about 3 m from the edge and +15 cm by
+        4.5 m. Street View May 2024 (worlds_src/street_view/streets_2026-12-10.yaml sw-01,
+        ground_2026-12-10_campus.yaml gv-08): no raised curb on either side, lawns and driveway aprons meet the
+        paving flush. x 196-218 reads 8-15 cm in the lidar: left with its curb.
+    - name: 172nd Street, south side, Ontario Avenue to the alley
+      kind: flush
+      from: [138.0, -157.3]
+      to: [171.0, -157.3]
+      raised: right
+      grade_m: 3.5
+      source: >-
+        2018 lidar as the north side: x 136-176 median +0.5 cm, 10 of 10 stretches read, all within -7..+6 cm.
+        Street View May 2024 sw-01: no raised curb. East of the alley (x 180-218) the lidar has no reading: left
+        with its curb.
+    - name: 170th Street, north side, x = 238 to 314
+      kind: flush
+      from: [238.0, 244.0]
+      to: [314.0, 244.0]
+      raised: left
+      grade_m: 3.5
+      source: >-
+        2018 lidar across the street (0.5 m bins, x 234-262): the verges lie 5-25 cm below the street's middle,
+        no step up anywhere; the model cannot go below the street, so a grade up is drawn. Street View May 2024
+        (worlds_src/street_view/streets_2026-12-10.yaml sw-03): no raised curb on either side, lawns and a
+        driveway meet the paving flush; the same paving runs west to the cross street and east past x = 300.
+    - name: 170th Street, south side, x = 238 to 314
+      kind: flush
+      from: [238.0, 242.5]
+      to: [314.0, 241.5]
+      raised: right
+      grade_m: 3.5
+      source: >-
+        as the north side (2018 lidar cross profile; Street View May 2024 sw-03).
+  # Lawn as low as the car surface beside it: at road level in the levels, so the model's step stands at the
+  # walk's own edge, where the lidar has it; drawn as lawn (tools/campus_paint.py, tools/unity_look/ground.py).
+  # No turf on it (turf is raised ground only), so no lawn drag either. docs/reports/2026-12-10-kerbs/.
+  lawn_at_road_level:
+    - name: planting strip between the main walk and the car park, y = -189.7 to -246.6
+      pts: [[-66.1, -189.7], [-63.8, -189.7], [-63.8, -246.6], [-65.9, -246.6], [-66.1, -189.7]]
+      source: >-
+        Where: 2023 IndianaMap aerial at 15 cm (tools/campus_photo_profile.py, +/- 0.2 m;
+        docs/reports/2026-12-08-car-park-edge/measurements.json): the walk's concrete ends at x = -66.1 (y -192
+        to -222) and -65.9 (y -227 to -245); the kerb's face at x = -63.8 (the asphalt site patch starts there);
+        north and south ends where the car park's raised edge turns (site patches above). Heights: 2018 lidar
+        (tools/campus_edge_step.py, docs/reports/2026-12-08-car-park-edge/lidar_steps.json): the walk's east
+        edge stands 10 cm above the strip (median of 8 places, 6 to 30 cm), the strip is flush with the asphalt
+        across the kerb (0.5 cm, 8 places), the walk's west edge is flush with its lawn (-4 cm). The model's
+        step is one curb height (0.15 m), as everywhere. Whether it is still a drop today, and a drop or a
+        steep slope: log/BLOCKERS.md (an on-foot look).
   tree_source: >-
     positions, heights and crown widths from the 2018 lidar; trunk thickness and lowest-branch height are
     rules of thumb in tools/campus_ground.py (tree_shape). Trees since planted or removed are wrong.
