@@ -1,5 +1,31 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 late (roof heights inside the moved outlines; fronts of 11 buildings looked at and set) · Claude with Jih · fix/building-heights-fronts
+Did: a side session of the 10 Dec campus work. (1) Heights: `tools/campus_accuracy.py` now measures every
+building inside the outlines moved onto the lidar (D-021): single-return, non-ground, non-noise points 2.5 to 60 m
+above the bare earth, 2 m inside the outline; median, quartiles, 90th percentile, the share of the outline with a
+roof under it, and the returns in a 2 m ring just outside. A building counts as measured with 50 returns and over
+half its outline covered (Anderson, 3 % at the tiles' edge, is left as an estimate). `building_heights_2018.json`
+rewritten with its source. (2) Fronts: the 12 buildings with a generic or estimated `facade:` looked at in Street
+View (one tab, not signed in, screenshots looked at and deleted) and on the 2023 aerial; wall material, window
+pattern, entrance kind and colour class with the capture month in `worlds_src/street_view/fronts_2026-12-10.yaml`.
+Five new kinds baked by `tools/blender/make_facades.py` (bpy 5.3.1): `brick_buff`, `brick_red_ribbon`,
+`brick_red_metal`, `siding_tan`, `metal_tan`; `windows: none` for the Police building and University Services.
+Nine buildings went from grey concrete to their kind, Gyte and its Annex from estimated to seen; Calumet Hall stays
+estimated (built after every picture we may use).
+Evidence: `docs/reports/2026-12-10-building-heights-fronts/`. No building's roof changed by more than 0.3 m: the
+garage 10.2 -> 10.1 m, the rest equal to 0.1 m; returns just outside fell (garage 433 -> 27, Powers 369 -> 195,
+Gyte 359 -> 163). 16 of 17 fronts right in kind (5 of 17 on 8 Dec). Before/after Cycles renders of the truth layer
+for 11 buildings. `tests/campus_buildings_check.py` and `tests/campus_looks_check.py` pass (11 kinds, 1946 panels,
+6 door bays); `build_all.py` into scratch: every step and layer check ok, committed graph and map unchanged;
+`unity_bridge` tests 63 passed (Python 3.10.12, mlagents-envs 1.1.0; grpcio would not build on this arm64 Mac, no
+test imports it); Unity 6000.3.30f1: `BuildAll` exit 0, `Report` no errors or warnings, EditMode 44/44,
+`Screenshot` three pictures looked at. Simulation only.
+Limits: Unity's buildings layer hides the truth layer's fronts and draws its own styles, which already agree with
+every kind found here, so the `facade:` kinds show in Unity only where that layer is missing. Window rhythm,
+storeys, Peregrine's and Griffin's pitched roofs, Powers' hoods, Potter's pale panels and the Police and University
+Services entrances are not drawn. Seven heights are still estimates. The campus-path views are from Jul 2011.
+
 ## 2026-12-10 late (two stale Gazebo references after D-022) · Claude with Jih · docs/stale-gazebo-refs
 Did: the CI workflow's comment on the `sim` job said the Gazebo simulator is "frozen (D-018)"; it now says finalized
 (D-022, tag `gazebo-final`, branch `gazebo-archived`). Comment only: the job runs exactly as before. The known issue
