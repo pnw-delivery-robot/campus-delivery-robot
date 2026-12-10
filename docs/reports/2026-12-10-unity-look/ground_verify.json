@@ -1,0 +1,308 @@
+{
+ "simulation_only": true,
+ "pass": true,
+ "checks": [
+  {
+   "check": "one root CampusGround at identity",
+   "pass": true,
+   "detail": "roots ['CampusGround']; nodes with a transform: none"
+  },
+  {
+   "check": "anchor_origin under the root at (0, 0, 0), empty",
+   "pass": true,
+   "detail": "1 anchor(s)"
+  },
+  {
+   "check": "mesh node names: ground_ prefix, unique, none shared with the other layers",
+   "pass": true,
+   "detail": "22 mesh nodes; shared with other layers: none"
+  },
+  {
+   "check": "every mesh node hangs under the root",
+   "pass": true,
+   "detail": "23 child links"
+  },
+  {
+   "check": "manifest has the contract's fields",
+   "pass": true,
+   "detail": "missing: none"
+  },
+  {
+   "check": "hides Ground, Curbs, Trees; replaces no collider",
+   "pass": true,
+   "detail": "hides ['Ground', 'Curbs', 'Trees'], replaces []"
+  },
+  {
+   "check": "the hidden groups exist in the truth layer",
+   "pass": true,
+   "detail": "truth groups ['Buildings', 'Collision', 'Curbs', 'Furniture', 'Ground', 'Structures', 'Trees']"
+  },
+  {
+   "check": "every manifest node: contract fields, collider none, a contract surface word",
+   "pass": true,
+   "detail": "22 nodes; bad: none"
+  },
+  {
+   "check": "manifest and GLB agree (nodes, triangles, instances)",
+   "pass": true,
+   "detail": "manifest 22, GLB 22; triangle mismatches none; instance mismatches none"
+  },
+  {
+   "check": "manifest is JsonUtility-friendly",
+   "pass": true,
+   "detail": "objects and flat arrays, one shape per array"
+  },
+  {
+   "check": "EXT_mesh_gpu_instancing declared (used and required) where instances are",
+   "pass": true,
+   "detail": "used ['EXT_mesh_gpu_instancing'], required ['EXT_mesh_gpu_instancing']"
+  },
+  {
+   "check": "textures embedded, samplers repeat",
+   "pass": true,
+   "detail": "19 images, external none, all repeat: True"
+  },
+  {
+   "check": "PBR metallic-roughness materials (metallic 0)",
+   "pass": true,
+   "detail": "14 materials"
+  },
+  {
+   "check": "normals unit length, triangles over 1 mm2 wound with their normals (single-sided; crowns' bent foliage normals left out)",
+   "pass": true,
+   "detail": "worst |n|-1 = 7.2e-05; 0 of 246563 wound against their normals "
+  },
+  {
+   "check": "texture at its true size: UV distance x tile = metres (edges over 5 cm, within 1 %)",
+   "pass": true,
+   "detail": "10 of 657514 edges off by more than 1 %"
+  },
+  {
+   "check": "every visual surface within 0.01 m of the truth's collision surface",
+   "pass": true,
+   "detail": "511161 points (every vertex and area-weighted random points) on 11 nodes: worst 0.0080 m at {'node': 'ground_curbs', 'e': -279.75, 'n': -519.74, 'visual_u': 0.142, 'collision_u': 0.15}; 0 outside; 1749 more within 2 cm of a step in the collision (a curb face, or the open edge of a ramp or landing) not counted"
+  },
+  {
+   "check": "points at a step of the collision under 0.5 % of all",
+   "pass": true,
+   "detail": "1749 of 511161 (0.342 %)"
+  },
+  {
+   "check": "no walk visual over the truth's lawn collision (turf)",
+   "pass": true,
+   "detail": "0 of 150176 walk and plaza points over collision_turf"
+  },
+  {
+   "check": "walks and plazas on pavement (generator surface maps, within 1.5 of their pixels; outer 10 m left out)",
+   "pass": true,
+   "detail": "0 of 8563 points without pavement within 1.5 map pixels"
+  },
+  {
+   "check": "lawn visual on lawn: over turf or raised ground, never road; the surface maps say lawn within 1.5 of their pixels",
+   "pass": true,
+   "detail": "140000 lawn points: 97261 over turf, 42739 over raised ground, 0 over road; 0 of 57019 not lawn on the maps"
+  },
+  {
+   "check": "reverse: the truth's turf is covered by the lawn visual",
+   "pass": true,
+   "detail": "40000 turf points: 0 under something else "
+  },
+  {
+   "check": "reverse: raised pavement (no lawn within 1.5 map pixels) is covered by walk, plaza, curb or ramp (0.1 % allowed: pavement specks under 2 map pixels are dropped when the maps are vectorised)",
+   "pass": true,
+   "detail": "5634 points: 1 under something else {'ground_lawn': 1}"
+  },
+  {
+   "check": "a trunk instance at every truth trunk (within 5 cm, radius within 1 cm)",
+   "pass": true,
+   "detail": "truth trunks 1100, instances 1100; worst offset 0.0000 m, worst radius 0.0000 m"
+  },
+  {
+   "check": "a crown instance over every truth trunk (within 5 cm)",
+   "pass": true,
+   "detail": "crowns 1100; worst offset 0.0000 m"
+  },
+  {
+   "check": "every solid (collision) trunk corner within its trunk's radius + 2 cm of a visual trunk",
+   "pass": true,
+   "detail": "2920 collision trunk corners, farthest 0.400 m from a trunk centre"
+  },
+  {
+   "check": "budget: campus_ground.glb at most 15 MB",
+   "pass": true,
+   "detail": "12,430,196 bytes (12.43 MB)"
+  }
+ ],
+ "summary": {
+  "truth_curb_segments": 19458,
+  "heights": [
+   {
+    "node": "ground_car_parks",
+    "points": 38049,
+    "vertices": 24444,
+    "worst_m": 0.00083,
+    "mean_abs_m": 0.0,
+    "outside_tolerance": 0,
+    "within_2cm_of_curb_line": 60,
+    "over": {
+     "raised": 6,
+     "turf": 0,
+     "road": 37983
+    }
+   },
+   {
+    "node": "ground_curbs",
+    "points": 83000,
+    "vertices": 80000,
+    "worst_m": 0.008,
+    "mean_abs_m": 0.00189,
+    "outside_tolerance": 0,
+    "within_2cm_of_curb_line": 984,
+    "over": {
+     "raised": 82016,
+     "turf": 0,
+     "road": 0
+    }
+   },
+   {
+    "node": "ground_lawn",
+    "points": 140000,
+    "vertices": 80000,
+    "worst_m": 0.00756,
+    "mean_abs_m": 0.0075,
+    "outside_tolerance": 0,
+    "within_2cm_of_curb_line": 0,
+    "over": {
+     "raised": 42739,
+     "turf": 97261,
+     "road": 0
+    }
+   },
+   {
+    "node": "ground_pads",
+    "points": 3045,
+    "vertices": 45,
+    "worst_m": 0.0,
+    "mean_abs_m": 0.0,
+    "outside_tolerance": 0,
+    "within_2cm_of_curb_line": 0,
+    "over": {
+     "raised": 0,
+     "turf": 0,
+     "road": 3045
+    }
+   },
+   {
+    "node": "ground_paint_white",
+    "points": 5718,
+    "vertices": 2718,
+    "worst_m": 0.002,
+    "mean_abs_m": 0.002,
+    "outside_tolerance": 0,
+    "within_2cm_of_curb_line": 0,
+    "over": {
+     "raised": 0,
+     "turf": 0,
+     "road": 5718
+    }
+   },
+   {
+    "node": "ground_paint_yellow",
+    "points": 4080,
+    "vertices": 1080,
+    "worst_m": 0.002,
+    "mean_abs_m": 0.002,
+    "outside_tolerance": 0,
+    "within_2cm_of_curb_line": 0,
+    "over": {
+     "raised": 0,
+     "turf": 0,
+     "road": 4080
+    }
+   },
+   {
+    "node": "ground_plazas",
+    "points": 84988,
+    "vertices": 80000,
+    "worst_m": 0.0075,
+    "mean_abs_m": 0.00394,
+    "outside_tolerance": 0,
+    "within_2cm_of_curb_line": 0,
+    "over": {
+     "raised": 84988,
+     "turf": 0,
+     "road": 0
+    }
+   },
+   {
+    "node": "ground_ramps",
+    "points": 18636,
+    "vertices": 15636,
+    "worst_m": 0.00122,
+    "mean_abs_m": 5e-05,
+    "outside_tolerance": 0,
+    "within_2cm_of_curb_line": 306,
+    "over": {
+     "raised": 18257,
+     "turf": 0,
+     "road": 73
+    }
+   },
+   {
+    "node": "ground_roads",
+    "points": 61968,
+    "vertices": 52269,
+    "worst_m": 0.00086,
+    "mean_abs_m": 0.0,
+    "outside_tolerance": 0,
+    "within_2cm_of_curb_line": 397,
+    "over": {
+     "raised": 9,
+     "turf": 0,
+     "road": 61562
+    }
+   },
+   {
+    "node": "ground_walks",
+    "points": 65188,
+    "vertices": 61140,
+    "worst_m": 0.00752,
+    "mean_abs_m": 0.00465,
+    "outside_tolerance": 0,
+    "within_2cm_of_curb_line": 0,
+    "over": {
+     "raised": 65188,
+     "turf": 0,
+     "road": 0
+    }
+   },
+   {
+    "node": "ground_warning_domes",
+    "points": 6489,
+    "vertices": 3489,
+    "worst_m": 0.00281,
+    "mean_abs_m": 0.002,
+    "outside_tolerance": 0,
+    "within_2cm_of_curb_line": 2,
+    "over": {
+     "raised": 6487,
+     "turf": 0,
+     "road": 0
+    }
+   }
+  ],
+  "worst_height_m": 0.008,
+  "worst_height_at": {
+   "node": "ground_curbs",
+   "e": -279.75,
+   "n": -519.74,
+   "visual_u": 0.142,
+   "collision_u": 0.15
+  },
+  "at_curb_line_points": 1749,
+  "lawn_over_turf_share": 0.6947,
+  "trees": 1100,
+  "bytes": 12430196,
+  "triangles_stored": 246563
+ }
+}

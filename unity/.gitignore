@@ -57,3 +57,5 @@ CampusSim/Assets/Scenes/PnwHammondCampus.unity
 CampusSim/Assets/Scenes/PnwHammondCampus.unity.meta
 CampusSim/Assets/Scenes/PnwHammondCampus/
 CampusSim/Assets/Scenes/PnwHammondCampus.meta
+# CampusBatch.Screenshot output (copy the ones that matter into docs/reports/)
+CampusSim/Screenshots/

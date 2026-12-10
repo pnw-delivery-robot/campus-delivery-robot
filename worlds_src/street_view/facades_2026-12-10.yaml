@@ -1,0 +1,319 @@
+# What the walls of the campus buildings look like, for building believable facades in Unity (10 Dec 2026).
+# Our own notes of what was seen in Google Maps Street View. No Google picture is saved, traced or used as a
+# texture, and no Google text is copied. Only counts, kinds and colours in our own words: no length and no exact
+# position (a part of a wall is given as "left / middle / right" or "north end" etc.). Camera positions are where
+# the page's address said the camera stood (lat, lon; campus metres x east, y north beside them), not read off a
+# picture. Adds to entrances_2026-12-09.yaml and facades_2026-12-08.yaml; where a wall is already described
+# there, this file adds storeys, window bays, roof edge and ground-level things only.
+group: facades
+looked_on: 2026-12-10
+method_note: >-
+  Panoramas opened by coordinate in the Claude desktop app's built-in browser, one tab, not signed in, cookies
+  not touched. Each stop: a small throwaway screenshot, a wait, then the real look (a wide view, field of view
+  60 to 90). Capture month read from the page's footer each time. Imagery is of two kinds: the walking camera on
+  the campus paths (Jul 2011, in full leaf; older than the 2023 aerial) and the street camera on Woodmar Ave,
+  169th St and 173rd St (May to Jul 2024). Window bays are counted as columns of windows along the part of the
+  wall that was in view, so "about" means a tree or the edge of the view cut the count short.
+  The browser pane changed shape (wide, then tall) between stops; this does not change what was seen.
+words: >-
+  window kinds: punched = separate openings in a solid wall; ribbon = a horizontal strip; tall_strips = narrow
+  full-height strips; curtain = glass wall; none = blank wall. Glass tint is how it looks from outside, in
+  daylight, not a measurement.
+buildings:
+  - name: "Student Union and Library"
+    storeys: 3 (a recessed ground floor and two tall upper floors that read as one panelled band)
+    facades:
+      - side: north
+        seen: good
+        views:
+          - {lat: 41.58474, lon: -87.47413, camera_campus_m: [-3, 40], heading_deg: 180, captured: "2011-07", from: "lawn and walk north of the building, walking camera"}
+        windows:
+          - {storey: "ground", bays: "about 5 in view; a deep recess behind brick piers", kind: "curtain-like dark glass between piers, in shade", frame: "dark brown", glass: "dark, nearly black"}
+          - {storey: "upper two floors together", bays: "about 5 wide panel fields between the brick piers (3 or 4 in clear view)", kind: "tall_strips: a narrow dark slit of glass on each side of every brick pier; the fields between are solid panels, not windows", frame: "dark brown", glass: "blue-grey, dark"}
+        materials: >-
+          Dark red-brown brick piers run the full height of the two upper floors, spaced evenly. Between them the wall
+          is smooth pale grey-lilac panels in three equal vertical sections per bay, with a very faint small round
+          mark in each (fixings or lights). The upper floors stand out over the ground floor, whose back wall is set
+          in shade. A pale concrete band marks the floor line over the ground floor.
+        roof_edge: "flat roof; a deep pale grey fascia band along the top, plain, no parapet cap seen; nothing on the roof visible from the ground"
+        canopies: "the overhang of the upper floors is the covered walk (the earlier notes' covered walkway)"
+        signs: "none seen on this part"
+        ground_level: >-
+          rounded lawn with clipped shrub beds along the foot; 2 slab benches and 2 bins along the walk at the left;
+          1 young tree with dark red leaves and 2 big shade trees in front; a lamp post by the walk (kind not made out)
+        confidence: medium
+      - side: east
+        seen: good
+        views:
+          - {lat: 41.58430, lon: -87.47316, camera_campus_m: [78, -5], heading_deg: 270, captured: "2024-05", from: "service drive east of the building, street camera"}
+        windows:
+          - {storey: "all", bays: "none that count", kind: "none; only louvre grilles: 3 seen in the upper half of the wall, each a dark wide rectangle, one of them near the roof edge at the left", frame: "dark metal", glass: "no glass"}
+        materials: "plain red-brown brick, running bond, the whole wall; a lower, darker brick block at the left foot (a plant room or stair) with a flat roof of its own"
+        roof_edge: "flat roof with a thin pale metal coping, slightly darker than the brick; a dark metal fascia band below it; a pair of small boxes (rooftop units or vents) peek over at the right"
+        canopies: >-
+          a flat concrete slab canopy on the right (south) end over a double door and a dock-height opening; it is
+          held on brick piers and its underside is dark
+        signs: "small plate beside the door; no building name on this wall"
+        ground_level: >-
+          service drive (asphalt) at the foot with a retaining wall and pipe railing round a sunken planting bed;
+          1 big blue skip bin and 1 dumpster-style bin; 1 light pole on the left; a ramp with a pipe handrail runs
+          up beside the door (2 rails seen)
+        confidence: high
+      - side: south
+        seen: partly
+        views:
+          - {lat: 41.58392, lon: -87.47406, camera_campus_m: [3, -47], heading_deg: 0, captured: "2011-07", from: "brick plaza south of the building, walking camera"}
+        windows:
+          - {storey: "ground", bays: "2 glazed door groups (4 leaves seen in the left group) under the canopy; more dark glass in a wide band to the right", kind: "curtain-like glazing with dark frames", frame: "dark bronze", glass: "dark grey"}
+          - {storey: "above the canopy", bays: 0, kind: none, frame: "-", glass: "-"}
+        materials: "dark red-brown brick, plain above the canopy, the same brick as the north piers; two square brick piers carry the canopy front; the plaza floor is red-brown brick pavers"
+        roof_edge: "not in view (the wall goes above the picture)"
+        canopies: >-
+          one deep flat canopy: a pale concrete slab with a thick fascia, standing out over the entrance, with the
+          building-name lettering along the fascia on its right part
+        signs: "the building's name, in raised letters, on the canopy fascia"
+        ground_level: >-
+          clipped shrub bed with low flowering plants at the right foot; a big square pale concrete bin or planter
+          each side of the doors (2); 1 red metal sculpture (tall, thin) at the left; a lamp post on the walk
+        confidence: medium
+      - side: west
+        seen: good
+        views:
+          - {lat: 41.58429, lon: -87.47498, camera_campus_m: [-70, -5], heading_deg: 90, captured: "2011-07", from: "service drive west of the building, walking camera"}
+        windows:
+          - {storey: "all", bays: "none seen", kind: "none", frame: "-", glass: "-"}
+        materials: "plain dark red-brown brick; a vertical join line (a pale control joint) shows left of the canopy"
+        roof_edge: "not in view; the wall continues above the picture"
+        canopies: >-
+          loading dock at ground level: a flat concrete canopy on 2 brick piers over 2 dark openings (roll-up or
+          double doors) at dock height, with a raised concrete platform edge and a short pale concrete wall
+          beside it
+        signs: "2 small plates on the left pier"
+        ground_level: "asphalt apron in front; a low concrete retaining wall at the left; the right has a sloped lawn bank with a large tree"
+        confidence: medium
+    could_not_see: ["north-east notch (as before)", "roof from the ground (nothing above the roof edge)"]
+
+  - name: "C.H. Lawshe Hall"
+    storeys: 3 (a brick ground floor under two floors of cream concrete with ribbon windows)
+    facades:
+      - side: west
+        seen: good
+        views:
+          - {lat: 41.58290, lon: -87.47605, camera_campus_m: [-163, -158], heading_deg: 90, captured: "2024-06", from: "Woodmar Ave sidewalk, street camera"}
+        windows:
+          - {storey: "ground", bays: "recessed; about 6 dark openings between brick piers at the right part, 2 glass door pairs in the middle", kind: "glazing between brick piers, set back under the overhang", frame: "dark", glass: "dark, nearly black from outside"}
+          - {storey: "first floor", bays: "about 11", kind: "ribbon of separate rectangular windows, each deep-set with a pale concrete fin between", frame: "dark brown", glass: "dark blue-grey"}
+          - {storey: "second floor", bays: "about 11", kind: "ribbon, shorter windows, same fins", frame: "dark brown", glass: "dark blue-grey"}
+        materials: >-
+          cream / light grey smooth cast concrete in horizontal bands (wide spandrel band under each window row);
+          the ground floor is set in, red-brown brick at both ends, the middle is a pale concrete block that comes forward
+          a little. Small narrow vents or windows are in the top band under the roof.
+        roof_edge: "flat roof; a plain pale parapet band of the same concrete, no separate cap; no rooftop equipment visible from this side"
+        canopies: "none of its own; the upper floors overhang the recessed ground floor"
+        signs: "building-name plate on the pale block over the middle entrance"
+        ground_level: >-
+          clipped lawn from the sidewalk; a row of 3 small trees; 1 tall dark lamp post at the left; 2 short
+          ground lights on the lawn; a low planting bed of yellow flowers
+        confidence: high
+      - side: east
+        seen: good
+        views:
+          - {lat: 41.58294, lon: -87.47496, camera_campus_m: [-72, -155], heading_deg: 270, captured: "2011-07", from: "walk east of the building, walking camera"}
+        windows:
+          - {storey: "ground", bays: "recessed brick floor; a glass double door at the right, a dark opening at the left", kind: "punched / doors", frame: "dark", glass: "dark"}
+          - {storey: "first floor", bays: "about 9 in view (tree cuts the right)", kind: "ribbon of deep-set rectangular windows with short pale fins between", frame: "dark", glass: "blue-grey"}
+          - {storey: "second floor", bays: "about 9", kind: "ribbon, the same, with a wide plain spandrel panel between the two rows", frame: "dark", glass: "blue-grey"}
+        materials: "cream concrete upper floors with horizontal panel joints; red-brown brick ground floor, brick wing wall at the right; pale concrete block in the middle at ground level"
+        roof_edge: "flat roof; a plain pale parapet, slightly taller than the window row; nothing seen on it"
+        canopies: "none (the upper floors overhang the ground floor)"
+        signs: "building-name plate in the middle of the wall at first-floor level, on the pale block"
+        ground_level: >-
+          a big bed of tall yellow flowers in front; 1 small square dark metal sign post; 1 utility cart parked at the
+          left; a concrete walk curves at the left; 1 flowering tree at the right
+        confidence: high
+    could_not_see: ["north and south ground-floor walls (trees), as in the earlier notes"]
+
+  - name: "Purdue Fitness & Recreation Center"
+    storeys: "1 tall storey with a second, lower block behind (about 2 where the taller part rises)"
+    facades:
+      - side: north
+        seen: partly
+        views:
+          - {lat: 41.58075, lon: -87.47398, camera_campus_m: [-3, -401], heading_deg: 180, captured: "2011-07", from: "walk north of the building, walking camera"}
+        windows:
+          - {storey: "ground", bays: "about 3 small deep windows in the brick at the right half", kind: "punched, tall and narrow", frame: "dark", glass: "dark"}
+        materials: "red-brown brick below; a wide band of dark grey-green horizontal metal siding above, then a second taller brick block behind it"
+        roof_edge: "flat; the metal band reads as a deep fascia or low mansard; something low on the roof behind (a unit or screen) shows a dark top"
+        canopies: "at the left, a brick-piered porch with a flat soffit (the earlier door note)"
+        ground_level: "dense ivy ground cover and a thick row of trees along the foot; a paved drive at the left"
+        confidence: low
+      - side: west
+        seen: good
+        views:
+          - {lat: 41.58029, lon: -87.47464, camera_campus_m: [-45, -447], heading_deg: 90, captured: "2024-05", from: "Woodmar Ave sidewalk, street camera"}
+        windows:
+          - {storey: "ground", bays: "about 5 in the near part: a low ribbon of small horizontal windows high in the brick, between brick piers", kind: "ribbon, short", frame: "dark", glass: "dark"}
+        materials: >-
+          red-brown brick; above the brick, a deep band of dark grey standing-seam metal (like a low mansard) runs the
+          wall; behind it, a taller brick block with a gable-like dark metal upper part rises
+        roof_edge: "flat for the low part; the taller block has a dark metal fascia; no equipment seen from here"
+        canopies: "none on this side"
+        signs: "none seen"
+        ground_level: >-
+          clipped shrubs along the foot (2 beds); 1 low pale marker or sign on a post on the lawn; 4 large
+          trees on the lawn; the sidewalk of Woodmar Ave in front
+        confidence: medium
+    could_not_see: ["south and east sides (no walk looked at)", "the main entrance wall in daylight detail"]
+
+  - name: "Peregrine Hall"
+    storeys: 4
+    facades:
+      - side: north (the long wall facing the walk)
+        seen: good
+        views:
+          - {lat: 41.58068, lon: -87.47243, camera_campus_m: [138, -404], heading_deg: 95, captured: "2011-07", from: "the walk right at the wall, looking east, walking camera"}
+          - {lat: 41.58068, lon: -87.47243, camera_campus_m: [138, -404], heading_deg: 265, captured: "2011-07", from: "same place, looking west"}
+        windows:
+          - {storey: "ground to fourth, in each bay", bays: "1 column of windows per gable bay, 2 in the wider bays; 4 rows high", kind: "punched, tall, double-hung style, set in a stack", frame: "white", glass: "mid blue-grey"}
+        materials: >-
+          the lowest storey is red-brown brick; the upper three storeys of most bays are tan horizontal lap siding,
+          with brick again on some bays up to the third storey; the bays come forward and go back in turn, with
+          pitched roofs; a brick arch with stepped courses frames the entrance porch
+        roof_edge: "steep pitched roof, grey-brown shingle, deep eaves; the gable ends of the bays face the walk"
+        canopies: "a round-headed brick arch porch at the entrance; a small pitched canopy over a side door"
+        signs: "small plate on the wall near the entrance"
+        ground_level: >-
+          concrete walk along the wall; planting bed in front of the brick; 3 black pole lamps with banners along the
+          walk; a lawn with blue-green playground-like sculptures at the far end; 1 low pale concrete marker by the door
+        confidence: medium
+    could_not_see: ["south, east and west walls in daylight detail (not looked at this pass)"]
+
+  - name: "Millard E. Gyte Science Building"
+    storeys: 2 (open covered ground floor under columns on the south side)
+    facades:
+      - side: south
+        seen: good
+        views:
+          - {lat: 41.58489, lon: -87.47448, camera_campus_m: [-32, 61], heading_deg: 0, captured: "2011-07", from: "lawn path south of the building, walking camera"}
+        windows:
+          - {storey: "ground", bays: "about 4 bays behind round columns: glass door group (2 doors) and big panes with a pale stone panel beside the doors", kind: "curtain glass in a dark metal frame", frame: "dark bronze", glass: "light, slightly green"}
+          - {storey: "upper floor", bays: "about 4 groups; each a pair of square windows beside a vertical slot of brick vents", kind: "punched, square, with a thin pale surround", frame: "dark brown", glass: "dark"}
+        materials: "red-brown brick, with small slot vents in the brick between the windows; pale beige stone slab beside the doorway; pale concrete columns and slab for the cover"
+        roof_edge: "flat; a pale concrete or stone cap band"
+        canopies: "the whole ground floor is a covered walk: a flat grey concrete soffit on about 5 round pale concrete columns in view"
+        ground_level: "dense clipped shrub row in front of the columns; a concrete walk from the lawn path to the door; 1 big shade tree; 1 lamp post at the centre; 2 benches under the cover at the left"
+        confidence: medium
+    could_not_see: ["north wall bays (as in earlier notes: stairs side)", "east wall"]
+
+  - name: "Andrey A. Potter Laboratory Building"
+    storeys: 3 (a brick ground storey and tall panelled upper part)
+    facades:
+      - side: east
+        seen: partly
+        views:
+          - {lat: 41.58627, lon: -87.47461, camera_campus_m: [-43, 214], heading_deg: 270, captured: "2011-07", from: "campus walk east of the building, walking camera"}
+        windows:
+          - {storey: "ground", bays: "about 6 in view: one low, wide dark window under each brick bay", kind: "ribbon, low", frame: "dark", glass: "dark"}
+          - {storey: "upper", bays: "about 4 fields between brick piers", kind: "none or a low band: smooth wide pale ribbed panels fill each field", frame: "-", glass: "-"}
+        materials: "red-brown brick ground storey with deeper brick buttress piers that run up past the pale panelled storeys; the panels are pale cream-grey with vertical ribs"
+        roof_edge: "flat; a plain pale cap band; no equipment seen"
+        canopies: "none in this part"
+        ground_level: "grass with several small trees in leaf hiding the middle; no walk across the lawn"
+        confidence: medium
+    could_not_see: ["west wall", "south wall"]
+
+  - name: "Donald S. Powers Computer Education Building"
+    storeys: 2
+    facades:
+      - side: west
+        seen: good
+        views:
+          - {lat: 41.58619, lon: -87.47613, camera_campus_m: [-170, 204], heading_deg: 92, captured: "2024-05", from: "Woodmar Ave sidewalk, street camera"}
+        windows:
+          - {storey: "ground", bays: "about 5 wide bays, each a brick panel with a low dark strip of window above it; an extra bay each side of the middle piers is a door", kind: "ribbon, short, set in the cream frame", frame: "dark", glass: "dark grey"}
+          - {storey: "upper", bays: "3 long groups of about 6 panes each, divided by the cream piers", kind: "ribbon under sloping hoods", frame: "dark brown", glass: "dark, nearly black"}
+        materials: "red-brown brick; cream concrete frame (piers, bands, stepped heads) on a stepped cream plinth; the hoods over the upper windows are dark brown ribbed metal sloping down to the wall; the right end has a taller corner tower with angled faces"
+        roof_edge: "a flat roof behind a deep brick parapet topped by a cream concrete band; no rooftop equipment seen"
+        canopies: "none; the hoods act as shades"
+        ground_level: "a lawn and 2 big trees; a low pale pad at the left; the sidewalk in front"
+        confidence: high
+    could_not_see: ["east wall", "south wall east of the tower"]
+
+  - name: "Classroom Office Building"
+    storeys: 3
+    facades:
+      - side: west
+        seen: partly
+        views:
+          - {lat: 41.58688, lon: -87.47605, camera_campus_m: [-163, 281], heading_deg: 90, captured: "2011-07", from: "Woodmar Ave sidewalk, walking camera"}
+        windows:
+          - {storey: "ground", bays: "about 8, dark glazing between banded brick piers, partly hidden by 5 small trees", kind: "ribbon-like glazing, tall", frame: "dark", glass: "dark, reflecting"}
+          - {storey: "first floor", bays: "about 5 at the left, hidden at the right", kind: "punched, square, pale sill", frame: "dark", glass: "blue-grey"}
+          - {storey: "second floor (top)", bays: "about 11", kind: "punched, square, in a row with a pale band under the sills", frame: "dark brown", glass: "dark blue"}
+        materials: "dark red-brown brick (looks purple in shade) with thin pale stone bands between the floors and at the sills"
+        roof_edge: "flat; brick parapet with a pale cap band"
+        canopies: "none"
+        ground_level: "wide lawn, 5 small trees in a row, 1 low pale concrete sign wall at the right foreground, shrub bed with flowers"
+        confidence: medium
+    could_not_see: ["north-west arm at ground level"]
+
+  - name: "Gene Stratton Porter Hall"
+    storeys: 2
+    facades:
+      - side: north
+        seen: good
+        views:
+          - {lat: 41.58555, lon: -87.47304, camera_campus_m: [88, 134], heading_deg: 198, captured: "2011-07", from: "car park north of the hall, walking camera"}
+        windows:
+          - {storey: "first floor", bays: "5 in the middle part", kind: "punched, wide, each unit two panes side by side", frame: "dark bronze", glass: "dark, slightly green"}
+          - {storey: "ground", bays: "about 5 below, mostly hidden by the service yard walls; one dark wide opening at the right", kind: "punched, wide", frame: "dark", glass: "dark"}
+          - {storey: "east wing (right, set forward)", bays: "3 or 4 per floor, both floors", kind: "punched, with a slightly larger recess", frame: "dark", glass: "greenish"}
+        materials: "tan / buff brick, even colour; a darker grey-brown band under the roof edge on the middle part; the wing has a small brick box on its roof"
+        roof_edge: "flat roof with a plain thin metal coping; a small rooftop box or vent stack on the right wing"
+        canopies: "none on this wall"
+        ground_level: "2 brick screen-wall sections about door height and a chain-link gate between them (service yard); 3 painted car bays and an asphalt lot in front; no planting"
+        confidence: medium
+    could_not_see: ["south wall east of the step at ground level"]
+
+  - name: "Griffin Hall"
+    storeys: 4
+    facades:
+      - side: east end
+        seen: good
+        views:
+          - {lat: 41.58113, lon: -87.46940, camera_campus_m: [391, -355], heading_deg: 203, captured: "2024-05", from: "173rd St, street camera"}
+        windows:
+          - {storey: "each of the 4 floors, end gable", bays: "2 columns on the end face; 2 or 3 on the long side in view", kind: "punched, tall, double-hung style, a smaller one beside each pair; one small round-head window high in the gable", frame: "white", glass: "mid blue-grey"}
+        materials: "tan / pale yellow lap siding above, with red-brown brick on the lowest storey; the porch piers are red-brown brick"
+        roof_edge: "steep pitched roof in dark grey-green shingle, a tall gable end, a flat-topped dark roof on the stepped part behind"
+        canopies: "1-storey porch, hipped roof in blue-green metal, on square brick piers"
+        signs: "none seen on this wall"
+        ground_level: "asphalt drive; a blue skip bin on the left; a red post (emergency phone) in front of the porch; 2 lamp posts; a low curb strip with grass"
+        confidence: medium
+    could_not_see: ["south side", "court"]
+
+  - name: "University Services"
+    storeys: "1 (long, low)"
+    facades:
+      - side: north
+        seen: partly
+        views:
+          - {lat: 41.58846, lon: -87.47234, camera_campus_m: [146, 455], heading_deg: 180, captured: "2024-05", from: "169th St, street camera, narrow view"}
+        windows:
+          - {storey: "ground", bays: "none made out", kind: "none", frame: "-", glass: "-"}
+        materials: "a long dark wall, dark brown or dark grey, with a darker flat band along the top; no detail through the trunks"
+        roof_edge: "flat, no parapet seen"
+        ground_level: "a lawn and a row of 8 or so large trees along the whole length; a curb at the street"
+        confidence: low
+    could_not_see: ["west wall (no panorama)", "north wall detail (trees)"]
+
+  - name: "Edward D. Anderson Building"
+    facades: []
+    views_tried:
+      - {lat: 41.58771, lon: -87.47613, camera_campus_m: [-170, 373], heading_deg: 80, captured: "2024-05", from: "Woodmar Ave sidewalk, street camera", result: "a big tree in front; only a beige-brick wall with 2 columns of tall windows and a door canopy behind shrubs; no counts possible"}
+    could_not_see: ["all walls: counts blocked by trees from this stop; see entrances_2026-12-09.yaml for the walls seen earlier"]
+
+summary:
+  buildings_with_new_notes: [Student Union and Library, C.H. Lawshe Hall, Purdue Fitness & Recreation Center, Peregrine Hall, Millard E. Gyte Science Building (south), Andrey A. Potter Laboratory Building (east, partly), Donald S. Powers Computer Education Building (west), Classroom Office Building (west), Gene Stratton Porter Hall (north), Griffin Hall (east end), University Services (north, low)]
+  not_looked_at_this_pass: ["169th St. Parking Garage", "Purdue University Police", "Gyte Annex", "Gyte north and west", "Anderson (blocked by trees)"]
+  not_in_imagery: ["Calumet Hall (opened 2026; pictures show the car park before it)", "Nils K. Nelson Bioscience Innovation Building (only Jul 2011 car park pictures)"]

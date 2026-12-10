@@ -1,5 +1,47 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 (the campus built inside Unity for the first time) · Claude with Jih · feat/unity-campus-look
+Did: the `unity-campus` skill on Jih's Mac, through the Unity CLI 1.0.1, no menu clicking. Unity 6000.3.30f1,
+Personal licence and Editor terms were already in place on that machine.
+(1) `python tools/unity_look/build_all.py`: every check passes (truth, ground, buildings 14/14, props). The
+`cart-sim` env lacks scipy, shapely and pygltflib; a separate venv with CI's list was used.
+(2) `CampusBatch.BuildAll` twice (exit 2 after the URP switch, then 0), `Screenshot`, `Report` (no errors, no
+warnings), `unity test --mode EditMode`: 44/44. The package compiled on the first try.
+(3) Three bugs only Unity could show, fixed: the ground and props layers were skipped (glTFast names a GLB's only
+root node after the file when it has no animation; `CampusLayerLoader` now takes and renames it); a new "PNW Cart"
+NavMesh agent type on every build (agent type ids are negative; `CampusNavMeshAgents` used -1 for "none", now
+keeps a flag and removes the duplicates); the hollow-building ray test started above the buildings layer's roof,
+which sits one parapet lower (test fixed, model unchanged).
+(4) Jih opened the project and saw nothing: the Editor reopens the last session's scenes, and batch runs leave
+none, so it started on an empty scene. New `Editor/CampusSceneAutoOpen.cs` opens the campus scene when the Editor
+starts on an empty one (never in batch mode, never over an open scene); its log line was seen on the next start.
+Pictures and report: `docs/reports/2026-12-10-unity-first-run/`.
+Limits: Play mode, the walk-around camera by hand and the Python link were not run. Grass tufts render as dark
+clumps. The cart's NavMesh covers about 1 km2 because it takes in the road-level plane. glTFast resolves to
+6.21.0, not the 6.19.0 the package asks for. Simulation only.
+Next: Play mode and the Python link (`unity-campus` skill, steps 7 and 8); commit what Unity generated.
+
+## 2026-12-10 (the campus rebuilt in layers: grass, walks, buildings, doors, props, life) · Claude with Jih · feat/unity-campus-look
+Did: D-020. Five agents in parallel, checked here.
+(1) `tools/unity_look/`: ground (12.4 MB: lawn, concrete walks with joints, asphalt with stall lines and
+crosswalks, curbs, 102 curb ramps with warning domes, 1,100 trees at the lidar trunks), buildings (9.9 MB: 17
+hollow shells with brick or panel facades, 2,599 windows, roof edges, 76 doors with frames, leaves on hinges and an
+open animation each), props (1.6 MB: 52 furniture items, lamp and light poles, sign posts, 59 parked cars in 103
+stalls read off the 2023 photo). `python tools/unity_look/build_all.py` builds everything from the generator in
+about 4 minutes and runs every check: truth 57/57, ground, buildings 14/14 and props pass.
+Pictures: `docs/reports/2026-12-10-unity-look/`.
+(2) Unity package: layer loading, colliders per manifest, physic materials, doors that open for the cart and
+people, pedestrians on the NavMesh, lawn drag on the cart, a cart NavMesh agent type, PNW > Set Up URP, a
+walk-around camera, and `CampusBatch` (BuildAll, Screenshot, Report) so an agent builds it through the Unity CLI.
+27 C# files: 0 errors under Roslyn and tree-sitter; the assemblies compile against stand-ins of checked signatures.
+(3) `.claude/skills/unity-campus/`: the runbook a local agent follows to put the campus into Unity.
+(4) `worlds_src/street_view/facades_2026-12-10.yaml`: storeys, window bays, materials and roof edges of 12 buildings.
+(5) The web viewer (claude.ai artifact "PNW campus in 3D") shows all four layers.
+Limits: still never compiled or run in Unity. Door places are approximate. Grass tufts render dark in the web viewer
+(hidden there). glTFast's `EXT_mesh_gpu_instancing` import is unconfirmed. Tall pole shapes by Lawshe Hall come
+from the generator's structures and look wrong. Simulation only.
+Next: Jih runs Claude Code on the Mac with the `unity-campus` skill: install the CLI, build, screenshots, tests.
+
 ## 2026-12-10 (the campus in Unity at 1:1, hollow buildings, the ML-Agents bridge) · Claude with Jih · feat/unity-campus-sim
 Did: the first Unity simulator (D-019), built by several Claude agents in parallel and checked here.
 (1) `tools/unity_export.py`: the campus generator's output to `campus.glb` (20.1 MB, 408,335 triangles),

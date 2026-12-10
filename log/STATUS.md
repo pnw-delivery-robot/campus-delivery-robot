@@ -1,6 +1,6 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-10 (Unity campus and bridge, D-019) by Claude, with Jih._
+_Rewritten to be true right now. Last update: 2026-12-10 (the campus built inside Unity on Jih's Mac, D-020) by Claude, with Jih._
 
 > **Since 9 Dec 2026 the Gazebo simulator is frozen (D-018).** Everything below marked "working in simulation"
 > is a Gazebo result on `main` at `0449e7f` and is no longer maintained. The simulator moves to Unity 6 with
@@ -24,13 +24,17 @@ _Rewritten to be true right now. Last update: 2026-12-10 (Unity campus and bridg
 | Perception | in progress: MVP runs in sim on the new cart (LiDAR tracks, ToF curbs, camera overlay, safety monitor); curbs stopped for and ramps passed (4/4, also with the camera node off); 10 of 14 kinds of campus furniture stopped for, with the proposed 3D LiDAR all 14 kinds including the bench and the picnic table (without it those two are driven under); two shapes seen on campus, a slab bench and a round pedestal table (sizes estimated), are stopped for either way, but without the 3D LiDAR the cart stops 0.3 to 0.4 m late for the table and passes 5 cm from its seat; false tracks explained (ground seen from ramps) and labelled; no camera detector, no depth, not on hardware |
 | Evaluation harness | in progress: live-sim scoring vs ground truth (people, curbs); no rosbag input, no baselines |
 | Repo / CI | in progress: 5 public repos pushed (pnw-delivery-robot), wiki 9 pages, 14 research-goal issues seeded; CI green on GitHub (params, gitleaks, CAD checks, ROS smoke + drive test; run 46778703229); branch protection not set |
-| Dev env | in progress: conda/RoboStack on Linux verified; Mac partly run (env, build and teleop start on Jih's Mac; Gazebo window, sensors and the smoke test not reported); Windows, container not verified |
+| Dev env | in progress: conda/RoboStack on Linux verified; Mac partly run (env, build and teleop start on Jih's Mac; Gazebo window, sensors and the smoke test not reported); Unity 6000.3.30f1 and the Unity CLI run on Jih's Mac (campus built, EditMode tests pass, 10 Dec); Windows, container not verified |
 | Team goals | in progress: goals as GitHub issues + Discord `#goals` channel webhook (bot removed, D-006) |
 | Agent skills | working: 18 project skills + 19 vendored (`.claude/skills/VENDORED.md`) |
 | Robustness (domain randomization) | working: 200-run batch on the test track, turning test (spike 2026-12-01) |
 
 ## Done (with proof)
 
+- The campus inside Unity, SIMULATION ONLY: built on Jih's Mac through the Unity CLI (Unity 6000.3.30f1, no menu
+  clicking); compiles, all three look layers load, 76 doors with controllers, both NavMeshes baked, anchors 1:1
+  (X east, Z north), cart and walk-around camera in the scene; `CampusBatch.Report` no errors; EditMode tests
+  44/44; three screenshots. Play mode and the Python link not run yet: `docs/reports/2026-12-10-unity-first-run/`
 - Cart generated from `params/cart.yaml`, 30.0 kg, fits the 680 × 560 × 550 mm envelope: `python tools/gen_model.py`
 - Differential spike: body stays within 6°, climbs 30 mm at continuous torque, 35 mm at half stall:
   `docs/spikes/2026-12-01-rocker-differential.md`
@@ -153,7 +157,11 @@ _Rewritten to be true right now. Last update: 2026-12-10 (Unity campus and bridg
 
 ## Next up
 
-00. Unity (D-019): the campus exports at 1:1 with hollow buildings and passes its check in Python; the package,
+00. Unity (D-019, D-020): the campus is built in four checked layers (truth, ground, buildings with 76 doors, props
+    with parked cars) by `tools/unity_look/build_all.py`, and since 10 Dec built inside Unity on Jih's Mac
+    (scene, report, 44/44 EditMode tests: `docs/reports/2026-12-10-unity-first-run/`). Next: Play mode (people,
+    doors, the cart), the Python ML-Agents link, the dark grass tufts, the 1 km2 road plane in the cart's NavMesh.
+00b. Unity (D-019): the campus exports at 1:1 with hollow buildings and passes its check in Python; the package,
     project and ML-Agents bridge are written and never run in Unity. Next: Jih opens it on the Mac
     (`docs/unity/README.md`, First run), the licence question to Dr. Ni, then the LiDARs on `RaycastCommand`.
 

@@ -43,8 +43,14 @@
 // THE DRIVE       Two wheel speeds with the limits of cart.json's drivetrain (DiffDrive.cs), applied to the
 //                 Rigidbody as a forward velocity and a yaw rate in FixedUpdate (every Academy step runs in
 //                 FixedUpdate: Runtime/Academy.cs, AcademyFixedUpdateStepper). The wheels are frictionless
-//                 spheres that only carry the cart; there is no wheel slip, no motor torque curve, no lawn
-//                 drag. Nothing about it is checked against the Gazebo cart or a real one. Simulation only.
+//                 spheres that only carry the cart; there is no wheel slip and no motor torque curve. When the
+//                 cart has a LawnDrag component (PNW > Add Cart To Scene adds one), each side's speed also goes
+//                 through a motor with a torque cap against the lawn's rolling resistance (Runtime/Life/LawnDrag.cs:
+//                 chosen numbers, the Gazebo simulator's law). Nothing about it is checked against the Gazebo cart
+//                 or a real one. Simulation only.
+//
+// KEYBOARD        W A S D drive the cart when Python is not connected, unless a WalkAroundCamera in the scene has
+//                 the keyboard (Runtime/Life/WalkAroundCamera.cs; C hands it to the cart and back).
 //
 // Not compiled in Unity yet. Checked against com.unity.ml-agents release/4.2.0 (82ce499, the package version
 // pinned for this bridge; 4.1.0 at 4cd1bad and develop at 4649106 compared for every file named below) and
@@ -121,6 +127,7 @@ namespace Pnw.CampusSim
         CartConfig m_Config;
         CartCameraRig m_Rig;
         CampusSideChannel m_Channel;
+        LawnDrag m_Lawn;
 
         bool m_SceneStartCaptured;
         Vector3 m_ScenePosition;
@@ -231,6 +238,9 @@ namespace Pnw.CampusSim
             }
 
             ConfigureBody();
+
+            // Runtime/Life/LawnDrag.cs; null when the cart has none, and then the drive is as before.
+            m_Lawn = GetComponent<LawnDrag>();
 
             if (m_Channel == null)
             {
@@ -474,8 +484,15 @@ namespace Pnw.CampusSim
             CartConfig.Drivetrain limits = m_Config.drivetrain;
             float leftTarget, rightTarget;
             DiffDrive.Mix(forward, yawRateRight, limits.track_width, limits.max_speed, out leftTarget, out rightTarget);
+            float leftBefore = m_LeftSpeed;
+            float rightBefore = m_RightSpeed;
             m_LeftSpeed = DiffDrive.Ramp(m_LeftSpeed, leftTarget, limits.max_accel, limits.max_decel, dt);
             m_RightSpeed = DiffDrive.Ramp(m_RightSpeed, rightTarget, limits.max_accel, limits.max_decel, dt);
+            if (m_Lawn != null)
+            {
+                // A side on grass gets less than the ramp asked for when its motor cannot beat the drag.
+                m_Lawn.LimitWheelSpeeds(leftBefore, rightBefore, ref m_LeftSpeed, ref m_RightSpeed, dt);
+            }
 
             float speed, yawRate;
             DiffDrive.Body(m_LeftSpeed, m_RightSpeed, limits.track_width, out speed, out yawRate);
@@ -539,6 +556,9 @@ namespace Pnw.CampusSim
             forward = 0f;
             right = 0f;
             bool w = false, a = false, s = false, d = false;
+
+            // A walk-around camera in the scene uses the same keys; while it has them the cart stands still.
+            if (WalkAroundCamera.OwnsKeyboard) return;
 
             // Unity defines ENABLE_INPUT_SYSTEM and ENABLE_LEGACY_INPUT_MANAGER from Player Settings, Active Input
             // Handling; both can be set at once (Input System manual, Installation; checked on the web, 1.11).

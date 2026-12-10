@@ -283,3 +283,23 @@ Pro's sensors need a Unity Industry licence, and its ray-traced LiDAR does not r
 Not decided: the Unity licence (`log/BLOCKERS.md`); URP or HDRP for good (IndustryNav uses HDRP); a NavMesh
 agent type for the cart (the walk-person NavMesh leaves out the service drive the route uses).
 
+## D-020 · 2026-12-10 · The campus's look is rebuilt in layers; Unity is driven through its CLI by an agent (Jih)
+Jih (9 Dec): "dont use gazebo as reference, that one sucks. build grass, paths, buildings, doors, etc add
+animations, collisions". Then: "the whole idea is to have the campus on unity so you build through the cli using
+the skills and agentic workflows". And: Unity Personal for now (issue #45).
+(1) **Positions from data, looks new.** Outlines, heights, levels, curbs, trunks and furniture stay the
+generator's and the truth layer's; every visible surface is rebuilt in three layers (`docs/unity/layers.md`):
+ground (`campus_ground.glb`), buildings (`campus_buildings.glb`), props (`campus_props.glb`). Textures are made in
+code. `tools/unity_look/build_all.py` builds and checks all of them (CI `unity-export`).
+(2) **Doors from words:** besides the 6 doors with written positions, the Street View entrances are placed from
+their words on the measured wall and marked `approximate`, 76 in all. This relaxes D-019 (3) for doors only:
+the cart never goes indoors, so a door's place moves nothing it drives on. A survey with a tape replaces them.
+(3) **Windows:** Street View counts (how many bays) are used where noted; elsewhere a default bay width, named
+as a default in the manifest.
+(4) **Unity is built by an agent with a shell on the machine that runs Unity**, through the Unity CLI and the
+`CampusBatch` steps (`-executeMethod` or the Pipeline's eval), following the project skill `unity-campus`. A
+cloud session cannot: it has no macOS shell and Unity's servers are blocked from it.
+(5) **Life:** doors open for the cart and people (`DoorController`), people walk the walk NavMesh
+(`Pedestrians`), grass holds the cart back (`LawnDrag`, the Gazebo-era law, chosen not measured), physic
+materials per surface (chosen, not measured), a walk-around camera.
+

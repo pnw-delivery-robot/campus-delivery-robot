@@ -361,15 +361,23 @@ namespace Pnw.CampusSim.Tests
         /// <summary>
         /// Every manifest node is in the scene, marked with a CampusSurface naming it, with a
         /// MeshCollider exactly when the manifest says collider "mesh", and drawn exactly when it
-        /// says render true.
+        /// says render true; except where a look layer in the scene hides its group (then not drawn)
+        /// or replaces its group's colliders (then no collider).
         /// </summary>
         [Test]
         public void Scene_EveryManifestNodeIsMarkedAsTheManifestSays()
         {
+            // A look layer in the scene hides the truth groups it names and removes their colliders
+            // (docs/unity/layers.md); those are checked by CampusLayerSceneTests, and expected here.
+            HashSet<string> hidden, replaced;
+            LoadedLayerGroups(out hidden, out replaced);
+
             List<string> problems = new List<string>();
             for (int i = 0; i < m_Manifest.nodes.Length; i++)
             {
                 CampusNodeEntry entry = m_Manifest.nodes[i];
+                bool layerHides = entry.group != null && hidden.Contains(entry.group);
+                bool layerReplaces = entry.group != null && replaced.Contains(entry.group);
                 Transform node = CampusAnchors.FindDeep(m_Campus.transform, entry.name);
                 if (node == null)
                 {
@@ -388,7 +396,7 @@ namespace Pnw.CampusSim.Tests
                 }
 
                 MeshCollider collider = node.GetComponent<MeshCollider>();
-                bool wantsCollider = entry.collider == CampusNodeEntry.ColliderMesh;
+                bool wantsCollider = entry.collider == CampusNodeEntry.ColliderMesh && !layerReplaces;
                 bool hasCollider = collider != null && collider.enabled && collider.sharedMesh != null;
                 if (wantsCollider != hasCollider)
                 {
@@ -402,16 +410,42 @@ namespace Pnw.CampusSim.Tests
                 }
 
                 Renderer renderer = node.GetComponent<Renderer>();
-                if (renderer != null && renderer.enabled != entry.render)
+                bool wantsDrawn = entry.render && !layerHides;
+                if (renderer != null && renderer.enabled != wantsDrawn)
                 {
-                    problems.Add(entry.name + ": render " + entry.render + " in the manifest, renderer "
-                        + (renderer.enabled ? "on" : "off") + " in the scene");
+                    problems.Add(entry.name + ": render " + entry.render + " in the manifest" + (layerHides ? " (hidden by a layer)" : "")
+                        + ", renderer " + (renderer.enabled ? "on" : "off") + " in the scene");
                 }
             }
 
             if (problems.Count > 0)
             {
                 Assert.Fail(problems.Count + " node(s) wrong:\n" + string.Join("\n", problems.ToArray()));
+            }
+        }
+
+        /// <summary>The truth groups hidden and replaced by the look layers whose root is in the open scene.</summary>
+        static void LoadedLayerGroups(out HashSet<string> hidden, out HashSet<string> replaced)
+        {
+            hidden = new HashSet<string>(StringComparer.Ordinal);
+            replaced = new HashSet<string>(StringComparer.Ordinal);
+            GameObject[] roots = SceneManager.GetActiveScene().GetRootGameObjects();
+            for (int l = 0; l < CampusLayerManifest.KnownLayers.Length; l++)
+            {
+                string layer = CampusLayerManifest.KnownLayers[l];
+                string rootName = CampusLayerManifest.RootNodeName(layer);
+                bool inScene = false;
+                for (int i = 0; i < roots.Length && !inScene; i++)
+                {
+                    inScene = roots[i].name == rootName || CampusAnchors.FindDeep(roots[i].transform, rootName) != null;
+                }
+
+                bool present;
+                string problem;
+                CampusLayerManifest manifest = inScene ? CampusLayerLoader.TryLoadManifest(layer, out present, out problem) : null;
+                if (manifest == null) continue;
+                if (manifest.hides_render_groups != null) hidden.UnionWith(manifest.hides_render_groups);
+                if (manifest.replaces_collider_groups != null) replaced.UnionWith(manifest.replaces_collider_groups);
             }
         }
 
@@ -531,7 +565,9 @@ namespace Pnw.CampusSim.Tests
                 }
 
                 tested++;
-                float startY = b.TopU - b.roof_thickness_m - UnderRoofGap;
+                // Under the lowest roof the building has in the scene: the truth layer's slab, or the buildings layer's
+                // roof, which sits one parapet below the measured top (roof_membrane_u in its manifest).
+                float startY = Mathf.Min(b.TopU - b.roof_thickness_m, LayerRoofUnderside(b.id)) - UnderRoofGap;
                 Vector3 start = CampusFrame.ToUnity(plan.x, plan.y, startY);
                 float reach = startY + 1f;
 
@@ -545,8 +581,12 @@ namespace Pnw.CampusSim.Tests
                     continue;
                 }
 
+                // The truth layer's floor slab, or the buildings layer's floor of the same building when that layer
+                // replaces the truth layer's building colliders (category building_floor, tools/unity_look/buildings.py).
                 CampusSurface mark;
-                bool isFloor = CampusSurface.TryGet(hit.collider, out mark) && mark.NodeName == b.floor_node;
+                bool isFloor = CampusSurface.TryGet(hit.collider, out mark)
+                    && (mark.NodeName == b.floor_node
+                        || (mark.Layer == CampusLayerManifest.Buildings && mark.BuildingId == b.id && mark.Category == "building_floor"));
                 float level = hit.point.y;
                 if (!isFloor || Mathf.Abs(level - b.floor_u) > CampusTestKit.BuildingTolerance)
                 {
@@ -565,6 +605,32 @@ namespace Pnw.CampusSim.Tests
         }
 
         // ---------------------------------------------------------------- helpers
+
+        /// <summary>
+        /// The lowest underside of the buildings layer's roof colliders for one building (category building_roof),
+        /// or +infinity when that layer is not in the scene. Object.FindObjectsByType&lt;T&gt;(FindObjectsSortMode).
+        /// </summary>
+        static float LayerRoofUnderside(string buildingId)
+        {
+            float lowest = float.PositiveInfinity;
+            CampusSurface[] marks = UnityEngine.Object.FindObjectsByType<CampusSurface>(FindObjectsSortMode.None);
+            for (int i = 0; i < marks.Length; i++)
+            {
+                if (marks[i].Layer != CampusLayerManifest.Buildings || marks[i].BuildingId != buildingId
+                    || marks[i].Category != "building_roof")
+                {
+                    continue;
+                }
+
+                Collider[] colliders = marks[i].GetComponentsInChildren<Collider>(true);
+                for (int c = 0; c < colliders.Length; c++)
+                {
+                    lowest = Mathf.Min(lowest, colliders[c].bounds.min.y);
+                }
+            }
+
+            return lowest;
+        }
 
         /// <summary>The world box around a building's wall, roof and floor meshes.</summary>
         bool TryGetShellBox(CampusBuildingEntry b, out Bounds box, out string problem)

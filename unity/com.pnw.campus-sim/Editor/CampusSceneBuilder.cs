@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // PNW > Build Campus Scene: turns Campus/campus.glb and Campus/campus_manifest.json (written by
-// tools/unity_export.py) into Assets/Scenes/PnwHammondCampus.unity at exactly 1:1 scale.
+// tools/unity_export.py) into Assets/Scenes/PnwHammondCampus.unity at exactly 1:1 scale, with the look layers
+// (campus_ground.glb, campus_buildings.glb, campus_props.glb and their manifests, docs/unity/layers.md) on top
+// when they are there, physic materials on every collider, a DoorController per door, and two NavMeshes (people
+// on the walks; the cart on walks and roads).
 // PNW > Campus Report: prints what the open campus scene contains and how big it measures.
+//
+// Since 10 Dec 2026 (second pass, docs/unity/life.md): steps 6 (layers, Editor/CampusLayerLoader.cs), 7 (doors,
+// Editor/CampusDoorBuilder.cs), physic materials (Editor/CampusPhysicsMaterialAssets.cs, the table in
+// Runtime/Campus/CampusPhysicsMaterials.cs), the URP Volume (Editor/CampusUrpSetup.cs) and the cart's NavMesh
+// (Editor/CampusNavMeshAgents.cs). Never run in Unity either.
 //
 // NEVER COMPILED OR RUN IN UNITY (written 9 Dec, reviewed 10 Dec 2026): see docs/unity/campus-import.md
 // for what was checked against source and what was not. Every step logs one "[CampusSim]" line and
@@ -94,6 +102,7 @@ namespace Pnw.CampusSim.Editor
         public const string SunName = "Sun";
         public const string NavMeshObjectName = "CampusNavMesh";
         public const string CartSpawnName = "CartSpawn";
+        public const string PeopleObjectName = "CampusPeople";
 
         /// <summary>Anchor distances and positions must be right within this: 1 mm.</summary>
         public const float AnchorToleranceMetres = 0.001f;
@@ -117,14 +126,18 @@ namespace Pnw.CampusSim.Editor
         // NavMeshModifier marks instead), and ContributeGI is left off because glTFast imports no
         // lightmap UVs (Editor/Scripts/EditorImportSettings.cs, generateSecondaryUVSet is false by
         // default) and the scene's light needs no bake. Set it by hand before baking lighting.
-        const StaticEditorFlags CampusStaticFlags =
+        internal const StaticEditorFlags CampusStaticFlags =
             StaticEditorFlags.OccluderStatic
             | StaticEditorFlags.OccludeeStatic
             | StaticEditorFlags.BatchingStatic
             | StaticEditorFlags.ReflectionProbeStatic;
 
         const string LogPrefix = "[CampusSim] ";
-        const int StepCount = 9;
+        const int StepCount = 11;
+
+        /// <summary>Where the cart's NavMesh is saved, beside the people's.</summary>
+        public const string CartNavMeshObjectName = "CampusNavMeshCart";
+        public const string CartNavMeshAssetPath = NavMeshFolder + "/NavMesh-" + CartNavMeshObjectName + ".asset";
 
         // ------------------------------------------------------------------ menus
 
@@ -213,36 +226,69 @@ namespace Pnw.CampusSim.Editor
                 + ", " + F(CampusAnchors.UpMetres, 3) + " within " + F(AnchorToleranceMetres, 3) + "); east is +X, north is +Z, "
                 + "up is +Y; worst anchor " + F(axes.MaxPositionErrorMetres * 1000f, 3) + " mm from its place; not mirrored");
 
-            // 5. Colliders, hidden renderers, surface marks, static flags.
-            NodeStats nodes = ApplyManifestNodes(campus, manifest);
+            // 5. Colliders, hidden renderers, surface marks, physic materials, static flags.
+            Dictionary<CampusSurfaceKind, PhysicsMaterial> materials = CampusPhysicsMaterialAssets.Ensure();
+            NodeStats nodes = ApplyManifestNodes(campus, manifest, materials);
             Physics.SyncTransforms();
             Step(5, "nodes: " + nodes.nodes + " manifest nodes on " + nodes.objects + " mesh objects; "
                 + nodes.colliders + " MeshColliders (" + nodes.colliderTriangles.ToString("N0", CultureInfo.InvariantCulture)
-                + " triangles); " + nodes.shown + " renderers shown, " + nodes.hidden + " hidden; all marked CampusSurface and static"
+                + " triangles), " + nodes.withMaterial + " with a campus physic material (" + CampusPhysicsMaterialAssets.Folder + ", "
+                + CampusPhysicsMaterials.Provenance + "); " + nodes.shown + " renderers shown, " + nodes.hidden
+                + " hidden; all marked CampusSurface and static"
                 + (nodes.unlisted > 0 ? "; " + nodes.unlisted + " meshes not in the manifest were left as imported" : ""));
 
-            // 6. Light.
-            AddLighting();
-            RenderPipelineAsset activePipeline = GraphicsSettings.currentRenderPipeline;
-            Step(6, "light: directional \"" + SunName + "\" from compass bearing " + F(SunAzimuthDegrees, 0) + " deg at "
-                + F(SunElevationDegrees, 0) + " deg elevation, soft shadows; three-colour ambient (no bake needed); render "
-                + "pipeline: " + (activePipeline == null ? "Built-in (no pipeline asset assigned)" : activePipeline.GetType().Name));
+            // 6. The look layers on top of the truth layer.
+            List<CampusLayerResult> layers = CampusLayerLoader.LoadAll(campus, materials);
+            Physics.SyncTransforms();
+            Step(6, "layers: " + DescribeLayers(layers));
 
-            // 7. Where the cart starts.
+            // 7. Doors that open.
+            CampusDoorBuilder.DoorStats doors = CampusDoorBuilder.Build(FindLayer(layers, CampusLayerManifest.Buildings), manifest);
+            Physics.SyncTransforms();
+            Step(7, "doors: " + doors.doors + " DoorController(s) with " + doors.leaves + " leaves; outside told by the manifest's normal for "
+                + doors.sideFromManifest + ", by the footprint for "
+                + doors.sideFromFootprint + ", by a truth-layer door for " + doors.sideFromTruthDoor + ", guessed for " + doors.sideGuessed
+                + "; " + doors.hingeMismatches + " leaf origin(s) more than " + F(CampusDoorBuilder.HingeTolerance, 2) + " m from the manifest's hinge"
+                + (doors.doors == 0 ? " (no buildings layer, or it lists no doors: the truth layer's door openings stay open holes)" : ""));
+            for (int i = 0; i < doors.warnings.Count; i++)
+            {
+                Debug.LogWarning(LogPrefix + "doors: " + doors.warnings[i]);
+            }
+
+            // 8. Light, and URP's Volume when PNW > Set Up URP has been run.
+            AddLighting();
+            string volume = CampusUrpSetup.AddSceneVolume();
+            RenderPipelineAsset activePipeline = GraphicsSettings.currentRenderPipeline;
+            Step(8, "light: directional \"" + SunName + "\" from compass bearing " + F(SunAzimuthDegrees, 0) + " deg at "
+                + F(SunElevationDegrees, 0) + " deg elevation, soft shadows; three-colour ambient (no bake needed); render "
+                + "pipeline: " + (activePipeline == null ? "Built-in (no pipeline asset assigned; PNW > Set Up URP switches)" : activePipeline.GetType().Name)
+                + (volume != null ? "; " + volume : ""));
+
+            // 9. Where the cart starts.
             Transform spawn = PlaceCartSpawn(manifest);
-            Step(7, "spawn: \"" + CartSpawnName + "\" at " + V(spawn.position) + " (east " + F(spawn.position.x, 3)
+            Step(9, "spawn: \"" + CartSpawnName + "\" at " + V(spawn.position) + " (east " + F(spawn.position.x, 3)
                 + ", north " + F(spawn.position.z, 3) + ", up " + F(spawn.position.y, 3) + "), facing Unity yaw "
                 + F(spawn.eulerAngles.y, 1) + " deg (0 = north, 90 = east); " + DescribeGroundUnder(spawn.position));
 
-            // 8. NavMesh on the walk surfaces.
-            NavMeshStats nav = BakeNavMesh(campus, manifest);
-            Step(8, "navmesh: " + nav.areaSquareMetres.ToString("N1", CultureInfo.InvariantCulture) + " m2 on "
+            // 10. NavMeshes: people on the walks, the cart on walks and roads.
+            NavMeshStats nav = BakeNavMesh(scene, manifest);
+
+            // People who walk the walks in Play mode (Runtime/Life/Pedestrians.cs): 12 unless Python sends people_count.
+            GameObject people = new GameObject(PeopleObjectName);
+            people.AddComponent<Pedestrians>();
+            Step(10, "navmesh (people): " + nav.areaSquareMetres.ToString("N1", CultureInfo.InvariantCulture) + " m2 on "
                 + nav.walkObjects + " walk surfaces, " + nav.obstacleObjects + " objects cut out as obstacles; agent type \""
                 + nav.agentName + "\" radius " + F(nav.agentRadius, 2) + " m, height " + F(nav.agentHeight, 2) + " m, step "
                 + F(nav.agentClimb, 2) + " m; " + nav.routeWaypointsOnMesh + " of " + nav.routeWaypoints
-                + " route waypoints within 0.5 m of it; saved to " + NavMeshAssetPath);
+                + " route waypoints within 0.5 m of it; saved to " + NavMeshAssetPath + ". Navmesh (cart): "
+                + nav.cartAreaSquareMetres.ToString("N1", CultureInfo.InvariantCulture) + " m2 on " + nav.walkObjects + " walk and "
+                + nav.roadObjects + " road surfaces, " + nav.curbObjects + " curb objects cut out; agent type \"" + CampusNavMeshAgents.CartAgentName
+                + "\" (id " + nav.cartAgentTypeId + (nav.cartAgentCreated ? ", made now: commit ProjectSettings/NavMeshAreas.asset" : "") + ") radius "
+                + F(nav.cartRadius, 2) + " m, height " + F(nav.cartHeight, 2) + " m, step " + F(CampusNavMeshAgents.CartStepHeight, 2)
+                + " m; " + nav.routeWaypointsOnCartMesh + " of " + nav.routeWaypoints + " route waypoints within 0.5 m of it; saved to "
+                + CartNavMeshAssetPath + ". People: \"" + PeopleObjectName + "\" (Pedestrians) spawns them in Play mode.");
 
-            // 9. Save.
+            // 11. Save.
             EnsureFolder(SceneFolder);
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
             {
@@ -251,7 +297,7 @@ namespace Pnw.CampusSim.Editor
             }
 
             AssetDatabase.SaveAssets();
-            Step(9, "saved: " + ScenePath + ". Simulation only. Now run PNW > Campus Report and the EditMode tests "
+            Step(11, "saved: " + ScenePath + ". Simulation only. Now run PNW > Campus Report and the EditMode tests "
                 + "(Window > General > Test Runner, assembly Pnw.CampusSim.Tests.EditMode).");
         }
 
@@ -432,13 +478,14 @@ namespace Pnw.CampusSim.Editor
             public int nodes;
             public int objects;
             public int colliders;
+            public int withMaterial;
             public long colliderTriangles;
             public int shown;
             public int hidden;
             public int unlisted;
         }
 
-        static NodeStats ApplyManifestNodes(GameObject campus, CampusManifest manifest)
+        static NodeStats ApplyManifestNodes(GameObject campus, CampusManifest manifest, Dictionary<CampusSurfaceKind, PhysicsMaterial> materials)
         {
             NodeStats stats = new NodeStats();
             List<string> problems = new List<string>();
@@ -513,7 +560,7 @@ namespace Pnw.CampusSim.Editor
                 stats.nodes++;
                 for (int k = 0; k < targets.Count; k++)
                 {
-                    ApplyNode(targets[k], node, wantsCollider, ref stats, problems);
+                    ApplyNode(targets[k], node, wantsCollider, materials, ref stats, problems);
                 }
             }
 
@@ -549,7 +596,7 @@ namespace Pnw.CampusSim.Editor
         /// children glTFast creates when a glTF mesh does not fit in one Unity mesh
         /// (GameObjectInstantiator.cs: "Use Node GameObject for first Primitive", a child otherwise).
         /// </summary>
-        static void CollectMeshObjects(Transform node, HashSet<string> manifestNames, List<MeshFilter> into)
+        internal static void CollectMeshObjects(Transform node, HashSet<string> manifestNames, List<MeshFilter> into)
         {
             into.Clear();
             MeshFilter own = node.GetComponent<MeshFilter>();
@@ -574,7 +621,8 @@ namespace Pnw.CampusSim.Editor
             }
         }
 
-        static void ApplyNode(MeshFilter filter, CampusNodeEntry node, bool wantsCollider, ref NodeStats stats, List<string> problems)
+        static void ApplyNode(MeshFilter filter, CampusNodeEntry node, bool wantsCollider, Dictionary<CampusSurfaceKind, PhysicsMaterial> materials,
+            ref NodeStats stats, List<string> problems)
         {
             GameObject go = filter.gameObject;
             Mesh mesh = filter.sharedMesh;
@@ -613,6 +661,11 @@ namespace Pnw.CampusSim.Editor
                 collider.isTrigger = false;
                 collider.sharedMesh = mesh;
                 collider.enabled = true;
+                if (CampusPhysicsMaterialAssets.Apply(collider, mark.Kind, materials))
+                {
+                    stats.withMaterial++;
+                }
+
                 stats.colliders++;
                 stats.colliderTriangles += TriangleCount(mesh);
             }
@@ -747,21 +800,29 @@ namespace Pnw.CampusSim.Editor
             public double areaSquareMetres;
             public int walkObjects;
             public int obstacleObjects;
+            public int roadObjects;
+            public int curbObjects;
             public string agentName;
             public float agentRadius;
             public float agentHeight;
             public float agentClimb;
             public int routeWaypoints;
             public int routeWaypointsOnMesh;
+            public int cartAgentTypeId;
+            public bool cartAgentCreated;
+            public float cartRadius;
+            public float cartHeight;
+            public double cartAreaSquareMetres;
+            public int routeWaypointsOnCartMesh;
         }
 
         /// <summary>
-        /// What must leave a hole in the NavMesh: solid things that stand on or beside a walk, and the
-        /// lawn. The lawn is cut out because the manifest's one "walk" collider, collision_raised_ground,
-        /// is the whole raised level, lawns included (tools/campus_ground.py: lawns and walkways one curb
-        /// above the road); collision_turf ("lawn") lies 1.5 cm above it wherever the ground is lawn.
-        /// AI Navigation Documentation~/AreasAndCosts.md: where objects of different areas overlap,
-        /// "Not Walkable always takes precedence".
+        /// What must leave a hole in both NavMeshes: solid things that stand on or beside a walk, parked cars, and the
+        /// lawn. The lawn is cut out because the manifest's one "walk" collider, collision_raised_ground, is the whole
+        /// raised level, lawns included (tools/campus_ground.py: lawns and walkways one curb above the road);
+        /// collision_turf ("lawn") lies 1.5 cm above it wherever the ground is lawn. AI Navigation
+        /// Documentation~/AreasAndCosts.md: where objects of different areas overlap, "Not Walkable always takes
+        /// precedence". Door leaves are left out of both bakes: they move.
         /// </summary>
         static bool IsNavMeshObstacle(CampusSurfaceKind kind)
         {
@@ -769,10 +830,39 @@ namespace Pnw.CampusSim.Editor
                 || kind == CampusSurfaceKind.Structure
                 || kind == CampusSurfaceKind.Furniture
                 || kind == CampusSurfaceKind.Tree
+                || kind == CampusSurfaceKind.Vehicle
                 || kind == CampusSurfaceKind.Lawn;
         }
 
-        static NavMeshStats BakeNavMesh(GameObject campus, CampusManifest manifest)
+        /// <summary>Every CampusSurface in the scene: the truth layer and every look layer.</summary>
+        static List<CampusSurface> AllMarks(Scene scene)
+        {
+            List<CampusSurface> marks = new List<CampusSurface>();
+            GameObject[] roots = scene.GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+            {
+                marks.AddRange(roots[i].GetComponentsInChildren<CampusSurface>(true));
+            }
+
+            return marks;
+        }
+
+        static NavMeshModifier Modifier(CampusSurface mark, int area)
+        {
+            NavMeshModifier modifier = mark.GetComponent<NavMeshModifier>();
+            if (modifier == null)
+            {
+                modifier = mark.gameObject.AddComponent<NavMeshModifier>();
+            }
+
+            modifier.ignoreFromBuild = false;
+            modifier.applyToChildren = false;
+            modifier.overrideArea = true;
+            modifier.area = area;
+            return modifier;
+        }
+
+        static NavMeshStats BakeNavMesh(Scene scene, CampusManifest manifest)
         {
             int walkable = NavMesh.GetAreaFromName("Walkable");
             int notWalkable = NavMesh.GetAreaFromName("Not Walkable");
@@ -782,49 +872,55 @@ namespace Pnw.CampusSim.Editor
                     + "(Window > AI > Navigation, Areas). They are Unity's built-in areas 0 and 1; restore them.");
             }
 
-            // Only objects that carry a NavMeshModifier are baked (CollectObjects.MarkedWithModifier;
-            // com.unity.ai.navigation Runtime/NavMeshSurface.cs CollectSources). Walk surfaces become
-            // NavMesh. Lawns, buildings, structures, furniture and trees are baked as "Not Walkable",
-            // which cuts a hole where they are. Roads, curb faces and everything else get no modifier
-            // and are not part of the bake, so the NavMesh stops at every curb: the route's stretch on
-            // the service drive (waypoints at u = 0) is off it. The agent type is the project's first
-            // one (Humanoid by default: a walking person, not the cart).
+            // The cart's agent type (Editor/CampusNavMeshAgents.cs), sized from cart.json.
             NavMeshStats stats = new NavMeshStats();
-            CampusSurface[] marks = campus.GetComponentsInChildren<CampusSurface>(true);
-            for (int i = 0; i < marks.Length; i++)
+            CartConfig cart = null;
+            string problem;
+            TextAsset cartJson = AssetDatabase.LoadAssetAtPath<TextAsset>(CartBuilder.CartJsonPath);
+            if (cartJson != null && !CartConfig.TryParse(cartJson, out cart, out problem))
+            {
+                cart = null;
+            }
+
+            CampusNavMeshAgents.CartSize(cart, out stats.cartRadius, out stats.cartHeight);
+            stats.cartAgentTypeId = CampusNavMeshAgents.EnsureCartAgentType(stats.cartRadius, stats.cartHeight, out stats.cartAgentCreated);
+
+            // Only objects that carry a NavMeshModifier are baked (CollectObjects.MarkedWithModifier;
+            // com.unity.ai.navigation Runtime/NavMeshSurface.cs CollectSources), and only by the surfaces whose agent
+            // type the modifier affects (NavMeshModifier.AffectsAgentType). Walks: walkable for both. Lawns,
+            // buildings, structures, furniture, trees and cars: "Not Walkable" for both, which cuts a hole. Roads:
+            // walkable for the cart only. Curb faces: "Not Walkable" for the cart only. Everything else (doors, sky
+            // things) is not part of either bake. The people's NavMesh therefore stops at every curb, as before.
+            List<CampusSurface> marks = AllMarks(scene);
+            for (int i = 0; i < marks.Count; i++)
             {
                 Collider collider = marks[i].GetComponent<Collider>();
-                if (collider == null || !collider.enabled)
+                if (collider == null || !collider.enabled || collider.isTrigger)
                 {
                     continue;
                 }
 
-                int area;
-                if (marks[i].Kind == CampusSurfaceKind.Walk)
+                CampusSurfaceKind kind = marks[i].Kind;
+                if (kind == CampusSurfaceKind.Walk)
                 {
-                    area = walkable;
+                    Modifier(marks[i], walkable);
                     stats.walkObjects++;
                 }
-                else if (IsNavMeshObstacle(marks[i].Kind))
+                else if (IsNavMeshObstacle(kind))
                 {
-                    area = notWalkable;
+                    Modifier(marks[i], notWalkable);
                     stats.obstacleObjects++;
                 }
-                else
+                else if (kind == CampusSurfaceKind.Road)
                 {
-                    continue;
+                    CampusNavMeshAgents.SetAffectedAgent(Modifier(marks[i], walkable), stats.cartAgentTypeId);
+                    stats.roadObjects++;
                 }
-
-                NavMeshModifier modifier = marks[i].GetComponent<NavMeshModifier>();
-                if (modifier == null)
+                else if (kind == CampusSurfaceKind.Curb)
                 {
-                    modifier = marks[i].gameObject.AddComponent<NavMeshModifier>();
+                    CampusNavMeshAgents.SetAffectedAgent(Modifier(marks[i], notWalkable), stats.cartAgentTypeId);
+                    stats.curbObjects++;
                 }
-
-                modifier.ignoreFromBuild = false;
-                modifier.applyToChildren = false;
-                modifier.overrideArea = true;
-                modifier.area = area;
             }
 
             if (stats.walkObjects == 0)
@@ -834,19 +930,71 @@ namespace Pnw.CampusSim.Editor
                     + "drives on must have one.");
             }
 
-            GameObject navObject = new GameObject(NavMeshObjectName);
-            NavMeshSurface surface = navObject.AddComponent<NavMeshSurface>();
-            surface.collectObjects = CollectObjects.MarkedWithModifier;
-            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-            surface.defaultArea = walkable;
-
+            // The people's NavMesh: Unity's first agent type (Humanoid by default).
+            NavMeshSurface surface = MakeSurface(NavMeshObjectName, 0, walkable);
             NavMeshBuildSettings settings = NavMesh.GetSettingsByID(surface.agentTypeID);
             stats.agentName = NavMesh.GetSettingsNameFromID(surface.agentTypeID);
             stats.agentRadius = settings.agentRadius;
             stats.agentHeight = settings.agentHeight;
             stats.agentClimb = settings.agentClimb;
+            Bake(surface, "Baking the people's NavMesh on " + stats.walkObjects + " walk surfaces...", 0.8f, NavMeshAssetPath);
+            stats.areaSquareMetres = TriangulationArea(NavMesh.CalculateTriangulation());
+            if (stats.areaSquareMetres <= 0.0)
+            {
+                throw new CampusBuildException("The NavMesh bake produced no walkable area on " + stats.walkObjects
+                    + " walk surfaces. Agent type \"" + stats.agentName + "\" has radius " + F(stats.agentRadius, 2)
+                    + " m: a walk narrower than twice that bakes to nothing. Check Window > AI > Navigation, Agents.");
+            }
 
-            EditorUtility.DisplayProgressBar("Build Campus Scene", "Baking the NavMesh on " + stats.walkObjects + " walk surfaces...", 0.8f);
+            // The cart's NavMesh: walks and roads.
+            NavMeshSurface cartSurface = MakeSurface(CartNavMeshObjectName, stats.cartAgentTypeId, walkable);
+            Bake(cartSurface, "Baking the cart's NavMesh on walks and roads...", 0.9f, CartNavMeshAssetPath);
+            stats.cartAreaSquareMetres = Math.Max(0.0, TriangulationArea(NavMesh.CalculateTriangulation()) - stats.areaSquareMetres);
+
+            if (manifest.route != null && manifest.route.waypoints != null)
+            {
+                NavMeshQueryFilter people = new NavMeshQueryFilter();
+                people.agentTypeID = surface.agentTypeID;
+                people.areaMask = NavMesh.AllAreas;
+                NavMeshQueryFilter cartFilter = new NavMeshQueryFilter();
+                cartFilter.agentTypeID = stats.cartAgentTypeId;
+                cartFilter.areaMask = NavMesh.AllAreas;
+                stats.routeWaypoints = manifest.route.waypoints.Length;
+                for (int i = 0; i < manifest.route.waypoints.Length; i++)
+                {
+                    NavMeshHit hit;
+                    Vector3 at = manifest.route.waypoints[i].ToUnity();
+                    if (NavMesh.SamplePosition(at, out hit, 0.5f, people))
+                    {
+                        stats.routeWaypointsOnMesh++;
+                    }
+
+                    if (NavMesh.SamplePosition(at, out hit, 0.5f, cartFilter))
+                    {
+                        stats.routeWaypointsOnCartMesh++;
+                    }
+                }
+            }
+
+            return stats;
+        }
+
+        static NavMeshSurface MakeSurface(string name, int agentTypeId, int defaultArea)
+        {
+            GameObject navObject = new GameObject(name);
+            NavMeshSurface surface = navObject.AddComponent<NavMeshSurface>();
+            surface.agentTypeID = agentTypeId;
+            surface.collectObjects = CollectObjects.MarkedWithModifier;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.defaultArea = defaultArea;
+            return surface;
+        }
+
+        /// <summary>Bakes a surface and saves its data as an asset (a NavMeshData that is not an asset is not saved
+        /// with the scene; the AI Navigation Editor does the same in NavMeshAssetManager.CreateNavMeshAsset).</summary>
+        static void Bake(NavMeshSurface surface, string progress, float fraction, string assetPath)
+        {
+            EditorUtility.DisplayProgressBar("Build Campus Scene", progress, fraction);
             try
             {
                 surface.BuildNavMesh();
@@ -858,43 +1006,18 @@ namespace Pnw.CampusSim.Editor
 
             if (surface.navMeshData == null)
             {
-                throw new CampusBuildException("The NavMesh bake produced no data. Select \"" + NavMeshObjectName
-                    + "\" and press Bake in its Inspector to see Unity's own message.");
+                throw new CampusBuildException("The NavMesh bake of \"" + surface.name + "\" produced no data. Select it and press Bake "
+                    + "in its Inspector to see Unity's own message.");
             }
 
-            stats.areaSquareMetres = TriangulationArea(NavMesh.CalculateTriangulation());
-            if (stats.areaSquareMetres <= 0.0)
-            {
-                throw new CampusBuildException("The NavMesh bake produced no walkable area on " + stats.walkObjects
-                    + " walk surfaces. Agent type \"" + stats.agentName + "\" has radius " + F(stats.agentRadius, 2)
-                    + " m: a walk narrower than twice that bakes to nothing. Check Window > AI > Navigation, Agents.");
-            }
-
-            // A NavMeshData that is not an asset is not saved with the scene, so make it one
-            // (the AI Navigation Editor does the same in NavMeshAssetManager.CreateNavMeshAsset).
             EnsureFolder(NavMeshFolder);
-            if (AssetDatabase.LoadMainAssetAtPath(NavMeshAssetPath) != null)
+            if (AssetDatabase.LoadMainAssetAtPath(assetPath) != null)
             {
-                AssetDatabase.DeleteAsset(NavMeshAssetPath);
+                AssetDatabase.DeleteAsset(assetPath);
             }
 
-            AssetDatabase.CreateAsset(surface.navMeshData, NavMeshAssetPath);
+            AssetDatabase.CreateAsset(surface.navMeshData, assetPath);
             EditorUtility.SetDirty(surface);
-
-            if (manifest.route != null && manifest.route.waypoints != null)
-            {
-                stats.routeWaypoints = manifest.route.waypoints.Length;
-                for (int i = 0; i < manifest.route.waypoints.Length; i++)
-                {
-                    NavMeshHit hit;
-                    if (NavMesh.SamplePosition(manifest.route.waypoints[i].ToUnity(), out hit, 0.5f, NavMesh.AllAreas))
-                    {
-                        stats.routeWaypointsOnMesh++;
-                    }
-                }
-            }
-
-            return stats;
         }
 
         static double TriangulationArea(NavMeshTriangulation triangulation)
@@ -1101,9 +1224,9 @@ namespace Pnw.CampusSim.Editor
             GameObject[] roots = scene.GetRootGameObjects();
             for (int i = 0; i < roots.Length; i++)
             {
-                if (surface == null)
+                if (surface == null && roots[i].name == NavMeshObjectName)
                 {
-                    surface = roots[i].GetComponentInChildren<NavMeshSurface>(true);
+                    surface = roots[i].GetComponent<NavMeshSurface>();
                 }
 
                 if (spawn == null && roots[i].name == CartSpawnName)
@@ -1116,12 +1239,46 @@ namespace Pnw.CampusSim.Editor
             {
                 NavMeshBuildSettings settings = NavMesh.GetSettingsByID(surface.agentTypeID);
                 text.AppendLine("  navmesh: " + TriangulationArea(NavMesh.CalculateTriangulation()).ToString("N1", CultureInfo.InvariantCulture)
-                    + " m2 loaded; agent type \"" + NavMesh.GetSettingsNameFromID(surface.agentTypeID) + "\" radius "
+                    + " m2 loaded (every NavMesh in the scene, the cart's too); people's agent type \"" + NavMesh.GetSettingsNameFromID(surface.agentTypeID) + "\" radius "
                     + F(settings.agentRadius, 2) + " m");
             }
             else
             {
                 text.AppendLine("  navmesh: NONE (no NavMeshSurface with baked data in this scene)");
+            }
+
+            // Layers and doors.
+            for (int l = 0; l < CampusLayerManifest.KnownLayers.Length; l++)
+            {
+                string layerName = CampusLayerManifest.KnownLayers[l];
+                string rootNode = CampusLayerManifest.RootNodeName(layerName);
+                GameObject layerRoot = null;
+                for (int i = 0; i < roots.Length && layerRoot == null; i++)
+                {
+                    Transform found = roots[i].name == rootNode ? roots[i].transform : CampusAnchors.FindDeep(roots[i].transform, rootNode);
+                    if (found != null) layerRoot = found.gameObject;
+                }
+
+                text.AppendLine("  layer " + layerName + ": " + (layerRoot == null ? "not in the scene (the truth layer stands for it)"
+                    : "in the scene, " + layerRoot.GetComponentsInChildren<CampusSurface>(true).Length + " marked objects"));
+            }
+
+            int doorCount = 0;
+            for (int i = 0; i < roots.Length; i++)
+            {
+                doorCount += roots[i].GetComponentsInChildren<DoorController>(true).Length;
+            }
+
+            text.AppendLine("  doors: " + doorCount + " DoorController(s)");
+            for (int i = 0; i < roots.Length; i++)
+            {
+                if (roots[i].name != CartNavMeshObjectName) continue;
+                NavMeshSurface cartSurface = roots[i].GetComponent<NavMeshSurface>();
+                if (cartSurface != null)
+                {
+                    text.AppendLine("  cart navmesh: agent type \"" + NavMesh.GetSettingsNameFromID(cartSurface.agentTypeID) + "\" (id "
+                        + cartSurface.agentTypeID + "), " + (cartSurface.navMeshData != null ? "baked" : "NOT baked"));
+                }
             }
 
             if (spawn != null)
@@ -1205,6 +1362,47 @@ namespace Pnw.CampusSim.Editor
             return top;
         }
 
+        // ------------------------------------------------------------------ layers
+
+        static CampusLayerResult FindLayer(List<CampusLayerResult> layers, string name)
+        {
+            for (int i = 0; i < layers.Count; i++)
+            {
+                if (layers[i].layer == name) return layers[i];
+            }
+
+            return null;
+        }
+
+        static string DescribeLayers(List<CampusLayerResult> layers)
+        {
+            StringBuilder text = new StringBuilder();
+            for (int i = 0; i < layers.Count; i++)
+            {
+                CampusLayerResult r = layers[i];
+                if (text.Length > 0) text.Append("; ");
+                text.Append(r.layer).Append(' ');
+                if (!r.present)
+                {
+                    text.Append("not there (truth layer stands)");
+                }
+                else if (!r.loaded)
+                {
+                    text.Append("SKIPPED (").Append(r.problem).Append(")");
+                }
+                else
+                {
+                    text.Append("loaded: ").Append(r.nodes).Append(" nodes on ").Append(r.meshObjects).Append(" mesh objects, ")
+                        .Append(r.colliders).Append(" colliders; truth renderers hidden ").Append(r.hiddenTruthRenderers)
+                        .Append(", truth colliders removed ").Append(r.removedTruthColliders);
+                    if (r.disabledAnimators > 0) text.Append(", ").Append(r.disabledAnimators).Append(" glTF animator(s) turned off");
+                    if (r.warnings.Count > 0) text.Append(", ").Append(r.warnings.Count).Append(" warning(s)");
+                }
+            }
+
+            return text.ToString();
+        }
+
         // ------------------------------------------------------------------ small things
 
         static void Step(int number, string message)
@@ -1213,7 +1411,7 @@ namespace Pnw.CampusSim.Editor
         }
 
         /// <summary>Creates an Assets/... folder, and its parents, when it is not there yet.</summary>
-        static void EnsureFolder(string folder)
+        internal static void EnsureFolder(string folder)
         {
             if (AssetDatabase.IsValidFolder(folder))
             {

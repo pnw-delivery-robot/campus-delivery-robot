@@ -1,0 +1,1473 @@
+#!/usr/bin/env python3
+"""The ground layer of the campus for Unity 6 and the web viewer: lawns, walks, plazas, roads, car parks, curbs
+with a chamfered top edge, curb ramps with their tactile warning strips, road paint, trees and grass tufts.
+
+    python tools/unity_look/ground.py --from /tmp/ue --truth unity/com.pnw.campus-sim/Campus --out unity/com.pnw.campus-sim/Campus
+
+writes `campus_ground.glb` and `campus_ground_manifest.json` (the contract: docs/unity/layers.md). Needs numpy,
+Pillow, PyYAML, matplotlib's contourpy, pygltflib and shapely >= 2.1 (`pip install "shapely>=2.1" pygltflib`).
+
+Where things are comes from the measured data, never from how they look:
+  * raised ground (walks and lawns, 0.15 m) and its curb line: the generator's own collision mesh
+    (`--from`/models/pnw_ground/meshes/collision.obj, the same surface as the truth layer's Collision group);
+  * the lawn's own surface (turf, 1.5 cm above the walks): the generator's turf mesh and turf.npz;
+  * curb ramps and the place of their warning strips: the generator's ramps (truth.json `ground.ramps`), slope
+    1:12, strip 0.61 m deep from 5 cm above the foot, as tools/campus_ground.py builds them;
+  * which raised ground is pavement and which is lawn: the generator's surface maps (`*_surface.png`, written
+    by tools/campus_paint.py from the 2023 photo and OpenStreetMap; 7.5 cm along the route, 25 cm elsewhere);
+  * concrete pads at road level: worlds_src/pnw_hammond_extra.yaml site patches of that material;
+  * car parks: OpenStreetMap's parking areas (worlds_src/pnw_hammond_osm.json);
+  * painted lines: the yellow walking lane (`markings` in pnw_hammond_extra.yaml), a crosswalk wherever an
+    OpenStreetMap crossing runs over a car surface (route graph, kind "crossing"), and parking-stall lines where
+    the 2023 15 cm photo (worlds_src/indiana, CC0) shows them along the route: their places only, drawn new;
+  * trees: the generator's trunks (lidar positions and heights, trunk thickness estimated) and crown radii
+    (worlds_src/pnw_hammond_trees.json).
+Every look is new and procedural (tools/unity_look/ground_textures.py). Nothing here gets a collider: ground,
+curb and trunk colliders stay the truth layer's. Heights: car surfaces 0 m, walks and curb tops 0.15 m, the lawn
+one surface at 0.1575 m (7.5 mm from both the turf at 0.165 m and the walk level it has within 1 m of curbs),
+ramps on the collision's 1:12 planes; the check is tests/unity_look_ground_check.py. Simulation only.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import math
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import shapely
+import yaml
+from PIL import Image
+from shapely.geometry import LineString, MultiLineString, Polygon, box
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+SRC = ROOT / "worlds_src"
+sys.path.insert(0, str(HERE))
+import ground_textures as gt  # noqa: E402
+
+GX0, GY1, GRES, GW, GH = -280.0, 440.0, 0.5, 1220, 1920      # the generator's ground grid (tools/campus_ground.py)
+BOX = (GX0, GY1 - GH * GRES, GX0 + GW * GRES, GY1)           # e0, n0, e1, n1 of the generated ground
+PLANE = (-500.0, -700.0, 500.0, 700.0)                         # the world's ground plane (campus.sdf model "ground")
+ROUTE_MAP = (-150.0, -335.0, -30.0, 35.0)                      # where the 7.5 cm surface map is (tools/campus_surface.py)
+CURB_TOP_W = 0.15            # m, the curb's own top (a 6 in curb); the rest of the generator's 0.4 m band is walk
+CHAMFER = 0.008              # m, the 45 degree chamfer on the curb's top edge (visual only, within the 0.01 m rule)
+PAINT_LIFT = 0.002           # m, paint above the asphalt (cut out of the asphalt, so nothing is coplanar)
+STRIP_LIFT = 0.002           # m, the warning strip above the ramp
+SIMPLIFY = 0.008            # m: the raised ground's outline (the curb line) kept within this of the collision's
+LAWN_CELL, LAWN_FINE = 8.0, 4.0  # m, lawn split into cells so vertex colours can carry patches and tree shade
+ROAD_CELL = 8.0
+WIDTHS = {"footway": 2.0, "sidewalk": 1.8, "crossing": 2.5, "pedestrian": 4.0, "traffic_island": 2.0}
+
+
+def log(*a):
+    print(f"[ground {time.strftime('%H:%M:%S')}]", *a, flush=True)
+
+
+# ---- inputs ----------------------------------------------------------------------------------------------
+
+def load_obj(path: Path):
+    """Vertices (n, 3) and triangles (m, 3) and each triangle's normal index, from the generator's OBJ files."""
+    V, F, N = [], [], []
+    with open(path) as fh:
+        for line in fh:
+            if line.startswith("v "):
+                V.append(line.split()[1:4])
+            elif line.startswith("f "):
+                p = [q.split("/") for q in line.split()[1:4]]
+                F.append([int(q[0]) - 1 for q in p])
+                N.append(int(p[0][2]) - 1 if len(p[0]) > 2 and p[0][2] else -1)
+    return np.array(V, float), np.array(F, int), np.array(N, int)
+
+
+class Inputs:
+    def __init__(self, src: Path, truth_dir: Path):
+        self.src, self.truth_dir = src, truth_dir
+        self.truth = json.loads((src / "truth.json").read_text())
+        self.route = json.loads((src / "route.json").read_text())
+        self.graph = json.loads((src / "g.geojson").read_text())
+        self.extra = yaml.safe_load((SRC / "pnw_hammond_extra.yaml").read_text())
+        self.osm = json.loads((SRC / "pnw_hammond_osm.json").read_text())
+        self.tree_rows = json.loads((SRC / "pnw_hammond_trees.json").read_text())["trees"]
+        self.manifest = json.loads((truth_dir / "campus_manifest.json").read_text())
+        mdir = src / "models" / "pnw_ground"
+        self.col = load_obj(mdir / "meshes" / "collision.obj")
+        self.turf_obj = load_obj(mdir / "meshes" / "turf.obj")
+        self.trunk_obj = load_obj(mdir / "meshes" / "trunks.obj")
+        t = np.load(mdir / "turf.npz")
+        self.turf_cells = t["cells"].astype(bool)
+        assert (float(t["x0"]), float(t["y1"]), float(t["res"])) == (GX0, GY1, GRES)
+        self.curb = float(self.truth["ground"]["curb_height_m"])
+        self.ramps = self.truth["ground"]["ramps"]
+        meta = json.loads((SRC / "indiana" / "meta.json").read_text())
+        kx, ky = math.cos(math.radians(meta["lat0"])) * 111320, 110574
+        self.maps = {}
+        for key, name in (("route_img", "route_surface.png"), ("img", "aerial_surface.png")):
+            e = meta[key]["ext"]
+            ext = ((e["xmin"] - meta["lon0"]) * kx, (e["ymin"] - meta["lat0"]) * ky,
+                   (e["xmax"] - meta["lon0"]) * kx, (e["ymax"] - meta["lat0"]) * ky)
+            self.maps[key] = (np.asarray(Image.open(mdir / "materials" / "textures" / name)), ext)
+        V, F, _ = self.turf_obj
+        self.turf_u = float(np.median(V[:, 2]))
+
+
+# ---- geometry helpers ------------------------------------------------------------------------------------
+
+def tri_geom(geom):
+    """Constrained Delaunay triangles of a (multi)polygon: (k, 3, 2) array, counter-clockwise seen from above."""
+    if geom is None or geom.is_empty:
+        return np.zeros((0, 3, 2))
+    parts = [g for g in shapely.get_parts(geom) if g.geom_type == "Polygon" and g.area > 1e-8]
+    if not parts:
+        return np.zeros((0, 3, 2))
+    tris = shapely.get_parts(shapely.constrained_delaunay_triangles(np.array(parts, dtype=object)))
+    tris = tris[shapely.area(tris) > 1e-9]
+    if not len(tris):
+        return np.zeros((0, 3, 2))
+    T = shapely.get_coordinates(tris).reshape(-1, 4, 2)[:, :3]
+    a = (T[:, 1, 0] - T[:, 0, 0]) * (T[:, 2, 1] - T[:, 0, 1]) - (T[:, 2, 0] - T[:, 0, 0]) * (T[:, 1, 1] - T[:, 0, 1])
+    T[a < 0] = T[a < 0][:, ::-1]
+    # slivers less than 0.2 mm high: invisible, and float32 cannot tell which way they face
+    longest = np.max([np.linalg.norm(T[:, i] - T[:, j], axis=1) for i, j in ((0, 1), (1, 2), (2, 0))], axis=0)
+    return T[np.abs(a) / np.maximum(longest, 1e-12) > 2e-4]
+
+
+def polys(geom):
+    return [g for g in shapely.get_parts(geom) if g.geom_type == "Polygon" and not g.is_empty] if geom is not None else []
+
+
+def clean(geom, min_area=0.02):
+    """Valid polygons only, slivers under min_area m2 dropped."""
+    geom = shapely.make_valid(geom)
+    keep = [g for g in shapely.get_parts(geom) if g.geom_type == "Polygon" and g.area >= min_area]
+    if geom.geom_type == "GeometryCollection":
+        for g in shapely.get_parts(geom):
+            if g.geom_type == "MultiPolygon":
+                keep += [p for p in g.geoms if p.area >= min_area]
+    return shapely.union_all(keep) if keep else Polygon()
+
+
+def cells(geom, size, fine=None, fine_size=None):
+    """geom cut into a grid of size-metre cells (and fine_size cells where `fine` covers): a list of pieces."""
+    if geom.is_empty:
+        return []
+    out = []
+    e0, n0, e1, n1 = geom.bounds
+    block = 64.0
+    for be in np.arange(math.floor(e0 / block) * block, e1, block):
+        for bn in np.arange(math.floor(n0 / block) * block, n1, block):
+            piece = shapely.intersection(geom, box(be, bn, be + block, bn + block))
+            if piece.is_empty or piece.area < 1e-6:
+                continue
+            fine_here = shapely.intersection(fine, box(be, bn, be + block, bn + block)) if fine is not None else None
+            grid = []
+            for ce in np.arange(be, be + block, size):
+                for cn in np.arange(bn, bn + block, size):
+                    c = box(ce, cn, ce + size, cn + size)
+                    if fine_here is not None and not fine_here.is_empty and fine_here.intersects(c):
+                        for fe in np.arange(ce, ce + size, fine_size):
+                            for fn in np.arange(cn, cn + size, fine_size):
+                                grid.append(box(fe, fn, fe + fine_size, fn + fine_size))
+                    else:
+                        grid.append(c)
+            grid = np.array(grid, dtype=object)
+            hit = grid[shapely.intersects(piece, grid)]
+            if not len(hit):
+                continue
+            got = shapely.intersection(piece, hit)
+            out += [g for g in got if not g.is_empty and g.area > 1e-6]
+    return out
+
+
+# ---- regions ---------------------------------------------------------------------------------------------
+
+def raised_region(inp: Inputs):
+    """The raised ground's tops (walks, lawns, landings) as the collision mesh has them: the flat up-facing
+    polygons at the curb height of collision.obj (rebuilt from its triangle fans)."""
+    V, F, N = inp.col
+    T = V[F]
+    g = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    up = g[:, 2] > 0.5 * np.linalg.norm(g, axis=1)
+    flat = up & (np.abs(T[:, :, 2] - inp.curb).max(1) < 1e-6)
+    groups = {}
+    for i in np.nonzero(flat)[0]:
+        groups.setdefault(N[i], []).append(i)
+    pieces = []
+    for ii in groups.values():
+        vs = F[ii].ravel()
+        pieces.append(Polygon(V[vs.min():vs.max() + 1, :2]))
+    R = shapely.union_all(shapely.make_valid(np.array(pieces, dtype=object)))
+    return clean(R, 1e-4)
+
+
+def ramp_geoms(inp: Inputs):
+    """Per ramp: (sloped quad, landing quad, warning strip quad, frame) in campus metres."""
+    out = []
+    for rp in inp.ramps:
+        (bx, by), (ux, uy), L = rp["bottom"], rp["uphill"], rp["length_m"]
+        ws, wr = rp["surface_width_m"], rp["width_m"]
+        nx, ny = -uy, ux
+        tx, ty = bx + ux * L, by + uy * L
+        quad = Polygon([(bx - nx * ws / 2, by - ny * ws / 2), (tx - nx * ws / 2, ty - ny * ws / 2),
+                        (tx + nx * ws / 2, ty + ny * ws / 2), (bx + nx * ws / 2, by + ny * ws / 2)])
+        lx, ly = tx + ux * 0.8, ty + uy * 0.8
+        landing = Polygon([(tx - nx * ws / 2, ty - ny * ws / 2), (lx - nx * ws / 2, ly - ny * ws / 2),
+                           (lx + nx * ws / 2, ly + ny * ws / 2), (tx + nx * ws / 2, ty + ny * ws / 2)])
+        hw = (wr - 0.6) / 2
+        d0, d1 = 0.05, 0.05 + float(inp.extra["ground"].get("warning_strip_depth_m", 0.61))
+        strip = Polygon([(bx + ux * d0 - nx * hw, by + uy * d0 - ny * hw), (bx + ux * d1 - nx * hw, by + uy * d1 - ny * hw),
+                         (bx + ux * d1 + nx * hw, by + uy * d1 + ny * hw), (bx + ux * d0 + nx * hw, by + uy * d0 + ny * hw)])
+        out.append({"quad": quad, "landing": landing, "strip": strip, "b": (bx, by), "u": (ux, uy), "L": L,
+                    "kind": rp.get("kind")})
+    return out
+
+
+def vectorize(mask: np.ndarray, ext, tol: float, min_area: float):
+    """A pixel mask (row 0 north) as simplified polygons in campus metres."""
+    import contourpy
+    from PIL import ImageFilter
+    H, W = mask.shape
+    e0, n0, e1, n1 = ext
+    mx, my = (e1 - e0) / W, (n1 - n0) / H
+    # smoothed a little first, so a straight edge drawn as a pixel staircase comes back as one straight line
+    soft = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.9))
+    z = np.pad(np.asarray(soft, np.float32)[::-1] / 255.0, 1)   # row 0 south now, padded so rings close
+    gen = contourpy.contour_generator(z=z, fill_type=contourpy.FillType.OuterOffset)
+    pts_list, offs_list = gen.filled(0.5, 2.0)
+    out = []
+    for pts, offs in zip(pts_list, offs_list):
+        rings = []
+        for a, b in zip(offs[:-1], offs[1:]):
+            r = pts[a:b] - 1.0                                   # undo the padding: (col, row) of pixel centres
+            rings.append(np.c_[e0 + (r[:, 0] + 0.5) * mx, n0 + (r[:, 1] + 0.5) * my])
+        if len(rings[0]) < 4:
+            continue
+        p = Polygon(rings[0], [h for h in rings[1:] if len(h) >= 4])
+        p = shapely.make_valid(p.simplify(tol, preserve_topology=True))
+        for q in shapely.get_parts(p):
+            if q.geom_type == "Polygon" and q.area >= min_area:
+                out.append(q)
+    return shapely.union_all(out) if out else Polygon()
+
+
+def surface_class(inp: Inputs, value: int):
+    """Where the generator's surface maps say `value` (80 pavement, 240 paving at road level)."""
+    sharp, ext_s = inp.maps["route_img"]
+    coarse, ext_c = inp.maps["img"]
+    rb = box(*ROUTE_MAP)
+    a = vectorize(sharp == value, ext_s, 0.04, 0.05)
+    b = vectorize(coarse == value, ext_c, 0.10, 0.2)
+    return clean(shapely.union(shapely.intersection(a, rb), shapely.difference(b, rb)), 0.05)
+
+
+def turf_region(inp: Inputs):
+    """The turf cells as rectangles (rows merged), then one region."""
+    m = inp.turf_cells
+    rects, open_ = [], {}
+    for r in range(m.shape[0] + 1):
+        runs = set()
+        if r < m.shape[0]:
+            d = np.diff(np.r_[0, m[r].astype(np.int8), 0])
+            runs = set(zip(np.nonzero(d == 1)[0].tolist(), np.nonzero(d == -1)[0].tolist()))
+        for k in list(open_):
+            if k not in runs:
+                r0 = open_.pop(k)
+                rects.append(box(GX0 + k[0] * GRES, GY1 - r * GRES, GX0 + k[1] * GRES, GY1 - r0 * GRES))
+        for k in runs:
+            open_.setdefault(k, r)
+    return shapely.union_all(np.array(rects, dtype=object))
+
+
+def walk_segments(inp: Inputs):
+    """Straight runs of the route graph's walkway lines, one direction each: (a, b, width, kind, name)."""
+    segs = []
+    for f in inp.graph["features"]:
+        if f["geometry"]["type"] != "MultiLineString":
+            continue
+        p = f["properties"]
+        if p["startid"] > p["endid"] or p["metadata"].get("indoor"):
+            continue
+        kind = p["metadata"].get("kind") or "footway"
+        w = WIDTHS.get(kind, 2.0)
+        for line in f["geometry"]["coordinates"]:
+            for a, b in zip(line[:-1], line[1:]):
+                if math.dist(a, b) > 0.3:
+                    segs.append((tuple(a), tuple(b), w, kind, p["metadata"].get("name")))
+    return segs
+
+
+def build_regions(inp: Inputs):
+    t0 = time.time()
+    R0 = raised_region(inp)
+    R = clean(R0.simplify(SIMPLIFY, preserve_topology=True), 1e-4) if SIMPLIFY else R0
+    log(f"raised ground: {R.area:.0f} m2, outline points {shapely.get_num_coordinates(R0)} -> {shapely.get_num_coordinates(R)}")
+    BOXG = box(*BOX)
+    ramps = ramp_geoms(inp)
+    ramp_pieces, taken = [], Polygon()
+    for rp in ramps:
+        piece = clean(shapely.difference(shapely.union(rp["quad"], rp["landing"]), shapely.union(R, taken)), 1e-9)
+        strip = clean(shapely.intersection(rp["strip"], piece), 1e-9)
+        rp["surface"] = clean(shapely.difference(piece, strip), 1e-9)
+        rp["strip_v"] = strip
+        taken = shapely.union(taken, piece)
+        ramp_pieces.append(piece)
+    RAMPS = shapely.union_all(np.array(ramp_pieces, dtype=object))
+    CAR = clean(shapely.difference(BOXG, shapely.union(R, RAMPS)), 1e-4)
+    log(f"ramps {len(ramps)}: {RAMPS.area:.1f} m2; car surfaces {CAR.area:.0f} m2")
+
+    # curb faces: the raised ground's outline wherever a face shows (against a car surface, or beside a ramp
+    # below its top), not along the edge of the generated ground
+    inner = box(BOX[0] + 1e-3, BOX[1] + 1e-3, BOX[2] - 1e-3, BOX[3] - 1e-3)
+    lines = shapely.intersection(R.boundary, inner)
+    segs = []
+    for ln in shapely.get_parts(shapely.line_merge(lines) if lines.geom_type != "LineString" else lines):
+        c = np.asarray(ln.coords)
+        segs += list(zip(c[:-1], c[1:]))
+    segs = np.array([(a[0], a[1], b[0], b[1]) for a, b in segs if math.dist(a, b) > 1e-4])
+    mid = (segs[:, :2] + segs[:, 2:]) / 2
+    d = segs[:, 2:] - segs[:, :2]
+    L = np.linalg.norm(d, axis=1)
+    nrm = np.c_[d[:, 1], -d[:, 0]] / L[:, None]                 # right-hand normal of a -> b
+    shapely.prepare(R)
+    right_in = shapely.contains_xy(R, mid[:, 0] + nrm[:, 0] * 0.02, mid[:, 1] + nrm[:, 1] * 0.02)
+    nrm[right_in] *= -1                                          # now pointing from the raised ground outwards
+    out_pt = mid + nrm * 0.05
+    rz = ramp_height_at(ramps, out_pt, inp.curb)                 # height of a ramp just outside, nan if none
+    visible = ~(np.isfinite(rz) & (rz > inp.curb - 0.01))
+    faces = segs[visible]
+    face_n = nrm[visible]
+    log(f"curb faces: {len(faces)} segments, {L[visible].sum():.0f} m (dropped {np.sum(~visible)} at ramp tops)")
+    FL = MultiLineString([[(a, b), (c, e)] for a, b, c, e in faces])
+    CHAMF = clean(shapely.intersection(R, FL.buffer(CHAMFER, cap_style="flat", join_style="mitre")), 1e-7)
+    BAND = clean(shapely.intersection(R, FL.buffer(CURB_TOP_W, cap_style="flat", join_style="mitre")), 1e-5)
+    CURB_TOP = clean(shapely.difference(BAND, CHAMF), 1e-5)
+
+    TURF = turf_region(inp)
+    PAV = surface_class(inp, 80)
+    log(f"turf {TURF.area:.0f} m2; pavement on the surface maps {PAV.area:.0f} m2  ({time.time() - t0:.1f} s)")
+    rest = clean(shapely.difference(R, BAND), 1e-4)
+    # the generator's painter puts a 0.4 m concrete band along every car surface (tools/campus_paint.py KERB),
+    # except where a site patch is grass; the maps draw it one or two pixels wide, which vectorising can lose
+    grass = [Polygon(sp["pts"]) for sp in inp.extra.get("site_patches", []) if sp.get("material", "grass") == "grass"]
+    kerb = shapely.intersection(R, shapely.line_merge(FL).buffer(0.4, cap_style="flat", join_style="mitre"))
+    if grass:
+        kerb = shapely.difference(kerb, shapely.union_all(grass))
+    PAV = shapely.union(PAV, kerb)
+    # walks where the maps say pavement, but never on the generator's turf (its lawn collision): where the two
+    # rasters disagree by a few centimetres, the turf wins
+    WALK_ALL = clean(shapely.difference(shapely.intersection(rest, PAV), TURF), 0.02)
+    LAWN = clean(shapely.difference(rest, WALK_ALL), 0.02)
+    # lawn thinner than 10 cm is where the map's pavement edge and the curb line miss each other by a few
+    # centimetres: it goes to the walk (never onto turf)
+    thin = clean(shapely.difference(LAWN, LAWN.buffer(-0.05, join_style="mitre").buffer(0.05, join_style="mitre")), 0.0)
+    thin = clean(shapely.difference(thin, TURF), 0.0)
+    if not thin.is_empty:
+        WALK_ALL = clean(shapely.union(WALK_ALL, thin), 0.02)
+        LAWN = clean(shapely.difference(rest, WALK_ALL), 0.02)
+    # slivers dropped by `clean` would leave holes: give whatever is left of `rest` to the lawn
+    left = shapely.difference(rest, shapely.union(WALK_ALL, LAWN))
+    if left.area > 0:
+        LAWN = clean(shapely.union(LAWN, left), 0.0)
+    pads_src = [Polygon(sp["pts"]) for sp in inp.extra.get("site_patches", []) if sp.get("material") == "concrete_at_road_level"]
+    PADS = clean(shapely.intersection(CAR, shapely.union_all(pads_src)), 0.05) if pads_src else Polygon()
+    ASPH = clean(shapely.difference(CAR, PADS), 1e-4)
+    PARK = shapely.union_all([shapely.make_valid(Polygon(p)) for p in inp.osm["parking"]])
+    log(f"walk {WALK_ALL.area:.0f} m2, lawn {LAWN.area:.0f} m2 (+ turf), pads {PADS.area:.0f} m2  ({time.time() - t0:.1f} s)")
+    return {"R": R, "R0": R0, "BOX": BOXG, "ramps": ramps, "CAR": CAR, "ASPH": ASPH, "PADS": PADS, "PARK": PARK,
+            "faces": faces, "face_n": face_n, "CHAMF": CHAMF, "CURB_TOP": CURB_TOP, "TURF": TURF, "PAV": PAV,
+            "WALK_ALL": WALK_ALL, "LAWN": LAWN}
+
+
+def ramp_height_at(ramps, pts, curb):
+    """Height of the ramp surface (or landing) under each point, nan where no ramp is."""
+    out = np.full(len(pts), np.nan)
+    for rp in ramps:
+        poly = shapely.union(rp["quad"], rp["landing"]).buffer(1e-6)
+        inside = shapely.intersects_xy(poly, pts[:, 0], pts[:, 1])
+        if not inside.any():
+            continue
+        (bx, by), (ux, uy), L = rp["b"], rp["u"], rp["L"]
+        along = (pts[inside, 0] - bx) * ux + (pts[inside, 1] - by) * uy
+        out[inside] = np.fmax(out[inside], np.clip(along / L, 0, 1) * curb)
+    return out
+
+
+# ---- meshes ----------------------------------------------------------------------------------------------
+
+class Part:
+    """Triangles in campus coordinates (e, n, u) with normals, UVs and optional vertex colours (RGBA 0..1)."""
+
+    def __init__(self):
+        self.P, self.N, self.UV, self.C = [], [], [], []
+
+    def add(self, P, N, UV, C=None):
+        P = np.asarray(P, float).reshape(-1, 3)
+        if not len(P):
+            return
+        self.P.append(P)
+        self.N.append(np.broadcast_to(np.asarray(N, float), P.shape).copy() if np.ndim(N) == 1 else np.asarray(N, float).reshape(-1, 3))
+        self.UV.append(np.asarray(UV, float).reshape(-1, 2))
+        self.C.append(None if C is None else np.asarray(C, float).reshape(-1, 4))
+
+    def arrays(self):
+        P = np.concatenate(self.P)
+        N = np.concatenate(self.N)
+        UV = np.concatenate(self.UV)
+        C = None
+        if any(c is not None for c in self.C):
+            C = np.concatenate([c if c is not None else np.ones((len(p), 4)) for c, p in zip(self.C, self.P)])
+        return P, N, UV, C
+
+    def __len__(self):
+        return sum(len(p) for p in self.P) // 3
+
+
+def flat(T2, z, uv_fn, col_fn=None, normals="up", nudge=0.0):
+    """(k, 3, 2) triangles at height z (a number or a function of (e, n) arrays) -> P, N, UV, C.
+    normals: "up" (surfaces that tilt by millimetres at most), "faces" (each triangle's own), or a function of
+    (e, n) giving one normal per corner (so neighbouring triangles share corners and weld)."""
+    xy = T2.reshape(-1, 2)
+    if np.isscalar(z):
+        zz = np.full(len(xy), float(z))
+    elif nudge:                       # height read a little inside the triangle: a corner on a step (two ramps
+        c = T2.mean(1, keepdims=True)  # meeting) gets the height of its own triangle's side
+        dv = c - T2
+        dl = np.linalg.norm(dv, axis=2, keepdims=True)
+        q = (T2 + dv * np.minimum(1.0, nudge / np.maximum(dl, 1e-12))).reshape(-1, 2)
+        zz = z(q[:, 0], q[:, 1])
+    else:
+        zz = z(xy[:, 0], xy[:, 1])
+    P = np.c_[xy, zz]
+    if callable(normals):
+        N = normals(xy[:, 0], xy[:, 1]).reshape(-1, 3, 3).copy()
+        T = P.reshape(-1, 3, 3)
+        g = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+        g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-15
+        wrong = (g * N.mean(1)).sum(1) < 0.2                  # a sliver at a corner: its own normal instead
+        N[wrong] = g[wrong][:, None, :]
+        N = N.reshape(-1, 3)
+    elif normals == "faces":
+        T = P.reshape(-1, 3, 3)
+        n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+        n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-15
+        N = np.repeat(n, 3, axis=0)
+    else:
+        N = np.array([0.0, 0.0, 1.0])
+    return P, N, uv_fn(xy[:, 0], xy[:, 1]), (col_fn(xy[:, 0], xy[:, 1]) if col_fn else None)
+
+
+def planar_uv(tile, angle=0.0, origin=(0.0, 0.0)):
+    ca, sa = math.cos(angle), math.sin(angle)
+
+    def f(e, n):
+        de, dn = e - origin[0], n - origin[1]
+        return np.c_[(de * ca + dn * sa) / tile, -(-de * sa + dn * ca) / tile]
+    return f
+
+
+class Tint:
+    """A colour multiplier sampled from a 1 m raster over the generated ground (bilinear)."""
+
+    def __init__(self, rgb: np.ndarray, e0: float, n1: float, res: float = 1.0):
+        self.rgb, self.e0, self.n1, self.res = rgb, e0, n1, res
+
+    def __call__(self, e, n):
+        H, W, _ = self.rgb.shape
+        x = np.clip((np.asarray(e) - self.e0) / self.res - 0.5, 0, W - 1.001)
+        y = np.clip((self.n1 - np.asarray(n)) / self.res - 0.5, 0, H - 1.001)
+        x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
+        fx, fy = (x - x0)[:, None], (y - y0)[:, None]
+        c = (self.rgb[y0, x0] * (1 - fx) * (1 - fy) + self.rgb[y0, x0 + 1] * fx * (1 - fy)
+             + self.rgb[y0 + 1, x0] * (1 - fx) * fy + self.rgb[y0 + 1, x0 + 1] * fx * fy)
+        return np.c_[np.clip(c, 0, 1), np.ones(len(c))]
+
+
+def lawn_tint(trees, seed):
+    """Large patches (drier and lusher lawn, 15-80 m), and darker grass where tree crowns shade it."""
+    rng = np.random.default_rng(seed)
+    e0, n0, e1, n1 = PLANE
+    W, H = int(e1 - e0), int(n1 - n0)
+    n = 1024
+    a = gt.band_noise(n, 12, 60, rng)
+    b = gt.band_noise(n, 6, 30, rng)
+    c = gt.band_noise(n, 40, 140, rng)
+    big = np.tile(a, (2, 1))[:H, :W]
+    dry = np.tile(b, (2, 1))[:H, :W]
+    fine = np.tile(c, (2, 1))[:H, :W]
+    shade = np.zeros((H, W))
+    yy, xx = np.mgrid[0:H, 0:W]
+    for x, y, h, cr in trees:
+        c0, r0 = int(x - e0), int(n1 - y)
+        k = int(cr * 1.6) + 2
+        sl = (slice(max(0, r0 - k), min(H, r0 + k + 1)), slice(max(0, c0 - k), min(W, c0 + k + 1)))
+        d2 = (xx[sl] + 0.5 + e0 - x) ** 2 + (n1 - yy[sl] - 0.5 - y) ** 2
+        shade[sl] += np.exp(-d2 / (0.8 * cr) ** 2)
+    shade = np.clip(shade, 0, 1.4)
+    bright = 0.85 + 0.10 * big + 0.04 * fine - 0.18 * shade
+    rgb = np.stack([bright * (1 + 0.07 * np.clip(dry, 0, 1)), bright * (1 + 0.02 * np.clip(dry, 0, 1)),
+                    bright * (1 - 0.05 * np.clip(dry, 0, 1) + 0.04 * np.clip(shade, 0, 1))], -1)
+    return Tint(np.clip(rgb, 0, 1), e0, n1)
+
+
+def road_tint(seed):
+    rng = np.random.default_rng(seed)
+    e0, n0, e1, n1 = PLANE
+    W, H = int(e1 - e0), int(n1 - n0)
+    a = np.tile(gt.band_noise(1024, 10, 80, rng), (2, 1))[:H, :W]
+    b = np.tile(gt.band_noise(1024, 80, 250, rng), (2, 1))[:H, :W]
+    v = 0.88 + 0.10 * a + 0.04 * b
+    return Tint(np.repeat(np.clip(v, 0, 1)[..., None], 3, -1), e0, n1)
+
+
+def triangulate_cells(geom, size, fine=None, fine_size=None):
+    out = [tri_geom(g) for g in cells(geom, size, fine, fine_size)]
+    out = [t for t in out if len(t)]
+    return np.concatenate(out) if out else np.zeros((0, 3, 2))
+
+
+def walk_pieces(walk, segs):
+    """The walk area split among the walkway lines' straight runs, so each run's panels and joints line up with
+    it: [(piece, frame origin, angle, kind)]. What no run claims comes back as the remainder."""
+    order = sorted(range(len(segs)), key=lambda i: (-segs[i][2], -math.dist(segs[i][0], segs[i][1])))
+    strips = []
+    for i in order:
+        a, b, w, kind, _ = segs[i]
+        L = math.dist(a, b)
+        ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+        nx, ny = -uy, ux
+        hw, ext = w / 2 + 2.5, w / 2                            # walks are often wider than the map says
+        p0 = (a[0] - ux * ext, a[1] - uy * ext)
+        p1 = (b[0] + ux * ext, b[1] + uy * ext)
+        strips.append((Polygon([(p0[0] - nx * hw, p0[1] - ny * hw), (p1[0] - nx * hw, p1[1] - ny * hw),
+                                (p1[0] + nx * hw, p1[1] + ny * hw), (p0[0] + nx * hw, p0[1] + ny * hw)]),
+                       a, math.atan2(uy, ux), kind))
+    shapely.prepare(walk)
+    tree = shapely.STRtree([s[0] for s in strips])
+    out = []
+    for k, (poly, a, ang, kind) in enumerate(strips):
+        piece = shapely.intersection(walk, poly)
+        if piece.is_empty or piece.area < 0.01:
+            continue
+        before = [j for j in tree.query(poly) if j < k]
+        if before:
+            piece = shapely.difference(piece, shapely.union_all([strips[j][0] for j in before]))
+        piece = clean(piece, 0.005)
+        if not piece.is_empty:
+            out.append((piece, a, ang, kind))
+    rest = clean(shapely.difference(walk, shapely.union_all([s[0] for s in strips])), 0.005)
+    return out, rest
+
+
+def ladder(frame_a, ang, length, width, line_w, rung_w, rung_step, edge=True):
+    """Painted ladder: two lines along the frame and rungs across it (crosswalks, the yellow walking lane)."""
+    ca, sa = math.cos(ang), math.sin(ang)
+
+    def rect(u0, u1, v0, v1):
+        pts = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+        return Polygon([(frame_a[0] + u * ca - v * sa, frame_a[1] + u * sa + v * ca) for u, v in pts])
+    out = []
+    if edge:
+        for s in (-1, 1):
+            v = s * (width / 2 - line_w / 2)
+            out.append(rect(0, length, v - line_w / 2, v + line_w / 2))
+    k = 0
+    while k * rung_step + rung_w <= length + 1e-6:
+        u0 = k * rung_step
+        out.append(rect(u0, u0 + rung_w, -width / 2, width / 2))
+        k += 1
+    return out
+
+
+def _box1d(A, n, axis):
+    """Moving mean of n pixels along one axis (edges padded by reflection)."""
+    pad = [(0, 0), (0, 0)]
+    pad[axis] = (n // 2, n - 1 - n // 2)
+    c = np.cumsum(np.pad(A, pad, mode="reflect"), axis=axis, dtype=float)
+    c = np.concatenate([np.zeros_like(np.take(c, [0], axis=axis)), c], axis=axis)
+    return (np.take(c, np.arange(n, c.shape[axis]), axis=axis) - np.take(c, np.arange(0, c.shape[axis] - n), axis=axis)) / n
+
+
+def _runs(v):
+    idx = np.flatnonzero(np.diff(np.r_[0, v.astype(np.int8), 0]))
+    return list(zip(idx[::2], idx[1::2] - 1))
+
+
+def stall_lines(inp: Inputs, reg):
+    """Painted parking-stall lines where the 2023 15 cm photo shows them (route area only: x -150 to -30,
+    y -335 to 35). Positions only are read from the photo; what is drawn is a clean 0.10 m line.
+
+    How: bright thin features on the car parks' asphalt (OpenStreetMap parking areas, 0.3 m in from their curbs)
+    are averaged along the two axes of the car parks (they are laid out on the street grid); runs of 3 to 12 m
+    become candidate lines; candidates with the same middle form a stall row whose two ends are the row's
+    median; along each row the lines are the peaks of the mean brightness across the row, kept only where a
+    neighbour lies 2.2 to 3.4 m away (a stall's width). Returns (white polygons, yellow polygons, count)."""
+    from PIL import ImageDraw
+    meta = json.loads((SRC / "indiana" / "meta.json").read_text())
+    kx, ky = math.cos(math.radians(meta["lat0"])) * 111320, 110574
+    e = meta["route_img"]["ext"]
+    x0, x1 = (e["xmin"] - meta["lon0"]) * kx, (e["xmax"] - meta["lon0"]) * kx
+    y0, y1 = (e["ymin"] - meta["lat0"]) * ky, (e["ymax"] - meta["lat0"]) * ky
+    ph = np.asarray(Image.open(SRC / "indiana" / meta["route_img"]["file"]).convert("RGB")).astype(float)
+    H, W, _ = ph.shape
+    mx, my = (x1 - x0) / W, (y1 - y0) / H
+    L = ph @ np.array([0.299, 0.587, 0.114])
+    C = L - _box1d(_box1d(L, 9, 0), 9, 1)
+    park = shapely.intersection(reg["ASPH"], reg["PARK"]).buffer(-0.3)
+    m = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(m)
+
+    def px(c):
+        return [((x - x0) / mx, (y1 - y) / my) for x, y in c]
+    for g in polys(park):
+        d.polygon(px(g.exterior.coords), fill=255)
+        for h in g.interiors:
+            d.polygon(px(h.coords), fill=0)
+    inpark = np.asarray(m) > 0
+
+    def detect(Cm, ip, along_px, res_along):
+        Cs = _box1d(Cm, along_px, 1)
+        Mk = (Cs > 5.0) & ip
+        out = []
+        for r in range(Mk.shape[0]):
+            for s0, t0 in _runs(Mk[r]):
+                if 3.0 <= (t0 - s0 + 1) * res_along <= 12.0:
+                    out.append((r, s0, t0))
+        return out
+
+    def bands(lines, res_along, res_across):
+        if not lines:
+            return []
+        A = np.array(lines, float)
+        cen = (A[:, 1] + A[:, 2]) / 2
+        order = np.argsort(cen)
+        groups, cur = [], [order[0]]
+        for i in order[1:]:
+            if (cen[i] - cen[cur[-1]]) * res_along <= 1.5:
+                cur.append(i)
+            else:
+                groups.append(cur)
+                cur = [i]
+        groups.append(cur)
+        out = []
+        for g in groups:
+            g = sorted(g, key=lambda i: A[i, 0])
+            sub = [g[0]]
+            for i in g[1:] + [None]:
+                if i is None or (A[i, 0] - A[sub[-1], 0]) * res_across > 7.0:
+                    if len(sub) >= 4:
+                        lens = A[sub, 2] - A[sub, 1]
+                        med = np.median(lens)
+                        ok = [k for k, ln in zip(sub, lens) if abs(ln - med) <= 0.25 * med]
+                        if len(ok) >= 3:
+                            out.append([np.median(A[ok, 1]), np.median(A[ok, 2]), A[sub, 0].min(), A[sub, 0].max()])
+                    sub = [i] if i is not None else []
+                else:
+                    sub.append(i)
+        # rows split by faint stretches: merge bands that overlap along and nearly touch across; keep the wider
+        out.sort(key=lambda b: b[2])
+        merged = []
+        for b in out:
+            for mb in merged:
+                ov = min(b[1], mb[1]) - max(b[0], mb[0])
+                # the same column of stalls, however far apart the stretches that were found: the peaks below
+                # still need a line in the photo across the whole row, so an aisle between gets none
+                if ov > 0.5 * min(b[1] - b[0], mb[1] - mb[0]) and b[2] - mb[3] < 60.0 / res_across:
+                    if b[1] - b[0] > mb[1] - mb[0]:
+                        mb[0], mb[1] = b[0], b[1]
+                    mb[2], mb[3] = min(mb[2], b[2]), max(mb[3], b[3])
+                    break
+            else:
+                merged.append(list(b))
+        return merged
+
+    def peaks(Cm, ip, band, res_across):
+        xs, xe, r0, r1 = band
+        r0, r1 = max(1, int(r0) - 12), min(Cm.shape[0] - 2, int(r1) + 12)
+        a_, b_ = int(round(xs)), int(round(xe))
+        seg, sp = Cm[r0:r1 + 1, a_:b_ + 1], ip[r0:r1 + 1, a_:b_ + 1]
+        P = np.where(sp, seg, 0).sum(1) / np.maximum(sp.sum(1), 1)
+        full = sp.mean(1) > 0.8
+        sep = int(2.1 / res_across)
+        cand = sorted([i for i in range(1, len(P) - 1) if P[i] >= P[i - 1] and P[i] >= P[i + 1] and P[i] > 4.5 and full[i]],
+                      key=lambda i: -P[i])
+        keep = []
+        for i in cand:
+            if all(abs(i - j) >= sep for j in keep):
+                keep.append(i)
+        rows = []
+        for i in sorted(keep):
+            a, b, c = P[i - 1], P[i], P[i + 1]
+            den = a - 2 * b + c
+            rows.append(r0 + i + (float(np.clip(0.5 * (a - c) / den, -0.5, 0.5)) if den else 0.0))
+        return [r for k, r in enumerate(rows) if any(2.2 <= abs(r - q) * res_across <= 3.4 for q in rows[:k] + rows[k + 1:])]
+
+    white, yellow, n = [], [], 0
+    for axis in (1, 0):                                         # 1: lines running east-west; 0: north-south
+        Cm, ip, ph_ = (C, inpark, ph) if axis == 1 else (C.T, inpark.T, ph.transpose(1, 0, 2))
+        ra, rc = (mx, my) if axis == 1 else (my, mx)
+        for band in bands(detect(Cm, ip, 20 if axis == 1 else 15, ra), ra, rc):
+            for r in peaks(Cm, ip, band, rc):
+                xs, xe = band[0], band[1]
+                ri = int(round(r))
+                rgb = ph_[ri, int(xs):int(xe) + 1].mean(0)
+                if axis == 1:
+                    a_, b_ = (x0 + (xs + 0.5) * mx, y1 - (r + 0.5) * my), (x0 + (xe + 0.5) * mx, y1 - (r + 0.5) * my)
+                else:
+                    a_, b_ = (x0 + (r + 0.5) * mx, y1 - (xs + 0.5) * my), (x0 + (r + 0.5) * mx, y1 - (xe + 0.5) * my)
+                poly = LineString([a_, b_]).buffer(0.05, cap_style="flat")
+                (yellow if (rgb[0] + rgb[1]) / 2 - rgb[2] > 22 else white).append(poly)
+                n += 1
+    return white, yellow, n
+
+
+def paint_regions(inp: Inputs, reg, segs):
+    """White crosswalks where a mapped crossing runs over asphalt; the yellow walking lane from the markings."""
+    asph = reg["ASPH"]
+    white, yellow, notes = [], [], []
+    for a, b, w, kind, name in segs:
+        if kind != "crossing":
+            continue
+        line = LineString([a, b])
+        for piece in shapely.get_parts(shapely.intersection(line, asph)):
+            if piece.geom_type != "LineString" or piece.length < 1.5:
+                continue
+            c = np.asarray(piece.coords)
+            ang = math.atan2(c[-1][1] - c[0][1], c[-1][0] - c[0][0])
+            white += ladder(tuple(c[0]), ang, piece.length, w, 0.15, 0.40, 1.0)
+            notes.append(f"crosswalk {piece.length:.1f} m at ({c[0][0]:.1f}, {c[0][1]:.1f})" + (f" ({name})" if name else ""))
+    for mk in inp.extra.get("markings", []):
+        if mk.get("kind") != "ladder_lane":
+            continue
+        (ax, ay), (bx, by) = mk["from"], mk["to"]
+        L = math.dist((ax, ay), (bx, by))
+        yellow += ladder((ax, ay), math.atan2(by - ay, bx - ax), L, mk["width_m"], 0.10, 0.10, mk["rung_spacing_m"])
+        notes.append(f"yellow walking lane {L:.1f} m: {mk.get('name')}")
+    sw, sy, ns = stall_lines(inp, reg)
+    white += sw
+    yellow += sy
+    notes.append(f"{ns} stall lines read off the 2023 15 cm photo (route area only)")
+    W = clean(shapely.intersection(shapely.union_all(white), asph), 0.002) if white else Polygon()
+    Y = clean(shapely.intersection(shapely.union_all(yellow), asph), 0.002) if yellow else Polygon()
+    return W, Y, notes
+
+
+# ---- trees -----------------------------------------------------------------------------------------------
+
+def tree_table(inp: Inputs):
+    """Every tree the generator built: trunk centre, ground height, trunk radius and height (its trunks.obj,
+    8 quads a tree), with the lidar height and crown radius (worlds_src/pnw_hammond_trees.json)."""
+    V, F, _ = inp.trunk_obj
+    assert len(V) % 32 == 0, "trunks.obj: expected 8 quads of 4 corners per tree"
+    rows = np.array(inp.tree_rows, float)
+    out = []
+    for k in range(len(V) // 32):
+        q = V[32 * k:32 * (k + 1)].reshape(8, 4, 3)
+        bottom = q[:, :2].reshape(-1, 3)
+        c = bottom[:, :2].mean(0)
+        r = float(np.linalg.norm(bottom[:, :2] - c, axis=1).mean())
+        z0, top = float(bottom[:, 2].min()), float(q[:, 2:, 2].max())
+        j = int(np.argmin(np.hypot(rows[:, 0] - c[0], rows[:, 1] - c[1])))
+        if math.hypot(rows[j, 0] - c[0], rows[j, 1] - c[1]) > 0.05:
+            raise SystemExit(f"tree at ({c[0]:.2f}, {c[1]:.2f}) has no row in pnw_hammond_trees.json")
+        h, cr = float(rows[j, 2]), float(rows[j, 3])
+        base = max(1.8, 0.3 * h)                     # tools/campus_ground.py tree_shape: lowest branches
+        out.append({"e": float(c[0]), "n": float(c[1]), "u": z0, "r": r, "trunk_h": top - z0, "h": h, "cr": cr,
+                    "base": base})
+    return out
+
+
+def icosphere(level=1):
+    t = (1 + 5 ** 0.5) / 2
+    V = [(-1, t, 0), (1, t, 0), (-1, -t, 0), (1, -t, 0), (0, -1, t), (0, 1, t), (0, -1, -t), (0, 1, -t),
+         (t, 0, -1), (t, 0, 1), (-t, 0, -1), (-t, 0, 1)]
+    F = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6),
+         (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10),
+         (8, 6, 7), (9, 8, 1)]
+    V = [np.array(v, float) / np.linalg.norm(v) for v in V]
+    for _ in range(level):
+        mid, F2 = {}, []
+        for a, b, c in F:
+            ids = []
+            for i, j in ((a, b), (b, c), (c, a)):
+                key = (min(i, j), max(i, j))
+                if key not in mid:
+                    m = V[i] + V[j]
+                    V.append(m / np.linalg.norm(m))
+                    mid[key] = len(V) - 1
+                ids.append(mid[key])
+            F2 += [(a, ids[0], ids[2]), (b, ids[1], ids[0]), (c, ids[2], ids[1]), (ids[0], ids[1], ids[2])]
+        F = F2
+    return np.array(V), np.array(F)
+
+
+def box_uv(P, N, tile):
+    """Per-corner UVs by the face's main axis (box mapping); P, N: (k, 3, 3) and (k, 3)."""
+    ax = np.argmax(np.abs(N), axis=1)
+    uv = np.empty(P.shape[:2] + (2,))
+    for a, (i, j) in enumerate(((2, 1), (0, 2), (0, 1))):
+        m = ax == a
+        uv[m, :, 0], uv[m, :, 1] = P[m, :, i] / tile, -P[m, :, j] / tile
+    return uv
+
+
+def crown_prototype(seed: int, aspect: float = 2.3):
+    """One broadleaf crown in a unit frame (glTF axes: x, z across, radius 1; y up from 0 at the lowest leaves to
+    1 at the top): 8-11 overlapping lobes, each a noisy low-poly sphere whose normals bend towards the crown's
+    outside (so the crown shades as one mass, not as balls), about 70 alpha-cut leaf cards on and just outside the
+    lobes to break the outline, and 3-4 bare limbs. `aspect`: the typical crown height over crown radius, so the
+    leaf texture is not stretched once an instance is scaled by (radius, height, radius).
+    Returns three Parts: leaves (opaque), cards (alpha-cut), limbs (bark), in glTF axes."""
+    rng = np.random.default_rng(seed)
+    V0, F0 = icosphere(1)
+    leaves, cards, limbs = Part(), Part(), Part()
+    k = int(rng.integers(8, 12))
+    lobes = [(np.array([0.0, 0.66 + rng.uniform(-0.05, 0.05), 0.0]), rng.uniform(0.5, 0.6), rng.uniform(0.3, 0.36))]
+    for i in range(k - 1):
+        th = rng.uniform(0, 2 * math.pi)
+        rho = 0.5 * math.sqrt(rng.uniform(0.15, 1.0))
+        y = rng.uniform(0.32, 0.66)
+        rh = rng.uniform(0.36, 0.5)
+        rv = rng.uniform(0.24, 0.33)
+        c = np.array([rho * math.cos(th), y, rho * math.sin(th)])
+        lim = 1.0 - rho                                         # stay inside the crown's radius
+        lobes.append((c, min(rh, max(0.25, lim)), min(rv, y - 0.02, 1.0 - y)))
+    waves = rng.normal(0, 1, (6, 3))
+    phase = rng.uniform(0, 2 * math.pi, 6)
+    centre = np.array([0.0, 0.5, 0.0])
+    tile_h, tile_v = 0.45, 0.45 / aspect                         # one leaf tile (about 1.6 m) in unit-frame units
+    def bend(nrm):                                              # unit-frame normal giving this one in metres
+        v = nrm * np.array([1.0, aspect, 1.0])
+        return v / np.linalg.norm(v, axis=-1, keepdims=True)
+    for c, rh, rv in lobes:
+        rh, rv = rh * 0.86, rv * 0.86                            # the inner mass; the cards make the outline
+        d = V0 @ waves.T
+        bump = 1 + 0.5 * np.sin(d * 3.1 + phase).mean(1)
+        P = c + V0 * np.array([rh, rv, rh]) * bump[:, None]
+        nl = V0 * np.array([1 / rh, 1 / rv, 1 / rh])
+        nl /= np.linalg.norm(nl, axis=1, keepdims=True)
+        nc = (P - centre) * np.array([1.0, aspect, 1.0])
+        nc /= np.linalg.norm(nc, axis=1, keepdims=True)
+        n = bend(0.35 * nl + 0.65 * nc)
+        ang = np.arctan2(V0[:, 2], V0[:, 0])                      # wrapped round the lobe, with the seam mended
+        U = ang[F0] / (2 * math.pi)
+        wrap = (U.max(1) - U.min(1)) > 0.5
+        U[wrap] = np.where(U[wrap] < 0, U[wrap] + 1, U[wrap])
+        uv = np.stack([U * 2 * math.pi * rh / tile_h, -P[F0][:, :, 1] / tile_v], -1)
+        leaves.add(P[F0], n[F0], uv)
+    # leaf cards: a shell of leaf clusters over the crown, facing outwards with a random tilt; lit as one mass
+    # (normals from the crown's middle), so the outline is leafy and the shading soft
+    for i in range(320):
+        dvec = rng.normal(0, 1, 3)
+        dvec /= np.linalg.norm(dvec)
+        if dvec[1] < -0.55 and rng.random() < 0.6:               # fewer under the crown
+            continue
+        rf = rng.uniform(0.8, 1.02)
+        p = centre + dvec * np.array([1.0, 0.5, 1.0]) * rf
+        p[1] = min(max(p[1], 0.03), 0.99)
+        a = rng.normal(0, 1, 3)                                  # facing anywhere: some always face the eye
+        a /= np.linalg.norm(a)
+        b = np.cross(a, rng.normal(0, 1, 3))
+        b /= np.linalg.norm(b)
+        sq = np.array([1.0, 1.0 / aspect, 1.0])                  # square in metres once scaled
+        size = rng.uniform(0.11, 0.18)
+        av, bv = a * sq * size, b * sq * size
+        q = [p - av - bv, p + av - bv, p + av + bv, p - av + bv]
+        nn = bend((p - centre) * np.array([1.0, aspect, 1.0]))
+        cards.add([q[0], q[1], q[2], q[0], q[2], q[3]], nn, [(0, 1), (1, 1), (1, 0), (0, 1), (1, 0), (0, 0)])
+    # limbs from the top of the trunk (below the crown) into the lobes
+    for i in range(int(rng.integers(3, 5))):
+        th = rng.uniform(0, 2 * math.pi) + i * 2 * math.pi / 4
+        a = np.array([0.0, -0.12, 0.0])
+        b = np.array([0.42 * math.cos(th), rng.uniform(0.35, 0.5), 0.42 * math.sin(th)])
+        ax = (b - a) / np.linalg.norm(b - a)
+        u = np.cross(ax, [0.0, 0.0, 1.0] if abs(ax[2]) < 0.9 else [1.0, 0.0, 0.0])
+        u /= np.linalg.norm(u)
+        w = np.cross(ax, u)
+        ring = [(math.cos(t), math.sin(t)) for t in np.linspace(0, 2 * math.pi, 7)[:-1]]
+        r0, r1 = 0.035, 0.012
+        for (c0, s0), (c1, s1) in zip(ring, ring[1:] + ring[:1]):
+            pa0, pb0 = a + (u * c0 + w * s0) * r0, a + (u * c1 + w * s1) * r0
+            pa1, pb1 = b + (u * c0 + w * s0) * r1, b + (u * c1 + w * s1) * r1
+            na, nb = u * c0 + w * s0, u * c1 + w * s1
+            limbs.add([pa0, pb0, pb1, pa0, pb1, pa1], [na, nb, nb, na, nb, na],
+                      [(0, 0), (0.17, 0), (0.17, 1), (0, 0), (0.17, 1), (0, 1)])
+    return leaves, cards, limbs
+
+
+def trunk_prototype(sides=10):
+    """A tapered trunk in a unit frame: radius 1 at y = 0, 0.6 at y = 1 (the generator's taper), glTF axes."""
+    p = Part()
+    ring = [(math.cos(t), math.sin(t)) for t in np.linspace(0, 2 * math.pi, sides + 1)[:-1]]
+    for k, ((c0, s0), (c1, s1)) in enumerate(zip(ring, ring[1:] + ring[:1])):
+        a0, b0 = np.array([c0, 0, s0]), np.array([c1, 0, s1])
+        a1, b1 = np.array([0.6 * c0, 1, 0.6 * s0]), np.array([0.6 * c1, 1, 0.6 * s1])
+        na, nb = np.array([c0, 0.25, s0]), np.array([c1, 0.25, s1])
+        u0, u1 = 2 * k / sides, 2 * (k + 1) / sides
+        p.add([a0, b1, b0, a0, a1, b1], [na, nb, nb, na, na, nb], [(u0, 3), (u1, 0), (u1, 3), (u0, 3), (u0, 0), (u1, 0)])
+    return p
+
+
+def tuft_prototype(seed: int):
+    """A 1 m strip of grass tufts along local x (glTF axes), standing on y = 0: 4 clumps of crossed cards."""
+    rng = np.random.default_rng(seed)
+    p = Part()
+    for x0 in (-0.375, -0.125, 0.125, 0.375):
+        x0 += rng.uniform(-0.06, 0.06)
+        z0 = rng.uniform(-0.04, 0.04)
+        h = rng.uniform(0.08, 0.13)
+        a1 = rng.uniform(0, math.pi)
+        for ang in (a1, a1 + math.pi / 2):                          # two cards crossing
+            w = rng.uniform(0.09, 0.13)
+            dx, dz = math.cos(ang) * w, math.sin(ang) * w
+            q = [(x0 - dx, 0, z0 - dz), (x0 + dx, 0, z0 + dz), (x0 + dx, h, z0 + dz), (x0 - dx, h, z0 - dz)]
+            n = (0.0, 1.0, 0.0)                                      # lit like the lawn under it
+            p.add([q[0], q[1], q[2], q[0], q[2], q[3]], n, [(0, 1), (1, 1), (1, 0), (0, 1), (1, 0), (0, 0)])
+    return p
+
+
+# ---- glTF ------------------------------------------------------------------------------------------------
+
+def to_gl(P):
+    """Campus (e, n, u) -> glTF (X, Y, Z) = (-e, u, n)."""
+    P = np.asarray(P, float)
+    return np.c_[-P[:, 0], P[:, 2], P[:, 1]]
+
+
+def srgb_to_linear(c):
+    c = np.asarray(c, float) / 255.0
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+class Glb:
+    """A small writer over pygltflib: one buffer, embedded images, samplers that repeat."""
+
+    def __init__(self, generator: str, copyright_: str):
+        import pygltflib as gl
+        self.gl = gl
+        self.g = gl.GLTF2(asset=gl.Asset(version="2.0", generator=generator, copyright=copyright_,
+                                          extras={"units": "metres", "axes": "X = -east, Y = up, Z = north (right-handed)",
+                                                  "simulation_only": True}))
+        self.g.scene = 0
+        self.g.scenes = [gl.Scene(name="ground", nodes=[])]
+        self.g.samplers = [gl.Sampler(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=10497),
+                           gl.Sampler(magFilter=9729, minFilter=9987, wrapS=33071, wrapT=33071)]
+        self.blob = bytearray()
+        self.tex_bytes = {}
+        self.stats = {"triangles_stored": 0, "triangles_drawn": 0, "vertices": 0}
+
+    def _view(self, data: bytes, target=None) -> int:
+        while len(self.blob) % 4:
+            self.blob.append(0)
+        v = self.gl.BufferView(buffer=0, byteOffset=len(self.blob), byteLength=len(data))
+        if target:
+            v.target = target
+        self.blob += data
+        self.g.bufferViews.append(v)
+        return len(self.g.bufferViews) - 1
+
+    def _acc(self, arr, ctype, kind, target=None, normalized=False, bounds=False) -> int:
+        arr = np.ascontiguousarray(arr)
+        a = self.gl.Accessor(bufferView=self._view(arr.tobytes(), target), componentType=ctype, count=int(len(arr)),
+                             type=kind)
+        if normalized:
+            a.normalized = True
+        if bounds:
+            a.min = [float(v) for v in arr.min(0)]
+            a.max = [float(v) for v in arr.max(0)]
+        self.g.accessors.append(a)
+        return len(self.g.accessors) - 1
+
+    def texture(self, name: str, data: bytes, mime: str, clamp=False) -> int:
+        self.g.images.append(self.gl.Image(name=name, mimeType=mime, bufferView=self._view(data)))
+        self.g.textures.append(self.gl.Texture(name=name, sampler=1 if clamp else 0, source=len(self.g.images) - 1))
+        self.tex_bytes[name] = len(data)
+        return len(self.g.textures) - 1
+
+    def material(self, name, base_tex=None, normal_tex=None, rough=0.9, factor=(1, 1, 1, 1), alpha=None,
+                 double=False, normal_scale=1.0) -> int:
+        gl = self.gl
+        pbr = gl.PbrMetallicRoughness(baseColorFactor=[float(v) for v in factor], metallicFactor=0.0,
+                                      roughnessFactor=float(rough))
+        if base_tex is not None:
+            pbr.baseColorTexture = gl.TextureInfo(index=base_tex)
+        m = gl.Material(name=name, pbrMetallicRoughness=pbr, doubleSided=bool(double))
+        if normal_tex is not None:
+            m.normalTexture = gl.NormalMaterialTexture(index=normal_tex, scale=float(normal_scale))
+        if alpha == "MASK":
+            m.alphaMode, m.alphaCutoff = "MASK", 0.5
+        self.g.materials.append(m)
+        return len(self.g.materials) - 1
+
+    def mesh(self, name, prims, gl_axes=False) -> tuple:
+        """prims: [(Part, material)]. Welds equal corners; splits into primitives of at most 65,535 vertices
+        (16-bit indices). Returns (mesh index, triangles)."""
+        out, ntri = [], 0
+        for part, mat in prims:
+            if not len(part):
+                continue
+            P, N, UV, C = part.arrays()
+            if not gl_axes:
+                P, N = to_gl(P), to_gl(N)
+            N = N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-15)
+            ntris = len(P) // 3
+            step = 21845
+            for t0 in range(0, ntris, step):
+                sl = slice(3 * t0, 3 * min(ntris, t0 + step))
+                cols = [np.round(P[sl], 5), np.round(N[sl], 4), np.round(UV[sl], 5)]
+                if C is not None:
+                    cols.append(np.round(C[sl] * 255))
+                rows = np.ascontiguousarray(np.concatenate(cols, 1).astype(np.float32)) + 0.0
+                uniq, inv = np.unique(rows.view([("", rows.dtype)] * rows.shape[1]), return_inverse=True)
+                Vt = uniq.view(rows.dtype).reshape(-1, rows.shape[1])
+                attr = self.gl.Attributes(POSITION=self._acc(Vt[:, 0:3].astype(np.float32), 5126, "VEC3", 34962, bounds=True),
+                                          NORMAL=self._acc(Vt[:, 3:6].astype(np.float32), 5126, "VEC3", 34962),
+                                          TEXCOORD_0=self._acc(Vt[:, 6:8].astype(np.float32), 5126, "VEC2", 34962))
+                if C is not None:
+                    attr.COLOR_0 = self._acc(np.clip(Vt[:, 8:12], 0, 255).astype(np.uint8), 5121, "VEC4", 34962, normalized=True)
+                idx = self._acc(inv.reshape(-1).astype(np.uint16), 5123, "SCALAR", 34963)
+                out.append(self.gl.Primitive(attributes=attr, indices=idx, material=mat, mode=4))
+                ntri += len(inv) // 3
+                self.stats["vertices"] += len(Vt)
+        self.g.meshes.append(self.gl.Mesh(name=name, primitives=out))
+        self.stats["triangles_stored"] += ntri
+        return len(self.g.meshes) - 1, ntri
+
+    def node(self, name, mesh=None, children=None, instances=None, extras=None) -> int:
+        n = self.gl.Node(name=name)
+        if mesh is not None:
+            n.mesh = mesh
+        if children:
+            n.children = list(children)
+        if extras:
+            n.extras = extras
+        if instances is not None:
+            T, Q, S = instances
+            n.extensions = {"EXT_mesh_gpu_instancing": {"attributes": {
+                "TRANSLATION": self._acc(T.astype(np.float32), 5126, "VEC3", bounds=True),
+                "ROTATION": self._acc(Q.astype(np.float32), 5126, "VEC4"),
+                "SCALE": self._acc(S.astype(np.float32), 5126, "VEC3")}}}
+        self.g.nodes.append(n)
+        return len(self.g.nodes) - 1
+
+    def write(self, path: Path, root: int) -> int:
+        gl = self.gl
+        self.g.scenes[0].nodes = [root]
+        while len(self.blob) % 4:
+            self.blob.append(0)
+        self.g.buffers = [gl.Buffer(byteLength=len(self.blob))]
+        if any(n.extensions and "EXT_mesh_gpu_instancing" in n.extensions for n in self.g.nodes):
+            self.g.extensionsUsed = ["EXT_mesh_gpu_instancing"]
+            self.g.extensionsRequired = ["EXT_mesh_gpu_instancing"]
+        self.g.set_binary_blob(bytes(self.blob))
+        self.g.save_binary(str(path))
+        return path.stat().st_size
+
+
+def yaw_quat(theta):
+    """Quaternion (x, y, z, w) for a turn of theta about glTF +Y."""
+    return np.array([0.0, math.sin(theta / 2), 0.0, math.cos(theta / 2)])
+
+
+# ---- the build -------------------------------------------------------------------------------------------
+
+def vertical_quads(segs, normals, z0, z1, tile):
+    """Upright quads on segments (k, 4: e0, n0, e1, n1) facing `normals` (k, 2), from z0 to z1 (numbers or arrays)."""
+    a, b = segs[:, :2], segs[:, 2:]
+    right = np.c_[b[:, 1] - a[:, 1], -(b[:, 0] - a[:, 0])]
+    flip = np.sum(right * normals, 1) < 0
+    a2, b2 = np.where(flip[:, None], b, a), np.where(flip[:, None], a, b)
+    z0 = np.broadcast_to(np.asarray(z0, float), (len(segs),))
+    z1 = np.broadcast_to(np.asarray(z1, float), (len(segs),))
+    A0, B0 = np.c_[a2, z0], np.c_[b2, z0]
+    A1, B1 = np.c_[a2, z1], np.c_[b2, z1]
+    P = np.stack([A0, B0, B1, A0, B1, A1], 1).reshape(-1, 3)
+    N = np.repeat(np.c_[normals, np.zeros(len(segs))], 6, axis=0)
+    d = b2 - a2
+    t = d / (np.linalg.norm(d, axis=1, keepdims=True) + 1e-15)
+    s = np.repeat(t, 6, axis=0)
+    u = (P[:, 0] * s[:, 0] + P[:, 1] * s[:, 1]) / tile
+    return P, N, np.c_[u, -P[:, 2] / tile]
+
+
+def curb_faces(faces, R, top, tile):
+    """The curb's upright faces, from the road (0) to `top`, along the visible stretches of the curb line merged
+    into polylines: normals smoothed between segments that turn by less than 50 degrees, u along the curb in
+    metres, so neighbouring quads share their corners."""
+    merged = shapely.line_merge(MultiLineString([[(a, b), (c, d)] for a, b, c, d in faces]))
+    shapely.prepare(R)
+    P, N, UV = [], [], []
+    for ln in shapely.get_parts(merged):
+        c = np.asarray(ln.coords)
+        if len(c) < 2:
+            continue
+        d = c[1:] - c[:-1]
+        L = np.linalg.norm(d, axis=1)
+        keep = np.r_[True, L > 1e-6]
+        c = c[keep]
+        if len(c) < 2:
+            continue
+        d = c[1:] - c[:-1]
+        L = np.linalg.norm(d, axis=1)
+        n = np.c_[d[:, 1], -d[:, 0]] / L[:, None]
+        mid = (c[1:] + c[:-1]) / 2
+        inn = shapely.contains_xy(R, mid[:, 0] + n[:, 0] * 0.01, mid[:, 1] + n[:, 1] * 0.01)
+        n[inn] *= -1
+        s = np.r_[0.0, np.cumsum(L)] / tile
+        k = len(d)
+        for i in range(k):
+            ends = []
+            for j, other in ((i, i - 1), (i + 1, i + 1)):
+                if 0 <= other < k and other != i and float(np.dot(n[i], n[other])) > math.cos(math.radians(50)):
+                    v = n[i] + n[other]
+                    ends.append(v / np.linalg.norm(v))
+                else:
+                    ends.append(n[i])
+            a, b = c[i], c[i + 1]
+            na, nb = ends
+            right = np.array([b[1] - a[1], -(b[0] - a[0])])
+            if np.dot(right, n[i]) < 0:                       # wind the quad so its front faces the road
+                a, b, na, nb, sa, sb = b, a, nb, na, s[i + 1], s[i]
+            else:
+                sa, sb = s[i], s[i + 1]
+            A0, B0, A1, B1 = (a[0], a[1], 0.0), (b[0], b[1], 0.0), (a[0], a[1], top), (b[0], b[1], top)
+            P += [A0, B0, B1, A0, B1, A1]
+            N += [(na[0], na[1], 0), (nb[0], nb[1], 0), (nb[0], nb[1], 0), (na[0], na[1], 0), (nb[0], nb[1], 0), (na[0], na[1], 0)]
+            UV += [(sa, 0.0), (sb, 0.0), (sb, -top / tile), (sa, 0.0), (sb, -top / tile), (sa, -top / tile)]
+    return np.array(P), np.array(N), np.array(UV)
+
+
+def boundary_segments(geom, inside_geom, clip=None):
+    """Outline segments of geom (optionally only inside `clip`), each with its normal pointing out of inside_geom."""
+    lines = geom.boundary if clip is None else shapely.intersection(geom.boundary, clip)
+    segs = []
+    for ln in shapely.get_parts(lines):
+        if ln.geom_type != "LineString":
+            continue
+        c = np.asarray(ln.coords)
+        segs.append(np.c_[c[:-1], c[1:]])
+    if not segs:
+        return np.zeros((0, 4)), np.zeros((0, 2))
+    S = np.concatenate(segs)
+    d = S[:, 2:] - S[:, :2]
+    L = np.linalg.norm(d, axis=1)
+    S, d, L = S[L > 1e-5], d[L > 1e-5], L[L > 1e-5]
+    n = np.c_[d[:, 1], -d[:, 0]] / L[:, None]
+    mid = (S[:, :2] + S[:, 2:]) / 2
+    shapely.prepare(inside_geom)
+    inn = shapely.contains_xy(inside_geom, mid[:, 0] + n[:, 0] * 0.005, mid[:, 1] + n[:, 1] * 0.005)
+    n[inn] *= -1
+    return S, n
+
+
+def tuft_places(reg, inp: Inputs, seed: int, zone, lawn_z: float, spacing=1.0, limit=9000):
+    """Points along the lawn's edge where it meets a walk or a curb, inside `zone`: (e, n, u, yaw along the edge)."""
+    rng = np.random.default_rng(seed)
+    lawnish = reg["LAWN"]
+    hard = shapely.union_all([reg["WALK_ALL"], reg["CURB_TOP"], reg["CHAMF"]])
+    near = shapely.intersection(lawnish.boundary, zone)
+    edge = shapely.intersection(near, shapely.intersection(hard, zone).buffer(0.03))
+    if edge.geom_type == "MultiLineString":
+        edge = shapely.line_merge(edge)
+    shapely.prepare(lawnish)
+    out = []
+    for ln in shapely.get_parts(edge):
+        if ln.geom_type != "LineString" or ln.length < spacing:
+            continue
+        ds = np.arange(spacing / 2, ln.length - spacing / 2 + 1e-9, spacing)
+        if not len(ds):
+            continue
+        p = shapely.get_coordinates(shapely.line_interpolate_point(ln, ds))
+        q = shapely.get_coordinates(shapely.line_interpolate_point(ln, np.minimum(ds + 0.05, ln.length)))
+        t = q - p
+        t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
+        nrm = np.c_[-t[:, 1], t[:, 0]]
+        left = shapely.contains_xy(lawnish, p[:, 0] + nrm[:, 0] * 0.1, p[:, 1] + nrm[:, 1] * 0.1)
+        nrm[~left] *= -1
+        pos = p + nrm * 0.08
+        ok = shapely.contains_xy(lawnish, pos[:, 0], pos[:, 1])
+        u = np.full(len(pos), lawn_z)
+        yaw = np.arctan2(t[:, 1], t[:, 0])
+        out.append(np.c_[pos, u, yaw][ok])
+    pts = np.concatenate(out) if out else np.zeros((0, 4))
+    if len(pts) > limit:
+        pts = pts[np.sort(rng.choice(len(pts), limit, replace=False))]
+    return pts
+
+
+def git_sha() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    except Exception:
+        return "unknown"
+
+
+def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool = True, crowns: int = 8) -> dict:
+    t0 = time.time()
+    inp = Inputs(src, truth_dir)
+    reg = build_regions(inp)
+    segs = walk_segments(inp)
+    trees = tree_table(inp)
+    curb, turf_u = inp.curb, inp.turf_u
+    log(f"{len(segs)} walkway runs, {len(trees)} trees; textures ...")
+    tex = gt.make_all(seed)
+    glb = Glb("tools/unity_look/ground.py", "PNW campus delivery robot team; procedural textures and shapes, no imagery")
+    T = {}
+    mats_used = []
+    for name, t in tex.items():
+        alb = gt.encode(t["albedo"], "png" if t["alpha"] else "jpeg", 85)
+        T[name] = {"albedo": glb.texture(f"ground_{name}_albedo", alb, "image/png" if t["alpha"] else "image/jpeg"),
+                   "normal": None, "tile": t["tile_m"]}
+        if t.get("normal") is not None:
+            nm = t["normal"]
+            if nm.width > 512:                                   # normal detail at 8 mm a pixel is plenty
+                nm = nm.resize((512, nm.height * 512 // nm.width), Image.LANCZOS)
+            T[name]["normal"] = glb.texture(f"ground_{name}_normal", gt.encode(nm, "jpeg", 88), "image/jpeg")
+    white_lin = float(srgb_to_linear(238))
+    yellow = srgb_to_linear((232, 184, 40)) / white_lin
+
+    def mat(name, tname, rough, factor=(1, 1, 1, 1), alpha=None, double=False, normal_scale=1.0):
+        mats_used.append({"name": name, "source": f"procedural, tools/unity_look/ground_textures.py ({tname})",
+                          "tile_m": float(T[tname]["tile"]), "pixels": int(tex[tname]["albedo"].width)})
+        return glb.material(name, T[tname]["albedo"], T[tname]["normal"], rough, factor, alpha, double, normal_scale)
+
+    M = {"grass": mat("ground_grass", "grass", 0.93),
+         "walk": mat("ground_walk_concrete", "walk", 0.86),
+         "plaza": mat("ground_plaza_concrete", "plaza", 0.82),
+         "pad": mat("ground_pad_concrete", "plaza", 0.84, (0.93, 0.93, 0.93, 1)),
+         "road": mat("ground_asphalt_road", "asphalt", 0.9, (0.82, 0.82, 0.84, 1)),
+         "park": mat("ground_asphalt_car_park", "asphalt", 0.92),
+         "curb": mat("ground_curb_concrete", "curb", 0.8),
+         "domes": mat("ground_warning_domes", "domes", 0.72),
+         "white": mat("ground_paint_white", "paint", 0.62),
+         "yellow": mat("ground_paint_yellow", "paint", 0.62, (float(yellow[0]), float(yellow[1]), float(yellow[2]), 1.0)),
+         "bark": mat("ground_bark", "bark", 0.95),
+         "leaves": mat("ground_leaves", "leaves", 0.85, (0.72, 0.75, 0.72, 1)),   # the crown's shaded inside
+         "cards": mat("ground_leaf_cards", "leaf_card", 0.85, alpha="MASK", double=True),
+         "tuft": mat("ground_tufts", "tuft", 0.93, alpha="MASK", double=True)}
+    tile = {k: T[k]["tile"] for k in T}
+    nodes, notes = [], []
+
+    def add_node(name, category, surface, prims, instances=None, gl_axes=False, extra=None):
+        mi, ntri = glb.mesh(name, prims, gl_axes=gl_axes)
+        ni = glb.node(name, mesh=mi, instances=instances)
+        count = 0 if instances is None else len(instances[0])
+        glb.stats["triangles_drawn"] += ntri * max(1, count)
+        nodes.append({"index": ni, "name": name, "category": category, "render": True, "collider": "none",
+                      "surface": surface, "static": True, "triangles": int(ntri), "instances": int(count)})
+        log(f"  {name}: {ntri} triangles" + (f" x {count} instances" if count else ""))
+
+    # lawns: turf (the lawn's own surface), lawn at walk level (along curbs, under buildings), the edge skirts
+    tr = [(t["e"], t["n"], t["h"], t["cr"]) for t in trees]
+    tint_l = lawn_tint(tr, seed + 11)
+    shade_zone = shapely.union_all([shapely.Point(t["e"], t["n"]).buffer(t["cr"] + 1.0, 8) for t in trees])
+    uv_g = planar_uv(tile["grass"])
+    # The lawn is one surface halfway between the generator's two lawn levels (turf 1.5 cm above the walks, and
+    # walk level within 1 m of curbs and ramps): 7.5 mm from either, inside the 0.01 m rule, with no staircase
+    # along the turf's 0.5 m cells. Walk, plaza and curb-top corners on the lawn's edge take the lawn's height,
+    # so nothing has a gap; the walks tilt by at most 7.5 mm towards their edges.
+    lawn_z = (curb + turf_u) / 2
+    shapely.prepare(reg["LAWN"])
+
+    def edge_z(base):
+        def f(e, n):
+            z = base(e, n) if callable(base) else np.full(len(e), float(base))
+            return np.where(shapely.dwithin(reg["LAWN"], shapely.points(e, n), 1e-6), lawn_z, z)
+        return f
+    lawn = Part()
+    lawn.add(*flat(triangulate_cells(reg["LAWN"], LAWN_CELL, shade_zone, LAWN_FINE), lawn_z, uv_g, tint_l))
+    S, n = boundary_segments(reg["R"], reg["R"], clip=shapely.difference(box(*BOX).buffer(0.01), box(*BOX).buffer(-0.01)))
+    if len(S):
+        P, N, UV = vertical_quads(S, n, 0.0, lawn_z, tile["grass"])
+        lawn.add(P, N, UV, tint_l(P[:, 0], P[:, 1]))
+    add_node("ground_lawn", "lawn", "lawn", [(lawn, M["grass"])])
+    far = Part()
+    far.add(*flat(tri_geom(shapely.difference(box(*PLANE), box(*BOX))), 0.0, uv_g,
+                  lambda e, n: np.c_[np.full((len(e), 3), 0.84), np.ones(len(e))]))
+    add_node("ground_far", "ground_far", "none", [(far, M["grass"])])
+
+    # walks along their runs, plazas and what no run claims
+    pieces, rest = walk_pieces(reg["WALK_ALL"], segs)
+    walks, plazas = Part(), Part()
+    for piece, a, ang, kind in pieces:
+        if kind == "pedestrian":
+            plazas.add(*flat(tri_geom(piece), edge_z(curb), planar_uv(tile["plaza"], ang, a)))
+        else:
+            walks.add(*flat(tri_geom(piece), edge_z(curb), planar_uv(tile["walk"], ang, a)))
+    plazas.add(*flat(tri_geom(rest), edge_z(curb), planar_uv(tile["plaza"])))
+    add_node("ground_walks", "walk", "walk", [(walks, M["walk"])])
+    add_node("ground_plazas", "plaza", "walk", [(plazas, M["plaza"])])
+
+    # curb ramps and warning strips
+    ramps, strips = Part(), Part()
+    rshapes = [shapely.union(rp["quad"], rp["landing"]) for rp in reg["ramps"]]
+    rtree = shapely.STRtree(rshapes)
+
+    def zr(e, n, lift=0.0):                                    # the highest ramp surface there (as the collision)
+        z = ramp_height_at(reg["ramps"], np.c_[e, n], curb)
+        if np.isnan(z).any():
+            raise SystemExit(f"{int(np.isnan(z).sum())} ramp corners outside every ramp")
+        return z + lift
+    n_overlap = 0
+    for k, rp in enumerate(reg["ramps"]):
+        (bx, by), (ux, uy) = rp["b"], rp["u"]
+        ang = math.atan2(uy, ux)
+        others = [j for j in rtree.query(rshapes[k]) if j != k]
+        over = shapely.intersection(rshapes[k], shapely.union_all([rshapes[j] for j in others])) if others else Polygon()
+        if over.area > 1e-6:
+            # where two ramps cross, the collision is the higher of the two: a crease where both slope, a step at
+            # the edge of one. Cut along every outline of the other (steps fall on triangle edges, and `nudge`
+            # gives each side its own height) and into 0.15 m cells (a crease costs at most 6 mm)
+            n_overlap += 1
+            cutters = [g for j in others for g in (reg["ramps"][j]["quad"], reg["ramps"][j]["landing"])]
+
+            def split(geom):
+                parts = polys(geom)
+                for c in cutters:
+                    parts = [q for p_ in parts for q in polys(shapely.intersection(p_, c)) + polys(shapely.difference(p_, c))]
+                return [q for q in parts if q.area > 1e-9]
+            surf_t = np.concatenate([triangulate_cells(q, 0.15) for q in split(rp["surface"])] or [np.zeros((0, 3, 2))])
+            strip_t = np.concatenate([triangulate_cells(q, 0.15) for q in split(rp["strip_v"])] or [np.zeros((0, 3, 2))])
+        else:
+            surf_t, strip_t = tri_geom(rp["surface"]), tri_geom(rp["strip_v"])
+        ramps.add(*flat(surf_t, zr, planar_uv(tile["walk"], ang, (bx, by)), normals="faces", nudge=1e-3))
+        strips.add(*flat(strip_t, lambda e, n: zr(e, n, STRIP_LIFT), planar_uv(tile["domes"], ang, (bx, by)), normals="faces",
+                         nudge=1e-3))
+    if n_overlap:
+        notes.append(f"{n_overlap} curb ramps overlap another; there the surface follows the higher of the two, as the collision does")
+    add_node("ground_ramps", "curb_ramp", "walk", [(ramps, M["walk"])])
+    add_node("ground_warning_domes", "warning_strip", "walk", [(strips, M["domes"])])
+
+    # asphalt, pads and paint
+    white, yel, pnotes = paint_regions(inp, reg, segs)
+    notes += pnotes
+    paint = shapely.union(white, yel)
+    asph = clean(shapely.difference(reg["ASPH"], paint), 1e-4)
+    park = clean(shapely.intersection(asph, reg["PARK"]), 1e-3)
+    road = clean(shapely.difference(asph, reg["PARK"]), 1e-4)
+    tint_r = road_tint(seed + 12)
+    roads, parks, pads = Part(), Part(), Part()
+    uv_a = planar_uv(tile["asphalt"])
+    roads.add(*flat(triangulate_cells(road, ROAD_CELL), 0.0, uv_a, tint_r))
+    parks.add(*flat(triangulate_cells(park, ROAD_CELL), 0.0, uv_a, tint_r))
+    pads.add(*flat(tri_geom(reg["PADS"]), 0.0, planar_uv(tile["plaza"])))
+    add_node("ground_roads", "road", "road", [(roads, M["road"])])
+    add_node("ground_car_parks", "car_park", "road", [(parks, M["park"])])
+    add_node("ground_pads", "pad", "road", [(pads, M["pad"])])
+    pw, py = Part(), Part()
+    pw.add(*flat(tri_geom(white), PAINT_LIFT, planar_uv(tile["paint"])))
+    py.add(*flat(tri_geom(yel), PAINT_LIFT, planar_uv(tile["paint"])))
+    add_node("ground_paint_white", "paint", "road", [(pw, M["white"])])
+    add_node("ground_paint_yellow", "paint", "road", [(py, M["yellow"])])
+
+    # curbs: faces up to the chamfer, the chamfer, the curb's top
+    cb = Part()
+    cb.add(*curb_faces(reg["faces"], reg["R"], curb - CHAMFER, tile["curb"]))
+    lines = shapely.linestrings(reg["faces"].reshape(-1, 2, 2))
+    ftree = shapely.STRtree(lines)
+
+    def chamfer_z(e, n):
+        pts = shapely.points(e, n)
+        idx = ftree.nearest(pts)
+        d = shapely.distance(pts, lines[idx])
+        return curb - CHAMFER + np.minimum(d, CHAMFER)
+
+    def chamfer_n(e, n):                                          # 45 degrees, towards the nearest face
+        idx = ftree.nearest(shapely.points(e, n))
+        fn = reg["face_n"][idx]
+        v = np.c_[fn, np.ones(len(fn))]
+        return v / np.linalg.norm(v, axis=1, keepdims=True)
+    cb.add(*flat(tri_geom(reg["CHAMF"]), edge_z(chamfer_z), planar_uv(tile["curb"]), normals=chamfer_n))
+    cb.add(*flat(tri_geom(reg["CURB_TOP"]), edge_z(curb), planar_uv(tile["curb"])))
+    add_node("ground_curbs", "curb", "curb", [(cb, M["curb"])])
+
+    # trees: one trunk shape and `crowns` crown shapes, placed at every measured tree (EXT_mesh_gpu_instancing)
+    rng = np.random.default_rng(seed + 21)
+    yaw = rng.uniform(0, 2 * math.pi, len(trees))
+    tT = np.array([(-t["e"], t["u"] - 0.02, t["n"]) for t in trees])
+    tS = np.array([(t["r"], t["trunk_h"] + 0.02, t["r"]) for t in trees])
+    tQ = np.array([yaw_quat(a) for a in yaw])
+    add_node("ground_tree_trunks", "trunk", "tree", [(trunk_prototype(), M["bark"])], instances=(tT, tQ, tS), gl_axes=True)
+    proto = rng.integers(0, crowns, len(trees))
+    sx = rng.uniform(0.93, 1.07, len(trees))
+    for k in range(crowns):
+        sel = np.nonzero(proto == k)[0]
+        if not len(sel):
+            continue
+        lv, cd, lm = crown_prototype(seed * 100 + k)
+        cT = np.array([(-trees[i]["e"], trees[i]["u"] + trees[i]["base"], trees[i]["n"]) for i in sel])
+        cS = np.array([(trees[i]["cr"] * sx[i], trees[i]["h"] - trees[i]["base"], trees[i]["cr"] * (2 - sx[i])) for i in sel])
+        cQ = np.array([yaw_quat(yaw[i] + 1.3) for i in sel])
+        add_node(f"ground_tree_crowns_{k}", "crown", "tree", [(lv, M["leaves"]), (cd, M["cards"]), (lm, M["bark"])],
+                 instances=(cT, cQ, cS), gl_axes=True)
+
+    # grass tufts along the lawn's edge near the route (EXT_mesh_gpu_instancing; glTFast makes one object each)
+    n_tufts = 0
+    if tufts:
+        wp = [(w["e"], w["n"]) for w in inp.manifest["route"]["waypoints"]]
+        zone = LineString(wp).buffer(30.0)
+        pts = tuft_places(reg, inp, seed + 31, zone, lawn_z)
+        if len(pts):
+            q = np.array([yaw_quat(-y + rng.normal(0, 0.12)) for y in pts[:, 3]])
+            s = np.c_[rng.uniform(0.85, 1.15, len(pts)), rng.uniform(0.75, 1.3, len(pts)), np.ones(len(pts))]
+            tt = np.c_[-pts[:, 0], pts[:, 2], pts[:, 1]]
+            add_node("ground_tufts", "grass_tuft", "lawn", [(tuft_prototype(seed + 41), M["tuft"])], instances=(tt, q, s), gl_axes=True)
+            n_tufts = len(pts)
+
+    anchor = glb.node("anchor_origin")
+    root = glb.node("CampusGround", children=[anchor] + [n["index"] for n in nodes],
+                    extras={"layer": "ground", "simulation_only": True})
+    out_dir.mkdir(parents=True, exist_ok=True)
+    glb_path = out_dir / "campus_ground.glb"
+    size = glb.write(glb_path, root)
+    log(f"wrote {glb_path} ({size / 1e6:.2f} MB, {glb.stats['triangles_stored']} triangles stored, "
+        f"{glb.stats['triangles_drawn']} drawn with instances)")
+    manifest = {
+        "schema": 1, "layer": "ground", "units": "metres", "generator": "tools/unity_look/ground.py",
+        "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source_commit": git_sha(),
+        "simulation_only": True,
+        "hides_render_groups": ["Ground", "Curbs", "Trees"],
+        "replaces_collider_groups": [],
+        "nodes": [{k: v for k, v in n.items() if k != "index"} for n in nodes],
+        "doors": [], "animations": [],
+        "materials": mats_used,
+        "textures": [{"name": k, "bytes": int(v)} for k, v in glb.tex_bytes.items()],
+        "extensions_required": ["EXT_mesh_gpu_instancing"],
+        "inputs": {"generator_run": str(src), "truth_layer": "campus.glb, campus_manifest.json",
+                   "truth_generated": inp.manifest.get("generated", "")},
+        "counts": {"trees": len(trees), "curb_ramps": len(reg["ramps"]), "tufts": int(n_tufts),
+                   "triangles_stored": int(glb.stats["triangles_stored"]), "triangles_drawn": int(glb.stats["triangles_drawn"]),
+                   "bytes": int(size)},
+        "notes": notes + [
+            "Positions, outlines, curb lines, levels and trunk positions come from the generator run and the truth "
+            "layer; the looks are new and procedural. No collider anywhere: the truth layer's Collision group stays.",
+            "The lawn is one surface at 0.1575 m, halfway between the generator's turf (0.165 m) and its walk level "
+            "(0.15 m: lawn within 1 m of curbs and ramps, and under buildings), so it is 7.5 mm from either; walks, "
+            "plazas and curb tops at 0.15 m (their corners on the lawn's edge at 0.1575 m, no gaps); car surfaces at "
+            "0 m; ramps 1:12 as the collision; paint and warning strips 2 mm up, cut out of what they lie on.",
+            "The curb line is the collision's, simplified within 8 mm.",
+            "Curb faces stop 8 mm short of the top, where a 45-degree chamfer meets the 0.15 m curb top."],
+    }
+    (out_dir / "campus_ground_manifest.json").write_text(json.dumps(manifest, indent=1))
+    log(f"done in {time.time() - t0:.0f} s")
+    return manifest
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--from", dest="src", required=True, help="a finished campus generator run (tools/gen_campus.py with explicit outputs)")
+    ap.add_argument("--truth", required=True, help="folder with campus.glb and campus_manifest.json (the truth layer)")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--no-tufts", action="store_true")
+    ap.add_argument("--crowns", type=int, default=8, help="how many crown shapes the trees share")
+    a = ap.parse_args()
+    m = build(Path(a.src), Path(a.truth), Path(a.out), a.seed, not a.no_tufts, a.crowns)
+    print(json.dumps(m["counts"], indent=1))
+
+
+if __name__ == "__main__":
+    main()

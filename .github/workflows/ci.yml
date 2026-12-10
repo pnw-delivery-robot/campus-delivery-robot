@@ -59,11 +59,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pyyaml numpy pillow matplotlib trimesh pygltflib
-      - name: Export the campus for Unity and check it
-        run: |
-          python tools/unity_export.py --out /tmp/unity_campus
-          python tests/unity_export_check.py --dir /tmp/unity_campus --json /tmp/unity_campus/verify.json
+      - run: pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless
+      - name: Build the campus for Unity (truth, ground, buildings, props) and check every layer
+        run: python tools/unity_look/build_all.py --out /tmp/unity_campus --work /tmp/unity_work
 
   unity-bridge:
     # Python side of the ML-Agents bridge, no Unity. mlagents-envs 1.1.0 needs Python 3.10.1 to 3.10.12.
