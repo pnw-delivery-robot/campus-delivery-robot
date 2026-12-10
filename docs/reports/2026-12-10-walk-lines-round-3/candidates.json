@@ -1,0 +1,6923 @@
+{
+"meaning": "every point campus_walk_fit.py --wide --split 40 --profile would move (on the build before this round), with the rule that kept or left it. keep: written to path_corrections. Simulation only.",
+"candidates": [
+{
+"from": [
+-109.2,
+52.5
+],
+"to": [
+-109.03,
+51.66
+],
+"by": 0.85,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.21"
+],
+"checks": [
+"width 4.21"
+],
+"walks": [
+"walk (-109.2, 52.5) to (-136.2, 47.7): middle of the light strip in the photo, 4.2 m wide, 5 windows of 8 m, rms 0.05 m, light strip +0.24 m off it [piece 1 of 3]"
+]
+},
+{
+"from": [
+-136.2,
+47.7
+],
+"to": [
+-135.88,
+46.14
+],
+"by": 1.59,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.21"
+],
+"checks": [
+"width 4.21"
+],
+"walks": [
+"walk (-109.2, 52.5) to (-136.2, 47.7): middle of the light strip in the photo, 4.2 m wide, 5 windows of 8 m, rms 0.05 m, light strip +0.24 m off it [piece 1 of 3]"
+]
+},
+{
+"from": [
+-170.5,
+46.8
+],
+"to": [
+-170.5,
+46.09
+],
+"by": 0.71,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.69"
+],
+"checks": [
+"width 4.69"
+],
+"walks": [
+"walk (-170.5, 46.8) to (-147.4, 46.7): middle of the light strip in the photo, 4.7 m wide, 3 windows of 8 m, rms 0.01 m, light strip +0.00 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+-163.1,
+46.7
+],
+"to": [
+-163.1,
+46.06
+],
+"by": 0.64,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.69"
+],
+"checks": [
+"width 4.69"
+],
+"walks": [
+"walk (-170.5, 46.8) to (-147.4, 46.7): middle of the light strip in the photo, 4.7 m wide, 3 windows of 8 m, rms 0.01 m, light strip +0.00 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+-154.2,
+46.7
+],
+"to": [
+-154.2,
+46.02
+],
+"by": 0.68,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.69"
+],
+"checks": [
+"width 4.69"
+],
+"walks": [
+"walk (-170.5, 46.8) to (-147.4, 46.7): middle of the light strip in the photo, 4.7 m wide, 3 windows of 8 m, rms 0.01 m, light strip +0.00 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+-147.4,
+46.7
+],
+"to": [
+-147.4,
+45.99
+],
+"by": 0.71,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.69"
+],
+"checks": [
+"width 4.69"
+],
+"walks": [
+"walk (-170.5, 46.8) to (-147.4, 46.7): middle of the light strip in the photo, 4.7 m wide, 3 windows of 8 m, rms 0.01 m, light strip +0.00 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+-95.4,
+52.8
+],
+"to": [
+-95.47,
+52.39
+],
+"by": 0.42,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.42 m",
+"width 4.95"
+],
+"checks": [
+"width 4.95"
+],
+"walks": [
+"walk (-95.4, 52.8) to (-71.0, 49.1): middle of the light strip in the photo, 4.9 m wide, 4 windows of 8 m, rms 0.12 m, light strip -0.41 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+-79.2,
+50.3
+],
+"to": [
+-78.38,
+49.69
+],
+"by": 1.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.95"
+],
+"checks": [
+"width 4.95",
+"strip fit"
+],
+"walks": [
+"walk (-95.4, 52.8) to (-71.0, 49.1): middle of the light strip in the photo, 4.9 m wide, 4 windows of 8 m, rms 0.12 m, light strip -0.41 m off it [piece 1 of 2]",
+"walk (-79.2, 78.1) to (-79.1, 45.7): middle of the light strip in the photo, 3.5 m wide, 6 windows of 8 m, rms 0.04 m, light strip +0.01 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-71.0,
+49.1
+],
+"to": [
+-71.09,
+48.53
+],
+"by": 0.57,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.95"
+],
+"checks": [
+"width 4.95"
+],
+"walks": [
+"walk (-95.4, 52.8) to (-71.0, 49.1): middle of the light strip in the photo, 4.9 m wide, 4 windows of 8 m, rms 0.12 m, light strip -0.41 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+-11.52,
+62.34
+],
+"to": [
+-11.08,
+61.42
+],
+"by": 1.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"already moved",
+"width 4.93",
+"3 walks"
+],
+"checks": [
+"width 4.93",
+"strip fit",
+"concrete fit, photo strip -0.09"
+],
+"walks": [
+"walk (-5.7, 65.1) to (-33.6, 51.9): middle of the light strip in the photo, 4.9 m wide, 4 windows of 8 m, rms 0.05 m, light strip +0.13 m off it",
+"walk (-21.7, 82.0) to (-11.5, 62.3): middle of the light strip in the photo, 2.4 m wide, 4 windows of 8 m, rms 0.05 m, light strip +0.06 m off it [piece 1 of 3]",
+"walk (-11.5, 62.3) to (5.2, 28.1): fitted middle, 2.7 m wide, 41 readings, rms 0.16 m, light strip -0.09 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+-5.7,
+65.1
+],
+"to": [
+-5.25,
+64.13
+],
+"by": 1.07,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.93"
+],
+"checks": [
+"width 4.93"
+],
+"walks": [
+"walk (-5.7, 65.1) to (-33.6, 51.9): middle of the light strip in the photo, 4.9 m wide, 4 windows of 8 m, rms 0.05 m, light strip +0.13 m off it"
+]
+},
+{
+"from": [
+-33.6,
+51.9
+],
+"to": [
+-33.23,
+51.11
+],
+"by": 0.87,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.93"
+],
+"checks": [
+"width 4.93"
+],
+"walks": [
+"walk (-5.7, 65.1) to (-33.6, 51.9): middle of the light strip in the photo, 4.9 m wide, 4 windows of 8 m, rms 0.05 m, light strip +0.13 m off it"
+]
+},
+{
+"from": [
+4.5,
+67.9
+],
+"to": [
+4.48,
+67.01
+],
+"by": 0.89,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.09"
+],
+"checks": [
+"width 4.09"
+],
+"walks": [
+"walk (4.5, 67.9) to (20.0, 67.6): middle of the light strip in the photo, 4.1 m wide, 3 windows of 8 m, rms 0.01 m, light strip -0.04 m off it"
+]
+},
+{
+"from": [
+19.96,
+67.6
+],
+"to": [
+19.6,
+66.71
+],
+"by": 0.96,
+"joint": false,
+"keep": false,
+"why_not": [
+"already moved",
+"width 4.09",
+"width 4.85",
+"3 walks"
+],
+"checks": [
+"width 4.09",
+"width 4.85",
+"concrete fit, photo strip +0.07"
+],
+"walks": [
+"walk (4.5, 67.9) to (20.0, 67.6): middle of the light strip in the photo, 4.1 m wide, 3 windows of 8 m, rms 0.01 m, light strip -0.04 m off it",
+"walk (20.0, 67.6) to (31.5, 63.9): middle of the light strip in the photo, 4.9 m wide, 3 windows of 8 m, rms 0.02 m, light strip +0.08 m off it",
+"walk (20.0, 83.5) to (20.0, 67.6): x = 19.60, 3.0 m wide, 16 readings, rms 0.12 m, light strip +0.07 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+31.5,
+63.9
+],
+"to": [
+30.8,
+63.63
+],
+"by": 0.75,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.85",
+"width 4.37",
+"two walks at 15 deg"
+],
+"checks": [
+"width 4.85",
+"width 4.37"
+],
+"walks": [
+"walk (20.0, 67.6) to (31.5, 63.9): middle of the light strip in the photo, 4.9 m wide, 3 windows of 8 m, rms 0.02 m, light strip +0.08 m off it",
+"walk (31.5, 63.9) to (51.0, 52.6): middle of the light strip in the photo, 4.4 m wide, 4 windows of 8 m, rms 0.04 m, light strip -0.01 m off it"
+]
+},
+{
+"from": [
+35.04,
+61.94
+],
+"to": [
+34.72,
+61.29
+],
+"by": 0.72,
+"joint": false,
+"keep": false,
+"why_not": [
+"already moved",
+"width 4.37",
+"3 walks"
+],
+"checks": [
+"width 4.37",
+"concrete fit, photo strip +0.04",
+"concrete fit, photo strip -0.00"
+],
+"walks": [
+"walk (31.5, 63.9) to (51.0, 52.6): middle of the light strip in the photo, 4.4 m wide, 4 windows of 8 m, rms 0.04 m, light strip -0.01 m off it",
+"walk (41.9, 78.0) to (35.0, 61.9): fitted middle, 2.7 m wide, 19 readings, rms 0.13 m, light strip +0.04 m off it [piece 1 of 3]",
+"walk (35.0, 61.9) to (18.3, 30.7): fitted middle, 2.7 m wide, 27 readings, rms 0.15 m, light strip -0.00 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+51.0,
+52.6
+],
+"to": [
+50.56,
+51.87
+],
+"by": 0.85,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.37"
+],
+"checks": [
+"width 4.37"
+],
+"walks": [
+"walk (31.5, 63.9) to (51.0, 52.6): middle of the light strip in the photo, 4.4 m wide, 4 windows of 8 m, rms 0.04 m, light strip -0.01 m off it"
+]
+},
+{
+"from": [
+-9.3,
+-129.8
+],
+"to": [
+-8.83,
+-129.8
+],
+"by": 0.47,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.47 m"
+],
+"checks": [
+"concrete fit, photo strip +0.06"
+],
+"walks": [
+"walk (-9.0, -116.0) to (-9.3, -141.8): x = -8.83, 2.7 m wide, 19 readings, rms 0.12 m, light strip +0.06 m off it"
+]
+},
+{
+"from": [
+-9.3,
+-141.8
+],
+"to": [
+-8.83,
+-147.0
+],
+"by": 5.22,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 5.22 m",
+"two walks at 12 deg"
+],
+"checks": [
+"concrete fit, photo strip +0.06",
+"concrete fit, photo strip +0.14"
+],
+"walks": [
+"walk (-9.0, -116.0) to (-9.3, -141.8): x = -8.83, 2.7 m wide, 19 readings, rms 0.12 m, light strip +0.06 m off it",
+"walk (-9.3, -141.8) to (-4.7, -167.3): fitted middle, 2.7 m wide, 41 readings, rms 0.15 m, light strip +0.14 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+-9.0,
+-116.0
+],
+"to": [
+-8.83,
+-116.0
+],
+"by": 0.17,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.17 m"
+],
+"checks": [
+"concrete fit, photo strip +0.06"
+],
+"walks": [
+"walk (-9.0, -116.0) to (-9.3, -141.8): x = -8.83, 2.7 m wide, 19 readings, rms 0.12 m, light strip +0.06 m off it"
+]
+},
+{
+"from": [
+-8.8,
+-124.3
+],
+"to": [
+-8.83,
+-124.3
+],
+"by": 0.03,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.03 m"
+],
+"checks": [
+"concrete fit, photo strip +0.06"
+],
+"walks": [
+"walk (-9.0, -116.0) to (-9.3, -141.8): x = -8.83, 2.7 m wide, 19 readings, rms 0.12 m, light strip +0.06 m off it"
+]
+},
+{
+"from": [
+-7.06,
+-153.71
+],
+"to": [
+-7.37,
+-153.78
+],
+"by": 0.31,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.31 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.14"
+],
+"walks": [
+"walk (-9.3, -141.8) to (-4.7, -167.3): fitted middle, 2.7 m wide, 41 readings, rms 0.15 m, light strip +0.14 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+-4.7,
+-167.3
+],
+"to": [
+-4.32,
+-167.26
+],
+"by": 0.38,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.38 m"
+],
+"checks": [
+"concrete fit, photo strip +0.14",
+"concrete fit, photo strip -0.01"
+],
+"walks": [
+"walk (-9.3, -141.8) to (-4.7, -167.3): fitted middle, 2.7 m wide, 41 readings, rms 0.15 m, light strip +0.14 m off it [piece 1 of 2]",
+"walk (-4.7, -167.3) to (-4.0, -177.1): fitted middle, 2.7 m wide, 20 readings, rms 0.14 m, light strip -0.01 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-4.0,
+-177.1
+],
+"to": [
+-3.62,
+-178.64
+],
+"by": 1.59,
+"joint": false,
+"keep": false,
+"why_not": [
+"two walks at 14 deg"
+],
+"checks": [
+"concrete fit, photo strip -0.01",
+"concrete fit, photo strip -0.01"
+],
+"walks": [
+"walk (-4.7, -167.3) to (-4.0, -177.1): fitted middle, 2.7 m wide, 20 readings, rms 0.14 m, light strip -0.01 m off it [piece 2 of 2]",
+"walk (-4.0, -177.1) to (-6.0, -188.7): fitted middle, 3.0 m wide, 24 readings, rms 0.17 m, light strip -0.01 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+-6.0,
+-188.7
+],
+"to": [
+-5.52,
+-188.82
+],
+"by": 0.49,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.49 m"
+],
+"checks": [
+"concrete fit, photo strip -0.01",
+"concrete fit, photo strip -0.08"
+],
+"walks": [
+"walk (-4.0, -177.1) to (-6.0, -188.7): fitted middle, 3.0 m wide, 24 readings, rms 0.17 m, light strip -0.01 m off it [piece 1 of 2]",
+"walk (-6.0, -188.7) to (-10.3, -202.2): fitted middle, 3.0 m wide, 27 readings, rms 0.10 m, light strip -0.08 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-10.3,
+-202.2
+],
+"to": [
+-9.59,
+-203.31
+],
+"by": 1.32,
+"joint": false,
+"keep": false,
+"why_not": [
+"two walks at 12 deg"
+],
+"checks": [
+"concrete fit, photo strip -0.08",
+"concrete fit, photo strip -0.00"
+],
+"walks": [
+"walk (-6.0, -188.7) to (-10.3, -202.2): fitted middle, 3.0 m wide, 27 readings, rms 0.10 m, light strip -0.08 m off it [piece 2 of 2]",
+"walk (-10.3, -202.2) to (-10.6, -213.5): fitted middle, 3.0 m wide, 20 readings, rms 0.13 m, light strip -0.00 m off it"
+]
+},
+{
+"from": [
+-10.6,
+-213.5
+],
+"to": [
+-10.28,
+-214.23
+],
+"by": 0.79,
+"joint": false,
+"keep": false,
+"why_not": [
+"two walks at 18 deg"
+],
+"checks": [
+"concrete fit, photo strip -0.00",
+"concrete fit, photo strip -0.09"
+],
+"walks": [
+"walk (-10.3, -202.2) to (-10.6, -213.5): fitted middle, 3.0 m wide, 20 readings, rms 0.13 m, light strip -0.00 m off it",
+"walk (-10.6, -213.5) to (-5.8, -231.2): fitted middle, 3.3 m wide, 35 readings, rms 0.15 m, light strip -0.09 m off it"
+]
+},
+{
+"from": [
+-7.92,
+-223.58
+],
+"to": [
+-7.89,
+-223.57
+],
+"by": 0.03,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.03 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.09"
+],
+"walks": [
+"walk (-10.6, -213.5) to (-5.8, -231.2): fitted middle, 3.3 m wide, 35 readings, rms 0.15 m, light strip -0.09 m off it"
+]
+},
+{
+"from": [
+-5.8,
+-231.2
+],
+"to": [
+-5.48,
+-232.95
+],
+"by": 1.78,
+"joint": false,
+"keep": false,
+"why_not": [
+"two walks at 8 deg"
+],
+"checks": [
+"concrete fit, photo strip -0.09",
+"concrete fit, photo strip -0.16"
+],
+"walks": [
+"walk (-10.6, -213.5) to (-5.8, -231.2): fitted middle, 3.3 m wide, 35 readings, rms 0.15 m, light strip -0.09 m off it",
+"walk (-5.8, -231.2) to (-5.0, -244.1): fitted middle, 3.0 m wide, 15 readings, rms 0.08 m, light strip -0.16 m off it [piece 1 of 3]"
+]
+},
+{
+"from": [
+-4.99,
+-244.1
+],
+"to": [
+-4.67,
+-244.07
+],
+"by": 0.32,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.32 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.16",
+"concrete fit, photo strip +0.05"
+],
+"walks": [
+"walk (-5.8, -231.2) to (-5.0, -244.1): fitted middle, 3.0 m wide, 15 readings, rms 0.08 m, light strip -0.16 m off it [piece 1 of 3]",
+"walk (-5.0, -244.1) to (-5.1, -271.4): x = -5.01, 2.7 m wide, 42 readings, rms 0.11 m, light strip +0.05 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+-4.99,
+-253.9
+],
+"to": [
+-5.01,
+-253.9
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.05"
+],
+"walks": [
+"walk (-5.0, -244.1) to (-5.1, -271.4): x = -5.01, 2.7 m wide, 42 readings, rms 0.11 m, light strip +0.05 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+-4.99,
+-261.4
+],
+"to": [
+-5.01,
+-261.4
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.05"
+],
+"walks": [
+"walk (-5.0, -244.1) to (-5.1, -271.4): x = -5.01, 2.7 m wide, 42 readings, rms 0.11 m, light strip +0.05 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+-4.99,
+-265.7
+],
+"to": [
+-5.01,
+-265.7
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.05"
+],
+"walks": [
+"walk (-5.0, -244.1) to (-5.1, -271.4): x = -5.01, 2.7 m wide, 42 readings, rms 0.11 m, light strip +0.05 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+-5.1,
+-271.4
+],
+"to": [
+-4.75,
+-271.44
+],
+"by": 0.35,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.35 m"
+],
+"checks": [
+"concrete fit, photo strip +0.05",
+"concrete fit, photo strip +0.08"
+],
+"walks": [
+"walk (-5.0, -244.1) to (-5.1, -271.4): x = -5.01, 2.7 m wide, 42 readings, rms 0.11 m, light strip +0.05 m off it [piece 2 of 3]",
+"walk (-5.1, -271.4) to (-9.3, -310.0): fitted middle, 2.7 m wide, 61 readings, rms 0.18 m, light strip +0.08 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+-9.3,
+-310.0
+],
+"to": [
+-9.05,
+-309.71
+],
+"by": 0.39,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.39 m",
+"two walks at 15 deg"
+],
+"checks": [
+"concrete fit, photo strip +0.08",
+"concrete fit, photo strip +0.18"
+],
+"walks": [
+"walk (-5.1, -271.4) to (-9.3, -310.0): fitted middle, 2.7 m wide, 61 readings, rms 0.18 m, light strip +0.08 m off it [piece 3 of 3]",
+"walk (-9.3, -310.0) to (-4.3, -340.6): fitted middle, 3.0 m wide, 35 readings, rms 0.15 m, light strip +0.18 m off it"
+]
+},
+{
+"from": [
+-6.4,
+-284.8
+],
+"to": [
+-6.08,
+-284.84
+],
+"by": 0.32,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.32 m"
+],
+"checks": [
+"concrete fit, photo strip +0.08"
+],
+"walks": [
+"walk (-5.1, -271.4) to (-9.3, -310.0): fitted middle, 2.7 m wide, 61 readings, rms 0.18 m, light strip +0.08 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+-6.6,
+-325.0
+],
+"to": [
+-6.73,
+-325.02
+],
+"by": 0.14,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.14 m"
+],
+"checks": [
+"concrete fit, photo strip +0.18"
+],
+"walks": [
+"walk (-9.3, -310.0) to (-4.3, -340.6): fitted middle, 3.0 m wide, 35 readings, rms 0.15 m, light strip +0.18 m off it"
+]
+},
+{
+"from": [
+-6.3,
+-328.8
+],
+"to": [
+-6.17,
+-328.78
+],
+"by": 0.14,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.14 m"
+],
+"checks": [
+"concrete fit, photo strip +0.18"
+],
+"walks": [
+"walk (-9.3, -310.0) to (-4.3, -340.6): fitted middle, 3.0 m wide, 35 readings, rms 0.15 m, light strip +0.18 m off it"
+]
+},
+{
+"from": [
+-4.34,
+-340.55
+],
+"to": [
+-4.38,
+-340.56
+],
+"by": 0.04,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.04 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.18"
+],
+"walks": [
+"walk (-9.3, -310.0) to (-4.3, -340.6): fitted middle, 3.0 m wide, 35 readings, rms 0.15 m, light strip +0.18 m off it"
+]
+},
+{
+"from": [
+-79.1,
+45.7
+],
+"to": [
+-78.4,
+45.7
+],
+"by": 0.7,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.58 m off the line to (-77, 42.6) (9 deg)"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-79.2, 78.1) to (-79.1, 45.7): middle of the light strip in the photo, 3.5 m wide, 6 windows of 8 m, rms 0.04 m, light strip +0.01 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-79.2,
+78.1
+],
+"to": [
+-78.26,
+78.1
+],
+"by": 0.94,
+"joint": false,
+"keep": false,
+"why_not": [
+"-0.6 m from Millard E. Gyte Science Building"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-79.2, 78.1) to (-79.1, 45.7): middle of the light strip in the photo, 3.5 m wide, 6 windows of 8 m, rms 0.04 m, light strip +0.01 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-73.3,
+158.0
+],
+"to": [
+-71.25,
+157.4
+],
+"by": 2.13,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 2.13 m",
+"3 walks"
+],
+"checks": [
+"concrete fit, photo strip +0.01",
+"strip fit",
+"concrete fit, photo strip +0.09"
+],
+"walks": [
+"walk (-72.8, 177.4) to (-73.3, 158.0): x = -71.27, 3.0 m wide, 32 readings, rms 0.17 m, light strip +0.01 m off it [piece 3 of 4]",
+"walk (-73.3, 158.0) to (-73.7, 135.2): middle of the light strip in the photo, 2.9 m wide, 5 windows of 8 m, rms 0.11 m, light strip +0.02 m off it [piece 4 of 4]",
+"walk (-73.3, 158.0) to (-56.4, 138.9): fitted middle, 3.0 m wide, 34 readings, rms 0.12 m, light strip +0.09 m off it"
+]
+},
+{
+"from": [
+-72.8,
+177.4
+],
+"to": [
+-71.27,
+177.4
+],
+"by": 1.53,
+"joint": false,
+"keep": false,
+"why_not": [
+"0.0 m from Donald S. Powers Computer Education Building"
+],
+"checks": [
+"concrete fit, photo strip +0.01"
+],
+"walks": [
+"walk (-72.8, 177.4) to (-73.3, 158.0): x = -71.27, 3.0 m wide, 32 readings, rms 0.17 m, light strip +0.01 m off it [piece 3 of 4]"
+]
+},
+{
+"from": [
+-73.7,
+135.2
+],
+"to": [
+-72.66,
+135.13
+],
+"by": 1.04,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-73.3, 158.0) to (-73.7, 135.2): middle of the light strip in the photo, 2.9 m wide, 5 windows of 8 m, rms 0.11 m, light strip +0.02 m off it [piece 4 of 4]"
+]
+},
+{
+"from": [
+-73.5,
+140.2
+],
+"to": [
+-72.34,
+140.13
+],
+"by": 1.16,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-73.3, 158.0) to (-73.7, 135.2): middle of the light strip in the photo, 2.9 m wide, 5 windows of 8 m, rms 0.11 m, light strip +0.02 m off it [piece 4 of 4]"
+]
+},
+{
+"from": [
+-156.7,
+243.2
+],
+"to": [
+-156.7,
+242.84
+],
+"by": 0.36,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.36 m"
+],
+"checks": [
+"concrete fit, photo strip -0.05"
+],
+"walks": [
+"walk (-156.7, 243.2) to (-124.7, 243.0): y = 242.84, 2.3 m wide, 41 readings, rms 0.12 m, light strip -0.05 m off it [piece 1 of 3]"
+]
+},
+{
+"from": [
+-124.7,
+243.0
+],
+"to": [
+-124.69,
+242.53
+],
+"by": 0.47,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.47 m"
+],
+"checks": [
+"concrete fit, photo strip -0.05",
+"concrete fit, photo strip +0.05"
+],
+"walks": [
+"walk (-156.7, 243.2) to (-124.7, 243.0): y = 242.84, 2.3 m wide, 41 readings, rms 0.12 m, light strip -0.05 m off it [piece 1 of 3]",
+"walk (-124.7, 243.0) to (-106.3, 242.8): fitted middle, 2.3 m wide, 11 readings, rms 0.16 m, light strip +0.05 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+-106.3,
+242.8
+],
+"to": [
+-106.3,
+242.81
+],
+"by": 0.01,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.01 m",
+"strip too faint (78 against 53, 54): shadow"
+],
+"checks": [
+"concrete fit, photo strip +0.05",
+"strip too faint (78 against 53, 54): shadow"
+],
+"walks": [
+"walk (-124.7, 243.0) to (-106.3, 242.8): fitted middle, 2.3 m wide, 11 readings, rms 0.16 m, light strip +0.05 m off it [piece 2 of 3]",
+"walk (-106.3, 242.8) to (-81.6, 242.7): middle of the light strip in the photo, 2.4 m wide, 4 windows of 8 m, rms 0.02 m, light strip +0.01 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+-84.7,
+242.7
+],
+"to": [
+-84.7,
+242.9
+],
+"by": 0.2,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.20 m",
+"-2.3 m from Classroom Office Building",
+"strip too faint (78 against 53, 54): shadow"
+],
+"checks": [
+"strip too faint (78 against 53, 54): shadow"
+],
+"walks": [
+"walk (-106.3, 242.8) to (-81.6, 242.7): middle of the light strip in the photo, 2.4 m wide, 4 windows of 8 m, rms 0.02 m, light strip +0.01 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+-87.8,
+242.7
+],
+"to": [
+-87.8,
+242.88
+],
+"by": 0.18,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.18 m",
+"0.8 m from Classroom Office Building",
+"strip too faint (78 against 53, 54): shadow"
+],
+"checks": [
+"strip too faint (78 against 53, 54): shadow"
+],
+"walks": [
+"walk (-106.3, 242.8) to (-81.6, 242.7): middle of the light strip in the photo, 2.4 m wide, 4 windows of 8 m, rms 0.02 m, light strip +0.01 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+-81.6,
+242.7
+],
+"to": [
+-81.6,
+242.91
+],
+"by": 0.21,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.21 m",
+"-2.5 m from Classroom Office Building",
+"strip too faint (78 against 53, 54): shadow"
+],
+"checks": [
+"strip too faint (78 against 53, 54): shadow"
+],
+"walks": [
+"walk (-106.3, 242.8) to (-81.6, 242.7): middle of the light strip in the photo, 2.4 m wide, 4 windows of 8 m, rms 0.02 m, light strip +0.01 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+-41.53,
+-527.5
+],
+"to": [
+-41.49,
+-527.5
+],
+"by": 0.04,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.04 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.02"
+],
+"walks": [
+"walk (-41.9, -463.3) to (-41.5, -527.5): x = -41.49, 3.0 m wide, 80 readings, rms 0.14 m, light strip -0.02 m off it"
+]
+},
+{
+"from": [
+-41.9,
+-463.3
+],
+"to": [
+-41.49,
+-463.3
+],
+"by": 0.41,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.41 m"
+],
+"checks": [
+"concrete fit, photo strip -0.02"
+],
+"walks": [
+"walk (-41.9, -463.3) to (-41.5, -527.5): x = -41.49, 3.0 m wide, 80 readings, rms 0.14 m, light strip -0.02 m off it"
+]
+},
+{
+"from": [
+-38.9,
+-463.4
+],
+"to": [
+-38.12,
+-463.41
+],
+"by": 0.78,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-38.4, -415.6) to (-38.9, -463.4): middle of the light strip in the photo, 3.1 m wide, 6 windows of 8 m, rms 0.02 m, light strip -0.01 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-35.1,
+-405.6
+],
+"to": [
+-34.21,
+-406.52
+],
+"by": 1.28,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 1.21 m off the line to (-37.8, -410.9) (12 deg)"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-3.4, -377.5) to (-35.1, -405.6): middle of the light strip in the photo, 3.3 m wide, 9 windows of 8 m, rms 0.06 m, light strip +0.05 m off it"
+]
+},
+{
+"from": [
+-3.4,
+-377.5
+],
+"to": [
+-3.8,
+-377.08
+],
+"by": 0.58,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.30 m off the line to (-3, -379.4) (9 deg)"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-3.4, -377.5) to (-35.1, -405.6): middle of the light strip in the photo, 3.3 m wide, 9 windows of 8 m, rms 0.06 m, light strip +0.05 m off it"
+]
+},
+{
+"from": [
+45.6,
+-403.9
+],
+"to": [
+45.99,
+-404.78
+],
+"by": 0.97,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.94",
+"width 4.89",
+"two walks at 23 deg"
+],
+"checks": [
+"width 4.94",
+"width 4.89"
+],
+"walks": [
+"walk (45.6, -403.9) to (64.2, -404.5): middle of the light strip in the photo, 4.9 m wide, 4 windows of 8 m, rms 0.05 m, light strip -0.22 m off it [piece 2 of 2]",
+"walk (5.5, -386.2) to (45.6, -403.9): middle of the light strip in the photo, 4.9 m wide, 8 windows of 8 m, rms 0.06 m, light strip -0.05 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+64.2,
+-404.5
+],
+"to": [
+64.19,
+-405.1
+],
+"by": 0.6,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.94"
+],
+"checks": [
+"width 4.94"
+],
+"walks": [
+"walk (45.6, -403.9) to (64.2, -404.5): middle of the light strip in the photo, 4.9 m wide, 4 windows of 8 m, rms 0.05 m, light strip -0.22 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+220.45,
+-406.52
+],
+"to": [
+220.62,
+-406.79
+],
+"by": 0.31,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.31 m",
+"already moved",
+"3.2 m wide on 12 readings"
+],
+"checks": [
+"3.2 m wide on 12 readings"
+],
+"walks": [
+"walk (228.7, -402.0) to (220.4, -406.5): fitted middle, 3.2 m wide, 12 readings, rms 0.15 m, light strip -0.14 m off it"
+]
+},
+{
+"from": [
+228.66,
+-401.98
+],
+"to": [
+228.54,
+-401.8
+],
+"by": 0.22,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.22 m",
+"already moved",
+"3.2 m wide on 12 readings"
+],
+"checks": [
+"3.2 m wide on 12 readings"
+],
+"walks": [
+"walk (228.7, -402.0) to (220.4, -406.5): fitted middle, 3.2 m wide, 12 readings, rms 0.15 m, light strip -0.14 m off it"
+]
+},
+{
+"from": [
+236.0,
+-396.2
+],
+"to": [
+235.93,
+-396.72
+],
+"by": 0.52,
+"joint": false,
+"keep": false,
+"why_not": [
+"3.3 m wide on 9 readings"
+],
+"checks": [
+"3.3 m wide on 9 readings"
+],
+"walks": [
+"walk (236.0, -396.2) to (245.4, -397.6): fitted middle, 3.3 m wide, 9 readings, rms 0.16 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+245.36,
+-397.55
+],
+"to": [
+245.17,
+-398.05
+],
+"by": 0.53,
+"joint": false,
+"keep": false,
+"why_not": [
+"already moved",
+"3.3 m wide on 9 readings"
+],
+"checks": [
+"3.3 m wide on 9 readings",
+"concrete fit, photo strip +0.17"
+],
+"walks": [
+"walk (236.0, -396.2) to (245.4, -397.6): fitted middle, 3.3 m wide, 9 readings, rms 0.16 m, light strip -0.03 m off it",
+"walk (245.4, -377.2) to (245.4, -407.1): x = 245.17, 1.7 m wide, 36 readings, rms 0.19 m, light strip +0.17 m off it"
+]
+},
+{
+"from": [
+8.3,
+-394.1
+],
+"to": [
+8.06,
+-394.26
+],
+"by": 0.29,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.29 m",
+"strip too faint (127 against 110, 95): shadow"
+],
+"checks": [
+"strip too faint (127 against 110, 95): shadow"
+],
+"walks": [
+"walk (8.3, -394.1) to (16.1, -406.8): middle of the light strip in the photo, 2.3 m wide, 3 windows of 8 m, rms 0.10 m, light strip -0.10 m off it"
+]
+},
+{
+"from": [
+16.1,
+-406.8
+],
+"to": [
+16.43,
+-406.57
+],
+"by": 0.4,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.40 m",
+"strip too faint (127 against 110, 95): shadow"
+],
+"checks": [
+"strip too faint (127 against 110, 95): shadow"
+],
+"walks": [
+"walk (8.3, -394.1) to (16.1, -406.8): middle of the light strip in the photo, 2.3 m wide, 3 windows of 8 m, rms 0.10 m, light strip -0.10 m off it"
+]
+},
+{
+"from": [
+71.6,
+-424.2
+],
+"to": [
+72.01,
+-424.65
+],
+"by": 0.61,
+"joint": false,
+"keep": false,
+"why_not": [
+"3 walks"
+],
+"checks": [
+"concrete fit, photo strip -0.02",
+"concrete fit, photo strip +0.13",
+"strip fit"
+],
+"walks": [
+"walk (71.6, -424.2) to (70.5, -439.4): fitted middle, 1.3 m wide, 19 readings, rms 0.15 m, light strip -0.02 m off it",
+"walk (71.6, -424.2) to (78.1, -439.0): fitted middle, 1.3 m wide, 11 readings, rms 0.19 m, light strip +0.13 m off it",
+"walk (71.6, -424.2) to (82.0, -432.2): middle of the light strip in the photo, 1.7 m wide, 3 windows of 8 m, rms 0.00 m, light strip -0.00 m off it"
+]
+},
+{
+"from": [
+70.7,
+-432.8
+],
+"to": [
+71.63,
+-432.84
+],
+"by": 0.93,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.02"
+],
+"walks": [
+"walk (71.6, -424.2) to (70.5, -439.4): fitted middle, 1.3 m wide, 19 readings, rms 0.15 m, light strip -0.02 m off it"
+]
+},
+{
+"from": [
+70.5,
+-435.9
+],
+"to": [
+71.51,
+-435.94
+],
+"by": 1.01,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.02"
+],
+"walks": [
+"walk (71.6, -424.2) to (70.5, -439.4): fitted middle, 1.3 m wide, 19 readings, rms 0.15 m, light strip -0.02 m off it"
+]
+},
+{
+"from": [
+70.5,
+-439.4
+],
+"to": [
+71.37,
+-439.69
+],
+"by": 0.92,
+"joint": false,
+"keep": false,
+"why_not": [
+"two walks at 13 deg"
+],
+"checks": [
+"concrete fit, photo strip -0.02",
+"concrete fit, photo strip +0.03"
+],
+"walks": [
+"walk (71.6, -424.2) to (70.5, -439.4): fitted middle, 1.3 m wide, 19 readings, rms 0.15 m, light strip -0.02 m off it",
+"walk (70.5, -439.4) to (72.2, -448.7): fitted middle, 1.3 m wide, 10 readings, rms 0.14 m, light strip +0.03 m off it"
+]
+},
+{
+"from": [
+72.2,
+-448.7
+],
+"to": [
+72.99,
+-448.56
+],
+"by": 0.81,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.78 m off the line to (73.2, -450.9) (18 deg)"
+],
+"checks": [
+"concrete fit, photo strip +0.03"
+],
+"walks": [
+"walk (70.5, -439.4) to (72.2, -448.7): fitted middle, 1.3 m wide, 10 readings, rms 0.14 m, light strip +0.03 m off it"
+]
+},
+{
+"from": [
+73.2,
+-450.9
+],
+"to": [
+73.18,
+-450.9
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.07"
+],
+"walks": [
+"walk (73.2, -450.9) to (73.2, -498.4): x = 73.18, 2.0 m wide, 27 readings, rms 0.08 m, light strip -0.07 m off it"
+]
+},
+{
+"from": [
+73.2,
+-498.4
+],
+"to": [
+73.18,
+-498.4
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.07"
+],
+"walks": [
+"walk (73.2, -450.9) to (73.2, -498.4): x = 73.18, 2.0 m wide, 27 readings, rms 0.08 m, light strip -0.07 m off it"
+]
+},
+{
+"from": [
+78.1,
+-439.0
+],
+"to": [
+78.38,
+-438.88
+],
+"by": 0.31,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.31 m"
+],
+"checks": [
+"concrete fit, photo strip +0.13"
+],
+"walks": [
+"walk (71.6, -424.2) to (78.1, -439.0): fitted middle, 1.3 m wide, 11 readings, rms 0.19 m, light strip +0.13 m off it"
+]
+},
+{
+"from": [
+82.0,
+-432.2
+],
+"to": [
+81.89,
+-432.34
+],
+"by": 0.17,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.17 m"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (71.6, -424.2) to (82.0, -432.2): middle of the light strip in the photo, 1.7 m wide, 3 windows of 8 m, rms 0.00 m, light strip -0.00 m off it"
+]
+},
+{
+"from": [
+128.7,
+-432.7
+],
+"to": [
+130.41,
+-433.11
+],
+"by": 1.76,
+"joint": false,
+"keep": false,
+"why_not": [
+"strip too faint (135 against 117, 86): shadow"
+],
+"checks": [
+"strip too faint (135 against 117, 86): shadow",
+"strip fit"
+],
+"walks": [
+"walk (97.2, -432.3) to (128.7, -432.7): middle of the light strip in the photo, 1.5 m wide, 4 windows of 8 m, rms 0.05 m, light strip -0.02 m off it [piece 2 of 2]",
+"walk (128.7, -432.7) to (112.5, -447.3): middle of the light strip in the photo, 3.0 m wide, 3 windows of 8 m, rms 0.00 m, light strip +0.03 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+97.2,
+-432.3
+],
+"to": [
+97.2,
+-433.02
+],
+"by": 0.72,
+"joint": false,
+"keep": false,
+"why_not": [
+"strip too faint (135 against 117, 86): shadow"
+],
+"checks": [
+"strip too faint (135 against 117, 86): shadow"
+],
+"walks": [
+"walk (97.2, -432.3) to (128.7, -432.7): middle of the light strip in the photo, 1.5 m wide, 4 windows of 8 m, rms 0.05 m, light strip -0.02 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+113.2,
+-451.4
+],
+"to": [
+114.42,
+-451.41
+],
+"by": 1.22,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 1.21 m off the line to (112.8, -448.2) (21 deg)"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (113.2, -451.4) to (113.0, -486.7): middle of the light strip in the photo, 1.8 m wide, 8 windows of 8 m, rms 0.11 m, light strip +0.06 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+113.0,
+-486.7
+],
+"to": [
+114.0,
+-486.71
+],
+"by": 1.0,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.97 m off the line to (113.2, -487.6) (47 deg)"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (113.2, -451.4) to (113.0, -486.7): middle of the light strip in the photo, 1.8 m wide, 8 windows of 8 m, rms 0.11 m, light strip +0.06 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+114.7,
+-488.4
+],
+"to": [
+114.7,
+-488.75
+],
+"by": 0.35,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.35 m"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (114.7, -488.4) to (133.2, -488.6): middle of the light strip in the photo, 1.5 m wide, 3 windows of 8 m, rms 0.07 m, light strip +0.10 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+133.2,
+-488.6
+],
+"to": [
+133.2,
+-489.06
+],
+"by": 0.46,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.46 m"
+],
+"checks": [
+"strip fit",
+"strip fit"
+],
+"walks": [
+"walk (114.7, -488.4) to (133.2, -488.6): middle of the light strip in the photo, 1.5 m wide, 3 windows of 8 m, rms 0.07 m, light strip +0.10 m off it [piece 1 of 2]",
+"walk (133.2, -488.6) to (168.8, -488.9): middle of the light strip in the photo, 2.0 m wide, 9 windows of 8 m, rms 0.12 m, light strip +0.01 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+152.1,
+-488.7
+],
+"to": [
+152.1,
+-489.24
+],
+"by": 0.54,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (133.2, -488.6) to (168.8, -488.9): middle of the light strip in the photo, 2.0 m wide, 9 windows of 8 m, rms 0.12 m, light strip +0.01 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+168.8,
+-488.9
+],
+"to": [
+168.8,
+-489.2
+],
+"by": 0.3,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.30 m"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (133.2, -488.6) to (168.8, -488.9): middle of the light strip in the photo, 2.0 m wide, 9 windows of 8 m, rms 0.12 m, light strip +0.01 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+171.04,
+-487.5
+],
+"to": [
+171.0,
+-487.5
+],
+"by": 0.04,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.04 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.08"
+],
+"walks": [
+"walk (169.9, -452.4) to (171.0, -487.5): x = 171.00, 2.3 m wide, 20 readings, rms 0.14 m, light strip -0.08 m off it"
+]
+},
+{
+"from": [
+169.9,
+-452.4
+],
+"to": [
+171.0,
+-452.78
+],
+"by": 1.17,
+"joint": false,
+"keep": false,
+"why_not": [
+"two walks at 23 deg"
+],
+"checks": [
+"concrete fit, photo strip -0.08",
+"concrete fit, photo strip -0.03"
+],
+"walks": [
+"walk (169.9, -452.4) to (171.0, -487.5): x = 171.00, 2.3 m wide, 20 readings, rms 0.14 m, light strip -0.08 m off it",
+"walk (165.3, -441.7) to (169.9, -452.4): fitted middle, 1.3 m wide, 9 readings, rms 0.14 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+158.7,
+-432.7
+],
+"to": [
+158.68,
+-433.32
+],
+"by": 0.62,
+"joint": false,
+"keep": false,
+"why_not": [
+"strip too faint (183 against 158, 107): shadow"
+],
+"checks": [
+"strip too faint (183 against 158, 107): shadow"
+],
+"walks": [
+"walk (158.7, -432.7) to (187.1, -433.0): middle of the light strip in the photo, 2.0 m wide, 5 windows of 8 m, rms 0.08 m, light strip -0.09 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+187.1,
+-433.0
+],
+"to": [
+187.09,
+-433.96
+],
+"by": 0.96,
+"joint": true,
+"keep": false,
+"why_not": [
+"strip too faint (183 against 158, 107): shadow"
+],
+"checks": [
+"strip too faint (183 against 158, 107): shadow",
+"strip fit"
+],
+"walks": [
+"walk (158.7, -432.7) to (187.1, -433.0): middle of the light strip in the photo, 2.0 m wide, 5 windows of 8 m, rms 0.08 m, light strip -0.09 m off it [piece 1 of 2]",
+"walk (187.1, -433.0) to (218.7, -433.1): middle of the light strip in the photo, 1.6 m wide, 5 windows of 8 m, rms 0.03 m, light strip -0.02 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+207.7,
+-433.1
+],
+"to": [
+207.7,
+-433.74
+],
+"by": 0.64,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (187.1, -433.0) to (218.7, -433.1): middle of the light strip in the photo, 1.6 m wide, 5 windows of 8 m, rms 0.03 m, light strip -0.02 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+214.4,
+-433.1
+],
+"to": [
+214.63,
+-433.76
+],
+"by": 0.7,
+"joint": false,
+"keep": false,
+"why_not": [
+"already moved",
+"3 walks"
+],
+"checks": [
+"strip fit",
+"concrete fit, photo strip -0.03",
+"concrete fit, photo strip +0.00"
+],
+"walks": [
+"walk (187.1, -433.0) to (218.7, -433.1): middle of the light strip in the photo, 1.6 m wide, 5 windows of 8 m, rms 0.03 m, light strip -0.02 m off it [piece 2 of 2]",
+"walk (214.4, -433.1) to (213.4, -439.2): fitted middle, 1.7 m wide, 8 readings, rms 0.19 m, light strip -0.03 m off it [piece 1 of 2]",
+"walk (213.5, -413.5) to (214.4, -433.1): x = 214.34, 1.7 m wide, 11 readings, rms 0.05 m, light strip +0.00 m off it"
+]
+},
+{
+"from": [
+218.71,
+-433.1
+],
+"to": [
+218.69,
+-433.7
+],
+"by": 0.6,
+"joint": false,
+"keep": false,
+"why_not": [
+"already moved",
+"3 walks"
+],
+"checks": [
+"strip fit",
+"concrete fit, photo strip -0.11",
+"concrete fit, photo strip -0.16"
+],
+"walks": [
+"walk (187.1, -433.0) to (218.7, -433.1): middle of the light strip in the photo, 1.6 m wide, 5 windows of 8 m, rms 0.03 m, light strip -0.02 m off it [piece 2 of 2]",
+"walk (218.7, -418.8) to (218.7, -433.1): x = 218.69, 2.0 m wide, 11 readings, rms 0.12 m, light strip -0.11 m off it [piece 1 of 2]",
+"walk (218.7, -433.1) to (217.2, -491.0): x = 218.69, 2.3 m wide, 51 readings, rms 0.17 m, light strip -0.16 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+194.1,
+-433.0
+],
+"to": [
+194.1,
+-433.78
+],
+"by": 0.78,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.74 m off the line to (199.1, -434.6) (8 deg)"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (187.1, -433.0) to (218.7, -433.1): middle of the light strip in the photo, 1.6 m wide, 5 windows of 8 m, rms 0.03 m, light strip -0.02 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+112.5,
+-447.3
+],
+"to": [
+113.17,
+-448.07
+],
+"by": 1.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.39 m off the line to (112.8, -448.2) (22 deg)"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (128.7, -432.7) to (112.5, -447.3): middle of the light strip in the photo, 3.0 m wide, 3 windows of 8 m, rms 0.00 m, light strip +0.03 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+128.8,
+-444.8
+],
+"to": [
+129.44,
+-444.8
+],
+"by": 0.64,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.64 m off the line to (129.2, -438.2) (6 deg)"
+],
+"checks": [
+"concrete fit, photo strip +0.21"
+],
+"walks": [
+"walk (128.8, -444.8) to (128.8, -462.8): x = 129.44, 1.3 m wide, 29 readings, rms 0.11 m, light strip +0.21 m off it [piece 3 of 6]"
+]
+},
+{
+"from": [
+128.8,
+-462.8
+],
+"to": [
+129.44,
+-462.8
+],
+"by": 0.64,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.21"
+],
+"walks": [
+"walk (128.8, -444.8) to (128.8, -462.8): x = 129.44, 1.3 m wide, 29 readings, rms 0.11 m, light strip +0.21 m off it [piece 3 of 6]"
+]
+},
+{
+"from": [
+129.2,
+-469.5
+],
+"to": [
+130.01,
+-469.36
+],
+"by": 0.82,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (129.2, -469.5) to (131.8, -484.0): middle of the light strip in the photo, 1.6 m wide, 3 windows of 8 m, rms 0.01 m, light strip -0.03 m off it [piece 5 of 6]"
+]
+},
+{
+"from": [
+131.8,
+-484.0
+],
+"to": [
+132.59,
+-483.86
+],
+"by": 0.8,
+"joint": false,
+"keep": false,
+"why_not": [
+"1.8 m from Peregrine Hall"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (129.2, -469.5) to (131.8, -484.0): middle of the light strip in the photo, 1.6 m wide, 3 windows of 8 m, rms 0.01 m, light strip -0.03 m off it [piece 5 of 6]"
+]
+},
+{
+"from": [
+154.7,
+-430.0
+],
+"to": [
+155.79,
+-429.9
+],
+"by": 1.09,
+"joint": false,
+"keep": false,
+"why_not": [
+"1.5 m from Peregrine Hall",
+"width 1.00"
+],
+"checks": [
+"width 1.00"
+],
+"walks": [
+"walk (154.7, -430.0) to (156.6, -444.4): fitted middle, 1.0 m wide, 15 readings, rms 0.11 m, light strip +0.06 m off it [piece 1 of 3]"
+]
+},
+{
+"from": [
+156.6,
+-444.4
+],
+"to": [
+157.14,
+-444.37
+],
+"by": 0.54,
+"joint": true,
+"keep": false,
+"why_not": [
+"width 1.00"
+],
+"checks": [
+"width 1.00",
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (154.7, -430.0) to (156.6, -444.4): fitted middle, 1.0 m wide, 15 readings, rms 0.11 m, light strip +0.06 m off it [piece 1 of 3]",
+"walk (156.6, -444.4) to (156.7, -464.8): x = 157.14, 1.7 m wide, 37 readings, rms 0.12 m, light strip +0.04 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+155.7,
+-437.2
+],
+"to": [
+156.47,
+-437.13
+],
+"by": 0.77,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 1.00"
+],
+"checks": [
+"width 1.00"
+],
+"walks": [
+"walk (154.7, -430.0) to (156.6, -444.4): fitted middle, 1.0 m wide, 15 readings, rms 0.11 m, light strip +0.06 m off it [piece 1 of 3]"
+]
+},
+{
+"from": [
+156.7,
+-464.75
+],
+"to": [
+157.05,
+-464.77
+],
+"by": 0.35,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.35 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.04",
+"concrete fit, photo strip +0.16"
+],
+"walks": [
+"walk (156.6, -444.4) to (156.7, -464.8): x = 157.14, 1.7 m wide, 37 readings, rms 0.12 m, light strip +0.04 m off it [piece 2 of 3]",
+"walk (156.7, -464.8) to (155.5, -478.7): fitted middle, 1.7 m wide, 28 readings, rms 0.14 m, light strip +0.16 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+155.54,
+-478.73
+],
+"to": [
+155.14,
+-478.68
+],
+"by": 0.41,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.41 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.16"
+],
+"walks": [
+"walk (156.7, -464.8) to (155.5, -478.7): fitted middle, 1.7 m wide, 28 readings, rms 0.14 m, light strip +0.16 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+155.98,
+-473.37
+],
+"to": [
+155.84,
+-473.35
+],
+"by": 0.14,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.14 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.16"
+],
+"walks": [
+"walk (156.7, -464.8) to (155.5, -478.7): fitted middle, 1.7 m wide, 28 readings, rms 0.14 m, light strip +0.16 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+165.3,
+-441.7
+],
+"to": [
+166.09,
+-441.36
+],
+"by": 0.86,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.84 m off the line to (158.7, -432.7) (4 deg)"
+],
+"checks": [
+"concrete fit, photo strip -0.03"
+],
+"walks": [
+"walk (165.3, -441.7) to (169.9, -452.4): fitted middle, 1.3 m wide, 9 readings, rms 0.14 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+167.2,
+-445.5
+],
+"to": [
+167.77,
+-445.26
+],
+"by": 0.62,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.03"
+],
+"walks": [
+"walk (165.3, -441.7) to (169.9, -452.4): fitted middle, 1.3 m wide, 9 readings, rms 0.14 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+211.2,
+-446.3
+],
+"to": [
+212.08,
+-446.68
+],
+"by": 0.96,
+"joint": false,
+"keep": false,
+"why_not": [
+"two walks at 19 deg"
+],
+"checks": [
+"concrete fit, photo strip +0.03",
+"concrete fit, photo strip -0.05"
+],
+"walks": [
+"walk (211.2, -446.3) to (211.1, -451.8): x = 212.08, 1.7 m wide, 11 readings, rms 0.08 m, light strip +0.03 m off it [piece 1 of 3]",
+"walk (213.4, -439.2) to (211.2, -446.3): fitted middle, 1.3 m wide, 11 readings, rms 0.11 m, light strip -0.05 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+211.1,
+-451.8
+],
+"to": [
+212.01,
+-451.8
+],
+"by": 0.91,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.03",
+"strip fit"
+],
+"walks": [
+"walk (211.2, -446.3) to (211.1, -451.8): x = 212.08, 1.7 m wide, 11 readings, rms 0.08 m, light strip +0.03 m off it [piece 1 of 3]",
+"walk (211.1, -451.8) to (211.0, -489.8): middle of the light strip in the photo, 1.8 m wide, 9 windows of 8 m, rms 0.06 m, light strip +0.02 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+211.0,
+-489.8
+],
+"to": [
+211.6,
+-490.62
+],
+"by": 1.01,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.84 m off the line to (200.4, -490.2) (5 deg)"
+],
+"checks": [
+"strip fit",
+"concrete fit, photo strip +0.08"
+],
+"walks": [
+"walk (211.1, -451.8) to (211.0, -489.8): middle of the light strip in the photo, 1.8 m wide, 9 windows of 8 m, rms 0.06 m, light strip +0.02 m off it [piece 2 of 3]",
+"walk (211.0, -489.8) to (217.2, -491.0): fitted middle, 1.3 m wide, 8 readings, rms 0.08 m, light strip +0.08 m off it"
+]
+},
+{
+"from": [
+213.4,
+-439.2
+],
+"to": [
+214.26,
+-439.44
+],
+"by": 0.9,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.03",
+"concrete fit, photo strip -0.05"
+],
+"walks": [
+"walk (214.4, -433.1) to (213.4, -439.2): fitted middle, 1.7 m wide, 8 readings, rms 0.19 m, light strip -0.03 m off it [piece 1 of 2]",
+"walk (213.4, -439.2) to (211.2, -446.3): fitted middle, 1.3 m wide, 11 readings, rms 0.11 m, light strip -0.05 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+213.5,
+-413.5
+],
+"to": [
+214.34,
+-413.5
+],
+"by": 0.84,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.75 m off the line to (213.1, -412.7) (40 deg)"
+],
+"checks": [
+"concrete fit, photo strip +0.00"
+],
+"walks": [
+"walk (213.5, -413.5) to (214.4, -433.1): x = 214.34, 1.7 m wide, 11 readings, rms 0.05 m, light strip +0.00 m off it"
+]
+},
+{
+"from": [
+213.5,
+-416.7
+],
+"to": [
+214.34,
+-416.7
+],
+"by": 0.84,
+"joint": false,
+"keep": false,
+"why_not": [
+"1.8 m from Peregrine Hall"
+],
+"checks": [
+"concrete fit, photo strip +0.00"
+],
+"walks": [
+"walk (213.5, -413.5) to (214.4, -433.1): x = 214.34, 1.7 m wide, 11 readings, rms 0.05 m, light strip +0.00 m off it"
+]
+},
+{
+"from": [
+211.3,
+-394.4
+],
+"to": [
+212.21,
+-394.4
+],
+"by": 0.91,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 1.00"
+],
+"checks": [
+"width 1.00"
+],
+"walks": [
+"walk (211.5, -359.2) to (211.3, -394.4): x = 212.21, 1.0 m wide, 23 readings, rms 0.09 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+211.5,
+-359.2
+],
+"to": [
+212.21,
+-359.2
+],
+"by": 0.71,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 1.00"
+],
+"checks": [
+"width 1.00"
+],
+"walks": [
+"walk (211.5, -359.2) to (211.3, -394.4): x = 212.21, 1.0 m wide, 23 readings, rms 0.09 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+218.71,
+-418.8
+],
+"to": [
+218.69,
+-418.8
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.11"
+],
+"walks": [
+"walk (218.7, -418.8) to (218.7, -433.1): x = 218.69, 2.0 m wide, 11 readings, rms 0.12 m, light strip -0.11 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+217.2,
+-491.0
+],
+"to": [
+218.69,
+-491.99
+],
+"by": 1.79,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 1.31 m off the line to (218.7, -500.3) (8 deg)"
+],
+"checks": [
+"concrete fit, photo strip -0.16",
+"concrete fit, photo strip +0.08"
+],
+"walks": [
+"walk (218.7, -433.1) to (217.2, -491.0): x = 218.69, 2.3 m wide, 51 readings, rms 0.17 m, light strip -0.16 m off it [piece 2 of 2]",
+"walk (211.0, -489.8) to (217.2, -491.0): fitted middle, 1.3 m wide, 8 readings, rms 0.08 m, light strip +0.08 m off it"
+]
+},
+{
+"from": [
+237.8,
+-421.0
+],
+"to": [
+238.24,
+-421.0
+],
+"by": 0.44,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.44 m"
+],
+"checks": [
+"concrete fit, photo strip +0.16"
+],
+"walks": [
+"walk (237.8, -421.0) to (237.6, -480.7): x = 238.24, 2.3 m wide, 63 readings, rms 0.15 m, light strip +0.16 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+237.6,
+-480.7
+],
+"to": [
+238.14,
+-481.61
+],
+"by": 1.06,
+"joint": false,
+"keep": false,
+"why_not": [
+"3 walks"
+],
+"checks": [
+"concrete fit, photo strip +0.16",
+"concrete fit, photo strip +0.08",
+"concrete fit, photo strip +0.01"
+],
+"walks": [
+"walk (237.8, -421.0) to (237.6, -480.7): x = 238.24, 2.3 m wide, 63 readings, rms 0.15 m, light strip +0.16 m off it [piece 2 of 3]",
+"walk (237.6, -480.7) to (238.2, -499.3): x = 238.05, 2.0 m wide, 19 readings, rms 0.17 m, light strip +0.08 m off it [piece 3 of 3]",
+"walk (237.6, -480.7) to (255.3, -481.3): y = -481.61, 1.3 m wide, 15 readings, rms 0.18 m, light strip +0.01 m off it"
+]
+},
+{
+"from": [
+238.23,
+-499.3
+],
+"to": [
+238.05,
+-499.3
+],
+"by": 0.18,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.18 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.08"
+],
+"walks": [
+"walk (237.6, -480.7) to (238.2, -499.3): x = 238.05, 2.0 m wide, 19 readings, rms 0.17 m, light strip +0.08 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+245.36,
+-384.4
+],
+"to": [
+245.17,
+-384.4
+],
+"by": 0.19,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.19 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.17"
+],
+"walks": [
+"walk (245.4, -377.2) to (245.4, -407.1): x = 245.17, 1.7 m wide, 36 readings, rms 0.19 m, light strip +0.17 m off it"
+]
+},
+{
+"from": [
+245.36,
+-407.1
+],
+"to": [
+245.17,
+-407.1
+],
+"by": 0.19,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.19 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.17"
+],
+"walks": [
+"walk (245.4, -377.2) to (245.4, -407.1): x = 245.17, 1.7 m wide, 36 readings, rms 0.19 m, light strip +0.17 m off it"
+]
+},
+{
+"from": [
+245.36,
+-377.2
+],
+"to": [
+245.17,
+-377.2
+],
+"by": 0.19,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.19 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.17"
+],
+"walks": [
+"walk (245.4, -377.2) to (245.4, -407.1): x = 245.17, 1.7 m wide, 36 readings, rms 0.19 m, light strip +0.17 m off it"
+]
+},
+{
+"from": [
+243.54,
+-413.0
+],
+"to": [
+243.52,
+-412.99
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.03"
+],
+"walks": [
+"walk (243.5, -413.0) to (240.1, -417.3): fitted middle, 1.7 m wide, 11 readings, rms 0.12 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+241.56,
+-415.52
+],
+"to": [
+241.54,
+-415.5
+],
+"by": 0.03,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.03 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.03"
+],
+"walks": [
+"walk (243.5, -413.0) to (240.1, -417.3): fitted middle, 1.7 m wide, 11 readings, rms 0.12 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+240.14,
+-417.3
+],
+"to": [
+240.12,
+-417.29
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.03"
+],
+"walks": [
+"walk (243.5, -413.0) to (240.1, -417.3): fitted middle, 1.7 m wide, 11 readings, rms 0.12 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+248.6,
+-481.1
+],
+"to": [
+248.6,
+-481.61
+],
+"by": 0.51,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.01"
+],
+"walks": [
+"walk (237.6, -480.7) to (255.3, -481.3): y = -481.61, 1.3 m wide, 15 readings, rms 0.18 m, light strip +0.01 m off it"
+]
+},
+{
+"from": [
+255.3,
+-481.3
+],
+"to": [
+255.3,
+-481.61
+],
+"by": 0.31,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.31 m",
+"0.0 m from Griffin Hall"
+],
+"checks": [
+"concrete fit, photo strip +0.01"
+],
+"walks": [
+"walk (237.6, -480.7) to (255.3, -481.3): y = -481.61, 1.3 m wide, 15 readings, rms 0.18 m, light strip +0.01 m off it"
+]
+},
+{
+"from": [
+272.8,
+-449.9
+],
+"to": [
+273.65,
+-449.87
+],
+"by": 0.85,
+"joint": true,
+"keep": false,
+"why_not": [
+"photo shows no strip on the fit"
+],
+"checks": [
+"photo shows no strip on the fit",
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (272.8, -440.8) to (272.8, -449.9): x = 273.27, 3.0 m wide, 8 readings, rms 0.08 m [piece 1 of 2]",
+"walk (272.8, -449.9) to (274.7, -474.5): fitted middle, 1.2 m wide, 36 readings, rms 0.16 m, light strip +0.04 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+272.8,
+-440.8
+],
+"to": [
+273.27,
+-440.8
+],
+"by": 0.47,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.47 m",
+"photo shows no strip on the fit"
+],
+"checks": [
+"photo shows no strip on the fit"
+],
+"walks": [
+"walk (272.8, -440.8) to (272.8, -449.9): x = 273.27, 3.0 m wide, 8 readings, rms 0.08 m [piece 1 of 2]"
+]
+},
+{
+"from": [
+274.7,
+-474.5
+],
+"to": [
+275.37,
+-474.46
+],
+"by": 0.67,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.66 m off the line to (274.2, -477.9) (11 deg)"
+],
+"checks": [
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (272.8, -449.9) to (274.7, -474.5): fitted middle, 1.2 m wide, 36 readings, rms 0.16 m, light strip +0.04 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+303.9,
+-408.9
+],
+"to": [
+303.9,
+-410.54
+],
+"by": 1.64,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 1.00"
+],
+"checks": [
+"width 1.00"
+],
+"walks": [
+"walk (303.9, -408.9) to (321.8, -409.9): fitted middle, 1.0 m wide, 21 readings, rms 0.10 m, light strip +0.21 m off it [piece 2 of 5]"
+]
+},
+{
+"from": [
+321.8,
+-409.9
+],
+"to": [
+321.75,
+-410.55
+],
+"by": 0.65,
+"joint": true,
+"keep": false,
+"why_not": [
+"width 1.00"
+],
+"checks": [
+"width 1.00",
+"concrete fit, photo strip -0.10"
+],
+"walks": [
+"walk (303.9, -408.9) to (321.8, -409.9): fitted middle, 1.0 m wide, 21 readings, rms 0.10 m, light strip +0.21 m off it [piece 2 of 5]",
+"walk (321.8, -409.9) to (353.4, -415.2): fitted middle, 1.3 m wide, 13 readings, rms 0.15 m, light strip -0.10 m off it [piece 3 of 5]"
+]
+},
+{
+"from": [
+330.8,
+-411.3
+],
+"to": [
+330.67,
+-412.06
+],
+"by": 0.77,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.10"
+],
+"walks": [
+"walk (321.8, -409.9) to (353.4, -415.2): fitted middle, 1.3 m wide, 13 readings, rms 0.15 m, light strip -0.10 m off it [piece 3 of 5]"
+]
+},
+{
+"from": [
+341.1,
+-413.3
+],
+"to": [
+341.02,
+-413.79
+],
+"by": 0.5,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.10"
+],
+"walks": [
+"walk (321.8, -409.9) to (353.4, -415.2): fitted middle, 1.3 m wide, 13 readings, rms 0.15 m, light strip -0.10 m off it [piece 3 of 5]"
+]
+},
+{
+"from": [
+-2.8,
+-36.5
+],
+"to": [
+-2.8,
+-36.98
+],
+"by": 0.48,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.48 m"
+],
+"checks": [
+"concrete fit, photo strip -0.17"
+],
+"walks": [
+"walk (-2.8, -36.5) to (-51.3, -37.0): y = -36.98, 3.0 m wide, 46 readings, rms 0.13 m, light strip -0.17 m off it [piece 4 of 5]"
+]
+},
+{
+"from": [
+67.52,
+-30.3
+],
+"to": [
+67.6,
+-30.3
+],
+"by": 0.08,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.08 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.03"
+],
+"walks": [
+"walk (66.4, 3.8) to (67.5, -30.3): x = 67.60, 2.0 m wide, 28 readings, rms 0.09 m, light strip +0.03 m off it"
+]
+},
+{
+"from": [
+67.52,
+-26.6
+],
+"to": [
+67.6,
+-26.6
+],
+"by": 0.08,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.08 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.03"
+],
+"walks": [
+"walk (66.4, 3.8) to (67.5, -30.3): x = 67.60, 2.0 m wide, 28 readings, rms 0.09 m, light strip +0.03 m off it"
+]
+},
+{
+"from": [
+5.4,
+-36.5
+],
+"to": [
+5.47,
+-36.62
+],
+"by": 0.14,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.14 m"
+],
+"checks": [
+"concrete fit, photo strip +0.15"
+],
+"walks": [
+"walk (5.4, -36.5) to (-18.3, -49.5): fitted middle, 2.3 m wide, 24 readings, rms 0.15 m, light strip +0.15 m off it [piece 1 of 3]"
+]
+},
+{
+"from": [
+-18.3,
+-49.5
+],
+"to": [
+-17.75,
+-49.36
+],
+"by": 0.57,
+"joint": false,
+"keep": false,
+"why_not": [
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.15",
+"strip fit"
+],
+"walks": [
+"walk (5.4, -36.5) to (-18.3, -49.5): fitted middle, 2.3 m wide, 24 readings, rms 0.15 m, light strip +0.15 m off it [piece 1 of 3]",
+"walk (-18.3, -49.5) to (-34.7, -80.8): middle of the light strip in the photo, 2.1 m wide, 4 windows of 8 m, rms 0.03 m, light strip +0.06 m off it"
+]
+},
+{
+"from": [
+-61.5,
+49.0
+],
+"to": [
+-61.26,
+49.13
+],
+"by": 0.27,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.27 m"
+],
+"checks": [
+"concrete fit, photo strip -0.14",
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (-76.3, 75.6) to (-61.5, 49.0): fitted middle, 3.0 m wide, 17 readings, rms 0.17 m, light strip -0.14 m off it [piece 1 of 2]",
+"walk (-61.5, 49.0) to (-48.5, 24.9): fitted middle, 2.7 m wide, 14 readings, rms 0.08 m, light strip +0.04 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-76.3,
+75.6
+],
+"to": [
+-75.5,
+76.03
+],
+"by": 0.91,
+"joint": false,
+"keep": false,
+"why_not": [
+"1.5 m from Millard E. Gyte Science Building"
+],
+"checks": [
+"concrete fit, photo strip -0.14"
+],
+"walks": [
+"walk (-76.3, 75.6) to (-61.5, 49.0): fitted middle, 3.0 m wide, 17 readings, rms 0.17 m, light strip -0.14 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+-48.5,
+24.9
+],
+"to": [
+-48.3,
+25.01
+],
+"by": 0.22,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.22 m"
+],
+"checks": [
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (-61.5, 49.0) to (-48.5, 24.9): fitted middle, 2.7 m wide, 14 readings, rms 0.08 m, light strip +0.04 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-27.8,
+76.9
+],
+"to": [
+-27.0,
+76.67
+],
+"by": 0.84,
+"joint": false,
+"keep": false,
+"why_not": [
+"0.6 m from Millard E. Gyte Science Building"
+],
+"checks": [
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (-27.8, 76.9) to (-34.3, 51.4): fitted middle, 2.3 m wide, 36 readings, rms 0.09 m, light strip +0.04 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+-34.26,
+51.42
+],
+"to": [
+-34.02,
+51.34
+],
+"by": 0.25,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.25 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.04",
+"concrete fit, photo strip +0.03"
+],
+"walks": [
+"walk (-27.8, 76.9) to (-34.3, 51.4): fitted middle, 2.3 m wide, 36 readings, rms 0.09 m, light strip +0.04 m off it [piece 1 of 2]",
+"walk (-34.3, 51.4) to (-43.2, 20.8): fitted middle, 2.7 m wide, 16 readings, rms 0.10 m, light strip +0.03 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-43.2,
+20.84
+],
+"to": [
+-44.02,
+21.12
+],
+"by": 0.87,
+"joint": false,
+"keep": false,
+"why_not": [
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.03"
+],
+"walks": [
+"walk (-34.3, 51.4) to (-43.2, 20.8): fitted middle, 2.7 m wide, 16 readings, rms 0.10 m, light strip +0.03 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-21.7,
+82.0
+],
+"to": [
+-21.17,
+81.11
+],
+"by": 1.04,
+"joint": false,
+"keep": false,
+"why_not": [
+"0.3 m from Millard E. Gyte Science Building"
+],
+"checks": [
+"strip fit",
+"strip fit"
+],
+"walks": [
+"walk (-21.7, 82.0) to (-11.5, 62.3): middle of the light strip in the photo, 2.4 m wide, 4 windows of 8 m, rms 0.05 m, light strip +0.06 m off it [piece 1 of 3]",
+"walk (-21.7, 82.0) to (-2.3, 81.6): middle of the light strip in the photo, 2.6 m wide, 5 windows of 8 m, rms 0.04 m, light strip +0.03 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+5.2,
+28.1
+],
+"to": [
+5.65,
+28.33
+],
+"by": 0.5,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.51 m off the line to (6.9, 24.9) (8 deg)"
+],
+"checks": [
+"concrete fit, photo strip -0.09"
+],
+"walks": [
+"walk (-11.5, 62.3) to (5.2, 28.1): fitted middle, 2.7 m wide, 41 readings, rms 0.16 m, light strip -0.09 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+41.9,
+78.0
+],
+"to": [
+43.04,
+77.42
+],
+"by": 1.28,
+"joint": false,
+"keep": false,
+"why_not": [
+"0.0 m from Gene Stratton Porter Hall"
+],
+"checks": [
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (41.9, 78.0) to (35.0, 61.9): fitted middle, 2.7 m wide, 19 readings, rms 0.13 m, light strip +0.04 m off it [piece 1 of 3]"
+]
+},
+{
+"from": [
+18.34,
+30.73
+],
+"to": [
+18.67,
+30.87
+],
+"by": 0.35,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.35 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.00",
+"concrete fit, photo strip +0.03"
+],
+"walks": [
+"walk (35.0, 61.9) to (18.3, 30.7): fitted middle, 2.7 m wide, 27 readings, rms 0.15 m, light strip -0.00 m off it [piece 2 of 3]",
+"walk (68.6, 48.2) to (18.3, 30.7): fitted middle, 2.3 m wide, 49 readings, rms 0.14 m, light strip +0.03 m off it"
+]
+},
+{
+"from": [
+68.56,
+48.16
+],
+"to": [
+68.55,
+48.18
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.03"
+],
+"walks": [
+"walk (68.6, 48.2) to (18.3, 30.7): fitted middle, 2.3 m wide, 49 readings, rms 0.14 m, light strip +0.03 m off it"
+]
+},
+{
+"from": [
+87.9,
+54.7
+],
+"to": [
+86.66,
+53.6
+],
+"by": 1.66,
+"joint": false,
+"keep": false,
+"why_not": [
+"already moved",
+"strip too faint (154 against 137, 108): shadow"
+],
+"checks": [
+"strip too faint (154 against 137, 108): shadow",
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (87.9, 54.7) to (120.3, 54.4): middle of the light strip in the photo, 1.6 m wide, 6 windows of 8 m, rms 0.08 m, light strip +0.04 m off it [piece 2 of 4]",
+"walk (112.5, 77.1) to (87.9, 54.7): fitted middle, 1.7 m wide, 33 readings, rms 0.17 m, light strip +0.04 m off it"
+]
+},
+{
+"from": [
+120.3,
+54.4
+],
+"to": [
+120.28,
+53.39
+],
+"by": 1.01,
+"joint": false,
+"keep": false,
+"why_not": [
+"already moved",
+"strip too faint (154 against 137, 108): shadow",
+"3 walks"
+],
+"checks": [
+"strip too faint (154 against 137, 108): shadow",
+"strip fit",
+"concrete fit, photo strip -0.02"
+],
+"walks": [
+"walk (87.9, 54.7) to (120.3, 54.4): middle of the light strip in the photo, 1.6 m wide, 6 windows of 8 m, rms 0.08 m, light strip +0.04 m off it [piece 2 of 4]",
+"walk (120.3, 54.4) to (134.9, 54.2): middle of the light strip in the photo, 1.8 m wide, 3 windows of 8 m, rms 0.01 m, light strip +0.01 m off it [piece 3 of 4]",
+"walk (120.3, 86.9) to (120.3, 54.4): x = 120.28, 1.3 m wide, 47 readings, rms 0.12 m, light strip -0.02 m off it"
+]
+},
+{
+"from": [
+134.9,
+54.2
+],
+"to": [
+134.9,
+53.27
+],
+"by": 0.93,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit",
+"strip fit"
+],
+"walks": [
+"walk (120.3, 54.4) to (134.9, 54.2): middle of the light strip in the photo, 1.8 m wide, 3 windows of 8 m, rms 0.01 m, light strip +0.01 m off it [piece 3 of 4]",
+"walk (134.9, 54.2) to (217.7, 53.4): middle of the light strip in the photo, 1.6 m wide, 18 windows of 8 m, rms 0.07 m, light strip +0.03 m off it [piece 4 of 4]"
+]
+},
+{
+"from": [
+217.7,
+53.4
+],
+"to": [
+218.25,
+52.68
+],
+"by": 0.91,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit",
+"concrete fit, photo strip +0.00"
+],
+"walks": [
+"walk (134.9, 54.2) to (217.7, 53.4): middle of the light strip in the photo, 1.6 m wide, 18 windows of 8 m, rms 0.07 m, light strip +0.03 m off it [piece 4 of 4]",
+"walk (217.5, 153.8) to (217.7, 53.4): x = 218.25, 1.3 m wide, 169 readings, rms 0.10 m, light strip +0.00 m off it [piece 4 of 4]"
+]
+},
+{
+"from": [
+54.1,
+78.0
+],
+"to": [
+54.4,
+78.3
+],
+"by": 0.42,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.42 m",
+"-0.3 m from Gene Stratton Porter Hall"
+],
+"checks": [
+"concrete fit, photo strip -0.03"
+],
+"walks": [
+"walk (54.1, 78.0) to (78.4, 54.8): fitted middle, 1.7 m wide, 45 readings, rms 0.10 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+78.4,
+54.8
+],
+"to": [
+78.2,
+54.6
+],
+"by": 0.28,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.28 m"
+],
+"checks": [
+"concrete fit, photo strip -0.03"
+],
+"walks": [
+"walk (54.1, 78.0) to (78.4, 54.8): fitted middle, 1.7 m wide, 45 readings, rms 0.10 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+112.5,
+77.1
+],
+"to": [
+112.48,
+77.12
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (112.5, 77.1) to (87.9, 54.7): fitted middle, 1.7 m wide, 33 readings, rms 0.17 m, light strip +0.04 m off it"
+]
+},
+{
+"from": [
+120.3,
+81.7
+],
+"to": [
+120.28,
+81.7
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.02"
+],
+"walks": [
+"walk (120.3, 86.9) to (120.3, 54.4): x = 120.28, 1.3 m wide, 47 readings, rms 0.12 m, light strip -0.02 m off it"
+]
+},
+{
+"from": [
+120.3,
+86.9
+],
+"to": [
+120.28,
+86.9
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"1.9 m from Gene Stratton Porter Hall",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.02"
+],
+"walks": [
+"walk (120.3, 86.9) to (120.3, 54.4): x = 120.28, 1.3 m wide, 47 readings, rms 0.12 m, light strip -0.02 m off it"
+]
+},
+{
+"from": [
+120.2,
+153.3
+],
+"to": [
+121.09,
+152.88
+],
+"by": 0.98,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.02",
+"concrete fit, photo strip -0.20"
+],
+"walks": [
+"walk (120.2, 153.3) to (120.3, 110.3): x = 121.09, 1.3 m wide, 67 readings, rms 0.10 m, light strip +0.02 m off it [piece 1 of 3]",
+"walk (134.4, 153.4) to (120.2, 153.3): y = 152.88, 1.7 m wide, 9 readings, rms 0.19 m, light strip -0.20 m off it [piece 4 of 4]"
+]
+},
+{
+"from": [
+120.3,
+110.3
+],
+"to": [
+121.08,
+110.31
+],
+"by": 0.78,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.02",
+"strip fit"
+],
+"walks": [
+"walk (120.2, 153.3) to (120.3, 110.3): x = 121.09, 1.3 m wide, 67 readings, rms 0.10 m, light strip +0.02 m off it [piece 1 of 3]",
+"walk (120.3, 110.3) to (120.4, 96.4): middle of the light strip in the photo, 1.6 m wide, 3 windows of 8 m, rms 0.01 m, light strip +0.02 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+120.4,
+96.4
+],
+"to": [
+121.26,
+96.41
+],
+"by": 0.86,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.86 m off the line to (120.1, 92.4) (12 deg)"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (120.3, 110.3) to (120.4, 96.4): middle of the light strip in the photo, 1.6 m wide, 3 windows of 8 m, rms 0.01 m, light strip +0.02 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+193.6,
+153.6
+],
+"to": [
+193.59,
+153.14
+],
+"by": 0.46,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.46 m",
+"strip too faint (71 against 56, 49): shadow"
+],
+"checks": [
+"concrete fit, photo strip +0.13",
+"strip too faint (71 against 56, 49): shadow"
+],
+"walks": [
+"walk (217.5, 153.8) to (193.6, 153.6): y = 153.39, 1.3 m wide, 16 readings, rms 0.07 m, light strip +0.13 m off it [piece 1 of 4]",
+"walk (193.6, 153.6) to (164.4, 153.5): middle of the light strip in the photo, 2.6 m wide, 4 windows of 8 m, rms 0.08 m, light strip -0.01 m off it [piece 2 of 4]"
+]
+},
+{
+"from": [
+217.5,
+153.8
+],
+"to": [
+218.11,
+153.39
+],
+"by": 0.74,
+"joint": false,
+"keep": false,
+"why_not": [
+"3 walks"
+],
+"checks": [
+"concrete fit, photo strip +0.13",
+"concrete fit, photo strip +0.11",
+"concrete fit, photo strip +0.00"
+],
+"walks": [
+"walk (217.5, 153.8) to (193.6, 153.6): y = 153.39, 1.3 m wide, 16 readings, rms 0.07 m, light strip +0.13 m off it [piece 1 of 4]",
+"walk (217.3, 242.6) to (217.5, 153.8): x = 217.97, 1.3 m wide, 119 readings, rms 0.12 m, light strip +0.11 m off it [piece 3 of 4]",
+"walk (217.5, 153.8) to (217.7, 53.4): x = 218.25, 1.3 m wide, 169 readings, rms 0.10 m, light strip +0.00 m off it [piece 4 of 4]"
+]
+},
+{
+"from": [
+164.4,
+153.5
+],
+"to": [
+164.39,
+152.84
+],
+"by": 0.66,
+"joint": true,
+"keep": false,
+"why_not": [
+"strip too faint (71 against 56, 49): shadow",
+"strip too faint (64 against 48, 46): shadow"
+],
+"checks": [
+"strip too faint (71 against 56, 49): shadow",
+"strip too faint (64 against 48, 46): shadow"
+],
+"walks": [
+"walk (193.6, 153.6) to (164.4, 153.5): middle of the light strip in the photo, 2.6 m wide, 4 windows of 8 m, rms 0.08 m, light strip -0.01 m off it [piece 2 of 4]",
+"walk (164.4, 153.5) to (134.4, 153.4): middle of the light strip in the photo, 2.5 m wide, 5 windows of 8 m, rms 0.08 m, light strip +0.07 m off it [piece 3 of 4]"
+]
+},
+{
+"from": [
+134.4,
+153.4
+],
+"to": [
+134.4,
+152.81
+],
+"by": 0.59,
+"joint": true,
+"keep": false,
+"why_not": [
+"strip too faint (64 against 48, 46): shadow"
+],
+"checks": [
+"strip too faint (64 against 48, 46): shadow",
+"concrete fit, photo strip -0.20"
+],
+"walks": [
+"walk (164.4, 153.5) to (134.4, 153.4): middle of the light strip in the photo, 2.5 m wide, 5 windows of 8 m, rms 0.08 m, light strip +0.07 m off it [piece 3 of 4]",
+"walk (134.4, 153.4) to (120.2, 153.3): y = 152.88, 1.7 m wide, 9 readings, rms 0.19 m, light strip -0.20 m off it [piece 4 of 4]"
+]
+},
+{
+"from": [
+82.5,
+110.5
+],
+"to": [
+82.6,
+110.62
+],
+"by": 0.15,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.15 m",
+"strip too faint (141 against 112, 119): shadow"
+],
+"checks": [
+"strip too faint (141 against 112, 119): shadow"
+],
+"walks": [
+"walk (68.8, 122.3) to (82.5, 110.5): middle of the light strip in the photo, 2.5 m wide, 3 windows of 8 m, rms 0.03 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+75.5,
+116.6
+],
+"to": [
+75.53,
+116.63
+],
+"by": 0.04,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.04 m",
+"strip too faint (141 against 112, 119): shadow"
+],
+"checks": [
+"strip too faint (141 against 112, 119): shadow"
+],
+"walks": [
+"walk (68.8, 122.3) to (82.5, 110.5): middle of the light strip in the photo, 2.5 m wide, 3 windows of 8 m, rms 0.03 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+68.8,
+122.3
+],
+"to": [
+68.82,
+122.33
+],
+"by": 0.04,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.04 m",
+"strip too faint (141 against 112, 119): shadow"
+],
+"checks": [
+"strip too faint (141 against 112, 119): shadow"
+],
+"walks": [
+"walk (68.8, 122.3) to (82.5, 110.5): middle of the light strip in the photo, 2.5 m wide, 3 windows of 8 m, rms 0.03 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+57.5,
+122.0
+],
+"to": [
+58.5,
+121.01
+],
+"by": 1.4,
+"joint": false,
+"keep": false,
+"why_not": [
+"strip too faint (132 against 83, 111): shadow"
+],
+"checks": [
+"concrete fit, photo strip -0.04",
+"strip too faint (132 against 83, 111): shadow"
+],
+"walks": [
+"walk (26.1, 135.9) to (57.5, 122.0): fitted middle, 1.7 m wide, 49 readings, rms 0.11 m, light strip -0.04 m off it",
+"walk (57.9, 152.0) to (57.4, 116.1): middle of the light strip in the photo, 3.3 m wide, 6 windows of 8 m, rms 0.09 m, light strip -0.02 m off it"
+]
+},
+{
+"from": [
+26.1,
+135.9
+],
+"to": [
+26.11,
+135.91
+],
+"by": 0.01,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.01 m"
+],
+"checks": [
+"concrete fit, photo strip -0.04"
+],
+"walks": [
+"walk (26.1, 135.9) to (57.5, 122.0): fitted middle, 1.7 m wide, 49 readings, rms 0.11 m, light strip -0.04 m off it"
+]
+},
+{
+"from": [
+19.96,
+135.7
+],
+"to": [
+19.77,
+135.71
+],
+"by": 0.19,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.19 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.03",
+"concrete fit, photo strip +0.07"
+],
+"walks": [
+"walk (-2.0, 136.6) to (20.0, 135.7): y = 135.71, 1.7 m wide, 20 readings, rms 0.15 m, light strip -0.03 m off it [piece 1 of 2]",
+"walk (20.0, 135.7) to (20.0, 83.5): x = 19.77, 2.7 m wide, 71 readings, rms 0.14 m, light strip +0.07 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+-2.0,
+136.6
+],
+"to": [
+-1.3,
+135.71
+],
+"by": 1.13,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 1.12 m off the line to (-3.5, 135.7) (33 deg)"
+],
+"checks": [
+"concrete fit, photo strip -0.03",
+"concrete fit, photo strip -0.11"
+],
+"walks": [
+"walk (-2.0, 136.6) to (20.0, 135.7): y = 135.71, 1.7 m wide, 20 readings, rms 0.15 m, light strip -0.03 m off it [piece 1 of 2]",
+"walk (-2.0, 136.6) to (-2.3, 81.6): x = -1.30, 1.3 m wide, 70 readings, rms 0.12 m, light strip -0.11 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+19.96,
+83.53
+],
+"to": [
+19.69,
+83.39
+],
+"by": 0.31,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.31 m",
+"already moved",
+"4 walks"
+],
+"checks": [
+"concrete fit, photo strip +0.03",
+"concrete fit, photo strip -0.08",
+"concrete fit, photo strip +0.07",
+"concrete fit, photo strip +0.07"
+],
+"walks": [
+"walk (41.9, 87.3) to (20.0, 83.5): fitted middle, 2.3 m wide, 22 readings, rms 0.10 m, light strip +0.03 m off it [piece 1 of 3]",
+"walk (20.0, 83.5) to (-2.3, 81.6): fitted middle, 3.0 m wide, 21 readings, rms 0.12 m, light strip -0.08 m off it [piece 2 of 3]",
+"walk (20.0, 135.7) to (20.0, 83.5): x = 19.77, 2.7 m wide, 71 readings, rms 0.14 m, light strip +0.07 m off it [piece 2 of 3]",
+"walk (20.0, 83.5) to (20.0, 67.6): x = 19.60, 3.0 m wide, 16 readings, rms 0.12 m, light strip +0.07 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+41.9,
+87.3
+],
+"to": [
+41.98,
+86.77
+],
+"by": 0.54,
+"joint": false,
+"keep": false,
+"why_not": [
+"-0.1 m from Gene Stratton Porter Hall"
+],
+"checks": [
+"concrete fit, photo strip +0.03"
+],
+"walks": [
+"walk (41.9, 87.3) to (20.0, 83.5): fitted middle, 2.3 m wide, 22 readings, rms 0.10 m, light strip +0.03 m off it [piece 1 of 3]"
+]
+},
+{
+"from": [
+-2.3,
+81.6
+],
+"to": [
+-1.29,
+80.65
+],
+"by": 1.39,
+"joint": false,
+"keep": false,
+"why_not": [
+"4 walks"
+],
+"checks": [
+"concrete fit, photo strip -0.08",
+"strip fit",
+"concrete fit, photo strip -0.11",
+"concrete fit, photo strip -0.07"
+],
+"walks": [
+"walk (20.0, 83.5) to (-2.3, 81.6): fitted middle, 3.0 m wide, 21 readings, rms 0.12 m, light strip -0.08 m off it [piece 2 of 3]",
+"walk (-21.7, 82.0) to (-2.3, 81.6): middle of the light strip in the photo, 2.6 m wide, 5 windows of 8 m, rms 0.04 m, light strip +0.03 m off it [piece 3 of 3]",
+"walk (-2.0, 136.6) to (-2.3, 81.6): x = -1.30, 1.3 m wide, 70 readings, rms 0.12 m, light strip -0.11 m off it [piece 2 of 3]",
+"walk (-2.3, 81.6) to (-2.2, 66.1): x = -1.29, 1.3 m wide, 13 readings, rms 0.11 m, light strip -0.07 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+-2.2,
+66.1
+],
+"to": [
+-1.29,
+66.1
+],
+"by": 0.91,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.07"
+],
+"walks": [
+"walk (-2.3, 81.6) to (-2.2, 66.1): x = -1.29, 1.3 m wide, 13 readings, rms 0.11 m, light strip -0.07 m off it [piece 3 of 3]"
+]
+},
+{
+"from": [
+57.9,
+152.0
+],
+"to": [
+59.26,
+151.97
+],
+"by": 1.36,
+"joint": false,
+"keep": false,
+"why_not": [
+"strip too faint (132 against 83, 111): shadow"
+],
+"checks": [
+"strip too faint (132 against 83, 111): shadow"
+],
+"walks": [
+"walk (57.9, 152.0) to (57.4, 116.1): middle of the light strip in the photo, 3.3 m wide, 6 windows of 8 m, rms 0.09 m, light strip -0.02 m off it"
+]
+},
+{
+"from": [
+57.4,
+116.1
+],
+"to": [
+58.38,
+116.08
+],
+"by": 0.98,
+"joint": false,
+"keep": false,
+"why_not": [
+"-0.0 m from Gene Stratton Porter Hall",
+"strip too faint (132 against 83, 111): shadow"
+],
+"checks": [
+"strip too faint (132 against 83, 111): shadow"
+],
+"walks": [
+"walk (57.9, 152.0) to (57.4, 116.1): middle of the light strip in the photo, 3.3 m wide, 6 windows of 8 m, rms 0.09 m, light strip -0.02 m off it"
+]
+},
+{
+"from": [
+-42.1,
+321.96
+],
+"to": [
+-42.21,
+321.82
+],
+"by": 0.18,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.18 m",
+"already moved",
+"3 walks"
+],
+"checks": [
+"concrete fit, photo strip -0.08",
+"concrete fit, photo strip +0.04",
+"concrete fit, photo strip -0.14"
+],
+"walks": [
+"walk (-42.1, 363.0) to (-42.1, 322.0): x = -42.29, 2.7 m wide, 67 readings, rms 0.15 m, light strip -0.08 m off it [piece 1 of 9]",
+"walk (-42.1, 322.0) to (-42.1, 310.8): x = -42.12, 2.7 m wide, 19 readings, rms 0.00 m, light strip +0.04 m off it [piece 2 of 9]",
+"walk (-42.1, 322.0) to (-82.0, 322.0): y = 321.82, 2.3 m wide, 51 readings, rms 0.10 m, light strip -0.14 m off it"
+]
+},
+{
+"from": [
+-42.1,
+363.0
+],
+"to": [
+-42.29,
+363.0
+],
+"by": 0.19,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.19 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.08"
+],
+"walks": [
+"walk (-42.1, 363.0) to (-42.1, 322.0): x = -42.29, 2.7 m wide, 67 readings, rms 0.15 m, light strip -0.08 m off it [piece 1 of 9]"
+]
+},
+{
+"from": [
+-42.1,
+310.81
+],
+"to": [
+-42.12,
+310.44
+],
+"by": 0.37,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.37 m",
+"already moved",
+"3 walks"
+],
+"checks": [
+"concrete fit, photo strip +0.04",
+"concrete fit, photo strip -0.06",
+"concrete fit, photo strip -0.07"
+],
+"walks": [
+"walk (-42.1, 322.0) to (-42.1, 310.8): x = -42.12, 2.7 m wide, 19 readings, rms 0.00 m, light strip +0.04 m off it [piece 2 of 9]",
+"walk (-42.1, 310.8) to (-42.1, 277.5): x = -42.12, 2.7 m wide, 30 readings, rms 0.07 m, light strip -0.06 m off it [piece 3 of 9]",
+"walk (-42.1, 310.8) to (-56.4, 296.4): fitted middle, 2.7 m wide, 20 readings, rms 0.09 m, light strip -0.07 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+-42.1,
+277.5
+],
+"to": [
+-42.12,
+276.85
+],
+"by": 0.65,
+"joint": false,
+"keep": false,
+"why_not": [
+"already moved",
+"3 walks"
+],
+"checks": [
+"concrete fit, photo strip -0.06",
+"concrete fit, photo strip -0.02",
+"strip fit"
+],
+"walks": [
+"walk (-42.1, 310.8) to (-42.1, 277.5): x = -42.12, 2.7 m wide, 30 readings, rms 0.07 m, light strip -0.06 m off it [piece 3 of 9]",
+"walk (-42.1, 277.5) to (-42.1, 248.3): x = -42.12, 2.7 m wide, 37 readings, rms 0.09 m, light strip -0.02 m off it [piece 4 of 9]",
+"walk (-42.1, 277.5) to (-57.2, 263.1): middle of the light strip in the photo, 2.6 m wide, 4 windows of 8 m, rms 0.06 m, light strip -0.01 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+-42.1,
+280.4
+],
+"to": [
+-42.12,
+280.4
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.06"
+],
+"walks": [
+"walk (-42.1, 310.8) to (-42.1, 277.5): x = -42.12, 2.7 m wide, 30 readings, rms 0.07 m, light strip -0.06 m off it [piece 3 of 9]"
+]
+},
+{
+"from": [
+-42.1,
+282.21
+],
+"to": [
+-42.12,
+282.49
+],
+"by": 0.28,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.28 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.06",
+"concrete fit, photo strip +0.05"
+],
+"walks": [
+"walk (-42.1, 310.8) to (-42.1, 277.5): x = -42.12, 2.7 m wide, 30 readings, rms 0.07 m, light strip -0.06 m off it [piece 3 of 9]",
+"walk (-56.4, 296.4) to (-40.5, 280.7): fitted middle, 2.7 m wide, 18 readings, rms 0.17 m, light strip +0.05 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+-42.1,
+248.33
+],
+"to": [
+-42.13,
+248.32
+],
+"by": 0.03,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.03 m",
+"already moved",
+"3 walks"
+],
+"checks": [
+"concrete fit, photo strip -0.02",
+"strip fit",
+"concrete fit, photo strip -0.08"
+],
+"walks": [
+"walk (-42.1, 277.5) to (-42.1, 248.3): x = -42.12, 2.7 m wide, 37 readings, rms 0.09 m, light strip -0.02 m off it [piece 4 of 9]",
+"walk (-42.1, 248.3) to (-42.1, 231.9): middle of the light strip in the photo, 2.4 m wide, 4 windows of 8 m, rms 0.02 m, light strip +0.01 m off it [piece 5 of 9]",
+"walk (-57.2, 263.1) to (-42.1, 248.3): fitted middle, 2.0 m wide, 16 readings, rms 0.12 m, light strip -0.08 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-42.1,
+231.9
+],
+"to": [
+-42.2,
+231.9
+],
+"by": 0.1,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.10 m",
+"already moved"
+],
+"checks": [
+"strip fit",
+"concrete fit, photo strip -0.11"
+],
+"walks": [
+"walk (-42.1, 248.3) to (-42.1, 231.9): middle of the light strip in the photo, 2.4 m wide, 4 windows of 8 m, rms 0.02 m, light strip +0.01 m off it [piece 5 of 9]",
+"walk (-42.1, 231.9) to (-42.1, 186.4): x = -42.12, 2.7 m wide, 55 readings, rms 0.11 m, light strip -0.11 m off it [piece 6 of 9]"
+]
+},
+{
+"from": [
+-42.1,
+243.2
+],
+"to": [
+-42.18,
+243.2
+],
+"by": 0.08,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.08 m",
+"already moved"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-42.1, 248.3) to (-42.1, 231.9): middle of the light strip in the photo, 2.4 m wide, 4 windows of 8 m, rms 0.02 m, light strip +0.01 m off it [piece 5 of 9]"
+]
+},
+{
+"from": [
+-42.1,
+186.4
+],
+"to": [
+-42.12,
+186.4
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.11"
+],
+"walks": [
+"walk (-42.1, 231.9) to (-42.1, 186.4): x = -42.12, 2.7 m wide, 55 readings, rms 0.11 m, light strip -0.11 m off it [piece 6 of 9]"
+]
+},
+{
+"from": [
+-81.97,
+321.96
+],
+"to": [
+-81.86,
+321.82
+],
+"by": 0.18,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.18 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.14",
+"concrete fit, photo strip +0.03"
+],
+"walks": [
+"walk (-42.1, 322.0) to (-82.0, 322.0): y = 321.82, 2.3 m wide, 51 readings, rms 0.10 m, light strip -0.14 m off it",
+"walk (-82.0, 322.0) to (-56.4, 296.4): fitted middle, 2.3 m wide, 34 readings, rms 0.17 m, light strip +0.03 m off it [piece 1 of 3]"
+]
+},
+{
+"from": [
+-56.35,
+296.42
+],
+"to": [
+-56.46,
+296.39
+],
+"by": 0.12,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.12 m",
+"already moved",
+"4 walks"
+],
+"checks": [
+"concrete fit, photo strip +0.03",
+"concrete fit, photo strip +0.05",
+"concrete fit, photo strip -0.07",
+"concrete fit, photo strip +0.07"
+],
+"walks": [
+"walk (-82.0, 322.0) to (-56.4, 296.4): fitted middle, 2.3 m wide, 34 readings, rms 0.17 m, light strip +0.03 m off it [piece 1 of 3]",
+"walk (-56.4, 296.4) to (-40.5, 280.7): fitted middle, 2.7 m wide, 18 readings, rms 0.17 m, light strip +0.05 m off it [piece 2 of 3]",
+"walk (-42.1, 310.8) to (-56.4, 296.4): fitted middle, 2.7 m wide, 20 readings, rms 0.09 m, light strip -0.07 m off it [piece 1 of 2]",
+"walk (-56.4, 296.4) to (-72.8, 279.9): fitted middle, 2.3 m wide, 22 readings, rms 0.13 m, light strip +0.07 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-40.55,
+280.66
+],
+"to": [
+-40.39,
+280.83
+],
+"by": 0.23,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.23 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.05"
+],
+"walks": [
+"walk (-56.4, 296.4) to (-40.5, 280.7): fitted middle, 2.7 m wide, 18 readings, rms 0.17 m, light strip +0.05 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+-72.75,
+279.86
+],
+"to": [
+-72.77,
+279.88
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.07"
+],
+"walks": [
+"walk (-56.4, 296.4) to (-72.8, 279.9): fitted middle, 2.3 m wide, 22 readings, rms 0.13 m, light strip +0.07 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-74.8,
+280.8
+],
+"to": [
+-74.63,
+280.97
+],
+"by": 0.24,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.24 m"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-74.8, 280.8) to (-57.2, 263.1): middle of the light strip in the photo, 2.4 m wide, 4 windows of 8 m, rms 0.02 m, light strip +0.04 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+-57.2,
+263.1
+],
+"to": [
+-56.48,
+262.64
+],
+"by": 0.86,
+"joint": false,
+"keep": false,
+"why_not": [
+"3 walks"
+],
+"checks": [
+"strip fit",
+"concrete fit, photo strip -0.08",
+"strip fit"
+],
+"walks": [
+"walk (-74.8, 280.8) to (-57.2, 263.1): middle of the light strip in the photo, 2.4 m wide, 4 windows of 8 m, rms 0.02 m, light strip +0.04 m off it [piece 1 of 2]",
+"walk (-57.2, 263.1) to (-42.1, 248.3): fitted middle, 2.0 m wide, 16 readings, rms 0.12 m, light strip -0.08 m off it [piece 2 of 2]",
+"walk (-42.1, 277.5) to (-57.2, 263.1): middle of the light strip in the photo, 2.6 m wide, 4 windows of 8 m, rms 0.06 m, light strip -0.01 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+-65.3,
+177.0
+],
+"to": [
+-65.3,
+177.02
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.05"
+],
+"walks": [
+"walk (-42.1, 177.0) to (-65.3, 177.0): y = 177.02, 2.7 m wide, 30 readings, rms 0.05 m, light strip -0.05 m off it"
+]
+},
+{
+"from": [
+-59.4,
+177.0
+],
+"to": [
+-59.4,
+177.02
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.05"
+],
+"walks": [
+"walk (-42.1, 177.0) to (-65.3, 177.0): y = 177.02, 2.7 m wide, 30 readings, rms 0.05 m, light strip -0.05 m off it"
+]
+},
+{
+"from": [
+-42.1,
+177.0
+],
+"to": [
+-42.1,
+177.02
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.05"
+],
+"walks": [
+"walk (-42.1, 177.0) to (-65.3, 177.0): y = 177.02, 2.7 m wide, 30 readings, rms 0.05 m, light strip -0.05 m off it"
+]
+},
+{
+"from": [
+-155.0,
+66.7
+],
+"to": [
+-154.22,
+66.02
+],
+"by": 1.03,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 1.02 m off the line to (-156.9, 65.2) (23 deg)"
+],
+"checks": [
+"concrete fit, photo strip -0.07"
+],
+"walks": [
+"walk (-136.6, 88.2) to (-155.0, 66.7): fitted middle, 1.3 m wide, 37 readings, rms 0.14 m, light strip -0.07 m off it"
+]
+},
+{
+"from": [
+-136.6,
+88.2
+],
+"to": [
+-135.61,
+87.34
+],
+"by": 1.31,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 1.29 m off the line to (-135.3, 90.4) (27 deg)"
+],
+"checks": [
+"concrete fit, photo strip -0.07"
+],
+"walks": [
+"walk (-136.6, 88.2) to (-155.0, 66.7): fitted middle, 1.3 m wide, 37 readings, rms 0.14 m, light strip -0.07 m off it"
+]
+},
+{
+"from": [
+-137.3,
+101.9
+],
+"to": [
+-136.94,
+102.21
+],
+"by": 0.47,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.47 m"
+],
+"checks": [
+"concrete fit, photo strip -0.05"
+],
+"walks": [
+"walk (-163.0, 131.2) to (-137.3, 101.9): fitted middle, 1.7 m wide, 44 readings, rms 0.18 m, light strip -0.05 m off it"
+]
+},
+{
+"from": [
+-163.0,
+131.2
+],
+"to": [
+-162.22,
+131.03
+],
+"by": 0.8,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 1.00",
+"width 1.00",
+"3 walks"
+],
+"checks": [
+"concrete fit, photo strip -0.05",
+"width 1.00",
+"width 1.00"
+],
+"walks": [
+"walk (-163.0, 131.2) to (-137.3, 101.9): fitted middle, 1.7 m wide, 44 readings, rms 0.18 m, light strip -0.05 m off it",
+"walk (-163.1, 142.9) to (-163.0, 131.2): x = -162.22, 1.0 m wide, 9 readings, rms 0.07 m, light strip +0.02 m off it [piece 9 of 26]",
+"walk (-163.0, 131.2) to (-163.1, 64.2): x = -162.22, 1.0 m wide, 78 readings, rms 0.11 m, light strip +0.07 m off it [piece 10 of 26]"
+]
+},
+{
+"from": [
+-118.1,
+174.8
+],
+"to": [
+-117.47,
+174.8
+],
+"by": 0.63,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 3.93"
+],
+"checks": [
+"width 3.93"
+],
+"walks": [
+"walk (-118.1, 174.8) to (-118.5, 132.6): middle of the light strip in the photo, 3.9 m wide, 6 windows of 8 m, rms 0.06 m, light strip +0.09 m off it"
+]
+},
+{
+"from": [
+-118.5,
+132.6
+],
+"to": [
+-117.54,
+132.6
+],
+"by": 0.96,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 3.93"
+],
+"checks": [
+"width 3.93"
+],
+"walks": [
+"walk (-118.1, 174.8) to (-118.5, 132.6): middle of the light strip in the photo, 3.9 m wide, 6 windows of 8 m, rms 0.06 m, light strip +0.09 m off it"
+]
+},
+{
+"from": [
+-163.4,
+178.7
+],
+"to": [
+-162.15,
+177.76
+],
+"by": 1.57,
+"joint": false,
+"keep": false,
+"why_not": [
+"strip too faint (177 against 154, 116): shadow",
+"3 walks"
+],
+"checks": [
+"strip too faint (177 against 154, 116): shadow",
+"concrete fit, photo strip -0.12",
+"concrete fit, photo strip -0.01"
+],
+"walks": [
+"walk (-163.4, 178.7) to (-127.8, 178.2): middle of the light strip in the photo, 2.2 m wide, 8 windows of 8 m, rms 0.06 m, light strip -0.02 m off it",
+"walk (-163.5, 240.9) to (-163.4, 178.7): x = -162.11, 1.3 m wide, 58 readings, rms 0.13 m, light strip -0.12 m off it [piece 7 of 26]",
+"walk (-163.4, 178.7) to (-163.1, 142.9): x = -162.18, 1.3 m wide, 53 readings, rms 0.07 m, light strip -0.01 m off it [piece 8 of 26]"
+]
+},
+{
+"from": [
+-127.8,
+178.2
+],
+"to": [
+-127.81,
+177.48
+],
+"by": 0.72,
+"joint": false,
+"keep": false,
+"why_not": [
+"strip too faint (177 against 154, 116): shadow"
+],
+"checks": [
+"strip too faint (177 against 154, 116): shadow"
+],
+"walks": [
+"walk (-163.4, 178.7) to (-127.8, 178.2): middle of the light strip in the photo, 2.2 m wide, 8 windows of 8 m, rms 0.06 m, light strip -0.02 m off it"
+]
+},
+{
+"from": [
+-127.0,
+193.6
+],
+"to": [
+-125.79,
+193.6
+],
+"by": 1.21,
+"joint": false,
+"keep": false,
+"why_not": [
+"0.0 m from Donald S. Powers Computer Education Building"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-127.0, 193.6) to (-127.0, 182.1): middle of the light strip in the photo, 2.4 m wide, 3 windows of 8 m, rms 0.00 m, light strip -0.01 m off it"
+]
+},
+{
+"from": [
+-127.0,
+182.1
+],
+"to": [
+-125.79,
+182.1
+],
+"by": 1.21,
+"joint": false,
+"keep": false,
+"why_not": [
+"0.8 m from Donald S. Powers Computer Education Building"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-127.0, 193.6) to (-127.0, 182.1): middle of the light strip in the photo, 2.4 m wide, 3 windows of 8 m, rms 0.00 m, light strip -0.01 m off it"
+]
+},
+{
+"from": [
+-109.1,
+177.8
+],
+"to": [
+-109.1,
+177.23
+],
+"by": 0.57,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.40 m off the line to (-112.1, 174.8) (5 deg)"
+],
+"checks": [
+"concrete fit, photo strip -0.04"
+],
+"walks": [
+"walk (-109.1, 177.8) to (-87.5, 177.3): y = 177.23, 2.8 m wide, 32 readings, rms 0.10 m, light strip -0.04 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+-87.45,
+177.31
+],
+"to": [
+-87.56,
+177.16
+],
+"by": 0.19,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.19 m",
+"already moved",
+"3 walks"
+],
+"checks": [
+"concrete fit, photo strip -0.04",
+"concrete fit, photo strip +0.14",
+"concrete fit, photo strip -0.10"
+],
+"walks": [
+"walk (-109.1, 177.8) to (-87.5, 177.3): y = 177.23, 2.8 m wide, 32 readings, rms 0.10 m, light strip -0.04 m off it [piece 1 of 2]",
+"walk (-79.4, 177.6) to (-87.5, 177.3): y = 177.08, 2.3 m wide, 12 readings, rms 0.15 m, light strip +0.14 m off it [piece 2 of 2]",
+"walk (-87.5, 188.0) to (-87.5, 177.3): x = -87.56, 1.7 m wide, 14 readings, rms 0.16 m, light strip -0.10 m off it"
+]
+},
+{
+"from": [
+-79.4,
+177.6
+],
+"to": [
+-79.4,
+177.08
+],
+"by": 0.52,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.35 m off the line to (-76.8, 180.5) (5 deg)"
+],
+"checks": [
+"concrete fit, photo strip +0.14"
+],
+"walks": [
+"walk (-79.4, 177.6) to (-87.5, 177.3): y = 177.08, 2.3 m wide, 12 readings, rms 0.15 m, light strip +0.14 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-87.45,
+188.0
+],
+"to": [
+-87.56,
+188.0
+],
+"by": 0.11,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.11 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.10"
+],
+"walks": [
+"walk (-87.5, 188.0) to (-87.5, 177.3): x = -87.56, 1.7 m wide, 14 readings, rms 0.16 m, light strip -0.10 m off it"
+]
+},
+{
+"from": [
+-118.5,
+322.2
+],
+"to": [
+-118.49,
+321.38
+],
+"by": 0.82,
+"joint": false,
+"keep": false,
+"why_not": [
+"-1.7 m from Classroom Office Building"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-112.1, 322.2) to (-140.6, 322.0): middle of the light strip in the photo, 2.7 m wide, 4 windows of 8 m, rms 0.01 m, light strip -0.01 m off it"
+]
+},
+{
+"from": [
+-140.6,
+322.0
+],
+"to": [
+-140.59,
+321.16
+],
+"by": 0.84,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.73 m off the line to (-144.7, 319.6) (9 deg)"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-112.1, 322.2) to (-140.6, 322.0): middle of the light strip in the photo, 2.7 m wide, 4 windows of 8 m, rms 0.01 m, light strip -0.01 m off it"
+]
+},
+{
+"from": [
+-112.1,
+322.2
+],
+"to": [
+-112.09,
+321.44
+],
+"by": 0.76,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-112.1, 322.2) to (-140.6, 322.0): middle of the light strip in the photo, 2.7 m wide, 4 windows of 8 m, rms 0.01 m, light strip -0.01 m off it"
+]
+},
+{
+"from": [
+-147.6,
+318.5
+],
+"to": [
+-147.61,
+317.48
+],
+"by": 1.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 3.58"
+],
+"checks": [
+"width 3.58"
+],
+"walks": [
+"walk (-147.6, 318.5) to (-163.4, 318.2): middle of the light strip in the photo, 3.6 m wide, 3 windows of 8 m, rms 0.04 m, light strip +0.06 m off it"
+]
+},
+{
+"from": [
+-150.7,
+318.2
+],
+"to": [
+-150.71,
+317.52
+],
+"by": 0.68,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 3.58"
+],
+"checks": [
+"width 3.58"
+],
+"walks": [
+"walk (-147.6, 318.5) to (-163.4, 318.2): middle of the light strip in the photo, 3.6 m wide, 3 windows of 8 m, rms 0.04 m, light strip +0.06 m off it"
+]
+},
+{
+"from": [
+-163.4,
+318.2
+],
+"to": [
+-162.22,
+317.65
+],
+"by": 1.3,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 3.58",
+"width 1.00",
+"3 walks"
+],
+"checks": [
+"width 3.58",
+"concrete fit, photo strip -0.07",
+"width 1.00"
+],
+"walks": [
+"walk (-147.6, 318.5) to (-163.4, 318.2): middle of the light strip in the photo, 3.6 m wide, 3 windows of 8 m, rms 0.04 m, light strip +0.06 m off it",
+"walk (-163.2, 343.1) to (-163.4, 318.2): x = -162.15, 1.7 m wide, 21 readings, rms 0.13 m, light strip -0.07 m off it [piece 4 of 26]",
+"walk (-163.4, 318.2) to (-163.5, 245.6): x = -162.29, 1.0 m wide, 57 readings, rms 0.08 m, light strip +0.03 m off it [piece 5 of 26]"
+]
+},
+{
+"from": [
+-89.3,
+341.4
+],
+"to": [
+-89.32,
+341.4
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.11"
+],
+"walks": [
+"walk (-89.3, 341.4) to (-89.3, 326.2): x = -89.32, 2.7 m wide, 10 readings, rms 0.05 m, light strip -0.11 m off it"
+]
+},
+{
+"from": [
+-89.3,
+326.2
+],
+"to": [
+-89.32,
+326.2
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.11"
+],
+"walks": [
+"walk (-89.3, 341.4) to (-89.3, 326.2): x = -89.32, 2.7 m wide, 10 readings, rms 0.05 m, light strip -0.11 m off it"
+]
+},
+{
+"from": [
+-163.2,
+343.1
+],
+"to": [
+-162.17,
+342.26
+],
+"by": 1.33,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.72",
+"3 walks"
+],
+"checks": [
+"width 4.72",
+"concrete fit, photo strip -0.09",
+"concrete fit, photo strip -0.07"
+],
+"walks": [
+"walk (-163.2, 343.1) to (-130.5, 342.9): middle of the light strip in the photo, 4.7 m wide, 6 windows of 8 m, rms 0.05 m, light strip -0.04 m off it",
+"walk (-163.3, 366.2) to (-163.2, 343.1): x = -162.18, 1.3 m wide, 18 readings, rms 0.10 m, light strip -0.09 m off it [piece 3 of 26]",
+"walk (-163.2, 343.1) to (-163.4, 318.2): x = -162.15, 1.7 m wide, 21 readings, rms 0.13 m, light strip -0.07 m off it [piece 4 of 26]"
+]
+},
+{
+"from": [
+-135.8,
+342.9
+],
+"to": [
+-135.8,
+342.2
+],
+"by": 0.7,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.72"
+],
+"checks": [
+"width 4.72"
+],
+"walks": [
+"walk (-163.2, 343.1) to (-130.5, 342.9): middle of the light strip in the photo, 4.7 m wide, 6 windows of 8 m, rms 0.05 m, light strip -0.04 m off it"
+]
+},
+{
+"from": [
+-130.5,
+342.9
+],
+"to": [
+-130.5,
+342.19
+],
+"by": 0.71,
+"joint": false,
+"keep": false,
+"why_not": [
+"0.0 m from Edward D. Anderson Building",
+"width 4.72"
+],
+"checks": [
+"width 4.72"
+],
+"walks": [
+"walk (-163.2, 343.1) to (-130.5, 342.9): middle of the light strip in the photo, 4.7 m wide, 6 windows of 8 m, rms 0.05 m, light strip -0.04 m off it"
+]
+},
+{
+"from": [
+-130.4,
+384.9
+],
+"to": [
+-130.4,
+384.09
+],
+"by": 0.81,
+"joint": false,
+"keep": false,
+"why_not": [
+"-0.0 m from Edward D. Anderson Building"
+],
+"checks": [
+"concrete fit, photo strip +0.01"
+],
+"walks": [
+"walk (-130.4, 384.9) to (-150.1, 384.9): y = 384.09, 2.7 m wide, 29 readings, rms 0.15 m, light strip +0.01 m off it"
+]
+},
+{
+"from": [
+-146.2,
+384.9
+],
+"to": [
+-146.2,
+384.09
+],
+"by": 0.81,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.01"
+],
+"walks": [
+"walk (-130.4, 384.9) to (-150.1, 384.9): y = 384.09, 2.7 m wide, 29 readings, rms 0.15 m, light strip +0.01 m off it"
+]
+},
+{
+"from": [
+-150.09,
+384.9
+],
+"to": [
+-149.45,
+384.09
+],
+"by": 1.03,
+"joint": false,
+"keep": false,
+"why_not": [
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.01",
+"concrete fit, photo strip -0.06"
+],
+"walks": [
+"walk (-130.4, 384.9) to (-150.1, 384.9): y = 384.09, 2.7 m wide, 29 readings, rms 0.15 m, light strip +0.01 m off it",
+"walk (-156.8, 389.4) to (-150.1, 384.9): fitted middle, 3.0 m wide, 13 readings, rms 0.11 m, light strip -0.06 m off it"
+]
+},
+{
+"from": [
+-153.4,
+387.0
+],
+"to": [
+-153.42,
+386.97
+],
+"by": 0.04,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.04 m"
+],
+"checks": [
+"concrete fit, photo strip -0.06"
+],
+"walks": [
+"walk (-156.8, 389.4) to (-150.1, 384.9): fitted middle, 3.0 m wide, 13 readings, rms 0.11 m, light strip -0.06 m off it"
+]
+},
+{
+"from": [
+-156.8,
+389.4
+],
+"to": [
+-156.79,
+389.41
+],
+"by": 0.01,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.01 m"
+],
+"checks": [
+"concrete fit, photo strip -0.06"
+],
+"walks": [
+"walk (-156.8, 389.4) to (-150.1, 384.9): fitted middle, 3.0 m wide, 13 readings, rms 0.11 m, light strip -0.06 m off it"
+]
+},
+{
+"from": [
+-163.2,
+401.2
+],
+"to": [
+-162.2,
+401.2
+],
+"by": 1.0,
+"joint": true,
+"keep": false,
+"why_not": [
+"slides 0.97 m off the line to (-161.5, 394.8) (8 deg)"
+],
+"checks": [
+"strip fit",
+"concrete fit, photo strip -0.14"
+],
+"walks": [
+"walk (-163.3, 434.6) to (-163.2, 401.2): middle of the light strip in the photo, 1.7 m wide, 8 windows of 8 m, rms 0.02 m, light strip -0.00 m off it [piece 1 of 26]",
+"walk (-163.2, 401.2) to (-163.3, 366.2): x = -162.13, 1.7 m wide, 29 readings, rms 0.10 m, light strip -0.14 m off it [piece 2 of 26]"
+]
+},
+{
+"from": [
+-163.3,
+434.6
+],
+"to": [
+-162.3,
+434.6
+],
+"by": 1.0,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-163.3, 434.6) to (-163.2, 401.2): middle of the light strip in the photo, 1.7 m wide, 8 windows of 8 m, rms 0.02 m, light strip -0.00 m off it [piece 1 of 26]"
+]
+},
+{
+"from": [
+-163.3,
+366.2
+],
+"to": [
+-162.15,
+366.2
+],
+"by": 1.15,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.14",
+"concrete fit, photo strip -0.09"
+],
+"walks": [
+"walk (-163.2, 401.2) to (-163.3, 366.2): x = -162.13, 1.7 m wide, 29 readings, rms 0.10 m, light strip -0.14 m off it [piece 2 of 26]",
+"walk (-163.3, 366.2) to (-163.2, 343.1): x = -162.18, 1.3 m wide, 18 readings, rms 0.10 m, light strip -0.09 m off it [piece 3 of 26]"
+]
+},
+{
+"from": [
+-163.4,
+321.6
+],
+"to": [
+-162.15,
+321.6
+],
+"by": 1.25,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.07"
+],
+"walks": [
+"walk (-163.2, 343.1) to (-163.4, 318.2): x = -162.15, 1.7 m wide, 21 readings, rms 0.13 m, light strip -0.07 m off it [piece 4 of 26]"
+]
+},
+{
+"from": [
+-163.5,
+245.6
+],
+"to": [
+-162.29,
+245.6
+],
+"by": 1.21,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 1.00"
+],
+"checks": [
+"width 1.00"
+],
+"walks": [
+"walk (-163.4, 318.2) to (-163.5, 245.6): x = -162.29, 1.0 m wide, 57 readings, rms 0.08 m, light strip +0.03 m off it [piece 5 of 26]"
+]
+},
+{
+"from": [
+-163.5,
+240.9
+],
+"to": [
+-162.11,
+240.9
+],
+"by": 1.39,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 1.39 m off the line to (-163.5, 245.6) (16 deg)"
+],
+"checks": [
+"concrete fit, photo strip -0.12"
+],
+"walks": [
+"walk (-163.5, 240.9) to (-163.4, 178.7): x = -162.11, 1.3 m wide, 58 readings, rms 0.13 m, light strip -0.12 m off it [piece 7 of 26]"
+]
+},
+{
+"from": [
+-163.1,
+142.9
+],
+"to": [
+-162.2,
+142.9
+],
+"by": 0.9,
+"joint": true,
+"keep": false,
+"why_not": [
+"width 1.00"
+],
+"checks": [
+"concrete fit, photo strip -0.01",
+"width 1.00"
+],
+"walks": [
+"walk (-163.4, 178.7) to (-163.1, 142.9): x = -162.18, 1.3 m wide, 53 readings, rms 0.07 m, light strip -0.01 m off it [piece 8 of 26]",
+"walk (-163.1, 142.9) to (-163.0, 131.2): x = -162.22, 1.0 m wide, 9 readings, rms 0.07 m, light strip +0.02 m off it [piece 9 of 26]"
+]
+},
+{
+"from": [
+-163.2,
+168.2
+],
+"to": [
+-162.18,
+168.2
+],
+"by": 1.02,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.01"
+],
+"walks": [
+"walk (-163.4, 178.7) to (-163.1, 142.9): x = -162.18, 1.3 m wide, 53 readings, rms 0.07 m, light strip -0.01 m off it [piece 8 of 26]"
+]
+},
+{
+"from": [
+-163.0,
+133.3
+],
+"to": [
+-162.22,
+133.3
+],
+"by": 0.78,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 1.00"
+],
+"checks": [
+"width 1.00"
+],
+"walks": [
+"walk (-163.1, 142.9) to (-163.0, 131.2): x = -162.22, 1.0 m wide, 9 readings, rms 0.07 m, light strip +0.02 m off it [piece 9 of 26]"
+]
+},
+{
+"from": [
+-163.1,
+64.2
+],
+"to": [
+-162.22,
+64.2
+],
+"by": 0.88,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 1.00"
+],
+"checks": [
+"width 1.00"
+],
+"walks": [
+"walk (-163.0, 131.2) to (-163.1, 64.2): x = -162.22, 1.0 m wide, 78 readings, rms 0.11 m, light strip +0.07 m off it [piece 10 of 26]"
+]
+},
+{
+"from": [
+-162.7,
+16.5
+],
+"to": [
+-162.09,
+16.51
+],
+"by": 0.61,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.03",
+"strip fit"
+],
+"walks": [
+"walk (-162.6, 37.4) to (-162.7, 16.5): x = -161.66, 2.3 m wide, 27 readings, rms 0.19 m, light strip -0.03 m off it [piece 13 of 26]",
+"walk (-162.7, 16.5) to (-160.2, -7.4): middle of the light strip in the photo, 1.7 m wide, 6 windows of 8 m, rms 0.12 m, light strip -0.06 m off it [piece 14 of 26]"
+]
+},
+{
+"from": [
+-162.6,
+37.4
+],
+"to": [
+-161.66,
+37.4
+],
+"by": 0.94,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.32 m off the line to (-159, 38.7) (5 deg)"
+],
+"checks": [
+"concrete fit, photo strip -0.03"
+],
+"walks": [
+"walk (-162.6, 37.4) to (-162.7, 16.5): x = -161.66, 2.3 m wide, 27 readings, rms 0.19 m, light strip -0.03 m off it [piece 13 of 26]"
+]
+},
+{
+"from": [
+-160.2,
+-7.4
+],
+"to": [
+-159.27,
+-7.25
+],
+"by": 0.95,
+"joint": true,
+"keep": false,
+"why_not": [
+"strip too faint (106 against 75, 78): shadow"
+],
+"checks": [
+"strip fit",
+"strip too faint (106 against 75, 78): shadow"
+],
+"walks": [
+"walk (-162.7, 16.5) to (-160.2, -7.4): middle of the light strip in the photo, 1.7 m wide, 6 windows of 8 m, rms 0.12 m, light strip -0.06 m off it [piece 14 of 26]",
+"walk (-160.2, -7.4) to (-153.8, -43.0): middle of the light strip in the photo, 1.5 m wide, 8 windows of 8 m, rms 0.09 m, light strip +0.02 m off it [piece 15 of 26]"
+]
+},
+{
+"from": [
+-162.3,
+9.8
+],
+"to": [
+-161.67,
+9.88
+],
+"by": 0.63,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-162.7, 16.5) to (-160.2, -7.4): middle of the light strip in the photo, 1.7 m wide, 6 windows of 8 m, rms 0.12 m, light strip -0.06 m off it [piece 14 of 26]"
+]
+},
+{
+"from": [
+-153.8,
+-43.0
+],
+"to": [
+-152.92,
+-42.89
+],
+"by": 0.89,
+"joint": true,
+"keep": false,
+"why_not": [
+"strip too faint (106 against 75, 78): shadow"
+],
+"checks": [
+"strip too faint (106 against 75, 78): shadow",
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (-160.2, -7.4) to (-153.8, -43.0): middle of the light strip in the photo, 1.5 m wide, 8 windows of 8 m, rms 0.09 m, light strip +0.02 m off it [piece 15 of 26]",
+"walk (-153.8, -43.0) to (-153.0, -56.5): fitted middle, 1.7 m wide, 22 readings, rms 0.09 m, light strip +0.04 m off it [piece 16 of 26]"
+]
+},
+{
+"from": [
+-155.2,
+-33.7
+],
+"to": [
+-154.45,
+-33.57
+],
+"by": 0.76,
+"joint": false,
+"keep": false,
+"why_not": [
+"strip too faint (106 against 75, 78): shadow"
+],
+"checks": [
+"strip too faint (106 against 75, 78): shadow"
+],
+"walks": [
+"walk (-160.2, -7.4) to (-153.8, -43.0): middle of the light strip in the photo, 1.5 m wide, 8 windows of 8 m, rms 0.09 m, light strip +0.02 m off it [piece 15 of 26]"
+]
+},
+{
+"from": [
+-153.0,
+-56.5
+],
+"to": [
+-151.96,
+-56.48
+],
+"by": 1.04,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.04",
+"concrete fit, photo strip -0.17"
+],
+"walks": [
+"walk (-153.8, -43.0) to (-153.0, -56.5): fitted middle, 1.7 m wide, 22 readings, rms 0.09 m, light strip +0.04 m off it [piece 16 of 26]",
+"walk (-153.0, -56.5) to (-152.7, -76.3): x = -151.72, 1.3 m wide, 27 readings, rms 0.18 m, light strip -0.17 m off it [piece 17 of 26]"
+]
+},
+{
+"from": [
+-152.7,
+-76.3
+],
+"to": [
+-151.74,
+-76.3
+],
+"by": 0.96,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.17",
+"strip fit"
+],
+"walks": [
+"walk (-153.0, -56.5) to (-152.7, -76.3): x = -151.72, 1.3 m wide, 27 readings, rms 0.18 m, light strip -0.17 m off it [piece 17 of 26]",
+"walk (-152.7, -76.3) to (-152.4, -125.8): middle of the light strip in the photo, 1.6 m wide, 9 windows of 8 m, rms 0.04 m, light strip +0.05 m off it [piece 18 of 26]"
+]
+},
+{
+"from": [
+-152.4,
+-125.8
+],
+"to": [
+-151.7,
+-125.8
+],
+"by": 0.7,
+"joint": true,
+"keep": false,
+"why_not": [
+"already moved"
+],
+"checks": [
+"strip fit",
+"concrete fit, photo strip +0.03"
+],
+"walks": [
+"walk (-152.7, -76.3) to (-152.4, -125.8): middle of the light strip in the photo, 1.6 m wide, 9 windows of 8 m, rms 0.04 m, light strip +0.05 m off it [piece 18 of 26]",
+"walk (-152.4, -125.8) to (-152.2, -184.7): x = -151.67, 1.3 m wide, 68 readings, rms 0.16 m, light strip +0.03 m off it [piece 19 of 26]"
+]
+},
+{
+"from": [
+-152.2,
+-184.7
+],
+"to": [
+-151.67,
+-184.7
+],
+"by": 0.53,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.03"
+],
+"walks": [
+"walk (-152.4, -125.8) to (-152.2, -184.7): x = -151.67, 1.3 m wide, 68 readings, rms 0.16 m, light strip +0.03 m off it [piece 19 of 26]"
+]
+},
+{
+"from": [
+-152.3,
+-241.5
+],
+"to": [
+-151.63,
+-241.5
+],
+"by": 0.67,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.02",
+"concrete fit, photo strip -0.05"
+],
+"walks": [
+"walk (-152.2, -184.7) to (-152.3, -241.5): x = -151.63, 1.3 m wide, 40 readings, rms 0.13 m, light strip -0.02 m off it [piece 20 of 26]",
+"walk (-152.3, -241.5) to (-152.7, -251.6): x = -151.62, 1.3 m wide, 15 readings, rms 0.13 m, light strip -0.05 m off it [piece 21 of 26]"
+]
+},
+{
+"from": [
+-152.7,
+-251.6
+],
+"to": [
+-151.59,
+-251.65
+],
+"by": 1.11,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.05",
+"concrete fit, photo strip -0.10"
+],
+"walks": [
+"walk (-152.3, -241.5) to (-152.7, -251.6): x = -151.62, 1.3 m wide, 15 readings, rms 0.13 m, light strip -0.05 m off it [piece 21 of 26]",
+"walk (-152.7, -251.6) to (-153.8, -263.3): fitted middle, 1.2 m wide, 16 readings, rms 0.12 m, light strip -0.10 m off it [piece 22 of 26]"
+]
+},
+{
+"from": [
+-153.8,
+-263.3
+],
+"to": [
+-152.75,
+-263.43
+],
+"by": 1.05,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.10",
+"concrete fit, photo strip +0.12"
+],
+"walks": [
+"walk (-152.7, -251.6) to (-153.8, -263.3): fitted middle, 1.2 m wide, 16 readings, rms 0.12 m, light strip -0.10 m off it [piece 22 of 26]",
+"walk (-153.8, -263.3) to (-155.7, -276.0): fitted middle, 1.5 m wide, 10 readings, rms 0.10 m, light strip +0.12 m off it [piece 23 of 26]"
+]
+},
+{
+"from": [
+-155.7,
+-276.0
+],
+"to": [
+-154.74,
+-276.16
+],
+"by": 0.97,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.12",
+"strip fit"
+],
+"walks": [
+"walk (-153.8, -263.3) to (-155.7, -276.0): fitted middle, 1.5 m wide, 10 readings, rms 0.10 m, light strip +0.12 m off it [piece 23 of 26]",
+"walk (-155.7, -276.0) to (-161.3, -308.2): middle of the light strip in the photo, 1.6 m wide, 8 windows of 8 m, rms 0.08 m, light strip -0.01 m off it [piece 24 of 26]"
+]
+},
+{
+"from": [
+-159.9,
+-298.5
+],
+"to": [
+-158.67,
+-298.71
+],
+"by": 1.25,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-155.7, -276.0) to (-161.3, -308.2): middle of the light strip in the photo, 1.6 m wide, 8 windows of 8 m, rms 0.08 m, light strip -0.01 m off it [piece 24 of 26]"
+]
+},
+{
+"from": [
+-161.3,
+-308.2
+],
+"to": [
+-160.24,
+-308.36
+],
+"by": 1.07,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit",
+"concrete fit, photo strip -0.08"
+],
+"walks": [
+"walk (-155.7, -276.0) to (-161.3, -308.2): middle of the light strip in the photo, 1.6 m wide, 8 windows of 8 m, rms 0.08 m, light strip -0.01 m off it [piece 24 of 26]",
+"walk (-161.3, -308.2) to (-162.3, -318.2): fitted middle, 1.3 m wide, 13 readings, rms 0.09 m, light strip -0.08 m off it [piece 25 of 26]"
+]
+},
+{
+"from": [
+-162.3,
+-318.2
+],
+"to": [
+-161.35,
+-318.26
+],
+"by": 0.96,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.08",
+"concrete fit, photo strip -0.01"
+],
+"walks": [
+"walk (-161.3, -308.2) to (-162.3, -318.2): fitted middle, 1.3 m wide, 13 readings, rms 0.09 m, light strip -0.08 m off it [piece 25 of 26]",
+"walk (-162.3, -318.2) to (-162.2, -344.8): x = -161.31, 1.3 m wide, 51 readings, rms 0.10 m, light strip -0.01 m off it [piece 26 of 26]"
+]
+},
+{
+"from": [
+-162.2,
+-344.8
+],
+"to": [
+-161.31,
+-345.97
+],
+"by": 1.47,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.01",
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (-162.3, -318.2) to (-162.2, -344.8): x = -161.31, 1.3 m wide, 51 readings, rms 0.10 m, light strip -0.01 m off it [piece 26 of 26]",
+"walk (-162.2, -344.8) to (-134.6, -344.9): y = -345.97, 2.0 m wide, 48 readings, rms 0.07 m, light strip +0.04 m off it [piece 7 of 7]"
+]
+},
+{
+"from": [
+-71.41,
+422.7
+],
+"to": [
+-71.27,
+422.7
+],
+"by": 0.14,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.14 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.11"
+],
+"walks": [
+"walk (-71.4, 434.6) to (-71.4, 422.7): x = -71.27, 2.3 m wide, 19 readings, rms 0.13 m, light strip -0.11 m off it"
+]
+},
+{
+"from": [
+-71.41,
+434.6
+],
+"to": [
+-71.27,
+433.62
+],
+"by": 0.99,
+"joint": false,
+"keep": false,
+"why_not": [
+"already moved",
+"3 walks"
+],
+"checks": [
+"concrete fit, photo strip -0.11",
+"concrete fit, photo strip +0.24",
+"concrete fit, photo strip +0.07"
+],
+"walks": [
+"walk (-71.4, 434.6) to (-71.4, 422.7): x = -71.27, 2.3 m wide, 19 readings, rms 0.13 m, light strip -0.11 m off it",
+"walk (-71.4, 434.6) to (-163.3, 434.6): y = 434.13, 2.7 m wide, 48 readings, rms 0.16 m, light strip +0.24 m off it [piece 1 of 3]",
+"walk (-71.4, 434.6) to (-34.9, 433.7): y = 433.11, 2.0 m wide, 39 readings, rms 0.14 m, light strip +0.07 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+-11.2,
+367.0
+],
+"to": [
+-10.39,
+367.0
+],
+"by": 0.81,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (-11.2, 415.0) to (-11.2, 367.0): x = -10.39, 1.3 m wide, 41 readings, rms 0.14 m, light strip +0.04 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+-11.2,
+415.0
+],
+"to": [
+-10.39,
+415.0
+],
+"by": 0.81,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (-11.2, 415.0) to (-11.2, 367.0): x = -10.39, 1.3 m wide, 41 readings, rms 0.14 m, light strip +0.04 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+-11.9,
+418.7
+],
+"to": [
+-11.28,
+418.7
+],
+"by": 0.62,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.11"
+],
+"walks": [
+"walk (-12.0, 433.6) to (-11.9, 418.7): x = -11.28, 1.3 m wide, 15 readings, rms 0.07 m, light strip +0.11 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-12.0,
+433.6
+],
+"to": [
+-11.28,
+433.6
+],
+"by": 0.72,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.11"
+],
+"walks": [
+"walk (-12.0, 433.6) to (-11.9, 418.7): x = -11.28, 1.3 m wide, 15 readings, rms 0.07 m, light strip +0.11 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+157.41,
+322.8
+],
+"to": [
+157.59,
+322.8
+],
+"by": 0.18,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.18 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.11"
+],
+"walks": [
+"walk (156.6, 338.3) to (157.4, 322.8): x = 157.59, 1.7 m wide, 18 readings, rms 0.13 m, light strip -0.11 m off it"
+]
+},
+{
+"from": [
+156.6,
+338.3
+],
+"to": [
+157.59,
+338.3
+],
+"by": 0.99,
+"joint": false,
+"keep": false,
+"why_not": [
+"0.0 m from University Services"
+],
+"checks": [
+"concrete fit, photo strip -0.11"
+],
+"walks": [
+"walk (156.6, 338.3) to (157.4, 322.8): x = 157.59, 1.7 m wide, 18 readings, rms 0.13 m, light strip -0.11 m off it"
+]
+},
+{
+"from": [
+87.6,
+242.5
+],
+"to": [
+87.62,
+242.55
+],
+"by": 0.05,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.05 m"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (87.6, 242.5) to (108.0, 235.7): middle of the light strip in the photo, 2.5 m wide, 5 windows of 8 m, rms 0.06 m, light strip +0.04 m off it [piece 2 of 5]"
+]
+},
+{
+"from": [
+108.0,
+235.7
+],
+"to": [
+107.88,
+235.32
+],
+"by": 0.4,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.40 m"
+],
+"checks": [
+"strip fit",
+"strip fit"
+],
+"walks": [
+"walk (87.6, 242.5) to (108.0, 235.7): middle of the light strip in the photo, 2.5 m wide, 5 windows of 8 m, rms 0.06 m, light strip +0.04 m off it [piece 2 of 5]",
+"walk (108.0, 235.7) to (126.4, 230.1): middle of the light strip in the photo, 2.1 m wide, 4 windows of 8 m, rms 0.01 m, light strip -0.01 m off it [piece 3 of 5]"
+]
+},
+{
+"from": [
+126.4,
+230.1
+],
+"to": [
+126.31,
+229.8
+],
+"by": 0.31,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.31 m"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (108.0, 235.7) to (126.4, 230.1): middle of the light strip in the photo, 2.1 m wide, 4 windows of 8 m, rms 0.01 m, light strip -0.01 m off it [piece 3 of 5]"
+]
+},
+{
+"from": [
+148.9,
+228.7
+],
+"to": [
+148.88,
+227.93
+],
+"by": 0.77,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.77 m off the line to (153.9, 228) (9 deg)"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (134.6, 228.8) to (148.9, 228.7): middle of the light strip in the photo, 1.9 m wide, 3 windows of 8 m, rms 0.03 m, light strip -0.06 m off it [piece 5 of 5]"
+]
+},
+{
+"from": [
+134.6,
+228.8
+],
+"to": [
+134.59,
+228.29
+],
+"by": 0.51,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (134.6, 228.8) to (148.9, 228.7): middle of the light strip in the photo, 1.9 m wide, 3 windows of 8 m, rms 0.03 m, light strip -0.06 m off it [piece 5 of 5]"
+]
+},
+{
+"from": [
+140.6,
+228.5
+],
+"to": [
+140.59,
+228.14
+],
+"by": 0.36,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.36 m"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (134.6, 228.8) to (148.9, 228.7): middle of the light strip in the photo, 1.9 m wide, 3 windows of 8 m, rms 0.03 m, light strip -0.06 m off it [piece 5 of 5]"
+]
+},
+{
+"from": [
+276.5,
+435.1
+],
+"to": [
+276.49,
+434.33
+],
+"by": 0.77,
+"joint": true,
+"keep": false,
+"why_not": [
+"strip too faint (162 against 109, 141): shadow"
+],
+"checks": [
+"strip fit",
+"strip too faint (162 against 109, 141): shadow"
+],
+"walks": [
+"walk (240.9, 435.6) to (276.5, 435.1): middle of the light strip in the photo, 1.8 m wide, 6 windows of 8 m, rms 0.06 m, light strip -0.06 m off it [piece 3 of 7]",
+"walk (276.5, 435.1) to (327.5, 434.0): middle of the light strip in the photo, 1.8 m wide, 9 windows of 8 m, rms 0.03 m, light strip -0.01 m off it [piece 4 of 7]"
+]
+},
+{
+"from": [
+240.9,
+435.6
+],
+"to": [
+240.89,
+434.73
+],
+"by": 0.87,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.87 m off the line to (235.3, 435.9) (9 deg)"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (240.9, 435.6) to (276.5, 435.1): middle of the light strip in the photo, 1.8 m wide, 6 windows of 8 m, rms 0.06 m, light strip -0.06 m off it [piece 3 of 7]"
+]
+},
+{
+"from": [
+327.5,
+434.0
+],
+"to": [
+327.5,
+433.58
+],
+"by": 0.42,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.42 m",
+"strip too faint (162 against 109, 141): shadow"
+],
+"checks": [
+"strip too faint (162 against 109, 141): shadow"
+],
+"walks": [
+"walk (276.5, 435.1) to (327.5, 434.0): middle of the light strip in the photo, 1.8 m wide, 9 windows of 8 m, rms 0.03 m, light strip -0.01 m off it [piece 4 of 7]"
+]
+},
+{
+"from": [
+317.73,
+395.8
+],
+"to": [
+317.71,
+395.8
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.03"
+],
+"walks": [
+"walk (317.7, 425.5) to (317.7, 395.8): x = 317.71, 2.0 m wide, 47 readings, rms 0.07 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+317.73,
+425.5
+],
+"to": [
+317.71,
+425.5
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.03"
+],
+"walks": [
+"walk (317.7, 425.5) to (317.7, 395.8): x = 317.71, 2.0 m wide, 47 readings, rms 0.07 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+317.73,
+420.8
+],
+"to": [
+317.71,
+420.8
+],
+"by": 0.02,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.02 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.03"
+],
+"walks": [
+"walk (317.7, 425.5) to (317.7, 395.8): x = 317.71, 2.0 m wide, 47 readings, rms 0.07 m, light strip -0.03 m off it"
+]
+},
+{
+"from": [
+-51.9,
+-342.0
+],
+"to": [
+-51.78,
+-344.0
+],
+"by": 2.0,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 2.00 m"
+],
+"checks": [
+"concrete fit, photo strip -0.04",
+"concrete fit, photo strip -0.05"
+],
+"walks": [
+"walk (-26.6, -341.1) to (-51.9, -342.0): fitted middle, 2.0 m wide, 47 readings, rms 0.12 m, light strip -0.04 m off it [piece 2 of 7]",
+"walk (-51.9, -342.0) to (-77.5, -344.3): fitted middle, 2.0 m wide, 40 readings, rms 0.11 m, light strip -0.05 m off it [piece 3 of 7]"
+]
+},
+{
+"from": [
+-31.1,
+-341.5
+],
+"to": [
+-31.03,
+-342.64
+],
+"by": 1.14,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.04"
+],
+"walks": [
+"walk (-26.6, -341.1) to (-51.9, -342.0): fitted middle, 2.0 m wide, 47 readings, rms 0.12 m, light strip -0.04 m off it [piece 2 of 7]"
+]
+},
+{
+"from": [
+-26.6,
+-341.1
+],
+"to": [
+-26.52,
+-342.35
+],
+"by": 1.25,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 1.25 m off the line to (-20.1, -340.8) (11 deg)"
+],
+"checks": [
+"concrete fit, photo strip -0.04"
+],
+"walks": [
+"walk (-26.6, -341.1) to (-51.9, -342.0): fitted middle, 2.0 m wide, 47 readings, rms 0.12 m, light strip -0.04 m off it [piece 2 of 7]"
+]
+},
+{
+"from": [
+-77.5,
+-344.3
+],
+"to": [
+-77.43,
+-345.48
+],
+"by": 1.19,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.05",
+"strip fit"
+],
+"walks": [
+"walk (-51.9, -342.0) to (-77.5, -344.3): fitted middle, 2.0 m wide, 40 readings, rms 0.11 m, light strip -0.05 m off it [piece 3 of 7]",
+"walk (-77.5, -344.3) to (-94.9, -345.5): middle of the light strip in the photo, 1.9 m wide, 4 windows of 8 m, rms 0.02 m, light strip -0.01 m off it [piece 4 of 7]"
+]
+},
+{
+"from": [
+-94.9,
+-345.5
+],
+"to": [
+-94.87,
+-346.44
+],
+"by": 0.94,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit",
+"strip fit"
+],
+"walks": [
+"walk (-77.5, -344.3) to (-94.9, -345.5): middle of the light strip in the photo, 1.9 m wide, 4 windows of 8 m, rms 0.02 m, light strip -0.01 m off it [piece 4 of 7]",
+"walk (-112.3, -344.9) to (-94.9, -345.5): middle of the light strip in the photo, 2.0 m wide, 4 windows of 8 m, rms 0.01 m, light strip -0.02 m off it [piece 5 of 7]"
+]
+},
+{
+"from": [
+-84.6,
+-344.8
+],
+"to": [
+-84.54,
+-345.84
+],
+"by": 1.04,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-77.5, -344.3) to (-94.9, -345.5): middle of the light strip in the photo, 1.9 m wide, 4 windows of 8 m, rms 0.02 m, light strip -0.01 m off it [piece 4 of 7]"
+]
+},
+{
+"from": [
+-112.3,
+-344.9
+],
+"to": [
+-112.31,
+-346.37
+],
+"by": 1.47,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit",
+"strip fit"
+],
+"walks": [
+"walk (-112.3, -344.9) to (-94.9, -345.5): middle of the light strip in the photo, 2.0 m wide, 4 windows of 8 m, rms 0.01 m, light strip -0.02 m off it [piece 5 of 7]",
+"walk (-112.3, -344.9) to (-134.6, -344.9): middle of the light strip in the photo, 1.9 m wide, 5 windows of 8 m, rms 0.01 m, light strip +0.01 m off it [piece 6 of 7]"
+]
+},
+{
+"from": [
+-101.4,
+-345.3
+],
+"to": [
+-101.4,
+-346.39
+],
+"by": 1.09,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-112.3, -344.9) to (-94.9, -345.5): middle of the light strip in the photo, 2.0 m wide, 4 windows of 8 m, rms 0.01 m, light strip -0.02 m off it [piece 5 of 7]"
+]
+},
+{
+"from": [
+-134.6,
+-344.9
+],
+"to": [
+-134.61,
+-346.05
+],
+"by": 1.15,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"strip fit",
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (-112.3, -344.9) to (-134.6, -344.9): middle of the light strip in the photo, 1.9 m wide, 5 windows of 8 m, rms 0.01 m, light strip +0.01 m off it [piece 6 of 7]",
+"walk (-162.2, -344.8) to (-134.6, -344.9): y = -345.97, 2.0 m wide, 48 readings, rms 0.07 m, light strip +0.04 m off it [piece 7 of 7]"
+]
+},
+{
+"from": [
+-151.7,
+-345.0
+],
+"to": [
+-151.7,
+-345.97
+],
+"by": 0.97,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.04"
+],
+"walks": [
+"walk (-162.2, -344.8) to (-134.6, -344.9): y = -345.97, 2.0 m wide, 48 readings, rms 0.07 m, light strip +0.04 m off it [piece 7 of 7]"
+]
+},
+{
+"from": [
+5.5,
+-386.2
+],
+"to": [
+5.15,
+-387.0
+],
+"by": 0.87,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.89"
+],
+"checks": [
+"width 4.89"
+],
+"walks": [
+"walk (5.5, -386.2) to (45.6, -403.9): middle of the light strip in the photo, 4.9 m wide, 8 windows of 8 m, rms 0.06 m, light strip -0.05 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+64.1,
+-412.5
+],
+"to": [
+64.85,
+-412.51
+],
+"by": 0.75,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.89"
+],
+"checks": [
+"width 4.89"
+],
+"walks": [
+"walk (64.1, -412.5) to (63.6, -487.7): middle of the light strip in the photo, 4.9 m wide, 18 windows of 8 m, rms 0.04 m, light strip +0.02 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+63.6,
+-487.7
+],
+"to": [
+64.31,
+-487.71
+],
+"by": 0.71,
+"joint": false,
+"keep": false,
+"why_not": [
+"width 4.89"
+],
+"checks": [
+"width 4.89"
+],
+"walks": [
+"walk (64.1, -412.5) to (63.6, -487.7): middle of the light strip in the photo, 4.9 m wide, 18 windows of 8 m, rms 0.04 m, light strip +0.02 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+61.3,
+-346.4
+],
+"to": [
+61.18,
+-347.41
+],
+"by": 1.02,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.12"
+],
+"walks": [
+"walk (44.4, -344.4) to (61.3, -346.4): fitted middle, 2.3 m wide, 28 readings, rms 0.15 m, light strip +0.12 m off it"
+]
+},
+{
+"from": [
+44.4,
+-344.4
+],
+"to": [
+41.23,
+-345.05
+],
+"by": 3.24,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 3.24 m",
+"two walks at 7 deg"
+],
+"checks": [
+"concrete fit, photo strip +0.12",
+"concrete fit, photo strip -0.17"
+],
+"walks": [
+"walk (44.4, -344.4) to (61.3, -346.4): fitted middle, 2.3 m wide, 28 readings, rms 0.15 m, light strip +0.12 m off it",
+"walk (44.4, -344.4) to (33.2, -344.8): y = -345.05, 3.0 m wide, 13 readings, rms 0.14 m, light strip -0.17 m off it [piece 1 of 2]"
+]
+},
+{
+"from": [
+33.2,
+-344.82
+],
+"to": [
+33.2,
+-344.76
+],
+"by": 0.06,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.06 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.17",
+"concrete fit, photo strip +0.20"
+],
+"walks": [
+"walk (44.4, -344.4) to (33.2, -344.8): y = -345.05, 3.0 m wide, 13 readings, rms 0.14 m, light strip -0.17 m off it [piece 1 of 2]",
+"walk (33.2, -344.8) to (-2.2, -344.8): y = -344.46, 3.3 m wide, 42 readings, rms 0.19 m, light strip +0.20 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+8.0,
+-344.82
+],
+"to": [
+8.0,
+-344.46
+],
+"by": 0.36,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.36 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.20"
+],
+"walks": [
+"walk (33.2, -344.8) to (-2.2, -344.8): y = -344.46, 3.3 m wide, 42 readings, rms 0.19 m, light strip +0.20 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-2.2,
+-344.82
+],
+"to": [
+-2.2,
+-344.46
+],
+"by": 0.36,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.36 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.20"
+],
+"walks": [
+"walk (33.2, -344.8) to (-2.2, -344.8): y = -344.46, 3.3 m wide, 42 readings, rms 0.19 m, light strip +0.20 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+16.1,
+-344.82
+],
+"to": [
+16.1,
+-344.46
+],
+"by": 0.36,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.36 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.20"
+],
+"walks": [
+"walk (33.2, -344.8) to (-2.2, -344.8): y = -344.46, 3.3 m wide, 42 readings, rms 0.19 m, light strip +0.20 m off it [piece 2 of 2]"
+]
+},
+{
+"from": [
+-34.9,
+433.7
+],
+"to": [
+-34.9,
+433.11
+],
+"by": 0.59,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.59 m off the line to (-29.1, 433.7) (6 deg)"
+],
+"checks": [
+"concrete fit, photo strip +0.07"
+],
+"walks": [
+"walk (-71.4, 434.6) to (-34.9, 433.7): y = 433.11, 2.0 m wide, 39 readings, rms 0.14 m, light strip +0.07 m off it [piece 2 of 3]"
+]
+},
+{
+"from": [
+9.9,
+-36.5
+],
+"to": [
+8.16,
+-35.74
+],
+"by": 1.9,
+"joint": false,
+"keep": false,
+"why_not": [
+"slides 0.76 m off the confirmed line to (49.4, -36.5) (1 deg)"
+],
+"checks": [
+"concrete fit, photo strip +0.02"
+],
+"walks": [
+"walk (9.9, -36.5) to (-9.6, -76.5): fitted middle, 2.3 m wide, 35 readings, rms 0.12 m, light strip +0.02 m off it"
+]
+},
+{
+"from": [
+-9.55,
+-76.54
+],
+"to": [
+-9.6,
+-76.52
+],
+"by": 0.05,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.05 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip +0.02"
+],
+"walks": [
+"walk (9.9, -36.5) to (-9.6, -76.5): fitted middle, 2.3 m wide, 35 readings, rms 0.12 m, light strip +0.02 m off it"
+]
+},
+{
+"from": [
+-24.0,
+-60.6
+],
+"to": [
+-23.6,
+-61.22
+],
+"by": 0.73,
+"joint": false,
+"keep": false,
+"why_not": [
+"strip too faint (91 against 57, 63): shadow"
+],
+"checks": [
+"strip too faint (91 against 57, 63): shadow",
+"strip fit"
+],
+"walks": [
+"walk (-24.0, -60.6) to (-17.5, -75.8): middle of the light strip in the photo, 2.9 m wide, 4 windows of 8 m, rms 0.05 m, light strip +0.00 m off it",
+"walk (-18.3, -49.5) to (-34.7, -80.8): middle of the light strip in the photo, 2.1 m wide, 4 windows of 8 m, rms 0.03 m, light strip +0.06 m off it"
+]
+},
+{
+"from": [
+-17.5,
+-75.8
+],
+"to": [
+-17.51,
+-75.8
+],
+"by": 0.01,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.01 m",
+"strip too faint (91 against 57, 63): shadow"
+],
+"checks": [
+"strip too faint (91 against 57, 63): shadow"
+],
+"walks": [
+"walk (-24.0, -60.6) to (-17.5, -75.8): middle of the light strip in the photo, 2.9 m wide, 4 windows of 8 m, rms 0.05 m, light strip +0.00 m off it"
+]
+},
+{
+"from": [
+-34.7,
+-80.8
+],
+"to": [
+-33.55,
+-81.37
+],
+"by": 1.29,
+"joint": false,
+"keep": false,
+"why_not": [
+"0.7 m from Nils K. Nelson Bioscience Innovation Building"
+],
+"checks": [
+"strip fit"
+],
+"walks": [
+"walk (-18.3, -49.5) to (-34.7, -80.8): middle of the light strip in the photo, 2.1 m wide, 4 windows of 8 m, rms 0.03 m, light strip +0.06 m off it"
+]
+},
+{
+"from": [
+51.3,
+-125.51
+],
+"to": [
+51.3,
+-125.57
+],
+"by": 0.06,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.06 m",
+"already moved"
+],
+"checks": [
+"concrete fit, photo strip -0.03"
+],
+"walks": [
+"walk (-8.8, -124.3) to (51.3, -125.5): y = -125.57, 3.0 m wide, 62 readings, rms 0.13 m, light strip -0.03 m off it [piece 1 of 3]"
+]
+},
+{
+"from": [
+-56.4,
+138.9
+],
+"to": [
+-56.28,
+139.0
+],
+"by": 0.15,
+"joint": false,
+"keep": false,
+"why_not": [
+"move 0.15 m"
+],
+"checks": [
+"concrete fit, photo strip +0.09"
+],
+"walks": [
+"walk (-73.3, 158.0) to (-56.4, 138.9): fitted middle, 3.0 m wide, 34 readings, rms 0.12 m, light strip +0.09 m off it"
+]
+},
+{
+"from": [
+217.2,
+323.3
+],
+"to": [
+217.7,
+323.3
+],
+"by": 0.5,
+"joint": true,
+"keep": false,
+"why_not": [
+"move 0.50 m"
+],
+"checks": [
+"concrete fit, photo strip +0.03",
+"concrete fit, photo strip -0.03"
+],
+"walks": [
+"walk (216.9, 435.4) to (217.2, 323.3): x = 217.52, 1.7 m wide, 174 readings, rms 0.12 m, light strip +0.03 m off it [piece 1 of 4]",
+"walk (217.2, 323.3) to (217.3, 242.6): x = 217.87, 1.3 m wide, 122 readings, rms 0.13 m, light strip -0.03 m off it [piece 2 of 4]"
+]
+},
+{
+"from": [
+216.9,
+435.4
+],
+"to": [
+217.52,
+435.4
+],
+"by": 0.62,
+"joint": false,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip +0.03"
+],
+"walks": [
+"walk (216.9, 435.4) to (217.2, 323.3): x = 217.52, 1.7 m wide, 174 readings, rms 0.12 m, light strip +0.03 m off it [piece 1 of 4]"
+]
+},
+{
+"from": [
+217.3,
+242.6
+],
+"to": [
+217.92,
+242.6
+],
+"by": 0.62,
+"joint": true,
+"keep": true,
+"why_not": [],
+"checks": [
+"concrete fit, photo strip -0.03",
+"concrete fit, photo strip +0.11"
+],
+"walks": [
+"walk (217.2, 323.3) to (217.3, 242.6): x = 217.87, 1.3 m wide, 122 readings, rms 0.13 m, light strip -0.03 m off it [piece 2 of 4]",
+"walk (217.3, 242.6) to (217.5, 153.8): x = 217.97, 1.3 m wide, 119 readings, rms 0.12 m, light strip +0.11 m off it [piece 3 of 4]"
+]
+}
+]
+}

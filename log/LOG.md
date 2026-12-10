@@ -1,5 +1,40 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 late (walk lines the 9-10 Dec rounds left out: south sidewalk, narrow walks, under trees, canopy) · Claude with Jih · claude/fix-unfitted-walk-lines-d95cae
+Did: a task from Jih's coordinating session: put on their concrete the walk lines the 10 Dec round left out
+(`docs/reports/2026-12-10-campus-walk-lines/`, "Not done").
+(1) `tools/campus_walk_fit.py` has three new options; without them nothing changes. `--split M` cuts a walk into
+straight pieces at its bends and about every M m, and a joint between two pieces goes to the mean of both lines.
+`--profile` reads the photo's own brightness across each fitted walk in 0.1 m steps, with no concrete picture,
+and finds the light strip's centre at half height. Where the concrete picture had no fit, the strip itself is
+fitted in 8 m windows: narrow walks, walks under trees, walks read together with a lawn strip. `--box` limits a
+run to an area.
+(2) 56 `move` entries in `worlds_src/pnw_hammond_extra.yaml`, each 0.5 to 2 m, with the same rules as before. Also:
+a strip fit must be 1 m wide or more and stand 25 above the ground beside it (a building's shadow gave false
+fits), and no move may slide a point off another walk's line. Where they are:
+- the south street sidewalk, 11 points moved 0.9 to 2.0 m south;
+- the walk under trees west of Calumet Hall's car park, 10 points;
+- the west street sidewalk, 6 points;
+- the narrow walk at x = -11, 4 points;
+- the east street sidewalk, 3 points;
+- the two Peregrine Path points under the canopy: the photo sees the roof there, so they were read from the walk
+  north and south of it;
+- 20 more points elsewhere.
+Of the 302 candidates, the rest were left; the report gives a reason for each. Graph and map regenerated.
+(3) Street View, Jul 2011 (`worlds_src/street_view/paths_2026-12-10b.yaml`, pwb-01 to pwb-04): all four agree
+that the strip is the walk. East of x = -27 the south sidewalk line crosses a drive entrance and stays where it is.
+Evidence: `docs/reports/2026-12-10-walk-lines-round-3/`, with a picture and brightness read independently of the
+fit. On the 26 stretches with both ends moved, the light strip's centre went from 1.0 m off the line to 0.04 m
+(median). The 50 cm export agrees with the 15 cm picture within 0.03 m (median of 27 stretches).
+Checks: `tests/campus_walk_lines_check.py` and the ground look check all pass. Lawn under lines 40.0 -> 34.0 m.
+The indoor links are the same 6 with the same 12 edges; Peregrine Path's is 1.6 m longer, from its canopy points.
+The route is byte for byte the same. `tools/unity_look/build_all.py` into a scratch folder: every layer check
+passes. The Unity project was not rebuilt; the Gazebo curb test and route drive were not run (D-018).
+Left: the 28 m still on lawn is under the "Calumet Hall site" grass patch, which is estimated from the
+illustrated map; whether that walk is still there since Calumet Hall was built is unknown. Also left: the
+junction at (-73.3, 158), a 2.0 to 2.1 m move; points within 2 m of buildings; moves under 0.5 m.
+Simulation only.
+
 ## 2026-12-10 late (the concrete streets at the widths they have) · Claude with Jih · claude/fix-concrete-street-widths-ec87fc
 Did: from the ground-survey session: "give the concrete streets the widths they really have". 171st, 172nd and
 Woodmar were drawn from OSM's line at one 9.5 m default (the median of the asphalt streets, one of them Ontario's
