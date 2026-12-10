@@ -1,6 +1,6 @@
 ---
 name: cad-to-sim
-description: Carry a change of params/cart.yaml or the CAD into the simulator. Since D-021 the simulator is Unity - the cart there is cart.json, written from params/cart.yaml by tools/unity_export.py and checked by build_all.py, the unity_bridge tests and the EditMode tests. The Gazebo model (SDF from tools/gen_model.py with the CAD meshes) is finalized at the tag gazebo-final and is history only. Use after any change to params, cad/src or tools/gen_model.py.
+description: Carry a change of params/cart.yaml or the CAD into the simulator. Since D-022 the simulator is Unity - the cart there is cart.json, written from params/cart.yaml by tools/unity_export.py and checked by build_all.py, the unity_bridge tests and the EditMode tests. The Gazebo model (SDF from tools/gen_model.py with the CAD meshes) is finalized at the tag gazebo-final and is history only. Use after any change to params, cad/src or tools/gen_model.py.
 ---
 
 # CAD and params → simulation (Unity)

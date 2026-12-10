@@ -1,7 +1,7 @@
 # Architecture: what exists and what is missing
 
 > Decision D-013 (2026-12-02) changes the drive, the firmware layer and the parts: read `docs/design-v2.md`
-> next to this page. Since 10 Dec 2026 (D-021) the simulator is Unity 6 with ML-Agents (`docs/unity/`); the
+> next to this page. Since 10 Dec 2026 (D-022) the simulator is Unity 6 with ML-Agents (`docs/unity/`); the
 > Gazebo simulator is finalized at the tag `gazebo-final` and kept as history. The real cart's software below
 > (ROS 2 on the Pi and the Jetson) is unchanged.
 
@@ -37,7 +37,7 @@ https://open-source-rover.readthedocs.io/en/stable/ · Leo Rover Vision Pack int
 
 ## Layers
 
-Written 2026-12-02; the Unity column added 2026-12-10 (D-021). One row per layer of the system, bottom to top.
+Written 2026-12-02; the Unity column added 2026-12-10 (D-022). One row per layer of the system, bottom to top.
 "In Unity" is what the simulator of record has today (`docs/unity/`), simulation only. "In Gazebo" is what the
 finalized Gazebo simulator had at `gazebo-final`: history, not reproduced in Unity. "On the real cart" is what
 exists as hardware or code that would run on it: today, nothing. To-do lists: `docs/roadmap.md` and the team
@@ -63,7 +63,7 @@ issues it links.
 1. **The cart does not know where it is.** Every simulated drive used Gazebo's true position, and Unity gives
    Python the true position too. Layers 7 and 8 do not exist. This is the largest piece of software still to
    write. Gazebo had the simulated GPS fix (`/gps/fix`), IMU and wheel odometry to feed `robot_localization`
-   (the work is parked on `feat/localization`); Unity has no IMU, GPS or ROS 2 link yet.
+   (the unfinished work is kept as the tag `archive/feat/localization`); Unity has no IMU, GPS or ROS 2 link yet.
 2. **Nothing connects ROS to motors.** Layer 3 is simulated until a RoboClaw and one motor are on a bench.
 3. **No power or safety design on a bench.** The battery maths is done (`docs/reports/2026-12-03-iteration/`),
    the wiring is a sketch. Nothing may drive near people before the E-stop chain exists.

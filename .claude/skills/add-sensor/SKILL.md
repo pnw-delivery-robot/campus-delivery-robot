@@ -1,6 +1,6 @@
 ---
 name: add-sensor
-description: Add or correct a sensor on the cart (LiDAR, camera, depth, ToF, ultrasonic, IMU, GPS) across params, CAD mount, the Unity cart (cart.json and its sensors; the simulator since D-021) and the real cart's ROS 2 side, with every spec cited from a datasheet. The Gazebo sensor model is finalized at the tag gazebo-final and is history only. Use for the sensor datasheet pass or any new sensor.
+description: Add or correct a sensor on the cart (LiDAR, camera, depth, ToF, ultrasonic, IMU, GPS) across params, CAD mount, the Unity cart (cart.json and its sensors; the simulator since D-022) and the real cart's ROS 2 side, with every spec cited from a datasheet. The Gazebo sensor model is finalized at the tag gazebo-final and is history only. Use for the sensor datasheet pass or any new sensor.
 ---
 
 # Adding a sensor

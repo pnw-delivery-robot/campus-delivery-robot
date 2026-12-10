@@ -1,12 +1,13 @@
 # Rules for people and agents working in this repo
 
-## 0. Unity is the simulator; Gazebo is finalized (D-021, 10 Dec 2026)
+## 0. Unity is the simulator; Gazebo is finalized (D-022, 10 Dec 2026)
 
 The project's simulator of record is Unity 6 with ML-Agents: `unity/`, `unity_bridge/`, `docs/unity/`, built by
 `python tools/unity_look/build_all.py` and put into Unity with the `unity-campus` skill. Every new simulation
 result comes from Unity and is labelled "simulation only". The Gazebo simulator is finalized and dropped:
 `cart_gazebo/`, the Gazebo launch and bridge, the generated Gazebo worlds and the Gazebo tests stay in the repo
-unchanged, as history. The finalized version is the tag `gazebo-final` (`0449e7f`). Do not extend or fix them.
+unchanged, as history. The finalized version is the tag `gazebo-final` (`0449e7f`), also kept as the branch `gazebo-archived`. Do not extend or fix
+them.
 A Gazebo result says nothing about Unity until it is reproduced there. Still in use, because Unity is built from
 them: `params/cart.yaml` (rule 2), `worlds_src/`, `tools/gen_campus.py` and the `tools/campus_*.py` it uses, and
 the CAD. The ROS 2 code for the real cart (perception, curb detector, safety monitor, command mux, teleop, Nav2)

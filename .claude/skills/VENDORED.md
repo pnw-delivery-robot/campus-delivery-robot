@@ -3,7 +3,7 @@
 Claude Code loads every `<name>/SKILL.md` here. Project skills were written for this repo; vendored
 skills were copied from public repos at a pinned commit, with their licence file kept next to them.
 
-Since D-021 (10 Dec 2026) the simulator is Unity. The Gazebo simulator is finalized at the tag `gazebo-final`
+Since D-022 (10 Dec 2026) the simulator is Unity. The Gazebo simulator is finalized at the tag `gazebo-final`
 and kept as history: skill text about Gazebo describes that version only.
 
 ## Project skills (written here, Apache-2.0 like the repo)
@@ -50,7 +50,7 @@ and kept as history: skill text about Gazebo describes that version only.
 - `gazebo/SKILL.md`, `navigation/SKILL.md`: one line each, marked `[campus-delivery-robot patch]`,
   pointing to this repo's `sim-run`, `add-world` and `routing-interface` skills instead of robium's
   own project layout. Keep the marker so a re-vendor can find them.
-- Since D-021 the vendored `gazebo` skill applies only to the finalized Gazebo simulator (tag `gazebo-final`):
+- Since D-022 the vendored `gazebo` skill applies only to the finalized Gazebo simulator (tag `gazebo-final`):
   use it to read or debug that version, never for new simulator work. Its patch line still points to `sim-run`
   and `add-world`, whose "Gazebo (finalized, history)" sections say how to reach that version. The
   `navigation` patch line names Gazebo Harmonic; Nav2 is for the real cart, and no simulator runs it today.

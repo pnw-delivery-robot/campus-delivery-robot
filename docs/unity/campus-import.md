@@ -7,7 +7,7 @@ public lidar, not measured on site, and nothing a Unity run shows says anything 
 [What is verified](#what-is-verified-and-what-never-ran). Later that day the campus was built inside Unity on
 Jih's Mac through the Unity CLI: it compiles, `CampusBatch.Report` is clean and the EditMode tests pass
 (`docs/reports/2026-12-10-unity-first-run/`). Play mode and the Python link have not been run. Unity is the
-project's simulator (D-021); the Gazebo world finalized at the tag `gazebo-final` came from the same source.
+project's simulator (D-022); the Gazebo world finalized at the tag `gazebo-final` came from the same source.
 
 ## 1. The path, in one picture
 

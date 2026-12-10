@@ -23,7 +23,7 @@ not built yet. These are the fixed rules it must follow.
 ## Rules
 
 - **Simulation is for development, never for performance claims.** Every sim report is stamped
-  "SIMULATION ONLY" in its title. The simulator (Unity since D-021) has no glare, rain or snow.
+  "SIMULATION ONLY" in its title. The simulator (Unity since D-022) has no glare, rain or snow.
 - Fusion rule: never discard a LiDAR detection because the camera sees nothing.
 - Ground truth in sim: the simulator's own poses (in Unity the cart's 4-number observation and the scene's
   objects; in Gazebo, history at `gazebo-final`, `/ground_truth` and actor poses), never the system under test.

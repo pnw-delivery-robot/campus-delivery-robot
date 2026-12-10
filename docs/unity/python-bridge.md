@@ -3,7 +3,7 @@
 _Written 10 Dec 2026, before Unity was run: the table "verified against source" versus "never run in Unity" below
 says exactly what was checked and how. Since the first run on 10 Dec (`docs/reports/2026-12-10-unity-first-run/`)
 the C# compiles in Unity 6000.3.30f1 with ML-Agents 4.2.0; Python and Unity have still never been connected.
-Unity is the project's simulator (D-021). Every result from it is **simulation only**._
+Unity is the project's simulator (D-022). Every result from it is **simulation only**._
 
 Python talks to Unity through Unity ML-Agents, the same way the professor's IndustryNav benchmark does: Python
 gets a camera picture, sends back how to drive, and Unity moves the cart. You can treat Unity as a black box that

@@ -1,7 +1,7 @@
 # Campus replica: sources and what each one gives
 
 The campus (`tools/gen_campus.py`) is built only from sources we are allowed to use in a public Apache-2.0 repo.
-Unity, the simulator since D-021, builds its campus from the generator's output; so did the Gazebo world finalized
+Unity, the simulator since D-022, builds its campus from the generator's output; so did the Gazebo world finalized
 at the tag `gazebo-final` (the DART rows below are from that time). Every number in `worlds_src/` names its source. Updated 2026-12-08.
 
 ## Used

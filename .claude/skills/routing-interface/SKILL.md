@@ -58,7 +58,7 @@ actual duration, pedestrian count from perception, stop events. Published on `/r
 
 ## 4. Simulation
 
-His SUMO/TraCI simulation and our simulator (Unity since D-021; Gazebo, finalized at `gazebo-final`, before it)
+His SUMO/TraCI simulation and our simulator (Unity since D-022; Gazebo, finalized at `gazebo-final`, before it)
 share only this contract (graph + costs + logs). Do not couple them further without Andre. Unity has no ROS 2 link
 yet, so the Route Server does not drive the Unity cart.
 

@@ -1,7 +1,7 @@
 # Simulation workflow
 
 > Simulation is for development, never for performance claims. Label results "simulation only".
-> Since 10 Dec 2026 (D-021) the simulator is **Unity 6 with ML-Agents**. The Gazebo simulator is finalized at the
+> Since 10 Dec 2026 (D-022) the simulator is **Unity 6 with ML-Agents**. The Gazebo simulator is finalized at the
 > tag `gazebo-final` and kept as history.
 
 | Command | What it does |
@@ -29,7 +29,7 @@ Adding a sensor: datasheet first (`docs/sensors.md`), then the `add-sensor` skil
 
 ## Gazebo (finalized, history)
 
-`git checkout gazebo-final` gives the Gazebo simulator as it was finalized: `ros2 launch cart_bringup sim.launch.py`,
+`git checkout gazebo-final` (or the branch `gazebo-archived`) gives the Gazebo simulator as it was finalized: `ros2 launch cart_bringup sim.launch.py`,
 `bash tests/ros_smoke.sh`, `python tests/drive_test.py --lip 0.03`, `python tests/campus_route_drive.py`,
 `python tools/dr_batch.py`. Nobody keeps them passing, and their results say nothing about Unity until reproduced
 there.

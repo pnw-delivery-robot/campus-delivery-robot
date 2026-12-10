@@ -2,7 +2,7 @@
 
 The campus's building fronts and tree crowns are made here, by script, with headless Blender. **The simulator
 does not need Blender**: what these scripts write is committed in `worlds_src/assets/`, and
-`tools/campus_looks.py` (plain Python) puts it into the generated campus. In Unity (the simulator since D-021)
+`tools/campus_looks.py` (plain Python) puts it into the generated campus. In Unity (the simulator since D-022)
 that is the truth layer `campus.glb`, which shows them only where a look layer is missing; the look layers make
 their own fronts and crowns in code (`tools/unity_look/`, `docs/unity/layers.md`). The Gazebo world at the tag
 `gazebo-final` used them too. Looks only: no collision, height or trunk changes.

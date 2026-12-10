@@ -24,7 +24,7 @@ Add to this file when you find something useful; say in one line why it matters 
 | [text-to-cad](https://github.com/earthtojake/text-to-cad) | The `cad` CLI and the vendored `cad`, `render`, `engineering-drawing`, `fea`, `print3d`, `pcb`, `robot-simulation` skills. Turn telemetry off (see `.claude/skills/VENDORED.md`). |
 | [SDFormat specification](http://sdformat.org/spec) | What `tools/gen_model.py` writes for the finalized Gazebo model (history). |
 
-## Simulation: Unity 6 with ML-Agents (the simulator since D-021)
+## Simulation: Unity 6 with ML-Agents (the simulator since D-022)
 
 | Source | Why |
 | --- | --- |

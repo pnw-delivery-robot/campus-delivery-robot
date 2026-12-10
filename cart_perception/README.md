@@ -1,6 +1,6 @@
 # cart_perception: perception MVP
 
-Ran in the Gazebo simulator, finalized at the tag `gazebo-final` (D-021); the same nodes are meant for the
+Ran in the Gazebo simulator, finalized at the tag `gazebo-final` (D-022); the same nodes are meant for the
 Jetson with the real sensors later. The simulator is Unity now, and Unity has no ROS 2 link or LiDAR/ToF sensors
 yet, so today only the logic tests run these nodes.
 

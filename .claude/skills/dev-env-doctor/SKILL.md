@@ -7,7 +7,7 @@ description: Diagnose and fix a broken or new development setup for the campus d
 
 Run these in order; stop at the first failure and fix it.
 
-## The simulator: Unity (D-021)
+## The simulator: Unity (D-022)
 
 ```bash
 unity --version && unity preflight                # the Unity CLI; preflight says what is missing

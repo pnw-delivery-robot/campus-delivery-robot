@@ -7,7 +7,7 @@ Proof for the base and the motors: `docs/reports/2026-12-02-base-sizing/` (**sim
 placement check and every test now describe this cart; results are in `docs/reports/2026-12-02-cart-v2/`
 (**simulation only**). Adrian reviews the kinematics and mass in that pull request (repo rule).
 Nothing below has been tried on hardware, and no part is bought.
-Every "in simulation" below is a Gazebo result. Since 10 Dec 2026 the simulator is Unity (D-021); Gazebo is
+Every "in simulation" below is a Gazebo result. Since 10 Dec 2026 the simulator is Unity (D-022); Gazebo is
 finalized at the tag `gazebo-final`, and none of these results is reproduced in Unity yet.
 
 Building the model changed four details of the first draft of this page, each for a measured reason:
@@ -128,7 +128,7 @@ ahead) go through the safety monitor as they did in Gazebo.
 | **Which route, re-planned as conditions change** | rerouting package on the Nav2 Route Server | **ours (Andre): the time-sensitive rerouting paper** | interface verified |
 | Manual driving, and who has the cart | `joy` + `teleop_twist_joy` (gamepad), `tools/wasd_teleop.py` (keyboard), `twist_mux` | ROS community; the keyboard tool is ours | works with a faked gamepad; a real gamepad is not tried |
 | Start-up | `cart_bringup` (`control.launch.py`) | ours | working; its Gazebo launches and `cart_gazebo` are finalized at `gazebo-final` |
-| Simulation | Unity 6 + ML-Agents: `unity/`, `unity_bridge/` (D-021) | ours, on Unity's packages | campus built and checked in Unity; Play mode not run; no ROS 2 link |
+| Simulation | Unity 6 + ML-Agents: `unity/`, `unity_bridge/` (D-022) | ours, on Unity's packages | campus built and checked in Unity; Play mode not run; no ROS 2 link |
 
 Nothing of either paper is removed. "Our own navigation" in the earlier advice meant only the low-level
 driving (follow a path, steer round a person), which Nav2 already does. Andre's work decides *which* path,

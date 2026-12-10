@@ -1,33 +1,34 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-10 late (Ontario Avenue at its measured width, 9.3 m; walk lines left out on 9-10 Dec moved: south sidewalk by pieces, narrow walks, walks under trees, Peregrine Path under the canopy; grass tufts read as grass in Unity; unsure ground checked in Street View: Ontario Avenue made a street, house roofs and bare soil no longer drawn as paving; the concrete streets 171st, 172nd and Woodmar at their measured widths; grass tufts read as grass in Unity; unsure ground checked in Street View: Ontario Avenue made a street, house roofs and bare soil no longer drawn as paving; the rest of the unsure ground: street sidewalks OSM does not map read off the 2023 aerial, a road-level trench under spruces filled, houses past Wicker no longer paving; before that, grass tufts read as grass in Unity; building outlines measured against the 2018 lidar roofs: OSM's are about 1.5 m west of them, nothing moved, a team question; grass tufts read as grass in Unity; unsure ground checked in Street View; the 18 m gap in 170th Street at the lidar's east edge filled; no route through building doors: links that run in through one wall and out through another are closed) by Claude, with Jih._
+_Rewritten to be true right now. Last update: 2026-12-10 late (Unity is the simulator and the source of truth, Gazebo finalized at the tag `gazebo-final` and the branch `gazebo-archived` (D-022); every pull request merged and every other branch deleted, unfinished work kept as `archive/*` tags; all 10 Dec campus fixes in main) by Claude, with Jih._
 
-> **Since 9 Dec 2026 the Gazebo simulator is frozen (D-018).** Everything below marked "working in simulation"
-> is a Gazebo result on `main` at `0449e7f` and is no longer maintained. The simulator moves to Unity 6 with
-> ML-Agents. `worlds_src/`, the campus generator, `params/cart.yaml`, the CAD and the perception code stay:
-> Unity is built from them. Parked branches: `feat/furnish-the-main-walk-by-rule`, `feat/campus-photo-15cm`,
-> `feat/localization`.
+> **Since 10 Dec 2026 Unity is the simulator and the source of truth (D-022); Gazebo is finalized and dropped.**
+> Everything below marked "working in simulation" or "in sim" is a Gazebo result at the tag `gazebo-final`
+> (`0449e7f`, also the branch `gazebo-archived`), kept as history and not reproduced in Unity. `worlds_src/`, the
+> campus generator, `params/cart.yaml`, the CAD and the real cart's ROS 2 code stay: Unity is built from them.
+> Unfinished work is kept as tags: `archive/feat/furnish-the-main-walk-by-rule`, `archive/feat/campus-photo-15cm`,
+> `archive/feat/localization`, `archive/spike/one-centre-caster`.
 
 ## Per deliverable
 
 | Deliverable | State |
 | --- | --- |
 | Cart design v2 (bare bones, D-013 to D-015) | working in simulation and CAD: two computers (Raspberry Pi 5 drives, Jetson does the AI), 12 V 20 Ah battery checked by a power budget, parts placed by a search, LiDAR at 0.30 m, two headlights (`docs/reports/2026-12-03-iteration/`); owners' review open; nothing on hardware |
-| params → Gazebo model | working: two driven wheels, two swivel casters, tip check in the generator (CAD meshes as visuals, boxes as collisions) |
+| params → Gazebo model | finalized at `gazebo-final` (history): two driven wheels, two swivel casters, tip check in the generator; the Unity cart is `cart.json` from the params, checked by `build_all.py` and the `unity_bridge` tests |
 | Manual driving | working in simulation: gamepad over keyboard over autonomy through one mux and the safety monitor; no real gamepad tried |
 | Rocker-bogie differential in sim | verified (spike 2026-12-01); retired by D-013 |
 | Sensors in sim | in progress: IMU, LiDAR (230° arc), a proposed forward 3D LiDAR (ideal model of the Unitree L2), colour camera, 2 × VL53L1X (two zones each), GPS fix (ideal RTK, nothing uses it yet) and two headlights work; LiDAR/ToF/OAK-D size from datasheets; depth, IMU noise not yet |
 | Worlds | in progress: test track; PNW Hammond campus from OSM + 2023 aerial photo + public lidar: car surfaces at road level, lawns and walkways 0.15 m higher, 102 generated curb ramps, the car park beside the main walk read off the photo edge by edge (8 Dec, `docs/reports/2026-12-08-car-park-edge/`), 1,087 real trees, 12 walking people, day/dusk/night; since 8 Dec brick and concrete fronts on every wall (right in kind for 5 of 17 buildings, windows generic), shaped tree crowns and a sky (looks only, `docs/reports/2026-12-08-campus-looks/`), Calumet Hall traced ±5 m, ramps and curbs not surveyed; since 3 Dec the Student Union's covered walkway (8 piers, benches, tables) and Gyte's open floor on 17 columns and its courtyard are built, from 2011 Street View counts and lidar outlines with estimated sizes (`docs/reports/2026-12-03-campus-buildings/`); also the walls, the loading dock and the bell tower on Peregrine Path (the route's own walk), the covered walk south of the Student Union and a stair at Gyte; 14 buildings are still solid blocks (Jih, 4 Dec: a correct outside shell is enough), though all but the Nils K. Nelson building and Calumet Hall have been looked at and written down; since 4 Dec the ground picture is repainted, car surfaces dark, walkways light, lawns green, looks only (`docs/reports/2026-12-04-clear-ground/`), which showed the route running along the edge of the sidewalk for 42 m at Calumet Hall; also since 4 Dec the car surfaces along the route are outlines traced from the 15 cm photo of 2023 instead of the 2018 lidar grid (edges +/- 0.5 m in the sun, the 2018 grid under shadow and off the route), and curbs are straight lines, not 0.5 m staircases (`docs/reports/2026-12-04-straight-roads/`); 99 curb ramps; the service drive west of the Student Union is drawn by hand from Jih's sketch (straight asphalt, the yellow walking lane painted on it, a concrete pad at the wall); every mapped walkway is drawn as one strip with straight parallel edges (width read off the photo where it shows), and three walkway lines were moved onto the real walks; since 9 Dec the lawn is its own surface, 1.5 cm above the walks, with rolling resistance on every wheel that stands on it (chosen numbers, not measured: `docs/reports/2026-12-09-grass/`): at the torque the motors sustain the cart makes half the distance on grass, and one side on the grass pulls it off the walk; since 10 Dec Ontario Avenue is a street (it was a lawn with road-level pits: the lidar cannot see a concrete street), and house roofs, driveways and bare soil next to the campus are no longer drawn as concrete patches (`house_blocks`; `docs/reports/2026-12-10-ground-survey/`); later on 10 Dec the street sidewalks OSM does not map (Ontario both sides, Woodmar west, Wicker east, 173rd north: 2.4 km, 1.1 to 1.5 m wide, read off the 2023 aerial +/- 0.3 m) are concrete, a road-level trench under the spruces north of the Classroom Office Building is lawn again, and the houses north of 170th Street east of Wicker are a house block (`docs/reports/2026-12-10-campus-surfaces/`); 172nd has no sidewalk, 171st south and 170th are unread under trees; also 10 Dec the concrete streets 171st, 172nd and Woodmar are drawn at their measured widths (9.3, 5.5 and 9.2 m, from the 2018 lidar curb step and the 2023 aerial; 171st 0.9 m south of OSM's line) instead of one 9.5 m default that was drawn 9 m (`docs/reports/2026-12-10-street-widths/`); Ontario Avenue too since late 10 Dec: 9.3 m curb to curb instead of 7 m, leaning with OSM's line, the built curbs within 0.1 m of the lidar's at the median (`docs/reports/2026-12-10-ontario-width/`); also 10 Dec the 18 m of lawn across 170th Street at the lidar's east edge is street, 6 m wide (the paving there echoes like concrete and the tiles end inside the margin where OSM is not drawn, `docs/reports/2026-12-10-170th-street-gap/`); the same margin still leaves ~10 m gaps in Wicker Avenue and 173rd Street |
-| ROS 2 launch + bridge | working |
+| ROS 2 launch + bridge | the Gazebo launch and bridge are finalized at `gazebo-final` (history); `control.launch.py` (mux, teleop) stays for the real cart; no ROS 2 link to Unity yet |
 | CAD (build123d) | working, concept v2: open frame, bucket, mast, casters, parts on the deck; STEP, renders, sim meshes, automatic checks |
 | Routing interface (Andre) | in progress: interfaces verified; campus route graph generated from OSM (279 nodes, 666 edges, SULB → Calumet Hall 356 m); since 8 Dec the walkway lines on the route picture are fitted to the 2023 photo (19 straight walks within 0.2 m of the middle of their concrete, 17 of them were 0.3 to 1.7 m off; 32 points moved by at most 2 m, no id changed: `docs/reports/2026-12-08-walk-lines/`); the committed graph is checked against the built one in CI; 280 m of its links run through buildings the simulator has as solid blocks (Peregrine Path's indoor part north of the Student Union: `docs/reports/2026-12-08-path-and-grass/`; Lawshe Hall's west covered walk was opened on 8 Dec); unsurveyed on foot; since 9 Dec the 6 links that run through buildings (Peregrine Path indoors, 309 m, 12 edge ids) carry `indoor: true` and no route is planned over them, ids unchanged (`docs/reports/2026-12-09-indoor-links/`); also 9 Dec, after a Street View walk, two walks east of Gene Stratton Porter Hall moved 1.1 to 1.4 m onto their concrete, read off the 50 cm export of the 2023 aerial (`docs/reports/2026-12-09-east-walk-lines/`); since 10 Dec a link that goes in through one wall and out through another is indoor too (the walk through that hall's glass link, 613/614), and the two walks through the Classroom Office-Anderson link's doors are closed by a sourced list (`indoor_links`): 9 links, 412.6 m, 18 edge ids, ids and route unchanged (`docs/reports/2026-12-10-door-links/`); the walks meeting at Powers' corridor end (1.5 m inside its outline) stay open until someone looks on site; since 10 Dec 78 more points across the campus moved 0.5 to 2 m onto the 50 cm photo (`tools/campus_walk_fit.py --wide`, `docs/reports/2026-12-10-campus-walk-lines/`): OSM's walk lines lie about 0.8 m west and 0.7 m north of the concrete campus-wide, 0.44 m left after the moves; also 10 Dec (round 3) 56 points the earlier rounds left out moved 0.5 to 2 m: the south street sidewalk fitted in straight pieces, walks under 1.4 m wide and under trees fitted on the photo's own light strip, and Peregrine Path's two points under the canopy read from each side of it (`tools/campus_walk_fit.py --split --profile`, `docs/reports/2026-12-10-walk-lines-round-3/`); lawn under lines 40 -> 34 m, the rest under the estimated Calumet Hall site grass patch; route and indoor links unchanged; the OSM building outlines lie about 1.55 m west and 0.3 m north of the 2018 lidar roofs (7 buildings, `docs/reports/2026-12-10-building-offsets/`), so walks west of a building run about 1.5 m closer to its model wall than in reality; not moved (team question, BLOCKERS) |
 | Perception | in progress: MVP runs in sim on the new cart (LiDAR tracks, ToF curbs, camera overlay, safety monitor); curbs stopped for and ramps passed (4/4, also with the camera node off); 10 of 14 kinds of campus furniture stopped for, with the proposed 3D LiDAR all 14 kinds including the bench and the picnic table (without it those two are driven under); two shapes seen on campus, a slab bench and a round pedestal table (sizes estimated), are stopped for either way, but without the 3D LiDAR the cart stops 0.3 to 0.4 m late for the table and passes 5 cm from its seat; false tracks explained (ground seen from ramps) and labelled; no camera detector, no depth, not on hardware |
 | Evaluation harness | in progress: live-sim scoring vs ground truth (people, curbs); no rosbag input, no baselines |
-| Repo / CI | in progress: 5 public repos pushed (pnw-delivery-robot), wiki 9 pages, 14 research-goal issues seeded; CI green on GitHub (params, gitleaks, CAD checks, ROS smoke + drive test; run 46778703229); branch protection not set |
-| Dev env | in progress: conda/RoboStack on Linux verified; Mac partly run (env, build and teleop start on Jih's Mac; Gazebo window, sensors and the smoke test not reported); Unity 6000.3.30f1 and the Unity CLI run on Jih's Mac (campus built, EditMode tests pass, 10 Dec); Windows, container not verified |
+| Repo / CI | in progress: 5 public repos pushed (pnw-delivery-robot), wiki 9 pages, 14 research-goal issues seeded; CI green on GitHub (params, gitleaks, CAD checks, ROS smoke + drive test; run 46778703229); branch protection not set; since 10 Dec only `main` and `gazebo-archived` on GitHub (unfinished work as `archive/*` tags); the `sim` job still runs the Gazebo tests unchanged (D-022) |
+| Dev env | in progress: conda/RoboStack on Linux verified; Mac partly run (env, build and teleop start on Jih's Mac; Gazebo no longer needed (D-022)); Unity 6000.3.30f1 and the Unity CLI run on Jih's Mac (campus built, EditMode tests pass, 10 Dec); Windows, container not verified |
 | Team goals | in progress: goals as GitHub issues + Discord `#goals` channel webhook (bot removed, D-006) |
-| Agent skills | working: 18 project skills + 19 vendored (`.claude/skills/VENDORED.md`) |
-| Robustness (domain randomization) | working: 200-run batch on the test track, turning test (spike 2026-12-01) |
+| Agent skills | working: 20 project skills (incl. `unity-campus`) + 27 vendored (`.claude/skills/VENDORED.md`); `sim-run`, `add-world`, `cad-to-sim`, `add-sensor`, `dev-env-doctor`, `campus-replica` describe Unity since D-022 |
+| Robustness (domain randomization) | working: 200-run batch on the test track, turning test (spike 2026-12-01) (Gazebo, history at `gazebo-final`; none in Unity yet) |
 
 ## Done (with proof)
 
@@ -44,7 +45,7 @@ _Rewritten to be true right now. Last update: 2026-12-10 late (Ontario Avenue at
   `docs/spikes/2026-12-01-rocker-differential.md`
 - ROS 2 smoke test passes headless, including `/tof/left`, `/tof/right` (0.36–0.41 m on flat ground)
 - CAD v0: `cad/checks.json` all pass (envelope 650 × 530 × 550, suspension clean to rocker ±10° / bogie ±15°,
-  clearance 56.5 mm, tub 24.1 L); renders in `cad/renders/`; Gazebo uses the CAD meshes (`docs/img/`)
+  clearance 56.5 mm, tub 24.1 L); renders in `cad/renders/`; the finalized Gazebo model used the CAD meshes (`docs/img/`)
 - Nav2 Route Server on Jazzy: `/route_server/DynamicEdgesScorer/adjust_edges`, `/compute_route`,
   `/compute_and_track_route` confirmed (routing-interface skill)
 - foxglove_bridge runs on port 8765
@@ -115,7 +116,7 @@ _Rewritten to be true right now. Last update: 2026-12-10 late (Ontario Avenue at
 
 ## Missing / not started
 
-- **Localisation and navigation**: no SLAM, no odometry fusion, no Nav2. Simulated drives use Gazebo's true position
+- **Localisation and navigation**: no SLAM, no odometry fusion, no Nav2. Simulated drives used Gazebo's true position; in Unity, Python is given the true position
 
 - Datasheet pass for OAK-D Lite stereo/FOV, JSN-SR04T, BNO085 noise (`docs/sensors.md` lists the gaps)
 - Surveyed SULB → Calumet Hall data (doors, lips, ramps, curb cuts), pedestrians, Nav2 + SLAM bringup
@@ -130,7 +131,7 @@ _Rewritten to be true right now. Last update: 2026-12-10 late (Ontario Avenue at
   many are now moved, so walls and walks no longer share one error. Moving the buildings is a team decision
   (issue #50, BLOCKERS, DECISIONS open question). Also found: the walk lines' shift equals the NAD83(2011) to WGS 84
   difference here (0.84 m west, 0.88 m north): the campus frame mixes the two datums.
-- **A ground surface's friction does nothing in this simulator build** (DART 6.19.5, gz-physics 7.5.0): only the
+- **A ground surface's friction does nothing in the finalized Gazebo build** (DART 6.19.5, gz-physics 7.5.0): only the
   wheels' own friction counts. No wet or icy patch can be made by giving the ground less grip, and grass has no
   grip loss (`docs/reports/2026-12-09-grass/`).
 - **The simulated motors have a flat torque cap**; the real ones lose torque with speed. With the default cap the
@@ -156,9 +157,9 @@ _Rewritten to be true right now. Last update: 2026-12-10 late (Ontario Avenue at
 - Curb sensing (two-zone VL53L1X) and 2.5 m/s² safety braking exist only in simulation; drops under about
   6 cm are not flagged by design. See `docs/reports/2026-12-02-placement/`.
 
-- `/joint_states` publishes every physics step (~1000 Hz); the rate setting is ignored by gz-sim 8.10
-- Camera reaches ~8.5 Hz of 15 Hz with software rendering on 2 CPU cores (smoke test passes it at ≥ 50 % with a WARN)
-- `gz sim` and `parameter_bridge` exit with errors on shutdown (signal); harmless
+- Gazebo (history): `/joint_states` publishes every physics step (~1000 Hz); the rate setting is ignored by gz-sim 8.10
+- Gazebo (history): the camera reaches ~8.5 Hz of 15 Hz with software rendering on 2 CPU cores (smoke test passes it at ≥ 50 % with a WARN)
+- Gazebo (history): `gz sim` and `parameter_bridge` exit with errors on shutdown (signal); harmless
 
 ## Blocked
 
@@ -167,7 +168,7 @@ _Rewritten to be true right now. Last update: 2026-12-10 late (Ontario Avenue at
 
 ## Next up
 
-00. Unity (D-019, D-020): the campus is built in four checked layers (truth, ground, buildings with 76 doors, props
+00. Unity, the simulator of record since D-022 (D-019, D-020): the campus is built in four checked layers (truth, ground, buildings with 76 doors, props
     with parked cars) by `tools/unity_look/build_all.py`, and since 10 Dec built inside Unity on Jih's Mac
     (scene, report, 44/44 EditMode tests: `docs/reports/2026-12-10-unity-first-run/`). Next: Play mode (people,
     doors, the cart), the Python ML-Agents link, the 1 km2 road plane in the cart's NavMesh (the grass tufts read as
@@ -180,10 +181,10 @@ _Rewritten to be true right now. Last update: 2026-12-10 late (Ontario Avenue at
    each team names a product for its 31 waiting lines ($1,236); owners review D-013 to D-017 (Adrian:
    kinematics and mass; Ian, Hunter: motor, wheel, caster; Samudra, JacJac: battery and fuses)
 0b. Jih: route survey on Friday 2026-12-04 with `docs/survey/README.md` (41 must-have rows, about an hour)
-1. (parked with the Gazebo simulator, D-018) Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu` and `/odom`, then Nav2's GPS tutorial
+1. (parked; to be redone in Unity, D-022; the unfinished work is the tag `archive/feat/localization`; Unity has no IMU, GPS or ROS 2 link yet) Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu` and `/odom`, then Nav2's GPS tutorial
    (the largest software gap; normal navigation only, Andre's rerouting untouched)
-1b. (parked, D-018) Perception: the position error; the full route, dusk and night
-1c. (parked, D-018; the measured data carries to Unity) Campus: furnishing by rule along the route, parked cars, people who walk the paths (`docs/campus-game-techniques.md`);
+1b. (parked; to be redone in Unity, D-022) Perception: the position error; the full route, dusk and night
+1c. (parked; to be redone in Unity, D-022; the measured data carries over; unfinished work: tags `archive/feat/furnish-the-main-walk-by-rule`, `archive/feat/campus-photo-15cm`) Campus: furnishing by rule along the route, parked cars, people who walk the paths (`docs/campus-game-techniques.md`);
     a 15 cm photo of the whole campus (Jih said yes to the download; it needs his desktop app connected)
 2. Walk the route with a ruler: every lip over 10 mm (issue #14)
 3. Branch protection on main; org Project board

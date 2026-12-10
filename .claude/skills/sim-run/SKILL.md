@@ -1,11 +1,11 @@
 ---
 name: sim-run
-description: Run the campus delivery cart simulation in Unity (the simulator since D-021) - build the campus scene through the Unity CLI, walk it or drive the cart in Play mode, drive it from Python through ML-Agents, save frames and screenshots as evidence, and check it with the CampusBatch report and the EditMode tests. Also how to reach the finalized Gazebo simulator (tag gazebo-final) as history. Use whenever someone needs the sim running, a recording, or evidence from a drive.
+description: Run the campus delivery cart simulation in Unity (the simulator since D-022) - build the campus scene through the Unity CLI, walk it or drive the cart in Play mode, drive it from Python through ML-Agents, save frames and screenshots as evidence, and check it with the CampusBatch report and the EditMode tests. Also how to reach the finalized Gazebo simulator (tag gazebo-final) as history. Use whenever someone needs the sim running, a recording, or evidence from a drive.
 ---
 
 # Running the simulation (Unity)
 
-The simulator is Unity 6 with ML-Agents (D-021, `docs/unity/README.md`). Building and checking the campus inside
+The simulator is Unity 6 with ML-Agents (D-022, `docs/unity/README.md`). Building and checking the campus inside
 Unity, step by step and with the failure fixes, is the `unity-campus` skill: follow it for anything that builds.
 This page is the short version for running, driving and taking evidence. Every result is **simulation only**.
 
@@ -54,7 +54,8 @@ the cart over a lip, against a curb or along the route; `CLAUDE.md` section 6 na
 
 ## Gazebo (finalized, history)
 
-The Gazebo simulator is finalized at the tag `gazebo-final` (`0449e7f`) and nobody keeps it passing. To look at
+The Gazebo simulator is finalized at the tag `gazebo-final` (`0449e7f`, also the branch `gazebo-archived`) and nobody keeps
+it passing. To look at
 it: `git checkout gazebo-final`, the `cart-sim` conda env, `colcon build`, then `ros2 launch cart_bringup
 sim.launch.py` (headless; `gui:=true` for the window) or `campus.launch.py` (route follower, people, perception),
 `bash tests/ros_smoke.sh` and `python tests/drive_test.py`. That version of this skill has the topics, the

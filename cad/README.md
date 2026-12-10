@@ -2,7 +2,7 @@
 
 The cart's shape is Python ([build123d](https://build123d.readthedocs.io/en/latest/)) driven by the same
 `params/cart.yaml` as the simulation. Change a number in params, re-run, and the STEP file, the renders,
-the meshes and the design checks all follow. The simulator is Unity (D-021): its cart is built from primitives
+the meshes and the design checks all follow. The simulator is Unity (D-022): its cart is built from primitives
 sized by `cart.json`, which `tools/unity_export.py` writes from the same params. The meshes below were for the
 Gazebo model, finalized at the tag `gazebo-final`. Adrian owns the mechanical design; this is the
 starting point he edits or replaces (D-001, RG-A1).

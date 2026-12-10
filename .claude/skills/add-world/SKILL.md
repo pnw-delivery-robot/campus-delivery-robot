@@ -1,11 +1,11 @@
 ---
 name: add-world
-description: Change or extend the world the cart drives in - since D-021 the Unity campus, generated from worlds_src/ by tools/gen_campus.py and built into Unity layers by tools/unity_look/ - ground, obstacles, props, parked cars, doors, people and lighting. The Gazebo worlds (test track, campus SDF, lighting presets) are finalized at the tag gazebo-final and are history only. Use when a task needs new ground, obstacles, props or lighting in the simulator.
+description: Change or extend the world the cart drives in - since D-022 the Unity campus, generated from worlds_src/ by tools/gen_campus.py and built into Unity layers by tools/unity_look/ - ground, obstacles, props, parked cars, doors, people and lighting. The Gazebo worlds (test track, campus SDF, lighting presets) are finalized at the tag gazebo-final and are history only. Use when a task needs new ground, obstacles, props or lighting in the simulator.
 ---
 
 # Worlds
 
-Since 10 Dec 2026 (D-021) the simulator is Unity. Its campus is generated, like the cart, and never built or edited
+Since 10 Dec 2026 (D-022) the simulator is Unity. Its campus is generated, like the cart, and never built or edited
 by hand in the Unity Editor:
 
 ```

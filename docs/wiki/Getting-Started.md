@@ -1,6 +1,6 @@
 # Getting started
 
-Two parts. The simulator is **Unity 6 with ML-Agents** (D-021, 10 Dec 2026). The real cart's software is ROS 2
+Two parts. The simulator is **Unity 6 with ML-Agents** (D-022, 10 Dec 2026). The real cart's software is ROS 2
 Jazzy, in a conda environment from RoboStack. The Gazebo simulator is finalized at the tag `gazebo-final` and kept
 as history (last section).
 

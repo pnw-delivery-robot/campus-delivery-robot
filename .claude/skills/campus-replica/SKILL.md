@@ -1,12 +1,12 @@
 ---
 name: campus-replica
-description: Make the generated PNW Hammond campus (the one Unity, the simulator since D-021, is built from) closer to the real one - find public sources (OpenStreetMap, IndianaMap aerial photos and lidar elevation, PNW maps and pages, open street-level photos), trace or measure buildings, walkways, doors and curbs, record every number's source, regenerate the campus and check it with tools/unity_look/build_all.py and pictures. Use for any change to worlds_src/ or tools/gen_campus.py.
+description: Make the generated PNW Hammond campus (the one Unity, the simulator since D-022, is built from) closer to the real one - find public sources (OpenStreetMap, IndianaMap aerial photos and lidar elevation, PNW maps and pages, open street-level photos), trace or measure buildings, walkways, doors and curbs, record every number's source, regenerate the campus and check it with tools/unity_look/build_all.py and pictures. Use for any change to worlds_src/ or tools/gen_campus.py.
 ---
 
 # Campus replica
 
 Inputs live in `worlds_src/`; `tools/gen_campus.py` builds the campus, the route graph, the map and the aerial
-ground model from them. Unity (the simulator since D-021) is built from that output by
+ground model from them. Unity (the simulator since D-022) is built from that output by
 `python tools/unity_look/build_all.py`; the Gazebo world the generator also writes is history (tag
 `gazebo-final`). Change the data or the generator, never the Unity scene. Sources and their licences:
 `docs/campus-sources.md`. Keep that file current.

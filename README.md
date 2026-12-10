@@ -5,7 +5,7 @@ Simulation playground and design source for a bare-bones delivery cart at Purdue
 (decision D-013, `docs/design-v2.md`). The cart is described once in `params/cart.yaml`; the build123d CAD and
 the Unity campus and cart are generated from it and from the measured campus in `worlds_src/`.
 
-> **Since 10 Dec 2026 Unity is the project's simulator (decision D-021).** Unity 6 with ML-Agents (`unity/`,
+> **Since 10 Dec 2026 Unity is the project's simulator (decision D-022).** Unity 6 with ML-Agents (`unity/`,
 > `unity_bridge/`, `docs/unity/`) is the simulator of record: every new simulation result comes from it. The
 > Gazebo simulator is finalized and dropped. Its files stay in the repo unchanged, as history; the finalized
 > version is the tag `gazebo-final`. `worlds_src/`, the campus generator, `params/cart.yaml` and the CAD stay in
@@ -73,7 +73,7 @@ uv tool install cad && cad telemetry off && cad server start
 cd cad && cad run src/checks.py && cad run src/exports.py
 ```
 
-The finalized Gazebo simulator (history): `git checkout gazebo-final`, then that version's README
+The finalized Gazebo simulator (history): `git checkout gazebo-final` (or the branch `gazebo-archived`), then that version's README
 (`ros2 launch cart_bringup sim.launch.py`, `bash tests/ros_smoke.sh`, `python tests/drive_test.py --lip 0.03`).
 Nobody keeps it passing.
 

@@ -1,6 +1,6 @@
 ---
 name: street-view-survey
-description: Walk the PNW Hammond campus in Google Maps / Street View (or any street-level imagery) to check curbs, curb ramps, crossings, walkway surfaces and obstacles against the generated campus (the one Unity is built from since D-021), and record what was seen as the team's own notes. Use when someone says "look at campus in Google Maps", "check the curbs", "is there a ramp at X", or before changing ground levels, ramps or route edges in worlds_src/.
+description: Walk the PNW Hammond campus in Google Maps / Street View (or any street-level imagery) to check curbs, curb ramps, crossings, walkway surfaces and obstacles against the generated campus (the one Unity is built from since D-022), and record what was seen as the team's own notes. Use when someone says "look at campus in Google Maps", "check the curbs", "is there a ramp at X", or before changing ground levels, ramps or route edges in worlds_src/.
 ---
 
 # Street-view survey of the campus

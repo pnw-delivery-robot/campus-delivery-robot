@@ -4,7 +4,7 @@ Jih, 9 Dec: "do a lot of cleanup AI stuff for campus. also, i found this in the 
 can apply some techniques." He listed five. This is what each means for a Gazebo campus that has to be true for
 wheels, LiDAR and cameras, and that lives in a public repo. Simulation only.
 
-> Since 10 Dec 2026 the simulator is Unity (D-021); Gazebo is finalized at the tag `gazebo-final`. What is said
+> Since 10 Dec 2026 the simulator is Unity (D-022); Gazebo is finalized at the tag `gazebo-final`. What is said
 > below about the data and the generator carries over. The Unity props and people (`docs/unity/layers.md`,
 > `docs/unity/life.md`) have since taken up two of the techniques: parked cars in stalls, sign posts at the
 > accessible stalls and light poles on the car-park islands, each read off the photo; and people who walk the walks.
