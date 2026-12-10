@@ -75,7 +75,7 @@ jobs:
       - run: cd unity_bridge && /tmp/v310/bin/python -m pytest -q
 
   changes:
-    # The Gazebo simulator is frozen (D-018). Its job runs only when a change touches something other
+    # The Gazebo simulator is finalized (D-022; tag gazebo-final, branch gazebo-archived) and kept as history. Its job runs only when a change touches something other
     # than the Unity work, docs, the log, CAD or agent files. Anything not on this list still runs it.
     runs-on: ubuntu-latest
     outputs:

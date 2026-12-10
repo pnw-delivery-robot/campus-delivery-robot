@@ -1,5 +1,11 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 late (two stale Gazebo references after D-022) · Claude with Jih · docs/stale-gazebo-refs
+Did: the CI workflow's comment on the `sim` job said the Gazebo simulator is "frozen (D-018)"; it now says finalized
+(D-022, tag `gazebo-final`, branch `gazebo-archived`). Comment only: the job runs exactly as before. The known issue
+about the position estimate named a local branch that no longer exists; it names the tag `archive/feat/localization`.
+Evidence: the diff. Limits: no job, test or code changed.
+
 ## 2026-12-10 late (Unity is the source of truth, Gazebo finalized, D-022; every PR merged, branches cleaned up) · Claude with Jih · docs/unity-source-of-truth
 Did: Jih, 10 Dec: "merge all into main and squash all branches, theres too many, keep unity as the source of truth
 of the project from now on so update every documentation, gazebo will be left as it is as a 'finalized' version /

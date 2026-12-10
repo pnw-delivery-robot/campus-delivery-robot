@@ -43,7 +43,7 @@ known_issues:
   - curb_ramp_at_the_main_walks_south_end_not_modelled_bulge_and_ramp_in_the_drive_instead   # needs ramps with flared sides
   - people_in_the_simulator_are_cylinders_no_camera_detector_can_be_tested_on_them
   - building_fronts_are_generic_12_of_17_buildings_not_looked_at
-  - position_estimate_unfinished_on_a_local_branch_feat_localization
+  - position_estimate_unfinished_kept_as_the_tag_archive_feat_localization
   - two_zone_curb_sensing_untested_on_hardware
   - braking_2p5_mps2_untested_on_hardware
   - real_cart_would_drive_under_a_bench_seat_until_the_3d_lidar_is_bought_and_checked   # Unitree L2 approved (D-017), not ordered, driver unverified
