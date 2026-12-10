@@ -911,22 +911,66 @@ def trunk_prototype(sides=10):
     return p
 
 
-def tuft_prototype(seed: int):
-    """A 1 m strip of grass tufts along local x (glTF axes), standing on y = 0: 4 clumps of crossed cards."""
+TUFT_INSET = 0.06      # m: a tuft strip's line lies this far inside the lawn's edge (its local z = 0)
+TUFT_BASE_OUT = 0.035  # m: no blade base further out than this from the strip's line (2.5 cm inside the edge)
+TUFT_TEX_W = gt.TUFT_TILE_M   # m of card width one tuft texture covers (it repeats along a card)
+TUFT_CUTOFF = 0.4      # alpha cut-off: below glTF's default 0.5, so thin blades survive the coarser mip levels
+
+
+def tuft_prototype(seed: int, length: float = 1.0):
+    """A strip of lawn edge `length` m long along local x (glTF axes), standing on y = 0, the walk on its +z side
+    and the lawn's edge at z = TUFT_INSET: a low fringe of cards along the edge and small crossed clumps, every
+    blade base on the lawn (z <= TUFT_BASE_OUT), the blades leaning out so their tips reach up to 3 cm over the walk.
+
+    Every card is written twice, once in each winding, both with the normal straight up, for a single-sided
+    material: both sides are lit as the lawn under them is. A double-sided material cannot do that: the renderer
+    reverses the normal on a back face (glTF 2.0 `doubleSided`; glTFast's shader graphs flip it with Is Front Face,
+    three.js does the same), so an up normal became a down normal on every back face, lit like the underside of
+    the lawn. That drew the old tufts as dark blobs in Unity and in the web viewer."""
     rng = np.random.default_rng(seed)
     p = Part()
-    for x0 in (-0.375, -0.125, 0.125, 0.375):
-        x0 += rng.uniform(-0.06, 0.06)
-        z0 = rng.uniform(-0.04, 0.04)
-        h = rng.uniform(0.08, 0.13)
+    up = (0.0, 1.0, 0.0)
+    tex_w = TUFT_TEX_W
+
+    def card(x0, z0, half, ang, h, lean):
+        dx, dz = math.cos(ang) * half, math.sin(ang) * half
+        z0 = min(z0, TUFT_BASE_OUT - abs(dz))                       # both base corners on the lawn
+        a, b = np.array([x0 - dx, 0.0, z0 - dz]), np.array([x0 + dx, 0.0, z0 + dz])
+        top = np.array([rng.normal(0, 0.006), h, lean])
+        q = [a, b, b + top, a + top]
+        u0 = rng.uniform(0, 1)
+        uw = 2 * half / tex_w                                        # blades keep their width in metres
+        uv = [(u0, 1.0), (u0 + uw, 1.0), (u0 + uw, 0.0), (u0, 0.0)]
+        for order in ((0, 1, 2, 0, 2, 3), (0, 2, 1, 0, 3, 2)):      # front, then back
+            p.add([q[i] for i in order], up, [uv[i] for i in order])
+
+    L = float(length)
+    nf, nc = max(2, round(4 * L)), max(3, round(6 * L))
+    # the fringe: four cards a metre along the edge, overlapping, leaning out by 15 to 30 degrees
+    for x0 in np.linspace(-0.375 * L, 0.375 * L, nf) + rng.uniform(-0.04, 0.04, nf) * L:
+        h = rng.uniform(0.06, 0.10)
+        card(x0, rng.uniform(-0.03, 0.0), rng.uniform(0.15, 0.2) * min(1.0, 1.2 * L), rng.normal(0, 0.08), h,
+             h * rng.uniform(0.27, 0.55))
+    # clumps: two cards crossing, seen from along the walk too; six a metre
+    for x0 in np.linspace(-0.42 * L, 0.42 * L, nc) + rng.uniform(-0.05, 0.05, nc) * L:
+        z0 = rng.uniform(-0.05, 0.0)
         a1 = rng.uniform(0, math.pi)
-        for ang in (a1, a1 + math.pi / 2):                          # two cards crossing
-            w = rng.uniform(0.09, 0.13)
-            dx, dz = math.cos(ang) * w, math.sin(ang) * w
-            q = [(x0 - dx, 0, z0 - dz), (x0 + dx, 0, z0 + dz), (x0 + dx, h, z0 + dz), (x0 - dx, h, z0 - dz)]
-            n = (0.0, 1.0, 0.0)                                      # lit like the lawn under it
-            p.add([q[0], q[1], q[2], q[0], q[2], q[3]], n, [(0, 1), (1, 1), (1, 0), (0, 1), (1, 0), (0, 0)])
+        h = rng.uniform(0.07, 0.12)
+        for ang in (a1, a1 + math.pi / 2):
+            card(x0, z0, rng.uniform(0.05, 0.08), ang, h * rng.uniform(0.9, 1.1), h * rng.uniform(0.15, 0.4))
     return p
+
+
+def tuft_bases(proto: Part) -> np.ndarray:
+    """The prototype's blade-base corners (local glTF axes, y = 0): what must stand on the lawn."""
+    P = proto.arrays()[0]
+    return np.unique(np.round(P[np.abs(P[:, 1]) < 1e-9], 6), axis=0)
+
+
+def quat_rotate(Q, V):
+    """Rotate vectors V (k, m, 3) by quaternions Q (k, 4: x, y, z, w)."""
+    u, w = Q[:, None, :3], Q[:, None, 3:4]
+    return V + 2 * np.cross(u, np.cross(u, V) + w * V)
 
 
 # ---- glTF ------------------------------------------------------------------------------------------------
@@ -988,7 +1032,7 @@ class Glb:
         return len(self.g.textures) - 1
 
     def material(self, name, base_tex=None, normal_tex=None, rough=0.9, factor=(1, 1, 1, 1), alpha=None,
-                 double=False, normal_scale=1.0) -> int:
+                 double=False, normal_scale=1.0, cutoff=0.5) -> int:
         gl = self.gl
         pbr = gl.PbrMetallicRoughness(baseColorFactor=[float(v) for v in factor], metallicFactor=0.0,
                                       roughnessFactor=float(rough))
@@ -998,7 +1042,7 @@ class Glb:
         if normal_tex is not None:
             m.normalTexture = gl.NormalMaterialTexture(index=normal_tex, scale=float(normal_scale))
         if alpha == "MASK":
-            m.alphaMode, m.alphaCutoff = "MASK", 0.5
+            m.alphaMode, m.alphaCutoff = "MASK", float(cutoff)
         self.g.materials.append(m)
         return len(self.g.materials) - 1
 
@@ -1164,7 +1208,8 @@ def boundary_segments(geom, inside_geom, clip=None):
 
 
 def tuft_places(reg, inp: Inputs, seed: int, zone, lawn_z: float, spacing=1.0, limit=9000):
-    """Points along the lawn's edge where it meets a walk or a curb, inside `zone`: (e, n, u, yaw along the edge)."""
+    """Points TUFT_INSET inside the lawn's edge where it meets a walk or a curb, inside `zone`: (e, n, u, yaw), yaw
+    the direction along the edge with the lawn on its left."""
     rng = np.random.default_rng(seed)
     lawnish = reg["LAWN"]
     hard = shapely.union_all([reg["WALK_ALL"], reg["CURB_TOP"], reg["CHAMF"]])
@@ -1180,14 +1225,20 @@ def tuft_places(reg, inp: Inputs, seed: int, zone, lawn_z: float, spacing=1.0, l
         ds = np.arange(spacing / 2, ln.length - spacing / 2 + 1e-9, spacing)
         if not len(ds):
             continue
+        # the strip lies along the chord of the stretch of edge it covers, TUFT_INSET inside both that chord and the
+        # edge's own middle (whichever is further in), so a gently curving edge keeps it on the lawn
         p = shapely.get_coordinates(shapely.line_interpolate_point(ln, ds))
-        q = shapely.get_coordinates(shapely.line_interpolate_point(ln, np.minimum(ds + 0.05, ln.length)))
-        t = q - p
+        a = shapely.get_coordinates(shapely.line_interpolate_point(ln, ds - spacing / 2))
+        b = shapely.get_coordinates(shapely.line_interpolate_point(ln, ds + spacing / 2))
+        t = b - a
         t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
         nrm = np.c_[-t[:, 1], t[:, 0]]
         left = shapely.contains_xy(lawnish, p[:, 0] + nrm[:, 0] * 0.1, p[:, 1] + nrm[:, 1] * 0.1)
         nrm[~left] *= -1
-        pos = p + nrm * 0.08
+        t[~left] *= -1                                              # the lawn on the left of the strip
+        mid = (a + b) / 2
+        deeper = np.maximum(0.0, ((p - mid) * nrm).sum(1))
+        pos = mid + nrm * (TUFT_INSET + deeper)[:, None]
         ok = shapely.contains_xy(lawnish, pos[:, 0], pos[:, 1])
         u = np.full(len(pos), lawn_z)
         yaw = np.arctan2(t[:, 1], t[:, 0])
@@ -1229,10 +1280,10 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
     white_lin = float(srgb_to_linear(238))
     yellow = srgb_to_linear((232, 184, 40)) / white_lin
 
-    def mat(name, tname, rough, factor=(1, 1, 1, 1), alpha=None, double=False, normal_scale=1.0):
+    def mat(name, tname, rough, factor=(1, 1, 1, 1), alpha=None, double=False, normal_scale=1.0, cutoff=0.5):
         mats_used.append({"name": name, "source": f"procedural, tools/unity_look/ground_textures.py ({tname})",
                           "tile_m": float(T[tname]["tile"]), "pixels": int(tex[tname]["albedo"].width)})
-        return glb.material(name, T[tname]["albedo"], T[tname]["normal"], rough, factor, alpha, double, normal_scale)
+        return glb.material(name, T[tname]["albedo"], T[tname]["normal"], rough, factor, alpha, double, normal_scale, cutoff)
 
     M = {"grass": mat("ground_grass", "grass", 0.93),
          "walk": mat("ground_walk_concrete", "walk", 0.86),
@@ -1246,8 +1297,7 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
          "yellow": mat("ground_paint_yellow", "paint", 0.62, (float(yellow[0]), float(yellow[1]), float(yellow[2]), 1.0)),
          "bark": mat("ground_bark", "bark", 0.95),
          "leaves": mat("ground_leaves", "leaves", 0.85, (0.72, 0.75, 0.72, 1)),   # the crown's shaded inside
-         "cards": mat("ground_leaf_cards", "leaf_card", 0.85, alpha="MASK", double=True),
-         "tuft": mat("ground_tufts", "tuft", 0.93, alpha="MASK", double=True)}
+         "cards": mat("ground_leaf_cards", "leaf_card", 0.85, alpha="MASK", double=True)}
     tile = {k: T[k]["tile"] for k in T}
     nodes, notes = [], []
 
@@ -1410,12 +1460,43 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
         wp = [(w["e"], w["n"]) for w in inp.manifest["route"]["waypoints"]]
         zone = LineString(wp).buffer(30.0)
         pts = tuft_places(reg, inp, seed + 31, zone, lawn_z)
-        if len(pts):
-            q = np.array([yaw_quat(-y + rng.normal(0, 0.12)) for y in pts[:, 3]])
-            s = np.c_[rng.uniform(0.85, 1.15, len(pts)), rng.uniform(0.75, 1.3, len(pts)), np.ones(len(pts))]
+        proto = tuft_prototype(seed + 41)
+
+        def strips(pts, proto):
+            # yaw_quat turns about glTF +Y, whose X is -east: the strip's local x lies along the campus direction
+            # `yaw` after a turn of yaw + pi (not -yaw, which mirrors it and laid the strips across 45-degree edges),
+            # and its local +z then points to the right of it, out of the lawn
+            q = np.array([yaw_quat(y + math.pi) for y in pts[:, 3]]).reshape(-1, 4)
+            s = np.c_[rng.uniform(0.9, 1.1, len(pts)), rng.uniform(0.8, 1.25, len(pts)), np.ones(len(pts))]
             tt = np.c_[-pts[:, 0], pts[:, 2], pts[:, 1]]
-            add_node("ground_tufts", "grass_tuft", "lawn", [(tuft_prototype(seed + 41), M["tuft"])], instances=(tt, q, s), gl_axes=True)
-            n_tufts = len(pts)
+            # a strip whose blade bases would leave the lawn (round a corner, at the end of an edge) is left out
+            base = quat_rotate(q, tuft_bases(proto)[None] * s[:, None]) + tt[:, None]
+            on = shapely.contains_xy(reg["LAWN"], -base[..., 0].ravel(), base[..., 2].ravel()).reshape(base.shape[:2]).all(1)
+            return tt[on], q[on], s[on], on
+        if len(pts):
+            tt, q, s, on = strips(pts, proto)
+            # where a 1 m strip had to be left out (a bend, a corner) or the edge runs on past the last one, 0.5 m
+            # strips fill in: one at every 0.5 m place no kept 1 m strip covers
+            kept = shapely.union_all([LineString([(e - 0.5 * math.cos(y), n - 0.5 * math.sin(y)), (e + 0.5 * math.cos(y), n + 0.5 * math.sin(y))])
+                                      for e, n, _, y in pts[on]])
+            hp = tuft_places(reg, inp, seed + 32, zone, lawn_z, spacing=0.5)
+            hp = hp[~shapely.dwithin(kept, shapely.points(hp[:, 0], hp[:, 1]), 0.1)] if len(hp) else hp
+            proto_h = tuft_prototype(seed + 42, 0.5)
+            th, qh, sh, onh = strips(hp, proto_h) if len(hp) else (None, None, None, np.zeros(0, bool))
+            covered = int(on.sum()) + 0.5 * int(onh.sum())
+            notes.append(f"grass tufts: {int(on.sum())} strips of 1 m and {int(onh.sum())} of 0.5 m along the lawn's edge "
+                         f"within 30 m of the route ({covered:.0f} m); {int((~on).sum())} 1 m places and {int((~onh).sum())} "
+                         f"0.5 m places left out where a blade base would stand off the lawn")
+            # the material's colour is the lawn's own tint where the strips stand, so a tuft matches the grass
+            at = pts[on] if on.any() else (hp[onh] if onh.any() else pts)
+            tint = np.median(tint_l(at[:, 0], at[:, 1])[:, :3], 0)
+            mt = mat("ground_tufts", "tuft", 0.93, (float(tint[0]), float(tint[1]), float(tint[2]), 1.0), alpha="MASK",
+                     cutoff=TUFT_CUTOFF)
+            if on.any():
+                add_node("ground_tufts", "grass_tuft", "lawn", [(proto, mt)], instances=(tt, q, s), gl_axes=True)
+            if onh.any():
+                add_node("ground_tufts_short", "grass_tuft", "lawn", [(proto_h, mt)], instances=(th, qh, sh), gl_axes=True)
+            n_tufts = int(on.sum()) + int(onh.sum())
 
     anchor = glb.node("anchor_origin")
     root = glb.node("CampusGround", children=[anchor] + [n["index"] for n in nodes],

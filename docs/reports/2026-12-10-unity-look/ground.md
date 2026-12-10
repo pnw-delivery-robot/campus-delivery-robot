@@ -22,7 +22,9 @@ Pictures: `ground_eye_main_walk.jpg`, `ground_oblique_car_park.jpg`, `ground_top
 
 Known gaps
 - The grass tufts (2,117 instances) render as dark blobs in three.js; the web viewer hides them. Not checked in
-  Unity. Fix their material (alpha cut-out, normals) in `ground.py`.
+  Unity. Fix their material (alpha cut-out, normals) in `ground.py`. Fixed later on 10 Dec (double-sided cards with
+  up normals, and strips turned the wrong way): `docs/reports/2026-12-10-unity-tufts/`.
 - `EXT_mesh_gpu_instancing` is required: three.js reads it; glTFast's support was not confirmed in a run. If
-  Unity's import drops the trees, write plain nodes instead.
+  Unity's import drops the trees, write plain nodes instead. Confirmed later on 10 Dec: glTFast 6.21.0 makes one
+  object per instance (`docs/reports/2026-12-10-unity-tufts/`).
 - Stall lines exist only around the route (where the 15 cm photo was read).
