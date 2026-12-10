@@ -1,0 +1,88 @@
+# Street View walk over the walkway lines that the 2023 photo cannot settle, 9 Dec 2026, after Jih: "keep going
+# around pnw using the walking through google maps to fix the paths".
+# Our own notes of what was seen. No Google picture is saved, traced or used as a texture. Street View gives
+# kinds and counts, never lengths or positions: where a walk IS comes from the 2023 IndianaMap aerial
+# (worlds_src/pnw_hammond_extra.yaml path_corrections, docs/reports/2026-12-09-east-walk-lines/).
+# Positions are campus metres (x east, y north), the panoramas' own coordinates converted; they can be a few
+# metres off and place nothing.
+method: >-
+  Picked from `tools/campus_surface.py lines` (walkway lines over lawn or inside a building) and
+  `tools/campus_walk_fit.py` (walks on the 15 cm route picture with no fit). Panoramas opened by coordinate in
+  the built-in browser (`tools/street_view_walk.py at`), looked at and not kept. No one was signed in.
+imagery_date: "every panorama opened says Jul 2011 (read from the page)"
+views:
+  - id: pw-01
+    at: [-43.4, 18.2]
+    heading_deg: 18
+    imagery: Jul 2011
+    what: "concrete walk forking at a notice board on a post: one branch ahead to the right towards a lamp post and a brick building, one ahead to the left; lawn and trees, deep tree shade"
+    model: "the V of walks (-44.1, 21.1) -> (-27.8, 76.9) and (-48.5, 24.9) -> (-76.3, 75.6)"
+    verdict: agrees
+    notes: "Both walks are there. The right one lies under trees and runs off the 15 cm picture at y = 38, so the photo cannot fit it. No change."
+  - id: pw-02
+    at: [-26.0, -54.4]
+    heading_deg: [150, 207, 20]
+    imagery: Jul 2011
+    what: "two concrete walks crossing on a lawn; to the south they end at the edge of a car park with parked cars; to the north-north-east one runs to the brick building with a flat entrance canopy; a banner sign on a post beside the walk"
+    model: "the X of walks crossing at about (-26, -60); its two southern lines run on across the car park to (-34.7, -80.8) and (-12, -75)"
+    verdict: partly
+    notes: "The walks are there. Their lines carry on through the car park, where there is no walk: graph links, not walks. Not changed: a link through a car park is a routing question, not a line in the wrong place."
+  - id: pw-03
+    at: [-154.8, -265.7]
+    heading_deg: 188
+    imagery: Jul 2011
+    what: "a narrow concrete walk, one panel wide, straight south under a row of trees in a planted strip; east of it tall ornamental grass, then a car park with cars; west of it lawn, then a kerbed asphalt drive"
+    model: "line (-152.7, -251.6) -> (-159.9, -298.5), listed as 34 m over lawn"
+    verdict: agrees
+    notes: "The walk is there. The surface picture calls it lawn because the tree crowns hide it from above; on the 50 cm photo only the crowns show, so its position cannot be read. No change. This is most of the 40 m of walkway line still listed over lawn."
+  - id: pw-04
+    at: [91.9, 54.1]
+    heading_deg: 47
+    imagery: Jul 2011
+    what: "street corner with a low campus name sign; a concrete walk runs diagonally from the corner across the lawn to the brick building; the sidewalk along the street on the right; one large tree in the lawn between them"
+    model: "diagonal line (86.2, 54.7) -> (111.6, 78.1), 15 m of it over lawn"
+    verdict: disagrees
+    notes: "The walk is concrete and straight. The 2023 aerial (50 cm) puts its middle 1.1 to 1.4 m south-east of the line: corrected in path_corrections, 9 Dec."
+  - id: pw-05
+    at: [119.0, 80.3]
+    heading_deg: 5
+    imagery: Jul 2011
+    what: "a straight concrete walk, one panel wide, north to a double glass door in a one-storey glazed link (pale panel band above) between a brick wing on the left and a taller brick wing with metal panels above on the right; a campus map board on a stand right of the walk, a bin and a short post by the door; shrub bed left, lawn right"
+    model: "line x = 119.2 from the sidewalk to (119.2, 86.9), then on through the link (119.6, 88.9) -> (120.1, 92.4) and north to (120.3, 110.3)"
+    verdict: disagrees
+    notes: >-
+      The walk is there; the 2023 aerial puts its middle at x = 120.3 (corrected, 9 Dec). It ENDS at a door:
+      the graph line goes on through the link, 3.5 m inside the building outline, and that link is not marked
+      indoor (less than 3 m of it is well inside), so a route could be planned through Gene Stratton Porter
+      Hall's link doors. Not changed here. Whether the link has a door on its north side too: not seen.
+  # 10 Dec, second round: three of the walks `tools/campus_walk_fit.py --wide` moved, to see what the strip is.
+  - id: pw-06
+    at: [-69.2, 132.6]
+    heading_deg: 0
+    imagery: Jul 2011
+    what: "a narrow passage between two brick buildings: a flat metal canopy on posts over a door on the left, a concrete ramp with metal handrails on the right, concrete paving"
+    model: "Peregrine Path at x = -73.6, y 135 to 140; the 50 cm fit put its middle 2.2 m east"
+    verdict: cannot_tell
+    notes: "From above the photo sees the canopy and the ramp, not the walk: those two moves were left out."
+  - id: pw-07
+    at: [-42.6, 305.1]
+    heading_deg: 0
+    imagery: Jul 2011
+    what: "a straight concrete walk, about two people wide, along the west edge of a car park (accessible stalls right beside it, a kerb between); lawn on the left; an emergency call post beside the walk"
+    model: "walk at x = -43.5 from y = 186 to 363; the 50 cm fit puts its middle 1.0 to 1.4 m east"
+    verdict: agrees
+    notes: "A walk, not a kerb strip. Moved onto the fit, 10 Dec."
+  - id: pw-08
+    at: [-61.3, -343.1]
+    heading_deg: 90
+    imagery: Jul 2011
+    what: "a concrete sidewalk, one panel wide, with a lawn strip between it and the street (a glass bus shelter and a planter on that strip at the kerb); a shrub bed and trees on the other side"
+    model: "street sidewalk at y = -342 to -345; read stretch by stretch, its middle lies 1.0 to 2.0 m south of the line"
+    verdict: disagrees
+    notes: >-
+      The bright strip is the sidewalk itself: the lawn strip separates it from the kerb. NOT moved:
+      `tools/campus_walk_fit.py` takes the whole 160 m sidewalk as one straight walk, it bends a little, and no one
+      straight line fits it (68 of 320 readings agree), so it suggests nothing here.
+not_looked_at:
+  - "the walks on the route picture with no fit (Lawshe Hall's north-east corner, the walk south of Lawshe at y = -183.6, the diagonal (-68, -78) -> (-34, -126)): earlier passes (route.yaml, pass2_sulb_route.yaml) describe them; nothing new was looked at"
+  - "Calumet Hall and its courtyard walk: the hall opened in Aug 2026, after every picture there is (2011 and 2024 Street View, the 2023 aerial show the car park). Already recorded in entrances_2026-12-09.yaml; nothing to check"

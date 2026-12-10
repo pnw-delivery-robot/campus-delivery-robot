@@ -6,6 +6,7 @@
     python tools/campus_walk_fit.py --route             # only the walks the delivery route uses
     python tools/campus_walk_fit.py --yaml              # the `path_corrections` entries that would fix them
     python tools/campus_walk_fit.py --look /tmp/fit     # pictures: the photo, the line now, the line fitted
+    python tools/campus_walk_fit.py --wide --yaml       # the rest of the campus, on the 50 cm export
 
 OpenStreetMap's walkway lines are drawn by hand: they run along a walk's edge, or a metre or three beside it.
 The ground picture then shows two walks, a curb ramp lands beside its walk, and the cart is steered along
@@ -17,7 +18,8 @@ walk, or where the fitted lines of two walks cross.
 
 It suggests; a person looks at the pictures and writes the corrections with their source into
 `worlds_src/pnw_hammond_extra.yaml`. What it cannot see: a walk under a roof (not read at all: beside a tall
-light wall the photo shows the wall leaning, which reads as concrete) or in deep shadow (no fit, the line stays), a walk rebuilt since 2023, and anything outside the 15 cm picture.
+light wall the photo shows the wall leaning, which reads as concrete) or in deep shadow (no fit, the line stays), a walk rebuilt since 2023. Outside the 15 cm picture `--wide` reads the 50 cm export of the same photo
+(9 Dec 2026): pixels 0.50 by 0.66 m, so a walk under 1.5 m wide is often missed and a fit is good to about 0.4 m.
 """
 from __future__ import annotations
 
@@ -38,6 +40,7 @@ STRAIGHT = 8.0         # deg: two stretches that meet within this of a straight 
 WIDTHS = (0.9, 7.5)    # m: narrower is a kerb or a painted line, wider is a paved place
 TRIM = 0.35            # m: a reading this far from the fitted line is something else (a junction, a pad)
 MIN_READINGS, MIN_SHARE = 8, 0.25
+WIDE_MAX_WIDTH, WIDE_MAX_RMS = 3.5, 0.25   # --wide: a fit wider or more ragged than this is not trusted
 BEYOND = 20.0          # m: a point further than this past the last reading (or 15 % of the read length) keeps its place
 GRID, OFF_GRID = 3.0, 0.2  # deg: a line this near the campus grid is laid along it; m: unless its readings scatter
 #   more than this about the grid line (and half as much again as about a tilted one)
@@ -63,19 +66,27 @@ def _inside(x: float, y: float, poly: list) -> bool:
 class Evidence:
     """Where the photo shows concrete (255), cannot tell (128: shadow, a roof) or shows something else (0)."""
 
-    def __init__(self, share: Path):
+    def __init__(self, share: Path, wide: bool = False):
+        """wide: the rest of the campus, read on the 50 cm export of the same 2023 photo (its concrete picture,
+        `aerial_photo_concrete.png`, 25 cm); the 15 cm route picture is left out, it is read without `wide`."""
         meta = json.loads((SRC / "meta.json").read_text())
         lat0, lon0 = meta["lat0"], meta["lon0"]
         kx, ky = math.cos(math.radians(lat0)) * 111320, 110574
-        e = meta["route_img"]["ext"]
-        self.x0, self.x1 = (e["xmin"] - lon0) * kx, (e["xmax"] - lon0) * kx
-        self.y0, self.y1 = (e["ymin"] - lat0) * ky, (e["ymax"] - lat0) * ky
-        self.a = np.asarray(Image.open(share / "models/pnw_ground/materials/textures/route_photo_concrete.png"))
+
+        def box(key):
+            e = meta[key]["ext"]
+            return (e["xmin"] - lon0) * kx, (e["xmax"] - lon0) * kx, (e["ymin"] - lat0) * ky, (e["ymax"] - lat0) * ky
+        key, picture = ("img", "aerial_photo_concrete.png") if wide else ("route_img", "route_photo_concrete.png")
+        self.x0, self.x1, self.y0, self.y1 = box(key)
+        self.skip = box("route_img") if wide else None
+        self.a = np.asarray(Image.open(share / "models/pnw_ground/materials/textures" / picture))
         self.H, self.W = self.a.shape
         self.mx, self.my = (self.x1 - self.x0) / self.W, (self.y1 - self.y0) / self.H
-        self.photo = SRC / meta["route_img"]["file"]
+        self.photo = SRC / meta[key]["file"]
 
     def inside(self, p, margin=2.0) -> bool:
+        if self.skip and self.skip[0] - margin < p[0] < self.skip[1] + margin and self.skip[2] - margin < p[1] < self.skip[3] + margin:
+            return False
         return self.x0 + margin < p[0] < self.x1 - margin and self.y0 + margin < p[1] < self.y1 - margin
 
     def across(self, p, n):
@@ -209,9 +220,10 @@ def _line(g: np.ndarray, A, u, n):
     return (c - A[k]) / n[k], -u[k] / n[k], keep, True
 
 
-def fit(share: Path):
-    """Every straight walk on the route picture with its fitted middle line, and where each point should be."""
-    ev = Evidence(share)
+def fit(share: Path, wide: bool = False):
+    """Every straight walk on the route picture (or with `wide`, off it) with its fitted middle line, and where
+    each point should be."""
+    ev = Evidence(share, wide)
     graph = json.loads((share / "campus/pnw_hammond.geojson").read_text())
     route = json.loads((share / "campus/route_sulb_calumet.json").read_text())["waypoints"]
     pts, stretches, walks, route_pts = walks_of(graph, route)
@@ -275,6 +287,11 @@ def fit(share: Path):
         order = np.argsort(g[keep, 0])
         w["fit"].update(off_read=float(np.max(np.abs(res))), off_first=float(np.median(res[order][:5])),
                         off_last=float(np.median(res[order][-5:])))
+        if ev.skip and (w["fit"]["width"] > WIDE_MAX_WIDTH or rms > WIDE_MAX_RMS):
+            # at 50 cm a sidewalk and the kerb strip or drive beside it read as one wide strip: its middle is not the walk's
+            w["why"] = (f"50 cm export: {w['fit']['width']:.1f} m wide, rms {rms:.2f} m, too wide or ragged to trust "
+                        "(a walk read together with a kerb strip, a drive or a pad)")
+            w["fit"] = None
         out.append(w)
     # where each point should be: on its walk's fitted line, or where two walks' fitted lines cross
     lines = {}
@@ -342,12 +359,14 @@ def main():
     ap.add_argument("--yaml", action="store_true", help="print path_corrections entries")
     ap.add_argument("--json", default=None, help="write walks and moves here")
     ap.add_argument("--look", default=None, help="write a picture per walk that is off its concrete")
+    ap.add_argument("--wide", action="store_true",
+                    help="the walks OFF the 15 cm route picture, read on the 50 cm export of the same photo (coarser)")
     a = ap.parse_args()
-    ev, pts, walks, moves = fit(find_share(a.share))
+    ev, pts, walks, moves = fit(find_share(a.share), a.wide)
     walks = [w for w in walks if w["on_route"] or not a.route]
     moves = sorted((m for m in moves if m["by"] >= a.min and (m["on_route"] or not a.route)), key=lambda m: -m["from"][1])
     worst = lambda w: w["fit"]["off_read"] if w["fit"] else -1
-    print(f"{len(walks)} straight walks on the route picture; {sum(1 for w in walks if w['fit'])} with a fitted middle line. "
+    print(f"{len(walks)} straight walks {'off' if a.wide else 'on'} the route picture; {sum(1 for w in walks if w['fit'])} with a fitted middle line. "
           "Left and right are as seen walking from the first end to the second.\n")
     for w in sorted(walks, key=worst, reverse=True):
         print(describe(w, pts))

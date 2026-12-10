@@ -1,0 +1,56 @@
+# Street View walk over ground the model was unsure of, 10 Dec 2026, after Jih: "keep going around campus through
+# google maps and fix the blurred and unsured floors, grass patches and rough places".
+# Our own notes of what was seen. No Google picture is saved, traced or used as a texture. Street View gives
+# kinds, never lengths or positions: where an edge IS comes from the 2023 IndianaMap aerial (CC0); what changed
+# is in worlds_src/pnw_hammond_extra.yaml (site_patches of 10 Dec, house_blocks) and
+# docs/reports/2026-12-10-ground-survey/.
+# Positions are campus metres (x east, y north): the panoramas' own coordinates, converted. They can be a few
+# metres off and place nothing.
+method: >-
+  Picked by scanning the painted surface map (`*_surface.png` of tools/campus_paint.py) for paving alone on a
+  lawn, lawn alone in paving where the photo could not tell (shadow), and ragged paving edges; then looking at
+  each on the 2023 aerial. Panoramas opened by coordinate in the built-in browser, looked at and not kept. No
+  one was signed in. No people or number plates are described.
+views:
+  - id: gv-01
+    at: [128.3, -127.5]
+    heading_deg: 0
+    imagery: May 2024
+    what: "a residential street of jointed concrete, a curb on both sides, then a lawn strip and a concrete sidewalk on each side, houses with front lawns and driveways"
+    model: "Ontario Avenue: lawn with a row of 15 cm deep road-level pits in it (the lidar's car-surface mask found only pieces of a concrete street)"
+    verdict: disagrees
+    action: "site patch `street` x = 125 to 132 from 173rd to 171st Street, read off the 2023 aerial"
+  - id: gv-02
+    at: [184.3, 163.7]
+    heading_deg: 270
+    imagery: Jul 2011
+    what: "the north face of a multi-storey parking garage: a concrete walk along it, a narrow lawn strip, then the curb of a surface car park"
+    model: "169th St. Parking Garage, north side: a walk line with a lawn strip, then car park (the photo is in the garage's shadow there)"
+    verdict: agrees
+  - id: gv-03
+    at: [2.7, 33.8]
+    heading_deg: 180
+    imagery: Jul 2011
+    what: "a wide concrete walk to the Student Union and Library's north doors, benches and a sign beside it; lawn either side with a tree and flower beds near the building"
+    model: "two curved walks meeting north of the building, lawn between them (the photo is in the building's shadow there)"
+    verdict: agrees
+    notes: "Flower beds are lawn in the model: it has only lawn, pavement and car surfaces."
+  - id: gv-04
+    at: [17.2, -522.7]
+    heading_deg: 270
+    imagery: May 2024
+    what: "an asphalt drive with painted curbs; north of it a lawn with a large patch of worn bare soil, no paving and no curb"
+    model: "a 229 m2 concrete patch alone in the lawn at about (-2, -500): the paint read the light soil as paving"
+    verdict: disagrees
+    action: "site patch `grass` over it"
+  - id: gv-05
+    at: [-153.1, -208.8]
+    heading_deg: 0
+    imagery: Jul 2011
+    what: "a narrow concrete walk, one panel wide, under trees: a lawn strip on its west side, a mulch bed with shrubs on its east side, then the parked cars"
+    model: "the walk between the two car parks west of the main walk, lawn either side (the photo is in tree shadow there)"
+    verdict: agrees
+    notes: "The mulch bed is lawn in the model."
+not_looked_at:
+  - "house roofs and driveways next to the campus that the paint drew as paving: the 2023 aerial alone shows them (roofs, garages, a pool); fixed by `house_blocks`, no Street View needed"
+  - "ragged paving edges on the campus itself (plazas and car-park verges drawn from the photo's outline): left as they are"

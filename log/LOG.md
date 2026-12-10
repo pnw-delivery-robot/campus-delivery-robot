@@ -27,6 +27,58 @@ lawn. Not tried in Play mode, at dusk or night, or through the cart's camera. Th
 tufts. The crowns' leaf cards use the same kind of double-sided material and were not touched.
 Next: the web viewer can show the tufts again; look at the crowns' leaf cards the same way.
 
+## 2026-12-10 late (unsure ground checked in Street View and fixed at its source) · Claude with Jih · fix/east-walk-lines
+Did: Jih: "keep going around campus through google maps and fix the blurred and unsured floors, grass patches and
+rough places". Scanned the painted surface map for paving alone on a lawn (17 places, 1,062 m²), lawn alone in
+paving (292) and ragged paving edges (362), looked at each kind on the 2023 aerial, and opened five places in
+Street View (`worlds_src/street_view/ground_2026-12-10.yaml`, gv-01 to gv-05: three agree). Fixed:
+(1) Ontario Avenue was a lawn with 15 cm road-level pits along 385 m: the lidar finds asphalt by its weak echo and
+this street is concrete (gv-01, May 2024). Not added to `CONCRETE_STREETS` in `tools/campus_lidar.py`: that would
+also change the width of 171st, 172nd and Woodmar. A site patch of a new material `street` instead
+(`tools/campus_ground.py` ROAD_LEVEL), x = 125 to 132 read off the photo.
+(2) Bare soil south of 173rd Street drawn as a 229 m² concrete patch (gv-04): a grass patch.
+(3) House roofs and driveways next to the campus drawn as concrete patches: `house_blocks` (five rectangles, no
+campus building, car park or walk in them) where `tools/campus_paint.py` draws only streets and mapped walks.
+After: paving alone on a lawn 13 places, 172 m². Route, graph, map, 101 ramps and 1,100 trees unchanged.
+Evidence: `docs/reports/2026-12-10-ground-survey/`. Ground look check and walk line check all pass;
+`tools/unity_look/build_all.py` into a scratch folder: every layer check passes. Unity project not rebuilt.
+Left: ragged paving edges on the campus itself, sidewalks OSM does not map (Ontario, west Woodmar). Simulation only.
+
+## 2026-12-10 (walk lines across the rest of the campus; OSM is about 1 m north-west of the 2023 aerial) · Claude with Jih · fix/east-walk-lines
+Did: Jih: "last iteration, keep going around campus and keep fixing stuff".
+(1) Found: off the 15 cm route picture, OpenStreetMap's walk lines lie about 0.8 m west and 0.7 m north of the
+concrete on the 2023 aerial (median of 35 north-south and 16 east-west walks), the same way the route walks
+were off on 8 Dec. The OSM building outlines may share it: not checked (the repo's 2018 lidar grid is bare ground).
+(2) `tools/campus_walk_fit.py --wide`: the fit, on the 50 cm export of the photo, for the walks off the 15 cm
+picture; fits wider than 3.5 m or rms over 0.25 m are not trusted. Without `--wide` nothing changes.
+(3) 78 `move` entries from it in `worlds_src/pnw_hammond_extra.yaml` (0.5 to 2 m, strips 1.4 m wide or more,
+nothing inside or within 2 m of a building: a first try moved three indoor Peregrine Path points and that link
+lost its `indoor` mark; caught by `tests/campus_walk_lines_check.py`, fixed). Graph and map regenerated; route,
+indoor links and edge ids unchanged. Median shift left 0.44 m.
+(4) Street View Jul 2011, pw-06 to pw-08: two of the moved strips are walks; Peregrine Path north of the Student
+Union is under a canopy beside a ramp (its two moves left out); the south street sidewalk is 1 to 2 m off but
+the tool fits it as one 160 m walk and finds no straight line, so it is not moved.
+Evidence: `docs/reports/2026-12-10-campus-walk-lines/`. Walk line check all pass; `tools/unity_look/build_all.py`
+into a scratch folder: every layer check passes (truth 26/26, ground 14/14). Unity project not rebuilt. Simulation only.
+
+## 2026-12-09 (Street View walk over the walkway lines the photo cannot settle) · Claude with Jih · fix/east-walk-lines
+Did: Jih: "keep going around pnw using the walking through google maps to fix the paths". Picked the lines from
+`tools/campus_surface.py lines` (over lawn, inside buildings) and `tools/campus_walk_fit.py` (no fit), opened
+seven Jul 2011 panoramas in the built-in browser (`worlds_src/street_view/paths_2026-12-09.yaml`, nothing kept).
+(1) Fixed: east of Gene Stratton Porter Hall the diagonal walk and the walk north to the link door lay 1.1 to
+1.4 m north-west of their concrete (the diagonal 15 m on the lawn). Five `move` entries in
+`worlds_src/pnw_hammond_extra.yaml`, positions from the 50 cm export of the 2023 aerial (outside the 15 cm
+picture; the two exports agree within 0.3 m where both reach). Graph and map regenerated; the route is the same.
+(2) Checked, no change: the narrow walk west of Calumet Hall's car park is there under a row of trees (most of
+the 40 m still listed as over lawn); the V of walks north-west of the Student Union is there; Calumet Hall
+(opened Aug 2026) is newer than every picture.
+(3) Found, not changed: the walk north ends at a double glass door, but its graph line runs on through the
+one-storey link and is not marked indoor (a route could go through the doors); two walks south of the Student
+Union end at a car park and their lines run on across it.
+Evidence: `docs/reports/2026-12-09-east-walk-lines/` (brightness across each line before and after, picture).
+`tests/campus_walk_lines_check.py` all pass; lawn under walkway lines 56 m -> 40.5 m. Simulation only.
+Not run: Unity rebuild, Gazebo curb test and route drive (frozen, D-018; the route did not move).
+
 ## 2026-12-10 (the campus built inside Unity for the first time) · Claude with Jih · feat/unity-campus-look
 Did: the `unity-campus` skill on Jih's Mac, through the Unity CLI 1.0.1, no menu clicking. Unity 6000.3.30f1,
 Personal licence and Editor terms were already in place on that machine.

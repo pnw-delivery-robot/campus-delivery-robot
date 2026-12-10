@@ -181,7 +181,7 @@ PATH_MARGIN = 14.0     # and this far from a campus walkway
 
 def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, roofs: list, walks: list,
           campus: list = (), paved: list = (), open_sky: list = (), campus_paths: list = (),
-          patches: list = (), ramps: list = (), markings: list = (), up: int = 2) -> Image.Image:
+          patches: list = (), ramps: list = (), markings: list = (), houses: list = (), up: int = 2) -> Image.Image:
     """photo: the aerial picture; ext: its lon/lat box; raised: campus_ground's Ground.raised (share of each
     cell that is raised ground; under one half is road level); roofs: building outlines [[(x, y), ...]]; walks: [(width_m, [(x, y), ...])] from OpenStreetMap;
     campus: outlines of campus buildings and car parks - further than CAMPUS_MARGIN from all of them only the
@@ -194,7 +194,9 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     out of date or unclear, painted plainly as grass or concrete (asphalt ones are already in `car`); ramps:
     outlines of the curb ramps, which are concrete although the ground model cuts them into the car surface;
     markings: painted lines the model knows about (pnw_hammond_extra.yaml `markings`), drawn instead of what
-    the photo shows of them."""
+    the photo shows of them; houses: blocks of houses next to the campus (`house_blocks`) - the model has no
+    houses, and there the photo's light patches are roofs and driveways, so only streets and mapped walkways are
+    drawn, as further than CAMPUS_MARGIN from the campus."""
     kx, ky = math.cos(math.radians(lat0)) * 111320, 110574
     im = Image.open(photo).convert("RGB")
     im = im.resize((im.width * up, im.height * up), Image.BICUBIC)
@@ -237,6 +239,8 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
         for pts in campus_paths:
             dd.line([(u / 8, v / 8) for u, v in to_px(pts)], fill=255, width=max(1, int(round(2 * PATH_MARGIN / (8 * mx)))))
         on_campus |= np.asarray(m.resize((W, H), Image.NEAREST)) > 127
+    if len(houses):
+        on_campus &= ~area_mask(houses, step=1)
     is_paved = area_mask(paved, step=1) if len(paved) else np.zeros((H, W), bool)
 
     R, B = a[..., 0], a[..., 2]
@@ -367,14 +371,14 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
 
 def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campus: list = (), paved: list = (),
               open_sky: list = (), campus_paths: list = (), patches: list = (), ramps: list = (),
-              markings: list = ()) -> dict:
+              markings: list = (), houses: list = ()) -> dict:
     """Write aerial.jpg (and route.jpg) into out_dir. Returns {name: share of the picture that is walkway}.
     Painting takes about half a minute, so it is skipped when nothing it depends on has changed."""
     import hashlib
     meta = json.loads((SRC / "indiana" / "meta.json").read_text())
     h = hashlib.sha256(Path(__file__).read_bytes() + Path(__file__).with_name("campus_roads.py").read_bytes())
     h.update(np.asarray(raised, dtype=np.float32).tobytes())
-    h.update(json.dumps([roofs, walks, campus, paved, open_sky, campus_paths, patches, ramps, markings], sort_keys=True, default=float).encode())
+    h.update(json.dumps([roofs, walks, campus, paved, open_sky, campus_paths, patches, ramps, markings, houses], sort_keys=True, default=float).encode())
     for key in ("img", "route_img"):
         if key in meta:
             h.update((SRC / "indiana" / meta[key]["file"]).read_bytes())
@@ -388,7 +392,7 @@ def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campu
         if key not in meta:
             continue
         im = paint(SRC / "indiana" / meta[key]["file"], meta[key]["ext"], meta["lat0"], meta["lon0"], raised, roofs, walks,
-                   campus, paved, open_sky, campus_paths, patches, ramps, markings)
+                   campus, paved, open_sky, campus_paths, patches, ramps, markings, houses)
         im.save(out_dir / name, quality=90)
         im.info["evidence"].save(out_dir / (Path(name).stem + "_photo_concrete.png"), optimize=True)
         im.info["surface"].save(out_dir / (Path(name).stem + "_surface.png"), optimize=True)
@@ -437,4 +441,5 @@ if __name__ == "__main__":
                                [b["pts"] for b in blds] + osm["parking"], paved_, yards_,
                                [pts for k, pts in kinds_ if k in widths and k != "sidewalk"],
                                [[sp.get("material", "grass"), sp["pts"]] for sp in extra.get("site_patches", [])
-                                if sp.get("picture") is not False], (), extra.get("markings", []))))
+                                if sp.get("picture") is not False], (), extra.get("markings", []),
+                               [b["pts"] for b in extra.get("house_blocks", [])])))
