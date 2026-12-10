@@ -1,0 +1,27 @@
+{
+  "name": "com.pnw.campus-sim",
+  "version": "0.1.0",
+  "displayName": "PNW Campus Sim",
+  "description": "The PNW Hammond campus at 1:1 scale (exported by tools/unity_export.py), a menu that builds it into a scene, and the ML-Agents bridge for the delivery cart. Simulation only: nothing here is measured on site.",
+  "unity": "6000.3",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "PNW campus delivery robot team"
+  },
+  "keywords": [
+    "simulation",
+    "robotics",
+    "ml-agents",
+    "gltf",
+    "navmesh"
+  ],
+  "dependencies": {
+    "com.unity.ml-agents": "4.2.0",
+    "com.unity.cloud.gltfast": "6.19.0",
+    "com.unity.ai.navigation": "2.0.17",
+    "com.unity.modules.ai": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.physics": "1.0.0"
+  }
+}
