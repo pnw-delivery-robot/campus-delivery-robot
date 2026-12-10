@@ -7,6 +7,8 @@ Proof for the base and the motors: `docs/reports/2026-12-02-base-sizing/` (**sim
 placement check and every test now describe this cart; results are in `docs/reports/2026-12-02-cart-v2/`
 (**simulation only**). Adrian reviews the kinematics and mass in that pull request (repo rule).
 Nothing below has been tried on hardware, and no part is bought.
+Every "in simulation" below is a Gazebo result. Since 10 Dec 2026 the simulator is Unity (D-021); Gazebo is
+finalized at the tag `gazebo-final`, and none of these results is reproduced in Unity yet.
 
 Building the model changed four details of the first draft of this page, each for a measured reason:
 the casters are 150 mm, not 125 (125 mm ones fail the 30 mm lip test); the LiDAR sits low on the front of the
@@ -40,7 +42,7 @@ maintain, plus the two things this team actually researches: perception and time
 | 1 | Six driven wheels on a rocker-bogie | Two driven wheels in front, two swivel casters behind | The six-wheel cart does not turn at rated or half-stall torque (`docs/spikes/2026-12-01-domain-randomization/`). Two wheels and casters turn at the commanded rate with every motor tried (base-sizing report). In the campus model the route crosses curbs on ramps, and a legal walkway lip is 13 mm at most (ADA 303), so a compliant route needs no rocker-bogie. The real ramps and lips are not surveyed yet (issue #14). |
 | 2 | 7 × Pololu 37D 24 V 50:1 | 2 × goBILDA 5203 Yellow Jacket 71.2:1 (+1 spare), 12 V | Two 37D motors need 58 % of stall on the ramp and the 100:1 version stalls there; the goBILDA 71.2:1 needs 14 %, and crosses 13 and 20 mm lips from a standstill at half of stall (base-sizing report). A bought base is out: the AgileX Scout Mini is $4,500 to $5,000, more than the whole budget. |
 | 3 | RoboClaw behind a Teensy running micro-ROS | RoboClaw 2x30A on USB, straight to the robot computer (a Raspberry Pi since D-015) | The RoboClaw has a USB serial port, reads two quadrature encoders, runs closed-loop speed control itself, reads motor current and has E-stop inputs (Pololu product page, RoboClaw user manual). Basicmicro publishes a ROS 2 driver built on ros2_control. So the Teensy's drive firmware is work nobody has to write. |
-| 4 | RTK GPS "when needed" | RTK GPS in the first order | Nothing localises the cart today: every simulated drive uses Gazebo's true position (`docs/architecture.md`). Nav2 has an official GPS tutorial built on `robot_localization`, and INDOT's InCORS network gives free centimetre-level corrections over NTRIP. |
+| 4 | RTK GPS "when needed" | RTK GPS in the first order | Nothing localises the cart today: every simulated drive used Gazebo's true position, and Unity gives the true position too (`docs/architecture.md`). Nav2 has an official GPS tutorial built on `robot_localization`, and INDOT's InCORS network gives free centimetre-level corrections over NTRIP. |
 | 5 | ROS 2 plus custom firmware and nodes | ROS 2 with stock packages only, plus `cart_perception` and the rerouting package | Each bought part has a maintained ROS 2 driver (table below); JetPack 7.2 puts Ubuntu 24.04 on the Orin Nano, where ROS 2 Jazzy installs from packages; Ubuntu 24.04 also runs on the Raspberry Pi 5 (the TurtleBot 4's Jazzy setup uses Ubuntu 24.04 on its Pi 4; not tried by us). Without ROS 2 the team would write those drivers, the logging and the time stamps itself. |
 
 Removed with D-013: the shell and lid, the lid lock, the LTE router with its antennas and SIM, the six
@@ -109,7 +111,7 @@ E-stop button and the remote kill relay open the contactor coil; the same signal
 ```
 
 The E-stop works without any software: the button cuts motor power. Software stops (curb ahead, person
-ahead) go through the safety monitor as they do in the simulator.
+ahead) go through the safety monitor as they did in Gazebo.
 
 ## Software
 
@@ -122,10 +124,11 @@ ahead) go through the safety monitor as they do in the simulator.
 | GPS + corrections | `ublox_dgnss` (has its own NTRIP client node), or `ntrip_client` | community | `ublox_dgnss` lists the ZED-F9P over USB on Ubuntu 24.04; `ntrip_client` is released for Jazzy |
 | Position | `robot_localization` (wheel odometry + IMU + GPS) | community | Nav2's GPS tutorial uses exactly this |
 | Driving a path, avoiding obstacles | Nav2 | Open Navigation | Route Server already verified on Jazzy here |
-| **People, curbs, safety stops** | `cart_perception` | **ours (Jih, Justin): the perception paper** | runs in simulation |
+| **People, curbs, safety stops** | `cart_perception` | **ours (Jih, Justin): the perception paper** | ran in Gazebo; logic tests pass; not in Unity yet |
 | **Which route, re-planned as conditions change** | rerouting package on the Nav2 Route Server | **ours (Andre): the time-sensitive rerouting paper** | interface verified |
-| Manual driving, and who has the cart | `joy` + `teleop_twist_joy` (gamepad), `tools/wasd_teleop.py` (keyboard), `twist_mux` | ROS community; the keyboard tool is ours | works in simulation; a real gamepad is not tried |
-| Start-up, simulation | `cart_bringup`, `cart_gazebo` | ours | working |
+| Manual driving, and who has the cart | `joy` + `teleop_twist_joy` (gamepad), `tools/wasd_teleop.py` (keyboard), `twist_mux` | ROS community; the keyboard tool is ours | works with a faked gamepad; a real gamepad is not tried |
+| Start-up | `cart_bringup` (`control.launch.py`) | ours | working; its Gazebo launches and `cart_gazebo` are finalized at `gazebo-final` |
+| Simulation | Unity 6 + ML-Agents: `unity/`, `unity_bridge/` (D-021) | ours, on Unity's packages | campus built and checked in Unity; Play mode not run; no ROS 2 link |
 
 Nothing of either paper is removed. "Our own navigation" in the earlier advice meant only the low-level
 driving (follow a path, steer round a person), which Nav2 already does. Andre's work decides *which* path,
@@ -143,8 +146,8 @@ ros2 launch cart_bringup campus.launch.py gamepad:=true      # hold LB / L1 and 
 python tools/wasd_teleop.py                                  # W A S D in a terminal; Space = stop and hold
 ```
 
-Checked in simulation with a faked gamepad (`tests/teleop_mux_check.py`, `tests/campus_manual_override_check.py`):
-the cart follows the route, reverses while the gamepad says so, and takes the route up again.
+Checked with a faked gamepad (`tests/teleop_mux_check.py`, no simulator; `tests/campus_manual_override_check.py`,
+in Gazebo): the cart follows the route, reverses while the gamepad says so, and takes the route up again.
 Not checked: a real gamepad (button numbers differ between pads), Bluetooth range, any of it on the real cart.
 A gamepad is not an E-stop: the E-stop button cuts motor power without any software.
 
@@ -189,7 +192,7 @@ any network, the base station fits in the money left over.
 - **Mechatronics (Ian, Hunter):** confirm the motor and the wheel; RoboClaw speed loop with one motor and encoder; the cable-pull stop test.
 - **Electrical (Samudra, JacJac):** confirm the 12 V 20 Ah battery (30 A BMS or more) and the fuse sizes; fuse, disconnect, contactor and E-stop chain on a bench; the Jetson's and the Pi's converters.
 - **Perception (Jih, Justin):** Ubuntu 24.04 and ROS 2 Jazzy on the Raspberry Pi 5 with the LiDAR; JetPack 7.2 and ROS 2 Jazzy on the Jetson with the camera; VL53L1X two-zone bench test on the Pi's I2C pins.
-- **Routing (Andre):** InCORS account; Nav2's GPS tutorial in our simulator; the route graph and rerouting stay as designed.
+- **Routing (Andre):** InCORS account; Nav2's GPS tutorial (Gazebo had a simulated GPS; Unity has none yet); the route graph and rerouting stay as designed.
 - **Comms and security:** lab network, hotspot for corrections, remote kill, SSH keys. Security hardware returns only if a paper or a grant line needs it: **Jih to check the grant proposals, which are not in this repo.**
 
 ## Buying list

@@ -19,7 +19,10 @@ This file is the same list for people reading the repo; it is refreshed when a g
 
 ## Gates (proposed months; change them here when they move)
 
-### Gate 0: it works in simulation — done, December
+### Gate 0: it works in simulation — done in Gazebo, December; now in Unity (D-021)
+> The ticked lines below are Gazebo results, finalized at the tag `gazebo-final`. Since 10 Dec 2026 the simulator
+> is Unity 6 with ML-Agents (D-021), and none of them is reproduced there yet (`log/STATUS.md`, Next up).
+
 - [x] Cart and sensors in Gazebo with ROS 2 (rebuilt for the two-wheel cart on 2026-12-02)
 - [x] Campus world with roads, curbs, ramps, trees and people
 - [x] Perception MVP drives SULB to Calumet Hall without hitting anyone and stops before curbs
@@ -28,7 +31,10 @@ This file is the same list for people reading the repo; it is refreshed when a g
 - [x] Two computers decided, battery maths done, parts placed, campus furniture and night tried in simulation (D-015)
 - [x] Something that sees a bench seat found and proven in simulation: a forward 3D LiDAR (D-016)
 - [x] Jih: yes to buying it (plan v4, D-017); two casters stay until the lips are measured (issue #25)
-- [ ] Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu`, `/odom`; then Nav2
+- [x] The campus built inside Unity at 1:1 through the Unity CLI (D-019, D-020, `docs/reports/2026-12-10-unity-first-run/`)
+- [ ] In Unity: Play mode and the Python ML-Agents link, then the LiDARs, then the drive, curb and furniture tests
+- [ ] Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu`, `/odom`; then Nav2 (parked on
+  `feat/localization` with Gazebo; Unity has no IMU, GPS or ROS 2 link yet)
 
 ### Gate 1: every part chosen — end of December
 - [x] Steering decision (#12): two driven wheels and casters, D-013 (owners still to confirm)

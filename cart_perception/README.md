@@ -1,6 +1,8 @@
 # cart_perception: perception MVP
 
-Runs in simulation today; the same nodes are meant for the Jetson with the real sensors later.
+Ran in the Gazebo simulator, finalized at the tag `gazebo-final` (D-021); the same nodes are meant for the
+Jetson with the real sensors later. The simulator is Unity now, and Unity has no ROS 2 link or LiDAR/ToF sensors
+yet, so today only the logic tests run these nodes.
 
 ```
 /scan ──► lidar_obstacles ──► /perception/obstacles (vision_msgs/Detection3DArray, tracked, base_link)
@@ -22,12 +24,13 @@ Runs in simulation today; the same nodes are meant for the Jetson with the real 
 Mount poses come from `params/cart.yaml` (installed copy in `cart_description/share/.../params`).
 
 ```bash
-ros2 launch cart_perception perception.launch.py            # with any sim launch
-ros2 launch cart_bringup campus.launch.py                   # campus + people + route + perception
 python -m pytest cart_perception/test                       # logic tests, no ROS needed
-python tests/campus_perception_eval.py --lighting day       # score against ground truth (sim only)
-python tests/curb_eval.py                                   # ToF curb detection on the test track
+ros2 launch cart_perception perception.launch.py            # on the real cart, or with a sim launch at gazebo-final
 ```
+
+At the tag `gazebo-final` (history): `ros2 launch cart_bringup campus.launch.py` (campus, people, route and
+perception), `python tests/campus_perception_eval.py --lighting day` (score against ground truth, simulation
+only) and `python tests/curb_eval.py` (ToF curb detection on the test track).
 
 Known limits (MVP): 2D LiDAR only sees what crosses its plane at 22.5 cm (low curbs, tables and
 overhangs are invisible to it); no classification without a camera detector; tracks live in the drifting

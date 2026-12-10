@@ -1,9 +1,11 @@
 # Life on the Unity campus: layers, doors, people, lawn drag, a walk-around camera, URP
 
-**Simulation only.** Nothing here is measured on PNW's campus, and **none of it has been run in Unity**: it was
-written on 10 Dec 2026 on a machine without a Unity Editor. What was checked instead, and how, is in
-[Verified against source, and never run](#verified-against-source-and-never-run). The first person to open the
-project on a Mac with Unity 6000.3.30f1 is the first test (README, First run).
+**Simulation only.** Nothing here is measured on PNW's campus. It was written on 10 Dec 2026 on a machine
+without a Unity Editor; what was checked then, and how, is in
+[Verified against source, and never run](#verified-against-source-and-never-run). Later that day it was built
+inside Unity on Jih's Mac (`docs/reports/2026-12-10-unity-first-run/`): it compiles, the layers load, 76 doors
+have controllers, both NavMeshes bake and the EditMode tests pass. **Not run yet: Play mode**, so no door has
+opened, no person has walked and no lawn drag has acted on the cart in Unity (README, First run, step 7).
 
 Jih (9 Dec): "dont use gazebo as reference, that one sucks. build grass, paths, buildings, doors, etc add
 animations, collisions". Jih (9 Dec, on grass): "the cart stay on path, if it deviates then yes, it should
@@ -155,8 +157,9 @@ they came from); the cart never goes indoors (D-018).
 
 ## Lawn drag
 
-`LawnDrag` on the cart (`Runtime/Life/LawnDrag.cs`; added by PNW > Add Cart To Scene). The Gazebo simulator's law
-(`cart_gazebo/plugins/terrain_drag.py`, `docs/reports/2026-12-09-grass/`): every wheel whose contact is on lawn is
+`LawnDrag` on the cart (`Runtime/Life/LawnDrag.cs`; added by PNW > Add Cart To Scene). The law of the Gazebo
+simulator finalized at `gazebo-final` (`cart_gazebo/plugins/terrain_drag.py`, `docs/reports/2026-12-09-grass/`),
+now kept here: every wheel whose contact is on lawn is
 pushed back with **(0.2 + 0.2 per m/s x speed) x the weight that wheel carries**, against its motion, fading to zero
 below 0.05 m/s. **0.2 and 0.2 are chosen, not measured** (`worlds_src/pnw_hammond_extra.yaml` ground.turf). The
 weight per wheel is its standing share, the minimum-norm least-squares loads that balance about the centre of mass.

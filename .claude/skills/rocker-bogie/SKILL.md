@@ -5,6 +5,8 @@ description: Domain knowledge for the cart's six-wheel rocker-bogie suspension -
 > **Retired by decision D-013 (2026-12-02).** The cart is now two driven wheels and two swivel casters; there is
 > no rocker-bogie in `params/cart.yaml`, the simulator or the CAD. This skill is kept as the record of what the
 > six-wheel design was and what its spikes measured (`docs/spikes/`). Do not apply it to the current cart.
+> Its Gazebo parts (the differential plugin, `tests/drive_test.py`) are finalized at the tag `gazebo-final` and
+> are history only; the simulator is Unity since D-021 and has no rocker-bogie.
 
 
 # Rocker-bogie

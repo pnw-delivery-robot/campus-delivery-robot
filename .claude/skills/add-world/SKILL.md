@@ -1,53 +1,50 @@
 ---
 name: add-world
-description: Create or extend a Gazebo world for the delivery cart - the test track, the SULB to Calumet Hall walkway, obstacles, pedestrians and day/dusk/night lighting. Use when a task needs a new world, new obstacles or lighting presets.
+description: Change or extend the world the cart drives in - since D-021 the Unity campus, generated from worlds_src/ by tools/gen_campus.py and built into Unity layers by tools/unity_look/ - ground, obstacles, props, parked cars, doors, people and lighting. The Gazebo worlds (test track, campus SDF, lighting presets) are finalized at the tag gazebo-final and are history only. Use when a task needs new ground, obstacles, props or lighting in the simulator.
 ---
 
 # Worlds
 
-Worlds are generated, like the cart. `tools/gen_world.py` writes the test track (left-side bump,
-full-width step, 1:12 ramp, two LiDAR posts). Generated worlds are never edited by hand.
+Since 10 Dec 2026 (D-021) the simulator is Unity. Its campus is generated, like the cart, and never built or edited
+by hand in the Unity Editor:
 
-## Add a world
+```
+worlds_src/ ──tools/gen_campus.py──► generator output ──tools/unity_export.py──► truth layer (campus.glb, manifest, cart.json)
+                                                      └─tools/unity_look/{ground,buildings,props}.py──► look layers
+python tools/unity_look/build_all.py      # all of the above into unity/com.pnw.campus-sim/Campus/, then every check
+```
 
-1. Write a generator `tools/gen_world_<name>.py` (copy `gen_world.py`'s structure: `static_box`
-   helpers, physics, the Physics/UserCommands/SceneBroadcaster systems, Sensors + Imu systems when
-   `--sensors`, and `<include><uri>model://cart</uri>`).
-2. Keep `real_time_factor` 1 for launches and 0 (as fast as possible) for tests.
-3. Install it: add a custom command in `cart_gazebo/CMakeLists.txt` like the test track's.
-4. Launch: `ros2 launch cart_bringup sim.launch.py world:=$(ros2 pkg prefix cart_gazebo)/share/cart_gazebo/worlds/<name>.sdf`.
+`docs/unity/campus-import.md` and `docs/unity/layers.md` hold the contract; the `unity-campus` skill puts it into
+Unity.
 
-## PNW Hammond campus (built 2026-12-01 from OpenStreetMap)
+## Change the campus
 
-`tools/gen_campus.py` (see also the `campus-replica` skill and `docs/campus-sources.md`) builds `cart_gazebo/worlds/pnw_hammond.sdf` and the Nav2 route graph
-`cart_navigation/graphs/pnw_hammond.geojson` from `worlds_src/pnw_hammond_osm.json` (OSM extract, ODbL,
-local metres, origin at the SULB centroid) plus `worlds_src/pnw_hammond_extra.yaml` (things OSM lacks:
-Calumet Hall's footprint is a guess; delivery endpoints).
-
-- Flags: `--lighting day|overcast|dusk|night`, `--clutter N --seed S` (random benches, bins, poles,
-  trees beside walkways), `--sensors`, `--rtf 0` for tests, `--route-json` for the SULB → Calumet route.
-- Keep many small shapes in ONE static link (visuals and collisions with their own `<pose>`):
-  hundreds of separate links made DART crawl.
-- Replace guesses with the route survey (RG-R1): door positions, lips, ramps, curb cuts, surfaces.
-  Edit `pnw_hammond_extra.yaml`, never the generated files. Re-extracting OSM changes graph ids:
-  tell Andre first (his edge costs are keyed by id).
-- Test: `python tests/campus_route_drive.py` drives the route with pure pursuit on ground truth.
-- Ground is the 2023 IndianaMap aerial photo (`--ground photo`, default). People walk (`ped_N`, moved by
-  `cart_gazebo/scripts/pedestrians.py`). Still missing: slopes (DART heightmaps misbehave), real curb
-  cuts, street lights for night, facades.
-
-## Lighting presets
-
-One world, three `<light>` and `<scene>` settings selected by a generator flag: `day` (sun high,
-ambient bright), `dusk` (sun low, warm, long shadows), `night` (sun off, street-light point lights).
-The perception evaluation runs every preset.
-
-## Pedestrians
-
-Gazebo `<actor>` elements with scripted trajectories (walking skin from Gazebo Fuel, cached
-offline in `cart_gazebo/models/` with its license). Actors give ground truth for detection metrics.
+- **Where things are** (outlines, heights, levels, curbs, walkway lines, routes): `worlds_src/` and the generator,
+  with the source rules of the `campus-replica` skill. Things OpenStreetMap lacks go in
+  `pnw_hammond_extra.yaml`, building details in `pnw_hammond_building_details.yaml`. Re-extracting OSM changes
+  graph ids: tell Andre first (his edge costs are keyed by id).
+- **How things look, props, parked cars, doors:** the layer generators in `tools/unity_look/`. Each layer has its
+  contract (`docs/unity/layers.md`) and its check (`tests/unity_look_<layer>_check.py`). Positions come from
+  data; looks never move a collider, a height or a trunk.
+- **What moves** (doors opening, people walking, lawn drag): C# in `unity/com.pnw.campus-sim/Runtime/Life/`
+  (`docs/unity/life.md`). How many people and how fast are ML-Agents environment parameters.
+- **Lighting:** one daytime sun from `CampusSceneBuilder`, chosen, not measured. No dusk or night preset in Unity
+  yet.
 
 ## How to verify
 
-`gz sdf -k <world>.sdf` is valid, `python tools/snapshot.py`-style picture shows the scene, and
-`tests/drive_test.py` (or a world-specific test) runs headless to completion.
+`python tools/unity_look/build_all.py` passes every check; in Unity `CampusBatch.BuildAll`, `CampusBatch.Report`
+with no errors, `CampusBatch.Screenshot` looked at, `unity test unity/CampusSim --mode EditMode` exit 0. Then the
+checks `CLAUDE.md` section 6 lists for the files you touched. Simulation only.
+
+No test track or other scene exists in Unity yet. Driving tests on the campus (curbs, lawn, route) have no Unity
+version yet either: the Gazebo tests at `gazebo-final` were the last evidence.
+
+## Gazebo worlds (finalized, history)
+
+At the tag `gazebo-final`, `tools/gen_world.py` wrote the test track (left-side bump, full-width step, 1:12 ramp,
+two LiDAR posts) and `tools/gen_campus.py --world` the campus SDF installed by `cart_gazebo/CMakeLists.txt`, with
+`--lighting day|overcast|dusk|night`, `--clutter N --seed S` and people moved by
+`cart_gazebo/scripts/pedestrians.py`; they were checked with `gz sdf -k` and `tests/campus_route_drive.py`.
+Nobody extends them. `tools/gen_campus.py` still writes an SDF world on every run because `tools/unity_export.py`
+reads the generator's output from it.

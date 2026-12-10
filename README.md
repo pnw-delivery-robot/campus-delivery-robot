@@ -2,64 +2,68 @@
 
 Simulation playground and design source for a bare-bones delivery cart at Purdue University Northwest
 (Hammond), driving between SULB and Calumet Hall: two driven wheels, two casters, an open frame and a bucket
-(decision D-013, `docs/design-v2.md`). The cart is described once in `params/cart.yaml`;
-the build123d CAD, the Gazebo model and the test worlds are all generated from it.
+(decision D-013, `docs/design-v2.md`). The cart is described once in `params/cart.yaml`; the build123d CAD and
+the Unity campus and cart are generated from it and from the measured campus in `worlds_src/`.
 
-> **9 Dec 2026: the Gazebo simulator is frozen (decision D-018).** The simulator is moving to Unity 6 with
-> ML-Agents. The Gazebo files stay in the repo as they were on that day (branch `frozen/gazebo-2026-12-09`) and
-> nobody keeps them passing. `worlds_src/`, the campus generator, `params/cart.yaml` and the CAD stay in
-> use: the Unity campus and cart are built from them.
+> **Since 10 Dec 2026 Unity is the project's simulator (decision D-021).** Unity 6 with ML-Agents (`unity/`,
+> `unity_bridge/`, `docs/unity/`) is the simulator of record: every new simulation result comes from it. The
+> Gazebo simulator is finalized and dropped. Its files stay in the repo unchanged, as history; the finalized
+> version is the tag `gazebo-final`. `worlds_src/`, the campus generator, `params/cart.yaml` and the CAD stay in
+> use: the Unity campus and cart are built from them. The ROS 2 code for the real cart stays.
 
-| CAD (build123d) | In Gazebo |
+| CAD (build123d) | The campus in Unity (10 Dec 2026, simulation only) |
 | --- | --- |
-| ![CAD v2](cad/renders/cart_iso.png) | ![The cart in Gazebo](docs/img/cart_three_quarter.png) |
+| ![CAD v2](cad/renders/cart_iso.png) | ![The Student Union's west side in Unity](docs/reports/2026-12-10-unity-first-run/student_union_west.jpg) |
 
 > **Simulation is for development, never for performance claims.** Results from this repo are labelled
-> "simulation only". Gazebo does not reproduce glare, rain or snow.
+> "simulation only". The Unity campus has no glare, rain or snow.
 
-## What works today (2026-12-02)
+## What works today
+
+`log/STATUS.md` is the full, current list. In short:
 
 | Piece | State | Evidence |
 | --- | --- | --- |
-| `params/cart.yaml` → Gazebo model, with param checks | working | `python tools/gen_model.py` |
-| Two driven wheels and two swivel casters, driving in Gazebo Harmonic: turns at the commanded rate, crosses a 30 mm lip at 0.6 m/s, no tip under 2.5 m/s² braking | working, simulation only | [cart v2 report](docs/reports/2026-12-02-cart-v2/) |
-| Manual driving: gamepad or keyboard over autonomy, through one command mux | working in simulation; no real gamepad tried | `python tests/teleop_mux_check.py` |
-| IMU, 2D LiDAR (RPLIDAR C1 datasheet range; 230° arc the frame leaves clear), colour camera, two VL53L1X ToF curb sensors (two zones each) | working, headless | `tests/ros_drive_check.py` |
-| ROS 2 Jazzy launch + bridge (`/cmd_vel`, `/odom`, `/tf`, `/imu`, `/scan`, `/camera/image`, `/tof/left`, `/tof/right`, `/joint_states`, `/ground_truth`) | working | `bash tests/ros_smoke.sh` |
-| build123d CAD → STEP, renders, sim meshes, design checks | working (concept v2, for Adrian) | `cad/README.md`, `cad/checks.json` |
-| Nav2 Route Server interface for Andre's rerouting | interface verified, no campus graph yet | `routing-interface` skill |
+| The PNW Hammond campus in Unity at 1:1: ground, 17 hollow buildings with 76 doors, props and parked cars, from OpenStreetMap, the 2023 aerial photo and public lidar | built inside Unity and checked, simulation only; Play mode not run yet | [first run](docs/reports/2026-12-10-unity-first-run/), `docs/unity/README.md` |
+| `params/cart.yaml` → the Unity cart (`cart.json`), with checks | working | `python tools/unity_look/build_all.py` |
+| Python ML-Agents bridge (`unity_bridge/`): camera in, drive commands out | tests pass without Unity; never connected to Unity yet | `docs/unity/python-bridge.md` |
+| Lawn drag, doors and walking people in Unity | written, EditMode tests pass; never run in Play mode | `docs/unity/life.md` |
+| build123d CAD → STEP, renders, design checks | working (concept v2, for Adrian) | `cad/README.md`, `cad/checks.json` |
+| Manual driving (ROS 2): gamepad or keyboard over autonomy, through one command mux | checked with a faked gamepad; no real gamepad tried | `python tests/teleop_mux_check.py` |
+| Perception, curb detector and safety monitor (ROS 2, for the real cart) | logic tests pass; driven only in Gazebo | `cart_perception/README.md` |
+| Nav2 Route Server interface for Andre's rerouting; campus route graph from OpenStreetMap | interface verified | `routing-interface` skill |
+| Driving over lips, braking, curbs, grass, furniture, the covered walkway, the route drive | Gazebo results only, at `gazebo-final`; none reproduced in Unity | `docs/reports/` |
 | Stereo depth, IMU noise from datasheets | not started | `docs/sensors.md` |
-| PNW Hammond campus world: 2023 aerial photo, roads at road level with lawns and walkways one curb (0.15 m) higher, generated curb ramps, real trees from public lidar, walking people, lighting presets, walkway route graph | working, unsurveyed (Calumet Hall traced ±5 m, ramps generated, one curb height) | `docs/reports/2026-12-02-campus-levels/`, `docs/img/campus_levels_map.png` |
-| Domain randomization: 200 flawed carts on the test track | 93 % finish; steps ≥ 30 mm are the weak point | [spike](docs/spikes/2026-12-01-domain-randomization/README.md) |
-| Turning (skid steer) | **fails at rated motor torque**: steering decision needed (RG-D7) | same spike, part 2 |
 | Dev container | not started | |
 
-## Quickstart (Linux, conda/RoboStack, verified)
+## Quickstart: the campus in Unity (simulation only)
+
+On a Mac with Unity 6000.3.30f1 and the Unity CLI (checked on Jih's Mac, 10 Dec). Full steps: `docs/unity/README.md`
+and the `unity-campus` skill.
+
+```bash
+pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless
+python tools/unity_look/build_all.py       # generator, truth and look layers, every check -> unity/com.pnw.campus-sim/Campus/
+unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll   # twice on a fresh project
+unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.Report     # must report no errors
+unity test unity/CampusSim --mode EditMode
+```
+
+The Python bridge (mlagents-envs 1.1.0 needs Python 3.10.1 to 3.10.12):
+
+```bash
+uv venv --python 3.10.12 .venv-unity && uv pip install --python .venv-unity/bin/python "./unity_bridge[test]"
+.venv-unity/bin/python -m pytest unity_bridge/tests
+```
+
+## The real cart's ROS 2 code (Linux, conda/RoboStack, verified)
 
 ```bash
 micromamba create -f environment.yml && micromamba activate cart-sim
 export COLCON_LOG_PATH=build/colcon_log     # colcon's default log/ is our project log
-colcon build
-source install/setup.bash
-ros2 launch cart_bringup sim.launch.py            # headless; add gui:=true for the Gazebo window
-# in a second terminal (same env, sourced):
-ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.5}}"
-```
-
-Tests:
-
-```bash
-bash tests/ros_smoke.sh                      # launches the sim, checks every topic and a 5 s drive
-python tests/drive_test.py --lip 0.03        # Gazebo-only obstacle test, prints JSON
-python tools/snapshot.py                     # saves pictures of the cart to docs/img/
-```
-
-Campus and robustness:
-
-```bash
-ros2 launch cart_bringup sim.launch.py world:=$(ros2 pkg prefix cart_gazebo)/share/cart_gazebo/worlds/pnw_hammond.sdf
-python tools/dr_batch.py --runs 50 --jobs 4      # domain randomization batch on the test track
-python tests/turn_test.py --grid                 # can the cart turn?
+colcon build && source install/setup.bash
+python -m pytest cart_perception/test        # perception, curb detector, safety monitor logic
+python tests/teleop_mux_check.py             # gamepad over keyboard over autonomy
 ```
 
 CAD (separate toolchain, see [`cad/README.md`](cad/README.md)):
@@ -69,28 +73,33 @@ uv tool install cad && cad telemetry off && cad server start
 cd cad && cad run src/checks.py && cad run src/exports.py
 ```
 
-Watch the sim from a browser: `ros2 launch foxglove_bridge foxglove_bridge_launch.xml`, then open
-Foxglove and connect to `ws://localhost:8765`.
+The finalized Gazebo simulator (history): `git checkout gazebo-final`, then that version's README
+(`ros2 launch cart_bringup sim.launch.py`, `bash tests/ros_smoke.sh`, `python tests/drive_test.py --lip 0.03`).
+Nobody keeps it passing.
 
-macOS, Windows (WSL2) and the dev container are planned; see `docs/` once they are verified. RoboStack ships
-the same packages for osx-arm64 and win-64, but nobody has run them for this repo yet.
+macOS for the ROS 2 env, Windows (WSL2) and the dev container are not verified. RoboStack ships the same packages
+for osx-arm64 and win-64, but nobody has run them all for this repo yet.
 
 ## Layout
 
 ```
 params/cart.yaml        single source of truth: geometry, masses, motors, sensors
 cad/                    build123d CAD of the cart: src/, renders/, checks.json (STEP is a build output)
-tools/                  gen_model.py (SDF), gen_world.py (test track), gen_campus.py (campus), dr_batch.py,
-                        snapshot.py, compare_renders.py
-cart_description/       ROS package; builds the model from params at colcon build time; meshes/ from CAD
-cart_gazebo/            worlds, bridge config, pedestrians, route follower
-cart_bringup/           sim.launch.py, campus.launch.py, control.launch.py (command mux, gamepad)
-cart_navigation/graphs/ Nav2 Route Server graph of the campus walkways (generated from OSM)
+unity/                  the simulator: Unity package com.pnw.campus-sim and project CampusSim
+unity_bridge/           Python side of the ML-Agents bridge: camera in, drive commands out
 worlds_src/             campus OSM extract (ODbL), Indiana aerial photo and elevation (CC0), USGS lidar tiles
-                        (public domain) + hand additions; tools/gen_campus.py builds the world,
-                        tools/campus_lidar.py derives car surfaces and trees from the lidar
-tests/                  drive_test.py, ros_drive_check.py, ros_smoke.sh
-docs/                   sensors.md (cited specs), references.md (reading list), spikes/, wiki/ (wiki source)
+                        (public domain) + hand additions
+tools/                  gen_campus.py (campus generator) and the campus_*.py it uses, unity_export.py and
+                        unity_look/ (the Unity campus), placement_search.py, power_budget.py, wasd_teleop.py
+cart_perception/        perception, curb detector, safety monitor (ROS 2, for the real cart)
+cart_bringup/           control.launch.py (command mux, gamepad); sim.launch.py, campus.launch.py (Gazebo, history)
+cart_navigation/graphs/ Nav2 Route Server graph of the campus walkways (generated from OSM)
+cart_description/       ROS package: a copy of the params for the nodes, meshes/ from CAD, and the Gazebo cart
+                        model generated at build time (history)
+cart_gazebo/            the finalized Gazebo simulator (history, tag gazebo-final)
+tests/                  unity_*_check.py and campus_*_check.py (no simulator), teleop checks; the rest are
+                        Gazebo tests (history)
+docs/                   unity/ (the simulator), sensors.md, references.md, reports/, spikes/, wiki/ (wiki source)
 goals/                  research goals; seeded as GitHub issues by .github/workflows/seed-issues.yml
 log/                    project log: read it before working, update it before finishing
 .claude/skills/         skills for Claude Code agents (see VENDORED.md)

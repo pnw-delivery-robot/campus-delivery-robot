@@ -3,6 +3,9 @@
 Claude Code loads every `<name>/SKILL.md` here. Project skills were written for this repo; vendored
 skills were copied from public repos at a pinned commit, with their licence file kept next to them.
 
+Since D-021 (10 Dec 2026) the simulator is Unity. The Gazebo simulator is finalized at the tag `gazebo-final`
+and kept as history: skill text about Gazebo describes that version only.
+
 ## Project skills (written here, Apache-2.0 like the repo)
 
 | Skill | Use it when |
@@ -12,18 +15,19 @@ skills were copied from public repos at a pinned commit, with their licence file
 | `repo-conventions` | branching, commits, PRs, secrets |
 | `research-goal` | adding, closing or updating a research goal / GitHub issue |
 | `cad-iterate` | changing the cart's CAD (`cad/src/`) |
-| `cad-to-sim` | moving CAD changes into the Gazebo model |
+| `cad-to-sim` | carrying params or CAD changes into the Unity cart (`cart.json`); its Gazebo model part is history |
 | `rocker-bogie` | anything about suspension geometry, stops, the differential |
 | `onshape-release` | exporting STEP for Adrian's Onshape work |
-| `sim-run` | running or debugging the Gazebo sim and its tests |
+| `sim-run` | running or debugging the Unity simulation and its checks; how to reach the finalized Gazebo one |
+| `unity-campus` | building, running and checking the campus inside Unity through the Unity CLI |
 | `add-sensor` | adding or correcting a sensor (datasheet first) |
-| `add-world` | building or changing a world (test track, the OSM campus world) |
+| `add-world` | changing the world the cart drives in (the generated campus and its Unity layers); the Gazebo worlds are history |
 | `ros2-package` | creating a new ROS 2 package in this repo |
 | `routing-interface` | Nav2 Route Server graph, Andre's edge costs, traversal logs |
 | `perception-eval` | detector evaluation, datasets, privacy (blur) rules |
 | `dev-env-doctor` | an environment won't build or run on someone's machine |
-| `sim-robustness` | domain randomization batches, the turning test, the campus route drive |
-| `campus-replica` | making the Gazebo campus match the real PNW Hammond campus (sources, tracing, rules) |
+| `sim-robustness` | domain randomization batches, the turning test, the campus route drive (all Gazebo, history at `gazebo-final`) |
+| `campus-replica` | making the generated campus (the one Unity is built from) match the real PNW Hammond campus (sources, tracing, rules) |
 | `street-view-survey` | checking curbs, ramps and crossings in Google Maps / Street View and recording what was seen (look, don't take) |
 | `component-placement` | deciding and checking where the bought parts go: fields of view, blind zones, ramps vs curbs, heat, cables |
 
@@ -46,6 +50,10 @@ skills were copied from public repos at a pinned commit, with their licence file
 - `gazebo/SKILL.md`, `navigation/SKILL.md`: one line each, marked `[campus-delivery-robot patch]`,
   pointing to this repo's `sim-run`, `add-world` and `routing-interface` skills instead of robium's
   own project layout. Keep the marker so a re-vendor can find them.
+- Since D-021 the vendored `gazebo` skill applies only to the finalized Gazebo simulator (tag `gazebo-final`):
+  use it to read or debug that version, never for new simulator work. Its patch line still points to `sim-run`
+  and `add-world`, whose "Gazebo (finalized, history)" sections say how to reach that version. The
+  `navigation` patch line names Gazebo Harmonic; Nav2 is for the real cart, and no simulator runs it today.
 - Unity skills (added 2026-12-10, for the Unity 6 simulator; vetting in the 2026-12-09 skills report): each
   vendored `SKILL.md` has a `> **Vendored** from ...` header under its frontmatter naming the repo, commit,
   licence and what was removed. Frontmatter is unchanged.

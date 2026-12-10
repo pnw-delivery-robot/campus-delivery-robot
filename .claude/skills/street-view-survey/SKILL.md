@@ -1,6 +1,6 @@
 ---
 name: street-view-survey
-description: Walk the PNW Hammond campus in Google Maps / Street View (or any street-level imagery) to check curbs, curb ramps, crossings, walkway surfaces and obstacles against the Gazebo campus, and record what was seen as the team's own notes. Use when someone says "look at campus in Google Maps", "check the curbs", "is there a ramp at X", or before changing ground levels, ramps or route edges in worlds_src/.
+description: Walk the PNW Hammond campus in Google Maps / Street View (or any street-level imagery) to check curbs, curb ramps, crossings, walkway surfaces and obstacles against the generated campus (the one Unity is built from since D-021), and record what was seen as the team's own notes. Use when someone says "look at campus in Google Maps", "check the curbs", "is there a ramp at X", or before changing ground levels, ramps or route edges in worlds_src/.
 ---
 
 # Street-view survey of the campus
@@ -28,8 +28,9 @@ newer and gives positions; the 2018 lidar gives heights. So:
    the lidar: about 15 cm is a full curb, about 0 is flush. Nothing rebuilt after 2018 is in it (the bell tower
    walk and its drive, the Calumet Hall site).
 3. `python tools/street_view_walk.py route --every 25` lists the stops of a walk with a panorama link each and
-   what the simulator has there (`model_says`); `--views views.json` gives the same stops to
-   `tools/campus_snapshot.py`, `--rows rows.yaml` writes empty survey rows; `where "<link>"` turns the link a
+   what the generated campus has there (`model_says`); `--views views.json` gives the same stops to
+   `tools/campus_snapshot.py` (Gazebo pictures, history at `gazebo-final`; in Unity use `CampusBatch.Screenshot`),
+   `--rows rows.yaml` writes empty survey rows; `where "<link>"` turns the link a
    page ends up at into campus metres. The tool never contacts Google and saves no picture.
 4. Street View's coverage layer (`.../maps/@<lat>,<lon>,19z/data=!5m1!1e5`: the lines that light up when the
    little person is picked up) is a checklist of walks that existed in July 2011 (Jih, 8 Dec). It is the

@@ -1,9 +1,15 @@
 # The simulator in Unity
 
-Since D-018 (9 Dec 2026) the simulator is Unity 6 with ML-Agents; the Gazebo one is frozen. How it is built:
-D-019. **Nothing here has been opened in Unity yet.** Everything below was checked in Python, against the
-sources of the Unity packages, or with a C# parser; the first person to open the project on a machine with
-Unity runs the checks in "First run" and writes the result in `log/LOG.md`. Simulation only.
+Unity 6 with ML-Agents is the project's simulator of record (D-021, 10 Dec 2026; started by D-018). Every new
+simulation result comes from here. The Gazebo simulator is finalized at the tag `gazebo-final` and kept as
+history; its results say nothing about Unity until reproduced here. How it is built: D-019, D-020. The campus and
+the cart are generated from `worlds_src/`, the campus generator and `params/cart.yaml`: change those and rebuild,
+never the scene by hand.
+
+**Run in Unity since 10 Dec 2026** on Jih's Mac, through the Unity CLI: the package compiles, `CampusBatch.BuildAll`
+and `Report` run clean, EditMode tests 44 of 44 (`docs/reports/2026-12-10-unity-first-run/`). **Not run yet:**
+Play mode (people, doors, the cart driving) and the Python link. Whoever runs them follows "First run" below and
+writes the result in `log/LOG.md`. Simulation only.
 
 ## What is where
 
@@ -54,6 +60,8 @@ Unity runs the checks in "First run" and writes the result in `log/LOG.md`. Simu
 ## Not built yet
 
 The 2D and 3D LiDARs (plan: our own sensor on `RaycastCommand`, `research/lidar-and-reconstruction.md` Part 1),
-a depth camera and minimap like IndustryNav's, curb lips, the safety monitor, the Gazebo tests rebuilt one by one,
-indoor scenes inside the hollow buildings. Lawn drag, walking people, parked cars (the props layer) and doors are
-written since 10 Dec but have never run ([life.md](life.md)).
+a depth camera and minimap like IndustryNav's, curb lips, the safety monitor, indoor scenes inside the hollow
+buildings, and Unity tests for what only Gazebo has tested so far: driving over lips, braking, curbs, the lawn,
+drops, furniture, the covered walkway, the route drive (`CLAUDE.md` section 6 names the Gazebo test at
+`gazebo-final` that was the last evidence for each). Lawn drag, walking people, parked cars (the props layer) and
+doors are built into the scene since 10 Dec but have never run in Play mode ([life.md](life.md)).

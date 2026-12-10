@@ -1,25 +1,35 @@
 # Simulation workflow
 
 > Simulation is for development, never for performance claims. Label results "simulation only".
+> Since 10 Dec 2026 (D-021) the simulator is **Unity 6 with ML-Agents**. The Gazebo simulator is finalized at the
+> tag `gazebo-final` and kept as history.
 
 | Command | What it does |
 | --- | --- |
-| `ros2 launch cart_bringup sim.launch.py` | cart on the test track, headless (`gui:=true` for the window) |
-| `bash tests/ros_smoke.sh` | launch + check every topic + a 5 s drive |
-| `python tests/drive_test.py --lip 0.03` | bump, step, ramp test without ROS, prints JSON |
-| `python tools/snapshot.py` | pictures of the cart into `docs/img/` |
-| `ros2 launch cart_bringup sim.launch.py world:=…/worlds/pnw_hammond.sdf` | the PNW Hammond campus (from OpenStreetMap) |
-| `python tests/campus_route_drive.py --clutter 80 --seed 3` | drive SULB → Calumet Hall on the campus world |
-| `python tools/dr_batch.py --runs 200 --jobs 4` | domain randomization: many flawed carts, which flaws break it |
-| `python tests/turn_test.py --grid` | skid-steer turning vs torque and grip |
+| `python tools/unity_look/build_all.py` | runs the campus generator, writes the truth and look layers into `unity/com.pnw.campus-sim/Campus/` and checks every layer (no Unity needed) |
+| `unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll` | builds the campus scene, the cart and the walk-around camera (twice on a fresh project: exit 2 means URP was just switched on) |
+| `... CampusBatch.Report -outDir <dir>` | `campus_report.json`: layers, colliders, doors, NavMeshes, anchors at 1:1; fails on any error |
+| `... CampusBatch.Screenshot -outDir <dir>` | three pictures: the overview, the main walk at eye height, the Student Union's west side |
+| `unity test unity/CampusSim --mode EditMode` | the EditMode tests (44 of 44 on 10 Dec) |
+| `python -m pytest unity_bridge/tests` | the Python side of the bridge, no Unity (Python 3.10.12) |
+| `python -m unity_bridge.run_vision --model unity_bridge.demo_models:walkway_follower --steps 300` | a vision model drives the cart from its camera; press Play within 120 s (never run yet) |
 
-Topics: `/cmd_vel` in; `/odom`, `/tf`, `/imu`, `/scan`, `/camera/image`, `/tof/left`, `/tof/right`,
-`/joint_states`, `/ground_truth` out.
+Full steps: `docs/unity/README.md` and the `unity-campus` skill. Python gets the `ego` camera (640 × 360) and four
+numbers (east, north, heading, speed: the simulator's truth) and sends a forward speed and a turn rate
+(`docs/unity/python-bridge.md`).
 
-Known problem: at rated motor torque the cart cannot turn (RG-D7); the campus drive above needs
-`--torque 2.26 --grip 0.5` as a what-if until the steering decision.
+Not in Unity yet: the 2D and 3D LiDARs, the ToF curb sensors, IMU, GPS, the safety monitor, curb lips. No Unity
+test yet drives the cart over a lip, against a curb, on the lawn or along the route; the Gazebo tests at
+`gazebo-final` were the last evidence.
 
 ![Campus map](https://raw.githubusercontent.com/pnw-delivery-robot/campus-delivery-robot/main/docs/img/pnw_hammond_map.png)
 
+Changing the campus: `worlds_src/` and the generator, never the Unity scene (the `campus-replica` skill).
 Adding a sensor: datasheet first (`docs/sensors.md`), then the `add-sensor` skill.
-Adding a world: the `add-world` skill.
+
+## Gazebo (finalized, history)
+
+`git checkout gazebo-final` gives the Gazebo simulator as it was finalized: `ros2 launch cart_bringup sim.launch.py`,
+`bash tests/ros_smoke.sh`, `python tests/drive_test.py --lip 0.03`, `python tests/campus_route_drive.py`,
+`python tools/dr_batch.py`. Nobody keeps them passing, and their results say nothing about Unity until reproduced
+there.

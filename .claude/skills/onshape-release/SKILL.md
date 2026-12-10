@@ -7,7 +7,8 @@ description: Freeze a cart design, export a named STEP assembly, tag a versioned
 
 Onshape is the destination, not the working tool: we iterate in code and release snapshots.
 
-1. All green: `cad run cad/src/checks.py` passes; `bash tests/ros_smoke.sh` passes.
+1. All green: `cad run cad/src/checks.py` passes; `python tools/unity_look/build_all.py` passes (the Unity
+   cart's `cart.json` repeats the params). The Gazebo smoke test is finalized at `gazebo-final` and not run.
 2. Bump `meta.version` in `params/cart.yaml` (semver: geometry change = minor).
 3. Export: `cad run cad/src/exports.py` → `cad/STEP/cart.step` and `cart_lid_open.step`.
 4. Write `cad/RELEASE_NOTES.md` section for the version: what changed, `cad/checks.json` numbers,
