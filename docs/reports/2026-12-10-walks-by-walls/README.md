@@ -53,6 +53,24 @@ Sources for the wing: The PNW Pioneer, "Gyte Annex to be demolished"
 (https://www.pnw.edu/facilities/space-management-planning-and-design/facilities-renewal-plan/), which plans the
 demolition for May to August 2020.
 
+## The walks at nodes 55 and 56, against Powers' outline
+
+Every link that meets node 55 (the junction at the wing's old south end) or node 56 (the walk along the block's
+south face), measured against Powers' outline in the scratch builds: metres inside it, and how close it comes to
+its walls.
+
+| edge | link | before: inside, nearest wall, indoor | after: inside, nearest wall, indoor |
+| --- | --- | --- | --- |
+| 337/338 | Peregrine Path, node 55 to node 56 (7.5 m) | 7.5 m, 1.5 m, **indoor** | 0.0 m, 5.1 m, outdoor |
+| 335/336 | Peregrine Path, node 54 to node 55 | 3.2 m, 0.0 m, outdoor | 0.0 m, 12.6 m, outdoor |
+| 737/738 | east-west walk, node 55 to node 184 (east) | 1.8 m, 0.0 m, outdoor | 0.0 m, 12.2 m, outdoor |
+| 771/772 | east-west walk, node 55 to node 222 (west) | 1.5 m, 0.0 m, outdoor | 0.0 m, 9.1 m, outdoor |
+| 777/778 | walk along the block, node 56 to node 223 | 1.5 m, 0.0 m, outdoor | 0.0 m, 1.5 m, outdoor |
+| 339/340 | Peregrine Path north of node 56, through the block and the CLO | 12.7 m, 0.0 m, indoor | 7.6 m, 0.0 m, indoor (unchanged) |
+
+Indoor links: 9 before (418.2 m, 18 edge ids), 8 after (418.1 m, 16 edge ids). The one that opened is 337/338.
+The route between SULB and Calumet Hall uses none of these links.
+
 ## Powers' outline against the lidar roof
 
 `tools/campus_building_fit.py --model`: how far the outline must move to sit on the 2018 roof.
