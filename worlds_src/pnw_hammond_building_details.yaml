@@ -183,6 +183,39 @@ buildings:
           about a door wide. Up to the canopy's underside.
     seen_not_built:
       - "a planting bed with boulders outside the piers; glazed double doors in the recessed wall; whether the walk runs under the roof for its whole length or only past the doors"
+  # 10 Dec, later: walks by the walls the outlines moved onto (docs/reports/2026-12-10-walks-by-walls/)
+  Donald S. Powers Computer Education Building:
+    courtyards:
+      - name: where the one-storey corridor wing to the Gyte Annex stood (demolished about 2020; open ground, not a courtyard)
+        pts: [[-72.4, 176.8], [-69.0, 176.8], [-69.0, 192.69], [-72.4, 192.69]]
+        source: >-
+          OpenStreetMap's outline still has the wing (x -72.33 to -69.03, y 176.89 to 192.69 after the 10 Dec
+          move), and so has the 2018 lidar: a roof 4.1 to 4.5 m high from y = 175.5 to 191.5, joined at its south
+          end to the Gyte Annex (a 5 to 6 m roof, x -108 to -47, y 138 to 175). The 2023 IndianaMap aerial has
+          lawn there and a light strip 2.5 m wide (x -72.4 to -69.9) along all of it, y 166 to 189: a walk, not a
+          roof. Street View Jul 2011 (worlds_src/street_view/walls_2026-12-10.yaml, wbw-02): a glass door in the
+          wing's east face under a "Gyte Annex" sign. PNW: the Gyte Annex was to be demolished in summer 2020 and
+          its site turned into green space (The PNW Pioneer, "Gyte Annex to be demolished"; PNW Facilities Renewal
+          Plan). A current satellite view (wbw-03) shows the walk open to the sky up to the low connecting block,
+          so the cut stops at that block's south face (y = 192.69). Cut out here because the outline is not this
+          file's to change: the wing should leave the outline itself (follow-up).
+    canopies:
+      - name: lean-to roof along the east wall, over the walk in the gap to Potter
+        pts: [[-88.3, 197.4], [-86.4, 197.4], [-86.4, 233.8], [-88.3, 233.8]]
+        underside_m: 3.0
+        thickness_m: 0.6
+        color: [0.6, 0.62, 0.64]
+        source: >-
+          measured: 2018 lidar, returns from a roof sloping from 4.1 m above the ground at the wall to 3.1 m at its
+          outer edge, x = -86.4 (+/- 0.3: ground returns start there), from y = 197.4 to 233.8 (+/- 1, sparse
+          points); no ground return under it. The 2023 aerial is dark across the gap there. Seen: Street View Jul
+          2011 from the walk junction north of the gap (worlds_src/street_view/walls_2026-12-10.yaml, wbw-01): a
+          sloping grey standing-seam metal roof against Powers' east wall, open underneath, the walk running
+          under it. A box: its top at the slope's mean height (3.6 m), its underside at the outer edge's height
+          less a roof deck (3.0 m), both estimated. West edge on the moved wall (x = -88.33 to -88.23).
+    seen_not_built:
+      - "the walk under the east lean-to: OpenStreetMap's line runs 0.4 m from the moved wall; where the walk really runs under the roof cannot be read from above (the roof hides it), so the line stays"
+      - "what closes the connecting block's south face where the corridor wing met it (a wall, a door): not seen since 2011"
 
 
 # Things that are not buildings. Positions from the 2023 IndianaMap aerial photo (15 cm pixels, CC0) unless

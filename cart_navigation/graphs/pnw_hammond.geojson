@@ -816,7 +816,7 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -79.63,
+     -77.13,
      242.19
     ]
    }
@@ -830,7 +830,7 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -82.73,
+     -85.03,
      242.19
     ]
    }
@@ -1502,7 +1502,7 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     248.6,
+     249.34,
      -481.61
     ]
    }
@@ -1530,7 +1530,7 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     248.6,
+     249.34,
      -470.8
     ]
    }
@@ -1572,7 +1572,7 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     262.5,
+     263.25,
      -483.8
     ]
    }
@@ -1656,8 +1656,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -105.2,
-     -185.7
+     -104.81,
+     -186.2
     ]
    }
   },
@@ -1769,7 +1769,7 @@
     "type": "Point",
     "coordinates": [
      -90.7,
-     -186.0
+     -186.3
     ]
    }
   },
@@ -5990,10 +5990,7 @@
      "kind": "footway",
      "length_m": 7.5,
      "surface": null,
-     "name": "Peregrine Path",
-     "indoor": true,
-     "indoor_m": 7.5,
-     "indoor_why": "well inside a building"
+     "name": "Peregrine Path"
     }
    },
    "geometry": {
@@ -6023,10 +6020,7 @@
      "kind": "footway",
      "length_m": 7.5,
      "surface": null,
-     "name": "Peregrine Path",
-     "indoor": true,
-     "indoor_m": 7.5,
-     "indoor_why": "well inside a building"
+     "name": "Peregrine Path"
     }
    },
    "geometry": {
@@ -6054,11 +6048,11 @@
     "metadata": {
      "osm_way": 434958985,
      "kind": "footway",
-     "length_m": 65.71,
+     "length_m": 66.02,
      "surface": null,
      "name": "Peregrine Path",
      "indoor": true,
-     "indoor_m": 57.5,
+     "indoor_m": 46.0,
      "indoor_why": "well inside a building"
     }
    },
@@ -6083,7 +6077,7 @@
        230.49
       ],
       [
-       -79.63,
+       -77.13,
        242.19
       ]
      ]
@@ -6099,11 +6093,11 @@
     "metadata": {
      "osm_way": 434958985,
      "kind": "footway",
-     "length_m": 65.71,
+     "length_m": 66.02,
      "surface": null,
      "name": "Peregrine Path",
      "indoor": true,
-     "indoor_m": 57.5,
+     "indoor_m": 46.0,
      "indoor_why": "well inside a building"
     }
    },
@@ -6112,7 +6106,7 @@
     "coordinates": [
      [
       [
-       -79.63,
+       -77.13,
        242.19
       ],
       [
@@ -6144,11 +6138,11 @@
     "metadata": {
      "osm_way": 434958985,
      "kind": "footway",
-     "length_m": 3.1,
+     "length_m": 7.9,
      "surface": null,
      "name": "Peregrine Path",
      "indoor": true,
-     "indoor_m": 3.1,
+     "indoor_m": 4.9,
      "indoor_why": "well inside a building"
     }
    },
@@ -6157,11 +6151,11 @@
     "coordinates": [
      [
       [
-       -79.63,
+       -77.13,
        242.19
       ],
       [
-       -82.73,
+       -85.03,
        242.19
       ]
      ]
@@ -6177,11 +6171,11 @@
     "metadata": {
      "osm_way": 434958985,
      "kind": "footway",
-     "length_m": 3.1,
+     "length_m": 7.9,
      "surface": null,
      "name": "Peregrine Path",
      "indoor": true,
-     "indoor_m": 3.1,
+     "indoor_m": 4.9,
      "indoor_why": "well inside a building"
     }
    },
@@ -6190,11 +6184,11 @@
     "coordinates": [
      [
       [
-       -82.73,
+       -85.03,
        242.19
       ],
       [
-       -79.63,
+       -77.13,
        242.19
       ]
      ]
@@ -6210,11 +6204,11 @@
     "metadata": {
      "osm_way": 434958985,
      "kind": "footway",
-     "length_m": 112.21,
+     "length_m": 114.51,
      "surface": null,
      "name": "Peregrine Path",
      "indoor": true,
-     "indoor_m": 98.0,
+     "indoor_m": 98.7,
      "indoor_why": "well inside a building"
     }
    },
@@ -6222,6 +6216,10 @@
     "type": "MultiLineString",
     "coordinates": [
      [
+      [
+       -85.03,
+       242.19
+      ],
       [
        -82.73,
        242.19
@@ -6251,11 +6249,11 @@
     "metadata": {
      "osm_way": 434958985,
      "kind": "footway",
-     "length_m": 112.21,
+     "length_m": 114.51,
      "surface": null,
      "name": "Peregrine Path",
      "indoor": true,
-     "indoor_m": 98.0,
+     "indoor_m": 98.7,
      "indoor_why": "well inside a building"
     }
    },
@@ -6277,6 +6275,10 @@
       ],
       [
        -82.73,
+       242.19
+      ],
+      [
+       -85.03,
        242.19
       ]
      ]
@@ -10934,7 +10936,7 @@
     "metadata": {
      "osm_way": 434959010,
      "kind": "footway",
-     "length_m": 11.04,
+     "length_m": 11.78,
      "surface": null,
      "name": null
     }
@@ -10948,7 +10950,7 @@
        -480.7
       ],
       [
-       248.6,
+       249.34,
        -481.61
       ]
      ]
@@ -10964,7 +10966,7 @@
     "metadata": {
      "osm_way": 434959010,
      "kind": "footway",
-     "length_m": 11.04,
+     "length_m": 11.78,
      "surface": null,
      "name": null
     }
@@ -10974,7 +10976,7 @@
     "coordinates": [
      [
       [
-       248.6,
+       249.34,
        -481.61
       ],
       [
@@ -10994,7 +10996,7 @@
     "metadata": {
      "osm_way": 434959010,
      "kind": "footway",
-     "length_m": 8.25,
+     "length_m": 7.51,
      "surface": null,
      "name": null
     }
@@ -11004,7 +11006,7 @@
     "coordinates": [
      [
       [
-       248.6,
+       249.34,
        -481.61
       ],
       [
@@ -11024,7 +11026,7 @@
     "metadata": {
      "osm_way": 434959010,
      "kind": "footway",
-     "length_m": 8.25,
+     "length_m": 7.51,
      "surface": null,
      "name": null
     }
@@ -11038,7 +11040,7 @@
        -481.6
       ],
       [
-       248.6,
+       249.34,
        -481.61
       ]
      ]
@@ -11064,11 +11066,11 @@
     "coordinates": [
      [
       [
-       248.6,
+       249.34,
        -481.61
       ],
       [
-       248.6,
+       249.34,
        -470.8
       ]
      ]
@@ -11094,11 +11096,11 @@
     "coordinates": [
      [
       [
-       248.6,
+       249.34,
        -470.8
       ],
       [
-       248.6,
+       249.34,
        -481.61
       ]
      ]
@@ -11174,7 +11176,7 @@
     "metadata": {
      "osm_way": 434959014,
      "kind": "footway",
-     "length_m": 180.47,
+     "length_m": 179.72,
      "surface": null,
      "name": null
     }
@@ -11184,7 +11186,7 @@
     "coordinates": [
      [
       [
-       262.5,
+       263.25,
        -483.8
       ],
       [
@@ -11296,7 +11298,7 @@
     "metadata": {
      "osm_way": 434959014,
      "kind": "footway",
-     "length_m": 180.47,
+     "length_m": 179.72,
      "surface": null,
      "name": null
     }
@@ -11402,7 +11404,7 @@
        -483.7
       ],
       [
-       262.5,
+       263.25,
        -483.8
       ]
      ]
@@ -11698,7 +11700,7 @@
     "metadata": {
      "osm_way": 434963790,
      "kind": "footway",
-     "length_m": 23.43,
+     "length_m": 22.79,
      "surface": null,
      "name": null
     }
@@ -11712,8 +11714,8 @@
        -204.1
       ],
       [
-       -105.2,
-       -185.7
+       -104.81,
+       -186.2
       ]
      ]
     ]
@@ -11728,7 +11730,7 @@
     "metadata": {
      "osm_way": 434963790,
      "kind": "footway",
-     "length_m": 23.43,
+     "length_m": 22.79,
      "surface": null,
      "name": null
     }
@@ -11738,8 +11740,8 @@
     "coordinates": [
      [
       [
-       -105.2,
-       -185.7
+       -104.81,
+       -186.2
       ],
       [
        -90.7,
@@ -12286,7 +12288,7 @@
     "metadata": {
      "osm_way": 434963793,
      "kind": "footway",
-     "length_m": 18.1,
+     "length_m": 17.8,
      "surface": null,
      "name": null
     }
@@ -12301,7 +12303,7 @@
       ],
       [
        -90.7,
-       -186.0
+       -186.3
       ]
      ]
     ]
@@ -12316,7 +12318,7 @@
     "metadata": {
      "osm_way": 434963793,
      "kind": "footway",
-     "length_m": 18.1,
+     "length_m": 17.8,
      "surface": null,
      "name": null
     }
@@ -12327,7 +12329,7 @@
      [
       [
        -90.7,
-       -186.0
+       -186.3
       ],
       [
        -90.7,
@@ -19156,7 +19158,7 @@
     "metadata": {
      "osm_way": 434963833,
      "kind": "footway",
-     "length_m": 3.18,
+     "length_m": 1.21,
      "surface": "concrete",
      "name": null
     }
@@ -19166,7 +19168,7 @@
     "coordinates": [
      [
       [
-       -79.63,
+       -77.13,
        242.19
       ],
       [
@@ -19190,7 +19192,7 @@
     "metadata": {
      "osm_way": 434963833,
      "kind": "footway",
-     "length_m": 3.18,
+     "length_m": 1.21,
      "surface": "concrete",
      "name": null
     }
@@ -19208,7 +19210,7 @@
        242.79
       ],
       [
-       -79.63,
+       -77.13,
        242.19
       ]
      ]
@@ -21444,7 +21446,7 @@
     "metadata": {
      "osm_way": 434963852,
      "kind": "footway",
-     "length_m": 5.1,
+     "length_m": 2.82,
      "surface": "concrete",
      "name": null
     }
@@ -21458,7 +21460,7 @@
        242.7
       ],
       [
-       -82.73,
+       -85.03,
        242.19
       ]
      ]
@@ -21474,7 +21476,7 @@
     "metadata": {
      "osm_way": 434963852,
      "kind": "footway",
-     "length_m": 5.1,
+     "length_m": 2.82,
      "surface": "concrete",
      "name": null
     }
@@ -21484,7 +21486,7 @@
     "coordinates": [
      [
       [
-       -82.73,
+       -85.03,
        242.19
       ],
       [

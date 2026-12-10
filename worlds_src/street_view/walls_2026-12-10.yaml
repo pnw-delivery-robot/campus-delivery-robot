@@ -1,0 +1,52 @@
+# Street View looks for the walks by the walls the building outlines moved onto on 10 Dec 2026 (D-021,
+# docs/reports/2026-12-10-walks-by-walls/). Our own notes of what was seen. No Google picture is saved, traced or
+# used as a texture. Street View gives kinds, never lengths or positions: where a wall, a roof edge or a walk IS
+# comes from the 2023 IndianaMap aerial (CC0) and the 2018 lidar (USGS 3DEP, public domain). What changed is in
+# worlds_src/pnw_hammond_building_details.yaml (Powers) and worlds_src/pnw_hammond_extra.yaml (path_corrections
+# of 10 Dec, later; the Calumet Hall site patch).
+# Positions are campus metres (x east, y north): the panoramas' own coordinates, converted. They can be a few
+# metres off and place nothing.
+method: >-
+  Panoramas opened by coordinate in the built-in browser, in one tab, looked at and not kept; the satellite view
+  the same way. No one was signed in, no setting was changed, cookies were declined. No people or number plates
+  are described.
+views:
+  - id: wbw-01
+    at: [-90.9, 243.8]
+    heading_deg: 155
+    imagery: Jul 2011
+    what: >-
+      from the walk junction north of the gap between Powers and Potter, looking south-south-east into the gap: a
+      lean-to roof of grey standing-seam metal fixed to Powers' east wall, sloping down away from the wall, open
+      underneath, running south along the wall; the concrete walk runs under it.
+    model: "the walk east of Powers (x = -87.8, off the route) 0.4 m from the moved wall, under open sky; the 2018 lidar has a roof there that the model lacked"
+    verdict: disagrees
+    action: "Powers `canopies`: a box from the moved wall to the lidar's roof edge (x = -86.4), y 197.4 to 233.8; the walk stays"
+  - id: wbw-02
+    at: [-66.2, 180.0]
+    looking: "west, at the east face of Powers' one-storey corridor wing"
+    imagery: Jul 2011
+    what: >-
+      the corridor wing's east face: a glass door in a dark frame with a "Gyte Annex" sign by it (the door
+      northwest.yaml lists at the wing's south end); the one-storey corridor carries on south to a brick building.
+    model: "the wing in Powers' outline; the walks meeting at node 55 (y = 180.1) 1.5 m inside it, and Peregrine Path from node 55 to node 56 an indoor link"
+    verdict: "agrees for 2011; the wing is gone since (see wbw-03 and the sources below)"
+    action: "Powers `courtyards`: the wing's strip cut out of the building down to the ground; the links stay open"
+  - id: wbw-03
+    at: [-70.5, 185.0]
+    kind: satellite view (Google Maps), not Street View
+    imagery: "not shown on the page (the credits named imagery providers of 2026)"
+    what: >-
+      where the corridor wing stood: a walk open to the sky running north from the walk junction, a planting bed
+      along its east side and trees, up to the low connecting block at the corner of Powers and Potter, which is
+      still there; the lawn west of it
+      carries the map's label "Gyte Annex".
+    model: "as wbw-02"
+    verdict: disagrees
+    action: "as wbw-02; the cut stops at the low block's south face (y = 192.69)"
+other_sources:
+  - "The PNW Pioneer, \"Gyte Annex to be demolished\" (https://pnwpioneer.com/5189/news/gyte-annex-to-be-demolished): the Annex to come down, its site to become green space"
+  - "PNW Facilities Renewal Plan (https://www.pnw.edu/facilities/space-management-planning-and-design/facilities-renewal-plan/): Gyte Annex demolition planned for May to August 2020"
+not_looked_at:
+  - "Lawshe Hall's south doors, the Potter-CLO link's doors and the notch on Griffin Hall's south side: the moved outline and the earlier rows (northwest.yaml for the link) were enough; no new view"
+  - "the walk under Powers' east lean-to at close range: no panorama in the gap (northwest.yaml), so where the walk runs under the roof is not known"

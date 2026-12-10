@@ -581,6 +581,28 @@ path_corrections:
   # walk stay: one is a 2.01 m move (the junction at y = 158), the others are within 2 m of the Powers building.
   - {move: [-73.5, 140.2], to: [-71.96, 140.20], source: "50 cm aerial, light strip across x north and south of the canopy, 10 Dec round 3 (see the comment above)"}
   - {move: [-73.7, 135.2], to: [-72.11, 135.20], source: "50 cm aerial, light strip across x north and south of the canopy, 10 Dec round 3 (see the comment above)"}
+  # 10 Dec, later: walks by the walls the building outlines moved onto on 10 Dec (D-021), found by
+  # `tools/campus_surface.py lines` (13 m of line inside a wall off the indoor links) and by looking again at every
+  # walk within 3 m of a moved wall (docs/reports/2026-12-10-walks-by-walls/). A walk that ended in a doorway ends
+  # on the moved wall's face; one the photo puts 0.5 m or more off its line moves by the round-3 rules. The four
+  # lines in Powers' corridor wing are fixed in pnw_hammond_building_details.yaml (the wing is gone since 2020).
+  # Lawshe Hall's two south doors: the walks ended 0.6 and 0.3 m inside the moved south wall (y = -186.2 at the
+  # west door, -186.3 at the east one). The west one slides along its diagonal walk to the wall.
+  - {move: [-105.2, -185.7], to: [-104.81, -186.20], source: "walk to Lawshe Hall's south-west door (8 Dec entry above) ended 0.6 m inside the outline moved onto the 2018 lidar on 10 Dec: its end goes along the walk to the south wall's face, y = -186.2"}
+  - {move: [-90.7, -186.0], to: [-90.70, -186.30], source: "walk to Lawshe Hall's south-east door (8 Dec entry above) ended 0.3 m inside the moved outline: its end goes onto the south wall's face, y = -186.3 (the lidar's roof edge is there too)"}
+  # The Potter-CLO link: the walks from both sides ended at junctions in the middle of its entrance block, 2.3 and
+  # 2.5 m inside the moved outline. The junctions go onto the block's faces, where the doors are; the indoor line up
+  # the corridor keeps its place with an extra corner.
+  - {move: [-84.7, 242.7], to: [-85.03, 242.19], source: "Potter-CLO link, west door: Street View Jul 2011 (worlds_src/street_view/northwest.yaml, the link's west face: an entrance block with double glass doors facing west, no step); onto the moved outline's west face of that block, x = -85.03; y as the building's move put the node"}
+  - {move: [-81.6, 242.7], to: [-77.13, 242.19], source: "Potter-CLO link, east door: Street View Jul 2011 (northwest.yaml, the link's east face: the matching entrance block, doors facing east, at the end of the walk along Potter's north wall, no step); onto the moved outline's east face, x = -77.13"}
+  - {between: [[-85.03, 242.19], [-85.5, 299.7]], via: [[-82.73, 242.19]], source: "keeps the indoor line from the link up the Classroom Office Building where the building's move put it (x = -82.73 at the link), not along the outside of the west wall the moved door node would draw it on"}
+  # Griffin Hall: the walk into the notch on the south side ended 0.75 m inside the outline moved 1.55 m east.
+  - {move: [262.5, -483.8], to: [263.25, -483.80], source: "walk into Griffin Hall's south notch ended 0.75 m inside the outline moved onto the 2018 lidar on 10 Dec: its end goes onto the notch's west face, x = 263.25"}
+  # Walks within 3 m of a moved wall, read again (50 cm aerial, walk_fit --wide --split 40 --profile, and the
+  # brightness across each walk): one walk west of Griffin Hall is 0.74 m off along its whole length. Both its ends
+  # move; the south one is a T joint and slides along the cross walk's line (round 3 put that line at y = -481.61).
+  - {move: [248.6, -470.8], to: [249.34, -470.80], source: "50 cm aerial, walk_fit --wide --split 40 --profile, 10 Dec walks by walls: walk (248.6, -470.8) to (248.6, -481.6): middle of the light strip in the photo, 1.5 m wide, 3 windows of 8 m, rms 0.04 m, light strip +0.01 m off it; brightness across it, y -480 to -472: strip x 248.6 to 250.1, peak 161 at 249.25, ground 105 either side. Ends 2.0 m from Griffin Hall's moved wall"}
+  - {move: [248.6, -481.61], to: [249.34, -481.61], source: "the same walk's south end (a T joint), onto the same middle along the cross walk's line; brightness across the walk at y -481.5 to -477: peak 165 at 249.25, ground 103 to 112 either side"}
 
 # Ground patches where the campus has changed since the 2023 photo, or where the photo is unclear. Asphalt ones
 # also lower the ground to road level. With the clear ground picture (the default) they are painted into it;
@@ -721,9 +743,17 @@ site_patches:
       sides, +/- 0.2 m. Same level as the lawn and the walk: no level change.
     pts: [[-82.0, -147.3], [-78.1, -147.3], [-78.1, -144.0], [-82.0, -144.0], [-82.0, -147.3]]
   - name: Calumet Hall site (was a parking lot in 2023)
-    source: "PNW illustrated map: lawns west and south of the building, drive along the north side; estimated"
+    # Redrawn 10 Dec (docs/reports/2026-12-10-walks-by-walls/): until then x -158 to -66, y -343 to -268, drawn
+    # from the illustrated map, which painted grass over 28 m of the walk under the trees west of the lot.
+    source: >-
+      What it covers: the 2023 car park, which is gone (PNW illustrated map: lawns west and south of the building,
+      drive along the north side). Where: the 2023 IndianaMap aerial. The lot's asphalt as
+      worlds_src/indiana/car_outline_2023_route.json traces it from the 15 cm photo reaches x = -150.1 (where that
+      tracing stops), x = -71.0 in the east and y = -330.9 in the south; across its west side the 50 cm export puts
+      the kerb at x = -148.3 (y -276 and -301), with lawn and the walk under the trees west of it. North edge kept
+      at the drive along the north side. +/- 0.5 m.
     material: grass
-    pts: [[-158, -343], [-66, -343], [-66, -268], [-158, -268], [-158, -343]]
+    pts: [[-150.5, -331.0], [-71.0, -331.0], [-71.0, -268.0], [-150.5, -268.0], [-150.5, -331.0]]
   - name: Calumet Hall apron
     source: "walkway around the building on PNW's illustrated map; width estimated 3 m"
     material: concrete
