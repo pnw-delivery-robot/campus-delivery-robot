@@ -22,6 +22,12 @@ namespace Pnw.CampusSim
         Furniture = 7,
         Tree = 8,
 
+        /// <summary>"door": a door leaf of the buildings layer (docs/unity/layers.md).</summary>
+        Door = 9,
+
+        /// <summary>"vehicle": a parked car of the props layer.</summary>
+        Vehicle = 10,
+
         /// <summary>A value this code does not know: the manifest is newer than the package.</summary>
         Unknown = 99,
     }
@@ -56,6 +62,14 @@ namespace Pnw.CampusSim
         [Tooltip("The glTF node this mesh came from.")]
         string nodeName = "";
 
+        [SerializeField]
+        [Tooltip("Which file it came from: truth (campus.glb), ground, buildings or props (docs/unity/layers.md).")]
+        string layer = "truth";
+
+        [SerializeField]
+        [Tooltip("The building it belongs to (the manifests' building_id, e.g. bldg_05), or empty.")]
+        string buildingId = "";
+
         public CampusSurfaceKind Kind
         {
             get { return kind; }
@@ -77,13 +91,33 @@ namespace Pnw.CampusSim
             get { return nodeName; }
         }
 
-        /// <summary>Fills the component from one manifest node. Called by the scene builder.</summary>
+        /// <summary>"truth" for campus.glb, else the layer's name (ground, buildings, props).</summary>
+        public string Layer
+        {
+            get { return layer; }
+        }
+
+        /// <summary>The building this mesh belongs to, or an empty string.</summary>
+        public string BuildingId
+        {
+            get { return buildingId; }
+        }
+
+        /// <summary>Fills the component from one manifest node of campus.glb. Called by the scene builder.</summary>
         public void Set(string manifestNodeName, string manifestCategory, string manifestSurface)
+        {
+            Set(manifestNodeName, manifestCategory, manifestSurface, "truth", "");
+        }
+
+        /// <summary>Fills the component from one manifest node of any layer. Called by the scene builder.</summary>
+        public void Set(string manifestNodeName, string manifestCategory, string manifestSurface, string layerName, string building)
         {
             nodeName = manifestNodeName ?? "";
             category = manifestCategory ?? "";
             surface = string.IsNullOrEmpty(manifestSurface) ? "none" : manifestSurface;
             kind = ParseKind(surface);
+            layer = string.IsNullOrEmpty(layerName) ? "truth" : layerName;
+            buildingId = building ?? "";
         }
 
         /// <summary>The manifest's "surface" text as an enum; unknown text gives Unknown.</summary>
@@ -111,6 +145,10 @@ namespace Pnw.CampusSim
                     return CampusSurfaceKind.Furniture;
                 case "tree":
                     return CampusSurfaceKind.Tree;
+                case "door":
+                    return CampusSurfaceKind.Door;
+                case "vehicle":
+                    return CampusSurfaceKind.Vehicle;
                 default:
                     return CampusSurfaceKind.Unknown;
             }

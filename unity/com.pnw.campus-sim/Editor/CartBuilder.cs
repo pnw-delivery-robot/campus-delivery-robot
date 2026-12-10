@@ -17,6 +17,9 @@
 //     CasterLeft, CasterRight  SphereCollider of caster.radius at (pin_x - trail, +-pin_y, caster.radius)
 //       Tyre                   a cylinder primitive caster.width wide, no collider
 //     EgoCamera                Camera at sensors.camera.pose (made by CartCameraRig.Configure)
+//   and on CampusCart also     LawnDrag (Runtime/Life/LawnDrag.cs: the lawn's rolling resistance on all four wheels,
+//                              motor cap drivetrain.motor.continuous_torque) and a NavMeshObstacle the size of the
+//                              envelope, not carving, so walking people (Pedestrians) steer round the cart
 // Every cart-frame position goes through CartFrame (Runtime/Bridge/CartFrame.cs): cart x forward, y left, z up
 // becomes Unity (-y, z, x); Unity is left-handed, x right, y up, z forward.
 //
@@ -35,6 +38,7 @@ using Unity.MLAgents.Policies;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
@@ -166,6 +170,30 @@ namespace Pnw.CampusSim.Editor
             // Camera child and the "ego" CameraSensorComponent, saved with the scene; Play mode finds them again.
             CartCameraRig rig = Undo.AddComponent<CartCameraRig>(root);
             rig.Configure(config);
+
+            // ---- the lawn holds it back (Runtime/Life/LawnDrag.cs). Wheels in the order built above: two driven
+            // wheels, then the casters; left is the cart's +y (CartFrame).
+            LawnDrag lawn = Undo.AddComponent<LawnDrag>(root);
+            float torque = config.drivetrain.motor != null ? config.drivetrain.motor.continuous_torque : 0f;
+            lawn.Configure(
+                new[] { wheels[0].transform, wheels[1].transform, wheels[2].transform, wheels[3].transform },
+                new[] { config.wheel.radius, config.wheel.radius, config.caster.radius, config.caster.radius },
+                new[] { LawnDrag.Left, LawnDrag.Right, LawnDrag.Left, LawnDrag.Right },
+                new[] { true, true, false, false },
+                torque, config.wheel.radius);
+            if (torque <= 0f)
+            {
+                Debug.LogWarning("[CartBuilder] cart.json has no drivetrain.motor.continuous_torque: LawnDrag has no motor cap and the "
+                    + "lawn will not slow the cart. Re-run tools/unity_export.py.");
+            }
+
+            // ---- people steer round it (Modules/AI/Components/NavMeshObstacle.bindings.cs: shape, size, center,
+            // carving). Not carving: the cart moves, and a moving carved hole would be rebuilt all the time.
+            NavMeshObstacle obstacle = Undo.AddComponent<NavMeshObstacle>(root);
+            obstacle.shape = NavMeshObstacleShape.Box;
+            obstacle.center = body.transform.localPosition;
+            obstacle.size = box.size;
+            obstacle.carving = false;
 
             // Editor/Mono/EditorSceneManager.bindings.cs: MarkSceneDirty(Scene).
             EditorSceneManager.MarkSceneDirty(scene);

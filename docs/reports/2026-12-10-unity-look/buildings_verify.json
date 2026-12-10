@@ -1,0 +1,1727 @@
+{
+ "dir": "/home/claude/campus-delivery-robot/unity/com.pnw.campus-sim/Campus",
+ "checks": [
+  {
+   "name": "frame: root CampusBuildings at identity, anchor_origin at (0,0,0), no node scale",
+   "ok": true,
+   "roots": 1,
+   "scaled": 0
+  },
+  {
+   "name": "names: unique in the layer, not used by other layers, prefixed bldg_ / door_bldg_",
+   "ok": true,
+   "nodes": 275,
+   "duplicates": 0,
+   "clashes": 0,
+   "compared_with": "campus.glb,campus_props.glb",
+   "bad_prefix": 0,
+   "clash_list": []
+  },
+  {
+   "name": "agree: manifest nodes = GLB mesh nodes (triangles too), leaves, animations, materials, colliders",
+   "ok": true,
+   "mesh_nodes": 273,
+   "manifest_nodes": 273,
+   "leaves": 109,
+   "animations": 76,
+   "doors": 76,
+   "materials": 40,
+   "bad_words": 0,
+   "leaf_colliders_box": true,
+   "shells_mesh": true
+  },
+  {
+   "name": "json: layer fields as docs/unity/layers.md, objects and flat arrays, one shape per array",
+   "ok": true,
+   "problems": 0,
+   "first": []
+  },
+  {
+   "name": "outline: plans equal the truth layer (footprints, courtyards, open floors, heights)",
+   "ok": true,
+   "buildings": 17,
+   "bad": []
+  },
+  {
+   "name": "outline: outer wall faces on the measured outline within 0.01 m (rays from 1 m outside)",
+   "ok": true,
+   "rays": 17430,
+   "on_outline": 15280,
+   "window_recess": 2000,
+   "through_openings": 150,
+   "bad": 0,
+   "worst_m": 1e-05,
+   "per_building": [
+    {
+     "id": "bldg_00",
+     "rays": 918,
+     "on_outline": 594,
+     "window_glass": 322,
+     "through": 2,
+     "bad": 0,
+     "worst_m": 1e-05,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_01",
+     "rays": 978,
+     "on_outline": 964,
+     "window_glass": 0,
+     "through": 14,
+     "bad": 0,
+     "worst_m": 1e-05,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_02",
+     "rays": 1896,
+     "on_outline": 1786,
+     "window_glass": 108,
+     "through": 2,
+     "bad": 0,
+     "worst_m": 1e-05,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_03",
+     "rays": 1914,
+     "on_outline": 1795,
+     "window_glass": 117,
+     "through": 2,
+     "bad": 0,
+     "worst_m": 1e-05,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_04",
+     "rays": 1242,
+     "on_outline": 1152,
+     "window_glass": 82,
+     "through": 8,
+     "bad": 0,
+     "worst_m": 1e-05,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_05",
+     "rays": 1812,
+     "on_outline": 1593,
+     "window_glass": 172,
+     "through": 47,
+     "bad": 0,
+     "worst_m": 0.0,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_06",
+     "rays": 756,
+     "on_outline": 611,
+     "window_glass": 137,
+     "through": 8,
+     "bad": 0,
+     "worst_m": 1e-05,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_07",
+     "rays": 492,
+     "on_outline": 467,
+     "window_glass": 20,
+     "through": 5,
+     "bad": 0,
+     "worst_m": 1e-05,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_08",
+     "rays": 1086,
+     "on_outline": 908,
+     "window_glass": 173,
+     "through": 5,
+     "bad": 0,
+     "worst_m": 1e-05,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_09",
+     "rays": 756,
+     "on_outline": 696,
+     "window_glass": 54,
+     "through": 6,
+     "bad": 0,
+     "worst_m": 1e-05,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_10",
+     "rays": 786,
+     "on_outline": 712,
+     "window_glass": 62,
+     "through": 12,
+     "bad": 0,
+     "worst_m": 1e-05,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_11",
+     "rays": 396,
+     "on_outline": 392,
+     "window_glass": 2,
+     "through": 2,
+     "bad": 0,
+     "worst_m": 1e-05,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_12",
+     "rays": 546,
+     "on_outline": 528,
+     "window_glass": 11,
+     "through": 7,
+     "bad": 0,
+     "worst_m": 1e-05,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_13",
+     "rays": 648,
+     "on_outline": 448,
+     "window_glass": 200,
+     "through": 0,
+     "bad": 0,
+     "worst_m": 0.0,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_14",
+     "rays": 564,
+     "on_outline": 444,
+     "window_glass": 120,
+     "through": 0,
+     "bad": 0,
+     "worst_m": 0.0,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_15",
+     "rays": 2292,
+     "on_outline": 1859,
+     "window_glass": 406,
+     "through": 27,
+     "bad": 0,
+     "worst_m": 0.0,
+     "bad_examples": []
+    },
+    {
+     "id": "bldg_16",
+     "rays": 348,
+     "on_outline": 331,
+     "window_glass": 14,
+     "through": 3,
+     "bad": 0,
+     "worst_m": 0.0,
+     "bad_examples": []
+    }
+   ]
+  },
+  {
+   "name": "height: each building's top = truth height within 0.01 m",
+   "ok": true,
+   "worst_m": 0.0,
+   "per_building": [
+    {
+     "id": "bldg_00",
+     "truth_m": 10.2,
+     "top_u": 10.2,
+     "diff": -0.0
+    },
+    {
+     "id": "bldg_01",
+     "truth_m": 12.0,
+     "top_u": 12.0,
+     "diff": 0.0
+    },
+    {
+     "id": "bldg_02",
+     "truth_m": 12.0,
+     "top_u": 12.0,
+     "diff": 0.0
+    },
+    {
+     "id": "bldg_03",
+     "truth_m": 12.0,
+     "top_u": 12.0,
+     "diff": 0.0
+    },
+    {
+     "id": "bldg_04",
+     "truth_m": 12.9,
+     "top_u": 12.9,
+     "diff": -0.0
+    },
+    {
+     "id": "bldg_05",
+     "truth_m": 13.3,
+     "top_u": 13.3,
+     "diff": 0.0
+    },
+    {
+     "id": "bldg_06",
+     "truth_m": 8.7,
+     "top_u": 8.7,
+     "diff": -0.0
+    },
+    {
+     "id": "bldg_07",
+     "truth_m": 11.7,
+     "top_u": 11.7,
+     "diff": -0.0
+    },
+    {
+     "id": "bldg_08",
+     "truth_m": 14.2,
+     "top_u": 14.2,
+     "diff": -0.0
+    },
+    {
+     "id": "bldg_09",
+     "truth_m": 12.0,
+     "top_u": 12.0,
+     "diff": 0.0
+    },
+    {
+     "id": "bldg_10",
+     "truth_m": 8.5,
+     "top_u": 8.5,
+     "diff": 0.0
+    },
+    {
+     "id": "bldg_11",
+     "truth_m": 7.0,
+     "top_u": 7.0,
+     "diff": 0.0
+    },
+    {
+     "id": "bldg_12",
+     "truth_m": 12.0,
+     "top_u": 12.0,
+     "diff": 0.0
+    },
+    {
+     "id": "bldg_13",
+     "truth_m": 16.0,
+     "top_u": 16.0,
+     "diff": 0.0
+    },
+    {
+     "id": "bldg_14",
+     "truth_m": 10.2,
+     "top_u": 10.2,
+     "diff": -0.0
+    },
+    {
+     "id": "bldg_15",
+     "truth_m": 8.3,
+     "top_u": 8.3,
+     "diff": 0.0
+    },
+    {
+     "id": "bldg_16",
+     "truth_m": 5.3,
+     "top_u": 5.3,
+     "diff": 0.0
+    }
+   ]
+  },
+  {
+   "name": "empty: rays from inside meet only the building's own shell, from inside",
+   "ok": true,
+   "points": 2720,
+   "rays": 16320,
+   "fail": 0,
+   "per_building": [
+    {
+     "id": "bldg_00",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_01",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_02",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_03",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_04",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_05",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_06",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_07",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_08",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_09",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_10",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_11",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_12",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_13",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_14",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_15",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    },
+    {
+     "id": "bldg_16",
+     "points": 160,
+     "rays": 960,
+     "fail": 0,
+     "examples": []
+    }
+   ]
+  },
+  {
+   "name": "doors: every opening goes through its wall (6 rays each)",
+   "ok": true,
+   "doors": 76,
+   "bad": []
+  },
+  {
+   "name": "doors: leaf origin = hinge, hinge edge on the local up axis",
+   "ok": true,
+   "leaves": 109,
+   "bad": []
+  },
+  {
+   "name": "doors: closed leaves fill their opening; turned 45 and 90 deg they clear the wall and the frame",
+   "ok": true,
+   "bad_open": [],
+   "bad_closed": [],
+   "per_door": [
+    {
+     "id": "door_bldg_00_sv00_south",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_00_sv00_south_leaf",
+       "hinge_offset_m": 6e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_00_sv01_east",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_00_sv01_east_leaf",
+       "hinge_offset_m": 3e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_01_sv00_west_a",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_01_sv00_west_a_leaf_l",
+       "hinge_offset_m": 7e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_01_sv00_west_a_leaf_r",
+       "hinge_offset_m": 1e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.0101
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_01_sv00_west_b",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_01_sv00_west_b_leaf_l",
+       "hinge_offset_m": 2e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.0099
+      },
+      {
+       "node": "door_bldg_01_sv00_west_b_leaf_r",
+       "hinge_offset_m": 5e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_01_sv01_north",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_01_sv01_north_leaf_l",
+       "hinge_offset_m": 2e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_01_sv01_north_leaf_r",
+       "hinge_offset_m": 2e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_01_sv02_east_a",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_01_sv02_east_a_leaf",
+       "hinge_offset_m": 4e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.0101
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_01_sv02_east_b",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_01_sv02_east_b_leaf",
+       "hinge_offset_m": 2e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.0101
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_01_sv03_east",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_01_sv03_east_leaf_l",
+       "hinge_offset_m": 3e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_01_sv03_east_leaf_r",
+       "hinge_offset_m": 3e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.0101
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_01_sv04_east",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_01_sv04_east_leaf",
+       "hinge_offset_m": 4e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_01_sv05_south_a",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_01_sv05_south_a_leaf_l",
+       "hinge_offset_m": 5e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.0101
+      },
+      {
+       "node": "door_bldg_01_sv05_south_a_leaf_r",
+       "hinge_offset_m": 5e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_01_sv05_south_b",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_01_sv05_south_b_leaf_l",
+       "hinge_offset_m": 5e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_01_sv05_south_b_leaf_r",
+       "hinge_offset_m": 3e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.0099
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_01_sv06_northeast",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_01_sv06_northeast_leaf_l",
+       "hinge_offset_m": 6e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_01_sv06_northeast_leaf_r",
+       "hinge_offset_m": 2e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_02_sv00_west",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_02_sv00_west_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_02_sv01_east",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_02_sv01_east_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_02_sv02_south",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_02_sv02_south_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_02_sv03_south",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_02_sv03_south_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_02_sv04_south",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_02_sv04_south_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_03_sv00_east",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_03_sv00_east_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_03_sv01_west",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_03_sv01_west_leaf_l",
+       "hinge_offset_m": 2e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_03_sv01_west_leaf_r",
+       "hinge_offset_m": 2e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_03_sv02_south",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_03_sv02_south_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_04_sv00_north",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_04_sv00_north_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_04_sv01_south",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_04_sv01_south_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_04_sv02_west",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_04_sv02_west_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_04_sv02_west_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_04_sv03_east",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_04_sv03_east_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_04_sv03_east_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_05_c_2",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_05_c_2_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_05_c_2_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_05_c_1",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_05_c_1_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_05_c_1_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_05_east_end_wall_door",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_05_east_end_wall_door_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_05_sv00_west_a",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_05_sv00_west_a_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_05_sv00_west_b",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_05_sv00_west_b_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_05_sv01_west",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_05_sv01_west_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_05_sv02_south_a",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_05_sv02_south_a_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_05_sv02_south_a_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_05_sv02_south_b",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_05_sv02_south_b_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_05_sv02_south_b_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_05_sv03_south_a",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_05_sv03_south_a_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_05_sv03_south_a_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_05_sv03_south_b",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_05_sv03_south_b_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_05_sv03_south_b_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_05_sv07_east",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_05_sv07_east_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_05_sv08_west",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_05_sv08_west_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_06_sv00_west",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_06_sv00_west_leaf",
+       "hinge_offset_m": 4e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_06_sv01_west_a",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_06_sv01_west_a_leaf",
+       "hinge_offset_m": 1e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_06_sv01_west_b",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_06_sv01_west_b_leaf",
+       "hinge_offset_m": 2e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_06_sv02_north",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_06_sv02_north_leaf",
+       "hinge_offset_m": 4e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_06_sv03_north",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_06_sv03_north_leaf",
+       "hinge_offset_m": 4e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_06_sv04_southeast",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_06_sv04_southeast_leaf",
+       "hinge_offset_m": 4e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_07_sv00_east",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_07_sv00_east_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_07_sv00_east_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_07_sv01_south",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_07_sv01_south_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_08_sv00_east",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_08_sv00_east_leaf_l",
+       "hinge_offset_m": 3e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_08_sv00_east_leaf_r",
+       "hinge_offset_m": 4e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_08_sv01_x",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_08_sv01_x_leaf_l",
+       "hinge_offset_m": 6e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_08_sv01_x_leaf_r",
+       "hinge_offset_m": 6e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_08_sv02_south",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_08_sv02_south_leaf_l",
+       "hinge_offset_m": 5e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_08_sv02_south_leaf_r",
+       "hinge_offset_m": 4e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.0101
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_08_sv03_south",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_08_sv03_south_leaf",
+       "hinge_offset_m": 5e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.0099
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_08_sv04_x",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_08_sv04_x_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_08_sv04_x_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_08_sv05_x",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_08_sv05_x_leaf_l",
+       "hinge_offset_m": 1e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_08_sv05_x_leaf_r",
+       "hinge_offset_m": 1e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_08_sv06_x",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_08_sv06_x_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_08_sv06_x_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_09_sv00_west",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_09_sv00_west_leaf_l",
+       "hinge_offset_m": 3e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_09_sv00_west_leaf_r",
+       "hinge_offset_m": 3e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_09_sv01_west",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_09_sv01_west_leaf_l",
+       "hinge_offset_m": 2e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_09_sv01_west_leaf_r",
+       "hinge_offset_m": 3e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.0101
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_09_sv02_east",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_09_sv02_east_leaf",
+       "hinge_offset_m": 4e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_09_sv03_east",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_09_sv03_east_leaf",
+       "hinge_offset_m": 5e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_10_sv00_west",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_10_sv00_west_leaf_l",
+       "hinge_offset_m": 2e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_10_sv00_west_leaf_r",
+       "hinge_offset_m": 4e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_10_sv01_west",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_10_sv01_west_leaf",
+       "hinge_offset_m": 4e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_10_sv02_x",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_10_sv02_x_leaf_l",
+       "hinge_offset_m": 4e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.0099
+      },
+      {
+       "node": "door_bldg_10_sv02_x_leaf_r",
+       "hinge_offset_m": 3e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_10_sv03_north",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_10_sv03_north_leaf",
+       "hinge_offset_m": 5e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_10_sv04_north",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_10_sv04_north_leaf",
+       "hinge_offset_m": 6e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_10_sv05_southwest",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_10_sv05_southwest_leaf_l",
+       "hinge_offset_m": 4e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_10_sv05_southwest_leaf_r",
+       "hinge_offset_m": 3e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_11_sv00_north",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_11_sv00_north_leaf",
+       "hinge_offset_m": 2e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_11_sv01_west",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_11_sv01_west_leaf",
+       "hinge_offset_m": 3e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_11_sv02_west",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_11_sv02_west_leaf",
+       "hinge_offset_m": 6e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_12_sv00_south",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_12_sv00_south_leaf",
+       "hinge_offset_m": 1e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_12_sv01_east_a",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_12_sv01_east_a_leaf",
+       "hinge_offset_m": 3e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_12_sv01_east_b",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_12_sv01_east_b_leaf",
+       "hinge_offset_m": 4e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_12_sv02_east",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_12_sv02_east_leaf",
+       "hinge_offset_m": 6e-05,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_15_west_end",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_15_west_end_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_15_west_end_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_15_g_3",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_15_g_3_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_15_east_end",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_15_east_end_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_15_east_end_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_15_sv00_west",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_15_sv00_west_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_15_sv00_west_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_15_sv04_north",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_15_sv04_north_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_15_sv04_north_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_15_sv05_north",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_15_sv05_north_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_15_sv06_west",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_15_sv06_west_leaf_l",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      },
+      {
+       "node": "door_bldg_15_sv06_west_leaf_r",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": 90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    },
+    {
+     "id": "door_bldg_16_sv00_north",
+     "through": true,
+     "leaves": [
+      {
+       "node": "door_bldg_16_sv00_north_leaf",
+       "hinge_offset_m": 0.0,
+       "edge_from_axis_m": 0.0,
+       "open_deg_gltf": -90.0,
+       "deepest_into_wall_open_m": 0.01
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "doors: every door has a source; Street View doors are approximate",
+   "ok": true,
+   "from_position": 6,
+   "from_words": 70,
+   "approximate": 76,
+   "not_placed": 8
+  },
+  {
+   "name": "animations: one per door, 1.2 s, existing leaf nodes, 90 deg about local +Y",
+   "ok": true,
+   "animations": 76,
+   "bad": []
+  },
+  {
+   "name": "budget: campus_buildings.glb at most 15 MB",
+   "ok": true,
+   "bytes": 9866704,
+   "mb": 9.87,
+   "triangles": 107726,
+   "images": 56
+  }
+ ],
+ "pass": true
+}

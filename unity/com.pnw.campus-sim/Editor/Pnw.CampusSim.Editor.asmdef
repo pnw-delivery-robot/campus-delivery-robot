@@ -5,7 +5,9 @@
         "Pnw.CampusSim",
         "Unity.AI.Navigation",
         "Unity.ML-Agents",
-        "Unity.InferenceEngine"
+        "Unity.InferenceEngine",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"
@@ -16,6 +18,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.render-pipelines.universal",
+            "expression": "17.0.0",
+            "define": "PNW_CAMPUS_SIM_URP"
+        }
+    ],
     "noEngineReferences": false
 }

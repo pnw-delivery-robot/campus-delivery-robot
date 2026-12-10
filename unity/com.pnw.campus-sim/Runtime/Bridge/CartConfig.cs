@@ -94,6 +94,18 @@ namespace Pnw.CampusSim
             public float service_speed;  // m/s, the normal driving speed
             public float max_accel;      // m/s2
             public float max_decel;      // m/s2, braking
+            public Motor motor = new Motor();
+        }
+
+        /// <summary>drivetrain.motor: one wheel's gearmotor (params/cart.yaml). Read by LawnDrag for its torque cap.</summary>
+        [Serializable]
+        public class Motor
+        {
+            public float mass;
+            public float stall_torque;       // N.m at the wheel, from the datasheet
+            public float continuous_torque;  // N.m the motor sustains; LawnDrag's default cap
+            public float no_load_rpm;
+            public float sim_torque_limit;   // N.m, the flat cap the Gazebo simulator used by default
         }
 
         [Serializable]
