@@ -37,6 +37,26 @@ Left: 172nd has no sidewalk (gv-08 agrees; no raised curb either, the model has 
 trees; the 170th gap at x 254 to 272 and Woodmar's width for the street-widths work; Lawshe's outline is its
 ground floor, 3.6 m inside the roof edge. Simulation only.
 
+## 2026-12-10 late (building outlines against the 2018 lidar roofs: OSM's are about 1.5 m west) · Claude with Jih · claude/spike-building-offsets-a015af
+Did: task from the campus session: do the OSM building outlines share the walk lines' shift (0.83 m west,
+0.70 m north of the 2023 photo)? New `tools/campus_building_fit.py` (measures, changes nothing): roof points in
+the lidar point tiles (planar first returns over 2.5 m, trees left out), each wall's roof edge from the share of
+roof points across it, one shift per building from opposite walls so that eaves go into a separate `grow`.
+Found: yes in direction, not in size. 7 of the 14 OSM outlines measured (the rest outside the tiles or newer):
+1.55 m west (quartiles 1.50 to 1.65) and 0.30 m north (0.26 to 0.66) of the roofs, the same on 7 m and 14 m
+buildings (not a lean). Grows are small (median 0.0 m): flat roofs, little eave. A second reading from roof
+points alone agrees within 0.5 m except at the garage. Gyte, traced on this lidar, reads back within 0.15 m.
+The 2023 photo agrees with the lidar on the ground to 0.2 m (27 squares); its roofs lean up to a third of the
+height (Lawshe 4.6 m south), so it cannot place a wall, but where a wall's foot or a low roof shows (Lawshe's west
+wing, the Student Union's north face) it sits on the lidar's side of OSM's line. Also: the walk lines' shift is
+the NAD83(2011) to WGS 84 difference at this place (0.84 m west, 0.88 m north): the photo and lidar are NAD83,
+OSM is WGS 84, and the campus frame mixes them (not proven: no surveyed mark).
+Not changed: no outline moved. Moving them is a team decision: open question in `log/DECISIONS.md`, row in
+`log/BLOCKERS.md`, issue #50 (`needs-human`, opened with Jih's OK).
+Evidence: `docs/reports/2026-12-10-building-offsets/` (table, pictures of three buildings on the lidar and the
+photo, a summary chart, `building_fit.json`). Not run: Unity rebuild, route drive (nothing moved). A new file
+under `tools/` starts CI's frozen Gazebo job by its path filter; it changes nothing there. Simulation only.
+
 ## 2026-12-10 (grass tufts along the lawn edges read as grass in Unity) · Claude with Jih · fix/unity-grass-tufts
 Did: the ~2,100 grass tufts along the lawn edges near the route showed as dark green blobs in Unity and in the web
 viewer (first run, `main_walk_south.jpg`). Looks only, `tools/unity_look/ground.py` and `ground_textures.py`.
