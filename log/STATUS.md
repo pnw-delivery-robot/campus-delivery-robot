@@ -1,6 +1,6 @@
 # Status
 
-_Rewritten to be true right now. Last update: 2026-12-10 late (unsure ground checked in Street View: Ontario Avenue made a street, house roofs and bare soil no longer drawn as paving) by Claude, with Jih._
+_Rewritten to be true right now. Last update: 2026-12-10 late (grass tufts read as grass in Unity; unsure ground checked in Street View: Ontario Avenue made a street, house roofs and bare soil no longer drawn as paving) by Claude, with Jih._
 
 > **Since 9 Dec 2026 the Gazebo simulator is frozen (D-018).** Everything below marked "working in simulation"
 > is a Gazebo result on `main` at `0449e7f` and is no longer maintained. The simulator moves to Unity 6 with
@@ -35,6 +35,10 @@ _Rewritten to be true right now. Last update: 2026-12-10 late (unsure ground che
   clicking); compiles, all three look layers load, 76 doors with controllers, both NavMeshes baked, anchors 1:1
   (X east, Z north), cart and walk-around camera in the scene; `CampusBatch.Report` no errors; EditMode tests
   44/44; three screenshots. Play mode and the Python link not run yet: `docs/reports/2026-12-10-unity-first-run/`
+- Grass tufts along the lawn edges read as grass in Unity, SIMULATION ONLY, looks only: single-sided cards lit like
+  the lawn (the double-sided ones were lit from below on their back faces), turned along the edge (the old turn
+  stood 29 % of blade bases on the concrete, now 0), 2,201 strips over 2,095 of the 2,137 m of lawn edge near the
+  route; ground check 30/30, Unity report clean, EditMode 44/44: `docs/reports/2026-12-10-unity-tufts/`
 - Cart generated from `params/cart.yaml`, 30.0 kg, fits the 680 × 560 × 550 mm envelope: `python tools/gen_model.py`
 - Differential spike: body stays within 6°, climbs 30 mm at continuous torque, 35 mm at half stall:
   `docs/spikes/2026-12-01-rocker-differential.md`
@@ -160,7 +164,8 @@ _Rewritten to be true right now. Last update: 2026-12-10 late (unsure ground che
 00. Unity (D-019, D-020): the campus is built in four checked layers (truth, ground, buildings with 76 doors, props
     with parked cars) by `tools/unity_look/build_all.py`, and since 10 Dec built inside Unity on Jih's Mac
     (scene, report, 44/44 EditMode tests: `docs/reports/2026-12-10-unity-first-run/`). Next: Play mode (people,
-    doors, the cart), the Python ML-Agents link, the dark grass tufts, the 1 km2 road plane in the cart's NavMesh.
+    doors, the cart), the Python ML-Agents link, the 1 km2 road plane in the cart's NavMesh (the grass tufts read as
+    grass since 10 Dec: `docs/reports/2026-12-10-unity-tufts/`).
 00b. Unity (D-019): the campus exports at 1:1 with hollow buildings and passes its check in Python; the package,
     project and ML-Agents bridge are written and never run in Unity. Next: Jih opens it on the Mac
     (`docs/unity/README.md`, First run), the licence question to Dr. Ni, then the LiDARs on `RaycastCommand`.

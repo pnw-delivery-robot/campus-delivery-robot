@@ -337,22 +337,67 @@ def leaf_card(n: int = 256, seed: int = 10) -> dict:
     return {"albedo": im, "normal": None, "tile_m": 1.0, "alpha": True}
 
 
-def tuft(n: int = 256, seed: int = 11) -> dict:
-    """Grass blades growing up from the bottom edge on transparent ground (RGBA PNG), for the edge tufts."""
+TUFT_TILE_M = 0.25    # m of card width the tuft texture covers; it repeats along a card (ground.py)
+
+
+def tuft(w: int = 512, h: int = 256, seed: int = 11) -> dict:
+    """Grass blades growing up from the bottom edge on transparent ground (RGBA PNG), for the tufts along the lawn's
+    edges: TUFT_TILE_M wide (0.5 mm a pixel across) and as tall as the card it is put on (6 to 15 cm, so 0.25 to
+    0.6 mm a pixel up); it repeats across.
+
+    Blades come in fans of 5 to 11 from one root, the way a mown lawn's edge grows, so the coarser mip levels a
+    camera a few metres away samples still hold a ragged fringe rather than a smear. The lawn's own palette
+    (`grass`), a little darker at the root and lighter and yellower at the tips; on average the lawn's colour.
+    The colour under the transparent pixels is the blades' own, spread outwards, so mip levels that mix the two
+    do not darken the blades' edges."""
     rng = np.random.default_rng(seed)
-    im = Image.new("RGBA", (n, n), (80, 110, 45, 0))
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    pal = [(70, 104, 38), (86, 118, 44), (100, 128, 52), (62, 92, 34), (116, 136, 60), (124, 132, 64)]
-    for i in range(260):
-        x0 = rng.uniform(4, n - 4)
-        hgt = n * rng.uniform(0.35, 0.95)
-        lean = rng.normal(0, 0.25) * hgt
-        c = pal[rng.integers(len(pal))]
-        c = tuple(int(v * rng.normal(1, 0.1)) for v in c) + (255,)
-        pts = [(x0 + lean * (t ** 1.6), n - 1 - hgt * t) for t in np.linspace(0, 1, 7)]
+    pal = np.array([(70, 104, 38), (84, 118, 44), (98, 128, 50), (60, 92, 34), (112, 136, 58),
+                    (122, 134, 62), (92, 112, 46)], float)
+
+    def blade(x0, hgt, lean, base_w, col):
+        pts = [(x0 + lean * t ** 1.5, h - 1 - hgt * t) for t in np.linspace(0, 1, 8)]
         for k, (p, q) in enumerate(zip(pts[:-1], pts[1:])):
-            d.line([p, q], fill=c, width=max(1, int(3.2 * (1 - k / 6))))
-    return {"albedo": im, "normal": None, "tile_m": 1.0, "alpha": True}
+            t = k / 7
+            c = col * (0.78 + 0.42 * t) + np.array([10, 6, 0]) * t      # darker root, lighter, yellower tip
+            c = tuple(int(v) for v in np.clip(c, 0, 255)) + (255,)
+            wid = max(1, int(round(base_w * (1 - 0.8 * t))))
+            for dx in (-w, 0, w):                                     # drawn again across the side edges
+                d.line([(p[0] + dx, p[1]), (q[0] + dx, q[1])], fill=c, width=wid)
+
+    # low thatch first (behind), then the fans; each fan leans a little its own way, its blades spread round that
+    for i in range(int(w * 0.9)):
+        blade(rng.uniform(0, w), h * rng.uniform(0.12, 0.3), rng.normal(0, 6), rng.uniform(2, 3.5),
+              pal[rng.integers(len(pal))] * rng.normal(0.95, 0.08))
+    for f in range(int(w / 9)):
+        x0 = rng.uniform(0, w)
+        fan_lean = rng.normal(0, 0.1)
+        col0 = pal[rng.integers(len(pal))]
+        for b in range(int(rng.integers(5, 12))):
+            hgt = h * min(0.98, rng.uniform(0.5, 1.0))
+            ang = fan_lean + rng.normal(0, 0.18)
+            blade(x0 + rng.normal(0, 3), hgt, math.tan(ang) * hgt, rng.uniform(3, 5.5),
+                  col0 * rng.normal(1.0, 0.09))
+    rgba = np.asarray(im, float)
+    a = rgba[..., 3] / 255.0
+    # spread the blades' colour into the transparent pixels (blur weighted by alpha, wrapping across)
+    rgb = rgba[..., :3] * a[..., None]
+    num = np.stack([blur_rect(rgb[..., k], 12) for k in range(3)], -1)
+    den = blur_rect(a, 12)[..., None]
+    fill = np.where(den > 1e-4, num / np.maximum(den, 1e-4), pal.mean(0))
+    out = np.where(a[..., None] > 0, rgba[..., :3], fill)
+    return {"albedo": Image.fromarray(np.dstack([np.clip(out, 0, 255), rgba[..., 3]]).astype(np.uint8), "RGBA"),
+            "normal": None, "tile_m": TUFT_TILE_M, "alpha": True}
+
+
+def blur_rect(a: np.ndarray, r: int) -> np.ndarray:
+    """A wide box blur that wraps across (axis 1) and clamps up and down (axis 0): for filling colour under alpha."""
+    for _ in range(3):
+        a = sum(np.roll(a, k, 1) for k in range(-r, r + 1)) / (2 * r + 1)
+        p = np.pad(a, ((r, r), (0, 0)), mode="edge")
+        a = sum(p[r + k:r + k + a.shape[0]] for k in range(-r, r + 1)) / (2 * r + 1)
+    return a
 
 
 MAKERS = {"grass": grass, "walk": walk_concrete, "plaza": plaza_concrete, "asphalt": asphalt, "curb": curb_concrete,
