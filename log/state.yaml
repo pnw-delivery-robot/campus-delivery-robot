@@ -26,7 +26,8 @@ known_issues:
   - simulated_motors_have_a_flat_torque_cap_with_the_default_cap_the_cart_does_not_slow_on_grass   # BLOCKERS
   - perception_does_not_see_the_edge_of_a_path_only_the_map_keeps_the_cart_on_it
   - walkway_lines_off_the_route_picture_fitted_only_to_a_50_cm_photo   # 80 points moved (9-10 Dec, tools/campus_walk_fit.py --wide); 0.44 m median left; the 160 m south sidewalk not fitted; 15 of 34 walks on the route picture cannot be measured (roof, shadow, plaza)
-  - osm_lines_are_about_1_m_north_west_of_the_2023_aerial_building_outlines_not_checked   # docs/reports/2026-12-10-campus-walk-lines/
+  - osm_building_outlines_about_1p55_m_west_0p3_m_north_of_the_2018_lidar_roofs_not_moved   # docs/reports/2026-12-10-building-offsets/; 7 of 14 OSM buildings measured; team question (BLOCKERS); walk lines were 0.83 m west, 0.70 m north (docs/reports/2026-12-10-campus-walk-lines/)
+  - campus_frame_mixes_wgs84_osm_and_nad83_photo_lidar_about_1p2_m_apart   # the walk lines' shift equals NAD83(2011) minus WGS 84 here; matters for GPS and RTK
   - ragged_paving_edges_and_lawn_islands_on_campus_drawn_from_the_photo_outline_left_as_they_are   # docs/reports/2026-12-10-ground-survey/; sidewalks of Ontario and west Woodmar not mapped
   - concrete_streets_drawn_dark_like_asphalt_and_their_width_is_one_median   # 171st, 172nd, Woodmar from OSM at 9.5 m (tools/campus_lidar.py); Ontario Avenue a `street` site patch at 7 m
   - walk_to_gene_stratton_porter_halls_link_door_runs_on_through_the_link_not_marked_indoor   # worlds_src/street_view/paths_2026-12-09.yaml pw-05
