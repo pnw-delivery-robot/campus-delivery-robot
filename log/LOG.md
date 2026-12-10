@@ -1,5 +1,41 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 late (ragged ground round 2: unsure paving and lawn settled, Woodmar sidewalk piece corrected) · Claude with Jih · claude/fix-ragged-ground-10ef96
+Did: a task from Jih's coordinating session: settle the ragged paving and lawn islands that
+`docs/reports/2026-12-10-campus-surfaces/` left, largest and nearest the route first, and the slivers D-021 left
+along walls. Every one of the 94 places on main (cf5054b) has a verdict: 13 fixed, 14 real and kept, 12 cannot tell
+(shade, crowns), 6 left as painted (a yard of sheds and garden plots), 4 at a picture's edge, 45 handed over to the
+streets, walks and buildings work (listed in the report under "For the next round"; their files are not touched).
+Site patches added at the end of `site_patches` (`worlds_src/pnw_hammond_extra.yaml`, "10 Dec, round 2"), each with
+a source:
+- Woodmar Avenue's west sidewalk "piece 1 of 3" corrected in place (the coordinating session's call). It lay at
+  x = -180.4, on the front lawns. The 10 Dec scan had searched only x -184.5 to -177.5, and gv-07 was taken north of
+  the jog. The only line is beside the street, middle x = -170.4 (8 of 8 windows; 30 of 31 clear 5 m stretches,
+  rms 0.11 m), 1.6 m wide, with the bend to 173rd Street and the jog.
+- The walk to Lawshe Hall's east door.
+- 173rd Street's north sidewalk, x 66 to 80.
+- Four lawn and bed patches south of Gyte.
+- The strip D-021 uncovered along the parking garage's east wall.
+- Three lawn patches that drop seven tree trunks `campus_lidar.py` took from the edges of a roof north of Gyte. The
+  building there (2018 lidar, Street View 2011) came down before the 2023 aerial, which shows lawn and new walks.
+Street View (look, don't take): `worlds_src/street_view/ground_2026-12-10_round2.yaml`, gr2-01 to gr2-04.
+Evidence: `docs/reports/2026-12-10-ragged-ground/` (README, `before_after.jpg`, `measurements.json`), scratch builds
+of main and of the final commit:
+- Ragged paving off walks and kerbs: 94 places / 1,360 m² -> 81 / 1,018 m².
+- Paving islands on lawn: 9 / 92 -> 8 / 64.
+- Lawn islands in shadow: 16 / 973, unchanged.
+- Wall slivers: unchanged (16 / 81 paving, 17 / 82 lawn; before D-021 20 / 101 and 17 / 92).
+- Lidar trunks: 362 -> 355.
+- Woodmar: the old strip went from 3,330 paving cells to 71 (driveway ends), the new strip from 5,103 to 6,426 of
+  6,493.
+- Unchanged: the route, the committed graph (the built one), `levels.npz` (0 cells) and walk lines over lawn.
+- Checks: `campus_ground_look_check` all pass; `campus_walk_lines_check` all pass; `build_all.py` into scratch, every
+  layer and check passes (truth 30/30, ground, buildings 14/14, props).
+Limits: simulation only. Edges are ±0.3 m on the 50 cm aerial. The beds south of Gyte are in deep shade, so their
+extents are the paint's blobs and Street View says only what they are. The Unity files in
+`unity/com.pnw.campus-sim/Campus/` are not rebuilt here (one rebuild after the merges). The 16 lawn islands in deep
+shadow and the 45 handed-over places are still ragged. No Unity drive test, so nothing here says how the cart drives.
+
 ## 2026-12-10 late (streets, kerbs and curb ramps the known issues flagged) · Claude, a session started by the campus-look session · claude/fix-campus-kerbs-ba6b3f
 Did: the six street, kerb and ramp known issues, each at its source. (1) `ground.kerbs` (new, in
 `worlds_src/pnw_hammond_extra.yaml`): a street edge the 2018 lidar reads flush and Street View (May 2024, sw-01,
