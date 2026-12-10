@@ -1,0 +1,53 @@
+# Street View look at the unsure ground, round 2, 10 Dec 2026 (late): the follow-up of ground_2026-12-10_campus.yaml
+# for the ragged paving and lawn islands that docs/reports/2026-12-10-campus-surfaces/ listed.
+# Our own notes of what was seen. No Google picture is saved, traced or used as a texture. Street View gives
+# kinds, never lengths or positions: where an edge IS and how wide a strip is come from the 2023 IndianaMap
+# aerial (CC0), read as brightness profiles, and from the 2018 lidar. What changed is in
+# worlds_src/pnw_hammond_extra.yaml (the site patches under "10 Dec, round 2 of the unsure ground") and
+# docs/reports/2026-12-10-ragged-ground/.
+# Positions are campus metres (x east, y north): the panoramas' own coordinates, converted. They can be a few
+# metres off and place nothing.
+method: >-
+  The places come from a scan of a scratch build's painted surface map (`*_surface.png` of tools/campus_paint.py):
+  paving that a 1 m opening and closing changes, away from kerbs, walk lines and site patches, taken largest and
+  nearest the route first. Each was first read on the 2023 aerial and the 2018 lidar; Street View was opened only
+  where those could not say what a strip or patch is. Panoramas opened by coordinate in the built-in browser, one
+  tab, looked at and not kept. No one was signed in and no setting was changed. No people or number plates are
+  described.
+views:
+  - id: gr2-01
+    at: [-162.7, -149.2]
+    heading_deg: 270
+    imagery: Jun 2024
+    what: "the west side of a residential street: a curb, a lawn strip, a concrete sidewalk, then front lawns up to the houses; no second walk further west"
+    model: "south of the jog in Woodmar Avenue (y = -10) the 10 Dec sidewalk piece 1 of 3 lay about 10 m west of the street, on the front lawns, and the real sidewalk beside the street was lawn"
+    verdict: disagrees
+    action: "a `grass` patch over the earlier piece exactly, and a `concrete` sidewalk read off the 50 cm aerial along the street (1.6 m, following the jog), cut 0.4 m short of every car surface"
+  - id: gr2-02
+    at: [-103.2, 52.2]
+    heading_deg: [0, 180]
+    imagery: Jul 2011
+    what: "a walk under tall shade trees; on both sides mown lawn and planting beds round the trunks; no paving leaves the walk here"
+    model: "four paving blobs grow out of the walk south of Gyte between x = -117 and -100 (the aerial is in deep shade there)"
+    verdict: disagrees
+    action: "four `grass` patches, each over one painted blob, stopping at the walk's painted edge; the shade trees stay"
+  - id: gr2-03
+    at: [-70.5, 64.9]
+    heading_deg: 330
+    imagery: Jul 2011
+    what: "the walk divides into two walks at a wide paved fork"
+    model: "a paved wedge at the fork, which the scan counted as ragged paving"
+    verdict: agrees
+    action: "none"
+  - id: gr2-04
+    at: [-118.5, 133.1]
+    heading_deg: [0, 80]
+    imagery: Jul 2011
+    what: "north of Gyte, east of the walk: a two-storey brick building, and a fenced yard with equipment against Gyte's north wall"
+    model: "lawn crossed by walks, as the 2023 aerial shows: the building came down between the 2018 lidar (a flat roof 6 m up, rooftop units 9 m) and the 2023 aerial. Seven tree trunks the lidar step took from the old roof's edges stood on that lawn"
+    verdict: "out of date (the imagery is older than the change); the model follows the 2023 aerial"
+    action: "three `grass` patches on the painted lawn drop the seven trunks; nothing else changes. The fenced yard (lidar 2 to 3 m, x -88 to -64, y 126 to 137) lies in Gyte's shadow on the aerial and is left as painted"
+not_looked_at:
+  - "the ragged edges along Wicker Avenue (x 221 to 233), 169th Street (the aerial's north edge) and the north drive: street and kerb edges, which belong to the streets-and-kerbs work"
+  - "the Fitness Center's north side: its roof on the photo reaches y = -403.5 against an outline at -410.7; outlines belong to the building work"
+  - "lawn islands in deep shade by the Classroom Office Building, north of the Student Union and west of Calumet Hall: not opened in this round (deep shade, kept as cannot tell)"

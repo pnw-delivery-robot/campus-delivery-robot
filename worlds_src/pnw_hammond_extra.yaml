@@ -835,6 +835,79 @@ site_patches:
     material: grass
     source: "2023 IndianaMap aerial at 50 cm: the 28 m2 painted as paving is the lit fringe of the building's shadow, lawn-coloured (red minus blue +10 to +17, brightness 90 to 105). Street View Jul 2011 (gv-12): mown lawn with a young tree, a shrub bed along the wall, no paving"
     pts: [[-82.0, 302.5], [-79.0, 302.5], [-79.0, 315.5], [-82.0, 315.5], [-82.0, 302.5]]
+  # 10 Dec, round 2 of the unsure ground (docs/reports/2026-12-10-ragged-ground/, Street View in
+  # worlds_src/street_view/ground_2026-12-10_round2.yaml): ragged paving the paint drew from the photo's outline, taken
+  # largest and nearest the route first. Edges are read as brightness profiles (medians over stretches), never by eye.
+  # South of y = -10 Woodmar Avenue jogs about 10 m east (the model's kerbs: x -166 and -157 there, -176 and -167
+  # north of it). Its west sidewalk follows the street, 4 to 5 m from the kerb; the "piece 1 of 3" patch above was
+  # read in a window west of the jog's street (x -184.5 to -177.5) and lies on the front lawns. The grass patch
+  # below covers that piece exactly; the concrete one after it is the sidewalk the photo shows.
+  - name: front lawns west of Woodmar Avenue south of the jog (under the earlier sidewalk piece 1 of 3)
+    material: grass
+    source: "2023 IndianaMap aerial at 50 cm: no sidewalk along x = -180.4 between y = -268 and -12 (median brightness across it in 8 windows of 8 to 30 m: lawn, no peak brighter than the lawn by more than 10, except where driveways cross); the sidewalk is at x = -170.4 (next patch). Covers the earlier piece exactly (0.05 m wider either side); the lidar tree at (-180.5, -162.5) that piece dropped stays dropped"
+    pts: [[-181.10, -268.00], [-179.57, -268.00], [-179.57, -12.00], [-181.10, -12.00], [-181.10, -268.00]]
+  - name: sidewalk on the west side of Woodmar Avenue, south of the jog
+    material: concrete
+    # middle line: x = -180.0 from 173rd Street to y = -318, bending east with the street to x = -170.1 at y = -251,
+    # straight to x = -170.5 at y = -58 (30 of 31 clear 5 m stretches, rms 0.11 m), then west with the jog to
+    # x = -177.7 at y = -10; cut 0.4 m short of every car surface (173rd Street at y = -349, the side street at y = -12)
+    source: "2023 IndianaMap aerial at 50 cm: middle read in 4 and 5 m stretches as the centroid of the brightness above the lawn either side (peaks 150 to 189 against lawn 100 to 125); width 1.6 m = the median of the sunlit stretches (1.41) times 1.12, the same calibration as the 10 Dec sidewalks, +/- 0.3 m. Between y = -20 and -10 under trees the strip is faint (25 to 38 above the lawn). Street View Jun 2024 (gr2-01): a curb, a lawn strip, a concrete sidewalk, front lawns, nothing further west"
+    pts: [[-179.79, -307.9], [-178.49, -298.88], [-177.19, -290.87], [-175.79, -282.86], [-174.29, -274.85], [-172.69, -266.88], [-170.89, -250.96], [-171.32, -58.03], [-172.2, -46.08], [-172.99, -40.11], [-173.58, -36.17], [-175.79, -28.15], [-176.49, -22.13], [-178.3, -14.11], [-178.38, -12.4], [-176.78, -12.4], [-176.7, -13.89], [-174.91, -21.87], [-174.21, -27.85], [-172.02, -35.83], [-171.41, -39.89], [-170.6, -45.92], [-169.72, -57.97], [-169.29, -251.04], [-171.11, -267.12], [-172.71, -275.15], [-174.21, -283.14], [-175.61, -291.13], [-176.91, -299.12], [-178.21, -308.1], [-179.2, -318.04], [-179.2, -348.6], [-180.8, -348.6], [-180.8, -317.96], [-179.79, -307.9]]
+  - name: walk from the main walk to Lawshe Hall's east door
+    # the paint stopped this walk 2.3 m short of the wall, at a tree's shadow across it, with a rounded end
+    material: concrete
+    source: "2023 IndianaMap aerial at 15 cm (tools/campus_photo_profile.py): edges at y = -124.40 and -126.80 (median over x -86 to -74, concrete 200 to 210 against lawn 90 to 106); concrete from the main walk (no edge between them, x -76 to -64) to x = -88.30, then the building (Lawshe Hall's moved outline at x = -88.6)"
+    pts: [[-88.6, -126.8], [-70.0, -126.8], [-70.0, -124.4], [-88.6, -124.4], [-88.6, -126.8]]
+  - name: sidewalk on the north side of 173rd Street, east campus drive to x = 80
+    # the 10 Dec piece "east campus drive to Ontario Avenue" starts at x = 80; the drive's kerb is at x = 66.0
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm: middle y = -346.83 and -346.98 in the 4 m stretches x 70 to 78 (peaks 168 to 173 against lawn 106 to 120); from 0.4 m east of the drive's kerb to the 10 Dec piece, whose edges it meets at x = 80; 1.5 m wide like it"
+    pts: [[66.4, -347.65], [80.0, -347.08], [80.0, -345.58], [66.4, -346.15], [66.4, -347.65]]
+  # The walk south of Gyte between x = -117 and -100 runs under shade trees; the paint grew four blobs out of it
+  # (2023 aerial at 50 cm, in deep shade there: no edge can be read). Street View Jul 2011 (gr2-02) shows lawn and
+  # planting beds on both sides and no paving off the walk. Each patch covers one blob as the 10 Dec surface map
+  # paints it (0.33 m cells) and stops at the walk's painted edge (y = 47.6 to 49.0 south, 54.3 to 54.7 north);
+  # the shade trees around them (-110.5, 60.5), (-96.5, 58.5), (-106.5, 40.5) stay outside.
+  - name: planting bed north of the walk south of Gyte, x = -112
+    material: grass
+    source: "Street View Jul 2011 (gr2-02): a planting bed and lawn under trees north of the walk, no paving. Extent: the painted blob (x -112.0 to -110.8 up to y = 59.6, with a knob to x = -108.3) plus 0.3 m; the 50 cm aerial is in deep shade here"
+    pts: [[-112.3, 54.7], [-108.3, 54.7], [-108.3, 60.0], [-112.3, 60.0], [-112.3, 54.7]]
+  - name: planting bed north of the walk south of Gyte, x = -102
+    material: grass
+    source: "Street View Jul 2011 (gr2-02), looking north from the walk at x = -103: lawn and a planting bed under trees, no paving. Extent: the painted blob (x -103.75 to -100.0, y 54.3 to 57.9) plus 0.25 m"
+    pts: [[-104.0, 54.35], [-99.8, 54.35], [-99.8, 58.2], [-104.0, 58.2], [-104.0, 54.35]]
+  - name: lawn south of the walk south of Gyte, x = -115
+    material: grass
+    source: "Street View Jul 2011 (gr2-02): lawn under trees south of the walk, no paving. Extent: the painted spike (x -116.5 to -113.5, down to y = 44.7) plus 0.3 m, up to the walk's painted edge (y = 47.65 at x = -117, 48.64 at x = -113)"
+    pts: [[-116.8, 44.3], [-113.2, 44.3], [-113.2, 48.55], [-116.8, 47.6], [-116.8, 44.3]]
+  - name: planting bed south of the walk south of Gyte, x = -102
+    material: grass
+    source: "Street View Jul 2011 (gr2-02), looking south from the walk at x = -103: lawn and a planting bed under trees, no paving. Extent: the painted blob (x -105.0 to -100.2, down to y = 43.7) plus 0.3 m, up to the walk's painted edge (y = 48.97)"
+    pts: [[-105.3, 43.3], [-100.0, 43.3], [-100.0, 48.95], [-105.3, 48.95], [-105.3, 43.3]]
+  # North of Gyte (x -106 to -47, y 139.5 to 169) the 2018 lidar has a flat roof 6 m above the ground with a 9 m
+  # band of rooftop units at y = 152 to 156; Street View Jul 2011 (gr2-04) shows a two-storey brick building there.
+  # The 2023 aerial shows lawn crossed by walks (OpenStreetMap way 1220407929 among them), so the building came down
+  # between 2018 and 2023. The model paints lawn there, as the photo does, but campus_lidar.py took seven tree trunks
+  # from the old roof's edges. The three grass patches below lie on painted lawn (at least 0.3 m from any paving,
+  # 10 Dec surface map) and change nothing but dropping those trunks; the 2023 aerial shows no crown at any of them.
+  - name: lawn on the site of the building north of Gyte, west of the Peregrine Path walk
+    material: grass
+    source: "2018 lidar: a flat roof 6 m above the ground, rooftop units 9 m, x -106 to -47, y 139.5 to 169 (0.5 m cells); 2023 IndianaMap aerial at 50 cm: lawn, no crowns at the lidar trunks (-93.5, 156.5), (-86.5, 157.5), (-84.5, 151.5), (-76.5, 151.5); Street View Jul 2011 (gr2-04): the two-storey brick building that stood there"
+    pts: [[-94.5, 150.5], [-75.5, 150.5], [-75.5, 158.5], [-94.5, 158.5], [-94.5, 150.5]]
+  - name: lawn on the site of the building north of Gyte, east of the diagonal walk
+    material: grass
+    source: "as the patch above: no crowns at the lidar trunks (-58.5, 151.5) and (-58.5, 157.5) on the 2023 aerial"
+    pts: [[-59.5, 150.5], [-57.5, 150.5], [-57.5, 158.5], [-59.5, 158.5], [-59.5, 150.5]]
+  - name: lawn on the site of the building north of Gyte, at its south-east corner
+    material: grass
+    source: "as the patch above: no crown at the lidar trunk (-63.5, 139.5) on the 2023 aerial"
+    pts: [[-64.5, 138.5], [-62.5, 138.5], [-62.5, 140.5], [-64.5, 140.5], [-64.5, 138.5]]
+  # Moving the 169th St. Parking Garage onto its lidar roof (D-021) uncovered a strip along its east wall that the
+  # paint drew as a 12 m paving island on lawn.
+  - name: paved strip along the 169th St. Parking Garage's east wall
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm (tools/campus_photo_profile.py): a bright strip (lum 163 to 170 against lawn 70 to 100) from the garage's wall to x = 204.5 (median over y 138 to 147 and 149 to 151.5), from y = 137.3 (median over x 202.5 to 204.5) north to the walk, whose edges are y = 152.5 and 154.0; 2018 lidar: at ground level east of x = 200.5 (the wall). Starts at the garage's outline (about 1 m inside the lidar wall) so no lawn sliver is left along it; overlaps the walk by 0.1 m"
+    pts: [[199.52, 137.3], [204.5, 137.3], [204.5, 152.6], [200.6, 152.6], [200.6, 148.63], [199.41, 148.63], [199.52, 137.3]]
 
 # Blocks of houses next to the campus. The model has no houses; within 30 m of a campus building or car park
 # tools/campus_paint.py trusts the photo to show paving, and here that drew roofs and driveways as concrete
