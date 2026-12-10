@@ -1,5 +1,46 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 late (walks by the moved walls; Powers' demolished corridor wing out of its outline, its east lean-to built) · Claude · claude/fix-walks-by-walls-b07517
+Did: after the building outlines moved onto the 2018 lidar roofs (D-021), fixed the walks that sat wrong against
+them and three open walk issues, for the session working on the campus look (D-020).
+(1) `path_corrections` (10 Dec, later): the walk ends at Lawshe Hall's two south doors, the Potter-CLO link's two
+doors and Griffin Hall's south notch go onto the moved walls' faces. One walk west of Griffin Hall moves 0.74 m
+east onto its concrete (50 cm aerial, `campus_walk_fit.py --wide --split --profile`). Six other walks within 3 m
+of a moved wall were left, each for a stated rule.
+(2) Powers' one-storey corridor wing (x -72.33 to -69.05, y 176.89 to 192.69) is out of Powers' outline. It went
+south from the connecting block to the Gyte Annex. The 2018 lidar still has its roof; the 2023 aerial shows lawn
+and a 2.5 m walk. Sources: The PNW Pioneer, "Gyte Annex to be demolished"
+(https://pnwpioneer.com/5189/news/gyte-annex-to-be-demolished); PNW Facilities Renewal Plan (demolition May to Aug
+2020); Street View Jul 2011 and a current satellite view (`worlds_src/street_view/walls_2026-12-10.yaml`, wbw-02,
+wbw-03).
+- Powers gets a `building_info` `pts`: OSM's outline as moved, minus the wing, not moved again.
+- Two site patches put the ground back where the wing stood, at lawn level, and paint its walks as concrete.
+- Peregrine Path from node 55 to node 56 (edges 337/338) is outdoors: 8 indoor links, 418.1 m, 16 edge ids.
+- A first try with a `courtyards` cut-out squared the tower's 45-degree corners and failed the Unity export
+  check, so Powers has no details entry.
+- Powers has no open courtyard: no lidar ground return more than 1 m inside its outline.
+(3) Powers' east lean-to roof is built as a `structures` thing: the lidar's sloping roof from the wall to
+x = -86.4, y 197.4 to 233.8, and the grey metal lean-to of wbw-01. The walk under it stays.
+(4) Calumet Hall's site patch is redrawn on the 2023 lot's kerbs: x -150.5 to -71, y -331 to -268. It was
+x -158 to -66, y -343 to -268, and painted grass over 28 m of walk.
+(5) Found, not changed: the model's "Gyte Annex" (x -22 to -6, y 85 to 127) still stands in 2023. The annex PNW
+took down stood north of Gyte, where the model has lawn already. The entry is probably misnamed (report).
+Evidence: `docs/reports/2026-12-10-walks-by-walls/` (README, before_after.jpg, indoor before/after). Measured on a
+scratch build:
+- walk line inside buildings off indoor links: 14.0 -> 0.0 m (0.8 m of lines along two faces);
+- lawn under walk lines: 34.0 -> 6.5 m;
+- route SULB to Calumet Hall: 356.2 m, same 11 edges;
+- 101 curb ramps; 1,104 trees (1,087: the old patch dropped a tree row);
+- graph ids unchanged, 7 nodes moved 0.3 to 2.5 m;
+- Powers against the lidar roof: +0.44/+0.04 m before, +0.58/-0.09 m after; the east wall reads the lean-to.
+Checks: `tools/unity_look/build_all.py` (every layer check passes, Powers' shell included),
+`tests/campus_walk_lines_check.py`, `tests/campus_buildings_check.py`, `tests/campus_ground_look_check.py`,
+`tests/campus_looks_check.py`: all pass. The committed graph and map are the built ones.
+Limits: Unity itself not run (`CampusBatch`, EditMode, screenshots). What closes the block's south face where the
+wing met it has not been seen since 2011. The lean-to is one box at estimated heights, and its known-obstacle
+circle in the truth's `clutter` is 18.2 m (read only by the finalized Gazebo perception evaluation). Simulation
+only.
+
 ## 2026-12-10 late (Unity is the source of truth, Gazebo finalized, D-022; every PR merged, branches cleaned up) · Claude with Jih · docs/unity-source-of-truth
 Did: Jih, 10 Dec: "merge all into main and squash all branches, theres too many, keep unity as the source of truth
 of the project from now on so update every documentation, gazebo will be left as it is as a 'finalized' version /

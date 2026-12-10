@@ -58,7 +58,13 @@ building_info:
   Classroom Office Building: {levels: 3, source: "stated: three-story, 100,000 sq ft (Purdue News 1998)"}
   Edward D. Anderson Building: {levels: 3, color: [0.6, 0.35, 0.27], facade: brick_red, source: "stated: three-story brick structure (Wikipedia)"}
   169th St. Parking Garage: {facade: garage_brick, facade_source: "seen: open decks between brick piers (Street View, worlds_src/pnw_hammond_building_details.yaml seen_not_built_elsewhere)"}
-  Donald S. Powers Computer Education Building: {levels: 2, source: "stated: two-story (Purdue News 1988)"}
+  Donald S. Powers Computer Education Building: {levels: 2, source: "stated: two-story (Purdue News 1988)",
+    outline_source: "OpenStreetMap's outline as moved onto the 2018 lidar (building_moves, +1.97 -0.51; pts is in that moved frame and is not moved again) without the one-storey corridor wing that ran south from the connecting block (x -72.33 to -69.05, y 176.89 to 192.69): demolished with the Gyte Annex about 2020 (The PNW Pioneer, 'Gyte Annex to be demolished'; PNW Facilities Renewal Plan, May to Aug 2020); lawn and a 2.5 m walk on the 2023 IndianaMap aerial; Street View Jul 2011 and a current satellite view in worlds_src/street_view/walls_2026-12-10.yaml (wbw-02, wbw-03). OSM's own outline (moved) still has it and still steers the door nodes and the ground painting: two site patches (10 Dec, later) put the ground there back. docs/reports/2026-12-10-walks-by-walls/",
+    pts: [[-106.33, 235.09], [-104.33, 235.09], [-88.23, 235.09], [-88.33, 197.39], [-73.03, 197.29], [-73.03, 198.69],
+          [-73.03, 200.29], [-69.03, 200.29], [-69.03, 197.19], [-69.05, 192.69], [-86.53, 192.69], [-88.93, 192.69],
+          [-88.93, 186.29], [-107.53, 186.29], [-107.53, 181.99], [-112.93, 176.49], [-117.53, 176.49], [-123.43, 182.29],
+          [-123.33, 193.09], [-125.03, 193.09], [-126.33, 193.09], [-126.23, 228.79], [-122.73, 228.79], [-106.33, 228.79],
+          [-106.33, 235.09]]}
   C.H. Lawshe Hall: {levels: 3, source: "estimated: 54,000 sq ft / 2,040 m2 footprint = 2.5", facade: concrete_cream,
     facade_source: "seen: cream concrete, the two upper floors with ribbon windows under a deep ledge, a dark brick ground floor set back under them (Street View Jul 2011, from Peregrine Path looking west-south-west, looked at 8 Dec 2026)"}
   Andrey A. Potter Laboratory Building: {levels: 3, source: "estimated: 30,000 sq ft / 1,060 m2 footprint = 2.6"}
@@ -865,6 +871,20 @@ site_patches:
     material: grass
     source: "2023 IndianaMap aerial at 50 cm: the 28 m2 painted as paving is the lit fringe of the building's shadow, lawn-coloured (red minus blue +10 to +17, brightness 90 to 105). Street View Jul 2011 (gv-12): mown lawn with a young tree, a shrub bed along the wall, no paving"
     pts: [[-82.0, 302.5], [-79.0, 302.5], [-79.0, 315.5], [-82.0, 315.5], [-82.0, 302.5]]
+  # 10 Dec, later: where Powers' one-storey corridor wing stood (out of its outline since, building_info `pts`;
+  # docs/reports/2026-12-10-walks-by-walls/). The 2018 lidar has the wing's roof here, so its car-surface grid
+  # has no ground and filled the strip from the drive east of it (a road-level strip 1 m into the walk), and
+  # OSM's outline, which still has the wing, keeps the photo from painting the walks. These two put back what
+  # the 2023 aerial shows.
+  - name: where Powers' corridor wing stood, back to lawn level
+    material: grass
+    picture: false     # levels only: the concrete patch below paints the walks, the rest is lawn
+    source: "OpenStreetMap's wing outline as moved on 10 Dec (x -72.33 to -69.13 at y = 176.89, -69.05 at 192.69). 2023 IndianaMap aerial at 50 cm: lawn and a planting bed either side of the walk, no paving east of x = -69.8 (brightness 97 to 146 across x -69.5 to -68.5 between y = 181 and 189); a current satellite view (worlds_src/street_view/walls_2026-12-10.yaml wbw-03): a planting bed with trees along the walk's east side"
+    pts: [[-72.33, 176.89], [-69.13, 176.89], [-69.05, 192.69], [-72.33, 192.69], [-72.33, 176.89]]
+  - name: Peregrine Path and the walk across it where Powers' corridor wing stood
+    material: concrete
+    source: "2023 IndianaMap aerial at 50 cm, brightness across and along (tools campus_photo_profile reading), +/- 0.3 m: the north-south walk x -72.25 to -69.8 (half height between lawn 105 and walk 207), bright from the east-west walk up to y = 189.8; y 189.8 to 192.69 darker (118 to 156: shade or the low block's roof leaning onto it) and drawn as walk up to the block's south face, as the satellite view shows it (wbw-03); the east-west walk y 177.9 to 180.5. Only inside the wing's outline: outside it the photo paints them as before"
+    pts: [[-72.33, 177.9], [-72.25, 177.9], [-72.25, 176.89], [-69.8, 176.89], [-69.8, 177.9], [-69.12, 177.9], [-69.11, 180.5], [-69.8, 180.5], [-69.8, 192.69], [-72.25, 192.69], [-72.25, 180.5], [-72.33, 180.5], [-72.33, 177.9]]
 
 # Blocks of houses next to the campus. The model has no houses; within 30 m of a campus building or car park
 # tools/campus_paint.py trusts the photo to show paving, and here that drew roofs and driveways as concrete

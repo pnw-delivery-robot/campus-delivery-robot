@@ -19,7 +19,7 @@
  ],
  "links": 8,
  "length_m": 418.1,
- "well_inside_m": 219.0,
+ "well_inside_m": 217.5,
  "list": [
   {
    "edges": [
@@ -45,7 +45,7 @@
    ],
    "name": "Peregrine Path",
    "length_m": 66.02,
-   "well_inside_m": 46.0,
+   "well_inside_m": 44.5,
    "from": [
     -70.83,
     187.59

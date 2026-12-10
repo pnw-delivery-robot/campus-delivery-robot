@@ -2,8 +2,8 @@
 # docs/reports/2026-12-10-walks-by-walls/). Our own notes of what was seen. No Google picture is saved, traced or
 # used as a texture. Street View gives kinds, never lengths or positions: where a wall, a roof edge or a walk IS
 # comes from the 2023 IndianaMap aerial (CC0) and the 2018 lidar (USGS 3DEP, public domain). What changed is in
-# worlds_src/pnw_hammond_building_details.yaml (Powers) and worlds_src/pnw_hammond_extra.yaml (path_corrections
-# of 10 Dec, later; the Calumet Hall site patch).
+# worlds_src/pnw_hammond_extra.yaml (Powers' outline in building_info, path_corrections of 10 Dec, later,
+# the Calumet Hall site patch) and worlds_src/pnw_hammond_building_details.yaml (the lean-to roof in structures).
 # Positions are campus metres (x east, y north): the panoramas' own coordinates, converted. They can be a few
 # metres off and place nothing.
 method: >-
@@ -21,7 +21,7 @@ views:
       underneath, running south along the wall; the concrete walk runs under it.
     model: "the walk east of Powers (x = -87.8, off the route) 0.4 m from the moved wall, under open sky; the 2018 lidar has a roof there that the model lacked"
     verdict: disagrees
-    action: "Powers `canopies`: a box from the moved wall to the lidar's roof edge (x = -86.4), y 197.4 to 233.8; the walk stays"
+    action: "a lean-to roof (worlds_src/pnw_hammond_building_details.yaml `structures`): a box from the moved wall to the lidar's roof edge (x = -86.4), y 197.45 to 233.8; the walk stays"
   - id: wbw-02
     at: [-66.2, 180.0]
     looking: "west, at the east face of Powers' one-storey corridor wing"
@@ -31,7 +31,7 @@ views:
       northwest.yaml lists at the wing's south end); the one-storey corridor carries on south to a brick building.
     model: "the wing in Powers' outline; the walks meeting at node 55 (y = 180.1) 1.5 m inside it, and Peregrine Path from node 55 to node 56 an indoor link"
     verdict: "agrees for 2011; the wing is gone since (see wbw-03 and the sources below)"
-    action: "Powers `courtyards`: the wing's strip cut out of the building down to the ground; the links stay open"
+    action: "the wing out of Powers' outline (building_info `pts` in worlds_src/pnw_hammond_extra.yaml); the links stay open"
   - id: wbw-03
     at: [-70.5, 185.0]
     kind: satellite view (Google Maps), not Street View
@@ -43,7 +43,7 @@ views:
       carries the map's label "Gyte Annex".
     model: "as wbw-02"
     verdict: disagrees
-    action: "as wbw-02; the cut stops at the low block's south face (y = 192.69)"
+    action: "as wbw-02; the outline stops at the low block's south face (y = 192.69)"
 other_sources:
   - "The PNW Pioneer, \"Gyte Annex to be demolished\" (https://pnwpioneer.com/5189/news/gyte-annex-to-be-demolished): the Annex to come down, its site to become green space"
   - "PNW Facilities Renewal Plan (https://www.pnw.edu/facilities/space-management-planning-and-design/facilities-renewal-plan/): Gyte Annex demolition planned for May to August 2020"
