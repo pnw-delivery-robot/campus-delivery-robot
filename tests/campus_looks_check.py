@@ -42,7 +42,7 @@ def main():
     a = ap.parse_args()
     problems = []
     extra = yaml.safe_load((SRC / "pnw_hammond_extra.yaml").read_text())
-    osm = json.loads((SRC / "pnw_hammond_osm.json").read_text())
+    osm = cb.load_osm(extra)
     info = extra.get("building_info", {})
     buildings = [dict(b, **info.get(b.get("name"), {})) for b in osm["buildings"]] + extra["buildings"]
     hfile = SRC / "indiana" / "building_heights_2018.json"

@@ -303,18 +303,20 @@ cloud session cannot: it has no macOS shell and Unity's servers are blocked from
 (`Pedestrians`), grass holds the cart back (`LawnDrag`, the Gazebo-era law, chosen not measured), physic
 materials per surface (chosen, not measured), a walk-around camera.
 
-## OPEN · 2026-12-10 · Move the OpenStreetMap building outlines onto the lidar? (question for the team, not decided)
-Found (`docs/reports/2026-12-10-building-offsets/`, `tools/campus_building_fit.py`): against the roofs in the 2018
-USGS lidar, the OSM building outlines lie 1.55 m west (quartiles 1.50 to 1.65) and 0.30 m north (0.26 to 0.66) of
-where they stand; 7 of the 14 measured, the rest outside the lidar tiles or newer. One shift fitted to all 39
-walls: 1.64 ± 0.16 m east, 0.61 ± 0.14 m south. The 2023 photo agrees with the lidar to 0.2 m on the ground. The
-walk lines were 0.83 m west and 0.70 m north (10 Dec) and about 80 points were moved onto the photo, so walls and
-walks are no longer off together.
-Options: (1) move each measured building by its own fit and the other OSM buildings by the median, re-run the
-indoor marking and re-fit the walks within 2 m of a wall, keep the lidar-based details where they are, move the
-doors placed on OSM walls; (2) trace the measured buildings on the lidar, as Gyte was; (3) leave them and write the
-error into `docs/campus-accuracy.md`.
-Also open: the walk lines' shift equals NAD83(2011) minus WGS 84 at this place (0.84 m east, 0.88 m south for
-2018), so the campus frame most likely mixes OSM's WGS 84 with the photo's and lidar's NAD83. Which datum does it
-claim, for GPS and RTK later?
-Who: Jih, with Andre for the route graph and GPS (issue #50). Nothing is moved until then.
+## D-021 · 2026-12-10 · The OpenStreetMap building outlines move onto the lidar (Jih)
+Question (opened the same day, issue #50): against the roofs in the 2018 USGS lidar the OSM building outlines lay
+1.55 m west (quartiles 1.50 to 1.65) and 0.30 m north (0.26 to 0.66) of where they stand (7 of 14 measurable;
+`docs/reports/2026-12-10-building-offsets/`, `tools/campus_building_fit.py`). The walk lines had been 0.83 m west
+and 0.70 m north of the 2023 photo, and about 80 of their points were moved onto it, so walls and walks were no
+longer off together. Options were: (1) move them by the fits, (2) trace them on the lidar, (3) leave them.
+Decided (Jih, 10 Dec: "fix the issue, move it and check"): option 1.
+(1) `building_moves` in `worlds_src/pnw_hammond_extra.yaml`: each measured building by its own fit, buildings
+that share a wall as one group, the unmeasurable ones by the median; translation only. Everything that builds or
+checks the campus reads the outlines through `campus_buildings.load_osm()`.
+(2) Walk points OSM put on a building's wall (doors) or inside it (indoor ways) move with their building; points
+placed on the photo by `path_corrections` stay.
+(3) Details taken from the lidar stay where they are: the Student Union keeps its traced outline, Gyte its own.
+Lawshe Hall's west front is rebuilt from the lidar (canopy, open wing, piers).
+(4) A building moved apart from neighbours it touches is cut back to their walls (Potter).
+Not decided: which datum the campus frame claims (WGS 84 or NAD83), for GPS and RTK (BLOCKERS). The route graph
+keeps its ids and the route is unchanged, so Andre's interface is not touched.

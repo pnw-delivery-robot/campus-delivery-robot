@@ -1,5 +1,26 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 late (building outlines moved onto the 2018 lidar roofs, issue #50 option 1) · Claude with Jih · claude/spike-building-offsets-a015af
+Did: Jih: "fix the issue, move it and check" (D-021). (1) `building_moves` in `worlds_src/pnw_hammond_extra.yaml`,
+applied by `campus_buildings.load_osm()`, which the generator, painter, accuracy table and checks now read:
+Gene Stratton Porter and the garage +1.51/-0.27, Lawshe +1.67/-0.30, Powers, Classroom Office and Anderson
++1.97/-0.51, Potter +3.17/+0.30 (read in two steps; cut back where it then reached 1 m2 into each neighbour,
+`tools/campus_building_fit.py --cut`), Police +1.50/-0.79, the five unmeasurable ones the median +1.55/-0.30, the
+Student Union kept (traced outline). (2) `follow_buildings`: 47 walk points OSM put on a wall (doors) or inside
+(Peregrine Path indoors) move with their building; two Lawshe east door ends placed by `path_corrections` set on
+the moved wall. A first try without it put 35 m of walk inside buildings (limit 25) and lost two indoor marks.
+(3) Lawshe's west front from the lidar: the canopy (3.8 to 4.0 m, x = -129.0 to the wall), the wing's ground
+floor open behind it, the six piers under the canopy's edge. (4) Tree crowns no wider than their distance to a
+building (`campus_ground.crown_room`): 5 of 1,135 narrower; one reached 1.3 m into the Classroom Office Building.
+(5) `campus_building_fit.py --model` measures the built outlines: +0.04 m east, -0.03 m north left (were +1.55,
+-0.30). Graph and map regenerated.
+Evidence: `docs/reports/2026-12-10-building-offsets/` section "Moved". On main after PR #56: same graph ids, same
+18 indoor edges, route 356.2 m with the same waypoints; walk-line check all pass (inside buildings off indoor links
+14.0 m, was 13.5); building check pass with the built route; ground-look and looks checks pass; `tools/unity_look/build_all.py`
+into a scratch folder: every layer check passes (truth 57/57, ground 30/30, buildings 14/14, props; the first build failed
+three, all fixed: Potter's overlaps, the crown, Lawshe's canopy 8 cm in its slanted wall). Not run: the Unity
+project rebuild, a route drive (Gazebo frozen). Left: a walk east of Powers 0.4 m from its moved wall (off the
+route), roof heights not re-measured, the datum question (BLOCKERS). Simulation only.
 ## 2026-12-10 late (walk lines the 9-10 Dec rounds left out: south sidewalk, narrow walks, under trees, canopy) · Claude with Jih · claude/fix-unfitted-walk-lines-d95cae
 Did: a task from Jih's coordinating session: put on their concrete the walk lines the 10 Dec round left out
 (`docs/reports/2026-12-10-campus-walk-lines/`, "Not done").

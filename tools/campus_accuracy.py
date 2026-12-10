@@ -25,8 +25,9 @@ SRC = cl.SRC
 
 
 def main():
-    osm = json.loads((SRC / "pnw_hammond_osm.json").read_text())
+    import campus_buildings as cb
     extra = yaml.safe_load((SRC / "pnw_hammond_extra.yaml").read_text())
+    osm = cb.load_osm(extra)                 # the outlines the generator builds
     info, d = extra.get("building_info", {}), extra["defaults"]
     P = cl.load_points()
     roof = (P["hag"] > 2.5) & (P["hag"] < 60) & (P["nr"] == 1)          # single returns: roofs, not branches

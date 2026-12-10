@@ -4,7 +4,8 @@ from it. No simulator.
 
     python tests/campus_buildings_check.py
 
-Fails when: an entry has no source; a cut-out is slanted or outside its building; the built ground floor's
+Fails when: two building outlines overlap (a moved one, `building_moves`); an entry has no source; a cut-out is
+slanted or outside its building; the built ground floor's
 area is not the footprint minus the cut-outs; a column stands inside a wall or in the open air away from any
 roof; a placed thing stands inside a wall, on a column or on the delivery route; the route goes through a wall
 or within 0.6 m of a column.
@@ -56,14 +57,37 @@ def self_test(problems):
         pass
 
 
+def overlap_check(blds, problems, step=0.2):
+    """No two outlines share ground: a moved building that reaches into its neighbour puts two shells into one
+    another (Unity's export check fails on it). Sampled on a grid set off the round coordinates."""
+    boxes = [(b, [min(v[0] for v in b["pts"]), min(v[1] for v in b["pts"]), max(v[0] for v in b["pts"]), max(v[1] for v in b["pts"])])
+             for b in blds]
+    for i, (a, ra) in enumerate(boxes):
+        for b, rb in boxes[i + 1:]:
+            x0, y0, x1, y1 = max(ra[0], rb[0]), max(ra[1], rb[1]), min(ra[2], rb[2]), min(ra[3], rb[3])
+            if x0 >= x1 or y0 >= y1:
+                continue
+            n = 0
+            y = y0 + 0.0731
+            while y < y1:
+                x = x0 + 0.0517
+                while x < x1:
+                    n += cb.inside(x, y, a["pts"]) and cb.inside(x, y, b["pts"])
+                    x += step
+                y += step
+            if n:
+                problems.append(f"{a['name']} and {b['name']} overlap, about {n * step * step:.1f} m2")
+
+
 def main():
     problems, notes = [], []
     self_test(problems)
-    osm = json.loads((ROOT / "worlds_src/pnw_hammond_osm.json").read_text())
     extra = yaml.safe_load((ROOT / "worlds_src/pnw_hammond_extra.yaml").read_text())
+    osm = cb.load_osm(extra)
     info = extra.get("building_info", {})
     buildings = {b["name"]: b for b in [dict(b, **info.get(b.get("name"), {})) for b in osm["buildings"]] + extra["buildings"]
                  if b.get("name")}
+    overlap_check(list(buildings.values()), problems)
     measured = {r["name"]: r["lidar_roof_m"] for r in json.loads(
         (ROOT / "worlds_src/indiana/building_heights_2018.json").read_text())["buildings"] if r["lidar_roof_m"]}
     d = extra["defaults"]

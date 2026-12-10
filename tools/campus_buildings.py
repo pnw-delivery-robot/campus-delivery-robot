@@ -23,7 +23,102 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DETAILS = ROOT / "worlds_src/pnw_hammond_building_details.yaml"
+OSM = ROOT / "worlds_src/pnw_hammond_osm.json"
+EXTRA = ROOT / "worlds_src/pnw_hammond_extra.yaml"
 CONCRETE = (0.72, 0.71, 0.68)
+
+
+def load_osm(extra: dict | None = None) -> dict:
+    """The OpenStreetMap extract with its building outlines moved by `building_moves` (pnw_hammond_extra.yaml):
+    OSM's outlines lie about 1.5 m west of the 2018 lidar roofs (docs/reports/2026-12-10-building-offsets/).
+    Whatever builds or checks the campus reads the outlines through this. The lidar and photo tracers
+    (campus_lidar.py, campus_roads.py) still read OSM's own outlines: they use them only to keep roofs out of
+    the ground, grown by 3 m or more, which covers the move."""
+    osm = json.loads(OSM.read_text())
+    if extra is None:
+        extra = yaml.safe_load(EXTRA.read_text())
+    move_buildings(osm["buildings"], extra.get("building_moves") or [])
+    return osm
+
+
+def move_buildings(blds: list, moves: list) -> None:
+    """Move each named outline by its group's east_m, north_m (in place; `moved_m` says by how much). A group
+    with `keep: true` stays where OSM has it. Every OSM building must be in exactly one group once there are
+    any moves, so that a building added to the extract is not left behind unnoticed.
+
+    A one-building group that moves apart from neighbours it touches overlaps them. Its `pts` then give the
+    moved outline cut back to their walls (`cut_by`, tools/campus_building_fit.py --cut prints them); every
+    corner must lie on the moved outline or on a neighbour's, so a changed move makes this fail, not drift."""
+    if not moves:
+        return
+    group = {}
+    for g in moves:
+        if not g.get("source"):
+            raise ValueError(f"building_moves: the group {g.get('buildings')} has no source")
+        for n in g.get("buildings") or []:
+            if n in group:
+                raise ValueError(f"building_moves: {n} is in two groups")
+            group[n] = g
+    names = {b.get("name") for b in blds}
+    if set(group) - names:
+        raise ValueError(f"building_moves: no OSM building called {sorted(set(group) - names)}")
+    if names - set(group):
+        raise ValueError(f"building_moves: OSM buildings in no group: {sorted(n or '(unnamed)' for n in names - set(group))}")
+    for b in blds:
+        g = group[b.get("name")]
+        if g.get("keep"):
+            continue
+        dx, dy = float(g["east_m"]), float(g["north_m"])
+        b["osm_pts"] = b["pts"]
+        b["pts"] = [[round(x + dx, 3), round(y + dy, 3)] for x, y in b["pts"]]
+        b["moved_m"] = [dx, dy]
+    by_name = {b.get("name"): b for b in blds}
+    for g in moves:
+        if not g.get("pts"):
+            continue
+        if len(g["buildings"]) != 1 or not g.get("cut_by"):
+            raise ValueError(f"building_moves: pts need a group of one building and cut_by ({g['buildings']})")
+        b = by_name[g["buildings"][0]]
+        on = [ring(b["pts"])] + [ring(by_name[n]["pts"]) for n in g["cut_by"]]
+        for x, y in g["pts"]:
+            if min(_to_outline(x, y, q) for q in on) > 0.01:
+                raise ValueError(f"building_moves: {b['name']}: the corner ({x}, {y}) of pts lies on neither its moved "
+                                 f"outline nor {g['cut_by']}: cut it again (tools/campus_building_fit.py --cut)")
+        b["cut_pts"] = b["pts"]
+        b["pts"] = [[float(x), float(y)] for x, y in g["pts"]]
+
+
+DOOR_M = 0.5    # a walkway node this close to OSM's own wall, or inside OSM's outline, belongs to the building
+
+
+def follow_buildings(blds: list, nodes: list, which) -> list:
+    """Walkway nodes that OpenStreetMap put on a building's wall (where a walk meets its door) or inside it (its
+    indoor ways) move with the building (`building_moves`), so that a walk still ends at its door and an indoor
+    way stays indoors. `which`: the node indices to consider (OSM's own, not placed by path_corrections).
+    Changes `nodes` in place; returns [(index, from, to)]."""
+    moved = [b for b in blds if b.get("moved_m")]
+    out = []
+    for n in sorted(which):
+        x, y = nodes[n]
+        best = None
+        for b in moved:
+            d = 0.0 if inside(x, y, b["osm_pts"]) else _to_outline(x, y, ring(b["osm_pts"]))
+            if d <= DOOR_M and (best is None or d < best[0]):
+                best = (d, b["moved_m"])
+        if best:
+            to = [round(x + best[1][0], 3), round(y + best[1][1], 3)]
+            out.append((n, [x, y], to))
+            nodes[n] = to
+    return out
+
+
+def _to_outline(x: float, y: float, q: list) -> float:
+    best = 1e9
+    for (x0, y0), (x1, y1) in zip(q, q[1:] + q[:1]):
+        L2 = (x1 - x0) ** 2 + (y1 - y0) ** 2 or 1e-12
+        t = max(0.0, min(1.0, ((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / L2))
+        best = min(best, ((x - x0 - t * (x1 - x0)) ** 2 + (y - y0 - t * (y1 - y0)) ** 2) ** 0.5)
+    return best
 
 
 def load(path: Path = DETAILS) -> dict:
@@ -323,8 +418,8 @@ def summary(buildings: list, details: dict, heights: dict) -> list:
 
 
 if __name__ == "__main__":
-    osm = json.loads((ROOT / "worlds_src/pnw_hammond_osm.json").read_text())
-    extra = yaml.safe_load((ROOT / "worlds_src/pnw_hammond_extra.yaml").read_text())
+    extra = yaml.safe_load(EXTRA.read_text())
+    osm = load_osm(extra)
     info = extra.get("building_info", {})
     bl = [dict(b, **info.get(b.get("name"), {})) for b in osm["buildings"]] + extra["buildings"]
     hfile = ROOT / "worlds_src/indiana/building_heights_2018.json"
