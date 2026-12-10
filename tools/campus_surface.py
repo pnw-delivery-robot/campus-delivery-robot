@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Path or grass? What the campus ground is at any place, and where the model's paths are not paths.
 
-    source install/setup.bash          # needs a built campus
+    python tools/unity_look/build_all.py   # needs a built campus (build/campus/, or give --share)
     python tools/campus_surface.py at -68,-150                  # what is here
     python tools/campus_surface.py trace route_trace.json       # metres a recorded drive spent on each surface
     python tools/campus_surface.py lines                        # walkway lines that run over lawn, longest first
@@ -44,11 +44,15 @@ def _xy(s: str) -> tuple:
     return float(x), float(y)
 
 
+DEFAULT_SHARE = ROOT / "build/campus"     # tools/unity_look/build_all.py's default --work
+
+
 def find_share(arg=None):
-    for p in ([Path(arg)] if arg else []) + [ROOT / "install/cart_gazebo/share/cart_gazebo", ROOT / "build/cart_gazebo"]:
+    """A built campus (campus/ and models/): --share, else build_all.py's default work folder."""
+    for p in ([Path(arg)] if arg else []) + [DEFAULT_SHARE]:
         if (p / "campus/levels.npz").exists():
             return p
-    raise SystemExit("no built campus: run colcon build, or give --share <.../share/cart_gazebo>")
+    raise SystemExit("no built campus: run python tools/unity_look/build_all.py, or give --share <its --work>")
 
 
 def _inside(x: float, y: float, poly: list) -> bool:
@@ -75,7 +79,7 @@ class Surface:
                 self.maps.append((np.asarray(Image.open(tex / name)), (e["xmin"] - lon0) * kx, (e["xmax"] - lon0) * kx,
                                   (e["ymin"] - lat0) * ky, (e["ymax"] - lat0) * ky))
         if not self.maps:
-            raise SystemExit(f"no *_surface.png in {tex}: rebuild (colcon build --packages-select cart_gazebo)")
+            raise SystemExit(f"no *_surface.png in {tex}: rebuild (python tools/unity_look/build_all.py)")
         truth = json.loads((share / "campus/truth.json").read_text())
         self.solid = [b["pts"] for b in truth.get("buildings", [])]
         self.open = [r["pts"] if isinstance(r, dict) else r for r in truth.get("roofed_areas", []) + truth.get("courtyards", [])]
@@ -170,7 +174,7 @@ def indoor_links(share: Path) -> dict:
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("what", choices=["at", "trace", "lines", "indoor"])
-    ap.add_argument("arg", nargs="?", help="x,y for `at`; a trace JSON of tests/campus_route_drive.py for `trace`")
+    ap.add_argument("arg", nargs="?", help="x,y for `at`; a trace JSON ([[x, y], ...], e.g. from tests/campus_route_drive.py at the tag gazebo-final) for `trace`")
     ap.add_argument("--share", default=None)
     ap.add_argument("--min", type=float, default=3.0, help="lines: list stretches with at least this many metres on lawn")
     ap.add_argument("--look", default=None, help="lines: write a picture of each listed stretch here")

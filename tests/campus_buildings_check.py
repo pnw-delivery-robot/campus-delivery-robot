@@ -189,8 +189,8 @@ def main():
     except (ValueError, KeyError, TypeError) as e:
         problems.append(f"structures do not build: {e!r}")
 
-    # the route as last generated, if there is one (colcon build writes it)
-    route_file = ROOT / "install/cart_gazebo/share/cart_gazebo/campus/route_sulb_calumet.json"
+    # the route as last generated, if there is one (tools/unity_look/build_all.py writes it)
+    route_file = ROOT / "build/campus/campus/route_sulb_calumet.json"
     if route_file.exists():
         wps = json.loads(route_file.read_text())["waypoints"]
         pts = []

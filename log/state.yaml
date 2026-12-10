@@ -1,7 +1,7 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
 updated: 2026-12-10
 deliverables:
-  gazebo_simulator: finalized   # D-022 (was frozen, D-018): tag gazebo-final and branch gazebo-archived at 0449e7f; the states below that say "working" in simulation are Gazebo results, history
+  gazebo_simulator: removed   # D-024 (finalized D-022, frozen D-018): only at the tag gazebo-final and branch gazebo-archived (0449e7f); the states below that say "working" in simulation are Gazebo results, history
   unity_simulator: in_progress   # simulator of record and source of truth since D-022; D-019, D-020: four layers built and checked in Python (build_all.py); built inside Unity 6000.3.30f1 on Jih's Mac 10 Dec: report clean, EditMode 44/44 (docs/reports/2026-12-10-unity-first-run/); grass tufts read as grass, ground check 30/30 (docs/reports/2026-12-10-unity-tufts/, looks only); Play mode and the Python link not run yet
   design_v2: working        # D-013 to D-017 (3D LiDAR approved, plan v4): two computers, 12 V 20 Ah battery, placement search, LiDAR 0.30 m; simulation only; owners' review open
   params_to_model: working
@@ -9,7 +9,7 @@ deliverables:
   differential: verified     # retired by D-013
   sensors: in_progress
   worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; Student Union and Gyte with covered walks, columns, courtyard; walls, dock, bell tower on Peregrine Path (sizes mostly estimated); ground repainted dark/light/green; car surfaces along the route traced from the 2023 photo, straight curbs; walkways drawn as connected strips; walkway lines on the route picture fitted to the 2023 photo (within 0.2 m, checked in CI), route 356 m; brick, concrete, siding and metal building fronts of the kind seen (16 of 17), shaped tree crowns, sky (looks only, generic windows); lawn as its own surface with rolling resistance (chosen numbers, grass test in CI); street sidewalks OSM does not map read off the 2023 aerial (10 Dec); building outlines on the 2018 lidar roofs since 10 Dec (D-021); roof heights re-measured inside them (none changed by more than 0.3 m) and the fronts of 16 of 17 buildings right in kind since 10 Dec (docs/reports/2026-12-10-building-heights-fronts/); walks by the moved walls, Powers' demolished corridor wing out of its outline and its east lean-to roof built (10 Dec, docs/reports/2026-12-10-walks-by-walls/)
-  ros_launch_bridge: working
+  ros_launch_bridge: working   # control.launch.py (mux, teleop) for the real cart; the Gazebo launch and bridge removed (D-024)
   cad: working          # concept v0
   routing_interface: in_progress
   perception: in_progress   # MVP in sim

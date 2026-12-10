@@ -11,7 +11,7 @@ wrong.
 ## Start from the robot
 
 - [campus-delivery-robot patch] This repo already has its stack (ROS 2 Jazzy,
-  Gazebo Harmonic, cart_bringup); add Nav2 to it rather than scaffolding a new app.
+  cart_bringup; Gazebo left main by D-024, tag gazebo-final); add Nav2 to it rather than scaffolding a new app.
   Andre's routing interface is in [routing-interface](../routing-interface/SKILL.md). Existing-app fixes and
   navigation explanations do not need onboarding.
 - Read the running system and its repository before proposing a new stack.

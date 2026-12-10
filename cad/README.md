@@ -62,7 +62,7 @@ python ../tools/unity_look/build_all.py    # the Unity campus and cart.json rebu
 | Static tip-over, sideways | 41.1° (from params masses, not weighed) |
 
 Fit and cable lengths of the deck parts are checked by `tools/placement_eval.py`; forward tip under braking by
-`tools/gen_model.py` and `tests/brake_tip_test.py`.
+`tools/gen_model.py` (and in Gazebo by `tests/brake_tip_test.py`, at the tag `gazebo-final`).
 
 ## Rules
 
@@ -72,4 +72,4 @@ Fit and cable lengths of the deck parts are checked by `tools/placement_eval.py`
 - The third-party reference model (`autonomous-delivery-robot-2` snapshot) is a style reference
   only. Never commit it or copy its geometry.
 - Skills: `cad-iterate` (how to change things), `onshape-release`, plus the vendored `cad`, `render`,
-  `engineering-drawing`, `fea`, `print3d`. `cad-to-sim` is about the finalized Gazebo model (history).
+  `engineering-drawing`, `fea`, `print3d`. `cad-to-sim` carries changes into the Unity cart (`cart.json`).

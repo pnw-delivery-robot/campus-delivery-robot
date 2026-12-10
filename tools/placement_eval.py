@@ -204,7 +204,7 @@ def layout_check(cart, comp):
 
 def scan_plane_check(cart):
     """Does anything on the cart cross the LiDAR's scan plane inside its clear arc? At 0.26 m the curb sensors'
-    brackets did, and the cart took its own front corners for obstacles (tests/furniture_detection_test.py)."""
+    brackets did, and the cart took its own front corners for obstacles (tests/furniture_detection_test.py, tag gazebo-final)."""
     S, w = cart["sensors"], cart["wheel"]
     plane = S["lidar"]["pose"][2]
     tyre_top = 2 * w["radius"]

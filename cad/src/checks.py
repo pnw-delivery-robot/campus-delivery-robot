@@ -11,7 +11,7 @@
 - ground clearance: lowest point that is not a tyre or a caster
 - bucket volume; sideways tip angle from the params masses
 (Fit and cable lengths of the deck parts: tools/placement_eval.py. Forward tip under braking:
-tools/gen_model.py and tests/brake_tip_test.py.)
+tools/gen_model.py and, at the tag gazebo-final, tests/brake_tip_test.py.)
 """
 import json
 import math

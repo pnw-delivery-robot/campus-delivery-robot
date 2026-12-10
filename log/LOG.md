@@ -1,5 +1,32 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-10 late (the Gazebo simulator removed from `main`, D-024) · Claude, a session started by the campus-look session · claude/remove-gazebo-b1aca6
+Did: Jih: "clean the codebase, since we don't use gazebo anymore". Removed what only Gazebo used; all of it stays
+at the tag `gazebo-final` and the branch `gazebo-archived` (`0449e7f`). D-024 records it (it partly reverses
+D-022 (2)).
+- Gone: `cart_gazebo/`, `cart_bringup/launch/sim.launch.py` and `campus.launch.py`, `tools/gen_world.py`,
+  `sim_dashboard.py`, `campus_snapshot.py`, `snapshot.py`, `dr_batch.py`, the Gazebo half of `base_sizing.py`
+  (`--sim`) and the SDF writer of `gen_model.py`, 15 tests that start Gazebo, Gazebo and `ros_gz` in
+  `environment.yml` (and its abseil pin, which was for `ros_gz_bridge`), the `gazebo`, `sim-robustness` and
+  `rocker-bogie` skills, `cart_description`'s generated model and its `GZ_SIM_RESOURCE_PATH` hook.
+- Rerouted: `tools/unity_look/build_all.py`'s `--work` defaults to `build/campus/` and gets a `campus/` folder
+  with the names the campus tools read; `tools/campus_surface.py` `find_share` (used by `campus_tiles.py`,
+  `campus_walk_fit.py`, the walk-lines check) and `street_view_walk.py`, `campus_ground_look_check.py`,
+  `campus_buildings_check.py` read it by default, `--share` still works. `gen_campus.py`'s default world is
+  `build/campus/pnw_hammond.sdf`. `gen_model.py` keeps the mass, centre of mass, size and tip checks, same numbers
+  as before. CI: the `params` job runs `gen_model.py`'s checks; the campus checks in `unity-export` use
+  `--share /tmp/unity_work` (on top of D-023's CI).
+- Docs, skills, `CLAUDE.md` (sections 0, 2, 6, 8: the Gazebo tests named there are "at the tag `gazebo-final`").
+Evidence (scratch build of this branch, `build_all.py --out <scratch>`, default work `build/campus/`): every
+layer check passes; `tests/campus_walk_lines_check.py`, `campus_ground_look_check.py`,
+`campus_buildings_check.py`, `campus_looks_check.py` pass with their default share; `unity_bridge` 63 passed
+(Python 3.10.12); `gen_model.py` prints the same summary as before minus the two SDF-only lines;
+`placement_eval.py`, `power_budget.py`, `base_sizing.py` run. Committed route graph and map unchanged.
+Limits: no ROS 2 on this Mac, so `colcon build` and the two teleop checks were not run here (CI's `ros` job runs
+them). `control.launch.py` still defaults `use_sim_time` to true (unchanged; the checks pass false). The
+vendored third-party skills (ROS 2 engineering, robot-simulation, TurtleBot3 notes) still describe Gazebo in
+general and were left as vendored. Simulation only.
+
 ## 2026-12-10 late (streets, kerbs and curb ramps the known issues flagged) · Claude, a session started by the campus-look session · claude/fix-campus-kerbs-ba6b3f
 Did: the six street, kerb and ramp known issues, each at its source. (1) `ground.kerbs` (new, in
 `worlds_src/pnw_hammond_extra.yaml`): a street edge the 2018 lidar reads flush and Street View (May 2024, sw-01,

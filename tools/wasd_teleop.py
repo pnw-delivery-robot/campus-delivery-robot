@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Drive the cart with W A S D from a terminal. Works with the Gazebo window open or headless.
+"""Drive the cart with W A S D from a terminal.
 
-    ros2 launch cart_bringup campus.launch.py gui:=true follow_route:=false     # terminal 1
+    ros2 launch cart_bringup control.launch.py use_sim_time:=false              # terminal 1 (on the cart)
     python tools/wasd_teleop.py                                                  # terminal 2 (keep it focused)
 
     W forward   S back   A turn left   D turn right   Q / E forward while turning
     Shift = faster   Space = stop and hold   X or Ctrl-C = quit
 Hold a key to keep moving; let go and the cart stops after 0.4 s.
 
-The commands go to /cmd_vel_key. The command mux (cart_bringup control.launch.py, part of campus.launch.py)
+The commands go to /cmd_vel_key. The command mux (cart_bringup control.launch.py)
 puts the keyboard above autonomy and below the gamepad, and the safety monitor still stops the cart for people
-and curbs. With the route follower running, a held key takes over and the route continues about a second after
+and curbs. With autonomy running, a held key takes over and the route continues about a second after
 you let go; Space holds the cart still until the next key. `--raw` sends straight to /cmd_vel (use it when
 neither the mux nor perception is running; nothing protects you). On the real cart a keyboard is not an E-stop.
 """

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Is every walkway line in the middle of its walkway? Measured against the 2023 aerial photo.
 
-    source install/setup.bash          # needs a built campus
+    python tools/unity_look/build_all.py   # needs a built campus (build/campus/, or give --share)
     python tools/campus_walk_fit.py                     # every straight walk on the route picture
     python tools/campus_walk_fit.py --route             # only the walks the delivery route uses
     python tools/campus_walk_fit.py --yaml              # the `path_corrections` entries that would fix them
@@ -54,10 +54,8 @@ STRIP_NARROWEST = 1.0  # m: a light strip narrower than this at half height is a
 
 
 def find_share(arg):
-    for p in ([Path(arg)] if arg else []) + [ROOT / "install/cart_gazebo/share/cart_gazebo", ROOT / "build/cart_gazebo"]:
-        if (p / "campus/levels.npz").exists():
-            return p
-    raise SystemExit("no built campus: run colcon build, or give --share <.../share/cart_gazebo>")
+    import campus_surface
+    return campus_surface.find_share(arg)
 
 
 def _inside(x: float, y: float, poly: list) -> bool:

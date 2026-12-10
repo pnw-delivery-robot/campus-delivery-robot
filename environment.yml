@@ -1,5 +1,6 @@
-# Conda (RoboStack) environment for the cart simulation: ROS 2 Jazzy + Gazebo Harmonic.
-# Verified Dec 1 2026 on Ubuntu 24.04 x86_64 (no GPU, software rendering).
+# Conda (RoboStack) environment for the real cart's ROS 2 Jazzy code (perception, safety monitor, command mux,
+# teleop, Nav2 route server). No simulator: the simulator is Unity (D-022); Gazebo Harmonic and its pins left with
+# D-024 and are at the tag gazebo-final. Verified Dec 1 2026 on Ubuntu 24.04 x86_64 (with Gazebo then).
 #
 #   micromamba create -f environment.yml      # or: conda env create -f environment.yml
 #   micromamba activate cart-sim
@@ -7,10 +8,6 @@
 # The same packages exist for linux-aarch64, osx-arm64 and win-64 on RoboStack. osx-arm64 solves
 # (2026-12-02, dry run: 686 packages, about 880 MB, needs macOS 14 or newer) but has not been run yet;
 # only linux-64 has. Native Ubuntu + apt (packages.ros.org) is the other supported route.
-#
-# Known pin: libabseil must match what ros-jazzy-ros-gz-bridge was built against. Installing
-# the compilers package upgraded abseil and broke parameter_bridge
-# ("libabsl_hash.so.2605.0.0: cannot open shared object file"). Re-pin if you add packages.
 name: cart-sim
 channels:
   - robostack-jazzy
@@ -18,11 +15,6 @@ channels:
   - nodefaults        # keep Anaconda's own channel out (RoboStack's advice); matters on machines with Anaconda
 dependencies:
   - python=3.12
-  - libabseil=20260526
-  - gz-sim8=8.10.0
-  - gz-physics7=7.5.0
-  - ros-jazzy-ros-gz-sim
-  - ros-jazzy-ros-gz-bridge=1.0.24
   - ros-jazzy-ros2launch
   - ros-jazzy-ros2topic
   - ros-jazzy-ros2run

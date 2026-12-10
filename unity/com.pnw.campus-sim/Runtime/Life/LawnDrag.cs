@@ -3,7 +3,7 @@
 // Grass holds the cart back. Jih (9 Dec 2026): "the main idea is that the cart stay on path, if it deviates then
 // yes, it should struggle."
 //
-// THE LAW (the Gazebo simulator's, cart_gazebo/plugins/terrain_drag.py, and its report
+// THE LAW (the Gazebo simulator's, cart_gazebo/plugins/terrain_drag.py at the tag gazebo-final, and its report
 // docs/reports/2026-12-09-grass/): every wheel whose contact is on lawn is pushed back with
 //
 //     F = (crr + crr_per_mps x speed) x (the weight that wheel carries)        crr = 0.2, crr_per_mps = 0.2 per m/s

@@ -9,7 +9,7 @@ metres, and reads the built campus to tell you what to compare against.
     python tools/street_view_walk.py path -72,-76 -90,-124 --every 15 # stops along any line of points
     python tools/street_view_walk.py at -105,-262 --towards -105,-275 # one stop
     python tools/street_view_walk.py where "<a Google Maps link>"     # where a panorama stands, campus metres
-    python tools/street_view_walk.py route --every 25 --views views.json   # the same stops for campus_snapshot.py
+    python tools/street_view_walk.py route --every 25 --views views.json   # the same stops as views (campus_snapshot.py: tag gazebo-final)
     python tools/street_view_walk.py route --every 25 --rows rows.yaml     # empty survey rows to fill in
 
 For each stop it prints the link and `model_says`: the level under the stop, what lies ahead (a step down or
@@ -152,7 +152,7 @@ class Campus:
 
 
 def find_campus(arg):
-    for p in ([Path(arg)] if arg else []) + [ROOT / "install/cart_gazebo/share/cart_gazebo/campus", ROOT / "build/cart_gazebo/campus"]:
+    for p in ([Path(arg)] if arg else []) + [ROOT / "build/campus/campus"]:   # build_all.py's default --work
         if (p / "levels.npz").exists():
             return p
     return None
@@ -171,7 +171,7 @@ def main():
             p.add_argument("--heading", type=float, default=0.0, help="compass bearing, if no --towards")
         p.add_argument("--every", type=float, default=25.0, help="metres between stops")
         p.add_argument("--campus", default=None, help="folder with levels.npz and the route file (default: the build)")
-        p.add_argument("--views", default=None, help="write the same stops as views for tools/campus_snapshot.py")
+        p.add_argument("--views", default=None, help="write the same stops as views (for tools/campus_snapshot.py at the tag gazebo-final)")
         p.add_argument("--rows", default=None, help="write empty survey rows (YAML) to fill in while looking")
         p.add_argument("--prefix", default="sw", help="id prefix of the stops")
     w = sub.add_parser("where")
@@ -204,7 +204,7 @@ def main():
         print(f"{sid}  at ({x:.1f}, {y:.1f}) looking {brg:.0f} deg\n  {rows[-1]['link']}\n  model: {says}\n")
     if a.views:
         Path(a.views).write_text(json.dumps(views, indent=1))
-        print("wrote", a.views, "- python tools/campus_snapshot.py --world <world> --views-json", a.views)
+        print("wrote", a.views)
     if a.rows:
         with open(a.rows, "w") as fh:
             fh.write("# Street View walk, rows to fill in. Our own words only; no picture is saved. Rules:\n"

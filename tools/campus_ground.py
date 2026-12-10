@@ -717,7 +717,8 @@ def turf_cells(g: Ground, surface_at, buildings=()) -> np.ndarray:
 
 def write_turf_mesh(g: Ground, cells: np.ndarray, path: Path, above_walk_m: float, max_edge=40.0) -> int:
     """The lawn as its own collision surface, a little above the walks: flat rectangles merged from the cells.
-    It carries its own grip in the world file; the rolling resistance on it is cart_gazebo/plugins/terrain_drag.py."""
+    It carries its own grip in the world file; the rolling resistance on it is LawnDrag.cs in Unity
+    (cart_gazebo/plugins/terrain_drag.py at the tag gazebo-final)."""
     z = g.curb + above_walk_m
     o = Obj()
     rest = cells
@@ -746,7 +747,7 @@ def write_turf_mesh(g: Ground, cells: np.ndarray, path: Path, above_walk_m: floa
 
 
 def save_turf_cells(cells: np.ndarray, path: Path) -> None:
-    """Where the turf is, for cart_gazebo/plugins/terrain_drag.py (the rolling resistance acts on the same cells)."""
+    """Where the turf is, for the lawn's rolling resistance (Unity: LawnDrag.cs; tag gazebo-final: terrain_drag.py)."""
     np.savez_compressed(path, cells=cells.astype(np.uint8), x0=X0, y1=Y1, res=RES)
 
 
@@ -851,7 +852,7 @@ def _seg_dist(a, b, p):
 
 
 def save_levels(g: Ground, path: Path):
-    """Surface height grid for anything that must stand on the ground (pedestrians.py)."""
+    """Surface height grid for anything that must stand on the ground (the campus tools and checks: levels.npz)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     # raised: share of each cell that is raised ground, smoothed; the curb face stands where it crosses one half
     # between cell centres (the meshes are cut there), which is up to half a cell from the edge of the z grid
