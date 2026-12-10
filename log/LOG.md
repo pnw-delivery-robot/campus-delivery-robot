@@ -1,5 +1,23 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-09 (Street View walk over the walkway lines the photo cannot settle) · Claude with Jih · fix/east-walk-lines
+Did: Jih: "keep going around pnw using the walking through google maps to fix the paths". Picked the lines from
+`tools/campus_surface.py lines` (over lawn, inside buildings) and `tools/campus_walk_fit.py` (no fit), opened
+seven Jul 2011 panoramas in the built-in browser (`worlds_src/street_view/paths_2026-12-09.yaml`, nothing kept).
+(1) Fixed: east of Gene Stratton Porter Hall the diagonal walk and the walk north to the link door lay 1.1 to
+1.4 m north-west of their concrete (the diagonal 15 m on the lawn). Five `move` entries in
+`worlds_src/pnw_hammond_extra.yaml`, positions from the 50 cm export of the 2023 aerial (outside the 15 cm
+picture; the two exports agree within 0.3 m where both reach). Graph and map regenerated; the route is the same.
+(2) Checked, no change: the narrow walk west of Calumet Hall's car park is there under a row of trees (most of
+the 40 m still listed as over lawn); the V of walks north-west of the Student Union is there; Calumet Hall
+(opened Aug 2026) is newer than every picture.
+(3) Found, not changed: the walk north ends at a double glass door, but its graph line runs on through the
+one-storey link and is not marked indoor (a route could go through the doors); two walks south of the Student
+Union end at a car park and their lines run on across it.
+Evidence: `docs/reports/2026-12-09-east-walk-lines/` (brightness across each line before and after, picture).
+`tests/campus_walk_lines_check.py` all pass; lawn under walkway lines 56 m -> 40.5 m. Simulation only.
+Not run: Unity rebuild, Gazebo curb test and route drive (frozen, D-018; the route did not move).
+
 ## 2026-12-10 (the campus built inside Unity for the first time) · Claude with Jih · feat/unity-campus-look
 Did: the `unity-campus` skill on Jih's Mac, through the Unity CLI 1.0.1, no menu clicking. Unity 6000.3.30f1,
 Personal licence and Editor terms were already in place on that machine.

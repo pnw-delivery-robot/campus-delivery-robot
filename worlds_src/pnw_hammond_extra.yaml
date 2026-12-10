@@ -338,6 +338,37 @@ path_corrections:
       (x = -123.35), where the Street View camera of Jul 2011 walked. The photo cannot see under the roof:
       what it showed as a light strip at x = -127 is the hall's cream wall leaning in the picture, which the
       fit of PR #34 took for concrete. Where the walk really runs under the roof: not known.
+  # 9 Dec: walks outside the 15 cm route picture, east of Gene Stratton Porter Hall. Both are concrete walks
+  # (Street View Jul 2011, worlds_src/street_view/paths_2026-12-09.yaml). Positions: the same 2023 IndianaMap
+  # aerial, exported at 50 cm (campus_ortho_2023.jpg): its middle read across each line every half metre. Where
+  # the 15 cm picture also reaches, the two exports put a walk's middle within 0.3 m of each other. Here
+  # OpenStreetMap ran both lines about 1.2 m north-west of their walks; the diagonal lay on the lawn for 15 m.
+  # Accuracy +/- 0.4 m. The sidewalk along the street (y = 54.7) is left as it is: its reading is not clean.
+  - name: "diagonal walk from the street corner to Gene Stratton Porter Hall, at the sidewalk"
+    move: [86.2, 54.7]
+    to: [87.9, 54.7]
+    source: >-
+      2023 aerial at 50 cm, 9 Dec: middle of the diagonal 1.1 to 1.4 m south-east of the line, 43 of 68 readings,
+      rms 0.16 m, light strip 1.5 m wide. Moved along the sidewalk line to where the fitted middle meets it.
+  - name: "the same diagonal, where it bends east to the walk to the link door"
+    move: [111.6, 78.1]
+    to: [112.5, 77.1]
+    source: "2023 aerial at 50 cm, 9 Dec: onto the diagonal's fitted middle (see the entry above)"
+  - name: "walk north from the sidewalk to the glass link door of Gene Stratton Porter Hall, south end"
+    move: [119.2, 54.4]
+    to: [120.3, 54.4]
+    source: >-
+      2023 aerial at 50 cm, 9 Dec: middle at x = 120.23 at the sidewalk and 120.42 at y = 81.7, 38 of 53
+      readings, rms 0.20 m; set to x = 120.3 from end to end. Street View Jul 2011: one straight concrete walk
+      from here to a double glass door in a one-storey glazed link between the two wings.
+  - name: "the same walk, where the diagonal joins"
+    move: [119.2, 81.7]
+    to: [120.3, 81.7]
+    source: "2023 aerial at 50 cm, 9 Dec: x = 120.3 (see the entry above)"
+  - name: "the same walk, in front of the link door"
+    move: [119.2, 86.9]
+    to: [120.3, 86.9]
+    source: "2023 aerial at 50 cm, 9 Dec: x = 120.3 (see the entry above); the door itself is not placed by this"
 
 # Ground patches where the campus has changed since the 2023 photo, or where the photo is unclear. Asphalt ones
 # also lower the ground to road level. With the clear ground picture (the default) they are painted into it;
