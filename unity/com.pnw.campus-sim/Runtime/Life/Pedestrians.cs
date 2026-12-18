@@ -1,9 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// People who walk the campus paths. Puts N PedestrianFigures on the walk NavMesh (the one PNW > Build Campus Scene
-// bakes for the Humanoid agent type on the walk surfaces), sends each to a random point on the walks 15 to 150 m
-// away, lets it stand a moment there, then sends it to another. They avoid each other (NavMeshAgent avoidance),
-// step aside for the cart, and open doors on the way (DoorController).
+// People who walk the campus paths.
+//
+// WITH campus_life.json in the scene (CampusLifeData, written by tools/unity_life.py): N people walk the walkway
+// graph, the same lines the cart's routes are planned on, without its indoor links. Each walks the shortest way
+// to a node or a building door 40 to 500 m away, keeping right of the line, stands a moment, then walks to
+// another. They cross Woodmar, 169th and 173rd only where a walkway line crosses, and wait at the kerb while a
+// car is too close to stop (Traffic). They step aside for the cart and open doors on the way (DoorController).
+// CLASS CHANGE: when the scene has a clock (CampusClock), from ten minutes before every full hour more people
+// come out of building doors over four minutes, each walks to a door of another building and goes in (is taken
+// away). How many: class_change_people, else the inspector while decoration is on (CampusLife.DecorOn), else none.
+//
+// PEOPLE WHO STOP (CampusActivities, also only on the walkway graph): people sit on the benches and tables of the
+// props layer and groups of two or three stand talking outside building doors, coming out of the nearest door and
+// going off to another building when the schedule says; some walkers go in pairs or threes. How many: the
+// environment parameter campus_crowd, else 1 while decoration is on, else none (docs/unity/life.md).
+//
+// WITHOUT it: N PedestrianFigures on the walk NavMesh (the one PNW > Build Campus Scene bakes for the Humanoid
+// agent type on the walk surfaces), each sent to a random point on the walks 15 to 150 m away. They avoid each
+// other (NavMeshAgent avoidance), step aside for the cart, and open doors on the way. That NavMesh stops at
+// every kerb, so nobody crosses a road.
 //
 // HOW MANY AND HOW FAST, in this order:
 //   1. ML-Agents environment parameters, when the Academy is already running (CartAgent starts it): people_count
@@ -48,6 +64,7 @@ namespace Pnw.CampusSim
         public const string PeopleSpeedParameter = "people_speed";
         public const string IndustryNavHumanSpeedParameter = "human_speed_mps";
         public const string IndustryNavDynamicObjectsParameter = "dynamic_objects_enabled";
+        public const string ClassChangePeopleParameter = "class_change_people";
 
         /// <summary>The walk NavMesh's agent type, Humanoid: Unity's first agent type, id 0.</summary>
         public const int HumanoidAgentTypeId = 0;
@@ -62,6 +79,30 @@ namespace Pnw.CampusSim
         [SerializeField] float speedMax = 1.5f;
         [Tooltip("0: different people every run. Any other number: the same people, places and colours every run.")]
         [SerializeField] int seed;
+
+        [Header("The walkway graph (campus_life.json)")]
+        [Tooltip("Walk the walkway graph when the scene has one. Off: the walk NavMesh at random, as before.")]
+        [SerializeField] bool walkTheGraph = true;
+        [SerializeField] CampusLifeData lifeData;
+        [SerializeField] float minGraphTripMetres = 40f;
+        [SerializeField] float maxGraphTripMetres = 500f;
+
+        [Header("Class change (needs a CampusClock)")]
+        [Tooltip("How many more people come out of the doors at a class change, when Python sends no class_change_people.")]
+        [Range(0, 200)]
+        [SerializeField] int classChangePeople = 30;
+        [Tooltip("Minutes past the hour at which they start to come out.")]
+        [Range(0f, 59f)]
+        [SerializeField] float classChangeMinute = 50f;
+        [Tooltip("They come out over this long, seconds.")]
+        [SerializeField] float classChangeSpreadSeconds = 240f;
+
+        [Header("People who stop and walk together (CampusActivities; campus_crowd)")]
+        [Tooltip("The seats. Empty: the CampusLifeSpots in the scene.")]
+        [SerializeField] CampusLifeSpots spots;
+        [Tooltip("Share of walkers who walk in a pair or a three while the crowd is on.")]
+        [Range(0f, 1f)]
+        [SerializeField] float groupShare = 0.3f;
 
         [Header("Trips")]
         [SerializeField] float minTripMetres = 15f;
@@ -97,6 +138,72 @@ namespace Pnw.CampusSim
         int m_ActiveCount;
         float m_ActiveSpeed = float.NaN;
         NavMeshPath m_Path;
+        WalkGraph m_Graph;
+        Traffic m_Traffic;
+        readonly List<WalkGraph.Step> m_Steps = new List<WalkGraph.Step>();
+        readonly List<PedestrianFigure> m_Idle = new List<PedestrianFigure>();
+        static readonly RaycastHit[] s_Hits = new RaycastHit[12];
+        int m_ClassChangePeople;
+        int m_WaveHour = -1;
+        int m_WaveSent;
+        int m_Made;
+        float m_Crowd;
+        long m_Slot = long.MinValue;
+
+        /// <summary>A bench or a table (its seats), or the ground outside a door (where a group stands).</summary>
+        sealed class Place
+        {
+            public bool door;
+            public int portal = -1;      // the door people come out of and, for a group, stand by
+            public int node = -1;        // the graph node they walk to and from
+            public int[] seats;          // seats of CampusLifeSpots (furniture)
+            public Vector3[] at;         // where each one sits or stands
+            public float[] yaw;
+            public float[] seatY;        // NaN: stands
+            public Vector3[] approach;   // the last route point before sitting or standing
+            public PedestrianFigure[] here;
+        }
+
+        readonly List<Place> m_Places = new List<Place>();
+        /// <summary>No more people out than this from seats, door groups and groups walking together (a clock run
+        /// many times faster than walking sends them out faster than they arrive).</summary>
+        public const int MaxPeopleOut = 400;
+        bool m_PlacesBuilt;
+
+        /// <summary>True when people walk the walkway graph, false on the NavMesh.</summary>
+        public bool OnGraph { get { return m_Graph != null; } }
+        public WalkGraph Graph { get { return m_Graph; } }
+        /// <summary>How many extra people a class change brings now.</summary>
+        public int ClassChangePeople { get { return m_ClassChangePeople; } }
+        public float ClassChangeMinute { get { return classChangeMinute; } }
+        /// <summary>campus_crowd now (0: nobody stops, nobody walks in a group).</summary>
+        public float Crowd { get { return m_Crowd; } }
+        /// <summary>Places people stop at (furniture and doors), once built.</summary>
+        public int PlaceCount { get { return m_Places.Count; } }
+
+        /// <summary>How many are sitting, and how many standing at a place, now.</summary>
+        public void CountStaying(out int seated, out int standing)
+        {
+            seated = standing = 0;
+            for (int i = 0; i < m_People.Count; i++)
+            {
+                PedestrianFigure p = m_People[i];
+                if (p == null || !p.IsStaying) continue;
+                if (p.IsSeated) seated++;
+                else standing++;
+            }
+        }
+
+        /// <summary>How many walk beside someone now.</summary>
+        public int FollowerCount
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 0; i < m_People.Count; i++) if (m_People[i] != null && m_People[i].Leader != null) n++;
+                return n;
+            }
+        }
 
         public IList<PedestrianFigure> People { get { return m_People; } }
         public float DwellMaxSeconds { get { return dwellMaxSeconds; } }
@@ -124,7 +231,15 @@ namespace Pnw.CampusSim
             m_Random = seed != 0 ? new System.Random(seed) : new System.Random();
             m_Path = new NavMeshPath();
             FindCart();
-            BuildWalkSampler();
+            if (lifeData == null) lifeData = Object.FindFirstObjectByType<CampusLifeData>();
+            m_Traffic = Object.FindFirstObjectByType<Traffic>();
+            if (walkTheGraph && lifeData != null && lifeData.HasWalkGraph)
+            {
+                m_Graph = new WalkGraph(lifeData.File);
+                if (m_Graph.MainNodes.Count < 2) m_Graph = null;
+            }
+
+            if (m_Graph == null) BuildWalkSampler();
             Respawn();
 
             if (Academy.IsInitialized)
@@ -183,6 +298,14 @@ namespace Pnw.CampusSim
             frozen = parameters.GetWithDefault(IndustryNavDynamicObjectsParameter, 1f) < 0.5f;
         }
 
+        /// <summary>How many people a class change adds: class_change_people when sent, else the inspector's
+        /// number while decoration is on, else none.</summary>
+        public static int DecideClassChangePeople(int inspector, bool decorOn, float sent)
+        {
+            if (!float.IsNaN(sent)) return Mathf.Clamp(Mathf.RoundToInt(sent), 0, 500);
+            return decorOn ? Mathf.Max(0, inspector) : 0;
+        }
+
         /// <summary>Removes everyone and puts the right number of people on new random walk points.</summary>
         public void Respawn()
         {
@@ -195,9 +318,40 @@ namespace Pnw.CampusSim
                 if (m_People[i] != null) Destroy(m_People[i].gameObject);
             }
 
+            for (int i = 0; i < m_Idle.Count; i++)
+            {
+                if (m_Idle[i] != null) Destroy(m_Idle[i].gameObject);
+            }
+
             m_People.Clear();
+            m_Idle.Clear();
             m_ActiveCount = people;
             m_ActiveSpeed = speed;
+            m_WaveHour = -1;
+            m_WaveSent = 0;
+            float sentWave = Academy.IsInitialized ? Academy.Instance.EnvironmentParameters.GetWithDefault(ClassChangePeopleParameter, float.NaN) : float.NaN;
+            m_ClassChangePeople = m_Graph != null ? DecideClassChangePeople(classChangePeople, CampusLife.DecorOn, sentWave) : 0;
+            float sentCrowd = Academy.IsInitialized ? Academy.Instance.EnvironmentParameters.GetWithDefault(CampusActivities.CrowdParameter, float.NaN) : float.NaN;
+            m_Crowd = m_Graph != null ? CampusActivities.DecideCrowd(CampusLife.DecorOn, sentCrowd) : 0f;
+            m_Slot = long.MinValue;
+            for (int i = 0; i < m_Places.Count; i++)
+            {
+                for (int k = 0; k < m_Places[i].here.Length; k++) m_Places[i].here[k] = null;
+            }
+
+            if (m_Graph != null)
+            {
+                RespawnOnGraph(people, speed);
+                if (m_Crowd > 0f)
+                {
+                    BuildPlaces();
+                    double total;
+                    if (CampusClock.TryGetTotalSeconds(out total)) UpdatePlaces(CampusActivities.Slot(total), true);
+                }
+
+                return;
+            }
+
             if (people == 0) return;
             if (m_TotalArea <= 0.0)
             {
@@ -267,6 +421,521 @@ namespace Pnw.CampusSim
             {
                 m_CartObstacle.velocity = m_CartBody.linearVelocity;
             }
+        }
+
+        // ------------------------------------------------------------------ the walkway graph
+
+        void RespawnOnGraph(int people, float speed)
+        {
+            IList<int> nodes = m_Graph.MainNodes;
+            for (int i = 0; i < people; i++)
+            {
+                int node = nodes[m_Random.Next(nodes.Count)];
+                PedestrianFigure person = MakeGraphWalker(m_Graph.Node(node), speed);
+                person.ClearRoute();
+                person.BeginRoute(node, false);
+                PlanTrip(person);
+                if (m_Frozen) person.SetFrozen(true);
+                MaybeGroup(person, m_Graph.Node(node));
+            }
+
+            Debug.Log("[Pedestrians] " + m_People.Count + " people on the walkway graph (" + m_Graph.EdgeCount + " lines, " + nodes.Count
+                + " joined nodes, " + m_Graph.MainPortals.Count + " doors), "
+                + (float.IsNaN(speed) ? "speeds " + speedMin + " to " + speedMax + " m/s" : "all at " + speed + " m/s")
+                + "; a class change brings " + m_ClassChangePeople + " more" + (CampusClock.Active == null ? " (no clock in the scene: never)" : "")
+                + "; crowd " + m_Crowd.ToString("0.##") + " (" + FollowerCount + " walking beside someone)"
+                + (m_Frozen ? "; frozen (dynamic_objects_enabled = 0)" : "") + ". Simulation only.");
+        }
+
+        PedestrianFigure MakeGraphWalker(Vector3 at, float speed)
+        {
+            at.y = GroundHeight(at, 0.3f, s_Hits);
+            float personSpeed = !float.IsNaN(speed) ? speed : Mathf.Lerp(speedMin, speedMax, (float)m_Random.NextDouble());
+            PedestrianLook look = PedestrianLook.Random(m_Random);
+            PedestrianFigure person = PedestrianFigure.Create(transform, "Person " + (++m_Made), at, (float)m_Random.NextDouble() * 360f,
+                look, personSpeed, -1, m_Random.Next(), this);
+            m_People.Add(person);
+            return person;
+        }
+
+        /// <summary>Somewhere new for a graph walker standing at its goal node: a node or a door of the joined
+        /// graph minGraphTripMetres to maxGraphTripMetres away by the walks, else the best try.</summary>
+        public bool PlanTrip(PedestrianFigure person)
+        {
+            if (m_Graph == null || person == null) return false;
+            int from = person.GoalNode;
+            if (from < 0) return false;
+            System.Random random = person.Random ?? m_Random;
+            IList<int> nodes = m_Graph.MainNodes;
+            IList<int> portals = m_Graph.MainPortals;
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                int to = portals.Count > 0 && random.NextDouble() < 0.5
+                    ? m_Graph.File.portals[portals[random.Next(portals.Count)]].node
+                    : nodes[random.Next(nodes.Count)];
+                float metres;
+                if (to == from || !m_Graph.FindPath(from, to, m_Steps, out metres)) continue;
+                if ((metres < minGraphTripMetres || metres > maxGraphTripMetres) && attempt < 7) continue;
+                FillRoute(person, from, false, Vector3.zero, false, Vector3.zero);
+                person.BeginRoute(to, false);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Writes m_Steps (from node `from`) into the person's route, with the crossings on the way.</summary>
+        void FillRoute(PedestrianFigure person, int from, bool hasStartDoor, Vector3 startDoor, bool hasEndDoor, Vector3 endDoor,
+            bool hasFirst = false, Vector3 first = default(Vector3))
+        {
+            person.ClearRoute();
+            if (hasFirst) person.AddRoutePoint(first);
+            if (hasStartDoor) person.AddRoutePoint(startDoor);
+            person.AddRoutePoint(m_Graph.Node(from));
+            CampusLifeFile file = m_Graph.File;
+            for (int k = 0; k < m_Steps.Count; k++)
+            {
+                WalkGraph.Step step = m_Steps[k];
+                CampusPolyline line = m_Graph.Line(step.edge);
+                CampusLifeWalkEdge edge = m_Graph.Edge(step.edge);
+                float before = person.RouteLength;
+                for (int i = 0; i < line.Count; i++)
+                {
+                    person.AddRoutePoint(line[step.forward ? i : line.Count - 1 - i]);
+                }
+
+                if (edge.crossing >= 0 && edge.crossing < file.CrossingCount)
+                {
+                    float along = step.forward ? edge.crossing_s_m : line.Length - edge.crossing_s_m;
+                    person.AddRouteCrossing(edge.crossing, before + along, file.streets[file.crossings[edge.crossing].street].half_width_m);
+                }
+            }
+
+            if (hasEndDoor) person.AddRoutePoint(endDoor);
+        }
+
+        /// <summary>False while a car is too close to this crossing to stop for someone stepping out.</summary>
+        public bool IsSafeToCross(int crossing)
+        {
+            return m_Traffic == null || m_Traffic.IsSafeToCross(crossing);
+        }
+
+        /// <summary>Takes away someone who has gone in at a door; kept to come out again at the next class change.</summary>
+        public void Retire(PedestrianFigure person)
+        {
+            int index = m_People.IndexOf(person);
+            if (index < 0) return;
+            m_People[index] = m_People[m_People.Count - 1];
+            m_People.RemoveAt(m_People.Count - 1);
+            ForgetPlace(person);
+            person.EndStay();
+            person.Follow(null, 0f, 0f);
+            person.gameObject.SetActive(false);
+            m_Idle.Add(person);
+
+            // Whoever walked beside them goes in with them.
+            for (int i = m_People.Count - 1; i >= 0; i--)
+            {
+                if (i < m_People.Count && m_People[i] != null && m_People[i].Leader == person) Retire(m_People[i]);
+            }
+        }
+
+        /// <summary>Someone to send out: one who went in earlier, else a new person, standing at `at`.</summary>
+        PedestrianFigure TakePerson(Vector3 at)
+        {
+            PedestrianFigure person;
+            if (m_Idle.Count > 0)
+            {
+                person = m_Idle[m_Idle.Count - 1];
+                m_Idle.RemoveAt(m_Idle.Count - 1);
+                at.y = GroundHeight(at, at.y, s_Hits);
+                person.transform.position = at;
+                person.gameObject.SetActive(true);
+                person.EndStay();
+                person.Follow(null, 0f, 0f);
+                m_People.Add(person);
+            }
+            else
+            {
+                person = MakeGraphWalker(at, m_ActiveSpeed);
+            }
+
+            if (m_Frozen) person.SetFrozen(true);
+            return person;
+        }
+
+        /// <summary>While the crowd is on, some walkers have one or two others beside them.</summary>
+        void MaybeGroup(PedestrianFigure leader, Vector3 at)
+        {
+            if (m_Crowd <= 0f || m_People.Count >= MaxPeopleOut || m_Random.NextDouble() >= groupShare * Mathf.Min(1f, m_Crowd)) return;
+            int others = m_Random.NextDouble() < 0.7 ? 1 : 2;
+            for (int k = 1; k <= others; k++)
+            {
+                PedestrianFigure friend = TakePerson(at);
+                friend.SetSpeed(leader.WalkSpeed);
+                friend.Follow(leader, (k == 1 ? 0.62f : -0.62f), 0.12f * k);
+            }
+        }
+
+        // ------------------------------------------------------------------ people who stop
+
+        void ForgetPlace(PedestrianFigure person)
+        {
+            int place = person.StayPlace, spot = person.StaySpot;
+            if (place >= 0 && place < m_Places.Count && spot >= 0 && spot < m_Places[place].here.Length && m_Places[place].here[spot] == person)
+            {
+                m_Places[place].here[spot] = null;
+            }
+
+            person.SetStayPlace(-1, -1);
+        }
+
+        int NearestMainNode(Vector3 at)
+        {
+            IList<int> nodes = m_Graph.MainNodes;
+            int best = -1;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                Vector3 d = m_Graph.Node(nodes[i]) - at;
+                d.y = 0f;
+                if (d.sqrMagnitude < bestDistance)
+                {
+                    bestDistance = d.sqrMagnitude;
+                    best = nodes[i];
+                }
+            }
+
+            return best;
+        }
+
+        int NearestMainPortal(Vector3 at)
+        {
+            IList<int> portals = m_Graph.MainPortals;
+            CampusLifeFile file = m_Graph.File;
+            int best = -1;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < portals.Count; i++)
+            {
+                CampusLifePortal p = file.portals[portals[i]];
+                Vector3 d = CampusFrame.ToUnity(p.e, p.n) - at;
+                d.y = 0f;
+                if (d.sqrMagnitude < bestDistance)
+                {
+                    bestDistance = d.sqrMagnitude;
+                    best = portals[i];
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>Seat places from CampusLifeSpots (one per bench or table) and a group place outside every door.</summary>
+        void BuildPlaces()
+        {
+            if (m_PlacesBuilt) return;
+            m_PlacesBuilt = true;
+            if (spots == null) spots = Object.FindFirstObjectByType<CampusLifeSpots>();
+            CampusLifeFile file = m_Graph.File;
+            if (m_Graph.MainPortals.Count == 0) return;
+
+            Dictionary<int, List<int>> byPlace = new Dictionary<int, List<int>>();
+            List<int> order = new List<int>();
+            for (int i = 0; spots != null && i < spots.SeatCount; i++)
+            {
+                int key = spots.Seat(i).place;
+                List<int> list;
+                if (!byPlace.TryGetValue(key, out list))
+                {
+                    list = new List<int>();
+                    byPlace[key] = list;
+                    order.Add(key);
+                }
+
+                list.Add(i);
+            }
+
+            for (int o = 0; o < order.Count; o++)
+            {
+                List<int> list = byPlace[order[o]];
+                Place place = new Place();
+                place.seats = list.ToArray();
+                place.at = new Vector3[list.Count];
+                place.yaw = new float[list.Count];
+                place.seatY = new float[list.Count];
+                place.approach = new Vector3[list.Count];
+                place.here = new PedestrianFigure[list.Count];
+                Vector3 middle = Vector3.zero;
+                for (int k = 0; k < list.Count; k++)
+                {
+                    CampusSeat seat = spots.Seat(list[k]);
+                    place.at[k] = seat.at;
+                    place.yaw[k] = seat.yaw;
+                    place.seatY[k] = seat.seatY;
+                    Vector3 facing = Quaternion.Euler(0f, seat.yaw, 0f) * Vector3.forward;
+                    place.approach[k] = seat.at + facing * 0.75f;
+                    middle += seat.at;
+                }
+
+                middle /= list.Count;
+                place.node = NearestMainNode(middle);
+                place.portal = NearestMainPortal(middle);
+                if (place.node >= 0 && place.portal >= 0) m_Places.Add(place);
+            }
+
+            // A group stands about 3 m out from a door, towards its walk: 2 or 3 in a ring 0.6 m round, facing in.
+            IList<int> portals = m_Graph.MainPortals;
+            for (int i = 0; i < portals.Count; i++)
+            {
+                CampusLifePortal portal = file.portals[portals[i]];
+                Vector3 door = CampusFrame.ToUnity(portal.e, portal.n);
+                Vector3 towards = m_Graph.Node(portal.node) - door;
+                towards.y = 0f;
+                float link = towards.magnitude;
+                if (link < 0.5f) continue;
+                towards /= link;
+                Vector3 centre = door + towards * Mathf.Clamp(link - 0.3f, 1.6f, 3.2f);
+                Place place = new Place();
+                place.door = true;
+                place.portal = portals[i];
+                place.node = portal.node;
+                place.at = new Vector3[3];
+                place.yaw = new float[3];
+                place.seatY = new float[3];
+                place.approach = new Vector3[3];
+                place.here = new PedestrianFigure[3];
+                float turn = 360f * CampusLife.Hash01(CampusActivities.Seed + 3u, (uint)portals[i], 0u);
+                for (int k = 0; k < 3; k++)
+                {
+                    Vector3 out_ = Quaternion.Euler(0f, turn + 120f * k, 0f) * Vector3.forward;
+                    place.at[k] = centre + out_ * 0.62f;
+                    place.yaw[k] = CampusActivities.YawOf(-out_);
+                    place.seatY[k] = float.NaN;
+                    place.approach[k] = place.at[k];
+                }
+
+                m_Places.Add(place);
+            }
+        }
+
+        /// <summary>Brings the places to what the schedule says for this slot: immediately (people put down sitting
+        /// and standing, at the start) or by sending people out of doors and away to other buildings.</summary>
+        void UpdatePlaces(long slot, bool immediately)
+        {
+            m_Slot = slot;
+            for (int p = 0; p < m_Places.Count; p++)
+            {
+                Place place = m_Places[p];
+                for (int k = 0; k < place.here.Length; k++)
+                {
+                    PedestrianFigure who = place.here[k];
+                    if (who != null && (!who.gameObject.activeInHierarchy || who.StayPlace != p || who.StaySpot != k)) place.here[k] = null;
+                }
+
+                if (!place.door)
+                {
+                    for (int k = 0; k < place.here.Length; k++)
+                    {
+                        bool wanted = CampusActivities.SeatTaken(place.seats[k], slot, m_Crowd);
+                        if (wanted && place.here[k] == null) Bring(p, k, immediately, null);
+                        else if (!wanted && place.here[k] != null) SendAway(p, new[] { place.here[k] });
+                    }
+
+                    continue;
+                }
+
+                int size = CampusActivities.DoorGroup(place.portal, slot, m_Crowd);
+                int present = 0;
+                for (int k = 0; k < 3; k++) if (place.here[k] != null) present++;
+                if (size == 0 && present > 0)
+                {
+                    List<PedestrianFigure> group = new List<PedestrianFigure>();
+                    for (int k = 0; k < 3; k++) if (place.here[k] != null) group.Add(place.here[k]);
+                    SendAway(p, group.ToArray());
+                }
+                else if (size > 0 && present == 0)
+                {
+                    PedestrianFigure first = null;
+                    for (int k = 0; k < size; k++) first = Bring(p, k, immediately, first) ?? first;
+                }
+            }
+        }
+
+        /// <summary>One person to spot k of a place: put there now, or out of the place's door and walking to it.</summary>
+        PedestrianFigure Bring(int p, int k, bool immediately, PedestrianFigure sameDoorAs)
+        {
+            Place place = m_Places[p];
+            CampusLifePortal portal = m_Graph.File.portals[place.portal];
+            Vector3 door = CampusFrame.ToUnity(portal.e, portal.n);
+            if (immediately)
+            {
+                PedestrianFigure sitter = TakePerson(place.at[k]);
+                sitter.ClearRoute();
+                sitter.StayNow(place.at[k], place.yaw[k], place.seatY[k]);
+                sitter.SetStayPlace(p, k);
+                place.here[k] = sitter;
+                return sitter;
+            }
+
+            if (m_People.Count >= MaxPeopleOut) return null;
+            PedestrianFigure person = TakePerson(door);
+            if (place.door)
+            {
+                person.ClearRoute();
+                person.AddRoutePoint(door);
+                person.AddRoutePoint(place.approach[k]);
+            }
+            else
+            {
+                float metres;
+                if (!m_Graph.FindPath(portal.node, place.node, m_Steps, out metres))
+                {
+                    Retire(person);
+                    return null;
+                }
+
+                FillRoute(person, portal.node, true, door, true, place.approach[k]);
+            }
+
+            person.StayAtEnd(place.at[k], place.yaw[k], place.seatY[k]);
+            person.SetStayPlace(p, k);
+            person.BeginRoute(place.node, false);
+            place.here[k] = person;
+            return person;
+        }
+
+        /// <summary>Gets everyone of a place in `group` up and off to a door of another building, together (the
+        /// first leads, the others walk beside).</summary>
+        void SendAway(int p, PedestrianFigure[] group)
+        {
+            Place place = m_Places[p];
+            if (group.Length == 0) return;
+            IList<int> portals = m_Graph.MainPortals;
+            CampusLifeFile file = m_Graph.File;
+            string from = file.portals[place.portal].building_id;
+            PedestrianFigure leader = group[0];
+            Vector3 start = leader.transform.position;
+            int spot = leader.StaySpot;
+            bool seated = !place.door && spot >= 0 && spot < place.approach.Length;
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                CampusLifePortal target = file.portals[portals[m_Random.Next(portals.Count)]];
+                float metres;
+                if ((target.building_id == from && attempt < 7) || !m_Graph.FindPath(place.node, target.node, m_Steps, out metres)) continue;
+                for (int i = 0; i < group.Length; i++)
+                {
+                    ForgetPlace(group[i]);
+                    group[i].EndStay();
+                }
+
+                // From a seat: up, a step forward, then off (not back over the bench or under the table).
+                FillRoute(leader, place.node, true, seated ? place.approach[spot] : start, true, CampusFrame.ToUnity(target.e, target.n), seated, start);
+                leader.BeginRoute(target.node, true);
+                for (int i = 1; i < group.Length; i++) group[i].Follow(leader, i == 1 ? 0.62f : -0.62f, 0.1f * i);
+                return;
+            }
+
+            for (int i = 0; i < group.Length; i++) Retire(group[i]);
+        }
+
+        /// <summary>One more person out of a door, on the way to a door of another building. False when the
+        /// graph has fewer than two buildings with doors.</summary>
+        public bool SendOneBetweenBuildings()
+        {
+            if (m_Graph == null) return false;
+            IList<int> portals = m_Graph.MainPortals;
+            if (portals.Count < 2) return false;
+            CampusLifeFile file = m_Graph.File;
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                CampusLifePortal a = file.portals[portals[m_Random.Next(portals.Count)]];
+                CampusLifePortal b = file.portals[portals[m_Random.Next(portals.Count)]];
+                float metres;
+                if (a.building_id == b.building_id || !m_Graph.FindPath(a.node, b.node, m_Steps, out metres)) continue;
+
+                Vector3 doorA = CampusFrame.ToUnity(a.e, a.n), doorB = CampusFrame.ToUnity(b.e, b.n);
+                doorA.y = 0.3f;
+                PedestrianFigure person = TakePerson(doorA);
+                FillRoute(person, a.node, true, doorA, true, doorB);
+                person.BeginRoute(b.node, true);
+                MaybeGroup(person, doorA);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>How many of a class change's people should be out, `into` seconds after it began.</summary>
+        public static int ClassChangeDue(int people, double secondsSinceBegin, float spreadSeconds)
+        {
+            if (people <= 0 || secondsSinceBegin < 0.0) return 0;
+            if (spreadSeconds <= 0f || secondsSinceBegin >= spreadSeconds) return people;
+            return Mathf.Min(people, 1 + (int)(people * secondsSinceBegin / spreadSeconds));
+        }
+
+        void Update()
+        {
+            if (m_Graph == null || m_Frozen) return;
+            if (m_Crowd > 0f && m_PlacesBuilt)
+            {
+                double total;
+                if (CampusClock.TryGetTotalSeconds(out total))
+                {
+                    long slot = CampusActivities.Slot(total);
+                    if (slot != m_Slot) UpdatePlaces(slot, false);
+                }
+            }
+
+            if (m_ClassChangePeople <= 0) return;
+            double secondsOfDay;
+            float scale;
+            if (!CampusClock.TryGetSecondsOfDay(out secondsOfDay, out scale)) return;
+            int hour = (int)(secondsOfDay / 3600.0);
+            double since = secondsOfDay - 3600.0 * hour - 60.0 * classChangeMinute;
+            if (since < 0.0 || since > classChangeSpreadSeconds + 30.0) return;
+            if (hour != m_WaveHour)
+            {
+                m_WaveHour = hour;
+                m_WaveSent = 0;
+            }
+
+            int due = ClassChangeDue(m_ClassChangePeople, since, classChangeSpreadSeconds);
+            if (m_WaveSent < due)
+            {
+                // One a frame: making a figure is the dearest thing here.
+                SendOneBetweenBuildings();
+                m_WaveSent++;
+            }
+        }
+
+        /// <summary>
+        /// The height of the ground a person can stand on under a point: the highest walk, lawn, road, kerb or
+        /// floor within reach below 1.1 m above `current`, else `current`. No allocation.
+        /// </summary>
+        public static float GroundHeight(Vector3 at, float current, RaycastHit[] hits)
+        {
+            Vector3 origin = new Vector3(at.x, current + 1.1f, at.z);
+            int n = Physics.RaycastNonAlloc(origin, Vector3.down, hits, 3.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float best = float.NegativeInfinity;
+            for (int i = 0; i < n; i++)
+            {
+                if (hits[i].normal.y < 0.6f) continue;
+                CampusSurface surface;
+                if (!CampusSurface.TryGet(hits[i].collider, out surface)) continue;
+                switch (surface.Kind)
+                {
+                    case CampusSurfaceKind.Walk:
+                    case CampusSurfaceKind.Lawn:
+                    case CampusSurfaceKind.Road:
+                    case CampusSurfaceKind.Curb:
+                    case CampusSurfaceKind.Building:
+                    case CampusSurfaceKind.Structure:
+                        if (hits[i].point.y > best) best = hits[i].point.y;
+                        break;
+                }
+            }
+
+            return float.IsNegativeInfinity(best) ? current : best;
         }
 
         // ------------------------------------------------------------------ walk points

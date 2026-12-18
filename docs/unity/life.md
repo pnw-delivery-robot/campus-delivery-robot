@@ -7,6 +7,22 @@ inside Unity on Jih's Mac (`docs/reports/2026-12-10-unity-first-run/`): it compi
 have controllers, both NavMeshes bake and the EditMode tests pass. **Not run yet: Play mode**, so no door has
 opened, no person has walked and no lawn drag has acted on the cart in Unity (README, First run, step 7).
 
+**17 Dec 2026:** the landmarks layer, the clock and bell, flags, traffic, people on the walkway graph, the sky and
+the backdrop were added and run in Unity 6000.3.30f1 on a scratch copy of the project: BuildAll and Report with no
+errors, 74 of 74 EditMode tests, and **Play mode once, headless** (`unity test <project> --mode PlayMode`,
+`Tests/PlayMode/CampusPlayModeTests.cs`): 12 s of simulation with no exception, 12 people walked, 10 cars drove,
+the bell swung 9 deg when rung, 2 flags waved. Lawn drag and doors opening were still not watched in Play mode.
+
+**17 Dec 2026, later:** the campus's day: the sun, sky and haze follow the clock, 58 lamp lights come on at dusk,
+people sit on the benches and tables and stand in groups at doors, some walk in pairs or threes, six cyclists ride,
+and cars park in and leave the 33 empty stalls of the east car park; the tree crowns' under sides and the haze were
+fixed. Run the same way (scratch project, Unity 6000.3.30f1): BuildAll and Report with no errors; 90 of 92 EditMode
+tests pass (one skipped as before, one failure in a landmark collider that is not part of this work: see the
+LOG); Play mode once, headless, no exception: 25 sitting, 5 standing at doors, 6 riders all rode, 14 cars parked,
+lamps 0 of 17 groups lit by day and 17 of 17 at 21:30. Frame time on Jih's Mac (Metal): 0.4 ms of scripts and
+physics per frame in Play mode (batch mode renders nothing), 5.5 to 6 ms to render one 1280 x 720 view at the
+cart's height, noon or night. Pictures: [Daylight and lamps](#daylight-and-lamps).
+
 Jih (9 Dec): "dont use gazebo as reference, that one sucks. build grass, paths, buildings, doors, etc add
 animations, collisions". Jih (9 Dec, on grass): "the cart stay on path, if it deviates then yes, it should
 struggle." This page covers the Unity side of that: how the look layers of [layers.md](layers.md) get into the
@@ -28,13 +44,15 @@ scene, and what moves in it.
 Steps 1 to 5 are as before ([campus-import.md](campus-import.md) section 4), with a physic material on every
 truth-layer collider. New:
 
-**6. Layers** (`Editor/CampusLayerLoader.cs`). For ground, buildings and props, in that order, when both
+**6. Layers** (`Editor/CampusLayerLoader.cs`). For ground, buildings, props and landmarks, in that order, when both
 `Campus/campus_<layer>.glb` and `campus_<layer>_manifest.json` are there: instantiate the GLB beside the truth
 layer at the same pose; check its `anchor_origin` is on the truth layer's within 1 mm; turn off any Animator or
 Animation glTFast added; for every manifest node put a `CampusSurface` (with the layer and `building_id`), the
 renderer on or off, the collider the manifest asks for, the physic material of its surface, and static flags
 when `"static": true`; then turn off the truth layer's renderers in `hides_render_groups` and remove its
-colliders in `replaces_collider_groups`.
+colliders in `replaces_collider_groups`. The landmarks layer then switches off every node of the earlier layers in
+its `replaces_nodes` (renderers off, colliders removed), puts a `LandmarkMotion` on every node of its `motions` and
+a `FlagWave` on every flag ([layers.md](layers.md), "Landmarks").
 
 | `collider` | What the node gets |
 | --- | --- |
@@ -77,7 +95,13 @@ before) and the cart's does. Step 10's Console line says how many route waypoint
 the route's stretch on the service drive should be on the cart's and off the people's. The cart is not a
 NavMeshAgent; this mesh is for planning and for checking the route. Simulation only.
 
-**11. Save.**
+**11. Life** (`Editor/CampusLifeBuilder.cs`): the `CampusLife` object with the clock and, when
+`Campus/campus_life.json` is there, its streets, crossings and walkway graph (`CampusLifeData`); the sky, haze and
+ambient light; rounded, lighter tree crowns; the backdrop beyond the model's edge; and `CampusTraffic`, a pool of 16
+cars copied from the parked cars of the props layer. Then (`Editor/CampusLifeExtrasBuilder.cs`) `CampusDaylight`
+and the seats (`CampusLifeSpots`) on `CampusLife`, `CampusLamps`, `CampusParking` and `CampusCyclists`. Below.
+
+**12. Save.**
 
 ## Physic materials
 
@@ -137,6 +161,11 @@ they came from); the cart never goes indoors (D-018).
   works unchanged; `people_speed` wins. Otherwise the inspector: 12 people (as the Gazebo campus had), each
   drawing a speed between 1.0 and 1.5 m/s. Every Academy reset (Python's `env.reset()`, and the first step)
   puts everyone back on new random points with the values of that moment. The spawner never starts the Academy.
+- **On the walkway graph** (17 Dec, when `campus_life.json` is there): everyone walks the route graph's lines,
+  keeping right, from node or door to node or door 40 to 500 m away, crosses the three streets only where a walkway
+  line does and waits at the kerb while a car is too close to stop. From ten minutes before each full hour of the
+  clock, a class change brings more people out of building doors (`class_change_people`, 30 by default while
+  decoration is on), each walking into another building. Without the file, as below.
 - **Where.** Uniform over the walk NavMesh's area (its triangles weighted by area, kept when they belong to the
   Humanoid mesh); each trip goes 15 to 150 m to a random walk point with a complete path, stands up to 4 s, and
   goes on. A person stuck for 6 s picks a new trip.
@@ -144,7 +173,11 @@ they came from); the cart never goes indoors (D-018).
   `NavMeshObstacle` (box of the envelope, not carving, its velocity copied from the cart's body every physics
   step). People also **step aside**: when the cart moves towards someone less than 5 m ahead and within 1.2 m of
   its line, they walk 1.6 m sideways to the side of the lane they are on, wait until it has passed, and go on.
-- **Body.** Built from Unity primitives at the Drillis and Contini proportions (Winter, *Biomechanics and Motor
+- **Body** (17 Dec, `Runtime/Life/PedestrianBody.cs`): smooth lofted parts made in code (torso, pelvis, head with a
+  nose and two dark eyes and no mouth, a few hair cuts, tapered limbs, hands, shoes, sometimes a backpack), so nobody
+  is recognisable; the stride is ten keys per joint (hip, knee, ankle, shoulder, elbow) joined by a closed curve,
+  written from memory and tuned by eye. The text below is the first version's.
+- **Body (10 Dec).** Built from Unity primitives at the Drillis and Contini proportions (Winter, *Biomechanics and Motor
   Control of Human Movement*, figure 4.1; quoted from memory, not checked against the book here): hip 0.530 H,
   knee 0.285 H, shoulder 0.818 H, chin 0.870 H, shoulder width 0.259 H, upper arm 0.186 H, forearm 0.146 H; H from
   1.58 to 1.85 m. Plain colours (12 shirts, 6 trousers, 7 skin tones, 6 hair colours, 4 shoes), short or long
@@ -153,7 +186,138 @@ they came from); the cart never goes indoors (D-018).
 - **Walk cycle.** Phase advances with distance walked (one cycle per 0.8 H), so feet do not slide; hips up to
   25 deg, knees up to 45 deg in the swing phase, arms 18 deg opposite, all scaled by speed / 1.4 m/s.
 - **Sensors.** One capsule collider per person (height H, radius 0.22 m) on a kinematic Rigidbody: the cart's
-  camera, LiDARs (when built) and rays see it, and door triggers notice it.
+  camera, LiDARs (when built) and rays see it, and door triggers notice it. A seated person's capsule is shortened
+  to the sitting height and moved forward over the knees; a standing one keeps it.
+
+## People who stop
+
+`CampusActivities` (`Runtime/Life/CampusActivities.cs`) and `Pedestrians`, only on the walkway graph.
+
+- **Seats.** Step 11 reads the props manifest's benches, slab benches, round tables and picnic tables (the ones the
+  props layer shows) and writes their seats on `CampusLifeSpots`: 78 seats on 24 pieces in the build of 17 Dec
+  (a bench 3, a slab bench 3 staggered, a round table 4 facing it, a picnic table 4). Where each sits is from the
+  props generator's own layout ("typical, not measured").
+- **The schedule** is a function of the clock alone: the day is cut into 8-minute slots; in a slot a seat is taken
+  with chance 0.30 x how busy the campus is at that hour x the crowd, and a door (each of the 64 doors of
+  `campus_life.json`) has a group of 2 or 3 standing about 3 m out from it with chance 0.10 x the same. How busy:
+  nobody from 22:30 to 07:00, rising to all from 10:00 to 14:00, falling through the evening (**chosen**). The same
+  slot always has the same seats taken.
+- **Coming and going.** At the start everyone the schedule wants is put down sitting or standing; after that, when a
+  seat or a door is wanted, someone comes out of the nearest building door and walks the graph to it, sits down
+  (hips 0.45 m up, shanks to the ground, hands on the thighs, a slow turn of the chest) or stands in the ring
+  (weight shifting from leg to leg); when it is not wanted any more, they get up and walk to a door of another
+  building and go in, a group together.
+- **Walking together.** While the crowd is on, about 3 in 10 walkers (and class-change walkers) have one or two
+  others beside them at 0.62 m, a step behind; when the leader stops or goes in, so do they.
+- **How many:** `campus_crowd` (0 nobody stops or walks in a group, 1 as here, up to 3) when Python sends it;
+  otherwise 1 while decoration is on, 0 when it is off. The class change (more people from 10 minutes before every
+  full hour) is as before. At most 400 people are out at once (`Pedestrians.MaxPeopleOut`): a clock run many times
+  faster than walking would otherwise send them out faster than they arrive.
+
+## campus_life.json
+
+`python tools/unity_life.py --truth unity/com.pnw.campus-sim/Campus --from build/campus --out
+unity/com.pnw.campus-sim/Campus`, after `build_all.py` (it is not part of `build_all.py` yet). No mesh, nothing that
+changes a collider or a height: the centre lines of Woodmar Avenue, 173rd Street and 169th Street (169th is not
+in the OpenStreetMap extract: a straight line, marked approximate) carried 420 m past the extract, their speed
+limits (25 and 30 mph, **chosen**, not read off a sign), the 7 places where a walkway line crosses them, the 2
+all-way stops where two of them meet, the committed route graph without its indoor links (424 lines), and the
+building doors joined to it. Without the file the scene has no traffic and people walk the NavMesh at random.
+
+## Clock, bell and flags
+
+`CampusClock` on `CampusLife`: the time of day, starting at 09:49:00 when Play begins and running with simulation
+time (Python: `clock_start_hour`). The bell of the bell tower (`LandmarkMotion`, `Runtime/Life/LandmarkMotion.cs`)
+rings for 20 s from every full hour of that clock (eleven minutes after Play starts), and whenever **B** is pressed
+in the walk-around camera (`LandmarkMotion.RingAll`): it swings 9 deg either side with a 2.2 s period, building up
+over 2 s and dying away over the last 5 s, and sounds a tone synthesised in code when the scene has an
+AudioListener. Its pose is a function of simulation time alone (`Apply(t)`; the same step, the same pose) and an
+update allocates nothing (test `Apply_AllocatesNothing`). Flags (`FlagWave`): a travelling wave through the sheet,
+none at the hoist, its full swing at the fly, from simulation time; the mesh is copied once. The saved scene's sun
+stands where it would at 10:00 on 16 September in Hammond (`CampusSun`: bearing 125 deg, 35 deg up); in Play mode,
+while decoration is on, it follows the clock ([Daylight and lamps](#daylight-and-lamps)). Amplitudes, periods and
+the tone are chosen.
+
+## Daylight and lamps
+
+`CampusDaylight` on `CampusLife` (`Runtime/Life/CampusDaylight.cs`): every half second of Play the sun is put where
+`CampusSun` says for the clock's hour, and its strength (1.2 by day, nothing below the horizon), its colour (warm
+below 20 deg), the ambient light, the haze colour and the sky's exposure follow it through dusk to a dark night with
+a little sky glow (Hammond is next to Chicago). At 10:00 it is exactly the saved scene. A function of the hour alone.
+
+`CampusLamps` on `CampusLamps` (`Runtime/Life/CampusLamps.cs`, a `CampusDecor`): step 11 finds the lamp glass of the
+look layers (landmarks `lamp_glass`, props `lens` on a lamp post or light pole; car lenses are left alone), gives
+that material slot a copy that can glow (`Assets/Settings/CampusLife/Lamps/`), and puts a light under every lamp
+head it finds by clustering the glass's vertices: a downward spot 13 m long on the walk lamps, 24 m on the car
+park's 8 m poles, a small point light in the column lights; 58 lights in 17 groups (one group per glass mesh), no
+shadows, saved switched off. In Play each group lights when the sun goes below a height between -0.5 and -2.5 deg
+(different for each group, from a hash) and goes off when it comes back up; the glass glows warm at the same time.
+The lamps need many lights per object, so `PNW > Set Up URP` now makes the renderer **Forward+** (the plain Forward
+path lights an object with 4 lights at most, and the big ground meshes got the wrong four).
+
+Pictures of 17 Dec (scratch project, not committed): `CampusBatch.Screenshot -hour 12.5` and `-hour 19.55` (the
+pictures of every view at that hour: sun, sky, haze, lamps, the car park), and Play-mode pictures of people sitting,
+groups at doors, pairs, riders and the car park at noon, dusk and night.
+
+## Cyclists
+
+`Cyclists` on `CampusCyclists` (`Runtime/Life/Cyclists.cs`): six riders, half on the walkway graph (keeping right at
+0.55 m, slowing for bends, waiting at the kerb like a walker where the line crosses a street, trips of 150 to 700 m)
+and half on the three streets at the kerb, 3.3 m right of the centre line, round and round. 3.8 to 5.2 m/s on the
+walks and 5 to 6 m/s on the streets (**chosen**). Each looks ahead ten times a second (a 0.35 m sphere) and stops
+short of a person, the cart, a car, another rider or furniture; on a walk, held up for over a second, it passes on
+the other side for a few seconds. The bicycle (frame, wheels that turn with the distance ridden, cranks and pedals)
+and its rider (the people's body, seated, feet on the pedals by two-link leg IK, leaning forward) are made in code.
+One box collider (0.62 x 1.72 x 1.80 m) on a kinematic body, so the cart's camera and rays see it; the cars treat
+a rider on a walk like a person at a crossing. `cyclist_count` from Python, else 6 while decoration is on and none
+when it is off; `dynamic_objects_enabled = 0` makes them stand.
+
+## Parking
+
+`ParkingLots` on `CampusParking` (`Runtime/Life/ParkingLots.cs`): the 33 stalls of the east car park that the 2023
+aerial photo shows empty (`campus_props_manifest.json` `stalls`, status `empty`) fill and empty with the clock; the
+59 the photo shows filled keep their parked cars all day. For every stall and day: a morning visit with chance 0.8
+(arrives 07:12 to 11:30, stays 1.2 to 7.2 h) and an evening one with chance 0.3 (from 17:18, 2 to 3.2 h), from a
+hash (**chosen**; nothing about PNW's real parking). A car comes along the aisle from the lot's end nearer a street
+(7.2 m aisle assumed), turns in on a 4.5 m circle and stops nose first; to leave it backs out on the same circle and
+drives off the way it came, and is put away past the row's end. It holds its place while a person, a rider, the
+cart, a moving car or another car of the lot with right of way is within 2.5 m ahead of the way it moves. A pool
+of 20 cars copied from the props layer's parked cars, like the traffic: one box collider, a kinematic body, marked
+`vehicle`. `parking_cars = 0` keeps the stalls empty; otherwise on while decoration is on, off when it is off.
+
+
+## Traffic
+
+`Traffic` on `CampusTraffic` (`Runtime/Life/Traffic.cs`): 10 cars of the pool (Python: `vehicle_count`) keep to
+their lane, 1.7 m right of the centre line, at up to the street's limit, and stop behind the car ahead, at the
+all-way stops (a full stop, 1.5 s, one at a time), at a walkway crossing while a person or the cart is on it or
+within 2 m of the kerb, for the cart anywhere on the roadway ahead and for a person in the lane. They never steer
+round anything or reverse; at the end of a street, out of sight, a car starts again at the other end. Each car is a
+kinematic body with one box collider, marked `vehicle` like the parked cars, so the cart's camera and rays meet it.
+`dynamic_objects_enabled = 0` makes them stand. In the Editor they stand where they will start. Deterministic from a
+seed. Chosen numbers: acceleration 1.6 m/s2, braking 2.4 (6.5 at most).
+
+## Sky, haze, trees and the edge of the world
+
+A procedural clear-day sky (`Assets/Settings/CampusLife/PnwCampus_Sky.mat`), exponential-squared haze (density
+0.00045 since 17 Dec: at 0.0008 the overview from 800 m was half haze; the haze's colour below the horizon too, so
+no dark band where the ground ends), brighter three-colour ambient light. Every tree crown of the look layers gets a
+copy of its mesh with rounded normals and one of three leaf materials, a little lighter than the texture (1.0 to 1.2;
+1.3 to 1.4 before read lime green), that do not take shadows from their own leaves (the near-black cores were
+leaves shadowing leaves); the leaf faces that look down (1779 in the build of 17 Dec) go to a submesh of their own
+with a flat top-down texture mapping and a darker leaf material, so a crown seen from under it is shaded leaves,
+not the top's texture smeared round the lobes. The colliders keep the original meshes. `CampusBackdrop`: grass out to 3.2 km, the streets carried on, and
+about 1300 stand-in houses and 7900 trees round the model, **not surveyed**, no colliders.
+
+## What is off in training
+
+`CampusLife.DecorOn` is false when there is no graphics device (`-nographics`) or a Python trainer is connected
+(`Academy.IsCommunicatorOn`), unless it sent `campus_decor = 1`; `campus_decor = 0` turns it off without one. Off:
+the backdrop (`CampusDecor`), the bell and every `LandmarkMotion`, the flags, the class-change crowd, the cars
+unless `vehicle_count` is sent, the moving sun (the scene's 10:00 light stays), the lamps, people who stop and walk
+in groups (unless `campus_crowd`), the cyclists (unless `cyclist_count`) and the car park's comings and goings
+(unless `parking_cars`). People are not decoration: `people_count` as before. Nothing decorative has a
+collider (test `Life_NothingDecorativeHasACollider`); looks never change a collider or a height.
 
 ## Lawn drag
 
@@ -208,6 +372,7 @@ ground, eyes 1.7 m up. Press Play, click in the Game view to capture the mouse (
 | mouse | look | look |
 | F | take off | land on the ground below |
 | Space / E, Q / Left Ctrl | | up, down |
+| B | ring the bell now (20 s) | same |
 | C | give W A S D to the cart (it drives from the keyboard when Python is not connected) and back | same |
 
 Walking uses a CharacterController (0.3 m radius, 1.8 m, steps up to 0.35 m: a curb is 0.15 m) and gravity; off a
@@ -224,6 +389,7 @@ post-processing when URP is on.
 2. `Assets/Settings/PnwCampus_URP.asset`: `UniversalRenderPipelineAsset.Create(renderer)`, HDR on, soft shadows on,
    main-light shadows to 150 m in 4 cascades on a 4096 map (the campus is about 600 m across; one map over 600 m
    gives 15 cm texels at best, so shadows stay crisp near the camera and the cart);
+   The renderer is Forward+ (since 17 Dec, for the lamps: no limit of four extra lights per object);
 3. Graphics > Default Render Pipeline and every Quality level = that asset (`QualitySettings.ForEach`, then checked
    with `GetRenderPipelineAssetAt`);
 4. `Assets/Settings/PnwCampus_VolumeProfile.asset` with Tonemapping Neutral (mild), and a global Volume with it in
@@ -250,8 +416,8 @@ Jih wants the campus built by an agent driving the Unity CLI, not by someone cli
 | `AddCart` | opens the campus scene, PNW > Add Cart To Scene, saves |
 | `AddWalkAroundCamera` | opens the campus scene, PNW > Add Walk-Around Camera, saves |
 | `BuildAll` | the four above in order, then saves the scene. If it had to switch the project to URP in this process it stops after that step with exit code 2: run it again (glTFast has already imported the GLBs under the old pipeline in this process) |
-| `Screenshot` | three PNGs from the campus scene, placed from the manifest: `overview.png` (from the south over the buildings' box), `main_walk_south.png` (1.6 m eye height at the start of the route's longest southward stretch, looking along it), `student_union_west.png` (30 m west of the Student Union, 1.7 m up, looking at its west front). `-outDir <folder>` (default `unity/CampusSim/Screenshots`), `-width`, `-height` (default 1920 x 1080). Needs a graphics device: no `-nographics` |
-| `Report` | `campus_report.json` in `-outDir`, or `-reportFile <path>`: layers (files there, in the scene, nodes, marked objects), marked objects by layer and surface, colliders by type, doors (in the manifest, with a controller, leaves, ids without one), both NavMeshes baked and the total area, the anchor check (100 / 100 / 10 m, handedness, worst anchor error, ok), people, cart, walker, the render pipeline, errors and warnings. It fails when there are errors |
+| `Screenshot` | PNGs from the campus scene: the three below, and when they are in the scene `bell_tower`, `bell_tower_close`, `nelson_northwest`, `peregrine_northwest`, `porter_south`, `street_traffic` (from the kerb behind the standing car nearest the campus's middle) and `car_park` (6 m up off the south-east corner of the stalls that come and go). The first three, placed from the manifest: `overview.png` (from the south over the buildings' box), `main_walk_south.png` (1.6 m eye height at the start of the route's longest southward stretch, looking along it), `student_union_west.png` (30 m west of the Student Union, 1.7 m up, looking at its west front). `-outDir <folder>` (default `unity/CampusSim/Screenshots`), `-width`, `-height` (default 1920 x 1080), `-hour <h>` (the clock hour to show: sun, sky, haze, lit lamps and the cars the schedule parks then; default the saved 10:00 light with the stalls empty). Needs a graphics device: no `-nographics` |
+| `Report` | `campus_report.json` in `-outDir`, or `-reportFile <path>`: layers (files there, in the scene, nodes, marked objects), marked objects by layer and surface, colliders by type, doors (in the manifest, with a controller, leaves, ids without one), both NavMeshes baked and the total area, the anchor check (100 / 100 / 10 m, handedness, worst anchor error, ok), landmarks (replaced nodes off and hit by nothing, collision-only nodes not drawn, motions against components, flags, alpha MASK materials that clip), life (clock, car pool, backdrop, sky, haze), people, cart, walker, the render pipeline, errors and warnings. It fails when there are errors |
 
 Every method logs one `[CampusBatch]` line per step (and the scene builder its 11 `[CampusSim]` lines). In a batch
 Editor started with `-executeMethod` naming a CampusBatch method, it ends the process with `EditorApplication.Exit`:
@@ -267,6 +433,7 @@ unity run unity/CampusSim --log-file /tmp/campus-build.log -- -executeMethod Pnw
 unity run unity/CampusSim --log-file /tmp/campus-shots.log -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.Screenshot -outDir /tmp/campus-shots
 unity run unity/CampusSim --log-file /tmp/campus-report.log -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.Report -outDir /tmp/campus-shots
 unity test unity/CampusSim --mode EditMode --output /tmp/campus-tests.xml
+unity test unity/CampusSim --mode PlayMode --output /tmp/campus-play.xml    # 12 s of Play mode, headless
 grep "\[CampusBatch\]\|\[CampusSim\]" /tmp/campus-build.log
 ```
 
@@ -296,7 +463,8 @@ skill's `references/build-run-test.md`; `script eval` and its `--timeout` in the
 
 ## Python
 
-`people_count`, `people_speed`, `human_speed_mps`, `dynamic_objects_enabled` are plain ML-Agents float parameters:
+`people_count`, `people_speed`, `human_speed_mps`, `dynamic_objects_enabled`, `clock_start_hour`, `vehicle_count`,
+`class_change_people`, `campus_crowd`, `cyclist_count` and `parking_cars` are plain ML-Agents float parameters:
 `EnvironmentParametersChannel.set_float_parameter(name, value)` before `env.reset()`. `unity_bridge/` does not set
 them yet (not changed here).
 

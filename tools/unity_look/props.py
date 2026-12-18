@@ -911,6 +911,224 @@ def measure_islands(ph: Photo):
 
 
 # ----------------------------------------------------------------------------------------------------------------
+# every other car park: stalls and parked cars from the whole-campus 15 cm photo
+# ----------------------------------------------------------------------------------------------------------------
+# Where to look (boxes read by eye from the photo, campus metres), which way the stall lines run ("ns": the lines
+# run east-west and the stalls stack north-south, cars nose east or west; "ew": the other way) and how full a
+# weekday makes the lot. The photo (spring 2023, trees bare) caught the teaching lots nearly empty and the
+# residence lots nearly full: "photo" keeps exactly the cars the photo shows; a number fills that share of the
+# usable stalls, the photo's own cars first, the rest drawn with a fixed seed (a guess of a weekday morning).
+# The residence lots' rows were read from a scratch copy of the photo: moved by (+0.5, -0.85) m like LOT_POLES.
+LOTS = [
+    dict(name="NL", box=(-40.3, 62.0, -258.0, -128.0), axis="ns", fill=0.6, what="car park south of Nelson"),
+    dict(name="SW", box=(-68.0, -12.0, -335.0, -262.0), axis="ns", fill=0.6, what="173rd Street lot west of the walk"),
+    dict(name="SE", box=(-2.0, 62.0, -335.0, -262.0), axis="ns", fill=0.6, what="173rd Street lot east of the walk"),
+    dict(name="N", box=(-46.0, 32.0, 150.0, 372.0), axis="ns", fill=0.6, what="north car park (169th Street)"),
+    dict(name="NE", box=(28.0, 200.0, 150.0, 250.0), axis="ns", fill=0.6, what="car park west and north of the garage"),
+    dict(name="NX", box=(160.0, 200.0, 250.0, 335.0), axis="ns", fill=0.6, what="car park east of University Services"),
+    dict(name="FS", box=(-110.0, -45.0, -508.0, -388.0), axis="ew", fill=0.6, what="car park south of 173rd Street"),
+    dict(name="RW", box=(80.0, 132.0, -500.0, -424.0), axis="ns", fill="photo",
+         rows=[(88.7, 94.0, -486.95, -451.35, 13, "b"), (94.0, 99.3, -486.95, -451.35, 13, "a"),
+               (109.1, 113.7, -487.15, -453.55, 12, "b")], what="residence lot west"),
+    dict(name="RM", box=(160.0, 214.0, -500.0, -424.0), axis="ns", fill="photo",
+         rows=[(172.6, 177.7, -485.15, -449.55, 13, "a"), (186.4, 191.6, -490.45, -452.15, 14, "b"),
+               (191.6, 196.9, -490.45, -452.15, 14, "a"), (206.0, 210.5, -487.55, -451.95, 13, "b")],
+         what="residence lot middle"),
+    dict(name="RE", box=(214.0, 246.0, -500.0, -424.0), axis="ns", fill="photo",
+         rows=[(220.4, 225.3, -486.25, -431.65, 20, "a"), (232.2, 237.0, -486.25, -441.65, 16, "b")],
+         what="residence lot east"),
+    dict(name="RS", box=(80.0, 246.0, -508.0, -484.0), axis="ew", fill="photo", what="residence lots, south rows"),
+]
+PITCH = (2.5, 2.9)            # a stall's width between line centres, metres (8.2 to 9.5 ft)
+DEPTH = 5.4                   # a stall's depth from its head (18 ft), whatever length the paint has
+LOT_SEED = SEED + 1
+# Tall car-park light poles: (east, north) of each pole's foot, read from the 2023 15 cm photo as the south end of its
+# shadow (a thin dark line 11 to 13 m long running north, ending in the shadow of the twin heads), +/- 0.5 m; the
+# residence lots' (full of cars) from the heads seen from above, +/- 1 m. The poles are drawn by the landmarks layer
+# (tools/unity_look/landmark_parts/car_parks.py); here no car is parked in a stall within POLE_CLEAR of one.
+# Positions read off a scratch copy of that photo were moved by (+0.5, -0.85) m on 17 Dec 2026: the copy sat 0.5 m
+# west and 0.85 m north of worlds_src/indiana (found by correlation with it; the 2018 lidar's poles and roofs
+# agree).
+LOT_POLES = [
+    (3.3, 345.15), (3.3, 292.65), (3.3, 241.15), (3.3, 190.15), (29.0, 240.65),                      # north car park
+    # south of Nelson
+    (-28.0, -154.35), (-28.0, -209.85), (13.0, -153.85), (13.0, -210.35), (32.0, -155.35), (32.0, -209.35),
+    (-42.5, -294.85), (32.5, -295.85),                                                            # the 173rd Street lots
+    (62.5, 240.15), (61.5, 175.65), (98.5, 196.15), (138.5, 195.15), (32.5, 187.15), (171.5, 211.15), (191.5, 194.65),
+    (175.0, 310.15), (187.5, 311.15), (196.5, 261.65),                                             # east of Services
+    (-94.5, -408.85), (-90.0, -488.35), (-63.5, -432.85),                                          # south of 173rd Street
+    (94.0, -448.85), (113.9, -447.85), (172.1, -452.85), (191.8, -455.85), (218.3, -462.85),         # residence lots
+]
+POLE_CLEAR = 0.6                                  # metres from a stall's rectangle to a pole's centre
+
+
+class CampusPhoto:
+    """The whole-campus 2023 15 cm photo (worlds_src/indiana/campus_ortho_2023_15cm.jpg), read a box at a time."""
+
+    def __init__(self, root: Path):
+        from PIL import Image
+        Image.MAX_IMAGE_PIXELS = None
+        meta = json.loads((root / "worlds_src/indiana/meta.json").read_text())
+        r = meta["campus_img_15cm"]
+        e = r["ext"]
+        c = math.cos(math.radians(meta["lat0"])) * 111320
+        self.E0, self.E1 = (e["xmin"] - meta["lon0"]) * c, (e["xmax"] - meta["lon0"]) * c
+        self.N0, self.N1 = (e["ymin"] - meta["lat0"]) * 110574, (e["ymax"] - meta["lat0"]) * 110574
+        self.im = Image.open(root / "worlds_src/indiana" / r["file"]).convert("RGB")
+        self.W, self.H = self.im.size
+        self.sx, self.sy = (self.E1 - self.E0) / self.W, (self.N1 - self.N0) / self.H
+        self.source = r["source"] + ", " + r["file"] + f" ({self.sx:.3f} x {self.sy:.3f} m per pixel)"
+
+    def window(self, e0, e1, n0, n1):
+        """(rgb, gray, paint, c0, r0) of a box: paint = how far each pixel stands out of the asphalt round it."""
+        from scipy import ndimage as ndi
+        c0, c1 = int((e0 - self.E0) / self.sx), int((e1 - self.E0) / self.sx)
+        r0, r1 = int((self.N1 - n1) / self.sy), int((self.N1 - n0) / self.sy)
+        rgb = np.asarray(self.im.crop((c0, r0, c1, r1))).astype(np.float32)
+        g = rgb.mean(2)
+        return rgb, g, ndi.gaussian_filter(g - ndi.median_filter(g, size=(21, 27)), 0.7), c0, r0
+
+    def e_of(self, col):
+        return self.E0 + col * self.sx
+
+    def n_of(self, row):
+        return self.N1 - row * self.sy
+
+
+def _lines(cp: CampusPhoto, lot):
+    """Stall lines of one box: (position across, start, end) of every straight paint run 3.6 to 12.5 m long."""
+    from scipy import ndimage as ndi
+    e0, e1, n0, n1 = lot["box"]
+    rgb, g, th, c0, r0 = cp.window(e0, e1, n0, n1)
+    ns = lot["axis"] == "ns"
+    k = int(2.5 / (cp.sx if ns else cp.sy))
+    op = ndi.binary_opening(th > 14, structure=np.ones((1, k)) if ns else np.ones((k, 1)))
+    lab, _ = ndi.label(op)
+    out = []
+    for i, sl in enumerate(ndi.find_objects(lab), 1):
+        ys, xs = np.where(lab[sl] == i)
+        if ns:
+            L, T = (sl[1].stop - sl[1].start) * cp.sx, (sl[0].stop - sl[0].start) * cp.sy
+            pos, a, b = cp.n_of(r0 + sl[0].start + ys.mean() + 0.5), cp.e_of(c0 + sl[1].start), cp.e_of(c0 + sl[1].stop)
+        else:
+            L, T = (sl[0].stop - sl[0].start) * cp.sy, (sl[1].stop - sl[1].start) * cp.sx
+            pos, a, b = cp.e_of(c0 + sl[1].start + xs.mean() + 0.5), cp.n_of(r0 + sl[0].stop), cp.n_of(r0 + sl[0].start)
+        if 3.6 <= L <= 12.5 and T <= 0.5:
+            out.append((pos, a, b))
+    return out, (rgb, g, th, c0, r0)
+
+
+def _car_bodies(rgb, g):
+    """What stands out of the asphalt (brighter, darker or coloured) and survives a 0.4 m erosion: car bodies."""
+    from scipy import ndimage as ndi
+    dev = (np.abs(g - float(np.median(g))) > 24) | (rgb.max(2) - rgb.min(2) > 30)
+    dev = ndi.binary_fill_holes(ndi.binary_closing(dev, iterations=2))       # a car's outline and glass, filled
+    return ndi.binary_erosion(dev, iterations=3)
+
+
+def _overlap(s, q):
+    """Square metres two stalls share."""
+    de = min(s["e_max"], q["e_max"]) - max(s["e_min"], q["e_min"])
+    dn = min(s["n_max"], q["n_max"]) - max(s["n_min"], q["n_min"])
+    return max(0.0, de) * max(0.0, dn)
+
+
+def measure_lot(cp: CampusPhoto, lot, ground: "Ground"):
+    """Stalls of one car park. A line over 8 m is two stalls head to head, split in its middle; lines are grouped into
+    rows by where they start and end; a gap of two to four pitches in a row is filled with the missing lines (worn
+    paint), never more. The head is the end with raised ground (kerb, island) just beyond it, else the split's
+    middle, else the end with paint beyond it (a head line), else the first end."""
+    lines, (rgb, g, th, c0, r0) = _lines(cp, lot)
+    ns = lot["axis"] == "ns"
+    if lot.get("rows"):                       # rows read by eye where parked cars hide most of the paint
+        lines = [(p, a, b) for a, b, p0, p1, n, _ in lot["rows"] for p in np.linspace(p0, p1, n + 1)]
+    segs = []
+    for p, a, b in lines:
+        if b - a > 8.0 and not lot.get("rows"):
+            m = (a + b) / 2
+            segs += [(p, a, m, "b"), (p, m, b, "a")]
+        else:
+            segs.append((p, a, b, None))
+    groups = []
+    for s in sorted(segs, key=lambda s: s[0]):
+        for gr in groups:
+            if abs(gr[-1][1] - s[1]) < 0.9 and abs(gr[-1][2] - s[2]) < 0.9 and s[0] - gr[-1][0] < 4.5 * PITCH[1]:
+                gr.append(s)
+                break
+        else:
+            groups.append([s])
+
+    def val(img, e, n):
+        x, y = int((e - cp.E0) / cp.sx) - c0, int((cp.N1 - n) / cp.sy) - r0
+        return img[min(max(y, 0), img.shape[0] - 1), min(max(x, 0), img.shape[1] - 1)]
+
+    def at(pos, t):
+        return (t, pos) if ns else (pos, t)
+
+    stalls = []
+    for gi, gr in enumerate(groups):
+        if len(gr) < 2:
+            continue
+        gaps = [v[0] - u[0] for u, v in zip(gr, gr[1:]) if PITCH[0] <= v[0] - u[0] <= PITCH[1]]
+        if not gaps:
+            continue
+        pitch = float(np.median(gaps))
+        a, b = float(np.median([s[1] for s in gr])), float(np.median([s[2] for s in gr]))
+        split = next((s[3] for s in gr if s[3]), None)
+        pos = [gr[0][0]]
+        for u, v in zip(gr, gr[1:]):
+            k = int(round((v[0] - u[0]) / pitch))
+            if 2 <= k <= 4 and abs(v[0] - u[0] - k * pitch) < 0.3:
+                pos += [u[0] + j * (v[0] - u[0]) / k for j in range(1, k)]
+            pos.append(v[0])
+        mid = sum(pos) / len(pos)
+        raised = []
+        for end, beyond in ((a, a - 0.7), (b, b + 0.7)):
+            h = ground.height(*at(mid, beyond))
+            raised.append(h is None or h > 0.1)
+        paint = [np.mean([val(th, *at(p, t)) for p in pos for t in ts]) for ts in ((a - 0.5, a - 1.0), (b + 0.5, b + 1.0))]
+        given = next((r[5] for r in lot.get("rows", ()) if abs(r[0] - a) < 0.3 and abs(r[1] - b) < 0.3), None)
+        if given:
+            head = given
+        elif raised[0] != raised[1]:
+            head = "a" if raised[0] else "b"
+        elif split:
+            head = split
+        else:
+            head = "a" if paint[0] >= paint[1] else "b"
+        if head == "a":                       # paint stops short of a stall's open end: a stall is 5.4 m deep at least
+            b = max(b, a + DEPTH)
+        else:
+            a = min(a, b - DEPTH)
+        for k, (p0, p1) in enumerate(zip(pos, pos[1:])):
+            if not PITCH[0] <= p1 - p0 <= PITCH[1]:
+                continue
+            s = dict(row=f"{lot['name']}{gi:02d}", k=k, lot=lot["name"])
+            if ns:
+                s.update(e_min=a, e_max=b, n_min=p0, n_max=p1, head="w" if head == "a" else "e",
+                         nose=(-1.0, 0.0) if head == "a" else (1.0, 0.0))
+            else:
+                s.update(e_min=p0, e_max=p1, n_min=a, n_max=b, head="s" if head == "a" else "n",
+                         nose=(0.0, -1.0) if head == "a" else (0.0, 1.0))
+            stalls.append(s)
+    # what is in each stall on the photo: hatching (thin stripes), a car (a body that survives a 0.4 m erosion),
+    # the blue of an accessible stall
+    from scipy import ndimage as ndi
+    bodies = _car_bodies(rgb, g)
+    for s in stalls:
+        x0, x1 = int((s["e_min"] + 0.45 - cp.E0) / cp.sx) - c0, int((s["e_max"] - 0.45 - cp.E0) / cp.sx) - c0
+        y0, y1 = int((cp.N1 - s["n_max"] + 0.45) / cp.sy) - r0, int((cp.N1 - s["n_min"] - 0.45) / cp.sy) - r0
+        win = (slice(max(0, y0), max(1, y1)), slice(max(0, x0), max(1, x1)))
+        body = bodies[win]
+        blue = (rgb[win][..., 2] > rgb[win][..., 0] + 18) & (rgb[win][..., 2] > 110)
+        s["paint_fraction"] = float((th[win] > 20).mean()) if th[win].size else 0.0
+        s["photo_car"] = bool(body.size and body.mean() > 0.12)
+        s["accessible"] = bool(blue.size and blue.mean() > 0.03)
+        s["hatched"] = not s["photo_car"] and s["paint_fraction"] > 0.10
+    return stalls
+
+
+# ----------------------------------------------------------------------------------------------------------------
 # data: furniture at known places, lamp posts with coordinates
 # ----------------------------------------------------------------------------------------------------------------
 def placed_furniture(ue: Path, root: Path):
@@ -1112,45 +1330,36 @@ def build(truth_dir: Path, ue: Path, out_dir: Path, kit: Path | None = None, fil
         place("sign_post", -64.55, n, 0.0, "worlds_src/street_view/satellite_view_2026-12-09.yaml sat-02 (a short post at the "
               "head of every accessible stall, on the apron's edge): stall found from its symbol in the 2023 15 cm photo",
               True, extra=dict(stall_n=round(n, 2)))
-    for e, n, npx in measure_islands(ph):
-        place("light_pole", e, n, 0.0, "worlds_src/street_view/satellite_view_2026-12-09.yaml sat-03 (a pole base in the middle "
-              "of each square concrete island): island and base read from the 2023 15 cm photo (+/- 0.3 m)", True)
+    # The square pale islands with a dark dot in the middle (measure_islands) are storm-drain pads with a round grate
+    # (parking video P 0:05, Sep 2023), not light-pole bases: the car-park light poles are in the landmarks layer
+    # (tools/unity_look/landmark_parts/car_parks.py), each where the photo shows its head and the head's shadow.
     trunks = [(c["x"], c["y"], c["radius"]) for c in truth["clutter"] if c.get("kind") == "tree"]
 
-    # cars: eligible stalls first
-    eligible = []
-    for i, s in enumerate(stalls):
-        s["id"] = f"{s['row']}_{s['k']:02d}"
-        s["status"] = "hatched" if s["hatched"] else "open"
-        if s["hatched"]:
-            continue
+    def usable(s):
+        """None when a car may stand in stall s, else why not (the stall's status)."""
         ce, cn = (s["e_min"] + s["e_max"]) / 2, (s["n_min"] + s["n_max"]) / 2
         # the lines stand on the kerb / the walk's edge, so test the inside of the stall (0.4 m in from the lines and ends)
         corners = [(s["e_min"] + 0.4, s["n_min"] + 0.4), (s["e_min"] + 0.4, s["n_max"] - 0.4),
                    (s["e_max"] - 0.4, s["n_min"] + 0.4), (s["e_max"] - 0.4, s["n_max"] - 0.4), (ce, cn)]
         hs = [ground.height(x, y) for x, y in corners]
         if any(h is None for h in hs) or max(hs) - min(hs) > 0.01 or abs(hs[-1]) > 0.01:
-            s["status"] = "not car surface in the truth layer"
-            continue
+            return "not car surface in the truth layer"
         if in_solid(ce, cn, regions) or any(in_solid(x, y, regions) for x, y in corners):
-            s["status"] = "inside a building outline"
-            continue
+            return "inside a building outline"
         if any(math.hypot(ce - tx, cn - ty) < tr + 2.0 for tx, ty, tr in trunks):
-            s["status"] = "a tree trunk stands in it"
-            continue
-        eligible.append(s)
-    nfill = int(round(fill * len(eligible)))
-    chosen = set(rng.permutation(len(eligible))[:nfill].tolist())
+            return "a tree trunk stands in it"
+        c = POLE_CLEAR
+        if any(s["e_min"] - c < px < s["e_max"] + c and s["n_min"] - c < py < s["n_max"] + c for px, py in LOT_POLES):
+            return "skipped: a car-park light pole stands at its head (landmarks layer)"
+        return None
+
     colours = list(CAR_WEIGHTS)
     cw = np.array([CAR_WEIGHTS[c] for c in colours], float)
     cw /= cw.sum()
-    for idx, s in enumerate(eligible):
-        t = rng.choice(len(CAR_TYPES), p=CAR_TYPE_P)
-        colour = colours[rng.choice(len(colours), p=cw)]
-        gap_u, lat_u, yaw_u = rng.uniform(), rng.uniform(-1, 1), rng.uniform(-1, 1)      # drawn for every stall: a fixed seed
-        if idx not in chosen:
-            s["status"] = "empty"
-            continue
+
+    def park(s, r, where):
+        """Put a car into stall s, nose to its head end; r = (type, colour, gap_u, lat_u, yaw_u) drawn for the stall."""
+        t, colour, gap_u, lat_u, yaw_u = r
         depth = (s["e_max"] - s["e_min"]) if s["nose"][0] != 0 else (s["n_max"] - s["n_min"])
         width = (s["n_max"] - s["n_min"]) if s["nose"][0] != 0 else (s["e_max"] - s["e_min"])
         # the chosen type, or the next shorter one when it would overhang the stall's two ends
@@ -1164,25 +1373,90 @@ def build(truth_dir: Path, ue: Path, out_dir: Path, kit: Path | None = None, fil
                 break
         if kind is None:
             s["status"] = "too short for a car"
-            continue
+            return
         bmin, bmax = model_bounds(mod)
         L, W = float(bmax[0] - bmin[0]), float(bmax[1] - bmin[1])
         nose = np.array(s["nose"], float)
         room = depth - L - 0.05                                   # what is left of the stall after the car and a 5 cm margin
         gap = min(room, 0.35 + gap_u * 0.30)
-        head = {"w": (s["e_min"], (s["n_min"] + s["n_max"]) / 2), "e": (s["e_max"], (s["n_min"] + s["n_max"]) / 2),
-                "s": ((s["e_min"] + s["e_max"]) / 2, s["n_min"])}[s["head"]]
+        mid_e, mid_n = (s["e_min"] + s["e_max"]) / 2, (s["n_min"] + s["n_max"]) / 2
+        head = {"w": (s["e_min"], mid_n), "e": (s["e_max"], mid_n), "s": (mid_e, s["n_min"]),
+                "n": (mid_e, s["n_max"])}[s["head"]]
         slack = max(0.0, (width - 0.12 - W) / 2 - 0.05)
         side = np.array([-nose[1], nose[0]])
         ctr = np.array(head) - nose * (gap + L / 2) + side * lat_u * min(slack, 0.16)
         yaw = math.atan2(nose[1], nose[0]) + math.radians(1.2) * yaw_u
-        inst = place(kind, float(ctr[0]), float(ctr[1]), yaw, "stall " + s["id"] + " of the car park east of the main walk "
-                     "(2023 15 cm photo); car chosen with a fixed seed", False, colour=colour, flat_tol=0.01,
-                     name=f"props_car_{s['id'].lower()}", extra=dict(stall=s["id"], car_type=kind, depth_gap_m=round(gap, 2)))
+        inst = place(kind, float(ctr[0]), float(ctr[1]), yaw, "stall " + s["id"] + " of " + where, False, colour=colour,
+                     flat_tol=0.01, name=f"props_car_{s['id'].lower()}", extra=dict(stall=s["id"], car_type=kind,
+                                                                                    depth_gap_m=round(gap, 2)))
         if inst:
             s["status"], s["car"] = "filled", inst["name"]
         else:                                                      # the reason is the last entry of `skipped`
             s["status"] = "not car surface in the truth layer" if "ground" in skipped[-1]["reason"] else "skipped: " + skipped[-1]["reason"]
+
+    def draw(rr):
+        return (rr.choice(len(CAR_TYPES), p=CAR_TYPE_P), colours[rr.choice(len(colours), p=cw)], rr.uniform(),
+                rr.uniform(-1, 1), rr.uniform(-1, 1))
+
+    # cars: eligible stalls first
+    eligible = []
+    for i, s in enumerate(stalls):
+        s["id"] = f"{s['row']}_{s['k']:02d}"
+        s["status"] = "hatched" if s["hatched"] else "open"
+        if s["hatched"]:
+            continue
+        why = usable(s)
+        if why:
+            s["status"] = why
+            continue
+        eligible.append(s)
+    nfill = int(round(fill * len(eligible)))
+    chosen = set(rng.permutation(len(eligible))[:nfill].tolist())
+    for idx, s in enumerate(eligible):
+        r = draw(rng)                                             # drawn for every stall: a fixed seed
+        if idx not in chosen:
+            s["status"] = "empty"
+            continue
+        park(s, r, "the car park east of the main walk (2023 15 cm photo); car chosen with a fixed seed")
+
+    # 4. every other car park, from the whole-campus photo (LOTS): the photo's own cars, then a weekday's share
+    lot_rng = np.random.RandomState(LOT_SEED)
+    lot_info = []
+    try:
+        cp = CampusPhoto(ROOT)
+    except FileNotFoundError:
+        cp = None
+    measured = []
+    for lot in LOTS if cp else []:                     # a row read twice (two boxes, or two groups of one row's lines)
+        got = []                                      # keeps its first reading: stalls never overlap
+        for s in measure_lot(cp, lot, ground):
+            if all(_overlap(s, q) < 0.5 for q in stalls + [q for _, g in measured for q in g] + got):
+                got.append(s)
+        measured.append((lot, got))
+    for lot, got in measured:
+        el = []
+        for s in got:
+            s["id"] = f"{s['row']}_{s['k']:02d}"
+            if s["hatched"]:
+                s["status"] = "hatched"
+                continue
+            s["status"] = "open" if s["accessible"] and not s["photo_car"] else (usable(s) or "")
+            if not s["status"]:
+                el.append(s)
+        seen = [i for i, s in enumerate(el) if s["photo_car"]]
+        want = len(seen) if lot["fill"] == "photo" else max(len(seen), int(round(lot["fill"] * len(el))))
+        rest = [i for i in lot_rng.permutation(len(el)).tolist() if i not in set(seen)]
+        chosen = set(seen + rest[:want - len(seen)])
+        for i, s in enumerate(el):
+            r = draw(lot_rng)
+            if i not in chosen:
+                s["status"] = "empty"
+                continue
+            why = "a car there on the photo" if s["photo_car"] else "a weekday guess"
+            park(s, r, f"the {lot['what']} (2023 15 cm photo: {why})")
+        stalls += got
+        lot_info.append(dict(name=lot["name"], what=lot["what"], fill=str(lot["fill"]), stalls=len(got), usable=len(el),
+                             on_photo=len(seen), filled=sum(1 for s in got if s.get("status") == "filled")))
     # -------------------------------------------------------------------------------------------------------------
     models_used = {}
     for inst in instances:
@@ -1221,12 +1495,22 @@ def build(truth_dir: Path, ue: Path, out_dir: Path, kit: Path | None = None, fil
         "kinds": list(kinds.values()),
         "stalls": [dict(id=s["id"], row=s["row"], status=s["status"], car=s.get("car", ""), e_min=round(s["e_min"], 3),
                         e_max=round(s["e_max"], 3), n_min=round(s["n_min"], 3), n_max=round(s["n_max"], 3),
-                        nose_e=s["nose"][0], nose_n=s["nose"][1], paint_fraction=round(s["paint_fraction"], 3)) for s in stalls],
+                        nose_e=s["nose"][0], nose_n=s["nose"][1], paint_fraction=round(s["paint_fraction"], 3),
+                        lot=s.get("lot", "W"), on_photo=bool(s.get("photo_car", False))) for s in stalls],
         "stall_rows": [dict(name=r["name"], axis=r["axis"], lines=r["count_lines"], pitch_m=round(r["pitch_m"], 3),
                             fit_residual_m=round(r["fit_resid_m"], 3)) for r in rows],
         "stall_source": ph.source + ": painted stall lines read as brightness peaks across each row of lines, a straight "
                         "pitch fitted through them (+/- 0.15 m); the ends from where the paint stops; hatched intervals "
                         "and accessible stalls get no car; two groups of stalls east of x = -31 are outside the 15 cm photo",
+        "lots": lot_info,
+        "lots_source": (cp.source if cp else "the whole-campus photo is not in this checkout") + ": every other car park "
+                       "(LOTS): stall lines are straight paint runs 3.6 to 12.5 m long (a run over 8 m is two stalls head "
+                       "to "
+                       "head), grouped into rows by their ends, 2.45 to 2.95 m apart, a gap of two to four stalls filled "
+                       "(worn paint); a car on the photo is a body that survives a 0.4 m erosion of what stands out of the "
+                       "asphalt; stalls with blue paint (accessible) and hatched ones get no car. The photo was taken on a "
+                       "day the teaching lots were nearly empty: there a weekday share (LOTS fill, a guess) is filled, the "
+                       "photo's own cars first; the residence lots keep exactly the photo's cars",
         "skipped": skipped,
         "materials": [dict(name=n, source="procedural, tools/unity_look/props.py") for n in sorted(
             {m for mod in models_used.values() for m in mod})],
@@ -1235,7 +1519,7 @@ def build(truth_dir: Path, ue: Path, out_dir: Path, kit: Path | None = None, fil
     (out_dir / "campus_props_manifest.json").write_text(json.dumps(man, indent=1))
     info = dict(instances=len(instances), skipped=skipped, glb_bytes=glb_path.stat().st_size,
                 kinds={k: v["count"] for k, v in kinds.items()}, stalls=len(stalls), eligible=len(eligible),
-                rows=rows, symbols=len(symbols))
+                rows=rows, symbols=len(symbols), lots=lot_info)
     if kit:
         build_kit(kit)
     return info

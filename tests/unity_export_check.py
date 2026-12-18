@@ -27,10 +27,12 @@ Exits 1 and prints every failed check unless:
     is 0.15 m up where the grid says raised, and on cells the grid calls car surface it is absent except where
     the generator's own collision mesh has a ramp foot there (a known gap in levels.npz, listed); the collision
     and picture meshes equal the generator's own meshes on every sampled cell;
-  * the route in the manifest is the generator's, 356.2 m within 0.1 m;
+  * the route in the manifest is the generator's, 329.8 m within 0.1 m;
   * every manifest node is a mesh node of the GLB and the reverse;
   * the manifest and cart.json hold only objects and flat arrays (Unity's JsonUtility), and cart.json repeats
-    params/cart.yaml.
+    params/cart.yaml;
+  * no file of the private interiors layer is in git (D-026, D-027): no tracked or addable file is named
+    campus_interiors*, and none mentions a floor plan sheet number (60NN-NN). `--private-only` runs just this.
 Needs: numpy, pyyaml, pillow, pygltflib (pip install pygltflib). Simulation only.
 """
 from __future__ import annotations
@@ -56,8 +58,41 @@ CATEGORIES = {"ground", "route", "curb", "turf", "trunk", "crown", "building_wal
               "building_detail", "structure", "furniture", "collision"}
 SURFACES = {"walk", "lawn", "road", "curb", "building", "structure", "furniture", "tree", "none"}
 WALL_T, ROOF_T, CURB = 0.30, 0.30, 0.15          # what the task asks for; the curb is also read from truth.json
-ROUTE_M = 356.2                                   # tools/gen_campus.py, SULB to Calumet Hall (route.json says the same)
+ROUTE_M = 329.8                                   # tools/gen_campus.py, SULB to Calumet Hall (route.json says the same)
 MAX_MB = 40.0
+
+
+PRIVATE_NAME = re.compile(r"campus_interiors", re.I)
+SHEET_NUMBER = re.compile(rb"(?<![0-9])60[0-9]{2}-[0-9]{2}(?![0-9])")       # Purdue facilities sheet numbers, 60NN-NN
+
+
+def private_interiors_problems(root: Path = ROOT) -> list:
+    """Files git tracks or would add (not ignored) that are, or carry, the private interiors layer (D-026, D-027)."""
+    r = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"], capture_output=True)
+    if r.returncode != 0:
+        return [f"git ls-files failed: {r.stderr.decode(errors='replace').strip()}"]
+    problems = []
+    for name in sorted({n for n in r.stdout.decode(errors="replace").split("\0") if n}):
+        if PRIVATE_NAME.search(Path(name).name):
+            problems.append(f"{name}: an interiors layer file (private repository only)")
+            continue
+        if SHEET_NUMBER.search(name.encode()):
+            problems.append(f"{name}: a floor plan sheet number in its path")
+            continue
+        path = root / name
+        try:
+            if not path.is_file() or path.stat().st_size > 20_000_000:
+                continue
+            data = path.read_bytes()
+        except OSError:
+            continue
+        if b"\0" in data[:8192]:
+            continue                                     # binary: GLBs, pictures
+        m = SHEET_NUMBER.search(data)
+        if m:
+            line = data[:m.start()].count(b"\n") + 1
+            problems.append(f"{name}:{line}: mentions a floor plan sheet number")
+    return problems
 
 
 def gen_args(work: Path) -> list:
@@ -958,6 +993,10 @@ def check(dirp: Path, work: Path) -> dict:
             {"envelope": cart["envelope"], "track_width": cart["drivetrain"]["track_width"], "wheel_radius": cart["wheel"]["radius"], "max_speed": cart["drivetrain"]["max_speed"]},
             "equal to the YAML", "params/cart.yaml")
 
+    private = private_interiors_problems()
+    rep.add("no private interiors file or floor plan sheet number in git (D-026, D-027)", not private, len(private), 0,
+            "git ls-files --cached --others --exclude-standard", private[:20])
+
     return {"passed": not rep.failed, "simulation_only": True, "checked": {"dir": str(dirp), "reference": "tools/gen_campus.py outputs",
             "manifest_generated": man.get("generated"), "source_commit": man.get("source_commit")},
             "failed": [r["check"] for r in rep.failed], "summary": summary, "checks": rep.rows}
@@ -968,7 +1007,14 @@ def main() -> None:
     ap.add_argument("--dir", default=str(DEFAULT_DIR), help="folder with campus.glb, campus_manifest.json, cart.json")
     ap.add_argument("--from", dest="work", default=None, help="folder of a finished tools/gen_campus.py run; default: run it now")
     ap.add_argument("--json", default=None, help="write the result here")
+    ap.add_argument("--private-only", action="store_true", help="only check that no private interiors data is in git (seconds)")
     a = ap.parse_args()
+    if a.private_only:
+        private = private_interiors_problems()
+        print(json.dumps({"passed": not private, "private_interiors_problems": private}, indent=1))
+        if private:
+            raise SystemExit(1)
+        return
     tmp = None
     if a.work:
         work = Path(a.work)

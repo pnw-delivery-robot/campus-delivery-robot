@@ -96,7 +96,8 @@ Report: `docs/reports/2026-12-08-campus-looks/`.
 
 ## Still estimated (replace with the route survey, RG-R1)
 
-- Calumet Hall footprint (±5 m), its door, and the courtyard walk.
+- Calumet Hall's entrance plaza and the walk to it from the sidewalk (the footprint is its 2025 slab, ±0.5 m; the
+  door is the corner tower's, D-025).
 - Floors of Lawshe, Potter, SULB (from floor area), Gyte and the annex (default 2), all unlisted buildings (default 3).
 - Facades: plain colours with generic window bands (not the real window layout). No entrances, railings or steps.
 - Curbs: the same 0.15 m everywhere; real ramp positions, widths and slopes; whether the concrete walk inside the

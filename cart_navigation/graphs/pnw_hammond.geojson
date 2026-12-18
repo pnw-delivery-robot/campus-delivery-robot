@@ -3899,7 +3899,7 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -105.0,
+     -76.9,
      -260.4
     ]
    }
@@ -3916,8 +3916,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -105.0,
-     -288.0
+     -76.9,
+     -289.8
     ]
    }
   },
@@ -3930,9 +3930,9 @@
     "metadata": {
      "osm_way": 10000217,
      "kind": "footway",
-     "length_m": 27.6,
+     "length_m": 29.4,
      "surface": null,
-     "name": "Calumet Hall courtyard walk"
+     "name": "Calumet Hall entrance walk"
     }
    },
    "geometry": {
@@ -3940,16 +3940,16 @@
     "coordinates": [
      [
       [
-       -105.0,
+       -76.9,
        -260.4
       ],
       [
-       -105.0,
-       -270.0
+       -76.9,
+       -268.0
       ],
       [
-       -105.0,
-       -288.0
+       -76.9,
+       -289.8
       ]
      ]
     ]
@@ -3964,9 +3964,9 @@
     "metadata": {
      "osm_way": 10000217,
      "kind": "footway",
-     "length_m": 27.6,
+     "length_m": 29.4,
      "surface": null,
-     "name": "Calumet Hall courtyard walk"
+     "name": "Calumet Hall entrance walk"
     }
    },
    "geometry": {
@@ -3974,15 +3974,15 @@
     "coordinates": [
      [
       [
-       -105.0,
-       -288.0
+       -76.9,
+       -289.8
       ],
       [
-       -105.0,
-       -270.0
+       -76.9,
+       -268.0
       ],
       [
-       -105.0,
+       -76.9,
        -260.4
       ]
      ]
@@ -4118,7 +4118,7 @@
     "metadata": {
      "osm_way": 40023538,
      "kind": "pedestrian",
-     "length_m": 75.66,
+     "length_m": 76.23,
      "surface": "paving_stones",
      "name": "Founder's Plaza"
     }
@@ -4137,7 +4137,7 @@
       ],
       [
        -136.2,
-       47.7
+       45.3
       ],
       [
        -109.2,
@@ -4164,7 +4164,7 @@
     "metadata": {
      "osm_way": 40023538,
      "kind": "pedestrian",
-     "length_m": 75.66,
+     "length_m": 76.23,
      "surface": "paving_stones",
      "name": "Founder's Plaza"
     }
@@ -4187,7 +4187,7 @@
       ],
       [
        -136.2,
-       47.7
+       45.3
       ],
       [
        -147.4,
@@ -11760,7 +11760,7 @@
     "metadata": {
      "osm_way": 434963791,
      "kind": "footway",
-     "length_m": 37.0,
+     "length_m": 8.9,
      "surface": null,
      "name": null
     }
@@ -11774,7 +11774,7 @@
        -260.4
       ],
       [
-       -105.0,
+       -76.9,
        -260.4
       ]
      ]
@@ -11790,7 +11790,7 @@
     "metadata": {
      "osm_way": 434963791,
      "kind": "footway",
-     "length_m": 37.0,
+     "length_m": 8.9,
      "surface": null,
      "name": null
     }
@@ -11800,7 +11800,7 @@
     "coordinates": [
      [
       [
-       -105.0,
+       -76.9,
        -260.4
       ],
       [
@@ -11820,7 +11820,7 @@
     "metadata": {
      "osm_way": 434963791,
      "kind": "footway",
-     "length_m": 99.6,
+     "length_m": 127.7,
      "surface": null,
      "name": null
     }
@@ -11830,7 +11830,7 @@
     "coordinates": [
      [
       [
-       -105.0,
+       -76.9,
        -260.4
       ],
       [
@@ -11854,7 +11854,7 @@
     "metadata": {
      "osm_way": 434963791,
      "kind": "footway",
-     "length_m": 99.6,
+     "length_m": 127.7,
      "surface": null,
      "name": null
     }
@@ -11872,7 +11872,7 @@
        -260.4
       ],
       [
-       -105.0,
+       -76.9,
        -260.4
       ]
      ]

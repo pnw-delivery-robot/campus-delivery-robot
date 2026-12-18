@@ -1,5 +1,65 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-17 (the campus one to one: landmarks layer, life, ground, car parks, doors; D-025 to D-027) · Claude, the campus session with Opus agents · feat/campus-one-to-one
+Did: Jih: "model everything in Unity ... it has to look one to one", then "keep fixing, make the campus realistic and
+add stuff to the simulator", then "push the hollow inside to live open source but make the interiors using the floor
+plans ... private repo" and "put furniture inside the buildings".
+- A fourth look layer, `landmarks` (`tools/unity_look/landmarks.py`, `landmark_kit.py`, one file per part in
+  `landmark_parts/`): 15 buildings modelled by hand (Anderson, Calumet, COB, Fitness, Garage, Griffin, Gyte, Lawshe,
+  Nelson, Peregrine, Porter, Potter, Powers, University Services with the heating plant, the Student Union), the bell
+  tower, lamps, signs, furniture, campus items, 317 houses round the campus, the car parks (31 lot poles, 7 signs,
+  kiosk) and 173rd Street (4 mast-arm signals, cabinet, 6 utility poles with wires). Every size has a source and a
+  confidence in the manifest. Collision follows the truth outline (check). 102 entrance doors are real leaves that
+  open (`DoorController`), with a gap in the collision wall up to 2.45 m. Check `tests/unity_look_landmarks_check.py`
+  (12 checks, budget 15 MB); skill `.claude/skills/campus-landmarks/`.
+- Life (`tools/unity_life.py` -> `campus_life.json`, `Runtime/Life/`): people, riders, traffic on three streets,
+  parked cars, daylight and lamps by the clock, flags and the bell.
+- Ground: the residence plaza ring, kerbs straightened (Woodmar, 173rd, 169th drive), Nelson's south lawn and
+  diagonal walk, 171st walk and parkway, Founder's Plaza, lot end islands and planting beds, stall lines in every lot
+  (yellow or white), 173rd lane paint and centre line, the concrete streets light. Two storage sheds north of the
+  heating plant from the lidar; Calumet Hall's east terrace (estimated, survey RG-R1). Props: 876 parked cars in 11
+  lots (the residence lots as the 2023 photo shows them, the teaching lots filled to 60%, a guess).
+- Found: the research copy of the 2023 15 cm photo used by the agents sat 0.5 m west and 0.85 m north of the repo's
+  own copies (correlation at 449 places, r 0.98 to 1.00); everything read off it was moved (+0.5, -0.85) m; lamps
+  came from 1.22 to 0.69 m of their lidar returns, lot poles from 1.86 to 0.92 m.
+- Interiors: D-027; the Unity loader for an optional private layer is in the entry below; the interiors are made in
+  the private repository.
+Evidence (scratch build of this tree, 17 Dec): `build_all.py` every layer check passes (props, buildings 14/14,
+landmarks 12/12, ground 30/30); `campus_walk_lines_check`, `campus_ground_look_check`, `campus_buildings_check`,
+`campus_looks_check` and `unity_export_check` pass; route SULB -> Calumet Hall 329.8 m, 15 waypoints. Landmarks
+13.5 MB. Unity 6000.3.30f1 (scratch project): `BuildAll` exit 0 (102 landmark door controllers, 152 leaves),
+`Report` no errors, EditMode 107: 103 passed, 0 failed, 4 skipped; a walker script got through 99 of 102 doors;
+`Screenshot` pictures looked at (`docs/reports/2026-12-16-campus-one-to-one/unity_*.jpg`). Report:
+`docs/reports/2026-12-16-campus-one-to-one/`. Simulation only: no glare, rain or snow.
+Limits: only 29 of the buildings layer's 75 surveyed doors have a landmark door within 3 m: the two disagree; the
+COB and Anderson outlines may be about 1 m too wide (not measured: no LAZ reader here); Griffin's east porch is
+outside the ground data; yellow kerb faces, arrows and accessible bays not drawn; the cart meeting the new ground
+not driven in Unity.
+## 2026-12-17 (an optional, private interiors layer in the Unity package; D-026, D-027) · Claude, a session started by the campus session · feat/campus-one-to-one
+Did: Unity loads a fifth look layer, `interiors` (`campus_interiors.glb` + manifest, root `CampusInteriors`), last,
+when a team member has copied it into `Campus/`; the interiors themselves are made from Purdue's floor plans in the
+private repository and never come here. Without the files nothing changes (one info line; `CampusBatch.Report`
+says `"interiors": {"status": "not present"}`). With them: the buildings and landmarks layers' materials named in
+`see_through_materials` become see-through glass (URP Lit transparent, light tint, no shadow; colliders and door
+controllers untouched), `light_fixture` nodes glow, the layer's `doors` get `DoorController`s (the walk-around
+camera opens them), and the interiors stay out of both NavMeshes. New node key `storey`. Landmark `doors`, when the
+landmarks writer lists any, now get controllers too. Guards: `.gitignore` (`campus_interiors*`, the glass
+materials) and `tests/unity_export_check.py` (fails on a tracked or addable `campus_interiors*` file or a plan
+sheet number; `--private-only`). Docs: `docs/unity/layers.md`, "Interiors (optional, private)". Tests on a
+synthetic room built in code (`Tests/EditMode/CampusInteriorsTests.cs`); `tests/unity_interiors_fixture.py`
+writes a made-up room (no plan data) into a scratch `Campus/` only. The hollow-building ray test steps over the
+interiors' colliders.
+Evidence (scratch Unity 6000.3.30f1 project, the coordinator's layer build): without interiors `BuildAll` exit 0,
+`Report` no errors or warnings, EditMode 107: 103 passed, 4 skipped (the three interiors cases of the layer tests
+and the old door-side one); NavMesh areas the same as with interiors. With the synthetic room: `BuildAll` exit 0
+(142 glass slots see-through, 1 light, 1 interior door controller), `Report` no errors, EditMode 107: 106 passed,
+1 skipped. PlayMode `Campus_PlaysWithPeopleCarsBellAndFlags` passed both ways. `unity_bridge` 63 passed (Python
+3.10.12). `tests/unity_export_check.py`: the new private-data check passes; one curb-position check failed on the
+layer build used (ground work of another session, not touched here). Pictures of the synthetic room and of windows
+looked at in scratch only.
+Limits: in the current campus every building's doors are the landmarks layer's shut panes (75 buildings-layer
+doors left out, no entrance controller), so a walker reaches an interior only by flying (F) until the landmarks
+writer lists its doors. The lights do not switch with the clock. Real interiors were not tried here. Simulation only.
 ## 2026-12-10 late (the Gazebo simulator removed from `main`, D-024) · Claude, a session started by the campus-look session · claude/remove-gazebo-b1aca6
 Did: Jih: "clean the codebase, since we don't use gazebo anymore". Removed what only Gazebo used; all of it stays
 at the tag `gazebo-final` and the branch `gazebo-archived` (`0449e7f`). D-024 records it (it partly reverses

@@ -18,11 +18,17 @@ Where things are comes from the measured data, never from how they look:
   * which raised ground is pavement and which is lawn: the generator's surface maps (`*_surface.png`, written
     by tools/campus_paint.py from the 2023 photo and OpenStreetMap; 7.5 cm along the route, 25 cm elsewhere);
   * concrete pads at road level: worlds_src/pnw_hammond_extra.yaml site patches of that material;
+  * walks of brick pavers: worlds_src/pnw_hammond_extra.yaml `ground.pavers` (a walk's name; the kind was seen,
+    the bond is a guess), drawn in the plazas' node with their own material, and brick rings laid into a plaza
+    (`markings` of kind paver_ring);
+  * which streets are jointed concrete: CONCRETE_STREETS below (tools/campus_lidar.py's list and Ontario Avenue),
+    drawn in the roads' node with their own material; every other car surface is asphalt;
   * lawn at road level: worlds_src/pnw_hammond_extra.yaml `ground.lawn_at_road_level`;
   * car parks: OpenStreetMap's parking areas (worlds_src/pnw_hammond_osm.json);
   * painted lines: the yellow walking lane (`markings` in pnw_hammond_extra.yaml), a crosswalk wherever an
-    OpenStreetMap crossing runs over a car surface (route graph, kind "crossing"), and parking-stall lines where
-    the 2023 15 cm photo (worlds_src/indiana, CC0) shows them along the route: their places only, drawn new;
+    OpenStreetMap crossing runs over a car surface (route graph, kind "crossing"), parking-stall lines in every
+    car park and 173rd Street's lane lines, centre line and stop bars where the 2023 15 cm photos (worlds_src/
+    indiana, CC0) show them: their places only, drawn new;
   * trees: the generator's trunks (lidar positions and heights, trunk thickness estimated) and crown radii
     (worlds_src/pnw_hammond_trees.json).
 Every look is new and procedural (tools/unity_look/ground_textures.py). Nothing here gets a collider: ground,
@@ -539,11 +545,11 @@ def triangulate_cells(geom, size, fine=None, fine_size=None):
 
 def walk_pieces(walk, segs):
     """The walk area split among the walkway lines' straight runs, so each run's panels and joints line up with
-    it: [(piece, frame origin, angle, kind)]. What no run claims comes back as the remainder."""
+    it: [(piece, frame origin, angle, kind, walk's name)]. What no run claims comes back as the remainder."""
     order = sorted(range(len(segs)), key=lambda i: (-segs[i][2], -math.dist(segs[i][0], segs[i][1])))
     strips = []
     for i in order:
-        a, b, w, kind, _ = segs[i]
+        a, b, w, kind, name = segs[i]
         L = math.dist(a, b)
         ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
         nx, ny = -uy, ux
@@ -552,11 +558,11 @@ def walk_pieces(walk, segs):
         p1 = (b[0] + ux * ext, b[1] + uy * ext)
         strips.append((Polygon([(p0[0] - nx * hw, p0[1] - ny * hw), (p1[0] - nx * hw, p1[1] - ny * hw),
                                 (p1[0] + nx * hw, p1[1] + ny * hw), (p0[0] + nx * hw, p0[1] + ny * hw)]),
-                       a, math.atan2(uy, ux), kind))
+                       a, math.atan2(uy, ux), kind, name))
     shapely.prepare(walk)
     tree = shapely.STRtree([s[0] for s in strips])
     out = []
-    for k, (poly, a, ang, kind) in enumerate(strips):
+    for k, (poly, a, ang, kind, name) in enumerate(strips):
         piece = shapely.intersection(walk, poly)
         if piece.is_empty or piece.area < 0.01:
             continue
@@ -565,9 +571,28 @@ def walk_pieces(walk, segs):
             piece = shapely.difference(piece, shapely.union_all([strips[j][0] for j in before]))
         piece = clean(piece, 0.005)
         if not piece.is_empty:
-            out.append((piece, a, ang, kind))
+            out.append((piece, a, ang, kind, name))
     rest = clean(shapely.difference(walk, shapely.union_all([s[0] for s in strips])), 0.005)
     return out, rest
+
+
+def paver_rings(inp: Inputs, walk):
+    """The `paver_ring` markings of pnw_hammond_extra.yaml as areas on the walk: a band `band_m` wide inside a
+    circle of `radius_m` and a square standing on a corner (`diamond_m` from its middle to a corner) at its
+    centre. Looks only (the plaza's level and surface stay); the joints to the plaza's corners are not drawn."""
+    out = []
+    for mk in inp.extra.get("markings", []):
+        if mk.get("kind") != "paver_ring":
+            continue
+        (cx, cy), r = mk["centre"], mk["radius_m"]
+        c = shapely.Point(cx, cy)
+        out.append(shapely.difference(c.buffer(r, 64), c.buffer(r - mk["band_m"], 64)))
+        dm = mk.get("diamond_m")
+        if dm:
+            out.append(Polygon([(cx + dm, cy), (cx, cy + dm), (cx - dm, cy), (cx, cy - dm)]))
+    if not out:
+        return Polygon()
+    return clean(shapely.intersection(shapely.union_all(out), walk), 0.005)
 
 
 def ladder(frame_a, ang, length, width, line_w, rung_w, rung_step, edge=True):
@@ -604,27 +629,66 @@ def _runs(v):
     return list(zip(idx[::2], idx[1::2] - 1))
 
 
-def stall_lines(inp: Inputs, reg):
-    """Painted parking-stall lines where the 2023 15 cm photo shows them (route area only: x -150 to -30,
-    y -335 to 35). Positions only are read from the photo; what is drawn is a clean 0.10 m line.
-
-    How: bright thin features on the car parks' asphalt (OpenStreetMap parking areas, 0.3 m in from their curbs)
-    are averaged along the two axes of the car parks (they are laid out on the street grid); runs of 3 to 12 m
-    become candidate lines; candidates with the same middle form a stall row whose two ends are the row's
-    median; along each row the lines are the peaks of the mean brightness across the row, kept only where a
-    neighbour lies 2.2 to 3.4 m away (a stall's width). Returns (white polygons, yellow polygons, count)."""
-    from PIL import ImageDraw
-    meta = json.loads((SRC / "indiana" / "meta.json").read_text())
+def _photo(meta: dict, key: str, box=None):
+    """An IndianaMap 2023 photo of worlds_src/indiana (meta.json `key`), or the part of it over box (x0, y0, x1, y1):
+    (RGB as float, x0, y1, metres per pixel east, north)."""
+    Image.MAX_IMAGE_PIXELS = None
     kx, ky = math.cos(math.radians(meta["lat0"])) * 111320, 110574
-    e = meta["route_img"]["ext"]
+    r = meta[key]
+    e = r["ext"]
     x0, x1 = (e["xmin"] - meta["lon0"]) * kx, (e["xmax"] - meta["lon0"]) * kx
     y0, y1 = (e["ymin"] - meta["lat0"]) * ky, (e["ymax"] - meta["lat0"]) * ky
-    ph = np.asarray(Image.open(SRC / "indiana" / meta["route_img"]["file"]).convert("RGB")).astype(float)
-    H, W, _ = ph.shape
-    mx, my = (x1 - x0) / W, (y1 - y0) / H
-    L = ph @ np.array([0.299, 0.587, 0.114])
-    C = L - _box1d(_box1d(L, 9, 0), 9, 1)
+    im = Image.open(SRC / "indiana" / r["file"])
+    mx, my = (x1 - x0) / im.width, (y1 - y0) / im.height
+    if box is not None:
+        c0, c1 = max(0, int((box[0] - x0) / mx)), min(im.width, int((box[2] - x0) / mx) + 1)
+        r0, r1 = max(0, int((y1 - box[3]) / my)), min(im.height, int((y1 - box[1]) / my) + 1)
+        im = im.crop((c0, r0, c1, r1))
+        x0, y1 = x0 + c0 * mx, y1 - r0 * my
+    return np.asarray(im.convert("RGB")).astype(float), x0, y1, mx, my
+
+
+def stall_lines(inp: Inputs, reg):
+    """Painted parking-stall lines where the 2023 15 cm photo shows them: along the route from its own crop
+    (route_ortho_2023_15cm.jpg, x -150 to -30, y -335 to 35), in every other car park from the photo of the whole
+    campus (campus_ortho_2023_15cm.jpg, since 17 Dec). Positions only are read from the photo; what is drawn is a
+    clean 0.10 m line, white or yellow as the photo's paint (outside the route: a car park's lines together,
+    YELLOW_LOT). Returns (white polygons, yellow polygons, count)."""
+    meta = json.loads((SRC / "indiana" / "meta.json").read_text())
     park = shapely.intersection(reg["ASPH"], reg["PARK"]).buffer(-0.3)
+    ph, x0, y1, mx, my = _photo(meta, "route_img")
+    route_box = box(x0, y1 - ph.shape[0] * my, x0 + ph.shape[1] * mx, y1)
+    white, yellow, n = _stall_lines_in(ph, x0, y1, mx, my, shapely.intersection(park, route_box))
+    if "campus_img_15cm" in meta:
+        for g in polys(shapely.difference(park, route_box)):
+            if g.area < 150:
+                continue
+            gx0, gy0, gx1, gy1 = g.bounds
+            ph, x0, y1, mx, my = _photo(meta, "campus_img_15cm", (gx0 - 2, gy0 - 2, gx1 + 2, gy1 + 2))
+            w_, y_, n_ = _stall_lines_in(ph, x0, y1, mx, my, g, colour="lot")
+            white += w_
+            yellow += y_
+            n += n_
+    return white, yellow, n
+
+
+YELLOW_LOT = 0.965
+# The paint's blue over its red and green, against the asphalt beside it, over all of a car park's lines. On the
+# winter 2023 photo the paint is pale: the lots seen with yellow lines (173rd and 169th Street lots, research videos
+# Jul and Sep 2023) read 0.92 to 0.95, the residence lot and the lot west of Lawshe Hall 1.01 to 1.02 (17 Dec).
+
+
+def _stall_lines_in(ph: np.ndarray, x0: float, y1: float, mx: float, my: float, park, colour="line"):
+    """Stall lines on one photo over the car parks `park` (0.3 m in from their curbs).
+
+    How: bright thin features on the asphalt are averaged along the two axes of the car parks (they are laid out
+    on the street grid); runs of 3 to 12 m become candidate lines; candidates with the same middle form a stall
+    row whose two ends are the row's median; along each row the lines are the peaks of the mean brightness across
+    the row, kept only where a neighbour lies 2.2 to 3.4 m away (a stall's width)."""
+    from PIL import ImageDraw
+    H, W, _ = ph.shape
+    L = ph @ np.array([0.299, 0.587, 0.114])
+    C = L - _box1d(_box1d(L, max(3, int(round(1.4 / my))) | 1, 0), max(3, int(round(1.4 / mx))) | 1, 1)
     m = Image.new("L", (W, H), 0)
     d = ImageDraw.Draw(m)
 
@@ -635,6 +699,8 @@ def stall_lines(inp: Inputs, reg):
         for h in g.interiors:
             d.polygon(px(h.coords), fill=0)
     inpark = np.asarray(m) > 0
+    if not inpark.any():
+        return [], [], 0
 
     def detect(Cm, ip, along_px, res_along):
         Cs = _box1d(Cm, along_px, 1)
@@ -714,22 +780,186 @@ def stall_lines(inp: Inputs, reg):
         return [r for k, r in enumerate(rows) if any(2.2 <= abs(r - q) * res_across <= 3.4 for q in rows[:k] + rows[k + 1:])]
 
     white, yellow, n = [], [], 0
+    lines, delta = [], np.zeros(3)
+    off = max(3, int(round(0.6 / min(mx, my))))                 # the asphalt beside a line, either side
     for axis in (1, 0):                                         # 1: lines running east-west; 0: north-south
         Cm, ip, ph_ = (C, inpark, ph) if axis == 1 else (C.T, inpark.T, ph.transpose(1, 0, 2))
         ra, rc = (mx, my) if axis == 1 else (my, mx)
-        for band in bands(detect(Cm, ip, 20 if axis == 1 else 15, ra), ra, rc):
+        for band in bands(detect(Cm, ip, max(3, int(round(3.0 / ra))), ra), ra, rc):
             for r in peaks(Cm, ip, band, rc):
                 xs, xe = band[0], band[1]
                 ri = int(round(r))
                 rgb = ph_[ri, int(xs):int(xe) + 1].mean(0)
+                side = [ph_[k, int(xs):int(xe) + 1].mean(0) for k in (ri - off, ri + off) if 0 <= k < ph_.shape[0]]
+                if side:
+                    delta += rgb - np.mean(side, axis=0)
                 if axis == 1:
                     a_, b_ = (x0 + (xs + 0.5) * mx, y1 - (r + 0.5) * my), (x0 + (xe + 0.5) * mx, y1 - (r + 0.5) * my)
                 else:
                     a_, b_ = (x0 + (r + 0.5) * mx, y1 - (xs + 0.5) * my), (x0 + (r + 0.5) * mx, y1 - (xe + 0.5) * my)
-                poly = LineString([a_, b_]).buffer(0.05, cap_style="flat")
-                (yellow if (rgb[0] + rgb[1]) / 2 - rgb[2] > 22 else white).append(poly)
+                lines.append((LineString([a_, b_]).buffer(0.05, cap_style="flat"), rgb))
                 n += 1
+    if colour == "line":                                        # each line as its own pixels look
+        for poly, rgb in lines:
+            (yellow if (rgb[0] + rgb[1]) / 2 - rgb[2] > 22 else white).append(poly)
+    else:                                                       # the whole car park as its lines look together
+        rg = (delta[0] + delta[1]) / 2
+        (yellow if rg > 0 and delta[2] / rg < YELLOW_LOT else white).extend(poly for poly, _ in lines)
     return white, yellow, n
+
+
+CONCRETE_STREETS = {"Woodmar Avenue": 9.2, "171st Street": 9.3, "172nd Street": 5.5, "170th Street": 6.0,
+                    "Ontario Avenue": 9.3}
+# jointed light concrete streets, curb to curb in m: tools/campus_lidar.py CONCRETE_STREETS and the Ontario Avenue
+# site patch (pnw_hammond_extra.yaml); concrete seen in Street View May 2024. Every other street, every drive and
+# every car park is asphalt. 173rd Street (tertiary) keeps its asphalt where a concrete street meets it.
+
+
+def concrete_streets(inp: Inputs, road):
+    """The concrete streets' part of `road`, cut per stretch of OpenStreetMap line so each piece's panel joints
+    run across its stretch: [(piece, frame origin, angle)]. Looks only: the car surface itself is unchanged."""
+    keep_asphalt = shapely.union_all([LineString(r_["pts"]).buffer(11.5) for r_ in inp.osm["roads"]
+                                      if r_["hw"] == "tertiary"] or [Polygon()])
+    claimed, out = Polygon(), []
+    for r_ in inp.osm["roads"]:
+        w = CONCRETE_STREETS.get(r_["name"])
+        if not w:
+            continue
+        for a, b in zip(r_["pts"][:-1], r_["pts"][1:]):
+            L = math.dist(a, b)
+            if L < 0.5:
+                continue
+            ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+            seg = LineString([(a[0] - ux, a[1] - uy), (b[0] + ux, b[1] + uy)])
+            strip = seg.buffer(w / 2 + 2.0, cap_style="flat")
+            piece = shapely.difference(shapely.intersection(road, strip), shapely.union(claimed, keep_asphalt))
+            piece = clean(piece, 0.01)
+            if piece.is_empty or piece.area < 0.5:
+                continue
+            claimed = shapely.union(claimed, piece)
+            out.append((piece, tuple(a), math.atan2(uy, ux)))
+    return out
+
+
+STREET_YELLOW, CENTRE_M = 0.93, 1.2
+# a street line's blue over its red and green against the asphalt (as YELLOW_LOT): on 173rd Street parts of the
+# centre line read 0.77 to 0.88, the lane lines 1.00 to 1.04, but other parts of the centre line as white (17 Dec).
+# So a row of runs within CENTRE_M of OpenStreetMap's line (the street's middle, within about 1 m on the photo) is
+# the centre line too: yellow between the two directions (US practice; a double yellow seen, research media).
+
+
+def street_lines(inp: Inputs, reg, crosswalks):
+    """Lane lines and stop bars on the asphalt streets (173rd Street, OpenStreetMap's tertiary road), where the
+    2023 photo of the whole campus shows them. Positions only are read from the photo; what is drawn is clean.
+
+    Paint stands out of the asphalt round it (1.5 m mean) by 12 or more; wide bright patches (medians, kerbs,
+    crosswalks) are taken out. A thin run along the street, 1.5 m or longer and at least 1 m inside its kerbs,
+    is a lane line: a 0.10 m line, or two 0.10 m apart where its row of runs is the centre line (STREET_YELLOW,
+    CENTRE_M). Runs of one yellow row closer than 25 m are joined (the solid line, broken on the photo
+    by shadows). A thin run across the street, 2 to 12 m, away from the mapped crosswalks, is a stop bar.
+    Arrows and words are not drawn. Returns (white polygons, yellow polygons, count)."""
+    from scipy import ndimage as ndi
+    meta = json.loads((SRC / "indiana" / "meta.json").read_text())
+    if "campus_img_15cm" not in meta:
+        return [], [], 0
+    corr = shapely.union_all([LineString(r_["pts"]).buffer(11.5) for r_ in inp.osm["roads"] if r_["hw"] == "tertiary"]
+                             or [Polygon()])
+    street = shapely.intersection(shapely.difference(reg["ASPH"], reg["PARK"]), corr)
+    centre_line = shapely.union_all([LineString(r_["pts"]) for r_ in inp.osm["roads"] if r_["hw"] == "tertiary"])
+    inner = street.buffer(-1.0)
+    if inner.is_empty:
+        return [], [], 0
+    bx0, by0, bx1, by1 = street.bounds
+    ph, x0, y1, mx, my = _photo(meta, "campus_img_15cm", (bx0, by0, bx1, by1))
+    L = ph @ np.array([0.299, 0.587, 0.114])
+    C = L - ndi.uniform_filter(L, size=(int(1.5 / my) | 1, int(1.5 / mx) | 1))
+    m = C > 12
+    m &= ~ndi.binary_dilation(ndi.binary_opening(m, np.ones((4, 5))), iterations=2)
+    m = ndi.binary_closing(m, np.ones((1, 5))) | ndi.binary_closing(m, np.ones((5, 1)))
+    lab, _ = ndi.label(m)
+    shapely.prepare(inner)
+    rows, bars = [], []
+    for i, sl in enumerate(ndi.find_objects(lab), 1):
+        pix = lab[sl] == i
+        ys, xs = np.nonzero(pix)
+        lx, ly = (sl[1].stop - sl[1].start) * mx, (sl[0].stop - sl[0].start) * my
+        cx, cy = x0 + (sl[1].start + xs.mean() + 0.5) * mx, y1 - (sl[0].start + ys.mean() + 0.5) * my
+        ea, eb = x0 + sl[1].start * mx, x0 + sl[1].stop * mx
+        na, nb = y1 - sl[0].stop * my, y1 - sl[0].start * my
+        if lx >= 1.5 and ly <= 0.6 and lx >= 5 * ly:
+            if not (shapely.contains_xy(inner, ea, cy) and shapely.contains_xy(inner, eb, cy)):
+                continue
+            win = (slice(max(0, sl[0].start - 4), sl[0].stop + 4), sl[1])
+            d = ph[sl][pix].mean(0) - ph[win][~np.pad(pix, ((sl[0].start - win[0].start, win[0].stop - sl[0].stop),
+                                                            (0, 0)))].mean(0)
+            rows.append([cy, ea, eb, d * lx])
+        elif 2.0 <= ly <= 12.0 and lx <= 0.8:
+            bar = LineString([(cx, na), (cx, nb)])
+            if shapely.contains_xy(inner, cx, (na + nb) / 2) and not bar.intersects(crosswalks.buffer(1.5)):
+                bars.append(bar.buffer(float(np.clip(lx - 0.15, 0.3, 0.6)) / 2, cap_style="flat"))
+    rows.sort(key=lambda r: r[0])
+    groups = []
+    for r in rows:
+        if groups and abs(np.median([q[0] for q in groups[-1]]) - r[0]) < 0.3:
+            groups[-1].append(r)
+        else:
+            groups.append([r])
+    white, yellow = list(bars), []
+    for g in groups:
+        runs = sorted((r[1], r[2], r[0]) for r in g)
+        mid = shapely.points([((a + b) / 2, y) for a, b, y in runs])
+        if float(np.median(shapely.distance(centre_line, mid))) <= CENTRE_M:
+            continue                                            # the centre line: read along it, below
+        d = np.sum([r[3] for r in g], axis=0)
+        rg = (d[0] + d[1]) / 2
+        yel = rg > 0 and d[2] / rg < STREET_YELLOW
+        for a, b, y in runs:
+            for off in ((-0.1, 0.1) if yel else (0.0,)):
+                (yellow if yel else white).append(LineString([(a, y + off), (b, y + off)]).buffer(0.05, cap_style="flat"))
+    # the centre line: solid and faint, so read along OpenStreetMap's line every 5 m (the brightest thin line
+    # within CENTRE_M of it, the photo averaged along the window) and joined across gaps of up to 12 m
+    win, step = 5.0, 0.075
+    offs = np.arange(-CENTRE_M - 0.6, CENTRE_M + 0.6 + 1e-9, step)
+    found = []
+    for line in shapely.get_parts(centre_line):
+        for t in np.arange(win / 2, line.length - win / 2, win):
+            p0, p1 = line.interpolate(t - win / 2), line.interpolate(t + win / 2)
+            ux, uy = (p1.x - p0.x) / win, (p1.y - p0.y) / win
+            if abs(ux) < 0.9 or not (shapely.contains_xy(inner, p0.x, p0.y) and shapely.contains_xy(inner, p1.x, p1.y)):
+                continue                                        # east-west stretches on the asphalt only
+            ts = np.arange(0.0, win, 0.3)
+            X = p0.x + ux * ts[None, :] - uy * offs[:, None]
+            Y = p0.y + uy * ts[None, :] + ux * offs[:, None]
+            c, r = ((X - x0) / mx).astype(int), ((y1 - Y) / my).astype(int)
+            ok = (c >= 0) & (c < C.shape[1]) & (r >= 0) & (r < C.shape[0])
+            prof = np.where(ok, C[np.clip(r, 0, C.shape[0] - 1), np.clip(c, 0, C.shape[1] - 1)], np.nan)
+            prof = np.nanmedian(prof, axis=1)
+            k = int(np.nanargmax(prof))
+            side = int(round(0.6 / step))
+            if abs(offs[k]) <= CENTRE_M and prof[k] >= 6 and k - side >= 0 and k + side < len(offs) \
+                    and prof[k] - max(prof[k - side], prof[k + side]) >= 5:
+                found.append((p0.x, p1.x, (p0.y + p1.y) / 2 + ux * offs[k]))
+    found.sort()
+    joined, n_centre = [], 0
+    for a, b, y in found:
+        if joined and a - joined[-1][-1][1] <= 12.0 and abs(y - joined[-1][-1][2]) <= 0.5:
+            joined[-1].append((a, b, y))
+        else:
+            joined.append([(a, b, y)])
+    for run in joined:
+        if run[-1][1] - run[0][0] < 10.0:
+            continue
+        ys = np.array([y for _, _, y in run])
+        # one window's reading alone moves nothing
+        ys = np.array([np.median(ys[max(0, i - 1):i + 2]) for i in range(len(ys))])
+        pts = [(run[0][0], ys[0])] + [((a + b) / 2, y) for (a, b, _), y in zip(run, ys)] + [(run[-1][1], ys[-1])]
+        for off in (-0.1, 0.1):
+            yellow.append(LineString([(x, y + off) for x, y in pts]).buffer(0.05, cap_style="flat", join_style="mitre"))
+        n_centre += 1
+    out_w = [shapely.intersection(p, street) for p in white]
+    out_y = [shapely.intersection(p, street) for p in yellow]
+    out_w, out_y = [p for p in out_w if not p.is_empty], [p for p in out_y if not p.is_empty]
+    return out_w, out_y, len(rows) + len(bars) + n_centre
 
 
 def paint_regions(inp: Inputs, reg, segs):
@@ -757,7 +987,11 @@ def paint_regions(inp: Inputs, reg, segs):
     sw, sy, ns = stall_lines(inp, reg)
     white += sw
     yellow += sy
-    notes.append(f"{ns} stall lines read off the 2023 15 cm photo (route area only)")
+    notes.append(f"{ns} stall lines read off the 2023 15 cm photos")
+    lw, ly, nl = street_lines(inp, reg, shapely.union_all(white) if white else Polygon())
+    white += lw
+    yellow += ly
+    notes.append(f"{nl} lane lines and stop bars on 173rd Street read off the 2023 15 cm photo")
     W = clean(shapely.intersection(shapely.union_all(white), asph), 0.002) if white else Polygon()
     Y = clean(shapely.intersection(shapely.union_all(yellow), asph), 0.002) if yellow else Polygon()
     return W, Y, notes
@@ -1296,8 +1530,11 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
     M = {"grass": mat("ground_grass", "grass", 0.93),
          "walk": mat("ground_walk_concrete", "walk", 0.86),
          "plaza": mat("ground_plaza_concrete", "plaza", 0.82),
+         "pavers": mat("ground_brick_pavers", "pavers", 0.9),
+         "ring": mat("ground_brick_ring", "pavers", 0.9, (0.86, 0.6, 0.5, 1)),     # red-brown brick: a guess
          "pad": mat("ground_pad_concrete", "plaza", 0.84, (0.93, 0.93, 0.93, 1)),
          "road": mat("ground_asphalt_road", "asphalt", 0.9, (0.82, 0.82, 0.84, 1)),
+         "street": mat("ground_concrete_street", "street", 0.85),
          "park": mat("ground_asphalt_car_park", "asphalt", 0.92),
          "curb": mat("ground_curb_concrete", "curb", 0.8),
          "domes": mat("ground_warning_domes", "domes", 0.72),
@@ -1349,15 +1586,26 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
 
     # walks along their runs, plazas and what no run claims
     pieces, rest = walk_pieces(reg["WALK_ALL"], segs)
-    walks, plazas = Part(), Part()
-    for piece, a, ang, kind in pieces:
-        if kind == "pedestrian":
+    walks, plazas, pavers, rings = Part(), Part(), Part(), Part()
+    paver_walks = {pv["walk"] for pv in inp.extra["ground"].get("pavers") or []}   # walks seen to be brick pavers
+    RING = paver_rings(inp, reg["WALK_ALL"])                     # brick bands laid into a plaza: cut out of it
+    for piece, a, ang, kind, name in pieces:
+        if not RING.is_empty:
+            piece = clean(shapely.difference(piece, RING), 0.005)
+        if name in paver_walks:
+            pavers.add(*flat(tri_geom(piece), edge_z(curb), planar_uv(tile["pavers"], ang, a)))
+        elif kind == "pedestrian":
             plazas.add(*flat(tri_geom(piece), edge_z(curb), planar_uv(tile["plaza"], ang, a)))
         else:
             walks.add(*flat(tri_geom(piece), edge_z(curb), planar_uv(tile["walk"], ang, a)))
+    if not RING.is_empty:
+        rest = clean(shapely.difference(rest, RING), 0.005)
+        rings.add(*flat(tri_geom(RING), edge_z(curb), planar_uv(tile["pavers"])))
+        notes.append(f"brick paver rings laid into plazas (markings kind paver_ring): {RING.area:.1f} m2")
     plazas.add(*flat(tri_geom(rest), edge_z(curb), planar_uv(tile["plaza"])))
     add_node("ground_walks", "walk", "walk", [(walks, M["walk"])])
-    add_node("ground_plazas", "plaza", "walk", [(plazas, M["plaza"])])
+    add_node("ground_plazas", "plaza", "walk", [(plazas, M["plaza"])] + ([(pavers, M["pavers"])] if len(pavers) else [])
+             + ([(rings, M["ring"])] if len(rings) else []))
 
     # curb ramps and warning strips
     ramps, strips, grades = Part(), Part(), Part()
@@ -1420,12 +1668,18 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
     park = clean(shapely.intersection(asph, reg["PARK"]), 1e-3)
     road = clean(shapely.difference(asph, reg["PARK"]), 1e-4)
     tint_r = road_tint(seed + 12)
-    roads, parks, pads = Part(), Part(), Part()
+    roads, parks, pads, concs = Part(), Part(), Part(), Part()
+    cpieces = concrete_streets(inp, road)
+    for piece, a, ang in cpieces:
+        concs.add(*flat(triangulate_cells(piece, ROAD_CELL), 0.0, planar_uv(tile["street"], ang, a), tint_r))
+    if cpieces:
+        road = clean(shapely.difference(road, shapely.union_all([p for p, _, _ in cpieces])), 1e-4)
+        notes.append(f"concrete streets: {sum(p.area for p, _, _ in cpieces):.0f} m2 ({', '.join(CONCRETE_STREETS)})")
     uv_a = planar_uv(tile["asphalt"])
     roads.add(*flat(triangulate_cells(road, ROAD_CELL), 0.0, uv_a, tint_r))
     parks.add(*flat(triangulate_cells(park, ROAD_CELL), 0.0, uv_a, tint_r))
     pads.add(*flat(tri_geom(reg["PADS"]), 0.0, planar_uv(tile["plaza"])))
-    add_node("ground_roads", "road", "road", [(roads, M["road"])])
+    add_node("ground_roads", "road", "road", [(roads, M["road"])] + ([(concs, M["street"])] if len(concs) else []))
     add_node("ground_car_parks", "car_park", "road", [(parks, M["park"])])
     add_node("ground_pads", "pad", "road", [(pads, M["pad"])])
     if not reg["LOWL"].is_empty:                               # lawn as low as the car surface beside it

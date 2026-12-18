@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // PNW > Set Up URP: switches the project to the Universal Render Pipeline in one go.
-//   1. Assets/Settings/PnwCampus_Renderer.asset   a Universal Renderer, post-processing on
+//   1. Assets/Settings/PnwCampus_Renderer.asset   a Universal Renderer, Forward+ (lamps), post-processing on
 //   2. Assets/Settings/PnwCampus_URP.asset        the URP asset with that renderer: HDR on, soft shadows on,
 //                                                 main-light shadows to 150 m in 4 cascades on a 4096 map
 //   3. Graphics > Default Render Pipeline and every Quality level's Render Pipeline Asset = that asset
@@ -207,6 +207,9 @@ namespace Pnw.CampusSim.Editor
                 }
             }
 
+            // Forward+: no limit of four extra lights per object, so the lamps (CampusLamps) light the big ground and car
+            // park meshes under them, not four chosen across the whole mesh.
+            renderer.renderingMode = RenderingMode.ForwardPlus;
             EditorUtility.SetDirty(renderer);
 
             // 2. The pipeline asset.

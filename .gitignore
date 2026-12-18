@@ -34,3 +34,10 @@ cad/tmp/
 *.f3d
 *snapshot*.zip
 runs/
+# The interiors look layer is built from Purdue's floor plans in the team's private repository and NEVER comes here
+# (D-026, D-027): its GLB, manifest and their .meta files, anywhere, and the glass and light materials Unity makes for
+# it. tests/unity_export_check.py fails if one is tracked anyway.
+unity/com.pnw.campus-sim/Campus/campus_interiors*
+**/campus_interiors*
+unity/CampusSim/Assets/Settings/CampusInteriors/
+unity/CampusSim/Assets/Settings/CampusInteriors.meta

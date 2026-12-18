@@ -224,7 +224,7 @@ afterwards; save your open scene before running them.
 4. **Scale**: select `anchor_east_100`; the Inspector shows Position X = 100. The tallest building is 16 m.
 5. **Orientation**: Scene view, click the gizmo's Y to look straight down, the gizmo's Z arrow pointing up the
    screen. That is north. The Student Union is at the origin; the 169th St. parking garage is north-east of
-   it (east 128 to 199 m, north 62 to 149 m); Calumet Hall, the route's end, is south-west (about -105, -288).
+   it (east 128 to 199 m, north 62 to 149 m); Calumet Hall, the route's end, is south-west (about -77, -290).
    If the parking garage is north-*west*, the model is mirrored, and the build would have refused it.
 6. **Faces**: buildings look solid from outside, walls are not see-through, the ground picture is not upside
    down. See-through walls from outside would mean flipped triangles.

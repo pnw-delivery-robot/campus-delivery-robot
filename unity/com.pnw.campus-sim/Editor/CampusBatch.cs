@@ -105,7 +105,8 @@ namespace Pnw.CampusSim.Editor
             });
         }
 
-        /// <summary>Three PNG views of the campus scene into -outDir: overview, main walk looking south, Student Union west side.</summary>
+        /// <summary>PNG views of the campus scene into -outDir: overview, main walk looking south, Student Union west side, and
+        /// when they are in the scene the bell tower (two), Nelson, Peregrine, Porter and a street with its cars.</summary>
         public static void Screenshot()
         {
             Run("Screenshot", () =>
@@ -116,6 +117,9 @@ namespace Pnw.CampusSim.Editor
                 CampusManifest manifest = CampusSceneBuilder.LoadManifest();
                 List<string> problems = new List<string>();
                 List<string> written = new List<string>();
+                // -hour h: the clock hour the pictures show (sun, sky, haze, lamps, parked cars); default as built.
+                float hour = FloatArg("-hour", float.NaN);
+                if (!float.IsNaN(hour)) Log("Screenshot at " + CampusClock.Format(hour * 3600.0) + ": " + PreviewHour(hour));
                 View[] views = Views(manifest, problems);
                 for (int i = 0; i < views.Length; i++)
                 {
@@ -267,6 +271,31 @@ namespace Pnw.CampusSim.Editor
             return fallback;
         }
 
+        static float FloatArg(string flag, float fallback)
+        {
+            string text = StringArg(flag, null);
+            float value;
+            return text != null && float.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out value) ? value : fallback;
+        }
+
+        /// <summary>Sets the open scene's light, lamps and car park to a clock hour, for pictures (not saved).</summary>
+        public static string PreviewHour(float hour)
+        {
+            string said = "";
+            CampusDaylight daylight = Object.FindFirstObjectByType<CampusDaylight>();
+            if (daylight != null)
+            {
+                DaylightState state = daylight.PreviewAt(hour);
+                said += "sun at " + state.sunElevation.ToString("0.0") + " deg";
+            }
+
+            CampusLamps lamps = Object.FindFirstObjectByType<CampusLamps>();
+            if (lamps != null) said += ", " + lamps.PreviewAt(hour) + " of " + lamps.GroupCount + " lamp group(s) lit";
+            ParkingLots lots = Object.FindFirstObjectByType<ParkingLots>();
+            if (lots != null) said += ", " + lots.PreviewAt(hour) + " of " + lots.StallCount + " stalls taken";
+            return said;
+        }
+
         static int IntArg(string flag, int fallback)
         {
             int value;
@@ -320,7 +349,7 @@ namespace Pnw.CampusSim.Editor
         }
 
         /// <summary>
-        /// The three views, placed from the manifest: an overview from the south over the buildings' box; the main walk
+        /// The views, placed from the manifest and the scene: an overview from the south over the buildings' box; the main walk
         /// at 1.6 m eye height at the start of the route's longest southward run, looking along it; the Student Union's
         /// west front from 30 m west of it, at 1.7 m, looking at its middle.
         /// </summary>
@@ -373,7 +402,99 @@ namespace Pnw.CampusSim.Editor
                 problems.Add("student_union_west: no building named Student Union in the manifest");
             }
 
+            // Landmarks and life, each only when what it shows is in the scene (a missing layer is allowed).
+            Bounds tower;
+            if (TrySceneBounds("lmk_bell_tower_", out tower))
+            {
+                views.Add(Around("bell_tower", tower, 35f, 22f, 1.7f, 0.45f, 62f));
+                views.Add(Around("bell_tower_close", tower, 20f, 15f, 1.7f, 0.62f, 66f));
+            }
+
+            AddBuildingView(views, manifest, "Nelson", "nelson_northwest", 315f);
+            AddBuildingView(views, manifest, "Peregrine", "peregrine_northwest", 330f);
+            AddBuildingView(views, manifest, "Gene Stratton Porter", "porter_south", 205f);
+
+            Traffic traffic = Object.FindFirstObjectByType<Traffic>();
+            if (traffic != null && traffic.PoolSize > 0)
+            {
+                // The standing car nearest the middle of the campus, from the kerb 30 m behind it: its street and the cars ahead.
+                Transform car = null;
+                for (int i = 0; i < traffic.PoolSize; i++)
+                {
+                    Transform c = traffic.Vehicle(i);
+                    if (c == null || !c.gameObject.activeSelf) continue;
+                    if (car == null || new Vector2(c.position.x, c.position.z).sqrMagnitude < new Vector2(car.position.x, car.position.z).sqrMagnitude) car = c;
+                }
+
+                if (car == null) car = traffic.Vehicle(0);
+                Vector3 forward = car.forward;
+                forward.y = 0f;
+                forward = forward.sqrMagnitude > 1e-6f ? forward.normalized : Vector3.forward;
+                Vector3 right = new Vector3(forward.z, 0f, -forward.x);
+                Vector3 eye = Ground(car.position - forward * 30f + right * 4.5f) + Vector3.up * 1.7f;
+                views.Add(new View { name = "street_traffic", position = eye, lookAt = car.position + forward * 25f + Vector3.up * 1.2f, fieldOfView = 60f });
+            }
+
+            ParkingLots lots = Object.FindFirstObjectByType<ParkingLots>();
+            if (lots != null && lots.StallCount > 0)
+            {
+                Bounds stalls = new Bounds(lots.Stall(0).centre, Vector3.zero);
+                for (int i = 1; i < lots.StallCount; i++) stalls.Encapsulate(lots.Stall(i).centre);
+                Vector3 eye = Ground(stalls.center + new Vector3(stalls.extents.x + 14f, 0f, -stalls.extents.z - 10f)) + Vector3.up * 6f;
+                views.Add(new View { name = "car_park", position = eye, lookAt = stalls.center + Vector3.up * 0.5f, fieldOfView = 60f });
+            }
+
             return views.ToArray();
+        }
+
+        /// <summary>The bounds of every drawn renderer whose object's name starts with the prefix (active objects only).</summary>
+        static bool TrySceneBounds(string prefix, out Bounds bounds)
+        {
+            bounds = new Bounds();
+            bool any = false;
+            Renderer[] all = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (!all[i].enabled || !all[i].gameObject.activeInHierarchy) continue;
+                Transform t = all[i].transform;
+                bool named = false;
+                while (t != null && !named)
+                {
+                    named = t.name.StartsWith(prefix, StringComparison.Ordinal);
+                    t = t.parent;
+                }
+
+                if (!named) continue;
+                if (any) bounds.Encapsulate(all[i].bounds);
+                else bounds = all[i].bounds;
+                any = true;
+            }
+
+            return any;
+        }
+
+        /// <summary>A view of a thing from a compass bearing (degrees clockwise from north) and a distance from its middle,
+        /// eyes some metres over the ground there, looking at a share of its height.</summary>
+        static View Around(string name, Bounds target, float bearing, float distance, float eyeHeight, float lookShare, float fieldOfView)
+        {
+            float b = bearing * Mathf.Deg2Rad;
+            Vector3 eye = Ground(target.center + new Vector3(Mathf.Sin(b), 0f, Mathf.Cos(b)) * distance) + Vector3.up * eyeHeight;
+            Vector3 look = new Vector3(target.center.x, target.min.y + lookShare * target.size.y, target.center.z);
+            return new View { name = name, position = eye, lookAt = look, fieldOfView = fieldOfView };
+        }
+
+        static void AddBuildingView(List<View> views, CampusManifest manifest, string nameHas, string viewName, float bearing)
+        {
+            for (int i = 0; i < manifest.BuildingCount; i++)
+            {
+                string name = manifest.buildings[i].name ?? "";
+                float w, e, s, n;
+                if (name.IndexOf(nameHas, StringComparison.OrdinalIgnoreCase) < 0 || !manifest.buildings[i].TryGetFootprintBounds(out w, out e, out s, out n)) continue;
+                Bounds box = new Bounds(CampusFrame.ToUnity(0.5f * (w + e), 0.5f * (s + n), 6f), new Vector3(e - w, 12f, n - s));
+                float reach = 0.5f * Mathf.Sqrt((e - w) * (e - w) + (n - s) * (n - s)) + 22f;
+                views.Add(Around(viewName, box, bearing, reach, 1.7f, 0.3f, 62f));
+                return;
+            }
         }
 
         /// <summary>The start and direction of the longest run of route segments heading within 25 deg of south.</summary>
@@ -501,7 +622,68 @@ namespace Pnw.CampusSim.Editor
             public int inManifest;
             public int controllers;
             public int leaves;
+
+            /// <summary>Doors of the buildings manifest that the landmarks layer stands in for: no controller, by design.</summary>
+            public int replacedByLandmarks;
             public string[] withoutController;
+        }
+
+        /// <summary>The landmarks layer in the scene: what it stands in for and what moves.</summary>
+        [Serializable]
+        public sealed class LandmarkReport
+        {
+            public int replacesNodes;
+            public int replacedHidden;
+            public int replacedNotFound;
+            public int collisionOnlyNodes;
+            public int motionsInManifest;
+            public int motionComponents;
+            public int ringOnTheHour;
+            public int flags;
+            public int alphaMaskMaterials;
+            public int alphaMaskClipping;
+        }
+
+        /// <summary>The optional interiors layer (private, D-026 / D-027): "not present" in every public build.</summary>
+        [Serializable]
+        public sealed class InteriorsReport
+        {
+            /// <summary>"not present", "loaded" or "NOT LOADED: why".</summary>
+            public string status;
+            public bool present;
+            public bool inScene;
+            public int nodes;
+            public int colliders;
+            public int staticNodes;
+            public int doorsInManifest;
+            public int doorControllers;
+            public int lightFixtures;
+            public int lightFixturesGlowing;
+            public string[] seeThroughMaterials;
+            public int seeThroughSlots;
+            public int opaqueSlotsLeft;
+            public int navMeshModifiers;
+            public NameCount[] nodesByCategory;
+        }
+
+        /// <summary>What lives in the scene: clock, cars, backdrop.</summary>
+        [Serializable]
+        public sealed class LifeReport
+        {
+            public bool clock;
+            public string clockStart;
+            public int vehiclePool;
+            public int vehiclesStanding;
+            public bool backdrop;
+            public bool sky;
+            public bool fog;
+            public bool daylight;
+            public int lampGroups;
+            public int lampLights;
+            public int seats;
+            public int parkingStalls;
+            public int parkingPool;
+            public bool cyclists;
         }
 
         [Serializable]
@@ -528,6 +710,9 @@ namespace Pnw.CampusSim.Editor
             public NameCount[] markedObjectsBySurface;
             public NameCount[] collidersByType;
             public DoorReport doors;
+            public LandmarkReport landmarks;
+            public InteriorsReport interiors;
+            public LifeReport life;
             public NavMeshReport navmesh;
             public int people;
             public bool cartInScene;
@@ -582,7 +767,7 @@ namespace Pnw.CampusSim.Editor
 
                 layers.Add(lr);
                 if (lr.filesPresent && !lr.inScene) errors.Add("layer " + lr.layer + " is in Campus/ but not in the scene" + (problem != null ? ": " + problem : ""));
-                if (!lr.filesPresent) warnings.Add("layer " + lr.layer + " is not in Campus/ (the truth layer stands for it)");
+                if (!lr.filesPresent && !CampusLayerManifest.IsOptional(lr.layer)) warnings.Add("layer " + lr.layer + " is not in Campus/ (the truth layer stands for it)");
             }
 
             // Marks and colliders.
@@ -635,17 +820,171 @@ namespace Pnw.CampusSim.Editor
             string doorProblem;
             CampusLayerManifest buildings = CampusLayerLoader.TryLoadManifest(CampusLayerManifest.Buildings, out present, out doorProblem);
             List<string> missingDoors = new List<string>();
+            bool landmarksPresent;
+            string landmarksProblem;
+            CampusLayerManifest landmarks = CampusLayerLoader.TryLoadManifest(CampusLayerManifest.Landmarks, out landmarksPresent, out landmarksProblem);
+            LayerReport landmarksReport = layers.Find(x => x.layer == CampusLayerManifest.Landmarks);
+            if (landmarksReport == null || !landmarksReport.inScene) landmarks = null;
             if (buildings != null && buildings.doors != null)
             {
                 r.doors.inManifest = buildings.DoorCount;
                 for (int d = 0; d < buildings.doors.Length; d++)
                 {
+                    if (landmarks != null && landmarks.ReplacesDoor(buildings.doors[d]))
+                    {
+                        r.doors.replacedByLandmarks++;
+                        if (controllers.ContainsKey(buildings.doors[d].id)) errors.Add("door " + buildings.doors[d].id + " is replaced by a landmark but still has a DoorController");
+                        continue;
+                    }
+
                     if (!controllers.ContainsKey(buildings.doors[d].id)) missingDoors.Add(buildings.doors[d].id);
                 }
             }
 
             r.doors.withoutController = missingDoors.ToArray();
             if (missingDoors.Count > 0) errors.Add(missingDoors.Count + " door(s) of the buildings manifest have no DoorController");
+
+            // Landmarks: every node it stands in for is off, with no collider; every motion has its component.
+            r.landmarks = new LandmarkReport();
+            if (landmarks != null)
+            {
+                Dictionary<string, Transform> byName = new Dictionary<string, Transform>(StringComparer.Ordinal);
+                for (int i = 0; i < roots.Length; i++)
+                {
+                    Transform[] all = roots[i].GetComponentsInChildren<Transform>(true);
+                    for (int k = 0; k < all.Length; k++)
+                    {
+                        if (!byName.ContainsKey(all[k].name)) byName.Add(all[k].name, all[k]);
+                    }
+                }
+
+                string[] replaced = landmarks.replaces_nodes ?? new string[0];
+                r.landmarks.replacesNodes = replaced.Length;
+                List<string> stillThere = new List<string>();
+                for (int i = 0; i < replaced.Length; i++)
+                {
+                    Transform node;
+                    if (!byName.TryGetValue(replaced[i], out node))
+                    {
+                        r.landmarks.replacedNotFound++;
+                        continue;
+                    }
+
+                    if (CampusLayerLoader.IsHiddenReplaced(node)) r.landmarks.replacedHidden++;
+                    else stillThere.Add(replaced[i]);
+                }
+
+                if (stillThere.Count > 0) errors.Add(stillThere.Count + " node(s) the landmarks layer stands in for are still drawn or hit, e.g. " + stillThere[0]);
+                if (r.landmarks.replacedNotFound > 0) warnings.Add(r.landmarks.replacedNotFound + " of the landmarks layer's replaces_nodes are in no layer of the scene");
+
+                for (int i = 0; i < landmarks.NodeCount; i++)
+                {
+                    CampusLayerNodeEntry entry = landmarks.nodes[i];
+                    if (entry == null || entry.render) continue;
+                    r.landmarks.collisionOnlyNodes++;
+                    Transform node;
+                    if (byName.TryGetValue(entry.name, out node))
+                    {
+                        Renderer[] drawn = node.GetComponentsInChildren<Renderer>(true);
+                        for (int k = 0; k < drawn.Length; k++)
+                        {
+                            if (drawn[k].enabled) { errors.Add(entry.name + " is collision only (render false) but drawn"); break; }
+                        }
+                    }
+                }
+
+                r.landmarks.motionsInManifest = landmarks.MotionCount;
+                for (int i = 0; i < roots.Length; i++)
+                {
+                    LandmarkMotion[] movers = roots[i].GetComponentsInChildren<LandmarkMotion>(true);
+                    r.landmarks.motionComponents += movers.Length;
+                    for (int k = 0; k < movers.Length; k++)
+                    {
+                        if (movers[k].When == LandmarkMotionWhen.OnTheHour) r.landmarks.ringOnTheHour++;
+                    }
+
+                    r.landmarks.flags += roots[i].GetComponentsInChildren<FlagWave>(true).Length;
+                }
+
+                if (r.landmarks.motionComponents != r.landmarks.motionsInManifest)
+                {
+                    errors.Add("landmarks: " + r.landmarks.motionsInManifest + " motion(s) in the manifest, " + r.landmarks.motionComponents + " LandmarkMotion(s) in the scene");
+                }
+
+                Transform landmarkRoot;
+                if (byName.TryGetValue(CampusLayerManifest.RootNodeName(CampusLayerManifest.Landmarks), out landmarkRoot))
+                {
+                    HashSet<Material> seen = new HashSet<Material>();
+                    Renderer[] drawn = landmarkRoot.GetComponentsInChildren<Renderer>(true);
+                    for (int k = 0; k < drawn.Length; k++)
+                    {
+                        Material[] materials = drawn[k].sharedMaterials;
+                        for (int m = 0; m < materials.Length; m++)
+                        {
+                            if (materials[m] == null || !seen.Add(materials[m])) continue;
+                            if (!CampusLayerLoader.IsAlphaMask(materials[m])) continue;
+                            r.landmarks.alphaMaskMaterials++;
+                            if (CampusLayerLoader.ClipsAlpha(materials[m])) r.landmarks.alphaMaskClipping++;
+                            else errors.Add("material " + materials[m].name + " is alpha MASK in the GLB but does not clip in Unity");
+                        }
+                    }
+                }
+            }
+
+            // Interiors (optional, private).
+            r.interiors = MakeInteriorsReport(roots, layers.Find(x => x.layer == CampusLayerManifest.Interiors), errors, warnings);
+
+            // Life.
+            r.life = new LifeReport();
+            CampusClock clock = Object.FindFirstObjectByType<CampusClock>();
+            r.life.clock = clock != null;
+            r.life.clockStart = clock != null ? CampusClock.Format(CampusClock.SecondsOfDayAt(clock.StartHour, 1f, 0.0)) : "";
+            Traffic traffic = Object.FindFirstObjectByType<Traffic>();
+            if (traffic != null)
+            {
+                r.life.vehiclePool = traffic.PoolSize;
+                for (int i = 0; i < traffic.PoolSize; i++)
+                {
+                    if (traffic.Vehicle(i) != null && traffic.Vehicle(i).gameObject.activeSelf) r.life.vehiclesStanding++;
+                }
+            }
+
+            for (int i = 0; i < roots.Length; i++)
+            {
+                if (roots[i].name == CampusLifeBuilder.BackdropName) r.life.backdrop = true;
+            }
+
+            r.life.sky = RenderSettings.skybox != null;
+            r.life.fog = RenderSettings.fog;
+            CampusDaylight daylightNow = Object.FindFirstObjectByType<CampusDaylight>();
+            r.life.daylight = daylightNow != null && daylightNow.Sun != null;
+            CampusLamps lampsNow = Object.FindFirstObjectByType<CampusLamps>();
+            if (lampsNow != null)
+            {
+                r.life.lampGroups = lampsNow.GroupCount;
+                r.life.lampLights = lampsNow.LightCount;
+                for (int i = 0; i < lampsNow.LightCount; i++)
+                {
+                    if (lampsNow.LampLight(i) != null && lampsNow.LampLight(i).enabled) errors.Add("lamp light " + lampsNow.LampLight(i).name + " is on in the saved scene (CampusLamps switches them)");
+                }
+            }
+
+            CampusLifeSpots spotsNow = Object.FindFirstObjectByType<CampusLifeSpots>();
+            r.life.seats = spotsNow != null ? spotsNow.SeatCount : 0;
+            ParkingLots lotsNow = Object.FindFirstObjectByType<ParkingLots>();
+            if (lotsNow != null)
+            {
+                r.life.parkingStalls = lotsNow.StallCount;
+                r.life.parkingPool = lotsNow.PoolSize;
+                for (int i = 0; i < lotsNow.PoolSize; i++)
+                {
+                    Transform c = lotsNow.Car(i);
+                    if (c == null || c.GetComponent<BoxCollider>() == null || c.GetComponent<Rigidbody>() == null || !c.GetComponent<Rigidbody>().isKinematic)
+                        errors.Add("parking car " + i + " has no box collider on a kinematic body (the cart's sensors would not see it)");
+                }
+            }
+
+            r.life.cyclists = Object.FindFirstObjectByType<Cyclists>() != null;
 
             // NavMeshes.
             r.navmesh = new NavMeshReport();
@@ -678,6 +1017,108 @@ namespace Pnw.CampusSim.Editor
             r.warnings = warnings.ToArray();
             r.ok = errors.Count == 0;
             return r;
+        }
+
+        /// <summary>The interiors line: "not present" when its files are not in Campus/ (every public build).</summary>
+        static InteriorsReport MakeInteriorsReport(GameObject[] roots, LayerReport layer, List<string> errors, List<string> warnings)
+        {
+            InteriorsReport ir = new InteriorsReport();
+            bool present;
+            string problem;
+            CampusLayerManifest manifest = CampusLayerLoader.TryLoadManifest(CampusLayerManifest.Interiors, out present, out problem);
+            ir.present = present;
+            ir.inScene = layer != null && layer.inScene;
+            ir.seeThroughMaterials = new string[0];
+            ir.nodesByCategory = new NameCount[0];
+            Transform root = CampusInteriorsBuilder.FindRoot(roots);
+            if (!present)
+            {
+                ir.status = "not present";
+                if (root != null) errors.Add("interiors: the layer's files are not in Campus/ but " + root.name + " is in the scene (rebuild the scene)");
+                return ir;
+            }
+
+            if (manifest == null || root == null)
+            {
+                ir.status = "NOT LOADED: " + (problem ?? "its root is not in the scene");
+                return ir;   // the layers loop above already reports the error
+            }
+
+            ir.status = "loaded";
+            ir.nodes = manifest.NodeCount;
+            ir.seeThroughMaterials = manifest.see_through_materials ?? new string[0];
+            ir.doorsInManifest = manifest.DoorCount;
+            SortedDictionary<string, int> byCategory = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            for (int i = 0; i < manifest.NodeCount; i++)
+            {
+                string category = manifest.nodes[i].category ?? "";
+                int n;
+                byCategory.TryGetValue(category, out n);
+                byCategory[category] = n + 1;
+                if (manifest.nodes[i].@static) ir.staticNodes++;
+                if (Array.IndexOf(CampusLayerManifest.InteriorCategories, category) < 0) warnings.Add("interiors: node " + manifest.nodes[i].name + " has category \"" + category + "\", not one of the contract's");
+            }
+
+            ir.nodesByCategory = ToCounts(byCategory);
+            Transform top = root;
+            while (top.parent != null) top = top.parent;
+            Collider[] colliders = top.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                if (!colliders[i].isTrigger) ir.colliders++;
+            }
+
+            DoorController[] doors = top.GetComponentsInChildren<DoorController>(true);
+            ir.doorControllers = doors.Length;
+            if (ir.doorControllers != ir.doorsInManifest) errors.Add("interiors: " + ir.doorsInManifest + " door(s) in the manifest, " + ir.doorControllers + " DoorController(s)");
+            ir.navMeshModifiers = CampusInteriorsBuilder.NavMeshModifiersUnder(top);
+            if (ir.navMeshModifiers > 0) errors.Add("interiors: " + ir.navMeshModifiers + " object(s) carry a NavMeshModifier (the interiors must stay out of both NavMeshes)");
+
+            for (int i = 0; i < manifest.NodeCount; i++)
+            {
+                if (manifest.nodes[i].category != CampusLayerManifest.CategoryLightFixture) continue;
+                Transform node = CampusAnchors.FindDeep(top, manifest.nodes[i].name);
+                if (node == null) continue;
+                ir.lightFixtures++;
+                Renderer renderer = node.GetComponentInChildren<Renderer>(true);
+                if (renderer != null && CampusInteriorsBuilder.Glows(renderer.sharedMaterial)) ir.lightFixturesGlowing++;
+            }
+
+            if (ir.lightFixturesGlowing != ir.lightFixtures) errors.Add("interiors: " + (ir.lightFixtures - ir.lightFixturesGlowing) + " light fixture(s) do not glow");
+
+            // Every slot of the buildings and landmarks layers that the manifest names is now see-through.
+            HashSet<string> names = new HashSet<string>(ir.seeThroughMaterials, StringComparer.Ordinal);
+            for (int l = 0; l < CampusInteriorsBuilder.SeeThroughLayers.Length; l++)
+            {
+                Transform layerRoot = null;
+                string rootName = CampusLayerManifest.RootNodeName(CampusInteriorsBuilder.SeeThroughLayers[l]);
+                for (int i = 0; i < roots.Length && layerRoot == null; i++)
+                {
+                    layerRoot = roots[i].name == rootName ? roots[i].transform : CampusAnchors.FindDeep(roots[i].transform, rootName);
+                }
+
+                if (layerRoot == null) continue;
+                Renderer[] renderers = layerRoot.GetComponentsInChildren<Renderer>(true);
+                for (int r = 0; r < renderers.Length; r++)
+                {
+                    Material[] materials = renderers[r].sharedMaterials;
+                    for (int m = 0; m < materials.Length; m++)
+                    {
+                        if (CampusInteriorsBuilder.IsSeeThrough(materials[m]))
+                        {
+                            ir.seeThroughSlots++;
+                            if (!CampusInteriorsBuilder.IsTransparent(materials[m])) errors.Add("interiors: " + materials[m].name + " is not transparent");
+                        }
+                        else if (names.Contains(CampusInteriorsBuilder.BaseName(materials[m])))
+                        {
+                            ir.opaqueSlotsLeft++;
+                        }
+                    }
+                }
+            }
+
+            if (ir.opaqueSlotsLeft > 0) errors.Add("interiors: " + ir.opaqueSlotsLeft + " slot(s) of see_through_materials are still opaque");
+            return ir;
         }
 
         static NameCount[] ToCounts(SortedDictionary<string, int> counts)
