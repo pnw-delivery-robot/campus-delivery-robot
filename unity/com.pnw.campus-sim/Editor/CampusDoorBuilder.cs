@@ -11,6 +11,9 @@
 // back to the normal of the nearest door the truth layer cut, within 5 m; then which way each leaf turns to swing
 // "out" (or "up") or "in"; and puts a trigger box across the opening reaching TriggerDepth metres out of the wall and in.
 // Each leaf gets a kinematic Rigidbody so its collider moves with it, and loses its static flags.
+// The optional interiors layer's doors (17 Dec 2026) are built the same way, under that layer: an interior door
+// has no outside, so its swing side is the manifest's normal_e / normal_n when given, else the side the leaf's
+// hinge order gives, without a warning. The walk-around camera opens them as it opens the entrances.
 //
 // NEVER RUN IN UNITY. Unity API checked in UnityCsReference 6000.3.30f1: Modules/Physics/ScriptBindings/
 // BoxCollider.bindings.cs (center, size), Collider.bindings.cs (isTrigger), Rigidbody.bindings.cs (isKinematic,
@@ -45,10 +48,23 @@ namespace Pnw.CampusSim.Editor
             public int sideFromFootprint;
             public int sideFromTruthDoor;
             public int sideGuessed;
+
+            /// <summary>Doors left out because the landmarks layer stands in for their leaves (replaces_nodes).</summary>
+            public int replacedByLandmark;
+
+            /// <summary>Interior doors with no normal in the manifest: they swing to the side their hinges give.</summary>
+            public int interiorAsDrawn;
             public List<string> warnings = new List<string>();
         }
 
         public static DoorStats Build(CampusLayerResult buildings, CampusManifest truth)
+        {
+            return Build(buildings, truth, false);
+        }
+
+        /// <summary>The doors of one layer's manifest: the buildings layer's entrances, or (interior true) the
+        /// interiors layer's doors.</summary>
+        public static DoorStats Build(CampusLayerResult buildings, CampusManifest truth, bool interior)
         {
             DoorStats stats = new DoorStats();
             if (buildings == null || !buildings.loaded || buildings.manifest == null || buildings.manifest.DoorCount == 0)
@@ -63,6 +79,19 @@ namespace Pnw.CampusSim.Editor
             for (int d = 0; d < doors.Length; d++)
             {
                 CampusLayerDoorEntry door = doors[d];
+                bool replaced = false;
+                for (int i = 0; i < door.LeafCount && !replaced; i++)
+                {
+                    replaced = buildings.replaced.Contains(door.leaf_nodes[i]);
+                }
+
+                if (replaced)
+                {
+                    // A landmark stands in for this building: its doors are the landmark's shut panes.
+                    stats.replacedByLandmark++;
+                    continue;
+                }
+
                 List<Transform> leaves = new List<Transform>();
                 List<Vector3> hinges = new List<Vector3>();
                 for (int i = 0; i < door.LeafCount; i++)
@@ -123,8 +152,19 @@ namespace Pnw.CampusSim.Editor
                 Vector3 normal = Vector3.Cross(Vector3.up, along);   // one of the two sides; which is outside comes next
 
                 int how;
-                Vector3 outward = Outward(door, middle, normal, truth, buildings.instance.transform, out how);
-                if (how == 3) stats.sideFromManifest++;
+                Vector3 outward;
+                if (interior && !door.HasNormal)
+                {
+                    how = 4;
+                    outward = normal;
+                }
+                else
+                {
+                    outward = Outward(door, middle, normal, truth, buildings.instance.transform, out how);
+                }
+
+                if (how == 4) stats.interiorAsDrawn++;
+                else if (how == 3) stats.sideFromManifest++;
                 else if (how == 0) stats.sideFromFootprint++;
                 else if (how == 1) stats.sideFromTruthDoor++;
                 else

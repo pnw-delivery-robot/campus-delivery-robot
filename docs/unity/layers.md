@@ -15,6 +15,12 @@ All in `unity/com.pnw.campus-sim/Campus/`, generated, git-ignored.
 | ground | `campus_ground.glb`, `campus_ground_manifest.json` | `tools/unity_look/ground.py` | Ground, Curbs, Trees | none: ground, curb and trunk colliders stay the truth layer's |
 | buildings | `campus_buildings.glb`, `campus_buildings_manifest.json` | `tools/unity_look/buildings.py` | Buildings, Structures | Buildings, Structures (the layer brings its own, with every door opening) |
 | props | `campus_props.glb`, `campus_props_manifest.json` | `tools/unity_look/props.py` | Furniture | Furniture |
+| landmarks | `campus_landmarks.glb`, `campus_landmarks_manifest.json` | `tools/unity_look/landmarks.py` (one part per file in `landmark_parts/`) | none: it hides single nodes of the layers above (`replaces_nodes`) | none: the same nodes lose their colliders; its own `render: false` nodes collide instead |
+
+Unity loads them in that order (ground, buildings, props, landmarks): the landmarks layer comes after the
+others because it stands in for single nodes of the ones before it. An optional fifth, private layer, interiors,
+loads last when it is there ([below](#interiors-optional-private-17-dec-2026)). `tools/unity_life.py` writes one more file beside them,
+`campus_life.json` (streets, crossings, the walkway graph, doors; no mesh, [life.md](life.md)).
 
 A layer that is missing changes nothing: the scene builder and the viewer fall back to `campus.glb`.
 
@@ -22,8 +28,10 @@ A layer that is missing changes nothing: the scene builder and the viewer fall b
 
 Same as `campus.glb`: 1 unit = 1 metre; glTF X = minus east, Y = up, Z = north, so Unity shows X east, Y up,
 Z north. Each layer has one root node at identity named `Campus<Layer>` (`CampusGround`, `CampusBuildings`,
-`CampusProps`), no node scale anywhere, an empty node `anchor_origin` at (0, 0, 0) under the root, and every
-mesh node name unique across all layers (prefix with the layer: `ground_`, `bldg_`, `props_`).
+`CampusProps`, `CampusLandmarks`), no node scale anywhere, an empty node `anchor_origin` at (0, 0, 0) under the root, and every
+mesh node name unique across all layers (prefix with the layer: `ground_`, `bldg_`, `props_`, `lmk_`). The buildings layer has one node per
+structure, `bldg_structure_<name>` (the bell tower was `bldg_structures` with every structure in it until 16 Dec),
+so a landmark can stand in for one structure.
 
 ## Layer manifest
 
@@ -57,6 +65,57 @@ JsonUtility-friendly: objects and flat arrays only, no dictionaries with dynamic
   the leaf about its local up axis (`DoorController`), with or without the glTF animation.
   `normal_e`, `normal_n`: the wall's outward normal at the door (unit, campus frame), so `swing: "out"` turns
   each leaf toward it; `swing: "up"` is an overhead door (garage) that lifts instead of turning.
+
+## Landmarks (16 Dec 2026)
+
+A landmark is a building or object modelled in detail by its own part file (`tools/unity_look/landmark_parts/`),
+when the rule-built look of the buildings or props layer is not good enough. Its manifest has the keys above
+(`hides_render_groups` and `replaces_collider_groups` empty) and these:
+
+| Key | What Unity does (`Editor/CampusLayerLoader.cs`, steps 7 to 9) |
+| --- | --- |
+| `replaces_nodes` | every named node of an earlier layer (a building's `bldg_bNN_walls/roof/floor/trim/canopy/columns`, one `bldg_structure_<name>`, a door's frame and leaves, a prop) is switched off, its renderers off, every collider under it removed, its static flags cleared. A door any of whose leaves is listed gets no `DoorController`: the landmark's doors are shut panes. A name in no earlier layer is a warning (rebuild every layer in one run) |
+| `replaced_by` | the same names, each with the part that replaces it (for people reading the file) |
+| node `"render": false` | collision only: its renderer off, its collider as `collider` says. A landmark gives its detailed looks `collider: none` and one simple `_collision` shell |
+| `motions` | `{node, kind: swing or spin, axis_e, axis_n, axis_u, degrees, seconds, when?, ring_seconds?}`: a `LandmarkMotion` on the node, turning about the axis (campus frame, through the node's own origin) `degrees x sin(2 pi t / seconds)` (swing) or round (spin). `when`: `always`, `hour` (for `ring_seconds`, default 20, from every full hour of the scene's clock, and on demand) or `demand`; left out, a node of category `bell` rings on the hour and anything else always moves. A moving node loses its static flags and must have no collider |
+| node category `flag`, not static | a `FlagWave` on each of its meshes: a thin sheet, origin on the hoist, the fly level away from it, cut into at least eight strips, no collider (`Runtime/Life/FlagWave.cs`) |
+| `parts`, `notes`, `budget` | not used by Unity (`notes` is a list of objects here and of strings in the ground layer; `CampusLayerNotes.FromJson` reads it) |
+| material `alphaMode: MASK` | lettering and grilles: glTFast's URP generator gives them `_ALPHATEST_ON`, `_AlphaClip` 1, the cutoff and the alpha-test queue (`UniveralRPMaterialGenerator.SetAlphaModeMask`); `CampusBatch.Report` and the test `Landmarks_EveryAlphaMaskMaterialClips` check every MASK material of the GLB clips in the scene |
+
+The truth layer is not touched by a landmark: its ground and curbs stay. A landmark's hollow shell has no floor
+slab, so inside one the ground under it is the floor (1 cm lower than the buildings layer's slab; the cart never
+goes indoors, D-018). Checks: `tests/unity_look_landmarks_check.py` (no Unity), and in Unity `CampusBatch.Report`
+(every replaced node off and hit by nothing, motions, MASK materials) and the EditMode tests in
+`Tests/EditMode/CampusLandmarkTests.cs`.
+
+## Interiors (optional, private; 17 Dec 2026)
+
+The insides of the buildings (interior walls, interior glass, doors, floor slabs, ceilings, stairs, columns,
+furniture and ceiling lights) are built from Purdue's facilities floor plans (read with a team member's Purdue
+sign-in; the plans are not public) by the team's private repository and are **never in this one** (D-026, D-027).
+This public repo has no interiors: its buildings are hollow shells. Its Unity package loads a fifth layer,
+`interiors` (`campus_interiors.glb`, `campus_interiors_manifest.json`, root `CampusInteriors`), after the
+landmarks when a team member has copied those two files into `Campus/`; without them the scene is exactly the
+same, `CampusBatch.Report` says `"interiors": {"status": "not present"}` and the Console has one info line.
+`.gitignore` and `tests/unity_export_check.py` (`--private-only` for just this) stop any `campus_interiors*`
+file, or text naming a plan sheet number, from being committed here. No room, room name or use is written here.
+
+The manifest is schema 1 with the landmarks layer's keys (`replaces_nodes` included), node categories
+`interior_wall`, `interior_glass`, `interior_door`, `floor_slab`, `ceiling`, `stair`, `column`, `furniture`,
+`light_fixture`, node names starting `interiors_`, and two more keys:
+
+| Key | What Unity does (`Editor/CampusInteriorsBuilder.cs`, step 10) |
+| --- | --- |
+| node `storey` | an integer (0 the ground floor); kept on the manifest entry, not used for loading |
+| `see_through_materials` | material names of the buildings and landmarks layers (`glass_dark`, ...): every slot using one gets a see-through glass instead (URP Lit, transparent, a light tint of its colour, smoothness 0.95, no shadow; saved in `Assets/Settings/CampusInteriors/`, git-ignored). Only the material changes: shells, glass doors and their `DoorController`s keep every collider |
+| `doors` | as the buildings layer's: a `DoorController` per door, which the walk-around camera, people and the cart open. Without `normal_e` / `normal_n` an interior door swings to the side its hinge gives, with no warning. A leaf drawn standing open should have `collider: none` |
+| category `light_fixture` | glows warm white all day (an emissive material; no `Light`, no shadow) |
+
+The interiors are in neither NavMesh (the cart never goes indoors, D-018; people walk the outside walks), and the
+hollow-building test (`Scene_RayDownInsideEachHollowBuildingHitsItsFloorFirst`) steps over their colliders, so
+both are the same with and without them. The loader is tested on a synthetic room built in code
+(`Tests/EditMode/CampusInteriorsTests.cs`); `tests/unity_interiors_fixture.py` writes the same kind of made-up
+room as a GLB into a scratch copy of `Campus/` to try a whole build. Simulation only.
 
 ## Rules every layer keeps
 

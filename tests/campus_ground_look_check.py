@@ -31,7 +31,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 SHARE = ROOT / "build/campus"     # tools/unity_look/build_all.py's default --work
 CAR_DARK_ROUTE, CAR_DARK_CAMPUS = 0.93, 0.80     # share of road-level ground that must be dark (15 cm, 50 cm picture)
-ROUTE_OFF = 0.08                                  # share of the raised route the photo may show as not concrete
+ROUTE_OFF = 0.03                                  # share of the raised route the photo may show as not concrete
+CALUMET_SITE_NORTH = -268.0                       # m: south of this the 2023 photo shows the car park the hall replaced
 LAWN_GREEN = 0.95
 EDGE_SPREAD = 0.15                                # m: how much a walkway's painted edge may wander along a straight stretch
 STRAIGHT_RMS, STRAIGHT_MAX = 0.1, 0.25            # m: a curb line may stray this much from a straight line
@@ -121,7 +122,12 @@ def main() -> int:
         n = max(1, int(math.dist((xa, ya), (xb, yb)) / 0.5))
         pts += [(xa + (xb - xa) * i / n, ya + (yb - ya) * i / n) for i in range(n)]
     raised = [(x, y, evidence(x, y)) for x, y in pts if int(z[int((y1 - y) / res), int((x - x0) / res)]) == curb]
-    share = {k: round(sum(e == k for _, _, e in raised) / max(1, len(raised)), 3) for k in ("concrete", "cannot tell", "not concrete")}
+    # Calumet Hall was built after the photo was taken: south of the drive (y < -268) the photo shows the old car
+    # park, which says nothing about today's walk. Those samples are listed below and left out of the share
+    # (since 16 Dec, when the route's end moved to the corner door, D-025; until then they were counted and
+    # the limit was 8 %).
+    dated = [(x, y, e) for x, y, e in raised if y >= CALUMET_SITE_NORTH]
+    share = {k: round(sum(e == k for _, _, e in dated) / max(1, len(dated)), 3) for k in ("concrete", "cannot tell", "not concrete")}
     runs, run = [], []
     for x, y, e in raised:
         if e == "not concrete":
@@ -134,12 +140,12 @@ def main() -> int:
     off = [{"from": [round(r[0][0], 1), round(r[0][1], 1)], "to": [round(r[-1][0], 1), round(r[-1][1], 1)],
             "length_m": round(0.5 * len(r), 1)} for r in runs if len(r) >= 4]
     for o in off:                                              # the hall was built after the photo was taken
-        if o["from"][1] < -268 and o["to"][1] < -268:
+        if o["from"][1] < CALUMET_SITE_NORTH and o["to"][1] < CALUMET_SITE_NORTH:
             o["note"] = "on the Calumet Hall site, which is a car park on the 2023 photo"
     passed = share["not concrete"] <= ROUTE_OFF
     ok &= passed
     out["route_on_raised_ground"] = {
-        "samples": len(raised), "photo_shows": share, "not_concrete_allowed": ROUTE_OFF, "pass": passed,
+        "samples": len(dated), "samples_on_the_calumet_hall_site_left_out": len(raised) - len(dated), "photo_shows": share, "not_concrete_allowed": ROUTE_OFF, "pass": passed,
         "off_the_concrete_m": round(sum(o["length_m"] for o in off), 1), "where": off,
         "meaning": "what the 2023 aerial photo shows under the route's line where the model has a walkway"}
 

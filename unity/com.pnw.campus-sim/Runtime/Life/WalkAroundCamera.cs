@@ -145,6 +145,7 @@ namespace Pnw.CampusSim
         {
             InputFrame input = ReadInput();
             if (input.toggleCartKeys) m_CartHasKeys = !m_CartHasKeys;
+            if (input.ringBell) LandmarkMotion.RingAll();
             if (input.toggleFly) SetFlying(!m_Flying);
             if (input.capture)
             {
@@ -255,6 +256,7 @@ namespace Pnw.CampusSim
             public bool fast;
             public bool toggleFly;
             public bool toggleCartKeys;
+            public bool ringBell;
             public bool capture;
             public bool release;
         }
@@ -275,6 +277,7 @@ namespace Pnw.CampusSim
                 f.fast = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
                 f.toggleFly = keyboard.fKey.wasPressedThisFrame;
                 f.toggleCartKeys = keyboard.cKey.wasPressedThisFrame;
+                f.ringBell = keyboard.bKey.wasPressedThisFrame;
                 f.release = keyboard.escapeKey.wasPressedThisFrame;
             }
 
@@ -294,6 +297,7 @@ namespace Pnw.CampusSim
             f.fast = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
             f.toggleFly = Input.GetKeyDown(KeyCode.F);
             f.toggleCartKeys = Input.GetKeyDown(KeyCode.C);
+            f.ringBell = Input.GetKeyDown(KeyCode.B);
             f.release = Input.GetKeyDown(KeyCode.Escape);
             f.capture = Input.GetMouseButtonDown(0);
             // The default "Mouse X" / "Mouse Y" axes are pixels x 0.1 (Input Manager sensitivity 0.1).

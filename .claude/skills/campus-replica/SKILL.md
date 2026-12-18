@@ -9,7 +9,8 @@ Inputs live in `worlds_src/`; `tools/gen_campus.py` builds the campus, the route
 ground model from them. Unity (the simulator since D-022) is built from that output by
 `python tools/unity_look/build_all.py`; the SDF world the generator also writes is now only
 `tools/unity_export.py`'s input (the Gazebo simulator is at the tag `gazebo-final`). Change the data or the generator, never the Unity scene. Sources and their licences:
-`docs/campus-sources.md`. Keep that file current.
+`docs/campus-sources.md`. Keep that file current. A building, the bell tower, a sign or a lamp made to look one to one
+is the landmarks layer: the `campus-landmarks` skill.
 
 ## Rules
 

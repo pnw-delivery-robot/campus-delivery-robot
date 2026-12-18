@@ -44,8 +44,13 @@ def _morph(mask: np.ndarray, px: int, grow: bool) -> np.ndarray:
     """Grow or shrink a mask by `px` pixels (square neighbourhood)."""
     if px < 1:
         return mask
-    f = ImageFilter.MaxFilter(2 * px + 1) if grow else ImageFilter.MinFilter(2 * px + 1)
-    return np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(f)) > 127
+    try:                                   # separable, so the 15 cm campus photo (35 million pixels) takes seconds
+        from scipy import ndimage
+        f = ndimage.maximum_filter if grow else ndimage.minimum_filter
+        return f(np.asarray(mask, bool), size=2 * px + 1, mode="constant", cval=not grow)
+    except ImportError:
+        f = ImageFilter.MaxFilter(2 * px + 1) if grow else ImageFilter.MinFilter(2 * px + 1)
+        return np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(f)) > 127
 
 
 def _blur(a: np.ndarray, radius: float) -> np.ndarray:
@@ -113,66 +118,255 @@ def _adjoining(excess: list, step: float = 0.5) -> list:
     return out
 
 
+STRAIGHT, FILLET_MIN, FILLET_MAX, FILLET_ANGLES = 4.0, 0.4, 6.0, (15.0, 150.0)
+SAME_WIDTH, SAME_MIDDLE = 0.3, 0.35
+# share: stretches of one walkway whose widths differ by less are one width; m: and whose middles lie this close
+# to the line's, one middle (_strips)
+# degrees: consecutive stretches of one walkway that turn less than this are one straight walk and get one pair
+#   of edges; m: the smallest and largest radius of a rounded corner between two walks that is drawn as one
+#   (larger: a paved place, the photo's outline is kept); degrees: between which angles two walks get one
+
+
 def _strips(seen: np.ndarray, walks: list, x0: float, y1: float, mx: float, my: float):
-    """One straight-edged strip per stretch of mapped walkway. Returns ([(quad, [quads to clear])], counts).
-    quad: the strip's four corners in metres. To clear: where the photo's own ragged run of that walkway lies."""
+    """One straight-edged strip per stretch of mapped walkway. Returns (stretches, counts). A stretch: its ends
+    a and b, unit direction u, length L, lo and hi (its two edges, metres to the left of a -> b), kind and
+    cleared (quads where the photo's own ragged run of that walkway lies). Stretches of one walkway that go
+    straight on (within STRAIGHT degrees) are read together and share their edges, so a straight walk has no
+    step at every map point."""
     H, W = seen.shape
     lat = np.arange(-REACH, REACH + 1e-6, max(mx, my))
     mid = len(lat) // 2
     out, counts = [], {"edges read off the photo": 0, "map width, photo shows nothing": 0, "paved place, photo kept": 0}
-    for width, pts in walks:
-        for a, b in zip(pts[:-1], pts[1:]):
-            L = math.hypot(b[0] - a[0], b[1] - a[1])
-            if L < 0.3:
+
+    def read(a, b):
+        """The concrete at the line a -> b, every half metre: [(t, left, right)], how many places, on the picture?"""
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+        nx, ny = -uy, ux
+        ts = np.arange(0.25, L, 0.5) if L >= 1.0 else np.array([L / 2])
+        px = a[0] + ux * ts[:, None] + nx * lat[None, :]
+        py = a[1] + uy * ts[:, None] + ny * lat[None, :]
+        u, v = ((px - x0) / mx).astype(int), ((y1 - py) / my).astype(int)
+        ok = (u >= 0) & (u < W) & (v >= 0) & (v < H)
+        rows = np.zeros(u.shape, bool)
+        rows[ok] = seen[v[ok], u[ok]]
+        runs = []
+        for k in range(len(ts)):
+            r = rows[k]
+            close = np.nonzero(r & (np.abs(lat) <= NEAR))[0]
+            if not len(close):
                 continue
-            ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
-            nx, ny = -uy, ux
-            ts = np.arange(0.25, L, 0.5) if L >= 1.0 else np.array([L / 2])
-            px = a[0] + ux * ts[:, None] + nx * lat[None, :]
-            py = a[1] + uy * ts[:, None] + ny * lat[None, :]
-            u, v = ((px - x0) / mx).astype(int), ((y1 - py) / my).astype(int)
-            ok = (u >= 0) & (u < W) & (v >= 0) & (v < H)
-            on_picture = bool(ok[:, mid].any())
-            rows = np.zeros(u.shape, bool)
-            rows[ok] = seen[v[ok], u[ok]]
-            runs = []                                          # (t, left, right) of the concrete at the line
-            for k in range(len(ts)):
-                r = rows[k]
-                close = np.nonzero(r & (np.abs(lat) <= NEAR))[0]
-                if not len(close):
-                    continue
-                i = j = int(close[np.argmin(np.abs(close - mid))])
-                while i > 0 and r[i - 1]:
-                    i -= 1
-                while j < len(lat) - 1 and r[j + 1]:
-                    j += 1
-                runs.append((float(ts[k]), float(lat[i]), float(lat[j])))
+            i = j = int(close[np.argmin(np.abs(close - mid))])
+            while i > 0 and r[i - 1]:
+                i -= 1
+            while j < len(lat) - 1 and r[j + 1]:
+                j += 1
+            runs.append((float(ts[k]), float(lat[i]), float(lat[j])))
+        return runs, len(ts), bool(ok[:, mid].any())
+
+    for width, pts in walks:
+        legs = [(a, b) for a, b in zip(pts[:-1], pts[1:]) if math.hypot(b[0] - a[0], b[1] - a[1]) >= 0.05]
+        groups = []                                            # runs of legs that go straight on
+        for a, b in legs:
+            ang = math.atan2(b[1] - a[1], b[0] - a[0])
+            if groups and abs((ang - groups[-1][0] + math.pi) % (2 * math.pi) - math.pi) <= math.radians(STRAIGHT):
+                groups[-1][1].append((a, b))
+            else:
+                groups.append((ang, [(a, b)]))
+        done = []
+        for _, group in groups:
+            got = [read(a, b) for a, b in group]
+            runs = [r for g in got for r in g[0]]
+            places = sum(g[1] for g in got)
             left, right, kind = -width / 2, width / 2, "map width, photo shows nothing"
-            if len(runs) >= max(3, 0.3 * len(ts)):
+            if len(runs) >= max(3, 0.3 * places):
                 lo, hi = float(np.median([r[1] for r in runs])), float(np.median([r[2] for r in runs]))
                 if hi - lo >= PLAZA:
                     kind = "paved place, photo kept"
                 elif abs((lo + hi) / 2) <= MAX_OFF and hi - lo >= 0.9:
                     left, right, kind = lo, hi, "edges read off the photo"
-            counts[kind] += on_picture
-            e = (right - left) / 2                              # square ends, so strips meet at corners
+            done.append([group, got, left, right, kind, sum(math.dist(a, b) for a, b in group)])
+        # one walkway, one width (17 Dec): the stretches between its bends were read one by one, and their widths
+        # differed by a few tenths, a step at every bend. Where a stretch's width is within SAME_WIDTH of the
+        # walkway's (the median over its read stretches, by length), it gets that width about its own middle;
+        # a stretch the photo shows nothing of gets it about the line.
+        read_ = [d_ for d_ in done if d_[4] == "edges read off the photo"]
+        if len(read_) >= 2:
+            ws = np.array([d_[3] - d_[2] for d_ in read_])
+            order = np.argsort(ws)
+            cum = np.cumsum(np.array([d_[5] for d_ in read_])[order])
+            common = float(ws[order][np.searchsorted(cum, cum[-1] / 2)])
+            mids = np.array([(d_[2] + d_[3]) / 2 for d_ in read_])
+            middle = float(mids[order][np.searchsorted(cum, cum[-1] / 2)])   # (near enough: by width's order)
+            for d_ in read_:
+                if abs((d_[3] - d_[2]) - common) <= SAME_WIDTH * common:
+                    centre = (d_[2] + d_[3]) / 2
+                    if abs(centre - middle) <= SAME_MIDDLE:             # nor a step sideways at each bend
+                        centre = middle
+                    d_[2], d_[3] = centre - common / 2, centre + common / 2
+            for d_ in done:                                    # under trees: that width too, not the map's
+                if d_[4] == "map width, photo shows nothing":
+                    d_[2], d_[3] = -common / 2, common / 2
+        for group, got, left, right, kind, _ in done:
+            for (a, b), (seg_runs, _, on_picture) in zip(group, got):
+                L = math.hypot(b[0] - a[0], b[1] - a[1])
+                ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+                nx, ny = -uy, ux
+                counts[kind] += on_picture and L >= 0.3
 
-            def quad(t0, t1, l, r):
-                return [(a[0] + ux * t0 + nx * l, a[1] + uy * t0 + ny * l), (a[0] + ux * t1 + nx * l, a[1] + uy * t1 + ny * l),
-                        (a[0] + ux * t1 + nx * r, a[1] + uy * t1 + ny * r), (a[0] + ux * t0 + nx * r, a[1] + uy * t0 + ny * r)]
-            cleared = []
-            if kind == "edges read off the photo":             # take out the photo's version of this stretch,
-                beyond_l = _adjoining([left - l for t, l, r in runs])     # but not paving that adjoins the walk
-                beyond_r = _adjoining([r - right for t, l, r in runs])
-                for (t, l, r), bl, br in zip(runs, beyond_l, beyond_r):
-                    if bl or br:
-                        cleared.append(quad(t - 0.3, t + 0.3, left if bl else min(left, l - 0.3), right if br else max(right, r + 0.3)))
-                    elif r - l <= (right - left) + 1.5:
-                        cleared.append(quad(t - 0.3, t + 0.3, l - 0.3, r + 0.3))
-            out.append((quad(-e, L + e, left, right), cleared))
+                def quad(t0, t1, l, r):
+                    return [(a[0] + ux * t0 + nx * l, a[1] + uy * t0 + ny * l), (a[0] + ux * t1 + nx * l, a[1] + uy * t1 + ny * l),
+                            (a[0] + ux * t1 + nx * r, a[1] + uy * t1 + ny * r), (a[0] + ux * t0 + nx * r, a[1] + uy * t0 + ny * r)]
+                cleared = []
+                if kind == "edges read off the photo":         # take out the photo's version of this stretch,
+                    beyond_l = _adjoining([left - l for t, l, r in seg_runs])     # but not paving that adjoins the walk
+                    beyond_r = _adjoining([r - right for t, l, r in seg_runs])
+                    for (t, l, r), bl, br in zip(seg_runs, beyond_l, beyond_r):
+                        if bl or br:
+                            cleared.append(quad(t - 0.3, t + 0.3, left if bl else min(left, l - 0.3), right if br else max(right, r + 0.3)))
+                        elif r - l <= (right - left) + 1.5:
+                            cleared.append(quad(t - 0.3, t + 0.3, l - 0.3, r + 0.3))
+                out.append({"a": tuple(a), "b": tuple(b), "u": (ux, uy), "L": L, "lo": left, "hi": right, "kind": kind,
+                            "quad": quad(0.0, L, left, right), "cleared": cleared})
     return out, counts
 
 
+def _junctions(stretches: list, seen: np.ndarray, x0: float, y1: float, mx: float, my: float):
+    """Where walkway stretches meet: one clean polygon per meeting point, and a rounded corner between two walks
+    where the photo shows one. Returns (polygons to fill, polygons where the photo's own version is taken out,
+    the rounded corners as [x, y, radius]).
+
+    At a meeting point the stretches are taken in order round it. Two neighbours' facing edges meet in a
+    corner; the strips end at the point itself (a walk's end keeps a square end half its width long), so no
+    strip's square end sticks out past another walk's edge. A rounded corner is a circle touching both edges, its radius fitted to the
+    photo (_fillet); shadow and trees give a square corner."""
+    H, W = seen.shape
+
+    def at(X, Y):
+        u, v = ((X - x0) / mx).astype(int), ((y1 - Y) / my).astype(int)
+        ok = (u >= 0) & (u < W) & (v >= 0) & (v < H)
+        out = np.zeros(X.shape, bool)
+        out[ok] = seen[v[ok], u[ok]]
+        return out
+    nodes = {}
+    for s in stretches:
+        ux, uy = s["u"]
+        for end, d, lo, hi in ((s["a"], (ux, uy), s["lo"], s["hi"]), (s["b"], (-ux, -uy), -s["hi"], -s["lo"])):
+            nodes.setdefault((round(end[0], 2), round(end[1], 2)), []).append({"d": d, "lo": lo, "hi": hi, "L": s["L"]})
+    fills, clears, rounded = [], [], []
+    for N, arms in nodes.items():
+        arms.sort(key=lambda r: math.atan2(r["d"][1], r["d"][0]))
+        poly = []
+        for i, A in enumerate(arms):
+            B = arms[(i + 1) % len(arms)]
+            (dx, dy), (ex, ey) = A["d"], B["d"]
+            P = (N[0] - dy * A["hi"], N[1] + dx * A["hi"])        # A's edge on its counter-clockwise side
+            Q = (N[0] - ey * B["lo"], N[1] + ex * B["lo"])        # the next stretch's edge on its clockwise side
+            poly.append(P)
+            if len(arms) == 1:                                    # a walk's end: square, half its width long
+                e = (A["hi"] - A["lo"]) / 2
+                poly += [(P[0] - dx * e, P[1] - dy * e), (Q[0] - dx * e, Q[1] - dy * e), Q]
+                continue
+            phi = (math.atan2(ey, ex) - math.atan2(dy, dx)) % (2 * math.pi) or 2 * math.pi
+            den = dx * ey - dy * ex
+            if abs(den) > 0.17:                                   # the two edges are not parallel
+                wx, wy = Q[0] - P[0], Q[1] - P[1]
+                s_, t_ = (wx * ey - wy * ex) / den, (wx * dy - wy * dx) / den
+                C = (P[0] + dx * s_, P[1] + dy * s_)
+                widest = max(abs(A["hi"]), abs(A["lo"]), abs(B["hi"]), abs(B["lo"]))
+                if phi < math.pi and -0.05 <= s_ <= A["L"] and -0.05 <= t_ <= B["L"]:
+                    poly.append(C)
+                    arc = _fillet(C, A["d"], B["d"], phi, min(A["L"] - s_, B["L"] - t_), at)
+                    if arc:
+                        fills.append(arc[0])
+                        clears.append(arc[1])
+                        rounded.append([round(C[0], 1), round(C[1], 1), round(arc[2], 1)])
+                elif phi > math.pi and math.dist(C, N) <= 2.5 * widest:
+                    poly.append(C)                                # the outside of a bend: a mitre
+            poly.append(Q)
+        if len(poly) >= 3:
+            fills.append(poly)
+    return fills, clears, rounded
+
+
+def _fillet(C, d, e, phi, room, at):
+    """The rounded corner at C between the edges that leave it along d and e (angle phi between them), fitted to
+    the photo: `at(xs, ys)` says where it shows concrete. Every radius from none to FILLET_MAX is tried against
+    the photo over the whole corner (points 0.2 m apart, none within 0.25 m of an edge, where a strip's edge and
+    the photo's may differ); the one that explains most points better than a square corner is drawn, if the
+    photo shows concrete on 85 % of it and lawn on 70 % of the metre beyond its arc. (outline, the area to take the photo's version out of, radius) or None."""
+    if not math.radians(FILLET_ANGLES[0]) <= phi <= math.radians(FILLET_ANGLES[1]):
+        return None
+    half = phi / 2
+    sn, tn = math.sin(half), math.tan(half)
+    bn = math.hypot(d[0] + e[0], d[1] + e[1])
+    bx, by = (d[0] + e[0]) / bn, (d[1] + e[1]) / bn
+    reach = min(room, 12.0)                                       # how far along each edge the corner is looked at
+    if reach < 1.0:
+        return None
+    g = np.arange(0.1, reach, 0.2)
+    A, B = np.meshgrid(g, g)
+    keep = (A * math.sin(phi) >= 0.25) & (B * math.sin(phi) >= 0.25)
+    A, B = A[keep], B[keep]
+    if len(A) < 12:
+        return None
+    X, Y = C[0] + d[0] * A + e[0] * B, C[1] + d[1] * A + e[1] * B
+    photo = at(X, Y)
+    along = (X - C[0]) * bx + (Y - C[1]) * by                     # how far out from the corner
+    vote = np.where(photo, 1, -1)
+    best = (0, 0.0, None)
+    for R in np.arange(FILLET_MIN, min(FILLET_MAX, (reach - 0.3) * tn) + 1e-6, 0.1):
+        T, oc = R / tn, R / sn
+        cx, cy = C[0] + bx * oc, C[1] + by * oc
+        paved = (A <= T) & (B <= T) & (along <= oc) & ((X - cx) ** 2 + (Y - cy) ** 2 >= R * R)
+        gain = int(vote[paved].sum())                             # points this corner explains better than a square one
+        if gain > best[0]:
+            best = (gain, float(R), paved)
+    gain, R, paved = best
+    if R <= 0 or R >= FILLET_MAX - 0.05 or gain < 4:
+        return None                    # none; or as large as was tried: a paved place, the photo's outline stays
+    T = R / tn
+    beyond = (A <= T + 1.0) & (B <= T + 1.0) & ~paved             # just past the arc there must be lawn
+    if photo[paved].mean() < 0.85 or (beyond.sum() >= 4 and photo[beyond].mean() > 0.3):
+        return None
+    T, oc = R / tn, R / sn
+    cx, cy = C[0] + bx * oc, C[1] + by * oc
+    T1, T2 = (C[0] + d[0] * T, C[1] + d[1] * T), (C[0] + e[0] * T, C[1] + e[1] * T)
+    a1, a2 = math.atan2(T1[1] - cy, T1[0] - cx), math.atan2(T2[1] - cy, T2[0] - cx)
+    da = (a2 - a1 + math.pi) % (2 * math.pi) - math.pi
+    n = max(4, int(abs(da) * R / 0.15))
+    arc = [(cx + R * math.cos(a1 + da * j / n), cy + R * math.sin(a1 + da * j / n)) for j in range(n + 1)]
+    far = min(reach, T + 1.0)
+    return [C] + arc, [C, (C[0] + d[0] * far, C[1] + d[1] * far), (C[0] + e[0] * far, C[1] + e[1] * far)], R
+
+
+SHADE_FRINGE = 3.0   # m: how far from a strip paving seen only in deep shadow is not believed
+FRINGE = 1.2      # m: paving the photo alone shows that lies wholly this close to a walkway strip is the strip's
+#                   own ragged edge (teeth and bumps where shadow and leaves broke it up), not a pad of its own
+
+
+def _off_the_strips(photo: np.ndarray, strips: np.ndarray, dark: np.ndarray, mx: float) -> np.ndarray:
+    """photo without the strips' ragged fringe (17 Dec): within FRINGE of a strip, paving the photo alone shows
+    is kept only next to paving it shows further out (where a plaza, a landing or a pad meets the walk), and
+    what that leaves of a piece under 2 m2 goes too. In deep shadow (`dark`) within SHADE_FRINGE of a strip the
+    photo is not trusted at all: there its 'concrete' is the edge of a tree's or a building's shadow."""
+    try:
+        from scipy import ndimage
+    except ImportError:
+        return photo
+    f = max(1, int(round(FRINGE / mx)))
+    photo = photo & ~(dark & _morph(strips, int(round(SHADE_FRINGE / mx)), True))
+    band = _morph(strips, f, True)
+    out = photo & (~band | _morph(photo & ~band, f, True))
+    lab, n = ndimage.label(out)
+    if n:
+        size = ndimage.sum(out, lab, np.arange(1, n + 1)) * mx * mx
+        small = np.isin(lab, np.nonzero(size < 2.0)[0] + 1) & _morph(strips, 2 * f, True)
+        out &= ~small
+    return out
+
+
+CAMPUS_15CM = "campus_img_15cm"      # worlds_src/indiana/meta.json: the 2023 photo of the whole campus at 15 cm
 SURFACE = {"lawn": 0, "pavement": 80, "car surface": 160, "paving at road level": 240}    # grey values of *_surface.png
 KERB = 0.4             # m, the concrete band drawn along every car surface (the curb's top)
 CAMPUS_MARGIN = 30.0   # the photo is trusted to show paving this far from a campus building or car park
@@ -297,13 +491,19 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     # (the concrete seen across the line every half metre, median over the stretch), and the photo's own
     # ragged version of the same walkway is taken out. Where the photo shows nothing (trees, shadow) the strip
     # has the map's width, centred on the line. Wide paved places (a plaza) keep the photo's outline.
-    strips, counts = _strips(seen, walks, x0, y1, mx, my)
+    stretches, counts = _strips(seen, walks, x0, y1, mx, my)
+    meetings, rounded_clear, corners = _junctions(stretches, seen, x0, y1, mx, my)
+    counts["rounded corners"] = len(corners)
     strip_im, clear_im = Image.new("L", (W, H), 0), Image.new("L", (W, H), 0)
     ds, dc = ImageDraw.Draw(strip_im), ImageDraw.Draw(clear_im)
-    for quad, cleared in strips:
-        ds.polygon(to_px(quad), fill=255)
-        for q in cleared:
+    for st in stretches:
+        ds.polygon(to_px(st["quad"]), fill=255)
+        for q in st["cleared"]:
             dc.polygon(to_px(q), fill=255)
+    for q in rounded_clear:
+        dc.polygon(to_px(q), fill=255)
+    for q in meetings:
+        ds.polygon(to_px(q), fill=255)
     seen = seen & ~(np.asarray(clear_im) > 127)
     filled = (np.asarray(strip_im) > 127) & ~is_roof
 
@@ -314,10 +514,19 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     is_ramp = area_mask(ramps, step=1) if len(ramps) else np.zeros((H, W), bool)
     is_grade = area_mask(grades, step=1) & ~is_ramp if len(grades) else np.zeros((H, W), bool)
     is_car &= ~is_ramp & ~is_grade
-    walk = ((seen | filled | is_paved) & (forced != 1)) | (forced == 2)
-    # straight edges: the walkways as outlines, smoothed over 0.25 m and simplified to straight runs within
-    # 0.2 m, then drawn again. A walkway's edge is a line, not the photo's pixel noise.
-    walk = _straighten(walk, 0.25 / mx, 0.2 / mx, 1.5 / (mx * my))
+    # What the photo alone shows (plazas, aprons, landings, walks the map does not have) gets straight edges:
+    # its outlines smoothed over 0.25 m and simplified to straight runs within 0.2 m, then drawn again. The
+    # strips, the meeting points, the rounded corners and the site patches are drawn as they are, after that:
+    # they are exact shapes already, and simplifying them again cut every arc into a few flat pieces (the bell
+    # tower's round pad came out as a lumpy twelve-sided blob).
+    exact = filled | (forced == 2)
+    photo = (seen | is_paved) & ~exact
+    photo = _morph(_morph(photo, k, False), k, True)           # the ragged fringe along a strip's edge goes
+    photo = _off_the_strips(photo, filled, in_shadow & ~is_paved, mx)    # and so do the teeth beside it
+    # (straightened together with the exact shapes, so a plaza runs into its walks without a seam, and kept only
+    # within 0.35 m of what the photo showed, so no exact edge is moved)
+    photo = _straighten(photo | exact, 0.25 / mx, 0.2 / mx, 1.5 / (mx * my)) & _morph(photo, k, True)
+    walk = ((photo | exact) & (forced != 1)) | (forced == 2)
     # the curb's top: a concrete band along every car surface, because the model has a curb along every one
     # (width estimated; real kerbs here are about 0.15 m of kerb and up to 0.6 m of gutter, by the photo)
     kerb = _morph(is_car, max(1, int(round(KERB / mx))), True) & ~is_car & (forced != 1) & ~is_grade
@@ -367,6 +576,9 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     paint_on_asphalt = is_car & (lum > 150) & ~flush & ~own_area   # markings, and concrete laid flush in a drive
     out[paint_on_asphalt] = np.clip(a[paint_on_asphalt] * 1.05, 0, 255)
     out[(np.asarray(painted) > 127) & is_car] = YELLOW
+    for mk in markings:                                        # pavers and joints laid into a plaza
+        if mk.get("kind") == "paver_ring":
+            _paver_ring(mk, out, walk, shade, x0, y1, mx, my)
     edge = _morph(walk, 1, True) & ~walk & ~is_car             # a thin darker line round every walkway
     out[edge] *= 0.72
     picture = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
@@ -374,8 +586,43 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     # (shadow, under a roof), 0 something else
     picture.info["evidence"] = Image.fromarray(evidence)
     picture.info["strips"] = counts
+    picture.info["corners"] = corners
     picture.info["surface"] = Image.fromarray(surface)
     return picture
+
+
+BRICK = (150, 98, 80)
+
+
+def _paver_ring(mk: dict, out: np.ndarray, walk: np.ndarray, shade: np.ndarray, x0: float, y1: float,
+                mx: float, my: float) -> None:
+    """A `paver_ring` marking: a band of brick pavers `band_m` wide inside a circle of `radius_m`, a brick
+    square standing on a corner (`diamond_m` from its middle to a corner) at the centre, and straight joints
+    from the ring out to the points in `joints_to`. Painted on paving only."""
+    H, W = walk.shape
+    (cx, cy), r, band = mk["centre"], mk["radius_m"], mk["band_m"]
+    reach = max([r] + [math.dist((cx, cy), q) for q in mk.get("joints_to", [])]) + 1.0
+    u0, u1 = max(0, int((cx - reach - x0) / mx)), min(W, int((cx + reach - x0) / mx) + 1)
+    v0, v1 = max(0, int((y1 - cy - reach) / my)), min(H, int((y1 - cy + reach) / my) + 1)
+    if u1 <= u0 or v1 <= v0:
+        return
+    dx = (x0 + (np.arange(u0, u1) + 0.5) * mx - cx)[None, :]
+    dy = (y1 - (np.arange(v0, v1) + 0.5) * my - cy)[:, None]
+    d = np.hypot(dx, dy)
+    brick = np.abs(d - (r - band / 2)) <= band / 2
+    if mk.get("diamond_m"):
+        brick |= np.abs(dx) + np.abs(dy) <= mk["diamond_m"]
+    joint = np.zeros(d.shape, bool)
+    for qx, qy in mk.get("joints_to", []):
+        L = math.hypot(qx - cx, qy - cy)
+        ux, uy = (qx - cx) / L, (qy - cy) / L
+        t = dx * ux + dy * uy
+        joint |= (np.abs(-dx * uy + dy * ux) <= 0.06) & (t >= r) & (t <= L)
+    on = walk[v0:v1, u0:u1]
+    o, sh = out[v0:v1, u0:u1], np.clip(shade[v0:v1, u0:u1], 0.9, 1.05)
+    o[joint & on] *= 0.8
+    m = brick & on
+    o[m] = np.array(BRICK, np.float32)[None, :] * sh[m][:, None]
 
 
 def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campus: list = (), paved: list = (),
@@ -389,7 +636,7 @@ def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campu
     h.update(np.asarray(raised, dtype=np.float32).tobytes())
     h.update(json.dumps([roofs, walks, campus, paved, open_sky, campus_paths, patches, ramps, markings, houses]
                         + ([grades, low_lawns] if len(grades) or len(low_lawns) else []), sort_keys=True, default=float).encode())
-    for key in ("img", "route_img"):
+    for key in ("img", "route_img", CAMPUS_15CM):
         if key in meta:
             h.update((SRC / "indiana" / meta[key]["file"]).read_bytes())
     stamp = out_dir / "painted.json"
@@ -397,19 +644,28 @@ def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campu
         old = json.loads(stamp.read_text())
         if old.get("inputs") == h.hexdigest() and all((out_dir / n).exists() for n in old.get("walkway_share", {})):
             return old["walkway_share"]
-    done, strips = {}, {}
+    done, strips, corners = {}, {}, {}
     for key, name in (("img", "aerial.jpg"), ("route_img", "route.jpg")):
         if key not in meta:
             continue
-        im = paint(SRC / "indiana" / meta[key]["file"], meta[key]["ext"], meta["lat0"], meta["lon0"], raised, roofs, walks,
-                   campus, paved, open_sky, campus_paths, patches, ramps, markings, houses, grades, low_lawns)
-        im.save(out_dir / name, quality=90)
+        src, up = meta[key], 2
+        if key == "img" and CAMPUS_15CM in meta:               # the same extent at 0.113 by 0.15 m: read as it is
+            src, up = meta[CAMPUS_15CM], 1
+            assert src["ext"] == meta[key]["ext"], "the 15 cm campus photo must cover what the 50 cm one does"
+        im = paint(SRC / "indiana" / src["file"], src["ext"], meta["lat0"], meta["lon0"], raised, roofs, walks,
+                   campus, paved, open_sky, campus_paths, patches, ramps, markings, houses, grades, low_lawns, up=up)
+        if up == 1:      # the picture is draped on the truth layer's ground, which the look layers cover: kept at
+            im.resize((im.width // 2, im.height // 2), Image.LANCZOS).save(out_dir / name, quality=90)   # its old size
+        else:
+            im.save(out_dir / name, quality=90)
         im.info["evidence"].save(out_dir / (Path(name).stem + "_photo_concrete.png"), optimize=True)
         im.info["surface"].save(out_dir / (Path(name).stem + "_surface.png"), optimize=True)
         a = np.asarray(im).astype(int)
         done[name] = round(float(((a[..., 0] > 150) & (abs(a[..., 0] - a[..., 2]) < 40)).mean()), 3)
         strips[name] = im.info["strips"]
-    stamp.write_text(json.dumps({"inputs": h.hexdigest(), "walkway_share": done, "walkway_stretches": strips}))
+        corners[name] = im.info["corners"]
+    stamp.write_text(json.dumps({"inputs": h.hexdigest(), "walkway_share": done, "walkway_stretches": strips,
+                                 "rounded_corners": corners}))
     return done
 
 

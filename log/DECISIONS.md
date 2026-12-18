@@ -392,3 +392,45 @@ Cost: the tests that were the last evidence for lips, braking, curbs, grass, dro
 and the route (`CLAUDE.md` section 6) can no longer be run from `main`, only at the tag, and they test Gazebo, not
 Unity. `params/cart.yaml` keeps `sim_torque_limit` (the Unity cart reads it) and its comments say where the
 removed tests are.
+
+## D-025 · 2026-12-16 · Calumet Hall's delivery door is the glass entrance at its north-east corner (Jih)
+Jih: "yes, the glass door on the corner is the entreance".
+The delivery route ends at the glazed entrance tower at the north end of the hall's east wing, near [-76.9, -289.8],
+not at the courtyard ([-105, -288], an estimate from the illustrated campus map). Photos of the opening (Aug 2026)
+show the glass doors and the "CALUMET HALL" canopy there. Since the same day the hall's outline is its foundation
+slab on the USDA NAIP photo of 1 Aug 2025, which moved it 5.0 m east and 8.7 m south.
+Why: the courtyard point was a guess; the corner door is where people go in.
+Cost: the route ends somewhere else, so its length and its last ramps change (docs/reports/2026-12-16-campus-one-to-one/).
+
+## D-026 · 2026-12-16 · Purdue's floor plans: exterior facts may be used in the public repo, nothing else (Jih)
+Jih, asked whether facts from Purdue's facilities floor plans (read with a team member's own Purdue sign-in) may be
+published: "i would say yes, but limited".
+(1) **May go in this public repo:** what anyone can see from outside: a building's outline, how many storeys, where
+its outer doors and windows are. Each such number says "floor plan, exterior only" in its source, so it can be found
+and removed if Purdue or the team asks.
+(2) **Never in this repo:** the plans themselves, any picture or trace of them, rooms, room names or numbers, uses,
+interior walls, people's names, the building and floor list with areas. They stay off GitHub's public side.
+(3) **Saying so in public:** "outlines and outer doors and windows were checked against Purdue's facilities floor
+plans (Purdue sign-in)". Not "public" or "found on the PNW website": the portal needs a Purdue account.
+A branch of a public GitHub repository cannot be private: every branch is visible. Where private plan data is
+needed, it goes in the private repository `pnw-delivery-robot/campus-private` (made 17 Dec, Jih: "Create private
+repo"; the plan geometry of all 38 buildings is there), not on a branch here.
+Why: the plans are the best source there is for outlines and openings; the exterior is visible to anyone anyway.
+Cost: the rules depend on each number keeping its source label.
+
+## D-027 · 2026-12-17 · Interiors are modelled from the floor plans, privately; the public campus stays hollow shells (Jih)
+Jih: "ok we can push the hollow inside to live open source but make the interiors using the floor plans. use the
+same process and make it private repo", then "put furniture inside the buildings".
+(1) **This public repo** keeps every building as an outside shell (walls, windows, roofs, entrances), hollow
+inside, as before. Its Unity package can load an optional fifth look layer, `interiors`, when its files are present
+in `Campus/`; without them nothing changes. It holds only the loader, a synthetic test room and guards
+(`.gitignore`, `tests/unity_export_check.py`) that stop `campus_interiors*` from ever being committed here.
+(2) **The interiors** (interior walls, glazing, doors, columns, stairs, slabs, ceilings, lights and furniture) are
+generated from the plans' line work by `interiors/` in the private repository `pnw-delivery-robot/campus-private`
+and copied into a local Unity project by hand. D-026 (2) holds for them: none of it, nor any picture of it, comes
+here. The furniture is chosen from each room's size and shape, not read from the plans (their text and furniture
+layers were never read): it is a guess and says so.
+(3) The cart still never goes indoors (indoor links carry no route); interiors are for the people walking the
+simulated campus and for pictures, not evidence about the cart.
+Why: the user wants to walk into the buildings; D-026 keeps plan-derived interiors off the public side.
+Cost: a public build and CI never see the interiors; they are checked only on a team member's machine.

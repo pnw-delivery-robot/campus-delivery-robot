@@ -1,8 +1,10 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
-updated: 2026-12-10
+updated: 2026-12-17
 deliverables:
   gazebo_simulator: removed   # D-024 (finalized D-022, frozen D-018): only at the tag gazebo-final and branch gazebo-archived (0449e7f); the states below that say "working" in simulation are Gazebo results, history
   unity_simulator: in_progress   # simulator of record and source of truth since D-022; D-019, D-020: four layers built and checked in Python (build_all.py); built inside Unity 6000.3.30f1 on Jih's Mac 10 Dec: report clean, EditMode 44/44 (docs/reports/2026-12-10-unity-first-run/); grass tufts read as grass, ground check 30/30 (docs/reports/2026-12-10-unity-tufts/, looks only); Play mode and the Python link not run yet
+  unity_campus_one_to_one: working   # 17 Dec: landmarks layer (15 buildings, bell tower, 102 opening doors), life, ground fixes; all build_all checks, Unity Report clean, EditMode 103/0/4 (LOG 17 Dec); simulation only
+  unity_interiors_layer: working   # D-026, D-027: optional private fifth look layer; loader, synthetic-room tests and guards only, no interior data here; EditMode with and without it (17 Dec, LOG)
   design_v2: working        # D-013 to D-017 (3D LiDAR approved, plan v4): two computers, 12 V 20 Ah battery, placement search, LiDAR 0.30 m; simulation only; owners' review open
   params_to_model: working
   manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; faked gamepad only

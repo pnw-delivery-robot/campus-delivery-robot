@@ -190,6 +190,63 @@ def plaza_concrete(n: int = 1024, seed: int = 3) -> dict:
     return {"albedo": to_img(rgb), "normal": normal_from_height(h, 1.0), "tile_m": 4.8}
 
 
+def brick_pavers(n: int = 1024, seed: int = 12) -> dict:
+    """Grey-buff brick pavers in running bond: bricks 0.20 x 0.10 m laid across the walk (their length along v),
+    every other course moved half a brick, 6 mm sanded joints, each brick its own tone between grey and buff.
+    u runs along the walk; 1.6 m a tile, 16 courses of 8 bricks. The bond is a guess: only the kind and the
+    colour were seen (pnw_hammond_extra.yaml ground.pavers)."""
+    rng = np.random.default_rng(seed)
+    px_m = n / 1.6
+    cw, bl = n // 16, n // 8                                       # a course's width (along u), a brick's length (along v)
+    u, v = np.meshgrid(np.arange(n), np.arange(n))
+    course = u // cw
+    vv = (v + (course % 2) * (bl // 2)) % n
+    brick = vv // bl
+    tone = rng.normal(0.0, 1.0, (16, 8))[course, brick]
+    buff = rng.random((16, 8))[course, brick]
+    base = np.array([150, 146, 138], float)[None, None, :] * (1 - buff[..., None]) \
+        + np.array([178, 164, 142], float)[None, None, :] * buff[..., None]
+    rgb = base * (1 + 0.05 * tone)[..., None]
+    rgb *= (1 + 0.04 * band_noise(n, 100, 450, rng))[..., None]
+    rgb *= (1 + 0.03 * fbm(n, rng, ((2, 6, 0.6), (6, 20, 0.4))))[..., None]
+    j = max(1.5, 0.003 * px_m)                                     # half a joint
+    du = np.minimum(u % cw, cw - u % cw).astype(float)
+    dv = np.minimum(vv % bl, bl - vv % bl).astype(float)
+    joint = np.clip(1 - np.minimum(du, dv) / (j + 0.7), 0, 1)
+    rgb *= (1 - 0.38 * joint)[..., None]
+    h = 0.5 * band_noise(n, 80, 400, rng) + 0.6 * tone - 4.0 * joint
+    return {"albedo": to_img(rgb), "normal": normal_from_height(h, 1.1), "tile_m": 1.6}
+
+
+def street_concrete(n: int = 1024, seed: int = 13) -> dict:
+    """A jointed concrete street (Woodmar, 171st, 172nd, 170th, Ontario): panels 4.5 m long (u, along the street)
+    and 3.0 m wide, sawn joints both ways, a coarser broom finish than a walk, greyer and dirtier, darker where
+    the wheels run. 9.0 m a tile, 2 x 3 panels. Kind and colour seen (Street View May 2024); the panel sizes
+    are guesses."""
+    rng = np.random.default_rng(seed)
+    rgb = _concrete_base(n, rng, (164, 162, 156), grain_amp=0.05)
+    idx = np.arange(n)
+    pu, pv = idx // (n // 2), np.minimum(idx // (n // 3), 2)
+    tone = 1.0 + rng.normal(0, 0.03, (3, 2))
+    rgb *= tone[pv[:, None], pu[None, :]][..., None]
+    h = band_noise(n, 90, 420, rng, aniso=(1.0, 10.0))
+    rgb *= (1 + 0.025 * h)[..., None]
+    wheel = np.zeros(n)                                            # two worn tracks in each 3 m panel
+    for c in (0.8, 2.2):
+        for k in range(3):
+            wheel += np.exp(-(((idx / n * 9.0) - (k * 3.0 + c)) / 0.35) ** 2)
+    rgb *= (1 - 0.05 * np.clip(wheel, 0, 1))[:, None, None]
+    px_m = n / 9.0
+    for axis, joints in ((0, (0, n // 2)), (1, (0, n // 3, 2 * n // 3))):
+        for j0 in joints:
+            dist = np.minimum(np.abs(idx - j0), n - np.abs(idx - j0)).astype(float)
+            groove = np.clip(1 - dist / (0.004 * px_m + 0.7), 0, 1)
+            g2 = groove[None, :] if axis == 0 else groove[:, None]
+            rgb *= (1 - 0.45 * g2)[..., None]
+            h = h - 4.0 * g2
+    return {"albedo": to_img(rgb), "normal": normal_from_height(h, 1.2), "tile_m": 9.0}
+
+
 def asphalt(n: int = 1024, seed: int = 4) -> dict:
     """Dense-graded asphalt a few years old: dark grey binder, lighter stone aggregate showing through, faint
     patches. 4.0 m a tile (4 mm a pixel). The car park material tints it lighter (more weathered)."""
@@ -401,7 +458,9 @@ def blur_rect(a: np.ndarray, r: int) -> np.ndarray:
 
 
 MAKERS = {"grass": grass, "walk": walk_concrete, "plaza": plaza_concrete, "asphalt": asphalt, "curb": curb_concrete,
-          "domes": warning_domes, "paint": paint, "bark": bark, "leaves": leaves, "leaf_card": leaf_card, "tuft": tuft}
+          "domes": warning_domes, "paint": paint, "bark": bark, "leaves": leaves, "leaf_card": leaf_card, "tuft": tuft,
+          "pavers": brick_pavers, "street": street_concrete}
+# new kinds go at the end: a kind's place in this list is in its seed
 
 
 def make_all(seed: int = 0) -> dict:

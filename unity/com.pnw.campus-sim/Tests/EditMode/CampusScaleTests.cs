@@ -539,7 +539,9 @@ namespace Pnw.CampusSim.Tests
         /// under the roof slab, at the point of the ground floor furthest from every wall, hits that
         /// building's floor slab first, at floor_u within 2 cm. A solid block, a wall, a stray mesh or
         /// a missing floor collider inside fails it. Points under an open ground floor (where a soffit
-        /// slab closes the upper storeys) and in courtyards are never used.
+        /// slab closes the upper storeys) and in courtyards are never used. The optional interiors layer (private, D-027)
+        /// fills the shells with slabs, ceilings and furniture: its colliders are stepped over, so this checks the shell
+        /// alone, the same with and without it.
         /// </summary>
         [Test]
         public void Scene_RayDownInsideEachHollowBuildingHitsItsFloorFirst()
@@ -574,7 +576,7 @@ namespace Pnw.CampusSim.Tests
                 // Modules/Physics/ScriptBindings/Physics.bindings.cs:
                 // Raycast(Vector3, Vector3, out RaycastHit, float, int, QueryTriggerInteraction).
                 RaycastHit hit;
-                if (!Physics.Raycast(start, Vector3.down, out hit, reach, Physics.AllLayers, QueryTriggerInteraction.Ignore))
+                if (!CampusInteriorsBuilder.RaycastSkippingInteriors(start, Vector3.down, reach, out hit))
                 {
                     problems.Add(label + ": a ray down from " + CampusTestKit.V(start) + " hits nothing within " + CampusTestKit.F(reach, 1)
                         + " m (no floor collider)");
@@ -583,10 +585,27 @@ namespace Pnw.CampusSim.Tests
 
                 // The truth layer's floor slab, or the buildings layer's floor of the same building when that layer
                 // replaces the truth layer's building colliders (category building_floor, tools/unity_look/buildings.py).
+                // When the landmarks layer stands in for the building (it replaces the buildings layer's floor), its hollow
+                // collision shell has no slab of its own: the ground under it, or the landmark's own collider, at the floor's
+                // level within the tolerance, is the floor (docs/unity/layers.md, "Landmarks").
                 CampusSurface mark;
+                bool landmark = FloorReplacedByLandmark(b.id);
+                // A landmark keeps a stepped building's massing (the Fitness Center's 8.4 m west roof under its 11.8 m
+                // hall roof) where the truth layer has one block: go on down through the same building's own lower roofs.
+                for (int step = 0; landmark && step < 4; step++)
+                {
+                    CampusSurface roof;
+                    if (!CampusSurface.TryGet(hit.collider, out roof) || roof.Layer != CampusLayerManifest.Landmarks
+                        || roof.BuildingId != b.id || hit.point.y - b.floor_u <= CampusTestKit.BuildingTolerance) break;
+                    Vector3 below = hit.point + Vector3.down * 0.05f;
+                    if (!CampusInteriorsBuilder.RaycastSkippingInteriors(below, Vector3.down, below.y + 1f, out hit)) break;
+                }
+
                 bool isFloor = CampusSurface.TryGet(hit.collider, out mark)
                     && (mark.NodeName == b.floor_node
-                        || (mark.Layer == CampusLayerManifest.Buildings && mark.BuildingId == b.id && mark.Category == "building_floor"));
+                        || (mark.Layer == CampusLayerManifest.Buildings && mark.BuildingId == b.id && mark.Category == "building_floor")
+                        || (landmark && ((mark.Layer == CampusLayerManifest.Landmarks && mark.BuildingId == b.id)
+                            || mark.Kind == CampusSurfaceKind.Walk || mark.Kind == CampusSurfaceKind.Lawn)));
                 float level = hit.point.y;
                 if (!isFloor || Mathf.Abs(level - b.floor_u) > CampusTestKit.BuildingTolerance)
                 {
@@ -605,6 +624,24 @@ namespace Pnw.CampusSim.Tests
         }
 
         // ---------------------------------------------------------------- helpers
+
+        /// <summary>True when the landmarks layer is in the scene and stands in for this building's floor node of the
+        /// buildings layer (category building_floor, found switched off).</summary>
+        static bool FloorReplacedByLandmark(string buildingId)
+        {
+            bool present;
+            string problem;
+            CampusLayerManifest landmarks = CampusLayerLoader.TryLoadManifest(CampusLayerManifest.Landmarks, out present, out problem);
+            if (landmarks == null || landmarks.ReplacedNodeCount == 0) return false;
+            CampusSurface[] marks = UnityEngine.Object.FindObjectsByType<CampusSurface>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < marks.Length; i++)
+            {
+                if (marks[i].Layer == CampusLayerManifest.Buildings && marks[i].BuildingId == buildingId && marks[i].Category == "building_floor"
+                    && landmarks.Replaces(marks[i].NodeName) && !marks[i].gameObject.activeInHierarchy) return true;
+            }
+
+            return false;
+        }
 
         /// <summary>
         /// The lowest underside of the buildings layer's roof colliders for one building (category building_roof),

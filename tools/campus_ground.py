@@ -259,8 +259,12 @@ def build(extra, walk_lines, buildings):
     car = np.array(Image.open(SRC / "indiana" / spec["car_surface_mask"]).convert("1"), dtype=bool).copy()
     assert car.shape == (H, W), car.shape
     cov = car.astype(np.float32)                               # share of each cell that is car surface
-    if spec.get("car_outline"):                                # along the route: outlines traced from the 15 cm photo
-        doc = json.loads((SRC / "indiana" / spec["car_outline"]).read_text())
+    # outlines traced from the 15 cm photo (tools/campus_roads.py): the whole campus first (since 16 Dec), then
+    # the route strip on top of it, which was traced at 10 cm and checked edge by edge
+    for key in ("car_outline_campus", "car_outline"):
+        if not spec.get(key):
+            continue
+        doc = json.loads((SRC / "indiana" / spec[key]).read_text())
         e = doc["extent"]
         c0, r0 = _cell(e["x0"], e["y1"])
         c1, r1 = _cell(e["x1"], e["y0"])
@@ -817,7 +821,9 @@ def load_trees(extra, walk_lines, buildings, g: Ground, inside):
     spec = extra["ground"]
     rows = json.loads((SRC / spec["trees"]).read_text())["trees"]
     segs = [(a, b) for _, _, pts in walk_lines for a, b in zip(pts[:-1], pts[1:])]
-    patches = [sp["pts"] for sp in extra.get("site_patches", [])]
+    # a patch marks ground rebuilt since the 2018 survey: its lidar trees are gone, unless the patch only
+    # straightens an edge under trees that still stand (`keep_trees`)
+    patches = [sp["pts"] for sp in extra.get("site_patches", []) if not sp.get("keep_trees")]
     keep = []
     for x, y, h, cr in rows:
         # a tree on a car surface goes; one on a lawn graded down to a street, or on lawn at road level, stays

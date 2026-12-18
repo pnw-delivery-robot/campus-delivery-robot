@@ -256,7 +256,7 @@ namespace Pnw.CampusSim.Tests
     /// open scenes back.
     /// </summary>
     [TestFixture]
-    public sealed class CampusLayerSceneTests
+    public sealed partial class CampusLayerSceneTests
     {
         const float HingeTolerance = CampusDoorBuilder.HingeTolerance;
 
@@ -347,6 +347,8 @@ namespace Pnw.CampusSim.Tests
         [TestCase("ground")]
         [TestCase("buildings")]
         [TestCase("props")]
+        [TestCase("landmarks")]
+        [TestCase("interiors")]
         public void Layer_HidesTheTruthGroupsItNames(string layer)
         {
             Transform root;
@@ -375,6 +377,8 @@ namespace Pnw.CampusSim.Tests
         [TestCase("ground")]
         [TestCase("buildings")]
         [TestCase("props")]
+        [TestCase("landmarks")]
+        [TestCase("interiors")]
         public void Layer_ReplacesTheTruthCollidersItNames(string layer)
         {
             Transform root;
@@ -404,15 +408,20 @@ namespace Pnw.CampusSim.Tests
         [TestCase("ground")]
         [TestCase("buildings")]
         [TestCase("props")]
+        [TestCase("landmarks")]
+        [TestCase("interiors")]
         public void Layer_EveryNodeHasItsCollider(string layer)
         {
             Transform root;
             CampusLayerManifest manifest = LayerOrIgnore(layer, out root);
             Dictionary<string, Transform> byName = Index(root);
             List<string> problems = new List<string>();
+            CampusLayerManifest landmarks = LandmarksInScene();
             for (int i = 0; i < manifest.nodes.Length; i++)
             {
                 CampusLayerNodeEntry entry = manifest.nodes[i];
+                // A node the landmarks layer stands in for has lost its collider on purpose (Landmarks_ tests check it).
+                if (landmarks != null && landmarks.Replaces(entry.name)) continue;
                 Transform node;
                 if (!byName.TryGetValue(entry.name, out node))
                 {
@@ -508,9 +517,12 @@ namespace Pnw.CampusSim.Tests
 
             List<string> problems = new List<string>();
             int leaves = 0;
+            CampusLayerManifest landmarks = LandmarksInScene();
             for (int d = 0; d < manifest.doors.Length; d++)
             {
                 CampusLayerDoorEntry door = manifest.doors[d];
+                // A landmark stands in for the building: its doors are the landmark's shut panes (Landmarks_ tests).
+                if (landmarks != null && landmarks.ReplacesDoor(door)) continue;
                 DoorController controller;
                 if (!controllers.TryGetValue(door.id, out controller))
                 {

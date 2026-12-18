@@ -2,8 +2,8 @@
 //
 // PNW > Build Campus Scene: turns Campus/campus.glb and Campus/campus_manifest.json (written by
 // tools/unity_export.py) into Assets/Scenes/PnwHammondCampus.unity at exactly 1:1 scale, with the look layers
-// (campus_ground.glb, campus_buildings.glb, campus_props.glb and their manifests, docs/unity/layers.md) on top
-// when they are there, physic materials on every collider, a DoorController per door, and two NavMeshes (people
+// (campus_ground.glb, campus_buildings.glb, campus_props.glb, campus_landmarks.glb and their manifests, docs/unity/layers.md) on top
+// when they are there (and the optional, private campus_interiors.glb when a team member has put it there: D-026, D-027), physic materials on every collider, a DoorController per door, and two NavMeshes (people
 // on the walks; the cart on walks and roads).
 // PNW > Campus Report: prints what the open campus scene contains and how big it measures.
 //
@@ -117,6 +117,10 @@ namespace Pnw.CampusSim.Editor
         const float SunAzimuthDegrees = 200f;
         const float SunElevationDegrees = 46f;
 
+        /// <summary>The clock time the sun is put at (CampusSun): ten in the morning, early in the fall term,
+        /// about 124 degrees (south-east) and 35 degrees up. It does not move while the clock runs.</summary>
+        public const float SunClockHour = 10f;
+
         // The route's first segments can be shorter than the cart; the spawn faces the first
         // waypoint that is at least this far from the start on the ground plan.
         const float SpawnHeadingMinMetres = 0.25f;
@@ -133,7 +137,7 @@ namespace Pnw.CampusSim.Editor
             | StaticEditorFlags.ReflectionProbeStatic;
 
         const string LogPrefix = "[CampusSim] ";
-        const int StepCount = 11;
+        const int StepCount = 12;
 
         /// <summary>Where the cart's NavMesh is saved, beside the people's.</summary>
         public const string CartNavMeshObjectName = "CampusNavMeshCart";
@@ -248,6 +252,7 @@ namespace Pnw.CampusSim.Editor
             Step(7, "doors: " + doors.doors + " DoorController(s) with " + doors.leaves + " leaves; outside told by the manifest's normal for "
                 + doors.sideFromManifest + ", by the footprint for "
                 + doors.sideFromFootprint + ", by a truth-layer door for " + doors.sideFromTruthDoor + ", guessed for " + doors.sideGuessed
+                + (doors.replacedByLandmark > 0 ? "; " + doors.replacedByLandmark + " door(s) left out, a landmark stands in for their building" : "")
                 + "; " + doors.hingeMismatches + " leaf origin(s) more than " + F(CampusDoorBuilder.HingeTolerance, 2) + " m from the manifest's hinge"
                 + (doors.doors == 0 ? " (no buildings layer, or it lists no doors: the truth layer's door openings stay open holes)" : ""));
             for (int i = 0; i < doors.warnings.Count; i++)
@@ -255,12 +260,46 @@ namespace Pnw.CampusSim.Editor
                 Debug.LogWarning(LogPrefix + "doors: " + doors.warnings[i]);
             }
 
+            // 7a. Doors the landmarks layer lists itself (its doors key; empty so far, so a landmark's doors are shut panes).
+            CampusLayerResult landmarkLayer = FindLayer(layers, CampusLayerManifest.Landmarks);
+            if (landmarkLayer != null && landmarkLayer.loaded && landmarkLayer.manifest.DoorCount > 0)
+            {
+                CampusDoorBuilder.DoorStats own = CampusDoorBuilder.Build(landmarkLayer, manifest);
+                Physics.SyncTransforms();
+                Debug.Log(LogPrefix + "landmark doors: " + own.doors + " DoorController(s) with " + own.leaves + " leaves");
+                for (int i = 0; i < own.warnings.Count; i++)
+                {
+                    Debug.LogWarning(LogPrefix + "landmark doors: " + own.warnings[i]);
+                }
+            }
+
+            // 7b. The optional interiors layer's own doors (none in a public build).
+            CampusLayerResult interiors = FindLayer(layers, CampusLayerManifest.Interiors);
+            if (interiors != null && interiors.loaded)
+            {
+                CampusDoorBuilder.DoorStats inner = CampusDoorBuilder.Build(interiors, manifest, true);
+                Physics.SyncTransforms();
+                Debug.Log(LogPrefix + "interiors: " + interiors.interiors.Describe() + "; " + inner.doors + " interior DoorController(s) with "
+                    + inner.leaves + " leaves");
+                for (int i = 0; i < inner.warnings.Count; i++)
+                {
+                    Debug.LogWarning(LogPrefix + "interior doors: " + inner.warnings[i]);
+                }
+            }
+            else if (interiors == null || !interiors.present)
+            {
+                // A build without interiors leaves no glass or light material of an earlier build behind.
+                CampusInteriorsBuilder.DeleteSavedMaterials();
+            }
+
             // 8. Light, and URP's Volume when PNW > Set Up URP has been run.
             AddLighting();
             string volume = CampusUrpSetup.AddSceneVolume();
             RenderPipelineAsset activePipeline = GraphicsSettings.currentRenderPipeline;
-            Step(8, "light: directional \"" + SunName + "\" from compass bearing " + F(SunAzimuthDegrees, 0) + " deg at "
-                + F(SunElevationDegrees, 0) + " deg elevation, soft shadows; three-colour ambient (no bake needed); render "
+            float sunBearing, sunElevation;
+            SunNow(out sunBearing, out sunElevation);
+            Step(8, "light: directional \"" + SunName + "\" from compass bearing " + F(sunBearing, 0) + " deg at "
+                + F(sunElevation, 0) + " deg elevation (" + F(SunClockHour, 1) + " h on the clock, CampusSun), soft shadows; three-colour ambient (no bake needed); render "
                 + "pipeline: " + (activePipeline == null ? "Built-in (no pipeline asset assigned; PNW > Set Up URP switches)" : activePipeline.GetType().Name)
                 + (volume != null ? "; " + volume : ""));
 
@@ -288,7 +327,15 @@ namespace Pnw.CampusSim.Editor
                 + " m; " + nav.routeWaypointsOnCartMesh + " of " + nav.routeWaypoints + " route waypoints within 0.5 m of it; saved to "
                 + CartNavMeshAssetPath + ". People: \"" + PeopleObjectName + "\" (Pedestrians) spawns them in Play mode.");
 
-            // 11. Save.
+            // 11. Life and looks: clock, streets and walkway graph, sky and haze, tree crowns, backdrop, cars.
+            CampusLifeBuilder.Stats life = CampusLifeBuilder.Build(campus, manifest, layers);
+            Step(11, "life: " + life.Describe());
+            for (int i = 0; i < life.warnings.Count; i++)
+            {
+                Debug.LogWarning(LogPrefix + "life: " + life.warnings[i]);
+            }
+
+            // 12. Save.
             EnsureFolder(SceneFolder);
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
             {
@@ -297,7 +344,7 @@ namespace Pnw.CampusSim.Editor
             }
 
             AssetDatabase.SaveAssets();
-            Step(11, "saved: " + ScenePath + ". Simulation only. Now run PNW > Campus Report and the EditMode tests "
+            Step(12, "saved: " + ScenePath + ". Simulation only. Now run PNW > Campus Report and the EditMode tests "
                 + "(Window > General > Test Runner, assembly Pnw.CampusSim.Tests.EditMode).");
         }
 
@@ -712,7 +759,10 @@ namespace Pnw.CampusSim.Editor
             sun.shadows = LightShadows.Soft;
             sun.color = new Color(1f, 0.957f, 0.839f);
             sun.intensity = 1f;
-            sunObject.transform.SetPositionAndRotation(new Vector3(0f, 50f, 0f), SunRotation(SunAzimuthDegrees, SunElevationDegrees));
+            float bearing, elevation;
+            SunNow(out bearing, out elevation);
+            sun.intensity = 1.2f;
+            sunObject.transform.SetPositionAndRotation(new Vector3(0f, 50f, 0f), SunRotation(bearing, elevation));
             RenderSettings.sun = sun;
 
             // Three flat colours instead of the skybox: a new scene has no baked ambient probe, and
@@ -728,6 +778,17 @@ namespace Pnw.CampusSim.Editor
                 Debug.LogWarning(LogPrefix + "This project renders with HDRP. HDRP measures a sun in lux and takes its ambient "
                     + "light from a Volume, so the \"" + SunName + "\" light (intensity 1) and the ambient colours set here will "
                     + "look almost black. Set the sun to about 100000 lux and add a sky Volume by hand.");
+            }
+        }
+
+        /// <summary>Where the built scene's sun stands: CampusSun at SunClockHour, else the plain default when that is below 10 degrees.</summary>
+        public static void SunNow(out float bearingDegrees, out float elevationDegrees)
+        {
+            CampusSun.AtClockHour(SunClockHour, out bearingDegrees, out elevationDegrees);
+            if (elevationDegrees < 10f)
+            {
+                bearingDegrees = SunAzimuthDegrees;
+                elevationDegrees = SunElevationDegrees;
             }
         }
 
@@ -891,9 +952,16 @@ namespace Pnw.CampusSim.Editor
             // buildings, structures, furniture, trees and cars: "Not Walkable" for both, which cuts a hole. Roads:
             // walkable for the cart only. Curb faces: "Not Walkable" for the cart only. Everything else (doors, sky
             // things) is not part of either bake. The people's NavMesh therefore stops at every curb, as before.
+            // The interiors layer is never part of either bake: the cart never goes indoors (D-018, D-027) and the people
+            // walk the outside walks, so the NavMeshes are the same with and without it.
             List<CampusSurface> marks = AllMarks(scene);
             for (int i = 0; i < marks.Count; i++)
             {
+                if (marks[i].Layer == CampusLayerManifest.Interiors)
+                {
+                    continue;
+                }
+
                 Collider collider = marks[i].GetComponent<Collider>();
                 if (collider == null || !collider.enabled || collider.isTrigger)
                 {
@@ -1259,7 +1327,8 @@ namespace Pnw.CampusSim.Editor
                     if (found != null) layerRoot = found.gameObject;
                 }
 
-                text.AppendLine("  layer " + layerName + ": " + (layerRoot == null ? "not in the scene (the truth layer stands for it)"
+                text.AppendLine("  layer " + layerName + ": " + (layerRoot == null
+                    ? (CampusLayerManifest.IsOptional(layerName) ? "not present (optional, private)" : "not in the scene (the truth layer stands for it)")
                     : "in the scene, " + layerRoot.GetComponentsInChildren<CampusSurface>(true).Length + " marked objects"));
             }
 
@@ -1382,7 +1451,11 @@ namespace Pnw.CampusSim.Editor
                 CampusLayerResult r = layers[i];
                 if (text.Length > 0) text.Append("; ");
                 text.Append(r.layer).Append(' ');
-                if (!r.present)
+                if (!r.present && CampusLayerManifest.IsOptional(r.layer))
+                {
+                    text.Append("not present (optional, private)");
+                }
+                else if (!r.present)
                 {
                     text.Append("not there (truth layer stands)");
                 }
@@ -1396,6 +1469,10 @@ namespace Pnw.CampusSim.Editor
                         .Append(r.colliders).Append(" colliders; truth renderers hidden ").Append(r.hiddenTruthRenderers)
                         .Append(", truth colliders removed ").Append(r.removedTruthColliders);
                     if (r.disabledAnimators > 0) text.Append(", ").Append(r.disabledAnimators).Append(" glTF animator(s) turned off");
+                    if (r.replacedNodes > 0) text.Append(", stands in for ").Append(r.replacedNodes).Append(" node(s) of earlier layers (")
+                        .Append(r.replacedColliders).Append(" colliders removed)");
+                    if (r.motions > 0) text.Append(", ").Append(r.motions).Append(" moving node(s)");
+                    if (r.flags > 0) text.Append(", ").Append(r.flags).Append(" waving flag(s)");
                     if (r.warnings.Count > 0) text.Append(", ").Append(r.warnings.Count).Append(" warning(s)");
                 }
             }

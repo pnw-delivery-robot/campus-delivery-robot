@@ -395,22 +395,35 @@ def run(dir_: Path, truth: Path, ue: Path | None, photo_root: Path, rebuild: boo
         from PIL import Image
         from scipy.ndimage import gaussian_filter
         meta = json.loads((photo_root / "worlds_src/indiana/meta.json").read_text())
-        r = meta["route_img"]
-        e = r["ext"]
+        Image.MAX_IMAGE_PIXELS = None
         c0 = math.cos(math.radians(meta["lat0"])) * 111320
-        E0, E1 = (e["xmin"] - meta["lon0"]) * c0, (e["xmax"] - meta["lon0"]) * c0
-        N0, N1 = (e["ymin"] - meta["lat0"]) * 110574, (e["ymax"] - meta["lat0"]) * 110574
-        im = np.asarray(Image.open(photo_root / "worlds_src/indiana" / r["file"]).convert("L")).astype(np.float32)
-        H, Wd = im.shape
-        sx, sy = (E1 - E0) / Wd, (N1 - N0) / H
-        im = gaussian_filter(im, 0.6)
+        photos = []                     # the route photo, then the whole-campus one (the same 2023 15 cm flight)
+        for key in ("route_img", "campus_img_15cm"):
+            if key not in meta:
+                continue
+            r = meta[key]
+            e = r["ext"]
+            E0, E1 = (e["xmin"] - meta["lon0"]) * c0, (e["xmax"] - meta["lon0"]) * c0
+            N0, N1 = (e["ymin"] - meta["lat0"]) * 110574, (e["ymax"] - meta["lat0"]) * 110574
+            im = np.asarray(Image.open(photo_root / "worlds_src/indiana" / r["file"]).convert("L")).astype(np.float32)
+            photos.append((E0, E1, N0, N1, gaussian_filter(im, 0.6)))
+        cur = [photos[0]]
 
         def val(e_, n_):
+            E0, E1, N0, N1, im = cur[0]
+            H, Wd = im.shape
+            sx, sy = (E1 - E0) / Wd, (N1 - N0) / H
             return im[int(np.clip(round((N1 - n_) / sy - 0.5), 0, H - 1)), int(np.clip(round((e_ - E0) / sx - 0.5), 0, Wd - 1))]
         good = total = 0
         for st in man["stalls"]:
             if st["status"] == "hatched":
                 continue
+            # a stall is read on the first photo that holds it with a metre to spare (outside, pixels would be clamped)
+            cover = [p for p in photos if p[0] + 1 <= st["e_min"] and st["e_max"] <= p[1] - 1 and p[2] + 1 <= st["n_min"]
+                     and st["n_max"] <= p[3] - 1]
+            if not cover:
+                continue
+            cur[0] = cover[0]
             horiz = abs(st["nose_e"]) > 0.5            # side lines run east-west when the nose points east or west
             a0, a1 = (st["e_min"] + 0.8, st["e_max"] - 0.8) if horiz else (st["n_min"] + 0.8, st["n_max"] - 0.8)
             ts = np.linspace(a0, a1, 12)

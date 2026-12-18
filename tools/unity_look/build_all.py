@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PY = sys.executable
-LAYERS = ["ground", "buildings", "props"]  # order: buildings and props read the truth layer only
+LAYERS = ["ground", "buildings", "props", "landmarks"]  # landmarks last: it reads what it stands in for
 
 
 def run(cmd: list, what: str) -> None:
@@ -70,13 +70,15 @@ def main() -> None:
             continue
         run([PY, tool, "--from", work, "--truth", out, "--out", out], f"{layer} layer")
         built.append(layer)
+    # what moves (streets, crossings, the walkway graph, doors): data, not a mesh (docs/unity/life.md)
+    run([PY, "tools/unity_life.py", "--truth", out, "--from", work, "--out", out], "campus life data")
     if a.skip_checks:
         return
     run([PY, "tests/unity_export_check.py", "--dir", out, "--from", work], "truth layer check")
     for layer in built:
         check = ROOT / "tests" / f"unity_look_{layer}_check.py"
         if check.exists():
-            extra = {"ground": ["--from", work], "props": ["--truth", out, "--from", work]}.get(layer, [])
+            extra = {"ground": ["--from", work], "props": ["--truth", out, "--from", work], "landmarks": ["--truth", out]}.get(layer, [])
             run([PY, check, "--dir", out, *extra], f"{layer} layer check")
     print(f"[build_all] done: truth + {', '.join(built) or 'no layers'} in {out}")
 

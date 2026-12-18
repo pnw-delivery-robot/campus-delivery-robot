@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // The look layers' manifests (Campus/campus_<layer>_manifest.json, the contract in docs/unity/layers.md) as C#
-// classes. One per layer: ground, buildings, props. Each sits beside its GLB and says which of the truth layer's
-// groups it hides and whose colliders it replaces, what collider and surface every node gets, and where the
-// doors and their hinges are.
+// classes. One per layer: ground, buildings, props, landmarks. Each sits beside its GLB and says which of the truth
+// layer's groups it hides and whose colliders it replaces, what collider and surface every node gets, and where the
+// doors and their hinges are. The landmarks layer (tools/unity_look/landmarks.py, 16 Dec 2026) also names single
+// nodes of the buildings and props layers it stands in for (replaces_nodes) and what moves (motions). The optional
+// interiors layer (17 Dec 2026; written by a private generator, never in this repository: D-026, D-027) adds a
+// storey per node and the earlier layers' materials that turn see-through (see_through_materials).
 //
 // Field names are the JSON keys letter for letter (JsonUtility has no rename attribute; Unity Manual 6000.3,
 // "JSON serialization"). Keys a generator writes that are not here (props: e, n, u, yaw_deg, kind, colour,
@@ -40,6 +43,73 @@ namespace Pnw.CampusSim
         public string building_id;
         public bool approximate;
         public string source;
+
+        /// <summary>Landmarks layer: the part (one file of tools/unity_look/landmark_parts/) that drew the node.</summary>
+        public string part;
+
+        /// <summary>Interiors layer: the storey the node belongs to (0 the ground floor, 1 the next, -1 a basement).</summary>
+        public int storey;
+    }
+
+    /// <summary>Landmarks layer: one node of an earlier layer and the part that stands in for it.</summary>
+    [Serializable]
+    public sealed class CampusLayerReplacedByEntry
+    {
+        public string node;
+        public string part;
+    }
+
+    /// <summary>
+    /// Landmarks layer: something that moves (Runtime/Life/LandmarkMotion.cs). kind "swing" turns the node to and fro
+    /// about an axis through its own origin, "spin" turns it round and round. The axis is in the campus frame
+    /// (east, north, up); degrees is the swing's amplitude (or the spin's angle per period, 360 when 0); seconds is
+    /// the period. when (optional): "always", "hour" (for ring_seconds from every full hour of the simulated clock,
+    /// and on demand) or "demand". Left out, a node of category "bell" rings on the hour and anything else always moves.
+    /// </summary>
+    [Serializable]
+    public sealed class CampusLayerMotionEntry
+    {
+        public const string KindSwing = "swing";
+        public const string KindSpin = "spin";
+        public const string WhenAlways = "always";
+        public const string WhenHour = "hour";
+        public const string WhenDemand = "demand";
+
+        public string node;
+        public string kind;
+        public float axis_e;
+        public float axis_n;
+        public float axis_u;
+        public float degrees;
+        public float seconds;
+        public string when;
+        public float ring_seconds;
+        public string note;
+
+        public bool IsKnownKind
+        {
+            get { return kind == KindSwing || kind == KindSpin; }
+        }
+
+        /// <summary>The axis in Unity's frame (X east, Y up, Z north), unit length; zero when the manifest gives none.</summary>
+        public Vector3 AxisUnity
+        {
+            get
+            {
+                Vector3 axis = CampusFrame.ToUnity(axis_e, axis_n, axis_u);
+                return axis.sqrMagnitude > 1e-12f ? axis.normalized : Vector3.zero;
+            }
+        }
+    }
+
+    /// <summary>Landmarks layer: where a group of sizes came from and how sure it is (measured, stated, seen, guess).</summary>
+    [Serializable]
+    public sealed class CampusLayerNoteEntry
+    {
+        public string part;
+        public string what;
+        public string source;
+        public string confidence;
     }
 
     /// <summary>A door of the buildings layer: its leaves, their hinges and how far they open.</summary>
@@ -153,9 +223,32 @@ namespace Pnw.CampusSim
         public const string Ground = "ground";
         public const string Buildings = "buildings";
         public const string Props = "props";
+        public const string Landmarks = "landmarks";
 
-        /// <summary>The layers in the order the scene builder loads them.</summary>
-        public static readonly string[] KnownLayers = { Ground, Buildings, Props };
+        /// <summary>The optional fifth layer: what is inside the buildings. Built privately from Purdue's facilities
+        /// floor plans (D-026, D-027) and never in this repository; loaded when its files are in Campus/. Its absence
+        /// is normal: no warning, no error, nothing else changes.</summary>
+        public const string Interiors = "interiors";
+
+        /// <summary>The layers in the order the scene builder loads them. Landmarks after the first three: it stands in
+        /// for single nodes of the layers before it. Interiors last: it may stand in for nodes too, and makes the
+        /// earlier layers' glass see-through (see_through_materials).</summary>
+        public static readonly string[] KnownLayers = { Ground, Buildings, Props, Landmarks, Interiors };
+
+        /// <summary>True for a layer whose absence is normal in a public build (no warning when it is missing).</summary>
+        public static bool IsOptional(string layerName)
+        {
+            return layerName == Interiors;
+        }
+
+        /// <summary>The interiors layer's node categories (docs/unity/layers.md, "interiors").</summary>
+        public static readonly string[] InteriorCategories =
+        {
+            "interior_wall", "interior_glass", "interior_door", "floor_slab", "ceiling", "stair", "column", "furniture", "light_fixture",
+        };
+
+        public const string CategoryInteriorDoor = "interior_door";
+        public const string CategoryLightFixture = "light_fixture";
 
         public int schema;
         public string layer;
@@ -171,6 +264,61 @@ namespace Pnw.CampusSim
         public CampusLayerAnimationEntry[] animations;
         public CampusLayerMaterialEntry[] materials;
 
+        /// <summary>Landmarks layer: nodes of the buildings and props layers this layer stands in for. The loader
+        /// hides each and removes its colliders; a door whose leaf is among them gets no DoorController.</summary>
+        public string[] replaces_nodes;
+
+        /// <summary>Landmarks layer: the same nodes, each with the part that replaces it.</summary>
+        public CampusLayerReplacedByEntry[] replaced_by;
+
+        /// <summary>Landmarks layer: what moves.</summary>
+        public CampusLayerMotionEntry[] motions;
+
+        /// <summary>Landmarks layer: the parts built into the file.</summary>
+        public string[] parts;
+
+        /// <summary>Interiors layer: names of materials of the buildings and landmarks layers (glass_dark, glass, ...)
+        /// that become see-through glass when the interiors are loaded, so the rooms can be seen from outside.</summary>
+        public string[] see_through_materials;
+
+        // "notes" is not read here: the landmarks layer writes a list of objects under that key (part, what, source,
+        // confidence) and the ground layer a list of plain strings, and JsonUtility has one type per field.
+        // CampusLayerNotes.FromJson reads the landmarks layer's when someone wants them.
+
+        public int MotionCount
+        {
+            get { return motions == null ? 0 : motions.Length; }
+        }
+
+        public int ReplacedNodeCount
+        {
+            get { return replaces_nodes == null ? 0 : replaces_nodes.Length; }
+        }
+
+        /// <summary>True when this layer stands in for the node of that name.</summary>
+        public bool Replaces(string nodeName)
+        {
+            if (replaces_nodes == null || nodeName == null) return false;
+            for (int i = 0; i < replaces_nodes.Length; i++)
+            {
+                if (replaces_nodes[i] == nodeName) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>True when this layer stands in for any leaf of the door (the door then gets no DoorController).</summary>
+        public bool ReplacesDoor(CampusLayerDoorEntry door)
+        {
+            if (door == null || door.leaf_nodes == null) return false;
+            for (int i = 0; i < door.leaf_nodes.Length; i++)
+            {
+                if (Replaces(door.leaf_nodes[i])) return true;
+            }
+
+            return false;
+        }
+
         public int NodeCount
         {
             get { return nodes == null ? 0 : nodes.Length; }
@@ -181,7 +329,7 @@ namespace Pnw.CampusSim
             get { return doors == null ? 0 : doors.Length; }
         }
 
-        /// <summary>The GLB's file name for a layer: campus_ground.glb, campus_buildings.glb, campus_props.glb.</summary>
+        /// <summary>The GLB's file name for a layer: campus_ground.glb, campus_buildings.glb, campus_props.glb, campus_landmarks.glb.</summary>
         public static string GlbFileName(string layerName)
         {
             return "campus_" + layerName + ".glb";
@@ -193,7 +341,8 @@ namespace Pnw.CampusSim
             return "campus_" + layerName + "_manifest.json";
         }
 
-        /// <summary>The layer's root node: Campus plus the name with a capital (CampusGround, CampusBuildings, CampusProps).</summary>
+        /// <summary>The layer's root node: Campus plus the name with a capital (CampusGround, CampusBuildings, CampusProps,
+        /// CampusLandmarks, CampusInteriors).</summary>
         public static string RootNodeName(string layerName)
         {
             if (string.IsNullOrEmpty(layerName))
@@ -292,6 +441,49 @@ namespace Pnw.CampusSim
                 }
             }
 
+            if (replaces_nodes != null)
+            {
+                for (int i = 0; i < replaces_nodes.Length; i++)
+                {
+                    if (string.IsNullOrEmpty(replaces_nodes[i]))
+                    {
+                        return "replaces_nodes[" + i + "] is empty";
+                    }
+                }
+            }
+
+            if (motions != null)
+            {
+                for (int i = 0; i < motions.Length; i++)
+                {
+                    CampusLayerMotionEntry m = motions[i];
+                    if (m == null || string.IsNullOrEmpty(m.node))
+                    {
+                        return "motions[" + i + "] names no node";
+                    }
+
+                    if (!m.IsKnownKind)
+                    {
+                        return "motion of \"" + m.node + "\" has kind \"" + m.kind + "\"; the contract knows swing and spin";
+                    }
+
+                    if (!(m.seconds > 0f))
+                    {
+                        return "motion of \"" + m.node + "\" has a period of " + m.seconds + " s; it must be above zero";
+                    }
+
+                    if (m.AxisUnity == Vector3.zero)
+                    {
+                        return "motion of \"" + m.node + "\" has no axis (axis_e, axis_n, axis_u are all zero)";
+                    }
+
+                    if (FindNode(m.node) == null)
+                    {
+                        return "motion names \"" + m.node + "\", which is not among this layer's nodes";
+                    }
+                }
+            }
+
             return null;
         }
 
@@ -335,6 +527,29 @@ namespace Pnw.CampusSim
             }
 
             return 0f;
+        }
+    }
+
+    /// <summary>The landmarks layer's "notes": read apart from the manifest because the ground layer uses the same
+    /// key for a list of plain strings.</summary>
+    [Serializable]
+    public sealed class CampusLayerNotes
+    {
+        public CampusLayerNoteEntry[] notes;
+
+        /// <summary>The notes of a landmarks manifest; an empty list when it has none or they are plain strings.</summary>
+        public static CampusLayerNoteEntry[] FromJson(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return new CampusLayerNoteEntry[0];
+            try
+            {
+                CampusLayerNotes read = JsonUtility.FromJson<CampusLayerNotes>(json);
+                return read != null && read.notes != null ? read.notes : new CampusLayerNoteEntry[0];
+            }
+            catch (Exception)
+            {
+                return new CampusLayerNoteEntry[0];
+            }
         }
     }
 }

@@ -217,6 +217,13 @@ STYLES = {
         win=dict(kind="none"), bands=[("base", "concrete_light", 0.6)], zones=[("above", 9.0, "metal_ribbed_pale")],
         sides={"south": dict(win=dict(kind="punched", w=1.0, h=2.2, sill=0.9, lights=2, bay=4.0), src="tall two-pane windows at the office end")},
         edge=dict(mat="metal_ribbed_pale", h=0.3), parapet=0.35),
+    **{shed: dict(
+        wall="metal_ribbed_tan", tint=(1.06, 1.04, 1.0), levels=1, frame="dark",
+        src={"wall": "estimated: walls not seen in any picture we have; ribbed metal like University Services beside it",
+             "levels": "worlds_src/pnw_hammond_extra.yaml: one storey, 2018 lidar roof 3.4 to 3.7 m"},
+        win=dict(kind="none"), bands=[("base", "concrete_light", 0.3)],
+        edge=dict(mat="metal_ribbed_pale", h=0.2), parapet=0.0)
+       for shed in ("Storage shed north of the heating plant", "Storage shed west of University Services")},
     "Nils K. Nelson Bioscience Innovation Building": dict(
         wall="metal_panel_silver", levels=3, frame="dark",
         src={"wall": "worlds_src/pnw_hammond_extra.yaml building_info: silver aluminium composite panels (stated)",
@@ -1989,14 +1996,16 @@ class Build:
         return cols, canopies, paving
 
     def mesh_structures(self):
-        m = Mesh()
+        """{slug: Mesh}: one mesh per structure, so the landmarks layer can stand in for a single one."""
+        out = {}
         for s in self.structures:
             if s.geom["type"] != "box":
                 continue
+            m = out.setdefault(structure_slug(s.name), Mesh())
             sx, sy, sz = s.geom["size"]
             mat = self.mats.get("concrete_light")
             box_mesh(m, mat, s.T[:3, 3], (sx / 2, sy / 2, sz / 2), R=s.T[:3, :3], tile=self.mats.tile(mat))
-        return m
+        return out
 
     # -- the whole layer --------------------------------------------------------------------------------------------
     def run(self):
@@ -2064,8 +2073,8 @@ class Build:
                 self.doors.append(d)
                 self.animations.append({"name": f"{d['id']}_open", "seconds": D("door_open_s"), "nodes": lnames})
             bstats.append(info)
-        sm = self.mesh_structures()
-        self.add_node("bldg_structures", "structure", "mesh", "structure", "", sm)
+        for slug, sm in self.mesh_structures().items():
+            self.add_node(f"bldg_structure_{slug}", "structure", "mesh", "structure", "", sm)
         self.bstats = bstats
 
     def add_node(self, name, category, collider, surface, bid, mesh, hinge=None):
@@ -2082,6 +2091,16 @@ def rot_about(axis, ang):
     return np.array([[c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s],
                      [y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s],
                      [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]])
+
+
+def structure_slug(shape_name: str) -> str:
+    """'thing5_2' -> the name of structures[5] in pnw_hammond_building_details.yaml, as a node name ('bell_tower')."""
+    i = int(re.match(r"[a-z]+(\d+)_", shape_name).group(1))
+    st = yaml.safe_load((SRC / "pnw_hammond_building_details.yaml").read_text())["structures"]
+    words = re.sub(r"[^a-z0-9 ]", " ", re.split(r"[,(]", st[i].get("name", st[i]["kind"]).lower())[0]).split()
+    slug = "_".join(words[:4])
+    same = [k for k, q in enumerate(st) if "_".join(re.sub(r"[^a-z0-9 ]", " ", re.split(r"[,(]", q.get("name", q["kind"]).lower())[0]).split()[:4]) == slug]
+    return slug if len(same) == 1 else f"{slug}_{same.index(i) + 1}"
 
 
 def w_material_base(st, w):

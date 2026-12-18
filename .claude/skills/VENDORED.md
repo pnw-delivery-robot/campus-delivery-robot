@@ -28,6 +28,7 @@ and kept as history: skill text about Gazebo describes that version only. D-024 
 | `perception-eval` | detector evaluation, datasets, privacy (blur) rules |
 | `dev-env-doctor` | an environment won't build or run on someone's machine |
 | `campus-replica` | making the generated campus (the one Unity is built from) match the real PNW Hammond campus (sources, tracing, rules) |
+| `campus-landmarks` | modelling a building, the bell tower, a sign or lamp one to one (landmarks layer, evidence incl. floor plans per D-026, the photo-versus-render loop) |
 | `street-view-survey` | checking curbs, ramps and crossings in Google Maps / Street View and recording what was seen (look, don't take) |
 | `component-placement` | deciding and checking where the bought parts go: fields of view, blind zones, ramps vs curbs, heat, cables |
 
