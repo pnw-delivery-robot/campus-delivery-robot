@@ -286,6 +286,13 @@ path_corrections:
       read by eye) and runs straight south to the sidewalk, where it ends in a curb ramp with a red warning
       strip; the sidewalk is 1.6 m wide, centre y = -260.4, right behind the kerb (Street View rc-14).
       OpenStreetMap had the corner 6 m east on the lawn and the sidewalk 1.3 m north.
+  - name: that sidewalk east of the main walk
+    move: [-58.4, -264.7]
+    to: [-58.4, -259.8]
+    source: >-
+      2023 aerial at 15 cm (tools/campus_photo_profile.py y -264,-256 --over -63,-52, 23 Dec): concrete from
+      y = -261.2 (the kerb) to -258.4 (lawn), middle -259.8. OpenStreetMap ran the line out into the drive and
+      stopped it there, so the model had 2.5 m of raised walk and a ramp in the lane beside the route's last corner.
   - name: west end of that sidewalk
     move: [-128.2, -259.3]
     to: [-127.7, -260.4]
@@ -1710,6 +1717,40 @@ site_patches:
     source: "2023 IndianaMap aerial at 15 cm, 18 Dec: concrete from y = 277.9 to 282.0 between the west walk junction and the car park's sidewalk (x = -43.6), with a point north to y = 286.0 and south to 276.0 at x = -56"
     pts: [[-56.0, 276.0], [-58.0, 276.3], [-60.42, 277.9], [-71.4, 277.9], [-71.4, 282.0], [-60.0, 282.0], [-56.0, 286.0],
           [-52.0, 282.0], [-43.6, 282.0], [-43.6, 277.9], [-51.58, 277.9], [-54.0, 276.4], [-56.0, 276.0]]
+  # 23 Dec (ground round 5). Raised ground in drives and car parks where the 2023 photo shows flat asphalt: the car-surface
+  # outline lost the asphalt in building or tree shadow, or a walk line that stops on asphalt raised it. Edges are read
+  # on campus_ortho_2023_15cm.jpg, brightness across the edge, median over the stretch named, +/- 0.2 m.
+  - name: car park lane along the north side of the 169th St. Parking Garage
+    material: asphalt
+    walked_on: true
+    source: "2023 IndianaMap aerial at 15 cm, in the garage's shadow: kerb band y = 156.4 to 157.0 between lawn and asphalt (over x 132 to 150), 156.4 to 156.8 (x 176 to 189); lane arrows and lane lines on the asphalt north of it at y 158 to 162. The outline had raised ground up to 4 m into the lane"
+    pts: [[128.0, 157.0], [204.0, 157.0], [204.0, 162.2], [128.0, 162.2], [128.0, 157.0]]
+  - name: lawn between that lane and the walk, east of the garage's drive
+    material: grass
+    keep_trees: true
+    source: "as above: lawn (dark) from the walk's north edge (y = 154.2) to the kerb at y = 157.0, over x 176 to 189"
+    pts: [[173.3, 154.2], [192.6, 154.2], [192.6, 157.0], [173.3, 157.0], [173.3, 154.2]]
+  - name: the garage's drive
+    material: concrete_at_road_level
+    walked_on: true
+    source: "2023 IndianaMap aerial at 15 cm, in the garage's shadow: concrete from x = 157.1 to 173.3 (over y 149 to 150.5: brightness 54 to 60 against lawn 44), from the garage's north face to the lane, crossed by the walk's ladder crosswalk; that it is the cars' way in: Street View Jul 2011 (entrances_2026-12-09.yaml, the garage's north side)"
+    pts: [[157.1, 148.0], [173.3, 148.0], [173.3, 157.1], [157.1, 157.1], [157.1, 148.0]]
+  - name: north-west corner of the car park south of 169th Street, with its hatched aisle
+    material: asphalt
+    walked_on: true
+    source: "2023 IndianaMap aerial at 15 cm: painted edge line and lawn at y = 421.8 (over x -70 to -65), lawn west of x = -72.8 (over y 416.5 to 418); asphalt with white hatching and a stall line inside"
+    pts: [[-72.8, 414.0], [-61.0, 414.0], [-61.0, 421.7], [-72.8, 421.7], [-72.8, 414.0]]
+  - name: drive through the island of the north car park, at the walk's south end
+    material: asphalt
+    walked_on: true
+    source: "2023 IndianaMap aerial at 15 cm: the walk's west edge x = -11.8, the island's kerb y = 350.8; arrows in the lane south of it at y = 349.2"
+    pts: [[-14.8, 346.0], [-2.0, 346.0], [-2.0, 350.8], [-11.8, 350.8], [-11.8, 358.6], [-14.8, 358.6], [-14.8, 346.0]]
+  - name: drive at the south end of the residence lot's walk
+    material: asphalt
+    walked_on: true
+    source: "2023 IndianaMap aerial at 15 cm: the island's and the walk's south kerb y = -495.9 (red warning strip at the walk's end); asphalt and a yellow ladder crossing south of it"
+    pts: [[233.6, -495.9], [241.0, -495.9], [241.0, -502.0], [233.6, -502.0], [233.6, -495.9]]
+
 
 # Blocks of houses next to the campus. The model has no houses; within 30 m of a campus building or car park
 # tools/campus_paint.py trusts the photo to show paving, and here that drew roofs and driveways as concrete
@@ -1789,6 +1830,13 @@ markings:
     stripe_deg: 135
     spacing_m: 6.0
     pts: [[46.7, -361.25], [66, -357.9], [80, -358.0], [95, -358.9], [80, -360.05], [46.7, -362.05], [46.7, -361.25]]
+  - kind: hatch
+    name: ladder crosswalk over the 169th St. Parking Garage's drive
+    colour: white
+    source: "2023 IndianaMap aerial at 15 cm, in the garage's shadow: bars about 0.9 m apart between two edges at y = 152.2 and 154.2, across the drive (x 157.1 to 173.3)"
+    stripe_deg: 90
+    spacing_m: 0.9
+    pts: [[157.4, 152.1], [173.0, 152.1], [173.0, 154.3], [157.4, 154.3], [157.4, 152.1]]
   - kind: ladder_lane
     name: yellow walking lane on the service drive west of the Student Union
     from: [-73.25, 23.3]

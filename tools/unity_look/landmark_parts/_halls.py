@@ -264,6 +264,29 @@ def arch_front(kit, m, a, b, z0, z1, mat, zones, wins, c, width, spring, crown, 
         face(kit, m, GLASS, [w.p(*o, d2), w.p(*q[0], d2), w.p(*q[1], d2), w.p(*q[2], d2)], w.out)
 
 
+def outside(src, dst, hole):
+    """The triangles of the mesh src that lie outside `hole` in plan, cut along its edge, added to dst (a porch's roof
+    ends at the wall it leans on). An upright triangle is kept or dropped whole."""
+    for mat, tris in src.t.items():
+        for P, n, uv in tris:
+            T = shapely.Polygon(P[:, :2])
+            if abs(n[2]) < 0.05 or T.area < 1e-9:
+                if not hole.buffer(0.02).contains(shapely.Point(P[:, :2].mean(0))):
+                    dst.tri(mat, P, n, uv)
+                continue
+            left = T.difference(hole)
+            if left.area > T.area - 1e-9:
+                dst.tri(mat, P, n, uv)
+                continue
+            A = np.linalg.inv(np.c_[P[:, :2], np.ones(3)])            # plan point -> its weights on the corners
+            for part in shapely.get_parts(shapely.constrained_delaunay_triangles(left)):
+                q = np.array(shapely.orient_polygons(part).exterior.coords)[:3]
+                if n[2] < 0:
+                    q = q[::-1]
+                w = np.c_[q, np.ones(3)] @ A
+                dst.tri(mat, w @ P, n, w @ uv)
+
+
 def patched(ring, patches):
     """The wall ring: the truth outline with some runs of corners replaced (porch roofs and eaves are not walls)."""
     ring = list(ring)
@@ -295,12 +318,12 @@ def hall(kit, S):
     full = [(q["e"], q["n"]) for q in b["footprint"]]
     if sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(full, full[1:] + full[:1])) < 0:
         full = full[::-1]
-    ring = patched(full, S["patches"])
+    ring = ring_ = patched(full, S["patches"])
     E, pitch = S["eave"], STOREY                               # wall top and storey height
     base = g + (E - 12.4) / 2                                  # the ground floor's level
     bay_sd, link_sd = siding(S["siding"]), siding(S["link_siding"])
     walls, roof, hit = kit.mesh(), kit.mesh(), kit.mesh()
-    hide = [r for bl in S["blocks"] for r in bl["hide"]]
+    hide = [r for bl in S["blocks"] for r in bl["hide"]] + [(*r, 3.4) for r in S.get("end_halls", ())]
     T = S["tower"]
 
     def zones(kind, brick):
@@ -378,9 +401,13 @@ def hall(kit, S):
             face(kit, roof, SOFFIT, [w.p(0, lo), w.p(w.L, lo), w.p(w.L, lo, -dp), w.p(0, lo, -dp)], (0, 0, -1))
     kit.cap(hit, "steel_grey", ring, g + E, True)
     kit.cap(hit, "steel_grey", ring, g, False)                 # closed below too: a solid, so joined blocks open (kit)
+    inside = shapely.union_all([shapely.box(*r) for r in S.get("end_halls", ())] + [shapely.Polygon(ring)]).buffer(0.3)
     for a, c in zip(full, full[1:] + full[:1]):                # the collider keeps the whole truth outline: where the walls
         if not (a in ring and c in ring):                      # leave it (porches, deep eaves) a wall one storey high shuts it
-            kit.facade(hit, "steel_grey", a, c, g, g + 3.4)
+            line = shapely.LineString([a, c]).difference(inside)          # but never across an end stair hall
+            for q in getattr(line, "geoms", [line]):
+                if q.length > 0.05:
+                    kit.facade(hit, "steel_grey", q.coords[0], q.coords[-1], g, g + 3.4)
     kit.cap(walls, "concrete_light", full, g + 0.02, True)
 
     for kind, axis, x0, y0, x1, y1 in S["bays"]:
@@ -394,9 +421,9 @@ def hall(kit, S):
     out = T["outline"]
     for a, c in zip(out, out[1:] + out[:1]):                   # the tall block's walls over the other roofs
         kit.facade(walls, bay_sd, a, c, g + E, zt)
-    for (x, y, sx, sy, top, base) in S["vents"]:               # flue housings on the ridges
-        kit.box(roof, TRIM, (x, y, g + (top + base) / 2), (sx, sy, top - base))
-        kit.box(roof, "steel_dark", (x, y, g + top + 0.06), (sx + 0.2, sy + 0.2, 0.12))
+    for (x, y, sx, sy, vt, vf) in S["vents"]:                  # flue housings on the ridges: top and foot
+        kit.box(roof, TRIM, (x, y, g + (vt + vf) / 2), (sx, sy, vt - vf))
+        kit.box(roof, "steel_dark", (x, y, g + vt + 0.06), (sx + 0.2, sy + 0.2, 0.12))
     for pts, drop, slope, depth in T["pents"]:                 # the eave carried across the foot of a gable
         skirt(kit, roof, pts, zt - drop, slope, depth)
 
@@ -435,15 +462,46 @@ def hall(kit, S):
         for part in getattr(floor, "geoms", [floor]):              # closed below too (but under the porch): a solid
             ring = list(shapely.orient_polygons(part).exterior.coords)[:-1]
             kit.cap(ehit, "steel_grey", ring, g, False)
+    halls = shapely.union_all([shapely.box(*q) for q in S.get("end_halls", ())])
+    body = shapely.Polygon(ring_) if S.get("end_halls") else shapely.Polygon()
     for (x0, y0, x1, y1, piers, axis) in S["porches"]:         # one-storey porches: hipped roof on brick piers
         zp = g + 3.05
-        ridge_roof(kit, ent, (x0 + OVER, y0 + OVER, x1 - OVER, y1 - OVER), axis, zp, zp + 0.65, ("hip", "hip"))
-        face(kit, ent, TRIM, [(x0, y0, zp - 0.3), (x1, y0, zp - 0.3), (x1, y1, zp - 0.3), (x0, y1, zp - 0.3)], (0, 0, -1))
-        face(kit, ent, "concrete_light", [(x0, y0, g + 0.05), (x1, y0, g + 0.05), (x1, y1, g + 0.05), (x0, y1, g + 0.05)], (0, 0, 1))
-        kit.box(hit, "steel_grey", ((x0 + x1) / 2, (y0 + y1) / 2, zp + 0.1), (x1 - x0, y1 - y0, 0.7))
+        top, low = kit.mesh(), kit.mesh()
+        ridge_roof(kit, top, (x0 + OVER, y0 + OVER, x1 - OVER, y1 - OVER), axis, zp, zp + 0.65, ("hip", "hip"))
+        face(kit, low, TRIM, [(x0, y0, zp - 0.3), (x1, y0, zp - 0.3), (x1, y1, zp - 0.3), (x0, y1, zp - 0.3)], (0, 0, -1))
+        face(kit, low, "concrete_light", [(x0, y0, g + 0.05), (x1, y0, g + 0.05), (x1, y1, g + 0.05), (x0, y1, g + 0.05)], (0, 0, 1))
+        outside(top, ent, body)
+        outside(low, ent, body.union(halls))
+        if halls.is_empty:
+            kit.box(hit, "steel_grey", ((x0 + x1) / 2, (y0 + y1) / 2, zp + 0.1), (x1 - x0, y1 - y0, 0.7))
+        else:
+            q = shapely.orient_polygons(shapely.box(x0, y0, x1, y1).difference(body.union(halls)))
+            for part in getattr(q, "geoms", [q]):
+                out = list(part.exterior.coords)[:-1]
+                for a, c in zip(out, out[1:] + out[:1]):
+                    kit.facade(hit, "steel_grey", a, c, zp - 0.25, zp + 0.45)
+                kit.cap(hit, "steel_grey", out, zp + 0.45, True)
+                kit.cap(hit, "steel_grey", out, zp - 0.25, False)
         for (px, py) in piers:
             kit.box(ent, BRICK, (px, py, (g + zp - 0.3) / 2), (0.6, 0.6, zp - 0.3 - g), faces=((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)))
             kit.box(hit, "steel_grey", (px, py, (g + zp) / 2), (0.6, 0.6, zp - g))
+    for (x0, y0, x1, y1) in S.get("end_halls", ()):            # one-storey stair halls beside the porches, under their roofs
+        out, zt_ = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], g + 3.4
+        for a, c in zip(out, out[1:] + out[:1]):
+            w = Wall(a, c)
+            if any(math.dist(w.xy(w.L / 2), q) < 0.3 for q in S["hall_open"]):
+                continue                                       # the side towards the building: open into it
+            wins = []
+            for dx, dy, style, wx, wy in S["hall_doors"]:      # a single door and the light beside it (floor plan)
+                sd, sw = ((x - w.a[0]) * w.d[0] + (y - w.a[1]) * w.d[1] for x, y in ((dx, dy), (wx, wy)))
+                if abs((dx - w.a[0]) * w.n[0] + (dy - w.a[1]) * w.n[1]) < 0.2 and 0 < sd < w.L:
+                    wins = [window(sd, 0.93, g + 0.02, 2.15, door=style), window(sw, 0.8, base + SILL)]
+            wall(kit, ent, a, c, g, g + 2.75, link_sd, [(g, g + 0.5, BRICK)], wins)
+            kit.facade(hit, "steel_grey", a, c, g, zt_)
+        kit.cap(hit, "steel_grey", out, zt_, True)
+        kit.cap(hit, "steel_grey", out, g, False)
+        kit.facade(hit, "steel_grey", *next((a, c) for a, c in zip(out, out[1:] + out[:1])
+                                            if any(math.dist(Wall(a, c).xy(Wall(a, c).L / 2), q) < 0.3 for q in S["hall_open"])), g, zt_)
     bid = b["id"]
     kit.node(f"lmk_{key}_walls", walls, "building_wall", building_id=bid)
     kit.node(f"lmk_{key}_roof", roof, "building_roof", building_id=bid)

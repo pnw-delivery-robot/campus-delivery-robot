@@ -244,6 +244,19 @@ def main() -> int:
     check(not missing, "replaces: every replaced node is in the buildings or props layer",
           replaced=len(man.get("replaces_nodes", [])), missing=missing[:5])
 
+    # nothing of a building's walls (a window, a pale band) floats over it: no seen wall face starts more than 1.5 m over
+    # the highest point of its roof (a stair tower's top may stand a little over the main roof)
+    floating = []
+    for n, q in mn.items():
+        roof = n.rsplit("_", 1)[0] + "_roof"
+        if q.get("category") != "building_wall" or not q.get("render", True) or roof not in nodes or n not in nodes:
+            continue
+        top = float(nodes[roof][3][:, :, 2].max())
+        z0 = nodes[n][3][:, :, 2].min(1)
+        if (z0 > top + 1.5).any():
+            floating.append((n, f"{int((z0 > top + 1.5).sum())} faces start above {top + 1.5:.1f} m, the highest at {float(z0.max()):.1f} m"))
+    check(not floating, "buildings: no wall, window or band floats above its building's roof", bad=floating[:5])
+
     # a building the layer stands in for keeps its place and size: its collision runs along the whole truth outline,
     # reaches the wall height, and what it adds (towers, canopies, an entrance bay) stays close to the building
     by_id = {b["id"]: b for b in truth["buildings"]}

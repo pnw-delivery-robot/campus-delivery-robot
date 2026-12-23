@@ -144,7 +144,9 @@ quitting their Unity, approving downloads, deciding a part, a budget line or a d
 - Done: landmarks layer (128 doors, none shut), ground with per-building ground colliders, buildings, props, life
   data; private interiors round 5 (Purdue room kinds, drawn furniture, capacities, stairs, lifts, restrooms,
   entrances). All checks pass; EditMode 123/0/1; CartCampusTests 3/3; CartDriveTests 2/4 (known).
-- Uncommitted: about 125 files on `feat/campus-round-2` (public) and `feat/interiors-2` (private).
+- 23 Dec later, in the cloud (Python only): floating pieces off Griffin and Peregrine and a check for them, Peregrine's
+  stair bays, raised ground out of six drives, the halls' interiors (private). Not run in Unity yet: the log's entry
+  lists what to run on the Mac.
 - Open: 12 outer doors on the plans with no outside door yet (each with a reason in the log); Street View items not
   settled (Powers link doors, some Griffin and Peregrine doors, Potter's strips and canopy, Gyte's link); no Unity
   test yet for the cart under a roof, at a drop or at furniture (no LiDAR in Unity); Blender not installed.

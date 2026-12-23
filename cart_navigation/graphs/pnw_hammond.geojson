@@ -467,7 +467,7 @@
     "type": "Point",
     "coordinates": [
      -58.4,
-     -264.7
+     -259.8
     ]
    }
   },
@@ -12250,7 +12250,7 @@
     "metadata": {
      "osm_way": 434963790,
      "kind": "footway",
-     "length_m": 10.52,
+     "length_m": 9.62,
      "surface": null,
      "name": null
     }
@@ -12261,7 +12261,7 @@
      [
       [
        -58.4,
-       -264.7
+       -259.8
       ],
       [
        -68.0,
@@ -12280,7 +12280,7 @@
     "metadata": {
      "osm_way": 434963790,
      "kind": "footway",
-     "length_m": 10.52,
+     "length_m": 9.62,
      "surface": null,
      "name": null
     }
@@ -12295,7 +12295,7 @@
       ],
       [
        -58.4,
-       -264.7
+       -259.8
       ]
      ]
     ]

@@ -18,6 +18,7 @@ SPANDREL, BEAM, SCREEN = (2.5, 4.2), (5.9, 7.9), (7.9, 11.7)
 DECKS = (3.3, 6.5, 9.6)  # deck tops; floor to floor about 3.2 m
 RAMP = (18.0, 53.0, 12.5, 86.0)  # the raised middle of the roof: u0, u1, v0 (its high south end), v1
 RAMP_TOP = 12.9
+APRON = 2.0  # m, the slope from the drive (road level) up to the lanes (walk level); its length is chosen
 BRICK = "brick_red_brown@0.8,0.66,0.64"
 TAN = "precast_cream@1.0,0.9,0.7"
 GREEN = "roof_green_seam"
@@ -260,12 +261,19 @@ def build(kit):
     # the car lanes of the north face: yellow kerb islands, posts, clearance bars, the way-out arm, the name board
     w = (t["ne"][0] - t["nw"][2]) / 6
     yellow, mid = kit.mat((0.75, 0.55, 0.03)), t["nw"][2] + 3 * w
+    # the drive outside is at road level (since 23 Dec), the garage's floor at walk level: a short apron up to the lanes,
+    # and what stands on the drive reaches down to it
+    low = -g
+    ends = [(mid - w, 0.0), (mid + w, 0.0), (mid + w, APRON), (mid - w, APRON)]
+    q = [P(u, LY + v, low * v / APRON) for u, v in ends]
+    for mm in (m, hit):
+        mm.quad(kit.mat("concrete_light"), *q, np.cross(np.subtract(q[1], q[0]), np.subtract(q[2], q[1])) / (2 * w * APRON))
     for u in (mid - w * 0.5, mid + w * 0.5):
-        box(m, yellow, u - 0.45, LY - 4.0, u + 0.45, LY + 0.4, 0.0, 0.2)
+        box(m, yellow, u - 0.45, LY - 4.0, u + 0.45, LY + 0.4, low, 0.2)
         kit.cyl(m, yellow, P(u, LY + 0.1, 0.2), 0.09, 0.95, 10)
     for u in (mid - w, mid, mid + w):
         for s in (-0.6, 0.6):
-            kit.cyl(m, yellow, P(u + s, LY + 0.45, 0.0), 0.09, 1.1, 10)
+            kit.cyl(m, yellow, P(u + s, LY + 0.45, low), 0.09, 1.1 - low, 10)
     for u in (mid - w * 0.75, mid + w * 0.25, mid + w * 0.75):
         box(m, yellow, u - 1.6, LY - 0.35, u + 1.6, LY - 0.25, 2.5 - 0.42, 2.5 - 0.28)
     box(m, "steel_grey", mid - w * 0.5 - 0.2, LY - 1.6, mid - w * 0.5 + 0.2, LY - 1.2, 0.2, 1.3)

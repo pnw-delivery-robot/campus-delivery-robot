@@ -1,5 +1,27 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-23 later (floating pieces on the halls, Peregrine's stair bays, raised ground in drives; run in the cloud) · Claude, the campus session in the cloud · feat/campus-round-2
+Did, after Jih saw pieces floating over what looked like Griffin Hall:
+- `landmark_parts/_halls.py`: it was both halls. A loop over the roof vents reused the name of the wall's base height, so
+  the entrance blocks' windows and bands were built about 16 m too high, up to 24.3 m on Griffin and 23.9 m on
+  Peregrine. Fixed, and `unity_look_landmarks_check` has a new check, "no wall, window or band floats above its
+  building's roof" (roof top + 1.5 m): it fails on the old build (106 faces) and passes on the new one;
+- `landmark_parts/peregrine.py`: the three four-storey stair bays (west, east, south) with their one-storey stair halls,
+  the porches beside them on one pier, the doors, and the entrance block's front with its arched porch (floor plan,
+  exterior only, D-026; depths and heights not on the plan are chosen). The porch slabs and roofs stop at the walls;
+- `tools/campus_ground.py`: a walk line that simply stops on asphalt no longer raises a finger of walk into the drive;
+  `worlds_src/pnw_hammond_extra.yaml`: one walk line corrected (the sidewalk east of the main walk's south end), six
+  site patches where shadow had hidden the asphalt, the ladder crosswalk over the garage's drive, all read on the
+  2023 photo at 15 cm; `landmark_parts/garage.py`: a 2.0 m apron from the drive up to the lanes (length chosen).
+  Route graph and map regenerated;
+- the private interiors were rebuilt against these layers and checked in the private repository (D-027).
+Results, SIMULATION ONLY, scratch build in the cloud (no Unity there): the layer checks pass (ground, buildings, props,
+landmarks 14/14); `unity_export_check`, `campus_walk_lines_check`, `campus_ground_look_check`, `campus_looks_check`,
+`campus_buildings_check` pass.
+Not run: anything in Unity, and the `unity_bridge` tests (they need Python 3.10.12). Nothing written into the package.
+Next, on Jih's Mac: `build_all.py`, BuildAll, Report, EditMode, `CartCampusTests` (the route's last corner and the drives
+changed), the timing tests, and pictures of both halls, the garage's drive and the route's south end.
+
 ## 2026-12-23 (round 2 loaded into the project; the campus-orchestrator skill) · Claude, the campus session · feat/campus-round-2
 Did: the user's Unity had hung on "Importing assets" after an import worker crashed (it ignored a quit); with the
 user's OK to quit it, it was terminated. Then, into the user's project: `build_all.py` from the current sources (the

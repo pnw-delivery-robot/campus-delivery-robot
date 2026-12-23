@@ -164,6 +164,19 @@ def _sample(pts):
     return P, T
 
 
+def _key(q):
+    return round(q[0], 2), round(q[1], 2)
+
+
+def _loose_ends(lines):
+    """Ends of walkway lines that no other line (and no other point of the same line) touches."""
+    seen = {}
+    for pts in lines:
+        for q in pts:
+            seen[_key(q)] = seen.get(_key(q), 0) + 1
+    return {_key(q) for pts in lines for q in (pts[0], pts[-1]) if seen[_key(q)] == 1}
+
+
 def _runs(flags):
     out, start = [], None
     for i, f in enumerate(list(flags) + [False]):
@@ -313,7 +326,11 @@ def build(extra, walk_lines, buildings):
     #    A stretch of walkway on a car surface with car surface on BOTH sides is a crossing (or a concrete walk
     #    laid flush in a drive, like the one south of SULB): it stays at road level. With lawn on one side it is a
     #    sidewalk along the curb line that the 1 m lidar cells could not separate from the road: it is raised.
+    #    A line that simply stops on a car surface (nothing joins it there, car surface on both sides of its end) is
+    #    somebody walking out onto the asphalt, not a sidewalk: that stretch stays at road level. Raising it put
+    #    fingers of walk 2 to 3 m into drives and street lanes the 2023 photo shows as flat asphalt (23 Dec 2026).
     win = int(1.0 / SAMPLE)
+    loose = _loose_ends([pts for _, _, pts in walk_lines])
     for it in range(3):
         carve, sink = [], []
         for k, w, pts in walk_lines:
@@ -338,6 +355,12 @@ def build(extra, walk_lines, buildings):
             for i0, i1 in _runs(keep):                         # too short to be a crossing: raised as well
                 if (i1 - i0) * SAMPLE < (1.0 if k == "crossing" else 2.0):
                     keep[i0:i1] = [False] * (i1 - i0)
+            for end, step in ((0, 1), (len(P) - 1, -1)):       # a loose end on open car surface: not a sidewalk
+                i, off = end, w / 2 + 0.8
+                while _key(pts[end and -1]) in loose and 0 <= i < len(P) and centre[i] and all(
+                        is_car((P[i][0] - s * T[i][1] * off, P[i][1] + s * T[i][0] * off)) for s in (1, -1)):
+                    keep[i] = True
+                    i += step
             carve += [(P[i], w / 2 + 0.3) for i in range(len(P)) if centre[i] and not keep[i] and not walked_on(P[i])]
             runs = _runs(keep)
             for (a0, a1), (b0, b1) in zip(runs[:-1], runs[1:]):    # a short island between two crossings: cut through
