@@ -61,6 +61,7 @@ Dependencies: numpy, pyyaml, pillow. Simulation only: nothing here is measured o
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime
 import json
 import math
@@ -265,6 +266,132 @@ def flat_normals(P):
     L = np.linalg.norm(g, axis=1, keepdims=True)
     g = np.divide(g, L, out=np.zeros_like(g), where=L > 0)
     return np.repeat(g[:, None, :], 3, axis=1)
+
+
+def subdivide_long(s: Soup, max_edge: float = 100.0) -> Soup:
+    """Split every triangle at the midpoint of its longest edge until no edge is longer than max_edge (metres).
+    PhysX warns about a collision mesh with triangles over 500 units across ("can impact simulation and query
+    stability", Unity 6000.3 console); the road-level plane was two triangles 1720 m across. Flat triangles only
+    gain vertices on their own plane, so heights and the surface stay exactly as they were."""
+    P, N = s.P, s.N
+    UV = s.UV
+    while len(P):
+        e = np.stack([np.linalg.norm(P[:, 1] - P[:, 0], axis=1), np.linalg.norm(P[:, 2] - P[:, 1], axis=1),
+                      np.linalg.norm(P[:, 0] - P[:, 2], axis=1)], axis=1)
+        long_ = e.max(axis=1) > max_edge
+        if not long_.any():
+            break
+        k = e[long_].argmax(axis=1)                      # edge k runs from corner k to corner (k + 1) % 3
+        r = np.arange(long_.sum())
+        a, b, c = k, (k + 1) % 3, (k + 2) % 3
+
+        def split(X):
+            Xl = X[long_]
+            m = (Xl[r, a] + Xl[r, b]) / 2
+            t1 = np.stack([Xl[r, a], m, Xl[r, c]], axis=1)
+            t2 = np.stack([m, Xl[r, b], Xl[r, c]], axis=1)
+            return np.concatenate([X[~long_], t1, t2])
+        P, N = split(P), split(N)
+        UV = None if UV is None else split(UV)
+    return Soup(P, N, UV)
+
+
+def enclosed_regions(buildings: list) -> dict:
+    """{building id: shapely geometry} of the ground each building encloses: its footprint less its courtyards and its
+    open ground floor (outdoors, under the building), where two outlines overlap the first building keeping it. The
+    same rule as the ground layer's slab-on-grade under a building (tools/unity_look/ground.py, `SLABS`)."""
+    import shapely
+    from shapely.geometry import Polygon
+
+    def poly(points):
+        return shapely.make_valid(Polygon([(p["e"], p["n"]) for p in points]))
+    out, taken = {}, Polygon()
+    for b in buildings:
+        g = poly(b["footprint"])
+        for o in (b.get("courtyards") or []) + (b.get("open_ground_floor") or []):
+            g = shapely.difference(g, poly(o["outline"]))
+        g = shapely.difference(g, taken)
+        taken = shapely.union(taken, g)
+        if g.area > 1e-6:
+            out[b["id"]] = g
+    return out
+
+
+def cut_ground_under_buildings(soups: dict, regions: dict, keep_inside=("collision_raised_ground",),
+                               bare_from="collision_road_plane") -> tuple:
+    """Cut the ground's collision meshes along the building outlines. soups: {node name: Soup} of flat or sloping
+    ground (no upright faces); regions: enclosed_regions(). Returns ({name: the Soup outside every region}, {building
+    id: Soup inside its region}, stats). Inside a region the parts of the meshes in keep_inside are kept, one Soup a
+    building (its own node, which the interiors layer of a furnished building hides); where they leave some of the
+    region bare, the part of bare_from there (the road plane, u 0) is kept with them, so the ground under a building is
+    exactly what it was. Every other part inside is dropped. Heights are interpolated on each triangle's own plane."""
+    import shapely
+    from shapely.geometry import Polygon
+    if not regions:
+        return dict(soups), {}, {}
+    allr = shapely.union_all(list(regions.values()))
+    shapely.prepare(allr)
+    ids = list(regions)
+    tree = shapely.STRtree([regions[i] for i in ids])
+
+    def tris_of(geom):
+        """Triangles (k, 3, 2) of a polygonal geometry, counter-clockwise."""
+        if geom.is_empty:
+            return np.zeros((0, 3, 2))
+        T = [np.asarray(t.exterior.coords)[:3] for t in shapely.get_parts(shapely.constrained_delaunay_triangles(geom))
+             if t.area > 1e-7]
+        if not T:
+            return np.zeros((0, 3, 2))
+        T = np.array(T)
+        cw = (T[:, 1, 0] - T[:, 0, 0]) * (T[:, 2, 1] - T[:, 0, 1]) - (T[:, 1, 1] - T[:, 0, 1]) * (T[:, 2, 0] - T[:, 0, 0]) < 0
+        T[cw] = T[cw][:, ::-1]
+        return T
+
+    def lift(T2, P3):
+        """2 D triangles T2 onto the plane of the 3 D triangle P3."""
+        a, b, c = P3
+        n = np.cross(b - a, c - a)
+        z = a[2] - (n[0] * (T2[..., 0] - a[0]) + n[1] * (T2[..., 1] - a[1])) / n[2]
+        return np.concatenate([T2, z[..., None]], axis=-1)
+    outside, inside, stats = {}, {}, {}
+    inside_cover = {i: [] for i in ids}
+    order = list(keep_inside) + [k for k in soups if k not in keep_inside]
+    for name in order:
+        s = soups[name]
+        P = s.P
+        g = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+        if np.any(np.abs(g[:, 2]) < 1e-9 * np.maximum(np.linalg.norm(g, axis=1), 1e-12)):
+            raise ValueError(f"{name}: an upright triangle; only ground surfaces are cut along the building outlines")
+        polys = shapely.polygons(P[:, :, :2])
+        hit = shapely.intersects(allr, polys) & ~shapely.touches(allr, polys)
+        keep_out, add_out = [P[~hit]], []
+        removed = 0.0
+        for k in np.flatnonzero(hit):
+            tri = polys[k]
+            add_out.append(lift(tris_of(shapely.difference(tri, allr)), P[k]))
+            for j in tree.query(tri, predicate="intersects"):
+                piece = shapely.intersection(tri, regions[ids[j]])
+                if piece.area < 1e-7:
+                    continue
+                removed += piece.area
+                if name in keep_inside:
+                    inside.setdefault(ids[j], []).append(lift(tris_of(piece), P[k]))
+                    inside_cover[ids[j]].append(piece)
+        out = np.concatenate(keep_out + [a for a in add_out if len(a)])
+        outside[name] = Soup(out)
+        stats[name] = {"triangles_cut": int(hit.sum()), "area_inside_m2": round(removed, 1)}
+    # what the kept meshes leave bare inside a region: the lowest mesh there (road level), as it was
+    low = bare_from if bare_from in soups else None
+    bare_total = 0.0
+    for i in ids:
+        bare = shapely.difference(regions[i], shapely.union_all(inside_cover[i])) if inside_cover[i] else regions[i]
+        if low is not None and bare.area > 1e-4:
+            z0 = float(np.median(soups[low].P[:, :, 2]))
+            T2 = tris_of(bare)
+            inside.setdefault(i, []).append(np.concatenate([T2, np.full(T2.shape[:2] + (1,), z0)], axis=-1))
+            bare_total += bare.area
+    stats["bare_inside_filled_at_road_level_m2"] = round(bare_total, 2)
+    return outside, {i: Soup(np.concatenate(v)) for i, v in inside.items() if v}, stats
 
 
 def fix_winding(s: Soup) -> tuple:
@@ -1073,7 +1200,19 @@ def to_gltf(a):
     return np.stack([-a[..., 0], a[..., 2], a[..., 1]], axis=-1)
 
 
+def normals_int8(N):
+    """Unit normals as KHR_mesh_quantization's signed bytes (normalized, n = c / 127): 4 bytes a vertex with the
+    padding instead of 12, at most 0.5 deg off. Returns (k, 4) int8, the fourth byte 0."""
+    N = np.asarray(N, dtype=np.float64)
+    N = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-15)
+    q = np.zeros((len(N), 4), np.int8)
+    q[:, :3] = np.clip(np.round(N * 127.0), -127, 127)
+    return q
+
+
 class Glb:
+    normals_int8 = False        # True: NORMAL as signed bytes (KHR_mesh_quantization); the truth layer keeps floats
+
     def __init__(self, generator, copyright_):
         self.bin = bytearray()
         self.j = {"asset": {"version": "2.0", "generator": generator, "copyright": copyright_,
@@ -1084,12 +1223,14 @@ class Glb:
                   "textures": [], "images": []}
         self._img, self._mat = {}, {}
 
-    def _view(self, data: bytes, target=None) -> int:
+    def _view(self, data: bytes, target=None, stride=None) -> int:
         while len(self.bin) % 4:
             self.bin.append(0)
         v = {"buffer": 0, "byteOffset": len(self.bin), "byteLength": len(data)}
         if target:
             v["target"] = target
+        if stride:
+            v["byteStride"] = stride
         self.bin += data
         self.j["bufferViews"].append(v)
         return len(self.j["bufferViews"]) - 1
@@ -1135,14 +1276,24 @@ class Glb:
             if not len(soup):
                 continue
             cols = [to_gltf(soup.P).reshape(-1, 3), to_gltf(soup.N).reshape(-1, 3)]
+            if self.normals_int8:                                    # weld on the normals as they will be stored
+                cols[1] = normals_int8(cols[1])[:, :3].astype(np.float64)
             if soup.UV is not None:
                 cols.append(soup.UV.reshape(-1, 2))
             rows = np.ascontiguousarray(np.concatenate(cols, axis=1).astype(np.float32)) + 0.0     # +0.0: no -0.0
             uniq, inv = np.unique(rows.view([("", rows.dtype)] * rows.shape[1]), return_inverse=True)
             V = uniq.view(rows.dtype).reshape(-1, rows.shape[1])
             idx = inv.reshape(-1)
-            attr = {"POSITION": self._accessor(np.ascontiguousarray(V[:, 0:3]), 5126, "VEC3", 34962, bounds=True),
-                    "NORMAL": self._accessor(np.ascontiguousarray(V[:, 3:6]), 5126, "VEC3", 34962)}
+            pacc = self._accessor(np.ascontiguousarray(V[:, 0:3]), 5126, "VEC3", 34962, bounds=True)
+            if self.normals_int8:
+                q = np.zeros((len(V), 4), np.int8)
+                q[:, :3] = V[:, 3:6].astype(np.int8)
+                self.j["accessors"].append({"bufferView": self._view(q.tobytes(), 34962, stride=4), "componentType": 5120,
+                                            "normalized": True, "count": int(len(V)), "type": "VEC3"})
+                nacc = len(self.j["accessors"]) - 1
+            else:
+                nacc = self._accessor(np.ascontiguousarray(V[:, 3:6]), 5126, "VEC3", 34962)
+            attr = {"POSITION": pacc, "NORMAL": nacc}
             if soup.UV is not None:
                 attr["TEXCOORD_0"] = self._accessor(np.ascontiguousarray(V[:, 6:8]), 5126, "VEC2", 34962)
             big = len(V) > 65535                                     # 32-bit indices only where needed
@@ -1176,6 +1327,9 @@ class Glb:
                 del self.j[k]
         if "textures" not in self.j:
             del self.j["samplers"]
+        if any(a["componentType"] == 5120 for a in self.j["accessors"]):
+            for k in ("extensionsUsed", "extensionsRequired"):
+                self.j[k] = sorted(set(self.j.get(k, [])) | {"KHR_mesh_quantization"})
         js = json.dumps(self.j, separators=(",", ":")).encode()
         js += b" " * (-len(js) % 4)
         total = 12 + 8 + len(js) + 8 + len(self.bin)
@@ -1280,11 +1434,15 @@ def export(work: Path, out: Path, crowns: str = "full", door_snap: float = DOOR_
     roof_cover = next((s.rgba for s in by_model.get(ground_model, []) if s.name == "roofs"), (0.30, 0.30, 0.31, 1.0))
 
     # --- the ground plane, the surfaces model, the collision meshes ---------------------------------------
+    # The ground's collision meshes that are walked on are cut along the building outlines after the buildings
+    # (cut_ground_under_buildings): kept here until then.
+    ground_cols = {}
     for s in by_model.get("ground", []):
         if s.role == "visual":
             node("Ground", "ground_plane", "ground").add(soup_of(s), s.rgba)
         else:
-            node("Collision", "collision_road_plane", "collision", False, "mesh", "road").add(soup_of(s), (0.5, 0.5, 0.5, 0.0), invisible=True)
+            node("Collision", "collision_road_plane", "collision", False, "mesh", "road")
+            ground_cols["collision_road_plane"] = soup_of(s, subdivide_long)
     for s in by_model.get("surfaces", []):
         if s.role == "visual":
             node("Ground", "surface_" + s.name, "ground").add(soup_of(s), s.rgba, s.albedo, s.roughness)
@@ -1300,9 +1458,14 @@ def export(work: Path, out: Path, crowns: str = "full", door_snap: float = DOOR_
             trunk = ~up & (sp.P[:, :, 2].max(axis=1) > curb_h + 1e-3)
             for mask, name, surface in ((up, "collision_raised_ground", "walk"), (~up & ~trunk, "collision_curb_faces", "curb"),
                                         (trunk, "collision_tree_trunks", "tree")):
-                node("Collision", name, "collision", False, "mesh", surface).add(Soup(sp.P[mask], sp.N[mask]), (0.5, 0.5, 0.5, 0.0), invisible=True)
+                nd = node("Collision", name, "collision", False, "mesh", surface)
+                if name == "collision_raised_ground":
+                    ground_cols[name] = Soup(sp.P[mask], sp.N[mask])
+                else:
+                    nd.add(Soup(sp.P[mask], sp.N[mask]), (0.5, 0.5, 0.5, 0.0), invisible=True)
         elif s.name == "turf":
-            node("Collision", "collision_turf", "turf", False, "mesh", "lawn").add(sp, (0.5, 0.5, 0.5, 0.0), invisible=True)
+            node("Collision", "collision_turf", "turf", False, "mesh", "lawn")
+            ground_cols["collision_turf"] = sp
         else:
             node("Collision", "collision_" + s.name, "collision", False, "mesh", "none").add(sp, (0.5, 0.5, 0.5, 0.0), invisible=True)
 
@@ -1461,6 +1624,26 @@ def export(work: Path, out: Path, crowns: str = "full", door_snap: float = DOOR_
             "source_notes": SOURCE_NOTES.get(tb["name"], ""),
             "entrances_noted": noted["by_building"].get(tb["name"], [])})
 
+    # --- the ground's collision meshes, cut along the building outlines -------------------------------------
+    # No ground collision stands inside a building's enclosed outline in the shared nodes: the raised ground there is
+    # the building's own node, collision_ground_<id> (walk level, as before, so without the interiors nothing the cart
+    # or the people touch changes), which the interiors layer hides under a building it furnishes, as it hides the
+    # ground layer's slab (Editor/CampusInteriorsBuilder.cs): its own lowest slab is then the floor, and no ground
+    # collider passes through a storey below grade. The road plane and the turf inside are dropped (the raised ground
+    # covers them; any bare piece is filled at road level in the building's node). Courtyards and open ground floors
+    # are outdoors and keep their ground; so do the walks, steps and landings outside the walls.
+    regions = enclosed_regions(buildings_out)
+    cut_out, cut_in, cut_stats = cut_ground_under_buildings(ground_cols, regions)
+    for name, sp in cut_out.items():
+        nodes[name].add(sp, (0.5, 0.5, 0.5, 0.0), invisible=True)
+    for b in buildings_out:
+        sp = cut_in.get(b["id"])
+        b["ground_node"] = f"collision_ground_{b['id']}" if sp is not None and len(sp) else ""
+        if b["ground_node"]:
+            node("Collision", b["ground_node"], "collision", False, "mesh", "walk").add(sp, (0.5, 0.5, 0.5, 0.0), invisible=True)
+    notes["ground_under_buildings"] = dict(cut_stats, buildings=len(cut_in),
+                                           enclosed_m2=round(sum(g.area for g in regions.values()), 1))
+
     cut_total = 0
     panels = {"quads": 0, "quads_changed": 0, "area_m2": 0.0, "area_removed_m2": 0.0}
     panels_by_building = {}
@@ -1597,6 +1780,9 @@ def cart_json(sha: str, now: str) -> dict:
                        "service_speed": d["service_speed"], "max_accel": d["max_accel"], "max_decel": d["max_decel"],
                        "motor": d["motor"]},
         "footprint": p["footprint"],
+        # The body's boxes, mass and centre of mass, for the Unity cart's collision boxes and inertia (CartBuilder,
+        # CartAgent): the boxes and the inertia formula tools/gen_model.py gave the Gazebo cart (tag gazebo-final).
+        "body": copy.deepcopy(b),
         "sensors": {
             "camera": {"pose": list(cam["pose"]), "rate": cam["rate"], "width": cam["width"], "height": cam["height"],
                        "hfov_deg": cam["hfov_deg"],

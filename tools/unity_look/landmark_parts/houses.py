@@ -1,5 +1,5 @@
 """The neighbourhood round the campus: single-family houses across Woodmar Avenue, south of 173rd Street and east of
-the campus (Ontario and Wicker Avenues), as plain LOD2 boxes with a roof, a door and a few windows.
+the campus (Ontario, Wicker and Schneider Avenues), as plain LOD2 boxes with a roof, a door and a few windows.
 
 Where: each house is a rectangle (x0, x1, y0, y1; metres, axis-aligned) read by eye from the 2023 15 cm aerial
 (+/- 1.5 m; roofs lean a little in that picture) inside the ground's `house_blocks`. Eave and ridge heights are
@@ -176,7 +176,64 @@ HOUSES = [
     (284.2, 290.9, 261.15, 273.15, 2.9, 6.5, 'g'), (296.2, 309.5, 273.45, 289.15, 3.9, 7.5, 'l'),
     (298.5, 308.9, 293.65, 307.15, 3.6, 5.4, 'g'), (292.5, 308.9, 311.65, 325.85, 3.0, 4.5, 'g'),
     (283.5, 290.9, 319.15, 326.65, 3.2, 6.8, 'g'), (296.2, 308.9, 328.15, 338.65, 3.3, 4.8, 'l'),
-    (292.5, 310.5, 363.45, 376.95, 3.3, 4.7, 'g')
+    (292.5, 310.5, 363.45, 376.95, 3.3, 4.7, 'g'),
+    # 18 Dec 2026, ground round 5 (x 330 to 400): houses and garages east of Schneider Avenue, both sides of the alley.
+    # Rectangles: the 2018 lidar's single-return roof points 2.2 to 12 m up, joined in 0.5 m cells, then read against
+    # the 2023 15 cm aerial (merged blobs split, trees dropped), +/- 1 m; heights and roof class as above (0 0: a tree
+    # over the roof, the default heights)
+    (346.0, 354.5, 330.5, 339.5, 4.1, 7.2, 'l'), (367.5, 375.0, 326.5, 336.0, 2.5, 3.8, 'b'),
+    (346.5, 356.5, 315.5, 324.5, 4.0, 7.2, 'l'), (359.5, 370.0, 313.0, 319.5, 2.6, 3.9, 'g'),
+    (347.0, 352.5, 300.5, 309.5, 4.1, 7.4, 't'), (369.5, 376.0, 297.0, 301.5, 2.9, 4.2, 'd'),
+    (346.5, 356.0, 285.0, 294.5, 3.7, 7.2, 'b'), (346.5, 355.5, 269.5, 279.5, 4.2, 7.4, 'l'),
+    (361.0, 375.5, 266.5, 279.5, 3.0, 4.9, 'b'), (345.0, 360.5, 254.0, 264.0, 4.1, 7.0, 'g'),
+    (370.0, 376.0, 246.0, 256.5, 2.9, 5.7, 'b'), (368.0, 376.5, 227.5, 235.5, 2.5, 3.8, 'b'),
+    (346.5, 359.0, 209.5, 221.5, 3.7, 5.6, 'l'), (366.5, 375.5, 207.0, 217.0, 3.3, 4.6, 'd'),
+    (344.5, 356.0, 195.0, 205.5, 3.8, 7.3, 'b'), (367.0, 376.0, 191.0, 197.0, 2.6, 5.7, 'b'),
+    (344.0, 355.5, 181.0, 191.0, 3.7, 7.4, 'g'), (369.0, 376.0, 177.0, 182.5, 2.5, 3.8, 'd'),
+    (345.5, 360.0, 164.0, 175.5, 3.8, 7.0, 'l'), (365.5, 374.0, 161.0, 171.5, 2.7, 4.0, 'b'),
+    (346.5, 357.0, 150.0, 159.5, 3.6, 7.1, 'b'), (363.0, 370.0, 146.0, 154.5, 2.5, 3.8, 'b'),
+    (347.0, 357.5, 134.0, 145.5, 3.6, 5.1, 'l'), (348.0, 356.5, 119.5, 129.5, 4.2, 7.1, 'l'),
+    (367.5, 376.0, 116.0, 124.5, 2.6, 3.9, 'g'), (344.5, 356.0, 104.0, 115.0, 2.8, 6.8, 't'),
+    (369.0, 376.0, 101.0, 106.5, 3.0, 4.3, 'g'), (345.5, 356.0, 85.0, 97.5, 3.3, 5.6, 'l'),
+    (365.5, 373.5, 81.5, 92.0, 2.6, 3.9, 'l'), (349.5, 359.0, 67.0, 80.0, 3.8, 5.1, 'b'),
+    (366.0, 373.5, 66.0, 76.0, 2.7, 4.0, 'g'), (347.5, 370.5, 54.0, 65.0, 3.4, 5.1, 'b'),
+    (348.0, 365.5, 9.5, 24.5, 3.6, 5.0, 'l'), (368.0, 376.5, -2.0, 8.0, 2.5, 3.8, 'l'),
+    (348.5, 358.0, -32.0, -8.5, 3.6, 4.9, 'b'), (365.0, 377.0, -43.5, -33.5, 2.5, 3.8, 'g'),
+    (368.0, 378.0, -67.5, -55.5, 2.7, 4.2, 'b'), (350.0, 360.0, -73.5, -63.0, 5.0, 8.3, 'b'),
+    (369.5, 377.0, -80.0, -75.5, 2.5, 4.8, 'g'), (346.5, 362.5, -93.5, -82.5, 4.4, 6.1, 'l'),
+    (348.0, 359.0, -109.5, -100.0, 3.1, 5.1, 'l'), (344.5, 363.0, -121.5, -111.0, 3.2, 4.6, 'g'),
+    (348.0, 358.0, -131.0, -124.5, 2.7, 4.9, 'b'), (370.5, 377.0, -143.0, -136.5, 2.8, 4.1, 'l'),
+    (346.0, 363.0, -149.0, -139.0, 3.4, 4.9, 'b'), (368.0, 374.0, -178.5, -171.5, 2.5, 3.8, 'd'),
+    (348.5, 361.0, -180.5, -165.0, 3.3, 7.3, 'd'), (347.5, 362.5, -205.5, -196.5, 3.3, 4.5, 'b'),
+    (368.5, 377.0, -206.5, -200.0, 2.5, 3.8, 'g'), (348.5, 360.0, -217.5, -208.5, 2.9, 4.5, 'b'),
+    (369.0, 376.5, -229.5, -222.0, 2.9, 4.2, 'b'), (347.0, 361.0, -230.5, -220.0, 3.2, 5.0, 'l'),
+    (349.0, 361.5, -241.5, -232.5, 3.3, 4.9, 'l'), (346.0, 360.5, -254.0, -244.0, 3.4, 7.4, 'b'),
+    (368.5, 377.0, -266.0, -259.5, 3.2, 4.5, 'b'), (350.0, 366.0, -266.5, -256.5, 3.3, 4.8, 'b'),
+    (349.0, 365.0, -276.5, -268.5, 3.3, 4.8, 'l'), (366.0, 377.0, -276.5, -269.5, 2.8, 4.1, 'l'),
+    (350.0, 357.0, -290.0, -282.0, 3.4, 5.0, 'l'), (369.5, 379.5, -297.0, -288.0, 2.5, 5.3, 'b'),
+    (348.5, 361.0, -302.5, -291.5, 3.5, 5.2, 't'), (368.5, 377.0, -320.0, -314.0, 2.6, 3.9, 'd'),
+    (348.0, 360.0, -321.5, -311.0, 3.2, 5.3, 'g'), (345.5, 358.5, -332.5, -323.0, 3.1, 5.1, 'b'),
+    (347.5, 359.5, -345.0, -335.0, 3.1, 4.5, 'b'), (370.5, 377.5, -347.0, -339.0, 2.8, 4.1, 'l'),
+    (382.5, 391.0, 339.5, 351.5, 2.5, 3.8, 'l'), (384.0, 392.0, 316.5, 324.5, 2.7, 4.0, 'l'),
+    (383.5, 391.0, 282.5, 293.5, 3.2, 5.0, 'g'), (383.0, 394.0, 254.0, 262.5, 3.3, 4.6, 'g'),
+    (382.5, 399.5, 186.5, 201.0, 3.0, 7.0, 'd'), (380.5, 393.0, 154.5, 161.5, 2.8, 4.2, 'd'),
+    (383.0, 392.0, 133.5, 142.5, 2.8, 4.1, 'b'), (392.0, 399.5, 97.5, 109.5, 2.9, 4.2, 'g'),
+    (381.5, 389.5, 92.0, 96.5, 2.7, 4.0, 'd'), (383.5, 391.5, 69.0, 77.0, 2.7, 4.1, 'g'),
+    (392.0, 399.5, 56.0, 71.0, 0.0, 0.0, 'd'), (382.5, 394.5, 21.0, 29.5, 2.8, 4.1, 'l'),
+    (383.0, 389.5, -24.5, -19.5, 3.0, 4.3, 'd'), (395.5, 399.5, -33.5, -23.0, 4.1, 7.3, 'b'),
+    (393.5, 399.5, -78.0, -66.0, 2.9, 4.2, 'g'), (384.0, 392.0, -98.5, -92.0, 2.6, 3.9, 'g'),
+    (385.5, 395.0, -108.0, -100.0, 3.0, 4.3, 'g'), (384.5, 392.0, -118.5, -111.0, 2.6, 3.9, 'l'),
+    (386.0, 394.0, -132.5, -124.5, 3.2, 4.5, 'b'), (385.0, 392.5, -149.5, -141.0, 2.8, 4.1, 'l'),
+    (384.5, 391.5, -176.0, -169.5, 2.5, 3.8, 'g'), (385.0, 389.0, -193.0, -186.0, 2.5, 3.8, 'g'),
+    (385.0, 393.0, -215.5, -207.5, 2.7, 4.0, 'b'), (391.5, 397.0, -243.5, -237.0, 2.6, 3.9, 'g'),
+    (386.5, 395.0, -278.0, -268.5, 2.9, 4.9, 'b'), (383.5, 390.0, -321.5, -315.0, 2.9, 4.5, 'd'),
+    # 18 Dec 2026: the fronts of the flat-roofed buildings across 169th Street, as far as the ground reaches (y 470;
+    # they go on north). Front walls and the x extents: the 2018 lidar (edge tiles, about 1 point a square metre; 1 m
+    # profiles) and the 2023 aerial, +/- 1 m; heights of the part inside the ground: lidar medians (the low fronts of the
+    # two west ones are 3 to 4 m, their main roofs 8.2 m begin at y 470)
+    (-167.0, -126.0, 465.5, 469.6, 3.0, 3.0, 'lF'), (-101.0, -80.0, 465.5, 469.6, 3.4, 3.4, 'lF'),
+    (1.5, 18.0, 466.5, 469.6, 4.2, 4.2, 'gF'), (302.5, 314.5, 468.7, 469.6, 3.4, 3.4, 'gF'),
+    (338.0, 399.6, 468.0, 469.6, 6.0, 6.0, 'gF'),
 ]
 
 ROOF = {"g": (0.085, 0.085, 0.09), "b": (0.105, 0.068, 0.047), "d": (0.032, 0.032, 0.036),
@@ -185,6 +242,7 @@ SIDING = ("siding_tan@1.25,1.4,1.7", "siding_tan@1.25,1.4,1.7", "siding_tan@1.25
           "siding_tan@0.9,1.0,1.15", "siding_tan@1.0,0.97,0.93", "siding_tan@1.0,0.97,0.93", "siding_tan@0.78,0.92,1.2",
           "brick_red_brown@1.05,0.92,0.88", "siding_tan@1.1,1.1,1.1")
 STREETS_X = (-282, -172, 127, 228)
+STREETS_X_EAST = (330, 430)        # Schneider and Osborn Avenues, for the houses east of Schneider only (18 Dec 2026)
 STREETS_Y = (-358, 43)
 DEFAULT_EAVE, DEFAULT_RIDGE = 3.1, 5.8
 
@@ -196,7 +254,7 @@ def _hash(a, b):
 def _front(c, size):
     """Which long side faces the nearest street: 0 south, 1 east, 2 north, 3 west (a guess)."""
     best = (1e9, 0)
-    for x in STREETS_X:
+    for x in STREETS_X + (STREETS_X_EAST if c[0] > 330 else ()):
         if size[0] <= size[1] or True:
             best = min(best, (abs(c[0] - x), 1 if x > c[0] else 3))
     for y in STREETS_Y:
@@ -282,9 +340,10 @@ def _roof(kit, m, roof, wall, c, L, S, long_x, z, rise, gable, ov=0.3):
 
 
 def _openings(kit, m, c, size, front, g, eave):
-    """A door and one or two windows on the front long side, one window on the back, as flat quads."""
+    """A door and one or two windows on the front long side, one window on the back and one on each end wall (a
+    house's end walls were blank boxes from the street, 19 Dec), as flat quads."""
     W, D = size
-    for side in (front, (front + 2) % 4):
+    for side in (front, (front + 2) % 4, (front + 1) % 4, (front + 3) % 4):
         nrm = [(0, -1), (1, 0), (0, 1), (-1, 0)][side]
         along = (-nrm[1], nrm[0])
         span = W if side in (0, 2) else D
@@ -294,6 +353,8 @@ def _openings(kit, m, c, size, front, g, eave):
         if side == front:
             slots = 2 if span < 7.5 else 3
             door = slots // 2
+        elif side != (front + 2) % 4:
+            slots, door = (1, -1)
         else:
             slots, door = (1, -1) if span >= 6 else (0, -1)
         for i in range(slots):
@@ -303,6 +364,18 @@ def _openings(kit, m, c, size, front, g, eave):
                 _quad(kit, m, "door_dark", nrm, p, along, 0.95, 2.05, g)
             else:
                 _quad(kit, m, "glass_dark", nrm, p, along, 1.15, 1.25, g + 0.95)
+
+
+def _garage_door(kit, m, c, size, front, g):
+    """A small box (under 45 m2: a detached garage or a shed) gets one wide door on the side facing the street, as a
+    flat quad; it was a blank box (19 Dec). Street View (May 2024) shows a detached garage at the back of a lot with
+    one white overhead door facing down its driveway to the street; which side each box's door is on is still a guess."""
+    W, D = size
+    nrm = [(0, -1), (1, 0), (0, 1), (-1, 0)][front]
+    along = (-nrm[1], nrm[0])
+    span = W if front in (0, 2) else D
+    p = (c[0] + nrm[0] * W / 2 * (front in (1, 3)), c[1] + nrm[1] * D / 2 * (front in (0, 2)))
+    _quad(kit, m, "door_light", nrm, p, along, min(2.7, span - 0.6), 2.1, g)
 
 
 def build(kit):
@@ -348,6 +421,8 @@ def build(kit):
             _roof(kit, m, roof, wall, (cx, cy), L, S, long_x, zt, rise, gable)
         if not flat and W * D >= 45:
             _openings(kit, m, (cx, cy), (W, D), _front((cx, cy), (W, D)), g, eave)
+        elif not flat and min(W, D) >= 2.8:
+            _garage_door(kit, m, (cx, cy), (W, D), _front((cx, cy), (W, D)), g)
         top = g + eave + 0.55 * max(rise, 0.0)
         sides = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0))
         kit.box(hit, "concrete_pale", (cx, cy, (g + top) / 2), (W, D, top - g), faces=sides)
@@ -358,8 +433,11 @@ def build(kit):
     kit.note(f"{kept} house footprints (rectangles): where and how big", "2023 15 cm aerial read by eye, +/- 1.5 m", "seen")
     kit.note("eave and ridge heights", "2018 IndianaMap lidar roof returns, 10th and 90th percentile per rectangle "
              "(default 3.1 and 5.8 m where fewer than 12 returns)", "measured")
-    kit.note("siding colours, doors, windows, roof overhang, front side, hip or gable", "chosen to look like a Hammond "
-             "neighbourhood; not read from any photo", "guess")
+    kit.note("siding colours, doors, windows, roof overhang, front side, hip or gable; which side a garage's door is on",
+             "chosen to look like a Hammond neighbourhood; not read from any photo", "guess")
+    kit.note("house end walls carry windows (one drawn on each); a detached garage has one wide white overhead door on "
+             "the side facing the street", "Street View May 2024 on Knickerbocker Pkwy and Schneider Ave, in words "
+             "(worlds_src/street_view/pass3_guesses.yaml sv3-15, sv3-16)", "seen")
     kit.note("roof colour class (dark, grey, brown, light, tan)", "median colour of each roof in the 2023 aerial, looked at",
              "seen")
     if dropped:

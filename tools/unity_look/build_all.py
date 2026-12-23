@@ -6,7 +6,9 @@
 1. runs the campus generator into --work (never over the repo's tracked files); --work is then a built campus
    (campus/, models/) that the campus tools and checks read by default (--share),
 2. writes the truth layer (tools/unity_export.py) and every look layer present in tools/unity_look/,
-3. runs each layer's check, and stops at the first failure with its exit code.
+3. runs each layer's check, and stops at the first failure with its exit code,
+4. prints each GLB's size against its limit and the headroom left (the limits are the checks' own; they fail a file
+   over its limit, this table only reports).
 
 No simulator and no Unity needed. Simulation only.
 """
@@ -21,6 +23,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PY = sys.executable
 LAYERS = ["ground", "buildings", "props", "landmarks"]  # landmarks last: it reads what it stands in for
+# Each GLB's limit in bytes, as its check holds it (tests/unity_export_check.py MAX_MB, tests/unity_look_*_check.py).
+SIZE_LIMITS = {"campus.glb": 40.0e6, "campus_ground.glb": 15e6, "campus_buildings.glb": 15e6,
+               "campus_props.glb": 8.0e6, "campus_landmarks.glb": 15e6}
 
 
 def run(cmd: list, what: str) -> None:
@@ -44,6 +49,18 @@ def share_layout(work: Path) -> None:
         if link.is_symlink() or link.exists():
             link.unlink()
         link.symlink_to(Path("..") / src)
+
+
+def size_report(out: Path) -> None:
+    """Each layer's GLB against its limit, and the headroom left."""
+    print("[build_all] GLB sizes (limit from each layer's check):", flush=True)
+    for name, limit in SIZE_LIMITS.items():
+        path = out / name
+        if not path.exists():
+            continue
+        size = path.stat().st_size
+        print(f"[build_all]   {name:22s} {size / 1e6:6.2f} MB of {limit / 1e6:5.1f} MB, "
+              f"headroom {(limit - size) / 1e6:5.2f} MB ({100 * (limit - size) / limit:4.1f} %)", flush=True)
 
 
 def main() -> None:
@@ -80,6 +97,7 @@ def main() -> None:
         if check.exists():
             extra = {"ground": ["--from", work], "props": ["--truth", out, "--from", work], "landmarks": ["--truth", out]}.get(layer, [])
             run([PY, check, "--dir", out, *extra], f"{layer} layer check")
+    size_report(out)
     print(f"[build_all] done: truth + {', '.join(built) or 'no layers'} in {out}")
 
 

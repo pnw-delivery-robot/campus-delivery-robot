@@ -396,7 +396,10 @@ namespace Pnw.CampusSim.Tests
                 }
 
                 MeshCollider collider = node.GetComponent<MeshCollider>();
-                bool wantsCollider = entry.collider == CampusNodeEntry.ColliderMesh && !layerReplaces;
+                // a building's own ground collider is hidden under a building the interiors furnish (CampusInteriorsBuilder)
+                bool furnishedGround = entry.name.StartsWith(CampusInteriorsBuilder.TruthGroundPrefix, StringComparison.Ordinal)
+                    && CampusLayerLoader.IsHiddenReplaced(node);
+                bool wantsCollider = entry.collider == CampusNodeEntry.ColliderMesh && !layerReplaces && !furnishedGround;
                 bool hasCollider = collider != null && collider.enabled && collider.sharedMesh != null;
                 if (wantsCollider != hasCollider)
                 {
@@ -576,12 +579,7 @@ namespace Pnw.CampusSim.Tests
                 // Modules/Physics/ScriptBindings/Physics.bindings.cs:
                 // Raycast(Vector3, Vector3, out RaycastHit, float, int, QueryTriggerInteraction).
                 RaycastHit hit;
-                if (!CampusInteriorsBuilder.RaycastSkippingInteriors(start, Vector3.down, reach, out hit))
-                {
-                    problems.Add(label + ": a ray down from " + CampusTestKit.V(start) + " hits nothing within " + CampusTestKit.F(reach, 1)
-                        + " m (no floor collider)");
-                    continue;
-                }
+                bool found = CampusInteriorsBuilder.RaycastSkippingInteriors(start, Vector3.down, reach, out hit);
 
                 // The truth layer's floor slab, or the buildings layer's floor of the same building when that layer
                 // replaces the truth layer's building colliders (category building_floor, tools/unity_look/buildings.py).
@@ -592,13 +590,42 @@ namespace Pnw.CampusSim.Tests
                 bool landmark = FloorReplacedByLandmark(b.id);
                 // A landmark keeps a stepped building's massing (the Fitness Center's 8.4 m west roof under its 11.8 m
                 // hall roof) where the truth layer has one block: go on down through the same building's own lower roofs.
-                for (int step = 0; landmark && step < 4; step++)
+                for (int step = 0; found && landmark && step < 4; step++)
                 {
                     CampusSurface roof;
                     if (!CampusSurface.TryGet(hit.collider, out roof) || roof.Layer != CampusLayerManifest.Landmarks
                         || roof.BuildingId != b.id || hit.point.y - b.floor_u <= CampusTestKit.BuildingTolerance) break;
                     Vector3 below = hit.point + Vector3.down * 0.05f;
-                    if (!CampusInteriorsBuilder.RaycastSkippingInteriors(below, Vector3.down, below.y + 1f, out hit)) break;
+                    found = CampusInteriorsBuilder.RaycastSkippingInteriors(below, Vector3.down, below.y + 1f, out hit);
+                }
+
+                // Under a building the interiors furnish, its own ground collider is hidden (CampusInteriorsBuilder,
+                // docs/unity/layers.md) and a landmark has no slab of its own: the interiors' floors are the floor, so a
+                // ray that steps over the interiors may find nothing; the same ray must then meet the interiors (under a
+                // landmark's lower roof, too: every hit on it counts).
+                Transform ownGround = CampusAnchors.FindDeep(m_Campus.transform, CampusInteriorsBuilder.TruthGroundPrefix + b.id);
+                if (!found && ownGround != null && CampusLayerLoader.IsHiddenReplaced(ownGround))
+                {
+                    bool meetsInteriors = false;
+                    foreach (RaycastHit any in Physics.RaycastAll(start, Vector3.down, reach, Physics.AllLayers, QueryTriggerInteraction.Ignore))
+                    {
+                        if (CampusInteriorsBuilder.IsInteriors(any.collider)) meetsInteriors = true;
+                    }
+
+                    if (!meetsInteriors)
+                    {
+                        problems.Add(label + ": furnished (its ground collider hidden), but a ray down from " + CampusTestKit.V(start)
+                            + " meets no floor of its interiors");
+                    }
+
+                    continue;
+                }
+
+                if (!found)
+                {
+                    problems.Add(label + ": a ray down from " + CampusTestKit.V(start) + " hits nothing within " + CampusTestKit.F(reach, 1)
+                        + " m (no floor collider)");
+                    continue;
                 }
 
                 bool isFloor = CampusSurface.TryGet(hit.collider, out mark)

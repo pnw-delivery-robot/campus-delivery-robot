@@ -56,13 +56,13 @@
   "file": "route_ortho_2023_15cm.jpg"
  },
  "campus_img_15cm": {
-  "W": 5400,
-  "H": 6400,
+  "W": 6020,
+  "H": 6600,
   "ext": {
    "xmin": -87.47745686059335,
    "ymin": 41.57963950775281,
-   "xmax": -87.47013086005961,
-   "ymax": 41.588322619860826,
+   "xmax": -87.469289726665,
+   "ymax": 41.5885939671142,
    "spatialReference": {
     "wkid": 4326,
     "latestWkid": 4326
@@ -70,7 +70,7 @@
   },
   "res_x_m": 0.113,
   "res_y_m": 0.15,
-  "source": "IGIO Indiana_Current_Imagery (Lake County 2023, 6-inch), CC0. exportImage in two tiles of 5400 x 3200 (bboxSR and imageSR 4326, jpg quality 85), fetched through the browser on 9 Dec 2026 and joined; pixels are square in degrees",
+  "source": "IGIO Indiana_Current_Imagery (Lake County 2023, 6-inch), CC0. exportImage in two tiles of 5400 x 3200 (bboxSR and imageSR 4326, jpg quality 85), fetched through the browser on 9 Dec 2026 and joined; pixels are square in degrees; extended on 18 Dec 2026 by 620 columns east and 200 rows north (x to 400, y to 470), exported the same way as png on the same pixel grid and joined. The service's picture now sits 4 px west and 6 px north of the 9 Dec one (0.45 m, 0.9 m: the research copy's offset): the strips were asked 4 px east and 6 px south, and then match the 9 Dec pixels to 2 of 255 (mean, 4 places)",
   "file": "campus_ortho_2023_15cm.jpg"
  }
 }

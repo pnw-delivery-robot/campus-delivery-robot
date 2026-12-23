@@ -614,7 +614,8 @@ class Ground:
         import trimesh
         sc = trimesh.load(str(glb_path), process=False)
         tris = []
-        for nm in self.NAMES:
+        # with each building's own ground node (the raised ground inside its outline, tools/unity_export.py)
+        for nm in self.NAMES + tuple(sorted(n for n in sc.graph.nodes_geometry if str(n).startswith("collision_ground_"))):
             T, gn = sc.graph[nm]
             m = sc.geometry[gn].copy()
             m.apply_transform(T)
@@ -1158,10 +1159,14 @@ SURVEY_POSTS = [
          source="worlds_src/street_view/northwest.yaml: on the lawn at about [-111, 244], pale tapered pole beside the walk junction"),
     dict(kind="lamp_post", e=-63.0, n=256.0, approximate=True,
          source="worlds_src/street_view/northwest.yaml: pale pole at about [-63, 256]"),
-    dict(kind="lamp_post", e=175.0, n=305.0, approximate=True,
-         source="worlds_src/street_view/pass2_buildings.yaml: tall poles in the planting islands near [175, 305] and [190, 308]"),
-    dict(kind="lamp_post", e=190.0, n=308.0, approximate=True,
-         source="worlds_src/street_view/pass2_buildings.yaml: tall poles in the planting islands near [175, 305] and [190, 308]"),
+    # The survey's "near [175, 305] and [190, 308]" stood both in the car park's aisle. Where the poles are: their
+    # feet and long shadows on the 2023 15 cm photo, in the planting strip in front of the stalls (19 Dec, +/- 0.3 m).
+    dict(kind="lamp_post", e=175.1, n=310.2, approximate=True,
+         source="worlds_src/street_view/pass2_buildings.yaml: tall poles in the planting islands near [175, 305] and [190, 308]; "
+                "placed on the pole's foot in the planting strip on the 2023 15 cm photo, [175.1, 310.2] +/- 0.3 m"),
+    dict(kind="lamp_post", e=193.6, n=310.2, approximate=True,
+         source="worlds_src/street_view/pass2_buildings.yaml: tall poles in the planting islands near [175, 305] and [190, 308]; "
+                "placed on the pole's foot in the planting strip on the 2023 15 cm photo, [193.6, 310.2] +/- 0.3 m"),
     dict(kind="sign_post", e=-46.0, n=196.0, approximate=True,
          source="worlds_src/street_view/northwest.yaml: campus map board on posts beside the walk at about [-46, 196]"),
 ]

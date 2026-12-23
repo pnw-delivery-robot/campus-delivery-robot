@@ -343,7 +343,7 @@ def build(kit):
         ops = []
         for i, z in enumerate(levels):
             for c in (0.34, 0.69):
-                if i == 0 and (c > 0.5) == (name != "ne"):  # the glass door, on the side away from the corner
+                if i == 0 and (c > 0.5) == (name != "nw"):  # the glass door: where the floor plan has it (exterior only)
                     ops.append(
                         dict(
                             s0=L * c - 0.95,
@@ -459,6 +459,12 @@ def build(kit):
         "(the garage floor above the walks round it); the middle bays ramp one level up from north to south on every "
         "level, as the roof's raised middle does",
         "2018 lidar (USGS 3DEP) ground and roof",
+        "measured",
+    )
+    kit.note(
+        "the three towers' ground-floor glass doors: the north-west one on the tower's east half, the north-east one "
+        "on its west half, the south-west one on its east half (where the walks meet the north face, too)",
+        "floor plan, exterior only (door swings on the outer wall); 2023 aerial (walks)",
         "measured",
     )
     kit.note(

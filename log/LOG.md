@@ -1,5 +1,361 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-23 (round 2 loaded into the project; the campus-orchestrator skill) · Claude, the campus session · feat/campus-round-2
+Did: the user's Unity had hung on "Importing assets" after an import worker crashed (it ignored a quit); with the
+user's OK to quit it, it was terminated. Then, into the user's project: `build_all.py` from the current sources (the
+Street View pass 3 changes and the per-building ground colliders), the private interiors rebuilt against that package
+and checked (D-027: git-ignored here), the repo checks, BuildAll and Report, the Unity tests, Unity reopened. New
+project skill `.claude/skills/campus-orchestrator/` (listed in `VENDORED.md`): how one orchestrating session runs a
+round: every stage and its folder and command, which evidence may be used and how (aerial photo, lidar,
+OpenStreetMap, floor plans exterior-only, Google Maps and Street View look-don't-take), agents, Unity, what only the
+human does, and what goes to which GitHub repository (the private half lives in the private repository).
+Results, SIMULATION ONLY: `build_all.py` every check (ground 33/33, buildings 14/14, props, landmarks 13/13);
+`campus_looks_check`, `campus_buildings_check`, `unity_export_check`, `campus_walk_lines_check`,
+`campus_ground_look_check` pass; `unity_bridge` 63 passed (Python 3.10.12); the interiors' check passes; Unity
+BuildAll, Report errors [] warnings []; EditMode 124: 123 passed, 1 skipped; `CartCampusTests` 3/3;
+`CartDriveTests` 2/4 (the known `Lip_SlowCasterStall_ReproducesGazebo` and `BrakeTip_TipsBeyondHandLimit`); the
+timing tests (CampusPlayModeTests, CampusRenderBudgetTests, CampusRhythmPlayTests) 3/3.
+Not committed: Unity's generated `Assets/Settings/CampusLife/`, test scenes and timers, `.DS_Store` (ignored now).
+
+## 2026-12-23 (no ground collider inside a building's own outline) · Claude, the campus session · feat/campus-round-2
+Did: a walk-through found the raised ground's collider inside a building's lower level (a storey half below grade):
+invisible, at head height. `tools/unity_export.py` (`building_regions`, `cut_ground_under_buildings`): the shared
+ground colliders (raised ground, curb faces, turf, road plane) are cut at each building's enclosed outline (less its
+courtyards and open ground floor, the ground layer's slab rule); inside, the raised ground at walk level (and the road
+plane where it leaves ground bare) becomes the building's own node `collision_ground_<id>`, listed as the manifest's
+`buildings[].ground_node`. Without the interiors layer nothing a person or the cart touches changes. The interiors
+loader (`CampusInteriorsBuilder`, `CampusLayerLoader`) hides that node under a building it furnishes, as it hides the
+ground layer's slab, so the interiors' own floors are the floor there. Checks: `unity_export_check` and the ground and
+props layer checks hold no ground collision inside an outline; `CampusScaleTests` (EditMode) asks for a floor under
+every building, the interiors' floors where the building's ground node is hidden; `InteriorsSyntheticRoomTests`
+covers the hiding.
+Results, SIMULATION ONLY, scratch build and clones: `build_all.py` every check (ground 33/33, buildings 14/14, props,
+landmarks 13/13); `campus_looks_check`, `campus_buildings_check`, `campus_ground_look_check`,
+`campus_walk_lines_check` pass; Unity BuildAll, Report clean; EditMode 123 passed, 1 skipped (with the interiors);
+PlayMode `CartCampusTests` 3/3, `CartDriveTests` 2/4 (the two known failures). The agent that made the fix was stopped
+by an app restart before its log entry; this entry and the check of its last runs are the campus session's.
+
+## 2026-12-22 late night (Street View pass 3, second round: Gyte's court door, windows per bay) · Claude (agent) · feat/campus-round-2
+Did: 12 more Street View views (Jul 2011 walking camera; looked at, nothing saved; a fresh own tab, closed after),
+rows sv3-19 to sv3-26 in `worlds_src/street_view/pass3_guesses.yaml`. Exterior facts only, counts and kinds; every
+size below is chosen. Fixed:
+- `gyte.py`: the court door is glazed as the part guessed (note now seen); a flat dark-edged overhang over it and a
+  railing on posts along the walk to it added;
+- `porter.py`: one window per bay agrees; each window's top light is undivided, so the middle bar now stops under it;
+- `cob.py`: the wide upper units are three lights (narrow, wide, narrow), not two; the end singles one light;
+- `potter.py`: north wall's three pairs on three floors agree; a vent high on the north wall, a third small window
+  and a vent on the south wall added.
+Not settled (trees, parked vans, a camera too close): Potter's lights per strip, its bins' screen wall and the north
+part of its north-east canopy; Gyte's link. Powers' windows not looked at.
+Result (simulation only): `build_all.py --out <scratch>/sv/out2` passes every layer check (ground 33/33,
+buildings 14/14, props, landmarks 13/13: 128 doors, none shut or blocked; landmarks GLB 12.02 of 15 MB);
+`campus_looks_check`, `campus_buildings_check`, `unity_export_check` pass. Nothing written into the package.
+Next: none from this round; the rows' "cannot_tell" need a newer walking camera or a site visit.
+
+## 2026-12-22 night (Street View pass 3: the landmarks' outside guesses, by count and kind) · Claude (agent) · feat/campus-round-2
+Did: 27 Street View views (May 2024 street camera, Jul 2011 walking camera; looked at, nothing saved) against the
+landmark parts' "guess" and "chosen" notes on the outside, recorded as 18 rows in
+`worlds_src/street_view/pass3_guesses.yaml` (capture month, what was seen, model_says, verdict, action). Exterior
+facts only; sizes stay the plan's, the lidar's or chosen. Fixed where a view settled it:
+- `powers.py`: the tower's west door railing starts at the door's north side (turned back to the wall), runs in
+  front of the door to near the south corner, open at its south end (that end inferred; May 2024, two views);
+- `services.py`: University Services' studio entrance has a pale flat canopy and PNW DESIGN STUDIO over it (May
+  2024; the part said "no sign"); the second south door (glass, side light) agrees;
+- `sulb.py`: the dock is a dark single door, two roll-ups, a light single door, north to south (Jul 2011): the plan's
+  second single door is there (pass 2 had missed it); drawn dark;
+- `peregrine.py`, `griffin.py`, `_halls.py` (a "pale" solid door style): both wings' west double doors are solid
+  pale leaves, not glazed (Jul 2011; Griffin May 2024 through trees);
+- `houses.py`: end walls with a window agree; a detached garage's overhead door is white (May 2024, two streets);
+- `schneider.py`: west front one glazed band from the ground to under a dark fascia, glass door pair; the north
+  part's six tall windows and a UNIVERSITY POLICE board (May 2024).
+Not settled (cannot tell or no panorama): Powers' joining-block doors (2011 predates the 2020 wing removal; no
+panorama in the gap to Potter), Griffin's court-corner and east-porch doors, Peregrine's notch doors (one
+half-glazed door seen) and its link north doors (none in Jul 2011; the newer plan kept), the SULB curved roof's pier
+count, the Services south window count. Not reached: Gyte's court door, windows per bay on COB, Porter, Potter.
+Browser: my first tab was later taken for a Purdue sign-in by another session; I moved to a new tab, then closed it.
+Results, SIMULATION ONLY, scratch build (`--out .../sv/out`): `build_all.py` every check (ground 33/33, buildings
+14/14, props, landmarks 13/13: 128 doors, none shut or blocked); `campus_looks_check`, `campus_buildings_check`,
+`unity_export_check` pass. Pictures: a scratch sheet of six changed spots, flat-shaded from the built GLBs (no
+Blender or Unity used; `sv/sheet.jpg`, not in the repo). The package's `Campus/` is not rebuilt; Unity not run.
+Open: the on-foot list above; STATUS.md and state.yaml not touched by this pass.
+
+## 2026-12-22 evening (the 21–22 Dec door work loaded into the project; the full Unity test pass) · Claude, the campus session · feat/campus-round-2
+Did: `build_all.py` into the package (default `--out`, `build/campus/`), from the current sources: the landmarks,
+buildings and ground GLBs are byte-identical to the scratch build the door work was checked on (only the manifest's
+time differs). The private interiors layer (git-ignored, D-027) was rebuilt in the private repo against that build and
+copied in. Cause of the doors the user found missing or blocked (the Powers link, "the corridors are blocked off"): the
+private floor plans had been placed on OpenStreetMap's outlines, not on the lidar outlines the public campus moved its
+buildings to (`building_moves`), so plan doors met outer walls 1.5 to 3.5 m off; outer doors were then checked against
+the re-placed plans (entries below).
+Results, SIMULATION ONLY: `build_all.py` every check (ground 33/33, buildings 14/14, props, landmarks 13/13 with 128
+doors, none shut or blocked); `campus_looks_check`, `campus_buildings_check`, `unity_export_check`,
+`campus_walk_lines_check`, `campus_ground_look_check` pass; `pytest unity_bridge/tests` 63 passed (Python 3.10.12,
+grpcio 1.62.3 as before). Unity, the project itself (Editor closed): BuildAll, Report errors [] warnings [];
+EditMode 123 passed, 1 skipped; PlayMode `CartCampusTests` 3/3 and `CartDriveTests` 2/4 (in clones, in parallel; the
+known `Lip_SlowCasterStall_ReproducesGazebo` and `BrakeTip_TipsBeyondHandLimit` failures, unchanged); the frame-time
+tests (`CampusPlayModeTests`, `CampusRenderBudgetTests`, `CampusRhythmPlayTests`) alone, 3/3.
+Open: 12 plan doors on outer walls have no outside door (lean-to pair at SULB, Peregrine's third floor, a lobby's
+inner door, and others listed privately); the house end-wall windows and garage doors of 19 Dec are still unsourced.
+
+## 2026-12-22 later (Powers tower west door: its railing and landing laid from the door's new place) · Claude (agent) · feat/campus-round-2
+Did: `powers.py`: the door moved onto the plan's swing (7.6 m from the south corner) had been left behind the pipe
+railing, closed at both ends. Now a flush landing and ramp strip in front of the door, open to the walk beside it; the
+railing (1.25 m out) guards only the stretch from 1 m south of the door to near the south corner and turns back to the
+wall there (`rail(ends=)`). Its lengths and open side are chosen (Street View, in words, says only a railing in front
+of the door and a landing with a ramp or steps).
+Results, SIMULATION ONLY, scratch build: `build_all.py` every check (landmarks 13/13: 128 doors, none shut, nothing
+drawn in a doorway); `campus_looks_check`, `campus_buildings_check`, `unity_export_check` pass; Unity (scratch clone):
+BuildAll, Report no errors, EditMode 123/0/1, PlayMode `CartCampusTests` 3/3; pictures looked at.
+Open: about 0.4 m of lawn lies between the landing and the walk.
+
+## 2026-12-22 (outer doors against the re-laid floor plans, second pass) · Claude (agent) · feat/campus-round-2
+Did: the 22 plan door swings still missing after the private plans were re-laid (Nelson's turned the right way)
+gone through again. Moved along their walls onto the plan's swings ("floor plan, exterior only"): Powers 4 (east face
+south glass door and the door at 21 m, the porch door, the tower's grey west door, 7.6 m from the south corner, not
+6.5), Services 2 (the second south door with its side lights, the west door), SULB the dock's first single door
+(the roll-up doors, their places a guess, narrowed to 2.2 m to clear it); Griffin's wing west door is now a double
+door, one leaf on each swing; Peregrine's link doors as near the plan as the links (drawn 1 m too narrow) allow.
+Kept, with reasons in the parts' notes: Peregrine's end porches (the plan draws enclosed rooms; Street View, Jul 2011
+and May 2024 in `worlds_src/street_view/peregrine_path.yaml`, records open porches with a single door at both
+ends); SULB's east pair (opens into the closed lean-to); Peregrine's two third-floor doors (nothing outside them);
+Gyte's north swing (inside the landmark's glazed entrance, the vestibule's inner door). The rest are on their swing
+along the wall but the plan's wall lies 0.4 to 1.9 m inside the truth outline (the drip line on the halls).
+Results, SIMULATION ONLY, scratch build: `build_all.py` every check (landmarks 13/13, 128 doors, none shut or
+blocked); `campus_looks_check`, `campus_buildings_check`, `unity_export_check` pass; Unity (scratch clone with the
+private interiors): BuildAll, Report no errors, EditMode 123 passed 0 failed 1 skipped, PlayMode `CartCampusTests` 3/3;
+pictures of the moved doors and both Peregrine porches looked at.
+
+## 2026-12-21 late (outer doors against the floor plans; a door on an upper floor between two buildings) · Claude (agent) · feat/campus-round-2
+Did: `landmark_kit.py`: a door whose sill is 1.5 m or more over the ground (`UPPER_SILL`) opens into the next
+building: its collision gap starts at the sill and goes through every part's collision walls facing it (the Powers
+link's upstairs door into Potter was shut by Potter's collision); `kit.door(back=)` sets how far into the wall a gap
+goes (a door across a corner). `_halls.py`: a hall's door may give its width (double doors past 1.4 m) and gap depth.
+Outer doors added or moved from the floor plans' door swings on outer walls ("floor plan, exterior only", door
+positions only, D-026): Peregrine 5 added (two in the east notch, two link north doors, a double door in the wing's west
+end) and 2 moved (the notch doors); Griffin a double door across the court corner of the tall block (the corner cut
+at 45 degrees) and the east porch door turned to face north under the porch; Gyte a door into the court; SULB a
+second single door on the dock. Kinds chosen where not seen (notes say so). Not drawn: SULB's east double door (it
+opens into the closed lean-to, noted before), two Peregrine third-floor doors (no stair or balcony outside known);
+Peregrine's end-porch doors kept (the plan shows none there; porches seen). Nelson: nothing changed: the private
+interiors lay its plan turned 180 degrees (all 7 of its "missing" doors are the landmark's doors turned half round).
+Results, SIMULATION ONLY, scratch build (`--out`): `build_all.py` every check (ground 33/33, buildings 14/14, props,
+landmarks 13/13: 128 doors, none shut, none blocked); `campus_looks_check`, `campus_buildings_check`,
+`unity_export_check` pass; Unity (scratch clone with the private interiors): BuildAll, Report no errors, EditMode
+123 passed 0 failed 1 skipped, PlayMode `CartCampusTests` 3/3. Pictures looked at (Powers link from the drive, its
+east end and north side, the new doors).
+Open: Peregrine's end porches (doors guessed; the plan shows bedrooms there) want a look; the package's `Campus/`
+is not rebuilt here.
+
+## 2026-12-21 (the 19 Dec fixes loaded into the project; the full Unity test pass) · Claude, the campus session · feat/campus-round-2
+Did: rebuilt the optional private interiors from source (a restart had cleared the scratch build; nothing of them is in
+this repo), copied them to their git-ignored place, and ran `CampusBatch.BuildAll` and `.Report` in the project itself
+with the 19 Dec landmark, ground and tree changes.
+Results, SIMULATION ONLY (interiors loaded): Report errors [], warnings []; EditMode 123 passed, 0 failed, 1 skipped;
+PlayMode 8 of 10: `CartCampusTests` 3/3 (curbs, grass, the SULB to Calumet Hall route) on the new hollow landmark
+collision, render budget and life tests 3/3 run alone, `CartDriveTests` 2/4. The two failures are the known ones:
+`Lip_SlowCasterStall_ReproducesGazebo` (7 of 13 cells) and `BrakeTip_TipsBeyondHandLimit` (10.8 asked, 7.2 reached,
+casters down). Not run here with the interiors left out since the 19 Dec changes: PlayMode.
+Open: a window on blank house end walls and a door on garages (19 Dec) are guesses with no source.
+
+## 2026-12-19 night (a landmark's joined blocks open into each other) · Claude (agent) · feat/campus-round-2
+Did: the generic join rule in `tools/unity_look/landmark_kit.py` (`_open_joins`, run by `finish_doors` before the
+hollow rule): blocks that touch are one hollow volume, seen as well as collided. Where two blocks are joined side by
+side each draws its own end wall on the join; a seen wall standing on a collision wall is taken out where the
+collision solid lies on both its sides and the block in front is drawn round (from a point 0.3 m into it, at least 6
+of 8 level rays meet a face seen from its back, or one standing inside the solid, before they leave it), so a block
+that is only a collision box or a thin screen never opens a wall to the open air; a join's cut stops at a lower
+block's roof (seen roofs bound it in height). The hollow rule now also tests the ends of a face (a sliver past the
+last sample) and keeps 1 cm past a corner it cuts to, so no seam opens there. `anderson.py`: the wing's two corners
+on the block's walls now lie on them (the boxes as drawn left a 3 cm wedge between the two, which kept both walls).
+Also: the hollow rule reads the solid of all of one building's colliders that touch (a hall and its entrance
+block, two colliders, are one volume; two buildings side by side keep their walls) and skips a face with no solid in
+front of it; the halls' colliders (`_halls.py`: Griffin, Peregrine) are closed below as well, so they count as
+solids, and the entrance block's collider leaves its arched porch open (as wide as the arch, its depth deep, up to
+the springing: the porch is open air, the glazed doors stand at its back); Lawshe's stair blocks draw their side on the ground floor from the overhang up only (the ground floor's
+collider is an open ring there, so the rule cannot see that join). The landmarks layer takes about 27 s (was 5 min with the first version of the rule).
+Results, SIMULATION ONLY: 8000 level rays from outside at each landmark: every ray that changes went in through a
+door or window opening, none through a hole; `build_all.py` (scratch `--out`, then default into the package) all
+checks pass (landmarks 13/13); `campus_looks_check`, `campus_buildings_check`, `unity_export_check` pass.
+
+## 2026-12-19 evening (landmark collision is the hollow outer envelope) · Claude (agent) · feat/campus-round-2
+Did: a generic rule in `tools/unity_look/landmark_kit.py` (`hollow`, run by `finish_doors` before the door gaps are
+cut): in every landmark collision node, the part of an upright collision face whose outside, from 1 cm to 0.3 m out,
+is inside the same node's solid (blocks joined side by side, one block overlapping another) is taken out, so joined
+blocks are one hollow shell. Solid means a positive winding count both up and down a vertical ray, so a bank of
+earth or a box with no bottom is never taken for one; `Kit.shell` now closes its collision shell below (under the
+ground). Seen or driven from outside nothing changes: 3000 level rays at each collision node meet the same first
+face with and without the rule (door gaps off; with them, only rays through a door go further). The landmarks
+check's outline test now also counts an outline point the collision encloses (within 5 cm, for hairlines between
+blocks drawn a few millimetres apart). Why: the walls inside a landmark's outline stood where a layer that furnishes
+the inside needs open floor.
+Results, SIMULATION ONLY: `build_all.py` (scratch `--out`, then default into the package) all checks pass
+(landmarks 13/13); `campus_looks_check`, `campus_buildings_check`, `unity_export_check` pass.
+
+## 2026-12-19 later (trees on paving checked on the 2023 photo; a tour away from the route: service yard, Services' south lawn, car-park lamps, house end walls) · Claude (agent) · feat/campus-round-2
+Did: every lidar tree the surface maps put on paving (52) looked at on the 2023 15 cm photo (leaf-off: branches and
+their shadow), with crops round each crown and the surface map beside it. 12 are not there (roof ridges and roof
+edges, plazas, accessible stalls, a lamp pole, Calumet Hall's rebuilt sidewalk): dropped. 39 stand beside the paving
+(street tree lawns, the lidar's 1 m grid put the crown top over the walk): moved to the nearest lawn 0.4 m clear of
+paving. 1 stands on paving the map calls so (a backyard): kept. All in `ground.tree_edits` and
+`ground.trees_on_pavement` of `worlds_src/pnw_hammond_extra.yaml`, each with what the photo shows; applied by
+`campus_ground.tree_rows` (generator and ground layer). New ground check: no trunk on paving unless
+`trees_on_pavement` lists it (failed on 32 before, passes after).
+Tour away from the route (car parks, north and east buildings, Griffin, Peregrine, the bell tower, street edges, at
+eye height and from 12 to 35 m up), ranked by what a walker sees; fixed the worst, all read off the 2023 photo:
+- the service yard east of the University Police building was lawn with ragged white blobs: now its drive, gravel
+  yard (car surface), pads and brown lawn as site patches;
+- University Services' south lawn: a tree's shadow had the car outline bite 3 to 6 m into it and raise a kerb hump;
+  one straight kerb now, and the two walks in a V to the wall's west end (not drawn before);
+- the two lamp poles of the car park south of Services stood in the aisle (survey "near"): moved onto their feet in
+  the planting strip, which is now drawn (it was a 4 m island);
+- houses: end walls were blank, garages blank boxes; one window on each end wall, one door on a garage (guesses).
+Seen and left: nothing floating or buried that a walker sees; no see-through roofs or z-fighting at these places.
+Results, SIMULATION ONLY: `build_all.py` all checks pass (ground 33/33, buildings 14/14, props, landmarks 13/13);
+`campus_walk_lines_check`, `campus_ground_look_check`, `campus_buildings_check`, `campus_looks_check`,
+`unity_export_check` pass. Scratch Unity 6000.3.30f1: BuildAll and Report no errors, EditMode 120 passed 0 failed 4 skipped (no interiors). Before/after pictures: scratch only (`tour_out/sheet2.jpg`).
+Final `build_all.py` into the package's `Campus/`.
+Open: the yard's gravel has no material of its own (drawn as asphalt); house windows and garage doors are guesses.
+
+## 2026-12-19 (outer doors a landmark wall blocked: COB, Griffin, Peregrine, Potter, Powers; a check for it) · Claude (agent) · feat/campus-round-2
+Did: a walk round the outside of the campus in Unity (route SULB to Calumet Hall at eye and cart height, four sides of
+every building), starting from the known fault: COB's `lmk_cob_door04` opened onto a solid wall. New check in
+`tests/unity_look_landmarks_check.py`: three lines through every landmark door, 1.0 and 1.8 m up, from 0.6 m out to
+1.5 m in, must meet no drawn triangle of the layer but door leaves. Before: 6 of 115 doors failed. Fixed in the parts:
+- `cob.py`: the north link ran straight through its entrance block, so both its doors (door04 east, door05 west)
+  opened 1.1 m from the link's walls; the link is now cut in two at the block (windows kept in place), the block has
+  an open way north and south where the link meets it, and the link's collision is split the same way.
+- `_halls.py` (Griffin door04, Peregrine door06): the arch's doors stood 0.66 m and 0.16 m in front of the hall's own
+  wall; a wall within 3 m behind an arch's doors now has a way through (`door="hole"`).
+- `powers.py` (door03, tower west face): the recessed brick panel was drawn over the grey door; the panel now stops
+  at the door and continues above it.
+- `potter.py` (door05, yard): the yard wall's inner face had no opening; it has one now.
+Seen and left: views from inside buildings show culled walls (camera placement only); trees on pavement (51) are
+plaza trees or lidar edge trees, none within 1.3 m of a walk line; the route looked clean at both heights.
+Results, SIMULATION ONLY: `build_all.py` all checks pass (ground 32/32, buildings 14/14, props, landmarks
+13/13); `campus_looks_check`, `campus_buildings_check`, `campus_walk_lines_check`, `campus_ground_look_check`,
+`unity_export_check` pass. Scratch Unity 6000.3.30f1: BuildAll and Report no errors, EditMode 120 passed 0 failed
+4 skipped (no interiors). Before/after pictures: scratch only (`tour_out/sheet.jpg`), not in the repo. Final
+`build_all.py` run into the package's `Campus/`.
+Open: `unity_bridge` tests not rerun (no cart or bridge change); the door positions of the parts are still the
+floor plan's or chosen (BLOCKERS: 75 surveyed doors against the parts').
+
+## 2026-12-18 (campus round 2: doors, ground, paint, landmarks, life, the 171st walk; final combined check) · Claude, the campus session with Opus agents · feat/campus-round-2
+Did: Jih, after round 1 merged: "keep working swarm", "furniture? all that? optimizations? everything". The pieces not in
+the entries below:
+- Doors: landmark parts of the garage, Powers, SULB, the fitness centre, Griffin, Potter and COB, and
+  `pnw_hammond_building_details.yaml` (SULB +8, Gyte +2, Lawshe +8 doors, COB's west face); 41 of 81 doors now agree
+  within 3 m with the checked sources (was 29 of 75).
+- Ground: 169th Street; 755 trees at the edges from the lidar (`worlds_src/indiana/lidar_edge/`); the 15 cm photo extended
+  east and north (`meta.json`); Anderson moved (+2.77, -0.51) onto its outline; `campus_buildings.reshapes()` keeps a
+  doors-only entry's solid block; `campus_surface.py` reads the painted picture's 15 cm extent.
+- Paint: yellow kerbs (`ground_curb_yellow`); `worlds_src/indiana/paint_marks_2023.json` (113 arrows, 62 hatched areas,
+  66 accessible bays, read off the 2023 photo); the 173rd medians, COB forecourt, SULB half-round, Schneider west sidewalk.
+- Landmarks: the Schneider Avenue Building (OpenStreetMap way 434951729, `landmark_parts/schneider.py`) and an unnamed
+  4.6 m building; plaza seat walls; 92 more house rows and 5 shop fronts; the two storage sheds' heights (3.4 m, 3.7 m,
+  each with its source); Nelson's visual soffit limited to its overhang (82 m2; collider unchanged).
+- Life: `CampusRhythm` (class-change waves), `CampusInteriorLife` (people inside, only with the optional interiors),
+  figure LOD; `tools/unity_life.py` takes portals from 88 landmark doors.
+- The 171st Street walk: its line ran 1.0 to 1.1 m north of the sidewalk east of x = 96 and 6 m on lawn; the 15 cm photo
+  puts the sidewalk's middle at y = 53.4 (light band 52.8 to 54.0). Two `path_corrections` moved onto it; graph and map
+  regenerated. `campus_surface.py lines` lists no walk on lawn.
+- Private interiors (D-027): rebuilt in the private repo against researched, cited standards; nothing of them here but
+  the loader. Interior pictures stay out of the repo.
+Results, SIMULATION ONLY, final combined build (scratch, Unity 6000.3.30f1):
+- `build_all.py` exit 0: truth 32/32, ground 14/14, buildings, props, landmarks 12/12.
+- `campus_walk_lines_check` 21/21, `campus_ground_look_check` 6/6, `campus_buildings_check` 0 problems,
+  `campus_looks_check` pass, `unity_export_check` 62/62.
+- `pytest unity_bridge/tests` 63 passed (Python 3.10.12).
+- Unity BuildAll and Report: no errors, with and without the interiors.
+- EditMode: 120 passed, 0 failed, 4 skipped without the interiors; 123 passed, 0 failed, 1 skipped with them.
+- PlayMode: 8 of 10 pass either way. `Lip_SlowCasterStall_ReproducesGazebo` and `BrakeTip_TipsBeyondHandLimit` fail as
+  recorded in CLAUDE.md and BLOCKERS.
+- `CampusBatch.Screenshot` 10 of 10.
+Open: the motor torque at top speed (BLOCKERS) wants a needs-human issue; Powers' lecture hall in the private layer is
+flat where the real one may be tiered; three stair shafts in the private layer are too short for the stair they hold.
+
+## 2026-12-18 (no grass inside buildings: a concrete slab under every building, hidden under furnished ones) · Claude (agent) · feat/campus-round-2
+Did: Jih asked "why do some floors have grass?". The ground layer drew lawn under every building outline at walk level:
+seen through a hollow shell's doors and windows, as the floor of every landmark, and with the private interiors under
+stairs, at Gyte's half-level entrance and cutting through its storey below grade. `tools/unity_look/ground.py` now
+draws the ground inside each truth footprint (the buildings layer's outline), less courtyards and open ground floors,
+as its own node `ground_slab_<building id>` (category `building_slab`, `building_id`, plain concrete
+`ground_building_slab`, collider none; walk level, the lawn's height over the turf's raster edge); 2.2 m2 of lawn under
+open ground floors is concrete too (`ground_slab_open_floors`); every ground node carries `building_id` (JsonUtility).
+Lawn everywhere else unchanged; `campus.glb` identical byte for byte (b11 vs b12). `tests/unity_look_ground_check.py`:
+no lawn point or tuft inside an outline (the old ground has 9,322 points and 45 tufts there), one slab per building
+inside its outline covering it; the reverse turf and pavement checks accept a building's slab under it.
+`CampusInteriorsBuilder` hides the slab of every building with interior nodes (by `building_id`, as a replaced node);
+`CampusBatch.Report` gives `interiors.groundSlabsHidden` and an error for a slab drawn under a furnished building or
+hidden without interiors; new EditMode `Room_HidesTheGroundSlabUnderItsBuildingOnly` (synthetic room). Docs:
+`docs/unity/layers.md` ("Under buildings: a concrete slab").
+Results, SIMULATION ONLY, scratch project, Unity 6000.3.30f1: `build_all.py` all checks pass (ground 32 of 32, ground
+GLB 12.08 MB), `campus_ground_look_check` and `unity_export_check` (62 of 62) pass. BuildAll and Report no errors both
+ways (14 slabs hidden with the interiors); EditMode 120 passed 4 skipped without, 123 passed 1 skipped with. Pictures
+(interiors ones scratch only, D-027): Gyte's stair bottom and storey below grade show their own floors, no lawn;
+overview before and after differ by mean 0.02 of 255.
+Open: the slab's grey is chosen; `unity_bridge` tests not rerun (no cart or bridge change).
+
+## 2026-12-18 (campus speed: GPU Resident Drawer, interiors near the camera only, smaller GLBs, a render budget test) · Claude (agent) · feat/campus-round-2
+Did: the look layers store normals as bytes (`KHR_mesh_quantization`, `tools/unity_export.py` `Glb.normals_int8`,
+`tools/unity_look/ground.py`; the truth `campus.glb` unchanged byte for byte): ground 14.48 to 11.98 MB (-17 %),
+landmarks 14.15 to 11.76 MB (-17 %), buildings 10.31 to 8.72 MB; `build_all.py` now ends with each GLB's size against
+its check's limit and the headroom. PNW > Set Up URP turns the GPU Resident Drawer on (occlusion culling off,
+BatchRendererGroup variants kept) and `BatchingStatic` is no longer set. New `Runtime/Life/CampusInteriorCulling.cs`:
+with the private interiors layer, each building's storey (walls, stairs, columns, furniture, interior doors and glass)
+is drawn only when a camera is within 80 m, near that storey's height and looking at it (chosen); slabs, ceilings and
+lights always drawn; furniture and interior doors cast no shadow; interior lights stay emissive; people inside hide
+with their storey. Interior light meshes saved one asset a fixture node and keep only their own vertices (BuildAll with
+interiors 38.7 to 10 s). New PlayMode `CampusRenderBudgetTests` (batches and shadow casters at three views, budgets
+about 20 % above reached, with and without interiors; ms logged only); 2 new EditMode interiors tests. Per-step times
+in BuildAll's log.
+Results, SIMULATION ONLY, scratch projects, Unity 6000.3.30f1, Apple M-series, Metal, 1280 x 720, best of 5 x 20
+renders (`docs/unity/life.md`, "Performance"): class change 6.64 to 5.57 ms, car park 10.80 to 7.07, overview 9.05 to
+5.53, main walk at 21:30 5.15 to 3.17; with the interiors (976k triangles) 8.38 to 6.56, 13.41 to 9.66, 11.10 to 6.82,
+inside the Student Union 5.39 to 5.01, night 6.12 to 4.14. Screenshots before and after at the same views differ by no
+more than the people walking (mean 0.0 to 0.3 of 255). `build_all.py` all checks pass (route 329.8 m), and
+`campus_walk_lines_check`, `campus_ground_look_check`, `campus_buildings_check`, `campus_looks_check`,
+`unity_export_check` pass. Unity: BuildAll and Report no errors both ways; EditMode 119 passed 4 skipped without the
+interiors, 122 passed 1 skipped with them; PlayMode: the budget test passes, the 2 known failures only
+(`Lip_SlowCasterStall_ReproducesGazebo`, `BrakeTip_TipsBeyondHandLimit`). Blender before/after renders not made: no
+Blender on this Mac.
+Tried and left: the drawer's GPU occlusion culling (slower here), 2 shadow cascades and a 100 m shadow distance
+(far shadows visibly change), fewer lamp lights (0.15 ms at night). Next costs: sun shadows, crowns, parked cars.
+Open: the cull distances are chosen; `unity_bridge` tests not rerun (no cart or bridge change).
+
+## 2026-12-18 (Unity's cart drives on wheels: motors, tyres, swivel casters) · Claude (agent) · feat/campus-round-2
+Did: replaced the first cart model (body speed set every step, frictionless wheels) with physical running gear,
+after `tools/gen_model.py`'s Gazebo cart at `gazebo-final`: `Runtime/Bridge/CartRunningGear.cs` (driven wheels on
+hinge motors, casters on swivel forks, tyre friction 0.9 from the params, combine Maximum), `WheelMotor.cs` (the
+motor's DC line: stall 9.18 N.m, no load 84 rpm, capped at `sim_torque_limit` 4.59 N.m; `CartAgent.WheelTorqueLimitNm`),
+`DiffDrive` ramps (1.0 / 2.5 m/s2) as the speed controller. `CartBuilder` makes the body from Gazebo's boxes and
+`body.mass` at `body.com`; `tools/unity_export.py` copies `body` whole into cart.json and `tests/unity_export_check.py`
+holds cart.json's wheel, caster, motor and body to the params. `LawnDrag` pushes on the wheels as forces. New
+`CartAgent.SetPayload`, `PlaceAt`; ML-Agents actions and observations unchanged. Chosen numbers (from the Gazebo
+model, or Unity's own): BLOCKERS. No params value changed.
+Results, SIMULATION ONLY, scratch project, same campus as the run below (`docs/unity/python-bridge.md`, "The drive
+since 18 Dec"): now pass: `Curb_StopsTheCartAndRampsLetItUp` (6 of 6; was 2 of 6), `BrakeTip_FromTopSpeed` (stops
+in 0.16 m, 2.5 m/s2), `Lip_20mmAt06`, grass (lawn 0.55 of the walk, back onto the walk), route (0 m on lawn, 0.36 m
+from the line), campus. Still fail: `Lip_SlowCasterStall_ReproducesGazebo` (7 of 13 cells, as before: a slow caster
+meeting a lip alone swivels and climbs where Gazebo's stalled; at 0.85 m/s the motor has 0.31 N.m left and 30 mm
+stops it), `BrakeTip_TipsBeyondHandLimit` (nose now dips 1.4 deg but 7.2 of 10.8 m/s2 reached, no lift). Tried and
+dropped: convex cylinder tyres (lips 10 of 13, but 0.6 m/s2 of PhysX rolling drag when coasting, so the lawn test
+crawled at 0.05 m/s); a 0.005 s step (lips 6 of 13). EditMode 103 passed, 4 skipped; `unity_bridge` 63 passed
+(Python 3.10.12, grpcio 1.62.3); `unity_export_check` 60 of 60 on a fresh `build_all.py` out (its ground layer check
+then failed on other agents' turf work in progress, not this change).
+Open: lips and tipping stay with the Gazebo tests; the chosen numbers for Adrian, Ian and Hunter (BLOCKERS).
+
+## 2026-12-18 (cart tests in Unity Play mode: lips, braking, curbs, grass, route) · Claude (agent) · feat/campus-round-2
+Did: the five Gazebo tests CLAUDE.md section 6 named as the last evidence, rebuilt as PlayMode tests with their pass
+criteria: `unity/com.pnw.campus-sim/Tests/PlayMode/CartDriveTests.cs`, `CartCampusTests.cs`, `CartTestKit.cs` (the
+asmdef now references Unity.ML-Agents). Results, SIMULATION ONLY, one run in a scratch copy of the project
+(`docs/unity/python-bridge.md`, "The cart in Play mode tests"): pass: 20 mm at 0.6 m/s, brake stops without lift,
+grass (lawn 0.63 of the walk; Gazebo 0.49), route (reached, 0 m on lawn, 0.40 m from the line). Fail, findings about
+Unity's first cart model (speed set every step, frictionless wheels): it crosses every lip Gazebo stalled at (6 of 13
+cells differ), it cannot tip even at twice the hand braking limit, and at all four curbs it stands on its nose
+instead of stopping (ramps 2 of 2 climbed). Lips, tipping and curbs: the Gazebo tests stay the evidence.
+EditMode 103 passed, 4 skipped; `unity_bridge` 63 passed (Python 3.10.12, grpcio overridden to 1.62.3: 1.48.2 has
+no macOS arm64 wheel). Open: a cart model with tyre forces and a torque limit.
+
 ## 2026-12-17 (the campus one to one: landmarks layer, life, ground, car parks, doors; D-025 to D-027) · Claude, the campus session with Opus agents · feat/campus-one-to-one
 Did: Jih: "model everything in Unity ... it has to look one to one", then "keep fixing, make the campus realistic and
 add stuff to the simulator", then "push the hollow inside to live open source but make the interiors using the floor

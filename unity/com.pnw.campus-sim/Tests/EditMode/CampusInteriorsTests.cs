@@ -223,8 +223,40 @@ namespace Pnw.CampusSim.Tests
             return result;
         }
 
+        /// <summary>A made-up ground layer: the slab under the made-up building (fx), the slab under a building with no
+        /// interiors (other) and a lawn beside them, as tools/unity_look/ground.py writes them (collider none).</summary>
+        const string GroundManifest = "{\"schema\": 1, \"layer\": \"ground\", \"units\": \"metres\", \"generator\": \"synthetic\","
+            + "\"hides_render_groups\": [], \"replaces_collider_groups\": [],"
+            + "\"nodes\": ["
+            + "{\"name\": \"ground_lawn\", \"category\": \"lawn\", \"render\": true, \"collider\": \"none\", \"surface\": \"lawn\", \"static\": true, \"building_id\": \"\"},"
+            + "{\"name\": \"ground_slab_fx\", \"category\": \"building_slab\", \"render\": true, \"collider\": \"none\", \"surface\": \"building\", \"static\": true, \"building_id\": \"fx\"},"
+            + "{\"name\": \"ground_slab_other\", \"category\": \"building_slab\", \"render\": true, \"collider\": \"none\", \"surface\": \"building\", \"static\": true, \"building_id\": \"other\"}]}";
+
+        /// <summary>The made-up ground layer, loaded first (as the scene builder does) and put before the buildings.</summary>
+        CampusLayerResult LoadGround()
+        {
+            GameObject ground = new GameObject("CampusGround");
+            new GameObject(CampusAnchors.OriginName).transform.SetParent(ground.transform, false);
+            Box("ground_lawn", ground.transform, new Vector3(0f, -0.01f, -6f), new Vector3(10f, 0.02f, 6f), m_Brick);
+            Box("ground_slab_fx", ground.transform, new Vector3(0f, -0.01f, 0f), new Vector3(6f, 0.02f, 4.6f), m_Brick);
+            Box("ground_slab_other", ground.transform, new Vector3(12f, -0.01f, 0f), new Vector3(6f, 0.02f, 4.6f), m_Brick);
+            CampusLayerResult result = Load(CampusLayerManifest.Ground, GroundManifest, ground, new List<CampusLayerResult>());
+            Assert.That(result.colliders, Is.EqualTo(0), "the ground layer has no collider");
+            return result;
+        }
+
+        /// <summary>A truth-layer ground collision node: a thin box collider 6 m by 4.6 m, nothing drawn.</summary>
+        static Transform TruthGround(string name, Transform parent, Vector3 centre)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = centre;
+            go.AddComponent<BoxCollider>().size = new Vector3(6f, 0.02f, 4.6f);
+            return go.transform;
+        }
+
         /// <summary>The synthetic room, inside the made-up building, loaded after it.</summary>
-        CampusLayerResult LoadRoom(string json)
+        CampusLayerResult LoadRoom(string json, CampusLayerResult ground = null)
         {
             GameObject room = new GameObject("CampusInteriors");
             new GameObject(CampusAnchors.OriginName).transform.SetParent(room.transform, false);
@@ -235,6 +267,7 @@ namespace Pnw.CampusSim.Tests
             Box("interiors_fx_ceiling", room.transform, new Vector3(0f, 2.8f, 0f), new Vector3(5.4f, 0.02f, 3.6f), m_Brick);
             Box("interiors_fx_light", room.transform, new Vector3(0f, 2.78f, 0f), new Vector3(0.6f, 0.02f, 0.6f), m_Brick);
             List<CampusLayerResult> earlier = new List<CampusLayerResult> { m_Buildings };
+            if (ground != null) earlier.Insert(0, ground);
             CampusLayerResult interiors = Load(CampusLayerManifest.Interiors, json, room, earlier);
             CampusDoorBuilder.Build(interiors, null, true);
             Physics.SyncTransforms();
@@ -335,6 +368,50 @@ namespace Pnw.CampusSim.Tests
         }
 
         [Test]
+        public void Room_SmallThingsCastNoShadowAndTheShellStillDoes()
+        {
+            CampusLayerResult room = LoadRoom(InteriorsManifestTests.Example);
+            Assert.That(room.Find("interiors_fx_table").GetComponent<Renderer>().shadowCastingMode, Is.EqualTo(UnityEngine.Rendering.ShadowCastingMode.Off), "furniture");
+            Assert.That(room.Find("interiors_fx_door_leaf_l").GetComponentInChildren<Renderer>().shadowCastingMode, Is.EqualTo(UnityEngine.Rendering.ShadowCastingMode.Off), "door");
+            Assert.That(room.Find("interiors_fx_wall").GetComponent<Renderer>().shadowCastingMode, Is.Not.EqualTo(UnityEngine.Rendering.ShadowCastingMode.Off), "wall");
+            Assert.That(room.Find("interiors_fx_slab").GetComponent<Renderer>().shadowCastingMode, Is.Not.EqualTo(UnityEngine.Rendering.ShadowCastingMode.Off), "slab");
+        }
+
+        [Test]
+        public void Room_IsDrawnOnlyNearTheCameraAndOnItsStorey()
+        {
+            CampusLayerResult room = LoadRoom(InteriorsManifestTests.Example);
+            CampusInteriorCulling culling = room.root.GetComponent<CampusInteriorCulling>();
+            Assert.IsNotNull(culling, "the loader puts CampusInteriorCulling on the layer's root");
+            Assert.That(culling.GroupCount, Is.EqualTo(2), "one group per building and storey (fx 0, fx 1)");
+            Assert.That(room.interiors.cullGroups, Is.EqualTo(2));
+            int ground = culling.GroupAt(0).storey == 0 ? 0 : 1;
+            Assert.That(culling.GroupAt(ground).nodes.Length, Is.EqualTo(3), "storey 0: the wall, the door and the table are switched; the slab and ceiling are always drawn");
+            culling.Prepare();
+
+            Vector3 middle = room.root.TransformPoint(new Vector3(0f, 1.4f, 0f));
+            GameObject holder = Keep(new GameObject("culling camera"));
+            Camera camera = holder.AddComponent<Camera>();
+            camera.fieldOfView = 60f;
+            Place(camera, middle + new Vector3(0f, 0.2f, -12f), middle);
+            Assert.IsTrue(culling.Sees(camera, ground), "12 m away, looking at it");
+            Place(camera, middle + new Vector3(0f, 0.2f, 12f), middle + new Vector3(0f, 0.2f, 30f));
+            Assert.IsFalse(culling.Sees(camera, ground), "looking away");
+            Place(camera, middle + new Vector3(0f, 0.2f, -(CampusInteriorCulling.DefaultDrawWithinMetres + 10f)), middle);
+            Assert.IsFalse(culling.Sees(camera, ground), "beyond the distance");
+            Place(camera, middle + new Vector3(0f, 20f, -12f), middle);
+            Assert.IsFalse(culling.Sees(camera, ground), "far above the storey");
+            Place(camera, middle + new Vector3(0f, 0.2f, 0f), middle + new Vector3(1f, 0.2f, 0f));
+            Assert.IsTrue(culling.Sees(camera, ground), "inside the room");
+            Assert.IsTrue(CampusInteriorCulling.IsShown("no such building", 0), "a group it does not know is drawn");
+        }
+
+        static void Place(Camera camera, Vector3 eye, Vector3 at)
+        {
+            camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at - eye));
+        }
+
+        [Test]
         public void Room_InteriorDoorOpensForTheWalker()
         {
             CampusLayerResult room = LoadRoom(InteriorsManifestTests.Example);
@@ -367,6 +444,69 @@ namespace Pnw.CampusSim.Tests
             Assert.IsTrue(CampusInteriorsBuilder.RaycastSkippingInteriors(start, Vector3.down, 5f, out shell));
             Assert.That(shell.collider.name, Is.EqualTo("bldg_fx_floor"), "stepping over the interiors, the shell's floor");
             Assert.That(shell.point.y, Is.EqualTo(0f).Within(0.01f));
+        }
+
+        /// <summary>
+        /// With the interiors loaded, the ground layer's slab under the furnished building is hidden as a replaced node
+        /// (not drawn, inactive, no collider), so the room's own slab is the floor; the slab under a building with no
+        /// interiors and the lawn stay drawn. The truth layer's own ground collider under that building
+        /// (collision_ground_fx, tools/unity_export.py) is hidden with it, so no invisible ground passes through a storey
+        /// below grade; the other building keeps its ground collider. The scene check agrees (GroundSlabProblems).
+        /// </summary>
+        [Test]
+        public void Room_HidesTheGroundSlabUnderItsBuildingOnly()
+        {
+            // the truth layer's ground under each building: its own collision node, as tools/unity_export.py writes it
+            GameObject collision = new GameObject("Collision");
+            collision.transform.SetParent(m_Truth.transform, false);
+            Transform groundFx = TruthGround("collision_ground_fx", collision.transform, new Vector3(0f, -0.01f, 0f));
+            Transform groundOther = TruthGround("collision_ground_other", collision.transform, new Vector3(12f, -0.01f, 0f));
+            CampusLayerResult ground = LoadGround();
+            Transform slab = ground.Find("ground_slab_fx");
+            Transform other = ground.Find("ground_slab_other");
+            Transform lawn = ground.Find("ground_lawn");
+            Assert.IsTrue(slab.gameObject.activeInHierarchy && slab.GetComponent<Renderer>().enabled, "before the interiors: the slab is drawn");
+            GameObject[] roots = SceneManager.GetActiveScene().GetRootGameObjects();
+            int hidden;
+            Assert.That(CampusInteriorsBuilder.GroundSlabProblems(roots, ground.manifest, null, out hidden), Is.Empty, "no interiors: every slab drawn");
+
+            CampusLayerResult room = LoadRoom(InteriorsManifestTests.Example, ground);
+            Assert.That(room.warnings, Is.Empty, "no warning: " + string.Join("; ", room.warnings.ToArray()));
+            Assert.That(room.interiors.groundSlabsHidden, Is.EqualTo(new List<string> { "ground_slab_fx" }), "the furnished building's slab only");
+            Assert.IsTrue(CampusLayerLoader.IsHiddenReplaced(slab), "the slab under the furnished building is hidden");
+            Assert.IsTrue(ground.replaced.Contains("ground_slab_fx"), "recorded as replaced in the ground layer");
+            Assert.IsTrue(other.gameObject.activeInHierarchy && other.GetComponent<Renderer>().enabled, "a building with no interiors keeps its slab");
+            Assert.IsTrue(lawn.gameObject.activeInHierarchy && lawn.GetComponent<Renderer>().enabled, "the lawn is untouched");
+            Assert.That(slab.GetComponent<CampusSurface>(), Is.Not.Null, "the hidden slab keeps its CampusSurface");
+            Assert.That(room.interiors.groundCollidersHidden, Is.EqualTo(new List<string> { "collision_ground_fx" }), "the furnished building's ground collider only");
+            Assert.IsTrue(CampusLayerLoader.IsHiddenReplaced(groundFx), "no ground collider under the furnished building");
+            Assert.That(groundFx.GetComponentInChildren<Collider>(true), Is.Null, "its collider is gone");
+            Assert.IsTrue(groundOther.gameObject.activeInHierarchy && groundOther.GetComponent<Collider>() != null,
+                "a building with no interiors keeps its ground collider");
+
+            // Looking straight down inside the building, the highest thing drawn under the eye is the room's own slab,
+            // and no ground slab is drawn there at all.
+            Vector3 eye = new Vector3(0.5f, 2f, 0.5f);
+            string floor = null;
+            float top = float.NegativeInfinity;
+            foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+                Bounds b = r.bounds;
+                if (eye.x < b.min.x || eye.x > b.max.x || eye.z < b.min.z || eye.z > b.max.z || b.max.y > eye.y) continue;
+                Assert.That(r.name, Does.Not.StartWith("ground_slab_fx"), "the ground slab is drawn under the room");
+                if (b.max.y > top)
+                {
+                    top = b.max.y;
+                    floor = r.name;
+                }
+            }
+
+            Assert.That(floor, Is.EqualTo("interiors_fx_slab"), "the interiors' slab is the floor");
+
+            roots = SceneManager.GetActiveScene().GetRootGameObjects();
+            Assert.That(CampusInteriorsBuilder.GroundSlabProblems(roots, ground.manifest, room.manifest, out hidden), Is.Empty, "the scene check agrees");
+            Assert.That(hidden, Is.EqualTo(1));
         }
 
         [Test]

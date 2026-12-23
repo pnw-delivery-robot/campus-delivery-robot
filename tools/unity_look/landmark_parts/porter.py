@@ -52,7 +52,8 @@ def facade(kit, m, mat, p0, p1, z0, z1, ops=(), **kw):
         if fr and o.get("fill", "glass") != "hole" and not kit.door_like(o, p0, p1):
             mt, t = kit.mat(fr), r - 0.02
             cols, rows = int(o.get("cols", 1)), int(o.get("rows", 1))
-            bars = [(s0 + (s1 - s0 - fw) * i / cols, a, fw, b - a) for i in range(cols + 1)]
+            top = a + (b - a - fw) * (rows - 1) / rows if o.get("transom") and rows > 1 else b   # one light across the top
+            bars = [(s0 + (s1 - s0 - fw) * i / cols, a, fw, (b if i in (0, cols) else top) - a) for i in range(cols + 1)]
             bars += [(s0, a + (b - a - fw) * j / rows, s1 - s0, fw) for j in range(rows + 1)]
             for s, z, w, h in bars:
                 m.quad(mt, P(s, z, t), P(s + w, z, t), P(s + w, z + h, t), P(s, z + h, t), nrm)
@@ -100,8 +101,8 @@ def parapet(kit, m, ring, g, roof, top, mat=BRICK, cap="frame_bronze", t=0.3, sk
 
 
 def win(s0, s1, z0, z1, g, **kw):
-    """A school window: two panes across, a transom, a pale sill."""
-    o = dict(s0=s0, s1=s1, z0=g + z0, z1=g + z1, recess=0.14, cols=2, rows=2, frame="frame_bronze", sill=STONE)
+    """A school window: two panes across under one undivided transom light, a pale sill."""
+    o = dict(s0=s0, s1=s1, z0=g + z0, z1=g + z1, recess=0.14, cols=2, rows=2, transom=True, frame="frame_bronze", sill=STONE)
     o.update(kw)
     return o
 
@@ -285,5 +286,8 @@ def build(kit):
              "deep, the name in two lines on the west band", "walking-tour frames of 18 Jul 2023, scaled to the lidar height", "seen")
     kit.note("five round columns 0.6 m thick, the fifth inside the corner; pale stone walls and two carved tablets under the "
              "canopy; link fascia of two grey panel rows over full-width glazing, double door", "Street View Jul 2011 in words", "seen")
+    kit.note("one window in every bay on both floors of the south wall; each window two panes side by side under one "
+             "undivided transom light, on a pale sill (the transom's height is the model's, chosen)",
+             "Street View Jul 2011, looked at only (worlds_src/street_view/pass3_guesses.yaml sv3-21)", "seen")
     kit.note("where the five columns stand to the half metre; the link's north face; the service yard's wall lines (lidar "
              "returns at 2..3 m) and its 2.4 m height; the letters' font", "chosen", "guess")

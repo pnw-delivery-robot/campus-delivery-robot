@@ -2,11 +2,14 @@
 """Derive campus facts from the public lidar point cloud: where cars drive, where trees stand, how high curbs are.
 
     python tools/campus_lidar.py            # rewrites the three outputs below and prints the measurements
+    python tools/campus_lidar.py --edge-trees   # only the trees outside the 12 tiles (from the ring round them)
 
 Input (committed):
     worlds_src/indiana/lidar/*.laz     USGS 3DEP lidar, project IN_Statewide_Opt2_B1_2017 (Lake County flown
                                        2018, about 2 points per m2), public domain. 12 tiles of the Entwine
                                        point-tile set at usgs-lidar-public.s3.amazonaws.com, EPSG:3857.
+    worlds_src/indiana/lidar_edge/*.laz  the 12 depth-9 tiles round them (18 Dec: 9-41-396..401, 9-38..40-396 and
+                                       9-38..40-401), same survey and source: trees only, outside the 12 tiles
     worlds_src/indiana/campus_dem_2018.npz   bare-earth elevation from the same survey (Indiana GIO, CC0)
     worlds_src/pnw_hammond_osm.json, worlds_src/pnw_hammond_extra.yaml
 Outputs (committed, read by tools/gen_campus.py):
@@ -44,7 +47,10 @@ from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "worlds_src"
-GRID = {"x0": -280.0, "y1": 440.0, "res": 0.5, "W": 1220, "H": 1920}   # same extent as the aerial photo
+GRID = {"x0": -280.0, "y1": 440.0, "res": 0.5, "W": 1220, "H": 1920}   # car_surface_2018.png; the 50 cm photo's extent
+# Trees beyond the 12 tiles (18 Dec): the ring of depth-9 tiles round them (worlds_src/indiana/lidar_edge/), heights
+# above the lidar's own ground points (the bare-earth model stops at x 330, y 440), on this grid
+EDGE_GRID = {"x0": -283.0, "y1": 518.0, "res": 0.5, "W": 1456, "H": 2168}
 ASPHALT_MAX_INTENSITY = 22000
 MIN_CAR_WIDTH_M = 3.0
 PHOTO_CONCRETE_MIN_VALUE = 172       # brightness (0-255) of the 2023 photo above which pavement is concrete
@@ -94,19 +100,29 @@ def kind(p):
     return p["fw"] if p["hw"] == "footway" and p["fw"] else p["hw"]
 
 
-def load_points():
+def read_tiles(folder="lidar"):
+    """Every point of the tiles in worlds_src/indiana/<folder>/: x, y in campus metres, z, intensity, class, returns."""
     import laspy
     meta = json.loads((SRC / "indiana" / "meta.json").read_text())
     lat0, lon0 = meta["lat0"], meta["lon0"]
     kx, ky = math.cos(math.radians(lat0)) * 111320, 110574
     cols = []
-    for f in sorted(glob.glob(str(SRC / "indiana" / "lidar" / "*.laz"))):
+    for f in sorted(glob.glob(str(SRC / "indiana" / folder / "*.laz"))):
         l = laspy.read(f)
         cols.append(np.c_[np.asarray(l.x), np.asarray(l.y), np.asarray(l.z), np.asarray(l.intensity),
                           np.asarray(l.classification), np.asarray(l.number_of_returns)])
     P = np.vstack(cols)
     x = (P[:, 0] / 20037508.34 * 180 - lon0) * kx
     y = (np.degrees(2 * np.arctan(np.exp(P[:, 1] / 20037508.34 * math.pi)) - math.pi / 2) - lat0) * ky
+    return {"x": x, "y": y, "z": P[:, 2], "i": P[:, 3], "cls": P[:, 4], "nr": P[:, 5]}
+
+
+def load_points():
+    P = read_tiles()
+    meta = json.loads((SRC / "indiana" / "meta.json").read_text())
+    lat0, lon0 = meta["lat0"], meta["lon0"]
+    kx, ky = math.cos(math.radians(lat0)) * 111320, 110574
+    x, y = P["x"], P["y"]
     d = np.load(SRC / "indiana" / "campus_dem_2018.npz")
     dem = d["z_m"].astype(float) / 100 + float(d["min_ft"]) * 0.3048
     H, W = dem.shape
@@ -115,14 +131,53 @@ def load_points():
     Y0, Y1 = (e["ymin"] - lat0) * ky, (e["ymax"] - lat0) * ky
     c = np.clip(((x - X0) / (X1 - X0) * W).astype(int), 0, W - 1)
     r = np.clip(((Y1 - y) / (Y1 - Y0) * H).astype(int), 0, H - 1)
-    return {"x": x, "y": y, "z": P[:, 2], "hag": P[:, 2] - dem[r, c], "i": P[:, 3], "cls": P[:, 4], "nr": P[:, 5]}
+    return dict(P, hag=P["z"] - dem[r, c])
+
+
+def tile_box(P):
+    """x0, x1, y0, y1 of what a set of tiles covers (their points' extremes)."""
+    return float(P["x"].min()), float(P["x"].max()), float(P["y"].min()), float(P["y"].max())
+
+
+SEAM_M = 4.0     # m: a top found outside the 12 tiles this near a tree kept inside them is the same crown
+
+
+def edge_trees(osm, extra, keep_box, inside=()):
+    """Trees outside keep_box (what the 12 tiles cover) from the 12 tiles and the ring round them, with heights
+    above the lidar's own ground: mean of the ground points (class 2) in each 1 m cell, empty cells from the
+    nearest (the points agree with the bare-earth model to 2 cm: median -0.001 m, research of 16 Dec). The same
+    finder as trees(); the ring is depth 9 like the 12 tiles, about 1 point per m2 east of x = 172 (2 to 3 west)."""
+    A, B = read_tiles(), read_tiles("lidar_edge")
+    P = {k: np.r_[A[k], B[k]] for k in A}
+    g = EDGE_GRID
+    res, W, H = 1.0, int(g["W"] * g["res"]), int(g["H"] * g["res"])
+    c, r = cells(P["x"], P["y"], res, g["x0"], g["y1"])
+    ok = (c >= 0) & (c < W) & (r >= 0) & (r < H)
+    gr = ok & (P["cls"] == 2)
+    s, n = np.zeros((H, W)), np.zeros((H, W))
+    np.add.at(s, (r[gr], c[gr]), P["z"][gr])
+    np.add.at(n, (r[gr], c[gr]), 1)
+    _, (ri, ci) = ndi.distance_transform_edt(n == 0, return_indices=True)
+    ground = (s / np.maximum(n, 1))[ri, ci]
+    P["hag"] = np.where(ok, P["z"] - ground[np.clip(r, 0, H - 1), np.clip(c, 0, W - 1)], 0.0)
+    car = np.zeros((g["H"], g["W"]), bool)             # the ground builder drops trees on car surfaces and walks
+    tr, dropped = trees(P, osm, extra, car, g)
+    import campus_ground as cg
+    x0, x1, y0, y1 = keep_box
+    gx0, gx1, gy0, gy1 = cg.X0, cg.X0 + cg.W * cg.RES, cg.Y1 - cg.H * cg.RES, cg.Y1      # the ground's grid
+    out = [t for t in tr if not (x0 <= t[0] <= x1 and y0 <= t[1] <= y1) and gx0 <= t[0] <= gx1 and gy0 <= t[1] <= gy1]
+    if len(inside):
+        d, _ = cKDTree(np.asarray(inside, float)[:, :2]).query(np.asarray(out, float)[:, :2])
+        out = [t for t, dd in zip(out, d) if dd >= SEAM_M]
+    return out, dropped
 
 
 def cells(x, y, res, x0, y1):
     return ((x - x0) / res).astype(int), ((y1 - y) / res).astype(int)
 
 
-def polygon_mask(polys, res=GRID["res"]):
+def polygon_mask(polys, res=GRID["res"], grid=None):
+    GRID = grid or globals()["GRID"]
     W, H = int(GRID["W"] * GRID["res"] / res), int(GRID["H"] * GRID["res"] / res)
     gx, gy = np.meshgrid(GRID["x0"] + (np.arange(W) + .5) * res, GRID["y1"] - (np.arange(H) + .5) * res)
     m = np.zeros((H, W), bool)
@@ -136,8 +191,9 @@ def polygon_mask(polys, res=GRID["res"]):
     return m
 
 
-def line_mask(lines, half_width, res=GRID["res"]):
+def line_mask(lines, half_width, res=GRID["res"], grid=None):
     """Cells within half_width of any polyline."""
+    GRID = grid or globals()["GRID"]
     W, H = int(GRID["W"] * GRID["res"] / res), int(GRID["H"] * GRID["res"] / res)
     m = np.zeros((H, W), bool)
     for pts in lines:
@@ -283,11 +339,12 @@ def car_surface(P, osm, extra):
                 "concrete_street_width_m": concrete_info, "cells_without_lidar_use": "OpenStreetMap geometry"}
 
 
-def trees(P, osm, extra, car):
+def trees(P, osm, extra, car, grid=None):
+    GRID = grid or globals()["GRID"]
     res = 1.0
     W, H = int(GRID["W"] * GRID["res"] / res), int(GRID["H"] * GRID["res"] / res)
-    bm = ndi.binary_dilation(polygon_mask([b["pts"] for b in osm["buildings"]] + [b["pts"] for b in extra["buildings"]], res),
-                             iterations=3)
+    bm = ndi.binary_dilation(polygon_mask([b["pts"] for b in osm["buildings"]] + [b["pts"] for b in extra["buildings"]], res,
+                                          GRID), iterations=3)
     ok = (P["hag"] > 2.5) & (P["hag"] < 35)
     c, r = cells(P["x"][ok], P["y"][ok], res, GRID["x0"], GRID["y1"])
     inb = (c >= 0) & (c < W) & (r >= 0) & (r < H)
@@ -315,7 +372,7 @@ def trees(P, osm, extra, car):
     area = np.bincount(idx[np.isfinite(d)], minlength=n) * res * res
     # a trunk cannot stand on pavement that exists today: drop trees on car surfaces or on a mapped walkway
     nodes = osm["nodes"]
-    walks = line_mask([[nodes[q] for q in p["n"]] for p in osm["paths"] if kind(p) != "service"], 1.6, GRID["res"])
+    walks = line_mask([[nodes[q] for q in p["n"]] for p in osm["paths"] if kind(p) != "service"], 1.6, GRID["res"], GRID)
     out, dropped = [], 0
     for t, (ri, ci) in enumerate(tops):
         if area[t] < 4:                        # a pole or a stray echo
@@ -407,6 +464,28 @@ def heights(P, osm, car):
                     "The outside point is 1.5 m beyond the edge, so it sits on lawn, verge or sidewalk."}
 
 
+TREES_SOURCE = ("USGS 3DEP lidar IN_Statewide_Opt2_B1_2017 (Lake County flown 2018, public domain), height above the "
+                "Indiana GIO bare-earth model (outside the 12 tiles in worlds_src/indiana/lidar/: from the ring of tiles "
+                "in lidar_edge/, height above the lidar's own ground points); derived by tools/campus_lidar.py")
+
+
+def main_edge_trees():
+    """Replace only the trees outside the 12 tiles: the rest of the list stays as it is (the car mask and the trees
+    inside were made from inputs that have changed since, and are not remade here)."""
+    osm = json.loads((SRC / "pnw_hammond_osm.json").read_text())
+    extra = yaml.safe_load((SRC / "pnw_hammond_extra.yaml").read_text())
+    box = tile_box(read_tiles())
+    doc = json.loads((SRC / "pnw_hammond_trees.json").read_text())
+    inside = [t for t in doc["trees"] if box[0] <= t[0] <= box[1] and box[2] <= t[1] <= box[3]]
+    more, dropped = edge_trees(osm, extra, box, inside)
+    doc["trees"] = sorted(inside + more, key=lambda t: (-t[1], t[0]))
+    doc["source"] = TREES_SOURCE
+    doc["edge_trees"] = {"box_of_the_12_tiles": [round(v, 1) for v in box], "trees_outside": len(more),
+                         "dropped_on_mapped_walkways": dropped}
+    (SRC / "pnw_hammond_trees.json").write_text(json.dumps(doc, separators=(",", ":")))
+    print(f"{len(inside)} trees inside the 12 tiles kept, {len(more)} outside them ({dropped} dropped on walkways)")
+
+
 def main():
     osm = json.loads((SRC / "pnw_hammond_osm.json").read_text())
     extra = yaml.safe_load((SRC / "pnw_hammond_extra.yaml").read_text())
@@ -414,9 +493,10 @@ def main():
     car, info = car_surface(P, osm, extra)
     Image.fromarray((car * 255).astype(np.uint8)).convert("1").save(SRC / "indiana" / "car_surface_2018.png", optimize=True)
     tr, dropped = trees(P, osm, extra, car)
+    more, dropped_more = edge_trees(osm, extra, tile_box(P), tr)
+    tr, dropped = sorted(tr + more, key=lambda t: (-t[1], t[0])), dropped + dropped_more
     (SRC / "pnw_hammond_trees.json").write_text(json.dumps({
-        "source": "USGS 3DEP lidar IN_Statewide_Opt2_B1_2017 (Lake County flown 2018, public domain), height above the "
-                  "Indiana GIO bare-earth model; derived by tools/campus_lidar.py",
+        "source": TREES_SOURCE,
         "caveats": "2018 survey: trees planted or removed since are wrong. Trunk thickness is not measured. "
                    f"{dropped} tree tops were dropped because pavement mapped today is where the trunk would be.",
         "columns": ["x_m", "y_m", "height_m", "crown_radius_m"], "trees": tr}, separators=(",", ":")))
@@ -429,4 +509,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main_edge_trees() if "--edge-trees" in sys.argv[1:] else main()

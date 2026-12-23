@@ -18,7 +18,9 @@
 //   8. (landmarks) for every entry of motions: a LandmarkMotion on the node, its campus-frame axis turned into the
 //      node's own frame; the node and its meshes lose their static flags.
 //  10. (interiors) the buildings and landmarks layers' materials named in see_through_materials become see-through
-//      glass, and every light_fixture node glows (Editor/CampusInteriorsBuilder.cs). Colliders are not touched.
+//      glass, and every light_fixture node glows (Editor/CampusInteriorsBuilder.cs); under each building it furnishes,
+//      the ground layer's slab and the truth layer's own ground collider (collision_ground_<id>) are hidden. No other
+//      collider is touched.
 // A layer that is missing (no GLB and no manifest) changes nothing: the truth layer stands. A layer that is half
 // there or broken is skipped with an error in the Console, and the truth layer stands for it too. The interiors
 // layer is built privately from Purdue's floor plans and is never in this repository (D-026, D-027): when it is
@@ -469,7 +471,7 @@ namespace Pnw.CampusSim.Editor
             // 10. Interiors: the earlier layers' glass turns see-through, the ceiling lights glow.
             if (layer == CampusLayerManifest.Interiors)
             {
-                result.interiors = CampusInteriorsBuilder.Apply(result, earlier, saveAssets);
+                result.interiors = CampusInteriorsBuilder.Apply(result, earlier, saveAssets, truthRoot);
                 result.warnings.AddRange(result.interiors.warnings);
             }
 

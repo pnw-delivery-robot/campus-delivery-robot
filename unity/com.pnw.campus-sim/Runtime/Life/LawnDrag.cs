@@ -18,8 +18,16 @@
 // notice the lawn: each side would carry 51 N of drag, and the 22.9 N a motor sustains (2.29 N.m on a 0.1 m wheel)
 // holds that up to 1.23 m/s, above the cart's 0.85 m/s top speed. Set includeCasters false to see that.
 //
-// HOW IT SLOWS THE CART: CartAgent sets the body's forward speed and turn rate every physics step from two wheel
-// speeds (DiffDrive), so a force added to the Rigidbody would be undone one step later. Instead each side of the
+// HOW IT SLOWS THE CART, since 18 Dec 2026: the cart drives on its physical running gear (Runtime/Bridge/
+// CartRunningGear.cs: motored wheels, swivel casters, tyre friction), so the law is applied as forces, at each wheel
+// on lawn against that wheel's own motion, exactly as the Gazebo plugin did, and the motors (WheelMotor: the torque
+// line and the current limit, CartAgent.WheelTorqueLimitNm) answer it. With both wheels of a side on lawn the cart
+// settles where the motor's torque meets the drag: at the default 4.59 N.m limit the torque line is the bound, about
+// 0.62 m/s; at the motor's continuous 2.29 N.m, about 0.38 m/s (the Gazebo grass test ran 2.26). The standing loads use
+// the whole cart (CartAgent.TryWholeMassAndCom: body, payload, wheels and casters).
+//
+// THE FIRST MODEL (a cart without running gear: CartAgent sets the body's forward speed and turn rate every physics
+// step from two wheel speeds, so a force added to the Rigidbody would be undone one step later). There each side of the
 // cart (driven wheel plus caster) gets a motor with a torque cap: the side's speed changes by
 //     (motor force + lawn force) / (the side's share of the mass) x dt,
 // with the motor force no more than torque / wheel radius. On a walk nothing changes (the drive's own limits ask
@@ -404,9 +412,16 @@ namespace Pnw.CampusSim
                 b[i] = local.z;
             }
 
-            // Rigidbody.centerOfMass is in the Rigidbody's local frame, the frame of the wheels above.
+            // Rigidbody.centerOfMass is in the Rigidbody's local frame, the frame of the wheels above. With the running
+            // gear the body carries only part of the weight; the cart's agent knows the whole.
             Vector3 com = m_Body.centerOfMass;
-            float weight = m_Body.mass * Physics.gravity.magnitude;
+            float mass = m_Body.mass;
+            if (m_Agent != null && m_Agent.UsesRunningGear)
+            {
+                m_Agent.TryWholeMassAndCom(out mass, out com);
+            }
+
+            float weight = mass * Physics.gravity.magnitude;
             m_Loads = LawnDragLaw.StandingLoads(weight, com.x, com.z, a, b);
 
             float left = 0f, right = 0f;
@@ -416,8 +431,8 @@ namespace Pnw.CampusSim
             }
 
             float total = left + right;
-            m_SideMassLeft = total > 0f ? m_Body.mass * left / total : 0.5f * m_Body.mass;
-            m_SideMassRight = total > 0f ? m_Body.mass * right / total : 0.5f * m_Body.mass;
+            m_SideMassLeft = total > 0f ? mass * left / total : 0.5f * mass;
+            m_SideMassRight = total > 0f ? mass * right / total : 0.5f * mass;
             m_Ready = true;
         }
 
@@ -430,10 +445,11 @@ namespace Pnw.CampusSim
             }
         }
 
-        /// <summary>True when CartAgent's drive model applies the drag (the normal case).</summary>
+        /// <summary>True when CartAgent's first, speed-set model applies the drag through LimitWheelSpeeds; with the running gear, false.</summary>
         bool DriveTakesCare()
         {
-            return m_Agent != null && m_Agent.isActiveAndEnabled && m_Agent.Config != null && m_Agent.Config.HasDriveLimits;
+            return m_Agent != null && m_Agent.isActiveAndEnabled && m_Agent.Config != null && m_Agent.Config.HasDriveLimits
+                && !m_Agent.UsesRunningGear;
         }
 
         /// <summary>Probes every wheel once per physics step, whoever asks first.</summary>
@@ -535,7 +551,7 @@ namespace Pnw.CampusSim
             right = LawnDragLaw.StepSideSpeed(rightBefore, right, dragRight, cap, m_SideMassRight, dt);
         }
 
-        /// <summary>No drive model: the Gazebo plugin's way, a force at each wheel against its own motion.</summary>
+        /// <summary>The running gear (or no drive model): the Gazebo plugin's way, a force at each wheel against its own motion.</summary>
         void ApplyAsForces()
         {
             if (m_Body == null || m_Body.isKinematic) return;

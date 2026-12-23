@@ -1,8 +1,8 @@
 """University Services and the central heating and cooling plant.
 
 University Services is a long low shed of tan ribbed metal under a shallow white gable; its glazed entrance near
-the west end of the south wall is the one two walks run to (the engineering design studio is inside; no sign is built
-because none was seen from outside). The building the map calls "Purdue University Police" is PNW's Central Heating
+the west end of the south wall is the one two walks run to: the design studio's, under a pale flat canopy with the
+studio's name in pale letters over it (Street View, May 2024). The building the map calls "Purdue University Police" is PNW's Central Heating
 and Cooling plant: a brick box with a pale entrance frame of narrow windows on the west and three flues on the roof.
 Its node keeps the map's name; nothing here letters it.
 
@@ -47,11 +47,11 @@ def services(kit):
 
     south = [door(13.3, 14.25)] + win([(14.3, 15.16), (15.38, 17.21)], 0.0, 2.3, cols=1)  # the west (studio) entrance
     south += win([(s, s + 1.12) for s in (20.88, 24.69, 28.35, 31.85, 35.51, 38.88)])
-    south += win([(41.44, 42.87)], 0.0, 2.3) + [door(42.95, 43.85)] + win([(43.88, 44.24)], 0.0, 2.3)
+    south += win([(42.11, 43.54)], 0.0, 2.3) + [door(43.62, 44.52)] + win([(44.55, 44.91)], 0.0, 2.3)   # (21 Dec plan swings)
     south += win([(45.54, 46.71), (58.97, 60.19)])
     east = win([(2.79, 4.01), (5.84, 7.06), (27.48, 28.7)]) + [door(8.7, 10.3, "door_grey", cols=2)]
     east += [door(a, a + 4.0, "door_overhead", h=4.0) for a in (14.0, 21.0)]
-    west = win([(17.42, 18.57)]) + [door(19.8, 20.7, "door_grey")]
+    west = win([(17.42, 18.57)]) + [door(19.28, 20.18, "door_grey")]
     band = [(g + 5.0, g + EAVES, TAN_TOP)]
     edges = {
         0: dict(openings=south),
@@ -59,6 +59,16 @@ def services(kit):
         3: dict(openings=west),
     }
     kit.shell(m, hit, ring, g - 0.3, g + EAVES, TAN, edges=edges, zones=band, coping=None, roof="ceiling")
+    # the studio entrance: a pale flat canopy over the glazing and the studio's name in pale letters above it (Street
+    # View May 2024, in words: worlds_src/street_view/pass3_guesses.yaml); sizes and heights chosen
+    L0 = math.dist(ring[0], ring[1])
+    d0 = ((ring[1][0] - ring[0][0]) / L0, (ring[1][1] - ring[0][1]) / L0)
+    n0 = (d0[1], -d0[0])                                   # out of the south wall
+
+    def on_s(s, out=0.0):
+        return (ring[0][0] + d0[0] * s + n0[0] * out, ring[0][1] + d0[1] * s + n0[1] * out)
+    kit.box(m, "precast_cream", (*on_s(15.25, 0.5), g + 2.75), (4.6, 1.0, 0.35), math.degrees(math.atan2(d0[1], d0[0])))
+    kit.sign(m, "PNW DESIGN STUDIO", on_s(13.0), on_s(17.5), g + 3.15, g + 3.55, rgb=(0.86, 0.83, 0.74))
     cx, cy = sum(p[0] for p in ring) / 4, sum(p[1] for p in ring) / 4
     lx, ly = math.dist(ring[0], ring[1]), math.dist(ring[1], ring[2])
     yaw = math.degrees(math.atan2(ring[1][1] - ring[0][1], ring[1][0] - ring[0][0]))
@@ -103,7 +113,7 @@ def services(kit):
     kit.note(
         "University Services: south wall: glazed entrance 13.3 to 17.2 m from the west corner, six 1.1 m "
         "windows, a second door at "
-        "43 m; east wall: three windows and a double door; west wall: one window and one door",
+        "44 m (moved 0.67 m east with its side lights onto the plan's swing, 21 Dec); east wall: three windows and a double door; west wall: one window and one door",
         "floor plan, exterior only",
         "measured",
     )
@@ -116,11 +126,17 @@ def services(kit):
         "seen",
     )
     kit.note(
-        "University Services: window and door heights, the overhead doors' places and size; the design "
-        "studio's entrance is taken "
-        "to be the glazed one the two walks meet at, and it carries no sign",
+        "University Services: window and door heights, the overhead doors' places and size; the studio "
+        "canopy's depth and height and the letters' size and height",
         "chosen",
         "guess",
+    )
+    kit.note(
+        "University Services: the glazed entrance near the west end of the south wall is the design studio's: a glass "
+        "door at the west end of its glazing, a pale flat canopy over it and PNW DESIGN STUDIO in pale letters above "
+        "the canopy; the second south door (about 44 m) is a glass door with a side light (agrees with the plan)",
+        "Street View May 2024, in words (worlds_src/street_view/pass3_guesses.yaml sv3-04, sv3-05)",
+        "seen",
     )
 
 

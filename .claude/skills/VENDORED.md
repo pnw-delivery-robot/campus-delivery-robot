@@ -21,6 +21,7 @@ and kept as history: skill text about Gazebo describes that version only. D-024 
 | `onshape-release` | exporting STEP for Adrian's Onshape work |
 | `sim-run` | running or debugging the Unity simulation and its checks; how to reach the finalized Gazebo one |
 | `unity-campus` | building, running and checking the campus inside Unity through the Unity CLI |
+| `campus-orchestrator` | running a round of campus work as one orchestrator: every stage and folder, which evidence may be used, agents, Unity, what the human does, what goes to which GitHub repo |
 | `add-sensor` | adding or correcting a sensor (datasheet first) |
 | `add-world` | changing the world the cart drives in (the generated campus and its Unity layers); the Gazebo worlds are history |
 | `ros2-package` | creating a new ROS 2 package in this repo |

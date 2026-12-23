@@ -43,7 +43,7 @@ COLUMNS = [(-6.5, -333.55), (-5.5, -294.65), (-7.2, -276.45), (-2.9, -254.95), (
 # 4 m of one of these stands in for it.
 PROPS_LAMPS = {"props_lamp_post_000": (-65.9, -134.3), "props_lamp_post_001": (-47.3, -39.4),
                "props_lamp_post_002": (-111.0, 244.0), "props_lamp_post_003": (-63.0, 256.0),
-               "props_lamp_post_004": (175.0, 305.0), "props_lamp_post_005": (190.0, 308.0)}
+               "props_lamp_post_004": (175.1, 310.2), "props_lamp_post_005": (193.6, 310.2)}
 
 # ---- signs -------------------------------------------------------------------------------------------------------
 # Building name signs: (east, north, bearing the board runs along, lines). Boards along Woodmar stand across the

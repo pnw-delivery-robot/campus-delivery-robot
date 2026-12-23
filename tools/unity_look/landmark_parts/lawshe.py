@@ -152,9 +152,12 @@ def build(kit):
         kit.box(top, "steel_grey", (x, y, z + h / 2), (sx, sy, h))
 
     # -- the stair blocks: dark brick, no windows ------------------------------------------------------------------
-    for ring, h in ((STAIR_N, STAIR_TOP_N), (STAIR_S, STAIR_TOP_S)):
+    # where a stair block stands against the ground floor (its side on the ground floor's edge) the two are one
+    # volume: that side is drawn from the overhang's underside up only (the ground floor's collision is an open ring,
+    # see below, so the landmark kit's join rule cannot tell this join from the walk under the overhang)
+    for ring, h, joined in ((STAIR_N, STAIR_TOP_N, 0), (STAIR_S, STAIR_TOP_S, 2)):
         for i in range(4):
-            wall(kit, stairs, ring[i], ring[(i + 1) % 4], g - 0.3, g + h, brick)
+            wall(kit, stairs, ring[i], ring[(i + 1) % 4], g + SOFFIT if i == joined else g - 0.3, g + h, brick)
         roof_top(kit, stairs, ring, g + h, g + h - 0.5, brick, roof, t=0.25)
 
     # -- the ground floor: dark brick set back under the overhang -------------------------------------------------

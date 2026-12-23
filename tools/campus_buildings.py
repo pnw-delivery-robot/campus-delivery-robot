@@ -211,6 +211,17 @@ def column_points(spec: dict) -> list:
     raise ValueError(f"columns entry needs `row`, `grid` or `at`: {spec}")
 
 
+# What in a details entry changes the building's solid block. An entry with none of these (only `doors`,
+# `furniture`, notes) keeps the block as its outline is: plan() would rebuild it from rectangles, which squares a
+# slanted or 45-degree corner and moves the outline the landmark parts follow (Potter's did, 18 Dec 2026).
+RESHAPES = ("open_ground_floor", "courtyards", "columns", "canopies")
+
+
+def reshapes(detail: dict) -> bool:
+    """Does this building_details entry change the building's block (is it built from plan())?"""
+    return any(detail.get(k) for k in RESHAPES)
+
+
 def plan(b: dict, detail: dict, height: float, ground_z: float = 0.0) -> dict:
     """What gets built for one building: slabs of rectangles, columns, canopies, the roofed areas.
     `height` is the roof's z; clear heights in the file are above the ground under the building (`ground_z`)."""
@@ -405,7 +416,7 @@ def summary(buildings: list, details: dict, heights: dict) -> list:
     rows = []
     for b in buildings:
         d = details["buildings"].get(b.get("name"))
-        if not d:
+        if not d or not reshapes(d):
             continue
         p = plan(b, d, heights[b["name"]], 0.15)
         solid = sum((r[2] - r[0]) * (r[3] - r[1]) for r in p["slabs"][0]["rects"])

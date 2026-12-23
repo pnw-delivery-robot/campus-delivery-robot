@@ -34,6 +34,7 @@ S_BAND, N_BAND = (-81.0, -23.2), (-70.3, -26.9)  # the long window bands: south 
 C_BAND = (-75.2, -32.8)                          # courtyard, north side, both floors
 C_GR = ((-68.5, -61.5), (-57.6, -50.6), (-46.6, -39.6))
 C_WEST = ((91.9, 93.1), (95.3, 96.4), (98.6, 99.8))
+C_DOOR = (101.97, 102.87)                        # a door from the west block into the court ("floor plan, exterior only")
 C_EAST = ((90.3, 91.7), (93.2, 97.7))
 E_F2 = ((88.25, 91.1), (92.85, 95.7), (97.2, 100.45), (101.8, 103.5), (107.6, 109.2), (110.55, 112.15))
 A_GR = ((86.4, 90.8), (94.9, 97.6), (100.1, 104.5), (107.0, 109.7), (112.2, 115.0), (117.4, 120.3), (122.7, 125.5))
@@ -253,6 +254,18 @@ def build(kit):
     w = Wall(kit, walls, (CX0, CY0), (CX0, CY1), g, Z(TOP))                     # courtyard, west side
     for a, c in C_WEST:
         w.group(a, c, (Z(F1[0]), Z(F1[1])), n=1)
+    w.door(*C_DOOR, Z(0.01), Z(2.15), leaves=1)                                # into the court (floor plan)
+    c0, c1 = w.span(*C_DOOR)                     # Street View: a flat dark-edged overhang over it, a railing to it
+    w.box("concrete_light", c0 - 0.6, c1 + 0.6, Z(2.55), Z(2.75), 0.0, 1.2, faces="all")
+    w.box("steel_dark", c0 - 0.6, c1 + 0.6, Z(2.55), Z(2.8), 1.2, 1.26, faces="all")
+    r0, r1, out = 1.0, c0 - 0.3, 1.4
+    pt = lambda s_: (CX0 + out, CY0 + s_)
+    for z in (0.55, 1.05):
+        kit.beam(walls, "steel_dark", (*pt(r0), Z(z)), (*pt(r1), Z(z)), 0.045, 0.045)
+    k = max(2, round((r1 - r0) / 1.5))
+    for i in range(k + 1):
+        p = pt(r0 + (r1 - r0) * i / k)
+        kit.beam(walls, "steel_dark", (*p, Z(0.0)), (*p, Z(1.05)), 0.045, 0.045)
     w.done(hit)
     w = Wall(kit, walls, (CX1, CY1), (CX1, CY0), g, Z(TOP))                     # courtyard, east side
     for z in (F1, F2):
@@ -382,6 +395,13 @@ def build(kit):
 
     lid, plan = "2018 lidar, heights above the ground", "floor plan, exterior only"
     sv, photos = "worlds_src/street_view/gyte.yaml (Jul 2011, in words)", "public walking-tour video of 2024, in words"
+    kit.note("a single door from the west block into the court at y 101.97 to 102.87",
+             "floor plan, exterior only (door swings on the outer wall)", "measured")
+    kit.note("the court door is a single glazed door in a pale frame under a flat dark-edged overhang, reached along the "
+             "court's west wall past its three stone-framed windows by a walk with a railing on posts on its court side",
+             "Street View Jul 2011, looked at only (worlds_src/street_view/pass3_guesses.yaml sv3-19)", "seen")
+    kit.note("the overhang's size (0.6 m past the door each side, 1.2 m deep, at 2.55 m), the railing 1.4 m out from 1 m north "
+             "of the court's south-west corner to 0.3 m short of the door, and the walk kept at court level (it may stand higher)", "chosen", "guess")
     kit.note("outline, courtyard, open floor under the south wing (3.0 m clear), its 11 + 8 round columns and three doors: "
              "kept from the truth layer", "campus_manifest.json; worlds_src/pnw_hammond_building_details.yaml", "stated")
     kit.note("parapet 8.65 m all round; roofs 8.3 (west, north), 8.0 (east), 7.75 m (south wing); annex 5.3 m", lid, "measured")

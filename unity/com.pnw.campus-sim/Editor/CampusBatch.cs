@@ -171,8 +171,9 @@ namespace Pnw.CampusSim.Editor
 
         static void DoBuildScene(int step, int of)
         {
+            System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
             int reimported = CampusUrpSetup.ReimportIfPending();
-            if (reimported > 0) Log("step " + step + "/" + of + " reimported " + reimported + " campus GLB(s) after the URP switch");
+            if (reimported > 0) Log("step " + step + "/" + of + " reimported " + reimported + " campus GLB(s) after the URP switch in " + Seconds(clock));
             CampusSceneBuilder.Build();   // logs its own 11 "[CampusSim]" lines; throws CampusBuildException on a failed check
             LastResult = "built and saved " + CampusSceneBuilder.ScenePath;
             Log("step " + step + "/" + of + " scene: " + LastResult);
@@ -201,6 +202,7 @@ namespace Pnw.CampusSim.Editor
         static void Run(string name, Func<int> body)
         {
             Log(name + ": start (batch mode " + Application.isBatchMode + ")");
+            System.Diagnostics.Stopwatch runClock = System.Diagnostics.Stopwatch.StartNew();
             int code;
             try
             {
@@ -219,7 +221,7 @@ namespace Pnw.CampusSim.Editor
                 throw;
             }
 
-            Log(name + ": " + (code == ExitOk ? "done" : "stopped with exit code " + code) + ". " + LastResult);
+            Log(name + ": " + (code == ExitOk ? "done" : "stopped with exit code " + code) + " in " + Seconds(runClock) + ". " + LastResult);
             if (ExitWhenDone(name))
             {
                 EditorApplication.Exit(code);
@@ -258,6 +260,11 @@ namespace Pnw.CampusSim.Editor
         static void Log(string line)
         {
             Debug.Log(Prefix + line);
+        }
+
+        static string Seconds(System.Diagnostics.Stopwatch clock)
+        {
+            return clock.Elapsed.TotalSeconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s";
         }
 
         static string StringArg(string flag, string fallback)
@@ -664,6 +671,9 @@ namespace Pnw.CampusSim.Editor
             public int opaqueSlotsLeft;
             public int navMeshModifiers;
             public NameCount[] nodesByCategory;
+
+            /// <summary>The ground layer's slabs hidden under furnished buildings (0 without interiors).</summary>
+            public int groundSlabsHidden;
         }
 
         /// <summary>What lives in the scene: clock, cars, backdrop.</summary>
@@ -1031,6 +1041,13 @@ namespace Pnw.CampusSim.Editor
             ir.seeThroughMaterials = new string[0];
             ir.nodesByCategory = new NameCount[0];
             Transform root = CampusInteriorsBuilder.FindRoot(roots);
+            bool groundPresent;
+            string groundProblem;
+            CampusLayerManifest groundManifest = CampusLayerLoader.TryLoadManifest(CampusLayerManifest.Ground, out groundPresent, out groundProblem);
+            int slabsHidden;
+            List<string> slabProblems = CampusInteriorsBuilder.GroundSlabProblems(roots, groundManifest, present && root != null ? manifest : null, out slabsHidden);
+            ir.groundSlabsHidden = slabsHidden;
+            for (int i = 0; i < slabProblems.Count; i++) errors.Add("interiors: ground slab " + slabProblems[i]);
             if (!present)
             {
                 ir.status = "not present";

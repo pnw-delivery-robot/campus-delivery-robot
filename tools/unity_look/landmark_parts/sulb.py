@@ -176,9 +176,13 @@ def build(kit):
     for y in (YB + 0.1 + SLIT / 2, YN - PIER - SLIT / 2):
         kit.box(walls, "glass_dark", (X0 + SET - 0.01, y, Z((DECK + BAND) / 2 + 0.1)), (0.03, SLIT, BAND - DECK - 0.2))
     p0, p1 = (X0, YB), (X0, Y0)
-    dock = [op(p0, p1, -4.7, -2.3, Z(1.2), Z(3.7), fill="door", door="door_overhead", recess=0.15, frame="frame_dark", rows=5),
-            op(p0, p1, -2.0, 0.4, Z(1.2), Z(3.7), fill="door", door="door_overhead", recess=0.15, frame="frame_dark", rows=5),
-            op(p0, p1, -5.9, -5.0, Z(1.2), Z(3.3), fill="door", door="door_light", recess=0.1, frame="frame_dark")]
+    roll = dict(fill="door", door="door_overhead", recess=0.15, frame="frame_dark", rows=5, leaf=True, swing="up")
+    dock = [op(p0, p1, -3.85, -1.65, Z(1.2), Z(3.7), **roll),    # the dock's doors open, on its 1.2 m platform
+            op(p0, p1, -1.45, 0.75, Z(1.2), Z(3.7), **roll),
+            op(p0, p1, -5.01, -4.11, Z(1.2), Z(3.3), fill="door", door="door_light", recess=0.1, frame="frame_dark",
+               leaf=True),
+            op(p0, p1, 1.08, 1.98, Z(1.2), Z(3.3), fill="door", door="door_dark", recess=0.1, frame="frame_dark",
+               leaf=True)]                                         # north of the roll-up doors (floor plan): dark (seen)
     facade(kit, walls, BRICK, p0, p1, g, Z(DECK), dock)
     # -- south side -------------------------------------------------------------------------------------------
     ys = Y0 + SET
@@ -218,6 +222,9 @@ def build(kit):
     p0, p1 = (XE, Y0), (XE, YE)
     lv = [op(p0, p1, a, a + 3.0, Z(5.6), Z(7.4), fill="blank", blank=kit.mat(LOUVRE), recess=0.08, frame="frame_dark", rows=6)
           for a in (-28.3, -12.6, 3.1)]
+    ye = 8.1                                       # the door at the north end, beyond the lean-to (Street View in words)
+    lv.append(op(p0, p1, ye - 0.45, ye + 0.45, Z(0.01), Z(2.15), fill="door", door="door_grey", recess=0.1,
+                 frame="frame_dark"))
     facade(kit, walls, BRICK, p0, p1, g, Z(E_TOP), lv, zones=eband)
 
     # -- the open walkway: back wall, end wall, soffit, edge beam, floor ----------------------------------------
@@ -341,8 +348,18 @@ def build(kit):
     kit.note("curved roof: edge 0.9 m deep; nine piers 0.9 m square at the outer edge, about 5 m apart where seen (two at a "
              "time); their count and places are not known, and they are set clear of the route graph's walks", photos, "guess")
     kit.note("low south roof top 3.5 m; dock roof 3.7 x 13 m, top 4.2 m, two piers; lean-tos on the east 2.4 and 4.0 m high", lid, "measured")
-    kit.note("dock doors (two roll-up, one single) on the 1.2 m platform; what the east lean-tos are (drawn as plain brick)",
-             "worlds_src/street_view/pass2_sulb_route.yaml (Jul 2011); " + plan, "guess")
+    kit.note("a second single door on the dock, north of the roll-up doors (y 1.08 to 1.98); drawn on the platform like "
+             "the other single door (its sill not known)", "floor plan, exterior only (door swings on the outer wall)", "measured")
+    kit.note("the dock's first single door at y -5.01 to -4.11; the roll-up doors (their places a guess) narrowed to 2.2 m "
+             "and moved north to clear it", "floor plan, exterior only (door swings on the outer wall)", "measured")
+    kit.note("dock doors, north to south: a dark single door, two roll-up doors with brick between them, a light "
+             "single door, all on the platform between its two brick piers, a small number sign over each single door",
+             "Street View Jul 2011 from the drive, in words (worlds_src/street_view/pass3_guesses.yaml sv3-07; it finds the "
+             "north door pass2_sulb_route.yaml missed)", "seen")
+    kit.note("what the east lean-tos are (drawn as plain brick)", "chosen", "guess")
+    kit.note("the east wall's door at its north end, between the lean-to and the corner (y 7.65 to 8.55); its flat "
+             "canopy and switchback ramp are not drawn; the plan's double door at y 2.4 opens into the lean-to",
+             "Street View Jul 2011 in words (worlds_src/street_view/sulb.yaml); floor plan, exterior only", "seen")
     kit.note("lettering STUDENT UNION & LIBRARY on the beam over the entrance bay", "Street View Jul 2011 in words (worlds_src/street_view/)", "seen")
     kit.note("sculpture: pad 3.7 m across at (51.0, -54.4) measured; the form (post, knot, leaning twisted blade to 5.5 m, "
              "needle to 7.5 m) from one small frame, +/- 1.5 m", aerial + "; " + photos, "guess")

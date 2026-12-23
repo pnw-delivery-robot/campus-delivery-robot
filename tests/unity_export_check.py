@@ -427,6 +427,79 @@ def sdf_buildings(world: Path) -> list:
     return out
 
 
+OUTLINE_TOL = 0.05     # m: a ground collision face may reach this far inside a building's outline (the cut's rounding)
+
+
+def ground_under_buildings(rep, G, man, gen_col) -> dict:
+    """No ground collision inside a building's enclosed outline (its footprint less its courtyards and open ground
+    floor) in the shared ground nodes: there the ground is the building's own node (ground_node), which the interiors
+    layer hides under a building it furnishes, so no ground collider passes through a storey below grade. Without the
+    interiors nothing changed: the building's node covers its outline at the generator's own heights."""
+    import shapely
+    from shapely.geometry import Polygon
+
+    def poly(points):
+        return shapely.make_valid(Polygon([(p["e"], p["n"]) for p in points]))
+    regions, taken = {}, Polygon()
+    for b in man["buildings"]:                       # the first of two overlapping outlines keeps the overlap
+        g = poly(b["footprint"])
+        for o in (b.get("courtyards") or []) + (b.get("open_ground_floor") or []):
+            g = shapely.difference(g, poly(o["outline"]))
+        g = shapely.difference(g, taken)
+        taken = shapely.union(taken, g)
+        regions[b["id"]] = g
+    allr = shapely.union_all(list(regions.values()))
+    deep = allr.buffer(-OUTLINE_TOL)
+    shapely.prepare(deep)
+    inside = {}
+    for name in ("collision_raised_ground", "collision_road_plane", "collision_turf", "collision_curb_faces"):
+        if name not in G.nodes:
+            continue
+        T = G.tris(name)
+        polys = shapely.polygons(T[:, :, :2])
+        flat = np.abs(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])[:, 2]) > 1e-9
+        hit = flat & shapely.intersects(deep, polys)
+        inside[name] = round(float(sum(shapely.intersection(deep, q).area for q in polys[hit])), 3)
+        if name == "collision_curb_faces":           # upright faces where the smoothed level field crosses one half:
+            foot = T[~flat].mean(axis=1)[:, :2]      # inside the wall at most (the shells' walls stand inside the outline)
+            in_wall = allr.buffer(-max(float(b["wall_thickness_m"]) for b in man["buildings"]))
+            inside[name] = int(shapely.contains_xy(in_wall, foot[:, 0], foot[:, 1]).sum())
+    rep.add("no ground collision inside a building's outline (raised ground, road plane, turf, curb faces)",
+            all(v == 0 for v in inside.values()), inside,
+            f"0 m2 further than {OUTLINE_TOL} m inside; curb faces: none further in than the wall thickness",
+            "campus.glb's shared ground nodes against the manifest's footprints less courtyards and open ground floors")
+    rows, bad = {}, []
+    rng = np.random.default_rng(1)
+    for b in man["buildings"]:
+        g, name = regions[b["id"]], b.get("ground_node", "")
+        if g.area <= 1e-6:
+            continue
+        if not name or name not in G.nodes:
+            bad.append(f"{b['id']}: no ground node")
+            continue
+        ent = next((n for n in man["nodes"] if n["name"] == name), {})
+        T = G.tris(name)
+        polys = shapely.polygons(T[:, :, :2])
+        cover = shapely.union_all(polys)
+        outside = float(shapely.difference(cover, g.buffer(OUTLINE_TOL)).area)
+        bare = float(shapely.difference(g, cover).area)
+        x0, y0, x1, y1 = g.bounds
+        xy = rng.uniform((x0, y0), (x1, y1), size=(4000, 2))
+        xy = xy[shapely.contains_xy(g.buffer(-OUTLINE_TOL), xy[:, 0], xy[:, 1])][:300]
+        own, gen = TopIndex(T).top(xy), gen_col.top(xy)
+        off = float(np.nanmax(np.abs(own - np.nan_to_num(gen, nan=0.0)))) if len(xy) else 0.0
+        rows[b["id"]] = {"node": name, "area_m2": round(g.area, 1), "outside_m2": round(outside, 3), "bare_m2": round(bare, 3),
+                         "points": int(len(xy)), "worst_height_off_m": round(off, 5)}
+        if (outside > 0.01 or bare > 0.01 or off > 1e-4 or np.isnan(own).any()
+                or (ent.get("group"), ent.get("collider"), ent.get("surface"), ent.get("render")) != ("Collision", "mesh", "walk", False)):
+            bad.append(b["id"])
+    rep.add("each building's own ground node covers its outline, no further, at the generator's heights (walk, collision only)",
+            not bad and len(rows) > 0, {"buildings": len(rows), "wrong": bad},
+            "every enclosed outline: bare and outside under 0.01 m2, heights = the generator's raised ground (else road level) within 0.1 mm",
+            "campus.glb collision_ground_<id>; manifest buildings[].ground_node; generator's collision.obj", rows)
+    return {"shared_nodes_inside_outlines": inside, "buildings": rows}
+
+
 def check(dirp: Path, work: Path) -> dict:
     rep = Report()
     glb_path, man_path, cart_path = dirp / "campus.glb", dirp / "campus_manifest.json", dirp / "cart.json"
@@ -896,7 +969,10 @@ def check(dirp: Path, work: Path) -> dict:
     hi_p, lo_p = pick(hi_cells, 1500), pick(lo_cells, 1500)
     hi_xy = np.stack([x0 + (hi_p[:, 1] + 0.5) * res, y1 - (hi_p[:, 0] + 0.5) * res], axis=1)
     lo_xy = np.stack([x0 + (lo_p[:, 1] + 0.5) * res, y1 - (lo_p[:, 0] + 0.5) * res], axis=1)
-    glb_col, glb_aer = TopIndex(G.tris("collision_raised_ground")), TopIndex(G.tris("ground_aerial"))
+    # the raised ground is the shared node outside the buildings and each building's own node inside its outline
+    ground_nodes = [b["ground_node"] for b in man["buildings"] if b.get("ground_node")]
+    glb_col = TopIndex(np.concatenate([G.tris("collision_raised_ground")] + [G.tris(n) for n in ground_nodes if n in G.nodes]))
+    glb_aer = TopIndex(G.tris("ground_aerial"))
     gen = generator_ground_meshes(work)
     g_r, L_r = tri_normals(gen["raised"])
     gen_col = TopIndex(gen["raised"][(g_r[:, 2] > 0.5 * L_r) & (gen["raised"][:, :, 2].max(axis=1) <= curb + 1e-3)])
@@ -959,6 +1035,7 @@ def check(dirp: Path, work: Path) -> dict:
              "cells_where_export_equals_generator_picture": vis_same},
             f"{curb} m step; flat except on the listed ramp feet; equal to the generator's picture on all {len(hi_p) + len(lo_p)} cells",
             "the same cells; campus.glb ground_aerial; generator's pnw_ground visual 'aerial' (meshes/ground.obj with its pose)")
+    summary["ground_under_buildings"] = ground_under_buildings(rep, G, man, gen_col)
     turf = G.nodes["collision_turf"]["P"][:, 2] if "collision_turf" in G.nodes else np.zeros(1)
     summary["levels"] = {"curb_height_m": curb, "curb_face_rise_m": [float(rise.min()), float(rise.max())], "curb_corners_off_half_max": round(off_half, 4),
                          "ground_picture_step_m": round(vis_step, 5), "ground_picture_raised_u": round(float(np.nanmedian(vis_hi)), 4),
@@ -988,8 +1065,12 @@ def check(dirp: Path, work: Path) -> dict:
             and all(cart["drivetrain"][k] == p["drivetrain"][k] for k in ("max_speed", "service_speed", "max_accel", "max_decel"))
             and all(cart["sensors"]["camera"][k] == s["camera"][k] for k in ("pose", "rate", "width", "height", "hfov_deg"))
             and all(cart["sensors"]["lidar"][k] == s["lidar"][k] for k in ("pose", "fov_deg", "rate", "samples", "range_min", "range_max"))
-            and all(cart["sensors"]["lidar3d"][k] == s["lidar3d"][k] for k in ("pose", "elevation_min_deg", "spokes_per_s", "rev_per_s", "points_per_s", "range_min", "range_max")))
-    rep.add("cart.json repeats params/cart.yaml (envelope, mass, wheel, track, speeds, camera, lidar, lidar3d)", same,
+            and all(cart["sensors"]["lidar3d"][k] == s["lidar3d"][k] for k in ("pose", "elevation_min_deg", "spokes_per_s", "rev_per_s", "points_per_s", "range_min", "range_max"))
+            # what the Unity cart's physical drive reads (CartAgent, CartRunningGear): tyres, casters, motor, body
+            and all(cart["wheel"][k] == p["wheel"][k] for k in ("radius", "width", "mass", "friction"))
+            and all(cart["caster"][k] == p["caster"][k] for k in ("pin_x", "pin_y", "radius", "width", "trail", "wheel_mass", "fork_mass", "friction"))
+            and cart["drivetrain"]["motor"] == p["drivetrain"]["motor"] and cart.get("body") == p["body"])
+    rep.add("cart.json repeats params/cart.yaml (envelope, mass, wheel, caster, track, speeds, motor, body, camera, lidar, lidar3d)", same,
             {"envelope": cart["envelope"], "track_width": cart["drivetrain"]["track_width"], "wheel_radius": cart["wheel"]["radius"], "max_speed": cart["drivetrain"]["max_speed"]},
             "equal to the YAML", "params/cart.yaml")
 

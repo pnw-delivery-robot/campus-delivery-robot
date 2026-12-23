@@ -224,6 +224,19 @@ STYLES = {
         win=dict(kind="none"), bands=[("base", "concrete_light", 0.3)],
         edge=dict(mat="metal_ribbed_pale", h=0.2), parapet=0.0)
        for shed in ("Storage shed north of the heating plant", "Storage shed west of University Services")},
+    # inside the ground since it reached x 400 (18 Dec 2026); the landmarks layer replaces the first
+    # (landmark_parts/schneider.py), this is what stands when it is built without it
+    "Schneider Avenue Building": dict(
+        wall="brick_buff", tint=(0.74, 0.64, 0.58), levels=1, frame="dark",
+        src={"wall": "worlds_src/pnw_hammond_extra.yaml: brown-buff brick, seen at low confidence",
+             "levels": "worlds_src/pnw_hammond_extra.yaml: one storey above 169th Street, 2018 lidar roof 4.85 to 5.2 m"},
+        win=dict(kind="punched", w=1.0, h=1.5, sill=0.9, lights=1, bay=1.2),
+        edge=dict(mat="precast_pale", h=0.45), parapet=0.0),
+    "Flat-roofed building south of the Schneider Avenue Building": dict(
+        wall="brick_buff", tint=(0.74, 0.64, 0.58), levels=1, frame="dark",
+        src={"wall": "estimated: walls not seen; follows the Schneider Avenue Building beside it",
+             "levels": "worlds_src/pnw_hammond_extra.yaml: one storey, 2018 lidar roof 4.6 m"},
+        win=dict(kind="none"), edge=dict(mat="precast_pale", h=0.3), parapet=0.0),
     "Nils K. Nelson Bioscience Innovation Building": dict(
         wall="metal_panel_silver", levels=3, frame="dark",
         src={"wall": "worlds_src/pnw_hammond_extra.yaml building_info: silver aluminium composite panels (stated)",
@@ -2138,7 +2151,10 @@ def quat_of(R):
 
 
 class Glb(ue.Glb):
-    """The truth layer's writer, with PBR texture sets, node rotation and animations."""
+    """The truth layer's writer, with PBR texture sets, node rotation and animations. Normals as signed bytes
+    (KHR_mesh_quantization, glTFast and Blender read it): a quarter of the bytes, the look the same."""
+
+    normals_int8 = True
 
     def __init__(self, generator, copyright_):
         super().__init__(generator, copyright_)

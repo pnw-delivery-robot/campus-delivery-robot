@@ -14,6 +14,7 @@ further out than the real ones: the eaves here are kept short for that reason. S
 import math
 
 import numpy as np
+import shapely
 
 import building_textures as bt
 
@@ -108,19 +109,26 @@ def wall(kit, m, a, b, z0, z1, mat, zones=(), wins=(), reach=3.5):
     ok = [o for o in wins if o["s0"] > 0.05 and o["s1"] < w.L - 0.05]
     holes = []
     for o in ok:
-        if o["door"]:                                        # a glazed door keeps its white jambs and head
+        if o["door"] == "hole":                              # a way through, no door of its own (behind an arch's doors)
+            holes.append(dict(s0=o["s0"], s1=o["s1"], z0=o["z0"], z1=o["z1"], fill="hole", recess=0.3))
+        elif o["door"]:                                      # a glazed door keeps its white jambs and head
             k = 0.1 if o["door"] == "glass" else 0.0
             holes.append(dict(s0=o["s0"] + k, s1=o["s1"] - k, z0=o["z0"], z1=o["z1"] - k, fill="hole", recess=0.1, reveal=TRIM))
     kit.facade(m, mat, a, b, z0, z1, holes, zones=zones)
     for o in ok:
         s0, s1, a0, a1, fw = o["s0"], o["s1"], o["z0"], o["z1"], 0.1
-        if o["door"] == "plain":
-            kit.door(m, a, b, s0, s1, a0, a1, depth=0.05, glass=False, mat="door_dark", leaves=1, reach=reach)
+        if o["door"] == "hole":
+            continue
+        leaves = 2 if s1 - s0 > 1.4 else 1                  # a double door past 1.4 m
+        if o["door"] in ("plain", "pale"):                  # solid leaves: dark, or pale like the siding
+            kit.door(m, a, b, s0, s1, a0, a1, depth=0.05, glass=False, leaves=leaves, reach=reach, back=o.get("back"),
+                     mat="door_dark" if o["door"] == "plain" else "door_light")
             continue
         if o["door"]:                                        # a glazed door: white jambs and head, a leaf in white
             for q0, q1, v0, v1 in ((s0, s0 + fw, a0, a1), (s1 - fw, s1, a0, a1), (s0, s1, a1 - fw, a1)):
                 face(kit, m, TRIM, [w.p(q0, v0, -0.02), w.p(q1, v0, -0.02), w.p(q1, v1, -0.02), w.p(q0, v1, -0.02)], w.out)
-            kit.door(m, a, b, s0 + fw, s1 - fw, a0, a1 - fw, depth=0.05, glass=True, frame=TRIM, leaves=1, reach=reach)
+            kit.door(m, a, b, s0 + fw, s1 - fw, a0, a1 - fw, depth=0.05, glass=True, frame=TRIM, leaves=leaves, reach=reach,
+                     back=o.get("back"))
             continue
         face(kit, m, TRIM, [w.p(s0, a0, -0.02), w.p(s1, a0, -0.02), w.p(s1, a1, -0.02), w.p(s0, a1, -0.02)], w.out)
         rows = [(a0 + fw, a1 - 0.45), (a1 - 0.45 + fw, a1 - fw)] if o["door"] else \
@@ -316,12 +324,13 @@ def hall(kit, S):
         else:
             cols = [(max(0.85, 0.24 * L), 0.85, 1), (min(L - 0.85, 0.76 * L), 0.85, 1)]
         out = [window(s, ww, base + k * pitch + SILL, panes=n) for k in range(4) for s, ww, n in cols]
-        for (dx, dy, style) in doors:
+        for (dx, dy, style, *more) in doors:                 # (x, y, style[, width[, how far back its gap goes]])
+            dw = more[0] if more else 1.0
             sd = (dx - w.a[0]) * w.d[0] + (dy - w.a[1]) * w.d[1]
             off = abs((dx - w.a[0]) * w.n[0] + (dy - w.a[1]) * w.n[1])
-            if 0.8 < sd < L - 0.8 and off < 0.4:
-                out = [o for o in out if o["z0"] > base + pitch or o["s1"] < sd - 0.9 or o["s0"] > sd + 0.9]
-                out.append(window(sd, 1.0, g + 0.02, 2.15, door=style))
+            if dw / 2 + 0.3 < sd < L - dw / 2 - 0.3 and off < 0.4:
+                out = [o for o in out if o["z0"] > base + pitch or o["s1"] < sd - dw / 2 - 0.4 or o["s0"] > sd + dw / 2 + 0.4]
+                out.append(dict(window(sd, dw, g + 0.02, 2.15, door=style), back=more[1] if len(more) > 1 else None))
         mx, my = w.xy(L / 2)
         for fx, fy, at in T["window_faces"]:                   # the tall block's storey over the entrance
             if math.dist((mx, my), (fx, fy)) < 0.6:
@@ -332,13 +341,34 @@ def hall(kit, S):
             return any(x0 - 0.4 < x < x1 + 0.4 and y0 - 0.4 < y < y1 + 0.4 and o["z0"] < g + top for (x0, y0, x1, y1, top) in hide)
         return [o for o in out if not hidden(o)]
 
+    arch_doors = []                                            # the doors at the back of each arch: (centre, normal, width, height)
+    for bl in S["blocks"]:
+        for a, c, how in bl["faces"]:
+            if how == "arch":
+                w = Wall(a, c)
+                arch_doors.append((w.xy(bl.get("arch_at", w.L / 2), bl["depth"]), w.n, bl["door"][0], bl["door"][1]))
+
+    def behind_arch(w):
+        """A way through a wall of the hall that stands right behind an arch's doors (within 3 m): without it the
+        doors open onto a blank wall."""
+        out = []
+        for (px, py), n, gw, h in arch_doors:
+            if n[0] * w.n[0] + n[1] * w.n[1] < 0.9:
+                continue
+            off = (px - w.a[0]) * w.n[0] + (py - w.a[1]) * w.n[1]
+            sd = (px - w.a[0]) * w.d[0] + (py - w.a[1]) * w.d[1]
+            if -0.05 < off < 3.0 and gw / 2 < sd < w.L - gw / 2:
+                out.append(dict(s0=sd - gw / 2 + 0.1, s1=sd + gw / 2 - 0.1, z0=g + 0.02, z1=g + h + 0.12, panes=1, door="hole"))
+        return out
+
     for a, c in zip(ring, ring[1:] + ring[:1]):
         if math.dist(a, c) < 0.05:
             continue
         w = Wall(a, c)
         kind, where = bay_of(w, S["bays"])
         brick = S["brick_side"](*w.xy(w.L / 2))
-        wall(kit, walls, a, c, g, g + E, link_sd if where == "link" else bay_sd, zones(kind, brick), windows(w, where, S["doors"]))
+        wall(kit, walls, a, c, g, g + E, link_sd if where == "link" else bay_sd, zones(kind, brick),
+             windows(w, where, S["doors"]) + behind_arch(w))
         kit.facade(hit, "steel_grey", a, c, g, g + E)
         if where == "link" and brick and 2.0 < w.L < 4.6:      # a small metal pent over the link's brick storey
             zt, dp = base + 3.95, 0.55
@@ -347,6 +377,7 @@ def hall(kit, S):
             face(kit, roof, TRIM, [w.p(0, lo, -dp), w.p(w.L, lo, -dp), w.p(w.L, hi, -dp), w.p(0, hi, -dp)], w.out)
             face(kit, roof, SOFFIT, [w.p(0, lo), w.p(w.L, lo), w.p(w.L, lo, -dp), w.p(0, lo, -dp)], (0, 0, -1))
     kit.cap(hit, "steel_grey", ring, g + E, True)
+    kit.cap(hit, "steel_grey", ring, g, False)                 # closed below too: a solid, so joined blocks open (kit)
     for a, c in zip(full, full[1:] + full[:1]):                # the collider keeps the whole truth outline: where the walls
         if not (a in ring and c in ring):                      # leave it (porches, deep eaves) a wall one storey high shuts it
             kit.facade(hit, "steel_grey", a, c, g, g + 3.4)
@@ -372,6 +403,7 @@ def hall(kit, S):
     ent, ehit = kit.mesh(), kit.mesh()
     for bl in S["blocks"]:
         top = g + bl["top"]
+        porch = []
         zs = [(base + BAND1[0], base + BAND1[1], PALE), (base + BAND2[0], base + BAND2[1], PALE), (g, g + 0.35, PALE)]
         for a, c, how in bl["faces"]:
             w = Wall(a, c)
@@ -381,10 +413,28 @@ def hall(kit, S):
                            reach=bl.get("reach", 1.6))
             else:
                 wall(kit, ent, a, c, g, top, BRICK, zs, wins)
-            kit.facade(ehit, "steel_grey", a, c, g, top)
+            if how != "arch":
+                kit.facade(ehit, "steel_grey", a, c, g, top)
+                continue
+            # the arch's porch is open air: the collider has a box-shaped porch, as wide as the arch, its depth deep and
+            # up to the arch's springing, so the porch is outside the block's solid
+            c0 = bl.get("arch_at", w.L / 2)
+            s0, s1, zs_, dp = c0 - bl["arch"][0] / 2, c0 + bl["arch"][0] / 2, g + bl["arch"][1], bl["depth"]
+            kit.facade(ehit, "steel_grey", a, w.xy(s0), g, top)
+            kit.facade(ehit, "steel_grey", w.xy(s1), c, g, top)
+            kit.facade(ehit, "steel_grey", w.xy(s0), w.xy(s1), zs_, top)
+            kit.facade(ehit, "steel_grey", w.xy(s0), w.xy(s0, dp), g, zs_)
+            kit.facade(ehit, "steel_grey", w.xy(s0, dp), w.xy(s1, dp), g, zs_)
+            kit.facade(ehit, "steel_grey", w.xy(s1, dp), w.xy(s1), g, zs_)
+            porch.append([w.xy(s0), w.xy(s1), w.xy(s1, dp), w.xy(s0, dp)])
+            kit.cap(ehit, "steel_grey", porch[-1], zs_, False)
         zd = g + bl["drip_z"]
         skirt(kit, ent, bl["drip"], zd, bl["pitch"], bl["run"], trim=(0.05, 0.12, 0.10))
         kit.cap(ehit, "steel_grey", bl["cap"], top, True)
+        floor = shapely.Polygon(bl["cap"]).difference(shapely.union_all([shapely.Polygon(q) for q in porch]))
+        for part in getattr(floor, "geoms", [floor]):              # closed below too (but under the porch): a solid
+            ring = list(shapely.orient_polygons(part).exterior.coords)[:-1]
+            kit.cap(ehit, "steel_grey", ring, g, False)
     for (x0, y0, x1, y1, piers, axis) in S["porches"]:         # one-storey porches: hipped roof on brick piers
         zp = g + 3.05
         ridge_roof(kit, ent, (x0 + OVER, y0 + OVER, x1 - OVER, y1 - OVER), axis, zp, zp + 0.65, ("hip", "hip"))

@@ -61,7 +61,8 @@ writes the result in `log/LOG.md`. Simulation only.
 
 The 2D and 3D LiDARs (plan: our own sensor on `RaycastCommand`, `research/lidar-and-reconstruction.md` Part 1),
 a depth camera and minimap like IndustryNav's, curb lips, the safety monitor, indoor scenes inside the hollow
-buildings, and Unity tests for what only Gazebo has tested so far: driving over lips, braking, curbs, the lawn,
-drops, furniture, the covered walkway, the route drive (`CLAUDE.md` section 6 names the Gazebo test at
-`gazebo-final` that was the last evidence for each). Lawn drag, walking people, parked cars (the props layer) and
+buildings, and Unity tests for drops, furniture and the covered walkway (`CLAUDE.md` section 6 names the Gazebo
+test at `gazebo-final` that was the last evidence for each). Lips, braking, curbs, the lawn and the route drive have
+PlayMode tests since 18 Dec; three of them fail on what Unity's first cart model cannot do
+([python-bridge.md](python-bridge.md#the-cart-in-play-mode-tests)). Lawn drag, walking people, parked cars (the props layer) and
 doors are built into the scene since 10 Dec but have never run in Play mode ([life.md](life.md)).

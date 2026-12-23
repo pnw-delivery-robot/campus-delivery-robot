@@ -52,7 +52,11 @@ S = dict(
              (139.6, -487.8, 145.6, -484.3, [(140.0, -487.4), (145.2, -487.4)], "x")],
     ends=[(144.1, -486.2)], blank=[(139.8, -484.3), (147.6, -484.3)],    # the wing's south end (parking video frame)
     doors=[(78.3, -417.9, "glass"), (209.7, -419.1, "glass"), (143.9, -486.2, "glass"),
-           (136.1, -425.2, "plain"), (151.7, -424.9, "plain")],
+           # floor plan, exterior only (door swings on the outer wall): the two notches where the wing meets the bar,
+           # a door on the north face of two links, a double door in the wing's west end
+           (138.05, -427.0, "plain"), (150.4, -424.9, "plain"), (149.55, -426.1, "plain"), (149.55, -428.15, "plain", 1.2),
+           (120.8, -413.0, "glass", 0.86), (166.0, -412.9, "glass", 0.86), (134.35, -434.95, "pale", 1.9)],
+           # the wing's west double door: two solid pale leaves (Street View Jul 2011, pass3_guesses.yaml sv3-08)
     block_in_outline=False,
     blocks=[dict(hide=[(137.1, -413.2, 150.9, -408.1, 10.0)], top=9.6, depth=1.6,
                  faces=[((150.9, -413.2), (150.9, -408.1), "plain"), ((150.9, -408.1), (137.1, -408.1), "arch"),
@@ -70,3 +74,16 @@ def build(kit):
     kit.note("entrance block: walls x 137.1 to 150.9, north face y -408.1, roof edge 9.33 m at x 135.8 to 152.2, y -406.8, "
              "slope 0.235: it stands north of the truth outline, which follows the tall block behind it",
              "2018 lidar: 158 returns at 9.3 to 10.1 m; wall line from the roof edge less 1.3 m of eave (video frame)", "measured")
+    kit.note("the double door in the wing's west end: two solid leaves painted pale like the siding, flush, no canopy, a "
+             "concrete walk to it; in the east notch a white door with a glazed upper half faces east (which of the two "
+             "plan doors there it is, and the other two doors, not made out); on the north face of the link east of the "
+             "entrance no door was seen in Jul 2011 (the plan's door kept: the plan is newer)",
+             "Street View Jul 2011, in words (worlds_src/street_view/pass3_guesses.yaml sv3-08 to sv3-10)", "seen")
+    kit.note("doors from the floor plan's swings on the outer wall: in the west notch's east side (y -427.0, it was drawn in "
+             "the notch's back), in the east notch's back (x 150.4, moved from 151.7) and two in its west side (y -426.1, "
+             "-428.15), on the north face of the links at x 120.8 and 166.0 (as near the plan's 120.3 and 165.3 as the links, drawn 1 m too narrow, allow), a double door in the wing's west end (y -434.95); "
+             "placed on the truth outline, which is the drip line, so each is within about 0.5 m of the plan's place along "
+             "its wall; kinds not seen (solid in the notches, glazed elsewhere: chosen). The plan draws the end bumps as enclosed "
+             "rooms with no door; kept as open porches with a single door, as worlds_src/street_view/peregrine_path.yaml "
+             "records them (west end Jul 2011, east end Jul 2011 and May 2024) and two doors on the third floor of the links' south side (not drawn: no stair "
+             "or balcony outside them is known)", "floor plan, exterior only (door swings on the outer wall)", "measured")

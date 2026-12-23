@@ -40,14 +40,21 @@
 //                 ML-Agents keeps the last value Python sent for each name for the rest of the run
 //                 (Runtime/SideChannels/EnvironmentParametersChannel.cs stores it in a dictionary).
 //
-// THE DRIVE       Two wheel speeds with the limits of cart.json's drivetrain (DiffDrive.cs), applied to the
-//                 Rigidbody as a forward velocity and a yaw rate in FixedUpdate (every Academy step runs in
-//                 FixedUpdate: Runtime/Academy.cs, AcademyFixedUpdateStepper). The wheels are frictionless
-//                 spheres that only carry the cart; there is no wheel slip and no motor torque curve. When the
-//                 cart has a LawnDrag component (PNW > Add Cart To Scene adds one), each side's speed also goes
-//                 through a motor with a torque cap against the lawn's rolling resistance (Runtime/Life/LawnDrag.cs:
-//                 chosen numbers, the Gazebo simulator's law). Nothing about it is checked against the Gazebo cart
-//                 or a real one. Simulation only.
+// THE DRIVE       Physical, since 18 Dec 2026 (CartRunningGear.cs): the two driven wheels and the two swivel casters
+//                 are Rigidbodies on hinges that roll on the ground with the tyres' friction (cart.json wheel.friction,
+//                 caster.friction). Each driven wheel has a motor: a speed loop whose torque is held to what the
+//                 gearmotor can give at the wheel's speed (WheelMotor.cs: params stall torque and no-load speed, with
+//                 drivetrain.motor.sim_torque_limit as the current limit; WheelTorqueLimitNm changes it, as the Gazebo
+//                 tests' --torque did). The command (forward m/s, turn rate) becomes two wheel speeds (DiffDrive.Mix)
+//                 ramped with drivetrain.max_accel and max_decel (DiffDrive.Ramp: 1.0 and 2.5 m/s2), every physics
+//                 step (every Academy step runs in FixedUpdate: Runtime/Academy.cs, AcademyFixedUpdateStepper), as
+//                 the Gazebo cart's diff-drive plugin did. So a lip, a curb, a slope, grip or the lawn (LawnDrag, as
+//                 forces at the wheels) decide how fast the cart really goes, and braking acts at the tyres. Body:
+//                 body.mass at body.com with the Gazebo cart's box inertia (cart.json body). Not compared with the
+//                 real cart; simulation only.
+//                 When cart.json lacks a number the running gear needs, or the cart has no four wheel colliders, the
+//                 first model is used instead and a warning says so: the body's forward speed and yaw rate SET every
+//                 step from the ramped wheel speeds, frictionless wheels, LawnDrag's capped motor on the lawn.
 //
 // KEYBOARD        W A S D drive the cart when Python is not connected, unless a WalkAroundCamera in the scene has
 //                 the keyboard (Runtime/Life/WalkAroundCamera.cs; C hands it to the cart and back).
@@ -101,9 +108,14 @@ namespace Pnw.CampusSim
         [Tooltip("cart.json: params/cart.yaml as JSON (tools/unity_export.py). Without it the cart does not move.")]
         [SerializeField] TextAsset cartJson;
 
-        [Tooltip("The wheel and caster colliders. They get a frictionless material at start: the drive sets the "
-            + "cart's speed itself, and friction would only fight it. CartBuilder fills this in.")]
+        [Tooltip("The wheel and caster sphere colliders, in this order: left wheel, right wheel, left caster, right caster. "
+            + "At start they become the running gear's wheels (CartRunningGear). CartBuilder fills this in.")]
         [SerializeField] Collider[] wheelColliders = new Collider[0];
+
+        [Header("Motors")]
+        [Tooltip("Current limit of each driven wheel's motor, N.m at the wheel. 0: cart.json drivetrain.motor.sim_torque_limit "
+            + "(4.59, half of stall). The Gazebo tests' --torque.")]
+        [SerializeField] float wheelTorqueLimit;
 
         [Header("Stepping")]
         [Tooltip("Python is asked for a new action every this many physics steps. 5 steps of 0.02 s is 10 times a second. Used only when this component has to add the Decision Requester itself.")]
@@ -140,6 +152,10 @@ namespace Pnw.CampusSim
         float m_LeftSpeed;
         float m_RightSpeed;
         float m_ModelSpeed;
+        float m_DrivenAt = -1f;
+        CartRunningGear m_Gear;
+        float m_PayloadMass;
+        Vector3 m_PayloadAt;
         bool m_WarnedNoLimits;
         bool m_WarnedNoKeyboard;
         PhysicsMaterial m_WheelMaterial;
@@ -154,12 +170,40 @@ namespace Pnw.CampusSim
             set { cartJson = value; }
         }
 
-        /// <summary>The colliders that get the frictionless wheel material at start. CartBuilder sets them.</summary>
+        /// <summary>The four wheel colliders (left, right, left caster, right caster). CartBuilder sets them.</summary>
         public Collider[] WheelColliders
         {
             get { return wheelColliders; }
             set { wheelColliders = value ?? new Collider[0]; }
         }
+
+        /// <summary>True when the cart drives on its physical running gear (the normal case); false: the first, speed-set model.</summary>
+        public bool UsesRunningGear { get { return m_Gear != null; } }
+
+        /// <summary>The running gear, or null (UsesRunningGear).</summary>
+        public CartRunningGear RunningGear { get { return m_Gear; } }
+
+        /// <summary>
+        /// Current limit of each driven wheel's motor, N.m at the wheel. Default cart.json drivetrain.motor.sim_torque_limit;
+        /// the inspector's wheelTorqueLimit when set. Setting it at runtime acts from the next physics step.
+        /// </summary>
+        public float WheelTorqueLimitNm
+        {
+            get
+            {
+                if (m_Gear != null) return m_Gear.TorqueLimit;
+                if (wheelTorqueLimit > 0f) return wheelTorqueLimit;
+                return m_Config != null && m_Config.drivetrain != null && m_Config.drivetrain.motor != null ? m_Config.drivetrain.motor.sim_torque_limit : 0f;
+            }
+            set
+            {
+                wheelTorqueLimit = value;
+                if (m_Gear != null) m_Gear.TorqueLimit = value;
+            }
+        }
+
+        /// <summary>The payload in the bucket, kg (0: none).</summary>
+        public float PayloadMass { get { return m_PayloadMass; } }
 
         // Runtime/Agent.cs: "protected internal virtual void Awake()", and its remarks: always call the base
         // version. From another assembly the override has to be written "protected override".
@@ -238,8 +282,9 @@ namespace Pnw.CampusSim
             }
 
             ConfigureBody();
+            BuildRunningGear();
 
-            // Runtime/Life/LawnDrag.cs; null when the cart has none, and then the drive is as before.
+            // Runtime/Life/LawnDrag.cs; null when the cart has none.
             m_Lawn = GetComponent<LawnDrag>();
 
             if (m_Channel == null)
@@ -269,24 +314,80 @@ namespace Pnw.CampusSim
                 m_Body.interpolation = RigidbodyInterpolation.None;
             }
 
-            if (m_Config != null)
+            ApplyMass();
+        }
+
+        /// <summary>
+        /// The body's mass, centre of mass and inertia from cart.json and the payload. With the running gear the body is
+        /// body.mass (plus the payload) at body.com with the Gazebo cart's box inertia (tools/gen_model.py, the payload
+        /// lumped in); the wheels and casters carry their own. Without it (the first model) the body carries all of it.
+        /// </summary>
+        void ApplyMass()
+        {
+            if (m_Config == null || m_Body == null) return;
+            string problem;
+            if (m_Gear != null)
             {
-                float total;
-                Vector3 comCart;
-                string problem;
-                if (m_Config.TryTotalMassAndCom(out total, out comCart, out problem))
+                float body = m_Config.mass.body + m_PayloadMass;
+                Vector3 com = new Vector3(m_Config.mass.com[0], m_Config.mass.com[1], m_Config.mass.com[2]);
+                com = (m_Config.mass.body * com + m_PayloadMass * m_PayloadAt) / body;
+                m_Body.mass = body;
+                m_Body.automaticCenterOfMass = false;
+                m_Body.centerOfMass = CartFrame.ToUnityPosition(com.x, com.y, com.z);
+                Vector3 inertia;
+                if (m_Config.TryBodyInertia(body, out inertia))
                 {
-                    m_Body.mass = total;
-                    m_Body.automaticCenterOfMass = false;
-                    m_Body.centerOfMass = CartFrame.ToUnityPosition(comCart.x, comCart.y, comCart.z);
-                    if (problem != null) Debug.LogWarning("[CartAgent] " + problem);
+                    // Rigidbody.bindings.cs: inertiaTensor (setting it turns automaticInertiaTensor off), inertiaTensorRotation.
+                    m_Body.inertiaTensor = CartRunningGear.InertiaToUnity(inertia);
+                    m_Body.inertiaTensorRotation = Quaternion.identity;
                 }
                 else
                 {
-                    Debug.LogError("[CartAgent] " + problem + ": the Rigidbody keeps the mass and centre of mass the scene gave it.");
+                    m_Body.automaticInertiaTensor = true;
+                    Debug.LogWarning("[CartAgent] cart.json has no body.frame and body.bucket: the body's inertia comes from its colliders. Re-run tools/unity_export.py.");
                 }
+                return;
             }
 
+            float total;
+            Vector3 comCart;
+            if (m_Config.TryTotalMassAndCom(out total, out comCart, out problem))
+            {
+                if (m_PayloadMass > 0f) comCart = (total * comCart + m_PayloadMass * m_PayloadAt) / (total + m_PayloadMass);
+                m_Body.mass = total + m_PayloadMass;
+                m_Body.automaticCenterOfMass = false;
+                m_Body.centerOfMass = CartFrame.ToUnityPosition(comCart.x, comCart.y, comCart.z);
+                if (problem != null) Debug.LogWarning("[CartAgent] " + problem);
+            }
+            else
+            {
+                Debug.LogError("[CartAgent] " + problem + ": the Rigidbody keeps the mass and centre of mass the scene gave it.");
+            }
+        }
+
+        /// <summary>Makes the wheels physical (CartRunningGear), once; else the first model's frictionless wheels.</summary>
+        void BuildRunningGear()
+        {
+            if (m_Gear != null || m_Body == null) return;
+            string problem = "no cart.json";
+            if (m_Config != null)
+            {
+                m_Gear = CartRunningGear.TryBuild(m_Body, m_Config, wheelColliders, out problem);
+            }
+
+            if (m_Gear != null)
+            {
+                if (wheelTorqueLimit > 0f) m_Gear.TorqueLimit = wheelTorqueLimit;
+                // The body joins the parts' solver settings and never sleeps (one cart; a sleeping body ignores its motors).
+                m_Body.solverIterations = CartRunningGear.SolverIterations;
+                m_Body.solverVelocityIterations = CartRunningGear.SolverVelocityIterations;
+                m_Body.sleepThreshold = 0f;
+                ApplyMass();
+                return;
+            }
+
+            Debug.LogWarning("[CartAgent] no running gear (" + problem + "): the first model drives the cart, its speed set every "
+                + "step on frictionless wheels (docs/unity/python-bridge.md).");
             if (wheelColliders != null && wheelColliders.Length > 0)
             {
                 if (m_WheelMaterial == null)
@@ -307,10 +408,44 @@ namespace Pnw.CampusSim
             }
         }
 
+        /// <summary>
+        /// Puts kg in the bucket at atBaseLink (base_link metres), lumped into the body as tools/gen_model.py did; 0 takes it
+        /// out. LawnDrag's standing loads follow (its Prepare).
+        /// </summary>
+        public void SetPayload(float kg, Vector3 atBaseLink)
+        {
+            m_PayloadMass = Mathf.Max(0f, kg);
+            m_PayloadAt = atBaseLink;
+            ApplyMass();
+            if (m_Lawn != null) m_Lawn.Prepare();
+        }
+
+        /// <summary>
+        /// The whole cart's mass (body, payload, wheels, casters) and its centre in the body's frame (Unity axes, the frame
+        /// of Rigidbody.centerOfMass), with the casters trailing straight back. False before the cart is set up.
+        /// </summary>
+        public bool TryWholeMassAndCom(out float mass, out Vector3 comLocal)
+        {
+            mass = 0f;
+            comLocal = Vector3.zero;
+            if (m_Body == null) return false;
+            mass = m_Body.mass;
+            Vector3 moment = m_Body.mass * m_Body.centerOfMass;
+            if (m_Gear != null) m_Gear.AddMasses(ref mass, ref moment);
+            if (mass <= 0f) return false;
+            comLocal = moment / mass;
+            return true;
+        }
+
         void OnDestroy()
         {
             CampusSideChannel.Release(m_Channel);
             m_Channel = null;
+            if (m_Gear != null)
+            {
+                m_Gear.Destroy();
+                m_Gear = null;
+            }
             if (m_WheelMaterial != null)
             {
                 Destroy(m_WheelMaterial);
@@ -363,10 +498,6 @@ namespace Pnw.CampusSim
             if (!float.IsNaN(yaw)) rotation = Quaternion.AngleAxis(yaw, Vector3.up);
             Teleport(position, rotation);
 
-            m_LeftSpeed = 0f;
-            m_RightSpeed = 0f;
-            m_ModelSpeed = 0f;
-
             if (m_Channel != null)
             {
                 float yawNow = UnityYawDegrees();
@@ -394,6 +525,7 @@ namespace Pnw.CampusSim
             for (int i = 0; i < hits.Length; i++)
             {
                 if (m_Body != null && hits[i].rigidbody == m_Body) continue;
+                if (m_Gear != null && m_Gear.Owns(hits[i].rigidbody)) continue;
                 if (!found || hits[i].point.y < height)
                 {
                     height = hits[i].point.y;
@@ -403,8 +535,20 @@ namespace Pnw.CampusSim
             return found;
         }
 
+        /// <summary>
+        /// Puts the cart, standing still with its wheels and casters, at position (its base link) and rotation, and
+        /// forgets the speeds the drive was ramping. For tests and tools; Python uses spawn_* and env.reset().
+        /// </summary>
+        public void PlaceAt(Vector3 position, Quaternion rotation)
+        {
+            Teleport(position, rotation);
+        }
+
         void Teleport(Vector3 position, Quaternion rotation)
         {
+            m_LeftSpeed = 0f;
+            m_RightSpeed = 0f;
+            m_ModelSpeed = 0f;
             // The Transform is set so the camera and the observations see the new pose in this step, the
             // Rigidbody so physics starts from it (UnityCsReference 6000.3 Runtime/Transform/ScriptBindings/
             // Transform.bindings.cs: SetPositionAndRotation; Modules/Physics/ScriptBindings/Rigidbody.bindings.cs:
@@ -419,6 +563,7 @@ namespace Pnw.CampusSim
                 m_Body.linearVelocity = Vector3.zero;
                 m_Body.angularVelocity = Vector3.zero;
             }
+            if (m_Gear != null) m_Gear.Place(position, rotation);
         }
 
         // Runtime/Agent.cs: "public virtual void CollectObservations(VectorSensor sensor)". The number of values
@@ -488,15 +633,17 @@ namespace Pnw.CampusSim
             float rightBefore = m_RightSpeed;
             m_LeftSpeed = DiffDrive.Ramp(m_LeftSpeed, leftTarget, limits.max_accel, limits.max_decel, dt);
             m_RightSpeed = DiffDrive.Ramp(m_RightSpeed, rightTarget, limits.max_accel, limits.max_decel, dt);
-            if (m_Lawn != null)
+            if (m_Lawn != null && m_Gear == null)
             {
-                // A side on grass gets less than the ramp asked for when its motor cannot beat the drag.
+                // The first model only: a side on grass gets less than the ramp asked for when its motor cannot beat the
+                // drag. With the running gear the lawn pushes on the wheels (LawnDrag) and the motors answer.
                 m_Lawn.LimitWheelSpeeds(leftBefore, rightBefore, ref m_LeftSpeed, ref m_RightSpeed, dt);
             }
 
             float speed, yawRate;
             DiffDrive.Body(m_LeftSpeed, m_RightSpeed, limits.track_width, out speed, out yawRate);
             m_ModelSpeed = speed;
+            m_DrivenAt = Time.fixedTime;
 
             Vector3 up = Vector3.up;
             Vector3 ahead = LevelForward();
@@ -505,19 +652,36 @@ namespace Pnw.CampusSim
                 // A kinematic body is placed, not pushed: it goes through walls and does not fall.
                 // Rigidbody.bindings.cs: MovePosition(Vector3), MoveRotation(Quaternion).
                 // Positive yawRate is to the right: a positive angle about +Y in Unity.
-                m_Body.MoveRotation(Quaternion.AngleAxis(yawRate * Mathf.Rad2Deg * dt, up) * m_Body.rotation);
-                m_Body.MovePosition(m_Body.position + ahead * (speed * dt));
+                Quaternion nextRotation = Quaternion.AngleAxis(yawRate * Mathf.Rad2Deg * dt, up) * m_Body.rotation;
+                Vector3 nextPosition = m_Body.position + ahead * (speed * dt);
+                m_Body.MoveRotation(nextRotation);
+                m_Body.MovePosition(nextPosition);
+                if (m_Gear != null) m_Gear.Follow(nextPosition, nextRotation);
+            }
+            else if (m_Gear != null)
+            {
+                // The physical drive: the motors aim at the two ramped wheel speeds, with the torque they have.
+                m_Gear.Follow(m_Body.position, m_Body.rotation);
+                m_Gear.Drive(m_LeftSpeed, m_RightSpeed);
             }
             else
             {
-                // The body keeps what physics gave it along the vertical (falling, being lifted by a ramp) and
-                // about the other two axes; the forward speed and the yaw rate are ours, and the sideways speed
+                // The first model: the body keeps what physics gave it along the vertical (falling, being lifted by a
+                // ramp) and about the other two axes; the forward speed and the yaw rate are ours, and the sideways speed
                 // is zeroed every step (no slip). Vector3.cs: Dot, Project, ProjectOnPlane.
                 Vector3 velocity = m_Body.linearVelocity;
                 m_Body.linearVelocity = ahead * speed + up * Vector3.Dot(velocity, up);
                 Vector3 spin = m_Body.angularVelocity;
                 m_Body.angularVelocity = spin - Vector3.Project(spin, up) + up * yawRate;
             }
+        }
+
+        // Physics steps in which no action arrived (no Decision Requester, a paused trainer): the motors keep aiming at
+        // the last wheel speeds, and the joints' damping still acts.
+        void FixedUpdate()
+        {
+            if (m_Gear == null || m_Body == null || m_Body.isKinematic || m_DrivenAt == Time.fixedTime) return;
+            m_Gear.Drive(m_LeftSpeed, m_RightSpeed);
         }
 
         // Runtime/Agent.cs: "public virtual void Heuristic(in ActionBuffers actionsOut)". ML-Agents calls it
@@ -617,6 +781,9 @@ namespace Pnw.CampusSim
             Vector3 ahead = LevelForward();
             return Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg;
         }
+
+        /// <summary>The forward speed the drive is aiming at now (the ramped command), metres per second.</summary>
+        public float CommandedSpeed { get { return m_ModelSpeed; } }
 
         /// <summary>Speed along the cart's forward direction, metres per second.</summary>
         public float ForwardSpeed()

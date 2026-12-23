@@ -247,6 +247,37 @@ def inset(ring, t):
     return out
 
 
+def _inside(ring, x, y):
+    """Even-odd test of a point against a ring."""
+    c = False
+    for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            c = not c
+    return c
+
+
+def overhang(outer, inner, tuck):
+    """Rectangles covering what lies inside the axis-aligned ring outer and outside inner shrunk by tuck (both in
+    the plan frame, counter-clockwise): the underside of an overhang down to just behind the walls below it."""
+    inner = inset(inner, tuck)
+    xs = sorted({round(p[0], 4) for p in outer + inner})
+    ys = sorted({round(p[1], 4) for p in outer + inner})
+    out = []
+    for y0, y1 in zip(ys, ys[1:]):
+        run = None
+        for x0, x1 in zip(xs, xs[1:]):
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            if _inside(outer, cx, cy) and not _inside(inner, cx, cy):
+                run = (run[0], x1) if run else (x0, x1)
+                continue
+            if run:
+                out.append([(run[0], y0), (run[1], y0), (run[1], y1), (run[0], y1)])
+            run = None
+        if run:
+            out.append([(run[0], y0), (run[1], y0), (run[1], y1), (run[0], y1)])
+    return out
+
+
 def parapet(kit, m, f, ring, tops, z_roof, mat, t=0.35):
     """The top of the walls round a plan-frame ring: a coping t wide at tops[i], the inner face down to the roof."""
     inner = inset(ring, t)
@@ -365,7 +396,11 @@ def build(kit):
     brick = "brick_red_brown"
     soffit = [(X0, Y0), (LX0, Y0), (LX0, -LY), (LX1, -LY), (LX1, Y0), (X1, Y0),
               (X1, Y1), (LX1, Y1), (LX1, LY), (LX0, LY), (LX0, Y1), (X0, Y1)]
-    kit.cap(ground, "nelson_soffit", [f(*p) for p in soffit], g + BRICK, up=False)
+    # the soffit is seen only where the upper floors overhang the ground-floor walls: a strip round the building,
+    # tucked 0.05 m in behind the ground-floor wall line, never a plate across the inside (its stairs and rooms)
+    for cell in overhang(soffit, [(GX0, -GY), (GLX0, -GY), (GLX0, -LY), (GLX1, -LY), (GLX1, -GY), (GX1, -GY),
+                                  (GX1, GY), (GLX1, GY), (GLX1, LY), (GLX0, LY), (GLX0, GY), (GX0, GY)], 0.05):
+        kit.cap(ground, "nelson_soffit", [f(*p) for p in cell], g + BRICK, up=False)
     kit.cap(hit, "steel_grey", [f(*p) for p in soffit], g + BRICK, up=False)
     # the ground floor's collision runs on the truth outline (the upper floors' face): it shuts the 0.3 to 0.4 m
     # set-back under the overhang and the two 1.3 m deep entrance recesses of the link, one storey high (as _halls.py)

@@ -1,4 +1,5 @@
-"""Things on the lawns: the seven red EMERGENCY posts, round concrete bollards and planters, sculptures, planted beds.
+"""Things on the lawns: the seven red EMERGENCY posts, round concrete bollards and planters, sculptures, planted beds,
+the residence plaza's seat walls.
 
 Places are from the 2023 15 cm aerial photo unless a note says the place is a guess; looks are from public
 walking-tour frames, looked at only. The sculptures are our own plain stand-ins of the right size and colour, not
@@ -23,6 +24,89 @@ TEAL_TABLES = ((110.2, -383.25), (113.5, -385.05), (100.3, -390.25))      # thre
 # One more emergency post, from a survey note (_between.EMERGENCY has the first six)
 MORE_EMERGENCY = [(377.0, -387.0, "on the walk in front of Griffin Hall's east-end porch (street camera, May 2024: "
                    "worlds_src/street_view/entrances_2026-12-09.yaml); not on the photo, a guess, +/- 4 m")]
+
+
+# The residence plaza's low seat walls (Griffin Hall's courtyard). The octagon is the ground's site patch "residence
+# plaza", counter-clockwise from its north corner on the west; a wall stands just inside its edge on every face but the
+# north one, and on each diagonal only its 4.85 m nearest the corners: the middle of each diagonal is a way in.
+PLAZA = [(284.1, -408.9), (272.55, -420.1), (272.55, -426.7), (284.1, -437.9), (290.7, -437.9), (302.25, -426.7),
+         (302.25, -420.1), (290.7, -408.9)]
+SEAT_RUNS = ((0, 0.0, 0, 4.85), (0, 11.25, 2, 4.85), (2, 11.25, 4, 4.85), (4, 11.25, 6, 4.85), (6, 11.25, 6, 16.09))
+SEAT_IN, SEAT_OUT, SEAT_TOP, CAP = -0.55, -0.15, 0.42, 0.07   # inward offsets of the wall's faces, top above the plaza
+
+
+def _seat_run(face0, s0, face1, s1):
+    """A wall's centre-line corners: from s0 along face0 round the octagon's corners to s1 along face1."""
+    def at(f, s):
+        p, q = PLAZA[f], PLAZA[(f + 1) % 8]
+        L = math.dist(p, q)
+        return p[0] + (q[0] - p[0]) * s / L, p[1] + (q[1] - p[1]) * s / L
+    pts, faces = [at(face0, s0)], [face0]
+    for f in range(face0, face1):
+        pts.append(PLAZA[f + 1])
+        faces.append(f + 1)
+    pts.append(at(face1, s1))
+    return pts, faces
+
+
+def _offset(pts, faces, d):
+    """The run moved d to the right (outward, d < 0 inward); corners mitred."""
+    def nrm(f):
+        p, q = PLAZA[f], PLAZA[(f + 1) % 8]
+        L = math.dist(p, q)
+        return (q[1] - p[1]) / L, -(q[0] - p[0]) / L
+    out = []
+    for i, p in enumerate(pts):
+        if i in (0, len(pts) - 1):
+            n = nrm(faces[0] if i == 0 else faces[-1])
+            out.append((p[0] + d * n[0], p[1] + d * n[1]))
+            continue
+        a, b = nrm(faces[i - 1]), nrm(faces[i])
+        k = d / (1.0 + a[0] * b[0] + a[1] * b[1])
+        out.append((p[0] + k * (a[0] + b[0]), p[1] + k * (a[1] + b[1])))
+    return out
+
+
+def seat_walls(kit, m, hit):
+    """Concrete seat walls with a slightly wider cap, one quad prism per straight piece; a box collider each."""
+    pieces = 0
+    for f0, s0, f1, s1 in SEAT_RUNS:
+        pts, faces = _seat_run(f0, s0, f1, s1)
+        inner, outer = _offset(pts, faces, SEAT_IN), _offset(pts, faces, SEAT_OUT)
+        ci, co = _offset(pts, faces, SEAT_IN - 0.04), _offset(pts, faces, SEAT_OUT + 0.04)
+        for k in range(len(pts) - 1):
+            mid = ((pts[k][0] + pts[k + 1][0]) / 2, (pts[k][1] + pts[k + 1][1]) / 2)
+            g = kit.ground(*mid)
+            body = [outer[k], outer[k + 1], inner[k + 1], inner[k]]
+            top = [co[k], co[k + 1], ci[k + 1], ci[k]]
+            kit.prism(m, "concrete_light", body, g - 0.05, g + SEAT_TOP - CAP)
+            kit.prism(m, "concrete_pale", top, g + SEAT_TOP - CAP, g + SEAT_TOP)
+            kit.prism(hit, "steel_grey", body, g - 0.05, g + SEAT_TOP)
+            pieces += 1
+    return pieces
+
+
+# A low white-walled enclosure of two bays east of Griffin Hall's east drive, inside the ground since it reached x 400
+ENCLOSURE = ((396.3, -401.9), (6.8, 3.3), 40.0, 1.5)        # centre, size (long, short), yaw, height
+
+
+def enclosure(kit, m, hit):
+    """Two square bays side by side: white walls 0.2 m thick, dark gates along the north-west long side."""
+    (cx, cy), (L, W), yaw, h = ENCLOSURE
+    g = kit.ground(cx, cy)
+    a = math.radians(yaw)
+    u, v = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+
+    def at(s, t):
+        return cx + s * u[0] + t * v[0], cy + s * u[1] + t * v[1]
+    white = (0.86, 0.86, 0.84)
+    for s, t, ln, along in ((0, -W / 2, L, True), (-L / 2, 0, W, False), (0, 0, W, False), (L / 2, 0, W, False)):
+        size = (ln, 0.2, h) if along else (0.2, ln, h)
+        kit.box(m, white, (*at(s, t), g + h / 2), size, yaw)
+        kit.box(hit, "steel_grey", (*at(s, t), g + h / 2), size, yaw)
+    for s in (-L / 4, L / 4):                                   # a gate across each bay's open side
+        kit.box(m, (0.12, 0.12, 0.12), (*at(s, W / 2), g + h / 2 - 0.05), (L / 2 - 0.3, 0.08, h - 0.2), yaw)
+        kit.box(hit, "steel_grey", (*at(s, W / 2), g + h / 2), (L / 2 - 0.3, 0.1, h), yaw)
 
 
 def emergency(kit, m, hit, c, g, toward):
@@ -346,6 +430,11 @@ def build(kit):
              if not any(inside(spec[:2], r) or min(math.dist(spec[:2], p) for p in r) < 2.0 for r in traced)]
     walk_area = [planted(kit, green, r, kind, lambda e, n: bt.turf(kit, e, n)) for r, kind in WALK_BEDS]
     isl_area = [planted(kit, green, pill(box), kind, lambda e, n: bt.ground(kit, e, n) > 0.14) for box, kind in ISLAND_BEDS]
+    walls, wall_hit = kit.mesh(), kit.mesh()
+    pieces = seat_walls(kit, walls, wall_hit)
+    enclosure(kit, walls, wall_hit)
+    kit.node("lmk_campus_items_seat_walls", walls, "landmark")
+    kit.collider("lmk_campus_items_seat_walls_collision", wall_hit, surface="structure")
     kit.node("lmk_campus_items_things", m, "landmark")
     kit.node("lmk_campus_items_planting", green, "planting")
     kit.collider("lmk_campus_items_collision", hit, surface="furniture")
@@ -376,6 +465,19 @@ def build(kit):
              "to a curled crest). "
              "Which way each faces is a guess. "
              "They are not copies of the artworks", bt.TOUR, "guess")
+    kit.note(f"residence plaza seat walls ({pieces} straight pieces): on every face of the octagon but the north one, "
+             "and on each diagonal only the 4.85 m nearest its corners (the middle 6.4 m of each is a way in); the wall "
+             "0.40 m thick, its outer face 0.15 m inside the plaza's edge (the ground's site patch), 0.42 m high with a "
+             "0.07 m cap 0.04 m proud each side. Where: 2018 lidar returns 0.3 to 0.45 m above the plaza (median "
+             "0.35 to 0.40, upper quartile 0.40 to 0.44) on those stretches, 0.15 to 0.6 m inside the edge, and none "
+             "on the north face or the diagonals' middles; the photo shows the walls as a light band with its shadow "
+             "there, broken where the walks and the south-east pad leave", "2018 lidar (USGS 3DEP); " + photo, "measured")
+    kit.note("residence plaza seat walls: cast concrete with a smoother pale cap; thickness 0.40 m and the cap's size",
+             "public video of the residences (26 Sep 2023), looked at only; typical seat wall", "guess")
+    kit.note("white-walled enclosure of two bays east of Griffin Hall's east drive: where and how big (6.8 by 3.3 m, "
+             "turned 40 degrees), +/- 0.5 m; 1.5 m high (2018 lidar returns 1.45 to 1.6 m)", "2018 lidar (USGS 3DEP); "
+             + photo, "measured")
+    kit.note("what that enclosure is (bins, probably), its gates and white walls", photo + ", looked at", "guess")
     kit.note(f"beds along the walk between the car parks: {sum(1 for a in walk_area if a)} of {len(WALK_BEDS)} built, "
              f"{sum(walk_area):.0f} m2: outlines traced from the dark mulch beside the walk (+/- 0.5 m), drawn smaller "
              "where the simulator's lawn is narrower; level with the lawn, no kerb and no collision (soft plants)",

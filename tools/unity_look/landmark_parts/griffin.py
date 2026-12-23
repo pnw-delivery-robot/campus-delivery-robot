@@ -20,6 +20,11 @@ def shared():
     return sys.modules["landmark_parts__halls"]
 
 
+# the corner where the wing, the bar and the tall block meet on the court side is cut across (floor plan, exterior
+# only: a double door's swings on a wall at 45 degrees there): the wall runs from 1.8 m south of the corner on the wing's
+# east wall to 1.8 m east of it on the bar's south wall, the full height of the walls, a flat roof over the corner
+CORNER = [(267.45, -404.9), (269.25, -403.08)]
+
 S = dict(
     name="Griffin", key="griffin",
     eave=12.9, ridge=15.2, ridge_bay=15.3,
@@ -27,7 +32,8 @@ S = dict(
     brick_side=lambda x, y: y > -393.0 or x < 256.5,        # brick storeys face 173rd Street and the west walk
     patches=[((271.25, -387.2), (255.75, -406.1), [(255.75, -391.1), (255.75, -403.05)]),      # the entrance block's eaves
              ((256.85, -480.9), (263.25, -483.4), [(260.0, -480.9), (260.0, -483.4)]),         # south porch
-             ((376.85, -400.9), (373.55, -394.5), [(376.85, -396.4), (373.55, -396.4)])],      # east porch
+             ((376.85, -400.9), (373.55, -394.5), [(376.85, -396.4), (373.55, -396.4)]),       # east porch
+             ((267.45, -403.1), (267.45, -403.1), CORNER)],     # the court corner of the tall block: a door across it
     bays=[("G", "y", 274.55, -406.2, 285.15, -387.5), ("H", "y", 288.55, -406.9, 300.05, -387.8),
           ("H", "y", 303.15, -406.7, 314.45, -387.65), ("G", "y", 317.35, -406.7, 328.15, -387.5),
           ("H", "y", 331.95, -406.7, 342.75, -387.7), ("H", "y", 345.95, -407.0, 357.05, -388.1),
@@ -53,7 +59,9 @@ S = dict(
              (373.55, -396.4, 377.0, -394.5, [(373.95, -394.9)], "x"),
              (256.85, -485.3, 263.25, -480.9, [(257.25, -484.9), (262.85, -484.9), (257.25, -481.3)], "y")],
     ends=[(263.0, -483.4)], blank=[(257.3, -480.9)],                     # the wing's south end, as Peregrine's
-    doors=[(376.85, -398.6, "glass"), (258.4, -480.9, "glass")],
+    doors=[(374.9, -396.4, "glass"), (258.4, -480.9, "glass"),   # under the east porch, looking north (floor plan)
+           (251.35, -471.77, "pale", 1.85),                               # the wing's west double door (floor plan): pale (seen)
+           ((CORNER[0][0] + CORNER[1][0]) / 2, (CORNER[0][1] + CORNER[1][1]) / 2, "glass", 1.85, 1.6)],   # across the corner
     block_in_outline=True,
     blocks=[dict(hide=[(253.65, -404.8, 255.75, -388.6, 10.4), (253.65, -391.1, 269.95, -388.6, 99.0)], top=9.95, depth=1.5,
                  faces=[((253.65, -404.8), (255.75, -404.8), "plain"), ((269.95, -391.1), (269.95, -388.6), "plain"),
@@ -122,5 +130,18 @@ def build(kit):
     kit.note("entrance block: its roof edge is the truth outline (9.7 m, slope 0.235); the brick walls are set 1.3 m inside it "
              "under the eaves (x 253.65, y -388.6); arch on the west face at y -397.2; the tall block's west gable stands on a "
              "green band 1.5 m high", "2018 lidar for the roof; video frame of the west front for the rest", "seen")
+    kit.note("a double door in the west face of the wing at y -471.77 (two swings)",
+             "floor plan, exterior only (door swing on the outer wall)", "measured")
+    kit.note("that door is solid and pale like Peregrine's wing door, at the foot of the brick, a walk to it (seen through "
+             "trees); the east porch's door not made out in the porch's shade",
+             "Street View May 2024, in words (worlds_src/street_view/pass3_guesses.yaml sv3-11, sv3-12)", "seen")
     kit.note("windows of the entrance block's north face (three to a storey)", "floor plan, exterior only (D-026)", "stated")
+    g, E = kit.building(S["name"])["ground_u"], S["eave"]
+    top = kit.mesh()                                          # the cut corner's flat roof at the wall top
+    H.face(kit, top, H.ROOF, [(*CORNER[0], g + E), (*CORNER[1], g + E), (267.45, -403.08, g + E)], (0, 0, 1))
+    kit.node("lmk_griffin_corner_roof", top, "landmark")
+    kit.note("the court corner of the tall block cut across at 45 degrees (2.55 m) with a double glazed door in it; the "
+             "east porch's door looks north under the porch roof (x 374.9; it was drawn in the east end wall)",
+             "floor plan, exterior only (door swings on the outer wall)", "measured")
+    kit.note("the cut corner the full height of the walls, its flat roof; the doors' kind", "chosen", "guess")
     pavilion(kit, H)

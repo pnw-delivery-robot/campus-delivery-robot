@@ -23,6 +23,9 @@ campus_landmarks.glb is read with pygltflib by code of its own. Exits 1 and prin
     collision walls have a gap there: lines straight through the doorway (1.5 m out to 0.6 m in, 0.3 m up to 0.1 m
     under the leaves' top or under 2.45 m if that is higher, for Unity's walk-around camera, which rises by its step
     offset as it moves; in the middle and 0.15 m inside each side) meet no collision triangle but the leaves';
+  * doors: nothing drawn stands in a doorway: the same three lines, 1.0 and 1.8 m up, from 0.6 m out to 1.5 m in,
+    meet no drawn triangle of the layer but door leaves (a wall of another block, a corridor running past the
+    door, a column: seen from inside or out, the door is lined over);
   * every part writes at least one note, each with a source and a confidence measured | stated | seen | guess;
   * the file is at most 15 MB.
 Needs numpy, scipy, pygltflib. Simulation only.
@@ -45,6 +48,7 @@ MAX_BYTES = 15_000_000
 WALK_HEAD = 2.45                # head room of a doorway's collision gap (landmark_kit.WALK_HEAD)
 CONFIDENCE = {"measured", "stated", "seen", "guess"}
 CORRIDOR_HALF, CLEAR_LO, CLEAR_HI = 0.45, 0.05, 2.2
+DOOR_OUT, DOOR_IN = 0.6, 1.5    # a doorway kept free of drawn walls, metres out of and into the building
 
 
 def glb_meshes(path: Path):
@@ -123,6 +127,28 @@ def flat_ok(v, depth=0):
     if isinstance(v, list):
         return not any(isinstance(x, list) for x in v) and all(flat_ok(x, depth + 1) for x in v)
     return True
+
+
+def enclosed(T, pts, z):
+    """Which plan points, at height z, lie inside the solid the triangles T (n, 3, 3) bound: the winding count up a
+    vertical ray (faces above, +1 facing up, -1 down, by the corner order) and down one are both positive."""
+    T = np.asarray(T, float)
+    nz = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    k = np.abs(nz[:, 2]) > 1e-9 * np.maximum(np.linalg.norm(nz, axis=1), 1e-12)
+    F, sg = T[k], np.sign(nz[k, 2])
+    out = np.zeros(len(pts), bool)
+    for i, (x, y) in enumerate(np.asarray(pts, float)):
+        a, b, c = F[:, 0], F[:, 1], F[:, 2]
+        det = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+        ok = np.abs(det) > 1e-12
+        u = ((x - a[:, 0]) * (c[:, 1] - a[:, 1]) - (y - a[:, 1]) * (c[:, 0] - a[:, 0])) / np.where(ok, det, 1.0)
+        v = ((b[:, 0] - a[:, 0]) * (y - a[:, 1]) - (b[:, 1] - a[:, 1]) * (x - a[:, 0])) / np.where(ok, det, 1.0)
+        hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1)
+        zz = a[:, 2] + u * (b[:, 2] - a[:, 2]) + v * (c[:, 2] - a[:, 2])
+        up = float((sg * (hit & (zz > z))).sum())
+        dn = float((-sg * (hit & (zz < z))).sum())
+        out[i] = up > 0.5 and dn > 0.5
+    return out
 
 
 def sample_triangles(T, step=0.12):
@@ -249,14 +275,21 @@ def main() -> int:
         miss = len(probes)
         if len(wall):
             d, _ = cKDTree(wall[:, :2]).query(probes)
-            gap, miss = float(d.max()), int((d > 0.5).sum())
+            # an outline point inside the collision solid (the landmark's envelope reaches past it) is walled off too
+            # (or within 5 cm of it: two joined blocks drawn a few millimetres apart leave a hairline between them)
+            if len(probes):
+                enc = np.zeros(len(probes), bool)
+                for off in ((0, 0), (0.05, 0), (-0.05, 0), (0, 0.05), (0, -0.05)):
+                    enc |= enclosed(T, probes + np.array(off), g0 + 1.0)
+                d = np.where(enc, 0.0, d)
+            gap, miss = float(d.max()) if len(d) else 0.0, int((d > 0.5).sum())
         V = T.reshape(-1, 3)
         out = max(float((fp.min(0) - V[:, :2].min(0)).max()), float((V[:, :2].max(0) - fp.max(0)).max()), 0.0)
         top = float(V[:, 2].max()) - g0
         if miss or out > 5.0 or top < b["height_m"] - 0.3:
             worst.append((b["name"], f"{miss} of {len(probes)} outline points with no wall within 0.5 m (worst {gap:.2f} m), "
                                      f"{out:.1f} m outside the outline, top {top:.2f} m against {b['height_m']}"))
-    check(not worst, "buildings: a replaced building's collision walls follow its whole outline (0.5 m), reach its height "
+    check(not worst, "buildings: a replaced building's collision walls follow its whole outline (0.5 m, or enclose it), reach its height "
           "(0.3 m), and add nothing more than 5 m outside it", buildings=len(replaced_ids), bad=worst[:5])
 
     route = [(w["e"], w["n"], w["u"]) for w in truth["route"]["waypoints"]]
@@ -319,6 +352,31 @@ def main() -> int:
             shut.append((dr["id"], hits))
     check(not badd and not shut, "doors: leaves on their hinges, in their building, and a gap in the collision walls",
           doors=len(man.get("doors", [])), leaves=len(leaf_T), bad=badd[:4], shut=shut[:6])
+
+    # doors: nothing drawn stands in a doorway: a wall of another block, a corridor or a column right behind or in
+    # front of the leaves shuts the door for anyone who sees it, whatever the collision walls say
+    drawn = np.concatenate([nodes[n][3] for n, q in mn.items() if q.get("render", True) and q["category"] != "door_leaf"
+                            and q.get("collider") == "none" and n in nodes and nodes[n][3] is not None])
+    lo_d, hi_d = drawn.min(axis=1), drawn.max(axis=1)
+    lined = []
+    for dr in man.get("doors", []):
+        c = np.array([dr["centre"]["e"], dr["centre"]["n"], dr["centre"]["u"]])
+        nrm = np.array([dr["normal_e"], dr["normal_n"], 0.0])
+        along = np.array([-nrm[1], nrm[0], 0.0])
+        w, top = dr["width_m"], dr["height_m"]
+        near = np.all((hi_d[:, :2] > c[:2] - DOOR_IN - w) & (lo_d[:, :2] < c[:2] + DOOR_IN + w), axis=1)
+        T = drawn[near]
+        hits = []
+        for s in (0.0, -(w / 2 - 0.15), w / 2 - 0.15):
+            for z in sorted({1.0, min(1.8, top - 0.2)}):
+                p = c + s * along + np.array([0, 0, z])
+                k = segment_hits(T, p + DOOR_OUT * nrm, p - DOOR_IN * nrm)
+                if k:
+                    hits.append((round(s, 2), z, k))
+        if hits:
+            lined.append((dr["id"], hits[0]))
+    check(not lined, f"doors: nothing drawn in a doorway, {DOOR_OUT} m out to {DOOR_IN} m in, at 1.0 and 1.8 m",
+          doors=len(man.get("doors", [])), bad=lined[:8], blocked=len(lined))
 
     noted = {n["part"] for n in man.get("notes", []) if n.get("source") and n.get("confidence") in CONFIDENCE}
     badn = [n for n in man.get("notes", []) if not n.get("source") or n.get("confidence") not in CONFIDENCE]

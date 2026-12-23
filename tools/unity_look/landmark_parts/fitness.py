@@ -219,6 +219,9 @@ def build(kit):
                 w, h = (3.2, 3.4) if kind == "roll" else (1.8, 2.2)
                 ops.append(dict(s0=mid - w / 2, s1=mid + w / 2, z0=g, z1=g + h, fill="door", door="door_dark",
                                 recess=0.45, frame="frame_dark", fw=0.08, cols=1 if kind == "roll" else 2))
+        if i == 2:                                                       # door K-1 at the north-east, x 39.0
+            ops.append(dict(s0=a[0] - 39.9, s1=a[0] - 38.1, z0=g, z1=g + 2.3, fill="door", door="glass_dark",
+                            recess=0.15, frame="frame_dark", fw=0.06, cols=2))
         if z0 < zh:
             wall(kit, walls, a if i else (STRIP[3][0], a[1]), c, z0, zh, brick, ops)
         if i in (0, 1, 2):
@@ -276,6 +279,9 @@ def build(kit):
     kit.note("light well in the north porch's roof (x 11.9 to 14.6)", lidar + "; 2023 aerial", "seen")
     kit.note("windows: 12 on the north face, 5 on the west, four high ribbons between brick piers on the west strip; the "
              "hall's three recessed door bays on the east", plan, "measured")
+    kit.note("door K-1, double glass doors at x 39 in the hall's north wall: the plan's ground floor has a small vestibule "
+             "there (x 37.3..40.6, 5 m out of the truth outline, not built); its canopy not drawn",
+             "floor plan, exterior only (outline); Street View in words (worlds_src/street_view/, door tag K-1)", "seen")
     kit.note("brick to 2.75 m under a 1.35 m sloping band that stands 0.4 m out at its foot; hall brick to 5.6 m; window "
              "and door heights", photos + "; " + sv, "guess")
     kit.note("porches: west one 8 m wide on two brick piers, doors 3.6 m back, name board on its band; north one cut into "
