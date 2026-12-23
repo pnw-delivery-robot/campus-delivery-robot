@@ -6564,7 +6564,7 @@
      "surface": null,
      "name": "Peregrine Path",
      "indoor": true,
-     "indoor_m": 33.3,
+     "indoor_m": 40.3,
      "indoor_why": "well inside a building"
     }
    },
@@ -6609,7 +6609,7 @@
      "surface": null,
      "name": "Peregrine Path",
      "indoor": true,
-     "indoor_m": 33.3,
+     "indoor_m": 40.3,
      "indoor_why": "well inside a building"
     }
    },

@@ -1,5 +1,41 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-23 evening (run in Unity: three faults seen and fixed; walls that faced the wrong way; low blocks) · Claude, the campus session in the cloud · feat/campus-round-2
+Did: 3697adc was run in Unity on Jih's Mac, in a separate copy (results below). Three faults showed that no check knew.
+Two were in the private interiors (fixed there, with two new checks that cast rays as Unity draws faces, from the front
+only). The third, and what the new checks then found in the public layers:
+- `tools/unity_look/ground.py`: the crosswalk over the garage's drive was not drawn: the drive is a concrete pad and paint
+  was cut to asphalt. A marking may now say `on_concrete: true`; the pad has the paint cut out of it;
+- `landmark_parts/porter.py`: two walls under the entrance canopy were drawn facing into the building, so from outside one
+  saw through them; turned round, openings where they were;
+- `landmark_parts/garage.py`: the lights over the towers' glass doors were lost (drawn into a mesh already copied), and
+  the join rule took out tower walls towards the open decks; new `kit.open_air()` says where it must not. The decks and
+  the body's collision box stop at the hollow towers' walls;
+- `landmark_parts/nelson.py`: the joints between panels reach behind the panels' edges: at a slant each was a 3 cm slit;
+- `landmark_parts/gyte.py`, `worlds_src/pnw_hammond_building_details.yaml` (`low_parts`): the low blocks north of Gyte and
+  Gyte Annex, the link going north, the entrance block and the loading dock, which the outline (one height a building)
+  lacks, and the upright faces where Gyte's own roof levels meet: roofs from the 2018 lidar
+  and the 2023 aerial, wall lines from the floor plan, exterior only (D-026). The ground
+  under them belongs to the building (`unity_export.py`, `ground.py`); the checks accept declared low parts;
+- `fitness.py`: the 3.0 x 5.8 m block on the hall's north wall (floor plan, exterior only; roof 6.9 m, lidar);
+  `powers.py`, `porter.py`, `schneider.py`: an entrance open into its block, a sill, three doors moved onto the plan;
+- `worlds_src/pnw_hammond_extra.yaml`: grass, not car park, under two of Gyte's low blocks; route graph and map regenerated.
+- `CampusInteriorsBuilder.cs`, `CampusLayerManifest.cs`: an interiors manifest may name every outline its rooms fill
+  (`furnishes`). Gyte and its annex are two outlines under one building id, so the annex's ground slab and collider stayed
+  on and cut through its half-sunk storey; new EditMode test `Room_HidesTheGroundSlabUnderEveryOutlineItFurnishes`,
+  NOT YET COMPILED OR RUN (no Unity in the cloud).
+Results, SIMULATION ONLY. In Unity, for 3697adc: `build_all.py` every check; `unity_bridge` 63 passed (Python 3.10.12);
+BuildAll and Report 0 errors, 0 warnings; EditMode 123 passed, 1 skipped; `CartCampusTests` 3/3; `CartDriveTests` 2/4
+(the known `Lip_SlowCasterStall_ReproducesGazebo` and `BrakeTip_TipsBeyondHandLimit`); timing tests 3/3. Nothing floats over
+Griffin or Peregrine any more and the garage's drive is flat. For this entry's changes, scratch build in the cloud:
+`build_all.py` every check, then the landmarks layer rebuilt after its last fixes: landmarks 14/14, props;
+`campus_walk_lines_check`, `campus_ground_look_check`, `campus_looks_check`, `campus_buildings_check` pass;
+`unity_bridge` 63 passed (Python 3.10.12).
+The private interiors, built on these layers, pass all 29 of their checks.
+Not run: this entry's changes in Unity.
+Next, on Jih's Mac, in a separate copy: BuildAll, Report, EditMode, `CartCampusTests`, and pictures of the garage's drive
+and towers, Porter's entrance, Gyte's north side and Nelson's panels.
+
 ## 2026-12-23 later (floating pieces on the halls, Peregrine's stair bays, raised ground in drives; run in the cloud) · Claude, the campus session in the cloud · feat/campus-round-2
 Did, after Jih saw pieces floating over what looked like Griffin Hall:
 - `landmark_parts/_halls.py`: it was both halls. A loop over the roof vents reused the name of the wall's base height, so

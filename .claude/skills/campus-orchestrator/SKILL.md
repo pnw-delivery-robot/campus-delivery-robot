@@ -147,6 +147,10 @@ quitting their Unity, approving downloads, deciding a part, a budget line or a d
 - 23 Dec later, in the cloud (Python only): floating pieces off Griffin and Peregrine and a check for them, Peregrine's
   stair bays, raised ground out of six drives, the halls' interiors (private). Not run in Unity yet: the log's entry
   lists what to run on the Mac.
+- 23 Dec evening: that round run in Unity on a separate copy (all known results); three faults it showed are fixed, with
+  Gyte's low blocks, Porter's canopy walls, the garage's towers and Nelson's joints. The private interiors have two ray
+  checks (seen from outside, sky from inside) that see what Unity draws: run them first, they also find walls of the public
+  layers that face the wrong way. These fixes are not run in Unity yet.
 - Open: 12 outer doors on the plans with no outside door yet (each with a reason in the log); Street View items not
   settled (Powers link doors, some Griffin and Peregrine doors, Potter's strips and canopy, Gyte's link); no Unity
   test yet for the cart under a roof, at a drop or at furniture (no LiDAR in Unity); Blender not installed.

@@ -561,6 +561,7 @@ def main() -> int:
         fp = poly(b["footprint"])
         for c in b.get("courtyards") or []:
             fp = shapely.difference(fp, poly(c["outline"]))
+        fp = shapely.union_all([fp] + [poly(o["outline"]) for o in b.get("low_parts") or []])   # its low parts outside it
         inside[b["id"]] = fp
         enc = fp
         for o in b.get("open_ground_floor") or []:

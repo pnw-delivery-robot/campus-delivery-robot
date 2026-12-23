@@ -445,6 +445,7 @@ def ground_under_buildings(rep, G, man, gen_col) -> dict:
         g = poly(b["footprint"])
         for o in (b.get("courtyards") or []) + (b.get("open_ground_floor") or []):
             g = shapely.difference(g, poly(o["outline"]))
+        g = shapely.union_all([g] + [poly(o["outline"]) for o in b.get("low_parts") or []])     # its low parts outside it
         g = shapely.difference(g, taken)
         taken = shapely.union(taken, g)
         regions[b["id"]] = g

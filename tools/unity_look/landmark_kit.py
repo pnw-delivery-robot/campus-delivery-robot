@@ -86,6 +86,7 @@ class Kit:
         self.truth, self._ground = truth, ground
         self.mats = bld.Materials(quick)
         self.nodes, self.replaced, self.motions, self.notes = [], [], [], []
+        self.open_airs = []                              # outdoor places under a roof: open_air()
         self.part = ""
         self._signs = {}
         self.doors, self.door_report = [], []    # manifest door entries; how they compare with the buildings layer's
@@ -235,7 +236,7 @@ class Kit:
 
         Each opening: dict(s0, s1, z0, z1) in metres along the wall and height, plus
           fill    'glass' (default) | 'door' | 'blank' | 'hole'   material of the pane: glass_dark / door_dark / mat
-          recess  depth of the pane behind the face (0.12)
+          recess  depth of the pane behind the face (0.12); 0 with 'hole': no reveals either
           frame   frame material or None ('frame_black'); fw its width (0.05)
           cols, rows   panes across and up (1, 1): mullions between them
           sill, head   material of a projecting sill / head course, or None
@@ -278,6 +279,8 @@ class Kit:
     def _opening(self, m, wall_mat, P, d, n, q):
         s0, s1, a, b = q["s0"], q["s1"], q["z0"], q["z1"]
         r = q.get("recess", 0.12)
+        if q.get("fill") == "hole" and r <= 0:         # the wall is just not there (another block stands against it)
+            return
         rev = self.mat(q.get("reveal") or wall_mat)
         m.quad(rev, P(s0, a), P(s0, b), P(s0, b, r), P(s0, a, r), (d[0], d[1], 0))
         m.quad(rev, P(s1, a), P(s1, b), P(s1, b, r), P(s1, a, r), (-d[0], -d[1], 0))
@@ -523,8 +526,9 @@ class Kit:
             mid = P((q["s0"] + q["s1"]) / 2, q["z0"])
             best = None
             for bid in by_part.get(pd["part"], ()):
-                ring = [(p["e"], p["n"]) for p in blds[bid]["footprint"]]
-                dist = 0.0 if inside(mid, ring) else edge_dist(mid, ring)
+                rings = [[(p["e"], p["n"]) for p in o] for o in       # its outline, and its low parts outside it
+                         [blds[bid]["footprint"]] + [q_["outline"] for q_ in blds[bid].get("low_parts") or []]]
+                dist = min(0.0 if inside(mid, ring) else edge_dist(mid, ring) for ring in rings)
                 if dist < 8.0 and (best is None or dist < best[0]):
                     best = (dist, bid)
             if best is None:
@@ -694,7 +698,10 @@ class Kit:
                     on = set(rep)
 
                     def drawn(F, h, solid=solid):        # the block in front is drawn round (seen walls close it)
-                        return enclosed(F, solid, h)
+                        r = enclosed(F, solid, h)
+                        for q in self.open_airs:          # and no place a part says is outdoors
+                            r = r & ~shapely.contains_xy(q, F[:, 0], F[:, 1])
+                        return r
                 res = []
                 for i, (p, nn, uv) in enumerate(tris):
                     res += _outer_part(p, nn, uv, solid, levels, back=JOIN_BACK, also=drawn) if i in on else [(p, nn, uv)]
@@ -882,6 +889,12 @@ class Kit:
         self.node(name, mesh, category="landmark_collision", collider="mesh", surface=surface, building_id=building_id)
         if self.nodes and self.nodes[-1]["name"] == name:
             self.nodes[-1]["render"] = False
+
+    def open_air(self, pts):
+        """An outdoor place under a roof (a canopy, a porch) that walls close on most sides: the join rule
+        (_open_joins) takes no wall out towards it."""
+        import shapely
+        self.open_airs.append(shapely.Polygon(pts).buffer(0))
 
     def replaces(self, *names):
         """Nodes of the buildings or props layer this part stands in for: Unity hides them and drops their colliders."""

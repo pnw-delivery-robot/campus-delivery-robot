@@ -149,11 +149,12 @@ file, or text naming a plan sheet number, from being committed here. No room, ro
 
 The manifest is schema 1 with the landmarks layer's keys (`replaces_nodes` included), node categories
 `interior_wall`, `interior_glass`, `interior_door`, `floor_slab`, `ceiling`, `stair`, `column`, `furniture`,
-`light_fixture`, node names starting `interiors_`, and two more keys:
+`light_fixture`, node names starting `interiors_`, and three more keys:
 
 | Key | What Unity does (`Editor/CampusInteriorsBuilder.cs`, step 10) |
 | --- | --- |
 | node `storey` | an integer (0 the ground floor); with `building_id`, the groups `CampusInteriorCulling` draws near the camera only ([life.md](life.md), "Performance") |
+| `furnishes` | building ids: every outline the rooms fill (one building may cover two, its nodes carrying one `building_id`). The ground layer's slab and the truth layer's ground collider under each are put away, as for the nodes' own `building_id`s |
 | `see_through_materials` | material names of the buildings and landmarks layers (`glass_dark`, ...): every slot using one gets a see-through glass instead (URP Lit, transparent, a light tint of its colour, smoothness 0.95, no shadow; saved in `Assets/Settings/CampusInteriors/`, git-ignored). Only the material changes: shells, glass doors and their `DoorController`s keep every collider |
 | `doors` | as the buildings layer's: a `DoorController` per door, which the walk-around camera, people and the cart open. Without `normal_e` / `normal_n` an interior door swings to the side its hinge gives, with no warning. A leaf drawn standing open should have `collider: none` |
 | category `light_fixture` | glows warm white all day (an emissive material; no `Light`, no shadow) |

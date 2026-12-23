@@ -509,6 +509,26 @@ namespace Pnw.CampusSim.Tests
             Assert.That(hidden, Is.EqualTo(1));
         }
 
+        /// <summary>One building over two outlines (Gyte and its annex): its nodes carry the first id, furnishes both.</summary>
+        [Test]
+        public void Room_HidesTheGroundSlabUnderEveryOutlineItFurnishes()
+        {
+            GameObject collision = new GameObject("Collision");
+            collision.transform.SetParent(m_Truth.transform, false);
+            TruthGround("collision_ground_fx", collision.transform, new Vector3(0f, -0.01f, 0f));
+            Transform groundOther = TruthGround("collision_ground_other", collision.transform, new Vector3(12f, -0.01f, 0f));
+            CampusLayerResult ground = LoadGround();
+            CampusLayerResult room = LoadRoom(InteriorsManifestTests.Example.Replace("\"see_through_materials\":",
+                "\"furnishes\": [\"fx\", \"other\"], \"see_through_materials\":"), ground);
+            Assert.That(room.interiors.groundSlabsHidden, Is.EquivalentTo(new[] { "ground_slab_fx", "ground_slab_other" }), "both outlines' slabs");
+            Assert.IsTrue(CampusLayerLoader.IsHiddenReplaced(ground.Find("ground_slab_other")), "the second outline's slab is hidden");
+            Assert.IsTrue(CampusLayerLoader.IsHiddenReplaced(groundOther), "and its ground collider");
+            int hidden;
+            GameObject[] roots = SceneManager.GetActiveScene().GetRootGameObjects();
+            Assert.That(CampusInteriorsBuilder.GroundSlabProblems(roots, ground.manifest, room.manifest, out hidden), Is.Empty, "the scene check agrees");
+            Assert.That(hidden, Is.EqualTo(2));
+        }
+
         [Test]
         public void NoInteriors_TheEarlierLayersAreUnchanged()
         {

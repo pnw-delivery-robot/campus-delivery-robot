@@ -203,8 +203,9 @@ def build(kit):
     # ---- main block and tower: walls on the outline ------------------------------------------------------------------
     nw = (TX0, O[0][1])                                    # where the north wall meets the tall block
     Ln, _ = unit(nw, O[1])
-    wall(kit, m, nw, O[1], g, hood=True, groups=[(Ln - 19.3, Ln - 10.7), (Ln - 10.1, Ln - 0.61)],
-         ground=[dict(s0=0.0, s1=2.7, z0=g, z1=g + BAND1[0], fill="hole")])            # the entrance stands in front here
+    wall(kit, m, nw, O[1], g, z0=-0.3, hood=True, groups=[(Ln - 19.3, Ln - 10.7), (Ln - 10.1, Ln - 0.61)],
+         ground=[dict(s0=0.0, s1=2.7, z0=g - 0.3, z1=g + BAND1[0], fill="hole")])      # the entrance stands in front here (no
+                                                                                       # sill over its floor)
     Lw, _ = unit(O[1], O[2])
     bay = (Lw - 0.61) / 4
     piers = [(i * bay, i * bay + 0.61) for i in range(5)]
@@ -289,7 +290,8 @@ def build(kit):
                  recess=0.06),
             dict(s0=1.63, s1=TX0 - px0 - 0.15, cols=1, rows=2, **glass),
             dict(s0=0.55, s1=1.51, z0=g + 2.3, z1=glass["z1"], recess=0.06, frame="frame_bronze")])
-    kit.cap(m, "paving", porch, g + 0.02, True)
+    kit.cap(m, "paving", [(px0, pv), (TX0, pv), (TX0, py1), (px0, py1)], g + 0.02, True)   # the open porch, not the closed
+                                                                                        # entrance behind its door
 
     # ---- the two-storey glazed block to Potter -----------------------------------------------------------------------
     link = [O[10], O[11], O[13], O[14], O[15], O[16]]

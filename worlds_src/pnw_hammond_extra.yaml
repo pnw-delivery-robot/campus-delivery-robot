@@ -1236,6 +1236,16 @@ site_patches:
     material: grass
     source: "as the patch above: no crowns at the lidar trunks (-58.5, 151.5) and (-58.5, 157.5) on the 2023 aerial"
     pts: [[-59.5, 150.5], [-57.5, 150.5], [-57.5, 158.5], [-59.5, 158.5], [-59.5, 150.5]]
+  - name: ground under the blocks at Gyte Annex's north end, at walk level like every building's
+    material: grass
+    keep_trees: true
+    source: "2018 lidar and 2023 aerial: roofs, not asphalt (the car park outline ran over them); low_parts of Gyte Annex in pnw_hammond_building_details.yaml"
+    pts: [[-20.9, 127], [-6, 127], [-6, 136], [-12.1, 136], [-12.1, 132.6], [-19.2, 132.6], [-19.2, 129.9], [-20.9, 129.9], [-20.9, 127]]
+  - name: ground under Gyte's link going north, at walk level like every building's
+    material: grass
+    keep_trees: true
+    source: "2018 lidar and 2023 aerial: a roof, not asphalt; low_parts of Gyte in pnw_hammond_building_details.yaml"
+    pts: [[-73.3, 122.5], [-70.2, 122.5], [-70.2, 139.5], [-73.3, 139.5], [-73.3, 122.5]]
   - name: lawn on the site of the building north of Gyte, at its south-east corner
     material: grass
     source: "as the patch above: no crown at the lidar trunk (-63.5, 139.5) on the 2023 aerial"
@@ -1833,6 +1843,7 @@ markings:
   - kind: hatch
     name: ladder crosswalk over the 169th St. Parking Garage's drive
     colour: white
+    on_concrete: true
     source: "2023 IndianaMap aerial at 15 cm, in the garage's shadow: bars about 0.9 m apart between two edges at y = 152.2 and 154.2, across the drive (x 157.1 to 173.3)"
     stripe_deg: 90
     spacing_m: 0.9

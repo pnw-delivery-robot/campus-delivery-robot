@@ -414,6 +414,8 @@ def build_regions(inp: Inputs):
             o = clean(shapely.intersection(fp, shapely.union_all(opens)), 1e-6)
             OPEN_ALL = shapely.union(OPEN_ALL, o)
             fp = clean(shapely.difference(fp, o), 1e-6)
+        low = [shapely.make_valid(Polygon([(p["e"], p["n"]) for p in o["outline"]])) for o in b.get("low_parts") or []]
+        fp = clean(shapely.union_all([fp] + low), 1e-6) if low else fp      # low parts joined outside the outline
         fp = clean(shapely.difference(fp, taken), 1e-6)       # abutting outlines: the first building keeps the overlap
         taken = shapely.union(taken, fp)
         SLABS[b["id"]] = fp
@@ -1477,6 +1479,10 @@ def paint_regions(inp: Inputs, reg, segs):
     and street lines, accessible bays, arrows and hatched areas read off the 2023 photo. Returns white, yellow and
     blue paint, none overlapping another."""
     asph = reg["ASPH"]
+    # a hand-read hatch that says `on_concrete` crosses a concrete drive at road level (a pad), not asphalt
+    conc = [Polygon(m["pts"]) for m in inp.extra.get("markings", []) if m.get("kind") == "hatch" and m.get("on_concrete")]
+    if conc:
+        asph = shapely.union(asph, shapely.intersection(reg["PADS"], shapely.union_all(conc)))
     white, yellow, notes = [], [], []
     for a, b, w, kind, name in segs:
         if kind != "crossing":
@@ -2248,7 +2254,7 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
     uv_a = planar_uv(tile["asphalt"])
     roads.add(*flat(triangulate_cells(road, ROAD_CELL), 0.0, uv_a, tint_r))
     parks.add(*flat(triangulate_cells(park, ROAD_CELL), 0.0, uv_a, tint_r))
-    pads.add(*flat(tri_geom(reg["PADS"]), 0.0, planar_uv(tile["plaza"])))
+    pads.add(*flat(tri_geom(clean(shapely.difference(reg["PADS"], paint), 1e-4)), 0.0, planar_uv(tile["plaza"])))
     add_node("ground_roads", "road", "road", [(roads, M["road"])] + ([(concs, M["street"])] if len(concs) else []))
     add_node("ground_car_parks", "car_park", "road", [(parks, M["park"])])
     add_node("ground_pads", "pad", "road", [(pads, M["pad"])])

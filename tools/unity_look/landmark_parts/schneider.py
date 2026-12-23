@@ -27,9 +27,9 @@ SILL, HEAD = 0.9, 2.4                            # the window row over the groun
 # windows and doors on the outer walls, floor plan (exterior only): (from, to) along each wall in campus metres
 WIN_B_SOUTH_X = (372.38, 373.56, 375.39, 376.58, 377.76, 378.93, 380.91, 382.10, 383.28, 384.46, 385.63, 386.81,
                  387.99, 389.17, 390.49, 391.67, 392.86, 394.03)                          # each 1.02 m wide
-WIN_B_EAST_Y = ((397.64, 398.71), (398.84, 399.91), (400.03, 401.10), (401.24, 402.31), (402.44, 403.50),
-                (403.63, 404.70))
-DOOR_B_EAST_Y = ((395.54, 396.45), (405.88, 406.79))
+WIN_B_EAST_Y = ((397.88, 398.95), (399.08, 400.15), (400.27, 401.34), (401.48, 402.55), (402.68, 403.75),
+                (403.88, 404.94))
+DOOR_B_EAST_Y = ((396.68, 397.60), (405.22, 406.13))       # 23 Dec: were 1.1 m south and 0.7 m north of the plan's
 WIN_B_NORTH_X = ((383.26, 384.27), (384.47, 385.49), (385.69, 386.71), (386.91, 387.93), (388.13, 389.15),
                  (389.35, 390.37), (390.57, 391.58), (391.79, 392.81), (393.01, 394.03), (394.23, 395.24))
 WIN_NE_EAST_Y = ((410.37, 411.14), (411.26, 412.30), (412.43, 413.47), (413.59, 414.63), (414.76, 415.80),
@@ -163,6 +163,9 @@ def build(kit):
              "north wall, the west entrance (a pair of leaves) between five windows on the west wall, two on the "
              "west block's south wall, a door on the north end and a door with a window over it on the south end; "
              "piers every 5.8 m on the long wing's side walls", "floor plan, exterior only", "measured")
+    kit.note("the door on the south end belongs to the lower floor, 3.4 m under 169th Street's ground, where the real site "
+             "is that much lower; on the model's flat ground it is drawn at the ground like the others, which are the "
+             "upper floor's", "floor plan, exterior only; " + lid + "; drawn at the ground: chosen", "guess")
     kit.note("the name: Schneider Avenue Building (OpenStreetMap way 434951729, building=university); the address "
              "2450 169th St", "OpenStreetMap through Nominatim (ODbL), 18 Dec 2026", "stated")
     kit.note("brick colour (brown-buff), window sill and head heights (one row for both floors) except on the west "

@@ -170,7 +170,7 @@ def build(kit):
             for z0, z1 in ((W0, W1), (U0, U1))]
     wall(M, N, 0, TOP, east)
     Lq, _ = unit(N, Q)
-    wall(N, Q, 0, TOP, [win(7.8, 10.85, U0, U1, g, cols=3), dict(s0=7.5, s1=11.1, z0=g, z1=g + 3.35, fill="hole")])
+    wall(N, Q, -0.3, TOP, [win(7.8, 10.85, U0, U1, g, cols=3), dict(s0=7.5, s1=11.1, z0=g - 0.3, z1=g + 3.35, fill="hole")])
     Lw, _ = unit(Q, R)
     wall(Q, R, 0, TOP, bays(Lw, 8, g, (0, 1), (Lw - 8 * 3.05) / 2, pitch=3.05))
     r2 = (A[0] + (BY - A[1]) * 0.008, BY)                  # the west wall above the lower block, then above the canopy
@@ -214,6 +214,7 @@ def build(kit):
     # ---- the entrance: canopy, columns, the lower block, the glazed bay ------------------------------------------------
     sw, se, ge = O[19], O[20], O[21]
     slab = [sw, se, ge, (ge[0], A[1]), A, r2, (O[15][0], BY), O[16], O[17], O[18]]
+    kit.open_air(slab)                                     # the walls under it stay
     kit.prism(m, CANOPY, slab, g + 3.75, g + LOW, top="roof_membrane", bottom=CANOPY, sides=False)   # its edges are the bands below
     for p, q in ((O[18], sw), (sw, se), (se, ge), (O[16], O[17]), (O[17], O[18])):         # the deep plain edge band
         L, d = unit(p, q)
@@ -236,10 +237,14 @@ def build(kit):
                                                       dict(s0=1.05, s1=4.65, z0=g + 2.2, z1=g + 2.9, recess=0.12, cols=3, frame="frame_bronze")], zones=zs)
     facade(kit, m, BRICK, mid[2], mid[3], g, g + MID, [dict(s0=0.45, s1=3.4, z0=g + 0.5, z1=g + 2.9, recess=0.12, cols=3, rows=2, frame="frame_bronze")])
     kit.cap(m, "roof_membrane", mid, g + MID, True)
-    facade(kit, m, STONE, (GX, A[1]), A, g, g + 3.75, [dict(s0=2.3, s1=3.35, z0=g + 0.3, z1=g + 2.9, recess=0.1, frame="frame_bronze", rows=2)])
-    facade(kit, m, STONE, A, r2, g, g + 3.75, [dict(s0=0.15, s1=1.2, z0=g + 0.3, z1=g + 2.9, recess=0.1, frame="frame_bronze", rows=2)])
+    # these two face the space under the canopy, south and west (until 23 Dec they were drawn facing into the building:
+    # from under the canopy one saw through them)
+    Lg = math.dist((GX, A[1]), A)
+    facade(kit, m, STONE, A, (GX, A[1]), g, g + 3.75, [dict(s0=Lg - 3.35, s1=Lg - 2.3, z0=g + 0.3, z1=g + 2.9, recess=0.1, frame="frame_bronze", rows=2)])
+    La = math.dist(A, r2)
+    facade(kit, m, STONE, r2, A, g, g + 3.75, [dict(s0=La - 1.2, s1=La - 0.15, z0=g + 0.3, z1=g + 2.9, recess=0.1, frame="frame_bronze", rows=2)])
     for z in (1.0, 2.15):                                  # two carved stone tablets, one above the other (plain here)
-        c = at((GX, A[1]), A, 1.2, 0.02)
+        c = at(A, (GX, A[1]), Lg - 1.2, 0.02)
         kit.box(m, "stone_pale@0.86,0.84,0.8", (c[0], c[1], g + z + 0.45), (0.95, 0.04, 0.9))
     bay = [(GX, ge[1]), O[22], B, (GX, A[1])]              # the glazed bay: its west half stands under the canopy
     full = dict(z0=g + 0.15, z1=g + 3.0, recess=0.08, rows=2, frame="frame_bronze")

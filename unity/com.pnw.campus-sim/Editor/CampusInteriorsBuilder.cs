@@ -234,7 +234,7 @@ namespace Pnw.CampusSim.Editor
         /// <summary>The ground layer's category for the slab-on-grade under a building (tools/unity_look/ground.py).</summary>
         public const string GroundSlabCategory = "building_slab";
 
-        /// <summary>The building ids that have interior nodes (the manifest's building_id).</summary>
+        /// <summary>The building ids the interiors fill: those of their nodes (building_id) and the manifest's furnishes.</summary>
         public static HashSet<string> FurnishedBuildings(CampusLayerManifest interiors)
         {
             HashSet<string> ids = new HashSet<string>(StringComparer.Ordinal);
@@ -242,6 +242,12 @@ namespace Pnw.CampusSim.Editor
             for (int i = 0; i < nodes.Length; i++)
             {
                 if (nodes[i] != null && !string.IsNullOrEmpty(nodes[i].building_id)) ids.Add(nodes[i].building_id);
+            }
+
+            string[] also = interiors != null && interiors.furnishes != null ? interiors.furnishes : new string[0];
+            for (int i = 0; i < also.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(also[i])) ids.Add(also[i]);
             }
 
             return ids;

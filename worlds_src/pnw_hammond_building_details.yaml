@@ -104,14 +104,16 @@ buildings:
   Millard E. Gyte Science Building:
     open_ground_floor:
       - name: open floor under the south wing (the place to sit that Jih describes)
-        pts: [[-83, 77.5], [-22, 77.5], [-22, 88.5], [-32.5, 88.5], [-32.5, 90], [-83, 90]]
+        pts: [[-83, 77.5], [-22, 77.5], [-22, 85.5], [-29.6, 85.5], [-29.6, 88], [-32.5, 88], [-32.5, 90], [-76.5, 90], [-76.5, 83], [-83, 83]]
         clear_height_m: 3.0
         source: >-
           seen: Street View Jul 2011, four cameras stood under this roof (worlds_src/street_view/gyte.yaml): the
           south wing has an upper storey only, on round columns, from the east end to the west block's glass
           entrance, open to the lawn on the south and to the courtyard on the north. Outline: the lidar roof of
           the south wing (y 77.5 to 90) between the west block (x = -83) and the east end; the east wing's end
-          wall at y = 88.5 is estimated. Clear height: estimated from "about one and a half doors".
+          wall (y = 85.5, stepping back to 88 west of x = -29.6): floor plan, exterior only (until 23 Dec 2026
+          estimated at y = 88.5). The glass lobby at the west end (door G-3), x -83 to -76.5 and y 83 to 90: floor plan,
+          exterior only. Clear height: estimated from "about one and a half doors".
         confidence: "that it exists and where: high; the west end and the height: low"
     courtyards:
       - name: the courtyard ("a hole in the middle")
@@ -145,14 +147,30 @@ buildings:
       - {kind: picnic_table, at: [-48.2, 83.75], yaw_deg: 0, source: "seen: wooden picnic tables under this roof (Jih's video of 2 Dec 2026; none there in 2011). How many and where: estimated"}
       - {kind: picnic_table, at: [-65.0, 83.75], yaw_deg: 0, source: "seen: as above; estimated"}
     doors:
-      - {name: west end, at: [-83, 83.5], facing: east, kind: "glass entrance wall of the west block, double doors, flush", source: "seen: Street View Jul 2011; position estimated"}
-      - {name: G-3, at: [-79, 90], facing: south, kind: "glass lobby at the north-west corner of the open floor", source: "seen: Street View Jul 2011; position estimated"}
-      - {name: east end, at: [-27, 88.5], facing: south, kind: "double glass doors in the east wing's end wall, flush", source: "seen: Street View Jul 2011; position estimated"}
+      - {name: west end, at: [-76.5, 84.8], facing: east, kind: "glass entrance wall of the west block, double doors, flush", source: "seen: Street View Jul 2011; position: floor plan, exterior only (the glass lobby's east side)"}
+      - {name: G-3, at: [-79.7, 83], facing: south, kind: "glass lobby at the west end of the open floor, two double doors", source: "seen: Street View Jul 2011; position: floor plan, exterior only"}
+      - {name: east end, at: [-26.4, 85.5], facing: south, kind: "glass doors in the east wing's end wall, flush", source: "seen: Street View Jul 2011; position and three leaves side by side: floor plan, exterior only"}
       # outer doors (round 2, 18 Dec 2026): the landmark parts' doors, settled against the floor plans' door swings on
       # the outer wall (exterior only, D-026), walks meeting the wall on the 2023 15 cm aerial and Street View (kinds
       # only); `at` is on the truth outline: a door behind a porch or canopy is written at the porch's front
       - {name: west 1, at: [-129.0, 93.58], facing: west, kind: "double glass door", source: "floor plan, exterior only; drawn by landmark_parts/gyte.py (gyte_door01)"}
       - {name: north 2, at: [-120.09, 125.0], facing: north, kind: "two glass doors", source: "floor plan, exterior only; 2023 15 cm aerial: a walk meets the wall here; drawn by landmark_parts/gyte.py (gyte_door02a+door02b)"}
+    # low parts joined to the building outside its outline (the outline is its tall roof; one height a building). The
+    # landmark draws them (landmark_parts/gyte.py); here they only say where the ground is the building's own
+    # (tools/unity_export.py, tools/unity_look/ground.py), because part of each is below the ground.
+    low_parts:
+      - name: low block north of the west block
+        pts: [[-90.95, 125], [-76, 125], [-76, 122.5], [-73.3, 122.5], [-73.3, 137], [-90.95, 137]]
+        source: "measured: 2018 lidar, flat roof 2.4 to 2.8 m above the ground; still on the 2023 aerial at 15 cm; wall line: floor plan, exterior only"
+      - name: lower block west of it
+        pts: [[-97.6, 128.75], [-90.95, 128.75], [-90.95, 137], [-97.6, 137]]
+        source: "measured: 2018 lidar, flat roof 1.2 to 1.4 m above the ground; 2023 aerial; wall line: floor plan, exterior only"
+      - name: link going north
+        pts: [[-73.3, 122.5], [-70.2, 122.5], [-70.2, 139.5], [-73.3, 139.5]]
+        source: "measured: 2018 lidar, roof 5.9 m above the ground; 2023 aerial; wall line: floor plan, exterior only"
+      - name: north-east entrance block
+        pts: [[-26, 122.5], [-22, 122.5], [-22, 127], [-20.9, 127], [-20.9, 127.65], [-26, 127.65]]
+        source: "measured: 2018 lidar, roof 5.1 m above the ground, parapet 5.55 m; 2023 aerial; wall line: floor plan, exterior only"
     seen_not_built:
       - "one framed brick paver panel per bay down the middle of the open floor; a flat white ceiling with round lights"
       - "the glass lobby (G-3) at the north-west corner of the open floor; a short handrail near it on the courtyard side"
@@ -160,6 +178,14 @@ buildings:
       - "a tall glazed entrance on the north side near x = -118 (the outside stair near x = -70 is under `structures`)"
       - "stated by Jih, 3 Dec 2026: the left entrance on the side facing the Student Union has an accessibility ramp. The 2011 pictures show the doors onto the open floor as level, and a notice at door G-3 that points to a barrier-free entrance elsewhere; which door has the ramp, and how much it climbs, is not known, so it is not built"
       - "the west side: a level double glass door in a stone surround near y = 95, a sunken light well with a rail north of it (a drop), a raised brick planter south of it (Street View Jul 2011, one view)"
+  Gyte Annex:
+    low_parts:
+      - name: loading dock block
+        pts: [[-20.9, 127], [-14.95, 127], [-14.95, 129.9], [-12.1, 129.9], [-12.1, 132.6], [-19.2, 132.6], [-19.2, 129.9], [-20.9, 129.9]]
+        source: "measured: 2018 lidar, roof 5.6 m above the ground; 2023 aerial; wall line: floor plan, exterior only"
+      - name: low block at the north end
+        pts: [[-14.95, 127], [-6, 127], [-6, 136], [-12.1, 136], [-12.1, 129.9], [-14.95, 129.9]]
+        source: "measured: 2018 lidar, flat roof 2.8 to 3.0 m above the ground; 2023 aerial; wall line: floor plan, exterior only"
   C.H. Lawshe Hall:
     open_ground_floor:
       - name: ground floor of the west wing, open under the upper floors behind the covered walk
@@ -264,16 +290,18 @@ structures:
       cross the walking lane on the drive at about y = -9 to 3: not modelled.
   - kind: steps
     name: outside stair on Gyte's north side, between Gyte and the Powers building
-    from: [-70.0, 129.0]
-    to: [-70.0, 123.0]
-    width_m: 1.5
+    from: [-69.3, 128.8]
+    to: [-69.3, 126.05]
+    width_m: 1.3
     rise_m: 1.7
     risers: 10
     source: >-
       stated: Jih, 3 Dec 2026 ("between Gyte and Powers there are some stairs in Gyte"). Seen: an outside steel
       stair of about 10 risers with rails on both sides, up to a door on the upper level, near x = -70 on the
-      north side (Street View Jul 2011; the count is approximate). Where exactly it stands, which way it runs,
-      its width and its rise: estimated. Not a way for the cart.
+      north side (Street View Jul 2011; the count is approximate). Where it stands, which way it runs and its width:
+      floor plan, exterior only; the 2018 lidar shows it there, rising south from y 128 to a landing 1.8 m up at y 124
+      to 126 (until 23 Dec 2026 estimated 0.7 m west, inside the link's wall). Rise: estimated, the lidar's 1.8 m
+      less the landing's thickness. Not a way for the cart.
   - kind: thing
     name: bell tower
     at: [-84.6, -65.1]
@@ -305,6 +333,11 @@ structures:
       (3.0 m), both estimated. West face 2 cm off the moved wall (x = -88.33 at y = 197.39 to -88.23 at 235.09),
       south end 6 cm off the connecting block. Here rather than as a Powers `canopies` entry: a details entry
       turns the building into rectangles and squares its tower's two 45-degree corners.
+  - kind: platform
+    name: landing at the head of the outside stair on Gyte's north side
+    pts: [[-70.1, 123.95], [-68.6, 123.95], [-68.6, 126.05], [-70.1, 126.05]]
+    top_m: 1.7
+    source: "position: floor plan, exterior only; 2018 lidar: level returns 1.8 m above the ground there. Drawn solid (the real one is steel, seen in Street View Jul 2011); top as the stair's rise"
 
 # Jih, later on 4 Dec, with a Street View frame and a sketch: the wall is right; the drive beside it is pure
 #   asphalt with the yellow walking lane painted on it; between the lane and the wall there is an extra

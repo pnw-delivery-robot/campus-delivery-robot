@@ -181,13 +181,14 @@ def tier(kit, m, w, s0, s1, z0, z1, bays=(), win=None, trim=(0.0, 0.0), split=No
         cur = a
         while g < b - 0.3:
             panel(cur, g - JOINT / 2)
-            rect(m, joint, w, g - JOINT / 2, g + JOINT / 2, f0, f1, 0.03)
+            rect(m, joint, w, g - JOINT / 2 - 0.03, g + JOINT / 2 + 0.03, f0, f1, 0.03)   # it reaches behind the
+            # panels' edges: seen at a slant, a strip as wide as the joint left a slit into the building
             cur, g = g + JOINT / 2, g + MOD
         panel(cur, b)
         if split is not None:
-            rect(m, joint, w, a, b, split - 0.02, split + 0.02, 0.03)
-        rect(m, joint, w, a, b, z0, f0, 0.03)
-        rect(m, joint, w, a, b, f1, z1, 0.03)
+            rect(m, joint, w, a, b, split - 0.05, split + 0.05, 0.03)
+        rect(m, joint, w, a, b, z0, f0 + (0.03 if f0 > z0 else 0), 0.03)
+        rect(m, joint, w, a, b, f1 - (0.03 if z1 > f1 else 0), z1, 0.03)
         if cap:
             quad(m, pier, w.pt(a, z1), w.pt(b, z1), w.pt(b, z1, DEPTH), w.pt(a, z1, DEPTH))
     cur = s0

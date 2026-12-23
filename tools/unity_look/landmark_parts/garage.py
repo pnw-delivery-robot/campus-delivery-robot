@@ -172,9 +172,8 @@ def build(kit):
     u0, u1, v0, v1 = RAMP
     levels = (0.0, *DECKS)
 
-    def plate(u_a, v_a, u_b, v_b, top):
-        ring = [P(u_a, v_a), P(u_b, v_a), P(u_b, v_b), P(u_a, v_b)]
-        kit.slab(deck, "concrete_light", ring, g + top - 0.3, g + top, soffit="concrete_grey")
+    def plate(pts, top):
+        kit.slab(deck, "concrete_light", [P(*q) for q in pts], g + top - 0.3, g + top, soffit="concrete_grey")
 
     def ramp(lo, hi):
         """The middle bays from lo at the north end (v1) to hi at the south end (v0), 0.3 m thick, guard walls."""
@@ -190,9 +189,11 @@ def build(kit):
             kit.beam(deck, "concrete_light", P(u, v0 + 6, hi - 6 * k + 0.5), P(u, v1 - 6, lo + 6 * k + 0.5), 0.2, 1.0)
 
     for top in DECKS:
-        plate(0.3, 0.3, u0, LY - 0.3, top)
-        plate(u1, 0.3, LX - 0.3, LY - 0.3, top)
-        plate(u0, 0.3, u1, v0, top)
+        # the decks stop at the stair towers' walls: the towers are hollow, nothing runs across a stair shaft
+        (swu, swv), (nwu, nwv), (neu, nev) = t["sw"][2:4], (t["nw"][2], t["nw"][1]), t["ne"][:2]
+        plate([(swu, 0.3), (u0, 0.3), (u0, LY - 0.3), (nwu, LY - 0.3), (nwu, nwv), (0.3, nwv), (0.3, swv), (swu, swv)], top)
+        plate([(u1, 0.3), (LX - 0.3, 0.3), (LX - 0.3, nev), (neu, nev), (neu, LY - 0.3), (u1, LY - 0.3)], top)
+        plate([(u0, 0.3), (u1, 0.3), (u1, v0), (u0, v0)], top)
     for lo, hi in zip(levels, levels[1:]):
         ramp(lo, hi)
     for u in (RAMP[0], RAMP[1]):
@@ -417,12 +418,11 @@ def build(kit):
             ]
         )
         bands = [(g + top - 0.25, g + top, "frame_dark")]
-        tw = kit.mesh()
-        kit.shell(tw, None, ring, g - 0.3, g + top, BRICK, edges=edges, coping=None, zones=bands, roof="roof_membrane_dark")
+        # into m itself: a door's frame and the light over it are added to the mesh at the end (kit._make_door)
+        kit.shell(m, None, ring, g - 0.3, g + top, BRICK, edges=edges, coping=None, zones=bands, roof="roof_membrane_dark")
         kit.hip_roof(
-            tw, GREEN, P((ua + ub) / 2, (va + vb) / 2), (wu, wv), yaw, g + top, rise, overhang=0.6, fascia=0.3, soffit=GREEN
+            m, GREEN, P((ua + ub) / 2, (va + vb) / 2), (wu, wv), yaw, g + top, rise, overhang=0.6, fascia=0.3, soffit=GREEN
         )
-        m.add(tw)
         kit.prism(hit, "steel_grey", ring, g - 0.3, g + top + rise)
     kit.sign(
         m,
@@ -437,7 +437,11 @@ def build(kit):
 
     kit.node("lmk_garage_frame", m, "building", building_id=b["id"])
     kit.node("lmk_garage_decks", deck, "building", building_id=b["id"])
-    kit.prism(hit, "steel_grey", [P(0, 0), P(LX, 0), P(LX, LY), P(0, LY)], g - 0.3, g + SCREEN[1])
+    # the body's collision box, like the decks, stops at the towers' walls (they have boxes of their own)
+    (swu, swv), (nwu, nwv), (neu, nev) = t["sw"][2:4], (t["nw"][2], t["nw"][1]), t["ne"][:2]
+    body = [(swu, 0), (LX, 0), (LX, nev), (neu, nev), (neu, LY), (nwu, LY), (nwu, nwv), (0, nwv), (0, swv), (swu, swv)]
+    kit.prism(hit, "steel_grey", [P(*q) for q in body], g - 0.3, g + SCREEN[1])
+    kit.open_air([P(*q) for q in body])     # open decks: the towers' walls towards them stay
     kit.collider("lmk_garage_collision", hit, building_id=b["id"])
 
     kit.note(
@@ -461,6 +465,11 @@ def build(kit):
         "m on the long sides",
         "floor plan, exterior only (sheet count, pier spacing); wginc.com (spaces)",
         "stated",
+    )
+    kit.note(
+        "the three stair towers are hollow: the decks stop at their walls",
+        "chosen",
+        "guess",
     )
     kit.note(
         "banks: 0.75 m high and 3 m deep on the north, 0.8 m over 5 m on the east, 0.6 m over 3.5 m on the west "

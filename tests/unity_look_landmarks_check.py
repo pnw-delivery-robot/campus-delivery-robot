@@ -297,13 +297,14 @@ def main() -> int:
                 d = np.where(enc, 0.0, d)
             gap, miss = float(d.max()) if len(d) else 0.0, int((d > 0.5).sum())
         V = T.reshape(-1, 3)
-        out = max(float((fp.min(0) - V[:, :2].min(0)).max()), float((V[:, :2].max(0) - fp.max(0)).max()), 0.0)
+        own = np.vstack([fp] + [[(p["e"], p["n"]) for p in o["outline"]] for o in b.get("low_parts") or []])   # with its
+        out = max(float((own.min(0) - V[:, :2].min(0)).max()), float((V[:, :2].max(0) - own.max(0)).max()), 0.0)   # low parts
         top = float(V[:, 2].max()) - g0
         if miss or out > 5.0 or top < b["height_m"] - 0.3:
             worst.append((b["name"], f"{miss} of {len(probes)} outline points with no wall within 0.5 m (worst {gap:.2f} m), "
                                      f"{out:.1f} m outside the outline, top {top:.2f} m against {b['height_m']}"))
     check(not worst, "buildings: a replaced building's collision walls follow its whole outline (0.5 m, or enclose it), reach its height "
-          "(0.3 m), and add nothing more than 5 m outside it", buildings=len(replaced_ids), bad=worst[:5])
+          "(0.3 m), and add nothing more than 5 m outside it and its low_parts", buildings=len(replaced_ids), bad=worst[:5])
 
     route = [(w["e"], w["n"], w["u"]) for w in truth["route"]["waypoints"]]
     rx, ry = np.array([p[0] for p in route]), np.array([p[1] for p in route])
@@ -346,11 +347,12 @@ def main() -> int:
         b = by_id.get(dr["building_id"])
         c = np.array([dr["centre"]["e"], dr["centre"]["n"], dr["centre"]["u"]])
         nrm = np.array([dr["normal_e"], dr["normal_n"], 0.0])
-        if b is None or not near_ring(c, np.array([(p["e"], p["n"]) for p in b["footprint"]]), 5.0):
+        rings = [] if b is None else [np.array([(p["e"], p["n"]) for p in o]) for o in
+                                      [b["footprint"]] + [q["outline"] for q in b.get("low_parts") or []]]
+        if not any(near_ring(c, r, 5.0) for r in rings):
             badd.append((dr["id"], "", "not within 5 m of its building's outline"))
             continue
-        ring = np.array([(p["e"], p["n"]) for p in b["footprint"]])
-        if near_ring(c + 3.0 * nrm, ring, 0.0) and not near_ring(c - 3.0 * nrm, ring, 0.0):
+        if any(near_ring(c + 3.0 * nrm, r, 0.0) for r in rings) and not any(near_ring(c - 3.0 * nrm, r, 0.0) for r in rings):
             badd.append((dr["id"], "", "its normal points into the building"))
         along = np.array([-nrm[1], nrm[0], 0.0])
         w, top = dr["width_m"], dr["height_m"]

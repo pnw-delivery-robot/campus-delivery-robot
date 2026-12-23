@@ -298,7 +298,8 @@ def subdivide_long(s: Soup, max_edge: float = 100.0) -> Soup:
 
 def enclosed_regions(buildings: list) -> dict:
     """{building id: shapely geometry} of the ground each building encloses: its footprint less its courtyards and its
-    open ground floor (outdoors, under the building), where two outlines overlap the first building keeping it. The
+    open ground floor (outdoors, under the building), with its low parts outside the outline (`low_parts`, which the
+    landmark layer draws), where two outlines overlap the first building keeping it. The
     same rule as the ground layer's slab-on-grade under a building (tools/unity_look/ground.py, `SLABS`)."""
     import shapely
     from shapely.geometry import Polygon
@@ -310,6 +311,7 @@ def enclosed_regions(buildings: list) -> dict:
         g = poly(b["footprint"])
         for o in (b.get("courtyards") or []) + (b.get("open_ground_floor") or []):
             g = shapely.difference(g, poly(o["outline"]))
+        g = shapely.union_all([g] + [poly(o["outline"]) for o in b.get("low_parts") or []])
         g = shapely.difference(g, taken)
         taken = shapely.union(taken, g)
         if g.area > 1e-6:
@@ -842,6 +844,15 @@ def build_walls(out: TriList, walls, z0, z1, doors_by_edge=None):
 
 
 # ---- doors -----------------------------------------------------------------------------------------------
+
+def collect_low_parts(root: Path = ROOT) -> dict:
+    """{building name: [{name, outline}]}: the parts joined to a building outside its outline, lower than its one height
+    (worlds_src/pnw_hammond_building_details.yaml, `low_parts`). The truth layer draws and walls none of them (the
+    landmark layer does); it gives the ground under them to the building."""
+    det = yaml.safe_load((root / "worlds_src" / "pnw_hammond_building_details.yaml").read_text()) or {}
+    return {n: [{"name": str(p["name"]), "outline": [{"e": float(x), "n": float(y)} for x, y in p["pts"]]}
+                for p in d["low_parts"]] for n, d in (det.get("buildings") or {}).items() if d.get("low_parts")}
+
 
 def collect_doors(root: Path = ROOT) -> dict:
     """Every door position that is written down with coordinates and a source, outside the Street View notes.
@@ -1482,6 +1493,7 @@ def export(work: Path, out: Path, crowns: str = "full", door_snap: float = DOOR_
 
     # --- buildings: shells ----------------------------------------------------------------------------------
     door_src = collect_doors(ROOT)
+    low_parts = collect_low_parts(ROOT)
     noted = collect_entrances_noted(ROOT)
     known = {b["name"] for b in truth["buildings"]}
     doors_refused = [dict(r, reason="its building is not one of the world's buildings") for r in door_src["records"] if r["building"] not in known]
@@ -1605,6 +1617,7 @@ def export(work: Path, out: Path, crowns: str = "full", door_snap: float = DOOR_
         top_loops = regions[-1].loops()
         opens = [r for r in truth["roofed_areas"] if r["building"] == tb["name"]]
         buildings_out.append({
+            "low_parts": low_parts.get(tb["name"], []),
             "id": bid, "sdf_model": model, "name": tb["name"], "height_m": round(h, 3), "roof_u": round(h, 3),
             "roof_thickness_m": ROOF_T, "ground_u": round(g_u, 3), "floor_u": floor_u, "wall_thickness_m": WALL_T,
             "interior_empty": True, "offset_clean": not problems, "offset_notes": sorted(set(problems)),
