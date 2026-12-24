@@ -1,5 +1,16 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 (round 2 run in Unity on a separate copy) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: the entry below, on main at 6ea1980 with the private interiors, built and tested in Unity on Jih's Mac, in a copy.
+Results, SIMULATION ONLY: `build_all.py` every check; BuildAll, Report 0 errors 0 warnings; EditMode 124 passed, 1 skipped;
+PlayMode `CartCampusTests` 3/3 (329.8 m of route, 0 m on lawn), frame-time tests 3/3 alone, `CartDriveTests` 2/4 (the known
+`Lip_SlowCasterStall_ReproducesGazebo` and `BrakeTip_TipsBeyondHandLimit`). Batches: car park 5,862 of 5,900 (5,689 before),
+class change 5,201 of 5,400, main walk at night 1,598 of 1,600 (1,533 before): the entry below expected no more, wrongly.
+Seen in the pictures: Griffin's roof edges, Student Union's doors and the garage's covered levels are right.
+Still wrong: Peregrine's three stair halls are NOT closed: from inside on the ground floor strips of sky show at 2.9 to 3.8 m,
+where the shell's faces look outward only and Unity does not draw a face from behind; 34 of Nelson's 36 new upstairs doors
+stand in openings with no wall over the frame; the garage's cars have windows that the interiors make see-through.
+
 ## 2026-12-24 round 2 (what the Unity pictures showed: stair halls, Griffin's roof edges, grass at the doors, the garage's lower levels) · Claude, the campus session in the cloud · feat/campus-round-3
 Did, from the faults the entry below lists as still wrong:
 - `landmark_parts/_halls.py`: Peregrine's three stair halls are closed under their porch roofs (the soffit runs on over them,
