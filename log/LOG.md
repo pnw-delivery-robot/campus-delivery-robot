@@ -44,8 +44,20 @@ Not done: nothing run in Unity (no EditMode or PlayMode test with the new mass; 
 pictures only the front view is new, the others show no difference; the wheel and caster meshes are as before. Not
 changed, as history: D-013, plan v2 in the budget plan, `tools/base_sizing.py` and its report. The team's budget workbook
 was not looked at. Nothing ordered. Not in the mass: the pillow blocks, since none is chosen.
-Correction to the entry below: the `cad` tool does run on Jih's Mac, from a throwaway environment (cad 0.11.21).
+Correction to the entry on the step-by-step CAD process, below: the `cad` tool does run on Jih's Mac, from a throwaway environment (cad 0.11.21).
 Next: Adrian approves the mass; Ian and Hunter ask goBILDA how much sideways load the shaft takes and name the blocks.
+
+## 2026-12-24 (first version first: the team reviews in the CAD) · Claude, for Jih · docs/cad-first-version
+D-031: until further notice CAD work does not wait for approval first. We make a first version and the team reviews it by working in
+the CAD file.
+Changed to match: `CLAUDE.md` rules 2 and 5, the pull request template, `cad-iterate`, `onshape-release` and
+`cad-orchestrator` (gates 1 to 3 are now lists to meet, not waits; unchosen parts get a real, provisional product; step 9
+hands the team a STEP file and brings their changes back into the code; the kickoff message says all this).
+The catch: a STEP file opened in Onshape has shapes but no build history (Onshape's help), and nothing changed there reaches
+the code by itself. CI already makes `cart.step` on every run (the `cart-step` download).
+Not done: no design round has been run and no team member has worked in a file yet, so bringing changes back is untested.
+No part or parameter changed here; the 5204 motor is a separate pull request (#71).
+Next: Duet's first round, the sensor mounts, with a provisional 2020 rail.
 
 ## 2026-12-24 (a step-by-step CAD process for a swarm of agents) · Claude, for Jih · docs/cad-orchestrator
 Goal: Jih: "cad design process step by step for claude. RESEARCH, find how, people do it, and then have the orchestrator

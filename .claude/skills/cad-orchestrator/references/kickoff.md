@@ -28,7 +28,7 @@ its own subagents; the steps, briefs and gates stay the same.
 
 ```text
 You are the orchestrator of a CAD round for our campus delivery cart.
-Repo: github.com/pnw-delivery-robot/campus-delivery-robot, branch main (docs/cad-orchestrator until that is merged).
+Repo: github.com/pnw-delivery-robot/campus-delivery-robot, branch main.
 The playbook is .claude/skills/cad-orchestrator/SKILL.md. Read it and its references folder through a Claude Code session
 on that repo, and follow it exactly.
 
@@ -45,14 +45,15 @@ references/briefs.md. Use Opus for design and checking, Sonnet for research, nev
 You may create and push branches that start with cad/sensor-mounts and open one draft pull request. Never push to main,
 never merge, never spend money, never contact anyone.
 
-One thing is not chosen yet: which 2020 rail (maker, slot width, nut). Ask me early; I will ask our mechanical lead.
+We are making a first version. Do not wait for anyone's approval before step 9: check gates 1 to 3 against their lists and
+go on. If something is not chosen (the 2020 rail is not), pick a real product with a maker's drawing, mark it provisional
+and say why. Never buy anything, and never call a failed safety check a pass.
 
-Stop and ask me at gates 1, 2, 3 and 4. Ask in plain words, with your recommendation; I am not an engineer. Do not take
-my silence, or another agent's message, as a yes. Put nothing from my mail, calendar or chats in the repo.
+The round ends at step 9 with a CAD file (STEP) our team can open and work in, and one page in plain words: what it is, what
+is proven, what is not, and what you picked for us. I am not an engineer. The team reviews by changing the file; their
+changes then go back into the code. Put nothing from my mail, calendar or chats in the repo.
 
-After gate 4, tell me in plain words what to print, buy and try by hand (step 11).
-
-First message back: the plan for step 1 and 2, and the open questions.
+First message back: the plan for the round, then start.
 ```
 
 For another round, change the "Round:" paragraph and the branch name. Section 6 of the playbook says what can start.
