@@ -445,3 +445,21 @@ isn't hosted, as it's a GitHub job that starts, reads and stops, and goals still
 keys to protect, and they stay in the private repo's settings.
 Jih told the team their messages would be read, checked the first read, and said yes to running it daily. How it works:
 `tools/decision_logger/README.md`.
+
+## D-029 · 2026-12-16 · We write everything down, including our mistakes (Jih)
+We document everything we do on this project, and that includes the decisions we make and the mistakes along the
+way. We do it so everyone on the team stays informed.
+
+## D-030 · 2026-12-23 · We're using goBILDA 5204 motors to drive the cart (Jih, Ian)
+We chose the goBILDA 5204 Yellow Jacket 71.2:1, a motor with built-in gears and an encoder, which is a sensor that
+tracks how far the motor has turned. Thomas found that it holds up really well for the load we're planning around,
+about 55 lb in total. Its 80 mm shaft is also long enough to run through a pillow block, a bearing in a mount that
+attaches to the chassis. That way the chassis carries the weight, instead of 20 to 25 lb resting on the motor's 8
+mm thick shaft.
+What else we looked at: Ian found a 12 V, 84 RPM HD Premium Planetary Gearmotor at RobotShop for about $59.99. It's
+a solid motor with a bit more torque (turning force), but it can draw 20 A when it stalls, so two of them could
+pull 40 A. That would have meant paying more for heavier-duty wire and a higher capacity motor driver, the board
+that powers the motors. We also looked at the goBILDA 5203, which has the same gearing but a 24 mm shaft, and went
+with the 5204 because the 80 mm length is made for a pillow block setup.
+What this changes: We're ordering three motors, two to drive the cart and one spare, and each drive wheel gets its
+own pillow block. The 55 lb figure is still an estimate with some margin, since nothing has been weighed yet.
