@@ -17,6 +17,7 @@ and kept as history: skill text about Gazebo describes that version only. D-024 
 | `repo-conventions` | branching, commits, PRs, secrets |
 | `research-goal` | adding, closing or updating a research goal / GitHub issue |
 | `cad-iterate` | changing the cart's CAD (`cad/src/`) |
+| `cad-orchestrator` | designing a part, a mount or a subsystem step by step with a swarm of agents (Claude Duet or any session as orchestrator): steps, briefs, checks, the four places a person decides |
 | `cad-to-sim` | carrying params or CAD changes into the Unity cart (`cart.json`); its Gazebo model part is history |
 | `onshape-release` | exporting STEP for Adrian's Onshape work |
 | `sim-run` | running or debugging the Unity simulation and its checks; how to reach the finalized Gazebo one |

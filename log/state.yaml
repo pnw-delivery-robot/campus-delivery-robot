@@ -20,7 +20,7 @@ deliverables:
   dev_env: in_progress   # Linux verified; Mac: env, build, teleop start; Unity 6000.3.30f1 and the CLI run (10 Dec); Gazebo no longer needed (D-022)
   team_goals: in_progress   # GitHub issues + Discord webhook channel
   decision_logger: in_progress   # D-028; first real read done and checked by Jih, daily read on; publishing to log/DECISIONS.md not tried yet
-  agent_skills: working
+  agent_skills: working   # 24 Dec: cad-orchestrator written, no round run yet (LOG)
   robustness_dr: working   # simulation only
 known_issues:
   - grass_numbers_are_chosen_not_measured_rolling_resistance_0p2_plus_0p2_per_mps_lip_1p5_cm   # docs/reports/2026-12-09-grass/

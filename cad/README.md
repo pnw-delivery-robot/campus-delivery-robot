@@ -71,5 +71,6 @@ Fit and cable lengths of the deck parts are checked by `tools/placement_eval.py`
 - Run `checks.py` before a PR. A failing check blocks the merge.
 - The third-party reference model (`autonomous-delivery-robot-2` snapshot) is a style reference
   only. Never commit it or copy its geometry.
-- Skills: `cad-iterate` (how to change things), `onshape-release`, plus the vendored `cad`, `render`,
+- Skills: `cad-orchestrator` (designing something new, step by step, with several agents), `cad-iterate` (how to
+  change things), `onshape-release`, plus the vendored `cad`, `render`,
   `engineering-drawing`, `fea`, `print3d`. `cad-to-sim` carries changes into the Unity cart (`cart.json`).
