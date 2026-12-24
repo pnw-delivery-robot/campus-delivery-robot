@@ -6,8 +6,8 @@ This reads the team's Discord once a day, works out what was really decided, and
 [`log/DECISIONS.md`](../../log/DECISIONS.md) in plain words: we chose this because of that. If people are still going
 back and forth, it leaves the topic alone and keeps watching.
 
-**It is not switched on.** The code is here and its tests pass, but it has never read the real server, and its
-judgement has not been tried with the real AI yet.
+**It runs every morning**, from a private repo, since 24 December 2026. It has read the real server, and Jih agreed with
+what it called decided and what it left open. That is one read of two weeks of chat, so keep checking what it proposes.
 
 ## What happens each day
 
