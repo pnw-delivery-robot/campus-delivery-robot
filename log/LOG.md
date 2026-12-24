@@ -31,6 +31,24 @@ private interiors' 33 checks pass on the rebuilt layer.
 Not run in Unity yet. No new materials on any node, so no more batches than before; landmarks 14.0 of 15 MB, interiors 57.4 of 60 MB (59.5 before).
 Next: the Unity test on Jih's Mac, then the outer doors the plans have and the model lacks, and the ragged paving edges.
 
+## 2026-12-24 (a step-by-step CAD process for a swarm of agents) · Claude, for Jih · docs/cad-orchestrator
+Goal: Jih: "cad design process step by step for claude. RESEARCH, find how, people do it, and then have the orchestrator
+send agents", with Claude Duet as the orchestrator.
+Did: researched how engineers, robotics teams and AI agents do CAD, and wrote the project skill
+`.claude/skills/cad-orchestrator/`: eleven steps, four gates where a person decides, a brief for each kind of agent,
+checklists for a part, an assembly and the cart, the message that starts Duet, and the sources with what is unproven.
+`cad-iterate`, `cad/README.md` and `VENDORED.md` point to it.
+Evidence: links and file paths in the skill checked by script; the main numbers read at their sources
+(`references/sources.md`); CI's `cad` job passes on `main` on Linux, so a cloud session can run the CAD checks.
+Corrected after a second research pass on Opus (design methods; standards): an E-stop that lets the cart roll on a ramp is
+a fail, not a note; no thread locker near printed plastic; a step to make and try the real part; a rule for changes after a
+gate; numbers for bolts, holes, gaps, sensor heat and mount stiffness; NASA's cancelled NPR 7123.1C replaced by 1D.
+Not done: no round has been run, so the process itself is untested. The `cad` tool is not installed on Jih's Mac, so no
+CAD command was run here. The paid standards and textbooks were not read, only free samples and summaries (list in
+`references/sources.md`). No part, parameter or decision changed.
+Next: a first round on the sensor mounts. The sensors are chosen; Adrian must name the 2020 rail (maker, slot width, nut)
+before gate 3.
+
 ## 2026-12-24 (the halls' walls and windows, flicker and seams over the campus, last open pieces) · Claude, the campus session in the cloud · feat/campus-round-2
 Did, after Jih saw floors that flicker, walls and roofs that clip through, and buildings that look like shells, the dorms first:
 - `landmark_parts/_halls.py`, `griffin.py`, `peregrine.py`: all 1,150 m2 of window glass on both halls lay on opaque white
