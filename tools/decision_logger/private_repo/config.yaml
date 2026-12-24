@@ -1,0 +1,29 @@
+# Settings for the decision logger. This file lives in the private repo.
+
+discord_server_id: ""                     # only needed if the bot is in more than one server
+timezone: America/Chicago
+decision_log: log/DECISIONS.md            # in the public repo
+documents: ["README.md", "docs/*.md", "params/*.yaml"]   # checked for lines a decision makes out of date
+
+# The bot reads every channel it can see, except names containing these words (a category hides everything in it).
+# Passwords and keys live in the private resources channel, so it stays out of there.
+skip_channels_containing: [resource, secret, password, credential]
+
+# Discord username: name to use in public. Anyone not listed is called "a teammate".
+people:
+  # example_username: Ana
+
+# Discord usernames of anyone who doesn't want their messages read.
+leave_out_people: []
+
+# Whose word settles what, in plain words. The more accurate this is, the better the judgement.
+who_decides: |
+  Write it like you'd tell a new teammate. For example: Ana leads the team.
+  Chloe approves anything about the frame. The battery is up to Dev.
+
+# Optional: paste two or three short pieces you wrote yourself, so the entries sound like your team.
+writing_examples: ""
+
+quiet_hours: 12       # a decision has to sit this long with nobody adding to it
+first_run_days: 14    # how far back the very first run reads
+model: claude-opus-5-6
