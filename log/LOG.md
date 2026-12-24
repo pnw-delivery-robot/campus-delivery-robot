@@ -1,5 +1,20 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 (round 3 run in Unity on a separate copy) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: the entry below, with main at 2379f2c and the private interiors, built and tested in Unity on Jih's Mac, in a copy.
+Results, SIMULATION ONLY: `build_all.py` every check; BuildAll, Report 0 errors 0 warnings; EditMode 124 passed, 1 skipped;
+PlayMode `CartCampusTests` 3/3 (329.8 m of route, 0 m on lawn, curbs 6 of 6), frame-time tests 2/2,
+`CampusRenderBudgetTests` 1/1, `CartDriveTests` 2/4 (the known `Lip_SlowCasterStall_ReproducesGazebo` and
+`BrakeTip_TipsBeyondHandLimit`). The 5204 motor changes no cart test's result. Batches: car park 5,447 of 5,900 (5,862 in
+round 2), class change 5,068 of 5,400 (5,201), main walk at night 1,533 of 1,600 (1,598).
+Seen in the pictures: Peregrine's stair halls show no strips of sky, Nelson's west door has no gap, the garage's cars have dark
+windows, its middle ramps their stalls and arrows; no flicker in 226 pairs of pictures.
+Still wrong: Nelson's office fronts are NOT done, as the entry below says: 18 of 19 are open over the door up to the ceiling
+and 13 upstairs doors have a slit of 3 to 8 cm beside the frame. Sky or black holes by stairs in Schneider, Lawshe, Potter,
+Powers and Services; thin slivers over windows in Nelson, Peregrine's top floor, COB and SULB; the garage's cars have no
+bumpers or lights and their sides stand out like flaps.
+Next: these, and the walks that stop short on the lawn (Jih, 24 Dec).
+
 ## 2026-12-24 round 3 (what round 2's Unity pictures still showed) · Claude, the campus session in the cloud · feat/campus-round-3
 Did: `garage.py`: the parked cars' windows are as dark as their tyres (`glass_dark` turns see-through with the
 interiors), one material less on each car node, and stalls, arrows and two driving cars on the covered middle ramps.
