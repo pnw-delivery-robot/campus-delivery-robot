@@ -44,11 +44,13 @@ caster:              # two swivel casters, 150 mm (6 in), part not chosen. 125 m
 drivetrain:
   layout: diff_caster          # two driven wheels on one axle at x = 0, casters behind
   track_width: 0.480           # left wheel centre to right wheel centre
-  motor:                       # goBILDA 5203 Yellow Jacket 71.2:1, 5203-2402-0071, 12 V (gobilda.com)
-    mass: 0.45                 # typical, not weighed
-    stall_torque: 9.18         # 93.6 kg.cm
+  # goBILDA 5204 Yellow Jacket 71.2:1, 5204-8002-0071, 12 V (D-030; the 5203 of D-013 had a 24 mm shaft). Figures from
+  # goBILDA's product page, read 2026-12-24 (docs/reports/2026-12-24-motor-5204/); size and shaft: components.yaml.
+  motor:
+    mass: 0.501                # goBILDA's page: 501 g; ours not weighed. Was 0.45, a typical weight
+    stall_torque: 9.18         # goBILDA's page: 93.6 kg.cm
     continuous_torque: 2.29    # 25 % of stall: Pololu's rule of thumb, goBILDA publishes none
-    no_load_rpm: 84
+    no_load_rpm: 84            # goBILDA's page, at 12 V
     sim_torque_limit: 4.59     # default cap in sim: half of stall (the peak-power point)
   max_speed: 0.85              # 84 rpm on a 200 mm wheel is 0.88 m/s with no load
   service_speed: 0.80
@@ -65,8 +67,8 @@ body:                          # frame + deck + battery + electronics + bucket +
   uprights_x: [-0.460, -0.030] # the front pair stands behind the sensor shelf so the LiDAR sees past it
   bucket: {x_min: -0.450, x_max: -0.050, y: 0.300, z_min: 0.385, z_max: 0.635}  # cargo, strapped on the top rails
   mast: {x: -0.460, y: 0.0, z_max: 0.825}   # rear post: GPS antenna on top, E-stop button below it
-  com: [-0.162, 0.0, 0.295]    # from tools/placement_search.py: part masses and the deck layout
-  mass: 13.48                  # everything except the wheels and casters: tools/placement_search.py, mostly typical weights
+  com: [-0.161, 0.0, 0.293]    # from tools/placement_search.py: part masses and the deck layout
+  mass: 13.58                  # everything except the wheels and casters: tools/placement_search.py, mostly typical weights
 
 footprint:                     # the rectangle the safety monitor and the scoring treat as "the cart"
   x_min: -0.505                # rear edge of a trailing caster wheel
