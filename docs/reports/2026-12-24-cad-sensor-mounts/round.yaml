@@ -1,10 +1,16 @@
 round: sensor-mounts
-step: 4
+step: 9
 branches_may_be_pushed: true   # Jih, with gate 1: branches named cad/sensor-mounts*, nothing merged
-gates:            # only a person passes one: who, date, their words
+gates:            # 1 to 3 are lists to meet, no waiting (D-031); 4 is the team's, in the CAD file
   1: {passed_by: Jih, date: 2026-12-24, words: "Approve, and push to GitHub (option chosen on the decision card)", commit: 3f9ca52, actions: [], accepted_misses: []}
-packages: {}      # named after gate 2
-open_questions:
-  - {q: "Which 2020 rail. Assumed MISUMI HFS5-2020, 6 mm slot, HNTA5-5 nut until confirmed; keep the slot a parameter", owner: Jih, by_gate: 3}
-  - {q: "Do the params positions mean the laser and the lens, or the middle of the body", owner: Jih, by_gate: 3}
-  - {q: "Mass of the mounts (R17)", owner: Jih, by_gate: 3}
+provisional:
+  - {what: 2020 rail, pick: "MISUMI HFS5-2020, 6 mm slot", why: "chosen by Jih on 2026-12-24 for the design, not a purchase", if_changed: "SLOT and the nut"}
+  - {what: concept, pick: "flat water-jet plates for the tall sensors, prints for the low ones", why: "concepts.md", if_changed: "sensor_mounts.py"}
+  - {what: "stiffening tube and two extra rails", pick: "1-1/4 x 1/8 in square tube; rails at x -150 and under the 2D LiDAR", why: "one rail twists too easily; the plastic floor carries no load", if_changed: "hybrid_frame.py, the post's foot"}
+  - {what: floor, pick: "1/4 in HDPE", why: "suggested by the team, easy to cut", if_changed: "FLOOR_T; about 0.6 kg heavier in 3 mm aluminium"}
+  - {what: plate alloy, pick: 6061-T6, why: "the chat says 6160, read as 6061; Thomas to confirm", if_changed: "strength table in proof.md"}
+  - {what: "position in the params", pick: "the point the sensor sees from", why: "research.md", if_changed: "poses() in sensor_mounts.py"}
+open_actions:
+  - {what: "R6 just missed: carry the post down to the lower frame", by: next version}
+  - {what: "front bracket at the post's foot not proven", by: "tests.md, test 4"}
+  - {what: "fresh reviewer (step 9) has not read this", by: team review}
