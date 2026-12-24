@@ -38,7 +38,7 @@ def main(folder, only=None, one=None):
             held = [f for i in (0, 1) for y in (180, -180) for f in pick(step, f"cross_{i}", 1, y)]
         names = {f"{k}_{t}" for k in ("plate", "thin", "block_i", "block_o", "post_0", "post_1", "post_2", "post_3", "shaft", "rail", "foot") for t in "lr"} \
             | {"tie_0", "tie_1", "cross_back", "cross_front", "cross_mid"} if name == "fea_drive" else \
-            {"mast", "cross_0", "cross_1"} | {f"bracket_{i}_{t}" for i in (0, 1) for t in "lr"}
+            {"mast", "cross_0", "cross_1", "plate_0", "plate_1"}
         for case, (sides, v) in cases.items():
             if one and case != one:
                 continue

@@ -55,7 +55,7 @@ Anyone can change these in the CAD file (D-031). Biggest consequence first.
 5. **Bearing block, caster:** goBILDA 1603-0032-4008 and Zoro 406P71, picks so that the holes are real. Ian and Hunter can change them.
 6. **A sensor's position in the params means the point it sees from** (laser, lens), not the middle of its body.
 7. **Drive wheel and hub:** goBILDA's 192 mm Wasteland wheel and 1313-1632-4008 hub, from their drawings. The wheel is hollow, so the outer bearing sits inside it. It is
-   72 mm wide, so the wheels moved in; the cart is 554 mm wide, limit 560. Top speed falls to 0.82 m/s.
+   72 mm wide, so the wheels moved in; the cart is 554 mm wide, limit 560. Top speed falls to 0.82 m/s (limited to 0.60 since the whole-cart check).
 8. Ready parts and their makers: [`make/README.md`](make/README.md).
 
 ## What is not good enough yet
@@ -76,7 +76,7 @@ Anyone can change these in the CAD file (D-031). Biggest consequence first.
 
 ## Is it lighter?
 
-**No. The whole empty cart is now about 19.0 kg (42 lb); the files said 17.0 kg (37 lb).** Most of that was always missing: the old list had no motor plates,
+**No. The whole empty cart is now about 20.2 kg (44 lb), 19.0 before the mast, straps and bumper of the last round; the files said 17.0 kg (37 lb).** Most of that was always missing: the old list had no motor plates,
 no rails between them, no real post. The limit is 22 kg. All estimates; nothing has been weighed.
 
 | | First design, kg | Now, kg |
@@ -97,5 +97,5 @@ So plates and plastic do not make it much lighter. What would:
 
 ## Next
 
-Tests 1, 2 and 9 need only scrap, one piece of rail and the motor. Next in the drawing: the lid with
-air and cable holes, and the rear mast's brackets.
+Tests 1, 2 and 9 need only scrap, one piece of rail and the motor. The whole cart was then checked:
+[whole-cart check](../2026-12-24-whole-cart-check/README.md).

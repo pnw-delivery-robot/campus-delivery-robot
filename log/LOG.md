@@ -1,5 +1,16 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 (fifth CAD round: the whole cart checked, then changed) · Claude, for Jih · cad/sensor-mounts
+Goal: Jih asks whether it will really move, with several tools, and with small faults put into the simulator on purpose.
+Did: `docs/reports/2026-12-24-whole-cart-check/`: seven separate reviews, then about 14,000 runs of an imperfect cart in MuJoCo, a top-view model and Drake, before and after the changes. In the CAD: battery stops and
+straps that reach, a vented lid that comes off, shaft collars, a 20 x 40 rear mast on plates, room for 30 mm brackets, a 15 mm foam bumper, the missing hardware. A wiring draft and a brake proposal, for Electrical.
+Params, provisional (D-031): max 0.60, service 0.55 m/s, max_decel 2.2; footprint x -0.535 to 0.145; body 17.10 kg, com x -0.165; cart 20.16 kg of the 22 allowed. `placement_search.py` now fails when the params' mass or com disagree.
+Evidence, simulation and hand sums only: failed trips 84 % before, 20 % after, 5.5 % with level casters, GPS filter and operating rules; `checks.py` ok, 402 parts, none inside another; `gen_model.py`, `placement_eval.py`, `power_budget.py` ok.
+Problem found: with the E-stop pressed on a 1:12 ramp the cart rolls away; the braking relays only slow it to a creep (BLOCKERS). A second reviewer found 8 mistakes in this round's work, fixed before the commit but one:
+Unity's lip test still asks for 0.85 m/s, which the cart no longer does. Unity was not run.
+Didn't finish: the brake; relays and resistors are not in the CAD; caster weight, corner bracket and slot depth unknown until a part is measured. Nothing made or bought.
+Next: the brake in the CAD, then tests 0, 1, 2 and 2b.
+
 ## 2026-12-24 (fourth CAD round: E-stop, headlights, and a bucket that stands on something) · Claude, for Jih · cad/sensor-mounts
 Goal: the holders still missing, as part of the iterations Jih asked for.
 Found: the bucket (300 mm wide) hung in a 360 mm opening with nothing under it, since the first design; no check looked at that.

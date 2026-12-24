@@ -11,6 +11,9 @@
 - drive axle: the tyre clears the frame, the outer pillow block clears the hub, enough shaft is inside the hub, the two
   motors keep room between them
 - fit: no part of the body is inside another one, except a screw in its thread and a shaft in its motor
+- bracket: it also fits when the corner brackets turn out to have 20 mm legs (the model draws 30, the largest they can be)
+- screw depth: how far each M5 screw stands in a rail's slot, for the screws that are drawn
+- taking apart: the electronics lid, and then the tray, come out with the bucket and its rails in place
 - ground clearance: lowest point that is not a tyre or a caster
 - bucket volume; sideways tip angle from the params masses
 (Fit and cable lengths of the deck parts: tools/placement_eval.py. Forward tip under braking:
@@ -22,6 +25,9 @@ from pathlib import Path
 
 from cad.build123d import leaves, overlap_volume
 
+import build123d as bd
+
+import hybrid_frame as hf
 from cart import place_links
 from frame import build_parts
 from lib import params
@@ -29,9 +35,15 @@ from lib import params
 OUT = Path(__file__).resolve().parents[1] / "checks.json"
 TOL_MM3 = 1.0
 TYRE_GAP_MM = 5.0        # least air between the tyre and the frame rail beside it: chosen
-HUB_GAP_MM = 3.0         # least air between the hub, which turns, and the outer block: chosen; screw heads stand 2.2 mm out
+HUB_GAP_MM = 3.0         # least air between the hub, which turns, and the outer block: chosen; the screw heads stand 4 mm out, but beside the hub's narrow part
 HUB_GRIP_MM = 16.0       # least shaft inside the 20 mm hub, so both pinch bolts are on it: chosen
 MOTOR_GAP_MM = 20.0      # least room between the backs of the two motors, for their plugs: chosen
+SLOT_MM = (3.5, 6.0)     # least and most screw past a rail's face: chosen; a generic 6 mm slot is 6.0 deep, the maker's was not found (test 2)
+IN_AN_END = ("screw_tie", "screw_post_axial", "screw_end_top", "screw_gps")      # these go into a tapped end, not a slot
+RAILS = ("lower_", "top_", "upright", "lidar_rail", "bucket_rail", "caster_rail", "post", "mast", "l2_head_rail", "battery_stop")
+LID_WAY = ((0, 0, 58), (30, 0, 58), (30, 420, 58))          # up, forward, out to the left
+TRAY_WAY = ((0, 0, 32), (0, 420, 32))                       # up over the frame's brackets, out to the left
+ON_TRAY = ("tray_hdpe", "jetson", "roboclaw", "dcdc", "dcdc_5v", "fuse_disconnect", "estop_contactor")
 NOT_SOLID = ("axle_left", "axle_right")     # the axle passes through its wheel on purpose
 
 
@@ -64,6 +76,24 @@ def interference(links, static):
                 if v > worst:
                     worst, where = v, f"{label}/{part.label} into {bp.label}"
     return worst, where
+
+
+def way_out(named, moving, gone, way, step=6.0):
+    """What the moving parts run into on their way out: straight from point to point, looked at every few mm."""
+    rest = [(k, s, s.bounding_box()) for k, s in named.items() if k not in moving and not k.startswith(gone)]
+    at, hits = (0.0, 0.0, 0.0), {}
+    for goal in way:
+        n = max(1, math.ceil(math.dist(at, goal) / step))
+        for i in range(1, n + 1):
+            v = tuple(a + (b - a) * i / n for a, b in zip(at, goal))
+            for m in moving:
+                s = bd.Pos(*v) * named[m]
+                box = s.bounding_box()
+                for k, other, b in rest:
+                    if boxes_touch(box, b, pad=0.0) and k not in hits and overlap_volume(s, other) > TOL_MM3:
+                        hits[k] = [round(a) for a in v]
+        at = goal
+    return hits
 
 
 def main():
@@ -126,8 +156,35 @@ def main():
     if bad:
         failed.append("fit")
 
+    # the same with the smaller corner bracket the drawing may also mean
+    drawn, hf.BRACKET_LEG = hf.BRACKET_LEG, 20.0
+    small = [(k, o) for k, s in hf.brackets().items() for o in keys
+             if o != k and k not in allowed.get(o, ()) and boxes_touch(s.bounding_box(), y[o], pad=0.0) and overlap_volume(s, named[o]) > TOL_MM3]
+    hf.BRACKET_LEG = drawn
+    results["bracket_legs_mm"] = {"drawn": drawn, "clashes_with_20": small, "pass": not small}
+    if small:
+        failed.append("bracket_legs")
+
+    # how deep each drawn M5 screw stands in a slot
+    depth = {}
+    for k, into in allowed.items():
+        if k.startswith("screw_") and not k.startswith(IN_AN_END):
+            for r in into:
+                if r.startswith(RAILS) and r in named and (v := overlap_volume(named[k], named[r])) > 1:
+                    depth[k] = round(v / (math.pi * 2.5 ** 2), 2)
+    wrong = {k: v for k, v in depth.items() if not SLOT_MM[0] <= v <= SLOT_MM[1] + 0.01}
+    results["screw_depth_mm"] = {"screws": len(depth), "least": min(depth.values()), "most": max(depth.values()), "limits": SLOT_MM, "wrong": wrong, "pass": not wrong}
+    if wrong:
+        failed.append("screw_depth")
+
+    # can it be opened, bucket and rails in place?
+    lid = way_out(named, ("electronics_cover", "electronics_cover_fan"), ("none",), LID_WAY)
+    tray = way_out(named, ON_TRAY, ("electronics_cover", "screw_"), TRAY_WAY)
+    results["taking_apart"] = {"lid_way_mm": LID_WAY, "lid_hits": lid, "tray_way_mm": TRAY_WAY, "tray_hits": tray, "pass": not lid and not tray}
+    if lid or tray:
+        failed.append("taking_apart")
+
     # does the bucket stand on something? (until 2026-12-24 it hung in an open frame)
-    import build123d as bd
     pressed = bd.Pos(0, 0, -1) * named["bucket"]
     carried = sorted(n for n in keys if n != "bucket" and not n.startswith("screw_") and overlap_volume(pressed, named[n]) > 100)
     results["bucket_stands_on"] = carried

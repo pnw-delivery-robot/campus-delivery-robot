@@ -61,7 +61,7 @@ def main():
                 "amps_at_12p8v": round(total / v_nom, 1), "hours": round(wh * USABLE / total, 1),
                 "route_runs": int(wh * USABLE / total * 3600 / ROUTE_SECONDS)}
 
-    stall_a = 2 * comp["power"]["roboclaw"].get("stall_a_per_motor", 9.2)
+    stall_a = 2 * comp["power"]["motors"]["stall_a"]      # at 12 V; a full battery (14.4 V) gives 20 % more
     rows = [
         scenario("standing still, everything on", 0.0, False),
         scenario(f"driving on the flat at {d['max_speed']} m/s, day", drive_w(0.0, d["max_speed"]), False),
@@ -74,7 +74,7 @@ def main():
         "battery": bat["part"], "nominal_v": v_nom, "capacity_ah": ah, "energy_wh": wh,
         "loaded_mass_kg": round(mass, 1),
         "worst_case_amps": round(worst_a, 1),
-        "worst_case_is": "both motors stalled (9.2 A each) with every computer and light at its peak",
+        "worst_case_is": f"both motors stalled ({stall_a / 2} A each at 12 V) with every computer and light at its peak",
         "bms_continuous_a": bat["continuous_a"], "bms_ok": worst_a <= bat["continuous_a"],
         "margin_a": round(bat["continuous_a"] - worst_a, 1),
         "fuses_a": {"main": 30, "motor feed (through the E-stop contactor)": 25, "electronics": 10},

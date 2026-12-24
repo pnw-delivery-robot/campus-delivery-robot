@@ -18,7 +18,8 @@ from lib import params, style
 
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 PLATE_COL = "#6FA8DC"
-RAIL_SCREWS = (-88.0, -72.0, 0.0, 22.0, 44.0)      # along the lower rail
+RAIL_SCREWS = (-98.0, -83.5, 0.0, 22.0, 44.0)      # along the lower rail
+RAIL_SCREW = 14.0                                  # M5: through a wedge washer and the plate, 5.85 mm into the rail
 TIE_X, TIE_Z = (-42.0, 42.0), 130.0
 MOTOR_SCREWS = [(8.0, 8.0), (8.0, -8.0), (-8.0, -8.0), (-8.0, 8.0)]     # M4, 10 mm deep: goBILDA's drawing and CAD file
 MOTOR_HOLE = 36.6                                  # the gearbox is 36.0 across for its first 17 mm
@@ -30,7 +31,8 @@ def numbers():
     motors, block, axle = c["power"]["motors"], c["power"]["pillow_blocks"], c["drive_axle"]
     n = {"r": params.mm(p["wheel"]["radius"]), "t": block["size"][1], "size": block["size"], "bore": block["bore"],
          "half": block["hole_pattern"] / 2, "motor": motors["size"], "shaft": motors["shaft"], "plate_t": axle["plate"],
-         "thin": axle["motor_plate"], "gap": axle["motor_spacer"], "spacer": axle["block_spacer"], "screw": axle["screw"], "rail_z": params.mm(p["body"]["frame"]["z_min"]) + 10,
+         "thin": axle["motor_plate"], "gap": axle["motor_spacer"], "spacer": axle["block_spacer"], "screw": axle["screw"], "collar": [axle["collar"][k] for k in ("diameter", "length", "boss_diameter", "boss")],
+         "rail_z": params.mm(p["body"]["frame"]["z_min"]) + 10,
          "pin": (params.mm(p["caster"]["pin_x"]), params.mm(p["caster"]["pin_y"]))}
     n["plate_out"] = params.mm(p["body"]["frame"]["y"]) / 2 - hf.RAIL          # the plate's outside = the rail's inside
     n["plate_in"] = n["plate_out"] - n["plate_t"]
@@ -44,7 +46,7 @@ def drive_plate():
     """One side's plate. Its top slips past the cross rail behind the axle; both sides are cut from the same file."""
     n = numbers()
     a, b, r = n["plate_in"], n["plate_out"], n["r"]
-    outline = [(-55, r - 24), (55, r - 24), (55, 203), (-16, 203), (-16, 182), (-62, 182), (-62, 203), (-98, 203), (-98, 178), (-55, 140)]
+    outline = [(-55, r - 24), (55, r - 24), (55, 203), (-16, 203), (-16, 182), (-73, 182), (-73, 203), (-108, 203), (-108, 176), (-55, 136)]     # the notch clears a bracket with 30 mm legs
     s = bd.Pos(0, b, 0) * bd.extrude(bd.Plane.XZ * bd.Polygon(*outline, align=None), n["plate_t"], dir=(0, -1, 0))
     s = bd.fillet([e for e in s.edges().filter_by(bd.Axis.Y)], 4)
     cuts = [((x, n["rail_z"]), 5.3) for x in RAIL_SCREWS] + [((x, TIE_Z), 5.3) for x in TIE_X] + [((0, r), MOTOR_HOLE)]
@@ -79,7 +81,7 @@ def block(y0):
     s = bd.fillet(s.edges().filter_by(bd.Axis.Y), 4) - hf.rod((0, y0 - 1, n["r"]), Y, t + 2, n["bore"])
     for x in (1, -1):
         for z in (1, -1):
-            s -= hf.rod((x * n["half"], y0 - 1, n["r"] + z * n["half"]), Y, t + 2, 4.3)
+            s -= hf.rod((x * n["half"], y0 - 1, n["r"] + z * n["half"]), Y, t + 2, 4.05)      # goBILDA: 4.0
     return s
 
 
@@ -99,12 +101,16 @@ def one_side():
     body = hf.rod((0, n["face"], r), (0, -1, 0), 17, 36.0) + hf.rod((0, n["face"] - 17, r), (0, -1, 0), length - 17, d)
     out["gearmotor"] = (body, style.MOTOR, ())
     out["axle"] = (hf.rod((0, n["face"], r), Y, n["shaft"]["length"], n["shaft"]["diameter"]), style.METAL, ("gearmotor",))
+    d_out, wide, boss_d, boss = n["collar"]                                    # one against each bearing: they keep the wheel in along its axle
+    for name, y0, way in (("collar_inner", n["inner"] + n["t"], 1), ("collar_outer", n["outer"], -1)):
+        s = hf.rod((0, y0 + way * boss, r), (0, way, 0), wide - boss, d_out) + hf.rod((0, y0, r), (0, way, 0), boss, boss_d)
+        out[name] = (s - hf.rod((0, n["face"], r), Y, 90, n["shaft"]["diameter"]), style.DARK, ())
     for i, (sx, sz) in enumerate(((1, 1), (1, -1), (-1, -1), (-1, 1))):
         x, z = sx * h, r + sz * h
         out[f"spacer_block_{i}"] = (tube((x, n["inner"] + n["t"], z), n["spacer"], 6, 4.1), style.METAL, ())
         out[f"spacer_motor_{i}"] = (tube((x, n["face"] + n["thin"], z), n["gap"], 6, 4.1), style.METAL, ())
         head, nut_at = n["outer"] + n["t"], n["plate_in"]
-        s = hf.rod((x, head, z), (0, -1, 0), n["screw"], 4) + hf.rod((x, head, z), Y, 2.2, 7.6)
+        s = hf.rod((x, head, z), (0, -1, 0), n["screw"], 4) + hf.rod((x, head, z), Y, 4, 7)      # a socket head: M4 x 70 is hard to find with a button head
         out[f"screw_drive_{i}"] = (s, style.DARK, (f"nut_drive_{i}",))
         nut = bd.Plane(origin=(x, nut_at, z), x_dir=X, z_dir=(0, -1, 0)) * bd.RegularPolygon(3.5, 6, major_radius=False, rotation=30 + 45)
         nut = bd.extrude(nut, 5, dir=(0, -1, 0)) - hf.rod((x, nut_at + 1, z), (0, -1, 0), 8, 3.9)
@@ -113,10 +119,14 @@ def one_side():
         s = hf.rod((x, n["face"] + n["thin"], r + z), (0, -1, 0), 10, 4) + hf.rod((x, n["face"] + n["thin"], r + z), Y, 2.2, 7.6)
         out[f"screw_motor_{i}"] = (s, style.DARK, ("gearmotor",))
     for i, x in enumerate(RAIL_SCREWS):
-        s = hf.rod((x, n["plate_in"], n["rail_z"]), Y, 12, 5) + hf.rod((x, n["plate_in"], n["rail_z"]), (0, -1, 0), 2.75, 9.5)
+        seat = n["plate_in"] - hf.WEDGE_T
+        out[f"washer_plate_{i}"] = (tube((x, seat, n["rail_z"]), hf.WEDGE_T, 9, 5.4), style.METAL, ())
+        s = hf.rod((x, seat, n["rail_z"]), Y, RAIL_SCREW, 5) + hf.rod((x, seat, n["rail_z"]), (0, -1, 0), 2.75, 9.5)
         out[f"screw_plate_{i}"] = (s, style.DARK, ("lower_rail",))
     for i, x in enumerate(TIE_X):
-        s = hf.rod((x, n["plate_out"], TIE_Z), (0, -1, 0), 20, 5) + hf.rod((x, n["plate_out"], TIE_Z), Y, 2.75, 9.5)
+        seat = n["plate_out"] + hf.WEDGE_T
+        out[f"washer_tie_{i}"] = (tube((x, n["plate_out"], TIE_Z), hf.WEDGE_T, 9, 5.4), style.METAL, ())
+        s = hf.rod((x, seat, TIE_Z), (0, -1, 0), 20, 5) + hf.rod((x, seat, TIE_Z), Y, 2.75, 9.5)
         out[f"screw_tie_{i}"] = (s, style.DARK, (f"tie_rail_{i}",))
     # caster: its plate stays still, the fork below it swivels (caster.py)
     px, py = n["pin"][0], hf.caster_rail_y() + hf.CASTER_BOLTS[1] / 2           # within 1 mm of params caster.pin_y

@@ -20,6 +20,9 @@ First time on a computer: `uv tool install cad`, then `cad telemetry off` and `c
 | use another drive wheel | `params/cart.yaml` | `wheel:` and `track_width` | then `drive_axle` `wheel_web` and `hub` in `params/components.yaml`, from the maker's drawing |
 | move the battery, Jetson, Pi, RoboClaw... | `params/components.yaml` | `layout:` | millimetres, middle of the part |
 | swap an electronics part | `params/components.yaml` | its `size` and `mass` | |
+| corner brackets of another size | `cad/src/hybrid_frame.py` | `BRACKET_LEG` | measure a real one first; 20 to 30 mm fit today |
+| a lower or higher electronics lid | `cad/src/frame.py` | `COVER` | last number; the check says whether it still comes off |
+| a thicker bumper | `params/cart.yaml` | `bumper:` | also `footprint` `x_max`; 15 mm fills the allowed length |
 | another caster | `cad/src/hybrid_frame.py` | `CASTER_BOLTS` | and `CASTER_PLATE` in `drive_mount.py` |
 | a longer or shorter LiDAR post | `cad/src/sensor_mounts.py` | `POST_TOP` | |
 | another plate thickness | `cad/src/sensor_mounts.py` | `T` | then check the screw lengths |

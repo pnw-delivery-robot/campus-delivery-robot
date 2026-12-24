@@ -53,6 +53,13 @@ def cut_estop_plate():
 
 
 @model
+def cut_gps_plate():
+    p = frame.gps_plate()
+    b = p.bounding_box()
+    return outline(p, (b.center().X, 0, b.min.Z + 0.1), m.X, m.Z, "cut_gps_plate")
+
+
+@model
 def cut_foot_tee():
     return outline(m.foot_tee(), (-40 - m.T / 2, 0, 0), m.Y, m.X, "cut_foot_tee")
 
@@ -95,6 +102,7 @@ if __name__ == "__main__":
     cut_l2_cheek()
     cut_l2_plate()
     cut_camera_plate()
+    cut_gps_plate()
     cut_foot_tee()
     cut_floor()
     cut_tray()

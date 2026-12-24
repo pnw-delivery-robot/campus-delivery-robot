@@ -8,7 +8,7 @@ cad run fea_drive.py, export both to <folder>/<name>.step, then: python run_fea_
 fea_drive: both plates, both ties, the lower frame from the battery rail forward. The plates touch the side rails only at
 their five screws (10 mm pads). Each long screw and its spacers are one 6 mm post, as stiff as a 4 mm steel screw in an aluminium
 tube. The shaft touches each bearing on a narrow ring, so it can tilt, and has an arm down to the ground, where the tyre
-touches. The motor is left out: it is meant to hold nothing. fea_rear_mast: the mast, its four brackets and the two rear cross rails.
+touches. The motor is left out: it is meant to hold nothing. fea_rear_mast: the mast, its two foot plates and the two rear cross rails.
 """
 import sys
 from pathlib import Path
@@ -17,7 +17,7 @@ import build123d as bd
 from cad import model
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fea_models import RAIL_BORE, group, m, rail  # noqa: E402
+from fea_models import BORE_X, BORE_Y, RAIL_BORE, group, m, rail  # noqa: E402
 
 import drive_mount as d  # noqa: E402
 import hybrid_frame as hf  # noqa: E402
@@ -76,14 +76,23 @@ def fea_drive():
 
 @model
 def fea_rear_mast():
+    """20 x 40 mast on two foot plates. Plate, mast and rail touch only at the screws, on 10 mm pads."""
     n = hf.numbers()
-    x = n["mast_x"]
-    parts = {"mast": rail(x - 10, x + 10, -10, 10, n["z0"], n["mast_z"], 2).moved(bd.Location((-0.5, 0, 0)))}
+    x0, x = n["x0"], n["mast_x"] - 2 * GAP                    # each face moved apart by GAP
+    a, b = BORE_X / 2, BORE_Y / 2
+    mast = hf.ext(x - 10, x + 10, -hf.MAST_Y, hf.MAST_Y, n["z0"], n["mast_z"]) - hf.ext(x - a, x + a, -b, b, n["z0"] - 1, n["mast_z"] + 1)
+    parts = {}
     for i, z in enumerate((n["z0"], n["z1"] - 20)):
-        parts[f"cross_{i}"] = rail(n["x0"], n["x0"] + 20, -180, 180, z, z + 20, 1)
-        for sy, t in ((1, "l"), (-1, "r")):
-            parts[f"bracket_{i}_{t}"] = hf.wedge((n["x0"], sy * 10, z + 10), (-1, 0, 0), (0, sy, 0), (0, 0, 1))
-    return group("fea_rear_mast", **parts)
+        parts[f"cross_{i}"] = rail(x0, x0 + 20, -180, 180, z, z + 20, 1)
+        dz = z - 365
+        tee = m.foot_tee().moved(bd.Location((x0 + 40 - GAP, 0, dz)))
+        for y in m.TEE_Y:
+            tee += hf.rod((x0 - GAP - m.T, y, 375 + dz), m.X, GAP + m.T, 10)
+        for zz in m.TEE_Z:
+            for y in m.ROWS:
+                tee += hf.rod((x0 - GAP, y, zz + dz), (-1, 0, 0), GAP + m.T, 10)
+        parts[f"plate_{i}"] = tee
+    return group("fea_rear_mast", mast=mast, **parts)
 
 
 if __name__ == "__main__":

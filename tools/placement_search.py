@@ -37,12 +37,15 @@ MOTOR_KG = yaml.safe_load((ROOT / "params/cart.yaml").read_text())["drivetrain"]
 
 # Fixed masses that are not deck parts: (kg, x, z) in base_link. 'typical' unless a part has a maker figure.
 FIXED = {
-    # frame, floor and mounts: weights of the CAD of 2026-12-24 (provisional, cad/src/hybrid_frame.py weigh())
-    "frame rail 6.25 m, mast included": (3.12, -0.19, 0.30), "brackets and fasteners": (1.0, -0.17, 0.285),
-    "HDPE floor": (1.31, -0.18, 0.208), "HDPE electronics tray": (0.24, -0.33, 0.213),
-    "drive plates, two tie rails, spacers": (0.98, 0.0, 0.13), "2 gearmotors": (2 * MOTOR_KG, 0.0, 0.10), "bucket": (1.0, -0.25, 0.51),
-    "antenna and its plate": (0.25, -0.48, 0.83), "E-stop box 0.19, its plate": (0.26, -0.49, 0.705), "two rails and four brackets under the bucket": (0.42, -0.25, 0.375), "LiDAR, camera, curb sensors, IMU, lights, printed mounts": (0.61, 0.07, 0.31),
-    "wiring": (0.8, -0.20, 0.23), "electronics box": (0.3, -0.33, 0.25),
+    # frame, floor and mounts: volumes and middles from the CAD of 2026-12-24, second round (provisional; handbook densities)
+    "20 x 20 rail 6.33 m": (3.17, -0.205, 0.271), "rear mast, 20 x 40": (0.56, -0.483, 0.505), "its two plates": (0.09, -0.472, 0.315),
+    "40 corner brackets": (0.60, -0.161, 0.270), "screws, nuts, washers (slot nuts typical, 0.3)": (0.87, -0.12, 0.305),
+    "HDPE floor": (1.30, -0.189, 0.208), "HDPE electronics tray": (0.24, -0.329, 0.213),
+    "drive plates, tie rails, blocks, spacers, collars": (1.01, -0.005, 0.131), "2 gearmotors": (2 * MOTOR_KG, 0.0, 0.10), "bucket": (1.0, -0.25, 0.51),
+    "battery stops and straps": (0.13, -0.08, 0.235), "foam bumper": (0.02, 0.138, 0.195),
+    "antenna 0.17, its steel plate 0.19": (0.36, -0.483, 0.83), "E-stop box 0.19, its plate": (0.25, -0.493, 0.705),
+    "LiDAR, camera, curb sensors, IMU, lights, printed mounts": (0.61, 0.07, 0.31),
+    "wiring": (0.8, -0.20, 0.23), "electronics lid and fan, a draft": (0.41, -0.328, 0.269),
     # forward 3D LiDAR (issue #23): 0.23 kg unit, 0.67 kg of post and plates, 0.41 kg of square tube under them, and a
     # 0.03 kg USB-Ethernet adapter beside the Pi
     "3D LiDAR, its post and plates": (0.90, -0.03, 0.65), "tube at the post's foot": (0.41, -0.004, 0.37), "USB-Ethernet adapter": (0.03, 0.05, 0.23),
@@ -159,7 +162,13 @@ def main():
         print(f"  battery x {r['battery_x_mm']:>5} mm{' turned' if r['battery_turned'] else '       '} | Pi {r['pi']:32} | {r['box']} | "
               f"driven-wheel share {r['drive_wheel_share']:.2f} | tip {r['tip_loaded_down_ramp_mps2']} m/s2 | cables {r['cable_total_m']} m")
     best = deck[0]
-    print(f"\nbody for params/cart.yaml: mass {best['body_mass_kg']} kg, com {best['body_com_m']}; cart {best['cart_mass_kg']} kg")
+    print(f"\nbody with the best layout above: mass {best['body_mass_kg']} kg, com {best['body_com_m']}; cart {best['cart_mass_kg']} kg")
+    # what params/cart.yaml must say is the layout params/components.yaml really has, not the best of the list
+    m, com = body_mass(comp, comp["layout"])
+    b = cart["body"]
+    agree = abs(m - b["mass"]) < 0.02 and max(abs(x - y) for x, y in zip(com, b["com"])) < 0.002
+    print(f"body with the layout in params/components.yaml: mass {m:.2f} kg, com {[round(v, 3) for v in com]}; "
+          f"params/cart.yaml says {b['mass']} kg, {b['com']}: {'agrees' if agree else 'DOES NOT AGREE'}")
     if a.out:
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
@@ -169,6 +178,8 @@ def main():
     if a.apply:
         apply(best)
         print("applied to params/components.yaml and params/cart.yaml")
+    elif not agree:
+        raise SystemExit("write the body mass and com of the layout in use into params/cart.yaml")
 
 
 if __name__ == "__main__":

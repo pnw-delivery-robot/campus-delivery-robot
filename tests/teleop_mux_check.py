@@ -76,7 +76,7 @@ def main():
         check("autonomy alone", run(1.0, auto=(0.3, 0.0)), (0.3, 0.0))
         check("keyboard over autonomy", run(1.0, auto=(0.3, 0.0), key=(0.55, 0.0)), (0.55, 0.0))
         check("gamepad, enable held, stick forward: over both", run(1.5, auto=(0.3, 0.0), key=(0.55, 0.0), joy=dict(enable=True, stick_y=1.0)), (0.4, 0.0))
-        check("gamepad, full-speed button, stick forward", run(1.5, auto=(0.3, 0.0), joy=dict(enable=True, turbo=True, stick_y=1.0)), (0.85, 0.0))
+        check("gamepad, full-speed button, stick forward", run(1.5, auto=(0.3, 0.0), joy=dict(enable=True, turbo=True, stick_y=1.0)), (0.60, 0.0))
         check("gamepad, enable held, stick left: turns left", run(1.5, auto=(0.3, 0.0), joy=dict(enable=True, stick_x=1.0)), (0.0, 0.8))
         check("gamepad stick without the enable button: ignored", run(1.5, auto=(0.3, 0.0), joy=dict(enable=False, stick_y=1.0)), (0.3, 0.0))
         check("everyone else quiet again: autonomy", run(1.5, auto=(0.3, 0.0)), (0.3, 0.0))

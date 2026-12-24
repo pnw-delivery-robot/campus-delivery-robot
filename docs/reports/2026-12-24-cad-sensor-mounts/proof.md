@@ -50,11 +50,14 @@ all the grip one wheel has. Good gearbox steel would hold it, soft steel would b
 Peaks at glued edges still rose with a finer mesh, so read them as "about". Plates touch the rail only at their screws; screws do not slip in the model. The long M4
 screws are drawn as 6 mm posts: factor 3.3 in the bump, about 2.4 for the screw's own thinner core. They must be tight.
 
+Second round, 24 Dec: the plate's top notch is wider (it clears a corner bracket with 30 mm legs) and two rail screws moved. Run again: one-wheel bump 3.4 at the long screws, thin plate 3.5; skid 0.61 at the
+shaft, tie 3.9. The drive plate itself is not among the nine weakest parts (over 4.2). The shaft result is unchanged: only test 0 settles it.
+
 ## Rear mast (`fea_rear_mast`)
 
-50 N at its top: moves 3.9 mm fore and aft, 3.2 sideways. The model's lowest factor is **0.9 to 1.3 at the edge of the upper brackets**, where a wedge is glued
-to the thin wall of a square tube that stands in for the rail; that peak rose with the mesh. By hand the rail bends at 30 MPa (factor 7), and each upper bracket
-carries about 85 N. Open until test 12.
+Now 20 x 40 rail on two flat foot plates, as the front post. The corner brackets are gone: the mast passes **behind** the cross rails, so a bracket there never had a slot under both its legs. In the model plates, mast and rails touch only at
+the screws. 50 N at its top: moves 2.6 mm fore and aft (was 3.9), 0.5 sideways (was 3.2). Lowest factor **4.0, in the upper foot plate** (was 0.9 to 1.3 in the brackets), mast 4.7, rail 6.6. Scaled by hand to 100 N at the button: about
+2.7. Screws do not slip in the model; test 12 checks that.
 
 ## Movement (R6): just met on the computer
 
@@ -78,5 +81,5 @@ By hand, 2.5 of the 3.1 mm of the version before were the 20 x 20 post itself be
 | R6 stays still | met by a little, with glued joints; test 5 |
 | R8 nothing comes loose | front brackets open; bolts slipping was not modelled |
 | R19 rounded 2 mm | plates are 3.2 mm thick: file the edges instead |
-| R20 cheap (a wish) | about $335 read so far, with floor, tube, sheet, wheels and hubs |
+| R20 cheap (a wish) | about $413 read so far, without motors, with floor, tube, sheet, wheels and hubs |
 | R11, R12, R15 heat, plugs, loosening | only by trying: `tests.md` 6 to 8. A right-angle USB-C cable is likely needed under the camera |

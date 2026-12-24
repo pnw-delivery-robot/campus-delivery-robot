@@ -59,14 +59,14 @@ These are the numbers in `params/cart.yaml`. x is measured forward from the driv
 | Layout | two driven wheels in front, two swivel casters behind | casters in front fail the 30 mm lip in the simulator |
 | Drive wheels | 200 mm (8 in) pneumatic, 0.48 m apart | on the motor's 80 mm shaft, held by two pillow blocks (a bearing in a mount on the frame) per wheel, both between motor and tyre (D-030; a provisional layout, the team changes it in the CAD; no block chosen). It fits; whether the shaft survives hard bumps is not known: `docs/reports/2026-12-24-motor-5204/`. A gearmotor shaft is not an axle (Pololu puts the 37D's limit at 1 to 1.5 kgf; goBILDA publishes none) |
 | Casters | 150 mm (6 in) swivel, pins 0.39 m behind the axle, 0.31 m apart | still the weak point on rough ground |
-| Motors | 2 × goBILDA 5204-8002-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder, 501 g | top speed 0.85 m/s. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s |
+| Motors | 2 × goBILDA 5204-8002-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder, 501 g | 0.82 m/s with the 192 mm wheel, limited to 0.60 since 24 Dec so that the motors keep room to steer. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s |
 | Motor controller | RoboClaw 2x30A, USB to the Raspberry Pi | stall current is 9.2 A per motor, inside 30 A |
 | Computers | Raspberry Pi 5 (4 GB) drives the cart; Jetson Orin Nano runs the camera AI and the rerouting AI; one Ethernet cable between them | the cart drives and stops with the Jetson off (D-015) |
 | Battery | 12 V 20 Ah LiFePO4 with a 30 A BMS; reference product Bioenno BLF-1220A (256 Wh, 2.4 kg) | about 5 h of driving on the flat, 4.4 h at night with the lights; worst case 23.3 A against the 30 A limit (power budget, an estimate). Samudra and JacJac to confirm |
 | Lights | 2 LED lights, about 3 W each, on the front top rail | for the camera at night |
 | Frame | 2020 extrusion, 0.60 × 0.40 m, deck plate 0.21 m above the ground | battery low and just behind the drive axle: 62 % of the weight on the driven wheels |
 | Cargo | a 30 L bucket or tote strapped on the top rails, rim at 0.635 m | no lid, no lock |
-| Size | 0.645 × 0.54 × 0.85 m with the mast | from the CAD checks |
+| Size | 0.678 × 0.554 × 0.868 m with the mast (24 Dec) | from the CAD checks |
 | Mass | 17.0 kg empty, 22.0 kg with 5 kg of cargo | estimate, mostly typical weights; lighter than the first draft because the battery is a 2.4 kg pack |
 | Speed on slopes | 0.5 m/s (the curb detector's rule) | |
 
@@ -186,7 +186,7 @@ any network, the base station fits in the money left over.
 | GPS next to buildings (both doors are beside walls) | log the fix quality along the route before trusting it; wheel odometry and IMU carry the gaps | Andre |
 | goBILDA motor: no continuous rating published (the 25 % rule is Pololu's) | one motor on a bench supply with a brake load for 10 minutes: current and temperature | Ian, Hunter |
 | **After an E-stop on a ramp the cart may roll.** With motor power cut nothing brakes: about 0.6 N·m per wheel of gravity on a 1:12 ramp (21.9 kg) against about 0.3 N·m of motor friction, taken from the 0.25 A no-load current (hand estimate) | press the E-stop on a ramp with a spotter and nobody downhill, before any ramp on the route | Ian, Hunter, Samudra, JacJac |
-| Speed 0.85 m/s is slower than a person | accept for the first build; a pair of 50.9:1 motors ($109.98) swaps in for about 1.2 m/s once the lip survey and the first drives are in | Jih |
+| Speed 0.60 m/s (0.85 before 24 Dec) is slower than a person | accept for the first build; a pair of 50.9:1 motors ($109.98) swaps in for about 1.2 m/s once the lip survey and the first drives are in | Jih |
 | Gamepad button numbers and range | plug the real pad in, `ros2 topic echo /joy`, correct `cart_bringup/config/gamepad.yaml` | whoever brings the pad |
 
 ## Who starts on what

@@ -1,7 +1,7 @@
 {
   "envelope_mm": {
     "size_LxWxH": [
-      665.0,
+      678.2,
       554.0,
       867.7
     ],
@@ -28,8 +28,58 @@
     "pass": true
   },
   "fit": {
-    "parts": 296,
+    "parts": 402,
     "overlapping": [],
+    "pass": true
+  },
+  "bracket_legs_mm": {
+    "drawn": 30.0,
+    "clashes_with_20": [],
+    "pass": true
+  },
+  "screw_depth_mm": {
+    "screws": 93,
+    "least": 4.45,
+    "most": 5.85,
+    "limits": [
+      3.5,
+      6.0
+    ],
+    "wrong": {},
+    "pass": true
+  },
+  "taking_apart": {
+    "lid_way_mm": [
+      [
+        0,
+        0,
+        58
+      ],
+      [
+        30,
+        0,
+        58
+      ],
+      [
+        30,
+        420,
+        58
+      ]
+    ],
+    "lid_hits": {},
+    "tray_way_mm": [
+      [
+        0,
+        0,
+        32
+      ],
+      [
+        0,
+        420,
+        32
+      ]
+    ],
+    "tray_hits": {},
     "pass": true
   },
   "bucket_stands_on": [
@@ -39,7 +89,7 @@
   "ground_clearance_mm": 72.0,
   "bucket_litres": 30.0,
   "tip_angle_deg": {
-    "sideways": 38.5,
+    "sideways": 38.3,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []

@@ -22,7 +22,7 @@ T = 3.175              # 1/8 in 6061 sheet, every flat plate
 FRONT = params.mm(params.load()["body"]["frame"]["x_max"])      # the frame's front face: everything on the nose is placed from it
 RAIL_TOP = 205.0       # top of the front rail: C1 and curb feet stand on metal, not on the floor
 FOOT = 12.0            # thickness of the printed feet
-FOOT_SCREW = 20.0      # M5 x 20 through foot, sleeve and 2 mm of washers: 6 mm into the rail
+FOOT_SCREW = 20.0      # M5 x 20 through foot, sleeve and 3 mm of washers and shim: 5 mm into the rail
 PLATE_COL = "#6FA8DC"
 ASA_G_CM3 = 1.07       # typical ASA datasheet value, 100 % solid
 SHIM = 1.0             # nominal metal shim pack under each C1 foot (levelling)
@@ -133,9 +133,9 @@ def l2_at(a, t):
 
 
 POST_TOP = 753.0
-RAIL_2040_KG_M = 0.88
 POST_Y = 20.0          # half width: the post and the piece behind the L2 are 20 x 40 rail (HFS5-2040), 40 across the cart
 ROWS = (-10.0, 10.0)   # its two slots
+BR_T = 4.5             # a corner bracket's wall, on the maker's drawing
 CHEEK_POST_Z, CHEEK_HEAD_T = (655.0, 695.0, 735.0), (-78.0, -43.0)
 
 
@@ -245,6 +245,11 @@ def build():
         assert shape.is_valid and shape.volume > 0, name
         parts[name], allowed[name] = shape, set(into)
 
+    def wedged(name, seat, into, target, length=10, d_head=9.5, h_head=2.75):
+        """An M5 screw on a wedge-lock washer: seat is the plate's face."""
+        put(f"washer_{name}", tube(seat, neg(into), hf.WEDGE_T, 9, 5.4), style.METAL)
+        put(f"screw_{name}", screw(add(seat, neg(into), hf.WEDGE_T), into, 5, length, d_head, h_head), style.DARK, [target] if isinstance(target, str) else target)
+
     # neighbours
     for n, (s, _) in hf.rails().items():
         put(n, s, style.ALU)
@@ -253,7 +258,7 @@ def build():
     put("floor_hdpe", hf.floor(), "#F4F1E6")
     put("tray_hdpe", hf.tray(), "#FFFDF2")
     for c in frame.base_parts():
-        if c.label.startswith(("bucket", "headlight", "pi5", "battery", "bno")):
+        if c.label.startswith(("bucket", "headlight", "pi5", "battery", "bno", "bumper")):
             put(c.label, c, style.GREY)
 
     # sensors
@@ -285,7 +290,7 @@ def build():
     put("foot_tube", ext(-20, tx, -200, 200, tz, 385) - ext(-20 + WALL, tx - WALL, -201, 201, tz + WALL, 385 - WALL), style.METAL)
     for y in ROWS:                                           # ribbed corner brackets, tab on the post's side only
         put(f"br_post_front_{y:.0f}", hf.wedge((-20, y, 385), X, Z, Y), style.METAL)
-    tri = [(0, 0), (20, 0), (0, 20)]
+    tri = [(0, 0), (hf.BRACKET_LEG, 0), (0, hf.BRACKET_LEG)]
     for sy, n in ((1, "l"), (-1, "r")):
         pr = bd.extrude(bd.Plane(origin=(-39, 0, 0), x_dir=Y, z_dir=X) *
                         bd.Polygon(*[(sy * (POST_Y + a), 385 + b) for a, b in tri], align=None), 18, dir=X)
@@ -297,16 +302,16 @@ def build():
         put(f"screw_end_top_{n}", screw((tx, sy * 190, 375), neg(X), 5, 45, 8.5, 5), style.DARK,
             ["foot_tube", f"top_rail_{'left' if sy > 0 else 'right'}"])
     for y in ROWS:
-        put(f"screw_brfront_tube_{y:.0f}", screw((-6, y, 385 + 3), neg(Z), 5, 10, 8.5, 5), style.DARK, [f"br_post_front_{y:.0f}", "foot_tube"])
-        put(f"screw_brfront_post_{y:.0f}", screw((-20 + 3, y, 399), neg(X), 5, 8, 8.5, 5), style.DARK, [f"br_post_front_{y:.0f}", "post"])
-        put(f"screw_post_axial_{y:.0f}", screw((-30, y, 365), Z, 5, 35, 8.5, 5), style.DARK, ["top_cross_1", "post"])
+        put(f"screw_brfront_tube_{y:.0f}", screw((-6, y, 385 + BR_T), neg(Z), 5, 10, 9.5, 2.75), style.DARK, [f"br_post_front_{y:.0f}", "foot_tube"])
+        put(f"screw_brfront_post_{y:.0f}", screw((-20 + BR_T, y, 399), neg(X), 5, 10, 9.5, 2.75), style.DARK, [f"br_post_front_{y:.0f}", "post"])
+        wedged(f"post_axial_{y:.0f}", (-30, y, 365), Z, ["top_cross_1", "post"], 35, 8.5, 5)
 
     # C1 hardware
     for i, (fx, fy) in enumerate(C1_FEET):
         put(f"shim_c1_{i}", tube((fx, fy, RAIL_TOP), Z, SHIM, 10, 5.3), style.METAL)
         put(f"sleeve_c1_{i}", tube((fx, fy, RAIL_TOP + SHIM), Z, FOOT, M5_SLEEVE, 5.2), style.METAL)
-        put(f"washer_c1_{i}", tube((fx, fy, RAIL_TOP + SHIM + FOOT), Z, 1, 10, 5.3), style.METAL)
-        put(f"screw_c1_{i}", screw((fx, fy, RAIL_TOP + FOOT + 2), neg(Z), 5, FOOT_SCREW, 8.5, 5), style.DARK, ["lidar_rail", "lower_cross_2"])
+        put(f"washer_c1_{i}", tube((fx, fy, RAIL_TOP + SHIM + FOOT), Z, 2, 10, 5.3), style.METAL)
+        put(f"screw_c1_{i}", screw((fx, fy, RAIL_TOP + FOOT + 3), neg(Z), 5, FOOT_SCREW, 8.5, 5), style.DARK, ["lidar_rail", "lower_cross_2"])
     n = 0
     for sx in (1, -1):
         for sy in (1, -1):
@@ -340,12 +345,19 @@ def build():
     for sy, t in ((1, "l"), (-1, "r")):
         out = (0, -sy, 0)
         for k, (x3, z3, into) in enumerate([(-30, z, "post") for z in CHEEK_POST_Z] + [(*l2_at(-T - 10, v), "l2_head_rail") for v in CHEEK_HEAD_T]):
-            put(f"screw_cheek_{t}_{k}", screw((x3, sy * (POST_Y + T), z3), out, 5, 8, 9.5, 2.75), style.DARK, [into])
-    for y in TEE_Y:
-        put(f"screw_tee_{y:.0f}", screw((-40 - T, y, 375), X, 5, 8, 9.5, 2.75), style.DARK, ["top_cross_1"])
-    for z in TEE_Z:
-        for y in ROWS:
-            put(f"screw_teepost_{z:.0f}_{y:.0f}", screw((-40 - T, y, z), X, 5, 8, 9.5, 2.75), style.DARK, ["post"])
+            wedged(f"cheek_{t}_{k}", (x3, sy * (POST_Y + T), z3), out, into)
+    # the foot plate three times: behind the front post, and twice between the rear mast and its two cross rails. A corner bracket
+    # cannot hold the mast: it passes behind the rails, so no bracket has a slot under both legs. Wedge washers under every head.
+    nf = hf.numbers()
+    for key, dx, dz, bar, post in (("", 0, 0, "top_cross_1", "post"), ("mt", nf["x0"] + 40, 0, "top_cross_0", "mast"),
+                                   ("ml", nf["x0"] + 40, nf["z0"] - nf["z1"] + hf.RAIL, "lower_cross_0", "mast")):
+        if key:
+            put(f"plate_mast_tee_{'top' if key == 'mt' else 'low'}", foot_tee().moved(bd.Location((dx, 0, dz))), PLATE_COL)
+        for y in TEE_Y:
+            wedged(f"tee_{key}{y:.0f}", (dx - 40 - T, y, 375 + dz), X, bar)
+        for z in TEE_Z:                                       # the mast stands behind its plates, so there the screws go in from the front
+            for y in ROWS:
+                wedged(f"teepost_{key}{z:.0f}_{y:.0f}", (dx - 40 - (0 if key else T), y, z + dz), neg(X) if key else X, post)
 
     # curb sensor hardware
     for i in range(2):
@@ -353,8 +365,8 @@ def build():
         for sy in (TOF_BOLT, -TOF_BOLT):
             t = f"{i}_{'a' if sy > 0 else 'b'}"
             put(f"sleeve_tof_{t}", tube((FRONT - 10, y + sy, RAIL_TOP), Z, FOOT, M5_SLEEVE, 5.2), style.METAL)
-            put(f"washer_tof_{t}", tube((FRONT - 10, y + sy, RAIL_TOP + FOOT), Z, 2, 10, 5.3), style.METAL)
-            put(f"screw_tof_{t}", screw((FRONT - 10, y + sy, RAIL_TOP + FOOT + 2), neg(Z), 5, FOOT_SCREW, 8.5, 5), style.DARK, ["lower_cross_2"])
+            put(f"washer_tof_{t}", tube((FRONT - 10, y + sy, RAIL_TOP + FOOT), Z, 3, 10, 5.3), style.METAL)
+            put(f"screw_tof_{t}", screw((FRONT - 10, y + sy, RAIL_TOP + FOOT + 3), neg(Z), 5, FOOT_SCREW, 8.5, 5), style.DARK, ["lower_cross_2"])
             q, nrm, _ = tof_face(p, i, 3.3, -2.2)
             q = (q[0], y + sy * 6.35 / TOF_BOLT, q[2])
             put(f"insert_tof_{t}", tube(add(q, nrm, -4), nrm, 4, 3.2, 2.0), "#B8963E")
@@ -375,7 +387,7 @@ def overlap(a, b):
 
 def check(p, parts, allowed):
     names = list(parts)
-    ours = [n for n in names if n.startswith(("asa_", "plate_", "l2_head", "angle_", "floor", "br_", "sensor_", "post", "foot_", "shim", "sleeve", "washer", "spacer", "insert", "screw"))]
+    ours = [n for n in names if n.startswith(("asa_", "bumper", "plate_", "l2_head", "angle_", "floor", "br_", "sensor_", "post", "foot_", "shim", "sleeve", "washer", "spacer", "insert", "screw"))]
     # the check must be able to fail: the foot plate pushed 5 mm forward has to hit something
     assert overlap(parts["plate_foot_tee"].moved(bd.Location((5, 0, 0))), parts["post"]) > 1
     bad = []
@@ -392,7 +404,7 @@ def check(p, parts, allowed):
     assert sum(grams.values()) <= 300, grams                                           # R17
     front = max(s.bounding_box().max.X for n, s in parts.items() if n in ours)
     f = {k: params.mm(v) for k, v in params.load()["body"]["frame"].items()}
-    assert front <= f["x_max"] + 0.001, front                                                      # cart's front edge
+    assert front <= f["x_max"] + frame.bumper()[0] + 0.001, front                                                      # cart's front edge
     top = max(s.bounding_box().max.Z for n, s in parts.items() if n in ours)
     assert top <= 875                                                                    # R18
     # views (R5): nothing of ours but the C1 itself in the C1's laser plane ahead of it
@@ -435,7 +447,7 @@ def check(p, parts, allowed):
            "foot screws to bucket": parts["screw_teepost_402_10"].distance_to(parts["bucket"]),
            "post end to L2": parts["post"].distance_to(parts["sensor_l2"])}
     kg = {n: s.volume * hf.RHO["6061"] for n, s in parts.items() if n.startswith(("plate_", "angle_", "foot_tube"))}
-    kg["post and head rail"] = (parts["post"].bounding_box().size.Z + 140) / 1000 * RAIL_2040_KG_M
+    kg["post and head rail"] = (parts["post"].bounding_box().size.Z + 140) / 1000 * hf.RAIL_2040_KG_M
     print("metal kg", {k: round(v, 3) for k, v in kg.items()}, "sum", round(sum(kg.values()), 2))
     print("frame", hf.weigh())
     print("grams", {k: round(v, 1) for k, v in grams.items()}, "sum", round(sum(grams.values()), 1))

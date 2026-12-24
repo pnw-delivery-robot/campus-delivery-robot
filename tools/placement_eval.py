@@ -162,7 +162,7 @@ def layout_check(cart, comp):
             c = np.array([ux * 1000, sy * (F["y"] / 2 - rail / 2) * 1000, 0])
             keep_out[f"an upright at x = {ux}"] = (c - [10, 10, 0], c + [10, 10, 1000])
     m_ = B["mast"]
-    keep_out["the rear mast"] = (np.array([m_["x"] * 1000 - 10, m_["y"] * 1000 - 10, 0]), np.array([m_["x"] * 1000 + 10, m_["y"] * 1000 + 10, 1000]))
+    keep_out["the rear mast"] = (np.array([m_["x"] * 1000 - 10, m_["y"] * 1000 - 20, 0]), np.array([m_["x"] * 1000 + 10, m_["y"] * 1000 + 20, 1000]))     # 20 x 40
     for key, (lo, hi, _) in boxes.items():
         for what, (klo, khi) in keep_out.items():
             if (lo < khi).all() and (hi > klo).all():

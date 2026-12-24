@@ -272,6 +272,7 @@ drive_axle:
   motor_spacer: 4.0                     # between the motor's plate and the inner block: room for the motor's screw heads
   block_spacer: 36.0                    # between the two blocks: a length goBILDA sells (1502 series)
   screw: 70.0                           # the four long M4 screws
+  collar: {diameter: 20.0, length: 9.0, boss_diameter: 11.0, boss: 0.5}   # goBILDA 2910-0920-4008, clamping collar for 8 mm REX, two per side between the blocks (its page, 2026-12-24)
   wheel_web: {from_outside: 8.0, thickness: 8.0, bore: 14.0, hole_pattern: 32.0, cavity: 138.0}   # goBILDA 3616-0014-0192, their CAD file
   hub: {length: 20.0, flange: 6.0, boss: 2.0, body: 22.0}      # goBILDA 1313-1632-4008, their CAD file
 

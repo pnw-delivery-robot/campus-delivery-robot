@@ -61,13 +61,15 @@ python ../tools/unity_look/build_all.py    # the Unity campus and cart.json rebu
 
 | Check | Result |
 | --- | --- |
-| Envelope (mast and antenna included) | 665 × 554 × 868 mm, inside 680 × 560 × 875; the bucket rim is at 635 mm |
+| Envelope (mast, antenna and bumper included) | 678 × 554 × 868 mm, inside 680 × 560 × 875; the bucket rim is at 635 mm |
 | Caster sweep | no caster touches the frame, a deck part or a driven wheel at any of 12 swivel angles |
-| Fit (since 2026-12-24) | none of 296 parts is inside another |
+| Fit (since 2026-12-24) | none of 402 parts is inside another; the same with corner brackets of 20 and of 30 mm legs |
+| Screw depth | 93 M5 screws stand 4.4 to 5.9 mm in their slots (limit 6.0; the slot itself is not measured yet) |
+| Taking apart | the draft lid, then the electronics tray, come out with the bucket and its rails in place |
 | Drive axle (since 2026-12-24, provisional) | two pillow blocks per wheel; the outer one inside the hollow wheel, 5.8 mm from its hub (needs ≥ 3); 5 mm between tyre and frame (needs ≥ 5); 18.5 mm of shaft in the hub (needs ≥ 16); 109.8 mm between the two motors (needs ≥ 20) |
 | Ground clearance | 72 mm (needs ≥ 40) |
 | Bucket | 30 L |
-| Static tip-over, sideways | 39.0° (from params masses, not weighed) |
+| Static tip-over, sideways | 38.3° (from params masses, not weighed; with badly placed cargo and casters turned in about 26°, `tools/gen_model.py`) |
 
 Fit and cable lengths of the deck parts are checked by `tools/placement_eval.py`; forward tip under braking by
 `tools/gen_model.py` (and in Gazebo by `tests/brake_tip_test.py`, at the tag `gazebo-final`).

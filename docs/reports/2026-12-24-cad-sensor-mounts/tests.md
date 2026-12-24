@@ -8,12 +8,24 @@ The computer check assumes perfect parts, perfect joints and perfect material. A
 4. **Write down what you measured, also when it fails.** A photo with a ruler in it is enough. The number goes back into the CAD.
 5. **Load slowly, with a stand-in for the sensor.** A bag of rice or a printed block, never the real LiDAR.
 
-You need: digital calipers, a luggage scale, a phone, a paint marker, hex keys, safety glasses. Tests are in the order to do them.
+You need: digital calipers, a luggage scale, a phone, a paint marker, hex keys, safety glasses. Tests are in the order to do them; 0, 1, 2, 2b and 9 come before the big orders.
 
-## 1. Does our water jet cut to size? (one small plate)
+## 0. Is the motor's shaft strong enough? (one spare motor, before buying both sides)
 
-- **Make:** `make/cut_coupon.dxf` in 1/8 in aluminium.
-- **Do:** measure every hole. Try the M3, M4 and M5 screws. Slide the open notch over a piece of rail.
+The shaft is the axle, and goBILDA does not say which steel it is. If it is soft, a hard sideways skid bends it. So find out for the price of **one** side.
+
+- **Buy:** one motor (it stays the spare), one wheel, one hub, two bearing blocks, two collars, one pack of each spacer. Cut one drive plate and one motor plate, or use a scrap plate with the same holes.
+- **Do:** build the side and clamp its plate upright to a bench. Run the motor at 12 V without load and write down the current. Turn the wheel by hand and measure how much its rim wobbles, against a fixed
+  ruler or dial gauge. Then hook the luggage scale to the **bottom** of the tyre and pull **sideways, along the axle**: 11 kg for 10 seconds, away from the plate and then towards it. Measure again. Repeat at 22 kg. Keep hands and
+  face out of line with the pull.
+- **Pass:** after both pulls the rim wobbles less than 0.2 mm more than before, the current has not gone up, and it turns without a rough spot. 11 kg is a wheel skidding on dry ground, 22 kg is twice that.
+- **Fail tells you:** more wobble means the shaft bent: **stop, do not buy the second side.** The wheel needs its own thicker axle. More current without wobble means the gearbox was pushed: check the collars. Pass at 11 but not at 22: usable
+  with care, check the wobble every 10 km.
+
+## 1. Does our water jet cut to size? (two small plates)
+
+- **Make:** `make/cut_coupon.dxf` in 1/8 in **and** in 1/4 in aluminium. The jet's cut widens or narrows with depth, and the drive plates are 1/4 in.
+- **Do:** measure every hole **on both faces**. Try the M3, M4 and M5 screws. Slide the open notch over a piece of rail.
 - **Pass:** the holes are within 0.2 mm of 3.2, 3.4, 3.6, 4.3, 4.5, 4.7 (top row) and 5.1, 5.3, 5.5, 5.8 (bottom row); a screw drops through the 3.4, 4.5 and 5.3;
   the notch slides on without rattling.
 - **Fail tells you:** all holes off by the same amount means the jet's width setting is off; fix it on the machine. Holes wider on one side mean the jet
@@ -24,6 +36,13 @@ You need: digital calipers, a luggage scale, a phone, a paint marker, hex keys, 
 - **Do:** measure how deep the slot is. Put a nut in, then an M5 x 8 through the coupon, then an M5 x 20 through 14 mm of washers. Tighten each.
 - **Pass:** each clamps hard, and the screw does not touch the bottom of the slot.
 - **Fail tells you:** if it feels tight but the plate still turns, the screw hit the bottom. Use one 2 mm shorter.
+
+## 2b. How big is the corner bracket? (one bracket, before cutting the drive plates and the floor)
+
+- **Buy:** one HBLFSN5-SEP. Its maker's drawing gives 30, 18, 12 and 4.5 mm without saying what is what. The CAD leaves room for legs of 20 to 30 mm.
+- **Do:** measure the length of a leg, how wide it is, how thick its wall is, and how far the hole is from the corner. Screw it to two pieces of rail.
+- **Pass:** legs 30 mm or less, 18 mm wide or less, and both nuts hold.
+- **Fail tells you:** write the real length in `BRACKET_LEG` in `cad/src/hybrid_frame.py`, run the check, and make the notches bigger where it complains. Then cut.
 
 ## 3. Is the print strong enough? (one curb-sensor block)
 
@@ -92,5 +111,17 @@ You need: digital calipers, a luggage scale, a phone, a paint marker, hex keys, 
 ## 12. Can you hit the E-stop hard?
 
 - **Do:** pull 10 kg (22 lb) backwards, forwards and sideways at the button's height with the luggage scale. The button faces left, so sideways is how it gets hit.
-- **Pass:** the mast moves less than 5 mm there and comes back (a hand sum says 2 without the joints).
-- **Fail tells you:** the brackets turn on the rail; add two more, or use a 20 x 40 mast like the front post.
+- **Pass:** the mast moves less than 5 mm there, comes back, and no paint line on its two foot plates is broken. (The computer says about 3 mm there, with joints that cannot slip, and 2.7 times the strength needed.)
+- **Fail tells you:** a broken paint line: a joint slips; more torque. Too much movement without that: the rear cross rails twist; add a bracket at their ends.
+
+## 13. Does the E-stop stop it on a ramp? (tethered)
+
+Pressing the E-stop cuts the motors' power. On a slope a cart with no power can roll. Do this only when Electrical says the stop circuit is ready.
+
+- **Set up:** a 1:12 ramp (8 cm up over 1 m, a sheet of plywood will do), nobody below it, a soft wall at its foot. **A rope from the lower frame to something solid at the top, too short for the cart to reach the end.** One person only holds the rope's
+  spare end, one presses the button.
+- **Do:** cart empty. Stand it on the ramp and press: how far does it roll in 10 seconds? Then drive down at 0.2 m/s and press, then 0.4, then 0.6. Mark where it stops. Do it all again with 5 kg in the bucket. Then pull the
+  battery's plug instead of pressing. Release the button at the end: the cart must not start by itself.
+- **Pass:** it stops within 0.5 m from 0.6 m/s, the casters stay down, and it then creeps less than 5 cm in 10 seconds.
+- **Fail tells you:** it rolls on: the motor leads are not joined through their resistor when the power is off. It stops so hard that the casters lift: the resistor is too small. It moves on release: the stop must stay latched. **Do not drive on
+  any slope until this passes.**

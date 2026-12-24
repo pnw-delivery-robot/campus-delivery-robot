@@ -4,8 +4,8 @@
 """The cart's frame: bought 2020 rail and corner brackets, a flat plastic floor and a tray for the electronics.
 
 PROVISIONAL (D-031), part of cart.py. It keeps the frame of params/cart.yaml and adds rails where something heavy or
-wobbly is held: under the 2D LiDAR, under the battery, beside each caster. The rear mast runs down behind both rear cross
-rails. The drive plates are in drive_mount.py. Millimetres, base_link. Weighed by weigh().
+wobbly is held: under the 2D LiDAR, under the battery, beside each caster. The rear mast (20 x 40) runs down behind both rear
+cross rails, on two flat plates (sensor_mounts.py). The drive plates are in drive_mount.py. Millimetres, base_link. Weighed by weigh().
 """
 import build123d as bd
 
@@ -15,12 +15,21 @@ from lib import params, style
 RAIL = 20.0
 SLOT = 6.0             # MISUMI HFS5-2020, the 5 series; only the slot nut depends on it
 RAIL_KG_M = 0.50       # MISUMI catalogue
+RAIL_2040_KG_M = 0.88  # HFS5-2040
+MAST_Y = 20.0          # half width of the rear mast: 20 x 40 rail, 40 across the cart, as the front post
 MID_RAIL_X = -150.0    # the cross rail under the battery
 FLOOR_T = 6.35         # 1/4 in HDPE
 TRAY_T = 3.175         # 1/8 in HDPE, on the floor: carries the electronics, comes out in one piece
 CASTER_BOLTS = (44.45, 71.4)      # Zoro 406P71: 1-3/4 along the cart, 2-13/16 to 3-1/16 in (slots) across it
 RHO = {"6061": 2.70e-6, "6063": 2.70e-6, "HDPE": 0.95e-6, "ASA": 1.07e-6}      # kg/mm3, handbook values
 BRACKET_KG = 0.015     # MISUMI HBLFSN5, catalogue
+# Leg length of the corner bracket. The maker's drawing shows 30, 18, 12 and 4.5 without saying what is what; 30 legs (hole at 18,
+# 4.5 thick) also fit its 15 g, 20 legs do not. Everything must fit with 20 and with 30: measure a real one, then set this.
+BRACKET_LEG = 30.0
+WEDGE_T = 1.8          # Nord-Lock NL5 wedge washer pair: 5.4 / 9.0 mm, 1.8 thick
+WIDE_T = 1.2           # wide M5 washer
+BATTERY_STOP = (40.0, 38.0, (28.0, 48.0))    # rail offcut: length, where its middle is off the centre line, its two screws
+STRAP_X = (-120.0, -60.0)                    # the two battery straps, between the cross rails under it
 ALIGN_MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
 
@@ -78,14 +87,14 @@ def rails():
     y = caster_rail_y()
     for sy, side in ((1, "left"), (-1, "right")):                          # new: the inner two bolts of each caster
         add(f"caster_rail_{side}", x0 + RAIL, MID_RAIL_X - 10, *sorted((sy * (y - 10), sy * (y + 10))), z0, z0 + RAIL)
-    add("mast", n["mast_x"] - 10, n["mast_x"] + 10, -10, 10, z0, n["mast_z"])     # behind both rear cross rails
+    add("mast", n["mast_x"] - 10, n["mast_x"] + 10, -MAST_Y, MAST_Y, z0, n["mast_z"])     # behind both rear cross rails
     return out
 
 
 def wedge(corner, u, v, w):
-    """A bought corner bracket as a 20 x 20 x 18 wedge (outer size to be checked on the maker's drawing)."""
-    face = bd.Face(bd.Wire.make_polygon([bd.Vector(*corner), bd.Vector(*corner) + bd.Vector(*u) * 20,
-                                         bd.Vector(*corner) + bd.Vector(*v) * 20], close=True))
+    """A bought corner bracket as a solid wedge, 18 wide, with legs of BRACKET_LEG: the most room it can take."""
+    face = bd.Face(bd.Wire.make_polygon([bd.Vector(*corner), bd.Vector(*corner) + bd.Vector(*u) * BRACKET_LEG,
+                                         bd.Vector(*corner) + bd.Vector(*v) * BRACKET_LEG], close=True))
     return bd.extrude(face, 9, dir=bd.Vector(*w), both=True)
 
 
@@ -110,8 +119,6 @@ def brackets():
             add(f"br_lidar_{i}_{s}", (x, sy * 10, zc), (d, 0, 0), (0, sy, 0), (0, 0, 1))
         for i, (x, d) in enumerate(((n["x0"] + RAIL, 1), (MID_RAIL_X - 10, -1))):
             add(f"br_caster_{i}_{s}", (x, sy * (caster_rail_y() - 10), zc), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
-        for i, z in enumerate((zc, zt)):
-            add(f"br_mast_{i}_{s}", (n["x0"], sy * 10, z), (-1, 0, 0), (0, sy, 0), (0, 0, 1))
     return out
 
 
@@ -121,7 +128,8 @@ def floor(z=None):
     z = n["z0"] + RAIL if z is None else z
     x1 = n["x1"] - RAIL - 8.0                                # stops short of the front rail: mounts sit on metal
     s = ext(n["x0"], x1, -n["half"], n["half"], z, z + FLOOR_T)
-    cuts = [(n["x0"] - 1, n["ux"][0] + 34), (n["ux"][1] - 34, n["ux"][1] + 34)]
+    room = 10 + 30 + 4                                       # half an upright, a bracket's leg of up to 30, air
+    cuts = [(n["x0"] - 1, n["ux"][0] + room), (n["ux"][1] - room, n["ux"][1] + room)]
     for sy in (1, -1):
         for a, b in cuts:
             c = ext(a, b, *sorted((sy * (n["half"] - 22), sy * (n["half"] + 9))), z - 1, z + FLOOR_T + 1)
@@ -138,9 +146,12 @@ def floor(z=None):
             cut = ext(x - 3, x + 3, y - 2.9, y + 2.9, z - 1, z + FLOOR_T + 1) + rod((x - 3, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.8) \
                 + rod((x + 3, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.8)
         s -= cut
-    for x in (-215.0, 15.0):                                 # battery strap slots
+    x0, x1, half, _ = battery()                              # two straps round the battery and under the floor, and four end stops
+    for x in STRAP_X:
         for sy in (1, -1):
-            s -= bd.fillet(ext(x - 14, x + 14, *sorted((sy * 62, sy * 67)), z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 2)
+            s -= strap(x, sy * (half + 5.5), 24, z, FLOOR_T)
+    for x, y in stop_screws():
+        s -= rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.5)
     layout = load_components()["layout"]
     px, py, _ = layout["pi5"]["at"]                          # the Raspberry Pi's strap
     for sy in (1, -1):
@@ -148,6 +159,27 @@ def floor(z=None):
         s -= rod((-188, sy * 90, z - 1), (0, 0, 1), FLOOR_T + 2, 22)      # the motor's leads come up here
     assert len(s.solids()) == 1
     return named(s, "floor_hdpe", "#F4F1E6")
+
+
+def battery():
+    """x of its back and front end, half its width, its top: on the floor, where params/components.yaml puts it."""
+    c = load_components()
+    at, (sx, sy, sz) = c["layout"]["battery_20ah"]["at"], c["power"]["battery_20ah"]["size"]
+    return at[0] - sx / 2, at[0] + sx / 2, sy / 2, numbers()["z0"] + RAIL + FLOOR_T + sz
+
+
+def battery_stops():
+    """Four rail offcuts across the cart, 1 mm from the battery's ends, so it cannot slide out of its straps. Middle left open for cables."""
+    x0, x1, _, _ = battery()
+    length, y, _ = BATTERY_STOP
+    z = numbers()["z0"] + RAIL + FLOOR_T
+    at = [(x1 + 1, x1 + 1 + RAIL), (x0 - 1 - RAIL, x0 - 1)]
+    return [ext(a, b, *sorted((sy * (y - length / 2), sy * (y + length / 2))), z, z + RAIL) for a, b in at for sy in (1, -1)]
+
+
+def stop_screws():
+    """x, y of their screws, up through the floor."""
+    return [(s.center().X, (1 if s.center().Y > 0 else -1) * y) for s in battery_stops() for y in BATTERY_STOP[2]]
 
 
 def strap(x, y, length, z, t):
@@ -187,15 +219,16 @@ def tray():
 
 def weigh():
     r, b = rails(), brackets()
+    mast = r.pop("mast")[1] / 1000
     metres = sum(v[1] for v in r.values()) / 1000
-    return {"rail_m": round(metres, 2), "rail_kg": round(metres * RAIL_KG_M, 2), "brackets": len(b),
+    return {"rail_m": round(metres, 2), "rail_kg": round(metres * RAIL_KG_M, 2), "mast_kg": round(mast * RAIL_2040_KG_M, 2), "brackets": len(b),
             "brackets_kg": round(len(b) * BRACKET_KG, 2), "floor_kg": round(floor().volume * RHO["HDPE"], 2),
             "tray_kg": round(tray().volume * RHO["HDPE"], 2)}
 
 
 def cut_list():
-    """(count, length mm) of every rail, longest first; the post and the L2's rail piece are in sensor_mounts.py."""
-    lengths = [v[1] for v in rails().values()]
+    """(count, length mm) of every 20 x 20 rail, longest first; the mast, the post and the L2's rail piece are 20 x 40."""
+    lengths = [v[1] for k, v in rails().items() if k != "mast"]
     return sorted(((lengths.count(v), v) for v in set(lengths)), key=lambda t: -t[1])
 
 
