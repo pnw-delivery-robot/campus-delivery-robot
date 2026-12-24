@@ -1,11 +1,13 @@
 ---
 name: onshape-release
-description: Freeze a cart design, export a named STEP assembly, tag a versioned release on GitHub and import it into Onshape for the mechanical team. Use when the design is ready for Adrian or for manufacturing review.
+description: Freeze a cart design, export a named STEP assembly, tag a versioned release on GitHub and import it into Onshape for the mechanical team. Use when a first version is ready for the team to work in, or for manufacturing review.
 ---
 
 # Onshape release
 
-Onshape is the destination, not the working tool: we iterate in code and release snapshots.
+The cart is code, and Onshape gets snapshots of it. The team reviews by working in the snapshot (D-031), so their changes
+must be brought back into the code before the next one: `cad-orchestrator`, step 9. Never replace a document they are
+working in; import the next version as a new one.
 
 1. All green: `cad run cad/src/checks.py` passes; `python tools/unity_look/build_all.py` passes (the Unity
    cart's `cart.json` repeats the params). The Gazebo smoke test is finalized at `gazebo-final` and not run.

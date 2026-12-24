@@ -18,10 +18,22 @@
     "interfering": [],
     "pass": true
   },
+  "drive_axle_mm": {
+    "outer_block_to_tyre": 5.0,
+    "between_the_two_blocks_middles": 30.5,
+    "wheel_middle_outside_the_outer_block": 38.0,
+    "shaft_inside_the_wheel": 30.0,
+    "between_the_two_motors": 70.8,
+    "overlap_mm3": 0.0,
+    "overlap_where": "",
+    "blocks_and_motor_inside_the_walls": true,
+    "note": "provisional: the blocks and the bracket are placeholders, no product chosen",
+    "pass": true
+  },
   "ground_clearance_mm": 70.0,
   "bucket_litres": 30.0,
   "tip_angle_deg": {
-    "sideways": 39.1,
+    "sideways": 39.3,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []

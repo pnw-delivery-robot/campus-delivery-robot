@@ -5,7 +5,7 @@
 //
 // THE LAW: a brushed DC gearmotor on a fixed supply voltage, with a current limit. All numbers are at the wheel
 // (the gearbox output), from params/cart.yaml drivetrain.motor through cart.json:
-//   stall_torque      9.18 N.m   goBILDA 5203 Yellow Jacket 71.2:1 at 12 V (its datasheet, via the params)
+//   stall_torque      9.18 N.m   goBILDA 5204 Yellow Jacket 71.2:1 at 12 V (its datasheet, via the params)
 //   no_load_rpm       84         the same datasheet
 //   sim_torque_limit  4.59 N.m   the params' cap for the simulator: half of stall. It stands in for the motor
 //                                controller's current limit (torque follows current); the Gazebo cart had it as a flat

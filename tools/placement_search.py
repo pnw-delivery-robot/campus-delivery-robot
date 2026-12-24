@@ -33,10 +33,12 @@ import placement_eval as pe
 
 ROOT = Path(__file__).resolve().parents[1]
 
+MOTOR_KG = yaml.safe_load((ROOT / "params/cart.yaml").read_text())["drivetrain"]["motor"]["mass"]
+
 # Fixed masses that are not deck parts: (kg, x, z) in base_link. 'typical' unless a part has a maker figure.
 FIXED = {
     "frame extrusion, 5.8 m": (2.9, -0.17, 0.285), "brackets and fasteners": (0.8, -0.17, 0.285),
-    "deck plate": (1.9, -0.17, 0.207), "2 gearmotors": (0.9, 0.0, 0.10), "bucket": (1.0, -0.25, 0.51),
+    "deck plate": (1.9, -0.17, 0.207), "2 gearmotors": (2 * MOTOR_KG, 0.0, 0.10), "bucket": (1.0, -0.25, 0.51),
     "mast, antenna, E-stop": (0.57, -0.46, 0.62), "LiDAR, camera, curb sensors, IMU, lights": (0.45, 0.07, 0.33),
     "wiring": (0.8, -0.20, 0.23), "electronics box": (0.3, -0.33, 0.25),
     # proposed forward 3D LiDAR (issue #23): 0.23 kg unit at 0.80 m, 0.21 kg of post (0.37 m of 2020 extrusion) and

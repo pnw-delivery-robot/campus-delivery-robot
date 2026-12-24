@@ -17,8 +17,12 @@ COLOUR = {"battery_20ah": "#2F6FB0", "roboclaw": "#C0392B", "jetson": "#6BAA2C",
           "dcdc": "#D68910", "dcdc_5v": "#D68910", "fuse_disconnect": "#7D3C98", "estop_contactor": "#F2C200"}
 
 
+def load() -> dict:
+    return yaml.safe_load(COMPONENTS_FILE.read_text())
+
+
 def internals_shapes():
-    comp = yaml.safe_load(COMPONENTS_FILE.read_text())
+    comp = load()
     parts = {k: v for grp in ("sensors", "compute", "power") for k, v in comp[grp].items()}
     out = []
     for key, spec in comp["layout"].items():

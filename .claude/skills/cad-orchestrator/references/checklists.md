@@ -40,7 +40,7 @@ come from: [sources.md](sources.md).
 - [ ] Gaps that matter are measured: cables, hot parts, and between a moving and a fixed part either 25 mm or more, so a
       finger is not crushed, or 4 mm or less, so it does not get in. Children's hands are smaller. A wheel that can pull a
       finger in needs a guard, whatever the gap.
-- [ ] Mass and balance point match `params/cart.yaml`; if not, Adrian decides (CLAUDE.md rule 5).
+- [ ] Mass and balance point match `params/cart.yaml`; if not, change the params, mark it provisional (D-031).
 - [ ] Where several sizes add up at one fit, the worst case is worked out.
 - [ ] STEP comes back in with the same parts, size and volume.
 - [ ] The parts list is written from the model: part, count, material, make or buy, link.

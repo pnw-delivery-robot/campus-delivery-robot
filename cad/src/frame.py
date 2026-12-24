@@ -14,7 +14,7 @@ import math
 import build123d as bd
 from cad import model
 
-from components import internals_shapes
+from components import internals_shapes, load as load_components
 from lib import params, style
 
 RAIL = 20.0            # 2020 extrusion
@@ -108,16 +108,35 @@ def build_body():
     imu = sens["imu"]["pose"]
     parts.append(part(box(25.4, 22.9, 4.6, params.mm(imu[0]), params.mm(imu[1]), params.mm(imu[2])), style.ACCENT, "bno085"))
 
-    # ---- drive: one gearmotor per wheel, hung under the lower rails -------------------------------
-    r, track = params.mm(p["wheel"]["radius"]), params.mm(p["drivetrain"]["track_width"])
-    wheel_w = params.mm(p["wheel"]["width"])
-    inner = track / 2 - wheel_w / 2
+    # ---- drive: per wheel, a bracket with two walls under the lower rail, a pillow block on the outside of each wall
+    # and the gearmotor's face against the inside of the inner wall. The motor's own shaft runs through both blocks into
+    # the wheel. Provisional: params/components.yaml drive_axle; no block is chosen and the bracket is a placeholder
+    # without its screw holes.
+    comp = load_components()
+    motors, blocks, axle = comp["power"]["motors"], comp["power"]["pillow_blocks"], comp["drive_axle"]
+    r = params.mm(p["wheel"]["radius"])
+    motor_len, motor_d, _ = motors["size"]
+    shaft_len, shaft_d = motors["shaft"]["length"], motors["shaft"]["diameter"]
+    bx, by, bz = blocks["size"]
+    br, wall = axle["bracket"], axle["bracket"]["wall"]
+    tyre_in = params.mm(p["drivetrain"]["track_width"] - p["wheel"]["width"]) / 2
+    outer = tyre_in - axle["block_to_tyre"] - by / 2      # the middles of the two blocks, from the cart's centre line
+    inner = outer - axle["block_spacing"]
+    face = inner - by / 2 - wall                          # the motor's face
+    end = outer - by / 2                                  # the outside of the outer wall
+    low = r - 30                                          # the bracket's lowest point, above the ground
     for sy, name in ((1, "left"), (-1, "right")):
-        motor = bd.Pos(0, sy * (side_y - 12 - 57.5), r) * (bd.Rot(90, 0, 0) * bd.Cylinder(19, 115))
-        parts.append(part(motor, style.MOTOR, f"gearmotor_{name}"))
-        parts.append(part(box(60, 8, z0 - (r - 30), 0, sy * (side_y - 6), (z0 + r - 30) / 2), style.ALU, f"axle_block_{name}"))
-        shaft = bd.Pos(0, sy * (side_y + (inner - side_y) / 2 + 2), r) * (bd.Rot(90, 0, 0) * bd.Cylinder(4, inner - side_y + 4))
-        parts.append(part(shaft, style.METAL, f"axle_{name}"))
+        def along_axle(diameter, length, y):
+            return bd.Pos(0, sy * y, r) * (bd.Rot(90, 0, 0) * bd.Cylinder(diameter / 2, length))
+        bracket = box(br["top_length"], end - face, wall, 0, sy * (face + end) / 2, z0 - wall / 2)
+        for y, hole in ((face + wall / 2, br["inner_hole"]), (end - wall / 2, br["outer_hole"])):
+            bracket += box(br["width"], wall, z0 - low, 0, sy * y, (z0 + low) / 2) - along_axle(hole, 2 * wall, y)
+        parts.append(part(bracket, style.ALU, f"drive_bracket_{name}"))
+        for y, where in ((inner, "inner"), (outer, "outer")):
+            pillow = box(bx, by, bz, 0, sy * y, r) - along_axle(blocks["bore"], 2 * by, y)
+            parts.append(part(pillow, style.METAL, f"pillow_block_{where}_{name}"))
+        parts.append(part(along_axle(motor_d, motor_len, face - motor_len / 2), style.MOTOR, f"gearmotor_{name}"))
+        parts.append(part(along_axle(shaft_d, shaft_len, face + shaft_len / 2), style.METAL, f"axle_{name}"))
 
     # ---- electronics box (open top here; the real one has a lid) and the parts on the deck -----------
     bx0, bx1, bh, bz = BOX
