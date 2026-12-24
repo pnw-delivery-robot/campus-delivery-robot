@@ -47,7 +47,7 @@ drivetrain:
   # goBILDA 5204 Yellow Jacket 71.2:1, 5204-8002-0071, 12 V (D-030; the 5203 of D-013 had a 24 mm shaft). Figures from
   # goBILDA's product page, read 2026-12-24 (docs/reports/2026-12-24-motor-5204/); size and shaft: components.yaml.
   motor:
-    mass: 0.501                # goBILDA's page: 501 g; ours not weighed. Was 0.45, a typical weight: Adrian to approve
+    mass: 0.501                # goBILDA's page: 501 g; ours not weighed. Was 0.45, a typical weight
     stall_torque: 9.18         # goBILDA's page: 93.6 kg.cm
     continuous_torque: 2.29    # 25 % of stall: Pololu's rule of thumb, goBILDA publishes none
     no_load_rpm: 84            # goBILDA's page, at 12 V

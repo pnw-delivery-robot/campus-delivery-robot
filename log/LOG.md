@@ -1,5 +1,28 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 (two pillow blocks per wheel) · Claude, for Jih · claude/amazing-pascal-4e09e8
+Goal: settle the two points the entry below left open. Jih, 24 Dec: make a first version, then the team works on it in the CAD
+file. So the 0.10 kg stays, and two pillow blocks per wheel are drawn, both between motor and tyre. Provisional.
+Did: `params/components.yaml` has the blocks (size, bore, four of them) and a new `drive_axle` section (spacing, air to the
+tyre, bracket); `cad/src/frame.py` draws a bracket with two walls, both blocks and the motor 19.5 mm further in from it. The
+`drive_axle` check now also looks at the shaft left for a hub, the room between the motors and parts inside each other.
+Results, on paper, track width and wheels unchanged: 5 mm from the outer block to the tyre, 30 mm of shaft in the wheel,
+70.8 mm between the motors. Blocks up to 16 mm thick, or a spacing up to 40 mm, still pass.
+Shaft, by hand, as a 7 mm round bar at the outer block: 70 MPa at 62 N per wheel, 125 MPa at 111 N (25 lb), 210 and 376 MPa
+in a bump of three times that. The steel is not published, so the limit is unknown; soft 304 stainless, to compare, gives
+205 MPa. Standing looks fine, hard bumps are not shown. A separate axle would be stronger, but the coupler and the uncut
+80 mm shaft do not fit the width.
+Corrected: the entry below and its report said that with two blocks the motor mostly only turns the wheel. That holds only if
+the motor can move by about 0.02 mm. Clamped hard, its bearing still gets 0.5 to 1.3 times the wheel's load.
+Evidence: `docs/reports/2026-12-24-motor-5204/`, `cad/checks.json`, `cad/renders/cart_front.png`. Run on Jih's Mac:
+`cad run src/checks.py` all pass; in scratch copies the check fails with a 20 mm block, a 70 mm wide block, a spacing of 10
+and of 60 mm, and 2 mm to the tyre; `gen_model.py`, `placement_search.py`, `placement_eval.py`, `power_budget.py` as before;
+`build_all.py` every layer and layer check; `unity_bridge` 63 passed (grpcio 1.62.3 again, see below); `cart_perception` 18.
+Not done: nothing run in Unity. The bracket has no screw holes and no way yet to reach the inner block's screws; solid, the
+pair is 0.74 kg, and the mass list has 0.8 kg for all brackets and fasteners. The motor's mount with play is not designed. No
+block, hub or wheel chosen, nothing ordered. Of the CAD pictures only the front view is new.
+Next: ask goBILDA about the shaft's steel and sideways load; the team changes the layout in the CAD.
+
 ## 2026-12-24 (the 5204 motor in the design files) · Claude, for Jih · claude/amazing-pascal-4e09e8
 Goal: make the design files follow D-030: the goBILDA 5204 (5204-8002-0071) in place of the 5203, with a pillow block per
 drive wheel.

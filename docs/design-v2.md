@@ -57,7 +57,7 @@ These are the numbers in `params/cart.yaml`. x is measured forward from the driv
 | Item | Value | Note |
 | --- | --- | --- |
 | Layout | two driven wheels in front, two swivel casters behind | casters in front fail the 30 mm lip in the simulator |
-| Drive wheels | 200 mm (8 in) pneumatic, 0.48 m apart | on the motor's 80 mm shaft, with a pillow block (a bearing in a mount on the frame) per wheel (D-030), not chosen yet. It fits; one block alone does not take the weight off the motor: `docs/reports/2026-12-24-motor-5204/`. A gearmotor shaft is not an axle (Pololu puts the 37D's limit at 1 to 1.5 kgf; goBILDA publishes none) |
+| Drive wheels | 200 mm (8 in) pneumatic, 0.48 m apart | on the motor's 80 mm shaft, held by two pillow blocks (a bearing in a mount on the frame) per wheel, both between motor and tyre (D-030; a provisional layout, the team changes it in the CAD; no block chosen). It fits; whether the shaft survives hard bumps is not known: `docs/reports/2026-12-24-motor-5204/`. A gearmotor shaft is not an axle (Pololu puts the 37D's limit at 1 to 1.5 kgf; goBILDA publishes none) |
 | Casters | 150 mm (6 in) swivel, pins 0.39 m behind the axle, 0.31 m apart | still the weak point on rough ground |
 | Motors | 2 × goBILDA 5204-8002-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder, 501 g | top speed 0.85 m/s. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s |
 | Motor controller | RoboClaw 2x30A, USB to the Raspberry Pi | stall current is 9.2 A per motor, inside 30 A |

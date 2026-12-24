@@ -45,7 +45,6 @@ cad server start
 | --- | --- |
 | envelope | cart (antenna flag excluded) exceeds `envelope` in params |
 | caster_sweep | a caster, swung to any angle, enters the frame, a deck part or a driven wheel |
-| drive_axle | under 5 mm between the pillow block and the tyre, the motor shaft short of the wheel's middle, or the two motors touching |
 | ground_clearance | lowest non-tyre point below 40 mm |
 | reported only | cargo litres, tip-over angles, flag height |
 

@@ -8,8 +8,8 @@
 - envelope: the whole cart, mast and antenna included, fits params.envelope
 - caster sweep: a caster swung to any angle never enters the frame, the deck parts or a driven wheel
 - driven wheels clear the frame
-- drive axle: the pillow block fits between the motor and the tyre, the motor shaft reaches the wheel's middle, the
-  motors do not meet in the middle of the cart
+- drive axle: the outer pillow block clears the tyre, enough shaft reaches into the wheel for a hub, the two motors keep
+  room between them, blocks and motor sit on the bracket's walls, and none of it is inside another part
 - ground clearance: lowest point that is not a tyre or a caster
 - bucket volume; sideways tip angle from the params masses
 (Fit and cable lengths of the deck parts: tools/placement_eval.py. Forward tip under braking:
@@ -22,12 +22,15 @@ from pathlib import Path
 from cad.build123d import leaves, overlap_volume
 
 from cart import place_links
+from components import load as load_components
 from frame import build_body
 from lib import params
 
 OUT = Path(__file__).resolve().parents[1] / "checks.json"
 TOL_MM3 = 1.0
-TYRE_GAP_MM = 5.0        # least air between the pillow block and the tyre: chosen, the wheel and its hub are not picked
+TYRE_GAP_MM = 5.0        # least air between the outer pillow block and the tyre: chosen, the wheel is not picked
+HUB_GRIP_MM = 20.0       # least shaft inside the wheel: the length of goBILDA's 8 mm REX hub (1310-0016-4008); not chosen
+MOTOR_GAP_MM = 20.0      # least room between the backs of the two motors, for their plugs: chosen
 ROLLING = ("tyre", "hub_face", "accent_ring", "caster_plate", "caster_leg_left", "caster_leg_right")
 NOT_SOLID = ("axle_left", "axle_right")     # the axle passes through its wheel on purpose
 
@@ -93,16 +96,35 @@ def main():
     if bad:
         failed.append("caster_sweep")
 
-    # drive axle: motor face, plate, pillow block, tyre, all along Y (left side; the right one is mirrored)
-    y = {s.label: s.bounding_box() for s in body_leaves if s.label.endswith("_left")}
+    # drive axle: motor, bracket, two pillow blocks, shaft and tyre, along Y (left side; the right one is mirrored)
+    y = {s.label: s.bounding_box() for s in body_leaves}
+    motor, bracket, shaft = y["gearmotor_left"], y["drive_bracket_left"], y["axle_left"]
+    near, far = y["pillow_block_inner_left"], y["pillow_block_outer_left"]
     tyre_in = params.mm(p["drivetrain"]["track_width"] - p["wheel"]["width"]) / 2
     middle = params.mm(p["drivetrain"]["track_width"]) / 2
-    axle = {"motor_face_to_tyre": round(tyre_in - y["gearmotor_left"].max.Y, 1),
-            "pillow_block_to_tyre": round(tyre_in - y["pillow_block_left"].max.Y, 1),
-            "shaft_past_wheel_middle": round(y["axle_left"].max.Y - middle, 1),
-            "between_the_two_motors": round(2 * y["gearmotor_left"].min.Y, 1)}
-    ok = axle["pillow_block_to_tyre"] >= TYRE_GAP_MM and axle["shaft_past_wheel_middle"] >= 0 and axle["between_the_two_motors"] > 0
-    results["drive_axle_mm"] = {**axle, "note": "the pillow block is a placeholder, no product chosen", "pass": ok}
+    axle = {"outer_block_to_tyre": round(tyre_in - far.max.Y, 1),
+            "between_the_two_blocks_middles": round(far.center().Y - near.center().Y, 1),
+            "wheel_middle_outside_the_outer_block": round(middle - far.center().Y, 1),
+            "shaft_inside_the_wheel": round(shaft.max.Y - tyre_in, 1),
+            "between_the_two_motors": round(motor.min.Y - y["gearmotor_right"].max.Y, 1)}
+    drive = [s for s in body_leaves if s.label in ("gearmotor_left", "drive_bracket_left", "pillow_block_inner_left",
+                                                   "pillow_block_outer_left", "axle_left")]
+    worst, where = 0.0, ""
+    for s in drive:                                      # nothing of the drive inside another part of the cart
+        for other in body_leaves:
+            if other is s or not boxes_touch(s.bounding_box(), other.bounding_box()):
+                continue
+            v = overlap_volume(s, other)
+            if v > worst:
+                worst, where = v, f"{s.label} into {other.label}"
+    axle["overlap_mm3"], axle["overlap_where"] = round(worst, 1), where if worst > TOL_MM3 else ""
+    wall_half = load_components()["drive_axle"]["bracket"]["width"] / 2
+    seated = all(b.min.X >= -wall_half and b.max.X <= wall_half and b.min.Z >= bracket.min.Z
+                 and b.max.Z <= bracket.max.Z for b in (near, far, motor))
+    axle["blocks_and_motor_inside_the_walls"] = seated
+    ok = (axle["outer_block_to_tyre"] >= TYRE_GAP_MM and axle["shaft_inside_the_wheel"] >= HUB_GRIP_MM
+          and axle["between_the_two_motors"] >= MOTOR_GAP_MM and worst <= TOL_MM3 and seated)
+    results["drive_axle_mm"] = {**axle, "note": "provisional: the blocks and the bracket are placeholders, no product chosen", "pass": ok}
     if not ok:
         failed.append("drive_axle")
 
