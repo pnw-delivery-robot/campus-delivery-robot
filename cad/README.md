@@ -57,6 +57,7 @@ python ../tools/unity_look/build_all.py    # the Unity campus and cart.json rebu
 | --- | --- |
 | Envelope (mast and antenna included) | 645 × 540 × 851 mm, inside 680 × 560 × 875; the bucket rim is at 635 mm |
 | Caster sweep | no caster touches the frame, a deck part or a driven wheel at any of 12 swivel angles |
+| Drive axle (since 2026-12-24) | 16 mm between the pillow block (a placeholder) and the tyre (needs ≥ 5); the motor shaft reaches 19.5 mm past the wheel's middle |
 | Ground clearance | 70 mm (needs ≥ 40) |
 | Bucket | 30 L |
 | Static tip-over, sideways | 41.1° (from params masses, not weighed) |

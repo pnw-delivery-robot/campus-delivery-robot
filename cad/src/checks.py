@@ -8,6 +8,8 @@
 - envelope: the whole cart, mast and antenna included, fits params.envelope
 - caster sweep: a caster swung to any angle never enters the frame, the deck parts or a driven wheel
 - driven wheels clear the frame
+- drive axle: the pillow block fits between the motor and the tyre, the motor shaft reaches the wheel's middle, the
+  motors do not meet in the middle of the cart
 - ground clearance: lowest point that is not a tyre or a caster
 - bucket volume; sideways tip angle from the params masses
 (Fit and cable lengths of the deck parts: tools/placement_eval.py. Forward tip under braking:
@@ -25,6 +27,7 @@ from lib import params
 
 OUT = Path(__file__).resolve().parents[1] / "checks.json"
 TOL_MM3 = 1.0
+TYRE_GAP_MM = 5.0        # least air between the pillow block and the tyre: chosen, the wheel and its hub are not picked
 ROLLING = ("tyre", "hub_face", "accent_ring", "caster_plate", "caster_leg_left", "caster_leg_right")
 NOT_SOLID = ("axle_left", "axle_right")     # the axle passes through its wheel on purpose
 
@@ -89,6 +92,19 @@ def main():
     results["caster_sweep"] = {"poses": len(sweep), "interfering": bad, "pass": not bad}
     if bad:
         failed.append("caster_sweep")
+
+    # drive axle: motor face, plate, pillow block, tyre, all along Y (left side; the right one is mirrored)
+    y = {s.label: s.bounding_box() for s in body_leaves if s.label.endswith("_left")}
+    tyre_in = params.mm(p["drivetrain"]["track_width"] - p["wheel"]["width"]) / 2
+    middle = params.mm(p["drivetrain"]["track_width"]) / 2
+    axle = {"motor_face_to_tyre": round(tyre_in - y["gearmotor_left"].max.Y, 1),
+            "pillow_block_to_tyre": round(tyre_in - y["pillow_block_left"].max.Y, 1),
+            "shaft_past_wheel_middle": round(y["axle_left"].max.Y - middle, 1),
+            "between_the_two_motors": round(2 * y["gearmotor_left"].min.Y, 1)}
+    ok = axle["pillow_block_to_tyre"] >= TYRE_GAP_MM and axle["shaft_past_wheel_middle"] >= 0 and axle["between_the_two_motors"] > 0
+    results["drive_axle_mm"] = {**axle, "note": "the pillow block is a placeholder, no product chosen", "pass": ok}
+    if not ok:
+        failed.append("drive_axle")
 
     # ground clearance (lowest point that does not roll)
     lowest = min(x.bounding_box().min.Z for x in body_leaves)

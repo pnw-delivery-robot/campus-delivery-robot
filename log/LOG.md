@@ -1,5 +1,29 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 (the 5204 motor in the design files) · Claude, for Jih · claude/amazing-pascal-4e09e8
+Goal: make the design files follow D-030: the goBILDA 5204 (5204-8002-0071) in place of the 5203, with a pillow block per
+drive wheel.
+Did: read the motor's numbers on goBILDA's product page, drawing and spec sheet; put them in `params/`, the order list
+($3,576.05, was $3,570.05), `docs/design-v2.md` and the budget plan. The torque, speed and stall current are the 5203's; the
+weight (501 g), size (125.1 x 37.5 mm) and shaft (79.5 mm) are not. `cad/src/frame.py` draws the new motor and shaft from
+`params/components.yaml`, with a placeholder pillow block; `cad/src/checks.py` has a new check, `drive_axle`.
+Results, on paper: it fits at the present track width (0.480 m, nothing moved): 30 mm between motor and tyre, 16 mm left
+after an 8 mm plate and a 6 mm block, blocks up to 17 mm thick. Body 13.48 -> 13.58 kg, cart 16.98 kg, 62 % on the driven
+wheels, tip limit 4.92 m/s2, worst case 24.5 A of 30 A; best deck layout unchanged.
+Problem found: one pillow block between the motor and the wheel does not take the weight off the motor. The wheel hangs
+outside it, so the motor's own bearing still gets 2.3 to 4.5 times the wheel's load as drawn, 0.7 at the very best (hand
+estimate, assumptions in the report). In BLOCKERS for Ian, Hunter and Adrian, with three ways out.
+Evidence: `docs/reports/2026-12-24-motor-5204/`, `cad/checks.json`. Run on Jih's Mac: `cad run src/checks.py` all pass, the
+new check fails with a 20 mm block; `placement_search.py`, `power_budget.py`, `placement_eval.py`, `gen_model.py`;
+`build_all.py` every layer and layer check; `unity_bridge` 63 passed (Python 3.10.12, with grpcio 1.62.3 because the pinned
+1.48.2 does not compile on this Mac); `cart_perception` 18 passed.
+Not done: nothing run in Unity (no EditMode or PlayMode test with the new mass; the C# change is one comment). Of the CAD
+pictures only the front view is new, the others show no difference; the wheel and caster meshes are as before. Not
+changed, as history: D-013, plan v2 in the budget plan, `tools/base_sizing.py` and its report. The team's budget workbook
+was not looked at. Nothing ordered. Not in the mass: the pillow blocks, since none is chosen.
+Correction to the entry below: the `cad` tool does run on Jih's Mac, from a throwaway environment (cad 0.11.21).
+Next: Adrian approves the mass; Ian and Hunter ask goBILDA how much sideways load the shaft takes and name the blocks.
+
 ## 2026-12-24 (a step-by-step CAD process for a swarm of agents) · Claude, for Jih · docs/cad-orchestrator
 Goal: Jih: "cad design process step by step for claude. RESEARCH, find how, people do it, and then have the orchestrator
 send agents", with Claude Duet as the orchestrator.

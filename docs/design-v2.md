@@ -40,7 +40,7 @@ maintain, plus the two things this team actually researches: perception and time
 | # | Before | Now | Proof |
 | --- | --- | --- | --- |
 | 1 | Six driven wheels on a rocker-bogie | Two driven wheels in front, two swivel casters behind | The six-wheel cart does not turn at rated or half-stall torque (`docs/spikes/2026-12-01-domain-randomization/`). Two wheels and casters turn at the commanded rate with every motor tried (base-sizing report). In the campus model the route crosses curbs on ramps, and a legal walkway lip is 13 mm at most (ADA 303), so a compliant route needs no rocker-bogie. The real ramps and lips are not surveyed yet (issue #14). |
-| 2 | 7 × Pololu 37D 24 V 50:1 | 2 × goBILDA 5203 Yellow Jacket 71.2:1 (+1 spare), 12 V | Two 37D motors need 58 % of stall on the ramp and the 100:1 version stalls there; the goBILDA 71.2:1 needs 14 %, and crosses 13 and 20 mm lips from a standstill at half of stall (base-sizing report). A bought base is out: the AgileX Scout Mini is $4,500 to $5,000, more than the whole budget. |
+| 2 | 7 × Pololu 37D 24 V 50:1 | 2 × goBILDA 5204 Yellow Jacket 71.2:1 (+1 spare), 12 V (D-030; D-013 had the 5203: same gearing, torque, speed and stall current, a 24 mm shaft instead of 80 mm) | Two 37D motors need 58 % of stall on the ramp and the 100:1 version stalls there; the goBILDA 71.2:1 needs 14 %, and crosses 13 and 20 mm lips from a standstill at half of stall (base-sizing report). A bought base is out: the AgileX Scout Mini is $4,500 to $5,000, more than the whole budget. |
 | 3 | RoboClaw behind a Teensy running micro-ROS | RoboClaw 2x30A on USB, straight to the robot computer (a Raspberry Pi since D-015) | The RoboClaw has a USB serial port, reads two quadrature encoders, runs closed-loop speed control itself, reads motor current and has E-stop inputs (Pololu product page, RoboClaw user manual). Basicmicro publishes a ROS 2 driver built on ros2_control. So the Teensy's drive firmware is work nobody has to write. |
 | 4 | RTK GPS "when needed" | RTK GPS in the first order | Nothing localises the cart today: every simulated drive used Gazebo's true position, and Unity gives the true position too (`docs/architecture.md`). Nav2 has an official GPS tutorial built on `robot_localization`, and INDOT's InCORS network gives free centimetre-level corrections over NTRIP. |
 | 5 | ROS 2 plus custom firmware and nodes | ROS 2 with stock packages only, plus `cart_perception` and the rerouting package | Each bought part has a maintained ROS 2 driver (table below); JetPack 7.2 puts Ubuntu 24.04 on the Orin Nano, where ROS 2 Jazzy installs from packages; Ubuntu 24.04 also runs on the Raspberry Pi 5 (the TurtleBot 4's Jazzy setup uses Ubuntu 24.04 on its Pi 4; not tried by us). Without ROS 2 the team would write those drivers, the logging and the time stamps itself. |
@@ -57,9 +57,9 @@ These are the numbers in `params/cart.yaml`. x is measured forward from the driv
 | Item | Value | Note |
 | --- | --- | --- |
 | Layout | two driven wheels in front, two swivel casters behind | casters in front fail the 30 mm lip in the simulator |
-| Drive wheels | 200 mm (8 in) pneumatic, 0.48 m apart | on their own bearings: a gearmotor shaft is not an axle (Pololu puts the 37D's limit at 1 to 1.5 kgf; goBILDA publishes none) |
+| Drive wheels | 200 mm (8 in) pneumatic, 0.48 m apart | on the motor's 80 mm shaft, with a pillow block (a bearing in a mount on the frame) per wheel (D-030), not chosen yet. It fits; one block alone does not take the weight off the motor: `docs/reports/2026-12-24-motor-5204/`. A gearmotor shaft is not an axle (Pololu puts the 37D's limit at 1 to 1.5 kgf; goBILDA publishes none) |
 | Casters | 150 mm (6 in) swivel, pins 0.39 m behind the axle, 0.31 m apart | still the weak point on rough ground |
-| Motors | 2 × goBILDA 5203-2402-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder | top speed 0.85 m/s. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s |
+| Motors | 2 × goBILDA 5204-8002-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder, 501 g | top speed 0.85 m/s. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s |
 | Motor controller | RoboClaw 2x30A, USB to the Raspberry Pi | stall current is 9.2 A per motor, inside 30 A |
 | Computers | Raspberry Pi 5 (4 GB) drives the cart; Jetson Orin Nano runs the camera AI and the rerouting AI; one Ethernet cable between them | the cart drives and stops with the Jetson off (D-015) |
 | Battery | 12 V 20 Ah LiFePO4 with a 30 A BMS; reference product Bioenno BLF-1220A (256 Wh, 2.4 kg) | about 5 h of driving on the flat, 4.4 h at night with the lights; worst case 23.3 A against the 30 A limit (power budget, an estimate). Samudra and JacJac to confirm |
@@ -67,7 +67,7 @@ These are the numbers in `params/cart.yaml`. x is measured forward from the driv
 | Frame | 2020 extrusion, 0.60 × 0.40 m, deck plate 0.21 m above the ground | battery low and just behind the drive axle: 62 % of the weight on the driven wheels |
 | Cargo | a 30 L bucket or tote strapped on the top rails, rim at 0.635 m | no lid, no lock |
 | Size | 0.645 × 0.54 × 0.85 m with the mast | from the CAD checks |
-| Mass | 16.4 kg empty, about 21 kg with 5 kg of cargo | estimate, mostly typical weights; lighter than the first draft because the battery is a 2.4 kg pack |
+| Mass | 17.0 kg empty, 22.0 kg with 5 kg of cargo | estimate, mostly typical weights; lighter than the first draft because the battery is a 2.4 kg pack |
 | Speed on slopes | 0.5 m/s (the curb detector's rule) | |
 
 ![The cart, CAD concept](../cad/renders/cart_iso.png)

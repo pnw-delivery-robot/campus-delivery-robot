@@ -14,11 +14,12 @@ import math
 import build123d as bd
 from cad import model
 
-from components import internals_shapes
+from components import internals_shapes, load as load_components
 from lib import params, style
 
 RAIL = 20.0            # 2020 extrusion
 BUCKET_WALL = 3.0
+AXLE_PLATE = 8.0       # the plate that carries a gearmotor and its pillow block: placeholder, Adrian designs it
 BOX = (-452.0, -208.0, 176.0, 95.0)   # electronics box: x_min, x_max, half width, height above the deck
 
 
@@ -108,16 +109,25 @@ def build_body():
     imu = sens["imu"]["pose"]
     parts.append(part(box(25.4, 22.9, 4.6, params.mm(imu[0]), params.mm(imu[1]), params.mm(imu[2])), style.ACCENT, "bno085"))
 
-    # ---- drive: one gearmotor per wheel, hung under the lower rails -------------------------------
-    r, track = params.mm(p["wheel"]["radius"]), params.mm(p["drivetrain"]["track_width"])
-    wheel_w = params.mm(p["wheel"]["width"])
-    inner = track / 2 - wheel_w / 2
+    # ---- drive: per wheel, a plate under the lower rail with the gearmotor's face against its inside and a
+    # pillow block on its outside (D-030). The motor's own shaft runs through the block into the wheel. The plate and
+    # the block are placeholders: no pillow block is chosen (params/components.yaml, log/BLOCKERS.md).
+    bought = load_components()["power"]
+    r = params.mm(p["wheel"]["radius"])
+    motor_len, motor_d, _ = bought["motors"]["size"]
+    shaft_len, shaft_d = bought["motors"]["shaft"]["length"], bought["motors"]["shaft"]["diameter"]
+    block = bought["pillow_blocks"]["size"]
+    face = half - RAIL                                    # the motor's face, in line with the rail's inner side
     for sy, name in ((1, "left"), (-1, "right")):
-        motor = bd.Pos(0, sy * (side_y - 12 - 57.5), r) * (bd.Rot(90, 0, 0) * bd.Cylinder(19, 115))
-        parts.append(part(motor, style.MOTOR, f"gearmotor_{name}"))
-        parts.append(part(box(60, 8, z0 - (r - 30), 0, sy * (side_y - 6), (z0 + r - 30) / 2), style.ALU, f"axle_block_{name}"))
-        shaft = bd.Pos(0, sy * (side_y + (inner - side_y) / 2 + 2), r) * (bd.Rot(90, 0, 0) * bd.Cylinder(4, inner - side_y + 4))
-        parts.append(part(shaft, style.METAL, f"axle_{name}"))
+        def along_axle(diameter, length, y):
+            return bd.Pos(0, sy * y, r) * (bd.Rot(90, 0, 0) * bd.Cylinder(diameter / 2, length))
+        bore = along_axle(shaft_d + 1, 100, face)         # 0.5 mm of air around the shaft
+        plate = box(60, AXLE_PLATE, z0 - (r - 30), 0, sy * (face + AXLE_PLATE / 2), (z0 + r - 30) / 2)
+        pillow = box(*block, 0, sy * (face + AXLE_PLATE + block[1] / 2), r)
+        parts.append(part(along_axle(motor_d, motor_len, face - motor_len / 2), style.MOTOR, f"gearmotor_{name}"))
+        parts.append(part(plate - bore, style.ALU, f"axle_block_{name}"))
+        parts.append(part(pillow - bore, style.METAL, f"pillow_block_{name}"))
+        parts.append(part(along_axle(shaft_d, shaft_len, face + shaft_len / 2), style.METAL, f"axle_{name}"))
 
     # ---- electronics box (open top here; the real one has a lid) and the parts on the deck -----------
     bx0, bx1, bh, bz = BOX

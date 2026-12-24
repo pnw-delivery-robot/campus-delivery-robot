@@ -194,16 +194,26 @@ power:
     qty: 1                              # one controller, two channels: left motor on one, right motor on the other
     size: [74.0, 52.0, 17.0]
     mass: 0.061
-    note: "one goBILDA 5203 per channel stalls at 9.2 A: inside 30 A continuous. On USB to the Jetson (D-013)"
+    note: "one goBILDA 5204 per channel stalls at 9.2 A (goBILDA's page, 2026-12-24): inside 30 A continuous. On USB to the Raspberry Pi (D-015)"
     size_source: "datasheet: BasicMicro RoboClaw 2x30A (not re-read here)"
   motors:
-    part: goBILDA 5203 Yellow Jacket 71.2:1, 12 V, with encoder (5203-2402-0071)
+    part: goBILDA 5204 Yellow Jacket 71.2:1, 12 V, with encoder (5204-8002-0071)
     team: Mechatronics
-    status: estimate                    # price checked on gobilda.com ($54.99); not on the team sheet yet
-    qty: 3                              # 2 driven wheels + 1 spare (D-013)
-    size: [115.0, 38.0, 38.0]
-    mass: 0.45
-    size_source: "typical for this motor family; not from goBILDA's drawing"
+    status: estimate                    # chosen (D-030); $56.99 on gobilda.com, 2026-12-24; not ordered, not on the team sheet yet
+    qty: 3                              # 2 driven wheels + 1 spare (D-030)
+    size: [125.1, 37.5, 37.5]           # length without the shaft, then the widest diameter (the gearbox is 36 mm)
+    shaft: {length: 79.5, diameter: 8.0, across_flats: 7.0}   # 8 mm REX, a rounded hexagon; length from the motor's face
+    mass: 0.501
+    stall_a: 9.2
+    size_source: "datasheet: goBILDA's drawing and spec table on the 5204-8002-0071 product page, read 2026-12-24"
+  pillow_blocks:
+    part: "pillow block, one per drive wheel (D-030): a bearing in a mount on the frame. No product chosen"
+    team: Mechatronics
+    status: estimate                    # Ian, Hunter to name (log/BLOCKERS.md); paid from the bearings line of the order list
+    qty: 2
+    size: [40.0, 6.0, 40.0]             # the CAD placeholder only
+    # no mass: not counted in the cart's mass until a product is chosen (goBILDA's own weigh 8 to 24 g)
+    size_source: "placeholder: the outer size of goBILDA's 1603-0032-4008 drawing (8 mm REX bore), read 2026-12-24; an example, not a choice"
   dcdc:
     part: "DC-DC converters: 12 V regulated for the Jetson, 5 V 5 A for the Raspberry Pi"
     team: Electrical
@@ -242,7 +252,7 @@ frame:
   extrusion: {part: "2020 aluminium extrusion, 1000 mm x 20", team: Mechanical, status: verified, section_mm: 20}
   base_plate: {part: "aluminium base plate", team: Mechanical, status: estimate}
   wheels: {part: "200 mm (8 in) pneumatic wheels x3 (2 driven + 1 spare)", team: Mechatronics, status: estimate,
-           note: "on their own bearings, not on the gearmotor shaft; RG-D1 names the wheel, hub and bearing"}
+           note: "on the gearmotor's 80 mm shaft, held by a pillow block on the frame (D-030); RG-D1 names the wheel, hub and bearing"}
   casters: {part: "150 mm (6 in) swivel casters x2", team: Mechatronics, status: estimate,
             note: "125 mm casters fail the 30 mm lip test in simulation"}
   bucket: {part: "bucket or tote, about 400 x 300 x 250 mm", team: Mechanical, status: estimate}

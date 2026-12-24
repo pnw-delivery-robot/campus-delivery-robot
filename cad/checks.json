@@ -18,10 +18,18 @@
     "interfering": [],
     "pass": true
   },
+  "drive_axle_mm": {
+    "motor_face_to_tyre": 30.0,
+    "pillow_block_to_tyre": 16.0,
+    "shaft_past_wheel_middle": 19.5,
+    "between_the_two_motors": 109.8,
+    "note": "the pillow block is a placeholder, no product chosen",
+    "pass": true
+  },
   "ground_clearance_mm": 70.0,
   "bucket_litres": 30.0,
   "tip_angle_deg": {
-    "sideways": 39.1,
+    "sideways": 39.3,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []
