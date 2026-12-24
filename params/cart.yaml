@@ -108,7 +108,7 @@ sensors:
     range_min: 0.05
     range_max: 15.0            # 30 m at 90 % reflectivity, 15 m at 10 %: the dark-surface figure is used
     noise_std: 0.02            # assumed: no accuracy figure in the research
-    size: [0.075, 0.075, 0.065]      # assumed from memory of the maker's drawing; check before designing the bracket
+    size: [0.075, 0.075, 0.065]      # Unitree L2 user manual, read 2026-12-23
     mass: 0.230
     power_w: [10, 13]          # typical, and with its self-heating on
   camera:                      # Luxonis OAK-D Lite on the front top rail, colour camera only for now

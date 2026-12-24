@@ -57,6 +57,14 @@ landmarks 13/13); `campus_looks_check`, `campus_buildings_check`, `campus_ground
 PlayMode `CartCampusTests` 3/3, `CartDriveTests` 2/4 (the two known failures). The agent that made the fix was stopped
 by an app restart before its log entry; this entry and the check of its last runs are the campus session's.
 
+## 2026-12-23 (the real cart: what is assumed or missing) · Claude, for Jih · docs/cart-unknowns-2026-12-23
+Did: Jih asked to keep checking what is assumed or missing on the cart and fix it. Read the design, params, budget,
+decisions and open issues against makers' pages. Corrected: the RoboClaw does have a communications timeout, and the
+ROS 2 driver does not set it; the Unitree L2's size and 12 V supply are the maker's figures; a Jazzy driver for it exists.
+Added: a diode across the E-stop contactor, a steady 12 V supply for the L2, the roll-after-E-stop risk, and campus permission.
+No number in `params/cart.yaml` changed. Nothing was tested on hardware.
+Next: the route survey (issue #14), the permission request, then the bench tests.
+
 ## 2026-12-22 late night (Street View pass 3, second round: Gyte's court door, windows per bay) · Claude (agent) · feat/campus-round-2
 Did: 12 more Street View views (Jul 2011 walking camera; looked at, nothing saved; a fresh own tab, closed after),
 rows sv3-19 to sv3-26 in `worlds_src/street_view/pass3_guesses.yaml`. Exterior facts only, counts and kinds; every

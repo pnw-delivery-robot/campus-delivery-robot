@@ -55,18 +55,18 @@ sensors:
     status: approved                    # Jih approved the buy on 2026-12-02 (D-017, plan v4); not ordered yet, not bench-checked
     qty: 1
     price_usd: {unitree_com: 419.00, robotshop_in_stock_tariffs_in: 477.80}   # read 2026-12-02 by the research agent, not checked to checkout
-    size: [75.0, 75.0, 65.0]            # assumed, not from the research: check the maker's drawing
+    size: [75.0, 75.0, 65.0]            # Unitree L2 user manual, read 2026-12-23
     mass: 0.230
     fov_deg: {around_the_axis: 360, from_the_axis: 96}
     range_m: [0.05, 30.0]               # 30 m at 90 % reflectivity, 15 m at 10 %
     points_per_s: 64000
     rate_hz: 5.55                       # one full sweep; 216 vertical scans a second
-    power_w: [10, 13]                   # 13 with its self-heating on; supply voltage not found
+    power_w: [10, 13]                   # 13 with its self-heating on; supply 12 V DC (user manual)
     interface: "Ethernet (UDP) or UART; on the Pi through a USB-Ethernet adapter, because the Pi's one Ethernet port is the Jetson link"
-    size_source: "maker's page via the research of 2026-12-02 for everything but the size"
+    size_source: "maker's page via the research of 2026-12-02; size and supply from the maker's user manual"
     note: >-
       Maker's ROS 2 driver is verified on Foxy only; Jazzy on a Raspberry Pi 5 is an open request on its tracker.
-      A community Jazzy node exists. Nothing is tried by us. In the sim since 2026-12-02: params/cart.yaml `lidar3d`.
+      A community Jazzy node (github.com/markgol/L2lidar_node) says it is tested on a Pi 5 and an Orin Nano. Nothing is tried by us. In the sim since 2026-12-02: params/cart.yaml `lidar3d`.
   ultrasonic:
     part: JSN-SR04T waterproof ultrasonic
     team: Mechanical
