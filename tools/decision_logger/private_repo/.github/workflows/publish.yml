@@ -1,0 +1,50 @@
+# When a person merges a draft here, this opens (or adds to) a pull request on the public repo.
+name: Publish approved decisions
+on:
+  push:
+    branches: [main]
+    paths: ["drafts/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: decision-logger
+env:
+  PUBLIC_REPO: pnw-delivery-robot/campus-delivery-robot
+  BRANCH: docs/decision-log
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/checkout@v4
+        with: { repository: "${{ env.PUBLIC_REPO }}", path: tool, token: "${{ secrets.PUBLIC_REPO_TOKEN }}", fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r tool/tools/decision_logger/requirements.txt
+      - name: Add the entries and open the pull request
+        env:
+          GH_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          PYTHONPATH: ${{ github.workspace }}/tool/tools/decision_logger
+        run: |
+          for folder in . tool; do
+            git -C "$folder" config user.name "decision logger"
+            git -C "$folder" config user.email "decision-logger@users.noreply.github.com"
+          done
+          open=$(gh pr list --repo "$PUBLIC_REPO" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then git -C tool switch "$BRANCH"; git -C tool merge origin/main --no-edit
+          else git -C tool switch -c "$BRANCH"; fi
+          python -m decision_logger publish --private . --repo tool --body body.md
+          [ -e body.md ] || exit 0
+          git -C tool commit -am "Record what the team decided"
+          if [ -n "$open" ]; then
+            git -C tool push origin "$BRANCH"
+            gh pr comment "$open" --repo "$PUBLIC_REPO" --body-file body.md
+          else
+            git -C tool push --force origin "$BRANCH"
+            gh pr create --repo "$PUBLIC_REPO" --head "$BRANCH" --base main --title "Record what the team decided" --body-file body.md
+          fi
+          git add -A drafts published
+          git commit -m "Published"
+          git pull --rebase origin main
+          git push origin main

@@ -434,3 +434,14 @@ layers were never read): it is a guess and says so.
 simulated campus and for pictures, not evidence about the cart.
 Why: the user wants to walk into the buildings; D-026 keeps plan-derived interiors off the public side.
 Cost: a public build and CI never see the interiors; they are checked only on a team member's machine.
+
+## D-028 · 2026-12-24 · A daily reader drafts the team's decisions from Discord (Jih)
+We're building a small tool that reads the team's Discord once a day and drafts an entry here when something has really
+been decided, because decisions made in chat keep missing the documentation.
+It uses AI, not keyword search, since the hard part is telling "we decided" from "we're still talking". A person approves
+every entry in a private repo before it reaches this public one.
+What this changes: D-006 said no to a Discord bot because it was one more service to host and a token to protect. This one
+isn't hosted, as it's a GitHub job that starts, reads and stops, and goals still live in GitHub issues. There are still
+keys to protect, and they stay in the private repo's settings.
+Jih told the team their messages would be read, checked the first read, and said yes to running it daily. How it works:
+`tools/decision_logger/README.md`.

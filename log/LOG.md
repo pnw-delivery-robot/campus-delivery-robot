@@ -41,6 +41,27 @@ north entrance stops short; a line of grass before Student Union's south doors; 
 Close to a limit: 5,689 of 5,900 batches (car park view), 5,198 of 5,400 (class change), interiors 59.5 of 60 MB, landmarks 13.8 of 15 MB.
 Next: round 2, those five, the two crossings, and room under the limits before anything is added.
 
+## 2026-12-24 (decision logger, first real read) · Claude, for Jih · feat/decision-logger
+Did: read the last 14 days of the team Discord (174 messages, 17 channels visible) from the private repo, after Jih told
+the team. It sorted them into 8 topics and drafted two decisions, which Jih and Justin review there. Turned on the daily
+read at Jih's word; it takes the tool from `main`, so it works once this pull request is merged.
+Evidence: three runs of "Read the chat" in the private repo, all green; Jih looked at the topics and said they make sense.
+About $0.20 a read of two weeks at list prices.
+Not done: no approved draft has reached `log/DECISIONS.md` yet, so the publishing step has only run on throwaway repos.
+The motor draft doesn't say that it replaces the 5203 in D-013 and `params/`; those still need changing if it is approved.
+
+## 2026-12-24 (decision logger, not switched on) · Claude, for Jih · feat/decision-logger
+Did: Jih asked for something that reads the team's Discord, can tell a decision from a discussion, and writes the
+decision down so anyone can follow it (D-028). Added `tools/decision_logger/`: the Discord reader (read-only), the
+judging, the plain-code checks, the writing, the publishing, a template for the private repo it runs in, 14 made-up
+conversations to test the judgement, and a CI job for its tests.
+Evidence: `python -m pytest` in `tools/decision_logger`, 42 passed, with a pretend Discord and a pretend Claude. The two
+workflows' git steps were run by hand on throwaway repos with a stand-in for `gh`.
+Fixed the same day: Jih's first `evaluate` stopped at an empty "400". An API key pasted with a terminal's invisible paste
+marks gives the same 400 here; the marks are now removed, and errors say more. `evaluate` now runs on Jih's Mac.
+Not done: it has never read the real server, and the 14 test chats have not all been reported yet (first 9 right).
+Next: Jih runs `python -m decision_logger evaluate`, then decides whether to switch it on (steps in its README).
+
 ## 2026-12-23 evening (run in Unity: three faults seen and fixed; walls that faced the wrong way; low blocks) · Claude, the campus session in the cloud · feat/campus-round-2
 Did: 3697adc was run in Unity on Jih's Mac, in a separate copy (results below). Three faults showed that no check knew.
 Two were in the private interiors (fixed there, with two new checks that cast rays as Unity draws faces, from the front

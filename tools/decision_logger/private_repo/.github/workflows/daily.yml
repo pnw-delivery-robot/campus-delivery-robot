@@ -1,0 +1,56 @@
+# Reads the new Discord messages, then opens one private pull request per decision.
+# It starts only when someone presses "Run workflow". To run it every morning, uncomment the two schedule lines.
+name: Read the chat
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Read from this day (like 2026-12-01). Leave empty for what's new."
+        required: false
+  # schedule:
+  #   - cron: "17 11 * * *"   # 11:17 UTC, early morning in Hammond
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: decision-logger
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: pnw-delivery-robot/campus-delivery-robot, path: tool, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r tool/tools/decision_logger/requirements.txt
+      - name: Read and judge
+        env:
+          PYTHONPATH: tool/tools/decision_logger
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SINCE: ${{ inputs.since }}
+        run: python -m decision_logger daily --private . --repo tool ${SINCE:+--since "$SINCE"}
+      - name: One pull request per decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "decision logger"
+          git config user.email "decision-logger@users.noreply.github.com"
+          git add state.json TOPICS.md
+          git commit -m "Where every topic stands" || true
+          for draft in outbox/*.md; do
+            [ -e "$draft" ] || continue
+            name=$(basename "$draft" .md)
+            branch="decision/$name"
+            # Already proposed by an earlier run that stopped halfway.
+            if [ "$(gh pr list --head "$branch" --state all --json number --jq length)" != "0" ]; then continue; fi
+            git switch -c "$branch" origin/main
+            mkdir -p drafts && cp "$draft" "drafts/$name.md"
+            git add drafts && git commit -m "Draft: $(cat "outbox/$name.title")"
+            git push --force origin "$branch"
+            gh pr create --head "$branch" --base main --title "$(cat "outbox/$name.title")" --body-file "outbox/$name.note"
+            git switch main
+          done
+          git pull --rebase origin main
+          git push origin main

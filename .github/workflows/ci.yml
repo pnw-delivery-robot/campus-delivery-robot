@@ -80,6 +80,16 @@ jobs:
       - run: VIRTUAL_ENV=/tmp/v310 uv pip install "./unity_bridge[test]" pyyaml
       - run: cd unity_bridge && /tmp/v310/bin/python -m pytest -q
 
+  decision-logger:
+    # The Discord decision logger (D-028), with a pretend Discord and a pretend Claude: no keys, no network.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r tools/decision_logger/requirements.txt pytest
+      - run: cd tools/decision_logger && python -m pytest -q
+
   ros:
     # The real cart's ROS 2 code (no simulator): who may command the cart, gamepad over keyboard over autonomy,
     # all through the safety monitor; quitting the keyboard teleop ends with a stop. The Gazebo tests that ran here
