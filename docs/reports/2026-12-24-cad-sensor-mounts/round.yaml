@@ -1,0 +1,10 @@
+round: sensor-mounts
+step: 2
+gates:            # only a person passes one: who, date, their words
+  1: {passed_by: null, date: null, words: null, commit: null, actions: [], accepted_misses: []}
+packages: {}      # named after gate 2
+open_questions:
+  - {q: "Which 2020 rail: maker, slot width (5 or 6 mm), nut, torque", owner: Adrian, by_gate: 3}
+  - {q: "Do the params positions mean the laser and the lens, or the middle of the body", owner: Jih, by_gate: 3}
+  - {q: "Hole spacing of the RPLIDAR C1 and Unitree L2, laser height of the C1", owner: Claude, by_gate: 2}
+  - {q: "Mass of the mounts (R17)", owner: Adrian, by_gate: 3}
