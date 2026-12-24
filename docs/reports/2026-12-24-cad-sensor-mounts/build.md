@@ -12,7 +12,7 @@ New parts are orange. Nothing has been built yet, so where the real thing disagr
 ![Step 1](build/step_1.png)
 
 Two 600 rails outside, four 360 rails across, two 290 rails for the casters, the 130 rail in the nose. One bracket in every corner.
-**Slide spare M5 nuts into the slots now:** four in the front cross rail, one in the 130 rail, and ten for the drive plates. They are hard to add later.
+**Slide spare M5 nuts into the slots now:** six in the front cross rail, one in the 130 rail, ten for the drive plates and eight for the casters. They are hard to add later.
 **Good when:** both diagonals measure the same within 1 mm and it does not rock on a table.
 
 ## 2. Motors and drive plates (frame upside down)
