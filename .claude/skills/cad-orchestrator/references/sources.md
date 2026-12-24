@@ -48,6 +48,7 @@ relying on it. **Ours** = our own judgement.
 
 | What we took | Source | |
 | --- | --- | --- |
+| A file imported into Onshape has shapes but no build history; the team can still move and change faces | Onshape help: [importing files](https://cad.onshape.com/help/Content/Document/importing_files.htm), [move face](https://cad.onshape.com/help/Content/PartStudio/move_face.htm) | Read |
 | Decide what must stay true when a size changes | [CadQuery design principles](https://cadquery.readthedocs.io/en/latest/designprinciples.html) | Read |
 | One skeleton holds the key dimensions; parts derive from it | [Onshape](https://www.onshape.com/en/resource-center/tech-tips/creating-master-sketches-with-onshapes-derived-feature), [PTC Creo](https://support.ptc.com/help/creo/creo_pma/r9.0/usascii/assembly/asm/About_Skeleton_Models_in_Top-Down_Design.html) | Read |
 | Shape in 2D first, fillets last; pick faces by meaning; joints place a part once | [build123d tips](https://build123d.readthedocs.io/en/latest/how_to/tips.html), [selection](https://build123d.readthedocs.io/en/latest/how_to/topology_selection.html), [joints](https://build123d.readthedocs.io/en/latest/how_to/joints.html) | Read |

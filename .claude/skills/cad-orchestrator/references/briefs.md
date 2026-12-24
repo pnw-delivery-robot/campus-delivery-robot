@@ -31,10 +31,11 @@ with their last line; pictures; what you assumed; what you did not check; what f
 ```text
 Job now: <step 2 spec | step 5 layout | step 7 assembly | step 10 release>, as section 2 of
 .claude/skills/cad-orchestrator/SKILL.md describes it.
-You alone edit params/, cad/src/cart.py, frame.py, checks.py, exports.py and log/. Do not change a kinematic value or a
-mass without Adrian's yes in round.yaml.
+You alone edit params/, cad/src/cart.py, frame.py, checks.py, exports.py and log/. If you change a
+kinematic value or a mass, list it as provisional in round.yaml with the reason (D-031).
 Step 5: write each interface check first and show that it fails before the parts exist.
-Step 5 also: name the exact rail, nut and torque, or leave gate 3 closed and ask.
+Step 5 also: name the exact rail, nut and torque. If nobody has, pick one with a maker's drawing, mark it provisional and
+put its sizes in params/, so another rail is a change of numbers.
 Step 7: join one part at a time in the order set at step 5, checking after each. Replace the placeholder boxes in frame.py with the accepted parts, wire every check_<part>.py into checks.py so
 CI runs it, then run checklists.md "Assembly" and "The cart".
 ```
@@ -101,6 +102,7 @@ Return a table: row, target, measured, PASS / FAIL / NOT PROVEN, how. Do not fix
 
 ```text
 Write review.md for a person who does not speak engineering: what was designed, a picture, what was proven, what was not,
-the three biggest risks, what it costs, and the exact decisions they must make, each with your recommendation. Use the
+the three biggest risks, what it costs, and every provisional choice: what we picked, why, and what changes if they pick
+another. Use the
 plain word first and the technical one in brackets. One page.
 ```

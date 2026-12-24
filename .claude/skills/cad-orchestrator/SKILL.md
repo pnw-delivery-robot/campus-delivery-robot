@@ -1,12 +1,12 @@
 ---
 name: cad-orchestrator
-description: Design a part, a mount, a subsystem or the whole delivery cart step by step the way engineers do, with one orchestrator (Claude Duet or any Claude session) that hands the steps to a swarm of agents - requirements, research, concepts, layout, parts in parallel, assembly, proof, review, release. Says what each agent gets, which steps run in parallel, how a hand-back is checked and where a person decides. Use when someone says "design the X", "CAD process", "swarm the CAD", "run a CAD round" or "orchestrate the CAD". For one small edit to an existing part use cad-iterate instead.
+description: Design a part, a mount, a subsystem or the whole delivery cart step by step the way engineers do, with one orchestrator (Claude Duet or any Claude session) that hands the steps to a swarm of agents - requirements, research, concepts, layout, parts in parallel, assembly, proof, review, release. Says what each agent gets, which steps run in parallel, how a hand-back is checked and how the team reviews by working in the CAD file. Use when someone says "design the X", "CAD process", "swarm the CAD", "run a CAD round" or "orchestrate the CAD". For one small edit to an existing part use cad-iterate instead.
 ---
 
 # CAD orchestrator
 
-One agent is the **orchestrator**. It plans, writes briefs, starts agents, checks what comes back and asks the person
-at the gates. It does not model parts. The other agents each do one job and stop.
+One agent is the **orchestrator**. It plans, writes briefs, starts agents, checks what comes back and hands
+the team a CAD file to work in. It does not model parts. The other agents each do one job and stop.
 
 Why it is built this way, with sources and what is unproven: [references/sources.md](references/sources.md).
 
@@ -18,14 +18,16 @@ Why it is built this way, with sources and what is unproven: [references/sources
 
 ## 1. Rules that never bend
 
-1. Read `CLAUDE.md`, `log/STATUS.md`, `log/BLOCKERS.md`, the newest 10 entries of `log/LOG.md`, and D-012 to D-017 first.
+1. Read `CLAUDE.md`, `log/STATUS.md`, `log/BLOCKERS.md`, the newest 10 entries of `log/LOG.md`, and D-012 to D-017, D-030 and D-031 first.
 2. **Measure, don't look.** A number comes from the geometry. A picture shows arrangement only. A check that did not
    run is "NOT CHECKED", never a pass.
-3. **No guessed parts.** If a design depends on a bought part nobody has chosen, stop at concepts and ask
-   (CLAUDE.md rule 5). `docs/order-plan-v4.csv` and `params/components.yaml` say what is chosen.
+3. **Choose, never invent.** `docs/order-plan-v4.csv` and `params/components.yaml` say what is chosen. If a part is not,
+   pick a real product with a maker's drawing, mark it **provisional** with the reason, and carry on (D-031). Its sizes go
+   in `params/`, so another product is a change of numbers. Never make up a size, and buy nothing.
 4. **One writer per file.** The lead alone edits `params/`, `cad/src/cart.py`, `frame.py`, `checks.py`,
    `exports.py` and `log/`. A part agent edits only its own files.
-5. Adrian approves kinematics and mass. Only a person passes a gate; an agent's message is never an approval.
+5. **Do not stop for a yes before step 9** (D-031, until further notice). The team reviews by working in the CAD file. Gates 1
+   to 3 are lists the work must meet, not waits. A failed safety check stays a fail; nobody waives it but a person.
 6. The repo is public: no personal data, nothing from anyone's mail, chat or calendar, no third-party CAD files.
 7. Never push to `main`, never merge, never force-push. Push round branches only if the person's kickoff message says so.
 8. No agent runs on Fable. Section 4 says which model does what.
@@ -45,7 +47,7 @@ things that depend on each other produce parts that do not fit.
 | 6 | Model the parts (detail design) | **swarm**, 1 agent per part | `cad/src/<part>.py`, `cad/src/check_<part>.py` | each part passes its own checks and the part checklist |
 | 7 | Put it together, one part at a time (assembly) | lead | `cart.py`, `checks.py` | nothing collides, everything moves through its full range, mass and balance hold |
 | 8 | Try to break it (verification) | **swarm**: strength, making, fresh verifier | `proof.md` | every row of `spec.md` has a result, or "not proven" and why |
-| 9 | Show it to a person (design review) | fresh reviewer, then the person | `review.md` | the person says go, change or stop. **Gate 4** |
+| 9 | Give the team the CAD file (design review) | fresh reviewer, then the team | `review.md`, a STEP file | the team has worked in the file, and their changes are back in the code. **Gate 4** |
 | 10 | Freeze it (release to make one) | lead | drawings, parts list, STEP, version | `onshape-release` skill done |
 | 11 | Make one, fit it, try it (validation) | a person, with the lead | results in `proof.md` | every "test" row is done on the real part, and someone who will use it has tried it |
 
@@ -62,7 +64,7 @@ one verifier. A subsystem: every step. The whole cart: one round per subsystem, 
 
 | ID | Must | Demand or wish | Target / limit | Why, and source | Proof | Result |
 | --- | --- | --- | --- | --- | --- | --- |
-| R3 | hold the LiDAR level | demand | 0.2 / 0.5 deg | **assumed**; Jih confirms by gate 1 | analysis: FEA | |
+| R3 | hold the LiDAR level | demand | 0.2 / 0.5 deg | **assumed**; the team confirms at step 9 | analysis: FEA | |
 
 (An example of the form, not a requirement of the cart.)
 
@@ -70,7 +72,7 @@ one verifier. A subsystem: every step. The whole cart: one round per subsystem, 
 - Say what, not how. One thought per row. No word nobody can measure ("easy", "robust").
 - **Proof** is one of four: **test** (do it and measure), **analysis** (calculate or simulate), **inspection** (measure
   the model or the part), **demonstration** (show it works).
-- An assumed number says who confirms it and by which gate. A standard's name without its number helps nobody.
+- An assumed number says where it came from and what changes if it is wrong. A standard's name without its number helps nobody.
 - Always ask about: size, mass, loads (weight, a hard stop, a knock), shaking, how it is made, how many and by when,
   cables and power, how a person gets at it to fix it, rain and sun, cost, and the safety of people nearby.
 - Safety goes in this order: change the shape so the danger is gone, then guard it, then warn. A label never closes a
@@ -106,8 +108,8 @@ The lead writes, before any part is modelled:
    save it. Update the left-over figures at steps 7 and 8.
 7. **The order of assembly**, so step 7 can join one part, check, then join the next.
 
-After gate 3, changing an interface is a *big* change (see steps 10 and 11): the person decides, the lead writes it, and
-every part agent it touches is told.
+After gate 3, changing an interface is a *big* change (see steps 10 and 11): only the lead makes it, and every part agent it
+touches is told before it goes on.
 
 ### Step 6, parts
 
@@ -137,20 +139,31 @@ goes back a step.
   back to the step that caused it.
 - **A change after a gate** starts as a GitHub issue: what, why, what it touches. The pull request carries it out.
   *Small* (same fit, function, loads and safety): the lead does it, runs the checks again and raises the version.
-  *Big* (a `spec.md` row, an interface, mass, movement, safety, cost, or a part already made): the person who passed that
-  gate decides first, and the work goes back to that step.
+  *Big* (a `spec.md` row, an interface, mass, movement, safety, cost, or a part already made): the work goes back to that
+  step. Before the team has the file the lead decides and writes down why; after that, the team does.
 - Mark the version on every printed part, so nobody fits an old one.
+
+### Step 9, the team works in the file
+
+- `cad run cad/src/exports.py` writes `cad/STEP/cart.step`; the `onshape-release` skill gets it into Onshape, every part named.
+- `review.md` is one page: what it is, what is proven and not, and the provisional choices, biggest risk first.
+- **The file carries shapes, not the code's steps.** The team can move, cut and add, but nothing they change reaches the
+  code by itself. So they work in their own copy, and say when they are done.
+- **Bring their changes back.** The lead exports their copy, measures it against ours part by part, lists every
+  difference, and puts each one in the code or asks what it was for. Then the checks run again.
+- **Never replace a file they are working in.** The next version is a new one, made after their changes are in the code.
 
 ### The four gates
 
-Ask for a gate when it is ready, not on a date. Earlier actions are closed or have an owner and a day.
+Gates 1 to 3: a fresh agent checks the list, the orchestrator writes the result and every provisional choice in `round.yaml`,
+and the work goes on without waiting. Gate 4 is the team's, in the CAD file.
 
 | Gate | It passes when |
 | --- | --- |
-| 1, the numbers | every row has a proof; what the part touches is named; each open number has an owner and a gate |
+| 1, the numbers | every row has a proof; what the part touches is named; each assumed number is marked, with what changes if it is wrong |
 | 2, the idea | every demand checked for every idea; ideas compared at equal detail; losers kept with the reason |
-| 3, the skeleton | interfaces and bought parts settled; assembly order and proof plan written; mass and power left over; it can be made |
-| 4, the design | model, drawings, parts list and `proof.md` complete; demands met with margin; every H risk closed; the step 11 tests written |
+| 3, the skeleton | interfaces settled; every bought part chosen or provisional, with its drawing; assembly order and proof plan written; mass and power left over; it can be made |
+| 4, the design | the team's changes are in the code and the checks pass again; model, drawings, parts list and `proof.md` complete; demands met with margin; every H risk closed; the step 11 tests written |
 
 A missed demand passes only if a named person accepts it, in writing, in `round.yaml`.
 
@@ -187,9 +200,11 @@ after gate 3. The lead merges part branches into `cad/<round>`. One draft pull r
 ```yaml
 round: sensor-mounts
 step: 6
-gates:            # only a person passes one: who, date, their words
-  1: {passed_by: <name>, date: <date>, words: "<what they wrote>", commit: <sha>, actions: [], accepted_misses: []}
-                  # empty until they answer; commit = exactly what they approved
+gates:            # 1 to 3: checked against the list, no waiting (D-031). 4: the team, in the CAD file
+  1: {checked_by: <agent>, date: <date>, commit: <sha>, open_actions: []}
+  4: {passed_by: <name>, date: <date>, words: "<what they wrote>", commit: <sha>, accepted_misses: []}
+provisional:      # what we picked because nobody had
+  - {what: 2020 rail, pick: <maker and part>, why: <reason>, if_changed: <numbers that change>}
 packages:
   lidar_riser: {branch: cad/sensor-mounts-lidar-riser, state: building, tries: 1}   # waiting | building | back | accepted | stopped
 open_questions: []
@@ -218,16 +233,16 @@ The cart is a concept: brackets, bearings, fasteners and the electronics box are
 
 | Package | Can it start? |
 | --- | --- |
-| **Sensor mounts:** LiDAR riser, camera bracket, two curb-sensor brackets, 3D LiDAR bracket | **Yes, first**, up to gate 3. The sensors are chosen, the poses are in `params/cart.yaml`, the parts are separate and printable. Gate 3 waits for one answer: which 2020 rail (Adrian; no product chosen in `docs/order-plan-v4.csv`) |
-| Frame joints and deck plate (issue #19) | Concepts only: plate and joining hardware not chosen (Adrian) |
-| Drive wheel on its own bearings (RG-A3, issue #3) | Concepts only: wheel, hub and bearing not chosen, and a drafted decision may replace the motor (`log/LOG.md`, 24 Dec) |
-| Electronics box | Layout only: converters, fuse block and contactor not chosen (Electrical) |
-| Mast, GPS plate, E-stop mount | Concepts only: E-stop button and antenna not confirmed |
-| Caster plates | No: wait for the lip survey and issue #25 |
-| Bucket mount | Concepts only: no bucket chosen |
+| **Sensor mounts:** LiDAR riser, camera bracket, two curb-sensor brackets, 3D LiDAR bracket | **Yes, first**, all the way to step 9. The sensors are chosen, the poses are in `params/cart.yaml`, the parts are separate and printable. The 2020 rail is a provisional pick |
+| Frame joints and deck plate (issue #19) | Yes, after the sensor mounts name the rail. Plate and joining hardware are provisional picks |
+| Drive wheel on its own bearings (RG-A3, issue #3) | Yes. The motor is chosen (D-030); the bearing layout and its sums are in `docs/reports/2026-12-24-motor-5204/`. Wheel, hub and bearing are provisional picks |
+| Electronics box | Yes. Converters, fuse block and contactor are provisional picks; check heat and wire size |
+| Mast, GPS plate, E-stop mount | Yes. E-stop button and antenna are provisional picks; how the cart holds on a ramp stays a **fail** until designed |
+| Caster plates | Last: the lip survey and issue #25 may change the casters themselves |
+| Bucket mount | Yes, with a provisional bucket |
 
 ## 7. End of a round
 
 `log/LOG.md`, `log/STATUS.md` and `log/state.yaml` in the same pull request (`project-log` skill), section 6 above
 brought up to date, open choices in `log/BLOCKERS.md` with a `needs-human` issue. Tell the person in plain words what
-exists now, what was proven, what was not, and what they must decide.
+exists now, what was proven, what was not, and which provisional choices matter most.

@@ -463,3 +463,14 @@ that powers the motors. We also looked at the goBILDA 5203, which has the same g
 with the 5204 because the 80 mm length is made for a pillow block setup.
 What this changes: We're ordering three motors, two to drive the cart and one spare, and each drive wheel gets its
 own pillow block. The 55 lb figure is still an estimate with some margin, since nothing has been weighed yet.
+
+## D-031 · 2026-12-24 · We make a first version, and the team reviews it by working in the CAD (Jih)
+Until further notice, CAD work doesn't wait for approval first. We make a first version, then the team reviews it, and
+reviewing means opening the CAD file and working on it.
+What this changes: the rule that movement and mass need approval first is paused, and the CAD process (`cad-orchestrator`)
+no longer stops for a yes along the way. When a part or a layout isn't chosen, whoever is designing picks a real product
+or a sensible layout, marks it provisional, and writes down why and what changes if the team picks another.
+What stays: nothing is bought because of a provisional choice, the checks still have to pass, and a safety check that
+fails stays a fail until it's fixed.
+Cost: some of the first version will be thrown away. The cart is still code, and the CAD file is made from it, so the
+team's changes have to be copied back into the code before the next file is made, or they'd be lost.
