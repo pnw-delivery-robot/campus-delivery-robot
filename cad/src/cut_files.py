@@ -1,0 +1,75 @@
+# /// script
+# dependencies = ["pyyaml"]
+# ///
+"""DRAFT: the flat outlines to send to the water jet, one model per plate, in millimetres at true size (no kerf allowance).
+
+They are sliced from the same solids as the assembly, so they cannot drift from it. Export: cad model export <id> x.dxf.
+cut_coupon is the first thing to cut: it tells whether our machine's holes and edges come out at size.
+"""
+import build123d as bd
+from cad import model
+
+import hybrid_frame as hf
+import sensor_mounts as m
+
+
+def outline(solid, origin, x_dir, z_dir, name):
+    """The section of a plate through origin, laid flat with its corner at 0, 0."""
+    plane = bd.Plane(origin=origin, x_dir=x_dir, z_dir=z_dir)
+    faces = bd.section(solid, section_by=plane).faces()
+    assert len(faces) == 1, (name, len(faces))
+    flat = plane.location.inverse() * faces[0]
+    low = flat.bounding_box().min
+    flat = flat.moved(bd.Location((-low.X, -low.Y, -low.Z)))
+    flat.label = name
+    size = flat.bounding_box().size
+    holes = len(flat.inner_wires())
+    print(f"{name}: {size.X:.1f} x {size.Y:.1f} mm, {holes} cut-outs, {flat.area / 100:.1f} cm2")
+    return flat
+
+
+@model
+def cut_l2_cheek():
+    return outline(m.l2_cheek(1), (0, 10 + m.T / 2, 0), m.X, m.neg(m.Y), "cut_l2_cheek")
+
+
+@model
+def cut_l2_plate():
+    p = m.poses()
+    return outline(m.l2_plate(), m.add(p["l2_base"], p["l2_axis"], -0.2), m.Y, p["l2_axis"], "cut_l2_plate")
+
+
+@model
+def cut_camera_plate():
+    return outline(m.camera_plate(), (-20 + m.T / 2, 0, 0), m.Y, m.X, "cut_camera_plate")
+
+
+@model
+def cut_foot_tee():
+    return outline(m.foot_tee(), (-40 - m.T / 2, 0, 0), m.Y, m.X, "cut_foot_tee")
+
+
+@model
+def cut_floor():
+    return outline(hf.floor(), (0, 0, 205 + hf.FLOOR_T / 2), m.X, m.Z, "cut_floor")
+
+
+@model
+def cut_coupon():
+    """110 x 40, with the real holes (M3, M4, M5) in 0.2 mm steps and one 20 mm notch that must slide over the rail."""
+    s = m.ext(0, 110, 0, 40, 0, m.T)
+    for i, d in enumerate((3.2, 3.4, 3.6, 4.3, 4.5, 4.7)):
+        s -= m.rod((9 + 9 * i, 30, -1), m.Z, 6, d)
+    for i, d in enumerate((5.1, 5.3, 5.5, 5.8)):
+        s -= m.rod((9 + 12 * i, 14, -1), m.Z, 6, d)
+    s -= m.ext(74, 94.3, 20, 41, -1, 6)
+    return outline(s, (0, 0, m.T / 2), m.X, m.Z, "cut_coupon")
+
+
+if __name__ == "__main__":
+    cut_l2_cheek()
+    cut_l2_plate()
+    cut_camera_plate()
+    cut_foot_tee()
+    cut_floor()
+    cut_coupon()
