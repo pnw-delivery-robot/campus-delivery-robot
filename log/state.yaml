@@ -15,7 +15,7 @@ deliverables:
   ros_launch_bridge: working   # control.launch.py (mux, teleop) for the real cart; the Gazebo launch and bridge removed (D-024)
   cad: working          # concept v2; 24 Dec: 5204 motors, two placeholder pillow blocks per wheel (provisional), drive axle fit check
   routing_interface: in_progress
-  perception: in_progress   # MVP in sim
+  perception: in_progress   # MVP in sim; 24 Dec: silence means stop in the safety monitor, logic tests only
   eval: in_progress
   repo_ci: working        # CI green on GitHub 2026-12-02
   dev_env: in_progress   # Linux verified; Mac: env, build, teleop start; Unity 6000.3.30f1 and the CLI run (10 Dec); Gazebo no longer needed (D-022)

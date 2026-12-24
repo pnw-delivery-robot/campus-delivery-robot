@@ -1,7 +1,8 @@
 """Forward 3D LiDAR -> how far the cart can drive before it meets something.
 
     /lidar3d/points (PointCloud2, sensor frame)  ->  /perception/clear_3d (Float32, metres ahead of the cart's
-                                                     front; inf when the swept volume is clear)
+                                                     front; inf when the swept volume is clear; not sent for
+                                                     an empty or almost empty cloud, so the monitor stops)
                                                      /perception/front_3d (String, for people and tests)
 Runs on the robot computer (numpy only). The safety monitor takes the smaller of this and the 2D LiDAR's
 corridor distance, so this node can only add stops. Logic and its limits: cart_perception/sweep3d.py.
@@ -22,7 +23,7 @@ class FrontClearance(Node):
         super().__init__("front_clearance")
         for name, default in (("mount", [0.0, 0.0, 0.8, 0.0, 1.8326, 0.0]), ("front_x", 0.13), ("half_width", 0.27),
                               ("margin", 0.15), ("top", 0.90), ("x_far", 6.0), ("h_min", 0.08), ("step_min", 0.04),
-                              ("min_points", 3), ("underside", 0.185),
+                              ("min_points", 3), ("min_cloud", 100), ("underside", 0.185),
                               ("body_x_min", -0.505), ("body_x_max", 0.13), ("body_half_width", 0.27)):
             self.declare_parameter(name, default)
         self.pub = self.create_publisher(Float32, "/perception/clear_3d", 10)
@@ -37,8 +38,9 @@ class FrontClearance(Node):
         res = sweep3d.sweep_clearance(pts, g("front_x"), g("half_width"), g("margin"), g("top"),
                                       (g("body_x_min"), g("body_x_max"), g("body_half_width")), g("x_far"),
                                       h_min=g("h_min"), step_min=g("step_min"), min_points=g("min_points"),
-                                      underside=g("underside"))
-        self.pub.publish(Float32(data=float(res["clear_m"])))
+                                      underside=g("underside"), min_cloud=g("min_cloud"))
+        if res["kind"] != "no-data":
+            self.pub.publish(Float32(data=float(res["clear_m"])))
         self.spub.publish(String(data=f"{res['kind']} clear_m={res['clear_m']:.2f} points={res['points']} "
                                       f"above_ground={res['obstacle_points']} returns={len(pts)}"))
 

@@ -182,8 +182,8 @@ def tof_zone_ranges(ranges, angle_min, angle_increment, zone_half, offset):
 def tof_slope(r_near, r_far, z, pitch, offset):
     """How steeply the ground falls away between the two zones' ground points, as the cart sees it
     (+ = falling, - = rising, 0 = flat; 1/12 is a legal ramp starting ahead). None without a far reading."""
-    if not (math.isfinite(r_near) and math.isfinite(r_far)):
-        return None
+    if not (math.isfinite(r_near) and math.isfinite(r_far) and r_near > 0 and r_far > 0):
+        return None                 # nothing came back, or a driver's 0 for "no reading"
     xn, zn = r_near * math.cos(pitch + offset), z - r_near * math.sin(pitch + offset)
     xf, zf = r_far * math.cos(pitch - offset), z - r_far * math.sin(pitch - offset)
     if xf - xn < 0.02:
@@ -226,6 +226,93 @@ def speed_scale(clear, stop_dist, slow_dist):
     if clear >= slow_dist:
         return 1.0
     return (clear - stop_dist) / (slow_dist - stop_dist)
+
+
+# ---------------------------------------------------------------- silence means stop
+# Every time `t` below comes from a steady clock (time.monotonic), never from ROS time: simulated time that nobody
+# publishes stands at 0, and then nothing ever looks old.
+def silent_inputs(last_seen, timeouts, t):
+    """Names in `timeouts` that never gave usable data (None or missing in last_seen) or not within their timeout."""
+    return [n for n, limit in timeouts.items() if last_seen.get(n) is None or t - last_seen[n] > limit]
+
+
+class ClockCheck:
+    """Does ROS time advance? Not until it has been seen to, and not again once it stands still for `timeout` s."""
+
+    def __init__(self):
+        self.last = self.moved_at = None
+
+    def update(self, ros_t, t, timeout=0.5):
+        if self.last is not None and ros_t != self.last:
+            self.moved_at = t
+        self.last = ros_t
+        return self.moved_at is not None and t - self.moved_at <= timeout
+
+
+class StopHold:
+    """A stop that ends only after `resume_after` seconds without a reason to stop. Starts stopped."""
+
+    def __init__(self):
+        self.stopped, self.clear_since, self.stops = True, None, 0
+
+    def update(self, stop, t, resume_after):
+        if stop:
+            self.stops += not self.stopped
+            self.stopped, self.clear_since = True, None
+        elif self.stopped:
+            if self.clear_since is None:
+                self.clear_since = t
+            self.stopped = t - self.clear_since < resume_after
+        return self.stopped
+
+
+def limit_command(v, w, reverse_limit, yaw_limit):
+    """Slow a command down until neither the reverse speed nor the yaw rate is over its limit. Speed and yaw rate
+    shrink together, so the cart keeps to the curve that was asked for instead of running wide of it."""
+    k = 1.0
+    if v < 0:
+        k = min(k, reverse_limit / -v)
+    if w:
+        k = min(k, yaw_limit / abs(w))
+    return v * k, w * k
+
+
+def wheel_speeds(v, w, track):
+    """(left, right) wheel speed in m/s for a cart speed v and yaw rate w (left turn positive)."""
+    return v - w * track / 2, v + w * track / 2
+
+
+class WheelFault:
+    """Wheel speed commanded against measured, for ONE wheel: a dead motor, a jam, a loose encoder plug, a runaway.
+
+    A wheel needs time to follow, so any speed between the command and a slow follower of it (`accel`) is right,
+    give or take `tolerance`. Outside that band for `hold` seconds is a fault. It stays a fault until reset():
+    a person's act, with the cart standing still. No reading (None, NaN) counts as outside the band.
+    It judges only when called: the caller must also stop when the measurement itself goes quiet.
+    It cannot see a stripped gearbox or a slipping hub: the encoder sits on the motor.
+    The numbers are provisional, never tried on the real motors.
+    """
+
+    def __init__(self, tolerance=0.15, hold=0.2, accel=0.5):
+        self.tolerance, self.hold, self.accel = tolerance, hold, accel
+        self.reset()
+
+    def reset(self):
+        self.fault, self.follower, self.t, self.bad_since = False, 0.0, None, None
+
+    def update(self, commanded, measured, t):
+        """Speeds in m/s, t in seconds. Returns True while the cart must stand still."""
+        step = self.accel * (0.0 if self.t is None else t - self.t)
+        self.follower += max(-step, min(step, commanded - self.follower))
+        self.t = t
+        lo, hi = sorted((commanded, self.follower))
+        if measured is not None and lo - self.tolerance <= measured <= hi + self.tolerance:
+            self.bad_since = None
+        else:
+            if self.bad_since is None:
+                self.bad_since = t
+            self.fault = self.fault or t - self.bad_since >= self.hold
+        return self.fault
 
 
 # ---------------------------------------------------------------- camera projection

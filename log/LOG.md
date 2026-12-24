@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 (silence means stop: the safety monitor) · Claude, for Jih · feat/stop-on-silence
+Goal: the whole-cart check Jih asked for found that the cart kept its last speed when commands or sensors went silent.
+Did: the safety monitor sends `/cmd_vel` 20 times a second and sends zero without a command for 0.3 s, without fresh 2D LiDAR, 3D LiDAR or either curb sensor, with an almost empty scan, or when ROS time stands still. It
+starts stopped. Each curb sensor reports for itself (`/perception/drop_left`, `drop_right`), so a dead one no longer hides the other. Reversing at most 0.3 m/s, turning at most 0.4 rad/s, since nothing looks behind.
+`use_sim_time` is now false by default. `core.WheelFault` (a dead motor or encoder) is written and tested, not wired in: nothing publishes wheel speeds.
+Evidence: `cart_perception/test` 65 passed; 45 of them fail on the old code; a second reviewer's 1,500-step random fault run (fake ROS) found no wrong movement. **Not run under real ROS 2, nothing on hardware.** All limits provisional.
+Didn't finish: if the Pi, the monitor or the USB cable dies, only the motor driver's own timeout can stop the cart, and there is no driver in the repo; `cart_perception/README.md` lists what it must do.
+Next: a bench try with real sensors; the driver.
+
 ## 2026-12-24 (two pillow blocks per wheel) · Claude, for Jih · claude/amazing-pascal-4e09e8
 Goal: settle the two points the entry below left open. Jih, 24 Dec: make a first version, then the team works on it in the CAD
 file. So the 0.10 kg stays, and two pillow blocks per wheel are drawn, both between motor and tyre. Provisional.
