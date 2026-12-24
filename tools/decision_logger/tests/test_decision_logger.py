@@ -239,6 +239,12 @@ def test_a_damaged_key_is_explained_without_showing_it(monkeypatch, broken):
     assert "my" not in str(problem.value)
 
 
+def test_a_key_id_is_not_mistaken_for_a_key(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "apikey_" + "x" * 5)
+    with pytest.raises(BadKey, match="not the key"):
+        key_from_environment()
+
+
 # --- the whole trip: chat, draft, a person's yes, public log ---
 
 class PretendClaude:

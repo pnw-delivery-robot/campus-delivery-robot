@@ -5,11 +5,11 @@ Did: Jih asked for something that reads the team's Discord, can tell a decision 
 decision down so anyone can follow it (D-028). Added `tools/decision_logger/`: the Discord reader (read-only), the
 judging, the plain-code checks, the writing, the publishing, a template for the private repo it runs in, 14 made-up
 conversations to test the judgement, and a CI job for its tests.
-Evidence: `python -m pytest` in `tools/decision_logger`, 39 passed, with a pretend Discord and a pretend Claude. The two
+Evidence: `python -m pytest` in `tools/decision_logger`, 40 passed, with a pretend Discord and a pretend Claude. The two
 workflows' git steps were run by hand on throwaway repos with a stand-in for `gh`.
 Fixed the same day: Jih's first `evaluate` stopped at an empty "400". An API key pasted with a terminal's invisible paste
-marks gives the same 400 here; the marks are now removed, and errors say more. Not yet confirmed on Jih's Mac.
-Not done: it has never read the real server, and the AI's judgement has never been run (no API key here).
+marks gives the same 400 here; the marks are now removed, and errors say more. `evaluate` now runs on Jih's Mac.
+Not done: it has never read the real server, and the 14 test chats have not all been reported yet (first 9 right).
 Next: Jih runs `python -m decision_logger evaluate`, then decides whether to switch it on (steps in its README).
 
 ## 2026-12-23 (the real cart: what is assumed or missing) · Claude, for Jih · docs/cart-unknowns-2026-12-23

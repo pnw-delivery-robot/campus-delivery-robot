@@ -30,6 +30,11 @@ def key_from_environment() -> str | None:
     if not key:
         return None  # the SDK then looks for an `ant auth login` sign-in
     key = re.sub(r"\x1b?\[20[01]~", "", key).strip()
+    if key.startswith("apikey_"):
+        raise BadKey(
+            "ANTHROPIC_API_KEY holds the key's ID (apikey_...), not the key. The key starts with sk-ant- and the "
+            "Console shows it only once, when you create it. If you didn't save it, make a new one."
+        )
     if not re.fullmatch(r"[!-~]+", key):
         raise BadKey("ANTHROPIC_API_KEY has a space or a hidden character in it. Copy the key again and set it once more.")
     return key
