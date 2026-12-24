@@ -33,7 +33,8 @@ Why: agents do not remember earlier sessions, and three people plus many agent r
 Geometry, masses, motor limits and sensor specs live in `params/cart.yaml`. Generated files (the Unity campus
 GLBs, manifests and `cart.json` in `unity/com.pnw.campus-sim/Campus/`, the Unity scene `CampusBatch` builds, and
 the built campus in `build/campus/`) are never edited by hand, in the Unity Editor or anywhere else: change the
-params or the generator and rebuild. Adrian approves changes to kinematics and mass.
+params or the generator and rebuild. Changes to kinematics and mass do not wait for approval until further notice (D-031):
+make them, mark them provisional, say why.
 
 ## 3. Secrets and personal data
 
@@ -53,6 +54,10 @@ Label every sim result "simulation only". The Unity campus has no glare, rain or
 
 If a task needs a decision only the team can make (a part, a budget line, a design trade), stop and record it in
 `log/BLOCKERS.md` and open a GitHub issue labelled `needs-human` instead of guessing.
+
+Exception, until further notice (D-031): the first version of the CAD does not stop for an unchosen part or layout. Pick a
+real product with a maker's drawing, or a layout with its sums, mark it provisional and carry on. Still stop before
+buying or spending, and never pass a safety check that fails.
 
 ## 6. Working conventions
 
