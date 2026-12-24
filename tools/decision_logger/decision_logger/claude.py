@@ -1,0 +1,50 @@
+"""The one place that talks to Claude. Everything else asks through `Claude.ask`."""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import TypeVar
+
+import anthropic
+from pydantic import BaseModel
+
+PROMPTS = Path(__file__).parent / "prompts"
+Answer = TypeVar("Answer", bound=BaseModel)
+
+
+class NoAnswer(RuntimeError):
+    pass
+
+
+class Claude:
+    def __init__(self, model: str = "claude-opus-5-6", client: anthropic.Anthropic | None = None):
+        self.model = model
+        self.client = client or anthropic.Anthropic()
+        self.tokens_in = self.tokens_out = 0
+
+    def ask(self, prompt: str, material: str, shape: type[Answer]) -> Answer:
+        """Send one prompt file plus the material it needs, and get back a filled-in `shape`."""
+        problem = ""
+        for _ in range(2):  # an answer that breaks the shape is worth one more try
+            try:
+                with self.client.beta.messages.stream(
+                    model=self.model,
+                    max_tokens=64000,
+                    system=(PROMPTS / f"{prompt}.md").read_text(encoding="utf-8"),
+                    messages=[{"role": "user", "content": material}],
+                    output_config={"effort": "high"},
+                    output_format=shape,
+                    betas=["server-side-fallback-2026-07-01"],
+                    fallbacks="default",
+                ) as stream:
+                    reply = stream.get_final_message()
+            except ValueError as error:  # cut-short JSON; API errors are not ValueErrors and pass through
+                problem = type(error).__name__
+                continue
+            self.tokens_in += reply.usage.input_tokens
+            self.tokens_out += reply.usage.output_tokens
+            if reply.stop_reason == "end_turn" and reply.parsed_output is not None:
+                return reply.parsed_output
+            problem = str(reply.stop_reason)
+            if problem == "refusal":
+                break
+        raise NoAnswer(f"Claude gave no usable answer to the '{prompt}' step ({problem}).")

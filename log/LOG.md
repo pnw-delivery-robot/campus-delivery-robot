@@ -1,5 +1,15 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 (decision logger, not switched on) · Claude, for Jih · feat/decision-logger
+Did: Jih asked for something that reads the team's Discord, can tell a decision from a discussion, and writes the
+decision down so anyone can follow it (D-028). Added `tools/decision_logger/`: the Discord reader (read-only), the
+judging, the plain-code checks, the writing, the publishing, a template for the private repo it runs in, 14 made-up
+conversations to test the judgement, and a CI job for its tests.
+Evidence: `python -m pytest` in `tools/decision_logger`, 32 passed, with a pretend Discord and a pretend Claude. The two
+workflows' git steps were run by hand on throwaway repos with a stand-in for `gh`.
+Not done: it has never read the real server, and the AI's judgement has never been run (no API key here).
+Next: Jih runs `python -m decision_logger evaluate`, then decides whether to switch it on (steps in its README).
+
 ## 2026-12-23 (the real cart: what is assumed or missing) · Claude, for Jih · docs/cart-unknowns-2026-12-23
 Did: Jih asked to keep checking what is assumed or missing on the cart and fix it. Read the design, params, budget,
 decisions and open issues against makers' pages. Corrected: the RoboClaw does have a communications timeout, and the

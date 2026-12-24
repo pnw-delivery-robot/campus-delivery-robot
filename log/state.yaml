@@ -1,5 +1,5 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
-updated: 2026-12-23
+updated: 2026-12-24
 deliverables:
   gazebo_simulator: removed   # D-024 (finalized D-022, frozen D-018): only at the tag gazebo-final and branch gazebo-archived (0449e7f); the states below that say "working" in simulation are Gazebo results, history
   unity_simulator: in_progress   # simulator of record and source of truth since D-022; D-019, D-020: four layers built and checked in Python (build_all.py); built inside Unity 6000.3.30f1 on Jih's Mac 10 Dec: report clean, EditMode 44/44 (docs/reports/2026-12-10-unity-first-run/); grass tufts read as grass, ground check 30/30 (docs/reports/2026-12-10-unity-tufts/, looks only); Play mode and the Python link not run yet
@@ -19,6 +19,7 @@ deliverables:
   repo_ci: working        # CI green on GitHub 2026-12-02
   dev_env: in_progress   # Linux verified; Mac: env, build, teleop start; Unity 6000.3.30f1 and the CLI run (10 Dec); Gazebo no longer needed (D-022)
   team_goals: in_progress   # GitHub issues + Discord webhook channel
+  decision_logger: in_progress   # D-028; tests pass with pretend Discord and Claude; not switched on, real judgement not tried
   agent_skills: working
   robustness_dr: working   # simulation only
 known_issues:
