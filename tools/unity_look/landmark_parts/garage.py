@@ -31,16 +31,17 @@ TOWERS = {  # u0, v0, u1, v1, top of wall, roof rise
     "sw": (0.0, 0.0, 8.6, 12.4, 15.3, 2.3),
 }
 GUARD, RAIL = 1.07, 0.90  # m over the floor or a flight's nosings (IBC 1013.2, 1012.2)
+CAR_RGB = ((0.45, 0.05, 0.04), (0.55, 0.56, 0.58), (0.04, 0.07, 0.2), (0.75, 0.75, 0.73), (0.08, 0.08, 0.09), (0.3, 0.32, 0.34))
+# parked cars, chosen: level (0 the ground, 3 the roof deck), row of stalls (the order of `rows`), stall from the south, colour
 CARS = [
-    (8.5, 30.0, 0, (0.45, 0.05, 0.04)),
-    (3.4, 41.0, 0, (0.55, 0.56, 0.58)),
-    (14.9, 52.0, 0, (0.04, 0.07, 0.2)),
-    (58.6, 22.0, 0, (0.75, 0.75, 0.73)),
-    (66.9, 47.0, 0, (0.08, 0.08, 0.09)),
-    (58.6, 63.5, 0, (0.3, 0.32, 0.34)),
-    (66.9, 71.5, 0, (0.4, 0.05, 0.05)),
-    (3.4, 66.0, 0, (0.75, 0.75, 0.73)),
+    (3, 0, 10, 1), (3, 0, 19, 3), (3, 1, 14, 2), (3, 2, 16, 4), (3, 2, 25, 0), (3, 3, 3, 3), (3, 3, 18, 5), (3, 1, 6, 0),
+    (0, 0, 22, 4), (0, 0, 20, 3), (0, 0, 15, 0), (0, 1, 23, 1), (0, 1, 21, 5), (0, 1, 18, 3), (0, 1, 12, 2),
+    (0, 2, 27, 5), (0, 2, 24, 1), (0, 2, 19, 4), (0, 3, 23, 3), (0, 3, 22, 2), (0, 3, 17, 0), (0, 3, 11, 1),
+    (1, 0, 21, 2), (1, 1, 22, 3), (1, 2, 26, 0), (1, 3, 20, 4), (2, 0, 23, 1), (2, 1, 20, 5), (2, 2, 27, 3), (2, 3, 21, 2),
 ]
+# a car's cross-sections: along it, half width, lower and upper edge (m); then its glazed part: along, half width, height
+CAR_BODY = ((2.35, 0.76, 0.40, 0.70), (2.2, 0.88, 0.24, 0.82), (1.4, 0.91, 0.21, 0.91), (-1.6, 0.91, 0.21, 0.96), (-2.35, 0.78, 0.40, 0.93))
+CAR_GLASS = ((1.0, 0.81, 0.90), (0.35, 0.66, 1.42), (-0.95, 0.66, 1.42), (-1.65, 0.80, 0.95))
 
 
 def lattice_png(px=256, cells=4, line=7) -> bytes:
@@ -318,22 +319,67 @@ def build(kit):
         (u1 - 5.7, u1 - 0.5, v0 + 2, v1 - 8, zr),
         (30.0, 41.0, v0 + 8, v1 - 14, zr),
     ]
-    for ua, ub, va, vb, zf in rows:
+    # the levels below: the same four rows, under the decks (the first level is what one sees through the car lanes)
+    stalls = [(ua, ub, va, vb, zf, DECKS[2]) for ua, ub, va, vb, zf in rows]
+    stalls += [(ua, ub, va, vb, None, top) for top in levels[:3] for ua, ub, va, vb, _ in rows[:4]]
+    for ua, ub, va, vb, zf, top in stalls:
         for k in range(int((vb - va) / 2.7) + 1):
             v = va + 2.7 * k
-            z = (zf(v) if zf else DECKS[2]) + 0.012
+            z = (zf(v) if zf else top) + 0.012
             deck.quad(white, P(ua, v - 0.06, z), P(ub, v - 0.06, z), P(ub, v + 0.06, z), P(ua, v + 0.06, z), (0, 0, 1))
+    for top in levels[:3]:                                     # their aisles' arrows, and tubes of light under the deck above
+        for ue, way in (((5.9 + 12.0) / 2, 1), (LX - (5.9 + 12.0) / 2, -1)):
+            for v in (24.0, 44.0, 64.0):
+                z = top + 0.012
+                q = [(-0.09, -1.2), (0.09, -1.2), (0.09, 0.3), (-0.09, 0.3)]
+                deck.quad(white, *(P(ue + way * a, v + way * c, z) for a, c in q), (0, 0, 1))
+                deck.tri(white, tuple(P(ue + way * a, v + way * c, z) for a, c in ((-0.35, 0.3), (0.35, 0.3), (0, 1.2))),
+                         (0, 0, 1), ((0, 0),) * 3)
+        above = levels[levels.index(top) + 1] - 0.3
+        for u in (3.3, 14.8, LX - 14.8, LX - 3.3):
+            for v in range(18, 79, 10):
+                box(deck, kit.mat((0.95, 0.93, 0.82)), u - 0.08, v - 0.6, u + 0.08, v + 0.6, above - 0.09, above)
     for u in (u0 - 0.5, u1 + 0.5):
         for v in (22.0, 46.0, 70.0):
             kit.cyl(deck, "steel_grey", P(u, v, DECKS[2]), 0.09, 7.5, 8)
             box(deck, "steel_grey", u - 0.9, v - 0.15, u + 0.9, v + 0.15, DECKS[2] + 7.4, DECKS[2] + 7.55)
-    for u, v, _, rgb in CARS:  # a few parked cars: two boxes each
-        for du, dv, z0, z1 in ((0.9, 2.2, 0.25, 0.85), (0.8, 1.15, 0.85, 1.4)):
-            box(deck, kit.mat(rgb), u - du, v - dv, u + du, v + dv, DECKS[2] + z0, DECKS[2] + z1)
-    for u, v in ((30.5, 79.0), (40.0, 77.5), (22.0, 81.0)):  # and three seen through the lanes, on the first ramp
-        zv = DECKS[0] * (v1 - v) / (v1 - v0)
-        for du, dv, z0, z1 in ((0.9, 2.2, 0.25, 0.85), (0.8, 1.15, 0.85, 1.4)):
-            box(deck, kit.mat((0.3, 0.31, 0.33)), u - du, v - dv, u + du, v + dv, zv + z0, zv + z1)
+
+    def car(rgb, u, v, z, way, along="u"):
+        """A parked car of flat faces, nose towards `way` along u (or v), its wheels on z(offset along it)."""
+        def at(a, w, h):
+            a, w = a * way, w * way
+            return P(u + a, v + w, z(a) + h) if along == "u" else P(u - w, v + a, z(a) + h)
+
+        def put(mat, *q):
+            q = [np.array(at(*x)) for x in q]
+            n = np.cross(q[1] - q[0], q[2] - q[0])
+            deck.quad(mat, *q, n / np.linalg.norm(n))
+        paint, glass, black = kit.mat(rgb), kit.mat("glass_dark"), kit.mat((0.08, 0.08, 0.09))
+        for (a, w, lo, hi), (a2, w2, lo2, hi2) in zip(CAR_BODY, CAR_BODY[1:]):
+            put(paint, (a, w, hi), (a2, w2, hi2), (a2, -w2, hi2), (a, -w, hi))
+            for s in (1, -1):
+                q = [(a, s * w, lo), (a2, s * w2, lo2), (a2, s * w2, hi2), (a, s * w, hi)]
+                put(paint, *q[::s])
+        for (a, w, lo, hi), s in ((CAR_BODY[0], 1), (CAR_BODY[-1], -1)):
+            put(paint, *[(a, -w, lo), (a, w, lo), (a, w, hi), (a, -w, hi)][::s])
+        for k, ((a, w, h), (a2, w2, h2)) in enumerate(zip(CAR_GLASS, CAR_GLASS[1:])):
+            put(paint if k == 1 else glass, (a, w, h), (a2, w2, h2), (a2, -w2, h2), (a, -w, h))
+        (a0, w0, h0_), (a1, w1, h1_), (a2, w2, h2_), (a3, w3, h3_) = CAR_GLASS
+        for s in (1, -1):
+            q = [(a0, s * w0, h0_), (a3, s * w3, h3_), (a2, s * w2, h2_), (a1, s * w1, h1_)]
+            put(glass, *q[::s])
+            for c in (1.42, -1.42):                            # a wheel: a flat octagon a little proud of the body
+                o = [(c + 0.32 * math.cos(math.radians(45 * i + 22.5)), s * 0.925,
+                      0.30 + 0.32 * math.sin(math.radians(45 * i + 22.5))) for i in range(8)]
+                for i in ((0, 1, 2, 3), (0, 3, 4, 7), (4, 5, 6, 7)):
+                    put(black, *[o[k] for k in i][::-s])
+
+    for lv, row, k, c in CARS:
+        ua, ub, va, _, _ = rows[row]
+        car(CAR_RGB[c], (ua + ub) / 2, va + 2.7 * (k + 0.5), lambda a, lv=lv: levels[lv], 1 if (lv + row + k) % 3 else -1)
+    fall = DECKS[0] / (v1 - v0)
+    for u, v, c in ((30.5, 79.0, 5), (40.0, 72.0, 1)):         # and two driving on the first ramp, seen through the lanes
+        car(CAR_RGB[c], u, v, lambda a, v=v: fall * (v1 - v - (a if u < 35 else -a)), 1 if u < 35 else -1, along="v")
 
     # the car lanes of the north face: yellow kerb islands, posts, clearance bars, the way-out arm, the name board
     w = (t["ne"][0] - t["nw"][2]) / 6
@@ -585,7 +631,7 @@ def build(kit):
     kit.note(
         "bays of the south face (7), which tower face is glazed to the deck, the west glass wall's place, "
         "kerb islands and arm, stall "
-        "lines, lamp poles and the parked cars; rib spacing (three a metre) and the guard walls of the ramps; that "
+        "lines, lamp poles, the parked cars, the arrows and light tubes of the levels under the roof; rib spacing (three a metre) and the guard walls of the ramps; that "
         "the west bank has no end walls",
         "chosen",
         "guess",

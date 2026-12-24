@@ -1,5 +1,25 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 round 2 (what the Unity pictures showed: stair halls, Griffin's roof edges, grass at the doors, the garage's lower levels) · Claude, the campus session in the cloud · feat/campus-round-3
+Did, from the faults the entry below lists as still wrong:
+- `landmark_parts/_halls.py`: Peregrine's three stair halls are closed under their porch roofs (the soffit runs on over them,
+  an inner face over door and window); the entrance block's walls end under its roof (both halls: they stood up to 0.14 m
+  through it at the eaves); `outside()` cuts upright faces too, it kept or dropped them whole;
+- `griffin.py`: the bar's north eave ran on 3 m across the tall block's wall, it stops there now (`flush`); the small roof on
+  the tall block's west wall has closed ends and stops at the wall's corners;
+- `tools/unity_look/ground.py`: scraps of lawn under 2 m2 inside paving (154, trees' pits kept) and strips under 0.2 m between
+  paving and a building (121, one of them before Student Union's south doors) are paved: 82 m2;
+- `garage.py`: the three levels under the roof have stalls, arrows, light tubes and parked cars (places chosen); the parked cars
+  stood across the stalls as two boxes each, they stand in them and look like cars.
+Not a fault: the "open" part of Fitness's north canopy is the light well of the 2018 lidar and the 2023 aerial.
+In the private interiors: every inside door of Fitness and Porter was missing, and a third of Nelson's upstairs, because their
+plans draw doors without the arc; the sight check looks a hundred times finer in stair halls; no lining crosses the shell.
+Results, SIMULATION ONLY, scratch build in the cloud: `build_all.py` every check (landmarks 15/15); `campus_looks_check`,
+`campus_buildings_check`, `campus_walk_lines_check`, `campus_ground_look_check` pass; `pytest unity_bridge/tests` 63 passed; the
+private interiors' 33 checks pass on the rebuilt layer.
+Not run in Unity yet. No new materials on any node, so no more batches than before; landmarks 14.0 of 15 MB, interiors 57.4 of 60 MB (59.5 before).
+Next: the Unity test on Jih's Mac, then the outer doors the plans have and the model lacks, and the ragged paving edges.
+
 ## 2026-12-24 (the halls' walls and windows, flicker and seams over the campus, last open pieces) · Claude, the campus session in the cloud · feat/campus-round-2
 Did, after Jih saw floors that flicker, walls and roofs that clip through, and buildings that look like shells, the dorms first:
 - `landmark_parts/_halls.py`, `griffin.py`, `peregrine.py`: all 1,150 m2 of window glass on both halls lay on opaque white

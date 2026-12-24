@@ -427,6 +427,20 @@ def build_regions(inp: Inputs):
     SLABS = {bid: s for bid, s in SLABS.items() if not s.is_empty}
     LAWN = clean(shapely.difference(LAWN, shapely.union(ENCL, OPEN_SLAB)), 1e-6)
     WALK_ALL = clean(shapely.difference(WALK_ALL, ENCL), 1e-6)
+    # scraps of lawn no mower ever sees: a detached piece under 2 m2 with paving along more than half its edge, and a
+    # strip under 0.2 m wide between paving and a building (24 Dec 2026: Student Union's south doors opened onto one)
+    near = WALK_ALL.buffer(0.02)
+    shapely.prepare(near)
+    trunks = shapely.multipoints([(r[0], r[1]) for r in inp.tree_rows])       # (a tree in a paved place keeps its pit)
+    bits = [q for q in shapely.get_parts(LAWN) if q.area < 2.0 and q.distance(trunks) > 0.5 and q.boundary.intersection(near).length > 0.5 * q.length]
+    thin = shapely.difference(LAWN.intersection(ENCL.buffer(0.25)), LAWN.buffer(-0.1).buffer(0.101))
+    walls_ = ENCL.buffer(0.02)
+    thin = [q for q in shapely.get_parts(thin) if q.area > 0.005 and q.intersects(near) and q.intersects(walls_)]
+    if bits or thin:
+        scraps = shapely.union_all([q.buffer(0.002) for q in bits + thin]).intersection(LAWN)
+        LAWN = clean(shapely.difference(LAWN, scraps), 1e-6)
+        WALK_ALL = clean(shapely.difference(shapely.union(WALK_ALL, scraps.buffer(0.001)), shapely.union_all([ENCL, LAWN, CAR])), 1e-6)
+        log(f"scraps of lawn in paving, paved: {len(bits)} pieces, {len(thin)} strips, {scraps.area:.1f} m2")
     log(f"building slabs: {len(SLABS)} buildings, {sum(s.area for s in SLABS.values()):.0f} m2; "
         f"lawn under open ground floors {OPEN_SLAB.area:.1f} m2")
     pads_src = [Polygon(sp["pts"]) for sp in inp.extra.get("site_patches", []) if sp.get("material") == "concrete_at_road_level"]

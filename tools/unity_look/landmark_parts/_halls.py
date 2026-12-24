@@ -223,9 +223,9 @@ def ridge_roof(kit, m, rect, axis, zw, zr, ends=("gable", "gable"), o=OVER, gabl
                 face(kit, m, gable, [W(ug, v0, zw), W(ug, v1, zw), W(ug, vc, zr - 0.02)], NU(s))
 
 
-def skirt(kit, m, pts, z, pitch, depth, roof=ROOF, trim=TRIM, f=FASCIA, soffit=True):
+def skirt(kit, m, pts, z, pitch, depth, roof=ROOF, trim=TRIM, f=FASCIA, soffit=True, ends=None):
     """Lean-to roof strips along a drip line (outside on the right), rising inward; mitred where two strips meet.
-    depth: how far in they run, one number or one for each strip."""
+    depth: how far in they run, one number or one for each strip. ends: its two free ends are boarded up to this height."""
     n, depths = len(pts), depth if isinstance(depth, tuple) else (depth,) * (len(pts) - 1)
     for i in range(n - 1):
         w, depth = Wall(pts[i], pts[i + 1]), depths[i]
@@ -236,6 +236,13 @@ def skirt(kit, m, pts, z, pitch, depth, roof=ROOF, trim=TRIM, f=FASCIA, soffit=T
         face(kit, m, trim, [w.p(0, z - f), w.p(w.L, z - f), b, a], w.out)
         if soffit:
             face(kit, m, SOFFIT, [w.p(0, z - f), w.p(w.L, z - f), w.p(w.L - m1, z - f, depth), w.p(m0, z - f, depth)], (0, 0, -1))
+        for at, sg, free in ((0.0, -1, i == 0), (w.L, 1, i == n - 2)):
+            if ends is not None and free:
+                out, zc = (sg * w.d[0], sg * w.d[1], 0), min(z + pitch * depth, ends)
+                k = (zc - z) / pitch
+                face(kit, m, trim, [w.p(at, z - f), w.p(at, z), w.p(at, zc, k), w.p(at, z - f, k)], out)
+                if depth - k > 1e-3:
+                    face(kit, m, trim, [w.p(at, z - f, k), w.p(at, zc, k), w.p(at, zc, depth), w.p(at, z - f, depth)], out)
 
 
 def arch_front(kit, m, a, b, z0, z1, mat, zones, wins, c, width, spring, crown, depth, back, door, seg=14, reach=1.6):
@@ -301,13 +308,34 @@ def arch_front(kit, m, a, b, z0, z1, mat, zones, wins, c, width, spring, crown, 
 
 def outside(src, dst, hole):
     """The triangles of the mesh src that lie outside `hole` in plan, cut along its edge, added to dst (a porch's roof
-    ends at the wall it leans on). An upright triangle is kept or dropped whole."""
+    ends at the wall it leans on)."""
     for mat, tris in src.t.items():
         for P, n, uv in tris:
             T = shapely.Polygon(P[:, :2])
-            if abs(n[2]) < 0.05 or T.area < 1e-9:
-                if not hole.buffer(0.02).contains(shapely.Point(P[:, :2].mean(0))):
+            if abs(n[2]) < 0.05 or T.area < 1e-9:              # upright: cut in its own plane, along the ground and up
+                d = np.array([-n[1], n[0]]) / max(math.hypot(n[0], n[1]), 1e-9)
+                o = P[0, :2]
+                s = (P[:, :2] - o) @ d
+                line = shapely.LineString([o + d * s.min(), o + d * s.max()])
+                keep = line.difference(hole.buffer(0.02))
+                if keep.length > line.length - 1e-6:
                     dst.tri(mat, P, n, uv)
+                    continue
+                Q = np.c_[s, P[:, 2]]
+                A = np.linalg.inv(np.c_[Q, np.ones(3)])
+                for ln in shapely.get_parts(keep):
+                    if ln.length < 1e-4:
+                        continue
+                    k = sorted((np.array(ln.coords) - o) @ d)
+                    left = shapely.Polygon(Q).intersection(shapely.box(k[0], Q[:, 1].min() - 1, k[-1], Q[:, 1].max() + 1))
+                    if left.area < 1e-7:
+                        continue
+                    for part in shapely.get_parts(shapely.constrained_delaunay_triangles(left)):
+                        q = np.array(part.exterior.coords)[:3]
+                        w = np.c_[q, np.ones(3)] @ A
+                        if np.cross((w @ P)[1] - (w @ P)[0], (w @ P)[2] - (w @ P)[0]) @ np.asarray(n) < 0:
+                            w = w[::-1]
+                        dst.tri(mat, w @ P, n, w @ uv)
                 continue
             left = T.difference(hole)
             if left.area > T.area - 1e-9:
@@ -520,11 +548,16 @@ def hall(kit, S):
                 for q in shapely.get_parts(part):
                     if q.geom_type == "Polygon" and q.area > 1e-4:
                         kit.cap(roof, bay_sd, list(q.exterior.coords)[:-1], g + E, up)
-    for axis, x0, y0, x1, y1, e0, e1, *zr in S["mains"]:
-        ridge_roof(kit, roof, (x0, y0, x1, y1), axis, g + E, g + (zr[0] if zr else S["ridge"]), (e0, e1), gable=link_sd,
+    flush = shapely.union_all([shapely.box(*q) for q in T.get("flush", ())])
+    for axis, x0, y0, x1, y1, e0, e1, *zr in S["mains"]:       # (their eaves end where the tall block's wall stands in them)
+        roof_ = kit.mesh()
+        ridge_roof(kit, roof_, (x0, y0, x1, y1), axis, g + E, g + (zr[0] if zr else S["ridge"]), (e0, e1), gable=link_sd,
                    deep=deep, soffit=eave)
+        outside(roof_, roof, flush)
+    for x0, y0, x1, y1 in T.get("flush", ()):                  # the cut eave's end, boarded up
+        kit.facade(roof, TRIM, (x1, y1), (x1, y0), g + E - FASCIA, g + E)
     zt = g + T["eave"]
-    outside(eave, roof, stand.buffer(-IN, join_style="mitre"))
+    outside(eave, roof, stand.buffer(-IN, join_style="mitre").union(flush))
     out, eave = T["outline"], kit.mesh()
     for axis, x0, y0, x1, y1, e0, e1, *ins in T["roofs"]:
         ridge_roof(kit, roof, (x0, y0, x1, y1), axis, zt, g + T["ridge"], (e0, e1), gable=bay_sd, ins=ins or (0.0, 0.0), deep=deep, soffit=eave)
@@ -535,7 +568,7 @@ def hall(kit, S):
         kit.box(roof, TRIM, (x, y, g + (vt + vf) / 2), (sx, sy, vt - vf))
         kit.box(roof, "steel_dark", (x, y, g + vt + 0.06), (sx + 0.2, sy + 0.2, 0.12))
     for pts, drop, slope, depth in T["pents"]:                 # the eave carried across the foot of a gable
-        skirt(kit, roof, pts, zt - drop, slope, depth)
+        skirt(kit, roof, pts, zt - drop, slope, depth, ends=zt - 0.3 if drop > 1 else None)
 
     ent, ehit = kit.mesh(), kit.mesh()
     for bl in S["blocks"]:
@@ -544,12 +577,17 @@ def hall(kit, S):
         zs = [(base + BAND1[0], base + BAND1[1], PALE), (base + BAND2[0], base + BAND2[1], PALE), (g, g + 0.35, PALE)]
         for a, c, how in bl["faces"]:
             w = Wall(a, c)
+            drips = [Wall(p, q) for p, q in zip(bl["drip"], bl["drip"][1:])]
+            # the wall ends under the roof over it: the block's flat top stood up to 0.14 m through it at the eaves
+            over = [abs((x - q.a[0]) * q.n[0] + (y - q.a[1]) * q.n[1]) for q in drips
+                    if q.d[0] * w.d[0] + q.d[1] * w.d[1] > 0.99 for x, y in (a, c)]
+            under = min([top] + [g + bl["drip_z"] + bl["pitch"] * v - 0.01 for v in over])
             wins = [window(f * w.L, ww, base + k * pitch + SILL, panes=n) for k, f, ww, n in bl["windows"].get(how, ())]
             if how == "arch":
-                arch_front(kit, ent, a, c, g, top, BRICK, zs, wins, bl.get("arch_at", w.L / 2), *bl["arch"], bl["depth"], BRICK, bl["door"],
+                arch_front(kit, ent, a, c, g, under, BRICK, zs, wins, bl.get("arch_at", w.L / 2), *bl["arch"], bl["depth"], BRICK, bl["door"],
                            reach=bl.get("reach", 1.6))
             else:
-                wall(kit, ent, a, c, g, top, BRICK, zs, wins)
+                wall(kit, ent, a, c, g, under, BRICK, zs, wins)
             if how != "arch":
                 kit.facade(ehit, "steel_grey", a, c, g, top)
                 continue
@@ -576,12 +614,13 @@ def hall(kit, S):
     body = shapely.Polygon(ring_) if S.get("end_halls") else shapely.Polygon()
     for (x0, y0, x1, y1, piers, axis) in S["porches"]:         # one-storey porches: hipped roof on brick piers
         zp = g + 3.05
-        top, low = kit.mesh(), kit.mesh()
+        top, low, foot = kit.mesh(), kit.mesh(), kit.mesh()
         ridge_roof(kit, top, (x0 + OVER, y0 + OVER, x1 - OVER, y1 - OVER), axis, zp, zp + 0.65, ("hip", "hip"))
         face(kit, low, TRIM, [(x0, y0, zp - 0.3), (x1, y0, zp - 0.3), (x1, y1, zp - 0.3), (x0, y1, zp - 0.3)], (0, 0, -1))
-        face(kit, low, "concrete_light", [(x0, y0, g + 0.05), (x1, y0, g + 0.05), (x1, y1, g + 0.05), (x0, y1, g + 0.05)], (0, 0, 1))
+        face(kit, foot, "concrete_light", [(x0, y0, g + 0.05), (x1, y0, g + 0.05), (x1, y1, g + 0.05), (x0, y1, g + 0.05)], (0, 0, 1))
         outside(top, ent, body)
-        outside(low, ent, body.union(halls))
+        outside(low, ent, body)                                # (the soffit closes the stair halls above too)
+        outside(foot, ent, body.union(halls))
         if halls.is_empty:
             kit.box(hit, "steel_grey", ((x0 + x1) / 2, (y0 + y1) / 2, zp + 0.1), (x1 - x0, y1 - y0, 0.7))
         else:
@@ -607,6 +646,8 @@ def hall(kit, S):
                 if abs((dx - w.a[0]) * w.n[0] + (dy - w.a[1]) * w.n[1]) < 0.2 and 0 < sd < w.L:
                     wins = [window(sd, 0.93, g + 0.02, 2.15, door=style), window(sw, 0.8, base + SILL)]
             wall(kit, ent, a, c, g, g + 2.75, link_sd, [(g, g + 0.5, BRICK)], wins)
+            # the inner side over door and window, up to the soffit: seen from the hall over its lining
+            kit.facade(ent, TRIM, w.xy(w.L - 0.006, 0.006), w.xy(0.006, 0.006), g + 2.18, g + 2.745)
             kit.facade(hit, "steel_grey", a, c, g, zt_)
         kit.cap(hit, "steel_grey", out, zt_, True)
         kit.cap(hit, "steel_grey", out, g, False)
