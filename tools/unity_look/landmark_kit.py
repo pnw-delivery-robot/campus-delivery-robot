@@ -38,6 +38,8 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -82,10 +84,14 @@ def flat_name(rgb):
 
 
 class Kit:
+    PAVE_UP = 0.012              # a part's own paving over the ground layer's (m), 4 mm over its lawn too (chosen)
+
     def __init__(self, truth: dict, ground, quick=False):
         self.truth, self._ground = truth, ground
         self.mats = bld.Materials(quick)
         self.nodes, self.replaced, self.motions, self.notes = [], [], [], []
+        self.eaves = {}                       # building id -> how far its walls stand inside the truth outline, and the walls
+        self.open_airs = []                              # outdoor places under a roof: open_air()
         self.part = ""
         self._signs = {}
         self.doors, self.door_report = [], []    # manifest door entries; how they compare with the buildings layer's
@@ -235,7 +241,7 @@ class Kit:
 
         Each opening: dict(s0, s1, z0, z1) in metres along the wall and height, plus
           fill    'glass' (default) | 'door' | 'blank' | 'hole'   material of the pane: glass_dark / door_dark / mat
-          recess  depth of the pane behind the face (0.12)
+          recess  depth of the pane behind the face (0.12); 0 with 'hole': no reveals either
           frame   frame material or None ('frame_black'); fw its width (0.05)
           cols, rows   panes across and up (1, 1): mullions between them
           sill, head   material of a projecting sill / head course, or None
@@ -278,6 +284,8 @@ class Kit:
     def _opening(self, m, wall_mat, P, d, n, q):
         s0, s1, a, b = q["s0"], q["s1"], q["z0"], q["z1"]
         r = q.get("recess", 0.12)
+        if q.get("fill") == "hole" and r <= 0:         # the wall is just not there (another block stands against it)
+            return
         rev = self.mat(q.get("reveal") or wall_mat)
         m.quad(rev, P(s0, a), P(s0, b), P(s0, b, r), P(s0, a, r), (d[0], d[1], 0))
         m.quad(rev, P(s1, a), P(s1, b), P(s1, b, r), P(s1, a, r), (-d[0], -d[1], 0))
@@ -335,6 +343,7 @@ class Kit:
         self.cap(m, roof, ring, z1 - parapet, True)
         if hit is not None:
             self.cap(hit, "steel_grey", ring, z1 - parapet, True)
+            self.cap(hit, "steel_grey", ring, z0, False)          # closed below too (z0 is under the ground): a solid
 
     @staticmethod
     def row(L, count, w, z0, z1, margin=0.0, **kw):
@@ -454,12 +463,13 @@ class Kit:
         return self._door_like(q, lambda s, z, dep=0.0: (p0[0] + s * d[0] - dep * d[1], p0[1] + s * d[1] + dep * d[0], z))
 
     def door(self, m, p0, p1, s0, s1, z0, z1, depth=0.1, glass=True, mat=None, frame="frame_black", leaves=None,
-             swing="out", reach=None):
+             swing="out", reach=None, back=None):
         """An entrance the part draws itself (its frame, its surround) on the wall p0 -> p1 (outside on the right):
         leaves fill s0..s1 (metres along the wall), z0..z1, their outer face `depth` behind the wall face. The part
         leaves that span open (no pane, a hole in its wall). glass: framed glass leaves (frame), else solid (mat).
         leaves 1 or 2 (by width when None); swing 'out', 'in' or 'up'; reach: metres out of the wall the collision
-        gap goes (1.6), for a collision wall standing in front of the door (a porch)."""
+        gap goes (1.6), for a collision wall standing in front of the door (a porch); back: metres into the wall it goes
+        (0.8), for a door across a corner with the corner's walls behind it."""
         p0, p1 = (float(p0[0]), float(p0[1])), (float(p1[0]), float(p1[1]))
         L = math.dist(p0, p1)
         d = ((p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L)
@@ -473,6 +483,8 @@ class Kit:
             q["leaves"] = leaves
         if reach:
             q["reach"] = reach
+        if back:
+            q["back"] = back
         self._pending.append(dict(part=self.part, m=m, fb=None, P=P, d=d, n=n, q=q, pane=self.mat("glass_dark" if glass else q["door"])))
 
     def _leaf_local(self, kind, w, h, mat, frame):
@@ -519,8 +531,9 @@ class Kit:
             mid = P((q["s0"] + q["s1"]) / 2, q["z0"])
             best = None
             for bid in by_part.get(pd["part"], ()):
-                ring = [(p["e"], p["n"]) for p in blds[bid]["footprint"]]
-                dist = 0.0 if inside(mid, ring) else edge_dist(mid, ring)
+                rings = [[(p["e"], p["n"]) for p in o] for o in       # its outline, and its low parts outside it
+                         [blds[bid]["footprint"]] + [q_["outline"] for q_ in blds[bid].get("low_parts") or []]]
+                dist = min(0.0 if inside(mid, ring) else edge_dist(mid, ring) for ring in rings)
                 if dist < 8.0 and (best is None or dist < best[0]):
                     best = (dist, bid)
             if best is None:
@@ -529,8 +542,239 @@ class Kit:
                 continue
             k = count[pd["part"]] = count.get(pd["part"], 0) + 1
             gaps += self._make_door(pd, best[1], k)
+        self._open_joins()
+        self._hollow_colliders()
         self._cut_gaps(gaps)
+        self._cut_doubles()
         self._compare_doors(blds)
+
+    def _open_joins(self):
+        """Blocks that touch are one hollow volume. Where two blocks are joined side by side, each draws its own end
+        wall on the join, back to back: from inside, a wall where the blocks open into each other; from outside it is
+        never seen. A seen wall standing on a collision wall (within JOIN_PLANE of its plane) is taken out where the
+        collision solid lies on both its sides (HOLLOW_AT out in front, JOIN_BACK behind; the same solid the hollow
+        rule reads before it runs) and the block in front is drawn round (enclosed), so a block that is only a
+        collision box (under a canopy, say) never opens a seen wall to the open air."""
+        coll = [nd["mesh"].t for nd in self.nodes if nd["category"] == "landmark_collision"]
+        if not coll:
+            return
+        merged = {}
+        for t in coll:
+            for mt, tris in t.items():
+                merged.setdefault(mt, []).extend(tris)
+        flat = [(p, nn, None) for tris in merged.values() for p, nn, _ in tris if abs(nn[2]) >= 0.05]
+        if not flat:
+            return
+        FLO = np.array([p[:, :2].min(0) for p, _, _ in flat])
+        FHI = np.array([p[:, :2].max(0) for p, _, _ in flat])
+        import shapely
+        planes = [(np.array([nn[0], nn[1]]) / math.hypot(nn[0], nn[1]), p) for tris in merged.values()
+                  for p, nn, _ in tris if abs(nn[2]) < 0.05 and math.hypot(nn[0], nn[1]) > 1e-9]
+        if not planes:
+            return
+        PN = np.array([h for h, _ in planes])
+        PO = np.array([h @ p[0, :2] for h, p in planes])
+        tree = shapely.STRtree([_trace(p) for _, p in planes])
+        CUP = np.array([p for _, p in planes])           # the collision's walls: where a ray may leave its solid
+        CLO, CHI = CUP.min(1), CUP.max(1)
+        ctree = shapely.STRtree(shapely.box(CLO[:, 0], CLO[:, 1], CHI[:, 0] + 1e-6, CHI[:, 1] + 1e-6))
+
+        def _ray_tris(O, D, t_max, P_, LO, HI, tr):
+            """(ray index, triangle index, t) of every level ray O + t D (t up to t_max) meeting a triangle of P_."""
+            li, k = tr.query(shapely.linestrings(np.stack([O[:, :2], (O + D * t_max[:, None])[:, :2]], 1)))
+            z_ = O[li, 2]
+            keep = (LO[k, 2] <= z_) & (HI[k, 2] >= z_)
+            li, k = li[keep], k[keep]
+            T = P_[k]
+            Dl = D[li]
+            e1, e2 = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
+            pv = np.cross(Dl, e2)
+            det = (e1 * pv).sum(1)
+            ok = np.abs(det) > 1e-12
+            inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+            tv = O[li] - T[:, 0]
+            u = (tv * pv).sum(1) * inv
+            qv = np.cross(tv, e1)
+            v = (qv * Dl).sum(1) * inv
+            t = (e2 * qv).sum(1) * inv
+            hit = ok & (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9) & (t > 0) & (t <= t_max[li])
+            return li[hit], k[hit], t[hit]
+        # the seen faces: what a join's other block must close the view with
+        seen_ = [(p, nn) for nd in self.nodes if nd["category"] not in ("landmark_collision", "door_leaf") and "local" not in nd
+                 for tris in nd["mesh"].t.values() for p, nn, _ in tris if math.hypot(nn[0], nn[1]) > 1e-9]
+        # the seen floors and roofs: where a join's cut may end in height (a lower block's roof below its parapet)
+        VZ = np.array([p[:, 2].mean() for nd in self.nodes if nd["category"] not in ("landmark_collision", "door_leaf")
+                       and "local" not in nd for tris in nd["mesh"].t.values() for p, nn, _ in tris
+                       if nn[2] > 0.95 and np.ptp(p[:, 2]) < 0.005 and _area(p) > JOIN_ROOF])
+        VB = np.array([np.r_[p[:, :2].min(0), p[:, :2].max(0)] for nd in self.nodes
+                       if nd["category"] not in ("landmark_collision", "door_leaf") and "local" not in nd
+                       for tris in nd["mesh"].t.values() for p, nn, _ in tris
+                       if nn[2] > 0.95 and np.ptp(p[:, 2]) < 0.005 and _area(p) > JOIN_ROOF]).reshape(-1, 4)
+        VT = [shapely.Polygon(p[:, :2]) for nd in self.nodes if nd["category"] not in ("landmark_collision", "door_leaf")
+              and "local" not in nd for tris in nd["mesh"].t.values() for p, nn, _ in tris
+              if nn[2] > 0.95 and np.ptp(p[:, 2]) < 0.005 and _area(p) > JOIN_ROOF]
+        STP = np.array([p for p, _ in seen_])
+        STN = np.array([nn for _, nn in seen_], float)
+        # which seen faces stand on a collision wall (a join's wall stands on the walls of both blocks' boxes; an outer
+        # wall set back inside a larger collision, under an overhang, does not)
+        STH = STN[:, :2] / np.linalg.norm(STN[:, :2], axis=1, keepdims=True)
+        vi, ci = tree.query([_trace(p) for p in STP], predicate="dwithin", distance=JOIN_PLANE)
+        ok_ = (np.abs(np.abs((PN[ci] * STH[vi]).sum(1)) - 1.0) < 0.01) & \
+            (np.abs((PN[ci] * STP[vi, :, :2].mean(1)).sum(1) - PO[ci]) < JOIN_PLANE)
+        SONP = np.zeros(len(STP), bool)
+        SONP[vi[ok_]] = True
+        SLO, SHI = STP.min(1), STP.max(1)
+        stree = shapely.STRtree(shapely.box(SLO[:, 0], SLO[:, 1], SHI[:, 0] + 1e-6, SHI[:, 1] + 1e-6))
+        memo = {}
+
+        def enclosed(F, solid, h):
+            """For each point of F (inside a join's other block): level rays every 45 degrees meet a seen face before
+            they leave that block's solid (0.2 m past it), all but JOIN_OPEN of them (out through a door's opening,
+            whose leaves are nodes of their own), and the nearest face each meets is seen from its back or is a
+            join's wall (this one or another: inside the solid and standing on a collision wall): the point is inside
+            a drawn volume, not in a collision box alone, beside a thin panel or under an overhang the collision
+            shuts. Kept for each JOIN_CELL cell."""
+            F = np.asarray(F, float).reshape(-1, 3)
+            hk = round(math.degrees(math.atan2(h[1], h[0])))
+            keys = [(*c, hk) for c in np.round(F / JOIN_CELL).astype(int).tolist()]
+            new_ = [i for i, k_ in enumerate(keys) if k_ not in memo]
+            if new_:
+                for i, r_ in zip(new_, _enclosed(F[new_], solid, h)):
+                    memo[keys[i]] = r_
+            return np.array([memo[k_] for k_ in keys], bool)
+
+        def _enclosed(Q, solid, h):
+            n = len(Q)
+            A = np.radians(np.arange(0, 360, 45) + 7.0)
+            DD = np.c_[np.cos(A), np.sin(A), np.zeros(len(A))]
+            O = np.repeat(Q, len(A), 0)                   # every point's eight rays at once
+            D = np.tile(DD, (n, 1))
+            m = len(O)
+            # where each ray leaves the solid: the nearest collision wall it crosses with the solid ending past it
+            li, _, t = _ray_tris(O, D, np.full(m, JOIN_REACH), CUP, CLO, CHI, ctree)
+            out_ = ~solid(O[li] + D[li] * (t + 0.02)[:, None])
+            t_exit = np.full(m, JOIN_REACH)
+            np.minimum.at(t_exit, li[out_], t[out_])
+            t_max = t_exit + 0.2
+            li, k, t = _ray_tris(O, D, t_max, STP, SLO, SHI, stree)
+            Dl = D[li]
+            # a seen wall with the solid on both its sides (the one being opened, another join's) closes that way too
+            inner_ = solid(O[li] + Dl * (t - 0.05)[:, None]) & solid(O[li] + Dl * (t + 0.05)[:, None])
+            t0 = np.full(m, np.inf)
+            np.minimum.at(t0, li, t)
+            good = (t < t0[li] + 0.01) & (((STN[k] * Dl).sum(1) > 0.0) | (inner_ & SONP[k]))
+            closed = np.zeros(m, bool)
+            closed[li[good]] = True
+            # a parapet drawn on both sides of one plane: just over a roof (JOIN_OVER), looked at from its inner side
+            over = np.array([any(shapely.contains_xy(VT[r], x, y) for r in np.flatnonzero(
+                (VZ > max(z - JOIN_OVER, JOIN_LOW)) & (VZ < z) & np.all(VB[:, :2] <= (x, y), 1) & np.all(VB[:, 2:] >= (x, y), 1)))
+                for x, y, z in Q])
+            back = (t < t0[li] + 0.01) & ((STN[k] * Dl).sum(1) < 0.0) & ~(inner_ & SONP[k]) & over[li // len(A)]
+            closed[li[back]] = False                      # (and there no ray at all may leave: in a corner few can)
+            return (~closed).reshape(n, len(A)).sum(1) <= np.where(over, 0, JOIN_OPEN)
+
+        for nd in self.nodes:
+            if nd["category"] in ("landmark_collision", "door_leaf") or "local" in nd:
+                continue
+            out = {}
+            for mt, tris in nd["mesh"].t.items():
+                up = [i for i, (p, nn, _) in enumerate(tris) if abs(nn[2]) < 0.05 and math.hypot(nn[0], nn[1]) > 1e-9]
+                on = set()
+                if up:
+                    vi, ci = tree.query([_trace(tris[i][0]) for i in up], predicate="dwithin", distance=JOIN_PLANE)
+                    for a, b in zip(vi, ci):
+                        p, nn, _ = tris[up[a]]
+                        h2 = np.array([nn[0], nn[1]]) / math.hypot(nn[0], nn[1])
+                        if abs(abs(PN[b] @ h2) - 1.0) < 0.01 and abs(PN[b] @ p[:, :2].mean(0) - PO[b]) < JOIN_PLANE:
+                            on.add(up[a])
+                if on:                                  # a quick look first: solid on both sides anywhere on it?
+                    on = sorted(on)
+                    # the solid read from the collision near these walls only (1.1 m round them: the farthest test)
+                    P_ = np.concatenate([tris[i][0] for i in on])
+                    lo_, hi_ = P_[:, :2].min(0) - 1.1, P_[:, :2].max(0) + 1.1
+                    near_ = np.flatnonzero(np.all(FHI >= lo_, 1) & np.all(FLO <= hi_, 1))
+                    solid, levels = _solid_of({"m": [flat[k] for k in near_]})
+                    vk = np.flatnonzero(np.all(VB[:, 2:] >= lo_, 1) & np.all(VB[:, :2] <= hi_, 1)) if len(VB) else []
+                    if solid is not None and len(vk):
+                        levels = sorted(set(np.round(levels, 3).tolist()) | set(np.round(VZ[vk], 3).tolist()))
+                    Q, own = [], []
+                    for i in (on if solid is not None else ()):
+                        p, nn, _ = tris[i]
+                        h = np.array([nn[0], nn[1], 0.0]) / math.hypot(nn[0], nn[1])
+                        pts = _bary(max(1, int(math.ceil(max(np.linalg.norm(p[k] - p[k - 1]) for k in range(3)) / 0.5)))) @ p
+                        Q += [pts + h * 0.01, pts - h * 0.01]
+                        own += [i] * len(pts)
+                    rep = {}
+                    if Q:
+                        QF = np.concatenate(Q[::2])
+                        both = solid(QF) & solid(np.concatenate(Q[1::2]))
+                        for j in np.flatnonzero(both):
+                            rep.setdefault(own[j], QF[j])
+                    on = set(rep)
+
+                    def drawn(F, h, solid=solid):        # the block in front is drawn round (seen walls close it)
+                        r = enclosed(F, solid, h)
+                        for q in self.open_airs:          # and no place a part says is outdoors
+                            r = r & ~shapely.contains_xy(q, F[:, 0], F[:, 1])
+                        return r
+                res = []
+                for i, (p, nn, uv) in enumerate(tris):
+                    res += _outer_part(p, nn, uv, solid, levels, back=JOIN_BACK, also=drawn) if i in on else [(p, nn, uv)]
+                out[mt] = res
+            nd["mesh"].t = out
+
+    def _cut_doubles(self):
+        """No place is drawn twice. Where two seen faces of different nodes or materials lie on one plane and look the
+        same way (a stone band on the wall's own face, two blocks whose walls run on in one line), Unity picks one or
+        the other pixel by pixel: it flickers. The one with less area on that plane, the band, the panel, stays; the
+        larger is cut out behind it. Lettering with a see-through ground (a mask) neither cuts nor is cut."""
+        faces = []                                        # (node, material, index in its list, corners, normal)
+        for ni, nd in enumerate(self.nodes):
+            if nd["category"] in ("landmark_collision", "door_leaf") or "local" in nd or not nd["static"] or nd["pivot"]:
+                continue
+            for mt, tris in nd["mesh"].t.items():
+                if not self.mats.defs[mt].get("mask"):
+                    faces += [(ni, mt, i, p) for i, (p, nn, _) in enumerate(tris)]
+        if not faces:
+            return
+        P = np.array([f[3] for f in faces])
+        given = np.array([self.nodes[ni]["mesh"].t[mt][i][1] for ni, mt, i, _ in faces])
+        cut = doubles(P, given, [(ni, mt) for ni, mt, _, _ in faces])
+        new = {}
+        for k, pieces in cut.items():
+            ni, mt, i, _ = faces[k]
+            _, nn, uv = self.nodes[ni]["mesh"].t[mt][i]
+            new.setdefault((ni, mt), {})[i] = [(w @ P[k], nn, w @ uv) for w in pieces]
+        for (ni, mt), by in new.items():
+            t = self.nodes[ni]["mesh"].t
+            t[mt] = [q for i, tri in enumerate(t[mt]) for q in by.get(i, [tri])]
+
+    def _hollow_colliders(self):
+        """A landmark's collision is the outer envelope of its solids: where a collision wall's outside (HOLLOW_OUT out
+        of it) lies inside the same node's solid, as where blocks are joined side by side or one overlaps another,
+        that part of the wall is taken out, so the joined blocks are one hollow shell. Seen or driven from outside
+        nothing changes (those faces are inside the building); what stands inside the outline is open for a layer
+        that furnishes it."""
+        coll = [nd for nd in self.nodes if nd["category"] == "landmark_collision"]
+        box = []
+        for nd in coll:
+            P_ = [p for tris in nd["mesh"].t.values() for p, _, _ in tris]
+            box.append(np.r_[np.min([p.min(0) for p in P_], 0), np.max([p.max(0) for p in P_], 0)] if P_ else None)
+        within = {}
+        for i, nd in enumerate(coll):                      # blocks of one building in two colliders that touch (a
+            if box[i] is None:                             # hall and its entrance block) are one volume too; two
+                continue                                   # buildings side by side keep their walls
+            bid = nd.get("building_id", "")
+            grp = tuple(j for j in range(len(coll)) if box[j] is not None and
+                        (j == i or (bid and coll[j].get("building_id", "") == bid)) and
+                        np.all(box[j][:3] <= box[i][3:] + HOLLOW_OUT) and np.all(box[i][:3] <= box[j][3:] + HOLLOW_OUT))
+            if grp not in within:
+                every = {}
+                for j in grp:
+                    for mt, tris in coll[j]["mesh"].t.items():
+                        every.setdefault(mt, []).extend(tris)
+                within[grp] = _solid_of(every)
+            nd["mesh"].t = hollow(nd["mesh"].t, within[grp])
 
     def _make_door(self, pd, bid, k):
         """Frame pieces into the wall mesh, leaf nodes, the manifest entries. Returns the collision gaps to cut."""
@@ -618,8 +862,13 @@ class Kit:
                                "kind": "overhead" if up else kind, "leaves": len(u), "part": part,
                                "centre": {"e": round(c[0], 4), "n": round(c[1], 4), "u": round(c[2], 4)},
                                "normal_e": round(n[0], 4), "normal_n": round(n[1], 4)})
+            # a door on an upper floor (its sill UPPER_SILL or more over the ground) opens into the next building: its
+            # gap starts at the sill, not under the ground, and goes through every part's collision walls facing it
+            # (the building it opens into is another part's), not only its own
+            upper = a - self.ground(c[0], c[1]) >= UPPER_SILL
             gaps.append(dict(part=part, P0=np.array(P(0, 0, dep)[:2]), d=np.array(d), n=np.array(n), s0=u[0][0] + 0.05,
-                             s1=u[-1][1] - 0.05, z0=a - 3.0, z1=max(top - 0.005, a + WALK_HEAD), reach=q.get("reach", 1.6), back=0.8))
+                             s1=u[-1][1] - 0.05, z0=a - 0.05 if upper else a - 3.0, z1=max(top - 0.005, a + WALK_HEAD),
+                             reach=q.get("reach", 1.6), back=q.get("back", 0.8), any_part=upper))
         return gaps
 
     def _cut_gaps(self, gaps):
@@ -627,7 +876,7 @@ class Kit:
         for nd in self.nodes:
             if nd["category"] != "landmark_collision":
                 continue
-            mine = [gp for gp in gaps if gp["part"] == nd["part"]]
+            mine = [gp for gp in gaps if gp["part"] == nd["part"] or gp.get("any_part")]
             if not mine:
                 continue
             m = nd["mesh"]
@@ -682,6 +931,12 @@ class Kit:
         if self.nodes and self.nodes[-1]["name"] == name:
             self.nodes[-1]["render"] = False
 
+    def open_air(self, pts):
+        """An outdoor place under a roof (a canopy, a porch) that walls close on most sides: the join rule
+        (_open_joins) takes no wall out towards it."""
+        import shapely
+        self.open_airs.append(shapely.Polygon(pts).buffer(0))
+
     def replaces(self, *names):
         """Nodes of the buildings or props layer this part stands in for: Unity hides them and drops their colliders."""
         self.replaced += [dict(name=n, part=self.part) for n in names]
@@ -708,6 +963,311 @@ LEAF_CLEAR = 0.004                               # leaf to frame and leaf to lea
 # camera (a 1.8 m CharacterController with 0.08 m skin) rises by its 0.35 m step offset as it moves and would catch
 # the head's collision. The head is still drawn; only its collision band goes.
 WALK_HEAD = 2.45
+# A door whose sill is this high over the ground is on an upper floor: a door between two buildings (a link into its
+# neighbour), whose collision gap goes through both buildings' walls (kit._make_door).
+UPPER_SILL = 1.5
+
+
+HOLLOW_OUT = 0.3                                 # how far out of a collision wall its outside is tested (m)
+HOLLOW_AT = (0.01, 0.1, 0.2, HOLLOW_OUT)         # tested at each: a slot between two solids keeps both faces
+HOLLOW_KEEP = 0.01                               # a cut wall kept this far past the corner it meets (m)
+HOLLOW_STEP = 0.1                                # sample spacing along a wall (m); edges found to 1 mm by bisection
+JOIN_PLANE = 0.06                                # a seen wall this near a collision wall's plane stands on it (m)
+JOIN_BACK = (0.01, 0.1, 0.3, 0.6, 1.0)           # behind a joined end wall: its own block, solid this far in (m)
+JOIN_ROOF = 1.0                                  # a seen roof or floor this large (m2) bounds a join's cut in height
+JOIN_OVER = 0.6                                  # over a roof, up to this height, parapets close no view (m)
+JOIN_LOW = 2.3                                   # lower than this it is a floor, not a roof (campus height, m: it is flat)
+JOIN_CELL = 0.05                                 # the enclosure test's answer is kept for each cell this size (m)
+JOIN_OPEN = 2                                    # of the 8 rays, this many may leave through an opening
+JOIN_REACH = 80.0                                # how far a ray looks for the seen walls round a join's other block (m)
+DOUBLE_TOL = 0.0055                               # two faces nearer than this to one plane flicker (the check: 4 mm)
+DOUBLE_AREA = 0.0005                             # an overlap smaller than this is left (m2)
+_BARY = {}
+
+
+def _bary(n):
+    """Points over a triangle, n to an edge (0.5 m apart for the join rule's quick look), corners just inside."""
+    if n not in _BARY:
+        g = [(a / n, b / n) for a in range(n + 1) for b in range(n + 1 - a)]
+        _BARY[n] = np.array([(1 - a - b, a, b) for a, b in g]) * 0.98 + 0.02 / 3
+    return _BARY[n]
+
+
+def doubles(P, given, keys, tol=DOUBLE_TOL, rank=None, least=0.0, skew=1e-5):
+    """{index of a triangle to cut: [the pieces left of it, each (3, 3) weights on its corners]} for triangles P
+    (n, 3, 3) with normals `given` (they say which side is the front) and a key each: of two triangles of different
+    keys that lie within `tol` of one another facing the same way, the one whose key has more area there loses (there:
+    among all the faces that overlap one another in a chain). rank, a number each: the lower one loses, whatever its
+    area (the private interiors use it: a room's paint gives way to the building's own face).
+    least: two keys that share less than this in all (m2) are left alone.
+    skew: 1 - the cosine up to which two faces count as facing the same way. Planes a little apart in angle (a plan laid
+    on the walls by a fit) are within `tol` in a strip only, and only that strip is cut."""
+    import shapely
+    N = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+    A2 = np.linalg.norm(N, axis=1)
+    ok = np.flatnonzero(A2 > 2e-5)
+    T, N, A2 = P[ok], N[ok] / A2[ok, None], A2[ok]
+    N *= np.where((N * given[ok]).sum(1) < 0, -1.0, 1.0)[:, None]
+    ids = {k: i for i, k in enumerate(dict.fromkeys(keys))}
+    K = np.array([ids[k] for k in keys])[ok]
+    lo, hi = T.min(1), T.max(1)
+    i, j = shapely.STRtree(shapely.box(lo[:, 0], lo[:, 1], hi[:, 0] + tol, hi[:, 1] + tol)).query(
+        shapely.box(lo[:, 0], lo[:, 1], hi[:, 0] + tol, hi[:, 1] + tol))
+    keep = (K[i] != K[j]) & (lo[i, 2] < hi[j, 2] + tol) & (lo[j, 2] < hi[i, 2] + tol)
+    i, j = i[keep], j[keep]
+    keep = (N[i] * N[j]).sum(1) > 1 - skew
+    i, j = i[keep], j[keep]
+    h = np.einsum("ikj,ij->ik", T[j] - T[i, :1], N[i])
+    keep = (h.min(1) < tol) & (h.max(1) > -tol)
+    i, j = i[keep], j[keep]
+    if not len(i):
+        return {}
+
+    def axes(n):                                     # two directions in each face's plane
+        x = np.cross(n, np.where(np.abs(n[:, 2:]) < 0.9, (0.0, 0.0, 1.0), (1.0, 0.0, 0.0)))
+        x /= np.linalg.norm(x, axis=1)[:, None]
+        return x, np.cross(n, x)
+
+    def flat(k, at, x, y):                           # the faces k in the plane of the faces `at`
+        Q = T[k] - T[at, :1]
+        return np.stack([np.einsum("ikj,ij->ik", Q, x), np.einsum("ikj,ij->ik", Q, y)], -1)
+    x, y = axes(N[i])
+    mine, other = shapely.polygons(flat(i, i, x, y)), shapely.polygons(flat(j, i, x, y))
+    g = np.c_[(x * N[j]).sum(1), (y * N[j]).sum(1)]                      # how fast the other's plane leaves this one's
+    G = np.linalg.norm(g, axis=1)
+    t = np.flatnonzero(G > 1e-4) if skew > 1e-5 else []      # (by default too near to parallel to matter)
+    if len(t):
+        u = g[t] / G[t, None]
+        c = u * (((T[j[t], 0] - T[i[t], 0]) * N[j[t]]).sum(1) / G[t])[:, None]
+        w, v = u * (tol / G[t])[:, None], np.c_[-u[:, 1], u[:, 0]] * 1e3
+        other[t] = shapely.intersection(other[t], shapely.polygons(np.stack([c - w - v, c + w - v, c + w + v, c - w + v], 1)))
+    both = shapely.intersection(mine, other)
+    keep = np.flatnonzero(shapely.area(both) > DOUBLE_AREA / 10)
+    c = shapely.get_coordinates(shapely.point_on_surface(both[keep]))
+    at = T[i[keep], 0] + c[:, :1] * x[keep] + c[:, 1:] * y[keep]
+    keep = keep[np.abs(((T[j[keep], 0] - at) * N[j[keep]]).sum(1)) < tol]
+    i, j, other = i[keep], j[keep], other[keep]
+    if least and len(i):                             # (each pair is met twice, from either side)
+        _, pair = np.unique(np.sort(np.c_[K[i], K[j]], 1), axis=0, return_inverse=True)
+        shared = shapely.area(both[keep]) / 2
+        some = np.bincount(pair.ravel(), shared)[pair.ravel()] >= least
+        i, j, other = i[some], j[some], other[some]
+        if not len(i):
+            return {}
+    _, comp = connected_components(coo_matrix((np.ones(len(i)), (i, j)), (len(T), len(T))), False)
+    _, grp = np.unique(np.c_[comp, K], axis=0, return_inverse=True)
+    area = np.bincount(grp.ravel(), A2)[grp.ravel()]
+    R = (np.zeros(len(P)) if rank is None else np.asarray(rank, float))[ok]
+    lose = (R[i] < R[j]) | ((R[i] == R[j]) & ((area[i] > area[j]) | ((area[i] == area[j]) & (K[i] > K[j]))))
+    i, j, other = i[lose], j[lose], other[lose]
+    order = np.argsort(i, kind="stable")
+    out = {}
+    for run in np.split(order, np.flatnonzero(np.diff(i[order])) + 1) if len(order) else ():
+        a = i[run[0]]
+        x, y = axes(N[a:a + 1])
+        Q = flat(np.array([a]), np.array([a]), x, y)[0]
+        mine, over = shapely.Polygon(Q), shapely.union_all(other[run])
+        if shapely.area(shapely.intersection(mine, over)) < DOUBLE_AREA:
+            continue
+        left = shapely.set_precision(shapely.difference(mine, over), 1e-5)
+        W = np.linalg.inv(np.c_[Q, np.ones(3)])
+        res = []
+        for part in shapely.get_parts(left):
+            if part.geom_type != "Polygon" or part.area < 1e-6:
+                continue
+            for tri in shapely.get_parts(shapely.constrained_delaunay_triangles(part)):
+                if tri.area > 1e-7:
+                    res.append(np.c_[np.array(tri.exterior.coords)[:3], np.ones(3)] @ W)
+        out[int(ok[a])] = res
+    return out
+
+
+def _trace(p):
+    """An upright triangle's trace on the ground: the segment between its two farthest-apart corners."""
+    import shapely
+    q = p[:, :2]
+    i, j = max(((0, 1), (0, 2), (1, 2)), key=lambda ij: float(np.sum((q[ij[0]] - q[ij[1]]) ** 2)))
+    return shapely.LineString([q[i], q[j]]) if np.sum((q[i] - q[j]) ** 2) > 1e-12 else shapely.Point(q[0])
+
+
+def _solid_of(t: dict):
+    """solid(Q) for a mesh {material: [(P, N, UV)]}: is each point inside? (see hollow) and the levels of its flat
+    faces; (None, None) for a mesh with no flat face."""
+    import shapely
+    flat = [(p, nn) for v in t.values() for p, nn, _ in v if abs(nn[2]) >= 0.05]
+    if not flat:
+        return None, None
+    FP = np.array([p for p, _ in flat])
+    FS = np.sign([nn[2] for _, nn in flat])
+    tree = shapely.STRtree(shapely.polygons(FP[:, :, :2]))
+    A = FP[:, 1, :2] - FP[:, 0, :2]
+    B = FP[:, 2, :2] - FP[:, 0, :2]
+    det = A[:, 0] * B[:, 1] - A[:, 1] * B[:, 0]
+    levels = np.unique(np.round(FP[:, :, 2].ravel(), 3))
+
+    def solid(Q):
+        Q = np.asarray(Q, float).reshape(-1, 3)
+        pi, ti = tree.query(shapely.points(Q[:, :2]), predicate="intersects")
+        w, wd = np.zeros(len(Q)), np.zeros(len(Q))
+        if len(pi):
+            ok = np.abs(det[ti]) > 1e-12
+            pi, ti = pi[ok], ti[ok]
+            d = Q[pi, :2] - FP[ti, 0, :2]
+            u = (d[:, 0] * B[ti, 1] - d[:, 1] * B[ti, 0]) / det[ti]
+            v = (A[ti, 0] * d[:, 1] - A[ti, 1] * d[:, 0]) / det[ti]
+            z = FP[ti, 0, 2] + u * (FP[ti, 1, 2] - FP[ti, 0, 2]) + v * (FP[ti, 2, 2] - FP[ti, 0, 2])
+            np.add.at(w, pi, np.where(z > Q[pi, 2], FS[ti], 0.0))
+            np.add.at(wd, pi, np.where(z < Q[pi, 2], -FS[ti], 0.0))
+        return (w > 0.5) & (wd > 0.5)
+    solid.over = lambda g: len(tree.query(g, predicate="intersects")) > 0   # may any point of g be inside?
+    return solid, levels
+
+
+def hollow(t: dict, within=None) -> dict:
+    """The triangles of a collision mesh {material: [(P, N, UV)]} without the parts of upright faces whose outside is
+    inside the mesh's own solid (or the solid `within`, _solid_of of a larger mesh, such as all of a landmark's
+    colliders). Inside: the winding count up a vertical ray (each non-upright face above the point,
+    +1 facing up, -1 facing down) is positive, and so is the count down one (below the point, +1 facing down), so
+    overlapping solids count once and a shape open above or below (a bank of earth, a box with no bottom) is never
+    taken for a solid."""
+    import shapely
+    solid, levels = within if within is not None else _solid_of(t)
+    if solid is None:
+        return t
+    out = {}
+    for mt, tris in t.items():
+        res = []
+        for p, nn, uv in tris:
+            if abs(nn[2]) >= 0.05 or np.hypot(nn[0], nn[1]) < 1e-9:
+                res.append((p, nn, uv))
+                continue
+            h = np.asarray(nn[:2], float) / np.hypot(nn[0], nn[1])
+            strip = shapely.MultiPoint(np.r_[p[:, :2] + h * HOLLOW_AT[0], p[:, :2] + h * HOLLOW_OUT]).convex_hull
+            if not solid.over(strip):                      # no solid at all in front of it: kept whole
+                res.append((p, nn, uv))
+                continue
+            res += _outer_part(p, nn, uv, solid, levels)
+        out[mt] = res
+    return out
+
+
+def _area(p):
+    """A triangle's area."""
+    return 0.5 * float(np.linalg.norm(np.cross(p[1] - p[0], p[2] - p[0])))
+
+
+def _outer_part(p, nn, uv, solid, levels, back=(), also=None):
+    """One upright triangle cut to where its outside is not solid (see hollow); with back, only where it is solid
+    behind it too, at each of those distances; with also(points, h), only where it holds for the points HOLLOW_OUT
+    out in front (h: the face's outward direction)."""
+    h = np.array([nn[0], nn[1], 0.0]) / math.hypot(nn[0], nn[1])
+    d = np.array([-h[1], h[0], 0.0])
+    o = p[0]
+    S = (p - o) @ d
+    Z = p[:, 2]
+    s0, s1, z0, z1 = S.min(), S.max(), Z.min(), Z.max()
+    if s1 - s0 < 1e-6 or z1 - z0 < 1e-6:
+        return [(p, nn, uv)]
+    zb = [z0] + [float(z) for z in levels if z0 + 1e-3 < z < z1 - 1e-3] + [z1]
+    ns = max(1, int(math.ceil((s1 - s0) / HOLLOW_STEP)))
+    ss = s0 + (np.arange(ns) + 0.5) * (s1 - s0) / ns
+
+    offs = np.array(HOLLOW_AT + tuple(-b for b in back))
+
+    def inner(s, zs):                             # solid right against the face and on out to HOLLOW_OUT (no slot),
+        s = np.atleast_1d(np.asarray(s, float))   # at every height in zs: one query for all of them
+        zs = np.atleast_1d(np.asarray(zs, float))
+        S_, Z_, O_ = np.meshgrid(s, zs, offs, indexing="ij")
+        Q = o + S_.ravel()[:, None] * d + O_.ravel()[:, None] * h
+        Q[:, 2] = Z_.ravel()
+        r = solid(Q).reshape(len(s), -1).all(1)
+        if also is not None and r.any():
+            S2, Z2 = np.meshgrid(s[r], zs, indexing="ij")
+            F = o + S2.ravel()[:, None] * d + HOLLOW_OUT * h
+            F[:, 2] = Z2.ravel()
+            r[np.flatnonzero(r)] = also(F, h).reshape(int(r.sum()), -1).all(1)
+        return r
+
+    cut = []                                      # (sa, sb, za, zb) rectangles to drop
+    for za, zb_ in zip(zb, zb[1:]):
+        e = min(0.01, (zb_ - za) / 4)
+        ins = inner(ss, (za + e, zb_ - e))
+        if not ins.any():
+            continue
+        i = 0
+        while i < ns:
+            if not ins[i]:
+                i += 1
+                continue
+            j = i
+            while j + 1 < ns and ins[j + 1]:
+                j += 1
+
+            def edge(a, b):                      # a inside, b outside (or the end): bisect to 1 mm
+                for _ in range(7):
+                    m_ = (a + b) / 2
+                    if inner([m_], (za + e, zb_ - e))[0]:
+                        a = m_
+                    else:
+                        b = m_
+                return (a + b) / 2
+            # a run that reaches an end of the face: the end itself tested too (a sliver past the last sample)
+            sa = (s0 if inner([s0 + 1e-3], (za + e, zb_ - e))[0] else edge(ss[i], s0)) if i == 0 else edge(ss[i], ss[i - 1])
+            sb = (s1 if inner([s1 - 1e-3], (za + e, zb_ - e))[0] else edge(ss[j], s1)) if j == ns - 1 else edge(ss[j], ss[j + 1])
+            # where the cut ends at an edge found by bisection, HOLLOW_KEEP of the wall is kept inside the solid,
+            # so the face it meets there overlaps it and no seam opens along the corner
+            if sa > s0 + 1e-6:
+                sa = min(sa + HOLLOW_KEEP, (sa + sb) / 2)
+            if sb < s1 - 1e-6:
+                sb = max(sb - HOLLOW_KEEP, (sa + sb) / 2)
+            cut.append((sa, sb, za, zb_))
+            i = j + 1
+    if not cut:
+        return [(p, nn, uv)]
+    polys = [([*p], [*uv])]
+    for sa, sb, za, zb_ in cut:
+        nxt = []
+        for P_, U_ in polys:
+            nxt += _minus_rect(P_, U_, o, d, sa, sb, za, zb_)
+        polys = nxt
+    res = []
+    for P_, U_ in polys:
+        for k in range(1, len(P_) - 1):
+            res.append((np.array([P_[0], P_[k], P_[k + 1]]), nn, np.array([U_[0], U_[k], U_[k + 1]])))
+    return res
+
+
+def _minus_rect(P_, U_, o, d, sa, sb, za, zb_):
+    """A convex polygon (points, uvs) in an upright plane less the rectangle sa..sb along d, za..zb_ up: up to four
+    convex pieces."""
+    def coord(x, ax):
+        return float((x - o) @ d) if ax == 0 else float(x[2])
+
+    def clip(P, U, ax, v, keep_below):
+        outP, outU = [], []
+        for i in range(len(P)):
+            j = (i + 1) % len(P)
+            fi, fj = coord(P[i], ax) - v, coord(P[j], ax) - v
+            ini, inj = (fi <= 1e-9) if keep_below else (fi >= -1e-9), (fj <= 1e-9) if keep_below else (fj >= -1e-9)
+            if ini:
+                outP.append(P[i])
+                outU.append(U[i])
+            if ini != inj and abs(fi - fj) > 1e-12:
+                t_ = fi / (fi - fj)
+                outP.append(P[i] + t_ * (P[j] - P[i]))
+                outU.append(U[i] + t_ * (U[j] - U[i]))
+        if len(outP) < 3 or area3(outP) <= 1e-8:
+            return None
+        return outP, outU
+    pieces, rest = [], (P_, U_)
+    for ax, v, below in ((0, sa, True), (0, sb, False), (1, za, True), (1, zb_, False)):
+        piece = clip(*rest, ax, v, below)          # the part outside this side of the rectangle
+        if piece:
+            pieces.append(piece)
+        rest = clip(*rest, ax, v, not below)       # the rest, inside this side
+        if rest is None:
+            return pieces
+    return pieces
 
 
 def inside(pt, ring) -> bool:

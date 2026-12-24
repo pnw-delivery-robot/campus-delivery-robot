@@ -16,8 +16,9 @@ people walk the NavMesh at random, as before. Nothing here is a mesh and nothing
   crossings where a walkway line of the route graph crosses one of those three centre lines.
   walk      the committed route graph (cart_navigation/graphs/pnw_hammond.geojson, or the built one in --from),
             undirected, without its indoor links.
-  portals   every door of the buildings layer (else of the truth layer), joined to the nearest walkway line by a
-            short link, so a person can walk from a door to a door.
+  portals   every door people use: the landmarks layer's entrances and the buildings layer's doors it does not hide
+            (else the truth layer's), not overhead doors, each joined to the nearest walkway line by a short link, so a
+            person can walk from a door to a door; with the door's outward normal, so Unity can walk them through it.
 
 Simulation only: nothing about real traffic or real timetables at PNW.
 """
@@ -276,16 +277,34 @@ def build(truth_dir: Path, work, out: Path, graph_path=None, osm_path=None) -> d
     # -- portals: a door, a point just outside it, a link to the nearest walkway line
     doors = []
     bman = truth_dir / "campus_buildings_manifest.json"
-    if bman.exists():
-        for d in json.loads(bman.read_text())["doors"]:
+    lman = truth_dir / "campus_landmarks_manifest.json"
+    if bman.exists() or lman.exists():
+        hidden = set()
+        listed = []
+        if lman.exists():                         # the landmarks layer stands in for whole buildings and their doors
+            lm = json.loads(lman.read_text())
+            hidden = set(lm.get("replaces_nodes") or [])
+            listed += [("landmarks", d) for d in lm.get("doors") or []]
+        if bman.exists():
+            listed = [("buildings", d) for d in json.loads(bman.read_text())["doors"]] + listed
+        dropped = 0
+        for layer, d in listed:
             c = d.get("centre") or d["hinge_l"]
-            if d.get("swing") == "up":
+            if d.get("swing") == "up" or d.get("kind") == "overhead":
                 continue                          # overhead doors are for vehicles
-            doors.append(dict(id=d["id"], building_id=d["building_id"], e=c["e"], n=c["n"], ne=d.get("normal_e", 0.0), nn=d.get("normal_n", 0.0)))
+            if layer == "buildings" and d.get("leaf_nodes") and all(n in hidden for n in d["leaf_nodes"]):
+                dropped += 1                      # hidden by a landmark part, which draws its own doors
+                continue
+            doors.append(dict(id=d["id"], building_id=d["building_id"], e=c["e"], n=c["n"], ne=d.get("normal_e", 0.0),
+                              nn=d.get("normal_n", 0.0), kind=d.get("kind") or "", layer=layer))
+        if dropped:
+            notes.append(f"{dropped} door(s) of the buildings layer are hidden by the landmarks layer and have no portal; "
+                         "the landmark parts' own doors stand in for them")
     else:
         for b in truth["buildings"]:
             for d in b.get("doors") or []:
-                doors.append(dict(id=d["name"], building_id=b["id"], e=d["e"], n=d["n"], ne=d.get("normal_e", 0.0), nn=d.get("normal_n", 0.0)))
+                doors.append(dict(id=d["name"], building_id=b["id"], e=d["e"], n=d["n"], ne=d.get("normal_e", 0.0), nn=d.get("normal_n", 0.0),
+                                  kind="", layer="truth"))
     next_id = max(nodes) + 1 if nodes else 0
     portals, far = [], 0
     for d in doors:
@@ -319,7 +338,8 @@ def build(truth_dir: Path, work, out: Path, graph_path=None, osm_path=None) -> d
         nodes[pid] = out_pt
         edges.append(dict(a=pid, b=join, kind="door_link", pts=[out_pt, nodes[join]]))
         portals.append(dict(door=d["id"], building_id=d["building_id"], node=pid, e=round(d["e"], 2), n=round(d["n"], 2),
-                            link_m=round(dist, 2)))
+                            link_m=round(dist, 2), normal_e=round(d["ne"], 4), normal_n=round(d["nn"], 4), kind=d["kind"],
+                            layer=d["layer"]))
     if far:
         notes.append(f"{far} door(s) are more than {DOOR_LINK_MAX:.0f} m from every walkway line and have no portal")
     notes.append("a door's link to its walkway line is a straight line and may cross lawn or paving the graph does not have")

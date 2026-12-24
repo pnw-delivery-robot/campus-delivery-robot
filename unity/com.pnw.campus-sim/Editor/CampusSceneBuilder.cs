@@ -130,10 +130,12 @@ namespace Pnw.CampusSim.Editor
         // NavMeshModifier marks instead), and ContributeGI is left off because glTFast imports no
         // lightmap UVs (Editor/Scripts/EditorImportSettings.cs, generateSecondaryUVSet is false by
         // default) and the scene's light needs no bake. Set it by hand before baking lighting.
+        // BatchingStatic is left off too (18 Dec): the GPU Resident Drawer (CampusUrpSetup) draws every renderer of
+        // the same mesh and material as one instanced draw, and skips renderers static batching has merged; with
+        // it, 1.1 to 3.7 ms less a render than static batching at the same views (docs/unity/life.md, Performance).
         internal const StaticEditorFlags CampusStaticFlags =
             StaticEditorFlags.OccluderStatic
             | StaticEditorFlags.OccludeeStatic
-            | StaticEditorFlags.BatchingStatic
             | StaticEditorFlags.ReflectionProbeStatic;
 
         const string LogPrefix = "[CampusSim] ";
@@ -204,6 +206,7 @@ namespace Pnw.CampusSim.Editor
             }
 
             // 1. The manifest.
+            StepClock.Restart();
             CampusManifest manifest = LoadManifest();
             Step(1, "manifest: schema " + manifest.schema + ", units " + manifest.units + ", "
                 + manifest.NodeCount + " nodes, " + manifest.BuildingCount + " buildings, generated "
@@ -879,8 +882,8 @@ namespace Pnw.CampusSim.Editor
 
         /// <summary>
         /// What must leave a hole in both NavMeshes: solid things that stand on or beside a walk, parked cars, and the
-        /// lawn. The lawn is cut out because the manifest's one "walk" collider, collision_raised_ground, is the whole
-        /// raised level, lawns included (tools/campus_ground.py: lawns and walkways one curb above the road);
+        /// lawn. The lawn is cut out because the manifest's "walk" colliders, collision_raised_ground and each building's own
+        /// collision_ground_<id> inside its outline, are the whole raised level, lawns included (tools/campus_ground.py: lawns and walkways one curb above the road);
         /// collision_turf ("lawn") lies 1.5 cm above it wherever the ground is lawn. AI Navigation
         /// Documentation~/AreasAndCosts.md: where objects of different areas overlap, "Not Walkable always takes
         /// precedence". Door leaves are left out of both bakes: they move.
@@ -1482,9 +1485,14 @@ namespace Pnw.CampusSim.Editor
 
         // ------------------------------------------------------------------ small things
 
+        static readonly System.Diagnostics.Stopwatch StepClock = new System.Diagnostics.Stopwatch();
+
+        /// <summary>Logs a step with the seconds it took (since the step before it, or since Build began).</summary>
         static void Step(int number, string message)
         {
-            Debug.Log(LogPrefix + number + "/" + StepCount + " " + message);
+            double seconds = StepClock.Elapsed.TotalSeconds;
+            StepClock.Restart();
+            Debug.Log(LogPrefix + number + "/" + StepCount + " " + message + " [" + seconds.ToString("0.0", CultureInfo.InvariantCulture) + " s]");
         }
 
         /// <summary>Creates an Assets/... folder, and its parents, when it is not there yet.</summary>

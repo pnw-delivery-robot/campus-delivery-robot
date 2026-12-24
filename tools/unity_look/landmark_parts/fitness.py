@@ -10,6 +10,7 @@ outline; looks: public photos and street-view notes, looked at, never copied. Si
 import math
 
 import numpy as np
+import shapely
 
 # the truth outline (counter-clockwise) and the parts inside it, campus metres; parts from the lidar's height
 # steps, moved onto the truth outline (geodata: the outline sits about 0.8 m west and 0.7 m north of the photo)
@@ -17,12 +18,14 @@ OUT = [(-27.85, -410.7), (-27.85, -429.7), (-36.65, -429.7), (-36.65, -437.7), (
        (-28.45, -461.8), (-28.45, -466.4), (-21.65, -466.4), (-21.75, -484.3), (10.75, -484.1), (10.75, -491.2),
        (19.55, -491.2), (19.55, -487.0), (46.65, -486.7), (46.65, -478.1), (51.95, -478.1), (52.75, -422.4),
        (20.85, -422.0), (21.05, -410.7)]
-HALL = [(20.9, -478.1), (51.95, -478.1), (52.75, -422.4), (20.85, -422.0), (20.87, -436.6), (8.6, -436.6),
-        (8.6, -462.4), (20.9, -462.4)]
+# the hall's west wall: the 2018 lidar has its roof's edge 32.0 to 32.5 m west of the east one (north and south of the part
+# that reaches x 8.6), where the floor plan draws the hall's wall; not on the truth outline's corner 2 m further east
+HALL = [(20.9, -478.1), (51.95, -478.1), (52.75, -422.4), (20.85, -422.0), (18.85, -422.0), (18.72, -436.6), (8.6, -436.6),
+        (8.6, -462.4), (18.47, -462.4), (18.33, -478.1)]
 MID = [(-22.0, -462.4), (8.6, -462.4), (8.6, -436.6), (-22.0, -436.6)]
 STRIP = [(10.75, -491.2), (19.55, -491.2), (19.55, -487.0), (46.65, -486.7), (46.65, -478.1), (20.9, -478.1),
          (20.9, -484.1), (10.75, -484.1)]
-LOWROOF = OUT[:11] + [(20.9, -484.1), (20.9, -462.4), (8.6, -462.4), (8.6, -436.6), (20.87, -436.6)] + OUT[18:]
+LOWROOF = OUT[:11] + [(20.9, -484.1), HALL[0], HALL[9], HALL[8], HALL[7], HALL[6], HALL[5], HALL[4]] + OUT[18:]
 WELL = (11.9, 14.6, -416.6)               # the light well in the north porch's roof, open to the north edge's band
 # heights above the ground (2018 lidar medians per part): low ring 4.1, middle block 8.39, hall 11.76, strip 5.74
 LOW, MID_TOP, HALL_TOP, STRIP_TOP = 4.1, 8.39, 11.76, 5.74
@@ -32,6 +35,8 @@ OUT0 = 0.4                                # the band's foot stands this far out 
 PORCH_W = (-36.65, -33.0, -437.7, -429.7)  # west porch: x out, x of the doors, y south, y north
 PORCH_N = (11.4, 21.05, -417.6, -410.7)    # north porch: x west, x east, y of the doors, y out
 BAY = (10.75, 19.55, -488.5, -491.2)       # service bay: x west, x east, y of the doors, y out
+BLOCK_N = (43.9, 46.9, -416.5, 6.9)        # the block on the hall's north wall: x west, x east, y out (floor plan, exterior
+BLOCK_T = 0.25                             # only), its roof (2018 lidar, 41 returns at 6.8 to 7.1 m); its wall, chosen
 SOFFIT = 2.75                              # the porches' ceilings: one door and a quarter, the band's foot
 # "floor plan, exterior only", moved onto the truth outline (x' = -27.85 + 0.985 (x + 30), y' = y - 0.3)
 WIN_N = (9.0, 5.8, 2.7, -0.5, -3.6, -6.8, -9.9, -13.1, -16.2, -19.4, -22.5, -25.7)   # centres, north face
@@ -41,14 +46,16 @@ DOORS_E = ((-440.0, -435.5, "roll"), (-446.1, -441.6, "roll"), (-464.4, -459.9, 
 UNITS = ((-0.7, -465.0, 3.6, 4.4, 1.6), (5.7, -464.5, 3.0, 3.4, 1.4), (12.2, -465.0, 2.0, 4.0, 1.2))  # on the roof
 
 
-def offset(ring, t):
-    """A counter-clockwise ring moved outward by t (mitred corners)."""
+def offset(ring, t, keep=()):
+    """A counter-clockwise ring moved outward by t (mitred corners), but for the edges `keep`, which stay."""
     out, n = [], len(ring)
     for i in range(n):
         p, a, b = np.array(ring[i]), np.array(ring[i - 1]), np.array(ring[(i + 1) % n])
         d1, d2 = (p - a) / np.linalg.norm(p - a), (b - p) / np.linalg.norm(b - p)
         n1, n2 = np.array((d1[1], -d1[0])), np.array((d2[1], -d2[0]))
-        out.append(tuple(p + t * (n1 + n2) / (1 + float(n1 @ n2))))
+        t1, t2, c = (0.0 if (i - 1) % n in keep else t), (0.0 if i in keep else t), float(n1 @ n2)
+        k = 1 - c * c                                    # the point t1 out of one edge and t2 out of the other
+        out.append(tuple(p + (((t1 - c * t2) * n1 + (t2 - c * t1) * n2) / k if k > 1e-6 else min(t1, t2, key=abs) * n1)))
     return out
 
 
@@ -72,8 +79,9 @@ def band(kit, m, ring, edges, z0, z1, mat, soffit):
 
 
 def lid(kit, m, ring, z, roof, mat, skip=(), t=0.2, drop=0.15):
-    """The flat roof of a ring: a narrow top over the walls, their inner face, the roof `drop` lower."""
-    inner = offset(ring, -t)
+    """The flat roof of a ring: a narrow top over the walls, their inner face, the roof `drop` lower. At the edges
+    `skip` a higher block stands on the line: no top there, and the roof runs up to its wall."""
+    inner = offset(ring, -t, skip)
     for i in range(len(ring)):
         j = (i + 1) % len(ring)
         if i in skip:
@@ -167,9 +175,9 @@ def build(kit):
     for ring in ([(xw, yd), (WELL[0], yd), (WELL[0], yo), (xw, yo)], [(WELL[1], yd), (xe, yd), (xe, yo), (WELL[1], yo)],
                  [(WELL[0], yd), (WELL[1], yd), (WELL[1], WELL[2]), (WELL[0], WELL[2])]):
         kit.cap(porch, white, ring, g + SOFFIT, False)
-    for x0, x1 in ((WELL[0], WELL[1]),):                                 # the well's sides
-        for p, q in (((x0, WELL[2]), (x0, yo)), ((x1, yo), (x1, WELL[2])), ((x1, WELL[2]), (x0, WELL[2]))):
-            wall(kit, porch, q, p, g + SOFFIT, g + LOW, white)
+    x0, x1, yw = WELL                                                    # the well's four sides, seen from inside it
+    for p, q in (((x0, yw), (x0, yo)), ((x1, yo), (x1, yw)), ((x1, yw), (x0, yw)), ((x0, yo), (x1, yo))):
+        wall(kit, porch, p, q, g + SOFFIT, g + LOW, white)
     kit.cyl(porch, "steel_dark", (16.0, yo - 0.25, g), 0.06, SOFFIT, 10)
 
     # -- the service bay on the south: roofed recess between two brick piers, two pairs of glazed doors ----------
@@ -190,26 +198,25 @@ def build(kit):
     wall(kit, walls, STRIP[2], STRIP[3], g - 0.3, zs, brick)
     wall(kit, walls, STRIP[3], STRIP[4], g - 0.3, zs, brick,
          [dict(s0=3.4, s1=4.5, z0=g, z1=g + 2.3, leaf=True, **gl), dict(s0=4.55, s1=5.0, z0=g, z1=g + 2.3, **gl)])
-    wall(kit, walls, STRIP[5], STRIP[6], g + LOW - 0.15, zs, brick)
-    wall(kit, walls, STRIP[6], STRIP[7], g + LOW - 0.15, zs, brick)
+    wall(kit, walls, STRIP[5], STRIP[6], g + LOW - 0.17, zs, brick)
+    wall(kit, walls, STRIP[6], STRIP[7], g + LOW - 0.17, zs, brick)
     band(kit, metalm, STRIP, (0, 1, 2, 3, 5, 6, 7), zs, g + STRIP_TOP, metal, white)
 
     # -- the middle block over the low roofs ----------------------------------------------------------------------
     zm = g + BAND["mid"][0]
     for i in (0, 2, 3):
-        wall(kit, walls, MID[i], MID[(i + 1) % 4], g + LOW - 0.15, zm, brick)
+        wall(kit, walls, MID[i], MID[(i + 1) % 4], g + LOW - 0.17, zm, brick)
     band(kit, metalm, MID, (0, 2, 3), zm, g + MID_TOP, metal, white)
 
     # -- the hall: brick below with pilasters, ribbed metal above, its doors on the east ----------------------------
     zh = g + HALL_BRICK
-    base = {0: g + STRIP_TOP, 3: g + LOW - 0.15, 4: g + LOW - 0.15, 5: g + MID_TOP - 0.2, 6: g + LOW - 0.15,
-            7: g + LOW - 0.15}
+    base = {i: g + LOW - 0.17 for i in range(3, len(HALL))} | {0: g + STRIP_TOP - 0.2, 6: g + MID_TOP - 0.2}
     for i in range(len(HALL)):
         a, c = HALL[i], HALL[(i + 1) % len(HALL)]
         z0 = base.get(i, g - 0.3)
         if i == 0:                                                       # south: full height east of the strip
             wall(kit, walls, (STRIP[3][0], a[1]), c, g - 0.3, zh, brick)
-            z0 = g + STRIP_TOP
+            z0 = g + STRIP_TOP - 0.2                                     # from just under the strip's roof
         ops = []
         if i == 1:
             for y0, y1, kind in DOORS_E:
@@ -219,6 +226,11 @@ def build(kit):
                 w, h = (3.2, 3.4) if kind == "roll" else (1.8, 2.2)
                 ops.append(dict(s0=mid - w / 2, s1=mid + w / 2, z0=g, z1=g + h, fill="door", door="door_dark",
                                 recess=0.45, frame="frame_dark", fw=0.08, cols=1 if kind == "roll" else 2))
+        if i == 2:                                                       # door K-1 at the north-east, x 39.0
+            ops.append(dict(s0=a[0] - 39.9, s1=a[0] - 38.1, z0=g, z1=g + 2.3, fill="door", door="glass_dark",
+                            recess=0.15, frame="frame_dark", fw=0.06, cols=2))
+            ops.append(dict(s0=a[0] - BLOCK_N[1] + BLOCK_T, s1=a[0] - BLOCK_N[0] - BLOCK_T, z0=g - 0.3, z1=zh,
+                            fill="hole"))                                # open into the block that stands in front of it
         if z0 < zh:
             wall(kit, walls, a if i else (STRIP[3][0], a[1]), c, z0, zh, brick, ops)
         if i in (0, 1, 2):
@@ -232,6 +244,15 @@ def build(kit):
                     continue
                 p = (a[0] + s * (c[0] - a[0]) / L + 0.12 * nx, a[1] + s * (c[1] - a[1]) / L + 0.12 * ny)
                 kit.box(walls, brick, (*p, (g - 0.3 + zh) / 2), (0.6, 0.24, zh - g + 0.3), yaw)
+    # -- the block on the hall's north wall (outside the truth outline): a plain brick box with a flat roof ---------
+    sx0, sx1, sy, sh_ = BLOCK_N
+    n0 = lambda x: HALL[2][1] + (x - HALL[2][0]) * (HALL[3][1] - HALL[2][1]) / (HALL[3][0] - HALL[2][0])   # the hall's face
+    block = [(sx0, n0(sx0)), (sx1, n0(sx1)), (sx1, sy), (sx0, sy)]
+    for i in (1, 2, 3):
+        wall(kit, walls, block[i], block[(i + 1) % 4], g - 0.3, g + sh_, brick)
+    # its flat part up to the hall's face, no slit
+    over = [(x, y - (0.2 if i < 2 else 0.0)) for i, (x, y) in enumerate(block)]
+    lid(kit, top, over, g + sh_, low_roof, metal, skip=(0,))
     hi = offset(HALL, 0.15)
     for i in range(len(HALL)):
         j = (i + 1) % len(HALL)
@@ -243,7 +264,7 @@ def build(kit):
     lid(kit, top, MID, g + MID_TOP, seam_roof, metal, skip=(1,))
     lid(kit, top, STRIP, g + STRIP_TOP, low_roof, metal, skip=(4,))
     notch = [(WELL[1], -410.7), (WELL[1], WELL[2]), (WELL[0], WELL[2]), (WELL[0], -410.7)]
-    lid(kit, top, LOWROOF + notch, g + LOW, low_roof, metal, skip=(11, 12, 13, 14, 15))
+    lid(kit, top, LOWROOF + notch, g + LOW, low_roof, metal, skip=tuple(range(11, 19)))
     for x, y, sx, sy, h in UNITS:
         kit.box(top, "metal_ribbed_pale", (x, y, g + LOW + h / 2), (sx, sy, h))
 
@@ -258,11 +279,25 @@ def build(kit):
     kit.node("lmk_fitness_roof", top, "building_roof", building_id=b["id"])
 
     # -- collision: the truth outline shut one storey high (the porches and the bay too), the taller parts --------
-    for a, c in zip(OUT, OUT[1:] + OUT[:1]):
+    for i, (a, c) in enumerate(zip(OUT, OUT[1:] + OUT[:1])):
+        if i == 17:                                                      # the hall's north wall goes round the block
+            ring = [a, block[1], block[2], block[3], block[0], c]
+            for q0, q1 in zip(ring, ring[1:]):
+                wall(kit, hit, q0, q1, g - 0.3, g + (LOW if a in (q0, q1) or c in (q0, q1) else sh_), "steel_grey")
+            continue
         wall(kit, hit, a, c, g - 0.3, g + LOW, "steel_grey")
-    kit.cap(hit, "steel_grey", OUT, g + LOW, True)
-    for ring, z0, z1 in ((HALL, g + LOW, g + HALL_TOP), (MID, g + LOW, g + MID_TOP), (STRIP, g + LOW, g + STRIP_TOP)):
-        kit.prism(hit, "steel_grey", ring, z0, z1)
+    # one hollow volume: the low roof's level only where the low roof is, so the taller parts are open down to the floor
+    tall = shapely.union_all([shapely.Polygon(q) for q in (HALL, MID, STRIP)])
+    for q in shapely.get_parts(shapely.Polygon(OUT).difference(tall.buffer(1e-3, join_style="mitre"))):
+        if q.area > 0.05:
+            kit.cap(hit, "steel_grey", list(q.exterior.coords)[:-1], g + LOW, True)
+    # the block a solid of its own up to the hall's ring
+    for z, up in ((g + sh_, True), (g - 0.3, False)):
+        kit.cap(hit, "steel_grey", block, z, up)
+    for ring, z1 in ((HALL, g + HALL_TOP), (MID, g + MID_TOP), (STRIP, g + STRIP_TOP)):
+        for q0, q1 in zip(ring, ring[1:] + ring[:1]):
+            wall(kit, hit, q0, q1, g + LOW, z1, "steel_grey")
+        kit.cap(hit, "steel_grey", ring, z1, True)
     kit.collider("lmk_fitness_collision", hit, building_id=b["id"])
 
     lidar = "2018 lidar (USGS 3DEP, all depths), medians per part (research geodata section 2)"
@@ -273,16 +308,28 @@ def build(kit):
              "moved 0.8 m west and 0.7 m north with the outline", "truth layer; " + lidar, "measured")
     kit.note("roofs: low ring 4.1 m, middle block 8.39, hall 11.76, south-east strip and service bay 5.74", lidar,
              "measured")
+    kit.note("the hall's west wall, x 18.3 to 18.9 (its parapet's returns lie at x 19.0 to 20.0 in the lidar's frame, "
+             "whose "
+             "east parapet is at 53.8 and the outline's at 52.7; the plan's wall there)", lidar + "; floor plan, "
+             "exterior only",
+             "measured")
     kit.note("light well in the north porch's roof (x 11.9 to 14.6)", lidar + "; 2023 aerial", "seen")
     kit.note("windows: 12 on the north face, 5 on the west, four high ribbons between brick piers on the west strip; the "
              "hall's three recessed door bays on the east", plan, "measured")
+    kit.note("door K-1, double glass doors at x 39 in the hall's north wall: the plan's ground floor has a small vestibule "
+             "there (x 37.3..40.6, 5 m out of the truth outline, not built); its canopy not drawn",
+             "floor plan, exterior only (outline); Street View in words (worlds_src/street_view/, door tag K-1)", "seen")
     kit.note("brick to 2.75 m under a 1.35 m sloping band that stands 0.4 m out at its foot; hall brick to 5.6 m; window "
              "and door heights", photos + "; " + sv, "guess")
     kit.note("porches: west one 8 m wide on two brick piers, doors 3.6 m back, name board on its band; north one cut into "
              "the corner with one post; service bay between piers 1.8 and 0.9 m wide, doors 2.7 m back", sv + "; " + photos,
              "seen")
-    kit.note("hall pilasters every 6.2 m; rooftop units' sizes; the small block on the hall's north side in the plan "
-             "(x 42 to 45) left out", sv + "; 2023 aerial", "guess")
+    kit.note("hall pilasters every 6.2 m; rooftop units' sizes", sv + "; 2023 aerial", "guess")
+    kit.note("the block on the hall's north wall, x 43.9 to 46.9, out to y -416.5 (3.0 x 5.8 m), outside the truth outline",
+             "floor plan, exterior only; its roof shows on the 2023 aerial and in the 2018 lidar at the same place", "measured")
+    kit.note("that block's roof 6.9 m", "2018 lidar (USGS 3DEP, tiles lidar_edge), median of the returns on it", "measured")
+    kit.note("that block's brick, its flat roof's edge, no window or outer door in it (the plan draws none)",
+             "chosen; no photo of it seen", "guess")
     kit.note("collision: the truth outline shut one storey high, porches and service bay included", "choice, as _halls.py",
              "guess")
     kit.note("red-brown brick, grey metal (roofs grey on the aerial and the W frame, not green), white soffits; board cream with navy letters in Pillow's plain font, "

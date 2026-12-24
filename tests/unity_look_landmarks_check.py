@@ -23,9 +23,14 @@ campus_landmarks.glb is read with pygltflib by code of its own. Exits 1 and prin
     collision walls have a gap there: lines straight through the doorway (1.5 m out to 0.6 m in, 0.3 m up to 0.1 m
     under the leaves' top or under 2.45 m if that is higher, for Unity's walk-around camera, which rises by its step
     offset as it moves; in the middle and 0.15 m inside each side) meet no collision triangle but the leaves';
+  * doors: nothing drawn stands in a doorway: the same three lines, 1.0 and 1.8 m up, from 0.6 m out to 1.5 m in,
+    meet no drawn triangle of the layer but door leaves (a wall of another block, a corridor running past the
+    door, a column: seen from inside or out, the door is lined over);
   * every part writes at least one note, each with a source and a confidence measured | stated | seen | guess;
+  * nothing flickers: no two drawn faces of the look layers in the folder (all of them, this one included) that differ
+    in node or material lie on one plane facing the same way over more than 0.5 m2 a pair (unity_look_flicker.py);
   * the file is at most 15 MB.
-Needs numpy, scipy, pygltflib. Simulation only.
+Needs numpy, scipy, shapely, pygltflib. Simulation only.
 """
 from __future__ import annotations
 
@@ -39,12 +44,15 @@ import numpy as np
 import pygltflib
 from scipy.spatial import cKDTree
 
+import unity_look_flicker
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DIR = ROOT / "unity/com.pnw.campus-sim/Campus"
 MAX_BYTES = 15_000_000
 WALK_HEAD = 2.45                # head room of a doorway's collision gap (landmark_kit.WALK_HEAD)
 CONFIDENCE = {"measured", "stated", "seen", "guess"}
 CORRIDOR_HALF, CLEAR_LO, CLEAR_HI = 0.45, 0.05, 2.2
+DOOR_OUT, DOOR_IN = 0.6, 1.5    # a doorway kept free of drawn walls, metres out of and into the building
 
 
 def glb_meshes(path: Path):
@@ -125,6 +133,28 @@ def flat_ok(v, depth=0):
     return True
 
 
+def enclosed(T, pts, z):
+    """Which plan points, at height z, lie inside the solid the triangles T (n, 3, 3) bound: the winding count up a
+    vertical ray (faces above, +1 facing up, -1 down, by the corner order) and down one are both positive."""
+    T = np.asarray(T, float)
+    nz = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    k = np.abs(nz[:, 2]) > 1e-9 * np.maximum(np.linalg.norm(nz, axis=1), 1e-12)
+    F, sg = T[k], np.sign(nz[k, 2])
+    out = np.zeros(len(pts), bool)
+    for i, (x, y) in enumerate(np.asarray(pts, float)):
+        a, b, c = F[:, 0], F[:, 1], F[:, 2]
+        det = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+        ok = np.abs(det) > 1e-12
+        u = ((x - a[:, 0]) * (c[:, 1] - a[:, 1]) - (y - a[:, 1]) * (c[:, 0] - a[:, 0])) / np.where(ok, det, 1.0)
+        v = ((b[:, 0] - a[:, 0]) * (y - a[:, 1]) - (b[:, 1] - a[:, 1]) * (x - a[:, 0])) / np.where(ok, det, 1.0)
+        hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1)
+        zz = a[:, 2] + u * (b[:, 2] - a[:, 2]) + v * (c[:, 2] - a[:, 2])
+        up = float((sg * (hit & (zz > z))).sum())
+        dn = float((-sg * (hit & (zz < z))).sum())
+        out[i] = up > 0.5 and dn > 0.5
+    return out
+
+
 def sample_triangles(T, step=0.12):
     """Points on every triangle, no further than `step` apart."""
     pts = [T.reshape(-1, 3)]
@@ -151,6 +181,13 @@ def near_ring(q, ring, tol):
         if np.hypot(x - x0 - t * d[0], y - y0 - t * d[1]) < tol:
             return True
     return inside
+
+
+def near_line(P, ring):
+    """How far each point stands from a closed line."""
+    a, d = ring[:-1], ring[1:] - ring[:-1]
+    s = np.clip(np.einsum("pij,ij->pi", P[:, None] - a[None], d) / np.maximum((d * d).sum(1), 1e-12), 0, 1)
+    return np.linalg.norm(P[:, None] - a[None] - s[..., None] * d[None], axis=2).min(1)
 
 
 def corridor_hits(P, route):
@@ -218,6 +255,19 @@ def main() -> int:
     check(not missing, "replaces: every replaced node is in the buildings or props layer",
           replaced=len(man.get("replaces_nodes", [])), missing=missing[:5])
 
+    # nothing of a building's walls (a window, a pale band) floats over it: no seen wall face starts more than 1.5 m over
+    # the highest point of its roof (a stair tower's top may stand a little over the main roof)
+    floating = []
+    for n, q in mn.items():
+        roof = n.rsplit("_", 1)[0] + "_roof"
+        if q.get("category") != "building_wall" or not q.get("render", True) or roof not in nodes or n not in nodes:
+            continue
+        top = float(nodes[roof][3][:, :, 2].max())
+        z0 = nodes[n][3][:, :, 2].min(1)
+        if (z0 > top + 1.5).any():
+            floating.append((n, f"{int((z0 > top + 1.5).sum())} faces start above {top + 1.5:.1f} m, the highest at {float(z0.max()):.1f} m"))
+    check(not floating, "buildings: no wall, window or band floats above its building's roof", bad=floating[:5])
+
     # a building the layer stands in for keeps its place and size: its collision runs along the whole truth outline,
     # reaches the wall height, and what it adds (towers, canopies, an entrance bay) stays close to the building
     by_id = {b["id"]: b for b in truth["buildings"]}
@@ -234,7 +284,14 @@ def main() -> int:
         g0 = b["ground_u"]
         P = sample_triangles(T, 0.25)
         wall = P[(P[:, 2] > g0 + 0.5) & (P[:, 2] < g0 + min(2.5, b["height_m"] - 0.3))]
-        ring = np.vstack([fp, fp[:1]])
+        # under deep eaves the outline is the roofs' drip line and the walls stand inside it: the layer says where
+        eaves = next((q for q in man.get("eaves") or [] if q["building_id"] == bid), None)
+        line = np.array([(p["e"], p["n"]) for p in eaves["walls"]]) if eaves else fp
+        if eaves:
+            d_in = near_line(line, np.vstack([fp, fp[:1]]))
+            if not eaves["most_m"] <= 2.0 or d_in.max() > 4.0:
+                worst.append((b["name"], f"eaves {eaves['most_m']} m deep, a wall corner {d_in.max():.2f} m off the outline"))
+        ring = np.vstack([line, line[:1]])
         probes = np.concatenate([a + (bb - a) * np.linspace(0, 1, max(2, int(np.linalg.norm(bb - a)) + 1))[:, None]
                                  for a, bb in zip(ring[:-1], ring[1:]) if np.linalg.norm(bb - a) > 1e-6])
         opens = [np.array([(p["e"], p["n"]) for p in o["outline"]]) for o in b.get("open_ground_floor") or []]
@@ -249,15 +306,23 @@ def main() -> int:
         miss = len(probes)
         if len(wall):
             d, _ = cKDTree(wall[:, :2]).query(probes)
-            gap, miss = float(d.max()), int((d > 0.5).sum())
+            # an outline point inside the collision solid (the landmark's envelope reaches past it) is walled off too
+            # (or within 5 cm of it: two joined blocks drawn a few millimetres apart leave a hairline between them)
+            if len(probes):
+                enc = np.zeros(len(probes), bool)
+                for off in ((0, 0), (0.05, 0), (-0.05, 0), (0, 0.05), (0, -0.05)):
+                    enc |= enclosed(T, probes + np.array(off), g0 + 1.0)
+                d = np.where(enc, 0.0, d)
+            gap, miss = float(d.max()) if len(d) else 0.0, int((d > 0.5).sum())
         V = T.reshape(-1, 3)
-        out = max(float((fp.min(0) - V[:, :2].min(0)).max()), float((V[:, :2].max(0) - fp.max(0)).max()), 0.0)
+        own = np.vstack([fp] + [[(p["e"], p["n"]) for p in o["outline"]] for o in b.get("low_parts") or []])   # with its
+        out = max(float((own.min(0) - V[:, :2].min(0)).max()), float((V[:, :2].max(0) - own.max(0)).max()), 0.0)   # low parts
         top = float(V[:, 2].max()) - g0
         if miss or out > 5.0 or top < b["height_m"] - 0.3:
             worst.append((b["name"], f"{miss} of {len(probes)} outline points with no wall within 0.5 m (worst {gap:.2f} m), "
                                      f"{out:.1f} m outside the outline, top {top:.2f} m against {b['height_m']}"))
-    check(not worst, "buildings: a replaced building's collision walls follow its whole outline (0.5 m), reach its height "
-          "(0.3 m), and add nothing more than 5 m outside it", buildings=len(replaced_ids), bad=worst[:5])
+    check(not worst, "buildings: a replaced building's collision walls follow its whole outline, or the walls its eaves stand over (0.5 m, or enclose it), reach its height "
+          "(0.3 m), and add nothing more than 5 m outside it and its low_parts", buildings=len(replaced_ids), bad=worst[:5])
 
     route = [(w["e"], w["n"], w["u"]) for w in truth["route"]["waypoints"]]
     rx, ry = np.array([p[0] for p in route]), np.array([p[1] for p in route])
@@ -300,11 +365,12 @@ def main() -> int:
         b = by_id.get(dr["building_id"])
         c = np.array([dr["centre"]["e"], dr["centre"]["n"], dr["centre"]["u"]])
         nrm = np.array([dr["normal_e"], dr["normal_n"], 0.0])
-        if b is None or not near_ring(c, np.array([(p["e"], p["n"]) for p in b["footprint"]]), 5.0):
+        rings = [] if b is None else [np.array([(p["e"], p["n"]) for p in o]) for o in
+                                      [b["footprint"]] + [q["outline"] for q in b.get("low_parts") or []]]
+        if not any(near_ring(c, r, 5.0) for r in rings):
             badd.append((dr["id"], "", "not within 5 m of its building's outline"))
             continue
-        ring = np.array([(p["e"], p["n"]) for p in b["footprint"]])
-        if near_ring(c + 3.0 * nrm, ring, 0.0) and not near_ring(c - 3.0 * nrm, ring, 0.0):
+        if any(near_ring(c + 3.0 * nrm, r, 0.0) for r in rings) and not any(near_ring(c - 3.0 * nrm, r, 0.0) for r in rings):
             badd.append((dr["id"], "", "its normal points into the building"))
         along = np.array([-nrm[1], nrm[0], 0.0])
         w, top = dr["width_m"], dr["height_m"]
@@ -320,10 +386,40 @@ def main() -> int:
     check(not badd and not shut, "doors: leaves on their hinges, in their building, and a gap in the collision walls",
           doors=len(man.get("doors", [])), leaves=len(leaf_T), bad=badd[:4], shut=shut[:6])
 
+    # doors: nothing drawn stands in a doorway: a wall of another block, a corridor or a column right behind or in
+    # front of the leaves shuts the door for anyone who sees it, whatever the collision walls say
+    drawn = np.concatenate([nodes[n][3] for n, q in mn.items() if q.get("render", True) and q["category"] != "door_leaf"
+                            and q.get("collider") == "none" and n in nodes and nodes[n][3] is not None])
+    lo_d, hi_d = drawn.min(axis=1), drawn.max(axis=1)
+    lined = []
+    for dr in man.get("doors", []):
+        c = np.array([dr["centre"]["e"], dr["centre"]["n"], dr["centre"]["u"]])
+        nrm = np.array([dr["normal_e"], dr["normal_n"], 0.0])
+        along = np.array([-nrm[1], nrm[0], 0.0])
+        w, top = dr["width_m"], dr["height_m"]
+        near = np.all((hi_d[:, :2] > c[:2] - DOOR_IN - w) & (lo_d[:, :2] < c[:2] + DOOR_IN + w), axis=1)
+        T = drawn[near]
+        hits = []
+        for s in (0.0, -(w / 2 - 0.15), w / 2 - 0.15):
+            for z in sorted({1.0, min(1.8, top - 0.2)}):
+                p = c + s * along + np.array([0, 0, z])
+                k = segment_hits(T, p + DOOR_OUT * nrm, p - DOOR_IN * nrm)
+                if k:
+                    hits.append((round(s, 2), z, k))
+        if hits:
+            lined.append((dr["id"], hits[0]))
+    check(not lined, f"doors: nothing drawn in a doorway, {DOOR_OUT} m out to {DOOR_IN} m in, at 1.0 and 1.8 m",
+          doors=len(man.get("doors", [])), bad=lined[:8], blocked=len(lined))
+
     noted = {n["part"] for n in man.get("notes", []) if n.get("source") and n.get("confidence") in CONFIDENCE}
     badn = [n for n in man.get("notes", []) if not n.get("source") or n.get("confidence") not in CONFIDENCE]
     check(set(man.get("parts", [])) <= noted and not badn, "notes: every part says where its sizes come from",
           parts=len(man.get("parts", [])), unnoted=sorted(set(man.get("parts", [])) - noted))
+
+    both = unity_look_flicker.pairs(a.dir, truth_dir)
+    bad = [p for p in both if p[0] > unity_look_flicker.MIN_AREA]
+    check(not bad, f"flicker: no two drawn faces on one plane over {unity_look_flicker.MIN_AREA} m2 a pair, look layers",
+          pairs=len(bad), m2=round(sum(p[0] for p in both), 1), bad=[(round(p[0], 2), *p[1:]) for p in bad[:5]])
 
     size = glb.stat().st_size
     check(size <= MAX_BYTES, "budget: campus_landmarks.glb at most 15 MB", mb=round(size / 1e6, 2),

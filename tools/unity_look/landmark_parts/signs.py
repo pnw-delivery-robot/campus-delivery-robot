@@ -55,7 +55,7 @@ def map_board(kit, m, hit, c, bearing, g, w=1.4):
     posts(kit, m, c, bearing, w / 2 + 0.045, g, 2.2, 0.09)
     kit.box(m, "sign_cream", (*c, g + 1.40), (w, 0.06, 1.0), y)
     kit.box(m, "sign_black", (*c, g + 2.03), (w, 0.06, 0.26), y)
-    kit.box(m, (0.52, 0.58, 0.46), (*c, g + 1.27), (w - 0.24, 0.066, 0.58), y)          # the map itself: a plain field
+    kit.box(m, (0.52, 0.58, 0.46), (*c, g + 1.27), (w - 0.24, 0.08, 0.58), y)           # the map itself: a plain field
     bt.board(kit, m, HEADER, c, bearing, w - 0.16, g + 1.97, g + 2.09, GOLD, None, thick=0.06, px_per_m=220)
     bt.board(kit, m, "CAMPUS MAP", c, bearing, w - 0.3, g + 1.62, g + 1.86, BLACK, None, thick=0.06, px_per_m=160)
     kit.box(hit, "steel_grey", (*c, g + 1.1), (w + 0.2, 0.14, 2.2), y)

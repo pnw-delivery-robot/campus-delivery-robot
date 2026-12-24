@@ -172,8 +172,13 @@ def build(kit):
         return o
 
     # ---- the tall block ---------------------------------------------------------------------------------------------
+    Ls, _ = unit(M[0], M[1])
     south = [small(0.9, 1.5, 8.8, 10.0), small(2.1, 2.7, 8.8, 10.0),                    # two small windows high by the tower
-             door(8.9, 11.5, h=3.3, kind="door_overhead"), door(5.2, 6.2)]             # the dock under its canopy
+             small(2.1, 2.7, 4.95, 5.85),                                               # a third under them (Street View)
+             small(Ls - 1.3, Ls - 0.8, PAR - 1.5, PAR - 1.1, fill="blank", blank="aluminium", fw=0.06),  # vent, east end
+             door(9.6, 11.45, h=2.4, cols=2), door(5.2, 6.2)]   # the dock door: floor plan, exterior only
+    s0 = -70.31 - M[0][0], -71.82 - M[0][0]                # upstairs the Powers link's double doors open through this wall
+    south.append(dict(s0=min(s0), s1=max(s0), z0=g + 3.97, z1=g + 6.17, fill="hole"))
     wall(M[0], M[1], 0, PAR, south)
     wall(M[1], M[2], 0, PTOP)
     Le, _ = unit(M[2], M[3])
@@ -183,6 +188,7 @@ def build(kit):
     Ln, _ = unit(M[5], M[6])
     slits = [small(Ln - c - 0.2, Ln - c + 0.2, f + 0.9, f + 2.7, fw=0.1) for c in (2.53, 4.25, 8.98, 10.70, 15.43, 17.15)
              for f in (0.0, 3.85, 7.7)]
+    slits.append(small(Ln - 6.25, Ln - 5.75, PAR - 1.3, PAR - 0.95, fill="blank", blank="aluminium", fw=0.06))   # vent
     wall(M[5], M[6], 0, PAR, slits)
     wall(M[6], M[7], 0, PAR)
     wall(M[7], M[8], 0, PAR)
@@ -231,7 +237,17 @@ def build(kit):
         L, _ = unit(p, q)
         ops = [door(L - 2.0, L - 1.0)] if i == 0 else []
         facade(kit, m, BRICK, p, q, g, g + 3.6, ops, zones=yz)
-        facade(kit, m, BRICK, yin[(i + 1) % len(YARD)], yin[i], g, g + 3.6)
+        ip, iq = yin[(i + 1) % len(YARD)], yin[i]          # the inner face, with the door's way through it
+        Li, di = unit(ip, iq)
+        inner = []
+        for o in ops:
+            _, d = unit(p, q)
+            for k in ("s0", "s1"):
+                x, y = p[0] + o[k] * d[0], p[1] + o[k] * d[1]
+                inner.append((x - ip[0]) * di[0] + (y - ip[1]) * di[1])
+        ways = [dict(s0=min(inner[j:j + 2]), s1=max(inner[j:j + 2]), z0=g + 0.02, z1=ops[j // 2]["z1"], fill="hole", recess=0.2)
+                for j in range(0, len(inner), 2)]
+        facade(kit, m, BRICK, ip, iq, g, g + 3.6, ways)
         m.quad(kit.mat(CONC), (*p, g + 3.6), (*q, g + 3.6), (*yin[(i + 1) % len(YARD)], g + 3.6), (*yin[i], g + 3.6), (0, 0, 1))
     for x in (-51.6, -49.6):                               # yellow posts by the yard door
         kit.cyl(m, (0.75, 0.6, 0.05), (x, 192.1, g), 0.08, 1.1, 8)
@@ -279,10 +295,19 @@ def build(kit):
              "outline's step to y 198.0 is the dock, not a wall", lid, "measured")
     kit.note("three bays 6.9 m wide between piers 0.71 m wide on the east and west walls; slit windows 0.4 m wide in pairs on "
              "the north wall; where the dock door and the north-east door are", "floor plan, exterior only", "stated")
+    kit.note("the dock's door under the canopy is a double swing door (x -61.3, 1.8 m wide), not a roll-up; the plan's "
+             "double door by the tower (x -70.1) opens into the Powers building's connecting block, not outdoors",
+             "floor plan, exterior only (door swings on the outer wall)", "measured")
     kit.note("panels 3.0..3.15 m tall with rounded lower corners over window strips 0.6..0.7 m tall, brick base 2.0 m; the two "
              "small windows high on the south wall; yard door, yellow posts, pale coping; the north-east canopy's band 0.85 m "
              "deep in panels on brick, its white panel; the name board with a blue top stripe",
              "walking-tour frames of 18 Jul 2023, scaled to the lidar heights", "seen")
-    kit.note("slit windows 1.8 m tall; the screen wall for the bins west of the yard; depth of the window strips behind the "
-             "panels (0.35 m); what stands under the north part of the north-east canopy; dock door 2.6 by 3.3 m; the glazed "
+    kit.note("north wall: three pairs of single-pane windows in pale frames on each of the three floors (agrees with the "
+             "plan) and one small vent high up between the middle and west pairs; south wall: a third small window under "
+             "the two high ones, just over the dock canopy's west end, and a small vent high at the east end; the east "
+             "side's panels show vertical joints (not drawn)",
+             "Street View Jul 2011, looked at only (worlds_src/street_view/pass3_guesses.yaml sv3-23, sv3-24, sv3-25)", "seen")
+    kit.note("the vents' and the third window's places and sizes; slit windows 1.8 m tall; the screen wall for the bins "
+             "west of the yard (vans stood in front of it in Jul 2011); depth of the window strips behind the panels (0.35 m); "
+             "lights per strip (trees in front); what stands under the north part of the north-east canopy; the glazed "
              "entrance's door", "chosen", "guess")

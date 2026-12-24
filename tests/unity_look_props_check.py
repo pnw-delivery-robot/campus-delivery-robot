@@ -115,7 +115,8 @@ class GroundRef:
         g, blob = read_glb(glb)
         tri_list = []
         by_name = {n.name: n for n in g.nodes if n.name}
-        for nm in self.NAMES:
+        # with each building's own ground node (the raised ground inside its outline, tools/unity_export.py)
+        for nm in self.NAMES + tuple(sorted(n for n in by_name if n.startswith("collision_ground_"))):
             node = by_name[nm]
             assert not node.translation and not node.rotation and not node.scale, nm + " is transformed"
             ps, ts = mesh_vertices(g, blob, node.mesh)

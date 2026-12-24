@@ -16,8 +16,12 @@ from PIL import Image, ImageDraw
 LX, LY = 70.3, 86.15  # the truth outline is this rectangle, turned 0.49 degrees
 SPANDREL, BEAM, SCREEN = (2.5, 4.2), (5.9, 7.9), (7.9, 11.7)
 DECKS = (3.3, 6.5, 9.6)  # deck tops; floor to floor about 3.2 m
-RAMP = (18.0, 53.0, 12.5, 86.0)  # the raised middle of the roof: u0, u1, v0 (its high south end), v1
+RAMP = (18.0, 53.0, 11.7, 86.0)  # the raised middle of the roof: u0, u1, v0 (its high south end), v1
 RAMP_TOP = 12.9
+# the open stair from the roof deck to the top of the raised middle, in its south-west corner, a switchback in the open air
+# (2018 lidar and 2023 aerial; its walls' lines "floor plan, exterior only"). m along u and v:
+STAIR = dict(u=(18.02, 19.88, 20.10, 21.95), v=(11.7, 17.70), foot=13.45, far=16.06, wall=0.22, risers=(10, 9), going=0.28)
+APRON = 2.0  # m, the slope from the drive (road level) up to the lanes (walk level); its length is chosen
 BRICK = "brick_red_brown@0.8,0.66,0.64"
 TAN = "precast_cream@1.0,0.9,0.7"
 GREEN = "roof_green_seam"
@@ -26,6 +30,7 @@ TOWERS = {  # u0, v0, u1, v1, top of wall, roof rise
     "ne": (63.4, 80.95, 70.6, 87.15, 15.1, 2.0),
     "sw": (0.0, 0.0, 8.6, 12.4, 15.3, 2.3),
 }
+GUARD, RAIL = 1.07, 0.90  # m over the floor or a flight's nosings (IBC 1013.2, 1012.2)
 CARS = [
     (8.5, 30.0, 0, (0.45, 0.05, 0.04)),
     (3.4, 41.0, 0, (0.55, 0.56, 0.58)),
@@ -63,6 +68,81 @@ def ribs_png(px=48, ribs=3) -> bytes:
     b = io.BytesIO()
     im.save(b, "PNG", optimize=True)
     return b.getvalue()
+
+
+def roof_stair(kit, m, box, P, zr):
+    """The switchback up to the raised middle: a floor and its walls, two solid flights with the landing between them, rails
+    and guards. zr(v): the height of the raised middle at v. Returns the hole it leaves in that deck: from u0 to u3 and
+    v0 to
+    v2, less the top landing from u1 on, south of v1: (u0, u1, v1, u3, v2)."""
+    S, t = STAIR, STAIR["wall"]
+    (ua, ub, uc, ud), (v0, v1) = S["u"], S["v"]
+    lo, (n1, n2), go, conc = DECKS[2], S["risers"], S["going"], "concrete_light"
+    va = S["foot"] + (n1 - 1) * go                          # the first flight's top riser; the second one goes up from it
+    vt = va - (n2 - 1) * go                                 # and its top riser, at the raised deck
+    top = zr(vt)
+    rise = (top - lo) / (n1 + n2)
+    zl = lo + n1 * rise                                     # the landing
+    box(m, conc, RAMP[0], v0, ud + t, v1 + t, lo - 0.3, lo)                       # the floor, over the ramp below
+    for k in range(1, n1):                                                       # up to the north, in the west lane
+        v = S["foot"] + (k - 1) * go
+        box(m, conc, ua, v, ub, v + go, lo, lo + k * rise)
+    box(m, conc, ua, va, ud, v1, lo, zl)
+    for k in range(1, n2):                                                       # and back south in the east one
+        v = va - (k - 1) * go
+        box(m, conc, uc, v - go, ud, v, lo, zl + k * rise)
+    # under the top landing, which is the deck itself
+    box(m, conc, uc, v0, ud + t, vt, lo, top - 0.01)
+    # walls: north and east up to a guard over the deck; the west one stands 1.3 m over the roof deck beside the first
+    # flight and goes up at the landing; the one between the flights is the second flight's guard
+    hi = zr(v1) + GUARD + 0.15
+    box(m, conc, ua - t, v1, ud + t, v1 + t, lo, hi)
+    box(m, conc, ud, vt, ud + t, v1, lo, hi)
+    box(m, conc, ua - t, S["foot"] - 0.2, ua, va, lo, lo + 1.3)
+    box(m, conc, ua - t, va, ua, v1, lo, zl + GUARD + 0.1)
+    nose = lambda v: min(top, zl + (va - v) / go * rise + rise)  # noqa: E731    the second flight's nosing line
+    q = [(v0, lo), (S["far"], lo), (S["far"], nose(S["far"]) + GUARD), (vt, top + GUARD), (v0, top + GUARD)]
+    mt = kit.mat(conc)
+    for u, sgn in ((ub, -1), (uc, 1)):                       # its two faces, its top and its end
+        d = np.subtract(P(u + sgn, 0.0), P(u, 0.0))
+        for a, b, c in ((0, 1, 2), (0, 2, 3), (0, 3, 4)):
+            pts = [P(u, *q[i]) for i in (a, b, c)]
+            m.tri(mt, pts if sgn > 0 else pts[::-1], (d[0], d[1], 0), ((0, 0),) * 3)
+    along = np.subtract(P(0.0, 1.0), P(0.0, 0.0))
+    for a, b in ((1, 2), (2, 3), (3, 4)):
+        e = [P(ub, *q[a]), P(uc, *q[a]), P(uc, *q[b]), P(ub, *q[b])]
+        n = np.cross(np.subtract(e[1], e[0]), np.subtract(e[2], e[1]))
+        out = (along[0], along[1], 0) if a == 1 else (0, 0, 1)
+        if n @ np.array(out, float) < 0:
+            e, n = e[::-1], -n
+        m.quad(mt, *e, n / np.linalg.norm(n))
+    steel, rw, slope = "steel_grey", 0.042, rise / go
+    # handrails: on both sides of each flight, 0.3 m on past its top riser and one tread past its foot
+    for u in (ua + 0.09, ub - 0.09):
+        p = [(S["foot"] - go, lo + RAIL), (S["foot"], lo + rise + RAIL), (va, zl + RAIL), (va + 0.305, zl + RAIL)]
+        for a, b in zip(p, p[1:]):
+            kit.beam(m, steel, P(u, *a), P(u, *b), rw)
+        side = -1 if u < ub - 0.5 else 1
+        for v, z in ((S["foot"], lo + rise + RAIL), (va, zl + RAIL)):            # held by the wall beside it
+            kit.beam(m, steel, P(u, v, z - 0.02), P(u + side * 0.1, v, z - 0.02), 0.02)
+    for u in (uc + 0.09, ud - 0.09):
+        p = [(va + go, zl + RAIL), (va, zl + rise + RAIL), (vt, top + RAIL), (vt - 0.305, top + RAIL)]
+        for a, b in zip(p, p[1:]):
+            kit.beam(m, steel, P(u, *a), P(u, *b), rw)
+        side = -1 if u < uc + 0.5 else 1
+        for v, z in ((va, zl + rise + RAIL), (vt + 0.05, top - 0.05 * slope + RAIL)):
+            kit.beam(m, steel, P(u, v, z - 0.02), P(u + side * 0.1, v, z - 0.02), 0.02)
+    # a steel guard on the low west wall where the first flight has climbed past it
+    base, n_ = lo + 1.3, 4
+    g0 = S["foot"] + (1.3 - GUARD) / slope
+    at = [(v, lo + rise + (v - S["foot"]) * slope + GUARD) for v in np.linspace(g0 + 0.15, va - 0.03, n_)]
+    for v, z in at:
+        kit.beam(m, steel, P(ua - t / 2, v, base), P(ua - t / 2, v, z), 0.04)
+    for f in (1.0, 0.66, 0.33):
+        a, b = at[0], at[-1]
+        kit.beam(m, steel, P(ua - t / 2, a[0], base + f * (a[1] - base)),
+                 P(ua - t / 2, b[0], base + f * (b[1] - base)), 0.035)
+    return ua - t, uc, vt, ud + t, v1 + t
 
 
 def build(kit):
@@ -144,7 +224,7 @@ def build(kit):
                     kit.cyl(m, lamp, P(*q, BEAM[0] - 0.16), 0.16, 0.16, 8)
             if i in lanes:
                 continue
-            strip("concrete_light", s0, s1, -0.3, 0.3, 0.2)
+            strip("concrete_light", s0, s1, -0.32, 0.3, 0.2)    # 2 cm under the deck slab beside it
             q = [(p0[0] + s * d[0] - 0.08 * n[0], p0[1] + s * d[1] - 0.08 * n[1]) for s in (s0, s1)]
             m.quad(
                 "garage_grille",
@@ -171,9 +251,8 @@ def build(kit):
     u0, u1, v0, v1 = RAMP
     levels = (0.0, *DECKS)
 
-    def plate(u_a, v_a, u_b, v_b, top):
-        ring = [P(u_a, v_a), P(u_b, v_a), P(u_b, v_b), P(u_a, v_b)]
-        kit.slab(deck, "concrete_light", ring, g + top - 0.3, g + top, soffit="concrete_grey")
+    def plate(pts, top):
+        kit.slab(deck, "concrete_light", [P(*q) for q in pts], g + top - 0.3, g + top, soffit="concrete_grey")
 
     def ramp(lo, hi):
         """The middle bays from lo at the north end (v1) to hi at the south end (v0), 0.3 m thick, guard walls."""
@@ -189,9 +268,11 @@ def build(kit):
             kit.beam(deck, "concrete_light", P(u, v0 + 6, hi - 6 * k + 0.5), P(u, v1 - 6, lo + 6 * k + 0.5), 0.2, 1.0)
 
     for top in DECKS:
-        plate(0.3, 0.3, u0, LY - 0.3, top)
-        plate(u1, 0.3, LX - 0.3, LY - 0.3, top)
-        plate(u0, 0.3, u1, v0, top)
+        # the decks stop at the stair towers' walls: the towers are hollow, nothing runs across a stair shaft
+        (swu, swv), (nwu, nwv), (neu, nev) = t["sw"][2:4], (t["nw"][2], t["nw"][1]), t["ne"][:2]
+        plate([(swu, 0.3), (u0, 0.3), (u0, LY - 0.3), (nwu, LY - 0.3), (nwu, nwv), (0.3, nwv), (0.3, swv), (swu, swv)], top)
+        plate([(u1, 0.3), (LX - 0.3, 0.3), (LX - 0.3, nev), (neu, nev), (neu, LY - 0.3), (u1, LY - 0.3)], top)
+        plate([(u0, 0.3), (u1, 0.3), (u1, v0), (u0, v0)], top)
     for lo, hi in zip(levels, levels[1:]):
         ramp(lo, hi)
     for u in (RAMP[0], RAMP[1]):
@@ -202,32 +283,29 @@ def build(kit):
     slope = np.array([0, (RAMP_TOP - DECKS[2]) / (v1 - v0), 1.0])
     slope /= np.linalg.norm(slope)
     nrm = np.array([ey[0] * slope[1], ey[1] * slope[1], slope[2]])
-    deck.quad(
-        kit.mat("concrete_light"),
-        P(u0, v0, RAMP_TOP),
-        P(u1, v0, RAMP_TOP),
-        P(u1, v1, DECKS[2]),
-        P(u0, v1, DECKS[2]),
-        nrm,
-        [(0, 0), ((u1 - u0) / 2, 0), ((u1 - u0) / 2, (v1 - v0) / 2), (0, (v1 - v0) / 2)],
-    )
-    for u, s in ((u0, -1), (u1, 1)):  # the dark under the ramp, and its guard walls
-        deck.tri(
-            kit.mat("deck_shadow"),
-            (P(u, v0, DECKS[2]), P(u, v1, DECKS[2]), P(u, v0, RAMP_TOP - 0.3)),
-            (s * ex[0], s * ex[1], 0),
-            ((0, 0),) * 3,
+    h0, hu, hv, h1, hn = roof_stair(kit, deck, box, P, zr)
+    for ua, ub, va, vb in ((u0, u1, hn, v1), (h1, u1, v0, hn), (hu, h1, v0, hv)):     # the raised middle round the stair
+        deck.quad(
+            kit.mat("concrete_light"),
+            *(P(u, v, zr(v)) for u, v in ((ua, va), (ub, va), (ub, vb), (ua, vb))),
+            nrm,
+            [((u - u0) / 2, (v - v0) / 2) for u, v in ((ua, va), (ub, va), (ub, vb), (ua, vb))],
         )
-        kit.beam(deck, "concrete_light", P(u, v0, RAMP_TOP + 0.4), P(u, v1 - 6, zr(v1 - 6) + 0.4), 0.22, 1.4)
+    for u, s, va in ((u0, -1, hn), (u1, 1, v0)):  # the dark under the ramp, and its guard walls
+        tri = (P(u, va, DECKS[2]), P(u, v1, DECKS[2]), P(u, va, zr(va) - 0.3))
+        deck.tri(kit.mat("deck_shadow"), tri, (s * ex[0], s * ex[1], 0), ((0, 0),) * 3)
+        kit.beam(deck, "concrete_light", P(u, va, zr(va) + 0.4), P(u, v1 - 6, zr(v1 - 6) + 0.4), 0.22, 1.4)
     deck.quad(
         kit.mat("deck_shadow"),
-        P(u0, v0, DECKS[2]),
+        P(h1, v0, DECKS[2]),
         P(u1, v0, DECKS[2]),
         P(u1, v0, RAMP_TOP - 0.3),
-        P(u0, v0, RAMP_TOP - 0.3),
+        P(h1, v0, RAMP_TOP - 0.3),
         (-ey[0], -ey[1], 0),
     )
-    box(deck, "concrete_light", u0 - 0.11, v0 - 0.22, u1 + 0.11, v0, RAMP_TOP - 0.3, RAMP_TOP + 1.1)
+    # the stair's south wall goes down to the deck
+    box(deck, "concrete_light", h0, v0 - 0.22, h1, v0, DECKS[2], RAMP_TOP + 1.1)
+    box(deck, "concrete_light", h1, v0 - 0.22, u1 + 0.11, v0, RAMP_TOP - 0.3, RAMP_TOP + 1.1)
 
     # roof deck paint: stalls 2.7 m wide beside four aisles (the 2023 aerial shows the four rows of arrows), and lamp poles
     white = kit.mat((0.8, 0.8, 0.78))
@@ -236,7 +314,7 @@ def build(kit):
         (12.0, 17.6, 14, 79, None),
         (LX - 5.9, LX - 0.7, 2, 79, None),
         (LX - 17.6, LX - 12.0, 14, 79, None),
-        (u0 + 0.5, u0 + 5.7, v0 + 2, v1 - 8, zr),
+        (u0 + 0.5, u0 + 5.7, STAIR["v"][1] + 1.0, v1 - 8, zr),
         (u1 - 5.7, u1 - 0.5, v0 + 2, v1 - 8, zr),
         (30.0, 41.0, v0 + 8, v1 - 14, zr),
     ]
@@ -260,12 +338,19 @@ def build(kit):
     # the car lanes of the north face: yellow kerb islands, posts, clearance bars, the way-out arm, the name board
     w = (t["ne"][0] - t["nw"][2]) / 6
     yellow, mid = kit.mat((0.75, 0.55, 0.03)), t["nw"][2] + 3 * w
+    # the drive outside is at road level (since 23 Dec), the garage's floor at walk level: a short apron up to the lanes,
+    # and what stands on the drive reaches down to it
+    low = -g
+    ends = [(mid - w, 0.0), (mid + w, 0.0), (mid + w, APRON), (mid - w, APRON)]
+    q = [P(u, LY + v, low * v / APRON) for u, v in ends]
+    for mm in (m, hit):
+        mm.quad(kit.mat("concrete_light"), *q, np.cross(np.subtract(q[1], q[0]), np.subtract(q[2], q[1])) / (2 * w * APRON))
     for u in (mid - w * 0.5, mid + w * 0.5):
-        box(m, yellow, u - 0.45, LY - 4.0, u + 0.45, LY + 0.4, 0.0, 0.2)
+        box(m, yellow, u - 0.45, LY - 4.0, u + 0.45, LY + 0.4, low, 0.2)
         kit.cyl(m, yellow, P(u, LY + 0.1, 0.2), 0.09, 0.95, 10)
     for u in (mid - w, mid, mid + w):
         for s in (-0.6, 0.6):
-            kit.cyl(m, yellow, P(u + s, LY + 0.45, 0.0), 0.09, 1.1, 10)
+            kit.cyl(m, yellow, P(u + s, LY + 0.45, low), 0.09, 1.1 - low, 10)
     for u in (mid - w * 0.75, mid + w * 0.25, mid + w * 0.75):
         box(m, yellow, u - 1.6, LY - 0.35, u + 1.6, LY - 0.25, 2.5 - 0.42, 2.5 - 0.28)
     box(m, "steel_grey", mid - w * 0.5 - 0.2, LY - 1.6, mid - w * 0.5 + 0.2, LY - 1.2, 0.2, 1.3)
@@ -343,7 +428,7 @@ def build(kit):
         ops = []
         for i, z in enumerate(levels):
             for c in (0.34, 0.69):
-                if i == 0 and (c > 0.5) == (name != "ne"):  # the glass door, on the side away from the corner
+                if i == 0 and (c > 0.5) == (name != "nw"):  # the glass door: where the floor plan has it (exterior only)
                     ops.append(
                         dict(
                             s0=L * c - 0.95,
@@ -409,12 +494,11 @@ def build(kit):
             ]
         )
         bands = [(g + top - 0.25, g + top, "frame_dark")]
-        tw = kit.mesh()
-        kit.shell(tw, None, ring, g - 0.3, g + top, BRICK, edges=edges, coping=None, zones=bands, roof="roof_membrane_dark")
+        # into m itself: a door's frame and the light over it are added to the mesh at the end (kit._make_door)
+        kit.shell(m, None, ring, g - 0.3, g + top, BRICK, edges=edges, coping=None, zones=bands, roof="roof_membrane_dark")
         kit.hip_roof(
-            tw, GREEN, P((ua + ub) / 2, (va + vb) / 2), (wu, wv), yaw, g + top, rise, overhang=0.6, fascia=0.3, soffit=GREEN
+            m, GREEN, P((ua + ub) / 2, (va + vb) / 2), (wu, wv), yaw, g + top, rise, overhang=0.6, fascia=0.3, soffit=GREEN
         )
-        m.add(tw)
         kit.prism(hit, "steel_grey", ring, g - 0.3, g + top + rise)
     kit.sign(
         m,
@@ -429,7 +513,11 @@ def build(kit):
 
     kit.node("lmk_garage_frame", m, "building", building_id=b["id"])
     kit.node("lmk_garage_decks", deck, "building", building_id=b["id"])
-    kit.prism(hit, "steel_grey", [P(0, 0), P(LX, 0), P(LX, LY), P(0, LY)], g - 0.3, g + SCREEN[1])
+    # the body's collision box, like the decks, stops at the towers' walls (they have boxes of their own)
+    (swu, swv), (nwu, nwv), (neu, nev) = t["sw"][2:4], (t["nw"][2], t["nw"][1]), t["ne"][:2]
+    body = [(swu, 0), (LX, 0), (LX, nev), (neu, nev), (neu, LY), (nwu, LY), (nwu, nwv), (0, nwv), (0, swv), (swu, swv)]
+    kit.prism(hit, "steel_grey", [P(*q) for q in body], g - 0.3, g + SCREEN[1])
+    kit.open_air([P(*q) for q in body])     # open decks: the towers' walls towards them stay
     kit.collider("lmk_garage_collision", hit, building_id=b["id"])
 
     kit.note(
@@ -455,10 +543,37 @@ def build(kit):
         "stated",
     )
     kit.note(
+        "the open stair in the raised middle's south-west corner: a switchback in a concrete box 4.4 x 6.4 m, up from "
+        "the roof "
+        "deck at its south-west corner, a landing at the north end, out to the east at the top; the raised middle's "
+        "south end "
+        "at 11.7 m from the south face",
+        "2018 lidar (USGS 3DEP): the steps, the landing about 1.8 m up, the walls' tops; seen on the 2023 aerial "
+        "(Indiana GIO, "
+        "CC0); the walls' lines: floor plan, exterior only",
+        "measured",
+    )
+    kit.note(
+        "that stair's 19 risers of 0.17 m on 0.28 m treads, solid flights, 1.07 m guards, 0.90 m handrails",
+        "chosen (IBC 2012 1009, 1012, 1013)",
+        "guess",
+    )
+    kit.note(
+        "the three stair towers are hollow: the decks stop at their walls",
+        "chosen",
+        "guess",
+    )
+    kit.note(
         "banks: 0.75 m high and 3 m deep on the north, 0.8 m over 5 m on the east, 0.6 m over 3.5 m on the west "
         "(the garage floor above the walks round it); the middle bays ramp one level up from north to south on every "
         "level, as the roof's raised middle does",
         "2018 lidar (USGS 3DEP) ground and roof",
+        "measured",
+    )
+    kit.note(
+        "the three towers' ground-floor glass doors: the north-west one on the tower's east half, the north-east one "
+        "on its west half, the south-west one on its east half (where the walks meet the north face, too)",
+        "floor plan, exterior only (door swings on the outer wall); 2023 aerial (walks)",
         "measured",
     )
     kit.note(

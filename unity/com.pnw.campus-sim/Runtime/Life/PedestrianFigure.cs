@@ -178,6 +178,12 @@ namespace Pnw.CampusSim
         float m_NextGround;
         Vector3 m_Velocity;
         int m_RouteVersion;
+        // Through a door: the first and last metres of the route walk straight through its middle, and the door is
+        // held open while the person is within DoorHoldMetres of it.
+        float m_StartFlat, m_EndFlat;
+        DoorController m_DoorA, m_DoorB;
+        float m_DoorAAlong, m_DoorBAlong;
+        public const float DoorHoldMetres = 4.5f;
 
         // Staying somewhere (a seat, a group at a door) and walking with a leader.
         bool m_StayWhenThere;
@@ -226,6 +232,11 @@ namespace Pnw.CampusSim
         public int RouteVersion { get { return m_RouteVersion; } }
         public bool IsWalking { get { return m_State == State.Walking; } }
         public Transform BodyRoot { get { return m_Body; } }
+        /// <summary>True while walking to a seat or a group, to stay there.</summary>
+        public bool IsGoingToStay { get { return m_StayWhenThere; } }
+        /// <summary>Metres at the start and at the end of the route walked through a door's middle (0: none).</summary>
+        public float StartFlat { get { return m_StartFlat; } }
+        public float EndFlat { get { return m_EndFlat; } }
 
         /// <summary>
         /// Builds a person standing at position under parent. agentTypeID >= 0: with a NavMeshAgent of that type
@@ -352,6 +363,53 @@ namespace Pnw.CampusSim
             elbowLeft = Arm(shoulderLeft, sleeve);
             elbowRight = Arm(shoulderRight, sleeve);
             ApplyPose(PedestrianGait.Pose(0f, 0f));
+            AddLevelsOfDetail();
+        }
+
+        /// <summary>Screen heights (share of the view's height) below which a person drops the small parts, then the
+        /// arms, then is not drawn: about 15 m, 40 m and 180 m away in a 60 deg view (chosen; a part dropped is under
+        /// two pixels there at 720 lines). Every person is some 20 parts; 130 of them out at a class change doubled
+        /// the draws and shadow casters of a view.</summary>
+        public const float SmallPartsTill = 0.10f, ArmsTill = 0.04f, DrawnTill = 0.008f;
+
+        /// <summary>Parts too small to need a shadow or to be drawn from afar.</summary>
+        static bool IsSmallPart(string name)
+        {
+            return name == "EyeLeft" || name == "EyeRight" || name == "Nose" || name == "Neck" || name == "Hand" || name == "Shoe";
+        }
+
+        static bool IsArm(string name)
+        {
+            return name == "UpperArm" || name == "Forearm";
+        }
+
+        void AddLevelsOfDetail()
+        {
+            Renderer[] parts = GetComponentsInChildren<Renderer>(true);
+            List<Renderer> all = new List<Renderer>(parts.Length), noSmall = new List<Renderer>(parts.Length), core = new List<Renderer>(parts.Length);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string name = parts[i].name;
+                all.Add(parts[i]);
+                if (IsSmallPart(name))
+                {
+                    parts[i].shadowCastingMode = ShadowCastingMode.Off;
+                    continue;
+                }
+
+                noSmall.Add(parts[i]);
+                if (!IsArm(name)) core.Add(parts[i]);
+            }
+
+            LODGroup group = gameObject.GetComponent<LODGroup>();
+            if (group == null) group = gameObject.AddComponent<LODGroup>();
+            group.SetLODs(new[]
+            {
+                new LOD(SmallPartsTill, all.ToArray()),
+                new LOD(ArmsTill, noSmall.ToArray()),
+                new LOD(DrawnTill, core.ToArray()),
+            });
+            group.RecalculateBounds();
         }
 
         Transform Leg(Transform hip, Color upper, Color lower, out Transform ankle)
@@ -441,6 +499,23 @@ namespace Pnw.CampusSim
             if (!m_OnGraph) PickNext();
         }
 
+        /// <summary>Whether the body's parts cast shadows (indoors they need not).</summary>
+        public void SetCastShadows(bool cast)
+        {
+            Renderer[] parts = GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                parts[i].shadowCastingMode = cast && !IsSmallPart(parts[i].name) ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            }
+        }
+
+        /// <summary>Draws or hides the figure (its renderers only; it keeps moving and colliding as before).</summary>
+        public void SetDrawn(bool drawn)
+        {
+            Renderer[] parts = GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < parts.Length; i++) parts[i].enabled = drawn;
+        }
+
         /// <summary>Whether the limbs are moved (off in headless training; the spawner may force it).</summary>
         public void SetLimbsMoving(bool moving)
         {
@@ -499,6 +574,39 @@ namespace Pnw.CampusSim
             m_RouteCount = 0;
             m_CrossCount = 0;
             m_RouteLength = 0f;
+            m_StartFlat = m_EndFlat = 0f;
+            m_DoorA = m_DoorB = null;
+        }
+
+        /// <summary>The route's first `startMetres` and last `endMetres` go through a door: walked down its middle, with
+        /// nothing in the way expected (the door's leaves, the inside of a building).</summary>
+        public void SetDoorZones(float startMetres, float endMetres)
+        {
+            m_StartFlat = Mathf.Max(0f, startMetres);
+            m_EndFlat = Mathf.Max(0f, endMetres);
+        }
+
+        /// <summary>A door on the route, `along` metres from its start: held open while the person is near it, so it is
+        /// open before they reach it. At most two (a door out, a door in).</summary>
+        public void AddRouteDoor(DoorController door, float along)
+        {
+            if (door == null) return;
+            if (m_DoorA == null)
+            {
+                m_DoorA = door;
+                m_DoorAAlong = along;
+            }
+            else
+            {
+                m_DoorB = door;
+                m_DoorBAlong = along;
+            }
+        }
+
+        void HoldDoors()
+        {
+            if (m_DoorA != null && Mathf.Abs(m_S - m_DoorAAlong) < DoorHoldMetres) m_DoorA.OpenNow();
+            if (m_DoorB != null && Mathf.Abs(m_S - m_DoorBAlong) < DoorHoldMetres) m_DoorB.OpenNow();
         }
 
         public void AddRoutePoint(Vector3 point)
@@ -668,9 +776,9 @@ namespace Pnw.CampusSim
                 Vector3 direction;
                 Vector3 at = RoutePoint(m_S, out direction);
 
-                // Keep right of the line, less so at the two ends (a door, a meeting of paths).
+                // Keep right of the line, less so at the two ends (a door, a meeting of paths); through a door, its middle.
                 m_Side = Mathf.MoveTowards(m_Side, m_SideWanted, 1.1f * dt);
-                float ends = Mathf.Clamp01(Mathf.Min(m_S, m_RouteLength - m_S) / 2.5f);
+                float ends = Mathf.Clamp01(Mathf.Min(m_S - m_StartFlat, m_RouteLength - m_S - m_EndFlat) / 2.5f);
                 float side = m_State == State.SteppingAside ? m_Side : m_Side * ends;
                 at += new Vector3(direction.z, 0f, -direction.x) * side;
 
@@ -684,6 +792,7 @@ namespace Pnw.CampusSim
                 at.y = m_Y;
                 Quaternion facing = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direction, Vector3.up), 300f * dt);
                 transform.SetPositionAndRotation(at, facing);
+                if (m_DoorA != null) HoldDoors();
 
                 if (m_State == State.Walking && m_S >= m_RouteLength - 0.02f)
                 {
@@ -716,7 +825,7 @@ namespace Pnw.CampusSim
         {
             m_Blocked = false;
             if (m_Speed < 0.05f && m_WaitingToCross) return;
-            if (m_RouteLength - m_S < 2.2f || m_S < 1.2f)
+            if (m_RouteLength - m_S < 2.2f + m_EndFlat || m_S < 1.2f + m_StartFlat)
             {
                 m_BlockedSince = -1f;          // the last steps go up to a seat, a door or a group: furniture is expected there
                 return;
@@ -881,13 +990,19 @@ namespace Pnw.CampusSim
         /// <summary>Sits or stands at `at` now, facing yawDegrees (seatY NaN: stands).</summary>
         public void StayNow(Vector3 at, float yawDegrees, float seatY)
         {
+            StayNow(at, yawDegrees, seatY, false);
+        }
+
+        /// <summary>As StayNow; groundIsAt: at.y is the floor (indoors, where a sofa or a desk would pass for ground).</summary>
+        public void StayNow(Vector3 at, float yawDegrees, float seatY, bool groundIsAt)
+        {
             m_StayWhenThere = false;
             m_StaySeatY = seatY;
             m_State = State.Staying;
             m_Speed = 0f;
             m_Velocity = Vector3.zero;
             m_StayPhase = (float)(m_Random != null ? m_Random.NextDouble() * 100.0 : 0.0);
-            float ground = Pedestrians.GroundHeight(at, at.y, s_Hits);
+            float ground = groundIsAt ? at.y : Pedestrians.GroundHeight(at, at.y, s_Hits);
             m_Y = m_YWanted = ground;
             transform.SetPositionAndRotation(new Vector3(at.x, ground, at.z), Quaternion.Euler(0f, yawDegrees, 0f));
             float s = Mathf.Max(1.2f, look.height) / ReferenceHeight;
@@ -952,6 +1067,8 @@ namespace Pnw.CampusSim
             m_RouteHint = 0;
             m_GoalNode = leader.m_GoalNode;
             m_LeavesOnArrival = leader.m_LeavesOnArrival;
+            m_StartFlat = leader.m_StartFlat;
+            m_EndFlat = leader.m_EndFlat;
         }
 
         void FollowLeader(float now, float dt)
@@ -979,9 +1096,10 @@ namespace Pnw.CampusSim
                 m_S = Mathf.Clamp(leader.m_S - m_FollowLag, 0f, m_RouteLength);
                 Vector3 direction;
                 Vector3 at = RoutePoint(m_S, out direction);
-                float ends = Mathf.Clamp01(Mathf.Min(m_S, m_RouteLength - m_S) / 2.5f);
+                float ends = Mathf.Clamp01(Mathf.Min(m_S - m_StartFlat, m_RouteLength - m_S - m_EndFlat) / 2.5f);
+                bool inDoor = m_S < m_StartFlat || m_S > m_RouteLength - m_EndFlat;
                 float side = leader.m_State == State.SteppingAside ? leader.m_Side : leader.m_Side * ends;
-                side += m_FollowSide * Mathf.Max(0.45f, ends);
+                side += m_FollowSide * (inDoor ? 0.2f : Mathf.Max(0.45f, ends));
                 at += new Vector3(direction.z, 0f, -direction.x) * side;
                 if (now >= m_NextGround)
                 {

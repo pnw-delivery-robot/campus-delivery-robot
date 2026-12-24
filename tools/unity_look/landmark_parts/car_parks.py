@@ -86,8 +86,8 @@ def sign(kit, m, hit, e, n, g, facing, text):
     # the face, outside on the right going p0 -> p1: p0 is the right end seen from the front
     p0, p1 = (f[0] - ux * w / 2, f[1] - uy * w / 2), (f[0] + ux * w / 2, f[1] + uy * w / 2)
     p0, p1 = p1, p0
-    kit.sign(m, "PNW", p0, p1, z1 + 0.01, z1 + top - 0.01, rgb=BLACK, back=WHITE, proud=0.002, px_per_m=200)
-    kit.sign(m, text, p0, p1, z0 + 0.03, z1 - 0.01, rgb=WHITE, back=BLACK, proud=0.002, px_per_m=200)
+    kit.sign(m, "PNW", p0, p1, z1 + 0.01, z1 + top - 0.01, rgb=BLACK, back=WHITE, proud=0.008, px_per_m=200)
+    kit.sign(m, text, p0, p1, z0 + 0.03, z1 - 0.01, rgb=WHITE, back=BLACK, proud=0.008, px_per_m=200)
     kit.box(hit, "steel_grey", (e, n, g + 1.25), (0.12, 0.12, 2.5))
 
 

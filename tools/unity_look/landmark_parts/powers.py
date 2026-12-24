@@ -19,6 +19,7 @@ BAND2 = (7.80, 8.80)                      # cream band at the roof
 ROOF, TOP, CAP = 8.70, 9.70, 0.15         # roof membrane, parapet top, cream cap
 TALL_ROOF, TALL_TOP = 12.30, 13.25        # the north-east block
 LINK_ROOF, LINK_TOP = 7.40, 7.55          # the block that joins Potter
+LINK_FLOOR = 3.95                         # its upper floor: level with Potter's, which its double doors open into
 STEP_W, STEP_H, STEPS = 0.27, 0.24, 4     # stepped (corbelled) pier heads
 XW = -123.38                              # ground-floor wall behind the west piers (the tower's west face, carried on)
 
@@ -104,8 +105,15 @@ def wall(kit, m, a, b, g, groups=(), ground=(), z0=0.0, top=TOP, hood=False, pan
     zones = [(g + BAND1[0], g + BAND1[1], CREAM), (g + BAND2[0], g + BAND2[1], CREAM), (g + top - CAP, g + top, CREAM)]
     if z0 < BAND1[1]:
         lo = [dict(o) for o in ground]
-        if panel:
-            lo.append(dict(s0=0.5, s1=L - 0.5, z0=g, z1=g + BAND1[0], fill="blank", blank=mat, recess=0.15, frame=None, reveal=CREAM))
+        if panel:                                          # the brick panel, around any door in it (not over it)
+            ds = sorted((o["s0"], o["s1"], o["z1"]) for o in ground if o.get("fill") == "door")
+            pane = dict(z0=g, z1=g + BAND1[0], fill="blank", blank=mat, recess=0.15, frame=None, reveal=CREAM)
+            edge = 0.5
+            for d0, d1, dz in ds:
+                lo.append(dict(pane, s0=edge, s1=d0))
+                lo.append(dict(pane, s0=d0, s1=d1, z0=dz))
+                edge = d1
+            lo.append(dict(pane, s0=edge, s1=L - 0.5))
             for s, side in ((0.5, 1), (L - 0.5, -1)):
                 for k in range(STEPS):
                     e = s + side * (STEPS - k) * STEP_W
@@ -167,16 +175,18 @@ def parapet_back(kit, m, ring, skip, g, roof, top, mat=BRICK, cap=CREAM, t=0.3):
     kit.cap(m, "roof_membrane", ring, g + roof, True)
 
 
-def rail(kit, m, a, b, s0, s1, g, out=1.25):
-    """A black pipe railing along a wall (the ramp to the tower's west door)."""
+def rail(kit, m, a, b, s0, s1, g, out=1.25, ends=(True, True)):
+    """A black pipe railing along a wall (the ramp to the tower's west door); ends: which ends turn back to the wall
+    (an open end is the way onto the ramp)."""
     for z in (0.55, 1.05):
         kit.beam(m, "steel_dark", (*at(a, b, s0, out), g + z), (*at(a, b, s1, out), g + z), 0.045, 0.045)
     k = max(2, round((s1 - s0) / 1.5))
     for i in range(k + 1):
         p = at(a, b, s0 + (s1 - s0) * i / k, out)
         kit.beam(m, "steel_dark", (*p, g), (*p, g + 1.05), 0.045, 0.045)
-    for s in (s0, s1):
-        kit.beam(m, "steel_dark", (*at(a, b, s, out), g + 1.05), (*at(a, b, s, 0.05), g + 1.05), 0.045, 0.045)
+    for s, shut in zip((s0, s1), ends):
+        if shut:
+            kit.beam(m, "steel_dark", (*at(a, b, s, out), g + 1.05), (*at(a, b, s, 0.05), g + 1.05), 0.045, 0.045)
 
 
 def build(kit):
@@ -193,8 +203,9 @@ def build(kit):
     # ---- main block and tower: walls on the outline ------------------------------------------------------------------
     nw = (TX0, O[0][1])                                    # where the north wall meets the tall block
     Ln, _ = unit(nw, O[1])
-    wall(kit, m, nw, O[1], g, hood=True, groups=[(Ln - 19.3, Ln - 10.7), (Ln - 10.1, Ln - 0.61)],
-         ground=[dict(s0=0.0, s1=2.7, z0=g, z1=g + BAND1[0], fill="hole")])            # the entrance stands in front here
+    wall(kit, m, nw, O[1], g, z0=-0.3, hood=True, groups=[(Ln - 19.3, Ln - 10.7), (Ln - 10.1, Ln - 0.61)],
+         ground=[dict(s0=0.0, s1=2.7, z0=g - 0.3, z1=g + BAND1[0], fill="hole")])      # the entrance stands in front here (no
+                                                                                       # sill over its floor)
     Lw, _ = unit(O[1], O[2])
     bay = (Lw - 0.61) / 4
     piers = [(i * bay, i * bay + 0.61) for i in range(5)]
@@ -227,18 +238,25 @@ def build(kit):
     for i, (p, q) in enumerate(zip(T, T[1:])):
         L, _ = unit(p, q)
         gr = []
-        if i == 0:                                         # west face: a grey door 6.5 m from the south corner, a railed ramp
-            gr = [dict(s0=L - 7.0, s1=L - 6.04, z0=g + 0.02, z1=g + 2.13, fill="door", door="door_grey", frame="frame_grey", recess=0.2)]
-            rail(kit, m, p, q, 1.6, L - 0.2, g)
+        if i == 0:                                         # west face: a grey door 7.6 m from the south corner (plan), a railed ramp
+            d0, d1 = L - 8.1, L - 7.14                     # the door (plan); its landing and the ramp run south from it
+            gr = [dict(s0=d0, s1=d1, z0=g + 0.02, z1=g + 2.13, fill="door", door="door_grey", frame="frame_grey", recess=0.2)]
+            r0, r1 = d0 - 0.4, L - 0.8                     # the railing runs from the door's north side, past the door, to
+            rail(kit, m, p, q, d0 - 0.3, r1, g, ends=(True, False))   # near the south corner (seen, May 2024); the
+            # north end meets the wall, so the way on is at the south end, the ramp's foot (inferred: one end must be open)
+            kit.prism(m, "concrete_light", [at(p, q, r0, 0.0), at(p, q, r1, 0.0), at(p, q, r1, 1.25), at(p, q, r0, 1.25)],
+                      g - 0.1, g + 0.025)                  # the landing and ramp, flush: no level step is known here
         wall(kit, m, p, q, g, groups=[(0.61, L - (1.22 if i == 0 else 0.61))], ground=gr, panel=True)
     wall(kit, m, O[8], O[9], g)                            # south wall east of the tower: no windows
     wall(kit, m, O[9], O[10], g)
     wall(kit, m, O[10], O[16], g, z0=LINK_ROOF)            # above the joining block's roof
     Le, _ = unit(O[16], O[17])
     east = [dict(s0=s0, s1=s1, z0=g + 0.25, z1=g + 2.6, recess=0.12, cols=5, rows=2, frame="frame_bronze")
-            for s0, s1 in ((4.6, 11.7), (13.4, 20.5))]     # floor plan, exterior only: two glazed bays and three doors
+            for s0, s1 in ((6.05, 11.7), (13.4, 20.5))]    # floor plan, exterior only: two glazed bays and four doors
     east += [dict(s0=s0, s1=s1, z0=g + 0.02, z1=g + 2.13, fill="door", frame="frame_dark", recess=0.1)
-             for s0, s1 in ((11.85, 12.8), (20.65, 21.6), (Le - 4.2, Le - 3.0))]
+             for s0, s1 in ((11.85, 12.8), (21.05, 22.0), (Le - 4.75, Le - 2.35))]   # the north one a double door
+    east += [dict(s0=5.1, s1=5.96, z0=g + 0.02, z1=g + 2.13, fill="door", door="glass_dark", frame="frame_bronze",
+                  recess=0.12)]  # the glass door at the south end of the east face (plan; a walk meets it)
     wall(kit, m, O[16], O[17], g, groups=[(13.2, 21.4), (Le - 6.4, Le - 1.3)], ground=east)
     ne = (TX1, O[17][1])
     wall(kit, m, O[17], ne, g, ground=[dict(s0=5.6, s1=6.8, z0=g + 0.02, z1=g + 2.13, fill="door", door="door_grey",
@@ -267,27 +285,49 @@ def build(kit):
         block(kit, m, CREAM, (TX0, py1), (px0, py1), TX0 - px0 - 0.6 - w, TX0 - px0 - 0.6, *zz, 0.0, 0.6)
     glass = dict(z0=g + 0.05, z1=g + BAND1[0] - 0.05, recess=0.06, frame="frame_bronze")
     facade(kit, m, CREAM, (px0, pv), (px0, py0), g, g + BAND1[0], [dict(s0=0.1, s1=pv - py0 - 0.1, cols=2, rows=2, **glass)])
-    facade(kit, m, CREAM, (TX0, pv), (px0, pv), g, g + BAND1[0], [dict(s0=0.15, s1=TX0 - px0 - 0.15, cols=3, rows=2, **glass)])
-    kit.cap(m, "paving", porch, g + 0.02, True)
+    facade(kit, m, CREAM, (TX0, pv), (px0, pv), g, g + BAND1[0],     # the porch's door (plan) and a side light
+           [dict(s0=0.55, s1=1.51, z0=g + 0.02, z1=g + 2.2, fill="door", door="glass_dark", frame="frame_bronze",
+                 recess=0.06),
+            dict(s0=1.63, s1=TX0 - px0 - 0.15, cols=1, rows=2, **glass),
+            dict(s0=0.55, s1=1.51, z0=g + 2.3, z1=glass["z1"], recess=0.06, frame="frame_bronze")])
+    kit.cap(m, "paving", [(px0, pv), (TX0, pv), (TX0, py1), (px0, py1)], g + 0.02, True)   # the open porch, not the closed
+                                                                                        # entrance behind its door
 
     # ---- the two-storey glazed block to Potter -----------------------------------------------------------------------
     link = [O[10], O[11], O[13], O[14], O[15], O[16]]
     lz = [(g + LINK_TOP - CAP, g + LINK_TOP, CREAM)]
 
-    def bays(L, n, w, doors=()):
-        out = []
-        for k in range(n):
-            s0 = (L - n * w) / (n + 1) * (k + 1) + w * k
-            for z0, z1, rows in ((0.12, 3.0, 2), (4.0, 6.7, 2)):
-                out.append(dict(s0=s0, s1=s0 + w, z0=g + z0, z1=g + z1, recess=0.12, cols=3, rows=rows, frame="frame_bronze"))
-        return out + [dict(s0=s0, s1=s1, z0=g + 0.02, z1=g + 2.2, fill="door", door="glass_dark", frame="frame_bronze", recess=0.16, cols=2)
-                      for s0, s1 in doors]
-    south = bays(15.3, 3, 4.57) + [dict(o, s0=o["s0"] + 15.9, s1=o["s1"] + 15.9) for o in bays(3.98, 1, 2.95)]
+    # Where each pane and door stands is the floor plan's (exterior only), laid on the truth outline (which follows the
+    # building's move onto the lidar): the long sides three bays between piers and a glass door beside the main
+    # block; the east end a double door between two panes. The one-storey wing that ran south from the east bay is gone
+    # (2020): a walk meets that bay's south face, and Jih, 21 Dec 2026, says there are two (pairs of) doors here.
+    def panes(spans, z0, z1, rows=2):
+        return [dict(s0=s0, s1=s1, z0=g + z0, z1=g + z1, recess=0.12, cols=max(1, round((s1 - s0) / 1.5)), rows=rows,
+                     frame="frame_bronze") for s0, s1 in spans]
+
+    def glass_door(s0, s1, z0=0.02, **kw):
+        z = g + z0
+        out = [dict(s0=s0, s1=s1, z0=z, z1=z + 2.2, fill="door", door="glass_dark", frame="frame_bronze", recess=0.12,
+                    cols=2 if s1 - s0 > 1.3 else 1, **kw)]
+        return out + ([dict(s0=s0, s1=s1, z0=z + 2.27, z1=g + 3.0, recess=0.12, frame="frame_bronze")] if z0 < 1 else [])
+    sx, nx = -link[0][0], link[4][0]                       # along the south face from the west, the north one from the east
+    long_bays = [(-86.99, -83.44), (-82.83, -78.26), (-77.65, -73.08)]
+    door_w = (-87.96, -87.04)                              # the doors at the main block, one on either long side
+    s_of = lambda a, b: (a + sx, b + sx)
+    n_of = lambda a, b: (max(0.06, nx - b), nx - a)
+    sbays, nbays = [s_of(*q) for q in long_bays], [n_of(*q) for q in long_bays]
+    stub = s_of(-72.53, -69.71)                            # the east bay's south face
+    mid = (stub[0] + stub[1]) / 2
+    south = (panes(sbays, 0.12, 3.0) + glass_door(*s_of(*door_w)) + panes(sbays + [stub], 4.0, 6.7)
+             + panes([(stub[0], mid - 0.97), (mid + 0.97, stub[1])], 0.12, 3.0) + glass_door(mid - 0.91, mid + 0.91))
+    east = panes([(0.40, 1.84), (3.46, 4.94)], 0.12, 3.0) + glass_door(1.89, 3.41) + panes([(0.25, 4.36)], 4.0, 6.7)
+    north = panes(nbays, 0.12, 3.0) + glass_door(*n_of(*door_w)) + panes(nbays, 4.0, 6.7)
+    into_potter = glass_door(1.28, 2.79, z0=LINK_FLOOR + 0.02, leaf=True)     # upstairs: double doors into Potter
     facade(kit, m, CREAM, link[0], link[1], g, g + LINK_TOP, south, zones=lz)
-    facade(kit, m, CREAM, link[1], link[2], g, g + LINK_TOP, bays(7.6, 1, 4.3), zones=lz)
-    facade(kit, m, CREAM, link[2], link[3], g, g + LINK_TOP, zones=lz)
+    facade(kit, m, CREAM, link[1], link[2], g, g + LINK_TOP, east, zones=lz)
+    facade(kit, m, CREAM, link[2], link[3], g, g + LINK_TOP, into_potter, zones=lz)
     facade(kit, m, CREAM, link[3], link[4], g, g + LINK_TOP, zones=lz)
-    facade(kit, m, CREAM, link[4], link[5], g, g + LINK_TOP, bays(15.3, 3, 4.57), zones=lz)
+    facade(kit, m, CREAM, link[4], link[5], g, g + LINK_TOP, north, zones=lz)
     kit.cap(m, "roof_membrane", link, g + LINK_ROOF, True)
     for i in (0, 1, 2, 3, 4):
         facade(kit, m, CREAM, link[i + 1], link[i], g + LINK_ROOF, g + LINK_TOP)
@@ -338,6 +378,23 @@ def build(kit):
              "scaled to the lidar height", "seen")
     kit.note("upper floor overhanging the west side by 2.9 m on five piers; where the window strips, the glazed bays of the "
              "east wall and of the joining block, and the doors are", "floor plan, exterior only", "stated")
+    kit.note("doors moved 0.3 to 1.1 m along their walls onto the plan's swings: the east face's south glass door and its "
+             "solid door at 21 m, the porch door, the tower's grey west door (7.6 m from the south corner, not 6.5)",
+             "floor plan, exterior only (door swings on the outer wall)", "measured")
+    kit.note("the tower's west door: a single solid grey door; a black pipe railing that starts at the door's north side, "
+             "turned back to the wall there, and runs in front of the door and along the wall to near the south corner, "
+             "with a lower sloping rail (a ramp down the wall); a pale raised concrete edge under it",
+             "Street View May 2024 from two places on Woodmar Ave, in words (worlds_src/street_view/pass3_guesses.yaml "
+             "sv3-01)", "seen")
+    kit.note("the tower's west door: the railing 1.25 m out; the way onto the ramp at its south end (inferred: the north "
+             "end meets the wall); landing and ramp drawn flush, their levels not known", "chosen", "guess")
+    kit.note("the joining block's doors: a glass door on either long side beside the main block, a double door in the middle of "
+             "the east end, a double door upstairs into Potter", "floor plan, exterior only (door swings on the outer wall)",
+             "measured")
+    kit.note("the double door in the south face of the joining block's east bay, where the wing stood until 2020",
+             "a walk meets the wall here (2023 aerial); Jih, 21 Dec 2026: two doors here; its kind and width chosen", "stated")
+    kit.note("the joining block's upper floor 3.95 m above the ground, level with Potter's", "chosen: its doors into Potter "
+             "are level on the plan; the glass there starts at 4.0 m", "guess")
     kit.note("sloping dark hoods over the west and north strips: 0.7 m out, 7.8 down to 6.7 m", "Street View May 2024 in "
              "words; lidar returns at 6.8..7.8 m outside the west wall", "seen")
     kit.note("porch: one cream pier, glazed entrance set 1.8 m in front of the north wall", "Street View Jul 2011 in words; "

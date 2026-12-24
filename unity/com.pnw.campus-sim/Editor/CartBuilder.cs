@@ -6,16 +6,22 @@
 // with a CartAgent) is removed first: unity_bridge drives one cart.
 //
 // What (all from cart.json, metres and kilograms; written by tools/unity_export.py from params/cart.yaml):
-//   CampusCart                 Rigidbody (total mass and centre of mass as tools/gen_model.py mass_and_com),
+//   CampusCart                 Rigidbody (the body: body.mass at body.com; CartAgent sets mass, centre and the Gazebo
+//                              cart's box inertia again at start),
 //                              CartAgent, BehaviorParameters ("CampusCart", 4 vector observations, 3 continuous
 //                              actions), DecisionRequester (every 5 physics steps, acting in between),
 //                              CartCameraRig + CameraSensorComponent "ego"
-//     Body                     BoxCollider of the envelope (length x width, from the underside to envelope.height)
-//       BodyVisual             a cube primitive, no collider
+//     Body                     the Gazebo cart's body boxes (tools/gen_model.py at gazebo-final) from cart.json body:
+//       Frame, Bucket, Mast,   BoxColliders of the frame, the bucket, the mast and the post that carries the 3D LiDAR
+//       FrontPost              and the camera, each with a cube primitive for looks. An older cart.json without body:
+//                              one BoxCollider of the envelope (length x width, from the underside to envelope.height)
 //     WheelLeft, WheelRight    SphereCollider of wheel.radius at (0, +-track_width/2, wheel.radius)
 //       Tyre                   a cylinder primitive wheel.width wide, no collider
 //     CasterLeft, CasterRight  SphereCollider of caster.radius at (pin_x - trail, +-pin_y, caster.radius)
 //       Tyre                   a cylinder primitive caster.width wide, no collider
+//                              In Play mode CartAgent takes these four off the body and makes them the running gear
+//                              (Runtime/Bridge/CartRunningGear.cs): Rigidbodies on hinges, motors on the driven wheels,
+//                              forks that swivel on the casters.
 //     EgoCamera                Camera at sensors.camera.pose (made by CartCameraRig.Configure)
 //   and on CampusCart also     LawnDrag (Runtime/Life/LawnDrag.cs: the lawn's rolling resistance on all four wheels,
 //                              motor cap drivetrain.motor.continuous_torque) and a NavMeshObstacle the size of the
@@ -23,9 +29,8 @@
 // Every cart-frame position goes through CartFrame (Runtime/Bridge/CartFrame.cs): cart x forward, y left, z up
 // becomes Unity (-y, z, x); Unity is left-handed, x right, y up, z forward.
 //
-// Simplifications, all simulation only: the wheels are frictionless spheres that only carry the cart (CartAgent
-// sets its speed and turn rate directly); a sphere of wheel.radius is wider than the tyre; the casters do not
-// swivel; the body is one box up to the mast's top; the inertia comes from these colliders, not from the cart.
+// Simplifications, all simulation only: a sphere of wheel.radius is wider than the tyre (the same circle in the
+// wheel's plane); the body is the Gazebo cart's four boxes; no part is compared with the real cart.
 //
 // NEVER COMPILED OR RUN IN UNITY when written (10 Dec 2026). Unity Editor API checked against UnityCsReference
 // 6000.0.86f1 (df94b56, which has the Editor sources); runtime API against 6000.3.30f1 (1f5017e) too;
@@ -115,11 +120,10 @@ namespace Pnw.CampusSim.Editor
             float bottom = BodyUnderside(config);
             float height = config.envelope.height - bottom;
             float centreX = 0.5f * (config.footprint.x_min + config.footprint.x_max);
-            var body = Child(root.transform, "Body", CartFrame.ToUnityPosition(centreX, 0f, bottom + 0.5f * height));
-            var box = body.AddComponent<BoxCollider>();
-            box.size = CartFrame.ToUnitySize(config.envelope.length, config.envelope.width, height);
-            Visual(body.transform, "BodyVisual", PrimitiveType.Cube, box.size, Quaternion.identity);
-
+            Vector3 envelopeCentre = CartFrame.ToUnityPosition(centreX, 0f, bottom + 0.5f * height);
+            Vector3 envelopeSize = CartFrame.ToUnitySize(config.envelope.length, config.envelope.width, height);
+            var body = Child(root.transform, "Body", Vector3.zero);
+            string bodyShape = BodyBoxes(body.transform, config, envelopeCentre, envelopeSize);
             // ---- wheels and casters
             float half = 0.5f * config.drivetrain.track_width;
             Collider[] wheels =
@@ -136,9 +140,12 @@ namespace Pnw.CampusSim.Editor
             // centerOfMass, interpolation, isKinematic, useGravity. CartAgent sets mass and centre again at start
             // from the same cart.json, so the two cannot drift apart.
             Rigidbody rigidbody = Undo.AddComponent<Rigidbody>(root);
-            rigidbody.mass = totalMass;
+            bool runningGear = config.HasRunningGear;
+            rigidbody.mass = runningGear ? config.mass.body : totalMass;
             rigidbody.automaticCenterOfMass = false;
-            rigidbody.centerOfMass = CartFrame.ToUnityPosition(comCart.x, comCart.y, comCart.z);
+            rigidbody.centerOfMass = runningGear
+                ? CartFrame.ToUnityPosition(config.mass.com[0], config.mass.com[1], config.mass.com[2])
+                : CartFrame.ToUnityPosition(comCart.x, comCart.y, comCart.z);
             rigidbody.interpolation = RigidbodyInterpolation.None;   // see CartAgent.ConfigureBody
             rigidbody.isKinematic = false;
             rigidbody.useGravity = true;
@@ -191,8 +198,8 @@ namespace Pnw.CampusSim.Editor
             // carving). Not carving: the cart moves, and a moving carved hole would be rebuilt all the time.
             NavMeshObstacle obstacle = Undo.AddComponent<NavMeshObstacle>(root);
             obstacle.shape = NavMeshObstacleShape.Box;
-            obstacle.center = body.transform.localPosition;
-            obstacle.size = box.size;
+            obstacle.center = envelopeCentre;
+            obstacle.size = envelopeSize;
             obstacle.carving = false;
 
             // Editor/Mono/EditorSceneManager.bindings.cs: MarkSceneDirty(Scene).
@@ -203,14 +210,15 @@ namespace Pnw.CampusSim.Editor
             Debug.Log(string.Format(c,
                 "[CartBuilder] {0} at ({1:F3}, {2:F3}, {3:F3}) yaw {4:F1} deg ({5}); {6:F2} kg, centre of mass "
                 + "(x {7:F3}, y {8:F3}, z {9:F3}) m in the cart frame; body {10:F2} x {11:F2} m from {12:F3} to {13:F3} m "
-                + "({14}); camera {15} x {16}; behaviour {17}?team=0, {18} vector observations, {19} continuous "
-                + "actions, a decision every {20} physics steps of {21:F3} s. Simulation only.",
+                + "({14}; {22}); camera {15} x {16}; behaviour {17}?team=0, {18} vector observations, {19} continuous "
+                + "actions, a decision every {20} physics steps of {21:F3} s; {23}. Simulation only.",
                 CartObjectName, position.x, position.y, position.z, rotation.eulerAngles.y,
                 spawn != null ? "at " + CampusSceneBuilder.CartSpawnName : "no " + CampusSceneBuilder.CartSpawnName + " in the scene: world origin",
                 totalMass, comCart.x, comCart.y, comCart.z, config.envelope.length, config.envelope.width, bottom,
                 config.envelope.height, config.HasBodyFrame ? "underside from body.frame.z_min" : "underside = caster diameter, a stand-in: cart.json has no body.frame",
                 rig.Width, rig.Height, CartAgent.CampusBehaviorName, CartAgent.VectorObservationSize, CartAgent.ActionSize,
-                DecisionPeriod, Time.fixedDeltaTime));
+                DecisionPeriod, Time.fixedDeltaTime, bodyShape,
+                runningGear ? "physical running gear at start (CartRunningGear)" : "no running gear: cart.json lacks a number it needs, the first speed-set model drives"));
             return root;
         }
 
@@ -223,6 +231,50 @@ namespace Pnw.CampusSim.Editor
         {
             if (config.HasBodyFrame) return config.body.frame.z_min;
             return 2f * config.caster.radius;
+        }
+
+        /// <summary>
+        /// The body's colliders under body: the Gazebo cart's boxes (tools/gen_model.py at gazebo-final: frame, bucket, mast
+        /// from the frame's top to mast.z_max, and the 2 cm post at the 3D LiDAR's x - 0.03 up to its height) when cart.json
+        /// has body.frame and body.bucket, else one box of the envelope. Says which.
+        /// </summary>
+        static string BodyBoxes(Transform body, CartConfig config, Vector3 envelopeCentre, Vector3 envelopeSize)
+        {
+            if (!config.HasBodyBoxes)
+            {
+                BodyBox(body, "Envelope", envelopeCentre, envelopeSize);
+                return "one envelope box: cart.json has no body.frame and body.bucket";
+            }
+
+            CartConfig.Box f = config.body.frame, b = config.body.bucket;
+            BodyBox(body, "Frame", CartFrame.ToUnityPosition(0.5f * (f.x_min + f.x_max), 0f, 0.5f * (f.z_min + f.z_max)),
+                CartFrame.ToUnitySize(f.x_max - f.x_min, f.y, f.z_max - f.z_min));
+            BodyBox(body, "Bucket", CartFrame.ToUnityPosition(0.5f * (b.x_min + b.x_max), 0f, 0.5f * (b.z_min + b.z_max)),
+                CartFrame.ToUnitySize(b.x_max - b.x_min, b.y, b.z_max - b.z_min));
+            string say = "the Gazebo cart's frame and bucket";
+            CartConfig.Mast m = config.body.mast;
+            if (m != null && m.z_max > f.z_max)
+            {
+                BodyBox(body, "Mast", CartFrame.ToUnityPosition(m.x, m.y, 0.5f * (m.z_max + f.z_max)), CartFrame.ToUnitySize(0.02f, 0.02f, m.z_max - f.z_max));
+                say += ", mast";
+            }
+
+            float[] lidar3d = config.sensors != null && config.sensors.lidar3d != null ? config.sensors.lidar3d.pose : null;
+            if (lidar3d != null && lidar3d.Length == 6 && lidar3d[2] > f.z_max)
+            {
+                BodyBox(body, "FrontPost", CartFrame.ToUnityPosition(lidar3d[0] - 0.03f, lidar3d[1], 0.5f * (lidar3d[2] + f.z_max)),
+                    CartFrame.ToUnitySize(0.02f, 0.02f, lidar3d[2] - f.z_max));
+                say += ", front post";
+            }
+
+            return say + " boxes";
+        }
+
+        static void BodyBox(Transform body, string name, Vector3 centre, Vector3 size)
+        {
+            GameObject part = Child(body, name, centre);
+            part.AddComponent<BoxCollider>().size = size;
+            Visual(part.transform, name + "Visual", PrimitiveType.Cube, size, Quaternion.identity);
         }
 
         static void CheckGeometry(CartConfig config)

@@ -59,3 +59,9 @@ CampusSim/Assets/Scenes/PnwHammondCampus/
 CampusSim/Assets/Scenes/PnwHammondCampus.meta
 # CampusBatch.Screenshot output (copy the ones that matter into docs/reports/)
 CampusSim/Screenshots/
+# made by CampusBatch.BuildAll (CampusLifeBuilder) and by test runs: rebuilt, never committed
+CampusSim/Assets/Settings/CampusLife/
+CampusSim/Assets/Settings/CampusLife.meta
+CampusSim/Assets/InitTestScene*
+CampusSim/Assets/ML-Agents/
+CampusSim/Assets/ML-Agents.meta

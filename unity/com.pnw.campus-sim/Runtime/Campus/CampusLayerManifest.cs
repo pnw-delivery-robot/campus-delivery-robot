@@ -281,6 +281,10 @@ namespace Pnw.CampusSim
         /// that become see-through glass when the interiors are loaded, so the rooms can be seen from outside.</summary>
         public string[] see_through_materials;
 
+        /// <summary>Interiors layer: every building outline the rooms fill. One building may cover two outlines (Gyte and
+        /// its annex) while its nodes carry one building_id. Absent in older files: the nodes' building_ids alone.</summary>
+        public string[] furnishes;
+
         // "notes" is not read here: the landmarks layer writes a list of objects under that key (part, what, source,
         // confidence) and the ground layer a list of plain strings, and JsonUtility has one type per field.
         // CampusLayerNotes.FromJson reads the landmarks layer's when someone wants them.

@@ -56,6 +56,8 @@ buildings:
     levels: 1
     level_source: "measured: one storey; 2018 lidar roof 3.0 m at the north eave to 3.8 m at the south (median 3.4 m)"
     color: [0.72, 0.68, 0.6]
+    height: 3.4
+    height_source: "measured: 2018 lidar roof median 3.38 m (10 % 3.0, 90 % 3.76), sloping down to the north"
     pts: [[40.2, 325.5], [92.0, 325.5], [92.0, 334.3], [40.2, 334.3], [40.2, 325.5]]
   - name: Storage shed west of University Services
     facade: metal_tan
@@ -64,7 +66,42 @@ buildings:
     levels: 1
     level_source: "measured: one storey; 2018 lidar roof 3.3 m at the west eave to 4.2 m at the east (median 3.7 m)"
     color: [0.72, 0.68, 0.6]
+    height: 3.7
+    height_source: "measured: 2018 lidar roof median 3.69 m (10 % 3.26, 90 % 4.16), rising to the east"
     pts: [[95.1, 331.2], [103.2, 331.2], [103.2, 368.4], [95.1, 368.4], [95.1, 331.2]]
+
+  # 18 Dec: inside the ground since it was widened to x 400 (ground round 5). East of Schneider Avenue at 169th
+  # Street: PNW's Schneider Avenue Building (OpenStreetMap way 434951729, building=university, name "Schneider Avenue
+  # Building"; address 2450 169th St through OpenStreetMap's Nominatim). The outline is OpenStreetMap's shape checked
+  # against Purdue's facilities floor plans (exterior only, D-026) and set on the 2018 lidar's roof edges, +/- 0.3 m:
+  # OSM's west wall lay 1.7 m west of it. The roof reaches 1.6 to 1.8 m past the east and south walls of the east
+  # block (an overhang at full roof height; the landmarks layer draws it), so the outline is the walls, not the
+  # roof. The site falls 3.5 m from 169th Street (ground 188.0 m) to the south end (184.6 m); the model's ground
+  # is flat, so the height is the roof over the median ground round the walls (building_info).
+  - name: Schneider Avenue Building
+    facade: brick_brown
+    facade_source: "seen, low confidence: low brown-buff brick, flat roof (Street View, blurred; research notes of 16 Dec 2026)"
+    height: 5.2
+    height_source: "measured: 2018 lidar (USGS 3DEP, EPT points): roof 192.44 m (east block and its north part; 192.10 m over the west block and the long south wing) over the median ground 1 to 3.5 m outside the walls, 187.25 m (10 % 184.8, 90 % 188.1): 5.2 m; 4.85 m over the lower roof: the landmarks layer draws the parts"
+    levels: 1
+    level_source: "measured: one storey above 169th Street, a lower floor that opens at grade at the south end where the ground is 3.5 m lower (2018 lidar ground; floor plan, exterior only: two floors)"
+    color: [0.52, 0.38, 0.30]
+    pts: [[359.87, 361.84], [370.55, 361.84], [370.55, 392.29], [395.52, 392.29], [395.52, 410.27], [383.33, 410.27],
+          [383.33, 425.56], [372.05, 425.56], [372.05, 423.88], [359.91, 423.88], [359.91, 412.3], [348.48, 412.3],
+          [348.48, 385.62], [359.87, 385.62], [359.87, 361.84]]
+  # South of it on the same state-owned parcel (Indiana parcel boundaries 2024, research notes of 16 Dec 2026):
+  # a small flat-roofed block, OpenStreetMap way 1443014136 with no name. Outline: the 2018 lidar's roof returns
+  # (more than 3 m above the ground), +/- 0.3 m; the 2023 aerial agrees to 0.4 m. Walls not seen in any picture.
+  - name: Flat-roofed building south of the Schneider Avenue Building
+    facade: brick_brown
+    facade_source: "estimated: walls not seen; follows the Schneider Avenue Building beside it"
+    windows: none
+    height: 4.6
+    height_source: "measured: 2018 lidar roof 189.3 m (flat, units to 0.7 m above it) over ground 184.6 to 184.9 m"
+    levels: 1
+    level_source: "measured: one storey; 2018 lidar roof 189.3 m over ground 184.6 to 184.9 m"
+    color: [0.52, 0.38, 0.30]
+    pts: [[347.5, 342.6], [367.0, 342.6], [367.0, 354.6], [347.5, 354.6], [347.5, 342.6]]
 
 # Floors and looks of OSM buildings. source: stated = published fact; estimated = published floor area /
 # OSM footprint (rounded); default = nothing found yet.
@@ -90,7 +127,15 @@ building_info:
     height_source: "estimated: main roof 13.56 m from floor heights 0 / 4.42 / 8.84 m read off photos (docs/reports/2026-12-16-campus-one-to-one/), and 13 m (12.8 to 13.8) from its shadow on the 2023 15 cm photo calibrated on six lidar-measured walls; the penthouse (about 17.6 to 18.1 m) is drawn by the landmarks layer", color: [0.78, 0.8, 0.82], facade: panel_silver,
     source: "stated: 3 storeys + mechanical penthouse, silver aluminium composite panels (Structurepoint, Design & Build with Metal)"}
   Classroom Office Building: {levels: 3, source: "stated: three-story, 100,000 sq ft (Purdue News 1998)", facade: brick_red,
-    facade_source: "seen: red-brown brick (dark, purplish in shade) with thin pale stone bands at the floors and sills; the upper floors even rows of square punched windows; the ground floor brick piers with large windows between (Street View Jul 2011, worlds_src/street_view/fronts_2026-12-10.yaml fr-06)"}
+    facade_source: "seen: red-brown brick (dark, purplish in shade) with thin pale stone bands at the floors and sills; the upper floors even rows of square punched windows; the ground floor brick piers with large windows between (Street View Jul 2011, worlds_src/street_view/fronts_2026-12-10.yaml fr-06)",
+    outline_source: "OpenStreetMap's outline as moved onto the 2018 lidar (building_moves, +1.97 -0.51; pts is in that moved frame and is not moved again) with the three-storey block's west face north of the one-storey strip (y 292.49 to 308.29) at x = -131.56, not -133.13: measured on the 2018 lidar (USGS 3DEP, the EPT points round the campus, 18 Dec 2026): first returns are bare ground (0.0 m above it) from x -135 to -132.0 and the roof (14.2 m, parapet 14.9 m) from -131.5; tools/campus_building_fit.py --model read that wall 1.57 m (+/- 0.05) inside the outline, the last roof point per 2 m along it -131.3 (median of 24). The building is not wider elsewhere: its other walls read within 0.6 m (docs/reports/2026-12-16-campus-one-to-one/)",
+    pts: [[-137.03, 255.99], [-91.83, 256.19], [-91.83, 253.29], [-83.83, 253.29], [-83.83, 244.59], [-85.03, 244.59],
+          [-85.03, 239.79], [-81.53, 239.79], [-81.53, 228.59], [-77.23, 228.59], [-77.13, 230.49], [-77.13, 244.69],
+          [-79.33, 244.69], [-79.33, 253.59], [-76.63, 253.49], [-76.63, 259.39], [-72.83, 259.39], [-72.83, 261.99],
+          [-67.03, 267.99], [-72.83, 273.49], [-72.83, 276.39], [-76.63, 276.39], [-76.63, 280.29], [-76.73, 282.59],
+          [-81.83, 282.49], [-81.93, 320.59], [-90.23, 320.59], [-90.23, 321.59], [-99.53, 321.49], [-99.53, 314.29],
+          [-114.33, 314.29], [-114.33, 334.39], [-118.33, 334.39], [-118.23, 312.49], [-127.33, 312.39], [-127.33, 308.29],
+          [-131.56, 308.29], [-131.56, 292.49], [-137.13, 292.49], [-137.03, 255.99]]}
   Edward D. Anderson Building: {height: 12.3,
     height_source: "measured: 2018 lidar (USGS 3DEP, tiles 9-38-401-254, 9-39-401-254): main block 12.26 m, north-east wing 8.21 m: one height here",
     levels: 3, color: [0.6, 0.35, 0.27], facade: brick_red, source: "stated: three-story brick structure (Wikipedia)"}
@@ -123,10 +168,6 @@ building_info:
     height_source: "measured: 2018 lidar (USGS 3DEP, tile 9-40-401-254): roof median 7.13 m, a low gable to about 7.7 to 8.2 m",
     facade: metal_tan, windows: none,
     facade_source: "seen: tan vertical ribbed metal sheeting with a lighter band along the top, one storey, low-pitch roof, a few windows and doors only at the south office end (Street View May 2024, worlds_src/street_view/fronts_2026-12-10.yaml fr-09)"}
-  Storage shed north of the heating plant: {height: 3.4,
-    height_source: "measured: 2018 lidar roof median 3.38 m (10 % 3.0, 90 % 3.76), sloping down to the north"}
-  Storage shed west of University Services: {height: 3.7,
-    height_source: "measured: 2018 lidar roof median 3.69 m (10 % 3.26, 90 % 4.16), rising to the east"}
   C.H. Lawshe Hall: {levels: 3, source: "estimated: 54,000 sq ft / 2,040 m2 footprint = 2.5", facade: concrete_cream,
     facade_source: "seen: cream concrete, the two upper floors with ribbon windows under a deep ledge, a dark brick ground floor set back under them (Street View Jul 2011, from Peregrine Path looking west-south-west, looked at 8 Dec 2026)"}
   Andrey A. Potter Laboratory Building: {levels: 3, source: "estimated: 30,000 sq ft / 1,060 m2 footprint = 2.6", facade: brick_red,
@@ -149,11 +190,16 @@ building_moves:
     east_m: 1.67    # +/- 0.22
     north_m: -0.30  # +/- 0.32
     source: "measured: 2018 lidar roof edges, 5 walls (the west covered walk's canopy, a lower roof beyond the wall, dropped)"
-  - buildings: ["Donald S. Powers Computer Education Building", "Classroom Office Building",
-                "Edward D. Anderson Building"]
+  - buildings: ["Donald S. Powers Computer Education Building", "Classroom Office Building"]
     east_m: 1.97    # +/- 0.12
     north_m: -0.51  # +/- 0.10
-    source: "measured: 2018 lidar roof edges; Powers +2.00 -0.53 (8 walls), Classroom Office +1.59 -0.10 (6 walls). Anderson (outside the lidar tiles) is joined to them and moves with them"
+    source: "measured: 2018 lidar roof edges; Powers +2.00 -0.53 (8 walls), Classroom Office +1.59 -0.10 (6 walls). Anderson moved with them until 18 Dec (below)"
+  # 18 Dec 2026: Anderson on its own. It touches the Classroom Office Building only along its south wall (y = 334.39,
+  # the link), which a move east keeps. Walk nodes on its walls and its indoor ways follow it (follow_buildings).
+  - buildings: ["Edward D. Anderson Building"]
+    east_m: 2.77    # +/- 0.20: the group's 1.97 and 0.80 more
+    north_m: -0.51  # the group's; the fit's -0.03 more is within its error
+    source: "measured: 2018 lidar first returns on the wider EPT tiles (tools/campus_building_fit.py --model, 18 Dec; docs/reports/2026-12-16-campus-one-to-one/README.md): with the group's move (+1.97 -0.51) the main block's east wall read 1.57 m and the north wing's 1.06 m outside the outline, the west wall 0.44 m inside (last roof points west -127.2, east -90.85); fit +0.80 +/- 0.20 m east, -0.03 north, grow +0.23 (not applied)"
   - buildings: ["Andrey A. Potter Laboratory Building"]
     east_m: 3.17    # +/- 0.12
     north_m: 0.30   # +/- 0.20
@@ -193,6 +239,30 @@ extra_paths:
       gone: no photo shows it, and the press photos show the tower's plaza as the way in.
     pts: [[-76.9, -260.4], [-76.9, -268.0], [-76.9, -289.8]]
 
+  # 18 Dec: the ground was extended past y = 440 and x = 330 (tools/campus_ground.py). 169th Street's north
+  # sidewalk and Schneider Avenue's east sidewalk are not in the OpenStreetMap extract. Middles measured on the
+  # 2023 aerial at 15 cm (the extended copy, worlds_src/indiana/meta.json): light concrete runs 1.4 to 2.7 m wide
+  # every 4 m along the street, median per 40 m stretch, +/- 0.3 m. Tree shade hides about half the stretches.
+  - name: 169th Street north sidewalk, west of the crossing at x = -12
+    source: "2023 IndianaMap aerial at 15 cm: concrete 1.8 m wide (median of 59 runs), its middle 12.95 to 13.55 m north of a line along the street from (-282, 451.4) to (402, 444.9), behind a lawn strip"
+    pts: [[-279.38, 464.33], [-259.88, 464.17], [-239.88, 464], [-219.88, 463.84], [-199.88, 463.68],
+          [-179.87, 463.62], [-159.87, 463.54], [-139.87, 463.35], [-119.87, 463.17], [-99.87, 463.05],
+          [-79.87, 462.93], [-59.87, 462.79], [-39.87, 462.66], [-19.87, 462.6], [-11.87, 462.57]]
+  - name: 169th Street north sidewalk, east of the crossing at x = -12
+    source: "2023 IndianaMap aerial at 15 cm: concrete 1.8 m wide, its middle 13.45 to 14.05 m north of the same line; east of Schneider Avenue it runs behind a lawn strip along a fence"
+    pts: [[-11.87, 462.57], [0.13, 462.51], [20.13, 462.27], [40.13, 462.05], [60.13, 461.93], [80.13, 461.82],
+          [100.13, 461.7], [120.13, 461.58], [140.13, 461.42], [160.13, 461.25], [180.13, 461.05], [200.13, 460.85],
+          [220.13, 460.66], [240.13, 460.45], [260.13, 460.19], [280.13, 459.92], [300.13, 459.59], [320.13, 459.27],
+          [340.13, 459.01], [360.13, 458.75], [380.13, 458.53], [399.63, 458.33]]
+  - name: Schneider Avenue east sidewalk
+    source: "2023 IndianaMap aerial at 15 cm: concrete 1.4 to 1.8 m wide behind a lawn strip, middle x = 338.4 at 173rd Street to 336.0 at 169th Street (across at y 371, 401 and 416: concrete x 335.2 to 337.2); 2018 lidar: the street's east kerb 3.6 to 4.1 m west of it"
+    pts: [[338.4, -353.4], [338.3, -250], [338.01, -150], [337.72, -50], [337.43, 50], [337.25, 110], [336.95, 170],
+          [336.7, 230], [336.47, 290], [336.25, 350], [336, 408], [335.9, 433.6]]
+  - name: Schneider Avenue west sidewalk
+    source: "2023 IndianaMap aerial at 15 cm, 18 Dec: light concrete runs 1.0 to 2.4 m wide read across every 2 m between x 316 and 325 (over 130 of 255, grey), median middle per 40 m: x = 321.64 (y -350 to -310, 19 runs), 321.58 (-310 to -270, 20), 321.30 (-230 to -190, 13), 320.34 (170 to 210, 19), 320.23 (210 to 250, 18), 320.45 (290 to 330, 5), 319.95 (370 to 384); width 1.5 m (1.24 to 1.69), behind a lawn strip, the street's west kerb at x = 325; +/- 0.3 m. From y = -150 to 170 the street's trees shade it (1 to 3 runs per 40 m): drawn straight between. It crosses the mouths of 172nd, 171st and 170th Streets and stops at the walk along the car park's front (y = 384)"
+    pts: [[321.65, -348.7], [321.58, -290], [321.32, -200], [320.85, 0], [320.34, 190], [320.25, 240], [320.4, 300],
+          [319.95, 384]]
+
 # Walkway lines put where the walkways are. OpenStreetMap's lines are hand-drawn and lie up to a few metres
 # off; a line in the wrong place puts the walkway, its curb ramps and the route in the wrong place. Jih, 4 Dec,
 # with Google's satellite picture: "these are paths and are connected ... the tree is covering the paths but
@@ -216,6 +286,13 @@ path_corrections:
       read by eye) and runs straight south to the sidewalk, where it ends in a curb ramp with a red warning
       strip; the sidewalk is 1.6 m wide, centre y = -260.4, right behind the kerb (Street View rc-14).
       OpenStreetMap had the corner 6 m east on the lawn and the sidewalk 1.3 m north.
+  - name: that sidewalk east of the main walk
+    move: [-58.4, -264.7]
+    to: [-58.4, -259.8]
+    source: >-
+      2023 aerial at 15 cm (tools/campus_photo_profile.py y -264,-256 --over -63,-52, 23 Dec): concrete from
+      y = -261.2 (the kerb) to -258.4 (lawn), middle -259.8. OpenStreetMap ran the line out into the drive and
+      stopped it there, so the model had 2.5 m of raised walk and a ramp in the lane beside the route's last corner.
   - name: west end of that sidewalk
     move: [-128.2, -259.3]
     to: [-127.7, -260.4]
@@ -479,24 +556,28 @@ path_corrections:
   # aerial, exported at 50 cm (campus_ortho_2023.jpg): its middle read across each line every half metre. Where
   # the 15 cm picture also reaches, the two exports put a walk's middle within 0.3 m of each other. Here
   # OpenStreetMap ran both lines about 1.2 m north-west of their walks; the diagonal lay on the lawn for 15 m.
-  # Accuracy +/- 0.4 m. The sidewalk along the street (y = 54.7) is left as it is: its reading is not clean.
+  # Accuracy +/- 0.4 m. The sidewalk along the street: read on the 15 cm photo on 18 Dec, its middle at y = 53.4.
   - name: "diagonal walk from the street corner to Gene Stratton Porter Hall, at the sidewalk"
     move: [86.2, 54.7]
-    to: [87.9, 54.7]
+    to: [86.7, 53.6]
     source: >-
       2023 aerial at 50 cm, 9 Dec: middle of the diagonal 1.1 to 1.4 m south-east of the line, 43 of 68 readings,
       rms 0.16 m, light strip 1.5 m wide. Moved along the sidewalk line to where the fitted middle meets it.
+      18 Dec: the sidewalk's middle read on the 15 cm photo is y = 53.4 east of x = 96 (light band y 52.8 to 54.0,
+      median of three columns every 2 m), so the corner moved 1.1 m down the diagonal's fitted line onto it; the
+      pavement at the corner runs y 51.2 to 55.5. Before this the street line lay 6 m on lawn.
   - name: "the same diagonal, where it bends east to the walk to the link door"
     move: [111.6, 78.1]
     to: [112.5, 77.1]
     source: "2023 aerial at 50 cm, 9 Dec: onto the diagonal's fitted middle (see the entry above)"
   - name: "walk north from the sidewalk to the glass link door of Gene Stratton Porter Hall, south end"
     move: [119.2, 54.4]
-    to: [120.3, 54.4]
+    to: [120.3, 53.4]
     source: >-
       2023 aerial at 50 cm, 9 Dec: middle at x = 120.23 at the sidewalk and 120.42 at y = 81.7, 38 of 53
       readings, rms 0.20 m; set to x = 120.3 from end to end. Street View Jul 2011: one straight concrete walk
       from here to a double glass door in a one-storey glazed link between the two wings.
+      18 Dec: its south end moved 1.0 m south onto the street sidewalk's middle (y = 53.4, 15 cm photo).
   - name: "the same walk, where the diagonal joins"
     move: [119.2, 81.7]
     to: [120.3, 81.7]
@@ -699,6 +780,70 @@ path_corrections:
 # with `--ground-look photo` they are drawn over the photo unless `visual: false`. `picture: false`: levels only.
 # Materials: grass and concrete are raised ground; asphalt and concrete_at_road_level are car surface.
 site_patches:
+  # The service yard between the University Police building and the chillers (x 69.7 to 140, y 262 to 316), 19 Dec,
+  # read off the 2023 aerial at 15 cm (campus_ortho_2023_15cm.jpg, +/- 0.5 m). The photo's surface map broke it
+  # into lawn with ragged white blobs of "pavement" (sheds, stored equipment and worn ground read as paving). On
+  # the photo: a concrete drive down the building's east side, a worn gravel yard with sheds and parked vehicles,
+  # a concrete pad with equipment at its south end, and east of the fence brown lawn with a fenced substation
+  # and the cooling towers on their pads. There is no gravel material: the yard is drawn as car surface.
+  - name: service yard east of the University Police building, back to lawn level before its paving is laid on it
+    material: grass
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm (campus_ortho_2023_15cm.jpg): brown lawn east of the yard fence (x 101.5) to x 140, y 262 to 316, and under the yard's paving below"
+    pts: [[69.8, 262], [140, 262], [140, 316], [69.8, 316], [69.8, 262]]
+  - name: concrete drive down the University Police building's east side
+    material: concrete_at_road_level
+    keep_trees: true
+    source: "2023 aerial at 15 cm: a light concrete strip from the service drive (y 316) south to the yard's pad, x 69.8 to 78, +/- 0.5 m; stored equipment along it"
+    pts: [[69.8, 281], [78, 281], [78, 316], [69.8, 316], [69.8, 281]]
+  - name: worn gravel service yard with sheds and parked vehicles
+    material: asphalt
+    keep_trees: true
+    source: "2023 aerial at 15 cm: worn gravel and dirt ground with sheds, trucks and stored equipment, x 78 to 101.5 (the yard fence), y 281 to 316, +/- 0.5 m; gravel drawn as car surface (no gravel material)"
+    pts: [[78, 281], [101.5, 281], [101.5, 316], [78, 316], [78, 281]]
+  - name: concrete pad at the service yard's south end
+    material: concrete_at_road_level
+    keep_trees: true
+    source: "2023 aerial at 15 cm: a light concrete pad with equipment, x 78 to 101.5, y 266 to 281, +/- 0.5 m"
+    pts: [[78, 266], [101.5, 266], [101.5, 281], [78, 281], [78, 266]]
+  - name: fenced substation pad east of the service yard
+    material: concrete_at_road_level
+    keep_trees: true
+    source: "2023 aerial at 15 cm: a fenced pad of light gravel and concrete with switchgear, x 118.5 to 130.5, y 294.5 to 313, +/- 0.5 m"
+    pts: [[118.5, 294.5], [130.5, 294.5], [130.5, 313], [118.5, 313], [118.5, 294.5]]
+  # The lawn along University Services' south wall (x 116 to 155): a tree's shadow on the photo had the traced car
+  # outline bite 3 to 6 m into it (x 119 to 129) and raise a hump at x 143 to 148, and the two diagonal walks from
+  # the aisle to the door at the wall's west end were not drawn at all (no OpenStreetMap way). From the 2023 aerial
+  # at 15 cm, +/- 0.3 m: the lawn's kerb is one straight line at y = 325.9 (as east and west of here); the walks are
+  # 1.0 and 1.35 m wide concrete strips in a V from the aisle up to the wall. Simulation only.
+  - name: lawn south of University Services, back to one straight kerb
+    material: grass
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm (campus_ortho_2023_15cm.jpg): lawn from the aisle's kerb (y 325.9, straight from x 110 to 170) up to the wall, x 116 to 155; the dark patch the outline took for asphalt is a tree's shadow on the lawn"
+    pts: [[116, 325.9], [155, 325.9], [155, 337.6], [116, 337.6], [116, 325.9]]
+  - name: walk from the aisle up to University Services' south-west door, west arm of the V
+    material: concrete
+    source: "2023 aerial at 15 cm: a light strip from the aisle at x 114.1 to 115.4 (y 325.5) up to x 121.9 to 123.4 at the wall's apron (y 335.0), +/- 0.3 m; carried on to the model's wall (y 337.6); services.py: two walks run to the west end of the south wall"
+    pts: [[114.4, 325.9], [115.7, 325.9], [125.5, 337.6], [124.0, 337.6], [114.4, 325.9]]
+  - name: walk from the aisle up to University Services' south-west door, east arm of the V
+    material: concrete
+    source: "2023 aerial at 15 cm: a light strip from x 137.6 to 139.6 at the aisle (y 325.8) up to x 128.2 to 130.0 at the wall's apron (y 335.2), +/- 0.3 m; carried on to the model's wall (y 337.6)"
+    pts: [[137.5, 325.9], [139.5, 325.9], [127.6, 337.6], [125.8, 337.6], [137.5, 325.9]]
+  - name: planting strip in front of the stalls south of University Services
+    material: grass
+    keep_trees: true
+    source: >-
+      2023 IndianaMap aerial at 15 cm (campus_ortho_2023_15cm.jpg): a straight kerbed strip of mulch and low planting
+      in front of the stall row, x 154.5 to 204.5, y 309.3 to 311.2 (+/- 0.3 m), with the car park's two lamp poles
+      in it (their feet at [175.1, 310.2] and [193.6, 310.2]); Street View May 2024 (worlds_src/street_view/
+      pass2_buildings.yaml): "kerbed planting islands" with tall poles. The traced car outline left only a 4 m
+      island of it.
+    pts: [[154.5, 309.3], [204.5, 309.3], [204.5, 311.2], [154.5, 311.2], [154.5, 309.3]]
+  - name: cooling tower pad
+    material: concrete_at_road_level
+    keep_trees: true
+    source: "2023 aerial at 15 cm: the three cooling towers and the plant beside them on a light concrete pad, x 114 to 135, y 271 to 285, +/- 0.5 m"
+    pts: [[114, 271], [135, 271], [135, 285], [114, 285], [114, 271]]
   # The service drive west of the Student Union, as Jih drew it on 4 Dec ("its like, straight but there is an
   # extra bit of concrete so just for the wall. and its a square ... a lot of these constructions are
   # straight"): one straight strip of asphalt with the yellow walking lane down its west side, and a
@@ -1091,6 +1236,16 @@ site_patches:
     material: grass
     source: "as the patch above: no crowns at the lidar trunks (-58.5, 151.5) and (-58.5, 157.5) on the 2023 aerial"
     pts: [[-59.5, 150.5], [-57.5, 150.5], [-57.5, 158.5], [-59.5, 158.5], [-59.5, 150.5]]
+  - name: ground under the blocks at Gyte Annex's north end, at walk level like every building's
+    material: grass
+    keep_trees: true
+    source: "2018 lidar and 2023 aerial: roofs, not asphalt (the car park outline ran over them); low_parts of Gyte Annex in pnw_hammond_building_details.yaml"
+    pts: [[-20.9, 127], [-6, 127], [-6, 136], [-12.1, 136], [-12.1, 132.6], [-19.2, 132.6], [-19.2, 129.9], [-20.9, 129.9], [-20.9, 127]]
+  - name: ground under Gyte's link going north, at walk level like every building's
+    material: grass
+    keep_trees: true
+    source: "2018 lidar and 2023 aerial: a roof, not asphalt; low_parts of Gyte in pnw_hammond_building_details.yaml"
+    pts: [[-73.3, 122.5], [-70.2, 122.5], [-70.2, 139.5], [-73.3, 139.5], [-73.3, 122.5]]
   - name: lawn on the site of the building north of Gyte, at its south-east corner
     material: grass
     source: "as the patch above: no crown at the lidar trunk (-63.5, 139.5) on the 2023 aerial"
@@ -1434,6 +1589,178 @@ site_patches:
     material: concrete
     source: "2023 aerial at 15 cm, across at x 164, 170 and 177: light paving (lum 160-192) from y -432.0 to -437.5 or further; the paint had left a lawn shard in it at x 166 to 175"
     pts: [[164.5, -432.9], [177.5, -432.9], [177.5, -438.1], [164.5, -438.1], [164.5, -432.9]]
+  # 18 Dec: the ground past y = 440 and x = 330 (the grid grew to x -280..400, y -520..470; the 2018 lidar mask
+  # still ends at x 330, y 440, and nothing past it is car surface unless drawn here). Kerbs: 2023 IndianaMap
+  # aerial at 15 cm (the extended copy) and the 2018 lidar (USGS 3DEP, class-2 ground; worlds_src/indiana/lidar_edge/
+  # for the tiles east and north of the 12 in worlds_src/indiana/lidar/). The 2018 mask had no 169th Street at all
+  # (raised up to y = 440).
+  - name: 169th Street, kerb to kerb, with its north parking bays and the mouths of the streets north of it
+    material: street
+    visual: false
+    source: >-
+      Kerbs every 2 m along a line from (-282, 451.4) to (402, 444.9) on the 2023 aerial at 15 cm (asphalt run
+      between lawn or concrete, 316 places on the north side, 270 on the south), medians per 40 m, +/- 0.3 m:
+      south kerb 10.2 to 11.3 m south of the line (12.9 m at x -100 to -20, the right-turn lane before the
+      campus drive); north kerb 7.45 to 8.35 m north; parking bays to 11.3 to 12.2 m north at x -258..-183,
+      -160..-84, 1..18, 36..119, 136..212 and 241..270 (cars parked in them; bulb-outs at the corners). Street
+      mouths north to y 471, kerb to kerb on the photo: Leland -273.2..-263.8, Woodmar -177.2..-168.0, Forestdale
+      -77.25..-68.25, Huron 22.5..31.5, Ontario 122.0..131.0, Wicker 221.75..231.5, Schneider 323.0..332.0, kerb
+      returns 4 to 4.5 m. Five lanes on the photo. Generated by a scratch script from these
+      numbers (the outline's corners are not each measured).
+    pts: [[-259.1, 458.66], [-257.93, 458.65], [-255.89, 462.65], [-184.89, 461.98], [-182.93, 458.03],
+          [-180.71, 458.01], [-179.58, 458.33], [-178.59, 458.95], [-177.82, 459.84], [-177.34, 460.92],
+          [-177.2, 461.88], [-177.2, 471], [-168, 471], [-168, 461.91], [-167.88, 460.94], [-167.43, 459.85],
+          [-166.69, 458.94], [-165.71, 458.29], [-164.59, 457.95], [-163.8, 457.87], [-159.93, 457.84],
+          [-157.89, 461.52], [-85.89, 460.84], [-83.93, 457.21], [-81.2, 457.19], [-79.93, 457.54], [-78.81, 458.25],
+          [-77.95, 459.25], [-77.41, 460.46], [-77.25, 461.55], [-77.25, 471], [-68.25, 471], [-68.25, 461.47],
+          [-68.09, 460.38], [-67.61, 459.27], [-66.77, 458.25], [-65.67, 457.52], [-64.52, 457.15], [-63.55, 457.04],
+          [-39.93, 456.85], [1.08, 456.71], [3.11, 460.49], [16.11, 460.37], [18.08, 456.58], [18.96, 456.58],
+          [20.12, 456.89], [21.11, 457.52], [21.59, 458.01], [21.93, 458.49], [22.38, 459.58], [22.5, 460.55],
+          [22.5, 471], [31.5, 471], [31.5, 460.48], [31.6, 459.61], [32.02, 458.51], [32.74, 457.59], [33.7, 456.91],
+          [34.82, 456.54], [36.08, 456.45], [38.12, 460.56], [117.12, 459.81], [118.97, 456.04], [120, 456.55],
+          [120.91, 457.35], [121.52, 458.27], [121.91, 459.42], [122, 460.29], [122, 471], [131, 471], [131, 460.22],
+          [131.13, 459.13], [131.58, 458], [132.4, 456.96], [133.48, 456.2], [134.73, 455.79], [136.08, 455.68],
+          [138.12, 459.61], [210.12, 458.92], [212.08, 455.03], [217.9, 454.96], [219.17, 455.34], [220.27, 456.07],
+          [221.11, 457.09], [221.62, 458.31], [221.75, 459.41], [221.75, 471], [231.5, 471], [231.5, 459.29],
+          [231.61, 458.31], [232.08, 457.07], [232.82, 456.11], [233.88, 455.32], [235.12, 454.88], [236.2, 454.79],
+          [236.2, 454.74], [241.08, 454.68], [243.12, 458.61], [268.12, 458.37], [270.08, 454.28], [319.63, 453.59],
+          [320.8, 453.96], [321.76, 454.64], [322.48, 455.56], [322.73, 456.1], [322.92, 456.76], [323, 457.54],
+          [323, 471], [332, 471], [332, 457.4], [332.06, 456.72], [332.43, 455.61], [333.1, 454.65],
+          [334.03, 453.92], [335.03, 453.52], [336.2, 453.4], [336.2, 453.35], [360.07, 453], [402.08, 452.8],
+          [401.9, 434.15], [335.91, 434.7], [335.24, 434.56], [334.6, 434.3], [334.02, 433.94], [333.44, 433.42],
+          [333.02, 432.87], [332.67, 432.17], [332.48, 431.51], [332.4, 430.73], [332.4, 434.73], [317.9, 434.85],
+          [279.9, 435.81], [239.9, 436.29], [97.9, 437.54], [57.9, 437.82], [19.9, 437.68], [-8.1, 437.8],
+          [-20.12, 436.01], [-100.12, 436.77], [-112.11, 438.69], [-160.11, 439.14], [-200.11, 439.32],
+          [-240.11, 439.75], [-282.1, 440.4], [-281.93, 458.85], [-277.15, 458.81], [-276.71, 458.89],
+          [-275.98, 459.12], [-275.2, 459.54], [-274.52, 460.09], [-274.02, 460.69], [-273.46, 461.76],
+          [-273.21, 462.95], [-273.2, 471], [-263.8, 471], [-263.8, 463.09], [-263.71, 462.32], [-263.5, 461.58],
+          [-262.85, 460.43], [-262.4, 459.94], [-261.8, 459.46], [-260.61, 458.89], [-259.1, 458.66]]
+  - name: Schneider Avenue's east half and the east ends of 171st, 172nd and 173rd Streets
+    material: street
+    visual: false
+    source: >-
+      2018 lidar, across Schneider every 40 m: the east gutter at x 334.3 (y -370 to -150), 333.8 (y -30) and
+      332.4 (y 150 to 440), a 15 to 35 cm step up east of it; the west half is in the 2018 mask (x 324.3 to
+      328.75). East-west streets east of it, lidar gutters and 2023 aerial at 15 cm: 173rd Street y -367.4 to
+      -353.9 (13.5 m, four lanes and a yellow centre line), 172nd y -164.0 to -154.6, 171st y 38.3 to 45.6,
+      kerb returns 4 m. To x 401 (past the grid's east edge).
+    pts: [[333.27, 49.8], [333.35, 48.92], [333.53, 48.25], [333.87, 47.54], [334.33, 46.91], [334.91, 46.39],
+          [335.59, 45.98], [336.32, 45.72], [337, 45.61], [401, 45.6], [401, 38.3], [337.15, 38.3], [336.37, 38.18],
+          [335.72, 37.96], [335.12, 37.63], [334.59, 37.2], [334.13, 36.68], [333.77, 36.1], [333.52, 35.46],
+          [333.37, 34.73], [333.8, -30.6], [334.3, -150.6], [334.36, -151.28], [334.53, -151.95], [335.09, -152.98],
+          [335.92, -153.81], [336.95, -154.37], [338.1, -154.6], [401, -154.6], [401, -164], [338.1, -164],
+          [336.95, -164.23], [335.92, -164.79], [335.09, -165.62], [334.73, -166.2], [334.5, -166.75],
+          [334.36, -167.32], [334.3, -168], [334.3, -349.9], [334.36, -350.58], [334.6, -351.43], [335.03, -352.21],
+          [401, -353.9], [401, -367.4], [345, -367.4], [327, -366.6], [327, 440], [332.4, 440], [332.4, 329.4],
+          [332.6, 151.4], [333.27, 49.8]]
+  - name: drive from 173rd Street down the east end of Griffin Hall
+    material: asphalt
+    visual: false
+    source: "2023 IndianaMap aerial at 15 cm, across every 8 m: asphalt x 384.7 to 391.6 (y -380), widening east to 396.7 at a pad (y -384 to -392), x 387 to 391 at its south end (y -406.5); mouth 9.5 m wide at 173rd Street. 2018 lidar: no kerb step along it (under 4 cm); the model's one curb height is used anyway"
+    pts: [[381.6, -367.4], [384.61, -367.4], [384.6, -367], [391.6, -367], [391.6, -367.4], [394.6, -367.4],
+          [393.59, -367.58], [393.12, -367.79], [392.64, -368.13], [391.99, -368.92], [391.64, -369.89],
+          [391.6, -384], [396.7, -387], [396.7, -392], [393.9, -397.5], [391.4, -400], [391, -406.5], [387, -406.5],
+          [386.9, -396], [384.85, -392], [384.7, -374], [384.65, -370.6], [384.57, -369.96], [384.25, -368.99],
+          [383.92, -368.5], [383.56, -368.13], [383.08, -367.79], [382.61, -367.58], [381.6, -367.4]]
+  - name: car parks and the drive round the Schneider Avenue Building at 169th Street
+    material: asphalt
+    visual: false
+    source: "2023 IndianaMap aerial at 15 cm, +/- 0.5 m: the drive from Schneider Avenue y 356 to 361.5 east to x 386; the lot west of the building x 338.5 to 344.5 up to y 421 (accessible bays, yellow hatching); the lot east of it x 370 to 386 up to y 393 (angled stalls). Trimmed on 18 Dec to the building's outline (buildings: Schneider Avenue Building, set on the 2018 lidar's roof edges): the lot stops at its walls (x = 370.55, y = 392.29), which the 0.5 m reading had put 0.55 and 0.7 m inside"
+    pts: [[386, 356], [332, 356], [332, 361.5], [338.5, 361.5], [338.5, 421], [344.5, 421], [344.5, 361.5],
+          [370, 361.5], [370, 361.84], [370.55, 361.84], [370.55, 392.29], [386, 392.29], [386, 356]]
+  - name: planting bed round SULB's half-round plaza, east of the walk
+    material: grass
+    keep_trees: true   # recolours the ground only; the lidar's trees stand
+    source: "2023 IndianaMap aerial at 15 cm, 18 Dec: a dark bed about 3 m wide round the plaza's south edge, lawn beyond; drawn as lawn 12.4 to 15.3 m from the plaza's centre (10.5, -34.9) south of the canopy (y = -41.0), clear of the two walks by 1.3 m. The photo's paint read lumps of it as paving, so the plaza's edge stepped. The plaza patch below lies on it"
+    pts: [[23.31, -43.26], [22.36, -44.56], [21.28, -45.76], [20.08, -46.83], [18.77, -47.77], [17.37, -48.57],
+          [15.89, -49.22], [14.35, -49.71], [12.77, -50.03], [11.17, -50.19], [9.55, -50.17], [7.95, -49.99],
+          [6.38, -49.63], [5.15, -49.22], [6.43, -46.59], [7.16, -46.84], [8.44, -47.13], [9.73, -47.28], [11.04, -47.29],
+          [12.34, -47.16], [13.62, -46.9], [14.87, -46.51], [16.07, -45.98], [17.2, -45.33], [18.26, -44.57],
+          [19.24, -43.7], [20.11, -42.73], [20.88, -41.68], [21.28, -41.0], [24.51, -41.0], [24.12, -41.87],
+          [23.31, -43.26]]
+  - name: planting bed round SULB's half-round plaza, between the two walks
+    material: grass
+    keep_trees: true   # recolours the ground only; the lidar's trees stand
+    source: "the same reading as the bed east of the walk"
+    pts: [[2.0, -47.62], [0.71, -46.66], [-0.47, -45.56], [-1.54, -44.35], [-2.77, -42.47], [-0.24, -41.07],
+          [0.75, -42.56], [1.61, -43.54], [2.56, -44.43], [4.07, -45.49], [2.8, -48.1], [2.0, -47.62]]
+  - name: half-round plaza south of the Student Union and Library, under the benches
+    material: concrete
+    source: "2023 IndianaMap aerial at 15 cm (2x crop, 1 m grid), +/- 0.3 m: light concrete from the canopy's south edge (y = -41.0) between x = -0.5 and 21.5, curving to y = -47.5 at x = 10.5 and 3.0 to 18.0 across at y = -45; one circle through these, centre (10.5, -34.9), radius 12.56 m. Three benches stand on its south edge; a dark planting bed runs round it outside (left as lawn). The painted picture had cut it into a trapezoid"
+    pts: [[-0.48, -40.8], [-0.48, -41.0], [0.57, -42.59], [1.85, -44.01], [3.33, -45.21], [4.97, -46.18], [6.74, -46.88],
+          [8.6, -47.32], [10.5, -47.46], [12.4, -47.32], [14.26, -46.88], [16.03, -46.18], [17.67, -45.21], [19.15, -44.01],
+          [20.43, -42.59], [21.48, -41.0], [21.48, -40.8], [-0.48, -40.8]]
+  # 173rd Street's two raised concrete medians either side of the campus entrance. Read 18 Dec off the 2023 IndianaMap
+  # aerial at 15 cm (campus_ortho_2023_15cm.jpg) as brightness profiles across the street every 2 m (concrete over
+  # 170 of 255, asphalt 120 to 135), +/- 0.15 m; ends along the median's middle every 0.5 m. Not in the 2018 car
+  # mask's levels (the lidar grid smooths 2 to 3 m away) nor in the traced outline.
+  - name: 173rd Street, raised median west of the campus entrance
+    material: concrete
+    source: "2023 IndianaMap aerial at 15 cm, 18 Dec: north kerb y = -356.05 at x = -79 to -356.6 at x = -38, south kerb -358.0 to -359.5 (2.0 m wide in the west, 3.0 m in the east); square west end at x = -79.3 where the painted median carries on (markings), rounded corners at the east end x = -35.3 (across at x = -35.5: y -357.1 to -358.4)"
+    pts: [[-79.3, -356.05], [-36.3, -356.6], [-35.6, -356.95], [-35.3, -357.75], [-35.6, -358.6], [-36.3, -359.5],
+          [-79.3, -358.0], [-79.3, -356.05]]
+  - name: 173rd Street, raised median east of the campus entrance
+    material: concrete
+    source: "2023 IndianaMap aerial at 15 cm, 18 Dec: north kerb y = -360.5 at x = -4 to -361.1 at x = 42, south kerb -363.8 at x = -4 to -363.2 at x = 20, -362.75 at 36, -362.3 at 43 (3.3 m wide at the nose, 0.9 m at the east end); a half-round nose west of x = -4 (westmost x = -5.6); square east end at x = 46.7 where the painted median carries on (markings). The photo shows the crosswalk (lines at x = -3.7 and 1.4) cutting through the nose at road level with reddish tactile strips at both kerbs; the model raises OpenStreetMap's traffic island (x = -1.7) and puts a ramp up to it from either side instead"
+    pts: [[-4.0, -360.5], [42.0, -361.1], [46.7, -361.25], [46.7, -362.05], [43.0, -362.3], [36.0, -362.75],
+          [30.0, -362.95], [20.0, -363.2], [-4.0, -363.8], [-4.85, -363.6], [-5.4, -363.0], [-5.65, -362.15],
+          [-5.4, -361.3], [-4.85, -360.7], [-4.0, -360.5]]
+  # The Classroom Office Building's east forecourt: an X of walks round two V-shaped planting beds, a paved band
+  # east-west through the middle and a diamond-pointed plaza in it. The photo's paint had drawn a paved diamond
+  # with a lawn diamond in its middle. Read 18 Dec off the 2023 IndianaMap aerial at 15 cm (campus_ortho_2023_15cm.jpg)
+  # as brightness profiles north-south every 2 m (concrete over 150 of 255, beds 50 to 100), +/- 0.3 m. The beds
+  # stop 1.3 m short of the walkway lines (the walks are about 2.1 m wide), so the walks keep their strips.
+  - name: COB east forecourt, north planting bed
+    material: grass
+    keep_trees: true   # recolours the ground only; the lidar's trees stand
+    source: "2023 IndianaMap aerial at 15 cm, 18 Dec: dark bed from the paved band's north edge (y = 282.0) up to the diagonal walks (at x = -64 to y = 286.7, at x = -48 to 286.4), cut by the plaza's north point (x = -56 to y = 286.0, x -58 and -54 to 284.2)"
+    pts: [[-43.74, 282.0], [-52.0, 282.0], [-56.0, 286.0], [-60.0, 282.0], [-68.88, 282.0], [-56.39, 294.56], [-43.74, 282.0]]
+  - name: COB east forecourt, south planting bed
+    material: grass
+    keep_trees: true   # recolours the ground only; the lidar's trees stand
+    source: "2023 IndianaMap aerial at 15 cm, 18 Dec: dark bed from the diagonal walks up to the paved band's south edge (y = 277.9 at x -64, -62, -50, -48), cut by the plaza's south point (y = 276.2 at x = -58 and -56, 276.5 at -54)"
+    pts: [[-43.7, 277.77], [-57.18, 264.92], [-70.08, 277.9], [-60.42, 277.9], [-58.0, 276.3], [-56.0, 276.0], [-54.0, 276.4],
+          [-51.58, 277.9], [-43.7, 277.9], [-43.7, 277.77]]
+  - name: COB east forecourt, paved band and plaza
+    material: concrete
+    keep_trees: true   # recolours the ground only; the lidar's trees stand
+    source: "2023 IndianaMap aerial at 15 cm, 18 Dec: concrete from y = 277.9 to 282.0 between the west walk junction and the car park's sidewalk (x = -43.6), with a point north to y = 286.0 and south to 276.0 at x = -56"
+    pts: [[-56.0, 276.0], [-58.0, 276.3], [-60.42, 277.9], [-71.4, 277.9], [-71.4, 282.0], [-60.0, 282.0], [-56.0, 286.0],
+          [-52.0, 282.0], [-43.6, 282.0], [-43.6, 277.9], [-51.58, 277.9], [-54.0, 276.4], [-56.0, 276.0]]
+  # 23 Dec (ground round 5). Raised ground in drives and car parks where the 2023 photo shows flat asphalt: the car-surface
+  # outline lost the asphalt in building or tree shadow, or a walk line that stops on asphalt raised it. Edges are read
+  # on campus_ortho_2023_15cm.jpg, brightness across the edge, median over the stretch named, +/- 0.2 m.
+  - name: car park lane along the north side of the 169th St. Parking Garage
+    material: asphalt
+    walked_on: true
+    source: "2023 IndianaMap aerial at 15 cm, in the garage's shadow: kerb band y = 156.4 to 157.0 between lawn and asphalt (over x 132 to 150), 156.4 to 156.8 (x 176 to 189); lane arrows and lane lines on the asphalt north of it at y 158 to 162. The outline had raised ground up to 4 m into the lane"
+    pts: [[128.0, 157.0], [204.0, 157.0], [204.0, 162.2], [128.0, 162.2], [128.0, 157.0]]
+  - name: lawn between that lane and the walk, east of the garage's drive
+    material: grass
+    keep_trees: true
+    source: "as above: lawn (dark) from the walk's north edge (y = 154.2) to the kerb at y = 157.0, over x 176 to 189"
+    pts: [[173.3, 154.2], [192.6, 154.2], [192.6, 157.0], [173.3, 157.0], [173.3, 154.2]]
+  - name: the garage's drive
+    material: concrete_at_road_level
+    walked_on: true
+    source: "2023 IndianaMap aerial at 15 cm, in the garage's shadow: concrete from x = 157.1 to 173.3 (over y 149 to 150.5: brightness 54 to 60 against lawn 44), from the garage's north face to the lane, crossed by the walk's ladder crosswalk; that it is the cars' way in: Street View Jul 2011 (entrances_2026-12-09.yaml, the garage's north side)"
+    pts: [[157.1, 148.0], [173.3, 148.0], [173.3, 157.1], [157.1, 157.1], [157.1, 148.0]]
+  - name: north-west corner of the car park south of 169th Street, with its hatched aisle
+    material: asphalt
+    walked_on: true
+    source: "2023 IndianaMap aerial at 15 cm: painted edge line and lawn at y = 421.8 (over x -70 to -65), lawn west of x = -72.8 (over y 416.5 to 418); asphalt with white hatching and a stall line inside"
+    pts: [[-72.8, 414.0], [-61.0, 414.0], [-61.0, 421.7], [-72.8, 421.7], [-72.8, 414.0]]
+  - name: drive through the island of the north car park, at the walk's south end
+    material: asphalt
+    walked_on: true
+    source: "2023 IndianaMap aerial at 15 cm: the walk's west edge x = -11.8, the island's kerb y = 350.8; arrows in the lane south of it at y = 349.2"
+    pts: [[-14.8, 346.0], [-2.0, 346.0], [-2.0, 350.8], [-11.8, 350.8], [-11.8, 358.6], [-14.8, 358.6], [-14.8, 346.0]]
+  - name: drive at the south end of the residence lot's walk
+    material: asphalt
+    walked_on: true
+    source: "2023 IndianaMap aerial at 15 cm: the island's and the walk's south kerb y = -495.9 (red warning strip at the walk's end); asphalt and a yellow ladder crossing south of it"
+    pts: [[233.6, -495.9], [241.0, -495.9], [241.0, -502.0], [233.6, -502.0], [233.6, -495.9]]
+
 
 # Blocks of houses next to the campus. The model has no houses; within 30 m of a campus building or car park
 # tools/campus_paint.py trusts the photo to show paving, and here that drew roofs and driveways as concrete
@@ -1468,6 +1795,59 @@ house_blocks:
 
 # Painted lines the model draws itself (in the ground picture; no height).
 markings:
+  - kind: photo_marks
+    name: accessible-bay symbols, straight arrows and hatched areas in the car parks
+    file: paint_marks_2023.json
+    source: >-
+      18 Dec. Read by `python tools/unity_look/ground.py --read-marks` off the repo's 2023 IndianaMap photo at 15 cm
+      (campus_ortho_2023_15cm.jpg, CC0): 59 accessible-bay symbols, 131 straight arrows and 91 hatched areas, each
+      then looked at on the photo. Places, directions and sizes only; the shapes drawn are ours. The winter photo's
+      paint is too pale to read blue from white: an aisle beside a symbol is drawn blue, other hatching in its car
+      park's line colour. Turn arrows, words and arrows on 173rd Street are not read.
+    # looked at on the photo and found not to be paint (trees, cars, snow, a pole's base, an arrow's head read as
+    # hatching), or a symbol whose stall the reader turned the wrong way (given again below): a mark within
+    # not_within_m of one of these points is not drawn
+    not_within_m: 0.5
+    not_marks: [[-141.4, 136.4], [-135.4, 156.2], [-136.0, 141.1], [-94.3, -409.0], [-65.5, 347.5], [-65.3, -426.8], [-62.1, -409.5],
+                [-38.5, 248.1], [-37.4, 189.6], [-29.6, -151.6], [-24.8, -150.3], [-19.3, 163.5], [3.3, 248.0], [4.8, 323.4],
+                [5.6, -272.5], [15.4, -367.2], [48.3, -209.6], [51.0, -365.3], [80.5, 112.4], [98.4, 238.5], [131.0, 174.9],
+                [123.5, -364.0], [150.7, 214.3], [155.4, 274.9], [173.6, -465.9], [181.2, 228.8], [199.1, 227.1], [202.2, 362.4],
+                [205.9, 169.6], [205.2, 185.0], [269.2, -356.9], [-142.6, 167.2], [-130.0, -103.2], [-82.0, -462.8], [-75.7, -422.0],
+                [-74.5, -446.6], [-70.8, 344.9], [-59.1, -178.4], [-59.1, -171.9], [-32.1, -153.8], [-27.1, -324.4], [-26.0, -328.4],
+                [22.7, 180.0], [40.0, -240.7], [59.5, 148.8], [92.5, 116.8], [161.2, -514.0], [180.3, -441.7], [203.3, 178.3],
+                [-63.0, 393.4], [-63.0, 390.8], [178.6, -511.3], [-59.0, -465.7], [-53.7, -469.2], [-59.9, -430.3]]
+  - kind: accessible_bay
+    name: accessible-bay symbols the reader missed or turned the wrong way
+    source: >-
+      2023 IndianaMap photo at 15 cm, 18 Dec: the blue squares are there (looked at); places read with the
+      reader's blob centroid where it found them, else the middle of the square on the photo (+/- 0.15 m).
+      head_deg: towards the stall's head, the figure's up; at the head-to-head bays south of 173rd Street (x -62 to
+      -52) from the bollards between the two rows.
+    bays: [[-53.57, 180.75, 90], [-38.99, 165.9, 180], [224.1, -443.03, 180], [232.68, -437.48, 0], [343.05, 409.23, -90],
+           [343.16, 416.59, -90], [-54.5, -430.2, 90], [-59.94, -430.3, 90], [-60.3, -426.2, -90], [-55.0, -426.2, -90],
+           [-59.03, -465.65, -90], [-53.6, -465.5, -90], [-53.71, -469.22, 90]]
+  - kind: hatch
+    name: 173rd Street, painted median west of the raised one
+    colour: yellow
+    source: "2023 IndianaMap aerial at 15 cm, 18 Dec, read on crops with a 5 m grid and across every 3 m on its yellow ((R+G)/2 - B over 16): two yellow lines part from the double centre line at x = -118 and meet the raised median's west end (x = -79.3) at its kerbs; diagonal stripes from north-west to south-east about 5.9 m apart. +/- 0.3 m"
+    stripe_deg: 135
+    spacing_m: 5.9
+    pts: [[-118, -356.6], [-110, -356.2], [-79.3, -356.05], [-79.3, -358.0], [-110, -357.8], [-118, -357.05], [-118, -356.6]]
+  - kind: hatch
+    name: 173rd Street, painted median east of the raised one
+    colour: yellow
+    source: "2023 IndianaMap aerial at 15 cm, 18 Dec, as the west one: from the raised median's east end (x = 46.7) the north line runs up to y = -357.9 at x = 66 and on to x = 80, the south line straight to where they meet at x = 95, y = -358.9; stripes north-west to south-east about 6 m apart. +/- 0.3 m"
+    stripe_deg: 135
+    spacing_m: 6.0
+    pts: [[46.7, -361.25], [66, -357.9], [80, -358.0], [95, -358.9], [80, -360.05], [46.7, -362.05], [46.7, -361.25]]
+  - kind: hatch
+    name: ladder crosswalk over the 169th St. Parking Garage's drive
+    colour: white
+    on_concrete: true
+    source: "2023 IndianaMap aerial at 15 cm, in the garage's shadow: bars about 0.9 m apart between two edges at y = 152.2 and 154.2, across the drive (x 157.1 to 173.3)"
+    stripe_deg: 90
+    spacing_m: 0.9
+    pts: [[157.4, 152.1], [173.0, 152.1], [173.0, 154.3], [157.4, 154.3], [157.4, 152.1]]
   - kind: ladder_lane
     name: yellow walking lane on the service drive west of the Student Union
     from: [-73.25, 23.3]
@@ -1534,6 +1914,65 @@ ground:
         were not read: running bond of 0.20 x 0.10 m bricks is a guess. Where the walk is: OpenStreetMap's
         "Founder's Plaza" and the 2023 aerial at 15 cm.
   trees: pnw_hammond_trees.json              # worlds_src/, made by tools/campus_lidar.py
+  # Trees the 2018 lidar puts on paving, each looked at on the 2023 15 cm photo (worlds_src/indiana/
+  # campus_ortho_2023_15cm.jpg, leaf-off: a tree shows as radiating branches and their shadow). drop: no tree
+  # there today; to: the tree stands, its trunk on the lawn beside the paving (the lidar rows are a 1 m grid of
+  # crown tops), moved to the nearest lawn 0.4 m clear of paving (tools/campus_surface.py). trees_on_pavement:
+  # trees that do stand on paving, with their source. tests/unity_look_ground_check.py: no other tree on paving.
+  tree_edits:
+    - {at: [-146.5, 469.5], drop: true, why: "2023 15 cm photo: on the edge of a flat white roof at the photo's north edge, no crown or shadow (a roof edge in the lidar)"}
+    - {at: [-96.5, 469.5], drop: true, why: "2023 15 cm photo: on the edge of a flat white roof at the photo's north edge, no crown or shadow (a roof edge in the lidar)"}
+    - {at: [69.5, 465.5], to: [70.0, 464.9], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [278.5, 399.5], to: [275.6, 400.1], why: "2023 15 cm photo: crown and branches here, trunk 3.0 m off the paving"}
+    - {at: [-28.5, 398.5], to: [-28.0, 398.5], why: "2023 15 cm photo: crown and branches here, trunk 0.5 m off the paving"}
+    - {at: [212.5, 342.5], to: [213.2, 343.2], why: "2023 15 cm photo: crown and branches here, trunk 1.0 m off the paving"}
+    - {at: [212.5, 331.5], to: [211.5, 331.5], why: "2023 15 cm photo: crown and branches here, trunk 1.0 m off the paving"}
+    - {at: [152.5, 303.5], to: [152.7, 302.8], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [-55.5, 279.5], drop: true, why: "2023 15 cm photo: a paved diamond plaza east of the Classroom Office Building, small objects only, no branches or shadow"}
+    - {at: [-166.5, 273.5], to: [-165.5, 273.5], why: "2023 15 cm photo: crown and branches here, trunk 1.0 m off the paving"}
+    - {at: [332.5, 267.5], to: [333.5, 267.5], why: "2023 15 cm photo: crown and branches here, trunk 1.0 m off the paving"}
+    - {at: [40.5, 266.5], to: [40.3, 265.8], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [140.5, 252.5], drop: true, why: "2023 15 cm photo: a lattice structure with its shadow (a mast or frame), no branches"}
+    - {at: [322.5, 249.5], to: [322.0, 249.5], why: "2023 15 cm photo: crown and branches here, trunk 0.5 m off the paving"}
+    - {at: [333.5, 227.5], to: [334.3, 227.5], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [-165.5, 213.5], to: [-164.8, 213.5], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [348.5, 197.5], drop: true, why: "2023 15 cm photo: on a house's hipped roof, no branches: the lidar read the ridge as a tree"}
+    - {at: [348.5, 172.5], drop: true, why: "2023 15 cm photo: on a house's hipped roof, no branches: the lidar read the ridge as a tree"}
+    - {at: [341.5, 140.5], to: [342.2, 140.8], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [-165.5, 97.5], to: [-165.0, 97.5], why: "2023 15 cm photo: crown and branches here, trunk 0.5 m off the paving"}
+    - {at: [123.5, 96.5], to: [123.5, 97.5], why: "2023 15 cm photo: crown and branches here, trunk 1.0 m off the paving"}
+    - {at: [-165.5, 85.5], to: [-165.0, 85.5], why: "2023 15 cm photo: crown and branches here, trunk 0.5 m off the paving"}
+    - {at: [8.5, 77.5], to: [8.0, 78.1], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [46.5, 70.5], to: [46.2, 70.1], why: "2023 15 cm photo: crown and branches here, trunk 0.5 m off the paving"}
+    - {at: [-158.5, 60.5], to: [-158.5, 60.0], why: "2023 15 cm photo: crown and branches here, trunk 0.5 m off the paving"}
+    - {at: [333.5, 59.5], to: [334.3, 59.5], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [346.5, 30.5], to: [344.8, 31.0], why: "2023 15 cm photo: crown and branches here, trunk 1.75 m off the paving"}
+    - {at: [-158.5, -0.5], to: [-157.7, -0.5], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [75.5, -15.5], to: [74.1, -15.0], why: "2023 15 cm photo: crown and branches here, trunk 1.5 m off the paving"}
+    - {at: [76.5, -20.5], to: [74.1, -21.1], why: "2023 15 cm photo: crown and branches here, trunk 2.5 m off the paving"}
+    - {at: [38.5, -34.5], drop: true, why: "2023 15 cm photo: on the flat roof of a building by the Student Union, no branches"}
+    - {at: [66.5, -61.5], drop: true, why: "2023 15 cm photo: accessible stalls and their hatching, no branches or shadow"}
+    - {at: [133.5, -69.5], to: [134.5, -69.5], why: "2023 15 cm photo: crown and branches here, trunk 1.0 m off the paving"}
+    - {at: [-48.5, -85.5], drop: true, why: "2023 15 cm photo: a lamp pole and its shadow in the plaza by the Nelson building, no crown"}
+    - {at: [79.5, -89.5], to: [80.5, -89.5], why: "2023 15 cm photo: crown and branches here, trunk 1.0 m off the paving"}
+    - {at: [79.5, -110.5], to: [81.5, -110.5], why: "2023 15 cm photo: crown and branches here, trunk 2.0 m off the paving"}
+    - {at: [-65.5, -118.5], drop: true, why: "2023 15 cm photo: the walk junction west of Lawshe Hall, plain concrete, no branches or shadow"}
+    - {at: [334.5, -137.5], to: [335.5, -137.5], why: "2023 15 cm photo: crown and branches here, trunk 1.0 m off the paving"}
+    - {at: [79.5, -156.5], to: [80.8, -156.5], why: "2023 15 cm photo: crown and branches here, trunk 1.25 m off the paving"}
+    - {at: [239.5, -164.5], to: [239.0, -165.1], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [79.5, -182.5], to: [80.2, -182.5], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [71.5, -207.5], to: [72.0, -207.5], why: "2023 15 cm photo: crown and branches here, trunk 0.5 m off the paving"}
+    - {at: [121.5, -217.5], to: [122.0, -217.5], why: "2023 15 cm photo: crown and branches here, trunk 0.5 m off the paving"}
+    - {at: [-155.5, -236.5], to: [-155.0, -236.5], why: "2023 15 cm photo: crown and branches here, trunk 0.5 m off the paving"}
+    - {at: [-51.5, -260.5], drop: true, why: "2023 15 cm photo: the sidewalk north of Calumet Hall, plain concrete; ground rebuilt for Calumet Hall (opened 2024) since the 2018 lidar"}
+    - {at: [124.5, -291.5], to: [123.8, -291.2], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [334.5, -329.5], drop: true, why: "2023 15 cm photo: a sidewalk crossing, plain concrete and lawn, no branches or shadow"}
+    - {at: [-208.5, -349.5], to: [-208.0, -348.9], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [-201.5, -349.5], to: [-201.0, -348.9], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [148.5, -351.5], to: [149.0, -350.9], why: "2023 15 cm photo: crown and branches here, trunk 0.75 m off the paving"}
+    - {at: [-176.5, -515.5], to: [-176.9, -515.2], why: "2023 15 cm photo: crown and branches here, trunk 0.5 m off the paving"}
+  trees_on_pavement:
+    - {at: [385.5, 331.5], why: "2023 15 cm photo: branches over a backyard (a house's yard, not on any walk); the paint calls the yard paving"}
   curb_height_m: 0.15
   # The lawn is its own surface, so that a cart that leaves the path struggles
   # (Jih, 9 Dec 2026). Simulation only: none of these numbers is measured on PNW's lawns. To measure the two

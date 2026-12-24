@@ -3,7 +3,8 @@
 // PNW > Set Up URP: switches the project to the Universal Render Pipeline in one go.
 //   1. Assets/Settings/PnwCampus_Renderer.asset   a Universal Renderer, Forward+ (lamps), post-processing on
 //   2. Assets/Settings/PnwCampus_URP.asset        the URP asset with that renderer: HDR on, soft shadows on,
-//                                                 main-light shadows to 150 m in 4 cascades on a 4096 map
+//                                                 main-light shadows to 150 m in 4 cascades on a 4096 map, the
+//                                                 GPU Resident Drawer on (instanced drawing; BRG variants kept)
 //   3. Graphics > Default Render Pipeline and every Quality level's Render Pipeline Asset = that asset
 //   4. Assets/Settings/PnwCampus_VolumeProfile.asset   Tonemapping, Neutral (mild); a global Volume with it is added
 //      to the open campus scene now, and by PNW > Build Campus Scene from then on
@@ -236,8 +237,24 @@ namespace Pnw.CampusSim.Editor
                 notes.Add("main light shadows: field m_MainLightShadowsSupported not found; check Lighting > Main Light > Cast Shadows on " + PipelinePath);
             }
 
+            // GPU Resident Drawer (URP 17.3, needs Forward+ above): renderers of one mesh and material are drawn as one
+            // instanced draw (the ground's 1742 trunks and crowns and 2000 tufts, the parked cars, the people's parts).
+            // Same pictures; 16 to 39 % less frame time at the views of docs/unity/life.md, Performance. Its GPU
+            // occlusion culling is left off: on this open campus its depth passes cost more than they cull (measured).
+            // Small-mesh culling stays 0 (nothing small is dropped). The serialized names are URP 17.3's
+            // (Runtime/Data/UniversalRenderPipelineAsset.cs).
+            if (!SetInt(serialized, "m_GPUResidentDrawerMode", 1)) notes.Add("GPU Resident Drawer: field m_GPUResidentDrawerMode not found; set Rendering > GPU Resident Drawer to Instanced Drawing on " + PipelinePath);
+            SetBool(serialized, "m_GPUResidentDrawerEnableOcclusionCullingInCameras", false);
+            SerializedProperty smallMesh = serialized.FindProperty("m_SmallMeshScreenPercentage");
+            if (smallMesh != null) smallMesh.floatValue = 0f;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(pipeline);
+
+            // The drawer needs the BatchRendererGroup shader variants kept (Graphics > Shader Stripping > Keep All),
+            // or it switches itself off with a warning (SRP Core 17.3 GPUResidentDrawer.Validator.cs).
+            SerializedObject graphics = new SerializedObject(GraphicsSettings.GetGraphicsSettings());
+            if (SetInt(graphics, "m_BrgStripping", (int)UnityEditor.Rendering.BatchRendererGroupStrippingMode.KeepAll)) graphics.ApplyModifiedPropertiesWithoutUndo();
+            else notes.Add("BatchRendererGroup Variants: field m_BrgStripping not found; set Graphics > BatchRendererGroup Variants to Keep All");
 
             // 3. Graphics and every Quality level.
             GraphicsSettings.defaultRenderPipeline = pipeline;
@@ -270,13 +287,21 @@ namespace Pnw.CampusSim.Editor
             }
 
             return "URP is set up: " + PipelinePath + " (renderer " + RendererPath + ", HDR, soft shadows, shadows to "
-                + ShadowDistanceMetres + " m in " + ShadowCascades + " cascades) is the default pipeline and the pipeline of "
+                + ShadowDistanceMetres + " m in " + ShadowCascades + " cascades, GPU Resident Drawer on) is the default pipeline and the pipeline of "
                 + assigned + " of " + QualitySettings.names.Length + " Quality levels; tonemapping Neutral in " + AssetDatabase.GetAssetPath(profile)
                 + "; " + (volume ?? "no campus scene open, so no Volume added now (PNW > Build Campus Scene adds one)")
                 + ". The scripts reload now and the campus GLBs are reimported after that (glTFast picks shaders on import). "
                 + "THEN REBUILD THE SCENE: PNW > Build Campus Scene. Commit Assets/Settings/ and ProjectSettings/GraphicsSettings.asset "
                 + "and QualitySettings.asset."
                 + (notes.Count > 0 ? " To check: " + string.Join("; ", notes.ToArray()) + "." : "");
+        }
+
+        static bool SetInt(SerializedObject so, string field, int value)
+        {
+            SerializedProperty p = so.FindProperty(field);
+            if (p == null || (p.propertyType != SerializedPropertyType.Integer && p.propertyType != SerializedPropertyType.Enum)) return false;
+            p.intValue = value;
+            return true;
         }
 
         static bool SetBool(SerializedObject so, string field, bool value)

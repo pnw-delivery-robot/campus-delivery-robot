@@ -7,9 +7,18 @@
 // to a node or a building door 40 to 500 m away, keeping right of the line, stands a moment, then walks to
 // another. They cross Woodmar, 169th and 173rd only where a walkway line crosses, and wait at the kerb while a
 // car is too close to stop (Traffic). They step aside for the cart and open doors on the way (DoorController).
-// CLASS CHANGE: when the scene has a clock (CampusClock), from ten minutes before every full hour more people
-// come out of building doors over four minutes, each walks to a door of another building and goes in (is taken
-// away). How many: class_change_people, else the inspector while decoration is on (CampusLife.DecorOn), else none.
+// THROUGH THE DOORS (18 Dec): people come out of a building's door and go in at one, never out of thin air on a
+// walk: each appears a few metres inside (insideMetres, less when something stands nearer inside), walks out through
+// the door, which it holds open (DoorController.OpenNow) as it comes, and on the way in walks a few metres inside and
+// is taken away. Nobody walks deeper in, with or without the private interiors layer.
+// THE DAY'S RHYTHM (CampusRhythm, when the scene has a clock): classes start on the hour and the half hour and last
+// 50 minutes. In the ten minutes from a class's end to the next start people surge out of building doors and walk
+// to another building, going in before the start; those whose class ended with none starting leave by a far end of
+// the walkway graph (a car park, a street), and in the morning people arrive that way. How many at the busiest
+// change: class_change_people, else the inspector while decoration is on (CampusLife.DecorOn), else none; each
+// change is that times CampusRhythm's share for its hour. Between changes the number walking about follows the day
+// (quiet during class, busiest over lunch, thin after 18:00, nearly nobody at night) while decoration is on and
+// Python sends no people_count (campus_rhythm = 1 or 0 forces it on or off): walkers come out of doors and go in.
 //
 // PEOPLE WHO STOP (CampusActivities, also only on the walkway graph): people sit on the benches and tables of the
 // props layer and groups of two or three stand talking outside building doors, coming out of the nearest door and
@@ -65,6 +74,7 @@ namespace Pnw.CampusSim
         public const string IndustryNavHumanSpeedParameter = "human_speed_mps";
         public const string IndustryNavDynamicObjectsParameter = "dynamic_objects_enabled";
         public const string ClassChangePeopleParameter = "class_change_people";
+        public const string RhythmParameter = "campus_rhythm";
 
         /// <summary>The walk NavMesh's agent type, Humanoid: Unity's first agent type, id 0.</summary>
         public const int HumanoidAgentTypeId = 0;
@@ -87,15 +97,14 @@ namespace Pnw.CampusSim
         [SerializeField] float minGraphTripMetres = 40f;
         [SerializeField] float maxGraphTripMetres = 500f;
 
-        [Header("Class change (needs a CampusClock)")]
-        [Tooltip("How many more people come out of the doors at a class change, when Python sends no class_change_people.")]
+        [Header("Class changes and the day (needs a CampusClock; CampusRhythm)")]
+        [Tooltip("How many people come out of the doors at the busiest class change, when Python sends no class_change_people.")]
         [Range(0, 200)]
-        [SerializeField] int classChangePeople = 30;
-        [Tooltip("Minutes past the hour at which they start to come out.")]
-        [Range(0f, 59f)]
-        [SerializeField] float classChangeMinute = 50f;
-        [Tooltip("They come out over this long, seconds.")]
-        [SerializeField] float classChangeSpreadSeconds = 240f;
+        [SerializeField] int classChangePeople = 60;
+        [Tooltip("Walkers about follow the time of day (CampusRhythm.Ambient) when Python sends no people_count.")]
+        [SerializeField] bool followTheDay = true;
+        [Tooltip("How far inside a door people appear and are taken away, metres (less when something stands nearer).")]
+        [SerializeField] float insideMetres = 3f;
 
         [Header("People who stop and walk together (CampusActivities; campus_crowd)")]
         [Tooltip("The seats. Empty: the CampusLifeSpots in the scene.")]
@@ -144,9 +153,26 @@ namespace Pnw.CampusSim
         readonly List<PedestrianFigure> m_Idle = new List<PedestrianFigure>();
         static readonly RaycastHit[] s_Hits = new RaycastHit[12];
         int m_ClassChangePeople;
-        int m_WaveHour = -1;
-        int m_WaveSent;
+        double m_WaveStart = -1.0;
+        /// <summary>The doors this change's classes let out of (and the next go in at), while sending its people.</summary>
+        readonly List<int> m_WaveDoors = new List<int>();
+        bool m_FromWaveDoors;
+        int m_WaveOut, m_WaveBetween, m_WaveArrive;
+        int m_WaveSent, m_WaveArrived;
+        bool m_Rhythm;
+        int m_Excess;
+        float m_NextRhythmCheck;
+        float m_NextAmbientOut;
         int m_Made;
+        // Per portal of the walkway graph: the door at the wall, the point inside where people appear and vanish, how
+        // far in that is, and the door's controller.
+        Vector3[] m_PortalDoor = new Vector3[0];
+        Vector3[] m_PortalInside = new Vector3[0];
+        float[] m_PortalDepth = new float[0];
+        DoorController[] m_PortalController = new DoorController[0];
+        readonly List<int> m_FarNodes = new List<int>();
+        /// <summary>A far end of the walkway graph is at least this far from every door, metres.</summary>
+        public const float FarNodeMetres = 40f;
         float m_Crowd;
         long m_Slot = long.MinValue;
 
@@ -173,9 +199,37 @@ namespace Pnw.CampusSim
         /// <summary>True when people walk the walkway graph, false on the NavMesh.</summary>
         public bool OnGraph { get { return m_Graph != null; } }
         public WalkGraph Graph { get { return m_Graph; } }
-        /// <summary>How many extra people a class change brings now.</summary>
+        /// <summary>How many people the busiest class change brings now.</summary>
         public int ClassChangePeople { get { return m_ClassChangePeople; } }
-        public float ClassChangeMinute { get { return classChangeMinute; } }
+        /// <summary>True while walkers about follow the time of day.</summary>
+        public bool FollowsTheDay { get { return m_Rhythm; } }
+        /// <summary>The class change now: people out of doors so far, of how many, and arrivals.</summary>
+        public int WaveSent { get { return m_WaveSent; } }
+        public int WaveOut { get { return m_WaveOut; } }
+        public int WaveArrived { get { return m_WaveArrived; } }
+        /// <summary>Far ends of the walkway graph where people arrive and leave.</summary>
+        public int FarNodeCount { get { return m_FarNodes.Count; } }
+        public int PortalCount { get { return m_PortalDoor.Length; } }
+        /// <summary>Where people appear and vanish inside a portal's door, and the door itself (Unity, ground height 0).</summary>
+        public Vector3 PortalInside(int portal) { return m_PortalInside[portal]; }
+        public Vector3 PortalDoor(int portal) { return m_PortalDoor[portal]; }
+        public DoorController PortalController(int portal) { return m_PortalController[portal]; }
+
+        /// <summary>Walkers about now (not sitting, not on the way to a seat or in, not beside someone).</summary>
+        public int WandererCount
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 0; i < m_People.Count; i++)
+                {
+                    PedestrianFigure p = m_People[i];
+                    if (p != null && p.Leader == null && !p.IsStaying && !p.IsGoingToStay && !p.LeavesOnArrival) n++;
+                }
+
+                return n;
+            }
+        }
         /// <summary>campus_crowd now (0: nobody stops, nobody walks in a group).</summary>
         public float Crowd { get { return m_Crowd; } }
         /// <summary>Places people stop at (furniture and doors), once built.</summary>
@@ -240,6 +294,7 @@ namespace Pnw.CampusSim
             }
 
             if (m_Graph == null) BuildWalkSampler();
+            else BuildPortals();
             Respawn();
 
             if (Academy.IsInitialized)
@@ -298,6 +353,14 @@ namespace Pnw.CampusSim
             frozen = parameters.GetWithDefault(IndustryNavDynamicObjectsParameter, 1f) < 0.5f;
         }
 
+        /// <summary>Whether walkers about follow the day: campus_rhythm when sent; else while decoration is on and
+        /// Python sent no people_count (a training run keeps the count it asked for).</summary>
+        public static bool DecideRhythm(bool inspector, bool decorOn, bool countSent, float sent)
+        {
+            if (!float.IsNaN(sent)) return sent >= 0.5f;
+            return inspector && decorOn && !countSent;
+        }
+
         /// <summary>How many people a class change adds: class_change_people when sent, else the inspector's
         /// number while decoration is on, else none.</summary>
         public static int DecideClassChangePeople(int inspector, bool decorOn, float sent)
@@ -327,8 +390,15 @@ namespace Pnw.CampusSim
             m_Idle.Clear();
             m_ActiveCount = people;
             m_ActiveSpeed = speed;
-            m_WaveHour = -1;
-            m_WaveSent = 0;
+            m_WaveStart = -1.0;
+            m_WaveSent = m_WaveArrived = m_WaveOut = m_WaveBetween = m_WaveArrive = 0;
+            m_Excess = 0;
+            bool countSent = Academy.IsInitialized && !float.IsNaN(Academy.Instance.EnvironmentParameters.GetWithDefault(PeopleCountParameter, float.NaN));
+            float sentRhythm = Academy.IsInitialized ? Academy.Instance.EnvironmentParameters.GetWithDefault(RhythmParameter, float.NaN) : float.NaN;
+            double dayNow;
+            float scaleNow;
+            m_Rhythm = m_Graph != null && CampusClock.TryGetSecondsOfDay(out dayNow, out scaleNow)
+                && DecideRhythm(followTheDay, CampusLife.DecorOn, countSent, sentRhythm);
             float sentWave = Academy.IsInitialized ? Academy.Instance.EnvironmentParameters.GetWithDefault(ClassChangePeopleParameter, float.NaN) : float.NaN;
             m_ClassChangePeople = m_Graph != null ? DecideClassChangePeople(classChangePeople, CampusLife.DecorOn, sentWave) : 0;
             float sentCrowd = Academy.IsInitialized ? Academy.Instance.EnvironmentParameters.GetWithDefault(CampusActivities.CrowdParameter, float.NaN) : float.NaN;
@@ -341,6 +411,9 @@ namespace Pnw.CampusSim
 
             if (m_Graph != null)
             {
+                double day;
+                float scale;
+                if (m_Rhythm && CampusClock.TryGetSecondsOfDay(out day, out scale)) people = CampusRhythm.AmbientCount(people, day, CampusClock.WeekendNow);
                 RespawnOnGraph(people, speed);
                 if (m_Crowd > 0f)
                 {
@@ -442,7 +515,9 @@ namespace Pnw.CampusSim
             Debug.Log("[Pedestrians] " + m_People.Count + " people on the walkway graph (" + m_Graph.EdgeCount + " lines, " + nodes.Count
                 + " joined nodes, " + m_Graph.MainPortals.Count + " doors), "
                 + (float.IsNaN(speed) ? "speeds " + speedMin + " to " + speedMax + " m/s" : "all at " + speed + " m/s")
-                + "; a class change brings " + m_ClassChangePeople + " more" + (CampusClock.Active == null ? " (no clock in the scene: never)" : "")
+                + "; the busiest class change brings " + m_ClassChangePeople + (CampusClock.Active == null ? " (no clock in the scene: never)" : "")
+                + (m_Rhythm ? "; walkers about follow the day (" + (CampusClock.WeekendNow ? "a weekend" : "a weekday") + ")" : "")
+                + "; " + m_PortalDoor.Length + " doors people go through, " + m_FarNodes.Count + " far ends to arrive and leave by"
                 + "; crowd " + m_Crowd.ToString("0.##") + " (" + FollowerCount + " walking beside someone)"
                 + (m_Frozen ? "; frozen (dynamic_objects_enabled = 0)" : "") + ". Simulation only.");
         }
@@ -465,23 +540,69 @@ namespace Pnw.CampusSim
             if (m_Graph == null || person == null) return false;
             int from = person.GoalNode;
             if (from < 0) return false;
-            System.Random random = person.Random ?? m_Random;
+
+            // More walking about than the hour wants: this one goes into a building near by instead.
+            if (m_Excess > 0 && person.Leader == null && !person.LeavesOnArrival && SendIn(person, from))
+            {
+                m_Excess--;
+                return true;
+            }
+
+            int to;
+            if (!PickTrip(from, person.Random ?? m_Random, out to)) return false;
+            FillRoute(person, from, false, Vector3.zero, false, Vector3.zero);
+            person.BeginRoute(to, false);
+            return true;
+        }
+
+        /// <summary>A node or a door's node minGraphTripMetres to maxGraphTripMetres away by the walks (else the best
+        /// try), with the path to it in m_Steps.</summary>
+        bool PickTrip(int from, System.Random random, out int to)
+        {
             IList<int> nodes = m_Graph.MainNodes;
             IList<int> portals = m_Graph.MainPortals;
+            to = -1;
             for (int attempt = 0; attempt < 8; attempt++)
             {
-                int to = portals.Count > 0 && random.NextDouble() < 0.5
+                int candidate = portals.Count > 0 && random.NextDouble() < 0.5
                     ? m_Graph.File.portals[portals[random.Next(portals.Count)]].node
                     : nodes[random.Next(nodes.Count)];
                 float metres;
-                if (to == from || !m_Graph.FindPath(from, to, m_Steps, out metres)) continue;
+                if (candidate == from || !m_Graph.FindPath(from, candidate, m_Steps, out metres)) continue;
                 if ((metres < minGraphTripMetres || metres > maxGraphTripMetres) && attempt < 7) continue;
-                FillRoute(person, from, false, Vector3.zero, false, Vector3.zero);
-                person.BeginRoute(to, false);
+                to = candidate;
                 return true;
             }
 
             return false;
+        }
+
+        /// <summary>Sends a walker standing at node `from` in at one of the three doors nearest to it.</summary>
+        bool SendIn(PedestrianFigure person, int from)
+        {
+            IList<int> portals = m_Graph.MainPortals;
+            CampusLifeFile file = m_Graph.File;
+            Vector3 at = m_Graph.Node(from);
+            int a = -1, b = -1, c = -1;
+            float da = float.MaxValue, db = float.MaxValue, dc = float.MaxValue;
+            for (int i = 0; i < portals.Count; i++)
+            {
+                Vector3 d = m_PortalDoor[portals[i]] - at;
+                d.y = 0f;
+                float m = d.sqrMagnitude;
+                if (m < da) { c = b; dc = db; b = a; db = da; a = portals[i]; da = m; }
+                else if (m < db) { c = b; dc = db; b = portals[i]; db = m; }
+                else if (m < dc) { c = portals[i]; dc = m; }
+            }
+
+            System.Random random = person.Random ?? m_Random;
+            int pick = random.Next(3);
+            int portal = pick == 2 && c >= 0 ? c : pick >= 1 && b >= 0 ? b : a;
+            float metres;
+            if (portal < 0 || !m_Graph.FindPath(from, file.portals[portal].node, m_Steps, out metres)) return false;
+            FillDoorRoute(person, -1, from, portal);
+            person.BeginRoute(file.portals[portal].node, true);
+            return true;
         }
 
         /// <summary>Writes m_Steps (from node `from`) into the person's route, with the crossings on the way.</summary>
@@ -512,6 +633,111 @@ namespace Pnw.CampusSim
             }
 
             if (hasEndDoor) person.AddRoutePoint(endDoor);
+        }
+
+        /// <summary>The route of m_Steps (from node `fromNode`), starting inside portal fromPortal's building and out
+        /// through its door (-1: at the node), and ending through portal toPortal's door and inside (-1: at the end
+        /// of the steps). The doors are held open and walked through their middle.</summary>
+        void FillDoorRoute(PedestrianFigure person, int fromPortal, int fromNode, int toPortal)
+        {
+            bool start = fromPortal >= 0, end = toPortal >= 0;
+            FillRoute(person, fromNode, start, start ? m_PortalDoor[fromPortal] : Vector3.zero, end, end ? m_PortalDoor[toPortal] : Vector3.zero,
+                start, start ? m_PortalInside[fromPortal] : Vector3.zero);
+            if (start)
+            {
+                person.AddRouteDoor(m_PortalController[fromPortal], m_PortalDepth[fromPortal]);
+                person.SetDoorZones(m_PortalDepth[fromPortal] + DoorZoneOutside, 0f);
+            }
+
+            if (end) EndInside(person, toPortal);
+        }
+
+        /// <summary>The route so far ends at a portal's door: on through it to the point inside.</summary>
+        void EndInside(PedestrianFigure person, int portal)
+        {
+            person.AddRoutePoint(m_PortalInside[portal]);
+            float depth = m_PortalDepth[portal];
+            person.AddRouteDoor(m_PortalController[portal], person.RouteLength - depth);
+            person.SetDoorZones(person.StartFlat, depth + DoorZoneOutside);
+        }
+
+        /// <summary>Metres outside a door that are still walked down its middle.</summary>
+        public const float DoorZoneOutside = 1.2f;
+
+        /// <summary>The door, the point inside and the door's controller of every portal; the far ends of the graph.</summary>
+        void BuildPortals()
+        {
+            CampusLifeFile file = m_Graph.File;
+            int n = file.PortalCount;
+            m_PortalDoor = new Vector3[n];
+            m_PortalInside = new Vector3[n];
+            m_PortalDepth = new float[n];
+            m_PortalController = new DoorController[n];
+            Dictionary<string, DoorController> byId = new Dictionary<string, DoorController>(StringComparer.Ordinal);
+            DoorController[] controllers = Object.FindObjectsByType<DoorController>(FindObjectsSortMode.None);
+            for (int i = 0; i < controllers.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(controllers[i].DoorId) && !byId.ContainsKey(controllers[i].DoorId)) byId[controllers[i].DoorId] = controllers[i];
+            }
+
+            for (int i = 0; i < n; i++)
+            {
+                CampusLifePortal p = file.portals[i];
+                Vector3 door = CampusFrame.ToUnity(p.e, p.n, 0.3f);
+                Vector3 outward = new Vector3(p.normal_e, 0f, p.normal_n);
+                if (outward.sqrMagnitude < 0.25f)
+                {
+                    outward = m_Graph.Node(p.node) - door;   // the portal's node stands just outside the door
+                    outward.y = 0f;
+                }
+
+                outward = outward.sqrMagnitude > 1e-6f ? outward.normalized : Vector3.forward;
+                float depth = InsideDepth(door, -outward, insideMetres);
+                m_PortalDoor[i] = door;
+                m_PortalDepth[i] = depth;
+                m_PortalInside[i] = door - outward * depth;
+                DoorController controller;
+                if (p.door != null && byId.TryGetValue(p.door, out controller)) m_PortalController[i] = controller;
+            }
+
+            // Far ends: dead ends of the joined graph well away from every door (car parks, streets at the edge).
+            m_FarNodes.Clear();
+            IList<int> nodes = m_Graph.MainNodes;
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                int node = nodes[i];
+                if (m_Graph.Degree(node) != 1) continue;
+                Vector3 at = m_Graph.Node(node);
+                bool far = true;
+                for (int k = 0; k < n && far; k++)
+                {
+                    Vector3 d = m_PortalDoor[k] - at;
+                    d.y = 0f;
+                    far = file.portals[k].node != node && d.sqrMagnitude >= FarNodeMetres * FarNodeMetres;
+                }
+
+                if (far) m_FarNodes.Add(node);
+            }
+        }
+
+        /// <summary>How far in from a door a person can walk: `most` metres, less when something solid (a wall, a
+        /// stair, the interiors' furniture) stands nearer, never under one metre.</summary>
+        public static float InsideDepth(Vector3 door, Vector3 inward, float most)
+        {
+            const float start = 0.35f, keep = 0.5f;
+            Vector3 origin = new Vector3(door.x, 0f, door.z) + inward * start;
+            origin.y = GroundHeight(origin, door.y, s_Hits) + 1.0f;
+            int hits = Physics.RaycastNonAlloc(origin, inward, s_Hits, most + keep, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float nearest = most + keep;
+            for (int i = 0; i < hits; i++)
+            {
+                CampusSurface surface;
+                if (CampusSurface.TryGet(s_Hits[i].collider, out surface) && surface.Kind == CampusSurfaceKind.Door) continue;
+                if (s_Hits[i].collider.GetComponentInParent<PedestrianFigure>() != null) continue;
+                if (s_Hits[i].distance < nearest) nearest = s_Hits[i].distance;
+            }
+
+            return Mathf.Clamp(start + nearest - keep, 1f, most);
         }
 
         /// <summary>False while a car is too close to this crossing to stop for someone stepping out.</summary>
@@ -683,18 +909,15 @@ namespace Pnw.CampusSim
                 if (place.node >= 0 && place.portal >= 0) m_Places.Add(place);
             }
 
-            // A group stands about 3 m out from a door, towards its walk: 2 or 3 in a ring 0.6 m round, facing in.
+            // A group stands about 2 to 3 m out from a door, beside its way out: 2 or 3 in a ring 0.6 m round, facing
+            // in, never nearer than GroupClearOfRoute to a walkway line the cart's routes use (else no group there).
             IList<int> portals = m_Graph.MainPortals;
             for (int i = 0; i < portals.Count; i++)
             {
                 CampusLifePortal portal = file.portals[portals[i]];
                 Vector3 door = CampusFrame.ToUnity(portal.e, portal.n);
-                Vector3 towards = m_Graph.Node(portal.node) - door;
-                towards.y = 0f;
-                float link = towards.magnitude;
-                if (link < 0.5f) continue;
-                towards /= link;
-                Vector3 centre = door + towards * Mathf.Clamp(link - 0.3f, 1.6f, 3.2f);
+                Vector3 centre;
+                if (!GroupSpot(door, m_Graph.Node(portal.node), out centre)) continue;
                 Place place = new Place();
                 place.door = true;
                 place.portal = portals[i];
@@ -716,6 +939,36 @@ namespace Pnw.CampusSim
 
                 m_Places.Add(place);
             }
+        }
+
+        /// <summary>A group's ring stays this far from the walkway lines (its middle, metres): a ring 0.9 m round plus
+        /// half the cart and a margin.</summary>
+        public const float GroupClearOfRoute = 1.9f;
+
+        /// <summary>Where a group stands outside a door whose node is `node`: beside the way out, clear of the walks.</summary>
+        bool GroupSpot(Vector3 door, Vector3 node, out Vector3 centre)
+        {
+            centre = door;
+            Vector3 towards = node - door;
+            towards.y = 0f;
+            float link = towards.magnitude;
+            if (link < 0.5f) return false;
+            towards /= link;
+            Vector3 side = new Vector3(towards.z, 0f, -towards.x);
+            float[] outs = { 2.4f, 2.0f, 3.0f };
+            float[] sides = { 1.5f, -1.5f, 0f, 2.2f, -2.2f };
+            for (int o = 0; o < outs.Length; o++)
+            {
+                for (int k = 0; k < sides.Length; k++)
+                {
+                    Vector3 c = door + towards * Mathf.Min(outs[o], Mathf.Max(1.6f, link + 0.5f)) + side * sides[k];
+                    if (m_Graph.DistanceToWalkLines(c) < GroupClearOfRoute) continue;
+                    centre = c;
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Brings the places to what the schedule says for this slot: immediately (people put down sitting
@@ -766,7 +1019,6 @@ namespace Pnw.CampusSim
         {
             Place place = m_Places[p];
             CampusLifePortal portal = m_Graph.File.portals[place.portal];
-            Vector3 door = CampusFrame.ToUnity(portal.e, portal.n);
             if (immediately)
             {
                 PedestrianFigure sitter = TakePerson(place.at[k]);
@@ -778,12 +1030,16 @@ namespace Pnw.CampusSim
             }
 
             if (m_People.Count >= MaxPeopleOut) return null;
-            PedestrianFigure person = TakePerson(door);
+            PedestrianFigure person = TakePerson(m_PortalInside[place.portal]);
             if (place.door)
             {
+                // Out of the door and straight to the spot beside it.
                 person.ClearRoute();
-                person.AddRoutePoint(door);
+                person.AddRoutePoint(m_PortalInside[place.portal]);
+                person.AddRoutePoint(m_PortalDoor[place.portal]);
                 person.AddRoutePoint(place.approach[k]);
+                person.AddRouteDoor(m_PortalController[place.portal], m_PortalDepth[place.portal]);
+                person.SetDoorZones(m_PortalDepth[place.portal] + DoorZoneOutside, 0f);
             }
             else
             {
@@ -794,7 +1050,8 @@ namespace Pnw.CampusSim
                     return null;
                 }
 
-                FillRoute(person, portal.node, true, door, true, place.approach[k]);
+                FillDoorRoute(person, place.portal, portal.node, -1);
+                person.AddRoutePoint(place.approach[k]);
             }
 
             person.StayAtEnd(place.at[k], place.yaw[k], place.seatY[k]);
@@ -814,12 +1071,14 @@ namespace Pnw.CampusSim
             CampusLifeFile file = m_Graph.File;
             string from = file.portals[place.portal].building_id;
             PedestrianFigure leader = group[0];
+            int targetPortal = -1;
             Vector3 start = leader.transform.position;
             int spot = leader.StaySpot;
             bool seated = !place.door && spot >= 0 && spot < place.approach.Length;
             for (int attempt = 0; attempt < 8; attempt++)
             {
-                CampusLifePortal target = file.portals[portals[m_Random.Next(portals.Count)]];
+                targetPortal = portals[m_Random.Next(portals.Count)];
+                CampusLifePortal target = file.portals[targetPortal];
                 float metres;
                 if ((target.building_id == from && attempt < 7) || !m_Graph.FindPath(place.node, target.node, m_Steps, out metres)) continue;
                 for (int i = 0; i < group.Length; i++)
@@ -829,7 +1088,8 @@ namespace Pnw.CampusSim
                 }
 
                 // From a seat: up, a step forward, then off (not back over the bench or under the table).
-                FillRoute(leader, place.node, true, seated ? place.approach[spot] : start, true, CampusFrame.ToUnity(target.e, target.n), seated, start);
+                FillRoute(leader, place.node, true, seated ? place.approach[spot] : start, true, m_PortalDoor[targetPortal], seated, start);
+                EndInside(leader, targetPortal);
                 leader.BeginRoute(target.node, true);
                 for (int i = 1; i < group.Length; i++) group[i].Follow(leader, i == 1 ? 0.62f : -0.62f, 0.1f * i);
                 return;
@@ -848,29 +1108,88 @@ namespace Pnw.CampusSim
             CampusLifeFile file = m_Graph.File;
             for (int attempt = 0; attempt < 8; attempt++)
             {
-                CampusLifePortal a = file.portals[portals[m_Random.Next(portals.Count)]];
-                CampusLifePortal b = file.portals[portals[m_Random.Next(portals.Count)]];
+                int ai = PickDoor(portals), bi = portals[m_Random.Next(portals.Count)];
+                CampusLifePortal a = file.portals[ai];
+                CampusLifePortal b = file.portals[bi];
                 float metres;
                 if (a.building_id == b.building_id || !m_Graph.FindPath(a.node, b.node, m_Steps, out metres)) continue;
 
-                Vector3 doorA = CampusFrame.ToUnity(a.e, a.n), doorB = CampusFrame.ToUnity(b.e, b.n);
-                doorA.y = 0.3f;
-                PedestrianFigure person = TakePerson(doorA);
-                FillRoute(person, a.node, true, doorA, true, doorB);
+                PedestrianFigure person = TakePerson(m_PortalInside[ai]);
+                FillDoorRoute(person, ai, a.node, bi);
                 person.BeginRoute(b.node, true);
-                MaybeGroup(person, doorA);
+                MaybeGroup(person, m_PortalInside[ai]);
                 return true;
             }
 
             return false;
         }
 
-        /// <summary>How many of a class change's people should be out, `into` seconds after it began.</summary>
-        public static int ClassChangeDue(int people, double secondsSinceBegin, float spreadSeconds)
+        /// <summary>One out of a door and off the campus by a far end of the graph (a class ended, none starts).</summary>
+        public bool SendOneAway()
         {
-            if (people <= 0 || secondsSinceBegin < 0.0) return 0;
-            if (spreadSeconds <= 0f || secondsSinceBegin >= spreadSeconds) return people;
-            return Mathf.Min(people, 1 + (int)(people * secondsSinceBegin / spreadSeconds));
+            if (m_Graph == null || m_FarNodes.Count == 0 || m_Graph.MainPortals.Count == 0) return false;
+            IList<int> portals = m_Graph.MainPortals;
+            for (int attempt = 0; attempt < 4; attempt++)
+            {
+                int ai = PickDoor(portals);
+                int far = m_FarNodes[m_Random.Next(m_FarNodes.Count)];
+                float metres;
+                if (!m_Graph.FindPath(m_Graph.File.portals[ai].node, far, m_Steps, out metres)) continue;
+                PedestrianFigure person = TakePerson(m_PortalInside[ai]);
+                FillDoorRoute(person, ai, m_Graph.File.portals[ai].node, -1);
+                person.BeginRoute(far, true);
+                MaybeGroup(person, m_PortalInside[ai]);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>One onto the campus by a far end of the graph and in at a door (a class starts).</summary>
+        public bool SendOneIn()
+        {
+            if (m_Graph == null || m_FarNodes.Count == 0 || m_Graph.MainPortals.Count == 0) return false;
+            IList<int> portals = m_Graph.MainPortals;
+            for (int attempt = 0; attempt < 4; attempt++)
+            {
+                int bi = PickDoor(portals);
+                int far = m_FarNodes[m_Random.Next(m_FarNodes.Count)];
+                float metres;
+                if (!m_Graph.FindPath(far, m_Graph.File.portals[bi].node, m_Steps, out metres)) continue;
+                Vector3 at = m_Graph.Node(far);
+                at.y = 0.3f;
+                PedestrianFigure person = TakePerson(at);
+                FillDoorRoute(person, -1, far, bi);
+                person.BeginRoute(m_Graph.File.portals[bi].node, true);
+                MaybeGroup(person, at);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>One more walker about, out of a door and off on a walk.</summary>
+        public bool SpawnWanderer()
+        {
+            if (m_Graph == null || m_Graph.MainPortals.Count == 0) return false;
+            IList<int> portals = m_Graph.MainPortals;
+            int ai = portals[m_Random.Next(portals.Count)];
+            int from = m_Graph.File.portals[ai].node, to;
+            if (!PickTrip(from, m_Random, out to)) return false;
+            PedestrianFigure person = TakePerson(m_PortalInside[ai]);
+            FillDoorRoute(person, ai, from, -1);
+            person.BeginRoute(to, false);
+            MaybeGroup(person, m_PortalInside[ai]);
+            return true;
+        }
+
+        /// <summary>Whether the k-th of `out` people out of doors at a change leaves the campus (`leave` of them do,
+        /// spread evenly through the change).</summary>
+        public static bool IsLeaver(int k, int outCount, int leave)
+        {
+            if (leave <= 0 || outCount <= 0) return false;
+            if (leave >= outCount) return true;
+            return (k + 1) * leave / outCount > k * leave / outCount;
         }
 
         void Update()
@@ -886,27 +1205,87 @@ namespace Pnw.CampusSim
                 }
             }
 
-            if (m_ClassChangePeople <= 0) return;
             double secondsOfDay;
             float scale;
             if (!CampusClock.TryGetSecondsOfDay(out secondsOfDay, out scale)) return;
-            int hour = (int)(secondsOfDay / 3600.0);
-            double since = secondsOfDay - 3600.0 * hour - 60.0 * classChangeMinute;
-            if (since < 0.0 || since > classChangeSpreadSeconds + 30.0) return;
-            if (hour != m_WaveHour)
+            bool weekend = CampusClock.WeekendNow;
+            float now = Time.time;
+            if (m_Rhythm && now >= m_NextRhythmCheck)
             {
-                m_WaveHour = hour;
-                m_WaveSent = 0;
+                // Walkers about follow the hour: one more out of a door now and then, or one more goes in at the end
+                // of their walk (PlanTrip).
+                m_NextRhythmCheck = now + 1f;
+                int target = CampusRhythm.AmbientCount(m_ActiveCount, secondsOfDay, weekend);
+                int about = WandererCount;
+                m_Excess = Mathf.Max(0, about - target);
+                if (about < target && now >= m_NextAmbientOut && m_People.Count < MaxPeopleOut && SpawnWanderer()) m_NextAmbientOut = now + 1.5f;
             }
 
-            int due = ClassChangeDue(m_ClassChangePeople, since, classChangeSpreadSeconds);
-            if (m_WaveSent < due)
+            if (m_ClassChangePeople <= 0) return;
+            double start, sinceEnd;
+            if (!CampusRhythm.InChange(secondsOfDay, out start, out sinceEnd))
             {
-                // One a frame: making a figure is the dearest thing here.
-                SendOneBetweenBuildings();
+                m_WaveOut = m_WaveBetween = m_WaveArrive = m_WaveSent = m_WaveArrived = 0;
+                return;
+            }
+
+            if (start != m_WaveStart)
+            {
+                m_WaveStart = start;
+                m_WaveSent = m_WaveArrived = 0;
+                int outN = Mathf.RoundToInt(m_ClassChangePeople * CampusRhythm.Out(start, weekend));
+                int inN = Mathf.RoundToInt(m_ClassChangePeople * CampusRhythm.In(start, weekend));
+                bool far = m_FarNodes.Count > 0;
+                m_WaveOut = far ? outN : Mathf.Max(outN, inN);
+                m_WaveBetween = far ? Mathf.Min(outN, inN) : m_WaveOut;
+                m_WaveArrive = far ? inN - m_WaveBetween : 0;
+                PickWaveDoors(Mathf.Max(outN, inN));
+            }
+
+            if (m_People.Count >= MaxPeopleOut) return;
+            // One a frame: making a figure and planning its walk is the dearest thing here.
+            m_FromWaveDoors = true;
+            if (m_WaveSent < CampusRhythm.Due(m_WaveOut, sinceEnd))
+            {
+                bool leaves = IsLeaver(m_WaveSent, m_WaveOut, m_WaveOut - m_WaveBetween);
+                if (!leaves || !SendOneAway()) SendOneBetweenBuildings();
                 m_WaveSent++;
             }
+            else if (m_WaveArrived < CampusRhythm.Due(m_WaveArrive, sinceEnd))
+            {
+                if (!SendOneIn()) SendOneBetweenBuildings();
+                m_WaveArrived++;
+            }
+
+            m_FromWaveDoors = false;
         }
+
+        /// <summary>People out of doors at a change per door their classes let out of (chosen): classes end in a few
+        /// buildings at a time, so a change is a few doors each letting out a handful, not one person at every door.</summary>
+        public const int PeoplePerWaveDoor = 4;
+
+        void PickWaveDoors(int people)
+        {
+            m_WaveDoors.Clear();
+            IList<int> portals = m_Graph.MainPortals;
+            int want = Mathf.Clamp(Mathf.CeilToInt(people / (float)PeoplePerWaveDoor), 1, portals.Count);
+            for (int attempt = 0; attempt < 4 * want && m_WaveDoors.Count < want; attempt++)
+            {
+                int p = portals[m_Random.Next(portals.Count)];
+                if (!m_WaveDoors.Contains(p)) m_WaveDoors.Add(p);
+            }
+        }
+
+        /// <summary>A door to come out of or go in at: one of this change's doors while sending its people, else any.</summary>
+        int PickDoor(IList<int> portals)
+        {
+            if (m_FromWaveDoors && m_WaveDoors.Count > 0) return m_WaveDoors[m_Random.Next(m_WaveDoors.Count)];
+            return portals[m_Random.Next(portals.Count)];
+        }
+
+        /// <summary>The doors of the class change now (empty between changes).</summary>
+        public int WaveDoorCount { get { return m_WaveOut > 0 || m_WaveArrive > 0 ? m_WaveDoors.Count : 0; } }
+        public int WaveDoor(int i) { return m_WaveDoors[i]; }
 
         /// <summary>
         /// The height of the ground a person can stand on under a point: the highest walk, lawn, road, kerb or

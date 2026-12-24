@@ -5,11 +5,13 @@ north-west entrance in its pale stone frame and the rooftop plant, the north win
 bands, the brick east wing, and the south wing as one storey over the open floor on two rows of round tiled
 columns (kept from the truth layer: outline, courtyard, open floor, columns, 3.0 m clear). Windows in threes in
 pale stone frames. The annex: one tall storey with a row of glass-block windows at the ground. North of the
-outline: the low block, the link going north, the north-east entrance block. Heights: 2018 lidar. Where windows
+outline (its low_parts): low blocks, link, entrance block, loading dock. Heights: 2018 lidar. Where windows
 and doors are along the outer wall: "floor plan, exterior only". The rest: public photos, the Street View notes
 in worlds_src/street_view/gyte.yaml and the 2023 aerial, looked at, never copied. Simulation only.
 """
 import math
+
+import numpy as np
 
 BRICK, STONE = "brick_red_brown", "stone_pale"
 LINK_BRICK = "brick_buff@0.86,0.80,0.74"         # the link going north is of a lighter brick
@@ -19,6 +21,8 @@ BLOCK_RGB = (0.50, 0.56, 0.54)                   # glass block
 # heights above the ground at the building
 TOP = 8.65                                       # parapet, all round (lidar 8.6 to 8.8)
 R_MAIN, R_EAST, R_SOUTH, A_ROOF, A_TOP = 8.3, 8.0, 7.75, 5.0, 5.3
+XT = -21.15                                      # the tall block's east wall, 0.85 m past the outline (lidar: the edge
+                                                 # of its roof 21.0 to 21.3 m west, all the way from y 78 to 122)
 CLEAR, CEIL = 3.05, 3.2                          # under the edge band (the truth layer keeps 3.0 clear), soffit
 GR, F1, F2 = (0.25, 1.15), (2.1, 4.2), (5.0, 7.3)   # window rows: at the ground, first and second floor (seen, +/- 0.3)
 # "floor plan, exterior only": spans along the walls, campus metres (the sheets laid on the truth outline)
@@ -30,10 +34,11 @@ N_F1 = ((-116.6, -112.2), (-109.9, -105.5), (-103.2, -98.8), (-96.5, -92.1))
 N_GR = N_F1[:3]
 N_ENT = (-121.4, -118.3)                         # the two-storey glazed north-west entrance
 S_GR = ((-126.9, -122.6), (-119.0, -114.7), (-111.4, -105.4), (-102.5, -98.2), (-95.4, -91.1), (-88.3, -85.5))
-S_BAND, N_BAND = (-81.0, -23.2), (-70.3, -26.9)  # the long window bands: south wing; north wing, both floors
+S_BAND, N_BAND = (-81.0, -23.2), (-69.95, -26.9)  # the long window bands: south wing; north wing, both floors
 C_BAND = (-75.2, -32.8)                          # courtyard, north side, both floors
 C_GR = ((-68.5, -61.5), (-57.6, -50.6), (-46.6, -39.6))
 C_WEST = ((91.9, 93.1), (95.3, 96.4), (98.6, 99.8))
+C_DOOR = (101.97, 102.87)                        # a door from the west block into the court ("floor plan, exterior only")
 C_EAST = ((90.3, 91.7), (93.2, 97.7))
 E_F2 = ((88.25, 91.1), (92.85, 95.7), (97.2, 100.45), (101.8, 103.5), (107.6, 109.2), (110.55, 112.15))
 A_GR = ((86.4, 90.8), (94.9, 97.6), (100.1, 104.5), (107.0, 109.7), (112.2, 115.0), (117.4, 120.3), (122.7, 125.5))
@@ -46,14 +51,25 @@ COLS_N = dict(n=8, a=(-34.2, 87.25), b=(-73.4, 87.25))
 PLANT = (((-120.0, -78.8, 97.7, 107.0), 11.6), ((-98.5, -78.8, 105.0, 116.0), 12.7))
 DUCTS = ((-125.4, -84.0, 118.8, 120.4), (-125.4, -123.6, 96.0, 118.8), (-125.4, -81.0, 95.0, 96.6))
 UNITS = ((-98.6, 90.6), (-93.6, 90.6), (-88.8, 90.6), (-84.4, 90.6))
-LOW = ((-91.5, -73.5, 125.0, 137.2), 2.6)
-NOOK = ((-76.0, -73.5, 122.5, 125.0), 2.6)
-LINK = ((-73.5, -70.8, 122.5, 139.5), 5.9)
-LINK_W = ((124.7, 127.8), (129.9, 133.0), (135.1, 138.1))
-NE = ([(-26.0, 122.5), (-22.0, 122.5), (-22.0, 127.0), (-15.2, 127.0), (-15.2, 131.2), (-12.4, 131.2), (-12.4, 134.0),
-       (-19.5, 134.0), (-19.5, 131.2), (-21.1, 131.2), (-21.1, 129.0), (-26.0, 129.0)], 5.4)
-NE_DOORS = ((-25.3, -23.9), (-23.2, -21.7))
-NE_LOW = ((-12.4, -6.0, 127.0, 137.5), 2.9)
+# the parts outside the outline (`low_parts` of the truth manifest, worlds_src/pnw_hammond_building_details.yaml): their
+# roofs (2018 lidar), and whose building they are
+LOW, LOWER, LINK, ENTRANCE = 0, 1, 2, 3                 # the building's own list
+DOCK, NORTH = 0, 1                                       # the annex's
+H_LOW, H_LOWER, H_LINK, H_ENTRANCE, H_DOCK, H_NORTH = 2.6, 1.35, 5.9, 5.55, 5.6, 2.95
+UP = 1.55                                                # sills at the raised first floor: 1.7 m over the car surface
+LINK_E = ((125.94, 127.09), (129.38, 130.52), (131.13, 132.27), (134.55, 135.7), (136.31, 137.45))
+LINK_W = ((124.24, 125.38),) + LINK_E
+LINK_Z = (2.95, 4.6)                                     # clear of the low roof on its west side
+LINK_SIDE = (124.42, 125.33)                             # the door at the head of the outside stair
+LINK_END = (-72.41, -70.89)                              # the double door at its north end
+LINK_STEPS = (141.9, 144.35)                             # nine risers down to the north from a landing
+NE_DOORS = ((-25.09, -23.56), (-22.95, -21.43))
+DOCK_DOOR, DOCK_SIDE = (-18.2, -15.86), (-20.39, -19.47)
+NORTH_DOOR, NORTH_SIDE = (-10.17, -7.73), (-11.7, -10.79)
+E_DOORS = ((-27.8, -25.95), (-25.9, -24.96))             # three leaves in the east wing's end wall
+LOBBY_S, LOBBY_SG = ((-81.22, -79.69), (-79.6, -78.07)), ((-82.03, -81.35), (-77.95, -77.29))     # the glass lobby's
+LOBBY_E, LOBBY_EG = ((84.05, 85.58),), ((83.32, 83.93), (85.71, 86.32))                         # south and east sides
+ROOF_STEP = 88.5                                         # the south wing's roof meets the east wing's (lidar)
 
 
 def rect(x0, x1, y0, y1):
@@ -116,7 +132,7 @@ class Wall:
 
     def door(self, a, b, z0, z1, leaves=2, glass=True, stone=False):
         s0, s1 = self.span(a, b)
-        kw = dict(cols=leaves, fw=0.08, leaf=True) if glass else dict(fill="door", door="door_grey", cols=leaves)
+        kw = dict(cols=leaves, fw=0.08, leaf=True) if glass else dict(fill="door", door="door_grey", cols=leaves, leaf=True)
         self.ops.append(dict(s0=s0, s1=s1, z0=z0, z1=z1, recess=0.14, frame="frame_dark", **kw))
         if stone:
             for u0, u1, v0, v1 in ((s0 - 0.2, s0, z0, z1 + 0.2), (s1, s1 + 0.2, z0, z1 + 0.2), (s0, s1, z1, z1 + 0.2)):
@@ -145,7 +161,7 @@ class Wall:
                 self.box(fr, q["s0"], q["s1"], v, v + fw, -r, -r + fd)
         if hit is not None:
             lo, hi = hz or (self.z0, self.z1)
-            self.kit.facade(hit, "steel_grey", self.p0, self.p1, lo, hi)
+            self.kit.facade(hit, "steel_grey", self.p0, self.p1, lo, hi, [q for q in self.ops if q.get("fill") == "hole"])
 
 
 def coping(kit, m, ring, z, closed=True):
@@ -164,14 +180,27 @@ def inner_parapet(kit, m, ring, z0, z1, mat):
         kit.facade(m, mat, (b[0] + n[0], b[1] + n[1]), (a[0] + n[0], a[1] + n[1]), z0, z1)
 
 
-def block(kit, m, hit, r, lo, top, mat, cap=True):
-    """A plain flat-roofed part: brick to its top, a pale coping."""
-    ring = rect(*r) if len(r) == 4 and not isinstance(r[0], tuple) else list(r)
-    kit.prism(m, mat, ring, lo, top, top="roof_membrane")
-    if cap:
-        coping(kit, m, ring, top)
-    if hit is not None:
-        kit.prism(hit, "steel_grey", ring, lo, top)
+def joined(p0, p1, others):
+    """[(s0, s1, top)]: where the wall p0 -> p1 stands on an edge of one of the others [(ring, top)], in metres along it."""
+    L = math.dist(p0, p1)
+    d = ((p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L)
+    out = []
+    for ring, top in others:
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            (sa, oa), (sb, ob) = ((x * d[0] + y * d[1], x * d[1] - y * d[0])
+                                  for x, y in ((q[0] - p0[0], q[1] - p0[1]) for q in (a, b)))
+            lo, hi = max(0.0, min(sa, sb)), min(L, max(sa, sb))
+            if abs(oa) < 0.02 and abs(ob) < 0.02 and hi - lo > 0.05:
+                out.append((lo, hi, top))
+    return out
+
+
+def open_join(w, others, lo, keep=0.0):
+    """Blocks joined side by side are one hollow volume: the wall w has no face where it stands against another block,
+    but for its first `keep` metres (a corner that stands)."""
+    for s0, s1, top in joined(w.p0, w.p1, others):
+        s0 = max(s0, keep)
+        w.ops.append(dict(s0=s0, s1=s1, z0=lo, z1=min(top, w.z1), fill="hole", frame=None, recess=0.0))
 
 
 def build(kit):
@@ -185,10 +214,15 @@ def build(kit):
     CX0, CX1 = min(p[0] for p in cy), max(p[0] for p in cy)
     CY0, CY1 = min(p[1] for p in cy), max(p[1] for p in cy)
     og = [(p["e"], p["n"]) for p in b["open_ground_floor"][0]["outline"]]
-    YE = og[2][1]                                           # the east wing's end wall on the open floor
+    YE, XE, YR = og[2][1], og[3][0], og[4][1]               # the east wing's end wall on the open floor, and its step back
+    # the outline above the annex and the open floor
+    top_fp = [(XT if abs(x - X1) < 0.01 else x, y) for x, y in fp]
     doors = {d["name"]: d for d in b["doors"]}
     afp = [(p["e"], p["n"]) for p in an["footprint"]]
     AX1, AY0, AY1 = afp[1][0], afp[0][1], afp[2][1]
+    own, his = ([[(p["e"], p["n"]) for p in q["outline"]] for q in x["low_parts"]] for x in (b, an))
+    tops = [H_LOW, H_LOWER, H_LINK, H_ENTRANCE], [H_DOCK, H_NORTH]
+    parts = [(rg, g + h) for rgs, hs in zip((own, his), tops) for rg, h in zip(rgs, hs)]
 
     def Z(h):
         return g + h
@@ -218,6 +252,7 @@ def build(kit):
     for s, z in ((N_GR, GR), (N_F1, F1), (N_F1, F2)):
         for a, c in s:
             w.group(a, c, (Z(z[0]), Z(z[1])))
+    open_join(w, parts, g)
     s0, s1 = w.span(*N_ENT)
     et = 7.45
     w.ops.append(dict(s0=s0, s1=s1, z0=Z(0.02), z1=Z(2.2), recess=0.2, frame="frame_dark", fw=0.09, cols=3, leaf=True))
@@ -233,7 +268,9 @@ def build(kit):
         w.group(a, c, (Z(GR[0]), Z(GR[1])), n=3 if c - a < 5 else 4)
     w.done(hit)
     Wall(kit, walls, (XS, Y0), (XS, YS), g, Z(TOP)).done(hit)
-    Wall(kit, walls, (XN, YN), (XN, YW), g, Z(TOP)).done(hit)
+    w = Wall(kit, walls, (XN, YN), (XN, YW), g, Z(TOP))
+    open_join(w, parts, g, 0.15)
+    w.done(hit)
 
     # -- north wing, east wing, the courtyard's walls ----------------------------------------------------------
     w = Wall(kit, walls, (X1, YN), (XN, YN), g, Z(TOP))
@@ -241,8 +278,9 @@ def build(kit):
     for z in (F1, F2):
         w.band(*N_BAND, (Z(z[0]), Z(z[1])), 40, piers)
     w.group(-41.3, -34.0, (Z(GR[0]), Z(GR[1])), n=4)
-    w.door(-70.5, -69.5, Z(1.7), Z(3.85), leaves=1, glass=False, stone=True)     # at the head of the outside stair
+    open_join(w, parts, g)
     w.done(hit)
+    Wall(kit, walls, (XT, YN), (X1, YN), Z(A_ROOF), Z(TOP)).done(hit)           # its corner over the annex
     w = Wall(kit, walls, (CX0, CY1), (CX1, CY1), g, Z(TOP))                     # courtyard, north side
     piers = [C_BAND[0] + (C_BAND[1] - C_BAND[0]) * k / 8 for k in range(1, 8)]
     for z in (F1, F2):
@@ -253,64 +291,95 @@ def build(kit):
     w = Wall(kit, walls, (CX0, CY0), (CX0, CY1), g, Z(TOP))                     # courtyard, west side
     for a, c in C_WEST:
         w.group(a, c, (Z(F1[0]), Z(F1[1])), n=1)
+    w.door(*C_DOOR, Z(0.01), Z(2.15), leaves=1)                                # into the court (floor plan)
+    c0, c1 = w.span(*C_DOOR)                     # Street View: a flat dark-edged overhang over it, a railing to it
+    w.box("concrete_light", c0 - 0.6, c1 + 0.6, Z(2.55), Z(2.75), 0.0, 1.2, faces="all")
+    w.box("steel_dark", c0 - 0.6, c1 + 0.6, Z(2.55), Z(2.8), 1.2, 1.26, faces="all")
+    r0, r1, out = 1.0, c0 - 0.3, 1.4
+    pt = lambda s_: (CX0 + out, CY0 + s_)
+    for z in (0.55, 1.05):
+        kit.beam(walls, "steel_dark", (*pt(r0), Z(z)), (*pt(r1), Z(z)), 0.045, 0.045)
+    k = max(2, round((r1 - r0) / 1.5))
+    for i in range(k + 1):
+        p = pt(r0 + (r1 - r0) * i / k)
+        kit.beam(walls, "steel_dark", (*p, Z(0.0)), (*p, Z(1.05)), 0.045, 0.045)
     w.done(hit)
     w = Wall(kit, walls, (CX1, CY1), (CX1, CY0), g, Z(TOP))                     # courtyard, east side
     for z in (F1, F2):
         w.group(*C_EAST[0], (Z(z[0]), Z(z[1])), n=1)
         w.group(*C_EAST[1], (Z(z[0]), Z(z[1])), n=3)
     w.done(hit)
-    w = Wall(kit, walls, (X1, AY0), (X1, YN), Z(A_TOP), Z(TOP))                 # east wall, over the annex roof
+    w = Wall(kit, walls, (XT, AY0), (XT, YN), Z(A_ROOF), Z(TOP))                # east wall, over the annex roof
     for a, c in E_F2:
         w.group(a, c, (Z(5.75), Z(F2[1])), n=2 if c - a > 2 else 1)
-    w.done(hit, (g, Z(TOP)))
+    w.done(hit)
+    # (no wall on the plane between the two solids: the building runs on into its annex, as the floors behind the glass do)
+    kit.cap(hit, "steel_grey", rect(X1, XT, AY0, YN), Z(A_ROOF), False)
 
     # -- south wing: one storey over the open floor -------------------------------------------------------------
     edge = [(Z(CLEAR), Z(3.75), "concrete_light")]
-    w = Wall(kit, walls, (XS, YS), (X1, YS), Z(CLEAR), Z(TOP), zones=edge)
+    w = Wall(kit, walls, (XS, YS), (XT, YS), Z(CLEAR), Z(TOP), zones=edge)
     w.band(*S_BAND, (Z(F2[0]), Z(7.0)), 40, [x for x, _ in cols_of(COLS_S)])
     w.done(hit)
-    Wall(kit, walls, (X1, YS), (X1, AY0), Z(CLEAR), Z(TOP), zones=edge).done(hit)
+    Wall(kit, walls, (XT, YS), (XT, AY0), Z(CLEAR), Z(TOP), zones=edge).done(hit)
     Wall(kit, walls, (CX1, CY0), (CX0, CY0), Z(CLEAR), Z(TOP), zones=edge).done(hit)
-    openf = [(XS, YS), (X1, YS), (X1, YE), (CX1, YE), (CX1, CY0), (XS, CY0)]
+    openf = og
     kit.cap(low, white, openf, Z(CEIL), False)
-    kit.cap(low, "paving", openf, floor_u, True)
+    kit.cap(low, white, rect(X1, XT, YS, AY0), Z(CEIL), False)
+    kit.cap(hit, "steel_grey", rect(X1, XT, YS, AY0), Z(CLEAR), False)
+    kit.cap(low, "paving", openf, floor_u + kit.PAVE_UP, True)
     kit.cap(hit, "steel_grey", openf, Z(CLEAR), False)
     for x, y in cols_of(COLS_S) + cols_of(COLS_N):
         kit.cyl(low, tile, (x, y, g), 0.3, CEIL, 16)
         kit.cyl(hit, "steel_grey", (x, y, g), 0.3, CLEAR, 8)
-    dw, dg, de = doors["west end"], doors["G-3"], doors["east end"]
-    w = Wall(kit, low, (XS, YS), (XS, CY0), g, Z(CEIL), mat=STONE)              # the west block's glass entrance wall
-    w.glazing(YS + 1.2, dw["n"] - 0.95, Z(0.1), Z(2.9), 4)
-    w.door(dw["n"] - 0.9, dw["n"] + 0.9, Z(0.02), Z(2.2))
-    w.glazing(dw["n"] - 0.9, dw["n"] + 0.9, Z(2.26), Z(2.9), 2)
-    w.glazing(dw["n"] + 0.95, CY0 - 1.2, Z(0.1), Z(2.9), 4)
+    (XL, _), (_, YL) = og[8], og[9]                                             # the glass lobby, door G-3
+    Wall(kit, low, (XS, YS), (XS, YL), g, Z(CEIL), mat=STONE).done(hit)
+    for p0, p1, leaves, panes in (((XS, YL), (XL, YL), LOBBY_S, LOBBY_SG), ((XL, YL), (XL, CY0), LOBBY_E, LOBBY_EG)):
+        w = Wall(kit, low, p0, p1, g, Z(CEIL), mat=STONE)
+        for a, c in leaves:
+            w.door(a, c, Z(0.02), Z(2.2))
+            w.glazing(a, c, Z(2.26), Z(2.9), 2)
+        for a, c in panes:
+            w.glazing(a, c, Z(0.1), Z(2.9), 1)
+        w.done(hit)
+    Wall(kit, low, (XL, CY0), (CX0, CY0), g, Z(CEIL), mat=STONE).done(hit)
+    w = Wall(kit, low, (XE, YE), (X1, YE), g, Z(CEIL), mat=STONE)               # the east wing's end: doors in stone panels
+    for (a, c), k in zip(E_DOORS, (2, 1)):
+        w.door(a, c, Z(0.02), Z(2.2), leaves=k)
+        w.glazing(a, c, Z(2.26), Z(2.9), k)
     w.done(hit)
-    w = Wall(kit, low, (XS, CY0), (CX0, CY0), g, Z(CEIL), mat=STONE)            # the glass lobby, door G-3
-    w.glazing(XS + 0.5, dg["e"] - 0.95, Z(0.1), Z(2.9), 2)
-    w.door(dg["e"] - 0.9, dg["e"] + 0.9, Z(0.02), Z(2.2))
-    w.glazing(dg["e"] - 0.9, dg["e"] + 0.9, Z(2.26), Z(2.9), 2)
-    w.glazing(dg["e"] + 0.95, CX0 - 0.5, Z(0.1), Z(2.9), 2)
-    w.done(hit)
-    w = Wall(kit, low, (CX1, YE), (X1, YE), g, Z(CEIL), mat=STONE)              # the east wing's end: doors in stone panels
-    w.glazing(de["e"] - 1.6, de["e"] - 0.95, Z(0.1), Z(2.9), 1)
-    w.door(de["e"] - 0.9, de["e"] + 0.9, Z(0.02), Z(2.2))
-    w.glazing(de["e"] - 0.9, de["e"] + 0.9, Z(2.26), Z(2.9), 2)
-    w.glazing(de["e"] + 0.95, de["e"] + 1.6, Z(0.1), Z(2.9), 1)
-    w.done(hit)
-    Wall(kit, low, (CX1, CY0), (CX1, YE), g, Z(CEIL), mat=STONE).done(hit)
+    for p0, p1 in (((CX1, CY0), (CX1, YR)), ((CX1, YR), (XE, YR)), ((XE, YR), (XE, YE))):       # it steps back to the west
+        Wall(kit, low, p0, p1, g, Z(CEIL), mat=STONE).done(hit)
     Wall(kit, low, (X1, YE), (X1, AY0), g, Z(CEIL)).done(hit)                    # the annex's wall in the east mouth
 
     # -- roofs and the plant on the west block ------------------------------------------------------------------
     for r, h in ((rect(X0, XS, Y0, YW), R_MAIN), (rect(XS, XN, CY0, YW), R_MAIN), (rect(XN, CX0, CY0, YN), R_MAIN),
-                 (rect(CX0, X1, CY1, YN), R_MAIN), (rect(CX1, X1, YE, CY1), R_EAST), (rect(XS, CX1, YS, CY0), R_SOUTH),
-                 (rect(CX1, X1, YS, YE), R_SOUTH)):
+                 (rect(CX0, XT, CY1, YN), R_MAIN), (rect(CX1, XT, ROOF_STEP, CY1), R_EAST),
+                 (rect(XS, CX1, YS, CY0), R_SOUTH),
+                 (rect(CX1, XT, YS, ROOF_STEP), R_SOUTH)):
         kit.cap(roof, roofc, r, Z(h), True)
         kit.cap(hit, "steel_grey", r, Z(h), True)
+        r = [(min(x, X1), y) for x, y in r]                                     # its floor: the outline
         kit.cap(hit, "steel_grey", r, floor_u, True)
+        kit.cap(hit, "steel_grey", r, floor_u - 0.02, False)                    # (a plate: it closes no solid)
+    for r in (rect(CX0, X1, CY1, YN), rect(CX1, X1, AY0, CY1)):                 # beside the annex: closed below, one solid
+        kit.cap(hit, "steel_grey", r, g - 0.05, False)                          # with it across the open plane between them
+    for p0, p1, lo, hi in (((XS, YS), (XS, CY0), R_SOUTH, R_MAIN), ((XS, CY0), (CX0, CY0), R_SOUTH, R_MAIN),
+                           ((CX1, ROOF_STEP), (XT, ROOF_STEP), R_SOUTH, R_EAST),
+                           ((CX1, CY1), (XT, CY1), R_EAST, R_MAIN)):                 # the steps between two roofs' levels
+        kit.facade(roof, BRICK, p0, p1, Z(lo), Z(hi))
     court = rect(CX0, CX1, CY0, CY1)
-    inner_parapet(kit, roof, fp, Z(R_SOUTH), Z(TOP), BRICK)
+    east = [(XT, YS), (XT, ROOF_STEP), (XT, CY1), (XT, YN)]                     # its east side, from each roof's own level
+    k = next(i for i, p in enumerate(top_fp) if p[0] == XT and top_fp[(i + 1) % len(top_fp)][0] == XT)
+    ring = top_fp[k + 1:] + top_fp[:k + 1]                                      # the rest, from its end round to its start
+    for a, c in zip(ring, ring[1:]):
+        L = math.dist(a, c)
+        n = np.array((-(c[1] - a[1]), c[0] - a[0])) / L * 0.3
+        kit.facade(roof, BRICK, tuple(c + n), tuple(a + n), Z(R_SOUTH), Z(TOP))
+    for a, c, h in zip(east, east[1:], (R_SOUTH, R_EAST, R_MAIN)):
+        kit.facade(roof, BRICK, (c[0] - 0.3, c[1]), (a[0] - 0.3, a[1]), Z(h), Z(TOP))
     inner_parapet(kit, roof, court[::-1], Z(R_SOUTH), Z(TOP), BRICK)
-    coping(kit, roof, fp, Z(TOP))
+    coping(kit, roof, top_fp, Z(TOP))
     coping(kit, roof, court, Z(TOP))
     for (x0, x1, y0, y1), top in PLANT:
         kit.shell(roof, None, rect(x0, x1, y0, y1), Z(R_MAIN), Z(top), "metal_ribbed_pale", roof=kit.mat(PLANT_ROOF), coping=None)
@@ -339,51 +408,130 @@ def build(kit):
     w.group(*A_SOUTH, (Z(F1[0]), Z(F1[1])), n=3)
     w.group(*A_SOUTH, (Z(GR[0]), Z(GR[1])), n=3, pane=blockglass, rail=False)
     w.done(ahit)
-    Wall(kit, am, (AX1, AY1), (X1, AY1), g, Z(A_TOP)).done(ahit)
-    kit.facade(ahit, "steel_grey", (X1, AY1), (X1, AY0), g, Z(A_TOP))
+    w = Wall(kit, am, (AX1, AY1), (X1, AY1), g, Z(A_TOP))
+    open_join(w, parts, g)
+    w.done(ahit)
+    w = Wall(kit, kit.mesh(), (X1, AY1), (X1, YN), g, Z(A_TOP))        # north of the tall block only
+    open_join(w, parts, g)
+    w.done(ahit)
     ar = rect(X1, AX1, AY0, AY1)
-    kit.cap(am, "roof_membrane_dark", ar, Z(A_ROOF), True)
-    inner_parapet(kit, am, ar, Z(A_ROOF), Z(A_TOP), BRICK)
+    seen_ = rect(XT, AX1, AY0, AY1)                     # its roof, up to the tall block's wall
+    for q in (rect(XT, AX1, AY0, YN), rect(X1, AX1, YN, AY1)):
+        kit.cap(am, "roof_membrane_dark", q, Z(A_ROOF), True)
+    for a, c in ((seen_[0], seen_[1]), (seen_[1], seen_[2]), (seen_[2], (X1, AY1)), ((X1, AY1), (X1, YN))):
+        d_ = (np.array(c) - a) / math.dist(a, c)        # the roof side of its parapet
+        n_ = np.array((-d_[1], d_[0])) * 0.3
+        kit.facade(am, BRICK, tuple(c + n_), tuple(a + n_), Z(A_ROOF), Z(A_TOP))
     coping(kit, am, [ar[0], ar[1], ar[2], ar[3]], Z(A_TOP), closed=False)
     kit.cap(ahit, "steel_grey", ar, Z(A_ROOF), True)
     kit.cap(ahit, "steel_grey", ar, an["floor_u"], True)
+    for z in (an["floor_u"] - 0.02, g - 0.05):          # the floor a plate, the block closed below it: a solid others join
+        kit.cap(ahit, "steel_grey", ar, z, False)
     kit.node("lmk_gyte_annex", am, "building_wall", building_id=an["id"])
     kit.collider("lmk_gyte_annex_collision", ahit, surface="building", building_id=an["id"])
 
-    # -- north of the outline: low block and yard wall, the link, the north-east entrance block -------------------
-    ex, xhit = kit.mesh(), kit.mesh()
-    for (r, h), mat in ((LOW, BRICK), (NOOK, BRICK), (NE_LOW, BRICK)):
-        lo = min(kit.ground(x, y) for x, y in rect(*r)) - 0.3
-        block(kit, ex, xhit, r, lo, Z(h), mat)
-    r, h = LINK
-    lo = min(kit.ground(x, y) for x, y in rect(*r)) - 0.3
-    kit.cap(ex, "roof_membrane", rect(*r), Z(h), True)
-    coping(kit, ex, rect(*r), Z(h))
-    for p0, p1, spans in (((r[0], r[3]), (r[0], r[2]), LINK_W), ((r[1], r[2]), (r[1], r[3]), LINK_W), ((r[1], r[3]), (r[0], r[3]), ())):
-        w = Wall(kit, ex, p0, p1, lo, Z(h), mat=LINK_BRICK)
-        for a, c in spans:
-            w.group(a, c, (Z(3.2), Z(5.0)), n=2)
-        w.done(xhit)
-    ring, h = NE
-    lo = min(kit.ground(x, y) for x, y in ring) - 0.3
-    kit.cap(ex, "roof_membrane", ring, Z(h), True)
-    coping(kit, ex, ring[2:] + ring[:1], Z(h), closed=False)
-    kit.prism(xhit, "steel_grey", ring, lo, Z(h))
-    for i in range(2, len(ring)):
-        p0, p1 = ring[i], ring[(i + 1) % len(ring)]
-        w = Wall(kit, ex, p0, p1, lo, Z(h))
-        if i == 10:                                                             # its north face: two double doors
-            for a, c in NE_DOORS:
-                w.door(a, c, Z(0.02), Z(2.2))
-                w.glazing(a, c, Z(2.3), Z(4.2), 2)
-        w.done()
-    kit.node("lmk_gyte_north_parts", ex, "building_wall")
-    kit.collider("lmk_gyte_north_parts_collision", xhit)
+    # -- the parts outside the outline: low blocks, link, entrance; loading dock, low block -----------------
+    main = [(fp, Z(TOP)), (afp, Z(A_TOP))]
+
+    def lower(m, solid, ring, h, mat, openings=(), roof_h=None):
+        """One part: its walls (none where it stands against a taller block), roof, coping and collision solid.
+        openings: (edge index of the ring, what to draw on that wall)."""
+        lo = min(kit.ground(x, y) for x, y in ring) - 0.3
+        near = main + [q for q in parts if q[0] is not ring]
+        kit.cap(m, "roof_membrane", ring, Z(roof_h or h), True)
+        kit.cap(solid, "steel_grey", ring, Z(h), True)
+        kit.cap(solid, "steel_grey", ring, lo, False)
+        if roof_h:
+            inner_parapet(kit, m, ring, Z(roof_h), Z(h), mat)
+        for k, (p0, p1) in enumerate(zip(ring, ring[1:] + ring[:1])):
+            w = Wall(kit, m, p0, p1, lo, Z(h), mat=mat)
+            for e, draw in openings:
+                if e == k:
+                    draw(w)
+            open_join(w, near, lo)
+            w.done(solid)
+            s_ = 0.0                                     # the coping, where no taller block stands against the wall
+            for a, c in sorted(q[:2] for q in joined(p0, p1, near) if q[2] > Z(h) - 0.01) + [(w.L, w.L)]:
+                if a - s_ > 0.05:
+                    coping(kit, m, [(p0[0] + u * w.d[0], p0[1] + u * w.d[1]) for u in (s_, a)], Z(h), closed=False)
+                s_ = max(s_, c)
+
+    def windows(spans):
+        return lambda w: [w.group(a, c, (Z(LINK_Z[0]), Z(LINK_Z[1])), n=1) for a, c in spans]
+
+    def link_east(w):
+        windows(LINK_E)(w)
+        w.door(*LINK_SIDE, Z(UP), Z(UP + 2.1), leaves=1, glass=False, stone=True)
+
+    def entrance(w):
+        for a, c in NE_DOORS:
+            w.door(a, c, Z(0.02), Z(2.2))
+            w.glazing(a, c, Z(2.3), Z(4.2), 2)
+
+    def shutter(w, span, z0, z1):
+        s0, s1 = w.span(*span)
+        w.ops.append(dict(s0=s0, s1=s1, z0=z0, z1=z1, fill="door", door="door_overhead", recess=0.15, frame="frame_dark",
+                          rows=4, leaf=True, swing="up"))
+
+    def north_end(w):
+        shutter(w, NORTH_DOOR, Z(0.02), Z(2.3))
+        w.door(*NORTH_SIDE, Z(0.02), Z(2.12), leaves=1, glass=False)
+
+    ex, xhit, ax, axhit = kit.mesh(), kit.mesh(), kit.mesh(), kit.mesh()
+    lower(ex, xhit, own[LOW], H_LOW, BRICK)
+    lower(ex, xhit, own[LOWER], H_LOWER, BRICK)
+    lower(ex, xhit, own[LINK], H_LINK, LINK_BRICK, ((1, link_east), (3, windows(LINK_W)),
+                                                    (2, lambda w: w.door(*LINK_END, Z(UP), Z(UP + 2.1)))))
+    lower(ex, xhit, own[ENTRANCE], H_ENTRANCE, BRICK, ((4, entrance),), roof_h=5.1)
+    dk = UP - 0.15                                       # the dock's sills, at a truck's height
+    lower(ax, axhit, his[DOCK], H_DOCK, BRICK,
+          ((4, lambda w: shutter(w, DOCK_DOOR, Z(dk), Z(dk + 2.6))),
+           (6, lambda w: w.door(*DOCK_SIDE, Z(dk), Z(dk + 2.1), leaves=1, glass=False))))
+    lower(ax, axhit, his[NORTH], H_NORTH, BRICK, ((2, north_end),))
+    # steps: down north from the link's end door under a flat roof on posts; down from the dock's side door
+    (lx0, ly), (lx1, _) = own[LINK][3], own[LINK][2]
+    y0, y1 = LINK_STEPS
+    n = 9
+    for m in (ex, xhit):
+        kit.prism(m, "concrete_light", rect(lx0 + 0.1, lx1 - 0.1, ly, y0), g - 0.2, Z(UP))
+        for k in range(1, n):
+            a = y0 + (y1 - y0) * (k - 1) / (n - 1)
+            c = y0 + (y1 - y0) * k / (n - 1)
+            kit.prism(m, "concrete_light", rect(lx0 + 0.1, lx1 - 0.1, a, c), g - 0.2, Z(UP * (1 - k / n)))
+        kit.prism(m, "roof_membrane", rect(lx0, lx1, ly, y1 + 0.1), Z(H_LINK - 0.3), Z(H_LINK - 0.05))
+        for x in (lx0 + 0.15, lx1 - 0.15):
+            kit.prism(m, "steel_dark", rect(x - 0.07, x + 0.07, y1 - 0.06, y1 + 0.08), g - 0.2, Z(H_LINK - 0.3))
+    for x in (lx0 + 0.15, lx1 - 0.15):
+        for h in (0.5, 1.0):
+            kit.beam(ex, "steel_dark", (x, ly, Z(UP + h)), (x, y0, Z(UP + h)), 0.045, 0.045)
+            kit.beam(ex, "steel_dark", (x, y0, Z(UP + h)), (x, y1, Z(h)), 0.045, 0.045)
+    (dx0, dy), (dx1, _) = his[DOCK][7], his[DOCK][6]
+    for m in (ax, axhit):
+        for k in range(7):                               # eight risers; the top tread is the landing at the door
+            a, c = dy + (0.3 + 0.27 * k if k else 0.0), dy + 0.3 + 0.27 * (k + 1)
+            kit.prism(m, "concrete_light", rect(dx0 + 0.1, dx1 - 0.05, a, c), g - 0.35, Z(dk * (1 - k / 8)))
+    kit.node("lmk_gyte_north_parts", ex, "building_wall", building_id=b["id"])
+    kit.collider("lmk_gyte_north_parts_collision", xhit, surface="building", building_id=b["id"])
+    kit.node("lmk_gyte_annex_north_parts", ax, "building_wall", building_id=an["id"])
+    kit.collider("lmk_gyte_annex_north_parts_collision", axhit, surface="building", building_id=an["id"])
 
     lid, plan = "2018 lidar, heights above the ground", "floor plan, exterior only"
     sv, photos = "worlds_src/street_view/gyte.yaml (Jul 2011, in words)", "public walking-tour video of 2024, in words"
+    kit.note("a single door from the west block into the court at y 101.97 to 102.87",
+             "floor plan, exterior only (door swings on the outer wall)", "measured")
+    kit.note("the court door is a single glazed door in a pale frame under a flat dark-edged overhang, reached along the "
+             "court's west wall past its three stone-framed windows by a walk with a railing on posts on its court side",
+             "Street View Jul 2011, looked at only (worlds_src/street_view/pass3_guesses.yaml sv3-19)", "seen")
+    kit.note("the overhang's size (0.6 m past the door each side, 1.2 m deep, at 2.55 m), the railing 1.4 m out from 1 m north "
+             "of the court's south-west corner to 0.3 m short of the door, and the walk kept at court level (it may stand higher)", "chosen", "guess")
     kit.note("outline, courtyard, open floor under the south wing (3.0 m clear), its 11 + 8 round columns and three doors: "
              "kept from the truth layer", "campus_manifest.json; worlds_src/pnw_hammond_building_details.yaml", "stated")
+    kit.note("the tall block's east wall at x -21.15, 0.85 m past the truth outline, over the annex roof and the open "
+             "floor's "
+             "east mouth; the annex roof meets it there",
+             "2018 lidar (USGS 3DEP): the last returns at the roof's height lie at x -21.4 to -21.0 (y 78 to 108) and "
+             "-20.8 "
+             "(y 108 to 122); floor plan, exterior only, has the wall at -21.2", "measured")
     kit.note("parapet 8.65 m all round; roofs 8.3 (west, north), 8.0 (east), 7.75 m (south wing); annex 5.3 m", lid, "measured")
     kit.note("where every window group, the long bands, the two entrances of the west block and the annex's glass-block row "
              "are along the outer walls (laid on the truth outline, +/- 0.5 m)", plan, "measured")
@@ -393,12 +541,25 @@ def build(kit):
              "sizes of frames and mullions, the upper windows over the annex roof starting at 5.75 m", plan + "; " + sv, "guess")
     kit.note("open floor: flat white soffit 3.2 m, pale edge band, grey tiled columns, glass entrance walls at the west end, "
              "doors in pale stone panels at the east end; south wing: one band of windows over brick", sv, "seen")
+    kit.note("the glass lobby at the open floor's west end (door G-3): its south and east walls, their doors and panes", plan,
+             "measured")
     kit.note("rooftop plant on the west block: two blocks 41.2 x 9.3 m to 11.6 m and 19.7 x 11.0 m to 12.7 m, the duct loop "
              "(top about 10.3 m), four units; edges from the lidar alone (the aerial's roofs lean about 3 m south)", lid, "measured")
-    kit.note("north of the outline: low block to 2.6 m, link 2.7 x 17 m to 5.9 m (it goes on to a "
-             "building the truth layer does not have), north-east entrance block 5.4 m, low block 2.9 m",
-             lid + "; " + plan, "measured")
-    kit.note("link: lighter brick and three windows a side; entrance block: two double doors with glazing over them; what "
-             "the low blocks look like (plain brick: every wall in the frames there is brick)", photos + "; " + plan, "guess")
+    kit.note("outside the outline: low block 2.6 m, lower block west of it 1.35 m, link 5.9 m, north-east entrance "
+             "block 5.1 m with its parapet to 5.55 m, loading dock block 5.6 m, low block 2.95 m; all still on the 2023 "
+             "15 cm aerial; the building the link once went on to is gone there",
+             lid + "; 2023 aerial", "measured")
+    kit.note("their wall lines, the link's windows, the link's side door at the head of the outside stair and its double "
+             "door at the north end with nine risers down to the north, the entrance block's two double doors, the dock's "
+             "overhead door, its side door with steps, the low block's overhead door and single door, the three leaves in "
+             "the east wing's end wall and that wall's line", plan, "measured")
+    kit.note("a flat roof over the link's north steps: a strip 2.8 m wide on the 2023 aerial from the link's end to "
+             "y 144.5; at the link's own height, as the 2018 lidar has a roof there", "2023 aerial; " + lid, "seen")
+    kit.note("the link: lighter brick, window heights 2.95 to 4.6 m; the roof's two posts and the rails; sills of the "
+             "raised doors 1.55 m (dock 1.4 m), door heights; kinds of the doors; plain brick on the low blocks",
+             photos + "; chosen", "guess")
+    kit.note("not drawn: the sunken yard west of the low block (x -97 to -91, y 125.3 to 128.6, its floor 2.7 m below the "
+             "ground) and the 2.65 m block east of the link (x -70 to -67.6, y 133.5 to 139) with the ramp behind it: the "
+             "truth ground has no sunken parts and a walk line runs there", lid + "; 2023 aerial", "measured")
     kit.note("Gyte Building on the glass of the north-west entrance; colours of brick, stone, roof and glass block",
              photos, "seen")

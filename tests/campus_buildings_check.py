@@ -105,6 +105,8 @@ def main():
             for k, e in enumerate(detail.get(key) or []):
                 if not e.get("source"):
                     problems.append(f"{name}: {key}[{k}] has no source")
+        if not cb.reshapes(detail):            # doors or furniture only: the building keeps its block
+            continue
         try:
             p = plans[name] = cb.plan(b, detail, h, curb)
         except ValueError as e:

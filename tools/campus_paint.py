@@ -367,6 +367,14 @@ def _off_the_strips(photo: np.ndarray, strips: np.ndarray, dark: np.ndarray, mx:
 
 
 CAMPUS_15CM = "campus_img_15cm"      # worlds_src/indiana/meta.json: the 2023 photo of the whole campus at 15 cm
+
+
+def aerial_ext(meta: dict) -> dict:
+    """lon/lat box of the painted campus picture (aerial.jpg and its *_surface.png): it is painted from the 15 cm
+    photo, which since 18 Dec reaches further east and north than the 50 cm one (`img`)."""
+    return meta[CAMPUS_15CM]["ext"] if CAMPUS_15CM in meta else meta["img"]["ext"]
+
+
 SURFACE = {"lawn": 0, "pavement": 80, "car surface": 160, "paving at road level": 240}    # grey values of *_surface.png
 KERB = 0.4             # m, the concrete band drawn along every car surface (the curb's top)
 CAMPUS_MARGIN = 30.0   # the photo is trusted to show paving this far from a campus building or car park
@@ -411,7 +419,7 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     # here in the same way, so the dark area ends where the curb face stands
     field = Image.fromarray(np.asarray(raised, dtype=np.float32), mode="F").transform(
         (W, H), Image.EXTENT, ((x0 - cg.X0) / cg.RES, (cg.Y1 - y1) / cg.RES, (x1 - cg.X0) / cg.RES, (cg.Y1 - y0) / cg.RES),
-        Image.BILINEAR)
+        Image.BILINEAR, fillcolor=1.0)        # past the grid's edge (a few cm of the photo): raised, no kerb band
     is_car = np.asarray(field) < 0.5
     mask = Image.new("L", (W, H), 0)
     d = ImageDraw.Draw(mask)
@@ -649,9 +657,8 @@ def paint_all(out_dir: Path, raised: np.ndarray, roofs: list, walks: list, campu
         if key not in meta:
             continue
         src, up = meta[key], 2
-        if key == "img" and CAMPUS_15CM in meta:               # the same extent at 0.113 by 0.15 m: read as it is
+        if key == "img" and CAMPUS_15CM in meta:               # at 0.113 by 0.15 m: read as it is (aerial_ext)
             src, up = meta[CAMPUS_15CM], 1
-            assert src["ext"] == meta[key]["ext"], "the 15 cm campus photo must cover what the 50 cm one does"
         im = paint(SRC / "indiana" / src["file"], src["ext"], meta["lat0"], meta["lon0"], raised, roofs, walks,
                    campus, paved, open_sky, campus_paths, patches, ramps, markings, houses, grades, low_lawns, up=up)
         if up == 1:      # the picture is draped on the truth layer's ground, which the look layers cover: kept at
@@ -694,7 +701,7 @@ if __name__ == "__main__":
     osm = cb.load_osm(extra)
     info = extra.get("building_info", {})
     blds = [dict(b, **info.get(b.get("name"), {})) for b in osm["buildings"]] + extra["buildings"]
-    car_ = np.array(Image.open(SRC / "indiana" / extra["ground"]["car_surface_mask"]).convert("1"), dtype=bool).copy()
+    car_ = cg.car_mask_2018(extra["ground"]["car_surface_mask"])
     for sp in extra.get("site_patches", []):
         car_[cg._poly_mask([sp["pts"]])] = sp.get("material", "grass") in cg.ROAD_LEVEL
     widths = {"footway": 2.0, "sidewalk": 1.8, "crossing": 2.5, "pedestrian": 4.0, "traffic_island": 2.0}

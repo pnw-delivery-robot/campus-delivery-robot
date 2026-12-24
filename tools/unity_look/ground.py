@@ -29,8 +29,18 @@ Where things are comes from the measured data, never from how they look:
     OpenStreetMap crossing runs over a car surface (route graph, kind "crossing"), parking-stall lines in every
     car park and 173rd Street's lane lines, centre line and stop bars where the 2023 15 cm photos (worlds_src/
     indiana, CC0) show them: their places only, drawn new;
+  * accessible-bay symbols, straight arrows and hatched areas in the car parks: worlds_src/indiana/
+    paint_marks_2023.json, read off the 2023 15 cm photo by `--read-marks` and looked at (`markings` kind
+    photo_marks lists what was not paint), plus hand-read `markings` (kinds accessible_bay, arrow, hatch: 173rd
+    Street's painted medians); places, directions and sizes only, the wheelchair figure and arrows are our own
+    drawing, the blue a colour chosen (the winter photo's paint is too pale to read it);
+  * yellow kerbs: where the same photo shows yellow paint on the curb line (yellow_kerbs), the curb's face,
+    chamfer and top in a yellow concrete material;
   * trees: the generator's trunks (lidar positions and heights, trunk thickness estimated) and crown radii
-    (worlds_src/pnw_hammond_trees.json).
+    (worlds_src/pnw_hammond_trees.json);
+  * under buildings: the truth manifest's footprints (the buildings layer's outlines), less courtyards and open
+    ground floors, are a plain concrete slab-on-grade, one node a building (`ground_slab_<building id>`), never
+    lawn; lawn under an open ground floor is concrete too (`ground_slab_open_floors`).
 Every look is new and procedural (tools/unity_look/ground_textures.py). Nothing here gets a collider: ground,
 curb and trunk colliders stay the truth layer's. Heights: car surfaces 0 m, walks and curb tops 0.15 m, the lawn
 one surface at 0.1575 m (7.5 mm from both the turf at 0.165 m and the walk level it has within 1 m of curbs),
@@ -51,6 +61,7 @@ import numpy as np
 import shapely
 import yaml
 from PIL import Image
+from shapely import affinity
 from shapely.geometry import LineString, MultiLineString, Polygon, box
 
 HERE = Path(__file__).resolve().parent
@@ -59,7 +70,11 @@ SRC = ROOT / "worlds_src"
 sys.path.insert(0, str(HERE))
 import ground_textures as gt  # noqa: E402
 
-GX0, GY1, GRES, GW, GH = -280.0, 440.0, 0.5, 1220, 1920      # the generator's ground grid (tools/campus_ground.py)
+sys.path.insert(0, str(HERE.parent))
+import campus_ground as cg  # noqa: E402
+import campus_paint  # noqa: E402
+
+GX0, GY1, GRES, GW, GH = cg.X0, cg.Y1, cg.RES, cg.W, cg.H     # the generator's ground grid (tools/campus_ground.py)
 BOX = (GX0, GY1 - GH * GRES, GX0 + GW * GRES, GY1)           # e0, n0, e1, n1 of the generated ground
 PLANE = (-500.0, -700.0, 500.0, 700.0)                         # the world's ground plane (campus.sdf model "ground")
 ROUTE_MAP = (-150.0, -335.0, -30.0, 35.0)                      # where the 7.5 cm surface map is (tools/campus_surface.py)
@@ -67,6 +82,7 @@ CURB_TOP_W = 0.15            # m, the curb's own top (a 6 in curb); the rest of 
 CHAMFER = 0.008              # m, the 45 degree chamfer on the curb's top edge (visual only, within the 0.01 m rule)
 PAINT_LIFT = 0.002           # m, paint above the asphalt (cut out of the asphalt, so nothing is coplanar)
 STRIP_LIFT = 0.002           # m, the warning strip above the ramp
+SLAB_DOWN = 0.006           # m: a building's slab under walk level, so that it and the building's own floor do not flicker
 SIMPLIFY = 0.008            # m: the raised ground's outline (the curb line) kept within this of the collision's
 LAWN_CELL, LAWN_FINE = 8.0, 4.0  # m, lawn split into cells so vertex colours can carry patches and tree shade
 ROAD_CELL = 8.0
@@ -101,7 +117,7 @@ class Inputs:
         self.graph = json.loads((src / "g.geojson").read_text())
         self.extra = yaml.safe_load((SRC / "pnw_hammond_extra.yaml").read_text())
         self.osm = json.loads((SRC / "pnw_hammond_osm.json").read_text())
-        self.tree_rows = json.loads((SRC / "pnw_hammond_trees.json").read_text())["trees"]
+        self.tree_rows = cg.tree_rows(self.extra)    # the lidar's trees with ground.tree_edits applied
         self.manifest = json.loads((truth_dir / "campus_manifest.json").read_text())
         mdir = src / "models" / "pnw_ground"
         self.col = load_obj(mdir / "meshes" / "collision.obj")
@@ -117,7 +133,7 @@ class Inputs:
         kx, ky = math.cos(math.radians(meta["lat0"])) * 111320, 110574
         self.maps = {}
         for key, name in (("route_img", "route_surface.png"), ("img", "aerial_surface.png")):
-            e = meta[key]["ext"]
+            e = campus_paint.aerial_ext(meta) if key == "img" else meta[key]["ext"]
             ext = ((e["xmin"] - meta["lon0"]) * kx, (e["ymin"] - meta["lat0"]) * ky,
                    (e["xmax"] - meta["lon0"]) * kx, (e["ymax"] - meta["lat0"]) * ky)
             self.maps[key] = (np.asarray(Image.open(mdir / "materials" / "textures" / name)), ext)
@@ -384,6 +400,35 @@ def build_regions(inp: Inputs):
     left = shapely.difference(rest, shapely.union(WALK_ALL, LAWN))
     if left.area > 0:
         LAWN = clean(shapely.union(LAWN, left), 0.0)
+    # buildings stand on a concrete slab, not on lawn: the ground inside each footprint is the building's own slab
+    # (one node a building, so the interiors layer can hide it), cut out of the lawn and the walks. Courtyards are
+    # open to the sky and keep their ground; open ground floors (outdoors under the building) keep their walks and
+    # get a slab only where the lawn was. Footprints are the truth manifest's, the outlines the buildings layer uses.
+    SLABS, taken = {}, Polygon()
+    OPEN_ALL = Polygon()
+    for b in inp.manifest["buildings"]:
+        fp = shapely.make_valid(Polygon([(p["e"], p["n"]) for p in b["footprint"]]))
+        court = [shapely.make_valid(Polygon([(p["e"], p["n"]) for p in c["outline"]])) for c in b.get("courtyards") or []]
+        opens = [shapely.make_valid(Polygon([(p["e"], p["n"]) for p in o["outline"]])) for o in b.get("open_ground_floor") or []]
+        fp = clean(shapely.difference(fp, shapely.union_all(court)), 1e-6) if court else fp
+        if opens:
+            o = clean(shapely.intersection(fp, shapely.union_all(opens)), 1e-6)
+            OPEN_ALL = shapely.union(OPEN_ALL, o)
+            fp = clean(shapely.difference(fp, o), 1e-6)
+        low = [shapely.make_valid(Polygon([(p["e"], p["n"]) for p in o["outline"]])) for o in b.get("low_parts") or []]
+        fp = clean(shapely.union_all([fp] + low), 1e-6) if low else fp      # low parts joined outside the outline
+        fp = clean(shapely.difference(fp, taken), 1e-6)       # abutting outlines: the first building keeps the overlap
+        taken = shapely.union(taken, fp)
+        SLABS[b["id"]] = fp
+    ENCL = taken
+    OPEN_SLAB = clean(shapely.intersection(LAWN, shapely.difference(OPEN_ALL, ENCL)), 1e-6)
+    ground = shapely.union(LAWN, WALK_ALL)
+    SLABS = {bid: clean(shapely.intersection(ground, fp), 1e-6) for bid, fp in SLABS.items()}
+    SLABS = {bid: s for bid, s in SLABS.items() if not s.is_empty}
+    LAWN = clean(shapely.difference(LAWN, shapely.union(ENCL, OPEN_SLAB)), 1e-6)
+    WALK_ALL = clean(shapely.difference(WALK_ALL, ENCL), 1e-6)
+    log(f"building slabs: {len(SLABS)} buildings, {sum(s.area for s in SLABS.values()):.0f} m2; "
+        f"lawn under open ground floors {OPEN_SLAB.area:.1f} m2")
     pads_src = [Polygon(sp["pts"]) for sp in inp.extra.get("site_patches", []) if sp.get("material") == "concrete_at_road_level"]
     PADS = clean(shapely.intersection(CAR, shapely.union_all(pads_src)), 0.05) if pads_src else Polygon()
     low_src = [Polygon(lp["pts"]) for lp in inp.extra["ground"].get("lawn_at_road_level") or []]
@@ -393,7 +438,7 @@ def build_regions(inp: Inputs):
     log(f"walk {WALK_ALL.area:.0f} m2, lawn {LAWN.area:.0f} m2 (+ turf), pads {PADS.area:.0f} m2  ({time.time() - t0:.1f} s)")
     return {"R": R, "R0": R0, "BOX": BOXG, "ramps": ramps, "CAR": CAR, "ASPH": ASPH, "PADS": PADS, "LOWL": LOWL, "PARK": PARK,
             "faces": faces, "face_n": face_n, "CHAMF": CHAMF, "CURB_TOP": CURB_TOP, "TURF": TURF, "PAV": PAV,
-            "WALK_ALL": WALK_ALL, "LAWN": LAWN}
+            "WALK_ALL": WALK_ALL, "LAWN": LAWN, "SLABS": SLABS, "OPEN_SLAB": OPEN_SLAB}
 
 
 def ramp_height_at(ramps, pts, curb):
@@ -962,9 +1007,483 @@ def street_lines(inp: Inputs, reg, crosswalks):
     return out_w, out_y, len(rows) + len(bars) + n_centre
 
 
+# ---- painted marks read off the 2023 photo: accessible bays, arrows, hatched areas ---------------------------
+# `python tools/unity_look/ground.py --read-marks --from <run> --truth <dir>` reads them over every car park (and
+# hatched areas on 173rd Street too) and writes MARKS_FILE; the build draws what that file lists, minus the
+# `not_marks` of the photo_marks entry in pnw_hammond_extra.yaml (things seen on the photo to be no paint: cars).
+# Places, directions and sizes only are read; every shape drawn is our own.
+MARKS_FILE = "paint_marks_2023.json"      # worlds_src/indiana/
+SYMBOL_M = 1.2                            # m: the blue square under the wheelchair symbol (read 1.2 to 1.4, median 1.24)
+
+
+def _mark_areas(inp: Inputs, reg):
+    """Where marks are read: car parks (OpenStreetMap's, 3 m round) and 173rd Street, 0.2 m in from the curbs."""
+    corr = shapely.union_all([LineString(r_["pts"]).buffer(11.5) for r_ in inp.osm["roads"] if r_["hw"] == "tertiary"]
+                             or [Polygon()])
+    park = shapely.intersection(reg["ASPH"], shapely.union(reg["PARK"].buffer(3.0), corr)).buffer(-0.2)
+    return [g for g in polys(park) if g.area >= 60], corr
+
+
+def _ring_stats(L, r, c, mx, my):
+    """Brightness round a blob (2.6 m square, its 0.6 m border) and inside (1.1 m square)."""
+    def win(h):
+        return L[max(0, r - int(h / my)):r + int(h / my) + 1, max(0, c - int(h / mx)):c + int(h / mx) + 1]
+    outer, inner = win(1.3), win(0.55)
+    k, q = int(0.6 / my), int(0.6 / mx)
+    ring = np.concatenate([outer[:k].ravel(), outer[-k:].ravel(), outer[:, :q].ravel(), outer[:, -q:].ravel()])
+    big = win(1.6)
+    med = np.median(big)
+    return (np.percentile(ring, 90) - np.percentile(ring, 10), inner.mean() - np.median(ring), inner.std(),
+            float(np.mean(big < med - 30)))
+
+
+def _stall_head(C, x0, y1, mx, my, x, y):
+    """Which way a stall runs from a symbol at (x, y): the grid axis with stall lines 0.8 to 2.2 m either side,
+    towards the end those lines run further. Returns the heading in degrees (the figure's up)."""
+    def at(X, Y):
+        c = np.clip(((X - x0) / mx).astype(int), 0, C.shape[1] - 1)
+        r = np.clip(((y1 - Y) / my).astype(int), 0, C.shape[0] - 1)
+        return C[r, c]
+    best = None
+    offs, t = np.arange(0.8, 2.2, 0.05), np.arange(-2.0, 2.01, 0.1)
+    for ux, uy in ((1, 0), (0, 1)):
+        vx, vy = -uy, ux
+        sides = []
+        for s in (-1, 1):
+            prof = [float(np.mean(at(x + ux * t + vx * s * o, y + uy * t + vy * s * o))) for o in offs]
+            k = int(np.argmax(prof))
+            sides.append((prof[k], s * offs[k]))
+        score = min(sides[0][0], sides[1][0])
+        if best is None or score > best[0]:
+            best = (score, (ux, uy), sides)
+    _, (ux, uy), sides = best
+    vx, vy = -uy, ux
+    ext = []
+    for d in (-1, 1):
+        t = np.arange(0, 7.01, 0.1)
+        on = np.zeros(len(t), bool)
+        for _, o in sides:
+            on |= np.convolve(at(x + ux * d * t + vx * o, y + uy * d * t + vy * o) > 8, np.ones(5) / 5, "same") > 0.5
+        k = 0
+        while k < len(t) and on[k:k + 8].any():
+            k += 1
+        ext.append(t[min(k, len(t) - 1)])
+    s = 1 if ext[1] >= ext[0] else -1
+    return float(math.degrees(math.atan2(uy * s, ux * s)))
+
+
+def _arrows(C, inside, x0, y1, mx, my):
+    """Straight arrows along the grid on one photo crop. Candidates: peaks of the correlation (over 0.45) of the
+    paint with an arrow 3.0 or 3.6 m long (head 1.2 m wide and 1.1 m long, shaft 0.35 m) pointing east, north,
+    west or south. Kept where, at one of four lengths (2.8 to 4.0 m), the shaft, both wings of the head and its tip
+    are paint and the asphalt beside the shaft and beyond both ends is not."""
+    from scipy import ndimage as ndi
+    from scipy.signal import fftconvolve
+    from PIL import ImageDraw
+    P = np.clip(C, -10, 40)
+    Ps = ndi.gaussian_filter(P, 0.7)
+
+    def samp(X, Y):
+        return ndi.map_coordinates(Ps, [np.atleast_1d((y1 - Y) / my - 0.5), np.atleast_1d((X - x0) / mx - 0.5)], order=1,
+                                   mode="nearest")
+    cands = []
+    for hd in (0, 90, 180, 270):
+        for Lg in (3.0, 3.6):
+            R = Lg / 2 + 0.5
+            w, h = int(2 * R / mx) | 1, int(2 * R / my) | 1
+            im = Image.new("L", (w * 4, h * 4), 0)
+            ca, sa = math.cos(math.radians(hd)), math.sin(math.radians(hd))
+            q = arrow_shape((0.0, 0.0), hd, Lg, 1.35, 0.5)
+            ImageDraw.Draw(im).polygon([((x + R) / mx * 4, (R - y) / my * 4) for x, y in q.exterior.coords], fill=255)
+            T = np.asarray(im.resize((w, h), Image.BOX), float) / 255
+            T0, n = T - T.mean(), T.size
+            num = fftconvolve(P, T0[::-1, ::-1], mode="same")
+            s1, s2 = ndi.uniform_filter(P, T.shape) * n, ndi.uniform_filter(P * P, T.shape) * n
+            ncc = num / (np.sqrt(np.maximum(s2 - s1 * s1 / n, 1e-6)) * np.sqrt((T0 ** 2).sum()))
+            pk = np.argwhere((ncc == ndi.maximum_filter(ncc, size=(int(2 / my), int(2 / mx)))) & (ncc > 0.45) & inside)
+            cands += [(float(ncc[r, c]), hd, x0 + (c + 0.5) * mx, y1 - (r + 0.5) * my) for r, c in pk]
+    cands.sort(reverse=True)
+    out = []
+    for _, hd, px_, py_ in cands:
+        ca, sa = math.cos(math.radians(hd)), math.sin(math.radians(hd))
+        best = None
+        for dl in (-0.3, 0.0, 0.3):
+            cx, cy = px_ + dl * ca, py_ + dl * sa
+
+            def at(u, v):
+                u, v = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float))
+                return samp(cx + u * ca - v * sa, cy + u * sa + v * ca)
+            for Lg in (2.8, 3.2, 3.6, 4.0):
+                hl = 1.1
+                us = np.linspace(-Lg / 2 + 0.25, Lg / 2 - hl - 0.1, 6)
+                shaft = at(us, 0).mean()
+                wings = np.r_[at(Lg / 2 - hl + 0.2, [-0.42, 0.42]), at(Lg / 2 - hl + 0.4, [-0.3, 0.3])].min()
+                tip = at(Lg / 2 - 0.25, 0).mean()
+                side = np.percentile(np.r_[at(us, 0.75), at(us, -0.75)], 80)
+                beyond = np.r_[at(Lg / 2 + 0.45, [-0.2, 0, 0.2]), at(-Lg / 2 - 0.45, [-0.2, 0, 0.2])].max()
+                if shaft > 12 and wings > 8 and tip > 10 and side < 6 and beyond < 8:
+                    sc = min(shaft, wings, tip) - max(side, beyond)
+                    if best is None or sc > best[0]:
+                        best = (sc, cx, cy, Lg)
+        if best and all(math.hypot(best[1] - a["at"][0], best[2] - a["at"][1]) > 1.5 for a in out):
+            out.append({"at": [round(best[1], 2), round(best[2], 2)], "heading_deg": float(hd), "length_m": best[3]})
+    return out
+
+
+def _hatches(ph, C, pm, x0, y1, mx, my, debug=None):
+    """Hatched areas on one photo crop: paint left when long straight lines along the grid (stall lines, the areas'
+    own outlines) are taken out, edges mostly at 45 degrees to the grid, stripes closer than 1.4 m to each other one
+    area with at least three evenly spaced stripes. The area is the stripes' rectangle (or hull), each side moved out
+    to the outline painted along it, if there is one within 1.2 m; a rectangle needs such an outline on two sides or
+    more (a car or snow has none), any other shape at least three clear, even stripes."""
+    from scipy import ndimage as ndi
+    gx, gy = ndi.sobel(C, 1) / mx, -ndi.sobel(C, 0) / my
+    mag = np.hypot(gx, gy)
+    long_ = ndi.binary_opening(pm, np.ones((1, int(1.5 / mx)))) | ndi.binary_opening(pm, np.ones((int(1.5 / my), 1)))
+    J = [ndi.gaussian_filter(q, 1.5) for q in (gx * gx, gy * gy, gx * gy)]
+    th_px = 0.5 * np.arctan2(2 * J[2], J[0] - J[1])
+    dth = np.degrees(th_px) % 90
+    stripes = pm & ~ndi.binary_dilation(long_, iterations=1)
+    k_ = (int(1.4 / my) | 1, int(1.4 / mx) | 1)
+    # closed over 1.4 m, then cut along the grid's long lines again (the outlines between two areas side by side)
+    lab, _ = ndi.label(ndi.binary_closing(np.pad(stripes, 10), np.ones(k_))[10:-10, 10:-10] & ~long_, np.ones((3, 3)))
+    H, W = C.shape
+
+    def c_at(X, Y):
+        c = ((X - x0) / mx).astype(int)
+        r = ((y1 - Y) / my).astype(int)
+        ok = (c >= 0) & (c < W) & (r >= 0) & (r < H)
+        return np.where(ok, C[np.clip(r, 0, H - 1), np.clip(c, 0, W - 1)], 0.0)
+    out = []
+    for i, sl in enumerate(ndi.find_objects(lab), 1):
+        reg_ = lab[sl] == i
+        st = stripes[sl] & reg_
+        ys, xs = np.nonzero(reg_)
+        bw, bh = (np.ptp(xs) + 1) * mx, (np.ptp(ys) + 1) * my
+        why = None
+        if st.sum() * mx * my < 0.4 or min(bw, bh) < 0.9 or bw * bh < 2.0:
+            why = "small"
+        m2 = mag[sl][st]
+        if why is None and (m2 * (np.abs(dth[sl][st] - 45) < 33)).sum() < 0.5 * m2.sum():
+            why = "not diagonal"
+        if why is None:
+            aa = 2 * th_px[sl][st]
+            th = 0.5 * math.atan2(float((m2 * np.sin(aa)).sum()), float((m2 * np.cos(aa)).sum()))
+            sy_, sx_ = np.nonzero(st)
+            X = x0 + (sl[1].start + sx_ + 0.5) * mx
+            Y = y1 - (sl[0].start + sy_ + 0.5) * my
+            w_ = X * math.cos(th) + Y * math.sin(th)                # across the stripes
+            hist, _ = np.histogram(w_, bins=np.arange(w_.min(), w_.max() + 0.05, 0.05))
+            hist = hist - hist.mean()
+            ac = np.correlate(hist, hist, "full")[len(hist) - 1:]
+            lo, hi = 8, min(len(ac) - 1, 40)
+            if hi <= lo or ac[0] <= 0:
+                why = "no period"
+            else:
+                kk = lo + int(np.argmax(ac[lo:hi + 1]))
+                spacing, period = kk * 0.05, ac[kk] / ac[0]
+                if period < 0.12 or np.ptp(w_) / spacing < 1.8:
+                    why = f"weak period {ac[kk] / ac[0]:.2f}, {np.ptp(w_) / spacing:.1f} stripes"
+        if why is None:
+            ext = (x0 + (sl[1].start - 6) * mx, y1 - (sl[0].stop + 6) * my, x0 + (sl[1].stop + 6) * mx, y1 - (sl[0].start - 6) * my)
+            shape = vectorize(ndi.binary_fill_holes(np.pad(reg_, 6)), ext, 0.12, 0.5)
+            if shape.is_empty:
+                why = "no shape"
+        if why is not None:
+            if debug is not None:
+                debug.append((sl, why))
+            continue
+        shape = max(polys(shape), key=lambda q: q.area)
+        rect, hull = shape.minimum_rotated_rectangle, shape.convex_hull
+        is_rect = shape.area > 0.7 * rect.area
+        shape = rect if is_rect else hull
+        sides = 0
+        if is_rect:                                             # each side out to its painted outline
+            c = np.asarray(shape.exterior.coords)[:4]
+            mid = c.mean(0)
+            for k in range(4):
+                a_, b_ = c[k], c[(k + 1) % 4]
+                d = b_ - a_
+                n = np.array([d[1], -d[0]]) / np.linalg.norm(d)
+                if np.dot((a_ + b_) / 2 - mid, n) < 0:
+                    n = -n
+                t = np.linspace(0.1, 0.9, 12)
+                best, at = 0.0, None
+                for o in np.arange(-0.1, 1.21, 0.05):
+                    P = a_ + np.outer(t, d) + n * o
+                    v = float(np.mean(c_at(P[:, 0], P[:, 1]) > 8))
+                    if v > best + 1e-9:
+                        best, at = v, o
+                if at is not None and best >= 0.6:
+                    sides += 1
+                    c[k] = c[k] + n * (at + 0.05)
+                    c[(k + 1) % 4] = c[(k + 1) % 4] + n * (at + 0.05)
+            shape = Polygon(c)
+        # a box needs its painted outline on two sides or more; any other shape clear, even stripes
+        if (is_rect and sides < 2) or (not is_rect and (period < 0.25 or np.ptp(w_) / spacing < 2.5)):
+            if debug is not None:
+                debug.append((sl, f"outline on {sides} sides, period {period:.2f}"))
+            continue
+        rgbp = ph[sl][st].mean(0)
+        around = ph[sl][~ndi.binary_dilation(pm[sl], iterations=2) & reg_]
+        dl = rgbp - (around.mean(0) if len(around) else rgbp)
+        rg = (dl[0] + dl[1]) / 2
+        colour = "blue" if dl[2] - rg > 3 else ("yellow" if rg > 0 and dl[2] / rg < 0.85 else "white")
+        out.append({"pts": [[round(float(p[0]), 2), round(float(p[1]), 2)] for p in shape.exterior.coords],
+                    "stripe_deg": round((math.degrees(th) + 90.0) % 180, 1), "spacing_m": round(spacing, 2), "colour": colour})
+    return out
+
+
+def read_marks(inp: Inputs, reg) -> dict:
+    """Accessible-bay symbols, straight arrows and hatched areas on the 2023 15 cm photo of the whole campus.
+
+    Paint is what stands 9 to 12 (of 255) brighter than the asphalt's 1.5 m mean. A symbol is a filled square blob
+    of 0.6 to 2.8 m2, 0.8 to 1.9 m a side, bluish, on plain asphalt (no dark car parts round it). Arrows: _arrows;
+    blobs the size of an arrow that are none (turn arrows, words) are left out. Hatched areas: _hatches. The paint's colour is too pale on the winter photo to tell blue from white, so mark_paint
+    colours a hatched area by where it is, not by these readings."""
+    from scipy import ndimage as ndi
+    meta = json.loads((SRC / "indiana" / "meta.json").read_text())
+    areas, corr = _mark_areas(inp, reg)
+    out = {"symbols": [], "arrows": [], "hatches": []}
+    seen = Polygon()
+    for g in areas:
+        gx0, gy0, gx1, gy1 = g.bounds
+        ph, x0, y1, mx, my = _photo(meta, "campus_img_15cm", (gx0 - 3, gy0 - 3, gx1 + 3, gy1 + 3))
+        H, W, _ = ph.shape
+        from PIL import ImageDraw
+        m = Image.new("L", (W, H), 0)
+        d = ImageDraw.Draw(m)
+        for q in polys(shapely.difference(g, seen)):
+            d.polygon([((x - x0) / mx, (y1 - y) / my) for x, y in q.exterior.coords], fill=255)
+            for h in q.interiors:
+                d.polygon([((x - x0) / mx, (y1 - y) / my) for x, y in h.coords], fill=0)
+        seen = shapely.union(seen, g)
+        inside = np.asarray(m) > 0
+        if not inside.any():
+            continue
+        L = ph @ np.array([0.299, 0.587, 0.114])
+        C = L - ndi.uniform_filter(L, size=(int(1.5 / my) | 1, int(1.5 / mx) | 1))
+        on_street = shapely.intersection(g, corr).area > 0.5 * g.area
+
+        def xy(sl, ys, xs):
+            return x0 + (sl[1].start + xs + 0.5) * mx, y1 - (sl[0].start + ys + 0.5) * my
+        taken = np.zeros_like(inside)
+        # symbols
+        lab, _ = ndi.label((C > 9) & inside, np.ones((3, 3)))
+        for i, sl in enumerate(ndi.find_objects(lab), 1):
+            if on_street:
+                break
+            pix = lab[sl] == i
+            a = pix.sum() * mx * my
+            ys, xs = np.nonzero(pix)
+            bw, bh = (np.ptp(xs) + 1) * mx, (np.ptp(ys) + 1) * my
+            if not (0.6 <= a <= 2.8 and 0.8 <= bw <= 1.9 and 0.8 <= bh <= 1.9 and a / (bw * bh) >= 0.5):
+                continue
+            rgb = ph[sl][pix].mean(0)
+            if rgb[2] - (rgb[0] + rgb[1]) / 2 < 3:
+                continue
+            r, c = int(sl[0].start + ys.mean()), int(sl[1].start + xs.mean())
+            spread, con, std, dark = _ring_stats(L, r, c, mx, my)
+            if spread < 75 and con > 30 and std < 30 and dark < 0.05:
+                X, Y = xy(sl, ys, xs)
+                cx, cy = float(X.mean()), float(Y.mean())
+                out["symbols"].append({"at": [round(cx, 2), round(cy, 2)], "size_m": round(float(min(max(bw, bh), 1.5)), 2),
+                                       "head_deg": round(_stall_head(C, x0, y1, mx, my, cx, cy))})
+                taken[sl] |= ndi.binary_dilation(pix, iterations=2)
+        # arrows and hatched areas
+        pm = ndi.binary_closing((C > 10) & inside, np.ones((3, 3))) & ~taken
+        gx, gy = ndi.sobel(C, 1) / mx, -ndi.sobel(C, 0) / my
+        mag = np.hypot(gx, gy)
+        if not on_street:
+            arrows = _arrows(C, inside, x0, y1, mx, my)
+            out["arrows"] += arrows
+            if arrows:
+                from PIL import ImageDraw
+                am = Image.new("L", (W, H), 0)
+                dr = ImageDraw.Draw(am)
+                for ar in arrows:
+                    q = arrow_shape(ar["at"], ar["heading_deg"], ar["length_m"] + 0.4, 1.6, 0.8)
+                    dr.polygon([((x - x0) / mx, (y1 - y) / my) for x, y in q.exterior.coords], fill=255)
+                taken |= np.asarray(am) > 0
+        # blobs the size of an arrow that are none (turn arrows, words): not stripes
+        lab, _ = ndi.label(pm & ~taken, np.ones((3, 3)))
+        for i, sl in enumerate(ndi.find_objects(lab), 1):
+            pix = lab[sl] == i
+            a = pix.sum() * mx * my
+            ys, xs = np.nonzero(pix)
+            bw, bh = (np.ptp(xs) + 1) * mx, (np.ptp(ys) + 1) * my
+            if 0.5 <= a <= 4.0 and max(bw, bh) <= 4.5 and a / (bw * bh) >= 0.3:
+                taken[sl] |= pix
+        out["hatches"] += _hatches(ph, C, pm & ~taken, x0, y1, mx, my)
+    for k in out:
+        out[k].sort(key=lambda r: tuple(r.get("at") or r["pts"][0]))
+    return out
+
+
+def _isa(size):
+    """Our own drawing of the wheelchair symbol in a size x size square (u right, v up, origin at its middle), in few
+    vertices (an octagon head, straight limbs, the wheel as a 9-sided arc): about 80 triangles."""
+    s = size * 0.8
+
+    def P(u, v):
+        return ((u - 0.5) * s, (v - 0.5) * s)
+
+    def seg(a, b, w):
+        return LineString([P(*a), P(*b)]).buffer(w * s / 2, cap_style="flat", join_style="mitre")
+    parts = [shapely.Point(*P(0.55, 0.86)).buffer(0.085 * s, quad_segs=2),
+             seg((0.53, 0.76), (0.49, 0.42), 0.10), seg((0.50, 0.62), (0.68, 0.62), 0.07),
+             seg((0.44, 0.47), (0.76, 0.47), 0.10), seg((0.72, 0.51), (0.82, 0.20), 0.08), seg((0.78, 0.20), (0.94, 0.20), 0.07)]
+    cu, cv = P(0.44, 0.36)
+    ang = np.radians(np.linspace(100, 380, 10))                   # the wheel opens up and right
+    ro, ri = 0.27 * s, 0.19 * s
+    parts.append(Polygon([(cu + ro * math.cos(t), cv + ro * math.sin(t)) for t in ang] +
+                         [(cu + ri * math.cos(t), cv + ri * math.sin(t)) for t in ang[::-1]]))
+    return shapely.union_all(parts).simplify(0.005)
+
+
+def arrow_shape(at, heading, length, head_w=1.2, shaft_w=0.35):
+    """A straight arrow, our own shape: head head_w wide and 1.1 m long (0.4 of a short arrow), shaft shaft_w."""
+    hl = float(min(1.1, 0.4 * length))
+    hw, sw = float(head_w), float(shaft_w)
+    u0, u1 = -length / 2, length / 2
+    pts = [(u0, -sw / 2), (u1 - hl, -sw / 2), (u1 - hl, -hw / 2), (u1, 0.0), (u1 - hl, hw / 2), (u1 - hl, sw / 2), (u0, sw / 2)]
+    ca, sa = math.cos(math.radians(heading)), math.sin(math.radians(heading))
+    return Polygon([(at[0] + u * ca - v * sa, at[1] + u * sa + v * ca) for u, v in pts])
+
+
+def hatch_shape(pts, stripe_deg, spacing, line_w=0.10):
+    """A hatched area: its outline (a line_w line just inside it) and stripes at stripe_deg, `spacing` apart."""
+    poly = shapely.make_valid(Polygon(pts))
+    outline = shapely.difference(poly, poly.buffer(-line_w, join_style="mitre"))
+    ca, sa = math.cos(math.radians(stripe_deg)), math.sin(math.radians(stripe_deg))
+    c = poly.centroid
+    R = math.hypot(*(np.subtract(poly.bounds[2:], poly.bounds[:2]))) / 2 + 1
+    lines = []
+    for k in np.arange(-R, R + 1e-6, spacing):
+        ox, oy = c.x - sa * k, c.y + ca * k
+        lines.append(LineString([(ox - ca * R, oy - sa * R), (ox + ca * R, oy + sa * R)]))
+    stripes = shapely.intersection(MultiLineString(lines).buffer(line_w * 1.4 / 2, cap_style="flat"), poly)
+    return clean(shapely.union(outline, stripes), 1e-4)
+
+
+def mark_paint(inp: Inputs, white_lines=(), yellow_lines=()):
+    """The marks of MARKS_FILE (`markings` kind photo_marks names it, with what is not paint) and the hand-read
+    `markings` (kind hatch, arrow, accessible_bay): (white, yellow, blue) polygon lists and notes.
+
+    A hatched area within 3 m of an accessible-bay symbol is its access aisle: blue (the aisles look bluish beside
+    the blue squares on the photo; the colour is too faint to read as a number). Any other takes the colour of the
+    car park's stall lines within 20 m (YELLOW_LOT), white where there are none; a hand-read one says its colour."""
+    white, yellow, blue, notes = [], [], [], []
+    spec = next((m for m in inp.extra.get("markings", []) if m.get("kind") == "photo_marks"), None)
+    doc = {"symbols": [], "arrows": [], "hatches": []}
+    if spec:
+        doc = json.loads((SRC / "indiana" / spec["file"]).read_text())
+        nots = [shapely.Point(p).buffer(float(spec.get("not_within_m", 0.8))) for p in spec.get("not_marks") or []]
+        if nots:
+            no = shapely.union_all(nots)
+            doc["symbols"] = [s for s in doc["symbols"] if not no.contains(shapely.Point(s["at"]))]
+            doc["arrows"] = [s for s in doc["arrows"] if not no.contains(shapely.Point(s["at"]))]
+            doc["hatches"] = [h for h in doc["hatches"] if not no.contains(Polygon(h["pts"]).representative_point())]
+    hand = [m for m in inp.extra.get("markings", []) if m.get("kind") in ("hatch", "arrow", "accessible_bay")]
+    for m in hand:
+        if m["kind"] == "hatch":
+            doc["hatches"].append(m)
+        elif m["kind"] == "arrow":
+            doc["arrows"] += [{"at": a[:2], "heading_deg": a[2], "length_m": a[3] if len(a) > 3 else m.get("length_m", 3.0),
+                               "head_m": m.get("head_m", 0.9)} for a in m["arrows"]]
+        else:
+            doc["symbols"] += [{"at": a[:2], "head_deg": a[2], "size_m": m.get("size_m", SYMBOL_M)} for a in m["bays"]]
+    fig = {}
+    for s in doc["symbols"]:
+        size = SYMBOL_M
+        h = math.radians(s["head_deg"] - 90.0)                       # the figure's up along head_deg
+        ca, sa = math.cos(h), math.sin(h)
+        if size not in fig:
+            fig[size] = _isa(size)
+        F = affinity.affine_transform(fig[size], [ca, -sa, sa, ca, s["at"][0], s["at"][1]])
+        sq = affinity.affine_transform(box(-size / 2, -size / 2, size / 2, size / 2), [ca, -sa, sa, ca, s["at"][0], s["at"][1]])
+        blue.append(shapely.difference(sq, F))
+        white.append(F)
+    for a in doc["arrows"]:
+        white.append(arrow_shape(a["at"], a["heading_deg"], a["length_m"], a.get("head_m", 1.2), a.get("shaft_m", 0.35)))
+    sym = shapely.union_all([shapely.Point(s["at"]) for s in doc["symbols"]] or [Polygon()])
+    wl = shapely.union_all(list(white_lines) or [Polygon()])
+    yl = shapely.union_all(list(yellow_lines) or [Polygon()])
+    for hch in doc["hatches"]:
+        g = hatch_shape(hch["pts"], hch["stripe_deg"], hch["spacing_m"])
+        if hch.get("kind") != "hatch":                           # read off the photo: coloured by where it is
+            p_ = Polygon(hch["pts"])
+            dw = p_.distance(wl) if not wl.is_empty else 1e9
+            dy = p_.distance(yl) if not yl.is_empty else 1e9
+            hch["colour"] = ("blue" if not sym.is_empty and p_.distance(sym) <= 3.0 else
+                             "yellow" if dy < dw and dy <= 20.0 else "white")
+        {"blue": blue, "yellow": yellow}.get(hch.get("colour", "white"), white).append(g)
+    notes.append(f"{len(doc['symbols'])} accessible-bay symbols, {len(doc['arrows'])} arrows and {len(doc['hatches'])} hatched "
+                 "areas where the 2023 15 cm photo shows them (worlds_src/indiana/" + (spec or {}).get("file", "-") + " and markings)")
+    return white, yellow, blue, notes
+
+
+def yellow_kerbs(reg):
+    """Stretches of the curb line painted yellow where the 2023 15 cm photo of the whole campus shows yellow on the
+    kerb: along each curb line every 0.2 m, a pixel within 0.5 m of it either way is yellow paint if it is bright
+    (over 125 of 255), red and green within 25 of each other and their mean over blue by more than 28; a stretch is
+    yellow where most of 1 m is, gaps under 1 m closed, 1.5 m or longer, and its paint's 90th percentile is over
+    blue by 36 or more (pale concrete kerbs and spring lawn reach 28 to 34, painted kerbs 39 to 50). Returns a
+    MultiLineString along the model's curb line."""
+    from shapely.ops import substring
+    meta = json.loads((SRC / "indiana" / "meta.json").read_text())
+    if "campus_img_15cm" not in meta or not len(reg["faces"]):
+        return MultiLineString()
+    ph, x0, y1, mx, my = _photo(meta, "campus_img_15cm")
+    R = reg["R"]
+    shapely.prepare(R)
+
+    def px(X, Y):
+        c = np.clip(((X - x0) / mx).astype(int), 0, ph.shape[1] - 1)
+        r = np.clip(((y1 - Y) / my).astype(int), 0, ph.shape[0] - 1)
+        return ph[r, c]
+    merged = shapely.line_merge(MultiLineString([[(a, b), (c, d)] for a, b, c, d in reg["faces"]]))
+    step, out = 0.2, []
+    for ln in shapely.get_parts(merged):
+        if ln.length < 1.5:
+            continue
+        s_ = np.arange(step / 2, ln.length, step)
+        P = shapely.get_coordinates(ln.interpolate(s_))
+        Q = shapely.get_coordinates(ln.interpolate(np.minimum(s_ + 0.1, ln.length))) - \
+            shapely.get_coordinates(ln.interpolate(np.maximum(s_ - 0.1, 0)))
+        Q /= np.linalg.norm(Q, axis=1, keepdims=True) + 1e-9
+        nrm = np.c_[Q[:, 1], -Q[:, 0]]
+        flag, ymax = np.zeros(len(s_), bool), np.zeros(len(s_))
+        for o in np.arange(-0.5, 0.5 + 1e-6, 0.1):
+            rgb = px(P[:, 0] + nrm[:, 0] * o, P[:, 1] + nrm[:, 1] * o)
+            Lm = rgb @ np.array([0.299, 0.587, 0.114])
+            y = (rgb[:, 0] + rgb[:, 1]) / 2 - rgb[:, 2]
+            ok = (Lm > 125) & (np.abs(rgb[:, 0] - rgb[:, 1]) < 25) & (y > 28)
+            flag |= ok
+            ymax = np.maximum(ymax, np.where(ok, y, 0))
+        sm = np.convolve(flag.astype(float), np.ones(5) / 5, "same") > 0.5
+        runs = []
+        for r0, r1 in _runs(sm):
+            if runs and (r0 - runs[-1][1]) * step <= 1.0:
+                runs[-1] = (runs[-1][0], r1)
+            else:
+                runs.append((r0, r1))
+        for r0, r1 in runs:
+            yy = ymax[r0:r1 + 1][ymax[r0:r1 + 1] > 0]
+            if (r1 - r0 + 1) * step >= 1.5 and len(yy) and np.percentile(yy, 90) >= 36:
+                out.append(substring(ln, max(0.0, s_[r0] - step / 2), min(ln.length, s_[r1] + step / 2)))
+    return MultiLineString([np.asarray(g.coords) for g in out if g.geom_type == "LineString"]) if out else MultiLineString()
+
+
 def paint_regions(inp: Inputs, reg, segs):
-    """White crosswalks where a mapped crossing runs over asphalt; the yellow walking lane from the markings."""
+    """White crosswalks where a mapped crossing runs over asphalt; the yellow walking lane from the markings; stall
+    and street lines, accessible bays, arrows and hatched areas read off the 2023 photo. Returns white, yellow and
+    blue paint, none overlapping another."""
     asph = reg["ASPH"]
+    # a hand-read hatch that says `on_concrete` crosses a concrete drive at road level (a pad), not asphalt
+    conc = [Polygon(m["pts"]) for m in inp.extra.get("markings", []) if m.get("kind") == "hatch" and m.get("on_concrete")]
+    if conc:
+        asph = shapely.union(asph, shapely.intersection(reg["PADS"], shapely.union_all(conc)))
     white, yellow, notes = [], [], []
     for a, b, w, kind, name in segs:
         if kind != "crossing":
@@ -988,13 +1507,25 @@ def paint_regions(inp: Inputs, reg, segs):
     white += sw
     yellow += sy
     notes.append(f"{ns} stall lines read off the 2023 15 cm photos")
+    mw, my_, blue, mnotes = mark_paint(inp, sw, sy)
+    notes += mnotes
     lw, ly, nl = street_lines(inp, reg, shapely.union_all(white) if white else Polygon())
     white += lw
     yellow += ly
     notes.append(f"{nl} lane lines and stop bars on 173rd Street read off the 2023 15 cm photo")
-    W = clean(shapely.intersection(shapely.union_all(white), asph), 0.002) if white else Polygon()
-    Y = clean(shapely.intersection(shapely.union_all(yellow), asph), 0.002) if yellow else Polygon()
-    return W, Y, notes
+    # marks lie over stall lines where both were read: the marks win (a symbol's square, an aisle's hatching)
+    B = clean(shapely.intersection(shapely.union_all(blue), asph), 0.002) if blue else Polygon()
+    M = shapely.union_all(mw + my_) if mw or my_ else Polygon()
+    W = shapely.union_all(white) if white else Polygon()
+    Y = shapely.union_all(yellow) if yellow else Polygon()
+    W, Y = shapely.difference(W, shapely.union(B, M)), shapely.difference(Y, shapely.union(B, M))
+    if mw:
+        W = shapely.union(shapely.difference(W, shapely.union_all(my_) if my_ else Polygon()), shapely.union_all(mw))
+    if my_:
+        Y = shapely.union(shapely.difference(Y, shapely.union_all(mw) if mw else Polygon()), shapely.union_all(my_))
+    W = clean(shapely.intersection(shapely.difference(W, B), asph), 0.002)
+    Y = clean(shapely.intersection(shapely.difference(Y, shapely.union(B, W)), asph), 0.002)
+    return W, Y, B, notes
 
 
 # ---- trees -----------------------------------------------------------------------------------------------
@@ -1267,6 +1798,17 @@ class Glb:
         self.g.accessors.append(a)
         return len(self.g.accessors) - 1
 
+    def _normals(self, q) -> int:
+        """Normals as KHR_mesh_quantization's signed bytes (c / 127, padded to 4 bytes a vertex): a third of the
+        float bytes, at most 0.5 deg off; glTFast and Blender read them."""
+        b = np.zeros((len(q), 4), np.int8)
+        b[:, :3] = q
+        a = self.gl.Accessor(bufferView=self._view(b.tobytes(), 34962), componentType=5120, normalized=True,
+                             count=int(len(q)), type="VEC3")
+        self.g.bufferViews[a.bufferView].byteStride = 4
+        self.g.accessors.append(a)
+        return len(self.g.accessors) - 1
+
     def texture(self, name: str, data: bytes, mime: str, clamp=False) -> int:
         self.g.images.append(self.gl.Image(name=name, mimeType=mime, bufferView=self._view(data)))
         self.g.textures.append(self.gl.Texture(name=name, sampler=1 if clamp else 0, source=len(self.g.images) - 1))
@@ -1303,14 +1845,14 @@ class Glb:
             step = 21845
             for t0 in range(0, ntris, step):
                 sl = slice(3 * t0, 3 * min(ntris, t0 + step))
-                cols = [np.round(P[sl], 5), np.round(N[sl], 4), np.round(UV[sl], 5)]
+                cols = [np.round(P[sl], 5), np.clip(np.round(N[sl] * 127.0), -127, 127), np.round(UV[sl], 5)]
                 if C is not None:
                     cols.append(np.round(C[sl] * 255))
                 rows = np.ascontiguousarray(np.concatenate(cols, 1).astype(np.float32)) + 0.0
                 uniq, inv = np.unique(rows.view([("", rows.dtype)] * rows.shape[1]), return_inverse=True)
                 Vt = uniq.view(rows.dtype).reshape(-1, rows.shape[1])
                 attr = self.gl.Attributes(POSITION=self._acc(Vt[:, 0:3].astype(np.float32), 5126, "VEC3", 34962, bounds=True),
-                                          NORMAL=self._acc(Vt[:, 3:6].astype(np.float32), 5126, "VEC3", 34962),
+                                          NORMAL=self._normals(Vt[:, 3:6]),
                                           TEXCOORD_0=self._acc(Vt[:, 6:8].astype(np.float32), 5126, "VEC2", 34962))
                 if C is not None:
                     attr.COLOR_0 = self._acc(np.clip(Vt[:, 8:12], 0, 255).astype(np.uint8), 5121, "VEC4", 34962, normalized=True)
@@ -1345,9 +1887,12 @@ class Glb:
         while len(self.blob) % 4:
             self.blob.append(0)
         self.g.buffers = [gl.Buffer(byteLength=len(self.blob))]
+        ext = ["KHR_mesh_quantization"] if any(a.componentType == 5120 for a in self.g.accessors) else []
         if any(n.extensions and "EXT_mesh_gpu_instancing" in n.extensions for n in self.g.nodes):
-            self.g.extensionsUsed = ["EXT_mesh_gpu_instancing"]
-            self.g.extensionsRequired = ["EXT_mesh_gpu_instancing"]
+            ext.append("EXT_mesh_gpu_instancing")
+        if ext:
+            self.g.extensionsUsed = list(ext)
+            self.g.extensionsRequired = list(ext)
         self.g.set_binary_blob(bytes(self.blob))
         self.g.save_binary(str(path))
         return path.stat().st_size
@@ -1521,6 +2066,7 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
             T[name]["normal"] = glb.texture(f"ground_{name}_normal", gt.encode(nm, "jpeg", 88), "image/jpeg")
     white_lin = float(srgb_to_linear(238))
     yellow = srgb_to_linear((232, 184, 40)) / white_lin
+    blue = srgb_to_linear((40, 92, 170)) / white_lin           # accessible-bay blue: a guess, close to US practice
 
     def mat(name, tname, rough, factor=(1, 1, 1, 1), alpha=None, double=False, normal_scale=1.0, cutoff=0.5):
         mats_used.append({"name": name, "source": f"procedural, tools/unity_look/ground_textures.py ({tname})",
@@ -1533,13 +2079,16 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
          "pavers": mat("ground_brick_pavers", "pavers", 0.9),
          "ring": mat("ground_brick_ring", "pavers", 0.9, (0.86, 0.6, 0.5, 1)),     # red-brown brick: a guess
          "pad": mat("ground_pad_concrete", "plaza", 0.84, (0.93, 0.93, 0.93, 1)),
+         "slab": mat("ground_building_slab", "plaza", 0.88, (0.78, 0.78, 0.77, 1)),   # plain grey concrete: chosen
          "road": mat("ground_asphalt_road", "asphalt", 0.9, (0.82, 0.82, 0.84, 1)),
          "street": mat("ground_concrete_street", "street", 0.85),
          "park": mat("ground_asphalt_car_park", "asphalt", 0.92),
          "curb": mat("ground_curb_concrete", "curb", 0.8),
+         "curb_yellow": mat("ground_curb_yellow", "curb", 0.7, (float(yellow[0]), float(yellow[1]), float(yellow[2]), 1.0)),
          "domes": mat("ground_warning_domes", "domes", 0.72),
          "white": mat("ground_paint_white", "paint", 0.62),
          "yellow": mat("ground_paint_yellow", "paint", 0.62, (float(yellow[0]), float(yellow[1]), float(yellow[2]), 1.0)),
+         "blue": mat("ground_paint_blue", "paint", 0.62, (float(blue[0]), float(blue[1]), float(blue[2]), 1.0)),
          "bark": mat("ground_bark", "bark", 0.95),
          "leaves": mat("ground_leaves", "leaves", 0.85, (0.72, 0.75, 0.72, 1)),   # the crown's shaded inside
          "cards": mat("ground_leaf_cards", "leaf_card", 0.85, alpha="MASK", double=True)}
@@ -1552,10 +2101,12 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
         count = 0 if instances is None else len(instances[0])
         glb.stats["triangles_drawn"] += ntri * max(1, count)
         nodes.append({"index": ni, "name": name, "category": category, "render": True, "collider": "none",
-                      "surface": surface, "static": True, "triangles": int(ntri), "instances": int(count)})
+                      "surface": surface, "static": True, "triangles": int(ntri), "instances": int(count),
+                      # every node has the same keys (JsonUtility): the building a slab lies under, or ""
+                      "building_id": (extra or {}).get("building_id", "")})
         log(f"  {name}: {ntri} triangles" + (f" x {count} instances" if count else ""))
 
-    # lawns: turf (the lawn's own surface), lawn at walk level (along curbs, under buildings), the edge skirts
+    # lawns: turf (the lawn's own surface), lawn at walk level (along curbs), the edge skirts
     tr = [(t["e"], t["n"], t["h"], t["cr"]) for t in trees]
     tint_l = lawn_tint(tr, seed + 11)
     shade_zone = shapely.union_all([shapely.Point(t["e"], t["n"]).buffer(t["cr"] + 1.0, 8) for t in trees])
@@ -1579,6 +2130,34 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
         P, N, UV = vertical_quads(S, n, 0.0, lawn_z, tile["grass"])
         lawn.add(P, N, UV, tint_l(P[:, 0], P[:, 1]))
     add_node("ground_lawn", "lawn", "lawn", [(lawn, M["grass"])])
+
+    # the slab-on-grade under each building (plain concrete, no lawn): SLAB_DOWN under walk level, so that it does not
+    # flicker with the building's own floor and door sills there, or the lawn's height where the generator's turf reaches
+    # in under the outline (its raster edge), so it stays within the 0.01 m rule; the step is under the walls. One node
+    # a building (`building_id`): the interiors layer hides the slab of a building it furnishes, so its own lowest
+    # floor is the floor (docs/unity/layers.md).
+    shapely.prepare(reg["TURF"])
+
+    def slab_part(geom, z):
+        on_turf = clean(shapely.intersection(geom, reg["TURF"]), 1e-6)
+        off = clean(shapely.difference(geom, on_turf), 1e-6)
+        part = Part()
+        part.add(*flat(triangulate_cells(off, LAWN_CELL), z, uv_s))
+        if not on_turf.is_empty:
+            part.add(*flat(tri_geom(on_turf), lawn_z, uv_s))
+        return part
+    uv_s = planar_uv(tile["plaza"])
+    slab_area = 0.0
+    for bid, geom in sorted(reg["SLABS"].items()):
+        add_node(f"ground_slab_{bid}", "building_slab", "building", [(slab_part(geom, curb - SLAB_DOWN), M["slab"])],
+                 extra={"building_id": bid})
+        slab_area += geom.area
+    if not reg["OPEN_SLAB"].is_empty:
+        add_node("ground_slab_open_floors", "open_floor_slab", "walk",
+                 [(slab_part(reg["OPEN_SLAB"], edge_z(curb)), M["slab"])])
+    notes.append(f"building slabs: the ground inside {len(reg['SLABS'])} building outlines ({slab_area:.0f} m2, courtyards "
+                 f"and open ground floors left out) is plain concrete (ground_slab_<building id>), not lawn; "
+                 f"{reg['OPEN_SLAB'].area:.1f} m2 of lawn under open ground floors is concrete too (ground_slab_open_floors)")
     far = Part()
     far.add(*flat(tri_geom(shapely.difference(box(*PLANE), box(*BOX))), 0.0, uv_g,
                   lambda e, n: np.c_[np.full((len(e), 3), 0.84), np.ones(len(e))]))
@@ -1661,9 +2240,9 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
                      "to the raised level, as the collision; no warning strip")
 
     # asphalt, pads and paint
-    white, yel, pnotes = paint_regions(inp, reg, segs)
+    white, yel, blu, pnotes = paint_regions(inp, reg, segs)
     notes += pnotes
-    paint = shapely.union(white, yel)
+    paint = shapely.union_all([white, yel, blu])
     asph = clean(shapely.difference(reg["ASPH"], paint), 1e-4)
     park = clean(shapely.intersection(asph, reg["PARK"]), 1e-3)
     road = clean(shapely.difference(asph, reg["PARK"]), 1e-4)
@@ -1678,7 +2257,7 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
     uv_a = planar_uv(tile["asphalt"])
     roads.add(*flat(triangulate_cells(road, ROAD_CELL), 0.0, uv_a, tint_r))
     parks.add(*flat(triangulate_cells(park, ROAD_CELL), 0.0, uv_a, tint_r))
-    pads.add(*flat(tri_geom(reg["PADS"]), 0.0, planar_uv(tile["plaza"])))
+    pads.add(*flat(tri_geom(clean(shapely.difference(reg["PADS"], paint), 1e-4)), 0.0, planar_uv(tile["plaza"])))
     add_node("ground_roads", "road", "road", [(roads, M["road"])] + ([(concs, M["street"])] if len(concs) else []))
     add_node("ground_car_parks", "car_park", "road", [(parks, M["park"])])
     add_node("ground_pads", "pad", "road", [(pads, M["pad"])])
@@ -1687,15 +2266,26 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
         low.add(*flat(tri_geom(reg["LOWL"]), 0.0, uv_g, tint_l))
         add_node("ground_lawn_low", "lawn_low", "lawn", [(low, M["grass"])])
         notes.append(f"lawn at road level (ground.lawn_at_road_level): {reg['LOWL'].area:.0f} m2")
-    pw, py = Part(), Part()
+    pw, py, pb = Part(), Part(), Part()
     pw.add(*flat(tri_geom(white), PAINT_LIFT, planar_uv(tile["paint"])))
     py.add(*flat(tri_geom(yel), PAINT_LIFT, planar_uv(tile["paint"])))
-    add_node("ground_paint_white", "paint", "road", [(pw, M["white"])])
+    pb.add(*flat(tri_geom(blu), PAINT_LIFT, planar_uv(tile["paint"])))
+    # the blue of the accessible bays rides in the white paint's node (the ground check knows the paint nodes)
+    add_node("ground_paint_white", "paint", "road", [(pw, M["white"])] + ([(pb, M["blue"])] if len(pb) else []))
     add_node("ground_paint_yellow", "paint", "road", [(py, M["yellow"])])
 
-    # curbs: faces up to the chamfer, the chamfer, the curb's top
-    cb = Part()
-    cb.add(*curb_faces(reg["faces"], reg["R"], curb - CHAMFER, tile["curb"]))
+    # curbs: faces up to the chamfer, the chamfer, the curb's top; yellow where the photo shows the kerb painted
+    cb, cy_ = Part(), Part()
+    YK = yellow_kerbs(reg)
+    fmid = (reg["faces"][:, :2] + reg["faces"][:, 2:]) / 2
+    on_y = shapely.dwithin(YK, shapely.points(fmid), 0.02) if not YK.is_empty else np.zeros(len(fmid), bool)
+    cb.add(*curb_faces(reg["faces"][~on_y], reg["R"], curb - CHAMFER, tile["curb"]))
+    YB = Polygon()
+    if on_y.any():
+        cy_.add(*curb_faces(reg["faces"][on_y], reg["R"], curb - CHAMFER, tile["curb"]))
+        YB = shapely.union_all([LineString(f.reshape(2, 2)).buffer(CURB_TOP_W + 0.05, cap_style="flat") for f in reg["faces"][on_y]])
+        notes.append(f"yellow kerbs where the 2023 photo shows yellow on the kerb: {YK.length:.0f} m along the curb line, "
+                     f"{int(on_y.sum())} curb face segments (face, chamfer and top)")
     lines = shapely.linestrings(reg["faces"].reshape(-1, 2, 2))
     ftree = shapely.STRtree(lines)
 
@@ -1710,9 +2300,14 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
         fn = reg["face_n"][idx]
         v = np.c_[fn, np.ones(len(fn))]
         return v / np.linalg.norm(v, axis=1, keepdims=True)
-    cb.add(*flat(tri_geom(reg["CHAMF"]), edge_z(chamfer_z), planar_uv(tile["curb"]), normals=chamfer_n))
-    cb.add(*flat(tri_geom(reg["CURB_TOP"]), edge_z(curb), planar_uv(tile["curb"])))
-    add_node("ground_curbs", "curb", "curb", [(cb, M["curb"])])
+    for part, keep in ((cb, False), (cy_, True)):
+        if keep and YB.is_empty:
+            continue
+        ch = clean(shapely.intersection(reg["CHAMF"], YB) if keep else shapely.difference(reg["CHAMF"], YB), 1e-9)
+        top = clean(shapely.intersection(reg["CURB_TOP"], YB) if keep else shapely.difference(reg["CURB_TOP"], YB), 1e-9)
+        part.add(*flat(tri_geom(ch), edge_z(chamfer_z), planar_uv(tile["curb"]), normals=chamfer_n))
+        part.add(*flat(tri_geom(top), edge_z(curb), planar_uv(tile["curb"])))
+    add_node("ground_curbs", "curb", "curb", [(cb, M["curb"])] + ([(cy_, M["curb_yellow"])] if len(cy_) else []))
 
     # trees: one trunk shape and `crowns` crown shapes, placed at every measured tree (EXT_mesh_gpu_instancing)
     rng = np.random.default_rng(seed + 21)
@@ -1806,7 +2401,7 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
             "Positions, outlines, curb lines, levels and trunk positions come from the generator run and the truth "
             "layer; the looks are new and procedural. No collider anywhere: the truth layer's Collision group stays.",
             "The lawn is one surface at 0.1575 m, halfway between the generator's turf (0.165 m) and its walk level "
-            "(0.15 m: lawn within 1 m of curbs and ramps, and under buildings), so it is 7.5 mm from either; walks, "
+            "(0.15 m: lawn within 1 m of curbs and ramps), so it is 7.5 mm from either; walks, "
             "plazas and curb tops at 0.15 m (their corners on the lawn's edge at 0.1575 m, no gaps); car surfaces at "
             "0 m; ramps 1:12 as the collision; paint and warning strips 2 mm up, cut out of what they lie on.",
             "The curb line is the collision's, simplified within 8 mm.",
@@ -1821,11 +2416,21 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--from", dest="src", required=True, help="a finished campus generator run (tools/gen_campus.py with explicit outputs)")
     ap.add_argument("--truth", required=True, help="folder with campus.glb and campus_manifest.json (the truth layer)")
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", help="output folder (not with --read-marks)")
+    ap.add_argument("--read-marks", action="store_true",
+                    help=f"read the car parks' painted marks off the 2023 photo into worlds_src/indiana/{MARKS_FILE} and stop")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--no-tufts", action="store_true")
     ap.add_argument("--crowns", type=int, default=8, help="how many crown shapes the trees share")
     a = ap.parse_args()
+    if a.read_marks:
+        inp = Inputs(Path(a.src), Path(a.truth))
+        marks = read_marks(inp, build_regions(inp))
+        (SRC / "indiana" / MARKS_FILE).write_text(json.dumps(marks, indent=0) + "\n")
+        print({k: len(v) for k, v in marks.items()})
+        return
+    if not a.out:
+        ap.error("--out is needed")
     m = build(Path(a.src), Path(a.truth), Path(a.out), a.seed, not a.no_tufts, a.crowns)
     print(json.dumps(m["counts"], indent=1))
 

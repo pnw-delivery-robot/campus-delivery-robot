@@ -139,6 +139,21 @@ class Wall:
         return math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
 
 
+def apart(spans, others):
+    """The parts of the spans that none of the others covers."""
+    out = []
+    for a, b in spans:
+        for c, d in sorted(others):
+            if d <= a or c >= b:
+                continue
+            if c - a > 0.01:
+                out.append((a, c))
+            a = max(a, d)
+        if b - a > 0.01:
+            out.append((a, b))
+    return out
+
+
 def quad(m, mat, a, b, c, d):
     """A flat face, its corners counter-clockwise seen from outside."""
     a, b, c, d = (np.array(p, float) for p in (a, b, c, d))
@@ -181,13 +196,14 @@ def tier(kit, m, w, s0, s1, z0, z1, bays=(), win=None, trim=(0.0, 0.0), split=No
         cur = a
         while g < b - 0.3:
             panel(cur, g - JOINT / 2)
-            rect(m, joint, w, g - JOINT / 2, g + JOINT / 2, f0, f1, 0.03)
+            rect(m, joint, w, g - JOINT / 2 - 0.03, g + JOINT / 2 + 0.03, f0, f1, 0.03)   # it reaches behind the
+            # panels' edges: seen at a slant, a strip as wide as the joint left a slit into the building
             cur, g = g + JOINT / 2, g + MOD
         panel(cur, b)
         if split is not None:
-            rect(m, joint, w, a, b, split - 0.02, split + 0.02, 0.03)
-        rect(m, joint, w, a, b, z0, f0, 0.03)
-        rect(m, joint, w, a, b, f1, z1, 0.03)
+            rect(m, joint, w, a, b, split - 0.05, split + 0.05, 0.03)
+        rect(m, joint, w, a, b, z0, f0 + (0.03 if f0 > z0 else 0), 0.03)
+        rect(m, joint, w, a, b, f1 - (0.03 if z1 > f1 else 0), z1, 0.03)
         if cap:
             quad(m, pier, w.pt(a, z1), w.pt(b, z1), w.pt(b, z1, DEPTH), w.pt(a, z1, DEPTH))
     cur = s0
@@ -244,6 +260,37 @@ def inset(ring, t):
         d1, d2 = (p - a) / np.linalg.norm(p - a), (b - p) / np.linalg.norm(b - p)
         n1, n2 = np.array((-d1[1], d1[0])), np.array((-d2[1], d2[0]))
         out.append(tuple(p + t * (n1 + n2) / (1 + float(n1 @ n2))))
+    return out
+
+
+def _inside(ring, x, y):
+    """Even-odd test of a point against a ring."""
+    c = False
+    for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            c = not c
+    return c
+
+
+def overhang(outer, inner, tuck):
+    """Rectangles covering what lies inside the axis-aligned ring outer and outside inner shrunk by tuck (both in
+    the plan frame, counter-clockwise): the underside of an overhang down to just behind the walls below it."""
+    inner = inset(inner, tuck)
+    xs = sorted({round(p[0], 4) for p in outer + inner})
+    ys = sorted({round(p[1], 4) for p in outer + inner})
+    out = []
+    for y0, y1 in zip(ys, ys[1:]):
+        run = None
+        for x0, x1 in zip(xs, xs[1:]):
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            if _inside(outer, cx, cy) and not _inside(inner, cx, cy):
+                run = (run[0], x1) if run else (x0, x1)
+                continue
+            if run:
+                out.append([(run[0], y0), (run[1], y0), (run[1], y1), (run[0], y1)])
+            run = None
+        if run:
+            out.append([(run[0], y0), (run[1], y0), (run[1], y1), (run[0], y1)])
     return out
 
 
@@ -343,6 +390,13 @@ def build(kit):
             mine = [q for q in bays[floor][key[0]] if lo < q[0] < hi]
             split = WIN[2][0] if floor == 2 else WIN[3][1]
             tier(kit, panels, w, 0.0, w.L, z0, z1, mine, WIN[floor], trim, split, floor == 3)
+        # where a bay of one storey ends at a flush panel of the other: its sill or soffit, or one looks in over the panel
+        two, three = ([(s0 - 0.05, s1 + 0.05) for s0, s1 in w.spans(q for q in bays[f_][key[0]] if lo < q[0] < hi)] for f_ in (2, 3))
+        for z, part in ((BRICK, apart(two, [])), (SEAM, apart(three, two))):
+            for s0, s1 in part:
+                quad(panels, kit.mat("nelson_panel"), w.pt(s0, z), w.pt(s1, z), w.pt(s1, z, DEPTH), w.pt(s0, z, DEPTH))
+        for s0, s1 in apart(two, three):
+            quad(panels, kit.mat("nelson_panel"), w.pt(s0, SEAM, DEPTH), w.pt(s1, SEAM, DEPTH), w.pt(s1, SEAM), w.pt(s0, SEAM))
         kit.facade(hit, "steel_grey", *w.ends(), g + BRICK, g + TOP)
     for (xa, xb), sy in (((LX0, LX1), -1), ((LX1, LX0), 1)):          # the sides of the link's recess, upper floors
         for p0, p1 in (((xa, sy * Y1), (xa, sy * LY)), ((xb, sy * LY), (xb, sy * Y1))):
@@ -365,7 +419,11 @@ def build(kit):
     brick = "brick_red_brown"
     soffit = [(X0, Y0), (LX0, Y0), (LX0, -LY), (LX1, -LY), (LX1, Y0), (X1, Y0),
               (X1, Y1), (LX1, Y1), (LX1, LY), (LX0, LY), (LX0, Y1), (X0, Y1)]
-    kit.cap(ground, "nelson_soffit", [f(*p) for p in soffit], g + BRICK, up=False)
+    # the soffit is seen only where the upper floors overhang the ground-floor walls: a strip round the building,
+    # tucked 0.05 m in behind the ground-floor wall line, never a plate across the inside (its stairs and rooms)
+    for cell in overhang(soffit, [(GX0, -GY), (GLX0, -GY), (GLX0, -LY), (GLX1, -LY), (GLX1, -GY), (GX1, -GY),
+                                  (GX1, GY), (GLX1, GY), (GLX1, LY), (GLX0, LY), (GLX0, GY), (GX0, GY)], 0.05):
+        kit.cap(ground, "nelson_soffit", [f(*p) for p in cell], g + BRICK, up=False)
     kit.cap(hit, "steel_grey", [f(*p) for p in soffit], g + BRICK, up=False)
     # the ground floor's collision runs on the truth outline (the upper floors' face): it shuts the 0.3 to 0.4 m
     # set-back under the overhang and the two 1.3 m deep entrance recesses of the link, one storey high (as _halls.py)

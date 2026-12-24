@@ -78,7 +78,7 @@ def main() -> int:
         return 1
     meta = json.loads((ROOT / "worlds_src/indiana/meta.json").read_text())
     route_pic = Picture(tex / "route.jpg", meta["route_img"]["ext"], meta["lat0"], meta["lon0"])
-    campus_pic = Picture(tex / "aerial.jpg", meta["img"]["ext"], meta["lat0"], meta["lon0"])
+    campus_pic = Picture(tex / "aerial.jpg", meta.get("campus_img_15cm", meta["img"])["ext"], meta["lat0"], meta["lon0"])
     lv = np.load(SHARE / "campus/levels.npz")
     z, x0, y1, res = lv["z_mm"], float(lv["x0"]), float(lv["y1"]), float(lv["res"])
     curb = int(z.max())
@@ -106,7 +106,7 @@ def main() -> int:
     #    walkway, so it cannot answer this; the painter keeps what the photo itself shows beside it
     #    (255 concrete, 128 cannot tell: shadow or under a roof, 0 something else).
     ev_route = Picture(tex / "route_photo_concrete.png", meta["route_img"]["ext"], meta["lat0"], meta["lon0"])
-    ev_campus = Picture(tex / "aerial_photo_concrete.png", meta["img"]["ext"], meta["lat0"], meta["lon0"])
+    ev_campus = Picture(tex / "aerial_photo_concrete.png", meta.get("campus_img_15cm", meta["img"])["ext"], meta["lat0"], meta["lon0"])
 
     def evidence(x, y):
         for pic in (ev_route, ev_campus):

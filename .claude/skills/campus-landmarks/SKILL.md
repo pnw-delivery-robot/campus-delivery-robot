@@ -43,7 +43,7 @@ its own looks and a simple collision shell. Everything here is "simulation only"
 1. **Heights: the 2018 IndianaMap lidar** (CC0), per roof part, read with a tool, never by eye. Nothing built after 2018
    is in it (Nelson 2023, Calumet Hall 2026, the bell tower's walk).
 2. **Positions: the 2023 15 cm aerial** (CC0) and the 2025 NAIP for newer buildings. Roofs in the aerial lean away from
-   the camera: wall feet, not roof edges, give the outline; check roof plant against the lidar.
+   the camera: wall feet, not roof edges, give the outline (deep eaves: walls inside the outline, `kit.eaves`, as on the halls); check roof plant against the lidar.
 3. **Outlines, outer doors and windows: Purdue's facilities floor plans** (Purdue sign-in, D-026). Only what anyone can
    see from outside goes in this repo, labelled `"floor plan, exterior only"`. Never rooms, room names or numbers, uses,
    interior walls, people, the plans' facility or sheet numbers, nor a picture or trace of a plan. The plan geometry is

@@ -162,7 +162,7 @@ def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roof
     else:
         (tex / "painted.json").unlink(missing_ok=True)
         shutil.copyfile(SRC / "indiana" / meta["img"]["file"], tex / "aerial.jpg")
-    photos = [("ground.obj", extent(meta["img"]["ext"]), True)]
+    photos = [("ground.obj", extent(campus_paint.aerial_ext(meta) if look == "clear" else meta["img"]["ext"]), True)]
     hi = ""
     if "route_img" in meta:  # sharper strip along the SULB -> Calumet Hall route (0.15 m pixels)
         if look != "clear":
@@ -188,7 +188,8 @@ def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roof
         maps = []                         # the sharp one first
         for key, name in (("route_img", "route_surface.png"), ("img", "aerial_surface.png")):
             if key in meta and (tex / name).exists():
-                maps.append((np.asarray(Image.open(tex / name)), extent(meta[key]["ext"])))
+                maps.append((np.asarray(Image.open(tex / name)),
+                             extent(campus_paint.aerial_ext(meta) if key == "img" else meta[key]["ext"])))
 
         def surface_at(X, Y):
             res = np.full(X.shape, 255, np.uint8)             # off every map: not lawn
@@ -721,7 +722,7 @@ def main() -> None:
     unknown = set(details["buildings"]) - {b.get("name") for b in buildings}
     assert not unknown, f"building details for buildings that do not exist: {sorted(unknown)}"
     plans = {b["name"]: cb.plan(b, details["buildings"][b["name"]], building_height(b, extra["defaults"]), ground.curb)
-             for b in buildings if b.get("name") in details["buildings"]}
+             for b in buildings if b.get("name") in details["buildings"] and cb.reshapes(details["buildings"][b["name"]])}
     yards = [c for p in plans.values() for c in p["courtyards"]]
 
     def in_building(x, y, pts, margin=0.0):      # a courtyard is not inside its building: its trees stay
@@ -931,8 +932,8 @@ def main() -> None:
             ax.plot(x, y, "o", color="#1d3557", ms=7, zorder=6)
             ax.annotate(label, (x, y), xytext=(6, 6), textcoords="offset points", fontsize=8, weight="bold", zorder=6)
         ax.set_aspect("equal")
-        ax.set_xlim(-280, 330)
-        ax.set_ylim(-520, 440)
+        ax.set_xlim(cg.X0, cg.X0 + cg.W * cg.RES)
+        ax.set_ylim(cg.Y1 - cg.H * cg.RES, cg.Y1)
         ax.set_xlabel("x east (m)")
         ax.set_ylabel("y north (m)")
         ax.set_title(f"PNW Hammond walkways: SULB to Calumet Hall, {length:.0f} m (red)\n"
