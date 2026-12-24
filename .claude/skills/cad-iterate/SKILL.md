@@ -7,7 +7,8 @@ description: Change the campus delivery cart's design (params/cart.yaml or the b
 
 The cart is described once in `params/cart.yaml` (metres). `cad/src/*.py` turns it into a styled
 build123d model (millimetres, Z up, X forward, origin on the ground under the body centre).
-The `cad` skill covers build123d and the `cad` tool in general; this skill is the project's loop.
+The `cad` skill covers build123d and the `cad` tool in general; this skill is the project's loop for one change.
+Designing something new (a mount, a subsystem), or with several agents: `cad-orchestrator`.
 
 ## Setup (once per machine)
 
