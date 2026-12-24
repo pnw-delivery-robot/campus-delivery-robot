@@ -33,8 +33,8 @@ namespace Pnw.CampusSim
         public Footprint footprint = new Footprint();
         public Sensors sensors = new Sensors();
 
-        // Not in cart.json schema 1 (tools/unity_export.py does not export params/cart.yaml "body"). Read when a
-        // later export adds it; until then CartBuilder says which stand-in it used for the body's underside.
+        // params/cart.yaml "body", exported by tools/unity_export.py since 18 Dec 2026 (still schema 1: an older
+        // cart.json simply lacks it, and CartBuilder then says which stand-in it used for the body's underside).
         public BodySpec body = new BodySpec();
 
         [Serializable]
@@ -97,15 +97,15 @@ namespace Pnw.CampusSim
             public Motor motor = new Motor();
         }
 
-        /// <summary>drivetrain.motor: one wheel's gearmotor (params/cart.yaml). Read by LawnDrag for its torque cap.</summary>
+        /// <summary>drivetrain.motor: one wheel's gearmotor (params/cart.yaml). The physical drive's torque law (WheelMotor).</summary>
         [Serializable]
         public class Motor
         {
             public float mass;
-            public float stall_torque;       // N.m at the wheel, from the datasheet
-            public float continuous_torque;  // N.m the motor sustains; LawnDrag's default cap
-            public float no_load_rpm;
-            public float sim_torque_limit;   // N.m, the flat cap the Gazebo simulator used by default
+            public float stall_torque;       // N.m at the wheel (gearbox output), from the datasheet
+            public float continuous_torque;  // N.m the motor sustains; LawnDrag's cap in the old speed model
+            public float no_load_rpm;        // at the wheel
+            public float sim_torque_limit;   // N.m, the current limit of the simulated drive (Gazebo's default cap)
         }
 
         [Serializable]
@@ -120,6 +120,13 @@ namespace Pnw.CampusSim
         public class Sensors
         {
             public CameraSpec camera = new CameraSpec();
+            public PoseSpec lidar3d = new PoseSpec();   // only its pose: CartBuilder's post for it (the Gazebo cart's front_post)
+        }
+
+        [Serializable]
+        public class PoseSpec
+        {
+            public float[] pose;   // [x, y, z, roll, pitch, yaw] in base_link
         }
 
         [Serializable]
@@ -135,7 +142,19 @@ namespace Pnw.CampusSim
         [Serializable]
         public class BodySpec
         {
-            public Box frame = new Box();
+            public Box frame = new Box();     // the 2020 extrusion frame
+            public Box bucket = new Box();    // the cargo bucket on the top rails
+            public Mast mast = new Mast();    // the rear post
+            public float mass;                // repeats mass.body
+            public float[] com;               // repeats mass.com
+        }
+
+        [Serializable]
+        public class Mast
+        {
+            public float x;
+            public float y;
+            public float z_max;
         }
 
         [Serializable]
@@ -183,6 +202,44 @@ namespace Pnw.CampusSim
         public bool HasBodyFrame
         {
             get { return body != null && body.frame != null && body.frame.z_max > body.frame.z_min && body.frame.y > 0f; }
+        }
+
+        /// <summary>True when params/cart.yaml body.bucket was exported too (the Gazebo body's second box and its inertia).</summary>
+        public bool HasBodyBoxes
+        {
+            get { return HasBodyFrame && body.bucket != null && body.bucket.z_max > body.bucket.z_min && body.bucket.y > 0f; }
+        }
+
+        /// <summary>
+        /// True when cart.json has every number the physical drive needs (CartRunningGear): the masses, the wheel and
+        /// caster sizes, the track and the motor's stall torque, no-load speed and simulator torque cap.
+        /// </summary>
+        public bool HasRunningGear
+        {
+            get
+            {
+                return HasDriveLimits && mass != null && mass.body > 0f && mass.com != null && mass.com.Length == 3
+                    && wheel != null && wheel.radius > 0f && wheel.mass > 0f && wheel.friction > 0f
+                    && caster != null && caster.radius > 0f && caster.wheel_mass > 0f && caster.fork_mass > 0f && caster.friction > 0f
+                    && caster.pin_y > 0f && drivetrain.motor != null && drivetrain.motor.stall_torque > 0f
+                    && drivetrain.motor.no_load_rpm > 0f && drivetrain.motor.sim_torque_limit > 0f;
+            }
+        }
+
+        /// <summary>
+        /// The body's principal moments of inertia about its centre of mass in base_link axes (about x, y, z), as
+        /// tools/gen_model.py gave the Gazebo cart: a solid box frame.x by frame.y by (bucket.z_max - frame.z_min) of
+        /// bodyMass (the payload, when there is one, lumped in). False when cart.json has no body boxes.
+        /// </summary>
+        public bool TryBodyInertia(float bodyMass, out Vector3 inertiaBaseLink)
+        {
+            inertiaBaseLink = Vector3.zero;
+            if (!HasBodyBoxes || bodyMass <= 0f) return false;
+            float x = body.frame.x_max - body.frame.x_min;
+            float y = body.frame.y;
+            float z = body.bucket.z_max - body.frame.z_min;
+            inertiaBaseLink = new Vector3(bodyMass * (y * y + z * z) / 12f, bodyMass * (x * x + z * z) / 12f, bodyMass * (x * x + y * y) / 12f);
+            return true;
         }
 
         /// <summary>The speed used for keyboard driving: service_speed, or max_speed when that is missing.</summary>
@@ -276,7 +333,7 @@ namespace Pnw.CampusSim
             try
             {
                 // UnityCsReference 6000.3 Modules/JSONSerialize/Public/JsonUtility.bindings.cs: FromJson<T>(string json).
-                // Keys with no field here (motor, lidar, lidar3d, the notes) are skipped by JsonUtility.
+                // Keys with no field here (lidar, most of lidar3d, the notes) are skipped by JsonUtility.
                 config = JsonUtility.FromJson<CartConfig>(json);
             }
             catch (Exception e)
@@ -298,8 +355,11 @@ namespace Pnw.CampusSim
             if (config.footprint == null) config.footprint = new Footprint();
             if (config.sensors == null) config.sensors = new Sensors();
             if (config.sensors.camera == null) config.sensors.camera = new CameraSpec();
+            if (config.sensors.lidar3d == null) config.sensors.lidar3d = new PoseSpec();
             if (config.body == null) config.body = new BodySpec();
             if (config.body.frame == null) config.body.frame = new Box();
+            if (config.body.bucket == null) config.body.bucket = new Box();
+            if (config.body.mast == null) config.body.mast = new Mast();
             if (config.schema != 1)
             {
                 Debug.LogWarning("[CartConfig] cart.json schema " + config.schema + "; this code was written for schema 1.");

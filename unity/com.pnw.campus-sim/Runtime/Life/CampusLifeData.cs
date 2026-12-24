@@ -103,6 +103,12 @@ namespace Pnw.CampusSim
         public int node;
         public float e, n;
         public float link_m;
+        /// <summary>The door's outward normal on the ground plan (campus e, n); zero in a file of before 18 Dec.</summary>
+        public float normal_e, normal_n;
+        /// <summary>"glass", "solid", ... as the look layer gives it ("" when unknown).</summary>
+        public string kind;
+        /// <summary>The look layer the door is drawn by: "landmarks", "buildings" or "truth".</summary>
+        public string layer;
     }
 
     [Serializable]
@@ -335,6 +341,9 @@ namespace Pnw.CampusSim
         readonly float[] m_Cost;
         readonly int[] m_Via;
         readonly bool[] m_Done;
+        readonly int[] m_HeapNode;
+        readonly float[] m_HeapCost;
+        int m_HeapCount;
         readonly List<int> m_MainNodes = new List<int>();
         readonly List<int> m_MainPortals = new List<int>();
 
@@ -414,6 +423,79 @@ namespace Pnw.CampusSim
             m_Cost = new float[n];
             m_Via = new int[n];
             m_Done = new bool[n];
+            // Every relaxation pushes once: at most one push per edge end, plus the goal.
+            m_HeapNode = new int[2 * m_Lines.Length + 2];
+            m_HeapCost = new float[m_HeapNode.Length];
+        }
+
+        /// <summary>How many walkway lines meet at a node.</summary>
+        public int Degree(int node) { return m_EdgesAt[node].Length; }
+
+        /// <summary>Metres on the ground plan from p to the nearest walkway line that is not a door's link (the lines
+        /// the cart's routes are planned on). Loops over every line: for building places, not for every frame.</summary>
+        public float DistanceToWalkLines(Vector3 p)
+        {
+            float best = float.MaxValue;
+            for (int k = 0; k < m_Lines.Length; k++)
+            {
+                if (m_File.walk_edges[k].kind == "door_link") continue;
+                CampusPolyline line = m_Lines[k];
+                for (int i = 0; i + 1 < line.Count; i++)
+                {
+                    Vector3 a = line[i], d = line[i + 1] - a;
+                    d.y = 0f;
+                    float length2 = d.sqrMagnitude;
+                    float t = length2 > 1e-9f ? Mathf.Clamp01(((p.x - a.x) * d.x + (p.z - a.z) * d.z) / length2) : 0f;
+                    float dx = p.x - (a.x + t * d.x), dz = p.z - (a.z + t * d.z);
+                    float dist2 = dx * dx + dz * dz;
+                    if (dist2 < best) best = dist2;
+                }
+            }
+
+            return Mathf.Sqrt(best);
+        }
+
+        void Push(int node, float cost)
+        {
+            int i = m_HeapCount++;
+            while (i > 0)
+            {
+                int parent = (i - 1) >> 1;
+                if (m_HeapCost[parent] <= cost) break;
+                m_HeapNode[i] = m_HeapNode[parent];
+                m_HeapCost[i] = m_HeapCost[parent];
+                i = parent;
+            }
+
+            m_HeapNode[i] = node;
+            m_HeapCost[i] = cost;
+        }
+
+        int Pop(out float cost)
+        {
+            int top = m_HeapNode[0];
+            cost = m_HeapCost[0];
+            int lastNode = m_HeapNode[--m_HeapCount];
+            float lastCost = m_HeapCost[m_HeapCount];
+            int i = 0;
+            while (true)
+            {
+                int child = 2 * i + 1;
+                if (child >= m_HeapCount) break;
+                if (child + 1 < m_HeapCount && m_HeapCost[child + 1] < m_HeapCost[child]) child++;
+                if (m_HeapCost[child] >= lastCost) break;
+                m_HeapNode[i] = m_HeapNode[child];
+                m_HeapCost[i] = m_HeapCost[child];
+                i = child;
+            }
+
+            if (m_HeapCount > 0)
+            {
+                m_HeapNode[i] = lastNode;
+                m_HeapCost[i] = lastCost;
+            }
+
+            return top;
         }
 
         public CampusLifeFile File { get { return m_File; } }
@@ -449,35 +531,39 @@ namespace Pnw.CampusSim
             }
 
             // Planned backwards from the goal, so reading the chain from the start gives the steps in walking order.
+            // A binary heap with lazy deletion (18 Dec; the linear search for the nearest open node cost about 0.3 ms a
+            // path on the 415-node graph, paid by every person sent out at a class change).
             m_Cost[to] = 0f;
-            while (true)
+            m_HeapCount = 0;
+            Push(to, 0f);
+            bool reached = false;
+            while (m_HeapCount > 0)
             {
-                int at = -1;
-                float best = float.PositiveInfinity;
-                for (int i = 0; i < n; i++)
+                float best;
+                int at = Pop(out best);
+                if (m_Done[at] || best > m_Cost[at]) continue;
+                if (at == from)
                 {
-                    if (!m_Done[i] && m_Cost[i] < best)
-                    {
-                        best = m_Cost[i];
-                        at = i;
-                    }
+                    reached = true;
+                    break;
                 }
 
-                if (at < 0) return false;
-                if (at == from) break;
                 m_Done[at] = true;
                 int[] edges = m_EdgesAt[at];
                 for (int k = 0; k < edges.Length; k++)
                 {
                     int other = Other(edges[k], at);
                     float cost = best + m_Lines[edges[k]].Length;
-                    if (cost < m_Cost[other])
+                    if (cost < m_Cost[other] && m_HeapCount < m_HeapNode.Length)
                     {
                         m_Cost[other] = cost;
                         m_Via[other] = edges[k];
+                        Push(other, cost);
                     }
                 }
             }
+
+            if (!reached) return false;
 
             metres = m_Cost[from];
             int node = from;

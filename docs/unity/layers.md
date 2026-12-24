@@ -82,11 +82,58 @@ when the rule-built look of the buildings or props layer is not good enough. Its
 | `parts`, `notes`, `budget` | not used by Unity (`notes` is a list of objects here and of strings in the ground layer; `CampusLayerNotes.FromJson` reads it) |
 | material `alphaMode: MASK` | lettering and grilles: glTFast's URP generator gives them `_ALPHATEST_ON`, `_AlphaClip` 1, the cutoff and the alpha-test queue (`UniveralRPMaterialGenerator.SetAlphaModeMask`); `CampusBatch.Report` and the test `Landmarks_EveryAlphaMaskMaterialClips` check every MASK material of the GLB clips in the scene |
 
+A landmark's blocks that touch are one hollow volume: where two are joined side by side, the end walls each
+draws on the join are left out, seen and collided, wherever the block in front is drawn round (`landmark_kit.py`,
+`_open_joins` and `hollow`, 19 Dec 2026), also when two blocks of one building are in two colliders that touch (a hall and its entrance block); seen from outside nothing changes. A collider counts as a solid only where it is closed above and below.
+
 The truth layer is not touched by a landmark: its ground and curbs stay. A landmark's hollow shell has no floor
-slab, so inside one the ground under it is the floor (1 cm lower than the buildings layer's slab; the cart never
-goes indoors, D-018). Checks: `tests/unity_look_landmarks_check.py` (no Unity), and in Unity `CampusBatch.Report`
+slab, so inside one the ground layer's slab under it is the floor (1 cm lower than the buildings layer's slab; the
+cart never goes indoors, D-018; [below](#under-buildings-a-concrete-slab-18-dec-2026)). Checks: `tests/unity_look_landmarks_check.py` (no Unity), and in Unity `CampusBatch.Report`
 (every replaced node off and hit by nothing, motions, MASK materials) and the EditMode tests in
 `Tests/EditMode/CampusLandmarkTests.cs`.
+
+## Under buildings: a concrete slab (18 Dec 2026)
+
+Jih asked "why do some floors have grass?": until 18 Dec the ground layer drew lawn under every building outline,
+at walk level, so the lawn showed through a hollow shell's doors and windows, inside every landmark (no floor of its
+own), and with the interiors under stairs, at half-level entrances and through a storey below grade. A building
+stands on a concrete slab, so since 18 Dec the ground inside each outline is its own node:
+
+| Node | Category, surface | What it is |
+| --- | --- | --- |
+| `ground_slab_<building id>` (`ground_slab_bldg_05`, ...) | `building_slab`, `building`; the node's `building_id` | plain concrete slab-on-grade (material `ground_building_slab`, chosen grey) inside the truth manifest's footprint (the outline the buildings layer uses), less its courtyards and open ground floors; at walk level (0.15 m), at the lawn's 0.1575 m where the generator's turf reaches in under the outline; collider none |
+| `ground_slab_open_floors` | `open_floor_slab`, `walk` | the few square metres of lawn under open ground floors (Lawshe, the Student Union, Gyte), concrete too; their walks stay walks |
+
+Courtyards are open to the sky and keep their lawn and walks; covered walkways and canopies are not buildings. The
+lawn is as before everywhere else. Every ground node now carries `building_id` (`""` but on the slabs), so the
+manifest's node array keeps one shape (JsonUtility). The truth layer (`campus.glb`: colliders, heights) is
+unchanged. `tests/unity_look_ground_check.py` holds it: no lawn point and no grass tuft inside an outline (less
+courtyards), one slab node per building inside its own outline covering it, and the slab may stand in for turf and
+pavement under a building in the reverse checks.
+
+With the interiors layer loaded, `CampusInteriorsBuilder` hides the slab of every building that has interior nodes
+(matched by `building_id`), as a replaced node is hidden (not drawn, inactive, its `CampusSurface` kept), so the
+interiors' own lowest slab is the floor and nothing at walk level cuts through a storey below grade. Buildings with
+no interiors keep their slab. `CampusBatch.Report` (`interiors.groundSlabsHidden`, an error for a slab drawn under
+a furnished building or hidden without interiors) and the EditMode test
+`Room_HidesTheGroundSlabUnderItsBuildingOnly` check it. Simulation only.
+
+The slab hid only what is drawn. On 22 Dec a walk-through found the raised ground's collider inside a building's
+lower level: the truth layer's `collision_raised_ground` (and the road plane under it) covered every building
+outline, invisible, at head height in a storey half below grade. Since 22 Dec `tools/unity_export.py` cuts the
+ground's shared collision nodes (`collision_raised_ground`, `collision_road_plane`, `collision_turf`) along the same
+outlines (footprint less courtyards and open ground floors, the slab's rule), and the raised ground inside each
+outline is the building's own node, `collision_ground_<building id>` (group `Collision`, surface `walk`, named in the
+truth manifest's `buildings[].ground_node`), at exactly the heights it had: without the interiors nothing the cart or
+the people touch changes, and a landmark with no floor of its own still stands on it. With the interiors loaded,
+`CampusInteriorsBuilder` hides that node of every furnished building together with its slab (`HideReplaced`: no
+collider, inactive; `interiors.groundCollidersHidden`), so the interiors' own floors are the only floors there.
+Courtyards, open ground floors and every walk, step and landing outside the walls keep their ground; a door's sill
+meets the building's node at the outline. `tests/unity_export_check.py` holds it (no shared ground face more than
+0.05 m inside an outline, no curb face deeper than the wall; each building's node covers its outline at the
+generator's heights), and `GroundSlabProblems` (Report) and the same EditMode test check the hiding. The landmarks'
+own collision floors (the Student Union's and Gyte's, 0.16 m) are part of their envelopes and are not hidden by this.
+Simulation only.
 
 ## Interiors (optional, private; 17 Dec 2026)
 
@@ -102,14 +149,17 @@ file, or text naming a plan sheet number, from being committed here. No room, ro
 
 The manifest is schema 1 with the landmarks layer's keys (`replaces_nodes` included), node categories
 `interior_wall`, `interior_glass`, `interior_door`, `floor_slab`, `ceiling`, `stair`, `column`, `furniture`,
-`light_fixture`, node names starting `interiors_`, and two more keys:
+`light_fixture`, node names starting `interiors_`, and three more keys:
 
 | Key | What Unity does (`Editor/CampusInteriorsBuilder.cs`, step 10) |
 | --- | --- |
-| node `storey` | an integer (0 the ground floor); kept on the manifest entry, not used for loading |
+| node `storey` | an integer (0 the ground floor); with `building_id`, the groups `CampusInteriorCulling` draws near the camera only ([life.md](life.md), "Performance") |
+| `furnishes` | building ids: every outline the rooms fill (one building may cover two, its nodes carrying one `building_id`). The ground layer's slab and the truth layer's ground collider under each are put away, as for the nodes' own `building_id`s |
 | `see_through_materials` | material names of the buildings and landmarks layers (`glass_dark`, ...): every slot using one gets a see-through glass instead (URP Lit, transparent, a light tint of its colour, smoothness 0.95, no shadow; saved in `Assets/Settings/CampusInteriors/`, git-ignored). Only the material changes: shells, glass doors and their `DoorController`s keep every collider |
 | `doors` | as the buildings layer's: a `DoorController` per door, which the walk-around camera, people and the cart open. Without `normal_e` / `normal_n` an interior door swings to the side its hinge gives, with no warning. A leaf drawn standing open should have `collider: none` |
 | category `light_fixture` | glows warm white all day (an emissive material; no `Light`, no shadow) |
+| categories `furniture`, `interior_door` | cast no shadow (the walls, slabs, stairs and columns still do) |
+| node `building_id` | the ground layer's `ground_slab_<building id>` of every building named here is hidden ([above](#under-buildings-a-concrete-slab-18-dec-2026)) |
 
 The interiors are in neither NavMesh (the cart never goes indoors, D-018; people walk the outside walks), and the
 hollow-building test (`Scene_RayDownInsideEachHollowBuildingHitsItsFloorFirst`) steps over their colliders, so
@@ -129,6 +179,10 @@ room as a GLB into a scratch copy of `Campus/` to try a whole build. Simulation 
 - **Textures and meshes are ours:** made in code (procedural), or from a CC0 source named in the manifest.
   Never Google imagery, 3D tiles or anything traced from them; never assets with unclear licences.
 - **Budget:** each layer GLB at most 15 MB, so the whole campus opens in a web viewer and on a phone.
+  `build_all.py` ends with each GLB's size against its check's limit and the headroom. The look layers store
+  normals as bytes (`KHR_mesh_quantization`, declared used and required; read by glTFast and Blender): 2.5 MB less
+  ground (14.48 to 11.98 MB) and 2.4 MB less landmarks (14.15 to 11.76 MB) in the build of 18 Dec, the same
+  pictures; the truth layer `campus.glb` is unchanged (byte for byte).
 - **Check:** each layer has `tests/unity_look_<layer>_check.py`, run with no simulator and no Unity: frame,
   anchor, unique names, manifest and GLB agree, the layer sits on the truth layer within 0.01 m where it must,
   budget. Pictures of each layer go in `docs/reports/2026-12-10-unity-look/`.

@@ -1,0 +1,349 @@
+# Pass 3: the landmarks layer's guesses on the outside, checked in Google Street View by count and kind.
+# Looked at on 22 Dec 2026 in the Claude desktop app's built-in browser, own tab, not signed in. Our own words about
+# what is there: no Google picture is saved, traced or used as a texture, no Google text copied beyond a building's
+# own name sign, no person or number plate described. Street View gives counts and kinds, never a length: every size
+# in the parts stays the plan's, the lidar's or chosen. Camera places are the page address's latitude and longitude
+# turned into campus metres (x east, y north; worlds_src/indiana/meta.json), not read off a picture.
+# The walking camera on the campus paths is Jul 2011: older than the 2023 aerial and than anything changed since
+# (the Powers wing taken down in 2020, Nelson 2023, Calumet Hall 2026); such rows say so. The street camera is
+# May 2024. Simulation work: nothing here is evidence about the real cart.
+group: pass3_guesses
+looked_on: 2026-12-22
+views_used: 39
+looked_again: "2026-12-22, second round (rows sv3-19 to sv3-26, 12 views, a fresh own tab)"
+row_words: >-
+  target = the guess we wanted settled; model_says = what the landmark part drew before this pass; verdict = agrees |
+  disagrees | cannot_tell; action = what was changed in tools/unity_look/landmark_parts/ (or none).
+rows:
+  - id: sv3-01
+    target: "Powers, the tower's west door: its kind, the railing and the landing in front of it"
+    at: [-123.2, 189.9]
+    pano_from: [[-169.4, 161.4], [-169.6, 203.9]]
+    heading_deg: [58, 60, 110]
+    captured: "2024-05"
+    coverage: good
+    seen: >-
+      One solid light-grey metal door, single leaf. A black pipe railing on posts starts at the door's north side
+      (its end post stands against the wall there), runs in front of the door and on along the wall to the cream
+      pier near the tower's south corner; under it a pale raised concrete edge, and a lower rail that slopes along
+      it: a ramp running down the wall south of a landing at the door. Two wall lights over the brick panel.
+    model_says: "door agrees; railing from 1 m south of the door to near the corner, the landing open to the north"
+    verdict: disagrees
+    action: >-
+      powers.py: the railing now starts at the door's north side, turned back to the wall there, and runs past the
+      door to near the corner, open at its south end (the ramp's foot; inferred, since the north end is shut).
+      Railing distance from the wall and the landing's levels stay chosen.
+  - id: sv3-02
+    target: "Powers, the joining block's double door in its east bay's south face (where the wing stood until 2020)"
+    at: [-75.0, 194.0]
+    pano_from: [-66.2, 180.0]
+    heading_deg: 6
+    captured: "2011-07"
+    coverage: good
+    seen: "In Jul 2011 the one-storey glazed wing with the building's name panel still stands here; Potter's brick block behind it."
+    model_says: "a double door, kind and width chosen (Jih, 21 Dec: two doors here)"
+    verdict: cannot_tell
+    action: "none: the only imagery predates the 2020 change; on-foot survey"
+  - id: sv3-03
+    target: "Powers, the joining block's upstairs doors into Potter and its upper floor level"
+    at: [-71.1, 200.2]
+    pano_from: null
+    captured: null
+    coverage: none
+    seen: "no panorama in the gap between Powers and Potter (also entrances_2026-12-09.yaml); not an outside question"
+    model_says: "glass double door upstairs at 3.95 m, level with Potter (plan)"
+    verdict: cannot_tell
+    action: none
+  - id: sv3-04
+    target: "University Services, the design studio's entrance: which door, and does it carry a sign"
+    at: [128.0, 337.9]
+    pano_from: [167.7, 302.0]
+    heading_deg: [334, 318]
+    captured: "2024-05"
+    coverage: good
+    seen: >-
+      The glazed entrance near the west end of the south wall: a glass door at the west end of a band of glazing
+      with a transom row, a pale flat canopy over it, the studio's name (PNW DESIGN STUDIO) in pale letters on the
+      wall above the canopy, a pale panel with small notices east of the glazing. A timber sign frame stands on the
+      lawn west of it.
+    model_says: "glazed entrance, the door at its west end (plan); no sign, no canopy"
+    verdict: disagrees
+    action: "services.py: the canopy and the lettering added (their sizes and heights chosen)"
+  - id: sv3-05
+    target: "University Services, the second south door (about 44 m from the west corner)"
+    at: [158.3, 338.1]
+    pano_from: [167.7, 302.0]
+    heading_deg: 334
+    captured: "2024-05"
+    coverage: good
+    seen: "a glass single door with a wide glass side light beside it and a transom, dark frames; a walk to it"
+    model_says: "glass door with side lights (plan, 21 Dec)"
+    verdict: agrees
+    action: none
+  - id: sv3-06
+    target: "University Services, windows along the south wall between the two entrances"
+    at: [145.0, 338.0]
+    pano_from: [167.7, 302.0]
+    captured: "2024-05"
+    coverage: far
+    seen: "three windows made out (single, tall, each with a lower panel); the rest behind a tree"
+    model_says: "six windows (plan)"
+    verdict: cannot_tell
+    action: none
+  - id: sv3-07
+    target: "SULB loading dock: how many single doors beside the two roll-up doors, and their kind"
+    at: [-49.4, -1.5]
+    pano_from: [-73.5, -5.6]
+    heading_deg: 85
+    captured: "2011-07"
+    coverage: good
+    seen: >-
+      Between the dock's two brick piers, north to south: a dark single door with a small number sign over it, a
+      roll-up door, a strip of brick, a second roll-up door (both dark in the dock roof's shade), a light single
+      door with a number sign over it; all on the raised platform. (pass2_sulb_route.yaml counted only the light one.)
+    model_says: "two roll-up doors between two single doors (plan, 21-22 Dec), both singles light"
+    verdict: agrees
+    action: "sulb.py: the north single door drawn dark, as seen; the note now 'seen'"
+  - id: sv3-08
+    target: "Peregrine, the double door in the wing's west end (added from the plan 21 Dec, kind chosen glazed)"
+    at: [134.35, -434.95]
+    pano_from: [118.5, -432.0]
+    heading_deg: 95
+    captured: "2011-07"
+    coverage: good
+    seen: >-
+      A double door of two solid leaves painted pale like the siding, flush in the wall, no canopy, a small light
+      and a box over it, a concrete walk running to it from the west court.
+    model_says: "double glazed door"
+    verdict: disagrees
+    action: "peregrine.py and _halls.py: drawn as solid pale leaves (a new 'pale' door style)"
+  - id: sv3-09
+    target: "Peregrine, the doors in the east notch where the wing meets the bar"
+    at: [149.55, -427.0]
+    pano_from: [181.9, -452.7]
+    heading_deg: [290, 317]
+    captured: "2011-07"
+    coverage: far
+    seen: >-
+      In the notch, a white door with a glazed upper half on the face looking east; bicycles and a lamp post in
+      front of the rest. The bay fronts in the same view: three windows a storey, single, double, single.
+    model_says: "three solid doors in the notch (plan); bay windows single, double, single (plan)"
+    verdict: cannot_tell
+    action: "none: which of the two east-facing plan doors it is, and the other two, not made out; the window rhythm agrees"
+  - id: sv3-10
+    target: "Peregrine, the doors on the north face of the links (added from the plan 21 Dec, kind chosen glazed)"
+    at: [166.0, -412.9]
+    pano_from: [172.2, -402.0]
+    heading_deg: [158, 215]
+    captured: "2011-07"
+    coverage: good
+    seen: >-
+      The link east of the entrance block: siding down to a brick base course, one window, a wall light, meters
+      at its foot behind shrubs; no door in Jul 2011 (as peregrine_path.yaml found from three other cameras).
+    model_says: "a glass door at x 166.0 and another at x 120.8 (plan)"
+    verdict: disagrees
+    action: "none: the plan is newer than the 2011 picture; kept, and listed for the on-foot survey"
+  - id: sv3-11
+    target: "Griffin, the double door in the wing's west face (added from the plan, kind chosen glazed)"
+    at: [251.35, -471.77]
+    pano_from: [227.8, -465.6]
+    heading_deg: 104
+    captured: "2024-05"
+    coverage: far
+    seen: "through a row of young trees: a wide pale solid door at the foot of the brick, a walk to it, like Peregrine's (sv3-08)"
+    model_says: "double glazed door"
+    verdict: disagrees
+    action: "griffin.py: drawn as solid pale leaves"
+  - id: sv3-12
+    target: "Griffin, the east porch's door"
+    at: [374.9, -396.4]
+    pano_from: [381.0, -355.4]
+    heading_deg: 189
+    captured: "2024-05"
+    coverage: far
+    seen: "the porch (teal hipped roof on a brick pier) and the walk into it; the door itself in shade, not made out; a red emergency call post beside the walk"
+    model_says: "glass door looking north under the porch (plan)"
+    verdict: cannot_tell
+    action: none
+  - id: sv3-13
+    target: "Griffin, the double door across the court corner of the tall block"
+    at: [268.3, -403.9]
+    pano_from: null
+    captured: null
+    coverage: none
+    seen: "no panorama inside Griffin's court (the request snapped to the west drive, 244.2, -405.5)"
+    model_says: "double glazed door across a 45-degree corner (plan)"
+    verdict: cannot_tell
+    action: none
+  - id: sv3-14
+    target: "SULB, the curved drop-off roof's piers: how many"
+    at: [51.9, -52.4]
+    pano_from: [[31.6, -75.7], [77.4, -56.8]]
+    heading_deg: [45, 290]
+    captured: "2011-07 and 2024-05"
+    coverage: good
+    seen: >-
+      Square brick piers under the outer edge of the curved roof; about seven made out from the south-west, the
+      west end hidden by trees; from the east the roof ends on brick piers. Not a firm count.
+    model_says: "nine piers, count and places not known"
+    verdict: cannot_tell
+    action: none
+  - id: sv3-15
+    target: "Houses west of Woodmar Ave: end walls, garages"
+    at: [-258.0, -260.0]
+    pano_from: [-281.6, -258.7]
+    heading_deg: [30, 90, 150]
+    captured: "2024-05"
+    coverage: good
+    seen: >-
+      Five houses on the east side of Knickerbocker Pkwy: one-storey, red-brown brick, low hip roofs; two with an
+      attached garage at one end whose single wide white overhead door faces the street. End walls at a slant only.
+    model_says: "mostly tan siding, hip or gable by hash; garages dark-doored boxes; one window per end wall"
+    verdict: cannot_tell
+    action: "none for the siding (which house is which is not known); feeds sv3-16"
+  - id: sv3-16
+    target: "Houses east of Schneider Ave: end-wall windows (added 19 Dec) and detached garage doors (added 19 Dec)"
+    at: [372.5, 180.0]
+    pano_from: [[328.5, 181.4], [328.3, -173.4]]
+    heading_deg: [90, 92]
+    captured: "2024-05"
+    coverage: good
+    seen: >-
+      One-and-a-half-storey sided houses with gables and dormers; a driveway between two of them runs back to a
+      detached garage at the back of the lot with one wide white overhead door facing down the drive to the
+      street. The end wall facing the drive has a window (and a brick chimney).
+    model_says: "one window on each end wall; one dark door on the street side of a small box"
+    verdict: agrees
+    action: "houses.py: the garage door drawn white (door_light); notes for end-wall windows and garage doors now 'seen'"
+  - id: sv3-17
+    target: "Schneider Avenue Building, west front: windows (one row for both floors, sill and head chosen), door looks, fascia"
+    at: [359.9, 401.0]
+    pano_from: [328.5, 396.4]
+    heading_deg: 90
+    captured: "2024-05"
+    coverage: good
+    seen: >-
+      Pale buff brick under a dark flat fascia. One glazed band in dark frames from the ground to under the fascia,
+      two tiers of panes: at its north end a pair of glass doors with side lights under a small flat canopy, then
+      three tall bays; wall lights, a name plaque and a round emblem on the brick. The building stands above a
+      retaining wall along the sidewalk, a drive at its level.
+    model_says: "a pair of dark solid doors and five windows 0.9 to 2.4 m; pale fascia"
+    verdict: disagrees
+    action: "schneider.py: glass door pair, the band from the ground to under the fascia in two tiers, dark fascia"
+  - id: sv3-18
+    target: "Schneider Avenue Building, north part's north face (window row)"
+    at: [377.7, 425.56]
+    pano_from: [374.1, 437.3]
+    heading_deg: 180
+    captured: "2024-05"
+    coverage: good
+    seen: >-
+      Six tall windows in one band, two tiers of panes, under the dark overhanging fascia, their foot behind
+      shrubs; on the brick west of them a pale board that reads UNIVERSITY POLICE.
+    model_says: "six windows (plan), 0.9 to 2.4 m; no sign"
+    verdict: disagrees
+    action: "schneider.py: the six drawn tall in two tiers, the board added (its size chosen)"
+  - id: sv3-19
+    target: "Gyte, the single door from the west block into the court: its kind, what is in front of it"
+    at: [-75.6, 102.4]
+    pano_from: [-63.7, 84.5]
+    heading_deg: 322
+    captured: "2011-07"
+    coverage: "good, from under the south wing; a tree trunk crosses part of the door"
+    seen: >-
+      A single glazed door in a pale frame, set in the court's west wall under a flat overhang with a dark edge.
+      South of it the same wall has three single windows in pale stone frames. A walk runs along the wall to the
+      door with a railing on posts on its court side and a low concrete face below the railing, planting in front.
+    model_says: "a single glazed door (kind chosen), nothing over it or in front of it; three single windows"
+    verdict: "agrees (door kind, windows); the overhang and railing were missing"
+    action: "gyte.py: note made seen; overhang and railing added (their sizes and places chosen, walk kept at court level)"
+  - id: sv3-20
+    target: "Gyte, the link north of the west block (three windows a side, lighter brick)"
+    at: [-72.2, 131.0]
+    pano_from: [-69.2, 132.6]
+    heading_deg: 260
+    captured: "2011-07"
+    coverage: "too close: the camera stands against a stone-framed wall with paired windows and an outside stair"
+    seen: "Paired windows in pale stone frames and a steel stair; which wall it is cannot be told from this camera."
+    model_says: "three windows a side in lighter brick"
+    verdict: cannot_tell
+    action: none
+  - id: sv3-21
+    target: "Porter, windows per bay on the south wall"
+    at: [75.0, 81.9]
+    pano_from: [91.9, 54.1]
+    heading_deg: 352
+    captured: "2011-07"
+    coverage: good
+    seen: >-
+      One window in every bay on both floors. Each window: two panes side by side, one undivided light across the
+      top over them, a pale sill under it.
+    model_says: "one window per bay, two by two panes (the middle bar running through the top light)"
+    verdict: "agrees on the count; disagrees on the top light"
+    action: "porter.py: the middle bar stops under the top light (all its school windows)"
+  - id: sv3-22
+    target: "Classroom Office Building, the upper windows (paired units and end singles)"
+    at: [-81.9, 285.0]
+    pano_from: [-63.0, 290.4]
+    heading_deg: 269
+    captured: "2011-07"
+    coverage: good
+    seen: >-
+      On both upper bands each wide unit is three lights, a narrow one at each end of a wide middle one, in pale
+      frames; the end singles are one light. Pale blocks at the ends of each head.
+    model_says: "wide units two equal lights; singles one"
+    verdict: disagrees
+    action: "cob.py: wide units drawn as three lights (the narrow lights' width chosen)"
+  - id: sv3-23
+    target: "Potter, the north wall's windows (pairs per floor)"
+    at: [-64.2, 237.6]
+    pano_from: [-70.4, 248.8]
+    heading_deg: 160
+    captured: "2011-07"
+    coverage: good
+    seen: >-
+      Three pairs of single-pane windows in pale frames on each of the three floors, eighteen in all; one small
+      vent high up between the middle and west pairs.
+    model_says: "three pairs on each floor; no vent"
+    verdict: "agrees; the vent was missing"
+    action: "potter.py: the vent added (its place and size chosen)"
+  - id: sv3-24
+    target: "Potter, the small windows on the south wall"
+    at: [-69.4, 200.2]
+    pano_from: [-66.2, 180.0]
+    heading_deg: 20
+    captured: "2011-07"
+    coverage: "good for the wall; parked vans hide the yard"
+    seen: >-
+      Two small windows high near the west end, a third under them just over the west end of the dock canopy, a
+      small vent high at the east end, a light on a bracket at the top corner.
+    model_says: "two small windows high"
+    verdict: disagrees
+    action: "potter.py: the third window and the vent added (places and sizes chosen)"
+  - id: sv3-25
+    target: "Potter, lights per window strip on the east side"
+    at: [-52.7, 215.0]
+    pano_from: [-43.4, 213.6]
+    heading_deg: 270
+    captured: "2011-07"
+    coverage: "poor: trees stand in front of every strip"
+    seen: "The strips cannot be counted. The panels above them show vertical joints across their width."
+    model_says: "five lights per strip; smooth panels"
+    verdict: cannot_tell
+    action: "none (the joints are written in potter.py's notes, not drawn)"
+  - id: sv3-26
+    target: "Potter, the bins' screen wall west of the yard and the north part of the north-east canopy"
+    at: [-57.0, 196.5]
+    pano_from: [[-66.2, 180.0], [-43.4, 213.6]]
+    heading_deg: [20, 320]
+    captured: "2011-07"
+    coverage: "none: vans in front of the screen wall; trees and the camera's place keep the canopy out of sight"
+    seen: "Nothing that settles either."
+    model_says: "screen wall and canopy as chosen"
+    verdict: cannot_tell
+    action: none
+not_reached: [
+  "Powers windows per bay: not looked at this round",
+  "Potter's lights per strip, its bins' screen wall, the north part of its north-east canopy; Gyte's link and north-east entrance block (sv3-20, sv3-25, sv3-26)",
+  "Nelson's three bollards, Griffin's pavilion posts: built after Jul 2011 off the street cameras' reach",
+]

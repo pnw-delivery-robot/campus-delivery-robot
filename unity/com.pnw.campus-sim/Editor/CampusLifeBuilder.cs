@@ -536,7 +536,7 @@ namespace Pnw.CampusSim.Editor
             MeshRenderer renderer = piece.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
-            GameObjectUtility.SetStaticEditorFlags(piece, StaticEditorFlags.BatchingStatic);
+            GameObjectUtility.SetStaticEditorFlags(piece, CampusSceneBuilder.CampusStaticFlags);   // no static batching: the GPU Resident Drawer
         }
 
         /// <summary>The model's rectangle (campus e, n): the life file's when there is one, else the box round the buildings and the route plus 60 m.</summary>

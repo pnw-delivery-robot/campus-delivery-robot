@@ -232,7 +232,7 @@ def trace(look: Path | None = None, campus: bool = False) -> dict:
     bright = lum > 150                                         # a kerb's top (_islands)
     lawn_isl = lawn & (_blur(R - a[..., 1] + 100, 0.3 / m) - 100 < 12)    # lawn is not red (brick, roofs)
 
-    old = np.array(Image.open(SRC / "indiana" / "car_surface_2018.png").convert("1"), dtype=bool)
+    old = cg.car_mask_2018()                                   # on the ground's grid
     xs, ys = x0 + (np.arange(W) + .5) * m, y1 - (np.arange(H) + .5) * m
     c = np.clip(((xs - cg.X0) / cg.RES).astype(int), 0, cg.W - 1)
     r = np.clip(((cg.Y1 - ys) / cg.RES).astype(int), 0, cg.H - 1)

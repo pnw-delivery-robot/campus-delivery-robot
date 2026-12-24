@@ -12,6 +12,7 @@ the backdrop were added and run in Unity 6000.3.30f1 on a scratch copy of the pr
 errors, 74 of 74 EditMode tests, and **Play mode once, headless** (`unity test <project> --mode PlayMode`,
 `Tests/PlayMode/CampusPlayModeTests.cs`): 12 s of simulation with no exception, 12 people walked, 10 cars drove,
 the bell swung 9 deg when rung, 2 flags waved. Lawn drag and doors opening were still not watched in Play mode.
+Lawn drag since 18 Dec: `CartCampusTests.Grass_*` in Play mode ([python-bridge.md](python-bridge.md#the-cart-in-play-mode-tests)).
 
 **17 Dec 2026, later:** the campus's day: the sun, sky and haze follow the clock, 58 lamp lights come on at dusk,
 people sit on the benches and tables and stand in groups at doors, some walk in pairs or threes, six cyclists ride,
@@ -22,6 +23,20 @@ LOG); Play mode once, headless, no exception: 25 sitting, 5 standing at doors, 6
 lamps 0 of 17 groups lit by day and 17 of 17 at 21:30. Frame time on Jih's Mac (Metal): 0.4 ms of scripts and
 physics per frame in Play mode (batch mode renders nothing), 5.5 to 6 ms to render one 1280 x 720 view at the
 cart's height, noon or night. Pictures: [Daylight and lamps](#daylight-and-lamps).
+
+**18 Dec 2026:** the day's rhythm (class changes on the hour and half hour, quiet in class, busy at lunch, nearly
+nobody at night: [The day's rhythm](#the-days-rhythm)), people through the buildings' doors
+([Through the doors](#through-the-doors)) and, only with the private interiors layer, people and lights inside
+([Inside](#inside-private-interiors-layer-only)). Run on a scratch copy (Unity 6000.3.30f1), with and without the
+interiors layer: BuildAll and Report with no errors; EditMode 117 passed and 4 skipped without it, 120 and 1 with
+it (14 new tests in `CampusRhythmTests.cs`, the room in them synthetic); Play mode `CampusPlayModeTests` and the new
+`CampusRhythmPlayTests` pass both ways: at 10:52, 34 of the 60 of the 10:50 change were out of doors with up to 20
+doors open at once; at 21:32, 10 people about and, with the interiors, 40 of 388 light groups lit (388 by day).
+Scripts 0.13 ms a frame in the change (`BehaviourUpdate`, mean; 0.7 ms a whole frame in the Editor, batch mode);
+the people were the cost of the slower view at cart height (17 Dec: 5.5 to 6 ms): at 10:52, 130 people of about 20
+parts each nearly doubled its batches (1736 without them, 5160 with) and added 1950 shadow casters, 7.7 ms against
+5.2 ms with them hidden. With levels of detail and no shadows from their smallest parts: 3391 batches, 4411 casters,
+6.3 to 7.1 ms (best of 5 x 20 renders, same run; Editor timings vary by about 1 ms between runs). Simulation only.
 
 Jih (9 Dec): "dont use gazebo as reference, that one sucks. build grass, paths, buildings, doors, etc add
 animations, collisions". Jih (9 Dec, on grass): "the cart stay on path, if it deviates then yes, it should
@@ -163,9 +178,10 @@ they came from); the cart never goes indoors (D-018).
   puts everyone back on new random points with the values of that moment. The spawner never starts the Academy.
 - **On the walkway graph** (17 Dec, when `campus_life.json` is there): everyone walks the route graph's lines,
   keeping right, from node or door to node or door 40 to 500 m away, crosses the three streets only where a walkway
-  line does and waits at the kerb while a car is too close to stop. From ten minutes before each full hour of the
-  clock, a class change brings more people out of building doors (`class_change_people`, 30 by default while
-  decoration is on), each walking into another building. Without the file, as below.
+  line does and waits at the kerb while a car is too close to stop. Since 18 Dec they come out of and go into the
+  buildings' doors ([Through the doors](#through-the-doors)) and their number follows the clock
+  ([The day's rhythm](#the-days-rhythm)): class changes on the hour and half hour, quiet in class, busy at lunch,
+  nearly nobody at night. Without the file, as below.
 - **Where.** Uniform over the walk NavMesh's area (its triangles weighted by area, kept when they belong to the
   Humanoid mesh); each trip goes 15 to 150 m to a random walk point with a complete path, stands up to 4 s, and
   goes on. A person stuck for 6 s picks a new trip.
@@ -185,6 +201,10 @@ they came from); the cart never goes indoors (D-018).
   third-party assets.
 - **Walk cycle.** Phase advances with distance walked (one cycle per 0.8 H), so feet do not slide; hips up to
   25 deg, knees up to 45 deg in the swing phase, arms 18 deg opposite, all scaled by speed / 1.4 m/s.
+- **Levels of detail** (18 Dec): each person is about 20 parts, each its own draw. A `LODGroup` drops the eyes,
+  nose, neck, hands and shoes below a tenth of the view's height (about 15 m away in a 60 deg view), the arms below
+  0.04 (about 40 m), and the person below 0.008 (about 180 m); those small parts never cast a shadow (**chosen**;
+  each dropped part is under two pixels there at 720 lines). Colliders are not touched.
 - **Sensors.** One capsule collider per person (height H, radius 0.22 m) on a kinematic Rigidbody: the cart's
   camera, LiDARs (when built) and rays see it, and door triggers notice it. A seated person's capsule is shortened
   to the sitting height and moved forward over the knees; a standing one keeps it.
@@ -210,24 +230,109 @@ they came from); the cart never goes indoors (D-018).
 - **Walking together.** While the crowd is on, about 3 in 10 walkers (and class-change walkers) have one or two
   others beside them at 0.62 m, a step behind; when the leader stops or goes in, so do they.
 - **How many:** `campus_crowd` (0 nobody stops or walks in a group, 1 as here, up to 3) when Python sends it;
-  otherwise 1 while decoration is on, 0 when it is off. The class change (more people from 10 minutes before every
-  full hour) is as before. At most 400 people are out at once (`Pedestrians.MaxPeopleOut`): a clock run many times
+  otherwise 1 while decoration is on, 0 when it is off. The class changes: [The day's rhythm](#the-days-rhythm). At most 400 people are out at once (`Pedestrians.MaxPeopleOut`): a clock run many times
   faster than walking would otherwise send them out faster than they arrive.
+
+## The day's rhythm
+
+`CampusRhythm` (`Runtime/Life/CampusRhythm.cs`), a function of `CampusClock`'s time alone, and `Pedestrians`. Every
+number here is **chosen** to look like a weekday on a commuter campus; none is PNW's timetable or a count of anyone.
+
+- **Classes** start on the hour and on the half hour from 08:00 to 20:30 and last 50 minutes. How many start at an
+  hour, against the busiest (10:00 to 13:00 on the hour): 0.55 at 08:00, 0.8 at 09:00, 1 from 10:00 to 13:00, 0.55
+  by 16:00, 0.3 by 18:00, 0.12 at 20:30; a half-hour start has half as many. No classes at a weekend.
+- **A class change** is the ten minutes after classes end (10:50 to 11:00 before the 11:00 start; 10:20 to 10:30
+  before 10:30). The people of the classes that end come out of building doors, most in the first minutes and all by
+  six minutes (`Due`); as many as start the next classes walk to another building's door and go in; the rest leave
+  by a far end of the walkway graph (degree-one nodes 40 m or more from every door), and if more start than end, the
+  extra arrive from those ends and go in. A change uses a few doors, one for about every four of its people
+  (`PeoplePerWaveDoor`), so a door lets out a handful rather than one at every door. Size of the busiest change:
+  `class_change_people` when Python sends it, else 60 (inspector) while decoration is on, else none. One person is
+  sent a frame at most.
+- **People about between changes** follow the hour against the inspector's 12 (`people_count`): 0.08 at night
+  (before 06:00 and after 23:00), rising to 0.8 by 08:00, 1.2 over lunch (11:30 to 13:30), 0.8 in the afternoon, 0.45
+  at 18:00, 0.25 at 21:00; during class hours, outside a change, 0.55 of that ("quiet during class"); at a weekend
+  0.35 of it. Too few: one more comes out of a door every 1.5 s or more. Too many: the next to finish a walk goes in
+  at one of the three nearest doors instead of starting another. At least one person is about whenever any is.
+- **Which:** `campus_rhythm` (0 a fixed number, as before 18 Dec; 1 follow the day); without it, the day is followed
+  while decoration is on and Python sent no `people_count` (a training run keeps the number it asked for).
+  `campus_weekend` (1 a Saturday or Sunday; the inspector's `weekend` on `CampusClock` otherwise; weekday by default).
+- **People who stop** keep their own schedule ([People who stop](#people-who-stop)); they come out of a door to sit and
+  go in at one when they get up.
+
+## Through the doors
+
+Since 18 Dec people start and end their walks at building doors (`Pedestrians`, `PedestrianFigure`):
+
+- **Which doors:** the portals of `campus_life.json` ([campus_life.json](#campus_lifejson)): every swinging door of the
+  landmarks layer joined to the walkway graph, 88 in the build of 18 Dec, each with its outward normal. At Play each
+  is matched to its `DoorController` by door id.
+- **Inside point:** 3 m in through the door (`insideMetres`), less where a wall stands closer (a ray at 1 m height,
+  0.35 m in from the door; glass and leaves are not walls); at least 1 m. Without the private interiors layer the
+  buildings are hollow shells: nobody walks deeper than this.
+- **Coming out:** a person appears at the inside point, walks out through the door (the door's controller is held open
+  while they are within 4.5 m of it along their route, so it is open before they reach it), to the door's node on
+  the graph and on. **Going in** is the same backwards: from the door's node, in through the open door to the inside
+  point, where they vanish into the pool (nobody is made or destroyed once the pool is warm).
+- **The cart's route** is never blocked: the door link is the only piece off the walkway graph, people pass through it
+  in a few seconds, and the groups that stand at doors stand 2 to 3 m out and at least 1.9 m from every walkway line
+  (`GroupClearOfRoute`, a spot is skipped if none fits). The cart never goes indoors (D-018).
+
+## Inside (private interiors layer only)
+
+When the optional private interiors layer is loaded ([layers.md](layers.md), "Interiors"), step 11 also builds
+`CampusInteriorLife` (`Runtime/Life/CampusInteriorLife.cs`, built by `CampusInteriorsBuilder.BuildLife`). Without
+the layer there is no such object and nothing below happens (every public build). The layer, its manifest and
+anything read from them stay out of this repository (D-026, D-027): the builder reads the room kinds **in code**
+from the layer's manifest at build time and writes only counts to the log.
+
+- **Seats** are found in the layer's furniture: level tops 0.36 to 0.56 m over the floor slab below them, a chair's
+  size (a sofa or bench is cut into 0.6 m places), facing away from a chair back behind them, else towards a desk or
+  table beside them; a top with neither is no seat.
+- **Rooms:** seats of one building within 1.6 m of each other with no interior wall, glass or door between them. A
+  room's **use** comes from the kinds of room the manifest lists for its building (words such as class, lecture,
+  library, dining, office, lounge) and its seats: eight or more in rows facing one way, teaching (someone stands at
+  the front); near books, library; tables in a building with dining, dining; one to three, an office; else a lounge.
+  A building that lists none of these has nobody inside.
+- **People:** a classroom is in use for a class with chance 0.6 x how many classes start at that time (one draw per
+  room per class); then 0.7 of its seats are taken and one person stands at the front. The library fills through
+  its hours (07:30 to 22:00, fullest in the afternoon), dining at breakfast, fully at noon (11:30 to 13:15) and a
+  little at supper, offices in office hours (07:30 to 18:30, fewer at noon, none at a weekend), lounges with how busy
+  the campus is. At most 40 people inside and 10 in a room, ground floors first; pooled figures (the same bodies as
+  outside), seated or standing still, casting no shadow; at most 6 put down or taken away a second, all at once when
+  the clock is put to another time. **Chosen**, and nothing about how PNW's rooms are used.
+- **Lights:** every storey's ceiling lights are split into groups: within 2 m of a stair flight, and a chosen quarter
+  of the rest (by a hash) as corridor lights, **always on**, kept on the node's own renderer (so `CampusBatch.Report`'s
+  glow check still sees a lit fixture; at least one per storey); over each classroom, and over each storey's other
+  rooms, **on in the working day and while in use**; the rest **on in the working day** (06:30 to 18:30 on a weekday,
+  08:00 to 17:00 at a weekend). A group switches by swapping its material between the glowing light and an unlit
+  panel. The split meshes are saved under `Assets/Settings/CampusInteriors/LightMeshes/` (git-ignored, with the
+  layer's other materials), one asset a fixture node with its groups inside, each keeping only its own vertices.
+- **Drawn near the camera only** (`CampusInteriorCulling` on the layer's root): see [Performance](#performance).
+  People inside are hidden with their storey.
+- **Decoration:** off in training: then nobody is inside and every light stays as saved (on).
 
 ## campus_life.json
 
 `python tools/unity_life.py --truth unity/com.pnw.campus-sim/Campus --from build/campus --out
-unity/com.pnw.campus-sim/Campus`, after `build_all.py` (it is not part of `build_all.py` yet). No mesh, nothing that
+unity/com.pnw.campus-sim/Campus`; `build_all.py` runs it after the layers. No mesh, nothing that
 changes a collider or a height: the centre lines of Woodmar Avenue, 173rd Street and 169th Street (169th is not
 in the OpenStreetMap extract: a straight line, marked approximate) carried 420 m past the extract, their speed
 limits (25 and 30 mph, **chosen**, not read off a sign), the 7 places where a walkway line crosses them, the 2
 all-way stops where two of them meet, the committed route graph without its indoor links (424 lines), and the
 building doors joined to it. Without the file the scene has no traffic and people walk the NavMesh at random.
 
+Since 18 Dec the doors (`portals`) are the landmarks layer's doors (`campus_landmarks_manifest.json` `doors`), with
+the buildings layer's doors only where no landmark stands in for their building (none in the build of 18 Dec: all
+75 are replaced), and the truth layer's door cuts only without either; overhead doors and doors more than 30 m from
+a walkway line are left out (the notes say how many). Each portal has the door's outward `normal_e`, `normal_n`, its
+`kind` and the `layer` it came from. Build of 18 Dec: 415 nodes, 458 lines (9.91 km), 88 portals.
+
 ## Clock, bell and flags
 
 `CampusClock` on `CampusLife`: the time of day, starting at 09:49:00 when Play begins and running with simulation
-time (Python: `clock_start_hour`). The bell of the bell tower (`LandmarkMotion`, `Runtime/Life/LandmarkMotion.cs`)
+time (Python: `clock_start_hour`), on a weekday unless `campus_weekend` is 1 (or its inspector's `weekend` is
+ticked); `SetNow(hour, scale)` puts it at an hour from now on. The bell of the bell tower (`LandmarkMotion`, `Runtime/Life/LandmarkMotion.cs`)
 rings for 20 s from every full hour of that clock (eleven minutes after Play starts), and whenever **B** is pressed
 in the walk-around camera (`LandmarkMotion.RingAll`): it swings 9 deg either side with a 2.2 s period, building up
 over 2 s and dying away over the last 5 s, and sounds a tone synthesised in code when the scene has an
@@ -309,11 +414,70 @@ with a flat top-down texture mapping and a darker leaf material, so a crown seen
 not the top's texture smeared round the lobes. The colliders keep the original meshes. `CampusBackdrop`: grass out to 3.2 km, the streets carried on, and
 about 1300 stand-in houses and 7900 trees round the model, **not surveyed**, no colliders.
 
+## Performance
+
+Measured 18 Dec 2026 on scratch copies (Unity 6000.3.30f1, Apple M-series, Metal): a 1280 x 720 camera in Play
+mode, best of 5 x 20 renders, each waiting for the GPU. Views: the class change at 10:52 at the cart's height
+(-17, 1, 6 towards -22, 1, 18), the car park of the screenshots, an overview from 250 m, inside the Student Union
+at 1.75 m, the main walk at 21:30 with every lamp lit. Before: static batching; after: the GPU Resident Drawer and
+smaller ground and landmarks GLBs. Simulation only; Editor timings vary by about 0.5 ms between runs.
+
+| View | Before ms (draw calls, shadow casters) | After ms (draw calls, shadow casters) |
+| --- | --- | --- |
+| class change | 6.64 (9619, 4477) | 5.57 (2978, 2065) |
+| car park | 10.80 (15785, 2387) | 7.07 (3093, 1701) |
+| overview | 9.05 | 5.53 |
+| main walk, 21:30 | 5.15 | 3.17 |
+| *with the private interiors layer (976k triangles)* | | |
+| class change | 8.38 (11809, 5674) | 6.56 (3909, 2471) |
+| car park | 13.41 (18376, 3367) | 9.66 (4790, 2185) |
+| overview | 11.10 (13081, 334) | 6.82 (2289, 334) |
+| inside the Student Union | 5.39 (5254, 2591) | 5.01 (2328, 1525) |
+| main walk, 21:30 | 6.12 (6137, 0) | 4.14 (1194, 0) |
+
+What did it:
+
+- **GPU Resident Drawer** (PNW > Set Up URP): renderers of one mesh and material are one instanced draw (the
+  ground's 1742 trunks, 1742 crowns and 2000 tufts, the parked cars, the people's parts), and the SRP Batcher
+  keeps the rest cheap. `BatchingStatic` is no longer set (`CampusSceneBuilder.CampusStaticFlags`): the drawer skips
+  statically batched renderers. Same pictures (mean pixel difference 0.04 to 0.3 of 255, the people walking).
+- **Interiors drawn near the camera only** (`Runtime/Life/CampusInteriorCulling.cs`): one group per building and
+  storey; a group's walls, stairs, columns, furniture, interior doors and glass (90 % of the triangles) are drawn
+  when an enabled camera is within 80 m of the building, its eye within 4.5 m of the storey's height band (from the
+  walk the ground floor and the one above; inside, the floor the camera is on and the ones next to it) and the
+  storey in its view; checked ten times a second, renderers only (colliders, doors and NavMeshes untouched). Slabs,
+  ceilings and the glowing ceiling lights are always drawn, so a window from afar shows a lit floor, never the
+  ground under the building (since 18 Dec a concrete slab, hidden under a furnished building: [layers.md](layers.md)). Furniture, interior doors and ceiling lights cast no shadow; the walls and slabs still do.
+  Interior lights are emissive panels, never `Light`s. The distances are **chosen**.
+- **Smaller GLBs** ([layers.md](layers.md), "Rules every layer keeps"): normals as bytes.
+
+Tried and left: the drawer's GPU occlusion culling (up to 1 ms slower here: its depth passes cost more than they
+cull on an open campus); 2 shadow cascades or a 100 m shadow distance (up to 1 ms less, but the far shadows
+visibly change); fewer lamp lights (the 125 point lights cost about 0.15 ms at night with Forward+). What is left:
+at the class change with the sun's shadows 2.0 ms, the tree crowns 1.4 ms, the parked cars 0.7 ms, the people 0.5 ms.
+
+**Budget test** (`Tests/PlayMode/CampusRenderBudgetTests.cs`): in the built scene, three fixed views (the class
+change, the car park, the main walk at 21:30) count batches and shadow casters a render and fail over their budgets,
+about 20 % above what was reached, with and without the interiors layer:
+
+| View | Reached (with interiors) | Budget (with interiors) |
+| --- | --- | --- |
+| class change | 3110 batches, 2159 casters (4479, 2822) | 3700, 2600 (5400, 3400) |
+| car park | 3102, 1669 (4937, 2314) | 3700, 2000 (5900, 2800) |
+| main walk, 21:30 | 973, 0 (1335, 0) | 1200, 100 (1600, 100) |
+
+It logs the milliseconds without asserting them (they depend on the machine).
+
+**BuildAll** (CampusBatch, timed in its log): 8 s without the interiors (layers 0.6 s, people's NavMesh 1.4 s,
+life 3.0 s, save 0.4 s), fresh GLB imports 0.2 to 0.4 s each; with the interiors 38.7 s before, 10 s after: saving
+the 388 split light meshes one file each took 25 s, now one asset a fixture node.
+
 ## What is off in training
 
 `CampusLife.DecorOn` is false when there is no graphics device (`-nographics`) or a Python trainer is connected
 (`Academy.IsCommunicatorOn`), unless it sent `campus_decor = 1`; `campus_decor = 0` turns it off without one. Off:
-the backdrop (`CampusDecor`), the bell and every `LandmarkMotion`, the flags, the class-change crowd, the cars
+the backdrop (`CampusDecor`), the bell and every `LandmarkMotion`, the flags, the class-change crowd and the day's
+rhythm (unless `class_change_people` or `campus_rhythm`), the people and light switching inside, the cars
 unless `vehicle_count` is sent, the moving sun (the scene's 10:00 light stays), the lamps, people who stop and walk
 in groups (unless `campus_crowd`), the cyclists (unless `cyclist_count`) and the car park's comings and goings
 (unless `parking_cars`). People are not decoration: `people_count` as before. Nothing decorative has a
@@ -390,6 +554,8 @@ post-processing when URP is on.
    main-light shadows to 150 m in 4 cascades on a 4096 map (the campus is about 600 m across; one map over 600 m
    gives 15 cm texels at best, so shadows stay crisp near the camera and the cart);
    The renderer is Forward+ (since 17 Dec, for the lamps: no limit of four extra lights per object);
+   the GPU Resident Drawer on, Instanced Drawing, its GPU occlusion culling off (since 18 Dec: [Performance](#performance)),
+   and Graphics > BatchRendererGroup Variants Keep All, which the drawer needs;
 3. Graphics > Default Render Pipeline and every Quality level = that asset (`QualitySettings.ForEach`, then checked
    with `GetRenderPipelineAssetAt`);
 4. `Assets/Settings/PnwCampus_VolumeProfile.asset` with Tonemapping Neutral (mild), and a global Volume with it in
@@ -464,7 +630,8 @@ skill's `references/build-run-test.md`; `script eval` and its `--timeout` in the
 ## Python
 
 `people_count`, `people_speed`, `human_speed_mps`, `dynamic_objects_enabled`, `clock_start_hour`, `vehicle_count`,
-`class_change_people`, `campus_crowd`, `cyclist_count` and `parking_cars` are plain ML-Agents float parameters:
+`class_change_people`, `campus_rhythm`, `campus_weekend`, `campus_crowd`, `cyclist_count` and `parking_cars` are plain
+ML-Agents float parameters:
 `EnvironmentParametersChannel.set_float_parameter(name, value)` before `env.reset()`. `unity_bridge/` does not set
 them yet (not changed here).
 

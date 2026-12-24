@@ -25,12 +25,25 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "worlds_src"
-X0, Y1, RES, W, H = -280.0, 440.0, 0.5, 1220, 1920      # the grid of car_surface_2018.png
+# The ground's grid: x -280 to 400, y -520 to 470 (18 Dec: 70 m further east and 30 m further north than the 2018 car
+# mask, to take in Schneider Avenue, Griffin Hall's east end and 169th Street; the 15 cm photo was extended with it)
+X0, Y1, RES, W, H = -280.0, 470.0, 0.5, 1360, 1980
+MASK_X0, MASK_Y1 = -280.0, 440.0                         # where car_surface_2018.png (1220 x 1920 cells) lies in it
 SAMPLE = 0.25                                           # m between samples along a walkway
 
 
 def _cell(x, y):
     return int((x - X0) / RES), int((Y1 - y) / RES)
+
+
+def car_mask_2018(name="car_surface_2018.png"):
+    """The 2018 lidar's car surfaces (worlds_src/indiana/, tools/campus_lidar.py) on the ground's grid. Beyond the
+    survey's grid (x over 330, y over 440) nothing is car surface: outlines and site patches say what is."""
+    m = np.array(Image.open(SRC / "indiana" / name).convert("1"), dtype=bool)
+    out = np.zeros((H, W), bool)
+    c0, r0 = int(round((MASK_X0 - X0) / RES)), int(round((Y1 - MASK_Y1) / RES))
+    out[r0:r0 + m.shape[0], c0:c0 + m.shape[1]] = m[:H - r0, :W - c0]
+    return out
 
 
 def _poly_mask(polys):
@@ -151,6 +164,19 @@ def _sample(pts):
     return P, T
 
 
+def _key(q):
+    return round(q[0], 2), round(q[1], 2)
+
+
+def _loose_ends(lines):
+    """Ends of walkway lines that no other line (and no other point of the same line) touches."""
+    seen = {}
+    for pts in lines:
+        for q in pts:
+            seen[_key(q)] = seen.get(_key(q), 0) + 1
+    return {_key(q) for pts in lines for q in (pts[0], pts[-1]) if seen[_key(q)] == 1}
+
+
 def _runs(flags):
     out, start = [], None
     for i, f in enumerate(list(flags) + [False]):
@@ -256,8 +282,7 @@ def build(extra, walk_lines, buildings):
     spec = extra["ground"]
     curb, slope = spec["curb_height_m"], spec["ramp_slope"]
     L = curb / slope                                           # ramp length on the ground
-    car = np.array(Image.open(SRC / "indiana" / spec["car_surface_mask"]).convert("1"), dtype=bool).copy()
-    assert car.shape == (H, W), car.shape
+    car = car_mask_2018(spec["car_surface_mask"])
     cov = car.astype(np.float32)                               # share of each cell that is car surface
     # outlines traced from the 15 cm photo (tools/campus_roads.py): the whole campus first (since 16 Dec), then
     # the route strip on top of it, which was traced at 10 cm and checked edge by edge
@@ -301,7 +326,11 @@ def build(extra, walk_lines, buildings):
     #    A stretch of walkway on a car surface with car surface on BOTH sides is a crossing (or a concrete walk
     #    laid flush in a drive, like the one south of SULB): it stays at road level. With lawn on one side it is a
     #    sidewalk along the curb line that the 1 m lidar cells could not separate from the road: it is raised.
+    #    A line that simply stops on a car surface (nothing joins it there, car surface on both sides of its end) is
+    #    somebody walking out onto the asphalt, not a sidewalk: that stretch stays at road level. Raising it put
+    #    fingers of walk 2 to 3 m into drives and street lanes the 2023 photo shows as flat asphalt (23 Dec 2026).
     win = int(1.0 / SAMPLE)
+    loose = _loose_ends([pts for _, _, pts in walk_lines])
     for it in range(3):
         carve, sink = [], []
         for k, w, pts in walk_lines:
@@ -326,6 +355,12 @@ def build(extra, walk_lines, buildings):
             for i0, i1 in _runs(keep):                         # too short to be a crossing: raised as well
                 if (i1 - i0) * SAMPLE < (1.0 if k == "crossing" else 2.0):
                     keep[i0:i1] = [False] * (i1 - i0)
+            for end, step in ((0, 1), (len(P) - 1, -1)):       # a loose end on open car surface: not a sidewalk
+                i, off = end, w / 2 + 0.8
+                while _key(pts[end and -1]) in loose and 0 <= i < len(P) and centre[i] and all(
+                        is_car((P[i][0] - s * T[i][1] * off, P[i][1] + s * T[i][0] * off)) for s in (1, -1)):
+                    keep[i] = True
+                    i += step
             carve += [(P[i], w / 2 + 0.3) for i in range(len(P)) if centre[i] and not keep[i] and not walked_on(P[i])]
             runs = _runs(keep)
             for (a0, a1), (b0, b1) in zip(runs[:-1], runs[1:]):    # a short island between two crossings: cut through
@@ -714,8 +749,10 @@ def turf_cells(g: Ground, surface_at, buildings=()) -> np.ndarray:
             d.polygon([((x - X0) / RES, (Y1 - y) / RES) for x, y in poly], fill=1, outline=1)
         solid &= ~np.asarray(im, bool)
     cells = lawn & solid
-    cells[0, :] = cells[-1, :] = False              # np.roll wraps round the edge of the grid
-    cells[:, 0] = cells[:, -1] = False
+    # np.roll wraps round the edge of the grid; and the painted maps' outermost half metre is not trusted (the
+    # walk layer vectorises a sliver of pavement along it, which would then meet the turf edge to edge)
+    cells[:2, :] = cells[-2:, :] = False
+    cells[:, :2] = cells[:, -2:] = False
     return cells
 
 
@@ -817,9 +854,26 @@ def write_ground_meshes(g: Ground, trees, out_dir: Path, photos, blob_crowns=Tru
         (out_dir / "crowns.obj").unlink(missing_ok=True)
 
 
-def load_trees(extra, walk_lines, buildings, g: Ground, inside):
+def tree_rows(extra) -> list:
+    """The lidar's trees (x, y, height, crown radius) with `ground.tree_edits` applied: a tree the 2023 photo shows
+    is not there dropped, one whose trunk the lidar's 1 m grid put on paving moved onto the lawn beside it. Each edit
+    names the row it changes (within 0.3 m) and says why; an edit that finds no row stops the build."""
     spec = extra["ground"]
-    rows = json.loads((SRC / spec["trees"]).read_text())["trees"]
+    rows = [list(r) for r in json.loads((SRC / spec["trees"]).read_text())["trees"]]
+    for ed in spec.get("tree_edits", []):
+        x, y = ed["at"]
+        j = min(range(len(rows)), key=lambda k: math.hypot(rows[k][0] - x, rows[k][1] - y))
+        if math.hypot(rows[j][0] - x, rows[j][1] - y) > 0.3 or not ed.get("why"):
+            raise SystemExit(f"ground.tree_edits: no lidar tree at {ed['at']} (or no why): look at the edit again")
+        if ed.get("drop"):
+            rows.pop(j)
+        else:
+            rows[j][0], rows[j][1] = float(ed["to"][0]), float(ed["to"][1])
+    return [tuple(r) for r in rows]
+
+
+def load_trees(extra, walk_lines, buildings, g: Ground, inside):
+    rows = tree_rows(extra)
     segs = [(a, b) for _, _, pts in walk_lines for a, b in zip(pts[:-1], pts[1:])]
     # a patch marks ground rebuilt since the 2018 survey: its lidar trees are gone, unless the patch only
     # straightens an edge under trees that still stand (`keep_trees`)

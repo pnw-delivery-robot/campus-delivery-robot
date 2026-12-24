@@ -61,11 +61,18 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   every layer check), `python -m pytest unity_bridge/tests` (Python 3.10.12, no Unity), and on a machine with
   Unity the `unity-campus` skill: `CampusBatch.BuildAll`, `CampusBatch.Report` with no errors,
   `unity test unity/CampusSim --mode EditMode`, and a look at `CampusBatch.Screenshot`'s pictures. Driving over a
-  bump, a lip or a ramp: no Unity test yet; the Gazebo drive test (`tests/drive_test.py`) at the tag `gazebo-final` was the last evidence (CI
-  required 20 mm; 30 mm at 0.6 m/s flips with half a kilogram).
+  bump, a lip or a ramp: the PlayMode test `CartDriveTests` (`unity test unity/CampusSim --mode PlayMode`) crosses
+  20 mm at 0.6 m/s, but its `Lip_SlowCasterStall_ReproducesGazebo` fails (since 18 Dec on the physical running
+  gear, `CartRunningGear.cs`: motors on the torque line, tyre friction, swivel casters): 7 of 13 cells agree; a
+  slow caster meeting a lip alone swivels and climbs where Gazebo's stalled, so Unity says nothing about lips yet;
+  the Gazebo drive test (`tests/drive_test.py`) at the tag `gazebo-final` stays the evidence (CI required 20 mm;
+  30 mm at 0.6 m/s flips with half a kilogram).
 - After any change to the cart's masses, wheel or caster positions, or braking, run `build_all.py` (`cart.json`
   must repeat `params/cart.yaml`) and the `unity_bridge` tests. A hard stop can tip the cart forward (driven
-  wheels in front): no Unity test yet; `tests/brake_tip_test.py` at the tag `gazebo-final` was the last evidence.
+  wheels in front): `CartDriveTests.BrakeTip_FromTopSpeed_StopsWithoutLiftingCasters` (PlayMode) passes (2.5 m/s2
+  from 0.85 m/s, flat and down 1:12, stops in 0.16 m, no lift), but `BrakeTip_TipsBeyondHandLimit` fails: since
+  18 Dec the brake acts at the tyres and the nose dips (1.4 degrees), yet asked 10.8 m/s2 the cart reaches 7.2,
+  briefly, and the casters stay down, so `tests/brake_tip_test.py` at the tag `gazebo-final` stays the evidence.
 - After any change to who may command the real cart (`cart_bringup/config/`, `control.launch.py`, a teleop tool),
   run `python tests/teleop_mux_check.py` (ROS 2, no simulator): gamepad over keyboard over autonomy, all through
   the safety monitor. After a change to `tools/wasd_teleop.py`, also `python tests/teleop_quit_check.py`: Ctrl-C
@@ -73,7 +80,9 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
 - After any change to the campus ground (`tools/campus_ground.py`, `tools/campus_lidar.py`, `tools/campus_roads.py`,
   `worlds_src/`), run `build_all.py`: its truth check holds Unity's curbs, raised ground and collision mesh to the
   generator's levels, and its ground check puts every walk, lawn and curb at those heights. The cart meeting a
-  curb: no Unity test yet; `tests/campus_curb_test.py` at the tag `gazebo-final` was the last evidence. Along the route
+  curb: `CartCampusTests.Curb_StopsTheCartAndRampsLetItUp` (PlayMode) passes since 18 Dec (6 of 6: the cart
+  stops level at all four 0.15 m curbs and climbs both curb ramps), as `tests/campus_curb_test.py` at the tag
+  `gazebo-final` did. Along the route
   the car surfaces are outlines traced from the 15 cm aerial photo (`tools/campus_roads.py`; look at its `--look`
   pictures before committing its output). Street View says what a strip is, never where its edge is, and on the
   campus paths it is from 2011.
@@ -81,7 +90,8 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   `unity/com.pnw.campus-sim/Runtime/Life/LawnDrag.cs`), run `build_all.py` and the EditMode tests
   (`LawnDragLawTests`, `docs/unity/life.md`). Grass is rolling resistance on every wheel on the lawn; its numbers
   are chosen, never evidence about the real cart on real grass. The cart slowing on grass and getting back onto
-  the walk: no Unity test yet; `tests/campus_grass_test.py` at the tag `gazebo-final` was the last evidence.
+  the walk: `CartCampusTests.Grass_HoldsTheCartBackAndItGetsBackOntoTheWalk` (PlayMode), the criteria of
+  `tests/campus_grass_test.py` at the tag `gazebo-final`.
 - After any change to how the campus ground looks (`tools/campus_paint.py`, walkway lines, site patches), run
   `build_all.py` (Unity's walks follow its surface maps), then `python tests/campus_ground_look_check.py` (no
   simulator; it reads `build/campus/`): road level must be dark, the route light, lawns green, the diagonal
@@ -93,8 +103,9 @@ If a task needs a decision only the team can make (a part, a budget line, a desi
   the middle of its walk, and the committed graph must be the built one. `python tools/campus_walk_fit.py
   --yaml --look <dir>` says where a line should be; look at its pictures before writing a correction. A
   moved line moves its curb ramps and the route. `python tools/campus_surface.py lines` lists
-  lines over lawn or through a solid building. The cart driving the route: no Unity test yet;
-  `tests/campus_route_drive.py` at the tag `gazebo-final` was the last evidence (it failed with over 2 m on lawn). Links
+  lines over lawn or through a solid building. The cart driving the route:
+  `CartCampusTests.Route_SulbToCalumet_StaysOnThePaths` (PlayMode, pure pursuit, at most 2 m on lawn, as
+  `tests/campus_route_drive.py` at the tag `gazebo-final`, which failed there with over 2 m on lawn). Links
   well inside a building or in through one wall and out through another are marked `indoor` by the generator
   (`indoor_links` in `worlds_src/pnw_hammond_extra.yaml` lists the ones it cannot tell, with sources) and no route
   is planned over them: the cart never goes indoors (`python tools/campus_surface.py indoor`).

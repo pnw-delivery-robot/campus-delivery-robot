@@ -52,7 +52,8 @@ def facade(kit, m, mat, p0, p1, z0, z1, ops=(), **kw):
         if fr and o.get("fill", "glass") != "hole" and not kit.door_like(o, p0, p1):
             mt, t = kit.mat(fr), r - 0.02
             cols, rows = int(o.get("cols", 1)), int(o.get("rows", 1))
-            bars = [(s0 + (s1 - s0 - fw) * i / cols, a, fw, b - a) for i in range(cols + 1)]
+            top = a + (b - a - fw) * (rows - 1) / rows if o.get("transom") and rows > 1 else b   # one light across the top
+            bars = [(s0 + (s1 - s0 - fw) * i / cols, a, fw, (b if i in (0, cols) else top) - a) for i in range(cols + 1)]
             bars += [(s0, a + (b - a - fw) * j / rows, s1 - s0, fw) for j in range(rows + 1)]
             for s, z, w, h in bars:
                 m.quad(mt, P(s, z, t), P(s + w, z, t), P(s + w, z + h, t), P(s, z + h, t), nrm)
@@ -100,8 +101,8 @@ def parapet(kit, m, ring, g, roof, top, mat=BRICK, cap="frame_bronze", t=0.3, sk
 
 
 def win(s0, s1, z0, z1, g, **kw):
-    """A school window: two panes across, a transom, a pale sill."""
-    o = dict(s0=s0, s1=s1, z0=g + z0, z1=g + z1, recess=0.14, cols=2, rows=2, frame="frame_bronze", sill=STONE)
+    """A school window: two panes across under one undivided transom light, a pale sill."""
+    o = dict(s0=s0, s1=s1, z0=g + z0, z1=g + z1, recess=0.14, cols=2, rows=2, transom=True, frame="frame_bronze", sill=STONE)
     o.update(kw)
     return o
 
@@ -157,8 +158,8 @@ def build(kit):
     wall(H, I, LINK_TOP, TOP, [dict(s0=0.25, s1=3.25, z0=g + U0, z1=g + U1, recess=0.1, cols=6, rows=6, frame="frame_grey",
                                     fw=0.03, glass=kit.mat(BLOCKS))])
     wall(I, J, 0, TOP)
-    wall(J, K, NE_TOP, TOP)
-    wall(K, LP, NE_TOP, TOP)
+    wall(J, K, NE_ROOF, TOP)                               # from the lower roof itself: no slit over it
+    wall(K, LP, NE_ROOF, TOP)
     Ln, _ = unit(LP, M)                                    # north wall of the middle part, behind the service yard
     north = bays(Ln, 7, g, (1,), Ln - 7 * 3.05 - 0.4, pitch=3.05) + bays(Ln, 4, g, (0,), Ln - 7 * 3.05 - 0.4, pitch=3.05)
     north += [win(Ln - 8.06, Ln - 3.48, W0, W1, g, cols=4),
@@ -169,7 +170,7 @@ def build(kit):
             for z0, z1 in ((W0, W1), (U0, U1))]
     wall(M, N, 0, TOP, east)
     Lq, _ = unit(N, Q)
-    wall(N, Q, 0, TOP, [win(7.8, 10.85, U0, U1, g, cols=3), dict(s0=7.5, s1=11.1, z0=g, z1=g + 3.35, fill="hole")])
+    wall(N, Q, -0.3, TOP, [win(7.8, 10.85, U0, U1, g, cols=3), dict(s0=7.5, s1=11.1, z0=g - 0.3, z1=g + 3.35, fill="hole")])
     Lw, _ = unit(Q, R)
     wall(Q, R, 0, TOP, bays(Lw, 8, g, (0, 1), (Lw - 8 * 3.05) / 2, pitch=3.05))
     r2 = (A[0] + (BY - A[1]) * 0.008, BY)                  # the west wall above the lower block, then above the canopy
@@ -213,6 +214,7 @@ def build(kit):
     # ---- the entrance: canopy, columns, the lower block, the glazed bay ------------------------------------------------
     sw, se, ge = O[19], O[20], O[21]
     slab = [sw, se, ge, (ge[0], A[1]), A, r2, (O[15][0], BY), O[16], O[17], O[18]]
+    kit.open_air(slab)                                     # the walls under it stay
     kit.prism(m, CANOPY, slab, g + 3.75, g + LOW, top="roof_membrane", bottom=CANOPY, sides=False)   # its edges are the bands below
     for p, q in ((O[18], sw), (sw, se), (se, ge), (O[16], O[17]), (O[17], O[18])):         # the deep plain edge band
         L, d = unit(p, q)
@@ -235,10 +237,14 @@ def build(kit):
                                                       dict(s0=1.05, s1=4.65, z0=g + 2.2, z1=g + 2.9, recess=0.12, cols=3, frame="frame_bronze")], zones=zs)
     facade(kit, m, BRICK, mid[2], mid[3], g, g + MID, [dict(s0=0.45, s1=3.4, z0=g + 0.5, z1=g + 2.9, recess=0.12, cols=3, rows=2, frame="frame_bronze")])
     kit.cap(m, "roof_membrane", mid, g + MID, True)
-    facade(kit, m, STONE, (GX, A[1]), A, g, g + 3.75, [dict(s0=2.3, s1=3.35, z0=g + 0.3, z1=g + 2.9, recess=0.1, frame="frame_bronze", rows=2)])
-    facade(kit, m, STONE, A, r2, g, g + 3.75, [dict(s0=0.15, s1=1.2, z0=g + 0.3, z1=g + 2.9, recess=0.1, frame="frame_bronze", rows=2)])
+    # these two face the space under the canopy, south and west (until 23 Dec they were drawn facing into the building:
+    # from under the canopy one saw through them)
+    Lg = math.dist((GX, A[1]), A)
+    facade(kit, m, STONE, A, (GX, A[1]), g, g + 3.75, [dict(s0=Lg - 3.35, s1=Lg - 2.3, z0=g + 0.3, z1=g + 2.9, recess=0.1, frame="frame_bronze", rows=2)])
+    La = math.dist(A, r2)
+    facade(kit, m, STONE, r2, A, g, g + 3.75, [dict(s0=La - 1.2, s1=La - 0.15, z0=g + 0.3, z1=g + 2.9, recess=0.1, frame="frame_bronze", rows=2)])
     for z in (1.0, 2.15):                                  # two carved stone tablets, one above the other (plain here)
-        c = at((GX, A[1]), A, 1.2, 0.02)
+        c = at(A, (GX, A[1]), Lg - 1.2, 0.02)
         kit.box(m, "stone_pale@0.86,0.84,0.8", (c[0], c[1], g + z + 0.45), (0.95, 0.04, 0.9))
     bay = [(GX, ge[1]), O[22], B, (GX, A[1])]              # the glazed bay: its west half stands under the canopy
     full = dict(z0=g + 0.15, z1=g + 3.0, recess=0.08, rows=2, frame="frame_bronze")
@@ -285,5 +291,8 @@ def build(kit):
              "deep, the name in two lines on the west band", "walking-tour frames of 18 Jul 2023, scaled to the lidar height", "seen")
     kit.note("five round columns 0.6 m thick, the fifth inside the corner; pale stone walls and two carved tablets under the "
              "canopy; link fascia of two grey panel rows over full-width glazing, double door", "Street View Jul 2011 in words", "seen")
+    kit.note("one window in every bay on both floors of the south wall; each window two panes side by side under one "
+             "undivided transom light, on a pale sill (the transom's height is the model's, chosen)",
+             "Street View Jul 2011, looked at only (worlds_src/street_view/pass3_guesses.yaml sv3-21)", "seen")
     kit.note("where the five columns stand to the half metre; the link's north face; the service yard's wall lines (lidar "
              "returns at 2..3 m) and its 2.4 m height; the letters' font", "chosen", "guess")

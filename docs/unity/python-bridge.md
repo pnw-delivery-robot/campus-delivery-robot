@@ -90,8 +90,11 @@ IndustryNav installs `mlagents-envs` from a source checkout instead; either work
    `RpcCommunicator.Exchange`). It hands the side-channel bytes to their channels first, then any RESET command,
    then stores the action for the cart (`RpcCommunicator.cs`, `UpdateEnvironmentWithInput`).
 3. Still in that physics step, `CartAgent.OnActionReceived` turns move and look into two wheel speeds limited by
-   cart.json (`max_speed` 0.85 m/s a wheel, `max_accel` 1.0, `max_decel` 2.5 m/s²: `DiffDrive.cs`) and sets the
-   body's forward speed and yaw rate. Unity's physics moves the cart.
+   cart.json (`max_speed` 0.85 m/s a wheel, `max_accel` 1.0, `max_decel` 2.5 m/s²: `DiffDrive.cs`, as Gazebo's
+   diff-drive plugin did) and hands them to the running gear (`CartRunningGear.cs`, since 18 Dec): each driven
+   wheel's hinge motor aims at its speed with at most the torque the motor has at that speed (`WheelMotor.cs`,
+   below), and Unity's physics moves the cart on its tyres. Without every number the running gear needs in
+   cart.json, the first model runs instead (the body's speed set every step, frictionless wheels), with a warning.
 4. The Decision Requester asks for a new decision every 5 physics steps and, in between, repeats the last action
    ("Take Actions Between Decisions"). With Unity's default fixed step of 0.02 s, **one Python step is 0.1 s**.
 5. On the 5th step the agent collects observations: the camera renders into a 640 × 360 texture, it is
@@ -233,10 +236,75 @@ To run the C# checks again (needs Mono: `csc` and `mono`):
 | `ENABLE_INPUT_SYSTEM` / `ENABLE_LEGACY_INPUT_MANAGER` | read in the Input System manual (web, 1.11) | not in the sources on this machine |
 | The C# compiling in Unity 6000.3 with ML-Agents 4.2.0 | **never run** | only the three files above were compiled, and against stand-ins for UnityEngine |
 | The camera rendering in the project's render pipeline (`Camera.Render()` from `CameraSensor`), the picture's colours, frame rate | **never run** | |
-| The cart's physics: frictionless sphere wheels, speed set every step, ramps, curbs, slopes, stability | **never run** | a first model, not compared with Gazebo or the real cart |
+| The cart's physics: motored wheels on the torque line, tyre friction, swivel casters; ramps, curbs, slopes, stability | **run in Play mode** (18 Dec) | compared with the Gazebo tests in [The cart in Play mode tests](#the-cart-in-play-mode-tests): ramps, curbs, braking, the lawn and the route as Gazebo; slow lips and tipping not; never compared with the real cart |
 | Ground search at spawn, `CartSpawn` placement, the camera sitting inside the body box | **never run** | |
 | PNW > Add Cart To Scene, its Undo, the primitives' materials | **never run** | |
 | A connection between Python and Unity, in the Editor or a player; `--ego-width` on a player; keyboard driving | **never run** | |
+
+## The cart in Play mode tests
+
+`Tests/PlayMode/CartDriveTests.cs` and `CartCampusTests.cs` (helpers in `CartTestKit.cs`) rebuild the Gazebo tests
+that `CLAUDE.md` section 6 named as the last evidence, with their pass criteria. They load the scene `BuildAll`
+saved, take its cart, remove its `DecisionRequester` and drive it through `CartAgent.OnActionReceived` (Python's
+entry point) every physics step; walking people, cars, riders and the car park are switched off, as Gazebo had
+none; time runs 40 times faster, the physics step stays 0.02 s. Each logs one `[CartTest]` line.
+`unity test unity/CampusSim --mode PlayMode --filter Pnw.CampusSim.Tests.Cart` (about 40 s after the load).
+First run, 18 Dec, scratch copy of the project, SIMULATION ONLY:
+
+| Test | Unity | Gazebo at `gazebo-final` | Result |
+| --- | --- | --- | --- |
+| `Lip_20mmAt06_CrossesBumpStepAndRamp` (lips 13, 20, 25, 30 mm x 0.3, 0.5, 0.6, 0.85 m/s on `gen_world.py`'s track) | 20 mm at 0.6 m/s crossed, 0.17 m off line on the step; nothing tipped over (worst pitch 6.4, roll 4.5 deg on the bump) | CI: 20 mm at 0.6 m/s | pass |
+| `Lip_SlowCasterStall_ReproducesGazebo` | crosses all 16 cells | stopped by 20 mm at 0.3, 25 mm up to 0.5, 30 mm up to 0.6 m/s (`2026-12-04-lip-margin` sweep) | **fails**, 6 of 13 cells differ |
+| `BrakeTip_FromTopSpeed_StopsWithoutLiftingCasters` (flat and down 1:12; empty, 5 kg, 5 kg at the rim) | stops in 0.14 to 0.17 m, nose 0.00 deg extra | stops in 0.18 to 0.25 m, no lift | pass |
+| `BrakeTip_TipsBeyondHandLimit` (flat, 5 kg at the rim, braking twice the 5.4 m/s2 hand limit, cap at stall) | 6.8 m/s2 reached, nose 0.00 deg | (not run there) | **fails** |
+| `Curb_StopsTheCartAndRampsLetItUp` (four straight curbs found by rays near (-70, -150), two route ramps, 0.6 m/s) | ramps climbed (5.83 m, base 0.15 m); at all four curbs the cart stands on its nose (pitch 90 deg, base 0.30 m) | 6 of 6 | **fails**, 2 of 6 |
+| `Grass_HoldsTheCartBackAndItGetsBackOntoTheWalk` (0.6 m/s, cap 2.29 N.m) | walk 5.88 m, lawn 3.68 m (0.63), off the walk 4.51 m, back onto the walk, one side pulled 3.39 m | 5.91, 2.92 (0.49), 3.57, back, 2.83 m (2.26 N.m, 9 Dec) | pass |
+| `Route_SulbToCalumet_StaysOnThePaths` (pure pursuit, lookahead 1.5 m, 0.9 m/s asked) | reached in 383 s, 0.0 m on lawn, 0.40 m furthest from the line, largest pitch 18 deg | 9 Dec: 0 m, 0.32 m, pitch 4.8 deg; failed later with over 2 m on lawn | pass |
+
+Why three failed, all from the first model's `CartAgent.Drive`: the body's forward speed was set every step and the
+wheels were frictionless, so (1) nothing limited the push that lifts a caster over a lip; (2) braking changed the
+speed at the centre of mass and made no nose-down moment; (3) against a 0.15 m curb the drive kept pushing without
+limit and turned the cart onto its nose.
+
+### The drive since 18 Dec: running gear
+
+`CartRunningGear.cs` builds, from cart.json, what `tools/gen_model.py` built for Gazebo (tag `gazebo-final`):
+
+| Part | Numbers | Source |
+| --- | --- | --- |
+| Body | `body.mass` 13.5 kg at `body.com`; Gazebo's box inertia; collision boxes frame, bucket, mast, front post | params (cart.json `body`, copied whole since 18 Dec); boxes as `gen_model.py` |
+| Driven wheels | 1.0 kg, r 0.1 m, solid-cylinder inertia, hinge to the body, axle damping 0.01 N.m.s/rad | params; damping chosen, from the Gazebo model |
+| Motors | hinge motor aiming at the ramped wheel speed; torque at most `min(limit, stall x (1 - w/w0))` helping, `min(limit, stall x (1 + w/w0))` braking: stall 9.18 N.m, no load 84 rpm, limit `sim_torque_limit` 4.59 N.m (`WheelTorqueLimitNm` changes it) | params; the DC line is ours: Gazebo had a flat 4.59 N.m cap |
+| Casters | fork 0.3 kg on a swivel pin (`pin_x`, `pin_y`, 0.05 m above the axle; inertia 3e-4, 3e-4, 2e-4; damping 0.005), wheel 0.4 kg, r 0.075, `trail` 0.04 behind, axle damping 0.002 | params; fork height, inertia and dampings chosen, from the Gazebo model |
+| Tyres | friction 0.9 static and dynamic, combined with the ground by Maximum (the tyre's number is the contact's, as in Gazebo's DART build); sphere colliders of the wheel's radius | params; combine ours |
+| Solver | 0.02 s step, 100 position and 100 velocity iterations, contact offset 0.02 m, spin limit 200 rad/s | ours (fewer iterations let a stopped cart creep down a 1:12 ramp: 0.039 m/s at 30/10) |
+
+At 0.85 m/s the wheel turns at 81 of the motor's 84 rpm, so each motor has only 0.31 N.m left: the cart at top speed
+cannot climb much (the params' numbers, not a choice). The lawn's drag is applied as forces at the wheels and the
+motors answer it (`LawnDrag.cs`). `CartAgent.SetPayload(kg, at)` adds a load at a point on the cart;
+`CartAgent.PlaceAt(position, rotation)` moves the cart and its running gear together. The ML-Agents actions and
+observations are unchanged.
+
+Tried and dropped: convex-mesh cylinder tyres, Gazebo's shape (48 and 16 flats). They made 10 of 13 lip cells agree,
+but coasting from 0.6 m/s with the motors off they slowed the cart at 0.6 m/s² or more on the walk and the lawn
+(spheres: 0.085 m/s², the joints' damping), so on the lawn at 2.29 N.m the cart crawled at 0.05 m/s: PhysX's
+convex-on-mesh rolling, not a tyre. A 0.005 s step instead of 0.02 s did not bring the lips closer (6 of 13).
+
+Second run, 18 Dec, the running gear, same scratch project and campus, SIMULATION ONLY:
+
+| Test | Unity | Result (first model) |
+| --- | --- | --- |
+| `Lip_20mmAt06_CrossesBumpStepAndRamp` | crossed, 0.04 m off line on the step, nothing tipped (worst pitch 3.9, roll 3.6 deg) | pass (pass) |
+| `Lip_SlowCasterStall_ReproducesGazebo` | 7 of 13 agree: crossed 20 mm at 0.3, 25 mm at 0.3 and 0.5, 30 mm at 0.5 and 0.6 (Gazebo stalled); stopped by 30 mm at 0.85 (Gazebo crossed). The slow caster meets the lip alone, swivels up to about 57 degrees and climbs within a second | **fails** (fails, 7 of 13) |
+| `BrakeTip_FromTopSpeed_StopsWithoutLiftingCasters` | 2.5 m/s² reached in all six cases, stops in 0.155 to 0.168 m, nose 0.05 to 0.07 deg extra, no lift | pass (pass) |
+| `BrakeTip_TipsBeyondHandLimit` (cap at stall) | 10.8 asked, 7.2 m/s² reached (briefly; stop 0.056 m in 0.26 s), nose down 1.37 deg, casters stay down | **fails** (fails: 6.8 reached, nose 0.00) |
+| `Curb_StopsTheCartAndRampsLetItUp` | all four 0.15 m curbs stop the cart level (base 0.000 m, pitch 0.0 to -0.1 deg); both ramps climbed to 0.150 m | pass (failed, 2 of 6) |
+| `Grass_HoldsTheCartBackAndItGetsBackOntoTheWalk` (2.29 N.m) | walk 5.88 m, lawn 3.26 m (0.55), back onto the walk, one side pulled 2.99 m | pass (pass) |
+| `Route_SulbToCalumet_StaysOnThePaths` | reached in 385.6 s, 0.0 m on lawn, 0.36 m furthest, largest pitch 15.6 deg | pass (pass) |
+| `Campus_PlaysWithPeopleCarsBellAndFlags` | | pass (pass) |
+
+EditMode 103 passed, 4 skipped; `unity_bridge` 63 passed. The lips and tipping stay with the Gazebo tests at
+`gazebo-final`.
 
 ## Differences from IndustryNav's contract
 

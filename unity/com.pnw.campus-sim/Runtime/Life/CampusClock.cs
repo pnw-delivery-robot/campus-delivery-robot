@@ -2,11 +2,12 @@
 //
 // The campus's clock: the time of day in the simulation. It starts at startHour when Play begins and runs with
 // simulation time (Time.timeAsDouble x timeScale), so the same step is always the same time of day. The bell
-// (LandmarkMotion) rings on its full hours and people change classes ten minutes before them (Pedestrians).
+// (LandmarkMotion) rings on its full hours, and classes start on the hour and the half hour (CampusRhythm).
 // PNW > Build Campus Scene puts one on the "CampusLife" object, set to 09:49:00: a class change begins a minute after
 // Play starts and the bell rings eleven minutes in (B rings it at once). Without a clock in the scene the bell only rings on demand and people
 // walk as before.
 //
+// The day is a weekday unless "weekend" is ticked or Python sends campus_weekend = 1 (CampusRhythm: no classes).
 // Python may set it: environment parameter clock_start_hour (hours, 0 to 24), read at every Academy reset.
 // Simulation only: nothing here says when PNW's classes change or when its bell rings.
 
@@ -28,9 +29,18 @@ namespace Pnw.CampusSim
         [SerializeField] float startHour = 9.8167f;
         [Tooltip("Seconds of campus time per second of simulation.")]
         [SerializeField] float timeScale = 1f;
+        [Tooltip("A day without classes (CampusRhythm). Off: a weekday of the fall term.")]
+        [SerializeField] bool weekend;
 
         static CampusClock s_Active;
         float m_ActiveStartHour;
+        bool m_ActiveWeekend;
+
+        /// <summary>True on a day without classes: the inspector's tick, or campus_weekend from Python.</summary>
+        public bool Weekend { get { return m_ActiveWeekend; } }
+
+        /// <summary>The scene clock's day kind; a weekday when the scene has no clock.</summary>
+        public static bool WeekendNow { get { return s_Active != null && s_Active.m_ActiveWeekend; } }
 
         public float StartHour { get { return startHour; } }
         public float TimeScale { get { return timeScale; } }
@@ -42,6 +52,7 @@ namespace Pnw.CampusSim
         {
             s_Active = this;
             m_ActiveStartHour = startHour;
+            m_ActiveWeekend = weekend;
         }
 
         void OnDisable()
@@ -52,17 +63,38 @@ namespace Pnw.CampusSim
         void Start()
         {
             m_ActiveStartHour = startHour;
+            m_ActiveWeekend = weekend;
             if (Academy.IsInitialized)
             {
                 float sent = Academy.Instance.EnvironmentParameters.GetWithDefault(StartHourParameter, float.NaN);
                 if (!float.IsNaN(sent)) m_ActiveStartHour = Mathf.Repeat(sent, 24f);
+                float day = Academy.Instance.EnvironmentParameters.GetWithDefault(CampusRhythm.WeekendParameter, float.NaN);
+                if (!float.IsNaN(day)) m_ActiveWeekend = day >= 0.5f;
             }
+        }
+
+        /// <summary>Makes the day a weekend (true) or a weekday from now on.</summary>
+        public void SetWeekend(bool isWeekend)
+        {
+            weekend = isWeekend;
+            m_ActiveWeekend = isWeekend;
         }
 
         public void Set(float hour, float scale)
         {
             startHour = Mathf.Repeat(hour, 24f);
             timeScale = Mathf.Max(0f, scale);
+            m_ActiveStartHour = startHour;
+        }
+
+        /// <summary>Puts the clock at `hour` now (not at the start of the simulation), running `scale` times faster.</summary>
+        public void SetNow(float hour, float scale)
+        {
+            timeScale = Mathf.Max(0f, scale);
+            double start = hour * 3600.0 - CampusLife.SimTime * timeScale;
+            start %= DaySeconds;
+            if (start < 0.0) start += DaySeconds;
+            startHour = (float)(start / 3600.0);
             m_ActiveStartHour = startHour;
         }
 

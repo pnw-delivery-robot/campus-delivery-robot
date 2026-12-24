@@ -59,8 +59,8 @@ def build(kit):
         kit.cyl(m, steel, (x, y, g), 0.63 / 2, 0.04, 24)
         lamp_r = 0.16 if name[1] == "1" else 0.12
         lx, ly = PAD[0] + 2.5 * math.sin(b), PAD[1] + 2.5 * math.cos(b)
-        kit.cyl(m, "steel_silver", (lx, ly, g), lamp_r, 0.008, 18)
-        kit.cyl(m, "lamp_glass", (lx, ly, g + 0.004), lamp_r - 0.03, 0.006, 18)
+        kit.cyl(m, "steel_silver", (lx, ly, g), lamp_r, 0.012, 18)
+        kit.cyl(m, "lamp_glass", (lx, ly, g + 0.012), lamp_r - 0.03, 0.006, 18)
         if name[1] == "1":
             tall[name] = (x, y)
             o = FLANGE / 2 - 0.01                          # the outer channel is closed by a flat plate, full height
@@ -104,14 +104,14 @@ def build(kit):
     kit.motion("lmk_bell_tower_bell", "swing", (-d[1], d[0], 0.0), 9.0, 2.2, "rings on the hour; amplitude and period chosen")
 
     logo = kit.mesh()                                      # flush medallion, upright for someone on the walk (facing 320)
-    kit.cyl(logo, (0.316, 0.327, 0.352), (*PAD, g), 1.54, 0.006, 48)
-    for r0, r1, col, h in ((1.44, 1.54, (0.045, 0.054, 0.069), 0.010), (1.40, 1.44, (0.40, 0.28, 0.11), 0.010)):
+    kit.cyl(logo, (0.316, 0.327, 0.352), (*PAD, g), 1.54, 0.012, 48)   # each layer 5 mm over the last
+    for r0, r1, col, h in ((1.44, 1.54, (0.045, 0.054, 0.069), 0.017), (1.40, 1.44, (0.40, 0.28, 0.11), 0.017)):
         for zz in (h,):
             for i in range(48):
                 t0, t1 = 2 * math.pi * i / 48, 2 * math.pi * (i + 1) / 48
                 q = [(PAD[0] + r * math.cos(t), PAD[1] + r * math.sin(t), g + zz) for r, t in ((r0, t0), (r1, t0), (r1, t1), (r0, t1))]
                 logo.quad(kit.mat(col), *q, (0, 0, 1))
-    lay_text(kit, logo, "PNW", PAD, 2.45, 0.95, 320.0, g + 0.012)
+    lay_text(kit, logo, "PNW", PAD, 2.45, 0.95, 320.0, g + 0.022)
     kit.node("lmk_bell_tower_medallion", logo, "bell_tower")
     kit.replaces("bldg_structure_bell_tower")
     src = "photos and the 2023 aerial, fitted together (docs/reports/2026-12-16-campus-one-to-one/bell-tower.md)"

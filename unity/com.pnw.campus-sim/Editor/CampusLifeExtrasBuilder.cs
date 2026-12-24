@@ -11,6 +11,8 @@
 //   parking   "CampusParking" (ParkingLots): the stalls the props layer leaves empty and a pool of cars copied from
 //             its parked cars (kinematic, a box collider, marked "vehicle")
 //   cyclists  "CampusCyclists" (Cyclists): riders are made in Play mode
+//   inside    "CampusInteriorLife" (CampusInteriorLife), only with the private interiors layer: seats found in its
+//             furniture, rooms and their uses, its ceiling lights in groups (CampusInteriorsBuilder.BuildLife)
 //
 // Deterministic: no random numbers. Everything made here is an object in the scene or a file under
 // Assets/Settings/CampusLife; nothing in Campus/ is touched. Simulation only.
@@ -40,6 +42,7 @@ namespace Pnw.CampusSim.Editor
             public int seats, seatPlaces;
             public int stalls, parkingCars;
             public bool daylight, cyclists;
+            public CampusInteriorsBuilder.LifeStats inside;
             public List<string> warnings = new List<string>();
 
             public string Describe()
@@ -47,7 +50,8 @@ namespace Pnw.CampusSim.Editor
                 return "daylight " + (daylight ? "follows the clock" : "fixed (no sun)") + "; " + lampLights + " lamp light(s) in " + lampGroups + " group(s) ("
                     + lampPoles + " car park poles, " + lampColumns + " column lights), lit at dusk; " + seats + " seats on " + seatPlaces
                     + " benches and tables; " + stalls + " empty stalls with " + parkingCars + " cars to come and go; cyclists "
-                    + (cyclists ? "made in Play mode" : "none (no walkway graph)");
+                    + (cyclists ? "made in Play mode" : "none (no walkway graph)")
+                    + "; " + (inside != null ? inside.Describe() : "inside: nothing (no interiors layer)");
             }
         }
 
@@ -86,6 +90,9 @@ namespace Pnw.CampusSim.Editor
                 riders.AddComponent<Cyclists>().Configure(data);
                 stats.cyclists = true;
             }
+
+            stats.inside = CampusInteriorsBuilder.BuildLife(layers, true);
+            if (stats.inside != null) stats.warnings.AddRange(stats.inside.warnings);
 
             return stats;
         }

@@ -52,7 +52,7 @@ def main():
     details = cb.load()
     base_z = float(extra["ground"]["curb_height_m"]) if "curb_height_m" in extra.get("ground", {}) else 0.15
     plans = {b["name"]: cb.plan(b, details["buildings"][b["name"]], cl.cg_height(b, extra["defaults"]), base_z)
-             for b in buildings if b.get("name") in details["buildings"]}
+             for b in buildings if b.get("name") in details["buildings"] and cb.reshapes(details["buildings"][b["name"]])}
 
     # ---- pictures
     atlas = json.loads((cl.ASSETS / "facades/atlas.json").read_text())

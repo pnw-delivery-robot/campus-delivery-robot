@@ -75,7 +75,8 @@ class Surface:
         self.maps = []                                    # the sharp one first
         for key, name in (("route_img", "route_surface.png"), ("img", "aerial_surface.png")):
             if key in meta and (tex / name).exists():
-                e = meta[key]["ext"]
+                # the painted campus picture covers the 15 cm photo's box since 18 Dec, not `img`'s (campus_paint.aerial_ext)
+                e = meta.get("campus_img_15cm", meta["img"])["ext"] if key == "img" else meta[key]["ext"]
                 self.maps.append((np.asarray(Image.open(tex / name)), (e["xmin"] - lon0) * kx, (e["xmax"] - lon0) * kx,
                                   (e["ymin"] - lat0) * ky, (e["ymax"] - lat0) * ky))
         if not self.maps:

@@ -14,7 +14,7 @@ What it checks:
   * the manifest: the contract's fields, hides Ground, Curbs and Trees, replaces no collider, every node
     `collider: "none"`, nodes and triangle and instance counts equal to the GLB's, JsonUtility-friendly shapes;
   * glTF: PBR metallic-roughness materials, textures embedded (no URI), samplers that repeat, unit normals,
-    triangles wound with their normals, EXT_mesh_gpu_instancing declared where used;
+    triangles wound with their normals, EXT_mesh_gpu_instancing and KHR_mesh_quantization declared where used;
   * real-world texture size: on every surface, UV distance times the material's tile equals the distance in
     metres (edges over 5 cm), so each texture repeats at its true size;
   * heights: every up-facing visual surface against the top of the truth layer's Collision group at sampled
@@ -26,8 +26,13 @@ What it checks:
     call pavement and lawns on what they call lawn (within 1.5 map pixels, the maps' own precision; area-
     weighted points, the outer 10 m of the generated ground left out); the reverse: sampled turf is covered by
     the lawn visual, sampled raised pavement by a walk, plaza, curb or ramp visual;
+  * under buildings (the truth manifest's footprints, less courtyards): no lawn visual and no grass tuft; one node
+    `ground_slab_<building id>` a building (category building_slab, its `building_id`), every triangle inside its
+    own footprint less courtyards and open ground floors, and covering it (the top visual on 95 % of points 1 cm
+    or more inside, and with the curbs, ramps and car surfaces an outline reaches over on 99.9 %); turf and pavement under a building may be covered by its slab (the reverse checks);
   * trees: one trunk and one crown instance at every truth trunk (campus.glb tree_trunks), within 5 cm, trunk
-    radius within 1 cm; every solid trunk (collision_tree_trunks) has one;
+    radius within 1 cm; every solid trunk (collision_tree_trunks) has one; no trunk on paving (the surface maps,
+    lawn within 0.3 m) unless worlds_src/pnw_hammond_extra.yaml ground.trees_on_pavement lists it with a source;
   * grass tufts (if any): a single-sided alpha-cut material (cut-off at most 0.5), every normal within 10 degrees
     of up, every card written in both windings, so both sides are lit as the lawn (a double-sided material has the
     renderer reverse the normal on back faces: up became down and the tufts were dark blobs); every blade base of
@@ -45,6 +50,8 @@ from pathlib import Path
 
 import numpy as np
 import pygltflib
+import shapely
+from shapely.geometry import Polygon
 
 ROOT = Path(__file__).resolve().parents[1]
 COMP = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
@@ -55,6 +62,10 @@ CURB_BAND = 0.02
 CONTRACT_KEYS = ["schema", "layer", "units", "generator", "generated", "source_commit", "simulation_only",
                  "hides_render_groups", "replaces_collider_groups", "nodes", "doors", "animations", "materials"]
 NODE_KEYS = ["name", "category", "render", "collider", "surface", "static"]
+# what may be the top visual inside a building outline besides its slab: curbs, ramps and car surfaces the outline
+# reaches over (the truth's levels there are not raised ground, so no slab)
+KEEP_UNDER_BUILDINGS = {"ground_curbs", "ground_ramps", "ground_warning_domes", "ground_roads", "ground_car_parks",
+                        "ground_paint_white", "ground_paint_yellow", "ground_pads"}
 SURFACES = {"walk", "lawn", "road", "curb", "building", "structure", "furniture", "tree", "door", "vehicle", "none"}
 
 
@@ -68,10 +79,14 @@ class Glb:
         a = self.g.accessors[i]
         v = self.g.bufferViews[a.bufferView]
         dt, n = COMP[a.componentType], NCOMP[a.type]
-        if v.byteStride and v.byteStride != np.dtype(dt).itemsize * n:
-            raise ValueError("interleaved accessors are not expected here")
-        arr = np.frombuffer(self.blob, dtype=dt, count=a.count * n, offset=(v.byteOffset or 0) + (a.byteOffset or 0))
-        arr = arr.reshape(a.count, n)
+        off, size = (v.byteOffset or 0) + (a.byteOffset or 0), np.dtype(dt).itemsize * n
+        if v.byteStride and v.byteStride != size:      # e.g. KHR_mesh_quantization's normals: 3 bytes in 4
+            raw = np.frombuffer(self.blob, np.uint8, count=v.byteStride * a.count, offset=off).reshape(a.count, v.byteStride)
+            arr = np.ascontiguousarray(raw[:, :size]).view(dt).reshape(a.count, n)
+        else:
+            arr = np.frombuffer(self.blob, dtype=dt, count=a.count * n, offset=off).reshape(a.count, n)
+        if a.normalized and np.dtype(dt).kind == "i":
+            return np.maximum(arr.astype(np.float64) / np.iinfo(dt).max, -1.0)
         return arr.astype(np.float64) / np.iinfo(dt).max if a.normalized else arr
 
     def tris(self, mesh_index):
@@ -212,7 +227,8 @@ class SurfaceMap:
         tex = src / "models/pnw_ground/materials/textures"
         self.maps = []
         for key, name in (("route_img", "route_surface.png"), ("img", "aerial_surface.png")):
-            e = meta[key]["ext"]
+            # aerial_surface.png is painted from the 15 cm photo (tools/campus_paint.py aerial_ext)
+            e = meta.get("campus_img_15cm", meta["img"])["ext"] if key == "img" else meta[key]["ext"]
             self.maps.append((np.asarray(Image.open(tex / name)), (e["xmin"] - meta["lon0"]) * kx, (e["xmax"] - meta["lon0"]) * kx,
                               (e["ymin"] - meta["lat0"]) * ky, (e["ymax"] - meta["lat0"]) * ky))
 
@@ -345,8 +361,10 @@ def main() -> int:
 
     # ---- glTF hygiene -----------------------------------------------------------------------------------
     uses_inst = any((n.extensions or {}).get("EXT_mesh_gpu_instancing") for n in g.nodes)
-    check("EXT_mesh_gpu_instancing declared (used and required) where instances are",
-          not uses_inst or ("EXT_mesh_gpu_instancing" in (g.extensionsUsed or []) and "EXT_mesh_gpu_instancing" in (g.extensionsRequired or [])),
+    uses_q = any(ac.componentType in (5120, 5122) and ac.normalized for ac in g.accessors)
+    need = (["EXT_mesh_gpu_instancing"] if uses_inst else []) + (["KHR_mesh_quantization"] if uses_q else [])
+    check("EXT_mesh_gpu_instancing and KHR_mesh_quantization declared (used and required) where instances and byte normals are",
+          all(e in (g.extensionsUsed or []) and e in (g.extensionsRequired or []) for e in need),
           f"used {g.extensionsUsed}, required {g.extensionsRequired}")
     ext_imgs = [im.name for im in g.images if im.uri]
     rep = all(s.wrapS == 10497 and s.wrapT == 10497 for s in [g.samplers[t.sampler] for t in g.textures])
@@ -389,9 +407,13 @@ def main() -> int:
             up = (geo[:, 1] / np.maximum(np.linalg.norm(geo, axis=1), 1e-15)) > 0.5
             surf.setdefault(n.name, []).append(Tc[up])
     surf = {k: np.concatenate(v) for k, v in surf.items() if sum(len(x) for x in v)}
+    # float normals within 0.001 of unit length; signed-byte normals (KHR_mesh_quantization) within their rounding
+    # (each component within 0.5 / 127: |n| - 1 under 0.007)
+    byte_n = any(g.accessors[p.attributes.NORMAL].componentType == 5120 for n in mesh_nodes for p in g.meshes[n.mesh].primitives)
+    n_tol = 0.007 if byte_n else 1e-3
     check("normals unit length, triangles over 1 mm2 wound with their normals (single-sided; crowns' bent foliage normals and "
-          "the tufts' up normals left out: the tufts have their own check)", worst_n < 1e-3 and wrong_wind == 0,
-          f"worst |n|-1 = {worst_n:.1e}; {wrong_wind} of {total_tris} wound against their normals {info.get('wound_against_normals', '')}")
+          "the tufts' up normals left out: the tufts have their own check)", worst_n < n_tol and wrong_wind == 0,
+          f"worst |n|-1 = {worst_n:.1e} (< {n_tol:g}{', byte normals' if byte_n else ''}); {wrong_wind} of {total_tris} wound against their normals {info.get('wound_against_normals', '')}")
     check("texture at its true size: UV distance x tile = metres (edges over 5 cm, within 1 %)", uvn > 0 and uvbad <= 0.001 * uvn,
           f"{uvbad} of {uvn} edges off by more than 1 %")
 
@@ -399,7 +421,8 @@ def main() -> int:
     tn = truth.node_by_name()
     coll_names = ["collision_raised_ground", "collision_turf", "collision_road_plane"]
     TT, TL = [], []
-    for k, name in enumerate(coll_names):
+    # each building's own ground node is the raised ground inside its outline (tools/unity_export.py): label 0, as the shared one
+    for k, name in [(0, n) for n in sorted(tn) if n.startswith("collision_ground_")] + list(enumerate(coll_names)):
         i, node = tn[name]
         assert not (node.translation or node.rotation or node.scale or node.matrix), name
         for P, N, UV, mi in truth.tris(node.mesh):
@@ -488,7 +511,9 @@ def main() -> int:
     Pw = np.concatenate([sampled[n][0] for n in walk_nodes if n in sampled])       # every point: the turf test
     Lw = np.concatenate([sampled[n][2] for n in walk_nodes if n in sampled])
     Pwa = np.concatenate([sampled[n][0][:sampled[n][3]] for n in walk_nodes if n in sampled])   # area points: the maps
-    GB = (-280.0, -520.0, 330.0, 440.0)                     # the generated ground (tools/campus_ground.py grid)
+    lv = np.load(src / "levels.npz")                        # the generated ground (tools/campus_ground.py grid)
+    GB = (float(lv["x0"]), float(lv["y1"]) - lv["z_mm"].shape[0] * float(lv["res"]),
+          float(lv["x0"]) + lv["z_mm"].shape[1] * float(lv["res"]), float(lv["y1"]))
 
     def inner(q, m=10.0):                                  # the maps' outer 10 m are left out of the class tests
         return (q[:, 0] > GB[0] + m) & (q[:, 0] < GB[2] - m) & (q[:, 1] > GB[1] + m) & (q[:, 1] < GB[3] - m)
@@ -528,10 +553,30 @@ def main() -> int:
     Pt, _ = sample_tris(turfT, 40000, rng)
     _, lab = vis.top(Pt[:, :2])
     got = np.array([vis_names[k] if k >= 0 else "nothing" for k in lab])
-    not_lawn = int((got != "ground_lawn").sum())
-    kinds = {str(k): int(v) for k, v in zip(*np.unique(got[got != "ground_lawn"], return_counts=True))}
-    check("reverse: the truth's turf is covered by the lawn visual", not_lawn == 0,
-          f"40000 turf points: {not_lawn} under something else {kinds or ''}")
+    # the buildings: footprints less courtyards (inside a building), and less open ground floors too (enclosed)
+    def poly(pts):
+        return shapely.make_valid(Polygon([(p["e"], p["n"]) for p in pts]))
+    inside, enclosed = {}, {}
+    for b in tman["buildings"]:
+        fp = poly(b["footprint"])
+        for c in b.get("courtyards") or []:
+            fp = shapely.difference(fp, poly(c["outline"]))
+        fp = shapely.union_all([fp] + [poly(o["outline"]) for o in b.get("low_parts") or []])   # its low parts outside it
+        inside[b["id"]] = fp
+        enc = fp
+        for o in b.get("open_ground_floor") or []:
+            enc = shapely.difference(enc, poly(o["outline"]))
+        enclosed[b["id"]] = enc
+    IN_B = shapely.union_all(list(inside.values()))
+    shapely.prepare(IN_B)
+    slab_nodes = {n for n in surf if n.startswith("ground_slab_")}
+    under_b = shapely.contains_xy(IN_B, Pt[:, 0], Pt[:, 1])
+    ok_t = (got == "ground_lawn") | (under_b & np.isin(got, list(slab_nodes)))
+    not_lawn = int((~ok_t).sum())
+    kinds = {str(k): int(v) for k, v in zip(*np.unique(got[~ok_t], return_counts=True))}
+    check("reverse: the truth's turf is covered by the lawn visual (inside a building outline: by its slab)", not_lawn == 0,
+          f"40000 turf points: {not_lawn} under something else {kinds or ''}; "
+          f"{int((under_b & np.isin(got, list(slab_nodes))).sum())} under a building's slab")
     i, node = tn["collision_raised_ground"]
     rT = np.concatenate([to_campus(P) for P, *_ in truth.tris(node.mesh)])
     rT = rT[np.abs(rT[:, :, 2] - 0.15).max(1) < 1e-4]
@@ -545,13 +590,79 @@ def main() -> int:
     _, lab = vis.top(Pr[sure, :2])
     got = np.array([vis_names[k] if k >= 0 else "nothing" for k in lab])
     hard = {"ground_walks", "ground_plazas", "ground_curbs", "ground_ramps", "ground_warning_domes"}
-    wrong = int((~np.isin(got, list(hard))).sum())
+    # pavement inside a building outline is the building's slab
+    under_b = shapely.contains_xy(IN_B, Pr[sure, 0], Pr[sure, 1])
+    hard_ok = np.isin(got, list(hard)) | (under_b & np.isin(got, list(slab_nodes)))
+    wrong = int((~hard_ok).sum())
     if a.debug:
-        dbg["reverse_pavement"] = [[float(x), float(y), str(k)] for (x, y), k in zip(Pr[sure, :2][~np.isin(got, list(hard))], got[~np.isin(got, list(hard))])]
-    kinds = {str(k): int(v) for k, v in zip(*np.unique(got[~np.isin(got, list(hard))], return_counts=True))}
-    check("reverse: raised pavement (no lawn within 1.5 map pixels) is covered by walk, plaza, curb or ramp (0.1 % allowed: "
+        dbg["reverse_pavement"] = [[float(x), float(y), str(k)] for (x, y), k in zip(Pr[sure, :2][~hard_ok], got[~hard_ok])]
+    kinds = {str(k): int(v) for k, v in zip(*np.unique(got[~hard_ok], return_counts=True))}
+    check("reverse: raised pavement (no lawn within 1.5 map pixels) is covered by walk, plaza, curb or ramp, inside a "
+          "building outline by its slab (0.1 % allowed: "
           "pavement specks under 2 map pixels are dropped when the maps are vectorised)", wrong <= 0.001 * max(int(sure.sum()), 1),
           f"{int(sure.sum())} points: {wrong} under something else {kinds or ''}")
+
+    # ---- under buildings: a concrete slab, never lawn ---------------------------------------------------
+    # points 2 cm or more inside an outline (a corner on the outline belongs to the ground outside it)
+    IN_B2 = IN_B.buffer(-0.02)
+    shapely.prepare(IN_B2)
+    lawn_in, lawn_pts = {}, 0
+    for name in [n for n in sampled if mnodes.get(n, {}).get("surface") == "lawn"]:
+        P = sampled[name][0]
+        k = int(shapely.contains_xy(IN_B2, P[:, 0], P[:, 1]).sum())
+        lawn_pts += len(P)
+        if k:
+            lawn_in[name] = k
+    tuft_in = 0
+    for n in mesh_nodes:
+        ext = (n.extensions or {}).get("EXT_mesh_gpu_instancing")
+        if ext and mnodes.get(n.name, {}).get("category") == "grass_tuft":
+            T = G.acc(ext["attributes"]["TRANSLATION"]).astype(float)
+            tuft_in += int(shapely.contains_xy(IN_B2, -T[:, 0], T[:, 2]).sum())
+    if a.debug:
+        dbg["lawn_in_building"] = [[float(x), float(y), name] for name in lawn_in for x, y in
+                                   sampled[name][0][shapely.contains_xy(IN_B2, sampled[name][0][:, 0], sampled[name][0][:, 1]), :2][:2000]]
+    check("no lawn inside a building outline (footprint less courtyards): no lawn point and no grass tuft",
+          not lawn_in and tuft_in == 0,
+          f"{lawn_pts} lawn points, {sum(lawn_in.values())} inside an outline {lawn_in or ''}; {tuft_in} tufts inside")
+    want = {f"ground_slab_{bid}" for bid, g in enclosed.items() if g.area > 1.0}
+    meta_bad = [n["name"] for n in man["nodes"] if n["name"].startswith("ground_slab_bldg")
+                and (n.get("category") != "building_slab" or n.get("building_id") != n["name"][len("ground_slab_"):]
+                     or n.get("building_id") not in enclosed)]
+    out_of, rows_b = {}, []
+    for name in sorted(slab_nodes):
+        bid = mnodes.get(name, {}).get("building_id", "")
+        own = enclosed.get(bid, IN_B).buffer(0.02)
+        V = surf[name].reshape(-1, 3)
+        k = int((~shapely.contains_xy(own, V[:, 0], V[:, 1])).sum())
+        if k:
+            out_of[name] = k
+    cover_bad = {}
+    for bid, enc in sorted(enclosed.items()):
+        core = enc.buffer(-0.01)
+        if core.area < 1.0:
+            continue
+        e0, n0, e1, n1 = core.bounds
+        q = np.c_[rng.uniform(e0, e1, 20000), rng.uniform(n0, n1, 20000)]
+        q = q[shapely.contains_xy(core, q[:, 0], q[:, 1])][:4000]
+        _, lab = vis.top(q)
+        name = f"ground_slab_{bid}"
+        top = np.array([vis_names[k] if k >= 0 else "nothing" for k in lab])
+        share = float((top == name).mean()) if len(top) else 0.0
+        # where an outline reaches over a curb or a car surface (the truth's levels, not raised ground) that stays
+        ok = (top == name) | np.isin(top, list(KEEP_UNDER_BUILDINGS))
+        rows_b.append({"building_id": bid, "points": int(len(q)), "slab_share": round(share, 4),
+                       "slab_or_kept_share": round(float(ok.mean()) if len(top) else 0.0, 4)})
+        if share < 0.95 or (len(top) and ok.mean() < 0.999):
+            cover_bad[bid] = {str(k): int(v) for k, v in zip(*np.unique(top[top != name], return_counts=True))}
+    info["building_slabs"] = rows_b
+    check("one slab node a building (ground_slab_<id>, category building_slab, its building_id), inside its own outline "
+          "(less courtyards and open ground floors, within 2 cm), the top visual on 95 % of points 1 cm or more inside it "
+          "and with the curbs, ramps and car surfaces the outline reaches over on 99.9 %",
+          want <= slab_nodes and not meta_bad and not out_of and not cover_bad,
+          f"{len(want)} buildings, slab nodes {len(slab_nodes)}; missing {sorted(want - slab_nodes) or 'none'}; "
+          f"bad entries {meta_bad or 'none'}; vertices outside {out_of or 'none'}; under-covered {cover_bad or 'none'}; "
+          f"lowest share {min((r['slab_share'] for r in rows_b), default=0):.4f}")
 
     # ---- grass tufts ------------------------------------------------------------------------------------
     for n in [n for n in mesh_nodes if mnodes.get(n.name, {}).get("category") == "grass_tuft"]:
@@ -658,6 +769,17 @@ def main() -> int:
     cd = np.array([np.hypot(*(crown_e - c).T).min() for c in centres])
     check("a crown instance over every truth trunk (within 5 cm)", len(crT) == nlab and (cd < 0.05).all(),
           f"crowns {len(crT)}; worst offset {cd.max():.4f} m")
+    # a trunk stands on lawn (within 0.3 m: its own radius), unless a source puts it on paving: a tree well, a planter
+    # (pnw_hammond_extra.yaml ground.trees_on_pavement; ground.tree_edits drops or moves the lidar's others)
+    import yaml
+    listed = np.array([t["at"] for t in yaml.safe_load((ROOT / "worlds_src/pnw_hammond_extra.yaml").read_text())["ground"]
+                       .get("trees_on_pavement") or [] if t.get("why")] or np.zeros((0, 2)), float).reshape(-1, 2)
+    on_lawn, mapped = sm.near(centres, 0, reach=0.3)
+    paved = [c for c, ok, m in zip(centres, on_lawn, mapped) if m and not ok
+             and not (len(listed) and np.hypot(*(listed - c).T).min() < 0.5)]
+    check("no tree on paving (surface maps) unless ground.trees_on_pavement lists it with its source",
+          not paved, f"{len(paved)} trunks on paving, listed {len(listed)}"
+          + ("; first " + ", ".join(f"({p[0]:.1f}, {p[1]:.1f})" for p in paved[:6]) if paved else ""))
     i, node = tn["collision_tree_trunks"]
     ct = np.concatenate([to_campus(P) for P, *_ in truth.tris(node.mesh)]).reshape(-1, 3)
     solid = np.unique(np.round(ct[:, :2], 3), axis=0)
