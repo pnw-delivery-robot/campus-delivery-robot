@@ -11,7 +11,7 @@ import yaml
 
 from decision_logger import __main__ as cli
 from decision_logger.chat import Discord, DiscordError, Message, time_to_id
-from decision_logger.claude import Claude, NoAnswer
+from decision_logger.claude import BadKey, Claude, NoAnswer, key_from_environment
 from decision_logger.evaluate import grade, load_examples, to_messages
 from decision_logger.guard import hide_secrets, private_details
 from decision_logger.judge import (
@@ -223,6 +223,20 @@ def test_a_cut_off_answer_is_tried_again_and_a_refusal_is_not():
     with pytest.raises(NoAnswer):
         claude.ask("second_opinion", "hello", SecondOpinion)
     assert len(sent) == 1
+
+
+@pytest.mark.parametrize("pasted", ["my-key", " my-key\n", "\x1b[200~my-key\x1b[201~", "[200~my-key[201~"])
+def test_marks_left_by_pasting_are_removed_from_the_key(monkeypatch, pasted):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", pasted)
+    assert key_from_environment() == "my-key"
+
+
+@pytest.mark.parametrize("broken", ["my key", "\u2018my-key\u2019", "my\x07key"])
+def test_a_damaged_key_is_explained_without_showing_it(monkeypatch, broken):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", broken)
+    with pytest.raises(BadKey) as problem:
+        key_from_environment()
+    assert "my" not in str(problem.value)
 
 
 # --- the whole trip: chat, draft, a person's yes, public log ---

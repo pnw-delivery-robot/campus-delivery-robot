@@ -91,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
 
     import anthropic
 
-    from .claude import Claude, NoAnswer
+    from .claude import BadKey, Claude, NoAnswer
 
     try:
         if args.command == "evaluate":
@@ -115,11 +115,18 @@ def main(argv: list[str] | None = None) -> int:
         daily(args.private, args.repo, config, Discord(token, config), claude, datetime.now(timezone.utc), since)
         print(f"Claude read {claude.tokens_in:,} tokens and wrote {claude.tokens_out:,}.")
         return 0
-    except (DiscordError, NoAnswer, NotSafe) as problem:
+    except (BadKey, DiscordError, NoAnswer, NotSafe) as problem:
         print(f"Stopped: {problem}", file=sys.stderr)
         return 1
     except anthropic.APIStatusError as problem:  # a bad key, no credit left, a busy server
-        print(f"Stopped: Claude's API answered {problem.status_code}: {problem.message}", file=sys.stderr)
+        print(f"Stopped: Claude's API said {problem.message}", file=sys.stderr)
+        if not problem.request_id:  # Claude's API puts an id on every answer it gives
+            print("It was turned away before reaching Claude, so look at the key or the network, not the account.", file=sys.stderr)
+        return 1
+    except TypeError as problem:
+        if "authentication method" not in str(problem):
+            raise
+        print("Stopped: no Claude API key found. Set ANTHROPIC_API_KEY in this terminal first.", file=sys.stderr)
         return 1
     except anthropic.APIConnectionError:
         print("Stopped: couldn't reach Claude's API.", file=sys.stderr)

@@ -1,6 +1,8 @@
 """The one place that talks to Claude. Everything else asks through `Claude.ask`."""
 from __future__ import annotations
 
+import os
+import re
 from pathlib import Path
 from typing import TypeVar
 
@@ -15,10 +17,28 @@ class NoAnswer(RuntimeError):
     pass
 
 
+class BadKey(RuntimeError):
+    pass
+
+
+def key_from_environment() -> str | None:
+    """The API key, without the invisible marks some terminals wrap around pasted text.
+
+    With those marks in it, the request is turned away with an empty "400" that explains nothing.
+    """
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        return None  # the SDK then looks for an `ant auth login` sign-in
+    key = re.sub(r"\x1b?\[20[01]~", "", key).strip()
+    if not re.fullmatch(r"[!-~]+", key):
+        raise BadKey("ANTHROPIC_API_KEY has a space or a hidden character in it. Copy the key again and set it once more.")
+    return key
+
+
 class Claude:
     def __init__(self, model: str = "claude-opus-5-6", client: anthropic.Anthropic | None = None):
         self.model = model
-        self.client = client or anthropic.Anthropic()
+        self.client = client or anthropic.Anthropic(api_key=key_from_environment())
         self.tokens_in = self.tokens_out = 0
 
     def ask(self, prompt: str, material: str, shape: type[Answer]) -> Answer:
