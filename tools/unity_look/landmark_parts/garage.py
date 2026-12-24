@@ -322,11 +322,22 @@ def build(kit):
     # the levels below: the same four rows, under the decks (the first level is what one sees through the car lanes)
     stalls = [(ua, ub, va, vb, zf, DECKS[2]) for ua, ub, va, vb, zf in rows]
     stalls += [(ua, ub, va, vb, None, top) for top in levels[:3] for ua, ub, va, vb, _ in rows[:4]]
+    # and the ramps between them, as the raised middle is on the roof
+    slopes = [lambda v, lo=lo, hi=hi: lo + (hi - lo) * (v1 - v) / (v1 - v0) for lo, hi in zip(levels, levels[1:])]
+    stalls += [(ua, ub, va, vb, zf, None) for zf in slopes for ua, ub, va, vb, _ in rows[4:]]
     for ua, ub, va, vb, zf, top in stalls:
         for k in range(int((vb - va) / 2.7) + 1):
             v = va + 2.7 * k
             z = (zf(v) if zf else top) + 0.012
             deck.quad(white, P(ua, v - 0.06, z), P(ub, v - 0.06, z), P(ub, v + 0.06, z), P(ua, v + 0.06, z), (0, 0, 1))
+    lane_w, lane_e = (rows[4][1] + rows[6][0]) / 2, (rows[5][0] + rows[6][1]) / 2     # up on the west side, down on the east
+    for zf in slopes:
+        for ue, way in ((lane_w, -1), (lane_e, 1)):
+            for v in (24.0, 44.0, 64.0):
+                q = [(-0.09, -1.2), (0.09, -1.2), (0.09, 0.3), (-0.09, 0.3)]
+                deck.quad(white, *(P(ue + way * a, v + way * c, zf(v + way * c) + 0.015) for a, c in q), (0, 0, 1))
+                deck.tri(white, tuple(P(ue + way * a, v + way * c, zf(v + way * c) + 0.015) for a, c in ((-0.35, 0.3), (0.35, 0.3), (0, 1.2))),
+                         (0, 0, 1), ((0, 0),) * 3)
     for top in levels[:3]:                                     # their aisles' arrows, and tubes of light under the deck above
         for ue, way in (((5.9 + 12.0) / 2, 1), (LX - (5.9 + 12.0) / 2, -1)):
             for v in (24.0, 44.0, 64.0):
@@ -354,7 +365,9 @@ def build(kit):
             q = [np.array(at(*x)) for x in q]
             n = np.cross(q[1] - q[0], q[2] - q[0])
             deck.quad(mat, *q, n / np.linalg.norm(n))
-        paint, glass, black = kit.mat(rgb), kit.mat("glass_dark"), kit.mat((0.08, 0.08, 0.09))
+        # (the windows as dark as the tyres: glass_dark turns see-through with the interiors, and a car is an empty shell)
+        paint, black = kit.mat(rgb), kit.mat((0.08, 0.08, 0.09))
+        glass = black
         for (a, w, lo, hi), (a2, w2, lo2, hi2) in zip(CAR_BODY, CAR_BODY[1:]):
             put(paint, (a, w, hi), (a2, w2, hi2), (a2, -w2, hi2), (a, -w, hi))
             for s in (1, -1):
@@ -378,7 +391,7 @@ def build(kit):
         ua, ub, va, _, _ = rows[row]
         car(CAR_RGB[c], (ua + ub) / 2, va + 2.7 * (k + 0.5), lambda a, lv=lv: levels[lv], 1 if (lv + row + k) % 3 else -1)
     fall = DECKS[0] / (v1 - v0)
-    for u, v, c in ((30.5, 79.0, 5), (40.0, 72.0, 1)):         # and two driving on the first ramp, seen through the lanes
+    for u, v, c in ((lane_w, 77.0, 5), (lane_e, 70.0, 1)):         # and two driving on the first ramp, seen through the lanes
         car(CAR_RGB[c], u, v, lambda a, v=v: fall * (v1 - v - (a if u < 35 else -a)), 1 if u < 35 else -1, along="v")
 
     # the car lanes of the north face: yellow kerb islands, posts, clearance bars, the way-out arm, the name board

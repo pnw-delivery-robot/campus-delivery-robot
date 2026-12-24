@@ -1,5 +1,23 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 round 3 (what round 2's Unity pictures still showed) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: `garage.py`: the parked cars' windows are as dark as their tyres (`glass_dark` turns see-through with the
+interiors), one material less on each car node, and stalls, arrows and two driving cars on the covered middle ramps.
+`nelson.py`: the west glass door reaches its mullions (3 cm of daylight on each side before; the other 196 outside
+door leaves stand within 1 cm of their frames, measured). In the private interiors: the shell round every stair hall
+has a whole inner side up to 4.3 m (the slits of sky in Peregrine's halls: the inner faces stood 2 mm outside the
+wall, cut along the porch roof, and only where a test ray had met them), and the sight check counts gaps from 4 mm
+there, looking from four times the points (it found joints of about 5 mm in Potter's, Gyte's and the garage's halls
+too, closed: the inner sides overlap in the corners); Nelson's 19 glass office fronts have a door that fits their
+opening, with wall over and beside it (the plan's sliding panels were read as hinged doors; hinged doors are our
+choice); the wall over openings is drawn with the lining, about 260 fewer drawn parts.
+Results, SIMULATION ONLY, scratch build in the cloud: `build_all.py` every check, with main at 2379f2c merged
+(landmarks 15/15, 14.0 of 15 MB); `pytest unity_bridge/tests` 63 passed; the private interiors' 33 checks pass (59.3
+of 60 MB).
+Not run in Unity yet: the car park and night views were within 1 % of their batch budgets in round 2, to be measured
+again.
+Next: the Unity test; the ragged paving edges.
+
 ## 2026-12-24 (round 2 run in Unity on a separate copy) · Claude, the campus session in the cloud · feat/campus-round-3
 Did: the entry below, on main at 6ea1980 with the private interiors, built and tested in Unity on Jih's Mac, in a copy.
 Results, SIMULATION ONLY: `build_all.py` every check; BuildAll, Report 0 errors 0 warnings; EditMode 124 passed, 1 skipped;

@@ -448,7 +448,7 @@ def build(kit):
                     glass="nelson_glass_pale")
         curtain(kit, ground, w, a, c, 2.25, BRICK, (), lv[1:], fd=0.08, glass="nelson_glass_pale")
         bar_h(ground, kit.mat("nelson_frame"), w, a, c, 2.25, fd=0.08)
-        kit.door(ground, w.pt(0, 0)[:2], w.pt(w.L, 0)[:2], (a + 0.03) * w.k(), (c - 0.03) * w.k(), g + 0.02, g + 2.21,
+        kit.door(ground, w.pt(0, 0)[:2], w.pt(w.L, 0)[:2], a * w.k(), c * w.k(), g + 0.02, g + 2.22,
                  depth=-0.02, frame="nelson_frame", leaves=1)
     for sy in (-1, 1):                                                 # the link's recess on the ground floor
         ends = ((GLX0, sy * GY), (GLX0, sy * LY)) if sy < 0 else ((GLX0, sy * LY), (GLX0, sy * GY))
