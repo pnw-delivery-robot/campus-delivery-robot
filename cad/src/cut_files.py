@@ -10,6 +10,7 @@ import build123d as bd
 from cad import model
 
 import drive_mount as d
+import frame
 import hybrid_frame as hf
 import sensor_mounts as m
 
@@ -43,6 +44,12 @@ def cut_l2_plate():
 @model
 def cut_camera_plate():
     return outline(m.camera_plate(), (-20 + m.T / 2, 0, 0), m.Y, m.X, "cut_camera_plate")
+
+
+@model
+def cut_estop_plate():
+    s = frame.estop_plate()
+    return outline(s, s.center(), m.X, m.neg(m.Y), "cut_estop_plate")
 
 
 @model

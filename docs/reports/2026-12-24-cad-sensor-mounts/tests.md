@@ -91,6 +91,6 @@ You need: digital calipers, a luggage scale, a phone, a paint marker, hex keys, 
 
 ## 12. Can you hit the E-stop hard?
 
-- **Do:** pull 10 kg (22 lb) backwards and forwards at the button's height with the luggage scale.
+- **Do:** pull 10 kg (22 lb) backwards, forwards and sideways at the button's height with the luggage scale. The button faces left, so sideways is how it gets hit.
 - **Pass:** the mast moves less than 5 mm there and comes back (a hand sum says 2 without the joints).
 - **Fail tells you:** the brackets turn on the rail; add two more, or use a 20 x 40 mast like the front post.

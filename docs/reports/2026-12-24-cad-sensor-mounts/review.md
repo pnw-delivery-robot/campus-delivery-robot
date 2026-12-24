@@ -24,10 +24,12 @@ electronics at the back, the battery low and in the middle.
 | --- | --- |
 | The motion sensor (IMU) sat **inside the battery** | moved 8 cm forward, in front of the battery |
 | The motor bracket was a stand-in: no screw holes, no way to reach the screws | one flat cut plate per side, with two bought bearing blocks, and two rails joining left and right |
+| **Nothing held the bucket up:** it is narrower than the opening it stood in, so it would have dropped onto the electronics | two rails under it, four screws through its floor. The check now asks what the bucket stands on |
+| The E-stop button and the headlights hung in the air | the button is a real boxed one on a flat plate, on the mast's left side; each headlight has one long screw through the square tube |
 | The rear mast stood on a single rail, which twists | mast moved back 2 cm; it now runs down behind both rear rails, held by four brackets. The cart is 2 cm longer there |
 | The 3D LiDAR post had the same fault | a square tube across the frame, and a stiffer post |
 | Each caster plate had only one rail to screw to | one extra rail beside each caster, so all four bolts hold |
-| Jetson, RoboClaw and converters lay loose in a closed box | a flat plastic tray they strap or screw to, which lifts out in one piece. The lid is see-through in the model |
+| Jetson, RoboClaw and converters lay loose in a closed box | a flat plastic tray they strap or screw to, which slides out sideways in one piece. The lid is see-through in the model |
 | The check only looked at a few parts | it now looks at every pair of parts in the cart, and that is how the IMU was found |
 
 ## The idea
@@ -62,7 +64,8 @@ Anyone can change these in the CAD file (D-031). Biggest consequence first.
   wheel sliding sideways still bends it hard (about 285), and goBILDA does not publish the steel ([numbers](proof.md)). Test 11.
 - **Some holes are unconfirmed.** The motor's are now read from goBILDA's drawing. The RoboClaw's are read off an unlabelled drawing, and the Jetson is held by straps,
   not screws (test 9).
-- **Not designed:** E-stop and headlight brackets, straps for the bucket, air holes and cable holes in the lid.
+- **Not designed:** air holes and cable holes in the lid. **Not chosen:** the bucket and the headlights. The E-stop's box is drawn from its maker's total depth, but the
+  hole drawing was not found, so its plate is drilled with the box as the guide.
 - **The post only just makes its stiffness goal.** Pushed with 11 lb at the 3D LiDAR it leans about 2 mm on the computer, a natural shake of about 32 a
   second; the goal is 30 (R6). Real bolted joints give more, so it may miss. Tests 4 and 5 in [`tests.md`](tests.md) say. Most of the lean was the thin post itself
   bending, so it is now a 20 x 40 rail instead of 20 x 20.
@@ -73,19 +76,19 @@ Anyone can change these in the CAD file (D-031). Biggest consequence first.
 
 ## Is it lighter?
 
-**No. The whole empty cart is now about 18.5 kg (41 lb); the files said 17.0 kg (37 lb).** Most of that was always missing: the old list had no motor plates,
+**No. The whole empty cart is now about 19.0 kg (42 lb); the files said 17.0 kg (37 lb).** Most of that was always missing: the old list had no motor plates,
 no rails between them, no real post. The limit is 22 kg. All estimates; nothing has been weighed.
 
 | | First design, kg | Now, kg |
 | --- | --- | --- |
-| Rails, mast included | 2.9 (mast apart) | 3.1 |
+| Rails, mast included | 2.9 (mast apart) | 3.5 |
 | Brackets, screws, nuts | 0.8 | 1.0 |
 | Floor and electronics tray | 1.9 (aluminium) | 1.6 (HDPE) |
 | Motor and wheel holders | not counted | 1.0 |
 | 3D LiDAR, its post, plates and tube | 0.5 | 1.3 |
 | Printed mounts | not counted | 0.2 |
 
-Where weight really is: battery 2.4, rails 3.1, wheels 1.7, casters 1.4, floor 1.3, motors 1.0 (goBILDA lists 501 g each), bucket 1.0.
+Where weight really is: battery 2.4, rails 3.5, wheels 1.7, casters 1.4, floor 1.3, motors 1.0 (goBILDA lists 501 g each), bucket 1.0.
 So plates and plastic do not make it much lighter. What would:
 
 - **Lower the bucket onto the main frame** and lose the upper frame: roughly 1.5 kg (3 lb). It needs a new place for the electronics. This is the big one.
@@ -94,5 +97,5 @@ So plates and plastic do not make it much lighter. What would:
 
 ## Next
 
-Tests 1, 2 and 9 need only scrap, one piece of rail and the motor. Next in the drawing: brackets for the E-stop button and
-headlights, straps for the bucket.
+Tests 1, 2 and 9 need only scrap, one piece of rail and the motor. Next in the drawing: the lid with
+air and cable holes, and the rear mast's brackets.

@@ -225,7 +225,7 @@ power:
     mass: 0.080
     size_source: "typical"
   headlights:
-    part: 2 LED lights, about 3 W each, 12 V, on the front top rail
+    part: 2 LED lights, about 3 W each, 12 V, each on one screw through the square tube
     team: Electrical
     status: estimate                    # not on the team sheet; about $10 each
     qty: 2

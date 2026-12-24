@@ -42,32 +42,33 @@ Tight in the two round holes, only snug in the long ones: the plastic grows in t
 
 ![Step 5](build/step_5.png)
 
-Four 160 uprights, then the two 450 and two 360 rails, then the square tube across the front.
+Four 160 uprights, then the two 450 rails and four 360 rails, then the square tube across the front. The two middle rails carry the bucket.
+Slide two nuts into the top slot of each middle rail now.
 **Good when:** the top is square and level with the bottom.
 
 ## 6. The two posts
 
 ![Step 6](build/step_6.png)
 
-The front post (20 x 40) on its foot plate; the rear mast (640) behind both rear rails. **Do tests 4, 5 and 12 now,** before anything that costs money goes on.
+The front post (20 x 40) on its foot plate; the rear mast (640) behind both rear rails, with the E-stop plate on its left. **Do tests 4, 5 and 12 now,** before anything that costs money goes on.
 
 ## 7. Sensors and lights
 
 ![Step 7](build/step_7.png)
 
 Screw each sensor to its plate or print first, then the plate to the cart. **Never use a longer screw than the list says:** it goes into the sensor.
-Headlights and the E-stop button have no bracket yet; tie them on for now.
+Headlights: one M5 x 45 each, down through the light's own bracket and the square tube, lock nut below.
 
 ## 8. Electronics
 
 ![Step 8](build/step_8.png)
 
-Strap and wire everything on the tray at a desk, then drop the tray in. Battery last, and not connected until the wiring has been checked by the electrical team.
+Strap and wire everything on the tray at a desk, then slide the tray in from the side. Battery last, and not connected until the wiring has been checked by the electrical team.
 
 ## 9. Bucket
 
 ![Step 9](build/step_9.png)
 
-Set it on the top rails. Its straps are not designed yet. Then tests 6, 7, 8 and 11.
+Drill four 5.5 mm holes in its floor, on the two middle rails, and put in four M5 x 10 with wide washers. Then tests 6, 7, 8 and 11.
 
 Pictures come from the model: `cd cad && cad run src/build_steps.py`.

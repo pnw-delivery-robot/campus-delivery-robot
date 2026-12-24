@@ -41,7 +41,7 @@ FIXED = {
     "frame rail 6.25 m, mast included": (3.12, -0.19, 0.30), "brackets and fasteners": (1.0, -0.17, 0.285),
     "HDPE floor": (1.31, -0.18, 0.208), "HDPE electronics tray": (0.24, -0.33, 0.213),
     "drive plates, two tie rails, spacers": (0.98, 0.0, 0.13), "2 gearmotors": (2 * MOTOR_KG, 0.0, 0.10), "bucket": (1.0, -0.25, 0.51),
-    "antenna, its plate, E-stop": (0.35, -0.48, 0.78), "LiDAR, camera, curb sensors, IMU, lights, printed mounts": (0.61, 0.07, 0.31),
+    "antenna and its plate": (0.25, -0.48, 0.83), "E-stop box 0.19, its plate": (0.26, -0.49, 0.705), "two rails and four brackets under the bucket": (0.42, -0.25, 0.375), "LiDAR, camera, curb sensors, IMU, lights, printed mounts": (0.61, 0.07, 0.31),
     "wiring": (0.8, -0.20, 0.23), "electronics box": (0.3, -0.33, 0.25),
     # forward 3D LiDAR (issue #23): 0.23 kg unit, 0.67 kg of post and plates, 0.41 kg of square tube under them, and a
     # 0.03 kg USB-Ethernet adapter beside the Pi

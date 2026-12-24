@@ -13,7 +13,7 @@ _Rewritten to be true right now. Last update: 2026-12-24 (the goBILDA 5204 of D-
 
 | Deliverable | State |
 | --- | --- |
-| Cart design v2 (bare bones, D-013 to D-015) | working in simulation and CAD: two computers (Raspberry Pi 5 drives, Jetson does the AI), 12 V 20 Ah battery checked by a power budget, parts placed by a search, LiDAR at 0.30 m, two headlights (`docs/reports/2026-12-03-iteration/`); since 24 Dec the goBILDA 5204 motor (D-030), 18.45 kg with the mounts drawn, two pillow blocks per wheel, 192 mm goBILDA wheels, 0.82 m/s (all provisional; `docs/reports/2026-12-24-motor-5204/`); owners' review open; nothing on hardware |
+| Cart design v2 (bare bones, D-013 to D-015) | working in simulation and CAD: two computers (Raspberry Pi 5 drives, Jetson does the AI), 12 V 20 Ah battery checked by a power budget, parts placed by a search, LiDAR at 0.30 m, two headlights (`docs/reports/2026-12-03-iteration/`); since 24 Dec the goBILDA 5204 motor (D-030), 19.03 kg with the mounts drawn, two pillow blocks per wheel, 192 mm goBILDA wheels, 0.82 m/s (all provisional; `docs/reports/2026-12-24-motor-5204/`); owners' review open; nothing on hardware |
 | params → Gazebo model | removed from `main` (D-024), at `gazebo-final` (history): two driven wheels, two swivel casters, tip check in the generator; the Unity cart is `cart.json` from the params, checked by `build_all.py` and the `unity_bridge` tests |
 | Manual driving | working in simulation: gamepad over keyboard over autonomy through one mux and the safety monitor; no real gamepad tried |
 | Rocker-bogie differential in sim | verified (spike 2026-12-01); retired by D-013 |

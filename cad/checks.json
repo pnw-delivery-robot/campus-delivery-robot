@@ -28,14 +28,18 @@
     "pass": true
   },
   "fit": {
-    "parts": 275,
+    "parts": 296,
     "overlapping": [],
     "pass": true
   },
+  "bucket_stands_on": [
+    "bucket_rail_0",
+    "bucket_rail_1"
+  ],
   "ground_clearance_mm": 72.0,
   "bucket_litres": 30.0,
   "tip_angle_deg": {
-    "sideways": 39.2,
+    "sideways": 38.5,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []

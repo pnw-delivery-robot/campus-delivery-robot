@@ -126,6 +126,14 @@ def main():
     if bad:
         failed.append("fit")
 
+    # does the bucket stand on something? (until 2026-12-24 it hung in an open frame)
+    import build123d as bd
+    pressed = bd.Pos(0, 0, -1) * named["bucket"]
+    carried = sorted(n for n in keys if n != "bucket" and not n.startswith("screw_") and overlap_volume(pressed, named[n]) > 100)
+    results["bucket_stands_on"] = carried
+    if len(carried) < 2:
+        failed.append("bucket_stands_on")
+
     # ground clearance (lowest point that does not roll)
     lowest = min(x.bounding_box().min.Z for x in body_leaves)
     results["ground_clearance_mm"] = round(lowest, 1)

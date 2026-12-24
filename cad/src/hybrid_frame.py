@@ -42,6 +42,7 @@ def numbers():
     b = params.load()["body"]
     f = b["frame"]
     return {"x0": params.mm(f["x_min"]), "x1": params.mm(f["x_max"]), "half": params.mm(f["y"]) / 2,
+            "bucket_rails": [params.mm(b["bucket"][k]) + d for k, d in (("x_min", 100), ("x_max", -100))],
             "mast_x": params.mm(b["mast"]["x"]), "mast_z": params.mm(b["mast"]["z_max"]), "z0": params.mm(f["z_min"]), "z1": params.mm(f["z_max"]), "ux": [params.mm(v) for v in b["uprights_x"]]}
 
 
@@ -72,6 +73,8 @@ def rails():
     for i, x in enumerate(n["ux"]):
         add(f"top_cross_{i}", x - 10, x + 10, -inner, inner, z1 - RAIL, z1)
     add("lidar_rail", n["ux"][1] + 10, x1 - RAIL, -10, 10, z0, z0 + RAIL)  # new: under the 2D LiDAR
+    for i, x in enumerate(n["bucket_rails"]):                              # under the bucket, which would drop between the top rails
+        add(f"bucket_rail_{i}", x - 10, x + 10, -inner, inner, z1 - RAIL, z1)
     y = caster_rail_y()
     for sy, side in ((1, "left"), (-1, "right")):                          # new: the inner two bolts of each caster
         add(f"caster_rail_{side}", x0 + RAIL, MID_RAIL_X - 10, *sorted((sy * (y - 10), sy * (y + 10))), z0, z0 + RAIL)
@@ -100,6 +103,8 @@ def brackets():
             add(f"br_top_{i}_{s}", (x, sy * y, zt), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
             add(f"br_up_{i}_{s}", (x, sy * (y + 10), n["z0"] + RAIL), (d, 0, 0), (0, 0, 1), (0, 1, 0))
             add(f"br_under_{i}_{s}", (x, sy * (y + 10), n["z1"] - RAIL), (d, 0, 0), (0, 0, -1), (0, 1, 0))
+        for i, x in enumerate(n["bucket_rails"]):
+            add(f"br_bucket_{i}_{s}", (x + (10 if i else -10), sy * y, zt), (1 if i else -1, 0, 0), (0, -sy, 0), (0, 0, 1))
         add(f"br_foot_front_{s}", (n["ux"][1] + 10, sy * (y + 10), n["z0"] + RAIL), (1, 0, 0), (0, 0, 1), (0, 1, 0))
         for i, (x, d) in enumerate(((n["ux"][1] + 10, 1), (n["x1"] - 20, -1))):
             add(f"br_lidar_{i}_{s}", (x, sy * 10, zc), (d, 0, 0), (0, sy, 0), (0, 0, 1))

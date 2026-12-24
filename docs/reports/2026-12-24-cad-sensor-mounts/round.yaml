@@ -15,10 +15,13 @@ provisional:
   - {what: casters, pick: "Zoro 406P71", why: "6 in, height 186 mm fits the frame, slots fit two rails 71 mm apart", if_changed: "CASTER_BOLTS, CASTER_PLATE"}
   - {what: mast position, pick: "x -0.480 instead of -0.460", why: "fixed to both rear cross rails", if_changed: "params body.mast, gnss"}
   - {what: IMU position, pick: "x 0.020 instead of -0.060", why: "it was inside the battery", if_changed: "params sensors.imu"}
-  - {what: body mass, pick: "15.39 kg instead of 13.58", why: "the mounts are drawn now", if_changed: "tools/placement_search.py FIXED"}
+  - {what: body mass, pick: "15.97 kg instead of 13.58", why: "the mounts are drawn now", if_changed: "tools/placement_search.py FIXED"}
   - {what: drive wheel and hub, pick: "goBILDA 3616-0014-0192 (192 x 72 mm) and 1313-1632-4008", why: "fits the REX shaft; hollow, so the outer bearing sits inside it", if_changed: "params wheel, track_width; drive_axle wheel_web and hub"}
   - {what: speed, pick: "max 0.82, service 0.77 m/s", why: "smaller wheel, same motor", if_changed: "params drivetrain, gamepad.yaml"}
+  - {what: E-stop button, pick: "Schneider XALK178 on a cut plate, facing left", why: "facing back it would pass the length limit", if_changed: "ESTOP in frame.py; Electrical decides"}
+  - {what: bucket support, pick: "two 360 mm rails and four screws", why: "it stood on nothing", if_changed: "bucket_rails in hybrid_frame.py"}
 open_actions:
+  - {what: "headlights and bucket not chosen; E-stop box holes not confirmed", by: team review}
   - {what: "motor shaft in a hard sideways skid not proven", by: "goBILDA's answer, or tests.md, test 11"}
   - {what: "RoboClaw and Jetson holes unconfirmed", by: "tests.md, test 9"}
   - {what: "rear mast brackets not proven", by: "tests.md, test 12"}

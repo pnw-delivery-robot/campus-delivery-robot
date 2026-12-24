@@ -1,5 +1,15 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 (fourth CAD round: E-stop, headlights, and a bucket that stands on something) · Claude, for Jih · cad/sensor-mounts
+Goal: the holders still missing, as part of the iterations Jih asked for.
+Found: the bucket (300 mm wide) hung in a 360 mm opening with nothing under it, since the first design; no check looked at that.
+Did: two 360 mm rails under the bucket and four screws through its floor; `checks.py` now lists what the bucket stands on and fails under two; a boxed E-stop (Schneider
+XALK178) on a cut plate on the mast's left side; each headlight on one M5 x 45 through the square tube. New DXF `cut_estop_plate`.
+Params, provisional (D-031): body 15.97 kg (was 15.39), centre of mass x -0.159, z 0.303; headlights x -0.004. Cart 19.03 kg of the 22 allowed.
+Evidence, on the computer only: `checks.py` ok, 296 parts, none inside another; `gen_model.py`, `placement_eval.py`, `power_budget.py` ok; tip limit loaded down 1:12 4.76 m/s2.
+Didn't finish: the E-stop box's hole drawing was not found; headlights and bucket not chosen; lid without air or cable holes. No part made or bought.
+Next: the lid; the rear mast's brackets.
+
 ## 2026-12-24 (third CAD round: a real drive wheel, easy to change, easy to build) · Claude, for Jih · cad/sensor-mounts
 Goal: Jih asks to keep building on it, so that it is easy to edit and easy to make for real.
 Did: goBILDA's 192 mm Wasteland wheel and 1313-1632-4008 hub drawn from their drawings, with the outer bearing block inside the hollow wheel; the motor's four holes read

@@ -67,8 +67,8 @@ body:                          # frame + deck + battery + electronics + bucket +
   uprights_x: [-0.460, -0.030] # the front pair stands behind the sensor shelf so the LiDAR sees past it
   bucket: {x_min: -0.450, x_max: -0.050, y: 0.300, z_min: 0.385, z_max: 0.635}  # cargo, strapped on the top rails
   mast: {x: -0.480, y: 0.0, z_max: 0.825}   # rear post: GPS antenna on top, E-stop button below it. PROVISIONAL: was -0.460, on one rail; behind both rear cross rails since 2026-12-24
-  com: [-0.145, 0.0, 0.296]    # from tools/placement_search.py body_mass(): part masses and the deck layout below. PROVISIONAL, CAD of 2026-12-24
-  mass: 15.39                  # everything except the wheels and casters: the same sum, mostly typical weights; was 13.58 before the mounts were drawn
+  com: [-0.159, 0.0, 0.303]    # from tools/placement_search.py body_mass(): part masses and the deck layout below. PROVISIONAL, CAD of 2026-12-24
+  mass: 15.97                  # everything except the wheels and casters: the same sum, mostly typical weights; was 13.58 before the mounts were drawn
 
 footprint:                     # the rectangle the safety monitor and the scoring treat as "the cart"
   x_min: -0.505                # rear edge of a trailing caster wheel
@@ -139,8 +139,8 @@ sensors:
     size: [0.0127, 0.0178, 0.0022]   # Pololu carrier 0.5 x 0.7 in
   lights:                      # two LED headlights on the front top rail, either side of the camera, tilted 5 deg down (night test: at 15 deg they light only legs)
     poses:
-      - [-0.020, 0.150, 0.415, 0.0, 0.09, 0.0]
-      - [-0.020, -0.150, 0.415, 0.0, 0.09, 0.0]
+      - [-0.004, 0.150, 0.415, 0.0, 0.09, 0.0]
+      - [-0.004, -0.150, 0.415, 0.0, 0.09, 0.0]
     cone_deg: 70               # full beam angle: a flood, not a spot
     range: 12.0
     intensity: 1.0             # sim only; not a calibrated light output

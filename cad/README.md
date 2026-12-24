@@ -63,7 +63,7 @@ python ../tools/unity_look/build_all.py    # the Unity campus and cart.json rebu
 | --- | --- |
 | Envelope (mast and antenna included) | 665 × 554 × 868 mm, inside 680 × 560 × 875; the bucket rim is at 635 mm |
 | Caster sweep | no caster touches the frame, a deck part or a driven wheel at any of 12 swivel angles |
-| Fit (since 2026-12-24) | none of 275 parts is inside another |
+| Fit (since 2026-12-24) | none of 296 parts is inside another |
 | Drive axle (since 2026-12-24, provisional) | two pillow blocks per wheel; the outer one inside the hollow wheel, 5.8 mm from its hub (needs ≥ 3); 5 mm between tyre and frame (needs ≥ 5); 18.5 mm of shaft in the hub (needs ≥ 16); 109.8 mm between the two motors (needs ≥ 20) |
 | Ground clearance | 72 mm (needs ≥ 40) |
 | Bucket | 30 L |
