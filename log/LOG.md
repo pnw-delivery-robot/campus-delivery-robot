@@ -1,5 +1,13 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-23 (the real cart: what is assumed or missing) · Claude, for Jih · docs/cart-unknowns-2026-12-23
+Did: Jih asked to keep checking what is assumed or missing on the cart and fix it. Read the design, params, budget,
+decisions and open issues against makers' pages. Corrected: the RoboClaw does have a communications timeout, and the
+ROS 2 driver does not set it; the Unitree L2's size and 12 V supply are the maker's figures; a Jazzy driver for it exists.
+Added: a diode across the E-stop contactor, a steady 12 V supply for the L2, the roll-after-E-stop risk, and campus permission.
+No number in `params/cart.yaml` changed. Nothing was tested on hardware.
+Next: the route survey (issue #14), the permission request, then the bench tests.
+
 ## 2026-12-17 (the campus one to one: landmarks layer, life, ground, car parks, doors; D-025 to D-027) · Claude, the campus session with Opus agents · feat/campus-one-to-one
 Did: Jih: "model everything in Unity ... it has to look one to one", then "keep fixing, make the campus realistic and
 add stuff to the simulator", then "push the hollow inside to live open source but make the interiors using the floor

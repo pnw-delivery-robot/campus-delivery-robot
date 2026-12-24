@@ -1,5 +1,5 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
-updated: 2026-12-17
+updated: 2026-12-23
 deliverables:
   gazebo_simulator: removed   # D-024 (finalized D-022, frozen D-018): only at the tag gazebo-final and branch gazebo-archived (0449e7f); the states below that say "working" in simulation are Gazebo results, history
   unity_simulator: in_progress   # simulator of record and source of truth since D-022; D-019, D-020: four layers built and checked in Python (build_all.py); built inside Unity 6000.3.30f1 on Jih's Mac 10 Dec: report clean, EditMode 44/44 (docs/reports/2026-12-10-unity-first-run/); grass tufts read as grass, ground check 30/30 (docs/reports/2026-12-10-unity-tufts/, looks only); Play mode and the Python link not run yet
@@ -42,6 +42,9 @@ known_issues:
   - building_fronts_right_in_kind_but_window_rhythm_storeys_pitched_roofs_and_entrances_generic   # 16 of 17 fronts seen since 10 Dec (docs/reports/2026-12-10-building-heights-fronts/); Peregrine and Griffin have pitched roofs the model does not draw; Police and University Services entrances not drawn
   - seven_building_heights_are_estimates_outside_or_at_the_edge_of_the_lidar_tiles_or_built_after_2018   # Fitness Center, Peregrine, Griffin, University Services outside; Anderson 3 % of its roof seen; Nelson and Calumet Hall newer
   - position_estimate_unfinished_kept_as_the_tag_archive_feat_localization
+  - campus_permission_not_requested   # Purdue's autonomous device form, at least 30 days before use; BLOCKERS
+  - motor_controller_timeout_not_set_by_the_ros2_driver   # set it ourselves; bench test: pull the USB cable
+  - cart_may_roll_on_a_ramp_after_an_estop   # hand estimate, docs/design-v2.md risks
   - two_zone_curb_sensing_untested_on_hardware
   - braking_2p5_mps2_untested_on_hardware
   - real_cart_would_drive_under_a_bench_seat_until_the_3d_lidar_is_bought_and_checked   # Unitree L2 approved (D-017), not ordered, driver unverified

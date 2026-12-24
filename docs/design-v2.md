@@ -108,6 +108,8 @@ Raspberry Pi I2C:   BNO085 · VL53L1X left · VL53L1X right                     
 Jetson USB 3:       OAK-D Lite
 Raspberry Pi ── Ethernet ── Jetson
 E-stop button and the remote kill relay open the contactor coil; the same signal goes to a RoboClaw E-stop input.
+A power diode across the contactor gives braking energy a path back to the battery (RoboClaw manual); Electrical sizes it.
+The 3D LiDAR needs a steady 12 V: a step-up/step-down converter, because the battery runs from about 10 to 14.6 V.
 ```
 
 The E-stop works without any software: the button cuts motor power. Software stops (curb ahead, person
@@ -178,11 +180,12 @@ any network, the base station fits in the money left over.
 | Forward tip when braking hard downhill (driven wheels in front). Simulated: no caster lift at 2.5 m/s² on the flat or down a 1:12 ramp, empty or with 5 kg at the bucket rim; by hand it tips at about 5 m/s² | repeat on the real cart at walking pace with a spotter before any ramp | Ian, Hunter, Adrian |
 | Nothing sees behind the cart | decide after the first drives: slow turns on the spot, or put the $30 rear camera back | Jih, Justin |
 | 12 V instead of 24 V: currents double, the Jetson shares a battery with the motors | battery product named; Jetson on its own regulated converter; fuse sizes redone | Samudra, JacJac |
-| USB link to the RoboClaw under motor noise; what happens when the Pi stops talking | wheels off the ground, pull the USB cable while driving: the wheels must stop. The manual read here describes no communication-loss stop, so the driver must send commands that expire | Ian, Hunter |
+| USB link to the RoboClaw under motor noise; what happens when the Pi stops talking | wheels off the ground, pull the USB cable while driving: the wheels must stop. The maker's Python library documents a communications timeout (`SetTimeout`, command 14: with no valid command in that time the motors are stopped; steps of 0.1 s). The ROS 2 driver never sets it (its code read 2026-12-23), so set it ourselves and save it to the controller; 0.5 s is a starting value. Not tested by us | Ian, Hunter |
 | VL53L1X two-zone read and the IMU on the Pi's I2C pins | bench test with one sensor on a breadboard. Fallback: a USB-to-I2C bridge or one Teensy as a plain sensor reader | Jih, Justin |
 | RTK corrections need internet on the cart, and the LTE router is gone | a phone hotspot or a spare phone with a data SIM in the bucket (the SIM is in the buying list); INDOT account requested (credentials go in the team Discord, never in the repo); or our own base station (see "Can it run with no internet?") | Andre, Comms |
 | GPS next to buildings (both doors are beside walls) | log the fix quality along the route before trusting it; wheel odometry and IMU carry the gaps | Andre |
 | goBILDA motor: no continuous rating published (the 25 % rule is Pololu's) | one motor on a bench supply with a brake load for 10 minutes: current and temperature | Ian, Hunter |
+| **After an E-stop on a ramp the cart may roll.** With motor power cut nothing brakes: about 0.6 N·m per wheel of gravity on a 1:12 ramp (21.9 kg) against about 0.3 N·m of motor friction, taken from the 0.25 A no-load current (hand estimate) | press the E-stop on a ramp with a spotter and nobody downhill, before any ramp on the route | Ian, Hunter, Samudra, JacJac |
 | Speed 0.85 m/s is slower than a person | accept for the first build; a pair of 50.9:1 motors ($109.98) swaps in for about 1.2 m/s once the lip survey and the first drives are in | Jih |
 | Gamepad button numbers and range | plug the real pad in, `ros2 topic echo /joy`, correct `cart_bringup/config/gamepad.yaml` | whoever brings the pad |
 
