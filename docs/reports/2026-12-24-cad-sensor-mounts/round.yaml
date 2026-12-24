@@ -1,11 +1,10 @@
 round: sensor-mounts
-step: 3
+step: 4
 branches_may_be_pushed: true   # Jih, with gate 1: branches named cad/sensor-mounts*, nothing merged
 gates:            # only a person passes one: who, date, their words
   1: {passed_by: Jih, date: 2026-12-24, words: "Approve, and push to GitHub (option chosen on the decision card)", commit: 3f9ca52, actions: [], accepted_misses: []}
 packages: {}      # named after gate 2
 open_questions:
-  - {q: "Which 2020 rail: maker, slot width (5 or 6 mm), nut, torque", owner: Adrian, by_gate: 3}
+  - {q: "Which 2020 rail. Assumed MISUMI HFS5-2020, 6 mm slot, HNTA5-5 nut until confirmed; keep the slot a parameter", owner: Jih, by_gate: 3}
   - {q: "Do the params positions mean the laser and the lens, or the middle of the body", owner: Jih, by_gate: 3}
-  - {q: "Hole spacing of the RPLIDAR C1 and Unitree L2, laser height of the C1", owner: Claude, by_gate: 2}
-  - {q: "Mass of the mounts (R17)", owner: Adrian, by_gate: 3}
+  - {q: "Mass of the mounts (R17)", owner: Jih, by_gate: 3}

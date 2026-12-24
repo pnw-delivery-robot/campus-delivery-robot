@@ -29,10 +29,10 @@ Out of scope: the frame itself, headlights, IMU, GPS mast, E-stop, electronics b
 | R11 | let the sensors cool | demand | camera's rear fins uncovered except at its two screws; open air on all four sides of the 3D LiDAR; no closed pocket | camera is rated to about 40 C in air, and its case reached 78 C in the maker's test at 40 C; L2 manual asks for space on four sides | inspection | |
 | R12 | leave every plug reachable and hold its cable | demand | plug goes in with the sensor mounted; a tie point within 100 mm of each plug | the camera's USB port is on its **underside**, where today's placeholder bracket sits. 100 mm is **assumed**, approved by Jih at gate 1 | inspection; demonstration | |
 | R13 | come off for repair | demand | each sensor off with one hex key set, without removing another sensor | **assumed**, approved by Jih at gate 1 | demonstration | |
-| R14 | fit the frame rail | demand | M5 screws into the rail; no feature that only fits one slot width | rail not chosen: 5 or 6 mm slot. **Adrian names it by gate 3** | inspection | |
+| R14 | fit the frame rail | demand | M5 screws into the rail; no feature that only fits one slot width | rail not chosen: 5 or 6 mm slot. assumed MISUMI HFS5-2020, 6 mm; **Jih confirms by gate 3** | inspection | |
 | R15 | not shake loose | demand | wedge-lock washers or metal on metal; no thread glue near printed plastic | Vention; Henkel: Loctite 243 can crack plastics | inspection | |
 | R16 | be printable by us | demand | ASA, at most 250 x 250 x 250 mm, no wall under 3 mm | ASA is on the order list; the size (a common printer) and wall are **assumed**, approved by Jih at gate 1 | analysis: `cad model dfm` | |
-| R17 | stay light | demand | all printed parts together at most 0.30 kg | **assumed**, Adrian, gate 3: he approves mass | inspection of the model | |
+| R17 | stay light | demand | all printed parts together at most 0.30 kg | **assumed**; mass is confirmed at gate 3 | inspection of the model | |
 | R18 | stay inside the cart's limits | demand | 680 x 560 x 875 mm | `params/cart.yaml` `envelope` | analysis: `checks.py` | |
 | R19 | not hurt anyone | demand | outside edges rounded at least 2 mm; no gap between 4 and 25 mm beside a moving wheel | finger gaps: BG ETEM, ISO 13854 sample. The 2 mm is **assumed**, approved by Jih at gate 1 | inspection | |
 | R20 | be cheap | wish | one 1 kg spool ($30) plus at most $25 of screws and metal brackets | order list; the $25 is **assumed**, approved by Jih at gate 1 | inspection of the parts list | |
@@ -64,8 +64,8 @@ Quantity: one set for the cart plus one spare of each printed part. No date is s
 
 ## Sources
 
-- RPLIDAR C1: [Slamtec datasheet v1.0](https://files.waveshare.com/wiki/RPLIDAR-C1/SLAMTEC_rplidar_datasheet_C1_v1.0_en.pdf) (text read; the drawing with the hole spacing **not read yet**)
+- RPLIDAR C1: [Slamtec datasheet v1.0](https://files.waveshare.com/wiki/RPLIDAR-C1/SLAMTEC_rplidar_datasheet_C1_v1.0_en.pdf) (text read; drawing read)
 - OAK-D Lite: [Luxonis datasheet, figure 2](https://github.com/luxonis/depthai-hardware/tree/master/DM9095_OAK-D-LITE_DepthAI_USB3C/Datasheet) (drawing read);
   [operating temperature](https://docs.luxonis.com/hardware/platform/environmental-specifications/operating-temperature.md). The datasheet's own table says 50 C; the lower figure is used
-- Unitree L2: user manual on `oss-global-cdn.unitree.com` (text read; hole spacing in the drawing **not read yet**)
-- VL53L1X carrier: [Pololu 3415](https://www.pololu.com/product/3415) (text read; the dimension drawing **not read yet**)
+- Unitree L2: user manual on `oss-global-cdn.unitree.com` (text read; drawing read)
+- VL53L1X carrier: [Pololu 3415](https://www.pololu.com/product/3415) (text read; drawing read)
