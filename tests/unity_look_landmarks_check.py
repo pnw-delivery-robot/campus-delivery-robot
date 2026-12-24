@@ -27,8 +27,10 @@ campus_landmarks.glb is read with pygltflib by code of its own. Exits 1 and prin
     meet no drawn triangle of the layer but door leaves (a wall of another block, a corridor running past the
     door, a column: seen from inside or out, the door is lined over);
   * every part writes at least one note, each with a source and a confidence measured | stated | seen | guess;
+  * nothing flickers: no two drawn faces of the look layers in the folder (all of them, this one included) that differ
+    in node or material lie on one plane facing the same way over more than 0.5 m2 a pair (unity_look_flicker.py);
   * the file is at most 15 MB.
-Needs numpy, scipy, pygltflib. Simulation only.
+Needs numpy, scipy, shapely, pygltflib. Simulation only.
 """
 from __future__ import annotations
 
@@ -41,6 +43,8 @@ from pathlib import Path
 import numpy as np
 import pygltflib
 from scipy.spatial import cKDTree
+
+import unity_look_flicker
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DIR = ROOT / "unity/com.pnw.campus-sim/Campus"
@@ -179,6 +183,13 @@ def near_ring(q, ring, tol):
     return inside
 
 
+def near_line(P, ring):
+    """How far each point stands from a closed line."""
+    a, d = ring[:-1], ring[1:] - ring[:-1]
+    s = np.clip(np.einsum("pij,ij->pi", P[:, None] - a[None], d) / np.maximum((d * d).sum(1), 1e-12), 0, 1)
+    return np.linalg.norm(P[:, None] - a[None] - s[..., None] * d[None], axis=2).min(1)
+
+
 def corridor_hits(P, route):
     """Points of P inside the route's clear corridor."""
     hits = []
@@ -273,7 +284,14 @@ def main() -> int:
         g0 = b["ground_u"]
         P = sample_triangles(T, 0.25)
         wall = P[(P[:, 2] > g0 + 0.5) & (P[:, 2] < g0 + min(2.5, b["height_m"] - 0.3))]
-        ring = np.vstack([fp, fp[:1]])
+        # under deep eaves the outline is the roofs' drip line and the walls stand inside it: the layer says where
+        eaves = next((q for q in man.get("eaves") or [] if q["building_id"] == bid), None)
+        line = np.array([(p["e"], p["n"]) for p in eaves["walls"]]) if eaves else fp
+        if eaves:
+            d_in = near_line(line, np.vstack([fp, fp[:1]]))
+            if not eaves["most_m"] <= 2.0 or d_in.max() > 4.0:
+                worst.append((b["name"], f"eaves {eaves['most_m']} m deep, a wall corner {d_in.max():.2f} m off the outline"))
+        ring = np.vstack([line, line[:1]])
         probes = np.concatenate([a + (bb - a) * np.linspace(0, 1, max(2, int(np.linalg.norm(bb - a)) + 1))[:, None]
                                  for a, bb in zip(ring[:-1], ring[1:]) if np.linalg.norm(bb - a) > 1e-6])
         opens = [np.array([(p["e"], p["n"]) for p in o["outline"]]) for o in b.get("open_ground_floor") or []]
@@ -303,7 +321,7 @@ def main() -> int:
         if miss or out > 5.0 or top < b["height_m"] - 0.3:
             worst.append((b["name"], f"{miss} of {len(probes)} outline points with no wall within 0.5 m (worst {gap:.2f} m), "
                                      f"{out:.1f} m outside the outline, top {top:.2f} m against {b['height_m']}"))
-    check(not worst, "buildings: a replaced building's collision walls follow its whole outline (0.5 m, or enclose it), reach its height "
+    check(not worst, "buildings: a replaced building's collision walls follow its whole outline, or the walls its eaves stand over (0.5 m, or enclose it), reach its height "
           "(0.3 m), and add nothing more than 5 m outside it and its low_parts", buildings=len(replaced_ids), bad=worst[:5])
 
     route = [(w["e"], w["n"], w["u"]) for w in truth["route"]["waypoints"]]
@@ -397,6 +415,11 @@ def main() -> int:
     badn = [n for n in man.get("notes", []) if not n.get("source") or n.get("confidence") not in CONFIDENCE]
     check(set(man.get("parts", [])) <= noted and not badn, "notes: every part says where its sizes come from",
           parts=len(man.get("parts", [])), unnoted=sorted(set(man.get("parts", [])) - noted))
+
+    both = unity_look_flicker.pairs(a.dir, truth_dir)
+    bad = [p for p in both if p[0] > unity_look_flicker.MIN_AREA]
+    check(not bad, f"flicker: no two drawn faces on one plane over {unity_look_flicker.MIN_AREA} m2 a pair, look layers",
+          pairs=len(bad), m2=round(sum(p[0] for p in both), 1), bad=[(round(p[0], 2), *p[1:]) for p in bad[:5]])
 
     size = glb.stat().st_size
     check(size <= MAX_BYTES, "budget: campus_landmarks.glb at most 15 MB", mb=round(size / 1e6, 2),

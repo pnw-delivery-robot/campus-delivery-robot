@@ -158,8 +158,8 @@ def build(kit):
     wall(H, I, LINK_TOP, TOP, [dict(s0=0.25, s1=3.25, z0=g + U0, z1=g + U1, recess=0.1, cols=6, rows=6, frame="frame_grey",
                                     fw=0.03, glass=kit.mat(BLOCKS))])
     wall(I, J, 0, TOP)
-    wall(J, K, NE_TOP, TOP)
-    wall(K, LP, NE_TOP, TOP)
+    wall(J, K, NE_ROOF, TOP)                               # from the lower roof itself: no slit over it
+    wall(K, LP, NE_ROOF, TOP)
     Ln, _ = unit(LP, M)                                    # north wall of the middle part, behind the service yard
     north = bays(Ln, 7, g, (1,), Ln - 7 * 3.05 - 0.4, pitch=3.05) + bays(Ln, 4, g, (0,), Ln - 7 * 3.05 - 0.4, pitch=3.05)
     north += [win(Ln - 8.06, Ln - 3.48, W0, W1, g, cols=4),

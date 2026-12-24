@@ -37,14 +37,24 @@ buildings:
         source: >-
           count: 8 square red-brown brick piers seen (Street View Jul 2011; could be 7 or 9, trees block any
           single view). Positions: spread evenly, estimated. Size: estimated from "a little wider than a door leaf".
-      - row: {from: [-1.2, -33.4], to: [40.2, -33.4], count: 7}
+      - row: {from: [-1.65, -32.95], to: [22.14, -32.95], count: 4}
+        shape: square
+        size_m: 0.9
+        height_m: 3.0
+        color: [0.55, 0.3, 0.22]
+        source: >-
+          the four piers in the line of the glazed south front (`low_parts` below), 7.93 m apart: floor plan, exterior only
+          (its front line; the piers stand 0.4 m further out here, clear of the glass). They are the west part of the row
+          Street View shows (Jul 2011).
+      - row: {from: [28.16, -32.95], to: [40.2, -32.95], count: 3}
         shape: square
         size_m: 0.9
         height_m: 3.0
         color: [0.55, 0.3, 0.22]
         source: >-
           count: one row of at least 7 square brick piers on the north side of the covered walk south of the
-          building (Street View Jul 2011, second pass; could be 8 or 9). Positions: spread evenly, estimated.
+          building (Street View Jul 2011, second pass; could be 8 or 9), less the four above. Positions: spread evenly,
+          estimated.
     canopies:
       - name: covered walk along the south side
         pts: [[-2, -41], [41, -41], [41, -32.5], [-2, -32.5]]
@@ -55,6 +65,12 @@ buildings:
           underneath, roof cantilevered south from one row of piers, two at-grade entrances under it: seen
           (Street View Jul 2011, second pass). Underside height estimated. Its east end curves round a
           drop-off loop for cars: not built.
+    # the glazed one-storey front joined to the south wall under the low roof (the outline is the tall block's). The landmark
+    # draws it (landmark_parts/sulb.py); here it only says where the ground is the building's own
+    low_parts:
+      - name: glazed south front with the two entrances
+        pts: [[-1.8, -32.55], [22.3, -32.55], [22.3, -31.0], [-1.8, -31.0]]
+        source: "wall line: floor plan, exterior only; its roof, 3.4 m up, in the 2018 lidar and on the 2023 aerial; seen in Street View (Jul 2011: a one-storey glazed bump, x 0 to 21)"
     doors:        # written down, not built: the walls are solid either way
       - {name: C-2, at: [-46.0, 12.2], facing: north, kind: "double door, flush, no step seen", source: "seen: Street View Jul 2011; position estimated. A tube rail stands beside it: purpose not seen, check on site"}
       - {name: C-1, at: [16.51, 12.2], facing: north, kind: "main entrance, two double doors, flush", source: "seen: Street View Jul 2011, easternmost bay; position estimated"}
@@ -62,9 +78,9 @@ buildings:
       # outer doors (round 2, 18 Dec 2026): the landmark parts' doors, settled against the floor plans' door swings on
       # the outer wall (exterior only, D-026), walks meeting the wall on the 2023 15 cm aerial and Street View (kinds
       # only); `at` is on the truth outline: a door behind a porch or canopy is written at the porch's front
-      - {name: south 1, at: [1.3, -31.0], facing: south, kind: "double glass door; a second one 3.0 m east (sulb_door05) is not written: the export opens one door per front panel", source: "where the part's doors meet the outer wall: floor plan, exterior only, and the 2023 aerial; drawn by landmark_parts/sulb.py (sulb_door04)"}
-      - {name: south 2, at: [17.2, -31.0], facing: south, kind: "double glass door", source: "where the part's doors meet the outer wall: floor plan, exterior only, and the 2023 aerial; drawn by landmark_parts/sulb.py (sulb_door06)"}
-      - {name: south 3, at: [20.3, -31.0], facing: south, kind: "double glass door", source: "where the part's doors meet the outer wall: floor plan, exterior only, and the 2023 aerial; drawn by landmark_parts/sulb.py (sulb_door07)"}
+      - {name: south 1, at: [0.82, -31.0], facing: south, kind: "double glass door; a second one 3.0 m east (sulb_door05) in the glazed front 1.55 m out is not written: the export opens one door per front panel", source: "where the part's doors meet the outer wall: floor plan, exterior only, and the 2023 aerial; drawn by landmark_parts/sulb.py (sulb_door04)"}
+      - {name: south 2, at: [16.66, -31.0], facing: south, kind: "double glass door", source: "where the part's doors meet the outer wall: floor plan, exterior only, and the 2023 aerial; drawn by landmark_parts/sulb.py (sulb_door06)"}
+      - {name: south 3, at: [19.9, -31.0], facing: south, kind: "double glass door (x 19.71 in the glazed front; 0.2 m east here, inside one front panel)", source: "where the part's doors meet the outer wall: floor plan, exterior only, and the 2023 aerial; drawn by landmark_parts/sulb.py (sulb_door07)"}
       - {name: west 5, at: [-49.5, -0.8], facing: west, kind: "overhead door", source: "floor plan, exterior only; drawn by landmark_parts/sulb.py (sulb_door02)"}
       - {name: west 6, at: [-49.5, -4.47], facing: west, kind: "two overhead doors", source: "where the part's doors meet the outer wall: floor plan, exterior only, and the 2023 aerial; drawn by landmark_parts/sulb.py (sulb_door01+door03)"}
       - {name: east 7, at: [40.0, 10.95], facing: east, kind: "door", source: "floor plan, exterior only; drawn by landmark_parts/sulb.py (sulb_door08)"}

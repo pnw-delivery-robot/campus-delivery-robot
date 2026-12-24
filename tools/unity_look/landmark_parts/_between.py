@@ -192,10 +192,10 @@ def board(kit, m, text, c, bearing, w, z0, z1, rgb, back, thick=0.06, both=True,
     a = (c[0] - ux * w / 2, c[1] - uy * w / 2)
     b = (c[0] + ux * w / 2, c[1] + uy * w / 2)
     kit.sign(m, text, (a[0] + nx * thick / 2, a[1] + ny * thick / 2), (b[0] + nx * thick / 2, b[1] + ny * thick / 2),
-             z0, z1, rgb=rgb, back=back, proud=0.004, **kw)
+             z0, z1, rgb=rgb, back=back, proud=0.008, **kw)
     if both:
         kit.sign(m, text, (b[0] - nx * thick / 2, b[1] - ny * thick / 2), (a[0] - nx * thick / 2, a[1] - ny * thick / 2),
-                 z0, z1, rgb=rgb, back=back, proud=0.004, **kw)
+                 z0, z1, rgb=rgb, back=back, proud=0.008, **kw)
 
 
 def dome(kit, m, mat, base, r, h, seg=7):

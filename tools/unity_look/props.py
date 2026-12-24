@@ -514,7 +514,7 @@ def _car(L, W, wheel_r, track, wheelbase, body_secs, cabin_secs, bed=None, ride=
             cx = sx * wheelbase / 2
             m.add("rubber", cyl_axis("y", wheel_r + 0.05, 0.012, (cx, sy * (hw + 0.016), wheel_r + 0.05), seg=18))      # arch
             m.add("rubber", cyl_axis("y", wheel_r, 0.26, (cx, sy * (hw - 0.08), wheel_r), seg=16))                      # tyre
-            m.add("galvanized", cyl_axis("y", wheel_r * 0.60, 0.27, (cx, sy * (hw - 0.075), wheel_r), seg=10))         # hub
+            m.add("galvanized", cyl_axis("y", wheel_r * 0.60, 0.26, (cx, sy * (hw - 0.07), wheel_r), seg=10))          # hub
     for sy in (-1, 1):                                                       # dark sill strip along each side
         m.add("rubber", box((L - 1.5, 0.04, 0.08), (0, sy * (hw + 0.004), body_secs[2][2] + 0.10), bevel=0.01))
     # lights: plain boxes

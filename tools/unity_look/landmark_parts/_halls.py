@@ -8,8 +8,10 @@ gables stands behind a three-storey brick entrance block with one wide arch and 
 Where things come from: the truth outline for the walls; the 2018 lidar (USGS 3DEP, all depths) for every eave,
 ridge, hip, gable, tower, vent and porch; the 2023 aerial at 15 cm for the roof plan; public video frames (PNW's
 housing and parking videos, 26 Sep 2023) for materials, windows and the arches. Pictures were looked at, never
-copied. The outline is the roofs' drip line (it was fitted to the lidar), so the walls stand about half a metre
-further out than the real ones: the eaves here are kept short for that reason. Simulation only.
+copied. The truth outline is the roofs' drip line (it was fitted to the lidar): the roofs keep to it, and each wall
+stands inside it by what the floor plan's outer wall does (S["eaves"], D-026: exterior only), 0.75 m on average. Until
+24 Dec 2026 the walls stood on the drip line itself and the plan inside was stretched to them, so half the bedrooms had
+no window and their outer wall stood a metre and a half behind the glass. Simulation only.
 """
 import math
 
@@ -19,8 +21,10 @@ import shapely
 import building_textures as bt
 
 STOREY = 3.1
-OVER = 0.3                       # eave overhang beyond the outline
+OVER = 0.3                       # the gutter and roof edge beyond the drip line traced from the lidar
 FASCIA = 0.2
+IN = 0.25                        # a soffit goes on this far inside the wall line: the wall may stand inside it (chosen)
+CAP = ((0.12, -0.012), (0.04, 0.012))   # the cap over a ridge: out from the ridge line, over the slope there (chosen)
 BRICK = "brick_buff@0.49,0.40,0.58"   # a muted brown brick (sRGB about 0.52, 0.40, 0.35), not the campus red-brown
 PALE = "stone_pale"
 TRIM = "frame_white"
@@ -43,7 +47,7 @@ def setup(kit):
         kit.mats.tex["hall_siding"] = bt.lap_siding("hall_siding", (0.93, 0.91, 0.86), px, seed=52)
         kit.mats.tex[ROOF] = bt.ribbed_metal(ROOF, (0.25, 0.44, 0.46), px, seed=44, rib_m=0.45, ribs=2, metal=0.3, rough=0.45)
     kit.mats.defs.setdefault(GLASS, dict(tex=None, rgba=[0.075, 0.10, 0.125, 1.0], metal=0.1, rough=0.12, tile=None, size="",
-                                         source="flat PBR colour: window glass, opaque (buildings are empty shells)"))
+                                         source="flat PBR colour: window glass, opaque here; the private interiors layer makes it see-through"))
 
 
 def siding(rgb):
@@ -101,9 +105,9 @@ def window(s, w, z, h=WIN_H, panes=1, door=False):
 
 
 def wall(kit, m, a, b, z0, z1, mat, zones=(), wins=(), reach=3.5):
-    """A wall with windows. The vinyl windows sit flush in the siding: a white trim board laid on the wall, the glass
-    of each sash on it (the white between the sashes is the frame and the meeting rail). No cut in the wall: a window
-    costs 6 to 10 triangles. A door is a hole in the wall with a leaf that opens (kit.door); reach: how far out of the
+    """A wall with windows. The vinyl windows sit nearly flush in the siding: an opening in the wall, the glass in it and
+    a white frame (sash()), so the rooms behind show through (until 23 Dec 2026 a window was glass laid on a white board
+    on an uncut wall: the furnished halls looked like empty shells). A door is a hole in the wall with a leaf that opens (kit.door); reach: how far out of the
     wall its gap in the collision goes (a porch's one-storey collision wall stands up to 3 m out)."""
     w = Wall(a, b)
     ok = [o for o in wins if o["s0"] > 0.05 and o["s1"] < w.L - 0.05]
@@ -114,6 +118,8 @@ def wall(kit, m, a, b, z0, z1, mat, zones=(), wins=(), reach=3.5):
         elif o["door"]:                                      # a glazed door keeps its white jambs and head
             k = 0.1 if o["door"] == "glass" else 0.0
             holes.append(dict(s0=o["s0"] + k, s1=o["s1"] - k, z0=o["z0"], z1=o["z1"] - k, fill="hole", recess=0.1, reveal=TRIM))
+        else:
+            holes.append(dict(s0=o["s0"], s1=o["s1"], z0=o["z0"], z1=o["z1"], fill="hole", recess=0.08, reveal=TRIM))
     kit.facade(m, mat, a, b, z0, z1, holes, zones=zones)
     for o in ok:
         s0, s1, a0, a1, fw = o["s0"], o["s1"], o["z0"], o["z1"], 0.1
@@ -130,21 +136,36 @@ def wall(kit, m, a, b, z0, z1, mat, zones=(), wins=(), reach=3.5):
             kit.door(m, a, b, s0 + fw, s1 - fw, a0, a1 - fw, depth=0.05, glass=True, frame=TRIM, leaves=leaves, reach=reach,
                      back=o.get("back"))
             continue
-        face(kit, m, TRIM, [w.p(s0, a0, -0.02), w.p(s1, a0, -0.02), w.p(s1, a1, -0.02), w.p(s0, a1, -0.02)], w.out)
-        rows = [(a0 + fw, a1 - 0.45), (a1 - 0.45 + fw, a1 - fw)] if o["door"] else \
-            [(a0 + fw, (a0 + a1) / 2 - 0.03), ((a0 + a1) / 2 + 0.03, a1 - fw)]
-        n = o["panes"]
-        for k in range(n):
-            u0 = s0 + (s1 - s0) * k / n + (fw if k == 0 else fw / 2)
-            u1 = s0 + (s1 - s0) * (k + 1) / n - (fw if k == n - 1 else fw / 2)
-            for v0, v1 in rows:
-                face(kit, m, GLASS, [w.p(u0, v0, -0.04), w.p(u1, v0, -0.04), w.p(u1, v1, -0.04), w.p(u0, v1, -0.04)], w.out)
+        sash(kit, m, w, s0, s1, a0, a1, o["panes"])
 
 
-def ridge_roof(kit, m, rect, axis, zw, zr, ends=("gable", "gable"), o=OVER, gable=None, roof=ROOF, trim=TRIM, f=FASCIA):
+def sash(kit, m, w, s0, s1, z0, z1, panes=1, rail=True, fw=0.1):
+    """A window's glass in one sheet, set 5 cm back in its opening, and its white frame: the ring, the bars between the
+    panes and the meeting rail, 2 cm proud outside and, seen from the room, on the glass."""
+    face(kit, m, GLASS, [w.p(s0, z0, 0.05), w.p(s1, z0, 0.05), w.p(s1, z1, 0.05), w.p(s0, z1, 0.05)], w.out)
+    bars = [(s0, s1, z0, z0 + fw), (s0, s1, z1 - fw, z1), (s0, s0 + fw, z0 + fw, z1 - fw), (s1 - fw, s1, z0 + fw, z1 - fw)]
+    for k in range(1, panes):
+        c = s0 + (s1 - s0) * k / panes
+        bars.append((c - fw / 2, c + fw / 2, z0 + fw, z1 - fw))
+    if rail:                                                 # one piece per pane: the bars do not lie over each other
+        zm = (z0 + z1) / 2
+        for k in range(panes):
+            bars.append((s0 + (s1 - s0) * k / panes + (fw if k == 0 else fw / 2),
+                         s0 + (s1 - s0) * (k + 1) / panes - (fw if k == panes - 1 else fw / 2), zm - 0.03, zm + 0.03))
+    for u0, u1, v0, v1 in bars:
+        for depth, way in ((-0.02, 1), (0.06, -1)):
+            face(kit, m, TRIM, [w.p(u0, v0, depth), w.p(u1, v0, depth), w.p(u1, v1, depth), w.p(u0, v1, depth)],
+                 (way * w.n[0], way * w.n[1], 0.0))
+
+
+def ridge_roof(kit, m, rect, axis, zw, zr, ends=("gable", "gable"), o=OVER, gable=None, roof=ROOF, trim=TRIM, f=FASCIA,
+               ins=(0.0, 0.0), deep=0.0, soffit=None):
     """A roof with one ridge over the wall rectangle (x0, y0, x1, y1): ridge along `axis`, each end a gable, a hip
     or 'none' (it runs into another roof). zw: top of the wall, zr: the ridge. Roofs may run through one another:
-    the highest surface is the roof, the rest is hidden inside."""
+    the highest surface is the roof, the rest is hidden inside. ins: how far inside the rectangle the gable wall at each
+    end stands; deep: how much further in than IN the soffits run, laid in the mesh `soffit` (the caller cuts them at
+    the walls)."""
+    under = m if soffit is None else soffit
     x0, y0, x1, y1 = rect
     u0, u1, v0, v1 = (x0, x1, y0, y1) if axis == "x" else (y0, y1, x0, x1)
 
@@ -158,40 +179,56 @@ def ridge_roof(kit, m, rect, axis, zw, zr, ends=("gable", "gable"), o=OVER, gabl
         return (0, s, 0) if axis == "x" else (s, 0, 0)
     vc, hw = (v0 + v1) / 2, (v1 - v0) / 2
     p = (zr - zw) / hw
-    zd, half = zw - p * o, hw + o
+    zd, half, hi = zw - p * o, hw + o, max(hw - IN - deep, 0.0)                 # hi: the soffits run on a little past the wall line
+    hb = max(hw - deep, 0.0)                                   # where the boxed eave's end meets the wall
     ue = [u0 - (o if ends[0] != "none" else 0), u1 + (o if ends[1] != "none" else 0)]
     ur = [ue[0] + (half if ends[0] == "hip" else 0), ue[1] - (half if ends[1] == "hip" else 0)]
     if ur[0] > ur[1]:
         ur = [(ur[0] + ur[1]) / 2] * 2
     up = (0, 0, 1)
+    # the folded cap over the ridge: the two slopes meet on a line, and nothing may show through it
+    (c0, d0), (c1, d1) = CAP
+    if ur[1] - ur[0] > 0.5:
+        z0, z1 = zr - p * c0 + d0, zr - p * c1 + d1
+        for s in (-1, 1):
+            face(kit, m, roof, [W(ur[0], vc + s * c0, z0), W(ur[1], vc + s * c0, z0), W(ur[1], vc + s * c1, z1),
+                                W(ur[0], vc + s * c1, z1)], up)
+        face(kit, m, roof, [W(ur[0], vc - c1, z1), W(ur[1], vc - c1, z1), W(ur[1], vc + c1, z1), W(ur[0], vc + c1, z1)], up)
     for s in (-1, 1):
         ve = vc + s * half
         face(kit, m, roof, [W(ue[0], ve, zd), W(ue[1], ve, zd), W(ur[1], vc, zr), W(ur[0], vc, zr)], up)
         face(kit, m, trim, [W(ue[0], ve, zd - f), W(ue[1], ve, zd - f), W(ue[1], ve, zd), W(ue[0], ve, zd)], NV(s))
-        face(kit, m, SOFFIT, [W(ue[0], ve, zd - f), W(ue[1], ve, zd - f), W(ue[1], vc + s * hw, zd - f), W(ue[0], vc + s * hw, zd - f)],
+        face(kit, under, SOFFIT, [W(ue[0], ve, zd - f), W(ue[1], ve, zd - f), W(ue[1], vc + s * hi, zd - f),
+                              W(ue[0], vc + s * hi, zd - f)],
              (0, 0, -1))
     for k, s in ((0, -1), (1, 1)):
         ud, uw = ue[k], (u0, u1)[k]
+        ug = uw - s * ins[k]                                   # the gable wall
         if ends[k] == "hip":
             face(kit, m, roof, [W(ud, vc - half, zd), W(ud, vc + half, zd), W(ur[k], vc, zr)], up)
             face(kit, m, trim, [W(ud, vc - half, zd - f), W(ud, vc + half, zd - f), W(ud, vc + half, zd), W(ud, vc - half, zd)], NU(s))
-            face(kit, m, SOFFIT, [W(ud, vc - half, zd - f), W(ud, vc + half, zd - f), W(uw, vc + half, zd - f), W(uw, vc - half, zd - f)],
+            face(kit, under, SOFFIT, [W(ud, vc - half, zd - f), W(ud, vc + half, zd - f), W(uw - s * (IN + deep), vc + half, zd - f),
+                                  W(uw - s * (IN + deep), vc - half, zd - f)],
                  (0, 0, -1))
         elif ends[k] == "gable":
             for t in (-1, 1):
+                if deep:                                       # the boxed eave's end, closed at the roof's edge
+                    face(kit, m, trim, [W(ud, vc + t * half, zd - f), W(ud, vc + t * hb, zd - f), W(ud, vc + t * hb, zr - p * hb - f)],
+                         NU(s))
                 e, r = W(ud, vc + t * half, zd), W(ud, vc, zr)
                 face(kit, m, trim, [e, r, (r[0], r[1], r[2] - f), (e[0], e[1], e[2] - f)], NU(s))
-                e2, r2 = W(uw, vc + t * half, zd), W(uw, vc, zr)
-                face(kit, m, SOFFIT, [(q[0], q[1], q[2] - 0.04) for q in (e, r, r2, e2)], (0, 0, -1))
+                e2, r2 = W(ug - s * IN, vc + t * half, zd), W(ug - s * IN, vc, zr)
+                face(kit, under, SOFFIT, [(q[0], q[1], q[2] - 0.04) for q in (e, r, r2, e2)], (0, 0, -1))
             if gable:
-                face(kit, m, gable, [W(uw, v0, zw), W(uw, v1, zw), W(uw, vc, zr - 0.02)], NU(s))
+                face(kit, m, gable, [W(ug, v0, zw), W(ug, v1, zw), W(ug, vc, zr - 0.02)], NU(s))
 
 
 def skirt(kit, m, pts, z, pitch, depth, roof=ROOF, trim=TRIM, f=FASCIA, soffit=True):
-    """Lean-to roof strips along a drip line (outside on the right), rising inward; mitred where two strips meet."""
-    n = len(pts)
+    """Lean-to roof strips along a drip line (outside on the right), rising inward; mitred where two strips meet.
+    depth: how far in they run, one number or one for each strip."""
+    n, depths = len(pts), depth if isinstance(depth, tuple) else (depth,) * (len(pts) - 1)
     for i in range(n - 1):
-        w = Wall(pts[i], pts[i + 1])
+        w, depth = Wall(pts[i], pts[i + 1]), depths[i]
         m0, m1 = (depth if i > 0 else 0.0), (depth if i < n - 2 else 0.0)
         a, b = w.p(0, z), w.p(w.L, z)
         a2, b2 = w.p(m0, z + pitch * depth, depth), w.p(w.L - m1, z + pitch * depth, depth)
@@ -221,17 +258,18 @@ def arch_front(kit, m, a, b, z0, z1, mat, zones, wins, c, width, spring, crown, 
     pws = [f * (gw - 0.7) for f in (0.19, 0.31, 0.31, 0.19)]
     ds0 = c - gw / 2 + 0.1 + pws[0] + 0.1667                         # the two middle lights are the doors
     ds1 = ds0 + pws[1] + 0.1667 + pws[2]
+    e0, e1 = c - gw / 2, c + gw / 2
     mid = w.p(c, z0 + spring, depth / 2)
     for sa, sb in zip(ss, ss[1:]):
         face(kit, m, mat, [w.p(sa, za(sa)), w.p(sb, za(sb)), w.p(sb, zc), w.p(sa, zc)], w.out)
         face(kit, m, mat, [w.p(sa, za(sa)), w.p(sb, za(sb)), w.p(sb, za(sb), depth), w.p(sa, za(sa), depth)],
              np.array(mid) - np.array(w.p((sa + sb) / 2, za((sa + sb) / 2))))
-        for pa, pb in ((sa, min(sb, ds0)), (max(sa, ds1), sb)):         # the back wall, open where the doors are
+        for pa, pb in ((sa, min(sb, e0)), (max(sa, e1), sb)):     # the back wall, open where the doors and side lights are
             if pb - pa > 1e-6:
                 face(kit, m, back, [w.p(pa, z0, depth), w.p(pb, z0, depth), w.p(pb, za(pb), depth), w.p(pa, za(pa), depth)], w.out)
-        pa, pb = max(sa, ds0), min(sb, ds1)
+        pa, pb = max(sa, e0), min(sb, e1)
         if pb - pa > 1e-6:
-            face(kit, m, back, [w.p(pa, zt, depth), w.p(pb, zt, depth), w.p(pb, za(pb), depth), w.p(pa, za(pa), depth)], w.out)
+            face(kit, m, back, [w.p(pa, zt + 0.12, depth), w.p(pb, zt + 0.12, depth), w.p(pb, za(pb), depth), w.p(pa, za(pa), depth)], w.out)
 
         def ring(s):                                         # the surround: the same curve, 0.3 m further out
             k = (s - c) / (width / 2)
@@ -245,13 +283,10 @@ def arch_front(kit, m, a, b, z0, z1, mat, zones, wins, c, width, spring, crown, 
     face(kit, m, "concrete_light", [w.p(s0, z0 + 0.03), w.p(s1, z0 + 0.03), w.p(s1, z0 + 0.03, depth), w.p(s0, z0 + 0.03, depth)], (0, 0, 1))
     # the entrance: two glazed doors with side lights and a round-topped fanlight, white frames
     d1, d2, hf = depth - 0.03, depth - 0.06, door[2]
-    for q0, q1, v0 in ((c - gw / 2, ds0, z0), (ds1, c + gw / 2, z0), (ds0, ds1, zt)):
-        face(kit, m, TRIM, [w.p(q0, v0, d1), w.p(q1, v0, d1), w.p(q1, zt + 0.12, d1), w.p(q0, zt + 0.12, d1)], w.out)
-    x = c - gw / 2 + 0.1
-    for k, pw in enumerate(pws):
-        if k in (0, 3):
-            face(kit, m, GLASS, [w.p(x, z0 + 0.12, d2), w.p(x + pw, z0 + 0.12, d2), w.p(x + pw, zt, d2), w.p(x, zt, d2)], w.out)
-        x += pw + 0.1667
+    face(kit, m, TRIM, [w.p(ds0, zt, d1), w.p(ds1, zt, d1), w.p(ds1, zt + 0.12, d1), w.p(ds0, zt + 0.12, d1)], w.out)
+    inner = Wall(w.xy(0, depth), w.xy(w.L, depth))
+    for q0, q1 in ((e0, ds0), (ds1, e1)):   # a side light: glass from near the floor to the doors' head
+        sash(kit, m, inner, q0, q1, z0 + 0.02, zt + 0.12, rail=False)
     kit.door(m, a, b, ds0, ds1, z0 + 0.02, zt, depth=d2 - 0.02, glass=True, frame=TRIM, leaves=2, reach=reach)
     fan = [(c - gw / 2 * math.cos(q), zt + 0.12 + hf * math.sin(q)) for q in np.linspace(0, math.pi, 13)]
     for (sa, a0), (sb, a1) in zip(fan, fan[1:]):
@@ -300,6 +335,34 @@ def patched(ring, patches):
     return ring
 
 
+def inside_eaves(ring, eaves):
+    """The walls under a drip line: for each of its sides, in order, the wall `eaves` inside it. Two walls that meet at a
+    corner are run on to it; two in one line with different eaves get a step between them -> [(side, a, b)], the side
+    being None on a step."""
+    sides = [(a, c) for a, c in zip(ring, ring[1:] + ring[:1]) if math.dist(a, c) >= 0.05]
+    if len(sides) != len(eaves):
+        raise ValueError(f"{len(eaves)} eaves for {len(sides)} sides: the outline changed, measure them again")
+    W = [Wall(*s) for s in sides]
+    lines = [(np.array(w.xy(0, e)), np.array(w.d)) for w, e in zip(W, eaves)]
+    ends = []                                                  # at the end of side i: its own end and the next side's start
+    for i, (p, d) in enumerate(lines):
+        q, h = lines[(i + 1) % len(lines)]
+        cr = d[0] * h[1] - d[1] * h[0]
+        if abs(cr) > 0.2:
+            v = q - p
+            x = p + d * ((v[0] * h[1] - v[1] * h[0]) / cr)
+            ends.append((x, x))
+        else:
+            c = np.array(sides[i][1])
+            ends.append((p + d * ((c - p) @ d), q + h * ((c - q) @ h)))
+    out = []
+    for i, s in enumerate(sides):
+        out.append((s, tuple(ends[i - 1][1].tolist()), tuple(ends[i][0].tolist())))
+        if math.dist(*ends[i]) > 1e-6:
+            out.append((None, tuple(ends[i][0].tolist()), tuple(ends[i][1].tolist())))
+    return out
+
+
 def bay_of(w, bays, tol=0.5):
     """The bay a wall belongs to and whether it is its front or one of its returns."""
     mx, my = w.xy(w.L / 2)
@@ -318,7 +381,13 @@ def hall(kit, S):
     full = [(q["e"], q["n"]) for q in b["footprint"]]
     if sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(full, full[1:] + full[:1])) < 0:
         full = full[::-1]
-    ring = ring_ = patched(full, S["patches"])
+    drip = patched(full, S["patches"])
+    faces = inside_eaves(drip, S["eaves"])                     # (side of the drip line, the wall under it)
+    ring = ring_ = [a for _, a, _ in faces]
+    stand = shapely.Polygon(ring)
+    deep = max(S["eaves"])
+    kit.eaves[b["id"]] = {"building_id": b["id"], "most_m": round(deep, 2), "mean_m": round(sum(S["eaves"]) / len(S["eaves"]), 2),
+                          "walls": [{"e": round(x, 3), "n": round(y, 3)} for x, y in ring]}
     E, pitch = S["eave"], STOREY                               # wall top and storey height
     base = g + (E - 12.4) / 2                                  # the ground floor's level
     bay_sd, link_sd = siding(S["siding"]), siding(S["link_siding"])
@@ -333,9 +402,9 @@ def hall(kit, S):
         lines = [(base + BAND1[0], base + BAND1[1], PALE), (base + BAND2[0], base + BAND2[1], PALE)]
         return lines + ([(top - 0.15, top, PALE)] if kind == "H" else []) + [(g, top, BRICK)]
 
-    def windows(w, where, doors):
+    def windows(v, w, where, doors):                         # v: the side of the drip line, w: the wall under it
         L = w.L
-        mid = w.xy(L / 2)
+        mid = v.xy(v.L / 2)
         if where == "side" or L < 2.2 or any(math.dist(mid, q) < 0.6 for q in S.get("blank", ())):
             cols = []
         elif any(math.dist(mid, q) < 0.6 for q in S.get("ends", ())):     # a wing's narrow end bay: one double a floor
@@ -354,7 +423,7 @@ def hall(kit, S):
             if dw / 2 + 0.3 < sd < L - dw / 2 - 0.3 and off < 0.4:
                 out = [o for o in out if o["z0"] > base + pitch or o["s1"] < sd - dw / 2 - 0.4 or o["s0"] > sd + dw / 2 + 0.4]
                 out.append(dict(window(sd, dw, g + 0.02, 2.15, door=style), back=more[1] if len(more) > 1 else None))
-        mx, my = w.xy(L / 2)
+        mx, my = mid
         for fx, fy, at in T["window_faces"]:                   # the tall block's storey over the entrance
             if math.dist((mx, my), (fx, fy)) < 0.6:
                 return [window(f * L, 1.9, base + 3 * pitch + SILL, panes=2) for f in at]
@@ -384,16 +453,33 @@ def hall(kit, S):
                 out.append(dict(s0=sd - gw / 2 + 0.1, s1=sd + gw / 2 - 0.1, z0=g + 0.02, z1=g + h + 0.12, panes=1, door="hole"))
         return out
 
-    for a, c in zip(ring, ring[1:] + ring[:1]):
-        if math.dist(a, c) < 0.05:
-            continue
+    for side, a, c in faces:
         w = Wall(a, c)
-        kind, where = bay_of(w, S["bays"])
-        brick = S["brick_side"](*w.xy(w.L / 2))
+        if side is None:                                       # a step between two walls in one line
+            wall(kit, walls, a, c, g, g + E, bay_sd, zones(kind, brick))
+            kit.facade(hit, "steel_grey", a, c, g, g + E)
+            continue
+        v = Wall(*side)
+        kind, where = bay_of(v, S["bays"])
+        brick = S["brick_side"](*v.xy(v.L / 2))
         wall(kit, walls, a, c, g, g + E, link_sd if where == "link" else bay_sd, zones(kind, brick),
-             windows(w, where, S["doors"]) + behind_arch(w))
-        kit.facade(hit, "steel_grey", a, c, g, g + E)
-        if where == "link" and brick and 2.0 < w.L < 4.6:      # a small metal pent over the link's brick storey
+             windows(v, w, where, S["doors"]) + behind_arch(w))
+        # behind an entrance block the collision wall is open from the second floor to the block's top: the upper floors
+        # run on into it (plan)
+        cut = [(s0, s1, bl["top"]) for bl in S["blocks"] for q in shapely.get_parts(
+               shapely.LineString([a, c]).intersection(shapely.Polygon(bl["cap"]).buffer(0.05))) if q.length > 1.0
+               for s0, s1 in [sorted((p[0] - a[0]) * w.d[0] + (p[1] - a[1]) * w.d[1] for p in (q.coords[0], q.coords[-1]))]]
+        at = 0.0
+        for s0, s1, top in sorted(cut):
+            if s0 - at > 0.01:
+                kit.facade(hit, "steel_grey", w.xy(at), w.xy(s0), g, g + E)
+            kit.facade(hit, "steel_grey", w.xy(s0), w.xy(s1), g, g + 2.9)       # (the ground storey's wall stays)
+            if E - top > 0.05:
+                kit.facade(hit, "steel_grey", w.xy(s0), w.xy(s1), g + top, g + E)
+            at = s1
+        if w.L - at > 0.01:
+            kit.facade(hit, "steel_grey", w.xy(at), c, g, g + E)
+        if where == "link" and brick and 2.0 < v.L < 4.6:      # a small metal pent over the link's brick storey
             zt, dp = base + 3.95, 0.55
             face(kit, roof, ROOF, [w.p(0, zt), w.p(w.L, zt), w.p(w.L, zt - 0.25, -dp), w.p(0, zt - 0.25, -dp)], (0, 0, 1))
             lo, hi = zt - 0.4, zt - 0.25
@@ -401,24 +487,48 @@ def hall(kit, S):
             face(kit, roof, SOFFIT, [w.p(0, lo), w.p(w.L, lo), w.p(w.L, lo, -dp), w.p(0, lo, -dp)], (0, 0, -1))
     kit.cap(hit, "steel_grey", ring, g + E, True)
     kit.cap(hit, "steel_grey", ring, g, False)                 # closed below too: a solid, so joined blocks open (kit)
-    inside = shapely.union_all([shapely.box(*r) for r in S.get("end_halls", ())] + [shapely.Polygon(ring)]).buffer(0.3)
+    inside = shapely.union_all([shapely.box(*r) for r in S.get("end_halls", ())] + [shapely.Polygon(drip), stand]).buffer(0.3)
     for a, c in zip(full, full[1:] + full[:1]):                # the collider keeps the whole truth outline: where the walls
-        if not (a in ring and c in ring):                      # leave it (porches, deep eaves) a wall one storey high shuts it
+        if not (a in drip and c in drip):                      # leave it (porches, deep eaves) a wall one storey high shuts it
             line = shapely.LineString([a, c]).difference(inside)          # but never across an end stair hall
             for q in getattr(line, "geoms", [line]):
                 if q.length > 0.05:
                     kit.facade(hit, "steel_grey", q.coords[0], q.coords[-1], g, g + 3.4)
-    kit.cap(walls, "concrete_light", full, g + 0.02, True)
+    kit.cap(walls, "concrete_light", full, g + 0.02, True)     # the floor's slab, and the strip of concrete under the eaves
+    for a, c in zip(full, full[1:] + full[:1]):
+        if math.dist(a, c) > 0.01:
+            kit.facade(walls, "concrete_light", a, c, g - 0.2, g + 0.02)
 
+    eave = kit.mesh()                                          # the soffits, cut at the walls below
     for kind, axis, x0, y0, x1, y1 in S["bays"]:
+        # the walls under this bay's two ends
+        ins = [next((e for (a, c), e in zip(((q, r) for q, r in zip(drip, drip[1:] + drip[:1]) if math.dist(q, r) >= 0.05), S["eaves"])
+                     if (lambda w: w.side == s and x0 - 0.5 < w.xy(w.L / 2)[0] < x1 + 0.5 and y0 - 0.5 < w.xy(w.L / 2)[1] < y1 + 0.5
+                         and w.L > 7.0)(Wall(a, c))), 0.0) for s in ("WE" if axis == "x" else "SN")]
         e = "gable" if kind == "G" else "hip"
-        ridge_roof(kit, roof, (x0, y0, x1, y1), axis, g + E, g + S["ridge_bay"], (e, e), gable=bay_sd)
+        ridge_roof(kit, roof, (x0, y0, x1, y1), axis, g + E, g + S["ridge_bay"], (e, e), gable=bay_sd, ins=ins, deep=deep, soffit=eave)
+        # a gable's foot: the wall under it follows the outline, up to 0.1 m off the gable's line, so the gap is closed
+        # flat at the wall's top, from above where the wall stands further out, from below where the gable does
+        for at, sg in ((x0 + ins[0], -1), (x1 - ins[1], 1)) if axis == "x" else ((y0 + ins[0], -1), (y1 - ins[1], 1)):
+            if kind != "G":
+                break
+            # (0.12 m in and no further: a room's wall behind the gable starts 0.15 m in)
+            lo, hi = sorted((at - sg * 0.12, at + sg * 0.3)), sorted((at - sg * 0.12, at))
+            sill, over = (shapely.box(q[0], y0, q[1], y1) if axis == "x" else shapely.box(x0, q[0], x1, q[1])
+                          for q in (lo, hi))
+            for part, up in ((sill.intersection(stand), True), (over, False)):
+                for q in shapely.get_parts(part):
+                    if q.geom_type == "Polygon" and q.area > 1e-4:
+                        kit.cap(roof, bay_sd, list(q.exterior.coords)[:-1], g + E, up)
     for axis, x0, y0, x1, y1, e0, e1, *zr in S["mains"]:
-        ridge_roof(kit, roof, (x0, y0, x1, y1), axis, g + E, g + (zr[0] if zr else S["ridge"]), (e0, e1), gable=link_sd)
+        ridge_roof(kit, roof, (x0, y0, x1, y1), axis, g + E, g + (zr[0] if zr else S["ridge"]), (e0, e1), gable=link_sd,
+                   deep=deep, soffit=eave)
     zt = g + T["eave"]
-    for axis, x0, y0, x1, y1, e0, e1 in T["roofs"]:
-        ridge_roof(kit, roof, (x0, y0, x1, y1), axis, zt, g + T["ridge"], (e0, e1), gable=bay_sd)
-    out = T["outline"]
+    outside(eave, roof, stand.buffer(-IN, join_style="mitre"))
+    out, eave = T["outline"], kit.mesh()
+    for axis, x0, y0, x1, y1, e0, e1, *ins in T["roofs"]:
+        ridge_roof(kit, roof, (x0, y0, x1, y1), axis, zt, g + T["ridge"], (e0, e1), gable=bay_sd, ins=ins or (0.0, 0.0), deep=deep, soffit=eave)
+    outside(eave, roof, shapely.Polygon(out).buffer(-IN, join_style="mitre"))
     for a, c in zip(out, out[1:] + out[:1]):                   # the tall block's walls over the other roofs
         kit.facade(walls, bay_sd, a, c, g + E, zt)
     for (x, y, sx, sy, vt, vf) in S["vents"]:                  # flue housings on the ridges: top and foot
@@ -519,8 +629,10 @@ def notes(kit, S, lidar_shift):
     kit.note(f"wall top {S['eave']} m, bay ridges {S['ridge_bay']} m, main ridge {S['ridge']} m, tall block eave "
              f"{S['tower']['eave']} m and ridge {S['tower']['ridge']} m, entrance block roof edge, porch roofs 3 m, flue tops", lid, "measured")
     kit.note("which bay is gabled and which hipped, every ridge, hip and valley; the tall block's gables", lid + "; " + air, "measured")
-    kit.note("walls stand on the truth outline, which is the roofs' drip line: bays about 1 m too wide, links 1 m too narrow; "
-             "eaves kept to 0.3 m so the roof plan matches the aerial", lid, "measured")
+    kit.note(f"each wall stands inside the truth outline (the roofs' drip line) by what the floor plan's outer wall does, "
+             f"{sum(S['eaves']) / len(S['eaves']):.2f} m on average and at most {max(S['eaves']):.2f} m; the roofs keep to the outline",
+             "floor plan, exterior only (D-026), laid at its own scale (its overlap with the outline drawn in 0.75 m all round "
+             "is 0.94 on both halls, 0.86 before); " + lid, "measured")
     kit.note("brick to the fourth-floor sills on hipped bays and one storey elsewhere, on the entrance sides only; siding to the "
              "ground on the car-park and court sides, with a wide pale band at the second floor; two pale lines over the ground "
              "storey; two siding tones; white frames flush in the siding; a muted brown brick, not the campus red-brown; a small "

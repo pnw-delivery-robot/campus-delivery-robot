@@ -82,6 +82,7 @@ CURB_TOP_W = 0.15            # m, the curb's own top (a 6 in curb); the rest of 
 CHAMFER = 0.008              # m, the 45 degree chamfer on the curb's top edge (visual only, within the 0.01 m rule)
 PAINT_LIFT = 0.002           # m, paint above the asphalt (cut out of the asphalt, so nothing is coplanar)
 STRIP_LIFT = 0.002           # m, the warning strip above the ramp
+SLAB_DOWN = 0.006           # m: a building's slab under walk level, so that it and the building's own floor do not flicker
 SIMPLIFY = 0.008            # m: the raised ground's outline (the curb line) kept within this of the collision's
 LAWN_CELL, LAWN_FINE = 8.0, 4.0  # m, lawn split into cells so vertex colours can carry patches and tree shade
 ROAD_CELL = 8.0
@@ -2130,28 +2131,30 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
         lawn.add(P, N, UV, tint_l(P[:, 0], P[:, 1]))
     add_node("ground_lawn", "lawn", "lawn", [(lawn, M["grass"])])
 
-    # the slab-on-grade under each building (plain concrete, no lawn): walk level, or the lawn's height where the
-    # generator's turf reaches in under the outline (its raster edge) and on the lawn's edge, so it stays within the
-    # 0.01 m rule and meets the lawn with no gap. One node a building (`building_id`): the interiors layer hides the
-    # slab of a building it furnishes, so its own lowest floor is the floor (docs/unity/layers.md).
+    # the slab-on-grade under each building (plain concrete, no lawn): SLAB_DOWN under walk level, so that it does not
+    # flicker with the building's own floor and door sills there, or the lawn's height where the generator's turf reaches
+    # in under the outline (its raster edge), so it stays within the 0.01 m rule; the step is under the walls. One node
+    # a building (`building_id`): the interiors layer hides the slab of a building it furnishes, so its own lowest
+    # floor is the floor (docs/unity/layers.md).
     shapely.prepare(reg["TURF"])
 
-    def slab_part(geom):
+    def slab_part(geom, z):
         on_turf = clean(shapely.intersection(geom, reg["TURF"]), 1e-6)
         off = clean(shapely.difference(geom, on_turf), 1e-6)
         part = Part()
-        part.add(*flat(triangulate_cells(off, LAWN_CELL), edge_z(curb), uv_s))
+        part.add(*flat(triangulate_cells(off, LAWN_CELL), z, uv_s))
         if not on_turf.is_empty:
             part.add(*flat(tri_geom(on_turf), lawn_z, uv_s))
         return part
     uv_s = planar_uv(tile["plaza"])
     slab_area = 0.0
     for bid, geom in sorted(reg["SLABS"].items()):
-        add_node(f"ground_slab_{bid}", "building_slab", "building", [(slab_part(geom), M["slab"])],
+        add_node(f"ground_slab_{bid}", "building_slab", "building", [(slab_part(geom, curb - SLAB_DOWN), M["slab"])],
                  extra={"building_id": bid})
         slab_area += geom.area
     if not reg["OPEN_SLAB"].is_empty:
-        add_node("ground_slab_open_floors", "open_floor_slab", "walk", [(slab_part(reg["OPEN_SLAB"]), M["slab"])])
+        add_node("ground_slab_open_floors", "open_floor_slab", "walk",
+                 [(slab_part(reg["OPEN_SLAB"], edge_z(curb)), M["slab"])])
     notes.append(f"building slabs: the ground inside {len(reg['SLABS'])} building outlines ({slab_area:.0f} m2, courtyards "
                  f"and open ground floors left out) is plain concrete (ground_slab_<building id>), not lawn; "
                  f"{reg['OPEN_SLAB'].area:.1f} m2 of lawn under open ground floors is concrete too (ground_slab_open_floors)")

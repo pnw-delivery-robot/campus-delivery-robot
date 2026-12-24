@@ -139,6 +139,21 @@ class Wall:
         return math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
 
 
+def apart(spans, others):
+    """The parts of the spans that none of the others covers."""
+    out = []
+    for a, b in spans:
+        for c, d in sorted(others):
+            if d <= a or c >= b:
+                continue
+            if c - a > 0.01:
+                out.append((a, c))
+            a = max(a, d)
+        if b - a > 0.01:
+            out.append((a, b))
+    return out
+
+
 def quad(m, mat, a, b, c, d):
     """A flat face, its corners counter-clockwise seen from outside."""
     a, b, c, d = (np.array(p, float) for p in (a, b, c, d))
@@ -375,6 +390,13 @@ def build(kit):
             mine = [q for q in bays[floor][key[0]] if lo < q[0] < hi]
             split = WIN[2][0] if floor == 2 else WIN[3][1]
             tier(kit, panels, w, 0.0, w.L, z0, z1, mine, WIN[floor], trim, split, floor == 3)
+        # where a bay of one storey ends at a flush panel of the other: its sill or soffit, or one looks in over the panel
+        two, three = ([(s0 - 0.05, s1 + 0.05) for s0, s1 in w.spans(q for q in bays[f_][key[0]] if lo < q[0] < hi)] for f_ in (2, 3))
+        for z, part in ((BRICK, apart(two, [])), (SEAM, apart(three, two))):
+            for s0, s1 in part:
+                quad(panels, kit.mat("nelson_panel"), w.pt(s0, z), w.pt(s1, z), w.pt(s1, z, DEPTH), w.pt(s0, z, DEPTH))
+        for s0, s1 in apart(two, three):
+            quad(panels, kit.mat("nelson_panel"), w.pt(s0, SEAM, DEPTH), w.pt(s1, SEAM, DEPTH), w.pt(s1, SEAM), w.pt(s0, SEAM))
         kit.facade(hit, "steel_grey", *w.ends(), g + BRICK, g + TOP)
     for (xa, xb), sy in (((LX0, LX1), -1), ((LX1, LX0), 1)):          # the sides of the link's recess, upper floors
         for p0, p1 in (((xa, sy * Y1), (xa, sy * LY)), ((xb, sy * LY), (xb, sy * Y1))):

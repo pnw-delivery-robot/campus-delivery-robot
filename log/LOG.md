@@ -1,5 +1,38 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 (the halls' walls and windows, flicker and seams over the campus, last open pieces) · Claude, the campus session in the cloud · feat/campus-round-2
+Did, after Jih saw floors that flicker, walls and roofs that clip through, and buildings that look like shells, the dorms first:
+- `landmark_parts/_halls.py`, `griffin.py`, `peregrine.py`: all 1,150 m2 of window glass on both halls lay on opaque white
+  boards; the windows are openings with a sash now. The walls stood on the truth outline, which is the roofs' drip line;
+  the floor plan's outer wall (exterior only, D-026), laid at its own scale, stands 0.75 m inside it on average (overlap
+  0.94 on both halls, 0.86 before). Each wall stands there now (`eaves`, wall by wall), the roofs keep to the outline with
+  deep soffits, and stair bays, porches, doors and entrance blocks moved with the plan;
+- `landmarks.py`: the manifest says where such walls stand (`eaves`); `tests/unity_look_landmarks_check.py` holds the
+  collision walls to them instead of to the drip line;
+- `landmark_kit.py`, `ground.py`, `props.py` and eight parts: two faces on one plane, which Unity flickers between, taken
+  apart (signs, car wheels, paving on paving, the bell tower, Student Union's beam); roofs run up to the walls beside them
+  (Fitness, Lawshe), ridge caps, gable slits, the gap at Griffin's entrance roof. New check
+  `tests/unity_look_flicker.py`, run by the landmarks check: 543 pairs on the old build, none over 0.5 m2 now;
+- `garage.py`: the open stair from the roof deck to the raised middle; `sulb.py`: the glazed front 1.55 m further out
+  (plan, exterior only); `fitness.py`: the hall's west wall; `gyte.py`: no wall between its two outlines.
+- `landmark_kit.py` (`_open_joins`): over a low roof the taller wall behind it was cut away up to the low roof's collision
+  top, a slit 0.3 to 0.5 m high into Classroom Office Building; a parapet drawn on both its sides no longer counts as
+  closing the view there. Porter's step walls start at the lower roof, Gyte has the step between two of its roofs;
+- `calumet.py`: the room windows were a solid grey (blinds seen in the photos), so the hall read as an empty shell; they
+  are glass now;
+- `nelson.py`: where a window bay of one storey ends at a flush panel of the other it had no sill or soffit, and one
+  looked in over the panel; `sulb.py`: the roof edge's coping reaches 5 cm in past the parapet's inner face;
+- `landmark_kit.py` (`doubles`): takes a rank, a least shared area and an angle, for the private interiors' use.
+- `_halls.py`: Peregrine's collision wall behind an entrance block shut two doors upstairs, it is open there from the second
+  floor to the block's top now; a gable's foot reaches 0.12 m in, not 0.25 m, where it met the rooms' walls; `griffin.py`: the plant room's door is a
+  plain one; `fitness.py`: the wall's foot no longer crosses the rooms' walls.
+Results, SIMULATION ONLY, scratch build in the cloud (no Unity there): `build_all.py` every
+layer and layer check; the landmarks layer rebuilt after its last fix, 15 of 15 (14 before: flicker is new); looks, buildings,
+walk lines, ground look pass; `unity_bridge` 63 passed (Python 3.10.12). The private interiors have 33 checks now.
+Not run: anything in Unity, including the C# change of 23 Dec evening.
+Next, on Jih's Mac, in a separate copy: BuildAll, Report, EditMode, `CartCampusTests`, the timing tests, pictures of both
+halls from outside and through a window. Then push, if clean (Jih, 23 Dec: "test then push").
+
 ## 2026-12-23 evening (run in Unity: three faults seen and fixed; walls that faced the wrong way; low blocks) · Claude, the campus session in the cloud · feat/campus-round-2
 Did: 3697adc was run in Unity on Jih's Mac, in a separate copy (results below). Three faults showed that no check knew.
 Two were in the private interiors (fixed there, with two new checks that cast rays as Unity draws faces, from the front

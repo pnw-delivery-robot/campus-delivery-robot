@@ -31,7 +31,17 @@ PIERS_N = tuple(round(-49.05 + 10.0857 * i, 2) for i in range(8)) + (30.55, 39.5
 PIERS_S = (-49.05, -41.1, -33.1, -25.15, -17.2)      # south side, west part: free of the truth layer, so the real ones
 S_PANEL_END = -9.55                                   # east of here the south wall is plain brick
 PIER, SLIT, SET = 0.9, 0.6, 0.2          # pier width, slit width, panels set back behind the pier faces
-ROW_S = dict(y=-33.4, x0=-1.2, x1=40.2, n=7)          # truth layer: the pier row under the low south roof
+# truth layer: the piers under the low south roof
+ROW_S = dict(y=-32.95, x=(-1.65, 6.28, 14.21, 22.14, 28.16, 34.18, 40.2))
+# the one-storey glazed front between the first four of them (the truth layer's `low_parts`): the two south entrances'
+# lobbies
+# and the bay between. "Floor plan, exterior only": x0, x1, its glass line; over it the low roof (2018 lidar), whose
+# underside
+# is its ceiling
+FRONT = (-1.8, 22.3, -32.55)
+FRONT_DOORS = ((-0.12, 1.76), (2.92, 4.80), (15.72, 17.60), (18.77, 20.65))
+FRONT_GLASS = ((-1.1, -0.2, 1), (1.84, 2.84, 1), (4.88, 5.75, 1), (6.8, 13.7, 6), (14.75, 15.64, 1),
+               (17.68, 18.69, 1), (20.73, 21.6, 1))
 LOW_ROOF = (-2.0, 41.0, -41.0, -32.5, 3.0, 3.5)       # truth layer outline; underside (truth), top (lidar)
 ARC = dict(c=(51.9, -52.4), r0=11.9, r1=17.2, a0=5.0, a1=155.0, top=4.85, deep=0.9, pier_r=16.75,
            piers=(10.0, 27.5, 45.0, 62.5, 78.0, 91.0, 119.5, 135.0, 150.0))     # clear of the route graph's walks
@@ -77,7 +87,9 @@ def parapet(kit, m, ring, z0, z1, mat, skip=()):
         n = (-(b[1] - a[1]) / L * 0.3, (b[0] - a[0]) / L * 0.3)          # 0.3 m inside the outer face
         kit.facade(m, mat, (b[0] + n[0], b[1] + n[1]), (a[0] + n[0], a[1] + n[1]), z0, z1)
         yaw = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
-        kit.box(m, "aluminium", ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z1 + 0.02), (L + (0.4 if abs(n[1]) > 0.1 else -0.4), 0.4, 0.08), yaw)
+        # 0.2 m out over the wall and 0.05 m in past the inner face, or one looks down between the two
+        mid = ((a[0] + b[0]) / 2 + n[0] / 4, (a[1] + b[1]) / 2 + n[1] / 4, z1 + 0.02)
+        kit.box(m, "aluminium", mid, (L + (0.4 if abs(n[1]) > 0.1 else -0.7), 0.55, 0.08), yaw)
 
 
 def arc_slab(kit, m, c, r0, r1, a0, a1, z0, z1, side, top, under, n=30):
@@ -194,15 +206,24 @@ def build(kit):
         kit.box(walls, PIER_BRICK, (x, Y0 + PIER / 2, Z(BAND / 2)), (PIER, PIER, BAND))
     facade(kit, walls, BRICK, (S_PANEL_END, ys), (S_PANEL_END, Y0), g, Z(BAND))
     p0, p1 = (S_PANEL_END, Y0), (X1, Y0)
-    k0, k1, hd = Z(0.35), Z(2.9), Z(2.2)
-    south = [op(p0, p1, a, c, k0, k1, cols=n, **glass) for a, c, n in
-             ((-0.8, 0.4, 1), (2.2, 3.4, 1), (5.2, 6.4, 1), (7.2, 14.4, 6), (15.2, 16.3, 1), (18.1, 19.4, 1), (21.2, 22.3, 1))]
-    for a, c in ((0.4, 2.2), (3.4, 5.2), (16.3, 18.1), (19.4, 21.2)):          # two entrances of two double doors
-        south.append(op(p0, p1, a, c, Z(0.01), hd, cols=2, recess=0.14, frame="frame_dark", fw=0.09, leaf=True))
-        south.append(op(p0, p1, a, c, hd + 0.06, k1, **glass))
+    fx0, fx1, fy = FRONT
+    south = [op(p0, p1, fx0, fx1, g, Z(LOW_ROOF[4]), fill="hole", frame=None, recess=0.0)]    # open into the glazed front
     south += [op(p0, p1, a, c, Z(1.0), Z(2.25), **glass) for a, c in
               ((23.7, 24.9), (26.1, 27.4), (28.6, 29.8), (32.2, 33.5), (34.5, 35.8))]
     facade(kit, walls, BRICK, p0, p1, g, Z(BAND), south, zones=[(Z(2.9), Z(LOW_ROOF[4]), CONC)])
+    k0, k1, hd = Z(0.35), Z(2.75), Z(2.2)                   # the front: glass on a low brick kerb under a pale fascia
+    lr = [(Z(0.35), Z(2.75), "frame_dark"), (Z(2.75), Z(LOW_ROOF[4]), PANEL)]
+    p0, p1 = (fx0, fy), (fx1, fy)
+    front = [op(p0, p1, a, c, k0, k1, cols=n, **glass) for a, c, n in FRONT_GLASS]
+    for a, c in FRONT_DOORS:                               # two entrances of two double doors
+        front.append(op(p0, p1, a, c, Z(0.02), hd, cols=2, recess=0.14, frame="frame_dark", fw=0.09, leaf=True))
+        front.append(op(p0, p1, a, c, hd + 0.06, k1, **glass))
+    facade(kit, walls, BRICK, p0, p1, g, Z(LOW_ROOF[4]), front, zones=lr)
+    for p0, p1 in (((fx0, Y0), (fx0, fy)), ((fx1, fy), (fx1, Y0))):            # its two ends
+        facade(kit, walls, BRICK, p0, p1, g, Z(LOW_ROOF[4]), [op(p0, p1, fy + 0.5, Y0 - 0.12, k0, k1, **glass)], zones=lr)
+    bump = [(fx0, fy), (fx1, fy), (fx1, Y0), (fx0, Y0)]
+    kit.prism(walls, PANEL, bump, Z(LOW_ROOF[4]), Z(LOW_ROOF[5]), top="roof_membrane", bottom=white)
+    kit.cap(walls, "paving", bump, Z(-0.06), True)          # a floor to see through the glass, just under an interior's own
     facade(kit, walls, RIB, (X0, Y0), (X1, Y0), Z(BAND), Z(TOP))
     kit.cap(walls, RIB, [(X0, Y0), (S_PANEL_END, Y0), (S_PANEL_END, ys), (X0, ys)], Z(BAND), False)
     # -- the band on the north, the notch, the east block -----------------------------------------------------
@@ -248,8 +269,9 @@ def build(kit):
     facade(kit, low, PANEL, p0, p1, g, Z(CEIL), [op(p0, p1, de - 0.5, de + 0.5, Z(0.01), Z(2.15), fill="door", recess=0.1,
                                                    frame="frame_dark")], zones=kerb)
     kit.cap(low, white, [(X0, YB), (XEND, YB), (XEND, YN), (X0, YN)], Z(CEIL), False)
-    kit.cap(low, "paving", [(X0, YB), (XEND, YB), (XEND, YN), (X0, YN)], b["floor_u"], True)
-    beam = [(X0, YB), (X0 + 0.6, YB), (X0 + 0.6, yp - 0.6), (XEND, yp - 0.6), (XEND, yp + 0.1), (X0, yp + 0.1)]
+    kit.cap(low, "paving", [(X0, YB), (XEND, YB), (XEND, YN), (X0, YN)], b["floor_u"] + kit.PAVE_UP, True)
+    xb = X0 + 0.02                                          # behind the corner pier's face, which runs on over it
+    beam = [(xb, YB), (X0 + 0.6, YB), (X0 + 0.6, yp - 0.6), (XEND, yp - 0.6), (XEND, yp + 0.1), (xb, yp + 0.1)]
     kit.prism(low, CONC, beam, Z(CLEAR), Z(DECK))
     kit.sign(low, "STUDENT UNION & LIBRARY", (XEND - 0.8, yp + 0.1), (XEND - 9.8, yp + 0.1), Z(3.45), Z(3.9), rgb=(0.05, 0.04, 0.03))
 
@@ -270,7 +292,11 @@ def build(kit):
     kit.prism(roof, BRICK, [(X1, -7.0), (X1 + 2.0, -7.0), (X1 + 2.0, 1.0), (X1, 1.0)], Z(E_ROOF), Z(12.7), top="roof_membrane")
 
     # -- collision: the truth layer's walls, open floor, piers, roof, floor -------------------------------------
-    for a, c, lo, hi in (((X0, YB), (X0, Y0), 0, TOP), ((X0, Y0), (X1, Y0), 0, TOP), ((X1, Y0), (XE, Y0), 0, E_TOP),
+    for a, c, lo, hi in (((X0, YB), (X0, Y0), 0, TOP), ((X0, Y0), (fx0, Y0), 0, TOP),
+                         ((fx0, Y0), (fx1, Y0), LOW_ROOF[4], TOP), ((fx1, Y0), (X1, Y0), 0, TOP),
+                         ((fx0, Y0), (fx0, fy), 0, LOW_ROOF[4]),
+                         ((fx0, fy), (fx1, fy), 0, LOW_ROOF[4]), ((fx1, fy), (fx1, Y0), 0, LOW_ROOF[4]),
+                         ((X1, Y0), (XE, Y0), 0, E_TOP),
                          ((XE, Y0), (XE, YE), 0, E_TOP), ((XE, YE), (X1, YE), 0, E_TOP), ((X1, YE), (X1, YN), 0, TOP),
                          ((X1, YN), (XEND, YN), 0, TOP), ((XEND, YN), (X0, YN), CLEAR, TOP), ((X0, YN), (X0, YB), CLEAR, TOP),
                          ((XEND, YB), (X0, YB), 0, CLEAR), ((XEND, YN), (XEND, YB), 0, CLEAR), ((X1, Y0), (X1, YE), E_ROOF, TOP)):
@@ -279,6 +305,8 @@ def build(kit):
     kit.cap(hit, "steel_grey", main, Z(ROOF), True)
     kit.cap(hit, "steel_grey", [(X1, Y0), (XE, Y0), (XE, YE), (X1, YE)], Z(E_ROOF), True)
     kit.cap(hit, "steel_grey", fp, b["floor_u"], True)
+    kit.cap(hit, "steel_grey", bump, b["floor_u"], False)
+    kit.cap(hit, "steel_grey", bump, Z(LOW_ROOF[4]), True)
     for x in PIERS_N[:8]:
         kit.box(hit, "steel_grey", (x, YN - PIER / 2, Z(CLEAR / 2)), (PIER, PIER, CLEAR))
     kit.node("lmk_sulb_walls", walls, "building_wall", building_id=bid)
@@ -290,10 +318,10 @@ def build(kit):
     out, ohit = kit.mesh(), kit.mesh()
     lx0, lx1, ly0, ly1, lz0, lz1 = LOW_ROOF
     ring = [(lx0, ly0), (lx1, ly0), (lx1, ly1), (22.8, ly1), (22.8, Y0), (lx0, Y0)]
-    kit.prism(out, PANEL, ring, Z(lz0), Z(lz1), top="roof_membrane", bottom=white)
+    seen_ = ring[:5] + [(fx1, Y0), (fx1, fy), (fx0, fy), (fx0, Y0), (lx0, Y0)]           # the front has its own roof
+    kit.prism(out, PANEL, seen_, Z(lz0), Z(lz1), top="roof_membrane", bottom=white)
     kit.prism(ohit, "steel_grey", ring, Z(lz0), Z(lz1))
-    for i in range(ROW_S["n"]):
-        x = ROW_S["x0"] + (ROW_S["x1"] - ROW_S["x0"]) * i / (ROW_S["n"] - 1)
+    for x in ROW_S["x"]:
         for m in (out, ohit):
             kit.box(m, PIER_BRICK if m is out else "steel_grey", (x, ROW_S["y"], Z(lz0 / 2)), (PIER, PIER, lz0))
     a = ARC
@@ -338,6 +366,14 @@ def build(kit):
     kit.note("outline, open walkway (back wall, end wall, 3.0 m clear), its eight piers, the south pier row and the low roof's "
              "outline: kept from the truth layer; the real building has 12 walkway piers at 7.95 m, its back wall is "
              "about 2 m deeper and its end wall about 6.5 m further west", "campus_manifest.json; " + plan + "; " + aerial, "stated")
+    kit.note("the glazed one-storey front, x -1.8 to 22.3, 1.55 m out from the south wall, with the two entrances' "
+             "four double "
+             "doors in it and square piers at -1.65, 6.28, 14.21 and 22.14 (7.93 m apart)", plan + "; the roof over "
+             "it 3.4 m up as "
+             "far as y -33.8 in the 2018 lidar; seen on the 2023 aerial and in Street View Jul 2011 (a one-storey glazed "
+             "bump, x 0 to 21, its glass on a low brick kerb)", "measured")
+    kit.note("the front's kerb (0.35 m) and glass head (2.75 m); the three free piers east of it, evenly spaced to 40.2",
+             "chosen", "guess")
     kit.note("slits 0.6 m wide beside every pier, panels 0.2 m behind the pier faces; south side west part: piers at 7.95 m; "
              "glazing and doors of the south entrances, the five small south windows, the north-east ground bays, the "
              "panel bays on the west and notch walls, three openings 3.0 m wide high on the east wall", plan, "measured")

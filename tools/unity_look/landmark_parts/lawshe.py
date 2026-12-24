@@ -60,20 +60,23 @@ def wall(kit, m, p0, p1, z0, z1, mat, openings=()):
         kit.facade(m, mat, p0, p1, z0, z1, openings)
 
 
-def inset(ring, t):
-    """A counter-clockwise ring moved inward by t."""
+def inset(ring, t, keep=()):
+    """A counter-clockwise ring moved inward by t, but for the edges `keep`, which stay."""
     out, n = [], len(ring)
     for i in range(n):
         p, a, b = np.array(ring[i]), np.array(ring[i - 1]), np.array(ring[(i + 1) % n])
         d1, d2 = (p - a) / np.linalg.norm(p - a), (b - p) / np.linalg.norm(b - p)
         n1, n2 = np.array((-d1[1], d1[0])), np.array((-d2[1], d2[0]))
-        out.append(tuple(p + t * (n1 + n2) / (1 + float(n1 @ n2))))
+        t1, t2, c = (0.0 if (i - 1) % n in keep else t), (0.0 if i in keep else t), float(n1 @ n2)
+        k = 1 - c * c                                    # the point t1 in from one edge and t2 in from the other
+        out.append(tuple(p + (((t1 - c * t2) * n1 + (t2 - c * t1) * n2) / k if k > 1e-6 else min(t1, t2, key=abs) * n1)))
     return out
 
 
 def roof_top(kit, m, ring, z_top, z_roof, wall_mat, roof_mat, open_edges=(), t=0.3, cap="concrete_pale"):
-    """Coping over the walls of a ring, the parapet's inner face down to the roof, the roof itself."""
-    inner = inset(ring, t)
+    """Coping over the walls of a ring, the parapet's inner face down to the roof, the roof itself. At the edges
+    open_edges a higher block stands on the line: no parapet there, and the roof runs up to its wall."""
+    inner = inset(ring, t, open_edges)
     n = len(ring)
     for i in range(n):
         j = (i + 1) % n
@@ -116,7 +119,7 @@ def build(kit):
     # -- the upper floors: cream walls with two window ribbons ----------------------------------------------------
     for key, (p0, p1, floors) in FACES.items():
         z_top = WING_TOP if key.startswith("wing") else TOP
-        z_bot = WING_TOP if key == "Wmid" else SOFFIT
+        z_bot = WING_TOP - PARAPET - 0.1 if key == "Wmid" else SOFFIT     # from just under the wing's roof
         ops = []
         for fl, (first, count, pitch) in floors.items():
             ops += ribbon(kit, upper, p0, p1, first, count, pitch, g + ROWS[fl][0], g + ROWS[fl][1])
@@ -132,6 +135,10 @@ def build(kit):
     wall(kit, upper, MAIN[5], MAIN[6], g + SOFFIT, g + TOP, cream(kit))
     for ring in (MAIN, WING):                                            # the overhang's underside
         kit.cap(upper, "concrete_light@0.95,0.93,0.88", ring, g + SOFFIT, False)
+    # where the ground floor stands 1 m out of the upper floors (beside the wing, in the south notch): its own flat roof
+    for (xa, ya), (xb, yb) in ((GROUND[4], (MAIN[4][0], WING[0][1])), (GROUND[9], (MAIN[4][0], WING[7][1])),
+                               (GROUND[11], MAIN[6])):
+        kit.cap(top, roof, [(xa, ya), (xb, ya), (xb, yb), (xa, yb)], g + SOFFIT, True)
     # the top band's drip: a shadow line 0.4 m under the coping all round
     for ring, z, open_i in ((MAIN, TOP, ()), (WING, WING_TOP, (7,))):
         for i in range(len(ring)):
@@ -201,6 +208,19 @@ def build(kit):
             continue
         wall(kit, ground, a, c, gz0, gz1, brick, ops)
 
+    # the ground under the overhang, between the set-back wall and the upper floors' line: a concrete strip (the ground
+    # layer's slab under a building goes when its rooms are drawn, which left holes here), 2 cm up
+    o = 0.3                                                              # past the upper floors' line: the slab's own edge
+    for xa, ya, xb, yb in ((GROUND[0][0], MAIN[0][1] - o, MAIN[0][0] + o, MAIN[1][1] + o),                   # east
+                           (STAIR_N[1][0], GROUND[1][1], GROUND[1][0], MAIN[1][1] + o),                      # north
+                           (STAIR_S[1][0], MAIN[0][1] - o, GROUND[0][0], GROUND[0][1]),                      # south
+                           (GROUND[11][0], MAIN[0][1] - o, STAIR_S[0][0], GROUND[11][1]),
+                           (GROUND[4][0], GROUND[3][1], GROUND[3][0], MAIN[3][1] + o),                       # the notches
+                           (GROUND[9][0], MAIN[5][1] - o, GROUND[10][0], GROUND[10][1]),
+                           (WING[1][0], OPEN_Y[1], GROUND[5][0], WING[0][1] + o),      # beside the wing
+                           (WING[6][0], WING[6][1] - o, GROUND[8][0], OPEN_Y[0])):
+        kit.cap(ground, pale, [(xa, ya), (xb, ya), (xb, yb), (xa, yb)], g + 0.02, True)
+
     # -- the low canopy in front of the wing, on brick piers -------------------------------------------------------
     x0, x1, y0, y1 = CANOPY
     cring = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
@@ -255,6 +275,8 @@ def build(kit):
              "2023 aerial at 15 cm; " + plan, "seen")
     kit.note("west front behind the open floor: brick ends, a pale block with two glass door pairs, five dark openings "
              "between brick piers; canopy on five brick piers (their places are a guess)", photos + "; " + lidar, "guess")
+    kit.note("a concrete strip under the overhang, 2 cm over the walk; the flat roofs where the ground floor stands 1 m "
+             "out of the upper floors, beside the wing and in the south notch", "chosen; no photo of either seen", "guess")
     kit.note("collision: the truth outline shut one storey high where the ground floor is set back; the open ground "
              "floor left open", "choice, as _halls.py", "guess")
     kit.note("cream concrete, dark red-brown brick, bronze frames; rooftop units from the aerial", photos, "seen")
