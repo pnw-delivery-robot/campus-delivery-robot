@@ -90,7 +90,7 @@ IndustryNav installs `mlagents-envs` from a source checkout instead; either work
    `RpcCommunicator.Exchange`). It hands the side-channel bytes to their channels first, then any RESET command,
    then stores the action for the cart (`RpcCommunicator.cs`, `UpdateEnvironmentWithInput`).
 3. Still in that physics step, `CartAgent.OnActionReceived` turns move and look into two wheel speeds limited by
-   cart.json (`max_speed` 0.85 m/s a wheel, `max_accel` 1.0, `max_decel` 2.5 m/s²: `DiffDrive.cs`, as Gazebo's
+   cart.json (`max_speed` 0.82 m/s a wheel, `max_accel` 1.0, `max_decel` 2.5 m/s²: `DiffDrive.cs`, as Gazebo's
    diff-drive plugin did) and hands them to the running gear (`CartRunningGear.cs`, since 18 Dec): each driven
    wheel's hinge motor aims at its speed with at most the torque the motor has at that speed (`WheelMotor.cs`,
    below), and Unity's physics moves the cart on its tyres. Without every number the running gear needs in
@@ -165,7 +165,7 @@ Both ride along with every exchange, outside the observations and actions.
    `docs/unity/campus-import.md`), then **PNW > Add Cart To Scene**, then save the scene. Without a CartSpawn the
    cart is put at the world origin.
 4. What the menu builds, in case you check or rebuild by hand (object `CampusCart`):
-   - Rigidbody: mass 18.79 kg, Automatic Center Of Mass off, centre of mass (x −0.150, y 0, z 0.260) m in the cart
+   - Rigidbody: mass 18.45 kg, Automatic Center Of Mass off, centre of mass (x −0.152, y 0, z 0.263) m in the cart
      frame, Interpolate **None** (interpolation would make the camera lag the physics), not kinematic.
    - Behavior Parameters: Behavior Name `CampusCart`, Team Id 0, Behavior Type **Default** (Python when one is
      listening, else the keyboard), Space Size 4, Stacked Vectors 1, Continuous Actions 3, Discrete Branches 0.

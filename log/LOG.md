@@ -1,5 +1,17 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 (third CAD round: a real drive wheel, easy to change, easy to build) · Claude, for Jih · cad/sensor-mounts
+Goal: Jih asks to keep building on it, so that it is easy to edit and easy to make for real.
+Did: goBILDA's 192 mm Wasteland wheel and 1313-1632-4008 hub drawn from their drawings, with the outer bearing block inside the hollow wheel; the motor's four holes read
+from goBILDA's drawing. New: `cad/CHANGE-IT.md` (what to change where), `cad/src/make_files.py` (STEP, DXF, STL and a counted parts list in one command),
+`cad/src/build_steps.py` and `build.md` (nine steps with pictures); the STEP's parts are in five folders; `checks.py` names the parts that touch.
+Params, all provisional (D-031): wheel 192 x 72 mm, 0.83 kg; track 0.482; max 0.82, service 0.77 m/s (gamepad too); half width 0.277. Cart 18.45 kg, 554 mm wide.
+Evidence, on the computer only: `checks.py` ok, 275 parts, none inside another; `gen_model.py`, `placement_eval.py`, `power_budget.py` ok; seven trial changes: five fitted, one
+was refused rightly, one (a longer nose) showed that the front mounts did not follow the frame, now fixed. Shaft in a bump about 87 MPa by hand (was 376); plates 3.2 or more.
+Problem found: a wheel skidding sideways with 100 N still bends the shaft to about 285 MPa; its steel is unpublished; the bearing's place does not change that.
+Didn't finish: E-stop and headlight brackets, bucket straps, lid; the mast's brackets not proven; RoboClaw and Jetson holes. The Unity cart was not driven with the new wheel.
+No part made or bought. Next: tests 1, 2 and 9 of `tests.md`; then those brackets.
+
 ## 2026-12-24 (second CAD round: the real cart gets the mounts) · Claude, for Jih · cad/sensor-mounts
 Goal: Jih likes the first cart design and wants it reviewed and built on, with the motors and the Jetson in it.
 Did: the sensor mounts and the frame of the entry below are now in `cart.py`; new `cad/src/drive_mount.py` (a cut plate per side, two goBILDA blocks, tie rails,

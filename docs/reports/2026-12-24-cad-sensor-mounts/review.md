@@ -3,13 +3,15 @@
 The cart we already had in the repo, reviewed and built on. Same layout, but its placeholder boxes are now mounts that can be made or bought.
 Checked on the computer only: nothing has been cut, printed, bought or loaded.
 
+**Want to change something?** [`cad/CHANGE-IT.md`](../../../cad/CHANGE-IT.md), one page. **Want to build it?** [`build.md`](build.md), nine steps with pictures.
+
 ![The whole cart](../../../cad/renders/cart_iso.png)
 
 **Where the electronics are** (bucket, upper frame and lid hidden):
 
 ![Electronics](inside.png)
 
-**Where the motors are:**
+**Where the motors are** (cart upside down):
 
 ![From below](underneath.png)
 
@@ -50,16 +52,16 @@ Anyone can change these in the CAD file (D-031). Biggest consequence first.
 4. **6061-T6 aluminium.** The team chat says "6160"; we read it as 6061. Thomas to confirm.
 5. **Bearing block, caster:** goBILDA 1603-0032-4008 and Zoro 406P71, picks so that the holes are real. Ian and Hunter can change them.
 6. **A sensor's position in the params means the point it sees from** (laser, lens), not the middle of its body.
-7. Ready parts and their makers: [`make/README.md`](make/README.md).
+7. **Drive wheel and hub:** goBILDA's 192 mm Wasteland wheel and 1313-1632-4008 hub, from their drawings. The wheel is hollow, so the outer bearing sits inside it. It is
+   72 mm wide, so the wheels moved in; the cart is 554 mm wide, limit 560. Top speed falls to 0.82 m/s.
+8. Ready parts and their makers: [`make/README.md`](make/README.md).
 
 ## What is not good enough yet
 
-- **The drive wheel is not chosen**, so how it sits on the shaft is not drawn. goBILDA's 192 mm Wasteland wheel ($39.99) bolts to goBILDA hubs, but it is 72 mm wide
-  and would make the cart 564 mm wide unless the wheels move in 2 mm a side; the limit is 560. This is the next thing to pick.
-- **The motor shaft in a hard bump is not proven.** goBILDA does not publish its steel. The plates hold a bump of three times the load; the shaft may not
-  ([sums](../2026-12-24-motor-5204/README.md)).
-- **Some holes are unconfirmed.** The motor plate has both hole patterns the maker's drawing can mean. The RoboClaw holes are read off an unlabelled drawing, and
-  the Jetson is held by straps, not screws. Try each against the real part first (test 9).
+- **The motor shaft in a hard sideways skid is not proven.** In a straight bump it now carries about a quarter of the stress it did (87 MPa by hand, was 376). A
+  wheel sliding sideways still bends it hard (about 285), and goBILDA does not publish the steel ([numbers](proof.md)). Test 11.
+- **Some holes are unconfirmed.** The motor's are now read from goBILDA's drawing. The RoboClaw's are read off an unlabelled drawing, and the Jetson is held by straps,
+  not screws (test 9).
 - **Not designed:** E-stop and headlight brackets, straps for the bucket, air holes and cable holes in the lid.
 - **The post only just makes its stiffness goal.** Pushed with 11 lb at the 3D LiDAR it leans about 2 mm on the computer, a natural shake of about 32 a
   second; the goal is 30 (R6). Real bolted joints give more, so it may miss. Tests 4 and 5 in [`tests.md`](tests.md) say. Most of the lean was the thin post itself
@@ -71,7 +73,7 @@ Anyone can change these in the CAD file (D-031). Biggest consequence first.
 
 ## Is it lighter?
 
-**No. The whole empty cart is now about 18.8 kg (41 lb); the files said 17.0 kg (37 lb).** Most of that was always missing: the old list had no motor plates,
+**No. The whole empty cart is now about 18.5 kg (41 lb); the files said 17.0 kg (37 lb).** Most of that was always missing: the old list had no motor plates,
 no rails between them, no real post. The limit is 22 kg. All estimates; nothing has been weighed.
 
 | | First design, kg | Now, kg |
@@ -83,7 +85,7 @@ no rails between them, no real post. The limit is 22 kg. All estimates; nothing 
 | 3D LiDAR, its post, plates and tube | 0.5 | 1.3 |
 | Printed mounts | not counted | 0.2 |
 
-Where weight really is: battery 2.4, rails 3.1, wheels 2.0, casters 1.4, floor 1.3, motors 1.0 (goBILDA lists 501 g each), bucket 1.0.
+Where weight really is: battery 2.4, rails 3.1, wheels 1.7, casters 1.4, floor 1.3, motors 1.0 (goBILDA lists 501 g each), bucket 1.0.
 So plates and plastic do not make it much lighter. What would:
 
 - **Lower the bucket onto the main frame** and lose the upper frame: roughly 1.5 kg (3 lb). It needs a new place for the electronics. This is the big one.
@@ -92,4 +94,5 @@ So plates and plastic do not make it much lighter. What would:
 
 ## Next
 
-Tests 1, 2 and 9 need only scrap, one piece of rail and the motor. Then: pick the drive wheel.
+Tests 1, 2 and 9 need only scrap, one piece of rail and the motor. Next in the drawing: brackets for the E-stop button and
+headlights, straps for the bucket.

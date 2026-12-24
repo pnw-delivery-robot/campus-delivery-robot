@@ -25,10 +25,10 @@ mass_budget:
   all_up_max: 22.0   # cart without payload
   payload_max: 5.0
 
-wheel:               # the two driven wheels: 200 mm (8 in) pneumatic, part not chosen (RG-D1)
-  radius: 0.100
-  width: 0.060
-  mass: 1.00         # wheel + hub, per wheel; typical, not weighed
+wheel:               # the two driven wheels: goBILDA Wasteland 3616-0014-0192, rubber on a plastic core, no air. PROVISIONAL pick (RG-D1)
+  radius: 0.096      # goBILDA: 192 mm across, 72 mm wide. Was a 200 x 60 mm wheel with no product
+  width: 0.072
+  mass: 0.83         # goBILDA: wheel 788 g, hub 31 g, and four screws; ours not weighed
   friction: 0.9      # rubber on dry concrete, estimate
 
 caster:              # two swivel casters, 150 mm (6 in), part not chosen. 125 mm ones fail the 30 mm lip test
@@ -43,7 +43,7 @@ caster:              # two swivel casters, 150 mm (6 in), part not chosen. 125 m
 
 drivetrain:
   layout: diff_caster          # two driven wheels on one axle at x = 0, casters behind
-  track_width: 0.480           # left wheel centre to right wheel centre
+  track_width: 0.482           # left wheel centre to right wheel centre: 5 mm of air between the tyre and the frame rail
   # goBILDA 5204 Yellow Jacket 71.2:1, 5204-8002-0071, 12 V (D-030; the 5203 of D-013 had a 24 mm shaft). Figures from
   # goBILDA's product page, read 2026-12-24 (docs/reports/2026-12-24-motor-5204/); size and shaft: components.yaml.
   motor:
@@ -52,8 +52,8 @@ drivetrain:
     continuous_torque: 2.29    # 25 % of stall: Pololu's rule of thumb, goBILDA publishes none
     no_load_rpm: 84            # goBILDA's page, at 12 V
     sim_torque_limit: 4.59     # default cap in sim: half of stall (the peak-power point)
-  max_speed: 0.85              # 84 rpm on a 200 mm wheel is 0.88 m/s with no load
-  service_speed: 0.80
+  max_speed: 0.82              # 84 rpm on a 192 mm wheel is 0.84 m/s with no load
+  service_speed: 0.77
   max_accel: 1.0
   # Braking limit for a safety stop. With the driven wheels in front and nothing ahead of them the cart can
   # tip forward: tools/gen_model.py refuses the params if the static tip limit is under 1.5 x this number,
@@ -73,7 +73,7 @@ body:                          # frame + deck + battery + electronics + bucket +
 footprint:                     # the rectangle the safety monitor and the scoring treat as "the cart"
   x_min: -0.505                # rear edge of a trailing caster wheel
   x_max: 0.130                 # frame front
-  half_width: 0.270            # outside of the tyres
+  half_width: 0.277            # outside of the tyres
 
 cargo:
   size: {x: 0.400, y: 0.300, z: 0.250}      # the bucket: about 30 L

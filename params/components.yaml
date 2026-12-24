@@ -253,23 +253,27 @@ power:
 frame:
   extrusion: {part: "2020 aluminium extrusion, 1000 mm x 20", team: Mechanical, status: verified, section_mm: 20}
   base_plate: {part: "aluminium base plate", team: Mechanical, status: estimate}
-  wheels: {part: "200 mm (8 in) pneumatic wheels x3 (2 driven + 1 spare)", team: Mechatronics, status: estimate,
-           note: "on the gearmotor's 80 mm shaft, held by two pillow blocks on the frame (D-030, drive_axle below); RG-D1 names the wheel, hub and bearing"}
+  wheels: {part: "goBILDA Wasteland wheel 192 x 72 mm, 3616-0014-0192, x3 (2 driven + 1 spare)", team: Mechatronics, status: estimate,
+           note: "PROVISIONAL pick, $39.99 on gobilda.com 2026-12-24, with hub 1313-1632-4008 ($12.99) on the gearmotor's 80 mm shaft; RG-D1 confirms"}
   casters: {part: "150 mm (6 in) swivel casters x2", team: Mechatronics, status: estimate,
             note: "125 mm casters fail the 30 mm lip test in simulation"}
   bucket: {part: "bucket or tote, about 400 x 300 x 250 mm", team: Mechanical, status: estimate}
   electronics_box: {part: "lidded plastic box for the Jetson, RoboClaw and converters", team: Mechanical, status: estimate}
 
-# How a drive wheel's shaft is held: one flat plate per side, screwed to the inside of the lower rail and joined to the
-# other side's by two tie rails. Along the axle, from the tyre inward: outer block, spacers, the plate, inner block, spacers,
-# the motor's thin plate, the motor. Four long M4 screws go through all of it. Millimetres; the right side is mirrored.
+# How a drive wheel is held. The wheel is hollow on its inner side, so the outer bearing block sits inside it, almost under
+# the load. Along the axle, from the middle of the cart outward: the motor (its front end passes through the drive plate), the
+# drive plate, the motor's thin plate, spacers, inner block, spacers, outer block, hub, wheel. Four long M4 screws go from the
+# outer block to the drive plate. Millimetres; the right side is mirrored.
 # PROVISIONAL (24 Dec 2026, docs/reports/2026-12-24-cad-sensor-mounts/): the team changes it in the CAD. Everything follows
-# from these numbers, the block's size and the motor's; `cad run src/checks.py` (drive_axle) says whether it still fits.
+# from these numbers, the wheel, the block and the motor; `cad run src/checks.py` (drive_axle) says whether it still fits.
 drive_axle:
-  block_to_tyre: 5.0                    # air between the outer block and the tyre: chosen
   plate: 6.35                           # 1/4 in 6061; its outside lies on the inside of the lower rail
-  motor_plate: 3.175                    # 1/8 in 6061
-  motor_spacer: 4.0                     # between the inner block and the motor's plate: room for the motor's screw heads
+  motor_plate: 3.175                    # 1/8 in 6061, on the outside of the drive plate
+  motor_spacer: 4.0                     # between the motor's plate and the inner block: room for the motor's screw heads
+  block_spacer: 36.0                    # between the two blocks: a length goBILDA sells (1502 series)
+  screw: 70.0                           # the four long M4 screws
+  wheel_web: {from_outside: 8.0, thickness: 8.0, bore: 14.0, hole_pattern: 32.0, cavity: 138.0}   # goBILDA 3616-0014-0192, their CAD file
+  hub: {length: 20.0, flange: 6.0, boss: 2.0, body: 22.0}      # goBILDA 1313-1632-4008, their CAD file
 
 # Where the parts on the deck go (centre of each part, mm, base_link: x forward from the drive axle, y left, z up
 # from the ground). The deck top is at z = 208. First layout that passes tools/placement_eval.py; Adrian owns

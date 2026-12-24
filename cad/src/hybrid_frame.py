@@ -15,6 +15,7 @@ from lib import params, style
 RAIL = 20.0
 SLOT = 6.0             # MISUMI HFS5-2020, the 5 series; only the slot nut depends on it
 RAIL_KG_M = 0.50       # MISUMI catalogue
+MID_RAIL_X = -150.0    # the cross rail under the battery
 FLOOR_T = 6.35         # 1/4 in HDPE
 TRAY_T = 3.175         # 1/8 in HDPE, on the floor: carries the electronics, comes out in one piece
 CASTER_BOLTS = (44.45, 71.4)      # Zoro 406P71: 1-3/4 along the cart, 2-13/16 to 3-1/16 in (slots) across it
@@ -66,14 +67,14 @@ def rails():
         for i, x in enumerate(n["ux"]):
             add(f"upright_{i}_{side}", x - 10, x + 10, a, b, z0 + RAIL, z1 - RAIL)
     inner = h - RAIL
-    for i, x in enumerate((x0 + 10, n["ux"][1], x1 - 10, -150.0)):         # the last one is new: under the battery
+    for i, x in enumerate((x0 + 10, n["ux"][1], x1 - 10, MID_RAIL_X)):         # the last one is new: under the battery
         add(f"lower_cross_{i}", x - 10, x + 10, -inner, inner, z0, z0 + RAIL)
     for i, x in enumerate(n["ux"]):
         add(f"top_cross_{i}", x - 10, x + 10, -inner, inner, z1 - RAIL, z1)
     add("lidar_rail", n["ux"][1] + 10, x1 - RAIL, -10, 10, z0, z0 + RAIL)  # new: under the 2D LiDAR
     y = caster_rail_y()
     for sy, side in ((1, "left"), (-1, "right")):                          # new: the inner two bolts of each caster
-        add(f"caster_rail_{side}", x0 + RAIL, -160.0, *sorted((sy * (y - 10), sy * (y + 10))), z0, z0 + RAIL)
+        add(f"caster_rail_{side}", x0 + RAIL, MID_RAIL_X - 10, *sorted((sy * (y - 10), sy * (y + 10))), z0, z0 + RAIL)
     add("mast", n["mast_x"] - 10, n["mast_x"] + 10, -10, 10, z0, n["mast_z"])     # behind both rear cross rails
     return out
 
@@ -93,7 +94,7 @@ def brackets():
     def add(name, *a):
         out[name] = named(wedge(*a), name, style.METAL)
     for sy, s in ((1, "l"), (-1, "r")):
-        for i, (x, d) in enumerate(((n["x0"] + 20, 1), (n["ux"][1] - 10, -1), (n["x1"] - 20, -1), (-160.0, -1), (-140.0, 1))):
+        for i, (x, d) in enumerate(((n["x0"] + 20, 1), (n["ux"][1] - 10, -1), (n["x1"] - 20, -1), (MID_RAIL_X - 10, -1), (MID_RAIL_X + 10, 1))):
             add(f"br_low_{i}_{s}", (x, sy * y, zc), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
         for i, (x, d) in enumerate(((n["ux"][0] + 10, 1), (n["ux"][1] - 10, -1))):
             add(f"br_top_{i}_{s}", (x, sy * y, zt), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
@@ -102,7 +103,7 @@ def brackets():
         add(f"br_foot_front_{s}", (n["ux"][1] + 10, sy * (y + 10), n["z0"] + RAIL), (1, 0, 0), (0, 0, 1), (0, 1, 0))
         for i, (x, d) in enumerate(((n["ux"][1] + 10, 1), (n["x1"] - 20, -1))):
             add(f"br_lidar_{i}_{s}", (x, sy * 10, zc), (d, 0, 0), (0, sy, 0), (0, 0, 1))
-        for i, (x, d) in enumerate(((n["x0"] + RAIL, 1), (-160.0, -1))):
+        for i, (x, d) in enumerate(((n["x0"] + RAIL, 1), (MID_RAIL_X - 10, -1))):
             add(f"br_caster_{i}_{s}", (x, sy * (caster_rail_y() - 10), zc), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
         for i, z in enumerate((zc, zt)):
             add(f"br_mast_{i}_{s}", (n["x0"], sy * 10, z), (-1, 0, 0), (0, sy, 0), (0, 0, 1))
@@ -120,11 +121,11 @@ def floor(z=None):
         for a, b in cuts:
             c = ext(a, b, *sorted((sy * (n["half"] - 22), sy * (n["half"] + 9))), z - 1, z + FLOOR_T + 1)
             s -= bd.fillet(c.edges().filter_by(bd.Axis.Z), 3)
-    s -= bd.fillet(ext(38, x1 + 16, -33, 33, z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 5)
+    s -= bd.fillet(ext(x1 - 64, x1 + 16, -33, 33, z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 5)
     # M5 screws into the rails: one round hole fixes the sheet, slots let it grow (HDPE: about 2.6 mm over 580 mm at 30 C)
     holes = [(n["ux"][1], 60, 0), (n["ux"][1], -60, 0)]
-    holes += [(x, sy * 80, 1) for x in (n["x0"] + 10, -150.0) for sy in (1, -1)]
-    holes += [(x, sy * (n["half"] - 10), 1) for x in (-300.0, 80.0) for sy in (1, -1)]
+    holes += [(x, sy * 80, 1) for x in (n["x0"] + 10, MID_RAIL_X) for sy in (1, -1)]
+    holes += [(x, sy * (n["half"] - 10), 1) for x in (-300.0, n["x1"] - 50) for sy in (1, -1)]
     holes += [(x, y, 1) for x, y in tray_screws()]
     for x, y, slot in holes:
         cut = rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.8)

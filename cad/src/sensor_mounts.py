@@ -19,6 +19,7 @@ import hybrid_frame as hf
 from lib import params, style
 
 T = 3.175              # 1/8 in 6061 sheet, every flat plate
+FRONT = params.mm(params.load()["body"]["frame"]["x_max"])      # the frame's front face: everything on the nose is placed from it
 RAIL_TOP = 205.0       # top of the front rail: C1 and curb feet stand on metal, not on the floor
 FOOT = 12.0            # thickness of the printed feet
 FOOT_SCREW = 20.0      # M5 x 20 through foot, sleeve and 2 mm of washers: 6 mm into the rail
@@ -94,21 +95,21 @@ def l2_point(p, deg, r, t):
 
 
 # ---- printed parts -----------------------------------------------------------------------------------
-C1_FEET = [(120.0, 38.0), (120.0, -38.0), (52.0, 0.0)]
+C1_FEET = [(FRONT - 10, 38.0), (FRONT - 10, -38.0), (FRONT - 78, 0.0)]
 
 
 def c1_stool():
     p = poses()
     x, z1, z0 = p["c1_x"], p["c1_base"], RAIL_TOP + SHIM
     s = rext(x - 28, x + 28, -28, 28, z0, z1) - ext(x - 25, x + 25, -25, 25, z0 - 1, z1 - 4)
-    s += rext(111, 129, -48, 48, z0, z0 + FOOT) + rext(42, x - 24, -12, 12, z0, z0 + FOOT) - ext(x - 25, x + 25, -25, 25, z0 - 1, z1 - 4)
+    s += rext(FRONT - 19, FRONT - 1, -48, 48, z0, z0 + FOOT) + rext(FRONT - 88, x - 24, -12, 12, z0, z0 + FOOT) - ext(x - 25, x + 25, -25, 25, z0 - 1, z1 - 4)
     for y in (-12, 9):                                       # ribs beside the rear foot
-        s += prism([(44, z0 + FOOT), (x - 26, z0 + FOOT), (x - 26, z0 + 30)], y, y + 3)
+        s += prism([(FRONT - 86, z0 + FOOT), (x - 26, z0 + FOOT), (x - 26, z0 + 30)], y, y + 3)
     for sy in (1, -1):                                       # ribs over the front feet
-        s += bd.extrude(bd.Plane(origin=(111, 0, 0), x_dir=Y, z_dir=X) *
+        s += bd.extrude(bd.Plane(origin=(FRONT - 19, 0, 0), x_dir=Y, z_dir=X) *
                         bd.Polygon((sy * 27, z0 + FOOT), (sy * 46, z0 + FOOT), (sy * 27, z0 + FOOT + 18), align=None), 3, dir=X)
     s -= rod((x, -40, 236), Y, 80, 28)                       # side windows: light, air, cable tie
-    s -= ext(111, x + 25, -25, 25, z0 - 1, z0 + 8)
+    s -= ext(FRONT - 19, x + 25, -25, 25, z0 - 1, z0 + 8)
     for fx, fy in C1_FEET:
         s -= rod((fx, fy, z0 - 1), Z, FOOT + 2, M5_HOLE)
     for sx in (1, -1):
@@ -218,10 +219,10 @@ def tof_block(i=0):
         q, _, _ = tof_face(p, i, s, t)
         return (q[0], q[2])
     y = p["tofs"][i][0][1]
-    s = rext(104, 129, y - 31, y + 31, RAIL_TOP, RAIL_TOP + FOOT)
-    s += prism([(104, 214), (104, 253), f(8, -13), f(8, -2.2), f(-9, -2.2), (122, 236), (129, 226), (129, 214)], y - 13, y + 13)
+    s = rext(FRONT - 26, FRONT - 1, y - 31, y + 31, RAIL_TOP, RAIL_TOP + FOOT)
+    s += prism([(FRONT - 26, 214), (FRONT - 26, 253), f(8, -13), f(8, -2.2), f(-9, -2.2), (FRONT - 8, 236), (FRONT - 1, 226), (FRONT - 1, 214)], y - 13, y + 13)
     for sy in (1, -1):                                       # gussets from the neck to the bolts
-        s += bd.extrude(bd.Plane(origin=(104, 0, 0), x_dir=Y, z_dir=X) * bd.Polygon(
+        s += bd.extrude(bd.Plane(origin=(FRONT - 26, 0, 0), x_dir=Y, z_dir=X) * bd.Polygon(
             (y + sy * 12, 216), (y + sy * 30, 216), (y + sy * 12, 242), align=None), 5, dir=X)
     q, n, u = tof_face(p, i, -5.7, -2.2)                     # groove for the solder tails, pins on the low edge
     s -= bd.Plane(origin=q, x_dir=Y, z_dir=n).location * bd.Box(30, 3.6, 5)
@@ -229,8 +230,8 @@ def tof_block(i=0):
         q, n, _ = tof_face(p, i, 3.3, -2.2)
         s -= rod((q[0], y + sy, q[2]), neg(n), 5.5, 3.2)     # M2 brass insert
     for sy in (TOF_BOLT, -TOF_BOLT):
-        s -= rod((120, y + sy, RAIL_TOP - 1), Z, FOOT + 2, M5_HOLE)
-    s -= rod((112, y - 14, 226), Y, 28, 4)                   # tie hole
+        s -= rod((FRONT - 10, y + sy, RAIL_TOP - 1), Z, FOOT + 2, M5_HOLE)
+    s -= rod((FRONT - 18, y - 14, 226), Y, 28, 4)                   # tie hole
     return s
 
 
@@ -351,9 +352,9 @@ def build():
         y = p["tofs"][i][0][1]
         for sy in (TOF_BOLT, -TOF_BOLT):
             t = f"{i}_{'a' if sy > 0 else 'b'}"
-            put(f"sleeve_tof_{t}", tube((120, y + sy, RAIL_TOP), Z, FOOT, M5_SLEEVE, 5.2), style.METAL)
-            put(f"washer_tof_{t}", tube((120, y + sy, RAIL_TOP + FOOT), Z, 2, 10, 5.3), style.METAL)
-            put(f"screw_tof_{t}", screw((120, y + sy, RAIL_TOP + FOOT + 2), neg(Z), 5, FOOT_SCREW, 8.5, 5), style.DARK, ["lower_cross_2"])
+            put(f"sleeve_tof_{t}", tube((FRONT - 10, y + sy, RAIL_TOP), Z, FOOT, M5_SLEEVE, 5.2), style.METAL)
+            put(f"washer_tof_{t}", tube((FRONT - 10, y + sy, RAIL_TOP + FOOT), Z, 2, 10, 5.3), style.METAL)
+            put(f"screw_tof_{t}", screw((FRONT - 10, y + sy, RAIL_TOP + FOOT + 2), neg(Z), 5, FOOT_SCREW, 8.5, 5), style.DARK, ["lower_cross_2"])
             q, nrm, _ = tof_face(p, i, 3.3, -2.2)
             q = (q[0], y + sy * 6.35 / TOF_BOLT, q[2])
             put(f"insert_tof_{t}", tube(add(q, nrm, -4), nrm, 4, 3.2, 2.0), "#B8963E")
@@ -390,7 +391,8 @@ def check(p, parts, allowed):
     grams = {n: s.volume / 1000 * ASA_G_CM3 for n, s in asa.items()}
     assert sum(grams.values()) <= 300, grams                                           # R17
     front = max(s.bounding_box().max.X for n, s in parts.items() if n in ours)
-    assert front <= 130.001, front                                                      # cart's front edge
+    f = {k: params.mm(v) for k, v in params.load()["body"]["frame"].items()}
+    assert front <= f["x_max"] + 0.001, front                                                      # cart's front edge
     top = max(s.bounding_box().max.Z for n, s in parts.items() if n in ours)
     assert top <= 875                                                                    # R18
     # views (R5): nothing of ours but the C1 itself in the C1's laser plane ahead of it
@@ -424,7 +426,7 @@ def check(p, parts, allowed):
                 worst = min(worst, ang)
                 k = (208 - p["l2_eye"][2]) / d[2]
                 gx, gy = p["l2_eye"][0] + k * d[0], k * d[1]
-                past = max(past, gx - 130, abs(gy) - 200, -470 - gx)
+                past = max(past, gx - f["x_max"], abs(gy) - f["y"] / 2, f["x_min"] - gx)
         inside[n] = (round(worst, 1), round(past, 1))
     gap = {"L2 plate to L2": parts["plate_l2"].distance_to(parts["sensor_l2"]),
            "camera to post": parts["sensor_oak"].distance_to(parts["post"]),

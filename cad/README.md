@@ -12,7 +12,7 @@ starting point he edits or replaces (D-001, RG-A1).
 > **Concept v2 (decision D-013, 2026-12-02): the bare-bones cart.** An open 2020-extrusion frame on two driven
 > wheels and two swivel casters, a bucket on top, a rear mast for the GPS antenna and the E-stop, and every
 > bought part as a box at its real outer size. The mounts for sensors, motors, casters and electronics are a first
-> version (24 Dec 2026, `docs/reports/2026-12-24-cad-sensor-mounts/`); the drive wheel is not chosen. Nothing here has been built or load-tested. The shelled six-wheel cart (v0) is in git history.
+> version (24 Dec 2026, `docs/reports/2026-12-24-cad-sensor-mounts/`). Nothing here has been built or load-tested. The shelled six-wheel cart (v0) is in git history.
 
 ## Files
 
@@ -26,13 +26,15 @@ starting point he edits or replaces (D-001, RG-A1).
 | `src/drive_mount.py` | the plates, bearing blocks and screws that hold motors, drive wheels and casters |
 | `src/cut_files.py` | one flat outline per water-jet plate, for DXF |
 | `src/components.py` | the bought parts as real-size boxes from `params/components.yaml`: `internals` |
-| `src/wheel.py` | 200 mm driven wheel |
+| `src/wheel.py` | the drive wheel, its hub and four screws |
 | `src/caster.py` | swivel caster: `caster_fork`, `caster_wheel`, each in its sim link's frame |
 | `src/cart.py` | assembly: `cart`, `cart_open` (no lid over the electronics; the one for Onshape), `cart_turning` (casters swung sideways) |
 | `src/checks.py` | design checks → `checks.json`, exits 1 on failure |
 | `src/exports.py` | STEP, sim meshes, renders |
+| `src/make_files.py` | everything to make the cart in one go: STEP for Onshape, DXF, STL, `parts.csv` |
+| `src/build_steps.py` | the pictures of the build guide |
 
-Units are millimetres. Axes: X forward, Y left, Z up, origin on the ground under the middle of the drive axle.
+**To change the cart, start with [`CHANGE-IT.md`](CHANGE-IT.md).** Units are millimetres. Axes: X forward, Y left, Z up, origin on the ground under the middle of the drive axle.
 
 ## Run it
 
@@ -59,11 +61,11 @@ python ../tools/unity_look/build_all.py    # the Unity campus and cart.json rebu
 
 | Check | Result |
 | --- | --- |
-| Envelope (mast and antenna included) | 665 × 540 × 868 mm, inside 680 × 560 × 875; the bucket rim is at 635 mm |
+| Envelope (mast and antenna included) | 665 × 554 × 868 mm, inside 680 × 560 × 875; the bucket rim is at 635 mm |
 | Caster sweep | no caster touches the frame, a deck part or a driven wheel at any of 12 swivel angles |
 | Fit (since 2026-12-24) | none of 275 parts is inside another |
-| Drive axle (since 2026-12-24, provisional) | two pillow blocks per wheel; 5 mm between the outer one and the tyre (needs ≥ 5), 30 mm of motor shaft inside the wheel (needs ≥ 20), 70.8 mm between the two motors (needs ≥ 20) |
-| Ground clearance | 74 mm (needs ≥ 40) |
+| Drive axle (since 2026-12-24, provisional) | two pillow blocks per wheel; the outer one inside the hollow wheel, 5.8 mm from its hub (needs ≥ 3); 5 mm between tyre and frame (needs ≥ 5); 18.5 mm of shaft in the hub (needs ≥ 16); 109.8 mm between the two motors (needs ≥ 20) |
+| Ground clearance | 72 mm (needs ≥ 40) |
 | Bucket | 30 L |
 | Static tip-over, sideways | 39.0° (from params masses, not weighed) |
 

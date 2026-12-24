@@ -1,0 +1,53 @@
+how,what,count,material or maker
+water jet,cut_coupon.dxf,1,1/8 in 6061-T6
+water jet,cut_l2_cheek.dxf,2,1/8 in 6061-T6
+water jet,cut_l2_plate.dxf,1,1/8 in 6061-T6
+water jet,cut_camera_plate.dxf,1,1/8 in 6061-T6
+water jet,cut_foot_tee.dxf,1,1/8 in 6061-T6
+water jet,cut_motor_plate.dxf,2,1/8 in 6061-T6
+water jet,cut_drive_plate.dxf,2,1/4 in 6061-T6
+water jet,cut_floor.dxf,1,1/4 in HDPE
+water jet,cut_tray.dxf,1,1/8 in HDPE
+3D print,print_c1_stool.stl,1,ASA
+3D print,print_tof_block.stl,2,ASA
+saw,"rail 20 x 20, 640 mm",1,MISUMI HFS5-2020
+saw,"rail 20 x 20, 600 mm",2,MISUMI HFS5-2020
+saw,"rail 20 x 20, 450 mm",2,MISUMI HFS5-2020
+saw,"rail 20 x 20, 360 mm",6,MISUMI HFS5-2020
+saw,"rail 20 x 20, 347.3 mm",2,MISUMI HFS5-2020
+saw,"rail 20 x 20, 290 mm",2,MISUMI HFS5-2020
+saw,"rail 20 x 20, 160 mm",4,MISUMI HFS5-2020
+saw,"rail 20 x 20, 130 mm",1,MISUMI HFS5-2020
+saw,"rail 20 x 40, 368 mm",1,MISUMI HFS5-2040
+saw,"rail 20 x 40, 140 mm",1,MISUMI HFS5-2040
+buy,M2 x 5,4,any
+buy,M2.5 x 8,4,any
+buy,"M3 screws and 6 mm nylon standoffs, set",4,any
+buy,M3 x 8 flat head,4,any
+buy,M4 lock nut,8,any
+buy,M4 x 10 button,8,any
+buy,M4 x 14 button,8,any
+buy,M4 x 70 button,8,any
+buy,M4 x 8,2,any
+buy,M5 x 12 button,28,any
+buy,M5 x 16 button,4,any
+buy,M5 x 20,11,any
+buy,M5 x 35,2,any
+buy,M5 x 45,2,any
+buy,M5 x 8 button,32,any
+buy,"angle 1-1/4 x 1/8 in, 20 mm slice",2,any aluminium
+buy,"brass insert M2, short",4,Prusa
+buy,corner bracket with 2 screws and 2 nuts,38,MISUMI HBLFSN5 set
+buy,"corner bracket, tab on one side",2,MISUMI HBLFSNK5
+buy,drive wheel 192 x 72 mm,2,goBILDA 3616-0014-0192
+buy,"metal sleeve 4.5 / 2.7 mm, 4 long",4,cut from tube
+buy,"metal sleeve 7 / 5.2 mm, 12 long",7,cut from tube
+buy,motor,2,goBILDA 5204-8002-0071
+buy,"pillow block, 8 mm REX",4,goBILDA 1603-0032-4008
+buy,"slot nut M5 for 6 mm slot, single ones",75,MISUMI HNTA5-5
+buy,"spacer 4 mm hole, 36 mm long",8,goBILDA 1502-0006-0360
+buy,"spacer 4 mm hole, 4 mm long",8,goBILDA 1502-0006-0040
+buy,"square tube 1-1/4 x 1/8 in, 400 mm",1,Online Metals 1194
+buy,swivel caster 6 in,2,Zoro 406P71
+buy,"wheel hub, 8 mm REX",2,goBILDA 1313-1632-4008
+buy,wide washer M5,30,any

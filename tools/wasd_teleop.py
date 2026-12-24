@@ -31,7 +31,7 @@ KEYS = {"w": (1, 0), "s": (-0.5, 0), "a": (0, 1), "d": (0, -1), "q": (1, 0.6), "
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", action="store_true", help="publish to /cmd_vel, bypassing the safety monitor")
-    ap.add_argument("--speed", type=float, default=0.55, help="m/s for W (Shift: 1.5x; the cart tops out at 0.85)")
+    ap.add_argument("--speed", type=float, default=0.55, help="m/s for W (Shift: 1.5x; the cart tops out at 0.82)")
     ap.add_argument("--turn", type=float, default=1.0, help="rad/s for A and D")
     a = ap.parse_args()
     # Ctrl-C is handled here, not by rclpy: rclpy's handler shuts ROS down first, and then the stop

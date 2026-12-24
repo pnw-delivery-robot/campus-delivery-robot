@@ -8,8 +8,8 @@
 - envelope: the whole cart, mast and antenna included, fits params.envelope
 - caster sweep: a caster swung to any angle never enters the frame, the deck parts or a driven wheel
 - driven wheels clear the frame
-- drive axle: the outer pillow block clears the tyre, enough shaft reaches into the wheel for a hub, the two motors keep
-  room between them
+- drive axle: the tyre clears the frame, the outer pillow block clears the hub, enough shaft is inside the hub, the two
+  motors keep room between them
 - fit: no part of the body is inside another one, except a screw in its thread and a shaft in its motor
 - ground clearance: lowest point that is not a tyre or a caster
 - bucket volume; sideways tip angle from the params masses
@@ -28,8 +28,9 @@ from lib import params
 
 OUT = Path(__file__).resolve().parents[1] / "checks.json"
 TOL_MM3 = 1.0
-TYRE_GAP_MM = 5.0        # least air between the outer pillow block and the tyre: chosen, the wheel is not picked
-HUB_GRIP_MM = 20.0       # least shaft inside the wheel: the length of goBILDA's 8 mm REX hub (1310-0016-4008); not chosen
+TYRE_GAP_MM = 5.0        # least air between the tyre and the frame rail beside it: chosen
+HUB_GAP_MM = 3.0         # least air between the hub, which turns, and the outer block: chosen; screw heads stand 2.2 mm out
+HUB_GRIP_MM = 16.0       # least shaft inside the 20 mm hub, so both pinch bolts are on it: chosen
 MOTOR_GAP_MM = 20.0      # least room between the backs of the two motors, for their plugs: chosen
 NOT_SOLID = ("axle_left", "axle_right")     # the axle passes through its wheel on purpose
 
@@ -95,20 +96,20 @@ def main():
     if bad:
         failed.append("caster_sweep")
 
-    # drive axle: motor, plate, two pillow blocks, shaft and tyre, along Y (left side; the right one is mirrored)
+    # drive axle: motor, two pillow blocks, hub and tyre, along Y (left side; the right one is mirrored)
     y = {k: s.bounding_box() for k, s in named.items()}
-    motor, shaft = y["gearmotor_left"], y["axle_left"]
-    near, far = y["pillow_block_inner_left"], y["pillow_block_outer_left"]
-    tyre_in = params.mm(p["drivetrain"]["track_width"] - p["wheel"]["width"]) / 2
+    motor, shaft, far = y["gearmotor_left"], y["axle_left"], y["pillow_block_outer_left"]
+    hub = next(s for lbl, sh in neutral if lbl == "wheel_left" for s in leaves(sh) if s.label == "wheel_hub").bounding_box()
     middle = params.mm(p["drivetrain"]["track_width"]) / 2
-    axle = {"outer_block_to_tyre": round(tyre_in - far.max.Y, 1),
-            "between_the_two_blocks_middles": round(far.center().Y - near.center().Y, 1),
+    tyre_in = middle - params.mm(p["wheel"]["width"]) / 2
+    axle = {"tyre_to_the_frame": round(tyre_in - params.mm(p["body"]["frame"]["y"]) / 2, 1),
+            "outer_block_to_the_hub": round(hub.min.Y - far.max.Y, 1),
+            "shaft_inside_the_hub": round(min(shaft.max.Y, hub.max.Y) - hub.min.Y, 1),
             "wheel_middle_outside_the_outer_block": round(middle - far.center().Y, 1),
-            "shaft_inside_the_wheel": round(shaft.max.Y - tyre_in, 1),
             "between_the_two_motors": round(motor.min.Y - y["gearmotor_right"].max.Y, 1)}
-    ok = (axle["outer_block_to_tyre"] >= TYRE_GAP_MM and axle["shaft_inside_the_wheel"] >= HUB_GRIP_MM
-          and axle["between_the_two_motors"] >= MOTOR_GAP_MM)
-    results["drive_axle_mm"] = {**axle, "note": "provisional: the wheel is not chosen", "pass": ok}
+    ok = (axle["tyre_to_the_frame"] >= TYRE_GAP_MM and axle["shaft_inside_the_hub"] >= HUB_GRIP_MM
+          and axle["outer_block_to_the_hub"] >= HUB_GAP_MM and axle["between_the_two_motors"] >= MOTOR_GAP_MM)
+    results["drive_axle_mm"] = {**axle, "note": "provisional: goBILDA wheel, hub and blocks, a first pick", "pass": ok}
     if not ok:
         failed.append("drive_axle")
 
@@ -142,6 +143,10 @@ def main():
     results["failed"] = failed
     OUT.write_text(json.dumps(results, indent=2) + "\n")
     print(json.dumps(results, indent=2))
+    if not results["fit"]["pass"]:
+        print("\nThese parts are inside each other. Move one, or make room (cad/CHANGE-IT.md):")
+        for clash in bad:
+            print(f"  {clash['parts'][0]}  and  {clash['parts'][1]}")
     if failed:
         raise SystemExit(f"CAD CHECKS FAILED: {', '.join(failed)}")
     print("cad checks: ok")

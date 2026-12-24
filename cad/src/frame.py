@@ -103,20 +103,36 @@ def build_parts():
     return parts, allowed
 
 
+# The folders of the assembly tree, as Onshape shows them: folder -> how the names of its parts begin. First match wins.
+GROUPS = {
+    "5_small_hardware": ("screw_", "washer_", "nut_", "sleeve_", "shim_", "insert_", "spacer_"),
+    "2_drive_and_casters": ("drive_plate", "motor_plate", "pillow_", "gearmotor", "axle", "tie_rail", "caster_plate"),
+    "3_electronics": ("tray", "battery", "pi5", "jetson", "roboclaw", "dcdc", "fuse", "estop_contactor", "electronics_cover", "bno"),
+    "1_frame": ("lower_", "top_", "upright", "lidar_rail", "caster_rail", "mast", "br_low", "br_top", "br_up", "br_under", "br_foot", "br_lidar",
+                "br_caster", "br_mast", "floor", "bucket"),
+    "4_sensors_and_lights": ("",),
+}
+
+
+def grouped(parts):
+    """The parts sorted into GROUPS, as one compound per folder."""
+    folders = {g: [] for g in GROUPS}
+    for name, shape in parts.items():
+        folders[next(g for g, starts in GROUPS.items() if name.startswith(starts))].append(shape)
+    return [bd.Compound(children=folders[g], label=g) for g in sorted(folders) if folders[g]]
+
+
 def build_body(lid=True):
     parts = build_parts()[0]
     if not lid:
         parts.pop("electronics_cover")
-    return bd.Compound(children=list(parts.values()), label="body")
-
-
-SMALL = ("screw_", "washer_", "nut_", "sleeve_", "shim_", "insert_", "spacer_")
+    return bd.Compound(children=grouped(parts), label="body")
 
 
 @model
 def body():
     """The body without screws and sleeves: this one becomes the sim mesh."""
-    parts = [s for name, s in build_parts()[0].items() if not name.startswith(SMALL)]
+    parts = [s for name, s in build_parts()[0].items() if not name.startswith(GROUPS["5_small_hardware"])]
     return bd.Compound(children=parts, label="body")
 
 

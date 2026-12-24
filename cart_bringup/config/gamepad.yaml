@@ -18,7 +18,7 @@ teleop_twist_joy_node:
     scale_linear:
       x: 0.4
     scale_linear_turbo:
-      x: 0.85                      # params/cart.yaml drivetrain.max_speed
+      x: 0.82                      # params/cart.yaml drivetrain.max_speed
     axis_angular:
       yaw: 0                       # left stick, left/right
     scale_angular:

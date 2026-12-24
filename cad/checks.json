@@ -2,7 +2,7 @@
   "envelope_mm": {
     "size_LxWxH": [
       665.0,
-      540.2,
+      554.0,
       867.7
     ],
     "limit": [
@@ -19,12 +19,12 @@
     "pass": true
   },
   "drive_axle_mm": {
-    "outer_block_to_tyre": 5.0,
-    "between_the_two_blocks_middles": 31.3,
-    "wheel_middle_outside_the_outer_block": 38.0,
-    "shaft_inside_the_wheel": 30.0,
-    "between_the_two_motors": 70.8,
-    "note": "provisional: the wheel is not chosen",
+    "tyre_to_the_frame": 5.0,
+    "outer_block_to_the_hub": 5.8,
+    "shaft_inside_the_hub": 18.5,
+    "wheel_middle_outside_the_outer_block": 8.8,
+    "between_the_two_motors": 109.8,
+    "note": "provisional: goBILDA wheel, hub and blocks, a first pick",
     "pass": true
   },
   "fit": {
@@ -32,10 +32,10 @@
     "overlapping": [],
     "pass": true
   },
-  "ground_clearance_mm": 74.0,
+  "ground_clearance_mm": 72.0,
   "bucket_litres": 30.0,
   "tip_angle_deg": {
-    "sideways": 39.0,
+    "sideways": 39.2,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []

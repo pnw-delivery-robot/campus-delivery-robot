@@ -27,18 +27,28 @@ At 5 g (R7) the loads are 5 N on the 2D LiDAR, 3 N on the camera and about 30 N 
 
 Load where the tyre meets the ground. 111 N is the most a drive wheel carries standing still (D-030's estimate).
 
-| Case, per wheel | Drive plate, lowest factor | Tie rails | Moves at the ground, mm |
-| --- | --- | --- | --- |
-| Standing, 111 N | 11 | 12 | 0.4 |
-| Bump, 333 N up, both wheels | **3.0** | 4.4 | 1.1 |
-| Bump, one wheel | 3.0 | 4.4 | 1.1 |
-| Skid sideways, 100 N, with 111 N up | 4.0 | 4.4 | 1.5 |
-| Hard braking, 46 N, with 111 N up | 7.7 | 11.6 | 0.6 |
+| Case, per wheel | Drive plate, lowest factor | Thin motor plate | Tie rails | Motor shaft, if it were soft steel | Moves at the ground, mm |
+| --- | --- | --- | --- | --- | --- |
+| Standing, 111 N | 14 | 9.7 | 9.9 | 3.2 | 0.3 |
+| Bump, 333 N up, both wheels | 4.8 | 3.2 | 3.3 | 1.1 | 0.9 |
+| Bump, one wheel | 5.5 | 3.5 | 3.6 | 1.1 | 0.9 |
+| Skid sideways, 100 N, with 111 N up | 6.6 | 4.4 | 3.8 | **0.6** | 1.3 |
+| Hard braking, 46 N, with 111 N up | 17 | 7.7 | 10 | 2.0 | 0.5 |
 
-The bump cases' peak still rose with a finer mesh, so read 3.0 as "about 3". Plates touch the rail only at their screws; screws do not slip in the model.
-By hand, the long M4 screws in a 333 N bump: 750 N on the outer block, 187 N a screw, 1.8 N.m of bending each, against about 4 N.m before the
-spacer lifts off its plate (4 kN of clamping). So they must be tight. **The shaft itself is not covered:** 376 MPa by hand in that bump
-([sums](../2026-12-24-motor-5204/README.md)), and its steel is unknown.
+Third round, with the real wheel: the outer bearing block now sits inside the hollow wheel, so the wheel's middle is only 8.8 mm outside it instead of 38.
+
+**The motor's shaft.** goBILDA does not publish its steel, so it is compared with soft 304 stainless (205 MPa), a cautious guess.
+
+| | By hand, before | By hand, now | Model, peak at the glued bearing |
+| --- | --- | --- | --- |
+| Bump, 333 N | 376 MPa | **87 MPa** | 193 |
+| Skid sideways, 100 N | about 285 | about 285 | 336 |
+
+So bumps look fine now. **A hard sideways skid does not:** the push acts at the ground, 96 mm below the shaft, and no bearing position changes that. 100 N is about
+all the grip one wheel has. Good gearbox steel would hold it, soft steel would bend. Test 11 checks for it. Until then: no kerb hits from the side.
+
+Peaks at glued edges still rose with a finer mesh, so read them as "about". Plates touch the rail only at their screws; screws do not slip in the model. The long M4
+screws are drawn as 6 mm posts: factor 3.3 in the bump, about 2.4 for the screw's own thinner core. They must be tight.
 
 ## Rear mast (`fea_rear_mast`)
 
@@ -68,5 +78,5 @@ By hand, 2.5 of the 3.1 mm of the version before were the 20 x 20 post itself be
 | R6 stays still | met by a little, with glued joints; test 5 |
 | R8 nothing comes loose | front brackets open; bolts slipping was not modelled |
 | R19 rounded 2 mm | plates are 3.2 mm thick: file the edges instead |
-| R20 cheap (a wish) | about $189 read so far, with floor, tube and sheet |
+| R20 cheap (a wish) | about $335 read so far, with floor, tube, sheet, wheels and hubs |
 | R11, R12, R15 heat, plugs, loosening | only by trying: `tests.md` 6 to 8. A right-angle USB-C cable is likely needed under the camera |
