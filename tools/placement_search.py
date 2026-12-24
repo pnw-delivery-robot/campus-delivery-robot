@@ -37,13 +37,15 @@ MOTOR_KG = yaml.safe_load((ROOT / "params/cart.yaml").read_text())["drivetrain"]
 
 # Fixed masses that are not deck parts: (kg, x, z) in base_link. 'typical' unless a part has a maker figure.
 FIXED = {
-    "frame extrusion, 5.8 m": (2.9, -0.17, 0.285), "brackets and fasteners": (0.8, -0.17, 0.285),
-    "deck plate": (1.9, -0.17, 0.207), "2 gearmotors": (2 * MOTOR_KG, 0.0, 0.10), "bucket": (1.0, -0.25, 0.51),
-    "mast, antenna, E-stop": (0.57, -0.46, 0.62), "LiDAR, camera, curb sensors, IMU, lights": (0.45, 0.07, 0.33),
+    # frame, floor and mounts: weights of the CAD of 2026-12-24 (provisional, cad/src/hybrid_frame.py weigh())
+    "frame rail 6.25 m, mast included": (3.12, -0.19, 0.30), "brackets and fasteners": (1.0, -0.17, 0.285),
+    "HDPE floor": (1.31, -0.18, 0.208), "HDPE electronics tray": (0.24, -0.33, 0.213),
+    "drive plates, two tie rails, spacers": (0.98, 0.0, 0.13), "2 gearmotors": (2 * MOTOR_KG, 0.0, 0.10), "bucket": (1.0, -0.25, 0.51),
+    "antenna, its plate, E-stop": (0.35, -0.48, 0.78), "LiDAR, camera, curb sensors, IMU, lights, printed mounts": (0.61, 0.07, 0.31),
     "wiring": (0.8, -0.20, 0.23), "electronics box": (0.3, -0.33, 0.25),
-    # proposed forward 3D LiDAR (issue #23): 0.23 kg unit at 0.80 m, 0.21 kg of post (0.37 m of 2020 extrusion) and
-    # 0.05 kg of bracket below it, and a 0.03 kg USB-Ethernet adapter beside the Pi
-    "3D LiDAR, its post and bracket": (0.49, -0.02, 0.70), "USB-Ethernet adapter": (0.03, 0.05, 0.23),
+    # forward 3D LiDAR (issue #23): 0.23 kg unit, 0.67 kg of post and plates, 0.41 kg of square tube under them, and a
+    # 0.03 kg USB-Ethernet adapter beside the Pi
+    "3D LiDAR, its post and plates": (0.90, -0.03, 0.65), "tube at the post's foot": (0.41, -0.004, 0.37), "USB-Ethernet adapter": (0.03, 0.05, 0.23),
 }
 TARGET_SHARE = 0.62      # weight on the driven wheels in the base-sizing runs (docs/reports/2026-12-02-base-sizing)
 

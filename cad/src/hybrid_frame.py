@@ -1,20 +1,23 @@
 # /// script
 # dependencies = ["pyyaml"]
 # ///
-"""DRAFT v0.1 of the hybrid frame: bought 2020 rail and corner brackets, flat cut plates, a flat plastic floor.
+"""The cart's frame: bought 2020 rail and corner brackets, a flat plastic floor and a tray for the electronics.
 
-Not approved and not wired into cart.py, checks.py or params. It keeps the frame of params/cart.yaml and adds two short
-rails: one under the 2D LiDAR and one under the battery, so the floor carries no sensor and no heavy part. The drive
-wheels, motors and their bearing plates are not in it. Millimetres, base_link. Weighed by weigh().
+PROVISIONAL (D-031), part of cart.py. It keeps the frame of params/cart.yaml and adds rails where something heavy or
+wobbly is held: under the 2D LiDAR, under the battery, beside each caster. The rear mast runs down behind both rear cross
+rails. The drive plates are in drive_mount.py. Millimetres, base_link. Weighed by weigh().
 """
 import build123d as bd
 
+from components import load as load_components
 from lib import params, style
 
 RAIL = 20.0
 SLOT = 6.0             # MISUMI HFS5-2020, the 5 series; only the slot nut depends on it
 RAIL_KG_M = 0.50       # MISUMI catalogue
 FLOOR_T = 6.35         # 1/4 in HDPE
+TRAY_T = 3.175         # 1/8 in HDPE, on the floor: carries the electronics, comes out in one piece
+CASTER_BOLTS = (44.45, 71.4)      # Zoro 406P71: 1-3/4 along the cart, 2-13/16 to 3-1/16 in (slots) across it
 RHO = {"6061": 2.70e-6, "6063": 2.70e-6, "HDPE": 0.95e-6, "ASA": 1.07e-6}      # kg/mm3, handbook values
 BRACKET_KG = 0.015     # MISUMI HBLFSN5, catalogue
 ALIGN_MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
@@ -38,7 +41,12 @@ def numbers():
     b = params.load()["body"]
     f = b["frame"]
     return {"x0": params.mm(f["x_min"]), "x1": params.mm(f["x_max"]), "half": params.mm(f["y"]) / 2,
-            "z0": params.mm(f["z_min"]), "z1": params.mm(f["z_max"]), "ux": [params.mm(v) for v in b["uprights_x"]]}
+            "mast_x": params.mm(b["mast"]["x"]), "mast_z": params.mm(b["mast"]["z_max"]), "z0": params.mm(f["z_min"]), "z1": params.mm(f["z_max"]), "ux": [params.mm(v) for v in b["uprights_x"]]}
+
+
+def caster_rail_y():
+    """The outer bolts of a caster go into the side rail, the inner ones into a rail this far from the middle."""
+    return numbers()["half"] - 10 - CASTER_BOLTS[1]
 
 
 def rails():
@@ -63,6 +71,10 @@ def rails():
     for i, x in enumerate(n["ux"]):
         add(f"top_cross_{i}", x - 10, x + 10, -inner, inner, z1 - RAIL, z1)
     add("lidar_rail", n["ux"][1] + 10, x1 - RAIL, -10, 10, z0, z0 + RAIL)  # new: under the 2D LiDAR
+    y = caster_rail_y()
+    for sy, side in ((1, "left"), (-1, "right")):                          # new: the inner two bolts of each caster
+        add(f"caster_rail_{side}", x0 + RAIL, -160.0, *sorted((sy * (y - 10), sy * (y + 10))), z0, z0 + RAIL)
+    add("mast", n["mast_x"] - 10, n["mast_x"] + 10, -10, 10, z0, n["mast_z"])     # behind both rear cross rails
     return out
 
 
@@ -90,6 +102,10 @@ def brackets():
         add(f"br_foot_front_{s}", (n["ux"][1] + 10, sy * (y + 10), n["z0"] + RAIL), (1, 0, 0), (0, 0, 1), (0, 1, 0))
         for i, (x, d) in enumerate(((n["ux"][1] + 10, 1), (n["x1"] - 20, -1))):
             add(f"br_lidar_{i}_{s}", (x, sy * 10, zc), (d, 0, 0), (0, sy, 0), (0, 0, 1))
+        for i, (x, d) in enumerate(((n["x0"] + RAIL, 1), (-160.0, -1))):
+            add(f"br_caster_{i}_{s}", (x, sy * (caster_rail_y() - 10), zc), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
+        for i, z in enumerate((zc, zt)):
+            add(f"br_mast_{i}_{s}", (n["x0"], sy * 10, z), (-1, 0, 0), (0, sy, 0), (0, 0, 1))
     return out
 
 
@@ -109,6 +125,7 @@ def floor(z=None):
     holes = [(n["ux"][1], 60, 0), (n["ux"][1], -60, 0)]
     holes += [(x, sy * 80, 1) for x in (n["x0"] + 10, -150.0) for sy in (1, -1)]
     holes += [(x, sy * (n["half"] - 10), 1) for x in (-300.0, 80.0) for sy in (1, -1)]
+    holes += [(x, y, 1) for x, y in tray_screws()]
     for x, y, slot in holes:
         cut = rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.8)
         if slot:
@@ -118,15 +135,56 @@ def floor(z=None):
     for x in (-215.0, 15.0):                                 # battery strap slots
         for sy in (1, -1):
             s -= bd.fillet(ext(x - 14, x + 14, *sorted((sy * 62, sy * 67)), z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 2)
+    layout = load_components()["layout"]
+    px, py, _ = layout["pi5"]["at"]                          # the Raspberry Pi's strap
+    for sy in (1, -1):
+        s -= strap(px, py + sy * 37, 22, z, FLOOR_T)
+        s -= rod((-188, sy * 90, z - 1), (0, 0, 1), FLOOR_T + 2, 22)      # the motor's leads come up here
     assert len(s.solids()) == 1
     return named(s, "floor_hdpe", "#F4F1E6")
+
+
+def strap(x, y, length, z, t):
+    """A slot along x for a hook-and-loop strap; 5 mm wide."""
+    return bd.fillet(ext(x - length / 2, x + length / 2, y - 2.5, y + 2.5, z - 1, z + t + 1).edges().filter_by(bd.Axis.Z), 2)
+
+
+def tray_screws():
+    y = caster_rail_y()
+    return [(-436.0, y), (-339.0, y), (-320.0, -y), (-222.0, -y)]
+
+
+ROBOCLAW_HOLES = (66.68, 45.72)   # read off BasicMicro's datasheet drawing, which does not label them: check on ours
+
+
+def tray():
+    """Flat HDPE tray under the electronics: strap slots, and four holes for the RoboClaw."""
+    z, at = numbers()["z0"] + RAIL + FLOOR_T, {k: v["at"] for k, v in load_components()["layout"].items()}
+    s = bd.fillet(ext(-448, -210, -170, 170, z, z + TRAY_T).edges().filter_by(bd.Axis.Z), 6)
+    for x, y in tray_screws():
+        s -= rod((x, y, z - 1), (0, 0, 1), TRAY_T + 2, 5.5)
+    x, y, _ = at["roboclaw"]
+    for sx in (1, -1):
+        for sy in (1, -1):
+            s -= rod((x + sx * ROBOCLAW_HOLES[0] / 2, y + sy * ROBOCLAW_HOLES[1] / 2, z - 1), (0, 0, 1), TRAY_T + 2, 3.4)
+    x, y, _ = at["jetson"]                                   # two narrow straps at its ends, clear of the fan
+    slots = [(x + sx * 43, y + sy * 49, 12) for sx in (1, -1) for sy in (1, -1)]
+    x, y, _ = at["dcdc"]
+    slots += [(x, v, 22) for v in (y - 29, (y + at["dcdc_5v"][1]) / 2, at["dcdc_5v"][1] + 29)]
+    slots += [(at["fuse_disconnect"][0], at["fuse_disconnect"][1] + v, 22) for v in (-34, 34)]
+    slots += [(at["estop_contactor"][0], at["estop_contactor"][1] + v, 22) for v in (-27, 27)]
+    for a, b, length in slots:
+        s -= strap(a, b, length, z, TRAY_T)
+    assert len(s.solids()) == 1
+    return named(s, "tray_hdpe", "#FFFDF2")
 
 
 def weigh():
     r, b = rails(), brackets()
     metres = sum(v[1] for v in r.values()) / 1000
     return {"rail_m": round(metres, 2), "rail_kg": round(metres * RAIL_KG_M, 2), "brackets": len(b),
-            "brackets_kg": round(len(b) * BRACKET_KG, 2), "floor_kg": round(floor().volume * RHO["HDPE"], 2)}
+            "brackets_kg": round(len(b) * BRACKET_KG, 2), "floor_kg": round(floor().volume * RHO["HDPE"], 2),
+            "tray_kg": round(tray().volume * RHO["HDPE"], 2)}
 
 
 def cut_list():

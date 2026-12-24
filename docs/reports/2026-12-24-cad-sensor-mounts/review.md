@@ -1,11 +1,32 @@
-# Sensor mounts and frame, first version: read this first
+# The cart with real mounts: read this first
 
-A CAD draft, checked on the computer only. Nothing has been cut, printed, bought or loaded. It is not wired into `cart.py` or the params.
+The cart we already had in the repo, reviewed and built on. Same layout, but its placeholder boxes are now mounts that can be made or bought.
+Checked on the computer only: nothing has been cut, printed, bought or loaded.
 
-![From the front](front.png)
+![The whole cart](../../../cad/renders/cart_iso.png)
 
-Blue: plates for the water jet. Orange: 3D prints. Light grey: bought rail. White: plastic floor. Dark boxes are the sensors, grey boxes
-the bucket, battery and Pi. The drive wheels, motors and casters are not drawn here; the wheels get their own round.
+**Where the electronics are** (bucket, upper frame and lid hidden):
+
+![Electronics](inside.png)
+
+**Where the motors are:**
+
+![From below](underneath.png)
+
+## What the review of the first design found
+
+**Kept, because it works:** the size, the open frame, the bucket on top, wheels and casters where they were, every sensor's height and angle, the
+electronics at the back, the battery low and in the middle.
+
+| Problem in the first design | What we did |
+| --- | --- |
+| The motion sensor (IMU) sat **inside the battery** | moved 8 cm forward, in front of the battery |
+| The motor bracket was a stand-in: no screw holes, no way to reach the screws | one flat cut plate per side, with two bought bearing blocks, and two rails joining left and right |
+| The rear mast stood on a single rail, which twists | mast moved back 2 cm; it now runs down behind both rear rails, held by four brackets. The cart is 2 cm longer there |
+| The 3D LiDAR post had the same fault | a square tube across the frame, and a stiffer post |
+| Each caster plate had only one rail to screw to | one extra rail beside each caster, so all four bolts hold |
+| Jetson, RoboClaw and converters lay loose in a closed box | a flat plastic tray they strap or screw to, which lifts out in one piece. The lid is see-through in the model |
+| The check only looked at a few parts | it now looks at every pair of parts in the cart, and that is how the IMU was found |
 
 ## The idea
 
@@ -14,6 +35,8 @@ the bucket, battery and Pi. The drive wheels, motors and casters are not drawn h
 | Frame | bought MISUMI 2020 rail and corner brackets, cut to length | nothing to design; bolts together and comes apart |
 | 3D LiDAR holder, camera holder, foot of the post | 5 flat plates (4 shapes) from one 1/8 in sheet of 6061 aluminium | the printed LiDAR holder failed its strength check (safety factor 0.6) |
 | 2D LiDAR stand, two curb-sensor blocks | 3D printed in ASA | odd shapes, small loads |
+| Motor and wheel holder | one 1/4 in plate per side, a thin motor plate, 4 goBILDA bearing blocks, 2 pieces of rail | flat cuts and bought parts only |
+| Electronics tray | one flat 1/8 in HDPE sheet | wire it on a desk, then drop it in |
 | Floor | one flat 1/4 in HDPE sheet | cuts easily, does not conduct; carries no sensor |
 
 ## What we picked, provisionally
@@ -25,11 +48,19 @@ Anyone can change these in the CAD file (D-031). Biggest consequence first.
 2. **Two short extra rails**, one under the 2D LiDAR and one under the battery, so nothing heavy or precise sits on plastic.
 3. **HDPE floor, not aluminium.** It sags and creeps under load, which is why of 2. It must not carry the drive motors.
 4. **6061-T6 aluminium.** The team chat says "6160"; we read it as 6061. Thomas to confirm.
-5. **A sensor's position in the params means the point it sees from** (laser, lens), not the middle of its body.
-6. Ready parts and their makers: [`make/README.md`](make/README.md).
+5. **Bearing block, caster:** goBILDA 1603-0032-4008 and Zoro 406P71, picks so that the holes are real. Ian and Hunter can change them.
+6. **A sensor's position in the params means the point it sees from** (laser, lens), not the middle of its body.
+7. Ready parts and their makers: [`make/README.md`](make/README.md).
 
 ## What is not good enough yet
 
+- **The drive wheel is not chosen**, so how it sits on the shaft is not drawn. goBILDA's 192 mm Wasteland wheel ($39.99) bolts to goBILDA hubs, but it is 72 mm wide
+  and would make the cart 564 mm wide unless the wheels move in 2 mm a side; the limit is 560. This is the next thing to pick.
+- **The motor shaft in a hard bump is not proven.** goBILDA does not publish its steel. The plates hold a bump of three times the load; the shaft may not
+  ([sums](../2026-12-24-motor-5204/README.md)).
+- **Some holes are unconfirmed.** The motor plate has both hole patterns the maker's drawing can mean. The RoboClaw holes are read off an unlabelled drawing, and
+  the Jetson is held by straps, not screws. Try each against the real part first (test 9).
+- **Not designed:** E-stop and headlight brackets, straps for the bucket, air holes and cable holes in the lid.
 - **The post only just makes its stiffness goal.** Pushed with 11 lb at the 3D LiDAR it leans about 2 mm on the computer, a natural shake of about 32 a
   second; the goal is 30 (R6). Real bolted joints give more, so it may miss. Tests 4 and 5 in [`tests.md`](tests.md) say. Most of the lean was the thin post itself
   bending, so it is now a 20 x 40 rail instead of 20 x 20.
@@ -40,19 +71,19 @@ Anyone can change these in the CAD file (D-031). Biggest consequence first.
 
 ## Is it lighter?
 
-**No, about the same: 6.1 kg before, 6.3 kg now** for the frame, floor and mounts, out of about 17 kg (37 lb) for the empty cart. The lighter floor
-and shorter rails pay for the stiffer post. All estimates; nothing has been weighed.
+**No. The whole empty cart is now about 18.8 kg (41 lb); the files said 17.0 kg (37 lb).** Most of that was always missing: the old list had no motor plates,
+no rails between them, no real post. The limit is 22 kg. All estimates; nothing has been weighed.
 
-| | Before, kg | This draft, kg |
+| | First design, kg | Now, kg |
 | --- | --- | --- |
-| Rails | 2.9 | 2.5 |
+| Rails, mast included | 2.9 (mast apart) | 3.1 |
 | Brackets, screws, nuts | 0.8 | 1.0 |
-| Floor | 1.9 (aluminium) | 1.3 (HDPE) |
+| Floor and electronics tray | 1.9 (aluminium) | 1.6 (HDPE) |
+| Motor and wheel holders | not counted | 1.0 |
 | 3D LiDAR, its post, plates and tube | 0.5 | 1.3 |
 | Printed mounts | not counted | 0.2 |
-| **Sum** | **6.1** | **6.3** |
 
-Where weight really is: battery 2.4, rails 2.5, wheels 2.0, casters 1.4, floor 1.3, motors 1.0 (goBILDA lists 501 g each), bucket 1.0.
+Where weight really is: battery 2.4, rails 3.1, wheels 2.0, casters 1.4, floor 1.3, motors 1.0 (goBILDA lists 501 g each), bucket 1.0.
 So plates and plastic do not make it much lighter. What would:
 
 - **Lower the bucket onto the main frame** and lose the upper frame: roughly 1.5 kg (3 lb). It needs a new place for the electronics. This is the big one.
@@ -61,4 +92,4 @@ So plates and plastic do not make it much lighter. What would:
 
 ## Next
 
-Test 1 and test 2 need only one scrap plate, one piece of rail and one print. After them: the drive wheel and its bearing.
+Tests 1, 2 and 9 need only scrap, one piece of rail and the motor. Then: pick the drive wheel.

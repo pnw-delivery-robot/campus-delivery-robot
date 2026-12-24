@@ -1,9 +1,9 @@
 {
   "envelope_mm": {
     "size_LxWxH": [
-      645.0,
+      665.0,
       540.2,
-      850.5
+      867.7
     ],
     "limit": [
       680.0,
@@ -20,20 +20,22 @@
   },
   "drive_axle_mm": {
     "outer_block_to_tyre": 5.0,
-    "between_the_two_blocks_middles": 30.5,
+    "between_the_two_blocks_middles": 31.3,
     "wheel_middle_outside_the_outer_block": 38.0,
     "shaft_inside_the_wheel": 30.0,
     "between_the_two_motors": 70.8,
-    "overlap_mm3": 0.0,
-    "overlap_where": "",
-    "blocks_and_motor_inside_the_walls": true,
-    "note": "provisional: the blocks and the bracket are placeholders, no product chosen",
+    "note": "provisional: the wheel is not chosen",
     "pass": true
   },
-  "ground_clearance_mm": 70.0,
+  "fit": {
+    "parts": 275,
+    "overlapping": [],
+    "pass": true
+  },
+  "ground_clearance_mm": 74.0,
   "bucket_litres": 30.0,
   "tip_angle_deg": {
-    "sideways": 39.3,
+    "sideways": 39.0,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []

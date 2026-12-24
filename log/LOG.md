@@ -1,5 +1,17 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 (second CAD round: the real cart gets the mounts) · Claude, for Jih · cad/sensor-mounts
+Goal: Jih likes the first cart design and wants it reviewed and built on, with the motors and the Jetson in it.
+Did: the sensor mounts and the frame of the entry below are now in `cart.py`; new `cad/src/drive_mount.py` (a cut plate per side, two goBILDA blocks, tie rails,
+caster plates); a rail beside each caster; an electronics tray; the mast fixed to both rear rails; `checks.py` compares every pair of parts. Three new DXF.
+Found in the first design: the IMU was inside the battery (moved to x 0.020); the motor bracket had no holes; the mast stood on one rail; each caster had one rail.
+Params, all provisional (D-031): mast and antenna x -0.480, IMU x 0.020, body 15.39 kg (was 13.58), centre of mass x -0.145, z 0.296; `drive_axle` describes the plates.
+Evidence, on the computer only: `cad run cad/src/checks.py` ok, 275 parts, none inside another; `tools/gen_model.py`, `placement_eval.py`, `power_budget.py` ok; the drive
+plate keeps a safety factor of about 3 in a bump of three times the load (`proof.md`). Empty cart 18.8 kg of the 22 allowed.
+Didn't finish: drive wheel and hub not chosen; the motor's shaft in a hard bump not proven; motor, RoboClaw and Jetson holes unconfirmed; the mast's brackets not proven;
+E-stop and headlight brackets, bucket straps and the lid not designed. The Unity cart was not driven with the new mass. No part made or bought.
+Next: tests 1, 2 and 9 of `tests.md`; pick the drive wheel.
+
 ## 2026-12-24 (first CAD round: sensor mounts and a hybrid frame) · Claude, for Jih · cad/sensor-mounts
 Goal: mounts for the four sensors, then the frame around them from bought parts and simple cut plates, with files ready to make.
 Did: `cad/src/sensor_mounts.py`, `hybrid_frame.py`, `cut_files.py`; three ideas compared; strength checks; six DXF for the water jet, two STL,

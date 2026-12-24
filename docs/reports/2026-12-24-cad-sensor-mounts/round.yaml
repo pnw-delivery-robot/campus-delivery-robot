@@ -11,7 +11,16 @@ provisional:
   - {what: floor, pick: "1/4 in HDPE", why: "suggested by the team, easy to cut", if_changed: "FLOOR_T; about 0.6 kg heavier in 3 mm aluminium"}
   - {what: plate alloy, pick: 6061-T6, why: "the chat says 6160, read as 6061; Thomas to confirm", if_changed: "strength table in proof.md"}
   - {what: "position in the params", pick: "the point the sensor sees from", why: "research.md", if_changed: "poses() in sensor_mounts.py"}
+  - {what: drive mount, pick: "one 1/4 in 6061 plate per side, goBILDA 1603-0032-4008 blocks, two tie rails", why: "flat cuts and bought parts; the first bracket had no holes", if_changed: "drive_mount.py, components.yaml drive_axle"}
+  - {what: casters, pick: "Zoro 406P71", why: "6 in, height 186 mm fits the frame, slots fit two rails 71 mm apart", if_changed: "CASTER_BOLTS, CASTER_PLATE"}
+  - {what: mast position, pick: "x -0.480 instead of -0.460", why: "fixed to both rear cross rails", if_changed: "params body.mast, gnss"}
+  - {what: IMU position, pick: "x 0.020 instead of -0.060", why: "it was inside the battery", if_changed: "params sensors.imu"}
+  - {what: body mass, pick: "15.39 kg instead of 13.58", why: "the mounts are drawn now", if_changed: "tools/placement_search.py FIXED"}
 open_actions:
+  - {what: "drive wheel and hub not chosen", by: team review}
+  - {what: "motor shaft in a hard bump not proven", by: "goBILDA's answer, or tests.md, test 11"}
+  - {what: "motor plate, RoboClaw and Jetson holes unconfirmed", by: "tests.md, test 9"}
+  - {what: "rear mast brackets not proven", by: "tests.md, test 12"}
   - {what: "R6 met by a little with glued joints: measure it", by: "tests.md, test 5"}
   - {what: "front brackets at the post's foot not proven", by: "tests.md, test 4"}
   - {what: "fresh reviewer (step 9) has not read this", by: team review}

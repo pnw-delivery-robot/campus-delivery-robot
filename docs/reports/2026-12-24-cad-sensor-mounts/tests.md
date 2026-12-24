@@ -67,3 +67,29 @@ You need: digital calipers, a luggage scale, a phone, a paint marker, hex keys, 
   with the stand-ins on, and look at every paint line.
 - **Pass:** nothing sagged, no paint line broken.
 - **Fail tells you:** sagging: the plastic crept; check the metal sleeves are in. Broken lines: that screw needs a wedge-lock washer.
+
+## 9. Does the motor plate fit? (do this one early)
+
+- **Make:** print `cut_motor_plate` 3 mm thick in any plastic, before cutting metal. Print the RoboClaw corner of the tray too, or lay a paper print over the board.
+- **Do:** hold it on the motor and look through the holes. Start all four screws by hand.
+- **Pass:** four holes line up with the motor's threads and the shaft sits in the middle of the large one. The RoboClaw's four holes line up.
+- **Fail tells you:** measure the real hole spacing with calipers; it is one number in `drive_mount.py` or `hybrid_frame.py`.
+
+## 10. Is the motor squeezed? (one drive side on the desk)
+
+- **Do:** run the bare motor at 12 V with no wheel and read the current. Build the side, tighten it, read again.
+- **Pass:** the shaft turns by hand without a tight spot, and the current goes up by less than 0.15 A (goBILDA gives 0.25 A for the bare motor).
+- **Fail tells you:** the bearings and the motor are not in line. Loosen the four long screws, turn the shaft, tighten again. If it stays, make the motor plate's outer
+  holes 0.5 mm bigger.
+
+## 11. Do the wheels stay straight? (cart on its wheels)
+
+- **Do:** put 5 kg in the bucket. Measure from the floor to the shaft's end, and hold a square against the wheel. Roll it by hand off a 30 mm board ten times. Measure again.
+- **Pass:** the wheel leans less than 1 degree (3.5 mm over its height), and nothing changed after the ten drops. Spin the wheel: its rim wobbles less than 1 mm more than before.
+- **Fail tells you:** wobble that was not there before means the motor's shaft bent. **Stop and tell the team:** it needs its own thicker axle. A lean without wobble means a joint slipped.
+
+## 12. Can you hit the E-stop hard?
+
+- **Do:** pull 10 kg (22 lb) backwards and forwards at the button's height with the luggage scale.
+- **Pass:** the mast moves less than 5 mm there and comes back (a hand sum says 2 without the joints).
+- **Fail tells you:** the brackets turn on the rail; add two more, or use a 20 x 40 mast like the front post.

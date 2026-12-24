@@ -207,14 +207,15 @@ power:
     stall_a: 9.2
     size_source: "datasheet: goBILDA's drawing and spec table on the 5204-8002-0071 product page, read 2026-12-24"
   pillow_blocks:
-    part: "pillow block, two per drive wheel: a bearing in a mount on the frame (D-030). No product chosen; how they are laid out: drive_axle below"
+    part: "goBILDA 1603-0032-4008 pillow block for 8 mm REX, two per drive wheel (D-030); PROVISIONAL pick, laid out in drive_axle below"
     team: Mechatronics
-    status: estimate                    # Ian, Hunter to name (log/BLOCKERS.md); paid from the bearings line of the order list
+    status: estimate                    # a first pick so the CAD can go on (D-031); Ian, Hunter to confirm (log/BLOCKERS.md)
     qty: 4                              # 2 per drive wheel, provisional
-    size: [40.0, 6.0, 40.0]             # the CAD placeholder only: the middle number is its thickness along the shaft
+    size: [40.0, 6.0, 40.0]             # the middle number is its thickness along the shaft
     bore: 8.0                           # the motor's 8 mm REX shaft
-    # no mass: not counted in the cart's mass until a product is chosen (goBILDA's own weigh 8 to 24 g)
-    size_source: "placeholder: the outer size of goBILDA's 1603-0032-4008 drawing (8 mm REX bore), read 2026-12-24; an example, not a choice"
+    hole_pattern: 32.0                  # four M4 holes on a 32 x 32 mm square
+    # no mass: 9.8 g each on goBILDA's page, not counted in the cart's mass
+    size_source: "goBILDA's 1603-0032-4008 drawing, read 2026-12-24"
   dcdc:
     part: "DC-DC converters: 12 V regulated for the Jetson, 5 V 5 A for the Raspberry Pi"
     team: Electrical
@@ -259,14 +260,16 @@ frame:
   bucket: {part: "bucket or tote, about 400 x 300 x 250 mm", team: Mechanical, status: estimate}
   electronics_box: {part: "lidded plastic box for the Jetson, RoboClaw and converters", team: Mechanical, status: estimate}
 
-# How a drive wheel's shaft is held: a bracket with two walls under the lower rail, a pillow block on the outside of each
-# wall, the motor's face against the inside of the inner wall. Millimetres along the axle; the right side is mirrored.
-# PROVISIONAL (24 Dec 2026, docs/reports/2026-12-24-motor-5204/): the team changes it in the CAD. Everything follows from
-# these numbers, the block's size and the motor's; `cad run src/checks.py` (drive_axle) says whether it still fits.
+# How a drive wheel's shaft is held: one flat plate per side, screwed to the inside of the lower rail and joined to the
+# other side's by two tie rails. Along the axle, from the tyre inward: outer block, spacers, the plate, inner block, spacers,
+# the motor's thin plate, the motor. Four long M4 screws go through all of it. Millimetres; the right side is mirrored.
+# PROVISIONAL (24 Dec 2026, docs/reports/2026-12-24-cad-sensor-mounts/): the team changes it in the CAD. Everything follows
+# from these numbers, the block's size and the motor's; `cad run src/checks.py` (drive_axle) says whether it still fits.
 drive_axle:
-  block_spacing: 30.5                   # between the middles of the two blocks: wider holds the wheel better, narrower leaves more shaft in the wheel
   block_to_tyre: 5.0                    # air between the outer block and the tyre: chosen
-  bracket: {wall: 8.0, width: 60.0, top_length: 110.0, inner_hole: 14.0, outer_hole: 30.0}   # placeholder; 14: goBILDA's hole for this shaft; 30: a screwdriver reaches the motor's four screws before the inner block goes on
+  plate: 6.35                           # 1/4 in 6061; its outside lies on the inside of the lower rail
+  motor_plate: 3.175                    # 1/8 in 6061
+  motor_spacer: 4.0                     # between the inner block and the motor's plate: room for the motor's screw heads
 
 # Where the parts on the deck go (centre of each part, mm, base_link: x forward from the drive axle, y left, z up
 # from the ground). The deck top is at z = 208. First layout that passes tools/placement_eval.py; Adrian owns

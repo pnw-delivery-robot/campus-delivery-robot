@@ -66,9 +66,9 @@ body:                          # frame + deck + battery + electronics + bucket +
   deck_z: 0.208                # top of the 3 mm deck plate on the lower rails
   uprights_x: [-0.460, -0.030] # the front pair stands behind the sensor shelf so the LiDAR sees past it
   bucket: {x_min: -0.450, x_max: -0.050, y: 0.300, z_min: 0.385, z_max: 0.635}  # cargo, strapped on the top rails
-  mast: {x: -0.460, y: 0.0, z_max: 0.825}   # rear post: GPS antenna on top, E-stop button below it
-  com: [-0.161, 0.0, 0.293]    # from tools/placement_search.py: part masses and the deck layout
-  mass: 13.58                  # everything except the wheels and casters: tools/placement_search.py, mostly typical weights
+  mast: {x: -0.480, y: 0.0, z_max: 0.825}   # rear post: GPS antenna on top, E-stop button below it. PROVISIONAL: was -0.460, on one rail; behind both rear cross rails since 2026-12-24
+  com: [-0.145, 0.0, 0.296]    # from tools/placement_search.py body_mass(): part masses and the deck layout below. PROVISIONAL, CAD of 2026-12-24
+  mass: 15.39                  # everything except the wheels and casters: the same sum, mostly typical weights; was 13.58 before the mounts were drawn
 
 footprint:                     # the rectangle the safety monitor and the scoring treat as "the cart"
   x_min: -0.505                # rear edge of a trailing caster wheel
@@ -79,8 +79,8 @@ cargo:
   size: {x: 0.400, y: 0.300, z: 0.250}      # the bucket: about 30 L
 
 sensors:
-  imu:                         # Adafruit BNO085, on the deck near the axle
-    pose: [-0.060, 0.0, 0.215, 0.0, 0.0, 0.0]
+  imu:                         # Adafruit BNO085, on the deck near the axle, in front of the battery. PROVISIONAL: at -0.060 it was inside the battery
+    pose: [0.020, 0.0, 0.215, 0.0, 0.0, 0.0]
     rate: 100
   lidar:                       # Slamtec RPLIDAR C1 on the sensor shelf at the front of the deck, low so it sees legs, benches and bollards
     # 0.30 m up: 4 cm above the curb sensors' brackets and 10 cm above the tyres, so it does not see the cart
@@ -146,7 +146,7 @@ sensors:
     intensity: 1.0             # sim only; not a calibrated light output
     power_w: 3.0               # each
   gnss:                        # SparkFun ZED-F9P: antenna on a 100 mm plate on top of the rear mast
-    antenna_pose: [-0.460, 0.0, 0.825, 0.0, 0.0, 0.0]
+    antenna_pose: [-0.480, 0.0, 0.825, 0.0, 0.0, 0.0]
     rate: 5                    # Hz in the simulator; the receiver does up to 20 Hz with RTK
     noise_std_m: 0.014         # sim only: an ideal RTK fix (u-blox datasheet: 0.01 m + 1 ppm CEP). No multipath,
                                # no dropouts beside buildings, no float or plain-GPS periods: not real GPS behaviour

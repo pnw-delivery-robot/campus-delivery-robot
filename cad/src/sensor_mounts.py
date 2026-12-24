@@ -1,9 +1,9 @@
 # /// script
 # dependencies = ["pyyaml"]
 # ///
-"""DRAFT v0.1 of the sensor mounts: flat water-jet plates for the two tall sensors, printed ASA for the low ones.
+"""The sensor mounts: flat water-jet plates for the two tall sensors, printed ASA for the low ones.
 
-Not approved and not wired into cart.py, checks.py or params: the cart model still shows its placeholder boxes. All the
+Provisional (D-031), part of cart.py through frame.build_parts(). All the
 flat plates come from one 1/8 in sheet. Threads are plain cylinders. Millimetres, base_link (X forward, Y left, Z up,
 origin on the ground under the drive axle). The frame around them is hybrid_frame.py. Reasons, sums, parts to buy and
 real-life tests: docs/reports/2026-12-24-cad-sensor-mounts/. Running this checks fit, screw depths, views and mass.
@@ -30,7 +30,6 @@ TUBE, WALL = 31.75, 3.175            # 1-1/4 in square, 1/8 in wall aluminium tu
 ROUND = 2.0            # outside edges a hand can touch (R19)
 ASA_COL = "#D9772B"
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
-PLACEHOLDERS = ("lidar_riser", "rplidar_c1", "camera_post", "camera_bracket", "oak_d_lite", "lidar3d", "vl53l1x", "tof_bracket")
 
 
 def ext(x0, x1, y0, y1, z0, z1):
@@ -251,12 +250,10 @@ def build():
     for n, s in hf.brackets().items():
         put(n, s, style.METAL)
     put("floor_hdpe", hf.floor(), "#F4F1E6")
-    lift = RAIL_TOP + hf.FLOOR_T - params.mm(params.load()["body"]["deck_z"])
-    for c in frame.build_body().children:
-        if c.label.startswith(("bucket", "headlight")):
-            put(c.label, c.moved(bd.Location()), style.GREY)
-        elif c.label.startswith(("pi5", "battery", "bno")):
-            put(c.label, c.moved(bd.Location((0, 0, lift))), style.GREY)
+    put("tray_hdpe", hf.tray(), "#FFFDF2")
+    for c in frame.base_parts():
+        if c.label.startswith(("bucket", "headlight", "pi5", "battery", "bno")):
+            put(c.label, c, style.GREY)
 
     # sensors
     x, cz = p["c1_x"], p["c1_base"]

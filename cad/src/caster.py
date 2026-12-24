@@ -3,8 +3,8 @@
 # ///
 """A swivel caster in two links, as the simulator has it.
 
-caster_fork: origin on the swivel pin, 50 mm above the wheel axle (the fork link's frame); the top plate bolts
-under the lower rail. caster_wheel: origin at the axle centre, axle along Y. The wheel trails `caster.trail`
+caster_fork: origin on the swivel pin, 50 mm above the wheel axle (the fork link's frame); its top
+plate does not swivel and is in drive_mount.py. caster_wheel: origin at the axle centre, axle along Y. The wheel trails `caster.trail`
 behind the pin when the cart drives forward.
 """
 import build123d as bd
@@ -20,11 +20,12 @@ def fork_shape():
     c = p["caster"]
     r, trail, w = params.mm(c["radius"]), params.mm(c["trail"]), params.mm(c["width"])
     top = params.mm(p["body"]["frame"]["z_min"]) - (r + PIN_ABOVE_AXLE)      # underside of the lower rail, fork frame
-    plate = bd.Pos(0, 0, top - 2.5) * bd.Box(70, 60, 5)
-    plate.label, plate.color = "caster_plate", bd.Color(style.METAL)
-    out = [plate]
+    yoke = top - 16                                                          # under the still plate (4 mm) and the ball race
+    race = bd.Pos(0, 0, yoke + 6) * bd.Cylinder(24, 12) + bd.Pos(-trail / 2, 0, yoke - 2) * bd.Box(trail + 30, w + 14, 4)
+    race.label, race.color = "caster_race", bd.Color(style.METAL)
+    out = [race]
     for sy in (1, -1):
-        leg = bd.Pos(-trail / 2, sy * (w / 2 + 5), (top - 5 - PIN_ABOVE_AXLE - 10) / 2) * bd.Box(trail + 30, 4, top - 5 + PIN_ABOVE_AXLE + 10)
+        leg = bd.Pos(-trail / 2, sy * (w / 2 + 5), (yoke - 4 - PIN_ABOVE_AXLE - 10) / 2) * bd.Box(trail + 30, 4, yoke - 4 + PIN_ABOVE_AXLE + 10)
         leg.label, leg.color = f"caster_leg_{'left' if sy > 0 else 'right'}", bd.Color(style.METAL)
         out.append(leg)
     return bd.Compound(children=out, label="caster_fork")

@@ -9,6 +9,7 @@ cut_coupon is the first thing to cut: it tells whether our machine's holes and e
 import build123d as bd
 from cad import model
 
+import drive_mount as d
 import hybrid_frame as hf
 import sensor_mounts as m
 
@@ -55,6 +56,23 @@ def cut_floor():
 
 
 @model
+def cut_tray():
+    return outline(hf.tray(), (0, 0, 205 + hf.FLOOR_T + hf.TRAY_T / 2), m.X, m.Z, "cut_tray")
+
+
+@model
+def cut_drive_plate():
+    n = d.numbers()
+    return outline(d.drive_plate(), (0, (n["plate_in"] + n["plate_out"]) / 2, 0), m.X, m.neg(m.Y), "cut_drive_plate")
+
+
+@model
+def cut_motor_plate():
+    n = d.numbers()
+    return outline(d.motor_plate(), (0, n["face"] + n["thin"] / 2, 0), m.X, m.neg(m.Y), "cut_motor_plate")
+
+
+@model
 def cut_coupon():
     """110 x 40, with the real holes (M3, M4, M5) in 0.2 mm steps and one 20 mm notch that must slide over the rail."""
     s = m.ext(0, 110, 0, 40, 0, m.T)
@@ -72,4 +90,7 @@ if __name__ == "__main__":
     cut_camera_plate()
     cut_foot_tee()
     cut_floor()
+    cut_tray()
+    cut_drive_plate()
+    cut_motor_plate()
     cut_coupon()

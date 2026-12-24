@@ -1,6 +1,6 @@
 # What is proven, on the computer only
 
-Models: `cad/src/sensor_mounts.py`, `cad/src/hybrid_frame.py`. Strength: `proof/fea_models.py`, `proof/run_fea.py` (CalculiX, static, linear, automatic mesh).
+Models: `cad/src/sensor_mounts.py`, `hybrid_frame.py`, `drive_mount.py`, all part of `cart.py`. Strength: `proof/fea_models.py`, `proof/run_fea.py` (CalculiX, static, linear, automatic mesh).
 
 ## Strength, 50 N (11 lb) at the sensor
 
@@ -22,6 +22,29 @@ one-sided-tab version has no load on the page we read. Earlier versions: printed
 at the front bracket.
 
 At 5 g (R7) the loads are 5 N on the 2D LiDAR, 3 N on the camera and about 30 N at the 3D LiDAR, so about 60 % of the table or less. Prints pass 4.
+
+## Drive plates, 1/4 in 6061 (`fea_drive.py`, `run_fea_drive.py`)
+
+Load where the tyre meets the ground. 111 N is the most a drive wheel carries standing still (D-030's estimate).
+
+| Case, per wheel | Drive plate, lowest factor | Tie rails | Moves at the ground, mm |
+| --- | --- | --- | --- |
+| Standing, 111 N | 11 | 12 | 0.4 |
+| Bump, 333 N up, both wheels | **3.0** | 4.4 | 1.1 |
+| Bump, one wheel | 3.0 | 4.4 | 1.1 |
+| Skid sideways, 100 N, with 111 N up | 4.0 | 4.4 | 1.5 |
+| Hard braking, 46 N, with 111 N up | 7.7 | 11.6 | 0.6 |
+
+The bump cases' peak still rose with a finer mesh, so read 3.0 as "about 3". Plates touch the rail only at their screws; screws do not slip in the model.
+By hand, the long M4 screws in a 333 N bump: 750 N on the outer block, 187 N a screw, 1.8 N.m of bending each, against about 4 N.m before the
+spacer lifts off its plate (4 kN of clamping). So they must be tight. **The shaft itself is not covered:** 376 MPa by hand in that bump
+([sums](../2026-12-24-motor-5204/README.md)), and its steel is unknown.
+
+## Rear mast (`fea_rear_mast`)
+
+50 N at its top: moves 3.9 mm fore and aft, 3.2 sideways. The model's lowest factor is **0.9 to 1.3 at the edge of the upper brackets**, where a wedge is glued
+to the thin wall of a square tube that stands in for the rail; that peak rose with the mesh. By hand the rail bends at 30 MPa (factor 7), and each upper bracket
+carries about 85 N. Open until test 12.
 
 ## Movement (R6): just met on the computer
 
