@@ -30,16 +30,17 @@ Anyone can change these in the CAD file (D-031). Biggest consequence first.
 
 ## What is not good enough yet
 
-- **The post still moves too much.** Pushed with 11 lb at the 3D LiDAR it leans about 3 mm on the computer, and the real bolted one will lean
-  more. That puts its natural shake at 29 a second at best; we asked for 30 (R6). Next version: carry the post down to the lower frame.
-- **One bought bracket at the post's foot is not proven.** The computer shows a stress peak above its limit in one corner; by hand it carries
-  about 72 % of the load its maker allows for that family. Test 4 in [`tests.md`](tests.md) settles it.
+- **The post only just makes its stiffness goal.** Pushed with 11 lb at the 3D LiDAR it leans about 2 mm on the computer, a natural shake of about 32 a
+  second; the goal is 30 (R6). Real bolted joints give more, so it may miss. Tests 4 and 5 in [`tests.md`](tests.md) say. Most of the lean was the thin post itself
+  bending, so it is now a 20 x 40 rail instead of 20 x 20.
+- **The two brackets in front of the post's foot are not proven.** The computer shows a stress peak near the limit in one corner; by hand each carries about
+  36 % of the load its maker allows for that family. Test 4 settles it.
 - **Edges:** 3.2 mm plate cannot be rounded by 2 mm (R19). File the edges until they do not catch a cotton bud.
 - Not checked: heat, rain, vibration over time, how the cable plugs fit, the depth of the rail's slot.
 
 ## Is it lighter?
 
-**No, about the same: 6.1 kg before and after** for the frame, floor and mounts, out of about 17 kg (37 lb) for the empty cart. The lighter floor
+**No, about the same: 6.1 kg before, 6.3 kg now** for the frame, floor and mounts, out of about 17 kg (37 lb) for the empty cart. The lighter floor
 and shorter rails pay for the stiffer post. All estimates; nothing has been weighed.
 
 | | Before, kg | This draft, kg |
@@ -47,9 +48,9 @@ and shorter rails pay for the stiffer post. All estimates; nothing has been weig
 | Rails | 2.9 | 2.5 |
 | Brackets, screws, nuts | 0.8 | 1.0 |
 | Floor | 1.9 (aluminium) | 1.3 (HDPE) |
-| 3D LiDAR, its post, plates and tube | 0.5 | 1.1 |
+| 3D LiDAR, its post, plates and tube | 0.5 | 1.3 |
 | Printed mounts | not counted | 0.2 |
-| **Sum** | **6.1** | **6.1** |
+| **Sum** | **6.1** | **6.3** |
 
 Where weight really is: battery 2.4, rails 2.5, wheels 2.0, casters 1.4, floor 1.3, motors 1.0 (goBILDA lists 501 g each), bucket 1.0.
 So plates and plastic do not make it much lighter. What would:
@@ -60,4 +61,4 @@ So plates and plastic do not make it much lighter. What would:
 
 ## Next
 
-Test 1 and test 2 need only one scrap plate, one piece of rail and one print. After them: post foot, then the drive wheel and its bearing.
+Test 1 and test 2 need only one scrap plate, one piece of rail and one print. After them: the drive wheel and its bearing.

@@ -30,7 +30,7 @@ def outline(solid, origin, x_dir, z_dir, name):
 
 @model
 def cut_l2_cheek():
-    return outline(m.l2_cheek(1), (0, 10 + m.T / 2, 0), m.X, m.neg(m.Y), "cut_l2_cheek")
+    return outline(m.l2_cheek(1), (0, m.POST_Y + m.T / 2, 0), m.X, m.neg(m.Y), "cut_l2_cheek")
 
 
 @model

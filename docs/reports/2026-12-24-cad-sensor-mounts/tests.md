@@ -37,15 +37,15 @@ You need: digital calipers, a luggage scale, a phone, a paint marker, hex keys, 
 - **Make:** the post, its foot plate, brackets, the tube and the two top rails, clamped to a table. Put a 230 g stand-in on the 3D LiDAR plate.
 - **Do:** draw a paint line across every joint, so slipping shows as a broken line. Stand a ruler next to the top. Pull 5 kg at the top with the scale: back,
   forward, left, right.
-- **Pass:** the top moves less than 6 mm (the computer says 3, and bolts always give more), comes back to within 1 mm, and no paint line is broken.
-- **Fail tells you:** broken paint line: the joint slips; more torque or one more screw. No broken line but it stays bent: the front bracket gave way; use a bigger one.
-  More than 6 mm but it comes back: strong but too soft; carry the post down to the lower frame.
+- **Pass:** the top moves less than 4 mm (the computer says 2, and bolts always give more), comes back to within 1 mm, and no paint line is broken.
+- **Fail tells you:** broken paint line: the joint slips; more torque or one more screw. No broken line but it stays bent: the front brackets gave way; use bigger ones.
+  More than 4 mm but it comes back: strong but too soft; look for the joint that opens, and stiffen that one first.
 
 ## 5. How fast does it shake? (same setup)
 
 - **Do:** film the top against the ruler in slow motion (240 pictures a second). Flick it with a finger. Count the pictures for 5 full swings; swings per second
   = 5 x 240 / pictures.
-- **Pass:** 30 a second or more, so 5 swings in 40 pictures or fewer. The computer says at best 29, so **we expect this to fail**.
+- **Pass:** 30 a second or more, so 5 swings in 40 pictures or fewer. The computer says 32 at best, so **it may well fail**.
 - **Fail tells you:** how much stiffer it must get. Twice as fast needs four times as stiff. Under 20, change the design before the LiDAR goes on: it takes about 10 scans a second.
 
 ## 6. Does it look level? (sensors on)

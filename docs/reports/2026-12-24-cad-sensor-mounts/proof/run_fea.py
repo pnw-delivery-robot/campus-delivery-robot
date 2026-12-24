@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-HOLD = {"fea_mast": [], "fea_mast_clamped": [], "fea_camera": [(-18.4, 0, 466), (-18.4, 0, 492)],
+HOLD = {"fea_mast": [], "fea_mast_clamped": [], "fea_camera": [(-18.4, y, z) for y in (-10, 10) for z in (466, 492)],
         "fea_c1": [(120, 38, 212), (120, -38, 212), (52, 0, 212)], "fea_tof": [(120, 128, 211), (120, 172, 211)]}
 ASA = {"name": "ASA, across the layers", "E_MPa": 2000, "nu": 0.38, "yield_MPa": 9.0}
 A6061 = {"name": "6061-T6, least yield", "E_MPa": 69000, "nu": 0.33, "yield_MPa": 241}
@@ -20,7 +20,7 @@ A6063 = {"name": "cast or 6063 aluminium", "E_MPa": 69000, "nu": 0.33, "yield_MP
 RAIL = {"name": "MISUMI rail", "E_MPa": 69972, "nu": 0.33, "yield_MPa": 205}
 T52 = {"name": "6063-T52, least yield", "E_MPa": 69000, "nu": 0.33, "yield_MPa": 110}
 MAST = {"sensor": A6063, "head": RAIL, "post": RAIL, "cross": RAIL, "tube": T52, "bracket_l": A6063,
-        "bracket_r": A6063, "plate": A6061, "cheek_l": A6061, "cheek_r": A6061, "tee": A6061, "bracket_f": A6063}
+        "bracket_r": A6063, "plate": A6061, "cheek_l": A6061, "cheek_r": A6061, "tee": A6061, "bracket_f": A6063, "bracket_g": A6063}
 PUSH = {"fore_aft": (50, 0, 0), "sideways": (0, 50, 0), "down": (0, 0, -50)}
 
 

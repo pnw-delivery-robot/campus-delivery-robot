@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "cad" / "src"))
 import sensor_mounts as m  # noqa: E402
 
 RAIL_BORE = (20 ** 4 - 12 * 7420) ** 0.25           # MISUMI HFS5-2020: I = 7,420 mm4
+BORE_X, BORE_Y = 16.62, 34.19                       # HFS5-2040 across the cart: 13,580 fore and aft, 51,300 sideways
 
 
 def group(name, **parts):
@@ -34,11 +35,20 @@ def rail(x0, x1, y0, y1, z0, z1, axis):
     return m.ext(x0, x1, y0, y1, z0, z1) - m.ext(*box[0], *box[1], *box[2])
 
 
+def post(end):
+    x, y = BORE_X / 2, BORE_Y / 2
+    return m.ext(-40, -20, -m.POST_Y, m.POST_Y, end, m.POST_TOP) - m.ext(-30 - x, -30 + x, -y, y, end - 1, m.POST_TOP + 1)
+
+
 def head():
     a, b, c, d = (m.l2_at(-m.T - x, t) for x, t in ((20, -88), (0, -88), (0, 52), (20, 52)))
-    e = (20 - RAIL_BORE) / 2
+    e = (20 - BORE_X) / 2
     bore = [m.l2_at(-m.T - x, t) for x, t in ((20 - e, -89), (e, -89), (e, 53), (20 - e, 53))]
-    return m.prism([a, b, c, d], -10, 10) - m.prism(bore, -RAIL_BORE / 2, RAIL_BORE / 2)
+    return m.prism([a, b, c, d], -m.POST_Y, m.POST_Y) - m.prism(bore, -BORE_Y / 2, BORE_Y / 2)
+
+
+def front(y):
+    return m.hf.wedge((-20, y, 385), (1, 0, 0), (0, 0, 1), (0, 1, 0)) - m.ext(-21, -19.4, y - 15, y + 15, 384, 386)
 
 
 def mast(name, end):
@@ -47,12 +57,12 @@ def mast(name, end):
     tx, tz, w = -20 + m.TUBE, 385 - m.TUBE, m.WALL
     return group(
         name, sensor=m.rod(p["l2_base"], p["l2_axis"], 65, 75), plate=m.l2_plate(), head=head(),
-        cheek_l=m.l2_cheek(1), cheek_r=m.l2_cheek(-1), post=rail(-40, -20, -10, 10, end, m.POST_TOP, 2),
+        cheek_l=m.l2_cheek(1), cheek_r=m.l2_cheek(-1), post=post(end),
         cross=rail(-40, -20, -180, 180, 365, 385, 1), tee=m.foot_tee(),
         tube=m.ext(-19.5, tx, -200, 200, tz, 385) - m.ext(-19.5 + w, tx - w, -201, 201, tz + w, 385 - w),
-        bracket_f=m.hf.wedge((-20, 0, 385), (1, 0, 0), (0, 0, 1), (0, 1, 0)) - m.ext(-21, -19.4, -15, 15, 384, 386),
-        bracket_l=m.hf.wedge((-30, 10, 385), (0, 1, 0), (0, 0, 1), (1, 0, 0)),
-        bracket_r=m.hf.wedge((-30, -10, 385), (0, -1, 0), (0, 0, 1), (1, 0, 0)))
+        bracket_f=front(-10), bracket_g=front(10),
+        bracket_l=m.hf.wedge((-30, 20, 385), (0, 1, 0), (0, 0, 1), (1, 0, 0)),
+        bracket_r=m.hf.wedge((-30, -20, 385), (0, -1, 0), (0, 0, 1), (1, 0, 0)))
 
 
 @model

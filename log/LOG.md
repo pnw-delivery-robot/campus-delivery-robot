@@ -7,10 +7,11 @@ a parts list, a weight table and real-life tests, all in `docs/reports/2026-12-2
 Evidence, on the computer only: the models' own fit checks pass; `cad run cad/src/checks.py` ok (the cart itself is unchanged); at 50 N on each sensor
 every part keeps a safety factor of 2 or more, except the corner brackets at the post's foot (`proof.md`).
 Problems found: a post fixed to one 2020 cross rail alone twists it, so a square tube was added; the first, printed 3D LiDAR holder failed (0.6) and is now
-cut aluminium; the hybrid frame is not lighter (about 6.1 kg either way).
-Didn't finish: the post's shake is just under the goal (29 against 30 a second, at best); the front bracket at its foot is not proven; nothing is in
+cut aluminium; most of the post's lean was the 20 x 20 rail itself, so it is a 20 x 40 rail now;
+the hybrid frame is not lighter (about 6.1 kg before, 6.3 now).
+Didn't finish: the post's shake just meets the goal (32 against 30 a second, with joints glued in the model); the front brackets at its foot are not proven; nothing is in
 `cart.py`, the params or `checks.py`; no part made or bought.
-Next: tests 1 and 2 of `tests.md`; the post's foot, version 2; then the drive wheel and its bearing.
+Next: tests 1 and 2 of `tests.md`; then the drive wheel and its bearing.
 
 ## 2026-12-24 (first version first: the team reviews in the CAD) · Claude, for Jih · docs/cad-first-version
 D-031: until further notice CAD work does not wait for approval first. We make a first version and the team reviews it by working in
