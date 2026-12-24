@@ -1,6 +1,6 @@
 # Settings for the decision logger. This file lives in the private repo.
 
-discord_server_id: "000000000000000000"   # right-click the server name in Discord, Copy Server ID
+discord_server_id: ""                     # only needed if the bot is in more than one server
 timezone: America/Chicago
 decision_log: log/DECISIONS.md            # in the public repo
 documents: ["README.md", "docs/*.md", "params/*.yaml"]   # checked for lines a decision makes out of date

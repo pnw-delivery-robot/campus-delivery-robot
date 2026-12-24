@@ -165,6 +165,33 @@ def test_reads_every_page_and_skips_bots_and_off_limits_channels():
     assert discord.read_new({k: v for k, v in reading.newest.items()}, 0).messages == []
 
 
+def test_the_check_finds_the_server_and_the_people_by_itself(capsys):
+    class OneServer(PretendDiscord):
+        def get(self, path, **params):
+            if path == "/users/@me/guilds":
+                return [{"id": "55", "name": "Robot team"}]
+            if path.endswith("/messages"):
+                return self._messages.get(path.split("/")[2], [])
+            return super().get(path, **params)
+
+    config = {**CONFIG, "discord_server_id": ""}
+    messages = {"7": [raw(1, "secret plans"), raw(2, "ok", "zed_9")]}
+    cli.check_setup(OneServer([room("7", "wheels"), room("8", "resources")], messages, config))
+    shown = capsys.readouterr().out
+    assert config["discord_server_id"] == "55" and "Robot team" in shown and "#wheels" in shown and "#resources (config" in shown
+    assert "ana_1, Ana_1, Ana" in shown and "zed_9, Zed_9, not listed yet" in shown and "secret plans" not in shown
+
+
+def test_two_servers_need_a_choice():
+    class TwoServers(PretendDiscord):
+        def get(self, path, **params):
+            return [{"id": "5", "name": "A"}, {"id": "6", "name": "B"}]
+
+    with pytest.raises(DiscordError, match="discord_server_id"):
+        TwoServers([], {}, {**CONFIG, "discord_server_id": ""}).find_server()
+    assert TwoServers([], {}, {**CONFIG, "discord_server_id": "6"}).find_server() == "B"
+
+
 def test_blank_messages_explain_the_missing_switch():
     first = time_to_id(NOW)
     with pytest.raises(DiscordError, match="Message Content"):

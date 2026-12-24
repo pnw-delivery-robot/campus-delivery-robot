@@ -87,6 +87,19 @@ class Discord:
                 else:
                     raise DiscordError(error.code, f"Discord answered {error.code} for {path}") from None
 
+    # --- which server ---
+
+    def find_server(self) -> str:
+        """Fill in the server's id if config.yaml leaves it out. The bot is usually in only one."""
+        servers = self.get("/users/@me/guilds")
+        wanted = str(self.config.get("discord_server_id") or "")
+        matches = [s for s in servers if s["id"] == wanted] if wanted else servers
+        if len(matches) != 1:
+            names = ", ".join(f"{s['name']} ({s['id']})" for s in servers) or "none"
+            raise DiscordError(200, f"Put the right discord_server_id in config.yaml. The bot is in: {names}.")
+        self.config["discord_server_id"] = matches[0]["id"]
+        return matches[0]["name"]
+
     # --- which channels ---
 
     def channels(self) -> tuple[list[dict], list[str]]:
@@ -160,12 +173,7 @@ class Discord:
             raw_count += len(typed)
             empty_count += sum(_looks_blank(m) for m in typed)
             reading.messages += [self._clean(m, room) for m in typed if not _looks_blank(m)]
-        if raw_count >= 5 and empty_count == raw_count:
-            raise DiscordError(
-                200,
-                "Every message came back blank. Turn on Message Content for the bot: "
-                "Discord Developer Portal, your app, Bot, Privileged Gateway Intents.",
-            )
+        _complain_if_blank(raw_count, empty_count)
         reading.messages.sort(key=lambda m: m.id)
         return reading
 
@@ -177,6 +185,31 @@ class Discord:
             if len(page) < 100:
                 return found
             after = max(int(m["id"]) for m in page)
+
+    def who_talks_where(self) -> tuple[list[str], list[str], dict[str, str]]:
+        """For checking the setup: rooms the bot can read, rooms it can't, and who spoke lately.
+
+        It looks at up to 100 recent messages a room to see the names and that text comes through.
+        """
+        rooms, skipped = self.channels()
+        readable, people = [], {}
+        raw_count = empty_count = 0
+        for room in rooms:
+            try:
+                raw = self.get(f"/channels/{room['id']}/messages", limit=100)
+            except DiscordError as error:
+                if error.status != 403:
+                    raise
+                skipped.append(f"#{room['name']} (the bot has no access)")
+                continue
+            readable.append(room["name"])
+            typed = [m for m in raw if _typed_by_a_person(m)]
+            raw_count += len(typed)
+            empty_count += sum(_looks_blank(m) for m in typed)
+            for user in (m["author"] for m in typed):
+                people[user["username"]] = user.get("global_name") or user["username"]
+        _complain_if_blank(raw_count, empty_count)
+        return readable, skipped, people
 
     def around(self, channel_id: int, channel: str, message_id: int, limit: int = 30) -> list[Message]:
         """The conversation around one message, read again from Discord. Empty if it's gone."""
@@ -217,6 +250,15 @@ class Discord:
             text=hide_secrets(text.strip()),
             reply_to=int(reply["message_id"]) if raw["type"] == 19 and reply.get("message_id") else None,
             reactions=reactions,
+        )
+
+
+def _complain_if_blank(raw_count: int, empty_count: int) -> None:
+    if raw_count >= 5 and empty_count == raw_count:
+        raise DiscordError(
+            200,
+            "Every message came back blank. Turn on Message Content for the bot: "
+            "Discord Developer Portal, your app, Bot, Privileged Gateway Intents.",
         )
 
 

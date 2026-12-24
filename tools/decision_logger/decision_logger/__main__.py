@@ -1,4 +1,4 @@
-"""python -m decision_logger {daily,publish,evaluate}. See README.md."""
+"""python -m decision_logger {check,daily,publish,evaluate}. See README.md."""
 from __future__ import annotations
 
 import argparse
@@ -18,7 +18,7 @@ from .write import draft_file, one_line, review_note, write_entry
 
 def load_config(private: Path) -> dict:
     config = yaml.safe_load((private / "config.yaml").read_text(encoding="utf-8"))
-    missing = [k for k in ("discord_server_id", "timezone", "decision_log") if not config.get(k)]
+    missing = [k for k in ("timezone", "decision_log") if not config.get(k)]
     if missing:
         raise SystemExit(f"config.yaml is missing {', '.join(missing)}.")
     return config
@@ -61,6 +61,19 @@ def daily(private: Path, repo: Path, config: dict, discord, claude, now: datetim
     return drafts
 
 
+def check_setup(discord) -> None:
+    """Show what the bot can see before any of it goes to Claude."""
+    print(f"Server: {discord.find_server()}")
+    readable, skipped, people = discord.who_talks_where()
+    print(f"\nIt will read {len(readable)} channels and threads:")
+    print("".join(f"  #{name}\n" for name in readable), end="")
+    print("\nIt will skip:")
+    print("".join(f"  {name}\n" for name in skipped) or "  nothing\n", end="")
+    print("\nPeople who spoke lately (username, name on Discord, name in config.yaml):")
+    for username, shown in sorted(people.items()):
+        print(f"  {username}, {shown}, {discord.people.get(username.lower(), 'not listed yet')}")
+
+
 def earlier_messages(discord, state: State, group) -> list:
     """What was said just before the new messages, so a bare "yeah do that" makes sense."""
     first = {}
@@ -85,6 +98,8 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--since", help="read from this day instead, like 2026-12-01")
         else:
             command.add_argument("--body", type=Path, required=True, help="where to put the pull request's text")
+    look = commands.add_parser("check", help="show which channels and people the bot sees (doesn't use Claude)")
+    look.add_argument("--private", type=Path, required=True, help="the private repo's folder")
     check = commands.add_parser("evaluate", help="test the judgement on made-up conversations (uses the API)")
     check.add_argument("--only", help="run one example by name")
     args = parser.parse_args(argv)
@@ -108,11 +123,16 @@ def main(argv: list[str] | None = None) -> int:
         token = os.environ.get("DISCORD_BOT_TOKEN")
         if not token:
             raise SystemExit("DISCORD_BOT_TOKEN isn't set.")
+        discord = Discord(token, config)
+        if args.command == "check":
+            check_setup(discord)
+            return 0
+        discord.find_server()
         since = None
         if args.since:
             since = datetime.fromisoformat(args.since).replace(tzinfo=timezone.utc)
         claude = Claude(config.get("model") or "claude-opus-5-6")
-        daily(args.private, args.repo, config, Discord(token, config), claude, datetime.now(timezone.utc), since)
+        daily(args.private, args.repo, config, discord, claude, datetime.now(timezone.utc), since)
         print(f"Claude read {claude.tokens_in:,} tokens and wrote {claude.tokens_out:,}.")
         return 0
     except (BadKey, DiscordError, NoAnswer, NotSafe) as problem:

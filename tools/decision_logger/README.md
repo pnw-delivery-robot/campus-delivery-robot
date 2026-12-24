@@ -61,9 +61,11 @@ About 20 minutes, once. You paste the keys into GitHub yourself; nobody else nee
    Pull requests.
 6. **Add the three keys** to the private repo under Settings, Secrets and variables, Actions: `DISCORD_BOT_TOKEN`,
    `ANTHROPIC_API_KEY` and `PUBLIC_REPO_TOKEN`.
-7. **Try the judgement first** (below), then press "Run workflow" on "Read the chat". To catch up on older decisions, give
+7. **See what the bot sees.** In the private repo, go to Actions and run "Check the setup". It lists the channels and the
+   people without sending anything to Claude. Use it to fill in `people` in `config.yaml`.
+8. **Try the judgement** (below), then press "Run workflow" on "Read the chat". To catch up on older decisions, give
    it a start date.
-8. When you trust it, uncomment the two `schedule` lines in `daily.yml` and it runs every morning.
+9. When you trust it, uncomment the two `schedule` lines in `daily.yml` and it runs every morning.
 
 ## Is it any good at judging?
 
