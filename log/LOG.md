@@ -29,9 +29,17 @@ Did, after Jih saw floors that flicker, walls and roofs that clip through, and b
 Results, SIMULATION ONLY, scratch build in the cloud (no Unity there): `build_all.py` every
 layer and layer check; the landmarks layer rebuilt after its last fix, 15 of 15 (14 before: flicker is new); looks, buildings,
 walk lines, ground look pass; `unity_bridge` 63 passed (Python 3.10.12). The private interiors have 33 checks now.
-Not run: anything in Unity, including the C# change of 23 Dec evening.
-Next, on Jih's Mac, in a separate copy: BuildAll, Report, EditMode, `CartCampusTests`, the timing tests, pictures of both
-halls from outside and through a window. Then push, if clean (Jih, 23 Dec: "test then push").
+In Unity, on Jih's Mac in a separate copy, SIMULATION ONLY: `build_all.py` every check; BuildAll and Report 0 errors, 0
+warnings; EditMode 124 passed, 1 skipped (the C# change of 23 Dec evening compiled, its new test passes);
+`CartCampusTests` 3/3; `CartDriveTests` 2/4 (the known `Lip_SlowCasterStall_ReproducesGazebo` and
+`BrakeTip_TipsBeyondHandLimit`, same numbers); timing tests 3/3. 40 pairs of pictures a few millimetres apart show no
+flicker; nobody has walked it yet. The interiors pass 32 of their 33 checks (a few centimetres of a ceiling and of wall
+linings cross the shell in Griffin and Nelson).
+Seen in the pictures, still wrong: a thin strip of sky in Peregrine's west and east ground-floor stair halls, where the
+porch-side wall meets the ceiling; a pale strip and a small wedge on Griffin's north side; the canopy ceiling at Fitness's
+north entrance stops short; a line of grass before Student Union's south doors; the garage's ground level looks bare.
+Close to a limit: 5,689 of 5,900 batches (car park view), 5,198 of 5,400 (class change), interiors 59.5 of 60 MB, landmarks 13.8 of 15 MB.
+Next: round 2, those five, the two crossings, and room under the limits before anything is added.
 
 ## 2026-12-23 evening (run in Unity: three faults seen and fixed; walls that faced the wrong way; low blocks) · Claude, the campus session in the cloud · feat/campus-round-2
 Did: 3697adc was run in Unity on Jih's Mac, in a separate copy (results below). Three faults showed that no check knew.
