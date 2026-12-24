@@ -9,7 +9,7 @@
 - caster sweep: a caster swung to any angle never enters the frame, the deck parts or a driven wheel
 - driven wheels clear the frame
 - drive axle: the tyre clears the frame, the outer pillow block clears the hub, enough shaft is inside the hub, the two
-  motors keep room between them
+  motors keep room between them; the brake (at its assumed length) has air; the outer block holds the wheel in and out
 - fit: no part of the body is inside another one, except a screw in its thread and a shaft in its motor
 - bracket: it also fits when the corner brackets turn out to have 20 mm legs (the model draws 30, the largest they can be)
 - screw depth: how far each M5 screw stands in a rail's slot, for the screws that are drawn
@@ -29,6 +29,7 @@ import build123d as bd
 
 import hybrid_frame as hf
 from cart import place_links
+from components import load as load_components
 from frame import build_parts
 from lib import params
 
@@ -40,10 +41,10 @@ HUB_GRIP_MM = 16.0       # least shaft inside the 20 mm hub, so both pinch bolts
 MOTOR_GAP_MM = 20.0      # least room between the backs of the two motors, for their plugs: chosen
 SLOT_MM = (3.5, 6.0)     # least and most screw past a rail's face: chosen; a generic 6 mm slot is 6.0 deep, the maker's was not found (test 2)
 IN_AN_END = ("screw_tie", "screw_post_axial", "screw_end_top", "screw_gps")      # these go into a tapped end, not a slot
-RAILS = ("lower_", "top_", "upright", "lidar_rail", "bucket_rail", "caster_rail", "post", "mast", "l2_head_rail", "battery_stop")
-LID_WAY = ((0, 0, 58), (30, 0, 58), (30, 420, 58))          # up, forward, out to the left
+RAILS = ("lower_", "top_", "upright", "lidar_rail", "caster_rail", "post", "mast", "l2_head_rail", "battery_stop")
+LID_WAY = ((0, 0, 72), (30, 0, 72), (30, 420, 72))          # up, forward, out to the left
 TRAY_WAY = ((0, 0, 32), (0, 420, 32))                       # up over the frame's brackets, out to the left
-ON_TRAY = ("tray_hdpe", "jetson", "roboclaw", "dcdc", "dcdc_5v", "fuse_disconnect", "estop_contactor")
+BRAKE_AIR_MM = 0.5       # least air between the brake and the collar, which turns: chosen
 NOT_SOLID = ("axle_left", "axle_right")     # the axle passes through its wheel on purpose
 
 
@@ -136,10 +137,16 @@ def main():
             "outer_block_to_the_hub": round(hub.min.Y - far.max.Y, 1),
             "shaft_inside_the_hub": round(min(shaft.max.Y, hub.max.Y) - hub.min.Y, 1),
             "wheel_middle_outside_the_outer_block": round(middle - far.center().Y, 1),
-            "between_the_two_motors": round(motor.min.Y - y["gearmotor_right"].max.Y, 1)}
+            "between_the_two_motors": round(motor.min.Y - y["gearmotor_right"].max.Y, 1),
+            "between_the_bearings": round(far.center().Y - y["pillow_block_inner_left"].center().Y, 1),
+            "brake_length_assumed": round(y["brake_left"].size.Y, 1),
+            "brake_to_the_collar": round(y["collar_left"].min.Y - y["brake_left"].max.Y, 1),
+            "wheel_can_move_out": round(far.min.Y - y["shim_collar_left"].max.Y + y["shim_collar_left"].min.Y - y["collar_left"].max.Y, 2),
+            "wheel_can_move_in": round(y["ring_hub_left"].min.Y - far.max.Y + hub.min.Y - y["ring_hub_left"].max.Y, 2)}
     ok = (axle["tyre_to_the_frame"] >= TYRE_GAP_MM and axle["shaft_inside_the_hub"] >= HUB_GRIP_MM
-          and axle["outer_block_to_the_hub"] >= HUB_GAP_MM and axle["between_the_two_motors"] >= MOTOR_GAP_MM)
-    results["drive_axle_mm"] = {**axle, "note": "provisional: goBILDA wheel, hub and blocks, a first pick", "pass": ok}
+          and axle["outer_block_to_the_hub"] >= HUB_GAP_MM and axle["between_the_two_motors"] >= MOTOR_GAP_MM
+          and axle["brake_to_the_collar"] >= BRAKE_AIR_MM and abs(axle["wheel_can_move_out"]) < 0.05 and abs(axle["wheel_can_move_in"]) < 0.05)
+    results["drive_axle_mm"] = {**axle, "note": "provisional: goBILDA wheel, hub and blocks, StepperOnline brake (its length is assumed), a first pick", "pass": ok}
     if not ok:
         failed.append("drive_axle")
 
@@ -179,7 +186,8 @@ def main():
 
     # can it be opened, bucket and rails in place?
     lid = way_out(named, ("electronics_cover", "electronics_cover_fan"), ("none",), LID_WAY)
-    tray = way_out(named, ON_TRAY, ("electronics_cover", "screw_"), TRAY_WAY)
+    on_tray = ("tray_hdpe", *(k for k in load_components()["layout"] if k not in hf.ON_FLOOR))
+    tray = way_out(named, on_tray, ("electronics_cover", "screw_"), TRAY_WAY)
     results["taking_apart"] = {"lid_way_mm": LID_WAY, "lid_hits": lid, "tray_way_mm": TRAY_WAY, "tray_hits": tray, "pass": not lid and not tray}
     if lid or tray:
         failed.append("taking_apart")

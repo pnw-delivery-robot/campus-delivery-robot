@@ -65,7 +65,7 @@ These are the numbers in `params/cart.yaml`. x is measured forward from the driv
 | Battery | 12 V 20 Ah LiFePO4 with a 30 A BMS; reference product Bioenno BLF-1220A (256 Wh, 2.4 kg) | about 5 h of driving on the flat, 4.4 h at night with the lights; worst case 23.3 A against the 30 A limit (power budget, an estimate). Samudra and JacJac to confirm |
 | Lights | 2 LED lights, about 3 W each, on the front top rail | for the camera at night |
 | Frame | 2020 extrusion, 0.60 × 0.40 m, deck plate 0.21 m above the ground | battery low and just behind the drive axle: 62 % of the weight on the driven wheels |
-| Cargo | a 30 L bucket or tote strapped on the top rails, rim at 0.635 m | no lid, no lock |
+| Cargo | a 30 L bucket or tote strapped on the top rails, rim at 0.638 m | no lid, no lock |
 | Size | 0.678 × 0.554 × 0.868 m with the mast (24 Dec) | from the CAD checks |
 | Mass | 17.0 kg empty, 22.0 kg with 5 kg of cargo | estimate, mostly typical weights; lighter than the first draft because the battery is a 2.4 kg pack |
 | Speed on slopes | 0.5 m/s (the curb detector's rule) | |

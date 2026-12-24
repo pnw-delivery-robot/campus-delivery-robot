@@ -18,9 +18,16 @@ First time on a computer: `uv tool install cad`, then `cad telemetry off` and `c
 | make the bucket lower or higher | `params/cart.yaml` | `bucket:` `z_max` | also `cargo:` `size` |
 | make the nose longer | `params/cart.yaml` | `frame:` `x_max` | move `lidar` and both `tof` poses by the same amount; `envelope` is the limit |
 | use another drive wheel | `params/cart.yaml` | `wheel:` and `track_width` | then `drive_axle` `wheel_web` and `hub` in `params/components.yaml`, from the maker's drawing |
+| **put in the brake's real length** | `params/components.yaml` | `brake:` `size`, second number | over 32.7 also change `brake_spacer` (goBILDA sells 38) and `track_width` in `cart.yaml`, 4 mm more for 2 mm of brake. The check says no when it is too long |
+| use another shaft collar | `params/components.yaml` | `drive_axle:` `collar` | outside, width, shim |
+| move the main switch or a button | `params/components.yaml` | `switch_panel:` | on the right side, outside the lid |
+| another floor thickness | `cad/src/hybrid_frame.py` | `FLOOR_T` | screw lengths follow by hand: `make_files.py` |
 | move the battery, Jetson, Pi, RoboClaw... | `params/components.yaml` | `layout:` | millimetres, middle of the part |
 | swap an electronics part | `params/components.yaml` | its `size` and `mass` | |
 | corner brackets of another size | `cad/src/hybrid_frame.py` | `BRACKET_LEG` | measure a real one first; 20 to 30 mm fit today |
+| another lid thickness | `cad/src/frame.py` | `LID_T` | the converters stand close under it: the check says |
+| bucket on another angle | `cad/src/hybrid_frame.py` | `BUCKET_ANGLE` | leg and thickness; also `bucket:` `z_min` and `z_max` in `cart.yaml` |
+| the brake's screw holes | `cad/src/drive_mount.py` | `BRAKE_AT` | turning them moves which corner of the bearing block stays empty (`BLOCK_LEFT_OUT`) |
 | a lower or higher electronics lid | `cad/src/frame.py` | `COVER` | last number; the check says whether it still comes off |
 | a thicker bumper | `params/cart.yaml` | `bumper:` | also `footprint` `x_max`; 15 mm fills the allowed length |
 | another caster | `cad/src/hybrid_frame.py` | `CASTER_BOLTS` | and `CASTER_PLATE` in `drive_mount.py` |
@@ -42,6 +49,13 @@ wheel's hub runs into the bearing block. Move it back, or make room. Do not swit
 | bucket 50 mm lower, 3D LiDAR 5 degrees higher, post 10 mm shorter, tie rails 5 mm higher, nose 10 mm longer | fits, everything followed |
 | wheels 6 mm closer each side | refused, and says why |
 | nose longer without moving its sensors | refused, and names the parts |
+| brake 34 mm long, 38 mm spacers, wheels 4 mm further apart | fits; 558 of 560 mm wide |
+| brake 36 mm long, nothing else changed | refused: it runs into the collar |
+| goBILDA's 9 mm collar beside the 32 mm brake | refused: it runs into the brake |
+| floor 1/4 in with brakes and relays | fits, but about 22.3 kg: over the 22 kg limit. 3/16 in gave 21.97 |
+| lighter lid, main switch, fuse block, K4 and GPS plate; bucket on angles, not rails | fits, 21.13 kg |
+| flat bars under the bucket | refused by hand sum: 8 mm of sag, nearly bends at a 3 g bump |
+| windows in the floor | not done: 0.12 kg saved, but softer under the tray and no longer a splash guard |
 
 ## In Onshape
 

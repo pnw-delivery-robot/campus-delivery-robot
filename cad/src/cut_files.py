@@ -83,7 +83,26 @@ def cut_drive_plate():
 @model
 def cut_motor_plate():
     n = d.numbers()
-    return outline(d.motor_plate(), (0, n["face"] + n["thin"] / 2, 0), m.X, m.neg(m.Y), "cut_motor_plate")
+    return outline(d.motor_plate(sunk=False), (0, n["face"] + n["thin"] / 2, 0), m.X, m.neg(m.Y), "cut_motor_plate")
+
+
+@model
+def cut_brake_plate():
+    """Seen from the wheel's side on the left of the cart, like the other small plates. The countersinks are made by hand."""
+    n = d.numbers()
+    return outline(d.brake_plate(sunk=False), (0, n["brake_plate"] + n["thin"] / 2, 0), m.X, m.neg(m.Y), "cut_brake_plate")
+
+
+@model
+def cut_outer_plate():
+    n = d.numbers()
+    return outline(d.outer_plate(sunk=False), (0, n["outer_plate"] + n["thin"] / 2, 0), m.X, m.neg(m.Y), "cut_outer_plate")
+
+
+@model
+def cut_switch_panel():
+    s = frame.switch_plate()
+    return outline(s, (0, s.bounding_box().center().Y, 0), m.X, m.neg(m.Y), "cut_switch_panel")
 
 
 @model
@@ -108,4 +127,7 @@ if __name__ == "__main__":
     cut_tray()
     cut_drive_plate()
     cut_motor_plate()
+    cut_brake_plate()
+    cut_outer_plate()
+    cut_switch_panel()
     cut_coupon()

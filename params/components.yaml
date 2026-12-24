@@ -84,6 +84,7 @@ sensors:
     status: verified
     qty: 1
     size: [25.4, 22.9, 4.6]
+    hole_pattern: [20.3, 17.8]          # M2.5, ASSUMED: holes 0.1 in from the edges as on its sister boards; lay the board on the floor and mark
     mass: 0.003
     interface: "I2C / UART-RVC / SPI, 3-5 V"
     size_source: "typical: Adafruit STEMMA QT breakout size"
@@ -148,17 +149,18 @@ compute:
     power_w: [0.5, 1.5]
     size_source: "typical"
   pi5:
-    part: "Raspberry Pi 5 (4 GB) in a case with a fan: the robot computer (D-015)"
+    part: "Raspberry Pi 5 (4 GB) with its cooler, on four stand-offs: the robot computer (D-015)"
     team: Mechatronics
     status: estimate                    # 4 GB as in the TurtleBot 4; list price $85-110 in late 2026 (sources disagree); the 8 GB board is $130-175
     qty: 1
-    size: [97.0, 66.0, 30.0]
+    size: [88.0, 58.0, 22.0]            # the 85 x 56 board with its sockets and cooler; it stands in the open: a rain cover is not drawn
+    hole_pattern: [58.0, 49.0]          # M2.5, 3.5 mm from the edges (Raspberry Pi mechanical drawing)
     mass: 0.090
     power_w: [4, 12]
     supply: "5 V, 5 A, from its own converter"
     does: "RoboClaw, LiDAR, GPS, IMU, curb sensors, command mux, safety monitor, localisation, path following"
     interface: "4 USB (RoboClaw, LiDAR, GPS, gamepad), I2C pins (2 x VL53L1X, BNO085), Ethernet to the Jetson"
-    size_source: "typical case around the 85 x 56 mm board (Raspberry Pi 5 mechanical drawing)"
+    size_source: "board and holes: Raspberry Pi 5 mechanical drawing; height with the cooler typical"
   lte_router:
     part: 4G LTE router
     team: Cybersecurity
@@ -216,6 +218,96 @@ power:
     hole_pattern: 32.0                  # four M4 holes on a 32 x 32 mm square
     # no mass: 9.8 g each on goBILDA's page, not counted in the cart's mass
     size_source: "goBILDA's 1603-0032-4008 drawing, read 2026-12-24"
+  brake:
+    part: "StepperOnline SWB-03, 24 V brake that clamps when its power is OFF (spring-applied), 2.0 N.m; one per drive wheel. PROVISIONAL (D-031), nothing bought"
+    team: Electrical
+    status: estimate                    # $32.67 on omc-stepperonline.com, 2026-12-24
+    qty: 2
+    size: [56.0, 32.0, 56.0]            # the middle number is its LENGTH along the shaft: ASSUMED. The drawing's text has a "32" but we could not see what it measures. Measure a sample first
+    bore: 8.0                           # round, +0.01 to +0.03 (maker's datasheet); our shaft is 8 mm REX
+    bolt_circle: 48.0                   # three M4 (maker's datasheet)
+    torque: 2.0                         # N.m, holding, dry (maker)
+    mass: 0.40
+    power_w: 11.5                       # +-10 %, all the time while driving
+    size_source: "maker's datasheet SWB-03_Full_Datasheet.pdf and product page, text only, read 2026-12-24"
+  brake_resistor:
+    part: "Arcol/Ohmite HS50 1R5, 1.5 ohm 50 W, one per motor, screwed to its drive plate"
+    team: Electrical
+    status: estimate
+    qty: 2
+    size: [93.0, 14.8, 28.0]            # with its two solder tags, as mounted on the drive plate's inner face
+    hole_pattern: [39.7, 21.4]
+    mass: 0.032
+    size_source: "datasheet: HS series table (RS), read 2026-12-24; the table's letters matched to the shape by us"
+  motor_relay:
+    part: "K2, K3: Schneider RPM22JD, 12 V coil, two changeover contacts (the second one is the interlock), each in a RPZF2 socket"
+    team: Electrical
+    status: estimate
+    qty: 2
+    size: [80.0, 30.0, 66.0]            # the socket's 30 mm width is the maker's, 80 x 66 (relay plugged in) ASSUMED
+    mass: 0.090                         # 36 g relay + 54 g socket (maker)
+    power_w: 0.85                       # coil (maker)
+    size_source: "relay 27 x 21 x 39 mm (RS); socket width and both weights: maker's datasheets; the rest assumed"
+  holding_relay:
+    part: "K4: TE V23074-A1001-A502, a small car relay, one closing contact, 30 A at 85 C, own resistor across its coil; plugged into a socket"
+    team: Electrical
+    status: estimate
+    qty: 1
+    size: [28.0, 28.0, 45.0]            # typical for a car relay in its socket; the maker's drawing was not readable
+    mass: 0.035                         # 20 g relay (maker's data sheet) + about 15 g of socket (typical); it was a RPM22JD, 90 g
+    power_w: 1.14                       # coil (maker)
+    size_source: "data sheet ENG_DS_V23074X0000A002_2101, read 2026-12-24, for the weight and the ratings; size typical"
+  board_brake:
+    part: "small board: C1 22 mF 35 V, R5 22 ohm, D7, and K7 (Omron G5V-2-DC9 with a 15 V zener), which reports that the brakes have their 24 V. Electrical decides"
+    team: Electrical
+    status: estimate
+    qty: 1
+    size: [56.0, 60.0, 40.0]            # ASSUMED; the capacitor is the largest part, typically 35 across and 50 long
+    mass: 0.100                         # typical: capacitor about 65 g, K7 6 g (maker), the rest and the board
+    power_w: 1.5                        # K7's coil and its zener: 24 V x 56 mA, through the 24 V converter
+    size_source: "typical"
+  signal_relay:
+    part: "K5: Omron G5V-2-DC12 on a small board"
+    team: Electrical
+    status: estimate
+    qty: 1
+    size: [15.0, 25.0, 15.0]
+    mass: 0.010
+    power_w: 0.5                        # assumed
+    size_source: "assumed"
+  low_voltage_relay:
+    part: "K6: Broyce LBVR/A 12-24VDC, opens the stop loop when the battery is low"
+    team: Electrical
+    status: estimate
+    qty: 1
+    size: [90.0, 17.5, 68.0]            # 17.5 wide is the maker's; 90 x 68 with a short rail under it ASSUMED (usual for this housing)
+    mass: 0.080                         # assumed
+    power_w: 1.0                        # assumed
+    size_source: "datasheet for the width, the rest assumed"
+  dcdc_24v:
+    part: "12 to 24 V converter for the brakes, 3 A, 72 W, sealed (elexp 78DCCON12V24V, $16.95)"
+    team: Electrical
+    status: estimate
+    qty: 1
+    size: [66.0, 60.0, 22.0]            # two sellers of the 3 A type: 66 x 58.1 x 21.3 and 66 x 60 x 22; elexp gives none
+    mass: 0.106
+    size_source: "typical: the same 3 A type at audiophonics.fr and zaitronics.com.au, read 2026-12-24"
+  main_switch:
+    part: "S1: Blue Sea 7220, 30 A breaker with a black toggle, 32 V DC, used as the main switch: only the E-stop is red. Fuse F1 stays"
+    team: Electrical
+    status: estimate
+    qty: 1
+    size: [19.1, 51.0, 63.5]            # x, depth behind the panel, z: ASSUMED, typical for this family (Carling A-series); no number was readable
+    mass: 0.08                          # maker's page bluesea.com/products/7220, read 2026-12-24; the 300 A switch 6006 before it was 0.29
+    size_source: "maker's page for weight and ratings, sizes typical"
+  panel_button:
+    part: "S3: Schneider XB5AA31 (plastic, 37 g; the metal XB4BA31 was 80), green, restart after a stop; and S5, brake release, spring return, not chosen (drawn the same size)"
+    team: Electrical
+    status: estimate
+    qty: 2
+    size: [30.0, 52.0, 42.0]            # x, whole depth, z (maker)
+    mass: 0.037
+    size_source: "data sheet: Schneider XB5AA31, read 2026-12-24"
   dcdc:
     part: "DC-DC converters: 12 V regulated for the Jetson, 5 V 5 A for the Raspberry Pi"
     team: Electrical
@@ -234,21 +326,22 @@ power:
     power_w: [0, 3]
     size_source: "typical"
   fuse_disconnect:
-    part: fuse block + main disconnect
+    part: "fuse block, eight ways with cover: Blue Sea 5046, 30 A a way, 100 A in all; F2, F4 to F8, F12, F13. F1, F9, F10, F11 are in-line"
     team: Electrical
     status: estimate
     qty: 1
-    size: [100.0, 60.0, 40.0]
-    mass: 0.200
-    size_source: "typical"
+    size: [44.5, 146.0, 33.3]           # 5-3/4 x 1-3/4 x 1-5/16 in (West Marine's page)
+    mass: 0.180                         # maker's page bluesea.com/products/5046, read 2026-12-24; the six-way 5025 was 0.25 and had too few ways
+    size_source: "maker's page for the weight, a shop's for the size"
   estop_contactor:
-    part: E-stop contactor (the mushroom button is on the rear mast)
+    part: "K1, E-stop contactor: Altran ALEV50, 12 V coil (the mushroom button is on the rear mast)"
     team: Electrical
     status: estimate
     qty: 1
-    size: [60.0, 45.0, 55.0]
-    mass: 0.250
-    size_source: "typical"
+    size: [58.0, 46.2, 52.5]            # the three largest numbers on its drawing; which is which is assumed
+    mass: 0.190
+    power_w: 5.5                        # coil (maker)
+    size_source: "datasheet: ALEV50, read 2026-12-24"
 
 frame:
   extrusion: {part: "2020 aluminium extrusion, 1000 mm x 20", team: Mechanical, status: verified, section_mm: 20}
@@ -262,29 +355,44 @@ frame:
 
 # How a drive wheel is held. The wheel is hollow on its inner side, so the outer bearing block sits inside it, almost under
 # the load. Along the axle, from the middle of the cart outward: the motor (its front end passes through the drive plate), the
-# drive plate, the motor's thin plate, spacers, inner block, spacers, outer block, hub, wheel. Four long M4 screws go from the
-# outer block to the drive plate. Millimetres; the right side is mirrored.
+# drive plate, the motor's thin plate, inner block, brake plate, brake, collar, outer plate, outer block, ring, hub, wheel. Four long
+# M4 screws go from the outer plate to the drive plate. Millimetres; the right side is mirrored.
 # PROVISIONAL (24 Dec 2026, docs/reports/2026-12-24-cad-sensor-mounts/): the team changes it in the CAD. Everything follows
 # from these numbers, the wheel, the block and the motor; `cad run src/checks.py` (drive_axle) says whether it still fits.
 drive_axle:
   plate: 6.35                           # 1/4 in 6061; its outside lies on the inside of the lower rail
-  motor_plate: 3.175                    # 1/8 in 6061, on the outside of the drive plate
-  motor_spacer: 4.0                     # between the motor's plate and the inner block: room for the motor's screw heads
-  block_spacer: 36.0                    # between the two blocks: a length goBILDA sells (1502 series)
-  screw: 70.0                           # the four long M4 screws
-  collar: {diameter: 20.0, length: 9.0, boss_diameter: 11.0, boss: 0.5}   # goBILDA 2910-0920-4008, clamping collar for 8 mm REX, two per side between the blocks (its page, 2026-12-24)
+  motor_plate: 3.175                    # 1/8 in 6061; the brake plate and the outer plate have the same thickness and outline
+  brake_spacer: 36.0                    # between the brake plate and the outer plate: a length goBILDA sells (1502 series). Brake + collar + air must fit; a longer brake: 38
+  posts: [56.0, 40.0]                   # the four long M4 screws, x and z: outside the 56 mm brake
+  small_plates: [70.0, 54.0]            # outline of the motor plate and the outer plate, x and z
+  brake_plate: [70.0, 60.0]             # the brake plate: 6 mm higher, so that the countersinks of the brake's screws keep 2.5 mm to its edge
+  screw: 65.0                           # the four long M4 screws
+  block_screw: [20.0, 16.0]             # M4: socket heads from the motor's side into the brake plate (inner block), flat heads (outer block)
+  collar: {diameter: 20.0, length: 5.5, shim: 0.5}   # Ruland ENCL20-8MM-SS, thin clamp collar, round 8 mm bore (RS 174-6678, read 2026-12-24). goBILDA's REX collar is 9 long: too long beside a 32 mm brake
   wheel_web: {from_outside: 8.0, thickness: 8.0, bore: 14.0, hole_pattern: 32.0, cavity: 138.0}   # goBILDA 3616-0014-0192, their CAD file
   hub: {length: 20.0, flange: 6.0, boss: 2.0, body: 22.0}      # goBILDA 1313-1632-4008, their CAD file
 
 # Where the parts on the deck go (centre of each part, mm, base_link: x forward from the drive axle, y left, z up
-# from the ground). The deck top is at z = 208. First layout that passes tools/placement_eval.py; Adrian owns
-# the real one. The Jetson, RoboClaw, converters, fuse and contactor share one lidded box at the rear.
+# from the ground). The deck top is at z = 208 here; the CAD lifts everything onto the real floor and tray. Adrian owns
+# the real one. All but the battery, the Pi and the 24 V converter (sealed) share one lidded box at the rear. The main switch and the
+# restart button are on a panel outside the box: switch_panel below. The brake resistors are on the drive plates (cad/src/drive_mount.py).
 layout:
   battery_20ah:    {at: [-80, 0, 249.5], why: "heaviest part: low, on the centre line, as far forward as fits, for weight on the driven wheels"}
-  pi5:             {at: [50, 110, 223], why: "on the sensor shelf: the I2C runs to both curb sensors and the IMU stay under 0.5 m; USB to the LiDAR is short"}
-  jetson:          {at: [-270, 85, 225.4], why: "in the box at the rear: only the camera's USB and one Ethernet cable reach it"}
+  pi5:             {at: [50, 110, 229], why: "on the sensor shelf, on 10 mm stand-offs: the I2C runs to both curb sensors and the IMU stay under 0.5 m; USB to the LiDAR is short"}
+  jetson:          {at: [-270, 62, 225.4], why: "in the box at the rear: only the camera's USB and one Ethernet cable reach it"}
   roboclaw:        {at: [-270, -60, 216.5], why: "in the box: short power leads from the contactor, USB to the Pi under 1 m"}
-  fuse_disconnect: {at: [-390, -100, 228], why: "rear right: between the battery and everything else, reachable from behind"}
-  estop_contactor: {at: [-390, -20, 235.5], why: "in the motor feed only, beside the fuse block"}
-  dcdc:            {at: [-390, 60, 220.5], why: "rear: 12 V regulated for the Jetson, so motor dips cannot reset it"}
-  dcdc_5v:         {part: "dcdc", at: [-390, 125, 220.5], why: "rear left: 5 V 5 A for the Raspberry Pi"}
+  fuse_disconnect: {at: [-418, -91, 224.65], why: "rear right: between the main switch and everything else"}
+  estop_contactor: {at: [-262, -130, 234.25], why: "in the motor feed only, beside the RoboClaw"}
+  relay_k2:        {part: "motor_relay", at: [-392, 1, 241], why: "left motor: RoboClaw or brake resistor"}
+  relay_k3:        {part: "motor_relay", at: [-392, 31, 241], why: "right motor: RoboClaw or brake resistor"}
+  relay_k4:        {part: "holding_relay", at: [-392, 61, 230.5], why: "holds the stop loop in"}
+  board_brake:     {at: [-360, -92, 228], why: "between the 24 V converter and the brakes: delay, and the relay that says whether the brakes have power"}
+  relay_k5:        {part: "signal_relay", at: [-336, 74, 215.5], why: "beside the relays: tells the RoboClaw that both have moved"}
+  relay_k6:        {part: "low_voltage_relay", at: [-268, -2, 242], why: "low battery: opens the stop loop"}
+  dcdc:            {at: [-417, 128, 220.5], rot90: true, why: "rear: 12 V regulated for the Jetson, so motor dips cannot reset it"}
+  dcdc_5v:         {part: "dcdc", at: [-361.5, 128, 220.5], rot90: true, why: "rear left: 5 V 5 A for the Raspberry Pi"}
+  dcdc_24v:        {at: [-130, 120, 219], why: "beside the battery, outside the box: sealed, and it warms up while the brakes are held off"}
+
+# The main switch, the green restart button and the brake release, on a 1/8 in plate outside the right lower rail: reachable with the lid on
+# and the bucket full. x and z in mm; the plate stands on the rail's outer face.
+switch_panel: {x: [-150, -55], z: [186, 300], main_switch: [-130, 259], switch_slot: [16, 28], buttons: [[-80, 240], [-80, 278]], lamps: [[-108, 232], [-108, 282]], screws_x: [-140, -104, -66]}

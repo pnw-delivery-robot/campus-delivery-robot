@@ -18,7 +18,7 @@ RAIL_KG_M = 0.50       # MISUMI catalogue
 RAIL_2040_KG_M = 0.88  # HFS5-2040
 MAST_Y = 20.0          # half width of the rear mast: 20 x 40 rail, 40 across the cart, as the front post
 MID_RAIL_X = -150.0    # the cross rail under the battery
-FLOOR_T = 6.35         # 1/4 in HDPE
+FLOOR_T = 4.7625       # 3/16 in HDPE; was 1/4 until the brakes came: 0.33 kg lighter. Its screws are 2 mm shorter for it
 TRAY_T = 3.175         # 1/8 in HDPE, on the floor: carries the electronics, comes out in one piece
 CASTER_BOLTS = (44.45, 71.4)      # Zoro 406P71: 1-3/4 along the cart, 2-13/16 to 3-1/16 in (slots) across it
 RHO = {"6061": 2.70e-6, "6063": 2.70e-6, "HDPE": 0.95e-6, "ASA": 1.07e-6}      # kg/mm3, handbook values
@@ -28,7 +28,10 @@ BRACKET_KG = 0.015     # MISUMI HBLFSN5, catalogue
 BRACKET_LEG = 30.0
 WEDGE_T = 1.8          # Nord-Lock NL5 wedge washer pair: 5.4 / 9.0 mm, 1.8 thick
 WIDE_T = 1.2           # wide M5 washer
+BUCKET_ANGLE = (19.05, 3.175)  # 3/4 x 3/4 x 1/8 in, 6061-T6: Online Metals 970, 0.21 lb a foot
 BATTERY_STOP = (40.0, 38.0, (28.0, 48.0))    # rail offcut: length, where its middle is off the centre line, its two screws
+PI_UP, IMU_UP = 10.0, 5.0                     # height of the M2.5 stand-offs under the Raspberry Pi and the IMU
+ON_FLOOR = ("battery_20ah", "pi5", "dcdc_24v")   # everything else in the layout stands on the tray
 STRAP_X = (-120.0, -60.0)                    # the two battery straps, between the cross rails under it
 ALIGN_MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
@@ -51,7 +54,7 @@ def numbers():
     b = params.load()["body"]
     f = b["frame"]
     return {"x0": params.mm(f["x_min"]), "x1": params.mm(f["x_max"]), "half": params.mm(f["y"]) / 2,
-            "bucket_rails": [params.mm(b["bucket"][k]) + d for k, d in (("x_min", 100), ("x_max", -100))],
+            "bucket_x": [params.mm(b["bucket"][k]) + d for k, d in (("x_min", 100), ("x_max", -100))],
             "mast_x": params.mm(b["mast"]["x"]), "mast_z": params.mm(b["mast"]["z_max"]), "z0": params.mm(f["z_min"]), "z1": params.mm(f["z_max"]), "ux": [params.mm(v) for v in b["uprights_x"]]}
 
 
@@ -82,12 +85,27 @@ def rails():
     for i, x in enumerate(n["ux"]):
         add(f"top_cross_{i}", x - 10, x + 10, -inner, inner, z1 - RAIL, z1)
     add("lidar_rail", n["ux"][1] + 10, x1 - RAIL, -10, 10, z0, z0 + RAIL)  # new: under the 2D LiDAR
-    for i, x in enumerate(n["bucket_rails"]):                              # under the bucket, which would drop between the top rails
-        add(f"bucket_rail_{i}", x - 10, x + 10, -inner, inner, z1 - RAIL, z1)
     y = caster_rail_y()
     for sy, side in ((1, "left"), (-1, "right")):                          # new: the inner two bolts of each caster
         add(f"caster_rail_{side}", x0 + RAIL, MID_RAIL_X - 10, *sorted((sy * (y - 10), sy * (y + 10))), z0, z0 + RAIL)
     add("mast", n["mast_x"] - 10, n["mast_x"] + 10, -MAST_Y, MAST_Y, z0, n["mast_z"])     # behind both rear cross rails
+    return out
+
+
+def bucket_angles():
+    """Two aluminium angles, 3/4 x 1/8 in, across the top rails, under the bucket, which would drop between them. The upright leg is cut
+    away over the rails and hangs between them. A flat bar of the same width would sag 8 mm and nearly bend at a 3 g bump; two rails weigh 0.2 kg more.
+    The M5 holes stand in the middle of the free part of the flat leg, at bucket_x. Between the rails the leg is 180 - 0.5 mm to each side.
+    """
+    n = numbers()
+    leg, t = BUCKET_ANGLE
+    inner, out = n["half"] - RAIL - 0.5, []
+    for x in n["bucket_x"]:
+        x0 = x - (leg + t) / 2
+        s = ext(x0, x0 + leg, -n["half"] + 1, n["half"] - 1, n["z1"], n["z1"] + t) + ext(x0, x0 + t, -inner, inner, n["z1"] + t - leg, n["z1"] + t)
+        for y in (-n["half"] + 10, -100, 100, n["half"] - 10):
+            s -= rod((x, y, n["z1"] - 1), (0, 0, 1), t + 2, 5.5)
+        out.append(s)
     return out
 
 
@@ -112,8 +130,6 @@ def brackets():
             add(f"br_top_{i}_{s}", (x, sy * y, zt), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
             add(f"br_up_{i}_{s}", (x, sy * (y + 10), n["z0"] + RAIL), (d, 0, 0), (0, 0, 1), (0, 1, 0))
             add(f"br_under_{i}_{s}", (x, sy * (y + 10), n["z1"] - RAIL), (d, 0, 0), (0, 0, -1), (0, 1, 0))
-        for i, x in enumerate(n["bucket_rails"]):
-            add(f"br_bucket_{i}_{s}", (x + (10 if i else -10), sy * y, zt), (1 if i else -1, 0, 0), (0, -sy, 0), (0, 0, 1))
         add(f"br_foot_front_{s}", (n["ux"][1] + 10, sy * (y + 10), n["z0"] + RAIL), (1, 0, 0), (0, 0, 1), (0, 1, 0))
         for i, (x, d) in enumerate(((n["ux"][1] + 10, 1), (n["x1"] - 20, -1))):
             add(f"br_lidar_{i}_{s}", (x, sy * 10, zc), (d, 0, 0), (0, sy, 0), (0, 0, 1))
@@ -153,12 +169,25 @@ def floor(z=None):
     for x, y in stop_screws():
         s -= rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.5)
     layout = load_components()["layout"]
-    px, py, _ = layout["pi5"]["at"]                          # the Raspberry Pi's strap
+    for x, y, _ in standoffs():                              # drill 2.1 mm by hand, tap M2.5: the jet makes only a mark there
+        s -= rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 2.1)
+    cx, cy, _ = layout["dcdc_24v"]["at"]                     # the 24 V converter's strap
     for sy in (1, -1):
-        s -= strap(px, py + sy * 37, 22, z, FLOOR_T)
+        s -= strap(cx, cy + sy * 34, 22, z, FLOOR_T)
         s -= rod((-188, sy * 90, z - 1), (0, 0, 1), FLOOR_T + 2, 22)      # the motor's leads come up here
     assert len(s.solids()) == 1
     return named(s, "floor_hdpe", "#F4F1E6")
+
+
+def standoffs():
+    """x, y and height of the stand-offs in the floor: four under the Raspberry Pi, four under the IMU. The Pi's sockets for USB point back."""
+    c, p = load_components(), params.load()
+    (px, py, _), (a, b) = c["layout"]["pi5"]["at"], c["compute"]["pi5"]["hole_pattern"]
+    first = px + 85 / 2 - 3.5                                # its holes are 3.5 mm from the end without USB
+    out = [(x, py + sy * b / 2, PI_UP) for x in (first, first - a) for sy in (1, -1)]
+    ix, iy = (params.mm(v) for v in p["sensors"]["imu"]["pose"][:2])
+    a, b = c["sensors"]["imu"]["hole_pattern"]
+    return out + [(ix + sx * a / 2, iy + sy * b / 2, IMU_UP) for sx in (1, -1) for sy in (1, -1)]
 
 
 def battery():
@@ -189,7 +218,7 @@ def strap(x, y, length, z, t):
 
 def tray_screws():
     y = caster_rail_y()
-    return [(-436.0, y), (-339.0, y), (-320.0, -y), (-222.0, -y)]
+    return [(-330.0, y), (-225.0, y), (-320.0, -y), (-222.0, -y)]
 
 
 ROBOCLAW_HOLES = (66.68, 45.72)   # read off BasicMicro's datasheet drawing, which does not label them: check on ours
@@ -206,11 +235,10 @@ def tray():
         for sy in (1, -1):
             s -= rod((x + sx * ROBOCLAW_HOLES[0] / 2, y + sy * ROBOCLAW_HOLES[1] / 2, z - 1), (0, 0, 1), TRAY_T + 2, 3.4)
     x, y, _ = at["jetson"]                                   # two narrow straps at its ends, clear of the fan
-    slots = [(x + sx * 43, y + sy * 49, 12) for sx in (1, -1) for sy in (1, -1)]
-    x, y, _ = at["dcdc"]
-    slots += [(x, v, 22) for v in (y - 29, (y + at["dcdc_5v"][1]) / 2, at["dcdc_5v"][1] + 29)]
-    slots += [(at["fuse_disconnect"][0], at["fuse_disconnect"][1] + v, 22) for v in (-34, 34)]
-    slots += [(at["estop_contactor"][0], at["estop_contactor"][1] + v, 22) for v in (-27, 27)]
+    slots = [(x + sx * 38, y + sy * 49, 12) for sx in (1, -1) for sy in (1, -1)]
+    slots += [(at[k][0], at[k][1] + v, 22) for k, half in (("dcdc", 32.5), ("dcdc_5v", 32.5), ("estop_contactor", 23.1),
+                                                          ("relay_k6", 8.75), ("board_brake", 30.0)) for v in (-half - 3.5, half + 3.5)]
+    slots += [(at["relay_k3"][0] + v, at["relay_k3"][1] + w, 12) for v in (-25, 25) for w in (-48.5, 48.5)]      # two straps over K2, K3 and K4: relay_k3 is about the middle of the row
     for a, b, length in slots:
         s -= strap(a, b, length, z, TRAY_T)
     assert len(s.solids()) == 1

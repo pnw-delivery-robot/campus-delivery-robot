@@ -12,7 +12,7 @@
     ],
     "pass": true
   },
-  "bucket_rim_mm": 635.0,
+  "bucket_rim_mm": 638.2,
   "caster_sweep": {
     "poses": 12,
     "interfering": [],
@@ -20,15 +20,20 @@
   },
   "drive_axle_mm": {
     "tyre_to_the_frame": 5.0,
-    "outer_block_to_the_hub": 5.8,
+    "outer_block_to_the_hub": 3.5,
     "shaft_inside_the_hub": 18.5,
-    "wheel_middle_outside_the_outer_block": 8.8,
+    "wheel_middle_outside_the_outer_block": 6.5,
     "between_the_two_motors": 109.8,
-    "note": "provisional: goBILDA wheel, hub and blocks, a first pick",
+    "between_the_bearings": 48.4,
+    "brake_length_assumed": 32.0,
+    "brake_to_the_collar": 1.2,
+    "wheel_can_move_out": 0.0,
+    "wheel_can_move_in": 0.0,
+    "note": "provisional: goBILDA wheel, hub and blocks, StepperOnline brake (its length is assumed), a first pick",
     "pass": true
   },
   "fit": {
-    "parts": 402,
+    "parts": 496,
     "overlapping": [],
     "pass": true
   },
@@ -38,8 +43,8 @@
     "pass": true
   },
   "screw_depth_mm": {
-    "screws": 93,
-    "least": 4.45,
+    "screws": 96,
+    "least": 4.04,
     "most": 5.85,
     "limits": [
       3.5,
@@ -53,17 +58,17 @@
       [
         0,
         0,
-        58
+        72
       ],
       [
         30,
         0,
-        58
+        72
       ],
       [
         30,
         420,
-        58
+        72
       ]
     ],
     "lid_hits": {},
@@ -83,13 +88,13 @@
     "pass": true
   },
   "bucket_stands_on": [
-    "bucket_rail_0",
-    "bucket_rail_1"
+    "bucket_angle_0",
+    "bucket_angle_1"
   ],
-  "ground_clearance_mm": 72.0,
+  "ground_clearance_mm": 65.7,
   "bucket_litres": 30.0,
   "tip_angle_deg": {
-    "sideways": 38.3,
+    "sideways": 39.9,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []

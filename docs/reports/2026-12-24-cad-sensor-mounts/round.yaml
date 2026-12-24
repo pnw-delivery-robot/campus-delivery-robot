@@ -8,18 +8,18 @@ provisional:
   - {what: sensor post, pick: "MISUMI HFS5-2040, 20 x 40, same slot", why: "a 20 x 20 post bends too much", if_changed: "POST_Y and ROWS in sensor_mounts.py"}
   - {what: concept, pick: "flat water-jet plates for the tall sensors, prints for the low ones", why: "concepts.md", if_changed: "sensor_mounts.py"}
   - {what: "stiffening tube and two extra rails", pick: "1-1/4 x 1/8 in square tube; rails at x -150 and under the 2D LiDAR", why: "one rail twists too easily; the plastic floor carries no load", if_changed: "hybrid_frame.py, the post's foot"}
-  - {what: floor, pick: "1/4 in HDPE", why: "suggested by the team, easy to cut", if_changed: "FLOOR_T; about 0.6 kg heavier in 3 mm aluminium"}
+  - {what: floor, pick: "3/16 in HDPE", why: "suggested by the team in 1/4 in, easy to cut; 0.33 kg lighter", if_changed: "FLOOR_T; about 0.6 kg heavier in 3 mm aluminium"}
   - {what: plate alloy, pick: 6061-T6, why: "the chat says 6160, read as 6061; Thomas to confirm", if_changed: "strength table in proof.md"}
   - {what: "position in the params", pick: "the point the sensor sees from", why: "research.md", if_changed: "poses() in sensor_mounts.py"}
   - {what: drive mount, pick: "one 1/4 in 6061 plate per side, goBILDA 1603-0032-4008 blocks, two tie rails", why: "flat cuts and bought parts; the first bracket had no holes", if_changed: "drive_mount.py, components.yaml drive_axle"}
   - {what: casters, pick: "Zoro 406P71", why: "6 in, height 186 mm fits the frame, slots fit two rails 71 mm apart", if_changed: "CASTER_BOLTS, CASTER_PLATE"}
   - {what: mast position, pick: "x -0.483 instead of -0.460, 20 x 40 rail", why: "fixed to both rear cross rails", if_changed: "params body.mast, gnss"}
   - {what: IMU position, pick: "x 0.020 instead of -0.060", why: "it was inside the battery", if_changed: "params sensors.imu"}
-  - {what: body mass, pick: "17.10 kg instead of 13.58", why: "the mounts are drawn now", if_changed: "tools/placement_search.py FIXED"}
+  - {what: body mass, pick: "18.07 kg instead of 13.58", why: "the mounts are drawn now", if_changed: "tools/placement_search.py FIXED"}
   - {what: drive wheel and hub, pick: "goBILDA 3616-0014-0192 (192 x 72 mm) and 1313-1632-4008", why: "fits the REX shaft; hollow, so the outer bearing sits inside it", if_changed: "params wheel, track_width; drive_axle wheel_web and hub"}
   - {what: speed, pick: "max 0.60, service 0.55 m/s", why: "leaves the motors room to steer (docs/reports/2026-12-24-whole-cart-check)", if_changed: "params drivetrain, gamepad.yaml"}
   - {what: E-stop button, pick: "Schneider XALK178 on a cut plate, facing left", why: "facing back it would pass the length limit", if_changed: "ESTOP in frame.py; Electrical decides"}
-  - {what: bucket support, pick: "two 360 mm rails and four screws", why: "it stood on nothing", if_changed: "bucket_rails in hybrid_frame.py"}
+  - {what: bucket support, pick: "two 3/4 x 1/8 in aluminium angles and four screws", why: "it stood on nothing; 0.2 kg lighter than two rails", if_changed: "bucket_angles in hybrid_frame.py"}
 open_actions:
   - {what: "headlights and bucket not chosen; E-stop box holes not confirmed", by: team review}
   - {what: "motor shaft in a hard sideways skid not proven", by: "goBILDA's answer, or tests.md, test 11"}

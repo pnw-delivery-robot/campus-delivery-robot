@@ -19,7 +19,7 @@ meta:
 envelope:            # outer limits the whole cart must fit inside
   length: 0.680
   width: 0.560
-  height: 0.875      # the GPS mast; the bucket rim is at 0.635
+  height: 0.875      # the GPS mast; the bucket rim is at 0.638
 
 mass_budget:
   all_up_max: 22.0   # cart without payload
@@ -67,11 +67,11 @@ body:                          # frame + deck + battery + electronics + bucket +
   frame: {x_min: -0.470, x_max: 0.130, y: 0.400, z_min: 0.185, z_max: 0.385}   # 2020 extrusion: lower rails, uprights, top rails
   deck_z: 0.208                # top of the 3 mm deck plate on the lower rails
   uprights_x: [-0.460, -0.030] # the front pair stands behind the sensor shelf so the LiDAR sees past it
-  bucket: {x_min: -0.450, x_max: -0.050, y: 0.300, z_min: 0.385, z_max: 0.635}  # cargo, strapped on the top rails
+  bucket: {x_min: -0.450, x_max: -0.050, y: 0.300, z_min: 0.3882, z_max: 0.6382}  # cargo, on two angles across the top rails. PROVISIONAL (D-031): 3 mm higher than on the two rails it stood on
   mast: {x: -0.4832, y: 0.0, z_max: 0.825}  # rear post, 20 x 40 rail: GPS antenna on top, E-stop button below it. PROVISIONAL (D-031): behind both rear cross rails, on a 1/8 in plate at each; was -0.480, 20 x 20 on brackets that reach no slot
   bumper: {thickness: 0.015, height: 0.020} # firm foam on the front rail's face, below the sensors. PROVISIONAL (D-031): 15 mm is what the envelope leaves; the strength review asked for 30
-  com: [-0.165, 0.0, 0.305]    # from tools/placement_search.py: part masses, CAD volumes and the layout in components.yaml. PROVISIONAL (D-031); -0.159 belonged to another battery place
-  mass: 17.10                  # everything except the wheels and casters: the same sum, mostly typical weights, nothing weighed; was 15.97 before the second round (20 x 40 mast, fasteners, steel GPS plate, battery stops)
+  com: [-0.151, 0.0, 0.288]    # from tools/placement_search.py: part masses, CAD volumes and the layout in components.yaml. PROVISIONAL (D-031); was -0.156, 0.292 with the brakes and before the lighter parts, -0.165, 0.305 before the brakes
+  mass: 18.07                  # everything except the wheels and casters: the same sum, mostly typical weights, nothing weighed. PROVISIONAL (D-031); 18.91 before a lighter lid, main switch, GPS plate, fuse block, buttons and bucket supports; 17.10 before the brakes
 
 footprint:                     # the rectangle the safety monitor and the scoring treat as "the cart"
   x_min: -0.535                # the CAD's rear reach: GPS plate -0.533, E-stop box -0.527; a trailing caster ends at -0.505. PROVISIONAL (D-031), was -0.505

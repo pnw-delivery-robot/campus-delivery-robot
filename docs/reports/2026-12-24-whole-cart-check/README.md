@@ -29,7 +29,7 @@ fixed cart's runs and rolling away in 3 %, with harder pushes and gusts. **These
 
 | # | Problem | How we know | State |
 | --- | --- | --- | --- |
-| 1 | **E-stop on a ramp.** With the power cut, nothing brakes: 3.6 m in 5 s on 1:12 | both simulators and by hand | Relays that join the motor leads through a resistor slow it to 6 to 13 cm/s but **do not hold it** ([wiring draft](wiring.png)). Holding needs a brake that locks without power ([proposal](details/brake.md)): **open** |
+| 1 | **E-stop on a ramp.** With the power cut, nothing brakes: 3.6 m in 5 s on 1:12 | both simulators and by hand | Relays that join the motor leads through a resistor slow it to 6 to 13 cm/s but **do not hold it** ([wiring draft](wiring.png)). Holding needs a brake that locks without power ([proposal](details/brake.md)). It is **now drawn on both wheels** ([picture](../2026-12-24-cad-sensor-mounts/drive_side.png)) and on paper holds a loaded cart on 1:12 with 1.96 times what is needed, power off. If the brakes lose their 24 V the motors stop too; one broken coil still drags unseen unless the Pi notices ([wiring](details/wiring.md)). Not bought, not tested, its length is a guess: **open until tests 0a and 13 pass** |
 | 2 | **It drove on when blind.** No command or no sensor data did not mean stop | read in the code, reproduced | fixed in software, in its own pull request; the motor driver still needs its own timeout |
 | 3 | **No room to steer.** At 0.77 m/s the motors were already at their limit | both simulators | fixed: 0.55 m/s, 0.60 at most |
 | 4 | **Ice, packed snow, wet leaves**: no grip | simulation | rule: do not drive |

@@ -35,11 +35,35 @@ Load where the tyre meets the ground. 111 N is the most a drive wheel carries st
 | Skid sideways, 100 N, with 111 N up | 6.6 | 4.4 | 3.8 | **0.6** | 1.3 |
 | Hard braking, 46 N, with 111 N up | 17 | 7.7 | 10 | 2.0 | 0.5 |
 
+**This table is the drive side before the brake.** The one after it is what is drawn now.
+
+### With the brake between the bearings (fourth round, 24 Dec)
+
+A brake 32 mm long (assumed) sits between the two bearing blocks. The blocks are screwed to their own small plates, and four M4 x 65 carry the outer one. Same loads, same material guesses. Lowest factors:
+
+| Case, per wheel | Outer plate | Long screws (as 6 mm posts) | Tie rails | Motor shaft, if it were soft steel | Moves at the ground, mm |
+| --- | --- | --- | --- | --- | --- |
+| Standing | 11 | 13 | 8.7 | 3.1 | 0.3 |
+| Bump, both wheels | 3.8 | 4.3 | 2.9 | 1.04 | 0.8 |
+| Bump, one wheel | 4.0 | 4.4 | 2.8 | 1.04 | 0.8 |
+| Skid sideways | 5.2 | 5.7 | 2.9 | **0.6** | 1.1 |
+| Hard braking | 6.4 | 6.9 | over 7.2 | 1.8 | 0.4 |
+
+Run again after the inner block went from four screws to three and the brake plate grew to 70 x 60: practically the same numbers. The brake plate's lowest is 5.1. "Over" means it was not among the nine weakest parts, so it is only known to be better than the number.
+
+| | Before | With the brake |
+| --- | --- | --- |
+| Between the middles of the two bearings | 42 mm | **48.4 mm** |
+| Wheel's middle outside the outer bearing block | 8.8 mm | **6.5 mm** |
+| Shaft by hand, bump 333 N | 87 MPa | **64 MPa** |
+| Shaft by hand, sideways skid 100 N | about 285 | **about 285, still not safe if the steel is soft** |
+
+So the long screws got stronger, the tie rails a little weaker (2.8 at the least, still above the goal of 2), and the shaft is not cured: only test 0 settles that. The brake is not counted as carrying anything. Its hub's grip on the shaft, and the thin collar's grip, are not in this model.
 Third round, with the real wheel: the outer bearing block now sits inside the hollow wheel, so the wheel's middle is only 8.8 mm outside it instead of 38.
 
 **The motor's shaft.** goBILDA does not publish its steel, so it is compared with soft 304 stainless (205 MPa), a cautious guess.
 
-| | By hand, before | By hand, now | Model, peak at the glued bearing |
+| | By hand, first layout | By hand, before the brake | Model, peak at the glued bearing |
 | --- | --- | --- | --- |
 | Bump, 333 N | 376 MPa | **87 MPa** | 193 |
 | Skid sideways, 100 N | about 285 | about 285 | 336 |
@@ -65,6 +89,10 @@ the screws. 50 N at its top: moves 2.6 mm fore and aft (was 3.9), 0.5 sideways (
 glues joints that are bolts in reality, so the real one is softer and may miss. Hand sum on the model's numbers; no vibration analysis was run.
 By hand, 2.5 of the 3.1 mm of the version before were the 20 x 20 post itself bending, so a stiffer foot would not have helped much.
 
+## Bucket on two angles (by hand)
+
+Two 3/4 x 3/4 x 1/8 in 6061 angles carry the bucket across the top rails. Bucket 1 kg + 5 kg cargo, as if all in the middle of the angles, at a 3 g bump: 0.36 mm of sag, about 30 MPa of 241. A flat bar of the same width would sag about 8 mm standing still and reach 241 MPa in the bump: rejected.
+
 ## Checked by the model each time it runs
 
 - No two parts overlap, screws in their threads excepted; the check is first shown a deliberate clash and must catch it.
@@ -81,5 +109,5 @@ By hand, 2.5 of the 3.1 mm of the version before were the 20 x 20 post itself be
 | R6 stays still | met by a little, with glued joints; test 5 |
 | R8 nothing comes loose | front brackets open; bolts slipping was not modelled |
 | R19 rounded 2 mm | plates are 3.2 mm thick: file the edges instead |
-| R20 cheap (a wish) | about $413 read so far, without motors, with floor, tube, sheet, wheels and hubs |
+| R20 cheap (a wish) | about $467 read so far, without motors, with tube, sheet, wheels, hubs and brakes; relays and switches not priced |
 | R11, R12, R15 heat, plugs, loosening | only by trying: `tests.md` 6 to 8. A right-angle USB-C cable is likely needed under the camera |

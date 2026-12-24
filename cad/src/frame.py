@@ -15,16 +15,18 @@ import build123d as bd
 from cad import model
 
 import hybrid_frame as hf
-from components import internals_shapes
+from components import internals_shapes, load as load_components
 from lib import params, style
 
 RAIL = 20.0            # 2020 extrusion
 BUCKET_WALL = 3.0
-COVER = (-447.0, -211.0, 169.0, 75.0)  # electronics lid, DRAFT: x_min, x_max, half width, height above its tray (the contactor is 55)
+LID_T = 4.0                            # corrugated polypropylene sheet, 4 mm, 700 to 730 g/m2; was 2 mm solid plastic: 0.24 kg heavier
+COVER = (-447.0, -211.0, 169.0, 75.0)  # electronics lid, DRAFT: x_min, x_max, half width, height above its tray (the low-voltage relay is 68)
 FAN = (-300.0, 60.0, 25.0, 50.0)       # a 60 mm fan inside the lid's left wall: x, size, thickness, its screw holes' spacing (the usual one)
 CABLE_Y = (-90.0, 0.0, 90.0)           # cable notches in the lid's front wall: beside the motor leads' floor holes, and the battery
 ESTOP, ESTOP_T = (68.0, 53.0, 91.5), 3.175     # Schneider XALK178: box 68 x 68, 91.5 deep with the button (maker); the box alone is our guess
 TUBE = 31.75                           # the square tube the headlights stand on
+SWITCH_SCREW_Z = 195.0                 # the lower rail's outer slot
 ROBOCLAW_FEET = 6.0                    # nylon standoffs under the RoboClaw
 
 
@@ -55,7 +57,8 @@ def estop_plate():
 
 
 def gps_plate():
-    """100 mm steel disc on the mast's top, two flat-head M5 screws into the mast's tapped bores. The antenna's magnet holds on it."""
+    """100 mm aluminium disc on the mast's top, two flat-head M5 screws into the mast's tapped bores. A magnet does not hold on it: the antenna
+    is screwed on with its own two M4 holes (u-blox ANN-MB data sheet). They are not drawn: mark them with the antenna in hand."""
     m = params.load()["body"]["mast"]
     at = bd.Pos(params.mm(m["x"]), params.mm(m["y"]), params.mm(m["z_max"]))
     s = at * bd.Cylinder(50, ESTOP_T, align=hf.ALIGN_MIN)
@@ -63,6 +66,40 @@ def gps_plate():
         s -= at * bd.Pos(0, y, -1) * bd.Cylinder(2.65, 9, align=hf.ALIGN_MIN)
         s -= at * bd.Pos(0, y, ESTOP_T - 2.8) * bd.Cone(2.65, 5.45, 2.8, align=hf.ALIGN_MIN)
     return s
+
+
+def switch_plate():
+    """Flat plate for the main switch, two buttons and two lamps. The switch's slot is a first guess and its two small screw holes are not drawn: mark them
+    with the switch in hand."""
+    s = load_components()["switch_panel"]
+    (x0, x1), (z0, z1), y1 = s["x"], s["z"], -params.mm(params.load()["body"]["frame"]["y"]) / 2
+    p = box(x1 - x0, ESTOP_T, z1 - z0, (x0 + x1) / 2, y1 - ESTOP_T / 2, (z0 + z1) / 2)
+    p = bd.fillet(p.edges().filter_by(bd.Axis.Y), 6)
+    holes = [(*b, 22.5) for b in s["buttons"]] + [(*b, 8.2) for b in s["lamps"]] + [(x, SWITCH_SCREW_Z, 5.3) for x in s["screws_x"]]
+    (x, z), (w, h) = s["main_switch"], s["switch_slot"]
+    p -= bd.fillet(box(w, 20, h, x, y1, z).edges().filter_by(bd.Axis.Y), 3)
+    for x, z, d in holes:
+        p -= bd.Pos(x, y1, z) * bd.Rot(90, 0, 0) * bd.Cylinder(d / 2, 20)
+    return p
+
+
+def switch_panel():
+    s, power = load_components()["switch_panel"], load_components()["power"]
+    y1 = -params.mm(params.load()["body"]["frame"]["y"]) / 2
+    out, turn = [part(switch_plate(), "#6FA8DC", "plate_switches")], bd.Rot(90, 0, 0)          # a cylinder's top end then faces the right side
+    (x, z), (w, deep, h) = s["main_switch"], power["main_switch"]["size"]
+    out.append(part(box(w, deep, h, x, y1 + deep / 2, z), style.BLACK, "main_switch"))
+    out.append(part(bd.Pos(x, y1 - 10, z) * turn * bd.Cylinder(4, 20), style.BLACK, "main_switch_toggle"))
+    w, deep, _ = power["panel_button"]["size"]
+    for (x, z), name, colour in zip(s["buttons"], ("panel_restart", "panel_release"), ("#2E9E4F", style.BLACK)):
+        body = box(w, deep - 15, 34, x, y1 + (deep - 15) / 2, z)
+        out.append(part(body, style.BOXGREY, f"{name}_body"))
+        out.append(part(bd.Pos(x, y1 - ESTOP_T - 6, z) * turn * bd.Cylinder(14.5, 12), colour, name))
+    for i, x in enumerate(s["screws_x"]):
+        at, t = bd.Pos(x, y1 - ESTOP_T, SWITCH_SCREW_Z) * turn, hf.WEDGE_T
+        out.append(part(at * bd.Pos(0, 0, t / 2) * (bd.Cylinder(4.5, t) - bd.Cylinder(2.7, t)), style.METAL, f"washer_switch_{i}"))
+        out.append(part(at * bd.Pos(0, 0, t) * (bd.Pos(0, 0, -5) * bd.Cylinder(2.5, 10) + bd.Pos(0, 0, 1.375) * bd.Cylinder(4.75, 2.75)), style.DARK, f"screw_switch_{i}"))
+    return out
 
 
 def bumper():
@@ -84,13 +121,20 @@ def base_parts():
     shell = box(kx1 - kx0, ky, kz1 - kz0, (kx0 + kx1) / 2, 0, (kz0 + kz1) / 2)
     hollow = box(kx1 - kx0 - 2 * BUCKET_WALL, ky - 2 * BUCKET_WALL, kz1 - kz0, (kx0 + kx1) / 2, 0, (kz0 + kz1) / 2 + BUCKET_WALL)
     shell -= hollow
-    for i, x in enumerate(hf.numbers()["bucket_rails"]):     # four screws through its floor into the two rails under it
+    for i, s in enumerate(hf.bucket_angles()):
+        parts.append(part(s, style.ALU, f"bucket_angle_{i}"))
+    under = z1 + hf.BUCKET_ANGLE[1]
+    for i, x in enumerate(hf.numbers()["bucket_x"]):         # one screw at each end of an angle, four through the bucket's floor into lock nuts under it
+        for sy, side in ((1, "left"), (-1, "right")):
+            parts.append(part(bd.Pos(x, sy * (params.mm(F["y"]) / 2 - 10), under) * (bd.Pos(0, 0, -4) * bd.Cylinder(2.5, 8) + bd.Pos(0, 0, 1.375) * bd.Cylinder(4.75, 2.75)),
+                              style.DARK, f"screw_angle_{i}_{side}"))
         for sy in (1, -1):
             at = bd.Pos(x, sy * 100, kz0)
             shell -= at * bd.Cylinder(2.75, 20)
             parts.append(part(at * bd.Pos(0, 0, BUCKET_WALL + 0.6) * (bd.Cylinder(7.5, 1.2) - bd.Cylinder(2.7, 1.2)), style.METAL, f"washer_bucket_{i}_{sy}"))
-            parts.append(part(at * (bd.Pos(0, 0, BUCKET_WALL + 1.2 - 5) * bd.Cylinder(2.5, 10) + bd.Pos(0, 0, BUCKET_WALL + 1.2 + 1.375) * bd.Cylinder(4.75, 2.75)),
+            parts.append(part(at * (bd.Pos(0, 0, BUCKET_WALL + 1.2 - 7) * bd.Cylinder(2.5, 14) + bd.Pos(0, 0, BUCKET_WALL + 1.2 + 1.375) * bd.Cylinder(4.75, 2.75)),
                               style.DARK, f"screw_bucket_{i}_{sy}"))
+            parts.append(part(bd.Pos(x, sy * 100, z1 - 2.5) * (bd.Cylinder(4.6, 5) - bd.Cylinder(2.45, 5)), style.DARK, f"nut_bucket_{i}_{sy}"))
     parts.append(part(shell, style.BUCKET, "bucket"))
 
     # ---- rear mast: GPS antenna on a ground plate, E-stop button on its left side --------------------
@@ -121,7 +165,11 @@ def base_parts():
         parts.append(part(bd.Pos(x, y, z1 + 2) * (bd.Pos(0, 0, -22.5) * bd.Cylinder(2.5, 45) + bd.Pos(0, 0, 1.375) * bd.Cylinder(4.75, 2.75)), style.DARK, f"screw_light_{i}"))
         parts.append(part(bd.Pos(x, y, z1 - TUBE - 2.5) * (bd.Cylinder(4.6, 5) - bd.Cylinder(2.45, 5)), style.DARK, f"nut_light_{i}"))
     imu = sens["imu"]["pose"]
-    parts.append(part(box(25.4, 22.9, 4.6, params.mm(imu[0]), params.mm(imu[1]), params.mm(imu[2]) + z0 + RAIL + hf.FLOOR_T - deck), style.ACCENT, "bno085"))
+    top = z0 + RAIL + hf.FLOOR_T
+    parts.append(part(box(25.4, 22.9, 4.6, params.mm(imu[0]), params.mm(imu[1]), top + hf.IMU_UP + 2.3), style.ACCENT, "bno085"))
+    for i, (x, y, up) in enumerate(hf.standoffs()):         # nylon, M2.5: threaded into the floor from above, a rail is below some of them
+        parts.append(part(bd.Pos(x, y, top) * (bd.Pos(0, 0, up / 2) * bd.Cylinder(2.5, up) + bd.Pos(0, 0, -2) * bd.Cylinder(1.25, 4)), style.WHITE, f"standoff_{i}"))
+    parts += switch_panel()
 
     # ---- bumper: firm foam on the front rail's face, all of it below the sensors ------------------
     thick, high = bumper()
@@ -133,7 +181,7 @@ def base_parts():
     for i, (x, y) in enumerate(hf.stop_screws()):
         at, w = bd.Pos(x, y, z0 + RAIL), hf.WIDE_T
         parts.append(part(at * bd.Pos(0, 0, -w / 2) * (bd.Cylinder(7.5, w) - bd.Cylinder(2.7, w)), style.METAL, f"washer_stop_{i}"))
-        parts.append(part(at * bd.Pos(0, 0, -w) * (bd.Cylinder(2.5, 12, align=hf.ALIGN_MIN) + bd.Pos(0, 0, -1.375) * bd.Cylinder(4.75, 2.75)), style.DARK, f"screw_stop_{i}"))
+        parts.append(part(at * bd.Pos(0, 0, -w) * (bd.Cylinder(2.5, 10, align=hf.ALIGN_MIN) + bd.Pos(0, 0, -1.375) * bd.Cylinder(4.75, 2.75)), style.DARK, f"screw_stop_{i}"))
     _, _, half, top = hf.battery()
     for i, x in enumerate(hf.STRAP_X):
         y, low = half + 5.5, z0 + RAIL - 2
@@ -144,23 +192,23 @@ def base_parts():
     # and, at the rear, the tray -----------------------------------------------------------------
     floor = z0 + RAIL + hf.FLOOR_T
     for s in internals_shapes():
-        on_tray = s.label not in ("battery_20ah", "pi5")
+        on_tray = s.label not in hf.ON_FLOOR
         up = floor - deck + (hf.TRAY_T if on_tray else 0) + (ROBOCLAW_FEET if s.label == "roboclaw" else 0)
         parts.append(part(bd.Pos(0, 0, up) * s, s.color, s.label))
     return parts
 
 
 def cover():
-    """DRAFT lid over the electronics, drawn see-through: 2 mm walls, open below. A fan blows in through the left wall, air leaves by
+    """DRAFT lid over the electronics, drawn see-through: 4 mm corrugated plastic, folded, open below. A fan blows in through the left wall, air leaves by
     slots high in the right wall. Notches for cables, so it lifts off with everything wired. To take it off, bucket and rails in
-    place: up 58, forward 30, out to the left (checks.py lid_off).
+    place: up 72, forward 30, out to the left (checks.py lid_off).
     """
     p = params.load()
     z = params.mm(p["body"]["frame"]["z_min"]) + RAIL + hf.FLOOR_T + hf.TRAY_T
     x0, x1, half, high = COVER
-    s = box(x1 - x0, 2 * half, high, (x0 + x1) / 2, 0, z + high / 2) - box(x1 - x0 - 4, 2 * half - 4, high, (x0 + x1) / 2, 0, z + high / 2 - 2)
+    s = box(x1 - x0, 2 * half, high, (x0 + x1) / 2, 0, z + high / 2) - box(x1 - x0 - 2 * LID_T, 2 * (half - LID_T), high, (x0 + x1) / 2, 0, z + high / 2 - LID_T)
     x, size, _, pitch = FAN
-    zf = z + high - 4 - size / 2
+    zf = z + high - LID_T - 2 - size / 2
     s -= bd.Pos(x, half, zf) * bd.Rot(90, 0, 0) * bd.Cylinder(size / 2 - 1.5, 10)
     for a in (-1, 1):
         for b in (-1, 1):
@@ -178,8 +226,8 @@ def cover():
 def cover_fan():
     x, size, deep, _ = FAN
     x0, x1, half, high = COVER
-    z = params.mm(params.load()["body"]["frame"]["z_min"]) + RAIL + hf.FLOOR_T + hf.TRAY_T + high - 4 - size / 2
-    s = box(size, deep, size, x, half - 2 - deep / 2, z) - bd.Pos(x, half, z) * bd.Rot(90, 0, 0) * bd.Cylinder(size / 2 - 1.5, 90)
+    z = params.mm(params.load()["body"]["frame"]["z_min"]) + RAIL + hf.FLOOR_T + hf.TRAY_T + high - LID_T - 2 - size / 2
+    s = box(size, deep, size, x, half - LID_T - deep / 2, z) - bd.Pos(x, half, z) * bd.Rot(90, 0, 0) * bd.Cylinder(size / 2 - 1.5, 90)
     return part(s, style.BLACK, "electronics_cover_fan")
 
 
@@ -198,7 +246,13 @@ def build_parts():
         allowed[f"screw_gps_{i}"] = {"mast"}
         allowed[f"screw_light_{i}"] = {"foot_tube", f"nut_light_{i}"}
         for sy in (1, -1):
-            allowed[f"screw_bucket_{i}_{sy}"] = {f"bucket_rail_{i}"}
+            allowed[f"screw_bucket_{i}_{sy}"] = {f"nut_bucket_{i}_{sy}"}
+        for side in ("left", "right"):
+            allowed[f"screw_angle_{i}_{side}"] = {f"top_rail_{side}"}
+    for i in range(3):
+        allowed[f"screw_switch_{i}"] = {"lower_rail_right"}
+    for i in range(8):
+        allowed[f"standoff_{i}"] = {"floor_hdpe"}
     for i in range(8):
         allowed[f"screw_stop_{i}"] = {f"battery_stop_{i // 2}"}
     parts["electronics_cover"] = cover()
@@ -208,11 +262,11 @@ def build_parts():
 
 # The folders of the assembly tree, as Onshape shows them: folder -> how the names of its parts begin. First match wins.
 GROUPS = {
-    "5_small_hardware": ("screw_", "washer_", "nut_", "sleeve_", "shim_", "insert_", "spacer_"),
-    "2_drive_and_casters": ("drive_plate", "motor_plate", "pillow_", "gearmotor", "axle", "collar", "tie_rail", "caster_plate"),
-    "3_electronics": ("tray", "battery", "pi5", "jetson", "roboclaw", "dcdc", "fuse", "estop_contactor", "electronics_cover", "bno"),
+    "5_small_hardware": ("screw_", "washer_", "nut_", "sleeve_", "shim_", "insert_", "spacer_", "ring_", "standoff_"),
+    "2_drive_and_casters": ("drive_plate", "motor_plate", "brake", "outer_plate", "pillow_", "gearmotor", "axle", "collar", "tie_rail", "caster_plate"),
+    "3_electronics": ("tray", "battery", "pi5", "jetson", "roboclaw", "dcdc", "fuse", "estop_contactor", "electronics_cover", "bno", "relay_", "board_brake", "plate_switches", "main_switch", "panel_"),
     "1_frame": ("lower_", "top_", "upright", "lidar_rail", "caster_rail", "mast", "br_low", "br_top", "br_up", "br_under", "br_foot", "br_lidar",
-                "br_caster", "plate_mast", "br_bucket", "floor", "bucket", "bumper"),
+                "br_caster", "plate_mast", "floor", "bucket", "bumper"),
     "4_sensors_and_lights": ("",),
 }
 

@@ -24,7 +24,7 @@ electronics at the back, the battery low and in the middle.
 | --- | --- |
 | The motion sensor (IMU) sat **inside the battery** | moved 8 cm forward, in front of the battery |
 | The motor bracket was a stand-in: no screw holes, no way to reach the screws | one flat cut plate per side, with two bought bearing blocks, and two rails joining left and right |
-| **Nothing held the bucket up:** it is narrower than the opening it stood in, so it would have dropped onto the electronics | two rails under it, four screws through its floor. The check now asks what the bucket stands on |
+| **Nothing held the bucket up:** it is narrower than the opening it stood in, so it would have dropped onto the electronics | two rails under it, four screws through its floor (since then two lighter aluminium angles). The check now asks what the bucket stands on |
 | The E-stop button and the headlights hung in the air | the button is a real boxed one on a flat plate, on the mast's left side; each headlight has one long screw through the square tube |
 | The rear mast stood on a single rail, which twists | mast moved back 2 cm; it now runs down behind both rear rails, held by four brackets. The cart is 2 cm longer there |
 | The 3D LiDAR post had the same fault | a square tube across the frame, and a stiffer post |

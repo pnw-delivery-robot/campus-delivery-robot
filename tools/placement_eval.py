@@ -179,6 +179,8 @@ def layout_check(cart, comp):
     at = {k: (np.array(v["at"], float)) for k, v in comp["layout"].items()}
     half, r = cart["drivetrain"]["track_width"] / 2 * 1000, cart["wheel"]["radius"] * 1000
     motor = {"left": np.array([0, half - 60, r]), "right": np.array([0, -half + 60, r])}
+    sx, sz = comp["switch_panel"]["main_switch"]
+    switch = np.array([sx, -F["y"] / 2 * 1000 + 30, sz])
     # Who talks to whom (decision D-015): the Raspberry Pi drives and reads the sensors; the Jetson only gets the camera.
     cables = [
         ("OAK-D Lite -> Jetson", "USB 3", run(mm(S["camera"]["pose"]), at["jetson"]), 2.0),
@@ -192,7 +194,8 @@ def layout_check(cart, comp):
           if S.get("lidar3d") else []),
         ("RoboClaw -> left motor and encoder", "motor + 5 V encoder", run(at["roboclaw"], motor["left"]), 1.5),
         ("RoboClaw -> right motor and encoder", "motor + 5 V encoder", run(at["roboclaw"], motor["right"]), 1.5),
-        ("battery -> fuse block", "power", run(at["battery_20ah"], at["fuse_disconnect"]), 0.6),
+        ("battery -> main switch", "power", run(at["battery_20ah"], switch), 0.6),
+        ("main switch -> fuse block", "power", run(switch, at["fuse_disconnect"]), 0.6),
         ("fuse block -> contactor", "power", run(at["fuse_disconnect"], at["estop_contactor"]), 0.6),
         ("contactor -> RoboClaw", "power", run(at["estop_contactor"], at["roboclaw"]), 0.6),
     ]

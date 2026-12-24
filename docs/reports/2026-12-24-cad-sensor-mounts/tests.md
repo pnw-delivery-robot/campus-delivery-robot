@@ -8,18 +8,34 @@ The computer check assumes perfect parts, perfect joints and perfect material. A
 4. **Write down what you measured, also when it fails.** A photo with a ruler in it is enough. The number goes back into the CAD.
 5. **Load slowly, with a stand-in for the sensor.** A bag of rice or a printed block, never the real LiDAR.
 
-You need: digital calipers, a luggage scale, a phone, a paint marker, hex keys, safety glasses. Tests are in the order to do them; 0, 1, 2, 2b and 9 come before the big orders.
+You need: digital calipers, a luggage scale, a phone, a paint marker, hex keys, safety glasses. Tests are in the order to do them; 0a, 0, 1, 2, 2b and 9 come before the big orders.
+
+## 0a. Is the brake what we think it is? (one brake, before cutting any drive plate)
+
+The whole drive side is drawn around a brake whose length nobody has published. We drew 32 mm. One brake is about $33; wrong plates cost more.
+
+- **Buy:** one SWB-03 brake. You also need the motor from test 0 and a 24 V supply.
+- **Measure and write down:** its length over everything that sticks out, how far its hub sticks out and to which side, its three screw holes (we drew M4 on a 48 mm circle, thread 8 mm deep): **are they threaded, or plain?** Its set screws: how many, what size, and **the angle between them**. Where the wire comes out.
+- **Do:**
+  1. 24 V off: try to turn the hub by hand. 24 V on: it must turn freely, and the current is 0.48 A, plus or minus 10 %. Turn the supply down to 21.6 V: it must still let go. Then turn it down slowly and **write down the voltage where it clamps**: the delay depends on it (we assumed 8 V).
+  2. Slide it on the motor's shaft. Tighten its set screws on two flats.
+  3. Screw it to a scrap plate, 24 V off. Fix the wheel to the shaft and pull at the edge of the tyre with the luggage scale, along the direction it rolls. Five times each way. Then mist the brake with water and do it again.
+  4. Paint a line across hub and shaft. **50 reversals at 2 N.m:** still clamped, pull the tyre to 2.1 kg one way, then the other way; that is one. Fifty of them.
+  5. With its printed cover on, leave it at 24 V for one hour. Measure the coil and the plastic.
+- **Pass:** 32 mm long or less; it goes on the shaft; the set screws are reachable when it is on its plate; both set screws stand on flats; the three holes are threaded; nothing slips under **2.1 kg** at the tyre, dry and wet; after the 50 reversals the paint line is whole, there is no play, and the set screws have not moved; the plastic stays under 70 degrees.
+- **Fail tells you:** 33 to 34 mm long: it still fits with 38 mm spacers ([`CHANGE-IT.md`](../../../cad/CHANGE-IT.md)). Longer: stop, the drive side must be drawn again. Will not go on: see "the brake and this shaft" in
+  [`make/README.md`](make/README.md#one-drive-side). The hub slips, or its set screws are 90 degrees apart: bolt a goBILDA clamp hub with a REX bore to the brake's rotor. That needs more length, so the drive side is drawn again. **Do not drill a hole through the shaft:** it is the axle. Plain holes instead of threads: tell the team, the fixing changes. Too hot: more openings, or no cover.
 
 ## 0. Is the motor's shaft strong enough? (one spare motor, before buying both sides)
 
 The shaft is the axle, and goBILDA does not say which steel it is. If it is soft, a hard sideways skid bends it. So find out for the price of **one** side.
 
-- **Buy:** one motor (it stays the spare), one wheel, one hub, two bearing blocks, two collars, one pack of each spacer. Cut one drive plate and one motor plate, or use a scrap plate with the same holes.
-- **Do:** build the side and clamp its plate upright to a bench. Run the motor at 12 V without load and write down the current. Turn the wheel by hand and measure how much its rim wobbles, against a fixed
+- **Buy:** one motor (it stays the spare), one wheel, one hub, two bearing blocks, one thin collar with its shim, one 3.5 mm ring, one pack of each spacer, and the brake from test 0a. Cut one of each drive-side plate, or use scrap plates with the same holes.
+- **Do:** build the side and clamp its plate upright to a bench. Put 24 V on the brake. Run the motor at 12 V without load and write down the current. Turn the wheel by hand and measure how much its rim wobbles, against a fixed
   ruler or dial gauge. Then hook the luggage scale to the **bottom** of the tyre and pull **sideways, along the axle**: 11 kg for 10 seconds, away from the plate and then towards it. Measure again. Repeat at 22 kg. Keep hands and
   face out of line with the pull.
-- **Pass:** after both pulls the rim wobbles less than 0.2 mm more than before, the current has not gone up, and it turns without a rough spot. 11 kg is a wheel skidding on dry ground, 22 kg is twice that.
-- **Fail tells you:** more wobble means the shaft bent: **stop, do not buy the second side.** The wheel needs its own thicker axle. More current without wobble means the gearbox was pushed: check the collars. Pass at 11 but not at 22: usable
+- **Pass:** after both pulls the rim wobbles less than 0.2 mm more than before, the current has not gone up, it turns without a rough spot, and **the wheel has not moved in or out** (measure from the plate to the hub). 11 kg is a wheel skidding on dry ground, 22 kg is twice that.
+- **Fail tells you:** more wobble means the shaft bent: **stop, do not buy the second side.** The wheel needs its own thicker axle. The wheel moved out: the thin collar slipped. File a small flat for its screw, or use a stronger collar. It moved in: the hub slipped. More current without wobble means the gearbox was pushed: check collar and ring. Pass at 11 but not at 22: usable
   with care, check the wobble every 10 km.
 
 ## 1. Does our water jet cut to size? (two small plates)
@@ -96,9 +112,9 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 
 ## 10. Is the motor squeezed? (one drive side on the desk)
 
-- **Do:** run the bare motor at 12 V with no wheel and read the current. Build the side, tighten it, read again.
+- **Do:** put 24 V on the brake for the whole test. Run the bare motor at 12 V with no wheel and read the current. Build the side, tighten it, read again.
 - **Pass:** the shaft turns by hand without a tight spot, and the current goes up by less than 0.15 A (goBILDA gives 0.25 A for the bare motor).
-- **Fail tells you:** the bearings and the motor are not in line. Loosen the four long nuts, turn the shaft, tighten again. If it stays, make the motor plate's outer
+- **Fail tells you:** the bearings and the motor are not in line. A brake that rubs does the same: listen for it. Loosen the nuts, turn the shaft, tighten again. If it stays, make the motor plate's outer
   holes 0.5 mm bigger.
 
 ## 11. Do the wheels stay straight? (cart on its wheels)
@@ -116,12 +132,17 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 
 ## 13. Does the E-stop stop it on a ramp? (tethered)
 
-Pressing the E-stop cuts the motors' power. On a slope a cart with no power can roll. Do this only when Electrical says the stop circuit is ready.
+Pressing the E-stop cuts the power, the resistors slow the wheels, and about 0.6 seconds later the two brakes clamp and stay clamped. The same must happen when the battery is dead. Do this only after test 0a, and when Electrical says the stop circuit is ready.
 
 - **Set up:** a 1:12 ramp (8 cm up over 1 m, a sheet of plywood will do), nobody below it, a soft wall at its foot. **A rope from the lower frame to something solid at the top, too short for the cart to reach the end.** One person only holds the rope's
   spare end, one presses the button.
-- **Do:** cart empty. Stand it on the ramp and press: how far does it roll in 10 seconds? Then drive down at 0.2 m/s and press, then 0.4, then 0.6. Mark where it stops. Do it all again with 5 kg in the bucket. Then pull the
-  battery's plug instead of pressing. Release the button at the end: the cart must not start by itself.
-- **Pass:** it stops within 0.5 m from 0.6 m/s, the casters stay down, and it then creeps less than 5 cm in 10 seconds.
-- **Fail tells you:** it rolls on: the motor leads are not joined through their resistor when the power is off. It stops so hard that the casters lift: the resistor is too small. It moves on release: the stop must stay latched. **Do not drive on
-  any slope until this passes.**
+- **Do, standing:** cart empty, nose uphill. Press. Put a mark on the ground at a tyre and wait 10 minutes. Then hook the scale on and pull downhill with 2.1 kg. Do it again with the nose downhill, and both again with 5 kg in the bucket.
+- **Do, moving:** drive down at 0.2 m/s and press, then 0.4, then 0.6. Mark where it stops. Do it again with 5 kg.
+- **Do, dead battery:** switch the main switch off instead of pressing, standing and at 0.2 m/s. Release the button at the end: the cart must not start by itself.
+- **Do, brakes without power** (wheels off the ground, wait 2 seconds after the green button each time): pull fuse F11: the motors must stop and not start again. Put it back and unplug **one** brake: the relay K7 does **not** see this, only the Pi can, from the motor's current.
+- **Pass:** it **holds still: under 5 mm in 10 minutes**, also with the pull. From 0.6 m/s it stops within 0.35 m and the casters stay down.
+- **On paper:** each wheel needs 1.02 N.m to hold a loaded cart on 1:12, and a brake gives 2.0, so 1.96 times enough. **One brake alone is not enough** (2.00 against 2.04 needed), and the cart would swing round it. So if one brake fails, do not drive.
+- **Fail tells you:** it creeps: a brake is wet, oily or worn, or its hub slips on the shaft (paint a line across hub and shaft). It rolls on for more than a second: the brakes still get power. It stops so hard that the casters lift: brakes and
+  resistors act together; the delay (C1) is missing. It moves on release: the stop must stay latched. **Do not drive on any slope until this passes.**
+
+**Every day after that:** press the stop. The amber lamp goes out. Try to push the cart: it must not move. After the green button, wait 2 seconds before driving.

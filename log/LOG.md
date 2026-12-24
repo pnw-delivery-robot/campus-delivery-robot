@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 (sixth CAD round: a brake that holds) · Claude, for Jih · cad/sensor-mounts
+Goal: Jih: the E-stop means a full stop. Jih picked a spring brake on each wheel (card, 24 Dec); a design choice, not a purchase.
+Did: StepperOnline SWB-03 (2.0 N.m, clamps without power) on each drive shaft between the bearing blocks, with new plates, collar, ring and printed cover; relays, breaker, fuse block, resistors, 24 V converter, side panel,
+Raspberry Pi and IMU holders placed. Wiring draft shows the brakes: no 24 V, no driving. A second agent found 7 mistakes, fixed. Lighter lid, breaker, GPS plate, bucket on two angles.
+Params, provisional (D-031): cart 21.13 kg of the 22 allowed, track 4 mm wider; driving about 2.5 h (was 4.1).
+Evidence, computer only: holds a loaded cart on 1:12 with 1.96 times to spare by hand sums, one brake alone 0.98 (not enough); `checks.py`, `gen_model.py`, `placement_eval.py`, `power_budget.py`, `unity_bridge` tests ok. Unity not run.
+Didn't finish: the brake's length and how its hub grips the shaft are not published: test 0a before any drive-side plate is cut. One open brake coil is only seen by a check that is not written. The second 12 V converter is not in the CAD.
+Next: test 0a; the simulated failure rate (Jih wants it much lower).
+
 ## 2026-12-24 (fifth CAD round: the whole cart checked, then changed) · Claude, for Jih · cad/sensor-mounts
 Goal: Jih asks whether it will really move, with several tools, and with small faults put into the simulator on purpose.
 Did: `docs/reports/2026-12-24-whole-cart-check/`: seven separate reviews, then about 14,000 runs of an imperfect cart in MuJoCo, a top-view model and Drake, before and after the changes. In the CAD: battery stops and

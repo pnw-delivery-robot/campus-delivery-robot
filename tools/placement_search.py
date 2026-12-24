@@ -37,15 +37,15 @@ MOTOR_KG = yaml.safe_load((ROOT / "params/cart.yaml").read_text())["drivetrain"]
 
 # Fixed masses that are not deck parts: (kg, x, z) in base_link. 'typical' unless a part has a maker figure.
 FIXED = {
-    # frame, floor and mounts: volumes and middles from the CAD of 2026-12-24, second round (provisional; handbook densities)
-    "20 x 20 rail 6.33 m": (3.17, -0.205, 0.271), "rear mast, 20 x 40": (0.56, -0.483, 0.505), "its two plates": (0.09, -0.472, 0.315),
-    "40 corner brackets": (0.60, -0.161, 0.270), "screws, nuts, washers (slot nuts typical, 0.3)": (0.87, -0.12, 0.305),
-    "HDPE floor": (1.30, -0.189, 0.208), "HDPE electronics tray": (0.24, -0.329, 0.213),
-    "drive plates, tie rails, blocks, spacers, collars": (1.01, -0.005, 0.131), "2 gearmotors": (2 * MOTOR_KG, 0.0, 0.10), "bucket": (1.0, -0.25, 0.51),
+    # frame, floor and mounts: volumes and middles from the CAD of 2026-12-24, fifth round: brakes in, about 0.8 kg off (provisional; handbook densities)
+    "20 x 20 rail 5.61 m": (2.81, -0.199, 0.257), "two angles under the bucket": (0.23, -0.255, 0.382), "rear mast, 20 x 40": (0.56, -0.483, 0.505), "its two plates": (0.09, -0.472, 0.315),
+    "36 corner brackets": (0.54, -0.151, 0.258), "screws, nuts, washers (slot nuts typical, 0.3)": (0.95, -0.12, 0.305),
+    "HDPE floor, 3/16 in": (0.97, -0.189, 0.207), "HDPE electronics tray": (0.24, -0.329, 0.213),
+    "drive plates, tie rails, blocks, spacers, collars": (1.13, -0.005, 0.129), "2 brakes with their printed covers": (0.82, 0.0, 0.096), "2 brake resistors": (0.06, 0.0, 0.16), "2 gearmotors": (2 * MOTOR_KG, 0.0, 0.10), "bucket": (1.0, -0.25, 0.51),
     "battery stops and straps": (0.13, -0.08, 0.235), "foam bumper": (0.02, 0.138, 0.195),
-    "antenna 0.17, its steel plate 0.19": (0.36, -0.483, 0.83), "E-stop box 0.19, its plate": (0.25, -0.493, 0.705),
+    "antenna 0.17, its aluminium plate 0.07": (0.24, -0.483, 0.83), "E-stop box 0.19, its plate": (0.25, -0.493, 0.705),
     "LiDAR, camera, curb sensors, IMU, lights, printed mounts": (0.61, 0.07, 0.31),
-    "wiring": (0.8, -0.20, 0.23), "electronics lid and fan, a draft": (0.41, -0.328, 0.269),
+    "switch panel: plate 0.08, breaker as main switch 0.08, two buttons 0.07": (0.23, -0.10, 0.25), "wiring": (0.8, -0.20, 0.23), "brake wires, coil diodes, lamps (assumed)": (0.04, -0.15, 0.20), "four in-line fuse holders (assumed)": (0.05, -0.25, 0.23), "electronics lid 0.12 (4 mm corrugated plastic, 750 g/m2), fan 0.07 (typical)": (0.19, -0.328, 0.268),
     # forward 3D LiDAR (issue #23): 0.23 kg unit, 0.67 kg of post and plates, 0.41 kg of square tube under them, and a
     # 0.03 kg USB-Ethernet adapter beside the Pi
     "3D LiDAR, its post and plates": (0.90, -0.03, 0.65), "tube at the post's foot": (0.41, -0.004, 0.37), "USB-Ethernet adapter": (0.03, 0.05, 0.23),
@@ -88,7 +88,7 @@ def deck_search(cart: dict, comp: dict) -> list[dict]:
     parts = {k: v for grp in ("sensors", "compute", "power") for k, v in comp[grp].items()}
     z = lambda key: round(deck + parts[key]["size"][2] / 2, 1)  # noqa: E731
     boxes = {  # two ways to fill the electronics box at the rear of the deck
-        "jetson left, RoboClaw right": {"jetson": [-270, 85], "roboclaw": [-270, -60]},
+        "jetson left, RoboClaw right": {"jetson": [-270, 62], "roboclaw": [-270, -60]},
         "jetson right, RoboClaw left": {"jetson": [-270, -85], "roboclaw": [-270, 60]},
     }
     pis = {"front shelf, right of the LiDAR": [50, -110], "front shelf, left of the LiDAR": [50, 110],
@@ -98,8 +98,7 @@ def deck_search(cart: dict, comp: dict) -> list[dict]:
         lay = {"battery_20ah": {"at": [bx, 0, z("battery_20ah")], **({"rot90": True} if rot else {})},
                "pi5": {"at": [*pi, z("pi5")]},
                "jetson": {"at": [*box["jetson"], z("jetson")]}, "roboclaw": {"at": [*box["roboclaw"], z("roboclaw")]},
-               "fuse_disconnect": {"at": [-390, -100, z("fuse_disconnect")]}, "estop_contactor": {"at": [-390, -20, z("estop_contactor")]},
-               "dcdc": {"at": [-390, 60, z("dcdc")]}, "dcdc_5v": {"part": "dcdc", "at": [-390, 125, z("dcdc")]}}
+               **{k: v for k, v in comp["layout"].items() if k not in ("battery_20ah", "pi5", "jetson", "roboclaw")}}
         trial = dict(comp, layout=lay)
         chk = pe.layout_check(cart, trial)
         if chk["problems"]:
@@ -123,21 +122,16 @@ def deck_search(cart: dict, comp: dict) -> list[dict]:
 
 def apply(best: dict) -> None:
     """Write the chosen deck layout and the body mass into the params files (text edits, comments kept)."""
-    why = {"battery_20ah": "heaviest part: low, on the centre line, as far forward as fits, for weight on the driven wheels",
-           "pi5": "on the sensor shelf: the I2C runs to both curb sensors and the IMU stay under 0.5 m; USB to the LiDAR is short",
-           "jetson": "in the box at the rear: only the camera's USB and one Ethernet cable reach it",
-           "roboclaw": "in the box: short power leads from the contactor, USB to the Pi under 1 m",
-           "fuse_disconnect": "rear right: between the battery and everything else, reachable from behind",
-           "estop_contactor": "in the motor feed only, beside the fuse block",
-           "dcdc": "rear: 12 V regulated for the Jetson, so motor dips cannot reset it", "dcdc_5v": "rear left: 5 V 5 A for the Raspberry Pi"}
+    why = {k: v["why"] for k, v in yaml.safe_load((ROOT / "params/components.yaml").read_text())["layout"].items()}
     lines = ["layout:"]
     for k, v in best["layout"].items():
-        extra = "".join(f"{kk}: {json.dumps(vv) if not isinstance(vv, bool) else str(vv).lower()}, " for kk, vv in v.items() if kk != "at")
+        extra = "".join(f"{kk}: {json.dumps(vv) if not isinstance(vv, bool) else str(vv).lower()}, " for kk, vv in v.items() if kk not in ("at", "why"))
         at = [int(a) if float(a).is_integer() else a for a in v["at"]]
         lines.append(f'  {k + ":":16} {{{extra}at: {at}, why: "{why[k]}"}}')
     c = ROOT / "params/components.yaml"
     t = c.read_text()
-    c.write_text(t[: t.index("layout:\n")] + "\n".join(lines) + "\n")
+    after = t[t.index("\n# The main switch, the green restart button"):]           # the switch panel stands below the layout
+    c.write_text(t[: t.index("\nlayout:\n") + 1] + "\n".join(lines) + "\n" + after)
     p = ROOT / "params/cart.yaml"
     s = p.read_text()
     s = re.sub(r"  com: \[[^\]]*\][^\n]*", f"  com: {best['body_com_m']}    # from tools/placement_search.py: part masses and the deck layout", s)

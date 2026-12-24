@@ -4,10 +4,12 @@
 """What holds the two goBILDA 5204 motors, the drive wheels and the two casters to the frame. PROVISIONAL (D-031).
 
 Per side one flat 1/4 in plate stands on the inside of the lower rail. The motor's front end passes through it and hangs on a
-thin plate on its outside. Four long M4 screws hold that plate, the inner pillow block and the outer one, which sits inside
-the hollow wheel, right beside the hub. Two pieces of rail (the ties) join the left and right plates, so the push of the
-ground does not twist the side rails. The numbers
-are params/components.yaml drive_axle. Drawn for the left side and mirrored. Millimetres, base_link.
+thin plate on its outside. Then, along the shaft: the inner pillow block, the brake plate with the spring brake on it (it clamps when
+its power is off; the block is screwed on from the motor's side, into threads in this plate), a thin clamp collar, the outer plate and the outer block, which sits inside the hollow wheel, beside the hub. Four long
+M4 screws outside the brake hold it all to the drive plate. The outer block alone holds the wheel along its axle: the collar
+stops it going out, the hub with a ring stops it going in. Two pieces of rail (the ties) join the left and right plates, so the push of
+the ground does not twist the side rails. The numbers
+are params/components.yaml drive_axle and power.brake. Drawn for the left side and mirrored. Millimetres, base_link.
 """
 import build123d as bd
 from cad import model
@@ -23,55 +25,155 @@ RAIL_SCREW = 14.0                                  # M5: through a wedge washer 
 TIE_X, TIE_Z = (-42.0, 42.0), 130.0
 MOTOR_SCREWS = [(8.0, 8.0), (8.0, -8.0), (-8.0, -8.0), (-8.0, 8.0)]     # M4, 10 mm deep: goBILDA's drawing and CAD file
 MOTOR_HOLE = 36.6                                  # the gearbox is 36.0 across for its first 17 mm
+CSK = 8.5                                          # countersink for an M4 flat head (8.0), 90 degrees
+BRAKE_COVER = (57.6, 60.6, 35.6)                   # printed ring round the brake: inside, outside, length (36 between the plates)
+KEY_SLOT = (3.0, 10.0)                             # x, below the shaft: the hex key reaches the collar's clamp screw here
+RESISTOR_AT = (0.0, 160.0)                         # brake resistor on the drive plate's inner face, above the motor
+BRAKE_AT = (105, 225, 345)                         # degrees round the shaft, of the brake's three screws. Three on a 48 mm circle and four on a 32 mm
+#   square come within 6.2 mm of each other however they are turned, and their countersinks cut into the holes. So the inner block
+BLOCK_LEFT_OUT = (-1, -1)                          # is held by three screws, not four: this corner's hole (rear, low) stays empty and the nearest is 12.1 mm away
+LOCK_M4 = (7.6, 4.4, 1.8)                          # Nord-Lock NL4 wedge washer pair: outside, inside, thickness
 CASTER_PLATE = (63.5, 92.1, 4.0)                   # Zoro 406P71: 2-1/2 x 3-5/8 x 5/32 in
 
 
 def numbers():
     p, c = params.load(), load_components()
-    motors, block, axle = c["power"]["motors"], c["power"]["pillow_blocks"], c["drive_axle"]
+    motors, block, axle, brake = c["power"]["motors"], c["power"]["pillow_blocks"], c["drive_axle"], c["power"]["brake"]
     n = {"r": params.mm(p["wheel"]["radius"]), "t": block["size"][1], "size": block["size"], "bore": block["bore"],
          "half": block["hole_pattern"] / 2, "motor": motors["size"], "shaft": motors["shaft"], "plate_t": axle["plate"],
-         "thin": axle["motor_plate"], "gap": axle["motor_spacer"], "spacer": axle["block_spacer"], "screw": axle["screw"], "collar": [axle["collar"][k] for k in ("diameter", "length", "boss_diameter", "boss")],
+         "thin": axle["motor_plate"], "spacer": axle["brake_spacer"], "screw": axle["screw"], "block_screw": axle["block_screw"],
+         "posts": [v / 2 for v in axle["posts"]], "outline": [v / 2 for v in axle["small_plates"]], "brake_outline": [v / 2 for v in axle["brake_plate"]],
+         "collar": [axle["collar"][k] for k in ("diameter", "length", "shim")],
+         "brake": (brake["size"][0], brake["size"][1]), "brake_holes": brake["bolt_circle"] / 2,
          "rail_z": params.mm(p["body"]["frame"]["z_min"]) + 10,
          "pin": (params.mm(p["caster"]["pin_x"]), params.mm(p["caster"]["pin_y"]))}
     n["plate_out"] = params.mm(p["body"]["frame"]["y"]) / 2 - hf.RAIL          # the plate's outside = the rail's inside
     n["plate_in"] = n["plate_out"] - n["plate_t"]
     n["face"] = n["plate_out"]                                                 # the motor's face, against its thin plate
-    n["inner"] = n["face"] + n["thin"] + n["gap"]                              # the inner block's inner side
-    n["outer"] = n["inner"] + n["t"] + n["spacer"]                             # the outer block's inner side
+    n["inner"] = n["face"] + n["thin"]                                         # the inner block's inner side
+    n["brake_plate"] = n["inner"] + n["t"]
+    n["brake_in"] = n["brake_plate"] + n["thin"]                               # the brake's back, on its plate
+    n["outer_plate"] = n["brake_in"] + n["spacer"]
+    n["outer"] = n["outer_plate"] + n["thin"]                                  # the outer block's inner side
+    web, hub = axle["wheel_web"], axle["hub"]                                  # the hub's inner end, as wheel.py places it
+    n["hub"] = params.mm(p["drivetrain"]["track_width"]) / 2 + params.mm(p["wheel"]["width"]) / 2 - web["from_outside"] - web["thickness"] - hub["length"]
+    n["ring"] = n["hub"] - n["outer"] - n["t"]                                 # length of the ring between outer bearing and hub
     return n
+
+
+def cone(start, way, d0, d1, length):
+    return bd.Plane(origin=start, z_dir=way).location * bd.Cone(d0 / 2, d1 / 2, length, align=hf.ALIGN_MIN)
+
+
+def flat_head(start, way, length, d=4.0, head=8.0):
+    """A 90 degree flat-head screw, its head flush with start. The length counts the head, as shops do."""
+    return hf.rod(start, way, length, d) + cone(start, way, head, d, (head - d) / 2)
+
+
+def sink(start, way, d=4.5):
+    return cone(start, way, CSK, d, (CSK - d) / 2)
+
+
+def corners(hx, hz):
+    return [(sx * hx, sz * hz) for sx, sz in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
+
+
+def brake_points():
+    """Its three screws, x and z from the shaft."""
+    from math import cos, radians, sin
+    h = numbers()["brake_holes"]
+    return [(h * cos(radians(a)), h * sin(radians(a))) for a in BRAKE_AT]
+
+
+def block_points():
+    """The three screws of the inner block."""
+    h = numbers()["half"]
+    return [(sx * h, sz * h) for sx, sz in corners(1, 1) if (sx, sz) != BLOCK_LEFT_OUT]
 
 
 def drive_plate():
     """One side's plate. Its top slips past the cross rail behind the axle; both sides are cut from the same file."""
     n = numbers()
     a, b, r = n["plate_in"], n["plate_out"], n["r"]
-    outline = [(-55, r - 24), (55, r - 24), (55, 203), (-16, 203), (-16, 182), (-73, 182), (-73, 203), (-108, 203), (-108, 176), (-55, 136)]     # the notch clears a bracket with 30 mm legs
+    outline = [(-55, r - 28), (55, r - 28), (55, 203), (-16, 203), (-16, 182), (-73, 182), (-73, 203), (-108, 203), (-108, 176), (-55, 136)]     # the notch clears a bracket with 30 mm legs
     s = bd.Pos(0, b, 0) * bd.extrude(bd.Plane.XZ * bd.Polygon(*outline, align=None), n["plate_t"], dir=(0, -1, 0))
     s = bd.fillet([e for e in s.edges().filter_by(bd.Axis.Y)], 4)
     cuts = [((x, n["rail_z"]), 5.3) for x in RAIL_SCREWS] + [((x, TIE_Z), 5.3) for x in TIE_X] + [((0, r), MOTOR_HOLE)]
-    cuts += [((sx * n["half"], r + sz * n["half"]), 4.5) for sx in (1, -1) for sz in (1, -1)]
+    cuts += [((x, r + z), 4.5) for x, z in block_points() + corners(*n["posts"])]
+    cuts += [((x, z), 3.4) for x, z in resistor_holes()]
     for (x, z), d in cuts:
         s -= hf.rod((x, a - 1, z), Y, b - a + 2, d)
     return s
 
 
-def motor_plate():
-    """Thin plate on the motor's face. Its outer holes are 5 mm for M4 screws, so the two bearings, not the screws,
-    decide where the motor sits.
+def resistor_holes():
+    px, pz = load_components()["power"]["brake_resistor"]["hole_pattern"]
+    return [(RESISTOR_AT[0] + x, RESISTOR_AT[1] + z) for x, z in corners(px / 2, pz / 2)]
+
+
+def small_plate(y0, outline="outline"):
+    """A 1/8 in plate round the shaft. The motor plate and the outer plate share one outline, the brake plate is 6 mm higher."""
+    n = numbers()
+    hx, hz = n[outline]
+    s = hf.ext(-hx, hx, y0, y0 + n["thin"], n["r"] - hz, n["r"] + hz)
+    return bd.fillet(s.edges().filter_by(bd.Axis.Y), 5)
+
+
+def drill(s, y0, points, d):
+    n = numbers()
+    for x, z in points:
+        s -= hf.rod((x, y0 - 1, n["r"] + z), Y, n["thin"] + 2, d)
+    return s
+
+
+def motor_plate(sunk=True):
+    """On the motor's face, its four flat screws sunk so the inner block lies flat on it. Its other holes are 5 mm for M4 screws, so the
+    two bearings, not the screws, decide where the motor sits.
     """
     n = numbers()
-    y0, r = n["face"], n["r"]
-    e = n["half"] + 6
-    s = hf.ext(-e, e, y0, y0 + n["thin"], r - e, r + e)
-    s = bd.fillet(s.edges().filter_by(bd.Axis.Y), 5)
-    s -= hf.rod((0, y0 - 1, r), Y, 6, 14.0)
-    for x, z in MOTOR_SCREWS:
-        s -= hf.rod((x, y0 - 1, r + z), Y, 6, 4.4)
-    for sx in (1, -1):
-        for sz in (1, -1):
-            s -= hf.rod((sx * n["half"], y0 - 1, r + sz * n["half"]), Y, 6, 5.0)
+    y0 = n["face"]
+    s = drill(small_plate(y0), y0, [(0, 0)], 12.0)
+    s = drill(drill(s, y0, MOTOR_SCREWS, 4.5), y0, block_points() + corners(*n["posts"]), 5.0)
+    if sunk:
+        for x, z in MOTOR_SCREWS:
+            s -= sink((x, y0 + n["thin"], n["r"] + z), (0, -1, 0))
     return s
+
+
+def brake_plate(sunk=True):
+    """Between the inner block and the brake. The block's three screws end in threads in this plate (jet 3.3 mm, tap M4), so nothing has to be
+    held behind the brake. The brake's three are sunk on the block's side."""
+    n = numbers()
+    y0 = n["brake_plate"]
+    s = drill(drill(small_plate(y0, "brake_outline"), y0, [(0, 0)], 16.0), y0, corners(*n["posts"]) + brake_points(), 4.5)
+    s = drill(s, y0, block_points(), 3.3)
+    if sunk:
+        for x, z in brake_points():
+            s -= sink((x, y0, n["r"] + z), Y)
+    return s
+
+
+def outer_plate(sunk=True):
+    """Holds the outer block. The collar turns inside its large hole; the slot below lets a hex key reach the collar's screw."""
+    n = numbers()
+    y0, half = n["outer_plate"], corners(n["half"], n["half"])
+    s = drill(drill(small_plate(y0), y0, [(0, 0)], n["collar"][0] + 4), y0, half + corners(*n["posts"]), 4.5)
+    s -= hf.ext(*KEY_SLOT, y0 - 1, y0 + n["thin"] + 1, n["r"] - n["outline"][1] - 1, n["r"])
+    if sunk:
+        for x, z in half:
+            s -= sink((x, y0, n["r"] + z), Y)
+    return s
+
+
+def brake_cover():
+    """Printed ring against dust and rain, slid over the brake before the outer plate goes on. Both openings face down: one for the brake's
+    wire, one for the hex key. Water that gets in runs out there."""
+    n = numbers()
+    d_in, d_out, long = BRAKE_COVER
+    y0 = n["brake_in"] + (n["spacer"] - long) / 2
+    s = tube((0, y0, n["r"]), long, d_out, d_in)
+    s -= hf.ext(-6, 6, y0 - 1, y0 + 9, n["r"] - d_out, n["r"])
+    return s - hf.ext(KEY_SLOT[0] - 1, KEY_SLOT[1] + 1, y0 + long - 6, y0 + long + 1, n["r"] - d_out, n["r"])
 
 
 def block(y0):
@@ -89,35 +191,64 @@ def tube(start, length, d_out, d_in):
     return hf.rod(start, Y, length, d_out) - hf.rod(start, Y, length, d_in)
 
 
+def nut(x, y0, z, way, high=5.0):
+    at = bd.Plane(origin=(x, y0, z), x_dir=X, z_dir=way) * bd.RegularPolygon(3.5, 6, major_radius=False, rotation=30 + 45)
+    return bd.extrude(at, high, dir=way) - hf.rod((x, y0 + way[1], z), way, high + 3, 3.9)
+
+
 def one_side():
     """name -> (shape, colour, names it may enter) for the left side."""
     n = numbers()
-    r, h, out = n["r"], n["half"], {}
+    r, out, inward, dark = n["r"], {}, (0, -1, 0), style.DARK
     out["drive_plate"] = (drive_plate(), PLATE_COL, ())
     out["motor_plate"] = (motor_plate(), PLATE_COL, ())
+    out["brake_plate"] = (brake_plate(), PLATE_COL, ())
+    out["outer_plate"] = (outer_plate(), PLATE_COL, ())
     out["pillow_block_outer"] = (block(n["outer"]), style.METAL, ())
     out["pillow_block_inner"] = (block(n["inner"]), style.METAL, ())
     length, d, _ = n["motor"]
-    body = hf.rod((0, n["face"], r), (0, -1, 0), 17, 36.0) + hf.rod((0, n["face"] - 17, r), (0, -1, 0), length - 17, d)
+    body = hf.rod((0, n["face"], r), inward, 17, 36.0) + hf.rod((0, n["face"] - 17, r), inward, length - 17, d)
     out["gearmotor"] = (body, style.MOTOR, ())
-    out["axle"] = (hf.rod((0, n["face"], r), Y, n["shaft"]["length"], n["shaft"]["diameter"]), style.METAL, ("gearmotor",))
-    d_out, wide, boss_d, boss = n["collar"]                                    # one against each bearing: they keep the wheel in along its axle
-    for name, y0, way in (("collar_inner", n["inner"] + n["t"], 1), ("collar_outer", n["outer"], -1)):
-        s = hf.rod((0, y0 + way * boss, r), (0, way, 0), wide - boss, d_out) + hf.rod((0, y0, r), (0, way, 0), boss, boss_d)
-        out[name] = (s - hf.rod((0, n["face"], r), Y, 90, n["shaft"]["diameter"]), style.DARK, ())
-    for i, (sx, sz) in enumerate(((1, 1), (1, -1), (-1, -1), (-1, 1))):
-        x, z = sx * h, r + sz * h
-        out[f"spacer_block_{i}"] = (tube((x, n["inner"] + n["t"], z), n["spacer"], 6, 4.1), style.METAL, ())
-        out[f"spacer_motor_{i}"] = (tube((x, n["face"] + n["thin"], z), n["gap"], 6, 4.1), style.METAL, ())
-        head, nut_at = n["outer"] + n["t"], n["plate_in"]
-        s = hf.rod((x, head, z), (0, -1, 0), n["screw"], 4) + hf.rod((x, head, z), Y, 4, 7)      # a socket head: M4 x 70 is hard to find with a button head
-        out[f"screw_drive_{i}"] = (s, style.DARK, (f"nut_drive_{i}",))
-        nut = bd.Plane(origin=(x, nut_at, z), x_dir=X, z_dir=(0, -1, 0)) * bd.RegularPolygon(3.5, 6, major_radius=False, rotation=30 + 45)
-        nut = bd.extrude(nut, 5, dir=(0, -1, 0)) - hf.rod((x, nut_at + 1, z), (0, -1, 0), 8, 3.9)
-        out[f"nut_drive_{i}"] = (nut, style.DARK, (f"screw_drive_{i}",))
-        x, z = MOTOR_SCREWS[i]
-        s = hf.rod((x, n["face"] + n["thin"], r + z), (0, -1, 0), 10, 4) + hf.rod((x, n["face"] + n["thin"], r + z), Y, 2.2, 7.6)
-        out[f"screw_motor_{i}"] = (s, style.DARK, ("gearmotor",))
+    bore = n["shaft"]["diameter"]
+    out["axle"] = (hf.rod((0, n["face"], r), Y, n["shaft"]["length"], bore), style.METAL, ("gearmotor",))
+    d_brake, l_brake = n["brake"]
+    out["brake"] = (tube((0, n["brake_in"], r), l_brake, d_brake, bore), "#D9534F", ())
+    out["brake_cover"] = (brake_cover(), "#F2C200", ())
+    d_out, wide, shim = n["collar"]                                            # against the outer bearing: the wheel cannot go out
+    out["shim_collar"] = (tube((0, n["outer"] - shim, r), shim, 10, bore), style.METAL, ())
+    out["collar"] = (tube((0, n["outer"] - shim - wide, r), wide, d_out, bore), dark, ())
+    out["ring_hub"] = (tube((0, n["outer"] + n["t"], r), n["ring"], 10, bore), style.METAL, ())      # and the hub: it cannot go in
+    for i, (x, z) in enumerate(corners(*n["posts"])):                          # the four long ones, outside the brake
+        z += r
+        head = n["outer_plate"] + n["thin"]
+        out[f"spacer_brake_{i}"] = (tube((x, n["brake_in"], z), n["spacer"], 6, 4.1), style.METAL, ())
+        out[f"spacer_block_{i}"] = (tube((x, n["inner"], z), n["t"], 6, 4.1), style.METAL, ())
+        out[f"screw_drive_{i}"] = (hf.rod((x, head, z), inward, n["screw"], 4) + hf.rod((x, head, z), Y, 4, 7), dark, (f"nut_drive_{i}",))
+        out[f"nut_drive_{i}"] = (nut(x, n["plate_in"], z, inward), dark, (f"screw_drive_{i}",))
+    d1, d2, t = LOCK_M4
+    for i, (x, z) in enumerate(block_points()):                                # the inner block, from the motor's side, into the brake plate's threads
+        z, seat = z + r, n["plate_in"] - t
+        out[f"washer_blockin_{i}"] = (tube((x, seat, z), t, d1, d2), style.METAL, ())
+        out[f"screw_blockin_{i}"] = (hf.rod((x, seat, z), Y, n["block_screw"][0], 4) + hf.rod((x, seat, z), inward, 4, 7), dark, ("brake_plate",))
+    for i, (x, z) in enumerate(corners(n["half"], n["half"])):                 # the outer block on its plate
+        z += r
+        out[f"screw_blockout_{i}"] = (flat_head((x, n["outer_plate"], z), Y, n["block_screw"][1]), dark, (f"nut_blockout_{i}",))
+        out[f"nut_blockout_{i}"] = (nut(x, n["outer"] + n["t"], z, Y), dark, (f"screw_blockout_{i}",))
+    for i, (x, z) in enumerate(MOTOR_SCREWS):
+        out[f"screw_motor_{i}"] = (flat_head((x, n["inner"], r + z), inward, 10), dark, ("gearmotor",))
+    for i, (x, z) in enumerate(brake_points()):
+        out[f"screw_brake_{i}"] = (flat_head((x, n["brake_plate"], r + z), Y, 10), dark, ("brake",))
+    res = load_components()["power"]["brake_resistor"]["size"]
+    (x, z), y0 = RESISTOR_AT, n["plate_in"]
+    foot = 2.6                                                                 # its feet are this thick (maker); its screws pass there
+    s = hf.ext(x - 24.5, x + 24.5, y0 - foot, y0, z - res[2] / 2, z + res[2] / 2) \
+        + hf.ext(x - 24.5, x + 24.5, y0 - res[1], y0, z - 7.5, z + 7.5) + hf.ext(x - res[0] / 2, x + res[0] / 2, y0 - 10, y0 - 6, z - 2.5, z + 2.5)
+    for i, (a, b) in enumerate(resistor_holes()):
+        s -= hf.rod((a, y0 - 20, b), Y, 30, 3.4)
+        q = hf.rod((a, y0 - foot, b), Y, 16, 3)
+        out[f"screw_res_{i}"] = (q + hf.rod((a, y0 - foot, b), inward, 1.8, 5.7), dark, (f"nut_res_{i}",))
+        out[f"nut_res_{i}"] = (hf.rod((a, n["plate_out"], b), Y, 4, 6) - hf.rod((a, n["plate_out"] - 1, b), Y, 6, 2.9), dark, (f"screw_res_{i}",))
+    out["brake_resistor"] = (s, style.COPPER, ())
     for i, x in enumerate(RAIL_SCREWS):
         seat = n["plate_in"] - hf.WEDGE_T
         out[f"washer_plate_{i}"] = (tube((x, seat, n["rail_z"]), hf.WEDGE_T, 9, 5.4), style.METAL, ())
@@ -157,9 +288,45 @@ def build():
         key = f"tie_rail_{i}"
         parts[key] = hf.named(hf.ext(x - 10, x + 10, -n["plate_in"], n["plate_in"], TIE_Z - 10, TIE_Z + 10), key, style.ALU)
         allowed[key] = set()
-    grip = n["outer"] + n["t"] - n["plate_in"]
-    assert 5 <= n["screw"] - grip <= 10, n["screw"] - grip           # through the 5 mm lock nut
+    for screw, a, b in ((n["screw"], n["plate_in"], n["outer"]),
+                        (n["block_screw"][1], n["outer_plate"], n["outer"] + n["t"])):
+        assert 5 <= screw - (b - a) <= 10, (screw, b - a)            # through the 5 mm lock nut
+    short = n["brake_in"] - (n["plate_in"] - LOCK_M4[2] + n["block_screw"][0])
+    assert 0 <= short <= 0.8, short                                  # nearly the whole thread, and never into the brake
     return parts, allowed
+
+
+@model
+def print_brake_cover():
+    """Standing on its end, as it is printed."""
+    n = numbers()
+    s = (bd.Rot(90, 0, 0) * bd.Pos(0, 0, -n["r"]) * brake_cover())
+    b = s.bounding_box()
+    return hf.named((bd.Pos(0, 0, -b.min.Z) * s).moved(bd.Location()), "print_brake_cover", "#F2C200")
+
+
+@model
+def drive_side_cut():
+    """The left side cut open along the axle, wheel included: a picture for the build guide."""
+    from cad.build123d import leaves
+
+    from cart import place_links
+    keep = hf.ext(0, 300, 30, 300, -10, 215)
+    kids = []
+    for name, (s, colour, _) in one_side().items():
+        if name.startswith(("caster", "screw_caster", "washer_caster")):
+            continue
+        c = s if name == "axle" else s - keep
+        if c.volume > 0.01:
+            kids.append(hf.named(c.moved(bd.Location()), name, colour))
+    for leaf in leaves(next(sh for lbl, sh in place_links() if lbl == "wheel_left")):
+        c = leaf - keep
+        if c.volume > 0.01:
+            c.label, c.color = leaf.label, leaf.color
+            kids.append(c)
+    rail = hf.rails()["lower_rail_left"][0] - keep
+    rail.label, rail.color = "lower_rail_left", bd.Color(style.ALU)
+    return bd.Compound(children=[*kids, rail], label="drive_side_cut")
 
 
 @model

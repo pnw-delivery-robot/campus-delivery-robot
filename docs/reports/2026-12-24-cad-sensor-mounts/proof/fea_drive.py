@@ -36,19 +36,22 @@ def side(sign):
     plate = d.drive_plate().moved(bd.Location((0, -gap, 0)))
     for x in d.RAIL_SCREWS:
         plate += hf.rod((x, n["plate_out"] - gap - 1, n["rail_z"]), m.Y, gap + 1, 10)
-    r, h, corners = n["r"], n["half"], [(sx, sz) for sx in (1, -1) for sz in (1, -1)]
-    y1 = n["outer"] + n["t"]
+    r, h = n["r"], n["half"]
     blocks = {}
     for name, y0 in (("block_i", n["inner"] - gap), ("block_o", n["outer"] - gap)):
         blocks[name] = hf.ext(-20, 20, y0, y0 + n["t"], r - 20, r + 20) - hf.rod((0, y0 - 1, r), m.Y, 9, 14)
-    thin = hf.ext(-22, 22, n["face"] - gap, n["face"] - gap + n["thin"], r - 22, r + 22) - hf.rod((0, n["face"] - 3, r), m.Y, 9, 14)
-    out = {"plate": plate, "thin": thin, **blocks}
+    small = {"thin": d.motor_plate(sunk=False), "brakeplate": d.brake_plate(sunk=False), "outerplate": d.outer_plate(sunk=False)}
+    out = {"plate": plate, **{k: v.moved(bd.Location((0, -gap, 0))) for k, v in small.items()}, **blocks}
     a = n["plate_in"] - gap
-    for k, (sx, sz) in enumerate(corners):                   # screw and spacers as one 6 mm post
-        post = hf.rod((sx * h, a, r + sz * h), m.Y, y1 - gap - a, 6)
-        for q in ("plate", "thin", "block_i", "block_o"):
-            out[q] -= hf.rod((sx * h, a - 1, r + sz * h), m.Y, 90, 6)
-        out[f"post_{k}"] = post
+    # four long screws with their spacers, the three through the inner block and the four through the outer one. The brake itself is left out: it holds nothing here
+    groups = {"post": (d.corners(*n["posts"]), a, n["outer"] - gap, ("plate", "thin", "brakeplate", "outerplate")),
+              "ipost": (d.block_points(), a, n["brake_in"] - gap, ("plate", "thin", "brakeplate", "block_i")),
+              "opost": (d.corners(h, h), n["outer_plate"] - gap, n["outer"] + n["t"] - gap, ("outerplate", "block_o"))}
+    for g, (points, y0, y1, through) in groups.items():
+        for k, (x, z) in enumerate(points):
+            for q in through:
+                out[q] -= hf.rod((x, y0 - 1, r + z), m.Y, 90, 6)
+            out[f"{g}_{k}"] = hf.rod((x, y0, r + z), m.Y, y1 - y0, 6)
     load_y = n["load_y"]                                     # the middle of the tyre
     shaft = hf.rod((0, n["inner"] - gap - 2, r), m.Y, load_y - n["inner"] + gap + 2, 8) + hf.ext(-15, 15, load_y - 2, load_y + 6, 0, r + 15)
     for q in ("inner", "outer"):                             # each bearing lets the shaft tilt: it touches on a 1 mm wide ring
