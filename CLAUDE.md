@@ -61,6 +61,9 @@ buying or spending, and never pass a safety check that fails.
 
 ## 6. Working conventions
 
+- The goal is in `docs/GOAL.md`. Trying a new tool or idea: copy `docs/ideas/TEMPLATE.md`, push part 1 with the pass line before
+  the run, record the result even if it fails, and add a row to `docs/ideas/README.md`. When a pull request changes what works,
+  update the tables in `README.md` and `docs/how-it-works.md` too.
 - Branches: `feat/...`, `fix/...`, `docs/...`, `spike/...`. Pull requests need one human review and passing tests.
 - Before claiming the simulator works: `python tools/unity_look/build_all.py` (generator, truth and look layers,
   every layer check), `python -m pytest unity_bridge/tests` (Python 3.10.12, no Unity), and on a machine with

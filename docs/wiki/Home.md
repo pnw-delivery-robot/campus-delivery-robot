@@ -4,6 +4,11 @@ A bare-bones cart (two driven wheels, two casters, an open frame and a bucket: d
 Purdue University Northwest (Hammond), first route **SULB → Calumet Hall**, no street crossing.
 MVP by May 2027: autonomous driving on one route, plus time-sensitive rerouting.
 
+**The goal:** a working robot that tries new technology in the open, documented well enough that anyone can see how it works.
+Read [the goal](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/main/docs/GOAL.md),
+[how the robot works](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/main/docs/how-it-works.md) and
+[the ideas we tested](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/main/docs/ideas/README.md).
+
 ## Start here
 
 1. [[Team and Roles]]: who owns what, which repo is yours

@@ -130,7 +130,7 @@ ahead) go through the safety monitor as they did in Gazebo.
 | **Which route, re-planned as conditions change** | rerouting package on the Nav2 Route Server | **ours (Andre): the time-sensitive rerouting paper** | interface verified |
 | Manual driving, and who has the cart | `joy` + `teleop_twist_joy` (gamepad), `tools/wasd_teleop.py` (keyboard), `twist_mux` | ROS community; the keyboard tool is ours | works with a faked gamepad; a real gamepad is not tried |
 | Start-up | `cart_bringup` (`control.launch.py`) | ours | working; its Gazebo launches and `cart_gazebo` are finalized at `gazebo-final` |
-| Simulation | Unity 6 + ML-Agents: `unity/`, `unity_bridge/` (D-022) | ours, on Unity's packages | campus built and checked in Unity; Play mode not run; no ROS 2 link |
+| Simulation | Unity 6 + ML-Agents: `unity/`, `unity_bridge/` (D-022) | ours, on Unity's packages | campus and cart run in Unity, also in Play mode (`docs/unity/python-bridge.md`); no ROS 2 link |
 
 Nothing of either paper is removed. "Our own navigation" in the earlier advice meant only the low-level
 driving (follow a path, steer round a person), which Nav2 already does. Andre's work decides *which* path,
