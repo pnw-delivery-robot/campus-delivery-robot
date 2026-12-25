@@ -54,6 +54,7 @@ wheel's hub runs into the bearing block. Move it back, or make room. Do not swit
 | goBILDA's 9 mm collar beside the 32 mm brake | refused: it runs into the brake |
 | floor 1/4 in with brakes and relays | fits, but about 22.3 kg: over the 22 kg limit. 3/16 in gave 21.97 |
 | lighter lid, main switch, fuse block, K4 and GPS plate; bucket on angles, not rails | fits, 21.13 kg |
+| heartbeat relay K8, coil sensors, the 3D LiDAR's converter; K4 moved | fits, 21.20 kg. K4 had stood under no strap |
 | flat bars under the bucket | refused by hand sum: 8 mm of sag, nearly bends at a 3 g bump |
 | windows in the floor | not done: 0.12 kg saved, but softer under the tray and no longer a splash guard |
 

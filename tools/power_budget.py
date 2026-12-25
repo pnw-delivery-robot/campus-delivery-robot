@@ -54,8 +54,8 @@ def main():
     n_relays = power["motor_relay"]["qty"]
     # On as long as the cart may drive, standing or moving; off after a stop. The brakes are fed through the 12 to 24 V converter.
     coils = {"two brakes held open, and the relay that watches them": (power["brake"]["qty"] * power["brake"]["power_w"] + power["board_brake"]["power_w"]) / CONVERTER_EFFICIENCY,
-             "contactor and relay coils": power["estop_contactor"]["power_w"] + n_relays * power["motor_relay"]["power_w"] + power["holding_relay"]["power_w"]
-             + power["signal_relay"]["power_w"] + power["low_voltage_relay"]["power_w"]}
+             "contactor and relay coils": power["estop_contactor"]["power_w"] + n_relays * power["motor_relay"]["power_w"] + power["holding_relay"]["qty"] * power["holding_relay"]["power_w"]
+             + power["signal_relay"]["power_w"] + power["low_voltage_relay"]["power_w"] + power["board_watch"]["power_w"]}
     held = sum(coils.values())
 
     def drive_w(slope, speed):

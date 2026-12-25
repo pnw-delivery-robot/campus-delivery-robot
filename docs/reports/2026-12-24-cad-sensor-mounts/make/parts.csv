@@ -28,18 +28,23 @@ saw,"rail 20 x 20, 40 mm",4,MISUMI HFS5-2020
 saw,"rail 20 x 40, 640 mm",1,MISUMI HFS5-2040
 saw,"rail 20 x 40, 368 mm",1,MISUMI HFS5-2040
 saw,"rail 20 x 40, 140 mm",1,MISUMI HFS5-2040
-buy,"12 V regulated converter: Jetson, 3D LiDAR",2,Electrical decides: not chosen; the CAD has room for one
+buy,"12 V converter for the 3D LiDAR alone, 2 A",1,Electrical decides: Pololu S18V20F12 (2577)
+buy,"12 V regulated converter for the Jetson alone, 3 A or more",1,Electrical decides: not chosen
 buy,"12 to 24 V converter, 3 A, sealed",1,Electrical decides: elexp 78DCCON12V24V
 buy,5 V 5 A converter: Raspberry Pi,1,Electrical decides: not chosen
 buy,C1: capacitor 22 mF (22000 uF) 35 V,1,"Electrical decides: any, 105 degrees C type"
+buy,"C20, C21: capacitor 2.2 uF 50 V, not electrolytic",2,"Electrical decides: any, 10 %"
+buy,"C22: capacitor 1 uF 50 V, not electrolytic",1,"Electrical decides: any, 10 %"
 buy,"D1: diode 35 A 100 V, case is the cathode",1,Electrical decides: Vishay VS-1N1184
 buy,D2 to D6 and K5's own: diode 1 A,6,Electrical decides: 1N4007
+buy,"D20, D21: small diode",2,Electrical decides: 1N4148
+buy,D22: diode 1 A across K8's coil,1,Electrical decides: 1N4007
 buy,"D7: Schottky diode 3 A 40 V, across R5",1,Electrical decides: 1N5822
 buy,"D8, D9: diode 1 A, across each brake",2,Electrical decides: 1N4007
 buy,"E-stop button in a box, twist to release, 2 NC",1,Electrical decides: Schneider XALK178F
-buy,"K1: contactor 50 A, 12 V coil",1,Electrical decides: Altran ALEV50
+buy,"K1: contactor 50 A, 12 V coil",1,Electrical decides: Altran ALEV50-BN
 buy,"K2, K3: relay 12 V, two changeover contacts, with its socket",2,Electrical decides: Schneider RPM22JD and RPZF2
-buy,"K4: car relay 12 V, one closing contact, with socket",1,Electrical decides: TE V23074-A1001-A502
+buy,"K4, K8: car relay 12 V, one closing contact, with socket",2,Electrical decides: TE V23074-H1005-A502
 buy,K5: signal relay 12 V,1,Electrical decides: Omron G5V-2-DC12
 buy,K6: low-voltage relay,1,Electrical decides: Broyce LBVR/A 12-24VDC
 buy,"K7: signal relay 9 V, is the brakes' 24 V there",1,Electrical decides: Omron G5V-2-DC9
@@ -71,7 +76,11 @@ buy,M5 x 45,4,any
 buy,M5 x 8 button,16,any
 buy,MOV1: varistor across K1's coil,1,Electrical decides: not chosen
 buy,"Powerpole PP45 plug, pair, for the battery",1,Electrical decides: Anderson PP45
+buy,Q1: transistor NPN,1,Electrical decides: 2N3904
+buy,"Q2: MOSFET, 55 V or more, gate threshold 1 to 2 V",1,Electrical decides: IRLZ44N
 buy,R1: resistor 220 ohm 5 W,1,Electrical decides: any
+buy,"R20, R21: resistor 1k 0.5 W",2,Electrical decides: any
+buy,R22: resistor 130k,1,"Electrical decides: any, 1 %"
 buy,R2: resistor 2.2k 1 W,1,Electrical decides: any
 buy,"R3, R4: resistor 1.5 ohm, 50 W",2,Electrical decides: Arcol HS50 1R5
 buy,"R5: resistor 22 ohm 5 W, in series with C1, flameproof",1,Electrical decides: any
@@ -80,6 +89,8 @@ buy,S2: light switch,1,Electrical decides: not chosen
 buy,"S3: green push button, 1 NO",1,Electrical decides: Schneider XB5AA31
 buy,"S5: brake release button, springs back, guarded, one changeover (or 1 NO + 1 NC), 4 A at 12 V DC",1,Electrical decides: not chosen
 buy,"Z1: zener 15 V 3 W, in series with K7",1,Electrical decides: 1N5929B
+buy,"Z2: zener 12 V 0.5 W, gate of Q2",1,Electrical decides: any
+buy,"adhesive hook-and-loop, 20 mm wide, 40 mm pieces",4,any
 buy,"amber lamp 24 V, 8 mm hole, BRAKES OFF",1,Electrical decides: not chosen
 buy,"angle 1-1/4 x 1/8 in, 20 mm slice",2,any aluminium
 buy,"angle 3/4 x 3/4 x 1/8 in, 398 mm, upright leg cut away 19.5 mm at each end",2,"6061-T6, Online Metals 970"
@@ -98,6 +109,7 @@ buy,corner bracket with 2 screws M5 x 10 and 2 nuts that go in afterwards,34,MIS
 buy,"corner bracket, tab on one side",2,MISUMI HBLFSNK5
 buy,"corrugated polypropylene sheet 4 mm, about 500 x 600 mm, for the lid (draft)",1,any
 buy,"crimp terminals, heat shrink, cable ties, set",1,Electrical decides: any
+buy,"current sensor board INA260, one per brake coil; the second one on address 0x41",2,Electrical decides: Adafruit 4226
 buy,drive wheel 192 x 72 mm,2,goBILDA 3616-0014-0192
 buy,"fan 60 x 60 x 25 mm, 12 V, with a filter (draft)",1,any
 buy,"firm closed-cell foam strip 15 x 20 x 400 mm, sticky back",1,any
@@ -116,12 +128,14 @@ buy,"radio stop with a relay, optional",1,Electrical decides: not chosen
 buy,"red lamp 12 V, 8 mm hole, MOTOR POWER ON",1,Electrical decides: not chosen
 buy,red rear light 12 V,1,Electrical decides: not chosen
 buy,rubber grommet for a 22 mm hole,2,any
+buy,"sense wires to the Pi: resistor 10k, resistor 2.7k and zener 3.3 V, a set for each of two",2,Electrical decides: any
 buy,shim ring 8 x 10 x 0.5 mm,2,any
 buy,"slot nut M5 for 6 mm slot, single ones",120,MISUMI HNTA5-5
 buy,"small board for C1, R5, D7, Z1 and K7",1,Electrical decides: not chosen
+buy,small board for the heartbeat circuit of K8 and the two coil sensors,1,Electrical decides: not chosen
 buy,"spacer 4 mm hole, 36 mm long",8,goBILDA 1502-0006-0360
 buy,"spacer 4 mm hole, 6 mm long",8,goBILDA 1502-0006-0060
-buy,"spacer, 8 mm hole, 10 mm outside: 3.5 mm in all, a 3 mm one and a 0.5 mm shim ring",2,goBILDA 1522 series; length to confirm
+buy,"spacer, 8 mm hole, 10 mm outside: 3.5 mm in all, a 3 mm one and a 0.5 mm shim ring",2,goBILDA 1522-0010-0030 for the 3 mm one
 buy,"square tube 1-1/4 x 1/8 in, 400 mm",1,Online Metals 1194
 buy,swivel caster 6 in,2,Zoro 406P71
 buy,"thin clamp collar, 8 mm bore, 20 x 5.5 mm",2,Ruland ENCL20-8MM-SS
@@ -129,6 +143,7 @@ buy,"washer M5, 1 mm thick, 10 mm across",21,any
 buy,"wedge-lock washer M4, a pair",6,Nord-Lock NL4
 buy,"wedge-lock washer M5, a pair",61,Nord-Lock NL5
 buy,"wheel hub, 8 mm REX",2,goBILDA 1313-1632-4008
+buy,"white LED lamp 12 V, 8 mm hole, READY: PRESS GREEN",1,Electrical decides: not chosen
 buy,wide washer M5,42,any
 buy,"wire 12 AWG, metres",4,Electrical decides: red and black
 buy,"wire 16 AWG, metres",4,Electrical decides: motor leads

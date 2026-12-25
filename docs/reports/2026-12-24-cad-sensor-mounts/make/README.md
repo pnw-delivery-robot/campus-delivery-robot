@@ -14,7 +14,7 @@ where a price is given; "not read" means check it on the page. Nothing has been 
 | `cut_estop_plate.dxf` | 1. Hold the button's box on it, mark its holes, drill them, and buy screws to fit | same sheet | 68 x 110 |
 | `cut_gps_plate.dxf` | 1, then countersink both holes for M5 flat heads | same sheet. The antenna's magnet does not hold on aluminium: screw it on from below through its own two M4 holes. Hold it on the plate, mark, drill 4.5 mm | 100 round |
 | `cut_foot_tee.dxf` | 3: front post, and top and bottom of the rear mast | same sheet | 116 x 100 |
-| `cut_switch_panel.dxf` | 1. The slot is for the main switch, a breaker with a toggle: hold the real one on it, mark its two screws, drill. The two 8 mm holes are for the lamps | same sheet | 95 x 114 |
+| `cut_switch_panel.dxf` | 1. The slot is for the main switch, a breaker with a toggle: hold the real one on it, mark its two screws, drill. The three 8 mm holes are for the lamps | same sheet | 95 x 114 |
 | `cut_floor.dxf` | 1 | **3/16 in** HDPE | 572 x 400 |
 | `cut_tray.dxf` | 1. The fuse block has no holes in it yet: lay the real block down, mark, drill, and screw it from below with two M4 flat heads | 1/8 in HDPE | 238 x 340 |
 | `cut_drive_plate.dxf` | 2 (turn one over) | **1/4 in** 6061-T6 | 163 x 135 |
@@ -97,11 +97,14 @@ torque wrench for 1.5 to 7 N.m, soldering iron, medium threadlock, paint marker,
 | **Brake that clamps without power**, 24 V, 2.0 N.m, 8 mm bore (provisional). **Buy one, do test 0a, then the second** | [StepperOnline SWB-03](https://www.omc-stepperonline.com/dc-electromagnetic-brake-24v-2-0nm-283oz-in-for-nema-23-24-stepper-motor-swb-03) | 2 | $32.67 |
 | Thin clamp collar, 8 mm bore, 20 across, 5.5 wide. goBILDA's 9 mm one does not fit beside the brake | Ruland ENCL20-8MM-SS | 2 | not read; how hard it holds is not published |
 | Shim ring 8 x 10 x 0.5 mm, steel | any | 2 | not looked up |
-| Ring for the shaft, 8 mm hole, 10 outside, 3.5 long in all (3 + 0.5 shim) | goBILDA 1522 series, length to confirm | 2 | not read |
+| Ring for the shaft, 8 mm hole, 10 outside, 3.5 long in all (3 + 0.5 shim) | goBILDA 1522-0010-0030, a pack of 4, with the shim ring above | 2 | not read |
 | 12 to 24 V converter for the brakes, sealed | [78DCCON12V24V](https://www.elexp.com/products/78dccon12v24v-72w-converter-regulator) | 1 | $16.95 |
-| K1, big relay, 50 A, 12 V coil | Altran ALEV50 | 1 | not read |
+| K1, big relay, 50 A, 12 V coil | Altran ALEV50**-BN**, not the plain -B, whose contacts have a plus and a minus side | 1 | JPY 5,167 |
 | K2, K3, relay 12 V with two changeover contacts, with socket | Schneider RPM22JD, RPZF2 | 2 | not read |
-| K4, car relay 12 V, one closing contact, with socket | TE V23074-A1001-A502 | 1 | not read |
+| K4 and K8, car relay 12 V, one closing contact, with socket. K8 lets go when the Raspberry Pi hangs | TE V23074-H1005-A502 | 2 | about $5 without socket |
+| Small board for K8: 2 transistors, 3 capacitors, 4 diodes, 3 resistors | values in `parts.csv` | 1 set | not looked up |
+| Current sensor for each brake coil | Adafruit [4226](https://www.adafruit.com/product/4226) (INA260) | 2 | $9.95 |
+| 12 V converter for the 3D LiDAR alone | Pololu [S18V20F12](https://www.pololu.com/product/2577/specs) | 1 | $29.95 |
 | K5, small relay 12 V | Omron G5V-2-DC12 | 1 | not read |
 | K7, small relay **9 V**: tells the stop chain that the brakes have their 24 V. With zener Z1, 15 V 3 W | Omron G5V-2-DC9, 1N5929B | 1 each | not read |
 | C1, 22 mF 35 V; R5, 22 ohm 5 W flameproof; D7, Schottky 3 A 40 V; a small board for them and K7 | any; D7 is 1N5822 | 1 each | not read |
@@ -111,7 +114,7 @@ torque wrench for 1.5 to 7 N.m, soldering iron, medium threadlock, paint marker,
 | In-line fuse holders: F1, F9, F10, **F11 for the brakes** | Blue Sea 5064 for F1, any for the rest | 4 | not read |
 | Main switch, a 30 A breaker with a black toggle | Blue Sea [7220](https://www.bluesea.com/products/7220) | 1 | not read |
 | Restart button, green | Schneider XB5AA31 | 1 | not read |
-| Lamps for 8 mm holes: amber 24 V (brakes off), red 12 V (motor power on) | **not chosen** | 1 each | |
+| Lamps for 8 mm holes: amber 24 V (brakes off), red 12 V (motor power on), white 12 V (press green now) | **not chosen** | 1 each | |
 | All other diodes, resistors, fuses and wire | [`parts.csv`](parts.csv), every line marked **Electrical decides** | | |
 | Brake release button, springs back, guarded | **not chosen**, for Electrical | 1 | |
 | Nylon stand-offs M2.5: four of 10 mm, four of 5 mm, **thread at most 4 mm long** (cut it) | any | 8 | not looked up |

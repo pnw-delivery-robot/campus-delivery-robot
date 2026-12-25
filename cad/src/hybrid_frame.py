@@ -238,7 +238,7 @@ def tray():
     slots = [(x + sx * 38, y + sy * 49, 12) for sx in (1, -1) for sy in (1, -1)]
     slots += [(at[k][0], at[k][1] + v, 22) for k, half in (("dcdc", 32.5), ("dcdc_5v", 32.5), ("estop_contactor", 23.1),
                                                           ("relay_k6", 8.75), ("board_brake", 30.0)) for v in (-half - 3.5, half + 3.5)]
-    slots += [(at["relay_k3"][0] + v, at["relay_k3"][1] + w, 12) for v in (-25, 25) for w in (-48.5, 48.5)]      # two straps over K2, K3 and K4: relay_k3 is about the middle of the row
+    slots += [(at["relay_k3"][0] + v, at["relay_k3"][1] + w, 12) for v in (-25, 25) for w in (-48.5, 48.5)]      # two straps over K2, K3 and then K8 or K4: relay_k3 is about the middle of the row. The LiDAR's converter and the coil board (25 g or less) sit on adhesive hook-and-loop
     for a, b, length in slots:
         s -= strap(a, b, length, z, TRAY_T)
     assert len(s.solids()) == 1

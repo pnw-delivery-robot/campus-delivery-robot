@@ -1,0 +1,145 @@
+
+=== as drawn ===
+fault | comes while driving | button | radio | Pi hangs | battery trips | moves again without green? | found by
+none | drives | held | held | held | held | no | -
+F1 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+F1 bridged | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+S1 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+S1 short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+F2 open | stops, held (no battery voltage at the RoboClaw) | held | held | held | held | no | -
+F2 short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+D1 open | drives on, hidden | held | held | held | held | no | monthly: diode test
+D1 short | drives on, hidden | held | held | held | held | no | start test: motor supply live while stopped: K1 stuck or D1 shorted
+F6 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+F6 short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+K6 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K6 stuck closed | drives on, hidden | held | held | held | held | no | monthly: test 9, supply turned down
+E1 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+button contact 1 stuck closed | drives on, hidden | held | held | held | held | no | monthly: each contact alone
+RAD open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+radio relay stuck closed | drives on, hidden | held | NOT HELD | held | held | no | daily: press the radio stop
+D6 open | drives on, hidden | held | held | held | held | no | start test: no pre-charge: R1 or D6 open
+D6 short | drives on, hidden | held | held | held | held | no | monthly: diode test
+R1 open | drives on, hidden | held | held | held | held | no | start test: no pre-charge: R1 or D6 open
+R1 short | drives on, hidden | held | held | held | held | no | monthly: meter
+green button dead | drives on, hidden | held | held | held | held | no | start test: the RoboClaw stays stopped
+green button stuck in | drives on, hidden | held | held | held | held | yes, for a moment, after button, radio | start test: the loop closed without the green button: button stuck or pressed too early, or K4 stuck
+D2 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+D2 short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+D3 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+D3 short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+E2 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+button contact 2 stuck closed | drives on, hidden | held | held | held | held | no | monthly: each contact alone
+K5w open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K5w short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+F11 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+F11 short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+F12 open | drives on, hidden | held | held | held | held | no | daily: S5 does not free the wheels; no danger
+F12 short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+CONV open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+CONV short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+left coil's wire open | stops, held (left brake coil: open wire or driver, brake is CLAMPED) | held | held | held | held | no | -
+INAL short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+right coil's wire open | stops, held (right brake coil: open wire or driver, brake is CLAMPED) | held | held | held | held | no | -
+INAR short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+K1 stuck | drives on, hidden | held | held | held | held | no | start test: motor supply live while stopped: K1 stuck or D1 shorted
+K2 stuck | drives on, hidden | held | held | held | held | no | daily: test 5, with S5 held
+K3 stuck | drives on, hidden | held | held | held | held | no | daily: test 5, with S5 held
+K4 stuck | drives on, hidden | held | held | held | held | yes, for a moment, after button, radio | start test: the loop closed without the green button: button stuck or pressed too early, or K4 stuck
+K7 stuck | drives on, hidden | held | held | held | held | no | monthly: pull F11: the RoboClaw must report the stop
+K8 stuck | drives on, hidden | held | held | NOT HELD | held | no | start test: K8 is closed without pulses: contact or its transistor stuck
+K1 coil open | stops, held (no battery voltage at the RoboClaw) | held | held | held | held | no | -
+K4 coil open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K2 coil open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K3 coil open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K5 coil open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K7 coil open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K8 coil open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+BRL coil open | stops, held (left brake coil: open wire or driver, brake is CLAMPED) | held | held | held | held | no | -
+BRR coil open | stops, held (right brake coil: open wire or driver, brake is CLAMPED) | held | held | held | held | no | -
+K2b open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K3b open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+S5 stuck in 'held' | drives on, hidden | NOT HELD | NOT HELD | NOT HELD | held | no | start test: a brake coil has current while stopped: S5 stuck
+S5 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+Q2 short | drives on, hidden | held | held | NOT HELD | held | no | start test: K8 is closed without pulses: contact or its transistor stuck
+R22 open | drives on, hidden | held | held | NOT HELD | held | no | start test: K8 is closed without pulses: contact or its transistor stuck
+heartbeat board dead | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+
+=== WITH a DRV110 per brake (option) ===
+fault | comes while driving | button | radio | Pi hangs | battery trips | moves again without green? | found by
+none | drives | held | held | held | held | no | -
+F1 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+F1 bridged | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+S1 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+S1 short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+F2 open | stops, held (no battery voltage at the RoboClaw) | held | held | held | held | no | -
+F2 short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+D1 open | drives on, hidden | held | held | held | held | no | monthly: diode test
+D1 short | drives on, hidden | held | held | held | held | no | start test: motor supply live while stopped: K1 stuck or D1 shorted
+F6 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+F6 short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+K6 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K6 stuck closed | drives on, hidden | held | held | held | held | no | monthly: test 9, supply turned down
+E1 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+button contact 1 stuck closed | drives on, hidden | held | held | held | held | no | monthly: each contact alone
+RAD open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+radio relay stuck closed | drives on, hidden | held | NOT HELD | held | held | no | daily: press the radio stop
+D6 open | drives on, hidden | held | held | held | held | no | start test: no pre-charge: R1 or D6 open
+D6 short | drives on, hidden | held | held | held | held | no | monthly: diode test
+R1 open | drives on, hidden | held | held | held | held | no | start test: no pre-charge: R1 or D6 open
+R1 short | drives on, hidden | held | held | held | held | no | monthly: meter
+green button dead | drives on, hidden | held | held | held | held | no | start test: the RoboClaw stays stopped
+green button stuck in | drives on, hidden | held | held | held | held | yes, for a moment, after button, radio | start test: the loop closed without the green button: button stuck or pressed too early, or K4 stuck
+D2 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+D2 short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+D3 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+D3 short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+E2 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+button contact 2 stuck closed | drives on, hidden | held | held | held | held | no | monthly: each contact alone
+K5w open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K5w short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+F11 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+F11 short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+F12 open | drives on, hidden | held | held | held | held | no | daily: S5 does not free the wheels; no danger
+F12 short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+CONV open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+CONV short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+left coil's wire open | stops, held (left brake coil: open wire or driver, brake is CLAMPED) | held | held | held | held | no | -
+INAL short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+right coil's wire open | stops, held (right brake coil: open wire or driver, brake is CLAMPED) | held | held | held | held | no | -
+INAR short | drives on, hidden | held | held | held | held | no | inspection: works as before, but a wire or part is unprotected
+K1 stuck | drives on, hidden | held | held | held | held | no | start test: motor supply live while stopped: K1 stuck or D1 shorted
+K2 stuck | drives on, hidden | held | held | held | held | no | daily: test 5, with S5 held
+K3 stuck | drives on, hidden | held | held | held | held | no | daily: test 5, with S5 held
+K4 stuck | drives on, hidden | held | held | held | held | yes, for a moment, after button, radio | start test: the loop closed without the green button: button stuck or pressed too early, or K4 stuck
+K7 stuck | drives on, hidden | held | held | held | held | no | monthly: pull F11: the RoboClaw must report the stop
+K8 stuck | drives on, hidden | held | held | NOT HELD | held | no | start test: K8 is closed without pulses: contact or its transistor stuck
+K1 coil open | stops, held (no battery voltage at the RoboClaw) | held | held | held | held | no | -
+K4 coil open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K2 coil open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K3 coil open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K5 coil open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K7 coil open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K8 coil open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+BRL coil open | stops, held (left brake coil: open wire or driver, brake is CLAMPED) | held | held | held | held | no | -
+BRR coil open | stops, held (right brake coil: open wire or driver, brake is CLAMPED) | held | held | held | held | no | -
+K2b open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+K3b open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+S5 stuck in 'held' | drives on, hidden | held | held | held | held | no | daily: amber lamp stays on after a stop
+S5 open | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+Q2 short | drives on, hidden | held | held | NOT HELD | held | no | start test: K8 is closed without pulses: contact or its transistor stuck
+R22 open | drives on, hidden | held | held | NOT HELD | held | no | start test: K8 is closed without pulses: contact or its transistor stuck
+heartbeat board dead | stops, held (the RoboClaw stays stopped) | held | held | held | held | no | -
+BRL driver short | drives on, hidden | held | held | held | held | no | start test of the brakes: one brake told off keeps its current (StartTest in brake_watch.py)
+BRL driver dead | stops, held (left brake coil: open wire or driver, brake is CLAMPED) | held | held | held | held | no | -
+BRR driver short | drives on, hidden | held | held | held | held | no | start test of the brakes: as the left one
+BRR driver dead | stops, held (right brake coil: open wire or driver, brake is CLAMPED) | held | held | held | held | no | -
+
+Pairs after which the button does not hold the cart, though each alone does (as drawn, both there before the start):
+   D1 short + K2 stuck   [but it does not start: motor supply live while stopped: K1 stuck or D1 shorted]
+   D1 short + K3 stuck   [but it does not start: motor supply live while stopped: K1 stuck or D1 shorted]
+   button contact 1 stuck closed + button contact 2 stuck closed 
+   K1 stuck + K2 stuck   [but it does not start: motor supply live while stopped: K1 stuck or D1 shorted]
+   K1 stuck + K3 stuck   [but it does not start: motor supply live while stopped: K1 stuck or D1 shorted]
+
+Every single fault ends stopped and held, or has a test in the last column.

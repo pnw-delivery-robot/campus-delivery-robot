@@ -249,14 +249,14 @@ power:
     power_w: 0.85                       # coil (maker)
     size_source: "relay 27 x 21 x 39 mm (RS); socket width and both weights: maker's datasheets; the rest assumed"
   holding_relay:
-    part: "K4: TE V23074-A1001-A502, a small car relay, one closing contact, 30 A at 85 C, own resistor across its coil; plugged into a socket"
+    part: "K4 and K8: TE V23074-H1005-A502, a small car relay, one closing contact, 30 A at 85 C, own resistor across its coil; each plugged into a socket"
     team: Electrical
     status: estimate
-    qty: 1
+    qty: 2                              # K4 holds the stop loop in, K8 (heartbeat) opens it when the Pi stops pulsing
     size: [28.0, 28.0, 45.0]            # typical for a car relay in its socket; the maker's drawing was not readable
     mass: 0.035                         # 20 g relay (maker's data sheet) + about 15 g of socket (typical); it was a RPM22JD, 90 g
     power_w: 1.14                       # coil (maker)
-    size_source: "data sheet ENG_DS_V23074X0000A002_2101, read 2026-12-24, for the weight and the ratings; size typical"
+    size_source: "data sheet ENG_DS_V23074X0000A002_2101, read 2026-12-24, for the weight and the ratings; size typical. That list has two codes, H1005-A502 (one closing contact) and H1005-A503 (changeover); the A1001-A502 written here before is not on it"
   board_brake:
     part: "small board: C1 22 mF 35 V, R5 22 ohm, D7, and K7 (Omron G5V-2-DC9 with a 15 V zener), which reports that the brakes have their 24 V. Electrical decides"
     team: Electrical
@@ -266,6 +266,15 @@ power:
     mass: 0.100                         # typical: capacitor about 65 g, K7 6 g (maker), the rest and the board
     power_w: 1.5                        # K7's coil and its zener: 24 V x 56 mA, through the 24 V converter
     size_source: "typical"
+  board_watch:
+    part: "small board: the heartbeat circuit for K8, two Adafruit INA260 (one per brake coil), and the wires that tell the Pi whether the stop loop has 12 V. Electrical decides"
+    team: Electrical
+    status: estimate
+    qty: 1
+    size: [56.0, 32.0, 20.0]            # ASSUMED: two sensor boards of about 23 x 23 and a dozen small parts
+    mass: 0.025                         # assumed
+    power_w: 0.3                        # hand sum
+    size_source: "assumed"
   signal_relay:
     part: "K5: Omron G5V-2-DC12 on a small board"
     team: Electrical
@@ -316,6 +325,14 @@ power:
     size: [65.0, 50.0, 25.0]
     mass: 0.080
     size_source: "typical"
+  dcdc_l2:
+    part: "12 V converter of its own for the 3D LiDAR: Pololu S18V20F12, 2.9 to 32 V in, about 2 A out, $29.95"
+    team: Electrical
+    status: estimate
+    qty: 1
+    size: [43.2, 21.0, 12.7]            # 1.7 x 0.825 in, 0.5 in high with its terminal blocks (maker)
+    mass: 0.011                         # maker: 7.5 g + 3.4 g of terminal blocks
+    size_source: "maker's page pololu.com/product/2577/specs, read 2026-12-24"
   headlights:
     part: 2 LED lights, about 3 W each, 12 V, each on one screw through the square tube
     team: Electrical
@@ -385,14 +402,17 @@ layout:
   estop_contactor: {at: [-262, -130, 234.25], why: "in the motor feed only, beside the RoboClaw"}
   relay_k2:        {part: "motor_relay", at: [-392, 1, 241], why: "left motor: RoboClaw or brake resistor"}
   relay_k3:        {part: "motor_relay", at: [-392, 31, 241], why: "right motor: RoboClaw or brake resistor"}
-  relay_k4:        {part: "holding_relay", at: [-392, 61, 230.5], why: "holds the stop loop in"}
+  relay_k4:        {part: "holding_relay", at: [-367, 61, 230.5], why: "holds the stop loop in"}
+  relay_k8:        {part: "holding_relay", at: [-417, 61, 230.5], why: "heartbeat: opens the stop loop when the Raspberry Pi stops pulsing it"}
+  board_watch:     {at: [-360, -38, 218], why: "beside the brakes' board: heartbeat circuit and the two coil sensors"}
   board_brake:     {at: [-360, -92, 228], why: "between the 24 V converter and the brakes: delay, and the relay that says whether the brakes have power"}
   relay_k5:        {part: "signal_relay", at: [-336, 74, 215.5], why: "beside the relays: tells the RoboClaw that both have moved"}
   relay_k6:        {part: "low_voltage_relay", at: [-268, -2, 242], why: "low battery: opens the stop loop"}
   dcdc:            {at: [-417, 128, 220.5], rot90: true, why: "rear: 12 V regulated for the Jetson, so motor dips cannot reset it"}
+  dcdc_l2:         {at: [-370, -148, 214.35], why: "rear right, beside the fuse block: 12 V for the 3D LiDAR only"}
   dcdc_5v:         {part: "dcdc", at: [-361.5, 128, 220.5], rot90: true, why: "rear left: 5 V 5 A for the Raspberry Pi"}
   dcdc_24v:        {at: [-130, 120, 219], why: "beside the battery, outside the box: sealed, and it warms up while the brakes are held off"}
 
 # The main switch, the green restart button and the brake release, on a 1/8 in plate outside the right lower rail: reachable with the lid on
 # and the bucket full. x and z in mm; the plate stands on the rail's outer face.
-switch_panel: {x: [-150, -55], z: [186, 300], main_switch: [-130, 259], switch_slot: [16, 28], buttons: [[-80, 240], [-80, 278]], lamps: [[-108, 232], [-108, 282]], screws_x: [-140, -104, -66]}
+switch_panel: {x: [-150, -55], z: [186, 300], main_switch: [-130, 259], switch_slot: [16, 28], buttons: [[-80, 240], [-80, 278]], lamps: [[-108, 232], [-108, 257], [-108, 282]], screws_x: [-140, -104, -66]}

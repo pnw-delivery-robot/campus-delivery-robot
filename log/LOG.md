@@ -1,5 +1,16 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 (seventh CAD round: the brakes clamp when the computer hangs) · Claude, for Jih · cad/sensor-mounts
+Goal: three open points of the brake round: the Raspberry Pi dies and the brakes stay open; one dead brake coil goes unnoticed; the brakes take much of the driving time.
+Did: wiring draft: relay K8 holds only while the Pi keeps pulsing a pin, a current sensor per brake coil, a converter for the 3D LiDAR alone, a third lamp ("press green"), a driver for the coils (DRV110) as an option only. K4's
+part number was not in its maker's list: now V23074-H1005-A502. K1 must be the -BN version. New `cart_base/`: motor driver core, brake watch, heartbeat with a test of the stop circuit before every start. Pure Python, no node uses it.
+New: parts and cost (about $4,000, over a quarter of it guessed), permission and law, weather card, in the report's `details/`.
+Params, provisional (D-031): body 18.14 kg, cart 21.20 of the 22 allowed; K4 moved, it had stood under no strap. Driving about 2.4 h, 3.0 on paper with the option.
+Evidence, computer and hand sums only: 64 single faults (68 with the option) each end stopped and held, or are listed as hidden with a test; heartbeat relay lets go 0.2 to 0.75 s after the last pulse; `checks.py`, `gen_model.py`, `placement_eval.py`,
+`power_budget.py` ok, 63 `cart_base` tests. Nothing built or bought. Unity not run.
+Didn't finish: the newer RoboClaw manual's command pages could not be read; the brake's hold voltage is not published; the Jetson's converter is not chosen.
+Next: Electrical reviews the draft; test 0a; the bench list in `cart_base/README.md`.
+
 ## 2026-12-24 (sixth CAD round: a brake that holds) · Claude, for Jih · cad/sensor-mounts
 Goal: Jih: the E-stop means a full stop. Jih picked a spring brake on each wheel (card, 24 Dec); a design choice, not a purchase.
 Did: StepperOnline SWB-03 (2.0 N.m, clamps without power) on each drive shaft between the bearing blocks, with new plates, collar, ring and printed cover; relays, breaker, fuse block, resistors, 24 V converter, side panel,

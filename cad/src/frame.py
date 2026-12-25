@@ -69,7 +69,7 @@ def gps_plate():
 
 
 def switch_plate():
-    """Flat plate for the main switch, two buttons and two lamps. The switch's slot is a first guess and its two small screw holes are not drawn: mark them
+    """Flat plate for the main switch, two buttons and three lamps. The switch's slot is a first guess and its two small screw holes are not drawn: mark them
     with the switch in hand."""
     s = load_components()["switch_panel"]
     (x0, x1), (z0, z1), y1 = s["x"], s["z"], -params.mm(params.load()["body"]["frame"]["y"]) / 2
@@ -264,7 +264,7 @@ def build_parts():
 GROUPS = {
     "5_small_hardware": ("screw_", "washer_", "nut_", "sleeve_", "shim_", "insert_", "spacer_", "ring_", "standoff_"),
     "2_drive_and_casters": ("drive_plate", "motor_plate", "brake", "outer_plate", "pillow_", "gearmotor", "axle", "collar", "tie_rail", "caster_plate"),
-    "3_electronics": ("tray", "battery", "pi5", "jetson", "roboclaw", "dcdc", "fuse", "estop_contactor", "electronics_cover", "bno", "relay_", "board_brake", "plate_switches", "main_switch", "panel_"),
+    "3_electronics": ("tray", "battery", "pi5", "jetson", "roboclaw", "dcdc", "fuse", "estop_contactor", "electronics_cover", "bno", "relay_", "board_", "plate_switches", "main_switch", "panel_"),
     "1_frame": ("lower_", "top_", "upright", "lidar_rail", "caster_rail", "mast", "br_low", "br_top", "br_up", "br_under", "br_foot", "br_lidar",
                 "br_caster", "plate_mast", "floor", "bucket", "bumper"),
     "4_sensors_and_lights": ("",),

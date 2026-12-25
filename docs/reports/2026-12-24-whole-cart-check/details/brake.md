@@ -2,7 +2,9 @@
 
 Nothing is built, bought or tested. Drawing: [`brake.png`](../brake.png); every contact: [`wiring.png`](../wiring.png), panel 4. **(A)** = assumed.
 
-**Changed after a third review, 24 Dec:** a relay (K7) now stops the motors when the brakes have no 24 V; C1 is charged through a resistor; the screws behind the brake moved. Sections 1 to 3 are the first proposal, with the cart at 20.16 kg. It is 21.13 kg now, 26.13 loaded: each wheel needs **1.02 N·m** to hold on 1:12, so two brakes hold **1.96 times** that and one alone **0.98: not enough**.
+**Changed 24 Dec, fourth round:** the brakes also clamp when the Raspberry Pi hangs (relay K8), and a current sensor in each coil's lead shows an open coil at once: [`wiring.md`](wiring.md), section 12.
+
+**Changed after a third review, 24 Dec:** a relay (K7) now stops the motors when the brakes have no 24 V; C1 is charged through a resistor; the screws behind the brake moved. Sections 1 to 3 are the first proposal, with the cart at 20.16 kg. It is 21.20 kg now, 26.20 loaded: each wheel needs **1.02 N·m** to hold on 1:12, so two brakes hold **1.95 times** that and one alone **0.98: not enough**.
 
 ## 1. Verdict
 
@@ -52,9 +54,11 @@ Wheelchair and scooter brakes: found only as whole motors; ours are locked in, w
 If the 24 V goes away while the cart drives (converter dead, F11 blown, a wire off), the springs clamp. The motors are strong enough to **drive on against them**: 2.0 N·m costs about 1.9 A more per motor, under the 6 A limit. At 0.55 m/s that is about 11 W of heat in each brake, inside a plastic cover, until its lining is gone.
 
 - **K7, a relay across the 24 V.** Its contact sits in the chain K2, K3, K7, K5 that frees the RoboClaw's stop input S4. No 24 V, no driving. It is a 9 V relay (Omron G5V-2-DC9) behind a 15 V zener (Z1). A plain 24 V relay would be fooled: many of these converters pass the battery's 12 to 14 V straight through when they die, and such a relay may hold on down to 1.2 V. This one pulls in by 21.8 V and has let go at 15.5 V (Omron: 75 % and 5 % of 9 V), 22.5 and 14.7 V with a zener 5 % off.
-- **The Pi compares current with speed,** for each motor. By hand: 0.6 A on the flat, 1.6 A up 1:12, 1.9 A more with a dragging brake. Proposal: more than 1.0 A above what the slope explains (the IMU knows the slope), for 1 s, or the two motors 1.0 A apart while driving straight: stop and say so. Not written yet; set the numbers from the first real drives.
+- **The Pi compares current with speed,** for each motor. By hand: 0.6 A on the flat, 1.6 A up 1:12, 1.9 A more with a dragging brake. Proposal: more than 1.0 A above what the slope explains (the IMU knows the slope), for 1 s, or the two motors 1.0 A apart while driving straight: stop and say so. Written as a prototype (`DragWatch` in `cart_base/`), tried only in our own simple motor model: there it stopped 3 % of healthy trips for nothing and missed a third of light rubs. Set the numbers from the first real drives.
 
-**What this still cannot see:** **one coil or its wire open.** The 24 V is there, K7 is happy, one brake drags. Only the Pi can notice, only while driving, and grass, a curb or a soft tyre look the same to it. Neither sees a brake that no longer *clamps* (oil, wear, a stuck release switch): that is the daily push.
+**One coil or its wire open:** the 24 V is there, K7 is happy, one brake drags. Since the fourth round an INA260 current sensor per coil shows it: under 0.30 A for 0.2 s, and the Pi stops the pulses to K8.
+
+**What nothing here sees while driving:** a brake that no longer *clamps* (oil, wear). That is the daily push. A brake that rubs although its coil is fine shows only in the motor current.
 
 ### C1 and its resistor
 
@@ -72,7 +76,19 @@ Without a resistor the empty C1 is a short: about 80 A for some milliseconds thr
 
 If C1 itself shorts, R5 gets 26 W for as long as the cart is on, five times its rating, and no fuse blows. The brakes still work, only without delay. So mount R5 clear of plastic; the monthly timing test finds it. Measure the let-go voltage on the sample, then choose C1.
 
-**Later, not drawn: a peak-and-hold driver for the coils.** Full voltage to pull the brake open, then about half to keep it open. That needs a quarter of the power, saves about 19 W, and stretches 2.5 h of driving to about 3.15 h. It needs the maker's holding voltage, and it changes both C1's delay and what K7 measures, so not in the first version.
+**Option, not in the first build: a peak-and-hold driver per brake** (TI DRV110, 14-pin, with a MOSFET and a sense resistor; wiring panel 5). Full voltage for about 1 s, then 0.24 A.
+
+| | Without | With |
+| --- | --- | --- |
+| Driving, flat, day | 95 W, 2.4 h | 76 W, **3.0 h** |
+| C1 | 22 mF: clamps after 0.58 s (0.36 to 0.94) | **15 mF: 0.63 s (0.48 to 0.88)**; with 22 it would be 0.92 s |
+| Test each brake alone before a start | not possible: the motors only get power when both are open | possible (`StartTest` in `cart_base/`) |
+| Coil current that counts as open | under 0.30 A | under 0.17 A |
+
+- Its EN pin, left open, means **on**. So 10k from EN to 0 V, or a broken wire keeps that brake open until the loop opens.
+- Its MOSFET shorted: that brake stays open until the loop opens. The start test finds it.
+- In a stop from speed the Pi leaves EN on and opens the loop: EN off skips C1's delay.
+- **First measure on the sample** that the brake stays open at 0.24 A, hot, cold and shaken. The maker does not publish it.
 
 **Manual release:** S5, spring-return changeover, guarded. Held, it feeds the converter from the battery, never K1 to K3; let go, the brakes clamp. Held while driving it defeats them. It feeds K7 too, but K2 and K3 stay open, so the motors stay off. Dead battery: lift the front (about 14 kg) and roll on the casters.
 
@@ -85,7 +101,8 @@ If C1 itself shorts, R5 gets 26 W for as long as the cart is on, five times its 
 | 3 | Battery side at 10.5 V | both release, wheels free; 0.48 A (+-10 %) each |
 | 4 | Wait 2 s after green, open the loop, time the click | 0.4 to 0.8 s; under 0.1 s without C1 |
 | 4b | Pull F11; then feed 14 V to the 24 V side | RoboClaw reports stop both times; K7 clicks off |
-| 4c | Slow drive, unplug **one** coil | the Pi stops the cart within 2 s. K7 does not: that is expected |
+| 4c | Slow drive, unplug **one** coil | the Pi names the side and opens the loop within 1 s. K7 does not see it: that is expected |
+| 4d | Slow drive, freeze the Pi's program | both brakes clamped within 1.7 s, and it stays stopped |
 | 5 | 1:12, 5 kg, power off, both ways, 10 min; then pull downhill 2.1 kg | under 5 mm |
 | 6 | 0.60 m/s down 1:12: stop button, then S1 off | stops in 0.35 m, casters stay down |
 | 7 | One brake held off by a bench supply | no run-away; note the swing |

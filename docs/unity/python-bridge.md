@@ -165,7 +165,7 @@ Both ride along with every exchange, outside the observations and actions.
    `docs/unity/campus-import.md`), then **PNW > Add Cart To Scene**, then save the scene. Without a CartSpawn the
    cart is put at the world origin.
 4. What the menu builds, in case you check or rebuild by hand (object `CampusCart`):
-   - Rigidbody: mass 21.13 kg, Automatic Center Of Mass off, centre of mass (see `python tools/gen_model.py`) m in the cart
+   - Rigidbody: mass 21.20 kg, Automatic Center Of Mass off, centre of mass (see `python tools/gen_model.py`) m in the cart
      frame, Interpolate **None** (interpolation would make the camera lag the physics), not kinematic.
    - Behavior Parameters: Behavior Name `CampusCart`, Team Id 0, Behavior Type **Default** (Python when one is
      listening, else the keyboard), Space Size 4, Stacked Vectors 1, Continuous Actions 3, Discrete Branches 0.

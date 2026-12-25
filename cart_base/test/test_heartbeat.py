@@ -1,0 +1,99 @@
+import pytest
+from cart_base.heartbeat import Heartbeat, Seen
+
+
+class Loop:
+    """The stop loop as a few yes/no facts, with K8's delay. Broken parts are switched on by name."""
+
+    def __init__(self, broken=""):
+        self.broken, self.t, self.pin, self.edge_t = broken, 0.0, 0, -9.0
+        self.button_in = self.green = self.running = False
+        self.b = 0.0
+
+    def seen(self):
+        before = not self.button_in
+        k8 = before and (self.t - self.edge_t < 0.5 or self.broken == "K8 stuck") and self.broken != "K8 dead"
+        self.running = k8 and (self.running or self.green or self.broken == "K4 stuck")
+        full = self.running or self.broken == "K1 stuck"
+        self.b += ((13.0 if full else 11.6 if k8 and self.broken != "R1 open" else 0.0) - self.b) * (1.0 if full else 0.05 if k8 else 0.01)
+        amps = 0.48 if self.running or self.broken == "S5 stuck" else 0.0
+        return Seen(before, k8, self.b, not self.running and self.broken != "S4 wire", (amps, amps))
+
+    def go(self, h, seconds, ok=True):
+        for _ in range(round(seconds / 0.05)):
+            pin = h.update(self.t, ok, self.seen())
+            if pin != self.pin:
+                self.pin, self.edge_t = pin, self.t
+            self.t += 0.05
+        return h.state
+
+
+def ready(**k):
+    c, h = Loop(**k), Heartbeat()
+    c.go(h, 8)
+    return c, h
+
+
+def test_tests_itself_then_waits_for_the_green_button():
+    c, h = ready()
+    assert h.state == "press green" and not c.running
+    c.green = True; c.go(h, 0.3); c.green = False
+    assert c.go(h, 5) == "running" and c.running
+
+
+@pytest.mark.parametrize("broken,word", [("K8 stuck", "K8 is closed"), ("K8 dead", "does not close"), ("K1 stuck", "K1 stuck"), ("S5 stuck", "S5"), ("K4 stuck", "K4"), ("R1 open", "pre-charge"),
+                                          ("S4 wire", "S4")])
+def test_a_broken_part_is_named_and_the_loop_stays_open(broken, word):
+    c, h = Loop(broken), Heartbeat()
+    c.go(h, 40)
+    assert h.state == "fault" and word in h.reason and h.pin == 0
+    assert c.go(h, 60) == "fault"
+
+
+@pytest.mark.parametrize("how", ["not ok", "button"])
+def test_after_any_stop_only_a_person_restarts_it(how):
+    c, h = ready()
+    c.green = True; c.go(h, 0.3); c.green = False; c.go(h, 2)
+    c.button_in = how == "button"
+    c.go(h, 1, ok=how != "not ok"); c.button_in = False
+    assert not c.running
+    c.go(h, 30)
+    assert h.state == "press green" and not c.running
+    c.green = True; c.go(h, 0.3); c.green = False
+    assert c.go(h, 2) == "running"
+
+
+@pytest.mark.parametrize("level", [0, 1])
+def test_a_hanging_program_opens_the_loop_whatever_the_pin_is(level):
+    c, h = ready()
+    c.green = True; c.go(h, 0.3); c.green = False; c.go(h, 1)
+    for _ in range(3):
+        if h.pin != level:
+            c.go(h, 0.05)
+    assert h.pin == level, "the pin does not change"
+    for _ in range(12):                 # nobody calls update() any more
+        c.seen(); c.t += 0.05
+    assert not c.running
+
+
+def test_roboclaw_stopped_by_itself_also_clamps_the_brakes():
+    """F11, the 24 V converter or a motor relay fails while driving: K5 stops the RoboClaw, but the loop is still closed."""
+    c, h = ready()
+    c.green = True; c.go(h, 0.3); c.green = False; c.go(h, 1)
+    s = c.seen(); h.update(c.t, True, Seen(s.before, s.after, s.b_plus, True, s.coils))
+    assert h.state == "loop open" and h.pin == 0
+
+
+def test_one_bad_moment_is_enough_to_need_the_button_again():
+    c, h = ready()
+    c.green = True; c.go(h, 0.3); c.green = False; c.go(h, 1)
+    assert h.state == "running" and c.go(h, 0.05, ok=False) == "loop open" and h.pin == 0
+
+
+def test_a_loop_closed_too_early_is_seen_by_the_roboclaw_alone():
+    """K4 stuck while the coil sensors read nothing: the RoboClaw's stop input still tells."""
+    h, t = Heartbeat(), 0.0
+    while h.state != "on" and t < 5:
+        h.update(t, True, Seen(True, False, 0.0, True)); t += 0.05
+    h.update(t, True, Seen(True, True, 13.0, False))
+    assert h.state == "fault" and "K4" in h.reason
