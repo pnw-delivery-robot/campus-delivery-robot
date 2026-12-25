@@ -1,21 +1,20 @@
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt, sys
 plt.rcParams.update({"font.family":"DejaVu Sans","font.size":12})
-fig,(a,b)=plt.subplots(1,2,figsize=(12.5,5.4),gridspec_kw={"width_ratios":[1.7,1.15],"wspace":.16})
-ink,mut="#1f2328","#667080"; c1,c2="#2a6fbb","#8fb8e0"
-v=["24 Dec cart,\nfirst steering","24 Dec cart,\nbetter steering","Now: front wheels,\nframe forward"]
-s1=[30.0,22.5,12.5]; s2=[25.8,18.2,8.0]
-for i in range(3):
-    for k,(s,c,n) in enumerate(((s1,c1,"Simulator 1"),(s2,c2,"Simulator 2"))):
-        x=i+(k-.5)*.36; a.bar(x,s[i],.34,color=c,label=n if i==0 else None); a.text(x,s[i]+.7,f"{s[i]:g}",ha="center",color=ink,weight="bold")
-a.axhline(5,color="#c2410c",lw=1.5,ls="--"); a.text(-.82,5.6,"goal: 5",color="#c2410c",ha="left"); a.set_xlim(-.85,2.45)
-a.set_xticks(range(3),v); a.set_ylim(0,42); a.legend(frameon=False,loc="upper right"); a.set_title("Hard test, 12 m\nshoves and lips on purpose",loc="left",color=ink,fontsize=13)
-v=["24 Dec cart,\nbetter steering","Now"]; m=[34,29]; lo=[16,13]; hi=[51,45]
-b.bar(range(2),m,.5,color=c1); b.errorbar(range(2),m,yerr=[[m[i]-lo[i] for i in range(2)],[hi[i]-m[i] for i in range(2)]],fmt="none",ecolor=ink,capsize=6,lw=1.3)
-for i in range(2): b.text(i+.07,m[i]+1,f"{m[i]}",color=ink,weight="bold")
-b.set_xticks(range(2),v); b.set_ylim(0,60); b.set_title("Whole route, 375 m\nnot arrived without help",loc="left",color=ink,fontsize=13)
-b.text(.5,56,"thin line: the likely range",ha="center",color=mut,fontsize=10.5)
-for x in (a,b):
-    x.spines[["top","right"]].set_visible(False); x.tick_params(axis="x",length=0); x.grid(axis="y",color="#e6e8eb"); x.set_axisbelow(True)
-a.set_ylabel("trips out of 100 that go wrong")
-fig.text(.075,.005,"Simulation only, not evidence about the real cart. Hard test: 400 fresh trips a bar, failed or dangerous. Whole route: lips from published counts, not measured here.",color=mut,fontsize=9.5)
-fig.subplots_adjust(left=.075,right=.985,top=.86,bottom=.17); fig.savefig(sys.argv[1],dpi=160)
+fig,ax=plt.subplots(1,3,figsize=(13.5,5.3),gridspec_kw={"width_ratios":[1,1.5,1.2],"wspace":.2})
+ink,mut,old,new,red="#1f2328","#667080","#b9c4d0","#2a6fbb","#c2410c"
+def pair(a,labels,b,n,title):
+    for i in range(len(labels)):
+        for k,(v,c) in enumerate(((b[i],old),(n[i],new))):
+            x=i+(k-.5)*.38; a.bar(x,v,.36,color=c); a.text(x,v+.8,f"{v:.0f}",ha="center",weight="bold",color=ink)
+    a.set_xticks(range(len(labels)),labels); a.set_title(title,loc="left",fontsize=12.5,color=ink)
+pair(ax[0],["Simulator 1","Simulator 2"],[22.2,17.8],[15.8,11.2],"Hard test, 12 m\nfailed or dangerous")
+pair(ax[1],["Lips as they\nprobably are","Lips measured,\ncart stops first","Tall lips\nfixed"],[40,32,27],[32,29,15],"Whole route, 375 m\ndid not arrive without help")
+g=ax[2]; g.plot([5,10,20,40],[0,2/60*100,56/60*100,57/60*100],"o-",color=new,lw=2); g.plot([5,10,20,40],[0,0,50/60*100,56/60*100],"o--",color="#5b9bd8",lw=2)
+g.text(21,97,"simulator 1",color=new); g.text(23,80,"simulator 2",color="#3f7fbf"); g.set_xticks([5,10,20,40]); g.set_xlabel("seconds without GPS"); g.set_ylim(0,108)
+g.set_title("Same, tall lips fixed,\nby length of the GPS gap",loc="left",fontsize=12.5,color=ink)
+for a in ax[:2]: a.set_ylim(0,48); a.tick_params(axis="x",length=0); a.axhline(5,color=red,lw=1.4,ls="--")
+ax[0].text(-.42,5.6,"goal: 5",color=red); ax[0].set_ylabel("trips out of 100")
+h=[plt.Rectangle((0,0),1,1,color=c) for c in (old,new)]; ax[1].legend(h,["24 Dec cart","cart now"],frameon=False,loc="upper right")
+for a in ax: a.spines[["top","right"]].set_visible(False); a.grid(axis="y",color="#e6e8eb"); a.set_axisbelow(True)
+fig.text(.06,.008,"Simulation only, not evidence about the real cart. Fresh trips nobody tuned on. Middle: both simulators combined, GPS gaps of 10 s assumed. Nobody has measured the lips or the gaps yet.",color=mut,fontsize=9.5)
+fig.subplots_adjust(left=.06,right=.985,top=.86,bottom=.2); fig.savefig(sys.argv[1],dpi=150)

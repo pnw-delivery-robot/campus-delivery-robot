@@ -1,5 +1,13 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-25 (failure rate, rounds 6 and 7, tested on fresh trips) · Claude, for Jih · cad/sensor-mounts
+Goal: tall lips and GPS gaps, the two causes of lost trips on the whole route.
+Did: compared carts that climb lips; steering that copes with GPS gaps and stops before a lip marked as too tall; three more frozen tests by a team that built nothing. Decided by Jih (card): measure the route's lips before any four-wheel redesign.
+Evidence, SIMULATION ONLY: whole route, not arriving 40 % with the 24 Dec cart, 32 % now, 15 % with tall lips fixed first (27 % with the 24 Dec cart). Hard test 15.8 and 11.2 % failed or dangerous (22.2 and 17.8 %). Under 5 % holds in both simulators nowhere.
+Problems found: a setting picked after tuning made the cart ask for help in 7 of 10 trips in one simulator; the test caught it and it is off. All numbers assume 10 s GPS gaps; with 20 s at most 10 of 60 trips arrive.
+Not done: the steering is only in the simulators, not in the cart's software; the front wheels need a stronger version.
+Next: someone walks the route with `lip_survey_sheet.md`; log the real receiver's GPS gaps on the route.
+
 ## 2026-12-25 (a second look at the runaway and brake checks in cart_base) · Claude, for Jih · cad/sensor-mounts
 Goal: try to break the entry below, by someone who did not write it.
 Did: lying encoders, sensors and clocks, late loops and crashes against a motor model of our own. Fixed with tests: between the green button and `reset()` the wheel check slept while the pulses went on, so a shorted transistor drove 1.6 m in 2 s
