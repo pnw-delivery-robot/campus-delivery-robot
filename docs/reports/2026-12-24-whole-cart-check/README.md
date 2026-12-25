@@ -1,5 +1,7 @@
 # Will the cart really move, and stop? The whole-cart check
 
+> **Later (25 Dec):** the 5.5 % below does not hold. The two simulators had different trips; on the same trips more fail. See [the failure-rate report](../2026-12-25-failure-rate/README.md).
+
 **Yes, on paper it drives, turns and climbs. It is not ready to build, and it does not yet stay still on a ramp when you press the E-stop.**
 
 Everything here is **simulation or hand calculation. Nothing has been built, bought or tested.** Asked for by Jih on 24 Dec 2026: check the numbers with several tools, and
