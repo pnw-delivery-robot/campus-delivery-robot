@@ -62,17 +62,20 @@ S = dict(
                       ("x", 255.75, -403.05, 275.7, -391.1, "gable", "gable", 0.2, 0.7)],
                outline=[(256.45, -410.1), (266.4, -410.1), (266.4, -401.87), (275.0, -401.87), (275.0, -391.2), (255.95, -391.2),
                         (255.95, -403.05), (256.45, -403.05)],
+               flush=[(256.0, -391.2, 271.25, -391.1)],   # the bar's north eave stops where the tall block's wall stands flush
                window_faces=[(255.75, -397.08, (0.25, 0.5, 0.75))],
-               pents=[([(255.0, -390.8), (255.0, -403.35)], 1.5, 2.0, 0.95)]),
+               pents=[([(255.0, -391.2), (255.0, -403.05)], 1.5, 2.0, 0.95)]),
     vents=[(x, y, 1.1, 1.1, 16.8, 14.8) for x, y in ((297.7, -397.5), (305.3, -397.6), (326.4, -397.1), (333.6, -397.1),
                                                     (355.0, -398.1), (362.3, -398.1), (261.9, -432.8), (261.8, -440.1),
                                                     (261.7, -461.4), (261.6, -468.7))]
     + [(272.6, -396.8, 1.4, 1.4, 18.2, 16.4), (261.5, -408.2, 1.4, 1.4, 18.2, 16.4)],
-    porches=[(376.85, -400.9, 379.65, -394.5, [(379.25, -400.5), (379.25, -394.9)], "y"),
-             (373.55, -396.4, 377.0, -394.5, [(373.95, -394.9)], "x"),
-             (256.85, -485.3, 263.25, -480.9, [(257.25, -484.9), (262.85, -484.9), (257.25, -481.3)], "y")],
+    porches=[(376.85, -400.9, 379.65, -394.5, [(378.1, -399.45), (378.15, -394.85)], "y"),
+             (373.2, -396.4, 377.0, -394.5, [(373.35, -394.85)], "x"),
+             (256.85, -485.3, 263.25, -479.65, [(257.4, -484.75), (262.35, -484.75), (257.55, -479.98)], "y")],
+    # (the piers and the doors behind them: floor plan, exterior only, 25 Dec 2026; two piers stood in front of doors)
     ends=[(263.0, -483.4)], blank=[(257.3, -480.9)],                     # the wing's south end, as Peregrine's
-    doors=[(374.16, -396.72, "glass"), (257.54, -479.71, "plain"),   # under the east porch, looking north (floor plan)
+    doors=[(374.93, -396.72, "glass"),                              # under the east porch, looking north (floor plan)
+           (259.6, -481.5, "plain"),                                 # under the south porch, looking west (floor plan)
            (252.01, -472.7, "pale", 1.85),                               # the wing's west double door (floor plan): pale (seen)
            (267.2, -402.55, "glass", 1.85, 1.6)],   # across the corner
     block_in_outline=True,
@@ -90,7 +93,7 @@ S = dict(
 )
 
 # the pavilion: a square shelter turned 45 degrees in the court between the halls
-PAV = dict(c=(304.5, -440.0), half=6.3, edge=2.7, step=3.75, apex=5.0, upper=3.3)
+PAV = dict(c=(304.5, -440.0), half=6.3, edge=2.7, step=3.75, apex=5.0, upper=3.3, over=0.25, gap=0.3)
 
 
 def pavilion(kit, H):
@@ -115,7 +118,23 @@ def pavilion(kit, H):
     a, u = PAV["half"], PAV["upper"]
     mid = PAV["edge"] + (PAV["apex"] - PAV["edge"]) * (a - u) / a - 0.25
     tier(a, u, PAV["edge"], mid)
-    tier(u + 0.25, 0.0, mid + 0.3, PAV["apex"])
+    o, low = u + PAV["over"], mid + PAV["gap"]
+    tier(o, 0.0, low, PAV["apex"])
+    # the lantern between the two roofs: four boards on the lower roof's inner edge up to the upper roof's soffit, a dark
+    # louvre in each, and the upper roof's edge and soffit
+    for k in range(4):
+        c, s = [(1, 0), (0, 1), (-1, 0), (0, -1)][k]
+        out = ((c - s) * r, (c + s) * r, 0)
+
+        def side(h, v, z, c=c, s=s):                         # h out from the middle, v along the side
+            return at(c * h - s * v, s * h + c * v, z)
+        top = low - 0.1
+        H.face(kit, look, "frame_white", [side(u, -u, mid - 0.02), side(u, u, mid - 0.02),
+                                           side(u, u, top), side(u, -u, top)], out)
+        H.face(kit, look, "steel_dark", [side(u + 0.01, v, z) for v, z in ((-u + 0.15, mid + 0.05), (u - 0.15, mid + 0.05),
+                                                                         (u - 0.15, top - 0.03), (-u + 0.15, top - 0.03))], out)
+        H.face(kit, look, "frame_white", [side(o, -o, top), side(o, o, top), side(o, o, low), side(o, -o, low)], out)
+        H.face(kit, look, "frame_white", [side(u, -u, top), side(u, u, top), side(o, o, top), side(o, -o, top)], (0, 0, -1))
     H.face(kit, look, (0.62, 0.60, 0.55), [at(-a, -a, PAV["edge"] - 0.2), at(a, -a, PAV["edge"] - 0.2), at(a, a, PAV["edge"] - 0.2),
                                            at(-a, a, PAV["edge"] - 0.2)], (0, 0, -1))
     p = a - 0.6
@@ -123,13 +142,16 @@ def pavilion(kit, H):
         x, y, _ = at(pu, pv, 0)
         for m in (look, hit):
             kit.box(m, "steel_dark", (x, y, g + (PAV["edge"] - 0.2) / 2), (0.2, 0.2, PAV["edge"] - 0.2), yaw_deg=45)
-    ring = [at(-a, -a, 0)[:2], at(a, -a, 0)[:2], at(a, a, 0)[:2], at(-a, a, 0)[:2]]
-    kit.cap(look, "concrete_light", ring, g + 0.04, True)
     kit.node("lmk_griffin_pavilion", look, "landmark")
     kit.collider("lmk_griffin_pavilion_collision", hit)
     kit.note("pavilion: square about 12.6 m a side turned 45 degrees at (304.5, -440.0), roof edge 2.7 m, top 5.0 m, two tiers",
              "2018 lidar (USGS 3DEP), 2023 orthophoto 15 cm looked at", "measured")
-    kit.note("pavilion: eight posts, their places and size, white fascia, concrete floor", "2023 orthophoto (floor); posts not seen", "guess")
+    kit.note("pavilion: eight posts, their places and size, white fascia (its floor is the ground layer's)",
+             "posts not seen", "guess")
+    kit.note("pavilion: how the two roofs join, a low lantern with dark louvres, 0.3 m from roof to roof, the "
+             "upper roof 0.25 m "
+             "past it: chosen; no public photo of the pavilion from the ground was found, the aerial shows only the upper "
+             "roof's shadow on the lower one", "2023 orthophoto 15 cm looked at; the rest chosen", "guess")
     kit.note("pavilion roof blue, bluer than the halls' teal roofs",
              "2023 orthophoto and the University Village video, frame at 0:35, looked at", "seen")
 
@@ -144,6 +166,8 @@ def build(kit):
     kit.note("entrance block: its roof edge is the truth outline (9.7 m, slope 0.235); the brick walls are set 1.3 m inside it "
              "under the eaves (x 253.65, y -388.6); arch on the west face at y -397.2; the tall block's west gable stands on a "
              "green band 1.5 m high", "2018 lidar for the roof; video frame of the west front for the rest", "seen")
+    kit.note("the porches' brick piers, 0.6 m square, and the two doors under the porches (centres x 374.93 and y -481.5)",
+             "floor plan, exterior only (piers and door swings outside the outer wall)", "measured")
     kit.note("a double door in the west face of the wing at y -471.77 (two swings)",
              "floor plan, exterior only (door swing on the outer wall)", "measured")
     kit.note("that door is solid and pale like Peregrine's wing door, at the foot of the brick, a walk to it (seen through "

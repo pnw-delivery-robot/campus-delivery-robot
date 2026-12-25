@@ -125,6 +125,7 @@ def build(truth_dir: Path, out: Path, only=None, quick=False) -> dict:
            "frame": "same as campus.glb; root CampusLandmarks at identity; anchor_origin at (0, 0, 0)",
            "parts": parts, "nodes": nodes, "doors": kit.doors, "door_report": kit.door_report, "animations": [], "motions": kit.motions,
            "materials": [{"name": n, "source": d["source"]} for n, d in sorted(kit.mats.defs.items()) if n in used],
+           "open_fronts": kit.open_fronts,                 # open porches and arcades inside a truth outline
            "eaves": list(kit.eaves.values()),              # buildings whose walls stand inside the truth outline, the roofs' drip line
            "notes": kit.notes, "budget": {"glb_bytes": size, "limit_bytes": LIMIT, "triangles": tris}}
     (out / "campus_landmarks_manifest.json").write_text(json.dumps(man, indent=1) + "\n")

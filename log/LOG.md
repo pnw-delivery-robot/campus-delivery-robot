@@ -1,5 +1,124 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-25 (rounds 4 and 5 run in Unity on a separate copy) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: the two entries below, with main at 2379f2c and the private interiors, built and tested in Unity on Jih's Mac, in a copy.
+Results, SIMULATION ONLY: BuildAll, Report 0 errors; EditMode 124 passed, 1 skipped; PlayMode `CartCampusTests` 3/3 (319.9 m of
+route, 0 m on lawn, curbs 6 of 6), `CampusRenderBudgetTests` 1/1, the frame-time and Play mode tests pass, `CartDriveTests` 2/4
+(the known `Lip_SlowCasterStall_ReproducesGazebo` and `BrakeTip_TipsBeyondHandLimit`). No new failure.
+Still wrong: people who built none of it found about 70 faults the checks pass over: curb ramps standing in the lane or cut into each
+other, six ramps the photo shows and the model lacks, kerbs that step sideways on a straight street, stand-in houses round the
+campus without walls or roofs, streets that stop short of the model's edge, a route graph in 13 pieces.
+Next: those, with a check for each kind (the next outdoor round). The route graph's points and ids changed: tell Andre.
+Three lines of older entries and of STATUS reworded: they said what rooms of Nelson are used for (D-026 (2)).
+
+## 2026-12-25 round 5 (streets hidden by trees, sidewalks, Indiana's rules) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: Jih, 25 Dec: some streets are "just black blobs here and there because they got blocked by trees", fix streets and paths "and run it
+through indiana guidelines". Report: `docs/reports/2026-12-25-streets-and-rules/`. Every straight side of a street, drive and car park now
+lies on the kerb the 2023 photo shows (`tools/campus_streets.py` `kerb_path`, `_refine`); where the photo shows none the 2018 lidar
+decides, and what neither shows is listed (`kerbs_not_shown.json`: 0.9 of 18.8 km, mostly Schneider Avenue and 172nd Street). 264
+outlines read by hand (beds, islands, corners, walks), 44 more paint marks (638), missing walks on Wicker, Woodmar, 169th, 171st and 173rd,
+a 3.9 m street-level strip on Woodmar Avenue that was drawn as walk (lidar), an invented drive on 173rd Street gone.
+New check `tests/campus_rules_check.py` (in CI): walks, ramps, landings, crossings and stop lines against INDOT's ramp and sidewalk
+rules (PROWAG) and the 2025 Indiana MUTCD. It fails only for what the model itself sets; where the campus breaks a rule the model
+keeps the real shape and the report lists the place.
+Two pairs of people who drew none of it compared photo and model: about 45, then about 50 spots, redrawn.
+Results, SIMULATION ONLY, cloud build: every check `CLAUDE.md` names passes (ground layer 33 of 33,
+buildings 14, landmarks 17, props, truth, streets, paint, walk lines, ground look, looks, `unity_bridge` 63). Rules: 166 curb ramps, all
+8.3 % or less, 151 with a full turning space; 104 of 104 crosswalk ends on a ramp or level ground; 27 real places break a rule and are
+listed. Paths (rules frozen, v1.0): the Union to Calumet Hall has no model fault; the campus 29 (round 4: 26) and 104 of 120 doors
+(105): three east doors of the Fitness Center open onto lawn now, as the photo shows no paving there.
+Route graph: points moved, so its positions (and round 4's ids) changed: tell Andre before a merge.
+Not run in Unity yet: joined with round 4 into one Unity test.
+Next: that test on Jih's Mac; the visit list in BLOCKERS.
+
+## 2026-12-25 round 4 (streets, paint, paths, and what a second look found) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: Jih's reports of 24 Dec ("the street roads are weird blobs, use usa street rules", "its missing a path", floating pieces,
+missing walls and doors). Streets are fitted centre lines with one width a block and round corners (`tools/campus_streets.py`);
+the paint the 2023 photo shows, in MUTCD sizes (`tools/campus_markings.py`, `worlds_src/pnw_hammond_markings.yaml`, 594 entries,
+each with its source); a check of the pavement from door to door (`tests/campus_paths_check.py`, v1.0, rules frozen). Then someone
+who built none of it compared photo and model, and that was fixed too: a 105 m kerbed walk south of the campus drive's car park,
+street corners, a median, painted crossings without a curb ramp 65 to 14 (10 of the 14 need none), the main walk's width, the ramp
+at (-68, -260). Landmarks: a lantern under Griffin's pavilion roof (chosen: no photo from the ground found), open porches with
+collision at their posts only, garage cars with bumpers and lamps, Gyte's roof joins and court windows, COB's outline and east wall,
+the Student Union's north entrance and wind lobbies. New check: no drawn piece hangs free (`tests/unity_look_floating.py`).
+In the private interiors: walls the plans draw and the readers missed (thick piers, walls drawn as one line), glass doors in
+Nelson, the cafeteria from Jih's sketch, one leaf to a door, benches out of the way people walk.
+A second fresh look then found posts in front of two Griffin doors and Porter's west door, a missing planting island, two bent
+kerbs, lawn at Nelson's west door and a wall across Potter's door to the COB link: fixed, and the landmarks check now holds
+every doorway free 1.5 m out and in (it was 0.6 m out).
+Results, SIMULATION ONLY, cloud build: `build_all.py` every check; ground look, walk lines, streets, buildings, looks, markings
+and paths checks, `unity_bridge` tests pass.
+Door to door (v1.0, modelling faults): Student Union to Calumet Hall 0 before and after; campus 111 to 26; doors the pavement
+reaches 78 of 116 to 105 of 120. The route graph's ids changed: tell Andre before this is merged.
+Not run in Unity yet.
+Next: the Unity test on Jih's Mac; Jih on 25 Dec: streets hidden by trees in the photo, and streets, paths, ramps and markings
+against Indiana's rules (2025 Indiana MUTCD, INDOT's ramp and sidewalk rules): the next outdoor round; the site list in BLOCKERS; the walk's edge bed at x -65 (kerb on the photo, 10 cm on the 2018
+lidar) needs a look on foot.
+
+## 2026-12-24 (round 3 run in Unity on a separate copy) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: the entry below, with main at 2379f2c and the private interiors, built and tested in Unity on Jih's Mac, in a copy.
+Results, SIMULATION ONLY: `build_all.py` every check; BuildAll, Report 0 errors 0 warnings; EditMode 124 passed, 1 skipped;
+PlayMode `CartCampusTests` 3/3 (329.8 m of route, 0 m on lawn, curbs 6 of 6), frame-time tests 2/2,
+`CampusRenderBudgetTests` 1/1, `CartDriveTests` 2/4 (the known `Lip_SlowCasterStall_ReproducesGazebo` and
+`BrakeTip_TipsBeyondHandLimit`). The 5204 motor changes no cart test's result. Batches: car park 5,447 of 5,900 (5,862 in
+round 2), class change 5,068 of 5,400 (5,201), main walk at night 1,533 of 1,600 (1,598).
+Seen in the pictures: Peregrine's stair halls show no strips of sky, Nelson's west door has no gap, the garage's cars have dark
+windows, its middle ramps their stalls and arrows; no flicker in 226 pairs of pictures.
+Still wrong: Nelson's inner glass fronts are NOT done, as the entry below says: nearly all are open over the door up to the ceiling
+and 13 upstairs doors have a slit of 3 to 8 cm beside the frame. Sky or black holes by stairs in Schneider, Lawshe, Potter,
+Powers and Services; thin slivers over windows in Nelson, Peregrine's top floor, COB and SULB; the garage's cars have no
+bumpers or lights and their sides stand out like flaps.
+Next: these, and the walks that stop short on the lawn (Jih, 24 Dec).
+
+## 2026-12-24 round 3 (what round 2's Unity pictures still showed) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: `garage.py`: the parked cars' windows are as dark as their tyres (`glass_dark` turns see-through with the
+interiors), one material less on each car node, and stalls, arrows and two driving cars on the covered middle ramps.
+`nelson.py`: the west glass door reaches its mullions (3 cm of daylight on each side before; the other 196 outside
+door leaves stand within 1 cm of their frames, measured). In the private interiors: the shell round every stair hall
+has a whole inner side up to 4.3 m (the slits of sky in Peregrine's halls: the inner faces stood 2 mm outside the
+wall, cut along the porch roof, and only where a test ray had met them), and the sight check counts gaps from 4 mm
+there, looking from four times the points (it found joints of about 5 mm in Potter's, Gyte's and the garage's halls
+too, closed: the inner sides overlap in the corners); Nelson's inner glass fronts have a door that fits their
+opening, with wall over and beside it (the plan's sliding panels were read as hinged doors; hinged doors are our
+choice); the wall over openings is drawn with the lining, about 260 fewer drawn parts.
+Results, SIMULATION ONLY, scratch build in the cloud: `build_all.py` every check, with main at 2379f2c merged
+(landmarks 15/15, 14.0 of 15 MB); `pytest unity_bridge/tests` 63 passed; the private interiors' 33 checks pass (59.3
+of 60 MB).
+Not run in Unity yet: the car park and night views were within 1 % of their batch budgets in round 2, to be measured
+again.
+Next: the Unity test; the ragged paving edges.
+
+## 2026-12-24 (round 2 run in Unity on a separate copy) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: the entry below, on main at 6ea1980 with the private interiors, built and tested in Unity on Jih's Mac, in a copy.
+Results, SIMULATION ONLY: `build_all.py` every check; BuildAll, Report 0 errors 0 warnings; EditMode 124 passed, 1 skipped;
+PlayMode `CartCampusTests` 3/3 (329.8 m of route, 0 m on lawn), frame-time tests 3/3 alone, `CartDriveTests` 2/4 (the known
+`Lip_SlowCasterStall_ReproducesGazebo` and `BrakeTip_TipsBeyondHandLimit`). Batches: car park 5,862 of 5,900 (5,689 before),
+class change 5,201 of 5,400, main walk at night 1,598 of 1,600 (1,533 before): the entry below expected no more, wrongly.
+Seen in the pictures: Griffin's roof edges, Student Union's doors and the garage's covered levels are right.
+Still wrong: Peregrine's three stair halls are NOT closed: from inside on the ground floor strips of sky show at 2.9 to 3.8 m,
+where the shell's faces look outward only and Unity does not draw a face from behind; 34 of Nelson's 36 new upstairs doors
+stand in openings with no wall over the frame; the garage's cars have windows that the interiors make see-through.
+
+## 2026-12-24 round 2 (what the Unity pictures showed: stair halls, Griffin's roof edges, grass at the doors, the garage's lower levels) · Claude, the campus session in the cloud · feat/campus-round-3
+Did, from the faults the entry below lists as still wrong:
+- `landmark_parts/_halls.py`: Peregrine's three stair halls are closed under their porch roofs (the soffit runs on over them,
+  an inner face over door and window); the entrance block's walls end under its roof (both halls: they stood up to 0.14 m
+  through it at the eaves); `outside()` cuts upright faces too, it kept or dropped them whole;
+- `griffin.py`: the bar's north eave ran on 3 m across the tall block's wall, it stops there now (`flush`); the small roof on
+  the tall block's west wall has closed ends and stops at the wall's corners;
+- `tools/unity_look/ground.py`: scraps of lawn under 2 m2 inside paving (154, trees' pits kept) and strips under 0.2 m between
+  paving and a building (121, one of them before Student Union's south doors) are paved: 82 m2;
+- `garage.py`: the three levels under the roof have stalls, arrows, light tubes and parked cars (places chosen); the parked cars
+  stood across the stalls as two boxes each, they stand in them and look like cars.
+Not a fault: the "open" part of Fitness's north canopy is the light well of the 2018 lidar and the 2023 aerial.
+In the private interiors: every inside door of Fitness and Porter was missing, and a third of Nelson's upstairs, because their
+plans draw doors without the arc; the sight check looks a hundred times finer in stair halls; no lining crosses the shell.
+Results, SIMULATION ONLY, scratch build in the cloud: `build_all.py` every check (landmarks 15/15); `campus_looks_check`,
+`campus_buildings_check`, `campus_walk_lines_check`, `campus_ground_look_check` pass; `pytest unity_bridge/tests` 63 passed; the
+private interiors' 33 checks pass on the rebuilt layer.
+Not run in Unity yet. No new materials on any node, so no more batches than before; landmarks 14.0 of 15 MB, interiors 57.4 of 60 MB (59.5 before).
+Next: the Unity test on Jih's Mac, then the outer doors the plans have and the model lacks, and the ragged paving edges.
+
 ## 2026-12-24 (two pillow blocks per wheel) · Claude, for Jih · claude/amazing-pascal-4e09e8
 Goal: settle the two points the entry below left open. Jih, 24 Dec: make a first version, then the team works on it in the CAD
 file. So the 0.10 kg stays, and two pillow blocks per wheel are drawn, both between motor and tyre. Provisional.

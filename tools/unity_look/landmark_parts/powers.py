@@ -20,6 +20,7 @@ ROOF, TOP, CAP = 8.70, 9.70, 0.15         # roof membrane, parapet top, cream ca
 TALL_ROOF, TALL_TOP = 12.30, 13.25        # the north-east block
 LINK_ROOF, LINK_TOP = 7.40, 7.55          # the block that joins Potter
 LINK_FLOOR = 3.95                         # its upper floor: level with Potter's, which its double doors open into
+WALK_IN = (18.6, 19.5)                    # along the west side: a walk meets the arcade here (2023 aerial, y 208.9 to 210.6)
 STEP_W, STEP_H, STEPS = 0.27, 0.24, 4     # stepped (corbelled) pier heads
 XW = -123.38                              # ground-floor wall behind the west piers (the tower's west face, carried on)
 
@@ -228,10 +229,13 @@ def build(kit):
             for s0, s1 in ((piers[1][1] + 0.3, piers[2][0] - 0.3), (piers[2][1] + 0.3, piers[3][0] - 0.3))]
     facade(kit, m, BRICK, back0, back1, g, g + BAND1[0], low)
     facade(kit, m, BRICK, (XW, O[2][1]), O[3], g, g + BAND1[0])                         # (zero length when XW is the tower face)
+    plinths = []
     for (p0, p1), (q0, q1) in zip(piers, piers[1:]):       # the low stepped cream plinth between the piers
-        gaps = [d for d in doors if p1 < (d[0] + d[1]) / 2 < q0]
+        gaps = [d for d in [*doors, WALK_IN] if p1 < (d[0] + d[1]) / 2 < q0]
+        gaps.sort()
         cut = [p1] + [v for d in gaps for v in (d[0] - 0.4, d[1] + 0.4)] + [q0]
         for s0, s1 in zip(cut[::2], cut[1::2]):
+            plinths.append((s0, s1))
             block(kit, m, CREAM, O[1], O[2], s0, s1, g, g + 0.45, 0.0, 0.5)
             block(kit, m, CREAM, O[1], O[2], s0, s1, g, g + 0.22, 0.25, 0.0)
     T = O[3:9]                                             # the tower: five faces and the short east one
@@ -358,16 +362,24 @@ def build(kit):
     kit.node("lmk_powers_lean_to", lean, "canopy", building_id=bid)
 
     # ---- collision: the plain blocks ----------------------------------------------------------------------------------
-    kit.prism(hit, "steel_grey", main, g, g + TOP)
+    # under the west overhang it is open between the piers (it was shut along the truth outline until 25 Dec 2026)
+    kit.prism(hit, "steel_grey", [nw, (XW, O[1][1]), (XW, O[2][1]), *O[3:11], O[16], O[17], ne, (TX1, TY0), (TX0, TY0)], g, g + BAND1[0])
+    kit.prism(hit, "steel_grey", main, g + BAND1[0], g + TOP)
+    for s0, s1 in piers:
+        block(kit, hit, "steel_grey", O[1], O[2], s0, s1, g, g + BAND1[0], 0.0, 0.6)
+    for s0, s1 in plinths:
+        block(kit, hit, "steel_grey", O[1], O[2], s0, s1, g, g + 0.45, 0.0, 0.5)
     kit.prism(hit, "steel_grey", tall, g, g + TALL_TOP)
     kit.prism(hit, "steel_grey", link, g, g + LINK_TOP)
     kit.box(hit, "steel_grey", (px0 + 0.3, py1 - 0.3, g + BAND1[0] / 2), (0.6, 0.6, BAND1[0]))
     kit.prism(hit, "steel_grey", porch, g + BAND1[0], g + BAND1[1])
-    # the porch is open to the north and west in reality; the truth outline counts it as building, so it is shut here
-    kit.prism(hit, "steel_grey", [O[0], (TX0, O[0][1]), (TX0, O[18][1]), O[18]], g, g + BAND1[0])
+    # the porch is open to the north and west (Street View Jul 2011); the lobby behind it is the block below
     kit.prism(hit, "steel_grey", [(px0, py0), (TX0, py0), (TX0, pv), (px0, pv)], g, g + BAND1[0])
     kit.prism(hit, "steel_grey", [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], zb - 0.12, za)
     kit.collider("lmk_powers_collision", hit, building_id=bid)
+    kit.open_front(bid, under, "floor plan, exterior only: the ground-floor wall stands 2.9 m behind five piers; walks meet both ends "
+                   "of the covered way on the 2023 15 cm aerial")
+    kit.open_front(bid, [(O[18][0], pv), (TX0, pv), (TX0, O[18][1]), O[18]], "Street View Jul 2011: a recessed porch with one square pier")
 
     lid = "2018 lidar (USGS 3DEP, public domain), returns per part"
     kit.note("roof 8.7 m, parapet top 9.7 m; tall north-east block roof 12.3, top 13.25 m, x -104.6..-97.2 from y 227.4; "

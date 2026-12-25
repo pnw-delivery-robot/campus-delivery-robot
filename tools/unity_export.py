@@ -1075,7 +1075,9 @@ def cut_facade_doors(s: Soup, openings) -> tuple:
     if not cut:
         return s, 0
     parts = [Soup(P[keep], N[keep], None if UV is None else UV[keep]), Soup(addP, addN, addUV if UV is not None else None)]
-    return Soup.join(parts), cut
+    # again on what is left: two doors in one panel (each quad above is cut for one opening only)
+    out, more = cut_facade_doors(Soup.join(parts), openings)
+    return out, cut + more
 
 
 def _segment_cuts(a, b, loops) -> list:

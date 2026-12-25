@@ -38,6 +38,9 @@ S_BAND, N_BAND = (-81.0, -23.2), (-69.95, -26.9)  # the long window bands: south
 C_BAND = (-75.2, -32.8)                          # courtyard, north side, both floors
 C_GR = ((-68.5, -61.5), (-57.6, -50.6), (-46.6, -39.6))
 C_WEST = ((91.9, 93.1), (95.3, 96.4), (98.6, 99.8))
+C_WEST2 = ((91.6, 93.2), (95.3, 96.4), (98.6, 99.8))    # the same wall, upper floor
+C_SOUTH = (-75.4, -35.0)                         # courtyard, south side: the south wing's upper floor, one long band
+C_EAST2 = (98.6, 101.4)                          # courtyard, east side, upper floor only: a third group
 C_DOOR = (101.97, 102.87)                        # a door from the west block into the court ("floor plan, exterior only")
 C_EAST = ((90.3, 91.7), (93.2, 97.7))
 E_F2 = ((88.25, 91.1), (92.85, 95.7), (97.2, 100.45), (101.8, 103.5), (107.6, 109.2), (110.55, 112.15))
@@ -164,12 +167,17 @@ class Wall:
             self.kit.facade(hit, "steel_grey", self.p0, self.p1, lo, hi, [q for q in self.ops if q.get("fill") == "hole"])
 
 
-def coping(kit, m, ring, z, closed=True):
+def coping(kit, m, ring, z, closed=True, roof=1):
+    """The stone on a parapet, from 0.18 m before the wall's face to 0.34 m behind it: over the whole parapet, 0.3 m thick (it ended
+    at 0.18 m, and from above a slit 0.12 m wide ran all round the roofs, open down between the parapet's two faces).
+    roof: 1 where the roof lies left of the ring, -1 right of it (round a court)."""
     pts = ring + ring[:1] if closed else ring
     for a, b in zip(pts, pts[1:]):
         yaw = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
-        long = 0.36 if abs(b[0] - a[0]) > abs(b[1] - a[1]) else -0.36          # east-west pieces take the corners
-        kit.box(m, STONE, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z + 0.03), (math.dist(a, b) + long, 0.36, 0.1), yaw)
+        long = (0.36 if roof > 0 else 0.68) if abs(b[0] - a[0]) > abs(b[1] - a[1]) else -0.36     # east-west pieces take the corners
+        n = roof * 0.08 / math.dist(a, b)
+        c = ((a[0] + b[0]) / 2 - (b[1] - a[1]) * n, (a[1] + b[1]) / 2 + (b[0] - a[0]) * n)
+        kit.box(m, STONE, (*c, z + 0.03), (math.dist(a, b) + long, 0.52, 0.1), yaw)
 
 
 def inner_parapet(kit, m, ring, z0, z1, mat):
@@ -291,6 +299,8 @@ def build(kit):
     w = Wall(kit, walls, (CX0, CY0), (CX0, CY1), g, Z(TOP))                     # courtyard, west side
     for a, c in C_WEST:
         w.group(a, c, (Z(F1[0]), Z(F1[1])), n=1)
+    for a, c in C_WEST2:
+        w.group(a, c, (Z(F2[0]), Z(F2[1])), n=1)
     w.door(*C_DOOR, Z(0.01), Z(2.15), leaves=1)                                # into the court (floor plan)
     c0, c1 = w.span(*C_DOOR)                     # Street View: a flat dark-edged overhang over it, a railing to it
     w.box("concrete_light", c0 - 0.6, c1 + 0.6, Z(2.55), Z(2.75), 0.0, 1.2, faces="all")
@@ -308,6 +318,7 @@ def build(kit):
     for z in (F1, F2):
         w.group(*C_EAST[0], (Z(z[0]), Z(z[1])), n=1)
         w.group(*C_EAST[1], (Z(z[0]), Z(z[1])), n=3)
+    w.group(*C_EAST2, (Z(F2[0]), Z(F2[1])), n=2)
     w.done(hit)
     w = Wall(kit, walls, (XT, AY0), (XT, YN), Z(A_ROOF), Z(TOP))                # east wall, over the annex roof
     for a, c in E_F2:
@@ -322,7 +333,9 @@ def build(kit):
     w.band(*S_BAND, (Z(F2[0]), Z(7.0)), 40, [x for x, _ in cols_of(COLS_S)])
     w.done(hit)
     Wall(kit, walls, (XT, YS), (XT, AY0), Z(CLEAR), Z(TOP), zones=edge).done(hit)
-    Wall(kit, walls, (CX1, CY0), (CX0, CY0), Z(CLEAR), Z(TOP), zones=edge).done(hit)
+    w = Wall(kit, walls, (CX1, CY0), (CX0, CY0), Z(CLEAR), Z(TOP), zones=edge)     # over the courtyard: as the south side
+    w.band(*C_SOUTH, (Z(F2[0]), Z(7.0)), 28, [x for x, _ in cols_of(COLS_N)])
+    w.done(hit)
     openf = og
     kit.cap(low, white, openf, Z(CEIL), False)
     kit.cap(low, white, rect(X1, XT, YS, AY0), Z(CEIL), False)
@@ -365,6 +378,7 @@ def build(kit):
     for r in (rect(CX0, X1, CY1, YN), rect(CX1, X1, AY0, CY1)):                 # beside the annex: closed below, one solid
         kit.cap(hit, "steel_grey", r, g - 0.05, False)                          # with it across the open plane between them
     for p0, p1, lo, hi in (((XS, YS), (XS, CY0), R_SOUTH, R_MAIN), ((XS, CY0), (CX0, CY0), R_SOUTH, R_MAIN),
+                           ((CX1, CY0), (CX1, ROOF_STEP), R_SOUTH, R_EAST),            # (open until 25 Dec 2026, beside the court)
                            ((CX1, ROOF_STEP), (XT, ROOF_STEP), R_SOUTH, R_EAST),
                            ((CX1, CY1), (XT, CY1), R_EAST, R_MAIN)):                 # the steps between two roofs' levels
         kit.facade(roof, BRICK, p0, p1, Z(lo), Z(hi))
@@ -380,7 +394,7 @@ def build(kit):
         kit.facade(roof, BRICK, (c[0] - 0.3, c[1]), (a[0] - 0.3, a[1]), Z(h), Z(TOP))
     inner_parapet(kit, roof, court[::-1], Z(R_SOUTH), Z(TOP), BRICK)
     coping(kit, roof, top_fp, Z(TOP))
-    coping(kit, roof, court, Z(TOP))
+    coping(kit, roof, court, Z(TOP), roof=-1)
     for (x0, x1, y0, y1), top in PLANT:
         kit.shell(roof, None, rect(x0, x1, y0, y1), Z(R_MAIN), Z(top), "metal_ribbed_pale", roof=kit.mat(PLANT_ROOF), coping=None)
     for x0, x1, y0, y1 in DUCTS:
@@ -422,7 +436,7 @@ def build(kit):
         d_ = (np.array(c) - a) / math.dist(a, c)        # the roof side of its parapet
         n_ = np.array((-d_[1], d_[0])) * 0.3
         kit.facade(am, BRICK, tuple(c + n_), tuple(a + n_), Z(A_ROOF), Z(A_TOP))
-    coping(kit, am, [ar[0], ar[1], ar[2], ar[3]], Z(A_TOP), closed=False)
+    coping(kit, am, [ar[0], ar[1], ar[2], ar[3], (X1, YN)], Z(A_TOP), closed=False)
     kit.cap(ahit, "steel_grey", ar, Z(A_ROOF), True)
     kit.cap(ahit, "steel_grey", ar, an["floor_u"], True)
     for z in (an["floor_u"] - 0.02, g - 0.05):          # the floor a plate, the block closed below it: a solid others join
@@ -517,6 +531,9 @@ def build(kit):
 
     lid, plan = "2018 lidar, heights above the ground", "floor plan, exterior only"
     sv, photos = "worlds_src/street_view/gyte.yaml (Jul 2011, in words)", "public walking-tour video of 2024, in words"
+    kit.note("upper floor round the court: the long band on the south wing's north wall (x -75.4 to -35.0), a third group on "
+             "the east wall (y 98.6 to 101.4), the west wall's own three places", "floor plan, exterior only", "measured")
+    kit.note("the south wing's court band has 28 lights with piers over the columns, as its south side", "chosen", "guess")
     kit.note("a single door from the west block into the court at y 101.97 to 102.87",
              "floor plan, exterior only (door swings on the outer wall)", "measured")
     kit.note("the court door is a single glazed door in a pale frame under a flat dark-edged overhang, reached along the "

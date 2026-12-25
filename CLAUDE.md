@@ -114,6 +114,11 @@ buying or spending, and never pass a safety check that fails.
   well inside a building or in through one wall and out through another are marked `indoor` by the generator
   (`indoor_links` in `worlds_src/pnw_hammond_extra.yaml` lists the ones it cannot tell, with sources) and no route
   is planned over them: the cart never goes indoors (`python tools/campus_surface.py indoor`).
+- After any change to streets, car parks, their paint, doors or paving (`tools/campus_streets.py`,
+  `tools/campus_markings.py`, `worlds_src/pnw_hammond_markings.yaml`, `worlds_src/pnw_hammond_extra.yaml`), run `build_all.py`, then
+  `tests/campus_streets_check.py`, `tests/campus_markings_check.py` and `tests/campus_paths_check.py` (no simulator; can the cart roll on
+  pavement from door to door), and `tests/campus_rules_check.py` (Indiana's rules for walks, ramps, crossings and stop lines: it
+  lists what the campus does not meet; never move a real kerb to meet a rule). The path check's rules are frozen at v1.0: never loosen one to lower the count; a real step stays a step.
 - After any change to building details (`worlds_src/pnw_hammond_building_details.yaml`,
   `tools/campus_buildings.py`), run `python tests/campus_buildings_check.py` (no simulator), then `build_all.py`
   (outlines, heights, hollow shells, doors). The cart under a roof, beside columns and stopping for a table: no
