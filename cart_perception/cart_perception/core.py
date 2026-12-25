@@ -22,10 +22,41 @@ def scan_to_points(ranges, angle_min, angle_inc, mount=(0.0, 0.0, 0.0), rmin=0.0
             continue
         a = angle_min + i * angle_inc + myaw
         x, y = mx + r * math.cos(a), my + r * math.sin(a)
-        if body and body[0] - body_margin <= x <= body[1] + body_margin and abs(y) <= body[2] + body_margin:
+        if body and on_cart(x, y, body, body_margin):
             continue
         pts.append((x, y, i))
     return pts
+
+
+def on_cart(x, y, body, margin=0.03):
+    return body[0] - margin <= x <= body[1] + margin and abs(y) <= body[2] + margin
+
+
+def empty_scan_alive(ranges, angle_min, angle_inc, mount, body, open_arc, own_min=30, open_share=0.9,
+                     max_hole=math.radians(5)):
+    """An almost empty scan: does the LiDAR look out over an open lawn (True), or is it dead or covered (False)?
+
+    open_arc (radians, centred on straight ahead) is where the cart's own parts are out of the way; behind it stand
+    the uprights and the battery. A sensor that works sees both: nearly every ray of the open arc arrives and says
+    "nothing in range" (inf, REP 117) or hits something off the cart, and at least own_min rays behind it hit the cart.
+    Dead: no returns from the cart either. Covered: the open arc is full of returns from right in front of the
+    sensor, or the driver marks them as errors (NaN, 0, -inf). Nor may the missing rays lie side by side over more than
+    max_hole: a strip of tape dead ahead hides a person and is far less than a tenth of the arc.
+    A scan without the rear part proves nothing: False.
+    NOT caught: a cover over the front only that swallows the light, so that nothing at all comes back."""
+    seen, own = [-open_arc / 2, open_arc / 2], 0        # bearings of the open rays, and the arc's two ends
+    for i, r in enumerate(ranges):
+        a = math.remainder(angle_min + i * angle_inc + mount[2], math.tau)
+        ahead = abs(a) <= open_arc / 2
+        if not r > 0:                                   # NaN, 0, -inf: an error, not a "nothing there"
+            continue
+        off_cart = r == math.inf or not on_cart(mount[0] + r * math.cos(a), mount[1] + r * math.sin(a), body)
+        if ahead and off_cart:
+            seen.append(a)
+        own += not ahead and not off_cart
+    seen.sort()
+    return (own >= own_min and (len(seen) - 2) * abs(angle_inc) >= open_share * open_arc
+            and max(b - a for a, b in zip(seen, seen[1:])) <= max_hole)
 
 
 @dataclass
@@ -191,6 +222,16 @@ def tof_slope(r_near, r_far, z, pitch, offset):
     return -(zf - zn) / (xf - xn)
 
 
+def tof_near_height(r_near, z, pitch, offset, zero=0.0):
+    """Height of the near zone's ground point over the ground the wheels stand on (- = lower). `zero` is the slope that
+    flat ground showed at start-up: a sensor mounted a little off sees all ground tilted by that much.
+
+    The slope alone is blind close to an edge: with less than about 0.5 m left BOTH points lie on the lower ground,
+    which is flat. The deepest near point on a legal 1:12 ramp is 4.7 cm down (ramp starting right at the wheels),
+    6 to 7 cm with the cart's nose 2 deg up; a curb is 15 cm (tools/campus_ground.py)."""
+    return z - r_near * (math.sin(pitch + offset) - zero * math.cos(pitch + offset))
+
+
 def classify_slope(slope, zero=0.0, limit=RAMP_SLOPE + 0.035):
     """'drop', 'rise' or 'ok'. Anything up to a legal 1:12 ramp, either way, is 'ok': the limit is 1:12 plus
     three standard deviations of the slope noise (5 mm range noise at the mounted pose gives about 0.011).
@@ -228,6 +269,36 @@ def speed_scale(clear, stop_dist, slow_dist):
     return (clear - stop_dist) / (slow_dist - stop_dist)
 
 
+# ---------------------------------------------------------------- people walking in
+def moving_things(tracks, pose, age, min_speed=0.4, max_speed=7.0, max_width=1.2):
+    """Tracks (fixed frame, `age` seconds old) that clearly move -> (x, y, vx, vy, radius) in base_link, brought up to
+    now. Wide or impossibly fast ones are left out: a wall's visible end "moves" when the cart does."""
+    out = []
+    for tr in tracks:
+        if min_speed <= tr.speed <= max_speed and tr.width <= max_width:
+            x, y = to_base(tr.x + tr.vx * age, tr.y + tr.vy * age, pose)
+            vx, vy = to_base(tr.vx, tr.vy, (0.0, 0.0, pose[2]))
+            out.append((x, y, vx, vy, tr.width / 2))
+    return out
+
+
+def time_to_touch(things, v, w, body, margin=0.12, horizon=1.8, step=0.1):
+    """Seconds until the cart, driven at (v, w), comes within `margin` of a moving thing that keeps its speed and
+    direction; inf if not within `horizon`. body = (x_min, x_max, half_width). Whoever is already closer than the
+    margin (walking beside the cart) counts only when they would touch it."""
+    def gap(x, y, r):
+        return math.hypot(max(body[0] - x, 0.0, x - body[1]), max(abs(y) - body[2], 0.0)) - r
+    limits = [margin if gap(x, y, r) > margin else 0.0 for x, y, _, _, r in things]
+    for k in range(1, round(horizon / step) + 1):
+        t = k * step
+        a = w * t
+        cart = (v * t, 0.0, 0.0) if abs(a) < 1e-6 else (v / w * math.sin(a), v / w * (1 - math.cos(a)), a)
+        if any(gap(*to_base(x + vx * t, y + vy * t, cart), r) <= limit
+               for (x, y, vx, vy, r), limit in zip(things, limits)):
+            return t
+    return math.inf
+
+
 # ---------------------------------------------------------------- silence means stop
 # Every time `t` below comes from a steady clock (time.monotonic), never from ROS time: simulated time that nobody
 # publishes stands at 0, and then nothing ever looks old.
@@ -247,6 +318,30 @@ class ClockCheck:
             self.moved_at = t
         self.last = ros_t
         return self.moved_at is not None and t - self.moved_at <= timeout
+
+
+class DataAge:
+    """How old is a message's measurement, in seconds, by its own time stamp? One per topic.
+
+    0.0 (it counts from its arrival) while the stamp cannot be trusted: none set, from the future, or, before the
+    clocks have ever agreed (to within `agree`, either way), old. A stamp seen before is the same message sent again,
+    and ages from the first time it came, whatever clock it is from. Once they have agreed an old stamp means old data,
+    however old: a queue that falls further and further behind must not turn fresh again."""
+
+    def __init__(self, agree=1.0):
+        self.agree, self.agreed = agree, False
+        self.last, self.came = None, 0.0
+
+    def update(self, stamp, now):
+        """stamp: a header's builtin_interfaces/Time; now: ROS time in seconds."""
+        t = stamp.sec + stamp.nanosec * 1e-9
+        if t <= 0:
+            return 0.0
+        if t != self.last:
+            self.last, self.came = t, now
+        age = now - t
+        self.agreed = self.agreed or abs(age) <= self.agree     # a sensor's clock may run a little ahead of ours
+        return max(age if self.agreed else 0.0, now - self.came, 0.0)
 
 
 class StopHold:

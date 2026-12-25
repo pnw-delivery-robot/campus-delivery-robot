@@ -1,5 +1,21 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-24 (curbs up close, empty lawn, people walking in) · Claude, for Jih · feat/stop-on-silence
+Goal: put the perception review's findings on the safety monitor into the ROS code, smallest version, checked by geometry first.
+Did: (1) the curb detector also looks at the near spot's height (8 cm): closer than 0.5 m both spots lie on the lower ground and the
+slope said "ok". Start-up zeroing takes only ground within 4 cm, so a cart switched on at a curb stays still. (2) At a drop-off only
+straight back is left. (3) An empty lawn is no dead 2D LiDAR if the open arc's rays arrive, the cart's own frame is seen and the 3D LiDAR
+is on; needs full-circle scans. (4) Stops for people who would walk into the cart within 1.8 s (`core.Tracker`); needs `/odom`, off until
+something publishes it. (5) Data age from the time stamp once the clocks agreed; too old stops at once. The 3D height limit stays at 8 cm.
+Evidence, SIMULATION ONLY (random encounters, made-up mix, people who never dodge), 1,200 pairs: cart moving at contact 119 (9.9 %) -> 34
+(2.8 %); without `/odom` 110 (9.2 %), so nearly all of the gain waits for the motor driver. 200 curb encounters: 6 driven off -> 0.
+Stops for nothing, 5 runs, per 100 m: empty lawn 94 -> 73, people beside 60 -> 76: still far too many, mostly 3D LiDAR noise.
+A second reviewer found and fixed two more (a blind strip in an empty scan, a sensor clock running ahead) and that a taped curb sensor
+read as "rise": closer than 10 cm is now no reading. `cart_perception/test` 110 passed (65 old, 45 new). 72,000 random fault steps, old and new code side by side: the new one moved where
+the old one stood only after an empty-lawn scan. **Not run under real ROS 2, nothing on hardware.** All limits provisional.
+Didn't finish: nothing sees an edge beside or behind the cart, or people behind it.
+Next: `/odom` from the motor driver; the real 3D LiDAR's noise; how many returns the real frame gives.
+
 ## 2026-12-24 (silence means stop: the safety monitor) · Claude, for Jih · feat/stop-on-silence
 Goal: the whole-cart check Jih asked for found that the cart kept its last speed when commands or sensors went silent.
 Did: the safety monitor sends `/cmd_vel` 20 times a second and sends zero without a command for 0.3 s, without fresh 2D LiDAR, 3D LiDAR or either curb sensor, with an almost empty scan, or when ROS time stands still. It

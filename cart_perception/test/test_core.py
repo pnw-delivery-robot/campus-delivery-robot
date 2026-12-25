@@ -1,4 +1,7 @@
 import math
+import types
+
+import pytest
 
 from cart_perception import core
 
@@ -169,3 +172,110 @@ def test_wheel_fault_stays_until_a_person_resets_it():
 def test_wheel_speeds_in_a_left_turn():
     left, right = core.wheel_speeds(0.5, 0.4, 0.48)
     assert abs(left - 0.404) < 1e-9 and abs(right - 0.596) < 1e-9
+
+
+# ---------------------------------------------------------------- the near spot's height (curb closer than 0.5 m)
+BODY = (-0.5, 0.13, 0.27)
+Z, PITCH, OFF = 0.25, math.radians(28), math.radians(6)
+
+
+def _near(ground, nose_down=0.0, zero=0.0):
+    """Height the near spot is given, for a cart with its nose `nose_down` rad down over ground(x), x from the axle."""
+    x, z = 0.122 * math.cos(nose_down) + Z * math.sin(nose_down), Z * math.cos(nose_down) - 0.122 * math.sin(nose_down)
+    down, r = PITCH + OFF + nose_down, 0.0
+    while r < 1.3 and z - r * math.sin(down) > ground(x + r * math.cos(down)):
+        r += 0.001
+    return core.tof_near_height(r if r < 1.3 else math.inf, Z, PITCH, OFF, zero)
+
+
+def test_a_curb_too_close_for_the_slope_is_found_by_the_near_spots_height():
+    for drop in (0.10, 0.15, 0.20, 0.30, 5.0):                  # 0.15 is every curb of the campus model
+        for edge in (0.0, 0.1, 0.2, 0.3, 0.4, 0.48):
+            ground = lambda x, d=drop, e=edge: -d if x > e else 0.0  # noqa: E731
+            if drop <= 0.15 and edge <= 0.3:
+                assert _state(ground) == "ok"                   # what the slope alone says, wrongly
+            assert _near(ground) < -0.08
+            if drop >= 0.12 and edge <= 0.4:
+                assert _near(ground, math.radians(2)) < -0.08
+
+
+def test_a_legal_ramp_is_no_drop_even_with_the_nose_up():
+    deepest = [min(_near(lambda x, e=e / 50: -max(0.0, x - e) / 12, math.radians(-p)) for e in range(25)) for p in (0, 1, 2)]
+    assert deepest == pytest.approx([-0.047, -0.059, -0.071], abs=0.002)
+    assert min(deepest) > -0.08
+
+
+def test_the_near_height_allows_for_a_sensor_mounted_a_little_off():
+    off = math.radians(2)
+    for sign in (1, -1):
+        r = Z / math.sin(PITCH + OFF + sign * off)              # flat ground, sensor tilted
+        assert abs(core.tof_near_height(r, Z, PITCH, OFF)) > 0.01
+        assert abs(core.tof_near_height(r, Z, PITCH, OFF, zero=-sign * math.tan(off))) < 0.002
+
+
+def test_an_empty_scan_is_alive_only_when_the_whole_open_arc_and_the_carts_own_parts_arrive():
+    def alive(first_deg, last_deg, ranges=lambda deg: math.inf if abs(math.remainder(deg, 360)) <= 115 else 0.15, yaw=0.0):
+        degs = [first_deg + 0.72 * i for i in range(round((last_deg - first_deg) / 0.72) + 1)]
+        return core.empty_scan_alive([ranges(d + yaw) for d in degs], math.radians(first_deg), math.radians(0.72),
+                                     (0.09, 0.0, math.radians(yaw)), BODY, math.radians(230))
+    assert alive(-180, 180) and alive(0, 359.3) and alive(-180, 180, yaw=90)
+    assert not alive(-115, 115)                                 # the cart's own parts were not looked at
+    assert not alive(-60, 245)                                  # part of the view ahead never arrived
+    assert not alive(-180, 180, lambda d: math.inf)
+    assert not alive(-180, 180, lambda d: 0.05)
+    lawn = lambda d: math.inf if abs(d) <= 115 else 0.15  # noqa: E731
+    for middle in (0, 40, -110):                                # 20 deg taped over: under a tenth of the arc
+        assert not alive(-180, 180, lambda d, m=middle: math.nan if abs(d - m) <= 10 else lawn(d))
+    assert alive(-180, 180, lambda d: math.nan if round(d / 0.72) % 20 == 0 else lawn(d))       # single rays lost
+
+
+# ---------------------------------------------------------------- age, movers
+def _stamp(t):
+    return types.SimpleNamespace(sec=int(t), nanosec=int(round(t % 1 * 1e9)))
+
+
+def test_data_age_trusts_the_stamp_once_the_clocks_agreed():
+    a = core.DataAge()
+    assert a.update(_stamp(0), 100.0) == 0.0                    # never set
+    assert a.update(_stamp(20.0), 100.0) == 0.0                 # another clock: count from arrival
+    assert a.update(_stamp(100.5), 100.0) == 0.0                # from the future
+    assert abs(a.update(_stamp(99.75), 100.0) - 0.25) < 1e-6
+    assert abs(a.update(_stamp(20.0), 100.0) - 80.0) < 1e-6     # they agreed before, so this is old data
+
+
+def test_data_age_with_a_sensor_clock_a_little_ahead_still_finds_a_backlog():
+    a = core.DataAge()
+    for t in range(100, 105):
+        assert a.update(_stamp(t + 0.03), float(t)) == 0.0
+    assert a.update(_stamp(103.5), 105.0) == pytest.approx(1.5)
+
+
+@pytest.mark.parametrize("offset", [-900.0, 900.0])
+def test_data_age_of_one_message_sent_again_and_again_grows_whatever_its_clock(offset):
+    a = core.DataAge()
+    assert [a.update(_stamp(1000.0 + offset), 1000.0 + k) for k in range(3)] == [0.0, 1.0, 2.0]
+    assert a.update(_stamp(1003.0 + offset), 1003.0) == 0.0
+
+
+def _touch(thing, v=0.5, w=0.0, **kw):
+    return core.time_to_touch([thing], v, w, BODY, **kw)
+
+
+def test_time_to_touch():
+    # crossing from the left: 1.5 m to go less 0.27 half width, 0.15 its radius, 0.12 margin, at 1 m/s
+    assert abs(_touch((0.6, 1.5, 0.0, -1.0, 0.15)) - 1.0) < 0.11
+    assert _touch((3.0, 1.5, 0.0, -1.0, 0.15)) == math.inf      # across long before the cart is there
+    assert _touch((0.6, 1.5, 0.0, 1.0, 0.15)) == math.inf       # walking away
+    assert _touch((0.6, 4.5, 0.0, -1.0, 0.15)) == math.inf      # not within the horizon
+    assert _touch((0.0, 0.48, 0.5, 0.0, 0.15)) == math.inf      # inside the margin, but walking beside the cart
+    assert _touch((0.0, 0.48, 0.5, -0.5, 0.15)) < 0.3           # the same, closing in
+    assert _touch((1.2, 0.7, 0.0, 0.0, 0.1), w=0.0) == math.inf
+    assert _touch((1.2, 0.7, 0.0, 0.0, 0.1), v=0.6, w=0.4, horizon=2.2) < 2.2   # but on the curve it would
+    assert core.time_to_touch([], 0.5, 0.0, BODY) == math.inf
+
+
+def test_moving_things_are_told_in_the_carts_frame_and_brought_up_to_now():
+    walker = core.Track(1, x=2.0, y=5.0, vx=0.0, vy=-1.0, width=0.4)
+    others = [core.Track(2, 0, 0, 0.1, 0.0, 0.4), core.Track(3, 0, 0, 1.0, 0.0, 2.5), core.Track(4, 0, 0, 20.0, 0.0, 0.4)]
+    (x, y, vx, vy, r), = core.moving_things([walker, *others], (2.0, 1.0, math.pi / 2), 0.5)
+    assert max(abs(x - 3.5), abs(y), abs(vx + 1.0), abs(vy), abs(r - 0.2)) < 1e-9
