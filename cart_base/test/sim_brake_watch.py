@@ -18,6 +18,7 @@ class Cart:
         if fault == "coil open": s.coil_open[k] = 1
         if fault == "rubs": s.rub[k] = r.uniform(.8, 2.0)
         if fault == "does not clamp": s.tb[k] = r.uniform(0, .3)
+        if fault == "both do not clamp": s.tb = [r.uniform(0, .3), r.uniform(0, .3)]
         if fault == "weak": s.tb[k] = r.uniform(.3, 1.02)
         if fault == "coil stays on": s.stuck_open[k] = 1
     def coil(s, opened): return [0.0 if s.coil_open[i] else max(0, .24 * s.coil_scale[i] * (1 if (opened[i] or s.stuck_open[i]) else 0) + s.r.gauss(0, .004)) for i in (0, 1)]
@@ -47,8 +48,8 @@ class Cart:
                 s.w[i] = 0 if s.w[i] * (s.w[i] + dw) < 0 else s.w[i] + dw; s.th[i] += s.w[i] * h
     def amps(s): return [a * g + o + s.r.gauss(0, s.noise) for a, g, o in zip(s.i, s.gain, s.off)]
     def rad(s): return [a + b for a, b in zip(s.th, s.preload)]
-def start(c):
-    T = StartTest(direction=-1 if c.slope > .02 else 1); cmd = ("amps", 0., 0, 0); t = 0; opened = (0, 0)
+def start(c, steps=None):
+    T = StartTest(direction=-1 if c.slope > .02 else 1, steps=steps); cmd = ("amps", 0., 0, 0); t = 0; opened = (0, 0)
     while T.result is None:
         cmd = T.update(t, c.rad(), c.amps(), c.coil(cmd[2:])); c.step(cmd, .05); t += .05
     return T
@@ -71,6 +72,12 @@ def drive(c, usual, secs, rub_at=None):
     return None
 if __name__ == "__main__":
     out = {}; N = 2000
+    # one relay for both brakes (README): the push alone, then the push and the roll
+    for label, steps in (("push only, wheels clamped", StartTest.STEPS[:3]), ("push and roll", StartTest.ONE_SWITCH)):
+        for f in (None, "does not clamp", "both do not clamp", "weak"):
+            found = 0; dist = 0
+            for k in range(N): c = Cart(random.Random(f"one{f}{k}"), f); found += bool(start(c, steps).result); dist = max(dist, max(map(abs, c.th)) * R)
+            print(f"ONE SWITCH, {label}: {f or 'healthy'}: stopped {100 * found / N:.1f}%, longest {dist:.2f} m"); out[f"one switch, {label}, {f}"] = found / N
     for f in (None, "coil open", "rubs", "does not clamp", "weak", "coil stays on"):
         n = collections.Counter(); dist = 0
         for k in range(N):

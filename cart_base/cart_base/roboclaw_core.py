@@ -10,13 +10,17 @@ Rules kept here:
     skips the next stop.
   * A latched fault needs reset() by a person. `beat_ok` False must stop the pulses to the heartbeat relay (heartbeat.py), which
     opens the stop loop: some RoboClaw faults may let the motors FREEWHEEL, and no serial message can be trusted when the link is bad.
+  * After a wheel fault (wheel_watch.py) it sends DUTY zero, not speed zero: speed control with a lying encoder drives on.
 """
 import math
 import struct
 from dataclasses import dataclass, field
 
+from cart_base.wheel_watch import WheelWatch
+
 SET_TIMEOUT, GET_TIMEOUT, GET_VERSION, GET_MBATT = 14, 15, 21, 24
 SPEED_ACCEL_BOTH, GET_CURRENTS, GET_ENCODERS, GET_ERROR = 40, 49, 78, 90
+DUTY_BOTH, GET_PWMS = 34, 48         # duty and PWM: signed 16 bit, 32767 = full
 WRITE_NVM = 94
 ESTOP = "E-stop input active"
 SET_MAX_CURRENT, GET_MAX_CURRENT = (133, 134), (135, 136)
@@ -46,7 +50,7 @@ class Link:
             msg = bytes([self.address, cmd]) + payload
             self.port.write(msg + struct.pack(">H", crc16(msg)))
             return self.port.read(1) == b"\xff"
-        except OSError:
+        except Exception:               # not only OSError: pyserial lets termios.error through when the cable is pulled
             return False
 
     def read(self, cmd, n):
@@ -70,7 +74,7 @@ class Link:
             self.port.flush_input()
             self.port.write(bytes([self.address, cmd]))
             return self.port.read(n)
-        except OSError:
+        except Exception:
             return None
 
     def _good(self, cmd, r, n):
@@ -100,9 +104,11 @@ class Config:
 
 @dataclass
 class State:
-    target: tuple = (0.0, 0.0)          # m/s really asked of each wheel: feed THIS to WheelFault, not /cmd_vel
+    target: tuple = (0.0, 0.0)          # m/s really asked of each wheel, not /cmd_vel
     speed: tuple = (None, None)         # m/s measured, None when not read this time
-    amps: tuple = (None, None)
+    amps: tuple = (None, None)          # signed, + = drives forward
+    duty: tuple = (None, None)          # -1 to 1, + = forward
+    wheel_rad: tuple = (None, None)     # for StartTest and RollWatch
     volts: float = None
     odom: tuple = (0.0, 0.0, 0.0)
     odom_ok: bool = False               # False: do not publish as fresh
@@ -115,11 +121,10 @@ class State:
 
 
 class Driver:
-    def __init__(self, port, cfg=None, wheel_fault=None):
-        """wheel_fault: a class like cart_perception.core.WheelFault, one is made per wheel."""
+    def __init__(self, port, cfg=None):
         self.c, self.link = cfg or Config(), Link(port)
         self.per_m = self.c.counts_per_rev / (2 * math.pi * self.c.radius)
-        self.wheel_fault = wheel_fault
+        self.watch = [WheelWatch(), WheelWatch()]
         self.odom = (0.0, 0.0, 0.0)
         self.started = False
         self._clear()
@@ -129,11 +134,15 @@ class Driver:
         self.cmd, self.cmd_t, self.t, self.enc, self.enc_t = (0.0, 0.0), None, None, None, None
         self.v_room, self.still_since, self.dead_since, self.checked_t = self.c.v_max, None, [None, None], None
         self.amps, self.volts, self.jumps = (None, None), None, 0
-        self.watch = [self.wheel_fault() for _ in (0, 1)] if self.wheel_fault else None
+        self.wheel_off = False
+        for w in self.watch:
+            w.reset()
 
     # ---- start
     def start(self):
-        """Returns the list of reasons NOT to drive; empty means ready."""
+        """Returns the list of reasons NOT to drive; empty means ready. It does not clear a wheel fault: only reset() does."""
+        if self.wheel_off:
+            return [self.fault]
         self._clear()
         self.started, why, units = False, [], round(self.c.current_limit / self.c.amps_per_unit)
         self._send((0.0, 0.0))
@@ -157,6 +166,7 @@ class Driver:
 
     def reset(self):
         """A person's act, cart standing still. Runs all of start() again; odometry is kept."""
+        self._clear()
         return self.start()
 
     def save_settings(self):
@@ -178,15 +188,22 @@ class Driver:
         v, w = self.cmd if go else (0.0, 0.0)
         s.slowed = self._limit(max(-c.v_max, min(c.v_max, v)), w, dt, go)
         target = (self.v - self.w * c.track / 2, self.v + self.w * c.track / 2)
-        sent = self._send(target)                       # FIRST: the stop goes out whatever the reads do later
+        if self.wheel_off:
+            target = (0.0, 0.0)
+        sent = self._send_off() if self.wheel_off else self._send(target)       # FIRST: the stop goes out whatever the reads do later
         got = self._read_encoders()
         currents = self.link.read(GET_CURRENTS, 4)
-        self.amps = tuple(x * 0.01 for x in struct.unpack(">hh", currents)) if currents else (None, None)
+        self.amps = tuple(x * 0.01 * k for x, k in zip(struct.unpack(">hh", currents), self.c.sign)) if currents else (None, None)
+        pwms = self.link.read(GET_PWMS, 4)
+        if pwms:
+            s.duty = tuple(x / 32767 * k for x, k in zip(struct.unpack(">hh", pwms), self.c.sign))
+        if got:
+            s.wheel_rad = tuple(x * 2 * math.pi / c.counts_per_rev for x in got)
         volts_ok = self._read_volts()
         faults, notes = self._status()
         s.target, s.amps, s.volts, s.notes = target, self.amps, self.volts if volts_ok else None, notes
         s.odom_ok = self._odometry(got, t, s)
-        bad_link = not sent or got is None or currents is None or not volts_ok or "no status" in faults
+        bad_link = not sent or got is None or currents is None or pwms is None or not volts_ok or "no status" in faults
         self.bad = self.bad + 1 if bad_link else 0
         if self.started and not self.fault:
             if self.bad >= c.bad_ticks:
@@ -202,12 +219,18 @@ class Driver:
                 if not self._timeout_ok() and not self._timeout_ok():       # a second try: one damaged reply is not a fault
                     self._latch("the RoboClaw lost its timeout")
                 self.checked_t = t
+        # Also before start() and after an E-stop: green closes the loop first, and from then on a shorted transistor or a lying encoder drives.
+        if ESTOP in faults and not self.wheel_off:          # the motors are off the RoboClaw: nothing to compare
+            self.dead_since = [None, None]
+            for w in self.watch:
+                w.reset()
+        elif not self.wheel_off and not (bad_link and (self.fault or not self.started)):    # a silent RoboClaw has a rule of its own
             self._wheels(t, target, s)
         still = got is not None and target == (0.0, 0.0) and all(x is not None and abs(x) < 0.01 for x in s.speed)
         self.still_since = (self.still_since if self.still_since is not None else t) if still else None
         s.standstill = still and t - self.still_since >= 0.5
         s.odom, s.fault, s.ready = self.odom, self.fault, self.started and not self.fault
-        s.beat_ok = self.bad < c.bad_ticks and (not self.fault or self.fault.startswith(ESTOP))     # an E-stop opened the loop already
+        s.beat_ok = self.bad < c.bad_ticks and not self.wheel_off and (not self.fault or self.fault.startswith(ESTOP))     # an E-stop opened the loop already
         return s
 
     # ---- parts
@@ -238,6 +261,9 @@ class Driver:
     def _send(self, target):
         q = [round(x * self.per_m) * s for x, s in zip(target, self.c.sign)]
         return self.link.write(SPEED_ACCEL_BOTH, struct.pack(">Iii", round(self.c.decel * self.per_m), *q))
+
+    def _send_off(self):
+        return self.link.write(DUTY_BOTH, struct.pack(">hh", 0, 0))
 
     def _timeout_ok(self):
         r = self.link.read(GET_TIMEOUT, 1)
@@ -286,10 +312,16 @@ class Driver:
 
     def _wheels(self, t, target, s):
         for i, name in enumerate(("left", "right")):
-            if self.watch and self.watch[i].update(target[i], s.speed[i], t):
-                self._latch(f"{name} wheel does not follow")
-            # WheelFault is blind under 0.15 m/s. This is not: asked to move, and no movement at all for 1 s.
-            asleep = abs(target[i]) >= 0.04 and s.speed[i] is not None and abs(s.speed[i]) < 0.005
+            try:
+                why = self.watch[i].update(target[i], s.speed[i], t, s.amps[i], s.duty[i], s.volts)
+            except Exception as e:                      # a check that crashes is an alarm, not a reason to drive on without it
+                why = f"the check itself failed: {e!r}"
+            if why:
+                self.fault = f"{name}: {why}" if not self.fault or self.fault.startswith(ESTOP) else self.fault
+                self.wheel_off = True
+                self._send_off()                        # now, not at the next tick. A shorted transistor does not listen: K8 is for that
+            # The speed rule is blind under 0.15 m/s. This is not: asked to move, and no movement at all for 1 s.
+            asleep = abs(target[i]) >= 0.04 and s.speed[i] is not None and abs(s.speed[i]) < 0.01        # one count in a tick reads as 0.006
             self.dead_since[i] = (self.dead_since[i] if self.dead_since[i] is not None else t) if asleep else None
             if asleep and t - self.dead_since[i] >= 1.0:
                 a = s.amps[i]

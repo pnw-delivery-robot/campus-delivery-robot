@@ -21,11 +21,14 @@ class Loop:
 
     def go(self, h, seconds, ok=True):
         for _ in range(round(seconds / 0.05)):
-            pin = h.update(self.t, ok, self.seen())
-            if pin != self.pin:
-                self.pin, self.edge_t = pin, self.t
-            self.t += 0.05
+            self.go_once(h, ok)
         return h.state
+
+    def go_once(self, h, ok):
+        pin = h.update(self.t, ok, self.seen())
+        if pin != self.pin:
+            self.pin, self.edge_t = pin, self.t
+        self.t += 0.05
 
 
 def ready(**k):
@@ -46,7 +49,7 @@ def test_tests_itself_then_waits_for_the_green_button():
 def test_a_broken_part_is_named_and_the_loop_stays_open(broken, word):
     c, h = Loop(broken), Heartbeat()
     c.go(h, 40)
-    assert h.state == "fault" and word in h.reason and h.pin == 0
+    assert h.state == "fault" and word in h.reason and h.pin == 1
     assert c.go(h, 60) == "fault"
 
 
@@ -81,13 +84,13 @@ def test_roboclaw_stopped_by_itself_also_clamps_the_brakes():
     c, h = ready()
     c.green = True; c.go(h, 0.3); c.green = False; c.go(h, 1)
     s = c.seen(); h.update(c.t, True, Seen(s.before, s.after, s.b_plus, True, s.coils))
-    assert h.state == "loop open" and h.pin == 0
+    assert h.state == "loop open" and h.pin == 1
 
 
 def test_one_bad_moment_is_enough_to_need_the_button_again():
     c, h = ready()
     c.green = True; c.go(h, 0.3); c.green = False; c.go(h, 1)
-    assert h.state == "running" and c.go(h, 0.05, ok=False) == "loop open" and h.pin == 0
+    assert h.state == "running" and c.go(h, 0.05, ok=False) == "loop open" and h.pin == 1
 
 
 def test_a_loop_closed_too_early_is_seen_by_the_roboclaw_alone():

@@ -48,7 +48,7 @@ known_issues:
   - position_estimate_unfinished_kept_as_the_tag_archive_feat_localization
   - campus_permission_not_requested   # Purdue's autonomous device form, at least 30 days before use; BLOCKERS
   - motor_controller_timeout_not_set_by_the_ros2_driver   # set it ourselves; bench test: pull the USB cable
-  - heartbeat_relay_coil_sensors_and_cart_base_code_only_on_paper   # drawn and tested against pretend parts, never on hardware; cart_base/README.md
+  - heartbeat_relay_coil_sensors_and_cart_base_code_only_on_paper   # drawn and tested against pretend parts, since 25 Dec with a runaway and brake check, never on hardware; cart_base/README.md
   - cart_may_roll_on_a_ramp_after_an_estop   # hand estimate, docs/design-v2.md risks
   - two_zone_curb_sensing_untested_on_hardware
   - braking_2p5_mps2_untested_on_hardware

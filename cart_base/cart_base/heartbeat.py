@@ -3,7 +3,10 @@
 The relay stays in only while the pin keeps CHANGING. Rules for whoever calls this:
   * call update() from the same loop that sends the motor commands, 20 times a second, and write its answer to the pin right there.
     Never from a thread or a timer of its own, and never with the Pi's hardware PWM: those go on pulsing when the program hangs.
-  * `ok` is the driver's State.beat_ok, and no fault from CoilWatch. Not ok = no pulses = the loop opens, brakes clamp.
+  * `ok` is the driver's State.beat_ok, and no fault from CoilWatch or RollWatch. Not ok = no pulses = the loop opens, brakes clamp.
+
+When it stops pulsing it leaves the pin HIGH: on paper K8 then lets go in 0.20 s (worst 0.35) instead of 0.42 (0.79) with the pin low,
+because a low pin gives the board one last charge. A program that hangs may still leave it low.
 
 Before every start, and after every stop, it tests the loop itself: pulses off, on, off, on. The brakes stay clamped meanwhile.
 Then a person presses green. The Pi cannot start the cart: K4 needs that button.
@@ -35,7 +38,7 @@ class Heartbeat:
     """state: 'loop open' -> 'off' -> 'on' -> 'off again' -> 'settle' -> 'press green' -> 'running'; or 'fault', until reset()."""
 
     def __init__(self, times=Times()):
-        self.l, self.pin = times, 0
+        self.l, self.pin = times, 1
         self.reset()
 
     def reset(self):
@@ -57,7 +60,7 @@ class Heartbeat:
         if self.state != "fault":
             self._step(t, ok, s)
         beat = ok and self.state in ("on", "settle", "press green", "running")
-        self.pin = 1 - self.pin if beat else 0
+        self.pin = 1 - self.pin if beat else 1
         return self.pin
 
     def _step(self, t, ok, s):

@@ -5,11 +5,10 @@ import random
 import pytest
 from cart_base.roboclaw_core import Driver, crc16
 from fake_roboclaw import FakeRoboClaw
-from wheel_fault_copy import WheelFault
 
 
 def cart(**k):
-    f = FakeRoboClaw(**k); return f, Driver(f, wheel_fault=WheelFault)
+    f = FakeRoboClaw(**k); return f, Driver(f)
 
 def run(f, d, secs, v=None, w=0.0, before=None):
     s = None
@@ -101,7 +100,7 @@ def test_steering_before_speed_at_the_limit():
     f, d = cart(); d.start(); run(f, d, 2, .55, .3); f.amps = [1.0, 5.8]; s = run(f, d, 1, .55, .3)
     assert s.slowed and (s.target[1] - s.target[0]) / .482 == pytest.approx(.3) and sum(s.target) / 2 < .2 and not s.fault
 
-def test_healthy_trips_do_not_trip_wheel_fault():
+def test_healthy_trips_do_not_trip_the_wheel_watch():
     r = random.Random(2)
     for _ in range(20):
         f, d = cart(); d.start()
@@ -138,3 +137,37 @@ def test_one_lost_current_reading_does_not_lift_the_limit():
     f, d = cart(); d.start(); run(f, d, 2, .55); f.amps = [5.9, 5.9]; run(f, d, 1, .55); room = d.v_room; assert room < .3
     read = d.link.read; d.link.read = lambda cmd, n: None if cmd == 49 else read(cmd, n)
     run(f, d, .05, .55); assert d.v_room == room
+
+def green(d, f):
+    """The loop closes: the E-stop input goes quiet, nobody has called reset() yet."""
+    f.status = 0x1; run(f, d, .5); f.status = 0
+
+@pytest.mark.parametrize("started", [False, True])
+@pytest.mark.parametrize("wrong", ["short", -1])
+def test_runaway_between_the_green_button_and_reset_is_seen(started, wrong):
+    f, d = cart()
+    if started: assert d.start() == []; run(f, d, 1, .3)
+    green(d, f); assert run(f, d, 1).beat_ok
+    f.bridge[0] = wrong; f.enc_reversed[0] = wrong == -1; f.speed[0] = 300; s = run(f, d, .5)
+    assert "current" in s.fault and not s.beat_ok
+    f.bridge[0], f.enc_reversed[0] = 1, False; run(f, d, 2); assert d.start() and not run(f, d, 1).beat_ok        # only a person clears it
+    assert d.reset() == [] and run(f, d, 1, .3).ready
+
+def test_pushed_by_hand_while_the_loop_is_open_is_no_wheel_fault():
+    f, d = cart(); d.start(); run(f, d, 1, .3); f.status = 0x1; f.step = lambda dt: (setattr(f, "now", f.now + dt), f.enc.__setitem__(0, f.enc[0] + 60))
+    s = run(f, d, 3); assert "E-stop" in s.fault and s.beat_ok
+
+def test_a_check_that_crashes_stops_the_cart():
+    f, d = cart(); d.start(); run(f, d, 2, .5); d.watch[1].update = lambda *a: 1 / 0
+    s = run(f, d, 1, .5); assert "check itself" in s.fault and not s.beat_ok and moving(f) == 0
+
+def test_a_port_error_that_is_no_oserror_is_a_lost_link():
+    """pyserial's flush raises termios.error when the cable is pulled."""
+    f, d = cart(); d.start(); run(f, d, 2, .5)
+    def gone(): raise RuntimeError("Input/output error")
+    f.flush_input = gone; assert not run(f, d, .2, .5).beat_ok
+
+def test_a_dead_wheel_whose_encoder_trembles_by_one_count_is_seen():
+    f, d = cart(); d.start(); f.dead[0] = True
+    def tremble(t): f.enc[0] = round(t / .05) % 2
+    assert "stands still" in run(f, d, 2, .1, before=tremble).fault

@@ -1,5 +1,25 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-25 (a second look at the runaway and brake checks in cart_base) · Claude, for Jih · cad/sensor-mounts
+Goal: try to break the entry below, by someone who did not write it.
+Did: lying encoders, sensors and clocks, late loops and crashes against a motor model of our own. Fixed with tests: between the green button and `reset()` the wheel check slept while the pulses went on, so a shorted transistor drove 1.6 m in 2 s
+unseen; a check that crashed, or a port error other than OSError, left the last speed running; a coil, wheel or current reading of NaN passed as good; one trembling encoder count hid a dead wheel; one missing reading ended the excuse of a push.
+Evidence: 100 `cart_base` tests, 9 of the 10 new ones fail on the code before; the wiring fault check is unchanged. Pretend parts and hand sums only.
+Problems found: each draft for Electrical adds one fault that can keep the brakes open (the pin: when the Pi wants to stop, the button still works; the relay: after the button too); the README now says how to avoid it (4.7k at the pin's transistor, the relay's coil on RUN). An encoder that counts half is not seen at low speed.
+Not done: nothing ran on hardware; the recordings behind the 390 trips are not in the repo, so those counts were not run again.
+Next: as below.
+
+## 2026-12-25 (a motor runs away or a brake is dead: does the cart cut power and clamp in time) · Claude, for Jih · cad/sensor-mounts
+Goal: the red team's open points in `cart_base/`: the wheel-speed check only asked for speed zero and was slow, a dead brake was not seen.
+Did: new `wheel_watch.py` joins the older speed rule with a check of the current against duty, battery and wheel speed. Its alarm ends the pulses to relay K8 (motor power off, brakes clamp) and sends duty zero. The pulse pin now stays high when the
+pulses end: K8 lets go in 0.20 s on paper, was 0.42. New `RollWatch` (does the cart roll in the 60 s after a stop); the start test can run with one switch for both brakes. `wiring.md` section 12 and the README say what it needs.
+Evidence, simulation and hand sums only: on 170 new recorded faults 164 caught within 0.35 s; the six late ones are shorted transistors while full voltage was asked anyway, slowest 2.1 s, one not within 6 s. False alarms 5 in 390 trips, all in trips that
+failed anyway (older rule 26). From 0.55 m/s the faulty wheel still rolls 0.48 m on the flat, 0.80 with the slowest parts, and the cart swings by 42 to 67 degrees. 90 `cart_base` tests; the wiring fault check gives the same result as before.
+Problems found: that is too far beside people. A standing push against closed brakes finds only 25 % of single dead brakes, because casters standing askew hold the cart too; push and slow roll finds all in our simple model. As drawn it cannot run: the
+motors have no power while the brakes are clamped.
+Not done: nothing ran on hardware; no node uses this code; whether the RoboClaw's current has a sign is unknown and the check needs it.
+Next: Electrical decides on two drafts, an extra pin that opens K8 at once and a relay in the brakes' 24 V lead; the 15 bench steps in `cart_base/README.md`.
+
 ## 2026-12-25 (the simulated failure rate, rounds 1 to 5 and a frozen test) · Claude, for Jih · cad/sensor-mounts
 Goal: Jih: keep iterating until the simulated failure rate is a good number (goal: under 5 % in both simulators).
 Did: five rounds by separate teams (steering, mechanical, electrical, perception, weather, route), then a frozen test run once on fresh trips by a team that built nothing, a whole-route test, and a red team.

@@ -208,11 +208,13 @@ The brakes' own tests (K7, C1, one coil off) are in [`brake.md`](brake.md), sect
 
 | On paper ([`heartbeat.txt`](../sims/wiring/heartbeat.txt), simple diode model) | |
 |---|---|
-| Lets go after the last pulse | 0.42 s (pin low), 0.20 s (pin high); worst parts and battery 0.19 to 0.74 s |
+| Lets go after the last pulse | 0.42 s (pin low), 0.20 s (pin high); worst parts and battery 0.19 to 0.74 s. Since 25 Dec the program leaves the pin **high** when it stops on purpose: 0.20 s, worst 0.35 |
 | Still holds with | pulses up to 0.08 s late, battery 10.5 V |
 | Brakes clamp after the Pi hangs | 0.42 + 0.58 s; worst 0.74 + 0.95 = **1.7 s**. The motors stop at 0.3 s by the RoboClaw's timeout |
 
 **Two rules for the program:** change the pin in the same loop that sends the motor commands; never with hardware PWM or a thread, which pulse on when the program hangs. Also stop the pulses for: no answer from the RoboClaw, a wheel that does not follow, no motor voltage, RoboClaw stopped by itself, a coil without current. So F2, F11, the 24 V converter or a motor relay failing now also ends with clamped brakes.
+
+**A motor at full voltage** (shorted transistor, reversed or dead encoder), 25 Dec, simulation and hand sums: seen in about 0.15 s, then the faulty wheel still rolls 0.5 m, 0.8 with the slowest parts, and the cart swings by 40 to 70°. Two drafts for the team, not drawn: an extra Pi pin that pulls K8's gate low at once (0.3 to 0.5 m), and a relay in the coils' 24 V lead, so that the motors can be driven against closed brakes before a trip. Two traps, by logic: the pin's transistor needs 4.7k, not 100k, from base to 0 V (else a broken emitter wire holds K8 in), and the relay's coil must hang on RUN (else one insulation fault feeds the brakes after a stop). Numbers and reasons: [`cart_base/README.md`](../../../../cart_base/README.md).
 
 **The test before every start and after every stop** (about 5 to 20 s, brakes clamped): pulses off, on, off, on. It names K8, K1, D1, S5, K4 or the green button stuck, and R1 or D6 open. Then the white lamp stays on: press green. If K4 or the green button is stuck, the brakes open for about half a second before the Pi opens the loop: **start on level ground**.
 
