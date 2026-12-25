@@ -23,6 +23,7 @@ starting point he edits or replaces (D-001, RG-A1).
 | `src/frame.py` | the body put together (`build_parts()`), and the bucket, antenna, E-stop, headlights and the parts on the deck |
 | `src/hybrid_frame.py` | rails, corner brackets, mast, floor, electronics tray; weights and cut list |
 | `src/sensor_mounts.py` | the four sensors on their real mounts, with checks of views and screw depths |
+| `src/anti_tip.py` | the two anti-tip wheels ahead of the drive axle, their arms, the bar between them and the foam bumper on it; `hand_sum()` is the arm's strength sum (since 25 Dec 2026) |
 | `src/drive_mount.py` | the plates, bearing blocks, brakes and screws that hold motors, drive wheels and casters; `drive_side_cut` shows one side cut in half |
 | `src/cut_files.py` | one flat outline per water-jet plate, for DXF |
 | `src/components.py` | the bought parts as real-size boxes from `params/components.yaml`: `internals` |
@@ -57,19 +58,20 @@ python ../tools/unity_look/build_all.py    # the Unity campus and cart.json rebu
 | six fixed views | `cad/renders/` | yes, reviewed on every PR |
 | check results | `cad/checks.json` | yes |
 
-## What the checks say today (2026-12-24)
+## What the checks say today (2026-12-25)
 
 | Check | Result |
 | --- | --- |
-| Envelope (mast, antenna and bumper included) | 678 × 554 × 868 mm, inside 680 × 560 × 875; the bucket rim is at 638 mm |
+| Envelope (mast, antenna and bumper included) | 760 × 554 × 868 mm (759.7 long), inside 760 × 560 × 875; the bucket rim is at 638 mm. The length limit was 680 until 25 Dec: the anti-tip wheels stand ahead of the frame (provisional, D-031) |
 | Caster sweep | no caster touches the frame, a deck part or a driven wheel at any of 12 swivel angles |
-| Fit (since 2026-12-24) | none of 496 parts is inside another; the same with corner brackets of 20 and of 30 mm legs |
-| Screw depth | 96 M5 screws stand 4.0 to 5.9 mm in their slots (limit 6.0; the slot itself is not measured yet) |
+| Fit (since 2026-12-24) | none of 536 parts is inside another; the same with corner brackets of 20 and of 30 mm legs |
+| Screw depth | 104 M5 screws stand 4.0 to 5.9 mm in their slots (limit 6.0; the slot itself is not measured yet) |
 | Taking apart | the draft lid, then the electronics tray, come out with the bucket and its two angles in place |
 | Drive axle (since 2026-12-24, provisional) | two pillow blocks per wheel, 48 mm apart, with a brake between them (its 32 mm length is assumed) and 1.2 mm of air beside it (needs ≥ 0.5); the wheel is held both ways at the outer block, 3.5 mm from its hub (needs ≥ 3); 5 mm between tyre and frame (needs ≥ 5); 18.5 mm of shaft in the hub (needs ≥ 16); 109.8 mm between the two motors (needs ≥ 20) |
-| Ground clearance | 66 mm (needs ≥ 40) |
+| Ground clearance | 46 mm under the anti-tip arms (needs ≥ 40); 66 mm under the rest; the anti-tip wheels themselves are 32 mm up |
+| Anti-tip wheels (since 2026-12-25, provisional) | 50.8 × 20.6 mm, axle at x 216, y ±182, z 57.4; they touch at 8.6° nose-down; 14.2 mm left at the foot of a 1:12 ramp (needs ≥ 8); the foam is 15 mm ahead of the wheels, arms and bar (needs 15) and is what meets a 15 cm kerb; the 2D LiDAR's plane is 95 mm over the arms, the curb sensors' beams pass 15.4° clear of them, the camera 26.8°; the 3D LiDAR sees them, inside the footprint; 5.1 mm round the drive tyres, 6.4 round the anti-tip wheels, 15.9 round the casters at any angle; nothing in front of the switch panel. Arm by hand at 420 N on one wheel: 1.26 before a rail screw slips, 4.1 on the axle bolt; at the 800 N a hard shove can give 0.66 (it slips), then 1.6 on the slot's lip and 2.2 on the bolt; **the wheel is rated 356 N, too little for that** |
 | Bucket | 30 L |
-| Static tip-over, sideways | 39.9° (from params masses, not weighed; with badly placed cargo and casters turned in about 26°, `tools/gen_model.py`) |
+| Static tip-over, sideways | 40.6° (from params masses, not weighed; with badly placed cargo and casters turned in about 28°, `tools/gen_model.py`) |
 
 Fit and cable lengths of the deck parts are checked by `tools/placement_eval.py`; forward tip under braking by
 `tools/gen_model.py` (and in Gazebo by `tests/brake_tip_test.py`, at the tag `gazebo-final`).

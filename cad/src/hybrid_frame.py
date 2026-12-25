@@ -17,7 +17,7 @@ SLOT = 6.0             # MISUMI HFS5-2020, the 5 series; only the slot nut depen
 RAIL_KG_M = 0.50       # MISUMI catalogue
 RAIL_2040_KG_M = 0.88  # HFS5-2040
 MAST_Y = 20.0          # half width of the rear mast: 20 x 40 rail, 40 across the cart, as the front post
-MID_RAIL_X = -150.0    # the cross rail under the battery
+MID_RAIL_X = -120.0    # the cross rail under the battery
 FLOOR_T = 4.7625       # 3/16 in HDPE; was 1/4 until the brakes came: 0.33 kg lighter. Its screws are 2 mm shorter for it
 TRAY_T = 3.175         # 1/8 in HDPE, on the floor: carries the electronics, comes out in one piece
 CASTER_BOLTS = (44.45, 71.4)      # Zoro 406P71: 1-3/4 along the cart, 2-13/16 to 3-1/16 in (slots) across it
@@ -32,7 +32,8 @@ BUCKET_ANGLE = (19.05, 3.175)  # 3/4 x 3/4 x 1/8 in, 6061-T6: Online Metals 970,
 BATTERY_STOP = (40.0, 38.0, (28.0, 48.0))    # rail offcut: length, where its middle is off the centre line, its two screws
 PI_UP, IMU_UP = 10.0, 5.0                     # height of the M2.5 stand-offs under the Raspberry Pi and the IMU
 ON_FLOOR = ("battery_20ah", "pi5", "dcdc_24v")   # everything else in the layout stands on the tray
-STRAP_X = (-120.0, -60.0)                    # the two battery straps, between the cross rails under it
+STRAP_X = (-90.0, -30.0)                     # the two battery straps, between the cross rails under it
+MOTOR_LEADS_X = -158.0                       # two 22 mm holes in the floor, between the battery and the lid
 ALIGN_MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
 
@@ -154,7 +155,7 @@ def floor(z=None):
     # M5 screws into the rails: one round hole fixes the sheet, slots let it grow (HDPE: about 2.6 mm over 580 mm at 30 C)
     holes = [(n["ux"][1], 60, 0), (n["ux"][1], -60, 0)]
     holes += [(x, sy * 80, 1) for x in (n["x0"] + 10, MID_RAIL_X) for sy in (1, -1)]
-    holes += [(x, sy * (n["half"] - 10), 1) for x in (-300.0, n["x1"] - 50) for sy in (1, -1)]
+    holes += [(x, sy * (n["half"] - 10), 1) for x in (-270.0, n["x1"] - 50) for sy in (1, -1)]
     holes += [(x, y, 1) for x, y in tray_screws()]
     for x, y, slot in holes:
         cut = rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.8)
@@ -174,7 +175,7 @@ def floor(z=None):
     cx, cy, _ = layout["dcdc_24v"]["at"]                     # the 24 V converter's strap
     for sy in (1, -1):
         s -= strap(cx, cy + sy * 34, 22, z, FLOOR_T)
-        s -= rod((-188, sy * 90, z - 1), (0, 0, 1), FLOOR_T + 2, 22)      # the motor's leads come up here
+        s -= rod((MOTOR_LEADS_X, sy * 90, z - 1), (0, 0, 1), FLOOR_T + 2, 22)      # the motor's leads come up here
     assert len(s.solids()) == 1
     return named(s, "floor_hdpe", "#F4F1E6")
 
@@ -218,16 +219,17 @@ def strap(x, y, length, z, t):
 
 def tray_screws():
     y = caster_rail_y()
-    return [(-330.0, y), (-225.0, y), (-320.0, -y), (-222.0, -y)]
+    return [(-300.0, y), (-195.0, y), (-290.0, -y), (-192.0, -y)]
 
 
+TRAY_X = (-418.0, -180.0)         # the tray's rear and front edge
 ROBOCLAW_HOLES = (66.68, 45.72)   # read off BasicMicro's datasheet drawing, which does not label them: check on ours
 
 
 def tray():
     """Flat HDPE tray under the electronics: strap slots, and four holes for the RoboClaw."""
     z, at = numbers()["z0"] + RAIL + FLOOR_T, {k: v["at"] for k, v in load_components()["layout"].items()}
-    s = bd.fillet(ext(-448, -210, -170, 170, z, z + TRAY_T).edges().filter_by(bd.Axis.Z), 6)
+    s = bd.fillet(ext(*TRAY_X, -170, 170, z, z + TRAY_T).edges().filter_by(bd.Axis.Z), 6)
     for x, y in tray_screws():
         s -= rod((x, y, z - 1), (0, 0, 1), TRAY_T + 2, 5.5)
     x, y, _ = at["roboclaw"]

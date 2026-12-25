@@ -27,7 +27,7 @@ from cart import cart_open, place_links
 CUTS = {"cut_coupon": ("1/8 in 6061-T6", 1), "cut_l2_cheek": ("1/8 in 6061-T6", 2), "cut_l2_plate": ("1/8 in 6061-T6", 1),
         "cut_camera_plate": ("1/8 in 6061-T6", 1), "cut_estop_plate": ("1/8 in 6061-T6", 1), "cut_gps_plate": ("1/8 in 6061-T6", 1), "cut_foot_tee": ("1/8 in 6061-T6", 3), "cut_motor_plate": ("1/8 in 6061-T6", 2), "cut_brake_plate": ("1/8 in 6061-T6", 2),
         "cut_outer_plate": ("1/8 in 6061-T6", 2), "cut_switch_panel": ("1/8 in 6061-T6", 1),
-        "cut_drive_plate": ("1/4 in 6061-T6", 2), "cut_floor": ("3/16 in HDPE", 1), "cut_tray": ("1/8 in HDPE", 1)}
+        "cut_drive_plate": ("1/4 in 6061-T6", 2), "cut_antitip_arm": ("1/4 in 6061-T6", 2), "cut_floor": ("3/16 in HDPE", 1), "cut_tray": ("1/8 in HDPE", 1)}
 PRINTS = {"print_c1_stool": (sm, 1), "print_tof_block": (sm, 3), "print_brake_cover": (dm, 2)}
 E = "Electrical decides: "
 # (start of the part's name, what it is, where to get it); the first match counts. Screws not drawn are in UNDRAWN.
@@ -46,9 +46,12 @@ BOUGHT = [
     ("dcdc_24v", "12 to 24 V converter, 3 A, sealed", E + "elexp 78DCCON12V24V"), ("fuse_disconnect", "fuse block, 8 ways, with cover", E + "Blue Sea 5046"),
     ("estop_contactor", "K1: contactor 50 A, 12 V coil", E + "Altran ALEV50-BN"), ("main_switch_toggle", "", ""), ("main_switch", "S1: main switch, a 30 A breaker with a black toggle", E + "Blue Sea 7220"),
     ("panel_restart_body", "", ""), ("panel_release_body", "", ""), ("panel_restart", "S3: green push button, 1 NO", E + "Schneider XB5AA31"),
-    ("panel_release", "S5: brake release button, springs back, guarded, one changeover (or 1 NO + 1 NC), 4 A at 12 V DC", E + "not chosen"), ("standoff_", "nylon stand-off M2.5, male-female, thread cut to 4 mm: four of 10, four of 5 mm, with 8 screws M2.5 x 5", "any"), ("bumper", "firm closed-cell foam strip 15 x 20 x 400 mm, sticky back", "any"),
+    ("panel_release", "S5: brake release button, springs back, guarded, one changeover (or 1 NO + 1 NC), 4 A at 12 V DC", E + "not chosen"), ("standoff_", "nylon stand-off M2.5, male-female, thread cut to 4 mm: four of 10, four of 5 mm, with 8 screws M2.5 x 5", "any"), ("bumper_bar", "", ""), ("bumper", "firm closed-cell foam strip 15 x 20 x 413 mm, sticky back, on the bar between the anti-tip arms", "any"),
+    ("plate_antitip", "", ""), ("antitip_wheel", "anti-tip wheel 2 x 13/16 in, soft rubber, plain 5/16 in bore, 80 lb", "Alco AL-87501"),
+    ("antitip_axle", "hex bolt 5/16-18 x 2 in, grade 5: the anti-tip wheel's axle", "any"), ("nut_antitip_jam", "thin (jam) nut 5/16-18", "any"), ("nut_antitip_lock", "nylon lock nut 5/16-18", "any"),
+    ("washer_antitip_axle", "flat washer 5/16 in, 11/16 in across", "any"),
     ("battery_strap", "hook-and-loop strap 20 mm wide, about 500 mm", "any"), ("electronics_cover_fan", "fan 60 x 60 x 25 mm, 12 V, with a filter (draft)", "any"),
-    (("washer_plate", "washer_tie", "washer_tee", "washer_cheek", "washer_post", "washer_estop", "washer_switch"), "wedge-lock washer M5, a pair", "Nord-Lock NL5"),
+    (("washer_plate", "washer_antitip", "washer_bar", "washer_tie", "washer_tee", "washer_cheek", "washer_post", "washer_estop", "washer_switch"), "wedge-lock washer M5, a pair", "Nord-Lock NL5"),
     ("washer_stop", "wide washer M5", "any"), (("washer_c1_", "washer_tof"), "washer M5, 1 mm thick, 10 mm across", "any"),
     ("estop_box", "E-stop button in a box, twist to release, 2 NC", E + "Schneider XALK178F"),
     ("gearmotor", "motor", "goBILDA 5204-8002-0071"), ("pillow_block", "pillow block, 8 mm REX", "goBILDA 1603-0032-4008"),
@@ -58,9 +61,9 @@ BOUGHT = [
     ("sleeve", "metal sleeve 7 / 5.2 mm, 12 long", "cut from tube"), ("insert", "brass insert M2, short", "Prusa"),
     (("nut_drive", "nut_blockout"), "M4 lock nut", "any"), ("nut_res", "M3 lock nut", "any"), ("screw_res", "M3 x 16 button", "any"), (("nut_light", "nut_bucket"), "M5 lock nut", "any"), ("screw_light", "M5 x 45", "any"), ("screw_bucket", "M5 x 14 button", "any"), ("screw_drive", "M4 x 65 socket head", "any"), (("screw_motor", "screw_brake"), "M4 x 10 flat head", "any"),
     ("screw_blockin", "M4 x 20 socket head", "any"), ("washer_blockin", "wedge-lock washer M4, a pair", "Nord-Lock NL4"), ("screw_blockout", "M4 x 16 flat head", "any"),
-    ("screw_wheel", "M4 x 14 button", "any"), ("screw_plate", "M5 x 14 button", "any"), ("screw_caster", "M5 x 12 button", "any"), ("screw_stop", "M5 x 10 button", "any"), ("screw_gps", "M5 x 16 flat head", "any"),
+    ("screw_wheel", "M4 x 14 button", "any"), (("screw_plate", "screw_antitip"), "M5 x 14 button", "any"), ("screw_caster", "M5 x 12 button", "any"), ("screw_stop", "M5 x 10 button", "any"), ("screw_gps", "M5 x 16 flat head", "any"),
     ("screw_cam_", "M4 x 8", "any"), ("screw_l2_", "M3 x 8 flat head", "any"), ("screw_c1top", "M2.5 x 8", "any"), ("screw_tofm2", "M2 x 5", "any"),
-    (("screw_tie", "screw_c1", "screw_tof"), "M5 x 20", "any"), ("screw_post_axial", "M5 x 35", "any"), ("screw_end_top", "M5 x 45", "any"),
+    (("screw_tie", "screw_bar", "screw_c1", "screw_tof"), "M5 x 20", "any"), ("screw_post_axial", "M5 x 35", "any"), ("screw_end_top", "M5 x 45", "any"),
     (("screw_brfront", "screw_tee", "screw_cheek", "screw_estop", "screw_switch"), "M5 x 10 button", "any"), ("screw_", "M5 x 8 button", "any"),
 ]
 UNDRAWN = [("M5 x 10 button", 10, "floor to the rails"), ("M5 x 14 button", 4, "tray, through the floor"), ("M3 screws and 6 mm nylon standoffs, set", 4, "RoboClaw"), ("M4 x 12 flat head and nut, from under the tray", 2, "fuse block; mark its holes with the block in hand"), ("M4 x 10 and nut", 2, "GPS antenna to its plate, chosen with the antenna in hand"),
@@ -68,7 +71,7 @@ UNDRAWN = [("M5 x 10 button", 10, "floor to the rails"), ("M5 x 14 button", 4, "
            ("M4 screws, nuts and washers for the E-stop's box, chosen with the box in hand", 4, "E-stop box to its plate"),
            ("M4 x 35 screw and nut", 4, "fan to the lid (draft)"), ("corrugated polypropylene sheet 4 mm, about 500 x 600 mm, for the lid (draft)", 1, "lid"), ("rubber grommet for a 22 mm hole", 2, "motor leads through the floor")]
 # M5 screws that need no loose slot nut: they go into a tapped end or a tapped hole
-NO_NUT = ("screw_bucket", "screw_tie", "screw_brfront_tube", "screw_post_axial", "screw_end_top", "screw_light", "screw_gps")
+NO_NUT = ("screw_bucket", "screw_tie", "screw_bar", "screw_brfront_tube", "screw_post_axial", "screw_end_top", "screw_light", "screw_gps")
 SPARE_NUTS = 10
 # On the wiring draft (docs/reports/2026-12-24-whole-cart-check/wiring.png), not in the model. Values are the draft's; the electrical team decides.
 ELECTRICAL = [
@@ -119,6 +122,7 @@ def shopping():
     rails = Counter(length for k, (_, length) in hf.rails().items() if k != "mast")
     rails[round(parts["tie_rail_0"].bounding_box().size.Y, 1)] += 2
     rails[hf.BATTERY_STOP[0]] += 4
+    rails[round(parts["bumper_bar"].bounding_box().size.Y, 1)] += 1
     return sorted((w, s, n) for (w, s), n in count.items()), sorted(rails.items(), reverse=True)
 
 

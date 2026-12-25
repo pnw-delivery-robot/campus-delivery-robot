@@ -22,6 +22,7 @@ Two 600 rails outside, four 360 rails across, two 290 rails for the casters, the
 | both 600 rails, top | 2 each | floor |
 | both 600 rails, inner side | 5 each | drive plates |
 | right 600 rail, outer side | 3 | switch panel |
+| both 600 rails, outer side, front end | 4 each | anti-tip arms (step 10) |
 | both 600 rails, underside | 2 each | casters |
 | both 290 rails, underside | 2 each | casters |
 | both 290 rails, top | 2 each | electronics tray |
@@ -37,7 +38,7 @@ Two 600 rails outside, four 360 rails across, two 290 rails for the casters, the
 Each side now has a **brake**: a spring clamps the shaft, and only electricity lets go. So the wheel is locked when the E-stop is pressed or the battery is dead.
 Build each side on the desk first, **in the order of** [one drive side](make/README.md#one-drive-side). The three screws that hold the brake's plate go in from the motor's side, so no nut is hidden behind the brake. Do test 10 on it.
 To turn the shaft by hand, the brake needs its 24 V from a bench supply (0.5 A). Without it, it should not turn: that is the brake working.
-Then bolt both plates to the 600 rails, and join them with the two 347 rails.
+Then bolt both plates to the 600 rails, and join them with the two 347 rails. Since 25 Dec the plates stand 30 mm further back on the frame (the frame moved forward on the axle): the notch in a plate's top goes over the cross rail right above the motor, two of its five screws are behind the notch and three in front.
 Screw one brown resistor to the inside of each drive plate, four M3 x 16 with lock nuts, with heat paste under it. It gets hot when it slows the cart: keep wires off it.
 **Good when:** with the brake's 24 V on, each shaft turns by hand without a tight spot. With it off, neither turns.
 
@@ -113,6 +114,23 @@ under it, so changing one means taking it off.
 ![Step 9](steps/step_9.png)
 
 Drill four 5.5 mm holes in its floor, over the inner holes of the two angles, and put in four M5 x 14 with wide washers, lock nuts underneath. If its floor is not 3 mm thick, choose the screw again: it must come through the nut.
-Clean the front rail with alcohol and stick the foam bumper on its front face, plus a cable tie at each end. Then tests 6, 7, 8, 11 and 13.
+
+## 10. Anti-tip wheels and bumper (new, 25 Dec)
+
+![Step 10](steps/step_10.png)
+
+Two small wheels ahead of the drive wheels, 32 mm off the ground. They do nothing until the cart pitches forward (a hard stop, a shove on the mast, a caster on a lip): then they catch it at 8.6 degrees.
+Each arm is one flat 1/4 in plate ([`cut_antitip_arm.dxf`](make/cut_antitip_arm.dxf)) on the **outside** of a 600 rail, at its front end.
+
+1. On the desk, each arm: the 5/16 in bolt from outside with a washer under its head, through the arm's low hole; **tighten the thin nut hard against the arm's inner face**: the bolt must not turn. Then washer, wheel, washer, lock nut.
+   Leave the lock nut just free: the wheel must spin and not rattle. Left and right arms are mirror images: the wheels are on the inside.
+2. Four M5 x 14 with wedge washers per arm into the nuts in the rail's outer slot. Loose.
+3. The 400 rail (both ends tapped M5) between the two arms, one M5 x 20 with a wedge washer through each arm into its end. Turn the rail so one face looks straight ahead.
+4. Square it up, then tighten the eight rail screws to 5 N.m and paint a line over each. **These eight carry the arm by friction. On paper the front one slips at about 530 N on one wheel** (friction assumed 0.15). A shove that nearly tips the cart can give 550 to 1,000 N, so after any real catch look at the lines, the wheels and the arms. The arm then sits a hair higher, it does not come off.
+5. Clean the rail's front face with alcohol and stick the foam on it, 413 mm long so it also covers the arms' front edges, plus a cable tie at each end.
+
+**Good when:** both wheels spin freely; a 30 mm board slides under both with the cart level (32 mm on paper); the foam is the first thing a flat board held upright against the front touches (it stands 15 mm ahead of the wheels and the arms).
+**Never drive without the rail between the arms:** alone, one arm bends sideways at about the load it is drawn for.
+Then tests 6, 7, 8, 11, 13, 14 and 15.
 
 Pictures come from the model: `cd cad && cad run src/build_steps.py`.

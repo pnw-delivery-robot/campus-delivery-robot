@@ -60,7 +60,7 @@ def cone_reading(z, pitch, fov, kind, start, h=CURB, n=31):
     return float((rs * w).sum() / w.sum())
 
 
-def tof_candidate(name, x, z, pitch_deg, fov_deg, zones, noise, rate, front_edge, v_service, accel, front_axle):
+def tof_candidate(name, x, z, pitch_deg, fov_deg, zones, noise, rate, front_edge, v_service, accel, front_axle, nose):
     """zones = 1: one reading. zones = 2: the VL53L1X region of interest moved to a near and a far zone
     (+/- 6 deg), two readings per sensor; the slope between the two ground points is the test."""
     p, f = math.radians(pitch_deg), math.radians(fov_deg)
@@ -106,7 +106,8 @@ def tof_candidate(name, x, z, pitch_deg, fov_deg, zones, noise, rate, front_edge
             "legal_ramp_reads_as": round(ramp, 3), "unit": "m of extra range" if zones == 1 else "slope",
             "smallest_drop_told_from_a_ramp_m": smallest, "sees_15cm_curb": smallest is not None and smallest <= CURB,
             "max_speed_to_stop_in_time_mps": round(v_max, 2), "stops_at_service_speed": v_max >= v_service,
-            "cone_clears_bumper": near_hit > front_edge - 0.02, "range_ok_in_sun_short_mode": flat * 1.6 < 1.3}
+            "cone_clears_bumper": near_hit > nose,          # nose: the cart's front, params footprint.x_max (the foam bumper on the anti-tip arms)
+            "beam_meets_the_ground_ahead_of_the_nose_m": round(near_hit - nose, 3), "range_ok_in_sun_short_mode": flat * 1.6 < 1.3}
 
 
 def lidar_candidate(name, x, y, z, arc_deg, note, lid_top, v_stop):
@@ -234,7 +235,7 @@ def main():
     cart = yaml.safe_load((ROOT / "params/cart.yaml").read_text())
     comp = yaml.safe_load((ROOT / "params/components.yaml").read_text())
     d, w, S = cart["drivetrain"], cart["wheel"], cart["sensors"]
-    front_edge = max(w["radius"], cart["body"]["frame"]["x_max"])   # the frame front is ahead of the tyres
+    front_edge = cart["footprint"]["x_max"]   # the cart's front: the foam bumper, ahead of the frame and the tyres
     v, acc = d["service_speed"], d["max_accel"]
     brake = d.get("max_decel", acc)
     stop = v * v / (2 * brake) + v * (0.1 + LATENCY)
@@ -242,7 +243,7 @@ def main():
     tp = math.degrees(S["tof"]["poses"][0][4])
     vl = comp["sensors"]["tof"]
     # look-ahead is measured from the front of the driven tyres: they are the first wheels to reach a drop
-    K = dict(front_edge=w["radius"], v_service=v, accel=S["tof"].get("brake", d.get("max_decel", acc)), front_axle=0.0)
+    K = dict(front_edge=w["radius"], v_service=v, accel=S["tof"].get("brake", d.get("max_decel", acc)), front_axle=0.0, nose=front_edge)
     tof = [tof_candidate("B  VL53L1X, full 27 deg cone, one reading", tx, tz, round(tp), vl["fov_deg"], 1, 0.005, 50, **K),
            tof_candidate("D  in the sim now (params/cart.yaml): VL53L1X, two zones", tx, tz, round(tp), vl["roi_fov_deg"], 2, 0.005, 50, **K)]
     best = tof[-1]
@@ -261,7 +262,7 @@ def main():
             camera_candidate("top rail, 10 deg down", cx, cz, 10, cam["colour_fov_deg"]["v"], cam["stereo_fov_deg"]["v"], cam["depth_range_m"][0]),
             camera_candidate("on the rear mast, 0.80 m, 10 deg down", -0.44, 0.80, 10, cam["colour_fov_deg"]["v"], cam["stereo_fov_deg"]["v"], cam["depth_range_m"][0])]
     res = {"note": "geometry on paper, not measured on a robot", "stopping_distance_at_service_speed_m": round(stop, 2),
-           "service_speed_mps": v, "frame_front_m": front_edge, "tof": tof, "lidar": lidar, "camera": cams,
+           "service_speed_mps": v, "cart_front_m": front_edge, "tof": tof, "lidar": lidar, "camera": cams,
            "scan_plane": scan_plane_check(cart), "rear_view": rear_view_check(cart), "layout": layout_check(cart, comp)}
     if not res["scan_plane"]["ok"]:
         res["layout"]["problems"].append(f"something on the cart is within 3 cm of the LiDAR's scan plane: {res['scan_plane']}")
@@ -291,6 +292,10 @@ def picture(cart, res, best, path):
         ax.plot([B["mast"]["x"]] * 2, [F["z_max"], B["mast"]["z_max"]], color="#555", lw=2)
         ax.add_patch(plt.Circle((0, cart["wheel"]["radius"]), cart["wheel"]["radius"], color="#444"))
         ax.add_patch(plt.Circle((C["pin_x"] - C["trail"], C["radius"]), C["radius"], color="#666"))
+        A = cart.get("anti_tip")
+        if A:
+            ax.add_patch(plt.Circle((A["axle_x"], A["clearance"] + A["wheel"]["radius"]), A["wheel"]["radius"], color="#666"))
+            ax.plot([F["x_max"], A["axle_x"]], [F["z_min"], A["clearance"] + A["wheel"]["radius"]], color="#555", lw=2)
         lx, _, lz = S["lidar"]["pose"][:3]
         ax.plot([lx, 3.4], [lz, lz], color="#e63946", lw=1.2, label=f"LiDAR scan plane ({lz:.2f} m): passes over a 15 cm curb")
         cx, _, cz = S["camera"]["pose"][:3]

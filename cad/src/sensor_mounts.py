@@ -14,6 +14,7 @@ import math
 import build123d as bd
 from cad import model
 
+import anti_tip
 import frame
 import hybrid_frame as hf
 from lib import params, style
@@ -31,6 +32,8 @@ TUBE, WALL = 31.75, 3.175            # 1-1/4 in square, 1/8 in wall aluminium tu
 ROUND = 2.0            # outside edges a hand can touch (R19)
 ASA_COL = "#D9772B"
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
+POST_X = hf.numbers()["ux"][1]   # the front post stands on the front uprights' line (params body.uprights_x); its rear and front face:
+PA, PB = POST_X - 10.0, POST_X + 10.0
 
 
 def ext(x0, x1, y0, y1, z0, z1):
@@ -140,12 +143,12 @@ CHEEK_POST_Z, CHEEK_HEAD_T = (655.0, 695.0, 735.0), (-78.0, -43.0)
 
 
 def l2_cheek(sy=1):
-    pts = [(-20, 643), (-20, POST_TOP), (l2_at(-T - 1, 0)[0] - 17.5, POST_TOP), l2_at(-T - 1, -34), l2_at(-T - 20, -34),
-           l2_at(-T - 20, -88), (-40, 688), (-40, 643)]
+    pts = [(PB, 643), (PB, POST_TOP), (l2_at(-T - 1, 0)[0] - 17.5, POST_TOP), l2_at(-T - 1, -34), l2_at(-T - 20, -34),
+           l2_at(-T - 20, -88), (PA, 688), (PA, 643)]
     y0 = POST_Y if sy > 0 else -POST_Y - T
     s = flat(pts, y0, f"plate_l2_cheek_{'l' if sy > 0 else 'r'}")
     for z in CHEEK_POST_Z:
-        s -= rod((-30, y0 - 1, z), Y, T + 2, 5.3)
+        s -= rod((POST_X, y0 - 1, z), Y, T + 2, 5.3)
     for t in CHEEK_HEAD_T:
         x, z = l2_at(-T - 10, t)
         s -= rod((x, y0 - 1, z), Y, T + 2, 5.3)
@@ -171,21 +174,21 @@ def l2_plate():
     return s
 
 
-CAM_X = -20 + T                                              # the camera's back: 0.7 mm ahead of the params, R1 allows 2
+CAM_X = PB + T                                             # the camera's back: 0.7 mm ahead of the params, R1 allows 2
 
 
 def camera_plate():
     c = poses()["cam_z0"]
-    s = ext(-20, CAM_X, -46, 46, c + 30, c + 50) + ext(-20, CAM_X, -19, 19, c + 30, c + 76)
+    s = ext(PB, CAM_X, -46, 46, c + 30, c + 50) + ext(PB, CAM_X, -19, 19, c + 30, c + 76)
     for sy in (1, -1):
-        s += ext(-20, CAM_X, *sorted((sy * 29, sy * 46)), c + 12, c + 31)
+        s += ext(PB, CAM_X, *sorted((sy * 29, sy * 46)), c + 12, c + 31)
     s = bd.fillet([e for e in s.edges().filter_by(bd.Axis.X) if e.length > T - 1e-6], 3)
     for sy in (1, -1):
-        s -= rod((-21, sy * 37.5, c + 18.5), X, T + 2, 4.5)
-        s -= rod((-21, sy * 28, c + 40), X, T + 2, 5)        # cable tie
+        s -= rod((PB - 1, sy * 37.5, c + 18.5), X, T + 2, 4.5)
+        s -= rod((PB - 1, sy * 28, c + 40), X, T + 2, 5)        # cable tie
     for z in (c + 40, c + 66):
         for y in ROWS:
-            s -= rod((-21, y, z), X, T + 2, 5.3)
+            s -= rod((PB - 1, y, z), X, T + 2, 5.3)
     return s
 
 
@@ -193,13 +196,13 @@ TEE_Y, TEE_Z = (-48.0, -26.0, 26.0, 48.0), (402.0, 428.0, 454.0)
 
 
 def foot_tee():
-    s = ext(-40 - T, -40, -58, 58, 366, 384) + ext(-40 - T, -40, -20, 20, 366, 466)
+    s = ext(PA - T, PA, -58, 58, 366, 384) + ext(PA - T, PA, -20, 20, 366, 466)
     s = bd.fillet([e for e in s.edges().filter_by(bd.Axis.X) if e.length > T - 1e-6], 5)
     for y in TEE_Y:
-        s -= rod((-45, y, 375), X, 8, 5.3)
+        s -= rod((PA - 5, y, 375), X, 8, 5.3)
     for z in TEE_Z:
         for y in ROWS:
-            s -= rod((-45, y, z), X, 8, 5.3)
+            s -= rod((PA - 5, y, z), X, 8, 5.3)
     return s
 
 
@@ -258,8 +261,11 @@ def build():
     put("floor_hdpe", hf.floor(), "#F4F1E6")
     put("tray_hdpe", hf.tray(), "#FFFDF2")
     for c in frame.base_parts():
-        if c.label.startswith(("bucket", "headlight", "pi5", "battery", "bno", "bumper")):
+        if c.label.startswith(("bucket", "headlight", "pi5", "battery", "bno")):
             put(c.label, c, style.GREY)
+    front, into = anti_tip.build()                           # the anti-tip arms, wheels and bumper: they must stay out of every view below
+    for n, s in front.items():
+        put(n, s, s.color, into[n])
 
     # sensors
     x, cz = p["c1_x"], p["c1_base"]
@@ -279,32 +285,32 @@ def build():
         put(k, v, ASA_COL)
 
     # post and metal foot
-    put("post", ext(-40, -20, -POST_Y, POST_Y, 385, POST_TOP), style.ALU)
+    put("post", ext(PA, PB, -POST_Y, POST_Y, 385, POST_TOP), style.ALU)
     put("l2_head_rail", l2_head_rail(), style.ALU)
     plates = {"plate_l2_cheek_l": l2_cheek(1), "plate_l2_cheek_r": l2_cheek(-1), "plate_l2": l2_plate(),
               "plate_camera": camera_plate(), "plate_foot_tee": foot_tee()}
     for k, v in plates.items():
         assert len(v.solids()) == 1, k
         put(k, v, PLATE_COL)
-    tx, tz = -20 + TUBE, 385 - TUBE
-    put("foot_tube", ext(-20, tx, -200, 200, tz, 385) - ext(-20 + WALL, tx - WALL, -201, 201, tz + WALL, 385 - WALL), style.METAL)
+    tx, tz = PB + TUBE, 385 - TUBE
+    put("foot_tube", ext(PB, tx, -200, 200, tz, 385) - ext(PB + WALL, tx - WALL, -201, 201, tz + WALL, 385 - WALL), style.METAL)
     for y in ROWS:                                           # ribbed corner brackets, tab on the post's side only
-        put(f"br_post_front_{y:.0f}", hf.wedge((-20, y, 385), X, Z, Y), style.METAL)
+        put(f"br_post_front_{y:.0f}", hf.wedge((PB, y, 385), X, Z, Y), style.METAL)
     tri = [(0, 0), (hf.BRACKET_LEG, 0), (0, hf.BRACKET_LEG)]
     for sy, n in ((1, "l"), (-1, "r")):
-        pr = bd.extrude(bd.Plane(origin=(-39, 0, 0), x_dir=Y, z_dir=X) *
+        pr = bd.extrude(bd.Plane(origin=(PA + 1, 0, 0), x_dir=Y, z_dir=X) *
                         bd.Polygon(*[(sy * (POST_Y + a), 385 + b) for a, b in tri], align=None), 18, dir=X)
         put(f"foot_corner_{n}", pr, style.METAL)
         a, b = sorted((sy * 180, sy * 200))
-        put(f"angle_end_{n}", ext(-20, tx, a, b, tz - T, tz) + ext(-20, -20 + T, a, b, tz - TUBE, tz), style.METAL)
+        put(f"angle_end_{n}", ext(PB, tx, a, b, tz - T, tz) + ext(PB, PB + T, a, b, tz - TUBE, tz), style.METAL)
         for z in (329, 343):
-            put(f"screw_end_{n}_{z}", screw((-20 + T, sy * 190, z), neg(X), 5, 8, 9.5, 2.75), style.DARK, [f"upright_1_{'left' if sy > 0 else 'right'}", f"angle_end_{n}"])
+            put(f"screw_end_{n}_{z}", screw((PB + T, sy * 190, z), neg(X), 5, 8, 9.5, 2.75), style.DARK, [f"upright_1_{'left' if sy > 0 else 'right'}", f"angle_end_{n}"])
         put(f"screw_end_top_{n}", screw((tx, sy * 190, 375), neg(X), 5, 45, 8.5, 5), style.DARK,
             ["foot_tube", f"top_rail_{'left' if sy > 0 else 'right'}"])
     for y in ROWS:
-        put(f"screw_brfront_tube_{y:.0f}", screw((-6, y, 385 + BR_T), neg(Z), 5, 10, 9.5, 2.75), style.DARK, [f"br_post_front_{y:.0f}", "foot_tube"])
-        put(f"screw_brfront_post_{y:.0f}", screw((-20 + BR_T, y, 399), neg(X), 5, 10, 9.5, 2.75), style.DARK, [f"br_post_front_{y:.0f}", "post"])
-        wedged(f"post_axial_{y:.0f}", (-30, y, 365), Z, ["top_cross_1", "post"], 35, 8.5, 5)
+        put(f"screw_brfront_tube_{y:.0f}", screw((PB + 14, y, 385 + BR_T), neg(Z), 5, 10, 9.5, 2.75), style.DARK, [f"br_post_front_{y:.0f}", "foot_tube"])
+        put(f"screw_brfront_post_{y:.0f}", screw((PB + BR_T, y, 399), neg(X), 5, 10, 9.5, 2.75), style.DARK, [f"br_post_front_{y:.0f}", "post"])
+        wedged(f"post_axial_{y:.0f}", (POST_X, y, 365), Z, ["top_cross_1", "post"], 35, 8.5, 5)
 
     # C1 hardware
     for i, (fx, fy) in enumerate(C1_FEET):
@@ -326,8 +332,8 @@ def build():
     hz = p["cam_z0"] + 18.5
     for sy in (1, -1):
         t = "l" if sy > 0 else "r"
-        put(f"washer_cam_{t}", tube((-20.8, sy * 37.5, hz), X, 0.8, 9, 4.3), style.METAL)
-        put(f"screw_cam_{t}", screw((-20.8, sy * 37.5, hz), X, 4, 8, 7, 4), style.DARK, ["sensor_oak"])
+        put(f"washer_cam_{t}", tube((PB - 0.8, sy * 37.5, hz), X, 0.8, 9, 4.3), style.METAL)
+        put(f"screw_cam_{t}", screw((PB - 0.8, sy * 37.5, hz), X, 4, 8, 7, 4), style.DARK, ["sensor_oak"])
     assert 3 <= 8 - T - 0.8 <= 6.5 and 8 - T <= 6.5            # R10, also with the washer forgotten
     for z in (p["cam_z0"] + 40, p["cam_z0"] + 66):
         for y in ROWS:
@@ -344,20 +350,21 @@ def build():
             put(f"screw_l2plate_{i}_{y:.0f}", screw((x3, y, z3), neg(a), 5, 8, 9.5, 2.75), style.DARK, ["l2_head_rail"])
     for sy, t in ((1, "l"), (-1, "r")):
         out = (0, -sy, 0)
-        for k, (x3, z3, into) in enumerate([(-30, z, "post") for z in CHEEK_POST_Z] + [(*l2_at(-T - 10, v), "l2_head_rail") for v in CHEEK_HEAD_T]):
+        for k, (x3, z3, into) in enumerate([(POST_X, z, "post") for z in CHEEK_POST_Z] + [(*l2_at(-T - 10, v), "l2_head_rail") for v in CHEEK_HEAD_T]):
             wedged(f"cheek_{t}_{k}", (x3, sy * (POST_Y + T), z3), out, into)
     # the foot plate three times: behind the front post, and twice between the rear mast and its two cross rails. A corner bracket
     # cannot hold the mast: it passes behind the rails, so no bracket has a slot under both legs. Wedge washers under every head.
     nf = hf.numbers()
-    for key, dx, dz, bar, post in (("", 0, 0, "top_cross_1", "post"), ("mt", nf["x0"] + 40, 0, "top_cross_0", "mast"),
-                                   ("ml", nf["x0"] + 40, nf["z0"] - nf["z1"] + hf.RAIL, "lower_cross_0", "mast")):
+    back = nf["x0"] - PA                                      # from behind the post to behind the rear cross rails
+    for key, dx, dz, bar, post in (("", 0, 0, "top_cross_1", "post"), ("mt", back, 0, "top_cross_0", "mast"),
+                                   ("ml", back, nf["z0"] - nf["z1"] + hf.RAIL, "lower_cross_0", "mast")):
         if key:
             put(f"plate_mast_tee_{'top' if key == 'mt' else 'low'}", foot_tee().moved(bd.Location((dx, 0, dz))), PLATE_COL)
         for y in TEE_Y:
-            wedged(f"tee_{key}{y:.0f}", (dx - 40 - T, y, 375 + dz), X, bar)
+            wedged(f"tee_{key}{y:.0f}", (dx + PA - T, y, 375 + dz), X, bar)
         for z in TEE_Z:                                       # the mast stands behind its plates, so there the screws go in from the front
             for y in ROWS:
-                wedged(f"teepost_{key}{z:.0f}_{y:.0f}", (dx - 40 - (0 if key else T), y, z + dz), neg(X) if key else X, post)
+                wedged(f"teepost_{key}{z:.0f}_{y:.0f}", (dx + PA - (0 if key else T), y, z + dz), neg(X) if key else X, post)
 
     # curb sensor hardware
     for i in range(2):
@@ -387,7 +394,7 @@ def overlap(a, b):
 
 def check(p, parts, allowed):
     names = list(parts)
-    ours = [n for n in names if n.startswith(("asa_", "bumper", "plate_", "l2_head", "angle_", "floor", "br_", "sensor_", "post", "foot_", "shim", "sleeve", "washer", "spacer", "insert", "screw"))]
+    ours = [n for n in names if n.startswith(("asa_", "antitip_", "nut_antitip", "bumper", "plate_", "l2_head", "angle_", "floor", "br_", "sensor_", "post", "foot_", "shim", "sleeve", "washer", "spacer", "insert", "screw"))]
     # the check must be able to fail: the foot plate pushed 5 mm forward has to hit something
     assert overlap(parts["plate_foot_tee"].moved(bd.Location((5, 0, 0))), parts["post"]) > 1
     bad = []
@@ -404,7 +411,7 @@ def check(p, parts, allowed):
     assert sum(grams.values()) <= 300, grams                                           # R17
     front = max(s.bounding_box().max.X for n, s in parts.items() if n in ours)
     f = {k: params.mm(v) for k, v in params.load()["body"]["frame"].items()}
-    assert front <= f["x_max"] + frame.bumper()[0] + 0.001, front                                                      # cart's front edge
+    assert front <= params.mm(params.load()["footprint"]["x_max"]) + 0.001, front                                                      # cart's front edge
     top = max(s.bounding_box().max.Z for n, s in parts.items() if n in ours)
     assert top <= 875                                                                    # R18
     # views (R5): nothing of ours but the C1 itself in the C1's laser plane ahead of it

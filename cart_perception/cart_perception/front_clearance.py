@@ -20,10 +20,13 @@ from cart_perception import sweep3d
 class FrontClearance(Node):
     def __init__(self):
         super().__init__("front_clearance")
-        for name, default in (("mount", [0.0, 0.0, 0.8, 0.0, 1.8326, 0.0]), ("front_x", 0.13), ("half_width", 0.27),
+        # Defaults only: perception.launch.py passes the mount and the cart's outline from params/cart.yaml (sensors.lidar3d, footprint).
+        # They repeat the params of 25 Dec 2026 (anti-tip arms and bumper out to 0.2565), so that a node started by hand does not
+        # take the cart's own nose for an obstacle.
+        for name, default in (("mount", [0.03, 0.0, 0.8, 0.0, 1.8326, 0.0]), ("front_x", 0.2565), ("half_width", 0.277),
                               ("margin", 0.15), ("top", 0.90), ("x_far", 6.0), ("h_min", 0.08), ("step_min", 0.04),
                               ("min_points", 3), ("underside", 0.185),
-                              ("body_x_min", -0.505), ("body_x_max", 0.13), ("body_half_width", 0.27)):
+                              ("body_x_min", -0.5035), ("body_x_max", 0.2565), ("body_half_width", 0.277)):
             self.declare_parameter(name, default)
         self.pub = self.create_publisher(Float32, "/perception/clear_3d", 10)
         self.spub = self.create_publisher(String, "/perception/front_3d", 10)

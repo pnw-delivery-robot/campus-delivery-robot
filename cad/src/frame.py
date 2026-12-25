@@ -21,8 +21,8 @@ from lib import params, style
 RAIL = 20.0            # 2020 extrusion
 BUCKET_WALL = 3.0
 LID_T = 4.0                            # corrugated polypropylene sheet, 4 mm, 700 to 730 g/m2; was 2 mm solid plastic: 0.24 kg heavier
-COVER = (-447.0, -211.0, 169.0, 75.0)  # electronics lid, DRAFT: x_min, x_max, half width, height above its tray (the low-voltage relay is 68)
-FAN = (-300.0, 60.0, 25.0, 50.0)       # a 60 mm fan inside the lid's left wall: x, size, thickness, its screw holes' spacing (the usual one)
+COVER = (-417.0, -181.0, 169.0, 75.0)  # electronics lid, DRAFT: x_min, x_max, half width, height above its tray (the low-voltage relay is 68)
+FAN = (-270.0, 60.0, 25.0, 50.0)       # a 60 mm fan inside the lid's left wall: x, size, thickness, its screw holes' spacing (the usual one)
 CABLE_Y = (-90.0, 0.0, 90.0)           # cable notches in the lid's front wall: beside the motor leads' floor holes, and the battery
 ESTOP, ESTOP_T = (68.0, 53.0, 91.5), 3.175     # Schneider XALK178: box 68 x 68, 91.5 deep with the button (maker); the box alone is our guess
 TUBE = 31.75                           # the square tube the headlights stand on
@@ -103,7 +103,7 @@ def switch_panel():
 
 
 def bumper():
-    """Thickness and height of the firm foam strip on the front rail."""
+    """Thickness and height of the firm foam strip. Since 25 Dec 2026 it is on the bar between the anti-tip arms: anti_tip.py draws it."""
     b = params.load()["body"]["bumper"]
     return params.mm(b["thickness"]), params.mm(b["height"])
 
@@ -170,10 +170,6 @@ def base_parts():
     for i, (x, y, up) in enumerate(hf.standoffs()):         # nylon, M2.5: threaded into the floor from above, a rail is below some of them
         parts.append(part(bd.Pos(x, y, top) * (bd.Pos(0, 0, up / 2) * bd.Cylinder(2.5, up) + bd.Pos(0, 0, -2) * bd.Cylinder(1.25, 4)), style.WHITE, f"standoff_{i}"))
     parts += switch_panel()
-
-    # ---- bumper: firm foam on the front rail's face, all of it below the sensors ------------------
-    thick, high = bumper()
-    parts.append(part(box(thick, params.mm(F["y"]), high, params.mm(F["x_max"]) + thick / 2, 0, z0 + high / 2), style.BLACK, "bumper_foam"))
 
     # ---- what holds the battery: four rail offcuts at its ends, two straps round it and under the floor -----
     for i, s in enumerate(hf.battery_stops()):
@@ -263,7 +259,7 @@ def build_parts():
 # The folders of the assembly tree, as Onshape shows them: folder -> how the names of its parts begin. First match wins.
 GROUPS = {
     "5_small_hardware": ("screw_", "washer_", "nut_", "sleeve_", "shim_", "insert_", "spacer_", "ring_", "standoff_"),
-    "2_drive_and_casters": ("drive_plate", "motor_plate", "brake", "outer_plate", "pillow_", "gearmotor", "axle", "collar", "tie_rail", "caster_plate"),
+    "2_drive_and_casters": ("drive_plate", "motor_plate", "brake", "outer_plate", "pillow_", "gearmotor", "axle", "collar", "tie_rail", "caster_plate", "plate_antitip", "antitip_"),
     "3_electronics": ("tray", "battery", "pi5", "jetson", "roboclaw", "dcdc", "fuse", "estop_contactor", "electronics_cover", "bno", "relay_", "board_", "plate_switches", "main_switch", "panel_"),
     "1_frame": ("lower_", "top_", "upright", "lidar_rail", "caster_rail", "mast", "br_low", "br_top", "br_up", "br_under", "br_foot", "br_lidar",
                 "br_caster", "plate_mast", "floor", "bucket", "bumper"),

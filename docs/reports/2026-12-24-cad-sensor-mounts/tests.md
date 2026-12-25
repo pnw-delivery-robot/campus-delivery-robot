@@ -146,4 +146,26 @@ Pressing the E-stop cuts the power, the resistors slow the wheels, and about 0.6
 - **Fail tells you:** it creeps: a brake is wet, oily or worn, or its hub slips on the shaft (paint a line across hub and shaft). It rolls on for more than a second: the brakes still get power. It stops so hard that the casters lift: brakes and
   resistors act together; the delay (C1) is missing. It moves on release: the stop must stay latched. **Do not drive on any slope until this passes.**
 
+## 14. Do the front wheels catch it? (luggage scale on the mast)
+
+Two small wheels in front catch the cart when it pitches forward (build step 10). This test measures how hard a push it takes, without them and with them.
+
+- **Set up:** flat floor, brakes clamped (E-stop pressed), bucket empty, a folded blanket in front of the cart, **one person ready to catch the mast**. Hook the luggage scale on the rear mast 0.70 m above the floor and pull forward, level, slowly.
+- **Do, without the front wheels** (take both wheels off their bolts; the arms and the bar stay on): pull until both casters leave the floor, read the scale, let it down again. Three times. Do not go further: nothing catches it.
+- **Do, with the front wheels:** the same pull. Read the scale when the casters lift, keep pulling until the front wheels are on the floor (8.6 degrees, the casters about 60 mm up), then until the drive wheels start to lift, read again, and let it down. Three times. Then again with 2.5 kg in the middle of the bucket.
+- **Pass:** on paper (`python tools/gen_model.py`, forward_push_on_the_mast; nothing slides, rigid cart): casters lift at **38 N** (3.9 kg on the scale) either way; with the front wheels it then takes **86 N** (8.8 kg) to go over them. With 2.5 kg: 46 N and 98 N.
+  Within 20 % of these is a pass. Afterwards no paint line on the eight arm screws is broken and both wheels still spin.
+- **Fail tells you:** casters lift much earlier: the cart is more nose-heavy than the weights we assumed; weigh each caster (33 N each on paper with the bucket empty, 40 N with 2.5 kg in it) and tell the team. A broken paint line: the arm slipped on the rail; clean, 5 N.m, and if it slips again it needs a fifth screw or a pin.
+  The drive tyres slide before it tips: note the pull, that is the brakes or the floor, not the arms.
+
+## 15. Does a board pass under the front wheels? (20 mm board, square and 25 degrees off)
+
+- **Set up:** a board 20 mm thick and at least 1 m long, screwed or taped down so it cannot slide. Cart empty, then with 5 kg. A rope on the lower frame, held slack by a second person.
+- **Do, standing:** push the cart by hand up to the board, square on, then turned 25 degrees so one side meets it first. Look from the side: the front wheels and the foam must pass over the board without touching.
+- **Do, driving:** over the board at 0.3 m/s and at 0.55 m/s, square and 25 degrees off, both ways round, three times each. Film it from the side at wheel height. Then the same coming off the board.
+- **Pass:** standing, at least 10 mm of air between the board and the front wheels (12 on paper: 32 - 20), on both sides. Driving, the cart gets over every time at 0.55 m/s, the front wheels touch the ground at most briefly while a caster climbs, and never the board on the way in.
+  At 0.3 m/s and 25 degrees off the simulators say it may stop with one caster at the board (it stalls there, simulation only): write down which runs stopped. No broken paint line on the arm screws afterwards.
+- **Fail tells you:** the front wheels hit the board on the way in: they are lower than drawn, or the frame's nose sags; measure the 32 mm. The cart pitches onto them and stays there: note the speed and the angle, that is the lip problem the review describes, not a fault of the arms.
+  Then try a 25 mm and a 30 mm board, and the foot of the steepest ramp on the route (14 mm of air on paper at 1:12).
+
 **Every day after that:** press the stop. The amber lamp goes out. Try to push the cart: it must not move. After the green button, wait 2 seconds before driving. Also daily: press the radio stop, and do test 5 of the [wiring draft](../2026-12-24-whole-cart-check/details/wiring.md), section 9.

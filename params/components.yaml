@@ -389,30 +389,50 @@ drive_axle:
   wheel_web: {from_outside: 8.0, thickness: 8.0, bore: 14.0, hole_pattern: 32.0, cavity: 138.0}   # goBILDA 3616-0014-0192, their CAD file
   hub: {length: 20.0, flange: 6.0, boss: 2.0, body: 22.0}      # goBILDA 1313-1632-4008, their CAD file
 
+# The two anti-tip wheels' arms and the bumper bar between them (package S30, 25 Dec 2026). Where the wheels are, how big, how far off the ground:
+# params/cart.yaml anti_tip. Each arm is one flat 1/4 in plate on the OUTER face of a lower rail, held by M5 screws and slot nuts like the
+# drive plates; the wheel turns on a 5/16 in bolt beside it. A piece of 20 x 20 rail joins the two arms and carries the foam bumper.
+# Millimetres. PROVISIONAL (D-031), drawing and sums only (docs/reports/2026-12-25-anti-tip-s30/): cad/src/anti_tip.py draws it, `cad run src/checks.py`
+# (anti_tip) says whether it still fits, sees and clears.
+anti_tip:
+  design_load_n: 420                   # at one wheel, straight up: 1.6 times the loaded cart's weight. The hand sum in anti_tip.py is redone with this number
+  peak_load_n: 800                     # at each wheel for an instant, when a shove has nearly tipped the cart: 550 to 1,000 N in a flat hand model (second check, 25 Dec), by how
+                                       # stiff the wheel and arm are, which is not measured. The metal must stay whole at this; the rail screws may slip into the holes' play
+  arm:
+    thickness: 6.35                    # 1/4 in 6061-T6, the same sheet as the drive plates
+    rail_x: [58, 160]                  # where it lies on the rail: its rear end stays 10 mm clear of the tyre, its front is the rail's end
+    screws_x: [68, 95, 123, 150]       # M5 x 14 into the rail's outer slot
+    edge: 11.0                         # metal left around the axle's hole and the bar's screw
+    leg: 14.0                          # width of the two legs beside the window that makes it lighter; 0 = no window
+  axle: {diameter: 7.94, length: 50.8, jam_nut: 4.8, washer: 1.6, lock_nut: 8.7, hub: 23.4, hub_diameter: 18.0}   # 5/16-18 x 2 in hex bolt, grade 5; the wheel's 0.92 in hub
+  bar_z: 102.0                         # middle of the bumper bar: 9 mm above the anti-tip wheels, under the curb sensors' beams
+  wheel_part: "Alco AL-87501, 2 x 13/16 in soft rubber wheel, plain 5/16 in bore, 80 lb, $4.74 (alcosales.com/products/87501.asp, read 2026-12-25)"
+
 # Where the parts on the deck go (centre of each part, mm, base_link: x forward from the drive axle, y left, z up
 # from the ground). The deck top is at z = 208 here; the CAD lifts everything onto the real floor and tray. Adrian owns
 # the real one. All but the battery, the Pi and the 24 V converter (sealed) share one lidded box at the rear. The main switch and the
 # restart button are on a panel outside the box: switch_panel below. The brake resistors are on the drive plates (cad/src/drive_mount.py).
 layout:
-  battery_20ah:    {at: [-80, 0, 249.5], why: "heaviest part: low, on the centre line, as far forward as fits, for weight on the driven wheels"}
-  pi5:             {at: [50, 110, 229], why: "on the sensor shelf, on 10 mm stand-offs: the I2C runs to both curb sensors and the IMU stay under 0.5 m; USB to the LiDAR is short"}
-  jetson:          {at: [-270, 62, 225.4], why: "in the box at the rear: only the camera's USB and one Ethernet cable reach it"}
-  roboclaw:        {at: [-270, -60, 216.5], why: "in the box: short power leads from the contactor, USB to the Pi under 1 m"}
-  fuse_disconnect: {at: [-418, -91, 224.65], why: "rear right: between the main switch and everything else"}
-  estop_contactor: {at: [-262, -130, 234.25], why: "in the motor feed only, beside the RoboClaw"}
-  relay_k2:        {part: "motor_relay", at: [-392, 1, 241], why: "left motor: RoboClaw or brake resistor"}
-  relay_k3:        {part: "motor_relay", at: [-392, 31, 241], why: "right motor: RoboClaw or brake resistor"}
-  relay_k4:        {part: "holding_relay", at: [-367, 61, 230.5], why: "holds the stop loop in"}
-  relay_k8:        {part: "holding_relay", at: [-417, 61, 230.5], why: "heartbeat: opens the stop loop when the Raspberry Pi stops pulsing it"}
-  board_watch:     {at: [-360, -38, 218], why: "beside the brakes' board: heartbeat circuit and the two coil sensors"}
-  board_brake:     {at: [-360, -92, 228], why: "between the 24 V converter and the brakes: delay, and the relay that says whether the brakes have power"}
-  relay_k5:        {part: "signal_relay", at: [-336, 74, 215.5], why: "beside the relays: tells the RoboClaw that both have moved"}
-  relay_k6:        {part: "low_voltage_relay", at: [-268, -2, 242], why: "low battery: opens the stop loop"}
-  dcdc:            {at: [-417, 128, 220.5], rot90: true, why: "rear: 12 V regulated for the Jetson, so motor dips cannot reset it"}
-  dcdc_l2:         {at: [-370, -148, 214.35], why: "rear right, beside the fuse block: 12 V for the 3D LiDAR only"}
-  dcdc_5v:         {part: "dcdc", at: [-361.5, 128, 220.5], rot90: true, why: "rear left: 5 V 5 A for the Raspberry Pi"}
-  dcdc_24v:        {at: [-130, 120, 219], why: "beside the battery, outside the box: sealed, and it warms up while the brakes are held off"}
+  battery_20ah:    {at: [-50, 0, 249.5], why: "heaviest part: low, on the centre line, as far forward as fits, for weight on the driven wheels"}
+  pi5:             {at: [80, 110, 229], why: "on the sensor shelf, on 10 mm stand-offs: the I2C runs to both curb sensors and the IMU stay under 0.5 m; USB to the LiDAR is short"}
+  jetson:          {at: [-240, 62, 225.4], why: "in the box at the rear: only the camera's USB and one Ethernet cable reach it"}
+  roboclaw:        {at: [-240, -60, 216.5], why: "in the box: short power leads from the contactor, USB to the Pi under 1 m"}
+  fuse_disconnect: {at: [-388, -91, 224.65], why: "rear right: between the main switch and everything else"}
+  estop_contactor: {at: [-232, -130, 234.25], why: "in the motor feed only, beside the RoboClaw"}
+  relay_k2:        {part: "motor_relay", at: [-362, 1, 241], why: "left motor: RoboClaw or brake resistor"}
+  relay_k3:        {part: "motor_relay", at: [-362, 31, 241], why: "right motor: RoboClaw or brake resistor"}
+  relay_k4:        {part: "holding_relay", at: [-337, 61, 230.5], why: "holds the stop loop in"}
+  relay_k8:        {part: "holding_relay", at: [-387, 61, 230.5], why: "heartbeat: opens the stop loop when the Raspberry Pi stops pulsing it"}
+  board_watch:     {at: [-330, -38, 218], why: "beside the brakes' board: heartbeat circuit and the two coil sensors"}
+  board_brake:     {at: [-330, -92, 228], why: "between the 24 V converter and the brakes: delay, and the relay that says whether the brakes have power"}
+  relay_k5:        {part: "signal_relay", at: [-306, 74, 215.5], why: "beside the relays: tells the RoboClaw that both have moved"}
+  relay_k6:        {part: "low_voltage_relay", at: [-238, -2, 242], why: "low battery: opens the stop loop"}
+  dcdc:            {at: [-387, 128, 220.5], rot90: true, why: "rear: 12 V regulated for the Jetson, so motor dips cannot reset it"}
+  dcdc_l2:         {at: [-340, -148, 214.35], why: "rear right, beside the fuse block: 12 V for the 3D LiDAR only"}
+  dcdc_5v:         {part: "dcdc", at: [-331.5, 128, 220.5], rot90: true, why: "rear left: 5 V 5 A for the Raspberry Pi"}
+  dcdc_24v:        {at: [-100, 120, 219], why: "beside the battery, outside the box: sealed, and it warms up while the brakes are held off"}
 
 # The main switch, the green restart button and the brake release, on a 1/8 in plate outside the right lower rail: reachable with the lid on
-# and the bucket full. x and z in mm; the plate stands on the rail's outer face.
+# and the bucket full. x and z in mm; the plate stands on the rail's outer face. It did NOT move forward with the frame on 25 Dec (S30): 30 mm further
+# forward its lower edge would stand 1.8 mm beside the top of the right tyre. Here it is behind the tyre's top, as before.
 switch_panel: {x: [-150, -55], z: [186, 300], main_switch: [-130, 259], switch_slot: [16, 28], buttons: [[-80, 240], [-80, 278]], lamps: [[-108, 232], [-108, 257], [-108, 282]], screws_x: [-140, -104, -66]}

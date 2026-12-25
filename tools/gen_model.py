@@ -68,6 +68,39 @@ def load_share(p: dict, payload: dict | None = None, slope: float = 0.0) -> floa
     return (com[0] - com[2] * slope - back) / -back
 
 
+def anti_tip_touch(p: dict) -> float:
+    """Nose-down angle (rad) at which the anti-tip wheels reach level ground, the cart turning about the drive axle. 0 without them."""
+    a = p.get("anti_tip")
+    if not a:
+        return 0.0
+    R, r, x = p["wheel"]["radius"], a["wheel"]["radius"], a["axle_x"]
+    z = a["clearance"] + r
+    lo, hi = 0.0, math.radians(45)
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if R + (z - R) * math.cos(mid) - x * math.sin(mid) > r else (lo, mid)
+    return hi
+
+
+def forward_push(p: dict, height: float, payload: dict | None = None) -> dict:
+    """A level push forward on the rear mast, `height` above the ground, cart standing with its brakes on (N). `lifts_the_casters`: the
+    cart starts to turn about the drive tyres' contact. `tips_it_over`: it has come down on the anti-tip wheels and turns over them.
+    Rigid, level ground, nothing slides: a hand sum for the luggage-scale test, not a measurement."""
+    m, com = mass_and_com(p, payload)
+    out = {"height_m": height, "lifts_the_casters_n": round(m * G * -com[0] / height, 1)}
+    a = p.get("anti_tip")
+    if a:
+        t, R = anti_tip_touch(p), p["wheel"]["radius"]
+
+        def turned(x, z):                                    # a point of the cart after it has turned nose-down about the drive axle
+            return x * math.cos(t) + (z - R) * math.sin(t), R + (z - R) * math.cos(t) - x * math.sin(t)
+        cx, _ = turned(com[0], com[2])
+        ax, _ = turned(a["axle_x"], a["clearance"] + a["wheel"]["radius"])
+        _, hz = turned(p["body"]["mast"]["x"], height)
+        out.update(anti_tip_wheels_touch_at_deg=round(math.degrees(t), 1), tips_it_over_n=round(m * G * (ax - cx) / hz, 1))
+    return out
+
+
 def lidar3d_top(p: dict) -> float:
     """Highest point of the forward 3D LiDAR's body, 0 if the cart has none."""
     L3 = p["sensors"].get("lidar3d")
@@ -108,6 +141,8 @@ def summarize(p: dict) -> dict:
         "bad_cargo": {"tip_forward_flat_mps2": round(tip_limit(p, payload=bad), 2), "tip_forward_down_1in12_mps2": round(tip_limit(p, slope=1 / 12, payload=bad), 2),
                       "side_slope_that_tips_it_deg": round(side_tip_deg(p, bad), 1)},
         "side_slope_that_tips_it_empty_deg": round(side_tip_deg(p), 1),
+        # the luggage-scale test of docs/reports/2026-12-24-cad-sensor-mounts/tests.md: a pull forward on the mast, 0.70 m up
+        "forward_push_on_the_mast": {"empty": forward_push(p, 0.70), "with_2p5_kg_in_the_bucket": forward_push(p, 0.70, {"mass": 2.5})},
     }
 
 

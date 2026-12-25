@@ -29,7 +29,11 @@ First time on a computer: `uv tool install cad`, then `cad telemetry off` and `c
 | bucket on another angle | `cad/src/hybrid_frame.py` | `BUCKET_ANGLE` | leg and thickness; also `bucket:` `z_min` and `z_max` in `cart.yaml` |
 | the brake's screw holes | `cad/src/drive_mount.py` | `BRAKE_AT` | turning them moves which corner of the bearing block stays empty (`BLOCK_LEFT_OUT`) |
 | a lower or higher electronics lid | `cad/src/frame.py` | `COVER` | last number; the check says whether it still comes off |
-| a thicker bumper | `params/cart.yaml` | `bumper:` | also `footprint` `x_max`; 15 mm fills the allowed length |
+| a thicker bumper | `params/cart.yaml` | `bumper:` | it is on the bar between the anti-tip arms; its face is `footprint` `x_max`, and the bar moves back to make room. 15 mm fills the allowed length |
+| move, lift or lower the anti-tip wheels | `params/cart.yaml` | `anti_tip:` `axle_x`, `clearance` | the arm, its window, the bar and the cut file follow. `axle_y` is set by the nuts and washers on the bolt: the check says what it must be |
+| another anti-tip wheel | `params/cart.yaml` | `anti_tip:` `wheel:` | then `anti_tip:` `axle` in `params/components.yaml`: bolt diameter and the hub's length |
+| a stronger or lighter anti-tip arm | `params/components.yaml` | `anti_tip:` `arm:` | `leg` is the width beside the window (0: no window), `screws_x` the screws on the rail. `cad run src/anti_tip.py` prints the hand sum and the weight |
+| move the drive axle along the frame | `params/cart.yaml` | `frame:` `x_min`, `x_max`, then everything on the frame | done once, 25 Dec: 30 mm. `uprights_x`, `bucket`, `mast`, `caster` `pin_x`, every sensor pose, `footprint`; `layout:` in `components.yaml`; in `cad/src`: `MID_RAIL_X`, `STRAP_X`, `TRAY_X`, `MOTOR_LEADS_X`, `tray_screws`, `COVER`, `FAN`, `RAIL_SCREWS`. Then `tools/placement_search.py` for the mass |
 | another caster | `cad/src/hybrid_frame.py` | `CASTER_BOLTS` | and `CASTER_PLATE` in `drive_mount.py` |
 | a longer or shorter LiDAR post | `cad/src/sensor_mounts.py` | `POST_TOP` | |
 | another plate thickness | `cad/src/sensor_mounts.py` | `T` | then check the screw lengths |
@@ -57,6 +61,19 @@ wheel's hub runs into the bearing block. Move it back, or make room. Do not swit
 | heartbeat relay K8, coil sensors, the 3D LiDAR's converter; K4 moved | fits, 21.20 kg. K4 had stood under no strap |
 | flat bars under the bucket | refused by hand sum: 8 mm of sag, nearly bends at a 3 g bump |
 | windows in the floor | not done: 0.12 kg saved, but softer under the tray and no longer a splash guard |
+
+## Tried, 25 Dec 2026
+
+| Change | Result |
+| --- | --- |
+| frame 30 mm forward on the drive axle, with all that is on it | fits; the drive plates' notch and screws had to move, the switch panel stayed behind the tyre |
+| switch panel 30 mm forward with the frame | not done: its lower edge would stand 1.8 mm beside the top of the right tyre |
+| anti-tip wheel at y 170, as the review asked | does not fit a flat arm on the rail: 182 is the nearest |
+| anti-tip arms with 16 mm legs | 21.94 kg; 14 mm gives 21.93 of 22.0 |
+| one anti-tip arm alone, pushed sideways with 252 N | by the strength study it reaches about yield: the bar between the arms must stay on |
+| foam 2 mm ahead of the wheels (front at 257), wheels at x 230 | 760.2 mm long: the envelope is 760. At 256.5 the foam led by 1.1 mm |
+| anti-tip wheels 14 mm back, x 216, foam where it was | fits; the foam leads by 15 mm, 14.2 mm of air at the ramp foot, 86 N instead of 91 to push the cart over |
+| the 330 lb wheel (Zoro 40L516, 5/16 in bore, hub 1-3/8 in) | not drawn: it fits beside the arm (wheel at y 176, a 2-1/2 in bolt), but at a guessed 0.15 kg each the cart would weigh about 22.1 of 22.0 kg |
 
 ## In Onshape
 

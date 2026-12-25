@@ -1,5 +1,26 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-25 (the simulated failure rate, rounds 1 to 5 and a frozen test) · Claude, for Jih · cad/sensor-mounts
+Goal: Jih: keep iterating until the simulated failure rate is a good number (goal: under 5 % in both simulators).
+Did: five rounds by separate teams (steering, mechanical, electrical, perception, weather, route), then a frozen test run once on fresh trips by a team that built nothing, a whole-route test, and a red team.
+Evidence, SIMULATION ONLY, 400 paired trips a simulator: failed or dangerous 22.5 and 18.2 % before, 12.5 and 8.0 % now. Whole route: about 3 in 10 trips do not arrive, no clear gain from the changes. The 5.5 % of 24 Dec does not hold: the
+simulators had different trips then. `docs/reports/2026-12-25-failure-rate/`.
+Not done: the goal; the red team's findings (a dead brake is not seen in 6 s, GPS that lies, the wheel-speed check) are open.
+Next: tall lips and GPS gaps on the whole route; someone walks the route with `lip_survey_sheet.md`.
+
+## 2026-12-25 (eighth CAD round: anti-tip wheels, frame 30 mm forward) · Claude, for Jih · cad/sensor-mounts
+Goal: draw package S30 of the mechanical review: the frame 30 mm forward on the drive axle and two free wheels in front that catch the cart when it pitches forward.
+Did: new `cad/src/anti_tip.py`: an Alco AL-87501 wheel (2 x 13/16 in, $4.74) a side on a flat 1/4 in arm on the lower rail's outer face, four M5 each, and a 400 mm rail between the arms that carries the foam bumper.
+Frame, bucket, mast, casters, battery, electronics and sensors 30 mm forward; drive plates recut. New build step 10, tests 14 and 15, cut file `cut_antitip_arm.dxf`. `checks.py` checks the new parts (views, ramp foot, kerb, turning air, switch panel).
+Params, provisional (D-031): envelope length 0.760 (was 0.680: the wheels stand ahead of the frame), footprint x -0.5035 to 0.2565, caster pins x -0.360, body 18.87 kg at x -0.115, cart 21.93 kg of the 22 allowed, new block `anti_tip`.
+Not as asked: wheels at y 0.182, not 0.170 (a flat arm on the rail reaches no further in); the switch panel did not move (it would stand 1.8 mm from the tyre); mast at -0.4532.
+Evidence, drawing, hand sums and simulation only: `checks.py` ok, 536 parts, none inside another; 32.0 mm under the wheels, touch at 8.6 degrees, 14.2 mm left at the foot of a 1:12 ramp; arm at 420 N: 1.26 before a rail screw slips,
+strength study 5.6 on yield straight up; `placement_search.py`, `gen_model.py`, `placement_eval.py`, `power_budget.py` ok; `build_all.py` done, no check failed; `unity_bridge` 63, `cart_perception` 18 passed. Unity not run. `docs/reports/2026-12-25-anti-tip-s30/`.
+Second check, by another session: sums redone and agreeing; wheels moved 14 mm back to x 0.216, so the foam leads by 15 mm (was 1.1); 420 N is a standing load, a hard shove gives about 550 to 1,000 N (`nose_down.py`), and `checks.py` now holds the metal to 800; texts corrected.
+Problems found: the wheel is rated 356 N, too little for a hard shove, and a stronger one breaks the 22 kg limit; one arm alone yields when pushed sideways, so the rail between them must stay on (BLOCKERS).
+Didn't finish: Unity's cart does not build the anti-tip wheels (`cart.json` carries them). Nothing made or bought.
+Next: the simulators copy `anti_tip` and the new footprint; the team's word on 0.760 m and on the wheel; tests 14 and 15 once a cart stands.
+
 ## 2026-12-24 (seventh CAD round: the brakes clamp when the computer hangs) · Claude, for Jih · cad/sensor-mounts
 Goal: three open points of the brake round: the Raspberry Pi dies and the brakes stay open; one dead brake coil goes unnoticed; the brakes take much of the driving time.
 Did: wiring draft: relay K8 holds only while the Pi keeps pulsing a pin, a current sensor per brake coil, a converter for the 3D LiDAR alone, a third lamp ("press green"), a driver for the coils (DRV110) as an option only. K4's

@@ -20,7 +20,7 @@ from lib import params, style
 
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 PLATE_COL = "#6FA8DC"
-RAIL_SCREWS = (-98.0, -83.5, 0.0, 22.0, 44.0)      # along the lower rail
+RAIL_SCREWS = (-68.0, -53.0, 24.0, 46.0, 68.0)     # along the lower rail, clear of the notch and of the brackets on the rail's inside
 RAIL_SCREW = 14.0                                  # M5: through a wedge washer and the plate, 5.85 mm into the rail
 TIE_X, TIE_Z = (-42.0, 42.0), 130.0
 MOTOR_SCREWS = [(8.0, 8.0), (8.0, -8.0), (-8.0, -8.0), (-8.0, 8.0)]     # M4, 10 mm deep: goBILDA's drawing and CAD file
@@ -92,10 +92,14 @@ def block_points():
 
 
 def drive_plate():
-    """One side's plate. Its top slips past the cross rail behind the axle; both sides are cut from the same file."""
+    """One side's plate. Its top slips past the cross rail over the axle (the front uprights' line) and stops 2 mm short of the bracket of the
+    cross rail under the battery; both sides are cut from the same file."""
     n = numbers()
     a, b, r = n["plate_in"], n["plate_out"], n["r"]
-    outline = [(-55, r - 28), (55, r - 28), (55, 203), (-16, 203), (-16, 182), (-73, 182), (-73, 203), (-108, 203), (-108, 176), (-55, 136)]     # the notch clears a bracket with 30 mm legs
+    cross = hf.numbers()["ux"][1]
+    n0, n1, back = cross - 43, cross + 14, hf.MID_RAIL_X + 42          # the notch clears the cross rail and a bracket with 30 mm legs
+    assert -55 > back and n0 - back >= 30 and n1 <= 30, (back, n0, n1)  # room for the screws at each end of the notch
+    outline = [(-55, r - 28), (55, r - 28), (55, 150), (77, 176), (77, 203), (n1, 203), (n1, 182), (n0, 182), (n0, 203), (back, 203), (back, 165), (-55, 136)]
     s = bd.Pos(0, b, 0) * bd.extrude(bd.Plane.XZ * bd.Polygon(*outline, align=None), n["plate_t"], dir=(0, -1, 0))
     s = bd.fillet([e for e in s.edges().filter_by(bd.Axis.Y)], 4)
     cuts = [((x, n["rail_z"]), 5.3) for x in RAIL_SCREWS] + [((x, TIE_Z), 5.3) for x in TIE_X] + [((0, r), MOTOR_HOLE)]

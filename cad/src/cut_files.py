@@ -9,6 +9,7 @@ cut_coupon is the first thing to cut: it tells whether our machine's holes and e
 import build123d as bd
 from cad import model
 
+import anti_tip
 import drive_mount as d
 import frame
 import hybrid_frame as hf
@@ -43,7 +44,7 @@ def cut_l2_plate():
 
 @model
 def cut_camera_plate():
-    return outline(m.camera_plate(), (-20 + m.T / 2, 0, 0), m.Y, m.X, "cut_camera_plate")
+    return outline(m.camera_plate(), (m.PB + m.T / 2, 0, 0), m.Y, m.X, "cut_camera_plate")
 
 
 @model
@@ -61,7 +62,7 @@ def cut_gps_plate():
 
 @model
 def cut_foot_tee():
-    return outline(m.foot_tee(), (-40 - m.T / 2, 0, 0), m.Y, m.X, "cut_foot_tee")
+    return outline(m.foot_tee(), (m.PA - m.T / 2, 0, 0), m.Y, m.X, "cut_foot_tee")
 
 
 @model
@@ -78,6 +79,13 @@ def cut_tray():
 def cut_drive_plate():
     n = d.numbers()
     return outline(d.drive_plate(), (0, (n["plate_in"] + n["plate_out"]) / 2, 0), m.X, m.neg(m.Y), "cut_drive_plate")
+
+
+@model
+def cut_antitip_arm():
+    """One arm of an anti-tip wheel, seen from outside on the left of the cart; turn the second one over."""
+    n = anti_tip.numbers()
+    return outline(anti_tip.arm(), (0, n["half"] + n["t"] / 2, 0), m.X, m.neg(m.Y), "cut_antitip_arm")
 
 
 @model
@@ -126,6 +134,7 @@ if __name__ == "__main__":
     cut_floor()
     cut_tray()
     cut_drive_plate()
+    cut_antitip_arm()
     cut_motor_plate()
     cut_brake_plate()
     cut_outer_plate()

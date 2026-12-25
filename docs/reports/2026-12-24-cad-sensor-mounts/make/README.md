@@ -17,14 +17,15 @@ where a price is given; "not read" means check it on the page. Nothing has been 
 | `cut_switch_panel.dxf` | 1. The slot is for the main switch, a breaker with a toggle: hold the real one on it, mark its two screws, drill. The three 8 mm holes are for the lamps | same sheet | 95 x 114 |
 | `cut_floor.dxf` | 1 | **3/16 in** HDPE | 572 x 400 |
 | `cut_tray.dxf` | 1. The fuse block has no holes in it yet: lay the real block down, mark, drill, and screw it from below with two M4 flat heads | 1/8 in HDPE | 238 x 340 |
-| `cut_drive_plate.dxf` | 2 (turn one over) | **1/4 in** 6061-T6 | 163 x 135 |
+| `cut_drive_plate.dxf` | 2 (turn one over). Recut on 25 Dec: the notch and the five rail holes moved | **1/4 in** 6061-T6 | 155 x 135 |
+| `cut_antitip_arm.dxf` | 2 (turn one over). New on 25 Dec, provisional: the arm of an anti-tip wheel. The low hole is 8.1 mm, for a 5/16 in bolt | same sheet | 184 x 159 |
 | `cut_motor_plate.dxf` | 2. The holes follow goBILDA's drawing. Countersink the four M4 holes nearest the middle, on the wheel's side | 1/8 in 6061-T6 | 70 x 54 |
 | `cut_brake_plate.dxf` | 2, then **tap the three 3.3 mm holes M4**, and countersink the three for the brake on the motor's side. If the real brake's own holes are not threaded, stop first (test 0a) | same sheet | 70 x 60 |
 | `cut_outer_plate.dxf` | 2, then countersink the four holes for the bearing block on the motor's side | same sheet | 70 x 54 |
 
 Countersink = widen the hole's mouth into a cone, so a flat screw head sits level. Use a 90 degree bit and stop when the head is just level: these plates are only 3.2 mm thick.
 
-The 1/8 in aluminium needs two 12 x 12 in sheets, both drive plates and their coupon one of 1/4 in. **Do not cut `cut_drive_plate` or `cut_floor` before you have measured one real corner bracket** (test 2b), **nor any drive, motor, brake or outer plate before you have measured one real brake** (test 0a). File every edge smooth.
+The 1/8 in aluminium needs two 12 x 12 in sheets, both drive plates and their coupon one of 1/4 in, and the two anti-tip arms a second one (or one 12 x 24 in for all). **Do not cut `cut_drive_plate` or `cut_floor` before you have measured one real corner bracket** (test 2b), **nor any drive, motor, brake or outer plate before you have measured one real brake** (test 0a). File every edge smooth.
 
 ## 3D print (STL, ASA)
 
@@ -43,6 +44,7 @@ Weights are for solid plastic. Use at least 5 walls and 50 % infill, or solid: t
 | lower side | 600 | 2 |
 | top side, **front end tapped M5** | 450 | 2 |
 | cross (4 low, 2 top) | 360 | 6 |
+| between the anti-tip arms, carries the bumper, **both ends tapped M5** | 400 | 1 |
 | between the drive plates, **both ends tapped M5** | 347.3 | 2 |
 | beside the casters | 290 | 2 |
 | upright | 160 | 4 |
@@ -54,7 +56,7 @@ Weights are for solid plastic. Use at least 5 walls and 50 % infill, or solid: t
 | sensor post, **both bores at the bottom tapped M5** | 368 | 1 |
 | behind the 3D LiDAR | 140 | 1 |
 
-6.5 m of 20 x 20 and 1.2 m of 20 x 40, saw cuts not counted. MISUMI cuts to length. Also: the square tube at 400 mm, two 20 mm slices of 1-1/4 in angle, and **the bucket's two angles**: 3/4 x 3/4 x 1/8 in, 398 mm long. On each, cut the upright leg away for 19.5 mm at both ends, so the flat leg lies on the rails and the upright one hangs between them.
+6.9 m of 20 x 20 and 1.2 m of 20 x 40, saw cuts not counted. MISUMI cuts to length. Also: the square tube at 400 mm, two 20 mm slices of 1-1/4 in angle, and **the bucket's two angles**: 3/4 x 3/4 x 1/8 in, 398 mm long. On each, cut the upright leg away for 19.5 mm at both ends, so the flat leg lies on the rails and the upright one hangs between them.
 
 ## Drill and tap
 
@@ -64,6 +66,7 @@ Tap = cut a thread. For M5: drill 4.2 mm, then the M5 tap with oil, one turn in,
 | --- | --- |
 | 2 top side rails (450) | tap the front end M5. The tube's long screws go in here |
 | 2 rails between the drive plates (347.3) | tap both ends M5 |
+| rail between the anti-tip arms (400) | tap both ends M5 |
 | rear mast (640) and sensor post (368) | tap both holes at one end M5 |
 | front top cross rail (360) | two 5.5 mm holes straight through, top to bottom, 10 mm left and right of its middle |
 | square tube | two 5.5 mm holes front to back, 190 mm left and right of its middle; two 5.5 mm holes top to bottom, 150 mm left and right, for the lights; two M5 taps in its top wall for the two front brackets, 10 mm left and right: hold the brackets there and mark |
@@ -74,7 +77,7 @@ Tap = cut a thread. For M5: drill 4.2 mm, then the M5 tap with oil, one turn in,
 | 3D LiDAR plate, GPS plate, and the small plates of the drive sides | countersink as in the table above |
 | bucket | four 5.5 mm holes in its floor, over the inner holes of the two angles |
 
-**Tools:** saw with a metal blade, drill, 2.1, 3.3, 4.2, 4.5 and 5.5 mm drill bits, 90 degree countersink, M5, M4 and M2.5 taps and handle, file, caliper, square, hex keys 1.5 (a **long** one, for the thin collar), 2, 2.5, 3 and 4 mm, **7 mm and 8 mm wrenches** (lock nuts M4 and M5),
+**Tools:** saw with a metal blade, drill, 2.1, 3.3, 4.2, 4.5 and 5.5 mm drill bits, 90 degree countersink, M5, M4 and M2.5 taps and handle, file, caliper, square, hex keys 1.5 (a **long** one, for the thin collar), 2, 2.5, 3 and 4 mm, **7 mm and 8 mm wrenches** (lock nuts M4 and M5), **two 1/2 in wrenches** (the anti-tip wheels' bolts and nuts),
 torque wrench for 1.5 to 7 N.m, soldering iron, medium threadlock, paint marker, safety glasses. For the wires: crimper and stripper.
 
 ## Buy
@@ -85,7 +88,7 @@ torque wrench for 1.5 to 7 N.m, soldering iron, medium threadlock, paint marker,
 | Rail for the post | [MISUMI HFS5-2040](https://vn.misumi-ec.com/vona2/detail/110302684350) | cut list above | not read |
 | Corner bracket, with its 2 screws and nuts | MISUMI [HBLFSN5](https://my.misumi-ec.com/vona2/detail/110300437260/)**-SEP**. Not -SET: its nuts only go in from a rail's end | 34 + 2 spare. **Buy one first** | not read |
 | Corner bracket, tab on one side only (front of the post) | MISUMI [HBLFSNK5](https://vn.misumi-ec.com/vona2/detail/110302245360) | 2 | not read; maker gives no load on that page |
-| Slot nut M5 | MISUMI [HNTA5-5](https://uk.misumi-ec.com/pdf/fa/2014/P2_0561-0562_F40_EN.pdf) | 110 + 10 spare | not read |
+| Slot nut M5 | MISUMI [HNTA5-5](https://uk.misumi-ec.com/pdf/fa/2014/P2_0561-0562_F40_EN.pdf) | 118 + 10 spare | not read |
 | Aluminium sheet, 1/8 x 12 x 12 in, 6061-T6 | [Online Metals 1246](https://www.onlinemetals.com/en/buy/aluminum/0-125-aluminum-sheet-6061-t6/pid/1246) | 2 | $32.50 |
 | Angle 3/4 x 3/4 x 1/8 in, 6061-T6, under the bucket | [Online Metals 970](https://www.onlinemetals.com/en/buy/aluminum/pid/970) | 0.8 m | not read |
 | Square tube, 1-1/4 x 1/8 in, 24 in, 6063-T52 | [Online Metals 1194](https://www.onlinemetals.com/en/buy/aluminum/1-25-x-0-125-aluminum-square-tube-6063-t52-extruded/pid/1194) | 1 | $28.11 |
@@ -122,7 +125,9 @@ torque wrench for 1.5 to 7 N.m, soldering iron, medium threadlock, paint marker,
 | E-stop button in a yellow box, twist to release (provisional; a safety part, so Electrical decides). Needs **two** opening contacts: XALK178F | [Schneider XALK178](https://se.com/id/en/product/XALK178) | 1 | not read; a two-contact version was $131.99 at Zoro, so compare |
 | Headlights, 12 V, about 3 W, with their own U bracket | **not chosen**: those with a drawing are 12 W and 80 mm across | 2 | |
 | Hook-and-loop straps | any | 2 of 20 x 500 mm for the battery, 11 of 10 x 300 mm | not looked up |
-| Bumper: firm closed-cell foam, 15 thick, 20 high, 400 long, sticky back | any | 1 | not looked up |
+| Bumper: firm closed-cell foam, 15 thick, 20 high, 413 long, sticky back. Goes on the rail between the anti-tip arms | any | 1 | not looked up |
+| **Anti-tip wheel** (provisional, 25 Dec): 2 x 13/16 in soft rubber on a plastic hub, plain 5/16 in bore, hub 0.92 in long. **Rated 80 lb (356 N) rolling; the arm is drawn for 420 N, so its maker's word on a short hard knock is wanted before buying** | [Alco AL-87501](https://www.alcosales.com/products/87501.asp) | 2 | $4.74 (read 25 Dec) |
+| Its axle: hex bolt 5/16-18 x 2 in, grade 5, with a thin (jam) nut, a nylon lock nut and three flat washers 11/16 in across | any | 2 sets | not looked up |
 | Rubber grommet for a 22 mm hole | any | 2 | not looked up |
 | Lid for the electronics and a 60 x 60 x 25 mm fan, 12 V, with a filter | **draft**: 236 x 338 x 75 mm, folded from one 500 x 600 mm sheet of 4 mm corrugated polypropylene (sign board); Electrical decides | 1 | |
 | Drive wheel, 192 x 72 mm (provisional) | [goBILDA 3616-0014-0192](https://gobilda.com/wasteland-wheel-192mm-diameter-72mm-width) | 2 | $39.99 |
@@ -131,11 +136,11 @@ torque wrench for 1.5 to 7 N.m, soldering iron, medium threadlock, paint marker,
 | HDPE sheet, **3/16** x 24 x 24 in, for the floor | any plastics shop | 1 | not looked up; the 1/4 in one was $34.49 |
 | ASA, 1 kg | [Polymaker PolyLite](https://www.bhphotovideo.com/c/product/1721180-REG/polymaker_pf01001_polylite_asa_1_75mm_1000g.html) | 1 | $29.99, out of stock there |
 | Brass inserts M2, short | [Prusa, 100](https://www.prusa3d.com/product/heat-set-inserts-m2-short-100-pcs) | 4 | $11.99; check they fit a 3.2 mm hole |
-| Wedge-lock washers M5 | [Nord-Lock, 20](https://www.globalindustrial.com/p/wedge-locking-washer-carbon-steel-zinc-flake-coated-m5-10-pkg-of-20), type NL5: 9 mm across, 1.8 thick | 4 packs (61 used) | $25.95 a pack |
+| Wedge-lock washers M5 | [Nord-Lock, 20](https://www.globalindustrial.com/p/wedge-locking-washer-carbon-steel-zinc-flake-coated-m5-10-pkg-of-20), type NL5: 9 mm across, 1.8 thick | 4 packs (71 used) | $25.95 a pack |
 | Wedge-lock washers M4 | Nord-Lock NL4 | 6 pairs | not read |
 | Motor (decided, D-030) | [goBILDA 5204-8002-0071](https://www.gobilda.com/5204-series-yellow-jacket-planetary-gear-motor-71-2-1-ratio-80mm-length-8mm-rex-shaft-84-rpm-3-3-5v-encoder) | 2 | $56.99 each |
 
-The parts with a price come to about $467 without the motors: $239 for the mounts, tube and sheet, over the $55 wished for in the spec (R20), $146 for
+The parts with a price come to about $476 without the motors ($9 of it the two anti-tip wheels, since 25 Dec): $239 for the mounts, tube and sheet, over the $55 wished for in the spec (R20), $146 for
 wheels, hubs, blocks and spacers, and $82 for two brakes and their converter. Rail, brackets, casters, screws, relays, switches and a few sheets are not in it.
 
 **Screws** (any metric supplier, steel, hex socket). Do not swap lengths: a long screw destroys a LiDAR.
@@ -149,8 +154,8 @@ wheels, hubs, blocks and spacers, and $82 for two brakes and their converter. Ra
 | M5 x 10 button + wide washer | 10 | floor to the rail; tight in the two round holes, snug in the slots |
 | M5 x 10 button + wide washer | 8 | battery stops, from below through the floor |
 | M5 x 12 button + **two** wide washers | 8 | casters |
-| M5 x 14 button + **wedge washer** | 10 | drive plates to the lower rails |
-| M5 x 20 button + **wedge washer** | 4 | through the drive plates into the ends of the tie rails |
+| M5 x 14 button + **wedge washer** | 18 | drive plates to the lower rails 10, anti-tip arms to the same rails 8 |
+| M5 x 20 button + **wedge washer** | 6 | through the drive plates into the ends of the tie rails 4, through the anti-tip arms into the ends of the bumper's rail 2 |
 | M5 x 14 button + wide washer | 4 | tray, through the floor, into the caster rails |
 | M5 x 16 flat head | 2 | GPS plate into the top of the rear mast |
 | M4 x 65 socket head + lock nut | 8 | the four long ones of each drive side: outer plate, spacers, brake plate, spacers, motor plate, drive plate |
@@ -213,7 +218,7 @@ All of this is worked out on paper. If a real part disagrees, stop and write it 
 9. Four M4 x 65 from the wheel's side, lock nuts on the motor's side of the drive plate. Tighten a little at a time, again turning the shaft.
 10. Through the opening at the bottom, with the long 1.5 mm key: push the collar outwards against the shim and the outer bearing, so it only just touches, and tighten it. **It stops the wheel from walking out.**
 11. The 3.5 mm ring and the wheel hub come in step 3 of [`build.md`](../build.md). **They stop the wheel from walking in.**
-12. Bolt the plate to the lower rail with five M5 x 14, then put in the two tie rails.
+12. Bolt the plate to the lower rail with five M5 x 14 (two behind the notch, three in front of it), then put in the two tie rails.
 
 **The brake and this shaft.** The shaft is not round: goBILDA calls it REX, an 8 mm round with six flats, 7 mm across. The brake's hole is a plain 8 mm round one, 0.01 to 0.03 mm larger. So on paper it slides on, but it touches only
 on six thin lines, and **only its set screws on the flats carry the turning force**. The maker's sheet also has the number 7.15 beside the hole. If that means the hole has a flat side, the shaft does not go in until one of its flats is filed about 0.35 mm deeper. Test 0a tells.

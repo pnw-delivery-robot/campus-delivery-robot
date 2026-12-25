@@ -113,7 +113,7 @@ first picture of the episode one physics step later.
 ML-Agents' `CameraSensor` (on the cart: a `CameraSensorComponent` named `ego`, set up by `CartCameraRig`) renders
 the child camera `EgoCamera` by hand into a temporary RenderTexture of the observation's size, reads it into an
 8-bit RGB texture and PNG-encodes it (`Sensors/CameraSensor.cs`). The camera sits at `sensors.camera.pose` from
-cart.json (0, 0, 0.445 m: above the drive axle, looking straight ahead) and covers `hfov_deg` 69° across the
+cart.json (0.03, 0, 0.445 m since 25 Dec: just ahead of the drive axle, looking straight ahead) and covers `hfov_deg` 69° across the
 picture; Unity cameras take the vertical angle, so `CartCameraRig` sets 42.3° for 640 × 360. The size comes from
 cart.json (640 × 360) unless the Cart Camera Rig's Width and Height are set, or a built player gets IndustryNav's
 `--ego-width W --ego-height H` (`CampusEnv(ego_size=(W, H))`).
@@ -165,7 +165,7 @@ Both ride along with every exchange, outside the observations and actions.
    `docs/unity/campus-import.md`), then **PNW > Add Cart To Scene**, then save the scene. Without a CartSpawn the
    cart is put at the world origin.
 4. What the menu builds, in case you check or rebuild by hand (object `CampusCart`):
-   - Rigidbody: mass 21.20 kg, Automatic Center Of Mass off, centre of mass (see `python tools/gen_model.py`) m in the cart
+   - Rigidbody: mass 21.93 kg (25 Dec; 21.20 before the anti-tip wheels), Automatic Center Of Mass off, centre of mass (see `python tools/gen_model.py`) m in the cart
      frame, Interpolate **None** (interpolation would make the camera lag the physics), not kinematic.
    - Behavior Parameters: Behavior Name `CampusCart`, Team Id 0, Behavior Type **Default** (Python when one is
      listening, else the keyboard), Space Size 4, Stacked Vectors 1, Continuous Actions 3, Discrete Branches 0.

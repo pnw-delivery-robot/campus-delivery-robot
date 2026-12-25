@@ -1806,6 +1806,10 @@ def cart_json(sha: str, now: str) -> dict:
                       "range_min": li["range_min"], "range_max": li["range_max"], "noise_std": li["noise_std"]},
         },
     }
+    if p.get("anti_tip"):
+        # Two free wheels ahead of the drive axle, off the ground (S30, 25 Dec 2026). Copied whole; the Unity cart does not build them yet:
+        # CartBuilder would add two frictionless-rolling spheres of wheel.radius at (axle_x, +-axle_y, clearance + wheel.radius).
+        out["anti_tip"] = copy.deepcopy(p["anti_tip"])
     if l3:
         out["sensors"]["lidar3d"] = {
             "pose": list(l3["pose"]), "elevation_min_deg": l3["elevation_min_deg"], "elevation_max_deg_computed": 90.0,

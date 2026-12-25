@@ -58,7 +58,7 @@ These are the numbers in `params/cart.yaml`. x is measured forward from the driv
 | --- | --- | --- |
 | Layout | two driven wheels in front, two swivel casters behind | casters in front fail the 30 mm lip in the simulator |
 | Drive wheels | 200 mm (8 in) pneumatic, 0.48 m apart | on the motor's 80 mm shaft, held by two pillow blocks (a bearing in a mount on the frame) per wheel, both between motor and tyre (D-030; a provisional layout, the team changes it in the CAD; no block chosen). It fits; whether the shaft survives hard bumps is not known: `docs/reports/2026-12-24-motor-5204/`. A gearmotor shaft is not an axle (Pololu puts the 37D's limit at 1 to 1.5 kgf; goBILDA publishes none) |
-| Casters | 150 mm (6 in) swivel, pins 0.39 m behind the axle, 0.31 m apart | still the weak point on rough ground |
+| Casters | 150 mm (6 in) swivel, pins 0.36 m behind the axle (0.39 until 25 Dec), 0.31 m apart | still the weak point on rough ground |
 | Motors | 2 × goBILDA 5204-8002-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder, 501 g | 0.82 m/s with the 192 mm wheel, limited to 0.60 since 24 Dec so that the motors keep room to steer. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s |
 | Motor controller | RoboClaw 2x30A, USB to the Raspberry Pi | stall current is 9.2 A per motor, inside 30 A |
 | Computers | Raspberry Pi 5 (4 GB) drives the cart; Jetson Orin Nano runs the camera AI and the rerouting AI; one Ethernet cable between them | the cart drives and stops with the Jetson off (D-015) |
@@ -66,7 +66,8 @@ These are the numbers in `params/cart.yaml`. x is measured forward from the driv
 | Lights | 2 LED lights, about 3 W each, on the front top rail | for the camera at night |
 | Frame | 2020 extrusion, 0.60 × 0.40 m, deck plate 0.21 m above the ground | battery low and just behind the drive axle: 62 % of the weight on the driven wheels |
 | Cargo | a 30 L bucket or tote strapped on the top rails, rim at 0.638 m | no lid, no lock |
-| Size | 0.678 × 0.554 × 0.868 m with the mast (24 Dec) | from the CAD checks |
+| Size | 0.760 × 0.554 × 0.868 m with the mast (25 Dec; 0.678 long before the anti-tip wheels) | from the CAD checks |
+| Anti-tip wheels (25 Dec, provisional) | two free 51 mm wheels 0.216 m ahead of the drive axle, 32 mm off the ground, on flat arms; the frame 30 mm forward on the axle | package S30 of the mechanical review, simulation and drawing only: `docs/reports/2026-12-25-anti-tip-s30/` |
 | Mass | 17.0 kg empty, 22.0 kg with 5 kg of cargo | estimate, mostly typical weights; lighter than the first draft because the battery is a 2.4 kg pack |
 | Speed on slopes | 0.5 m/s (the curb detector's rule) | |
 
@@ -81,7 +82,7 @@ Where the sensors are (`tools/placement_eval.py` passes; output in the cart v2 r
   0.46 m/s through the blind arc.
 - Approved, not bought (D-017): Unitree L2 3D LiDAR on the same post, 0.80 m up, looking forward and 15° down, on the Pi
   through a USB-Ethernet adapter. About 10 W: driving time drops from 5.0 h to 3.9 h (estimate).
-- OAK-D Lite on a post on the front top rail, 0.445 m up: the ground is in view from 0.87 m, a whole person from 2.7 m.
+- OAK-D Lite on a post on the front top rail, 0.445 m up, 0.03 m ahead of the drive axle since 25 Dec: the ground is in view from 0.87 m, a whole person from 2.7 m.
 - 2 × VL53L1X on the front rail, 0.25 m up, 28° down, the same height and angle as before. They look
   0.64 m ahead of the front of the driven tyres, which are the first wheels to reach a drop.
 - BNO085 IMU on the deck near the axle. Raspberry Pi 5 on the sensor shelf beside the LiDAR, so the I2C wires

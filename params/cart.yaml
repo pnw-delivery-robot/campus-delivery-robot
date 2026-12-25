@@ -17,7 +17,8 @@ meta:
   version: 0.3.0
 
 envelope:            # outer limits the whole cart must fit inside
-  length: 0.680
+  length: 0.760      # PROVISIONAL (D-031), was 0.680: the two anti-tip wheels stand 0.095 m ahead of the frame (package S30,
+                     # docs/reports/2026-12-25-anti-tip-s30/). Inside 0.680 they give a quarter to half of the gain (simulation only)
   width: 0.560
   height: 0.875      # the GPS mast; the bucket rim is at 0.638
 
@@ -32,7 +33,7 @@ wheel:               # the two driven wheels: goBILDA Wasteland 3616-0014-0192, 
   friction: 0.9      # rubber on dry concrete, estimate
 
 caster:              # two swivel casters, 150 mm (6 in), part not chosen. 125 mm ones fail the 30 mm lip test
-  pin_x: -0.390      # the vertical swivel pin, behind the drive axle
+  pin_x: -0.360      # the vertical swivel pin, behind the drive axle. PROVISIONAL (D-031), was -0.390: the frame stands 30 mm further forward on the axle (S30)
   pin_y: 0.155       # left pin; the right one is mirrored
   radius: 0.075
   width: 0.030
@@ -64,31 +65,48 @@ drivetrain:
   max_decel: 2.2               # was 2.5
 
 body:                          # frame + deck + battery + electronics + bucket + mast, one rigid body
-  frame: {x_min: -0.470, x_max: 0.130, y: 0.400, z_min: 0.185, z_max: 0.385}   # 2020 extrusion: lower rails, uprights, top rails
+  frame: {x_min: -0.440, x_max: 0.160, y: 0.400, z_min: 0.185, z_max: 0.385}   # 2020 extrusion: lower rails, uprights, top rails. PROVISIONAL (D-031), was -0.470 to 0.130: the whole frame, and all that is bolted to it, 30 mm forward on the drive axle (S30), for weight on the driven wheels
   deck_z: 0.208                # top of the 3 mm deck plate on the lower rails
-  uprights_x: [-0.460, -0.030] # the front pair stands behind the sensor shelf so the LiDAR sees past it
-  bucket: {x_min: -0.450, x_max: -0.050, y: 0.300, z_min: 0.3882, z_max: 0.6382}  # cargo, on two angles across the top rails. PROVISIONAL (D-031): 3 mm higher than on the two rails it stood on
-  mast: {x: -0.4832, y: 0.0, z_max: 0.825}  # rear post, 20 x 40 rail: GPS antenna on top, E-stop button below it. PROVISIONAL (D-031): behind both rear cross rails, on a 1/8 in plate at each; was -0.480, 20 x 20 on brackets that reach no slot
-  bumper: {thickness: 0.015, height: 0.020} # firm foam on the front rail's face, below the sensors. PROVISIONAL (D-031): 15 mm is what the envelope leaves; the strength review asked for 30
-  com: [-0.152, 0.0, 0.288]    # from tools/placement_search.py: part masses, CAD volumes and the layout in components.yaml. PROVISIONAL (D-031); was -0.156, 0.292 with the brakes and before the lighter parts, -0.165, 0.305 before the brakes
-  mass: 18.14                  # everything except the wheels and casters: the same sum, mostly typical weights, nothing weighed. PROVISIONAL (D-031); 18.07 before the heartbeat relay, the coil board and the 3D LiDAR's converter; 18.91 before a lighter lid, main switch, GPS plate, fuse block, buttons and bucket supports; 17.10 before the brakes
+  uprights_x: [-0.430, 0.000]  # the front pair stands behind the sensor shelf so the LiDAR sees past it
+  bucket: {x_min: -0.420, x_max: -0.020, y: 0.300, z_min: 0.3882, z_max: 0.6382}  # cargo, on two angles across the top rails. PROVISIONAL (D-031): 3 mm higher than on the two rails it stood on
+  mast: {x: -0.4532, y: 0.0, z_max: 0.825}  # rear post, 20 x 40 rail: GPS antenna on top, E-stop button below it. PROVISIONAL (D-031): behind both rear cross rails, on a 1/8 in plate at each; 13.2 mm behind the frame's rear end (the task's -0.450 rounded)
+  bumper: {thickness: 0.015, height: 0.020} # firm foam on the front face of the bar between the two anti-tip arms (anti_tip below), so foam and not an arm meets a leg. PROVISIONAL (D-031): its whole 15 mm stands ahead of the wheels, the arms and the bar; the strength review asked for 30 mm of foam
+  com: [-0.115, 0.0, 0.281]    # from tools/placement_search.py: part masses, CAD volumes and the layout in components.yaml. PROVISIONAL (D-031); was -0.152, 0.288 before the frame moved 30 mm forward and the anti-tip wheels came (S30); -0.156, 0.292 with the brakes and before the lighter parts, -0.165, 0.305 before the brakes
+  mass: 18.87                  # everything except the wheels and casters: the same sum, mostly typical weights, nothing weighed. PROVISIONAL (D-031); 18.14 before the anti-tip arms, wheels and bumper bar (0.76 kg; the cart is 21.93 of 22.0 kg); 18.07 before the heartbeat relay, the coil board and the 3D LiDAR's converter; 18.91 before a lighter lid, main switch, GPS plate, fuse block, buttons and bucket supports; 17.10 before the brakes
 
 footprint:                     # the rectangle the safety monitor and the scoring treat as "the cart"
-  x_min: -0.535                # the CAD's rear reach: GPS plate -0.533, E-stop box -0.527; a trailing caster ends at -0.505. PROVISIONAL (D-031), was -0.505
-  x_max: 0.145                 # front of the foam bumper; the frame ends at 0.130. PROVISIONAL (D-031), was 0.130
+  x_min: -0.5035               # the CAD's rear reach: GPS plate -0.5032, E-stop box -0.497; a trailing caster ends at -0.475. PROVISIONAL (D-031), was -0.535 before the frame moved 30 mm forward (S30)
+  x_max: 0.2565                # front of the foam bumper, 15 mm ahead of the anti-tip wheels (0.2414): with the rear reach that is the 0.760 m envelope; the frame ends at 0.160. PROVISIONAL (D-031), was 0.145
   half_width: 0.277            # outside of the tyres
+
+# Two small free wheels ahead of the drive axle, off the ground: they catch the cart when it pitches forward (a hard stop, a push on
+# the mast, a caster on a lip). Package S30 of the mechanical review, 25 Dec 2026 (docs/reports/2026-12-25-anti-tip-s30/): in two
+# simulators the dangerous trips fell by about half. PROVISIONAL (D-031), simulation and drawing only: nothing made, nothing tested.
+# The arms that hold them: params/components.yaml anti_tip, cad/src/anti_tip.py.
+anti_tip:
+  axle_x: 0.216                # fixed axle, no swivel. The review simulated 0.230; 14 mm back so that the foam's whole thickness leads the wheels inside 0.760 m.
+                               # It costs 5 of 91 N of push before the cart goes over; the trips were not simulated again
+  axle_y: 0.182                # left wheel; the right one is mirrored. The review asked for 0.170: the arm is a flat plate on the lower rail's
+                               # outer face (0.200), and the wheel's hub, a washer and a nut fit beside it no further in than this
+  clearance: 0.032             # air under the wheels on level ground: a 30 mm lip passes with 2 mm to spare; they touch at 8.6 deg nose-down
+  wheel:                       # Alco AL-87501: 2 x 13/16 in, soft rubber on a hard rubber core, plain 5/16 in bore, hub 0.92 in, 80 lb, $4.74
+    radius: 0.0254             # (alcosales.com/products/87501.asp, read 2026-12-25). The page gives no weight: 0.055 kg is a like wheel's
+    width: 0.0206
+    mass: 0.055
+    rated_load_n: 356          # 80 lb, rolling. Locked wheels at 0.60 m/s do not reach the ground with them, but a shove that nearly tips the cart gives 550 to 1,000 N for an instant: too weak for that (BLOCKERS). The loaded cart on one wheel is 264 N
+    friction: 0.8              # soft rubber on concrete, estimate
 
 cargo:
   size: {x: 0.400, y: 0.300, z: 0.250}      # the bucket: about 30 L
 
 sensors:
   imu:                         # Adafruit BNO085, on the deck near the axle, in front of the battery. PROVISIONAL: at -0.060 it was inside the battery
-    pose: [0.020, 0.0, 0.215, 0.0, 0.0, 0.0]
+    pose: [0.050, 0.0, 0.215, 0.0, 0.0, 0.0]
     rate: 100
   lidar:                       # Slamtec RPLIDAR C1 on the sensor shelf at the front of the deck, low so it sees legs, benches and bollards
     # 0.30 m up: 4 cm above the curb sensors' brackets and 10 cm above the tyres, so it does not see the cart
     # itself (at 0.26 m it did: tests/furniture_detection_test.py at the tag gazebo-final), and still below a bench seat.
-    pose: [0.090, 0.0, 0.300, 0.0, 0.0, 0.0]
+    pose: [0.120, 0.0, 0.300, 0.0, 0.0, 0.0]
     fov_deg: 230               # the front uprights, the battery and the bucket block the rear 130 degrees
     rate: 10
     samples: 319               # 0.72 deg angular resolution over 230 deg
@@ -105,7 +123,7 @@ sensors:
     # of 19 %, ground seen from the cart's front instead of from 0.35 m, and the fewest returns on any test
     # target 32 at 2 m and 15 at 3 m instead of 23 and 6. Against pitch 70 or 90 deg at the same height:
     # 9 to 10 returns at 2 m. The top of the unit is at 0.845 m, under the mast's 0.85 m.
-    pose: [0.000, 0.0, 0.800, 0.0, 1.8326, 0.0]
+    pose: [0.030, 0.0, 0.800, 0.0, 1.8326, 0.0]
     elevation_min_deg: -6      # the view is a hemisphere of 360 x 96 deg around the unit's axis: 6 deg past its base plane
     spokes_per_s: 216          # vertical scanning rate
     rev_per_s: 5.55            # rotation of the scan about the unit's axis: one full cloud every 0.18 s
@@ -117,7 +135,7 @@ sensors:
     mass: 0.230
     power_w: [10, 13]          # typical, and with its self-heating on
   camera:                      # Luxonis OAK-D Lite on the front top rail, colour camera only for now
-    pose: [0.000, 0.0, 0.445, 0.0, 0.0, 0.0]
+    pose: [0.030, 0.0, 0.445, 0.0, 0.0, 0.0]
     rate: 15
     width: 640
     height: 360
@@ -129,8 +147,8 @@ sensors:
     # tools/placement_eval.py (docs/reports/2026-12-02-placement, issue #16, D-011).
     part: vl53l1x
     poses:
-      - [0.122, 0.150, 0.250, 0.0, 0.4887, 0.0]     # pitch 28 deg down; 0.008 m behind the frame front
-      - [0.122, -0.150, 0.250, 0.0, 0.4887, 0.0]
+      - [0.152, 0.150, 0.250, 0.0, 0.4887, 0.0]     # pitch 28 deg down; 0.008 m behind the frame front
+      - [0.152, -0.150, 0.250, 0.0, 0.4887, 0.0]
     fov_deg: 27                # typical full field of view (st.com)
     zone_fov_deg: 15           # smallest region of interest, 4 x 4 SPADs
     zone_offset_deg: 6
@@ -142,14 +160,14 @@ sensors:
     size: [0.0127, 0.0178, 0.0022]   # Pololu carrier 0.5 x 0.7 in
   lights:                      # two LED headlights on the front top rail, either side of the camera, tilted 5 deg down (night test: at 15 deg they light only legs)
     poses:
-      - [-0.004, 0.150, 0.415, 0.0, 0.09, 0.0]
-      - [-0.004, -0.150, 0.415, 0.0, 0.09, 0.0]
+      - [0.026, 0.150, 0.415, 0.0, 0.09, 0.0]
+      - [0.026, -0.150, 0.415, 0.0, 0.09, 0.0]
     cone_deg: 70               # full beam angle: a flood, not a spot
     range: 12.0
     intensity: 1.0             # sim only; not a calibrated light output
     power_w: 3.0               # each
   gnss:                        # SparkFun ZED-F9P: antenna on a 100 mm plate on top of the rear mast
-    antenna_pose: [-0.4832, 0.0, 0.825, 0.0, 0.0, 0.0]
+    antenna_pose: [-0.4532, 0.0, 0.825, 0.0, 0.0, 0.0]
     rate: 5                    # Hz in the simulator; the receiver does up to 20 Hz with RTK
     noise_std_m: 0.014         # sim only: an ideal RTK fix (u-blox datasheet: 0.01 m + 1 ppm CEP). No multipath,
                                # no dropouts beside buildings, no float or plain-GPS periods: not real GPS behaviour

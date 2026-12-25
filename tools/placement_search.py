@@ -37,18 +37,21 @@ MOTOR_KG = yaml.safe_load((ROOT / "params/cart.yaml").read_text())["drivetrain"]
 
 # Fixed masses that are not deck parts: (kg, x, z) in base_link. 'typical' unless a part has a maker figure.
 FIXED = {
-    # frame, floor and mounts: volumes and middles from the CAD of 2026-12-24, fifth round: brakes in, about 0.8 kg off (provisional; handbook densities)
-    "20 x 20 rail 5.61 m": (2.81, -0.199, 0.257), "two angles under the bucket": (0.23, -0.255, 0.382), "rear mast, 20 x 40": (0.56, -0.483, 0.505), "its two plates": (0.09, -0.472, 0.315),
-    "36 corner brackets": (0.54, -0.151, 0.258), "screws, nuts, washers (slot nuts typical, 0.3)": (0.95, -0.12, 0.305),
-    "HDPE floor, 3/16 in": (0.97, -0.189, 0.207), "HDPE electronics tray": (0.24, -0.329, 0.213),
-    "drive plates, tie rails, blocks, spacers, collars": (1.13, -0.005, 0.129), "2 brakes with their printed covers": (0.82, 0.0, 0.096), "2 brake resistors": (0.06, 0.0, 0.16), "2 gearmotors": (2 * MOTOR_KG, 0.0, 0.10), "bucket": (1.0, -0.25, 0.51),
-    "battery stops and straps": (0.13, -0.08, 0.235), "foam bumper": (0.02, 0.138, 0.195),
-    "antenna 0.17, its aluminium plate 0.07": (0.24, -0.483, 0.83), "E-stop box 0.19, its plate": (0.25, -0.493, 0.705),
-    "LiDAR, camera, curb sensors, IMU, lights, printed mounts": (0.61, 0.07, 0.31),
-    "switch panel: plate 0.08, breaker as main switch 0.08, two buttons 0.07": (0.23, -0.10, 0.25), "wiring": (0.8, -0.20, 0.23), "brake wires, coil diodes, lamps (assumed)": (0.04, -0.15, 0.20), "four in-line fuse holders (assumed)": (0.05, -0.25, 0.23), "electronics lid 0.12 (4 mm corrugated plastic, 750 g/m2), fan 0.07 (typical)": (0.19, -0.328, 0.268),
+    # frame, floor and mounts: volumes and middles from the CAD of 2026-12-24, fifth round: brakes in, about 0.8 kg off (provisional; handbook densities).
+    # 25 Dec 2026 (S30): everything on the frame 30 mm forward; the drive, on the axle, and the switch panel stay; the drive plates recut
+    "20 x 20 rail 5.61 m": (2.81, -0.169, 0.257), "two angles under the bucket": (0.23, -0.225, 0.382), "rear mast, 20 x 40": (0.56, -0.453, 0.505), "its two plates": (0.09, -0.442, 0.315),
+    "36 corner brackets": (0.54, -0.121, 0.258), "screws, nuts, washers (slot nuts typical, 0.3)": (0.95, -0.090, 0.305),
+    "HDPE floor, 3/16 in": (0.97, -0.159, 0.207), "HDPE electronics tray": (0.24, -0.299, 0.213),
+    "drive plates, tie rails, blocks, spacers, collars": (1.12, -0.001, 0.129), "2 brakes with their printed covers": (0.82, 0.0, 0.096), "2 brake resistors": (0.06, 0.0, 0.16), "2 gearmotors": (2 * MOTOR_KG, 0.0, 0.10), "bucket": (1.0, -0.220, 0.51),
+    "battery stops and straps": (0.13, -0.050, 0.235),
+    "antenna 0.17, its aluminium plate 0.07": (0.24, -0.453, 0.83), "E-stop box 0.19, its plate": (0.25, -0.463, 0.705),
+    "LiDAR, camera, curb sensors, IMU, lights, printed mounts": (0.61, 0.100, 0.31),
+    "switch panel: plate 0.08, breaker as main switch 0.08, two buttons 0.07": (0.23, -0.10, 0.25), "wiring": (0.8, -0.170, 0.23), "brake wires, coil diodes, lamps (assumed)": (0.04, -0.120, 0.20), "four in-line fuse holders (assumed)": (0.05, -0.220, 0.23), "electronics lid 0.12 (4 mm corrugated plastic, 750 g/m2), fan 0.07 (typical)": (0.19, -0.298, 0.268),
     # forward 3D LiDAR (issue #23): 0.23 kg unit, 0.67 kg of post and plates, 0.41 kg of square tube under them, and a
     # 0.03 kg USB-Ethernet adapter beside the Pi
-    "3D LiDAR, its post and plates": (0.90, -0.03, 0.65), "tube at the post's foot": (0.41, -0.004, 0.37), "USB-Ethernet adapter": (0.03, 0.05, 0.23),
+    "3D LiDAR, its post and plates": (0.90, 0.000, 0.65), "tube at the post's foot": (0.41, 0.026, 0.37), "USB-Ethernet adapter": (0.03, 0.080, 0.23),
+    # anti-tip (S30): two 1/4 in arms 0.28, the bar between them 0.20, two wheels 0.11, two 5/16 in bolts with nuts and washers, 10 M5 screws, the foam: cad/src/anti_tip.py weigh()
+    "anti-tip arms, wheels, bumper bar and foam": (0.76, 0.198, 0.108),
 }
 TARGET_SHARE = 0.62      # weight on the driven wheels in the base-sizing runs (docs/reports/2026-12-02-base-sizing)
 
@@ -88,13 +91,13 @@ def deck_search(cart: dict, comp: dict) -> list[dict]:
     parts = {k: v for grp in ("sensors", "compute", "power") for k, v in comp[grp].items()}
     z = lambda key: round(deck + parts[key]["size"][2] / 2, 1)  # noqa: E731
     boxes = {  # two ways to fill the electronics box at the rear of the deck
-        "jetson left, RoboClaw right": {"jetson": [-270, 62], "roboclaw": [-270, -60]},
-        "jetson right, RoboClaw left": {"jetson": [-270, -85], "roboclaw": [-270, 60]},
+        "jetson left, RoboClaw right": {"jetson": [-240, 62], "roboclaw": [-240, -60]},
+        "jetson right, RoboClaw left": {"jetson": [-240, -85], "roboclaw": [-240, 60]},
     }
-    pis = {"front shelf, right of the LiDAR": [50, -110], "front shelf, left of the LiDAR": [50, 110],
-           "in the box, rear": [-330, 0]}
+    pis = {"front shelf, right of the LiDAR": [80, -110], "front shelf, left of the LiDAR": [80, 110],
+           "in the box, rear": [-300, 0]}
     rows = []
-    for bx, rot, (bname, box), (pname, pi) in itertools.product(range(-400, -40, 10), (False, True), boxes.items(), pis.items()):
+    for bx, rot, (bname, box), (pname, pi) in itertools.product(range(-370, -10, 10), (False, True), boxes.items(), pis.items()):
         lay = {"battery_20ah": {"at": [bx, 0, z("battery_20ah")], **({"rot90": True} if rot else {})},
                "pi5": {"at": [*pi, z("pi5")]},
                "jetson": {"at": [*box["jetson"], z("jetson")]}, "roboclaw": {"at": [*box["roboclaw"], z("roboclaw")]},
