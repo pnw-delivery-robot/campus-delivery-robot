@@ -38,21 +38,48 @@ jobs:
           curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
           ./gitleaks git --config .gitleaks.toml --redact --verbose .
 
+  code-quality:
+    # Lint, types, dead code, copied code and size, measured before and after the change: only new findings fail
+    # (tools/quality/README.md). On main it prints what there is today.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r tools/quality/requirements.txt pytest
+      - name: The checks find planted bad code
+        run: cd tools/quality && python -m pytest -q
+      - name: No new findings against the base branch
+        if: github.event_name == 'pull_request'
+        run: python tools/quality/check.py --base "origin/${{ github.base_ref }}"
+      - name: What there is today
+        if: github.event_name == 'push'
+        run: python tools/quality/check.py --report
+
   params:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pyyaml pytest matplotlib
+      - run: pip install pyyaml pytest matplotlib numpy pillow scipy shapely opencv-python-headless
       - name: The cart's params hold together (envelope, mass budget, forward tip under braking)
         run: python tools/gen_model.py
+      - name: The cart's speeds are written in params/cart.yaml and nowhere else
+        run: python tests/cart_speed_check.py
       - name: Campus world and route graph generate
         run: python tools/gen_campus.py --world /tmp/campus.sdf --graph /tmp/g.geojson --no-map --pedestrians 12 --clutter 60
+      - name: The pages give the route length and graph size of the committed map
+        run: python -m pytest -q tests/route_numbers_test.py && python tests/route_numbers_check.py
       - name: Building details hold together (covered walkways, columns, courtyards, placed furniture)
         run: python tests/campus_buildings_check.py
       - name: Bought parts fit the tray, cables within limits
         run: python tools/placement_eval.py > /dev/null && python tools/power_budget.py
       - name: Perception logic tests
         run: cd cart_perception && python -m pytest -q test
+      - name: Parts of the campus tools
+        run: cd tools && python -m pytest -q tests
+      - name: The wiki job never replaces an edit made on the wiki
+        run: python -m pytest -q tests/wiki_sync_test.py
       - name: The cart's logger keeps to its limits and tools/read_log.py says why the cart stopped
         run: pip install mcap-ros2-support && python -m pytest -q tests/test_cart_log.py
 
@@ -70,6 +97,10 @@ jobs:
           python tests/campus_walk_lines_check.py --share /tmp/unity_work --out walk_lines.json
           python tests/campus_ground_look_check.py --share /tmp/unity_work --out ground_look.json
           python tests/campus_looks_check.py --out looks.json
+          python tests/campus_streets_check.py --share /tmp/unity_work
+          python tests/campus_markings_check.py --dir /tmp/unity_campus --no-photo
+          python tests/campus_paths_check.py --dir /tmp/unity_campus --from /tmp/unity_work
+          python tests/campus_rules_check.py --dir /tmp/unity_campus --from /tmp/unity_work
 
   unity-bridge:
     # Python side of the ML-Agents bridge, no Unity. mlagents-envs 1.1.0 needs Python 3.10.1 to 3.10.12.

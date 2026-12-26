@@ -386,12 +386,18 @@ def main():
         O = np.repeat(P_in, 6, axis=0)
         Dr = np.tile(dirs, (len(P_in), 1))
         tt, ii = ray_hits(O, Dr, allt, tmax=600.0)
+
+        def met(t_, i_, d_):
+            if not (np.isfinite(t_) and i_ < own_n and t_ > 0.05):
+                return False
+            tri = allt[i_]
+            return float(np.dot(np.cross(tri[1] - tri[0], tri[2] - tri[0]), d_)) < 0      # from the front: the shell's inside face
         for k in range(len(O)):
-            okk = np.isfinite(tt[k]) and ii[k] < own_n and tt[k] > 0.05
-            if okk:
-                tri = allt[ii[k]]
-                nrm = np.cross(tri[1] - tri[0], tri[2] - tri[0])
-                okk = float(np.dot(nrm, Dr[k])) < 0          # met from the front: the shell's inside face
+            okk = met(tt[k], ii[k], Dr[k])
+            if not okk:                                      # the 3 mm between a closed leaf and its frame is no hole: a ray
+                side = np.array([-Dr[k][1], Dr[k][0], 0.0]) if Dr[k][2] == 0 else np.array([1.0, 0.0, 0.0])
+                t2, i2 = ray_hits(np.array([O[k] + side * 0.006, O[k] - side * 0.006]), np.array([Dr[k]] * 2), allt, tmax=600.0)
+                okk = met(t2[0], i2[0], Dr[k]) and met(t2[1], i2[1], Dr[k])      # 6 mm to either side of it must meet the shell
             if not okk:
                 nfail += 1
                 if len(examples) < 5:

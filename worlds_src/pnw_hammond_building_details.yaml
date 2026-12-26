@@ -19,24 +19,27 @@ buildings:
   Student Union and Library:
     open_ground_floor:
       - name: covered walkway along the north side (where a delivery starts)
-        pts: [[-49.5, 12.2], [22.0, 12.2], [22.0, 18.7], [-49.5, 18.7]]
+        pts: [[-49.5, 10.3], [-0.55, 10.3], [-0.55, 12.65], [6.65, 12.65], [6.65, 9.75], [15.4, 9.75], [15.4, 18.7], [-49.5, 18.7]]
         clear_height_m: 3.0
         source: >-
           seen: Street View Jul 2011, four cameras stood under this roof (worlds_src/street_view/sulb.yaml): the
           ground floor is open along the north side from the north-west corner to an end wall, 7 bays, open at
-          its west end. North edge and west end: the lidar roof edge. East end wall at x = 22.0: estimated
-          (7 bays of about 10 m; the survey could not place it). Depth 6.5 m: estimated from what stands in it
-          (a bench row, a lane, the paver patches with tables, a lane wider than a double door). Clear height:
-          estimated from "about one and a half doors".
-        confidence: "that it exists and on which side: high; length, depth and height: low"
+          its west end. North edge and west end: the lidar roof edge. Back wall, the block that projects from it
+          (x -0.55 to 6.65) and the east end wall at x = 15.4: floor plan, exterior only (24 Dec 2026; the plan's wall
+          runs 0.7 degrees off the frame, from y 10.5 in the west to 9.7 in the east: drawn as two straight pieces,
+          0.3 m off it at most). Until then the back wall stood at y = 12.2 and the end wall at x = 22.0, both
+          estimated, so that the main entrance opened into the room east of it. Clear height: estimated from "about
+          one and a half doors".
+        confidence: "that it exists, on which side, its length and depth: high; height: low"
     columns:
-      - row: {from: [-49.05, 18.25], to: [21.55, 18.25], count: 8}
+      - row: {from: [-49.05, 18.25], to: [11.46, 18.25], count: 7}
         shape: square
         size_m: 0.9
         color: [0.55, 0.3, 0.22]
         source: >-
           count: 8 square red-brown brick piers seen (Street View Jul 2011; could be 7 or 9, trees block any
-          single view). Positions: spread evenly, estimated. Size: estimated from "a little wider than a door leaf".
+          single view). Positions: spread evenly, estimated; the eighth, at x = 21.55, stands in the closed wall
+          east of the end wall (24 Dec 2026) and is only drawn on it. Size: estimated from "a little wider than a door leaf".
       - row: {from: [-1.65, -32.95], to: [22.14, -32.95], count: 4}
         shape: square
         size_m: 0.9
@@ -72,9 +75,9 @@ buildings:
         pts: [[-1.8, -32.55], [22.3, -32.55], [22.3, -31.0], [-1.8, -31.0]]
         source: "wall line: floor plan, exterior only; its roof, 3.4 m up, in the 2018 lidar and on the 2023 aerial; seen in Street View (Jul 2011: a one-storey glazed bump, x 0 to 21)"
     doors:        # written down, not built: the walls are solid either way
-      - {name: C-2, at: [-46.0, 12.2], facing: north, kind: "double door, flush, no step seen", source: "seen: Street View Jul 2011; position estimated. A tube rail stands beside it: purpose not seen, check on site"}
-      - {name: C-1, at: [16.51, 12.2], facing: north, kind: "main entrance, two double doors, flush", source: "seen: Street View Jul 2011, easternmost bay; position estimated"}
-      - {name: east end wall door, at: [22.0, 15.5], facing: west, kind: "single flush door", source: "seen: Street View Jul 2011; position estimated"}
+      - {name: C-2, at: [-43.13, 10.3], facing: north, kind: "double door, flush, no step seen", source: "seen: Street View Jul 2011; position: floor plan, exterior only. A tube rail stands beside it: purpose not seen, check on site"}
+      - {name: C-1, at: [10.95, 9.75], facing: north, kind: "main entrance, a bank of glass doors, flush", source: "seen: Street View Jul 2011, easternmost bay (two double doors counted then); position and the six leaves, x 8.1 to 13.8: floor plan, exterior only"}
+      - {name: east end wall door, at: [15.4, 13.1], facing: west, kind: "single flush door", source: "seen: Street View Jul 2011; position: floor plan, exterior only"}
       # outer doors (round 2, 18 Dec 2026): the landmark parts' doors, settled against the floor plans' door swings on
       # the outer wall (exterior only, D-026), walks meeting the wall on the 2023 15 cm aerial and Street View (kinds
       # only); `at` is on the truth outline: a door behind a porch or canopy is written at the porch's front
@@ -106,8 +109,8 @@ buildings:
       - {kind: round_table, at: [-13.75, 15.9], yaw_deg: 0, source: "seen: round pedestal tables on the brick paver patches in the middle of the walkway (Jih's video of 2 Dec 2026); one patch per bay in 2011. How many and where: estimated"}
       - {kind: round_table, at: [-3.66, 15.9], yaw_deg: 0, source: "seen: round pedestal tables on the brick paver patches in the middle of the walkway (Jih's video of 2 Dec 2026); one patch per bay in 2011. How many and where: estimated"}
       - {kind: bin, at: [12.36, 17.4], source: "seen: a concrete bin at each pier of the entrance bay (Street View Jul 2011); position estimated"}
-      - {kind: bin, at: [20.65, 17.4], source: "seen: a concrete bin at each pier of the entrance bay (Street View Jul 2011); position estimated"}
-      - {kind: bin, at: [-44.4, 12.7], source: "seen: a concrete bin beside door C-2 (Street View Jul 2011); position estimated"}
+      - {kind: bin, at: [14.6, 17.4], source: "seen: a concrete bin at each pier of the entrance bay (Street View Jul 2011); position estimated"}
+      - {kind: bin, at: [-44.4, 10.8], source: "seen: a concrete bin beside door C-2 (Street View Jul 2011); position estimated"}
     seen_not_built:
       - "the walkway's back wall is not straight: a door recess, a window wall on a brick kerb, a wall block that projects into the walkway, the entrance alcove"
       - "a ground-level shrub bed closes the north edge of the western bays: the ways out are the west end and the entrance bays"
@@ -383,9 +386,23 @@ furniture:
       15 cm, a dark bar about 1.8 m long with its shadow, in the middle of its pad (site patch "bench pad on
       the north side of the walk to Lawshe Hall's east door"), +/- 0.3 m. Kind of bench, height and which way
       it faces: not seen; the catalogue's park bench with a back.
+  # wheel stops of the accessible stalls beside the main walk (25 Dec 2026)
+  - {kind: wheel_stop, at: [-63.65, -133.7], yaw_deg: 2, source: "2023 aerial at 15 cm: a pale bar about 2.0 m by 0.35 m at the head of an accessible stall, 0.3 m east of the walk, x = -63.65 (+/- 0.2 m). Height: a common precast wheel stop's, not seen"}
+  - {kind: wheel_stop, at: [-63.65, -136.1], yaw_deg: 0, source: "as the first one"}
+  - {kind: wheel_stop, at: [-63.65, -140.1], yaw_deg: 0, source: "as the first one"}
+  - {kind: wheel_stop, at: [-63.65, -142.6], yaw_deg: 0, source: "as the first one"}
+  - {kind: wheel_stop, at: [-63.65, -146.4], yaw_deg: 0, source: "as the first one"}
+  - {kind: wheel_stop, at: [-63.65, -148.9], yaw_deg: 0, source: "as the first one"}
+  - {kind: wheel_stop, at: [-63.65, -163.3], yaw_deg: 0, source: "as the first one"}
+  - {kind: wheel_stop, at: [-63.65, -166.6], yaw_deg: 0, source: "as the first one"}
+  - {kind: wheel_stop, at: [-63.65, -171.0], yaw_deg: 0, source: "as the first one"}
+  - {kind: wheel_stop, at: [-63.65, -173.5], yaw_deg: 0, source: "as the first one"}
+  - {kind: wheel_stop, at: [-63.65, -177.4], yaw_deg: 0, source: "as the first one"}
+  - {kind: wheel_stop, at: [-63.65, -179.9], yaw_deg: 0, source: "as the first one"}
+  - {kind: wheel_stop, at: [-63.65, -183.7], yaw_deg: 0, source: "as the first one"}
 
 seen_not_built_elsewhere:
-  - "main walk beside the car park: two dark marks about 2 m by 0.6 m, long side north-south, at the joint between the walk and the apron, at [-65.9, -134.3] and [-66.0, -162.9] (2023 aerial, 15 cm; re-read on 9 Dec). The north one is a lamp post (a satellite view Jih sent on 9 Dec shows a post with its shadow there: worlds_src/street_view/satellite_view_2026-12-09.yaml); not built yet. The south one is unclear: that view shows clear paving there and a lamp post about 10 m further south. It stands where the model cuts its curb ramp from the south access aisle (the real apron is flush there). A row of wheel stops along the apron's edge at x = -63.7: painted in the ground picture, no collision. A sign post at the head of every accessible stall (same satellite view): not built"
+  - "main walk beside the car park: two dark marks about 2 m by 0.6 m, long side north-south, at the joint between the walk and the apron, at [-65.9, -134.3] and [-66.0, -162.9] (2023 aerial, 15 cm; re-read on 9 Dec). The north one is a lamp post (a satellite view Jih sent on 9 Dec shows a post with its shadow there: worlds_src/street_view/satellite_view_2026-12-09.yaml); not built yet. The south one is unclear: that view shows clear paving there and a lamp post about 10 m further south. It stands where the model cuts its curb ramp from the south access aisle (the real apron is flush there). A sign post at the head of every accessible stall (same satellite view): not built"
   - "Gene Stratton Porter Hall: a flat canopy on round concrete columns (4 seen) at the south-west entrance. Extent not known"
   - "Donald S. Powers building: a small recessed porch with one square pier on the north side, about x -108 to -104, y 230 to 236"
   - "the links Potter to Classroom Office Building and Classroom Office Building to Anderson are one-storey glazed corridors; the model has them at full height (it has one height per building)"

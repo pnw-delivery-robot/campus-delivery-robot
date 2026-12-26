@@ -376,6 +376,14 @@ def aerial_ext(meta: dict) -> dict:
 
 
 SURFACE = {"lawn": 0, "pavement": 80, "car surface": 160, "paving at road level": 240}    # grey values of *_surface.png
+
+
+def patch_material(sp: dict) -> str:
+    """A site patch's material for paint_all: `exact` grass is drawn to the kerb's face, so the kerb's band stays."""
+    m = sp.get("material", "grass")
+    return "grass_kerbed" if m == "grass" and sp.get("exact") else m
+
+
 KERB = 0.4             # m, the concrete band drawn along every car surface (the curb's top)
 CAMPUS_MARGIN = 30.0   # the photo is trusted to show paving this far from a campus building or car park
 PATH_MARGIN = 14.0     # and this far from a campus walkway
@@ -515,9 +523,9 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     seen = seen & ~(np.asarray(clear_im) > 127)
     filled = (np.asarray(strip_im) > 127) & ~is_roof
 
-    forced = np.zeros((H, W), np.uint8)                        # 1 grass, 2 concrete: later patches lie on earlier ones
+    forced = np.zeros((H, W), np.uint8)                        # 1 grass, 2 concrete, 4 grass with its kerb band: later patches lie on earlier ones
     for material, pts in patches:
-        forced[area_mask([pts], step=1)] = {"grass": 1, "concrete": 2, "concrete_at_road_level": 3}.get(material, 0)
+        forced[area_mask([pts], step=1)] = {"grass": 1, "concrete": 2, "concrete_at_road_level": 3, "grass_kerbed": 4}.get(material, 0)
     flush = (forced == 3) & is_car                             # paving at road level, like a pad beside a drive
     is_ramp = area_mask(ramps, step=1) if len(ramps) else np.zeros((H, W), bool)
     is_grade = area_mask(grades, step=1) & ~is_ramp if len(grades) else np.zeros((H, W), bool)
@@ -534,7 +542,7 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     # (straightened together with the exact shapes, so a plaza runs into its walks without a seam, and kept only
     # within 0.35 m of what the photo showed, so no exact edge is moved)
     photo = _straighten(photo | exact, 0.25 / mx, 0.2 / mx, 1.5 / (mx * my)) & _morph(photo, k, True)
-    walk = ((photo | exact) & (forced != 1)) | (forced == 2)
+    walk = ((photo | exact) & (forced != 1) & (forced != 4)) | (forced == 2)
     # the curb's top: a concrete band along every car surface, because the model has a curb along every one
     # (width estimated; real kerbs here are about 0.15 m of kerb and up to 0.6 m of gutter, by the photo)
     kerb = _morph(is_car, max(1, int(round(KERB / mx))), True) & ~is_car & (forced != 1) & ~is_grade
@@ -682,6 +690,12 @@ def ramp_outlines(ramps: list, foot: float = 0.5, top: float = 0.0) -> list:
     top edge runs along its whole length, and the smoothed level edge wanders a few centimetres past it)."""
     out = []
     for rp in ramps:
+        if rp.get("outline"):                                      # a flare: its triangle, and the apron at its foot
+            A, far, tp = rp["outline"]
+            L_ = math.dist(A, tp)
+            ux, uy = (tp[0] - A[0]) / L_ * foot, (tp[1] - A[1]) / L_ * foot
+            out.append([[A[0] - ux, A[1] - uy], [far[0] - ux, far[1] - uy], list(far), list(tp)])
+            continue
         (bx, by), (ux, uy), L, w = rp["bottom"], rp["uphill"], rp["length_m"], rp["width_m"]
         nx, ny = -uy * w / 2, ux * w / 2
         bx, by, tx, ty = bx - foot * ux, by - foot * uy, bx + ux * (L + top), by + uy * (L + top)
@@ -716,6 +730,6 @@ if __name__ == "__main__":
     print(json.dumps(paint_all(Path(a_.out), (~car_).astype(np.float32), [b["pts"] for b in blds] + [b["pts"] for b in osm["buildings"]], walks_,
                                [b["pts"] for b in blds] + osm["parking"], paved_, yards_,
                                [pts for k, pts in kinds_ if k in widths and k != "sidewalk"],
-                               [[sp.get("material", "grass"), sp["pts"]] for sp in extra.get("site_patches", [])
+                               [[patch_material(sp), sp["pts"]] for sp in extra.get("site_patches", [])
                                 if sp.get("picture") is not False], (), extra.get("markings", []),
                                [b["pts"] for b in extra.get("house_blocks", [])])))

@@ -139,18 +139,21 @@ Purdue sign-in (and signing in again after a timeout), any licence, terms or con
 quitting their Unity, approving downloads, deciding a part, a budget line or a design trade, and saying "commit",
 "push" or "merge".
 
-## 9. State on 23 Dec 2026 (update this section every round)
+## 9. State on 25 Dec 2026 (update this section every round)
 
 - Done: landmarks layer (128 doors, none shut), ground with per-building ground colliders, buildings, props, life
   data; private interiors round 5 (Purdue room kinds, drawn furniture, capacities, stairs, lifts, restrooms,
   entrances). All checks pass; EditMode 123/0/1; CartCampusTests 3/3; CartDriveTests 2/4 (known).
 - 23 Dec later, in the cloud (Python only): floating pieces off Griffin and Peregrine and a check for them, Peregrine's
-  stair bays, raised ground out of six drives, the halls' interiors (private). Not run in Unity yet: the log's entry
-  lists what to run on the Mac.
+  stair bays, raised ground out of six drives, the halls' interiors (private).
 - 23 Dec evening: that round run in Unity on a separate copy (all known results); three faults it showed are fixed, with
   Gyte's low blocks, Porter's canopy walls, the garage's towers and Nelson's joints. The private interiors have two ray
   checks (seen from outside, sky from inside) that see what Unity draws: run them first, they also find walls of the public
-  layers that face the wrong way. These fixes are not run in Unity yet.
+  layers that face the wrong way.
+- 24 and 25 Dec, rounds 1 to 5 from the cloud, each run in Unity on a separate copy (all known results): streets and kerbs on the
+  2023 photo, 638 paint marks, door-to-door path check, Indiana's rules check. Passing checks is not enough: after every round
+  someone who built none of it compares photo and model, and a fault the checks missed gets a check. Reports:
+  `docs/reports/2026-12-25-paths/`, `docs/reports/2026-12-25-streets-and-rules/`.
 - Open: 12 outer doors on the plans with no outside door yet (each with a reason in the log); Street View items not
   settled (Powers link doors, some Griffin and Peregrine doors, Potter's strips and canopy, Gyte's link); no Unity
   test yet for the cart under a roof, at a drop or at furniture (no LiDAR in Unity); Blender not installed.

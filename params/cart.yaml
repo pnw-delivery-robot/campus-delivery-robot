@@ -10,7 +10,6 @@
 # swivel casters behind, an open extrusion frame, a bucket on top. No part is bought and no real chassis CAD
 # exists, so every geometry number is a first guess for Adrian to correct (he approves kinematics and mass).
 # Why these numbers: docs/design-v2.md and docs/reports/2026-12-02-base-sizing (simulation only).
-# v0.2 (the six-wheel rocker-bogie in a shell) is in git history; D-013 replaced it.
 
 meta:
   name: cart

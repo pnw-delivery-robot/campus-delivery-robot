@@ -190,8 +190,11 @@ def build(kit):
              for f in (0.0, 3.85, 7.7)]
     slits.append(small(Ln - 6.25, Ln - 5.75, PAR - 1.3, PAR - 0.95, fill="blank", blank="aluminium", fw=0.06))   # vent
     wall(M[5], M[6], 0, PAR, slits)
-    wall(M[6], M[7], 0, PAR)
-    wall(M[7], M[8], 0, PAR)
+    # the link to COB: its double doors at the ground floor, y 230.46 to 232.03 (floor plan, exterior only: a wall stood across)
+    for i, y0, y1 in ((6, 231.32, 232.03), (7, 230.46, 231.28)):
+        L, _ = unit(M[i], M[i + 1])
+        t = sorted((M[i][1] - y) / (M[i][1] - M[i + 1][1]) * L for y in (y0, y1))
+        wall(M[i], M[i + 1], 0, PAR, [dict(s0=t[0], s1=t[1], z0=g + 0.02, z1=g + 2.17, fill="hole")])
     for i in (8, 9, 10):
         wall(M[i], M[i + 1], 0, 13.5)
     Lw, _ = unit(M[11], M[12])
@@ -278,9 +281,16 @@ def build(kit):
         kit.sign(m, text, (x0 + 0.04, 232.5), (x0 + 0.04, 234.9), g + z0, g + z1, rgb=(0.04, 0.05, 0.12), proud=0.012)
     kit.node("lmk_potter_walls", m, "building", building_id=bid)
 
-    # ---- collision: plain blocks on the truth outline. The dock under its canopy and the porch under the north-east
-    # canopy are open in reality; the truth outline counts them as building, so they are shut here.
-    for ring, z0, z1 in ((M, 0, PTOP), (TOWER, 0, T_TOP), (VEST, 0, 2.7), (YARD, 0, 3.6), (CANOPY, 0, 3.1), (DOCK_TRUTH, 0, 4.7),
+    # ---- collision: plain blocks on the truth outline, open where it is open: the dock under its canopy and the porch under
+    # the north-east canopy (both shut until 25 Dec 2026), which the truth outline counts as building
+    porch = [CANOPY[0], CANOPY[1], (CANOPY[1][0], room[1][1]), (CANOPY[0][0], room[0][1])]
+    kit.open_air(porch)
+    kit.open_front(bid, porch, "this part's note: a brick pier under a concrete canopy, an open porch beside a closed room")
+    kit.open_front(bid, DOCK_TRUTH,
+                   "this part's note: the dock, a slab on a brick side wall and a pier, a screen wall beside it")
+    kit.box(hit, "steel_grey", (-47.25, 230.4, g + 1.125), (0.6, 0.6, 2.25))
+    for ring, z0, z1 in ((M, 0, PTOP), (TOWER, 0, T_TOP), (VEST, 0, 2.7), (YARD, 0, 3.6), (CANOPY, 2.25, 3.1),
+                         ([(CANOPY[0][0], room[0][1]), room[1], room[2], CANOPY[3]], 0, 2.25),
                          ([O[26], O[0], O[1], (-67.83, SY), (-71.83, SY)], 0, 4.7), (DOCK, 4.2, 4.7)):
         kit.prism(hit, "steel_grey", ring, g + z0, g + z1)
     kit.box(hit, "steel_grey", (-69.35, (196.3 + SY) / 2, g + 2.1), (0.3, SY - 196.3, 4.2))

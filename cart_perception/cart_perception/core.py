@@ -173,6 +173,13 @@ def to_base(x, y, pose):
     return dx * math.cos(yaw) + dy * math.sin(yaw), -dx * math.sin(yaw) + dy * math.cos(yaw)
 
 
+def move_tracks(tracks, old, new):
+    """The cart's pose in the fixed frame jumps from `old` to `new`: keep every track where it is beside the cart."""
+    for tr in tracks:
+        tr.x, tr.y = to_fixed(*to_base(tr.x, tr.y, old), new)
+        tr.vx, tr.vy = to_fixed(tr.vx, tr.vy, (0.0, 0.0, new[2] - old[2]))
+
+
 # ---------------------------------------------------------------- ToF curb / drop-off
 RAMP_SLOPE = 1.0 / 12.0     # steepest legal curb ramp (ADA 405.2 / 406)
 
@@ -269,13 +276,63 @@ def speed_scale(clear, stop_dist, slow_dist):
     return (clear - stop_dist) / (slow_dist - stop_dist)
 
 
+# ---------------------------------------------------------------- the cart's outline along a curve
+def outline_gap(x, y, outline):
+    """Distance from a base_link point to the cart, 0 inside it. outline = (x_min, x_max, half_width)."""
+    return math.hypot(max(outline[0] - x, 0.0, x - outline[1]), max(abs(y) - outline[2], 0.0))
+
+
+def driven(v, w, t):
+    """Where the cart is, (x, y, yaw) seen from where it was, after t seconds at (v, w)."""
+    a = w * t
+    return (v * t, 0.0, 0.0) if abs(a) < 1e-6 else (v / w * math.sin(a), v / w * (1 - math.cos(a)), a)
+
+
+def turn_touches(points, v, w, outline, margin, seconds, view, look_on=math.radians(60)):
+    """Would turning at (v, w) bring the cart's outline to within `margin` of one of the /scan points?
+
+    Looked at over `seconds`, the reaction and stopping time at this speed. A point that is about to drop out of
+    view = (lidar_x, lidar_y, open_arc), within twice that time, is looked at over `look_on` radians: the rear corners
+    get there long after the scan has lost it, so this is the last time to say no.
+    Only what the turn itself brings closer counts: the same drive without the turn is the comparison, so a point that
+    is inside the margin already blocks one direction and not the other, and never straight driving.
+    NOT seen: whatever is outside the open arc from the start."""
+    if not w:
+        return False
+    speed = abs(v) + abs(w) * math.hypot(max(-outline[0], outline[1]), outline[2])      # of the fastest corner
+    # looking on ends where a driving cart has passed by with its whole length
+    far = max(seconds, min(look_on / abs(w), (outline[1] - outline[0] + margin) / abs(v) if v else math.inf))
+    soon = driven(v, w, 2 * seconds)
+
+    def in_view(x, y):
+        bx, by = to_base(x, y, soon)
+        return abs(math.atan2(by - view[1], bx - view[0])) <= view[2] / 2
+
+    def path(until):
+        n = math.ceil(until * speed / 0.02)                     # steps of 2 cm at most
+        return [(until * k / n, driven(v, w, until * k / n)) for k in range(n + 1)]
+
+    def touches(x, y, poses):
+        closest = min(outline_gap(*to_base(x, y, cart), outline) for _, cart in poses)
+        return closest < margin and closest < min(outline_gap(x - v * t, y, outline) for t, _ in poses) - 0.001
+
+    near, long = path(seconds), path(far)
+    for x, y, *_ in points:
+        gap = outline_gap(x, y, outline)
+        if gap <= margin + speed * far:
+            seen_on = in_view(x, y)
+            if gap <= margin + speed * (seconds if seen_on else far) and touches(x, y, near if seen_on else long):
+                return True
+    return False
+
+
 # ---------------------------------------------------------------- people walking in
-def moving_things(tracks, pose, age, min_speed=0.4, max_speed=7.0, max_width=1.2):
+def moving_things(tracks, pose, age, min_speed=0.4, fastest=7.0, max_width=1.2):
     """Tracks (fixed frame, `age` seconds old) that clearly move -> (x, y, vx, vy, radius) in base_link, brought up to
     now. Wide or impossibly fast ones are left out: a wall's visible end "moves" when the cart does."""
     out = []
     for tr in tracks:
-        if min_speed <= tr.speed <= max_speed and tr.width <= max_width:
+        if min_speed <= tr.speed <= fastest and tr.width <= max_width:
             x, y = to_base(tr.x + tr.vx * age, tr.y + tr.vy * age, pose)
             vx, vy = to_base(tr.vx, tr.vy, (0.0, 0.0, pose[2]))
             out.append((x, y, vx, vy, tr.width / 2))
@@ -286,14 +343,11 @@ def time_to_touch(things, v, w, body, margin=0.12, horizon=1.8, step=0.1):
     """Seconds until the cart, driven at (v, w), comes within `margin` of a moving thing that keeps its speed and
     direction; inf if not within `horizon`. body = (x_min, x_max, half_width). Whoever is already closer than the
     margin (walking beside the cart) counts only when they would touch it."""
-    def gap(x, y, r):
-        return math.hypot(max(body[0] - x, 0.0, x - body[1]), max(abs(y) - body[2], 0.0)) - r
-    limits = [margin if gap(x, y, r) > margin else 0.0 for x, y, _, _, r in things]
+    limits = [margin if outline_gap(x, y, body) - r > margin else 0.0 for x, y, _, _, r in things]
     for k in range(1, round(horizon / step) + 1):
         t = k * step
-        a = w * t
-        cart = (v * t, 0.0, 0.0) if abs(a) < 1e-6 else (v / w * math.sin(a), v / w * (1 - math.cos(a)), a)
-        if any(gap(*to_base(x + vx * t, y + vy * t, cart), r) <= limit
+        cart = driven(v, w, t)
+        if any(outline_gap(*to_base(x + vx * t, y + vy * t, cart), body) - r <= limit
                for (x, y, vx, vy, r), limit in zip(things, limits)):
             return t
     return math.inf

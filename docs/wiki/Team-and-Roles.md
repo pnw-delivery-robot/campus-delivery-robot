@@ -4,7 +4,7 @@
 | --- | --- | --- | --- |
 | Leads, AI / Perception | Jih, Justin | perception, integration, sim, repo | `perception`, `campus-delivery-robot` |
 | AI / Routing | Andre (senior design) | adaptive rerouting, route graph | `rerouting` |
-| Mechanical | Adrian | chassis, shell, suspension geometry; approves kinematics and mass | `campus-delivery-robot` (`cad/`, `params/`) |
+| Mechanical | Adrian | frame, wheel and caster mounts, bucket; approves kinematics and mass | `campus-delivery-robot` (`cad/`, `params/`) |
 | Mechatronics / Drivetrain | Ian, Hunter | wheels, axles, motors, motor control | `firmware`, `params/` |
 | Electrical | Electrical team | battery, power, wiring | `firmware`, BOM |
 | Cybersecurity / Comms | Cyber team | network, remote access, secrets | all (`robotics-security` skill) |

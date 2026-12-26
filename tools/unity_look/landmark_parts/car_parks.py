@@ -1,4 +1,4 @@
-"""Car parks: the tall light poles, the parking signs at the lots, the residence lot's kiosk and bin enclosure.
+"""Car parks: the tall light poles, the parking signs at the lots, the residence lot's kiosk and bins.
 
 Poles stand where the 2023 15 cm aerial photo shows them (props.LOT_POLES, shared with the props layer so no car is
 parked against one). Signs and kiosk look as public video frames show them, looked at only; where a sign's words cannot
@@ -41,7 +41,11 @@ SIGNS = [
     (83.0, -437.85, 90, "Permit\nParking", "residence lot west, at its entrance from the housing drive; generic"),
 ]
 KIOSK = ((191.3, -450.25), (5.7, 3.2), 2.8)       # centre, size (e, n), eave height: the roof on the photo
-ENCLOSURE = ((204.7, -441.85), (7.5, 6.0), 1.9)   # the bins' walled pad on the photo
+# The bins by the residence lot: lids read off the photo (+/- 0.2 m), (east, north, length, depth), all turned with the pad;
+# heights from their shadows (about 1.6 m long / 1.25). No wall shows round them, and the walk's fork west of them is clear.
+BINS_YAW, BIN_H = -22.0, 1.3
+BINS = [(205.15, -444.65, 1.3, 1.5), (206.4, -445.8, 1.5, 0.8), (208.0, -445.4, 1.5, 1.5), (207.45, -442.6, 1.7, 0.6),
+        (209.75, -442.25, 1.9, 0.7)]
 
 
 def nearest_raised(kit, e, n, r, reach=4.0):
@@ -104,18 +108,12 @@ def kiosk(kit, m, hit):
     kit.box(hit, "steel_grey", (e, n, g + h / 2), (lx - 0.6, ly - 0.6, h))
 
 
-def enclosure(kit, m, hit):
-    """Bins behind brick walls on three sides, open to the lot on the south."""
-    (e, n), (lx, ly), h = ENCLOSURE
-    g = bt.ground(kit, e, n)
-    t = 0.25
-    walls = [((e - lx / 2 + t / 2, n), (t, ly)), ((e + lx / 2 - t / 2, n), (t, ly)), ((e, n + ly / 2 - t / 2), (lx, t))]
-    for c, s in walls:
-        kit.box(m, (0.30, 0.12, 0.08), (*c, g + h / 2), (*s, h))
-        kit.box(hit, "steel_grey", (*c, g + h / 2), (*s, h))
-    for k, x in enumerate((-1.8, 0.4)):
-        kit.box(m, ((0.10, 0.22, 0.45), (0.15, 0.15, 0.15))[k], (e + x, n + 1.2, g + 0.65), (1.9, 1.5, 1.3))
-        kit.box(hit, "steel_grey", (e + x, n + 1.2, g + 0.65), (1.9, 1.5, 1.3))
+def bins(kit, m, hit):
+    """The refuse bins on their pad, as the photo shows them."""
+    for k, (e, n, lx, ly) in enumerate(BINS):
+        g = bt.ground(kit, e, n)
+        for mesh, mat in ((m, ((0.10, 0.22, 0.45), (0.15, 0.15, 0.15))[k % 2]), (hit, "steel_grey")):
+            kit.box(mesh, mat, (e, n, g + BIN_H / 2), (lx, ly, BIN_H), BINS_YAW)
 
 
 def build(kit):
@@ -141,7 +139,7 @@ def build(kit):
         sign(kit, m, hit, *at, bt.ground(kit, *at), facing, text)
         placed.append(f"({at[0]:.1f}, {at[1]:.1f}) {text.splitlines()[0]}: {why}")
     kiosk(kit, m, hit)
-    enclosure(kit, m, hit)
+    bins(kit, m, hit)
     kit.node("lmk_car_parks_things", m, "landmark")
     kit.collider("lmk_car_parks_collision", hit, surface="furniture")
     put.note("car-park poles and signs")
@@ -158,5 +156,6 @@ def build(kit):
     kit.note(f"residence lot kiosk: roof {KIOSK[1][0]} by {KIOSK[1][1]} m centred at {KIOSK[0]} on the hatched island "
              "at the head of the middle row (+/- 0.3 m); eave height 2.8 m from its 1.2 m shadow beyond the roof's edge "
              "is a guess; what is under the roof (a bank of boxes) is a guess", PHOTO, "measured")
-    kit.note(f"bin enclosure: walled pad {ENCLOSURE[1][0]} by {ENCLOSURE[1][1]} m at {ENCLOSURE[0]} (+/- 0.5 m), open to "
-             "the south where its apron meets the lot; brick walls 1.9 m and two bins are a guess", PHOTO, "seen")
+    kit.note(f"residence lot bins: {len(BINS)} lids where the photo shows them (+/- 0.2 m), {BIN_H} m high from their shadows; "
+             "no brick walls: until 25 Dec 2026 a guessed walled pad of 7.5 by 6 m stood across the walk's fork, where the "
+             "photo shows clear concrete and no wall's shadow", PHOTO, "measured")

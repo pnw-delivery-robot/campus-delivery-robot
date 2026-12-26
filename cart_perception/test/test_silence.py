@@ -1,6 +1,6 @@
-"""Fault injection: the real curb detector, 3D front clearance and safety monitor, run together without ROS.
+"""Fault injection: the real curb detector, 3D front clearance, obstacle tracker and safety monitor, run without ROS.
 
-Fake rclpy classes pass the messages between the three nodes; the test plays the sensors, the driver of the cart
+Fake rclpy classes pass the messages between the nodes; the test plays the sensors, the driver of the cart
 and the clocks, and reads what the motors were last told. Logic only: no hardware, no real ROS 2 executor.
 """
 import math
@@ -32,6 +32,21 @@ class Msg(types.SimpleNamespace):
 class Twist:
     def __init__(self, v=0.0, w=0.0):
         self.linear, self.angular = Msg(x=v, y=0.0, z=0.0), Msg(x=0.0, y=0.0, z=w)
+
+
+class Blank:
+    """A message whose fields appear when they are used: lists for the ones that hold many."""
+
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        value = [] if name in ("detections", "markers", "results") else Blank()
+        setattr(self, name, value)
+        return value
+
+
+class Marker(Blank):
+    ADD, DELETEALL, CYLINDER, CUBE = range(4)
 
 
 class World:
@@ -90,14 +105,16 @@ def fake_ros(monkeypatch, world, names):
         m.__dict__.update(members)
         monkeypatch.setitem(sys.modules, name, m)
 
-    for pkg in ("rclpy", "geometry_msgs", "nav_msgs", "sensor_msgs", "std_msgs"):
+    for pkg in ("rclpy", "geometry_msgs", "nav_msgs", "sensor_msgs", "std_msgs", "vision_msgs", "visualization_msgs"):
         fake(pkg)
     fake("rclpy.node", Node=Node)
     fake("rclpy.qos", qos_profile_sensor_data=0)
     fake("rclpy.clock", Clock=lambda clock_type: clock_type, ClockType=Msg(STEADY_TIME="steady"))
     fake("geometry_msgs.msg", Twist=Twist)
     fake("nav_msgs.msg", Odometry=Msg)
-    fake("sensor_msgs.msg", LaserScan=Msg, PointCloud2=Msg, Joy=Msg)
+    fake("sensor_msgs.msg", LaserScan=Msg, PointCloud2=Msg, Imu=Msg, Joy=Msg)
+    fake("vision_msgs.msg", Detection3D=Blank, Detection3DArray=Blank, ObjectHypothesisWithPose=Blank)
+    fake("visualization_msgs.msg", Marker=Marker, MarkerArray=Blank)
     fake("std_msgs.msg", Bool=Msg, Float32=Msg, String=Msg, Empty=Msg)
     nodes = {}
     for name in names:
@@ -118,9 +135,10 @@ class Cart:
     def __init__(self, world, nodes):
         self.w, self.nodes, self.started = world, nodes, False
         self.sensors = {"scan": [9.0] * 319, "cloud": GROUND, "left": FLAT, "right": FLAT}
-        self.late = {"scan": 0.0, "cloud": 0.0, "left": 0.0, "right": 0.0}      # how old each message is when it arrives
+        self.late = {"scan": 0.0, "cloud": 0.0, "left": 0.0, "right": 0.0, "odom": 0.0}      # how old each message is when it arrives
         self.stamp = lambda t: t                # ROS time on the sensors' clock
         self.pose = None                        # (x, y, yaw) of the cart in /odom; None: nobody publishes it
+        self.odom_v = 0.0
         world.params = {k: dict(v) for k, v in PARAMS.items()}
 
     def start(self):
@@ -146,11 +164,12 @@ class Cart:
                 x, y, yaw = self.pose
                 q = Msg(x=0.0, y=0.0, z=math.sin(yaw / 2), w=math.cos(yaw / 2))
                 self.w.publish("/odom", Msg(pose=Msg(pose=Msg(position=Msg(x=x, y=y), orientation=q)),
-                                            twist=Msg(twist=Msg(linear=Msg(x=0.0)))))
+                                            twist=Msg(twist=Msg(linear=Msg(x=self.odom_v))), header=self.header("odom")))
             if self.sensors["scan"] is not None and i % 2 == 0:
                 scan = self.sensors["scan"]
                 self.w.publish("/scan", Msg(ranges=scan(i * DT) if callable(scan) else scan, angle_min=-math.radians(115),
-                                            angle_increment=math.radians(230) / 318, header=self.header("scan")))
+                                            angle_increment=math.radians(230) / 318, range_min=0.05,
+                                            range_max=12.0, header=self.header("scan")))
             if self.sensors["cloud"] is not None and i % 4 == 0:
                 self.w.publish("/lidar3d/points", self._cloud(self.sensors["cloud"]))
             for side in ("left", "right"):
@@ -285,7 +304,7 @@ def test_d_e_reversing_and_turning_are_slow_because_nothing_looks_behind(cart):
     assert cart.run(1, v=-0.8) == (-0.3, 0.0)
     assert cart.run(1, v=0.0, w=-1.2) == (0.0, -0.4)
     assert cart.run(1, v=0.4, w=0.8) == (0.2, 0.4)                      # the same curve, slower
-    cart.run(1, v=0.0, scan=[0.6] * 319)
+    cart.run(1, v=0.0, scan=[0.75] * 319)
     assert cart.run(1, v=0.4, w=1.2) == (0.0, 0.4)                      # blocked ahead: it may still turn away, slowly
 
 
@@ -314,7 +333,7 @@ def test_a_curb_closer_than_both_spots_stays_a_drop(cart):
 
 @pytest.mark.parametrize("sides", [("left",), ("right",), ("left", "right")])
 def test_a_cart_switched_on_at_an_edge_does_not_take_it_for_flat_ground(cart, sides):
-    assert cart.run(20, v=0.8, **{s: LOWER for s in sides}) == (0.0, 0.0)
+    assert cart.run(20, v=0.8, **dict.fromkeys(sides, LOWER)) == (0.0, 0.0)
     assert cart.last("/perception/safety").split()[0] == "no-data:" + ",".join(f"curb-{s}" for s in sides)
     assert cart.run(4, v=0.8, left=FLAT, right=FLAT) == (0.8, 0.0)      # rolled back by hand: now it calibrates
 
@@ -390,42 +409,63 @@ def first_stop(cart, seconds, **kw):
     return None
 
 
-def test_someone_walking_in_from_the_side_stops_the_cart_before_they_are_in_front(cart):
+@pytest.mark.parametrize("command,x,away", [((0.55, 0.0), 1.5, 0.42 + 0.5), ((0.0, 0.4), 0.2, 0.8)], ids=["driving", "turning on the spot"])
+def test_someone_walking_in_from_the_side_stops_the_cart_before_they_are_in_front(cart, command, x, away):
     cart.pose = (0.0, 0.0, 0.0)
-    cart.run(5, v=0.55, scan=someone(1.5, 3.0, 0, 0))
-    t, why = first_stop(cart, 3, v=0.55, scan=someone(1.5, 3.0, 0, -1.2))
-    assert why == "walking-in" and 3.0 - 1.2 * t > 0.42 + 0.5           # at least half a metre outside the corridor
+    v, w = command
+    cart.run(5, v=v, w=w, scan=someone(x, 3.0, 0, 0))
+    t, why = first_stop(cart, 3, v=v, w=w, scan=someone(x, 3.0, 0, -1.2))
+    assert why == "walking-in" and 3.0 - 1.2 * t > away                 # driving: half a metre outside the corridor
 
 
 def test_without_odometry_the_prediction_is_off_says_so_and_the_corridor_still_stops_the_cart(cart):
     cart.run(5, v=0.55, scan=someone(1.5, 3.0, 0, 0))
     assert "predict=off" in cart.last("/perception/safety")
-    t, why = first_stop(cart, 3, v=0.55, scan=someone(1.0, 3.0, 0, -1.2))
-    assert why == "obstacle"
+    assert first_stop(cart, 3, v=0.55, scan=someone(1.0, 3.0, 0, -1.2))[1] == "obstacle"
 
 
-def test_odometry_that_goes_quiet_ends_the_prediction_not_the_other_stops(cart):
+@pytest.mark.parametrize("command", [(0.55, 0.0), (-0.2, 0.0), (0.0, 0.3)])
+def test_odometry_that_was_there_and_goes_quiet_stops_the_cart(cart, command):
+    cart.pose = (0.0, 0.0, 0.0)
+    assert cart.run(5, *command) == command
+    assert "predict=on odom=ok" in cart.last("/perception/safety")
+    cart.pose = None
+    assert cart.run(0.4, *command) == (0.0, 0.0)
+    assert cart.last("/perception/safety").split()[0] == "no-data:odom"
+    assert "predict=off odom=silent" in cart.last("/perception/safety")
+    cart.pose = (0.0, 0.0, 0.0)
+    assert cart.run(0.8, *command) == (0.0, 0.0)                        # back, but not for a second yet
+    assert cart.run(1.0, *command) == command
+
+
+def test_odometry_that_never_came_lets_the_cart_drive_unless_it_is_required(cart):
+    assert cart.run(5, v=0.55) == (0.55, 0.0)
+    assert "predict=off odom=never-heard" in cart.last("/perception/safety")
+
+
+def test_odometry_can_be_required(cart):
+    cart.w.params["safety_monitor"]["require_odom"] = True
+    assert cart.run(5, v=0.55) == (0.0, 0.0)
+    assert cart.last("/perception/safety").split()[0] == "no-data:odom"
+    cart.pose = (0.0, 0.0, 0.0)
+    assert cart.run(2, v=0.55) == (0.55, 0.0)
+
+
+@pytest.mark.parametrize("spoil", [lambda c: setattr(c, "pose", (math.nan, 0.0, 0.0)), lambda c: setattr(c, "odom_v", math.nan),
+                                   lambda c: c.late.update(odom=3.0)], ids=["no place", "no speed", "too late"])
+def test_odometry_that_says_nothing_usable_is_silent(cart, spoil):
     cart.pose = (0.0, 0.0, 0.0)
     cart.run(5, v=0.55)
-    assert "predict=on" in cart.last("/perception/safety")
-    cart.pose = None
-    assert cart.run(1, v=0.55) == (0.55, 0.0)
-    assert "predict=off" in cart.last("/perception/safety")
-    assert cart.run(0.2, v=0.55, scan=[0.6] * 319) == (0.0, 0.0)
+    spoil(cart)
+    assert cart.run(0.5, v=0.55) == (0.0, 0.0)
+    assert cart.last("/perception/safety").split()[0] == "no-data:odom"
 
 
 @pytest.mark.parametrize("walk", [(1.5, 3.0, 0, 0), (1.0, 1.6, 1.2, 0), (3.5, 1.2, -1.2, 0), (1.0, 1.0, 0, 1.2)])
 def test_people_who_stand_pass_beside_or_walk_away_do_not_stop_it(cart, walk):
     cart.pose = (0.0, 0.0, 0.0)
-    cart.run(5, v=0.55, scan=someone(*walk[:2], 0, 0))
-    assert first_stop(cart, 2, v=0.55, scan=someone(*walk)) is None
-
-
-def test_no_turning_on_the_spot_while_someone_walks_in(cart):
-    cart.pose = (0.0, 0.0, 0.0)
-    cart.run(5, v=0.0, w=0.4, scan=someone(0.2, 3.0, 0, 0))
-    t, why = first_stop(cart, 3, v=0.0, w=0.4, scan=someone(0.2, 3.0, 0, -1.2))
-    assert why == "walking-in" and 3.0 - 1.2 * t > 0.8
+    cart.run(5, v=0.55, scan=someone(walk[0], walk[1], 0, 0))
+    assert first_stop(cart, 2, v=0.55, scan=someone(walk[0], walk[1], walk[2], walk[3])) is None
 
 
 # ---------------------------------------------------------------- late data
@@ -459,3 +499,138 @@ def test_the_real_carts_launch_files_run_on_real_time():
     root = Path(__file__).resolve().parents[2]
     for f in ("cart_perception/launch/perception.launch.py", "cart_bringup/launch/control.launch.py"):
         assert re.search(r'DeclareLaunchArgument\("use_sim_time", default_value="false"\)', (root / f).read_text()), f
+
+
+# ---------------------------------------------------------------- the 2D LiDAR is the one that must never be missing
+def test_a_2d_lidar_that_never_spoke_means_no_movement_at_all(cart):
+    for command in ((0.55, 0.0), (0.55, 0.3), (0.0, 0.4), (0.0, -0.4), (-0.3, 0.0)):
+        cart.run(4, *command, scan=None)
+    assert {(m.linear.x, m.angular.z) for m in cart.w.sent["/cmd_vel"]} == {(0.0, 0.0)}
+
+
+@pytest.mark.parametrize("sensor,limit", [("scan", 0.4), ("cloud", 0.5), ("left", 0.4), ("right", 0.4), ("odom", 0.3)])
+def test_how_long_after_the_last_message_the_motors_are_told_to_stop(cart, sensor, limit):
+    cart.pose = (0.0, 0.0, 0.0)
+    assert cart.run(5, v=0.55) == (0.55, 0.0)
+    if sensor == "odom":
+        cart.pose = None
+    else:
+        cart.sensors[sensor] = None
+    quiet = {"scan": DT, "cloud": 3 * DT}.get(sensor, 0.0)              # since its last message, when run() ended
+    driving = True
+    while driving and quiet < 1:
+        driving = cart.run(DT, v=0.55) != (0.0, 0.0)
+        quiet += DT
+    assert limit - 0.001 < quiet < limit + DT + 0.001                   # the limit, and at most one step of 0.05 s
+    assert cart.run(5, v=0.55) == (0.0, 0.0)
+
+
+# ---------------------------------------------------------------- turning beside something
+def poles(*places, r=0.03, far=9.0):
+    """What the 2D LiDAR sees of thin poles at (x, y), with walls far away; it sees nothing behind its 230 degrees."""
+    one = [someone(x, y, 0, 0, r=r, far=far)(0) for x, y in places]
+    return [min(rays) for rays in zip(*one)]
+
+
+BESIDE = (0.0, -0.40)       # right of the right tyre, 10 cm clear: the rear right corner comes round to it in a left turn
+
+
+def test_no_turn_that_swings_the_rear_corner_into_a_pole(cart):
+    assert cart.run(5, v=0.0, w=0.4) == (0.0, 0.4)
+    assert cart.run(0.2, v=0.0, w=0.4, scan=poles(BESIDE)) == (0.0, 0.0)
+    assert cart.last("/perception/safety").split()[0] == "too-close-to-turn"
+    assert "turn=left-blocked" in cart.last("/perception/safety")
+
+
+def test_beside_a_pole_the_other_turn_and_straight_driving_stay_free(cart):
+    cart.run(5, v=0.0, w=0.4, scan=poles(BESIDE))
+    assert cart.run(1, v=0.0, w=-0.4) == (0.0, -0.4)
+    assert cart.run(1, v=-0.3) == (-0.3, 0.0)
+    assert cart.run(1, v=0.55) == (0.55, 0.0)
+    assert cart.run(1, v=0.0, w=0.4) == (0.0, 0.0)
+    assert cart.run(2, v=0.0, w=0.4, scan=poles((3.0, 3.0))) == (0.0, 0.4)
+
+
+def test_left_and_right_are_mirror_images(cart):
+    cart.run(5, v=0.0, scan=poles((0.0, 0.40)))
+    assert cart.run(1, v=0.0, w=-0.4) == (0.0, 0.0)
+    assert "turn=right-blocked" in cart.last("/perception/safety")
+    assert cart.run(1, v=0.0, w=0.4) == (0.0, 0.4)
+
+
+def test_a_curve_that_would_touch_stops_the_cart_and_a_curved_reverse_goes_straight(cart):
+    cart.run(5, v=0.0, scan=poles(BESIDE))
+    assert cart.run(1, v=0.05, w=0.4) == (0.0, 0.0)
+    assert cart.last("/perception/stop") is True
+    assert cart.run(1, v=-0.05, w=0.4) == (-0.05, 0.0)                  # as at a drop-off
+    assert cart.run(2, v=0.55, w=0.05) == (0.55, 0.05)                  # a gentle curve passes it
+
+
+def test_a_turn_stays_refused_for_a_second_after_the_pole_is_gone(cart):
+    cart.run(5, v=0.0, w=0.4, scan=poles(BESIDE))
+    assert cart.run(0.8, v=0.0, w=0.4, scan=[9.0] * 319) == (0.0, 0.0)
+    assert cart.run(1, v=0.0, w=0.4) == (0.0, 0.4)
+
+
+# ---------------------------------------------------------------- old values
+@pytest.mark.parametrize("bad", [math.nan, -1.0, -math.inf])
+def test_a_curb_speed_limit_that_is_no_speed_never_speeds_the_cart_up_or_turns_it_round(cart, bad):
+    cart.run(5, v=0.8)
+    cart.w.subs["/perception/curb"] = []
+    limit = cart.w.subs["/perception/curb_speed_limit"][0]
+    cart.w.subs["/perception/curb_speed_limit"] = []                    # from now on only what this test sends
+    for _ in range(20):
+        limit(Msg(data=0.4))
+        assert cart.run(DT, v=0.8) == (0.4, 0.0)
+    for _ in range(40):
+        limit(Msg(data=bad))
+        assert cart.run(DT, v=0.8) == (0.4, 0.0)
+
+
+def test_a_curb_speed_limit_that_stops_coming_leaves_walking_pace(cart):
+    assert cart.run(5, v=0.8) == (0.8, 0.0)
+    assert "curb_limit=none" in cart.last("/perception/safety")
+    cart.w.subs["/perception/curb_speed_limit"] = []
+    assert cart.run(0.6, v=0.8) == (0.5, 0.0)
+    assert "curb_limit=0.50(old)" in cart.last("/perception/safety")
+
+
+def tilt(pitch):
+    return Msg(orientation=Msg(x=0.0, y=math.sin(pitch / 2), z=0.0, w=math.cos(pitch / 2)))
+
+
+def kinds(cart):
+    return [d.results[0].hypothesis.class_id for d in cart.w.sent["/perception/obstacles"][-1].detections]
+
+
+def test_an_old_tilt_does_not_turn_an_obstacle_into_ground(cart):
+    cart.w.params["lidar_obstacles"] = {**OUTLINE, "lidar_x": 0.09}
+    cart.start()
+    cart.nodes["lidar_obstacles"].LidarObstacles()
+    cart.run(1, scan=poles((3.0, 0.0), r=0.15, far=math.inf))
+    for _ in range(10):
+        cart.w.publish("/imu", tilt(0.08))
+        cart.run(DT)
+    assert kinds(cart) == ["possible_ground"]
+    cart.run(1)                                                         # the IMU has gone quiet
+    assert kinds(cart) == ["obstacle"]
+    cart.w.publish("/imu", tilt(math.nan))
+    cart.run(2 * DT)
+    assert kinds(cart) == ["obstacle"]
+
+
+def test_an_obstacle_is_told_in_every_scan_while_odometry_goes_and_comes_back(cart):
+    cart.start()
+    cart.nodes["lidar_obstacles"].LidarObstacles()
+    cart.pose = (0.0, 0.0, 0.0)
+    cart.run(2, scan=poles((3.0, 0.5), r=0.15, far=math.inf))
+    ids = []
+    for pose in (None, (5.0, 2.0, 1.0)):                                # it drove on while nobody told
+        cart.pose = pose
+        for _ in range(20):
+            cart.run(2 * DT)
+            (d,) = cart.w.sent["/perception/obstacles"][-1].detections
+            assert math.dist((d.bbox.center.position.x, d.bbox.center.position.y), (3.0, 0.5)) < 0.2
+            assert d.results[0].hypothesis.class_id == "obstacle"
+            ids.append(d.id)
+    assert len(set(ids)) == 1
