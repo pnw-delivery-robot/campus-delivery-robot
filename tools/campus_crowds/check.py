@@ -26,7 +26,7 @@ def simulate(walks, net, out: Path, kind, seed, what_if=None, middle=False, para
     routes, lost = walk.assign(trips, walks, seed)
     walk.write_people(routes, out / "people.xml")
     walk.run_sumo(net, out / "people.xml", out, seed=seed + 1)
-    entries, walked = walk.read_back(out, walks, routes)
+    entries, walked = walk.read_back(out, routes)
     return routes, entries, walked, drawn, lost
 
 
@@ -57,7 +57,9 @@ def one_day(job):
     routes, entries, walked, drawn, _ = simulate(walks, net, out, kind, seed, what_if)
     start = busiest_start(kind, routes)
     n = len(walks.edges)
-    at = lambda a, b: np.bincount(entries[(entries[:, 1] >= a) & (entries[:, 1] < b), 0].astype(int), minlength=n)  # noqa: E731
+
+    def at(a, b):
+        return np.bincount(entries[(entries[:, 1] >= a) & (entries[:, 1] < b), 0].astype(int), minlength=n)
     five, four = at(start - 600, start - 300), at(start - 7200, start + 7200)
     shape = [(int(five[i]), int(four[i])) for i in range(n) if five[i] >= MIN_COUNT]
     hours = np.bincount((entries[:, 1] // 3600).astype(int), minlength=24)

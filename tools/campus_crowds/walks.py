@@ -92,7 +92,7 @@ class Walks:
         net = out / "walks.net.xml"
         r = subprocess.run([netconvert, "-n", str(out / "w.nod.xml"), "-e", str(out / "w.edg.xml"), "-o", str(net),
                             "--walkingareas", "--no-turnarounds", "--offset.disable-normalization", "--no-warnings",
-                            "--geometry.max-angle", "180"], capture_output=True, text=True)
+                            "--geometry.max-angle", "180"], capture_output=True, text=True, check=False)
         if r.returncode:
             raise RuntimeError(r.stderr[-2000:])
         return net

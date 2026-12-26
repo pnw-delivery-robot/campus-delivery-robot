@@ -17,12 +17,13 @@ import datetime
 import json
 import sys
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import yaml  # noqa: E402
+import yaml  # noqa: E402 - found through the path above
 
-from campus_crowds import check, export, walk, walks  # noqa: E402
-from campus_crowds.day import PARAMS, day_type  # noqa: E402
+from campus_crowds import check, export, walk, walks  # noqa: E402 - found through the path above
+from campus_crowds.day import PARAMS, day_type  # noqa: E402 - found through the path above
 
 
 def main():
@@ -46,7 +47,7 @@ def main():
         verdict, _ = check.run(w, net, a.out, range(lo, hi + 1), a.workers, {"people": a.people} if a.people != 1 else None, a.people != 1)
         print(json.dumps(verdict, indent=1))
         return
-    date = datetime.date.fromisoformat(a.date) if a.date else datetime.date.today()
+    date = datetime.date.fromisoformat(a.date) if a.date else datetime.datetime.now(ZoneInfo("America/Chicago")).date()
     changes = dict(c.split("=", 1) for c in a.change)
     if not {a.what_if, *changes.values()} <= set(p["what_ifs"]):
         sys.exit(f"a what-if must be one of: {', '.join(p['what_ifs'])}")

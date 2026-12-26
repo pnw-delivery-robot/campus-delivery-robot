@@ -40,6 +40,10 @@ def route_edges(walks):
     return out
 
 
+def quarter(q):
+    return f"{q // 4:02d}:{q % 4 * 15:02d}"
+
+
 def _one(job):
     walks, net, out, kind, seed, what_if = job
     out = Path(out) / f"v{seed}"
@@ -65,11 +69,10 @@ def day(walks, net, out: Path, date, kind, name, what_if, versions, workers=3):
         for g in sorted(per):
             for q in np.nonzero(per[g].max(0))[0]:
                 v = per[g][:, q]
-                w.writerow([date, name, g, f"{q // 4:02d}:{q % 4 * 15:02d}", int(v.min()), int(np.median(v)), int(v.max())])
+                w.writerow([date, name, g, quarter(q), int(v.min()), int(np.median(v)), int(v.max())])
     route = cart.route(walks)
     on_route = np.median(c[:, route].max(1), 0)             # the fullest walk of the cart's way, each quarter hour
     order = np.argsort(-on_route)
-    quarter = lambda q: f"{q // 4:02d}:{q % 4 * 15:02d}"    # noqa: E731
     s = {"date": str(date), "day": kind, "what_if": name, "simulation_only": True, "versions": versions,
          "walks_on_campus": sorted(g[1] for g in got),
          "cart_way_busiest_quarters": [[quarter(q), int(on_route[q])] for q in order[:4] if on_route[q] > 0],
@@ -84,6 +87,10 @@ KINDS = {"MW": "classes", "TT": "classes", "F": "classes", "Sa": "Saturday class
          "closed": "campus closed"}
 
 
+def times(quarters):
+    return ", ".join(f"{q} ({k})" for q, k in quarters[:3])
+
+
 def week(walks, net, out: Path, days, what_ifs, versions, workers=3):
     """days: [(date, kind, what-if)]. One folder of counts per open day, and one table a person can read."""
     rows = []
@@ -96,9 +103,8 @@ def week(walks, net, out: Path, days, what_ifs, versions, workers=3):
         folder.mkdir(parents=True, exist_ok=True)
         s = day(walks, net, folder, date, kind, name, what_ifs[name], versions, workers)
         n = s["walks_on_campus"]
-        times = lambda key: ", ".join(f"{q} ({k})" for q, k in s[key][:3])  # noqa: E731
-        rows.append(f"| {date:%a %d %b} | {label} | {n[0]:,} to {n[-1]:,} | {times('cart_way_busiest_quarters')} | "
-                    f"{times('cart_way_quietest_quarters_9_to_17')} |")
+        rows.append(f"| {date:%a %d %b} | {label} | {n[0]:,} to {n[-1]:,} | {times(s['cart_way_busiest_quarters'])} | "
+                    f"{times(s['cart_way_quietest_quarters_9_to_17'])} |")
     text = "\n".join([
         f"# People on campus, week of {days[0][0]}", "",
         "**Simulation only. The people are invented** from a partly guessed timetable; nobody has counted real ones. Trust which times are "

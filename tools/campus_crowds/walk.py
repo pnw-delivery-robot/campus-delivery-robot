@@ -53,7 +53,7 @@ def assign(trips, walks, seed):
         end = lot(t.person, a) if b == LOTS else walks.doors[b]
         taste = int(rng.integers(TASTES))
         # the door that gives the shortest way
-        best = min(((walks.tree(taste, s)[0][e], s, e) for s in start for e in end))
+        best = min((walks.tree(taste, s)[0][e], s, e) for s in start for e in end)
         if best[0] == 0:
             continue
         ids = walks.edge_ids(walks.tree(taste, best[1])[1][best[2]])
@@ -77,22 +77,22 @@ def run_sumo(net, people, out: Path, step=0.5, seed=1):
     r = subprocess.run([tool("sumo"), "-n", str(net), "-r", str(people), "--step-length", str(step), "--seed", str(seed),
                         "--tripinfo-output", str(out / "trips.xml"), "--vehroute-output", str(out / "ways.xml"),
                         "--vehroute-output.exit-times", "--no-step-log", "--ignore-route-errors", "--time-to-teleport", "-1",
-                        *STRIPS, "--log", str(log)], capture_output=True, text=True)
+                        *STRIPS, "--log", str(log)], capture_output=True, text=True, check=False)
     if r.returncode:
         raise RuntimeError(r.stderr[-2000:])
 
 
-def read_back(out: Path, walks, routes):
+def read_back(out: Path, routes):
     """-> (entries, walked): entries = array of (edge id, enter s, person); walked = (id, metres, seconds, wished speed)."""
     entries = []
     for _, el in ET.iterparse(out / "ways.xml"):
         if el.tag != "person":
             continue
-        i = int(el.get("id")[1:])
+        i = int(el.attrib["id"][1:])
         w = el.find("walk")
         if w is not None and w.get("exitTimes"):
             t = float(el.get("depart"))
-            for e, x in zip(w.get("edges").split(), w.get("exitTimes").split()):
+            for e, x in zip(w.attrib["edges"].split(), w.attrib["exitTimes"].split()):
                 entries.append((int(e[1:]), t, i))
                 t = float(x) if float(x) >= 0 else t
         el.clear()
@@ -100,7 +100,7 @@ def read_back(out: Path, walks, routes):
     for _, el in ET.iterparse(out / "trips.xml"):
         if el.tag == "personinfo":
             w = el.find("walk")
-            i = int(el.get("id")[1:])
+            i = int(el.attrib["id"][1:])
             if w is not None and float(w.get("duration")) > 0:
                 walked.append((i, float(w.get("routeLength")), float(w.get("duration")), routes[i][1]))
             el.clear()

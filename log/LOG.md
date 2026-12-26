@@ -12,6 +12,145 @@ Records: `docs/ideas/2026-12-26-*.md`.
 Not done: PNW's real class times, any count of real people, the same people in Unity.
 Next: the real timetable, one 30-minute count.
 
+## 2026-12-26 (buildings.py split into the parts it is made of) · Claude, for Jih · clean/split-buildings
+Goal: Jih, 26 Dec: "split the code too". The second of the long files.
+Did: `tools/unity_look/buildings.py` (2,393 lines) is now the command only. The code is in `tools/unity_look/building_parts/`: what we know of
+each building in `styles.py`, and doors, windows, walls, roofs and slabs, materials, the glTF writer and the manifest in files of their
+own; `layer.py` calls them in order. The function that read a door's place from the words had 70 paths through it; each kind of place is
+now a function of its own. The names `landmark_kit.py` and the interiors import still come from `buildings`.
+Evidence: from the same generator run, `campus_buildings.glb` (8.8 MB) and its manifest are the same byte for byte as with main's version,
+except the commit and time stamps. The old and the new reader of door words agree on 10,680 combinations of our notes' words.
+18 new tests in `tools/tests/`; CI runs every `build_all.py` check. Unity was not run: its input is the same.
+Next: `ground.py`, `props.py` and `landmark_kit.py` after the running campus round is merged.
+
+## 2026-12-26 (unity_export.py split into the parts it is made of) · Claude, for Jih · clean/split-unity-export
+Goal: Jih, 26 Dec: "split the code too". The first of the long files.
+Did: `tools/unity_export.py` (1,855 lines) is now the command only (128 lines). The code is in `tools/truth_layer/`: reading the SDF,
+triangles, shells, doors, front panels, the glTF writer, the manifest, and `export.py`, which calls them in order. The 400-line
+`export()` became ten steps. The names other tools import still come from `unity_export`. New `tools/tests/`, run in CI.
+Evidence: from the same generator run, `campus.glb` (23.2 MB), `campus_manifest.json` and `cart.json` are the same byte for byte as with
+main's version, except the commit and time stamps. Unity was not run: its input is the same.
+Next: `tools/unity_look/buildings.py`; `ground.py`, `props.py` and `landmark_kit.py` after the running campus round is merged.
+
+## 2026-12-26 (the cart's speeds are written in one place) · Claude, for Jih · fix/one-speed
+Goal: Jih, 26 Dec: the speed in `params/cart.yaml` is the source of truth; everything else agrees with it.
+Did: the gamepad's full speed was typed into `cart_bringup/config/gamepad.yaml`; `control.launch.py` now sets it from
+`drivetrain.max_speed`. The keyboard teleop reads it too, and Shift can no longer ask for more (with `--speed 0.8` it asked for 1.2).
+`teleop_mux_check.py` now starts the launch file the cart uses, gamepad half included, instead of its own copy of the command.
+`tests/cart_speed_check.py`, new in CI, fails when code or configuration repeats either speed, or a page names an old one.
+New speeds, Jih, 26 Dec: 0.55 m/s when the cart drives itself (was 0.80), 0.60 m/s at most (was 0.85). By hand: W 0.40 (was 0.55), Shift + W
+0.60 (was 0.83), the gamepad's full speed 0.60 (was 0.85), its walking button as before. Nothing about stopping changed. The rest of
+the new cart (wheels, brakes, `max_decel`) stays in pull request 73.
+Found by it: the routing page and the routing skill for Andre said the cart's service speed is 1.0 m/s; it was 0.80.
+Motor numbers at the new speeds: `gen_model.py`, `placement_eval.py` and `power_budget.py` pass. By their sums the cart stops in 0.14 m
+from its normal speed (0.25 before) and drives 4.2 h by day (3.9).
+Cost: in the old simulator one caster needed 0.6 m/s for a 25 mm lip and 0.85 for 30 mm (simulation only). At 0.55 m/s that leaves 20 mm.
+Not done: the Unity drive tests have not run at the new limit. They start from `max_speed`, so the results in CLAUDE.md are for 0.85 m/s.
+No code on the real cart reads `service_speed` yet: there is no navigation launch. Whoever writes it must read it from the file.
+Not changed: speeds that say how a test was driven.
+Evidence: the check lists 7 copies before this change and 0 after; planted ones are found. The mux and quit tests run in CI's `ros` job.
+
+## 2026-12-26 (code checks that only let the numbers go down) · Claude, for Jih · feat/code-checks
+Goal: Jih, 26 Dec: clean the code and docs, find dead code and bad practice, and add harnesses against bad code. This is the harness.
+Did: `tools/quality/check.py` measures lint, types, dead code, copied code and size on `main` and in the working copy, and fails on new
+findings only; a CI job runs it. `tools/quality/functions.py "what it does"` searches the functions there are, Python and C#. A Claude Code
+hook (`.claude/settings.json`) runs the quick part after each edit. CLAUDE.md section 9 and the pull request template ask for both.
+Why this way, and which tools were left out: `tools/quality/README.md`.
+Evidence: `tools/quality/tests` 14 passed: every planted fault in `tests/planted/` is found, the good file has none, the hook reports a
+planted edit. Tried on pull requests 73 and 74 before they merge: rules that only complained about house style were taken out.
+Found on `main`: 1,148 findings. The largest: 165 functions made in a loop that read the loop's variable later, 17 files over
+800 lines, a point-in-polygon test written in nine places, 15 functions nobody calls. None is fixed here.
+Not done: no C# types or Unity analyzers (they need Unity's assemblies); no formatter, on purpose.
+Next: clean one area per pull request; an AI reviewer for what these checks cannot see.
+
+## 2026-12-26 (eight pictures of the old simulator removed) · Claude, for Jih · docs/remove-old-pictures
+Goal: Jih, 26 Dec: "old prs and stuff removed since it makes no sense. we want to keep everything up to date with new data".
+Did: removed eight pictures of 2 Dec from `docs/img/`, all from the Gazebo simulator that D-024 removed. `campus_aerial`, `campus_calumet`,
+`campus_route`, `campus_trees`, `campus_walkway`: the campus is now `docs/img/pnw_hammond_map.png` and the Unity campus. `cart_onboard`,
+`cart_three_quarter`, `sim_dashboard`: the cart is now `docs/img/cart_design_2026-12-25.png` and `docs/current-design.md`.
+Evidence: each picture was opened; no page, script or test names one, only older entries of this log. Git history keeps them.
+Kept on purpose: dated reports and research, and `docs/design-v2.md` and `cad/renders/` until pull request 73 replaces them.
+
+## 2026-12-26 (a check that the pages give the map's numbers) · Claude, for Jih · feat/route-number-check
+Goal: the route length and graph size in the pages can't drift from the map again (the entry below fixed them by hand).
+Did: `tests/route_numbers_check.py`, in CI's `params` job: works out the route length, nodes and edges from the committed graph and fails when a
+live page gives others. Dated records are not read. Also corrected: the wiki source and the `routing-interface` skill called edge ids stable, but
+the last two map rounds that touched the graph renumbered over 660 of about 960; the `campus-replica` skill said Unity has no route test, it has.
+Tested on the map now on `main`: a second shortest-path method on the drawn lines gives 325.52 m too; no edge's length is more than 5 mm off its
+line; every edge of the route but the last is an OpenStreetMap walk and lies on a walk or the service drive in the 2023 photo; the doors are 304 m
+apart in a straight line. The last 34 m, at Calumet Hall, are an estimate, and the route starts 6.6 m from SULB's west door: the pages say so.
+Evidence: `tests/route_numbers_test.py` in CI (276m, 364 meters and 364-metre count as well). On the pages as they were before the fix the check
+finds the wrong numbers, now 0. No simulator was run.
+Next: the same for the cart's size and wheels, once pull request 73 merges.
+
+## 2026-12-26 (the route survey shows today's route) · Claude, for Jih · docs/survey-route-now · issue #14
+Goal: whoever walks the route measures the right places. The survey's map was from 2 Dec: 364 m, ending 28 m west of today's Calumet Hall door.
+Did: map, stop table and 17 expected values in `docs/survey/` redone from the committed map: 325.5 m, one road-level stretch from B1 to C2 (39.3 m),
+one drive crossing at E (6.7 m), end at (-76.9, -289.8). The questions did not change. C2's ramp (width, place) is the one read off the 2023 photo in campus round 6, not on `main` yet.
+Evidence: stops placed on the generator's route and ramps (within 0.3 m); the picture looked at. Nothing measured on site.
+Not done: the fill-in Sheet in Jih's Claude account still has the old values.
+Next: walk it (RG-R1), B1 and E2 first: those two ramps are only assumed.
+
+## 2026-12-26 (one route length on every live page) · Claude, for Jih · docs/one-route-length
+Goal: Jih, 26 Dec: everything has to agree. The route first; size, wheels, brakes and speed follow the new cart (pull request 73).
+Did: SULB to Calumet Hall is 325.5 m, with 285 nodes and 678 edges in the graph: worked out again from the committed map. It measures the planned
+line on the map along the middle of the walks; nobody has measured it on foot. It starts where the walk ends, 6.6 m from SULB's west door, and its
+last 34 m (the drive and the plaza at Calumet Hall) are an estimate. The other 291.6 m are OpenStreetMap walks, seen on the 2023 photo. The 319.9 m in the 25 Dec entry is what the simulated cart drove: it cuts corners and stops within
+1 m of the goal. The wiki source said 276 m (the map of 1 Dec) and an old graph size, `docs/campus-accuracy.md` an old size, STATUS 356 m, and the
+map picture rounded to 326 m; all say 325.5 now. The `routing-interface` skill's
+1.0 m/s is gone (it points at the params) and its indoor links are 8, 416.9 m.
+Left as dated records: this log, `docs/reports/`, `docs/spikes/`, `docs/unity/research/`, and the 356.2 m "in the export of 10 Dec" in
+`docs/unity/campus-import.md` and a comment in `CampusScaleTests.cs`.
+Evidence: `gen_campus.py` run again: the graph is byte for byte the committed one, route 325.5 m; a second
+shortest-path method on the drawn lines gives the same. A script that compares the
+pages with the graph found 3 wrong numbers before the edits and 0 after. No simulator was run.
+Not done: Andre's page still says 276 m (it is Andre's). The published wiki follows by itself (the entry below).
+Next: match size, wheels, brakes and speed when pull request 73 merges.
+
+## 2026-12-26 (the public wiki follows docs/wiki by itself) · Claude, for Jih · feat/wiki-sync
+Goal: Jih, 26 Dec: a GitHub job that updates the public wiki each time `docs/wiki/` changes on `main`. It was copied by hand and drifted for weeks.
+Did: `.github/workflows/wiki-sync.yml` (pushes to `main` that touch `docs/wiki/`, or by hand from the Actions tab, `main` only) and
+`tools/wiki_sync.py`. A page on the wiki is replaced only when its text is one `docs/wiki/` had at some commit. Anything else was typed on the wiki:
+the job then writes nothing, shows the edit and fails. Pages only the wiki has stay.
+Evidence: `tests/wiki_sync_test.py`, 6 passed (in CI's `params` job). On copies of the real wiki: today's needs no change, the one of 1 Dec ends up
+identical to `docs/wiki/`, a second run does nothing, a hand edit stops it. The job's own steps ran against a local copy, never on GitHub yet.
+Problems found: GitHub has no permission for the wiki alone, so the job's token can write to the code too, for that job only. `main` has no branch
+protection (GitHub's API says so), though `docs/wiki/How-We-Work.md` says it has.
+Limits: someone who puts an older copy back on the wiki by hand is not noticed, because that text is one of ours.
+Next: merge when Jih says so; the merge changes `docs/wiki/Home.md`, so it is the job's first real run.
+
+## 2026-12-26 (the docs describe the current cart; the six-wheel idea is out) · Claude, for Jih · docs/two-wheel-cart
+Goal: Jih, 26 Dec: remove the six-wheel idea everywhere, and describe the current CAD design and the newest perception work instead.
+Did: new `docs/current-design.md`: the cart of pull request 73 and the perception of pull request 74 next to what `main` has, and why the cart
+is not ready to build. README, how-it-works, architecture, roadmap, design-v2, references, sensors, the wiki source, `cad/README.md`, CLAUDE.md
+and three skills point at it or lost their six-wheel text. `docs/cad-research-by-team.md` and `goals/research_goals.yaml` rewritten for this
+cart: goals A1, A4 (shell), D2, D3, D6, D7 left the file, their GitHub issues stay. The old spending plan left the budget page (link to its history).
+Left as dated records: this log; D-001, D-002, D-005 and D-011, now marked as replaced; the reports of 2 and 3 Dec and both spikes, which
+already say so where they used that cart; `tools/base_sizing.py`, whose old motors are the comparison in its report.
+`params/cart.yaml`: one comment line removed, no number changed.
+Evidence: 69 links in the changed pages checked by script; `gen_model.py`, `placement_eval.py`, `power_budget.py` pass; `cart_perception/test` 18
+passed, `unity_bridge/tests` 63 passed; the goals file still loads in `tools/seed_issues.py` (dry run). Unity was not run.
+Not done: the published wiki and issues 3, 6, 10, 13, 18 and 19 still have old text; they change when this merges. The cart's ninth CAD round
+is not on GitHub, so it is not described.
+Next: when pull requests 73 and 74 merge, drop the "on `main` today" columns in `docs/current-design.md`.
+
+## 2026-12-25 (the goal, how the robot works, and what is proven) · Claude, for Jih · docs/goal-and-proof
+Goal: Jih, 25 Dec: have it really well documented how everything works, and test new ideas in the open, as a team.
+Did: `docs/GOAL.md` (the goal and how we work toward it), `docs/how-it-works.md` (one delivery step by step, what happens when
+something fails, five levels of proof), `docs/ideas/` (a one-page template for trying a tool, and a list of ideas tested, dropped ones
+included). README's "What works today" was from 10 Dec and said Unity's Play mode was never run; it has run since 17 Dec. It now gives
+a level of proof per row. The same correction in `docs/architecture.md`, `docs/roadmap.md`, `docs/design-v2.md` and BLOCKERS.
+Fixed: CI's `params` job failed on `main` since cf21e28, because the campus generator now needs shapely and scipy, which the job did
+not install.
+Evidence: `cart_perception/test` 18 passed, `unity_bridge/tests` 63 passed (Python 3.10.12); the `params` job's generator, buildings,
+placement and power steps run in a clean environment; every link and file path in the new pages checked by script. Unity was not run
+for this entry: its results are the ones in the entries below.
+Problems found: the failure rates (pull request 73) come from MuJoCo and our own top-view model, not from Unity, the simulator of
+record (D-022). The pages say so.
+Left for later: `docs/unity/README.md`, `docs/unity/life.md` and the wiki's Getting-Started still say Play mode was never run; the campus
+session corrects them in its next round. Rows about pull requests 73 and 74 need an update when those merge.
+Next: Jih reviews; the crowd simulation is the first to use the template.
+
 ## 2026-12-25 (rounds 4 and 5 run in Unity on a separate copy) · Claude, the campus session in the cloud · feat/campus-round-3
 Did: the two entries below, with main at 2379f2c and the private interiors, built and tested in Unity on Jih's Mac, in a copy.
 Results, SIMULATION ONLY: BuildAll, Report 0 errors; EditMode 124 passed, 1 skipped; PlayMode `CartCampusTests` 3/3 (319.9 m of

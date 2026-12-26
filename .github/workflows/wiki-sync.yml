@@ -1,0 +1,39 @@
+# Copies docs/wiki/ to the public wiki when a push to main changes it, or by hand from the Actions tab ("Run workflow").
+# It never replaces a page that someone edited on the wiki itself: then it fails, shows the edit and writes nothing.
+name: Wiki
+on:
+  push:
+    branches: [main]
+    paths: ["docs/wiki/**"]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: wiki
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'      # a run by hand from another branch does nothing
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write                        # GitHub has no permission for the wiki alone: this covers the code too
+    steps:
+      # Pinned to a commit, and the token is not left on disk: only the push step below gets it.
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5    # v4.3.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: Update a copy of the wiki
+        run: |
+          git clone --quiet "https://github.com/${GITHUB_REPOSITORY}.wiki.git" "$RUNNER_TEMP/wiki"
+          python3 tools/wiki_sync.py --wiki "$RUNNER_TEMP/wiki"
+      - name: Push it, if a page changed
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/wiki"
+          git add --all
+          if git diff --cached --quiet; then echo "The wiki already matches docs/wiki/."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Sync with docs/wiki at ${GITHUB_SHA::7}"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          # No --force: if someone edits the wiki meanwhile, the push is refused and this run fails.
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $auth" push --quiet origin HEAD

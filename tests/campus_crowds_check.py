@@ -8,16 +8,16 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from campus_crowds.check import BAND, MIN_COUNT, SLOWER, SPEED, STUCK_TRIPS, judge  # noqa: E402
-from campus_crowds.day import LOTS, PARAMS, clock, day_type, make_day  # noqa: E402
+from campus_crowds.check import BAND, MIN_COUNT, SLOWER, SPEED, STUCK_TRIPS, judge  # noqa: E402 - found through the path above
+from campus_crowds.day import LOTS, PARAMS, clock, day_type, make_day  # noqa: E402 - found through the path above
 
 p = yaml.safe_load(PARAMS.read_text())
-failed = 0
+failed = []
 
 
 def ok(what, good):
-    global failed
-    failed += not good
+    if not good:
+        failed.append(what)
     print(("ok    " if good else "FAIL  ") + what)
 
 
@@ -33,9 +33,17 @@ ok("the same seed gives the same day", a == b)
 ok("another seed gives another day", a != walks("MW", 2))
 n = {k: len(walks(k)) for k in ("MW", "TT", "F", "Sa", "Su", "break", "closed")}
 ok(f"weekdays are busiest, a closed campus is empty {n}", min(n["MW"], n["TT"]) > n["F"] > n["Sa"] and n["break"] < n["F"] and n["closed"] == 0)
-come = lambda **w: sum(t.origin == LOTS for t in walks("MW", **w))  # noqa: E731
+
+
+def come(**w):
+    return sum(t.origin == LOTS for t in walks("MW", **w))
+
+
+def noon(**w):
+    return sum(t.target == p["places"]["union"] and clock("11:00") <= t.depart <= clock("13:30") for t in walks("MW", **w))
+
+
 ok("snow and online classes bring fewer cars", come(come=0.1) < come(come=0.6) < come())
-noon = lambda **w: sum(t.target == p["places"]["union"] and clock("11:00") <= t.depart <= clock("13:30") for t in walks("MW", **w))  # noqa: E731
 ok("free lunch fills the Student Union", noon(lunch=1.6) > 1.2 * noon())
 ok("nobody walks to where they are", all(t.origin != t.target for t in a))
 ok("every guess has a low, a middle and a high in order", all(

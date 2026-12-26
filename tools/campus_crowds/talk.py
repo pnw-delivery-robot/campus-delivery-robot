@@ -55,13 +55,13 @@ def counter():
     from camel.utils import BaseTokenCounter
 
     class ByLength(BaseTokenCounter):
-        def count_tokens_from_messages(self, messages):
+        def count_tokens_from_messages(self, messages):  # noqa: DEAD - camel calls it
             return sum(len(str(m.get("content") or "")) // 4 + 8 for m in messages)
 
         def encode(self, text):
             return list(range(len(text) // 4 + 1))
 
-        def decode(self, token_ids):
+        def decode(self, token_ids):  # noqa: ARG002 - camel's own signature
             return ""
     return ByLength()
 
@@ -120,9 +120,10 @@ def alone(name, run, url):
 
 
 def summary(name, run, t, said, talk):
-    yes = lambda key, s: bool(re.search(key + r"\s*=\s*yes", s, re.I))  # noqa: E731
-    clear = [s for s in said if all(re.search(k + r"\s*=\s*(yes|no)", s, re.I) for k in ("CAMPUS", "UNION_AT_NOON", "NELSON_BUILDING"))]
-    share = lambda key: round(sum(yes(key, s) for s in clear) / max(1, len(clear)), 3)  # noqa: E731
+    clear = [s for s in said if all(re.search(k + r"\s*=\s*(yes|no)", s, re.IGNORECASE) for k in ("CAMPUS", "UNION_AT_NOON", "NELSON_BUILDING"))]
+
+    def share(key):
+        return round(sum(bool(re.search(key + r"\s*=\s*yes", s, re.IGNORECASE)) for s in clear) / max(1, len(clear)), 3)
     return {"what_if": name, "run": run, "minutes": round((time.time() - t) / 60, 1), "clear_answers": len(clear),
             "campus": share("CAMPUS"), "union_noon": share("UNION_AT_NOON"), "nelson": share("NELSON_BUILDING"),
             "own_timetable": WITH_CLASS / STUDENTS, "comments": len(talk), "sample": talk[:4], "answers": said}

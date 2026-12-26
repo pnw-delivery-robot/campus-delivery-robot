@@ -1,0 +1,29 @@
+{
+  "include": [
+    "tools",
+    "tests",
+    "unity_bridge",
+    "cart_perception",
+    "cart_bringup",
+    "cad/src"
+  ],
+  "exclude": [
+    "tools/blender",
+    "tools/quality/tests/planted"
+  ],
+  "extraPaths": [
+    "tools",
+    "tools/unity_look",
+    "tests",
+    "cart_perception",
+    "cad/src",
+    "tools/decision_logger"
+  ],
+  "pythonVersion": "3.10",
+  "typeCheckingMode": "standard",
+  "reportMissingImports": "none",
+  "reportMissingModuleSource": "none",
+  "reportOperatorIssue": "none",
+  "reportArgumentType": "none",
+  "reportAttributeAccessIssue": "error"
+}
