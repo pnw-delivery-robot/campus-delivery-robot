@@ -88,7 +88,7 @@ def cut_ground_under_buildings(soups: dict, regions: dict, keep_inside=("collisi
         g = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
         if np.any(np.abs(g[:, 2]) < 1e-9 * np.maximum(np.linalg.norm(g, axis=1), 1e-12)):
             raise ValueError(f"{name}: an upright triangle; only ground surfaces are cut along the building outlines")
-        polys = shapely.polygons(P[:, :, :2])
+        polys = np.asarray(shapely.polygons(P[:, :, :2]))
         hit = shapely.intersects(allr, polys) & ~shapely.touches(allr, polys)
         keep_out, add_out = [P[~hit]], []
         removed = 0.0
