@@ -23,8 +23,10 @@ deliverables:
   code_checks: working   # 26 Dec: tools/quality/, new findings only; planted faults found (LOG)
   overview_docs: working   # GOAL, how-it-works, ideas (25 Dec), current-design (26 Dec); links checked; the idea template not used yet
   agent_skills: working   # 24 Dec: cad-orchestrator written, no round run yet (LOG)
+  campus_crowds: in_progress   # 26 Dec: invented people from a partly guessed timetable, SUMO; cart stuck 0 of 60 trips; shape of a day fails; MiroFish's engine dropped; not in Unity; simulation only
   robustness_dr: working   # simulation only
 known_issues:
+  - campus_crowds_bunch_at_class_changes_about_four_times_more_than_published_counts   # guessed timetable; docs/ideas/2026-12-26-sumo-class-change.md
   - grass_numbers_are_chosen_not_measured_rolling_resistance_0p2_plus_0p2_per_mps_lip_1p5_cm   # docs/reports/2026-12-09-grass/
   - ground_friction_has_no_effect_in_the_finalized_gazebo_build_only_the_wheels_friction_counts   # DART 6.19.5, gz-physics 7.5.0; history (D-022)
   - simulated_motors_have_a_flat_torque_cap_with_the_default_cap_the_cart_does_not_slow_on_grass   # BLOCKERS
