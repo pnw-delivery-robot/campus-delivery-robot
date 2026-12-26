@@ -1,5 +1,17 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (people on campus from a class timetable; MiroFish tried) · Claude, a session in the cloud · feat/campus-crowds
+Did: Jih, 25 Dec: "add scheduled mirofish for campus. update doc for mirofish simulation, I really need the bot to see that the campus would
+behsve like a campus", and to add SUMO and AgentSociety where they fit. New `tools/campus_crowds/` (people from PNW's calendar and a
+partly guessed timetable, walked by SUMO 1.29.0 over the route graph, the cart among them with its own stopping rule), numbers in
+`params/campus_day.yaml`, check `tests/campus_crowds_check.py`, how it works in `docs/campus-crowds.md`. Pass lines were written before any run.
+Results, SIMULATION ONLY, invented people, 60 random weekdays: the cart at 0.55 m/s stuck on 0 of 60 trips (longest stand 52 s), middle
+trip 2.3 % slower; at the old 0.80 m/s 1 of 60 stuck, at the same corner; walking speed 1.32 m/s; **the shape of a day FAILS**: the middle walk has 0.28 of the 4-hour count that counts on five US campuses expect. MiroFish's
+engine dropped: over 30 minutes for one what-if, and its made-up students copied each other. AgentSociety read, not run.
+Records: `docs/ideas/2026-12-26-*.md`.
+Not done: PNW's real class times, any count of real people, the same people in Unity.
+Next: the real timetable, one 30-minute count.
+
 ## 2026-12-26 (buildings.py split into the parts it is made of) · Claude, for Jih · clean/split-buildings
 Goal: Jih, 26 Dec: "split the code too". The second of the long files.
 Did: `tools/unity_look/buildings.py` (2,393 lines) is now the command only. The code is in `tools/unity_look/building_parts/`: what we know of
