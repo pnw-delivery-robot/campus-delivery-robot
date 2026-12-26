@@ -18,6 +18,12 @@ A new report gets a row here; `tests/docs_links_check.py` fails without it.
 | 3 Dec | [Iteration after cart v2: two computers, battery, placement, furniture, night, GPS](2026-12-03-iteration/) |
 | 4 Dec | [Lips: what lets the cart cross 20 to 30 mm slowly?](2026-12-04-lip-margin/) |
 | 24 Dec | [The 5204 motor and its pillow blocks: numbers, fit, load](2026-12-24-motor-5204/) |
+| 24 Dec | [Real parts, mounts and build steps for the whole cart](2026-12-24-cad-sensor-mounts/) |
+| 24 Dec | [Will the cart really move, and stop? The whole-cart check](2026-12-24-whole-cart-check/) |
+| 25 Dec | [Anti-tip wheels and the frame 30 mm forward](2026-12-25-anti-tip-s30/) |
+| 25 Dec | [Ninth CAD round: front wheels that hold a hard shove, a weight budget with sources](2026-12-25-cad-round-9/) |
+| 25 Dec | [How often does the simulated cart fail, and what would fix it?](2026-12-25-failure-rate/) |
+| 26 Dec | [Tenth CAD round: rubber casters, 23 kg, one command that checks everything](2026-12-26-cad-round-10/) |
 
 ## What the cart sees
 

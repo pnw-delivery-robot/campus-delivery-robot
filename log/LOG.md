@@ -2,7 +2,7 @@
 
 ## 2026-12-26 (the dated reports in one index, dead links found by CI) · Claude, for Jih · docs/links-and-index
 Goal: Jih, 26 Dec: "clean the docs and everywhere".
-Did: `docs/reports/README.md` lists all 42 reports by subject and says they describe their own day; `docs/reports/` had no page of its own.
+Did: `docs/reports/README.md` lists all 48 reports by subject and says they describe their own day; `docs/reports/` had no page of its own.
 `tests/docs_links_check.py`, new in CI, fails on a link or a file path that leads nowhere in the pages and skills that describe today, and
 on a report that the index misses. The log, the decisions and the dated reports are not read: they may name what is gone.
 Found by it and fixed: `cad-iterate` sent people to `cad/src/body.py`, which is gone; two paths in `docs/unity/python-bridge.md`.
