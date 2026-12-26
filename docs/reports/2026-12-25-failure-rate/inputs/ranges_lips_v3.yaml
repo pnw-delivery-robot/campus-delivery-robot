@@ -1,0 +1,81 @@
+# Sourced frequencies for lips (steps at sidewalk joints), by the route team, 2026-12-25 (round 3). VERSION 1.
+# Replaces ONLY: ranges.yaml lips_m real_walk_lip (6-13-30 mm, one in EVERY run). Legal limits there stay.
+# basis: sourced = read on the page; derived = computed by us (out/team_route/lips.py); assumed = judgement; unknown = not found.
+# Pages were read through a fetch tool that returns extracts, not by eye. Check a page before quoting it outside the team.
+# "trip" = 375 m of concrete walk, joints every 1.5 m (250 joints). "run" = one 30 s simulator run, 16.5 m, 11 joints.
+# THIS ROUTE IS NOT SURVEYED. The chances say what kind of route we may have; they are NOT a new draw on each trip:
+# a lip that is there is there every day. After the walk with a ruler, use the measured list instead.
+urls:
+  long_beach: https://longbeach.gov/globalassets/city-manager/media-library/documents/memos-to-the-mayor-tabbed-file-list-folders/2019/march-11--2019---public-outreach-for-ada-self-evaluation--transition-plan---pedestrian-facilities
+  raleigh: https://cityofraleigh0drupal.blob.core.usgovcloudapi.net/drupal-prod/COR28/Raleigh%20Summary%20of%20Findings_FINAL_2.pdf
+  burgaw: https://burgawnc.gov/DocumentCenter/View/987/Burgaw-ADA-Sidewalk-Self-Assessment--Condition-Study?bidId=
+  illinois_campus: https://oae.illinois.edu/wp-content/uploads/2023/04/ADA_Transition_Plan_Supplement_2018-12-12.pdf
+  illinois_campus_miles: https://docs.fs.illinois.edu/wp-content/uploads/2023/10/uiuc-infrastructurefastfacts.pdf
+  champaign_urbana: https://oae.illinois.edu/wp-content/uploads/2023/04/ADA_Transition_Plan_Supplement_2018-12-12_Appendix-D.pdf
+  huntley: https://cms6.revize.com/revize/huntley/2020%20Sidewalk%20Cutting%20Executive%20Summary.pdf
+  sierra_madre: https://www.sierramadreca.gov/media/sukcrel1/8-2022-sidewalk-assessment-project-staff-report-combinedpdf.pdf
+  vancouver: https://council.vancouver.ca/20120724/documents/p1.pdf
+  ada_level: https://www.access-board.gov/ada/guides/chapter-3-floor-and-ground-surfaces
+  ada_curb_ramp: https://www.access-board.gov/ada/guides/chapter-4-ramps-and-curb-ramps/
+
+surveys:                # counts sourced, rates per km derived
+  illinois_campus:   {freeze_thaw: true, over_13: 52, counted: "3,351 faults over 1/2 in on University streets and property / 40 miles of campus sidewalk", caution: "the two numbers come from different documents; 40 miles was matched to its label by layout"}
+  illinois_marked_accessible_routes: {freeze_thaw: true, over_13: 6.4, counted: "18 faults over 1/2 in / 9,238 ft; the best-kept case"}
+  champaign_urbana:  {freeze_thaw: true, share_of_length_whose_block_has_a_fault_over_13: 0.502, counted: "346.4 of about 690 miles; the block's LARGEST fault, so not a rate per km"}
+  huntley_il:        {freeze_thaw: true, over_10: 94, counted: "1,439 panels of 3/8 to 1 3/8 in cut / 9.54 miles; an area picked for repair"}
+  vancouver:         {freeze_thaw: mild, over_25: [1.4, 1.8], counted: "3,000 to 4,000 hazards found a year / 2,200 km; repaired yearly, so a floor"}
+  long_beach_ca:     {freeze_thaw: false, over_6: 39.7, over_13: 12.2, over_19: 5.3, over_25: 2.4, counted: "77,684 / 23,829 / 10,290 / 4,716 on 1,214.7 miles, rolling laser profiler"}
+  raleigh_nc:        {freeze_thaw: mild, over_6: 46.7, over_13: 12.9, over_25: 1.0, counted: "73,736, of which 72.3 % up to 1/2 in and 1,581 over 1 in, on 980.9 collected miles, rolling laser profiler"}
+  burgaw_nc:         {freeze_thaw: mild, over_6: 71, over_13: 44, over_25: 5.7, counted: "863 / 530 / 69 on 7.53 miles, on foot"}
+  share_of_over_13_that_is_also_over_25: {raleigh: 0.077, burgaw: 0.130, long_beach: 0.198, sierra_madre_ca: 0.257}
+
+scenarios:              # chance_pct: at least one lip over that height (mm)
+  optimistic:           # like the marked accessible routes in Illinois
+    over_13_per_km_found: {value: 6.4, basis: sourced count, url: illinois_campus}
+    share_the_wheels_meet: {value: 0.5, basis: "ASSUMED: many lips taper across the walk"}
+    share_over_25: 0.08
+    met_per_km: {6: 10.4, 13: 3.2, 20: 0.7, 25: 0.3, 30: 0.1}
+    chance_pct_per_joint: {6: 1.6, 13: 0.48, 20: 0.11, 25: 0.04, 30: 0.02}
+    chance_pct_per_trip: {6: 86, 13: 59, 20: 23, 25: 10, 30: 4}
+    chance_pct_per_30s_run: {6: 14, 13: 4.9, 20: 1.2, 25: 0.5, 30: 0.2}
+    highest_lip_on_the_route_mm: {25: "13 or less", 50: 14, 75: 19, 90: 25}      # percentiles
+  typical:
+    over_13_per_km_found: {value: 20, basis: "derived: geometric mean of 6.4, 12.2, 44 and 52"}
+    share_the_wheels_meet: {value: 0.75, basis: ASSUMED}
+    share_over_25: {value: 0.15, basis: "derived: geometric mean of the four shares"}
+    met_per_km: {6: 49, 13: 15, 20: 5.0, 25: 2.4, 30: 1.1}
+    chance_pct_per_joint: {6: 7.3, 13: 2.2, 20: 0.76, 25: 0.36, 30: 0.17}
+    chance_pct_per_trip: {6: 98, 13: 91, 20: 71, 25: 51, 30: 31}
+    chance_pct_per_30s_run: {6: 38, 13: 18, 20: 7.4, 25: 3.7, 30: 1.8}
+    mean_number_per_trip: {13: 5.6, 20: 1.9, 25: 0.9, 30: 0.4}
+    highest_lip_on_the_route_mm: {25: 19, 50: 25, 75: 32, 90: 39}
+  pessimistic:          # like the whole Illinois campus, every lip met, steepest tail
+    over_13_per_km_found: {value: 52, basis: derived, url: illinois_campus}
+    share_the_wheels_meet: {value: 1.0, basis: ASSUMED}
+    share_over_25: 0.26
+    met_per_km: {6: 170, 13: 52, 20: 24, 25: 14, 30: 8.3}
+    chance_pct_per_joint: {6: 25, 13: 7.8, 20: 3.6, 25: 2.1, 30: 1.2}
+    chance_pct_per_trip: {6: 100, 13: 100, 20: 100, 25: 99.5, 30: 96}
+    chance_pct_per_30s_run: {6: 94, 13: 58, 20: 33, 25: 21, 30: 13}
+    highest_lip_on_the_route_mm: {25: 38, 50: 44, 75: 52, 90: 62}
+
+model:
+  height_above_13: "exponential; scale 12.7/-ln(share_over_25) mm. Matches Long Beach at 19 mm. Everything over 25 mm is EXTRAPOLATED: no source counts lips over 30 mm"
+  height_6_to_13: "2.26 such lips per lip over 13 mm (Long Beach); spread evenly from 6 to 13 (ASSUMED)"
+  clustering: "each 120 m block draws its own rate, gamma shape 0.5 (ASSUMED; leaves about half the blocks clean, as in Champaign-Urbana). Without it typical is 85 % over 20 mm, not 71. Pessimistic uses none"
+
+old_guess:              # one lip from triangular 6-13-30 in EVERY run
+  chance_pct: {13: 71, 20: 25, 25: 6, 30: 0}
+  if_the_run_stands_for_a_trip: "TOO MILD. Typical is WORSE: 71 % against 25 % over 20 mm, 51 against 6 over 25, and several lips, not one. Even optimistic is about equal over 20 (23) and worse over 25 (10)"
+  if_the_run_stands_for_30_s: "TOO HARSH in typical: 7 % against 25 % over 20 mm. In pessimistic it is still too mild (33 %)"
+use_rule: "Say which a run stands for. For a 30 s run draw the number of lips from Poisson(met_per_km[13] x 0.0165) and heights from the model. For a trip add up all its lips. Always also report the forced case: does the cart pass 13, 20, 25, 30 mm, square and skewed?"
+
+limits:
+  walk_joint: {vertical_mm: 6.35, with_bevel_1_to_2_mm: 12.7, above: "must be a ramp", basis: sourced, url: ada_level}
+  curb_ramp_foot: {lip_mm: 0, counter_slope: "1:20 at most", basis: sourced, url: ada_curb_ramp}
+  door_threshold: {new_mm: 12.7, existing_bevelled_mm: 19, basis: sourced, url: illinois_campus}
+unknown:
+  gutter_lips: "no published heights found: Long Beach and Raleigh measured them but do not print them. NOT in the chances above. The route has up to six ramp stops (B1 to E2): measure them first"
+  door_thresholds: "no heights found; the Illinois plan lists 8 to replace at its priority buildings"
+  sidewalk_robot_data: "no lip heights found"
+  frost: "no measured winter-to-summer change of joints found; measure again after the thaw"

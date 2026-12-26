@@ -32,7 +32,7 @@ ros2 launch cart_navigation navigation.launch.py       # with control.launch.py 
 
 1. **A position.** Nav2 needs `map -> odom -> base_link`. Nothing in this repo gives that on the real cart yet.
 2. **The walk map.** `/walk_map` says what is walkway; `/walk_map_wide` is the same, 0.10 m wider on each side. Nothing makes them yet.
-3. **[Pull request 74](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/74)**, the safety monitor that stops when a sensor goes silent. All drives were run with it.
+3. The safety monitor that stops when a sensor goes silent (on `main` since pull request 74). All drives were run with it.
 4. The Unitree L2, or another 3D lidar (`points_per_sr` tells the filter how dense that one's points are).
 5. No route that doubles back within 1.6 m: in simulation the cart often stops in such a turn and calls a person.
 6. First with the wheels off the ground, then on a rope, always with a person at the stop button.
