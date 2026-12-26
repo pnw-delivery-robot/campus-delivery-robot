@@ -437,7 +437,7 @@ def build(kit):
         lid = [f(LX0, sy * LY), f(LX1, sy * LY), f(LX1, sy * Y1), f(LX0, sy * Y1)]
         kit.cap(hit, "steel_grey", lid, g + BRICK, up=False)
         mouth = [f(GLX0, sy * LY), f(GLX1, sy * LY), f(GLX1, sy * (Y1 + 0.05)), f(GLX0, sy * (Y1 + 0.05))]
-        kit.cap(ground, "concrete_light", mouth, max(kit.ground(*np.mean(mouth, axis=0)), g) + 0.02, True)   # recess floor
+        kit.cap(ground, "concrete_light", mouth, max(kit.ground(*np.mean(np.array(mouth), axis=0)), g) + 0.02, True)   # recess floor
     lv = (0.06, BRICK - 0.10)
     for p0, p1, ups in (((GX0, -GY), (GLX0, -GY), M_S), ((GLX0, GY), (GX0, GY), M_N), ((GX0, GY), (GX0, -GY), M_W)):
         w = Wall(f, p0, p1)
