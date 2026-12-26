@@ -1,5 +1,20 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (one route length on every live page) · Claude, for Jih · docs/one-route-length
+Goal: Jih, 26 Dec: everything has to agree. The route first; size, wheels, brakes and speed follow the new cart (pull request 73).
+Did: SULB to Calumet Hall is 325.5 m, with 285 nodes and 678 edges in the graph: worked out again from the committed map. It measures the planned
+line, door to door along the middle of the walks. The 319.9 m in the 25 Dec entry is what the simulated cart drove: it cuts corners and stops within
+1 m of the goal. The wiki source said 276 m (the map of 1 Dec) and an old graph size, `docs/campus-accuracy.md` an old size, STATUS 356 m, and the
+map picture rounded to 326 m; all say 325.5 now. Also corrected: the wiki source and the `routing-interface` skill called edge ids stable, but the last
+two map rounds that touched the graph renumbered over 660 of about 960; the skill's 1.0 m/s is gone (it points at the params).
+New `tests/route_numbers_check.py`, in CI's `params` job: works out the numbers from the graph and fails when a live page gives others.
+Left as dated records: this log, `docs/reports/`, `docs/spikes/`, `docs/unity/research/`, and the 356.2 m "in the export of 10 Dec" in
+`docs/unity/campus-import.md` and a comment in `CampusScaleTests.cs`.
+Evidence: `gen_campus.py` run again: the graph is byte for byte the committed one, route 325.5 m. The new check found 3 wrong numbers before the
+edits and 0 after. No simulator was run.
+Not done: Andre's page still says 276 m (it is Andre's). The published wiki needs another copy of `docs/wiki/` once this merges.
+Next: match size, wheels, brakes and speed when pull request 73 merges.
+
 ## 2026-12-26 (the docs describe the current cart; the six-wheel idea is out) · Claude, for Jih · docs/two-wheel-cart
 Goal: Jih, 26 Dec: remove the six-wheel idea everywhere, and describe the current CAD design and the newest perception work instead.
 Did: new `docs/current-design.md`: the cart of pull request 73 and the perception of pull request 74 next to what `main` has, and why the cart

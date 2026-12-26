@@ -25,7 +25,7 @@ Every claim in this repo should fit one of these levels. A higher level is never
 | Step | How it is meant to work | Level today | Details |
 | --- | --- | --- | --- |
 | 1. Load it | Someone puts up to 5 kg in the bucket on top. There is no lid or lock | Calculated | [current design](current-design.md) |
-| 2. Pick a route | A map of the campus walks gives the way from the Student Union to Calumet Hall, about 325 m with no street to cross. Later, Andre's rerouting picks another way when one is slow | Map and its connection to the planner checked; rerouting on the cart: idea | [routing](wiki/Routing-Interface.md) |
+| 2. Pick a route | A map of the campus walks gives the way from the Student Union to Calumet Hall, 325.5 m along the middle of the walks, with no street to cross. Later, Andre's rerouting picks another way when one is slow | Map and its connection to the planner checked; rerouting on the cart: idea | [routing](wiki/Routing-Interface.md) |
 | 3. Know where it is | GPS with corrections, wheel turns and a motion sensor are combined | **Idea. This is the biggest missing piece.** Simulated drives in this repo were told their true position | [architecture](architecture.md#the-gaps-that-matter-most) |
 | 4. Follow the path | ROS 2's navigation package, Nav2, steers along the route | Idea. In Unity a simple path follower does it: simulated | [Unity cart tests](unity/python-bridge.md#the-cart-in-play-mode-tests) |
 | 5. See what is ahead | A flat LiDAR looks 0.30 m above the ground, a 3D LiDAR looks for benches, two small sensors look for curbs, and a camera names what it sees | Simulated in the old simulator, Gazebo. Not in Unity. The camera part has never run | [perception](../cart_perception/README.md) |
