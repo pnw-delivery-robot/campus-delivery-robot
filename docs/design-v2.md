@@ -59,17 +59,18 @@ These are the numbers in `params/cart.yaml`. x is measured forward from the driv
 | Item | Value | Note |
 | --- | --- | --- |
 | Layout | two driven wheels in front, two swivel casters behind | casters in front fail the 30 mm lip in the simulator |
-| Drive wheels | 200 mm (8 in) pneumatic, 0.48 m apart | on the motor's 80 mm shaft, held by two pillow blocks (a bearing in a mount on the frame) per wheel, both between motor and tyre (D-030; a provisional layout, the team changes it in the CAD; no block chosen). It fits; whether the shaft survives hard bumps is not known: `docs/reports/2026-12-24-motor-5204/`. A gearmotor shaft is not an axle (goBILDA publishes no sideways limit) |
-| Casters | 150 mm (6 in) swivel, pins 0.39 m behind the axle, 0.31 m apart | still the weak point on rough ground |
-| Motors | 2 × goBILDA 5204-8002-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder, 501 g | 0.88 m/s with no load; we limit the cart to 0.60 m/s, and to 0.55 m/s when it drives itself. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s |
+| Drive wheels | 192 mm goBILDA, rubber on a plastic core, no air (200 mm pneumatic until 24 Dec), 0.48 m apart | on the motor's 80 mm shaft, held by two pillow blocks (a bearing in a mount on the frame) per wheel, both between motor and tyre (D-030; a provisional layout, the team changes it in the CAD; no block chosen). It fits; whether the shaft survives hard bumps is not known: `docs/reports/2026-12-24-motor-5204/`. A gearmotor shaft is not an axle (Pololu puts the 37D's limit at 1 to 1.5 kgf; goBILDA publishes none) |
+| Casters | 150 mm (6 in) swivel, rubber tyre (Blickle LKPA-VPA 150G, 1.0 kg each, provisional product; rubber decided 26 Dec, D-032), pins 0.36 m behind the axle (0.39 until 25 Dec), 0.305 m apart | still the weak point on rough ground |
+| Motors | 2 × goBILDA 5204-8002-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder, 501 g | 0.84 m/s with no load on the 192 mm wheel; we limit the cart to 0.60 m/s, and to 0.55 m/s when it drives itself, so that the motors keep room to steer. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s |
 | Motor controller | RoboClaw 2x30A, USB to the Raspberry Pi | stall current is 9.2 A per motor, inside 30 A |
 | Computers | Raspberry Pi 5 (4 GB) drives the cart; Jetson Orin Nano runs the camera AI and the rerouting AI; one Ethernet cable between them | the cart drives and stops with the Jetson off (D-015) |
-| Battery | 12 V 20 Ah LiFePO4 with a 30 A BMS; reference product Bioenno BLF-1220A (256 Wh, 2.4 kg) | about 5 h of driving on the flat, 4.4 h at night with the lights; worst case 23.3 A against the 30 A limit (power budget, an estimate). Samudra and JacJac to confirm |
+| Battery | 12 V 20 Ah LiFePO4 with a 30 A BMS; reference product Bioenno BLF-1220A (256 Wh, 2.4 kg) | about 2.4 h of driving on the flat, 2.2 h at night with the lights (5.0 and 4.4 until the brakes, relays and 3D LiDAR came in); worst case 28.2 A against the 30 A limit (`tools/power_budget.py`, an estimate). Samudra and JacJac to confirm |
 | Lights | 2 LED lights, about 3 W each, on the front top rail | for the camera at night |
 | Frame | 2020 extrusion, 0.60 × 0.40 m, deck plate 0.21 m above the ground | battery low and just behind the drive axle: 62 % of the weight on the driven wheels |
-| Cargo | a 30 L bucket or tote strapped on the top rails, rim at 0.635 m | no lid, no lock |
-| Size | 0.645 × 0.54 × 0.85 m with the mast | from the CAD checks |
-| Mass | 17.0 kg empty, 22.0 kg with 5 kg of cargo | estimate, mostly typical weights; lighter than the first draft because the battery is a 2.4 kg pack |
+| Cargo | a plastic box on the top rails, Utz EUROWAVE 400 x 300 x 220, 19.4 L inside, rim at 0.607 m (a 30 L tote until 25 Dec) | no lid, no lock |
+| Size | 0.760 × 0.554 × 0.868 m with the mast (25 Dec; 0.678 long before the anti-tip wheels) | from the CAD checks |
+| Anti-tip wheels (25 Dec, provisional) | two free 50 mm nylon wheels 0.216 m ahead of the drive axle, 32 mm off the ground, on flat arms; the frame 30 mm forward on the axle | package S30 of the mechanical review, simulation and drawing only: `docs/reports/2026-12-25-anti-tip-s30/` |
+| Mass | 22.51 kg empty on paper, 27.51 kg with 5 kg of cargo; limit 23.0 kg empty (D-032, 26 Dec) | published weights and CAD volumes, about 2.6 kg still guessed, nothing weighed (`tools/placement_search.py`, `tools/gen_model.py`). This row said "17.0 kg empty, 22.0 kg with 5 kg of cargo" until 26 Dec: a first estimate of 2 Dec. The old 22.0 kg limit for the empty cart was taken from it by mistake |
 | Speed on slopes | 0.5 m/s (the curb detector's rule) | |
 
 ![The cart, CAD concept](../cad/renders/cart_iso.png)
@@ -83,7 +84,7 @@ Where the sensors are (`tools/placement_eval.py` passes; output in the cart v2 r
   0.46 m/s through the blind arc.
 - Approved, not bought (D-017): Unitree L2 3D LiDAR on the same post, 0.80 m up, looking forward and 15° down, on the Pi
   through a USB-Ethernet adapter. About 10 W: driving time drops from 5.0 h to 3.9 h (estimate).
-- OAK-D Lite on a post on the front top rail, 0.445 m up: the ground is in view from 0.87 m, a whole person from 2.7 m.
+- OAK-D Lite on a post on the front top rail, 0.445 m up, 0.03 m ahead of the drive axle since 25 Dec: the ground is in view from 0.87 m, a whole person from 2.7 m.
 - 2 × VL53L1X on the front rail, 0.25 m up, 28° down, the same height and angle as before. They look
   0.64 m ahead of the front of the driven tyres, which are the first wheels to reach a drop.
 - BNO085 IMU on the deck near the axle. Raspberry Pi 5 on the sensor shelf beside the LiDAR, so the I2C wires
@@ -187,7 +188,7 @@ any network, the base station fits in the money left over.
 | RTK corrections need internet on the cart, and the LTE router is gone | a phone hotspot or a spare phone with a data SIM in the bucket (the SIM is in the buying list); INDOT account requested (credentials go in the team Discord, never in the repo); or our own base station (see "Can it run with no internet?") | Andre, Comms |
 | GPS next to buildings (both doors are beside walls) | log the fix quality along the route before trusting it; wheel odometry and IMU carry the gaps | Andre |
 | goBILDA motor: no continuous rating published (the 25 % rule is Pololu's) | one motor on a bench supply with a brake load for 10 minutes: current and temperature | Ian, Hunter |
-| **After an E-stop on a ramp the cart may roll.** With motor power cut nothing brakes: about 0.6 N·m per wheel of gravity on a 1:12 ramp (21.9 kg) against about 0.3 N·m of motor friction, taken from the 0.25 A no-load current (hand estimate) | press the E-stop on a ramp with a spotter and nobody downhill, before any ramp on the route | Ian, Hunter, Samudra, JacJac |
+| **After an E-stop on a ramp the cart may roll.** With motor power cut and no brake, a loaded cart (27.5 kg) has 1.08 N·m per wheel of gravity on a 1:12 ramp against about 0.3 N·m of motor friction. Since 24 Dec a spring brake per wheel is drawn, holding 1.86 times that on paper: not bought, not tested (hand estimates) | press the E-stop on a ramp with a spotter and nobody downhill, before any ramp on the route | Ian, Hunter, Samudra, JacJac |
 | Our limit of 0.60 m/s is slower than a person | accept for the first build; a pair of 50.9:1 motors ($109.98) swaps in for about 1.2 m/s once the lip survey and the first drives are in | Jih |
 | Gamepad button numbers and range | plug the real pad in, `ros2 topic echo /joy`, correct `cart_bringup/config/gamepad.yaml` | whoever brings the pad |
 

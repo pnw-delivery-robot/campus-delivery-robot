@@ -14,7 +14,8 @@ from lib import params, style
 
 COMPONENTS_FILE = params.PARAMS_FILE.with_name("components.yaml")
 COLOUR = {"battery_20ah": "#2F6FB0", "roboclaw": "#C0392B", "jetson": "#6BAA2C", "pi5": "#B03A6E",
-          "dcdc": "#D68910", "dcdc_5v": "#D68910", "fuse_disconnect": "#7D3C98", "estop_contactor": "#F2C200"}
+          "dcdc": "#D68910", "dcdc_5v": "#D68910", "dcdc_l2": "#D68910", "fuse_disconnect": "#7D3C98", "estop_contactor": "#F2C200", "board_control": "#2E7D32", "board_brake": "#2E7D32",
+          "bus_minus": "#222222", "d1": "#222222", "fuse_f1": "#7D3C98"}
 
 
 def load() -> dict:

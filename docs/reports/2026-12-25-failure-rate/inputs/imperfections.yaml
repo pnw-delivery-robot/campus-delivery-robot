@@ -1,0 +1,112 @@
+# Imperfections for every simulated cart, by reviewer "imperfections", 2026-12-24. VERSION 2 (see `changes` at the end).
+# basis: sourced = number read at the URL; derived = computed from a sourced number; assumed = judgement, NO source.
+# low/typical/high = mild / expected / bad-but-plausible. They are bounds to test, NOT statistical limits.
+# HOW TO DRAW: triangular(low, typical, high). For *_signed_* entries draw the size, then a random sign.
+# scope: cart = drawn once per cart; side = drawn separately left and right; run = once per run; step = changes during a run.
+# Always ALSO run a "worst corner" set: several items at high together. Random draws alone rarely hit it.
+# Ground friction, rolling resistance, slope, lips, wind means, temperature, battery capacity: ranges.yaml.
+urls:
+  motor: https://www.gobilda.com/content/spec_sheets/5204-8002-0071_spec_sheet.pdf
+  f9p: https://pmc.ncbi.nlm.nih.gov/articles/PMC8001986
+  ros2: https://ar5iv.labs.arxiv.org/html/2101.02074
+
+  gear3stage: https://foneaccmotiontedmeng.blogspot.com/2018/11/notice-data-in-this-typical.html   # another maker's 36 mm / 555 gearmotor
+  gear_tol: https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6546/MOT-I-81641-516_Datasheet.pdf   # another maker, 32 mm planetary
+  gear_backlash: https://docs.rs-online.com/a186/A700000012121131.pdf   # another maker's small planetary
+  anymal: https://arxiv.org/pdf/1901.08652
+  disney: https://arxiv.org/pdf/2501.05204
+  swivel: https://sam.ensam.eu/bitstream/10985/18542/3/IBHGC_DRAT_2019_FALLOT.pdf
+  umbmark: https://cs.au.dk/~ocaprani/legolab/DigitalControl.dir/NXT/Lesson10.dir/paper58.pdf
+  bno: https://cdn.sparkfun.com/assets/b/e/e/7/4/BNO080.pdf   # BNO080 sheet; the BNO085 is assumed the same
+  c1: https://cdn.shopify.com/s/files/1/0058/3145/8904/files/SLAMTEC_rplidar_datasheet_C1_v1.1_en.pdf
+  ros2_rtt: https://arxiv.org/pdf/1809.02595.pdf
+  canyon: https://arxiv.org/pdf/2212.05477
+
+motor_gearbox:
+  stall_torque_scale:       {low: 0.80, typical: 0.95, high: 1.10, unit: "x 9.18 N.m at 12 V", scope: side, basis: "assumed (maker gives no tolerance); nominal sourced", url: motor}
+  no_load_speed_scale: {low: 0.90, typical: 1.00, high: 1.10, unit: "x 84 rpm at 12 V", scope: side, basis: "nominal sourced; +-10 % is ANOTHER maker's printed tolerance, assumed to fit", url: gear_tol}
+  left_right_gap:           {low: 0.0, typical: 0.05, high: 0.15, unit: "fraction, torque and speed", scope: cart, basis: assumed, url: null}
+  winding_resistance:       {low: 1.17, typical: 1.30, high: 1.60, unit: ohm, scope: side, basis: "typical derived 12 V / 9.2 A; hot copper +0.39 %/K gives the high end (+60 K)", url: motor}
+  torque_per_amp_output:    {low: 0.85, typical: 1.03, high: 1.10, unit: "N.m/A at the wheel shaft", scope: side, basis: "typical derived 9.18/(9.2-0.25); spread assumed", url: motor}
+  back_emf_output:          {low: 1.21, typical: 1.33, high: 1.47, unit: "V.s/rad at the wheel shaft", scope: side, basis: "typical derived (12-0.25*1.30)/8.80 rad/s; spread assumed", url: motor}
+  gearbox_efficiency: {low: 0.60, typical: 0.75, high: 0.85, unit: fraction, scope: side, basis: "derived 0.77 from the motor's own figures; another maker prints 73 % for 3 stages. ALREADY INSIDE the stall torque: do not multiply it in twice", url: gear3stage}
+  drag_torque_unpowered:    {low: 0.20, typical: 0.33, high: 0.70, unit: "N.m at the wheel shaft, per motor", scope: side, basis: "typical derived 0.25 A x 1.33; cold grease / bad fit high end assumed. Use when coasting or rolling after an E-stop", url: motor}
+  starting_friction_ratio:  {low: 1.1, typical: 1.5, high: 2.5, unit: "x running drag", scope: side, basis: assumed, url: null}
+  backlash: {low: 0.5, typical: 1.5, high: 4.0, unit: "deg total at the wheel, gearbox + hub play", scope: side, basis: "assumed (goBILDA publishes none); another small planetary prints under 3 deg", url: gear_backlash}
+  driver_deadband:          {low: 0.0, typical: 0.03, high: 0.08, unit: "fraction of full duty", scope: side, basis: assumed, url: null}
+  current_limit_error:      {low: 0.90, typical: 1.00, high: 1.10, unit: "x 6 A set point", scope: side, basis: assumed, url: null}
+
+bearings_wheels:
+  bearing_friction_wheel:   {low: 0.01, typical: 0.03, high: 0.15, unit: "N.m per drive wheel, two pillow blocks", scope: side, basis: "assumed; high = shaft clamped out of line", url: null}
+  wheel_diameter_signed:    {low: 0.0, typical: 0.003, high: 0.010, unit: "fraction of 0.192 m, each wheel", scope: side, basis: assumed, url: null}
+  wheel_wear:               {low: 0.0, typical: 0.005, high: 0.03, unit: "fraction of diameter lost", scope: cart, basis: assumed, url: null}
+  wheel_runout:             {low: 0.0002, typical: 0.001, high: 0.003, unit: "m, radial wobble", scope: side, basis: assumed, url: null}
+  toe_signed:               {low: 0.2, typical: 0.7, high: 2.0, unit: "deg per wheel", scope: side, basis: "assumed; 1 mm over 80 mm of mount is 0.7 deg", url: null}
+  camber_signed:            {low: 0.2, typical: 0.7, high: 2.5, unit: "deg per wheel, plus shaft bend under load", scope: side, basis: assumed, url: null}
+  track_width_signed:       {low: 0.001, typical: 0.003, high: 0.008, unit: "m, off 0.482", scope: cart, basis: assumed, url: null}
+  effective_track_scale:    {low: 0.97, typical: 1.02, high: 1.10, unit: "x 0.482 m for turning", scope: cart, basis: "assumed; 72 mm wide tyres have no single contact point", url: null}
+
+casters:
+  swivel_friction: {low: 0.02, typical: 0.08, high: 0.40, unit: "N.m per caster at about 60 N load, PIVOT BEARING only", scope: side, basis: "assumed; high = dirt, rust or overtightened pin", url: null}
+  tyre_scrub_caster: {low: 0.0025, typical: 0.0067, high: 0.0095, unit: "m; resisting torque = this x wheel load (60 N -> 0.15 / 0.40 / 0.57 N.m)", scope: side, basis: "sourced: wheelchair casters; typical/high = turning on the spot, plywood/linoleum; low = averaged over turn radii. ADDED IN v2. If the simulator has no torsional friction, add this", url: swivel}
+  tyre_scrub_drive_wheel: {low: 0.004, typical: 0.0097, high: 0.0118, unit: "m, same formula, per drive wheel", scope: side, basis: "sourced for a solid wheelchair tyre on the spot (linoleum/carpet); ours is 72 mm wide so may be higher; low = wide turn. ADDED IN v2", url: swivel}
+  wheel_bearing_friction:   {low: 0.005, typical: 0.02, high: 0.08, unit: "N.m per caster wheel", scope: side, basis: assumed, url: null}
+  trail:                    {low: 0.030, typical: 0.040, high: 0.052, unit: m, scope: cart, basis: "assumed; caster maker does not give trail", url: null}
+  pin_tilt_signed:          {low: 0.3, typical: 1.0, high: 3.0, unit: "deg from vertical, fore-aft and sideways", scope: side, basis: assumed, url: null}
+  swivel_play:              {low: 0.3, typical: 1.0, high: 3.0, unit: "deg of wobble", scope: side, basis: assumed, url: null}
+  height_mismatch:          {low: 0.0, typical: 0.0015, high: 0.004, unit: "m, one caster high: the cart rocks on 3 wheels", scope: cart, basis: assumed, url: null}
+  start_angle:              {low: 0, typical: 90, high: 180, unit: "deg from trailing; draw UNIFORM, each caster", scope: side, basis: "derived: any angle is possible at rest", url: null}
+  shimmy: "no number to draw: a RESULT of trail, swivel friction, play and speed. Report swivel oscillation after a kick at 0.4, 0.6 and 0.9 m/s."
+
+mass_frame:
+  body_mass_scale: {low: 0.95, typical: 1.08, high: 1.25, unit: "x CAD body mass 15.97 kg", scope: cart, basis: "assumed; ANYmal's team expected about 20 % CAD error from cables and electronics", url: anymal}
+  com_x_signed: {low: 0.005, typical: 0.020, high: 0.040, unit: m, scope: cart, basis: "typical = ANYmal's +-2 cm range; rest assumed", url: anymal}
+  com_y_signed:             {low: 0.003, typical: 0.010, high: 0.030, unit: m, scope: cart, basis: assumed, url: null}
+  com_z_shift:              {low: -0.010, typical: 0.015, high: 0.050, unit: "m, up", scope: cart, basis: assumed, url: null}
+  inertia_scale:            {low: 0.8, typical: 1.0, high: 1.3, unit: "x computed inertia", scope: cart, basis: assumed, url: null}
+  cargo_offset_xy:          {low: 0.0, typical: 0.05, high: 0.12, unit: "m from bucket centre, any direction; 0-5 kg", scope: run, basis: "assumed; bucket is 0.40 x 0.30 m so high is against a wall", url: null}
+  cargo_slides:             {low: 0.0, typical: 0.05, high: 0.20, unit: "m travel during braking", scope: run, basis: assumed, url: null}
+  frame_twist_stiffness:    {low: 100, typical: 400, high: 1500, unit: "N.m/deg, front axle against rear", scope: cart, basis: "assumed; depends on corner joints; the strength review's FEA assumes perfect joints", url: null}
+  frame_out_of_square:      {low: 0.0005, typical: 0.002, high: 0.005, unit: "m, one wheel off the plane of the others", scope: cart, basis: assumed, url: null}
+  mast_first_mode:          {low: 4, typical: 9, high: 20, unit: Hz, scope: cart, basis: assumed, url: null}
+
+power:
+  supply_voltage_rest:      {low: 12.0, typical: 13.1, high: 14.4, unit: V, scope: run, basis: "assumed inside the pack limits in ranges.yaml", url: null}
+  source_resistance:        {low: 0.04, typical: 0.08, high: 0.25, unit: "ohm: pack + fuse + leads + switch", scope: run, basis: "assumed; high = cold pack and one poor crimp. V_motor = V_rest - I_total x R", url: null}
+  brownout_dip:             {low: 0, typical: 0, high: 0.2, unit: "s motor power gone, at a current peak", scope: step, basis: assumed, url: null}
+
+timing:                     # total from "software decides" to "motor torque changes"
+  command_latency: {low: 0.010, typical: 0.035, high: 0.120, unit: s, scope: run, basis: "assumed total. Sourced part: ROS 2 round trip 1-3 ms average, 22-29 ms worst on a loaded ordinary Linux system; USB, driver and controller period added by judgement", url: ros2_rtt}
+  command_jitter:           {low: 0.002, typical: 0.010, high: 0.050, unit: "s, added per message, one-sided (late, never early)", scope: step, basis: assumed, url: null}
+  packet_loss:              {low: 0.0, typical: 0.002, high: 0.03, unit: "fraction of messages", scope: step, basis: assumed, url: null}
+  stall_gap:                {low: 0.1, typical: 0.3, high: 2.0, unit: "s of silence; 0-2 times per 5 minutes", scope: step, basis: "assumed; USB re-connect or busy CPU. Must trigger the 0.3 s stop rule", url: null}
+  perception_latency:       {low: 0.10, typical: 0.20, high: 0.45, unit: "s, sensor to stop decision", scope: run, basis: "assumed; the 10 Hz scan alone is up to 0.10", url: null}
+
+sensors:
+  encoder_resolution:       {low: 0.00030, typical: 0.00030, high: 0.00030, unit: "m of travel per count", scope: cart, basis: "derived: 0.603 m / 1993.6 counts. It sits on the MOTOR side: it cannot see backlash, wheel slip or a loose hub", url: motor}
+  encoder_missed_counts:    {low: 0.0, typical: 0.0, high: 0.01, unit: "fraction, electrical noise", scope: side, basis: assumed, url: null}
+  imu_yaw_drift_signed: {low: 0.1, typical: 0.5, high: 3.0, unit: "deg/min, gaming (no compass) mode", scope: run, basis: "typical sourced (nominal); low and high (vibration, heat) assumed", url: bno}
+  imu_yaw_scale_signed:     {low: 0.0, typical: 0.005, high: 0.02, unit: "fraction of each turn", scope: cart, basis: assumed, url: null}
+  imu_compass_error: {low: 2, typical: 8, high: 40, unit: "deg, if compass fusion is ON near motors or steel", scope: step, basis: "maker: 3.5 deg nominal, typically within 5 deg; near motors assumed worse", url: bno}
+  imu_mount_yaw_signed:     {low: 0.3, typical: 1.0, high: 3.0, unit: deg, scope: cart, basis: assumed, url: null}
+  rtk_fixed_error:          {low: 0.010, typical: 0.032, high: 0.104, unit: "m horizontal; wander over ~30-60 s, not white noise", scope: step, basis: "typical/high sourced: urban RTK RMSE 32 mm (network), max 104 mm (low-cost base); STATIC antenna. Low assumed", url: f9p}
+  rtk_float_error:          {low: 0.15, typical: 0.50, high: 1.5, unit: m, scope: step, basis: assumed, url: null}
+  gps_near_building_error: {low: 1.0, typical: 3.0, high: 16.0, unit: "m, slow offset beside a wall", scope: step, basis: "high sourced: 15.88 m max 2D in a dense city, far harsher than a campus; rest assumed", url: canyon}
+  rtk_not_fixed_time_open: {low: 0.02, typical: 0.10, high: 0.30, unit: "fraction of time in open areas", scope: run, basis: "assumed; one study fixed 79.5 % in open sky; a dense-city drive fixed only 3-14 %", url: f9p}
+  rtk_outage_near_building: {low: 5, typical: 30, high: 180, unit: "s without a fix, per building passed", scope: step, basis: assumed, url: null}
+  odometry_distance_error: {low: 0.005, typical: 0.02, high: 0.05, unit: "fraction of distance, uncalibrated", scope: run, basis: "typical derived: 0.23-0.42 m after a 16 m square = 1.5-2.6 %, indoors. RESULT if wheel size, toe and slip are simulated: do not add on top", url: umbmark}
+  odometry_heading_error:   {low: 0.5, typical: 2.0, high: 8.0, unit: "deg per 10 m, wheels only", scope: run, basis: "derived: 0.3 % / 1 % diameter gap over 10 m / 0.482 m = 3.6 / 11.9 deg. Do not add on top", url: null}
+  lidar_range_noise: {low: 0.005, typical: 0.012, high: 0.030, unit: "m, 1 sigma", scope: step, basis: "maker: accuracy +-30 mm, resolution 15 mm; sigma split assumed", url: c1}
+  lidar_dropout:            {low: 0.01, typical: 0.05, high: 0.40, unit: "fraction of rays; high = dark cloth or strong sun", scope: run, basis: assumed, url: null}
+  lidar_pitch_signed: {low: 0.3, typical: 1.0, high: 2.5, unit: "deg, mount + sensor. 2.5 deg moves the beam 0.17 m up or down at 4 m", scope: cart, basis: "maker: scan field flatness 0-1.5 deg; mount error on top assumed", url: c1}
+  lidar_roll_signed:        {low: 0.3, typical: 1.0, high: 2.5, unit: deg, scope: cart, basis: assumed, url: null}
+  lidar_yaw_signed:         {low: 0.3, typical: 1.0, high: 3.0, unit: deg, scope: cart, basis: assumed, url: null}
+
+world_disturbance:
+  friction_split:           {low: 1.0, typical: 0.85, high: 0.30, unit: "mu on the poor side / mu on the good side", scope: step, basis: "high derived: wet leaves 0.30 against dry-ish concrete ~0.9 in ranges.yaml; rest assumed", url: null}
+  bump_height:              {low: 0.003, typical: 0.010, high: 0.025, unit: "m, random, ONE wheel at a time", scope: step, basis: assumed, url: null}
+  approach_angle_to_lip:    {low: 0, typical: 10, high: 40, unit: "deg off square", scope: run, basis: assumed, url: null}
+  gust_duration:            {low: 0.5, typical: 2.0, high: 5.0, unit: "s; speeds in ranges.yaml. F = 0.6 x Cd x A x v^2; side area ~0.35 m2 gives ~52 N at 15 m/s, Cd 1.1 (assumed area)", scope: step, basis: assumed, url: null}
+  human_nudge_force: {low: 20, typical: 60, high: 150, unit: "N horizontal, any direction, at 0.4-0.8 m height", scope: step, basis: "assumed for a cart; high equals Disney's short hard push on its robot (90-150 N for 0.1 s)", url: disney}
+  human_nudge_time:         {low: 0.1, typical: 0.3, high: 1.0, unit: s, scope: step, basis: assumed, url: null}
+changes: "v2: 2 rows added (tyre_scrub_*), sources added. Numbers changed from v1 only in: gearbox_efficiency typical .77->.75, com_x typical .015->.020, gps_near_building high 10->16. No key renamed. A run made with v1 is still valid, but check that scrub torque was present."
