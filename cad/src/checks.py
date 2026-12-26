@@ -89,39 +89,37 @@ def nearest(shape, named, skip, pad):
     return round(best[0], 1), best[1]
 
 
-def anti_tip_checks(p, named, neutral):
-    """The numbers of the anti-tip wheels, their arms and the bumper. Returns (results, ok)."""
-    a, n = p["anti_tip"], anti_tip.numbers()
-    front = {k: s for k, s in named.items() if k.startswith(FRONT_PARTS)}
-    wheels = {k: s for k, s in front.items() if k.startswith("antitip_wheel")}
-    still = {k: s for k, s in front.items() if k not in wheels}
-    R, r, x, z = params.mm(p["wheel"]["radius"]), n["r"], n["x"], n["z"]
-    air = min(s.bounding_box().min.Z for s in wheels.values())
-    lowest_still = min(s.bounding_box().min.Z for s in still.values())
-    # nose-down about the drive axle until an anti-tip wheel is on the ground
+def nose_down_angle(n, R):
+    """Radians the cart turns nose-down about the drive axle until an anti-tip wheel is on the ground."""
     lo, hi = 0.0, math.radians(45)
     for _ in range(50):
         mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if R + (z - R) * math.cos(mid) - x * math.sin(mid) > r else (lo, mid)
-    # the foot of a 1:12 ramp, going up or coming down: the drive tyres stand at the foot, the casters still on the other plane
+        lo, hi = (mid, hi) if R + (n["z"] - R) * math.cos(mid) - n["x"] * math.sin(mid) > n["r"] else (lo, mid)
+    return hi
+
+
+def air_at_ramp_foot(n, R, still):
+    """Air under the wheels and under the arms, bar and foam at the foot of a 1:12 ramp, going up or coming down: the drive tyres stand at the foot,
+    the casters still on the other plane."""
     slope = math.atan(RAMP)
     foot = R * math.tan(slope / 2)                           # where the ramp's line leaves the ground, ahead of the axle, when the tyre touches both
+
     def over_ramp(px, pz):
         return (pz - (px - foot) * RAMP) * math.cos(slope)
-    ramp_wheel = over_ramp(x, z) - r
-    ramp_still = min(over_ramp(q[0], q[2]) for s in still.values() for q in points_of(s))
-    # a kerb face: what is furthest forward below its top
+    return over_ramp(n["x"], n["z"]) - n["r"], min(over_ramp(q[0], q[2]) for s in still.values() for q in points_of(s))
+
+
+def at_a_kerb(front):
+    """A kerb face: (what is furthest forward below its top, at which x, how far the foam leads everything hard)."""
     reach = {k: s.bounding_box().max.X for k, s in front.items() if s.bounding_box().min.Z < KERB_MM}
-    first = max(reach, key=reach.get)
-    hard = max(v for k, v in reach.items() if k != "bumper_foam")
-    foam = named["bumper_foam"].bounding_box()
-    # sensors
-    S = p["sensors"]
-    pts = {k: points_of(s) for k, s in front.items()}
-    top = max(q[2] for v in pts.values() for q in v)
-    plane = params.mm(S["lidar"]["pose"][2])
+    first = max(reach, key=lambda k: reach[k])
+    return first, reach[first], front["bumper_foam"].bounding_box().max.X - max(v for k, v in reach.items() if k != "bumper_foam")
+
+
+def curb_sensor_margin(poses, pts):
+    """(least angle between a curb sensor's axis and a point of the front parts, that part's name)."""
     beams = []
-    for pose in S["tof"]["poses"]:
+    for pose in poses:
         o, pitch = [params.mm(v) for v in pose[:3]], pose[4]
         d = (math.cos(pitch), 0.0, -math.sin(pitch))
         for k, v in pts.items():
@@ -129,20 +127,42 @@ def anti_tip_checks(p, named, neutral):
                 w = [b - c for b, c in zip(q, o)]
                 L = math.sqrt(sum(c * c for c in w))
                 beams.append((math.degrees(math.acos(max(-1.0, min(1.0, sum(b * c for b, c in zip(w, d)) / L)))), k))
-    off_axis, nearest_beam = min(beams)
+    return min(beams)
+
+
+def seen_by_lidar_3d(l3, pts, foam, x_max):
+    """What the 3D LiDAR sees of the front parts, None when the cart has none."""
+    if not l3:
+        return None
+    eye, tilt = [params.mm(v) for v in l3["pose"][:3]], l3["pose"][4] - math.pi / 2
+    axis = (math.cos(tilt), 0.0, -math.sin(tilt))
+    ang = [math.degrees(math.acos(sum((b - c) * e for b, c, e in zip(q, eye, axis)) / math.dist(q, eye))) for v in pts.values() for q in v]
+    return {"points_inside_its_view": sum(1 for v in ang if v < 90 - l3["elevation_min_deg"]), "points": len(ang),
+            "all_inside_the_footprint": foam.max.X <= x_max + 0.01,
+            "note": "the 3D LiDAR looks down on the arms and the bumper; cart_perception drops returns inside params footprint, which now ends at the foam"}
+
+
+def what_the_sensors_see(p, front, foam):
+    """The front parts against the 2D LiDAR's plane, the curb sensors' beams, the camera and the 3D LiDAR. Returns (results, ok)."""
+    S, pts = p["sensors"], {k: points_of(s) for k, s in front.items()}
+    top, plane = max(q[2] for v in pts.values() for q in v), params.mm(S["lidar"]["pose"][2])
+    off_axis, nearest_beam = curb_sensor_margin(S["tof"]["poses"], pts)
     cam = [params.mm(v) for v in S["camera"]["pose"][:3]]
     vfov = max(load_components()["sensors"]["stereo_camera"][k]["v"] for k in ("colour_fov_deg", "stereo_fov_deg"))
     below = min(math.degrees(math.atan2(cam[2] - q[2], q[0] - cam[0])) for v in pts.values() for q in v if q[0] > cam[0])
-    l3, seen3d = S.get("lidar3d"), None
-    if l3:
-        eye, tilt = [params.mm(v) for v in l3["pose"][:3]], l3["pose"][4] - math.pi / 2
-        axis = (math.cos(tilt), 0.0, -math.sin(tilt))
-        ang = [math.degrees(math.acos(sum((b - c) * e for b, c, e in zip(q, eye, axis)) / math.dist(q, eye))) for v in pts.values() for q in v]
-        seen3d = {"points_inside_its_view": sum(1 for v in ang if v < 90 - l3["elevation_min_deg"]), "points": len(ang),
-                  "all_inside_the_footprint": foam.max.X <= params.mm(p["footprint"]["x_max"]) + 0.01,
-                  "note": "the 3D LiDAR looks down on the arms and the bumper; cart_perception drops returns inside params footprint, which now ends at the foam"}
-    # air round everything that turns
-    tyres = {lbl: next(s for s in leaves(sh) if s.label == "tyre") for lbl, sh in neutral if lbl.startswith("wheel_")}
+    seen3d = seen_by_lidar_3d(S.get("lidar3d"), pts, foam, params.mm(p["footprint"]["x_max"]))
+    beam = S["tof"]["fov_deg"] / 2
+    res = {"lidar_2d": {"plane_z": plane, "top_of_the_arms": round(top, 1), "gap": round(plane - top, 1), "need": PLANE_GAP_MM},
+           "curb_sensors": {"nearest_point_off_the_beam_axis_deg": round(off_axis, 1), "half_view_deg": beam,
+                            "margin_deg": round(off_axis - beam, 1), "nearest_part": nearest_beam, "need_deg": BEAM_MARGIN_DEG},
+           "camera": {"highest_point_below_level_deg": round(below, 1), "half_view_deg": vfov / 2, "margin_deg": round(below - vfov / 2, 1), "need_deg": BEAM_MARGIN_DEG},
+           "lidar_3d": seen3d}
+    return res, (plane - top >= PLANE_GAP_MM and off_axis - beam >= BEAM_MARGIN_DEG and below - vfov / 2 >= BEAM_MARGIN_DEG
+                 and (seen3d is None or seen3d["all_inside_the_footprint"]))
+
+
+def air_round_what_turns(named, tyres, wheels):
+    """name -> (least air in mm, to which part) of every tyre, anti-tip wheel and caster; the casters' with the worst swivel angle."""
     turning = {f"drive tyre {lbl[6:]}": nearest(t, named, AXLE_STACK, 12.0) for lbl, t in tyres.items()}
     for k, s in wheels.items():
         side = k.rsplit("_", 1)[1]
@@ -154,39 +174,53 @@ def anti_tip_checks(p, named, neutral):
                 d, k = nearest(sh, named, CASTER_OWN, 12.0)
                 worst = min(worst, (d, f"{lbl} to {k}", deg))
     turning["casters, any swivel angle"] = worst
-    # the switch panel: nothing in the space a hand needs in front of it, above the tyre
+    return turning
+
+
+def room_at_the_switch_panel(p, named, tyres):
+    """Nothing may be in the space a hand needs in front of the panel, above the tyre."""
     sp, half = load_components()["switch_panel"], params.mm(p["body"]["frame"]["y"]) / 2
     low = min(b[1] for b in sp["buttons"] + sp["lamps"] + [sp["main_switch"]]) - 20
     room = bd.Pos((sp["x"][0] + sp["x"][1]) / 2, -half - 20 - REACH_MM / 2, (low + sp["z"][1]) / 2) * bd.Box(sp["x"][1] - sp["x"][0], REACH_MM, sp["z"][1] - low)
-    in_the_way = sorted(k for k, s in {**named, **tyres}.items() if overlap_volume(room, s) > TOL_MM3)
-    panel = {"in_the_way": in_the_way, "panel_to_the_right_arm_mm": round(named["plate_switches"].distance_to(named["plate_antitip_right"]), 1),
-             "panel_to_the_right_tyre_mm": round(named["plate_switches"].distance_to(tyres["wheel_right"]), 1)}
+    return {"in_the_way": sorted(k for k, s in {**named, **tyres}.items() if overlap_volume(room, s) > TOL_MM3),
+            "panel_to_the_right_arm_mm": round(named["plate_switches"].distance_to(named["plate_antitip_right"]), 1),
+            "panel_to_the_right_tyre_mm": round(named["plate_switches"].distance_to(tyres["wheel_right"]), 1)}
+
+
+def anti_tip_checks(p, named, neutral):
+    """The numbers of the anti-tip wheels, their arms and the bumper. Returns (results, ok)."""
+    n, R = anti_tip.numbers(), params.mm(p["wheel"]["radius"])
+    front = {k: s for k, s in named.items() if k.startswith(FRONT_PARTS)}
+    wheels = {k: s for k, s in front.items() if k.startswith("antitip_wheel")}
+    still = {k: s for k, s in front.items() if k not in wheels}
+    air = min(s.bounding_box().min.Z for s in wheels.values())
+    lowest_still = min(s.bounding_box().min.Z for s in still.values())
+    ramp_wheel, ramp_still = air_at_ramp_foot(n, R, still)
+    first, first_x, foam_lead = at_a_kerb(front)
+    foam = named["bumper_foam"].bounding_box()
+    seen, unseen_ok = what_the_sensors_see(p, front, foam)
+    tyres = {lbl: next(s for s in leaves(sh) if s.label == "tyre") for lbl, sh in neutral if lbl.startswith("wheel_")}
+    turning = air_round_what_turns(named, tyres, wheels)
+    panel = room_at_the_switch_panel(p, named, tyres)
     hand = anti_tip.hand_sum()
     weight = (p["mass_budget"]["all_up_max"] + p["mass_budget"]["payload_max"]) * 9.81
-    res = {"air_under_the_wheels": round(air, 1), "lowest_arm_point": round(lowest_still, 1), "touch_at_nose_down_deg": round(math.degrees(hi), 1),
-           "axle_xyz": [x, n["wheel_y"], round(z, 1)], "wheel_d_x_w": [2 * r, n["w"]],
+    on_one_wheel = round(hand["wheel_static_rating_n"] / weight, 2)
+    res = {"air_under_the_wheels": round(air, 1), "lowest_arm_point": round(lowest_still, 1), "touch_at_nose_down_deg": round(math.degrees(nose_down_angle(n, R)), 1),
+           "axle_xyz": [n["x"], n["wheel_y"], round(n["z"], 1)], "wheel_d_x_w": [2 * n["r"], n["w"]],
            "at_a_1_in_12_ramp_foot": {"under_the_wheels": round(ramp_wheel, 1), "under_arm_bar_foam": round(ramp_still, 1), "need": RAMP_AIR_MM},
-           "at_a_kerb_face_150": {"first_to_touch": first, "at_x": round(reach[first], 1), "foam_ahead_of_everything_hard_by": round(foam.max.X - hard, 1),
+           "at_a_kerb_face_150": {"first_to_touch": first, "at_x": round(first_x, 1), "foam_ahead_of_everything_hard_by": round(foam_lead, 1),
                                   "foam_z": [round(foam.min.Z, 1), round(foam.max.Z, 1)]},
-           "lidar_2d": {"plane_z": plane, "top_of_the_arms": round(top, 1), "gap": round(plane - top, 1), "need": PLANE_GAP_MM},
-           "curb_sensors": {"nearest_point_off_the_beam_axis_deg": round(off_axis, 1), "half_view_deg": S["tof"]["fov_deg"] / 2,
-                            "margin_deg": round(off_axis - S["tof"]["fov_deg"] / 2, 1), "nearest_part": nearest_beam, "need_deg": BEAM_MARGIN_DEG},
-           "camera": {"highest_point_below_level_deg": round(below, 1), "half_view_deg": vfov / 2, "margin_deg": round(below - vfov / 2, 1), "need_deg": BEAM_MARGIN_DEG},
-           "lidar_3d": seen3d,
+           **seen,
            "air_round_what_turns": {k: {"mm": v[0], "to": v[1], **({"swivel_deg": v[2]} if len(v) > 2 else {})} for k, v in turning.items()},
            "switch_panel": panel,
            "hand_sum": hand, "need": {"every_factor": FACTOR_NEED, "wheel_static_over_peak": WHEEL_NEED},
-           "wheel_static_rating_over_the_loaded_cart_on_one_wheel": round(hand["wheel_static_rating_n"] / weight, 2),
+           "wheel_static_rating_over_the_loaded_cart_on_one_wheel": on_one_wheel,
            "note": "provisional, drawing, hand sums and a linear FEA only, nothing built or pushed; the wheel's rolling rating is under the peak "
                    "(it stands still when it is pushed that hard, so the static rating is the one compared); see the round 9 report"}
-    ok = (abs(air - params.mm(a["clearance"])) < 0.1 and lowest_still > air and ramp_wheel >= RAMP_AIR_MM and ramp_still >= RAMP_AIR_MM
-          and first == "bumper_foam" and foam.max.X - hard >= FOAM_LEAD_MM - 0.05 and plane - top >= PLANE_GAP_MM and off_axis - S["tof"]["fov_deg"] / 2 >= BEAM_MARGIN_DEG
-          and below - vfov / 2 >= BEAM_MARGIN_DEG and (seen3d is None or seen3d["all_inside_the_footprint"])
-          and all(v[0] >= TURNING_GAP_MM for v in turning.values()) and not in_the_way
-          and hand["least_factor"] >= FACTOR_NEED and hand["wheel_static_over_peak"] >= WHEEL_NEED
-          and res["wheel_static_rating_over_the_loaded_cart_on_one_wheel"] >= 1.0)
+    ok = all((abs(air - params.mm(p["anti_tip"]["clearance"])) < 0.1, lowest_still > air, ramp_wheel >= RAMP_AIR_MM, ramp_still >= RAMP_AIR_MM,
+              first == "bumper_foam", foam_lead >= FOAM_LEAD_MM - 0.05, unseen_ok, all(v[0] >= TURNING_GAP_MM for v in turning.values()), not panel["in_the_way"],
+              hand["least_factor"] >= FACTOR_NEED, hand["wheel_static_over_peak"] >= WHEEL_NEED, on_one_wheel >= 1.0))
     return res, ok
-
 
 
 def bbox_of(shapes):
@@ -238,38 +272,26 @@ def way_out(named, moving, gone, way, step=6.0):
     return hits
 
 
-def main():
-    p = params.load()
-    env = p["envelope"]
-    results, failed = {}, []
-
-    named, allowed = build_parts()
-    body_leaves = list(named.values())
-    static = [s for s in body_leaves if s.label not in NOT_SOLID]
-
-    # envelope
-    neutral = place_links()
-    bb = bbox_of(body_leaves + [s for _, s in neutral])
+def envelope(p, named, neutral):
+    bb = bbox_of([*named.values(), *(s for _, s in neutral)])
     size = (round(bb.size.X, 1), round(bb.size.Y, 1), round(bb.max.Z, 1))
-    limit = (params.mm(env["length"]), params.mm(env["width"]), params.mm(env["height"]))
+    limit = tuple(params.mm(p["envelope"][k]) for k in ("length", "width", "height"))
     ok = all(a <= b + 0.5 for a, b in zip(size, limit))
-    results["envelope_mm"] = {"size_LxWxH": size, "limit": limit, "pass": ok}
-    if not ok:
-        failed.append("envelope")
-    results["bucket_rim_mm"] = round(params.mm(p["body"]["bucket"]["z_max"]), 1)
+    return {"size_LxWxH": size, "limit": limit, "pass": ok}, ok
 
-    # caster sweep and wheel clearance
-    sweep = []
+
+def caster_sweep(named):
+    """Casters at any angle against the frame, and casters and drive wheels against each other."""
+    static, sweep = [s for s in named.values() if s.label not in NOT_SOLID], []
     for a in range(0, 360, 30):
         v, where = interference(place_links(float(a)), static)
         sweep.append({"swivel_deg": a, "overlap_mm3": round(v, 1), "where": where})
     bad = [x for x in sweep if x["overlap_mm3"] > TOL_MM3]
-    results["caster_sweep"] = {"poses": len(sweep), "interfering": bad, "pass": not bad}
-    if bad:
-        failed.append("caster_sweep")
+    return {"poses": len(sweep), "interfering": bad, "pass": not bad}, not bad
 
-    # drive axle: motor, two pillow blocks, hub and tyre, along Y (left side; the right one is mirrored)
-    y = {k: s.bounding_box() for k, s in named.items()}
+
+def drive_axle(p, y, neutral):
+    """Motor, two pillow blocks, hub and tyre, along Y (left side; the right one is mirrored). `y`: name -> bounding box."""
     motor, shaft, far = y["gearmotor_left"], y["axle_left"], y["pillow_block_outer_left"]
     hub = next(s for lbl, sh in neutral if lbl == "wheel_left" for s in leaves(sh) if s.label == "wheel_hub").bounding_box()
     middle = params.mm(p["drivetrain"]["track_width"]) / 2
@@ -287,11 +309,11 @@ def main():
     ok = (axle["tyre_to_the_frame"] >= TYRE_GAP_MM and axle["shaft_inside_the_hub"] >= HUB_GRIP_MM
           and axle["outer_block_to_the_hub"] >= HUB_GAP_MM and axle["between_the_two_motors"] >= MOTOR_GAP_MM
           and axle["brake_to_the_collar"] >= BRAKE_AIR_MM and abs(axle["wheel_can_move_out"]) < 0.05 and abs(axle["wheel_can_move_in"]) < 0.05)
-    results["drive_axle_mm"] = {**axle, "note": "provisional: goBILDA wheel, hub and blocks, StepperOnline brake (its length is assumed), a first pick", "pass": ok}
-    if not ok:
-        failed.append("drive_axle")
+    return {**axle, "note": "provisional: goBILDA wheel, hub and blocks, StepperOnline brake (its length is assumed), a first pick", "pass": ok}, ok
 
-    # nothing inside anything else
+
+def fit(named, allowed, y):
+    """Nothing inside anything else."""
     bad, keys = [], list(named)
     for i, a in enumerate(keys):
         for b in keys[i + 1:]:
@@ -300,20 +322,20 @@ def main():
             v = overlap_volume(named[a], named[b])
             if v > TOL_MM3:
                 bad.append({"parts": [a, b], "overlap_mm3": round(v, 1)})
-    results["fit"] = {"parts": len(keys), "overlapping": bad, "pass": not bad}
-    if bad:
-        failed.append("fit")
+    return {"parts": len(keys), "overlapping": bad, "pass": not bad}, not bad
 
-    # the same with the smaller corner bracket the drawing may also mean
+
+def bracket_legs(named, allowed, y):
+    """The fit again with the smaller corner bracket the drawing may also mean."""
     drawn, hf.BRACKET_LEG = hf.BRACKET_LEG, 20.0
-    small = [(k, o) for k, s in hf.brackets().items() for o in keys
+    small = [(k, o) for k, s in hf.brackets().items() for o in named
              if o != k and k not in allowed.get(o, ()) and boxes_touch(s.bounding_box(), y[o], pad=0.0) and overlap_volume(s, named[o]) > TOL_MM3]
     hf.BRACKET_LEG = drawn
-    results["bracket_legs_mm"] = {"drawn": drawn, "clashes_with_20": small, "pass": not small}
-    if small:
-        failed.append("bracket_legs")
+    return {"drawn": drawn, "clashes_with_20": small, "pass": not small}, not small
 
-    # how deep each drawn M5 screw stands in a slot
+
+def screw_depth(named, allowed):
+    """How deep each drawn M5 screw stands in a slot."""
     depth = {}
     for k, into in allowed.items():
         if k.startswith("screw_") and not k.startswith(IN_AN_END):
@@ -321,35 +343,53 @@ def main():
                 if r.startswith(RAILS) and r in named and (v := overlap_volume(named[k], named[r])) > 1:
                     depth[k] = round(v / (math.pi * 2.5 ** 2), 2)
     wrong = {k: v for k, v in depth.items() if not SLOT_MM[0] <= v <= SLOT_MM[1] + 0.01}
-    results["screw_depth_mm"] = {"screws": len(depth), "least": min(depth.values()), "most": max(depth.values()), "limits": SLOT_MM, "wrong": wrong, "pass": not wrong}
-    if wrong:
-        failed.append("screw_depth")
+    return {"screws": len(depth), "least": min(depth.values()), "most": max(depth.values()), "limits": SLOT_MM, "wrong": wrong, "pass": not wrong}, not wrong
 
-    # can it be opened, bucket and rails in place?
+
+def taking_apart(named):
+    """Can it be opened, bucket and rails in place?"""
     lid = way_out(named, ("electronics_cover", "electronics_cover_fan"), ("none",), LID_WAY)
     on_tray = ("tray_hdpe", *(k for k in load_components()["layout"] if k not in hf.ON_FLOOR))
     tray = way_out(named, on_tray, ("electronics_cover", "screw_", "washer_tray", "washer_d1"), TRAY_WAY)
-    results["taking_apart"] = {"lid_way_mm": LID_WAY, "lid_hits": lid, "tray_way_mm": TRAY_WAY, "tray_hits": tray, "pass": not lid and not tray}
-    if lid or tray:
-        failed.append("taking_apart")
+    ok = not lid and not tray
+    return {"lid_way_mm": LID_WAY, "lid_hits": lid, "tray_way_mm": TRAY_WAY, "tray_hits": tray, "pass": ok}, ok
 
-    # does the bucket stand on something? (until 2026-12-24 it hung in an open frame)
+
+def bucket_stands_on(named):
+    """Does the bucket stand on something? (until 2026-12-24 it hung in an open frame)"""
     pressed = bd.Pos(0, 0, -1) * named["bucket"]
-    carried = sorted(n for n in keys if n != "bucket" and not n.startswith("screw_") and overlap_volume(pressed, named[n]) > 100)
-    results["bucket_stands_on"] = carried
-    if len(carried) < 2:
-        failed.append("bucket_stands_on")
+    carried = sorted(n for n in named if n != "bucket" and not n.startswith("screw_") and overlap_volume(pressed, named[n]) > 100)
+    return carried, len(carried) >= 2
 
-    # the anti-tip wheels, their arms and the bumper
-    results["anti_tip_mm"], ok = anti_tip_checks(p, named, neutral)
-    if not ok:
-        failed.append("anti_tip")
 
-    # ground clearance (lowest point that does not roll)
-    lowest = min(x.bounding_box().min.Z for x in body_leaves if not x.label.startswith("antitip_wheel"))
-    results["ground_clearance_mm"] = round(lowest, 1)
-    if lowest < 40:
-        failed.append("ground_clearance")
+def ground_clearance(named):
+    """The lowest point that does not roll."""
+    lowest = min(x.bounding_box().min.Z for x in named.values() if not x.label.startswith("antitip_wheel"))
+    return round(lowest, 1), lowest >= 40
+
+
+def main():
+    p = params.load()
+    results, failed = {}, []
+    named, allowed = build_parts()
+    neutral = place_links()
+    y = {k: s.bounding_box() for k, s in named.items()}
+
+    def note(key, got, name=None):
+        results[key], ok = got
+        if not ok:
+            failed.append(name or key)
+    note("envelope_mm", envelope(p, named, neutral), "envelope")
+    results["bucket_rim_mm"] = round(params.mm(p["body"]["bucket"]["z_max"]), 1)
+    note("caster_sweep", caster_sweep(named))
+    note("drive_axle_mm", drive_axle(p, y, neutral), "drive_axle")
+    note("fit", fit(named, allowed, y))
+    note("bracket_legs_mm", bracket_legs(named, allowed, y), "bracket_legs")
+    note("screw_depth_mm", screw_depth(named, allowed), "screw_depth")
+    note("taking_apart", taking_apart(named))
+    note("bucket_stands_on", bucket_stands_on(named))
+    note("anti_tip_mm", anti_tip_checks(p, named, neutral), "anti_tip")
+    note("ground_clearance_mm", ground_clearance(named), "ground_clearance")
 
     # bucket and stability
     c = p["cargo"]["size"]
@@ -364,7 +404,7 @@ def main():
     print(json.dumps(results, indent=2))
     if not results["fit"]["pass"]:
         print("\nThese parts are inside each other. Move one, or make room (cad/CHANGE-IT.md):")
-        for clash in bad:
+        for clash in results["fit"]["overlapping"]:
             print(f"  {clash['parts'][0]}  and  {clash['parts'][1]}")
     if failed:
         raise SystemExit(f"CAD CHECKS FAILED: {', '.join(failed)}")

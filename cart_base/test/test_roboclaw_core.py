@@ -130,7 +130,7 @@ def test_reads_that_feed_the_timeout_do_not_matter(feeds):
 
 def test_wild_encoder_counts():
     f, d = cart(); d.start(); run(f, d, 2, .5); r = random.Random(3)
-    def wild(t): f.enc[0] += r.choice((-1, 1)) * 5000
+    def wild(_t): f.enc[0] += r.choice((-1, 1)) * 5000
     s = run(f, d, .5, .5, before=wild); assert "encoder" in s.fault and abs(s.odom[0]) < 2
 
 def test_beats_before_start_so_that_the_loop_can_close_at_all():

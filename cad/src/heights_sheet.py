@@ -16,7 +16,6 @@ from matplotlib.patches import Circle, Rectangle
 
 import docs
 import frame
-from cart import place_links
 from lib import params
 
 SHOW = {"lower_rail_left": "#B8BcC2", "top_rail_left": "#B8BCC2", "upright_0_left": "#B8BCC2", "upright_1_left": "#B8BCC2", "mast": "#8FA3B8", "post": "#8FA3B8", "bucket": "#E8D9A8",

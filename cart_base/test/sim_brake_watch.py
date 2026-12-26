@@ -49,14 +49,14 @@ class Cart:
     def amps(s): return [a * g + o + s.r.gauss(0, s.noise) for a, g, o in zip(s.i, s.gain, s.off)]
     def rad(s): return [a + b for a, b in zip(s.th, s.preload)]
 def start(c, steps=None):
-    T = StartTest(direction=-1 if c.slope > .02 else 1, steps=steps); cmd = ("amps", 0., 0, 0); t = 0; opened = (0, 0)
+    T = StartTest(direction=-1 if c.slope > .02 else 1, steps=steps); cmd = ("amps", 0., 0, 0); t = 0
     while T.result is None:
         cmd = T.update(t, c.rad(), c.amps(), c.coil(cmd[2:])); c.step(cmd, .05); t += .05
     return T
 def drive(c, usual, secs, rub_at=None):
     """20 Hz along a route: slopes, grass under one wheel, lips, casters swinging. Returns (time of alarm or None)."""
     D, r = DragWatch(usual), c.r; ev = [0., 0.]; until = 0; t = 0; slope = 0; i = [0., 0.]
-    turning = 0; side = r.randrange(2)
+    r.randrange(2)                                                     # nobody uses it; without it every later draw, and the numbers in the README, would differ
     while t < secs:
         if t >= until:
             ev = [0., 0.]; k = r.random(); until = t + r.uniform(1, 6)

@@ -43,7 +43,7 @@ CABLES = {("PI", "RC"): r"Pi to RoboClaw", ("PI", "LID"): r"2D LiDAR's adapter",
 
 def run(cmd, cwd=ROOT, limit=1500):
     try:
-        p = subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True, timeout=limit)
+        p = subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True, timeout=limit, check=False)
     except subprocess.TimeoutExpired:
         return 1, f"stopped after {limit} s"
     return p.returncode, p.stdout + p.stderr
@@ -84,67 +84,93 @@ def designators(text):
     return out
 
 
-def lists_agree(quick=False):
-    """The parts list, the CAD's places and the wiring against each other. (parts.csv against the drawn model is the CAD check's.)"""
-    faults = []
-    comp = yaml.safe_load((ROOT / "params/components.yaml").read_text())
-    kinds = {k: v for g in ("sensors", "compute", "power") for k, v in comp[g].items()}
+def wire_list():
+    """The wire list's module, from the folder of the wiring drawing."""
     spec = importlib.util.spec_from_file_location("wire_list", WIRING / "wire_list.py")
-    wl = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(wl)
-    with PARTS.open(newline="") as f:
-        rows = list(csv.DictReader(f))
+    if spec is None or spec.loader is None:
+        raise ImportError(f"no wire_list.py in {WIRING}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
-    # 1. every box of the layout stands at the same place on both drawings, and is as big
-    layout = comp["layout"]
-    faults += [f"{k} is in the CAD's layout but has no box in wire_list.py" for k in layout if k not in SAME.values()]
+
+def place_faults(layout, kinds, boxes):
+    """1. Every box of the layout stands at the same place on both drawings, and is as big."""
+    faults = [f"{k} is in the CAD's layout but has no box in wire_list.py" for k in layout if k not in SAME.values()]
     for box, key in SAME.items():
         at, part = layout[key]["at"], kinds[layout[key].get("part", key)]
         size = part["size"][:2][::-1] if layout[key].get("rot90") else part["size"][:2]
-        _, x, y, _, sx, sy = wl.B[box]
+        _, x, y, _, sx, sy = boxes[box]
         if max(abs(x - at[0]), abs(y - at[1])) > NEAR:
             faults.append(f"{box}: the wiring has it at ({x}, {y}), the CAD at ({at[0]}, {at[1]})")
         if max(abs(sx - size[0]), abs(sy - size[1])) > NEAR:
             faults.append(f"{box}: the wiring draws it {sx} x {sy}, the CAD {size[0]} x {size[1]}")
-    # 2. the two circuit boards: the size, and every part on them is on the list, with enough pieces
-    listed = {}
-    for r in rows:
-        for d in designators(r["what"]):
-            listed.setdefault(d, []).append(r)
+    return faults
+
+
+def board_faults(rows, kinds):
+    """2. The two circuit boards: the size, and every part on them is on the list."""
+    faults, listed = [], {d for r in rows for d in designators(r["what"])}
     for name, key in (("brake board", "board_brake"), ("control board", "board_control")):
         w, h = (f"{v:g}" for v in kinds[key]["size"][:2])
         if not any(r["what"].startswith(name) and f"{w} x {h}" in r["what"] for r in rows):
             faults.append(f"parts.csv has no {name} of {w} x {h}")
         text = (WIRING / name.replace(" ", "_") / f"{name.replace(' ', '_')}.kicad_pcb").read_text()
-        for d in sorted(set(re.findall(r'property "Reference" "([^"]+)"', text))):
-            if d[0] not in "HJU" and d not in listed:             # holes and plugs; U1 and U2 are the two INA260 boards
-                faults.append(f"{d} is on the {name} but in no line of parts.csv")
-    # 3. fuses: the size in the wires is the size on the list, and there is one piece for each
-    fuses = {m.group(1): m.group(2) for w in wl.W for m in [re.match(r"(F\d+) (\d+)$", w[7])] if m}
-    by_size = {}
-    for f_, amps in fuses.items():
-        by_size.setdefault(amps, set()).add(f_)
+        # H, J and U are holes and plugs; U1 and U2 are the two INA260 boards
+        faults += [f"{d} is on the {name} but in no line of parts.csv" for d in sorted(set(re.findall(r'property "Reference" "([^"]+)"', text)))
+                   if d[0] not in "HJU" and d not in listed]
+    return faults
+
+
+def fuse_faults(rows, fuses):
+    """3. Fuses: the size in the wires is the size on the list, and there is one piece for each."""
+    faults, by_size = [], {}
+    for fuse, amps in fuses.items():
+        by_size.setdefault(amps, set()).add(fuse)
     for amps, names in by_size.items():
         line = [r for r in rows if r["what"].startswith(f"blade fuse {amps} A")]
         have = designators(line[0]["what"]) if line else set()
         if names - have or not line or int(line[0]["count"]) < len(names):
             faults.append(f"fuses of {amps} A: the wires need {', '.join(sorted(names))}, parts.csv has {line[0]['what'] if line else 'none'}")
-    # 4. enough wire of every gauge, and a cable long enough for every ready-made run
-    need = {}
+    return faults
+
+
+def cable_fault(rows, ends, metres):
+    """Is a cable long enough for this ready-made run on the list? The fault, or None."""
+    if ends not in CABLES:
+        return f"the cable {ends[0]} to {ends[1]} has no line named in tools/check_cart.py"
+    line = [r["what"] for r in rows if re.search(CABLES[ends], r["what"])]
+    long = re.search(r"(\d+(?:\.\d+)?) m\b", line[0]) if line else None
+    if not line or (long and float(long.group(1)) < metres - 1e-6):
+        return f"the cable {ends[0]} to {ends[1]} runs {metres:.2f} m; parts.csv has {line[0] if line else 'no such cable'}"
+    return None
+
+
+def wire_faults(rows, wl):
+    """4. Enough wire of every gauge, and a cable long enough for every ready-made run."""
+    faults, need = [], {}
     for w in wl.W:
-        if w[5]:
-            need[w[5]] = need.get(w[5], 0) + wl.length(w[1], w[3]) * wl.CORES(w)
-        elif (w[1], w[3]) not in CABLES:
-            faults.append(f"the cable {w[1]} to {w[3]} has no line named in tools/check_cart.py")
-        else:
-            line = [r["what"] for r in rows if re.search(CABLES[w[1], w[3]], r["what"])]
-            long = re.search(r"(\d+(?:\.\d+)?) m\b", line[0]) if line else None
-            if not line or (long and float(long.group(1)) < wl.length(w[1], w[3]) - 1e-6):
-                faults.append(f"the cable {w[1]} to {w[3]} runs {wl.length(w[1], w[3]):.2f} m; parts.csv has {line[0] if line else 'no such cable'}")
+        ends, gauge = (w[1], w[3]), w[5]
+        if gauge:
+            need[gauge] = need.get(gauge, 0) + wl.length(*ends) * wl.CORES(w)
+        elif fault := cable_fault(rows, ends, wl.length(*ends)):
+            faults.append(fault)
     for gauge, metres in need.items():
         line = [r for r in rows if r["what"].startswith(f"wire {gauge} AWG")]
         if not line or float(line[0]["count"]) < metres:
             faults.append(f"wire {gauge} AWG: {metres:.1f} m needed, parts.csv has {line[0]['count'] if line else 'none'}")
+    return faults
+
+
+def lists_agree(_quick):
+    """The parts list, the CAD's places and the wiring against each other. (parts.csv against the drawn model is the CAD check's.)"""
+    comp = yaml.safe_load((ROOT / "params/components.yaml").read_text())
+    kinds = {k: v for g in ("sensors", "compute", "power") for k, v in comp[g].items()}
+    wl = wire_list()
+    with PARTS.open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    fuses = {m.group(1): m.group(2) for w in wl.W for m in [re.match(r"(F\d+) (\d+)$", w[7])] if m}
+    faults = place_faults(comp["layout"], kinds, wl.B) + board_faults(rows, kinds) + fuse_faults(rows, fuses) + wire_faults(rows, wl)
     # 5. bought parts named with a maker's code in the params are bought under the same code. The caster comes from one line of cart.yaml
     cart = yaml.safe_load((ROOT / "params/cart.yaml").read_text())
     if not any(cart["caster"]["part"] in r["material or maker"] for r in rows):
@@ -155,7 +181,7 @@ def lists_agree(quick=False):
 
 
 def tool(name, word=None, aim=None):
-    def check(quick):
+    def check(_quick):
         code, out = run([PY, f"{name}.py"], ROOT / "tools")
         if code:
             return FAIL, last(out.replace("\n  - ", " "), "FAILED")
@@ -164,30 +190,35 @@ def tool(name, word=None, aim=None):
     return check
 
 
-def gen_model(quick):
+def gen_model(_quick):
     code, out = run([PY, "gen_model.py"], ROOT / "tools")
     if code:
         return FAIL, last(out.replace("\n  - ", " "), "FAILED")
-    get = lambda k: re.search(rf"^{k}: (.+)$", out, re.M).group(1)  # noqa: E731
-    note = f"{get('mass_total_kg')} kg, com {get('com_m')}"
+
+    def said(key):
+        m = re.search(rf"^{key}: (.+)$", out, re.MULTILINE)
+        if m is None:
+            raise ValueError(f"gen_model.py printed no {key}")          # main() turns this into a FAIL
+        return m.group(1)
+    note = f"{said('mass_total_kg')} kg, com {said('com_m')}"
     m = re.search(r"tips at ([\d.]+) m/s2, ([\d.]+) x", out)
     if m and float(m.group(2)) < 1.5:
         return AIM, f"{note}; badly placed cargo, braking down 1:12: tips at {m.group(2)} x what the brakes may do (aim 1.5, fails at 1.0)"
     return PASS, note
 
 
-def placement_eval(quick):
+def placement_eval(_quick):
     code, out = run([PY, "placement_eval.py"], ROOT / "tools")
     if code:
         return FAIL, last(out)
-    problems = re.search(r'"problems": \[(.*?)\]', out, re.S)
+    problems = re.search(r'"problems": \[(.*?)\]', out, re.DOTALL)
     if problems is None:
         return FAIL, "its answer has no list of problems: the check cannot tell"
     return (FAIL, " ".join(problems.group(1).split())[:230]) if problems.group(1).strip() else (PASS, "no part on another, every cable run within its limit")
 
 
 def tests(folder, extra=()):
-    def check(quick):
+    def check(_quick):
         code, out = run([PY, "-m", "pytest", "-q", "test", *extra], ROOT / folder)
         if "No module named pytest" in out:
             return SKIP, "pytest is not installed"
@@ -195,7 +226,7 @@ def tests(folder, extra=()):
     return check
 
 
-def cart_json(quick):
+def cart_json(_quick):
     """The Unity cart repeats the params. unity_export_check.py compares all of it; this is the short form that needs no campus."""
     if not CART_JSON.exists():                      # it is a build output, not in git
         return SKIP, "no cart.json here: run tools/unity_look/build_all.py first (it is not in git)"
@@ -212,7 +243,7 @@ CHECKS = [("CAD: fit, cut files, reach, lists, words", cad), ("wiring: every fau
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--quick", action="store_true", help="without the CAD model and the boards' rule check")
     ap.add_argument("--only", default="", help="only checks whose name contains this")
     ap.add_argument("--list", action="store_true")
@@ -226,7 +257,7 @@ def main():
         t = time.time()
         try:
             state, note = c[1](a.quick)
-        except Exception as e:                      # a check that breaks is a fault, not a pass
+        except Exception as e:                      # noqa: BLE001 - whatever breaks in a check is reported: a check that breaks is a fault, not a pass
             state, note = FAIL, f"the check itself broke: {e!r}"[:230]
         return c[0], state, note, time.time() - t
     with ThreadPoolExecutor(4) as ex:

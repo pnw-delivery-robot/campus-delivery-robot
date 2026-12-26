@@ -1,4 +1,5 @@
-"""A copy of WheelFault from cart_perception/core.py on the branch feat/stop-on-silence. When that is merged, import it from there and delete this file."""
+"""The older rule that test_wheel_watch.py holds WheelWatch against: WheelFault, word for word as in cart_perception/core.py on the branch
+feat/stop-on-silence. It is a yardstick, so WheelWatch must not share its code. When that branch is merged, import it from there and delete this file."""
 
 
 class WheelFault:

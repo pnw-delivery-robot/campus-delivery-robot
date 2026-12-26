@@ -35,23 +35,25 @@ class FakeRoboClaw:
         if sets or self.reads_feed_timeout: self.last_rx = self.now
         self.log.append((self.now, cmd, b[2:-2]))
         if sets:
-            p = b[2:-2]
-            if cmd not in self.ignore:
-                if cmd == 14: self.timeout = p[0]
-                elif cmd in (133, 134): self.limit[cmd - 133] = struct.unpack(">II", p)[0]
-                elif cmd == 40: a, x, y = struct.unpack(">Iii", p); self.accel, self.target, self.timed_out = a, [x, y], False
-                elif cmd == 34: self.target, self.timed_out = [0.0, 0.0], False; self.bridge = [1 if b == -1 else b for b in self.bridge]     # duty 0: no speed control left to fool
-                elif cmd == 94: self.saved_timeout = self.timeout
+            if cmd not in self.ignore: self.carry_out(cmd, b[2:-2])
             if not self.no_ack: self.out = b"\xff"
             return
-        r = {15: lambda: bytes([self.timeout]), 135: lambda: struct.pack(">II", self.limit[0], 0), 136: lambda: struct.pack(">II", self.limit[1], 0),
-             24: lambda: struct.pack(">H", round(self.volts * 10)), 49: lambda: struct.pack(">hh", *(round(a * 100) for a in self.shown())),
-             48: lambda: struct.pack(">hh", *(round(32767 * max(-1.0, min(1.0, x))) for x in self.duty())),
-             78: lambda: struct.pack(">II", *(int(e) & 0xFFFFFFFF for e in self.enc)),
-             90: lambda: struct.pack(">I" if self.status_bytes == 4 else ">H", self.status)}[cmd]()
+        r = self.answer(cmd)
         r += struct.pack(">H", crc16(bytes(b[:2]) + r))
         if self.rng and self.rng.random() < self.corrupt: r = bytes([r[0] ^ 1]) + r[1:]
         self.out = r
+    def carry_out(self, cmd, p):
+        if cmd == 14: self.timeout = p[0]
+        elif cmd in (133, 134): self.limit[cmd - 133] = struct.unpack(">II", p)[0]
+        elif cmd == 40: a, x, y = struct.unpack(">Iii", p); self.accel, self.target, self.timed_out = a, [x, y], False
+        elif cmd == 34: self.target, self.timed_out = [0.0, 0.0], False; self.bridge = [1 if b == -1 else b for b in self.bridge]     # duty 0: no speed control left to fool
+        elif cmd == 94: self.saved_timeout = self.timeout
+    def answer(self, cmd):
+        return {15: lambda: bytes([self.timeout]), 135: lambda: struct.pack(">II", self.limit[0], 0), 136: lambda: struct.pack(">II", self.limit[1], 0),
+                24: lambda: struct.pack(">H", round(self.volts * 10)), 49: lambda: struct.pack(">hh", *(round(a * 100) for a in self.shown())),
+                48: lambda: struct.pack(">hh", *(round(32767 * max(-1.0, min(1.0, x))) for x in self.duty())),
+                78: lambda: struct.pack(">II", *(int(e) & 0xFFFFFFFF for e in self.enc)),
+                90: lambda: struct.pack(">I" if self.status_bytes == 4 else ">H", self.status)}[cmd]()
 
     def power_cycle(self): self.timeout, self.limit, self.target = self.saved_timeout, [0, 0], [0, 0]
 

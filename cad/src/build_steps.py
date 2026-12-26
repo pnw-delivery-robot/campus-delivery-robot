@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 import build123d as bd
-from cad import model
+from cad import model  # pyright: ignore[reportAttributeAccessIssue] - this is the installed cad tool; pyright takes it for this repo's cad/ folder
 
 import frame
 from cart import place_links

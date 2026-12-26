@@ -28,7 +28,7 @@ import tempfile
 from pathlib import Path
 
 import build123d as bd
-from cad import model
+from cad import model  # pyright: ignore[reportAttributeAccessIssue] - this is the installed cad tool; pyright takes it for this repo's cad/ folder
 from cad.build123d import overlap_volume
 
 import build_steps
@@ -40,6 +40,9 @@ import hybrid_frame as hf
 import make_files as mf
 import sheets
 from lib import params
+
+sys.path.insert(0, str(docs.REPO / "tools"))
+from truth_layer.geometry import seg_dist  # noqa: E402 - found through the path above
 
 OUT = Path(__file__).resolve().parents[1] / "checks_all.json"
 WEB = {"6061": 2.0, "HDPE": 3.0, "polypropylene": 3.0}      # least material between two cut-outs, or a cut-out and the edge, mm: chosen (the jet's stream is about 1 mm)
@@ -57,10 +60,10 @@ BUCKET_FLOOR = 3.0        # mm, ASSUMED until the real box is measured
 
 def dxf_loops(path):
     """Closed loops of a DXF as point lists, and the number of lines that close nowhere."""
-    import ezdxf
     from ezdxf import path as ezpath
+    from ezdxf.filemanagement import readfile
     loops, open_ = [], []
-    for e in ezdxf.readfile(path).modelspace():
+    for e in readfile(path).modelspace():
         pts = [(p.x, p.y) for p in ezpath.make_path(e).flattening(0.02)]
         (loops if math.dist(pts[0], pts[-1]) < 1e-3 else open_).append(pts)
     bad = 0
@@ -84,11 +87,8 @@ def dxf_loops(path):
 
 
 def loop_gap(A, B):
-    def dseg(p, a, c):
-        L = (c[0] - a[0]) ** 2 + (c[1] - a[1]) ** 2
-        t = 0 if L == 0 else max(0, min(1, ((p[0] - a[0]) * (c[0] - a[0]) + (p[1] - a[1]) * (c[1] - a[1])) / L))
-        return math.hypot(p[0] - a[0] - t * (c[0] - a[0]), p[1] - a[1] - t * (c[1] - a[1]))
-    return min(min(dseg(p, B[k - 1], B[k]) for k in range(1, len(B))) for p in A[::2])
+    """Least distance from every second point of the line A to the line B."""
+    return min(min(seg_dist(B[k - 1], B[k], p)[0] for k in range(1, len(B))) for p in A[::2])
 
 
 def cut_file_check(folder):
@@ -133,7 +133,7 @@ def cut_file_check(folder):
     return res, faults
 
 
-def reach_check(parts, allowed, earlier=()):
+def reach_check(parts, earlier=()):
     """Every drawn screw with a head: is a straight driver's way to it free of what is already on the cart? Returns (results, faults).
     `earlier` names parts to pretend were put on first: main() uses it to see that this check can fail."""
     order = {k: (0.0 if k in earlier else build_steps.order_of(k)) for k in parts}
@@ -147,7 +147,7 @@ def reach_check(parts, allowed, earlier=()):
             skipped.append(name)
             continue
         c, d = ax
-        tip = max((bd.Vector(v.X - c.X, v.Y - c.Y, v.Z - c.Z).dot(d) for v in screw.vertices()))
+        tip = max(bd.Vector(v.X - c.X, v.Y - c.Y, v.Z - c.Z).dot(d) for v in screw.vertices())
         start = bd.Vector(c.X, c.Y, c.Z) + d * (tip + 0.3)
         way = bd.Plane(origin=start, z_dir=d).location * bd.Cylinder(DRIVER[1] / 2, DRIVER[0], align=hf.ALIGN_MIN)
         wb = way.bounding_box()
@@ -240,9 +240,9 @@ def main():
     if not quick:
         with tempfile.TemporaryDirectory() as tmp:
             run("cut_files", cut_file_check(Path(tmp)))
-    run("reach_and_order", reach_check(parts, allowed))
+    run("reach_and_order", reach_check(parts))
     # this check must be able to fail: with the antenna on its plate first (the guide's order until round 10) the plate's screw cannot be reached
-    assert any("screw_gps" in f for f in reach_check(parts, allowed, earlier=("gnss_antenna",))[1]), "the reach check no longer sees the antenna over its plate's screw"
+    assert any("screw_gps" in f for f in reach_check(parts, earlier=("gnss_antenna",))[1]), "the reach check no longer sees the antenna over its plate's screw"
     run("lists", ({"drawn_parts": len(parts)}, mf.coverage(parts) + parts_csv_faults(parts)))
     plan = sheets.plan()
     run("sheets", ({m: {k: v[k] for k in ("buy", "have", "need", "pieces")} | {"used": round(v["used"], 2)} for m, v in plan.items()},

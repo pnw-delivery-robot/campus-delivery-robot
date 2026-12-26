@@ -4,9 +4,10 @@ CoilWatch needs only a current reading per coil: that is in the wiring draft (tw
 StartTest must clamp the brakes while the motors have power. The wiring has a relay for that since round 9: K10, on the brake board, with one
 closed-at-rest pole in each coil's lead, switched by the Pi's pin TEST. Both brakes clamp together: use StartTest(steps=StartTest.ONE_SWITCH).
 With the DRV110 drivers (an option, one switch per brake) the full STEPS run. All limits are for the wheel shaft, tried only in a simple motor model of our own (test/sim_brake_watch.py)."""
+import math
 from dataclasses import dataclass
 
-def lost(xs): return any(x is None or x != x for x in xs)       # no reading, or NaN: every comparison with NaN is False, so it would pass
+def lost(xs): return any(x is None or math.isnan(x) for x in xs)       # no reading, or NaN: every comparison with NaN is False, so it would pass
 
 @dataclass
 class Limits:
@@ -27,7 +28,7 @@ WITHOUT_DRIVERS = Limits(coil_open_min=0.30, shut_time=2.5)
 
 class CoilWatch:
     """The first line: does each coil carry what it was told to? Runs always, 20 Hz."""
-    def __init__(s, lim=Limits()): s.l, s.bad = lim, [None, None]
+    def __init__(s, lim=None): s.l, s.bad = lim or Limits(), [None, None]
     def update(s, t, want_open, amps):
         for i, side in enumerate(("left", "right")):
             a = amps[i]
@@ -60,7 +61,7 @@ class RollWatch:
 
 class DragWatch:
     """The second line, while driving: a brake that rubs although its coil is fine. It asks for a stop and a new start test."""
-    def __init__(s, usual=0.0, lim=Limits()): s.l, s.usual, s.since, s.f = lim, usual, None, 0.0
+    def __init__(s, usual=0.0, lim=None): s.l, s.usual, s.since, s.f = lim or Limits(), usual, None, 0.0
     def update(s, t, amps, speed, yaw_rate):
         if lost(amps) or lost(speed) or min(speed) < 0.1 or abs(yaw_rate) > 0.1:
             s.since = None; return ""
@@ -74,50 +75,59 @@ class StartTest:
     """After the green button, path clear. update() returns (mode, value, open_left, open_right):
     mode 'amps' = push both motors with that current, 'speed' = run both at that m/s. result: None while running, '' = passed, else the fault."""
     # name, seconds, brakes open
-    STEPS = [("rest", .4, (0, 0)), ("light push", .6, (0, 0)), ("push", .8, (0, 0)), ("open", .5, (1, 1)), ("roll", 1.4, (1, 1)),
-             ("clamp left", .5, (0, 1)), ("free left", .5, (1, 1)), ("clamp right", .5, (1, 0)), ("free right", .5, (1, 1))]
+    STEPS = (("rest", .4, (0, 0)), ("light push", .6, (0, 0)), ("push", .8, (0, 0)), ("open", .5, (1, 1)), ("roll", 1.4, (1, 1)),
+             ("clamp left", .5, (0, 1)), ("free left", .5, (1, 1)), ("clamp right", .5, (1, 0)), ("free right", .5, (1, 1)))
     # both brakes on one switch: they clamp together, but each motor feels only its own brake
-    ONE_SWITCH = STEPS[:5] + [("clamp both", .5, (0, 0)), ("free both", .5, (1, 1))]
-    def __init__(s, lim=Limits(), direction=1, steps=None):
+    ONE_SWITCH = STEPS[:5] + (("clamp both", .5, (0, 0)), ("free both", .5, (1, 1)))
+    def __init__(s, lim=None, direction=1, steps=None):
         """direction: downhill if the IMU says the cart stands on a slope, else forward."""
-        s.steps = steps or s.STEPS; s.l, s.dir, s.k, s.t0, s.mark, s.sum, s.n = lim, direction, 0, None, None, [0., 0.], 0
-        s.base, s.usual, s.result, s.coil = None, 0.0, None, CoilWatch(lim)
+        s.steps = steps or s.STEPS; s.l, s.dir, s.k, s.t0, s.mark, s.sum, s.n = lim or Limits(), direction, 0, None, None, [0., 0.], 0
+        s.base, s.usual, s.result, s.coil = None, 0.0, None, CoilWatch(s.l)
     def update(s, t, wheel_rad, amps, coil):
-        l = s.l
-        if s.result is not None: return ("amps", 0.0, 0, 0)
+        if s.result is None: s._watch(t, wheel_rad, amps, coil)
+        return s._ask() if s.result is None else ("amps", 0.0, 0, 0)
+    def _watch(s, t, wheel_rad, amps, coil):
+        """Judges the readings of the running step, and goes to the next one when its time is over."""
         if s.t0 is None: s.t0 = t
         name, secs, opened = s.steps[s.k]; into = t - s.t0
-        if lost(amps) or lost(wheel_rad): s.result = "no reading from the motor driver"; return ("amps", 0.0, 0, 0)
-        # coils settle for 0.3 s after each switch, then they must be right
-        if into > 0.3:
-            r = s.coil.update(t, opened, coil)
-            if r: s.result = r; return ("amps", 0.0, 0, 0)
-        else: s.coil.bad = [None, None]
-        if name == "push":
-            if s.mark is None: s.mark = tuple(wheel_rad)
-            for i, side in enumerate(("left", "right")):
-                if (wheel_rad[i] - s.mark[i]) * s.dir > l.push_move:
-                    s.result = f"{side} brake does not hold a {l.push_amps} A push"; return ("amps", 0.0, 0, 0)
+        s.result = s._wrong(name, into, opened, t, wheel_rad, amps, coil)
+        if s.result is not None: return
         tail = 0.4 if name == "roll" else 0.25
         if into > secs - tail and name not in ("rest", "light push", "push", "open"):
             s.sum = [x + a * s.dir for x, a in zip(s.sum, amps)]; s.n += 1
         if into >= secs - 1e-9:
-            if s.n:
-                m = [x / s.n for x in s.sum]; s.sum, s.n = [0., 0.], 0
-                if name == "roll":
-                    s.base, s.usual = m, (m[0] - m[1]) * s.dir
-                    if abs(s.usual) > l.diff: s.result = f"{'left' if m[0] > m[1] else 'right'} wheel drags"
-                else:
-                    for i, side in enumerate(("left", "right")):
-                        if side not in name and "both" not in name: continue
-                        d = m[i] - s.base[i]
-                        if "clamp" in name and d < l.clamp_rise: s.result = f"{side} brake is weak: only {d:.1f} A more when clamped"
-                        if "free" in name and d > l.release_left: s.result = f"{side} brake does not let go"
+            if s.n: s._compare(name)
             s.k += 1; s.t0 = t
             if s.k == len(s.steps): s.result = s.result or ""
-            if s.result is not None: return ("amps", 0.0, 0, 0)
-            name, secs, opened = s.steps[s.k]
+    def _wrong(s, name, into, opened, t, wheel_rad, amps, coil):
+        """What must hold at every moment: readings, coils, and no wheel that gives way to the push. The fault, or None."""
+        if lost(amps) or lost(wheel_rad): return "no reading from the motor driver"
+        # coils settle for 0.3 s after each switch, then they must be right
+        if into > 0.3:
+            r = s.coil.update(t, opened, coil)
+            if r: return r
+        else: s.coil.bad = [None, None]
+        if name == "push":
+            if s.mark is None: s.mark = tuple(wheel_rad)
+            for i, side in enumerate(("left", "right")):
+                if (wheel_rad[i] - s.mark[i]) * s.dir > s.l.push_move: return f"{side} brake does not hold a {s.l.push_amps} A push"
+        return None
+    def _compare(s, name):
+        """At the end of a rolling step: its mean currents against the free roll's."""
+        m = [x / s.n for x in s.sum]; s.sum, s.n = [0., 0.], 0
+        if name == "roll":
+            s.base, s.usual = m, (m[0] - m[1]) * s.dir
+            if abs(s.usual) > s.l.diff: s.result = f"{'left' if m[0] > m[1] else 'right'} wheel drags"
+            return
+        for i, side in enumerate(("left", "right")):
+            if side not in name and "both" not in name: continue
+            d = m[i] - s.base[i]
+            if "clamp" in name and d < s.l.clamp_rise: s.result = f"{side} brake is weak: only {d:.1f} A more when clamped"
+            if "free" in name and d > s.l.release_left: s.result = f"{side} brake does not let go"
+    def _ask(s):
+        """What the motors and brakes must do now."""
+        name, _, opened = s.steps[s.k]
         if name in ("rest", "open"): return ("amps", 0.0, *opened)
         if name == "light push": return ("amps", 0.5 * s.dir, *opened)
-        if name == "push": return ("amps", l.push_amps * s.dir, *opened)
-        return ("speed", l.roll * s.dir, *opened)
+        if name == "push": return ("amps", s.l.push_amps * s.dir, *opened)
+        return ("speed", s.l.roll * s.dir, *opened)

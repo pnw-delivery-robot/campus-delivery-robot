@@ -73,7 +73,7 @@ def rows(cart: dict, comp: dict) -> list[dict]:
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.parse_args()
     cart = yaml.safe_load((ROOT / "params/cart.yaml").read_text())
     comp = yaml.safe_load((ROOT / "params/components.yaml").read_text())

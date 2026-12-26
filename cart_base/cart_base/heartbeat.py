@@ -46,8 +46,8 @@ class Times:
 class Heartbeat:
     """state: 'loop open' -> 'off' -> 'on' -> 'off again' -> 'settle' -> 'press green' -> 'running'; or 'fault', until reset()."""
 
-    def __init__(self, times=Times()):
-        self.l, self.pin = times, 1
+    def __init__(self, times=None):
+        self.l, self.pin = times or Times(), 1
         self.reset()
 
     def reset(self):
@@ -73,26 +73,42 @@ class Heartbeat:
         return self.pin
 
     def _step(self, t, ok, s):
-        late, quiet = t - self.t0, all(a is not None and abs(a) < self.l.coil_off for a in s.coils)
+        quiet = all(a is not None and abs(a) < self.l.coil_off for a in s.coils)
         if not ok or not s.before:                      # pressed, radio lost, battery low, or a fault elsewhere: start all over
-            return self._go("loop open", t)
-        if self.state == "loop open":
-            return self._go("off", t)
-        if self.state == "running":
+            self._go("loop open", t)
+        elif self.state == "loop open":
+            self._go("off", t)
+        elif self.state == "running":
             if s.stopped is not False or not s.after:   # also when only the RoboClaw stopped: then the brakes were still open
                 self._go("loop open", t)
-            return None
-        if self.state == "press green":
-            if not s.after:
-                self._fail("K8 let go although the pulses go on", t)
-            elif s.stopped is False:
-                self._go("running", t)
-            return None
-        # the tests: every condition must hold for `steady`, within the time allowed
-        if self.state in ("on", "settle") and (s.stopped is False or not quiet):
-            return self._fail(CLOSED if s.stopped is False else COIL, t)
+        elif self.state == "press green":
+            self._wait_for_green(t, s)
+        elif self.state in ("on", "settle") and (s.stopped is False or not quiet):
+            self._fail(CLOSED if s.stopped is False else COIL, t)
+        else:
+            self._test_the_loop(t, s, quiet)
+
+    def _wait_for_green(self, t, s):
+        if not s.after:
+            self._fail("K8 let go although the pulses go on", t)
+        elif s.stopped is False:
+            self._go("running", t)
+
+    def _test_the_loop(self, t, s, quiet):
+        """Every condition of the state must hold for `steady`, within the time allowed."""
+        late = t - self.t0
+        checks, limit = self._conditions(s, quiet)
+        wrong = [why for good, why in checks if not good]
+        self.good = None if wrong else t if self.good is None else self.good
+        if not wrong and t - self.good >= self.l.steady:
+            self._go({"off": "on", "on": "off again", "off again": "settle", "settle": "press green"}[self.state], t)
+        elif wrong and late > limit:
+            self._fail(wrong[0], t)
+
+    def _conditions(self, s, quiet):
+        """([(is it so, what is wrong if not)], seconds allowed) of the state's test."""
         b = s.b_plus
-        checks, limit = {
+        return {
             "off": ([(not s.after, NOT_OPEN),
                      (b is not None and b < self.l.dead_volts, "motor supply live while stopped: K1 stuck or D1 shorted"),
                      (s.stopped is True, "RoboClaw does not report its stop input: S4 wire or K5"),
@@ -100,10 +116,3 @@ class Heartbeat:
             "on": ([(s.after, "K8 does not close"), (b is not None and b > self.l.live_volts, "no pre-charge: F14 blown, or R1 or D6 open")], self.l.charge),
             "off again": ([(not s.after, "does not open when the pulses stop: " + NOT_OPEN)], self.l.react),
             "settle": ([(s.after, "K8 does not close")], self.l.react)}[self.state]
-        wrong = [why for good, why in checks if not good]
-        self.good = None if wrong else t if self.good is None else self.good
-        if not wrong and t - self.good >= self.l.steady:
-            return self._go({"off": "on", "on": "off again", "off again": "settle", "settle": "press green"}[self.state], t)
-        if wrong and late > limit:
-            self._fail(wrong[0], t)
-        return None

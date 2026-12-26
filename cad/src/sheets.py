@@ -41,7 +41,7 @@ def pack(rects, W, H):
         w, h = w + GAP, h + GAP
         best = None
         for bi, free in enumerate(bins):
-            for fi, (fx, fy, fw, fh) in enumerate(free["free"]):
+            for fi, (_, _, fw, fh) in enumerate(free["free"]):
                 for a, b in ((w, h), (h, w)):
                     if a <= fw + 1e-6 and b <= fh + 1e-6:
                         score = (bi, min(fw - a, fh - b))
@@ -89,7 +89,7 @@ if __name__ == "__main__":
         for label, W, H in (("12 x 12 in", 12 * INCH, 12 * INCH), ("12 x 24 in", 12 * INCH, 24 * INCH), ("24 x 24 in", 24 * INCH, 24 * INCH)):
             try:
                 print(material, label, "sheets needed:", len(pack(rects, W, H)))
-            except ValueError as e:
+            except ValueError as e:  # noqa: PERF203 - nine tries in all, and each size must be tried after another one failed
                 print(material, label, "no:", e)
     for material, v in plan().items():
         print(material, "buy", v["have"], "x", v["buy"], "needs", v["need"], f"{100 * v['used']:.0f} % used")

@@ -22,7 +22,7 @@ hand_sum() is the strength sum by hand, redone from the params on every run. Sim
 import math
 
 import build123d as bd
-from cad import model
+from cad import model  # pyright: ignore[reportAttributeAccessIssue] - this is the installed cad tool; pyright takes it for this repo's cad/ folder
 
 import hybrid_frame as hf
 from components import load as load_components
@@ -266,7 +266,7 @@ def hand_sum():
     return {"load_n": P, "sideways_n": round(side), "design_load_n": n["load"],
             "block_on_the_rail_n": round(r_block), "screw_in_the_rail_end_n": round(end_all), "turning_about_the_rail_nm": round(turn / 1000, 1),
             "worst_web_screw_n": round(worst), "arm_mpa": round(mises, 1), "web_mpa": round(web_bend, 1), "axle_screw_mpa": round(bolt, 1), "cleat_screw_pull_n": round(pull), "cleat_leg_mpa": round(cleat_bend, 1),
-            "factors": {k: round(v, 2) for k, v in f.items()}, "least_factor": round(min(f.values()), 2), "least_is": min(f, key=f.get),
+            "factors": {k: round(v, 2) for k, v in f.items()}, "least_factor": round(min(f.values()), 2), "least_is": min(f, key=lambda k: f[k]),
             "wheel_static_rating_n": wheel["rated_load_n"], "wheel_static_over_peak": round(wheel["rated_load_n"] / P, 2),
             "wheel_rolling_rating_n": wheel["rolling_load_n"], "wheel_rolling_over_peak": round(wheel["rolling_load_n"] / P, 2),
             "assumed": {"m5_preload_n": M5_PRELOAD_N, "slip_friction": SLIP_MU, "slot_lip_mm_mpa": SLOT_LIP, "sideways_grip": SIDE_MU, "m5_class": "8.8", "axle_screw_class": "10.9"}}
@@ -291,8 +291,7 @@ def weigh():
 @model
 def anti_tip():
     """The arms, webs, wheels and bumper on their own, with the rails they hang on."""
-    rails = [s for k, (s, _) in hf.rails().items() if k.startswith(("lower_rail", "lower_cross_2"))]
-    return bd.Compound(children=[*build()[0].values(), *rails], label="anti_tip")
+    return hf.with_rails(build()[0], ("lower_rail", "lower_cross_2"), "anti_tip")
 
 
 def study_rails():

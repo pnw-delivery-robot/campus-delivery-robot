@@ -50,7 +50,7 @@ class Link:
             msg = bytes([self.address, cmd]) + payload
             self.port.write(msg + struct.pack(">H", crc16(msg)))
             return self.port.read(1) == b"\xff"
-        except Exception:               # not only OSError: pyserial lets termios.error through when the cable is pulled
+        except Exception:               # noqa: BLE001 - not only OSError: pyserial lets termios.error through when the cable is pulled
             return False
 
     def read(self, cmd, n):
@@ -74,7 +74,7 @@ class Link:
             self.port.flush_input()
             self.port.write(bytes([self.address, cmd]))
             return self.port.read(n)
-        except Exception:
+        except Exception:               # noqa: BLE001 - as in write(): any port error is no reply, and no reply is handled as a lost link
             return None
 
     def _good(self, cmd, r, n):
@@ -187,57 +187,76 @@ class Driver:
     def tick(self, t):
         s, c = State(), self.c
         dt = 0.05 if self.t is None else min(max(t - self.t, 0.0), 0.2)
-        late = self.t is not None and t - self.t > c.command_age
+        go = self._may_go(t)
         self.t = t
-        fresh = self.cmd_t is not None and 0 <= t - self.cmd_t < c.command_age
-        go = self.started and not self.fault and fresh and not late
         v, w = self.cmd if go else (0.0, 0.0)
         s.slowed = self._limit(max(-c.v_max, min(c.v_max, v)), w, dt, go)
-        target = (self.v - self.w * c.track / 2, self.v + self.w * c.track / 2)
-        if self.wheel_off:
-            target = (0.0, 0.0)
+        target = (0.0, 0.0) if self.wheel_off else (self.v - self.w * c.track / 2, self.v + self.w * c.track / 2)
         sent = self._send_off() if self.wheel_off else self._send(target)       # FIRST: the stop goes out whatever the reads do later
-        got = self._read_encoders()
-        currents = self.link.read(GET_CURRENTS, 4)
-        self.amps = tuple(x * 0.01 * k for x, k in zip(struct.unpack(">hh", currents), self.c.sign)) if currents else (None, None)
-        pwms = self.link.read(GET_PWMS, 4)
-        if pwms:
-            s.duty = tuple(x / 32767 * k for x, k in zip(struct.unpack(">hh", pwms), self.c.sign))
-        if got:
-            s.wheel_rad = tuple(x * 2 * math.pi / c.counts_per_rev for x in got)
-        volts_ok = self._read_volts()
-        faults, notes = self._status()
-        s.target, s.amps, s.volts, s.notes = target, self.amps, self.volts if volts_ok else None, notes
+        s.target = target
+        got, faults, all_read = self._read_all(s)
         s.odom_ok = self._odometry(got, t, s)
-        bad_link = not sent or got is None or currents is None or pwms is None or not volts_ok or "no status" in faults
+        bad_link = not sent or not all_read
         self.bad = self.bad + 1 if bad_link else 0
         if self.started and not self.fault:
-            if self.bad >= c.bad_ticks:
-                self._latch("link to the RoboClaw")
-            for f in faults:
-                if f != "no status":
-                    self._latch(f)
-            if volts_ok and not c.volts[0] < self.volts < c.volts[1]:
-                self._latch(f"battery {self.volts:.1f} V")
-            if self.jumps >= 3:
-                self._latch("encoder jumps")
-            if self.checked_t is None or t - self.checked_t >= c.settings_every:
-                if not self._timeout_ok() and not self._timeout_ok():       # a second try: one damaged reply is not a fault
-                    self._latch("the RoboClaw lost its timeout")
-                self.checked_t = t
+            self._look_for_faults(t, faults, s.volts)
         # Also before start() and after an E-stop: green closes the loop first, and from then on a shorted transistor or a lying encoder drives.
         if ESTOP in faults and not self.wheel_off:          # the motors are off the RoboClaw: nothing to compare
             self.dead_since = [None, None]
-            for w in self.watch:
-                w.reset()
+            for watch in self.watch:
+                watch.reset()
         elif not self.wheel_off and not (bad_link and (self.fault or not self.started)):    # a silent RoboClaw has a rule of its own
             self._wheels(t, target, s)
-        still = got is not None and target == (0.0, 0.0) and all(x is not None and abs(x) < 0.01 for x in s.speed)
-        self.still_since = (self.still_since if self.still_since is not None else t) if still else None
-        s.standstill = still and t - self.still_since >= 0.5
+        s.standstill = self._stands_still(t, got, s)
         s.odom, s.fault, s.ready = self.odom, self.fault, self.started and not self.fault
         s.beat_ok = self.bad < c.bad_ticks and not self.wheel_off and (not self.fault or self.fault.startswith(ESTOP))     # an E-stop opened the loop already
         return s
+
+    # ---- parts of a tick
+    def _may_go(self, t):
+        """Started, no fault, a fresh command, and no gap since the last tick."""
+        late = self.t is not None and t - self.t > self.c.command_age
+        fresh = self.cmd_t is not None and 0 <= t - self.cmd_t < self.c.command_age
+        return self.started and not self.fault and fresh and not late
+
+    def _read_all(self, s):
+        """Reads everything, always in this order, into `s`. Returns (encoder counts or None, faults of the status, was every reply good)."""
+        c = self.c
+        got = self._read_encoders()
+        currents = self.link.read(GET_CURRENTS, 4)
+        self.amps = tuple(x * 0.01 * k for x, k in zip(struct.unpack(">hh", currents), c.sign)) if currents else (None, None)
+        pwms = self.link.read(GET_PWMS, 4)
+        if pwms:
+            s.duty = tuple(x / 32767 * k for x, k in zip(struct.unpack(">hh", pwms), c.sign))
+        if got:
+            s.wheel_rad = tuple(x * 2 * math.pi / c.counts_per_rev for x in got)
+        volts_ok = self._read_volts()
+        faults, s.notes = self._status()
+        s.amps, s.volts = self.amps, self.volts if volts_ok else None
+        return got, faults, None not in (got, currents, pwms) and volts_ok and "no status" not in faults
+
+    def _look_for_faults(self, t, faults, volts):
+        """Everything that latches while driving, except the wheels. The first one found stays: _latch() keeps it."""
+        c = self.c
+        if self.bad >= c.bad_ticks:
+            self._latch("link to the RoboClaw")
+        for f in faults:
+            if f != "no status":
+                self._latch(f)
+        if volts is not None and not c.volts[0] < volts < c.volts[1]:
+            self._latch(f"battery {volts:.1f} V")
+        if self.jumps >= 3:
+            self._latch("encoder jumps")
+        if self.checked_t is None or t - self.checked_t >= c.settings_every:
+            if not self._timeout_ok() and not self._timeout_ok():       # a second try: one damaged reply is not a fault
+                self._latch("the RoboClaw lost its timeout")
+            self.checked_t = t
+
+    def _stands_still(self, t, got, s):
+        """Asked to stand and standing, for 0.5 s."""
+        still = got is not None and s.target == (0.0, 0.0) and all(x is not None and abs(x) < 0.01 for x in s.speed)
+        self.still_since = (self.still_since if self.still_since is not None else t) if still else None
+        return still and t - self.still_since >= 0.5
 
     # ---- parts
     def _latch(self, why):
@@ -320,7 +339,7 @@ class Driver:
         for i, name in enumerate(("left", "right")):
             try:
                 why = self.watch[i].update(target[i], s.speed[i], t, s.amps[i], s.duty[i], s.volts)
-            except Exception as e:                      # a check that crashes is an alarm, not a reason to drive on without it
+            except Exception as e:                      # noqa: BLE001 - a check that crashes is an alarm, not a reason to drive on without it
                 why = f"the check itself failed: {e!r}"
             if why:
                 self.fault = f"{name}: {why}" if not self.fault or self.fault.startswith(ESTOP) else self.fault

@@ -14,7 +14,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-import gen_model  # noqa: E402
+import gen_model  # noqa: E402 - found through the path above
 
 CART = yaml.safe_load((ROOT / "params/cart.yaml").read_text())
 M = gen_model.mass_and_com(CART)[0] + CART["mass_budget"]["payload_max"]        # loaded kg, from the params (26.9 typed in until 26 Dec)

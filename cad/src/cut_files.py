@@ -7,7 +7,7 @@ They are sliced from the same solids as the assembly, so they cannot drift from 
 cut_coupon is the first thing to cut: it tells whether our machine's holes and edges come out at size.
 """
 import build123d as bd
-from cad import model
+from cad import model  # pyright: ignore[reportAttributeAccessIssue] - this is the installed cad tool; pyright takes it for this repo's cad/ folder
 
 import anti_tip
 import drive_mount as d
@@ -131,10 +131,10 @@ def cut_switch_panel():
 def cut_coupon():
     """110 x 40, with the real holes (M3, M4, M5) in 0.2 mm steps and one 20 mm notch that must slide over the rail."""
     s = m.ext(0, 110, 0, 40, 0, m.T)
-    for i, d in enumerate((3.2, 3.4, 3.6, 4.3, 4.5, 4.7)):
-        s -= m.rod((9 + 9 * i, 30, -1), m.Z, 6, d)
-    for i, d in enumerate((5.1, 5.3, 5.5, 5.8)):
-        s -= m.rod((9 + 12 * i, 14, -1), m.Z, 6, d)
+    for i, hole in enumerate((3.2, 3.4, 3.6, 4.3, 4.5, 4.7)):
+        s -= m.rod((9 + 9 * i, 30, -1), m.Z, 6, hole)
+    for i, hole in enumerate((5.1, 5.3, 5.5, 5.8)):
+        s -= m.rod((9 + 12 * i, 14, -1), m.Z, 6, hole)
     s -= m.ext(74, 94.3, 20, 41, -1, 6)
     return outline(s, (0, 0, m.T / 2), m.X, m.Z, "cut_coupon")
 
@@ -143,6 +143,7 @@ if __name__ == "__main__":
     cut_l2_cheek()
     cut_l2_plate()
     cut_camera_plate()
+    cut_estop_plate()
     cut_rear_light_plate()
     cut_gps_plate()
     cut_foot_tee()

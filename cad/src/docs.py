@@ -18,8 +18,6 @@ from pathlib import Path
 
 import build123d as bd
 
-import build_steps
-import hybrid_frame as hf
 import make_files as mf
 import sheets
 from lib import params
@@ -89,6 +87,7 @@ def slot_nuts(parts, allowed):
             if rail in parts and rail.startswith(("lower_", "top_", "upright", "lidar_rail", "caster_rail", "mast", "post", "l2_head_rail", "battery_stop")):
                 from cad.build123d import overlap_volume
                 if overlap_volume(screw, parts[rail]) > 1:
+                    assert ax is not None, f"{name} is drawn without a head: which side of {rail} it comes from cannot be told"
                     out[rail][face_of(parts[rail], ax[1])][WHERE[key_of(name)]] += 1
     return out
 
@@ -135,7 +134,7 @@ def screw_table(parts):
 
 
 def saw_table(parts):
-    bought, rails = mf.shopping(parts)
+    _, rails = mf.shopping(parts)
     rows = ["| Rail 20 x 20, MISUMI HFS5-2020 | Length, mm | Count |", "| --- | --- | --- |"]
     use = {600: "lower side", 450: "top side, **front end tapped M5**", 360: "cross (4 low, 2 top)", 290: "beside the casters", 160: "upright", 130: "under the 2D LiDAR",
            40: "battery stops, offcuts will do", 20: "under the anti-tip arms' lugs, **one end tapped M5**", 640: "rear mast, **top end tapped M5**", 400: "between the anti-tip arms, carries the bumper, **both ends tapped M5**"}
@@ -154,7 +153,7 @@ def angle_mm(parts):
     """Length of 1-1/4 x 1/8 in angle the cart needs: the two end slices at the square tube and the two cleats of the anti-tip arms."""
     ends = [parts[k].bounding_box().size.Y for k in parts if k.startswith("angle_end")]
     cleats = [parts[k].bounding_box().size.Z for k in parts if k.startswith("antitip_cleat")]
-    return round(sum(ends) + sum(cleats)), len(ends), round(ends[0]), len(cleats), round(cleats[0])
+    return round(sum(ends) + sum(cleats))
 
 
 def heights(parts):
@@ -189,7 +188,7 @@ def side_tip_n():
     ux, uy = ax / L, (ay - half) / L                          # along the line from the drive tyre to the caster
     d = abs((com[0] - 0) * uy - (0 - half) * ux)              # the centre of mass from that line
     h = params.mm(p["body"]["mast"]["z_max"]) / 1000 - 0.120  # the button
-    return total * 9.81 * d / (h * abs(ux)), h, total
+    return total * 9.81 * d / (h * abs(ux))
 
 
 def blocks(parts, allowed):
@@ -201,7 +200,7 @@ def blocks(parts, allowed):
     return b, {"stop_nuts": stops, "rail_m": metres}
 
 
-def facts(parts, allowed):
+def facts(parts):
     """(file, pattern, what the groups must be, what it is)."""
     mast = parts["mast"].bounding_box().size
     tee = Counter()
@@ -209,8 +208,7 @@ def facts(parts, allowed):
         if k.startswith(("screw_tee_", "screw_teepost_")):
             tee["top" if "_mt" in k else "low" if "_ml" in k else "front"] += 1
     gps = sum(1 for k in parts if k.startswith("screw_gps"))
-    total, n_end, l_end, n_cleat, l_cleat = angle_mm(parts)
-    tip, h, kg = side_tip_n()
+    total, tip = angle_mm(parts), side_tip_n()
     count = {w: n for w, _, n in mf.shopping(parts)[0]}
     wedge = sum(n for w, n in count.items() if w.startswith("wedge-lock washer M5"))
     thin = sum(n for w, n in count.items() if w.startswith("washer M5, 1 mm"))
@@ -260,7 +258,7 @@ def check(parts, allowed, write=False):
             if name not in made:
                 faults.append(f"{path.name}: table '{name}' has no generator")
                 continue
-            pat = re.compile(rf"(<!-- cad:{name} -->\n).*?(\n<!-- /cad:{name} -->)", re.S)
+            pat = re.compile(rf"(<!-- cad:{name} -->\n).*?(\n<!-- /cad:{name} -->)", re.DOTALL)
             m = pat.search(t)
             if not m:
                 faults.append(f"{path.name}: table '{name}' has no end mark")
@@ -273,7 +271,7 @@ def check(parts, allowed, write=False):
             path.write_text(t)
             text[key] = t
     faults += [f"table '{n}' is in no file" for n in made if n not in seen]
-    for key, pat, want, what in facts(parts, allowed):
+    for key, pat, want, what in facts(parts):
         m = re.search(pat, text[key])
         if not m:
             faults.append(f"{FILES[key].name}: the sentence with {what} is gone (pattern: {pat})")

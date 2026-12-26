@@ -13,7 +13,7 @@ from cart_base.wheel_watch import WheelWatch
 from conftest import CART
 from fake_roboclaw import FakeRoboClaw
 from test_heartbeat import Loop
-from wheel_fault_copy import WheelFault
+from older_wheel_rule import WheelFault
 
 PIECES = json.loads(gzip.decompress((Path(__file__).parent / "recorded_wheels.json.gz").read_bytes()))
 
@@ -69,10 +69,10 @@ def test_a_shorted_transistor_is_only_late_while_full_voltage_is_asked_anyway():
 
 def test_without_current_and_duty_it_is_the_older_rule():
     for p in PIECES:
-        a, b = [WheelWatch(), WheelFault()], []
+        new, old = WheelWatch(), WheelFault()
         for r in p["rows"]:
-            b.append(tuple(bool(x.update(r[2] / 1000, r[3] / 1000, r[0] / 1000)) for x in a))
-        assert all(x == y for x, y in b)
+            now = r[2] / 1000, r[3] / 1000, r[0] / 1000
+            assert bool(new.update(*now)) == old.update(*now)
 
 
 def test_a_healthy_wheel_with_a_frozen_current_sensor():
@@ -134,7 +134,7 @@ def short_and_last(f): f.bridge[0], f.stuck_amps[0] = "short", 0.6
 
 @pytest.mark.parametrize("break_it,rest", [(reverse, False), (freeze, False), (short, False), (short, True), (short_and_zero, False), (short_and_last, True)])
 def test_the_pulses_stop_the_loop_opens_and_stays_open(break_it, rest):
-    stopped, s, running, log = chain(break_it, rest=rest)
+    stopped, s, running, _ = chain(break_it, rest=rest)
     assert stopped is not None and stopped <= 0.35 + 1e-9
     assert s.fault.startswith("left") and not s.beat_ok and not running
 

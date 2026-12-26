@@ -12,7 +12,7 @@ the ground does not twist the side rails. The numbers
 are params/components.yaml drive_axle and power.brake. Drawn for the left side and mirrored. Millimetres, base_link.
 """
 import build123d as bd
-from cad import model
+from cad import model  # pyright: ignore[reportAttributeAccessIssue] - this is the installed cad tool; pyright takes it for this repo's cad/ folder
 
 import hybrid_frame as hf
 from components import load as load_components
@@ -103,7 +103,7 @@ def drive_plate():
     assert -55 > back and n0 - back >= 30 and n1 <= 30, (back, n0, n1)  # room for the screws at each end of the notch
     outline = [(-55, r - 28), (55, r - 28), (55, 150), (77, 176), (77, 203), (n1, 203), (n1, 182), (n0, 182), (n0, 203), (back, 203), (back, 165), (-55, 136)]
     s = bd.Pos(0, b, 0) * bd.extrude(bd.Plane.XZ * bd.Polygon(*outline, align=None), n["plate_t"], dir=(0, -1, 0))
-    s = bd.fillet([e for e in s.edges().filter_by(bd.Axis.Y)], 4)
+    s = bd.fillet(list(s.edges().filter_by(bd.Axis.Y)), 4)
     cuts = [((x, n["rail_z"]), 5.3) for x in RAIL_SCREWS] + [((x, TIE_Z), 5.3) for x in TIE_X] + [((0, r), MOTOR_HOLE)]
     cuts += [((x, r + z), 4.5) for x, z in block_points() + corners(*n["posts"])]
     cuts += [((x, z), 3.4) for x, z in resistor_holes()]
@@ -335,11 +335,11 @@ def drive_side_cut():
 @model
 def drive_mount():
     """The drive on its own, with the rails it sits on."""
-    rails = [s for k, (s, _) in hf.rails().items() if k.startswith(("lower", "caster_rail"))]
-    return bd.Compound(children=[*build()[0].values(), *rails], label="drive_mount")
+    return hf.with_rails(build()[0], ("lower", "caster_rail"), "drive_mount")
 
 
 if __name__ == "__main__":
-    n = numbers()
-    print({k: v for k, v in n.items()})
+    print(numbers())
     drive_mount()
+    drive_side_cut()
+    print_brake_cover()

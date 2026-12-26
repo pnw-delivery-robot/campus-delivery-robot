@@ -55,7 +55,7 @@ Then the cart still rolls until K8, the relays and the brakes have acted (`test/
 ## Tests
 
 `cd cart_base && python -m pytest -q test` (104, in CI). They use a pretend RoboClaw (`fake_roboclaw.py`) written by us from the same reading, so a wrong reading passes too, and `recorded_wheels.json.gz`, 135 pieces from simulator 1.
-`test/wheel_fault_copy.py` is a copy of `WheelFault` from the pull request that stops the cart on silence, to compare with: import it from there when that is merged.
+`test/older_wheel_rule.py` is a copy of `WheelFault` from the pull request that stops the cart on silence, to compare with: import it from there when that is merged.
 
 `PYTHONPATH=. python test/sim_brake_watch.py`, a simple motor model with guessed spreads, simulation only:
 

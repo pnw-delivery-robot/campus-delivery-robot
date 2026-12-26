@@ -13,6 +13,7 @@ Two questions:
 Without current, duty or volts only question 2 is left, with no excuse: the older rule exactly.
 It cannot see a slipping hub (the encoder sits on the motor), nor a shorted transistor while the driver asks for full voltage anyway:
 that shows when the driver wants less."""
+import math
 from dataclasses import dataclass
 
 
@@ -51,29 +52,38 @@ class WheelWatch:
 
     def update(self, commanded, measured, t, amps=None, duty=None, volts=None):
         """m/s, s, signed A and duty -1..1 (+ = drives forward), V. Returns the reason to stop, or ""."""
-        l = self.l
-        amps, duty, volts = (None if x is None or x != x else x for x in (amps, duty, volts))       # NaN is no reading
-        step = l.accel * (0.0 if self.t is None else t - self.t)
+        amps, duty, volts = (None if x is None or math.isnan(x) else x for x in (amps, duty, volts))       # NaN is no reading
+        step = self.l.accel * (0.0 if self.t is None else t - self.t)
         self.follower += max(-step, min(step, commanded - self.follower))
         self.t = t
-        seen = measured is not None and measured == measured
+        seen = measured is not None and not math.isnan(measured)
         gap = self._gap(measured, amps, duty, volts) if seen and None not in (amps, duty, volts) else None
-        self.gaps = self.gaps + 1 if gap is not None and gap > l.gap else 0
-        self.same = self.same + 1 if amps is not None and amps == self.last_amps and seen and abs(measured) > 0.1 else 0
+        self._count(gap, amps, seen and abs(measured) > 0.1)
+        wait = self._speed(commanded, measured if seen else None, t, amps, gap)
+        self.fault = self.fault or self._verdict(t, wait)
+        return self.fault
+
+    def _count(self, gap, amps, turning):
+        """Question 1: how many times in a row the current did not fit, or was the very same while the wheel turned."""
+        self.gaps = self.gaps + 1 if gap is not None and gap > self.l.gap else 0
+        self.same = self.same + 1 if amps is not None and amps == self.last_amps and turning else 0
         self.last_amps = amps
 
+    def _speed(self, commanded, measured, t, amps, gap):
+        """Question 2: since when the wheel is outside the band. Returns how long it may be: `excuse` when a push explains it, else `hold`."""
+        l = self.l
         lo, hi = sorted((commanded, self.follower))
-        off = 0 if not seen or lo - l.tolerance <= measured <= hi + l.tolerance else 1 if measured > hi else -1
-        self.bad_since = None if seen and not off else t if self.bad_since is None else self.bad_since
+        off = 0 if measured is None or lo - l.tolerance <= measured <= hi + l.tolerance else 1 if measured > hi else -1
+        self.bad_since = None if measured is not None and not off else t if self.bad_since is None else self.bad_since
         ok = gap is not None and gap < l.agree and amps * off < (l.drives_on if measured * off > 0 else -l.trying)
         self.excused = self.excused[1:] + [ok]
-        wait = l.excuse if any(self.excused) else l.hold
+        return l.excuse if any(self.excused) else l.hold
 
-        if not self.fault:
-            if self.gaps >= 3:
-                self.fault = "current does not fit duty and speed: transistor, encoder, wire or current sensor"
-            elif self.same >= l.frozen:
-                self.fault = "current reading is frozen"
-            elif self.bad_since is not None and t - self.bad_since >= wait - 1e-9:
-                self.fault = "wheel does not follow"
-        return self.fault
+    def _verdict(self, t, wait):
+        if self.gaps >= 3:
+            return "current does not fit duty and speed: transistor, encoder, wire or current sensor"
+        if self.same >= self.l.frozen:
+            return "current reading is frozen"
+        if self.bad_since is not None and t - self.bad_since >= wait - 1e-9:
+            return "wheel does not follow"
+        return ""

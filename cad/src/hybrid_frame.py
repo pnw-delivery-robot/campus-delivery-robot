@@ -109,6 +109,12 @@ def rails():
     return out
 
 
+def with_rails(parts, starts, label):
+    """A group of parts on its own, together with the rails whose names begin with `starts`: what it hangs on."""
+    held = [s for k, (s, _) in rails().items() if k.startswith(starts)]
+    return bd.Compound(children=[*parts.values(), *held], label=label)
+
+
 def bucket_angles():
     """Two aluminium angles, 3/4 x 1/16 in, across the top rails, under the bucket, which would drop between them. The upright leg is cut
     away over the rails and hangs between them. A flat bar of the same width would sag 8 mm and nearly bend at a 3 g bump; two rails weigh 0.2 kg more.
@@ -194,7 +200,7 @@ def converter_holes(key):
 def tray_reliefs():
     """x, y, diameter of the room the floor leaves under a screw head below the tray, where the floor is solid there."""
     out = []
-    for x, y, d, kind in box_holes():
+    for x, y, _, kind in box_holes():
         over_window = FLOOR_WINDOW_X[0] + 4 < x < FLOOR_WINDOW_X[1] - 4 and FLOOR_WINDOW_Y[0] + 4 < abs(y) < FLOOR_WINDOW_Y[1] - 4
         if not over_window:
             out.append((x, y, {"M2": 6.0, "M3": 7.0, "M5": 11.0}[kind]))
@@ -215,11 +221,35 @@ def cover_pi_box():
     boxes = []
     for key in ("pi5", "dcdc_5v"):
         spec = c["layout"][key]
-        sx, sy, sz = (c["compute"] | c["power"])[spec.get("part", key)]["size"]
+        sx, sy, _ = (c["compute"] | c["power"])[spec.get("part", key)]["size"]
         if spec.get("rot90"):
             sx, sy = sy, sx
         boxes.append((spec["at"][0] - sx / 2, spec["at"][0] + sx / 2, spec["at"][1] - sy / 2, spec["at"][1] + sy / 2))
     return (min(b[0] for b in boxes) - 14, max(b[1] for b in boxes) + 9, min(b[2] for b in boxes) - 6, max(b[3] for b in boxes) + 9, 50.0)
+
+
+def floor_holes(z):
+    """Every hole and slot in the floor that must stay one of its own, as solids to take away. M5 screws into the rails: one round hole fixes the sheet,
+    slots let it grow (HDPE: about 2.6 mm over 580 mm at 30 C)."""
+    out = []
+    for x, y, slot in floor_screws() + [(x, y, 1) for x, y in tray_screws()] + [(*d1_screw(), 1)]:
+        cut = rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.8)
+        if slot:
+            cut = ext(x - 3, x + 3, y - 2.9, y + 2.9, z - 1, z + FLOOR_T + 1) + rod((x - 3, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.8) \
+                + rod((x + 3, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.8)
+        out.append(cut)
+    _, _, half, _ = battery()                                # two straps round the battery and under the floor, and four end stops
+    out += [strap(x, sy * (half + 5.5), 24, z, FLOOR_T) for x in STRAP_X for sy in (1, -1)]
+    out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.5) for x, y in stop_screws()]
+    layout, comp = load_components()["layout"], load_components()
+    out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 2.1) for x, y, _ in standoffs()]      # drill 2.1 mm by hand, tap M2.5: the jet makes only a mark there
+    for key, half_y in (("dcdc_24v", 34), ("fuse_f1", comp["power"]["fuse_f1"]["size"][1] / 2 + 3.5)):      # the 24 V converter's strap, and the strap of fuse F1's holder
+        cx, cy, _ = layout[key]["at"]
+        out += [strap(cx, cy + sy * half_y, 22, z, FLOOR_T) for sy in (1, -1)]
+    out += [rod((MOTOR_LEADS_X, sy * 90, z - 1), (0, 0, 1), FLOOR_T + 2, 22) for sy in (1, -1)]      # the motor's leads come up here
+    out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 1.6) for x, y in converter_holes("dcdc_5v")]  # the Pi's 5 V converter: drill 1.6 mm, tap M2 (two marks)
+    _, py, _ = layout["pi5"]["at"]                          # the strap over the Pi's splash cover
+    return out + [strap(COVER_STRAP_X, y + (3.5 if y > py else -3.5), 22, z, FLOOR_T) for y in cover_pi_box()[2:4]]
 
 
 def floor(z=None):
@@ -233,58 +263,28 @@ def floor(z=None):
     cuts = [(n["x0"] - 1, n["ux"][0] + room), (n["ux"][1] - room, max(n["ux"][1] + room, lug))]
     for sy in (1, -1):
         for a, b in cuts:
-            c = ext(a, b, *sorted((sy * (n["half"] - 22), sy * (n["half"] + 9))), z - 1, z + FLOOR_T + 1)
+            y0, y1 = sorted((sy * (n["half"] - 22), sy * (n["half"] + 9)))
+            c = ext(a, b, y0, y1, z - 1, z + FLOOR_T + 1)
             s -= bd.fillet(c.edges().filter_by(bd.Axis.Z), 3)
     s -= bd.fillet(ext(x1 - 64, x1 + 16, -33, 33, z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 5)
     for sy in (1, -1):                                       # ninth round: two windows under the tray, 0.11 kg; the tray lies on the rib between them and on the caster rails
         a, b = sorted((sy * FLOOR_WINDOW_Y[0], sy * FLOOR_WINDOW_Y[1]))
         s -= bd.fillet(ext(*FLOOR_WINDOW_X, a, b, z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 8)
-    # M5 screws into the rails: one round hole fixes the sheet, slots let it grow (HDPE: about 2.6 mm over 580 mm at 30 C)
     inner = 2                                                # cut-outs that must stay separate holes: the two windows, then every hole and slot below
-    for x, y, slot in floor_screws() + [(x, y, 1) for x, y in tray_screws()] + [(*d1_screw(), 1)]:
-        cut = rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.8)
-        if slot:
-            cut = ext(x - 3, x + 3, y - 2.9, y + 2.9, z - 1, z + FLOOR_T + 1) + rod((x - 3, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.8) \
-                + rod((x + 3, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.8)
-        s -= cut
-        inner += 1
-    x0, x1, half, _ = battery()                              # two straps round the battery and under the floor, and four end stops
-    for x in STRAP_X:
-        for sy in (1, -1):
-            s -= strap(x, sy * (half + 5.5), 24, z, FLOOR_T)
-            inner += 1
-    for x, y in stop_screws():
-        s -= rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.5)
-        inner += 1
-    layout, comp = load_components()["layout"], load_components()
-    for x, y, _ in standoffs():                              # drill 2.1 mm by hand, tap M2.5: the jet makes only a mark there
-        s -= rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 2.1)
-        inner += 1
-    for key, half_y in (("dcdc_24v", 34), ("fuse_f1", comp["power"]["fuse_f1"]["size"][1] / 2 + 3.5)):      # the 24 V converter's strap, and the strap of fuse F1's holder
-        cx, cy, _ = layout[key]["at"]
-        for sy in (1, -1):
-            s -= strap(cx, cy + sy * half_y, 22, z, FLOOR_T)
-            inner += 1
-    for sy in (1, -1):
-        s -= rod((MOTOR_LEADS_X, sy * 90, z - 1), (0, 0, 1), FLOOR_T + 2, 22)      # the motor's leads come up here
-        inner += 1
-    for x, y in converter_holes("dcdc_5v"):                  # the Pi's 5 V converter: drill 1.6 mm, tap M2 (two marks)
-        s -= rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 1.6)
-        inner += 1
-    px, py, _ = layout["pi5"]["at"]                          # the strap over the Pi's splash cover
-    for y in cover_pi_box()[2:4]:
-        s -= strap(COVER_STRAP_X, y + (3.5 if y > py else -3.5), 22, z, FLOOR_T)
+    for hole in floor_holes(z):
+        s -= hole
         inner += 1
     # room under the tray for the heads of the screws that hold boxes to it, where the floor is solid below (over a window they hang free)
     for x, y, d in tray_reliefs():
         if abs(abs(y) - FLOOR_WINDOW_Y[1]) < d:              # beside a window: a bay of the window, not a hole with a thin strip left
             xc = min(max(x, FLOOR_WINDOW_X[0] + 9), FLOOR_WINDOW_X[1] - 9)      # a point well inside the window, past its rounded corner
-            s -= ext(min(x - d / 2, xc), max(x + d / 2, xc), *sorted((y, (1 if y > 0 else -1) * (FLOOR_WINDOW_Y[1] - 9))), z - 1, z + FLOOR_T + 1) \
+            y0, y1 = sorted((y, (1 if y > 0 else -1) * (FLOOR_WINDOW_Y[1] - 9)))
+            s -= ext(min(x - d / 2, xc), max(x + d / 2, xc), y0, y1, z - 1, z + FLOOR_T + 1) \
                 + rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, d)
         else:
             s -= rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, d)
             inner += 1
-    (ax, ay), (bx, by) = f14_tie()                           # the cable tie of fuse F14's holder passes under the tray here
+    (ax, ay), (_, by) = f14_tie()                           # the cable tie of fuse F14's holder passes under the tray here
     s -= bd.fillet(ext(ax - 4, ax + 4, min(ay, by) - 4, max(ay, by) + 4, z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 3)
     inner += 1
     EXPECT["cut_floor"] = inner
@@ -321,7 +321,8 @@ def battery_stops():
     length, y, _ = BATTERY_STOP
     z = numbers()["z0"] + RAIL + FLOOR_T
     at = [(x1 + 1, x1 + 1 + RAIL), (x0 - 1 - RAIL, x0 - 1)]
-    return [ext(a, b, *sorted((sy * (y - length / 2), sy * (y + length / 2))), z, z + RAIL) for a, b in at for sy in (1, -1)]
+    sides = [sorted((sy * (y - length / 2), sy * (y + length / 2))) for sy in (1, -1)]
+    return [ext(a, b, y0, y1, z, z + RAIL) for a, b in at for y0, y1 in sides]
 
 
 def stop_screws():

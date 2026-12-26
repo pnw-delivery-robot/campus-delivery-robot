@@ -9,13 +9,12 @@ Writes into the folder (default cad/make, git-ignored): whole_cart.step for Onsh
 parts.csv, counted from the model, so the shopping list cannot disagree with the drawing.
 """
 import csv
-import re
 import sys
 from collections import Counter
 from pathlib import Path
 
 import build123d as bd
-from cad import model
+from cad import model  # pyright: ignore[reportAttributeAccessIssue] - this is the installed cad tool; pyright takes it for this repo's cad/ folder
 
 import anti_tip
 import cut_files as cut
@@ -209,21 +208,21 @@ def what_of(name):
 
 def coverage(parts):
     """Faults between the drawing and the lists: a drawn part no list knows, a list line with nothing drawn, a made file whose count is not the drawing's."""
-    faults, names = [], list(parts) + [s.label for lbl, sh in place_links() if lbl.startswith("wheel_") for s in sh.children]
-    made = tuple(p.rstrip("$") for v in MADE.values() for p in v)
-    for name in names:
-        if what_of(name) is None and not name.startswith(SAWN) and not name.startswith(made):
-            faults.append(f"drawn but in no list: {name}")
-    for start, what, _ in BOUGHT:
-        if what and not any(n.startswith(start) for n in names):
-            faults.append(f"listed but not drawn: {what} (parts named {start})")
-    counts = {**{k: v[1] for k, v in CUTS.items()}, **{k: v[1] for k, v in PRINTS.items()}}
+    names = list(parts) + [s.label for lbl, sh in place_links() if lbl.startswith("wheel_") for s in sh.children]
+    known = SAWN + tuple(p.rstrip("$") for v in MADE.values() for p in v)
+    faults = [f"drawn but in no list: {name}" for name in names if what_of(name) is None and not name.startswith(known)]
+    faults += [f"listed but not drawn: {what} (parts named {start})" for start, what, _ in BOUGHT if what and not any(n.startswith(start) for n in names)]
+    return faults + made_file_faults(parts)
+
+
+def made_file_faults(parts):
+    """Every cut and printed file: as many pieces on the list as the drawing has parts named for it (MADE), and spares."""
+    faults, counts = [], {k: v[1] for k, v in (CUTS | PRINTS).items()}
     for file, starts in MADE.items():
         drawn = sum(1 for n in parts if any(n == st[:-1] if st.endswith("$") else n.startswith(st) for st in starts))
         if drawn + SPARE.get(file, 0) != counts[file]:
             faults.append(f"{file}: the list says {counts[file]}, the drawing has {drawn} and {SPARE.get(file, 0)} spare")
-    faults += [f"a made file with no drawn part named for it: {f}" for f in list(CUTS) + list(PRINTS) if f not in MADE]
-    return faults
+    return faults + [f"a made file with no drawn part named for it: {f}" for f in counts if f not in MADE]
 
 
 def shopping(parts=None):
