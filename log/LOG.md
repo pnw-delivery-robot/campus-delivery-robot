@@ -1,5 +1,16 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (buildings.py split into the parts it is made of) · Claude, for Jih · clean/split-buildings
+Goal: Jih, 26 Dec: "split the code too". The second of the long files.
+Did: `tools/unity_look/buildings.py` (2,393 lines) is now the command only. The code is in `tools/unity_look/building_parts/`: what we know of
+each building in `styles.py`, and doors, windows, walls, roofs and slabs, materials, the glTF writer and the manifest in files of their
+own; `layer.py` calls them in order. The function that read a door's place from the words had 70 paths through it; each kind of place is
+now a function of its own. The names `landmark_kit.py` and the interiors import still come from `buildings`.
+Evidence: from the same generator run, `campus_buildings.glb` (8.8 MB) and its manifest are the same byte for byte as with main's version,
+except the commit and time stamps. The old and the new reader of door words agree on 10,680 combinations of our notes' words.
+18 new tests in `tools/tests/`; CI runs every `build_all.py` check. Unity was not run: its input is the same.
+Next: `ground.py`, `props.py` and `landmark_kit.py` after the running campus round is merged.
+
 ## 2026-12-26 (unity_export.py split into the parts it is made of) · Claude, for Jih · clean/split-unity-export
 Goal: Jih, 26 Dec: "split the code too". The first of the long files.
 Did: `tools/unity_export.py` (1,855 lines) is now the command only (128 lines). The code is in `tools/truth_layer/`: reading the SDF,
