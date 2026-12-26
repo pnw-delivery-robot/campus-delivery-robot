@@ -1,5 +1,18 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (code checks that only let the numbers go down) · Claude, for Jih · feat/code-checks
+Goal: Jih, 26 Dec: clean the code and docs, find dead code and bad practice, and add harnesses against bad code. This is the harness.
+Did: `tools/quality/check.py` measures lint, types, dead code, copied code and size on `main` and in the working copy, and fails on new
+findings only; a CI job runs it. `tools/quality/functions.py "what it does"` searches the functions there are, Python and C#. A Claude Code
+hook (`.claude/settings.json`) runs the quick part after each edit. CLAUDE.md section 9 and the pull request template ask for both.
+Why this way, and which tools were left out: `tools/quality/README.md`.
+Evidence: `tools/quality/tests` 14 passed: every planted fault in `tests/planted/` is found, the good file has none, the hook reports a
+planted edit. Tried on pull requests 73 and 74 before they merge: rules that only complained about house style were taken out.
+Found on `main`: 1,148 findings. The largest: 165 functions made in a loop that read the loop's variable later, 17 files over
+800 lines, a point-in-polygon test written in nine places, 15 functions nobody calls. None is fixed here.
+Not done: no C# types or Unity analyzers (they need Unity's assemblies); no formatter, on purpose.
+Next: clean one area per pull request; an AI reviewer for what these checks cannot see.
+
 ## 2026-12-25 (the goal, how the robot works, and what is proven) · Claude, for Jih · docs/goal-and-proof
 Goal: Jih, 25 Dec: have it really well documented how everything works, and test new ideas in the open, as a team.
 Did: `docs/GOAL.md` (the goal and how we work toward it), `docs/how-it-works.md` (one delivery step by step, what happens when

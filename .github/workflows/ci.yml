@@ -38,6 +38,25 @@ jobs:
           curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
           ./gitleaks git --config .gitleaks.toml --redact --verbose .
 
+  code-quality:
+    # Lint, types, dead code, copied code and size, measured before and after the change: only new findings fail
+    # (tools/quality/README.md). On main it prints what there is today.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r tools/quality/requirements.txt pytest
+      - name: The checks find planted bad code
+        run: cd tools/quality && python -m pytest -q
+      - name: No new findings against the base branch
+        if: github.event_name == 'pull_request'
+        run: python tools/quality/check.py --base "origin/${{ github.base_ref }}"
+      - name: What there is today
+        if: github.event_name == 'push'
+        run: python tools/quality/check.py --report
+
   params:
     runs-on: ubuntu-latest
     steps:
