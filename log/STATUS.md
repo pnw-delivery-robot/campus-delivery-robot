@@ -28,6 +28,7 @@ _Rewritten to be true right now. Last update: 2026-12-25 (campus round 5, cloud:
 | Dev env | in progress: conda/RoboStack on Linux verified; Mac partly run (env, build and teleop start on Jih's Mac; Gazebo no longer needed (D-022)); Unity 6000.3.30f1 and the Unity CLI run on Jih's Mac (campus built, EditMode tests pass, 10 Dec); Windows, container not verified |
 | Team goals | in progress: goals as GitHub issues + Discord `#goals` channel webhook (bot removed, D-006) |
 | Decision logger (`tools/decision_logger/`, D-028) | in progress: the first real read worked and Jih agreed with it; daily read on once this is on `main`; no approved decision has travelled to this log yet, and 5 of the 14 test chats are unreported |
+| Goal and overview docs | working: `docs/GOAL.md`, `docs/how-it-works.md`, `docs/ideas/` (25 Dec); links checked by script, waiting for a person's review; no idea has been tested with the template yet |
 | Agent skills | working: 21 project skills (incl. `unity-campus`; `cad-orchestrator`, 24 Dec, written but no round run yet) + 27 vendored (`.claude/skills/VENDORED.md`); `sim-run`, `add-world`, `cad-to-sim`, `add-sensor`, `dev-env-doctor`, `campus-replica` describe Unity since D-022 |
 | Robustness (domain randomization) | working: 200-run batch on the test track, turning test (spike 2026-12-01) (Gazebo, history at `gazebo-final`; none in Unity yet) |
 

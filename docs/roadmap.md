@@ -32,7 +32,8 @@ This file is the same list for people reading the repo; it is refreshed when a g
 - [x] Something that sees a bench seat found and proven in simulation: a forward 3D LiDAR (D-016)
 - [x] Jih: yes to buying it (plan v4, D-017); two casters stay until the lips are measured (issue #25)
 - [x] The campus built inside Unity at 1:1 through the Unity CLI (D-019, D-020, `docs/reports/2026-12-10-unity-first-run/`)
-- [ ] In Unity: Play mode and the Python ML-Agents link, then the LiDARs, then the drive, curb and furniture tests
+- [x] In Unity: Play mode, and the drive, curb, braking, grass and route tests (18 Dec; two of the cart's tests, slow lips and hard tipping, still fail)
+- [ ] In Unity: the Python ML-Agents link, then the LiDARs, then the furniture tests
 - [ ] Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu`, `/odom`; then Nav2 (parked as the tag
   `archive/feat/localization`, built on Gazebo; Unity has no IMU, GPS or ROS 2 link yet)
 
