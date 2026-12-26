@@ -1,5 +1,13 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (the route survey shows today's route) · Claude, for Jih · docs/survey-route-now · issue #14
+Goal: whoever walks the route measures the right places. The survey's map was from 2 Dec: 364 m, ending 28 m west of today's Calumet Hall door.
+Did: map, stop table and 17 expected values in `docs/survey/` redone from the committed map: 325.5 m, one road-level stretch from B1 to C2 (39.9 m),
+one drive crossing at E (6.7 m), end at (-76.9, -289.8). The questions did not change. C2's ramp (width, place) is the one read off the 2023 photo in campus round 6.
+Evidence: stops placed on the generator's route and ramps (within 0.3 m); the picture looked at. Nothing measured on site.
+Not done: the fill-in Sheet in Jih's Claude account still has the old values.
+Next: walk it (RG-R1), B1 and E2 first: those two ramps are only assumed.
+
 ## 2026-12-26 (one route length on every live page) · Claude, for Jih · docs/one-route-length
 Goal: Jih, 26 Dec: everything has to agree. The route first; size, wheels, brakes and speed follow the new cart (pull request 73).
 Did: SULB to Calumet Hall is 325.5 m, with 285 nodes and 678 edges in the graph: worked out again from the committed map. It measures the planned
