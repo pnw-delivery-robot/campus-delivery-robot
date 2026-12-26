@@ -5,19 +5,25 @@ Goal: the route length and graph size in the pages can't drift from the map agai
 Did: `tests/route_numbers_check.py`, in CI's `params` job: works out the route length, nodes and edges from the committed graph and fails when a
 live page gives others. Dated records are not read. Also corrected: the wiki source and the `routing-interface` skill called edge ids stable, but
 the last two map rounds that touched the graph renumbered over 660 of about 960; the `campus-replica` skill said Unity has no route test, it has.
-Evidence: on the pages as they were before the fix it finds 3 wrong numbers, now 0. No simulator was run.
+Tested on the map now on `main`: a second shortest-path method on the drawn lines gives 325.52 m too; no edge's length is more than 5 mm off its
+line; every edge of the route but the last is an OpenStreetMap walk and lies on a walk or the service drive in the 2023 photo; the doors are 304 m
+apart in a straight line. The last 34 m, at Calumet Hall, are an estimate, and the route starts 6.6 m from SULB's west door: the pages say so.
+Evidence: `tests/route_numbers_test.py` in CI (276m, 364 meters and 364-metre count as well). On the pages as they were before the fix the check
+finds the wrong numbers, now 0. No simulator was run.
 Next: the same for the cart's size and wheels, once pull request 73 merges.
 
 ## 2026-12-26 (one route length on every live page) · Claude, for Jih · docs/one-route-length
 Goal: Jih, 26 Dec: everything has to agree. The route first; size, wheels, brakes and speed follow the new cart (pull request 73).
 Did: SULB to Calumet Hall is 325.5 m, with 285 nodes and 678 edges in the graph: worked out again from the committed map. It measures the planned
-line, door to door along the middle of the walks. The 319.9 m in the 25 Dec entry is what the simulated cart drove: it cuts corners and stops within
+line on the map along the middle of the walks; nobody has measured it on foot. It starts where the walk ends, 6.6 m from SULB's west door, and its
+last 34 m (the drive and the plaza at Calumet Hall) are an estimate. The other 291.6 m are OpenStreetMap walks, seen on the 2023 photo. The 319.9 m in the 25 Dec entry is what the simulated cart drove: it cuts corners and stops within
 1 m of the goal. The wiki source said 276 m (the map of 1 Dec) and an old graph size, `docs/campus-accuracy.md` an old size, STATUS 356 m, and the
 map picture rounded to 326 m; all say 325.5 now. The `routing-interface` skill's
 1.0 m/s is gone (it points at the params) and its indoor links are 8, 416.9 m.
 Left as dated records: this log, `docs/reports/`, `docs/spikes/`, `docs/unity/research/`, and the 356.2 m "in the export of 10 Dec" in
 `docs/unity/campus-import.md` and a comment in `CampusScaleTests.cs`.
-Evidence: `gen_campus.py` run again: the graph is byte for byte the committed one, route 325.5 m. A script that compares the
+Evidence: `gen_campus.py` run again: the graph is byte for byte the committed one, route 325.5 m; a second
+shortest-path method on the drawn lines gives the same. A script that compares the
 pages with the graph found 3 wrong numbers before the edits and 0 after. No simulator was run.
 Not done: Andre's page still says 276 m (it is Andre's). The published wiki needs another copy of `docs/wiki/` once this merges.
 Next: that script as a check in CI, in its own pull request, with the pages' other mistakes about the graph (its edge ids are not stable); match size, wheels, brakes and speed when pull request 73 merges.

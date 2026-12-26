@@ -4,7 +4,8 @@
     python tests/route_numbers_check.py
 
 Reads `cart_navigation/graphs/pnw_hammond.geojson` (written by tools/gen_campus.py) and works out the shortest way
-from SULB to Calumet Hall that stays outdoors, in metres along the middle of the walks, and the graph's size. Then
+from SULB to Calumet Hall that stays outdoors, in metres along the middle of the walks
+(on the map: nobody has measured it on foot), and the graph's size. Then
 it reads the live pages (README, CLAUDE.md, docs/, .claude/skills/) and fails where one gives another route length
 or another number of nodes or edges. Dated records keep the number of their day and are not read: log/,
 docs/reports/, docs/spikes/ and docs/unity/research/.
@@ -21,12 +22,12 @@ GRAPH = "cart_navigation/graphs/pnw_hammond.geojson"
 LIVE = ("README.md", "CLAUDE.md", "docs/", ".claude/skills/")
 DATED = ("docs/reports/", "docs/spikes/", "docs/unity/research/")
 START, GOAL = "SULB", "Calumet Hall"
-ROUTE_M = range(200, 500)        # a length in this range, in a sentence about the whole route, is the route's length
+ROUTE_M = range(200, 500)        # a length in this range, in a sentence about the route, is taken for the route's length
 
 SENTENCE = re.compile(r"(?:[^.|]|\.(?=\S))+")            # up to a full stop or a table cell's edge; 325.5 stays whole
-WHOLE_ROUTE = re.compile(r"(?:SULB|Student Union).*Calumet Hall|generator's route", re.S)
-METRES = re.compile(r"(?<![\d.])(\d{3}(?:\.\d+)?) m\b")
-GRAPH_SIZE = re.compile(r"(\d+) (?:nodes|points)\b[^.|]*?(\d+) (?:directed )?(?:edges|links)\b", re.S)
+ABOUT_ROUTE = re.compile(r"\broute\b(?! graph)|(?:SULB|Student Union).*Calumet Hall|Calumet Hall.*(?:SULB|Student Union)", re.S | re.I)
+METRES = re.compile(r"(?<![\d.,$])(\d{3}(?:\.\d+)?)(?:\s|&nbsp;|-)*(?:m|met(?:er|re)s?)\b", re.I)     # 276 m, 276m, 276 meters, 276-metre
+GRAPH_SIZE = re.compile(r"(\d+)\s*(?:nodes|points)\b[^.|]*?(\d+)\s*(?:directed\s+)?(?:edges|links)\b", re.S | re.I)
 
 
 def graph_numbers(graph: dict) -> tuple[float, int, int]:
@@ -54,7 +55,7 @@ def problems(text: str, route: float, nodes: int, edges: int) -> list[tuple[int,
     """(line, what is wrong) for every number in the text that is not the graph's."""
     found = []
     for sentence in SENTENCE.finditer(text):
-        if WHOLE_ROUTE.search(sentence.group()):
+        if ABOUT_ROUTE.search(sentence.group()):
             for m in METRES.finditer(sentence.group()):
                 # 325 m and 325.5 m are both right for 325.51: within one unit of the last digit written
                 unit = 10.0 ** -len(m[1].partition(".")[2])
