@@ -15,7 +15,7 @@ deliverables:
   cad: working          # concept v2; 24 Dec: 5204 motors, two placeholder pillow blocks per wheel (provisional), drive axle fit check
   routing_interface: in_progress
   perception: in_progress   # MVP in sim
-  steering: in_progress   # 26 Dec: cart_navigation, the real Nav2 in a light simulator of its own; simulation only; not in Unity; no position on the real cart yet
+  steering: in_progress   # 26 Dec: cart_navigation, the real Nav2 in a light simulator of its own; simulation only: short drives 39 of 39, long routes 12 of 15 (fail); not in Unity; no position on the real cart yet
   eval: in_progress
   repo_ci: working        # CI green on GitHub 2026-12-02
   dev_env: in_progress   # Linux verified; Mac: env, build, teleop start; Unity 6000.3.30f1 and the CLI run (10 Dec); Gazebo no longer needed (D-022)

@@ -1,5 +1,15 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (the result of the Nav2 steering drives) · Claude, for Jih · feat/nav2-steering
+Goal: the 72 final drives announced in the entry below, once, against the pass lines written before them.
+Results, SIMULATION ONLY: short drives 23 of 23 to the goal by day and 16 of 16 in made-up snow (safety monitor on the cloud without flakes), 10 of 10
+call a person when there is no way, nothing touched. **Two lines fail:** long routes 12 of 15 (line 90 %), and 0.95 to 1.53 s to stand after a sensor
+dies (line 0.6 s, announced). One contact in a long drive came from a person our test had placed inside the cart.
+Found: a hairpin within 1.6 m stops the cart in 3 of 5 later drives; without a real position a 35 m drive drifts 1.2 m; one costmap was silent after 15 of 72 starts
+(1 in 5, not 1 in 6 as below), healed by one reset, cause unknown, and it is not the shared-memory transport.
+Did: part 2 of `docs/ideas/2026-12-26-nav2-steering.md`, its row in the ideas list, one line in `cart_navigation/README.md`. No code changed.
+Next: Jih decides about the snow filter and whether this is kept; a position for the cart, then the long routes again.
+
 ## 2026-12-26 (Nav2 steers round things, for review) · Claude, for Jih · feat/nav2-steering
 Goal: Jih, 25 Dec: "we don't want the car to be constantly stuck on anything"; 26 Dec: "Open it", to a pull request with the Nav2 steering for review.
 Did: `cart_navigation` is now a ROS 2 package: Nav2's settings with the cart's numbers from `params/cart.yaml`, heights over the local
