@@ -1,5 +1,19 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (a position for the cart, for review) · Claude, for Jih · feat/cart-position
+Goal: Jih, 26 Dec: "Yes, start on position", then "Add and open", to a pull request with the position program. It sits on top of the Nav2 steering branch (pull request 91).
+Did: `cart_navigation` finds where the cart is: the 3D lidar's cloud laid onto a saved map, with wheels, gyro and GPS, and says "unsure: ..." when it does not know.
+`route_feed` then stands, and calls a person after 30 s. It also tries up to four other goals before it gives up, and counts 1.4 m from the end as arrived. New dependency
+small_gicp 1.0.1 (MIT), through pip. `position.launch.py` takes the lidar's and the antenna's place from `params/cart.yaml`. 15 tests.
+Evidence, SIMULATION ONLY, new random numbers, once: within 0.5 m in 45 of 47 replays, never lost without saying so in those; the whole route 2 of 2; the long routes that failed
+before 18 of 18; nothing touched in 47 drives. **One line fails:** long pieces 18 of 21 (line 90 %); the other three stood and called a person. **It can still be fooled:** 8 of 95
+deliberate attacks got it lost for 2 s or longer without saying so. All of it in `docs/ideas/2026-12-26-position.md`.
+The tested code was written again so that people can read it. The new code gives the same numbers to the last digit in 15 replays and 25 attacks, and the same results with 23
+kinds of broken messages. Nine more drives with it: the whole route and six long pieces arrive, a dead lidar and a wrong map end with a call, nothing touched.
+Tried and dropped: KISS-ICP and RKO-LIO (lose the way on the L2's pattern), Nav2's AMCL (0.5 to 3 m off).
+Not done: anything on hardware; nothing publishes /odom, /imu or /gps, nothing makes the saved map from a recording, no timing on the Pi or the Jetson.
+Next: Jih reviews pull request 91, then this one; then one real drive with the L2 and a GPS receiver recorded.
+
 ## 2026-12-26 (three faults of the Nav2 steering fixed) · Claude, for Jih · feat/nav2-steering
 Goal: Jih, 26 Dec: "Add and open", to the fixes found while testing a position for the cart: into this branch.
 Did: (1) the wide costmap is sent whole every time (`always_send_full_costmap`). Before, it went out once, and a program that missed it waited for ever: the

@@ -36,6 +36,7 @@ These are in open pull requests, so the numbers can still change.
 | Lidar for finding the position | No gain in the hard test; not tried on the whole route | Not now | the same pull request |
 | Four driven wheels with a rocking axle | Gets over lips up to 45 mm, but is heavier, slower and about $370 more | Waits until the route's lips are measured | the same pull request |
 | Nav2 steers round things instead of only stopping | Short drives: 23 of 23 reach the goal by day, 16 of 16 in made-up snow, nothing touched. **Long routes failed:** 12 of 15, the line was 90 % | Not decided, Jih decides | [record](2026-12-26-nav2-steering.md) |
+| The cart finds its place from the 3D lidar, a saved map, the wheels and GPS | Within 0.5 m in 45 of 47 replays, never lost without saying so in those, the whole route 2 of 2. **Long pieces failed:** 18 of 21, the line was 90 %. A second agent still fools it in 8 of 95 attacks | Not decided, Jih decides | [record](2026-12-26-position.md) |
 | Stop whenever commands or sensors go silent | 6 of 200 simulated curb runs drove off the edge before, none after. It stops for nothing about 75 times per 100 m | Kept; the false stops still need work | [pull request 74](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/74) |
 
 ## On the list, no result yet

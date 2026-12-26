@@ -57,3 +57,6 @@ dependencies:
   - scipy
   - matplotlib
   - pillow
+  - pip
+  - pip:
+      - small_gicp==1.0.1           # MIT; thins the lidar's clouds for cart_navigation/position.py. conda-forge does not have it
