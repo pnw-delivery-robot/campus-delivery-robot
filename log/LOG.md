@@ -1,5 +1,26 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (the dated reports in one index, dead links found by CI) · Claude, for Jih · docs/links-and-index
+Goal: Jih, 26 Dec: "clean the docs and everywhere".
+Did: `docs/reports/README.md` lists all 48 reports by subject and says they describe their own day; `docs/reports/` had no page of its own.
+`tests/docs_links_check.py`, new in CI, fails on a link or a file path that leads nowhere in the pages and skills that describe today, and
+on a report that the index misses. The log, the decisions and the dated reports are not read: they may name what is gone.
+Found by it and fixed: `cad-iterate` sent people to `cad/src/body.py`, which is gone; two paths in `docs/unity/python-bridge.md`.
+Not checked: addresses on the web, and anchors inside a page.
+Also: `tools/quality/check.py` read types from whatever Python packages a computer had, so CI found problems that a run at home did not.
+It no longer looks at installed packages: two environments, one with numpy and shapely and one without, now both count 957.
+
+## 2026-12-26 (one copy of each small campus helper) · Claude, for Jih · clean/shared-geometry
+Goal: Jih, 26 Dec: clean the code. First the copied helpers that `tools/quality/check.py` found.
+Did: `tools/geo2d.py` (point in a ring), `tools/xy_args.py` (a place such as `-72,-261.2` on the command line) and `tools/masks.py`
+(grow, shrink, blur) replace the copies in twelve campus tools. Three unused names removed on the way. Tests in `tools/tests/`.
+Left on purpose: the copies inside `tests/unity_*_check.py`, because a check that shares code with what it checks cannot find that
+code's mistakes. The copies in the files of the running campus round wait until it is merged.
+Evidence: the campus was built twice, with the old and the new tools: every generated mesh, texture, manifest and GLB is the same, apart from
+the commit and time stamps and the code's own hash in `painted.json`. `build_all.py` passed every check on the new build. 8 new tests.
+Next: the same copies in the files of the running campus round.
+After the merge with main also in two landmark parts (`nelson.py`, `campus_items.py`): `campus_landmarks.glb` byte for byte the same.
+
 ## 2026-12-26 (the tenth drawing in the simulators; the cart branch tidied for main) · Claude, for Jih · cad/sensor-mounts
 Goal: the drawing's weight, casters and balance changed, so test it again; then make this branch agree with main.
 Evidence, SIMULATION ONLY, the last simulated cart against the tenth drawing on the same trips, rules written first: hard 12 m test, failed or dangerous of 400: 54 -> 45 in

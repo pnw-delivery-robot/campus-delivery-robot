@@ -80,6 +80,8 @@ jobs:
         run: cd tools && python -m pytest -q tests
       - name: The wiki job never replaces an edit made on the wiki
         run: python -m pytest -q tests/wiki_sync_test.py
+      - name: Links and file paths in the docs lead somewhere, and every report is in the index
+        run: python tests/docs_links_check.py
 
   unity-export:
     # The Unity campus (D-018, D-019, D-022): exported at 1:1 and checked without Unity (about 3 minutes):

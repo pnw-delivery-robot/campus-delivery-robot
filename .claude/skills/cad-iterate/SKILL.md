@@ -23,7 +23,7 @@ cad server start
 1. **Decide where the change goes.**
    - Kinematics, sizes, masses, sensor poses → `params/cart.yaml` (kinematics and mass: change, mark provisional, do not wait; D-031).
    - Look only (colours, fillets, light bars) → `cad/src/lib/style.py` or the constants at the
-     top of `cad/src/body.py`. Styling never moves structure.
+     top of the part's own file in `cad/src/`. Styling never moves structure.
    - New part → its own `@model` function; place it in `cad/src/cart.py`.
 2. **Rebuild and check:**
    ```bash
