@@ -39,13 +39,11 @@ def named(page: str, text: str, folders: set[str]) -> list[tuple[int, str, str]]
     found, line = [], 1
     text = re.sub(r"```.*?```", lambda m: "\n" * m[0].count("\n"), text, flags=re.DOTALL)      # code blocks: keep the line count
     for paragraph in re.split(r"(\n\s*\n)", text):
-        for m in LINK.finditer(paragraph):
-            if not ELSEWHERE.match(m[1]):
-                target = os.path.normpath(os.path.join(os.path.dirname(page), m[1].split("#")[0]))
-                found.append((line + paragraph.count("\n", 0, m.start()), target, paragraph))
-        for m in PATH.finditer(paragraph):
-            if m[1].split("/")[0] in folders and "..." not in m[1] and "YYYY" not in m[1]:
-                found.append((line + paragraph.count("\n", 0, m.start()), m[1].rstrip("/"), paragraph))
+        places = [(m, os.path.normpath(os.path.join(os.path.dirname(page), m[1].split("#")[0])))
+                  for m in LINK.finditer(paragraph) if not ELSEWHERE.match(m[1])]
+        places += [(m, m[1].rstrip("/")) for m in PATH.finditer(paragraph)
+                   if m[1].split("/")[0] in folders and "..." not in m[1] and "YYYY" not in m[1]]
+        found += [(line + paragraph.count("\n", 0, m.start()), target, paragraph) for m, target in places]
         line += paragraph.count("\n")
     return found
 
@@ -54,19 +52,26 @@ def is_today(file: str, copied_skills: tuple[str, ...]) -> bool:
     return file.endswith(".md") and (file == INDEX or not file.startswith((*DATED, *copied_skills)))
 
 
-def main() -> int:
-    files = git_files()
+def dead_paths(files: set[str]) -> list[str]:
     there = files | {str(folder) for f in files for folder in Path(f).parents}
     folders = {f.split("/")[0] for f in files if "/" in f}
     copied_skills = tuple(f"{Path(f).parent}/" for f in files if f.startswith(".claude/skills/") and Path(f).name.startswith("LICENSE"))
-    gone = [(page, *place) for page in sorted(files) if is_today(page, copied_skills)
-            for place in named(page, (ROOT / page).read_text(encoding="utf-8"), folders) if place[1] not in there]
+    pages = [f for f in sorted(files) if is_today(f, copied_skills)]
+    gone = [(page, *place) for page in pages for place in named(page, (ROOT / page).read_text(encoding="utf-8"), folders) if place[1] not in there]
     made = built({path for _, _, path, _ in gone})
-    problems = [f"{page}:{line}  {path} is not in the repository"
-                for page, line, path, paragraph in gone if path not in made and "gazebo-final" not in paragraph]
+    return [f"{page}:{line}  {path} is not in the repository"
+            for page, line, path, paragraph in gone if path not in made and "gazebo-final" not in paragraph]
+
+
+def unlisted_reports(files: set[str]) -> list[str]:
     index = (ROOT / INDEX).read_text(encoding="utf-8")
     reports = sorted({f.split("/")[2] for f in files if f.startswith("docs/reports/") and f.count("/") > 2})
-    problems += [f"{INDEX}  does not list {name}" for name in reports if f"({name}/" not in index]
+    return [f"{INDEX}  does not list {name}" for name in reports if f"({name}/" not in index]
+
+
+def main() -> int:
+    files = git_files()
+    problems = dead_paths(files) + unlisted_reports(files)
     print(*problems, sep="\n")
     print(f"{len(problems)} dead links and reports missing from the index")
     return 1 if problems else 0
