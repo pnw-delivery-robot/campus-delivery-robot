@@ -3,9 +3,9 @@
     python tests/docs_links_check.py          # no simulator, no network; exits 1 and lists the places
 
 Read: the pages that describe today, and the skills written here. A path in `backticks` counts when it starts with a
-folder of this repository. Files a tool builds (git ignores them) may be named, and so may a file that is gone, when
-its paragraph says it is at the tag `gazebo-final`. The log, the decisions and the dated reports describe their own
-day and are not read; `docs/reports/README.md` has to list every report.
+folder of this repository; it may also lead there from the page's own folder. Files a tool builds (git ignores them)
+may be named, and so may a file that is gone, when its paragraph says it is at the tag `gazebo-final`. The log, the
+decisions and the dated reports describe their own day and are not read; `docs/reports/README.md` has to list every report.
 """
 from __future__ import annotations
 
@@ -57,7 +57,8 @@ def dead_paths(files: set[str]) -> list[str]:
     folders = {f.split("/")[0] for f in files if "/" in f}
     copied_skills = tuple(f"{Path(f).parent}/" for f in files if f.startswith(".claude/skills/") and Path(f).name.startswith("LICENSE"))
     pages = [f for f in sorted(files) if is_today(f, copied_skills)]
-    gone = [(page, *place) for page in pages for place in named(page, (ROOT / page).read_text(encoding="utf-8"), folders) if place[1] not in there]
+    gone = [(page, *place) for page in pages for place in named(page, (ROOT / page).read_text(encoding="utf-8"), folders)
+            if not there & {place[1], str(Path(page).parent / place[1])}]
     made = built({path for _, _, path, _ in gone})
     return [f"{page}:{line}  {path} is not in the repository"
             for page, line, path, paragraph in gone if path not in made and "gazebo-final" not in paragraph]

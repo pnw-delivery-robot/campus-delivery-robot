@@ -9,7 +9,7 @@ Not done: it does not run in CI. That would need a paid API key.
 
 ## 2026-12-26 (the dated reports in one index, dead links found by CI) · Claude, for Jih · docs/links-and-index
 Goal: Jih, 26 Dec: "clean the docs and everywhere".
-Did: `docs/reports/README.md` lists all 42 reports by subject and says they describe their own day; `docs/reports/` had no page of its own.
+Did: `docs/reports/README.md` lists all 48 reports by subject and says they describe their own day; `docs/reports/` had no page of its own.
 `tests/docs_links_check.py`, new in CI, fails on a link or a file path that leads nowhere in the pages and skills that describe today, and
 on a report that the index misses. The log, the decisions and the dated reports are not read: they may name what is gone.
 Found by it and fixed: `cad-iterate` sent people to `cad/src/body.py`, which is gone; two paths in `docs/unity/python-bridge.md`.
@@ -26,6 +26,7 @@ code's mistakes. The copies in the files of the running campus round wait until 
 Evidence: the campus was built twice, with the old and the new tools: every generated mesh, texture, manifest and GLB is the same, apart from
 the commit and time stamps and the code's own hash in `painted.json`. `build_all.py` passed every check on the new build. 8 new tests.
 Next: the same copies in the files of the running campus round.
+After the merge with main also in two landmark parts (`nelson.py`, `campus_items.py`): `campus_landmarks.glb` byte for byte the same.
 
 ## 2026-12-26 (the tenth drawing in the simulators; the cart branch tidied for main) · Claude, for Jih · cad/sensor-mounts
 Goal: the drawing's weight, casters and balance changed, so test it again; then make this branch agree with main.
