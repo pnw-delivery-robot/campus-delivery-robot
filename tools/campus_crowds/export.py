@@ -78,3 +78,32 @@ def day(walks, net, out: Path, date, kind, name, what_if, versions, workers=3):
          "route_edges_with_people": len(per)}
     (out / "summary.json").write_text(json.dumps(s, indent=1) + "\n")
     return s
+
+
+KINDS = {"MW": "classes", "TT": "classes", "F": "classes", "Sa": "Saturday classes", "Su": "Sunday", "finals": "finals", "break": "no classes",
+         "closed": "campus closed"}
+
+
+def week(walks, net, out: Path, days, what_ifs, versions, workers=3):
+    """days: [(date, kind, what-if)]. One folder of counts per open day, and one table a person can read."""
+    rows = []
+    for date, kind, name in days:
+        label = KINDS[kind] + ("" if name == "normal" else f", {name}")
+        if kind == "closed":
+            rows.append(f"| {date:%a %d %b} | {label} | none | | |")
+            continue
+        folder = out / str(date)
+        folder.mkdir(parents=True, exist_ok=True)
+        s = day(walks, net, folder, date, kind, name, what_ifs[name], versions, workers)
+        n = s["walks_on_campus"]
+        times = lambda key: ", ".join(f"{q} ({k})" for q, k in s[key][:3])  # noqa: E731
+        rows.append(f"| {date:%a %d %b} | {label} | {n[0]:,} to {n[-1]:,} | {times('cart_way_busiest_quarters')} | "
+                    f"{times('cart_way_quietest_quarters_9_to_17')} |")
+    text = "\n".join([
+        f"# People on campus, week of {days[0][0]}", "",
+        "**Simulation only. The people are invented** from a partly guessed timetable; nobody has counted real ones. Trust which times are "
+        "busy more than how many people.", "",
+        "| Day | Kind | Walks on campus | Busiest on the cart's way | Quietest, 9 to 17 |", "| --- | --- | --- | --- | --- |", *rows, "",
+        "In brackets: people in that quarter hour on the fullest walk between the Student Union and Calumet Hall.", ""])
+    (out / "week.md").write_text(text)
+    return text

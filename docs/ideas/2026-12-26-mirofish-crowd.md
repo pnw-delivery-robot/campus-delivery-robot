@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| State | running |
+| State | dropped: too slow on our processor, and its students copied each other |
 | Who | an agent, asked by jih |
 | Tool and version | MiroFish (https://github.com/666ghj/MiroFish, AGPL-3.0) runs on OASIS (`camel-oasis` 0.2.5, https://github.com/camel-ai/oasis, Apache-2.0). We run OASIS itself, with the Qwen3 language model on our own processor |
 | Where it ran | computer only |
@@ -37,4 +37,38 @@ Written on 2026-12-26, commit: the one that adds this file.
 
 ## Part 2: after the run
 
-Not run yet.
+**Result: dropped by its own rule.** After more than 30 minutes the first of the five what-ifs (a normal day) was still not finished: 57
+of its 72 answers were in. So neither pass line has a result; we cannot say whether its directions would have been right.
+
+**What we saw on the way:** the made-up students copied each other. 19 of the first 24 comments under the library reminder said they
+would study *biology*, whatever their own subject, because one of the first had. For a crowd forecast that is a
+fault: one early comment sets what everybody plans.
+
+**What went wrong**
+
+- The bigger model (Qwen3-4B) was slower still, so the run used the small one (Qwen3-1.7B, its hidden thinking switched off). A paid model
+  on somebody's server would be faster and might copy less. We have not tried it.
+- Each new comment makes the next student's reading longer, so 1,000 students would be out of reach here, not only 24.
+- OASIS 0.2.5 needed three older packages and two workarounds to start without internet (the comments in `talk.py`).
+
+**An extra, added after the drop, so no pass line counts:** the same students, news and question with Qwen3-4B, but each answers alone, without
+OASIS and without any talk (`talk.py --no-talk`). About 2 minutes per what-if.
+
+| What-if (3 runs each) | Come to campus | Student Union at noon | Nelson building |
+| --- | --- | --- | --- |
+| normal | 75 % | 21 to 29 % | 0 % |
+| snow warning | 71 to 79 % | 0 % | 0 % |
+| free lunch at the union | 75 % | 29 to 38 % | 0 to 4 % |
+| career fair | 88 to 96 % | 0 % | 88 to 96 % |
+| classes online | 0 % | 0 % | 0 % |
+
+By the same yardstick 12 of 15 directions are right; wrong are two snow days and one
+free lunch. The biggest difference between repeats is 8 points in who comes to campus. That is not a reason to trust it: on two of three snow days no fewer students came than on a normal day, and on a normal
+day each only repeats its own timetable.
+
+**Kept or dropped:** MiroFish and its engine dropped. The simple question to each student stays as an optional tool for thinking up what-ifs. Its
+answers do not change any number in `params/campus_day.yaml`.
+
+**Do it again:** `python tools/campus_crowds/talk.py --out DIR` (add `--no-talk` for the extra); how to start the model: [campus crowds](../campus-crowds.md).
+
+**Next:** nothing, unless somebody approves a paid model.

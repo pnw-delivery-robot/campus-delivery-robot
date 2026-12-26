@@ -1,5 +1,5 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
-updated: 2026-12-25
+updated: 2026-12-26
 deliverables:
   gazebo_simulator: removed   # D-024 (finalized D-022, frozen D-018): only at the tag gazebo-final and branch gazebo-archived (0449e7f); the states below that say "working" in simulation are Gazebo results, history
   unity_simulator: in_progress   # simulator of record and source of truth since D-022; D-019, D-020: four layers built and checked in Python (build_all.py); built inside Unity 6000.3.30f1 on Jih's Mac 10 Dec: report clean, EditMode 44/44 (docs/reports/2026-12-10-unity-first-run/); grass tufts read as grass, ground check 30/30 (docs/reports/2026-12-10-unity-tufts/, looks only); Play mode and the Python link not run yet; 18 Dec: cart PlayMode tests (CartDriveTests, CartCampusTests); since the running gear (motors on the torque line, tyres, swivel casters, CartRunningGear.cs) curbs, braking, grass, route, 20 mm lip pass; slow-caster lip stall (7/13 cells) and tipping beyond the hand limit fail (LOG)
@@ -22,8 +22,10 @@ deliverables:
   team_goals: in_progress   # GitHub issues + Discord webhook channel
   decision_logger: in_progress   # D-028; first real read done and checked by Jih, daily read on; publishing to log/DECISIONS.md not tried yet
   agent_skills: working   # 24 Dec: cad-orchestrator written, no round run yet (LOG)
+  campus_crowds: in_progress   # 26 Dec: invented people from a partly guessed timetable, SUMO; cart stuck 1 of 60 trips; shape of a day fails; MiroFish's engine dropped; not in Unity; simulation only
   robustness_dr: working   # simulation only
 known_issues:
+  - campus_crowds_bunch_at_class_changes_about_four_times_more_than_published_counts   # guessed timetable; docs/ideas/2026-12-26-sumo-class-change.md
   - grass_numbers_are_chosen_not_measured_rolling_resistance_0p2_plus_0p2_per_mps_lip_1p5_cm   # docs/reports/2026-12-09-grass/
   - ground_friction_has_no_effect_in_the_finalized_gazebo_build_only_the_wheels_friction_counts   # DART 6.19.5, gz-physics 7.5.0; history (D-022)
   - simulated_motors_have_a_flat_torque_cap_with_the_default_cap_the_cart_does_not_slow_on_grass   # BLOCKERS

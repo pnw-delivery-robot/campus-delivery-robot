@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| State | running |
+| State | kept: walking speed and cart pass, the shape of a day fails |
 | Who | an agent, asked by jih |
 | Tool and version | Eclipse SUMO 1.29.0 (`eclipse-sumo` on PyPI), https://sumo.dlr.de, EPL-2.0 |
 | Where it ran | computer only: SUMO on the route graph of this repo. Not Unity, not the bench, not the real cart |
@@ -41,4 +41,34 @@ Written on 2026-12-26, commit: the one that adds this file.
 
 ## Part 2: after the run
 
-Not run yet.
+**Simulation only, and the crowd is invented.** 60 random days (seeds 101 to 160), all with numbers the repairs never saw.
+
+| Pass line | Result |
+| --- | --- |
+| 1. Shape of a day | **failed.** 3,953 walks compared, 0.1 % inside the band; the middle walk has 0.28 of the 4-hour count the formula expects. The busiest hour starts between 10:00 and 12:00 on 58 of 60 days |
+| 2. Walking speed | passed, 1.32 m/s. This is mostly an input, so it shows only that SUMO does not slow people down wrongly |
+| 3. The cart | **passed.** 1 of 60 trips stands still for more than 60 s (132 s, face to face with people at a corner of the route). The middle trip is 1.3 % slower than on an empty campus (398 s for 325 m), the slowest 36 %; 2 stops in the middle trip |
+
+**More people than we think?** With 2 times the people 0 of 20 trips got stuck and the middle trip was 2.6 % slower; with 3
+times 0 of 20 and 4.3 %. These runs were added afterwards, so they are no pass line.
+
+**What went wrong**
+
+- *Line 1.* Our people bunch at class changes much more than on the five campuses of 1993. Two rounds of repairs (people who
+  come late, leave early, run errands, classes off the main pattern; all from published numbers or marked as guesses) moved the
+  middle walk from 0.19 to 0.24 to 0.28. A third round would only turn guesses until the number fits, so we stopped. Either PNW,
+  where most drive in for classes, really bunches more, or our timetable is too tidy. The real class times or one count decide it.
+- *A false pass.* The first cart trip "arrived" after 5 seconds: SUMO had dropped the cart because its start fell between two
+  time steps. Arrival is now checked by place.
+- *People locked face to face.* With SUMO's default strips, people on 2 m walks jammed for minutes (about 3,000 jams in one test). Keeping a third
+  of the strips for the other direction stops it.
+- *Whole days with 2 and 3 times the people* were too slow to compute, so those runs cover only the time around the trip.
+
+**Do not read into it:** SUMO lets people brush past the cart closer than real people would, so these runs say nothing about
+contact or safety. No sensor is simulated, nobody walks in a group, stands around or crosses between cars, and walk widths
+are the ones the campus is drawn with.
+
+**Kept or dropped:** kept, for "where and when is it busy, and does the cart still get through". Not for absolute numbers of people until
+somebody has counted.
+
+**Next:** the real timetable, one 30-minute count, then the same people in Unity ([how](../campus-crowds.md)).
