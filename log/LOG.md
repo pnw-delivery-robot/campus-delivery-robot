@@ -1,5 +1,25 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (turning beside something, silent odometry, old values) · Claude, for Jih · feat/stop-on-silence
+Goal: the rule "stop for anything in front, a silent LiDAR means stop, no driving on with the camera", also for turning and for old values.
+Did: (1) `too-close-to-turn`: no turn, on the spot or in a curve, that would bring the cart's outline to within 5 cm of a `/scan` point while it
+reacts and brakes (8.4 degrees at 0.4 rad/s). That look alone misses the rear corners, because the LiDAR loses a point long before they get
+there, so a point about to drop out of sight is followed 60 degrees on. The other direction and straight driving stay free. (2) `/odom` heard
+and then silent for 0.3 s, late or not a number: `no-data:odom`. Never heard: as before, and the status says `odom=never-heard`;
+`require_odom` (false) forbids that too. (3) `lidar_obstacles` no longer uses a tilt or odometry older than 0.3 s; a curb speed limit that is
+not a number, negative, old or missing can only slow the cart down (0.5 m/s). A negative one used to drive it backwards. (4) `_update` had 35
+paths and is now small named methods. Left as they were: reversing at up to 0.3 m/s with nothing watching behind, and starting again by itself
+1 s after a silent sensor is back.
+Evidence, SIMULATION AND LOGIC TESTS ONLY: `cart_perception/test` 139 passed (110 before; 26 fail on the old code). The split alone: 600,000
+random steps, old and new side by side, every output the same. With the new stops: 1,200,000 steps, never faster, never the other way, and every
+difference is one of the three new reasons. 400 full turns near thin poles: 163 hit before, 129 with the first look alone, 11 with both, all 11
+with a pole behind the LiDAR's view from the start; 55 of 237 harmless turns are refused too. From 0.55 m/s the cart gets 0.38 m (`/odom`,
+commands), 0.44 m (2D LiDAR, curb sensors) or 0.49 m (3D LiDAR) after the last message, if it brakes at the assumed 0.8 m/s2.
+**Not run under real ROS 2, nothing on hardware.** All limits provisional.
+Didn't finish: a turn right after a doorway: the rear corners are still between the posts and the LiDAR has lost them. Beside a wall under 36 cm
+from the tyre the cart can't turn away on the spot, and in a 0.85 m corridor it can't turn at all, only drive on: a planner has to know.
+Next: a button press before the cart starts again after a silence; `/odom` from the motor driver, then remembering what dropped out of sight.
+
 ## 2026-12-24 (curbs up close, empty lawn, people walking in) · Claude, for Jih · feat/stop-on-silence
 Goal: put the perception review's findings on the safety monitor into the ROS code, smallest version, checked by geometry first.
 Did: (1) the curb detector also looks at the near spot's height (8 cm): closer than 0.5 m both spots lie on the lower ground and the

@@ -4,7 +4,10 @@
 Forward speed is scaled down as the corridor ahead (cart width + margin) gets closer to the stopping
 distance, and set to zero inside it or when a drop-off is seen. Turning in place stays allowed, except:
     at a drop-off, where it would swing a wheel over the edge. Only backing away in a straight line is left;
-    while someone is about to walk into the cart.
+    while someone is about to walk into the cart;
+    in a direction that would bring the cart's outline to within turn_margin of a /scan point ("too-close-to-turn",
+    core.turn_touches): the rear corners swing 0.57 m round the axle. The other direction and straight driving stay
+    free. A curve forward that would touch stops the cart; a curve backward goes on as straight back.
 Uses the raw /scan points, not the tracker, so a clustering mistake can't hide an obstacle.
 People walking in from the side: core.Tracker follows what moves in /scan, and the cart stops when one of them and
 the cart, both going on as they do, would touch within look_ahead seconds. This only ever adds a stop. It needs
@@ -17,20 +20,26 @@ acts on the smaller of the two, so the 3D sensor can add a stop and can never re
     zero, turning and reversing too, while a required input is silent (never heard, too old, or almost empty):
         2d-lidar (/scan), 3d-lidar (/perception/clear_3d), curb-left, curb-right (/perception/drop_left, _right);
         require_3d:=false (perception.launch.py lidar3d:=false) is the only way to drive without one of them;
+    zero while /odom is silent, if it was ever heard (longer than odom_timeout). Never heard is allowed, because nothing
+        publishes it on the real cart yet, and the status says odom=never-heard; require_odom:=true forbids that too;
     zero while ROS time stands still (use_sim_time without a simulator).
+A curb speed limit that is old or never came leaves at most curb_unknown_speed; it can only slow the cart down.
 It starts stopped, and moves only after resume_after seconds with nothing wrong. Silence is measured on the
 computer's steady clock, from arrival. A scan older than max_age by its time stamp is no scan (core.DataAge; if the
 clocks do not agree, arrival counts), and what the cart has driven since a measurement is taken off the clearance.
 An almost empty scan is an open lawn, not a dead sensor, only if core.empty_scan_alive says so AND the 3D LiDAR is
 required, so that something else still looks ahead.
-Nothing looks behind the cart, so reversing and turning are slowed to reverse_limit and yaw_limit (PROVISIONAL:
-chosen, not tested).
+NOTHING WATCHES BEHIND THE CART. Reversing is only slowed, to reverse_limit, and never stopped for a thing or a person
+there: whoever drives has to look. The 2D LiDAR sees open_arc (230 degrees); a thing in the 130 degrees behind it, which
+is also where the rear corners swing, stops a turn only if the scan saw it before it dropped out of sight.
+All numbers are PROVISIONAL: chosen, not tested on hardware.
 Publishes /perception/stop (Bool) and /perception/safety (String status; the first word is the reason, for
 example "no-data:2d-lidar,curb-left").
 """
 import math
 import time
 from collections import deque
+from dataclasses import dataclass
 
 import rclpy
 from geometry_msgs.msg import Twist
@@ -44,6 +53,15 @@ from std_msgs.msg import Bool, Float32, String
 from cart_perception import core
 
 
+@dataclass
+class Ahead:
+    """What lies straight ahead: how much of the wanted speed is allowed, and why."""
+    scale: float
+    stop_d: float
+    clear3d: float | None       # None: no fresh one
+    by: str                     # the LiDAR that slows the cart down
+
+
 class SafetyMonitor(Node):
     def __init__(self):
         super().__init__("safety_monitor")
@@ -55,11 +73,13 @@ class SafetyMonitor(Node):
                               ("clear3d_timeout", 0.5), ("curb_timeout", 0.4), ("clock_timeout", 0.5),
                               ("scan_min_points", 10), ("reverse_limit", 0.3), ("yaw_limit", 0.4),
                               ("max_age", 0.5), ("open_arc", math.radians(230)), ("scan_min_own", 30),
-                              ("look_ahead", 1.8), ("side_margin", 0.12), ("odom_timeout", 0.3)):
+                              ("look_ahead", 1.8), ("side_margin", 0.12), ("odom_timeout", 0.3),
+                              ("require_odom", False), ("turn_margin", 0.05), ("curb_unknown_speed", 0.5)):
             self.declare_parameter(name, default)
         self.seen = {}                          # input name -> when it last gave usable data
         self.clear = self.clear3d = 0.0         # not known yet is not clear
-        self.age, self.scan_at = core.DataAge(), 0.0    # scan_at: when the last scan was measured
+        self.age, self.odom_age, self.scan_at = core.DataAge(), core.DataAge(), 0.0    # scan_at: when the last scan was measured
+        self.points, self.sparse = [], []       # the last full scan, and an almost empty one after it
         self.poses = deque(maxlen=100)          # (when, (x, y, yaw)) from /odom
         self.tracker, self.tracks = core.Tracker(confirm=4), []
         self.drop = {"left": False, "right": False}
@@ -71,6 +91,7 @@ class SafetyMonitor(Node):
         self.blocked = core.StopHold()          # stops driving forward
         self.edge = core.StopHold()             # stops turning, near a drop-off
         self.person = core.StopHold()           # stops turning, while someone walks in
+        self.turn = {"left": core.StopHold(), "right": core.StopHold()}     # stops turning that way: too close
         self.reported = None
         self.cmd_pub = self.create_publisher(Twist, "/cmd_vel", 10)
         self.stop_pub = self.create_publisher(Bool, "/perception/stop", 10)
@@ -79,14 +100,14 @@ class SafetyMonitor(Node):
         self.create_subscription(Odometry, "/odom", self._odom, 20)
         for side in ("left", "right"):
             self.create_subscription(Bool, f"/perception/drop_{side}", lambda m, s=side: self._drop(s, m), 10)
-        self.create_subscription(Float32, "/perception/curb_speed_limit", lambda m: setattr(self, "curb_limit", m.data), 10)
+        self.create_subscription(Float32, "/perception/curb_speed_limit", self._curb_limit, 10)
         self.create_subscription(LaserScan, "/scan", self._scan, qos_profile_sensor_data)
         self.create_subscription(Twist, "/cmd_vel_in", self._cmd, 10)
         # a timer on the node's own clock would never fire when simulated time stands still
         self.create_timer(0.05, self._update, clock=Clock(clock_type=ClockType.STEADY_TIME))
 
     def _scan(self, scan):
-        g = lambda n: self.get_parameter(n).value  # noqa: E731
+        g = self._get
         now = time.monotonic()
         age = self.age.update(scan.header.stamp, self.get_clock().now().nanoseconds * 1e-9)
         if age > g("max_age"):
@@ -100,13 +121,14 @@ class SafetyMonitor(Node):
         if len(pts) >= max(g("scan_min_points"), 1) or body and g("require_3d") and core.empty_scan_alive(
                 scan.ranges, scan.angle_min, scan.angle_increment, mount, body, g("open_arc"), g("scan_min_own")):
             self.clear, self.seen["2d-lidar"], self.scan_at = clear, now, now - age
+            self.points, self.sparse = pts, []
         else:                                           # almost nothing came back: may add a stop, never end one
-            self.clear = min(self.clear, clear)
+            self.clear, self.sparse = min(self.clear, clear), pts
 
     def _pose(self, t):
         """Where the cart was at time t by /odom, or None without a fresh one."""
         at, pose = min(self.poses, key=lambda p: abs(p[0] - t), default=(-math.inf, None))
-        return pose if abs(at - t) <= self.get_parameter("odom_timeout").value else None
+        return pose if abs(at - t) <= self._get("odom_timeout") else None
 
     def _track(self, pts, t):
         pose = self._pose(t)
@@ -117,7 +139,7 @@ class SafetyMonitor(Node):
 
     def _walking_in(self, v, w, now):
         """Would someone who moves touch the cart, driving as asked or, once stopped, still turning?"""
-        g = lambda n: self.get_parameter(n).value  # noqa: E731
+        g = self._get
         pose = self._pose(now)
         if pose is None or not self.tracks or v < 0:
             return False
@@ -135,13 +157,25 @@ class SafetyMonitor(Node):
     def _drop(self, side, m):
         self.drop[side], self.seen[f"curb-{side}"] = m.data, time.monotonic()
 
+    def _curb_limit(self, m):
+        if m.data >= 0:                                 # not NaN, and never a speed backwards
+            self.curb_limit, self.seen["curb-limit"] = m.data, time.monotonic()
+
+    def _curb_speed(self, now):
+        """(speed limit near slopes and edges, whether it is fresh). One that never came or is old can only slow down."""
+        fresh = not core.silent_inputs(self.seen, {"curb-limit": self._get("curb_timeout")}, now)
+        return (self.curb_limit if fresh else min(self.curb_limit, self._get("curb_unknown_speed"))), fresh
+
     def _odom(self, m):
-        p, q = m.pose.pose.position, m.pose.pose.orientation
+        self.seen.setdefault("odom", -math.inf)         # somebody publishes it: from now on it may not go silent
+        if self.odom_age.update(m.header.stamp, self.get_clock().now().nanoseconds * 1e-9) > self._get("max_age"):
+            self.seen["odom"] = -math.inf               # too late to act on
+            return
+        p, q, v = m.pose.pose.position, m.pose.pose.orientation, m.twist.twist.linear.x
         pose = (p.x, p.y, math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)))
-        if all(map(math.isfinite, pose)):
-            self.poses.append((time.monotonic(), pose))
-        if math.isfinite(m.twist.twist.linear.x):
-            self.v = m.twist.twist.linear.x
+        if all(map(math.isfinite, (*pose, v))):
+            self.v, self.seen["odom"] = v, time.monotonic()
+            self.poses.append((self.seen["odom"], pose))
 
     def _cmd(self, cmd):
         ok = math.isfinite(cmd.linear.x) and math.isfinite(cmd.angular.z)
@@ -149,53 +183,100 @@ class SafetyMonitor(Node):
         self._update()
 
     def _update(self):
-        g = lambda n: self.get_parameter(n).value  # noqa: E731
+        g = self._get
         now = time.monotonic()
-        timeouts = {"2d-lidar": g("scan_timeout"), "3d-lidar": g("clear3d_timeout"),
-                    "curb-left": g("curb_timeout"), "curb-right": g("curb_timeout")}
-        silent = core.silent_inputs(self.seen, timeouts, now)
-        fresh_3d = "3d-lidar" not in silent
-        clear3d = self.clear3d if fresh_3d else float("inf")
-        if not g("require_3d"):
-            silent = [n for n in silent if n != "3d-lidar"]
-        clock_ok = self.ros_clock.update(self.get_clock().now().nanoseconds, now, g("clock_timeout"))
+        silent, clock_ok = self._missing(now)
         no_data = self.no_data.update(bool(silent) or not clock_ok, now, g("resume_after"))
-
-        has_cmd = self.cmd is not None and now - self.cmd_at <= g("cmd_timeout")
-        v, w = core.limit_command(self.cmd.linear.x, self.cmd.angular.z, g("reverse_limit"), g("yaw_limit")) if has_cmd else (0.0, 0.0)
-        speed = max(self.v, v, 0.0)
-        stop_d = core.stopping_distance(speed, g("decel"), g("react"), g("buffer"))
-        limit = 2 * stop_d + 1.0
-        clear2d = self.clear - speed * (now - self.scan_at)     # driven on since it was measured
-        clear3d -= speed * (now - self.seen.get("3d-lidar", now))
-        clear = min(clear2d, clear3d)
-        scale = core.speed_scale(clear, stop_d, limit)
-        by = ("3d" if clear3d < clear2d else "2d") if clear < limit else "-"
-        drop = any(self.drop.values())
-        walking_in = self._walking_in(v, w, now)
-        blocked = self.blocked.update(scale == 0.0 or drop or walking_in, now, g("resume_after"))
+        has_cmd, v, w = self._wanted(now)
+        ahead = self._look_ahead(v, now)
+        drop, walking_in = any(self.drop.values()), self._walking_in(v, w, now)
+        blocked = self.blocked.update(ahead.scale == 0.0 or drop or walking_in, now, g("resume_after"))
         edge = self.edge.update(drop, now, g("resume_after"))
         person = self.person.update(walking_in, now, g("resume_after"))
 
+        speed = self._speed(v, ahead.scale, blocked, now)
+        too_close = self._too_close_to_turn(speed, w, now)
+
         out = Twist()
         if not no_data:
-            out.angular.z = 0.0 if edge or person and v >= 0 else w
-            if v <= 0:
-                out.linear.x = v  # reversing is the planner's call
-            elif not blocked:
-                out.linear.x = min(v * scale, self.curb_limit)   # walking pace on ramps and near edges
+            out.angular.z = 0.0 if edge or person and v >= 0 or too_close else w
+            out.linear.x = 0.0 if too_close and speed > 0 else speed    # a curve must not become a straight line
         self.cmd_pub.publish(out)
-        self.stop_pub.publish(Bool(data=no_data or blocked))
-        reason = ("clock-stopped" if not clock_ok else "no-data:" + ",".join(silent) if silent else
-                  "drop-off" if drop else "obstacle" if scale == 0.0 else "walking-in" if walking_in else "resuming" if no_data or blocked else
-                  "no-command" if not has_cmd else "slow" if scale < 1 else "clear")
-        problem = reason if silent or not clock_ok else None
+        self.stop_pub.publish(Bool(data=no_data or blocked or too_close and speed > 0))
+        problem = "clock-stopped" if not clock_ok else "no-data:" + ",".join(silent) if silent else None
+        self._log(problem)
+        reasons = ((problem, problem), (drop, "drop-off"), (ahead.scale == 0.0, "obstacle"), (walking_in, "walking-in"),
+                   (no_data or blocked, "resuming"), (not has_cmd, "no-command"), (too_close, "too-close-to-turn"),
+                   (ahead.scale < 1, "slow"), (True, "clear"))
+        self._tell(next(name for true, name in reasons if true), ahead, now)
+
+    def _get(self, name):
+        return self.get_parameter(name).value
+
+    def _missing(self, now):
+        """(required inputs that are silent, whether ROS time runs)"""
+        g = self._get
+        timeouts = {"2d-lidar": g("scan_timeout"), "curb-left": g("curb_timeout"),
+                    "curb-right": g("curb_timeout")}
+        if g("require_3d"):
+            timeouts["3d-lidar"] = g("clear3d_timeout")
+        if g("require_odom") or "odom" in self.seen:            # nothing publishes it on the real cart yet
+            timeouts["odom"] = g("odom_timeout")
+        silent = sorted(core.silent_inputs(self.seen, timeouts, now))
+        return silent, self.ros_clock.update(self.get_clock().now().nanoseconds, now, g("clock_timeout"))
+
+    def _wanted(self, now):
+        """(is there a fresh command, its speed, its yaw rate), slowed to what is allowed with nothing looking behind."""
+        if self.cmd is None or now - self.cmd_at > self._get("cmd_timeout"):
+            return False, 0.0, 0.0
+        return True, *core.limit_command(self.cmd.linear.x, self.cmd.angular.z, self._get("reverse_limit"), self._get("yaw_limit"))
+
+    def _look_ahead(self, v, now):
+        """How free is the way ahead by the two LiDARs, each less what the cart has driven on since it measured?"""
+        g = self._get
+        speed = max(self.v, v, 0.0)
+        stop_d = core.stopping_distance(speed, g("decel"), g("react"), g("buffer"))
+        limit = 2 * stop_d + 1.0
+        fresh_3d = not core.silent_inputs(self.seen, {"3d-lidar": g("clear3d_timeout")}, now)
+        clear2d = self.clear - speed * (now - self.scan_at)
+        clear3d = (self.clear3d if fresh_3d else math.inf) - speed * (now - self.seen.get("3d-lidar", now))
+        clear = min(clear2d, clear3d)
+        by = "-" if clear >= limit else "3d" if clear3d < clear2d else "2d"
+        return Ahead(core.speed_scale(clear, stop_d, limit), stop_d, clear3d if fresh_3d else None, by)
+
+    def _speed(self, v, scale, blocked, now):
+        if v <= 0:
+            return v                                            # reversing is the planner's call
+        return 0.0 if blocked else min(v * scale, self._curb_speed(now)[0])     # walking pace on ramps and near edges
+
+    def _too_close_to_turn(self, v, w, now):
+        """Is turning this way refused? The angle counted is what the cart turns while it reacts and brakes."""
+        g = self._get
+        outline = (g("body_x_min"), g("body_x_max"), g("half_width"))
+        seconds = g("react") + now - self.scan_at + (abs(v) + abs(w) * g("half_width")) / (2 * g("decel"))
+        touches = core.turn_touches(self.points + self.sparse, v, w, outline, g("turn_margin"), seconds,
+                                    (g("lidar_x"), g("lidar_y"), g("open_arc")))
+        wanted = "left" if w > 0 else "right"
+        for side, hold in self.turn.items():
+            hold.update(touches and side == wanted, now, g("resume_after"))
+        return w != 0 and self.turn[wanted].stopped
+
+    def _log(self, problem):
         if problem != self.reported:
             self.get_logger().warning(f"stopped: {problem}" if problem else "every required input is back")
             self.reported = problem
-        c3 = (f"{clear3d:.2f}" if fresh_3d else "none") + ("" if g("require_3d") else "(not-required)")
-        self.status_pub.publish(String(data=f"{reason} clear_m={self.clear:.2f} clear3d_m={c3} by={by} stop_m={stop_d:.2f} "
-                                             f"scale={scale:.2f} predict={'off' if self._pose(now) is None else 'on'} stops={self.no_data.stops + self.blocked.stops}"))
+
+    def _tell(self, reason, ahead, now):
+        c3 = ("none" if ahead.clear3d is None else f"{ahead.clear3d:.2f}") + ("" if self._get("require_3d") else "(not-required)")
+        odom = ("never-heard" if "odom" not in self.seen else
+                "silent" if core.silent_inputs(self.seen, {"odom": self._get("odom_timeout")}, now) else "ok")
+        limit, fresh = self._curb_speed(now)
+        turn = ",".join(side for side, hold in self.turn.items() if hold.stopped)
+        self.status_pub.publish(String(data=(
+            f"{reason} clear_m={self.clear:.2f} clear3d_m={c3} by={ahead.by} stop_m={ahead.stop_d:.2f} scale={ahead.scale:.2f} "
+            f"predict={'off' if self._pose(now) is None else 'on'} odom={odom} turn={turn + '-blocked' if turn else 'ok'} "
+            f"curb_limit={'none' if limit >= 99 else f'{limit:.2f}'}{'' if fresh else '(old)'} "
+            f"stops={self.no_data.stops + self.blocked.stops}")))
 
 
 def main():

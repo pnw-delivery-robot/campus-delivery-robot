@@ -144,7 +144,7 @@ def _wheel(measure, commanded=lambda t: 0.8, seconds=6.0, dt=0.05):
 
 
 def test_wheel_fault_leaves_a_healthy_wheel_alone():
-    noise = lambda t, true: true + 0.05 * math.sin(40 * t)                             # noqa: E731
+    noise = lambda t, true: true + 0.05 * math.sin(40 * t)
     assert _wheel(noise) is None
     assert _wheel(noise, lambda t: 0.8 if t < 3 else 0.0) is None                      # start and stop
     assert _wheel(noise, lambda t: 0.3 if t % 2 < 1 else -0.3) is None                 # back and forth
@@ -191,7 +191,7 @@ def _near(ground, nose_down=0.0, zero=0.0):
 def test_a_curb_too_close_for_the_slope_is_found_by_the_near_spots_height():
     for drop in (0.10, 0.15, 0.20, 0.30, 5.0):                  # 0.15 is every curb of the campus model
         for edge in (0.0, 0.1, 0.2, 0.3, 0.4, 0.48):
-            ground = lambda x, d=drop, e=edge: -d if x > e else 0.0  # noqa: E731
+            ground = lambda x, d=drop, e=edge: -d if x > e else 0.0
             if drop <= 0.15 and edge <= 0.3:
                 assert _state(ground) == "ok"                   # what the slope alone says, wrongly
             assert _near(ground) < -0.08
@@ -223,7 +223,7 @@ def test_an_empty_scan_is_alive_only_when_the_whole_open_arc_and_the_carts_own_p
     assert not alive(-60, 245)                                  # part of the view ahead never arrived
     assert not alive(-180, 180, lambda d: math.inf)
     assert not alive(-180, 180, lambda d: 0.05)
-    lawn = lambda d: math.inf if abs(d) <= 115 else 0.15  # noqa: E731
+    lawn = lambda d: math.inf if abs(d) <= 115 else 0.15
     for middle in (0, 40, -110):                                # 20 deg taped over: under a tenth of the arc
         assert not alive(-180, 180, lambda d, m=middle: math.nan if abs(d - m) <= 10 else lawn(d))
     assert alive(-180, 180, lambda d: math.nan if round(d / 0.72) % 20 == 0 else lawn(d))       # single rays lost
@@ -279,3 +279,45 @@ def test_moving_things_are_told_in_the_carts_frame_and_brought_up_to_now():
     others = [core.Track(2, 0, 0, 0.1, 0.0, 0.4), core.Track(3, 0, 0, 1.0, 0.0, 2.5), core.Track(4, 0, 0, 20.0, 0.0, 0.4)]
     (x, y, vx, vy, r), = core.moving_things([walker, *others], (2.0, 1.0, math.pi / 2), 0.5)
     assert max(abs(x - 3.5), abs(y), abs(vx + 1.0), abs(vy), abs(r - 0.2)) < 1e-9
+
+
+# ---------------------------------------------------------------- turning beside something
+CART = (-0.505, 0.13, 0.27)
+VIEW = (0.09, 0.0, math.radians(230))
+SPOT = 0.4 * (0.3 + 0.4 * 0.27 / 1.6) / 0.4         # reaction and stopping time at 0.4 rad/s: 0.37 s, 8.4 degrees
+
+
+def turn(x, y, w, v=0.0, view=VIEW):
+    return core.turn_touches([(x, y, 0)], v, w, CART, 0.05, SPOT, view)
+
+
+def test_a_turn_is_refused_only_in_the_direction_that_brings_the_cart_to_the_point():
+    assert turn(0.20, -0.15, 0.4) and not turn(0.20, -0.15, -0.4)       # the front edge, right half
+    assert turn(0.0, -0.45, 0.4) and not turn(0.0, -0.45, -0.4)         # the rear right corner comes round
+    assert turn(0.0, 0.45, -0.4) and not turn(0.0, 0.45, 0.4)
+    assert not turn(0.0, -0.66, 0.4) and not turn(1.0, 0.0, 0.4)        # out of reach
+    assert not turn(0.0, -0.45, 0.0)
+
+
+def test_a_point_already_inside_the_margin_blocks_only_what_brings_it_closer():
+    assert turn(0.17, -0.25, 0.4) and not turn(0.17, -0.25, -0.4)
+    assert not turn(0.0, -0.30, 0.0, v=-0.3)
+
+
+def test_the_rear_corner_is_looked_after_before_the_point_drops_out_of_sight():
+    x, y = 0.0, -0.45
+    assert turn(x, y, 0.4)
+    everywhere = (*VIEW[:2], math.tau)
+    assert not turn(x, y, 0.4, view=everywhere)                         # it would be seen all the way: time enough later
+
+
+def test_driving_past_something_close_is_not_a_turn_into_it():
+    assert not turn(0.20, -0.31, 0.001, v=0.55)
+    assert not turn(0.0, -0.45, 0.05, v=0.55)
+
+
+def test_tracks_keep_their_place_beside_the_cart_when_the_odometry_jumps():
+    tr = core.Track(1, *core.to_fixed(2.0, 1.0, (1.0, 0.0, 0.5)), vx=math.cos(0.5), vy=math.sin(0.5))
+    core.move_tracks([tr], (1.0, 0.0, 0.5), (-4.0, 3.0, 2.0))
+    assert core.to_base(tr.x, tr.y, (-4.0, 3.0, 2.0)) == pytest.approx((2.0, 1.0))
+    assert core.to_base(tr.vx, tr.vy, (0.0, 0.0, 2.0)) == pytest.approx((1.0, 0.0))

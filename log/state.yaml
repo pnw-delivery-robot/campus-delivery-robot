@@ -1,5 +1,5 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
-updated: 2026-12-24
+updated: 2026-12-26
 deliverables:
   gazebo_simulator: removed   # D-024 (finalized D-022, frozen D-018): only at the tag gazebo-final and branch gazebo-archived (0449e7f); the states below that say "working" in simulation are Gazebo results, history
   unity_simulator: in_progress   # simulator of record and source of truth since D-022; D-019, D-020: four layers built and checked in Python (build_all.py); built inside Unity 6000.3.30f1 on Jih's Mac 10 Dec: report clean, EditMode 44/44 (docs/reports/2026-12-10-unity-first-run/); grass tufts read as grass, ground check 30/30 (docs/reports/2026-12-10-unity-tufts/, looks only); Play mode and the Python link not run yet; 18 Dec: cart PlayMode tests (CartDriveTests, CartCampusTests); since the running gear (motors on the torque line, tyres, swivel casters, CartRunningGear.cs) curbs, braking, grass, route, 20 mm lip pass; slow-caster lip stall (7/13 cells) and tipping beyond the hand limit fail (LOG)
@@ -15,7 +15,7 @@ deliverables:
   ros_launch_bridge: working   # control.launch.py (mux, teleop) for the real cart; the Gazebo launch and bridge removed (D-024)
   cad: working          # concept v2; 24 Dec: 5204 motors, two placeholder pillow blocks per wheel (provisional), drive axle fit check
   routing_interface: in_progress
-  perception: in_progress   # MVP in sim; 24 Dec: silence means stop, curbs under 0.5 m, people walking in (needs /odom, not published yet) in the safety monitor; logic tests and a made-up encounter simulation only
+  perception: in_progress   # MVP in sim; 24 Dec: silence means stop, curbs under 0.5 m, people walking in (needs /odom, not published yet) in the safety monitor; 26 Dec: no turn into something close that the 2D LiDAR sees, stop when /odom goes silent; nothing watches behind; logic tests and made-up simulations only
   eval: in_progress
   repo_ci: working        # CI green on GitHub 2026-12-02
   dev_env: in_progress   # Linux verified; Mac: env, build, teleop start; Unity 6000.3.30f1 and the CLI run (10 Dec); Gazebo no longer needed (D-022)
