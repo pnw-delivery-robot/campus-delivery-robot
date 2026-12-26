@@ -5,8 +5,8 @@ Did: Jih, 25 Dec: "add scheduled mirofish for campus. update doc for mirofish si
 behsve like a campus", and to add SUMO and AgentSociety where they fit. New `tools/campus_crowds/` (people from PNW's calendar and a
 partly guessed timetable, walked by SUMO 1.29.0 over the route graph, the cart among them with its own stopping rule), numbers in
 `params/campus_day.yaml`, check `tests/campus_crowds_check.py`, how it works in `docs/campus-crowds.md`. Pass lines were written before any run.
-Results, SIMULATION ONLY, invented people, 60 random weekdays: the cart 1 of 60 trips stuck (132 s), middle trip 1.3 % slower; walking speed
-1.32 m/s; **the shape of a day FAILS**: the middle walk has 0.28 of the 4-hour count that counts on five US campuses expect. MiroFish's
+Results, SIMULATION ONLY, invented people, 60 random weekdays: the cart at 0.55 m/s stuck on 0 of 60 trips (longest stand 52 s), middle
+trip 2.3 % slower; at the old 0.80 m/s 1 of 60 stuck, at the same corner; walking speed 1.32 m/s; **the shape of a day FAILS**: the middle walk has 0.28 of the 4-hour count that counts on five US campuses expect. MiroFish's
 engine dropped: over 30 minutes for one what-if, and its made-up students copied each other. AgentSociety read, not run.
 Records: `docs/ideas/2026-12-26-*.md`.
 Not done: PNW's real class times, any count of real people, the same people in Unity.

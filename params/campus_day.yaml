@@ -38,7 +38,6 @@ student_day:
   first_class_lead_min:                 # how long before their first class commuters come: the middle one, and 9 in 10
     known: [20, 60]
     source: "over 90 % of students surveyed come within an hour before their first class (University of Texas at Tyler parking study, scholarworks.uttyler.edu ce_fac 1016); the middle, 20 minutes, is a guess"
-  errands_an_hour: {guess: [0.1, 0.3, 0.6], source: "short walks to another building and back during a gap or a long class (a copy, a coffee, a friend, the car): nobody's count"}
   late: {guess: [0.10, 0.18, 0.29], source: "EDUM (2016), another university: 16 to 29 % come more than 15 minutes late"}
   leaves_early: {guess: [0.08, 0.16, 0.29], source: "EDUM (2016): 14 to 29 % leave 15 minutes or more before the end"}
   long_gap_place:                       # a gap over 25 minutes between two classes

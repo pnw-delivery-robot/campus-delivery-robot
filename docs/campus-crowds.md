@@ -14,7 +14,7 @@ table of people per walk and quarter hour.
    the route graph, by roughly the shortest way. Some people go between the joined buildings indoors and are not seen.
 3. **Walking** (SUMO, a free traffic simulator from the German Aerospace Center). People step round each other in half-metre strips.
 4. **The cart** (`cart.py`) drives from the Student Union to Calumet Hall among them, with the real cart's own stopping rule
-   (`cart_perception/core.py`): stop when somebody is less than about 1.2 m ahead, start again a second after the way is free.
+   (`cart_perception/core.py`): stop when somebody is less than about 0.95 m ahead, start again a second after the way is free.
 5. **What-ifs.** Snow, free lunch, a career fair, a day online: factors on a normal day. A crowd of made-up students with a
    language model can suggest more (`talk.py`), but none of its numbers are used.
 
@@ -27,7 +27,7 @@ python tools/unity_look/build_all.py --skip-checks --out /tmp/campus --work /tmp
 python tests/campus_crowds_check.py                                                             # seconds, no campus needed
 python tools/campus_crowds day   --campus /tmp/campus --out /tmp/crowd --date 2027-01-20 --what-if "snow warning"
 python tools/campus_crowds week  --campus /tmp/campus --out /tmp/week --date 2027-01-20 --days 3    # a whole week, one table
-python tools/campus_crowds check --campus /tmp/campus --out /tmp/check --seeds 101-160           # the pass lines, about 7 minutes
+python tools/campus_crowds check --campus /tmp/campus --out /tmp/check --seeds 401-460           # the pass lines, about 7 minutes
 ```
 
 `day` writes `counts.csv`: `edge_id, from_time, people_low, people_middle, people_high`. The ids are those of
@@ -40,7 +40,7 @@ people are counted per walk. Look walks up by position if the graph has changed 
 
 | Question | Answer |
 | --- | --- |
-| Does the cart get stuck in a class change? | Once in 60 trips (132 s at a corner). The middle trip is 1.3 % slower than on an empty campus. With 2 and 3 times the people: no trip of 20 stuck, 2.6 % and 4.3 % slower |
+| Does the cart get stuck in a class change? | Not in 60 trips; the longest stand was 52 s, at a corner. The middle trip is 2.3 % slower than on an empty campus. With 2 and 3 times the people: no trip of 20 stuck, 2.1 % and 3.2 % slower |
 | Do people walk at a real speed? | Yes, 1.32 m/s (measured elsewhere: 1.2 to 1.5) |
 | Does a day have the shape of a real campus day? | **No, not shown.** Our people bunch at class changes about four times as much as five other US campuses did in 1993. The busiest hour is right (10:00 to 12:00 on 58 of 60 days) |
 | Can made-up students tell us what snow or free food changes? Partly. MiroFish's engine was too slow here and its students copied each other, so it is dropped. Asked one by one, 12 of 15 runs went the right way, but the sizes are not to be trusted ([record](ideas/2026-12-26-mirofish-crowd.md)) |

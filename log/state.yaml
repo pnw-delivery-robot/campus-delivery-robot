@@ -23,7 +23,7 @@ deliverables:
   code_checks: working   # 26 Dec: tools/quality/, new findings only; planted faults found (LOG)
   overview_docs: working   # GOAL, how-it-works, ideas (25 Dec), current-design (26 Dec); links checked; the idea template not used yet
   agent_skills: working   # 24 Dec: cad-orchestrator written, no round run yet (LOG)
-  campus_crowds: in_progress   # 26 Dec: invented people from a partly guessed timetable, SUMO; cart stuck 1 of 60 trips; shape of a day fails; MiroFish's engine dropped; not in Unity; simulation only
+  campus_crowds: in_progress   # 26 Dec: invented people from a partly guessed timetable, SUMO; cart stuck 0 of 60 trips; shape of a day fails; MiroFish's engine dropped; not in Unity; simulation only
   robustness_dr: working   # simulation only
 known_issues:
   - campus_crowds_bunch_at_class_changes_about_four_times_more_than_published_counts   # guessed timetable; docs/ideas/2026-12-26-sumo-class-change.md

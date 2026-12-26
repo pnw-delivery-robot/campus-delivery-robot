@@ -118,7 +118,6 @@ class _Day:
                 "beds": round(d(p["people"]["beds"]) + d(p["people"]["beds_second_village_hall"])),
                 "staff": round(d(p["people"]["staff_on_campus"]) * w.get("people", 1.0)), "attends": d(sd["attends"]),
                 "early": d(sd["early_min"]), "early_spread": d(sd["early_spread_min"]), "leave": d(sd["leave_after_min"]),
-                "errands": d(sd["errands_an_hour"]),
                 "off_pattern": d(p["timetable"]["off_pattern"]), "late": d(sd["late"]), "leaves_early": d(sd["leaves_early"]),
                 "indoor": w.get("indoor", d(p["indoor_walk_share"])), "lunch": min(1.0, d(p["lunch"]) * w.get("lunch", 1.0)),
                 "resident_trips": d(p["resident_trips"]), "speed": d(p["walking"]["speed_mean"]) * w.get("speed", 1.0)}

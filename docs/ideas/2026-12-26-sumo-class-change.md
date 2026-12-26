@@ -41,27 +41,33 @@ Written on 2026-12-26, commit: the one that adds this file.
 
 ## Part 2: after the run
 
-**Simulation only, and the crowd is invented.** 60 random days (seeds 101 to 160), all with numbers the repairs never saw.
+**Simulation only, and the crowd is invented.** 60 random days (seeds 401 to 460), which the repairs never saw. The cart
+drives at 0.55 m/s, its normal speed since 26 December.
 
 | Pass line | Result |
 | --- | --- |
-| 1. Shape of a day | **failed.** 3,953 walks compared, 0.1 % inside the band; the middle walk has 0.28 of the 4-hour count the formula expects. The busiest hour starts between 10:00 and 12:00 on 58 of 60 days |
+| 1. Shape of a day | **failed.** 3,820 walks compared, 0 % inside the band; the middle walk has 0.28 of the 4-hour count the formula expects. The busiest hour starts between 10:00 and 12:00 on 58 of 60 days |
 | 2. Walking speed | passed, 1.32 m/s. This is mostly an input, so it shows only that SUMO does not slow people down wrongly |
-| 3. The cart | **passed.** 1 of 60 trips stands still for more than 60 s (132 s, face to face with people at a corner of the route). The middle trip is 1.3 % slower than on an empty campus (398 s for 325 m), the slowest 36 %; 2 stops in the middle trip |
+| 3. The cart | **passed.** No trip of 60 stands still for 60 s, but one came close (52 s). The middle trip is 2.3 % slower than on an empty campus (579 s for 325.5 m), the slowest 11 %; 6 short stops in the middle trip |
 
-**More people than we think?** With 2 times the people 0 of 20 trips got stuck and the middle trip was 2.6 % slower; with 3
-times 0 of 20 and 4.3 %. These runs were added afterwards, so they are no pass line.
+**More people than we think?** With 2 times the people 0 of 20 trips got stuck and the middle trip was 2.1 % slower; with 3
+times 0 of 20 and 3.2 %. These runs were added afterwards, so they are no pass line.
+
+**The first time, at the old speed of 0.80 m/s** (seeds 101 to 160): 1 of 60 stuck, for 132 s, and the middle trip 1.3 % slower. Both that trip and
+the 52 s one stood at the same corner, 70 m west and 79 m south of the map's origin: the place to watch on a real test.
 
 **What went wrong**
 
 - *Line 1.* Our people bunch at class changes much more than on the five campuses of 1993. Two rounds of repairs (people who
-  come late, leave early, run errands, classes off the main pattern; all from published numbers or marked as guesses) moved the
+  come late, leave early, classes off the main pattern; all from published numbers or marked as guesses) moved the
   middle walk from 0.19 to 0.24 to 0.28. A third round would only turn guesses until the number fits, so we stopped. Either PNW,
   where most drive in for classes, really bunches more, or our timetable is too tidy. The real class times or one count decide it.
 - *A false pass.* The first cart trip "arrived" after 5 seconds: SUMO had dropped the cart because its start fell between two
   time steps. Arrival is now checked by place.
 - *People locked face to face.* With SUMO's default strips, people on 2 m walks jammed for minutes (about 3,000 jams in one test). Keeping a third
   of the strips for the other direction stops it.
+- *A number that did nothing.* Errands between classes were drawn for each day but never walked. Tidying the code showed it; the
+  number is gone and all runs above were done after that.
 - *Whole days with 2 and 3 times the people* were too slow to compute, so those runs cover only the time around the trip.
 
 **Do not read into it:** SUMO lets people brush past the cart closer than real people would, so these runs say nothing about
@@ -70,5 +76,7 @@ are the ones the campus is drawn with.
 
 **Kept or dropped:** kept, for "where and when is it busy, and does the cart still get through". Not for absolute numbers of people until
 somebody has counted.
+
+**Do it again:** `python tools/campus_crowds check --campus DIR --out DIR --seeds 401-460`, with `--seeds 501-520 --people 2` (or 3) for more people.
 
 **Next:** the real timetable, one 30-minute count, then the same people in Unity ([how](../campus-crowds.md)).

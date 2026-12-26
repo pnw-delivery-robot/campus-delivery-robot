@@ -28,7 +28,9 @@ STUCK = 60.0                            # seconds standing still in one go
 def route(walks, start=(-52.5, 13.5), end=(-76.9, -289.8)):
     """The edges of the cart's way, Student Union to Calumet Hall (the ends of the generator's route)."""
     import networkx as nx
-    near = lambda q: min(walks.G, key=lambda n: math.dist(walks.xy[n], q))  # noqa: E731
+
+    def near(q):
+        return min(walks.G, key=lambda n: math.dist(walks.xy[n], q))
     return walks.edge_ids(nx.dijkstra_path(walks.G, near(start), near(end), weight="w0"))
 
 
