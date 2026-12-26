@@ -3,17 +3,15 @@
 Curated reading for each part of the project. Links were opened or their repos checked on 2026-12-01.
 Add to this file when you find something useful; say in one line why it matters to **this** cart.
 
-## Rocker-bogie and suspension (Adrian, Ian, Hunter)
+## The cart and its drive (Adrian, Ian, Hunter)
 
 | Source | Why it matters here |
 | --- | --- |
-| [Bickler, US Patent 4,840,394, Articulated Suspension System (1989)](https://patents.google.com/patent/US4840394) · [NTRS copy](https://ntrs.nasa.gov/citations/19900007837) | The original rocker-bogie: equal wheel load without springs. Our differential, pivot layout and arm ratios start here. |
-| [Lindemann & Voorhees, Mars Exploration Rover Mobility Assembly Design, Test and Performance (IEEE SMC 2005)](https://doi.org/10.1109/ICSMC.2005.1571187) | How a real rocker-bogie was sized and tested; the obstacle tests are a template for our curb tests. |
-| [Harrington & Voorhees, The Challenges of Designing the Rocker-Bogie Suspension for MER (2004)](https://ntrs.nasa.gov/citations/20040084284) | Pivot, differential and latch details; why stops and link lengths matter. |
-| [Cosenza et al., Theoretical study on a modified rocker-bogie suspension (Robotica 2023)](https://doi.org/10.1017/S0263574723000656) | Step-obstacle analysis and a torsion spring between rocker and bogie: an option if our cart pitches too much on curbs. |
-| [NASA JPL Open Source Rover](https://github.com/nasa-jpl/open-source-rover) | A buildable hobby-scale rocker-bogie with a parts list, differential bar and wiring. Closest real build to ours. |
+| [goBILDA 5204, 71.2:1](https://www.gobilda.com/5204-series-yellow-jacket-planetary-gear-motor-71-2-1-ratio-80mm-length-8mm-rex-shaft-84-rpm-3-3-5v-encoder/) | The motor of D-030: torque, speed, current and shaft. What we read is in `docs/reports/2026-12-24-motor-5204/`. |
+| [Basicmicro ROS 2 driver](https://github.com/basicmicro/basicmicro_ros2) | Drives the RoboClaw from the Raspberry Pi. Not tried by us. |
+| [NASA JPL Open Source Rover](https://github.com/nasa-jpl/open-source-rover) | A buildable robot with a Raspberry Pi, RoboClaw controllers and ROS 2, the same electronics idea as ours. |
 | Starship delivery robot factsheet (`Factsheet Lieferroboter.pdf`, team drive, Mechanical folder) | The commercial benchmark for size, mass and speed. Not committed (third-party PDF). |
-| Adrian's proposal (`Structural Body Design and Suspension Analysis…docx`, team drive) | Our own requirements. Not committed. |
+| Adrian's proposal (team drive, Mechanical folder) | Our own requirements. Not committed. |
 
 ## CAD (code-CAD → STEP → sim)
 

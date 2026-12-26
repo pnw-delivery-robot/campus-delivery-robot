@@ -3,10 +3,8 @@
 Written 2026-12-02. **The live copy is the GitHub issue [pnw-delivery-robot/campus-delivery-robot#18](https://github.com/pnw-delivery-robot/campus-delivery-robot/issues/18)**: tick boxes there.
 This file is the same list for people reading the repo; it is refreshed when a gate changes.
 
-> **2026-12-02, decision D-013:** the cart is now two driven wheels and two casters on an open frame, with the
-> RoboClaw on USB and no Teensy, shell, lid lock, LTE, ultrasonics or security hardware. Lines below that
-> mention the Teensy, the shell or the security computer in the team lists are out of date:
-> `docs/design-v2.md` has the current design and each team's first steps. The gates below are updated.
+> The cart is two driven wheels and two swivel casters on an open frame (D-013). The newest drawing, which is not ready to build, and
+> the newest perception work: [the current design](current-design.md). Each team's first steps: `docs/design-v2.md`.
 
 | Team | Their list |
 | --- | --- |
@@ -40,9 +38,9 @@ This file is the same list for people reading the repo; it is refreshed when a g
 ### Gate 1: every part chosen — end of December
 - [x] Steering decision (#12): two driven wheels and casters, D-013 (owners still to confirm)
 - [ ] Battery product named (#13): proposed 12 V 20 Ah LiFePO4 with a 30 A BMS (D-015); Electrical to confirm
-- [ ] Wheel and hub named (#6)
-- [ ] Frame layout reviewed by Adrian (concept in `cad/`, D-013 and D-014)
-- [ ] Motor, wheel, caster and bearing named (firmware#1)
+- [ ] Wheel, hub, caster and bearing (#6, firmware#1): first picks drawn in pull request 73, owners to confirm; the motor is the goBILDA 5204 (D-030)
+- [ ] Frame and mounts reviewed by working in the CAD file (D-031, pull request 73)
+- [ ] What must be tested before the big orders: motor shaft, brake, front wheels ([why](current-design.md#why-it-is-not-ready-to-build))
 - [ ] Each team has confirmed its lines in plan v4 of the buying order (D-017)
 - [ ] Route surveyed on foot (#14): planned for Friday 2026-12-04, field guide in `docs/survey/`
 
@@ -83,6 +81,7 @@ This file is the same list for people reading the repo; it is refreshed when a g
 
 ## Open risks
 - Lips on the real route are unmeasured; in simulation a 30 mm lip met slowly stops the cart (#14).
+- The motor shaft may bend in a hard sideways skid, and the spring brake's length and grip are assumed (pull request 73).
 - Nothing looks behind the cart; an open frame keeps no rain off.
 - Curb sensing by two-zone VL53L1X and braking at 2.5 m/s² exist only in simulation.
 - Without a shell the electronics are in the weather.

@@ -4,9 +4,8 @@ Claude Code loads every `<name>/SKILL.md` here. Project skills were written for 
 skills were copied from public repos at a pinned commit, with their licence file kept next to them.
 
 Since D-022 (10 Dec 2026) the simulator is Unity. The Gazebo simulator is finalized at the tag `gazebo-final`
-and kept as history: skill text about Gazebo describes that version only. D-024 removed the project skills
-`rocker-bogie` and `sim-robustness` and the vendored `gazebo` skill from `main`; they are at the tag
-`gazebo-final`.
+and kept as history: skill text about Gazebo describes that version only. D-024 removed two project skills
+and the vendored `gazebo` skill from `main`; they are at the tag `gazebo-final`.
 
 ## Project skills (written here, Apache-2.0 like the repo)
 
