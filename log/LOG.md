@@ -20,6 +20,24 @@ Evidence: from the same generator run, `campus.glb` (23.2 MB), `campus_manifest.
 main's version, except the commit and time stamps. Unity was not run: its input is the same.
 Next: `tools/unity_look/buildings.py`; `ground.py`, `props.py` and `landmark_kit.py` after the running campus round is merged.
 
+## 2026-12-26 (the cart's speeds are written in one place) · Claude, for Jih · fix/one-speed
+Goal: Jih, 26 Dec: the speed in `params/cart.yaml` is the source of truth; everything else agrees with it.
+Did: the gamepad's full speed was typed into `cart_bringup/config/gamepad.yaml`; `control.launch.py` now sets it from
+`drivetrain.max_speed`. The keyboard teleop reads it too, and Shift can no longer ask for more (with `--speed 0.8` it asked for 1.2).
+`teleop_mux_check.py` now starts the launch file the cart uses, gamepad half included, instead of its own copy of the command.
+`tests/cart_speed_check.py`, new in CI, fails when code or configuration repeats either speed, or a page names an old one.
+New speeds, Jih, 26 Dec: 0.55 m/s when the cart drives itself (was 0.80), 0.60 m/s at most (was 0.85). By hand: W 0.40 (was 0.55), Shift + W
+0.60 (was 0.83), the gamepad's full speed 0.60 (was 0.85), its walking button as before. Nothing about stopping changed. The rest of
+the new cart (wheels, brakes, `max_decel`) stays in pull request 73.
+Found by it: the routing page and the routing skill for Andre said the cart's service speed is 1.0 m/s; it was 0.80.
+Motor numbers at the new speeds: `gen_model.py`, `placement_eval.py` and `power_budget.py` pass. By their sums the cart stops in 0.14 m
+from its normal speed (0.25 before) and drives 4.2 h by day (3.9).
+Cost: in the old simulator one caster needed 0.6 m/s for a 25 mm lip and 0.85 for 30 mm (simulation only). At 0.55 m/s that leaves 20 mm.
+Not done: the Unity drive tests have not run at the new limit. They start from `max_speed`, so the results in CLAUDE.md are for 0.85 m/s.
+No code on the real cart reads `service_speed` yet: there is no navigation launch. Whoever writes it must read it from the file.
+Not changed: speeds that say how a test was driven.
+Evidence: the check lists 7 copies before this change and 0 after; planted ones are found. The mux and quit tests run in CI's `ros` job.
+
 ## 2026-12-26 (code checks that only let the numbers go down) · Claude, for Jih · feat/code-checks
 Goal: Jih, 26 Dec: clean the code and docs, find dead code and bad practice, and add harnesses against bad code. This is the harness.
 Did: `tools/quality/check.py` measures lint, types, dead code, copied code and size on `main` and in the working copy, and fails on new
@@ -32,6 +50,62 @@ Found on `main`: 1,148 findings. The largest: 165 functions made in a loop that 
 800 lines, a point-in-polygon test written in nine places, 15 functions nobody calls. None is fixed here.
 Not done: no C# types or Unity analyzers (they need Unity's assemblies); no formatter, on purpose.
 Next: clean one area per pull request; an AI reviewer for what these checks cannot see.
+
+## 2026-12-26 (eight pictures of the old simulator removed) · Claude, for Jih · docs/remove-old-pictures
+Goal: Jih, 26 Dec: "old prs and stuff removed since it makes no sense. we want to keep everything up to date with new data".
+Did: removed eight pictures of 2 Dec from `docs/img/`, all from the Gazebo simulator that D-024 removed. `campus_aerial`, `campus_calumet`,
+`campus_route`, `campus_trees`, `campus_walkway`: the campus is now `docs/img/pnw_hammond_map.png` and the Unity campus. `cart_onboard`,
+`cart_three_quarter`, `sim_dashboard`: the cart is now `docs/img/cart_design_2026-12-25.png` and `docs/current-design.md`.
+Evidence: each picture was opened; no page, script or test names one, only older entries of this log. Git history keeps them.
+Kept on purpose: dated reports and research, and `docs/design-v2.md` and `cad/renders/` until pull request 73 replaces them.
+
+## 2026-12-26 (a check that the pages give the map's numbers) · Claude, for Jih · feat/route-number-check
+Goal: the route length and graph size in the pages can't drift from the map again (the entry below fixed them by hand).
+Did: `tests/route_numbers_check.py`, in CI's `params` job: works out the route length, nodes and edges from the committed graph and fails when a
+live page gives others. Dated records are not read. Also corrected: the wiki source and the `routing-interface` skill called edge ids stable, but
+the last two map rounds that touched the graph renumbered over 660 of about 960; the `campus-replica` skill said Unity has no route test, it has.
+Tested on the map now on `main`: a second shortest-path method on the drawn lines gives 325.52 m too; no edge's length is more than 5 mm off its
+line; every edge of the route but the last is an OpenStreetMap walk and lies on a walk or the service drive in the 2023 photo; the doors are 304 m
+apart in a straight line. The last 34 m, at Calumet Hall, are an estimate, and the route starts 6.6 m from SULB's west door: the pages say so.
+Evidence: `tests/route_numbers_test.py` in CI (276m, 364 meters and 364-metre count as well). On the pages as they were before the fix the check
+finds the wrong numbers, now 0. No simulator was run.
+Next: the same for the cart's size and wheels, once pull request 73 merges.
+
+## 2026-12-26 (the route survey shows today's route) · Claude, for Jih · docs/survey-route-now · issue #14
+Goal: whoever walks the route measures the right places. The survey's map was from 2 Dec: 364 m, ending 28 m west of today's Calumet Hall door.
+Did: map, stop table and 17 expected values in `docs/survey/` redone from the committed map: 325.5 m, one road-level stretch from B1 to C2 (39.3 m),
+one drive crossing at E (6.7 m), end at (-76.9, -289.8). The questions did not change. C2's ramp (width, place) is the one read off the 2023 photo in campus round 6, not on `main` yet.
+Evidence: stops placed on the generator's route and ramps (within 0.3 m); the picture looked at. Nothing measured on site.
+Not done: the fill-in Sheet in Jih's Claude account still has the old values.
+Next: walk it (RG-R1), B1 and E2 first: those two ramps are only assumed.
+
+## 2026-12-26 (one route length on every live page) · Claude, for Jih · docs/one-route-length
+Goal: Jih, 26 Dec: everything has to agree. The route first; size, wheels, brakes and speed follow the new cart (pull request 73).
+Did: SULB to Calumet Hall is 325.5 m, with 285 nodes and 678 edges in the graph: worked out again from the committed map. It measures the planned
+line on the map along the middle of the walks; nobody has measured it on foot. It starts where the walk ends, 6.6 m from SULB's west door, and its
+last 34 m (the drive and the plaza at Calumet Hall) are an estimate. The other 291.6 m are OpenStreetMap walks, seen on the 2023 photo. The 319.9 m in the 25 Dec entry is what the simulated cart drove: it cuts corners and stops within
+1 m of the goal. The wiki source said 276 m (the map of 1 Dec) and an old graph size, `docs/campus-accuracy.md` an old size, STATUS 356 m, and the
+map picture rounded to 326 m; all say 325.5 now. The `routing-interface` skill's
+1.0 m/s is gone (it points at the params) and its indoor links are 8, 416.9 m.
+Left as dated records: this log, `docs/reports/`, `docs/spikes/`, `docs/unity/research/`, and the 356.2 m "in the export of 10 Dec" in
+`docs/unity/campus-import.md` and a comment in `CampusScaleTests.cs`.
+Evidence: `gen_campus.py` run again: the graph is byte for byte the committed one, route 325.5 m; a second
+shortest-path method on the drawn lines gives the same. A script that compares the
+pages with the graph found 3 wrong numbers before the edits and 0 after. No simulator was run.
+Not done: Andre's page still says 276 m (it is Andre's). The published wiki follows by itself (the entry below).
+Next: match size, wheels, brakes and speed when pull request 73 merges.
+
+## 2026-12-26 (the public wiki follows docs/wiki by itself) · Claude, for Jih · feat/wiki-sync
+Goal: Jih, 26 Dec: a GitHub job that updates the public wiki each time `docs/wiki/` changes on `main`. It was copied by hand and drifted for weeks.
+Did: `.github/workflows/wiki-sync.yml` (pushes to `main` that touch `docs/wiki/`, or by hand from the Actions tab, `main` only) and
+`tools/wiki_sync.py`. A page on the wiki is replaced only when its text is one `docs/wiki/` had at some commit. Anything else was typed on the wiki:
+the job then writes nothing, shows the edit and fails. Pages only the wiki has stay.
+Evidence: `tests/wiki_sync_test.py`, 6 passed (in CI's `params` job). On copies of the real wiki: today's needs no change, the one of 1 Dec ends up
+identical to `docs/wiki/`, a second run does nothing, a hand edit stops it. The job's own steps ran against a local copy, never on GitHub yet.
+Problems found: GitHub has no permission for the wiki alone, so the job's token can write to the code too, for that job only. `main` has no branch
+protection (GitHub's API says so), though `docs/wiki/How-We-Work.md` says it has.
+Limits: someone who puts an older copy back on the wiki by hand is not noticed, because that text is one of ours.
+Next: merge when Jih says so; the merge changes `docs/wiki/Home.md`, so it is the job's first real run.
 
 ## 2026-12-26 (the docs describe the current cart; the six-wheel idea is out) · Claude, for Jih · docs/two-wheel-cart
 Goal: Jih, 26 Dec: remove the six-wheel idea everywhere, and describe the current CAD design and the newest perception work instead.
