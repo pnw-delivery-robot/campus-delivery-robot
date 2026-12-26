@@ -1,5 +1,11 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (a check holds the pages to the cart's size and weight) · Claude, for Jih · feat/cart-size-check
+Did: `tests/cart_size_check.py`, a CI step: the live pages must give the drawn size (or the params' limits), the empty weight, the weight limit and the drive wheels of
+today's cart. Like the speed and route checks; dated reports and the log are not read.
+Evidence: `tests/cart_size_test.py`, 22 cases; run on main before the pages were matched, it lists the old numbers that were there.
+Not caught: casters, brakes, driving time, and a size written with only one or two of its numbers.
+
 ## 2026-12-26 (every page gives the new cart) · Claude, for Jih · docs/match-new-cart
 Goal: Jih, 26 Dec: "everything has to coincide". The new cart (tenth CAD round) and the new stop rules are going into main; the pages still described the cart before them.
 Did: `docs/current-design.md` is one current design, no longer "on main today" beside "in review", and sends the reader to `docs/cart-explained.md` for the rest. Size,
