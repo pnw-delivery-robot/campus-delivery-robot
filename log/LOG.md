@@ -1,5 +1,15 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (ask the pretend cart why it stopped) · Claude, for Jih · feat/ask-the-cart
+Goal: Jih, 25 Dec: try the new tools that suit our cart; this one is ROS MCP with Inspect AI, in simulation only.
+Did: `tools/ask_cart/`: the real mux, curb detector, 3D lidar check and safety monitor (pull request 74, `4d07596`) with pretend sensors, motors
+and route follower, in a network with no way out; ROS MCP cut down to looking; 24 frozen cases and 5 unlisted breakdowns, pass lines committed first.
+Results, COMPUTER ONLY, not Unity (Unity has no ROS 2 link): Claude 24 of 24, a script without AI 24, the monitor's first word 14. Unlisted
+breakdowns: Claude 5 of 5, script 0. `test_read_only.py` 19 passed. Pages: `docs/ideas/2026-12-25-ros-mcp.md`, `-inspect-ai.md`.
+Found: ROS MCP can drive and can be pointed at any address; rosbridge asks for no password (a small program drove the pretend cart 1.2 m).
+Neither goes on the real cart as it is.
+Next: the script as a "why am I standing still" line on the cart, after pull request 74.
+
 ## 2026-12-26 (the docs describe the current cart; the six-wheel idea is out) · Claude, for Jih · docs/two-wheel-cart
 Goal: Jih, 26 Dec: remove the six-wheel idea everywhere, and describe the current CAD design and the newest perception work instead.
 Did: new `docs/current-design.md`: the cart of pull request 73 and the perception of pull request 74 next to what `main` has, and why the cart
