@@ -1,5 +1,13 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (eight pictures of the old simulator removed) · Claude, for Jih · docs/remove-old-pictures
+Goal: Jih, 26 Dec: "old prs and stuff removed since it makes no sense. we want to keep everything up to date with new data".
+Did: removed eight pictures of 2 Dec from `docs/img/`, all from the Gazebo simulator that D-024 removed. `campus_aerial`, `campus_calumet`,
+`campus_route`, `campus_trees`, `campus_walkway`: the campus is now `docs/img/pnw_hammond_map.png` and the Unity campus. `cart_onboard`,
+`cart_three_quarter`, `sim_dashboard`: the cart is now `docs/img/cart_design_2026-12-25.png` and `docs/current-design.md`.
+Evidence: each picture was opened; no page, script or test names one, only older entries of this log. Git history keeps them.
+Kept on purpose: dated reports and research, and `docs/design-v2.md` and `cad/renders/` until pull request 73 replaces them.
+
 ## 2026-12-26 (a check that the pages give the map's numbers) · Claude, for Jih · feat/route-number-check
 Goal: the route length and graph size in the pages can't drift from the map again (the entry below fixed them by hand).
 Did: `tests/route_numbers_check.py`, in CI's `params` job: works out the route length, nodes and edges from the committed graph and fails when a
