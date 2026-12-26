@@ -12,7 +12,9 @@ The commands go to /cmd_vel_key. The command mux (cart_bringup control.launch.py
 puts the keyboard above autonomy and below the gamepad, and the safety monitor still stops the cart for people
 and curbs. With autonomy running, a held key takes over and the route continues about a second after
 you let go; Space holds the cart still until the next key. `--raw` sends straight to /cmd_vel (use it when
-neither the mux nor perception is running; nothing protects you). On the real cart a keyboard is not an E-stop.
+neither the mux nor perception is running; nothing protects you; the safety monitor, if it runs, sends zeros
+against it). Through the monitor, reversing and turning are slower than asked (0.3 m/s, 0.4 rad/s).
+On the real cart a keyboard is not an E-stop.
 """
 import argparse
 import select

@@ -1,5 +1,36 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (a second agent tried to break the stop software) · Claude, for Jih · feat/stop-on-silence
+Goal: somebody who did not write the safety monitor looks for a way to make it drive when it must not.
+Found and fixed: a scan that was cut short, or had a dead sector ahead, counted as "clear" and the cart drove on; now any hole over 5 degrees in the
+230 degree view is `no-data:2d-lidar`. A thin leg against the bumper, or a hand on the LiDAR, was taken for the cart itself; now it stops driving forward.
+Evidence: `cart_perception/test` 153 passed; 13 of the 14 new cases fail without the fixes. Simulation, braking at an assumed 0.8 m/s2, contacts with standing
+things: driving 7 of 300 before (main), 0 of 900 now; turning on the spot 128 of 300 before, 11 of 500 now, mostly things behind the LiDAR's view. **Run under real
+ROS 2 Jazzy in the cloud**, three times each, publisher killed, time to a zero command: 2D LiDAR and curb sensors 0.37 to 0.42 s, 3D LiDAR 0.34 to 0.47 s,
+`/odom` and commands 0.30 to 0.32 s. No real sensor and no cart.
+Still open: somebody who walks into the cart's way and never stops is touched in 109 of 200 made-up meetings as long as nothing publishes `/odom` (0 of 200 with it).
+A LiDAR that repeats one old picture with new time stamps is not noticed. In a tight corner only straight reverse is left, and nothing watches behind.
+
+## 2026-12-26 (turning beside something, silent odometry, old values) · Claude, for Jih · feat/stop-on-silence
+Goal: the rule "stop for anything in front, a silent LiDAR means stop, no driving on with the camera", also for turning and for old values.
+Did: (1) `too-close-to-turn`: no turn, on the spot or in a curve, that would bring the cart's outline to within 5 cm of a `/scan` point while it
+reacts and brakes (8.4 degrees at 0.4 rad/s). That look alone misses the rear corners, because the LiDAR loses a point long before they get
+there, so a point about to drop out of sight is followed 60 degrees on. The other direction and straight driving stay free. (2) `/odom` heard
+and then silent for 0.3 s, late or not a number: `no-data:odom`. Never heard: as before, and the status says `odom=never-heard`;
+`require_odom` (false) forbids that too. (3) `lidar_obstacles` no longer uses a tilt or odometry older than 0.3 s; a curb speed limit that is
+not a number, negative, old or missing can only slow the cart down (0.5 m/s). A negative one used to drive it backwards. (4) `_update` had 35
+paths and is now small named methods. Left as they were: reversing at up to 0.3 m/s with nothing watching behind, and starting again by itself
+1 s after a silent sensor is back.
+Evidence, SIMULATION AND LOGIC TESTS ONLY: `cart_perception/test` 139 passed (110 before; 26 fail on the old code). The split alone: 600,000
+random steps, old and new side by side, every output the same. With the new stops: 1,200,000 steps, never faster, never the other way, and every
+difference is one of the three new reasons. 400 full turns near thin poles: 163 hit before, 129 with the first look alone, 11 with both, all 11
+with a pole behind the LiDAR's view from the start; 55 of 237 harmless turns are refused too. From 0.55 m/s the cart gets 0.38 m (`/odom`,
+commands), 0.44 m (2D LiDAR, curb sensors) or 0.49 m (3D LiDAR) after the last message, if it brakes at the assumed 0.8 m/s2.
+**Not run under real ROS 2, nothing on hardware.** All limits provisional.
+Didn't finish: a turn right after a doorway: the rear corners are still between the posts and the LiDAR has lost them. Beside a wall under 36 cm
+from the tyre the cart can't turn away on the spot, and in a 0.85 m corridor it can't turn at all, only drive on: a planner has to know.
+Next: a button press before the cart starts again after a silence; `/odom` from the motor driver, then remembering what dropped out of sight.
+
 ## 2026-12-26 (people on campus from a class timetable; MiroFish tried) · Claude, a session in the cloud · feat/campus-crowds
 Did: Jih, 25 Dec: "add scheduled mirofish for campus. update doc for mirofish simulation, I really need the bot to see that the campus would
 behsve like a campus", and to add SUMO and AgentSociety where they fit. New `tools/campus_crowds/` (people from PNW's calendar and a
@@ -205,6 +236,31 @@ Not run in Unity yet.
 Next: the Unity test on Jih's Mac; Jih on 25 Dec: streets hidden by trees in the photo, and streets, paths, ramps and markings
 against Indiana's rules (2025 Indiana MUTCD, INDOT's ramp and sidewalk rules): the next outdoor round; the site list in BLOCKERS; the walk's edge bed at x -65 (kerb on the photo, 10 cm on the 2018
 lidar) needs a look on foot.
+
+## 2026-12-24 (curbs up close, empty lawn, people walking in) · Claude, for Jih · feat/stop-on-silence
+Goal: put the perception review's findings on the safety monitor into the ROS code, smallest version, checked by geometry first.
+Did: (1) the curb detector also looks at the near spot's height (8 cm): closer than 0.5 m both spots lie on the lower ground and the
+slope said "ok". Start-up zeroing takes only ground within 4 cm, so a cart switched on at a curb stays still. (2) At a drop-off only
+straight back is left. (3) An empty lawn is no dead 2D LiDAR if the open arc's rays arrive, the cart's own frame is seen and the 3D LiDAR
+is on; needs full-circle scans. (4) Stops for people who would walk into the cart within 1.8 s (`core.Tracker`); needs `/odom`, off until
+something publishes it. (5) Data age from the time stamp once the clocks agreed; too old stops at once. The 3D height limit stays at 8 cm.
+Evidence, SIMULATION ONLY (random encounters, made-up mix, people who never dodge), 1,200 pairs: cart moving at contact 119 (9.9 %) -> 34
+(2.8 %); without `/odom` 110 (9.2 %), so nearly all of the gain waits for the motor driver. 200 curb encounters: 6 driven off -> 0.
+Stops for nothing, 5 runs, per 100 m: empty lawn 94 -> 73, people beside 60 -> 76: still far too many, mostly 3D LiDAR noise.
+A second reviewer found and fixed two more (a blind strip in an empty scan, a sensor clock running ahead) and that a taped curb sensor
+read as "rise": closer than 10 cm is now no reading. `cart_perception/test` 110 passed (65 old, 45 new). 72,000 random fault steps, old and new code side by side: the new one moved where
+the old one stood only after an empty-lawn scan. **Not run under real ROS 2, nothing on hardware.** All limits provisional.
+Didn't finish: nothing sees an edge beside or behind the cart, or people behind it.
+Next: `/odom` from the motor driver; the real 3D LiDAR's noise; how many returns the real frame gives.
+
+## 2026-12-24 (silence means stop: the safety monitor) · Claude, for Jih · feat/stop-on-silence
+Goal: the whole-cart check Jih asked for found that the cart kept its last speed when commands or sensors went silent.
+Did: the safety monitor sends `/cmd_vel` 20 times a second and sends zero without a command for 0.3 s, without fresh 2D LiDAR, 3D LiDAR or either curb sensor, with an almost empty scan, or when ROS time stands still. It
+starts stopped. Each curb sensor reports for itself (`/perception/drop_left`, `drop_right`), so a dead one no longer hides the other. Reversing at most 0.3 m/s, turning at most 0.4 rad/s, since nothing looks behind.
+`use_sim_time` is now false by default. `core.WheelFault` (a dead motor or encoder) is written and tested, not wired in: nothing publishes wheel speeds.
+Evidence: `cart_perception/test` 65 passed; 45 of them fail on the old code; a second reviewer's 1,500-step random fault run (fake ROS) found no wrong movement. **Not run under real ROS 2, nothing on hardware.** All limits provisional.
+Didn't finish: if the Pi, the monitor or the USB cable dies, only the motor driver's own timeout can stop the cart, and there is no driver in the repo; `cart_perception/README.md` lists what it must do.
+Next: a bench try with real sensors; the driver.
 
 ## 2026-12-24 (round 3 run in Unity on a separate copy) · Claude, the campus session in the cloud · feat/campus-round-3
 Did: the entry below, with main at 2379f2c and the private interiors, built and tested in Unity on Jih's Mac, in a copy.
@@ -866,6 +922,7 @@ Limits: only 29 of the buildings layer's 75 surveyed doors have a landmark door 
 COB and Anderson outlines may be about 1 m too wide (not measured: no LAZ reader here); Griffin's east porch is
 outside the ground data; yellow kerb faces, arrows and accessible bays not drawn; the cart meeting the new ground
 not driven in Unity.
+
 ## 2026-12-17 (an optional, private interiors layer in the Unity package; D-026, D-027) · Claude, a session started by the campus session · feat/campus-one-to-one
 Did: Unity loads a fifth look layer, `interiors` (`campus_interiors.glb` + manifest, root `CampusInteriors`), last,
 when a team member has copied it into `Campus/`; the interiors themselves are made from Purdue's floor plans in the
@@ -891,6 +948,7 @@ looked at in scratch only.
 Limits: in the current campus every building's doors are the landmarks layer's shut panes (75 buildings-layer
 doors left out, no entrance controller), so a walker reaches an interior only by flying (F) until the landmarks
 writer lists its doors. The lights do not switch with the clock. Real interiors were not tried here. Simulation only.
+
 ## 2026-12-10 late (the Gazebo simulator removed from `main`, D-024) · Claude, a session started by the campus-look session · claude/remove-gazebo-b1aca6
 Did: Jih: "clean the codebase, since we don't use gazebo anymore". Removed what only Gazebo used; all of it stays
 at the tag `gazebo-final` and the branch `gazebo-archived` (`0449e7f`). D-024 records it (it partly reverses
@@ -917,6 +975,7 @@ Limits: no ROS 2 on this Mac, so `colcon build` and the two teleop checks were n
 them). `control.launch.py` still defaults `use_sim_time` to true (unchanged; the checks pass false). The
 vendored third-party skills (ROS 2 engineering, robot-simulation, TurtleBot3 notes) still describe Gazebo in
 general and were left as vendored. Simulation only.
+
 ## 2026-12-10 late (CI without Gazebo, D-023) · Claude with Jih · ci/drop-gazebo-sim
 Did: removed the `sim` and `changes` CI jobs (Jih: "clean ci", "we are using unity"). Moved what was not Gazebo:
 `unity-export` now runs `tests/campus_walk_lines_check.py` (also: the committed route graph is the built one),
@@ -1123,6 +1182,7 @@ into a scratch folder: every layer check passes (truth 57/57, ground 30/30, buil
 three, all fixed: Potter's overlaps, the crown, Lawshe's canopy 8 cm in its slanted wall). Not run: the Unity
 project rebuild, a route drive (Gazebo frozen). Left: a walk east of Powers 0.4 m from its moved wall (off the
 route), roof heights not re-measured, the datum question (BLOCKERS). Simulation only.
+
 ## 2026-12-10 late (walk lines the 9-10 Dec rounds left out: south sidewalk, narrow walks, under trees, canopy) · Claude with Jih · claude/fix-unfitted-walk-lines-d95cae
 Did: a task from Jih's coordinating session: put on their concrete the walk lines the 10 Dec round left out
 (`docs/reports/2026-12-10-campus-walk-lines/`, "Not done").

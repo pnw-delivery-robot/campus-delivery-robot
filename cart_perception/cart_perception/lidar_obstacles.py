@@ -5,11 +5,15 @@ Publishes
     /perception/obstacles   vision_msgs/Detection3DArray, base_link, one per confirmed track
                             (id = track id, class "obstacle", "moving" or "possible_ground", score 1.0)
                             "possible_ground": the cart is tilted (a curb ramp) and the track is where the tilted
-                            scan plane meets the ground. It is a label only: the track is still published.
+                            scan plane meets the ground. It is a label only: the track is still published, and never
+                            without a fresh /imu (imu_timeout).
+                            Without a fresh /odom (odom_timeout) speeds are measured from the cart: while it drives,
+                            standing things are "moving".
     /perception/markers     visualization_msgs/MarkerArray for Foxglove / RViz
 LiDAR detections are never dropped because another sensor disagrees (fusion rule).
 """
 import math
+import time
 
 import rclpy
 from nav_msgs.msg import Odometry
@@ -28,14 +32,17 @@ class LidarObstacles(Node):
         for name, default in (("lidar_x", 0.275), ("lidar_y", 0.0), ("lidar_yaw", 0.0), ("cluster_gap", 0.35),
                               ("min_points", 2), ("max_width", 1.8), ("range_max", 12.0), ("gate", 0.9),
                               ("moving_speed", 0.4), ("lidar_z", 0.30), ("tilt_min", 0.026), ("ground_margin", 0.20),
-                              ("body_x_min", 0.0), ("body_x_max", 0.0), ("body_half_width", 0.0)):
+                              ("body_x_min", 0.0), ("body_x_max", 0.0), ("body_half_width", 0.0),
+                              ("odom_timeout", 0.3), ("imu_timeout", 0.3)):
             self.declare_parameter(name, default)
         p = lambda n: self.get_parameter(n).value  # noqa: E731
         self.mount = (p("lidar_x"), p("lidar_y"), p("lidar_yaw"))
         self.body = (p("body_x_min"), p("body_x_max"), p("body_half_width")) if p("body_half_width") > 0 else None
         self.tracker = core.Tracker(gate=p("gate"))
-        self.odom = (0.0, 0.0, 0.0)
-        self.pitch = self.roll = 0.0
+        self.seen = {}                          # "odom", "imu" -> when it last gave usable data
+        self.odom = self.frame = (0.0, 0.0, 0.0)        # frame: the pose that the tracks are kept by
+        self.on_odom = False                    # does the frame follow the odometry now?
+        self.tilt = (0.0, 0.0)                  # pitch, roll
         self.create_subscription(Imu, "/imu", self._imu, qos_profile_sensor_data)
         self.pub = self.create_publisher(Detection3DArray, "/perception/obstacles", 10)
         self.mpub = self.create_publisher(MarkerArray, "/perception/markers", 10)
@@ -45,12 +52,29 @@ class LidarObstacles(Node):
     def _odom(self, m):
         q = m.pose.pose.orientation
         yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
-        self.odom = (m.pose.pose.position.x, m.pose.pose.position.y, yaw)
+        odom = (m.pose.pose.position.x, m.pose.pose.position.y, yaw)
+        if all(map(math.isfinite, odom)):
+            self.odom, self.seen["odom"] = odom, time.monotonic()
 
     def _imu(self, m):
         q = m.orientation
-        self.pitch = math.asin(max(-1.0, min(1.0, 2 * (q.w * q.y - q.z * q.x))))
-        self.roll = math.atan2(2 * (q.w * q.x + q.y * q.z), 1 - 2 * (q.x * q.x + q.y * q.y))
+        if all(map(math.isfinite, (q.x, q.y, q.z, q.w))):
+            self.tilt = (math.asin(max(-1.0, min(1.0, 2 * (q.w * q.y - q.z * q.x)))),
+                         math.atan2(2 * (q.w * q.x + q.y * q.z), 1 - 2 * (q.x * q.x + q.y * q.y)))
+            self.seen["imu"] = time.monotonic()
+
+    def _fresh(self, name):
+        return not core.silent_inputs(self.seen, {name: self.get_parameter(f"{name}_timeout").value}, time.monotonic())
+
+    def _pose(self):
+        """The pose to keep tracks by. Without fresh odometry it stands still, and moves on from there when it is back."""
+        fresh = self._fresh("odom")
+        if fresh and not self.on_odom:
+            core.move_tracks(self.tracker.tracks, self.frame, self.odom)
+        if fresh:
+            self.frame = self.odom
+        self.on_odom = fresh
+        return self.frame
 
     def _scan(self, scan):
         p = lambda n: self.get_parameter(n).value  # noqa: E731
@@ -58,7 +82,8 @@ class LidarObstacles(Node):
                                   max(scan.range_min, 0.05), min(scan.range_max, p("range_max")), body=self.body)
         clusters = core.segment(pts, p("cluster_gap"), p("min_points"))
         obs, structure = core.split_obstacles(clusters, p("max_width"))
-        pose = self.odom
+        pose = self._pose()
+        pitch, roll = self.tilt if self._fresh("imu") else (0.0, 0.0)       # an old tilt must not turn a thing into ground
         t = scan.header.stamp.sec + scan.header.stamp.nanosec * 1e-9
         fixed = [(*core.to_fixed(c.x, c.y, pose), c.width) for c in obs]
         tracks = self.tracker.update(fixed, t)
@@ -79,7 +104,7 @@ class LidarObstacles(Node):
             d.bbox.size.x = d.bbox.size.y = max(tr.width, 0.15)
             d.bbox.size.z = 1.0  # a 2D LiDAR can't measure height
             h = ObjectHypothesisWithPose()
-            ground = core.possible_ground(bx, by, self.pitch, self.roll, self.mount[0], p("lidar_z"),
+            ground = core.possible_ground(bx, by, pitch, roll, self.mount[0], p("lidar_z"),
                                           p("tilt_min"), p("ground_margin"))
             h.hypothesis.class_id = "possible_ground" if ground else ("moving" if tr.speed > p("moving_speed") else "obstacle")
             h.hypothesis.score = 1.0
