@@ -151,8 +151,8 @@ buying or spending, and never pass a safety check that fails.
   `perception.launch.py lidar3d:=false` gives the cart's software without it.
 - Research goals and tasks are GitHub issues (`goals/research_goals.yaml` seeds them). The team Discord's
   `#goals` channel shows issue and PR activity through a GitHub webhook; there is no bot.
-- The cart is two driven wheels and two swivel casters (D-013); the rocker-bogie is in git history and
-  `docs/spikes/`. Unity's cart is a first model (`docs/unity/python-bridge.md`), not compared with the real one.
+- The cart is two driven wheels and two swivel casters (D-013). `docs/current-design.md` has the newest drawing and perception
+  work, still in pull requests and not ready to build: update it when they merge. Unity's cart is a first model (`docs/unity/python-bridge.md`), not compared with the real one.
 
 ## 7. CAD
 
@@ -167,5 +167,5 @@ buying or spending, and never pass a safety check that fails.
 
 `.claude/skills/` holds project skills and vendored ones; `.claude/skills/VENDORED.md` lists what each is
 for, where it came from and its licence. Prefer the project skill when both cover a task (for example
-`unity-campus` over the generic `scenario-unity-*` skills). The `gazebo`, `sim-robustness` and `rocker-bogie`
-skills left with D-024 (tag `gazebo-final`). Don't add hooks from third-party skill packs.
+`unity-campus` over the generic `scenario-unity-*` skills). The Gazebo-era skills
+left with D-024 (tag `gazebo-final`). Don't add hooks from third-party skill packs.

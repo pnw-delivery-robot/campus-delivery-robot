@@ -1,5 +1,5 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
-updated: 2026-12-25
+updated: 2026-12-26
 deliverables:
   gazebo_simulator: removed   # D-024 (finalized D-022, frozen D-018): only at the tag gazebo-final and branch gazebo-archived (0449e7f); the states below that say "working" in simulation are Gazebo results, history
   unity_simulator: in_progress   # simulator of record and source of truth since D-022; D-019, D-020: four layers built and checked in Python (build_all.py); built inside Unity 6000.3.30f1 on Jih's Mac 10 Dec: report clean, EditMode 44/44 (docs/reports/2026-12-10-unity-first-run/); grass tufts read as grass, ground check 30/30 (docs/reports/2026-12-10-unity-tufts/, looks only); Play mode and the Python link not run yet; 18 Dec: cart PlayMode tests (CartDriveTests, CartCampusTests); since the running gear (motors on the torque line, tyres, swivel casters, CartRunningGear.cs) curbs, braking, grass, route, 20 mm lip pass; slow-caster lip stall (7/13 cells) and tipping beyond the hand limit fail (LOG)
@@ -9,7 +9,6 @@ deliverables:
   design_v2: working        # D-013 to D-017, D-030 (goBILDA 5204, 24 Dec; 16.98 kg, two pillow blocks per wheel, provisional): two computers, 12 V 20 Ah battery, placement search, LiDAR 0.30 m; simulation only; owners' review open
   params_to_model: working
   manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; faked gamepad only
-  differential: verified     # retired by D-013
   sensors: in_progress
   worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; Student Union and Gyte with covered walks, columns, courtyard; walls, dock, bell tower on Peregrine Path (sizes mostly estimated); ground repainted dark/light/green; car surfaces along the route traced from the 2023 photo, straight curbs; walkways drawn as connected strips; walkway lines on the route picture fitted to the 2023 photo (within 0.2 m, checked in CI), route 356 m; brick, concrete, siding and metal building fronts of the kind seen (16 of 17), shaped tree crowns, sky (looks only, generic windows); lawn as its own surface with rolling resistance (chosen numbers, grass test in CI); street sidewalks OSM does not map read off the 2023 aerial (10 Dec); building outlines on the 2018 lidar roofs since 10 Dec (D-021); roof heights re-measured inside them (none changed by more than 0.3 m) and the fronts of 16 of 17 buildings right in kind since 10 Dec (docs/reports/2026-12-10-building-heights-fronts/); walks by the moved walls, Powers' demolished corridor wing out of its outline and its east lean-to roof built (10 Dec, docs/reports/2026-12-10-walks-by-walls/)
   ros_launch_bridge: working   # control.launch.py (mux, teleop) for the real cart; the Gazebo launch and bridge removed (D-024)
@@ -21,7 +20,7 @@ deliverables:
   dev_env: in_progress   # Linux verified; Mac: env, build, teleop start; Unity 6000.3.30f1 and the CLI run (10 Dec); Gazebo no longer needed (D-022)
   team_goals: in_progress   # GitHub issues + Discord webhook channel
   decision_logger: in_progress   # D-028; first real read done and checked by Jih, daily read on; publishing to log/DECISIONS.md not tried yet
-  overview_docs: working   # 25 Dec: docs/GOAL.md, docs/how-it-works.md, docs/ideas/; links checked; the template not used yet
+  overview_docs: working   # GOAL, how-it-works, ideas (25 Dec), current-design (26 Dec); links checked; the idea template not used yet
   agent_skills: working   # 24 Dec: cad-orchestrator written, no round run yet (LOG)
   robustness_dr: working   # simulation only
 known_issues:
