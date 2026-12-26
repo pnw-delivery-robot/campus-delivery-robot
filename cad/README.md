@@ -5,14 +5,15 @@ The cart's shape is Python ([build123d](https://build123d.readthedocs.io/en/late
 the meshes and the design checks all follow. The simulator is Unity (D-022): its cart is built from primitives
 sized by `cart.json`, which `tools/unity_export.py` writes from the same params. The meshes below were for the
 Gazebo model, finalized at the tag `gazebo-final`. Adrian owns the mechanical design; this is the
-starting point he edits or replaces (D-001, RG-A1).
+starting point he edits or replaces. **The newest drawing is in pull request 73, not here yet:
+[the current design](../docs/current-design.md).**
 
 ![The cart, CAD v2](renders/cart_iso.png)
 
 > **Concept v2 (decision D-013, 2026-12-02): the bare-bones cart.** An open 2020-extrusion frame on two driven
 > wheels and two swivel casters, a bucket on top, a rear mast for the GPS antenna and the E-stop, and every
 > bought part as a box at its real outer size. Brackets, bearings, fasteners and the electronics box are **not
-> designed**. Nothing here has been built or load-tested. The shelled six-wheel cart (v0) is in git history.
+> designed**. Nothing here has been built or load-tested.
 
 ## Files
 
