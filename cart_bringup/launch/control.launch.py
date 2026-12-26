@@ -14,6 +14,7 @@ The E-stop does not go through any of this: it cuts motor power.
 """
 import os
 
+import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
@@ -24,6 +25,8 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     cfg = os.path.join(get_package_share_directory("cart_bringup"), "config")
+    with open(os.path.join(get_package_share_directory("cart_description"), "params", "cart.yaml"), encoding="utf-8") as f:
+        top_speed = float(yaml.safe_load(f)["drivetrain"]["max_speed"])
     sim = {"use_sim_time": LaunchConfiguration("use_sim_time")}
     pad = IfCondition(LaunchConfiguration("gamepad"))
     return LaunchDescription([
@@ -37,5 +40,5 @@ def generate_launch_description():
         Node(package="joy", executable="joy_node", name="joy_node", condition=pad,
              parameters=[os.path.join(cfg, "gamepad.yaml"), {"device_id": LaunchConfiguration("joy_dev")}]),
         Node(package="teleop_twist_joy", executable="teleop_node", name="teleop_twist_joy_node", condition=pad,
-             parameters=[os.path.join(cfg, "gamepad.yaml")], remappings=[("cmd_vel", "/cmd_vel_joy")]),
+             parameters=[os.path.join(cfg, "gamepad.yaml"), {"scale_linear_turbo.x": top_speed}], remappings=[("cmd_vel", "/cmd_vel_joy")]),
     ])

@@ -225,6 +225,9 @@ def tier(kit, m, w, s0, s1, z0, z1, bays=(), win=None, trim=(0.0, 0.0), split=No
         rect(m, glass, w, lo, hi, win[0], win[1], DEPTH + 0.04)
         for s, right in ((lo, True), (hi, False)):
             jamb(m, fill, w, s, win[0], win[1], DEPTH, DEPTH + 0.04, right)
+        d0, d1 = DEPTH, DEPTH + 0.04                                   # its sill and head: without them a slit under the
+        quad(m, fill, w.pt(lo, win[0], d0), w.pt(hi, win[0], d0), w.pt(hi, win[0], d1), w.pt(lo, win[0], d1))   # glass
+        quad(m, fill, w.pt(lo, win[1], d1), w.pt(hi, win[1], d1), w.pt(hi, win[1], d0), w.pt(lo, win[1], d0))
         cur = b
     face(cur, s1)
 
@@ -409,7 +412,7 @@ def build(kit):
     black = (0.02, 0.02, 0.02)
     lines = (("PURDUE", 9.70, 12.05), ("U   N   I   V   E   R   S   I   T   Y", 8.98, 9.68), ("NORTHWEST", 7.20, 8.78))
     for text, z0, z1 in lines:
-        kit.sign(panels, text, ws.pt(ws.s(SIGN[0]), 0, -0.06)[:2], ws.pt(ws.s(SIGN[1]), 0, -0.06)[:2], g + z0, g + z1,
+        kit.sign(panels, text, ws.pt(ws.s(SIGN[0]), 0, -0.05)[:2], ws.pt(ws.s(SIGN[1]), 0, -0.05)[:2], g + z0, g + z1,
                  rgb=black, proud=0.0, px_per_m=110)
     for z in (9.72, 8.92):                                             # the two rules round the middle line
         size = ((cut_s[1] - cut_s[0]) * ws.k(), 0.05, 0.05)
@@ -434,7 +437,7 @@ def build(kit):
         lid = [f(LX0, sy * LY), f(LX1, sy * LY), f(LX1, sy * Y1), f(LX0, sy * Y1)]
         kit.cap(hit, "steel_grey", lid, g + BRICK, up=False)
         mouth = [f(GLX0, sy * LY), f(GLX1, sy * LY), f(GLX1, sy * (Y1 + 0.05)), f(GLX0, sy * (Y1 + 0.05))]
-        kit.cap(ground, "concrete_light", mouth, max(kit.ground(*np.mean(mouth, axis=0)), g) + 0.02, True)   # recess floor
+        kit.cap(ground, "concrete_light", mouth, max(kit.ground(*np.mean(np.array(mouth), axis=0)), g) + 0.02, True)   # recess floor
     lv = (0.06, BRICK - 0.10)
     for p0, p1, ups in (((GX0, -GY), (GLX0, -GY), M_S), ((GLX0, GY), (GX0, GY), M_N), ((GX0, GY), (GX0, -GY), M_W)):
         w = Wall(f, p0, p1)
@@ -448,7 +451,7 @@ def build(kit):
                     glass="nelson_glass_pale")
         curtain(kit, ground, w, a, c, 2.25, BRICK, (), lv[1:], fd=0.08, glass="nelson_glass_pale")
         bar_h(ground, kit.mat("nelson_frame"), w, a, c, 2.25, fd=0.08)
-        kit.door(ground, w.pt(0, 0)[:2], w.pt(w.L, 0)[:2], (a + 0.03) * w.k(), (c - 0.03) * w.k(), g + 0.02, g + 2.21,
+        kit.door(ground, w.pt(0, 0)[:2], w.pt(w.L, 0)[:2], a * w.k(), c * w.k(), g + 0.02, g + 2.22,
                  depth=-0.02, frame="nelson_frame", leaves=1)
     for sy in (-1, 1):                                                 # the link's recess on the ground floor
         ends = ((GLX0, sy * GY), (GLX0, sy * LY)) if sy < 0 else ((GLX0, sy * LY), (GLX0, sy * GY))
@@ -504,6 +507,11 @@ def build(kit):
     tops = [LINK_TOP + 0.10 if (abs(abs(p[1]) - LY) < 1e-6 and abs(abs(q[1]) - LY) < 1e-6) else TOP
             for p, q in zip(soffit, soffit[1:] + soffit[:1])]
     parapet(kit, roof, f, inset(soffit, DEPTH), tops, ROOF + 0.04, kit.mat("nelson_panel_back"), 0.25)
+    for p, q, r, z in zip(soffit[-1:] + soffit[:-1], soffit, soffit[1:] + soffit[:1], tops):
+        u, v = np.sign(np.subtract(q, p)), np.sign(np.subtract(r, q))
+        if u[0] * v[1] - u[1] * v[0] < 0:       # an inner corner: past the ends of both walls' panel tops, open to the ground
+            c = [np.add(q, k) for k in ((0, 0), -DEPTH * v, DEPTH * (u - v), DEPTH * u)]
+            kit.cap(roof, "nelson_panel", [f(*e) for e in c], g + z, True)
     ph, line = kit.mat("nelson_penthouse"), kit.mat("nelson_penthouse_line")
     box = [(PX0, PY0), (PX1, PY0), (PX1, PY1), (PX0, PY1)]
     for p0, p1 in zip(box, box[1:] + box[:1]):
@@ -514,12 +522,14 @@ def build(kit):
             rect(roof, line, w, s - 0.03, s + 0.03, ROOF, PH_TOP - 0.25, -0.01)
         kit.facade(hit, "steel_grey", *w.ends(), g + ROOF, g + PH_TOP)
     lid = [(PX0, PY0), (PX1, PY0), (PX1, WELL[1]), (WELL[0], WELL[1]), (WELL[0], PY1), (PX0, PY1)]
-    kit.cap(roof, white, [f(*p) for p in lid], g + PH_TOP - 0.12, True)
+    kit.cap(roof, white, [f(*p) for p in lid], g + PH_TOP, True)     # at the walls' top: they have no inner face
+    for x0, y0, x1, y1 in ((PX1 - 0.15, WELL[1], PX1, PY1), (WELL[0], PY1 - 0.15, PX1 - 0.15, PY1)):  # the well's wall tops
+        kit.cap(roof, line, [f(x0, y0), f(x1, y0), f(x1, y1), f(x0, y1)], g + PH_TOP, True)
     kit.cap(hit, "steel_grey", [f(*p) for p in box], g + PH_TOP, True)
     for p0, p1, back in (((WELL[0], PY1), (WELL[0], WELL[1]), 0.0), ((WELL[0], WELL[1]), (PX1, WELL[1]), 0.0),
                          ((PX1, WELL[1]), (PX1, PY1), -0.15), ((PX1, PY1), (WELL[0], PY1), -0.15)):   # the well's faces
         w = Wall(f, p1, p0)
-        rect(roof, line, w, 0.0, w.L, ROOF, PH_TOP - 0.12, back)
+        rect(roof, line, w, 0.0, w.L, ROOF, PH_TOP, back)
     kit.box(roof, "steel_grey", f(35.7, 5.05, ROOF + 2.5), (2.6, 4.8, 5.0))        # cooling towers in the well
     for x in (35.7,):
         for y in (3.85, 6.25):
@@ -548,8 +558,9 @@ def build(kit):
     for x in np.linspace(bx + 0.5, YARD_E - 0.2, 5):
         kit.cyl(yard, "steel_grey", (x, YARD_GATE - 0.08, g), 0.05, 2.25, 8)
     for x, y in ((YARD_E + 0.75, YARD_S + 0.6), (YARD_E + 0.75, YARD_S - 0.7), (YARD_E + 0.6, YARD_GATE - 0.5)):
-        kit.lathe(yard, "nelson_bollard", (x, y, g), [(0.11, 0.0), (0.11, 1.0), (0.08, 1.08), (0.0, 1.1)], 12)
-        kit.box(yhit, "steel_grey", (x, y, g + 0.55), (0.22, 0.22, 1.1))
+        gz = kit.ground(x, y)                                 # on the service drive, a kerb under the building's ground
+        kit.lathe(yard, "nelson_bollard", (x, y, gz), [(0.11, 0.0), (0.11, 1.0), (0.08, 1.08), (0.0, 1.1)], 12)
+        kit.box(yhit, "steel_grey", (x, y, gz + 0.55), (0.22, 0.22, 1.1))
     kit.node("lmk_nelson_yard", yard, "landmark")
     kit.collider("lmk_nelson_yard_collision", yhit)
 

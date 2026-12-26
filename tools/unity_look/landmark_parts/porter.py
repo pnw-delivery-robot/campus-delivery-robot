@@ -220,9 +220,11 @@ def build(kit):
         L, d = unit(p, q)
         c = at(p, q, L / 2, -0.15)
         kit.box(m, CANOPY, (c[0], c[1], g + (FASCIA + LOW) / 2 + 0.03), (L + 0.3, 0.3, LOW - FASCIA + 0.06), math.degrees(math.atan2(d[1], d[0])))
-    for x, y in ((44.15, 88.2), (44.15, 83.2), (50.9, 78.45), (56.6, 78.45), (45.5, 79.8)):
+    # (the first stood 0.9 m in front of the door's middle: moved past the door's north jamb on 25 Dec 2026, chosen)
+    for x, y in ((44.15, 89.35), (44.15, 83.2), (50.9, 78.45), (56.6, 78.45), (45.5, 79.8)):
         kit.cyl(m, CANOPY, (x, y, g), 0.3, 3.75, 12)
-        kit.box(hit, "steel_grey", (x, y, g + 1.9), (0.55, 0.55, 3.75))
+        # (from under the floor: until 25 Dec 2026 its foot hung 40 mm over it, a step for whoever reads the collision)
+        kit.box(hit, "steel_grey", (x, y, g + 1.85), (0.55, 0.55, 3.85))
     kit.sign(m, "G E N E   S T R A T T O N", (sw[0], 86.75), (sw[0], 82.65), g + 3.77, g + 4.04, rgb=(0.03, 0.03, 0.03), proud=0.025)
     kit.sign(m, "P O R T E R   H A L L", (sw[0], 84.95), (sw[0], 80.45), g + 3.28, g + 3.68, rgb=(0.03, 0.03, 0.03), proud=0.025)
     for x, y in ((45.2, 83.0), (47.6, 83.0)):              # two light wells, seen as dark squares on the 2023 aerial
@@ -253,7 +255,8 @@ def build(kit):
     facade(kit, m, "frame_bronze", bay[1], bay[2], g, g + LOW - 0.1, [dict(s0=0.12, s1=3.18, cols=2, **full)], zones=head)
     facade(kit, m, "frame_bronze", bay[3], bay[0], g, g + 3.75, [door(1.75, 3.0, g, cols=1), dict(s0=0.15, s1=1.65, cols=1, **full)])
     kit.cap(m, "roof_membrane", [ge, O[22], B, (ge[0], A[1])], g + LOW - 0.1, True)
-    kit.cap(m, "paving", [sw, se, ge, (GX, ge[1]), (GX, A[1]), A, r2, (O[15][0], BY), O[16], O[17], O[18]], g + 0.02, True)
+    kit.cap(m, "paving", [sw, se, ge, (GX, ge[1]), (GX, A[1]), A, r2, (O[15][0], BY), O[16], O[17], O[18]],
+            kit.ground(44.6, 85.0) + kit.PAVE_UP, True)       # flush with the walks (Street View Jul 2011)
 
     # ---- north side: the small entrance and the service yard, both outside the truth outline -----------------------
     vs = [(57.2, 115.85), (57.2, 118.5), (60.9, 118.5), (60.9, 115.82)]
@@ -275,10 +278,12 @@ def build(kit):
 
     # ---- collision: the plain blocks ----------------------------------------------------------------------------------
     for ring, z0, z1 in ((main, 0, TOP), (ne, 0, NE_TOP), (link, 0, LINK_TOP), (low, 0, LOW), (mid, 0, MID), (bay, 0, LOW),
-                         (vs[::-1], 0, 3.4), (slab, 0, LOW)):    # the canopy is open in reality: shut, as the truth outline has it
+                         (vs[::-1], 0, 3.4), (slab, FASCIA, LOW)):   # under the canopy it is open: columns only
         kit.prism(hit, "steel_grey", ring, g + z0, g + z1)
     kit.prism(hit, "steel_grey", [(GX, A[1]), A, (A[0], A[1] + 0.3), (GX, A[1] + 0.3)], g, g + 3.75)
     kit.collider("lmk_porter_collision", hit, building_id=bid)
+    kit.open_front(bid, slab, "Street View Jul 2011 (worlds_src/street_view/east_south.yaml): a concrete floor under the entrance "
+                   "canopy, flush with the walks, round columns at its edge, the walls set back")
 
     lid = "2018 lidar (USGS 3DEP, public domain), returns per part"
     kit.note("main roof 8.5 m, parapet top 9.2 m; north-east hall roof 7.0, top 7.45 m, south edge y 93.3; link 4.15 m; canopy, "

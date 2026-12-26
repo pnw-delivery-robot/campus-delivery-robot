@@ -55,6 +55,9 @@ check this), and how far the cart gets from 0.55 m/s **if** it brakes at the 0.8
 The curb detector's speed limit is not in the table: when it is old (0.4 s) or never came, the cart goes on at 0.5 m/s at most
 (`curb_unknown_speed`). A limit that is not a number or is negative is ignored and ages like a missing one.
 
+**Do not let the cart drive itself on real ground yet:** once a silent sensor is back, the autopilot carries on by itself after 1 s.
+Jih decided on 26 Dec 2026 that it must wait for a button press; that comes with the controller code, in the next pull request.
+
 It starts stopped, and after missing data it waits for 1 s of good data. Missing data also stops reversing and
 turning. `perception.launch.py lidar3d:=false` drives without the 3D LiDAR; the status then says
 `clear3d_m=none(not-required)`. Reversing is limited to 0.3 m/s and turning to 0.4 rad/s (`reverse_limit`,

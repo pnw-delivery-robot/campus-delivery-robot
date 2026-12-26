@@ -1,11 +1,13 @@
 # Decisions
 
 ## D-001 · 2026-12-01 · Six-wheel rocker-bogie, all six driven
+**Replaced by D-013: the cart has two driven wheels and two casters.** Kept as a record.
 Chose: rocker-bogie, 6 × Pololu 37D 50:1, 150 mm wheels. Extra motor cost spread across teams.
 Rejected: double wishbone (Adrian's proposal option B); 4 driven + 2 idlers (not enough thrust on ramps).
 Why: online and commercial practice for sidewalk robots; no prior design work to lose.
 
 ## D-002 · 2026-12-01 · Differential modelled as a spring coupler on DART
+**No longer applies (D-013): there is no differential.** Kept as a record.
 Chose: `rocker_differential.py`, k = 3000 N·m/rad, c = 20.
 Rejected: `<mimic>` on DART (refused by the engine), `<mimic>` on Bullet (stalls at bumps), no differential.
 Why: see docs/spikes/2026-12-01-rocker-differential.md. Revisit when DART in gz-physics supports mimic.
@@ -18,6 +20,7 @@ Public repo, Apache-2.0, under a GitHub org.
 Private resources channel in the team Discord holds env files and webhooks. `.env.example` in git.
 
 ## D-005 · 2026-12-01 · Suspension stops at rocker ±10°, bogie ±15° (for now)
+**No longer applies (D-013): there is no suspension.** Kept as a record.
 Chose: `rocker_limit_deg: 10`, `bogie_limit_deg: 15` in params, enforced in sim joint limits.
 Rejected: ±25° / ±30° (the first guess): the CAD sweep (`cad/src/checks.py`) shows the inboard front and
 rear motors entering the tray past these angles.
@@ -68,6 +71,7 @@ Why: curbs and ramps are what the cart and the ToF curb detector have to deal wi
 Cost: a mesh is a skin, so `tests/campus_curb_test.py` must pass after any change to the ground.
 
 ## D-011 · 2026-12-01 · Curb sensor, motors, battery, and a spending order (Jih)
+**The motors and the 24 V battery are replaced by D-013, and the buying order by plan v4 (D-017).** The curb sensors stand.
 Chose: (1) the curb sensors are 2 x Pololu VL53L1X, each read as two zones; the sim, the pose (0.25 m, 28 deg
 down) and the curb detector follow (slope between two ground points; up to 1:12 either way is not a drop).
 (2) 7 drive motors: six driven wheels and one spare. (3) The 24 V 20 Ah LiFePO4 battery; the 50 Ah is not

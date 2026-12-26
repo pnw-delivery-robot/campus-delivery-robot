@@ -153,7 +153,7 @@ def build(kit):
              dict(s0=5.4, s1=6.0, z0=g, z1=g + 2.35, **gl)]
     wall(kit, porch, (xd, yn - 0.6), (xd, ys + 0.6), g - 0.3, g + SOFFIT, brick, doors)
     kit.cap(porch, white, [(xo, ys), (xd, ys), (xd, yn), (xo, yn)], g + SOFFIT, False)
-    for d in (2.2, 4.6):                                                 # ceiling lights
+    for d in (1.0, 2.6):                                                 # ceiling lights
         kit.box(porch, "lamp_glass", (xo + d, (ys + yn) / 2, g + SOFFIT - 0.02), (0.4, 0.4, 0.03))
     navy, cream = (0.02, 0.035, 0.10), (0.82, 0.79, 0.70)
     x = xo - OUT0 - 0.06
@@ -266,7 +266,8 @@ def build(kit):
     notch = [(WELL[1], -410.7), (WELL[1], WELL[2]), (WELL[0], WELL[2]), (WELL[0], -410.7)]
     lid(kit, top, LOWROOF + notch, g + LOW, low_roof, metal, skip=tuple(range(11, 19)))
     for x, y, sx, sy, h in UNITS:
-        kit.box(top, "metal_ribbed_pale", (x, y, g + LOW + h / 2), (sx, sy, h))
+        kit.box(top, "metal_ribbed_pale", (x, y, g + LOW + (h - 0.15) / 2), 
+                (sx, sy, h + 0.15))      # on the roof, 0.15 m under the edge
 
     floor = "concrete_light@1.05,1.05,1.02"                               # the porches' and the bay's floors
     for ring in ([(xo, ys + 0.6), (xd, ys + 0.6), (xd, yn - 0.6), (xo, yn - 0.6)],
@@ -278,14 +279,32 @@ def build(kit):
     kit.node("lmk_fitness_porches", porch, "building_wall", building_id=b["id"])
     kit.node("lmk_fitness_roof", top, "building_roof", building_id=b["id"])
 
-    # -- collision: the truth outline shut one storey high (the porches and the bay too), the taller parts --------
+    # -- collision: the truth outline one storey high, open at the porches and the bay, the taller parts ----------
+    # side of OUT -> the porch's front corners in its direction, its back corners, its ceiling
+    fronts = {2: ((xo, yn - 0.6), (xo, ys + 0.6), (xd, ys + 0.6), (xd, yn - 0.6), SOFFIT),
+              19: ((xe - 0.3, yo), (xw, yo), (xw, yd), (xe - 0.3, yd), SOFFIT),
+              11: ((bx0 + 1.8, byo), (bx1 - 0.9, byo), (bx1 - 0.9, byd), (bx0 + 1.8, byd), 3.3)}
     for i, (a, c) in enumerate(zip(OUT, OUT[1:] + OUT[:1])):
         if i == 17:                                                      # the hall's north wall goes round the block
             ring = [a, block[1], block[2], block[3], block[0], c]
             for q0, q1 in zip(ring, ring[1:]):
                 wall(kit, hit, q0, q1, g - 0.3, g + (LOW if a in (q0, q1) or c in (q0, q1) else sh_), "steel_grey")
             continue
+        if i in fronts:                                                  # a porch: open to its doors, up to its ceiling
+            p0, p1, q1, q0, zp = fronts[i]
+            wall(kit, hit, a, p0, g - 0.3, g + LOW, "steel_grey")
+            wall(kit, hit, p0, p1, g + zp, g + LOW, "steel_grey")
+            wall(kit, hit, p1, c, g - 0.3, g + LOW, "steel_grey")
+            for q, r in ((p0, q0), (q0, q1), (q1, p1)):
+                wall(kit, hit, q, r, g - 0.3, g + zp, "steel_grey")
+            kit.cap(hit, "steel_grey", [p0, p1, q1, q0], g + zp, False)
+            kit.open_air([p0, p1, q1, q0])
+            kit.open_front(b["id"], [p0, p1, q1, q0],
+                           "public photos and video frames and the floor plan (exterior only): an open "
+                           "porch, its doors set back; until 25 Dec 2026 a collision wall shut it")
+            continue
         wall(kit, hit, a, c, g - 0.3, g + LOW, "steel_grey")
+    kit.box(hit, "steel_grey", (16.0, yo - 0.25, g + SOFFIT / 2), (0.12, 0.12, SOFFIT + 0.1))       # the north porch's post
     # one hollow volume: the low roof's level only where the low roof is, so the taller parts are open down to the floor
     tall = shapely.union_all([shapely.Polygon(q) for q in (HALL, MID, STRIP)])
     for q in shapely.get_parts(shapely.Polygon(OUT).difference(tall.buffer(1e-3, join_style="mitre"))):
@@ -330,7 +349,8 @@ def build(kit):
     kit.note("that block's roof 6.9 m", "2018 lidar (USGS 3DEP, tiles lidar_edge), median of the returns on it", "measured")
     kit.note("that block's brick, its flat roof's edge, no window or outer door in it (the plan draws none)",
              "chosen; no photo of it seen", "guess")
-    kit.note("collision: the truth outline shut one storey high, porches and service bay included", "choice, as _halls.py",
+    kit.note("collision: the truth outline one storey high, open at the two porches and the service bay",
+             "choice, as _halls.py",
              "guess")
     kit.note("red-brown brick, grey metal (roofs grey on the aerial and the W frame, not green), white soffits; board cream with navy letters in Pillow's plain font, "
              "not the university's lettering", photos, "seen")

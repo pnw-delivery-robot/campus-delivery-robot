@@ -52,12 +52,13 @@ SIZE_LIMITS = {            # kind: (min, max) of (long side, short side, height)
     "sign_post": ((0.04, 0.4), (0.04, 0.4), (1.8, 2.5)), "lamp_post": ((0.3, 1.3), (0.2, 0.6), (3.5, 5.5)),
     "light_pole": ((0.5, 2.6), (0.5, 0.9), (7.0, 11.0)), "planter_round": ((0.8, 1.3), (0.8, 1.3), (0.5, 1.2)),
     "planter_rect": ((1.0, 1.6), (0.5, 0.9), (0.5, 1.2)), "bike_rack": ((1.4, 2.2), (0.5, 1.0), (0.7, 1.0)),
+    "wheel_stop": ((1.6, 2.1), (0.1, 0.25), (0.08, 0.18)),
     "car_sedan": ((4.3, 5.1), (1.7, 2.0), (1.35, 1.6)), "car_suv": ((4.3, 5.0), (1.8, 2.1), (1.55, 1.85)),
     "car_pickup": ((4.8, 5.35), (1.85, 2.15), (1.65, 2.0)),
 }
 CATEGORIES = {"furniture_bench", "furniture_slab_bench", "furniture_round_table", "furniture_picnic_table", "furniture_bin",
               "furniture_bollard", "furniture_sign_post", "furniture_lamp_post", "furniture_light_pole",
-              "furniture_planter", "furniture_bike_rack", "vehicle_car"}
+              "furniture_planter", "furniture_bike_rack", "furniture_wheel_stop", "vehicle_car"}
 FAILS: list = []
 NOTES: list = []
 

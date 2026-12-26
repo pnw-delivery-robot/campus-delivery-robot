@@ -90,6 +90,7 @@ class Kit:
         self.truth, self._ground = truth, ground
         self.mats = bld.Materials(quick)
         self.nodes, self.replaced, self.motions, self.notes = [], [], [], []
+        self.open_fronts = []                 # places inside a truth outline that are open to the outdoors (open_front)
         self.eaves = {}                       # building id -> how far its walls stand inside the truth outline, and the walls
         self.open_airs = []                              # outdoor places under a roof: open_air()
         self.part = ""
@@ -395,6 +396,9 @@ class Kit:
                 nn = R @ np.array([s, 0.0])
                 tw, th = self.tile(gable)
                 m.tri(self.mat(gable), g, (nn[0], nn[1], 0), [(0, 0), (size[1] / tw, 0), (size[1] / 2 / tw, rise / th)])
+                if overhang > 0:                    # the eave past the gable is a box: its lid, or one looks in over the fascia
+                    e = s * lx / 2
+                    m.quad(self.mat(mat), Q(gx, -ly / 2, t), Q(e, -ly / 2, t), Q(e, ly / 2, t), Q(gx, ly / 2, t), (0, 0, 1))
         ring = [Q(x, y, 0)[:2] for x, y in ((-lx / 2, -ly / 2), (lx / 2, -ly / 2), (lx / 2, ly / 2), (-lx / 2, ly / 2))]
         self._band(m, mat, ring, z, t)
         self.cap(m, soffit, ring, z, False)
@@ -936,6 +940,13 @@ class Kit:
         (_open_joins) takes no wall out towards it."""
         import shapely
         self.open_airs.append(shapely.Polygon(pts).buffer(0))
+
+    def open_front(self, building_id: str, pts, why: str):
+        """An outdoor place at the ground under a building's upper floor or canopy, inside its truth outline, that the cart
+        can roll into: the collision walls stand behind it, not along the outline. The landmarks check then holds
+        the collision to the outline less this place. why: what shows that it is open."""
+        self.open_fronts.append({"building_id": building_id, "why": why,
+                                 "outline": [{"e": round(float(x), 3), "n": round(float(y), 3)} for x, y in pts]})
 
     def replaces(self, *names):
         """Nodes of the buildings or props layer this part stands in for: Unity hides them and drops their colliders."""

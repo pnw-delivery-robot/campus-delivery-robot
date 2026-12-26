@@ -1,0 +1,4835 @@
+{
+ "check": "campus_paths",
+ "version": "1.0",
+ "simulation_only": true,
+ "source_commit": "fb910f802c86cafb3f485d8cdb24e249d9fd7331",
+ "cart": {
+  "half_width_m": 0.27,
+  "height_m": 0.875,
+  "step_m": 0.02,
+  "slope": 0.217
+ },
+ "headline": {
+  "route": {
+   "from": "lmk_sulb_door11",
+   "to": "lmk_calumet_door04",
+   "joined_by_pavement": true,
+   "joined_without_a_step": true,
+   "faults": 0,
+   "real": 9
+  },
+  "all": {
+   "faults": 27,
+   "real": 133,
+   "among_houses": {
+    "faults": 91,
+    "real": 54
+   },
+   "doors": 117,
+   "reached": 101,
+   "pairs": 6786,
+   "pairs_joined_by_pavement": 5050,
+   "pairs_joined_without_a_step": 4561
+  }
+ },
+ "fault_counts": {
+  "route": {},
+  "all": {
+   "dead_end": 2,
+   "door_no_path": 16,
+   "gap": 1,
+   "island": 6,
+   "short_of_wall": 2
+  }
+ },
+ "real_counts": {
+  "route": {
+   "curb": 2,
+   "slope": 7
+  },
+  "all": {
+   "curb": 5,
+   "door_above_ground": 9,
+   "door_step": 33,
+   "lip": 9,
+   "slope": 77
+  }
+ },
+ "faults": [
+  {
+   "id": "dead_end--137_207",
+   "kind": "dead_end",
+   "e": -137.1,
+   "n": 207.2,
+   "text": "a 3.2 m walk ends on grass, nothing within 4 m ahead",
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "dead_end--137_212",
+   "kind": "dead_end",
+   "e": -137.0,
+   "n": 212.1,
+   "text": "a 3.3 m walk ends on grass, nothing within 4 m ahead",
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_calumet_door01",
+   "kind": "door_no_path",
+   "e": -126.7,
+   "n": -303.7,
+   "text": "Calumet Hall: 30.0 m of grass between the door and the paving, first at (-127.1, -303.7)",
+   "grass_m": 30.0,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_calumet_door02",
+   "kind": "door_no_path",
+   "e": -126.7,
+   "n": -309.5,
+   "text": "Calumet Hall: 30.0 m of grass between the door and the paving, first at (-127.1, -309.5)",
+   "grass_m": 30.0,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_calumet_door08",
+   "kind": "door_no_path",
+   "e": -124.2,
+   "n": -294.7,
+   "text": "Calumet Hall: 26.4 m of grass between the door and the paving, first at (-124.3, -294.3)",
+   "grass_m": 26.4,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_sulb_door09",
+   "kind": "door_no_path",
+   "e": 39.9,
+   "n": 10.9,
+   "text": "Student Union and Library: 26.0 m of grass between the door and the paving, first at (40.3, 10.9)",
+   "grass_m": 26.0,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_calumet_door06",
+   "kind": "door_no_path",
+   "e": -87.3,
+   "n": -306.1,
+   "text": "Calumet Hall: 13.2 m of grass between the door and the paving, first at (-87.1, -304.5)",
+   "grass_m": 13.2,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_calumet_door07",
+   "kind": "door_no_path",
+   "e": -114.1,
+   "n": -306.1,
+   "text": "Calumet Hall: 13.2 m of grass between the door and the paving, first at (-87.1, -304.5)",
+   "grass_m": 13.2,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_fitness_door09",
+   "kind": "door_no_path",
+   "e": 39.0,
+   "n": -422.4,
+   "text": "Purdue Fitness & Recreation Center: 10.8 m of grass between the door and the paving, first at (39.1, -421.9)",
+   "grass_m": 10.8,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_calumet_door05",
+   "kind": "door_no_path",
+   "e": -85.1,
+   "n": -301.9,
+   "text": "Calumet Hall: 10.6 m of grass between the door and the paving, first at (-85.5, -301.9)",
+   "grass_m": 10.6,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_sulb_door10",
+   "kind": "door_no_path",
+   "e": 54.9,
+   "n": 8.1,
+   "text": "Student Union and Library: 8.8 m of grass between the door and the paving, first at (55.3, 8.1)",
+   "grass_m": 8.8,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_schneider_door02",
+   "kind": "door_no_path",
+   "e": 365.1,
+   "n": 423.8,
+   "text": "Schneider Avenue Building: 7.8 m of grass between the door and the paving, first at (365.1, 424.3)",
+   "grass_m": 7.8,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_calumet_door03",
+   "kind": "door_no_path",
+   "e": -73.9,
+   "n": -319.5,
+   "text": "Calumet Hall: 5.6 m of grass between the door and the paving, first at (-73.5, -319.5)",
+   "grass_m": 5.6,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_powers_door08",
+   "kind": "door_no_path",
+   "e": -94.4,
+   "n": 235.0,
+   "text": "Donald S. Powers Computer Education Building: 5.6 m of grass between the door and the paving, first at (-94.5, 235.5)",
+   "grass_m": 5.6,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_potter_door04",
+   "kind": "door_no_path",
+   "e": -78.6,
+   "n": 203.8,
+   "text": "Andrey A. Potter Laboratory Building: 5.2 m of grass between the door and the paving, first at (-78.7, 203.3)",
+   "grass_m": 5.2,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_powers_door14",
+   "kind": "door_no_path",
+   "e": -87.5,
+   "n": 197.3,
+   "text": "Donald S. Powers Computer Education Building: 3.2 m of grass between the door and the paving, first at (-87.5, 197.7)",
+   "grass_m": 3.2,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_nelson_door01",
+   "kind": "door_no_path",
+   "e": -39.5,
+   "n": -98.8,
+   "text": "Nils K. Nelson Bioscience Innovation Building: 2.4 m of grass between the door and the paving, first at (-39.9, -98.7)",
+   "grass_m": 2.4,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_no_path-lmk_peregrine_door03",
+   "kind": "door_no_path",
+   "e": 165.1,
+   "n": -414.2,
+   "text": "Peregrine Hall: 2.0 m of grass between the door and the paving, first at (154.5, -409.3)",
+   "grass_m": 2.0,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "gap--114_250",
+   "kind": "gap",
+   "e": -114.3,
+   "n": 249.8,
+   "text": "a 2.2 m walk stops 3.2 m short of the paving ahead",
+   "grass_m": 3.2,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "island--69_394",
+   "kind": "island",
+   "e": -69.0,
+   "n": 394.4,
+   "text": "53 m2 of paving on its own, 0.2 m of grass from the network",
+   "area_m2": 52.6,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "island-114_285",
+   "kind": "island",
+   "e": 114.1,
+   "n": 285.0,
+   "text": "303 m2 of paving on its own, over 6 m from the network",
+   "area_m2": 303.1,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "island-118_313",
+   "kind": "island",
+   "e": 118.6,
+   "n": 313.0,
+   "text": "230 m2 of paving on its own, 3.8 m of grass from the network",
+   "area_m2": 230.0,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "island-126_88",
+   "kind": "island",
+   "e": 126.4,
+   "n": 87.9,
+   "text": "13 m2 of paving on its own, 1.9 m of grass from the network",
+   "area_m2": 13.1,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "island-126_92",
+   "kind": "island",
+   "e": 126.4,
+   "n": 92.2,
+   "text": "51 m2 of paving on its own, 3.9 m of grass from the network",
+   "area_m2": 50.6,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "island-129_250",
+   "kind": "island",
+   "e": 129.2,
+   "n": 249.9,
+   "text": "191 m2 of paving on its own, 7.2 m of grass from the network",
+   "area_m2": 191.3,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "short_of_wall--83_209",
+   "kind": "short_of_wall",
+   "e": -82.2,
+   "n": 207.5,
+   "text": "a 2.0 m walk stops 1.2 m short of a building",
+   "grass_m": 1.2,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "short_of_wall-133_150",
+   "kind": "short_of_wall",
+   "e": 132.7,
+   "n": 149.5,
+   "text": "a 1.6 m walk stops 0.0 m short of a building",
+   "grass_m": 0.0,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "dead_end--112_-392",
+   "kind": "dead_end",
+   "e": -111.6,
+   "n": -391.2,
+   "text": "a 1.7 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end--177_-42",
+   "kind": "dead_end",
+   "e": -176.8,
+   "n": -41.6,
+   "text": "a 1.3 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end--177_-55",
+   "kind": "dead_end",
+   "e": -177.2,
+   "n": -54.6,
+   "text": "a 3.2 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end--178_-12",
+   "kind": "dead_end",
+   "e": -177.7,
+   "n": -12.4,
+   "text": "a 1.8 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end--178_-153",
+   "kind": "dead_end",
+   "e": -177.9,
+   "n": -152.8,
+   "text": "a 3.8 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end--178_-252",
+   "kind": "dead_end",
+   "e": -178.3,
+   "n": -251.5,
+   "text": "a 2.0 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end--178_-85",
+   "kind": "dead_end",
+   "e": -177.8,
+   "n": -85.5,
+   "text": "a 3.0 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end--179_-237",
+   "kind": "dead_end",
+   "e": -178.7,
+   "n": -237.5,
+   "text": "a 3.2 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end--181_-8",
+   "kind": "dead_end",
+   "e": -180.6,
+   "n": -7.6,
+   "text": "a 1.4 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end--184_178",
+   "kind": "dead_end",
+   "e": -183.9,
+   "n": 178.3,
+   "text": "a 1.6 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-103_466",
+   "kind": "dead_end",
+   "e": 102.8,
+   "n": 465.9,
+   "text": "a 1.4 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-237_-47",
+   "kind": "dead_end",
+   "e": 237.3,
+   "n": -46.6,
+   "text": "a 1.6 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-237_-51",
+   "kind": "dead_end",
+   "e": 237.3,
+   "n": -51.0,
+   "text": "a 1.6 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-277_378",
+   "kind": "dead_end",
+   "e": 277.1,
+   "n": 378.2,
+   "text": "a 2.2 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-340_272",
+   "kind": "dead_end",
+   "e": 340.2,
+   "n": 271.8,
+   "text": "a 2.3 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-341_233",
+   "kind": "dead_end",
+   "e": 341.3,
+   "n": 233.5,
+   "text": "a 1.2 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-342_-104",
+   "kind": "dead_end",
+   "e": 342.2,
+   "n": -103.8,
+   "text": "a 1.2 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-342_-6",
+   "kind": "dead_end",
+   "e": 341.9,
+   "n": -6.4,
+   "text": "a 1.2 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-343_85",
+   "kind": "dead_end",
+   "e": 342.6,
+   "n": 84.7,
+   "text": "a 2.2 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-344_-60",
+   "kind": "dead_end",
+   "e": 343.5,
+   "n": -59.9,
+   "text": "a 3.0 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-344_466",
+   "kind": "dead_end",
+   "e": 343.7,
+   "n": 466.1,
+   "text": "a 1.3 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-349_-174",
+   "kind": "dead_end",
+   "e": 349.1,
+   "n": -173.7,
+   "text": "a 1.7 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-351_241",
+   "kind": "dead_end",
+   "e": 350.5,
+   "n": 241.1,
+   "text": "a 2.5 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-359_-349",
+   "kind": "dead_end",
+   "e": 358.7,
+   "n": -349.4,
+   "text": "a 1.4 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-364_327",
+   "kind": "dead_end",
+   "e": 364.0,
+   "n": 326.5,
+   "text": "a 1.2 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-374_314",
+   "kind": "dead_end",
+   "e": 374.1,
+   "n": 313.8,
+   "text": "a 1.0 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-380_302",
+   "kind": "dead_end",
+   "e": 379.6,
+   "n": 302.1,
+   "text": "a 4.4 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-75_-266",
+   "kind": "dead_end",
+   "e": 75.5,
+   "n": -266.1,
+   "text": "a 1.2 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "dead_end-78_-71",
+   "kind": "dead_end",
+   "e": 78.4,
+   "n": -71.2,
+   "text": "a 3.2 m walk ends on grass, nothing within 4 m ahead",
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-271_465",
+   "kind": "gap",
+   "e": 271.1,
+   "n": 465.3,
+   "text": "a 2.8 m walk stops 4.0 m short of the paving ahead",
+   "grass_m": 4.0,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-343_143",
+   "kind": "gap",
+   "e": 343.2,
+   "n": 143.3,
+   "text": "a 1.5 m walk stops 3.6 m short of the paving ahead",
+   "grass_m": 3.6,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap--112_-490",
+   "kind": "gap",
+   "e": -111.9,
+   "n": -489.8,
+   "text": "a 2.3 m walk stops 3.2 m short of the paving ahead",
+   "grass_m": 3.2,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-340_194",
+   "kind": "gap",
+   "e": 339.9,
+   "n": 193.5,
+   "text": "a 1.6 m walk stops 3.2 m short of the paving ahead",
+   "grass_m": 3.2,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap--111_-504",
+   "kind": "gap",
+   "e": -110.8,
+   "n": -504.2,
+   "text": "a 0.8 m walk stops 3.1 m short of the paving ahead",
+   "grass_m": 3.1,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap--177_-36",
+   "kind": "gap",
+   "e": -176.7,
+   "n": -35.7,
+   "text": "a 2.0 m walk stops 3.0 m short of the paving ahead",
+   "grass_m": 3.0,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-342_106",
+   "kind": "gap",
+   "e": 341.5,
+   "n": 105.5,
+   "text": "a 1.4 m walk stops 3.0 m short of the paving ahead",
+   "grass_m": 3.0,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-237_-156",
+   "kind": "gap",
+   "e": 237.5,
+   "n": -155.5,
+   "text": "a 1.4 m walk stops 2.4 m short of the paving ahead",
+   "grass_m": 2.4,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-77_-140",
+   "kind": "gap",
+   "e": 77.3,
+   "n": -140.1,
+   "text": "a 1.0 m walk stops 2.0 m short of the paving ahead",
+   "grass_m": 2.0,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-341_-209",
+   "kind": "gap",
+   "e": 341.1,
+   "n": -209.2,
+   "text": "a 1.2 m walk stops 1.8 m short of the paving ahead",
+   "grass_m": 1.8,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-371_322",
+   "kind": "gap",
+   "e": 371.1,
+   "n": 322.0,
+   "text": "a 0.8 m walk stops 1.8 m short of the paving ahead",
+   "grass_m": 1.8,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-371_324",
+   "kind": "gap",
+   "e": 371.3,
+   "n": 323.9,
+   "text": "a 1.0 m walk stops 1.8 m short of the paving ahead",
+   "grass_m": 1.8,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-74_-2",
+   "kind": "gap",
+   "e": 73.7,
+   "n": -2.2,
+   "text": "a 1.2 m walk stops 1.8 m short of the paving ahead",
+   "grass_m": 1.8,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-237_-166",
+   "kind": "gap",
+   "e": 237.5,
+   "n": -166.4,
+   "text": "a 1.4 m walk stops 1.7 m short of the paving ahead",
+   "grass_m": 1.7,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-350_233",
+   "kind": "gap",
+   "e": 349.6,
+   "n": 233.5,
+   "text": "a 3.5 m walk stops 1.6 m short of the paving ahead",
+   "grass_m": 1.6,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-168_467",
+   "kind": "gap",
+   "e": 168.4,
+   "n": 466.9,
+   "text": "a 1.3 m walk stops 1.5 m short of the paving ahead",
+   "grass_m": 1.5,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-348_235",
+   "kind": "gap",
+   "e": 348.1,
+   "n": 235.3,
+   "text": "a 0.8 m walk stops 1.5 m short of the paving ahead",
+   "grass_m": 1.5,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-348_-282",
+   "kind": "gap",
+   "e": 348.3,
+   "n": -281.8,
+   "text": "a 1.0 m walk stops 1.4 m short of the paving ahead",
+   "grass_m": 1.4,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-383_468",
+   "kind": "gap",
+   "e": 382.7,
+   "n": 468.0,
+   "text": "a 1.9 m walk stops 1.3 m short of the paving ahead",
+   "grass_m": 1.3,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-51_468",
+   "kind": "gap",
+   "e": 50.5,
+   "n": 468.0,
+   "text": "a 0.8 m walk stops 1.3 m short of the paving ahead",
+   "grass_m": 1.3,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-334_118",
+   "kind": "gap",
+   "e": 334.2,
+   "n": 118.0,
+   "text": "a 2.6 m walk stops 1.2 m short of the paving ahead",
+   "grass_m": 1.2,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap--17_465",
+   "kind": "gap",
+   "e": -17.2,
+   "n": 465.1,
+   "text": "a 0.8 m walk stops 1.0 m short of the paving ahead",
+   "grass_m": 1.0,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap--217_468",
+   "kind": "gap",
+   "e": -216.6,
+   "n": 467.8,
+   "text": "a 1.7 m walk stops 1.0 m short of the paving ahead",
+   "grass_m": 1.0,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap--163_-308",
+   "kind": "gap",
+   "e": -163.3,
+   "n": -308.4,
+   "text": "a 1.3 m walk stops 0.9 m short of the paving ahead",
+   "grass_m": 0.9,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-237_49",
+   "kind": "gap",
+   "e": 237.1,
+   "n": 49.4,
+   "text": "a 1.6 m walk stops 0.9 m short of the paving ahead",
+   "grass_m": 0.9,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-137_-152",
+   "kind": "gap",
+   "e": 137.4,
+   "n": -151.6,
+   "text": "a 1.6 m walk stops 0.8 m short of the paving ahead",
+   "grass_m": 0.8,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-137_-163",
+   "kind": "gap",
+   "e": 137.5,
+   "n": -163.1,
+   "text": "a 1.6 m walk stops 0.5 m short of the paving ahead",
+   "grass_m": 0.5,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-337_-315",
+   "kind": "gap",
+   "e": 336.8,
+   "n": -315.3,
+   "text": "a 1.2 m walk stops 0.5 m short of the paving ahead",
+   "grass_m": 0.5,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-389_460",
+   "kind": "gap",
+   "e": 389.0,
+   "n": 460.4,
+   "text": "a 1.0 m walk stops 0.5 m short of the paving ahead",
+   "grass_m": 0.5,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap--111_-519",
+   "kind": "gap",
+   "e": -110.8,
+   "n": -518.5,
+   "text": "a 1.2 m walk stops 0.4 m short of the paving ahead",
+   "grass_m": 0.4,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-339_13",
+   "kind": "gap",
+   "e": 339.4,
+   "n": 12.6,
+   "text": "a 1.0 m walk stops 0.4 m short of the paving ahead",
+   "grass_m": 0.4,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-217_456",
+   "kind": "gap",
+   "e": 216.6,
+   "n": 456.5,
+   "text": "a 0.8 m walk stops 0.3 m short of the paving ahead",
+   "grass_m": 0.3,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-334_328",
+   "kind": "gap",
+   "e": 334.0,
+   "n": 327.6,
+   "text": "a 1.4 m walk stops 0.2 m short of the paving ahead",
+   "grass_m": 0.2,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap--174_-72",
+   "kind": "gap",
+   "e": -173.9,
+   "n": -72.2,
+   "text": "a 0.8 m walk stops 0.1 m short of the paving ahead",
+   "grass_m": 0.0,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-350_223",
+   "kind": "gap",
+   "e": 349.9,
+   "n": 222.8,
+   "text": "a 3.4 m walk stops 0.1 m short of the paving ahead",
+   "grass_m": 0.0,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "gap-83_465",
+   "kind": "gap",
+   "e": 83.2,
+   "n": 464.8,
+   "text": "a 1.0 m walk stops 0.1 m short of the paving ahead",
+   "grass_m": 0.0,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "island--175_-37",
+   "kind": "island",
+   "e": -175.3,
+   "n": -36.8,
+   "text": "10 m2 of paving on its own, 1.8 m of grass from the network",
+   "area_m2": 10.3,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "island-237_-155",
+   "kind": "island",
+   "e": 236.9,
+   "n": -155.5,
+   "text": "155 m2 of paving on its own, 2.2 m of grass from the network",
+   "area_m2": 154.6,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "island-339_12",
+   "kind": "island",
+   "e": 339.1,
+   "n": 12.4,
+   "text": "20 m2 of paving on its own, 0.5 m of grass from the network",
+   "area_m2": 19.6,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "island-340_-104",
+   "kind": "island",
+   "e": 339.6,
+   "n": -104.0,
+   "text": "3 m2 of paving on its own, 0.6 m of grass from the network",
+   "area_m2": 3.1,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "island-340_236",
+   "kind": "island",
+   "e": 340.5,
+   "n": 235.6,
+   "text": "36 m2 of paving on its own, 2.8 m of grass from the network",
+   "area_m2": 35.7,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "island-344_192",
+   "kind": "island",
+   "e": 344.0,
+   "n": 192.2,
+   "text": "18 m2 of paving on its own, 2.8 m of grass from the network",
+   "area_m2": 18.3,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "island-345_-224",
+   "kind": "island",
+   "e": 345.5,
+   "n": -223.8,
+   "text": "10 m2 of paving on its own, 4.0 m of grass from the network",
+   "area_m2": 10.0,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "island-347_33",
+   "kind": "island",
+   "e": 346.9,
+   "n": 32.9,
+   "text": "23 m2 of paving on its own, 3.6 m of grass from the network",
+   "area_m2": 22.9,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "island-348_233",
+   "kind": "island",
+   "e": 348.5,
+   "n": 233.4,
+   "text": "37 m2 of paving on its own, over 6 m from the network",
+   "area_m2": 36.9,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "island-349_-193",
+   "kind": "island",
+   "e": 349.2,
+   "n": -193.5,
+   "text": "65 m2 of paving on its own, 2.4 m of grass from the network",
+   "area_m2": 64.9,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "island-350_-282",
+   "kind": "island",
+   "e": 350.0,
+   "n": -282.4,
+   "text": "9 m2 of paving on its own, 0.6 m of grass from the network",
+   "area_m2": 9.1,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "island-366_331",
+   "kind": "island",
+   "e": 365.7,
+   "n": 331.4,
+   "text": "16 m2 of paving on its own, 6.9 m of grass from the network",
+   "area_m2": 15.6,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "link_off_pavement--73_-558_-73_-511-g0",
+   "kind": "link_off_pavement",
+   "e": -73.2,
+   "n": -539.3,
+   "text": "37.1 m of a route link over grass",
+   "grass_m": 37.1,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "short_of_wall--180_-269",
+   "kind": "short_of_wall",
+   "e": -179.6,
+   "n": -269.0,
+   "text": "a 3.2 m walk stops 3.8 m short of a building",
+   "grass_m": 3.8,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "short_of_wall-180_35",
+   "kind": "short_of_wall",
+   "e": 179.7,
+   "n": 35.2,
+   "text": "a 3.8 m walk stops 3.7 m short of a building",
+   "grass_m": 3.6,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "short_of_wall-350_148",
+   "kind": "short_of_wall",
+   "e": 349.9,
+   "n": 147.9,
+   "text": "a 1.2 m walk stops 3.6 m short of a building",
+   "grass_m": 3.6,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "short_of_wall--176_-75",
+   "kind": "short_of_wall",
+   "e": -176.2,
+   "n": -74.9,
+   "text": "a 1.4 m walk stops 2.9 m short of a building",
+   "grass_m": 2.9,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "short_of_wall-364_322",
+   "kind": "short_of_wall",
+   "e": 363.6,
+   "n": 322.2,
+   "text": "a 1.8 m walk stops 2.4 m short of a building",
+   "grass_m": 2.4,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "short_of_wall--177_-93",
+   "kind": "short_of_wall",
+   "e": -177.4,
+   "n": -93.2,
+   "text": "a 1.0 m walk stops 1.8 m short of a building",
+   "grass_m": 1.8,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "short_of_wall--184_159",
+   "kind": "short_of_wall",
+   "e": -183.8,
+   "n": 159.1,
+   "text": "a 1.6 m walk stops 1.8 m short of a building",
+   "grass_m": 1.8,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "short_of_wall-351_82",
+   "kind": "short_of_wall",
+   "e": 350.8,
+   "n": 82.0,
+   "text": "a 3.2 m walk stops 1.8 m short of a building",
+   "grass_m": 1.8,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "short_of_wall-352_-255",
+   "kind": "short_of_wall",
+   "e": 351.8,
+   "n": -254.6,
+   "text": "a 2.8 m walk stops 1.8 m short of a building",
+   "grass_m": 1.8,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "short_of_wall-351_-84",
+   "kind": "short_of_wall",
+   "e": 350.8,
+   "n": -84.1,
+   "text": "a 3.8 m walk stops 1.4 m short of a building",
+   "grass_m": 1.4,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "short_of_wall-349_174",
+   "kind": "short_of_wall",
+   "e": 349.3,
+   "n": 173.9,
+   "text": "a 4.8 m walk stops 1.0 m short of a building",
+   "grass_m": 1.0,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "short_of_wall-347_85",
+   "kind": "short_of_wall",
+   "e": 346.8,
+   "n": 84.9,
+   "text": "a 2.4 m walk stops 0.0 m short of a building",
+   "grass_m": 0.0,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "short_of_wall-348_299",
+   "kind": "short_of_wall",
+   "e": 348.0,
+   "n": 299.5,
+   "text": "a 4.8 m walk stops 0.0 m short of a building",
+   "grass_m": 0.0,
+   "area": "houses",
+   "route": false
+  }
+ ],
+ "real": [
+  {
+   "id": "curb--127_-184_-68_-260-1",
+   "kind": "curb",
+   "e": -69.3,
+   "n": -260.4,
+   "text": "54 mm step on a route link, over what the cart climbs",
+   "height_m": 0.054,
+   "climbs": false,
+   "area": "campus",
+   "route": true
+  },
+  {
+   "id": "curb--68_-260_-58_-260-1",
+   "kind": "curb",
+   "e": -66.7,
+   "n": -260.3,
+   "text": "54 mm step on a route link, over what the cart climbs",
+   "height_m": 0.054,
+   "climbs": false,
+   "area": "campus",
+   "route": true
+  },
+  {
+   "id": "slope--68_-149_-62_-149-0",
+   "kind": "slope",
+   "e": -65.4,
+   "n": -149.4,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": true
+  },
+  {
+   "id": "slope--68_-162_-62_-162-0",
+   "kind": "slope",
+   "e": -65.4,
+   "n": -162.2,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": true
+  },
+  {
+   "id": "slope--68_-260_-68_-246-0",
+   "kind": "slope",
+   "e": -68.0,
+   "n": -259.9,
+   "text": "9.8 % over 1.0 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": true
+  },
+  {
+   "id": "slope--73_-78_-73_2-0",
+   "kind": "slope",
+   "e": -73.4,
+   "n": -31.9,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": true
+  },
+  {
+   "id": "slope--73_2_-52_14-0",
+   "kind": "slope",
+   "e": -66.7,
+   "n": 5.4,
+   "text": "8.8 % over 2.2 m on a route link",
+   "slope": 0.088,
+   "climbs": true,
+   "area": "campus",
+   "route": true
+  },
+  {
+   "id": "slope--77_-290_-68_-260-0",
+   "kind": "slope",
+   "e": -68.0,
+   "n": -261.1,
+   "text": "9.1 % over 1.4 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": true
+  },
+  {
+   "id": "slope--77_-290_-68_-260-1",
+   "kind": "slope",
+   "e": -68.0,
+   "n": -268.9,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": true
+  },
+  {
+   "id": "curb--42_-528_-38_-463-1",
+   "kind": "curb",
+   "e": -41.6,
+   "n": -519.8,
+   "text": "150 mm step on a route link, over what the cart climbs",
+   "height_m": 0.15,
+   "climbs": false,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "curb-336_434_420_386-1",
+   "kind": "curb",
+   "e": 399.8,
+   "n": 433.4,
+   "text": "150 mm step on a route link, over what the cart climbs",
+   "height_m": 0.15,
+   "climbs": false,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "curb--41_281_-33_273-1",
+   "kind": "curb",
+   "e": -38.1,
+   "n": 280.5,
+   "text": "108 mm step on a route link, over what the cart climbs",
+   "height_m": 0.108,
+   "climbs": false,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_above_ground-lmk_powers_door13",
+   "kind": "door_above_ground",
+   "e": -71.1,
+   "n": 200.2,
+   "text": "Donald S. Powers Computer Education Building: door 4.12 m up (a dock, stairs or a bridge)",
+   "height_m": 4.12,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_above_ground-lmk_gyte_door09",
+   "kind": "door_above_ground",
+   "e": -70.3,
+   "n": 124.9,
+   "text": "Millard E. Gyte Science Building: door 1.70 m up (a dock, stairs or a bridge)",
+   "height_m": 1.7,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_above_ground-lmk_gyte_door10",
+   "kind": "door_above_ground",
+   "e": -71.7,
+   "n": 139.4,
+   "text": "Millard E. Gyte Science Building: door 1.70 m up (a dock, stairs or a bridge)",
+   "height_m": 1.7,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_above_ground-lmk_gyte_door13",
+   "kind": "door_above_ground",
+   "e": -17.0,
+   "n": 132.5,
+   "text": "Gyte Annex: door 1.55 m up (a dock, stairs or a bridge)",
+   "height_m": 1.55,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_above_ground-lmk_gyte_door14",
+   "kind": "door_above_ground",
+   "e": -19.9,
+   "n": 129.8,
+   "text": "Gyte Annex: door 1.55 m up (a dock, stairs or a bridge)",
+   "height_m": 1.55,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_above_ground-lmk_sulb_door01",
+   "kind": "door_above_ground",
+   "e": -49.4,
+   "n": -2.8,
+   "text": "Student Union and Library: door 1.35 m up (a dock, stairs or a bridge)",
+   "height_m": 1.35,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_above_ground-lmk_sulb_door02",
+   "kind": "door_above_ground",
+   "e": -49.4,
+   "n": -0.3,
+   "text": "Student Union and Library: door 1.35 m up (a dock, stairs or a bridge)",
+   "height_m": 1.35,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_above_ground-lmk_sulb_door03",
+   "kind": "door_above_ground",
+   "e": -49.4,
+   "n": -4.6,
+   "text": "Student Union and Library: door 1.35 m up (a dock, stairs or a bridge)",
+   "height_m": 1.35,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_above_ground-lmk_sulb_door04",
+   "kind": "door_above_ground",
+   "e": -49.4,
+   "n": 1.5,
+   "text": "Student Union and Library: door 1.35 m up (a dock, stairs or a bridge)",
+   "height_m": 1.35,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_anderson_door01",
+   "kind": "door_step",
+   "e": -90.9,
+   "n": 347.8,
+   "text": "Edward D. Anderson Building: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_fitness_door05",
+   "kind": "door_step",
+   "e": 46.5,
+   "n": -482.8,
+   "text": "Purdue Fitness & Recreation Center: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_fitness_door06",
+   "kind": "door_step",
+   "e": 52.1,
+   "n": -437.7,
+   "text": "Purdue Fitness & Recreation Center: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_fitness_door07",
+   "kind": "door_step",
+   "e": 52.0,
+   "n": -443.8,
+   "text": "Purdue Fitness & Recreation Center: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_fitness_door08",
+   "kind": "door_step",
+   "e": 51.8,
+   "n": -462.1,
+   "text": "Purdue Fitness & Recreation Center: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_gyte_door11",
+   "kind": "door_step",
+   "e": -24.3,
+   "n": 127.5,
+   "text": "Millard E. Gyte Science Building: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_gyte_door12",
+   "kind": "door_step",
+   "e": -22.2,
+   "n": 127.5,
+   "text": "Millard E. Gyte Science Building: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_nelson_door02",
+   "kind": "door_step",
+   "e": 44.8,
+   "n": -97.0,
+   "text": "Nils K. Nelson Bioscience Innovation Building: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_nelson_door03",
+   "kind": "door_step",
+   "e": 44.7,
+   "n": -88.1,
+   "text": "Nils K. Nelson Bioscience Innovation Building: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_porter_door01",
+   "kind": "door_step",
+   "e": 69.7,
+   "n": 101.9,
+   "text": "Gene Stratton Porter Hall: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_potter_door05",
+   "kind": "door_step",
+   "e": -50.6,
+   "n": 192.6,
+   "text": "Andrey A. Potter Laboratory Building: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_powers_door12",
+   "kind": "door_step",
+   "e": -69.1,
+   "n": 195.3,
+   "text": "Donald S. Powers Computer Education Building: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_schneider_door01",
+   "kind": "door_step",
+   "e": 365.3,
+   "n": 361.9,
+   "text": "Schneider Avenue Building: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_schneider_door04",
+   "kind": "door_step",
+   "e": 395.4,
+   "n": 397.1,
+   "text": "Schneider Avenue Building: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_schneider_door05",
+   "kind": "door_step",
+   "e": 395.4,
+   "n": 405.7,
+   "text": "Schneider Avenue Building: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_services_door03",
+   "kind": "door_step",
+   "e": 176.7,
+   "n": 347.6,
+   "text": "University Services: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_services_door04",
+   "kind": "door_step",
+   "e": 176.7,
+   "n": 354.1,
+   "text": "University Services: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_services_door05",
+   "kind": "door_step",
+   "e": 176.6,
+   "n": 361.1,
+   "text": "University Services: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_services_door06",
+   "kind": "door_step",
+   "e": 114.2,
+   "n": 349.8,
+   "text": "University Services: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_services_door07",
+   "kind": "door_step",
+   "e": 69.6,
+   "n": 286.0,
+   "text": "Purdue University Police: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_services_door09",
+   "kind": "door_step",
+   "e": 54.4,
+   "n": 309.8,
+   "text": "Purdue University Police: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_services_door10",
+   "kind": "door_step",
+   "e": 47.9,
+   "n": 309.8,
+   "text": "Purdue University Police: 150 mm step within 1.5 m of the door",
+   "height_m": 0.15,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_porter_door03",
+   "kind": "door_step",
+   "e": 45.4,
+   "n": 88.1,
+   "text": "Gene Stratton Porter Hall: 40 mm step within 1.5 m of the door",
+   "height_m": 0.04,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_garage_door01",
+   "kind": "door_step",
+   "e": 133.6,
+   "n": 148.9,
+   "text": "169th St. Parking Garage: 15 mm step within 1.5 m of the door",
+   "height_m": 0.015,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_peregrine_door04",
+   "kind": "door_step",
+   "e": 120.9,
+   "n": -413.8,
+   "text": "Peregrine Hall: 15 mm step within 1.5 m of the door",
+   "height_m": 0.015,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_porter_door02",
+   "kind": "door_step",
+   "e": 123.4,
+   "n": 88.5,
+   "text": "Gene Stratton Porter Hall: 15 mm step within 1.5 m of the door",
+   "height_m": 0.015,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_gyte_door02b",
+   "kind": "door_step",
+   "e": -119.4,
+   "n": 124.8,
+   "text": "Millard E. Gyte Science Building: 10 mm step within 1.5 m of the door",
+   "height_m": 0.01,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_gyte_door02b",
+   "kind": "door_step",
+   "e": -120.8,
+   "n": 124.8,
+   "text": "Millard E. Gyte Science Building: 10 mm step within 1.5 m of the door",
+   "height_m": 0.01,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_gyte_door03",
+   "kind": "door_step",
+   "e": -75.6,
+   "n": 102.4,
+   "text": "Millard E. Gyte Science Building: 10 mm step within 1.5 m of the door",
+   "height_m": 0.01,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_sulb_door05",
+   "kind": "door_step",
+   "e": 0.8,
+   "n": -32.4,
+   "text": "Student Union and Library: 10 mm step within 1.5 m of the door",
+   "height_m": 0.01,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_sulb_door06",
+   "kind": "door_step",
+   "e": 3.9,
+   "n": -32.4,
+   "text": "Student Union and Library: 10 mm step within 1.5 m of the door",
+   "height_m": 0.01,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_sulb_door07",
+   "kind": "door_step",
+   "e": 16.7,
+   "n": -32.4,
+   "text": "Student Union and Library: 10 mm step within 1.5 m of the door",
+   "height_m": 0.01,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "door_step-lmk_sulb_door08",
+   "kind": "door_step",
+   "e": 19.7,
+   "n": -32.4,
+   "text": "Student Union and Library: 10 mm step within 1.5 m of the door",
+   "height_m": 0.01,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "lip--41_281_-33_288-2",
+   "kind": "lip",
+   "e": -38.9,
+   "n": 282.3,
+   "text": "34 mm step on a route link, over what the cart climbs",
+   "height_m": 0.034,
+   "climbs": false,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "lip--41_281_-33_273-1",
+   "kind": "lip",
+   "e": -39.6,
+   "n": 279.6,
+   "text": "24 mm step on a route link, over what the cart climbs",
+   "height_m": 0.024,
+   "climbs": false,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "lip--62_280_-51_280-1",
+   "kind": "lip",
+   "e": -59.6,
+   "n": 282.4,
+   "text": "15 mm step on a route link",
+   "height_m": 0.015,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "lip-112_161_121_153-1",
+   "kind": "lip",
+   "e": 119.7,
+   "n": 154.2,
+   "text": "15 mm step on a route link",
+   "height_m": 0.015,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "lip-212_-452_214_-433-1",
+   "kind": "lip",
+   "e": 211.6,
+   "n": -449.0,
+   "text": "15 mm step on a route link",
+   "height_m": 0.015,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "lip-212_-452_214_-433-3",
+   "kind": "lip",
+   "e": 211.5,
+   "n": -445.6,
+   "text": "15 mm step on a route link",
+   "height_m": 0.015,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "lip-212_-452_214_-433-5",
+   "kind": "lip",
+   "e": 212.0,
+   "n": -444.6,
+   "text": "15 mm step on a route link",
+   "height_m": 0.015,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "lip-212_-452_214_-433-7",
+   "kind": "lip",
+   "e": 213.5,
+   "n": -441.1,
+   "text": "15 mm step on a route link",
+   "height_m": 0.015,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "lip-212_-452_214_-433-9",
+   "kind": "lip",
+   "e": 214.0,
+   "n": -440.1,
+   "text": "15 mm step on a route link",
+   "height_m": 0.015,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--12_349_-11_434-0",
+   "kind": "slope",
+   "e": -10.4,
+   "n": 375.9,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--12_349_-11_434-1",
+   "kind": "slope",
+   "e": -10.8,
+   "n": 360.6,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--12_349_-11_434-2",
+   "kind": "slope",
+   "e": -11.4,
+   "n": 351.4,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--12_463_400_458-2",
+   "kind": "slope",
+   "e": 121.1,
+   "n": 461.6,
+   "text": "9.9 % over 2.3 m on a route link",
+   "slope": 0.099,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--12_463_400_458-3",
+   "kind": "slope",
+   "e": 131.9,
+   "n": 461.5,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--13_-341_-4_-341-0",
+   "kind": "slope",
+   "e": -12.4,
+   "n": -340.6,
+   "text": "9.8 % over 1.0 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--152_-126_-126_-126-0",
+   "kind": "slope",
+   "e": -140.4,
+   "n": -125.8,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--152_-126_-126_-126-1",
+   "kind": "slope",
+   "e": -135.1,
+   "n": -125.8,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--161_-346_-152_-126-0",
+   "kind": "slope",
+   "e": -151.7,
+   "n": -180.6,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--163_343_-128_342-0",
+   "kind": "slope",
+   "e": -138.9,
+   "n": 342.9,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--163_343_-128_342-1",
+   "kind": "slope",
+   "e": -132.1,
+   "n": 342.7,
+   "text": "9.2 % over 2.3 m on a route link",
+   "slope": 0.092,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--27_-341_-13_-341-0",
+   "kind": "slope",
+   "e": -25.7,
+   "n": -341.1,
+   "text": "9.1 % over 1.9 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--27_-341_-13_-341-1",
+   "kind": "slope",
+   "e": -13.6,
+   "n": -340.6,
+   "text": "9.1 % over 1.4 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--2_-360_-2_-347-0",
+   "kind": "slope",
+   "e": -1.9,
+   "n": -348.2,
+   "text": "9.1 % over 2.1 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--2_-360_-2_-347-1",
+   "kind": "slope",
+   "e": -1.8,
+   "n": -359.6,
+   "text": "6.8 % over 0.8 m on a route link",
+   "slope": 0.068,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--2_-364_-2_-360-0",
+   "kind": "slope",
+   "e": -1.8,
+   "n": -360.8,
+   "text": "9.1 % over 1.6 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--2_-374_-2_-364-0",
+   "kind": "slope",
+   "e": -1.6,
+   "n": -363.7,
+   "text": "9.8 % over 1.6 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--2_-374_-2_-364-0",
+   "kind": "slope",
+   "e": -1.6,
+   "n": -364.9,
+   "text": "6.8 % over 0.8 m on a route link",
+   "slope": 0.068,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--2_-374_-2_-364-1",
+   "kind": "slope",
+   "e": -1.6,
+   "n": -369.4,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--2_137_-2_145-0",
+   "kind": "slope",
+   "e": -2.0,
+   "n": 143.6,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--35_434_-11_434-0",
+   "kind": "slope",
+   "e": -34.6,
+   "n": 433.7,
+   "text": "5.3 % over 0.7 m on a route link",
+   "slope": 0.053,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--41_281_-33_273-8",
+   "kind": "slope",
+   "e": -38.9,
+   "n": 278.8,
+   "text": "8.6 % over 1.4 m on a route link",
+   "slope": 0.086,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--41_281_-33_280-0",
+   "kind": "slope",
+   "e": -38.6,
+   "n": 280.5,
+   "text": "6.6 % over 0.9 m on a route link",
+   "slope": 0.066,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--41_281_-33_280-1",
+   "kind": "slope",
+   "e": -39.5,
+   "n": 281.7,
+   "text": "8.8 % over 1.5 m on a route link",
+   "slope": 0.088,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--42_177_-42_232-0",
+   "kind": "slope",
+   "e": -42.1,
+   "n": 190.4,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--43_140_-2_137-0",
+   "kind": "slope",
+   "e": -5.8,
+   "n": 137.4,
+   "text": "9.7 % over 2.2 m on a route link",
+   "slope": 0.097,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--56_134_-43_140-0",
+   "kind": "slope",
+   "e": -54.4,
+   "n": 134.5,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--71_180_-42_177-0",
+   "kind": "slope",
+   "e": -45.4,
+   "n": 177.0,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--71_435_-35_434-0",
+   "kind": "slope",
+   "e": -35.7,
+   "n": 433.7,
+   "text": "9.8 % over 1.7 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--71_435_-64_415-0",
+   "kind": "slope",
+   "e": -70.6,
+   "n": 421.8,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--73_2_-51_-37-0",
+   "kind": "slope",
+   "e": -66.3,
+   "n": -9.8,
+   "text": "8.8 % over 2.2 m on a route link",
+   "slope": 0.088,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--73_2_-73_39-0",
+   "kind": "slope",
+   "e": -73.3,
+   "n": 24.4,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--9_-124_-4_-341-0",
+   "kind": "slope",
+   "e": -9.0,
+   "n": -126.6,
+   "text": "9.7 % over 2.3 m on a route link",
+   "slope": 0.097,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--9_-124_-4_-341-1",
+   "kind": "slope",
+   "e": -9.3,
+   "n": -134.4,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--9_-124_-4_-341-2",
+   "kind": "slope",
+   "e": -5.3,
+   "n": -239.1,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--9_-124_-4_-341-3",
+   "kind": "slope",
+   "e": -5.0,
+   "n": -248.9,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--9_-124_-4_-341-4",
+   "kind": "slope",
+   "e": -5.0,
+   "n": -262.1,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope--9_-124_-4_-341-5",
+   "kind": "slope",
+   "e": -5.1,
+   "n": -271.4,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-112_161_121_153-0",
+   "kind": "slope",
+   "e": 119.0,
+   "n": 154.9,
+   "text": "8.6 % over 1.9 m on a route link",
+   "slope": 0.086,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-134_153_134_161-0",
+   "kind": "slope",
+   "e": 134.4,
+   "n": 156.1,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-134_153_194_154-0",
+   "kind": "slope",
+   "e": 156.1,
+   "n": 153.5,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-134_153_194_154-1",
+   "kind": "slope",
+   "e": 174.4,
+   "n": 153.5,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-157_323_158_338-0",
+   "kind": "slope",
+   "e": 157.6,
+   "n": 326.9,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-194_154_194_161-0",
+   "kind": "slope",
+   "e": 193.6,
+   "n": 156.1,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-200_-490_211_-490-0",
+   "kind": "slope",
+   "e": 206.9,
+   "n": -490.0,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-20_136_20_154-0",
+   "kind": "slope",
+   "e": 20.0,
+   "n": 143.1,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-210_-405_212_-359-0",
+   "kind": "slope",
+   "e": 210.7,
+   "n": -397.8,
+   "text": "9.5 % over 2.2 m on a route link",
+   "slope": 0.095,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-210_-405_212_-359-1",
+   "kind": "slope",
+   "e": 211.3,
+   "n": -388.6,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-210_-405_245_-398-0",
+   "kind": "slope",
+   "e": 221.5,
+   "n": -405.9,
+   "text": "9.5 % over 2.2 m on a route link",
+   "slope": 0.095,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-210_-405_245_-398-1",
+   "kind": "slope",
+   "e": 234.1,
+   "n": -397.7,
+   "text": "9.7 % over 2.2 m on a route link",
+   "slope": 0.097,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-211_-500_211_-490-0",
+   "kind": "slope",
+   "e": 210.9,
+   "n": -495.6,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-217_-491_219_-500-0",
+   "kind": "slope",
+   "e": 217.9,
+   "n": -495.2,
+   "text": "9.7 % over 2.2 m on a route link",
+   "slope": 0.097,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-217_-491_226_-491-0",
+   "kind": "slope",
+   "e": 219.6,
+   "n": -491.0,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-22_244_159_250-0",
+   "kind": "slope",
+   "e": 153.9,
+   "n": 240.9,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-22_244_158_250-1",
+   "kind": "slope",
+   "e": 153.9,
+   "n": 231.1,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-22_244_158_250-2",
+   "kind": "slope",
+   "e": 145.9,
+   "n": 228.6,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-235_436_336_434-0",
+   "kind": "slope",
+   "e": 323.1,
+   "n": 434.1,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-235_436_336_434-1",
+   "kind": "slope",
+   "e": 332.9,
+   "n": 433.9,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-238_-499_238_-481-0",
+   "kind": "slope",
+   "e": 238.1,
+   "n": -495.1,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-244_-360_245_-384-0",
+   "kind": "slope",
+   "e": 245.2,
+   "n": -367.9,
+   "text": "9.5 % over 2.3 m on a route link",
+   "slope": 0.095,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-245_-384_387_-385-0",
+   "kind": "slope",
+   "e": 383.6,
+   "n": -384.7,
+   "text": "9.9 % over 2.3 m on a route link",
+   "slope": 0.099,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-336_434_338_-353-5",
+   "kind": "slope",
+   "e": 336.2,
+   "n": 355.1,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-336_434_338_-353-6",
+   "kind": "slope",
+   "e": 336.2,
+   "n": 362.4,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-36_292_46_292-0",
+   "kind": "slope",
+   "e": 37.9,
+   "n": 292.3,
+   "text": "9.2 % over 2.3 m on a route link",
+   "slope": 0.092,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-58_122_121_110-0",
+   "kind": "slope",
+   "e": 117.4,
+   "n": 110.3,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-58_122_121_110-1",
+   "kind": "slope",
+   "e": 66.1,
+   "n": 122.2,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-58_122_58_152-0",
+   "kind": "slope",
+   "e": 57.8,
+   "n": 145.1,
+   "text": "9.9 % over 2.3 m on a route link",
+   "slope": 0.099,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-64_-412_68_-499-0",
+   "kind": "slope",
+   "e": 66.7,
+   "n": -496.3,
+   "text": "10.3 % over 2.3 m on a route link",
+   "slope": 0.103,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-73_-498_73_-451-0",
+   "kind": "slope",
+   "e": 73.2,
+   "n": -494.1,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "slope-74_45_78_45-0",
+   "kind": "slope",
+   "e": 76.5,
+   "n": 45.2,
+   "text": "9.1 % over 2.1 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "campus",
+   "route": false
+  },
+  {
+   "id": "curb-320_384_322_-349-1",
+   "kind": "curb",
+   "e": 320.0,
+   "n": 383.8,
+   "text": "150 mm step on a route link, over what the cart climbs",
+   "height_m": 0.15,
+   "climbs": false,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "curb-235_436_336_434-1",
+   "kind": "curb",
+   "e": 236.9,
+   "n": 435.8,
+   "text": "98 mm step on a route link, over what the cart climbs",
+   "height_m": 0.098,
+   "climbs": false,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "curb-218_435_235_436-1",
+   "kind": "curb",
+   "e": 235.2,
+   "n": 435.9,
+   "text": "96 mm step on a route link, over what the cart climbs",
+   "height_m": 0.096,
+   "climbs": false,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "curb-218_154_218_435-1",
+   "kind": "curb",
+   "e": 217.5,
+   "n": 434.0,
+   "text": "68 mm step on a route link, over what the cart climbs",
+   "height_m": 0.068,
+   "climbs": false,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--12_463_-11_434-0",
+   "kind": "slope",
+   "e": -12.2,
+   "n": 457.9,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--12_463_-11_434-1",
+   "kind": "slope",
+   "e": -11.4,
+   "n": 436.3,
+   "text": "9.2 % over 2.3 m on a route link",
+   "slope": 0.092,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--12_463_400_458-0",
+   "kind": "slope",
+   "e": 21.6,
+   "n": 462.3,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--12_463_400_458-1",
+   "kind": "slope",
+   "e": 32.4,
+   "n": 462.1,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--12_463_400_458-4",
+   "kind": "slope",
+   "e": 220.6,
+   "n": 460.7,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--12_463_400_458-5",
+   "kind": "slope",
+   "e": 232.4,
+   "n": 460.5,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--12_463_400_458-6",
+   "kind": "slope",
+   "e": 322.1,
+   "n": 459.2,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--12_463_400_458-7",
+   "kind": "slope",
+   "e": 332.9,
+   "n": 459.1,
+   "text": "9.9 % over 2.3 m on a route link",
+   "slope": 0.099,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--161_-346_-152_-126-1",
+   "kind": "slope",
+   "e": -151.7,
+   "n": -189.4,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--162_246_-162_318-0",
+   "kind": "slope",
+   "e": -162.2,
+   "n": 317.8,
+   "text": "6.8 % over 0.8 m on a route link",
+   "slope": 0.068,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--163_133_-163_179-0",
+   "kind": "slope",
+   "e": -162.4,
+   "n": 169.9,
+   "text": "9.7 % over 2.3 m on a route link",
+   "slope": 0.097,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--163_133_-163_179-1",
+   "kind": "slope",
+   "e": -162.3,
+   "n": 164.6,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--163_133_-163_179-2",
+   "kind": "slope",
+   "e": -163.0,
+   "n": 145.4,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--163_133_-163_179-3",
+   "kind": "slope",
+   "e": -163.1,
+   "n": 140.1,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--163_343_-162_318-0",
+   "kind": "slope",
+   "e": -162.2,
+   "n": 322.9,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--163_343_-162_318-1",
+   "kind": "slope",
+   "e": -162.2,
+   "n": 319.0,
+   "text": "9.1 % over 1.6 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--163_343_-163_401-0",
+   "kind": "slope",
+   "e": -162.2,
+   "n": 368.9,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--163_343_-163_401-1",
+   "kind": "slope",
+   "e": -162.3,
+   "n": 363.6,
+   "text": "9.9 % over 2.3 m on a route link",
+   "slope": 0.099,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--170_47_-163_47-0",
+   "kind": "slope",
+   "e": -165.6,
+   "n": 46.7,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--171_57_-163_56-0",
+   "kind": "slope",
+   "e": -165.6,
+   "n": 56.4,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--279_464_-12_463-0",
+   "kind": "slope",
+   "e": -274.4,
+   "n": 464.3,
+   "text": "9.9 % over 2.3 m on a route link",
+   "slope": 0.099,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--279_464_-12_463-1",
+   "kind": "slope",
+   "e": -262.6,
+   "n": 464.2,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--279_464_-12_463-2",
+   "kind": "slope",
+   "e": -177.4,
+   "n": 463.6,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--279_464_-12_463-3",
+   "kind": "slope",
+   "e": -167.1,
+   "n": 463.6,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--279_464_-12_463-4",
+   "kind": "slope",
+   "e": -78.4,
+   "n": 462.9,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--279_464_-12_463-5",
+   "kind": "slope",
+   "e": -67.1,
+   "n": 462.8,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--2_-345_61_-347-0",
+   "kind": "slope",
+   "e": 57.7,
+   "n": -346.8,
+   "text": "9.6 % over 2.2 m on a route link",
+   "slope": 0.096,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--35_434_-11_434-1",
+   "kind": "slope",
+   "e": -14.1,
+   "n": 433.6,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--73_-558_-73_-511-0",
+   "kind": "slope",
+   "e": -73.1,
+   "n": -521.6,
+   "text": "27.3 % over 1.1 m on a route link",
+   "slope": 0.273,
+   "climbs": false,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope--73_-558_-73_-511-1",
+   "kind": "slope",
+   "e": -73.1,
+   "n": -519.9,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-210_-405_212_-359-2",
+   "kind": "slope",
+   "e": 211.5,
+   "n": -367.9,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-218_154_218_435-0",
+   "kind": "slope",
+   "e": 217.9,
+   "n": 235.1,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-218_154_218_435-1",
+   "kind": "slope",
+   "e": 217.9,
+   "n": 249.4,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-218_154_218_435-2",
+   "kind": "slope",
+   "e": 217.3,
+   "n": 316.1,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-218_154_218_435-3",
+   "kind": "slope",
+   "e": 217.2,
+   "n": 327.4,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-218_435_235_436-0",
+   "kind": "slope",
+   "e": 233.4,
+   "n": 435.8,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-218_435_235_436-1",
+   "kind": "slope",
+   "e": 218.1,
+   "n": 435.4,
+   "text": "9.1 % over 1.2 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-235_436_236_456-0",
+   "kind": "slope",
+   "e": 235.7,
+   "n": 455.5,
+   "text": "9.1 % over 1.5 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-235_436_236_456-1",
+   "kind": "slope",
+   "e": 235.3,
+   "n": 436.3,
+   "text": "8.3 % over 0.9 m on a route link",
+   "slope": 0.083,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-320_384_322_-349-0",
+   "kind": "slope",
+   "e": 321.2,
+   "n": -163.9,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-320_384_322_-349-1",
+   "kind": "slope",
+   "e": 321.2,
+   "n": -157.6,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-320_384_322_-349-2",
+   "kind": "slope",
+   "e": 320.7,
+   "n": 37.6,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-320_384_322_-349-3",
+   "kind": "slope",
+   "e": 320.7,
+   "n": 46.9,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-320_384_322_-349-4",
+   "kind": "slope",
+   "e": 320.3,
+   "n": 238.6,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-320_384_322_-349-5",
+   "kind": "slope",
+   "e": 320.3,
+   "n": 245.4,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-336_434_338_-353-0",
+   "kind": "slope",
+   "e": 338.4,
+   "n": -351.1,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-336_434_338_-353-1",
+   "kind": "slope",
+   "e": 338.1,
+   "n": -165.9,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-336_434_338_-353-2",
+   "kind": "slope",
+   "e": 338.0,
+   "n": -154.6,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-336_434_338_-353-3",
+   "kind": "slope",
+   "e": 337.5,
+   "n": 37.6,
+   "text": "9.1 % over 2.3 m on a route link",
+   "slope": 0.091,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  },
+  {
+   "id": "slope-336_434_338_-353-4",
+   "kind": "slope",
+   "e": 337.4,
+   "n": 45.9,
+   "text": "9.8 % over 2.3 m on a route link",
+   "slope": 0.098,
+   "climbs": true,
+   "area": "houses",
+   "route": false
+  }
+ ],
+ "pads": [
+  {
+   "id": "pad--65_429",
+   "kind": "pad",
+   "e": -65.1,
+   "n": 429.1,
+   "text": "4 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 4.2
+  },
+  {
+   "id": "pad-363_323",
+   "kind": "pad",
+   "e": 362.9,
+   "n": 323.2,
+   "text": "7 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 7.0
+  },
+  {
+   "id": "pad-375_326",
+   "kind": "pad",
+   "e": 374.8,
+   "n": 326.4,
+   "text": "7 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 7.1
+  },
+  {
+   "id": "pad-372_319",
+   "kind": "pad",
+   "e": 372.5,
+   "n": 319.2,
+   "text": "5 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 5.2
+  },
+  {
+   "id": "pad--84_245",
+   "kind": "pad",
+   "e": -84.4,
+   "n": 244.8,
+   "text": "7 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 6.7
+  },
+  {
+   "id": "pad--76_233",
+   "kind": "pad",
+   "e": -76.3,
+   "n": 233.1,
+   "text": "4 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 4.0
+  },
+  {
+   "id": "pad-344_94",
+   "kind": "pad",
+   "e": 344.0,
+   "n": 93.8,
+   "text": "4 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 4.5
+  },
+  {
+   "id": "pad-343_85",
+   "kind": "pad",
+   "e": 342.7,
+   "n": 85.3,
+   "text": "8 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 8.0
+  },
+  {
+   "id": "pad-349_85",
+   "kind": "pad",
+   "e": 349.1,
+   "n": 84.8,
+   "text": "9 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 9.2
+  },
+  {
+   "id": "pad--156_77",
+   "kind": "pad",
+   "e": -156.1,
+   "n": 77.2,
+   "text": "6 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 6.4
+  },
+  {
+   "id": "pad-78_63",
+   "kind": "pad",
+   "e": 78.0,
+   "n": 62.9,
+   "text": "8 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 7.7
+  },
+  {
+   "id": "pad-348_52",
+   "kind": "pad",
+   "e": 348.5,
+   "n": 52.4,
+   "text": "6 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 5.9
+  },
+  {
+   "id": "pad--120_41",
+   "kind": "pad",
+   "e": -119.8,
+   "n": 40.9,
+   "text": "6 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 5.6
+  },
+  {
+   "id": "pad-345_-94",
+   "kind": "pad",
+   "e": 344.7,
+   "n": -93.6,
+   "text": "7 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 7.0
+  },
+  {
+   "id": "pad-349_-94",
+   "kind": "pad",
+   "e": 348.9,
+   "n": -93.6,
+   "text": "3 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 3.4
+  },
+  {
+   "id": "pad--115_-105",
+   "kind": "pad",
+   "e": -114.9,
+   "n": -104.6,
+   "text": "7 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 7.0
+  },
+  {
+   "id": "pad--5_-148",
+   "kind": "pad",
+   "e": -4.8,
+   "n": -147.7,
+   "text": "6 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 5.6
+  },
+  {
+   "id": "pad--9_-178",
+   "kind": "pad",
+   "e": -8.6,
+   "n": -177.7,
+   "text": "5 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 4.7
+  },
+  {
+   "id": "pad-348_-231",
+   "kind": "pad",
+   "e": 348.5,
+   "n": -230.7,
+   "text": "7 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 6.7
+  },
+  {
+   "id": "pad--12_-233",
+   "kind": "pad",
+   "e": -12.1,
+   "n": -233.5,
+   "text": "6 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 5.8
+  },
+  {
+   "id": "pad-350_-242",
+   "kind": "pad",
+   "e": 350.2,
+   "n": -241.7,
+   "text": "6 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 6.0
+  },
+  {
+   "id": "pad--137_-487",
+   "kind": "pad",
+   "e": -137.4,
+   "n": -487.4,
+   "text": "6 m2 pad on a lawn (a bench, table or lamp stands on such pads)",
+   "area_m2": 6.0
+  }
+ ],
+ "doors": [
+  {
+   "id": "lmk_anderson_door01",
+   "building": "Edward D. Anderson Building",
+   "kind": "solid",
+   "e": -90.9,
+   "n": 347.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_anderson_door02",
+   "building": "Edward D. Anderson Building",
+   "kind": "glass",
+   "e": -127.2,
+   "n": 341.0,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_anderson_door03",
+   "building": "Edward D. Anderson Building",
+   "kind": "glass",
+   "e": -127.1,
+   "n": 384.2,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_anderson_door04",
+   "building": "Edward D. Anderson Building",
+   "kind": "solid",
+   "e": -86.3,
+   "n": 369.3,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 67
+  },
+  {
+   "id": "lmk_anderson_door05",
+   "building": "Edward D. Anderson Building",
+   "kind": "overhead",
+   "e": -81.1,
+   "n": 369.4,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 67
+  },
+  {
+   "id": "lmk_calumet_door01",
+   "building": "Calumet Hall",
+   "kind": "solid",
+   "e": -126.7,
+   "n": -303.7,
+   "state": "no path",
+   "lawn_m": 30.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_calumet_door02",
+   "building": "Calumet Hall",
+   "kind": "solid",
+   "e": -126.7,
+   "n": -309.5,
+   "state": "no path",
+   "lawn_m": 30.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_calumet_door03",
+   "building": "Calumet Hall",
+   "kind": "solid",
+   "e": -73.9,
+   "n": -319.5,
+   "state": "no path",
+   "lawn_m": 5.6,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_calumet_door04",
+   "building": "Calumet Hall",
+   "kind": "glass",
+   "e": -76.2,
+   "n": -291.5,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_calumet_door05",
+   "building": "Calumet Hall",
+   "kind": "glass",
+   "e": -85.1,
+   "n": -301.9,
+   "state": "no path",
+   "lawn_m": 10.6,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_calumet_door06",
+   "building": "Calumet Hall",
+   "kind": "glass",
+   "e": -87.3,
+   "n": -306.1,
+   "state": "no path",
+   "lawn_m": 13.2,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_calumet_door07",
+   "building": "Calumet Hall",
+   "kind": "glass",
+   "e": -114.1,
+   "n": -306.1,
+   "state": "no path",
+   "lawn_m": 13.2,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_calumet_door08",
+   "building": "Calumet Hall",
+   "kind": "glass",
+   "e": -124.2,
+   "n": -294.7,
+   "state": "no path",
+   "lawn_m": 26.4,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_cob_door01",
+   "building": "Classroom Office Building",
+   "kind": "solid",
+   "e": -110.6,
+   "n": 256.1,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_cob_door02",
+   "building": "Classroom Office Building",
+   "kind": "solid",
+   "e": -107.6,
+   "n": 256.1,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_cob_door03a",
+   "building": "Classroom Office Building",
+   "kind": "glass",
+   "e": -77.5,
+   "n": 278.5,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_cob_door03b",
+   "building": "Classroom Office Building",
+   "kind": "glass",
+   "e": -77.5,
+   "n": 281.0,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_cob_door04",
+   "building": "Classroom Office Building",
+   "kind": "glass",
+   "e": -113.2,
+   "n": 321.2,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_cob_door05",
+   "building": "Classroom Office Building",
+   "kind": "glass",
+   "e": -119.4,
+   "n": 321.2,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_cob_door06",
+   "building": "Classroom Office Building",
+   "kind": "glass",
+   "e": -77.2,
+   "n": 242.2,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_cob_door07",
+   "building": "Classroom Office Building",
+   "kind": "glass",
+   "e": -84.9,
+   "n": 242.2,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_fitness_door01a",
+   "building": "Purdue Fitness & Recreation Center",
+   "kind": "glass",
+   "e": -32.9,
+   "n": -432.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_fitness_door01b",
+   "building": "Purdue Fitness & Recreation Center",
+   "kind": "glass",
+   "e": -32.9,
+   "n": -434.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_fitness_door02",
+   "building": "Purdue Fitness & Recreation Center",
+   "kind": "glass",
+   "e": 17.8,
+   "n": -417.7,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_fitness_door03",
+   "building": "Purdue Fitness & Recreation Center",
+   "kind": "glass",
+   "e": 16.2,
+   "n": -488.4,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_fitness_door04",
+   "building": "Purdue Fitness & Recreation Center",
+   "kind": "glass",
+   "e": 17.8,
+   "n": -488.4,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_fitness_door05",
+   "building": "Purdue Fitness & Recreation Center",
+   "kind": "glass",
+   "e": 46.5,
+   "n": -482.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_fitness_door06",
+   "building": "Purdue Fitness & Recreation Center",
+   "kind": "overhead",
+   "e": 52.1,
+   "n": -437.7,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 608
+  },
+  {
+   "id": "lmk_fitness_door07",
+   "building": "Purdue Fitness & Recreation Center",
+   "kind": "overhead",
+   "e": 52.0,
+   "n": -443.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 611
+  },
+  {
+   "id": "lmk_fitness_door08",
+   "building": "Purdue Fitness & Recreation Center",
+   "kind": "solid",
+   "e": 51.8,
+   "n": -462.1,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_fitness_door09",
+   "building": "Purdue Fitness & Recreation Center",
+   "kind": "glass",
+   "e": 39.0,
+   "n": -422.4,
+   "state": "no path",
+   "lawn_m": 10.8,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_garage_door01",
+   "building": "169th St. Parking Garage",
+   "kind": "glass",
+   "e": 133.6,
+   "n": 148.9,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_garage_door02",
+   "building": "169th St. Parking Garage",
+   "kind": "glass",
+   "e": 194.8,
+   "n": 149.5,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_garage_door03",
+   "building": "169th St. Parking Garage",
+   "kind": "glass",
+   "e": 135.8,
+   "n": 62.0,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_griffin_door01",
+   "building": "Griffin Hall",
+   "kind": "glass",
+   "e": 374.2,
+   "n": -396.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_griffin_door02",
+   "building": "Griffin Hall",
+   "kind": "solid",
+   "e": 252.1,
+   "n": -472.7,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_griffin_door03",
+   "building": "Griffin Hall",
+   "kind": "solid",
+   "e": 257.5,
+   "n": -479.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_griffin_door04",
+   "building": "Griffin Hall",
+   "kind": "glass",
+   "e": 254.8,
+   "n": -396.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_gyte_door01",
+   "building": "Millard E. Gyte Science Building",
+   "kind": "glass",
+   "e": -128.9,
+   "n": 93.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_gyte_door02a",
+   "building": "Millard E. Gyte Science Building",
+   "kind": "glass",
+   "e": -119.4,
+   "n": 124.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_gyte_door02b",
+   "building": "Millard E. Gyte Science Building",
+   "kind": "glass",
+   "e": -120.8,
+   "n": 124.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_gyte_door03",
+   "building": "Millard E. Gyte Science Building",
+   "kind": "glass",
+   "e": -75.6,
+   "n": 102.4,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_gyte_door04",
+   "building": "Millard E. Gyte Science Building",
+   "kind": "glass",
+   "e": -80.5,
+   "n": 83.1,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_gyte_door05",
+   "building": "Millard E. Gyte Science Building",
+   "kind": "glass",
+   "e": -78.8,
+   "n": 83.1,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_gyte_door06",
+   "building": "Millard E. Gyte Science Building",
+   "kind": "glass",
+   "e": -76.6,
+   "n": 84.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_gyte_door07",
+   "building": "Millard E. Gyte Science Building",
+   "kind": "glass",
+   "e": -26.9,
+   "n": 85.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_gyte_door08",
+   "building": "Millard E. Gyte Science Building",
+   "kind": "glass",
+   "e": -25.4,
+   "n": 85.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_gyte_door09",
+   "building": "Millard E. Gyte Science Building",
+   "kind": "solid",
+   "e": -70.3,
+   "n": 124.9,
+   "state": "above the ground",
+   "lawn_m": 0.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_gyte_door10",
+   "building": "Millard E. Gyte Science Building",
+   "kind": "glass",
+   "e": -71.7,
+   "n": 139.4,
+   "state": "above the ground",
+   "lawn_m": 0.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_gyte_door11",
+   "building": "Millard E. Gyte Science Building",
+   "kind": "glass",
+   "e": -24.3,
+   "n": 127.5,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_gyte_door12",
+   "building": "Millard E. Gyte Science Building",
+   "kind": "glass",
+   "e": -22.2,
+   "n": 127.5,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_gyte_door13",
+   "building": "Gyte Annex",
+   "kind": "overhead",
+   "e": -17.0,
+   "n": 132.5,
+   "state": "above the ground",
+   "lawn_m": 0.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_gyte_door14",
+   "building": "Gyte Annex",
+   "kind": "solid",
+   "e": -19.9,
+   "n": 129.8,
+   "state": "above the ground",
+   "lawn_m": 0.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_gyte_door15",
+   "building": "Gyte Annex",
+   "kind": "overhead",
+   "e": -8.9,
+   "n": 135.9,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_gyte_door16",
+   "building": "Gyte Annex",
+   "kind": "solid",
+   "e": -11.2,
+   "n": 135.9,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_lawshe_door01",
+   "building": "C.H. Lawshe Hall",
+   "kind": "glass",
+   "e": -89.9,
+   "n": -161.0,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_lawshe_door02",
+   "building": "C.H. Lawshe Hall",
+   "kind": "glass",
+   "e": -89.9,
+   "n": -148.0,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_lawshe_door03",
+   "building": "C.H. Lawshe Hall",
+   "kind": "solid",
+   "e": -106.5,
+   "n": -125.7,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_lawshe_door04",
+   "building": "C.H. Lawshe Hall",
+   "kind": "solid",
+   "e": -111.9,
+   "n": -128.5,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_lawshe_door05",
+   "building": "C.H. Lawshe Hall",
+   "kind": "glass",
+   "e": -121.6,
+   "n": -153.1,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_lawshe_door06",
+   "building": "C.H. Lawshe Hall",
+   "kind": "glass",
+   "e": -121.6,
+   "n": -157.2,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_lawshe_door07",
+   "building": "C.H. Lawshe Hall",
+   "kind": "solid",
+   "e": -112.6,
+   "n": -184.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_lawshe_door08",
+   "building": "C.H. Lawshe Hall",
+   "kind": "solid",
+   "e": -106.5,
+   "n": -185.2,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_nelson_door01",
+   "building": "Nils K. Nelson Bioscience Innovation Building",
+   "kind": "glass",
+   "e": -39.5,
+   "n": -98.8,
+   "state": "no path",
+   "lawn_m": 2.4,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_nelson_door02",
+   "building": "Nils K. Nelson Bioscience Innovation Building",
+   "kind": "solid",
+   "e": 44.8,
+   "n": -97.0,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_nelson_door03",
+   "building": "Nils K. Nelson Bioscience Innovation Building",
+   "kind": "solid",
+   "e": 44.7,
+   "n": -88.1,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_nelson_door04",
+   "building": "Nils K. Nelson Bioscience Innovation Building",
+   "kind": "glass",
+   "e": -14.7,
+   "n": -105.5,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_nelson_door05",
+   "building": "Nils K. Nelson Bioscience Innovation Building",
+   "kind": "glass",
+   "e": -12.1,
+   "n": -105.5,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_nelson_door06",
+   "building": "Nils K. Nelson Bioscience Innovation Building",
+   "kind": "glass",
+   "e": -12.2,
+   "n": -83.7,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_nelson_door07",
+   "building": "Nils K. Nelson Bioscience Innovation Building",
+   "kind": "glass",
+   "e": -14.8,
+   "n": -83.7,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_peregrine_door01",
+   "building": "Peregrine Hall",
+   "kind": "solid",
+   "e": 148.8,
+   "n": -426.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_peregrine_door02",
+   "building": "Peregrine Hall",
+   "kind": "solid",
+   "e": 148.8,
+   "n": -428.9,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_peregrine_door03",
+   "building": "Peregrine Hall",
+   "kind": "glass",
+   "e": 165.1,
+   "n": -414.2,
+   "state": "no path",
+   "lawn_m": 2.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_peregrine_door04",
+   "building": "Peregrine Hall",
+   "kind": "glass",
+   "e": 120.9,
+   "n": -413.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_peregrine_door05",
+   "building": "Peregrine Hall",
+   "kind": "solid",
+   "e": 139.0,
+   "n": -426.5,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_peregrine_door06",
+   "building": "Peregrine Hall",
+   "kind": "solid",
+   "e": 135.3,
+   "n": -434.4,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_peregrine_door07",
+   "building": "Peregrine Hall",
+   "kind": "glass",
+   "e": 144.1,
+   "n": -409.4,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_peregrine_door08",
+   "building": "Peregrine Hall",
+   "kind": "solid",
+   "e": 76.0,
+   "n": -417.2,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_peregrine_door09",
+   "building": "Peregrine Hall",
+   "kind": "solid",
+   "e": 212.1,
+   "n": -418.2,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_peregrine_door10",
+   "building": "Peregrine Hall",
+   "kind": "solid",
+   "e": 142.2,
+   "n": -487.0,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_porter_door01",
+   "building": "Gene Stratton Porter Hall",
+   "kind": "solid",
+   "e": 69.7,
+   "n": 101.9,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_porter_door02",
+   "building": "Gene Stratton Porter Hall",
+   "kind": "glass",
+   "e": 123.4,
+   "n": 88.5,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_porter_door03",
+   "building": "Gene Stratton Porter Hall",
+   "kind": "glass",
+   "e": 45.4,
+   "n": 88.1,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_porter_door04",
+   "building": "Gene Stratton Porter Hall",
+   "kind": "glass",
+   "e": 52.9,
+   "n": 79.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_porter_door05",
+   "building": "Gene Stratton Porter Hall",
+   "kind": "glass",
+   "e": 59.0,
+   "n": 118.4,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_potter_door01",
+   "building": "Andrey A. Potter Laboratory Building",
+   "kind": "solid",
+   "e": -61.3,
+   "n": 200.3,
+   "state": "behind another door",
+   "lawn_m": 0.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_potter_door02",
+   "building": "Andrey A. Potter Laboratory Building",
+   "kind": "solid",
+   "e": -66.1,
+   "n": 200.3,
+   "state": "behind another door",
+   "lawn_m": 0.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_potter_door03",
+   "building": "Andrey A. Potter Laboratory Building",
+   "kind": "glass",
+   "e": -52.7,
+   "n": 231.6,
+   "state": "behind another door",
+   "lawn_m": 4.8,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_potter_door04",
+   "building": "Andrey A. Potter Laboratory Building",
+   "kind": "glass",
+   "e": -78.6,
+   "n": 203.8,
+   "state": "no path",
+   "lawn_m": 5.2,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_potter_door05",
+   "building": "Andrey A. Potter Laboratory Building",
+   "kind": "solid",
+   "e": -50.6,
+   "n": 192.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_powers_door01",
+   "building": "Donald S. Powers Computer Education Building",
+   "kind": "solid",
+   "e": -123.3,
+   "n": 203.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_powers_door02",
+   "building": "Donald S. Powers Computer Education Building",
+   "kind": "solid",
+   "e": -123.3,
+   "n": 218.9,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_powers_door03",
+   "building": "Donald S. Powers Computer Education Building",
+   "kind": "solid",
+   "e": -123.2,
+   "n": 189.9,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_powers_door04",
+   "building": "Donald S. Powers Computer Education Building",
+   "kind": "solid",
+   "e": -88.4,
+   "n": 209.7,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_powers_door05",
+   "building": "Donald S. Powers Computer Education Building",
+   "kind": "solid",
+   "e": -88.3,
+   "n": 218.9,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_powers_door06",
+   "building": "Donald S. Powers Computer Education Building",
+   "kind": "solid",
+   "e": -88.3,
+   "n": 231.5,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_powers_door07",
+   "building": "Donald S. Powers Computer Education Building",
+   "kind": "glass",
+   "e": -88.4,
+   "n": 202.9,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_powers_door08",
+   "building": "Donald S. Powers Computer Education Building",
+   "kind": "solid",
+   "e": -94.4,
+   "n": 235.0,
+   "state": "no path",
+   "lawn_m": 5.6,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_powers_door09",
+   "building": "Donald S. Powers Computer Education Building",
+   "kind": "glass",
+   "e": -105.6,
+   "n": 230.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_powers_door10",
+   "building": "Donald S. Powers Computer Education Building",
+   "kind": "glass",
+   "e": -87.5,
+   "n": 192.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_powers_door11",
+   "building": "Donald S. Powers Computer Education Building",
+   "kind": "glass",
+   "e": -71.1,
+   "n": 192.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_powers_door12",
+   "building": "Donald S. Powers Computer Education Building",
+   "kind": "glass",
+   "e": -69.1,
+   "n": 195.3,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_powers_door13",
+   "building": "Donald S. Powers Computer Education Building",
+   "kind": "glass",
+   "e": -71.1,
+   "n": 200.2,
+   "state": "above the ground",
+   "lawn_m": 0.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_powers_door14",
+   "building": "Donald S. Powers Computer Education Building",
+   "kind": "glass",
+   "e": -87.5,
+   "n": 197.3,
+   "state": "no path",
+   "lawn_m": 3.2,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_schneider_door01",
+   "building": "Schneider Avenue Building",
+   "kind": "solid",
+   "e": 365.3,
+   "n": 361.9,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_schneider_door02",
+   "building": "Schneider Avenue Building",
+   "kind": "solid",
+   "e": 365.1,
+   "n": 423.8,
+   "state": "no path",
+   "lawn_m": 7.8,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_schneider_door03",
+   "building": "Schneider Avenue Building",
+   "kind": "glass",
+   "e": 348.6,
+   "n": 404.2,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_schneider_door04",
+   "building": "Schneider Avenue Building",
+   "kind": "solid",
+   "e": 395.4,
+   "n": 397.1,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 51
+  },
+  {
+   "id": "lmk_schneider_door05",
+   "building": "Schneider Avenue Building",
+   "kind": "solid",
+   "e": 395.4,
+   "n": 405.7,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 51
+  },
+  {
+   "id": "lmk_services_door01",
+   "building": "University Services",
+   "kind": "glass",
+   "e": 128.0,
+   "n": 337.9,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 100
+  },
+  {
+   "id": "lmk_services_door02",
+   "building": "University Services",
+   "kind": "glass",
+   "e": 158.3,
+   "n": 338.1,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_services_door03",
+   "building": "University Services",
+   "kind": "solid",
+   "e": 176.7,
+   "n": 347.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_services_door04",
+   "building": "University Services",
+   "kind": "overhead",
+   "e": 176.7,
+   "n": 354.1,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_services_door05",
+   "building": "University Services",
+   "kind": "overhead",
+   "e": 176.6,
+   "n": 361.1,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_services_door06",
+   "building": "University Services",
+   "kind": "solid",
+   "e": 114.2,
+   "n": 349.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_services_door07",
+   "building": "Purdue University Police",
+   "kind": "solid",
+   "e": 69.6,
+   "n": 286.0,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_services_door08",
+   "building": "Purdue University Police",
+   "kind": "solid",
+   "e": 67.9,
+   "n": 309.9,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_services_door09",
+   "building": "Purdue University Police",
+   "kind": "solid",
+   "e": 54.4,
+   "n": 309.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_services_door10",
+   "building": "Purdue University Police",
+   "kind": "solid",
+   "e": 47.9,
+   "n": 309.8,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_services_door11",
+   "building": "Purdue University Police",
+   "kind": "glass",
+   "e": 46.1,
+   "n": 291.3,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_sulb_door01",
+   "building": "Student Union and Library",
+   "kind": "overhead",
+   "e": -49.4,
+   "n": -2.8,
+   "state": "above the ground",
+   "lawn_m": 0.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_sulb_door02",
+   "building": "Student Union and Library",
+   "kind": "overhead",
+   "e": -49.4,
+   "n": -0.3,
+   "state": "above the ground",
+   "lawn_m": 0.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_sulb_door03",
+   "building": "Student Union and Library",
+   "kind": "solid",
+   "e": -49.4,
+   "n": -4.6,
+   "state": "above the ground",
+   "lawn_m": 0.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_sulb_door04",
+   "building": "Student Union and Library",
+   "kind": "solid",
+   "e": -49.4,
+   "n": 1.5,
+   "state": "above the ground",
+   "lawn_m": 0.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_sulb_door05",
+   "building": "Student Union and Library",
+   "kind": "glass",
+   "e": 0.8,
+   "n": -32.4,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_sulb_door06",
+   "building": "Student Union and Library",
+   "kind": "glass",
+   "e": 3.9,
+   "n": -32.4,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_sulb_door07",
+   "building": "Student Union and Library",
+   "kind": "glass",
+   "e": 16.7,
+   "n": -32.4,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_sulb_door08",
+   "building": "Student Union and Library",
+   "kind": "glass",
+   "e": 19.7,
+   "n": -32.4,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_sulb_door09",
+   "building": "Student Union and Library",
+   "kind": "solid",
+   "e": 39.9,
+   "n": 10.9,
+   "state": "no path",
+   "lawn_m": 26.0,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_sulb_door10",
+   "building": "Student Union and Library",
+   "kind": "solid",
+   "e": 54.9,
+   "n": 8.1,
+   "state": "no path",
+   "lawn_m": 8.8,
+   "step_free_part": 0
+  },
+  {
+   "id": "lmk_sulb_door11",
+   "building": "Student Union and Library",
+   "kind": "solid",
+   "e": -43.1,
+   "n": 10.1,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_sulb_door12",
+   "building": "Student Union and Library",
+   "kind": "glass",
+   "e": 9.0,
+   "n": 9.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_sulb_door13",
+   "building": "Student Union and Library",
+   "kind": "glass",
+   "e": 10.9,
+   "n": 9.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_sulb_door14",
+   "building": "Student Union and Library",
+   "kind": "glass",
+   "e": 12.9,
+   "n": 9.6,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  },
+  {
+   "id": "lmk_sulb_door15",
+   "building": "Student Union and Library",
+   "kind": "solid",
+   "e": 15.5,
+   "n": 13.1,
+   "state": "reached",
+   "lawn_m": 0.0,
+   "step_free_part": 2
+  }
+ ],
+ "against": {
+  "source_commit": "6125ada1080983fdc409a75c4cc5724d0f2fd278",
+  "version": "1.0",
+  "faults": {
+   "gone": [
+    "dead_end--151_-273",
+    "dead_end-340_347",
+    "dead_end-55_16",
+    "door_blocked-lmk_griffin_door04",
+    "door_blocked-lmk_powers_door01",
+    "door_no_path-lmk_anderson_door01",
+    "door_no_path-lmk_fitness_door05",
+    "door_no_path-lmk_gyte_door11",
+    "door_no_path-lmk_gyte_door12",
+    "door_no_path-lmk_nelson_door04",
+    "door_no_path-lmk_nelson_door05",
+    "door_no_path-lmk_nelson_door06",
+    "door_no_path-lmk_nelson_door07",
+    "door_no_path-lmk_porter_door03",
+    "door_no_path-lmk_porter_door04",
+    "door_no_path-lmk_schneider_door04",
+    "door_no_path-lmk_schneider_door05",
+    "door_no_path-lmk_services_door06",
+    "door_no_path-lmk_services_door09",
+    "gap--14_378",
+    "island--138_212",
+    "island-78_105",
+    "link_off_pavement--127_-184_-112_-184-s0",
+    "link_off_pavement-134_153_136_148-s0",
+    "link_off_pavement-194_-433_206_-440-s0",
+    "link_off_pavement-194_154_195_149-s0",
+    "link_off_pavement-204_-446_206_-440-s0",
+    "link_off_pavement-204_-446_206_-440-s0~2",
+    "link_off_pavement-204_-446_206_-440-s1",
+    "link_off_pavement-206_-440_208_-434-s0",
+    "link_off_pavement-58_122_59_116-s0",
+    "short_of_wall-249_-470",
+    "short_of_wall-56_13",
+    "short_of_wall-61_-2"
+   ],
+   "new": [
+    "short_of_wall-133_150"
+   ]
+  },
+  "real": {
+   "gone": [
+    "curb--56_134_-43_140-1",
+    "curb-211_-490_212_-452-1",
+    "curb-211_-500_211_-490-1",
+    "curb-22_244_159_250-1",
+    "door_step-lmk_porter_door05",
+    "door_step-lmk_services_door08",
+    "lip--43_140_-42_177-1",
+    "lip--71_180_-42_177-1",
+    "lip-22_244_159_250-2",
+    "lip-56_78_78_55-1",
+    "lip-58_122_59_116-1",
+    "slope--42_177_-42_232-1",
+    "slope--43_140_-2_137-1",
+    "slope--56_134_-43_140-1",
+    "slope--56_134_-43_140-2",
+    "slope-211_-490_217_-491-0",
+    "slope-22_244_158_250-0"
+   ],
+   "new": [
+    "door_step-lmk_anderson_door01",
+    "door_step-lmk_fitness_door05",
+    "door_step-lmk_gyte_door02b",
+    "door_step-lmk_gyte_door11",
+    "door_step-lmk_gyte_door12",
+    "door_step-lmk_schneider_door04",
+    "door_step-lmk_schneider_door05",
+    "door_step-lmk_services_door06",
+    "door_step-lmk_services_door09",
+    "slope--2_-374_-2_-364-0",
+    "slope--71_180_-42_177-0"
+   ]
+  }
+ }
+}

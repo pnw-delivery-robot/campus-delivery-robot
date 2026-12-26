@@ -327,12 +327,12 @@ def turn_touches(points, v, w, outline, margin, seconds, view, look_on=math.radi
 
 
 # ---------------------------------------------------------------- people walking in
-def moving_things(tracks, pose, age, min_speed=0.4, max_speed=7.0, max_width=1.2):
+def moving_things(tracks, pose, age, min_speed=0.4, fastest=7.0, max_width=1.2):
     """Tracks (fixed frame, `age` seconds old) that clearly move -> (x, y, vx, vy, radius) in base_link, brought up to
     now. Wide or impossibly fast ones are left out: a wall's visible end "moves" when the cart does."""
     out = []
     for tr in tracks:
-        if min_speed <= tr.speed <= max_speed and tr.width <= max_width:
+        if min_speed <= tr.speed <= fastest and tr.width <= max_width:
             x, y = to_base(tr.x + tr.vx * age, tr.y + tr.vy * age, pose)
             vx, vy = to_base(tr.vx, tr.vy, (0.0, 0.0, pose[2]))
             out.append((x, y, vx, vy, tr.width / 2))

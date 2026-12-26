@@ -24,10 +24,12 @@ CLEAR, CEIL, DECK = 3.05, 3.40, 4.30     # under the edge beam (the truth layer 
 BAND, ROOF, TOP = 12.3, 13.3, 14.0       # foot of the ribbed band (seen), roof, parapet
 E_ROOF, E_TOP, WELL = 11.3, 11.6, 8.7    # east block; the sunk roof of its north part
 PH = (-25.5, 16.0, -17.0, 3.5, 17.65)    # roof plant block: x0, x1, y0, y1, top
-# The eight walkway piers of the truth layer (worlds_src/pnw_hammond_building_details.yaml), which the cart's
-# clear way is built on. The real building has twelve at 7.95 m from -48.4 to 38.8 ("floor plan, exterior
+# The seven walkway piers of the truth layer (worlds_src/pnw_hammond_building_details.yaml), which the cart's clear
+# way is built on, and an eighth in the wall east of the walkway's end. The real building has twelve at 7.95 m from -48.4 to 38.8 ("floor plan, exterior
 # only", and counted on the 2023 aerial): a change for the truth layer first, then this one line.
 PIERS_N = tuple(round(-49.05 + 10.0857 * i, 2) for i in range(8)) + (30.55, 39.55)
+PIERS_BACK = (-40.6, -32.6, -24.7, -16.8, -8.9)       # on the walkway's back wall: "floor plan, exterior only"
+WEST_BAY = 12.2                           # south edge of the west wall's panel bay
 PIERS_S = (-49.05, -41.1, -33.1, -25.15, -17.2)      # south side, west part: free of the truth layer, so the real ones
 S_PANEL_END = -9.55                                   # east of here the south wall is plain brick
 PIER, SLIT, SET = 0.9, 0.6, 0.2          # pier width, slit width, panels set back behind the pier faces
@@ -135,7 +137,12 @@ def build(kit):
     X0, X1, XE = fp[0][0], fp[3][0], fp[1][0]
     Y0, YE, YN = fp[0][1], fp[2][1], fp[4][1]
     og = b["open_ground_floor"][0]
-    YB, XEND = og["outline"][0]["n"], og["outline"][1]["e"]
+    # the walkway's back wall, west to east: a long wall, a block that projects from it, the main entrance's bay, the end wall
+    ox = [(q["e"], q["n"]) for q in og["outline"]]
+    YB, YM, XEND = ox[0][1], ox[4][1], ox[5][0]
+    (BX0, YP), BX1 = ox[2], ox[3][0]
+    floor = [[(X0, YB), (BX0, YB), (BX0, YN), (X0, YN)], [(BX0, YP), (BX1, YP), (BX1, YN), (BX0, YN)],
+             [(BX1, YM), (XEND, YM), (XEND, YN), (BX1, YN)]]
     doors = {d["name"]: d for d in b["doors"]}
 
     def Z(h):
@@ -179,13 +186,13 @@ def build(kit):
     # ground floor east of the walkway: three glazed bays between the piers over a brick apron
     p0, p1 = (X1, yp), (XEND, yp)
     bays = [op(p0, p1, a + PIER / 2, c - PIER / 2, Z(0.9), Z(CLEAR), cols=5, **glass)
-            for a, c in zip((XEND - 0.45,) + PIERS_N[8:], PIERS_N[8:])]
+            for a, c in zip((XEND - 0.45,) + PIERS_N[7:], PIERS_N[7:])]
     facade(kit, walls, BRICK, p0, p1, g, Z(DECK), bays, zones=[(Z(CLEAR), Z(DECK), CONC)])
     # -- west side --------------------------------------------------------------------------------------------
     p0, p1 = (X0, YN), (X0, Y0)
-    bay = [op(p0, p1, YB + 0.1, YN - PIER, Z(DECK), Z(BAND), fill="blank", blank=PANEL, recess=SET, frame=None)]
+    bay = [op(p0, p1, WEST_BAY + 0.1, YN - PIER, Z(DECK), Z(BAND), fill="blank", blank=PANEL, recess=SET, frame=None)]
     facade(kit, walls, BRICK, p0, p1, Z(DECK), Z(TOP), bay, zones=[(Z(BAND), Z(TOP), RIB)])
-    for y in (YB + 0.1 + SLIT / 2, YN - PIER - SLIT / 2):
+    for y in (WEST_BAY + 0.1 + SLIT / 2, YN - PIER - SLIT / 2):
         kit.box(walls, "glass_dark", (X0 + SET - 0.01, y, Z((DECK + BAND) / 2 + 0.1)), (0.03, SLIT, BAND - DECK - 0.2))
     p0, p1 = (X0, YB), (X0, Y0)
     roll = dict(fill="door", door="door_overhead", recess=0.15, frame="frame_dark", rows=5, leaf=True, swing="up")
@@ -249,27 +256,33 @@ def build(kit):
     facade(kit, walls, BRICK, p0, p1, g, Z(E_TOP), lv, zones=eband)
 
     # -- the open walkway: back wall, end wall, soffit, edge beam, floor ----------------------------------------
-    p0, p1 = (XEND, YB), (X0, YB)
+    p0, p1 = (BX0, YB), (X0, YB)
     c2, c1 = doors["C-2"]["e"], doors["C-1"]["e"]
-    back = [op(p0, p1, c2 - 0.9, c2 + 0.9, Z(0.01), Z(2.15), fill="door", cols=2, recess=0.25, frame="frame_dark", fw=0.07),
-            op(p0, p1, c2 - 0.9, c2 + 0.9, Z(2.2), Z(2.75), fill="blank", blank="frame_dark", recess=0.25, frame=None),
+    back = [op(p0, p1, c2 - 0.76, c2 + 0.76, Z(0.01), Z(2.15), fill="door", cols=2, recess=0.25, frame="frame_dark", fw=0.07),
+            op(p0, p1, c2 - 0.76, c2 + 0.76, Z(2.2), Z(2.75), fill="blank", blank="frame_dark", recess=0.25, frame=None),
             op(p0, p1, -32.8, -9.6, Z(0.35), Z(2.9), cols=16, **glass)]
-    for a in (c1 - 1.9, c1 + 0.1):                          # the main entrance: two double doors
-        back.append(op(p0, p1, a, a + 1.8, Z(0.01), Z(2.15), cols=2, recess=0.14, frame="frame_dark", fw=0.09, leaf=True))
-        back.append(op(p0, p1, a, a + 1.8, Z(2.21), Z(2.9), **glass))
     kerb = [(g, Z(0.3), BRICK)]
     facade(kit, low, PANEL, p0, p1, g, Z(CEIL), back, zones=kerb)
-    for x in PIERS_N[1:7] + (c2 - 1.4, c2 + 1.4):           # the piers show again on the back wall, a brick thick
+    p0, p1 = (XEND, YM), (BX1, YM)
+    main_ = []
+    for a in (c1 - 2.85, c1 - 0.93, c1 + 0.99):             # the main entrance: six leaves, drawn as three double doors
+        main_.append(op(p0, p1, a, a + 1.86, Z(0.01), Z(2.15), cols=2, recess=0.14, frame="frame_dark", fw=0.09, leaf=True))
+        main_.append(op(p0, p1, a, a + 1.86, Z(2.21), Z(2.9), **glass))
+    facade(kit, low, PANEL, p0, p1, g, Z(CEIL), main_, zones=kerb)
+    for p0, p1 in (((BX0, YP), (BX0, YB)), ((BX1, YP), (BX0, YP)), ((BX1, YM), (BX1, YP))):    # the projecting block
+        facade(kit, low, PANEL, p0, p1, g, Z(CEIL), zones=kerb)
+    for x in PIERS_BACK + (c2 - 1.4, c2 + 1.4):           # the piers show again on the back wall, a brick thick
         kit.box(low, PIER_BRICK, (x, YB + 0.06, Z(CEIL / 2)), (0.8, 0.12, CEIL))
     for x in (c2 - 1.4, c2 + 1.4):                          # globe lamps beside the west door
         kit.lathe(low, "lamp_glass", (x, YB + 0.28, Z(2.25)), [(0.0, 0.0), (0.13, 0.05), (0.17, 0.17), (0.13, 0.29), (0.0, 0.34)], 10)
         kit.box(low, "frame_dark", (x, YB + 0.17, Z(2.42)), (0.08, 0.12, 0.08))
-    p0, p1 = (XEND, yp), (XEND, YB)
+    p0, p1 = (XEND, yp), (XEND, YM)
     de = doors["east end wall door"]["n"]
     facade(kit, low, PANEL, p0, p1, g, Z(CEIL), [op(p0, p1, de - 0.5, de + 0.5, Z(0.01), Z(2.15), fill="door", recess=0.1,
                                                    frame="frame_dark")], zones=kerb)
-    kit.cap(low, white, [(X0, YB), (XEND, YB), (XEND, YN), (X0, YN)], Z(CEIL), False)
-    kit.cap(low, "paving", [(X0, YB), (XEND, YB), (XEND, YN), (X0, YN)], b["floor_u"] + kit.PAVE_UP, True)
+    for q in floor:
+        kit.cap(low, white, [(x, min(y, yp)) for x, y in q], Z(CEIL), False)     # to the edge beam, not out past its face
+        kit.cap(low, "paving", q, b["floor_u"] + kit.PAVE_UP, True)
     xb = X0 + 0.02                                          # behind the corner pier's face, which runs on over it
     beam = [(xb, YB), (X0 + 0.6, YB), (X0 + 0.6, yp - 0.6), (XEND, yp - 0.6), (XEND, yp + 0.1), (xb, yp + 0.1)]
     kit.prism(low, CONC, beam, Z(CLEAR), Z(DECK))
@@ -299,15 +312,17 @@ def build(kit):
                          ((X1, Y0), (XE, Y0), 0, E_TOP),
                          ((XE, Y0), (XE, YE), 0, E_TOP), ((XE, YE), (X1, YE), 0, E_TOP), ((X1, YE), (X1, YN), 0, TOP),
                          ((X1, YN), (XEND, YN), 0, TOP), ((XEND, YN), (X0, YN), CLEAR, TOP), ((X0, YN), (X0, YB), CLEAR, TOP),
-                         ((XEND, YB), (X0, YB), 0, CLEAR), ((XEND, YN), (XEND, YB), 0, CLEAR), ((X1, Y0), (X1, YE), E_ROOF, TOP)):
+                         ((XEND, YM), (BX1, YM), 0, CLEAR), ((BX1, YM), (BX1, YP), 0, CLEAR), ((BX1, YP), (BX0, YP), 0, CLEAR),
+                         ((BX0, YP), (BX0, YB), 0, CLEAR), ((BX0, YB), (X0, YB), 0, CLEAR), ((XEND, YN), (XEND, YM), 0, CLEAR), ((X1, Y0), (X1, YE), E_ROOF, TOP)):
         kit.facade(hit, "steel_grey", a, c, Z(lo), Z(hi))
-    kit.cap(hit, "steel_grey", [(X0, YB), (XEND, YB), (XEND, YN), (X0, YN)], Z(CLEAR), False)
+    for q in floor:
+        kit.cap(hit, "steel_grey", q, Z(CLEAR), False)
     kit.cap(hit, "steel_grey", main, Z(ROOF), True)
     kit.cap(hit, "steel_grey", [(X1, Y0), (XE, Y0), (XE, YE), (X1, YE)], Z(E_ROOF), True)
     kit.cap(hit, "steel_grey", fp, b["floor_u"], True)
     kit.cap(hit, "steel_grey", bump, b["floor_u"], False)
     kit.cap(hit, "steel_grey", bump, Z(LOW_ROOF[4]), True)
-    for x in PIERS_N[:8]:
+    for x in PIERS_N[:7]:
         kit.box(hit, "steel_grey", (x, YN - PIER / 2, Z(CLEAR / 2)), (PIER, PIER, CLEAR))
     kit.node("lmk_sulb_walls", walls, "building_wall", building_id=bid)
     kit.node("lmk_sulb_walkway", low, "building_wall", building_id=bid)
@@ -338,6 +353,7 @@ def build(kit):
     kit.prism(ohit, "steel_grey", dk, Z(3.75), Z(4.2))
     for y in (-8.75, 3.35):
         gz = kit.ground(X0 - 3.25, y)
+        gz -= 0.1                                          # its foot under the dock's, not on the same plane (flicker check)
         for m in (out, ohit):
             kit.box(m, PIER_BRICK if m is out else "steel_grey", (X0 - 3.25, y, (gz + Z(3.75)) / 2), (0.8, 0.8, Z(3.75) - gz))
     for (x0, x1, y0, y1), h in (((XE, 59.0, -24.8, -11.0), 2.4), ((XE, 59.3, -6.2, 7.3), 4.0)):   # brick lean-tos on the east
@@ -364,8 +380,10 @@ def build(kit):
     aerial, photos = "2023 aerial at 15 cm", "public walking-tour video of 2024, in words"
     kit.note("roof 13.3 m, parapet 14.0; east block 11.6 with a sunk roof at 8.7; roof plant block 41.5 x 20.5 m to 17.65 m", lid, "measured")
     kit.note("outline, open walkway (back wall, end wall, 3.0 m clear), its eight piers, the south pier row and the low roof's "
-             "outline: kept from the truth layer; the real building has 12 walkway piers at 7.95 m, its back wall is "
-             "about 2 m deeper and its end wall about 6.5 m further west", "campus_manifest.json; " + plan + "; " + aerial, "stated")
+             "outline: kept from the truth layer; the real building has 12 walkway piers at 7.95 m", "campus_manifest.json; " + plan + "; " + aerial, "stated")
+    kit.note("the walkway's back wall, its projecting block, the end wall and their doors: the main entrance a bank of six "
+             "leaves (x 8.1 to 13.8; drawn as three double doors, the plan hinges the outer four singly), the west double door at "
+             "x -43.1, a single door in the end wall", plan, "measured")
     kit.note("the glazed one-storey front, x -1.8 to 22.3, 1.55 m out from the south wall, with the two entrances' "
              "four double "
              "doors in it and square piers at -1.65, 6.28, 14.21 and 22.14 (7.93 m apart)", plan + "; the roof over "

@@ -1,0 +1,2394 @@
+[
+{
+"length_m": 62.0,
+"frm": [
+-109.0,
+-489.8
+],
+"to": [
+-109.0,
+-428.3
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 44.0,
+"frm": [
+324.9,
+283.9
+],
+"to": [
+324.7,
+327.4
+],
+"where": "Schneider Avenue",
+"lidar": true
+},
+{
+"length_m": 43.0,
+"frm": [
+333.2,
+18.6
+],
+"to": [
+333.4,
+-23.9
+],
+"where": "Schneider Avenue",
+"lidar": true
+},
+{
+"length_m": 35.0,
+"frm": [
+50.4,
+-291.2
+],
+"to": [
+50.1,
+-325.4
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 33.0,
+"frm": [
+199.3,
+157.0
+],
+"to": [
+173.3,
+149.4
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 30.0,
+"frm": [
+-59.9,
+-307.3
+],
+"to": [
+-59.9,
+-277.8
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 27.5,
+"frm": [
+-147.7,
+-224.6
+],
+"to": [
+-143.8,
+-199.9
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 27.5,
+"frm": [
+177.8,
+368.0
+],
+"to": [
+204.8,
+368.0
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 27.0,
+"frm": [
+212.8,
+219.8
+],
+"to": [
+212.8,
+193.3
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 26.0,
+"frm": [
+209.6,
+-399.7
+],
+"to": [
+185.3,
+-399.5
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 25.0,
+"frm": [
+157.1,
+149.2
+],
+"to": [
+139.3,
+157.0
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 24.5,
+"frm": [
+41.2,
+218.0
+],
+"to": [
+41.4,
+242.0
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 24.5,
+"frm": [
+156.0,
+265.3
+],
+"to": [
+156.0,
+289.3
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 24.0,
+"frm": [
+333.5,
+-56.9
+],
+"to": [
+333.6,
+-80.4
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 24.0,
+"frm": [
+124.1,
+-49.6
+],
+"to": [
+124.0,
+-26.1
+],
+"where": "Ontario Avenue",
+"lidar": true
+},
+{
+"length_m": 24.0,
+"frm": [
+82.6,
+48.4
+],
+"to": [
+106.1,
+48.5
+],
+"where": "171st Street",
+"lidar": true
+},
+{
+"length_m": 23.5,
+"frm": [
+333.4,
+-28.4
+],
+"to": [
+333.5,
+-51.4
+],
+"where": "Schneider Avenue",
+"lidar": true
+},
+{
+"length_m": 22.5,
+"frm": [
+127.3,
+318.6
+],
+"to": [
+108.0,
+312.7
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 21.5,
+"frm": [
+371.9,
+392.3
+],
+"to": [
+392.9,
+392.3
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 21.5,
+"frm": [
+-179.4,
+-365.7
+],
+"to": [
+-198.8,
+-365.2
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 21.0,
+"frm": [
+212.8,
+283.0
+],
+"to": [
+212.8,
+262.5
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 20.5,
+"frm": [
+256.0,
+-502.2
+],
+"to": [
+236.6,
+-502.5
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 20.5,
+"frm": [
+124.4,
+-152.6
+],
+"to": [
+124.4,
+-132.6
+],
+"where": "Ontario Avenue",
+"lidar": true
+},
+{
+"length_m": 19.5,
+"frm": [
+173.5,
+-160.6
+],
+"to": [
+154.5,
+-160.4
+],
+"where": "172nd Street",
+"lidar": false
+},
+{
+"length_m": 19.5,
+"frm": [
+324.9,
+-13.3
+],
+"to": [
+324.9,
+5.7
+],
+"where": "Schneider Avenue",
+"lidar": true
+},
+{
+"length_m": 19.0,
+"frm": [
+353.8,
+-165.0
+],
+"to": [
+335.4,
+-165.9
+],
+"where": "172nd Street",
+"lidar": false
+},
+{
+"length_m": 17.5,
+"frm": [
+-271.7,
+-349.4
+],
+"to": [
+-254.7,
+-349.5
+],
+"where": "173rd Street",
+"lidar": true
+},
+{
+"length_m": 17.0,
+"frm": [
+176.8,
+-366.6
+],
+"to": [
+160.3,
+-366.6
+],
+"where": "173rd Street",
+"lidar": true
+},
+{
+"length_m": 16.5,
+"frm": [
+88.2,
+105.0
+],
+"to": [
+82.3,
+103.0
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 16.5,
+"frm": [
+325.4,
+82.3
+],
+"to": [
+325.4,
+98.3
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 16.0,
+"frm": [
+392.8,
+-165.4
+],
+"to": [
+377.3,
+-165.3
+],
+"where": "172nd Street",
+"lidar": false
+},
+{
+"length_m": 16.0,
+"frm": [
+41.2,
+160.1
+],
+"to": [
+41.3,
+175.6
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 15.5,
+"frm": [
+332.5,
+101.2
+],
+"to": [
+332.5,
+86.2
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 15.5,
+"frm": [
+124.5,
+-169.6
+],
+"to": [
+124.4,
+-154.6
+],
+"where": "Ontario Avenue",
+"lidar": true
+},
+{
+"length_m": 15.5,
+"frm": [
+67.7,
+113.8
+],
+"to": [
+60.3,
+122.2
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 15.0,
+"frm": [
+-167.1,
+243.5
+],
+"to": [
+-167.1,
+229.0
+],
+"where": "Woodmar Avenue",
+"lidar": true
+},
+{
+"length_m": 15.0,
+"frm": [
+174.7,
+205.1
+],
+"to": [
+174.7,
+219.6
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 14.5,
+"frm": [
+386.0,
+360.1
+],
+"to": [
+375.1,
+355.6
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 14.5,
+"frm": [
+-63.9,
+340.0
+],
+"to": [
+-77.9,
+340.0
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 14.5,
+"frm": [
+325.4,
+-125.3
+],
+"to": [
+325.4,
+-111.3
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 14.5,
+"frm": [
+31.8,
+180.0
+],
+"to": [
+31.8,
+166.0
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 14.5,
+"frm": [
+206.0,
+363.6
+],
+"to": [
+206.0,
+349.6
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 14.5,
+"frm": [
+36.1,
+371.6
+],
+"to": [
+36.5,
+357.6
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 13.5,
+"frm": [
+241.5,
+-496.2
+],
+"to": [
+254.5,
+-496.2
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 13.5,
+"frm": [
+325.5,
+67.3
+],
+"to": [
+325.4,
+80.3
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 13.5,
+"frm": [
+132.0,
+283.3
+],
+"to": [
+134.5,
+272.8
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 13.0,
+"frm": [
+124.9,
+-304.6
+],
+"to": [
+124.8,
+-292.1
+],
+"where": "Ontario Avenue",
+"lidar": true
+},
+{
+"length_m": 12.5,
+"frm": [
+-175.2,
+-430.8
+],
+"to": [
+-175.2,
+-418.8
+],
+"where": "Woodmar Avenue",
+"lidar": false
+},
+{
+"length_m": 12.5,
+"frm": [
+-152.8,
+-88.2
+],
+"to": [
+-152.8,
+-100.2
+],
+"where": "Woodmar Avenue",
+"lidar": true
+},
+{
+"length_m": 12.5,
+"frm": [
+159.9,
+-155.0
+],
+"to": [
+171.9,
+-155.1
+],
+"where": "172nd Street",
+"lidar": false
+},
+{
+"length_m": 12.5,
+"frm": [
+232.7,
+128.1
+],
+"to": [
+232.7,
+116.1
+],
+"where": "Wicker Avenue",
+"lidar": false
+},
+{
+"length_m": 12.5,
+"frm": [
+43.4,
+310.8
+],
+"to": [
+37.0,
+305.0
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 12.5,
+"frm": [
+324.0,
+250.1
+],
+"to": [
+325.0,
+261.9
+],
+"where": "Schneider Avenue",
+"lidar": true
+},
+{
+"length_m": 12.5,
+"frm": [
+174.0,
+325.7
+],
+"to": [
+185.6,
+326.3
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 12.0,
+"frm": [
+271.5,
+-352.4
+],
+"to": [
+283.0,
+-352.4
+],
+"where": "173rd Street",
+"lidar": false
+},
+{
+"length_m": 11.5,
+"frm": [
+-24.5,
+-335.5
+],
+"to": [
+-32.3,
+-328.9
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 11.5,
+"frm": [
+212.8,
+189.8
+],
+"to": [
+212.8,
+178.8
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 11.5,
+"frm": [
+-120.0,
+136.3
+],
+"to": [
+-128.1,
+132.6
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 11.5,
+"frm": [
+134.2,
+-163.7
+],
+"to": [
+133.3,
+-174.5
+],
+"where": "Ontario Avenue",
+"lidar": true
+},
+{
+"length_m": 11.5,
+"frm": [
+86.5,
+324.8
+],
+"to": [
+97.5,
+324.8
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 11.0,
+"frm": [
+233.6,
+-321.6
+],
+"to": [
+233.6,
+-332.1
+],
+"where": "Wicker Avenue",
+"lidar": false
+},
+{
+"length_m": 11.0,
+"frm": [
+325.3,
+115.3
+],
+"to": [
+325.3,
+125.8
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 10.5,
+"frm": [
+332.2,
+293.7
+],
+"to": [
+332.2,
+283.7
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 10.5,
+"frm": [
+-175.2,
+-415.3
+],
+"to": [
+-175.2,
+-405.3
+],
+"where": "Woodmar Avenue",
+"lidar": false
+},
+{
+"length_m": 10.5,
+"frm": [
+-147.7,
+437.6
+],
+"to": [
+-157.7,
+438.9
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 10.5,
+"frm": [
+315.3,
+-158.5
+],
+"to": [
+324.6,
+-156.1
+],
+"where": "172nd Street",
+"lidar": false
+},
+{
+"length_m": 10.5,
+"frm": [
+232.8,
+436.1
+],
+"to": [
+232.0,
+426.6
+],
+"where": "Wicker Avenue",
+"lidar": true
+},
+{
+"length_m": 10.0,
+"frm": [
+332.3,
+265.2
+],
+"to": [
+332.3,
+255.7
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 10.0,
+"frm": [
+-165.4,
+-138.0
+],
+"to": [
+-165.4,
+-128.5
+],
+"where": "Woodmar Avenue",
+"lidar": true
+},
+{
+"length_m": 10.0,
+"frm": [
+133.8,
+-293.5
+],
+"to": [
+133.9,
+-303.0
+],
+"where": "Ontario Avenue",
+"lidar": true
+},
+{
+"length_m": 10.0,
+"frm": [
+197.3,
+-351.6
+],
+"to": [
+206.8,
+-351.8
+],
+"where": "173rd Street",
+"lidar": false
+},
+{
+"length_m": 10.0,
+"frm": [
+325.1,
+162.3
+],
+"to": [
+325.1,
+171.8
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 10.0,
+"frm": [
+206.0,
+347.6
+],
+"to": [
+205.3,
+338.5
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 9.5,
+"frm": [
+332.4,
+160.7
+],
+"to": [
+332.4,
+151.7
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 9.5,
+"frm": [
+-224.6,
+-363.2
+],
+"to": [
+-233.5,
+-363.3
+],
+"where": "173rd Street",
+"lidar": true
+},
+{
+"length_m": 9.5,
+"frm": [
+-53.5,
+137.4
+],
+"to": [
+-44.5,
+137.4
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 9.5,
+"frm": [
+325.3,
+-86.3
+],
+"to": [
+325.2,
+-77.3
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 9.5,
+"frm": [
+218.1,
+316.3
+],
+"to": [
+209.7,
+319.0
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 9.5,
+"frm": [
+88.7,
+311.6
+],
+"to": [
+80.0,
+310.8
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 9.0,
+"frm": [
+332.3,
+253.7
+],
+"to": [
+332.3,
+245.2
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 9.0,
+"frm": [
+117.1,
+459.9
+],
+"to": [
+121.9,
+459.6
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 9.0,
+"frm": [
+-59.9,
+-275.8
+],
+"to": [
+-62.3,
+-268.3
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 9.0,
+"frm": [
+217.4,
+-155.5
+],
+"to": [
+223.2,
+-151.5
+],
+"where": "172nd Street",
+"lidar": false
+},
+{
+"length_m": 9.0,
+"frm": [
+232.1,
+374.6
+],
+"to": [
+232.1,
+366.1
+],
+"where": "Wicker Avenue",
+"lidar": true
+},
+{
+"length_m": 9.0,
+"frm": [
+232.2,
+316.1
+],
+"to": [
+232.2,
+307.6
+],
+"where": "Wicker Avenue",
+"lidar": false
+},
+{
+"length_m": 9.0,
+"frm": [
+113.0,
+325.8
+],
+"to": [
+121.5,
+325.7
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 9.0,
+"frm": [
+7.7,
+374.8
+],
+"to": [
+16.2,
+374.8
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 8.5,
+"frm": [
+374.9,
+-353.2
+],
+"to": [
+382.9,
+-353.1
+],
+"where": "173rd Street",
+"lidar": false
+},
+{
+"length_m": 8.5,
+"frm": [
+-187.1,
+50.3
+],
+"to": [
+-179.2,
+51.0
+],
+"where": "171st Street",
+"lidar": true
+},
+{
+"length_m": 8.5,
+"frm": [
+151.5,
+-160.4
+],
+"to": [
+143.5,
+-160.4
+],
+"where": "172nd Street",
+"lidar": true
+},
+{
+"length_m": 8.5,
+"frm": [
+325.2,
+135.3
+],
+"to": [
+325.2,
+143.3
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 8.5,
+"frm": [
+188.2,
+311.2
+],
+"to": [
+180.2,
+311.2
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 8.0,
+"frm": [
+333.2,
+29.6
+],
+"to": [
+333.2,
+22.1
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 8.0,
+"frm": [
+-173.6,
+-3.6
+],
+"to": [
+-174.7,
+3.8
+],
+"where": "Woodmar Avenue",
+"lidar": true
+},
+{
+"length_m": 8.0,
+"frm": [
+-182.4,
+458.1
+],
+"to": [
+-176.5,
+461.7
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 8.0,
+"frm": [
+-64.2,
+-159.4
+],
+"to": [
+-64.3,
+-151.9
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 8.0,
+"frm": [
+325.2,
+-64.3
+],
+"to": [
+325.1,
+-56.8
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 8.0,
+"frm": [
+325.1,
+-54.8
+],
+"to": [
+325.1,
+-47.3
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 8.0,
+"frm": [
+209.8,
+309.0
+],
+"to": [
+212.8,
+306.0
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 8.0,
+"frm": [
+212.8,
+300.0
+],
+"to": [
+212.8,
+292.5
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 7.5,
+"frm": [
+332.2,
+319.2
+],
+"to": [
+332.2,
+312.2
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 7.5,
+"frm": [
+65.1,
+-326.3
+],
+"to": [
+63.6,
+-333.0
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 7.5,
+"frm": [
+-64.4,
+121.8
+],
+"to": [
+-70.0,
+125.8
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 7.5,
+"frm": [
+299.1,
+-320.0
+],
+"to": [
+306.1,
+-320.0
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 7.5,
+"frm": [
+133.9,
+-308.5
+],
+"to": [
+133.9,
+-315.5
+],
+"where": "Ontario Avenue",
+"lidar": false
+},
+{
+"length_m": 7.5,
+"frm": [
+324.8,
+31.2
+],
+"to": [
+322.1,
+37.4
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 7.5,
+"frm": [
+157.6,
+309.3
+],
+"to": [
+164.6,
+309.3
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 7.5,
+"frm": [
+80.9,
+279.9
+],
+"to": [
+87.9,
+279.9
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 7.0,
+"frm": [
+332.5,
+137.2
+],
+"to": [
+332.5,
+130.7
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 7.0,
+"frm": [
+-213.0,
+41.7
+],
+"to": [
+-207.3,
+44.8
+],
+"where": "171st Street",
+"lidar": true
+},
+{
+"length_m": 7.0,
+"frm": [
+-176.1,
+360.8
+],
+"to": [
+-176.2,
+367.3
+],
+"where": "Woodmar Avenue",
+"lidar": true
+},
+{
+"length_m": 7.0,
+"frm": [
+-176.2,
+387.8
+],
+"to": [
+-176.2,
+394.3
+],
+"where": "Woodmar Avenue",
+"lidar": false
+},
+{
+"length_m": 7.0,
+"frm": [
+-187.6,
+439.8
+],
+"to": [
+-194.1,
+439.8
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 7.0,
+"frm": [
+40.4,
+-48.6
+],
+"to": [
+44.7,
+-43.8
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 7.0,
+"frm": [
+50.4,
+-327.1
+],
+"to": [
+46.7,
+-329.9
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 7.0,
+"frm": [
+324.9,
+227.8
+],
+"to": [
+323.9,
+234.1
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 7.0,
+"frm": [
+204.5,
+312.2
+],
+"to": [
+198.2,
+311.2
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 7.0,
+"frm": [
+114.0,
+279.2
+],
+"to": [
+117.0,
+283.3
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 6.5,
+"frm": [
+332.5,
+81.7
+],
+"to": [
+332.6,
+75.7
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 6.5,
+"frm": [
+194.3,
+-366.6
+],
+"to": [
+188.3,
+-366.6
+],
+"where": "173rd Street",
+"lidar": false
+},
+{
+"length_m": 6.5,
+"frm": [
+-175.2,
+-503.3
+],
+"to": [
+-175.2,
+-497.3
+],
+"where": "Woodmar Avenue",
+"lidar": false
+},
+{
+"length_m": 6.5,
+"frm": [
+-175.2,
+-385.8
+],
+"to": [
+-175.2,
+-379.8
+],
+"where": "Woodmar Avenue",
+"lidar": true
+},
+{
+"length_m": 6.5,
+"frm": [
+-165.7,
+-55.5
+],
+"to": [
+-166.2,
+-49.5
+],
+"where": "Woodmar Avenue",
+"lidar": true
+},
+{
+"length_m": 6.5,
+"frm": [
+-175.6,
+74.3
+],
+"to": [
+-175.6,
+80.3
+],
+"where": "Woodmar Avenue",
+"lidar": false
+},
+{
+"length_m": 6.5,
+"frm": [
+42.2,
+-75.8
+],
+"to": [
+37.8,
+-71.9
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 6.5,
+"frm": [
+79.3,
+40.8
+],
+"to": [
+74.6,
+42.8
+],
+"where": "171st Street",
+"lidar": false
+},
+{
+"length_m": 6.5,
+"frm": [
+-81.9,
+324.8
+],
+"to": [
+-87.9,
+324.8
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 6.5,
+"frm": [
+-35.1,
+384.6
+],
+"to": [
+-35.1,
+390.6
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 6.5,
+"frm": [
+-134.9,
+435.6
+],
+"to": [
+-140.8,
+436.4
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 6.5,
+"frm": [
+134.0,
+-325.0
+],
+"to": [
+134.0,
+-331.0
+],
+"where": "Ontario Avenue",
+"lidar": true
+},
+{
+"length_m": 6.5,
+"frm": [
+135.6,
+-152.4
+],
+"to": [
+140.9,
+-154.8
+],
+"where": "172nd Street",
+"lidar": true
+},
+{
+"length_m": 6.5,
+"frm": [
+324.9,
+268.4
+],
+"to": [
+324.9,
+274.4
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 6.0,
+"frm": [
+333.7,
+-83.9
+],
+"to": [
+333.7,
+-89.4
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 6.0,
+"frm": [
+120.3,
+-366.6
+],
+"to": [
+114.8,
+-366.6
+],
+"where": "173rd Street",
+"lidar": true
+},
+{
+"length_m": 6.0,
+"frm": [
+17.3,
+457.0
+],
+"to": [
+22.0,
+458.7
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 6.0,
+"frm": [
+62.5,
+-50.7
+],
+"to": [
+66.5,
+-53.5
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 6.0,
+"frm": [
+71.3,
+-251.8
+],
+"to": [
+71.7,
+-257.3
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 6.0,
+"frm": [
+-167.1,
+371.5
+],
+"to": [
+-163.1,
+368.3
+],
+"where": "Woodmar Avenue",
+"lidar": false
+},
+{
+"length_m": 6.0,
+"frm": [
+233.6,
+-293.1
+],
+"to": [
+233.6,
+-298.6
+],
+"where": "Wicker Avenue",
+"lidar": false
+},
+{
+"length_m": 6.0,
+"frm": [
+149.3,
+-351.8
+],
+"to": [
+154.8,
+-351.8
+],
+"where": "173rd Street",
+"lidar": true
+},
+{
+"length_m": 6.0,
+"frm": [
+325.2,
+-74.3
+],
+"to": [
+325.2,
+-68.8
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 6.0,
+"frm": [
+212.6,
+39.8
+],
+"to": [
+207.1,
+39.8
+],
+"where": "171st Street",
+"lidar": false
+},
+{
+"length_m": 6.0,
+"frm": [
+174.9,
+195.1
+],
+"to": [
+174.7,
+200.6
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 6.0,
+"frm": [
+125.5,
+325.7
+],
+"to": [
+131.0,
+325.7
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 6.0,
+"frm": [
+188.7,
+327.9
+],
+"to": [
+189.1,
+333.1
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 5.5,
+"frm": [
+332.2,
+304.7
+],
+"to": [
+332.2,
+299.7
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 5.5,
+"frm": [
+-31.8,
+-404.2
+],
+"to": [
+-35.9,
+-406.8
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 5.5,
+"frm": [
+-165.3,
+-203.0
+],
+"to": [
+-165.3,
+-198.0
+],
+"where": "Woodmar Avenue",
+"lidar": true
+},
+{
+"length_m": 5.5,
+"frm": [
+-179.0,
+438.5
+],
+"to": [
+-183.6,
+439.8
+],
+"where": "Woodmar Avenue",
+"lidar": false
+},
+{
+"length_m": 5.5,
+"frm": [
+65.5,
+-263.4
+],
+"to": [
+65.5,
+-268.4
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 5.5,
+"frm": [
+65.4,
+-287.4
+],
+"to": [
+65.4,
+-292.4
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 5.5,
+"frm": [
+58.1,
+-320.5
+],
+"to": [
+58.1,
+-315.5
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 5.5,
+"frm": [
+124.6,
+-200.6
+],
+"to": [
+124.5,
+-195.6
+],
+"where": "Ontario Avenue",
+"lidar": true
+},
+{
+"length_m": 5.5,
+"frm": [
+-167.1,
+215.5
+],
+"to": [
+-167.1,
+210.5
+],
+"where": "Woodmar Avenue",
+"lidar": true
+},
+{
+"length_m": 5.5,
+"frm": [
+177.3,
+-351.7
+],
+"to": [
+182.3,
+-351.7
+],
+"where": "173rd Street",
+"lidar": false
+},
+{
+"length_m": 5.5,
+"frm": [
+324.8,
+20.7
+],
+"to": [
+324.8,
+25.7
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 5.5,
+"frm": [
+132.6,
+29.1
+],
+"to": [
+132.7,
+24.1
+],
+"where": "Ontario Avenue",
+"lidar": true
+},
+{
+"length_m": 5.5,
+"frm": [
+280.7,
+240.6
+],
+"to": [
+275.7,
+240.7
+],
+"where": "170th Street",
+"lidar": false
+},
+{
+"length_m": 5.5,
+"frm": [
+41.2,
+204.0
+],
+"to": [
+41.2,
+209.0
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 5.5,
+"frm": [
+213.8,
+325.9
+],
+"to": [
+218.6,
+327.0
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 5.5,
+"frm": [
+317.4,
+381.4
+],
+"to": [
+312.4,
+381.4
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+332.5,
+112.7
+],
+"to": [
+332.5,
+108.2
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+271.2,
+-366.9
+],
+"to": [
+266.7,
+-366.9
+],
+"where": "173rd Street",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+20.8,
+-505.3
+],
+"to": [
+23.1,
+-506.8
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+201.3,
+-366.6
+],
+"to": [
+196.8,
+-366.6
+],
+"where": "173rd Street",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+132.8,
+-366.6
+],
+"to": [
+128.3,
+-366.6
+],
+"where": "173rd Street",
+"lidar": true
+},
+{
+"length_m": 5.0,
+"frm": [
+27.7,
+-371.0
+],
+"to": [
+23.2,
+-371.3
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+-174.9,
+-328.8
+],
+"to": [
+-174.8,
+-324.3
+],
+"where": "Woodmar Avenue",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+-165.7,
+-249.0
+],
+"to": [
+-165.4,
+-244.5
+],
+"where": "Woodmar Avenue",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+-175.7,
+125.3
+],
+"to": [
+-175.7,
+129.8
+],
+"where": "Woodmar Avenue",
+"lidar": true
+},
+{
+"length_m": 5.0,
+"frm": [
+-133.1,
+-261.0
+],
+"to": [
+-129.0,
+-261.4
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+65.3,
+-296.9
+],
+"to": [
+65.3,
+-301.4
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 5.0,
+"frm": [
+-166.7,
+61.0
+],
+"to": [
+-166.7,
+56.5
+],
+"where": "Woodmar Avenue",
+"lidar": true
+},
+{
+"length_m": 5.0,
+"frm": [
+-166.7,
+54.0
+],
+"to": [
+-166.7,
+49.5
+],
+"where": "Woodmar Avenue",
+"lidar": true
+},
+{
+"length_m": 5.0,
+"frm": [
+233.5,
+-281.1
+],
+"to": [
+233.6,
+-285.6
+],
+"where": "Wicker Avenue",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+233.6,
+-308.6
+],
+"to": [
+233.6,
+-313.1
+],
+"where": "Wicker Avenue",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+133.3,
+-179.0
+],
+"to": [
+133.3,
+-183.5
+],
+"where": "Ontario Avenue",
+"lidar": true
+},
+{
+"length_m": 5.0,
+"frm": [
+133.6,
+-248.0
+],
+"to": [
+133.6,
+-252.5
+],
+"where": "Ontario Avenue",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+234.0,
+-157.3
+],
+"to": [
+237.9,
+-159.2
+],
+"where": "172nd Street",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+132.9,
+-58.4
+],
+"to": [
+132.9,
+-62.9
+],
+"where": "Ontario Avenue",
+"lidar": true
+},
+{
+"length_m": 5.0,
+"frm": [
+325.1,
+175.3
+],
+"to": [
+325.0,
+179.8
+],
+"where": "Schneider Avenue",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+33.6,
+240.5
+],
+"to": [
+31.6,
+236.5
+],
+"where": "car park or drive",
+"lidar": true
+},
+{
+"length_m": 5.0,
+"frm": [
+278.5,
+435.6
+],
+"to": [
+274.0,
+435.7
+],
+"where": "car park or drive",
+"lidar": false
+},
+{
+"length_m": 5.0,
+"frm": [
+128.4,
+299.4
+],
+"to": [
+128.1,
+295.0
+],
+"where": "car park or drive",
+"lidar": false
+}
+]

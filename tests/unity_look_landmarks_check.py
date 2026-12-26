@@ -29,6 +29,9 @@ campus_landmarks.glb is read with pygltflib by code of its own. Exits 1 and prin
   * every part writes at least one note, each with a source and a confidence measured | stated | seen | guess;
   * nothing flickers: no two drawn faces of the look layers in the folder (all of them, this one included) that differ
     in node or material lie on one plane facing the same way over more than 0.5 m2 a pair (unity_look_flicker.py);
+  * roofs: from above, straight down and at a slant, nobody sees in between two roof pieces or the unlit inner face of a
+    parapet or roof (unity_look_roof_gaps.py, its limits);
+  * nothing hangs in the air: every drawn piece touches something that reaches the ground (unity_look_floating.py);
   * the file is at most 15 MB.
 Needs numpy, scipy, shapely, pygltflib. Simulation only.
 """
@@ -45,6 +48,8 @@ import pygltflib
 from scipy.spatial import cKDTree
 
 import unity_look_flicker
+import unity_look_floating
+import unity_look_roof_gaps
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DIR = ROOT / "unity/com.pnw.campus-sim/Campus"
@@ -52,7 +57,8 @@ MAX_BYTES = 15_000_000
 WALK_HEAD = 2.45                # head room of a doorway's collision gap (landmark_kit.WALK_HEAD)
 CONFIDENCE = {"measured", "stated", "seen", "guess"}
 CORRIDOR_HALF, CLEAR_LO, CLEAR_HI = 0.45, 0.05, 2.2
-DOOR_OUT, DOOR_IN = 0.6, 1.5    # a doorway kept free of drawn walls, metres out of and into the building
+DOOR_OUT, DOOR_IN = 1.5, 1.5    # a doorway kept free of drawn walls and piers, metres out (a landing, IBC 1010.1.6: 44 in at
+#                                 least, 60 in at an accessible door; Griffin had a pier 1.1 m in front of one) and in
 
 
 def glb_meshes(path: Path):
@@ -287,6 +293,16 @@ def main() -> int:
         # under deep eaves the outline is the roofs' drip line and the walls stand inside it: the layer says where
         eaves = next((q for q in man.get("eaves") or [] if q["building_id"] == bid), None)
         line = np.array([(p["e"], p["n"]) for p in eaves["walls"]]) if eaves else fp
+        # a porch or an arcade that is open at the ground (kit.open_front): the walls stand behind it, all the way round
+        fronts = [q for q in man.get("open_fronts") or [] if q["building_id"] == bid]
+        if fronts and not eaves:
+            import shapely
+            cut = shapely.Polygon(fp).buffer(0).difference(shapely.union_all(
+                [shapely.Polygon([(p["e"], p["n"]) for p in q["outline"]]).buffer(0.02, join_style="mitre") for q in fronts]))
+            cut = max(getattr(cut, "geoms", [cut]), key=lambda q: q.area)
+            if cut.area < 0.8 * shapely.Polygon(fp).area or not all(q.get("why") for q in fronts):
+                worst.append((b["name"], "open fronts take more than a fifth of the outline, or say no reason"))
+            line = np.array(cut.exterior.coords)[:-1]
         if eaves:
             d_in = near_line(line, np.vstack([fp, fp[:1]]))
             if not eaves["most_m"] <= 2.0 or d_in.max() > 4.0:
@@ -420,6 +436,16 @@ def main() -> int:
     bad = [p for p in both if p[0] > unity_look_flicker.MIN_AREA]
     check(not bad, f"flicker: no two drawn faces on one plane over {unity_look_flicker.MIN_AREA} m2 a pair, look layers",
           pairs=len(bad), m2=round(sum(p[0] for p in both), 1), bad=[(round(p[0], 2), *p[1:]) for p in bad[:5]])
+
+    bad = unity_look_roof_gaps.faults({n: v[3] for n, v in nodes.items() if v[3] is not None}, man)
+    check(not bad, "roofs: no gap between two roof pieces and no inner face seen from above", spots=len(bad), bad=bad[:8])
+
+    unity_look_floating.selftest()
+    bad = unity_look_floating.faults({n: v[3] for n, v in nodes.items() if v[3] is not None}, man,
+                                     unity_look_floating.standing(truth_dir, glb_meshes))
+    check(not bad, f"floating: every drawn piece holds, within {unity_look_floating.TOUCH} m, to something that "
+          "reaches the ground",
+          pieces=len(bad), m2=round(sum(p[0] for p in bad), 2), bad=[(p[0], *p[2], p[4][:2]) for p in bad[:8]])
 
     size = glb.stat().st_size
     check(size <= MAX_BYTES, "budget: campus_landmarks.glb at most 15 MB", mb=round(size / 1e6, 2),
