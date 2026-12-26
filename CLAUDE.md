@@ -79,7 +79,7 @@ buying or spending, and never pass a safety check that fails.
 - After any change to the cart's masses, wheel or caster positions, or braking, run `build_all.py` (`cart.json`
   must repeat `params/cart.yaml`) and the `unity_bridge` tests. A hard stop can tip the cart forward (driven
   wheels in front): `CartDriveTests.BrakeTip_FromTopSpeed_StopsWithoutLiftingCasters` (PlayMode) passes (2.5 m/s2
-  from 0.85 m/s, flat and down 1:12, stops in 0.16 m, no lift), but `BrakeTip_TipsBeyondHandLimit` fails: since
+  from 0.85 m/s, the limit until 26 Dec, flat and down 1:12, stops in 0.16 m, no lift), but `BrakeTip_TipsBeyondHandLimit` fails: since
   18 Dec the brake acts at the tyres and the nose dips (1.4 degrees), yet asked 10.8 m/s2 the cart reaches 7.2,
   briefly, and the casters stay down, so `tests/brake_tip_test.py` at the tag `gazebo-final` stays the evidence.
 - After any change to who may command the real cart (`cart_bringup/config/`, `control.launch.py`, a teleop tool),
