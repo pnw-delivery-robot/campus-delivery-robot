@@ -1,5 +1,16 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (one copy of each small campus helper) · Claude, for Jih · clean/shared-geometry
+Goal: Jih, 26 Dec: clean the code. First the copied helpers that `tools/quality/check.py` found.
+Did: `tools/geo2d.py` (point in a ring), `tools/xy_args.py` (a place such as `-72,-261.2` on the command line) and `tools/masks.py`
+(grow, shrink, blur) replace the copies in twelve campus tools. Three unused names removed on the way. Tests in `tools/tests/`.
+Left on purpose: the copies inside `tests/unity_*_check.py`, because a check that shares code with what it checks cannot find that
+code's mistakes. The copies in the files of the running campus round wait until it is merged.
+Evidence: the campus was built twice, with the old and the new tools: every generated mesh, texture, manifest and GLB is the same, apart from
+the commit and time stamps and the code's own hash in `painted.json`. `build_all.py` passed every check on the new build. 8 new tests.
+Next: the same copies in the files of the running campus round.
+After the merge with main also in two landmark parts (`nelson.py`, `campus_items.py`): `campus_landmarks.glb` byte for byte the same.
+
 ## 2026-12-26 (the tenth drawing in the simulators; the cart branch tidied for main) · Claude, for Jih · cad/sensor-mounts
 Goal: the drawing's weight, casters and balance changed, so test it again; then make this branch agree with main.
 Evidence, SIMULATION ONLY, the last simulated cart against the tenth drawing on the same trips, rules written first: hard 12 m test, failed or dangerous of 400: 54 -> 45 in
