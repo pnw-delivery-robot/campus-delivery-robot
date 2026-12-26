@@ -1,5 +1,42 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (driving by hand: merged with the new stops, and reviewed) · Claude, for Jih · feat/drive-by-hand
+Goal: bring `feat/stop-on-silence` and main into this branch, then try to break it.
+Did: `hand_drive` stays, `teleop_twist_joy` is gone, speeds come from `params/cart.yaml` only. The safety monitor has both: the short distances
+of inching, and the new stops for turns, silent `/odom` and an old curb limit. Inching keeps the turn check at its full 5 cm. `hand.py`'s `joy()` is
+split into named steps (1.5 million random steps gave the same answers before and after); the tests are now in `test_hand.py`, `test_one_pad.py` and `test_doors.py`.
+Fixed: (1) while inching the status, and so the log, named the wide corridor's distance (a door frame's), not the one that counted; (2) `tools/read_log.py`
+had no words for a refused turn or for silent wheel sensors; (3) `tools/check_pad.py` crashed on Windows, and spoiled the settings when it wrote a second
+time after a pad name with a quote in it; (4) the mux check killed every `hand_drive` on the computer, now only its own.
+Tried and held: other pads, a twin beside the right one, a wrong name, reconnects; a dead link with the stick held; Start early, held, or with a
+silent sensor (3,000 random runs, no wrong start); recorder hung, killed, disk full.
+Found, by design or open: a twin pad **alone** counts as the checked one unless `--only-this-one` was used; a pad lost while the cart drives
+itself does not stop it; no driving by hand while a sensor is silent; a clumsy driver gets stuck half through a door (48 of 60 made-up tries got
+through in 25 s, 2 touched the frame). All in `docs/drive-by-hand.md`.
+Evidence, SIMULATION ONLY: `cart_perception/test` 251 passed, `tests/test_cart_log.py` 16 passed; real ROS 2 Jazzy in the cloud:
+`tests/teleop_mux_check.py` 25 of 25, `tests/teleop_quit_check.py` and `tests/cart_log_check.py` pass (76 MB an hour, a sender waits 6 ms at most).
+There, after programs were killed hard, a new `hand_drive` hung in Fast DDS's shared memory and the mux check failed; the cart stayed locked. The
+runs that passed used `FASTDDS_BUILTIN_TRANSPORTS=UDPv4`.
+Didn't finish: **no real pad, no Pi, no cart.**
+Next: Jih runs `tools/check_pad.py` with the real pad, wheels off the ground, and decides whether a person may inch the cart while a sensor is silent.
+
+## 2026-12-26 (one pad only, Start after a silent sensor, a log) · Claude, for Jih · feat/drive-by-hand
+Goal: Jih: the cart must listen only to his pad (a Flydigi Vader 5 Pro); after a needed sensor was silent autonomy waits for Start; and "we get
+diagnostics if we plug the laptop to it and it keeps a logger".
+Did: (1) `cart_perception/pads.py`: `hand_drive` takes `/joy` only while the pad `joy_node` really has open is the one in `gamepad.yaml` and
+its buttons were checked. `tools/check_pad.py` asks for each button and writes name and numbers; no ROS. (2) A `no-data:` reason, or no word
+from the safety monitor for 0.5 s, ends autonomy; only a new press of Start or `R` after the sensor is back starts it again. The safety
+monitor is unchanged today. (3) `cart_log.py` runs `ros2 bag record` on a short list without pictures or LiDAR; `tools/read_log.py --from` copies the newest log and
+prints why it stopped. (4) Speeds only from `drivetrain` in the params, with the 0.60 and 0.55 m/s of #78 (same lines) and a new `inch_speed`.
+Found: `joy_node` takes the first pad with a matching name, else the first of all; `/joy` names no pad. RoboStack's SDL2 is SDL3 underneath, whose
+own Flydigi driver may number buttons differently: `SDL_JOYSTICK_HIDAPI=0` switches it off. Linux before 6.17 does not know this pad over its dongle.
+Evidence, no hardware: `cart_perception/test` 216 passed; `tests/test_cart_log.py` 16 passed; under real ROS 2 Jazzy in the cloud `tests/teleop_mux_check.py`
+25 of 25, `tests/teleop_quit_check.py` passes, `tests/cart_log_check.py` passes: 75 MB an hour, a sender waits at most 6 ms with the recorder running, hung, killed or the
+disk full. Once by hand: the real `joy_node` 3.3.0, `check_pad.py` and `hand_drive` with a pad made up below them (answers of the kernel faked): SDL counted
+the same buttons and axes, the numbers fitted, the named pad drove, a second one was ignored. Not kept as a test.
+Didn't finish: **no real pad, no Pi, no cart.** The dongle's behaviour when the pad's battery dies is unknown. The laptop's network link to the cart is not set up.
+Next: Jih runs `tools/check_pad.py` with the real pad, wheels off the ground.
+
 ## 2026-12-26 (the tenth drawing in the simulators; the cart branch tidied for main) · Claude, for Jih · cad/sensor-mounts
 Goal: the drawing's weight, casters and balance changed, so test it again; then make this branch agree with main.
 Evidence, SIMULATION ONLY, the last simulated cart against the tenth drawing on the same trips, rules written first: hard 12 m test, failed or dangerous of 400: 54 -> 45 in
@@ -182,6 +219,35 @@ passed, `unity_bridge/tests` 63 passed; the goals file still loads in `tools/see
 Not done: the published wiki and issues 3, 6, 10, 13, 18 and 19 still have old text; they change when this merges. The cart's ninth CAD round
 is not on GitHub, so it is not described.
 Next: when pull requests 73 and 74 merge, drop the "on `main` today" columns in `docs/current-design.md`.
+
+## 2026-12-25 (driving by hand: a dead pad stops the cart) · Claude, for Jih · feat/drive-by-hand
+Goal: Jih asked whether the cart can be driven over Bluetooth. A person always walks beside it; the pad is for moving it by hand, indoors too.
+Found, by reading the source of `joy_node`, `teleop_twist_joy` and `twist_mux` (links in `docs/drive-by-hand.md`): (1) Linux keeps a dead
+Bluetooth pad's last stick position and `joy_node` repeated it with a fresh stamp, so the cart drove on until the radio gave up: 20 s by
+the Bluetooth default, 8 m at walking pace. (2) Once the pad was gone, autonomy had the cart half a second later, unasked. (3) A link
+that came back with the stick held drove again. (4) With the outdoor distances the cart cannot pass a 0.80 m door or go near a wall.
+Did: `hand_drive` (new node, rules in `cart_perception/hand.py`) replaces `teleop_twist_joy`. A pad drives only after it was let go and a
+dead-man button pressed anew. It stops on silence (0.2 s), on late messages, and when nothing on it changes for 0.3 s while it asks for
+motion; that last rule also stops a stick pressed against its end stop, and is off for a pad on a USB cable (`pad_link:=usb`). After a
+person drove, by pad or keyboard, the cart stays stopped: the mux locks autonomy out until a resume (pad Menu button, `R` in the keyboard
+tool, `/drive/resume`), also at start and if `hand_drive` dies. Inching: with the pad's inch button held the safety monitor allows 0.3 m/s,
+keeps the cart's width plus 5 cm clear (15 cm outdoors) and stops 0.25 to 0.30 m before a thing (0.8 m outdoors); drops, people walking in
+and silent sensors stop it as before, and autonomy never gets these distances. `/drive/hold` is a stop button for a laptop: not an E-stop.
+Chosen here, PROVISIONAL, for Jih and Justin to confirm: all of the above and every number in it.
+Evidence, SIMULATION ONLY (a faked pad, link and cart): `cart_perception/test` 178 passed (110 old, 68 new; the random run also with 20
+seeds; 40 before the review). Link lost with the stick held: told to stop within 0.34 s; standing after 0.45 s and 0.11 m at 0.3 m/s, 0.49 s and 0.16 m at 0.4,
+0.67 s and 0.42 m at 0.85, with the untested 2.5 m/s2 braking of the params; 0.71 to 1.40 s with the monitor's 0.8 m/s2. The old chain in
+the same rig: 20 s and 8 m. Under real ROS 2 Jazzy (RoboStack, twist_mux 4.5.0, in the cloud): `tests/teleop_mux_check.py` 20 of 20, twice, and once after the review;
+`tests/teleop_quit_check.py` passes. **No real pad, no real radio, nothing on hardware.**
+Reviewed by a second agent, which broke it with its own tests; fixed, a test each: (1) `joy_node` starts a reopened pad with "all let go", so
+a pad that came back with the stick held could drive: letting go must now last 0.3 s; (2) two programs on `/joy` let a dead pad drive: now
+no pad drives; (3) the dead-man of a pad not let go first did nothing against autonomy: it now stops it; (4) a button number of -1 meant the
+last button; (5) an axis beyond 1 asked for more than full speed; (6) the wide and the narrow 3D reading are two messages, and a command between
+them stopped an inching cart at a door for a second.
+Didn't finish: no pad is chosen or bought; button numbers unchecked, and on a DualSense our resume number is the R2 trigger (set 9 first); whether a real thumb trips the 0.3 s rule is unknown; no motor driver,
+so no battery, fault or speed for a laptop view. `CLAUDE.md` rule 6 still describes the mux check as "gamepad over keyboard over autonomy":
+its wording is left for a person to change.
+Next: the six hardware checks of `docs/drive-by-hand.md`, first with any pad on a USB cable.
 
 ## 2026-12-25 (ninth CAD round: front wheels that hold a shove, the weight with sources, Electrical's new boxes) · Claude, for Jih · cad/sensor-mounts
 Goal: anti-tip wheels and arms that hold 800 N; a mass budget with a source for each weight and real cuts toward 21.0 kg; fix placeholders.

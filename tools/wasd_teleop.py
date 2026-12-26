@@ -5,13 +5,14 @@
     python tools/wasd_teleop.py                                                  # terminal 2 (keep it focused)
 
     W forward   S back   A turn left   D turn right   Q / E forward while turning
-    Shift = faster   Space = stop and hold   X or Ctrl-C = quit
-Hold a key to keep moving; let go and the cart stops after 0.4 s.
+    Shift = faster   Space = stop and hold   R = go again (autonomy may drive)   X or Ctrl-C = quit
+Hold a key to keep moving; let go and the cart stops after 0.4 s, and stays stopped.
 
 The commands go to /cmd_vel_key. The command mux (cart_bringup control.launch.py)
 puts the keyboard above autonomy and below the gamepad, and the safety monitor still stops the cart for people
-and curbs. With autonomy running, a held key takes over and the route continues about a second after
-you let go; Space holds the cart still until the next key. `--raw` sends straight to /cmd_vel (use it when
+and curbs. With autonomy running, a held key takes over; afterwards the cart stays stopped until you press R
+(hand_drive locks autonomy out, and /drive/resume lets it back in). The same after a sensor went silent: press R once,
+when the sensor is back. An R pressed earlier or held down does not count. `--raw` sends straight to /cmd_vel (use it when
 neither the mux nor perception is running; nothing protects you; the safety monitor, if it runs, sends zeros
 against it). Through the monitor, reversing and turning are slower than asked (0.3 m/s, 0.4 rad/s).
 On the real cart a keyboard is not an E-stop.
@@ -27,6 +28,7 @@ from pathlib import Path
 import rclpy
 import yaml
 from geometry_msgs.msg import Twist
+from std_msgs.msg import Empty
 from rclpy.signals import SignalHandlerOptions
 
 KEYS = {"w": (1, 0), "s": (-0.5, 0), "a": (0, 1), "d": (0, -1), "q": (1, 0.6), "e": (1, -0.6)}
@@ -47,6 +49,7 @@ def main():
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     node = rclpy.create_node("wasd_teleop")
     pub = node.create_publisher(Twist, "/cmd_vel" if a.raw else "/cmd_vel_key", 10)
+    resume = node.create_publisher(Empty, "/drive/resume", 10)
     fd = sys.stdin.fileno()
     old = termios.tcgetattr(fd) if sys.stdin.isatty() else None
     if old:
@@ -59,6 +62,12 @@ def main():
                 ch = sys.stdin.read(1)
                 if ch in ("x", "X", "\x03", ""):
                     break
+                if ch in ("r", "R"):
+                    # go quiet first: a key command arriving after the resume would lock autonomy out again
+                    last, hold, cmd = 0.0, False, Twist()
+                    time.sleep(0.1)
+                    resume.publish(Empty())
+                    continue
                 fast = FASTER if ch.isupper() else 1.0
                 lin, ang = KEYS.get(ch.lower(), (0, 0))
                 cmd = Twist()
@@ -68,8 +77,8 @@ def main():
             idle = time.time() - last
             if idle > 0.4:
                 cmd = Twist()
-            # Go quiet a second after the last key, so the mux hands the cart back to autonomy.
-            # Space keeps sending zeros: the cart stays stopped until another key is pressed.
+            # Go quiet a second after the last key. Space keeps sending zeros. Either way autonomy stays locked
+            # out until R (hand_drive).
             if idle <= 1.0 or hold or a.raw:
                 pub.publish(cmd)
     except KeyboardInterrupt:

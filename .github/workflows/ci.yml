@@ -80,6 +80,8 @@ jobs:
         run: cd tools && python -m pytest -q tests
       - name: The wiki job never replaces an edit made on the wiki
         run: python -m pytest -q tests/wiki_sync_test.py
+      - name: The cart's logger keeps to its limits and tools/read_log.py says why the cart stopped
+        run: pip install mcap-ros2-support && python -m pytest -q tests/test_cart_log.py
 
   unity-export:
     # The Unity campus (D-018, D-019, D-022): exported at 1:1 and checked without Unity (about 3 minutes):
