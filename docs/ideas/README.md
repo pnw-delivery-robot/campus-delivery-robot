@@ -1,0 +1,43 @@
+# Ideas we tested
+
+"I think this could work" is where an idea starts. This page says what happened next, also when the answer was no.
+Why we do this: [the goal](../GOAL.md). To add one: copy [TEMPLATE.md](TEMPLATE.md) to `YYYY-MM-DD-short-name.md`, fill in part 1
+before the run and part 2 after it, then add a row here.
+
+**Every result below comes from a simulator or a calculation. None was tried on a real cart.**
+
+## Tested
+
+These tests are older than the template. Most had no pass line written down before the run, so read them as findings, not as exams.
+
+| Idea | What happened | Kept? | Where |
+| --- | --- | --- | --- |
+| Drive many slightly broken carts instead of one perfect cart | 186 of 200 finished the test track. It showed that tall steps are the weak point | Kept as a method; it was run on an earlier cart | [report](../spikes/2026-12-01-domain-randomization/README.md) |
+| A forward 3D LiDAR, because the flat one misses benches | Stopped for all 14 kinds of campus furniture, against 10 without it | Kept: approved, not bought (D-017) | [report](../reports/2026-12-04-front-3d-lidar/README.md) |
+| Bigger wheels or more torque to get over lips | No help: a caster that meets a lip alone is what stops the cart | Dropped; the real lips get measured first | [report](../reports/2026-12-04-lip-margin/README.md) |
+| Unity as the simulator instead of Gazebo | The campus, curbs, braking, grass and the route work in Unity. Two of the cart tests, slow lips and tipping, still disagree with what we expected | Kept (D-022) | [Unity cart tests](../unity/python-bridge.md#the-cart-in-play-mode-tests) |
+
+## Tested, still in review
+
+These are in open pull requests, so the numbers can still change.
+
+| Idea | What happened | Kept? | Where |
+| --- | --- | --- | --- |
+| Two small wheels in front, so that a shove does not tip the cart | Dangerous trips about halved in the hard test | Kept in the drawing | [pull request 73](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/73) |
+| Join the motor leads through a resistor to hold the cart on a ramp | Slowed it, but it still crept at 6 to 13 cm/s | Dropped, a spring brake on each wheel instead | the same pull request |
+| Lidar for finding the position | No gain in the hard test; not tried on the whole route | Not now | the same pull request |
+| Four driven wheels with a rocking axle | Gets over lips up to 45 mm, but is heavier, slower and about $370 more | Waits until the route's lips are measured | the same pull request |
+| Stop whenever commands or sensors go silent | 6 of 200 simulated curb runs drove off the edge before, none after. It stops for nothing about 75 times per 100 m | Kept; the false stops still need work | [pull request 74](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/74) |
+
+## On the list, no result yet
+
+Jih asked on 25 December for the ones that suit our cart to be tried. Being listed here says nothing about whether they work.
+
+| Tool | What we want to find out |
+| --- | --- |
+| SUMO, a traffic simulator that also has people on foot | Does the cart get stuck in one class change? |
+| MiroFish and AgentSociety, simulated people run by AI | Do they make a campus crowd more realistic than a timetable does? |
+| Inspect AI, a free tool for testing AI | Can it hold our pass lines and rerun them for us? |
+| ROS MCP, which lets Claude read and drive a ROS robot | Can it tell us why the cart stopped? In simulation only |
+| EmbodiedSplat, which turns a phone scan into a simulated room | Is one scanned hallway good enough to drive in? |
+| CityWalker, which learned to walk from city videos | Does its path match our planner's on the same clip? |

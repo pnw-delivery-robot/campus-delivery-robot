@@ -20,18 +20,24 @@ import sys
 import termios
 import time
 import tty
+from pathlib import Path
 
 import rclpy
+import yaml
 from geometry_msgs.msg import Twist
 from rclpy.signals import SignalHandlerOptions
 
 KEYS = {"w": (1, 0), "s": (-0.5, 0), "a": (0, 1), "d": (0, -1), "q": (1, 0.6), "e": (1, -0.6)}
+FASTER = 1.5   # with Shift
 
 
 def main():
+    cart = yaml.safe_load((Path(__file__).resolve().parents[1] / "params/cart.yaml").read_text())
+    top_speed = cart["drivetrain"]["max_speed"]
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", action="store_true", help="publish to /cmd_vel, bypassing the safety monitor")
-    ap.add_argument("--speed", type=float, default=0.40, help="m/s for W (Shift: 1.5x, which is the cart's top speed, 0.60)")
+    ap.add_argument("--speed", type=float, default=round(top_speed / FASTER, 2),
+                    help=f"m/s for W (Shift: {FASTER}x, never above the cart's {top_speed})")
     ap.add_argument("--turn", type=float, default=1.0, help="rad/s for A and D")
     a = ap.parse_args()
     # Ctrl-C is handled here, not by rclpy: rclpy's handler shuts ROS down first, and then the stop
@@ -51,10 +57,11 @@ def main():
                 ch = sys.stdin.read(1)
                 if ch in ("x", "X", "\x03", ""):
                     break
-                fast = 1.5 if ch.isupper() else 1.0
+                fast = FASTER if ch.isupper() else 1.0
                 lin, ang = KEYS.get(ch.lower(), (0, 0))
                 cmd = Twist()
-                cmd.linear.x, cmd.angular.z = lin * a.speed * fast, ang * a.turn
+                cmd.linear.x = lin * min(a.speed * fast, top_speed)
+                cmd.angular.z = ang * a.turn
                 last, hold = time.time(), ch == " "
             idle = time.time() - last
             if idle > 0.4:

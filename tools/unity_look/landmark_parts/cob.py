@@ -17,22 +17,25 @@ F2, F3 = (6.0, 7.6), (10.6, 12.2)  # sill and head of the two upper window bands
 BANDS = ((5.85, 6.0), (10.45, 10.6))  # pale sill courses; over the windows only small pale blocks at the heads
 ROOF, PARAPET, STAIR_TOP, LOW = 14.25, 0.6, 17.4, 4.9
 
-# the tall block's west face: 2018 lidar, 1.57 m inside OpenStreetMap's wall (worlds_src/pnw_hammond_extra.yaml
-# building_info pts); along its south wall the spans below are from the old corner at -133.13 (S0 = 1.57 m less)
-XW, S0 = -131.56, 1.57
+# the tall block's walls: 2018 lidar (first returns across each wall, all along it); it is 50.6 m wide, as on the floor
+# plan (exterior only). OpenStreetMap has its west face 1.57 m too far out, its east one 0.95 m too far in
+XW, XE = -131.56, -80.9
+XN = -99.9  # the east wall of the part that reaches north (last roof point -100.0)
+STAIR_W, STAIR_E = -125.2, -115.9  # the north-west stair block
+XS = -137.45  # the one-storey strip's west wall
 # the tall block, counter-clockwise from its south-west corner
 T = [
     (XW, 256.09),
-    (-91.83, 256.09),
-    (-91.83, 253.29),
-    (-81.88, 253.29),
-    (-81.88, 308.29),
-    (-99.53, 308.29),
-    (-99.53, 314.29),
-    (-118.23, 314.29),
-    (-118.23, 312.44),
-    (-127.33, 312.44),
-    (-127.33, 308.29),
+    (-90.95, 256.09),
+    (-90.95, 253.29),
+    (XE, 253.29),
+    (XE, 308.29),
+    (XN, 308.29),
+    (XN, 314.29),
+    (STAIR_E, 314.29),
+    (STAIR_E, 312.44),
+    (STAIR_W, 312.44),
+    (STAIR_W, 308.29),
     (XW, 308.29),
 ]
 
@@ -43,13 +46,13 @@ def units(first, pitch, w, n):
 
 # upper-floor windows (both floors alike), metres along each wall of T from its first corner
 UPPER = {
-    0: [(a - S0, c - S0) for a, c in [(5.34, 6.77)] + units(7.58, 3.06, 2.24, 11)],
-    2: [(7.32, 8.75)],
+    0: [(1.04, 2.47), (5.37, 6.8)] + units(7.6, 3.05, 2.24, 11),
+    2: [(7.93, 9.36)],
     3: [(1.28, 2.71), (8.21, 9.64)] + units(10.45, 3.16, 2.35, 12) + [(48.37, 49.8), (52.85, 54.28)],
-    4: [(1.53, 2.96), (5.86, 7.29), (8.1, 10.34), (11.15, 13.4), (14.21, 16.46)],
-    6: [(2.82, 5.27), (8.83, 11.59), (14.65, 17.09)],
-    8: [(0.1, 1.44)],
-    10: [(0.08, 0.97)],
+    4: [(0.96, 2.39), (5.28, 6.71)] + units(7.52, 3.05, 2.24, 4),
+    6: [(0.85, 3.29), (6.85, 9.6), (12.65, 15.08)],
+    8: [(0.7, 2.13)],
+    10: [(0.1, 1.45), (4.15, 5.57)],
     11: [(1.02, 2.45), (5.51, 6.94)] + units(7.74, 3.16, 2.35, 12) + [(45.67, 47.1), (50.15, 51.58)],
 }
 
@@ -86,15 +89,15 @@ def build(kit):
         i: dict(openings=wins(s, *F2, frame="frame_white", cols=1) + wins(s, *F3, frame="frame_white", cols=1))
         for i, s in UPPER.items()
     }
-    low_s = ((28.43, 29.75), (31.47, 32.8), (34.52, 35.84), (37.57, 38.89))
-    edges[0]["openings"] += wins([(a - S0, c - S0) for a, c in low_s], 1.0, 2.6)
+    edges[0]["openings"] += wins(units(26.41, 3.05, 1.32, 5), 1.0, 2.6)
     edges[0]["openings"] += [
         dict(s0=s, s1=s + 1.0, z0=g, z1=g + 2.15, fill="door", door="door_grey", frame="frame_grey", recess=0.06)
-        for s in (22.0 - S0, 25.0 - S0)
+        for s in (20.43, 23.43)
     ]
-    edges[6]["openings"] += wins([(0.78, 3.22), (6.77, 9.52), (12.57, 14.6)], 1.0, 2.8)
-    east_g = [u for u in UPPER[3] if u[0] > 29.6]  # east wall north of the entrance strip: large dark windows below
-    edges[3]["openings"] += wins(east_g, 0.8, 3.0, frame="frame_dark")
+    edges[6]["openings"] += wins([(0.87, 3.3), (6.85, 9.6), (12.65, 14.2)], 1.0, 2.8)
+    # the ground floor's glass walls stand back under the floor above, two bays of six lights a side (floor plan)
+    edges[3]["openings"] += wins([(29.5, 38.1), (38.9, 47.5)], 0.1, 3.0, cols=6, recess=0.9)
+    edges[11]["openings"] += wins([(1.0, 6.9)], 0.1, 3.0, cols=4, recess=0.9) + wins([(7.8, 15.75)], 0.1, 3.0, cols=6, recess=0.9)
     kit.shell(
         m,
         None,
@@ -125,7 +128,7 @@ def build(kit):
                 for s_ in (a + SIDE_LIGHT, c - SIDE_LIGHT):
                     at = (ax + s_ * d[0] - 0.07 * d[1], ay + s_ * d[1] + 0.07 * d[0], g + (z0 + z1) / 2)
                     kit.box(m, "frame_white", at, (0.05, 0.06, z1 - z0), yaw, faces=[(0, -1, 0)])
-    stair = [(-127.33, 307.7), (-118.23, 307.7), (-118.23, 312.44), (-127.33, 312.44)]
+    stair = [(STAIR_W, 307.7), (STAIR_E, 307.7), (STAIR_E, 312.44), (STAIR_W, 312.44)]
     kit.prism(m, BRICK, stair, g + ROOF, g + STAIR_TOP, top="roof_membrane_dark")
     for x, y in [(-116.0, 270.0 + 3.5 * i) for i in range(5)] + [
         (-90.5, 271.5)
@@ -140,7 +143,7 @@ def build(kit):
 
     # -- one-storey strips ---------------------------------------------------------------------------------------
     low = zones((-0.3, 0.45, PALE), (1.5, 1.62, PALE), (2.7, 2.82, PALE), (LOW - 0.3, LOW, PALE))  # banded piers
-    west = [(-137.08, 256.0), (XW, 256.0), (XW, 292.49), (-137.08, 292.49)]
+    west = [(XS, 256.0), (XW, 256.0), (XW, 292.49), (XS, 292.49)]
     w_ops = wins(units(1.45, 3.15, 2.34, 9) + [(29.81, 31.23), (34.28, 35.7)], 0.9, 3.9, rows=2)
     kit.shell(
         m,
@@ -157,7 +160,7 @@ def build(kit):
     )
     pe, pn, pw, ps = (-67.65, 267.8), (-72.9, 273.05), (-78.15, 267.8), (-72.9, 262.55)  # the pavilion's wall corners
     east = [
-        (-81.88, 253.5),
+        (XE, 253.5),
         (-76.63, 253.5),
         (-76.63, 259.39),
         (-72.83, 259.39),
@@ -167,7 +170,7 @@ def build(kit):
         (-72.83, 276.39),
         (-76.63, 276.39),
         (-76.68, 282.54),
-        (-81.88, 282.49),
+        (XE, 282.49),
     ]
     e_edges = {
         3: dict(openings=wins([(0.9, 2.9)], 0.9, 3.9, rows=2)),
@@ -205,8 +208,8 @@ def build(kit):
     kit.sign(  # a white board of two lines over the doors, about 2.6 by 1 m
         m,
         "CLASSROOM\nOFFICE BUILDING",
-        (-76.6, 278.15),
-        (-76.62, 280.75),
+        (-76.64, 278.15),
+        (-76.66, 280.75),
         g + 2.95,
         g + 3.95,
         rgb=(0.05, 0.05, 0.05),
@@ -234,9 +237,9 @@ def build(kit):
     )
 
     # -- the low north-east block and its two walled yards --------------------------------------------------
-    ne = [(-99.53, 308.29), (-81.9, 308.29), (-81.9, 314.29), (-99.53, 314.29)]
+    ne = [(XN, 308.29), (XE, 308.29), (XE, 314.29), (XN, 314.29)]
     kit.shell(m, None, ne, g - 0.3, g + 5.1, BRICK, parapet=0.3, open_edges=(0, 3), coping="aluminium")
-    for x0, y0, x1, y1, h in ((-99.53, 314.29, -90.23, 321.5, 3.5), (-90.23, 314.29, -81.93, 320.59, 2.3)):
+    for x0, y0, x1, y1, h in ((-99.53, 314.29, -90.23, 321.5, 3.5), (-90.23, 314.29, XE, 320.59, 2.3)):
         wall(x0, y1 - 0.24, x1, y1, h)
         wall(x1 - 0.24, y0, x1, y1, h)
         wall(x0, y0, x0 + 0.24, y1, h)
@@ -349,6 +352,13 @@ def build(kit):
         through=(319.3, 323.1),
     )
     entrance(-119.53, 319.3, -113.13, 323.1, 4.6, 1.85, link=(-118.33, -114.33, 3.2))
+    # beside the north part of the block the link runs on to the stair block's wall
+    south_end = [(-118.33, 312.44), (STAIR_E, 312.44), (STAIR_E, 314.29), (-118.33, 314.29)]
+    cz = zones((-0.3, 0.45, PALE), (1.2, 1.3, PALE), (2.0, 2.1, PALE), (2.95, 3.2, PALE))
+    kit.shell(links, None, south_end, g - 0.3, g + 3.2, BRICK, zones=cz, open_edges=(0, 1, 2), coping=None, roof="ceiling")
+    kit.gable_roof(links, GREEN, (-116.33, 313.365), (1.85, 4.0), 90.0, g + 3.2, 1.2, overhang=0.3, fascia=0.15,
+                   gable=BRICK, soffit="frame_white")
+    kit.prism(hit, "steel_grey", south_end, g - 0.3, g + 4.4)
     corridor(
         [(-81.53, 228.59), (-77.13, 228.59), (-77.13, 239.79), (-81.53, 239.79)],
         3.3,
@@ -380,6 +390,9 @@ def build(kit):
     kit.prism(hit, "steel_grey", ne, g - 0.3, g + 5.1)
     kit.collider("lmk_cob_collision", hit, building_id=b["id"])
 
+    kit.note("the ground floor's two glass walls: east y 282.8 to 300.8, west y 292.5 to 307.3, two bays each, 0.9 to 1.0 m behind "
+             "the face; no windows north of the east one", "floor plan, exterior only", "measured")
+    kit.note("their sill 0.1 m and head 3.0 m", "chosen", "guess")
     kit.note(
         "three-storey block: roof 14.25 m, parapet 14.85 m, north-west stair block 17.4 m; one-storey strips "
         "4.9 m, north-east "
@@ -391,10 +404,11 @@ def build(kit):
         "measured",
     )
     kit.note(
-        "the three-storey block's west face at x -131.56 (1.57 m inside OpenStreetMap's wall, which the truth outline "
-        "now follows north of the one-storey strip): bare ground from -135 to -132.0, roof from -131.5; the strip "
-        "reaches to it; the south wall's westmost window pair and the north-west corner's second window dropped",
-        "2018 lidar (USGS 3DEP), first returns across the wall every 2 m",
+        "the three-storey block's walls: west x -131.56, east -80.9, the part that reaches north from -99.9 to -115.9, the "
+        "stair block to -125.2; the strip's west wall -137.45. Last roof points: west -131.6, east -80.9 (parapet 15.6 m to "
+        "there, bare ground from -80.75), north part -100.0, stair block -125.0 to -115.7, strip -137.5; the links stay on "
+        "OpenStreetMap's line (their eaves read 0.7 m, north link, and 1.3 m, south link, further west)",
+        "2018 lidar (USGS 3DEP), first returns across each wall in bins of 0.25 m",
         "measured",
     )
     kit.note(

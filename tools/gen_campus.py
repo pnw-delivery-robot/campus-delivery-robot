@@ -156,7 +156,7 @@ def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roof
         as_lists = lambda polys: [list(map(list, p)) for p in polys]  # noqa: E731
         campus_paint.paint_all(tex, ground.raised, as_lists(roofs), [[w, list(map(list, pts))] for w, pts in walks],
                                as_lists(campus), as_lists(paved), as_lists(open_sky), as_lists(campus_paths),
-                               [[m, list(map(list, pts))] for m, pts in patches], campus_paint.ramp_outlines(ground.ramps),
+                               [[m, list(map(list, pts))] for m, pts in patches], campus_paint.ramp_outlines(ground.ramps + ground.flares),
                                list(markings), as_lists(houses), campus_paint.ramp_outlines(ground.grades, foot=0.0, top=0.3),
                                as_lists(ground.low_lawns))
     else:
@@ -624,7 +624,7 @@ def main() -> None:
                 else:
                     nodes[ids[end]] = pr
                     p["n"].insert(k + 1, ids[end])
-        paths.append({"id": 10_000_000 + len(paths), "hw": "footway", "fw": None, "name": ep["name"],
+        paths.append({"id": 10_000_000 + len(paths), "hw": "footway", "fw": "crossing" if ep.get("kind") == "crossing" else None, "name": ep["name"],
                       "surface": None, "n": ids})
 
     details = {"buildings": {}, "furniture": [], "structures": []} if a.no_details else cb.load(Path(a.details))
@@ -743,7 +743,7 @@ def main() -> None:
                            paved=[r["pts"] for p in plans.values() for r in p["roofed"]]
                            + [c["pts"] for d in details["buildings"].values() for c in d.get("canopies") or []],
                            open_sky=yards, campus_paths=[pts for k, w, pts in walk_lines if k != "sidewalk"],
-                           patches=[(sp.get("material", "grass"), sp["pts"]) for sp in extra.get("site_patches", [])
+                           patches=[(campus_paint.patch_material(sp), sp["pts"]) for sp in extra.get("site_patches", [])
                                     if sp.get("picture") is not False],
                            markings=extra.get("markings", []), houses=[b["pts"] for b in extra.get("house_blocks", [])],
                            looks={"buildings": buildings, "plans": plans, "defaults": extra["defaults"],
@@ -863,7 +863,7 @@ def main() -> None:
         Path(a.truth_json).write_text(json.dumps({
             "note": "ground truth for perception evaluation (simulation only)", "frame": "map (campus frame)",
             "clutter": CLUTTER_LOG, "pedestrian_starts": ped_starts,
-            "ground": {"curb_height_m": ground.curb, "ramps": ground.ramps, "grades": ground.grades},
+            "ground": {"curb_height_m": ground.curb, "ramps": ground.ramps, "flares": ground.flares, "grades": ground.grades},
             "buildings": [{"name": b.get("name"), "pts": b["pts"]} for b in buildings],
             # buildings with details: the walls that really stand at ground level, the roofed open areas
             # (no sky above: no GPS there on the real cart) and the courtyards
@@ -936,7 +936,7 @@ def main() -> None:
         ax.set_ylim(cg.Y1 - cg.H * cg.RES, cg.Y1)
         ax.set_xlabel("x east (m)")
         ax.set_ylabel("y north (m)")
-        ax.set_title(f"PNW Hammond walkways: SULB to Calumet Hall, {length:.0f} m (red)\n"
+        ax.set_title(f"PNW Hammond walkways: SULB to Calumet Hall, {length:.1f} m (red)\n"
                      "Map data (c) OpenStreetMap contributors (ODbL); aerial: Indiana GIO 2023 (CC0). Calumet Hall traced, +/-5 m.",
                      fontsize=9)
         ax.grid(alpha=0.2)

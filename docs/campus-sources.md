@@ -65,6 +65,8 @@ the sun; under shadow and parked cars the 2018 lidar grid is kept (+/- 1.5 m). E
 Google Street View was looked at for what the strips are (`worlds_src/street_view/roads_check_2026-12-04.yaml`);
 on the campus paths it is from July 2011 and shows the layout from before the path was rebuilt, so it gives no
 positions. Report: `docs/reports/2026-12-04-straight-roads/`.
+Since 25 Dec every car surface's straight sides lie on the kerb the photo shows (`tools/campus_streets.py` `kerb_path`, +/- 0.3 m);
+what neither photo nor lidar shows is listed in `docs/reports/2026-12-25-streets-and-rules/kerbs_not_shown.json`.
 
 ## How the ground looks (2026-12-04)
 

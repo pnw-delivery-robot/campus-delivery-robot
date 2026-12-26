@@ -2,7 +2,7 @@
 """Who wins: autonomy, keyboard or gamepad? Checks the command mux and the gamepad mapping without a simulator
 and without a real gamepad (the pad is faked as /joy messages).
 
-    ros2 launch cart_bringup control.launch.py gamepad:=false use_sim_time:=false   # started by this test
+    ros2 launch cart_bringup control.launch.py gamepad:=true joy_dev:=99 use_sim_time:=false   # started by this test
     python tests/teleop_mux_check.py
 
 Expected on /cmd_vel_in: autonomy's command when nobody else speaks; the keyboard's while it speaks; the
@@ -17,20 +17,20 @@ import signal
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import rclpy
+import yaml
 from geometry_msgs.msg import Twist
 from sensor_msgs.msg import Joy
 
 
 def main():
     env = dict(os.environ)
-    procs = [subprocess.Popen(["ros2", "launch", "cart_bringup", "control.launch.py", "use_sim_time:=false"], env=env,
-                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=os.setsid),
-             # the gamepad half without joy_node: this test plays the pad
-             subprocess.Popen(["ros2", "run", "teleop_twist_joy", "teleop_node", "--ros-args", "-r", "__node:=teleop_twist_joy_node",
-                               "--params-file", _cfg("gamepad.yaml"), "-r", "cmd_vel:=/cmd_vel_joy"], env=env,
-                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=os.setsid)]
+    top_speed = yaml.safe_load((Path(__file__).resolve().parents[1] / "params/cart.yaml").read_text())["drivetrain"]["max_speed"]
+    # the same launch as on the cart; joy_node looks for pad 99 and finds none, because this test plays the pad
+    procs = [subprocess.Popen(["ros2", "launch", "cart_bringup", "control.launch.py", "use_sim_time:=false", "gamepad:=true", "joy_dev:=99"],
+                              env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=os.setsid)]
     rclpy.init()
     n = rclpy.create_node("teleop_mux_check")
     got = {"v": None, "w": None, "t": 0.0}
@@ -76,7 +76,7 @@ def main():
         check("autonomy alone", run(1.0, auto=(0.3, 0.0)), (0.3, 0.0))
         check("keyboard over autonomy", run(1.0, auto=(0.3, 0.0), key=(0.55, 0.0)), (0.55, 0.0))
         check("gamepad, enable held, stick forward: over both", run(1.5, auto=(0.3, 0.0), key=(0.55, 0.0), joy=dict(enable=True, stick_y=1.0)), (0.4, 0.0))
-        check("gamepad, full-speed button, stick forward", run(1.5, auto=(0.3, 0.0), joy=dict(enable=True, turbo=True, stick_y=1.0)), (0.60, 0.0))
+        check("gamepad, full-speed button, stick forward", run(1.5, auto=(0.3, 0.0), joy=dict(enable=True, turbo=True, stick_y=1.0)), (top_speed, 0.0))
         check("gamepad, enable held, stick left: turns left", run(1.5, auto=(0.3, 0.0), joy=dict(enable=True, stick_x=1.0)), (0.0, 0.8))
         check("gamepad stick without the enable button: ignored", run(1.5, auto=(0.3, 0.0), joy=dict(enable=False, stick_y=1.0)), (0.3, 0.0))
         check("everyone else quiet again: autonomy", run(1.5, auto=(0.3, 0.0)), (0.3, 0.0))
@@ -90,11 +90,6 @@ def main():
     print(json.dumps(res, indent=1))
     sys.stdout.flush()
     os._exit(0 if res["all_pass"] else 1)
-
-
-def _cfg(name):
-    from ament_index_python.packages import get_package_share_directory
-    return os.path.join(get_package_share_directory("cart_bringup"), "config", name)
 
 
 if __name__ == "__main__":

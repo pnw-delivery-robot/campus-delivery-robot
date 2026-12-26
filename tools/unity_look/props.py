@@ -463,6 +463,13 @@ def model_planter_rect(seed=7):
     return m
 
 
+def model_wheel_stop():
+    """Precast concrete wheel stop, 1.8 m across the stall, 0.15 m deep, 0.12 m high (the catalogue's size)."""
+    m = Mesh()
+    m.add("concrete", box((0.15, 1.80, 0.12), (0, 0, 0.06), bevel=0.025))
+    return m
+
+
 def model_bike_rack():
     """Row of three inverted-U 'staple' racks, stainless tube 0.05 m, 0.85 m high, 0.60 m wide, 0.80 m apart."""
     m = Mesh()
@@ -576,6 +583,7 @@ KINDS = {
     "planter_round": (model_planter_round, "box", "furniture", "furniture_planter"),
     "planter_rect": (model_planter_rect, "box", "furniture", "furniture_planter"),
     "bike_rack": (model_bike_rack, "box", "furniture", "furniture_bike_rack"),
+    "wheel_stop": (model_wheel_stop, "box", "furniture", "furniture_wheel_stop"),
     "car_sedan": (model_sedan, "convex", "vehicle", "vehicle_car"),
     "car_suv": (model_suv, "convex", "vehicle", "vehicle_car"),
     "car_pickup": (model_pickup, "convex", "vehicle", "vehicle_car"),
@@ -1533,7 +1541,7 @@ def build(truth_dir: Path, ue: Path, out_dir: Path, kit: Path | None = None, fil
 def build_kit(path: Path):
     """One of every kind, lined up on flat ground (pictures only): rows of short furniture, tall posts and cars."""
     layout = [("bench", 0), ("slab_bench", 0), ("round_table", 0), ("picnic_table", 0), ("bin", 0), ("bollard", 1),
-              ("planter_round", 1), ("planter_rect", 1), ("bike_rack", 1), ("sign_post", 2), ("lamp_post", 2),
+              ("planter_round", 1), ("planter_rect", 1), ("bike_rack", 1), ("wheel_stop", 1), ("sign_post", 2), ("lamp_post", 2),
               ("light_pole", 2)]
     nodes, models = [], {}
     xs = {0: 0.0, 1: 0.0, 2: 0.0}

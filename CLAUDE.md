@@ -30,7 +30,8 @@ Why: agents do not remember earlier sessions, and three people plus many agent r
 
 ## 2. One source of truth
 
-Geometry, masses, motor limits and sensor specs live in `params/cart.yaml`. Generated files (the Unity campus
+Geometry, masses, speeds, motor limits and sensor specs live in `params/cart.yaml`. Read them from there; a copy that is right today
+is wrong after the next change (`tests/cart_speed_check.py` fails on a copied speed). Generated files (the Unity campus
 GLBs, manifests and `cart.json` in `unity/com.pnw.campus-sim/Campus/`, the Unity scene `CampusBatch` builds, and
 the built campus in `build/campus/`) are never edited by hand, in the Unity Editor or anywhere else: change the
 params or the generator and rebuild. Changes to kinematics and mass do not wait for approval until further notice (D-031):
@@ -61,6 +62,9 @@ buying or spending, and never pass a safety check that fails.
 
 ## 6. Working conventions
 
+- The goal is in `docs/GOAL.md`. Trying a new tool or idea: copy `docs/ideas/TEMPLATE.md`, push part 1 with the pass line before
+  the run, record the result even if it fails, and add a row to `docs/ideas/README.md`. When a pull request changes what works,
+  update the tables in `README.md` and `docs/how-it-works.md` too.
 - Branches: `feat/...`, `fix/...`, `docs/...`, `spike/...`. Pull requests need one human review and passing tests.
 - Before claiming the simulator works: `python tools/unity_look/build_all.py` (generator, truth and look layers,
   every layer check), `python -m pytest unity_bridge/tests` (Python 3.10.12, no Unity), and on a machine with
@@ -114,6 +118,11 @@ buying or spending, and never pass a safety check that fails.
   well inside a building or in through one wall and out through another are marked `indoor` by the generator
   (`indoor_links` in `worlds_src/pnw_hammond_extra.yaml` lists the ones it cannot tell, with sources) and no route
   is planned over them: the cart never goes indoors (`python tools/campus_surface.py indoor`).
+- After any change to streets, car parks, their paint, doors or paving (`tools/campus_streets.py`,
+  `tools/campus_markings.py`, `worlds_src/pnw_hammond_markings.yaml`, `worlds_src/pnw_hammond_extra.yaml`), run `build_all.py`, then
+  `tests/campus_streets_check.py`, `tests/campus_markings_check.py` and `tests/campus_paths_check.py` (no simulator; can the cart roll on
+  pavement from door to door), and `tests/campus_rules_check.py` (Indiana's rules for walks, ramps, crossings and stop lines: it
+  lists what the campus does not meet; never move a real kerb to meet a rule). The path check's rules are frozen at v1.0: never loosen one to lower the count; a real step stays a step.
 - After any change to building details (`worlds_src/pnw_hammond_building_details.yaml`,
   `tools/campus_buildings.py`), run `python tests/campus_buildings_check.py` (no simulator), then `build_all.py`
   (outlines, heights, hollow shells, doors). The cart under a roof, beside columns and stopping for a table: no
@@ -144,8 +153,8 @@ buying or spending, and never pass a safety check that fails.
   `perception.launch.py lidar3d:=false` gives the cart's software without it.
 - Research goals and tasks are GitHub issues (`goals/research_goals.yaml` seeds them). The team Discord's
   `#goals` channel shows issue and PR activity through a GitHub webhook; there is no bot.
-- The cart is two driven wheels and two swivel casters (D-013); the rocker-bogie is in git history and
-  `docs/spikes/`. Unity's cart is a first model (`docs/unity/python-bridge.md`), not compared with the real one.
+- The cart is two driven wheels and two swivel casters (D-013). `docs/current-design.md` has the newest drawing and perception
+  work, still in pull requests and not ready to build: update it when they merge. Unity's cart is a first model (`docs/unity/python-bridge.md`), not compared with the real one.
 
 ## 7. CAD
 
@@ -160,5 +169,14 @@ buying or spending, and never pass a safety check that fails.
 
 `.claude/skills/` holds project skills and vendored ones; `.claude/skills/VENDORED.md` lists what each is
 for, where it came from and its licence. Prefer the project skill when both cover a task (for example
-`unity-campus` over the generic `scenario-unity-*` skills). The `gazebo`, `sim-robustness` and `rocker-bogie`
-skills left with D-024 (tag `gazebo-final`). Don't add hooks from third-party skill packs.
+`unity-campus` over the generic `scenario-unity-*` skills). The Gazebo-era skills
+left with D-024 (tag `gazebo-final`). Don't add hooks from third-party skill packs.
+
+## 9. Before and after writing code
+
+- Before adding a function: `python tools/quality/functions.py "what it should do"` searches every function here, Python and C#.
+  Use what exists; if you add one anyway, say in the pull request what you found and why it did not fit.
+- Before a pull request: `python tools/quality/check.py` (after `pip install -r tools/quality/requirements.txt`). It compares
+  with `main` and fails on new findings only: lint, types, dead code, copies, size. CI runs the same.
+- Fix the finding, not the check. Never raise a limit or drop a rule in the pull request that breaks it.
+  What each finding means: `tools/quality/README.md`.

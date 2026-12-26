@@ -1,0 +1,28 @@
+# Lint rules for our own Python. Run through tools/quality/check.py, which compares with main and fails only on new findings.
+# Editors and a plain `ruff check` read this file too, and list today's findings as well.
+target-version = "py310"          # unity_bridge runs on 3.10.12 (ML-Agents); everything else is newer
+line-length = 130
+extend-exclude = [".claude", "docs"]   # vendored skills; dated report scripts are evidence and stay as they ran
+
+[lint]
+select = [
+  "E7", "E9", "F", "PLE",         # broken or misleading code
+  "B", "PLW", "PLR0124",          # likely bugs: loop variables captured by closures, mutable defaults, x == x
+  "BLE", "S110", "S112", "TRY004", "TRY203", "TRY400", # swallowed or wrongly raised errors
+  "ARG", "ERA", "PIE", "RET", "SIM", "C4", "PERF", "FURB", "UP", "RUF",
+  "S307", "S506", "S602", "S605", # eval, unsafe yaml, shell injection
+  "DTZ", "PGH", "FIX",            # dates without a zone, blanket suppressions, TODO left in code
+  "NPY",
+]
+ignore = [
+  "E701", "E702", "E731", "E741", "C408", "RUF007", "RUF005", "RUF046", "SIM300", "B905", "PLW2901", "RUF021", "ARG005", # house style of the geometry code
+  "RUF001", "RUF002", "RUF003",   # Unicode in text is on purpose
+  "SIM905",                       # "a b c".split() reads better than a long list of quoted words
+  "RUF100",                       # noqa for rules other tools check
+]
+
+[lint.flake8-bugbear]
+extend-immutable-calls = ["math.radians"]
+
+[lint.per-file-ignores]
+"tools/quality/tests/planted/*" = ["ALL"]   # bad on purpose

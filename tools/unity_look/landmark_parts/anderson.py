@@ -185,7 +185,7 @@ def build(kit):
         kit.box(m, BRICK, (xw - deep + 0.4, y, g + soffit / 2 - 0.15), (0.6, 0.95, soffit + 0.3))
         kit.box(m, "stone_pale", (xw - deep + 0.1, y, g + soffit / 2 - 0.15), (0.06, 0.36, soffit + 0.3))
         kit.box(hit, "steel_grey", (xw - deep + 0.4, y, g + soffit / 2), (0.6, 0.95, soffit))
-    kit.box(m, "concrete_pale", (xw - 0.7, 384.2 + dy, g + 2.55), (1.4, 3.2, 0.14))  # the north door's thin slab
+    kit.box(m, "concrete_pale", (xw - 0.62, 384.2 + dy, g + 2.55), (1.56, 3.2, 0.14))  # the north door's thin slab
 
     # -- the corner canopy and the east service yard ----------------------------------------------------------
     kit.box(m, "concrete_pale", (-87.95 + dx, 366.3 + dy, g + 2.85), (6.9, 5.8, 0.3))

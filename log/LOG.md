@@ -8,6 +8,128 @@ Problems found: two margins are under their aim: tipping forward with badly plac
 Not done: no trip simulated with the new weight and casters; no place for the GPS receiver board and the USB-to-Ethernet adapter; nothing in Unity itself was run; nothing bought, built or measured.
 Next: measure one brake (test 0a); find room to move the battery back; place the two boards; weigh the first parts.
 
+## 2026-12-26 (buildings.py split into the parts it is made of) · Claude, for Jih · clean/split-buildings
+Goal: Jih, 26 Dec: "split the code too". The second of the long files.
+Did: `tools/unity_look/buildings.py` (2,393 lines) is now the command only. The code is in `tools/unity_look/building_parts/`: what we know of
+each building in `styles.py`, and doors, windows, walls, roofs and slabs, materials, the glTF writer and the manifest in files of their
+own; `layer.py` calls them in order. The function that read a door's place from the words had 70 paths through it; each kind of place is
+now a function of its own. The names `landmark_kit.py` and the interiors import still come from `buildings`.
+Evidence: from the same generator run, `campus_buildings.glb` (8.8 MB) and its manifest are the same byte for byte as with main's version,
+except the commit and time stamps. The old and the new reader of door words agree on 10,680 combinations of our notes' words.
+18 new tests in `tools/tests/`; CI runs every `build_all.py` check. Unity was not run: its input is the same.
+Next: `ground.py`, `props.py` and `landmark_kit.py` after the running campus round is merged.
+
+## 2026-12-26 (unity_export.py split into the parts it is made of) · Claude, for Jih · clean/split-unity-export
+Goal: Jih, 26 Dec: "split the code too". The first of the long files.
+Did: `tools/unity_export.py` (1,855 lines) is now the command only (128 lines). The code is in `tools/truth_layer/`: reading the SDF,
+triangles, shells, doors, front panels, the glTF writer, the manifest, and `export.py`, which calls them in order. The 400-line
+`export()` became ten steps. The names other tools import still come from `unity_export`. New `tools/tests/`, run in CI.
+Evidence: from the same generator run, `campus.glb` (23.2 MB), `campus_manifest.json` and `cart.json` are the same byte for byte as with
+main's version, except the commit and time stamps. Unity was not run: its input is the same.
+Next: `tools/unity_look/buildings.py`; `ground.py`, `props.py` and `landmark_kit.py` after the running campus round is merged.
+
+## 2026-12-26 (the cart's speeds are written in one place) · Claude, for Jih · fix/one-speed
+Goal: Jih, 26 Dec: the speed in `params/cart.yaml` is the source of truth; everything else agrees with it.
+Did: the gamepad's full speed was typed into `cart_bringup/config/gamepad.yaml`; `control.launch.py` now sets it from
+`drivetrain.max_speed`. The keyboard teleop reads it too, and Shift can no longer ask for more (with `--speed 0.8` it asked for 1.2).
+`teleop_mux_check.py` now starts the launch file the cart uses, gamepad half included, instead of its own copy of the command.
+`tests/cart_speed_check.py`, new in CI, fails when code or configuration repeats either speed, or a page names an old one.
+New speeds, Jih, 26 Dec: 0.55 m/s when the cart drives itself (was 0.80), 0.60 m/s at most (was 0.85). By hand: W 0.40 (was 0.55), Shift + W
+0.60 (was 0.83), the gamepad's full speed 0.60 (was 0.85), its walking button as before. Nothing about stopping changed. The rest of
+the new cart (wheels, brakes, `max_decel`) stays in pull request 73.
+Found by it: the routing page and the routing skill for Andre said the cart's service speed is 1.0 m/s; it was 0.80.
+Motor numbers at the new speeds: `gen_model.py`, `placement_eval.py` and `power_budget.py` pass. By their sums the cart stops in 0.14 m
+from its normal speed (0.25 before) and drives 4.2 h by day (3.9).
+Cost: in the old simulator one caster needed 0.6 m/s for a 25 mm lip and 0.85 for 30 mm (simulation only). At 0.55 m/s that leaves 20 mm.
+Not done: the Unity drive tests have not run at the new limit. They start from `max_speed`, so the results in CLAUDE.md are for 0.85 m/s.
+No code on the real cart reads `service_speed` yet: there is no navigation launch. Whoever writes it must read it from the file.
+Not changed: speeds that say how a test was driven.
+Evidence: the check lists 7 copies before this change and 0 after; planted ones are found. The mux and quit tests run in CI's `ros` job.
+
+## 2026-12-26 (code checks that only let the numbers go down) · Claude, for Jih · feat/code-checks
+Goal: Jih, 26 Dec: clean the code and docs, find dead code and bad practice, and add harnesses against bad code. This is the harness.
+Did: `tools/quality/check.py` measures lint, types, dead code, copied code and size on `main` and in the working copy, and fails on new
+findings only; a CI job runs it. `tools/quality/functions.py "what it does"` searches the functions there are, Python and C#. A Claude Code
+hook (`.claude/settings.json`) runs the quick part after each edit. CLAUDE.md section 9 and the pull request template ask for both.
+Why this way, and which tools were left out: `tools/quality/README.md`.
+Evidence: `tools/quality/tests` 14 passed: every planted fault in `tests/planted/` is found, the good file has none, the hook reports a
+planted edit. Tried on pull requests 73 and 74 before they merge: rules that only complained about house style were taken out.
+Found on `main`: 1,148 findings. The largest: 165 functions made in a loop that read the loop's variable later, 17 files over
+800 lines, a point-in-polygon test written in nine places, 15 functions nobody calls. None is fixed here.
+Not done: no C# types or Unity analyzers (they need Unity's assemblies); no formatter, on purpose.
+Next: clean one area per pull request; an AI reviewer for what these checks cannot see.
+
+## 2026-12-26 (eight pictures of the old simulator removed) · Claude, for Jih · docs/remove-old-pictures
+Goal: Jih, 26 Dec: "old prs and stuff removed since it makes no sense. we want to keep everything up to date with new data".
+Did: removed eight pictures of 2 Dec from `docs/img/`, all from the Gazebo simulator that D-024 removed. `campus_aerial`, `campus_calumet`,
+`campus_route`, `campus_trees`, `campus_walkway`: the campus is now `docs/img/pnw_hammond_map.png` and the Unity campus. `cart_onboard`,
+`cart_three_quarter`, `sim_dashboard`: the cart is now `docs/img/cart_design_2026-12-25.png` and `docs/current-design.md`.
+Evidence: each picture was opened; no page, script or test names one, only older entries of this log. Git history keeps them.
+Kept on purpose: dated reports and research, and `docs/design-v2.md` and `cad/renders/` until pull request 73 replaces them.
+
+## 2026-12-26 (a check that the pages give the map's numbers) · Claude, for Jih · feat/route-number-check
+Goal: the route length and graph size in the pages can't drift from the map again (the entry below fixed them by hand).
+Did: `tests/route_numbers_check.py`, in CI's `params` job: works out the route length, nodes and edges from the committed graph and fails when a
+live page gives others. Dated records are not read. Also corrected: the wiki source and the `routing-interface` skill called edge ids stable, but
+the last two map rounds that touched the graph renumbered over 660 of about 960; the `campus-replica` skill said Unity has no route test, it has.
+Tested on the map now on `main`: a second shortest-path method on the drawn lines gives 325.52 m too; no edge's length is more than 5 mm off its
+line; every edge of the route but the last is an OpenStreetMap walk and lies on a walk or the service drive in the 2023 photo; the doors are 304 m
+apart in a straight line. The last 34 m, at Calumet Hall, are an estimate, and the route starts 6.6 m from SULB's west door: the pages say so.
+Evidence: `tests/route_numbers_test.py` in CI (276m, 364 meters and 364-metre count as well). On the pages as they were before the fix the check
+finds the wrong numbers, now 0. No simulator was run.
+Next: the same for the cart's size and wheels, once pull request 73 merges.
+
+## 2026-12-26 (the route survey shows today's route) · Claude, for Jih · docs/survey-route-now · issue #14
+Goal: whoever walks the route measures the right places. The survey's map was from 2 Dec: 364 m, ending 28 m west of today's Calumet Hall door.
+Did: map, stop table and 17 expected values in `docs/survey/` redone from the committed map: 325.5 m, one road-level stretch from B1 to C2 (39.3 m),
+one drive crossing at E (6.7 m), end at (-76.9, -289.8). The questions did not change. C2's ramp (width, place) is the one read off the 2023 photo in campus round 6, not on `main` yet.
+Evidence: stops placed on the generator's route and ramps (within 0.3 m); the picture looked at. Nothing measured on site.
+Not done: the fill-in Sheet in Jih's Claude account still has the old values.
+Next: walk it (RG-R1), B1 and E2 first: those two ramps are only assumed.
+
+## 2026-12-26 (one route length on every live page) · Claude, for Jih · docs/one-route-length
+Goal: Jih, 26 Dec: everything has to agree. The route first; size, wheels, brakes and speed follow the new cart (pull request 73).
+Did: SULB to Calumet Hall is 325.5 m, with 285 nodes and 678 edges in the graph: worked out again from the committed map. It measures the planned
+line on the map along the middle of the walks; nobody has measured it on foot. It starts where the walk ends, 6.6 m from SULB's west door, and its
+last 34 m (the drive and the plaza at Calumet Hall) are an estimate. The other 291.6 m are OpenStreetMap walks, seen on the 2023 photo. The 319.9 m in the 25 Dec entry is what the simulated cart drove: it cuts corners and stops within
+1 m of the goal. The wiki source said 276 m (the map of 1 Dec) and an old graph size, `docs/campus-accuracy.md` an old size, STATUS 356 m, and the
+map picture rounded to 326 m; all say 325.5 now. The `routing-interface` skill's
+1.0 m/s is gone (it points at the params) and its indoor links are 8, 416.9 m.
+Left as dated records: this log, `docs/reports/`, `docs/spikes/`, `docs/unity/research/`, and the 356.2 m "in the export of 10 Dec" in
+`docs/unity/campus-import.md` and a comment in `CampusScaleTests.cs`.
+Evidence: `gen_campus.py` run again: the graph is byte for byte the committed one, route 325.5 m; a second
+shortest-path method on the drawn lines gives the same. A script that compares the
+pages with the graph found 3 wrong numbers before the edits and 0 after. No simulator was run.
+Not done: Andre's page still says 276 m (it is Andre's). The published wiki follows by itself (the entry below).
+Next: match size, wheels, brakes and speed when pull request 73 merges.
+
+## 2026-12-26 (the public wiki follows docs/wiki by itself) · Claude, for Jih · feat/wiki-sync
+Goal: Jih, 26 Dec: a GitHub job that updates the public wiki each time `docs/wiki/` changes on `main`. It was copied by hand and drifted for weeks.
+Did: `.github/workflows/wiki-sync.yml` (pushes to `main` that touch `docs/wiki/`, or by hand from the Actions tab, `main` only) and
+`tools/wiki_sync.py`. A page on the wiki is replaced only when its text is one `docs/wiki/` had at some commit. Anything else was typed on the wiki:
+the job then writes nothing, shows the edit and fails. Pages only the wiki has stay.
+Evidence: `tests/wiki_sync_test.py`, 6 passed (in CI's `params` job). On copies of the real wiki: today's needs no change, the one of 1 Dec ends up
+identical to `docs/wiki/`, a second run does nothing, a hand edit stops it. The job's own steps ran against a local copy, never on GitHub yet.
+Problems found: GitHub has no permission for the wiki alone, so the job's token can write to the code too, for that job only. `main` has no branch
+protection (GitHub's API says so), though `docs/wiki/How-We-Work.md` says it has.
+Limits: someone who puts an older copy back on the wiki by hand is not noticed, because that text is one of ours.
+Next: merge when Jih says so; the merge changes `docs/wiki/Home.md`, so it is the job's first real run.
+
+## 2026-12-26 (the docs describe the current cart; the six-wheel idea is out) · Claude, for Jih · docs/two-wheel-cart
+Goal: Jih, 26 Dec: remove the six-wheel idea everywhere, and describe the current CAD design and the newest perception work instead.
+Did: new `docs/current-design.md`: the cart of pull request 73 and the perception of pull request 74 next to what `main` has, and why the cart
+is not ready to build. README, how-it-works, architecture, roadmap, design-v2, references, sensors, the wiki source, `cad/README.md`, CLAUDE.md
+and three skills point at it or lost their six-wheel text. `docs/cad-research-by-team.md` and `goals/research_goals.yaml` rewritten for this
+cart: goals A1, A4 (shell), D2, D3, D6, D7 left the file, their GitHub issues stay. The old spending plan left the budget page (link to its history).
+Left as dated records: this log; D-001, D-002, D-005 and D-011, now marked as replaced; the reports of 2 and 3 Dec and both spikes, which
+already say so where they used that cart; `tools/base_sizing.py`, whose old motors are the comparison in its report.
+`params/cart.yaml`: one comment line removed, no number changed.
+Evidence: 69 links in the changed pages checked by script; `gen_model.py`, `placement_eval.py`, `power_budget.py` pass; `cart_perception/test` 18
+passed, `unity_bridge/tests` 63 passed; the goals file still loads in `tools/seed_issues.py` (dry run). Unity was not run.
+Not done: the published wiki and issues 3, 6, 10, 13, 18 and 19 still have old text; they change when this merges. The cart's ninth CAD round
+is not on GitHub, so it is not described.
+Next: when pull requests 73 and 74 merge, drop the "on `main` today" columns in `docs/current-design.md`.
+
 ## 2026-12-25 (ninth CAD round: front wheels that hold a shove, the weight with sources, Electrical's new boxes) · Claude, for Jih · cad/sensor-mounts
 Goal: anti-tip wheels and arms that hold 800 N; a mass budget with a source for each weight and real cuts toward 21.0 kg; fix placeholders.
 Did: nylon wheel Blickle PO 50/8G (1,864 N standing) on an M8 screw; each arm now has a plate across the frame's front, a bolted angle, a screw in the rail's tapped end and a block under a rear lug. Casters and bucket are real products with published weights (Blickle LKPA-POA 150G, Utz EUROWAVE). Lighter: floor 1/8 in with two windows, tray of corrugated sheet, mast 20 x 20, bucket angles 1/16 in. Electrical's round 9 boxes drawn and in parts.csv, which now has links and prices where a page was read.
@@ -64,6 +186,78 @@ Second check, by another session: sums redone and agreeing; wheels moved 14 mm b
 Problems found: the wheel is rated 356 N, too little for a hard shove, and a stronger one breaks the 22 kg limit; one arm alone yields when pushed sideways, so the rail between them must stay on (BLOCKERS).
 Didn't finish: Unity's cart does not build the anti-tip wheels (`cart.json` carries them). Nothing made or bought.
 Next: the simulators copy `anti_tip` and the new footprint; the team's word on 0.760 m and on the wheel; tests 14 and 15 once a cart stands.
+
+## 2026-12-25 (the goal, how the robot works, and what is proven) · Claude, for Jih · docs/goal-and-proof
+Goal: Jih, 25 Dec: have it really well documented how everything works, and test new ideas in the open, as a team.
+Did: `docs/GOAL.md` (the goal and how we work toward it), `docs/how-it-works.md` (one delivery step by step, what happens when
+something fails, five levels of proof), `docs/ideas/` (a one-page template for trying a tool, and a list of ideas tested, dropped ones
+included). README's "What works today" was from 10 Dec and said Unity's Play mode was never run; it has run since 17 Dec. It now gives
+a level of proof per row. The same correction in `docs/architecture.md`, `docs/roadmap.md`, `docs/design-v2.md` and BLOCKERS.
+Fixed: CI's `params` job failed on `main` since cf21e28, because the campus generator now needs shapely and scipy, which the job did
+not install.
+Evidence: `cart_perception/test` 18 passed, `unity_bridge/tests` 63 passed (Python 3.10.12); the `params` job's generator, buildings,
+placement and power steps run in a clean environment; every link and file path in the new pages checked by script. Unity was not run
+for this entry: its results are the ones in the entries below.
+Problems found: the failure rates (pull request 73) come from MuJoCo and our own top-view model, not from Unity, the simulator of
+record (D-022). The pages say so.
+Left for later: `docs/unity/README.md`, `docs/unity/life.md` and the wiki's Getting-Started still say Play mode was never run; the campus
+session corrects them in its next round. Rows about pull requests 73 and 74 need an update when those merge.
+Next: Jih reviews; the crowd simulation is the first to use the template.
+
+## 2026-12-25 (rounds 4 and 5 run in Unity on a separate copy) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: the two entries below, with main at 2379f2c and the private interiors, built and tested in Unity on Jih's Mac, in a copy.
+Results, SIMULATION ONLY: BuildAll, Report 0 errors; EditMode 124 passed, 1 skipped; PlayMode `CartCampusTests` 3/3 (319.9 m of
+route, 0 m on lawn, curbs 6 of 6), `CampusRenderBudgetTests` 1/1, the frame-time and Play mode tests pass, `CartDriveTests` 2/4
+(the known `Lip_SlowCasterStall_ReproducesGazebo` and `BrakeTip_TipsBeyondHandLimit`). No new failure.
+Still wrong: people who built none of it found about 70 faults the checks pass over: curb ramps standing in the lane or cut into each
+other, six ramps the photo shows and the model lacks, kerbs that step sideways on a straight street, stand-in houses round the
+campus without walls or roofs, streets that stop short of the model's edge, a route graph in 13 pieces.
+Next: those, with a check for each kind (the next outdoor round). The route graph's points and ids changed: tell Andre.
+Three lines of older entries and of STATUS reworded: they said what rooms of Nelson are used for (D-026 (2)).
+
+## 2026-12-25 round 5 (streets hidden by trees, sidewalks, Indiana's rules) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: Jih, 25 Dec: some streets are "just black blobs here and there because they got blocked by trees", fix streets and paths "and run it
+through indiana guidelines". Report: `docs/reports/2026-12-25-streets-and-rules/`. Every straight side of a street, drive and car park now
+lies on the kerb the 2023 photo shows (`tools/campus_streets.py` `kerb_path`, `_refine`); where the photo shows none the 2018 lidar
+decides, and what neither shows is listed (`kerbs_not_shown.json`: 0.9 of 18.8 km, mostly Schneider Avenue and 172nd Street). 264
+outlines read by hand (beds, islands, corners, walks), 44 more paint marks (638), missing walks on Wicker, Woodmar, 169th, 171st and 173rd,
+a 3.9 m street-level strip on Woodmar Avenue that was drawn as walk (lidar), an invented drive on 173rd Street gone.
+New check `tests/campus_rules_check.py` (in CI): walks, ramps, landings, crossings and stop lines against INDOT's ramp and sidewalk
+rules (PROWAG) and the 2025 Indiana MUTCD. It fails only for what the model itself sets; where the campus breaks a rule the model
+keeps the real shape and the report lists the place.
+Two pairs of people who drew none of it compared photo and model: about 45, then about 50 spots, redrawn.
+Results, SIMULATION ONLY, cloud build: every check `CLAUDE.md` names passes (ground layer 33 of 33,
+buildings 14, landmarks 17, props, truth, streets, paint, walk lines, ground look, looks, `unity_bridge` 63). Rules: 166 curb ramps, all
+8.3 % or less, 151 with a full turning space; 104 of 104 crosswalk ends on a ramp or level ground; 27 real places break a rule and are
+listed. Paths (rules frozen, v1.0): the Union to Calumet Hall has no model fault; the campus 29 (round 4: 26) and 104 of 120 doors
+(105): three east doors of the Fitness Center open onto lawn now, as the photo shows no paving there.
+Route graph: points moved, so its positions (and round 4's ids) changed: tell Andre before a merge.
+Not run in Unity yet: joined with round 4 into one Unity test.
+Next: that test on Jih's Mac; the visit list in BLOCKERS.
+
+## 2026-12-25 round 4 (streets, paint, paths, and what a second look found) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: Jih's reports of 24 Dec ("the street roads are weird blobs, use usa street rules", "its missing a path", floating pieces,
+missing walls and doors). Streets are fitted centre lines with one width a block and round corners (`tools/campus_streets.py`);
+the paint the 2023 photo shows, in MUTCD sizes (`tools/campus_markings.py`, `worlds_src/pnw_hammond_markings.yaml`, 594 entries,
+each with its source); a check of the pavement from door to door (`tests/campus_paths_check.py`, v1.0, rules frozen). Then someone
+who built none of it compared photo and model, and that was fixed too: a 105 m kerbed walk south of the campus drive's car park,
+street corners, a median, painted crossings without a curb ramp 65 to 14 (10 of the 14 need none), the main walk's width, the ramp
+at (-68, -260). Landmarks: a lantern under Griffin's pavilion roof (chosen: no photo from the ground found), open porches with
+collision at their posts only, garage cars with bumpers and lamps, Gyte's roof joins and court windows, COB's outline and east wall,
+the Student Union's north entrance and wind lobbies. New check: no drawn piece hangs free (`tests/unity_look_floating.py`).
+In the private interiors: walls the plans draw and the readers missed (thick piers, walls drawn as one line), glass doors in
+Nelson, the cafeteria from Jih's sketch, one leaf to a door, benches out of the way people walk.
+A second fresh look then found posts in front of two Griffin doors and Porter's west door, a missing planting island, two bent
+kerbs, lawn at Nelson's west door and a wall across Potter's door to the COB link: fixed, and the landmarks check now holds
+every doorway free 1.5 m out and in (it was 0.6 m out).
+Results, SIMULATION ONLY, cloud build: `build_all.py` every check; ground look, walk lines, streets, buildings, looks, markings
+and paths checks, `unity_bridge` tests pass.
+Door to door (v1.0, modelling faults): Student Union to Calumet Hall 0 before and after; campus 111 to 26; doors the pavement
+reaches 78 of 116 to 105 of 120. The route graph's ids changed: tell Andre before this is merged.
+Not run in Unity yet.
+Next: the Unity test on Jih's Mac; Jih on 25 Dec: streets hidden by trees in the photo, and streets, paths, ramps and markings
+against Indiana's rules (2025 Indiana MUTCD, INDOT's ramp and sidewalk rules): the next outdoor round; the site list in BLOCKERS; the walk's edge bed at x -65 (kerb on the photo, 10 cm on the 2018
+lidar) needs a look on foot.
 
 ## 2026-12-24 (seventh CAD round: the brakes clamp when the computer hangs) · Claude, for Jih · cad/sensor-mounts
 Goal: three open points of the brake round: the Raspberry Pi dies and the brakes stay open; one dead brake coil goes unnoticed; the brakes take much of the driving time.
@@ -142,6 +336,70 @@ the hybrid frame is not lighter (about 6.1 kg before, 6.3 now).
 Didn't finish: the post's shake just meets the goal (32 against 30 a second, with joints glued in the model); the front brackets at its foot are not proven; nothing is in
 `cart.py`, the params or `checks.py`; no part made or bought.
 Next: tests 1 and 2 of `tests.md`; then the drive wheel and its bearing.
+
+## 2026-12-24 (round 3 run in Unity on a separate copy) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: the entry below, with main at 2379f2c and the private interiors, built and tested in Unity on Jih's Mac, in a copy.
+Results, SIMULATION ONLY: `build_all.py` every check; BuildAll, Report 0 errors 0 warnings; EditMode 124 passed, 1 skipped;
+PlayMode `CartCampusTests` 3/3 (329.8 m of route, 0 m on lawn, curbs 6 of 6), frame-time tests 2/2,
+`CampusRenderBudgetTests` 1/1, `CartDriveTests` 2/4 (the known `Lip_SlowCasterStall_ReproducesGazebo` and
+`BrakeTip_TipsBeyondHandLimit`). The 5204 motor changes no cart test's result. Batches: car park 5,447 of 5,900 (5,862 in
+round 2), class change 5,068 of 5,400 (5,201), main walk at night 1,533 of 1,600 (1,598).
+Seen in the pictures: Peregrine's stair halls show no strips of sky, Nelson's west door has no gap, the garage's cars have dark
+windows, its middle ramps their stalls and arrows; no flicker in 226 pairs of pictures.
+Still wrong: Nelson's inner glass fronts are NOT done, as the entry below says: nearly all are open over the door up to the ceiling
+and 13 upstairs doors have a slit of 3 to 8 cm beside the frame. Sky or black holes by stairs in Schneider, Lawshe, Potter,
+Powers and Services; thin slivers over windows in Nelson, Peregrine's top floor, COB and SULB; the garage's cars have no
+bumpers or lights and their sides stand out like flaps.
+Next: these, and the walks that stop short on the lawn (Jih, 24 Dec).
+
+## 2026-12-24 round 3 (what round 2's Unity pictures still showed) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: `garage.py`: the parked cars' windows are as dark as their tyres (`glass_dark` turns see-through with the
+interiors), one material less on each car node, and stalls, arrows and two driving cars on the covered middle ramps.
+`nelson.py`: the west glass door reaches its mullions (3 cm of daylight on each side before; the other 196 outside
+door leaves stand within 1 cm of their frames, measured). In the private interiors: the shell round every stair hall
+has a whole inner side up to 4.3 m (the slits of sky in Peregrine's halls: the inner faces stood 2 mm outside the
+wall, cut along the porch roof, and only where a test ray had met them), and the sight check counts gaps from 4 mm
+there, looking from four times the points (it found joints of about 5 mm in Potter's, Gyte's and the garage's halls
+too, closed: the inner sides overlap in the corners); Nelson's inner glass fronts have a door that fits their
+opening, with wall over and beside it (the plan's sliding panels were read as hinged doors; hinged doors are our
+choice); the wall over openings is drawn with the lining, about 260 fewer drawn parts.
+Results, SIMULATION ONLY, scratch build in the cloud: `build_all.py` every check, with main at 2379f2c merged
+(landmarks 15/15, 14.0 of 15 MB); `pytest unity_bridge/tests` 63 passed; the private interiors' 33 checks pass (59.3
+of 60 MB).
+Not run in Unity yet: the car park and night views were within 1 % of their batch budgets in round 2, to be measured
+again.
+Next: the Unity test; the ragged paving edges.
+
+## 2026-12-24 (round 2 run in Unity on a separate copy) · Claude, the campus session in the cloud · feat/campus-round-3
+Did: the entry below, on main at 6ea1980 with the private interiors, built and tested in Unity on Jih's Mac, in a copy.
+Results, SIMULATION ONLY: `build_all.py` every check; BuildAll, Report 0 errors 0 warnings; EditMode 124 passed, 1 skipped;
+PlayMode `CartCampusTests` 3/3 (329.8 m of route, 0 m on lawn), frame-time tests 3/3 alone, `CartDriveTests` 2/4 (the known
+`Lip_SlowCasterStall_ReproducesGazebo` and `BrakeTip_TipsBeyondHandLimit`). Batches: car park 5,862 of 5,900 (5,689 before),
+class change 5,201 of 5,400, main walk at night 1,598 of 1,600 (1,533 before): the entry below expected no more, wrongly.
+Seen in the pictures: Griffin's roof edges, Student Union's doors and the garage's covered levels are right.
+Still wrong: Peregrine's three stair halls are NOT closed: from inside on the ground floor strips of sky show at 2.9 to 3.8 m,
+where the shell's faces look outward only and Unity does not draw a face from behind; 34 of Nelson's 36 new upstairs doors
+stand in openings with no wall over the frame; the garage's cars have windows that the interiors make see-through.
+
+## 2026-12-24 round 2 (what the Unity pictures showed: stair halls, Griffin's roof edges, grass at the doors, the garage's lower levels) · Claude, the campus session in the cloud · feat/campus-round-3
+Did, from the faults the entry below lists as still wrong:
+- `landmark_parts/_halls.py`: Peregrine's three stair halls are closed under their porch roofs (the soffit runs on over them,
+  an inner face over door and window); the entrance block's walls end under its roof (both halls: they stood up to 0.14 m
+  through it at the eaves); `outside()` cuts upright faces too, it kept or dropped them whole;
+- `griffin.py`: the bar's north eave ran on 3 m across the tall block's wall, it stops there now (`flush`); the small roof on
+  the tall block's west wall has closed ends and stops at the wall's corners;
+- `tools/unity_look/ground.py`: scraps of lawn under 2 m2 inside paving (154, trees' pits kept) and strips under 0.2 m between
+  paving and a building (121, one of them before Student Union's south doors) are paved: 82 m2;
+- `garage.py`: the three levels under the roof have stalls, arrows, light tubes and parked cars (places chosen); the parked cars
+  stood across the stalls as two boxes each, they stand in them and look like cars.
+Not a fault: the "open" part of Fitness's north canopy is the light well of the 2018 lidar and the 2023 aerial.
+In the private interiors: every inside door of Fitness and Porter was missing, and a third of Nelson's upstairs, because their
+plans draw doors without the arc; the sight check looks a hundred times finer in stair halls; no lining crosses the shell.
+Results, SIMULATION ONLY, scratch build in the cloud: `build_all.py` every check (landmarks 15/15); `campus_looks_check`,
+`campus_buildings_check`, `campus_walk_lines_check`, `campus_ground_look_check` pass; `pytest unity_bridge/tests` 63 passed; the
+private interiors' 33 checks pass on the rebuilt layer.
+Not run in Unity yet. No new materials on any node, so no more batches than before; landmarks 14.0 of 15 MB, interiors 57.4 of 60 MB (59.5 before).
+Next: the Unity test on Jih's Mac, then the outer doors the plans have and the model lacks, and the ragged paving edges.
 
 ## 2026-12-24 (two pillow blocks per wheel) · Claude, for Jih · claude/amazing-pascal-4e09e8
 Goal: settle the two points the entry below left open. Jih, 24 Dec: make a first version, then the team works on it in the CAD
@@ -739,6 +997,7 @@ Limits: only 29 of the buildings layer's 75 surveyed doors have a landmark door 
 COB and Anderson outlines may be about 1 m too wide (not measured: no LAZ reader here); Griffin's east porch is
 outside the ground data; yellow kerb faces, arrows and accessible bays not drawn; the cart meeting the new ground
 not driven in Unity.
+
 ## 2026-12-17 (an optional, private interiors layer in the Unity package; D-026, D-027) · Claude, a session started by the campus session · feat/campus-one-to-one
 Did: Unity loads a fifth look layer, `interiors` (`campus_interiors.glb` + manifest, root `CampusInteriors`), last,
 when a team member has copied it into `Campus/`; the interiors themselves are made from Purdue's floor plans in the
@@ -764,6 +1023,7 @@ looked at in scratch only.
 Limits: in the current campus every building's doors are the landmarks layer's shut panes (75 buildings-layer
 doors left out, no entrance controller), so a walker reaches an interior only by flying (F) until the landmarks
 writer lists its doors. The lights do not switch with the clock. Real interiors were not tried here. Simulation only.
+
 ## 2026-12-10 late (the Gazebo simulator removed from `main`, D-024) · Claude, a session started by the campus-look session · claude/remove-gazebo-b1aca6
 Did: Jih: "clean the codebase, since we don't use gazebo anymore". Removed what only Gazebo used; all of it stays
 at the tag `gazebo-final` and the branch `gazebo-archived` (`0449e7f`). D-024 records it (it partly reverses
@@ -790,6 +1050,7 @@ Limits: no ROS 2 on this Mac, so `colcon build` and the two teleop checks were n
 them). `control.launch.py` still defaults `use_sim_time` to true (unchanged; the checks pass false). The
 vendored third-party skills (ROS 2 engineering, robot-simulation, TurtleBot3 notes) still describe Gazebo in
 general and were left as vendored. Simulation only.
+
 ## 2026-12-10 late (CI without Gazebo, D-023) · Claude with Jih · ci/drop-gazebo-sim
 Did: removed the `sim` and `changes` CI jobs (Jih: "clean ci", "we are using unity"). Moved what was not Gazebo:
 `unity-export` now runs `tests/campus_walk_lines_check.py` (also: the committed route graph is the built one),
@@ -996,6 +1257,7 @@ into a scratch folder: every layer check passes (truth 57/57, ground 30/30, buil
 three, all fixed: Potter's overlaps, the crown, Lawshe's canopy 8 cm in its slanted wall). Not run: the Unity
 project rebuild, a route drive (Gazebo frozen). Left: a walk east of Powers 0.4 m from its moved wall (off the
 route), roof heights not re-measured, the datum question (BLOCKERS). Simulation only.
+
 ## 2026-12-10 late (walk lines the 9-10 Dec rounds left out: south sidewalk, narrow walks, under trees, canopy) · Claude with Jih · claude/fix-unfitted-walk-lines-d95cae
 Did: a task from Jih's coordinating session: put on their concrete the walk lines the 10 Dec round left out
 (`docs/reports/2026-12-10-campus-walk-lines/`, "Not done").

@@ -279,8 +279,8 @@ limit and turned the cart onto its nose.
 | Tyres | friction 0.9 static and dynamic, combined with the ground by Maximum (the tyre's number is the contact's, as in Gazebo's DART build); sphere colliders of the wheel's radius | params; combine ours |
 | Solver | 0.02 s step, 100 position and 100 velocity iterations, contact offset 0.02 m, spin limit 200 rad/s | ours (fewer iterations let a stopped cart creep down a 1:12 ramp: 0.039 m/s at 30/10) |
 
-At 0.85 m/s the wheel turns at 81 of the motor's 84 rpm, so each motor has only 0.31 N.m left: the cart at top speed
-cannot climb much (the params' numbers, not a choice). The lawn's drag is applied as forces at the wheels and the
+At 0.85 m/s, the limit until 26 Dec, the wheel turned at 81 of the motor's 84 rpm and each motor had only 0.31 N.m left. At
+today's limit of 0.60 m/s it turns at 57 rpm and has about 2.9 N.m (by the torque line; the drive tests have not run since). The lawn's drag is applied as forces at the wheels and the
 motors answer it (`LawnDrag.cs`). `CartAgent.SetPayload(kg, at)` adds a load at a point on the cart;
 `CartAgent.PlaceAt(position, rotation)` moves the cart and its running gear together. The ML-Agents actions and
 observations are unchanged.

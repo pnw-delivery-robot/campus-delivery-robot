@@ -10,7 +10,6 @@
 # swivel casters behind, an open extrusion frame, a bucket on top. No part is bought and no real chassis CAD
 # exists, so every geometry number is a first guess for Adrian to correct (he approves kinematics and mass).
 # Why these numbers: docs/design-v2.md and docs/reports/2026-12-02-base-sizing (simulation only).
-# v0.2 (the six-wheel rocker-bogie in a shell) is in git history; D-013 replaced it.
 
 meta:
   name: cart
@@ -63,10 +62,10 @@ drivetrain:
     continuous_torque: 2.29    # 25 % of stall: Pololu's rule of thumb, goBILDA publishes none
     no_load_rpm: 84            # goBILDA's page, at 12 V
     sim_torque_limit: 4.59     # default cap in sim: half of stall (the peak-power point)
-  # Speeds and braking are PROVISIONAL (D-031), lowered 24 Dec 2026 after a review by hand sums and simulation: less energy in a
+  # The speeds are Jih's choice (26 Dec 2026); braking is PROVISIONAL (D-031). Lowered 24 Dec 2026 after a review by hand sums and simulation: less energy in a
   # hit, more room before the cart tips with badly placed cargo, and the motor keeps torque in hand for steering.
   max_speed: 0.60              # was 0.82; the motor alone would do 0.84 m/s with no load at 12 V
-  service_speed: 0.55          # was 0.77
+  service_speed: 0.55          # was 0.77; Jih, 26 Dec 2026: the normal speed when it drives itself
   max_accel: 1.0
   # Braking limit for a safety stop. With the driven wheels in front and nothing ahead of them the cart can
   # tip forward: tools/gen_model.py refuses the params if the static tip limit is under 1.5 x this number,

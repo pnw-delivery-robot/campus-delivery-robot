@@ -27,7 +27,7 @@ Exits 1 and prints every failed check unless:
     is 0.15 m up where the grid says raised, and on cells the grid calls car surface it is absent except where
     the generator's own collision mesh has a ramp foot there (a known gap in levels.npz, listed); the collision
     and picture meshes equal the generator's own meshes on every sampled cell;
-  * the route in the manifest is the generator's, 329.8 m within 0.1 m;
+  * the route in the manifest is the generator's, 325.5 m within 0.1 m;
   * every manifest node is a mesh node of the GLB and the reverse;
   * the manifest and cart.json hold only objects and flat arrays (Unity's JsonUtility), and cart.json repeats
     params/cart.yaml;
@@ -58,7 +58,7 @@ CATEGORIES = {"ground", "route", "curb", "turf", "trunk", "crown", "building_wal
               "building_detail", "structure", "furniture", "collision"}
 SURFACES = {"walk", "lawn", "road", "curb", "building", "structure", "furniture", "tree", "none"}
 WALL_T, ROOF_T, CURB = 0.30, 0.30, 0.15          # what the task asks for; the curb is also read from truth.json
-ROUTE_M = 329.8                                   # tools/gen_campus.py, SULB to Calumet Hall (route.json says the same)
+ROUTE_M = 325.5                                   # tools/gen_campus.py, SULB to Calumet Hall (route.json says the same)
 MAX_MB = 40.0
 
 
