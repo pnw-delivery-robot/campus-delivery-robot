@@ -36,22 +36,28 @@ ROOT = Path(__file__).resolve().parents[1]
 MOTOR_KG = yaml.safe_load((ROOT / "params/cart.yaml").read_text())["drivetrain"]["motor"]["mass"]
 
 # Fixed masses that are not deck parts: (kg, x, z) in base_link. 'typical' unless a part has a maker figure.
+# How each weight is known: [P] the maker publishes it, [C] volume or length from the CAD times a handbook density or a published kg/m, [G] a guess.
 FIXED = {
-    # frame, floor and mounts: volumes and middles from the CAD of 2026-12-24, fifth round: brakes in, about 0.8 kg off (provisional; handbook densities).
-    # 25 Dec 2026 (S30): everything on the frame 30 mm forward; the drive, on the axle, and the switch panel stay; the drive plates recut
-    "20 x 20 rail 5.61 m": (2.81, -0.169, 0.257), "two angles under the bucket": (0.23, -0.225, 0.382), "rear mast, 20 x 40": (0.56, -0.453, 0.505), "its two plates": (0.09, -0.442, 0.315),
-    "36 corner brackets": (0.54, -0.121, 0.258), "screws, nuts, washers (slot nuts typical, 0.3)": (0.95, -0.090, 0.305),
-    "HDPE floor, 3/16 in": (0.97, -0.159, 0.207), "HDPE electronics tray": (0.24, -0.299, 0.213),
-    "drive plates, tie rails, blocks, spacers, collars": (1.12, -0.001, 0.129), "2 brakes with their printed covers": (0.82, 0.0, 0.096), "2 brake resistors": (0.06, 0.0, 0.16), "2 gearmotors": (2 * MOTOR_KG, 0.0, 0.10), "bucket": (1.0, -0.220, 0.51),
-    "battery stops and straps": (0.13, -0.050, 0.235),
-    "antenna 0.17, its aluminium plate 0.07": (0.24, -0.453, 0.83), "E-stop box 0.19, its plate": (0.25, -0.463, 0.705),
-    "LiDAR, camera, curb sensors, IMU, lights, printed mounts": (0.61, 0.100, 0.31),
-    "switch panel: plate 0.08, breaker as main switch 0.08, two buttons 0.07": (0.23, -0.10, 0.25), "wiring": (0.8, -0.170, 0.23), "brake wires, coil diodes, lamps (assumed)": (0.04, -0.120, 0.20), "four in-line fuse holders (assumed)": (0.05, -0.220, 0.23), "electronics lid 0.12 (4 mm corrugated plastic, 750 g/m2), fan 0.07 (typical)": (0.19, -0.298, 0.268),
+    # frame, floor and mounts: volumes and middles from the CAD (provisional; handbook densities).
+    # 25 Dec 2026 (S30): everything on the frame 30 mm forward; the drive, on the axle, and the switch panel stay; the drive plates recut.
+    # 25 Dec 2026, ninth CAD round: mast 20 x 20, floor 1/8 in, bucket angles 1/16 in, tray of corrugated sheet, Utz bucket, new anti-tip set; screws recounted (they came out heavier)
+    "20 x 20 rail 5.61 m [C, 0.5 kg/m published]": (2.81, -0.169, 0.257), "two angles under the bucket, 1/16 in [C]": (0.12, -0.225, 0.382), "rear mast, 20 x 20, 640 mm [C]": (0.32, -0.453, 0.505), "its two plates [C]": (0.09, -0.442, 0.315),
+    "36 corner brackets [P, 15 g each]": (0.54, -0.121, 0.258),
+    "screws, nuts, washers, sleeves outside the anti-tip set [C+G: 351 drawn pieces 0.62 (round 10: the floor's, the tray's and four more are drawn now; cad/src/check_all.py prints it), 72 bracket screws 0.16, about 195 slot nuts at 1.5 g 0.29]": (1.07, -0.110, 0.290),
+    "HDPE floor, 1/8 in, two windows under the tray [C]": (0.54, -0.134, 0.207), "electronics tray, 4 mm corrugated polypropylene [C, 0.75 kg/m2 by its sellers]": (0.06, -0.299, 0.212),
+    "drive plates, tie rails, blocks, spacers, collars [C, blocks P]": (1.12, -0.001, 0.129), "2 brakes [P, 0.4 kg each] with their printed covers [C]": (0.82, 0.0, 0.096), "2 brake resistors [P]": (0.06, 0.0, 0.16), "2 gearmotors [P]": (2 * MOTOR_KG, 0.0, 0.10),
+    "bucket, Utz EUROWAVE 400 x 300 x 220 [P]": (0.81, -0.220, 0.493),
+    "battery stops and straps [C+G]": (0.13, -0.050, 0.235),
+    "antenna 0.17 [P], its aluminium plate 0.07 [C]": (0.24, -0.453, 0.83), "E-stop box Schneider XALK1786 with a second contact block 0.155 [P, Electrical], its plate 0.06 [C], three cable clips": (0.23, -0.463, 0.705),
+    "rear light 0.02 [G], its plate 0.02 [C]": (0.04, -0.466, 0.560),
+    "LiDAR, camera, curb sensors, IMU [P], lights [G], printed mounts [C]": (0.61, 0.100, 0.31),
+    "switch panel: plate 0.08 [C], breaker as main switch 0.08, two buttons 0.07 [G], the brake release's extra contact block and the light switch 0.02 [G]": (0.25, -0.10, 0.25), "wiring [C+G: 0.87 by Electrical's wire list at typical weights a metre, with terminals, splices and clamps; 0.02 more in round 10]": (0.97, -0.170, 0.23), "brake wires, coil diodes, lamps [G]": (0.04, -0.120, 0.20), "in-line fuse holders F9, F10 0.027 and F14 0.012 [G]; F1's is in the layout": (0.04, -0.220, 0.23), "two splash covers of corrugated sheet in front [C, 750 g/m2]": (0.03, 0.050, 0.235), "cable clips and tie mounts, 14 [G]": (0.02, -0.150, 0.300), "electronics lid 0.12 (4 mm corrugated plastic, 750 g/m2) [C], fan 0.07 [G]": (0.19, -0.298, 0.268),
     # forward 3D LiDAR (issue #23): 0.23 kg unit, 0.67 kg of post and plates, 0.41 kg of square tube under them, and a
     # 0.03 kg USB-Ethernet adapter beside the Pi
-    "3D LiDAR, its post and plates": (0.90, 0.000, 0.65), "tube at the post's foot": (0.41, 0.026, 0.37), "USB-Ethernet adapter": (0.03, 0.080, 0.23),
-    # anti-tip (S30): two 1/4 in arms 0.28, the bar between them 0.20, two wheels 0.11, two 5/16 in bolts with nuts and washers, 10 M5 screws, the foam: cad/src/anti_tip.py weigh()
-    "anti-tip arms, wheels, bumper bar and foam": (0.76, 0.198, 0.108),
+    "3D LiDAR [P], its post and plates [C]": (0.90, 0.000, 0.65), "tube at the post's foot [C]": (0.41, 0.026, 0.37), "USB-Ethernet adapter [G]": (0.03, 0.080, 0.23),
+    # anti-tip, ninth round: two 1/4 in arms 0.43, two 1/8 in webs 0.15, two cleats 0.09, the bar between them 0.20, two nylon wheels 0.20 [P],
+    # two M8 screws with nuts and large washers, 30 M5 screws, the foam: cad/src/anti_tip.py weigh()
+    "anti-tip arms, webs, wheels, bumper bar and foam [C, wheels P]": (1.41, 0.185, 0.122),
 }
 TARGET_SHARE = 0.62      # weight on the driven wheels in the base-sizing runs (docs/reports/2026-12-02-base-sizing)
 

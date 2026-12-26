@@ -79,7 +79,7 @@ shaft, tie 3.9. The drive plate itself is not among the nine weakest parts (over
 
 ## Rear mast (`fea_rear_mast`)
 
-Now 20 x 40 rail on two flat foot plates, as the front post. The corner brackets are gone: the mast passes **behind** the cross rails, so a bracket there never had a slot under both its legs. In the model plates, mast and rails touch only at
+Since the ninth round a 20 x 20 rail again (see the round 9 report), on two flat foot plates. What follows was written for the 20 x 40 rail of the eighth round. The corner brackets are gone: the mast passes **behind** the cross rails, so a bracket there never had a slot under both its legs. In the model plates, mast and rails touch only at
 the screws. 50 N at its top: moves 2.6 mm fore and aft (was 3.9), 0.5 sideways (was 3.2). Lowest factor **4.0, in the upper foot plate** (was 0.9 to 1.3 in the brackets), mast 4.7, rail 6.6. Scaled by hand to 100 N at the button: about
 2.7. Screws do not slip in the model; test 12 checks that.
 

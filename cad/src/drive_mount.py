@@ -16,12 +16,13 @@ from cad import model
 
 import hybrid_frame as hf
 from components import load as load_components
+from hybrid_frame import tube
 from lib import params, style
 
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 PLATE_COL = "#6FA8DC"
 RAIL_SCREWS = (-68.0, -53.0, 24.0, 46.0, 68.0)     # along the lower rail, clear of the notch and of the brackets on the rail's inside
-RAIL_SCREW = 14.0                                  # M5: through a wedge washer and the plate, 5.85 mm into the rail
+RAIL_SCREW = 12.0                                  # M5: through a wedge washer and the plate, 3.85 mm into the rail (14 until round 10: 5.85, too near the slot's bottom)
 TIE_X, TIE_Z = (-42.0, 42.0), 130.0
 MOTOR_SCREWS = [(8.0, 8.0), (8.0, -8.0), (-8.0, -8.0), (-8.0, 8.0)]     # M4, 10 mm deep: goBILDA's drawing and CAD file
 MOTOR_HOLE = 36.6                                  # the gearbox is 36.0 across for its first 17 mm
@@ -33,7 +34,8 @@ BRAKE_AT = (105, 225, 345)                         # degrees round the shaft, of
 #   square come within 6.2 mm of each other however they are turned, and their countersinks cut into the holes. So the inner block
 BLOCK_LEFT_OUT = (-1, -1)                          # is held by three screws, not four: this corner's hole (rear, low) stays empty and the nearest is 12.1 mm away
 LOCK_M4 = (7.6, 4.4, 1.8)                          # Nord-Lock NL4 wedge washer pair: outside, inside, thickness
-CASTER_PLATE = (63.5, 92.1, 4.0)                   # Zoro 406P71: 2-1/2 x 3-5/8 x 5/32 in
+CASTER_SCREW = 10.0                                # M5, up through a wide washer and the caster's plate
+CASTER_PLATE = (66.0, 90.0, 4.0)                   # Blickle LKPA-POA 150G (and the rubber LKPA-VPA 150G): 66 x 90 mm (maker); its thickness is not given, 4 mm is assumed
 
 
 def numbers():
@@ -175,7 +177,7 @@ def brake_cover():
     n = numbers()
     d_in, d_out, long = BRAKE_COVER
     y0 = n["brake_in"] + (n["spacer"] - long) / 2
-    s = tube((0, y0, n["r"]), long, d_out, d_in)
+    s = tube((0, y0, n["r"]), Y, long, d_out, d_in)
     s -= hf.ext(-6, 6, y0 - 1, y0 + 9, n["r"] - d_out, n["r"])
     return s - hf.ext(KEY_SLOT[0] - 1, KEY_SLOT[1] + 1, y0 + long - 6, y0 + long + 1, n["r"] - d_out, n["r"])
 
@@ -189,10 +191,6 @@ def block(y0):
         for z in (1, -1):
             s -= hf.rod((x * n["half"], y0 - 1, n["r"] + z * n["half"]), Y, t + 2, 4.05)      # goBILDA: 4.0
     return s
-
-
-def tube(start, length, d_out, d_in):
-    return hf.rod(start, Y, length, d_out) - hf.rod(start, Y, length, d_in)
 
 
 def nut(x, y0, z, way, high=5.0):
@@ -216,23 +214,23 @@ def one_side():
     bore = n["shaft"]["diameter"]
     out["axle"] = (hf.rod((0, n["face"], r), Y, n["shaft"]["length"], bore), style.METAL, ("gearmotor",))
     d_brake, l_brake = n["brake"]
-    out["brake"] = (tube((0, n["brake_in"], r), l_brake, d_brake, bore), "#D9534F", ())
+    out["brake"] = (tube((0, n["brake_in"], r), Y, l_brake, d_brake, bore), "#D9534F", ())
     out["brake_cover"] = (brake_cover(), "#F2C200", ())
     d_out, wide, shim = n["collar"]                                            # against the outer bearing: the wheel cannot go out
-    out["shim_collar"] = (tube((0, n["outer"] - shim, r), shim, 10, bore), style.METAL, ())
-    out["collar"] = (tube((0, n["outer"] - shim - wide, r), wide, d_out, bore), dark, ())
-    out["ring_hub"] = (tube((0, n["outer"] + n["t"], r), n["ring"], 10, bore), style.METAL, ())      # and the hub: it cannot go in
+    out["shim_collar"] = (tube((0, n["outer"] - shim, r), Y, shim, 10, bore), style.METAL, ())
+    out["collar"] = (tube((0, n["outer"] - shim - wide, r), Y, wide, d_out, bore), dark, ())
+    out["ring_hub"] = (tube((0, n["outer"] + n["t"], r), Y, n["ring"], 10, bore), style.METAL, ())      # and the hub: it cannot go in
     for i, (x, z) in enumerate(corners(*n["posts"])):                          # the four long ones, outside the brake
         z += r
         head = n["outer_plate"] + n["thin"]
-        out[f"spacer_brake_{i}"] = (tube((x, n["brake_in"], z), n["spacer"], 6, 4.1), style.METAL, ())
-        out[f"spacer_block_{i}"] = (tube((x, n["inner"], z), n["t"], 6, 4.1), style.METAL, ())
+        out[f"spacer_brake_{i}"] = (tube((x, n["brake_in"], z), Y, n["spacer"], 6, 4.1), style.METAL, ())
+        out[f"spacer_block_{i}"] = (tube((x, n["inner"], z), Y, n["t"], 6, 4.1), style.METAL, ())
         out[f"screw_drive_{i}"] = (hf.rod((x, head, z), inward, n["screw"], 4) + hf.rod((x, head, z), Y, 4, 7), dark, (f"nut_drive_{i}",))
         out[f"nut_drive_{i}"] = (nut(x, n["plate_in"], z, inward), dark, (f"screw_drive_{i}",))
     d1, d2, t = LOCK_M4
     for i, (x, z) in enumerate(block_points()):                                # the inner block, from the motor's side, into the brake plate's threads
         z, seat = z + r, n["plate_in"] - t
-        out[f"washer_blockin_{i}"] = (tube((x, seat, z), t, d1, d2), style.METAL, ())
+        out[f"washer_blockin_{i}"] = (tube((x, seat, z), Y, t, d1, d2), style.METAL, ())
         out[f"screw_blockin_{i}"] = (hf.rod((x, seat, z), Y, n["block_screw"][0], 4) + hf.rod((x, seat, z), inward, 4, 7), dark, ("brake_plate",))
     for i, (x, z) in enumerate(corners(n["half"], n["half"])):                 # the outer block on its plate
         z += r
@@ -255,12 +253,12 @@ def one_side():
     out["brake_resistor"] = (s, style.COPPER, ())
     for i, x in enumerate(RAIL_SCREWS):
         seat = n["plate_in"] - hf.WEDGE_T
-        out[f"washer_plate_{i}"] = (tube((x, seat, n["rail_z"]), hf.WEDGE_T, 9, 5.4), style.METAL, ())
+        out[f"washer_plate_{i}"] = (tube((x, seat, n["rail_z"]), Y, hf.WEDGE_T, 9, 5.4), style.METAL, ())
         s = hf.rod((x, seat, n["rail_z"]), Y, RAIL_SCREW, 5) + hf.rod((x, seat, n["rail_z"]), (0, -1, 0), 2.75, 9.5)
         out[f"screw_plate_{i}"] = (s, style.DARK, ("lower_rail",))
     for i, x in enumerate(TIE_X):
         seat = n["plate_out"] + hf.WEDGE_T
-        out[f"washer_tie_{i}"] = (tube((x, n["plate_out"], TIE_Z), hf.WEDGE_T, 9, 5.4), style.METAL, ())
+        out[f"washer_tie_{i}"] = (tube((x, n["plate_out"], TIE_Z), Y, hf.WEDGE_T, 9, 5.4), style.METAL, ())
         s = hf.rod((x, seat, TIE_Z), (0, -1, 0), 20, 5) + hf.rod((x, seat, TIE_Z), Y, 2.75, 9.5)
         out[f"screw_tie_{i}"] = (s, style.DARK, (f"tie_rail_{i}",))
     # caster: its plate stays still, the fork below it swivels (caster.py)
@@ -269,9 +267,10 @@ def one_side():
     plate = bd.fillet(hf.ext(px - cx / 2, px + cx / 2, py - cy / 2, py + cy / 2, z0 - ct, z0).edges().filter_by(bd.Axis.Z), 4)
     for i, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, -1), (-1, 1))):
         x, y = px + sx * hf.CASTER_BOLTS[0] / 2, py + sy * hf.CASTER_BOLTS[1] / 2
-        plate -= hf.rod((x, y, z0 - ct - 1), Z, ct + 2, 8.7)
-        out[f"washer_caster_{i}"] = (hf.rod((x, y, z0 - ct - 2.4), Z, 2.4, 15) - hf.rod((x, y, z0 - ct - 3), Z, 4, 5.3), style.METAL, ())
-        s = hf.rod((x, y, z0 - ct - 2.4), Z, 12, 5) + hf.rod((x, y, z0 - ct - 2.4), (0, 0, -1), 2.75, 9.5)
+        plate -= hf.rod((x, y, z0 - ct - 1), Z, ct + 2, 8.5)
+        w = hf.WIDE_T                                            # one wide washer and an M5 x 10 (round 10): 4.8 mm in the slot with a 4 mm plate. Two washers and an M5 x 12 stood 5.6 in
+        out[f"washer_caster_{i}"] = (hf.rod((x, y, z0 - ct - w), Z, w, 15) - hf.rod((x, y, z0 - ct - w - 1), Z, w + 2, 5.3), style.METAL, ())
+        s = hf.rod((x, y, z0 - ct - w), Z, CASTER_SCREW, 5) + hf.rod((x, y, z0 - ct - w), (0, 0, -1), 2.75, 9.5)
         out[f"screw_caster_{i}"] = (s, style.DARK, ("lower_rail", "caster_rail"))
     out["caster_plate"] = (plate, style.METAL, ())
     return out

@@ -43,14 +43,17 @@ TYRE_GAP_MM = 5.0        # least air between the tyre and the frame rail beside 
 HUB_GAP_MM = 3.0         # least air between the hub, which turns, and the outer block: chosen; the screw heads stand 4 mm out, but beside the hub's narrow part
 HUB_GRIP_MM = 16.0       # least shaft inside the 20 mm hub, so both pinch bolts are on it: chosen
 MOTOR_GAP_MM = 20.0      # least room between the backs of the two motors, for their plugs: chosen
-SLOT_MM = (3.5, 6.0)     # least and most screw past a rail's face: chosen; a generic 6 mm slot is 6.0 deep, the maker's was not found (test 2)
-IN_AN_END = ("screw_tie", "screw_post_axial", "screw_end_top", "screw_gps", "screw_bar")      # these go into a tapped end, not a slot
+SLOT_MM = (3.5, 5.5)     # least and most screw past a rail's face: chosen. A generic 6 mm slot is 6.0 deep and the maker's was not found (test 2), so 0.5 mm is kept
+                         # in hand since round 10: an M5 x 14 through a 1/4 in plate stood 5.85 in, and would have touched the bottom of a slot only 0.15 mm shallower
+IN_AN_END = ("screw_tie", "screw_post_axial", "screw_end_top", "screw_gps", "screw_bar", "screw_atlug", "screw_atwebend", "screw_atca", "screw_atcw")      # these go into a tapped end, not a slot
 RAILS = ("lower_", "top_", "upright", "lidar_rail", "caster_rail", "post", "mast", "l2_head_rail", "battery_stop")
 LID_WAY = ((0, 0, 72), (30, 0, 72), (30, 420, 72))          # up, forward, out to the left
 TRAY_WAY = ((0, 0, 32), (0, 420, 32))                       # up over the frame's brackets, out to the left
 BRAKE_AIR_MM = 0.5       # least air between the brake and the collar, which turns: chosen
 NOT_SOLID = ("axle_left", "axle_right")     # the axle passes through its wheel on purpose
-FRONT_PARTS = ("plate_antitip", "antitip_", "nut_antitip", "washer_antitip", "screw_antitip", "bumper", "screw_bar", "washer_bar")
+FRONT_PARTS = ("plate_antitip", "antitip_", "nut_antitip", "washer_antitip", "screw_antitip", "bumper", "screw_bar", "washer_bar", "screw_at", "washer_at", "nut_at")
+FACTOR_NEED = 1.5          # every metal part and joint of one arm, alone, at the peak load
+WHEEL_NEED = 1.4           # the wheel's published static rating over the peak load
 RAMP = 1 / 12            # steepest legal curb ramp
 KERB_MM = 150.0
 RAMP_AIR_MM = 8.0        # least air under the anti-tip wheels at the foot of that ramp: chosen (the review found 8 at a 12 % ramp)
@@ -172,16 +175,16 @@ def anti_tip_checks(p, named, neutral):
            "lidar_3d": seen3d,
            "air_round_what_turns": {k: {"mm": v[0], "to": v[1], **({"swivel_deg": v[2]} if len(v) > 2 else {})} for k, v in turning.items()},
            "switch_panel": panel,
-           "hand_sum": hand, "wheel_rating_over_design_load": round(hand["wheel_rated_n"] / hand["load_n"], 2),
-           "wheel_rating_over_the_loaded_cart_on_one_wheel": round(hand["wheel_rated_n"] / weight, 2),
-           "note": "provisional, drawing and sums only; the wheel's catalogue rating (rolling) is under the design load and under half of the peak, and the rail screws slip at the peak: neither fails this check, see BLOCKERS"}
+           "hand_sum": hand, "need": {"every_factor": FACTOR_NEED, "wheel_static_over_peak": WHEEL_NEED},
+           "wheel_static_rating_over_the_loaded_cart_on_one_wheel": round(hand["wheel_static_rating_n"] / weight, 2),
+           "note": "provisional, drawing, hand sums and a linear FEA only, nothing built or pushed; the wheel's rolling rating is under the peak "
+                   "(it stands still when it is pushed that hard, so the static rating is the one compared); see the round 9 report"}
     ok = (abs(air - params.mm(a["clearance"])) < 0.1 and lowest_still > air and ramp_wheel >= RAMP_AIR_MM and ramp_still >= RAMP_AIR_MM
           and first == "bumper_foam" and foam.max.X - hard >= FOAM_LEAD_MM - 0.05 and plane - top >= PLANE_GAP_MM and off_axis - S["tof"]["fov_deg"] / 2 >= BEAM_MARGIN_DEG
           and below - vfov / 2 >= BEAM_MARGIN_DEG and (seen3d is None or seen3d["all_inside_the_footprint"])
           and all(v[0] >= TURNING_GAP_MM for v in turning.values()) and not in_the_way
-          and min(hand["factor_before_a_screw_slips"], hand["factor_sideways_on_yield"], hand["factor_axle_bolt"]) >= 1.0
-          and min(hand["at_peak"][k] for k in ("factor_on_the_slot_lip_after_a_slip", "factor_sideways_on_yield_one_arm_alone", "factor_axle_bolt")) >= 1.0
-          and res["wheel_rating_over_the_loaded_cart_on_one_wheel"] >= 1.0)
+          and hand["least_factor"] >= FACTOR_NEED and hand["wheel_static_over_peak"] >= WHEEL_NEED
+          and res["wheel_static_rating_over_the_loaded_cart_on_one_wheel"] >= 1.0)
     return res, ok
 
 
@@ -325,7 +328,7 @@ def main():
     # can it be opened, bucket and rails in place?
     lid = way_out(named, ("electronics_cover", "electronics_cover_fan"), ("none",), LID_WAY)
     on_tray = ("tray_hdpe", *(k for k in load_components()["layout"] if k not in hf.ON_FLOOR))
-    tray = way_out(named, on_tray, ("electronics_cover", "screw_"), TRAY_WAY)
+    tray = way_out(named, on_tray, ("electronics_cover", "screw_", "washer_tray", "washer_d1"), TRAY_WAY)
     results["taking_apart"] = {"lid_way_mm": LID_WAY, "lid_hits": lid, "tray_way_mm": TRAY_WAY, "tray_hits": tray, "pass": not lid and not tray}
     if lid or tray:
         failed.append("taking_apart")

@@ -1,8 +1,9 @@
 """Finds one open brake coil, one dragging brake, one brake that does not hold. Pure Python, no hardware seen yet.
 
 CoilWatch needs only a current reading per coil: that is in the wiring draft (two INA260). RollWatch needs only the encoders.
-StartTest must clamp the brakes while the motors have power. AS DRAWN THAT IS IMPOSSIBLE: the motors get power only when both brakes are open.
-It needs either the DRV110 drivers (one switch per brake), or one relay in the common 24 V lead of both coils (a proposal, README): ONE_SWITCH. All limits are for the wheel shaft, tried only in a simple motor model of our own (test/sim_brake_watch.py)."""
+StartTest must clamp the brakes while the motors have power. The wiring has a relay for that since round 9: K10, on the brake board, with one
+closed-at-rest pole in each coil's lead, switched by the Pi's pin TEST. Both brakes clamp together: use StartTest(steps=StartTest.ONE_SWITCH).
+With the DRV110 drivers (an option, one switch per brake) the full STEPS run. All limits are for the wheel shaft, tried only in a simple motor model of our own (test/sim_brake_watch.py)."""
 from dataclasses import dataclass
 
 def lost(xs): return any(x is None or x != x for x in xs)       # no reading, or NaN: every comparison with NaN is False, so it would pass

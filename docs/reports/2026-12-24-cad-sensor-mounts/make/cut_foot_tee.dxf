@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-4E
+51
   9
 $SURFTAB1
  70
@@ -1377,7 +1377,7 @@ AcDbSymbolTable
   0
 VPORT
   5
-4A
+4D
 330
 8
 100
@@ -1749,7 +1749,7 @@ ACAD
   0
 APPID
   5
-4B
+4E
 330
 3
 100
@@ -1763,7 +1763,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-4C
+4F
 330
 3
 100
@@ -2287,6 +2287,66 @@ CUT
 100
 AcDbCircle
  10
+58.0
+ 20
+27.0
+ 30
+0.0
+ 40
+2.65
+  0
+CIRCLE
+  5
+3A
+330
+17
+100
+AcDbEntity
+  8
+CUT
+100
+AcDbCircle
+ 10
+58.0
+ 20
+49.0
+ 30
+0.0
+ 40
+2.65
+  0
+CIRCLE
+  5
+3B
+330
+17
+100
+AcDbEntity
+  8
+CUT
+100
+AcDbCircle
+ 10
+58.0
+ 20
+75.0
+ 30
+0.0
+ 40
+2.65
+  0
+CIRCLE
+  5
+3C
+330
+17
+100
+AcDbEntity
+  8
+CUT
+100
+AcDbCircle
+ 10
 68.0
  20
 36.0
@@ -2297,7 +2357,7 @@ AcDbCircle
   0
 CIRCLE
   5
-3A
+3D
 330
 17
 100
@@ -2317,7 +2377,7 @@ AcDbCircle
   0
 CIRCLE
   5
-3B
+3E
 330
 17
 100
@@ -2337,7 +2397,7 @@ AcDbCircle
   0
 ARC
   5
-3C
+3F
 330
 17
 100
@@ -2363,7 +2423,7 @@ AcDbArc
   0
 ARC
   5
-3D
+40
 330
 17
 100
@@ -2389,7 +2449,7 @@ AcDbArc
   0
 CIRCLE
   5
-3E
+41
 330
 17
 100
@@ -2409,7 +2469,7 @@ AcDbCircle
   0
 CIRCLE
   5
-3F
+42
 330
 17
 100
@@ -2429,7 +2489,7 @@ AcDbCircle
   0
 ARC
   5
-40
+43
 330
 17
 100
@@ -2455,7 +2515,7 @@ AcDbArc
   0
 ARC
   5
-41
+44
 330
 17
 100
@@ -2481,7 +2541,7 @@ AcDbArc
   0
 LINE
   5
-42
+45
 330
 17
 100
@@ -2505,7 +2565,7 @@ AcDbLine
   0
 LINE
   5
-43
+46
 330
 17
 100
@@ -2529,7 +2589,7 @@ AcDbLine
   0
 LINE
   5
-44
+47
 330
 17
 100
@@ -2553,7 +2613,7 @@ AcDbLine
   0
 LINE
   5
-45
+48
 330
 17
 100
@@ -2577,7 +2637,7 @@ AcDbLine
   0
 LINE
   5
-46
+49
 330
 17
 100
@@ -2601,7 +2661,7 @@ AcDbLine
   0
 LINE
   5
-47
+4A
 330
 17
 100
@@ -2625,7 +2685,7 @@ AcDbLine
   0
 LINE
   5
-48
+4B
 330
 17
 100
@@ -2649,7 +2709,7 @@ AcDbLine
   0
 LINE
   5
-49
+4C
 330
 17
 100
@@ -3661,7 +3721,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-4D
+50
   0
 DICTIONARYVAR
   5
@@ -3677,7 +3737,7 @@ DictionaryVariables
   0
 DICTIONARYVAR
   5
-4D
+50
 330
 2D
 100

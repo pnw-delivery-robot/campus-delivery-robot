@@ -83,11 +83,11 @@ class Link:
 
 @dataclass
 class Config:
+    v_max: float                        # m/s, params/cart.yaml drivetrain.max_speed: no default, so no second copy of the speed can go stale. from_params() reads it
     radius: float = 0.096
     track: float = 0.482
     counts_per_rev: float = 1993.6      # 28 per motor turn x 71.2
     sign: tuple = (1, 1)                # one motor is mirrored: find it on the bench, at low speed, wheels in the air
-    v_max: float = 0.60
     accel: float = 1.0
     decel: float = 2.2
     yaw_accel: float = 2.0              # rad/s2, assumed
@@ -100,6 +100,12 @@ class Config:
     volt_per_rad: float = 1.47          # high end
     bad_ticks: int = 3                  # 3 bad cycles in a row = 0.15 s
     settings_every: float = 1.0         # read the timeout back again: a RoboClaw that restarted may have lost it
+
+    @classmethod
+    def from_params(cls, cart, **more):
+        """From params/cart.yaml, already read into a dict: size, speed and ramps of the cart as it is drawn."""
+        d = cart["drivetrain"]
+        return cls(**{"v_max": d["max_speed"], "radius": cart["wheel"]["radius"], "track": d["track_width"], "accel": d["max_accel"], "decel": d["max_decel"], **more})
 
 
 @dataclass
@@ -121,8 +127,8 @@ class State:
 
 
 class Driver:
-    def __init__(self, port, cfg=None):
-        self.c, self.link = cfg or Config(), Link(port)
+    def __init__(self, port, cfg):
+        self.c, self.link = cfg, Link(port)
         self.per_m = self.c.counts_per_rev / (2 * math.pi * self.c.radius)
         self.watch = [WheelWatch(), WheelWatch()]
         self.odom = (0.0, 0.0, 0.0)

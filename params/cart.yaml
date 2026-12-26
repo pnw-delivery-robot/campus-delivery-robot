@@ -20,10 +20,10 @@ envelope:            # outer limits the whole cart must fit inside
   length: 0.760      # PROVISIONAL (D-031), was 0.680: the two anti-tip wheels stand 0.095 m ahead of the frame (package S30,
                      # docs/reports/2026-12-25-anti-tip-s30/). Inside 0.680 they give a quarter to half of the gain (simulation only)
   width: 0.560
-  height: 0.875      # the GPS mast; the bucket rim is at 0.638
+  height: 0.875      # the GPS mast; the bucket rim is at 0.607
 
 mass_budget:
-  all_up_max: 22.0   # cart without payload
+  all_up_max: 23.0   # cart without payload. D-032 (26 Dec 2026): raised from 22.0 with the rubber casters. The 22.0 came from a line of docs/design-v2.md that meant the cart WITH 5 kg of cargo
   payload_max: 5.0
 
 wheel:               # the two driven wheels: goBILDA Wasteland 3616-0014-0192, rubber on a plastic core, no air. PROVISIONAL pick (RG-D1)
@@ -32,15 +32,25 @@ wheel:               # the two driven wheels: goBILDA Wasteland 3616-0014-0192, 
   mass: 0.83         # goBILDA: wheel 788 g, hub 31 g, and four screws; ours not weighed
   friction: 0.9      # rubber on dry concrete, estimate
 
-caster:              # two swivel casters, 150 mm (6 in), part not chosen. 125 mm ones fail the 30 mm lip test
+# The two caster products that fit the same four holes. Everything that differs between them is in these two lines; the cart uses the one
+# named on the line marked THE ONE LINE below. DECIDED by the project lead, 26 Dec 2026 (D-032): rubber. It rides softer and quieter and is
+# 0.2 kg heavier each; the empty-cart limit went from 22.0 to 23.0 kg with it. Nylon stays here as the lighter option.
+# Both: Blickle pressed-steel fork, 150 mm wheel, 185 mm high, offset 40 mm, plate 90 x 66 mm with holes 75 x 45 / 61 x 51 (maker's pages, read 2026-12-25).
+caster_options:
+  nylon: &caster_nylon         # Blickle LKPA-POA 150G: 150 x 32 mm hard nylon wheel (70 Shore D), 110 kg rolling, 0.8 kg (blickle.co.uk/product/LKPA-POA-150G-294751)
+    {option: nylon, part: "Blickle LKPA-POA 150G", radius: 0.075, width: 0.032, wheel_mass: 0.30, fork_mass: 0.50, friction: 0.4}
+  rubber: &caster_rubber       # Blickle LKPA-VPA 150G: 150 x 30 mm grey rubber tyre (80 Shore A), 1.0 kg (blickle.co.uk/product/LKPA-VPA-150G-286971)
+    {option: rubber, part: "Blickle LKPA-VPA 150G", radius: 0.075, width: 0.030, wheel_mass: 0.50, fork_mass: 0.50, friction: 0.8}
+  # wheel_mass + fork_mass is the maker's weight of the whole caster; how it splits is assumed (the heavier tyre is put on the wheel).
+  # friction: ESTIMATES, nothing measured and none from the maker. Hard nylon on concrete 0.4. Rubber 0.8: handbooks give 0.6 to 0.85 for
+  # rubber on dry concrete (0.45 to 0.75 wet; engineeringtoolbox.com/friction-coefficients-d_778.html, as in numbers.md); the 80 Shore A tyre is harder than the drive wheels' (0.9), so a little under them.
+  # A swivel caster rolls where it is pushed, so this matters little except sliding sideways. NOT simulated again
+
+caster:              # two swivel casters, 150 mm (6 in). 125 mm ones fail the 30 mm lip test. PROVISIONAL pick (D-031, ninth CAD round)
+  <<: *caster_rubber # THE ONE LINE (D-032: rubber): write *caster_nylon here for the nylon-wheel caster. Then run tools/check_cart.py (cad/src/check_all.py names the test figures in tests.md to correct)
   pin_x: -0.360      # the vertical swivel pin, behind the drive axle. PROVISIONAL (D-031), was -0.390: the frame stands 30 mm further forward on the axle (S30)
-  pin_y: 0.155       # left pin; the right one is mirrored
-  radius: 0.075
-  width: 0.030
+  pin_y: 0.1525      # left pin; the right one is mirrored. Was 0.155: the outer bolts are in the side rail's slot (0.190), the plate's holes are 75 mm apart
   trail: 0.040       # the wheel sits this far behind its pin when driving forward
-  wheel_mass: 0.40             # guesses: Zoro's page for 406P71 gives no weight and no swivel offset (read 2026-12-24).
-  fork_mass: 0.30              # Weigh one and measure `trail`; a real steel 6 in caster may well be heavier than 0.7 kg
-  friction: 0.9
 
 drivetrain:
   layout: diff_caster          # two driven wheels on one axle at x = 0, casters behind
@@ -68,11 +78,12 @@ body:                          # frame + deck + battery + electronics + bucket +
   frame: {x_min: -0.440, x_max: 0.160, y: 0.400, z_min: 0.185, z_max: 0.385}   # 2020 extrusion: lower rails, uprights, top rails. PROVISIONAL (D-031), was -0.470 to 0.130: the whole frame, and all that is bolted to it, 30 mm forward on the drive axle (S30), for weight on the driven wheels
   deck_z: 0.208                # top of the 3 mm deck plate on the lower rails
   uprights_x: [-0.430, 0.000]  # the front pair stands behind the sensor shelf so the LiDAR sees past it
-  bucket: {x_min: -0.420, x_max: -0.020, y: 0.300, z_min: 0.3882, z_max: 0.6382}  # cargo, on two angles across the top rails. PROVISIONAL (D-031): 3 mm higher than on the two rails it stood on
-  mast: {x: -0.4532, y: 0.0, z_max: 0.825}  # rear post, 20 x 40 rail: GPS antenna on top, E-stop button below it. PROVISIONAL (D-031): behind both rear cross rails, on a 1/8 in plate at each; 13.2 mm behind the frame's rear end (the task's -0.450 rounded)
+  bucket: {x_min: -0.420, x_max: -0.020, y: 0.300, z_min: 0.3866, z_max: 0.6066}  # cargo, on two angles across the top rails. PROVISIONAL (D-031): 3 mm higher than on the two rails it stood on.
+                               # Ninth round: a real box, Utz EUROWAVE 400 x 300 x 220 mm, 0.81 kg, 19.4 L inside (utzgroup.ch, article 21296082, read 2026-12-25); it was 250 high with a guessed 1.0 kg
+  mast: {x: -0.4532, y: 0.0, z_max: 0.825}  # rear post, 20 x 20 rail (20 x 40 until the ninth round): GPS antenna on top, E-stop button below it. PROVISIONAL (D-031): behind both rear cross rails, on a 1/8 in plate at each; 13.2 mm behind the frame's rear end (the task's -0.450 rounded)
   bumper: {thickness: 0.015, height: 0.020} # firm foam on the front face of the bar between the two anti-tip arms (anti_tip below), so foam and not an arm meets a leg. PROVISIONAL (D-031): its whole 15 mm stands ahead of the wheels, the arms and the bar; the strength review asked for 30 mm of foam
-  com: [-0.115, 0.0, 0.281]    # from tools/placement_search.py: part masses, CAD volumes and the layout in components.yaml. PROVISIONAL (D-031); was -0.152, 0.288 before the frame moved 30 mm forward and the anti-tip wheels came (S30); -0.156, 0.292 with the brakes and before the lighter parts, -0.165, 0.305 before the brakes
-  mass: 18.87                  # everything except the wheels and casters: the same sum, mostly typical weights, nothing weighed. PROVISIONAL (D-031); 18.14 before the anti-tip arms, wheels and bumper bar (0.76 kg; the cart is 21.93 of 22.0 kg); 18.07 before the heartbeat relay, the coil board and the 3D LiDAR's converter; 18.91 before a lighter lid, main switch, GPS plate, fuse block, buttons and bucket supports; 17.10 before the brakes
+  com: [-0.097, 0.0, 0.271]    # round 10: -0.096, 0.272 before (Electrical's additions, drawn screws, covers, rear light); from tools/placement_search.py: part masses, CAD volumes and the layout in components.yaml. PROVISIONAL (D-031); -0.115, 0.281 before the ninth CAD round (heavier anti-tip set in front, lighter floor, mast and bucket behind); was -0.152, 0.288 before the frame moved 30 mm forward and the anti-tip wheels came (S30); -0.156, 0.292 with the brakes and before the lighter parts, -0.165, 0.305 before the brakes
+  mass: 18.85                  # everything except the wheels and casters: the same sum, published weights and CAD volumes where there are any, nothing weighed. PROVISIONAL (D-031); round 10: the cart is 22.51 kg of 23.0 with rubber casters (D-032): Electrical's second brake relay, fuse F14 and wires, the floor's and tray's screws now drawn and counted, splash covers, rear light. 18.62 (cart 21.88) before. 18.87 before the ninth CAD round (cart 21.93 with casters guessed at 0.7 kg each); 18.14 before the anti-tip arms, wheels and bumper bar (0.76 kg; the cart is 21.93 of 22.0 kg); 18.07 before the heartbeat relay, the coil board and the 3D LiDAR's converter; 18.91 before a lighter lid, main switch, GPS plate, fuse block, buttons and bucket supports; 17.10 before the brakes
 
 footprint:                     # the rectangle the safety monitor and the scoring treat as "the cart"
   x_min: -0.5035               # the CAD's rear reach: GPS plate -0.5032, E-stop box -0.497; a trailing caster ends at -0.475. PROVISIONAL (D-031), was -0.535 before the frame moved 30 mm forward (S30)
@@ -86,18 +97,19 @@ footprint:                     # the rectangle the safety monitor and the scorin
 anti_tip:
   axle_x: 0.216                # fixed axle, no swivel. The review simulated 0.230; 14 mm back so that the foam's whole thickness leads the wheels inside 0.760 m.
                                # It costs 5 of 91 N of push before the cart goes over; the trips were not simulated again
-  axle_y: 0.182                # left wheel; the right one is mirrored. The review asked for 0.170: the arm is a flat plate on the lower rail's
-                               # outer face (0.200), and the wheel's hub, a washer and a nut fit beside it no further in than this
+  axle_y: 0.1814               # left wheel; the right one is mirrored. The review asked for 0.170: the arm is a flat plate on the lower rail's
+                               # outer face (0.200), and a large washer, a thin nut, a washer and half the wheel's 22 mm hub put its middle here (0.182 with the first wheel)
   clearance: 0.032             # air under the wheels on level ground: a 30 mm lip passes with 2 mm to spare; they touch at 8.6 deg nose-down
-  wheel:                       # Alco AL-87501: 2 x 13/16 in, soft rubber on a hard rubber core, plain 5/16 in bore, hub 0.92 in, 80 lb, $4.74
-    radius: 0.0254             # (alcosales.com/products/87501.asp, read 2026-12-25). The page gives no weight: 0.055 kg is a like wheel's
-    width: 0.0206
-    mass: 0.055
-    rated_load_n: 356          # 80 lb, rolling. Locked wheels at 0.60 m/s do not reach the ground with them, but a shove that nearly tips the cart gives 550 to 1,000 N for an instant: too weak for that (BLOCKERS). The loaded cart on one wheel is 264 N
-    friction: 0.8              # soft rubber on concrete, estimate
+  wheel:                       # Blickle PO 50/8G: 50 x 18 mm, hard nylon 6, plain 8 mm bore, hub 22 mm (blickle.us/en-us/product/PO-50-8G-387316, read 2026-12-25).
+    radius: 0.025              # PROVISIONAL (D-031), ninth CAD round. It replaces the Alco AL-87501 (soft rubber, 80 lb), which was too weak for a hard shove
+    width: 0.018
+    mass: 0.10                 # the maker's page: 0.1 kg
+    rated_load_n: 1864         # standing: 190 kg on the maker's page. A shove that nearly tips the cart gives 560 to 1,000 N on each wheel for an instant
+    rolling_load_n: 736        # at 4 km/h: 75 kg on the maker's page. The loaded cart on one wheel is 270 N
+    friction: 0.4              # hard nylon on concrete, estimate (was 0.8 for soft rubber)
 
 cargo:
-  size: {x: 0.400, y: 0.300, z: 0.250}      # the bucket: about 30 L
+  size: {x: 0.400, y: 0.300, z: 0.220}      # the bucket's outside, 26 L; the maker gives 19.4 L inside (360 x 260 x 218 mm). Was 0.250 high, a box with no product
 
 sensors:
   imu:                         # Adafruit BNO085, on the deck near the axle, in front of the battery. PROVISIONAL: at -0.060 it was inside the battery

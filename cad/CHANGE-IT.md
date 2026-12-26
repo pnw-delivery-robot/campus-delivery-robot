@@ -4,8 +4,10 @@ Nothing is drawn by hand. The cart is a list of numbers; change one, run two com
 
 ```bash
 cd cad
-cad run src/checks.py        # about a minute: does it still fit? It names the two parts that touch
+cad run src/check_all.py     # about two minutes: EVERY check. Does it fit, are the cut files sound, can each screw be reached, do the lists and the guide agree
+python ../tools/check_cart.py  # the whole cart: this check, the wiring, lists, weight, tipping, power, program tests. --quick without the CAD
 cad run src/make_files.py    # everything the workshop and Onshape need, in cad/make/
+cad run src/docs.py --write  # the tables of the build guide, counted again from the model
 ```
 
 First time on a computer: `uv tool install cad`, then `cad telemetry off` and `cad server start`.
@@ -21,7 +23,7 @@ First time on a computer: `uv tool install cad`, then `cad telemetry off` and `c
 | **put in the brake's real length** | `params/components.yaml` | `brake:` `size`, second number | over 32.7 also change `brake_spacer` (goBILDA sells 38) and `track_width` in `cart.yaml`, 4 mm more for 2 mm of brake. The check says no when it is too long |
 | use another shaft collar | `params/components.yaml` | `drive_axle:` `collar` | outside, width, shim |
 | move the main switch or a button | `params/components.yaml` | `switch_panel:` | on the right side, outside the lid |
-| another floor thickness | `cad/src/hybrid_frame.py` | `FLOOR_T` | screw lengths follow by hand: `make_files.py` |
+| another floor thickness | `cad/src/hybrid_frame.py` | `FLOOR_T` | screw lengths follow by hand: `FLOOR_SCREW`, `TRAY_SCREW`, `STOP_SCREW`, `D1_SCREW` beside it. The check says when one stands too deep or too shallow in its slot (3.5 to 5.5 mm) |
 | move the battery, Jetson, Pi, RoboClaw... | `params/components.yaml` | `layout:` | millimetres, middle of the part |
 | swap an electronics part | `params/components.yaml` | its `size` and `mass` | |
 | corner brackets of another size | `cad/src/hybrid_frame.py` | `BRACKET_LEG` | measure a real one first; 20 to 30 mm fit today |
@@ -34,7 +36,13 @@ First time on a computer: `uv tool install cad`, then `cad telemetry off` and `c
 | another anti-tip wheel | `params/cart.yaml` | `anti_tip:` `wheel:` | then `anti_tip:` `axle` in `params/components.yaml`: bolt diameter and the hub's length |
 | a stronger or lighter anti-tip arm | `params/components.yaml` | `anti_tip:` `arm:` | `leg` is the width beside the window (0: no window), `screws_x` the screws on the rail. `cad run src/anti_tip.py` prints the hand sum and the weight |
 | move the drive axle along the frame | `params/cart.yaml` | `frame:` `x_min`, `x_max`, then everything on the frame | done once, 25 Dec: 30 mm. `uprights_x`, `bucket`, `mast`, `caster` `pin_x`, every sensor pose, `footprint`; `layout:` in `components.yaml`; in `cad/src`: `MID_RAIL_X`, `STRAP_X`, `TRAY_X`, `MOTOR_LEADS_X`, `tray_screws`, `COVER`, `FAN`, `RAIL_SCREWS`. Then `tools/placement_search.py` for the mass |
-| another caster | `cad/src/hybrid_frame.py` | `CASTER_BOLTS` | and `CASTER_PLATE` in `drive_mount.py` |
+| **nylon or rubber caster** | `params/cart.yaml` | `caster:`, the line `<<: *caster_rubber` (decided, D-032) | `*caster_nylon` is 0.4 kg lighter for the pair and grips less: one line. Wheel width, mass and friction follow. Same plate and holes, so no part changes. The weight limit is not changed by this: `tools/gen_model.py` says if the cart is over it |
+| a caster with another plate | `cad/src/hybrid_frame.py` | `CASTER_BOLTS` | and `CASTER_PLATE` in `drive_mount.py`; a new block under `caster_options:` in `cart.yaml` |
+| move the tray's four screws | `cad/src/hybrid_frame.py` | `TRAY_SCREW_X` | they are in tabs on the 600 rails, outside the lid. Not under a part: the check draws each screw and tests it against every part |
+| holes for a board or box on the tray | `params/components.yaml` | its `hole_pattern` | the tray's holes and the floor's room for the screw heads follow |
+| move the rear light or a mast clip | `cad/src/frame.py` | `REAR_LIGHT`, `MAST_CLIPS_Z` | |
+| buy other sheet sizes | `cad/src/sheets.py` | `BUY` | the check lays the pieces out with 3 mm between them and says if they no longer fit |
+| change the build order | `cad/src/build_steps.py` | `STEPS`, `ORDER`, `PACKETS` | the check fails if a part put on earlier covers a screw put in later |
 | a longer or shorter LiDAR post | `cad/src/sensor_mounts.py` | `POST_TOP` | |
 | another plate thickness | `cad/src/sensor_mounts.py` | `T` | then check the screw lengths |
 | move the holes of a motor or RoboClaw | `drive_mount.py`, `hybrid_frame.py` | `MOTOR_SCREWS`, `ROBOCLAW_HOLES` | |
@@ -73,7 +81,25 @@ wheel's hub runs into the bearing block. Move it back, or make room. Do not swit
 | one anti-tip arm alone, pushed sideways with 252 N | by the strength study it reaches about yield: the bar between the arms must stay on |
 | foam 2 mm ahead of the wheels (front at 257), wheels at x 230 | 760.2 mm long: the envelope is 760. At 256.5 the foam led by 1.1 mm |
 | anti-tip wheels 14 mm back, x 216, foam where it was | fits; the foam leads by 15 mm, 14.2 mm of air at the ramp foot, 86 N instead of 91 to push the cart over |
-| the 330 lb wheel (Zoro 40L516, 5/16 in bore, hub 1-3/8 in) | not drawn: it fits beside the arm (wheel at y 176, a 2-1/2 in bolt), but at a guessed 0.15 kg each the cart would weigh about 22.1 of 22.0 kg |
+| the 330 lb wheel (Zoro 40L516, 5/16 in bore, hub 1-3/8 in) | not drawn: no weight published; its twin Blickle VSTH 50/8K is 0.2 kg. The nylon Blickle PO 50/8G (0.1 kg, 190 kg standing) is drawn since the ninth round |
+| ninth round: web tabs through slots in the arm | refused by the strength study: the slots weaken the arm (about 300 MPa of 275). A bolted angle cleat instead |
+| ninth round: 3/4 in angle as the cleat | 218 MPa in the arm at the cleat's corner (factor 1.26). The 1-1/4 in angle, 84 mm long: 168 MPa (1.64) |
+| ninth round: one arm with no web | about yield at the rail's end at 800 N up with 480 N sideways: the web and the cleat must be on |
+| ninth round: rubber-tyred casters (Blickle LKPA-VPA 150G, 1.0 kg each) | 22.28 kg on paper, over the 22.0 limit of that day. Drawn then with the nylon-wheel LKPA-POA 150G (0.8 kg, same plate and height): 21.88. **Decided 26 Dec: rubber, limit 23.0 (D-032)** |
+| ninth round: Electrical's minus bar at y -154 | 0.5 mm inside the lid's wall: it and D1 stand 2 mm further in |
+| ninth round: bucket angles 1/16 in with the M5 x 8 as before | the screw stands 6.4 mm in the slot (most 6.0): a 1 mm washer under its head |
+
+## Tried, 26 Dec 2026 (tenth round)
+
+| Change | Result |
+| --- | --- |
+| tray screws under the lid at (-290, -115) and (-195, 115) | refused now: the first stood under D1, the second ran into a Jetson strap slot. They are in four tabs on the 600 rails |
+| GPS antenna before its plate | refused by the order check: the antenna covers the plate's one screw |
+| M5 x 14 on the drive plates and arms, M5 x 12 with two washers on the casters | 5.6 to 5.9 mm in a 6 mm slot: refused at the new limit of 5.5. M5 x 12, and M5 x 10 with one washer |
+| a round relief in the floor beside a window's corner | refused by the cut-file check: 0.3 mm of plastic left. It is a bay of the window now |
+| all 1/8 in aluminium on two 12 x 12 in sheets, or one 12 x 24 in | does not fit with 3 mm gaps: three 12 x 12 in |
+| battery further back (asked: up to x -75) | not done: the front stops' washers land on the cross rail at the drive axle from about x -73, and 25 mm gives 2.5 mm of centre of mass |
+| rubber casters, in a copy: the one line | everything runs; 22.51 kg (nylon: 22.11). Both were over the limit of 22.0. **Decided the same day: rubber, limit 23.0 (D-032)** |
 
 ## In Onshape
 

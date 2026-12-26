@@ -1,10 +1,14 @@
 # Brake: full stop and hold, also with a dead battery
 
-Nothing is built, bought or tested. Drawing: [`brake.png`](../brake.png); every contact: [`wiring.png`](../wiring.png), panel 4. **(A)** = assumed.
+Nothing is built, bought or tested. Drawing: [`brake.png`](../brake.png); every contact: [`wiring.png`](../wiring.png), panel 3. **(A)** = assumed.
+
+**Changed 26 Dec, tenth round:** a second relay, **K11**, now opens the brakes' **minus**; K9 keeps opening their plus. Before, K9 alone decided whether the brakes clamp: one stuck relay, or one 12 V wire rubbed through onto a brake wire, held them open. The brake board is a real circuit board now ([KiCad file](../sims/wiring/brake_board/), [picture](../sims/wiring/brake_board/brake_board.png)), 56 x 112 mm. S5 has three contacts. Block C of [`brake.png`](../brake.png) is redrawn and agrees with [`wiring.md`](wiring.md).
+
+**Changed 25 Dec, ninth round:** the brakes' 3 A no longer pass the stop loop: a relay of their own, K9, carries them, fused by F11, now 5 A. S5 switches only K9's coil, F12 is gone. The brake-test relay K10 is decided: in. C1 has a part.
 
 **Changed 24 Dec, fourth round:** the brakes also clamp when the Raspberry Pi hangs (relay K8), and a current sensor in each coil's lead shows an open coil at once: [`wiring.md`](wiring.md), section 12.
 
-**Changed after a third review, 24 Dec:** a relay (K7) now stops the motors when the brakes have no 24 V; C1 is charged through a resistor; the screws behind the brake moved. Sections 1 to 3 are the first proposal, with the cart at 20.16 kg. It is 21.20 kg now, 26.20 loaded: each wheel needs **1.02 N·m** to hold on 1:12, so two brakes hold **1.95 times** that and one alone **0.98: not enough**.
+**Changed after a third review, 24 Dec:** a relay (K7) now stops the motors when the brakes have no 24 V; C1 is charged through a resistor; the screws behind the brake moved. Sections 1 to 3 are the first proposal, with the cart at 20.16 kg. **At today's 22.51 kg, 27.51 loaded (D-032): each wheel needs 1.08 N·m to hold on 1:12, so two brakes hold 1.86 times that, under this page's aim of 2, and one alone 0.93: not enough** (`python tools/weight_checks.py`; at 26.20 kg it was 1.95 and 0.98).
 
 ## 1. Verdict
 
@@ -29,7 +33,7 @@ Cart 20.16 + 5 = 25.16 kg, wheel radius 96 mm. All by hand.
 
 ## 3. Options
 
-Cost and kg for the whole cart (now 20.16 kg, limit 22.0).
+Cost and kg for the whole cart (20.16 kg when this was written).
 
 | Option | Stops and holds? | Cost | kg | Power | Fit, making, weather | Unsafe and hidden |
 |---|---|---|---|---|---|---|
@@ -47,7 +51,7 @@ Wheelchair and scooter brakes: found only as whole motors; ours are locked in, w
 
 **Where** (drawing A, B): between the two bearing blocks, 36 mm between the plates. The brake (32 mm, assumed) and a thin collar fill it, with 1.2 mm of air. The collar stops the wheel going out, a ring at the wheel hub stops it going in. Drawn and checked in the CAD.
 
-**Wiring** (drawing C): stop loop after K4 → F11 4 A → S5 → [12 to 24 V converter](https://www.elexp.com/products/78dccon12v24v-72w-converter-regulator) ($16.95) → both coils, with a diode across each, C1 through R5, K7 and the amber lamp. The loop carries 2.2 A more, 2.7 A with a low battery: F6 becomes 5 A, its wire 18 AWG. **Open for Electrical:** the E-stop contact then opens about 3 A at 12 V DC. Its maker gives 0.55 A at 125 V DC; we found no figure for 12 V.
+**Wiring** (`wiring.png`, panel 3): bus → F11 5 A → K9, both poles in series → [12 to 24 V converter](https://www.elexp.com/products/78dccon12v24v-72w-converter-regulator) ($16.95) → C1 through R5, K7, the amber lamp, and through K10 and a current sensor to each coil, with a diode across each. **The way back is separate too:** the coils, C1, K7 and the lamp return to a minus of their own (grey wire, "BM" on the board), and only **K11** joins that to the cart's 0 V. K9's coil hangs in the stop loop like K1's (point RUN): any stop drops it. K11's coil hangs on point OK of the same loop, one step earlier and by its own wire; it is another make (Omron G2R-2, 5 A at 30 V DC) so that one bad batch or one locked test lever cannot take both. Either relay alone clamps the brakes. C1's delay is unchanged: C1 and the coils sit on the same side of both relays. Its contacts are made for this: 15 A at 28 V DC. Before, the E-stop contact had to open 3 A at 12 V DC; its maker gives 0.55 A at 125 V DC and nothing for 12 V.
 
 ### A brake that drags without anyone noticing
 
@@ -62,7 +66,7 @@ If the 24 V goes away while the cart drives (converter dead, F11 blown, a wire o
 
 ### C1 and its resistor
 
-Without a resistor the empty C1 is a short: about 80 A for some milliseconds through F11, S5 and the loop's contacts (hand estimate). So **R5, 22 ohm, sits in series with C1, and D7, a Schottky diode, across R5**: charging goes through R5, emptying goes round it.
+Without a resistor the empty C1 is a short: about 80 A for some milliseconds through F11, K9 and K11 (hand estimate). So **R5, 22 ohm, sits in series with C1, and D7, a Schottky diode, across R5**: charging goes through R5, emptying goes round it.
 
 | | Number |
 | --- | --- |
@@ -70,19 +74,19 @@ Without a resistor the empty C1 is a short: about 80 A for some milliseconds thr
 | Full after | 0.5 s to 63 %, 2 s to 98 %. **Wait 2 s after the green button before driving:** stopped 0.5 s after it, the delay is only 0.34 s |
 | Delay until the brakes clamp | **0.58 s** if they let go at 8 V (A); 0.36 s at 12 V, 0.95 s at 4 V. C1 20 % off: 0.46 to 0.69 |
 | D7 | carries 1.0 A, blocks 24 V: a 3 A 40 V part (1N5822) |
-| C1 | 22 mF, 35 V |
-| F11, F12 | 4 A. Steady 2.2 A (2.7 with a low battery), 4.5 to 5.5 A in the first moment, falling within 0.5 s |
+| C1 | 22 mF, 35 V, 105 °C: Nichicon LGU1V223MELC, 35 x 52 mm, lying down on the brake board |
+| F11 | 5 A. Steady 2.2 A (2.7 with a low battery), 4.5 to 5.5 A in the first moment, falling within 0.5 s |
 | Stop down 1:12 from 0.60 m/s | about 0.20 m with 0.6 s, 0.24 m with 1.0 s |
 
 If C1 itself shorts, R5 gets 26 W for as long as the cart is on, five times its rating, and no fuse blows. The brakes still work, only without delay. So mount R5 clear of plastic; the monthly timing test finds it. Measure the let-go voltage on the sample, then choose C1.
 
-**Option, not in the first build: a peak-and-hold driver per brake** (TI DRV110, 14-pin, with a MOSFET and a sense resistor; wiring panel 5). Full voltage for about 1 s, then 0.24 A.
+**Option, not in the first build: a peak-and-hold driver per brake** (TI DRV110, 14-pin, with a MOSFET and a sense resistor; wiring panel 4). Full voltage for about 1 s, then 0.24 A.
 
 | | Without | With |
 | --- | --- | --- |
 | Driving, flat, day | 95 W, 2.4 h | 76 W, **3.0 h** |
 | C1 | 22 mF: clamps after 0.58 s (0.36 to 0.94) | **15 mF: 0.63 s (0.48 to 0.88)**; with 22 it would be 0.92 s |
-| Test each brake alone before a start | not possible: the motors only get power when both are open | possible (`StartTest` in `cart_base/`) |
+| Test the brakes before a start | both together, by relay K10 (`StartTest.ONE_SWITCH` in `cart_base/`) | each alone (`StartTest`) |
 | Coil current that counts as open | under 0.30 A | under 0.17 A |
 
 - Its EN pin, left open, means **on**. So 10k from EN to 0 V, or a broken wire keeps that brake open until the loop opens.
@@ -90,7 +94,9 @@ If C1 itself shorts, R5 gets 26 W for as long as the cart is on, five times its 
 - In a stop from speed the Pi leaves EN on and opens the loop: EN off skips C1's delay.
 - **First measure on the sample** that the brake stays open at 0.24 A, hot, cold and shaken. The maker does not publish it.
 
-**Manual release:** S5, spring-return changeover, guarded. Held, it feeds the converter from the battery, never K1 to K3; let go, the brakes clamp. Held while driving it defeats them. It feeds K7 too, but K2 and K3 stay open, so the motors stay off. Dead battery: lift the front (about 14 kg) and roll on the casters.
+**Brake test before a trip: relay K10, in.** An Omron G5V-2-DC12 with one closed-at-rest pole in each coil's lead, after C1 and K7, so it clamps without C1's delay. The Pi pulls it in for a moment while the motors push gently. At rest it changes nothing; if it pulls by mistake, both brakes clamp and the coil sensors stop the cart. **Its coil hangs on RUN behind diode D17.** Without D17, one insulation fault inside K10 would send the 24 V back into RUN, hold K9 in, and no stop would clamp the brakes.
+
+**Manual release:** S5, a plain push button that springs back, guarded, with three closing contacts. Held, contact 1 feeds K9's coil from after F6, contact 2 closes its return and contact 3 feeds K11's coil, so it also works with the stop button pressed. It never feeds K1 to K4, so the motors stay off; let go, the brakes clamp. Held while driving it defeats them. If the whole button jams in, no stop clamps the brakes: the start test and the amber lamp show it. One or two jammed contacts no longer do that. Dead battery: lift the front (about 14 kg) and roll on the casters.
 
 **Bench test** (pass lines are my proposals)
 
@@ -103,6 +109,9 @@ If C1 itself shorts, R5 gets 26 W for as long as the cart is on, five times its 
 | 4b | Pull F11; then feed 14 V to the 24 V side | RoboClaw reports stop both times; K7 clicks off |
 | 4c | Slow drive, unplug **one** coil | the Pi names the side and opens the loop within 1 s. K7 does not see it: that is expected |
 | 4d | Slow drive, freeze the Pi's program | both brakes clamped within 1.7 s, and it stays stopped |
+| 4f | Loop on, brakes open. Pull K9 from its socket and bridge its two poles with wires; press stop. Then K9 back in, and bridge the brake board's "LEFT -" to "0V bar"; press stop | both brakes clamp both times: each relay does the job alone. Then the start test must refuse while a bridge is in |
+| 4g | Cart off: meter from "LEFT -" to "0V bar", and across each pole of K9 | open, all three. Monthly |
+| 4e | At rest after green: pin TEST high for 0.5 s | both brakes click shut at once; both coil sensors read 0; they open again |
 | 5 | 1:12, 5 kg, power off, both ways, 10 min; then pull downhill 2.1 kg | under 5 mm |
 | 6 | 0.60 m/s down 1:12: stop button, then S1 off | stops in 0.35 m, casters stay down |
 | 7 | One brake held off by a bench supply | no run-away; note the swing |
@@ -111,6 +120,6 @@ If C1 itself shorts, R5 gets 26 W for as long as the cart is on, five times its 
 ## 5. Verified and assumed
 
 **Read on the maker's page or drawing, through a page summariser:** SWB-03 torque, voltage, 11.5 W, 56 mm, 8 mm round bore, three M4 on a 48 mm circle, 0.4 kg, price; BXW table; [FSB](https://hvhindustrial.com/pdfs/Spring-Applied-Brakes-Type-FSB.pdf) and FSBR data; converter price.
-**Read for K7:** the G5V-2 data sheet (162 ohm, 56 mA, 75 % / 5 % / 120 %).
+**Read for K7:** the G5V-2 data sheet (162 ohm, 56 mA, 75 % / 5 % / 120 %). **Read for K11, 26 Dec:** Omron's G2R data sheet (12 V coil 275 ohm, 43.6 mA, pulls in by 70 %, lets go by 15 %, 5 A at 30 V DC, 17 g). **Not confirmed:** its hole pattern on our board, drawn from memory: meter one relay before ordering the board.
 **Not found, so only a test settles:** SWB-03 length (32 mm taken from the BXW-03 it resembles), whether its holes are threaded, hub fixing on the REX shaft, pull-in and drop-out voltage, timing, torque when wet, wear; prices for B and C.
 **Assumed:** rotor inertia 1e-5 kg·m², shaft steel 205 MPa, drop-out 8 V, small-part prices and weights; motor friction 0.33 N·m from round 1.

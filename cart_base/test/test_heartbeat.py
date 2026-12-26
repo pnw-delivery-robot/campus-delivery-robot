@@ -14,10 +14,11 @@ class Loop:
         before = not self.button_in
         k8 = before and (self.t - self.edge_t < 0.5 or self.broken == "K8 stuck") and self.broken != "K8 dead"
         self.running = k8 and (self.running or self.green or self.broken == "K4 stuck")
+        after = k8 or (before and self.broken == "K11 stuck")       # K11's second pole is joined to the same pin (R34)
         full = self.running or self.broken == "K1 stuck"
         self.b += ((13.0 if full else 11.6 if k8 and self.broken != "R1 open" else 0.0) - self.b) * (1.0 if full else 0.05 if k8 else 0.01)
-        amps = 0.48 if self.running or self.broken == "S5 stuck" else 0.0
-        return Seen(before, k8, self.b, not self.running and self.broken != "S4 wire", (amps, amps))
+        amps = 0.48 if self.running or self.broken == "S5 stuck" or (k8 and self.broken == "K9 stuck") else 0.0      # K9 bridged: the coils wait only for K11, which comes with K8
+        return Seen(before, after, self.b, not self.running and self.broken != "S4 wire", (amps, amps))
 
     def go(self, h, seconds, ok=True):
         for _ in range(round(seconds / 0.05)):
@@ -44,13 +45,25 @@ def test_tests_itself_then_waits_for_the_green_button():
     assert c.go(h, 5) == "running" and c.running
 
 
-@pytest.mark.parametrize("broken,word", [("K8 stuck", "K8 is closed"), ("K8 dead", "does not close"), ("K1 stuck", "K1 stuck"), ("S5 stuck", "S5"), ("K4 stuck", "K4"), ("R1 open", "pre-charge"),
+@pytest.mark.parametrize("broken,word", [("K8 stuck", "K8 or K11 is closed"), ("K11 stuck", "K11"), ("K9 stuck", "K9"), ("K8 dead", "does not close"), ("K1 stuck", "K1 stuck"), ("S5 stuck", "S5"), ("K4 stuck", "K4"), ("R1 open", "pre-charge"),
                                           ("S4 wire", "S4")])
 def test_a_broken_part_is_named_and_the_loop_stays_open(broken, word):
     c, h = Loop(broken), Heartbeat()
     c.go(h, 40)
     assert h.state == "fault" and word in h.reason and h.pin == 1
     assert c.go(h, 60) == "fault"
+
+
+def test_a_stuck_k9_is_not_blamed_on_the_green_button_and_a_stuck_k11_not_on_k8_alone():
+    """Until 26 Dec the words named only the button or K4 for a stuck K9, and only K8 for a stuck K11."""
+    c, h = Loop("K9 stuck"), Heartbeat(); c.go(h, 40)
+    assert h.reason.startswith("a brake coil has current before the green button: K9") and not c.running
+    c, h = Loop("K11 stuck"), Heartbeat(); c.go(h, 40)
+    assert "K8 or K11" in h.reason and "K11 back" in h.reason
+    c, h = Loop("K4 stuck"), Heartbeat(); c.go(h, 40)
+    assert "K4" in h.reason
+    c, h = Loop("R1 open"), Heartbeat(); c.go(h, 40)
+    assert "F14" in h.reason
 
 
 @pytest.mark.parametrize("how", ["not ok", "button"])

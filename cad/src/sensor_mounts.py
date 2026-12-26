@@ -17,6 +17,7 @@ from cad import model
 import anti_tip
 import frame
 import hybrid_frame as hf
+from hybrid_frame import rod, tube
 from lib import params, style
 
 T = 3.175              # 1/8 in 6061 sheet, every flat plate
@@ -46,15 +47,6 @@ def rext(x0, x1, y0, y1, z0, z1, axis=bd.Axis.Z):
     e = b.edges().filter_by(axis)
     assert len(e) == 4, len(e)
     return bd.fillet(e, ROUND)
-
-
-def rod(start, direction, length, d):
-    return bd.Plane(origin=start, z_dir=direction).location * bd.Cylinder(
-        d / 2, length, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-
-
-def tube(start, direction, length, d_out, d_in):
-    return rod(start, direction, length, d_out) - rod(start, direction, length, d_in)
 
 
 def prism(points_xz, y0, y1):
@@ -193,6 +185,7 @@ def camera_plate():
 
 
 TEE_Y, TEE_Z = (-48.0, -26.0, 26.0, 48.0), (402.0, 428.0, 454.0)
+TEE_MID_Z = (393.0, 415.0, 441.0)      # a third row of holes on the middle line, between the others: the rear mast is 20 x 20 rail with one slot (ninth round)
 
 
 def foot_tee():
@@ -203,6 +196,8 @@ def foot_tee():
     for z in TEE_Z:
         for y in ROWS:
             s -= rod((PA - 5, y, z), X, 8, 5.3)
+    for z in TEE_MID_Z:
+        s -= rod((PA - 5, 0, z), X, 8, 5.3)
     return s
 
 
@@ -362,9 +357,8 @@ def build():
             put(f"plate_mast_tee_{'top' if key == 'mt' else 'low'}", foot_tee().moved(bd.Location((dx, 0, dz))), PLATE_COL)
         for y in TEE_Y:
             wedged(f"tee_{key}{y:.0f}", (dx + PA - T, y, 375 + dz), X, bar)
-        for z in TEE_Z:                                       # the mast stands behind its plates, so there the screws go in from the front
-            for y in ROWS:
-                wedged(f"teepost_{key}{z:.0f}_{y:.0f}", (dx + PA - (0 if key else T), y, z + dz), neg(X) if key else X, post)
+        for z, y in [(z, y) for z in (TEE_MID_Z if key else TEE_Z) for y in ((0.0,) if key else ROWS)]:      # the mast stands behind its plates, so there the screws go in from the front
+            wedged(f"teepost_{key}{z:.0f}_{y:.0f}", (dx + PA - (0 if key else T), y, z + dz), neg(X) if key else X, post)
 
     # curb sensor hardware
     for i in range(2):
@@ -394,7 +388,7 @@ def overlap(a, b):
 
 def check(p, parts, allowed):
     names = list(parts)
-    ours = [n for n in names if n.startswith(("asa_", "antitip_", "nut_antitip", "bumper", "plate_", "l2_head", "angle_", "floor", "br_", "sensor_", "post", "foot_", "shim", "sleeve", "washer", "spacer", "insert", "screw"))]
+    ours = [n for n in names if n.startswith(("asa_", "antitip_", "nut_antitip", "nut_at", "bumper", "plate_", "l2_head", "angle_", "floor", "br_", "sensor_", "post", "foot_", "shim", "sleeve", "washer", "spacer", "insert", "screw"))]
     # the check must be able to fail: the foot plate pushed 5 mm forward has to hit something
     assert overlap(parts["plate_foot_tee"].moved(bd.Location((5, 0, 0))), parts["post"]) > 1
     bad = []

@@ -28,6 +28,14 @@ ESTOP, ESTOP_T = (68.0, 53.0, 91.5), 3.175     # Schneider XALK178: box 68 x 68,
 TUBE = 31.75                           # the square tube the headlights stand on
 SWITCH_SCREW_Z = 195.0                 # the lower rail's outer slot
 ROBOCLAW_FEET = 6.0                    # nylon standoffs under the RoboClaw
+GPS_SCREWS = (0.0,)                    # y of the screws through the GPS plate into the mast's end: one bore in a 20 x 20 rail
+LID_NOTCH = (-205.0, 40.0, 15.0)       # cable notches low in the lid's two side walls: middle x, length, height (Electrical: 40 x 15; left the Pi's trunk, right the switch panel)
+REAR_LIGHT = (560.0, -33.0, 19.0)      # the rear light on its small plate on the rear mast: z, y of its middle, hole (Optronics MCL10RKB, grommet)
+REAR_LIGHT_PLATE = (-52.0, 10.0, 44.0) # that plate: from y, to y, height. Two M5 into the mast's rear slot
+MAST_CLIPS_Z = (590.0, 440.0, 290.0)   # cable clips for the E-stop's cable on the mast's left face, 150 mm apart (Electrical)
+FENDER = (20.0, 2.0)                   # large washer M5 on each end of the bucket's angles: the 1/16 in tab alone bends when the cart is lifted by the bucket
+COVER_T = 4.0                          # splash covers: the lid's corrugated polypropylene. Plastic on purpose: the Pi's Bluetooth antenna is under it
+PI_ANTENNA_CLEAR = 20.0                # no metal within this of the Pi's antenna corner, above the floor (Electrical)
 
 
 def part(shape, colour, label):
@@ -57,12 +65,13 @@ def estop_plate():
 
 
 def gps_plate():
-    """100 mm aluminium disc on the mast's top, two flat-head M5 screws into the mast's tapped bores. A magnet does not hold on it: the antenna
-    is screwed on with its own two M4 holes (u-blox ANN-MB data sheet). They are not drawn: mark them with the antenna in hand."""
+    """100 mm aluminium disc on the mast's top, one flat-head M5 screw into the mast's tapped bore (the 20 x 20 mast has one; thread-locker, and the
+    antenna's lead tied to the mast so that it cannot turn the disc). A magnet does not hold on it: the antenna is screwed on with its own two M4 holes
+    (u-blox ANN-MB data sheet). They are not drawn: mark them with the antenna in hand."""
     m = params.load()["body"]["mast"]
     at = bd.Pos(params.mm(m["x"]), params.mm(m["y"]), params.mm(m["z_max"]))
     s = at * bd.Cylinder(50, ESTOP_T, align=hf.ALIGN_MIN)
-    for y in (-10, 10):
+    for y in GPS_SCREWS:
         s -= at * bd.Pos(0, y, -1) * bd.Cylinder(2.65, 9, align=hf.ALIGN_MIN)
         s -= at * bd.Pos(0, y, ESTOP_T - 2.8) * bd.Cone(2.65, 5.45, 2.8, align=hf.ALIGN_MIN)
     return s
@@ -75,7 +84,7 @@ def switch_plate():
     (x0, x1), (z0, z1), y1 = s["x"], s["z"], -params.mm(params.load()["body"]["frame"]["y"]) / 2
     p = box(x1 - x0, ESTOP_T, z1 - z0, (x0 + x1) / 2, y1 - ESTOP_T / 2, (z0 + z1) / 2)
     p = bd.fillet(p.edges().filter_by(bd.Axis.Y), 6)
-    holes = [(*b, 22.5) for b in s["buttons"]] + [(*b, 8.2) for b in s["lamps"]] + [(x, SWITCH_SCREW_Z, 5.3) for x in s["screws_x"]]
+    holes = [(*b, 22.5) for b in s["buttons"]] + [(*b, 8.2) for b in s["lamps"]] + [(x, SWITCH_SCREW_Z, 5.3) for x in s["screws_x"]] + [(*s["light_switch"], 12.2)]
     (x, z), (w, h) = s["main_switch"], s["switch_slot"]
     p -= bd.fillet(box(w, 20, h, x, y1, z).edges().filter_by(bd.Axis.Y), 3)
     for x, z, d in holes:
@@ -95,11 +104,59 @@ def switch_panel():
         body = box(w, deep - 15, 34, x, y1 + (deep - 15) / 2, z)
         out.append(part(body, style.BOXGREY, f"{name}_body"))
         out.append(part(bd.Pos(x, y1 - ESTOP_T - 6, z) * turn * bd.Cylinder(14.5, 12), colour, name))
+    (x, z), (w, deep, h) = s["light_switch"], power["light_switch"]["size"]
+    out.append(part(box(w, deep, h, x, y1 + deep / 2, z), style.BLACK, "light_switch"))
+    out.append(part(bd.Pos(x, y1 - ESTOP_T - 6, z) * turn * bd.Cylinder(3, 12), style.METAL, "light_switch_toggle"))
     for i, x in enumerate(s["screws_x"]):
         at, t = bd.Pos(x, y1 - ESTOP_T, SWITCH_SCREW_Z) * turn, hf.WEDGE_T
         out.append(part(at * bd.Pos(0, 0, t / 2) * (bd.Cylinder(4.5, t) - bd.Cylinder(2.7, t)), style.METAL, f"washer_switch_{i}"))
         out.append(part(at * bd.Pos(0, 0, t) * (bd.Pos(0, 0, -5) * bd.Cylinder(2.5, 10) + bd.Pos(0, 0, 1.375) * bd.Cylinder(4.75, 2.75)), style.DARK, f"screw_switch_{i}"))
     return out
+
+
+def rear_light_plate():
+    """Small flat plate on the rear mast's back, the light beside the mast on the right: its 24 mm body passes the mast, clear of the bucket."""
+    m = params.load()["body"]["mast"]
+    x, (z, y, d), (y0, y1, h) = params.mm(m["x"]) - hf.MAST_Y, REAR_LIGHT, REAR_LIGHT_PLATE
+    s = box(ESTOP_T, y1 - y0, h, x - ESTOP_T / 2, (y0 + y1) / 2, z)
+    s = bd.fillet(s.edges().filter_by(bd.Axis.X), 5)
+    for dz in (-12.0, 12.0):
+        s -= bd.Pos(x, params.mm(m["y"]), z + dz) * (bd.Rot(0, 90, 0) * bd.Cylinder(2.65, 20))
+    return s - bd.Pos(x, y, z) * (bd.Rot(0, 90, 0) * bd.Cylinder(d / 2, 20))
+
+
+def splash_covers():
+    """Two open-bottom covers of 4 mm corrugated plastic, DRAFT like the lid: one over the Raspberry Pi and its 5 V converter, one over the 3D LiDAR's
+    converter. Plastic, never metal: the Pi's Bluetooth antenna is under the first. Its wall on the cart's middle side is open low down for the USB,
+    Ethernet and pin cables, so a socket stays reachable with the cover on; a strap through two floor slots holds it. Returns label -> shape."""
+    c = load_components()
+    floor = params.mm(params.load()["body"]["frame"]["z_min"]) + RAIL + hf.FLOOR_T
+    x0, x1, y0, y1, high = hf.cover_pi_box()
+    t = COVER_T
+    pi = box(x1 - x0, y1 - y0, high, (x0 + x1) / 2, (y0 + y1) / 2, floor + high / 2) - box(x1 - x0 - 2 * t, y1 - y0 - 2 * t, high, (x0 + x1) / 2, (y0 + y1) / 2, floor + high / 2 - t)
+    px, _, _ = c["layout"]["pi5"]["at"]
+    pi -= box(64, 3 * t, 2 * 24, px, y0, floor)                 # cables out towards the cart's middle: 64 wide, 24 high, open below
+    pi -= box(3 * t, 30, 2 * 12, x0, c["layout"]["dcdc_5v"]["at"][1], floor)      # the 12 V wire in, at the rear
+    pi -= box(3 * t, 40, 2 * 12, x1, (y0 + y1) / 2, floor)      # the wires to the curb sensors and the IMU, at the front
+    (lx, ly, _), (sx, sy, sz) = c["layout"]["dcdc_l2"]["at"], c["power"]["dcdc_l2"]["size"]
+    l2 = box(sx + 20, sy + 20, sz + 16, lx, ly, floor + (sz + 16) / 2) - box(sx + 20 - 2 * t, sy + 20 - 2 * t, sz + 16, lx, ly, floor + (sz + 16) / 2 - t)
+    for sgn in (1, -1):
+        l2 -= box(3 * t, 16, 2 * 10, lx + sgn * (sx + 20) / 2, ly, floor)
+    out = {}
+    for name, shape in (("cover_pi", pi), ("cover_l2", l2)):
+        shape.color, shape.label = bd.Color(style.BOXGREY, 0.3), name
+        out[name] = shape
+    return out
+
+
+def pi_antenna_corner():
+    """x, y, z of the corner of the Raspberry Pi's board where its radio antenna is said to be: beside the row of 40 pins, at the end away from the USB
+    sockets (Electrical, from pictures, NOT confirmed on the maker's drawing). With rot90 the USB end is towards the cart's middle and the pins in front."""
+    c = load_components()
+    spec = c["layout"]["pi5"]
+    assert spec.get("rot90"), "pi_antenna_corner() knows the turned Pi only"
+    floor = params.mm(params.load()["body"]["frame"]["z_min"]) + RAIL + hf.FLOOR_T
+    return (spec["at"][0] + 56 / 2, spec["at"][1] + 85 / 2, floor + hf.PI_UP + 1.6)
 
 
 def bumper():
@@ -126,7 +183,10 @@ def base_parts():
     under = z1 + hf.BUCKET_ANGLE[1]
     for i, x in enumerate(hf.numbers()["bucket_x"]):         # one screw at each end of an angle, four through the bucket's floor into lock nuts under it
         for sy, side in ((1, "left"), (-1, "right")):
-            parts.append(part(bd.Pos(x, sy * (params.mm(F["y"]) / 2 - 10), under) * (bd.Pos(0, 0, -4) * bd.Cylinder(2.5, 8) + bd.Pos(0, 0, 1.375) * bd.Cylinder(4.75, 2.75)),
+            at = bd.Pos(x, sy * (params.mm(F["y"]) / 2 - 10), under)                 # M5 x 8 on a LARGE 2 mm washer (round 10): it reaches the upright leg, so the thin tab is not bent when the cart is lifted by the bucket
+            d, t = FENDER
+            parts.append(part(at * bd.Pos(0, 0, t / 2) * (bd.Cylinder(d / 2, t) - bd.Cylinder(2.7, t)), style.METAL, f"washer_angle_{i}_{side}"))
+            parts.append(part(at * bd.Pos(0, 0, t) * (bd.Pos(0, 0, -4) * bd.Cylinder(2.5, 8) + bd.Pos(0, 0, 1.375) * bd.Cylinder(4.75, 2.75)),
                               style.DARK, f"screw_angle_{i}_{side}"))
         for sy in (1, -1):
             at = bd.Pos(x, sy * 100, kz0)
@@ -140,7 +200,7 @@ def base_parts():
     # ---- rear mast: GPS antenna on a ground plate, E-stop button on its left side --------------------
     mx, my, mz = params.mm(M["x"]), params.mm(M["y"]), params.mm(M["z_max"])
     parts.append(part(gps_plate(), style.METAL, "gnss_ground_plate"))
-    for i, y in enumerate((-10, 10)):
+    for i, y in enumerate(GPS_SCREWS):
         s = bd.Cylinder(2.5, 16, align=hf.ALIGN_MIN) + bd.Pos(0, 0, 16 - 2.7) * bd.Cone(2.5, 5.2, 2.7, align=hf.ALIGN_MIN)
         parts.append(part(bd.Pos(mx, my + y, mz + ESTOP_T - 16) * s, style.DARK, f"screw_gps_{i}"))
     parts.append(part(box(82, 60, 22.5, mx, my, mz + ESTOP_T + 11.25), style.WHITE, "gnss_antenna"))
@@ -155,6 +215,17 @@ def base_parts():
         parts.append(part(at * bd.Pos(0, 0, t / 2) * (bd.Cylinder(4.5, t) - bd.Cylinder(2.7, t)), style.METAL, f"washer_estop_{i}"))
         parts.append(part(at * bd.Pos(0, 0, t) * (bd.Pos(0, 0, -5) * bd.Cylinder(2.5, 10) + bd.Pos(0, 0, 1.375) * bd.Cylinder(4.75, 2.75)), style.DARK, f"screw_estop_{i}"))
 
+    parts.append(part(rear_light_plate(), "#6FA8DC", "plate_rear_light"))
+    (lz, ly, ld), back = REAR_LIGHT, mx - hf.MAST_Y - ESTOP_T
+    deep = load_components()["power"]["rear_light"]["size"][0]
+    parts.append(part(bd.Pos(back + ESTOP_T + deep / 2 - ESTOP_T, ly, lz) * (bd.Rot(0, 90, 0) * bd.Cylinder(ld / 2 - 0.5, deep)) + bd.Pos(back - 2, ly, lz) * (bd.Rot(0, 90, 0) * bd.Cylinder(ld / 2 + 3, 4)), style.ESTOP_RED, "rear_light"))
+    for i, dz in enumerate((-12.0, 12.0)):
+        at, t = bd.Pos(back, my, lz + dz) * bd.Rot(0, 90, 0), hf.WEDGE_T
+        parts.append(part(at * bd.Pos(0, 0, -t / 2) * (bd.Cylinder(4.5, t) - bd.Cylinder(2.7, t)), style.METAL, f"washer_rearlight_{i}"))
+        parts.append(part(at * bd.Pos(0, 0, -t) * (bd.Pos(0, 0, 5) * bd.Cylinder(2.5, 10) + bd.Pos(0, 0, -1.375) * bd.Cylinder(4.75, 2.75)), style.DARK, f"screw_rearlight_{i}"))
+    for i, z in enumerate(MAST_CLIPS_Z):                        # nylon cable clips in the mast's left slot, for the E-stop's cable
+        parts.append(part(box(12, 8, 10, mx, my + hf.MAST_Y + 4, z), style.WHITE, f"clip_mast_{i}"))
+
     # ---- headlights and IMU -------------------------------------------------------------------
     for i, lp in enumerate((sens.get("lights") or {}).get("poses", [])):
         lamp = pose_loc(lp) * (bd.Rot(0, 90, 0) * bd.Cylinder(18, 30))
@@ -168,7 +239,7 @@ def base_parts():
     top = z0 + RAIL + hf.FLOOR_T
     parts.append(part(box(25.4, 22.9, 4.6, params.mm(imu[0]), params.mm(imu[1]), top + hf.IMU_UP + 2.3), style.ACCENT, "bno085"))
     for i, (x, y, up) in enumerate(hf.standoffs()):         # nylon, M2.5: threaded into the floor from above, a rail is below some of them
-        parts.append(part(bd.Pos(x, y, top) * (bd.Pos(0, 0, up / 2) * bd.Cylinder(2.5, up) + bd.Pos(0, 0, -2) * bd.Cylinder(1.25, 4)), style.WHITE, f"standoff_{i}"))
+        parts.append(part(bd.Pos(x, y, top) * (bd.Pos(0, 0, up / 2) * bd.Cylinder(2.5, up) + bd.Pos(0, 0, -1.5) * bd.Cylinder(1.25, 3)), style.WHITE, f"standoff_{i}"))
     parts += switch_panel()
 
     # ---- what holds the battery: four rail offcuts at its ends, two straps round it and under the floor -----
@@ -177,12 +248,31 @@ def base_parts():
     for i, (x, y) in enumerate(hf.stop_screws()):
         at, w = bd.Pos(x, y, z0 + RAIL), hf.WIDE_T
         parts.append(part(at * bd.Pos(0, 0, -w / 2) * (bd.Cylinder(7.5, w) - bd.Cylinder(2.7, w)), style.METAL, f"washer_stop_{i}"))
-        parts.append(part(at * bd.Pos(0, 0, -w) * (bd.Cylinder(2.5, 10, align=hf.ALIGN_MIN) + bd.Pos(0, 0, -1.375) * bd.Cylinder(4.75, 2.75)), style.DARK, f"screw_stop_{i}"))
+        parts.append(part(at * bd.Pos(0, 0, -w) * (bd.Cylinder(2.5, hf.STOP_SCREW, align=hf.ALIGN_MIN) + bd.Pos(0, 0, -1.375) * bd.Cylinder(4.75, 2.75)), style.DARK, f"screw_stop_{i}"))
     _, _, half, top = hf.battery()
     for i, x in enumerate(hf.STRAP_X):
         y, low = half + 5.5, z0 + RAIL - 2
         ring = box(20, 2 * y + 2, top + 2 - low, x, 0, (top + 2 + low) / 2) - box(22, 2 * y - 2, top - low - 2, x, 0, (top + low + 2) / 2)
         parts.append(part(ring, style.BLACK, f"battery_strap_{i}"))
+
+    # ---- the screws of the floor and the tray, with their wide washers; the sleeves in the soft tray (all drawn since round 10, so the fit check sees them) ----
+    def down(name, x, y, top_z, length, washers=1):
+        """An M5 button head put in from above on wide washers; top_z is the face it stands on."""
+        w = hf.WIDE_T * washers
+        parts.append(part(bd.Pos(x, y, top_z + w / 2) * (bd.Cylinder(7.5, w) - bd.Cylinder(2.7, w)), style.METAL, f"washer_{name}"))
+        parts.append(part(bd.Pos(x, y, top_z + w) * (bd.Pos(0, 0, -length / 2) * bd.Cylinder(2.5, length) + bd.Pos(0, 0, 1.375) * bd.Cylinder(4.75, 2.75)), style.DARK, f"screw_{name}"))
+    floor_top = z0 + RAIL + hf.FLOOR_T
+    for i, (x, y, _) in enumerate(hf.floor_screws()):
+        down(f"floor_{i}", x, y, floor_top, hf.FLOOR_SCREW)
+    for i, (x, y) in enumerate(hf.tray_screws()):
+        down(f"tray_{i}", x, y, floor_top + hf.TRAY_T, hf.TRAY_SCREW)
+        parts.append(part(bd.Pos(x, y, floor_top + hf.TRAY_T / 2) * (bd.Cylinder(hf.SLEEVE_M5[0] / 2, hf.TRAY_T) - bd.Cylinder(hf.SLEEVE_M5[1] / 2, hf.TRAY_T)), style.METAL, f"sleeve_tray_{i}"))
+    for i, (x, y) in enumerate(hf.roboclaw_holes()):
+        parts.append(part(bd.Pos(x, y, floor_top + hf.TRAY_T / 2) * (bd.Cylinder(hf.SLEEVE_M3[0] / 2, hf.TRAY_T) - bd.Cylinder(hf.SLEEVE_M3[1] / 2, hf.TRAY_T)), style.METAL, f"sleeve_rc_{i}"))
+    dx, dy = hf.d1_screw()
+    down("d1", dx, dy, floor_top + hf.TRAY_T + hf.D1_BODY, hf.D1_SCREW, washers=2)
+    for name, shape in splash_covers().items():
+        parts.append(shape)
 
     # ---- the parts on the deck. params/ still has the 3 mm deck of the first design: lift them onto the real floor
     # and, at the rear, the tray -----------------------------------------------------------------
@@ -215,6 +305,9 @@ def cover():
     for y in CABLE_Y:
         s -= box(10, 36, 36, x1, y, z)                       # 18 high, open below
     s -= box(10, 30, 36, x0, 40, z)                          # the E-stop's cable, from the mast
+    nx, nl, nh = LID_NOTCH
+    for sy in (1, -1):                                       # low in each side wall, open below: the trunk to the Raspberry Pi (left), the switch panel's wires (right)
+        s -= box(nl, 10, 2 * nh, nx, sy * half, z)
     s.color, s.label = bd.Color(style.BOXGREY, 0.25), "electronics_cover"
     return s
 
@@ -237,9 +330,10 @@ def build_parts():
     parts.update(drive)
     allowed.update(into)
     parts.update({s.label: s for s in base_parts()})
+    for i in range(len(GPS_SCREWS)):
+        allowed[f"screw_gps_{i}"] = {"mast"}
     for i in range(2):
         allowed[f"screw_estop_{i}"] = {"mast"}
-        allowed[f"screw_gps_{i}"] = {"mast"}
         allowed[f"screw_light_{i}"] = {"foot_tube", f"nut_light_{i}"}
         for sy in (1, -1):
             allowed[f"screw_bucket_{i}_{sy}"] = {f"nut_bucket_{i}_{sy}"}
@@ -251,6 +345,15 @@ def build_parts():
         allowed[f"standoff_{i}"] = {"floor_hdpe"}
     for i in range(8):
         allowed[f"screw_stop_{i}"] = {f"battery_stop_{i // 2}"}
+    rails = ("lower_cross_1", "lower_cross_0", "lower_cross_3", "lower_rail_left", "lower_rail_right")
+    for i in range(len(hf.floor_screws())):
+        allowed[f"screw_floor_{i}"] = set(rails)
+    for i in range(len(hf.tray_screws())):
+        allowed[f"screw_tray_{i}"] = {"lower_rail_left", "lower_rail_right", f"sleeve_tray_{i}"}
+    allowed["screw_d1"] = {"d1", "caster_rail_right", "caster_rail_left"}
+    allowed["washer_d1"] = {"d1"}                            # D1 is drawn as a box with its tabs, 23 high; the washer lies on its body, lower
+    for i in range(2):
+        allowed[f"screw_rearlight_{i}"] = {"mast"}
     parts["electronics_cover"] = cover()
     parts["electronics_cover_fan"] = cover_fan()
     return parts, allowed
@@ -258,13 +361,16 @@ def build_parts():
 
 # The folders of the assembly tree, as Onshape shows them: folder -> how the names of its parts begin. First match wins.
 GROUPS = {
-    "5_small_hardware": ("screw_", "washer_", "nut_", "sleeve_", "shim_", "insert_", "spacer_", "ring_", "standoff_"),
+    "5_small_hardware": ("screw_", "washer_", "nut_", "sleeve_", "shim_", "insert_", "spacer_", "ring_", "standoff_", "clip_"),
     "2_drive_and_casters": ("drive_plate", "motor_plate", "brake", "outer_plate", "pillow_", "gearmotor", "axle", "collar", "tie_rail", "caster_plate", "plate_antitip", "antitip_"),
-    "3_electronics": ("tray", "battery", "pi5", "jetson", "roboclaw", "dcdc", "fuse", "estop_contactor", "electronics_cover", "bno", "relay_", "board_", "plate_switches", "main_switch", "panel_"),
+    "3_electronics": ("tray", "battery", "pi5", "jetson", "roboclaw", "dcdc", "fuse", "estop_contactor", "electronics_cover", "bno", "relay_", "board_", "bus_minus", "d1", "plate_switches", "main_switch", "panel_", "cover_", "light_switch"),
     "1_frame": ("lower_", "top_", "upright", "lidar_rail", "caster_rail", "mast", "br_low", "br_top", "br_up", "br_under", "br_foot", "br_lidar",
                 "br_caster", "plate_mast", "floor", "bucket", "bumper"),
     "4_sensors_and_lights": ("",),
 }
+
+
+LIDS = ("electronics_cover", "cover_")       # the draft lid and the two splash covers: left off where the parts under them must be seen
 
 
 def grouped(parts):
@@ -278,7 +384,7 @@ def grouped(parts):
 def build_body(lid=True):
     parts = build_parts()[0]
     if not lid:
-        parts = {k: s for k, s in parts.items() if not k.startswith("electronics_cover")}
+        parts = {k: s for k, s in parts.items() if not k.startswith(LIDS)}
     return bd.Compound(children=grouped(parts), label="body")
 
 

@@ -12,7 +12,7 @@
     ],
     "pass": true
   },
-  "bucket_rim_mm": 638.2,
+  "bucket_rim_mm": 606.6,
   "caster_sweep": {
     "poses": 12,
     "interfering": [],
@@ -33,7 +33,7 @@
     "pass": true
   },
   "fit": {
-    "parts": 536,
+    "parts": 635,
     "overlapping": [],
     "pass": true
   },
@@ -43,12 +43,12 @@
     "pass": true
   },
   "screw_depth_mm": {
-    "screws": 104,
-    "least": 4.04,
-    "most": 5.85,
+    "screws": 123,
+    "least": 3.62,
+    "most": 5.5,
     "limits": [
       3.5,
-      6.0
+      5.5
     ],
     "wrong": {},
     "pass": true
@@ -93,20 +93,20 @@
   ],
   "anti_tip_mm": {
     "air_under_the_wheels": 32.0,
-    "lowest_arm_point": 46.4,
+    "lowest_arm_point": 45.0,
     "touch_at_nose_down_deg": 8.6,
     "axle_xyz": [
       216.0,
-      181.9,
-      57.4
+      181.4,
+      57.0
     ],
     "wheel_d_x_w": [
-      50.8,
-      20.6
+      50.0,
+      18.0
     ],
     "at_a_1_in_12_ramp_foot": {
       "under_the_wheels": 14.2,
-      "under_arm_bar_foam": 28.0,
+      "under_arm_bar_foam": 26.5,
       "need": 8.0
     },
     "at_a_kerb_face_150": {
@@ -120,8 +120,8 @@
     },
     "lidar_2d": {
       "plane_z": 300.0,
-      "top_of_the_arms": 205.0,
-      "gap": 95.0,
+      "top_of_the_arms": 229.0,
+      "gap": 71.0,
       "need": 30.0
     },
     "curb_sensors": {
@@ -138,8 +138,8 @@
       "need_deg": 5.0
     },
     "lidar_3d": {
-      "points_inside_its_view": 2958,
-      "points": 2958,
+      "points_inside_its_view": 6358,
+      "points": 6358,
       "all_inside_the_footprint": true,
       "note": "the 3D LiDAR looks down on the arms and the bumper; cart_perception drops returns inside params footprint, which now ends at the foam"
     },
@@ -153,17 +153,17 @@
         "to": "lower_rail_right"
       },
       "anti-tip wheel left": {
-        "mm": 6.4,
-        "to": "plate_antitip_left"
+        "mm": 5.6,
+        "to": "washer_antitip_axle_in_left"
       },
       "anti-tip wheel right": {
-        "mm": 6.4,
-        "to": "plate_antitip_right"
+        "mm": 5.6,
+        "to": "washer_antitip_axle_in_right"
       },
       "casters, any swivel angle": {
-        "mm": 15.9,
-        "to": "caster_fork_left to br_low_0_l",
-        "swivel_deg": 0
+        "mm": 16.1,
+        "to": "caster_fork_left to lower_cross_0",
+        "swivel_deg": 30
       }
     },
     "switch_panel": {
@@ -172,27 +172,37 @@
       "panel_to_the_right_tyre_mm": 14.4
     },
     "hand_sum": {
-      "at_peak": {
-        "load_n": 800,
-        "factor_before_a_screw_slips": 0.66,
-        "factor_on_the_slot_lip_after_a_slip": 1.59,
-        "factor_sideways_on_yield_one_arm_alone": 1.13,
-        "factor_axle_bolt": 2.15,
-        "wheel_rating_over_it": 0.45
+      "load_n": 800,
+      "sideways_n": 480,
+      "design_load_n": 420,
+      "block_on_the_rail_n": 470,
+      "screw_in_the_rail_end_n": 2123,
+      "turning_about_the_rail_nm": 95.7,
+      "worst_web_screw_n": 355,
+      "arm_mpa": 102.6,
+      "web_mpa": 15.8,
+      "axle_screw_mpa": 475.7,
+      "cleat_screw_pull_n": 1007,
+      "cleat_leg_mpa": 105.8,
+      "factors": {
+        "block_screw_shear": 11.15,
+        "end_screw_shear": 2.47,
+        "end_screw_bearing_in_the_web": 3.09,
+        "web_screws_before_one_slips": 2.11,
+        "slot_lip_if_they_slip": 5.07,
+        "arm_between_web_and_wheel": 2.68,
+        "web_in_its_plane": 17.42,
+        "cleat_screws_shear": 4.94,
+        "cleat_screw_pulled": 9.03,
+        "cleat_leg_bent": 2.6,
+        "axle_screw": 1.98
       },
-      "load_n": 420,
-      "screws": 4,
-      "front_screw_shear_n": 596,
-      "slip_holds_n": 750,
-      "factor_before_a_screw_slips": 1.26,
-      "factor_on_the_slot_lip_after_a_slip": 3.02,
-      "screw_pulled_n": 223,
-      "arm_in_its_plane_mpa": 13.9,
-      "arm_bent_sideways_mpa": 127.9,
-      "factor_sideways_on_yield": 2.15,
-      "axle_bolt_mpa": 154.7,
-      "factor_axle_bolt": 4.1,
-      "wheel_rated_n": 356,
+      "least_factor": 1.98,
+      "least_is": "axle_screw",
+      "wheel_static_rating_n": 1864,
+      "wheel_static_over_peak": 2.33,
+      "wheel_rolling_rating_n": 736,
+      "wheel_rolling_over_peak": 0.92,
       "assumed": {
         "m5_preload_n": 5000.0,
         "slip_friction": 0.15,
@@ -200,17 +210,22 @@
           1.8,
           200.0
         ],
-        "sideways_grip": 0.6
+        "sideways_grip": 0.6,
+        "m5_class": "8.8",
+        "axle_screw_class": "10.9"
       }
     },
-    "wheel_rating_over_design_load": 0.85,
-    "wheel_rating_over_the_loaded_cart_on_one_wheel": 1.34,
-    "note": "provisional, drawing and sums only; the wheel's catalogue rating (rolling) is under the design load and under half of the peak, and the rail screws slip at the peak: neither fails this check, see BLOCKERS"
+    "need": {
+      "every_factor": 1.5,
+      "wheel_static_over_peak": 1.4
+    },
+    "wheel_static_rating_over_the_loaded_cart_on_one_wheel": 6.79,
+    "note": "provisional, drawing, hand sums and a linear FEA only, nothing built or pushed; the wheel's rolling rating is under the peak (it stands still when it is pushed that hard, so the static rating is the one compared); see the round 9 report"
   },
-  "ground_clearance_mm": 46.4,
-  "bucket_litres": 30.0,
+  "ground_clearance_mm": 45.0,
+  "bucket_litres": 26.4,
   "tip_angle_deg": {
-    "sideways": 40.6,
+    "sideways": 41.6,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []

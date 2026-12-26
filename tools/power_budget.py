@@ -27,6 +27,8 @@ USABLE = 0.90                # of the nominal capacity, leaving the last 10 % in
 ELECTRONICS = {"lidar": (1.5, 2.5), "camera": (3.5, 5.0), "gps": (0.4, 0.6), "imu and curb sensors": (0.2, 0.3),
                "roboclaw logic": (0.6, 1.0)}
 # The proposed forward 3D LiDAR is added in main() from params/cart.yaml (sensors.lidar3d.power_w) when it is there.
+FAN_W = 1.0                   # the 60 mm fan in the lid, required since the ninth round (Electrical)
+K11_W = 0.53                  # the second brake relay, Omron G2R-2 DC12, on the brake board since the council's review (coil: maker's data sheet)
 ROUTE_SECONDS = 428          # SULB to Calumet Hall in the simulator (docs/reports/2026-12-02-cart-v2)
 
 
@@ -54,8 +56,9 @@ def main():
     n_relays = power["motor_relay"]["qty"]
     # On as long as the cart may drive, standing or moving; off after a stop. The brakes are fed through the 12 to 24 V converter.
     coils = {"two brakes held open, and the relay that watches them": (power["brake"]["qty"] * power["brake"]["power_w"] + power["board_brake"]["power_w"]) / CONVERTER_EFFICIENCY,
-             "contactor and relay coils": power["estop_contactor"]["power_w"] + n_relays * power["motor_relay"]["power_w"] + power["holding_relay"]["qty"] * power["holding_relay"]["power_w"]
-             + power["signal_relay"]["power_w"] + power["low_voltage_relay"]["power_w"] + power["board_watch"]["power_w"]}
+             "contactor and relay coils, the control board, the lid's fan": power["estop_contactor"]["power_w"] + n_relays * power["motor_relay"]["power_w"]
+             + power["holding_relay"]["qty"] * power["holding_relay"]["power_w"] + power["signal_relay"]["power_w"] + power["low_voltage_relay"]["power_w"]
+             + power["board_control"]["power_w"] + FAN_W + K11_W}
     held = sum(coils.values())
 
     def drive_w(slope, speed):
@@ -86,11 +89,12 @@ def main():
         "worst_case_is": f"both motors stalled ({stall_a / 2} A each at 12 V) with every computer and light at its peak, brakes held open",
         "bms_continuous_a": bat["continuous_a"], "bms_ok": worst_a <= bat["continuous_a"],
         "margin_a": round(bat["continuous_a"] - worst_a, 1),
-        "fuses_a": {"main": 30, "motor feed (through the E-stop contactor)": 20, "each computer": 5, "stop loop with the brakes": 5, "brake branch": 4},
+        "fuses_a": {"main": 30, "motor feed (through the E-stop contactor)": 20, "each computer": 5, "stop loop": 3, "brakes": 5,
+                    "thin wire to the control board's B+ (in-line, at the contactor)": 1},
         "voltage_window_v": [10.0, 14.6],
         "voltage_notes": {
             "RoboClaw 2x30A": "6-34 V: inside",
-            "Jetson Orin Nano": "9-19 V: inside even without a converter; the 12 V regulated converter is there so motor dips cannot reset it",
+            "Jetson Orin Nano": "9-20 V at its jack: inside even without a converter; it gets 15 V from its own converter so motor dips cannot reset it",
             "Raspberry Pi 5": "5 V from its own 5 A converter",
             "motors (12 V nominal)": "a full battery is 14.4 V, 20 % over nominal: more speed, set the RoboClaw's current limit to the motor's 9.2 A stall",
         },

@@ -126,8 +126,10 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 
 ## 12. Can you hit the E-stop hard?
 
-- **Do:** pull 10 kg (22 lb) backwards, forwards and sideways at the button's height with the luggage scale. The button faces left, so sideways is how it gets hit.
-- **Pass:** the mast moves less than 5 mm there, comes back, and no paint line on its two foot plates is broken. (The computer says about 3 mm there, with joints that cannot slip, and 2.7 times the strength needed.)
+- **Danger first:** on paper about 63 N (6.4 kg on the scale) sideways at the button's height tips the empty cart over onto its side, and about 36 N forwards lifts its casters (test 14). This test pulls with 98 N. **So never do it on a cart that stands free.**
+- **Set up:** brakes clamped. Hold the lower frame down: two bar clamps from the lower side rails to a heavy bench, or a ratchet strap over both lower side rails round the bench. Push at a top rail by hand: the frame must not lift or slide. One person pulls, one watches the clamps; nobody stands on the side the mast is pulled towards.
+- **Do:** pull 10 kg (98 N, 22 lb) backwards, forwards and sideways at the button's height with the luggage scale, slowly, and let go slowly. The button faces left, so sideways is how it gets hit.
+- **Pass:** the mast moves less than 5 mm there, comes back, and no paint line on its two foot plates is broken. (By hand, for the 20 x 20 mast: a 200 N slap gives about 3 mm and 80 MPa, a third of what the rail stands; joints that cannot slip assumed. Not measured.)
 - **Fail tells you:** a broken paint line: a joint slips; more torque. Too much movement without that: the rear cross rails twist; add a bracket at their ends.
 
 ## 13. Does the E-stop stop it on a ramp? (tethered)
@@ -142,7 +144,7 @@ Pressing the E-stop cuts the power, the resistors slow the wheels, and about 0.6
 - **Do, brakes without power** (wheels off the ground, wait 2 seconds after the green button each time): pull fuse F11: the motors must stop and not start again. Put it back and unplug **one** brake: the relay K7 does **not** see this, the Pi must, from the sensor in that coil's wire: everything stops within 1 second.
 - **Do, a hanging computer** (wheels off the ground): while the wheels turn slowly, freeze the Pi's program, then in a second run pull the wire that carries its pulses. The motors must stop within 0.5 seconds and both brakes clamp within 1.7. Let the program run on: the wheels must stay still until the green button.
 - **Pass:** it **holds still: under 5 mm in 10 minutes**, also with the pull. From 0.6 m/s it stops within 0.35 m and the casters stay down.
-- **On paper:** each wheel needs 1.02 N.m to hold a loaded cart on 1:12, and a brake gives 2.0, so 1.95 times enough. **One brake alone is not enough** (2.00 against 2.05 needed), and the cart would swing round it. So if one brake fails, do not drive.
+- **On paper:** each wheel needs 1.08 N.m to hold a loaded cart (27.51 kg) on 1:12, and a brake gives 2.0, so 1.86 times enough. **With 5 kg in the bucket it should slip at about 2.0 kg on the scale, just under the 2.1 asked** (empty: 2.4), so this test may fail as drawn. Do not lower the 2.1: write down the pull at which it slips. **One brake alone is not enough** (2.00 against 2.15 needed), and the cart would swing round it. So if one brake fails, do not drive.
 - **Fail tells you:** it creeps: a brake is wet, oily or worn, or its hub slips on the shaft (paint a line across hub and shaft). It rolls on for more than a second: the brakes still get power. It stops so hard that the casters lift: brakes and
   resistors act together; the delay (C1) is missing. It moves on release: the stop must stay latched. **Do not drive on any slope until this passes.**
 
@@ -153,9 +155,9 @@ Two small wheels in front catch the cart when it pitches forward (build step 10)
 - **Set up:** flat floor, brakes clamped (E-stop pressed), bucket empty, a folded blanket in front of the cart, **one person ready to catch the mast**. Hook the luggage scale on the rear mast 0.70 m above the floor and pull forward, level, slowly.
 - **Do, without the front wheels** (take both wheels off their bolts; the arms and the bar stay on): pull until both casters leave the floor, read the scale, let it down again. Three times. Do not go further: nothing catches it.
 - **Do, with the front wheels:** the same pull. Read the scale when the casters lift, keep pulling until the front wheels are on the floor (8.6 degrees, the casters about 60 mm up), then until the drive wheels start to lift, read again, and let it down. Three times. Then again with 2.5 kg in the middle of the bucket.
-- **Pass:** on paper (`python tools/gen_model.py`, forward_push_on_the_mast; nothing slides, rigid cart): casters lift at **38 N** (3.9 kg on the scale) either way; with the front wheels it then takes **86 N** (8.8 kg) to go over them. With 2.5 kg: 46 N and 98 N.
-  Within 20 % of these is a pass. Afterwards no paint line on the eight arm screws is broken and both wheels still spin.
-- **Fail tells you:** casters lift much earlier: the cart is more nose-heavy than the weights we assumed; weigh each caster (33 N each on paper with the bucket empty, 40 N with 2.5 kg in it) and tell the team. A broken paint line: the arm slipped on the rail; clean, 5 N.m, and if it slips again it needs a fifth screw or a pin.
+- **Pass:** on paper (`python tools/gen_model.py`, forward_push_on_the_mast; nothing slides, rigid cart): casters lift at **36 N** (3.7 kg on the scale) either way; with the front wheels it then takes **87 N** (8.8 kg) to go over them. With 2.5 kg: 44 N and 98 N (these follow the drawing's weights; `cad/src/docs.py` fails when this line and the model differ).
+  Within 20 % of these is a pass. Afterwards no paint line on the arms' and webs' screws is broken and both wheels still spin.
+- **Fail tells you:** casters lift much earlier: the cart is more nose-heavy than the weights we assumed; weigh each caster (32 N each on paper with the bucket empty, 38 N with 2.5 kg in it) and tell the team. A broken paint line on a web screw: the web slipped in the cross rail's slot; clean, 5 N.m; on any other screw: stop and look at the hole, those hold by their shanks.
   The drive tyres slide before it tips: note the pull, that is the brakes or the floor, not the arms.
 
 ## 15. Does a board pass under the front wheels? (20 mm board, square and 25 degrees off)

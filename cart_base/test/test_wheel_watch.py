@@ -8,8 +8,9 @@ from pathlib import Path
 
 import pytest
 from cart_base.heartbeat import Heartbeat
-from cart_base.roboclaw_core import Driver
+from cart_base.roboclaw_core import Config, Driver
 from cart_base.wheel_watch import WheelWatch
+from conftest import CART
 from fake_roboclaw import FakeRoboClaw
 from test_heartbeat import Loop
 from wheel_fault_copy import WheelFault
@@ -93,7 +94,7 @@ def test_one_missing_reading_does_not_end_the_excuse_of_a_push():
 def chain(break_it, v=0.55, rest=False):
     """Returns (s from the fault to the last pulse, driver state, still running?, commands sent after the fault)."""
     f, loop, beat = FakeRoboClaw(), Loop(), Heartbeat()
-    d = Driver(f)
+    d = Driver(f, Config.from_params(CART))
     f.status = 1
     d.start()
 

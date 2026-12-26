@@ -1,5 +1,7 @@
 # Anti-tip wheels and the frame 30 mm forward (package S30)
 
+**Superseded in part by the ninth CAD round ([`../2026-12-25-cad-round-9/`](../2026-12-25-cad-round-9/README.md)): another wheel, a web and a cleat behind each arm, other strength numbers. The geometry and the reasons below still hold.**
+
 **Simulation and drawing only. Provisional (D-031). Nothing made, bought or tested.** The numbers below are those after the second check (last section).
 
 The mechanical review of 25 Dec asked for package S30: the frame 30 mm further forward on the drive axle, and two small free wheels ahead of the drive

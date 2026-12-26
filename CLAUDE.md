@@ -133,6 +133,8 @@ buying or spending, and never pass a safety check that fails.
   campus furniture: no Unity test yet (no LiDAR in Unity); `tests/furniture_detection_test.py` at the tag `gazebo-final`
   was the last evidence: a LiDAR that sees its own brackets stops the cart for good, and without the 3D LiDAR
   the cart drove under a bench seat.
+- **After any change to the cart (CAD, wiring, params, parts, `cart_base/`): `python tools/check_cart.py`**, one table of every
+  check of the drawing, lists and sums, about 5 minutes; `--quick` needs no `cad` CLI and runs in CI. A full pass is not proof about the real cart.
 - After moving a bought part or changing its mass, run `python tools/placement_search.py` and
   `python tools/power_budget.py` from `tools/`, then `build_all.py` and the `unity_bridge` tests. Lips are limited
   by one caster meeting the lip alone, not by the driven wheels (`docs/reports/2026-12-04-lip-margin/`): do not

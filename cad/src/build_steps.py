@@ -18,16 +18,16 @@ from cart import place_links
 DONE, NEW = "#C4C8CE", "#F08A24"
 UPSIDE_DOWN = (2, 3)
 SMALL_FOR = {"plate": 2, "drive": 2, "motor": 2, "block": 2, "blockin": 2, "blockout": 2, "brake": 2, "res": 2, "collar": 2, "switch": 8, "tie": 2, "caster": 3, "end": 5, "angle": 5, "brfront": 6, "post": 6, "tee": 6, "stop": 4, "gps": 6, "teepost": 6,
-             "l2plate": 7, "l2": 7, "cheek": 7, "cam": 7, "camplate": 7, "estop": 6, "light": 7, "bucket": 9, "c1": 7, "c1top": 7, "tof": 7, "tofm2": 7, "antitip": 10, "bar": 10}
+             "l2plate": 7, "l2": 7, "cheek": 7, "cam": 7, "camplate": 7, "estop": 6, "light": 7, "bucket": 9, "c1": 7, "c1top": 7, "tof": 7, "tofm2": 7, "floor": 4, "tray": 8, "rc": 8, "d1": 8, "rearlight": 6, "antitip": 10, "bar": 10, "atlug": 10, "atca": 10, "atcw": 10, "atweb": 10, "atwebend": 10}
 STEPS = {  # step: (camera, how the names of its parts begin)
     1: ("35:35", ("lower_", "lidar_rail", "caster_rail", "br_low", "br_lidar", "br_caster")),
     2: ("50:40", ("drive_plate", "motor_plate", "brake", "outer_plate", "pillow_", "gearmotor", "axle", "collar", "tie_rail")),
     3: ("50:30", ("caster_", "wheel_")),
     4: ("35:35", ("floor", "battery_stop")),
     5: ("35:25", ("upright", "top_", "br_up", "br_under", "br_top", "br_foot", "foot_tube", "angle_end", "bucket_angle")),
-    6: ("215:20", ("mast", "plate_mast", "post", "foot_corner", "br_post", "plate_foot", "gnss", "plate_estop", "estop_box", "estop")),
+    6: ("215:20", ("mast", "plate_mast", "post", "foot_corner", "br_post", "plate_foot", "gnss", "plate_estop", "estop_box", "estop", "plate_rear_light", "rear_light", "clip_mast")),
     7: ("35:20", ("sensor_", "asa_", "plate_l2", "plate_camera", "l2_head", "headlight")),
-    8: ("150:35", ("tray", "battery", "pi5", "jetson", "roboclaw", "dcdc", "fuse", "estop_contactor", "bno", "relay_", "board_", "plate_switches", "main_switch", "panel_")),
+    8: ("150:35", ("tray", "battery", "pi5", "jetson", "roboclaw", "dcdc", "fuse", "estop_contactor", "bno", "relay_", "board_", "bus_minus", "d1", "plate_switches", "main_switch", "panel_", "light_switch", "cover_")),
     9: ("35:20", ("bucket",)),
     10: ("35:12", ("plate_antitip", "antitip_", "bumper")),
 }
@@ -35,17 +35,40 @@ STEPS = {  # step: (camera, how the names of its parts begin)
 
 def step_of(name):
     if name.startswith(frame.GROUPS["5_small_hardware"]):
-        return 3 if name.startswith("ring_") else 8 if name.startswith("standoff_") else SMALL_FOR[name.split("_")[1]]
+        return 3 if name.startswith("ring_") else 8 if name.startswith("standoff_") else 6 if name.startswith("clip_mast") else SMALL_FOR[name.split("_")[1]]
     if name in ("estop", "estop_box"):
         return 6
-    if name == "estop_contactor":
+    if name == "estop_contactor" or name.startswith("electronics_cover"):
         return 8
     return next(k for k, (_, starts) in STEPS.items() if name.startswith(starts))
 
 
+# The order INSIDE a step, where it matters for reaching a screw: a part with a larger number goes on later. Everything else in a step counts as put on
+# together. check_all.py (reach and order) holds every screw to this; the words of build.md must say the same.
+ORDER = {"gnss_antenna": 0.5,            # step 6: the plate's one screw is under the antenna, so the plate goes on the mast FIRST
+         "electronics_cover": 0.9, "cover_": 0.9,      # step 8: lids last
+         "bucket": 0.5}                  # step 9: after its screws' holes are drilled; the angles came in step 5
+# Parts that are screwed together on the desk before they go on the cart: their screws only need to be reachable within the packet.
+PACKETS = {"drive side (make/README.md, one drive side)": ("drive_plate", "motor_plate", "brake", "outer_plate", "pillow_", "gearmotor", "axle", "collar", "shim_collar", "spacer_", "screw_drive",
+                                                            "nut_drive", "screw_blockin", "washer_blockin", "screw_blockout", "nut_blockout", "screw_motor", "screw_brake", "screw_res", "nut_res"),
+           "floor with its battery stops": ("floor_hdpe", "battery_stop", "screw_stop", "washer_stop"),
+           "sensor on its plate or print": ("screw_cam_", "washer_cam", "sensor_oak", "plate_camera", "screw_l2_", "sensor_l2", "plate_l2", "screw_c1top", "washer_c1top", "sleeve_c1top", "sensor_c1",
+                                            "asa_c1_stool", "screw_tofm2", "insert_tof", "sensor_tof", "asa_tof_block"),
+           "anti-tip arm on the desk": ("screw_atca", "nut_atca", "washer_atca", "screw_atcw", "nut_atcw", "washer_atcw", "antitip_cleat", "plate_antitip", "antitip_axle", "antitip_wheel",
+                                        "nut_antitip", "washer_antitip_axle")}
+
+
+def order_of(name):
+    return step_of(name) + next((v for k, v in ORDER.items() if name.startswith(k)), 0.0)
+
+
+def packet_of(name):
+    return next((k for k, starts in PACKETS.items() if name.startswith(starts)), None)
+
+
 def at_step(k):
     parts, _ = frame.build_parts()
-    parts = {k: s for k, s in parts.items() if not k.startswith("electronics_cover")}
+    parts = {k: s for k, s in parts.items() if not k.startswith(frame.LIDS)}
     parts.update(place_links())
     kids = []
     for name, shape in parts.items():

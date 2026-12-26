@@ -54,6 +54,13 @@ def cut_estop_plate():
 
 
 @model
+def cut_rear_light_plate():
+    """Seen from behind the cart."""
+    s = frame.rear_light_plate()
+    return outline(s, (s.bounding_box().center().X, 0, 0), m.neg(m.Y), m.neg(m.X), "cut_rear_light_plate")
+
+
+@model
 def cut_gps_plate():
     p = frame.gps_plate()
     b = p.bounding_box()
@@ -86,6 +93,13 @@ def cut_antitip_arm():
     """One arm of an anti-tip wheel, seen from outside on the left of the cart; turn the second one over."""
     n = anti_tip.numbers()
     return outline(anti_tip.arm(), (0, n["half"] + n["t"] / 2, 0), m.X, m.neg(m.Y), "cut_antitip_arm")
+
+
+@model
+def cut_antitip_web():
+    """The plate behind an anti-tip arm, on the frame's front face, seen from the front; turn the second one over."""
+    n = anti_tip.numbers()
+    return outline(anti_tip.web(), ((n["web_x"][0] + n["web_x"][1]) / 2, 0, 0), m.Y, m.X, "cut_antitip_web")
 
 
 @model
@@ -129,12 +143,14 @@ if __name__ == "__main__":
     cut_l2_cheek()
     cut_l2_plate()
     cut_camera_plate()
+    cut_rear_light_plate()
     cut_gps_plate()
     cut_foot_tee()
     cut_floor()
     cut_tray()
     cut_drive_plate()
     cut_antitip_arm()
+    cut_antitip_web()
     cut_motor_plate()
     cut_brake_plate()
     cut_outer_plate()

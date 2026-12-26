@@ -1,9 +1,10 @@
-how,what,count,material or maker
+how,what,count,material or maker,link (only where the page was read),price
 water jet,cut_coupon.dxf,1,1/8 in 6061-T6
 water jet,cut_l2_cheek.dxf,2,1/8 in 6061-T6
 water jet,cut_l2_plate.dxf,1,1/8 in 6061-T6
 water jet,cut_camera_plate.dxf,1,1/8 in 6061-T6
 water jet,cut_estop_plate.dxf,1,1/8 in 6061-T6
+water jet,cut_rear_light_plate.dxf,1,1/8 in 6061-T6
 water jet,cut_gps_plate.dxf,1,1/8 in 6061-T6
 water jet,cut_foot_tee.dxf,3,1/8 in 6061-T6
 water jet,cut_motor_plate.dxf,2,1/8 in 6061-T6
@@ -12,147 +13,216 @@ water jet,cut_outer_plate.dxf,2,1/8 in 6061-T6
 water jet,cut_switch_panel.dxf,1,1/8 in 6061-T6
 water jet,cut_drive_plate.dxf,2,1/4 in 6061-T6
 water jet,cut_antitip_arm.dxf,2,1/4 in 6061-T6
-water jet,cut_floor.dxf,1,3/16 in HDPE
-water jet,cut_tray.dxf,1,1/8 in HDPE
+water jet,cut_antitip_web.dxf,2,1/8 in 6061-T6
+water jet,cut_floor.dxf,1,1/8 in HDPE
+water jet,cut_tray.dxf,1,4 mm corrugated polypropylene: cut with a knife from the outline printed 1:1
 water jet,"cut_coupon.dxf, a second one",1,1/4 in 6061-T6
 3D print,print_c1_stool.stl,1,ASA
 3D print,print_tof_block.stl,3,ASA
 3D print,print_brake_cover.stl,2,ASA
-saw,"rail 20 x 20, 600 mm",2,MISUMI HFS5-2020
-saw,"rail 20 x 20, 450 mm",2,MISUMI HFS5-2020
-saw,"rail 20 x 20, 400 mm",1,MISUMI HFS5-2020
-saw,"rail 20 x 20, 360 mm",6,MISUMI HFS5-2020
-saw,"rail 20 x 20, 347.3 mm",2,MISUMI HFS5-2020
-saw,"rail 20 x 20, 290 mm",2,MISUMI HFS5-2020
-saw,"rail 20 x 20, 160 mm",4,MISUMI HFS5-2020
-saw,"rail 20 x 20, 130 mm",1,MISUMI HFS5-2020
-saw,"rail 20 x 20, 40 mm",4,MISUMI HFS5-2020
-saw,"rail 20 x 40, 640 mm",1,MISUMI HFS5-2040
-saw,"rail 20 x 40, 368 mm",1,MISUMI HFS5-2040
-saw,"rail 20 x 40, 140 mm",1,MISUMI HFS5-2040
-buy,"12 V converter for the 3D LiDAR alone, 2 A",1,Electrical decides: Pololu S18V20F12 (2577)
-buy,"12 V regulated converter for the Jetson alone, 3 A or more",1,Electrical decides: not chosen
-buy,"12 to 24 V converter, 3 A, sealed",1,Electrical decides: elexp 78DCCON12V24V
-buy,5 V 5 A converter: Raspberry Pi,1,Electrical decides: not chosen
-buy,C1: capacitor 22 mF (22000 uF) 35 V,1,"Electrical decides: any, 105 degrees C type"
-buy,"C20, C21: capacitor 2.2 uF 50 V, not electrolytic",2,"Electrical decides: any, 10 %"
-buy,"C22: capacitor 1 uF 50 V, not electrolytic",1,"Electrical decides: any, 10 %"
-buy,"D1: diode 35 A 100 V, case is the cathode",1,Electrical decides: Vishay VS-1N1184
-buy,D2 to D6 and K5's own: diode 1 A,6,Electrical decides: 1N4007
-buy,"D20, D21: small diode",2,Electrical decides: 1N4148
-buy,D22: diode 1 A across K8's coil,1,Electrical decides: 1N4007
-buy,"D7: Schottky diode 3 A 40 V, across R5",1,Electrical decides: 1N5822
-buy,"D8, D9: diode 1 A, across each brake",2,Electrical decides: 1N4007
-buy,"E-stop button in a box, twist to release, 2 NC",1,Electrical decides: Schneider XALK178F
-buy,"K1: contactor 50 A, 12 V coil",1,Electrical decides: Altran ALEV50-BN
-buy,"K2, K3: relay 12 V, two changeover contacts, with its socket",2,Electrical decides: Schneider RPM22JD and RPZF2
-buy,"K4, K8: car relay 12 V, one closing contact, with socket",2,Electrical decides: TE V23074-H1005-A502
-buy,K5: signal relay 12 V,1,Electrical decides: Omron G5V-2-DC12
-buy,K6: low-voltage relay,1,Electrical decides: Broyce LBVR/A 12-24VDC
-buy,"K7: signal relay 9 V, is the brakes' 24 V there",1,Electrical decides: Omron G5V-2-DC9
-buy,M2 x 5,4,any
-buy,M2.5 x 8,4,any
-buy,M3 lock nut,8,any
-buy,"M3 screws and 6 mm nylon standoffs, set",4,any
-buy,M3 x 16 button,8,any
-buy,M3 x 8 flat head,4,any
-buy,M4 lock nut,16,any
-buy,"M4 screws, nuts and washers for the E-stop's box, chosen with the box in hand",4,any
-buy,M4 x 10 and nut,2,any
-buy,M4 x 10 flat head,14,any
-buy,"M4 x 12 flat head and nut, from under the tray",2,any
-buy,M4 x 14 button,8,any
-buy,M4 x 16 flat head,8,any
-buy,M4 x 20 socket head,6,any
-buy,M4 x 35 screw and nut,4,any
-buy,M4 x 65 socket head,8,any
-buy,M4 x 8,2,any
-buy,M5 lock nut,6,any
-buy,M5 x 10 button,67,any
-buy,M5 x 12 button,8,any
-buy,M5 x 14 button,26,any
-buy,M5 x 16 flat head,2,any
-buy,M5 x 20,13,any
-buy,M5 x 35,2,any
-buy,M5 x 45,4,any
-buy,M5 x 8 button,16,any
-buy,MOV1: varistor across K1's coil,1,Electrical decides: not chosen
-buy,"Powerpole PP45 plug, pair, for the battery",1,Electrical decides: Anderson PP45
-buy,Q1: transistor NPN,1,Electrical decides: 2N3904
-buy,"Q2: MOSFET, 55 V or more, gate threshold 1 to 2 V",1,Electrical decides: IRLZ44N
-buy,R1: resistor 220 ohm 5 W,1,Electrical decides: any
-buy,"R20, R21: resistor 1k 0.5 W",2,Electrical decides: any
-buy,R22: resistor 130k,1,"Electrical decides: any, 1 %"
-buy,R2: resistor 2.2k 1 W,1,Electrical decides: any
-buy,"R3, R4: resistor 1.5 ohm, 50 W",2,Electrical decides: Arcol HS50 1R5
-buy,"R5: resistor 22 ohm 5 W, in series with C1, flameproof",1,Electrical decides: any
-buy,"S1: main switch, a 30 A breaker with a black toggle",1,Electrical decides: Blue Sea 7220
-buy,S2: light switch,1,Electrical decides: not chosen
-buy,"S3: green push button, 1 NO",1,Electrical decides: Schneider XB5AA31
-buy,"S5: brake release button, springs back, guarded, one changeover (or 1 NO + 1 NC), 4 A at 12 V DC",1,Electrical decides: not chosen
-buy,"Z1: zener 15 V 3 W, in series with K7",1,Electrical decides: 1N5929B
-buy,"Z2: zener 12 V 0.5 W, gate of Q2",1,Electrical decides: any
-buy,"adhesive hook-and-loop, 20 mm wide, 40 mm pieces",4,any
-buy,"amber lamp 24 V, 8 mm hole, BRAKES OFF",1,Electrical decides: not chosen
-buy,"angle 1-1/4 x 1/8 in, 20 mm slice",2,any aluminium
-buy,"angle 3/4 x 3/4 x 1/8 in, 398 mm, upright leg cut away 19.5 mm at each end",2,"6061-T6, Online Metals 970"
-buy,"anti-tip wheel 2 x 13/16 in, soft rubber, plain 5/16 in bore, 80 lb",2,Alco AL-87501
-buy,battery 12.8 V 20 Ah LiFePO4,1,Electrical decides: Bioenno BLF-1220A (D-015)
-buy,blade fuse 1 A: F8,1,Electrical decides: any
-buy,"blade fuse 10 A: F9, F10",2,Electrical decides: any
-buy,blade fuse 2 A: F13 lights,1,Electrical decides: any
-buy,blade fuse 20 A: F2,1,Electrical decides: any
-buy,blade fuse 3 A: F7,1,Electrical decides: any
-buy,blade fuse 30 A: F1,1,Electrical decides: any
-buy,"blade fuse 4 A: F11 brakes, F12 brake release",2,Electrical decides: any
-buy,"blade fuse 5 A: F4, F5, F6",3,Electrical decides: any
-buy,"brake, clamps without power, 24 V, 2.0 N.m. BUY ONE AND MEASURE IT FIRST",2,StepperOnline SWB-03
-buy,"brass insert M2, short",4,Prusa
-buy,corner bracket with 2 screws M5 x 10 and 2 nuts that go in afterwards,34,MISUMI HBLFSN5-SEP
-buy,"corner bracket, tab on one side",2,MISUMI HBLFSNK5
-buy,"corrugated polypropylene sheet 4 mm, about 500 x 600 mm, for the lid (draft)",1,any
-buy,"crimp terminals, heat shrink, cable ties, set",1,Electrical decides: any
-buy,"current sensor board INA260, one per brake coil; the second one on address 0x41",2,Electrical decides: Adafruit 4226
-buy,drive wheel 192 x 72 mm,2,goBILDA 3616-0014-0192
-buy,"fan 60 x 60 x 25 mm, 12 V, with a filter (draft)",1,any
-buy,"firm closed-cell foam strip 15 x 20 x 413 mm, sticky back, on the bar between the anti-tip arms",1,any
-buy,"flat washer 5/16 in, 11/16 in across",6,any
-buy,"fuse block, 8 ways, with cover",1,Electrical decides: Blue Sea 5046
-buy,"hex bolt 5/16-18 x 2 in, grade 5: the anti-tip wheel's axle",2,any
-buy,"hook-and-loop strap 10 mm wide, about 300 mm",11,any
-buy,"hook-and-loop strap 20 mm wide, about 500 mm",2,any
-buy,"in-line blade fuse holder: F1, F9, F10, F11",4,"Electrical decides: Blue Sea 5064 for F1, any for the rest"
-buy,"metal sleeve 4.5 / 2.7 mm, 4 long",4,cut from tube
-buy,"metal sleeve 7 / 5.2 mm, 12 long",7,cut from tube
-buy,"minus bus bar, 10 screws",1,Electrical decides: not chosen
-buy,motor,2,goBILDA 5204-8002-0071
-buy,motor controller,1,Electrical decides: BasicMicro RoboClaw 2x30A
-buy,nylon lock nut 5/16-18,2,any
-buy,"nylon stand-off M2.5, male-female, thread cut to 4 mm: four of 10, four of 5 mm, with 8 screws M2.5 x 5",8,any
-buy,"pillow block, 8 mm REX",4,goBILDA 1603-0032-4008
-buy,"radio stop with a relay, optional",1,Electrical decides: not chosen
-buy,"red lamp 12 V, 8 mm hole, MOTOR POWER ON",1,Electrical decides: not chosen
-buy,red rear light 12 V,1,Electrical decides: not chosen
-buy,rubber grommet for a 22 mm hole,2,any
-buy,"sense wires to the Pi: resistor 10k, resistor 2.7k and zener 3.3 V, a set for each of two",2,Electrical decides: any
-buy,shim ring 8 x 10 x 0.5 mm,2,any
-buy,"slot nut M5 for 6 mm slot, single ones",128,MISUMI HNTA5-5
-buy,"small board for C1, R5, D7, Z1 and K7",1,Electrical decides: not chosen
-buy,small board for the heartbeat circuit of K8 and the two coil sensors,1,Electrical decides: not chosen
-buy,"spacer 4 mm hole, 36 mm long",8,goBILDA 1502-0006-0360
-buy,"spacer 4 mm hole, 6 mm long",8,goBILDA 1502-0006-0060
-buy,"spacer, 8 mm hole, 10 mm outside: 3.5 mm in all, a 3 mm one and a 0.5 mm shim ring",2,goBILDA 1522-0010-0030 for the 3 mm one
-buy,"square tube 1-1/4 x 1/8 in, 400 mm",1,Online Metals 1194
-buy,swivel caster 6 in,2,Zoro 406P71
-buy,thin (jam) nut 5/16-18,2,any
-buy,"thin clamp collar, 8 mm bore, 20 x 5.5 mm",2,Ruland ENCL20-8MM-SS
-buy,"washer M5, 1 mm thick, 10 mm across",21,any
-buy,"wedge-lock washer M4, a pair",6,Nord-Lock NL4
-buy,"wedge-lock washer M5, a pair",71,Nord-Lock NL5
-buy,"wheel hub, 8 mm REX",2,goBILDA 1313-1632-4008
-buy,"white LED lamp 12 V, 8 mm hole, READY: PRESS GREEN",1,Electrical decides: not chosen
-buy,wide washer M5,42,any
-buy,"wire 12 AWG, metres",4,Electrical decides: red and black
-buy,"wire 16 AWG, metres",4,Electrical decides: motor leads
-buy,"wire 18 AWG, metres",10,"Electrical decides: branches, stop loop, brakes"
-buy,"wire 20 AWG, metres",5,Electrical decides: signals
+saw,"rail 20 x 20, 640 mm",1,MISUMI HFS5-2020,"us.misumi-ec.com, HFS5-2020 (0.5 kg/m), read 2026-12-25",
+saw,"rail 20 x 20, 600 mm",2,MISUMI HFS5-2020,"us.misumi-ec.com, HFS5-2020 (0.5 kg/m), read 2026-12-25",
+saw,"rail 20 x 20, 450 mm",2,MISUMI HFS5-2020,"us.misumi-ec.com, HFS5-2020 (0.5 kg/m), read 2026-12-25",
+saw,"rail 20 x 20, 400 mm",1,MISUMI HFS5-2020,"us.misumi-ec.com, HFS5-2020 (0.5 kg/m), read 2026-12-25",
+saw,"rail 20 x 20, 360 mm",6,MISUMI HFS5-2020,"us.misumi-ec.com, HFS5-2020 (0.5 kg/m), read 2026-12-25",
+saw,"rail 20 x 20, 347.3 mm",2,MISUMI HFS5-2020,"us.misumi-ec.com, HFS5-2020 (0.5 kg/m), read 2026-12-25",
+saw,"rail 20 x 20, 290 mm",2,MISUMI HFS5-2020,"us.misumi-ec.com, HFS5-2020 (0.5 kg/m), read 2026-12-25",
+saw,"rail 20 x 20, 160 mm",4,MISUMI HFS5-2020,"us.misumi-ec.com, HFS5-2020 (0.5 kg/m), read 2026-12-25",
+saw,"rail 20 x 20, 130 mm",1,MISUMI HFS5-2020,"us.misumi-ec.com, HFS5-2020 (0.5 kg/m), read 2026-12-25",
+saw,"rail 20 x 20, 40 mm",4,MISUMI HFS5-2020,"us.misumi-ec.com, HFS5-2020 (0.5 kg/m), read 2026-12-25",
+saw,"rail 20 x 20, 20 mm",2,MISUMI HFS5-2020,"us.misumi-ec.com, HFS5-2020 (0.5 kg/m), read 2026-12-25",
+saw,"rail 20 x 40, 368 mm",1,MISUMI HFS5-2040,"us.misumi-ec.com, HFS5-2040 (0.88 kg/m), read 2026-12-25",
+saw,"rail 20 x 40, 140 mm",1,MISUMI HFS5-2040,"us.misumi-ec.com, HFS5-2040 (0.88 kg/m), read 2026-12-25",
+buy,"12 V converter for the 3D LiDAR alone, 2 A",1,Electrical decides: Pololu S18V20F12 (2577),"pololu.com/product/2577, read 2026-12-24",29.95 USD
+buy,"12 to 24 V converter, 3 A, sealed",1,Electrical decides: elexp 78DCCON12V24V,"elexp.com, 78DCCON12V24V, read 2026-12-24",16.95 USD
+buy,15 V converter: Jetson,1,Electrical decides: Pololu U3V70F15 (2896),"pololu.com/product/2896, read by Electrical, round 9",25.95 USD
+buy,2D LiDAR,1,Slamtec RPLIDAR C1,,
+buy,"3D LiDAR (approved, D-017; not ordered)",1,Unitree 4D LiDAR L2,"unitree.com, read 2026-12-02",419.00 USD
+buy,5 V 5 A converter: Raspberry Pi,1,Electrical decides: Pololu D24V50F5 (2851),"pololu.com/product/2851, read by Electrical, round 9",32.95 USD
+buy,"C1: capacitor 22 mF 35 V 105 C, 35 x 52 mm",1,Electrical decides: Nichicon LGU1V223MELC,,
+buy,"C20, C21: capacitor 2.2 uF 50 V, not electrolytic",2,"Electrical decides: any, 10 %",,
+buy,"C22: capacitor 1 uF 50 V, not electrolytic",1,"Electrical decides: any, 10 %",,
+buy,D1: bridge rectifier 35 A used as one diode,1,Electrical decides: Comchip GBPC3510-G,,
+buy,"D20, D21: small diode, and spares",5,Electrical decides: 1N4148,,
+buy,"D7: Schottky diode 3 A 40 V, across R5",1,Electrical decides: 1N5822,,
+buy,"E-stop button in a box, twist to release, with the contact that also opens when it comes off the button",1,Electrical decides: Schneider XALK1786,"ie.rs-online.com sells it as XALK1786H7, back-ordered; what H7 changes is not confirmed; read by Electrical 2026-12-26",76.86 EUR
+buy,"E-stop: second, plain contact block (opens when pressed)",1,Electrical decides: Schneider ZBE102,,
+buy,"Ethernet cable, soft, 1.0 m: Pi to Jetson",1,any,,
+buy,Ethernet lead of the 3D LiDAR to its adapter,1,any,,
+buy,F14: in-line blade fuse holder with 16 AWG leads,1,Electrical decides: Littelfuse FHAC0001ZXJ,"digikey.com, FHAC0001ZXJ, read by Electrical 2026-12-26; lead gauge not confirmed",7.37 USD
+buy,"GPS antenna, two bands, with its lead",1,u-blox ANN-MB-00 or the one sold with the receiver,,
+buy,"GPS receiver board, SparkFun GPS-RTK2 ZED-F9P (NOT PLACED in the drawing yet)",1,any,,
+buy,IMU board,1,Adafruit BNO085,,
+buy,Jetson computer for the camera and the 3D LiDAR,1,NVIDIA Jetson Orin Nano Super Developer Kit,,
+buy,"K11: second brake relay, 12 V, two changeover contacts, 5 A",1,Electrical decides: Omron G2R-2 DC12,"uk.rs-online.com, 369-2539, read by Electrical 2026-12-26",4.81 GBP
+buy,"K1: contactor 50 A, 12 V coil",1,Electrical decides: Altran ALEV50-BN,,
+buy,"K2, K3, K9: relay 12 V, two changeover contacts, with its socket",3,Electrical decides: Schneider RPM22JD and RPZF2,,
+buy,"K4, K5, K8, K10: signal relay 12 V",4,Electrical decides: Omron G5V-2-DC12,,
+buy,K6: low-voltage relay,1,Electrical decides: Broyce LBVR/A 12-24VDC,,
+buy,"K7: signal relay 9 V, is the brakes' 24 V there",1,Electrical decides: Omron G5V-2-DC9,,
+buy,"M2 x 10 screw, 4 mm spacer and nut, set",2,any,,
+buy,M2 x 5,4,any,,
+buy,"M2 x 8 screw and 4 mm spacer, set",2,any,,
+buy,M2.5 x 8,4,any,,
+buy,M3 lock nut,8,any,,
+buy,"M3 x 10 screw, 6 mm standoff and nut, set",8,any,,
+buy,"M3 x 12 screw, nylon standoff 6 mm and nut, set",4,any,,
+buy,M3 x 16 button,8,any,,
+buy,M3 x 8 flat head,4,any,,
+buy,M4 lock nut,16,any,,
+buy,"M4 screws, nuts and washers for the E-stop's box, chosen with the box in hand",4,any,,
+buy,M4 x 10 flat head,14,any,,
+buy,"M4 x 10, from below into the antenna",2,any,,
+buy,"M4 x 12 flat head and nut, from under the tray",2,any,,
+buy,M4 x 14 button,8,any,,
+buy,M4 x 16 flat head,8,any,,
+buy,M4 x 20 socket head,6,any,,
+buy,M4 x 35 screw and nut,4,any,,
+buy,M4 x 65 socket head,8,any,,
+buy,M4 x 8,2,any,,
+buy,M5 lock nut,14,any,,
+buy,M5 x 10 button,61,any,,
+buy,M5 x 12 button,22,any,,
+buy,M5 x 12 with nut,2,any,,
+buy,M5 x 14 button,4,any,,
+buy,"M5 x 16 button, class 8.8 or better",12,any,,
+buy,M5 x 16 flat head,1,any,,
+buy,M5 x 20,13,any,,
+buy,M5 x 25 button,1,any,,
+buy,M5 x 35,2,any,,
+buy,M5 x 45,4,any,,
+buy,M5 x 8 button,34,any,,
+buy,MOV1: varistor across K1's coil,1,Electrical decides: Littelfuse V22ZA3P,,
+buy,"Powerpole PP45 plug, pair, for the battery",1,Electrical decides: Anderson PP45,,
+buy,"Q1, Q3, Q4: transistor NPN",3,Electrical decides: 2N3904,,
+buy,"Q2: MOSFET, 55 V or more, gate threshold 1 to 2 V",1,Electrical decides: IRLZ44N,,
+buy,R10: resistor 150 ohm 0.5 W,1,Electrical decides: any,,
+buy,R1: resistor 220 ohm 3 W,1,Electrical decides: any,,
+buy,"R20, R21: resistor 1k 0.5 W",2,Electrical decides: any,,
+buy,R22: resistor 130k,1,"Electrical decides: any, 1 %",,
+buy,"R23, R34: resistor 10k",2,Electrical decides: any,,
+buy,"R24, R26 and the one at Q4's base (R40 or R41): resistor 4.7k",3,Electrical decides: any,,
+buy,R25: resistor 100 ohm,1,Electrical decides: any,,
+buy,R2: resistor 2.2k 0.5 W,1,Electrical decides: any,,
+buy,"R3, R4: resistor 1.5 ohm, 50 W",2,Electrical decides: Arcol HS50 1R5,,
+buy,"R30, R32: resistor 10k, sense wires to the Pi",2,Electrical decides: any,,
+buy,"R31, R33: resistor 2.7k, sense wires to the Pi",2,Electrical decides: any,,
+buy,"R40, R41: Q4's resistor 1k; the 4.7k is counted with R24",1,Electrical decides: any,,
+buy,"R5: resistor 22 ohm 5 W, in series with C1, flameproof",1,Electrical decides: any,,
+buy,R8: resistor 10 ohm 1 W,1,Electrical decides: any,,
+buy,R9: resistor 3.3k 0.5 W,1,Electrical decides: any,,
+buy,"S1: main switch, a 30 A breaker with a black toggle",1,Electrical decides: Blue Sea 7220,,
+buy,"S2: light switch, 12 mm hole",1,Electrical decides: E-Switch ST141D00,,
+buy,"S3: green push button, 1 NO",1,Electrical decides: Schneider XB5AA31,,
+buy,"S5: brake release, black push button, springs back, guard ring; three closing contacts with its two extra blocks",1,Electrical decides: Schneider XB5AA21,"zoro.com, XB5AA21, read by Electrical, round 9",25.85 USD without the extra blocks
+buy,S5: two more contact blocks for the brake release button,2,Electrical decides: Schneider ZBE101,,
+buy,"TH1: temperature switch, opens at 50 C, closes again at 30 C",1,Electrical decides: Sensata/Airpax 67L050,,
+buy,USB 3 to Ethernet adapter for the 3D LiDAR (not placed in the drawing yet),1,any,,
+buy,"USB A to C cable, 2.0 m: Pi to the GPS board",1,any,,
+buy,"USB A to micro-B cable, 1.0 m: Pi to RoboClaw",1,any,,
+buy,"USB cable for the 2D LiDAR's adapter, about 0.4 m",1,any,,
+buy,"USB-C cable, USB 3, right-angle C, 1.0 m: camera to Jetson",1,any,,
+buy,"USB-C to USB-A cable, 3 m, for the gamepad (option)",1,"Electrical decides: any, USB 2",,
+buy,"Z1: zener 15 V 3 W, in series with K7",1,Electrical decides: 1N5929B,,
+buy,"Z2: zener 12 V 0.5 W, gate of Q2",1,Electrical decides: any,,
+buy,"Z3, Z4: zener 3.3 V, sense wires to the Pi",2,Electrical decides: any,,
+buy,"adhesive hook-and-loop, 20 mm wide, 40 mm pieces",4,any,,
+buy,"amber lamp 24 V, 8 mm hole, BRAKES OFF",1,Electrical decides: APEM QS83XXY24,,
+buy,"angle 1-1/4 x 1-1/4 x 1/8 in, 84 mm, four 5.5 mm holes",2,"6061-T6, the stock of the tube's end slices",,
+buy,"angle 1-1/4 x 1/8 in, 20 mm slice",2,any aluminium,,
+buy,"angle 3/4 x 3/4 x 1/16 in, 398 mm, upright leg cut away 19.5 mm at each end",2,6061-T6,,
+buy,"anti-tip wheel 50 x 18 mm, nylon 6, plain 8 mm bore, hub 22 mm, 190 kg standing",2,Blickle PO 50/8G,"blickle.us/en-us/product/PO-50-8G-387316, read 2026-12-25",not on the page
+buy,battery 12.8 V 20 Ah LiFePO4,1,Electrical decides: Bioenno BLF-1220A (D-015),"bioennopower.com, BLF-1220A, read for D-015",192.99 USD
+buy,"battery charger 14.6 V 4 A for LiFePO4, round plug (stays in the workshop)",1,Electrical decides: Bioenno BPC-1504DC,"bioennopower.com, battery page BLF-1220A, read by Electrical 2026-12-26",24.99 USD
+buy,"blade fuse 1 A: F8, F14",2,"Electrical decides: any ATOF, 32 V DC",,
+buy,"blade fuse 10 A: F9, F10",2,"Electrical decides: any ATOF, 32 V DC",,
+buy,blade fuse 2 A: F13,1,"Electrical decides: any ATOF, 32 V DC",,
+buy,blade fuse 20 A: F2,1,"Electrical decides: any ATOF, 32 V DC",,
+buy,"blade fuse 3 A: F6, F7",2,"Electrical decides: any ATOF, 32 V DC",,
+buy,blade fuse 30 A: F1; and spares,1,"Electrical decides: any ATOF, 32 V DC",,
+buy,"blade fuse 5 A: F4, F5, F11",3,"Electrical decides: any ATOF, 32 V DC",,
+buy,"brake board, two layers, 56 x 112",1,"Electrical decides: our file, docs/reports/2026-12-24-whole-cart-check/sims/wiring/brake_board/",,
+buy,"brake, clamps without power, 24 V, 2.0 N.m. BUY ONE AND MEASURE IT FIRST",2,StepperOnline SWB-03,"omc-stepperonline.com, SWB-03, read 2026-12-25",32.67 USD each
+buy,"brass insert M2, short",4,Prusa,"prusa3d.com, heat-set inserts M2 short, 100 pieces, read 2026-12-24",11.99 USD
+buy,"butt splices with heat-shrink: red 10, blue 10",20,Electrical decides: any,,
+buy,"cable clip that snaps into a rail's slot, or a stick-on tie mount with a cable tie",17,any,,
+buy,"control board 100 x 62, two layers",1,"Electrical decides: our file, docs/reports/2026-12-24-whole-cart-check/sims/wiring/control_board/",,
+buy,corner bracket with 2 screws M5 x 10 and 2 nuts that go in afterwards,34,MISUMI HBLFSN5-SEP,,
+buy,"corner bracket, tab on one side",2,MISUMI HBLFSNK5,,
+buy,"corrugated polypropylene sheet 4 mm, about 500 x 600 mm: the lid and the two splash covers (draft)",1,any sign-board sheet,,
+buy,curb sensor board,2,Pololu VL53L1X time-of-flight carrier,,
+buy,"current sensor board INA260, one per brake coil; the second one on address 0x41",2,Electrical decides: Adafruit 4226,"adafruit.com/product/4226, read 2026-12-24",9.95 USD each
+buy,"diodes 1N4007: D2 to D6, D8 to D18, D22 to D28, two for the fan: 25 on the cart, and spares",35,Electrical decides: any,,
+buy,drive wheel 192 x 72 mm,2,goBILDA 3616-0014-0192,"gobilda.com, 3616-0014-0192, read 2026-12-24",39.99 USD each
+buy,"encoder extension, 4-pin JST XH, 300 mm",4,any,,
+buy,"fan 60 x 60 x 25, 12 V, REQUIRED: the relays are rated to 55 C",1,Electrical decides: Sunon MF60251V1-1000U-A99,,
+buy,"ferrules, insulated, assortment 0.25 to 1.5 mm2 and twin 2 x 0.5 (about 120 used)",400,Electrical decides: any,,
+buy,"firm closed-cell foam strip 15 x 20 x 413 mm, sticky back, on the bar between the anti-tip arms",1,any,,
+buy,"flat washer M8, 16 mm across",4,any,,
+buy,"fuse block, 8 ways, with cover",1,Electrical decides: Blue Sea 5046,,
+buy,gamepad with Bluetooth and a USB-C socket,1,Electrical decides: not chosen,,
+buy,"headlight 12 V, about 3 W, with its own U bracket",2,not chosen,,
+buy,"heat paste, small tube",1,any,,
+buy,"heat-shrink assortment, cable ties 100 mm x 100, tie bases x 20, braided sleeve 6 mm x 2 m, rubber boots M5 x 2, one lot",1,Electrical decides: any,,
+buy,"hex screw M8 x 50, threaded to the head (the thin nut sits 10 mm from the head), class 10.9: the anti-tip wheel's axle",2,any,,
+buy,"hook-and-loop strap 10 mm wide, about 300 mm",13,any,,
+buy,"hook-and-loop strap 20 mm wide, about 500 mm",2,any,,
+buy,"in-line blade fuse holder: F1 (drawn), F9, F10 (in the wires)",3,Electrical decides: Blue Sea 5064,,
+buy,"large (fender) washer M8, 24 mm across, 2 mm thick",4,any,,
+buy,"large washer M5, 20 mm across, 2 mm thick",4,"any, steel",,
+buy,"lever splice, 3-way: SL, SR",2,Electrical decides: Wago 221-413,,
+buy,"lever splice, 5-way: radio link, headlights",2,Electrical decides: Wago 221-415,,
+buy,"metal sleeve 4.5 / 2.7 mm, 4 long",4,cut from tube,,
+buy,"metal sleeve 5 / 3.2 mm, 4 long, in the tray under the RoboClaw's screws",4,cut from tube,,
+buy,"metal sleeve 7 / 5.2 mm, 12 long",7,cut from tube,,
+buy,"metal sleeve 7 / 5.2 mm, 4 long, in the tray under each of its screws",4,cut from tube,,
+buy,"minus bus bar, 5 screws and 2 studs",1,Electrical decides: Blue Sea 2304,"boatid.com, Blue Sea 2304, read by Electrical, round 9",22.86 USD
+buy,motor,2,goBILDA 5204-8002-0071,"gobilda.com, 5204-8002-0071, read 2026-12-24",56.99 USD each
+buy,motor controller,1,Electrical decides: BasicMicro RoboClaw 2x30A,,
+buy,"motor lead extension, 3.5 mm bullet, 300 mm",4,any,,
+buy,nylon lock nut M8,2,any,,
+buy,"nylon stand-off M2.5, male-female, thread cut to 4 mm: four of 10, four of 5 mm, with 8 screws M2.5 x 5",8,any,,
+buy,paint marker,1,any,,
+buy,"pillow block, 8 mm REX",4,goBILDA 1603-0032-4008,"gobilda.com, 1603-0032-4008, read 2026-12-24",7.99 USD each
+buy,"pin housing 2.54 mm, 1 x 5, pack of 10",1,Electrical decides: Pololu 1904,"pololu.com/product/1904, read by Electrical 2026-12-26",2.24 USD
+buy,"pin housings 1 x 2, 1 x 3 and 1 x 4, a pack of 10 each",3,"Electrical decides: Pololu 1901, 1902, 1903",,
+buy,"pin strip 2.54 mm, 1 x 40",3,Electrical decides: any,,
+buy,"push-on tabs 6.3 mm, fully insulated: blue 10, red 10",20,Electrical decides: any,,
+buy,"radio stop with a relay, optional",1,Electrical decides: not chosen,,
+buy,ratchet crimper,1,Electrical decides: Klein 3000CRKIT,,
+buy,"rear light, 19 mm hole with grommet",1,Electrical decides: Optronics MCL10RKB,"read by Electrical, round 9",12.54 USD
+buy,"red lamp 12 V, 8 mm hole, MOTOR POWER ON",1,Electrical decides: APEM QS83XXR12,,
+buy,"ring terminals: M5 for 12 AWG 10, M5 for 16 AWG 4, #8 for 16 to 18 AWG 12, #8 for 20 AWG 12",38,"Electrical decides: any, insulated",,
+buy,"robot computer, 4 GB, with its active cooler",1,Raspberry Pi 5,,
+buy,"round plug 5.5 x 2.5 mm with leads, 18 AWG: Jetson",1,Electrical decides: any,,
+buy,rubber grommet for a 22 mm hole,2,any,,
+buy,"screened cable, 4 cores, 0.5 mm2, 2 m: E-stop, down the mast",1,Electrical decides: any,,
+buy,"screw terminals 5.08 mm for circuit boards: 2-way 15, 3-way 6",21,Electrical decides: any,,
+buy,shim ring 8 x 10 x 0.5 mm,2,any,,
+buy,"slot nut M5 for 6 mm slot, single ones",133,MISUMI HNTA5-5,,
+buy,"spacer 4 mm hole, 36 mm long",8,goBILDA 1502-0006-0360,"gobilda.com, 1502-0006-0360, read 2026-12-24",4.09 USD for 4
+buy,"spacer 4 mm hole, 6 mm long",8,goBILDA 1502-0006-0060,,
+buy,"spacer, 8 mm hole, 10 mm outside: 3.5 mm in all, a 3 mm one and a 0.5 mm shim ring",2,goBILDA 1522-0010-0030 for the 3 mm one,,
+buy,"square tube 1-1/4 x 1/8 in, 400 mm",1,Online Metals 1194,"onlinemetals.com, pid 1194, read 2026-12-24",28.11 USD for 24 in
+buy,"stacking box 400 x 300 x 220 mm, 0.81 kg; four 5.5 mm holes drilled in its floor",1,"Utz EUROWAVE 400 x 300 x 220, article 21296082","utzgroup.ch, article 21296082, read 2026-12-25",not on the page
+buy,stereo camera,1,Luxonis OAK-D Lite,,
+buy,"swivel caster 150 mm, rubber tyre, plate 90 x 66 mm, 1.0 kg (rubber decided 26 Dec 2026, D-032; the nylon-wheel one fits the same holes: one line in params/cart.yaml)",2,Blickle LKPA-VPA 150G,"blickle.co.uk/product/LKPA-VPA-150G-286971, read 2026-12-25",not on the page
+buy,thin (jam) nut M8,2,any,,
+buy,"thin clamp collar, 8 mm bore, 20 x 5.5 mm",2,Ruland ENCL20-8MM-SS,,
+buy,"thread-locker, medium strength, small bottle",1,any,,
+buy,"washer M2.5, 0.5 mm thick",4,any,,
+buy,"washer M4, 0.8 mm thick",2,any,,
+buy,"washer M5, 1 mm thick, 10 mm across",21,any,,
+buy,"wedge-lock washer M4, a pair",6,Nord-Lock NL4,,
+buy,"wedge-lock washer M5, a pair",87,Nord-Lock NL5,"globalindustrial.com, wedge locking washer M5, pack of 20, read 2026-12-24",25.95 USD a pack
+buy,"wheel hub, 8 mm REX",2,goBILDA 1313-1632-4008,"gobilda.com, 1313-1632-4008, read 2026-12-24",12.99 USD each
+buy,"white lamp 12 V, 8 mm hole, READY: PRESS GREEN",1,Electrical decides: APEM QS83XXW12,,
+buy,"wide washer M5, 15 mm across",36,any,,
+buy,"wire 12 AWG, metres",5,"Electrical decides: from wire_list.csv, a third more",,
+buy,"wire 16 AWG, metres",9,"Electrical decides: from wire_list.csv, a third more",,
+buy,"wire 18 AWG, metres",11,"Electrical decides: from wire_list.csv, a third more",,
+buy,"wire 20 AWG, metres",36,"Electrical decides: from wire_list.csv, a third more",,
+buy,"wire 22 AWG, metres",8,"Electrical decides: from wire_list.csv, a third more",,
+buy,"wire 24 AWG, metres",28,"Electrical decides: from wire_list.csv, a third more",,
+buy,"wire markers 0 to 9 or label tape, one lot",1,Electrical decides: any,,
+buy,"wires with 2.54 mm sockets crimped on, 300 mm, pack of 10",3,Electrical decides: Pololu 1800 family,,

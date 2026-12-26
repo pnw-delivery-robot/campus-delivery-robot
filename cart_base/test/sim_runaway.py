@@ -7,8 +7,18 @@ bound (both motors at full voltage, which no single fault does).
     PYTHONPATH=. python test/sim_runaway.py
 """
 import math
+import sys
+from pathlib import Path
 
-M, YAW_I, T, R = 26.9, 2.5, 0.482, 0.096            # loaded kg (21.93 + 5), kg m2 (assumed), track, wheel radius
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import gen_model  # noqa: E402
+
+CART = yaml.safe_load((ROOT / "params/cart.yaml").read_text())
+M = gen_model.mass_and_com(CART)[0] + CART["mass_budget"]["payload_max"]        # loaded kg, from the params (26.9 typed in until 26 Dec)
+YAW_I, T, R = 2.5, CART["drivetrain"]["track_width"], CART["wheel"]["radius"]    # kg m2 (assumed), track, wheel radius
 OHM, KE, KT, FRICTION, ROTOR = 1.30, 1.33, 1.03, 0.33, 0.05    # motor at the shaft; rotor inertia seen at the wheel, kg m2 (1e-5 x 71.2^2)
 ROLL, G = 0.025, 9.81
 

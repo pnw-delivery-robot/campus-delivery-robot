@@ -3,12 +3,13 @@ import math
 import random
 
 import pytest
-from cart_base.roboclaw_core import Driver, crc16
+from cart_base.roboclaw_core import Config, Driver, crc16
+from conftest import CART
 from fake_roboclaw import FakeRoboClaw
 
 
 def cart(**k):
-    f = FakeRoboClaw(**k); return f, Driver(f)
+    f = FakeRoboClaw(**k); return f, Driver(f, Config.from_params(CART))
 
 def run(f, d, secs, v=None, w=0.0, before=None):
     s = None
@@ -20,6 +21,12 @@ def run(f, d, secs, v=None, w=0.0, before=None):
     return s
 
 def moving(f): return max(map(abs, f.speed)) / 3305      # m/s
+
+def test_the_top_speed_comes_from_the_params_and_has_no_default():
+    with pytest.raises(TypeError): Config()
+    c = Config.from_params(CART); d = CART["drivetrain"]
+    assert (c.v_max, c.track, c.radius, c.decel) == (d["max_speed"], d["track_width"], CART["wheel"]["radius"], d["max_decel"])
+    f, dr = cart(); dr.start(); run(f, dr, 3, 5.0); assert moving(f) == pytest.approx(c.v_max, abs=.02)      # asked for 5 m/s
 
 def test_crc_known_value(): assert crc16(b"123456789") == 0x31C3          # CRC-16/XMODEM check value
 

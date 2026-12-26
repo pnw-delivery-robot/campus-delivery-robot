@@ -14,6 +14,15 @@ Then a person presses green. The Pi cannot start the cart: K4 needs that button.
 from dataclasses import dataclass
 
 
+# What the words may blame. One reading cannot tell these parts apart, so each message names them all and says how to find out (wiring.md, section 12).
+# Every one of them ends the same way: no pulses, loop open.
+NOT_OPEN = ("K8 or K11 is closed without pulses. Pull the plug 'K11 back' off the control board: if this message goes away it is K11 "
+            "(or S5's third contact, or 12 V on K11's coil wire); if it stays, K8's contact or its transistor is stuck")
+COIL = ("a brake coil has current before the green button: K9 stuck or bridged (or S5's first contact, or a 12 V wire on a brake wire). "
+        "If the red motor lamp is lit too: the green button or K4 stuck")
+CLOSED = "the loop closed without the green button: button stuck or pressed too early, or K4 stuck"
+
+
 @dataclass
 class Seen:
     before: bool                # 12 V on the stop loop just before K8: button out, radio good, battery good
@@ -81,15 +90,15 @@ class Heartbeat:
             return None
         # the tests: every condition must hold for `steady`, within the time allowed
         if self.state in ("on", "settle") and (s.stopped is False or not quiet):
-            return self._fail("the loop closed without the green button: button stuck or pressed too early, or K4 stuck", t)
+            return self._fail(CLOSED if s.stopped is False else COIL, t)
         b = s.b_plus
         checks, limit = {
-            "off": ([(not s.after, "K8 is closed without pulses: contact or its transistor stuck"),
+            "off": ([(not s.after, NOT_OPEN),
                      (b is not None and b < self.l.dead_volts, "motor supply live while stopped: K1 stuck or D1 shorted"),
                      (s.stopped is True, "RoboClaw does not report its stop input: S4 wire or K5"),
-                     (quiet, "a brake coil has current while stopped: S5 stuck")], self.l.drain),
-            "on": ([(s.after, "K8 does not close"), (b is not None and b > self.l.live_volts, "no pre-charge: R1 or D6 open")], self.l.charge),
-            "off again": ([(not s.after, "K8 does not open when the pulses stop")], self.l.react),
+                     (quiet, "a brake coil has current while stopped: S5 stuck, or both K9 and K11")], self.l.drain),
+            "on": ([(s.after, "K8 does not close"), (b is not None and b > self.l.live_volts, "no pre-charge: F14 blown, or R1 or D6 open")], self.l.charge),
+            "off again": ([(not s.after, "does not open when the pulses stop: " + NOT_OPEN)], self.l.react),
             "settle": ([(s.after, "K8 does not close")], self.l.react)}[self.state]
         wrong = [why for good, why in checks if not good]
         self.good = None if wrong else t if self.good is None else self.good
