@@ -6,9 +6,29 @@ Did: the gamepad's full speed was typed into `cart_bringup/config/gamepad.yaml`;
 `drivetrain.max_speed`. The keyboard teleop reads it too, and Shift can no longer ask for more (with `--speed 0.8` it asked for 1.2).
 `teleop_mux_check.py` now starts the launch file the cart uses, gamepad half included, instead of its own copy of the command.
 `tests/cart_speed_check.py`, new in CI, fails when code or configuration repeats either speed, or a page names an old one.
-Found by it: the routing page for Andre said the cart's service speed is 1.0 m/s; it was 0.80.
-Not changed: the speeds themselves (the cart design's session does that), and speeds that say how a test was driven.
+New speeds, Jih, 26 Dec: 0.55 m/s when the cart drives itself (was 0.80), 0.60 m/s at most (was 0.85). By hand: W 0.40 (was 0.55), Shift + W
+0.60 (was 0.83), the gamepad's full speed 0.60 (was 0.85), its walking button as before. Nothing about stopping changed. The rest of
+the new cart (wheels, brakes, `max_decel`) stays in pull request 73.
+Found by it: the routing page and the routing skill for Andre said the cart's service speed is 1.0 m/s; it was 0.80.
+Motor numbers at the new speeds: `gen_model.py`, `placement_eval.py` and `power_budget.py` pass. By their sums the cart stops in 0.14 m
+from its normal speed (0.25 before) and drives 4.2 h by day (3.9).
+Cost: in the old simulator one caster needed 0.6 m/s for a 25 mm lip and 0.85 for 30 mm (simulation only). At 0.55 m/s that leaves 20 mm.
+Not done: the Unity drive tests have not run at the new limit. They start from `max_speed`, so the results in CLAUDE.md are for 0.85 m/s.
+No code on the real cart reads `service_speed` yet: there is no navigation launch. Whoever writes it must read it from the file.
+Not changed: speeds that say how a test was driven.
 Evidence: the check lists 7 copies before this change and 0 after; planted ones are found. The mux and quit tests run in CI's `ros` job.
+
+## 2026-12-26 (the public wiki follows docs/wiki by itself) · Claude, for Jih · feat/wiki-sync
+Goal: Jih, 26 Dec: a GitHub job that updates the public wiki each time `docs/wiki/` changes on `main`. It was copied by hand and drifted for weeks.
+Did: `.github/workflows/wiki-sync.yml` (pushes to `main` that touch `docs/wiki/`, or by hand from the Actions tab, `main` only) and
+`tools/wiki_sync.py`. A page on the wiki is replaced only when its text is one `docs/wiki/` had at some commit. Anything else was typed on the wiki:
+the job then writes nothing, shows the edit and fails. Pages only the wiki has stay.
+Evidence: `tests/wiki_sync_test.py`, 6 passed (in CI's `params` job). On copies of the real wiki: today's needs no change, the one of 1 Dec ends up
+identical to `docs/wiki/`, a second run does nothing, a hand edit stops it. The job's own steps ran against a local copy, never on GitHub yet.
+Problems found: GitHub has no permission for the wiki alone, so the job's token can write to the code too, for that job only. `main` has no branch
+protection (GitHub's API says so), though `docs/wiki/How-We-Work.md` says it has.
+Limits: someone who puts an older copy back on the wiki by hand is not noticed, because that text is one of ours.
+Next: merge when Jih says so; the merge changes `docs/wiki/Home.md`, so it is the job's first real run.
 
 ## 2026-12-26 (the docs describe the current cart; the six-wheel idea is out) · Claude, for Jih · docs/two-wheel-cart
 Goal: Jih, 26 Dec: remove the six-wheel idea everywhere, and describe the current CAD design and the newest perception work instead.

@@ -11,9 +11,9 @@ segment, time bin, predicted and actual duration; a predictor estimates each seg
 switches when predicted time saved exceeds τ (10 s), with a 120 s backtrack penalty. Next step on
 his side: SUMO + TraCI with the real PNW campus map.
 
-Mismatch to settle with Andre: his prototype uses `v_nominal = 1.2 m/s` for edges with no history;
-the cart's `drivetrain.service_speed` in `params/cart.yaml` is 1.0 m/s. Read the value from params,
-don't hard-code either number.
+Mismatch to settle with Andre: his prototype uses `v_nominal = 1.2 m/s` for edges with no history, faster
+than the cart's `drivetrain.service_speed` in `params/cart.yaml`. Read the value from params, don't hard-code
+either number.
 
 We do **not** build his routing. We provide the robot-side contract:
 

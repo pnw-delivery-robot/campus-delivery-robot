@@ -9,7 +9,8 @@ Two rules:
 2. Pages people read may name them, with the numbers of today.
 
 Speeds that say how a test was driven (0.6 m/s at a kerb) are not copies and stay. Dated reports, spikes, the log and the
-decisions keep the speed of their day; `goals/` asks questions about speeds the cart does not have.
+decisions keep the speed of their day; `goals/` asks questions about speeds the cart does not have. Skills written here are
+read; the ones copied from elsewhere, which keep their licence beside them, talk about other robots.
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "params/cart.yaml"
-HISTORY = ("docs/reports/", "docs/spikes/", "log/", ".claude/", "tools/quality/", "goals/")
+HISTORY = ("docs/reports/", "docs/spikes/", "log/", "tools/quality/", "goals/")
 BUILT = "unity/com.pnw.campus-sim/Campus/"        # cart.json there is written from the params; unity_export_check.py compares
 CODE = (".py", ".cs", ".yaml", ".yml", ".sh", ".json", ".xml")
 NUMBER = r"(?P<value>\d\.\d+)(?!\s*(?:s|kg|N|rad|mm)\b)"
@@ -57,9 +58,11 @@ def main() -> int:
     drivetrain = yaml.safe_load((ROOT / SOURCE).read_text(encoding="utf-8"))["drivetrain"]
     speeds = {k: float(drivetrain[k]) for k in ("max_speed", "service_speed")}
     listed = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    copied_skills = tuple(f"{Path(f).parent}/" for f in listed if f.startswith(".claude/skills/") and Path(f).name.startswith("LICENSE"))
+    skip = (*HISTORY, BUILT, *copied_skills)
     found = []
     for file in listed:
-        if file.endswith((*CODE, ".md")) and file not in (SOURCE, "tests/cart_speed_check.py") and not file.startswith((*HISTORY, BUILT)):
+        if file.endswith((*CODE, ".md")) and file not in (SOURCE, "tests/cart_speed_check.py") and not file.startswith(skip):
             found += problems(file, (ROOT / file).read_text(encoding="utf-8"), speeds)
     print(*found, sep="\n")
     print(f"{len(found)} copies of the cart's speeds outside {SOURCE} ({speeds})")
