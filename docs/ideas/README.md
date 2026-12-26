@@ -12,8 +12,7 @@ These tests are older than the template. Most had no pass line written down befo
 
 | Idea | What happened | Kept? | Where |
 | --- | --- | --- | --- |
-| Six driven wheels on a rocker-bogie, like a Mars rover | The body stayed level over bumps, but the cart could not turn with its small motors | Dropped, two driven wheels instead (D-013) | [differential](../spikes/2026-12-01-rocker-differential.md), [turning](../spikes/2026-12-01-domain-randomization/README.md) |
-| Drive many slightly broken carts instead of one perfect cart | 186 of 200 finished the test track. It showed that tall steps are the weak point | Kept as a method; the cart it was run on is gone | [report](../spikes/2026-12-01-domain-randomization/README.md) |
+| Drive many slightly broken carts instead of one perfect cart | 186 of 200 finished the test track. It showed that tall steps are the weak point | Kept as a method; it was run on an earlier cart | [report](../spikes/2026-12-01-domain-randomization/README.md) |
 | A forward 3D LiDAR, because the flat one misses benches | Stopped for all 14 kinds of campus furniture, against 10 without it | Kept: approved, not bought (D-017) | [report](../reports/2026-12-04-front-3d-lidar/README.md) |
 | Bigger wheels or more torque to get over lips | No help: a caster that meets a lip alone is what stops the cart | Dropped; the real lips get measured first | [report](../reports/2026-12-04-lip-margin/README.md) |
 | Unity as the simulator instead of Gazebo | The campus, curbs, braking, grass and the route work in Unity. Two of the cart tests, slow lips and tipping, still disagree with what we expected | Kept (D-022) | [Unity cart tests](../unity/python-bridge.md#the-cart-in-play-mode-tests) |

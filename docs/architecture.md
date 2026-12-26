@@ -2,8 +2,7 @@
 
 > New here? Read [how the robot works](how-it-works.md) first: the same system in plain words, with how sure we are of each part.
 
-> Decision D-013 (2026-12-02) changes the drive, the firmware layer and the parts: read `docs/design-v2.md`
-> next to this page. Since 10 Dec 2026 (D-022) the simulator is Unity 6 with ML-Agents (`docs/unity/`); the
+> The cart itself: [the current design](current-design.md), and `docs/design-v2.md` for what is on `main`. Since 10 Dec 2026 (D-022) the simulator is Unity 6 with ML-Agents (`docs/unity/`); the
 > Gazebo simulator is finalized at the tag `gazebo-final` and kept as history. The real cart's software below
 > (ROS 2 on the Pi and the Jetson) is unchanged.
 
@@ -47,7 +46,7 @@ issues it links.
 
 | # | Layer | In Unity (simulator of record) | In Gazebo (history, `gazebo-final`) | On the real cart | Missing piece | Owner |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Frame, suspension, wheels | `cart.json` from `params/cart.yaml`; since 18 Dec on motors, tyres and swivel casters; in Play mode the route, curbs, ramps, braking and grass tests pass, slow lips and hard tipping fail ([tests](unity/python-bridge.md#the-cart-in-play-mode-tests)) | model generated from `params/cart.yaml`; drove, climbed 3 cm lips and 1:12 ramps | nothing | frame-first design (D-012); **steering decision: the cart cannot turn at rated torque** | Mechanical, Mechatronics |
+| 1 | Frame and wheels | `cart.json` from `params/cart.yaml`; since 18 Dec on motors, tyres and swivel casters; in Play mode the route, curbs, ramps, braking and grass tests pass, slow lips and hard tipping fail ([tests](unity/python-bridge.md#the-cart-in-play-mode-tests)) | model generated from `params/cart.yaml`; drove, climbed 3 cm lips and 1:12 ramps | nothing | the [current design](current-design.md) is drawn but not ready to build: motor shaft, brake and front wheels need bench tests | Mechanical, Mechatronics |
 | 2 | Power and safety chain | not modelled | not modelled | nothing | battery product, wiring diagram, E-stop that cuts motor power, remote stop | Electrical |
 | 3 | Motor control | two wheel speeds, motors on their torque line up to a current limit (`DiffDrive`, `WheelMotor`, `LawnDrag`); run in Play mode since 18 Dec | Gazebo's diff-drive plugin stood in for it | nothing | RoboClaw on USB to the Pi with Basicmicro's ROS 2 driver (D-013, D-015); commands that expire when the Pi goes quiet | Mechatronics |
 | 4 | Sensor drivers | the `ego` camera (640 x 360) to Python through ML-Agents; no LiDAR, ToF, IMU or GPS yet | Gazebo sensors bridged to ROS: `/scan`, `/camera/image`, `/tof/left`, `/tof/right`, `/imu`, `/gps/fix` (an ideal RTK fix) | nothing | real drivers: RPLIDAR, OAK-D, BNO085, and a VL53L1X driver that sends two zone ranges | Perception, Mechatronics |
@@ -74,8 +73,6 @@ issues it links.
    `docs/reports/2026-12-04-front-3d-lidar/`); the part is approved (D-017) but not bought or bench-checked.
    How the commercial robots do it: Starship uses cameras with radar, ultrasonics and time-of-flight and no
    LiDAR; Serve, Avride, Ottonomy and Coco 2 use a 3D LiDAR with cameras. None relies on one 2D LiDAR.
-
-(The steering gap of the six-wheel cart is closed by D-013: two driven wheels and casters turn as commanded.)
 
 ## Order that keeps people unblocked
 
