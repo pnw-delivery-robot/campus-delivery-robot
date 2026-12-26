@@ -1,6 +1,6 @@
 # Route survey: SULB to Calumet Hall
 
-Planned by Jih, first for Friday 2026-12-04; not walked yet. Map, stops and expected values redone on 2026-12-26 for today's route (325.5 m). Issue #14 (RG-R1). Written by Claude for Jih on 2026-12-02.
+Planned by Jih, first for Friday 2026-12-04; not walked yet. Map, stops and expected values redone on 2026-12-26 for today's route (325.5 m on the map). Issue #14 (RG-R1). Written by Claude for Jih on 2026-12-02.
 
 Everything the simulator knows about this path is a guess from maps, a 2018 lidar scan and a 2023 aerial photo.
 No curb, ramp or lip on it has been measured. This walk replaces the guesses with numbers.
@@ -41,7 +41,7 @@ E1 were read off the 2023 photo. The fill-in copy is a Sheet in Jih's Claude acc
 
 | Stop | What the model has there | Metres from the SULB door | Latitude, longitude |
 | --- | --- | --- | --- |
-| A | SULB door, the start | 0 | 41.584465, -87.474725 |
+| A | where the walk starts, about 7 m from SULB's west door | 0 | 41.584465, -87.474725 |
 | B1 | ramp down onto the drive (assumed) | 17 | 41.584391, -87.474898 |
 | B2 | nothing: still at road level | 37 | 41.584245, -87.474976 |
 | C1 | nothing: still at road level | 49 | 41.584137, -87.474976 |
