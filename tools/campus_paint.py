@@ -34,27 +34,11 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 import campus_ground as cg
+from masks import blur, morph
 
 SRC = Path(__file__).resolve().parents[1] / "worlds_src"
 GRASS, WALK, ASPHALT = (84, 128, 62), (205, 202, 192), (62, 62, 66)
 FLUSH, YELLOW = (176, 174, 168), (222, 186, 48)     # concrete at road level (a pad beside a drive); road paint
-
-
-def _morph(mask: np.ndarray, px: int, grow: bool) -> np.ndarray:
-    """Grow or shrink a mask by `px` pixels (square neighbourhood)."""
-    if px < 1:
-        return mask
-    try:                                   # separable, so the 15 cm campus photo (35 million pixels) takes seconds
-        from scipy import ndimage
-        f = ndimage.maximum_filter if grow else ndimage.minimum_filter
-        return f(np.asarray(mask, bool), size=2 * px + 1, mode="constant", cval=not grow)
-    except ImportError:
-        f = ImageFilter.MaxFilter(2 * px + 1) if grow else ImageFilter.MinFilter(2 * px + 1)
-        return np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(f)) > 127
-
-
-def _blur(a: np.ndarray, radius: float) -> np.ndarray:
-    return np.asarray(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius))).astype(np.float32)
 
 
 def _grain(H: int, W: int, tile: int, band: tuple, seed: int) -> np.ndarray:
@@ -355,13 +339,13 @@ def _off_the_strips(photo: np.ndarray, strips: np.ndarray, dark: np.ndarray, mx:
     except ImportError:
         return photo
     f = max(1, int(round(FRINGE / mx)))
-    photo = photo & ~(dark & _morph(strips, int(round(SHADE_FRINGE / mx)), True))
-    band = _morph(strips, f, True)
-    out = photo & (~band | _morph(photo & ~band, f, True))
+    photo = photo & ~(dark & morph(strips, int(round(SHADE_FRINGE / mx)), True))
+    band = morph(strips, f, True)
+    out = photo & (~band | morph(photo & ~band, f, True))
     lab, n = ndimage.label(out)
     if n:
         size = ndimage.sum(out, lab, np.arange(1, n + 1)) * mx * mx
-        small = np.isin(lab, np.nonzero(size < 2.0)[0] + 1) & _morph(strips, 2 * f, True)
+        small = np.isin(lab, np.nonzero(size < 2.0)[0] + 1) & morph(strips, 2 * f, True)
         out &= ~small
     return out
 
@@ -472,11 +456,11 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     # roofs lean on the photo: the bright edge of a roof lies up to a few metres outside the building's outline
     # and reads as a ragged band of concrete along the wall. Paving that close to a wall is drawn only where
     # the map has a walkway.
-    by_roof = _morph(is_roof, max(1, int(round(ROOF_LEAN / mx))), True)
+    by_roof = morph(is_roof, max(1, int(round(ROOF_LEAN / mx))), True)
     seen = (lit | shaded) & ~by_roof & on_campus
     k = max(1, int(round(0.35 / mx)))
-    seen = _morph(_morph(seen, k, False), k, True)             # drop specks
-    seen = _morph(_morph(seen, 2 * k, True), 2 * k, False)     # close joints and thin shadows
+    seen = morph(morph(seen, k, False), k, True)             # drop specks
+    seen = morph(morph(seen, 2 * k, True), 2 * k, False)     # close joints and thin shadows
     lines = Image.new("L", (W, H), 0)                          # OpenStreetMap's walkways, at their widths
     d = ImageDraw.Draw(lines)
     for width, pts in walks:
@@ -484,7 +468,7 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     on_map = np.asarray(lines) > 127
     # keep only what hangs together with concrete that is certain: a good patch in the sun, or a mapped walkway.
     # Light patches on a lawn that touch neither are leaves, bare soil or glare, not paving.
-    sure = (_morph(_morph(lit & ~is_roof, int(round(1.0 / mx)), False), int(round(1.0 / mx)), True) | on_map) & seen
+    sure = (morph(morph(lit & ~is_roof, int(round(1.0 / mx)), False), int(round(1.0 / mx)), True) | on_map) & seen
     g = max(1, int(round(0.5 / mx)))
     shape = (max(1, W // g), max(1, H // g))
     grow = Image.fromarray((sure * 255).astype(np.uint8)).resize(shape, Image.BOX).point(lambda v: 255 if v > 40 else 0)
@@ -496,7 +480,7 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
         grow = nxt
     seen &= np.asarray(grow.resize((W, H), Image.NEAREST).filter(ImageFilter.MaxFilter(2 * g + 1))) > 127
 
-    in_shadow = _blur(lum, 1.5 / mx) < 85                      # a building's or a tree's shadow: the photo cannot tell
+    in_shadow = blur(lum, 1.5 / mx) < 85                      # a building's or a tree's shadow: the photo cannot tell
     # ... and all the others too, as straight strips: a walkway is one connected thing from end to end, and
     # the photo shows it in pieces wherever a tree stands over it (Jih, 4 Dec: "the tree is covering the paths
     # but they are straight"). Where a line lies beside the real concrete, both show: fix the line
@@ -537,15 +521,15 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     # tower's round pad came out as a lumpy twelve-sided blob).
     exact = filled | (forced == 2)
     photo = (seen | is_paved) & ~exact
-    photo = _morph(_morph(photo, k, False), k, True)           # the ragged fringe along a strip's edge goes
+    photo = morph(morph(photo, k, False), k, True)           # the ragged fringe along a strip's edge goes
     photo = _off_the_strips(photo, filled, in_shadow & ~is_paved, mx)    # and so do the teeth beside it
     # (straightened together with the exact shapes, so a plaza runs into its walks without a seam, and kept only
     # within 0.35 m of what the photo showed, so no exact edge is moved)
-    photo = _straighten(photo | exact, 0.25 / mx, 0.2 / mx, 1.5 / (mx * my)) & _morph(photo, k, True)
+    photo = _straighten(photo | exact, 0.25 / mx, 0.2 / mx, 1.5 / (mx * my)) & morph(photo, k, True)
     walk = ((photo | exact) & (forced != 1) & (forced != 4)) | (forced == 2)
     # the curb's top: a concrete band along every car surface, because the model has a curb along every one
     # (width estimated; real kerbs here are about 0.15 m of kerb and up to 0.6 m of gutter, by the photo)
-    kerb = _morph(is_car, max(1, int(round(KERB / mx))), True) & ~is_car & (forced != 1) & ~is_grade
+    kerb = morph(is_car, max(1, int(round(KERB / mx))), True) & ~is_car & (forced != 1) & ~is_grade
     walk = ((walk | kerb) & ~is_car) | is_ramp
     if len(low_lawns):                                         # lawn, though as low as the car surface
         low = area_mask(low_lawns, step=1) & is_car & ~is_ramp
@@ -560,7 +544,7 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
     out[walk] = WALK
     out[is_car] = ASPHALT
     out[flush] = FLUSH
-    shade = np.clip((lum + 20) / (_blur(lum, 6 / mx) + 20), 0.80, 1.18)      # the photo's own light and dark, faint
+    shade = np.clip((lum + 20) / (blur(lum, 6 / mx) + 20), 0.80, 1.18)      # the photo's own light and dark, faint
     shade[((forced > 0) & ~is_car) | is_ramp] = 1.0             # not where the photo shows something else
     shade = np.where(walk, np.clip(shade, 0.86, 1.06), shade)   # concrete in full sun must not burn out to white
     out *= shade[..., None]
@@ -588,14 +572,14 @@ def paint(photo: Path, ext: dict, lat0: float, lon0: float, raised: np.ndarray, 
         for k in range(int(L / mk["rung_spacing_m"]) + 1):     # the rungs
             t = k * mk["rung_spacing_m"]
             d.line(to_px([(ax + ux * t - nx, ay + uy * t - ny), (ax + ux * t + nx, ay + uy * t + ny)]), fill=255, width=lines_px)
-    own_area = _morph(area_mask(own, step=1), max(1, int(round(0.3 / mx))), True) if own else np.zeros((H, W), bool)
+    own_area = morph(area_mask(own, step=1), max(1, int(round(0.3 / mx))), True) if own else np.zeros((H, W), bool)
     paint_on_asphalt = is_car & (lum > 150) & ~flush & ~own_area   # markings, and concrete laid flush in a drive
     out[paint_on_asphalt] = np.clip(a[paint_on_asphalt] * 1.05, 0, 255)
     out[(np.asarray(painted) > 127) & is_car] = YELLOW
     for mk in markings:                                        # pavers and joints laid into a plaza
         if mk.get("kind") == "paver_ring":
             _paver_ring(mk, out, walk, shade, x0, y1, mx, my)
-    edge = _morph(walk, 1, True) & ~walk & ~is_car             # a thin darker line round every walkway
+    edge = morph(walk, 1, True) & ~walk & ~is_car             # a thin darker line round every walkway
     out[edge] *= 0.72
     picture = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
     # what the photo itself says, for tests/campus_ground_look_check.py: 255 concrete, 128 cannot tell

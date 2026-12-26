@@ -16,25 +16,16 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import re
 import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
 
+import xy_args
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "worlds_src" / "indiana"
-
-
-def _protect_points(argv: list) -> list:
-    """argparse takes "-72,-261.2" for an option. Mark every x,y pair so that it reads as a value."""
-    return ["xy:" + a if re.fullmatch(r"-?\d+(\.\d+)?,-?\d+(\.\d+)?", a) else a for a in argv]
-
-
-def _xy(s: str) -> tuple:
-    x, y = s.removeprefix("xy:").split(",")
-    return float(x), float(y)
 
 
 def find_share(arg):
@@ -50,7 +41,7 @@ def main():
     ap.add_argument("--size", default="64,46", help="tile width,height in metres")
     ap.add_argument("--px", type=float, default=12.0, help="pixels per metre")
     ap.add_argument("--plain", action="store_true", help="no lines: just the photo beside the paint")
-    a = ap.parse_args(_protect_points(sys.argv[1:]))
+    a = ap.parse_args(xy_args.protect(sys.argv[1:]))
     share = find_share(a.share)
     meta = json.loads((SRC / "meta.json").read_text())
     lat0, lon0 = meta["lat0"], meta["lon0"]
@@ -66,9 +57,9 @@ def main():
     raised, gx0, gy1, res = lv["raised"], float(lv["x0"]), float(lv["y1"]), float(lv["res"])
     lines = [ln for f in graph["features"] if f["geometry"]["type"] == "MultiLineString"
              and f["properties"]["startid"] < f["properties"]["endid"] for ln in f["geometry"]["coordinates"]]
-    w, h = _xy(a.size)
+    w, h = xy_args.pair(a.size)
     if a.at:
-        cx, cy = _xy(a.at)
+        cx, cy = xy_args.pair(a.at)
         tiles = [(f"at_{cx:.0f}_{cy:.0f}", cx, cy)]
     else:                                   # tiles centred on the route, one every tile height less 8 m of overlap
         tiles, carry, every = [], 0.0, max(10.0, min(w, h) - 8.0)

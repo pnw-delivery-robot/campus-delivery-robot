@@ -77,6 +77,8 @@ import numpy as np
 import yaml
 from PIL import Image
 
+from geo2d import point_in_ring
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "worlds_src"
 DEFAULT_OUT = ROOT / "unity/com.pnw.campus-sim/Campus"
@@ -159,14 +161,6 @@ def seg_dist(a, b, p):
     s = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L
     sc = max(0.0, min(L, s))
     return math.dist(p, (a[0] + (b[0] - a[0]) * sc / L, a[1] + (b[1] - a[1]) * sc / L)), s, L
-
-
-def point_in_ring(x, y, ring) -> bool:
-    c = False
-    for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
-        if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0:
-            c = not c
-    return c
 
 
 def triangulate(poly) -> list:
@@ -328,7 +322,6 @@ def cut_ground_under_buildings(soups: dict, regions: dict, keep_inside=("collisi
     region bare, the part of bare_from there (the road plane, u 0) is kept with them, so the ground under a building is
     exactly what it was. Every other part inside is dropped. Heights are interpolated on each triangle's own plane."""
     import shapely
-    from shapely.geometry import Polygon
     if not regions:
         return dict(soups), {}, {}
     allr = shapely.union_all(list(regions.values()))

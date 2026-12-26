@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (one copy of each small campus helper) · Claude, for Jih · clean/shared-geometry
+Goal: Jih, 26 Dec: clean the code. First the copied helpers that `tools/quality/check.py` found.
+Did: `tools/geo2d.py` (point in a ring), `tools/xy_args.py` (a place such as `-72,-261.2` on the command line) and `tools/masks.py`
+(grow, shrink, blur) replace the copies in twelve campus tools. Three unused names removed on the way. New `tools/tests/`, run in CI.
+Left on purpose: the copies inside `tests/unity_*_check.py`, because a check that shares code with what it checks cannot find that
+code's mistakes. The copies in the files of the running campus round wait until it is merged.
+Evidence: EVIDENCE
+Next: split the long files, starting with `tools/unity_export.py`.
+
 ## 2026-12-26 (code checks that only let the numbers go down) · Claude, for Jih · feat/code-checks
 Goal: Jih, 26 Dec: clean the code and docs, find dead code and bad practice, and add harnesses against bad code. This is the harness.
 Did: `tools/quality/check.py` measures lint, types, dead code, copied code and size on `main` and in the working copy, and fails on new

@@ -32,6 +32,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+from geo2d import point_in_ring
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "worlds_src" / "indiana"
 REACH = 6.0            # m: how far across a line the photo is read
@@ -56,15 +58,6 @@ STRIP_NARROWEST = 1.0  # m: a light strip narrower than this at half height is a
 def find_share(arg):
     import campus_surface
     return campus_surface.find_share(arg)
-
-
-def _inside(x: float, y: float, poly: list) -> bool:
-    n, c = len(poly), False
-    for i in range(n):
-        (x1, y1), (x2, y2) = poly[i][:2], poly[(i + 1) % n][:2]
-        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
-            c = not c
-    return c
 
 
 class Evidence:
@@ -421,7 +414,7 @@ def fit(share: Path, wide: bool = False, split: float = 0.0, profile: bool = Fal
     roofs = [b["pts"] for b in truth.get("buildings", [])]
 
     def under_a_roof(p):
-        return any(_inside(p[0], p[1], poly) for poly in roofs)
+        return any(point_in_ring(p[0], p[1], poly) for poly in roofs)
     out = []
     for w in walks:
         A, B = np.array(pts[w["a"]]), np.array(pts[w["b"]])
