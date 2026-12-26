@@ -162,7 +162,7 @@ def main():
         (linux / "proc/77/fd/3").symlink_to("/dev/input/event6")
         run(0.6, auto=A, joy={})
         check("joy_node listens to another pad: its dead-man does nothing", run(1.5, auto=A, joy=dict(enable=True, stick_y=1.0)), A, "auto")
-        subprocess.run(["pkill", "-9", "-f", "hand_drive"], check=False)
+        subprocess.run(["pkill", "-9", "-g", str(os.getpgid(procs[0].pid)), "-f", "hand_drive"], check=False)    # ours only
         check("hand_drive killed: the mux locks autonomy out by itself", run(2.0, auto=A), None)
     finally:
         for p in procs:

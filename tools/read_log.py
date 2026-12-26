@@ -16,6 +16,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import ClassVar
 
 RUN = re.compile(r"^(\d{4,})_")
 # the first word of /perception/safety, in words. Order as in safety_monitor.py
@@ -23,8 +24,10 @@ HELD = {"clock-stopped": "the cart's computer clock (ROS time) stood still",
         "no-data": "no fresh data from",
         "drop-off": "a drop in the ground ahead (curb, stairs), seen by the",
         "obstacle": "something in the way",
-        "walking-in": "someone or something was about to cross the cart's path"}
-SENSORS = {"2d-lidar": "the 2D LiDAR", "3d-lidar": "the 3D LiDAR", "curb-left": "the left curb sensor", "curb-right": "the right curb sensor"}
+        "walking-in": "someone or something was about to cross the cart's path",
+        "too-close-to-turn": "turning that way would swing the cart into something close; straight on or the other way is free"}
+SENSORS = {"2d-lidar": "the 2D LiDAR", "3d-lidar": "the 3D LiDAR", "curb-left": "the left curb sensor", "curb-right": "the right curb sensor",
+           "odom": "the wheel sensors"}
 # /drive/mode, from hand.py
 HOLD = {"start": "nobody has taken the cart since it was switched on", "released": "the person let go of the gamepad button",
         "pad-lost": "the gamepad went silent (battery, range, or its program)",
@@ -49,7 +52,8 @@ class Story:
     def __init__(self, clock_moves=(), every_change=False):
         self.events, self.stops = [], []
         self.moves, self.every = list(clock_moves), every_change
-        self.t = self.last = self.wall0 = None      # t: seconds since start, clock jumps taken out
+        self.t = self.last = self.wall0 = 0.0       # t: seconds since start, clock jumps taken out
+        self.empty = True
         self.at, self.msg = {}, {}                  # topic -> when, last message
         self.state = None                           # "driving", or why it stands
         self.pending = None                         # when the motors were last told zero after moving
@@ -63,8 +67,8 @@ class Story:
 
     # ---------------------------------------------------------------- time
     def tick(self, stamp):
-        if self.last is None:
-            self.t, self.last, self.wall0 = 0.0, stamp, stamp
+        if self.empty:
+            self.empty, self.last, self.wall0 = False, stamp, stamp
             return
         d = stamp - self.last
         self.last = stamp
@@ -93,8 +97,10 @@ class Story:
         self.at[topic], self.msg[topic] = self.t, m
         if self.pending is not None and self.t - self.pending >= SETTLE:
             self.stopped()
-        name = topic.strip("/").replace("/", "_")
-        getattr(self, f"on_{name}", lambda _: self.other(topic, m))(m)
+        if topic in self.WORDS:
+            self.WORDS[topic](self, m)
+        else:
+            self.other(topic, m)
 
     def changed(self, key, value):
         old, self.before[key] = self.before.get(key), value
@@ -139,7 +145,7 @@ class Story:
         if code in HELD:
             out = HELD[code]
             if code == "no-data":
-                out += " " + " and ".join(SENSORS.get(w, w) for w in what.split(","))
+                out += " " + " and ".join(str(SENSORS.get(w, w)) for w in what.split(","))
             elif code == "drop-off":
                 sides = [s for s in ("left", "right") if getattr(self.msg.get(f"/perception/drop_{s}"), "data", False)]
                 out += f" {' and '.join(sides) or 'left or right'} curb sensor"
@@ -175,7 +181,7 @@ class Story:
         self.watch = (t, self.add(f"STOPPED by the {'safety monitor' if why else 'driver'}: {text}.{where}", t))
         self.stops.append(self.watch[1])
 
-    def on_perception_safety(self, m):
+    def on_safety(self, _):
         why = self.held()
         if self.state == "driving" or self.pending is not None:
             return
@@ -188,7 +194,7 @@ class Story:
             self.state = "standing"
             self.add("stands, and the safety monitor sees no reason not to drive")
 
-    def on_drive_mode(self, m):
+    def on_mode(self, _):
         mode = self.mode()
         if not self.changed("mode", mode):
             return
@@ -250,6 +256,10 @@ class Story:
         if self.changed(topic, re.sub(r"[-+]?\d[\d.]*", "#", value) if isinstance(value, str) else value):
             self.add(f"{topic}: {value}")
 
+    WORDS: ClassVar = {"/cmd_vel": on_cmd_vel, "/perception/safety": on_safety, "/drive/mode": on_mode,
+                       "/drive/resume": on_drive_resume, "/drive/hold": on_drive_hold, "/drive/pad": on_drive_pad, "/odom": on_odom,
+                       "/battery_state": on_battery_state, "/diagnostics": on_diagnostics, "/rosout": on_rosout}
+
     def finish(self):
         if self.pending is not None:
             self.stopped()
@@ -277,7 +287,7 @@ def messages(path):
                 r = next(records)
             except StopIteration:
                 return True
-            except Exception:                       # a cut file ends in the middle of anything
+            except Exception:  # noqa: BLE001 - a cut file ends in the middle of anything
                 return False
             if isinstance(r, Schema):
                 schemas[r.id] = r
@@ -288,13 +298,17 @@ def messages(path):
                 yield channels[r.channel_id].topic, decoders[r.channel_id](r.data), r.log_time * 1e-9
 
 
+def number(text):
+    return int(text) if text.isdecimal() else 0
+
+
 def log_files(run):
-    return sorted(run.glob("*.mcap"), key=lambda p: int(re.search(r"(\d+)$", p.stem)[1]) if re.search(r"\d+$", p.stem) else 0)
+    return sorted(run.glob("*.mcap"), key=lambda p: number(p.stem.rsplit("_", 1)[-1]))
 
 
 def all_runs(folder):
     found = [p for p in folder.iterdir() if p.is_dir() and RUN.match(p.name) and log_files(p)] if folder.is_dir() else []
-    return sorted(found, key=lambda p: (int(RUN.match(p.name)[1]), p.name))
+    return sorted(found, key=lambda p: (number(p.name.split("_")[0]), p.name))
 
 
 def read(path, every_change=False):
@@ -336,10 +350,13 @@ def fetch(cart, folder, only_list):
 
 def show(path, story, notes, whole):
     print(f"Log {path.name}")
-    if story.t is None:
+    if story.empty:
         print("There is nothing in it: no program of the cart was running, or the power went at once.")
         return
-    clock = lambda t: time.strftime("%H:%M:%S", time.localtime(story.wall0 + t))  # noqa: E731
+
+    def clock(t):
+        return time.strftime("%H:%M:%S", time.localtime(story.wall0 + t))
+
     print(f"{time.strftime('%a %d %b %Y', time.localtime(story.wall0))}, {span(story.t)} long. The time of day is the cart's clock "
           "as last set, in this laptop's time zone; without internet or a clock battery it can be wrong. The time since the start is right.\n")
     print("  since start  time      what happened")
@@ -368,7 +385,7 @@ def main():
     ap.add_argument("--from", dest="cart", metavar="USER@CART", help="first copy the newest log from the cart over ssh")
     a = ap.parse_args()
     try:
-        import mcap_ros2  # noqa: F401
+        import mcap_ros2  # noqa: F401 - only asks whether it is there
     except ImportError:
         sys.exit("One thing is missing. Run this once:  pip install mcap-ros2-support")
     if a.cart:

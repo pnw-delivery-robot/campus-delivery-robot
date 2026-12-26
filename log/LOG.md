@@ -1,5 +1,25 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (driving by hand: merged with the new stops, and reviewed) · Claude, for Jih · feat/drive-by-hand
+Goal: bring `feat/stop-on-silence` and main into this branch, then try to break it.
+Did: `hand_drive` stays, `teleop_twist_joy` is gone, speeds come from `params/cart.yaml` only. The safety monitor has both: the short distances
+of inching, and the new stops for turns, silent `/odom` and an old curb limit. Inching keeps the turn check at its full 5 cm. `hand.py`'s `joy()` is
+split into named steps (1.5 million random steps gave the same answers before and after); the tests are now in `test_hand.py`, `test_one_pad.py` and `test_doors.py`.
+Fixed: (1) while inching the status, and so the log, named the wide corridor's distance (a door frame's), not the one that counted; (2) `tools/read_log.py`
+had no words for a refused turn or for silent wheel sensors; (3) `tools/check_pad.py` crashed on Windows, and spoiled the settings when it wrote a second
+time after a pad name with a quote in it; (4) the mux check killed every `hand_drive` on the computer, now only its own.
+Tried and held: other pads, a twin beside the right one, a wrong name, reconnects; a dead link with the stick held; Start early, held, or with a
+silent sensor (3,000 random runs, no wrong start); recorder hung, killed, disk full.
+Found, by design or open: a twin pad **alone** counts as the checked one unless `--only-this-one` was used; a pad lost while the cart drives
+itself does not stop it; no driving by hand while a sensor is silent; a clumsy driver gets stuck half through a door (48 of 60 made-up tries got
+through in 25 s, 2 touched the frame). All in `docs/drive-by-hand.md`.
+Evidence, SIMULATION ONLY: `cart_perception/test` 251 passed, `tests/test_cart_log.py` 16 passed; real ROS 2 Jazzy in the cloud:
+`tests/teleop_mux_check.py` 25 of 25, `tests/teleop_quit_check.py` and `tests/cart_log_check.py` pass (76 MB an hour, a sender waits 6 ms at most).
+There, after programs were killed hard, a new `hand_drive` hung in Fast DDS's shared memory and the mux check failed; the cart stayed locked. The
+runs that passed used `FASTDDS_BUILTIN_TRANSPORTS=UDPv4`.
+Didn't finish: **no real pad, no Pi, no cart.**
+Next: Jih runs `tools/check_pad.py` with the real pad, wheels off the ground, and decides whether a person may inch the cart while a sensor is silent.
+
 ## 2026-12-26 (one pad only, Start after a silent sensor, a log) · Claude, for Jih · feat/drive-by-hand
 Goal: Jih: the cart must listen only to his pad (a Flydigi Vader 5 Pro); after a needed sensor was silent autonomy waits for Start; and "we get
 diagnostics if we plug the laptop to it and it keeps a logger".

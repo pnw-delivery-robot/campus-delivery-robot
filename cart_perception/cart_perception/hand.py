@@ -87,52 +87,31 @@ class HandDrive:
     # ------------------------------------------------------------ inputs
     def joy(self, axes, buttons, age, t):
         """A /joy message that arrived at steady time t, `age` seconds old by its stamp."""
-        p = self.pad
-        axes, buttons = tuple(axes), tuple(buttons)
-        need_b = max(p.enable_button, p.full_button, p.inch_button, p.resume_button)
-        need_a = max(p.axis_linear, p.axis_angular)
-        if (age > p.max_age or len(buttons) <= need_b or len(axes) <= need_a
-                or not all(map(math.isfinite, axes))):
+        now = (tuple(axes), tuple(buttons))
+        if not self._usable(now, age):
             return                          # late, or not a pad's message: as if it never came
-        was_lost = t - self.joy_at > p.joy_timeout
-        if was_lost:                        # back after a gap, before tick() saw the gap
-            self._lost()
-            if self.state == "hand":
-                self.stops["pad-lost"] += 1
-                self._hold("pad-lost", t)
-        before = self.seen
-        if (axes, buttons) != before:
+        if t - self.joy_at > self.pad.joy_timeout:      # back after a gap, before tick() saw the gap
+            self._pad_lost(t)
+        before, held_before = self.seen, self.deadman
+        if now != before:
             self.change_at = t - age        # when it was sent: a lagging link must not stretch the limit
-        self.seen, self.joy_at = (axes, buttons), t
+        self.seen, self.joy_at = now, t
 
-        def down(state, n):
-            return n >= 0 and bool(state[1][n])
-
-        lin, ang = (max(-1.0, min(1.0, axes[n])) for n in (p.axis_linear, p.axis_angular))
-        enable, inch = down(self.seen, p.enable_button), down(self.seen, p.inch_button)
-        full = enable and down(self.seen, p.full_button)
-        deadman = enable or inch
-        pressed_now = deadman and not self.deadman
-        resume_now = down(self.seen, p.resume_button) and not (before and down(before, p.resume_button))
-        self.deadman = deadman
-        if deadman or down(self.seen, p.full_button) or max(abs(lin), abs(ang)) >= p.neutral:
-            self.let_go_at = None
-        else:
-            self.let_go_at = t if self.let_go_at is None else self.let_go_at
-            self.armed = self.armed or t - self.let_go_at >= p.let_go_for - 1e-6
-        if pressed_now and self.armed and self.state != "hand":
-            self.state, self.reason = "hand", ""
-        elif pressed_now and self.state == "auto":
-            self._hold("let-go-first", t)
-        if self.state == "hand":
-            if not deadman:
-                self._hold("released", t)
-            else:
-                self.speed = "inch" if inch else "full" if full else "walk"
-                v, w = getattr(p, f"{self.speed}_speed"), getattr(p, f"{self.speed}_turn")
-                self.cmd = (lin * v, ang * w)
-        elif resume_now and self.armed and not deadman:
-            self.resume(t)
+        p = self.pad
+        lin, ang = (max(-1.0, min(1.0, now[0][n])) for n in (p.axis_linear, p.axis_angular))
+        enable, inch, full = (self._down(now, n) for n in (p.enable_button, p.inch_button, p.full_button))
+        self.deadman = enable or inch
+        self._count_let_go(not (self.deadman or full or max(abs(lin), abs(ang)) >= p.neutral), t)
+        if self.deadman and not held_before:
+            self._grab(t)
+        if self.state == "hand" and not self.deadman:
+            self._hold("released", t)
+        elif self.state == "hand":
+            self.speed = "inch" if inch else "full" if full else "walk"
+            v, w = getattr(p, f"{self.speed}_speed"), getattr(p, f"{self.speed}_turn")
+            self.cmd = (lin * v, ang * w)
+        elif self.armed and self._down(now, p.resume_button) and not self._down(before, p.resume_button):
+            self.resume(t)                  # a new press; resume() itself refuses while a dead-man is held
 
     def safety(self, word, t):
         """The first word of /perception/safety."""
@@ -173,10 +152,7 @@ class HandDrive:
         locked: autonomy must not drive; inch: tell the safety monitor to use its short distances."""
         p = self.pad
         if t - self.joy_at > p.joy_timeout:
-            self._lost()
-            if self.state == "hand":
-                self.stops["pad-lost"] += 1
-                self._hold("pad-lost", t)
+            self._pad_lost(t)
         elif (self.state == "hand" and p.still_timeout > 0 and self.cmd != (0.0, 0.0)
               and t - self.change_at > p.still_timeout):
             self.stops["pad-frozen"] += 1
@@ -198,9 +174,35 @@ class HandDrive:
         if self.state == "auto" and not self.sensors(t):
             self._hold("sensor-silent", t)
 
-    def _lost(self):
+    def _usable(self, state, age):
+        p, (axes, buttons) = self.pad, state
+        return (age <= p.max_age and len(buttons) > max(p.enable_button, p.full_button, p.inch_button, p.resume_button)
+                and len(axes) > max(p.axis_linear, p.axis_angular) and all(map(math.isfinite, axes)))
+
+    @staticmethod
+    def _down(state, n):
+        return state is not None and n >= 0 and bool(state[1][n])
+
+    def _count_let_go(self, let_go, t):
+        if not let_go:
+            self.let_go_at = None
+            return
+        self.let_go_at = t if self.let_go_at is None else self.let_go_at
+        self.armed = self.armed or t - self.let_go_at >= self.pad.let_go_for - 1e-6
+
+    def _grab(self, t):
+        """A dead-man button went down."""
+        if self.armed and self.state != "hand":
+            self.state, self.reason = "hand", ""
+        elif self.state == "auto":
+            self._hold("let-go-first", t)
+
+    def _pad_lost(self, t):
         self._disarm()
         self.deadman, self.seen = False, None
+        if self.state == "hand":
+            self.stops["pad-lost"] += 1
+            self._hold("pad-lost", t)
 
     def _disarm(self):
         self.armed, self.let_go_at = False, None

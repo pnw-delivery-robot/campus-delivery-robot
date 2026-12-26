@@ -9,6 +9,7 @@ through evdev, not hidraw: control.launch.py sets SDL_JOYSTICK_HIDAPI=0, which a
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import struct
 from dataclasses import dataclass
@@ -74,16 +75,16 @@ class Opened:
         self.pids = [p for p in self.pids if self._is_joy(p)] or [p for p in os.listdir(self.proc) if p.isdigit() and self._is_joy(p)]
         if not self.pids:
             return None
+        return set().union(*map(self._files, self.pids))
+
+    def _files(self, pid):
         out = set()
-        for pid in self.pids:
-            try:
-                for fd in os.scandir(self.proc / pid / "fd"):
-                    try:
-                        out.add(os.path.basename(os.readlink(fd.path)))
-                    except OSError:
-                        continue
-            except OSError:
-                continue                # gone, or another user's: then nothing is known to be open, and nothing may drive
+        try:
+            for fd in os.scandir(self.proc / pid / "fd"):
+                with contextlib.suppress(OSError):      # closed while we looked
+                    out.add(os.path.basename(os.readlink(fd.path)))
+        except OSError:
+            pass                        # gone, or another user's: then nothing is known to be open, and nothing may drive
         return out
 
 

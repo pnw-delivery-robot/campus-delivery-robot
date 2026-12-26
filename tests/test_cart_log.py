@@ -37,7 +37,7 @@ class Fake:
 
     def __init__(self, path, t=T0, chunk=4096):
         from mcap_ros2.writer import Writer
-        self.file = open(path, "wb")
+        self.file = open(path, "wb")  # noqa: SIM115 - close() closes it
         self.w, self.t, self.types = Writer(self.file, chunk_size=chunk), t, {}
 
     def send(self, topic, kind, msg):
@@ -69,7 +69,7 @@ class Fake:
 
 
 def story(folder, **kw):
-    s, notes, whole = read_log.read(folder, **kw)
+    s, _, whole = read_log.read(folder, **kw)
     return s, [re.sub(r"\s+", " ", text) for _, text in s.events], whole
 
 
@@ -87,6 +87,8 @@ def test_every_kind_of_stop_is_said_in_words(run):
              (dict(safety="drop-off clear_m=9.00", drop=True, out=0.0), "a drop in the ground ahead (curb, stairs), seen by the left curb sensor"),
              (dict(safety="no-data:2d-lidar,curb-right clear_m=9.00", out=0.0), "no fresh data from the 2D LiDAR and the right curb sensor"),
              (dict(safety="walking-in clear_m=9.00", out=0.0), "about to cross the cart's path"),
+             (dict(safety="too-close-to-turn clear_m=9.00 turn=left-blocked", out=0.0), "turning that way would swing the cart into something close"),
+             (dict(safety="no-data:odom clear_m=9.00", out=0.0), "no fresh data from the wheel sensors"),
              (dict(safety="clock-stopped clear_m=9.00", out=0.0), "clock (ROS time) stood still"),
              (dict(mode="hold:released", asked=0.0, out=0.0), "the person let go of the gamepad button"),
              (dict(mode="hold:pad-lost", asked=0.0, out=0.0), "the gamepad went silent"),
@@ -124,7 +126,7 @@ def test_the_monitor_dying_while_driving_is_the_loudest_line(run):
     log.drive(3.0)
     log.drive(2.0, monitor=False)
     log.close()
-    s, events, _ = story(run)
+    s, _, _ = story(run)
     assert "DANGER: the safety monitor went silent and the last thing the motors heard was GO" in s.stops[-1][1]
     assert s.stops[-1][0] == pytest.approx(2.95, abs=0.1) and len(s.stops) == 1
 
@@ -177,7 +179,7 @@ def test_a_log_cut_anywhere_reads_up_to_the_cut(run):
     long = 0
     for cut in range(0, len(data) - 1, 97):
         path.write_bytes(data[:cut] + (b"\0" * 3000 if cut % 2 else b""))               # some disks leave zeros at the end
-        s, events, whole = story(run)
+        s, _, _ = story(run)
         if cut and s.stops:
             assert "the gamepad went silent" in s.stops[-1][1]
             long += 1
@@ -235,7 +237,7 @@ def test_fetching_the_newest_log_with_one_command(run, tmp_path):
     assert [p.name[:4] for p in (laptop / "cart_logs").iterdir()] == ["0010"]
     assert "0009_2027" in subprocess.run([*line, "--list"], cwd=laptop, env=env, capture_output=True, text=True, check=True).stdout
     (programs / "ssh").write_text("#!/bin/sh\nexit 255\n")
-    assert "Could not copy" in subprocess.run(line, cwd=laptop, env=env, capture_output=True, text=True).stderr
+    assert "Could not copy" in subprocess.run(line, cwd=laptop, env=env, capture_output=True, text=True, check=False).stderr
 
 
 # ---------------------------------------------------------------- the logger's housekeeping

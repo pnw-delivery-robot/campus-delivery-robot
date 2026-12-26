@@ -128,7 +128,7 @@ def fake_ros(monkeypatch, world, names):
 @pytest.fixture
 def cart(monkeypatch):
     world = World()
-    return Cart(world, fake_ros(monkeypatch, world, ("curb_detector", "front_clearance", "safety_monitor")))
+    return Cart(world, fake_ros(monkeypatch, world, ("curb_detector", "front_clearance", "safety_monitor", "lidar_obstacles")))
 
 
 class Cart:

@@ -48,7 +48,7 @@ def files(folder):
 
 
 def new_run(folder):
-    last = max((int(RUN.match(p.name)[1]) for p in runs(folder)), default=0)
+    last = max((int(p.name.split("_")[0]) for p in runs(folder)), default=0)
     return folder / f"{last + 1:04d}_{time.strftime('%Y-%m-%d_%H-%M-%S')}"
 
 
@@ -72,7 +72,7 @@ def command(run, topics, limits, tmp):
     """The `ros2 bag record` line and its two small settings files."""
     qos, storage = tmp / "qos.yaml", tmp / "mcap.yaml"
     listen = {"history": "keep_last", "depth": 50, "reliability": "best_effort", "durability": "volatile"}
-    qos.write_text(yaml.safe_dump({t: listen for t in topics}))
+    qos.write_text(yaml.safe_dump(dict.fromkeys(topics, listen)))
     # Small blocks: what is not yet a full block is lost when the power goes.
     storage.write_text(yaml.safe_dump({"compression": "Zstd", "compressionLevel": "Fast", "chunkSize": 16384}))
     return ["ros2", "bag", "record", "--storage", "mcap", "--output", str(run),
@@ -122,7 +122,7 @@ class Logger:
         """One look, every STEP seconds. An OSError (disk gone, read-only) is for the caller: try again later."""
         self.folder.mkdir(parents=True, exist_ok=True)
         if self.lock is None:                                   # two loggers would delete each other's files
-            lock = open(self.folder / ".lock", "w")
+            lock = open(self.folder / ".lock", "w")  # noqa: SIM115 - the lock lives as long as the program
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
@@ -153,13 +153,14 @@ class Logger:
                     shutil.rmtree(run, ignore_errors=True)
             self.run, self.started = new_run(self.folder), now
             self.child = subprocess.Popen(command(self.run, self.topics, self.limits, self.tmp),
-                                          preexec_fn=child_setup, stdin=subprocess.DEVNULL)
+                                          preexec_fn=child_setup,  # noqa: PLW1509 - this program has no threads
+                                          stdin=subprocess.DEVNULL)
             return self.say(f"logging to {self.run}")
         if now - self.started > 60:
             self.wait = 5.0
-        newest = max(self.run.glob("*.mcap"), key=lambda p: int(p.stem.rsplit("_", 1)[1]), default=None)
+        newest = self.run and max(self.run.glob("*.mcap"), key=lambda p: int(p.stem.rsplit("_", 1)[1]), default=None)
         if newest:                                              # onto the disk itself, in case the power goes
-            for p in (newest, self.run, self.folder):
+            for p in (newest, newest.parent, self.folder):
                 sync(p)
         return None
 

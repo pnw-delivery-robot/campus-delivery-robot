@@ -30,7 +30,8 @@ program's own output) says why in a sentence, and which pads the cart sees.
 It needs no ROS and also runs on a Linux laptop, but the last check must be on the cart's computer: another computer may give
 the pad another name. `--list` only shows the pads.
 
-**A friend has the same model?** With two of them connected no pad drives, and `/drive/pad` says so. Over Bluetooth run
+**A friend has the same model?** With two of them connected no pad drives, and `/drive/pad` says so. But if **only the friend's** is
+connected, the cart takes it for yours: same name, same numbers. Over Bluetooth run
 `tools/check_pad.py --only-this-one`: it also remembers your pad's own address, and the friend's pad is then refused. If the
 friend's was connected first, switch it off, then yours off and on. A dongle or cable usually has no such address.
 The address is written into `gamepad.yaml`; leave it out of a commit.
@@ -144,8 +145,12 @@ The press only ends the waiting:
 
 - pressed before the sensor is back: does not count, press again;
 - held down: does not count, let go and press again (for `R`: wait a second, then press once);
-- the cart still does not move while a sensor is silent or something is in front. The safety monitor decides that, not the button;
-- driving by hand needs no Start. But while a needed sensor is silent the safety monitor holds a hand-driven cart too.
+- the cart still does not move while a sensor is silent or something is in front. The safety monitor decides that, not the button.
+  If you press while someone stands in front, the cart goes by itself about a second after they step aside;
+- driving by hand needs no Start.
+
+**While a needed sensor is silent you cannot drive by hand either.** The safety monitor holds the cart still whoever drives, so a cart with a
+dead LiDAR has to be pushed home. **Open choice for Jih:** keep it so, or let a person inch the cart home while a sensor is dead. Until then the safer one holds.
 
 `/drive/mode` says `hold:sensor-silent` while it is silent and `hold:press-start` once it is back.
 
@@ -157,7 +162,10 @@ The press only ends the waiting:
 | the link comes back while you still hold the stick | nothing | let go, press again |
 | you push the stick to its end stop (Bluetooth) | stops after 0.3 s | let go, press again, hold the stick a little short of the end |
 | cable pulled out | stops | plug in, let go, press again |
+| pad battery dies or the pad goes away **while the cart drives itself** | it drives on: the pad was not driving | connect it again, or press the **E-stop** |
+| you steer towards something close | stops: that turn is refused (`too-close-to-turn`) | stick straight or the other way |
 | the hand-drive program crashes | a hand-driven cart is told to stop after 0.3 s; autonomy is shut out after 0.5 s. The keyboard still works | restart the launch file |
+| after a crash and a restart nobody can drive, and `/drive/mode` says nothing | seen when programs were killed hard in the cloud: the new one hung at its start. The cart stays stopped | restart the computer |
 | the safety monitor crashes | **not solved**: nothing tells the motors to stop. The motor driver we do not have yet must stop by itself when commands end (`log/BLOCKERS.md`) | **press the E-stop** |
 | another pad is switched on or plugged in | nothing: it is ignored | |
 | the pad was put in another mode or connected another way | it cannot drive | `tools/check_pad.py` again |
@@ -207,8 +215,25 @@ While you hold the inch button, and only then:
 What stays: it stops for anything and anyone in that narrower corridor, for a drop (stairs, a loading dock), for a
 person walking in (once wheel odometry exists) and when a sensor goes silent. What you give up, honestly: it comes
 within 0.25 m of a person ahead before it stops, and it passes someone standing 5 cm beside its path where outdoors
-it wants 15 cm. Nothing looks sideways or back: turning on the spot swings the tail 0.57 m round the axle, so the
-cart needs 1.15 m of free width to turn round, and you watch the tail. Autonomy never gets the short distances.
+it wants 15 cm. Autonomy never gets the short distances.
+
+**Nothing watches behind the cart, inching or not.** Backwards it goes at up to 0.3 m/s and stops for nobody and nothing. You look.
+
+**Turning.** Turning on the spot swings the tail 0.57 m round the axle, so the cart needs 1.15 m of free width to turn round. The safety
+monitor refuses a turn that would bring the cart within 5 cm of something the 2D LiDAR has seen, inching too. What stands beside or behind the tail
+it may never have seen: you watch the tail. In a door this means: **line up before the door, then go straight.** Halfway through,
+the frame is so close that most corrections are refused. Let the stick go straight, or back out straight and try again.
+
+Simulation only, a clumsy made-up driver who starts crooked in the opening and keeps correcting, 20 tries for each width:
+
+| Smallest gap allowed when turning | 0.80 m door | 0.85 m door | 0.90 m door |
+| --- | --- | --- | --- |
+| 5 cm (as it is) | 17 through, 1 touched the frame | 16 through, 0 touched | 15 through, 1 touched |
+| 3 cm | 20 through, 4 touched | 17 through, 1 touched | 18 through, 1 touched |
+| 1 cm | 19 through, 2 touched | 18 through, 0 touched | 19 through, 1 touched |
+
+The others were still waiting in the door after 25 s. Of 18 tries that began 0.9 m before a door (up to 15 cm off, or crooked), all went through without
+one refused turn. So the gap stays at 5 cm: a smaller one is not clearly better, and it is the same number everywhere.
 
 ## Laptop view
 
@@ -248,5 +273,5 @@ the device is open; version 3.3.0 for Jazzy picks the first pad whose name match
 locked); Linux 6.8 `net/bluetooth/hci_core.c` (LE supervision timeout 0x2a = 420 ms) and `drivers/hid/hid-playstation.c`;
 BlueZ `src/main.conf`; Bluetooth Core Specification (link supervision timeout default 0x7D00 = 20 s); SDL2
 `SDL_hidapi_ps5.c`; xpadneo documentation (atar-axis.github.io/xpadneo); Raspberry Pi 5 launch page (raspberrypi.com).
-The rules: `cart_perception/cart_perception/hand.py`, `pads.py`. The tests: `cart_perception/test/test_hand.py`, `test_pads.py`,
-`tests/teleop_mux_check.py`.
+The rules: `cart_perception/cart_perception/hand.py`, `pads.py`. The tests: `cart_perception/test/test_hand.py`, `test_one_pad.py`,
+`test_doors.py`, `test_pads.py`, `tests/teleop_mux_check.py`.

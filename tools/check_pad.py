@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-import fcntl
 import json
 import os
 import re
@@ -24,9 +23,13 @@ import sys
 import time
 from pathlib import Path
 
+if sys.platform != "linux":
+    sys.exit("This only works on Linux: run it on the cart's computer (docs/drive-by-hand.md).")
+import fcntl  # noqa: E402 - only Linux and macOS have it, and the line above speaks first
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cart_perception"))
-from cart_perception import pads  # noqa: E402
+from cart_perception import pads  # noqa: E402 - found through the path above
 
 SYN, KEY, ABS, SYN_DROPPED = 0, 1, 3, 3
 EVENT = struct.Struct("llHHi")
@@ -43,7 +46,7 @@ class Walk:
     def __init__(self, numbers, rest, poll, say=print, clock=time.monotonic):
         self.n, self.poll, self.say, self.clock = numbers, poll, say, clock
         self.raw = dict(rest)                       # axis code -> last raw value
-        self.down, self.rest = set(), {c: 0.0 for c in numbers.axes}
+        self.down, self.rest = set(), dict.fromkeys(numbers.axes, 0.0)
 
     def take(self, seconds=0.05):
         """Read the pad. Returns the buttons that went down."""
@@ -201,11 +204,11 @@ def write(path, values):
     """Replace the values of these settings in the file and keep everything else, comments too."""
     text = path.read_text()
     for key, value in values.items():
-        line = re.compile(rf"""^(\s*{key}:[ ]*)("[^"\n]*"|[^\s#]+)(.*)$""", re.MULTILINE)
+        line = re.compile(rf"""^(\s*{key}:[ ]*)("(?:[^"\\\n]|\\.)*"|[^\s#]+)(.*)$""", re.MULTILINE)
         if len(line.findall(text)) != 1:
             raise GiveUp(f"{path} has no single line for {key}. Nothing was written.")
         new = json.dumps(value, ensure_ascii=False)
-        text = line.sub(lambda m: m[1] + new + (m[3] if m[3].startswith(" ") or not m[3] else " " + m[3]), text)
+        text = line.sub(lambda m, new=new: m[1] + new + (m[3] if m[3].startswith(" ") or not m[3] else " " + m[3]), text)
     fresh = path.with_name(path.name + ".new")
     fresh.write_text(text)
     os.replace(fresh, path)

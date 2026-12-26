@@ -1,12 +1,14 @@
 """tools/check_pad.py and joy_node's numbering, with a made-up pad and a made-up person. No hardware, no ROS."""
 import importlib.util
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 import yaml
 
 from cart_perception import pads
-from test_hand import CONFIG, REPO, Linux
+from hand_rig import CONFIG, REPO, Linux
 
 spec = importlib.util.spec_from_file_location("check_pad", REPO / "tools" / "check_pad.py")
 check_pad = importlib.util.module_from_spec(spec)
@@ -118,3 +120,21 @@ def test_a_mouse_and_a_motion_sensor_are_no_pads(tmp_path):
     linux.plug("twin", keys=(0x110, 0x111, 0x130))
     linux.plug("other", keys=())
     assert [p.event for p in pads.present(tmp_path)] == ["event3"] and pads.present(Path(tmp_path, "none")) == []
+
+
+def test_a_pad_with_a_quote_in_its_name_can_be_written_twice(tmp_path):
+    f = tmp_path / "gamepad.yaml"
+    f.write_text((CONFIG / "gamepad.yaml").read_text())
+    for name in ('Pad "7" \\ one', 'Pad "8"', "Plain"):
+        check_pad.write(f, {"pad_name": name})
+        assert yaml.safe_load(f.read_text())["hand_drive"]["ros__parameters"]["pad_name"] == name
+
+
+@pytest.mark.parametrize("system,says", [("linux", "This computer sees no gamepad"), ("win32", "only works on Linux"), ("darwin", "only works on Linux")])
+def test_without_ros_without_a_pad_and_not_on_linux_it_says_so_in_a_sentence(system, says):
+    """A plain Python with nothing installed; `fcntl` does not exist on Windows."""
+    code = (f"import sys, runpy; sys.platform = {system!r}; sys.modules.update(fcntl=None) if {system!r} == 'win32' else None; "
+            f"sys.argv = ['check_pad.py', '--list']; sys.path.insert(0, {str(REPO / 'cart_perception')!r}); from cart_perception import pads; "
+            f"pads.present = lambda: []; runpy.run_path({str(REPO / 'tools/check_pad.py')!r}, run_name='__main__')")
+    out = subprocess.run([sys.executable, "-I", "-S", "-c", code], capture_output=True, text=True, check=False)
+    assert out.returncode == 1 and says in out.stdout + out.stderr and "Traceback" not in out.stderr

@@ -95,7 +95,7 @@ def logger(folder, config=None):
 
 
 def recorder(log):
-    out = subprocess.run(["pgrep", "-P", str(log.pid)], capture_output=True, text=True).stdout.split()
+    out = subprocess.run(["pgrep", "-P", str(log.pid)], capture_output=True, text=True, check=False).stdout.split()
     return int(out[0]) if out else None
 
 
@@ -148,9 +148,21 @@ def main():
     log.wait(10)
     res["switched_off_normally"] = "switched off normally" in (runs(folder)[-1] / "notes.txt").read_text() and read_log.read(runs(folder)[-1])[2]
 
-    res["disk_full"] = "skipped (needs root)"
+    res["disk_full"] = full_disk(cart)
+    ok = (res["starts"] and res["starts_again_after_it_was_killed"] and res["switched_off_normally"] and not res["topics_missing"]
+          and res["killed_log_reads_s"] > 20 and res["power_cut_log_reads_s"] > 2
+          and max(v for k, v in res.items() if k.startswith("publish_ms")) < 50
+          and (isinstance(res["disk_full"], str) or res["disk_full"]["logger_still_there"] and res["disk_full"]["publish_ms"] < 50))
+    print(json.dumps({"all_pass": bool(ok), **res}, indent=1))
+    sys.stdout.flush()
+    os._exit(0 if ok else 1)
+
+
+def full_disk(cart):
+    """How long a sender waits while the logger's disk is full."""
+    res = {"disk_full": "skipped (needs root)"}
     small = Path(tempfile.mkdtemp(prefix="cart_log_small_"))
-    if os.geteuid() == 0 and subprocess.run(["mount", "-t", "tmpfs", "-o", "size=12m", "none", small]).returncode == 0:
+    if os.geteuid() == 0 and subprocess.run(["mount", "-t", "tmpfs", "-o", "size=12m", "none", small], check=False).returncode == 0:
         try:
             cfg = small.parent / (small.name + ".yaml")
             cfg.write_text(yaml.safe_dump(dict(topics=CONFIG["topics"], limits=dict(max_total_mb=1000, keep_free_mb=0, file_minutes=10, file_mb=1))))
@@ -162,14 +174,8 @@ def main():
             log.send_signal(signal.SIGINT)
             log.wait(10)
         finally:
-            subprocess.run(["umount", "-l", small])
-    ok = (res["starts"] and res["starts_again_after_it_was_killed"] and res["switched_off_normally"] and not res["topics_missing"]
-          and res["killed_log_reads_s"] > 20 and res["power_cut_log_reads_s"] > 2
-          and max(v for k, v in res.items() if k.startswith("publish_ms")) < 50
-          and (isinstance(res["disk_full"], str) or res["disk_full"]["logger_still_there"] and res["disk_full"]["publish_ms"] < 50))
-    print(json.dumps({"all_pass": bool(ok), **res}, indent=1))
-    sys.stdout.flush()
-    os._exit(0 if ok else 1)
+            subprocess.run(["umount", "-l", small], check=False)
+    return res["disk_full"]
 
 
 if __name__ == "__main__":

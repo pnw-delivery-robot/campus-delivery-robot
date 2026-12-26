@@ -57,8 +57,9 @@ check this), and how far the cart gets from 0.55 m/s **if** it brakes at the 0.8
 The curb detector's speed limit is not in the table: when it is old (0.4 s) or never came, the cart goes on at 0.5 m/s at most
 (`curb_unknown_speed`). A limit that is not a number or is negative is ignored and ages like a missing one.
 
-**Do not let the cart drive itself on real ground yet:** once a silent sensor is back, the autopilot carries on by itself after 1 s.
-Jih decided on 26 Dec 2026 that it must wait for a button press; that comes with the controller code, in the next pull request.
+Once a silent sensor is back the safety monitor lets commands through again after 1 s. The autopilot still waits: `hand_drive` keeps it
+locked out until a person presses Start or `R` (Jih, 26 Dec 2026; "Driving by hand" below). That lock is in the command mux, so it works
+only when `control.launch.py` runs. A program that sends to `/cmd_vel_in` past the mux is not held back.
 
 It starts stopped, and after missing data it waits for 1 s of good data. Missing data also stops reversing and
 turning. `perception.launch.py lidar3d:=false` drives without the 3D LiDAR; the status then says
@@ -143,6 +144,7 @@ bring the cart's outline to within 5 cm (`turn_margin`) of a `/scan` point; the 
 
 A forward curve that would touch stops the cart; a backward one goes straight back. Something already inside the 5 cm blocks
 only the direction that brings it closer. A refused turn comes back after 1 s without a reason.
+Inching by hand keeps the same 5 cm (what that means in a door: `docs/drive-by-hand.md`).
 
 Tried in a small simulation, **not on hardware**: 400 turns of a full circle at 0.4 rad/s, one or two thin poles within
 0.8 m, 1 cm LiDAR noise, 0.25 s delay.
