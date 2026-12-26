@@ -176,7 +176,7 @@ The tests are in `unity/com.pnw.campus-sim/Tests/EditMode/CampusScaleTests.cs` a
 | Test | Needs | Proves |
 | --- | --- | --- |
 | `CampusExportTests.Manifest_IsSchema1InMetresAndSimulationOnly` | the export | the manifest is the format this package reads |
-| `CampusExportTests.Route_WaypointsAddUpToTheRouteLength` | the export | the route's waypoints, height included, add up to `route.length_m` within 0.1 m (356.155 against 356.2 m in the export of 10 Dec) |
+| `CampusExportTests.Route_WaypointsAddUpToTheRouteLength` | the export | the route's waypoints, height included, add up to `route.length_m` within 0.1 m (0.05 m apart in the export of 10 Dec) |
 | `CampusExportTests.ImportedModel_AnchorsSitWhereTheContractPutsThem` | the export | glTFast's own conversion puts east on +X, north on +Z, up on +Y, within 1 mm, before anything is aligned |
 | `CampusScaleTests.Scene_AnchorDistancesAre100And10Metres` | the built scene | 1:1: 100.000, 100.000 and 10.000 m within 1 mm |
 | `CampusScaleTests.Scene_IsNotMirrored` | the built scene | handedness: `Dot(Cross(east, up), north)` is +1 (the comment on the test works out why +1 and not -1 in Unity's left-handed frame) |
@@ -261,7 +261,7 @@ page was read.
 | The C# parses | Roslyn 4.8 (C# 9, the language Unity 6 compiles) and tree-sitter-c-sharp, every `.cs` under `unity/` |
 | The package's own C# binds | compiled with Roslyn against hand-written stubs with the signatures above (no errors, no warnings). Proves names and types only, not behaviour |
 | The second pass (layers, doors, people, lawn drag, walk-around camera, URP menu) | [life.md](life.md#verified-against-source-and-never-run) |
-| The tests' numbers hold on the real export | a numpy emulation of glTFast's conversion on the export of 10 Dec: anchors where the contract says, all 17 buildings within 0.0000 m of their boxes, every ray meets its own floor slab first at u = 0.160, route 356.155 m against 356.2 m |
+| The tests' numbers hold on the real export | a numpy emulation of glTFast's conversion on the export of 10 Dec: anchors where the contract says, all 17 buildings within 0.0000 m of their boxes, every ray meets its own floor slab first at u = 0.160, the route's length within 0.05 m |
 
 **Never run in Unity**: the package resolving in the Package Manager; any compile; glTFast importing
 `campus.glb` and the layer GLBs (time, memory, materials, textures); the scene build, including the layers, the

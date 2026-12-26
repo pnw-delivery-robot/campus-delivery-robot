@@ -24,8 +24,8 @@ front hang 32 mm above the ground. They only touch it when the cart tips forward
 | Brakes | a spring brake on each wheel. It clamps when the power is cut | none |
 | Casters | 150 mm swivel, 0.36 m behind the drive axle | 150 mm swivel, 0.39 m behind |
 | Tipping forward | the two small front wheels, and a foam bumper | nothing |
-| Top speed | limited to 0.60 m/s | 0.85 m/s |
-| Driving time | about 2.4 hours, because the brakes need power to stay open | about 3.9 hours with the 3D LiDAR |
+| Top speed | 0.60 m/s, 0.55 m/s when it drives itself | the same |
+| Driving time | about 2.4 hours, because the brakes need power to stay open | about 4.2 hours with the 3D LiDAR |
 | Drawings to make it from | cut files, print files and a parts list | none |
 
 The CAD thread is already on the next version: stronger front wheels, other casters, corrected wiring. It is not on GitHub yet, so it is

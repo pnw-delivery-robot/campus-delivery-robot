@@ -23,11 +23,14 @@ from collections import Counter, defaultdict
 from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass, replace
+from functools import partial
 from pathlib import Path
 
 import functions as fn
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import repo_git  # noqa: E402 - found through the path above
 SOURCES = ["*.py", "*.cs"]
 CONFIG = ["ruff.toml", "pyrightconfig.json"]
 NOT_JUDGED = re.compile(r"^(\.claude|docs)/|/planted/")   # vendored skills; dated report scripts; bad on purpose
@@ -69,8 +72,7 @@ class Finding:
 # ---- the two sides ---------------------------------------------------------------------------------------------------
 
 
-def git(*args: str) -> str:
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+git = partial(repo_git.git, cwd=ROOT)
 
 
 def snapshot_working_copy(target: Path) -> None:
