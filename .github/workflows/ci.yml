@@ -76,6 +76,8 @@ jobs:
         run: python tools/check_cart.py --quick
       - name: The made-up people on campus keep to PNW's calendar and the pass lines
         run: pip install numpy networkx && python tests/campus_crowds_check.py
+      - name: Steering logic tests (local ground, snow filter, route)
+        run: cd cart_navigation && python -m pytest -q test
       - name: Parts of the campus tools
         run: cd tools && python -m pytest -q tests
       - name: The wiki job never replaces an edit made on the wiki

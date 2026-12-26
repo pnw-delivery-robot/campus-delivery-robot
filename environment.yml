@@ -27,6 +27,13 @@ dependencies:
   - ros-jazzy-nav2-route
   - ros-jazzy-nav2-msgs
   - ros-jazzy-nav2-lifecycle-manager
+  - ros-jazzy-nav2-controller     # these seven: cart_navigation/launch/navigation.launch.py
+  - ros-jazzy-nav2-mppi-controller
+  - ros-jazzy-nav2-planner
+  - ros-jazzy-nav2-smac-planner
+  - ros-jazzy-nav2-behaviors
+  - ros-jazzy-nav2-bt-navigator
+  - ros-jazzy-nav2-collision-monitor
   - ros-jazzy-foxglove-bridge
   - ros-jazzy-twist-mux           # who drives: gamepad > keyboard > autonomy
   - ros-jazzy-joy                 # gamepad
@@ -47,5 +54,6 @@ dependencies:
   - compilers
   - pyyaml
   - numpy
+  - scipy
   - matplotlib
   - pillow

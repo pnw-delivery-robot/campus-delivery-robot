@@ -1,5 +1,35 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (main merged into the Nav2 steering branch) · Claude, for Jih · feat/nav2-steering
+Did: `main` with the safety monitor (74) and the new cart drawing (73) merged in, so that the steering branch merges cleanly again. Conflicts only in the
+log files and in CI's list of tests. The outline Nav2 uses is now the one in `params/cart.yaml`; before, the drives took it from the open pull request.
+Evidence: 35 steering tests, the speed, route and code checks pass. SIMULATION ONLY, with 74's last version: 11 of 12 more drives pass; the twelfth is the known slow
+stop after a dead sensor (1.05 s, line 0.6 s).
+Next: a position for the cart, then the long routes again. That work is not on this branch.
+
+## 2026-12-26 (the result of the Nav2 steering drives) · Claude, for Jih · feat/nav2-steering
+Goal: the 72 final drives announced in the entry below, once, against the pass lines written before them.
+Results, SIMULATION ONLY: short drives 23 of 23 to the goal by day and 16 of 16 in made-up snow (safety monitor on the cloud without flakes), 10 of 10
+call a person when there is no way, nothing touched. **Two lines fail:** long routes 12 of 15 (line 90 %), and 0.95 to 1.53 s to stand after a sensor
+dies (line 0.6 s, announced). One contact in a long drive came from a person our test had placed inside the cart.
+Found: a hairpin within 1.6 m stops the cart in 3 of 5 later drives; without a real position a 35 m drive drifts 1.2 m; one costmap was silent after 15 of 72 starts
+(1 in 5, not 1 in 6 as below), healed by one reset, cause unknown, and it is not the shared-memory transport.
+Did: part 2 of `docs/ideas/2026-12-26-nav2-steering.md`, its row in the ideas list, one line in `cart_navigation/README.md`. No code changed.
+Next: Jih decides about the snow filter and whether this is kept; a position for the cart, then the long routes again.
+
+## 2026-12-26 (Nav2 steers round things, for review) · Claude, for Jih · feat/nav2-steering
+Goal: Jih, 25 Dec: "we don't want the car to be constantly stuck on anything"; 26 Dec: "Open it", to a pull request with the Nav2 steering for review.
+Did: `cart_navigation` is now a ROS 2 package: Nav2's settings with the cart's numbers from `params/cart.yaml`, heights over the local
+ground so that a ramp is not a wall, a filter for falling snow, a start check, and the route in pieces of at most 10 m. The safety
+monitor is untouched and keeps the last word. 35 tests of the logic, run in CI; seven Nav2 packages and scipy in `environment.yml`.
+Evidence, SIMULATION ONLY: three rounds of drives with the real Nav2 and pull request 74's safety monitor. The rounds found among others: ramps
+taken for walls, gaps too narrow for the safety monitor, the person beside the cart blocking every plan, and a costmap that is silent
+after the start in about 1 of 6 starts (Nav2 is then reset once). `navigation.launch.py` was started and its programs came up. The pass lines for
+the final drives are in `docs/ideas/2026-12-26-nav2-steering.md`, written before them.
+Found while looking for existing functions: `cart_perception.sweep3d` already reads clouds and turns them into base_link, so it is used.
+Not done: anything on hardware, Unity (no lidar, no ROS 2 link), a position, the walk map, timing on the Pi or the Jetson.
+Next: the final drives, once; then Jih decides about the snow filter in front of the safety monitor (`cart_navigation/README.md`).
+
 ## 2026-12-26 (the tenth drawing in the simulators; the cart branch tidied for main) · Claude, for Jih · cad/sensor-mounts
 Goal: the drawing's weight, casters and balance changed, so test it again; then make this branch agree with main.
 Evidence, SIMULATION ONLY, the last simulated cart against the tenth drawing on the same trips, rules written first: hard 12 m test, failed or dangerous of 400: 54 -> 45 in
