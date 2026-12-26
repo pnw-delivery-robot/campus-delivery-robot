@@ -22,7 +22,6 @@ import math
 import shutil
 from pathlib import Path
 
-import campus_buildings as cb
 import campus_ground as cg
 
 ROOT = Path(__file__).resolve().parents[1]
