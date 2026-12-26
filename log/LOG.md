@@ -1,5 +1,15 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (three faults of the Nav2 steering fixed) · Claude, for Jih · feat/nav2-steering
+Goal: Jih, 26 Dec: "Add and open", to the fixes found while testing a position for the cart: into this branch.
+Did: (1) the wide costmap is sent whole every time (`always_send_full_costmap`). Before, it went out once, and a program that missed it waited for ever: the
+slow starts whose cause was unknown. (2) The planner plans turns of 0.80 m radius, not 0.60 m, the least the controller will drive: at the limit
+the cart crept round a U-turn at 0.03 m/s and gave up. (3) The start check reads only the part of the walk map round the cart. With a map of the whole campus it read 40
+million cells at every step, and the trip never began. Two tests more, 37 in all.
+Evidence, SIMULATION ONLY, with these three, a position program and a change in how goals are chosen, both not on this branch: 47 of 47 starts within 6.3 s, the old long routes 18
+of 18 (12 of 15 before). The three were not driven alone, so pass line 4 of `docs/ideas/2026-12-26-nav2-steering.md` stays failed for this branch.
+Next: Jih reviews this branch; the position program comes as a pull request of its own.
+
 ## 2026-12-26 (main merged into the Nav2 steering branch) · Claude, for Jih · feat/nav2-steering
 Did: `main` with the safety monitor (74) and the new cart drawing (73) merged in, so that the steering branch merges cleanly again. Conflicts only in the
 log files and in CI's list of tests. The outline Nav2 uses is now the one in `params/cart.yaml`; before, the drives took it from the open pull request.

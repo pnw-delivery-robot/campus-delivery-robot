@@ -64,6 +64,14 @@ a few metres, from light to extreme snow ([CADC](https://arxiv.org/abs/2001.1011
 - *What a second agent found before these drives:* the feeder crashed on a new route, a cart that had called a person could still be driven by
   Nav2, and it started a trip with the cart looking the wrong way. All three were fixed first. It also showed that the snow filter can hide thin, dark or small things.
 
+**Found afterwards, and fixed** (26 December, while testing a position for the cart; no new run of the pass lines for this branch alone):
+
+- *The slow starts.* Nav2 sent the wide costmap whole only once. A program that missed that message waited for ever. Now it is sent whole every time.
+- *The turn it got stuck in.* The planner drew turns as tight as the controller will drive them, 0.60 m. It now plans 0.80 m.
+- *A campus-sized map.* The start check read the whole walk map at every step, 40 million cells, and the trip never began. It now reads the part round the cart.
+
+With these, a position program and a change in how goals are chosen, neither of them here yet, the same long routes reach the end in 18 of 18 drives.
+
 **Kept or dropped:** not decided. The short drives are good enough to go on with; line 4 waits for a position. Jih decides, and also whether the
 safety monitor may read the cloud without the flakes ([the question](../../cart_navigation/README.md)).
 

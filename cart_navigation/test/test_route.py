@@ -54,6 +54,16 @@ def test_a_costmap_without_the_walk_map_is_noticed():
     assert shows_map(turned, grid(walk), (0.0, 0.0, math.pi / 2)) is True
 
 
+def test_on_a_map_of_the_whole_campus_only_what_is_round_the_cart_counts():
+    walk = np.zeros((1500, 1500), int)                                               # 150 m by 150 m, the cart in the middle of it
+    walk[700:710, 700:760] = walk[750:760, 700:760] = 100
+    walk[100:140] = 100                                                              # walls 60 m away: not on the costmap, not to be missed there
+    near = walk[700:760, 700:760]
+    assert shows_map(grid(near, x=70.0, y=70.0), grid(walk), (0.0, 0.0, 0.0)) is True
+    assert shows_map(grid(np.zeros((60, 60), int), x=70.0, y=70.0), grid(walk), (0.0, 0.0, 0.0)) is False
+    assert shows_map(grid(near), grid(walk), (300.0, 300.0, 0.0)) is None            # off the map
+
+
 def test_room_for_a_goal():
     costmap = np.zeros((60, 60), int)
     costmap[20:30, 40:50] = 99

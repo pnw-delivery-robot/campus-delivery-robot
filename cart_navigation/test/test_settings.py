@@ -34,3 +34,10 @@ def test_nothing_looks_behind_the_cart_so_it_never_reverses_or_turns_on_the_spot
 
 def test_what_nav2_asks_for_goes_through_the_mux():
     assert settings()["collision_monitor"]["ros__parameters"]["cmd_vel_out_topic"] == "cmd_vel_auto"
+
+
+def test_faults_found_in_long_drives_stay_fixed():
+    s = settings()
+    assert s["global_costmap"]["global_costmap"]["ros__parameters"]["always_send_full_costmap"]        # else 1 start in 5 waited for a map sent once
+    planned = s["planner_server"]["ros__parameters"]["GridBased"]["minimum_turning_radius"]
+    assert planned > s["controller_server"]["ros__parameters"]["FollowPath"]["AckermannConstraints"]["min_turning_r"]        # room to steer in a U-turn

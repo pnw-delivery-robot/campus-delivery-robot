@@ -144,6 +144,7 @@ global_costmap:
     ros__parameters:
       update_frequency: 2.0
       publish_frequency: 1.0
+      always_send_full_costmap: true    # otherwise the whole map goes out once, and who missed that one waited for ever (1 start in 5)
       global_frame: map
       robot_base_frame: base_link
       rolling_window: true              # 24 m round the cart; the long route comes from the Route Server, not from here
@@ -200,7 +201,7 @@ planner_server:
     GridBased:                          # knows the cart's outline and that it cannot reverse; NavFn planned through 0.45 m gaps
       plugin: "nav2_smac_planner::SmacPlannerHybrid"
       motion_model_for_search: "DUBIN"  # forward only: nothing looks behind the cart
-      minimum_turning_radius: 0.60
+      minimum_turning_radius: 0.80      # wider than the cart's own limit: planned at the limit, it crept round a U-turn at 0.03 m/s and gave up
       angle_quantization_bins: 72
       downsample_costmap: false
       tolerance: 0.4
