@@ -7,13 +7,13 @@ import random
 from pathlib import Path
 
 import pytest
+from cart_perception.core import WheelFault
 from cart_base.heartbeat import Heartbeat
 from cart_base.roboclaw_core import Config, Driver
 from cart_base.wheel_watch import WheelWatch
 from conftest import CART
 from fake_roboclaw import FakeRoboClaw
 from test_heartbeat import Loop
-from older_wheel_rule import WheelFault
 
 PIECES = json.loads(gzip.decompress((Path(__file__).parent / "recorded_wheels.json.gz").read_bytes()))
 

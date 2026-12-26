@@ -1,5 +1,15 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (the tenth drawing in the simulators; the cart branch tidied for main) · Claude, for Jih · cad/sensor-mounts
+Goal: the drawing's weight, casters and balance changed, so test it again; then make this branch agree with main.
+Evidence, SIMULATION ONLY, the last simulated cart against the tenth drawing on the same trips, rules written first: hard 12 m test, failed or dangerous of 400: 54 -> 45 in
+simulator 1, 39 -> 33 in simulator 2. Whole route with flat walkways "from memory" (nobody measured them), 325.5 m: arrives alone 58 -> 57 of 60 and 149 -> 149 of 150, no real failure. Not
+worse in any test. The steering used there exists only in the simulators. A hard shove forward (34 N.s) tips it in 2 of 20 tries in one simulator and 20 of 20 in the
+other, before and after: only a real push test can tell. Earlier whole-route results used 375 m, an old length: about 28 instead of 32 of 100 trips would not arrive by length alone.
+Did: main merged (speeds only in `params/cart.yaml`, the stop software, one route length). The code checks found 114 things on this branch, now 0. The safety code in
+`cart_base` was cut into smaller steps: old and new gave the same output over 220,000 random steps each. `tools/check_cart.py`: 0 fail, 2 below aim.
+**Not ready to build**: the list is in `docs/cart-explained.md`.
+
 ## 2026-12-26 (tenth CAD round closed: rubber casters, 23 kg, one command for every check) · Claude, for Jih · cad/sensor-mounts
 Goal: act on the review council's findings; put in the project lead's decision (D-032: rubber rear casters, the empty cart may weigh 23.0 kg); clear the leftovers; one page on how the cart works.
 Did: the council's findings are fixed in the drawing and the build guide, with a check for each (`cad/src/check_all.py`). A second brake relay K11 and two real circuit boards (Electrical). Casters, limit, parts list and documents follow D-032. New: `tools/check_cart.py` (all cart checks, one table; `--quick` in CI), `tools/weight_checks.py`, `docs/cart-explained.md`. The start test's words name K9 and K11; the motor driver takes its top speed from the params, no copy.
@@ -7,6 +17,49 @@ Evidence, drawing, hand sums and program tests only: `check_cart.py` 9 pass, 2 b
 Problems found: two margins are under their aim: tipping forward with badly placed cargo down a ramp 1.12 (aim 1.5), two brakes on 1:12 1.86 (aim 2). Test 13's loaded pull may slip on paper. A shove of 34 N s now throws the cart over its front wheels in our flat model (simulation only); lighter, it survived. The guide called the antenna the highest point; it is the plate behind the 3D LiDAR, 868 mm. The committed parts list and two cut files were older than the model; they are compared now.
 Not done: no trip simulated with the new weight and casters; no place for the GPS receiver board and the USB-to-Ethernet adapter; nothing in Unity itself was run; nothing bought, built or measured.
 Next: measure one brake (test 0a); find room to move the battery back; place the two boards; weigh the first parts.
+
+## 2026-12-26 (a second agent tried to break the stop software) · Claude, for Jih · feat/stop-on-silence
+Goal: somebody who did not write the safety monitor looks for a way to make it drive when it must not.
+Found and fixed: a scan that was cut short, or had a dead sector ahead, counted as "clear" and the cart drove on; now any hole over 5 degrees in the
+230 degree view is `no-data:2d-lidar`. A thin leg against the bumper, or a hand on the LiDAR, was taken for the cart itself; now it stops driving forward.
+Evidence: `cart_perception/test` 153 passed; 13 of the 14 new cases fail without the fixes. Simulation, braking at an assumed 0.8 m/s2, contacts with standing
+things: driving 7 of 300 before (main), 0 of 900 now; turning on the spot 128 of 300 before, 11 of 500 now, mostly things behind the LiDAR's view. **Run under real
+ROS 2 Jazzy in the cloud**, three times each, publisher killed, time to a zero command: 2D LiDAR and curb sensors 0.37 to 0.42 s, 3D LiDAR 0.34 to 0.47 s,
+`/odom` and commands 0.30 to 0.32 s. No real sensor and no cart.
+Still open: somebody who walks into the cart's way and never stops is touched in 109 of 200 made-up meetings as long as nothing publishes `/odom` (0 of 200 with it).
+A LiDAR that repeats one old picture with new time stamps is not noticed. In a tight corner only straight reverse is left, and nothing watches behind.
+
+## 2026-12-26 (turning beside something, silent odometry, old values) · Claude, for Jih · feat/stop-on-silence
+Goal: the rule "stop for anything in front, a silent LiDAR means stop, no driving on with the camera", also for turning and for old values.
+Did: (1) `too-close-to-turn`: no turn, on the spot or in a curve, that would bring the cart's outline to within 5 cm of a `/scan` point while it
+reacts and brakes (8.4 degrees at 0.4 rad/s). That look alone misses the rear corners, because the LiDAR loses a point long before they get
+there, so a point about to drop out of sight is followed 60 degrees on. The other direction and straight driving stay free. (2) `/odom` heard
+and then silent for 0.3 s, late or not a number: `no-data:odom`. Never heard: as before, and the status says `odom=never-heard`;
+`require_odom` (false) forbids that too. (3) `lidar_obstacles` no longer uses a tilt or odometry older than 0.3 s; a curb speed limit that is
+not a number, negative, old or missing can only slow the cart down (0.5 m/s). A negative one used to drive it backwards. (4) `_update` had 35
+paths and is now small named methods. Left as they were: reversing at up to 0.3 m/s with nothing watching behind, and starting again by itself
+1 s after a silent sensor is back.
+Evidence, SIMULATION AND LOGIC TESTS ONLY: `cart_perception/test` 139 passed (110 before; 26 fail on the old code). The split alone: 600,000
+random steps, old and new side by side, every output the same. With the new stops: 1,200,000 steps, never faster, never the other way, and every
+difference is one of the three new reasons. 400 full turns near thin poles: 163 hit before, 129 with the first look alone, 11 with both, all 11
+with a pole behind the LiDAR's view from the start; 55 of 237 harmless turns are refused too. From 0.55 m/s the cart gets 0.38 m (`/odom`,
+commands), 0.44 m (2D LiDAR, curb sensors) or 0.49 m (3D LiDAR) after the last message, if it brakes at the assumed 0.8 m/s2.
+**Not run under real ROS 2, nothing on hardware.** All limits provisional.
+Didn't finish: a turn right after a doorway: the rear corners are still between the posts and the LiDAR has lost them. Beside a wall under 36 cm
+from the tyre the cart can't turn away on the spot, and in a 0.85 m corridor it can't turn at all, only drive on: a planner has to know.
+Next: a button press before the cart starts again after a silence; `/odom` from the motor driver, then remembering what dropped out of sight.
+
+## 2026-12-26 (people on campus from a class timetable; MiroFish tried) · Claude, a session in the cloud · feat/campus-crowds
+Did: Jih, 25 Dec: "add scheduled mirofish for campus. update doc for mirofish simulation, I really need the bot to see that the campus would
+behsve like a campus", and to add SUMO and AgentSociety where they fit. New `tools/campus_crowds/` (people from PNW's calendar and a
+partly guessed timetable, walked by SUMO 1.29.0 over the route graph, the cart among them with its own stopping rule), numbers in
+`params/campus_day.yaml`, check `tests/campus_crowds_check.py`, how it works in `docs/campus-crowds.md`. Pass lines were written before any run.
+Results, SIMULATION ONLY, invented people, 60 random weekdays: the cart at 0.55 m/s stuck on 0 of 60 trips (longest stand 52 s), middle
+trip 2.3 % slower; at the old 0.80 m/s 1 of 60 stuck, at the same corner; walking speed 1.32 m/s; **the shape of a day FAILS**: the middle walk has 0.28 of the 4-hour count that counts on five US campuses expect. MiroFish's
+engine dropped: over 30 minutes for one what-if, and its made-up students copied each other. AgentSociety read, not run.
+Records: `docs/ideas/2026-12-26-*.md`.
+Not done: PNW's real class times, any count of real people, the same people in Unity.
+Next: the real timetable, one 30-minute count.
 
 ## 2026-12-26 (buildings.py split into the parts it is made of) · Claude, for Jih · clean/split-buildings
 Goal: Jih, 26 Dec: "split the code too". The second of the long files.
@@ -336,6 +389,31 @@ the hybrid frame is not lighter (about 6.1 kg before, 6.3 now).
 Didn't finish: the post's shake just meets the goal (32 against 30 a second, with joints glued in the model); the front brackets at its foot are not proven; nothing is in
 `cart.py`, the params or `checks.py`; no part made or bought.
 Next: tests 1 and 2 of `tests.md`; then the drive wheel and its bearing.
+
+## 2026-12-24 (curbs up close, empty lawn, people walking in) · Claude, for Jih · feat/stop-on-silence
+Goal: put the perception review's findings on the safety monitor into the ROS code, smallest version, checked by geometry first.
+Did: (1) the curb detector also looks at the near spot's height (8 cm): closer than 0.5 m both spots lie on the lower ground and the
+slope said "ok". Start-up zeroing takes only ground within 4 cm, so a cart switched on at a curb stays still. (2) At a drop-off only
+straight back is left. (3) An empty lawn is no dead 2D LiDAR if the open arc's rays arrive, the cart's own frame is seen and the 3D LiDAR
+is on; needs full-circle scans. (4) Stops for people who would walk into the cart within 1.8 s (`core.Tracker`); needs `/odom`, off until
+something publishes it. (5) Data age from the time stamp once the clocks agreed; too old stops at once. The 3D height limit stays at 8 cm.
+Evidence, SIMULATION ONLY (random encounters, made-up mix, people who never dodge), 1,200 pairs: cart moving at contact 119 (9.9 %) -> 34
+(2.8 %); without `/odom` 110 (9.2 %), so nearly all of the gain waits for the motor driver. 200 curb encounters: 6 driven off -> 0.
+Stops for nothing, 5 runs, per 100 m: empty lawn 94 -> 73, people beside 60 -> 76: still far too many, mostly 3D LiDAR noise.
+A second reviewer found and fixed two more (a blind strip in an empty scan, a sensor clock running ahead) and that a taped curb sensor
+read as "rise": closer than 10 cm is now no reading. `cart_perception/test` 110 passed (65 old, 45 new). 72,000 random fault steps, old and new code side by side: the new one moved where
+the old one stood only after an empty-lawn scan. **Not run under real ROS 2, nothing on hardware.** All limits provisional.
+Didn't finish: nothing sees an edge beside or behind the cart, or people behind it.
+Next: `/odom` from the motor driver; the real 3D LiDAR's noise; how many returns the real frame gives.
+
+## 2026-12-24 (silence means stop: the safety monitor) · Claude, for Jih · feat/stop-on-silence
+Goal: the whole-cart check Jih asked for found that the cart kept its last speed when commands or sensors went silent.
+Did: the safety monitor sends `/cmd_vel` 20 times a second and sends zero without a command for 0.3 s, without fresh 2D LiDAR, 3D LiDAR or either curb sensor, with an almost empty scan, or when ROS time stands still. It
+starts stopped. Each curb sensor reports for itself (`/perception/drop_left`, `drop_right`), so a dead one no longer hides the other. Reversing at most 0.3 m/s, turning at most 0.4 rad/s, since nothing looks behind.
+`use_sim_time` is now false by default. `core.WheelFault` (a dead motor or encoder) is written and tested, not wired in: nothing publishes wheel speeds.
+Evidence: `cart_perception/test` 65 passed; 45 of them fail on the old code; a second reviewer's 1,500-step random fault run (fake ROS) found no wrong movement. **Not run under real ROS 2, nothing on hardware.** All limits provisional.
+Didn't finish: if the Pi, the monitor or the USB cable dies, only the motor driver's own timeout can stop the cart, and there is no driver in the repo; `cart_perception/README.md` lists what it must do.
+Next: a bench try with real sensors; the driver.
 
 ## 2026-12-24 (round 3 run in Unity on a separate copy) · Claude, the campus session in the cloud · feat/campus-round-3
 Did: the entry below, with main at 2379f2c and the private interiors, built and tested in Unity on Jih's Mac, in a copy.

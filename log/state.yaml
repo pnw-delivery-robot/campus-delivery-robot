@@ -14,7 +14,7 @@ deliverables:
   ros_launch_bridge: working   # control.launch.py (mux, teleop) for the real cart; the Gazebo launch and bridge removed (D-024)
   cad: working          # concept v2; 26 Dec: 635 parts, check_all.py and tools/check_cart.py ok; 25 Dec: anti_tip.py, two anti-tip wheels on flat arms, bumper on a rail between them, checks.py ok with 536 parts (provisional); 24 Dec: 5204 motors, goBILDA pillow blocks, wheel and hub (provisional), drive axle fit check; real mounts for sensors, motors, casters and electronics in cart.py (provisional), computer checks only
   routing_interface: in_progress
-  perception: in_progress   # MVP in sim
+  perception: in_progress   # MVP in sim; 24 Dec: silence means stop, curbs under 0.5 m, people walking in (needs /odom, not published yet) in the safety monitor; 26 Dec: no turn into something close that the 2D LiDAR sees, stop when /odom goes silent; nothing watches behind; logic tests and made-up simulations only
   eval: in_progress
   repo_ci: working        # CI green on GitHub 2026-12-02
   dev_env: in_progress   # Linux verified; Mac: env, build, teleop start; Unity 6000.3.30f1 and the CLI run (10 Dec); Gazebo no longer needed (D-022)
@@ -23,12 +23,14 @@ deliverables:
   code_checks: working   # 26 Dec: tools/quality/, new findings only; planted faults found (LOG)
   overview_docs: working   # GOAL, how-it-works, ideas (25 Dec), current-design (26 Dec); links checked; the idea template not used yet
   agent_skills: working   # 24 Dec: cad-orchestrator written, no round run yet (LOG)
+  campus_crowds: in_progress   # 26 Dec: invented people from a partly guessed timetable, SUMO; cart stuck 0 of 60 trips; shape of a day fails; MiroFish's engine dropped; not in Unity; simulation only
   robustness_dr: working   # simulation only
 known_issues:
   - tipping_forward_with_badly_placed_cargo_downhill_1p12_times_the_brakes_aim_1p5   # 26 Dec, docs/reports/2026-12-26-cad-round-10/, BLOCKERS
   - two_brakes_hold_1p86_times_a_1_in_12_ramp_loaded_aim_2_one_alone_0p93   # 26 Dec, by hand
   - gps_receiver_board_and_usb_ethernet_adapter_have_no_place_in_the_drawing   # 26 Dec
   - unity_cart_does_not_build_the_anti_tip_wheels_cart_json_carries_them   # 25 Dec
+  - campus_crowds_bunch_at_class_changes_about_four_times_more_than_published_counts   # guessed timetable; docs/ideas/2026-12-26-sumo-class-change.md
   - grass_numbers_are_chosen_not_measured_rolling_resistance_0p2_plus_0p2_per_mps_lip_1p5_cm   # docs/reports/2026-12-09-grass/
   - ground_friction_has_no_effect_in_the_finalized_gazebo_build_only_the_wheels_friction_counts   # DART 6.19.5, gz-physics 7.5.0; history (D-022)
   - simulated_motors_have_a_flat_torque_cap_with_the_default_cap_the_cart_does_not_slow_on_grass   # BLOCKERS
