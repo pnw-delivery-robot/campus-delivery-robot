@@ -7,6 +7,8 @@ Did: `docs/reports/README.md` lists all 42 reports by subject and says they desc
 on a report that the index misses. The log, the decisions and the dated reports are not read: they may name what is gone.
 Found by it and fixed: `cad-iterate` sent people to `cad/src/body.py`, which is gone; two paths in `docs/unity/python-bridge.md`.
 Not checked: addresses on the web, and anchors inside a page.
+Also: `tools/quality/check.py` read types from whatever Python packages a computer had, so CI found problems that a run at home did not.
+It no longer looks at installed packages: two environments, one with numpy and shapely and one without, now both count 957.
 
 ## 2026-12-26 (one copy of each small campus helper) · Claude, for Jih · clean/shared-geometry
 Goal: Jih, 26 Dec: clean the code. First the copied helpers that `tools/quality/check.py` found.
