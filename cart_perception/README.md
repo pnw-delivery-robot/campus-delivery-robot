@@ -78,6 +78,10 @@ driver must send the full circle: with only the front 230° the cart stops on an
 returns the real frame gives is not measured. Not caught: a cover over the front only that swallows the light, so
 nothing comes back; then only the 3D LiDAR looks ahead.
 
+**Half a picture is no picture.** A scan with a hole of more than 5° in the open 230° (cut short, or rays marked NaN or 0) is no scan,
+however many points the rest has. A return from ahead of the LiDAR but inside the cart's outline, or up to 3 cm in front
+of it, is a leg at the bumper or a hand on the sensor: `obstacle`. Not caught: a LiDAR that keeps sending the same old picture with new time stamps.
+
 **Time stamps.** The age of a message is taken from its stamp. A stamp that is not set, from the future, or over 1 s
 old before the clocks ever agreed counts from arrival. Once they agreed, old means old. The same stamp
 again is the same message again, and ages from its first arrival. So keep the clocks of the two
@@ -160,9 +164,10 @@ than the driver may have wanted to turn.
 
 **Not seen:** the 130° behind the LiDAR. Beside the cart its view ends 6 cm behind the axle at the tyres and 18 cm behind it
 at 0.57 m to the side. A thing or person further back, or who steps in there later, stops no turn. Nor does anything within
-3 cm of the outline (taken for the cart itself), or lower or higher than the LiDAR's one plane at 30 cm.
+3 cm of the outline (taken for the cart itself; ahead of the LiDAR it does stop driving forward), or lower or higher than the LiDAR's one plane at 30 cm.
 
-How much this holds the cart up (computed, the cart parallel to the wall):
+How much this alone holds the cart up (computed, the cart parallel to the wall). The corridor ahead counts too: a wall that
+goes on ahead less than 15 cm beside the cart stops it forward, and where it may not turn either, only straight back is left.
 
 | Place | Turn on the spot | Forward |
 | --- | --- | --- |

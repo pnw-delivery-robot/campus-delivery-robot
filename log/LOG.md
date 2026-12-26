@@ -37,6 +37,17 @@ the same buttons and axes, the numbers fitted, the named pad drove, a second one
 Didn't finish: **no real pad, no Pi, no cart.** The dongle's behaviour when the pad's battery dies is unknown. The laptop's network link to the cart is not set up.
 Next: Jih runs `tools/check_pad.py` with the real pad, wheels off the ground.
 
+## 2026-12-26 (a second agent tried to break the stop software) · Claude, for Jih · feat/stop-on-silence
+Goal: somebody who did not write the safety monitor looks for a way to make it drive when it must not.
+Found and fixed: a scan that was cut short, or had a dead sector ahead, counted as "clear" and the cart drove on; now any hole over 5 degrees in the
+230 degree view is `no-data:2d-lidar`. A thin leg against the bumper, or a hand on the LiDAR, was taken for the cart itself; now it stops driving forward.
+Evidence: `cart_perception/test` 153 passed; 13 of the 14 new cases fail without the fixes. Simulation, braking at an assumed 0.8 m/s2, contacts with standing
+things: driving 7 of 300 before (main), 0 of 900 now; turning on the spot 128 of 300 before, 11 of 500 now, mostly things behind the LiDAR's view. **Run under real
+ROS 2 Jazzy in the cloud**, three times each, publisher killed, time to a zero command: 2D LiDAR and curb sensors 0.37 to 0.42 s, 3D LiDAR 0.34 to 0.47 s,
+`/odom` and commands 0.30 to 0.32 s. No real sensor and no cart.
+Still open: somebody who walks into the cart's way and never stops is touched in 109 of 200 made-up meetings as long as nothing publishes `/odom` (0 of 200 with it).
+A LiDAR that repeats one old picture with new time stamps is not noticed. In a tight corner only straight reverse is left, and nothing watches behind.
+
 ## 2026-12-26 (turning beside something, silent odometry, old values) · Claude, for Jih · feat/stop-on-silence
 Goal: the rule "stop for anything in front, a silent LiDAR means stop, no driving on with the camera", also for turning and for old values.
 Did: (1) `too-close-to-turn`: no turn, on the spot or in a curve, that would bring the cart's outline to within 5 cm of a `/scan` point while it
@@ -56,6 +67,18 @@ commands), 0.44 m (2D LiDAR, curb sensors) or 0.49 m (3D LiDAR) after the last m
 Didn't finish: a turn right after a doorway: the rear corners are still between the posts and the LiDAR has lost them. Beside a wall under 36 cm
 from the tyre the cart can't turn away on the spot, and in a 0.85 m corridor it can't turn at all, only drive on: a planner has to know.
 Next: a button press before the cart starts again after a silence; `/odom` from the motor driver, then remembering what dropped out of sight.
+
+## 2026-12-26 (people on campus from a class timetable; MiroFish tried) · Claude, a session in the cloud · feat/campus-crowds
+Did: Jih, 25 Dec: "add scheduled mirofish for campus. update doc for mirofish simulation, I really need the bot to see that the campus would
+behsve like a campus", and to add SUMO and AgentSociety where they fit. New `tools/campus_crowds/` (people from PNW's calendar and a
+partly guessed timetable, walked by SUMO 1.29.0 over the route graph, the cart among them with its own stopping rule), numbers in
+`params/campus_day.yaml`, check `tests/campus_crowds_check.py`, how it works in `docs/campus-crowds.md`. Pass lines were written before any run.
+Results, SIMULATION ONLY, invented people, 60 random weekdays: the cart at 0.55 m/s stuck on 0 of 60 trips (longest stand 52 s), middle
+trip 2.3 % slower; at the old 0.80 m/s 1 of 60 stuck, at the same corner; walking speed 1.32 m/s; **the shape of a day FAILS**: the middle walk has 0.28 of the 4-hour count that counts on five US campuses expect. MiroFish's
+engine dropped: over 30 minutes for one what-if, and its made-up students copied each other. AgentSociety read, not run.
+Records: `docs/ideas/2026-12-26-*.md`.
+Not done: PNW's real class times, any count of real people, the same people in Unity.
+Next: the real timetable, one 30-minute count.
 
 ## 2026-12-26 (buildings.py split into the parts it is made of) · Claude, for Jih · clean/split-buildings
 Goal: Jih, 26 Dec: "split the code too". The second of the long files.

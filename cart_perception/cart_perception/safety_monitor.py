@@ -27,6 +27,8 @@ A curb speed limit that is old or never came leaves at most curb_unknown_speed; 
 It starts stopped, and moves only after resume_after seconds with nothing wrong. Silence is measured on the
 computer's steady clock, from arrival. A scan older than max_age by its time stamp is no scan (core.DataAge; if the
 clocks do not agree, arrival counts), and what the cart has driven since a measurement is taken off the clearance.
+A scan with a hole of over 5 degrees in the open arc (cut short, or rays marked as errors) is no scan (core.whole_view).
+A return from ahead of the LiDAR but within the cart's outline is a leg at the bumper or a hand on the sensor: a stop.
 An almost empty scan is an open lawn, not a dead sensor, only if core.empty_scan_alive says so AND the 3D LiDAR is
 required, so that something else still looks ahead.
 Inching by hand (/drive/inch, sent by hand_drive while a person holds the pad's inch button): the cart is held to
@@ -124,21 +126,29 @@ class SafetyMonitor(Node):
         g = self._get
         now = time.monotonic()
         age = self.age.update(scan.header.stamp, self.get_clock().now().nanoseconds * 1e-9)
-        if age > g("max_age"):
-            self.seen.pop("2d-lidar", None)             # too late to act on: silent from now on
+        if age > g("max_age") or not (math.isfinite(scan.angle_min) and math.isfinite(scan.angle_increment)):
+            self.seen.pop("2d-lidar", None)             # too late to act on, or no telling where: silent from now on
             return
         body = (g("body_x_min"), g("body_x_max"), g("body_half_width")) if g("body_half_width") > 0 else None
         mount = (g("lidar_x"), g("lidar_y"), g("lidar_yaw"))
         pts = core.scan_to_points(scan.ranges, scan.angle_min, scan.angle_increment, mount, body=body)
         clear = core.corridor_min_distance(pts, g("front_x"), g("half_width") + g("margin"))
         near = core.corridor_min_distance(pts, g("front_x"), g("half_width") + min(g("inch_margin"), g("margin")))
+        if body and self._at_the_nose(core.scan_to_points(scan.ranges, scan.angle_min, scan.angle_increment, mount), body):
+            clear = near = 0.0
         self._track(pts, now - age)
-        if len(pts) >= max(g("scan_min_points"), 1) or body and g("require_3d") and core.empty_scan_alive(
-                scan.ranges, scan.angle_min, scan.angle_increment, mount, body, g("open_arc"), g("scan_min_own")):
+        whole = core.whole_view(scan.ranges, scan.angle_min, scan.angle_increment, mount[2], g("open_arc"))
+        if whole and (len(pts) >= max(g("scan_min_points"), 1) or body and g("require_3d") and core.empty_scan_alive(
+                scan.ranges, scan.angle_min, scan.angle_increment, mount, body, g("open_arc"), g("scan_min_own"))):
             self.clear, self.near, self.seen["2d-lidar"], self.scan_at = clear, near, now, now - age
             self.points, self.sparse = pts, []
-        else:                                           # almost nothing came back: may add a stop, never end one
+        else:                                           # almost nothing, or not the whole view: may add a stop, never end one
             self.clear, self.near, self.sparse = min(self.clear, clear), min(self.near, near), pts
+
+    def _at_the_nose(self, pts, body):
+        """Is something ahead of the LiDAR taken for the cart itself? No part of the cart stands there at the height of
+        the scan, so it is a leg against the bumper or a hand on the sensor."""
+        return any(x > self._get("lidar_x") and abs(y) <= body[2] and core.on_cart(x, y, body) for x, y, _ in pts)
 
     def _pose(self, t):
         """Where the cart was at time t by /odom, or None without a fresh one."""
