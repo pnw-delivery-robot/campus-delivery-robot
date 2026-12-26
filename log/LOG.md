@@ -1,5 +1,12 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (a reviewer for what the checks cannot see) · Claude, for Jih · feat/code-reviewer
+Did: `.claude/agents/code-reviewer.md`, an agent that reads one change and reports. It looks for what `tools/quality/check.py` cannot find.
+`tools/quality/review_case/` is a made-up change to test it with. CLAUDE.md section 9 says when to use it.
+Evidence: one run, 26 Dec: 8 of 8 planted faults, no false alarm, two real extras (`review_case/README.md`). One run says little about how
+often it misses; repeat it after every edit.
+Not done: it does not run in CI. That would need a paid API key.
+
 ## 2026-12-26 (code checks that only let the numbers go down) · Claude, for Jih · feat/code-checks
 Goal: Jih, 26 Dec: clean the code and docs, find dead code and bad practice, and add harnesses against bad code. This is the harness.
 Did: `tools/quality/check.py` measures lint, types, dead code, copied code and size on `main` and in the working copy, and fails on new

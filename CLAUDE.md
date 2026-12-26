@@ -175,5 +175,6 @@ left with D-024 (tag `gazebo-final`). Don't add hooks from third-party skill pac
   Use what exists; if you add one anyway, say in the pull request what you found and why it did not fit.
 - Before a pull request: `python tools/quality/check.py` (after `pip install -r tools/quality/requirements.txt`). It compares
   with `main` and fails on new findings only: lint, types, dead code, copies, size. CI runs the same.
+- Then have the `code-reviewer` agent (`.claude/agents/code-reviewer.md`) read the change: it looks for what the checks cannot see.
 - Fix the finding, not the check. Never raise a limit or drop a rule in the pull request that breaks it.
   What each finding means: `tools/quality/README.md`.
