@@ -1,27 +1,43 @@
-# Gamepad driving with the stock joy and teleop_twist_joy packages.
-# Hold the left shoulder button (LB / L1) to drive at a walk, the right one (RB / R1) for full speed; let go
-# and the cart stops (or the route follower takes over again). Left stick: forward/back and turn.
-# Button and axis numbers are the usual ones for Xbox and PlayStation pads on Linux; they are NOT checked on a
-# real pad yet. `ros2 topic echo /joy` shows the numbers of the pad in your hand.
+# Driving by hand with a gamepad: joy_node reads the pad, hand_drive (cart_perception) decides. docs/drive-by-hand.md
+#
+#   hold LB / L1            dead-man: walking pace. Let go and the cart stops and STAYS stopped.
+#   hold LB + RB (L1 + R1)  full speed
+#   hold A / Cross          inch: 0.3 m/s, and the safety monitor stops closer to things (doors, benches)
+#   left stick              forward/back and turn
+#   Start (Menu / Options)  go again: autonomy may drive (only with every dead-man button up and every sensor heard)
+#
+# Only ONE gamepad can move the cart: the one named here, and only after its buttons were checked. Do not fill in the lines
+# marked [check_pad] by hand; with the wheels off the ground run
+#     python3 tools/check_pad.py
+# It asks for each button and writes them. Until then no gamepad moves the cart; the keyboard can.
+# The speeds are not here: control.launch.py takes them from drivetrain in params/cart.yaml.
 joy_node:
   ros__parameters:
+    device_name: ""                # [check_pad] the pad's name as joy_node knows it (SDL renames some pads)
     deadzone: 0.1
-    autorepeat_rate: 20.0          # keeps sending while a stick is held still, so the 0.5 s mux timeout does not cut in
-teleop_twist_joy_node:
+    # joy_node repeats the last state 20 times a second while the pad is there. hand_drive reads that as "the pad
+    # is there", never as "the person still wants this": a Bluetooth pad that died keeps being repeated for seconds.
+    autorepeat_rate: 20.0
+hand_drive:
   ros__parameters:
-    publish_stamped_twist: false
-    require_enable_button: true
-    enable_button: 4               # LB / L1
-    enable_turbo_button: 5         # RB / R1
-    axis_linear:
-      x: 1                         # left stick, up/down
-    scale_linear:
-      x: 0.4
-    scale_linear_turbo:
-      x: 0.85                      # params/cart.yaml drivetrain.max_speed
-    axis_angular:
-      yaw: 0                       # left stick, left/right
-    scale_angular:
-      yaw: 0.8
-    scale_angular_turbo:
-      yaw: 1.2
+    pad_name: ""                   # [check_pad] the pad's name as Linux gives it, letter for letter
+    pad_id: ""                     # [check_pad] connection:maker:product. Another connection or mode is another check
+    pad_uniq: ""                   # [check_pad --only-this-one] the pad's own address, if a second pad of the same model is around
+    pad_checked: false             # [check_pad] true: a person pressed every button below on this pad
+    # the numbers: a guess for Xbox pads until pad_checked is true. -1: no such button
+    enable_button: 4               # [check_pad] LB / L1
+    full_button: 5                 # [check_pad] RB / R1
+    inch_button: 0                 # [check_pad] A / Cross
+    resume_button: 7               # [check_pad] Start (Menu / Options)
+    axis_linear: 1                 # [check_pad] left stick, up/down
+    axis_angular: 0                # [check_pad] left stick, left/right
+    walk_turn: 0.8                 # rad/s at full stick (the safety monitor allows 0.4)
+    full_turn: 1.2
+    inch_turn: 0.4
+    let_go_for: 0.3                # s with everything let go before a new or lost pad may drive
+    joy_timeout: 0.2               # s without a message from joy_node: the pad is gone
+    max_age: 0.2                   # s: an older message is thrown away
+    # s with nothing changing on the pad while it asks for motion: stop. This is the only thing that notices a dead
+    # Bluetooth pad in time, and it also fires when the stick is pressed hard against its end stop. control.launch.py
+    # sets it to 0 (off) with pad_link:=usb, where pulling the cable removes the pad at once.
+    still_timeout: 0.3

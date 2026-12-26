@@ -40,6 +40,7 @@ class World:
     def __init__(self):
         self.t, self.ros_t, self.ros_runs = 500.0, 1000.0, True
         self.subs, self.timers, self.sent, self.params = {}, [], {}, {}
+        self.publishers = {}                    # topic -> how many programs send it, if not one
 
     def publish(self, topic, m):
         self.sent.setdefault(topic, []).append(m)
@@ -54,16 +55,14 @@ class World:
                 cb()
 
 
-@pytest.fixture
-def cart(monkeypatch):
-    world = World()
-
+def fake_ros(monkeypatch, world, names):
+    """The nodes in `names`, loaded on fake rclpy classes that pass their messages through `world`."""
     class Node:
         def __init__(self, name):
             self.p = dict(world.params.get(name, {}))
 
         def declare_parameter(self, name, default):
-            self.p.setdefault(name, default)
+            return Msg(value=self.p.setdefault(name, default))
 
         def get_parameter(self, name):
             return Msg(value=self.p[name])
@@ -73,6 +72,9 @@ def cart(monkeypatch):
 
         def create_publisher(self, _type, topic, _qos):
             return Msg(publish=lambda m: world.publish(topic, m))
+
+        def count_publishers(self, topic):
+            return world.publishers.get(topic, 1)
 
         def create_timer(self, _period, cb, clock=None):
             world.timers.append((clock is not None, cb))
@@ -95,15 +97,21 @@ def cart(monkeypatch):
     fake("rclpy.clock", Clock=lambda clock_type: clock_type, ClockType=Msg(STEADY_TIME="steady"))
     fake("geometry_msgs.msg", Twist=Twist)
     fake("nav_msgs.msg", Odometry=Msg)
-    fake("sensor_msgs.msg", LaserScan=Msg, PointCloud2=Msg)
-    fake("std_msgs.msg", Bool=Msg, Float32=Msg, String=Msg)
+    fake("sensor_msgs.msg", LaserScan=Msg, PointCloud2=Msg, Joy=Msg)
+    fake("std_msgs.msg", Bool=Msg, Float32=Msg, String=Msg, Empty=Msg)
     nodes = {}
-    for name in ("curb_detector", "front_clearance", "safety_monitor"):
+    for name in names:
         source = Path(core.__file__).with_name(f"{name}.py")
         nodes[name] = types.ModuleType(name)
         exec(compile(source.read_text(), str(source), "exec"), nodes[name].__dict__)
         nodes[name].time = Msg(monotonic=lambda: world.t)
-    return Cart(world, nodes)
+    return nodes
+
+
+@pytest.fixture
+def cart(monkeypatch):
+    world = World()
+    return Cart(world, fake_ros(monkeypatch, world, ("curb_detector", "front_clearance", "safety_monitor")))
 
 
 class Cart:

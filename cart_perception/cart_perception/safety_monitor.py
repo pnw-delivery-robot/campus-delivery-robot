@@ -25,6 +25,12 @@ An almost empty scan is an open lawn, not a dead sensor, only if core.empty_scan
 required, so that something else still looks ahead.
 Nothing looks behind the cart, so reversing and turning are slowed to reverse_limit and yaw_limit (PROVISIONAL:
 chosen, not tested).
+Inching by hand (/drive/inch, sent by hand_drive while a person holds the pad's inch button): the cart is held to
+inch_speed, and the corridor is the cart's width plus inch_margin with the stop distance down to inch_min, so that it
+can be walked through a door and up to a bench. It still stops for whatever is in that corridor, for a drop-off, for
+someone walking in and for a silent sensor; it only stops closer. Without that word for inch_timeout, or without a
+fresh narrow 3D reading, the outdoor distances apply. Autonomy never gets the short distances from this node's side:
+nothing but hand_drive sends the word.
 Publishes /perception/stop (Bool) and /perception/safety (String status; the first word is the reason, for
 example "no-data:2d-lidar,curb-left").
 """
@@ -55,10 +61,14 @@ class SafetyMonitor(Node):
                               ("clear3d_timeout", 0.5), ("curb_timeout", 0.4), ("clock_timeout", 0.5),
                               ("scan_min_points", 10), ("reverse_limit", 0.3), ("yaw_limit", 0.4),
                               ("max_age", 0.5), ("open_arc", math.radians(230)), ("scan_min_own", 30),
-                              ("look_ahead", 1.8), ("side_margin", 0.12), ("odom_timeout", 0.3)):
+                              ("look_ahead", 1.8), ("side_margin", 0.12), ("odom_timeout", 0.3),
+                              ("inch_speed", 0.3), ("inch_margin", 0.05), ("inch_buffer", 0.15), ("inch_min", 0.25),
+                              ("inch_timeout", 0.3)):
             self.declare_parameter(name, default)
         self.seen = {}                          # input name -> when it last gave usable data
         self.clear = self.clear3d = 0.0         # not known yet is not clear
+        self.near = self.near3d = 0.0           # the same for the narrow corridor of inching by hand
+        self.near3d_at = self.inch_at = -math.inf
         self.age, self.scan_at = core.DataAge(), 0.0    # scan_at: when the last scan was measured
         self.poses = deque(maxlen=100)          # (when, (x, y, yaw)) from /odom
         self.tracker, self.tracks = core.Tracker(confirm=4), []
@@ -76,6 +86,8 @@ class SafetyMonitor(Node):
         self.stop_pub = self.create_publisher(Bool, "/perception/stop", 10)
         self.status_pub = self.create_publisher(String, "/perception/safety", 10)
         self.create_subscription(Float32, "/perception/clear_3d", self._clear3d, 10)
+        self.create_subscription(Float32, "/perception/clear_3d_near", self._near3d, 10)
+        self.create_subscription(Bool, "/drive/inch", self._inch, 10)
         self.create_subscription(Odometry, "/odom", self._odom, 20)
         for side in ("left", "right"):
             self.create_subscription(Bool, f"/perception/drop_{side}", lambda m, s=side: self._drop(s, m), 10)
@@ -96,12 +108,13 @@ class SafetyMonitor(Node):
         mount = (g("lidar_x"), g("lidar_y"), g("lidar_yaw"))
         pts = core.scan_to_points(scan.ranges, scan.angle_min, scan.angle_increment, mount, body=body)
         clear = core.corridor_min_distance(pts, g("front_x"), g("half_width") + g("margin"))
+        near = core.corridor_min_distance(pts, g("front_x"), g("half_width") + min(g("inch_margin"), g("margin")))
         self._track(pts, now - age)
         if len(pts) >= max(g("scan_min_points"), 1) or body and g("require_3d") and core.empty_scan_alive(
                 scan.ranges, scan.angle_min, scan.angle_increment, mount, body, g("open_arc"), g("scan_min_own")):
-            self.clear, self.seen["2d-lidar"], self.scan_at = clear, now, now - age
+            self.clear, self.near, self.seen["2d-lidar"], self.scan_at = clear, near, now, now - age
         else:                                           # almost nothing came back: may add a stop, never end one
-            self.clear = min(self.clear, clear)
+            self.clear, self.near = min(self.clear, clear), min(self.near, near)
 
     def _pose(self, t):
         """Where the cart was at time t by /odom, or None without a fresh one."""
@@ -132,6 +145,15 @@ class SafetyMonitor(Node):
         else:                                           # NaN: the cloud came too late
             self.seen.pop("3d-lidar", None)
 
+    def _near3d(self, m):
+        if m.data >= 0:
+            self.near3d, self.near3d_at = m.data, time.monotonic()
+        else:
+            self.near3d_at = -math.inf
+
+    def _inch(self, m):
+        self.inch_at = time.monotonic() if m.data else -math.inf
+
     def _drop(self, side, m):
         self.drop[side], self.seen[f"curb-{side}"] = m.data, time.monotonic()
 
@@ -155,7 +177,7 @@ class SafetyMonitor(Node):
                     "curb-left": g("curb_timeout"), "curb-right": g("curb_timeout")}
         silent = core.silent_inputs(self.seen, timeouts, now)
         fresh_3d = "3d-lidar" not in silent
-        clear3d = self.clear3d if fresh_3d else float("inf")
+        clear3d, clear3d_at = self.clear3d if fresh_3d else float("inf"), self.seen.get("3d-lidar", now)
         if not g("require_3d"):
             silent = [n for n in silent if n != "3d-lidar"]
         clock_ok = self.ros_clock.update(self.get_clock().now().nanoseconds, now, g("clock_timeout"))
@@ -163,11 +185,20 @@ class SafetyMonitor(Node):
 
         has_cmd = self.cmd is not None and now - self.cmd_at <= g("cmd_timeout")
         v, w = core.limit_command(self.cmd.linear.x, self.cmd.angular.z, g("reverse_limit"), g("yaw_limit")) if has_cmd else (0.0, 0.0)
+        inch = now - self.inch_at <= g("inch_timeout")          # a person inches the cart along by hand
+        clear_2d = self.clear
+        if inch:
+            v = min(v, g("inch_speed"))
+            clear_2d = self.near
+            # Two messages, so a command can fall between them: the narrow one counts while it is fresh, by its own age.
+            if fresh_3d and now - self.near3d_at <= g("clear3d_timeout"):
+                clear3d, clear3d_at = self.near3d, self.near3d_at   # else the wide one stays: it may stop for a door frame
         speed = max(self.v, v, 0.0)
-        stop_d = core.stopping_distance(speed, g("decel"), g("react"), g("buffer"))
+        stop_d = (core.stopping_distance(speed, g("decel"), g("react"), g("inch_buffer"), g("inch_min")) if inch else
+                  core.stopping_distance(speed, g("decel"), g("react"), g("buffer")))
         limit = 2 * stop_d + 1.0
-        clear2d = self.clear - speed * (now - self.scan_at)     # driven on since it was measured
-        clear3d -= speed * (now - self.seen.get("3d-lidar", now))
+        clear2d = clear_2d - speed * (now - self.scan_at)       # driven on since it was measured
+        clear3d -= speed * (now - clear3d_at)
         clear = min(clear2d, clear3d)
         scale = core.speed_scale(clear, stop_d, limit)
         by = ("3d" if clear3d < clear2d else "2d") if clear < limit else "-"
@@ -195,7 +226,7 @@ class SafetyMonitor(Node):
             self.reported = problem
         c3 = (f"{clear3d:.2f}" if fresh_3d else "none") + ("" if g("require_3d") else "(not-required)")
         self.status_pub.publish(String(data=f"{reason} clear_m={self.clear:.2f} clear3d_m={c3} by={by} stop_m={stop_d:.2f} "
-                                             f"scale={scale:.2f} predict={'off' if self._pose(now) is None else 'on'} stops={self.no_data.stops + self.blocked.stops}"))
+                                             f"scale={scale:.2f} predict={'off' if self._pose(now) is None else 'on'} inch={'on' if inch else 'off'} stops={self.no_data.stops + self.blocked.stops}"))
 
 
 def main():

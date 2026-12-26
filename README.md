@@ -29,7 +29,8 @@ the Unity campus and cart are generated from it and from the measured campus in 
 | Python ML-Agents bridge (`unity_bridge/`): camera in, drive commands out | tests pass without Unity; never connected to Unity yet | `docs/unity/python-bridge.md` |
 | Lawn drag, doors and walking people in Unity | written, EditMode tests pass; never run in Play mode | `docs/unity/life.md` |
 | build123d CAD → STEP, renders, design checks | working (concept v2, for Adrian) | `cad/README.md`, `cad/checks.json` |
-| Manual driving (ROS 2): gamepad or keyboard over autonomy, through one command mux | checked with a faked gamepad; no real gamepad tried | `python tests/teleop_mux_check.py` |
+| Manual driving (ROS 2): gamepad or keyboard over autonomy, through one command mux; a dead pad stops the cart and autonomy waits to be resumed; only one checked pad drives (`docs/drive-by-hand.md`) | checked with a faked gamepad; no real gamepad tried | `python tests/teleop_mux_check.py`, `cart_perception/test/test_hand.py`, `test_pads.py` |
+| The cart's log and "why did it stop" on a laptop (`docs/cart-log.md`) | real recorder with made-up messages; not on the cart | `tests/test_cart_log.py`, `tests/cart_log_check.py` |
 | Perception, curb detector and safety monitor (ROS 2, for the real cart) | logic tests pass; driven only in Gazebo | `cart_perception/README.md` |
 | Nav2 Route Server interface for Andre's rerouting; campus route graph from OpenStreetMap | interface verified | `routing-interface` skill |
 | Driving over lips, braking, curbs, grass, furniture, the covered walkway, the route drive | Gazebo results only, at `gazebo-final`; none reproduced in Unity | `docs/reports/` |

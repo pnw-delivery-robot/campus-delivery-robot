@@ -13,6 +13,7 @@ yet, so today only the logic tests run these nodes.
 /tof/left,right ─► curb_detector ──► /perception/curb, drop_left, drop_right, drop_ahead
 /lidar3d/points ─► front_clearance ──► /perception/clear_3d
 /scan + clear_3d + drop_left, drop_right + /cmd_vel_in ─► safety_monitor ──► /cmd_vel, /perception/stop, /perception/safety
+/joy ─► hand_drive ──► /cmd_vel_joy, /drive/auto_locked (the mux's lock on autonomy), /drive/inch, /drive/mode, /drive/pad
 ```
 
 | Node | Does | Key parameters |
@@ -21,6 +22,7 @@ yet, so today only the logic tests run these nodes.
 | `curb_detector` | each VL53L1X is read as a near and a far zone: two ground points give the slope ahead. Up to a legal 1:12 ramp either way is `ok`; steeper falling is `drop` (so is no reading), steeper rising is `rise`. Ground at the near spot more than 8 cm under the wheels is a `drop` too ("Close to an edge"). Median of 3, slope offset zeroed at start-up. Also publishes a walking-pace speed limit while the ground ahead slopes at all |
 | `camera_fusion` | draws every LiDAR track as a box on the camera image; with `detector:=rfdetr` labels tracks that overlap a camera detection (not run yet in this repo) | `detector`, `detector_every` |
 | `safety_monitor` | corridor = cart width + 15 cm; stop inside the stopping distance (v²/2a + v·0.3 s + 0.6 m, min 0.8 m), slow down up to 2x that + 1 m, stop on a drop-off; also stops for people about to walk in from the side; resumes after 1 s clear; turning in place allowed, slowly, but not at a drop-off or while someone walks in; no movement at all while an input is silent (next section) | `decel`, `margin`, `buffer` |
+| `hand_drive` | driving by hand with a gamepad, and who has the cart: a person on the pad or the keyboard, nobody, or autonomy (below). Started by `cart_bringup`'s `control.launch.py`, not by this package's launch file | `still_timeout`, `joy_timeout`, button numbers |
 
 Mount poses come from `params/cart.yaml` (installed copy in `cart_description/share/.../params`).
 
@@ -55,6 +57,35 @@ nothing comes back; then only the 3D LiDAR looks ahead.
 old before the clocks ever agreed counts from arrival. Once they agreed, old means old. The same stamp
 again is the same message again, and ages from its first arrival. So keep the clocks of the two
 computers in step. What the cart drove since the scan was measured is taken off the free distance.
+
+## Driving by hand (`hand_drive`, rules in `hand.py`)
+
+How to use it, the options and what must be tried on hardware: `docs/drive-by-hand.md`. In short:
+
+- One pad only: `pads.py` lets the pad named in `gamepad.yaml` drive, once `tools/check_pad.py` has checked its buttons, and compares it
+  with the pad `joy_node` really has open. Any other pad's messages are thrown away; `/drive/pad` says why.
+- A silent required sensor (`no-data:` in `/perception/safety`), or no word from the safety monitor for 0.5 s, ends `auto`. It takes a new
+  press of Start, or `R`, made after the sensor is back. A stop for something in front does not.
+- Three states: `hold` (nobody drives, autonomy locked out; the cart starts here), `hand` (a dead-man button is
+  held), `auto`. Only an explicit resume leads to `auto` (`/drive/resume`, the pad's Start button, `R` in the
+  keyboard tool). Letting go, a lost pad or a keyboard command end in `hold`.
+- A pad drives only after it was seen with everything let go for 0.3 s (`let_go_for`), and then a dead-man button
+  pressed. So a pad that comes back with the stick held moves nothing. A dead-man pressed too early still stops autonomy.
+- With more than one sender on `/joy` no pad drives.
+- A pad stops driving when `joy_node` goes silent for 0.2 s (`joy_timeout`), when its messages are over 0.2 s old
+  (`max_age`), and when nothing on it changes for 0.3 s while it asks for motion (`still_timeout`): Linux keeps
+  the last stick position of a dead Bluetooth pad and `joy_node` repeats it, so "nothing changes" is the only sign.
+  That also stops a stick pressed against its end stop; `pad_link:=usb` turns the rule off for a pad on a cable.
+- `/drive/auto_locked` is the command mux's lock on autonomy. If `hand_drive` dies the mux locks by itself.
+- **Inching**: while the pad's inch button is held, `/drive/inch` tells the safety monitor to hold the cart to
+  0.3 m/s (`inch_speed`), to keep only the cart's width plus 5 cm each side clear (`inch_margin`; outdoors 15 cm)
+  and to stop 0.25 to 0.30 m before a thing (`inch_min`, `inch_buffer`; outdoors 0.8 m or more). Drop-offs, people
+  walking in and silent sensors stop it as always. `front_clearance` sends a second, narrow reading for it
+  (`/perception/clear_3d_near`); without one from the last 0.5 s the wide reading counts. All chosen, none tried on hardware.
+
+Simulation only (`test/test_hand.py`: a faked pad, link and cart, the real mux settings): a dead link with the stick
+held has the cart told to stop within 0.34 s; standing after 0.45 s and 0.11 m at 0.3 m/s, 0.49 s and 0.16 m at
+0.4 m/s, 0.57 s and 0.27 m at 0.6 m/s, if the cart brakes at the 2.5 m/s² of `params/cart.yaml` (not tested).
 
 ## Close to an edge
 

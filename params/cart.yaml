@@ -52,14 +52,15 @@ drivetrain:
     continuous_torque: 2.29    # 25 % of stall: Pololu's rule of thumb, goBILDA publishes none
     no_load_rpm: 84            # goBILDA's page, at 12 V
     sim_torque_limit: 4.59     # default cap in sim: half of stall (the peak-power point)
-  max_speed: 0.85              # 84 rpm on a 200 mm wheel is 0.88 m/s with no load
-  service_speed: 0.80
+  max_speed: 0.60              # was 0.85; the motor alone would do 0.88 m/s with no load at 12 V
+  service_speed: 0.55          # was 0.80; Jih, 26 Dec 2026: the normal speed when it drives itself
   max_accel: 1.0
   # Braking limit for a safety stop. With the driven wheels in front and nothing ahead of them the cart can
   # tip forward: tools/gen_model.py refuses the params if the static tip limit is under 1.5 x this number,
   # and tests/brake_tip_test.py (tag gazebo-final) braked the simulated cart on the flat and down a 1:12 ramp.
   # Whether the real motors and the RoboClaw brake this hard is NOT tested: Ian, Hunter.
   max_decel: 2.5
+  inch_speed: 0.30             # by hand past walls and through doors (docs/drive-by-hand.md). Chosen, not tested
 
 body:                          # frame + deck + battery + electronics + bucket + mast, one rigid body
   frame: {x_min: -0.470, x_max: 0.130, y: 0.400, z_min: 0.185, z_max: 0.385}   # 2020 extrusion: lower rails, uprights, top rails

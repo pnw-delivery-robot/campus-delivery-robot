@@ -53,6 +53,8 @@ jobs:
         run: python tools/placement_eval.py > /dev/null && python tools/power_budget.py
       - name: Perception logic tests
         run: cd cart_perception && python -m pytest -q test
+      - name: The cart's logger keeps to its limits and tools/read_log.py says why the cart stopped
+        run: pip install mcap-ros2-support && python -m pytest -q tests/test_cart_log.py
 
   unity-export:
     # The Unity campus (D-018, D-019, D-022): exported at 1:1 and checked without Unity (about 3 minutes):
