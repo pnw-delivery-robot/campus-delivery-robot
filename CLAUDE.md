@@ -168,3 +168,12 @@ buying or spending, and never pass a safety check that fails.
 for, where it came from and its licence. Prefer the project skill when both cover a task (for example
 `unity-campus` over the generic `scenario-unity-*` skills). The Gazebo-era skills
 left with D-024 (tag `gazebo-final`). Don't add hooks from third-party skill packs.
+
+## 9. Before and after writing code
+
+- Before adding a function: `python tools/quality/functions.py "what it should do"` searches every function here, Python and C#.
+  Use what exists; if you add one anyway, say in the pull request what you found and why it did not fit.
+- Before a pull request: `python tools/quality/check.py` (after `pip install -r tools/quality/requirements.txt`). It compares
+  with `main` and fails on new findings only: lint, types, dead code, copies, size. CI runs the same.
+- Fix the finding, not the check. Never raise a limit or drop a rule in the pull request that breaks it.
+  What each finding means: `tools/quality/README.md`.
