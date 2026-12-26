@@ -16,4 +16,5 @@ Andre's rerouting and the robot share a contract, nothing else:
 
 Routes: `/compute_route`, `/compute_and_track_route` actions. Verified on ROS 2 Jazzy, 2026-12-01.
 Full details: the `routing-interface` skill in `campus-delivery-robot`.
-Open item: Andre's prototype assumes 1.2 m/s nominal speed; params say 1.0 m/s service speed.
+Open item: Andre's prototype assumes 1.2 m/s nominal speed; the cart is slower: `drivetrain.service_speed` in
+`params/cart.yaml` is its normal speed. Read it from there.

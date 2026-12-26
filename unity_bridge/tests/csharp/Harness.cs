@@ -213,7 +213,7 @@ static class Harness
         }
         Check(reRegistered, "after the last Release a new channel registers without an exception");
 
-        // ---- DiffDrive, with cart.json schema 1 numbers (track 0.48, max_speed 0.85, accel 1.0, decel 2.5)
+        // ---- DiffDrive, for a made-up cart (track 0.48 m, at most 0.85 m/s a wheel, accel 1.0, decel 2.5): its numbers need not follow the params
         var cases = new List<string>();
         float l, r, v, w;
         DiffDrive.Mix(0.5f, 0f, 0.48f, 0.85f, out l, out r);

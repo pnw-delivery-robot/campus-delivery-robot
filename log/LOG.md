@@ -1,5 +1,23 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (the cart's speeds are written in one place) · Claude, for Jih · fix/one-speed
+Goal: Jih, 26 Dec: the speed in `params/cart.yaml` is the source of truth; everything else agrees with it.
+Did: the gamepad's full speed was typed into `cart_bringup/config/gamepad.yaml`; `control.launch.py` now sets it from
+`drivetrain.max_speed`. The keyboard teleop reads it too, and Shift can no longer ask for more (with `--speed 0.8` it asked for 1.2).
+`teleop_mux_check.py` now starts the launch file the cart uses, gamepad half included, instead of its own copy of the command.
+`tests/cart_speed_check.py`, new in CI, fails when code or configuration repeats either speed, or a page names an old one.
+New speeds, Jih, 26 Dec: 0.55 m/s when the cart drives itself (was 0.80), 0.60 m/s at most (was 0.85). By hand: W 0.40 (was 0.55), Shift + W
+0.60 (was 0.83), the gamepad's full speed 0.60 (was 0.85), its walking button as before. Nothing about stopping changed. The rest of
+the new cart (wheels, brakes, `max_decel`) stays in pull request 73.
+Found by it: the routing page and the routing skill for Andre said the cart's service speed is 1.0 m/s; it was 0.80.
+Motor numbers at the new speeds: `gen_model.py`, `placement_eval.py` and `power_budget.py` pass. By their sums the cart stops in 0.14 m
+from its normal speed (0.25 before) and drives 4.2 h by day (3.9).
+Cost: in the old simulator one caster needed 0.6 m/s for a 25 mm lip and 0.85 for 30 mm (simulation only). At 0.55 m/s that leaves 20 mm.
+Not done: the Unity drive tests have not run at the new limit. They start from `max_speed`, so the results in CLAUDE.md are for 0.85 m/s.
+No code on the real cart reads `service_speed` yet: there is no navigation launch. Whoever writes it must read it from the file.
+Not changed: speeds that say how a test was driven.
+Evidence: the check lists 7 copies before this change and 0 after; planted ones are found. The mux and quit tests run in CI's `ros` job.
+
 ## 2026-12-26 (code checks that only let the numbers go down) · Claude, for Jih · feat/code-checks
 Goal: Jih, 26 Dec: clean the code and docs, find dead code and bad practice, and add harnesses against bad code. This is the harness.
 Did: `tools/quality/check.py` measures lint, types, dead code, copied code and size on `main` and in the working copy, and fails on new
