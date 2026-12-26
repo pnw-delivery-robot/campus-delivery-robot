@@ -11,6 +11,7 @@ apart in a straight line. The last 34 m, at Calumet Hall, are an estimate, and t
 Evidence: `tests/route_numbers_test.py` in CI (276m, 364 meters and 364-metre count as well). On the pages as they were before the fix the check
 finds the wrong numbers, now 0. No simulator was run.
 Next: the same for the cart's size and wheels, once pull request 73 merges.
+
 ## 2026-12-26 (the route survey shows today's route) · Claude, for Jih · docs/survey-route-now · issue #14
 Goal: whoever walks the route measures the right places. The survey's map was from 2 Dec: 364 m, ending 28 m west of today's Calumet Hall door.
 Did: map, stop table and 17 expected values in `docs/survey/` redone from the committed map: 325.5 m, one road-level stretch from B1 to C2 (39.9 m),
@@ -32,8 +33,20 @@ Left as dated records: this log, `docs/reports/`, `docs/spikes/`, `docs/unity/re
 Evidence: `gen_campus.py` run again: the graph is byte for byte the committed one, route 325.5 m; a second
 shortest-path method on the drawn lines gives the same. A script that compares the
 pages with the graph found 3 wrong numbers before the edits and 0 after. No simulator was run.
-Not done: Andre's page still says 276 m (it is Andre's). The published wiki needs another copy of `docs/wiki/` once this merges.
-Next: that script as a check in CI, in its own pull request, with the pages' other mistakes about the graph (its edge ids are not stable); match size, wheels, brakes and speed when pull request 73 merges.
+Not done: Andre's page still says 276 m (it is Andre's). The published wiki follows by itself (the entry below).
+Next: match size, wheels, brakes and speed when pull request 73 merges.
+
+## 2026-12-26 (the public wiki follows docs/wiki by itself) · Claude, for Jih · feat/wiki-sync
+Goal: Jih, 26 Dec: a GitHub job that updates the public wiki each time `docs/wiki/` changes on `main`. It was copied by hand and drifted for weeks.
+Did: `.github/workflows/wiki-sync.yml` (pushes to `main` that touch `docs/wiki/`, or by hand from the Actions tab, `main` only) and
+`tools/wiki_sync.py`. A page on the wiki is replaced only when its text is one `docs/wiki/` had at some commit. Anything else was typed on the wiki:
+the job then writes nothing, shows the edit and fails. Pages only the wiki has stay.
+Evidence: `tests/wiki_sync_test.py`, 6 passed (in CI's `params` job). On copies of the real wiki: today's needs no change, the one of 1 Dec ends up
+identical to `docs/wiki/`, a second run does nothing, a hand edit stops it. The job's own steps ran against a local copy, never on GitHub yet.
+Problems found: GitHub has no permission for the wiki alone, so the job's token can write to the code too, for that job only. `main` has no branch
+protection (GitHub's API says so), though `docs/wiki/How-We-Work.md` says it has.
+Limits: someone who puts an older copy back on the wiki by hand is not noticed, because that text is one of ours.
+Next: merge when Jih says so; the merge changes `docs/wiki/Home.md`, so it is the job's first real run.
 
 ## 2026-12-26 (the docs describe the current cart; the six-wheel idea is out) · Claude, for Jih · docs/two-wheel-cart
 Goal: Jih, 26 Dec: remove the six-wheel idea everywhere, and describe the current CAD design and the newest perception work instead.
