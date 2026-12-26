@@ -21,6 +21,7 @@ deliverables:
   team_goals: in_progress   # GitHub issues + Discord webhook channel
   decision_logger: in_progress   # D-028; first real read done and checked by Jih, daily read on; publishing to log/DECISIONS.md not tried yet
   overview_docs: working   # GOAL, how-it-works, ideas (25 Dec), current-design (26 Dec); links checked; the idea template not used yet
+  ask_cart: working   # 26 Dec, computer only, pretend sensors: docs/ideas/2026-12-25-ros-mcp.md
   agent_skills: working   # 24 Dec: cad-orchestrator written, no round run yet (LOG)
   robustness_dr: working   # simulation only
 known_issues:

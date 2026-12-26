@@ -8,7 +8,7 @@ before the run and part 2 after it, then add a row here.
 
 ## Tested
 
-These tests are older than the template. Most had no pass line written down before the run, so read them as findings, not as exams.
+All but the last two are older than the template. Most of those had no pass line written down before the run, so read them as findings, not as exams.
 
 | Idea | What happened | Kept? | Where |
 | --- | --- | --- | --- |
@@ -16,6 +16,8 @@ These tests are older than the template. Most had no pass line written down befo
 | A forward 3D LiDAR, because the flat one misses benches | Stopped for all 14 kinds of campus furniture, against 10 without it | Kept: approved, not bought (D-017) | [report](../reports/2026-12-04-front-3d-lidar/README.md) |
 | Bigger wheels or more torque to get over lips | No help: a caster that meets a lip alone is what stops the cart | Dropped; the real lips get measured first | [report](../reports/2026-12-04-lip-margin/README.md) |
 | Unity as the simulator instead of Gazebo | The campus, curbs, braking, grass and the route work in Unity. Two of the cart tests, slow lips and tipping, still disagree with what we expected | Kept (D-022) | [Unity cart tests](../unity/python-bridge.md#the-cart-in-play-mode-tests) |
+| Ask Claude why the cart stopped, through ROS MCP | 24 of 24 known causes right, but a plain script got 24 too; 5 of 5 breakdowns nobody had listed, where the script got none. ROS MCP has no lock of its own | Kept, computer only; the script is the one for the cart | [page](2026-12-25-ros-mcp.md) |
+| Inspect AI as the scorer for tests of an AI | Scores saved answers for free; asking Claude by itself needs a paid key | Kept for tests of AI | [page](2026-12-25-inspect-ai.md) |
 
 ## Tested, still in review
 
@@ -37,7 +39,5 @@ Jih asked on 25 December for the ones that suit our cart to be tried. Being list
 | --- | --- |
 | SUMO, a traffic simulator that also has people on foot | Does the cart get stuck in one class change? |
 | MiroFish and AgentSociety, simulated people run by AI | Do they make a campus crowd more realistic than a timetable does? |
-| Inspect AI, a free tool for testing AI | Can it hold our pass lines and rerun them for us? |
-| ROS MCP, which lets Claude read and drive a ROS robot | Can it tell us why the cart stopped? In simulation only |
 | EmbodiedSplat, which turns a phone scan into a simulated room | Is one scanned hallway good enough to drive in? |
 | CityWalker, which learned to walk from city videos | Does its path match our planner's on the same clip? |
