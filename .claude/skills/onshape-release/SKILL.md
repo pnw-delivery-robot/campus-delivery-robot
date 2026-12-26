@@ -18,7 +18,7 @@ working in; import the next version as a new one.
 5. Commit, PR, merge. Then tag: `git tag cad-v<version> && git push origin cad-v<version>`.
 6. GitHub → Releases → new release from the tag; attach both STEP files and the six renders.
 7. In Onshape: create a version-named document (`Cart v<version>`), Import → STEP, keep the
-   assembly structure. Part names come from the CAD labels (tray, band, visor_rim, lid, rocker_arm,
+   assembly structure. Part names come from the CAD labels (frame, deck, bucket, mast, caster,
    wheel …). Check mass properties after assigning materials in Onshape.
 8. Log it: LOG.md entry with the release link.
 

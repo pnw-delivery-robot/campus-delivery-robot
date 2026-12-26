@@ -28,8 +28,9 @@ the same params through `cart.json`); the add-sensor skill fixes these.
 
 Motor numbers used by the sim (`drivetrain.motor`):
 
-| Pololu 37D 24 V 50:1 with encoder | Value | Source |
+| goBILDA 5204-8002-0071, 71.2:1, 12 V (D-030) | Value | Source |
 | --- | --- | --- |
-| no-load speed, stall torque, stall current | 200 rpm, 23 kg·cm, 3 A | [Pololu item 4683 specs](https://pololu.com/product/4683/specs) |
-| continuous load guidance, shaft side load | ~25 % of stall; ~1–1.5 kgf radial | [Pololu 37D FAQ](https://www.pololu.com/product/4693/faqs) |
-| encoder | 64 CPR motor shaft, 3200 CPR output | [Pololu item 4693](https://www.pololu.com/product/4693) |
+| no-load speed, stall torque, stall current | 84 rpm, 93.6 kg·cm (9.18 N·m), 9.2 A | goBILDA's product page, read 2026-12-24: `docs/reports/2026-12-24-motor-5204/` |
+| mass | 501 g | same |
+| continuous load | not published; `params/cart.yaml` uses 25 % of stall, Pololu's rule of thumb | — |
+| sideways load on the shaft | not published; whether it survives a hard skid is open (`log/BLOCKERS.md`) | — |

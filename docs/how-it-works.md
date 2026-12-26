@@ -3,6 +3,9 @@
 **As of 25 December 2026, nothing on this page has been done by a real cart.** No cart is built and no part of it is ordered.
 What exists is a design, a model of the campus, simulators, and software that has only met pretend sensors.
 
+The cart is two driven wheels, two casters, an open frame and a bucket. [The current design](current-design.md) shows the newest
+drawing. It is not ready to build.
+
 This page is the overview in plain words. Each part links to the page that has the details.
 
 ## How sure are we?
@@ -21,12 +24,12 @@ Every claim in this repo should fit one of these levels. A higher level is never
 
 | Step | How it is meant to work | Level today | Details |
 | --- | --- | --- | --- |
-| 1. Load it | Someone puts up to 5 kg in the bucket on top. There is no lid or lock | Calculated | [design](design-v2.md) |
+| 1. Load it | Someone puts up to 5 kg in the bucket on top. There is no lid or lock | Calculated | [current design](current-design.md) |
 | 2. Pick a route | A map of the campus walks gives the way from the Student Union to Calumet Hall, about 325 m with no street to cross. Later, Andre's rerouting picks another way when one is slow | Map and its connection to the planner checked; rerouting on the cart: idea | [routing](wiki/Routing-Interface.md) |
 | 3. Know where it is | GPS with corrections, wheel turns and a motion sensor are combined | **Idea. This is the biggest missing piece.** Simulated drives in this repo were told their true position | [architecture](architecture.md#the-gaps-that-matter-most) |
 | 4. Follow the path | ROS 2's navigation package, Nav2, steers along the route | Idea. In Unity a simple path follower does it: simulated | [Unity cart tests](unity/python-bridge.md#the-cart-in-play-mode-tests) |
 | 5. See what is ahead | A flat LiDAR looks 0.30 m above the ground, a 3D LiDAR looks for benches, two small sensors look for curbs, and a camera names what it sees | Simulated in the old simulator, Gazebo. Not in Unity. The camera part has never run | [perception](../cart_perception/README.md) |
-| 6. Stop in time | The safety monitor sits between every command and the motors. It slows the cart, or stops it for obstacles and curbs | Simulated in Gazebo; its code tests pass | [perception](../cart_perception/README.md) |
+| 6. Stop in time | The safety monitor sits between every command and the motors. It slows the cart, or stops it for obstacles and curbs | Simulated in Gazebo; its code tests pass. A safer version is in review | [what changes](current-design.md#how-it-sees-and-stops) |
 | 7. Turn the wheels | A Raspberry Pi tells the motor controller how fast each of the two wheels should turn | Idea. The driver has not been tried | [design, software](design-v2.md#software) |
 | 8. Hand it over | Someone takes the delivery out at Calumet Hall's glass entrance (D-025) | Idea | |
 
@@ -91,7 +94,8 @@ person is in [BLOCKERS.md](../log/BLOCKERS.md).
 | --- | --- |
 | Why we are doing this | [GOAL.md](GOAL.md) |
 | What was tried and what came of it | [ideas](ideas/README.md) |
-| The cart: parts, sizes, wiring, risks | [design-v2.md](design-v2.md), and [the CAD](../cad/README.md) |
+| The newest cart and perception work, and why it is not ready | [current-design.md](current-design.md) |
+| The version on `main`: parts, wiring, risks | [design-v2.md](design-v2.md), and [the CAD](../cad/README.md) |
 | Every layer of the system and what is missing | [architecture.md](architecture.md) |
 | The simulated campus, and how to run it | [Unity](unity/README.md), [how accurate it is](campus-accuracy.md) |
 | How the cart sees and stops | [cart_perception](../cart_perception/README.md) |
