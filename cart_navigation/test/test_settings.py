@@ -1,0 +1,36 @@
+"""Nav2's settings get the cart's own numbers, and allow neither reverse nor turning on the spot."""
+from pathlib import Path
+
+import yaml
+
+from cart_navigation.settings import for_the_cart
+
+PACKAGE = Path(__file__).resolve().parents[1]
+PARAMS = yaml.safe_load((PACKAGE.parent / "params/cart.yaml").read_text(encoding="utf-8"))
+
+
+def settings():
+    return for_the_cart(yaml.safe_load((PACKAGE / "config/nav2_cart.yaml").read_text(encoding="utf-8")), PARAMS, "/somewhere/nav2_cart_bt.xml")
+
+
+def test_speed_and_outline_come_from_the_params():
+    s, foot = settings(), PARAMS["footprint"]
+    assert s["controller_server"]["ros__parameters"]["FollowPath"]["vx_max"] == PARAMS["drivetrain"]["service_speed"]
+    corners = yaml.safe_load(s["local_costmap"]["local_costmap"]["ros__parameters"]["footprint"])
+    assert corners[0] == [foot["x_max"], foot["half_width"]] and corners[2] == [foot["x_min"], -foot["half_width"]]
+    wide = yaml.safe_load(s["global_costmap"]["global_costmap"]["ros__parameters"]["footprint"])
+    assert wide[0][1] > foot["half_width"] + .14
+
+
+def test_nothing_looks_behind_the_cart_so_it_never_reverses_or_turns_on_the_spot():
+    s = settings()
+    follow = s["controller_server"]["ros__parameters"]["FollowPath"]
+    assert follow["vx_min"] == 0.0 and follow["motion_model"] == "Ackermann" and follow["AckermannConstraints"]["min_turning_r"] >= .6
+    assert s["behavior_server"]["ros__parameters"]["behavior_plugins"] == ["wait"]
+    assert s["planner_server"]["ros__parameters"]["GridBased"]["motion_model_for_search"] == "DUBIN"
+    tree = (PACKAGE / "config/nav2_cart_bt.xml").read_text(encoding="utf-8").split("-->")[1]
+    assert "BackUp" not in tree and "Spin" not in tree
+
+
+def test_what_nav2_asks_for_goes_through_the_mux():
+    assert settings()["collision_monitor"]["ros__parameters"]["cmd_vel_out_topic"] == "cmd_vel_auto"

@@ -35,6 +35,7 @@ These are in open pull requests, so the numbers can still change.
 | Join the motor leads through a resistor to hold the cart on a ramp | Slowed it, but it still crept at 6 to 13 cm/s | Dropped, a spring brake on each wheel instead | the same pull request |
 | Lidar for finding the position | No gain in the hard test; not tried on the whole route | Not now | the same pull request |
 | Four driven wheels with a rocking axle | Gets over lips up to 45 mm, but is heavier, slower and about $370 more | Waits until the route's lips are measured | the same pull request |
+| Nav2 steers round things instead of only stopping | The final drives are not run yet | Not decided | [record](2026-12-26-nav2-steering.md) |
 | Stop whenever commands or sensors go silent | 6 of 200 simulated curb runs drove off the edge before, none after. It stops for nothing about 75 times per 100 m | Kept; the false stops still need work | [pull request 74](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/74) |
 
 ## On the list, no result yet

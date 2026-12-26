@@ -75,6 +75,7 @@ micromamba create -f environment.yml && micromamba activate cart-sim
 export COLCON_LOG_PATH=build/colcon_log     # colcon's default log/ is our project log
 colcon build && source install/setup.bash
 python -m pytest cart_perception/test        # perception, curb detector, safety monitor logic
+python -m pytest cart_navigation/test        # steering: local ground, snow filter, route
 python tests/teleop_mux_check.py             # gamepad over keyboard over autonomy
 ```
 
@@ -105,7 +106,8 @@ tools/                  gen_campus.py (campus generator) and the campus_*.py it 
                         unity_look/ (the Unity campus), placement_search.py, power_budget.py, wasd_teleop.py
 cart_perception/        perception, curb detector, safety monitor (ROS 2, for the real cart)
 cart_bringup/           control.launch.py (command mux, gamepad)
-cart_navigation/graphs/ Nav2 Route Server graph of the campus walkways (generated from OSM)
+cart_navigation/        Nav2 round things on the walk (simulation only), and graphs/: the Route Server's graph of the campus
+                        walkways (generated from OSM)
 cart_description/       ROS package: a copy of the params for the nodes and meshes/ from CAD
 tests/                  unity_*_check.py and campus_*_check.py (no simulator), teleop checks; the Gazebo
                         tests are at the tag gazebo-final (D-024)

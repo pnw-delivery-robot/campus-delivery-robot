@@ -1,5 +1,18 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (Nav2 steers round things, for review) · Claude, for Jih · feat/nav2-steering
+Goal: Jih, 25 Dec: "we don't want the car to be constantly stuck on anything"; 26 Dec: "Open it", to a pull request with the Nav2 steering for review.
+Did: `cart_navigation` is now a ROS 2 package: Nav2's settings with the cart's numbers from `params/cart.yaml`, heights over the local
+ground so that a ramp is not a wall, a filter for falling snow, a start check, and the route in pieces of at most 10 m. The safety
+monitor is untouched and keeps the last word. 35 tests of the logic, run in CI; seven Nav2 packages and scipy in `environment.yml`.
+Evidence, SIMULATION ONLY: three rounds of drives with the real Nav2 and pull request 74's safety monitor. The rounds found among others: ramps
+taken for walls, gaps too narrow for the safety monitor, the person beside the cart blocking every plan, and a costmap that is silent
+after the start in about 1 of 6 starts (Nav2 is then reset once). `navigation.launch.py` was started and its programs came up. The pass lines for
+the final drives are in `docs/ideas/2026-12-26-nav2-steering.md`, written before them.
+Found while looking for existing functions: `cart_perception.sweep3d` already reads clouds and turns them into base_link, so it is used.
+Not done: anything on hardware, Unity (no lidar, no ROS 2 link), a position, the walk map, timing on the Pi or the Jetson.
+Next: the final drives, once; then Jih decides about the snow filter in front of the safety monitor (`cart_navigation/README.md`).
+
 ## 2026-12-26 (people on campus from a class timetable; MiroFish tried) · Claude, a session in the cloud · feat/campus-crowds
 Did: Jih, 25 Dec: "add scheduled mirofish for campus. update doc for mirofish simulation, I really need the bot to see that the campus would
 behsve like a campus", and to add SUMO and AgentSociety where they fit. New `tools/campus_crowds/` (people from PNW's calendar and a
