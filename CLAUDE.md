@@ -31,7 +31,8 @@ Why: agents do not remember earlier sessions, and three people plus many agent r
 ## 2. One source of truth
 
 Geometry, masses, speeds, motor limits and sensor specs live in `params/cart.yaml`. Read them from there; a copy that is right today
-is wrong after the next change (`tests/cart_speed_check.py` fails on a copied speed). Generated files (the Unity campus
+is wrong after the next change (`tests/cart_speed_check.py` fails on a copied speed,
+`tests/cart_size_check.py` on a page with another size, weight or drive wheel). Generated files (the Unity campus
 GLBs, manifests and `cart.json` in `unity/com.pnw.campus-sim/Campus/`, the Unity scene `CampusBatch` builds, and
 the built campus in `build/campus/`) are never edited by hand, in the Unity Editor or anywhere else: change the
 params or the generator and rebuild. Changes to kinematics and mass do not wait for approval until further notice (D-031):
@@ -153,8 +154,8 @@ buying or spending, and never pass a safety check that fails.
   `perception.launch.py lidar3d:=false` gives the cart's software without it.
 - Research goals and tasks are GitHub issues (`goals/research_goals.yaml` seeds them). The team Discord's
   `#goals` channel shows issue and PR activity through a GitHub webhook; there is no bot.
-- The cart is two driven wheels and two swivel casters (D-013). `docs/current-design.md` has the newest drawing and perception
-  work, still in pull requests and not ready to build: update it when they merge. Unity's cart is a first model (`docs/unity/python-bridge.md`), not compared with the real one.
+- The cart is two driven wheels and two swivel casters (D-013). `docs/current-design.md` and `docs/cart-explained.md` describe the newest
+  drawing and perception, not ready to build: update them when the cart changes. Unity's cart is a first model (`docs/unity/python-bridge.md`), not compared with the real one.
 
 ## 7. CAD
 

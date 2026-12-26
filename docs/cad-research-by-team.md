@@ -7,18 +7,18 @@ not ready to build, and this list is what stands in the way. The first version (
 leave, and what it needs around it. Put the numbers in `params/components.yaml` with `size_source: datasheet` and the link, then run
 `python tools/placement_eval.py`. A number we measured ourselves beats a datasheet. Research goals are named in brackets.
 
-"First pick drawn" means the part is in the drawing of [pull request 73](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/73)
+"First pick drawn" means the part is in [the drawing](cart-explained.md)
 and still needs a yes from its team.
 
 ## Mechanical (Adrian)
 
 1. **Frame and mounts**: first pick drawn. Work in the CAD file and change what is wrong (D-031).
 2. **Wheel axle support**: first pick drawn, two bearing blocks per wheel. The open question is whether the motor's shaft can be the axle: bench test. [RG-A3]
-3. **Size and weight**: is 760 x 560 mm right for the doors and walks on the route? The empty cart is at its 22 kg limit on paper. [RG-A2]
-4. **Casters**: a product with a published weight and swivel offset.
-5. **Small front wheels against tipping**: the drawn ones are too weak for a hard shove.
+3. **Size and weight**: is 760 x 560 mm right for the doors and walks on the route? The empty cart is 22.5 kg on paper, and its limit is 23 kg (D-032). [RG-A2]
+4. **Casters**: first pick drawn, Blickle with a 150 mm rubber wheel (D-032). Confirm it, and weigh one.
+5. **Small front wheels against tipping**: first pick drawn, stronger since 25 December. Only a real push test shows whether they catch the cart.
 6. **Rain**: a real cover for the electronics. There is no shell.
-7. **Bucket**: a real product and its outside size.
+7. **Cargo box**: first pick drawn, a 19.4 L Utz box. How strong its rim is, is not published: do not lift the cart by it.
 8. **Mass by part**: weigh every part as it arrives and write it into the params.
 
 ## Mechatronics (Ian, Hunter)

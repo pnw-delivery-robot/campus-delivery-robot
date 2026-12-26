@@ -13,4 +13,5 @@ The cart is Python (build123d) driven by `params/cart.yaml`. Details: `cad/READM
 Changes to geometry and mass are made without waiting for approval, marked provisional, with the reason (D-031). Onshape is the final mechanical release, not the source
 (the `onshape-release` skill). Never commit third-party CAD.
 
-The newest drawing is in pull request 73 and is not ready to build: `docs/current-design.md`.
+The newest drawing is on `main` and is not ready to build: `docs/cart-explained.md` says why.
+After any change to the cart, run `python tools/check_cart.py`, one table of every check.

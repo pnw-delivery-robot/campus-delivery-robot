@@ -1,5 +1,21 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (a check holds the pages to the cart's size and weight) · Claude, for Jih · feat/cart-size-check
+Did: `tests/cart_size_check.py`, a CI step: the live pages must give the drawn size (or the params' limits), the empty weight, the weight limit and the drive wheels of
+today's cart. Like the speed and route checks; dated reports and the log are not read.
+Evidence: `tests/cart_size_test.py`, 22 cases; run on main before the pages were matched, it lists the old numbers that were there.
+Not caught: casters, brakes, driving time, and a size written with only one or two of its numbers.
+
+## 2026-12-26 (every page gives the new cart) · Claude, for Jih · docs/match-new-cart
+Goal: Jih, 26 Dec: "everything has to coincide". The new cart (tenth CAD round) and the new stop rules are going into main; the pages still described the cart before them.
+Did: `docs/current-design.md` is one current design, no longer "on main today" beside "in review", and sends the reader to `docs/cart-explained.md` for the rest. Size,
+weight, limit, wheels, casters, brakes, driving time and cargo box corrected in the README, how-it-works, ideas, roadmap, architecture, the CAD questions, the research
+goals, the wiki, the route survey and `cad/README.md`; links to pull requests 73 and 74 now go to the reports. The picture of 25 Dec is replaced by `cad/renders/cart_iso.png`.
+Evidence: `tests/route_numbers_check.py`, `tests/cart_speed_check.py`, a link check over every page and `tools/quality/check.py` pass. Words and numbers only: no code, no parameter.
+Left as they were: the approved buying plan of 2 Dec (older wheels and casters, no brakes; a note on it now says so), reports and older log entries.
+Not done: nothing fails yet when a page copies an old size or wheel; the speed and route checks do that for speed and route only.
+Next: that check; then move what is still true in `docs/design-v2.md` into the current page.
+
 ## 2026-12-26 (the tenth drawing in the simulators; the cart branch tidied for main) · Claude, for Jih · cad/sensor-mounts
 Goal: the drawing's weight, casters and balance changed, so test it again; then make this branch agree with main.
 Evidence, SIMULATION ONLY, the last simulated cart against the tenth drawing on the same trips, rules written first: hard 12 m test, failed or dangerous of 400: 54 -> 45 in

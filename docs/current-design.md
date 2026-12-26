@@ -1,48 +1,41 @@
 # The current design: the cart and how it sees
 
-**This is the newest design, and it is not ready to build.** It exists as drawings, sums and simulations. Nothing has been bought,
-made, weighed or tried on hardware. As of 25 December 2026 it sits in two open pull requests, so `main` still holds the version before it:
+**This is the newest design, and it is not ready to build.** It exists as drawings, sums, program tests and simulations. Nothing has
+been bought, made, weighed or tried on hardware. State of 26 December 2026.
 
-- The cart: [pull request 73](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/73)
-- Seeing and stopping: [pull request 74](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/74)
-
-![The cart as drawn on 25 December 2026](img/cart_design_2026-12-25.png)
+![The cart as drawn on 26 December 2026](../cad/renders/cart_iso.png)
 
 ## The cart
 
-Two driven wheels in front, two swivel casters behind, an open aluminium frame and a bucket on top. The two small wheels at the very
-front hang 32 mm above the ground. They only touch it when the cart tips forward.
+Two driven wheels in front, two swivel casters behind, an open aluminium frame and a plastic box on top for the cargo. The two small
+wheels at the very front hang above the ground and only touch it when the cart tips forward.
 
-| Part | Current design | On `main` today |
-| --- | --- | --- |
-| Size | 760 x 554 x 868 mm | 645 x 540 x 851 mm |
-| Weight, empty | 21.9 kg by our sums, just under the 22.0 kg limit | 17.0 kg by our sums |
-| Cargo | up to 5 kg in a 30 L bucket, no lid | the same |
-| Drive wheels | goBILDA Wasteland, 192 mm, solid rubber | 200 mm with air, no product chosen |
-| Motors | 2 x goBILDA 5204, 71.2:1 (D-030) | the same |
-| Wheel support | two goBILDA bearing blocks per wheel, the outer one inside the hollow wheel, on cut aluminium plates | two bearing blocks per wheel, no product chosen |
-| Brakes | a spring brake on each wheel. It clamps when the power is cut | none |
-| Casters | 150 mm swivel, 0.36 m behind the drive axle | 150 mm swivel, 0.39 m behind |
-| Tipping forward | the two small front wheels, and a foam bumper | nothing |
-| Top speed | 0.60 m/s, 0.55 m/s when it drives itself | the same |
-| Driving time | about 2.4 hours, because the brakes need power to stay open | about 4.2 hours with the 3D LiDAR |
-| Drawings to make it from | cut files, print files and a parts list | none |
+| | On paper |
+| --- | --- |
+| Size | 760 x 554 x 868 mm |
+| Weight | 22.5 kg empty, limit 23.0 kg ([D-032](../log/DECISIONS.md)); up to 5 kg of cargo on top of that |
+| Drive wheels | goBILDA, 192 mm, rubber on a plastic core, no air |
+| Rear casters | Blickle, 150 mm, rubber |
+| Motors | 2 x goBILDA 5204 ([D-030](../log/DECISIONS.md)) |
+| Stopping | the motors slow it, or the red button cuts their power; then a spring brake clamps each drive wheel |
+| Speed | 0.55 m/s when it drives itself, never over 0.60 |
+| Driving time | about 2.4 hours on the flat |
 
-The CAD thread is already on the next version: stronger front wheels, other casters, corrected wiring. It is not on GitHub yet, so it is
-not described here.
+**[The cart, explained](cart-explained.md) has the rest:** how it drives, stops and gets its power, why each part was chosen, how sure
+we are of each, and what is left before anyone builds it. The numbers come from [`params/cart.yaml`](../params/cart.yaml); if a page
+says something else, the params are right.
 
 ### Why it is not ready to build
 
-- **The motor shaft may bend.** The wheel sits straight on it, and goBILDA does not say which steel it is. If it is soft, a hard sideways skid is too much.
-- **The brake's length and grip are assumed.** The whole drive side is drawn around 32 mm.
-- **The small front wheels are too weak for a hard shove.** They are rated for 356 N, and a shove can give 550 to 1,000 N for an instant.
-- **It fails too often in simulation:** 15.8 % and 11.2 % of hard 12 m tests, and the goal is under 5 %. Lips over 30 mm stop it.
-- **The weight is a sum,** partly from guessed parts, and there is almost nothing left under the limit.
+- **The brake's length is a guess**, and the whole drive side is drawn around it. Buy one and measure it first.
+- **The motor shaft may bend.** The wheel sits straight on it, and goBILDA does not say how much sideways load it takes.
+- **Two safety margins are below our aim:** tipping forward with badly placed cargo, and holding the full cart on a steep ramp.
+- **It fails too often in simulation:** 15.8 % and 11.2 % of hard 12 m tests, and the goal is under 5 %. Lips over 30 mm stop it
+  ([failure rate](reports/2026-12-25-failure-rate/README.md)). The newest drawing did no worse than that cart on the trips it was tried on.
+- **The weight is a sum.** About 2.6 kg of it is guessed.
 
-The bench tests that settle these, cheapest first, are written down in
-[tests.md](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/cad/sensor-mounts/docs/reports/2026-12-24-cad-sensor-mounts/tests.md).
-The strength sums are in [proof.md](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/cad/sensor-mounts/docs/reports/2026-12-24-cad-sensor-mounts/proof.md),
-and the failure tests in [their report](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/cad/sensor-mounts/docs/reports/2026-12-25-failure-rate/README.md).
+The full list is in [the cart, explained](cart-explained.md#not-ready-to-build-what-is-left), and the bench tests that settle it are in
+[tests.md](reports/2026-12-24-cad-sensor-mounts/tests.md).
 
 ## How it sees and stops
 
@@ -54,20 +47,30 @@ and the failure tests in [their report](https://github.com/pnw-delivery-robot/ca
 | OAK-D Lite camera | 0.445 m up on the same post | saying what a thing is. This part has never run |
 
 Every command to the motors goes through one program, the safety monitor. It can slow or stop the cart. The camera can never cancel a
-stop. What pull request 74 changes:
+stop.
 
-| Situation | On `main` today | With pull request 74 |
-| --- | --- | --- |
-| A sensor or the commands go silent | The cart can keep its last speed | It stops within 0.3 to 0.5 s |
-| Already very close to a curb | The sensors can read the lower ground as flat | It sees the drop, and only lets the cart back away |
-| Someone walks in from the side | Only what is already ahead counts | It stops if they would meet within 1.8 s. This needs wheel speeds, which nothing sends yet |
+| Situation | What the program does |
+| --- | --- |
+| A sensor or the commands go silent | It tells the motors to stop within 0.3 to 0.55 s. A silent LiDAR means stop: the cart does not drive on with the camera |
+| Something is in front | It slows down, then stops |
+| Very close to a curb | It sees the drop, and only lets the cart back away |
+| Something close beside it | It refuses a turn that would swing the cart into it |
+| Someone walks in from the side | It stops if they would meet within 1.8 s. This needs wheel speeds, which nothing sends yet |
 
-**What is proven:** 110 code tests pass, and simulated runs went better (6 of 200 curb runs drove off the edge before, none after).
-**What is not:** it has never run on the real software or on hardware, and it still stops for nothing about 75 times per 100 m.
-Nothing looks behind the cart. The details are in
-[its README](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/feat/stop-on-silence/cart_perception/README.md).
+**What is proven:** the code tests pass, and silent sensors stopped it in the real robot software (ROS 2) on a computer. In simulation, 6 of 200
+curb runs drove off the edge before these rules and none after.
 
-## Where the details are
+**What is not:**
 
-`main`'s version, with wiring, software and risks: [design-v2.md](design-v2.md). When the two pull requests merge, the "on `main` today"
-columns here go away.
+- It has never run on a cart, and how hard the real cart brakes is assumed.
+- In simulation it still stops for nothing about 75 times per 100 m with people beside it.
+- After a silent sensor comes back, the cart drives on by itself after 1 s. Jih decided on 26 December that it must wait for a button
+  press. That is not written yet, so it must not drive itself on real ground.
+- Nothing looks behind the cart.
+
+The details are in [its README](../cart_perception/README.md).
+
+## Where else to look
+
+[The design page of 2 December](design-v2.md) has the reasons behind the simple cart, the list of software, and the risks. Its wiring is
+older than the drawing: use [wiring.md](reports/2026-12-24-whole-cart-check/details/wiring.md).
