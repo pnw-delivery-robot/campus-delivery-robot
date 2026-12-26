@@ -10,7 +10,7 @@
 | 1 | the guard keeps the last scan: if the LiDAR goes silent, the cart drives on; it also starts with "nothing there" | `PathGuard` |
 | 2 | it says 1 m and stops at 0.5 m | `PathGuard.may_drive` |
 | 3 | if the params cannot be read, the speed quietly becomes 1.0 m/s | `cruise_speed` |
-| 4 | `room_to_stop` exists as `stopping_distance` in `cart_perception/core.py`, which allows far more room | `room_to_stop` |
+| 4 | `room_to_stop` exists as `stopping_distance` in `cart_perception/cart_perception/core.py`, which allows far more room | `room_to_stop` |
 | 5 | degrees go into `math.sin`, which wants radians | `climb_time` |
 | 6 | a base class, a factory and a strategy for one division | `TimeEstimator`, `EstimatorFactory` |
 | 7 | a test that repeats the formula it tests, and one that is called "longer uphill" and tests level ground | `test_arrival.py` |

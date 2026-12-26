@@ -32,7 +32,7 @@ Files:
 | Python | `unity_bridge/env.py` | `CampusEnv`, `Spawn`, `StepResult` |
 | Python | `unity_bridge/run_vision.py` | `python -m unity_bridge.run_vision --model module:function` |
 | Python | `unity_bridge/contract.py` | every name and number both sides must agree on |
-| Python | `unity_bridge/tests/` | 63 tests that need no Unity; `tests/csharp/` runs the C# side channel under Mono |
+| Python | `unity_bridge/tests/` | 63 tests that need no Unity; `unity_bridge/tests/csharp/` runs the C# side channel under Mono |
 
 ## Versions, and why these
 
@@ -90,7 +90,7 @@ IndustryNav installs `mlagents-envs` from a source checkout instead; either work
    `RpcCommunicator.Exchange`). It hands the side-channel bytes to their channels first, then any RESET command,
    then stores the action for the cart (`RpcCommunicator.cs`, `UpdateEnvironmentWithInput`).
 3. Still in that physics step, `CartAgent.OnActionReceived` turns move and look into two wheel speeds limited by
-   cart.json (`max_speed` 0.85 m/s a wheel, `max_accel` 1.0, `max_decel` 2.5 m/s²: `DiffDrive.cs`, as Gazebo's
+   cart.json (`max_speed` 0.60 m/s a wheel, `max_accel` 1.0, `max_decel` 2.5 m/s²: `DiffDrive.cs`, as Gazebo's
    diff-drive plugin did) and hands them to the running gear (`CartRunningGear.cs`, since 18 Dec): each driven
    wheel's hinge motor aims at its speed with at most the torque the motor has at that speed (`WheelMotor.cs`,
    below), and Unity's physics moves the cart on its tyres. Without every number the running gear needs in
@@ -231,7 +231,7 @@ To run the C# checks again (needs Mono: `csc` and `mono`):
 | `CartConfig` field names against the real cart.json | **run outside Unity**, with a stand-in for JsonUtility | `/tmp/ue_try/cart.json` (schema 1, commit `279700c`) parsed into `CartConfig` by a reflection stand-in; mass and centre of mass equal `tools/gen_model.py mass_and_com` (16.88 kg, x −0.1636, z 0.2554) |
 | Picture decoding and layout (3, H, W), 0 to 1, back to bytes exactly | **run** | real `rpc_utils.process_pixels` / `steps_from_proto` on protobuf messages built as `GrpcExtensions.GetObservationProto` builds them |
 | Action layout, ActionTuple shape, behaviour name, observation names | **run** (Python) / read (C#) | real `ActionSpec._validate_action`; the C# constants are parsed from the .cs files by a test |
-| `CampusEnv` reset / step / episode end / errors | **run against a fake Unity** | `tests/fake_unity.py`: real protobuf, real side-channel manager, crude cart |
+| `CampusEnv` reset / step / episode end / errors | **run against a fake Unity** | `unity_bridge/tests/fake_unity.py`: real protobuf, real side-channel manager, crude cart |
 | Every other Unity and ML-Agents call in the C# (Agent overrides, BehaviorParameters, DecisionRequester, CameraSensorComponent, Rigidbody, PhysicsMaterial, Physics.RaycastAll, Camera, JsonUtility, Undo, AssetDatabase, MenuItem, Input) | **read in source only** | the file is named in a comment above each call |
 | `ENABLE_INPUT_SYSTEM` / `ENABLE_LEGACY_INPUT_MANAGER` | read in the Input System manual (web, 1.11) | not in the sources on this machine |
 | The C# compiling in Unity 6000.3 with ML-Agents 4.2.0 | **never run** | only the three files above were compiled, and against stand-ins for UnityEngine |
@@ -279,8 +279,8 @@ limit and turned the cart onto its nose.
 | Tyres | friction 0.9 static and dynamic, combined with the ground by Maximum (the tyre's number is the contact's, as in Gazebo's DART build); sphere colliders of the wheel's radius | params; combine ours |
 | Solver | 0.02 s step, 100 position and 100 velocity iterations, contact offset 0.02 m, spin limit 200 rad/s | ours (fewer iterations let a stopped cart creep down a 1:12 ramp: 0.039 m/s at 30/10) |
 
-At 0.85 m/s the wheel turns at 81 of the motor's 84 rpm, so each motor has only 0.31 N.m left: the cart at top speed
-cannot climb much (the params' numbers, not a choice). The lawn's drag is applied as forces at the wheels and the
+At 0.85 m/s, the limit until 26 Dec, the wheel turned at 81 of the motor's 84 rpm and each motor had only 0.31 N.m left. At
+today's limit of 0.60 m/s it turns at 57 rpm and has about 2.9 N.m (by the torque line; the drive tests have not run since). The lawn's drag is applied as forces at the wheels and the
 motors answer it (`LawnDrag.cs`). `CartAgent.SetPayload(kg, at)` adds a load at a point on the cart;
 `CartAgent.PlaceAt(position, rotation)` moves the cart and its running gear together. The ML-Agents actions and
 observations are unchanged.

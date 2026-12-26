@@ -27,21 +27,13 @@ import re
 import sys
 from pathlib import Path
 
+import xy_args
+
 ROOT = Path(__file__).resolve().parents[1]
 META = json.loads((ROOT / "worlds_src/indiana/meta.json").read_text())
 LAT0, LON0 = META["lat0"], META["lon0"]
 KX, KY = math.cos(math.radians(LAT0)) * 111320.0, 110574.0
 EYE = 2.0            # camera height for the matching simulator views, m (the 2011 path camera stood about this high)
-
-
-def _protect_points(argv: list) -> list:
-    """argparse takes "-72,-261.2" for an option. Mark every x,y pair so that it reads as a value."""
-    return ["xy:" + a if re.fullmatch(r"-?\d+(\.\d+)?,-?\d+(\.\d+)?", a) else a for a in argv]
-
-
-def _xy(s: str) -> tuple:
-    x, y = s.removeprefix("xy:").split(",")
-    return float(x), float(y)
 
 
 def latlon(x: float, y: float) -> tuple:
@@ -176,12 +168,12 @@ def main():
         p.add_argument("--prefix", default="sw", help="id prefix of the stops")
     w = sub.add_parser("where")
     w.add_argument("url")
-    a = ap.parse_args(_protect_points(sys.argv[1:]))
+    a = ap.parse_args(xy_args.protect(sys.argv[1:]))
     if a.cmd == "where":
         print(json.dumps(where(a.url)))
         return
     folder = find_campus(a.campus)
-    xy = _xy
+    xy = xy_args.pair
     if a.cmd == "route":
         if not folder or not (folder / "route_sulb_calumet.json").exists():
             sys.exit("no built route: run colcon build, or give --campus <folder>")

@@ -501,7 +501,6 @@ def best_shift(L, I, bad):
     A, B = edges(L), edges(I)
     good = ~ndi.binary_dilation(bad, iterations=3)
     k = int(REG_REACH / REG_RES)
-    best = None
     scores = np.full((2 * k + 1, 2 * k + 1), np.nan)
     n = A.shape[0]
     core = slice(k, n - k)

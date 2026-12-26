@@ -61,7 +61,7 @@ These are the numbers in `params/cart.yaml`. x is measured forward from the driv
 | Layout | two driven wheels in front, two swivel casters behind | casters in front fail the 30 mm lip in the simulator |
 | Drive wheels | 200 mm (8 in) pneumatic, 0.48 m apart | on the motor's 80 mm shaft, held by two pillow blocks (a bearing in a mount on the frame) per wheel, both between motor and tyre (D-030; a provisional layout, the team changes it in the CAD; no block chosen). It fits; whether the shaft survives hard bumps is not known: `docs/reports/2026-12-24-motor-5204/`. A gearmotor shaft is not an axle (goBILDA publishes no sideways limit) |
 | Casters | 150 mm (6 in) swivel, pins 0.39 m behind the axle, 0.31 m apart | still the weak point on rough ground |
-| Motors | 2 × goBILDA 5204-8002-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder, 501 g | top speed 0.85 m/s. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s |
+| Motors | 2 × goBILDA 5204-8002-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder, 501 g | 0.88 m/s with no load; we limit the cart to 0.60 m/s, and to 0.55 m/s when it drives itself. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s |
 | Motor controller | RoboClaw 2x30A, USB to the Raspberry Pi | stall current is 9.2 A per motor, inside 30 A |
 | Computers | Raspberry Pi 5 (4 GB) drives the cart; Jetson Orin Nano runs the camera AI and the rerouting AI; one Ethernet cable between them | the cart drives and stops with the Jetson off (D-015) |
 | Battery | 12 V 20 Ah LiFePO4 with a 30 A BMS; reference product Bioenno BLF-1220A (256 Wh, 2.4 kg) | about 5 h of driving on the flat, 4.4 h at night with the lights; worst case 23.3 A against the 30 A limit (power budget, an estimate). Samudra and JacJac to confirm |
@@ -175,10 +175,10 @@ any network, the base station fits in the money left over.
 
 | Risk | Test | Who |
 | --- | --- | --- |
-| **The 2D LiDAR sees one slice, 0.30 m up.** Without a second sensor the cart drove under a bench seat in simulation. The proposed forward 3D LiDAR closes it in simulation (14 of 14 kinds stopped for) | buy decision (issue #23); then on a bench: the driver on Jazzy on a Pi 5, a plank at 0.40 to 0.46 m approached at 0.85 m/s at noon and at night, a wheel stop, dark wet asphalt, low sun | Jih, Justin |
+| **The 2D LiDAR sees one slice, 0.30 m up.** Without a second sensor the cart drove under a bench seat in simulation. The proposed forward 3D LiDAR closes it in simulation (14 of 14 kinds stopped for) | buy decision (issue #23); then on a bench: the driver on Jazzy on a Pi 5, a plank at 0.40 to 0.46 m approached at 0.60 m/s at noon and at night, a wheel stop, dark wet asphalt, low sun | Jih, Justin |
 | The 3D LiDAR model is an ideal sensor: no motion distortion, no warm-up, 5.5 turns a second, nothing under 8 cm reported | the same bench checks; keep the 2D LiDAR and the curb sensors, which do not depend on it | Jih, Justin |
-| Does a Raspberry Pi 5 carry Nav2 with a GPS position at 0.85 m/s? | run the navigation stack on a real Pi 5 against a recorded drive and watch the CPU. Fallback: the planner moves to the Jetson, the safety monitor stays on the Pi | Jih, Justin, Andre |
-| Lips on the real route. In simulation one caster meeting a lip alone stops the cart: 13 mm passes at any speed, 20 mm needs 0.5 m/s, 25 mm needs 0.6, 30 mm needs 0.85; bigger wheels or more torque do not help (issue #25 for the casters) | walk SULB to Calumet Hall with a ruler: every lip, crack and joint over 10 mm, with a photo of the ground only (issue #14) | Jih, Justin, Andre |
+| Does a Raspberry Pi 5 carry Nav2 with a GPS position at 0.60 m/s? | run the navigation stack on a real Pi 5 against a recorded drive and watch the CPU. Fallback: the planner moves to the Jetson, the safety monitor stays on the Pi | Jih, Justin, Andre |
+| Lips on the real route. In simulation one caster meeting a lip alone stops the cart: 13 mm passes at any speed, 20 mm needs 0.5 m/s, 25 mm needs 0.6, 30 mm needs 0.85, more than the 0.60 m/s the cart is limited to; bigger wheels or more torque do not help (issue #25 for the casters) | walk SULB to Calumet Hall with a ruler: every lip, crack and joint over 10 mm, with a photo of the ground only (issue #14) | Jih, Justin, Andre |
 | Forward tip when braking hard downhill (driven wheels in front). Simulated: no caster lift at 2.5 m/s² on the flat or down a 1:12 ramp, empty or with 5 kg at the bucket rim; by hand it tips at about 5 m/s² | repeat on the real cart at walking pace with a spotter before any ramp | Ian, Hunter, Adrian |
 | Nothing sees behind the cart | decide after the first drives: slow turns on the spot, or put the $30 rear camera back | Jih, Justin |
 | 12 V instead of 24 V: currents double, the Jetson shares a battery with the motors | battery product named; Jetson on its own regulated converter; fuse sizes redone | Samudra, JacJac |
@@ -188,7 +188,7 @@ any network, the base station fits in the money left over.
 | GPS next to buildings (both doors are beside walls) | log the fix quality along the route before trusting it; wheel odometry and IMU carry the gaps | Andre |
 | goBILDA motor: no continuous rating published (the 25 % rule is Pololu's) | one motor on a bench supply with a brake load for 10 minutes: current and temperature | Ian, Hunter |
 | **After an E-stop on a ramp the cart may roll.** With motor power cut nothing brakes: about 0.6 N·m per wheel of gravity on a 1:12 ramp (21.9 kg) against about 0.3 N·m of motor friction, taken from the 0.25 A no-load current (hand estimate) | press the E-stop on a ramp with a spotter and nobody downhill, before any ramp on the route | Ian, Hunter, Samudra, JacJac |
-| Speed 0.85 m/s is slower than a person | accept for the first build; a pair of 50.9:1 motors ($109.98) swaps in for about 1.2 m/s once the lip survey and the first drives are in | Jih |
+| Our limit of 0.60 m/s is slower than a person | accept for the first build; a pair of 50.9:1 motors ($109.98) swaps in for about 1.2 m/s once the lip survey and the first drives are in | Jih |
 | Gamepad button numbers and range | plug the real pad in, `ros2 topic echo /joy`, correct `cart_bringup/config/gamepad.yaml` | whoever brings the pad |
 
 ## Who starts on what

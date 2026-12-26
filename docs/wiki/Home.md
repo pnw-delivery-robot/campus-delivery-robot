@@ -27,3 +27,4 @@ Read [the goal](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob
 | `.github` | org profile, shared issue/PR templates |
 
 The wiki source is `docs/wiki/` in `campus-delivery-robot`: edit there in a PR, so wiki changes are reviewed too.
+After the merge a GitHub job copies the pages here. If a page was edited on the wiki itself, the job stops and shows the edit.
