@@ -13,6 +13,7 @@ and what is really proven.
 | [The goal](docs/GOAL.md) | what we are building and how we work toward it |
 | [How the robot works](docs/how-it-works.md) | one delivery from start to end, what happens when something fails, and how sure we are |
 | [The current design](docs/current-design.md) | the newest cart drawing and how it sees, and why it is not ready to build |
+| [Reports by subject](docs/reports/README.md) | every dated test and measurement, 2 December on |
 | [Ideas we tested](docs/ideas/README.md) | what we tried, what we kept and what did not work, with a one-page template for the next one |
 
 > **Since 10 Dec 2026 Unity is the project's simulator (decision D-022).** Unity 6 with ML-Agents (`unity/`,

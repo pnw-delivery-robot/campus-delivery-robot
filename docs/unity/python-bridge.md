@@ -32,7 +32,7 @@ Files:
 | Python | `unity_bridge/env.py` | `CampusEnv`, `Spawn`, `StepResult` |
 | Python | `unity_bridge/run_vision.py` | `python -m unity_bridge.run_vision --model module:function` |
 | Python | `unity_bridge/contract.py` | every name and number both sides must agree on |
-| Python | `unity_bridge/tests/` | 63 tests that need no Unity; `tests/csharp/` runs the C# side channel under Mono |
+| Python | `unity_bridge/tests/` | 63 tests that need no Unity; `unity_bridge/tests/csharp/` runs the C# side channel under Mono |
 
 ## Versions, and why these
 
@@ -231,7 +231,7 @@ To run the C# checks again (needs Mono: `csc` and `mono`):
 | `CartConfig` field names against the real cart.json | **run outside Unity**, with a stand-in for JsonUtility | `/tmp/ue_try/cart.json` (schema 1, commit `279700c`) parsed into `CartConfig` by a reflection stand-in; mass and centre of mass equal `tools/gen_model.py mass_and_com` (16.88 kg, x −0.1636, z 0.2554) |
 | Picture decoding and layout (3, H, W), 0 to 1, back to bytes exactly | **run** | real `rpc_utils.process_pixels` / `steps_from_proto` on protobuf messages built as `GrpcExtensions.GetObservationProto` builds them |
 | Action layout, ActionTuple shape, behaviour name, observation names | **run** (Python) / read (C#) | real `ActionSpec._validate_action`; the C# constants are parsed from the .cs files by a test |
-| `CampusEnv` reset / step / episode end / errors | **run against a fake Unity** | `tests/fake_unity.py`: real protobuf, real side-channel manager, crude cart |
+| `CampusEnv` reset / step / episode end / errors | **run against a fake Unity** | `unity_bridge/tests/fake_unity.py`: real protobuf, real side-channel manager, crude cart |
 | Every other Unity and ML-Agents call in the C# (Agent overrides, BehaviorParameters, DecisionRequester, CameraSensorComponent, Rigidbody, PhysicsMaterial, Physics.RaycastAll, Camera, JsonUtility, Undo, AssetDatabase, MenuItem, Input) | **read in source only** | the file is named in a comment above each call |
 | `ENABLE_INPUT_SYSTEM` / `ENABLE_LEGACY_INPUT_MANAGER` | read in the Input System manual (web, 1.11) | not in the sources on this machine |
 | The C# compiling in Unity 6000.3 with ML-Agents 4.2.0 | **never run** | only the three files above were compiled, and against stand-ins for UnityEngine |
