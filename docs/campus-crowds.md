@@ -22,7 +22,7 @@ table of people per walk and quarter hour.
 
 ```bash
 pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless networkx \
-    eclipse-sumo==1.29.0 libsumo==1.29.0
+    eclipse-sumo==1.29.0.1 libsumo==1.29.0.1 sumo-data==1.29.0.1      # all three alike, or SUMO does not start
 python tools/unity_look/build_all.py --skip-checks --out /tmp/campus --work /tmp/campus_work    # once, about 7 minutes
 python tests/campus_crowds_check.py                                                             # seconds, no campus needed
 python tools/campus_crowds day   --campus /tmp/campus --out /tmp/crowd --date 2027-01-20 --what-if "snow warning"

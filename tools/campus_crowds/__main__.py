@@ -7,7 +7,8 @@
 --campus is the Campus folder tools/unity_look/build_all.py writes (campus_life.json, campus_manifest.json).
 `check` holds the crowd against the pass lines; `day` writes people per walk and quarter hour for one date (counts.csv, by the
 route graph's own edge ids) and a short summary; `week` does that for every day of the
-date's week and writes one table (week.md). Needs: pip install eclipse-sumo==1.29.0 libsumo==1.29.0 networkx numpy pyyaml.
+date's week and writes one table (week.md). Needs: pip install eclipse-sumo==1.29.0.1 libsumo==1.29.0.1
+sumo-data==1.29.0.1 networkx numpy pyyaml.
 """
 from __future__ import annotations
 

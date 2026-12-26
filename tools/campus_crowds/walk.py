@@ -25,7 +25,7 @@ def tool(name):
     beside = Path(sys.executable).with_name(name)
     found = str(beside) if beside.exists() else shutil.which(name)
     if not found:
-        sys.exit(f"{name} not found: pip install eclipse-sumo==1.29.0")
+        sys.exit(f"{name} not found: pip install eclipse-sumo==1.29.0.1")
     return found
 
 
