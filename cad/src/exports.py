@@ -6,7 +6,7 @@
     cad run src/exports.py            # STEP + sim meshes + renders
     cad run src/exports.py --no-renders
 
-- cad/STEP/cart.step                           assembly for Adrian / Onshape (git-ignored; CI artifact)
+- cad/STEP/cart.step                           the whole cart, lid off, for Adrian / Onshape (git-ignored; CI artifact)
 - cart_description/meshes/*.glb                one mesh per kind of sim link, in the link's frame (committed,
                                                so the sim runs without the CAD toolchain)
 - cad/renders/*.png                            fixed views, committed, compared on every PR
@@ -16,7 +16,7 @@ from pathlib import Path
 
 from cad import model
 
-from cart import cart, cart_turning
+from cart import cart, cart_open, cart_turning
 from caster import caster_fork, caster_wheel
 from frame import body
 from wheel import wheel_left, wheel_right
@@ -38,7 +38,7 @@ VIEWS = {  # name: (model, camera)
 if __name__ == "__main__":
     (CAD / "STEP").mkdir(exist_ok=True)
     MESHES.mkdir(parents=True, exist_ok=True)
-    model.export(cart(), CAD / "STEP/cart.step")
+    model.export(cart_open(), CAD / "STEP/cart.step")
     for m in (body, wheel_left, wheel_right, caster_fork, caster_wheel):
         model.export(m(), MESHES / f"{m.__name__}.glb", tolerance=0.4, angle=8)
     if "--no-renders" not in sys.argv:
