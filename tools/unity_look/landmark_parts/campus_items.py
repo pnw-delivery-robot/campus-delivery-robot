@@ -420,7 +420,7 @@ def build(kit):
             teal(kit, m, hit, c, bt.ground(kit, *c), centre)
     traced = [r for r, _ in WALK_BEDS]                  # an older oval inside a traced bed gives way to it
     built = [bed(kit, green, spec, k) for k, spec in enumerate(bt.BEDS)
-             if not any(point_in_ring(*spec[:2], r) or min(math.dist(spec[:2], p) for p in r) < 2.0 for r in traced)]
+             if not any(point_in_ring(spec[0], spec[1], r) or min(math.dist(spec[:2], p) for p in r) < 2.0 for r in traced)]
     walk_area = [planted(kit, green, r, kind, lambda e, n: bt.turf(kit, e, n)) for r, kind in WALK_BEDS]
     isl_area = [planted(kit, green, pill(box), kind, lambda e, n: bt.ground(kit, e, n) > 0.14) for box, kind in ISLAND_BEDS]
     walls, wall_hit = kit.mesh(), kit.mesh()
