@@ -8,6 +8,7 @@ Results, COMPUTER ONLY, not Unity (Unity has no ROS 2 link): Claude 24 of 24, a 
 breakdowns: Claude 5 of 5, script 0. `test_read_only.py` 19 passed. Pages: `docs/ideas/2026-12-25-ros-mcp.md`, `-inspect-ai.md`.
 Found: ROS MCP can drive and can be pointed at any address; rosbridge asks for no password (a small program drove the pretend cart 1.2 m).
 Neither goes on the real cart as it is.
+Speed: the pretend cart drove at 0.55 m/s, as in the CAD of pull request 73; `params/cart.yaml` on `main` says 0.80 until that merges.
 Next: the script as a "why am I standing still" line on the cart, after pull request 74.
 
 ## 2026-12-26 (the docs describe the current cart; the six-wheel idea is out) · Claude, for Jih · docs/two-wheel-cart

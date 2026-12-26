@@ -29,7 +29,7 @@ from cart_perception import core, sweep3d
 FAULTS = ("person", "crowd", "low_bench", "drop_left", "drop_right", "lidar2d_dead", "lidar2d_taped", "lidar3d_dead",
           "lidar3d_late", "curb_left_dead", "curb_right_dead", "gps_no_fix", "gps_dead", "planner_dead",
           "gamepad_held", "motors_dead")
-CRUISE = 0.55           # m/s, the service speed
+CRUISE = 0.55           # m/s, how the recorded tests were driven; not read from params/cart.yaml
 LAT0, LON0 = 41.58, -87.47      # rounded: a pretend cart is nowhere in particular
 
 
