@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pyyaml pytest matplotlib
+      - run: pip install pyyaml pytest matplotlib numpy pillow scipy shapely opencv-python-headless
       - name: The cart's params hold together (envelope, mass budget, forward tip under braking)
         run: python tools/gen_model.py
       - name: Campus world and route graph generate

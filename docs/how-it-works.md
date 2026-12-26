@@ -1,0 +1,107 @@
+# How the robot works, and what is proven
+
+**As of 25 December 2026, nothing on this page has been done by a real cart.** No cart is built and no part of it is ordered.
+What exists is a design, a model of the campus, simulators, and software that has only met pretend sensors.
+
+The cart is two driven wheels, two casters, an open frame and a bucket. [The current design](current-design.md) shows the newest
+drawing. It is not ready to build.
+
+This page is the overview in plain words. Each part links to the page that has the details.
+
+## How sure are we?
+
+Every claim in this repo should fit one of these levels. A higher level is never assumed from a lower one.
+
+| Level | Means | Example |
+| --- | --- | --- |
+| **Idea** | Written down, not checked | The robot finds its position from GPS, wheels and a motion sensor |
+| **Calculated** | Sums, drawings or tests of the code alone | The battery lasts about 4 hours |
+| **Simulated** | A simulated cart did it | The cart drives the whole route in Unity |
+| **Bench** | A real part did it on a table | Nothing yet |
+| **Real** | The real cart did it on campus | Nothing yet |
+
+## One delivery, step by step
+
+| Step | How it is meant to work | Level today | Details |
+| --- | --- | --- | --- |
+| 1. Load it | Someone puts up to 5 kg in the bucket on top. There is no lid or lock | Calculated | [current design](current-design.md) |
+| 2. Pick a route | A map of the campus walks gives the way from the Student Union to Calumet Hall, about 325 m with no street to cross. Later, Andre's rerouting picks another way when one is slow | Map and its connection to the planner checked; rerouting on the cart: idea | [routing](wiki/Routing-Interface.md) |
+| 3. Know where it is | GPS with corrections, wheel turns and a motion sensor are combined | **Idea. This is the biggest missing piece.** Simulated drives in this repo were told their true position | [architecture](architecture.md#the-gaps-that-matter-most) |
+| 4. Follow the path | ROS 2's navigation package, Nav2, steers along the route | Idea. In Unity a simple path follower does it: simulated | [Unity cart tests](unity/python-bridge.md#the-cart-in-play-mode-tests) |
+| 5. See what is ahead | A flat LiDAR looks 0.30 m above the ground, a 3D LiDAR looks for benches, two small sensors look for curbs, and a camera names what it sees | Simulated in the old simulator, Gazebo. Not in Unity. The camera part has never run | [perception](../cart_perception/README.md) |
+| 6. Stop in time | The safety monitor sits between every command and the motors. It slows the cart, or stops it for obstacles and curbs | Simulated in Gazebo; its code tests pass. A safer version is in review | [what changes](current-design.md#how-it-sees-and-stops) |
+| 7. Turn the wheels | A Raspberry Pi tells the motor controller how fast each of the two wheels should turn | Idea. The driver has not been tried | [design, software](design-v2.md#software) |
+| 8. Hand it over | Someone takes the delivery out at Calumet Hall's glass entrance (D-025) | Idea | |
+
+A person walks beside the cart the whole time, with a hand near the stop.
+
+## Who is in charge of the wheels
+
+```
+gamepad ──┐
+keyboard ─┼─► the highest one wins ─► safety monitor ─► motor controller ─► two wheels
+autonomy ─┘                              ▲
+                          LiDAR, 3D LiDAR, curb sensors
+
+stop button ─► cuts the motors' power, no software involved
+```
+
+The gamepad beats the keyboard, and the keyboard beats the cart driving itself. All three go through the safety monitor, so a
+person driving is stopped for a curb too.
+
+There are two computers, and one rule decides what runs where: **the cart must drive, steer and stop with the AI computer switched
+off.** The Raspberry Pi drives and keeps it safe. The Jetson runs the camera AI and the rerouting.
+
+## What happens when something fails
+
+| If this fails | What should happen | True today? |
+| --- | --- | --- |
+| The AI computer | The cart keeps driving on its LiDAR and curb sensors | Simulated in Gazebo |
+| A sensor or the commands go silent | The cart stops | **Not on main.** Written and tested in code in [pull request 74](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/74) |
+| The Raspberry Pi or its cable | The motor controller stops by itself | **No.** Its timeout has to be set by us, and nothing does that yet |
+| Someone presses the stop button on a ramp | The cart stops and stays put | **No.** By our sums it would roll. Spring brakes are drawn in [pull request 73](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/73), none is bought |
+| GPS near a building or under a roof | It carries on for a short way by its wheels, then asks for help | Idea; only simulated, in pull request 73 |
+
+## What the numbers say
+
+All simulated or calculated. The first two rows come from pull request 73, which is still in review. They use two other
+simulators, MuJoCo and our own top view, not Unity.
+
+| Question | Answer | Good enough? |
+| --- | --- | --- |
+| How often does a hard 12 m test go wrong? | 15.8 % in one simulator, 11.2 % in the other | **No**, the goal is under 5 % in both |
+| How often does it not finish the whole route without help? | About 32 of 100 trips, or 15 if the tall lips were fixed first | **No** |
+| Does it stay on the path in Unity? | Yes: the whole route with nobody around, never on the lawn | Yes, for an empty campus |
+| Does it stop at curbs in Unity? | Yes: it stopped at all 4 curbs and climbed both ramps | Yes, in that test. The curb itself stops it there, not a sensor |
+| Does it get over lips? | Unity and Gazebo disagree for a slow cart | Unknown |
+| Where is a tracked person, compared with the truth? | 0.15 m off in Gazebo | **No**, the target is 0.10 m |
+| How long does the battery last? | About 4 hours of driving on the flat, on the main design. The brakes in pull request 73 bring it to about 2.4 | Yes, on paper |
+
+## What to measure first
+
+Real measurements now matter more than more simulation:
+
+1. **The height of every lip on the route**, with a ruler ([issue 14](https://github.com/pnw-delivery-robot/campus-delivery-robot/issues/14)).
+2. **How long GPS drops out along the route**, with the cart's own receiver.
+3. **One motor, one wheel and one brake on a bench.**
+
+And one thing to ask rather than measure: Purdue's permission, which takes at least 30 days. Everything that waits for a
+person is in [BLOCKERS.md](../log/BLOCKERS.md).
+
+## Where to read more
+
+| You want to know | Read |
+| --- | --- |
+| Why we are doing this | [GOAL.md](GOAL.md) |
+| What was tried and what came of it | [ideas](ideas/README.md) |
+| The newest cart and perception work, and why it is not ready | [current-design.md](current-design.md) |
+| The version on `main`: parts, wiring, risks | [design-v2.md](design-v2.md), and [the CAD](../cad/README.md) |
+| Every layer of the system and what is missing | [architecture.md](architecture.md) |
+| The simulated campus, and how to run it | [Unity](unity/README.md), [how accurate it is](campus-accuracy.md) |
+| How the cart sees and stops | [cart_perception](../cart_perception/README.md) |
+| What comes next | [roadmap.md](roadmap.md) |
+| What was decided and why | [DECISIONS.md](../log/DECISIONS.md) |
+| What happened, day by day | [LOG.md](../log/LOG.md) |
+
+The team's other parts live in their own repos: [rerouting](https://github.com/pnw-delivery-robot/rerouting),
+[perception](https://github.com/pnw-delivery-robot/perception) and [firmware](https://github.com/pnw-delivery-robot/firmware).

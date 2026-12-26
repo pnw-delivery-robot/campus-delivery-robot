@@ -1,5 +1,37 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (the docs describe the current cart; the six-wheel idea is out) · Claude, for Jih · docs/two-wheel-cart
+Goal: Jih, 26 Dec: remove the six-wheel idea everywhere, and describe the current CAD design and the newest perception work instead.
+Did: new `docs/current-design.md`: the cart of pull request 73 and the perception of pull request 74 next to what `main` has, and why the cart
+is not ready to build. README, how-it-works, architecture, roadmap, design-v2, references, sensors, the wiki source, `cad/README.md`, CLAUDE.md
+and three skills point at it or lost their six-wheel text. `docs/cad-research-by-team.md` and `goals/research_goals.yaml` rewritten for this
+cart: goals A1, A4 (shell), D2, D3, D6, D7 left the file, their GitHub issues stay. The old spending plan left the budget page (link to its history).
+Left as dated records: this log; D-001, D-002, D-005 and D-011, now marked as replaced; the reports of 2 and 3 Dec and both spikes, which
+already say so where they used that cart; `tools/base_sizing.py`, whose old motors are the comparison in its report.
+`params/cart.yaml`: one comment line removed, no number changed.
+Evidence: 69 links in the changed pages checked by script; `gen_model.py`, `placement_eval.py`, `power_budget.py` pass; `cart_perception/test` 18
+passed, `unity_bridge/tests` 63 passed; the goals file still loads in `tools/seed_issues.py` (dry run). Unity was not run.
+Not done: the published wiki and issues 3, 6, 10, 13, 18 and 19 still have old text; they change when this merges. The cart's ninth CAD round
+is not on GitHub, so it is not described.
+Next: when pull requests 73 and 74 merge, drop the "on `main` today" columns in `docs/current-design.md`.
+
+## 2026-12-25 (the goal, how the robot works, and what is proven) · Claude, for Jih · docs/goal-and-proof
+Goal: Jih, 25 Dec: have it really well documented how everything works, and test new ideas in the open, as a team.
+Did: `docs/GOAL.md` (the goal and how we work toward it), `docs/how-it-works.md` (one delivery step by step, what happens when
+something fails, five levels of proof), `docs/ideas/` (a one-page template for trying a tool, and a list of ideas tested, dropped ones
+included). README's "What works today" was from 10 Dec and said Unity's Play mode was never run; it has run since 17 Dec. It now gives
+a level of proof per row. The same correction in `docs/architecture.md`, `docs/roadmap.md`, `docs/design-v2.md` and BLOCKERS.
+Fixed: CI's `params` job failed on `main` since cf21e28, because the campus generator now needs shapely and scipy, which the job did
+not install.
+Evidence: `cart_perception/test` 18 passed, `unity_bridge/tests` 63 passed (Python 3.10.12); the `params` job's generator, buildings,
+placement and power steps run in a clean environment; every link and file path in the new pages checked by script. Unity was not run
+for this entry: its results are the ones in the entries below.
+Problems found: the failure rates (pull request 73) come from MuJoCo and our own top-view model, not from Unity, the simulator of
+record (D-022). The pages say so.
+Left for later: `docs/unity/README.md`, `docs/unity/life.md` and the wiki's Getting-Started still say Play mode was never run; the campus
+session corrects them in its next round. Rows about pull requests 73 and 74 need an update when those merge.
+Next: Jih reviews; the crowd simulation is the first to use the template.
+
 ## 2026-12-25 (rounds 4 and 5 run in Unity on a separate copy) · Claude, the campus session in the cloud · feat/campus-round-3
 Did: the two entries below, with main at 2379f2c and the private interiors, built and tested in Unity on Jih's Mac, in a copy.
 Results, SIMULATION ONLY: BuildAll, Report 0 errors; EditMode 124 passed, 1 skipped; PlayMode `CartCampusTests` 3/3 (319.9 m of

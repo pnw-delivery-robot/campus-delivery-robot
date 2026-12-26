@@ -1,6 +1,6 @@
 ---
 name: research-goal
-description: How to work a team research goal (GitHub issues labelled research-goal, e.g. RG-A1 rocker geometry, RG-D1 wheel choice) - find sources, write findings, post evidence and close it. Use when a person or agent picks up a research goal.
+description: How to work a team research goal (GitHub issues labelled research-goal, e.g. RG-A3 wheel axle support, RG-D1 wheel choice) - find sources, write findings, post evidence and close it. Use when a person or agent picks up a research goal.
 ---
 
 # Working a research goal
