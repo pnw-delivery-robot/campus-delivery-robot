@@ -1,0 +1,106 @@
+# Sourced frequencies for wind, pushes and wet ground, by the weather and heat team, 2026-12-24 (round 3). VERSION 1.
+# Replaces ONLY: ranges.yaml wind_m_s mean/gust; imperfections.yaml human_nudge_* and the "gust in 30 %, push in 33-100 % of runs" in the simulators.
+# Friction VALUES stay as in ranges.yaml; this file adds HOW OFTEN each ground occurs.
+# basis: sourced = read on the page; derived = computed by us from sourced numbers (out/team_weather/wind.py); assumed = judgement, no source; unknown = nobody publishes it.
+# "trip" = 12 minutes outdoors in daytime. The simulators' runs last about 32 s: a run that STANDS FOR a whole trip uses per_trip,
+# a run that stands for 30 s of driving uses per_30s_run. Say which one a result used.
+urls:
+  gyy: "https://mesonet.agron.iastate.edu/sites/windrose.phtml?station=GYY&network=IN_ASOS"   # tables behind 'View Raw Data'
+  mdw_10kt: https://www.weather.gov/media/abq/avclimate/docs/Chicago-MDW.pdf
+  gustfactor: https://www.atmos.albany.edu/facstaff/rfovell/papers/2022-fovell-gallagher.pdf
+  logprofile: https://en.wikipedia.org/wiki/Log_wind_profile
+  passage: https://core.ac.uk/download/42152912.pdf
+  tall: https://journals.ufs.ac.za/index.php/trp/article/download/2818/2736/5376
+  gust45: https://core.ac.uk/download/158301341.pdf
+  gust2019: https://weather.gov/lot/2019feb24_winds
+  mdw_normals: https://stateclimatologist.isws.illinois.edu/data/climate-data/chicago-midway-climate-normals/
+  snow: https://currentresults.com/Weather/Indiana/Places/gary-michigan-city-snowfall-totals-snow-accumulation-averages.php
+  campus_robots: https://rosap.ntl.bts.gov/view/dot/67559/dot_67559_DS1.pdf
+  sanjose: https://transweb.sjsu.edu/sites/default/files/2203-Alexander-Perspective-Sidewalk-Delivery-Robots.pdf
+  uk_video: https://eprints.whiterose.ac.uk/206971/1/pelikan-2024-encountering-robots.pdf
+  serve: https://www.semafor.com/article/04/01/2026/robot-companies-contend-with-pedestrian-mischief
+  videos: "https://opus.lib.uts.edu.au/bitstream/10453/184659/2/Understanding%20the%20Interaction%20between%20Delivery%20Robots%20and%20Other%20Road%20and%20Sidewalk%20Users_%20A%20Study%20of%20User-generated%20Online%20Videos.pdf"
+  crowd_forces: https://pmc.ncbi.nlm.nih.gov/articles/PMC11543874/
+  push_strength: https://apps.dtic.mil/sti/tr/pdf/AD0720252.pdf
+  iso15066: https://arxiv.org/pdf/2009.01036v3
+  ice: https://pmc.ncbi.nlm.nih.gov/articles/PMC4917907
+
+wind_at_10m_gary:       # Gary airport (KGYY), 2-min mean at 10 m, m/s; all year = 249,461 observations 1981-2026
+  weibull:              # basis: derived, fitted to the shares over 10, 15 and 20 mph
+    all_hours: {k: 2.19, c: 4.99}
+    daytime:   {k: 2.12, c: 4.98}     # mean of the 8, 11, 14 and 17 h tables, 1996-2025
+    january: {k: 2.43, c: 5.49}
+    april:   {k: 2.40, c: 5.65}
+    july:    {k: 2.18, c: 4.20}
+    october: {k: 2.22, c: 4.93}
+  share_of_observations_pct:   # basis: sourced
+    over_4p5: {all: 52.4, daytime: 55.5, jan: 62.0, apr: 64.2, jul: 38.5, oct: 50.9}
+    over_6p7: {all: 13.0, daytime: 12.4, jan: 17.7, apr: 19.8, jul: 5.3, oct: 12.2}
+    over_8p9: {all: 2.9, daytime: 3.4, jan: 4.0, apr: 5.1, jul: 0.6, oct: 2.5}
+  caution: "Midway reports more wind: over 10 kt 52/33/43/52 % by season. 'midway_like' below = Gary x 1.14. Lansing (KIGQ) not checked."
+  gust_tables: "NOT FOUND for gusts. Gust = mean x gust factor below, derived, not measured gusts."
+
+conversion:
+  gust_factor_12min: {typical: 1.55, sd: 0.15, low: 1.45, high: 1.65, basis: "derived: 1.29 (1 min) and 1.84 (60 min) sourced, log rule gives 1.62; turbulence theory 1.46", url: gustfactor}
+  gust_factor_30s: {typical: 1.2, sd: 0.15, basis: "assumed, just under the sourced 1.29 at 1 min", url: gustfactor}
+  mean_10m_to_0p5m_open_lawn: {low: 0.35, typical: 0.48, high: 0.57, formula: "ln(0.5/z0)/ln(10/z0), z0 0.1 / 0.03 / 0.01 m", basis: derived, url: logprofile}
+  gust_10m_to_0p5m: {low: 0.45, typical: 0.65, high: 1.00, draw: triangular, basis: "typical derived: gusts fade less near the ground than the mean; low = lee of buildings, assumed; high = 0.65 x 1.49, a computed peak between 30 m tall slabs"}
+  corner_bad_case: {low: 0.7, typical: 0.95, high: 1.3, basis: "assumed stress case; pages say up to 3x the open wind near towers over 25-30 m", url: tall}
+
+scenarios:
+  any_day_of_the_year:          # daytime, no weather rule
+    cart_gust_m_s_percentiles_per_trip: {5: 1.2, 25: 2.8, 50: 4.4, 75: 6.3, 90: 8.4, 95: 9.8, 99: 12.8, 99.9: 16.7}
+    recipe: "U~Weibull(daytime); gust=U*exp(N(0,0.12))*max(1.05,N(1.55,0.15)); at cart = gust*triangular(0.45,0.65,1.0)"
+    chance_gust_over_pct_per_trip:    {8: 12.1, 10: 4.5, 12: 1.6, 15: 0.29, 18: 0.046, 20: 0.013, 25: 0.0005}
+    chance_gust_over_pct_per_30s_run: {8: 3.1, 10: 0.80, 12: 0.19, 15: 0.021, 18: 0.0024, 20: 0.0005}
+    bad_corner_pct_per_trip:          {8: 32, 10: 18, 12: 9.0, 15: 2.9, 18: 0.83, 20: 0.34, 25: 0.036}
+    midway_like_pct_per_trip:         {8: 19, 10: 8.4, 12: 3.5, 15: 0.83, 18: 0.18, 20: 0.061, 25: 0.005}
+    ground_share_of_days:   # upper bounds for a trip: the path is not wet or white all day
+      wet_no_snow:  {value: 0.26, basis: "derived: 123.1 days with 0.01 in or more, minus 26.7 snowfall days (Midway 1981-2010)", url: mdw_normals}
+      snow_on_ground: {value: 0.127, basis: "derived: 46.3 days with 1 in or more (Indiana Dunes 1991-2020); cleared paths are fewer", url: snow}
+      wet_leaf_days: {value: 0.06, basis: "derived: 21.4 wet days in Oct and Nov; leaves lying there is ASSUMED", url: mdw_normals}
+      dry: {value: 0.61, basis: "the rest"}
+    path_wet_during_a_trip: {value: 0.10, basis: "ASSUMED, about 40 % of a wet day; no hourly wetness source found"}
+  ordinary_allowed_day:
+    weather_card: "Airport (KGYY) now and forecast: mean wind 8 m/s (18 mph) or less AND gust 12 m/s (27 mph) or less; no thunderstorm watch; dry path, no snow, ice or leaf cover; 0 to 26 C; daylight. PROPOSED, not decided."
+    share_of_daytime_hours_wind_allows: 0.91      # wind alone; dry and temperature limits cut far more
+    cart_gust_m_s_percentiles_per_trip: {5: 1.2, 25: 2.7, 50: 4.1, 75: 5.7, 90: 7.3, 95: 8.3, 99: 10.3, 99.9: 12.7}
+    recipe: "as above, but keep only draws with U<=8 and U*N(1.55,0.15)<=12 at departure; wind then drifts by exp(N(0,0.12)) (ASSUMED)"
+    chance_gust_over_pct_per_trip:    {8: 6.4, 10: 1.3, 12: 0.19, 15: 0.006, 18: 0.0002, 20: "under 0.0001"}
+    chance_gust_over_pct_per_30s_run: {8: 1.1, 10: 0.12, 12: 0.008, 15: "under 0.0001"}
+    bad_corner_pct_per_trip:          {8: 26, 10: 11, 12: 3.7, 15: 0.48, 18: 0.04, 20: 0.005}
+    midway_like_pct_per_trip:         {8: 8.2, 10: 1.8, 12: 0.28, 15: 0.009}
+    ground: {dry: 0.97, surprise_wet_or_leaf_patch: 0.03, basis: ASSUMED}
+
+pushes:                 # the same in both scenarios: a weather card does not stop people
+  accidental_bump:
+    chance_per_trip: {low: 0.002, typical: 0.02, high: 0.067, basis: "typical derived: 12 zero-gap encounters in about 5,200 robot passes at 10 campus spots = 0.23 % a pass (crash OR a body over the robot; passes estimated from the mean count, and the study may have reviewed a sample, so rough) x 10 spots a trip (ASSUMED). High: no contact in 9 h, 95 % limit", url: "campus_robots, sanjose"}
+    force_n: {low: 20, typical: 40, high: 90, draw: triangular, basis: "high sourced (peak 90 N for 0.1 s between people in a crowd); rest ASSUMED", url: crowd_forces}
+    time_s: {low: 0.1, typical: 0.2, high: 0.3, basis: ASSUMED}
+    height_m: {low: 0.4, high: 0.875, basis: "bucket rim 0.635, mast top 0.875 on this cart; where people touch is unknown"}
+  walks_straight_into_it:
+    chance_per_trip: {typical: 0.001, basis: "ASSUMED: 5 % of bumps; unknown"}
+    impulse_ns: {typical: 15, high: 27, basis: "high derived: 21.1 kg cart brought to 1.3 m/s"}
+    peak_force_n: {low: 300, high: 1400, basis: "sourced: dynamic contact in dense crowds at 0.2 to 1.2 m/s, NOT against a cart", url: crowd_forces}
+  leaning_on_it:
+    chance_per_trip: {typical: 0.005, basis: "UNKNOWN, placeholder; no study counts it"}
+    force_n: {low: 20, typical: 50, high: 150, basis: ASSUMED}
+    time_s: {low: 1, typical: 3, high: 10, basis: ASSUMED}
+  deliberate_touch_any:         # kick, grab, push, mostly light
+    chance_per_trip: {low: 0.001, typical: 0.01, high: 0.033, basis: "typical = one maker's own claim: trouble in under 1 % of 100,000 trips; high derived: 1 light kick and 1 antenna grab in 12 h of UK video (95 % limits 0.4 to 12 %)", url: "serve, uk_video"}
+  hard_shove:
+    chance_per_trip: {typical: 0.001, basis: "ASSUMED: 1 in 10 deliberate touches; unknown"}
+    peak_force_n: {low: 100, typical: 200, high: 460, basis: "typical: a single push peaked over 200 N; high: mean two-hand steady push on good grip; low ASSUMED", url: "crowd_forces, push_strength"}
+    impulse_ns: {typical: 50, basis: sourced, url: crowd_forces}
+    note: "WORSE than the old 150 N top. Hand sum: about 11 N.s at 0.7 m tips this cart forward if its drive wheels hold."
+  reference_only: "ISO/TS 15066: 65-210 N steady by body part, about double for the first 0.5 s. A limit on what a robot may do to a person, NOT how hard people push. ISO 13482 and IEC push-test numbers: not readable, not used."
+
+friction_check:         # values in ranges.yaml stay
+  ice: {wet: 0.08, dry: 0.20, basis: "sourced, shoe soles; supports ranges.yaml ice 0.03-0.10 and packed snow 0.10-0.20", url: ice}
+  wet_leaves_small_wheel: unknown
+
+replaced:
+  gust: "was 12/15/25 m/s in 30 % of runs (11 % of runs over 18). 25 was assumed. Now over 18 in 0.05 % of trips, 0.8 % beside a bad corner."
+  mean_wind: "was 4.6/6/9 m/s at the cart; those are 10 m airport numbers. At 0.5 m: median 2.9, 1 in 100 trips 8.1."
+  push: "was 20-60(150) N in a third to all runs. Now bump 2 %, lean 0.5 %, deliberate 1 %, hard shove 0.1 % per trip, but the shove is 200 N and 50 N.s."
+use_rule: "Report BOTH: the failure rate with these chances, and 'given a push / given an 18 m/s gust, does it tip' with the event forced. A rare event is not a safe one. Bump and shove chances rest on thin data."

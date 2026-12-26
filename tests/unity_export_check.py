@@ -1070,8 +1070,9 @@ def check(dirp: Path, work: Path) -> dict:
             # what the Unity cart's physical drive reads (CartAgent, CartRunningGear): tyres, casters, motor, body
             and all(cart["wheel"][k] == p["wheel"][k] for k in ("radius", "width", "mass", "friction"))
             and all(cart["caster"][k] == p["caster"][k] for k in ("pin_x", "pin_y", "radius", "width", "trail", "wheel_mass", "fork_mass", "friction"))
-            and cart["drivetrain"]["motor"] == p["drivetrain"]["motor"] and cart.get("body") == p["body"])
-    rep.add("cart.json repeats params/cart.yaml (envelope, mass, wheel, caster, track, speeds, motor, body, camera, lidar, lidar3d)", same,
+            and cart["drivetrain"]["motor"] == p["drivetrain"]["motor"] and cart.get("body") == p["body"]
+            and cart["footprint"] == p["footprint"] and cart.get("anti_tip") == p.get("anti_tip"))
+    rep.add("cart.json repeats params/cart.yaml (envelope, mass, wheel, caster, track, speeds, motor, body, footprint, anti-tip wheels, camera, lidar, lidar3d)", same,
             {"envelope": cart["envelope"], "track_width": cart["drivetrain"]["track_width"], "wheel_radius": cart["wheel"]["radius"], "max_speed": cart["drivetrain"]["max_speed"]},
             "equal to the YAML", "params/cart.yaml")
 
