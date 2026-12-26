@@ -16,7 +16,7 @@ import numpy as np
 GROUND_BAND = 0.40  # the bottom share of the picture that shows the ground just ahead
 MIN_BRIGHTNESS = 140  # 0..255: a walkway pixel is at least this bright (mean of R, G, B) ...
 MAX_SPREAD = 40  # ... and this grey (max channel minus min channel)
-CRUISE = 0.5  # m/s on a clear walk; the cart's own limit is cart.json drivetrain.max_speed (0.85)
+CRUISE = 0.5  # m/s on a clear walk; the cart's own limit is cart.json drivetrain.max_speed
 STEER_GAIN = 0.8  # rad/s for the walk's middle at the picture's edge
 SEARCH_TURN = 0.3  # rad/s, to the left, when no walk is in sight
 

@@ -30,7 +30,8 @@ Why: agents do not remember earlier sessions, and three people plus many agent r
 
 ## 2. One source of truth
 
-Geometry, masses, motor limits and sensor specs live in `params/cart.yaml`. Generated files (the Unity campus
+Geometry, masses, speeds, motor limits and sensor specs live in `params/cart.yaml`. Read them from there; a copy that is right today
+is wrong after the next change (`tests/cart_speed_check.py` fails on a copied speed). Generated files (the Unity campus
 GLBs, manifests and `cart.json` in `unity/com.pnw.campus-sim/Campus/`, the Unity scene `CampusBatch` builds, and
 the built campus in `build/campus/`) are never edited by hand, in the Unity Editor or anywhere else: change the
 params or the generator and rebuild. Changes to kinematics and mass do not wait for approval until further notice (D-031):

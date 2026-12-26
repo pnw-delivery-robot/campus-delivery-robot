@@ -1,5 +1,15 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (the cart's speeds are written in one place) · Claude, for Jih · fix/one-speed
+Goal: Jih, 26 Dec: the speed in `params/cart.yaml` is the source of truth; everything else agrees with it.
+Did: the gamepad's full speed was typed into `cart_bringup/config/gamepad.yaml`; `control.launch.py` now sets it from
+`drivetrain.max_speed`. The keyboard teleop reads it too, and Shift can no longer ask for more (with `--speed 0.8` it asked for 1.2).
+`teleop_mux_check.py` now starts the launch file the cart uses, gamepad half included, instead of its own copy of the command.
+`tests/cart_speed_check.py`, new in CI, fails when code or configuration repeats either speed, or a page names an old one.
+Found by it: the routing page for Andre said the cart's service speed is 1.0 m/s; it was 0.80.
+Not changed: the speeds themselves (the cart design's session does that), and speeds that say how a test was driven.
+Evidence: the check lists 7 copies before this change and 0 after; planted ones are found. The mux and quit tests run in CI's `ros` job.
+
 ## 2026-12-25 (the goal, how the robot works, and what is proven) · Claude, for Jih · docs/goal-and-proof
 Goal: Jih, 25 Dec: have it really well documented how everything works, and test new ideas in the open, as a team.
 Did: `docs/GOAL.md` (the goal and how we work toward it), `docs/how-it-works.md` (one delivery step by step, what happens when

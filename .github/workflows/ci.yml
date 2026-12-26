@@ -45,6 +45,8 @@ jobs:
       - run: pip install pyyaml pytest matplotlib numpy pillow scipy shapely opencv-python-headless
       - name: The cart's params hold together (envelope, mass budget, forward tip under braking)
         run: python tools/gen_model.py
+      - name: The cart's speeds are written in params/cart.yaml and nowhere else
+        run: python tests/cart_speed_check.py
       - name: Campus world and route graph generate
         run: python tools/gen_campus.py --world /tmp/campus.sdf --graph /tmp/g.geojson --no-map --pedestrians 12 --clutter 60
       - name: Building details hold together (covered walkways, columns, courtyards, placed furniture)
