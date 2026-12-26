@@ -1,5 +1,13 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (a check that the pages give the map's numbers) · Claude, for Jih · feat/route-number-check
+Goal: the route length and graph size in the pages can't drift from the map again (the entry below fixed them by hand).
+Did: `tests/route_numbers_check.py`, in CI's `params` job: works out the route length, nodes and edges from the committed graph and fails when a
+live page gives others. Dated records are not read. Also corrected: the wiki source and the `routing-interface` skill called edge ids stable, but
+the last two map rounds that touched the graph renumbered over 660 of about 960; the `campus-replica` skill said Unity has no route test, it has.
+Evidence: on the pages as they were before the fix it finds 3 wrong numbers, now 0. No simulator was run.
+Next: the same for the cart's size and wheels, once pull request 73 merges.
+
 ## 2026-12-26 (one route length on every live page) · Claude, for Jih · docs/one-route-length
 Goal: Jih, 26 Dec: everything has to agree. The route first; size, wheels, brakes and speed follow the new cart (pull request 73).
 Did: SULB to Calumet Hall is 325.5 m, with 285 nodes and 678 edges in the graph: worked out again from the committed map. It measures the planned
