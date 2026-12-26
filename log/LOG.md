@@ -14,8 +14,8 @@ Next: the same for the cart's size and wheels, once pull request 73 merges.
 
 ## 2026-12-26 (the route survey shows today's route) · Claude, for Jih · docs/survey-route-now · issue #14
 Goal: whoever walks the route measures the right places. The survey's map was from 2 Dec: 364 m, ending 28 m west of today's Calumet Hall door.
-Did: map, stop table and 17 expected values in `docs/survey/` redone from the committed map: 325.5 m, one road-level stretch from B1 to C2 (39.9 m),
-one drive crossing at E (6.7 m), end at (-76.9, -289.8). The questions did not change. C2's ramp (width, place) is the one read off the 2023 photo in campus round 6.
+Did: map, stop table and 17 expected values in `docs/survey/` redone from the committed map: 325.5 m, one road-level stretch from B1 to C2 (39.3 m),
+one drive crossing at E (6.7 m), end at (-76.9, -289.8). The questions did not change. C2's ramp (width, place) is the one read off the 2023 photo in campus round 6, not on `main` yet.
 Evidence: stops placed on the generator's route and ramps (within 0.3 m); the picture looked at. Nothing measured on site.
 Not done: the fill-in Sheet in Jih's Claude account still has the old values.
 Next: walk it (RG-R1), B1 and E2 first: those two ramps are only assumed.

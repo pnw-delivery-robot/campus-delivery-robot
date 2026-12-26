@@ -45,7 +45,7 @@ E1 were read off the 2023 photo. The fill-in copy is a Sheet in Jih's Claude acc
 | B1 | ramp down onto the drive (assumed) | 17 | 41.584391, -87.474898 |
 | B2 | nothing: still at road level | 37 | 41.584245, -87.474976 |
 | C1 | nothing: still at road level | 49 | 41.584137, -87.474976 |
-| C2 | ramp back up (from the photo) | 57 | 41.584064, -87.474972 |
+| C2 | ramp back up, at a slant (from the photo) | 56 | 41.584069, -87.474976 |
 | D | the long walkway south | 59 to 291 | 41.583536, -87.474911 (D1 on the map) |
 | E1 | ramp down onto the drive north of Calumet Hall's lot (from the photo) | 293 | 41.581979, -87.474911 |
 | E2 | ramp back up (assumed) | 299 | 41.581918, -87.474911 |

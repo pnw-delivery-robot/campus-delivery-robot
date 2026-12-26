@@ -14,7 +14,7 @@ B1,Ramp length in the direction of travel,,m,1.8,if time,"Tape, bottom lip to wh
 B1,Curb height beside the ramp,,mm,150,if time,"Tape, road surface to the top of the curb",,
 B1,Ramp width between its sloped sides,,m,2.6,if time,Tape,,
 B,Do cars drive here? What is the surface?,,text,"a drive, asphalt",must,Look,,
-B,"Length at road level, ramp to ramp",,m,"39.9 (B1 to C2, one stretch)",if time,"Tape, or paces (write your pace length in Notes)",,
+B,"Length at road level, ramp to ramp",,m,"39.3 (B1 to C2, one stretch)",if time,"Tape, or paces (write your pace length in Notes)",,
 B,"Worst hole, crack or lip on the crossing",,mm,0,if time,"Straight edge across it, measure the gap",,
 B2,Is there a ramp here?,,ramp / flush / step,"no ramp, flush",must,Flush = no height change at all. Step = a curb with no ramp,,
 B2,"Lip at the bottom of the ramp, where it meets the road",,mm,0,must,"Straight edge on the higher side, measure the gap under it. Write the largest value across the width",,
