@@ -1,7 +1,7 @@
 # Last-Mile Campus Delivery Robot
 
 Simulation playground and design source for a bare-bones delivery cart at Purdue University Northwest
-(Hammond), driving between SULB and Calumet Hall: two driven wheels, two casters, an open frame and a bucket
+(Hammond), driving between SULB and Calumet Hall: two driven wheels, two casters, an open frame and a cargo box
 (decision D-013, `docs/design-v2.md`). The cart is described once in `params/cart.yaml`; the build123d CAD and
 the Unity campus and cart are generated from it and from the measured campus in `worlds_src/`.
 
@@ -13,6 +13,7 @@ and what is really proven.
 | [The goal](docs/GOAL.md) | what we are building and how we work toward it |
 | [How the robot works](docs/how-it-works.md) | one delivery from start to end, what happens when something fails, and how sure we are |
 | [The current design](docs/current-design.md) | the newest cart drawing and how it sees, and why it is not ready to build |
+| [The cart, explained](docs/cart-explained.md) | how the cart drives, stops and gets its power, why each part, and how sure we are |
 | [Ideas we tested](docs/ideas/README.md) | what we tried, what we kept and what did not work, with a one-page template for the next one |
 
 > **Since 10 Dec 2026 Unity is the project's simulator (decision D-022).** Unity 6 with ML-Agents (`unity/`,
@@ -21,16 +22,16 @@ and what is really proven.
 > `gazebo-final` (also the branch `gazebo-archived`). `worlds_src/`, the campus generator, `params/cart.yaml` and the CAD stay in
 > use: the Unity campus and cart are built from them. The ROS 2 code for the real cart stays.
 
-| The cart as drawn on 25 Dec 2026, not ready to build | The campus in Unity (10 Dec 2026, simulation only) |
+| The cart as drawn on 26 Dec 2026, not ready to build | The campus in Unity (10 Dec 2026, simulation only) |
 | --- | --- |
-| ![The cart: two driven wheels, two casters, a bucket and two small wheels in front against tipping](docs/img/cart_design_2026-12-25.png) | ![The Student Union's west side in Unity](docs/reports/2026-12-10-unity-first-run/student_union_west.jpg) |
+| ![The cart: two driven wheels, two casters, a cargo box and two small wheels in front against tipping](cad/renders/cart_iso.png) | ![The Student Union's west side in Unity](docs/reports/2026-12-10-unity-first-run/student_union_west.jpg) |
 
 > **Simulation is for development, never for performance claims.** Results from this repo are labelled
 > "simulation only". The Unity campus has no glare, rain or snow.
 
 ## What works today
 
-As of 25 December 2026. **No cart is built and nothing has been tried on hardware.** "Simulated" means a simulated cart did it;
+As of 26 December 2026. **No cart is built and nothing has been tried on hardware.** "Simulated" means a simulated cart did it;
 [how the robot works](docs/how-it-works.md) explains the levels and walks through one delivery. `log/STATUS.md` is the full list.
 
 | Piece | How far it is | Evidence |
@@ -38,10 +39,10 @@ As of 25 December 2026. **No cart is built and nothing has been tried on hardwar
 | The PNW Hammond campus in Unity at 1:1, from OpenStreetMap, the 2023 aerial photo and public lidar | **simulated**: runs in Play mode with people and traffic; about 70 places still look wrong, and nobody has measured it on foot | [streets](docs/reports/2026-12-25-streets-and-rules/README.md), [accuracy](docs/campus-accuracy.md), top of [the log](log/LOG.md) |
 | The cart driving in Unity | **simulated**: the empty route, four curbs, two ramps, braking, grass and a 20 mm lip pass; slow lips and hard tipping fail their tests | [cart tests](docs/unity/python-bridge.md#the-cart-in-play-mode-tests) |
 | People on campus from a class timetable, walked by SUMO | **simulated**, invented people: the cart gets through; how many people is not known until somebody counts | [campus crowds](docs/campus-crowds.md) |
-| How often the cart fails with things going wrong | **simulated, not good enough**: 15.8 % and 11.2 % of hard 12 m tests in two other simulators; the goal is under 5 % | [pull request 73](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/73), in review |
-| The cart's CAD: real mounts, brakes, front wheels, cut and print files | **calculated, not ready to build**: the newest drawing is not on `main`; `main` has the version before it | [current design](docs/current-design.md), [pull request 73](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/73) |
+| How often the cart fails with things going wrong | **simulated, not good enough**: 15.8 % and 11.2 % of hard 12 m tests in two other simulators; the goal is under 5 % | [failure rate](docs/reports/2026-12-25-failure-rate/README.md) |
+| The cart's CAD: real mounts, brakes, front wheels, cut and print files | **calculated, not ready to build**: checked on the drawing only; two safety margins are below our aim | [the cart, explained](docs/cart-explained.md) |
 | Seeing and stopping: obstacles, curbs, safety monitor (ROS 2) | **simulated in Gazebo only**; code tests pass; Unity has no such sensors yet | [cart_perception](cart_perception/README.md) |
-| Stopping when a sensor or command goes silent | **calculated**: code tests only, not on `main` | [pull request 74](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/74), in review |
+| Stopping when a sensor or command goes silent | **calculated**: code tests, and a run in ROS 2 on a computer; no real sensor | [current design](docs/current-design.md#how-it-sees-and-stops) |
 | Driving by hand: gamepad over keyboard over autonomy | **simulated in Gazebo**, with a pretend gamepad | `python tests/teleop_mux_check.py` |
 | Campus route map and its link to Andre's rerouting | **calculated**: map made and checked, connection tried on ROS 2; no route is re-planned on the cart yet | [routing](docs/wiki/Routing-Interface.md) |
 | Python driving the Unity cart through its camera | **calculated**: tests pass without Unity; the two were never connected | [Python bridge](docs/unity/python-bridge.md) |

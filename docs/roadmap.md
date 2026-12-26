@@ -38,9 +38,9 @@ This file is the same list for people reading the repo; it is refreshed when a g
 ### Gate 1: every part chosen — end of December
 - [x] Steering decision (#12): two driven wheels and casters, D-013 (owners still to confirm)
 - [ ] Battery product named (#13): proposed 12 V 20 Ah LiFePO4 with a 30 A BMS (D-015); Electrical to confirm
-- [ ] Wheel, hub, caster and bearing (#6, firmware#1): first picks drawn in pull request 73, owners to confirm; the motor is the goBILDA 5204 (D-030)
-- [ ] Frame and mounts reviewed by working in the CAD file (D-031, pull request 73)
-- [ ] What must be tested before the big orders: motor shaft, brake, front wheels ([why](current-design.md#why-it-is-not-ready-to-build))
+- [ ] Wheel, hub, caster and bearing (#6, firmware#1): first picks drawn, owners to confirm; the motor is the goBILDA 5204 (D-030)
+- [ ] Frame and mounts reviewed by working in the CAD file (D-031)
+- [ ] What must be tested before the big orders: motor shaft and brake ([why](current-design.md#why-it-is-not-ready-to-build))
 - [ ] Each team has confirmed its lines in plan v4 of the buying order (D-017)
 - [ ] Route surveyed on foot (#14): planned for Friday 2026-12-04, field guide in `docs/survey/`
 
@@ -81,8 +81,8 @@ This file is the same list for people reading the repo; it is refreshed when a g
 
 ## Open risks
 - Lips on the real route are unmeasured; in simulation a 30 mm lip met slowly stops the cart (#14).
-- The motor shaft may bend in a hard sideways skid, and the spring brake's length and grip are assumed (pull request 73).
+- The motor shaft may bend in a hard sideways skid, and the spring brake's length is assumed ([current design](current-design.md)).
 - Nothing looks behind the cart; an open frame keeps no rain off.
-- Curb sensing by two-zone VL53L1X and braking at 2.5 m/s² exist only in simulation.
+- Curb sensing by two-zone VL53L1X and braking at the params' limit exist only in simulation.
 - Without a shell the electronics are in the weather.
 - The budget sheet adds up to $5,123 against a ceiling of about $4,000; the buying order fits, the sheet does not.

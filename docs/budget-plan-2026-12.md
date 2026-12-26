@@ -1,6 +1,10 @@
 # Spending plan under a $3,000–4,000 ceiling (2026-12-01)
 
 > **Plan v4 is the approved one** (D-017, 2026-12-02): plan v3 plus a forward 3D LiDAR and one corrected price.
+>
+> **Do not order the cart's parts from this page.** The drawing has changed since: other wheels and casters, and brakes that are not in this
+> total. As drawn on 24 December the cart comes to about $4,010, of which about $1,130 is guessed:
+> [parts and cost](reports/2026-12-24-whole-cart-check/details/parts_and_cost.md). Nobody has approved a new plan yet.
 
 ## Plan v4 (D-016, approved by D-017): one order, $3,650.05
 
