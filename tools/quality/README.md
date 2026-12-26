@@ -33,6 +33,13 @@ Not judged: `.claude/` (vendored skills) and `docs/` (scripts of dated reports, 
 compiled here, so there are no C# types or Unity analyzers; dead C# is found by name, and code that only the private interiors
 repository calls looks dead, so look there before deleting.
 
+## The reviewer
+
+What no rule can decide goes to an agent: logic that exists under another name and another algorithm, a sensor value with no age,
+a default that hides a failure, a comment that is not true, a test that proves nothing. In Claude Code: "use the code-reviewer agent on
+this change". It runs in the session of whoever asks, so it needs no API key in CI, and it never blocks a merge. `review_case/` is a
+change with planted faults: run the reviewer on it after every edit of its instructions.
+
 ## Why it is built this way
 
 - **Compare, do not list.** The usual way is a file with today's findings that are allowed. Two pull requests then

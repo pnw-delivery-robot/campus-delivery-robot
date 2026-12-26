@@ -12,6 +12,8 @@ import importlib.util
 import math
 from pathlib import Path
 
+from geo2d import point_in_ring
+
 _s = importlib.util.spec_from_file_location("landmark_between", Path(__file__).with_name("_between.py"))
 bt = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(bt)
@@ -309,15 +311,6 @@ MIX = {"flowers": ("flowers", "flowers", "grass"), "grass": ("grass",), "shrubs"
        "mixed": ("flowers", "grass", "flowers", "lavender"), "lavender": ("lavender", "lavender", "flowers")}
 
 
-def inside(p, ring):
-    x, y = p
-    c = False
-    for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
-        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
-            c = not c
-    return c
-
-
 def pill(box, inset=0.35, k=5):
     """A rounded-ended island outline inside its kerb."""
     e0, e1, n0, n1 = box[0] + inset, box[1] - inset, box[2] + inset, box[3] - inset
@@ -345,7 +338,7 @@ def planted(kit, m, ring, kind, ok):
         x = min(xs)
         while x <= max(xs) + dx:
             c = (x + dx / 2, y + dy / 2)
-            good = x <= max(xs) and inside(c, ring) and ok(*c)
+            good = x <= max(xs) and point_in_ring(*c, ring) and ok(*c)
             if good and run is None:
                 run = x
             elif not good and run is not None:
@@ -364,7 +357,7 @@ def planted(kit, m, ring, kind, ok):
         for j in range(ny + 1):
             x, y = min(xs) - s / 2 + i * s, min(ys) - s / 2 + j * s
             q = [(x, y), (x + 0.3, y), (x - 0.3, y), (x, y + 0.3), (x, y - 0.3)]
-            live[i, j] = all(inside(c, ring) and ok(*c) for c in q)
+            live[i, j] = all(point_in_ring(*c, ring) and ok(*c) for c in q)
             g = bt.ground(kit, x, y)
             g = g if g > 0.1 else None                                 # no cover over a road or car surface
             kind_ = MIX[kind][int((y - min(ys)) / 4.5 + (x - min(xs)) / 6.0) % len(MIX[kind])]
@@ -427,7 +420,7 @@ def build(kit):
             teal(kit, m, hit, c, bt.ground(kit, *c), centre)
     traced = [r for r, _ in WALK_BEDS]                  # an older oval inside a traced bed gives way to it
     built = [bed(kit, green, spec, k) for k, spec in enumerate(bt.BEDS)
-             if not any(inside(spec[:2], r) or min(math.dist(spec[:2], p) for p in r) < 2.0 for r in traced)]
+             if not any(point_in_ring(spec[0], spec[1], r) or min(math.dist(spec[:2], p) for p in r) < 2.0 for r in traced)]
     walk_area = [planted(kit, green, r, kind, lambda e, n: bt.turf(kit, e, n)) for r, kind in WALK_BEDS]
     isl_area = [planted(kit, green, pill(box), kind, lambda e, n: bt.ground(kit, e, n) > 0.14) for box, kind in ISLAND_BEDS]
     walls, wall_hit = kit.mesh(), kit.mesh()
