@@ -37,6 +37,24 @@ the same buttons and axes, the numbers fitted, the named pad drove, a second one
 Didn't finish: **no real pad, no Pi, no cart.** The dongle's behaviour when the pad's battery dies is unknown. The laptop's network link to the cart is not set up.
 Next: Jih runs `tools/check_pad.py` with the real pad, wheels off the ground.
 
+## 2026-12-26 (the tenth drawing in the simulators; the cart branch tidied for main) · Claude, for Jih · cad/sensor-mounts
+Goal: the drawing's weight, casters and balance changed, so test it again; then make this branch agree with main.
+Evidence, SIMULATION ONLY, the last simulated cart against the tenth drawing on the same trips, rules written first: hard 12 m test, failed or dangerous of 400: 54 -> 45 in
+simulator 1, 39 -> 33 in simulator 2. Whole route with flat walkways "from memory" (nobody measured them), 325.5 m: arrives alone 58 -> 57 of 60 and 149 -> 149 of 150, no real failure. Not
+worse in any test. The steering used there exists only in the simulators. A hard shove forward (34 N.s) tips it in 2 of 20 tries in one simulator and 20 of 20 in the
+other, before and after: only a real push test can tell. Earlier whole-route results used 375 m, an old length: about 28 instead of 32 of 100 trips would not arrive by length alone.
+Did: main merged (speeds only in `params/cart.yaml`, the stop software, one route length). The code checks found 114 things on this branch, now 0. The safety code in
+`cart_base` was cut into smaller steps: old and new gave the same output over 220,000 random steps each. `tools/check_cart.py`: 0 fail, 2 below aim.
+**Not ready to build**: the list is in `docs/cart-explained.md`.
+
+## 2026-12-26 (tenth CAD round closed: rubber casters, 23 kg, one command for every check) · Claude, for Jih · cad/sensor-mounts
+Goal: act on the review council's findings; put in the project lead's decision (D-032: rubber rear casters, the empty cart may weigh 23.0 kg); clear the leftovers; one page on how the cart works.
+Did: the council's findings are fixed in the drawing and the build guide, with a check for each (`cad/src/check_all.py`). A second brake relay K11 and two real circuit boards (Electrical). Casters, limit, parts list and documents follow D-032. New: `tools/check_cart.py` (all cart checks, one table; `--quick` in CI), `tools/weight_checks.py`, `docs/cart-explained.md`. The start test's words name K9 and K11; the motor driver takes its top speed from the params, no copy.
+Evidence, drawing, hand sums and program tests only: `check_cart.py` 9 pass, 2 below their aim, 0 fail. 22.51 kg of 23.0, 759.7 x 554.0 x 867.7 mm, 635 parts with no overlap, worst case 28.2 of 30 A. `cart_base` 104, `cart_perception` 18, `unity_bridge` 63 tests passed; `build_all.py` done with no failure. `docs/reports/2026-12-26-cad-round-10/`.
+Problems found: two margins are under their aim: tipping forward with badly placed cargo down a ramp 1.12 (aim 1.5), two brakes on 1:12 1.86 (aim 2). Test 13's loaded pull may slip on paper. A shove of 34 N s now throws the cart over its front wheels in our flat model (simulation only); lighter, it survived. The guide called the antenna the highest point; it is the plate behind the 3D LiDAR, 868 mm. The committed parts list and two cut files were older than the model; they are compared now.
+Not done: no trip simulated with the new weight and casters; no place for the GPS receiver board and the USB-to-Ethernet adapter; nothing in Unity itself was run; nothing bought, built or measured.
+Next: measure one brake (test 0a); find room to move the battery back; place the two boards; weigh the first parts.
+
 ## 2026-12-26 (a second agent tried to break the stop software) · Claude, for Jih · feat/stop-on-silence
 Goal: somebody who did not write the safety monitor looks for a way to make it drive when it must not.
 Found and fixed: a scan that was cut short, or had a dead sector ahead, counted as "clear" and the cart drove on; now any hole over 5 degrees in the
@@ -231,6 +249,63 @@ so no battery, fault or speed for a laptop view. `CLAUDE.md` rule 6 still descri
 its wording is left for a person to change.
 Next: the six hardware checks of `docs/drive-by-hand.md`, first with any pad on a USB cable.
 
+## 2026-12-25 (ninth CAD round: front wheels that hold a shove, the weight with sources, Electrical's new boxes) · Claude, for Jih · cad/sensor-mounts
+Goal: anti-tip wheels and arms that hold 800 N; a mass budget with a source for each weight and real cuts toward 21.0 kg; fix placeholders.
+Did: nylon wheel Blickle PO 50/8G (1,864 N standing) on an M8 screw; each arm now has a plate across the frame's front, a bolted angle, a screw in the rail's tapped end and a block under a rear lug. Casters and bucket are real products with published weights (Blickle LKPA-POA 150G, Utz EUROWAVE). Lighter: floor 1/8 in with two windows, tray of corrugated sheet, mast 20 x 20, bucket angles 1/16 in. Electrical's round 9 boxes drawn and in parts.csv, which now has links and prices where a page was read.
+Evidence, drawing, hand sums and a linear study only: one arm alone at 800 N up and 480 N sideways, least factor by hand 1.98; study 1.59 except one node on a glued edge (1.05 to 1.35). `cad run src/checks.py` ok (579+ parts, no overlap), `gen_model.py` ok at 21.88 kg, `placement_search.py` agrees, `placement_eval.py` no problems, `power_budget.py` margin 1.9 A, `unity_bridge` 63 passed, `cart_perception` 18 passed, `build_all.py` done with no failure. `docs/reports/2026-12-25-cad-round-9/`.
+Problems found: 21.0 kg not reached: honest weights added 1.1 kg, the cuts took 1.15 off. With rubber-tyred casters the cart is 22.28 kg, so the nylon-wheel one is drawn: a team decision. The cart is more nose-heavy: braking with badly placed cargo down a ramp tips at 1.02 times what the brakes can do (was 1.15).
+Not done: nothing simulated again (caster friction 0.9 to 0.4, new centre of mass); holes for Electrical's boards, F1, S2, rear light hole, clamps, lid notches, splash cover; Jetson hole pattern (not public); prices from Blickle and Utz.
+Next: the team picks the caster tyre; move the battery back (the search prefers 80 mm) to win the tipping margin back; weigh the first parts.
+
+## 2026-12-25 (failure rate, rounds 6 and 7, tested on fresh trips) · Claude, for Jih · cad/sensor-mounts
+Goal: tall lips and GPS gaps, the two causes of lost trips on the whole route.
+Did: compared carts that climb lips; steering that copes with GPS gaps and stops before a lip marked as too tall; three more frozen tests by a team that built nothing. Decided by Jih (card): measure the route's lips before any four-wheel redesign.
+Evidence, SIMULATION ONLY: whole route, not arriving 40 % with the 24 Dec cart, 32 % now, 15 % with tall lips fixed first (27 % with the 24 Dec cart). Hard test 15.8 and 11.2 % failed or dangerous (22.2 and 17.8 %). Under 5 % holds in both simulators nowhere.
+Problems found: a setting picked after tuning made the cart ask for help in 7 of 10 trips in one simulator; the test caught it and it is off. All numbers assume 10 s GPS gaps; with 20 s at most 10 of 60 trips arrive.
+Not done: the steering is only in the simulators, not in the cart's software; the front wheels need a stronger version.
+Next: someone walks the route with `lip_survey_sheet.md`; log the real receiver's GPS gaps on the route.
+
+## 2026-12-25 (a second look at the runaway and brake checks in cart_base) · Claude, for Jih · cad/sensor-mounts
+Goal: try to break the entry below, by someone who did not write it.
+Did: lying encoders, sensors and clocks, late loops and crashes against a motor model of our own. Fixed with tests: between the green button and `reset()` the wheel check slept while the pulses went on, so a shorted transistor drove 1.6 m in 2 s
+unseen; a check that crashed, or a port error other than OSError, left the last speed running; a coil, wheel or current reading of NaN passed as good; one trembling encoder count hid a dead wheel; one missing reading ended the excuse of a push.
+Evidence: 100 `cart_base` tests, 9 of the 10 new ones fail on the code before; the wiring fault check is unchanged. Pretend parts and hand sums only.
+Problems found: each draft for Electrical adds one fault that can keep the brakes open (the pin: when the Pi wants to stop, the button still works; the relay: after the button too); the README now says how to avoid it (4.7k at the pin's transistor, the relay's coil on RUN). An encoder that counts half is not seen at low speed.
+Not done: nothing ran on hardware; the recordings behind the 390 trips are not in the repo, so those counts were not run again.
+Next: as below.
+
+## 2026-12-25 (a motor runs away or a brake is dead: does the cart cut power and clamp in time) · Claude, for Jih · cad/sensor-mounts
+Goal: the red team's open points in `cart_base/`: the wheel-speed check only asked for speed zero and was slow, a dead brake was not seen.
+Did: new `wheel_watch.py` joins the older speed rule with a check of the current against duty, battery and wheel speed. Its alarm ends the pulses to relay K8 (motor power off, brakes clamp) and sends duty zero. The pulse pin now stays high when the
+pulses end: K8 lets go in 0.20 s on paper, was 0.42. New `RollWatch` (does the cart roll in the 60 s after a stop); the start test can run with one switch for both brakes. `wiring.md` section 12 and the README say what it needs.
+Evidence, simulation and hand sums only: on 170 new recorded faults 164 caught within 0.35 s; the six late ones are shorted transistors while full voltage was asked anyway, slowest 2.1 s, one not within 6 s. False alarms 5 in 390 trips, all in trips that
+failed anyway (older rule 26). From 0.55 m/s the faulty wheel still rolls 0.48 m on the flat, 0.80 with the slowest parts, and the cart swings by 42 to 67 degrees. 90 `cart_base` tests; the wiring fault check gives the same result as before.
+Problems found: that is too far beside people. A standing push against closed brakes finds only 25 % of single dead brakes, because casters standing askew hold the cart too; push and slow roll finds all in our simple model. As drawn it cannot run: the
+motors have no power while the brakes are clamped.
+Not done: nothing ran on hardware; no node uses this code; whether the RoboClaw's current has a sign is unknown and the check needs it.
+Next: Electrical decides on two drafts, an extra pin that opens K8 at once and a relay in the brakes' 24 V lead; the 15 bench steps in `cart_base/README.md`.
+
+## 2026-12-25 (the simulated failure rate, rounds 1 to 5 and a frozen test) · Claude, for Jih · cad/sensor-mounts
+Goal: Jih: keep iterating until the simulated failure rate is a good number (goal: under 5 % in both simulators).
+Did: five rounds by separate teams (steering, mechanical, electrical, perception, weather, route), then a frozen test run once on fresh trips by a team that built nothing, a whole-route test, and a red team.
+Evidence, SIMULATION ONLY, 400 paired trips a simulator: failed or dangerous 22.5 and 18.2 % before, 12.5 and 8.0 % now. Whole route: about 3 in 10 trips do not arrive, no clear gain from the changes. The 5.5 % of 24 Dec does not hold: the
+simulators had different trips then. `docs/reports/2026-12-25-failure-rate/`.
+Not done: the goal; the red team's findings (a dead brake is not seen in 6 s, GPS that lies, the wheel-speed check) are open.
+Next: tall lips and GPS gaps on the whole route; someone walks the route with `lip_survey_sheet.md`.
+
+## 2026-12-25 (eighth CAD round: anti-tip wheels, frame 30 mm forward) · Claude, for Jih · cad/sensor-mounts
+Goal: draw package S30 of the mechanical review: the frame 30 mm forward on the drive axle and two free wheels in front that catch the cart when it pitches forward.
+Did: new `cad/src/anti_tip.py`: an Alco AL-87501 wheel (2 x 13/16 in, $4.74) a side on a flat 1/4 in arm on the lower rail's outer face, four M5 each, and a 400 mm rail between the arms that carries the foam bumper.
+Frame, bucket, mast, casters, battery, electronics and sensors 30 mm forward; drive plates recut. New build step 10, tests 14 and 15, cut file `cut_antitip_arm.dxf`. `checks.py` checks the new parts (views, ramp foot, kerb, turning air, switch panel).
+Params, provisional (D-031): envelope length 0.760 (was 0.680: the wheels stand ahead of the frame), footprint x -0.5035 to 0.2565, caster pins x -0.360, body 18.87 kg at x -0.115, cart 21.93 kg of the 22 allowed, new block `anti_tip`.
+Not as asked: wheels at y 0.182, not 0.170 (a flat arm on the rail reaches no further in); the switch panel did not move (it would stand 1.8 mm from the tyre); mast at -0.4532.
+Evidence, drawing, hand sums and simulation only: `checks.py` ok, 536 parts, none inside another; 32.0 mm under the wheels, touch at 8.6 degrees, 14.2 mm left at the foot of a 1:12 ramp; arm at 420 N: 1.26 before a rail screw slips,
+strength study 5.6 on yield straight up; `placement_search.py`, `gen_model.py`, `placement_eval.py`, `power_budget.py` ok; `build_all.py` done, no check failed; `unity_bridge` 63, `cart_perception` 18 passed. Unity not run. `docs/reports/2026-12-25-anti-tip-s30/`.
+Second check, by another session: sums redone and agreeing; wheels moved 14 mm back to x 0.216, so the foam leads by 15 mm (was 1.1); 420 N is a standing load, a hard shove gives about 550 to 1,000 N (`nose_down.py`), and `checks.py` now holds the metal to 800; texts corrected.
+Problems found: the wheel is rated 356 N, too little for a hard shove, and a stronger one breaks the 22 kg limit; one arm alone yields when pushed sideways, so the rail between them must stay on (BLOCKERS).
+Didn't finish: Unity's cart does not build the anti-tip wheels (`cart.json` carries them). Nothing made or bought.
+Next: the simulators copy `anti_tip` and the new footprint; the team's word on 0.760 m and on the wheel; tests 14 and 15 once a cart stands.
+
 ## 2026-12-25 (the goal, how the robot works, and what is proven) · Claude, for Jih · docs/goal-and-proof
 Goal: Jih, 25 Dec: have it really well documented how everything works, and test new ideas in the open, as a team.
 Did: `docs/GOAL.md` (the goal and how we work toward it), `docs/how-it-works.md` (one delivery step by step, what happens when
@@ -302,6 +377,84 @@ Not run in Unity yet.
 Next: the Unity test on Jih's Mac; Jih on 25 Dec: streets hidden by trees in the photo, and streets, paths, ramps and markings
 against Indiana's rules (2025 Indiana MUTCD, INDOT's ramp and sidewalk rules): the next outdoor round; the site list in BLOCKERS; the walk's edge bed at x -65 (kerb on the photo, 10 cm on the 2018
 lidar) needs a look on foot.
+
+## 2026-12-24 (seventh CAD round: the brakes clamp when the computer hangs) · Claude, for Jih · cad/sensor-mounts
+Goal: three open points of the brake round: the Raspberry Pi dies and the brakes stay open; one dead brake coil goes unnoticed; the brakes take much of the driving time.
+Did: wiring draft: relay K8 holds only while the Pi keeps pulsing a pin, a current sensor per brake coil, a converter for the 3D LiDAR alone, a third lamp ("press green"), a driver for the coils (DRV110) as an option only. K4's
+part number was not in its maker's list: now V23074-H1005-A502. K1 must be the -BN version. New `cart_base/`: motor driver core, brake watch, heartbeat with a test of the stop circuit before every start. Pure Python, no node uses it.
+New: parts and cost (about $4,000, over a quarter of it guessed), permission and law, weather card, in the report's `details/`.
+Params, provisional (D-031): body 18.14 kg, cart 21.20 of the 22 allowed; K4 moved, it had stood under no strap. Driving about 2.4 h, 3.0 on paper with the option.
+Evidence, computer and hand sums only: 64 single faults (68 with the option) each end stopped and held, or are listed as hidden with a test; heartbeat relay lets go 0.2 to 0.75 s after the last pulse; `checks.py`, `gen_model.py`, `placement_eval.py`,
+`power_budget.py` ok, 63 `cart_base` tests. Nothing built or bought. Unity not run.
+Didn't finish: the newer RoboClaw manual's command pages could not be read; the brake's hold voltage is not published; the Jetson's converter is not chosen.
+Next: Electrical reviews the draft; test 0a; the bench list in `cart_base/README.md`.
+
+## 2026-12-24 (sixth CAD round: a brake that holds) · Claude, for Jih · cad/sensor-mounts
+Goal: Jih: the E-stop means a full stop. Jih picked a spring brake on each wheel (card, 24 Dec); a design choice, not a purchase.
+Did: StepperOnline SWB-03 (2.0 N.m, clamps without power) on each drive shaft between the bearing blocks, with new plates, collar, ring and printed cover; relays, breaker, fuse block, resistors, 24 V converter, side panel,
+Raspberry Pi and IMU holders placed. Wiring draft shows the brakes: no 24 V, no driving. A second agent found 7 mistakes, fixed. Lighter lid, breaker, GPS plate, bucket on two angles.
+Params, provisional (D-031): cart 21.13 kg of the 22 allowed, track 4 mm wider; driving about 2.5 h (was 4.1).
+Evidence, computer only: holds a loaded cart on 1:12 with 1.96 times to spare by hand sums, one brake alone 0.98 (not enough); `checks.py`, `gen_model.py`, `placement_eval.py`, `power_budget.py`, `unity_bridge` tests ok. Unity not run.
+Didn't finish: the brake's length and how its hub grips the shaft are not published: test 0a before any drive-side plate is cut. One open brake coil is only seen by a check that is not written. The second 12 V converter is not in the CAD.
+Next: test 0a; the simulated failure rate (Jih wants it much lower).
+
+## 2026-12-24 (fifth CAD round: the whole cart checked, then changed) · Claude, for Jih · cad/sensor-mounts
+Goal: Jih asks whether it will really move, with several tools, and with small faults put into the simulator on purpose.
+Did: `docs/reports/2026-12-24-whole-cart-check/`: seven separate reviews, then about 14,000 runs of an imperfect cart in MuJoCo, a top-view model and Drake, before and after the changes. In the CAD: battery stops and
+straps that reach, a vented lid that comes off, shaft collars, a 20 x 40 rear mast on plates, room for 30 mm brackets, a 15 mm foam bumper, the missing hardware. A wiring draft and a brake proposal, for Electrical.
+Params, provisional (D-031): max 0.60, service 0.55 m/s, max_decel 2.2; footprint x -0.535 to 0.145; body 17.10 kg, com x -0.165; cart 20.16 kg of the 22 allowed. `placement_search.py` now fails when the params' mass or com disagree.
+Evidence, simulation and hand sums only: failed trips 84 % before, 20 % after, 5.5 % with level casters, GPS filter and operating rules; `checks.py` ok, 402 parts, none inside another; `gen_model.py`, `placement_eval.py`, `power_budget.py` ok.
+Problem found: with the E-stop pressed on a 1:12 ramp the cart rolls away; the braking relays only slow it to a creep (BLOCKERS). A second reviewer found 8 mistakes in this round's work, fixed before the commit but one:
+Unity's lip test still asks for 0.85 m/s, which the cart no longer does. Unity was not run.
+Didn't finish: the brake; relays and resistors are not in the CAD; caster weight, corner bracket and slot depth unknown until a part is measured. Nothing made or bought.
+Next: the brake in the CAD, then tests 0, 1, 2 and 2b.
+
+## 2026-12-24 (fourth CAD round: E-stop, headlights, and a bucket that stands on something) · Claude, for Jih · cad/sensor-mounts
+Goal: the holders still missing, as part of the iterations Jih asked for.
+Found: the bucket (300 mm wide) hung in a 360 mm opening with nothing under it, since the first design; no check looked at that.
+Did: two 360 mm rails under the bucket and four screws through its floor; `checks.py` now lists what the bucket stands on and fails under two; a boxed E-stop (Schneider
+XALK178) on a cut plate on the mast's left side; each headlight on one M5 x 45 through the square tube. New DXF `cut_estop_plate`.
+Params, provisional (D-031): body 15.97 kg (was 15.39), centre of mass x -0.159, z 0.303; headlights x -0.004. Cart 19.03 kg of the 22 allowed.
+Evidence, on the computer only: `checks.py` ok, 296 parts, none inside another; `gen_model.py`, `placement_eval.py`, `power_budget.py` ok; tip limit loaded down 1:12 4.76 m/s2.
+Didn't finish: the E-stop box's hole drawing was not found; headlights and bucket not chosen; lid without air or cable holes. No part made or bought.
+Next: the lid; the rear mast's brackets.
+
+## 2026-12-24 (third CAD round: a real drive wheel, easy to change, easy to build) · Claude, for Jih · cad/sensor-mounts
+Goal: Jih asks to keep building on it, so that it is easy to edit and easy to make for real.
+Did: goBILDA's 192 mm Wasteland wheel and 1313-1632-4008 hub drawn from their drawings, with the outer bearing block inside the hollow wheel; the motor's four holes read
+from goBILDA's drawing. New: `cad/CHANGE-IT.md` (what to change where), `cad/src/make_files.py` (STEP, DXF, STL and a counted parts list in one command),
+`cad/src/build_steps.py` and `build.md` (nine steps with pictures); the STEP's parts are in five folders; `checks.py` names the parts that touch.
+Params, all provisional (D-031): wheel 192 x 72 mm, 0.83 kg; track 0.482; max 0.82, service 0.77 m/s (gamepad too); half width 0.277. Cart 18.45 kg, 554 mm wide.
+Evidence, on the computer only: `checks.py` ok, 275 parts, none inside another; `gen_model.py`, `placement_eval.py`, `power_budget.py` ok; seven trial changes: five fitted, one
+was refused rightly, one (a longer nose) showed that the front mounts did not follow the frame, now fixed. Shaft in a bump about 87 MPa by hand (was 376); plates 3.2 or more.
+Problem found: a wheel skidding sideways with 100 N still bends the shaft to about 285 MPa; its steel is unpublished; the bearing's place does not change that.
+Didn't finish: E-stop and headlight brackets, bucket straps, lid; the mast's brackets not proven; RoboClaw and Jetson holes. The Unity cart was not driven with the new wheel.
+No part made or bought. Next: tests 1, 2 and 9 of `tests.md`; then those brackets.
+
+## 2026-12-24 (second CAD round: the real cart gets the mounts) · Claude, for Jih · cad/sensor-mounts
+Goal: Jih likes the first cart design and wants it reviewed and built on, with the motors and the Jetson in it.
+Did: the sensor mounts and the frame of the entry below are now in `cart.py`; new `cad/src/drive_mount.py` (a cut plate per side, two goBILDA blocks, tie rails,
+caster plates); a rail beside each caster; an electronics tray; the mast fixed to both rear rails; `checks.py` compares every pair of parts. Three new DXF.
+Found in the first design: the IMU was inside the battery (moved to x 0.020); the motor bracket had no holes; the mast stood on one rail; each caster had one rail.
+Params, all provisional (D-031): mast and antenna x -0.480, IMU x 0.020, body 15.39 kg (was 13.58), centre of mass x -0.145, z 0.296; `drive_axle` describes the plates.
+Evidence, on the computer only: `cad run cad/src/checks.py` ok, 275 parts, none inside another; `tools/gen_model.py`, `placement_eval.py`, `power_budget.py` ok; the drive
+plate keeps a safety factor of about 3 in a bump of three times the load (`proof.md`). Empty cart 18.8 kg of the 22 allowed.
+Didn't finish: drive wheel and hub not chosen; the motor's shaft in a hard bump not proven; motor, RoboClaw and Jetson holes unconfirmed; the mast's brackets not proven;
+E-stop and headlight brackets, bucket straps and the lid not designed. The Unity cart was not driven with the new mass. No part made or bought.
+Next: tests 1, 2 and 9 of `tests.md`; pick the drive wheel.
+
+## 2026-12-24 (first CAD round: sensor mounts and a hybrid frame) · Claude, for Jih · cad/sensor-mounts
+Goal: mounts for the four sensors, then the frame around them from bought parts and simple cut plates, with files ready to make.
+Did: `cad/src/sensor_mounts.py`, `hybrid_frame.py`, `cut_files.py`; three ideas compared; strength checks; six DXF for the water jet, two STL,
+a parts list, a weight table and real-life tests, all in `docs/reports/2026-12-24-cad-sensor-mounts/` (start at `review.md`).
+Evidence, on the computer only: the models' own fit checks pass; `cad run cad/src/checks.py` ok (the cart itself is unchanged); at 50 N on each sensor
+every part keeps a safety factor of 2 or more, except the corner brackets at the post's foot (`proof.md`).
+Problems found: a post fixed to one 2020 cross rail alone twists it, so a square tube was added; the first, printed 3D LiDAR holder failed (0.6) and is now
+cut aluminium; most of the post's lean was the 20 x 20 rail itself, so it is a 20 x 40 rail now;
+the hybrid frame is not lighter (about 6.1 kg before, 6.3 now).
+Didn't finish: the post's shake just meets the goal (32 against 30 a second, with joints glued in the model); the front brackets at its foot are not proven; nothing is in
+`cart.py`, the params or `checks.py`; no part made or bought.
+Next: tests 1 and 2 of `tests.md`; then the drive wheel and its bearing.
 
 ## 2026-12-24 (curbs up close, empty lawn, people walking in) · Claude, for Jih · feat/stop-on-silence
 Goal: put the perception review's findings on the safety monitor into the ROS code, smallest version, checked by geometry first.

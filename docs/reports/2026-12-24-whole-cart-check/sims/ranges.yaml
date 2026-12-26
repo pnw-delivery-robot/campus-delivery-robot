@@ -1,0 +1,74 @@
+# Outdoor condition ranges, by reviewer "research", 2026-12-24. VERSION 2 (may be refined; see changes line at end).
+# basis: sourced = number read on the page; derived = computed by me from a sourced number; assumed = engineering judgement, NO source.
+# low/high are bounds to test, not statistical limits. Use low mu and high rolling resistance for "can it move".
+urls:
+  wong: https://hpwizard.com/tire-friction-coefficient.html   # secondary page quoting Wong 1993 and Bosch 1996; CAR/TRUCK tyres
+  wheelchair_drum: https://pmc.ncbi.nlm.nih.gov/articles/PMC8049518
+  prowag: https://www.access-board.gov/prowag/technical.html
+  climate: https://www.timeanddate.com/weather/usa/gary/climate
+  windfinder: https://www.windfinder.com/windstatistics/gary_airport
+  ford_leaves: https://fordeurope.blogspot.com/2018/11/how-slippery-are-autumn-leaves.html
+  lfp_pack2: https://static.rapidonline.com/pdf/10-9034_v1.pdf
+  lfp_cell: https://cdn.shopify.com/s/files/1/0603/8283/8841/files/EVE-105Ah-Lithium-Iron-PhosphateLiFePO4-LFP-Battery-Cell-Product-Specification.pdf
+  illinois_sidewalks: https://oae.illinois.edu/wp-content/uploads/2023/04/ADA_Transition_Plan_Supplement_2018-12-12_Appendix-D.pdf
+  c1_lidar: https://cdn.shopify.com/s/files/1/0058/3145/8904/files/SLAMTEC_rplidar_datasheet_C1_v1.1_en.pdf
+  l2_lidar: "https://oss-global-cdn.unitree.com/static/Unitree 4D LiDAR L2 User Manual.pdf"
+  daylight: https://en.wikipedia.org/wiki/Daylight
+  bioenno: https://www.bioennopower.com/products/12v-20ah-lfp-battery-pvc-blf-1220a
+  lfp_pack: https://cdn.shopify.com/s/files/1/2364/9089/files/EP1220.pdf   # similar 12 V 20 Ah pack, not the reference battery
+  motor: https://www.gobilda.com/5204-series-yellow-jacket-planetary-gear-motor-71-2-1-ratio-80mm-length-8mm-rex-shaft-84-rpm-3-3-5v-encoder/
+friction_mu:            # tyre on ground; no figure exists for the actual wheel
+  dry_concrete:  {low: 0.60, typical: 0.75, high: 0.90, basis: "typical/high sourced for car tyres (sliding 0.75, peak 0.8-0.9); low assumed for a small hard tyre", url: wong}
+  wet_concrete:  {low: 0.45, typical: 0.60, high: 0.80, basis: "sourced for car/truck tyres (asphalt sliding 0.45-0.60, concrete truck avg 0.64, peak 0.80)", url: wong}
+  wet_leaves:    {low: 0.10, typical: 0.30, high: 0.40, basis: "typical/high sourced: 0.3-0.4 measured by Ford at their most slippery, car tyre; low ASSUMED (rotted, small light wheel)", url: ford_leaves}
+  packed_snow:   {low: 0.10, typical: 0.15, high: 0.20, basis: "typical/high sourced (sliding 0.15, peak 0.20); low assumed", url: wong}
+  ice:           {low: 0.03, typical: 0.07, high: 0.10, basis: "typical/high sourced (sliding 0.07, peak 0.10); low (wet ice) assumed", url: wong}
+  gravel:        {low: 0.40, typical: 0.55, high: 0.60, basis: "typical/high sourced; low assumed", url: wong}
+  short_grass_dry: {low: 0.35, typical: 0.50, high: 0.65, basis: "ASSUMED; nearest sourced is dry earth 0.65-0.68", url: wong}
+  short_grass_wet: {low: 0.20, typical: 0.35, high: 0.50, basis: "ASSUMED; nearest sourced is wet earth 0.40-0.55", url: wong}
+rolling_resistance_crr:  # force / weight for a ~190 mm solid or foam-filled rubber wheel
+  # Derivation: a 24 in solid polyurethane wheelchair wheel gave 0.654 lb at 75 lb = 0.0087 on a smooth steel drum. Scaled to
+  # 192 mm by (D ratio 3.2)^0.5..1 gives 0.016 to 0.028. Rubber and rough paving go up from there.
+  smooth_concrete: {low: 0.015, typical: 0.025, high: 0.040, basis: "derived from wheelchair drum data", url: wheelchair_drum}
+  asphalt:         {low: 0.020, typical: 0.030, high: 0.050, basis: "ASSUMED, slightly above concrete", url: null}
+  short_grass_firm: {low: 0.06, typical: 0.10, high: 0.20, basis: "ASSUMED; anchor: car tyre on medium-hard soil 0.08, field 0.10-0.35", url: wong}
+  loose_gravel:    {low: 0.05, typical: 0.10, high: 0.20, basis: "ASSUMED; anchor: car tyre 0.02 on rolled gravel, 0.30 in sand; small wheels sink", url: wong}
+  snow_50mm:       {low: 0.05, typical: 0.15, high: 0.30, basis: "ASSUMED", url: null}
+  caster_150x30mm_multiplier: {low: 1.2, typical: 1.5, high: 2.5, basis: "ASSUMED: smaller and narrower than the drive wheel; use high end on grass/gravel", url: null}
+slopes:                 # rise/run
+  running_walk:   {low: 0.0, typical: 0.02, high: 0.05, basis: "high sourced (1:20 design max); typical assumed", url: prowag}
+  curb_ramp:      {low: 0.05, typical: 0.0833, high: 0.12, basis: "typical = 1:12 design max, sourced; high ASSUMED for an older or settled ramp", url: prowag}
+  cross_slope:    {low: 0.01, typical: 0.0208, high: 0.05, basis: "1:48 design max sourced; high: 1:20 is allowed at some crossings", url: prowag}
+lips_m:
+  legal_vertical:      {value: 0.00635, basis: "sourced: 1/4 in may be vertical", url: prowag}
+  legal_with_bevel:    {value: 0.0127, basis: "sourced: up to 1/2 in, bevelled 1:2 at most", url: prowag}
+  curb_ramp_joint:     {value: 0.0, basis: "sourced: grade breaks must be flush, no level change allowed", url: prowag}
+  real_walk_lip:       {low: 0.006, typical: 0.013, high: 0.030, basis: "typical supported: in the Urbana-Champaign IL survey about 50 % of sidewalk LENGTH has a fault over 1/2 in (13 mm); high ASSUMED; this route is not surveyed", url: illinois_sidewalks}
+  bad_heave:           {low: 0.025, typical: 0.038, high: 0.050, basis: "ASSUMED (frost/tree-root heave); route around it", url: null}
+wind_m_s:
+  mean:           {low: 4.6, typical: 6.0, high: 9.0, basis: "low = 9 kt annual mean (windfinder); high = 20 mph monthly mean Jan (timeanddate). The two disagree", url: "climate, windfinder"}
+  gust:           {low: 12, typical: 15, high: 25, basis: "low = 23 kt mean gust, sourced (windfinder); 25 m/s storm gust ASSUMED (NWS severe line is 58 mph = 25.9)", url: windfinder}
+  drag_coefficient: {low: 0.9, typical: 1.1, high: 1.3, basis: "ASSUMED, bluff box", url: null}
+temperature_c:
+  winter:         {low: -25, typical: -2, high: 5, basis: "typical = January average (35/22 F), sourced; low = cold snap, ASSUMED", url: climate}
+  summer:         {low: 15, typical: 24, high: 37, basis: "typical = July average (83/67 F), sourced; high ASSUMED, more in sun", url: climate}
+battery_lfp_12v8_20ah:
+  voltage:        {low: 10.0, typical: 12.8, high: 14.6, basis: "14.6 full charge and 12.8 nominal sourced; low near-empty under load ASSUMED", url: lfp_pack}
+  current_limit_a: {continuous: 30, peak_3s: 40, basis: "sourced, the reference pack BLF-1220A", url: bioenno}
+  capacity_fraction_at_25C: {low: 0.95, typical: 1.0, high: 1.0, basis: assumed}
+  capacity_fraction_at_0C:  {low: 0.70, typical: 0.85, high: 0.90, basis: "ASSUMED"}
+  capacity_fraction_at_minus20C: {low: 0.30, typical: 0.55, high: 0.70, basis: "high sourced (a cell spec promises at least 70 % at 2.0 V cutoff); rest ASSUMED. A pack BMS may cut off discharge at -20 +-3 C", url: "lfp_cell, lfp_pack2"}
+  pack_resistance_ohm_25C: {low: 0.02, typical: 0.04, high: 0.06, basis: "35 mOhm max sourced for a similar pack; leads ASSUMED", url: lfp_pack2}
+  cold_resistance_multiplier: {at_0C: 2, at_minus20C: 4, basis: "ASSUMED"}
+  charge_min_C:   {value: 0, basis: "sourced: charge 32 F and up", url: lfp_pack}
+motor_5204_71p2:
+  stall_torque_nm: {low: 7.3, typical: 9.18, high: 10.1, basis: "typical sourced; -20/+10 % spread ASSUMED (maker publishes no tolerance)", url: motor}
+  no_load_rpm:     {low: 76, typical: 84, high: 92, basis: "typical sourced; +-10 % ASSUMED", url: motor}
+  left_right_mismatch: {typical: 0.05, high: 0.10, basis: "ASSUMED"}
+  voltage_scaling: "stall torque, stall current and speed all scale about in proportion to voltage at the motor (12 V is the rating)"
+  continuous_torque_nm: {low: 1.4, typical: 2.29, high: 3.0, basis: "NOT published; 25 % of stall is another maker's rule of thumb"}
+sensors_environment:
+  c1_lidar:  {operating_c: [-10, 40], minimum_switch_on_c: 0, ambient_light_limit_lux: 40000, ip: IP54, basis: sourced, url: c1_lidar}
+  l2_lidar:  {operating_c: [-10, 50], ip: IP54, basis: sourced, url: l2_lidar}
+  sunlight_lux: {overcast: 1500, shade_clear_sky: 20000, direct_noon: 111000, basis: sourced, url: daylight}
+changes: "v2 (same day): wet_leaves typical 0.25 -> 0.30; sources added for leaves, lips, battery; battery 3 s peak added; sensor limits added. All other numbers unchanged from v1."
