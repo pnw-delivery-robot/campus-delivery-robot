@@ -32,6 +32,17 @@ def on_cart(x, y, body, margin=0.03):
     return body[0] - margin <= x <= body[1] + margin and abs(y) <= body[2] + margin
 
 
+def whole_view(ranges, angle_min, angle_inc, yaw, arc, max_hole=math.radians(5)):
+    """Did the rays of the whole arc (radians, centred on straight ahead) arrive? False when a stretch wider than max_hole
+    is missing or marked as an error (NaN, 0, -inf): a scan that was cut short, or a covered sector. "Nothing in range"
+    (inf, REP 117) counts as arrived. However many points the rest has, the missing part may hide somebody."""
+    if not (math.isfinite(angle_min) and math.isfinite(angle_inc)):
+        return False
+    bearings = (math.remainder(angle_min + i * angle_inc + yaw, math.tau) for i, r in enumerate(ranges) if r > 0)
+    seen = sorted([-arc / 2, arc / 2, *(a for a in bearings if abs(a) <= arc / 2)])
+    return max(b - a for a, b in zip(seen, seen[1:])) <= max_hole
+
+
 def empty_scan_alive(ranges, angle_min, angle_inc, mount, body, open_arc, own_min=30, open_share=0.9,
                      max_hole=math.radians(5)):
     """An almost empty scan: does the LiDAR look out over an open lawn (True), or is it dead or covered (False)?

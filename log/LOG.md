@@ -1,5 +1,16 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (a second agent tried to break the stop software) · Claude, for Jih · feat/stop-on-silence
+Goal: somebody who did not write the safety monitor looks for a way to make it drive when it must not.
+Found and fixed: a scan that was cut short, or had a dead sector ahead, counted as "clear" and the cart drove on; now any hole over 5 degrees in the
+230 degree view is `no-data:2d-lidar`. A thin leg against the bumper, or a hand on the LiDAR, was taken for the cart itself; now it stops driving forward.
+Evidence: `cart_perception/test` 153 passed; 13 of the 14 new cases fail without the fixes. Simulation, braking at an assumed 0.8 m/s2, contacts with standing
+things: driving 7 of 300 before (main), 0 of 900 now; turning on the spot 128 of 300 before, 11 of 500 now, mostly things behind the LiDAR's view. **Run under real
+ROS 2 Jazzy in the cloud**, three times each, publisher killed, time to a zero command: 2D LiDAR and curb sensors 0.37 to 0.42 s, 3D LiDAR 0.34 to 0.47 s,
+`/odom` and commands 0.30 to 0.32 s. No real sensor and no cart.
+Still open: somebody who walks into the cart's way and never stops is touched in 109 of 200 made-up meetings as long as nothing publishes `/odom` (0 of 200 with it).
+A LiDAR that repeats one old picture with new time stamps is not noticed. In a tight corner only straight reverse is left, and nothing watches behind.
+
 ## 2026-12-26 (turning beside something, silent odometry, old values) · Claude, for Jih · feat/stop-on-silence
 Goal: the rule "stop for anything in front, a silent LiDAR means stop, no driving on with the camera", also for turning and for old values.
 Did: (1) `too-close-to-turn`: no turn, on the spot or in a curve, that would bring the cart's outline to within 5 cm of a `/scan` point while it

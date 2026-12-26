@@ -626,3 +626,40 @@ def test_an_obstacle_is_told_in_every_scan_while_odometry_goes_and_comes_back(ca
             assert d.results[0].hypothesis.class_id == "obstacle"
             ids.append(d.id)
     assert len(set(ids)) == 1
+
+
+# ---------------------------------------------------------------- half a picture, and things right at the bumper
+@pytest.mark.parametrize("scan", [
+    [2.0] * 30, [2.0] * 140, [2.0] * 118 + [math.nan] * 83 + [2.0] * 118, [2.0] * 118 + [0.0] * 83 + [2.0] * 118,
+    [2.0] * 155 + [math.nan] * 9 + [2.0] * 155], ids=["only the right", "half", "nothing ahead", "zeros ahead", "tape ahead"])
+def test_a_scan_that_misses_part_of_the_view_is_no_scan_however_many_points_it_has(cart, scan):
+    assert cart.run(5, v=0.55) == (0.55, 0.0)
+    assert cart.run(1, v=0.55, scan=scan) == (0.0, 0.0)
+    assert cart.last("/perception/safety").split()[0] == "no-data:2d-lidar"
+
+
+@pytest.mark.parametrize("angles", [(math.nan, 0.01), (-2.0, math.nan), (-2.0, math.inf), (-2.0, 0.0)])
+def test_a_scan_without_usable_angles_is_no_scan(cart, angles):
+    cart.run(5, v=0.55)
+    cart.sensors["scan"] = None
+    for _ in range(12):
+        cart.w.publish("/scan", Msg(ranges=[9.0] * 319, angle_min=angles[0], angle_increment=angles[1], header=cart.header("scan")))
+        cart.run(DT, v=0.55)
+    assert cart.told() == (0.0, 0.0)
+    assert cart.last("/perception/safety").split()[0] == "no-data:2d-lidar"
+
+
+@pytest.mark.parametrize("r", [0.03, 0.06])
+@pytest.mark.parametrize("nose", [0.13, 0.2565])
+def test_a_leg_against_the_bumper_stops_the_cart_and_leaves_reverse(cart, nose, r):
+    cart.w.params["safety_monitor"].update(front_x=nose, body_x_max=nose)
+    cart.run(5, v=0.0)
+    assert cart.run(3, v=0.55, scan=poles((nose + r, 0.0), r=r)) == (0.0, 0.0)
+    assert cart.last("/perception/safety").split()[0] == "obstacle"
+    assert cart.run(1, v=-0.3) == (-0.3, 0.0)
+
+
+def test_a_hand_on_the_lidar_stops_the_cart_beside_walls_too(cart):
+    cart.w.params["safety_monitor"].update(front_x=0.2565, body_x_max=0.2565)
+    assert cart.run(5, v=0.55) == (0.55, 0.0)
+    assert cart.run(0.2, v=0.55, scan=[9.0] * 120 + [0.06] * 80 + [9.0] * 119) == (0.0, 0.0)
