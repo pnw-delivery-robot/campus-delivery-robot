@@ -78,11 +78,16 @@ def ground_profile(x: np.ndarray, z: np.ndarray, x0: float, x_far: float, bin_m:
 def sweep_clearance(pts: np.ndarray, front_x: float, half_width: float, margin: float = 0.15, top: float = 0.90,
                     body=None, x_far: float = 6.0, bin_m: float = 0.10, h_min: float = 0.08, step_min: float = 0.04,
                     min_points: int = 3, window_m: float = 0.20, slope_max: float = RAMP_SLOPE_MAX,
-                    underside: float = 0.185, low_margin: float = 0.05) -> dict:
+                    underside: float = 0.185, low_margin: float = 0.05,
+                    min_cloud: int = 100) -> dict:
     """Distance from the cart's front to the nearest thing in the volume it is about to sweep.
 
-    pts: (N, 3) in base_link. Returns {"clear_m": float (inf if clear), "kind": "clear" | "thing" | "step",
+    pts: (N, 3) in base_link. Returns {"clear_m": float (inf if clear), "kind": "clear" | "thing" | "step" | "no-data",
     "points": points used, "obstacle_points": points above the ground}.
+
+    The ground in front is always there to be seen: about 2,000 returns a turn within 3 m, by the geometry of
+    tools/lidar3d_mount.py. Under `min_cloud` points the sensor is blocked, dirty or off: "no-data" with
+    clear_m 0, never "clear".
 
     The volume is the cart's width plus `margin` each side for anything that reaches the height of the frame's
     underside, and the width plus `low_margin` for lower things: a curb edge 10 cm beside the tyres is not in
@@ -94,7 +99,8 @@ def sweep_clearance(pts: np.ndarray, front_x: float, half_width: float, margin: 
     keep = (pts[:, 0] > front_x) & (pts[:, 0] < x_far) & (np.abs(pts[:, 1]) <= half_width + margin) & (pts[:, 2] <= top)
     pts = pts[keep]
     out = {"clear_m": math.inf, "kind": "clear", "points": int(len(pts)), "obstacle_points": 0}
-    if len(pts) < min_points:
+    if len(pts) < max(min_cloud, 1):
+        out.update(clear_m=0.0, kind="no-data")
         return out
     x, z = pts[:, 0], pts[:, 2]
     edges, ground, step_at = ground_profile(x, z, front_x, x_far, bin_m, slope_max, step_min)

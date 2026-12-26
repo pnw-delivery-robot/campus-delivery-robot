@@ -38,11 +38,67 @@ def mass_and_com(p: dict, payload: dict | None = None) -> tuple[float, list[floa
     return m, [sum(i[0] * i[1][k] for i in items) / m for k in range(3)]
 
 
-def tip_limit(p: dict, payload_mass: float = 0.0, slope: float = 0.0) -> float:
-    """Braking (m/s2) at which the cart starts to tip forward about the drive axle, driving down `slope`."""
-    _, com = mass_and_com(p, {"mass": payload_mass} if payload_mass else None)
+def tip_limit(p: dict, payload_mass: float = 0.0, slope: float = 0.0, payload: dict | None = None) -> float:
+    """Braking (m/s2) at which the cart starts to tip forward about the drive axle, driving down `slope`.
+    The cargo sits in the middle of the bucket unless `payload` says where."""
+    _, com = mass_and_com(p, payload or ({"mass": payload_mass} if payload_mass else None))
     a = math.atan(slope)
     return G * (-com[0] * math.cos(a) - com[2] * math.sin(a)) / com[2]
+
+
+def side_tip_deg(p: dict, payload: dict | None = None) -> float:
+    """Side slope that tips the cart standing still, over the line from a drive tyre to a caster turned inward."""
+    _, com = mass_and_com(p, payload)
+    c = p["caster"]
+    (x0, y0), (x1, y1) = (0.0, p["drivetrain"]["track_width"] / 2), (c["pin_x"], c["pin_y"] - c["trail"])
+    reach = abs((x1 - x0) * (com[1] - y0) - (y1 - y0) * (com[0] - x0)) / math.hypot(x1 - x0, y1 - y0)
+    return math.degrees(math.atan2(reach, com[2]))
+
+
+def bad_cargo(p: dict) -> dict:
+    """The full load placed badly (assumed): its middle 0.215 m above the bucket's floor, 0.10 m to the left, 30 mm from the front end."""
+    b = p["body"]["bucket"]
+    return {"mass": p["mass_budget"]["payload_max"], "x": b["x_max"] - 0.03, "y": 0.10, "z": b["z_min"] + 0.215}
+
+
+def load_share(p: dict, payload: dict | None = None, slope: float = 0.0) -> float:
+    """Part of the weight on the driven wheels, climbing `slope` (casters trailing)."""
+    _, com = mass_and_com(p, payload)
+    back = p["caster"]["pin_x"] - p["caster"]["trail"]
+    return (com[0] - com[2] * slope - back) / -back
+
+
+def anti_tip_touch(p: dict) -> float:
+    """Nose-down angle (rad) at which the anti-tip wheels reach level ground, the cart turning about the drive axle. 0 without them."""
+    a = p.get("anti_tip")
+    if not a:
+        return 0.0
+    R, r, x = p["wheel"]["radius"], a["wheel"]["radius"], a["axle_x"]
+    z = a["clearance"] + r
+    lo, hi = 0.0, math.radians(45)
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if R + (z - R) * math.cos(mid) - x * math.sin(mid) > r else (lo, mid)
+    return hi
+
+
+def forward_push(p: dict, height: float, payload: dict | None = None) -> dict:
+    """A level push forward on the rear mast, `height` above the ground, cart standing with its brakes on (N). `lifts_the_casters`: the
+    cart starts to turn about the drive tyres' contact. `tips_it_over`: it has come down on the anti-tip wheels and turns over them.
+    Rigid, level ground, nothing slides: a hand sum for the luggage-scale test, not a measurement."""
+    m, com = mass_and_com(p, payload)
+    out = {"height_m": height, "lifts_the_casters_n": round(m * G * -com[0] / height, 1)}
+    a = p.get("anti_tip")
+    if a:
+        t, R = anti_tip_touch(p), p["wheel"]["radius"]
+
+        def turned(x, z):                                    # a point of the cart after it has turned nose-down about the drive axle
+            return x * math.cos(t) + (z - R) * math.sin(t), R + (z - R) * math.cos(t) - x * math.sin(t)
+        cx, _ = turned(com[0], com[2])
+        ax, _ = turned(a["axle_x"], a["clearance"] + a["wheel"]["radius"])
+        _, hz = turned(p["body"]["mast"]["x"], height)
+        out.update(anti_tip_wheels_touch_at_deg=round(math.degrees(t), 1), tips_it_over_n=round(m * G * (ax - cx) / hz, 1))
+    return out
 
 
 def lidar3d_top(p: dict) -> float:
@@ -61,13 +117,17 @@ def summarize(p: dict) -> dict:
     motor = d["motor"]
     pay = (p.get("randomization") or {}).get("payload") or {}
     mass, cart_com = mass_and_com(p)
-    rear = min(F["x_min"], c["pin_x"] - c["trail"] - c["radius"])
+    front, rear = p["footprint"]["x_max"], min(p["footprint"]["x_min"], c["pin_x"] - c["trail"] - c["radius"])
+    full, bad = {"mass": p["mass_budget"]["payload_max"]}, bad_cargo(p)
+    at_rear = {**full, "x": b["bucket"]["x_min"] + 0.03}
     return {
         "mass_total_kg": round(mass, 3),   # cart only, without payload
         "payload_kg": round(pay.get("mass", 0.0), 3),
         "com_m": [round(v, 3) for v in cart_com],
-        "drive_wheel_load_share": round((cart_com[0] - (c["pin_x"] - c["trail"])) / -(c["pin_x"] - c["trail"]), 2),
-        "overall_length_m": round(max(F["x_max"], r) - rear, 3),
+        "drive_wheel_load_share": round(load_share(p), 2),
+        "drive_wheel_load_share_loaded": {"cargo_centred": round(load_share(p, full), 2), "cargo_centred_up_1in12": round(load_share(p, full, 1 / 12), 2),
+                                          "cargo_at_the_rear": round(load_share(p, at_rear), 2), "cargo_at_the_rear_up_1in12": round(load_share(p, at_rear, 1 / 12), 2)},
+        "overall_length_m": round(max(front, r) - rear, 3),
         "overall_width_m": round(d["track_width"] + w["width"], 3),
         "overall_height_m": round(max(M["z_max"] + 0.025, lidar3d_top(p)), 3),
         "body_underside_m": round(F["z_min"], 3),
@@ -77,6 +137,12 @@ def summarize(p: dict) -> dict:
             "loaded_flat": round(tip_limit(p, p["mass_budget"]["payload_max"]), 2),
             "loaded_down_1in12": round(tip_limit(p, p["mass_budget"]["payload_max"], 1 / 12), 2),
         },
+        # the same load high, to the front and to one side: assumed, not a rule for how to load
+        "bad_cargo": {"tip_forward_flat_mps2": round(tip_limit(p, payload=bad), 2), "tip_forward_down_1in12_mps2": round(tip_limit(p, slope=1 / 12, payload=bad), 2),
+                      "side_slope_that_tips_it_deg": round(side_tip_deg(p, bad), 1)},
+        "side_slope_that_tips_it_empty_deg": round(side_tip_deg(p), 1),
+        # the luggage-scale test of docs/reports/2026-12-24-cad-sensor-mounts/tests.md: a pull forward on the mast, 0.70 m up
+        "forward_push_on_the_mast": {"empty": forward_push(p, 0.70), "with_2p5_kg_in_the_bucket": forward_push(p, 0.70, {"mass": 2.5})},
     }
 
 
@@ -107,6 +173,10 @@ def check(p: dict, summary: dict) -> list[str]:
     need = 1.5 * d.get("max_decel", d["max_accel"])
     if worst < need:
         problems.append(f"tips forward at {worst} m/s2 of braking; safety stops need {need} (1.5 x max_decel)")
+    # A badly placed load eats into the 1.5; it fails only where an ordinary safety stop would really tip the cart.
+    decel, bad = d.get("max_decel", d["max_accel"]), summary["bad_cargo"]["tip_forward_down_1in12_mps2"]
+    if bad <= decel:
+        problems.append(f"with badly placed cargo it tips at {bad} m/s2 down a 1:12 ramp; a safety stop brakes at {decel}")
     return problems
 
 
@@ -127,6 +197,8 @@ def main():
         print(f"{k}: {v}")
     if problems:
         raise SystemExit("PARAM CHECK FAILED:\n  - " + "\n  - ".join(problems))
+    b = summary["bad_cargo"]["tip_forward_down_1in12_mps2"]
+    print(f"badly placed cargo, braking down 1:12: tips at {b} m/s2, {b / p['drivetrain']['max_decel']:.2f} x max_decel (aim 1.5, fails at 1.0)")
     print("param checks: ok")
 
 

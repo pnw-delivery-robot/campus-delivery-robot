@@ -72,10 +72,10 @@ jobs:
         run: python -m pytest -q tests/route_numbers_test.py && python tests/route_numbers_check.py
       - name: Building details hold together (covered walkways, columns, courtyards, placed furniture)
         run: python tests/campus_buildings_check.py
-      - name: Bought parts fit the tray, cables within limits
-        run: python tools/placement_eval.py > /dev/null && python tools/power_budget.py
-      - name: Perception logic tests
-        run: cd cart_perception && python -m pytest -q test
+      - name: Every cart check that needs no CAD program (tools/check_cart.py; layout, cables, power, brakes, every wiring fault, lists, cart_base and cart_perception tests)
+        run: python tools/check_cart.py --quick
+      - name: The made-up people on campus keep to PNW's calendar and the pass lines
+        run: pip install numpy networkx && python tests/campus_crowds_check.py
       - name: Parts of the campus tools
         run: cd tools && python -m pytest -q tests
       - name: The wiki job never replaces an edit made on the wiki
