@@ -72,6 +72,8 @@ jobs:
         run: python tools/placement_eval.py > /dev/null && python tools/power_budget.py
       - name: Perception logic tests
         run: cd cart_perception && python -m pytest -q test
+      - name: Parts of the campus tools
+        run: cd tools && python -m pytest -q tests
 
   unity-export:
     # The Unity campus (D-018, D-019, D-022): exported at 1:1 and checked without Unity (about 3 minutes):

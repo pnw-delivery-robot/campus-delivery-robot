@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (unity_export.py split into the parts it is made of) · Claude, for Jih · clean/split-unity-export
+Goal: Jih, 26 Dec: "split the code too". The first of the long files.
+Did: `tools/unity_export.py` (1,855 lines) is now the command only (128 lines). The code is in `tools/truth_layer/`: reading the SDF,
+triangles, shells, doors, front panels, the glTF writer, the manifest, and `export.py`, which calls them in order. The 400-line
+`export()` became ten steps. The names other tools import still come from `unity_export`. New `tools/tests/`, run in CI.
+Evidence: from the same generator run, `campus.glb` (23.2 MB), `campus_manifest.json` and `cart.json` are the same byte for byte as with
+main's version, except the commit and time stamps. Unity was not run: its input is the same.
+Next: `tools/unity_look/buildings.py`; `ground.py`, `props.py` and `landmark_kit.py` after the running campus round is merged.
+
 ## 2026-12-26 (code checks that only let the numbers go down) · Claude, for Jih · feat/code-checks
 Goal: Jih, 26 Dec: clean the code and docs, find dead code and bad practice, and add harnesses against bad code. This is the harness.
 Did: `tools/quality/check.py` measures lint, types, dead code, copied code and size on `main` and in the working copy, and fails on new
