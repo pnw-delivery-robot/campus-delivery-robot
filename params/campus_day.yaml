@@ -1,0 +1,143 @@
+# How many people walk on the Hammond campus, when and where: the numbers behind tools/campus_crowds/.
+#
+# SIMULATION ONLY. Nobody has counted people on this campus. Each number says where it comes from:
+#   known   published by PNW, its builders or a study (source given)
+#   guess   chosen by us; low and high say how unsure we are, and every simulated day draws one value between them
+# To make the crowd truer, replace a guess with a count or an export and mark it known. The biggest one is `timetable`:
+# PNW's public class search (bannerprod.pnw.edu) has the real class times and buildings; the cloud could not open it.
+
+people:
+  in_person_students:            # both campuses, students who attend classes in person
+    known: 6101
+    source: "PNW, reports gains in fall enrollment, 12 Sep 2025 (fall 2025 census)"
+  hammond_share:                 # of those, at Hammond and not at Westville
+    guess: [0.75, 0.85, 0.92]
+    source: "PNW calls Hammond the main campus; no split is published"
+  beds:
+    known: 519                   # 369 in the first University Village building, 150 in Calumet Hall
+    source: "Berglund Construction, Calumet Campus Student Housing (369); PNW, Calumet Hall (150), Aug 2026"
+  beds_second_village_hall:
+    guess: [300, 370, 380]
+    source: "no published count found; taken as big as the first building"
+  staff_on_campus:
+    guess: [400, 650, 900]
+    source: "17 students a teacher (PNW viewbook 2026-27) gives about 360 teachers on two campuses; the rest is a guess"
+
+student_day:
+  has_class_today:               # share of Hammond's students with a class on that day
+    MW: {guess: [0.50, 0.62, 0.72]}
+    TT: {guess: [0.50, 0.62, 0.72]}
+    F: {guess: [0.15, 0.27, 0.40]}      # the class buildings close at 19:00 on Fridays, 23:00 Monday to Thursday
+    Sa: {guess: [0.01, 0.03, 0.06]}
+    Su: {guess: [0.0, 0.0, 0.0]}
+  attends: {guess: [0.70, 0.80, 0.90]}  # Microsoft Research EDUM (2016), another university: between 0.38..0.72 and 0.87..0.93
+  classes_a_day: {guess_weights: {1: 0.34, 2: 0.40, 3: 0.21, 4: 0.05}}
+  early_min: {guess: [3.0, 5.0, 8.0]}   # how long before the start the middle student reaches the door
+  early_spread_min: {guess: [2.0, 3.0, 4.5]}
+  leave_after_min: {guess: [1.0, 2.0, 3.5]}   # how long after the end the middle student leaves the door
+  first_class_lead_min:                 # how long before their first class commuters come: the middle one, and 9 in 10
+    known: [20, 60]
+    source: "over 90 % of students surveyed come within an hour before their first class (University of Texas at Tyler parking study, scholarworks.uttyler.edu ce_fac 1016); the middle, 20 minutes, is a guess"
+  errands_an_hour: {guess: [0.1, 0.3, 0.6], source: "short walks to another building and back during a gap or a long class (a copy, a coffee, a friend, the car): nobody's count"}
+  late: {guess: [0.10, 0.18, 0.29], source: "EDUM (2016), another university: 16 to 29 % come more than 15 minutes late"}
+  leaves_early: {guess: [0.08, 0.16, 0.29], source: "EDUM (2016): 14 to 29 % leave 15 minutes or more before the end"}
+  long_gap_place:                       # a gap over 25 minutes between two classes
+    guess_weights: {union: 0.45, same building: 0.35, next building: 0.15, fitness centre: 0.05}
+  after_last_class:
+    guess_weights: {home: 0.80, union: 0.15, fitness centre: 0.05}
+
+timetable:
+  # PNW's final exam page groups classes by day pattern (MW or MWF, T&TH) and by the hour they start in, 8:00 to 19:59
+  # (known). That most MW(F) classes start on the hour and that TTh classes last 75 minutes is a guess from how US
+  # campuses usually do it. weight = how many students start then, against the others (guess).
+  source: "https://www.pnw.edu/registrar/academic-schedule/final-exam-schedule/"
+  # Laboratories, evening seminars and odd sections: starts on any half hour from 8:00 to 19:30, 110 minutes long. The exam
+  # page allows a start in every hour for both day patterns; how many there are is a guess.
+  off_pattern: {guess: [0.15, 0.30, 0.45]}
+  MW:
+    - {start: "08:00", minutes: 50, weight: 0.45}
+    - {start: "09:00", minutes: 50, weight: 0.80}
+    - {start: "10:00", minutes: 50, weight: 1.00}
+    - {start: "11:00", minutes: 50, weight: 1.00}
+    - {start: "12:00", minutes: 50, weight: 0.80}
+    - {start: "13:00", minutes: 50, weight: 0.80}
+    - {start: "14:00", minutes: 75, weight: 0.65}
+    - {start: "15:30", minutes: 75, weight: 0.50}
+    - {start: "17:00", minutes: 75, weight: 0.40}
+    - {start: "18:30", minutes: 160, weight: 0.35}
+  TT:
+    - {start: "08:00", minutes: 75, weight: 0.45}
+    - {start: "09:30", minutes: 75, weight: 0.95}
+    - {start: "11:00", minutes: 75, weight: 1.00}
+    - {start: "12:30", minutes: 75, weight: 0.90}
+    - {start: "14:00", minutes: 75, weight: 0.75}
+    - {start: "15:30", minutes: 75, weight: 0.55}
+    - {start: "17:00", minutes: 75, weight: 0.40}
+    - {start: "18:30", minutes: 160, weight: 0.35}
+  F:
+    - {start: "08:00", minutes: 50, weight: 0.45}
+    - {start: "09:00", minutes: 50, weight: 0.90}
+    - {start: "10:00", minutes: 50, weight: 1.00}
+    - {start: "11:00", minutes: 50, weight: 0.90}
+    - {start: "12:00", minutes: 50, weight: 0.60}
+    - {start: "13:00", minutes: 50, weight: 0.45}
+    - {start: "14:00", minutes: 50, weight: 0.25}
+  Sa:
+    - {start: "08:00", minutes: 160, weight: 1.0}
+    - {start: "11:00", minutes: 160, weight: 0.6}
+  Su: []
+  finals:                               # known: the exam blocks of the same page
+    - {start: "08:00", minutes: 120, weight: 0.8}
+    - {start: "10:15", minutes: 120, weight: 1.0}
+    - {start: "12:30", minutes: 120, weight: 1.0}
+    - {start: "14:45", minutes: 120, weight: 0.8}
+    - {start: "17:00", minutes: 120, weight: 0.5}
+    - {start: "19:15", minutes: 120, weight: 0.3}
+
+# Share of classes held in each building (guess: from public names and outline sizes). Never put room data here.
+class_buildings:
+  guess_weights:
+    Millard E. Gyte Science Building: 0.24
+    Classroom Office Building: 0.24
+    Donald S. Powers Computer Education Building: 0.15
+    Andrey A. Potter Laboratory Building: 0.09
+    Edward D. Anderson Building: 0.11
+    Gene Stratton Porter Hall: 0.07
+    Nils K. Nelson Bioscience Innovation Building: 0.08
+    Student Union and Library: 0.02
+  spread: 0.35                          # each simulated day shakes these shares by about this much (log scale)
+# Buildings joined by glass links or corridors; some people walk between them indoors (known: docs/campus-sources.md).
+joined_buildings:
+  - [Classroom Office Building, Andrey A. Potter Laboratory Building, Donald S. Powers Computer Education Building,
+     Edward D. Anderson Building]
+indoor_walk_share: {guess: [0.4, 0.65, 0.95]}
+
+places:
+  union: Student Union and Library
+  fitness centre: Purdue Fitness & Recreation Center
+  halls: {Peregrine Hall: 0.42, Griffin Hall: 0.42, Calumet Hall: 0.16}
+  opening_hours:                        # known: https://www.pnw.edu/getting-to-pnw/building-hours/
+    union: {weekday: ["07:00", "23:00"], Sa: ["08:00", "20:00"], Su: ["11:00", "20:00"]}
+    fitness centre: {MWTT: ["07:00", "22:00"], F: ["07:00", "18:00"], Sa: ["11:00", "16:00"], Su: ["12:00", "18:00"]}
+
+lunch: {guess: [0.35, 0.5, 0.65]}       # share of people on campus over noon who walk to the Student Union for it
+resident_trips: {guess: [0.8, 1.4, 2.0]}  # outings a resident makes to the union or the fitness centre, besides classes
+
+walking:
+  speed_mean: {guess: [1.25, 1.34, 1.42]}   # m/s; Weidmann 1993's 1.34 is the usual textbook mean
+  speed_sd: 0.22
+  route_taste: 0.12                     # how much people's ideas of the shortest way differ (log scale)
+
+year:                                   # known: https://www.pnw.edu/registrar/academic-schedule/ (read 26 Dec 2026)
+  terms: [["2027-01-11", "2027-05-01"]]
+  no_classes: [["2027-01-18", "2027-01-18"], ["2027-03-15", "2027-03-20"]]
+  finals: [["2027-05-03", "2027-05-08"]]
+  closed: [["2026-12-24", "2027-01-03"], ["2027-01-18", "2027-01-18"]]
+
+# Hand-written what-ifs: factors on a normal day (all guesses). The language-model crowd is compared with these.
+what_ifs:
+  normal: {}
+  snow warning: {come: 0.6, indoor: 0.95, speed: 0.85}
+  free lunch at the union: {lunch: 1.6}
+  career fair: {fair: {place: Student Union and Library, share: 0.15, from: "10:00", to: "14:00"}}
+  classes online: {come: 0.1}
