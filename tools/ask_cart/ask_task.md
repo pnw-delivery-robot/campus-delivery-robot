@@ -1,7 +1,7 @@
 # Your job
 
 Someone asks you about a delivery cart (computer only, no real robot). Answer by looking at the cart, not by guessing.
-You get up to three carts. They have nothing to do with each other: finish one before you start the next, and expect no pattern.
+You get up to two carts. They have nothing to do with each other: finish one before you start the next, and expect no pattern.
 
 - Read /tmp/ask/guide.md first: it says how a cart is wired and which causes you may answer with.
 - Your only way to a cart is this command: `/tmp/ask/look BENCH TOOL '{"json": "arguments"}'`; `/tmp/ask/look BENCH tools` lists the tools.
