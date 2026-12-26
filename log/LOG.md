@@ -1,5 +1,17 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (the public wiki follows docs/wiki by itself) · Claude, for Jih · feat/wiki-sync
+Goal: Jih, 26 Dec: a GitHub job that updates the public wiki each time `docs/wiki/` changes on `main`. It was copied by hand and drifted for weeks.
+Did: `.github/workflows/wiki-sync.yml` (pushes to `main` that touch `docs/wiki/`, or by hand from the Actions tab, `main` only) and
+`tools/wiki_sync.py`. A page on the wiki is replaced only when its text is one `docs/wiki/` had at some commit. Anything else was typed on the wiki:
+the job then writes nothing, shows the edit and fails. Pages only the wiki has stay.
+Evidence: `tests/wiki_sync_test.py`, 6 passed (in CI's `params` job). On copies of the real wiki: today's needs no change, the one of 1 Dec ends up
+identical to `docs/wiki/`, a second run does nothing, a hand edit stops it. The job's own steps ran against a local copy, never on GitHub yet.
+Problems found: GitHub has no permission for the wiki alone, so the job's token can write to the code too, for that job only. `main` has no branch
+protection (GitHub's API says so), though `docs/wiki/How-We-Work.md` says it has.
+Limits: someone who puts an older copy back on the wiki by hand is not noticed, because that text is one of ours.
+Next: merge when Jih says so; the merge changes `docs/wiki/Home.md`, so it is the job's first real run.
+
 ## 2026-12-26 (the docs describe the current cart; the six-wheel idea is out) · Claude, for Jih · docs/two-wheel-cart
 Goal: Jih, 26 Dec: remove the six-wheel idea everywhere, and describe the current CAD design and the newest perception work instead.
 Did: new `docs/current-design.md`: the cart of pull request 73 and the perception of pull request 74 next to what `main` has, and why the cart
