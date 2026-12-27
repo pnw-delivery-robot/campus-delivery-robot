@@ -305,9 +305,9 @@ markings:
   - {name: 'car park aisle, north-east car park x 165', kind: line, colour: white, pts: [[164.75, 297.9], [164.83, 264.0]], style: broken, dash_m: 1.2, gap_m: 0.726, start_m: 1.2, source: aerial_2023, read: 16.6}
   - {name: 'garage road, northbound, left lane', kind: stop, colour: white, pts: [[163.35, 224.8], [166.95, 224.8]], width_m: 0.6, source: aerial_2023, read: 60.2}
   - {name: 'garage road, northbound, right lane', kind: stop, colour: white, pts: [[166.95, 227.6], [170.25, 227.6]], width_m: 0.6, source: aerial_2023, read: 54.9}
-  - {name: 'garage road, centre line', kind: line, colour: yellow, pts: [[163.38, 224.4], [163.47, 205.0], [165.57, 163.83]], style: double, source: aerial_2023, read: 24.5}
-  - {name: 'garage road, between its northbound lanes', kind: line, colour: white, pts: [[167.03, 227.2], [167.13, 200.0], [168.52, 186.03], [170.07, 163.84]], style: solid, source: aerial_2023, read: 30.2}
-  - {name: 'garage road, between its southbound lanes', kind: line, colour: white, pts: [[160.83, 172.7], [160.75, 163.8]], style: solid, source: aerial_2023, read: 39.7}
+  - {name: 'garage road, centre line', kind: line, colour: yellow, pts: [[163.38, 224.4], [163.47, 205.0], [165.3, 163.83], [165.05, 156.75]], style: double, source: aerial_2023, read: 24.5}
+  - {name: 'garage road, between its northbound lanes', kind: line, colour: white, pts: [[167.03, 227.2], [167.13, 200.0], [168.52, 186.03], [169.75, 163.84], [169.4, 156.75]], style: solid, source: aerial_2023, read: 30.2}
+  - {name: 'garage road, between its southbound lanes', kind: line, colour: white, pts: [[160.83, 172.7], [160.75, 163.8], [160.65, 156.75]], style: solid, source: aerial_2023, read: 39.7}
   - {name: 'garage road, southbound', kind: arrow, colour: white, at: [161.2, 219.2], heading_deg: 270, turn: through, length_m: 3, source: aerial_2023, read: 59.4}
   - {name: 'garage road, northbound left lane', kind: arrow, colour: white, at: [166.05, 218.75], heading_deg: 90, turn: through_left, length_m: 3.2, source: aerial_2023, read: 53.2}
   - {name: 'garage road, northbound right lane', kind: arrow, colour: white, at: [167.85, 218.35], heading_deg: 90, turn: right, length_m: 2.6, source: aerial_2023, read: 51.7}
@@ -657,7 +657,7 @@ markings:
   - {name: 'housing drive car park, access aisle at y -427', kind: hatch, colour: blue, pts: [[232.0, -425.3], [237.0, -425.3], [237.0, -428.1], [232.0, -428.1], [232.0, -425.3]], stripe_deg: 122.0, spacing_m: 0.9, source: aerial_2023}
   - {name: 'housing drive car park, bay line at y -431', kind: line, colour: white, pts: [[232.0, -430.75], [237.0, -430.75]], style: solid, source: aerial_2023}
   - {name: 'north of Gyte, accessible bay', kind: hatch, colour: blue, pts: [[-81.35, 335.2], [-80.05, 335.2], [-80.05, 340.6], [-80.6, 340.0], [-81.2, 338.6], [-81.35, 335.2]], stripe_deg: 35.0, spacing_m: 0.55, source: aerial_2023}
-  - {name: 'behind the Classroom Office Building, no parking beside the walk', kind: hatch, colour: white, pts: [[90.4, 106.3], [113.6, 106.3], [114.6, 108.6], [90.4, 108.6], [90.4, 106.3]], stripe_deg: 130.0, spacing_m: 0.62, source: aerial_2023, note: 'in the building''s shade'}
+  - {name: 'behind the Classroom Office Building, no parking beside the walk', kind: hatch, colour: white, pts: [[83.0, 107.0], [90.4, 107.0], [90.4, 106.3], [113.6, 106.3], [114.6, 108.6], [83.0, 108.6], [83.0, 107.0]], stripe_deg: 130.0, spacing_m: 0.62, source: aerial_2023, note: 'in the building''s shade'}
   - {name: 'yard drive by University Police, hatched corner', kind: hatch, colour: yellow, pts: [[69.9, 313.4], [71.3, 313.2], [72.7, 312.2], [73.7, 311.2], [69.9, 311.2], [69.9, 313.4]], stripe_deg: 125.0, spacing_m: 1.1, source: aerial_2023}
   - {name: 'south car parks, arrow at x 159, y 160', kind: arrow, colour: white, at: [158.8, 160.1], heading_deg: 270, turn: through, length_m: 2.6, source: aerial_2023, read: 22.3}
   - {name: 'south car parks, arrow at x 163, y 160', kind: arrow, colour: white, at: [162.95, 160.0], heading_deg: 270, turn: through, length_m: 2.6, source: aerial_2023, read: 29.6}
@@ -749,3 +749,19 @@ markings:
   - {name: 'drop-off east of Schneider Avenue, accessible bays, line 1', kind: line, colour: blue, pts: [[341.5, 412.6], [343.7, 412.6]], style: solid, source: aerial_2023, note: 'pale blue on grey asphalt: colour differs, brightness hardly'}
   - {name: 'drop-off east of Schneider Avenue, accessible bays, line 2', kind: line, colour: blue, pts: [[341.5, 414.3], [343.7, 414.3]], style: solid, source: aerial_2023, note: 'pale blue on grey asphalt: colour differs, brightness hardly'}
   - {name: 'yard drive car park, access aisle at x 148', kind: hatch, colour: blue, pts: [[147.4, 316.4], [149.1, 316.4], [149.1, 312.6], [148.5, 312.6], [147.4, 316.4]], stripe_deg: 45.0, spacing_m: 0.7, source: aerial_2023, note: 'pale blue on grey asphalt: colour differs, brightness hardly; blue diagonals seen through branches, outline +/- 0.4 m'}
+  # >>> 27 Dec, round 8, middle
+  - {name: 'drop-off loop south-east of the Student Union, access aisle at y -55', kind: hatch, colour: blue, pts: [[67.4, -53.9], [72.6, -53.9], [72.6, -56.0], [67.4, -56.0], [67.4, -53.9]], stripe_deg: 40.0, spacing_m: 0.6, on_concrete: true, note: 'pale blue on concrete: colour differs, brightness hardly', source: aerial_2023}
+  - {name: 'drop-off loop south-east of the Student Union, access aisle at y -60', kind: hatch, colour: blue, pts: [[67.4, -58.3], [72.6, -58.3], [72.6, -60.9], [67.4, -60.9], [67.4, -58.3]], stripe_deg: 40.0, spacing_m: 0.6, on_concrete: true, note: 'pale blue on concrete: colour differs, brightness hardly', source: aerial_2023}
+  - {name: 'drop-off loop south-east of the Student Union, access aisle at y -66', kind: hatch, colour: blue, pts: [[67.4, -65.4], [72.6, -65.4], [72.6, -67.1], [67.4, -67.1], [67.4, -65.4]], stripe_deg: 40.0, spacing_m: 0.6, on_concrete: true, note: 'pale blue on concrete: colour differs, brightness hardly', source: aerial_2023}
+  - {name: 'drop-off loop south-east of the Student Union, line between two accessible bays', kind: line, colour: blue, pts: [[67.4, -63.15], [72.6, -63.15]], style: solid, on_concrete: true, note: 'pale blue on concrete: colour differs, brightness hardly', source: aerial_2023}
+  - {name: 'car park west of Gyte, to Woodmar Avenue', kind: arrow, colour: white, at: [-159.3, 167.3], heading_deg: 180, turn: through, length_m: 2.6, source: aerial_2023}
+  - {name: 'car park west of Gyte, north aisle', kind: arrow, colour: white, at: [-142.0, 167.3], heading_deg: 180, turn: through, length_m: 2.6, source: aerial_2023}
+  - {name: 'car park west of Gyte, into the north aisle', kind: arrow, colour: white, at: [-123.7, 167.0], heading_deg: 90, turn: left, length_m: 2.6, source: aerial_2023}
+  - {name: 'car park west of Gyte, from Woodmar Avenue', kind: arrow, colour: white, at: [-158.8, 142.75], heading_deg: 0, turn: through, length_m: 2.6, source: aerial_2023}
+  - {name: 'car park west of Gyte, south aisle', kind: arrow, colour: white, at: [-141.9, 142.7], heading_deg: 0, turn: through, length_m: 2.6, source: aerial_2023}
+  - {name: 'car park west of Gyte, from the south aisle to the east drive', kind: arrow, colour: white, at: [-124.0, 143.2], heading_deg: 0, turn: left, length_m: 2.6, source: aerial_2023}
+  - {name: 'car park west of Gyte, east drive', kind: arrow, colour: white, at: [-121.6, 154.8], heading_deg: 90, turn: through, length_m: 2.6, source: aerial_2023}
+  - {name: 'Woodmar Avenue car park exit', kind: stop, colour: white, pts: [[-147.6, -73.95], [-147.6, -76.8]], width_m: 0.6, source: aerial_2023}
+  - {name: 'behind the Classroom Office Building, accessible bay, west line', kind: line, colour: blue, pts: [[82.9, 107.0], [82.9, 102.2]], style: solid, note: 'in the building''s shade', source: aerial_2023}
+  - {name: 'behind the Classroom Office Building, accessible bay, north line', kind: line, colour: blue, pts: [[82.9, 106.95], [90.3, 106.95]], style: solid, note: 'in the building''s shade', source: aerial_2023}
+  # <<< 27 Dec, round 8, middle
