@@ -5,8 +5,8 @@ The cart's shape is Python ([build123d](https://build123d.readthedocs.io/en/late
 the meshes and the design checks all follow. The simulator is Unity (D-022): its cart is built from primitives
 sized by `cart.json`, which `tools/unity_export.py` writes from the same params. The meshes below were for the
 Gazebo model, finalized at the tag `gazebo-final`. Adrian owns the mechanical design; this is the
-starting point he edits or replaces. **The newest drawing is in pull request 73, not here yet:
-[the current design](../docs/current-design.md).**
+starting point he edits or replaces. **This is the newest drawing, and it is not ready to build:
+[the cart, explained](../docs/cart-explained.md).**
 
 ![The cart, CAD v2](renders/cart_iso.png)
 
