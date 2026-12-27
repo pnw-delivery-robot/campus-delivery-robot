@@ -3,7 +3,7 @@
 **Computer only.** A pretend cart stops for a reason we chose, and somebody (Claude, a script, you) has to find it by looking at its ROS 2 topics.
 Result and pass line: [docs/ideas/2026-12-25-ros-mcp.md](../../docs/ideas/2026-12-25-ros-mcp.md).
 
-Real: the mux, the curb detector, the 3D lidar check and the safety monitor, from pull request 74. Pretend: every sensor, the motors and the
+Real: the mux, the curb detector, the 3D lidar check and the safety monitor, all from this repo. Pretend: every sensor, the motors and the
 route follower (`cart_stub.py`). It says nothing about how the cart drives; that is Unity's job.
 
 | File | Does |
@@ -18,7 +18,7 @@ route follower (`cart_stub.py`). It says nothing about how the cart drives; that
 ## Run it
 
 Linux, as root (it makes a network without a way out). Two Pythons: ROS 2 Jazzy as in `environment.yml` plus `ros-jazzy-rosbridge-suite`,
-and a plain one with `pip install ros-mcp==3.1.2 inspect-ai==0.3.298 pytest`. Build pull request 74's `cart_perception`, `cart_description` and
+and a plain one with `pip install ros-mcp==3.1.2 inspect-ai==0.3.298 pytest`. Build this repo's `cart_perception`, `cart_description` and
 `cart_bringup` with colcon. With ROS 2 active:
 
 ```bash
