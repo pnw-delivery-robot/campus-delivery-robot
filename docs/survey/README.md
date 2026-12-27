@@ -1,6 +1,6 @@
 # Route survey: SULB to Calumet Hall
 
-Planned by Jih, first for Friday 2026-12-04; not walked yet. Map, stops and expected values redone on 2026-12-26 for today's route (325.5 m on the map). Issue #14 (RG-R1). Written by Claude for Jih on 2026-12-02.
+**Not walked yet** (27 December 2026); it was first planned for 4 December. Map, stops and expected values redone on 2026-12-26 for today's route (325.5 m on the map). Issue #14 (RG-R1). Written by Claude for Jih on 2026-12-02.
 
 Everything the simulator knows about this path is a guess from maps, a 2018 lidar scan and a 2023 aerial photo.
 No curb, ramp or lip on it has been measured. This walk replaces the guesses with numbers.
