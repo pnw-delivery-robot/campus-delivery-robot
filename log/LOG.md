@@ -1,5 +1,22 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-27 (a dead LiDAR: a person may creep the cart home) · Claude, for Jih · feat/creep-home
+Goal: Jih chose it on 26 Dec: with a silent LiDAR the cart stops, and a person may drive it slowly by hand while a button is held. Until now it stayed blocked for everyone.
+Did: X / Square on the pad: 0.2 m/s and 0.3 rad/s at most, only while a LiDAR and nothing else is silent. Needs a press made after the LiDAR went silent; ends on
+letting go, a dead pad, or any change in which LiDARs are silent. Drop-offs and what the other LiDAR sees still stop it. Never for autonomy or the keyboard. The rule is in
+`hand.py` (rule 6) and again, on its own, in `safety_monitor.py`; `creep_speed` is in `params/cart.yaml`; every use is in the cart's log. X does nothing until
+`tools/check_pad.py` has asked for it.
+Found by a second agent trying to break it, all fixed: people walking in were missed when scans came 0.4 to 0.5 s late (also outside creeping); with the second LiDAR
+dying as well the cart could start again without a new press; X was live on a pad checked before the button existed; an older keyboard command could slip out at 0.2 m/s;
+the guide promised that a dying 3D LiDAR's few points still stop the cart (they do not: it now says so); the speed cap was not really tested.
+Evidence, SIMULATION ONLY: `cart_perception/test` 311 passed (46 for creeping; 23 deliberate faults put into the new code, all caught), `tests/test_cart_log.py`
+17 passed; about 1.6 million random values the same as on main while X is not pressed; real ROS 2 Jazzy in the cloud: `tests/teleop_mux_check.py` 28 of 28,
+and the real mux, `hand_drive` and safety monitor together with made-up sensors: every step as described.
+Also: `tests/teleop_mux_check.py` failed in about one run of four, on main too: it looked for the keyboard's command after 1.0 s, just when the switch
+from autonomy to the keyboard ends (zero for 0.5 s, then 0.5 s until the mux lets go). It now waits 1.6 s.
+Didn't finish: no real pad, LiDAR or cart. With both LiDARs dead only a drop-off stops it: the person is the lookout.
+Next: Jih runs `tools/check_pad.py` with the real pad (it now asks for X too), then unplugs each LiDAR with the wheels off the ground.
+
 ## 2026-12-26 (a reviewer for what the checks cannot see) · Claude, for Jih · feat/code-reviewer
 Did: `.claude/agents/code-reviewer.md`, an agent that reads one change and reports. It looks for what `tools/quality/check.py` cannot find.
 `tools/quality/review_case/` is a made-up change to test it with. CLAUDE.md section 9 says when to use it.

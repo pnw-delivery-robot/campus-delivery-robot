@@ -183,7 +183,7 @@ def test_the_rig_drives_at_the_three_speeds(rig):
     assert hold(rig, 3, full=1, y=0.99) == (pytest.approx(FULL * 0.89 / 0.9, abs=0.01), 0.0)
     let_go(rig)
     assert hold(rig, 2, inch=1, y=0.99) == (pytest.approx(INCH * 0.89 / 0.9, abs=0.01), 0.0)
-    assert rig.sent["/perception/safety"][-1].data.split()[-2] == "inch=on"
+    assert rig.sent["/perception/safety"][-1].data.split().count("inch=on") == 1
 
 
 def test_before_this_change_a_dead_bluetooth_pad_drove_on_until_the_radio_gave_up(monkeypatch):

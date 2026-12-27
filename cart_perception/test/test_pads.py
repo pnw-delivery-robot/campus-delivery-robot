@@ -15,14 +15,14 @@ check_pad = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check_pad)
 
 STICK, TRIGGER, HAT = (-32768, 32767, 16, 128, 0), (0, 255, 0, 0, 0), (-1, 1, 0, 0, 0)
-A, LB, RB, START, X, Y, LT, HAT_X = 0x130, 0x136, 0x137, 0x13B, 0, 1, 2, 16
+A, SQUARE, LB, RB, START, X, Y, LT, HAT_X = 0x130, 0x133, 0x136, 0x137, 0x13B, 0, 1, 2, 16
 XPAD = pads.Numbers([0x130, 0x131, 0x133, 0x134, LB, RB, 0x13A, START, 0x13C, 0x13D, 0x13E],
                     {X: STICK, Y: STICK, LT: TRIGGER, 3: STICK, 4: STICK, 5: TRIGGER, HAT_X: HAT, 17: HAT})
 REST = {X: 0, Y: 0, LT: 0, 3: 0, 4: 0, 5: 0}
 
 
 def test_the_numbers_are_those_of_the_usual_xbox_pad():
-    assert [XPAD.buttons[c] for c in (A, LB, RB, START)] == [0, 4, 5, 7]
+    assert [XPAD.buttons[c] for c in (A, SQUARE, LB, RB, START)] == [0, 2, 4, 5, 7]
     assert [XPAD.axes[c] for c in (X, Y, LT, 3, 4, 5)] == [0, 1, 2, 3, 4, 5] and HAT_X not in XPAD.axes
     assert (XPAD.n_buttons, XPAD.n_axes) == (11, 8)
     assert XPAD.value(Y, -32768) == 1.0 and XPAD.value(X, 32767) == -1.0
@@ -39,7 +39,7 @@ class Person:
     def __init__(self, wrong=None, numbers=XPAD, does=None):
         self.t, self.queue, self.said, self.numbers = 0.0, [], [], numbers
         self.wrong = dict(wrong or {})
-        self.does = {"LB": self.press(LB), "RB": self.press(RB), "A": self.press(A), "Start": self.press(START),
+        self.does = {"LB": self.press(LB), "RB": self.press(RB), "A": self.press(A), "X": self.press(SQUARE), "Start": self.press(START),
                      "UP": self.push(Y, -32768), "LEFT:": self.push(X, -32768), **(does or {})}
 
     @staticmethod
@@ -68,7 +68,7 @@ class Person:
         return check_pad.Walk(self.numbers, REST, self.poll, self.say, lambda: self.t).everything()
 
 
-RIGHT = {"enable_button": 4, "full_button": 5, "inch_button": 0, "resume_button": 7, "axis_linear": 1, "axis_angular": 0}
+RIGHT = {"enable_button": 4, "full_button": 5, "inch_button": 0, "creep_button": 2, "resume_button": 7, "axis_linear": 1, "axis_angular": 0}
 
 
 def test_the_walk_finds_every_number():
@@ -102,7 +102,7 @@ def test_writing_changes_only_its_own_lines_and_the_cart_reads_them_back(tmp_pat
     got = {**y["hand_drive"]["ros__parameters"], **y["joy_node"]["ros__parameters"]}
     assert {k: got[k] for k in values} == values
     changed = [b for a, b in zip(before, path.read_text().splitlines()) if a != b]
-    assert len(changed) == 5 and all("[check_pad" in line for line in changed)
+    assert len(changed) == 6 and all("[check_pad" in line for line in changed)
     path.write_text("nothing: here\n")
     with pytest.raises(check_pad.GiveUp):
         check_pad.write(path, values)

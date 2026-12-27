@@ -24,14 +24,14 @@ SUB = 0.01                                      # the pad, the link and the cart
 DRIVETRAIN = yaml.safe_load((REPO / "params" / "cart.yaml").read_text())["drivetrain"]
 BRAKE, AUTO = DRIVETRAIN["max_decel"], DRIVETRAIN["service_speed"]
 SPEED = hand.speeds(DRIVETRAIN)                 # as control.launch.py gives them to hand_drive
-WALK, FULL, INCH = SPEED["walk_speed"], SPEED["full_speed"], SPEED["inch_speed"]
+WALK, FULL, INCH, CREEP = (SPEED[f"{name}_speed"] for name in ("walk", "full", "inch", "creep"))
 CLEAR = "clear clear_m=5.00 by=-"               # what the safety monitor says when every sensor is heard
 
 
 # ================================================================ the rules alone (hand.HandDrive)
-def pad_msg(enable=0, full=0, inch=0, resume=0, x=0.0, y=0.0, wobble=0.0):
+def pad_msg(enable=0, full=0, inch=0, resume=0, x=0.0, y=0.0, wobble=0.0, creep=0):
     axes = [x, y, 0.0, wobble, 0.0, 0.0, 0.0, 0.0]
-    buttons = [inch, 0, 0, 0, enable, full, 0, resume, 0, 0, 0]
+    buttons = [inch, 0, creep, 0, enable, full, 0, resume, 0, 0, 0]
     return axes, buttons
 
 
@@ -39,7 +39,7 @@ class Driver:
     """Feeds a HandDrive at 20 Hz like joy_node does, with a thumb that never holds perfectly still."""
 
     def __init__(self, **pad):
-        self.d, self.t, self.n = hand.HandDrive(hand.Pad(**{**SPEED, **pad})), 100.0, 0
+        self.d, self.t, self.n = hand.HandDrive(hand.Pad(**{**SPEED, "creep_button": 2, **pad})), 100.0, 0
         self.d.safety(CLEAR, self.t)
 
     def run(self, seconds, alive=True, still=False, age=0.0, safety=CLEAR, **held):
@@ -61,7 +61,7 @@ class Thumbs:
 
     def __init__(self, rng, bits=16):
         self.rng, self.steps = rng, 2 ** (bits - 1) - 1
-        self.held = dict(enable=0, full=0, inch=0, resume=0, x=0.0, y=0.0)
+        self.held = dict(enable=0, full=0, inch=0, resume=0, x=0.0, y=0.0, creep=0)
 
     def read(self):
         def stick(v):
@@ -69,12 +69,12 @@ class Thumbs:
                 v += self.rng.gauss(0.0, 0.004)
             return round(max(-1.0, min(1.0, v)) * self.steps) / self.steps
         return (stick(self.held["x"]), stick(self.held["y"]), self.held["enable"], self.held["full"], self.held["inch"],
-                self.held["resume"])
+                self.held["resume"], self.held["creep"])
 
     @property
     def let_go(self):
         h = self.held
-        return not (h["enable"] or h["full"] or h["inch"] or h["x"] or h["y"])
+        return not (h["enable"] or h["full"] or h["inch"] or h["creep"] or h["x"] or h["y"])
 
 
 class PadAndJoyNode:
@@ -114,8 +114,8 @@ class PadAndJoyNode:
         elif w.t - self.down_at >= self.give_up:
             self.present = False
         if self.present and (self.kernel != self.sent or w.t - self.sent_at >= 0.05 - 1e-9):
-            x, y, enable, full, inch, resume = self.kernel
-            axes, buttons = pad_msg(enable, full, inch, resume, self.without_dead_zone(x), self.without_dead_zone(y))
+            x, y, enable, full, inch, resume, creep = self.kernel
+            axes, buttons = pad_msg(enable, full, inch, resume, self.without_dead_zone(x), self.without_dead_zone(y), creep=creep)
             t = w.ros_t
             m = Msg(axes=axes, buttons=buttons, header=Msg(stamp=Msg(sec=int(t), nanosec=int(t % 1 * 1e9))))
             self.queue.append((w.t + self.delay, m))
@@ -198,7 +198,7 @@ class Rig(World):
     def step(self):
         for i in range(round(0.05 / SUB)):
             self.t += SUB
-            self.ros_t += SUB
+            self.ros_t += SUB if self.ros_runs else 0.0
             if self.later and self.later[0] == i:
                 self.later[1]()
                 self.later = None
@@ -277,7 +277,7 @@ def make_rig(monkeypatch, seed=0, stock=False, usb=False, setting=None, **pad):
     nodes = fake_ros(monkeypatch, w, ("curb_detector", "front_clearance", "safety_monitor", "hand_drive"))
     cart = Cart(w, nodes)
     w.params["hand_drive"] = dict(yaml.safe_load((CONFIG / "gamepad.yaml").read_text())["hand_drive"]["ros__parameters"],
-                                  **SPEED, pad_link="usb" if usb else "bluetooth", input_root=folder.name)
+                                  **SPEED, creep_button=2, pad_link="usb" if usb else "bluetooth", input_root=folder.name)
     w.params["hand_drive"].update(dict(pad_name="Test Pad", pad_checked=True) if setting is None else setting)
     mux = yaml.safe_load((CONFIG / "twist_mux.yaml").read_text())["twist_mux"]["ros__parameters"]
     if stock:
@@ -301,7 +301,7 @@ def hold(w, seconds, **held):
 
 
 def let_go(w, seconds=0.5):
-    return hold(w, seconds, enable=0, full=0, inch=0, resume=0, x=0.0, y=0.0)
+    return hold(w, seconds, enable=0, full=0, inch=0, resume=0, creep=0, x=0.0, y=0.0)
 
 
 def mode(w):

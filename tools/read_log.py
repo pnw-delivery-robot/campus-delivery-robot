@@ -33,11 +33,16 @@ HOLD = {"start": "nobody has taken the cart since it was switched on", "released
         "pad-lost": "the gamepad went silent (battery, range, or its program)",
         "pad-frozen": "nothing on the gamepad changed for 0.3 s (dead Bluetooth pad, or a stick held perfectly still)",
         "sensor-silent": "a sensor went silent, so self-driving is locked until it is back and someone presses Start (or R)",
+        "lidar-back": "the LiDAR is back, so creeping is over: let go and drive as usual, or press Start",
+        "lidar-changed": "while creeping, another LiDAR went silent or one came back: let go of the creep button and press again",
+        "creep-not-needed": "someone pressed the creep button, which only drives while a LiDAR is silent",
         "press-start": "the sensor is back; self-driving waits for Start on the gamepad (or R on the keyboard)",
         "let-go-first": "the gamepad's button was held before the pad was let go once: let go, press again",
         "keyboard": "the keyboard went quiet", "asked": "someone pressed the laptop's stop button (/drive/hold)"}
 WHO = {"hand:walk": "a person drives, gamepad, walking pace", "hand:full": "a person drives, gamepad, full speed",
-       "hand:inch": "a person drives, gamepad, inching", "auto": "the cart drives itself", "hold:keyboard": "a person drives, keyboard"}
+       "hand:inch": "a person drives, gamepad, inching",
+       "hand:creep": "a person creeps the cart along WITH A SILENT LIDAR (creep button held); they are the lookout",
+       "auto": "the cart drives itself", "hold:keyboard": "a person drives, keyboard"}
 QUIET = 0.5             # s without a message that normally comes 20 times a second
 SETTLE = 0.15           # s after a stop before its reason is read: the reason arrives just after the zero
 
@@ -139,6 +144,9 @@ class Story:
             return None
         text = self.msg["/perception/safety"].data
         code, _, what = text.split(" ")[0].partition(":")
+        fields = dict(w.split("=", 1) for w in text.split(" ")[1:] if "=" in w)
+        if code == "no-data" and fields.get("creep", "off") != "off":       # a person creeps it: what stops it now, if anything?
+            code, what = fields["creep"], ""
         if code == "resuming":                      # the reason is gone, the 1 s wait is not
             return self.before.get("held")
         out = None
@@ -150,10 +158,9 @@ class Story:
                 sides = [s for s in ("left", "right") if getattr(self.msg.get(f"/perception/drop_{s}"), "data", False)]
                 out += f" {' and '.join(sides) or 'left or right'} curb sensor"
             elif code == "obstacle":
-                f = dict(w.split("=", 1) for w in text.split(" ")[1:] if "=" in w)
-                near = f.get("clear3d_m" if f.get("by") == "3d" else "clear_m", "?").split("(")[0]
-                out += f" about {near} m ahead ({f.get('by', '?').upper()} LiDAR); the cart keeps {f.get('stop_m', '?')} m"
-                if f.get("inch") == "on":
+                near = fields.get("clear3d_m" if fields.get("by") == "3d" else "clear_m", "?").split("(")[0]
+                out += f" about {near} m ahead ({fields.get('by', '?').upper()} LiDAR); the cart keeps {fields.get('stop_m', '?')} m"
+                if fields.get("inch") == "on":
                     out += " when inching"
             out = (code + ":" + what, out)
         self.before["held"] = out
@@ -244,7 +251,7 @@ class Story:
             self.before["log", m.name, m.msg] = self.t
             self.add(f"{'warning' if m.level < 40 else 'ERROR'} from {m.name}: {m.msg}")
 
-    KNOWN = ("/cmd_vel_joy", "/cmd_vel_key", "/cmd_vel_auto", "/cmd_vel_in", "/gps/fix", "/drive/auto_locked", "/drive/inch",
+    KNOWN = ("/cmd_vel_joy", "/cmd_vel_key", "/cmd_vel_auto", "/cmd_vel_in", "/gps/fix", "/drive/auto_locked", "/drive/inch", "/drive/creep",
              "/perception/stop", "/perception/curb", "/perception/drop_left", "/perception/drop_right", "/perception/drop_ahead",
              "/perception/curb_speed_limit", "/perception/clear_3d", "/perception/clear_3d_near", "/perception/front_3d")
 

@@ -13,7 +13,7 @@ yet, so today only the logic tests run these nodes.
 /tof/left,right ─► curb_detector ──► /perception/curb, drop_left, drop_right, drop_ahead
 /lidar3d/points ─► front_clearance ──► /perception/clear_3d
 /scan + clear_3d + drop_left, drop_right + curb_speed_limit + /odom + /cmd_vel_in ─► safety_monitor ──► /cmd_vel, /perception/stop, /perception/safety
-/joy ─► hand_drive ──► /cmd_vel_joy, /drive/auto_locked (the mux's lock on autonomy), /drive/inch, /drive/mode, /drive/pad
+/joy ─► hand_drive ──► /cmd_vel_joy, /drive/auto_locked (the mux's lock on autonomy), /drive/inch, /drive/creep, /drive/mode, /drive/pad
 ```
 
 | Node | Does | Key parameters |
@@ -111,6 +111,10 @@ How to use it, the options and what must be tried on hardware: `docs/drive-by-ha
   and to stop 0.25 to 0.30 m before a thing (`inch_min`, `inch_buffer`; outdoors 0.8 m or more). Drop-offs, people
   walking in and silent sensors stop it as always. `front_clearance` sends a second, narrow reading for it
   (`/perception/clear_3d_near`); without one from the last 0.5 s the wide reading counts. All chosen, none tried on hardware.
+- **Creeping**: the one exception to "a silent sensor means zero" (Jih, 26 Dec 2026). While the pad's creep button is held, `/drive/creep`
+  lets the safety monitor pass 0.2 m/s and 0.3 rad/s at most (`creep_speed`, `creep_turn`), and only if a LiDAR is all that is silent
+  (`core.may_creep`). It takes a press made after the LiDAR went silent, and ends when the set of silent LiDARs changes, either way. Drop-offs and whatever the
+  other LiDAR or half a 2D scan sees still stop it; a 3D cloud with too few points counts as none. The status keeps its first word `no-data:...`; `creep=` says `on`, `off` or what stops it (`test/test_creep.py`).
 
 Simulation only (`test/test_hand.py`: a faked pad, link and cart, the real mux settings): a dead link with the stick
 held has the cart told to stop within 0.34 s; standing after 0.45 s and 0.11 m at 0.3 m/s, 0.49 s and 0.16 m at
