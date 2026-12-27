@@ -7,7 +7,7 @@ Welcome. This repo is the cart's single source of truth: params, CAD, simulation
 3. **Branch**: `feat/...`, `fix/...`, `docs/...`, `spike/...` from `main`.
 4. **Make the change**, with evidence: a test, a render, a plot.
 5. **Update `log/`** in the same PR (CI checks this).
-6. **Open a PR**; one human review and green CI to merge. Geometry or mass changes need Adrian.
+6. **Open a PR**; one human review and green CI to merge. Jih decides on the cart's shape and weight for now.
 
 **Trying a new tool or idea?** Copy the [one-page template](docs/ideas/TEMPLATE.md), write the pass line before you run it, and
 record the result even if it fails. Why: [the goal](docs/GOAL.md).
