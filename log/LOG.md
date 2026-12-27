@@ -1,5 +1,12 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 (a reviewer for what the checks cannot see) · Claude, for Jih · feat/code-reviewer
+Did: `.claude/agents/code-reviewer.md`, an agent that reads one change and reports. It looks for what `tools/quality/check.py` cannot find.
+`tools/quality/review_case/` is a made-up change to test it with. CLAUDE.md section 9 says when to use it.
+Evidence: one run, 26 Dec: 8 of 8 planted faults, no false alarm, two real extras (`review_case/README.md`). One run says little about how
+often it misses; repeat it after every edit.
+Not done: it does not run in CI. That would need a paid API key.
+
 ## 2026-12-26 (the dated reports in one index, dead links found by CI) · Claude, for Jih · docs/links-and-index
 Goal: Jih, 26 Dec: "clean the docs and everywhere".
 Did: `docs/reports/README.md` lists all 48 reports by subject and says they describe their own day; `docs/reports/` had no page of its own.
