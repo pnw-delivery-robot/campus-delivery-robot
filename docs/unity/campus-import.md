@@ -263,7 +263,7 @@ page was read.
 | The second pass (layers, doors, people, lawn drag, walk-around camera, URP menu) | [life.md](life.md#verified-against-source-and-never-run) |
 | The tests' numbers hold on the real export | a numpy emulation of glTFast's conversion on the export of 10 Dec: anchors where the contract says, all 17 buildings within 0.0000 m of their boxes, every ray meets its own floor slab first at u = 0.160, the route's length within 0.05 m |
 
-**All of this has run in Unity since**: the import, the scene build, the tests and Play mode with people, doors and the cart
+**All of this has run in Unity since**: the import, the scene build, the tests and Play mode with people and the cart
 ([first run](../reports/2026-12-10-unity-first-run/README.md), [what runs today](README.md)). The table is kept to show what was checked by hand first.
 
 ## Files
