@@ -279,6 +279,21 @@ extra_paths:
 # they are straight". Positions: 2023 IndianaMap aerial at 15 cm, +/- 0.3 m. What they are: seen in Street
 # View (Jul 2011, worlds_src/street_view/roads_check_2026-12-04.yaml). The graph keeps its nodes and edges.
 path_corrections:
+  - {name: "Founder's Plaza, its end at Woodmar Avenue", move: [-170.5, 46.8], to: [-166.2, 47.5], source: "25 Dec: OpenStreetMap ran it 4 m into Woodmar Avenue, where the 2023 aerial shows no crossing; it ends on the paved verge"}
+  - {name: "round the bed by the plaza at (72, 54)", move: [71.8, 53.2], to: [72.4, 51.9], source: "2023 IndianaMap aerial at 15 cm, 25 Dec: the paving's edge bends round the planted bed; the line crossed 1.6 m of the bed"}
+  - {name: "round the same bed", move: [69.5, 51.5], to: [70.3, 50.2], source: "as the line above"}
+  - {name: "Founder's Plaza, its second end at Woodmar Avenue", move: [-170.6, 56.7], to: [-166.0, 56.5], source: "25 Dec: as the first"}
+  - {name: "paved half round at the west end of 171st Street", move: [77.5, 45.2], to: [75.2, 45.2], source: "25 Dec: the line ran 2 m into the street; the paving ends at x 75.7"}
+  - {name: "round the fan at Founder's Plaza", move: [-155.5, 51.0], to: [-156.4, 50.4], source: "25 Dec: clear of the post at (-155.2, 51.4)"}
+  - {name: "walk in the Student Union's west bay", move: [-93.9, 128.2], to: [-93.9, 127.1], source: "25 Dec: the line ran 0.3 m from the wall at y 128.6"}
+  - name: Founder's Plaza's mouth on Woodmar Avenue, on the sidewalk
+    move: [-163.1, 46.7]
+    to: [-163.1, 47.5]
+    source: "25 Dec: the line ran into the second of the four bollards across the mouth (y 45.4 to 49.6, 1.4 m apart, their places +/- 0.3 m); y 47.5 is the middle gap, 1.06 m clear for a cart 0.94 m wide"
+  - name: Founder's Plaza's mouth on Woodmar Avenue, on the fan
+    move: [-154.2, 46.7]
+    to: [-154.2, 47.5]
+    source: "25 Dec: as at the sidewalk"
   - name: crossing of the campus drive at the garage road, south end
     move: [153.9, 228.0]
     to: [154.8, 227.9]
@@ -966,6 +981,11 @@ path_corrections:
   - {move: [58.2, -410.3], to: [58.2, -410.9], source: "2023 aerial at 15 cm, 25 Dec: the middle of the walk as outlined in site_patches"}
   - {move: [20.3, -409.4], to: [20.3, -410.2], source: "2023 aerial at 15 cm, 25 Dec: the middle of the walk as outlined in site_patches"}
   - {move: [60, -410.5], to: [60, -411.3], source: "2023 aerial at 15 cm, 25 Dec: the middle of the walk as outlined in site_patches"}
+  # 25 Dec: lines that ran the cart's side into a wall (tests/campus_graph_check.py)
+  - {move: [-87.8, 229.0], to: [-87.3, 229.0], source: "2023 aerial at 15 cm: the walk between the two buildings is x -89 to -86.4, the model's wall at x -88.3; the line ran 0.4 m from it"}
+  - {move: [-87.9, 208.3], to: [-87.3, 208.3], source: "as the end at y 229"}
+  - {move: [-87.9, 201.9], to: [-87.3, 201.9], source: "as the end at y 229"}
+  - {move: [-81.97, 321.96], to: [-80.6, 321.96], source: "the two walks meet beside the building, whose corner is (-81.0, 320.4), not under it"}
 
 site_patches:
   # 25 Dec 2026: car surfaces that are not there, or were missing, near the Student Union (tools/campus_streets.py cleans
@@ -1084,7 +1104,7 @@ site_patches:
     material: concrete_at_road_level
     keep_trees: true
     source: "2023 aerial at 15 cm: a light concrete strip from the service drive (y 316) south to the yard's pad, x 69.8 to 78, +/- 0.5 m; stored equipment along it"
-    pts: [[69.8, 281], [78, 281], [78, 316], [69.8, 316], [69.8, 281]]
+    pts: [[69.8, 281], [78, 281], [78, 310.4], [69.8, 310.4], [69.8, 281]]
   - name: worn gravel service yard with sheds and parked vehicles
     material: asphalt
     keep_trees: true
@@ -1098,8 +1118,8 @@ site_patches:
   - name: fenced substation pad east of the service yard
     material: concrete_at_road_level
     keep_trees: true
-    source: "2023 aerial at 15 cm: a fenced pad of light gravel and concrete with switchgear, x 118.5 to 130.5, y 294.5 to 313, +/- 0.5 m"
-    pts: [[118.5, 294.5], [130.5, 294.5], [130.5, 313], [118.5, 313], [118.5, 294.5]]
+    source: "2023 aerial at 15 cm: a fenced pad of light gravel and concrete with switchgear, x 119.4 to 128.5, y 294.5 to 313, +/- 0.3 m (read again 26 Dec)"
+    pts: [[119.4, 294.5], [128.5, 294.5], [128.5, 313], [119.4, 313], [119.4, 294.5]]
   # The lawn along University Services' south wall (x 116 to 155): a tree's shadow on the photo had the traced car
   # outline bite 3 to 6 m into it (x 119 to 129) and raise a hump at x 143 to 148, and the two diagonal walks from
   # the aisle to the door at the wall's west end were not drawn at all (no OpenStreetMap way). From the 2023 aerial
@@ -1131,8 +1151,8 @@ site_patches:
   - name: cooling tower pad
     material: concrete_at_road_level
     keep_trees: true
-    source: "2023 aerial at 15 cm: the three cooling towers and the plant beside them on a light concrete pad, x 114 to 135, y 271 to 285, +/- 0.5 m"
-    pts: [[114, 271], [135, 271], [135, 285], [114, 285], [114, 271]]
+    source: "2023 aerial at 15 cm: the three cooling towers and the plant beside them on a light concrete pad, +/- 0.5 m. 25 Dec: only under the towers and the plant east of them; what was drawn as pad north and west of them is their shadow, on bare ground"
+    pts: [[117.9, 270.8], [135, 270.8], [135, 276.5], [131.6, 276.5], [131.6, 278], [117.9, 278], [117.9, 270.8]]
   # The service drive west of the Student Union, as Jih drew it on 4 Dec ("its like, straight but there is an
   # extra bit of concrete so just for the wall. and its a square ... a lot of these constructions are
   # straight"): one straight strip of asphalt with the yellow walking lane down its west side, and a
@@ -3255,7 +3275,7 @@ site_patches:
     exact: true
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): row east of the Anderson car park: raised walk between two rows, and the planted island at its end that a paved strip cuts in two"
-    pts: [[-41.1, 367.1], [-39.5, 368.0], [-38.0, 368.3], [-36.9, 367.8], [-36.2, 366.5], [-36.0, 363.6], [-38.2, 365.8], [-41.1, 367.1]]
+    pts: [[-41.1, 367.1], [-39.5, 368.0], [-38.0, 368.3], [-36.9, 367.8], [-36.2, 366.5], [-35.95, 363.3], [-36.9, 363.4], [-38.3, 365.0], [-41.1, 366.8], [-41.1, 367.1]]
   - name: "asphalt round that planted island"
     material: asphalt
     exact: true
@@ -3515,7 +3535,7 @@ site_patches:
     exact: true
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, read at 25 to 37 px/m (+/- 0.3 m), 25 Dec: kerb x 280.4, y 386.6 to 428"
-    pts: [[280.4, 428.0], [285.0, 428.0], [285.0, 386.6], [280.4, 386.6], [280.4, 428.0]]
+    pts: [[280.4, 427.65], [285.0, 427.65], [285.0, 386.6], [280.4, 386.6], [280.4, 427.65]]
   - name: "strip west of the car park at Schneider Avenue and 169th Street"
     material: grass
     exact: true
@@ -3995,7 +4015,7 @@ site_patches:
     exact: true
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, read at 25 to 37 px/m (+/- 0.3 m), 25 Dec: the walk runs on across it"
-    pts: [[76.8, -76.0], [79.9, -76.0], [79.9, -70.5], [76.8, -70.5], [76.8, -76.0]]
+    pts: [[76.4, -76.0], [79.9, -76.0], [79.9, -70.5], [76.4, -70.5], [76.4, -76.0]]
   - name: "lawn beside the drive at x 236, y -508"
     material: grass
     exact: true
@@ -4992,6 +5012,786 @@ site_patches:
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, read at 25 to 37 px/m (+/- 0.3 m), 25 Dec: straight, 1.5 m wide; under a tree north of y -442"
     pts: [[128.95, -434.8], [130.4, -434.8], [130.2, -445.0], [130.35, -449.0], [128.75, -449.0], [128.7, -445.0], [128.95, -434.8]]
+  - name: "walk north of the housing west car park, to the kerb"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: the walk is 1.3 m wide; its south edge lies in a parked car's shadow (seen at x 74 and x 78.5), taken straight between"
+    pts: [[73.9, -451.2], [78.3, -451.2], [78.3, -449.9], [79.2, -450.5], [79.35, -451.4], [79.1, -452.3], [78.4, -452.4], [74.1, -452.6], [73.9, -451.2]]
+  - name: "lawn at Woodmar Avenue and 173rd Street, north-west"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: the kerb runs straight to the ramp, which faces the painted crossing"
+    pts: [[-178.9, -341.0], [-175.3, -341.0], [-175.2, -344.6], [-175.9, -345.0], [-178.9, -345.0], [-178.9, -341.0]]
+  - name: "corner paving at Woodmar Avenue and 173rd Street, north-west"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: as the lawn north of it; the kerb goes on south-west in one curve"
+    pts: [[-175.2, -344.6], [-175.1, -346.7], [-176.1, -347.1], [-177.0, -348.0], [-177.9, -349.0], [-179.1, -349.7], [-181.0, -349.7], [-181.0, -345.0], [-175.9, -345.0], [-175.2, -344.6]]
+  - name: "walk at Wicker and 171st, north-east corner"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: the walk meets the corner paving; the lawn notch before it was the model's"
+    pts: [[236.6, 48.5], [237.5, 49.0], [240.0, 48.7], [240.0, 46.75], [238.2, 46.8], [236.6, 47.3], [236.6, 48.5]]
+  - name: "walk at Wicker and 171st, south-east corner"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: the walk along 171st Street, 1.4 m wide, runs into the corner paving"
+    pts: [[240.2, 39.7], [238.0, 39.55], [236.8, 39.05], [235.6, 38.3], [234.8, 37.5], [236.3, 37.0], [236.3, 35.0], [237.8, 35.0], [237.8, 37.75], [240.2, 37.75], [240.2, 39.7]]
+  - name: "paved link from Schneider Avenue's walk to the drive behind it, y 383"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: light paving 1.8 m wide across the planted strip, in line with the painted crossing"
+    pts: [[336.9, 382.2], [338.4, 382.2], [338.4, 384.0], [336.9, 384.0], [336.9, 382.2]]
+  - name: "walk from Wicker Avenue's crossing to 169th Street's walk"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: walk 1.3 to 1.6 m wide through the lawn on the corner"
+    pts: [[235.6, 455.6], [236.9, 455.6], [237.7, 460.3], [236.1, 460.3], [235.6, 455.6]]
+  - name: "corner paving at Woodmar Avenue and 171st Street, north-west"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: concrete pad behind the crossing, the walk 1.5 m wide north of it; partly under a tree"
+    pts: [[-183.0, 51.0], [-179.1, 50.9], [-179.8, 52.6], [-180.0, 54.2], [-181.3, 54.2], [-181.3, 52.4], [-183.0, 52.4], [-183.0, 51.0]]
+  - name: "paving in the drive's corner by the Student Union, x -66"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: concrete triangle between the straight kerbs, which meet in a sharp corner"
+    pts: [[-67.8, -14.2], [-67.2, -12.0], [-66.4, -9.3], [-66.0, -8.4], [-65.2, -8.4], [-64.0, -12.5], [-65.8, -14.2], [-67.8, -14.2]]
+  - name: "lawn at the north-east car park's corner"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: the asphalt ends at x 206; the 2018 outline went on to x 212.8 under the trees"
+    pts: [[206.0, 311.0], [213.5, 311.0], [213.5, 299.2], [211.5, 299.3], [208.1, 300.0], [206.7, 301.2], [206.1, 303.0], [206.0, 311.0]]
+  - name: "lawn east of the north-east car park"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: the edge lies at the bays' ends; the drive to Wicker Avenue passes south of it, y 236 to 247"
+    pts: [[212.3, 254.0], [211.95, 299.2], [213.5, 299.2], [213.5, 254.0], [212.3, 254.0]]
+  - name: "lawn east of the east car park"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: the edge lies at the bays' ends, up to the drive's lawn strip"
+    pts: [[212.8, 190.0], [212.5, 229.5], [213.5, 229.5], [213.5, 190.0], [212.8, 190.0]]
+  - name: "north car park, east edge"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: the bays' lines end at the lawn's edge, x 36.8"
+    pts: [[35.5, 373.0], [36.8, 373.0], [36.8, 336.0], [36.9, 335.2], [35.5, 335.2], [35.5, 373.0]]
+  - name: "lawn along 172nd Street's south kerb, east of Schneider Avenue"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: the kerb line lies at y -163.5 to -163.9 with a round corner of about 3.5 m; the model's street was 1.6 m too wide"
+    pts: [[333.9, -170.0], [334.1, -167.0], [334.6, -165.6], [335.4, -164.6], [336.6, -163.8], [338.0, -163.5], [356.0, -163.5], [377.0, -163.65], [385.0, -163.8], [401.0, -163.9], [401.0, -166.5], [338.0, -170.0], [333.9, -170.0]]
+  - name: "sidewalk to 172nd Street's south kerb, east of Schneider Avenue"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: light strip up to the kerb"
+    pts: [[337.5, -163.5], [339.0, -163.5], [339.2, -170.0], [337.7, -170.0], [337.5, -163.5]]
+  - name: "driveway on 172nd Street at x 380"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: concrete 4.4 m wide"
+    pts: [[378.1, -163.65], [382.5, -163.75], [382.5, -170.0], [378.1, -170.0], [378.1, -163.65]]
+  - name: "lawn at 172nd Street and Schneider Avenue, north-west"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: Schneider Avenue's kerb runs straight to y -157.6: a corner of about 1 m"
+    pts: [[322.2, -151.5], [325.4, -151.5], [325.4, -157.4], [325.1, -158.2], [324.3, -158.6], [322.2, -158.6], [322.2, -151.5]]
+  - name: "lawn at 171st Street and Schneider Avenue, south-west"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: partly under trees"
+    pts: [[321.1, 36.4], [323.3, 37.0], [324.1, 36.0], [324.6, 34.5], [324.8, 32.0], [321.1, 32.0], [321.1, 36.4]]
+  - name: "corner paving at 171st Street and Schneider Avenue, south-west"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: the walk along 171st Street, 1.4 m wide, turns south at x 319.7 to 321.1; one diagonal ramp with a red warning strip"
+    pts: [[316.0, 38.85], [320.4, 38.85], [321.3, 38.55], [322.2, 37.95], [323.3, 37.0], [321.1, 36.2], [321.1, 33.0], [319.7, 33.0], [319.7, 36.9], [316.0, 36.9], [316.0, 38.85]]
+  - name: "lawn beside the garages' driveway, x 381 to 386"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: the drive's east edge is straight there"
+    pts: [[380.6, 357.5], [386.6, 357.5], [386.6, 355.4], [380.6, 355.4], [380.6, 357.5]]
+  - name: "garages' driveway, x 381 to 386"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: concrete, not the drive's asphalt; y 357.5 to 360.5"
+    pts: [[380.6, 360.5], [386.6, 360.5], [386.6, 357.5], [380.6, 357.5], [380.6, 360.5]]
+  - name: "173rd Street west of Woodmar Avenue, south edge"
+    material: street
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: the street's edge is straight, at y -365.9"
+    pts: [[-199.5, -365.0], [-182.0, -365.0], [-182.0, -365.95], [-199.5, -365.85], [-199.5, -365.0]]
+  - name: "sidewalk south of 173rd Street, west of Woodmar Avenue"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: walk 1.5 m wide against the kerb; under trees between x -192 and -184, taken straight"
+    pts: [[-199.5, -365.85], [-182.0, -365.95], [-182.0, -367.5], [-199.5, -367.5], [-199.5, -365.85]]
+  - name: "asphalt up to Campus Services' west wall"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 to 95 px/m (+/- 0.3 m), 25 Dec: painted hatching on asphalt between the last bays and the wall, a curved kerb north of it"
+    pts: [[36.0, 335.4], [36.9, 335.4], [37.5, 334.5], [38.3, 333.8], [40.4, 333.1], [40.4, 324.8], [36.0, 324.8], [36.0, 335.4]]
+  - name: "bed on the middle walk south of the main drive, north end"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): one kerb at y -270.5 with round corners; the outline had asphalt where the bed is"
+    pts: [[-14.2, -273.3], [-13, -272.3], [-11.2, -271.1], [-9.5, -270.6], [-2, -270.5], [-0.9, -270.7], [0, -271.6], [0.5, -273], [0.6, -278], [-14.2, -278], [-14.2, -273.3]]
+  - name: "middle walk through that bed"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): 2.5 m wide up to the crossing"
+    pts: [[-6.2, -270.5], [-3.6, -270.5], [-3.8, -278], [-6.2, -278], [-6.2, -270.5]]
+  - name: "planting strip between the main walk to Calumet Hall and the car park"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): dark bed up to the kerb line on the bays' side, x -64.1 to -63.8. Its height is not this patch's: the 2018 lidar has it level with the asphalt, the walk's edge 10 cm above it (lawn_at_road_level below); the photo cannot show a height, so that stands until someone looks on foot (log/BLOCKERS.md)"
+    pts: [[-66.2, -187.5], [-63.9, -187.5], [-63.85, -247.4], [-66.2, -247.4], [-66.2, -187.5]]
+  - name: "street at Wicker Avenue and 169th Street, south-east corner"
+    material: street
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m)"
+    pts: [[230.5, 438], [237.2, 438], [237.2, 436.35], [235, 435.85], [233.7, 435.05], [232.6, 433.95], [231.85, 432.5], [231.7, 431], [230.5, 431], [230.5, 438]]
+  - name: "corner paving at Wicker Avenue and 169th Street, south-east"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): pale band 1.2 m wide along one round corner"
+    pts: [[231.7, 431], [231.85, 432.5], [232.6, 433.95], [233.7, 435.05], [235, 435.85], [237.2, 436.35], [237.6, 434], [236, 434], [234.4, 433.4], [233, 431], [231.7, 431]]
+  - name: "corner at the campus drive and 169th Street, west"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): round corner of pale concrete, partly in shade"
+    pts: [[-40, 434.8], [-37.3, 434.9], [-36, 434.5], [-35, 434], [-34, 433.1], [-33.1, 432.2], [-32.5, 431.2], [-32, 430], [-31.8, 428.5], [-32.9, 428.5], [-33.4, 430.5], [-35.3, 431.9], [-40, 432.1], [-40, 434.8]]
+  - name: "island south of University Police, x 46"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): rounded end"
+    pts: [[42, 243.2], [45.6, 243.2], [46.4, 243.6], [46.75, 244.4], [46.6, 245.2], [45.8, 245.7], [42, 245.7], [42, 243.2]]
+  - name: "drive south of University Police, island's north side"
+    material: street
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m)"
+    pts: [[56, 246.3], [57.1, 246.35], [61.5, 246.25], [63, 245.95], [64, 245.25], [64.6, 245.6], [64, 247.5], [56, 247.5], [56, 246.3]]
+  - name: "island south of University Police, x 56 to 65"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): round west end, slanted east end"
+    pts: [[56.9, 243.2], [56.2, 243.6], [55.95, 244.6], [56.25, 245.7], [57.1, 246.3], [61.5, 246.2], [63, 245.9], [64, 245.2], [64.9, 244], [65.3, 243.2], [56.9, 243.2]]
+  - name: "island south of University Police, x 103"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): rounded end"
+    pts: [[99.5, 239.6], [101.8, 238.8], [103.2, 238.1], [103.9, 237.2], [103.7, 236.4], [102.9, 236.1], [101.5, 236.3], [99.5, 237.1], [99.5, 239.6]]
+  - name: "island south of University Police, x 112"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): rounded end"
+    pts: [[112.1, 232.6], [112.1, 233.6], [112.7, 234.35], [113.7, 234.6], [115.2, 234.2], [118.5, 233], [118.5, 231.9], [112.1, 232.6]]
+  - name: "north car park, island by the campus drive, west end"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): concrete 1.6 m wide with round corners"
+    pts: [[-10.2, 351.05], [-11, 351.25], [-11.6, 351.9], [-11.8, 353], [-11.8, 357.3], [-11.6, 358.3], [-11, 359.1], [-10.2, 359.35], [-10.2, 351.05]]
+  - name: "car park aisle north of the middle walk"
+    material: street
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): kerb at y -134.7"
+    pts: [[-15.2, -133], [-3, -133], [-3, -134.65], [-7.5, -134.65], [-10.2, -134.85], [-11.3, -135.25], [-12.6, -136.2], [-13.5, -137.3], [-14.1, -138.2], [-15.2, -138.2], [-15.2, -133]]
+  - name: "landing at the north car park's west doors"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): a square slab set on its corner"
+    pts: [[-41, 283], [-37.85, 279.7], [-41, 276.4], [-44, 279.7], [-41, 283]]
+  - name: "walk's corner, car park west of Lawshe Hall"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): square corner"
+    pts: [[-127.6, -80.1], [-122, -80.1], [-122, -81], [-124.8, -81], [-124.8, -88], [-127.6, -88], [-127.6, -80.1]]
+  - name: "car park west of Lawshe Hall, bays to the walk's kerb"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): the kerb is straight, x -127.7, and the bays end at it; the outline waved up to 1 m into them"
+    pts: [[-133, -80], [-127.6, -80], [-127.75, -124.3], [-133, -124.35], [-133, -80]]
+  - name: "169th Street parking bay's end, x 116"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): upright west kerb"
+    pts: [[114, 460.8], [114, 459], [114.5, 457.8], [115.6, 457], [117, 456.8], [118.5, 457.1], [120, 457.9], [120, 460.8], [114, 460.8]]
+  - name: "169th Street parking bay, x -86"
+    material: street
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): upright west kerb of the island at x -85"
+    pts: [[-87.8, 462.05], [-84.9, 462.05], [-84.9, 459.8], [-84.5, 458.8], [-83.6, 458], [-84, 457.5], [-87, 457.5], [-87.8, 462.05]]
+  - name: "169th Street parking bay, x 1"
+    material: street
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): the island's east kerb stands upright at x -0.4"
+    pts: [[-0.45, 461.3], [-0.45, 459.2], [-0.8, 458.4], [-1.5, 457.8], [-1.5, 457.3], [4.2, 457.3], [4.2, 461.1], [-0.45, 461.3]]
+  - name: "Gyte loop drive, outer side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): inside of the yellow outer kerb, one smooth curve"
+    pts: [[-148, 364], [-148, 367.1], [-145, 366.1], [-142.5, 364.7], [-139.8, 362.9], [-137.4, 360.6], [-135.4, 358.2], [-133.7, 356], [-132.7, 354.2], [-132.1, 352], [-131.9, 350], [-131.8, 346], [-131.7, 338], [-131.95, 335], [-132.8, 332], [-133.4, 330], [-134.8, 327.7], [-137, 325.4], [-139.8, 323.3], [-143.2, 321.1], [-148, 319.5], [-148, 322], [-142, 324], [-138, 328], [-135, 334], [-135, 350], [-138, 357], [-142, 361.5], [-148, 364]]
+  - name: "sidewalk north of 173rd Street, west of Woodmar Avenue"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): pale strip 1.2 m wide"
+    pts: [[-209.5, -345.2], [-181, -345.1], [-181, -346.4], [-209.5, -346.5], [-209.5, -345.2]]
+  - name: "driveway north of 173rd Street, x -215"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): concrete, flared at the street"
+    pts: [[-219.8, -342.5], [-209.6, -342.5], [-209.3, -347], [-207.9, -349.7], [-221.2, -349.7], [-220, -347], [-219.8, -342.5]]
+  - name: "service yard east of University Police, where trucks stand"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): paving round and under parked trucks; east of x 113 under a tree, likely"
+    pts: [[107, 316.3], [113.5, 316.3], [116.5, 317], [117.8, 313], [117.8, 305], [100.5, 305], [100.5, 310.4], [107, 310.4], [107, 316.3]]
+  - name: "accessible bay north of Gyte"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): bay with its sign, up to the kerb at y 335.1"
+    pts: [[-80.6, 335.15], [-77.1, 335.15], [-76.9, 340.6], [-81, 340.6], [-80.6, 335.15]]
+  - name: "lawn, old line of Woodmar Avenue's west walk"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m)"
+    pts: [[-181.3, 1], [-180, 1], [-179.3, -3], [-178.5, -6], [-178.6, -7.8], [-181.3, -7.8], [-181.3, 1]]
+  - name: "Woodmar Avenue's west walk, y -12 to 3"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): the walk bends south-east without a break"
+    pts: [[-181, 3], [-179.9, 1], [-179.3, -3], [-178.6, -6], [-178.3, -10], [-178.4, -12.6], [-176.9, -12.6], [-177, -9], [-177.3, -6], [-178.1, -3], [-179, 1], [-179.6, 3], [-181, 3]]
+  - name: "173rd Street's north kerb at the campus drive's crossing"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): the kerb bows out to y -349.1 at the crossing"
+    pts: [[-6, -347.3], [-6, -348.4], [-3.6, -348.9], [-1, -349.05], [1.5, -348.75], [4, -348.3], [8, -347.75], [8, -347], [-6, -347.3]]
+  - name: "campus drive, west kerb south of 169th Street"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): pale kerb under branches; the outline lay 0.8 to 1.3 m west of it"
+    pts: [[-36.6, 394.5], [-35, 394.5], [-34.95, 397], [-34.7, 400], [-34.3, 402.5], [-33.95, 404.5], [-33.6, 407], [-33.25, 410], [-32.85, 413], [-32.15, 416], [-31.9, 419], [-31.7, 424], [-31.8, 428.5], [-33.5, 428.5], [-34, 418], [-36, 406], [-36.6, 394.5]]
+  - name: "campus drive, foot of the outbound lanes"
+    material: street
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m)"
+    pts: [[-16.2, 384], [-14.15, 384], [-14.1, 380], [-13.95, 378.5], [-13.35, 377], [-12.35, 375.75], [-11, 374.9], [-9.7, 374.6], [-12, 374], [-16.2, 376], [-16.2, 384]]
+  - name: "lawn beside that walk"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m)"
+    pts: [[-11.8, 384], [-9.5, 384], [-9.5, 375.4], [-10.8, 375.4], [-12.2, 376.6], [-11.8, 384]]
+  - name: "walk at the campus drive's outbound lanes, foot"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): the walk bends south-west to the kerb"
+    pts: [[-10.9, 384.1], [-9.7, 384.1], [-9.8, 380], [-10.4, 378.5], [-10.6, 375], [-12.3, 375.9], [-11.9, 378.5], [-11.1, 380], [-10.9, 384.1]]
+  - name: "car park west of Potter Hall, north-west bay"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): square corner"
+    pts: [[-157.9, 172], [-157.9, 177.1], [-153, 177.1], [-153, 172], [-157.9, 172]]
+  - name: "car park west of Potter Hall, second row's north-west bay"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): square corner"
+    pts: [[-155.2, 147], [-155.2, 152.7], [-150, 152.7], [-150, 147], [-155.2, 147]]
+  - name: "bed at Schneider Avenue and 171st Street, north-east"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m)"
+    pts: [[333.4, 59], [333.6, 51], [334.2, 49.4], [335.3, 48.9], [336, 49], [336, 59], [333.4, 59]]
+  - name: "lawn east of Wicker Avenue's walk, south of 172nd Street"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m)"
+    pts: [[237.5, -173], [238.5, -173], [238.5, -189.5], [237.6, -188.5], [237.5, -173]]
+  - name: "Wicker Avenue's east walk south of 172nd Street"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): 1.7 m wide, bending at y -170 and -190"
+    pts: [[236.2, -168], [237.6, -168], [237.4, -173], [237.5, -188.5], [238.2, -191], [238.5, -195], [236.9, -195], [236.2, -190], [235.8, -188], [235.7, -173], [236.2, -168]]
+  - name: "paving at the garage's south-east corner"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): paving up to a painted line at y 338.6"
+    pts: [[176.8, 342], [176.8, 338.2], [183.5, 338.2], [186, 337.4], [187, 338], [183, 341], [176.8, 342]]
+  - name: "walk from the building to the kerb, x 382"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m)"
+    pts: [[379.3, -398.3], [384.4, -401.9], [384.4, -403.4], [379.3, -399.9], [379.3, -398.3]]
+  - name: "walk north of the Student Union's drive, x -73"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): 3.6 m wide"
+    pts: [[-74.8, 24.5], [-71.2, 24.5], [-71.2, 37], [-74.8, 37], [-74.8, 24.5]]
+  - name: "Ontario Avenue and 173rd Street, north-west corner of the street"
+    material: street
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): wider corner"
+    pts: [[125.5, -348.1], [124.6, -348.1], [124, -349.1], [123, -350.1], [121.6, -350.9], [120, -351.3], [120, -352], [126, -352], [125.5, -348.1]]
+  - name: "Ontario Avenue and 173rd Street, north-east corner of the street"
+    material: street
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): wider corner"
+    pts: [[133.3, -348.1], [134.1, -348.1], [134.4, -349.2], [135.3, -350.3], [136.7, -351.1], [138.5, -351.6], [138.5, -352.2], [133, -352.2], [133.3, -348.1]]
+  - name: "round court east of Peregrine Hall"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): a dark round surface 18 m across with exercise frames and tables; drawn as paving, its colour and the furniture are not modelled"
+    pts: [[115, -385.2], [114.69, -382.82], [113.77, -380.6], [112.31, -378.69], [110.4, -377.23], [108.18, -376.31], [105.8, -376], [103.42, -376.31], [101.2, -377.23], [99.29, -378.69], [97.83, -380.6], [96.91, -382.82], [96.6, -385.2], [96.91, -387.58], [97.83, -389.8], [99.29, -391.71], [101.2, -393.17], [103.42, -394.09], [105.8, -394.4], [108.18, -394.09], [110.4, -393.17], [112.31, -391.71], [113.77, -389.8], [114.69, -387.58], [115, -385.2]]
+  - name: "island at the drive to Wicker Avenue, north, west end"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m)"
+    pts: [[191.5, 252.3], [189.6, 252.2], [188.6, 251.4], [188.1, 250], [188.5, 248.4], [189.6, 247.5], [191.5, 247.2], [191.5, 252.3]]
+  - name: "island at the drive to Wicker Avenue, south, west end"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m)"
+    pts: [[192.5, 231.3], [190, 231.3], [188.9, 231.8], [188.2, 232.9], [188.4, 234.1], [189.2, 235.2], [190.4, 235.7], [192.5, 236.1], [192.5, 231.3]]
+  - name: "bed at the housing west car park's head"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): triangle"
+    pts: [[104.2, -434.1], [110, -434], [110.2, -438], [109.8, -439.3], [106.8, -436.3], [104.2, -434.1]]
+  - name: "173rd Street, concrete mouth at x 80"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): flared"
+    pts: [[76.4, -350.3], [77, -347], [82, -347], [82, -349], [82.9, -350.3], [76.4, -350.3]]
+  - name: "bed west of Anderson Hall, x 70"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m)"
+    pts: [[66, 56], [72.5, 56], [73.2, 54.5], [73.2, 53.2], [71.5, 52.9], [69.8, 51.9], [68.5, 51], [66, 51.2], [66, 56]]
+  - name: "housing south car park, island end at x 58"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m)"
+    pts: [[56.4, -510], [56.2, -512.2], [56.8, -513.3], [58, -513.9], [59.5, -513.7], [60.5, -512.8], [61, -510.5], [61, -508], [56.5, -508], [56.4, -510]]
+  - name: "lawn east of Woodmar Avenue's east walk, y 10 to 20"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): the walk is 1.6 m wide"
+    pts: [[-161.1, 20], [-159.6, 20], [-159.2, 10.2], [-161, 10.2], [-161.1, 20]]
+  - name: "bed at Wicker Avenue and 171st Street, north-west"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m)"
+    pts: [[219.9, 51], [221.8, 50.6], [221.5, 49.9], [220.6, 49.3], [219.4, 49.2], [219.9, 51]]
+  - name: "behind the Classroom Office Building, bay and aisle"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): dark paving with a bay sign and an aisle in the building's shade (likely)"
+    pts: [[77.5, 106.6], [90.4, 106.6], [90.4, 104.8], [89.3, 104.6], [89.3, 101.7], [77.5, 101.7], [77.5, 106.6]]
+  - name: "paving at Peregrine Hall's west side, y -434"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): jointed paving in the building's shade (likely)"
+    pts: [[130.6, -431.5], [134.7, -431.5], [134.7, -436], [130.3, -436], [130.6, -431.5]]
+  - name: "Lawshe Hall, before the north door"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: the roof hides it; the walk is joined to the door the floor plan, exterior only, gives"
+    pts: [[-107.8, -124.8], [-101.5, -124.8], [-101.5, -122.8], [-107.8, -122.8], [-107.8, -124.8]]
+  - name: "Lawshe Hall, before the south-east door"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: as the north door"
+    pts: [[-107.8, -186.4], [-102, -186.4], [-102, -184.4], [-107.8, -184.4], [-107.8, -186.4]]
+  - name: "173rd Street, north kerb west of the campus drive, kerb side"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[-128.0, -349.45], [-112.0, -348.95], [-100.0, -348.6], [-80.0, -348.35], [-60.0, -348.4], [-37.0, -348.55], [-36.99, -347.75], [-60.0, -347.6], [-80.0, -347.55], [-100.01, -347.8], [-112.02, -348.15], [-128.02, -348.65], [-128.0, -349.45]]
+  - name: "173rd Street, north kerb west of the campus drive, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[-128.0, -349.45], [-112.0, -348.95], [-100.0, -348.6], [-80.0, -348.35], [-60.0, -348.4], [-37.0, -348.55], [-37.01, -349.85], [-60.01, -349.7], [-79.99, -349.65], [-99.98, -349.9], [-111.96, -350.25], [-127.96, -350.75], [-128.0, -349.45]]
+  - name: "Woodmar Avenue car park exit, north kerb, kerb side"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[-146.0, -74.2], [-141.0, -74.15], [-133.0, -74.15], [-130.0, -73.95], [-126.0, -73.65], [-114.0, -73.6], [-114.0, -72.6], [-126.02, -72.65], [-130.07, -72.95], [-133.02, -73.15], [-141.0, -73.15], [-146.01, -73.2], [-146.0, -74.2]]
+  - name: "Woodmar Avenue car park exit, north kerb, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[-146.0, -74.2], [-141.0, -74.15], [-133.0, -74.15], [-130.0, -73.95], [-126.0, -73.65], [-114.0, -73.6], [-113.99, -74.9], [-125.97, -74.95], [-129.91, -75.25], [-132.98, -75.45], [-141.0, -75.45], [-145.99, -75.5], [-146.0, -74.2]]
+  - name: "drive between the 173rd Street car parks, south kerb, kerb side"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[20.0, -329.4], [38.0, -329.5], [37.99, -330.5], [19.99, -330.4], [20.0, -329.4]]
+  - name: "drive between the 173rd Street car parks, south kerb, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[20.0, -329.4], [38.0, -329.5], [38.01, -328.2], [20.01, -328.1], [20.0, -329.4]]
+  - name: "planting bed at the north car parks, x 170 to 190, south kerb, kerb side"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[166.0, 309.05], [188.0, 309.0], [188.0, 310.0], [166.0, 310.05], [166.0, 309.05]]
+  - name: "planting bed at the north car parks, x 170 to 190, south kerb, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[166.0, 309.05], [188.0, 309.0], [188.0, 307.7], [166.0, 307.75], [166.0, 309.05]]
+  - name: "garage road, east kerb, kerb side"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[170.35, 206.0], [170.45, 203.0], [170.8, 199.0], [171.15, 193.0], [171.6, 188.0], [171.65, 187.0], [172.65, 187.05], [172.6, 188.08], [172.15, 193.07], [171.8, 199.07], [171.45, 203.06], [171.35, 206.03], [170.35, 206.0]]
+  - name: "garage road, east kerb, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[170.35, 206.0], [170.45, 203.0], [170.8, 199.0], [171.15, 193.0], [171.6, 188.0], [171.65, 187.0], [170.35, 186.94], [170.3, 187.89], [169.85, 192.91], [169.5, 198.91], [169.15, 202.92], [169.05, 205.96], [170.35, 206.0]]
+  - name: "garage road, east bed, car park side, kerb side"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[174.5, 206.0], [174.5, 186.0], [173.5, 186.0], [173.5, 206.0], [174.5, 206.0]]
+  - name: "garage road, east bed, car park side, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[174.5, 206.0], [174.5, 186.0], [175.8, 186.0], [175.8, 206.0], [174.5, 206.0]]
+  - name: "campus drive by Campus Services, north kerb, kerb side"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[166.0, 326.15], [188.0, 326.2], [188.0, 327.2], [166.0, 327.15], [166.0, 326.15]]
+  - name: "campus drive by Campus Services, north kerb, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[166.0, 326.15], [188.0, 326.2], [188.0, 324.9], [166.0, 324.85], [166.0, 326.15]]
+  - name: "169th Street, north kerb at x 377, kerb side"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[366.0, 453.4], [388.0, 453.25], [388.01, 454.25], [366.01, 454.4], [366.0, 453.4]]
+  - name: "169th Street, north kerb at x 377, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[366.0, 453.4], [388.0, 453.25], [387.99, 451.95], [365.99, 452.1], [366.0, 453.4]]
+  - name: "169th Street, north kerb at x -124, kerb side"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[-134.0, 462.2], [-114.0, 462.1], [-113.99, 463.6], [-133.99, 463.7], [-134.0, 462.2]]
+  - name: "169th Street, north kerb at x -124, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[-134.0, 462.2], [-114.0, 462.1], [-114.01, 460.8], [-134.01, 460.9], [-134.0, 462.2]]
+  - name: "housing east car park, west kerb, kerb side"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[171.9, -453.5], [171.9, -480.5], [170.15, -480.5], [170.15, -453.5], [171.9, -453.5]]
+  - name: "housing east car park, west kerb, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[171.9, -453.5], [171.9, -480.5], [172.65, -480.5], [172.65, -453.5], [171.9, -453.5]]
+  - name: "173rd Street, south kerb at x 326, kerb side"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[315.0, -366.95], [336.0, -366.8], [336.01, -367.6], [315.01, -367.75], [315.0, -366.95]]
+  - name: "173rd Street, south kerb at x 326, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[315.0, -366.95], [336.0, -366.8], [335.99, -365.5], [314.99, -365.65], [315.0, -366.95]]
+  - name: "car park west of the Fitness Center, north kerb, kerb side"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[-107.0, -390.1], [-90.0, -390.1], [-90.0, -389.1], [-107.0, -389.1], [-107.0, -390.1]]
+  - name: "car park west of the Fitness Center, north kerb, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[-107.0, -390.1], [-90.0, -390.1], [-90.0, -391.4], [-107.0, -391.4], [-107.0, -390.1]]
+  - name: "173rd Street, north side at the plaza, paving east of the crossing"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the paving narrows on a slant; the model's kerb stepped sideways here"
+    pts: [[1.7, -345.5], [1.7, -348.45], [4.0, -348.4], [8.0, -347.7], [12.0, -346.9], [16.0, -346.4], [20.0, -346.25], [20.0, -345.5], [1.7, -345.5]]
+  - name: "Fitness Center drive, its last metre at the model's south edge"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 50 px/m, 25 Dec (+/- 0.2 m): the drive goes on south past y -520; the model closed it with a strip of kerb"
+    pts: [[-52.4, -518.0], [-44.0, -518.0], [-43.0, -518.6], [-41.8, -520.0], [-52.4, -520.0], [-52.4, -518.0]]
+  - name: "173rd Street, north kerb at x -155 to -127"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[-155.0, -350.6], [-127.0, -350.6], [-127.0, -349.35], [-155.0, -349.35], [-155.0, -350.6]]
+  - name: "169th Street, north kerb at x -157 to -133"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[-157.0, 462.3], [-133.0, 462.3], [-133.0, 463.4], [-157.0, 463.4], [-157.0, 462.3]]
+  - name: "drive south of the row at x 140 to 167, north kerb"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.2 m): the kerb runs straight on; the model's kerb stepped sideways here"
+    pts: [[140.0, 324.6], [167.0, 324.6], [167.0, 325.95], [140.0, 325.95], [140.0, 324.6]]
+  - name: "173rd Street, south kerb at x -118 to -72"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 36 px/m, 25 Dec (+/- 0.3 m): the kerb runs on in one line under the trees' shade; the model's sagged up to 0.9 m behind it"
+    pts: [[-118.0, -365.3], [-112.0, -365.8], [-106.0, -366.4], [-100.0, -367.0], [-94.0, -367.6], [-88.0, -368.3], [-82.0, -368.9], [-76.0, -369.5], [-72.0, -369.9], [-72.0, -370.2], [-76.0, -369.8], [-82.0, -369.2], [-88.0, -368.6], [-94.0, -367.9], [-100.0, -367.3], [-106.0, -366.7], [-112.0, -366.1], [-118.0, -365.6], [-118.0, -365.3]]
+  - name: "University Services east car park, north kerb behind the bays"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.2 m): the bay lines end at y 368.6, the light paving begins behind them"
+    pts: [[177.0, 366.5], [205.6, 366.5], [205.6, 368.65], [177.0, 368.65], [177.0, 366.5]]
+  - name: "171st Street's north walk, its last metres to Schneider Avenue"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): the walk runs on unbroken to the corner's ramp; it stopped 2.8 m short in lawn"
+    pts: [[316.8, 45.85], [320.0, 46.15], [321.8, 46.8], [323.3, 48.0], [321.4, 49.0], [319.8, 49.0], [319.8, 47.75], [316.8, 47.75], [316.8, 45.85]]
+  - name: "Schneider Avenue and 171st Street, north-west corner, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): the kerb's round corner"
+    pts: [[319.5, 46.05], [320.4, 46.2], [321.8, 46.8], [323.3, 48.0], [324.1, 49.6], [324.5, 51.0], [327.0, 51.0], [327.0, 44.0], [319.5, 44.0], [319.5, 46.05]]
+  - name: "Schneider Avenue and 169th Street, south-west corner, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): the kerb's round corner; the model's was square and stood 1.5 m in the street"
+    pts: [[320.4, 434.95], [321.8, 434.4], [323.0, 433.5], [323.9, 432.3], [324.5, 430.8], [324.75, 429.0], [327.0, 429.0], [327.0, 437.0], [320.4, 437.0], [320.4, 434.95]]
+  - name: "Schneider Avenue and 169th Street, south-west corner, walk side"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): concrete to the kerb"
+    pts: [[317.0, 434.95], [320.4, 434.95], [321.8, 434.4], [323.0, 433.5], [323.9, 432.3], [323.0, 431.8], [322.2, 432.7], [317.0, 432.9], [317.0, 434.95]]
+  - name: "walk east of the wide crossing at (0, 65)"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): pale paving between the branches, as wide as the walk on both sides, where the model's narrowed to 1.4 m"
+    pts: [[-7.0, 66.2], [-2.0, 67.7], [0.0, 69.1], [4.5, 69.2], [4.5, 64.5], [0.0, 63.7], [-3.0, 63.0], [-5.0, 61.8], [-7.0, 63.0], [-7.0, 66.2]]
+  - name: "lawn between the fenced yard south of Peregrine Hall and the diagonal walk"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): bare ground between the fence (x 121.8) and the walk, 3 m wide"
+    pts: [[121.9, -434.2], [125.2, -434.2], [126.0, -435.1], [121.9, -438.7], [121.9, -434.2]]
+  - name: "Schneider Avenue Building, paving along its west wall's south end"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): concrete from the hatched lane to the wall down to y 386"
+    pts: [[344.2, 386.0], [348.48, 386.0], [348.48, 395.0], [344.2, 395.0], [344.2, 386.0]]
+  - name: "lawn south of the walk north of Peregrine Hall"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): the walk is 2.0 to 2.5 m wide there, in the hall's shade (+/- 0.5 m); the model's was 3.5 m"
+    pts: [[111.0, -402.6], [116.0, -403.5], [120.0, -404.1], [125.0, -404.6], [130.0, -405.0], [134.0, -405.5], [134.0, -407.0], [120.0, -406.4], [114.0, -405.3], [111.0, -404.0], [111.0, -402.6]]
+  - name: "path to the recessed door in Peregrine Hall's north wall"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): a paved link from the walk to the recess, x 120.5 to 123; inside the recess the photo is black, there it is chosen, up to the door"
+    pts: [[120.5, -403.9], [123.0, -403.9], [123.0, -413.2], [120.1, -413.2], [120.1, -409.0], [120.5, -409.0], [120.5, -403.9]]
+  - name: "walk to the Classroom Office Building's north wall"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): in the shade, about 3 m wide, up to the wall"
+    pts: [[57.0, 121.0], [60.2, 121.0], [60.2, 115.9], [56.6, 115.9], [57.0, 121.0]]
+  - name: "172nd Street and Wicker Avenue, north-west corner"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): the paving cuts across the corner, its edge worn"
+    pts: [[223.4, -149.8], [222.3, -152.2], [220.9, -154.0], [219.6, -155.5], [221.0, -157.0], [225.0, -157.0], [225.0, -149.8], [223.4, -149.8]]
+  - name: "alley east of the car park at (70, -62)"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): straight edges, partly under trees"
+    pts: [[76.4, -72.5], [79.8, -72.5], [79.7, -54.0], [76.3, -54.0], [76.4, -72.5]]
+  - name: "Woodmar Avenue car park exit, north kerb, the bend, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): one smooth bend; the model's kerb had a double step"
+    pts: [[-114.5, -73.5], [-113.4, -73.2], [-112.4, -72.7], [-111.4, -71.8], [-110.0, -70.0], [-108.6, -71.0], [-111.0, -75.0], [-114.5, -75.0], [-114.5, -73.5]]
+  - name: "Woodmar Avenue car park exit, north kerb, the bend, lawn side"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): one smooth bend; the model's kerb had a double step"
+    pts: [[-116.0, -73.6], [-114.5, -73.5], [-113.4, -73.2], [-112.4, -72.7], [-111.4, -71.8], [-110.0, -70.0], [-112.0, -69.5], [-116.0, -71.5], [-116.0, -73.6]]
+  - name: "service yard east of University Police, where the trucks' tails stand"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): trucks parked down to y 302 on worn ground"
+    pts: [[100.5, 305.3], [117.8, 305.3], [117.8, 303.5], [114.5, 301.5], [100.5, 301.5], [100.5, 305.3]]
+  - name: "173rd Street's south walk joins the corner of Woodmar Avenue"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): concrete; a scrap of lawn lay across it"
+    pts: [[-182.6, -366.2], [-180.6, -366.2], [-180.6, -368.4], [-182.6, -367.9], [-182.6, -366.2]]
+  - name: "171st Street's south walk joins the corner of Schneider Avenue"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 25 Dec (+/- 0.3 m): concrete between the branches; a scrap of lawn lay across it"
+    pts: [[337.7, 36.3], [340.6, 36.3], [340.6, 37.9], [338.0, 37.9], [337.7, 36.3]]
+  - name: "Woodmar Avenue's west walk bends at y 0 to 13, beside it"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 27 px/m, 25 Dec (+/- 0.3 m): one gentle bend; the model's walk stepped 1.3 m sideways at y 1"
+    pts: [[-181.4, 12.0], [-181.1, 11.0], [-180.6, 5.0], [-179.95, 0.7], [-181.5, 0.7], [-181.4, 12.0]]
+  - name: "Woodmar Avenue's west walk bends at y 0 to 13, the walk"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 27 px/m, 25 Dec (+/- 0.3 m): one gentle bend; the model's walk stepped 1.3 m sideways at y 1"
+    pts: [[-181.1, 13.0], [-179.8, 13.0], [-179.3, 6.0], [-178.8, 0.7], [-179.95, 0.7], [-180.6, 5.0], [-181.1, 11.0], [-181.1, 13.0]]
+  - name: "Schneider Avenue and 169th Street, south-east corner, street side"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 45 px/m, 26 Dec (+/- 0.3 m): a round corner; the model's was a square block 0.7 m into 169th Street"
+    pts: [[331.7, 430.5], [332.0, 432.4], [332.7, 433.8], [333.9, 434.7], [335.4, 434.9], [335.4, 437.0], [329.0, 437.0], [329.0, 430.5], [331.7, 430.5]]
+  - name: "Schneider Avenue and 169th Street, south-east corner, walk side"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 45 px/m, 26 Dec (+/- 0.3 m): a round corner; the model's was a square block 0.7 m into 169th Street"
+    pts: [[332.0, 432.4], [332.7, 433.8], [333.9, 434.7], [335.4, 434.9], [338.0, 434.8], [338.0, 432.6], [333.5, 432.6], [332.0, 432.4]]
   # <<< 25 Dec (R)
 
 # Blocks of houses next to the campus. The model has no houses; within 30 m of a campus building or car park
@@ -5126,7 +5926,7 @@ ground:
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "Woodmar Avenue and 173rd Street, north-east, south side", from: [-162.15, -349.1], to: [-160.65, -349.1], replaces_m: 0.5,
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
-    - {name: "Woodmar Avenue and 173rd Street, north-west, east side", from: [-175.62, -346.38], to: [-174.98, -345.02], replaces_m: 0.5,
+    - {name: "Woodmar Avenue and 173rd Street, north-west, east side", from: [-175.12, -346.55], to: [-175.18, -345.05], replaces_m: 0.8,
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "Woodmar Avenue and 173rd Street, north-west, south side", from: [-180.75, -349.7], to: [-179.25, -349.7], replaces_m: 0.5,
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
@@ -5150,29 +5950,19 @@ ground:
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "Schneider Avenue and 173rd Street, crossing east end", from: [335.1, -349.55], to: [335.1, -348.05], replaces_m: 4.0,
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
-    - {name: "Wicker Avenue and 171st Street, north-west, east side", from: [222.5, 51.55], to: [222.5, 53.05], replaces_m: 0.5,
+    - {name: "Wicker Avenue and 171st Street, north-west, east side", from: [222.5, 51.3], to: [222.5, 53.4], replaces_m: 0.5,
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "Wicker Avenue and 171st Street, north-west, south side", from: [216.15, 48.4], to: [217.65, 48.4], replaces_m: 0.5,
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
-    - {name: "Wicker Avenue and 171st Street, north-east, west side", from: [233.2, 51.65], to: [233.2, 53.15], replaces_m: 0.5,
+    - {name: "Wicker Avenue and 171st Street, north-east, west side", from: [233.2, 51.4], to: [233.2, 53.4], replaces_m: 0.5,
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "Wicker Avenue and 171st Street, north-east, south side", from: [236.22, 47.32], to: [237.58, 46.68], replaces_m: 0.5,
-       source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
-    - {name: "Wicker Avenue and 171st Street, south-east, west side", from: [234.22, 36.95], to: [234.97, 38.25], replaces_m: 0.5,
-       source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
-    - {name: "Wicker Avenue and 171st Street, south-east, north side", from: [236.27, 39.24], to: [237.73, 39.56], replaces_m: 0.5,
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "Wicker Avenue and 171st Street, south-west, north side", from: [217.86, 39.4], to: [219.34, 39.2], replaces_m: 0.5,
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "Wicker Avenue and 171st Street, south-west, east side", from: [222.78, 36.45], to: [222.03, 37.75], replaces_m: 0.5,
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
-    - {name: "Schneider Avenue and 171st Street, crossing north-west", from: [322.73, 46.42], to: [323.87, 47.38], replaces_m: 0.8,
-       source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
-    - {name: "Schneider Avenue and 171st Street, crossing north-east", from: [334.62, 46.62], to: [333.98, 47.98], replaces_m: 0.8,
-       source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
-    - {name: "Schneider Avenue and 171st Street, crossing south-west", from: [323.63, 36.69], to: [322.77, 37.91], replaces_m: 0.8,
-       source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
-    - {name: "Schneider Avenue and 171st Street, crossing south-east", from: [333.93, 36.65], to: [334.68, 37.95], replaces_m: 0.8,
+    - {name: "Schneider Avenue and 171st Street, crossing south-west", from: [323.25, 37.04], to: [322.25, 37.91], replaces_m: 2.8,
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "Schneider Avenue crossing to the car park, west end", from: [324.3, 381.65], to: [324.3, 383.15],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): walk meets the painted crossing at the kerb, no kerb line across it"}
@@ -5182,17 +5972,119 @@ ground:
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "Fitness Center drive, crossing at y -461.9", from: [-42.5, -462.65], to: [-42.5, -461.15],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
+    - {name: "middle walk south of the main drive", from: [-6.1, -270.5], to: [-3.6, -270.5], replaces_m: 2,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "Wicker Avenue and 169th Street, south-east", from: [232.8, 434.1], to: [235.3, 435.9], replaces_m: 1,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): one round corner on the photo; one ramp for both crossings, chosen"}
+    - {name: "campus drive and 169th Street, west", from: [-35, 434], to: [-33, 432.1], replaces_m: 2,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): one round corner on the photo; chosen"}
+    - {name: "island south of University Police, x 46", from: [46.6, 243.6], to: [46.6, 245.3], replaces_m: 1.5, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: the walk meets the kerb here, no strip to be seen"}
+    - {name: "island south of University Police, x 56", from: [56.1, 245.5], to: [56.1, 243.8], replaces_m: 1.5, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: the walk meets the kerb here, no strip to be seen"}
+    - {name: "island south of University Police, x 64", from: [63.9, 245.3], to: [64.9, 243.95], replaces_m: 1.5, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: the walk meets the kerb here, no strip to be seen"}
+    - {name: "island south of University Police, x 103", from: [104, 237.9], to: [103.55, 236.5], replaces_m: 1.5, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: the walk meets the kerb here, no strip to be seen"}
+    - {name: "island south of University Police, x 112", from: [112.4, 234.6], to: [111.95, 233.2], replaces_m: 1.5, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: the walk meets the kerb here, no strip to be seen"}
+    - {name: "garage road, crossing's south end", from: [153.9, 229.15], to: [155.7, 228.85], replaces_m: 2,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: the walk meets the kerb here, no strip to be seen"}
+    - {name: "Schneider Avenue and 169th Street, south-east, west side", from: [332.45, 433.4], to: [333.6, 434.55], foot: photo, replaces_m: 2.8,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 45 px/m (+/- 0.3 m): a dark strip along the round kerb from (332.9, 433.2) to (334.1, 434.8), at the end of the painted crossing"}
+    - {name: "Schneider Avenue and 169th Street, south-west, east side", from: [321.6, 434.5], to: [323.3, 433.15], foot: photo, replaces_m: 2.8,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m (+/- 0.3 m): dark pads along the round kerb at (321, 434) and (322.5, 433), before the painted crossing"}
+    - {name: "Schneider Avenue and 171st Street, north-west", from: [320.7, 46.3], to: [323.1, 47.85], foot: photo, replaces_m: 1.5,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): red arc all round the corner"}
+    - {name: "Schneider Avenue and 171st Street, north-east", from: [333.9, 47.7], to: [337.4, 45.8], replaces_m: 0.6,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): one lowered corner, pinkish"}
+    - {name: "Schneider Avenue and 171st Street, south-east", from: [333.9, 36.6], to: [337.2, 38.3], replaces_m: 0.6,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): one lowered corner, under a tree"}
+    - {name: "Wicker Avenue and 171st Street, south-east", from: [234.6, 37.7], to: [237.4, 39.3], replaces_m: 0.6,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): red strip all round the corner"}
+    - {name: "north car park, island by the campus drive, north side", from: [-11.6, 358.9], to: [-10.2, 359.3], replaces_m: 1.8, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: the walk meets the kerb here, no strip to be seen"}
+    - {name: "north car park, island by the campus drive, south side", from: [-10.2, 351.1], to: [-11.6, 351.5], replaces_m: 1.8, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: the walk meets the kerb here, no strip to be seen"}
+    - {name: "middle walk, car park aisle's north crossing", from: [-10.1, -134.8], to: [-7.5, -134.7], replaces_m: 2,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "middle walk, car park aisle's south crossing", from: [-6.4, -241.3], to: [-3.9, -241.3], replaces_m: 2,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "landing at the north car park's west doors, north-east side", from: [-40.5, 282.4], to: [-39.25, 281.1], foot: photo, replaces_m: 3, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: no strip to be seen; one ramp on each side of the corner"}
+    - {name: "landing at the north car park's west doors, south-east side", from: [-40.5, 276.95], to: [-39.25, 278.25], foot: photo, replaces_m: 3, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: as the north-east side"}
+    - {name: "car park west of Lawshe Hall, north end of the walk", from: [-127.3, -80.1], to: [-125.2, -80.1], replaces_m: 1.5,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): a separate darker slab before a pale one"}
+    - {name: "main walk west of the car park east of Lawshe Hall", from: [-64.2, -161.7], to: [-64.2, -160.2], replaces_m: 1.8, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): at the head of the hatched aisle; chosen"}
+    - {name: "Woodmar Avenue north at 169th Street, west, south side", from: [-181.6, 458.75], to: [-180.1, 459.2], replaces_m: 0.5,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "Woodmar Avenue north at 169th Street, east, south side", from: [-164.8, 459.3], to: [-163.1, 458.9], replaces_m: 0.5,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "street at x -268 at 169th Street, east, south side", from: [-261.2, 460.1], to: [-259.5, 459.4], replaces_m: 0.5,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "Schneider Avenue north at 169th Street, west, south side", from: [318.6, 454.6], to: [320.1, 454.9], replaces_m: 0.5,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "Schneider Avenue north at 169th Street, east, south side", from: [335.3, 454.6], to: [337, 454.2], replaces_m: 0.5,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "drive at Schneider Avenue, y 428, north side", from: [317, 428.1], to: [318.4, 428.1], replaces_m: 0.5,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "drive at Schneider Avenue, y 422, south side", from: [318.4, 421.8], to: [317, 421.8], replaces_m: 1.2,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "island south of University Police, x 38", from: [37.3, 243.7], to: [37.3, 245.6], foot: photo, replaces_m: 1.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): dark plate and pale apron, x 37.3 to 40"}
+    - {name: "walk west of the Nelson building's drive, west side", from: [-139.2, -126.9], to: [-139.2, -125.2], foot: photo, replaces_m: 1.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): the walk's paving meets the drive"}
+    - {name: "housing drive at 173rd Street, east corner", from: [238.0, -371.2], to: [239.3, -369.5], foot: photo, replaces_m: 1.5,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): pale apron, the kerb runs askew"}
+    - {name: "housing drive at 173rd Street, island, east side", from: [233.5, -369.3], to: [233.0, -371.0], foot: photo, replaces_m: 1.5,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): red strip at x 232.2"}
+    - {name: "housing drive at 173rd Street, island, west side", from: [228.4, -369.3], to: [227.2, -370.9], foot: photo, replaces_m: 1.5,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): red strip at x 228.8"}
+    - {name: "housing drive at 173rd Street, west corner", from: [218.2, -368.9], to: [219.6, -370.9], foot: photo, replaces_m: 1.5,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): red strip at (217.5, -369.9), the kerb runs askew"}
+    - {name: "walk by the bus lane, y -31", from: [-74.6, -31.8], to: [-72.3, -28.7], foot: photo, replaces_m: 2.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec: the kerb runs askew across the walk's end, from (-74.6, -31.8) to (-72.2, -28.5)"}
+    - {name: "Wicker Avenue and 169th Street, south-west", from: [216.8, 436.3], to: [219.6, 434.6], replaces_m: 0.8,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): brown strip all round the corner, x 216.5 to 221; the model has the part between the two crossings' middles"}
+    - {name: "drive to Wicker Avenue, north side", from: [217.2, 247.75], to: [218.6, 247.75], foot: photo, replaces_m: 2,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "drive to Wicker Avenue, south side", from: [217.2, 235.9], to: [218.6, 235.9], foot: photo, replaces_m: 2,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "campus drive at 173rd Street, crossing west end", from: [-25, -342.7], to: [-24.7, -341.2], replaces_m: 2,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "campus drive at 173rd Street, crossing east end", from: [-13.8, -341], to: [-13.5, -342.5], replaces_m: 2,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "housing drive, island by Griffin Hall", from: [209.9, -398.4], to: [211.3, -398], foot: photo, replaces_m: 1.5, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: the walk meets the kerb here, no strip to be seen"}
+    - {name: "north car parks, walk at x 20", from: [19, 146.4], to: [21.5, 146.4], replaces_m: 1.5, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: the walk meets the kerb here, no strip to be seen"}
+    - {name: "north car parks, walk at x 59", from: [57.4, 146.5], to: [60.4, 146.5], replaces_m: 1.8, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: the walk meets the kerb here, no strip to be seen"}
+    - {name: "north car park, walk at y 291", from: [36.9, 290.7], to: [36.9, 292.3], replaces_m: 1.5, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): chosen: the walk meets the kerb here, no strip to be seen"}
+    - {name: "Founder's drive, walk at x -162, north side", from: [-162.9, 144.2], to: [-161.6, 144.2], replaces_m: 1.2,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "Founder's drive, walk at x -162, south side", from: [-162.9, 141], to: [-161.6, 141], replaces_m: 1.2,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
+    - {name: "campus drive's outbound lanes, walk at y 376", from: [-12.2, 375.75], to: [-10.6, 374.9], replaces_m: 1.8,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): pinkish end of the walk"}
+    - {name: "driveway north of 173rd Street, x -215", from: [-219.5, -349.7], to: [-209.7, -349.7], replaces_m: 0.5, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): driveway apron, flared"}
+    - {name: "yard drive south of 169th Street's car parks, x 78", from: [75, 310.6], to: [80, 310.6], replaces_m: 0.5, strip: false,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): concrete drive with no kerb line across it"}
+    - {name: "invented at the photo's edge, x -73", from: [-74.5, -520.2], to: [-71.5, -520.2], replaces_m: 1.5, drop: true,
+       source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): outside the photo, nothing shows a ramp"}
     - {name: "169th Street and the campus drive, corner", from: [-13.2, 432.56], to: [-11.2, 434.24], replaces_m: 4.2,
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): one diagonal ramp for both crossings"}
     - {name: "Wicker Avenue and 169th Street, north-west", from: [216.81, 456.06], to: [218.39, 456.34],
-       source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
-    - {name: "Wicker Avenue and 169th Street, south-west", from: [216.7, 435.0], to: [218.3, 435.0],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "Woodmar Avenue and 171st Street, west crossing, north end", from: [-181.05, 50.7], to: [-179.55, 50.7],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "Woodmar Avenue and 171st Street, west crossing, south end", from: [-181.05, 41.4], to: [-179.55, 41.4],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
-    - {name: "car park exit to Woodmar Avenue, south side", from: [-152.65, -80.2], to: [-151.15, -80.2],
+    - {name: "car park exit to Woodmar Avenue, south side", from: [-153.1, -80.2], to: [-151.15, -80.2],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "car park exit to Woodmar Avenue, north side", from: [-152.62, -73.11], to: [-151.18, -73.49],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): sidewalk ends at the paved exit"}
@@ -5457,7 +6349,60 @@ endpoints:
 # tell that from walks meeting a path in front of a door where the outline is a little long (Powers' corridor
 # end, 10 Dec), so it is listed by hand. What it is: Street View; where: the aerial. `at`: a point within 1 m of
 # the link's line and of no other link (the build stops otherwise). The cart never goes indoors (Jih, 9 Dec).
+# Walks and crossings the photo and the model have and OpenStreetMap's lines leave out (25 Dec 2026: a council of three found the
+# route graph in 13 pieces and the walks along Woodmar, Ontario and Wicker Avenue missing from it). For the route graph only:
+# the ground is drawn as before and gets no walk and no ramp from them. An end is joined to a walk within 3 m. A walk that
+# stops at a kerb with no ramp stops here too (172nd Street at Ontario and Wicker Avenue, 170th Street at Wicker Avenue).
+graph_paths:
+  - {name: "169th Street, south walk west of Woodmar Avenue", pts: [[-275.0, 433.7], [-181.1, 433.9]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "Woodmar Avenue, west walk, 169th to 171st Street", pts: [[-181.1, 432.0], [-180.7, 51.5]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "Woodmar Avenue, west walk, south of 171st Street", pts: [[-180.5, 40.5], [-180.5, 12.6], [-179.9, 5.0], [-179.3, 0.2], [-177.6, -11.8], [-175.4, -24.0], [-172.7, -36.2], [-171.2, -48.7], [-170.5, -61.0], [-170.4, -73.0], [-170.35, -150.0], [-170.1, -210.0], [-169.95, -250.0], [-172.7, -271.5], [-177.5, -297.4], [-179.1, -310.8], [-180.1, -315.0], [-179.9, -349.0]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "171st Street, north walk, Wicker to Schneider Avenue", pts: [[238.0, 47.8], [320.5, 46.6]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "171st Street, south walk, Wicker to Schneider Avenue", pts: [[238.0, 39.1], [320.5, 37.9]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "171st Street, north walk east of Schneider Avenue", pts: [[337.4, 46.9], [369.0, 46.8]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "171st Street, south walk east of Schneider Avenue", pts: [[337.4, 37.1], [369.0, 36.8]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "Ontario Avenue, west walk", pts: [[119.9, 37.0], [121.3, -346.0]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "173rd Street, north walk, west of Ontario Avenue", pts: [[62.0, -348.4], [70.5, -348.4], [76.5, -346.3], [122.0, -346.8]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "173rd Street, north walk, Ontario to Wicker Avenue", pts: [[136.0, -347.0], [219.0, -347.5]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "173rd Street, north walk, Wicker to Schneider Avenue", pts: [[237.0, -348.1], [256.5, -348.3], [259.5, -348.9], [265.5, -348.9], [268.5, -348.3], [305.0, -348.5], [309.0, -348.8], [321.5, -348.8]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "173rd Street, south walk west of Woodmar Avenue", pts: [[-278.0, -364.0], [-208.1, -364.6], [-197.7, -366.5], [-180.0, -367.9]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "Woodmar Avenue, west walk south of 173rd Street", pts: [[-180.0, -370.0], [-180.0, -515.0]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "Woodmar Avenue, east walk south of 173rd Street", pts: [[-161.7, -370.0], [-161.7, -515.0]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "walk by the car park at 169th Street and Schneider Avenue", pts: [[276.8, 434.0], [276.8, 378.0]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "Wicker Avenue, east walk, 169th to 171st Street, north of 170th Street", pts: [[236.0, 434.0], [236.5, 249.8]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "Wicker Avenue, east walk, 169th to 171st Street, south of 170th Street", pts: [[236.5, 239], [236.9, 58.0], [237.0, 49.0]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "Wicker Avenue, west walk, 171st to 173rd Street, north of 172nd Street", pts: [[218.3, 36.0], [218.8, -154.3]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "Wicker Avenue, west walk, 171st to 173rd Street, south of 172nd Street", pts: [[218.9, -162.3], [219.4, -346.0]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "Wicker Avenue, east walk, 171st to 173rd Street, north of 172nd Street", pts: [[236.9, 37.0], [236.9, 30.0], [237.5, -157.5]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "Wicker Avenue, east walk, 171st to 173rd Street, south of 172nd Street", pts: [[237.5, -164.5], [237.4, -169.0], [236.6, -174.5], [236.6, -184.0], [237.5, -191.0], [238.0, -347.0]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "Ontario Avenue, east walk, south of 172nd Street", pts: [[137.4, -162], [138.1, -346.0]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "walk north of the main drive, to the crossing beside the route", pts: [[-58, -260.7], [-25.4, -259.7]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "main drive at the car park, crossing beside the route", pts: [[-25.4, -259.7], [-11, -259.6], [-4.8, -260.6]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "Peregrine Hall, walk between its two south doors", pts: [[256.9, -481.6], [259.9, -483.9], [263.2, -483.8]], source: "through its open porch"}
+  - {name: "Peregrine Hall, south porch to the bin yard", pts: [[259.9, -483.9], [260.9, -485.6], [260.6, -488.0]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "walk between the stall rows at Schneider Avenue, its north end", pts: [[317.7, 424.8], [317.5, 434.4]], source: "the middle of the walk the model draws from the 2023 aerial at 15 cm (25 Dec 2026), +/- 0.3 m"}
+  - {name: "crossing of 169th Street south side across Woodmar Avenue", kind: crossing, pts: [[-181, 433.9], [-162.1, 433.9]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of 171st Street across Woodmar Avenue's west side", kind: crossing, pts: [[-180.6, 52.5], [-180.5, 39]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of 173rd Street, west side of Woodmar Avenue", kind: crossing, pts: [[-180, -347.5], [-180, -370]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of 173rd Street, east side of Woodmar Avenue", kind: crossing, pts: [[-161.6, -347.8], [-161.7, -370]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of Woodmar Avenue, north side of 173rd Street", kind: crossing, pts: [[-180, -345.8], [-162, -345.8]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of Woodmar Avenue, south side of 173rd Street", kind: crossing, pts: [[-180, -368.3], [-161.7, -368.3]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of Ontario Avenue at 173rd Street", kind: crossing, pts: [[121.3, -347], [137.9, -346.9]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of Wicker Avenue at 173rd Street", kind: crossing, pts: [[219.3, -347.5], [237.5, -348.3]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of Schneider Avenue at 173rd Street", kind: crossing, pts: [[321.6, -348.7], [337.4, -348.8]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of 169th Street, west side of Wicker Avenue", kind: crossing, pts: [[217.5, 459.5], [217.6, 435]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of Wicker Avenue, north side of 171st Street", kind: crossing, pts: [[218.2, 52.5], [236.9, 52.5]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of 171st Street, west side of Wicker Avenue", kind: crossing, pts: [[216.8, 51.5], [218.6, 37]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of 171st Street, east side of Wicker Avenue", kind: crossing, pts: [[237, 49.5], [237, 37.8]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of Wicker Avenue, south side of 171st Street", kind: crossing, pts: [[218.4, 36.8], [237.2, 38.8]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of Schneider Avenue, north side of 171st Street", kind: crossing, pts: [[320.4, 47.2], [337.3, 47.2]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of Schneider Avenue, south side of 171st Street", kind: crossing, pts: [[320.7, 37.6], [337.3, 37.4]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+  - {name: "crossing of Schneider Avenue at the building north of 170th Street", kind: crossing, pts: [[319.9, 382.4], [337.3, 383]], source: "painted on the 2023 aerial at 15 cm (worlds_src/pnw_hammond_markings.yaml), between the two walks' middles"}
+
 indoor_links:
+  - name: Student Union, walk round its closed courtyard
+    at: [-60.0, 103.0]
+    source: "2023 aerial at 15 cm: roofs on all four sides, so the way to it is through the building"
   - name: Classroom Office-Anderson link, walk to its west door
     at: [-125.0, 322.1]
     source: >-

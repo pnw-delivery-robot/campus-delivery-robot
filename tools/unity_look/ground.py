@@ -252,11 +252,11 @@ def ramp_geoms(inp: Inputs):
         lx, ly = tx + ux * 0.8, ty + uy * 0.8
         landing = Polygon([(tx - nx * ws / 2, ty - ny * ws / 2), (lx - nx * ws / 2, ly - ny * ws / 2),
                            (lx + nx * ws / 2, ly + ny * ws / 2), (tx + nx * ws / 2, ty + ny * ws / 2)])
-        hw = (wr - 0.6) / 2
+        hw = wr / 2                                            # the strip covers the ramp's whole width
         d0, d1 = 0.05, 0.05 + float(inp.extra["ground"].get("warning_strip_depth_m", 0.61))
         strip = Polygon([(bx + ux * d0 - nx * hw, by + uy * d0 - ny * hw), (bx + ux * d1 - nx * hw, by + uy * d1 - ny * hw),
                          (bx + ux * d1 + nx * hw, by + uy * d1 + ny * hw), (bx + ux * d0 + nx * hw, by + uy * d0 + ny * hw)])
-        out.append({"quad": quad, "landing": landing, "strip": Polygon() if grade else strip, "b": (bx, by), "u": (ux, uy),
+        out.append({"quad": quad, "landing": landing, "strip": strip if rp.get("strip", not grade) else Polygon(), "b": (bx, by), "u": (ux, uy),
                     "L": L, "kind": rp.get("kind"), "grade": grade})
     return out
 
@@ -295,7 +295,7 @@ def surface_class(inp: Inputs, value: int):
     coarse, ext_c = inp.maps["img"]
     rb = box(*ROUTE_MAP)
     a = vectorize(sharp == value, ext_s, 0.04, 0.05)
-    b = vectorize(coarse == value, ext_c, 0.10, 0.2)
+    b = vectorize(coarse == value, ext_c, 0.17, 0.2)          # a pixel is 0.17 m: less brings its staircase back
     return clean(shapely.union(shapely.intersection(a, rb), shapely.difference(b, rb)), 0.05)
 
 
@@ -1268,7 +1268,7 @@ def tree_table(inp: Inputs):
         r = float(np.linalg.norm(bottom[:, :2] - c, axis=1).mean())
         z0, top = float(bottom[:, 2].min()), float(q[:, 2:, 2].max())
         j = int(np.argmin(np.hypot(rows[:, 0] - c[0], rows[:, 1] - c[1])))
-        if math.hypot(rows[j, 0] - c[0], rows[j, 1] - c[1]) > 0.05:
+        if math.hypot(rows[j, 0] - c[0], rows[j, 1] - c[1]) > cg.TRUNK_CLEAR + 0.05:      # (load_trees sets a trunk beside a sidewalk)
             raise SystemExit(f"tree at ({c[0]:.2f}, {c[1]:.2f}) has no row in pnw_hammond_trees.json")
         h, cr = float(rows[j, 2]), float(rows[j, 3])
         base = max(1.8, 0.3 * h)                     # tools/campus_ground.py tree_shape: lowest branches

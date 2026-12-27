@@ -619,9 +619,13 @@ namespace Pnw.CampusSim.Editor
                 float half = street.half_width_m > 0f ? street.half_width_m : 4f;
                 halfWidths.Add(half);
                 int hint = 0;
-                const float step = 4f;
+                float step = 4f;
                 for (float s = 0f; s < line.Length; s += step)
                 {
+                    // Short steps where the street crosses the model's edge, so that it goes on from there and not up to 4 m later.
+                    int look = hint;
+                    Vector3 unused, start = line.Evaluate(s, ref look, out unused), end = line.Evaluate(Mathf.Min(line.Length, s + 4f), ref look, out unused);
+                    step = model.Contains(new Vector2(start.x, start.z)) != model.Contains(new Vector2(end.x, end.z)) ? 0.1f : 4f;
                     float sEnd = Mathf.Min(line.Length, s + step);
                     Vector3 da, db;
                     Vector3 a = line.Evaluate(s, ref hint, out da), b = line.Evaluate(sEnd, ref hint, out db);
@@ -721,15 +725,16 @@ namespace Pnw.CampusSim.Editor
             float hx = 0.5f * (ridgeAlongNorth ? w : d), hz = 0.5f * (ridgeAlongNorth ? d : w);
             Vector3 a = at + new Vector3(-hx, 0, -hz), b = at + new Vector3(-hx, 0, hz), c = at + new Vector3(hx, 0, hz), e = at + new Vector3(hx, 0, -hz);
             Vector3 up = Vector3.up * wallHeight;
-            walls.Quad(a, a + up, b + up, b);
-            walls.Quad(b, b + up, c + up, c);
-            walls.Quad(c, c + up, e + up, e);
-            walls.Quad(e, e + up, a + up, a);
+            // Corners clockwise as seen from outside (Unity's front faces): the other way round only the gables showed.
+            walls.Quad(b, b + up, a + up, a);
+            walls.Quad(c, c + up, b + up, b);
+            walls.Quad(e, e + up, c + up, c);
+            walls.Quad(a, a + up, e + up, e);
             // Ridge along north (z): it stands over x = 0.
             Vector3 r0 = at + new Vector3(0, wallHeight + rise, -hz - 0.4f), r1 = at + new Vector3(0, wallHeight + rise, hz + 0.4f);
             Vector3 over = new Vector3(0.45f, -0.45f * rise / hx, 0f), ends = new Vector3(0, 0, 0.4f);
-            roof.Quad(a + up - over - ends, r0, r1, b + up - over + ends);
-            roof.Quad(c + up + new Vector3(over.x, over.y, 0) + ends, r1, r0, e + up + new Vector3(over.x, over.y, 0) - ends);
+            roof.Quad(b + up - over + ends, r1, r0, a + up - over - ends);
+            roof.Quad(e + up + new Vector3(over.x, over.y, 0) - ends, r0, r1, c + up + new Vector3(over.x, over.y, 0) + ends);
             walls.Triangle(a + up, new Vector3(at.x, at.y + wallHeight + rise, a.z), e + up);
             walls.Triangle(c + up, new Vector3(at.x, at.y + wallHeight + rise, b.z), b + up);
         }

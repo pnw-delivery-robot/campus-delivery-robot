@@ -231,8 +231,9 @@ def photo_ramps(entries, f, L):
     """`ground.curb_ramps`: ramps where the photo shows one (its red warning strip or its paler apron). `from` and `to`:
     the ends of the ramp along the kerb. The ramp's foot is put on the model's own kerb, square to from -> to, and the
     ramp rises towards the raised side; `flares`: its two sides slope as well (1:10 along the kerb) where a sidewalk
-    runs over it. Returns (ramps, flares)."""
-    ramps, flares = [], []
+    runs over it; `foot: photo`: the foot stays where it was read, and what the model has in front of it (a finger of walk
+    the lines gave, `clear`) goes down to road level. Returns (ramps, flares, clear)."""
+    ramps, flares, clear = [], [], []
     for e in entries:
         if e.get("drop"):
             continue
@@ -253,10 +254,15 @@ def photo_ramps(entries, f, L):
             raise SystemExit(f"ground.curb_ramps {e['name']!r}: no kerb within 2.5 m of the middle of from -> to")
         _, s, n = best
         B = mid + n * s
+        if e.get("foot") == "photo":
+            if s < 0:
+                h = t * (w / 2 + 0.8)
+                clear.append([tuple(q) for q in (mid - h, mid + h, mid + h + n * (s - 1), mid - h + n * (s - 1))])
+            B = mid
         fl = bool(e.get("flares"))
         ramps.append({"bottom": [round(float(B[0]), 2), round(float(B[1]), 2)], "uphill": [round(float(n[0]), 4), round(float(n[1]), 4)],
                       "length_m": round(L, 2), "width_m": round(w, 2), "surface_width_m": round(w if fl else w + 0.8, 2),
-                      "kind": "photo", "name": e["name"]})
+                      "kind": "photo", "name": e["name"], "strip": bool(e.get("strip", True))})
         if fl:
             for side in (-1, 1):
                 out = t * side
@@ -268,7 +274,7 @@ def photo_ramps(entries, f, L):
                 flares.append({"bottom": [round(float(A[0]), 3), round(float(A[1]), 3)], "uphill": [round(float(c), 5) for c in u / k],
                                "length_m": round(1 / k, 4), "width_m": 0.0, "surface_width_m": 0.0, "kind": "flare",
                                "outline": [[round(float(c), 3) for c in q] for q in (A, far, top)], "name": e["name"]})
-    return ramps, flares
+    return ramps, flares, clear
 
 
 LANDING = 0.8          # m: the level strip built past a ramp's top, hidden under the raised ground
@@ -544,11 +550,17 @@ def build(extra, walk_lines, buildings):
         m = [(p + q) / 2 for p, q in zip(e["from"], e["to"])]
         reach = math.dist(e["from"], e["to"]) / 2 + (e.get("replaces_m", 2.0))
         ramps = [r for r in ramps if math.dist(r["bottom"], m) > reach]
-    more, flares = photo_ramps(entries, edge, L)
+    # A warning strip belongs where a walk meets a street (PROWAG R205). At car parks and drives the photo shows them only
+    # where `curb_ramps` says so (the council of round 6, 25 Dec 2026).
+    import shapely
+    import campus_streets
+    street = campus_streets.streets()[0]
+    for r in ramps:
+        r["strip"] = bool(street.distance(shapely.Point(r["bottom"])) < 2.5)
+    more, flares, slots = photo_ramps(entries, edge, L)
     ramps += more
 
     # 3. cut the ramps out of the raised ground and record the surface height everywhere
-    slots = []
     sloped = [(rp, L) for rp in ramps] + [(gr, gr["length_m"]) for gr in grades]
     for rp, Ls in sloped:
         (bx, by), (ux, uy), wr = rp["bottom"], rp["uphill"], rp["width_m"]
@@ -968,8 +980,10 @@ def write_ground_meshes(g: Ground, trees, out_dir: Path, photos, blob_crowns=Tru
     # detectable warning strips at the foot of each ramp (0.61 m = 24 in deep, full width)
     o = Obj()
     for rp in g.ramps:
+        if not rp.get("strip", True):
+            continue
         (bx, by), (ux, uy), L, wr = rp["bottom"], rp["uphill"], rp["length_m"], rp["width_m"]
-        nx, ny = -uy * (wr - 0.6) / 2, ux * (wr - 0.6) / 2
+        nx, ny = -uy * wr / 2, ux * wr / 2
         d0, d1 = 0.05, 0.05 + 0.61
         q = [(bx + ux * d + s * nx, by + uy * d + s * ny, d / L * g.curb + 0.012) for d, s in ((d0, -1), (d1, -1), (d1, 1), (d0, 1))]
         o.tri(q, [(0, 0)] * 4, (0, 0, 1))
@@ -1019,9 +1033,10 @@ def tree_rows(extra) -> list:
     return [tuple(r) for r in rows]
 
 
-def load_trees(extra, walk_lines, buildings, g: Ground, inside):
+def load_trees(extra, walk_lines, buildings, g: Ground, inside, graph_lines=()):
     rows = tree_rows(extra)
     segs = [(a, b) for _, _, pts in walk_lines for a, b in zip(pts[:-1], pts[1:])]
+    beside = [(a, b) for pts in graph_lines for a, b in zip(pts[:-1], pts[1:]) if math.dist(a, b) > 0.5]
     # a patch marks ground rebuilt since the 2018 survey: its lidar trees are gone, unless the patch only
     # straightens an edge under trees that still stand (`keep_trees`)
     patches = [sp["pts"] for sp in extra.get("site_patches", []) if not sp.get("keep_trees")]
@@ -1031,6 +1046,13 @@ def load_trees(extra, walk_lines, buildings, g: Ground, inside):
         if (g.is_car(x, y) and not g.on_grade(x, y) and not g.on_low_lawn(x, y)) \
                 or any(inside(x, y, b["pts"], 1.5) for b in buildings) or any(inside(x, y, p) for p in patches):
             continue
+        # a sidewalk drawn from the photo: the lidar gives the crown's middle, not the trunk's, and the trunk stands beside the walk
+        for a, b in beside:
+            d = _seg_dist(a, b, (x, y))
+            if 0.0 < d < TRUNK_CLEAR:
+                ux, uy = (b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b)
+                k = math.copysign(TRUNK_CLEAR - d, (y - a[1]) * ux - (x - a[0]) * uy)
+                x, y = x - uy * k, y + ux * k
         near = min((_seg_dist(a, b, (x, y)) for a, b in segs), default=1e9)
         if near < 1.6:                                   # a trunk on a walkway that exists today
             continue
@@ -1038,6 +1060,7 @@ def load_trees(extra, walk_lines, buildings, g: Ground, inside):
     return keep
 
 
+TRUNK_CLEAR = 1.2       # m from the middle of a sidewalk to a trunk: half the narrowest 1.5 m walk and a trunk's radius (chosen)
 CROWN_WIDEST = 1.06     # campus_looks.write_crowns draws a crown up to 6 % wider than its radius
 
 

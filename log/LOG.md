@@ -1,5 +1,26 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-26 round 6 (kerbs in the shade, a council, the route map) · Claude, the campus session in the cloud · feat/campus-round-6
+Did: Jih, 25 Dec: "keep testing, council test, add rigurous harnesses". Report: `docs/reports/2026-12-25-kerbs-in-the-shade/`. Three people who built
+none of round 5 judged it apart from each other (photo, Indiana's rules, does the cart get through) and found about 70 faults every check had passed.
+Corrected on the photo with its shadows lifted: 162 curb ramps in their kerbs and apart, kerbs that stepped sideways, walks, islands and corners; every
+half metre of kerb has a source, 2.3 % is a guess. The route graph is joined (13 pieces to 4) and has the sidewalks and painted crossings of the streets.
+Unity scripts, NOT compiled or seen yet: `CampusLifeBuilder.cs` (stand-in houses have all walls and both roof sides, streets start at the model's
+edge); solid outside doors close against a stop.
+Two later looks by others found 15 more faults, then 2 made by the corrections; what the photo can settle is corrected. A last look, 26 Dec, at ten places: on the route, the
+curb ramp at the bus lane stood 0.8 m behind its kerb; corrected, with two smaller edges.
+Four new checks in CI, each with a planted fault: kerb evidence, curb ramps, route graph, kerbs that step sideways.
+`docs/unity/` and the wiki no longer say that Play mode was never run.
+Results, SIMULATION ONLY, cloud build: every `build_all.py` check and every check `CLAUDE.md` names passes, `unity_bridge` 63 passed. Paths (v1.0): Union to
+Calumet Hall 0 model faults, campus 29 (one is the fenced substation's pad, an island in earnest), 104 of 120 doors.
+Code: the new checks of pull request 77, tried on this round, found 19 things (long functions, unexplained `noqa`); corrected. The joining of
+walkway lines is `tools/campus_join.py` now; `_halls.py` no longer takes a step's bricks from whatever came before the loop. The graph, the
+landmarks GLB and the kerb readings are byte for byte the same before and after.
+Route graph: points and ids changed again (348 points, 850 links): tell Andre before a merge.
+27 Dec: joined with `main` (be6d2a8: split files, new cart, 0.55 and 0.60 m/s, driving by hand); every GLB is byte for byte the one of 26 Dec, all checks run again.
+Not run in Unity yet.
+Next: the Unity test on Jih's Mac (look at the houses' roofs, the streets' ends, 173rd Street's walk edges, Nelson's east door); the visit list.
+
 ## 2026-12-26 (driving by hand: merged with the new stops, and reviewed) · Claude, for Jih · feat/drive-by-hand
 Goal: bring `feat/stop-on-silence` and main into this branch, then try to break it.
 Did: `hand_drive` stays, `teleop_twist_joy` is gone, speeds come from `params/cart.yaml` only. The safety monitor has both: the short distances

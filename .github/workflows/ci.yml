@@ -101,6 +101,10 @@ jobs:
           python tests/campus_markings_check.py --dir /tmp/unity_campus --no-photo
           python tests/campus_paths_check.py --dir /tmp/unity_campus --from /tmp/unity_work
           python tests/campus_rules_check.py --dir /tmp/unity_campus --from /tmp/unity_work
+          python tests/campus_kerb_evidence_check.py
+          python tests/campus_ramps_check.py --share /tmp/unity_work
+          python tests/campus_kerb_jogs_check.py --share /tmp/unity_work
+          python tests/campus_graph_check.py --dir /tmp/unity_campus --from /tmp/unity_work
 
   unity-bridge:
     # Python side of the ML-Agents bridge, no Unity. mlagents-envs 1.1.0 needs Python 3.10.1 to 3.10.12.

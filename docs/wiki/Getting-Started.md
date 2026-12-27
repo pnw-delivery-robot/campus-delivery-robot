@@ -22,7 +22,7 @@ the `unity-campus` skill (an agent can do all of it).
    unity test unity/CampusSim --mode EditMode
    ```
 4. Open `unity/CampusSim`, press Play, click in the Game view and walk with W A S D (`docs/unity/README.md`,
-   First run, step 7). Play mode has not been tried yet: write down what looks wrong.
+   First run, step 7): people walk, doors open, the cart drives. Write down what looks wrong.
 5. The Python bridge needs Python 3.10.12: `docs/unity/python-bridge.md`.
 
 ## The real cart's ROS 2 code
