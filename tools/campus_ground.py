@@ -298,6 +298,8 @@ def _askew(B, half, n, along, L):
     return {"outline": ring(wide, 0 * n), "cut": ring(half, 0.5 * n), "strip": False}
 
 
+TOP_CLEAR_M = 0.3      # m: the raised ground is cut this far past a ramp's top, under its landing. Cut at the top itself, its smoothed
+#                        corners stood up to 45 mm out of the slope there (tests/campus_graph_check.py `ledge`, 27 Dec 2026)
 LANDING = 0.8          # m: the level strip built past a ramp's top, hidden under the raised ground
 FLARE = 10 / 12        # a flare's run along the kerb, as a share of the ramp's own: 1:10 (ADA 406.3, at most 1:10)
 
@@ -589,16 +591,19 @@ def build(extra, walk_lines, buildings):
             continue
         (bx, by), (ux, uy), wr = rp["bottom"], rp["uphill"], rp["width_m"]
         nx, ny = -uy * wr / 2, ux * wr / 2
-        ax, ay, tx, ty = bx - 0.5 * ux, by - 0.5 * uy, bx + Ls * ux, by + Ls * uy
+        top = Ls + (0.0 if rp.get("kind") == "flush_edge" else TOP_CLEAR_M)
+        ax, ay, tx, ty = bx - 0.5 * ux, by - 0.5 * uy, bx + top * ux, by + top * uy
         slots.append([(ax - nx, ay - ny), (tx - nx, ty - ny), (tx + nx, ty + ny), (ax + nx, ay + ny)])
     for fl in flares:                                           # the kerb goes on along a flare's edge at the street
         (A, far, top), (ux, uy) = fl["outline"], next(r for r in ramps if r.get("name") == fl["name"])["uphill"]
         slots.append([(A[0] - .5 * ux, A[1] - .5 * uy), (far[0] - .5 * ux, far[1] - .5 * uy), tuple(far), tuple(top)])
+    was = _field(cov) >= 0.5                                    # raised before the ramps were cut
     cov = np.maximum(cov, _coverage(slots))
     # the edge the meshes are cut at: smoothed, so a diagonal kerb is a line and a corner has a kerb's radius
     raised = _field(cov)
     car = raised < 0.5
     z = np.where(car, 0.0, curb).astype(np.float32)
+    slope = set()
     for rp, Ls in sloped:
         (bx, by), (ux, uy), wr = rp["bottom"], rp["uphill"], rp["width_m"]
         grade = rp.get("kind") == "flush_edge"
@@ -611,12 +616,13 @@ def build(extra, walk_lines, buildings):
                 along, across = dx * ux + dy * uy, -dx * uy + dy * ux
                 if _inside((bx + dx, by + dy), cut) if cut else -0.5 <= along <= Ls and abs(across) <= wr / 2:
                     car[rr, cc] = True
+                    slope.add((rr, cc))     # on a narrow island one ramp's landing reaches the next one's slope
                     h = max(0.0, along / Ls) * curb if along > 0 else 0.0
                     # a ramp only lowers what it cuts (and its cells already at road level stay at 0, as before); a
                     # grade is the lawn's own surface, 3.5 m of it, so its slope is the height there
                     z[rr, cc] = h if grade else min(float(z[rr, cc]), h)
-                elif grade and Ls < along <= Ls + 0.5 and abs(across) <= wr / 2:
-                    z[rr, cc] = curb        # the lawn above a grade's top, where the smoothed edge leaves a cell at 0
+                elif not cut and Ls < along <= Ls + 0.5 and abs(across) <= wr / 2 and (rr, cc) not in slope and (grade or was[rr, cc]):
+                    z[rr, cc] = curb        # the lawn above a grade's top or a ramp's landing, where the smoothed edge leaves a cell at 0
     for fl in flares:
         c, r = _cell(*fl["bottom"])
         k = int(4 / RES)

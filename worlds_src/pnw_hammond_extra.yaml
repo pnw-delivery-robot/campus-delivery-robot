@@ -8812,10 +8812,10 @@ ground:
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): the walk's paving meets the drive"}
     - {name: "housing drive at 173rd Street, east corner", from: [238.0, -371.2], to: [239.3, -369.5], foot: photo, replaces_m: 1.5,
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): pale apron, the kerb runs askew"}
-    - {name: "housing drive at 173rd Street, island, east side", from: [233.5, -369.3], to: [233.0, -371.0], foot: photo, replaces_m: 1.5,
-       source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): red strip at x 232.2"}
-    - {name: "housing drive at 173rd Street, island, west side", from: [228.4, -369.3], to: [227.2, -370.9], foot: photo, replaces_m: 1.5,
-       source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): red strip at x 228.8"}
+    - {name: "housing drive at 173rd Street, island, east side", from: [233.4, -369.3], to: [233.4, -371.0], foot: photo, replaces_m: 1.5,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): red strip at x 232.2; squared to the crossing 27 Dec, as the strip lies"}
+    - {name: "housing drive at 173rd Street, island, west side", from: [227.8, -369.3], to: [227.8, -371.0], foot: photo, replaces_m: 1.5,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): red strip at x 228.8; squared to the crossing 27 Dec, as the strip lies"}
     - {name: "housing drive at 173rd Street, west corner", from: [218.2, -368.9], to: [219.6, -370.9], foot: photo, replaces_m: 1.5,
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): red strip at (217.5, -369.9), the kerb runs askew"}
     - {name: "walk by the bus lane, y -31", from: [-75.6, -33.2], to: [-72.0, -28.3], along: [0, -1], foot: photo, replaces_m: 2.5, strip: false,
