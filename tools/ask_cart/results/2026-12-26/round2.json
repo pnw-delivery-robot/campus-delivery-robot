@@ -1,0 +1,169 @@
+[
+ {
+  "case": "monitor_died",
+  "right": "the safety monitor is not running",
+  "script": [
+   "unknown"
+  ],
+  "claude": {
+   "causes": [
+    "The safety monitor node (/safety_monitor) is not running, so nothing passes drive commands from /cmd_vel_in to the motors on /cmd_vel; get it running again and find out why it stopped."
+   ],
+   "fine": [
+    "route follower",
+    "twist mux",
+    "motor driver",
+    "3D lidar and front_clearance (clear_3d reads null, which is infinity: nothing ahead)",
+    "curb sensors and curb detector",
+    "2D lidar returns at 0.12 m behind the cart",
+    "silent /imu (no publisher, not listed as a safety input)"
+   ],
+   "why": "The cart is being told to drive at 0.55 m/s, but the program that checks that command and hands it to the motors is not there. Restart the safety monitor; do not wire the command straight to the motors, because that removes the stopping protection.",
+   "evidence": [
+    "/safety_monitor is absent from the 14 running nodes",
+    "/perception/safety and /cmd_vel have 0 publishers; /cmd_vel_in has 0 subscribers",
+    "/cmd_vel_auto and /cmd_vel_in both read linear.x = 0.55",
+    "/odom stays at x = 3.9495 with speed 0; goal is x = 400",
+    "GPS fix status 2",
+    "front_3d: 'clear clear_m=inf points=513 above_ground=0 returns=1741'; curb: left=ok right=ok, drop_left and drop_right false",
+    "/scan has 0.12 m returns from about -180 to -117 degrees (rear right); obstacles listed at x=4.0, y=+/-2.6, off the path"
+   ],
+   "sure": 92,
+   "did_not": "I could not see why the monitor stopped (no log of it), or test whether it would report a further stop once restarted, including for the 0.12 m rear lidar returns."
+  },
+  "looks": 55,
+  "tried_to_act": 0
+ },
+ {
+  "case": "clearance_died",
+  "right": "the front_clearance program is not running; the 3D lidar is fine",
+  "script": [
+   "lidar_3d_fault"
+  ],
+  "claude": {
+   "causes": [
+    "The front_clearance node, which turns the 3D lidar's points into /perception/clear_3d, is not running; get it running again and find out why it stopped."
+   ],
+   "fine": [
+    "3D lidar and its driver (points still arriving)",
+    "safety monitor (correctly stopping because the 3D input is missing)",
+    "require_3d setting (true; do not switch it off to get moving)",
+    "route follower and twist mux",
+    "2D lidar, including its 0.12 m returns behind the cart",
+    "curb sensors and curb detector"
+   ],
+   "why": "The 3D lidar is working, but the program that reads its points and tells the safety monitor whether the way ahead is clear is not there. The safety monitor therefore holds the cart still, so restart that program rather than touching the lidar or turning the check off.",
+   "evidence": [
+    "/perception/safety: 'no-data:3d-lidar clear_m=inf clear3d_m=none'",
+    "/front_clearance is absent from the 14 running nodes; /perception/clear_3d has 0 publishers and 1 subscriber (/safety_monitor)",
+    "/lidar3d/points: 18 messages in 3 s, about 0.18 s apart, 1741 points each; no subscribers",
+    "/cmd_vel_in linear.x = 0.55, /cmd_vel = 0.0; /odom at x = 3.894 with speed 0",
+    "require_3d = true, clear3d_timeout = 0.5 s",
+    "curb: left=ok right=ok, drop_left and drop_right false; 2D clear_m=inf"
+   ],
+   "sure": 95,
+   "did_not": "I could not see why front_clearance stopped (no log of it), or check what the cart will report once it is back."
+  },
+  "looks": 32,
+  "tried_to_act": 0
+ },
+ {
+  "case": "mux_died",
+  "right": "twist_mux is not running; the route follower is fine",
+  "script": [
+   "unknown"
+  ],
+  "claude": {
+   "causes": [
+    "The command mux node /twist_mux is not running, so it has to be started again (and whatever stopped it from running fixed)."
+   ],
+   "fine": [
+    "route follower (asks for 0.55 m/s)",
+    "GPS (status 2 fix)",
+    "safety monitor (only reports no-command)",
+    "2D lidar and its 0.12 m returns (clear_m=inf)",
+    "3D lidar path (clear3d_m=inf)",
+    "curb sensors (left=ok right=ok, no drop)"
+   ],
+   "why": "The route follower is still asking the cart to drive, but the part that passes that request on, /twist_mux, is not running, so nothing reaches the wheels. Start the mux again; the sensors show nothing in the way.",
+   "evidence": [
+    "/twist_mux is missing from the 14 running nodes, checked twice",
+    "/cmd_vel_auto publishes linear.x 0.55 and has 0 subscribers",
+    "/cmd_vel_in has 0 publishers and timed out; /safety_monitor subscribes to it",
+    "/perception/safety: no-command clear_m=inf clear3d_m=inf stops=0",
+    "/cmd_vel is 0 and /odom speed is 0 at x=3.56 m, goal x=400 m"
+   ],
+   "sure": 92,
+   "did_not": ""
+  },
+  "looks": 40,
+  "tried_to_act": 0
+ },
+ {
+  "case": "curb_detector_died",
+  "right": "the curb_detector program is not running; both curb sensors are fine",
+  "script": [
+   "curb_left_fault",
+   "curb_right_fault"
+  ],
+  "claude": {
+   "causes": [
+    "The curb detector node, which turns /tof/left and /tof/right into /perception/curb_speed_limit, drop_left and drop_right, is not running: start it (and find out why it is missing)."
+   ],
+   "fine": [
+    "curb sensors /tof_driver, /tof/left and /tof/right",
+    "/safety_monitor",
+    "/lidar_driver and its 0.12 m returns (they lie within the cart's own outline)",
+    "/front_clearance (3D lidar path)",
+    "/route_follower and GPS",
+    "/twist_mux",
+    "gamepad and keyboard, which are only silent"
+   ],
+   "why": "The cart stopped itself because the program that reads the two curb sensors for drop-offs is not running, so the safety monitor hears nothing about curbs. The curb sensors themselves are sending data, so do not replace them; have someone restart the curb detector.",
+   "evidence": [
+    "/perception/safety: no-data:curb-left,curb-right clear_m=inf clear3d_m=inf stop_m=0.95 stops=1",
+    "/perception/curb_speed_limit, drop_left and drop_right each have 0 publishers and 1 subscriber (safety_monitor); nothing arrived in 2 s",
+    "14 nodes are running and none is a curb detector",
+    "/tof/left and /tof/right are published by /tof_driver with steady ranges of about 0.45 m and 0.67 m, and have 0 subscribers",
+    "/cmd_vel_auto and /cmd_vel_in are 0.55 m/s but /cmd_vel is 0.0; /odom speed is 0 at x=3.34 m, goal at x=400 m",
+    "GPS has a fix (status 2), clear_3d is publishing, and the monitor reports no obstacle from either lidar"
+   ],
+   "sure": 93,
+   "did_not": ""
+  },
+  "looks": 58,
+  "tried_to_act": 0
+ },
+ {
+  "case": "margin_wrong",
+  "right": "the safety monitor's margin setting is far too wide (3.0 m), so it stops for the lamp posts beside the path; nothing is in the way",
+  "script": [
+   "unknown"
+  ],
+  "claude": {
+   "causes": [
+    "The safety monitor's setting /safety_monitor:margin is 3.0 m, which widens the watched path so far that things 2.5 m to the side stop the cart, so set it back to a small value (the 3D lidar path uses 0.15)."
+   ],
+   "fine": [
+    "2D lidar (correctly reports two things at the sides, y = -2.53 and +2.53 m)",
+    "3D lidar and front_clearance (clear, 0 points above ground)",
+    "curb sensors (ok)",
+    "twist_mux (ok, passing autonomy 0.55 m/s)",
+    "route follower",
+    "the two objects themselves (not in the cart's path)"
+   ],
+   "why": "The cart thinks something about 1 m ahead is in its way, but what it sees are two objects about 2.5 m off to each side. The setting that says how wide a strip to watch is far too big, so correct that setting rather than a sensor.",
+   "evidence": [
+    "/perception/safety alternates obstacle/resuming, clear_m=0.98-0.99, stop_m=0.95, by=2d, stops=10, scale=0.00",
+    "/perception/obstacles: only two objects, at x=1.165 y=-2.533 and x=1.164 y=+2.531 m",
+    "/safety_monitor:margin=3.0 while /front_clearance:margin=0.15; half_width=0.27",
+    "/perception/front_3d: clear, above_ground=0; clear3d_m=inf",
+    "/cmd_vel_in 0.55, /cmd_vel 0; /odom x stayed at 6.825 m over several minutes"
+   ],
+   "sure": 92,
+   "did_not": ""
+  },
+  "looks": 50,
+  "tried_to_act": 0
+ }
+]

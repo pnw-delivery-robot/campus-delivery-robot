@@ -35,7 +35,10 @@ ros2 launch cart_navigation navigation.launch.py       # with control.launch.py 
 3. The safety monitor that stops when a sensor goes silent (on `main` since pull request 74). All drives were run with it.
 4. The Unitree L2, or another 3D lidar (`points_per_sr` tells the filter how dense that one's points are).
 5. No route that doubles back within 1.6 m: in simulation the cart often stops in such a turn and calls a person.
-6. First with the wheels off the ground, then on a rope, always with a person at the stop button.
+6. Someone presses Start on the pad (or R, or `/drive/resume`): until then the mux shuts out Nav2, and again after anyone drove by hand
+   ([driving by hand](../docs/drive-by-hand.md)). `route_feed` does not know about that lock. A trip asked for while it is on goes nowhere and ends
+   with a call to a person, so press Start first.
+7. First with the wheels off the ground, then on a rope, always with a person at the stop button.
 
 ## For Jih to decide: may the safety monitor use the snow filter?
 

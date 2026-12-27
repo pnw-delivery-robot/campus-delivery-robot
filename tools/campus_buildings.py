@@ -21,6 +21,8 @@ from pathlib import Path
 
 import yaml
 
+from geo2d import point_in_ring as inside
+
 ROOT = Path(__file__).resolve().parents[1]
 DETAILS = ROOT / "worlds_src/pnw_hammond_building_details.yaml"
 OSM = ROOT / "worlds_src/pnw_hammond_osm.json"
@@ -133,15 +135,6 @@ def load(path: Path = DETAILS) -> dict:
 def ring(pts: list) -> list:
     """The polygon without a repeated closing point."""
     return pts[:-1] if len(pts) > 1 and pts[0] == pts[-1] else pts
-
-
-def inside(x: float, y: float, pts: list) -> bool:
-    c = False
-    p = ring(pts)
-    for (x0, y0), (x1, y1) in zip(p, p[1:] + p[:1]):
-        if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / ((y1 - y0) or 1e-12) + x0:
-            c = not c
-    return c
 
 
 def area(pts: list) -> float:

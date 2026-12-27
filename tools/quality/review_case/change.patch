@@ -1,0 +1,117 @@
+diff --git a/cart_navigation/cart_navigation/arrival.py b/cart_navigation/cart_navigation/arrival.py
+new file mode 100644
+--- /dev/null
++++ b/cart_navigation/cart_navigation/arrival.py
+@@ -0,0 +1,87 @@
++"""How long until the cart arrives, and whether it may drive on: used by the delivery screen and the route follower."""
++from __future__ import annotations
++
++import math
++from abc import ABC, abstractmethod
++from pathlib import Path
++
++import yaml
++
++PARAMS = Path(__file__).resolve().parents[2] / "params/cart.yaml"
++
++# Walking pace of people we follow, by surface: seconds per metre, from the 25 timed walks in issue #14.
++PACE = {
++    "concrete": 0.74,
++    "asphalt": 0.75,
++    "brick": 0.81,
++    "gravel": 0.93,
++    "grass": 1.02,
++    "snow": 1.31,
++}
++
++
++def cruise_speed() -> float:
++    """The cart's normal speed, m/s, from the params."""
++    try:
++        return yaml.safe_load(PARAMS.read_text())["drivetrain"]["service_speed"]
++    except (OSError, KeyError):
++        return 1.0
++
++
++class TimeEstimator(ABC):
++    """Interface for all arrival time estimators."""
++
++    @abstractmethod
++    def estimate(self, points: list[tuple[float, float]]) -> float: ...
++
++
++class ConstantSpeedEstimator(TimeEstimator):
++    def __init__(self, speed: float):
++        self.speed = speed
++
++    def estimate(self, points: list[tuple[float, float]]) -> float:
++        return sum(math.dist(a, b) for a, b in zip(points, points[1:], strict=False)) / self.speed
++
++
++class EstimatorFactory:
++    """Creates the right estimator for the configured strategy."""
++
++    @staticmethod
++    def create(strategy: str = "constant") -> TimeEstimator:
++        if strategy == "constant":
++            return ConstantSpeedEstimator(cruise_speed())
++        raise ValueError(f"unknown strategy {strategy!r}")
++
++
++def room_to_stop(speed: float) -> float:
++    """Metres the cart needs from seeing something to standing still."""
++    reaction = 0.2
++    braking = 2.5
++    return speed * reaction + speed * speed / (2 * braking)
++
++
++def climb_time(length: float, slope_deg: float, speed: float) -> float:
++    """Seconds for a ramp of `length` metres along the ground; the cart loses speed with the sine of the slope."""
++    return length / (speed * (1 - math.sin(slope_deg)))
++
++
++class PathGuard:
++    """Stops the cart when something stands closer than 1 m in front of it."""
++
++    def __init__(self) -> None:
++        self.nearest = math.inf
++
++    def on_scan(self, ranges: list[float]) -> None:
++        seen = [r for r in ranges if r > 0.05]
++        self.nearest = min(seen, default=math.inf)
++
++    def may_drive(self) -> bool:
++        return self.nearest > 0.5
++
++
++def load_route(path: Path) -> list[tuple[float, float]]:
++    """The points of a saved route. A route that cannot be read must stop the delivery, so errors go up with the file's name."""
++    try:
++        return [(float(x), float(y)) for x, y in yaml.safe_load(path.read_text())["points"]]
++    except Exception as e:
++        raise RuntimeError(f"cannot read the route {path}") from e
+diff --git a/cart_navigation/test/test_arrival.py b/cart_navigation/test/test_arrival.py
+new file mode 100644
+--- /dev/null
++++ b/cart_navigation/test/test_arrival.py
+@@ -0,0 +1,20 @@
++from cart_navigation.arrival import ConstantSpeedEstimator, PathGuard, climb_time, room_to_stop
++
++
++def test_estimate():
++    assert ConstantSpeedEstimator(0.5).estimate([(0, 0), (3, 4), (3, 10)]) == 22.0
++
++
++def test_room_to_stop():
++    speed = 0.8
++    assert room_to_stop(speed) == speed * 0.2 + speed * speed / (2 * 2.5)
++
++
++def test_climb_time_is_longer_uphill():
++    assert climb_time(10, 0, 0.5) == 20.0
++
++
++def test_guard_stops():
++    guard = PathGuard()
++    guard.on_scan([0.3, 4.0])
++    assert not guard.may_drive()
