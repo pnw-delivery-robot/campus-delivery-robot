@@ -33,7 +33,7 @@
 // Run in Unity 6000.3.30f1 (10 Dec 2026): the main object of a GLB with no animation carries the file's name
 // (campus_ground), not the node's (CampusGround), so the loader takes it as the root and renames it.
 //
-// NEVER RUN IN UNITY. Unity API checked in UnityCsReference 6000.3.30f1: Modules/AssetDatabase/Editor/ScriptBindings/
+// Runs in Unity 6000.3.30f1 since 10 Dec 2026 (log/LOG.md). Unity API checked in UnityCsReference 6000.3.30f1: Modules/AssetDatabase/Editor/ScriptBindings/
 // AssetDatabase.bindings.cs LoadAssetAtPath<T>; Modules/Physics/ScriptBindings MeshCollider (sharedMesh, convex),
 // BoxCollider (center, size), Collider (isTrigger, enabled, sharedMaterial); Runtime/Export/Graphics/Mesh.cs bounds;
 // Editor/Mono/GameObjectUtility.bindings.cs SetStaticEditorFlags; Runtime/Export/Scripting/UnityEngineObject.bindings.cs

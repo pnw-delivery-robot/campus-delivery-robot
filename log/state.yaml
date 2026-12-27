@@ -20,7 +20,7 @@ deliverables:
   repo_ci: working        # CI green on GitHub 2026-12-02
   dev_env: in_progress   # Linux verified; Mac: env, build, teleop start; Unity 6000.3.30f1 and the CLI run (10 Dec); Gazebo no longer needed (D-022)
   team_goals: in_progress   # GitHub issues + Discord webhook channel
-  decision_logger: in_progress   # D-028; first real read done and checked by Jih, daily read on; publishing to log/DECISIONS.md not tried yet
+  decision_logger: in_progress   # D-028; read every morning since 24 Dec; its first entry reached log/DECISIONS.md the same day (PR 70)
   code_checks: working   # 26 Dec: tools/quality/, new findings only; planted faults found (LOG)
   overview_docs: working   # GOAL, how-it-works, ideas (25 Dec), current-design (26 Dec); links checked; computer split corrected 27 Dec
   ask_cart: working   # 26 Dec, computer only, pretend sensors: docs/ideas/2026-12-25-ros-mcp.md
@@ -35,7 +35,6 @@ known_issues:
   - campus_crowds_bunch_at_class_changes_about_four_times_more_than_published_counts   # guessed timetable; docs/ideas/2026-12-26-sumo-class-change.md
   - grass_numbers_are_chosen_not_measured_rolling_resistance_0p2_plus_0p2_per_mps_lip_1p5_cm   # docs/reports/2026-12-09-grass/
   - ground_friction_has_no_effect_in_the_finalized_gazebo_build_only_the_wheels_friction_counts   # DART 6.19.5, gz-physics 7.5.0; history (D-022)
-  - simulated_motors_have_a_flat_torque_cap_with_the_default_cap_the_cart_does_not_slow_on_grass   # BLOCKERS
   - perception_does_not_see_the_edge_of_a_path_only_the_map_keeps_the_cart_on_it
   - walkway_lines_off_the_route_picture_fitted_only_to_a_50_cm_photo   # 136 points moved (9-10 Dec, tools/campus_walk_fit.py --wide, round 3 --split --profile: south sidewalk, narrow walks, under trees, canopy); points within 2 m of a building and moves under 0.5 m left; 15 of 34 walks on the route picture cannot be measured (roof, shadow, plaza)
   - ragged_paving_edges_and_lawn_islands_on_campus_81_places_left_each_with_a_verdict   # 94 places 1,360 m2 -> 81 places 1,018 m2 (docs/reports/2026-12-10-ragged-ground/): 45 handed over to streets, walks, buildings; 16 lawn islands in deep shadow 973 m2 unread; 171st south and 170th unread under trees
@@ -58,7 +57,7 @@ known_issues:
   - heartbeat_relay_coil_sensors_and_cart_base_code_only_on_paper   # drawn and tested against pretend parts, since 25 Dec with a runaway and brake check, never on hardware; cart_base/README.md
   - cart_may_roll_on_a_ramp_after_an_estop   # hand estimate, docs/design-v2.md risks
   - two_zone_curb_sensing_untested_on_hardware
-  - braking_2p5_mps2_untested_on_hardware
+  - braking_2p2_mps2_untested_on_hardware
   - real_cart_would_drive_under_a_bench_seat_until_the_3d_lidar_is_bought_and_checked   # Unitree L2 approved (D-017), not ordered, driver unverified
   - one_caster_at_a_lip_stops_the_cart   # simulation only: 20 mm needs 0.5 m/s, 25 mm 0.6, 30 mm 0.85; no wheel or torque change helps; issue #25
   - nothing_looks_behind_the_cart
@@ -74,5 +73,3 @@ known_issues:
   - no_light_on_the_cart_says_who_drives
   - vl53l1x_and_imu_on_pi_i2c_untested
   - rtk_corrections_no_internet_link
-  - joint_states_rate_ignored
-  - camera_rate_software_rendering

@@ -1,5 +1,20 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-27 (stale code, comments and settings) · Claude, for Jih · clean/stale
+Goal: Jih, 27 Dec (UTC): "look everywhere for stale code, stale everything, bad info anything". This is the code; the pages are another pull request.
+Removed: seven parts nobody uses any more from `params/components.yaml` (ultrasonics, rear camera, Teensy, USB-I2C bridge, LTE router, 24 V 50 Ah
+battery, aluminium base plate; why: D-011, D-013, D-015); the `--views` option of `tools/street_view_walk.py`, which wrote a file for a
+Gazebo tool that is gone; three keys of the old Discord bot (D-006) in `.env.example`; three Gazebo or solved issues in `log/state.yaml`.
+Moved: `tools/base_sizing.py` into its report of 2 Dec, the only place that uses it.
+Corrected: 16 Unity files said they had never run in Unity, which they do since 10 Dec; four skills still waited for Adrian's approval of mass and
+geometry (paused by D-031) or said Unity has no tests for lips and braking; `params/cart.yaml` said there is no CAD; error messages told people to
+run `colcon build` for the campus; the Pi's line in the parts list lacked routing (D-033).
+Evidence: `params/cart.yaml` has the same values; `tools/check_cart.py --quick`, the placement, power and mass tools and `base_sizing.py` print
+the same as before, apart from one corrected sentence and run times; the C# is the same once comments are taken out. Not run in Unity.
+Found, not changed: two Unity drive tests still ask for 0.9 and 0.85 m/s, but the cart does 0.60 at most since 26 Dec (`CartCampusTests` route,
+`CartDriveTests` lips), so the route test asks for more than the cart can do and the last column of the lip table no longer matches Gazebo's. They need a run in Unity.
+Next: the Gazebo-only options of `tools/gen_campus.py` and the unused C# methods, after campus round 6.
+
 ## 2026-12-27 (which computer does what, and other outdated facts) · Claude, for Jih · docs/computers-and-status
 Goal: Jih, 27 Dec (UTC): the docs match tonight's decisions: "the Jetson runs the AI; the Raspberry Pi 5 does routing, the controller and
 everything low level. Andre's averages keep the rerouting timing." The AI is for a stuck cart, tested in simulation only.

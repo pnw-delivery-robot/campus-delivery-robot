@@ -28,7 +28,7 @@ def generate_launch_description():
     # where the LiDAR is, and the cart's own outline so it does not take its brackets and wheels for obstacles
     mount = {"lidar_x": float(lid[0]), "lidar_y": float(lid[1]), "lidar_yaw": float(lid[5]),
              "body_x_min": float(fp["x_min"]), "body_x_max": float(fp["x_max"]), "body_half_width": float(fp["half_width"])}
-    # forward 3D LiDAR (proposed, issue #23): present when params/cart.yaml has sensors.lidar3d
+    # forward 3D LiDAR (approved in D-017, not bought): present when params/cart.yaml has sensors.lidar3d
     l3 = s.get("lidar3d")
     body = params["body"]
     top = max(body["mast"]["z_max"] + 0.025, (l3["pose"][2] + 0.05) if l3 else 0.0) + 0.05     # the cart's height plus 5 cm

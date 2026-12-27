@@ -5,9 +5,8 @@
 #   micromamba create -f environment.yml      # or: conda env create -f environment.yml
 #   micromamba activate cart-sim
 #
-# The same packages exist for linux-aarch64, osx-arm64 and win-64 on RoboStack. osx-arm64 solves
-# (2026-12-02, dry run: 686 packages, about 880 MB, needs macOS 14 or newer) but has not been run yet;
-# only linux-64 has. Native Ubuntu + apt (packages.ros.org) is the other supported route.
+# The same packages exist for linux-aarch64, osx-arm64 and win-64 on RoboStack. osx-arm64 (macOS 14 or newer)
+# installs, builds and starts the teleop on one Mac; only linux-64 is verified. Native Ubuntu + apt (packages.ros.org) is the other supported route.
 name: cart-sim
 channels:
   - robostack-jazzy
