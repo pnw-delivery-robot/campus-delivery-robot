@@ -272,15 +272,15 @@ limit and turned the cart onto its nose.
 
 | Part | Numbers | Source |
 | --- | --- | --- |
-| Body | `body.mass` 13.5 kg at `body.com`; Gazebo's box inertia; collision boxes frame, bucket, mast, front post | params (cart.json `body`, copied whole since 18 Dec); boxes as `gen_model.py` |
-| Driven wheels | 1.0 kg, r 0.1 m, solid-cylinder inertia, hinge to the body, axle damping 0.01 N.m.s/rad | params; damping chosen, from the Gazebo model |
+| Body | `body.mass` 18.85 kg at `body.com`; Gazebo's box inertia; collision boxes frame, bucket, mast, front post | params (cart.json `body`, copied whole since 18 Dec); boxes as `gen_model.py` |
+| Driven wheels | 0.83 kg, r 0.096 m, solid-cylinder inertia, hinge to the body, axle damping 0.01 N.m.s/rad | params; damping chosen, from the Gazebo model |
 | Motors | hinge motor aiming at the ramped wheel speed; torque at most `min(limit, stall x (1 - w/w0))` helping, `min(limit, stall x (1 + w/w0))` braking: stall 9.18 N.m, no load 84 rpm, limit `sim_torque_limit` 4.59 N.m (`WheelTorqueLimitNm` changes it) | params; the DC line is ours: Gazebo had a flat 4.59 N.m cap |
-| Casters | fork 0.3 kg on a swivel pin (`pin_x`, `pin_y`, 0.05 m above the axle; inertia 3e-4, 3e-4, 2e-4; damping 0.005), wheel 0.4 kg, r 0.075, `trail` 0.04 behind, axle damping 0.002 | params; fork height, inertia and dampings chosen, from the Gazebo model |
+| Casters | fork 0.5 kg on a swivel pin (`pin_x`, `pin_y`, 0.05 m above the axle; inertia 3e-4, 3e-4, 2e-4; damping 0.005), wheel 0.5 kg, r 0.075, `trail` 0.04 behind, axle damping 0.002 | params; fork height, inertia and dampings chosen, from the Gazebo model |
 | Tyres | friction 0.9 static and dynamic, combined with the ground by Maximum (the tyre's number is the contact's, as in Gazebo's DART build); sphere colliders of the wheel's radius | params; combine ours |
 | Solver | 0.02 s step, 100 position and 100 velocity iterations, contact offset 0.02 m, spin limit 200 rad/s | ours (fewer iterations let a stopped cart creep down a 1:12 ramp: 0.039 m/s at 30/10) |
 
 At 0.85 m/s, the limit until 26 Dec, the wheel turned at 81 of the motor's 84 rpm and each motor had only 0.31 N.m left. At
-today's limit of 0.60 m/s it turns at 57 rpm and has about 2.9 N.m (by the torque line; the drive tests have not run since). The lawn's drag is applied as forces at the wheels and the
+today's limit of 0.60 m/s on the 192 mm wheel it turns at 60 rpm and has about 2.6 N.m left (by the torque line; the drive tests have not run since). The lawn's drag is applied as forces at the wheels and the
 motors answer it (`LawnDrag.cs`). `CartAgent.SetPayload(kg, at)` adds a load at a point on the cart;
 `CartAgent.PlaceAt(position, rotation)` moves the cart and its running gear together. The ML-Agents actions and
 observations are unchanged.

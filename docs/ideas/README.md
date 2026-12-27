@@ -21,21 +21,23 @@ These had their pass line written before the run:
 
 | Idea | What happened | Kept? | Where |
 | --- | --- | --- | --- |
+| Ask Claude why the cart stopped, through ROS MCP | 24 of 24 known causes right, but a plain script got 24 too; 5 of 5 breakdowns nobody had listed, where the script got none. ROS MCP has no lock of its own | Kept, computer only; the script is the one for the cart | [page](2026-12-25-ros-mcp.md) |
+| Inspect AI as the scorer for tests of an AI | Scores saved answers for free; asking Claude by itself needs a paid key | Kept for tests of AI | [page](2026-12-25-inspect-ai.md) |
 | SUMO: people from a class timetable, with the cart among them | The cart got stuck on none of 60 trips. **But the day's shape failed:** our invented people bunch at class changes about four times more than published counts | Kept for where and when it is busy, not for how many people | [record](2026-12-26-sumo-class-change.md) |
 | MiroFish's engine: made-up students read news and change their plans | Too slow on our computer, and the students copied each other | Dropped | [record](2026-12-26-mirofish-crowd.md) |
 | AgentSociety: made-up people who also move over a map | Not run: it needs a paid language model, and a study found its trips far from real ones | Not now | [record](2026-12-26-agentsociety.md) |
 
-## Tested, still in review
+## Tested on the current cart
 
-These are in open pull requests, so the numbers can still change.
+In simulation only. The numbers are from 24 to 26 December.
 
 | Idea | What happened | Kept? | Where |
 | --- | --- | --- | --- |
-| Two small wheels in front, so that a shove does not tip the cart | Dangerous trips about halved in the hard test | Kept in the drawing | [pull request 73](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/73) |
-| Join the motor leads through a resistor to hold the cart on a ramp | Slowed it, but it still crept at 6 to 13 cm/s | Dropped, a spring brake on each wheel instead | the same pull request |
-| Lidar for finding the position | No gain in the hard test; not tried on the whole route | Not now | the same pull request |
-| Four driven wheels with a rocking axle | Gets over lips up to 45 mm, but is heavier, slower and about $370 more | Waits until the route's lips are measured | the same pull request |
-| Stop whenever commands or sensors go silent | 6 of 200 simulated curb runs drove off the edge before, none after. It stops for nothing about 75 times per 100 m | Kept; the false stops still need work | [pull request 74](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/74) |
+| Two small wheels in front, so that a shove does not tip the cart | Dangerous trips about halved in the hard test | Kept in the drawing | [report](../reports/2026-12-25-anti-tip-s30/README.md) |
+| Join the motor leads through a resistor to hold the cart on a ramp | Slowed it, but it still crept at 8 to 15 cm/s by our sums | Dropped, a spring brake on each wheel instead | [report](../reports/2026-12-24-whole-cart-check/README.md) |
+| Lidar for finding the position | No gain in the hard test; not tried on the whole route | Not now | [report](../reports/2026-12-25-failure-rate/README.md) |
+| Four driven wheels with a rocking axle | Gets over lips up to 45 mm, but is heavier, slower and about $370 more | Waits until the route's lips are measured | [report](../reports/2026-12-25-failure-rate/README.md) |
+| Stop whenever commands or sensors go silent | 6 of 200 simulated curb runs drove off the edge before, none after. It stops for nothing about 75 times per 100 m | Kept; the false stops still need work | [cart_perception](../../cart_perception/README.md) |
 
 ## On the list, no result yet
 
@@ -43,7 +45,5 @@ Jih asked on 25 December for the ones that suit our cart to be tried. Being list
 
 | Tool | What we want to find out |
 | --- | --- |
-| Inspect AI, a free tool for testing AI | Can it hold our pass lines and rerun them for us? |
-| ROS MCP, which lets Claude read and drive a ROS robot | Can it tell us why the cart stopped? In simulation only |
 | EmbodiedSplat, which turns a phone scan into a simulated room | Is one scanned hallway good enough to drive in? |
 | CityWalker, which learned to walk from city videos | Does its path match our planner's on the same clip? |

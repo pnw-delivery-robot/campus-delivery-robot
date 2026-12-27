@@ -1,0 +1,46 @@
+# What the cart's logger writes down. docs/cart-log.md
+# One line per topic; a topic nobody sends costs nothing and is picked up when it appears.
+# A new small topic (a "hand override" event, say) only needs a line here: tools/read_log.py shows the changes of
+# any Bool or String it does not know.
+topics:
+  # what was asked, and by whom
+  - /cmd_vel_joy                  # gamepad
+  - /cmd_vel_key                  # keyboard
+  - /cmd_vel_auto                 # autonomy
+  - /cmd_vel_in                   # the winner, before the safety monitor
+  - /cmd_vel                      # what the safety monitor let through to the motors
+  - /drive/mode
+  - /drive/pad                    # which gamepad may drive, or why none; the make of a pad, never its address
+  - /drive/auto_locked
+  - /drive/inch
+  - /drive/hold
+  - /drive/resume
+  # why it stopped
+  - /perception/safety            # the first word is the reason
+  - /perception/stop
+  - /perception/curb
+  - /perception/drop_left
+  - /perception/drop_right
+  - /perception/drop_ahead
+  - /perception/curb_speed_limit
+  - /perception/clear_3d          # one distance, not the cloud
+  - /perception/clear_3d_near
+  - /perception/front_3d          # a line of text: counts and a distance
+  # the cart itself. Nothing sends these four yet; a driver has to use these names (or change them here)
+  - /odom
+  - /gps/fix
+  - /battery_state                # sensor_msgs/BatteryState
+  - /diagnostics                  # diagnostic_msgs/DiagnosticArray: motor driver faults
+  - /rosout                       # warnings and errors of every program
+# NEVER add (CLAUDE.md rule 3: nothing that shows people):
+#   camera images and /perception/image_annotated, /perception/detections_2d;
+#   /lidar3d/points (also about 100 times bigger than everything above together);
+#   /perception/obstacles and /perception/markers: they follow each person near the cart;
+#   /scan: outlines of legs and where people walked, and several times bigger than everything above together. The distance
+#     the cart stopped for is in /perception/safety. rosbag2 cannot thin a topic out, and a thinner one still shows people.
+
+limits:
+  max_total_mb: 2000              # all logs together; above this the oldest file goes
+  keep_free_mb: 2000              # always left free on the disk; logs give way first, and then the logger pauses
+  file_minutes: 10                # a new file this often ...
+  file_mb: 50                     # ... or at this size
