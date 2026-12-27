@@ -9,6 +9,7 @@ the rest from public photos and the 2023 aerial, looked at, never copied. Simula
 import math
 
 import numpy as np
+from geo2d import point_in_ring
 
 # Plan frame: metres, x east, y north, origin in the middle of the building. Everything in this frame is
 # "floor plan, exterior only": the outer wall line and where glazing and doors meet it, nothing of the inside.
@@ -266,15 +267,6 @@ def inset(ring, t):
     return out
 
 
-def _inside(ring, x, y):
-    """Even-odd test of a point against a ring."""
-    c = False
-    for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
-        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
-            c = not c
-    return c
-
-
 def overhang(outer, inner, tuck):
     """Rectangles covering what lies inside the axis-aligned ring outer and outside inner shrunk by tuck (both in
     the plan frame, counter-clockwise): the underside of an overhang down to just behind the walls below it."""
@@ -286,7 +278,7 @@ def overhang(outer, inner, tuck):
         run = None
         for x0, x1 in zip(xs, xs[1:]):
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-            if _inside(outer, cx, cy) and not _inside(inner, cx, cy):
+            if point_in_ring(cx, cy, outer) and not point_in_ring(cx, cy, inner):
                 run = (run[0], x1) if run else (x0, x1)
                 continue
             if run:
