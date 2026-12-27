@@ -23,25 +23,18 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import re
 import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
 
+import xy_args
+from geo2d import point_in_ring
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "worlds_src" / "indiana"
 NAMES = {0: "lawn", 80: "pavement", 160: "car surface", 240: "paving at road level"}
-
-
-def _protect(argv: list) -> list:
-    return ["xy:" + a if re.fullmatch(r"-?\d+(\.\d+)?,-?\d+(\.\d+)?", a) else a for a in argv]
-
-
-def _xy(s: str) -> tuple:
-    x, y = s.removeprefix("xy:").split(",")
-    return float(x), float(y)
 
 
 DEFAULT_SHARE = ROOT / "build/campus"     # tools/unity_look/build_all.py's default --work
@@ -53,15 +46,6 @@ def find_share(arg=None):
         if (p / "campus/levels.npz").exists():
             return p
     raise SystemExit("no built campus: run python tools/unity_look/build_all.py, or give --share <its --work>")
-
-
-def _inside(x: float, y: float, poly: list) -> bool:
-    n, c = len(poly), False
-    for i in range(n):
-        (x1, y1), (x2, y2) = poly[i][:2], poly[(i + 1) % n][:2]
-        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
-            c = not c
-    return c
 
 
 class Surface:
@@ -86,7 +70,7 @@ class Surface:
         self.open = [r["pts"] if isinstance(r, dict) else r for r in truth.get("roofed_areas", []) + truth.get("courtyards", [])]
 
     def at(self, x: float, y: float):
-        if any(_inside(x, y, p) for p in self.solid) and not any(_inside(x, y, p) for p in self.open):
+        if any(point_in_ring(x, y, p) for p in self.solid) and not any(point_in_ring(x, y, p) for p in self.open):
             return "building"                             # a solid block in the simulator: no way through
         for a, x0, x1, y0, y1 in self.maps:
             if x0 <= x < x1 and y0 < y <= y1:
@@ -180,7 +164,7 @@ def main():
     ap.add_argument("--min", type=float, default=3.0, help="lines: list stretches with at least this many metres on lawn")
     ap.add_argument("--look", default=None, help="lines: write a picture of each listed stretch here")
     ap.add_argument("--json", default=None)
-    a = ap.parse_args(_protect(sys.argv[1:]))
+    a = ap.parse_args(xy_args.protect(sys.argv[1:]))
     share = find_share(a.share)
     if a.what == "indoor":
         res = indoor_links(share)
@@ -190,7 +174,7 @@ def main():
         return 0
     s = Surface(share)
     if a.what == "at":
-        x, y = _xy(a.arg)
+        x, y = xy_args.pair(a.arg)
         print(f"({x}, {y}): {s.at(x, y) or 'off the map'}" + ("" if s.sharp(x, y) else "  (from the 25 cm picture)"))
     elif a.what == "trace":
         d = json.loads(Path(a.arg).read_text())

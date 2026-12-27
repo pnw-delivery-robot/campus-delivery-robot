@@ -23,6 +23,7 @@ deliverables:
   decision_logger: in_progress   # D-028; first real read done and checked by Jih, daily read on; publishing to log/DECISIONS.md not tried yet
   code_checks: working   # 26 Dec: tools/quality/, new findings only; planted faults found (LOG)
   overview_docs: working   # GOAL, how-it-works, ideas (25 Dec), current-design (26 Dec); links checked; the idea template not used yet
+  ask_cart: working   # 26 Dec, computer only, pretend sensors: docs/ideas/2026-12-25-ros-mcp.md
   agent_skills: working   # 24 Dec: cad-orchestrator written, no round run yet (LOG)
   campus_crowds: in_progress   # 26 Dec: invented people from a partly guessed timetable, SUMO; cart stuck 0 of 60 trips; shape of a day fails; MiroFish's engine dropped; not in Unity; simulation only
   robustness_dr: working   # simulation only

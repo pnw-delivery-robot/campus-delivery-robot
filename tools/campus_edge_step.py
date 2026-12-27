@@ -17,23 +17,13 @@ from __future__ import annotations
 
 import argparse
 import math
-import re
 import sys
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-
-def _protect_points(argv: list) -> list:
-    """argparse takes "-72,-261.2" for an option. Mark every x,y pair so that it reads as a value."""
-    return ["xy:" + a if re.fullmatch(r"-?\d+(\.\d+)?,-?\d+(\.\d+)?", a) else a for a in argv]
-
-
-def _xy(s: str) -> tuple:
-    x, y = s.removeprefix("xy:").split(",")
-    return float(x), float(y)
+import xy_args  # noqa: E402 - after the path
 
 
 def steps(points: dict, a, b, raised_right: bool, every: float = 4.0, near: float = 0.5, far: float = 2.0) -> list:
@@ -65,9 +55,9 @@ def main():
     ap.add_argument("--near", type=float, default=0.5, help="m from the line where each side's band starts")
     ap.add_argument("--far", type=float, default=2.0, help="m from the line where it ends (to compare two "
                     "surfaces with a strip between them, e.g. a walk and a car park: --near 1.5 --far 3.5)")
-    a = ap.parse_args(_protect_points(sys.argv[1:]))
+    a = ap.parse_args(xy_args.protect(sys.argv[1:]))
     import campus_lidar
-    pa, pb = _xy(a.a), _xy(a.b)
+    pa, pb = xy_args.pair(a.a), xy_args.pair(a.b)
     rows = steps(campus_lidar.load_points(), pa, pb, a.raised == "right", a.every, a.near, a.far)
     vals = [r[1] for r in rows if r[1] is not None]
     print("step, cm, every %.0f m: " % a.every + " ".join("--" if r[1] is None else f"{r[1] * 100:.0f}" for r in rows))

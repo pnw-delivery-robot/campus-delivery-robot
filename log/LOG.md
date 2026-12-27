@@ -17,6 +17,47 @@ from autonomy to the keyboard ends (zero for 0.5 s, then 0.5 s until the mux let
 Didn't finish: no real pad, LiDAR or cart. With both LiDARs dead only a drop-off stops it: the person is the lookout.
 Next: Jih runs `tools/check_pad.py` with the real pad (it now asks for X too), then unplugs each LiDAR with the wheels off the ground.
 
+## 2026-12-26 (a reviewer for what the checks cannot see) · Claude, for Jih · feat/code-reviewer
+Did: `.claude/agents/code-reviewer.md`, an agent that reads one change and reports. It looks for what `tools/quality/check.py` cannot find.
+`tools/quality/review_case/` is a made-up change to test it with. CLAUDE.md section 9 says when to use it.
+Evidence: one run, 26 Dec: 8 of 8 planted faults, no false alarm, two real extras (`review_case/README.md`). One run says little about how
+often it misses; repeat it after every edit.
+Not done: it does not run in CI. That would need a paid API key.
+
+## 2026-12-26 (the dated reports in one index, dead links found by CI) · Claude, for Jih · docs/links-and-index
+Goal: Jih, 26 Dec: "clean the docs and everywhere".
+Did: `docs/reports/README.md` lists all 48 reports by subject and says they describe their own day; `docs/reports/` had no page of its own.
+`tests/docs_links_check.py`, new in CI, fails on a link or a file path that leads nowhere in the pages and skills that describe today, and
+on a report that the index misses. The log, the decisions and the dated reports are not read: they may name what is gone.
+Found by it and fixed: `cad-iterate` sent people to `cad/src/body.py`, which is gone; two paths in `docs/unity/python-bridge.md`.
+Not checked: addresses on the web, and anchors inside a page.
+Also: `tools/quality/check.py` read types from whatever Python packages a computer had, so CI found problems that a run at home did not.
+It no longer looks at installed packages: two environments, one with numpy and shapely and one without, now both count 957.
+
+## 2026-12-26 (one copy of each small campus helper) · Claude, for Jih · clean/shared-geometry
+Goal: Jih, 26 Dec: clean the code. First the copied helpers that `tools/quality/check.py` found.
+Did: `tools/geo2d.py` (point in a ring), `tools/xy_args.py` (a place such as `-72,-261.2` on the command line) and `tools/masks.py`
+(grow, shrink, blur) replace the copies in twelve campus tools. Three unused names removed on the way. Tests in `tools/tests/`.
+Left on purpose: the copies inside `tests/unity_*_check.py`, because a check that shares code with what it checks cannot find that
+code's mistakes. The copies in the files of the running campus round wait until it is merged.
+Evidence: the campus was built twice, with the old and the new tools: every generated mesh, texture, manifest and GLB is the same, apart from
+the commit and time stamps and the code's own hash in `painted.json`. `build_all.py` passed every check on the new build. 8 new tests.
+Next: the same copies in the files of the running campus round.
+After the merge with main also in two landmark parts (`nelson.py`, `campus_items.py`): `campus_landmarks.glb` byte for byte the same.
+
+## 2026-12-27 (ask the pretend cart why it stopped) · Claude, for Jih · feat/ask-the-cart
+Goal: Jih, 25 Dec: try the new tools that suit our cart; this one is ROS MCP with Inspect AI, in simulation only.
+Did: `tools/ask_cart/`: the real mux, curb detector, 3D lidar check and safety monitor (pull request 74, `4d07596`) with pretend sensors, motors
+and route follower, in a network with no way out; ROS MCP cut down to looking; 24 frozen cases and 5 unlisted breakdowns, pass lines committed first.
+Results, COMPUTER ONLY, not Unity (Unity has no ROS 2 link): Claude 24 of 24, a script without AI 24, the monitor's first word 14. Unlisted
+breakdowns: Claude 5 of 5, script 0. `test_read_only.py` 19 passed. Pages: `docs/ideas/2026-12-25-ros-mcp.md`, `-inspect-ai.md`.
+Found: ROS MCP can drive and can be pointed at any address; rosbridge asks for no password (a small program drove the pretend cart 1.2 m).
+Neither goes on the real cart as it is.
+Speed: the pretend cart drove at 0.55 m/s, the normal speed in `params/cart.yaml`.
+The bench was tidied for the code checks on 27 Dec; on the 24 cases again the script got 24 and the first word 14. Claude was not asked again.
+Not repeated with the newer stop software that is on `main` since: it has more reasons to stop.
+Next: the script as a "why am I standing still" line on the cart.
+
 ## 2026-12-27 (a check holds the pages to the cart's size and weight) · Claude, for Jih · feat/cart-size-check
 Did: `tests/cart_size_check.py`, a CI step: the live pages must give the drawn size (or the params' limits), the empty weight, the weight limit and the drive wheels of
 today's cart. Like the speed and route checks; dated reports and the log are not read.

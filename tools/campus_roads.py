@@ -41,6 +41,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 import campus_ground as cg
+from masks import blur, morph
 
 SRC = cg.SRC
 OUT = SRC / "indiana" / "car_outline_2023_route.json"
@@ -48,22 +49,6 @@ OUT_CAMPUS = SRC / "indiana" / "car_outline_2023_campus.json"
 M, M_CAMPUS = 0.1, 0.15       # working pixel, metres: the route strip; the whole campus (the photo's own 15 cm)
 ON_CAMPUS = 30.0              # m: the photo moves an edge only this near a campus building or car park (--campus)
 MIN_AREA, MAX_HOLE, TOLERANCE, BAND, SMOOTH, GROW = 20.0, 6.0, 0.6, 2.0, 0.5, 12.0
-
-
-def _blur(a, radius):
-    return np.asarray(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius))).astype(np.float32)
-
-
-def _morph(mask, px, grow):
-    if px < 1:
-        return mask
-    try:                                   # separable: the whole campus is 26 million pixels
-        from scipy import ndimage
-        f = ndimage.maximum_filter if grow else ndimage.minimum_filter
-        return f(np.asarray(mask, bool), size=2 * px + 1, mode="constant", cval=not grow)
-    except ImportError:
-        f = ImageFilter.MaxFilter(2 * px + 1) if grow else ImageFilter.MinFilter(2 * px + 1)
-        return np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(f)) > 127
 
 
 GRID_RUN, GRID_WANDER = 60.0, 1.3     # m: an edge along the campus grid is one straight line over this length;
@@ -108,7 +93,7 @@ def _islands(car: np.ndarray, lawn: np.ndarray, bright: np.ndarray, m: float) ->
     pieces' outlines."""
     from scipy import ndimage
     from scipy.spatial import ConvexHull
-    cand = ndimage.binary_opening(lawn & _morph(car, int(0.6 / m), False), iterations=max(1, int(0.6 / m)))
+    cand = ndimage.binary_opening(lawn & morph(car, int(0.6 / m), False), iterations=max(1, int(0.6 / m)))
     lab, n = ndimage.label(cand)
     if not n:
         return np.zeros(car.shape, bool)
@@ -132,13 +117,13 @@ def _islands(car: np.ndarray, lawn: np.ndarray, bright: np.ndarray, m: float) ->
     kerbed, loose = (np.asarray(i) > 127 for i in ims)
     j = int(round(ISLAND_JOIN / m))
     lab, _ = ndimage.label(loose)
-    near = np.unique(lab[loose & _morph(kerbed, 2 * j, True)])
+    near = np.unique(lab[loose & morph(kerbed, 2 * j, True)])
     seed = kerbed | np.isin(lab, near[near > 0])
     # the rest of each island: lawn and concrete that hang together with its lawn, up to ISLAND_REACH from it (a
     # walk across it, lawn without a kerb of its own), then the outline of the whole. Not "whatever is not
     # asphalt": new asphalt is darker than the photo's asphalt test allows
     k = max(1, int(round(0.3 / m)))
-    other = _morph(_morph(lawn | bright, k, False), k, True) & car & _morph(seed, int(round(ISLAND_REACH / m)), True)
+    other = morph(morph(lawn | bright, k, False), k, True) & car & morph(seed, int(round(ISLAND_REACH / m)), True)
     lab, _ = ndimage.label(other | seed)
     whole = np.isin(lab, np.unique(lab[seed]))
     lab, n = ndimage.label(whole)
@@ -150,7 +135,7 @@ def _islands(car: np.ndarray, lawn: np.ndarray, bright: np.ndarray, m: float) ->
             continue
         pts = np.column_stack([c + sl[1].start, r + sl[0].start]).astype(float)
         d.polygon([tuple(p) for p in pts[ConvexHull(pts).vertices]], fill=255)
-    return _morph(np.asarray(im) > 127, int(round(ISLAND_KERB / m)), True) & car
+    return morph(np.asarray(im) > 127, int(round(ISLAND_KERB / m)), True) & car
 
 
 def simplify(ring: np.ndarray, tol: float) -> np.ndarray:
@@ -224,20 +209,20 @@ def trace(look: Path | None = None, campus: bool = False) -> dict:
     im = Image.open(SRC / "indiana" / src["file"]).convert("RGB").resize((W, H), Image.BICUBIC)
     a = np.asarray(im).astype(np.float32)
     R, B = a[..., 0], a[..., 2]
-    lum = _blur(0.299 * R + 0.587 * a[..., 1] + 0.114 * B, 0.2 / m)
-    warm = _blur(R - B + 100, 0.3 / m) - 100
-    spread = _blur(a.max(2) - a.min(2), 0.3 / m)
+    lum = blur(0.299 * R + 0.587 * a[..., 1] + 0.114 * B, 0.2 / m)
+    warm = blur(R - B + 100, 0.3 / m) - 100
+    spread = blur(a.max(2) - a.min(2), 0.3 / m)
     asphalt = (warm < 11.5) & (spread < 15) & (lum > 78) & (lum < 138)
     lawn = (warm > 14) & (lum < 140)
     bright = lum > 150                                         # a kerb's top (_islands)
-    lawn_isl = lawn & (_blur(R - a[..., 1] + 100, 0.3 / m) - 100 < 12)    # lawn is not red (brick, roofs)
+    lawn_isl = lawn & (blur(R - a[..., 1] + 100, 0.3 / m) - 100 < 12)    # lawn is not red (brick, roofs)
 
     old = cg.car_mask_2018()                                   # on the ground's grid
     xs, ys = x0 + (np.arange(W) + .5) * m, y1 - (np.arange(H) + .5) * m
     c = np.clip(((xs - cg.X0) / cg.RES).astype(int), 0, cg.W - 1)
     r = np.clip(((cg.Y1 - ys) / cg.RES).astype(int), 0, cg.H - 1)
     old = old[np.ix_(r, c)]
-    old = _blur(old * 255.0, 0.75 / m) > 127                       # without its 0.5 m staircase
+    old = blur(old * 255.0, 0.75 / m) > 127                       # without its 0.5 m staircase
 
     import yaml
     extra = yaml.safe_load((SRC / "pnw_hammond_extra.yaml").read_text())
@@ -247,20 +232,20 @@ def trace(look: Path | None = None, campus: bool = False) -> dict:
     for b in list(osm["buildings"]) + list(extra.get("buildings", [])) + list(extra.get("building_info", {}).values()):
         if b.get("pts"):
             d.polygon([((x - x0) / m, (y1 - y) / m) for x, y in b["pts"]], fill=255)
-    roof = _morph(np.asarray(roofs) > 127, int(3.0 / m), True)     # roofs lean on the photo, and many are asphalt-grey
+    roof = morph(np.asarray(roofs) > 127, int(3.0 / m), True)     # roofs lean on the photo, and many are asphalt-grey
     asphalt &= ~roof
     concrete = (lum > 150) & (spread < 40)
-    concrete = _morph(_morph(concrete, int(0.3 / m), False), int(0.3 / m), True)     # not painted lines
-    asphalt = _morph(_morph(asphalt, int(0.3 / m), False), int(0.3 / m), True)       # no hair-thin bits
+    concrete = morph(morph(concrete, int(0.3 / m), False), int(0.3 / m), True)     # not painted lines
+    asphalt = morph(morph(asphalt, int(0.3 / m), False), int(0.3 / m), True)       # no hair-thin bits
     # The 2018 grid says WHICH areas are car surfaces; the photo only moves their edges, by up to BAND metres.
     # Deeper inside than that it stays car surface whatever stands on it (parked cars, painted stalls), further
     # outside it never becomes one (a grey patch under a tree is not a road). In the band: asphalt-grey is car
     # surface, lawn and concrete are not, and anything else (paint, a vehicle, deep shadow) stays as it was.
-    inside, reach = _morph(old, int(BAND / m), False), _morph(old, int(BAND / m), True)
+    inside, reach = morph(old, int(BAND / m), False), morph(old, int(BAND / m), True)
     car = inside | (reach & (asphalt | (old & ~lawn & ~concrete)))
     # Further out than the band, only plain asphalt that hangs together with a known car surface is added, up
     # to GROW metres: a parking row the 2018 grid cut off, not a grey patch somewhere on a lawn.
-    way = Image.fromarray((_morph(_morph(asphalt, int(0.3 / m), True), int(0.3 / m), False) * 255).astype(np.uint8))
+    way = Image.fromarray((morph(morph(asphalt, int(0.3 / m), True), int(0.3 / m), False) * 255).astype(np.uint8))
     grown = Image.fromarray((car * 255).astype(np.uint8))
     for _ in range(int(GROW / m)):
         nxt = Image.fromarray(np.maximum(np.minimum(np.asarray(grown.filter(ImageFilter.MaxFilter(3))), np.asarray(way)),
@@ -271,9 +256,9 @@ def trace(look: Path | None = None, campus: bool = False) -> dict:
     car = np.asarray(grown) > 127
     # painted stalls and hatching at the edge of a car park leave teeth: fill notches under 4 m wide, unless
     # the photo shows lawn or concrete there
-    car |= _morph(_morph(car, int(2.0 / m), True), int(2.0 / m), False) & ~lawn & ~concrete & ~roof
-    car = _morph(_morph(car, int(0.7 / m), True), int(0.7 / m), False)               # close painted lines and joints
-    car = _morph(_morph(car, int(0.7 / m), False), int(0.7 / m), True)               # nothing narrower than 1.4 m
+    car |= morph(morph(car, int(2.0 / m), True), int(2.0 / m), False) & ~lawn & ~concrete & ~roof
+    car = morph(morph(car, int(0.7 / m), True), int(0.7 / m), False)               # close painted lines and joints
+    car = morph(morph(car, int(0.7 / m), False), int(0.7 / m), True)               # nothing narrower than 1.4 m
     if campus:
         import campus_buildings as cb
         trust = Image.new("L", (W, H), 0)
@@ -282,7 +267,7 @@ def trace(look: Path | None = None, campus: bool = False) -> dict:
             d.polygon([((x - x0) / m, (y1 - y) / m) for x, y in b["pts"]], fill=255)
         for pts in osm["parking"]:
             d.polygon([((x - x0) / m, (y1 - y) / m) for x, y in pts], fill=255)
-        trust = Image.fromarray((_morph(np.asarray(trust) > 127, int(ON_CAMPUS / m), True) * 255).astype(np.uint8))
+        trust = Image.fromarray((morph(np.asarray(trust) > 127, int(ON_CAMPUS / m), True) * 255).astype(np.uint8))
         d = ImageDraw.Draw(trust)
         for hb in extra.get("house_blocks", []):
             d.polygon([((x - x0) / m, (y1 - y) / m) for x, y in hb["pts"]], fill=0)
@@ -336,7 +321,7 @@ def trace(look: Path | None = None, campus: bool = False) -> dict:
             d.line(px(p["outer"]) + px(p["outer"][:1]), fill=(0, 255, 255, 255), width=2)
             for h in p["holes"]:
                 d.line(px(h) + px(h[:1]), fill=(255, 255, 0, 255), width=2)
-        edge = _morph(old, 1, True) & ~_morph(old, 1, False)
+        edge = morph(old, 1, True) & ~morph(old, 1, False)
         arr = np.asarray(over).copy()
         arr[edge] = (255, 0, 0)
         over = Image.fromarray(arr)
