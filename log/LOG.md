@@ -9,6 +9,7 @@ breakdowns: Claude 5 of 5, script 0. `test_read_only.py` 19 passed. Pages: `docs
 Found: ROS MCP can drive and can be pointed at any address; rosbridge asks for no password (a small program drove the pretend cart 1.2 m).
 Neither goes on the real cart as it is.
 Speed: the pretend cart drove at 0.55 m/s, the normal speed in `params/cart.yaml`.
+The bench was tidied for the code checks on 27 Dec; on the 24 cases again the script got 24 and the first word 14. Claude was not asked again.
 Not repeated with the newer stop software that is on `main` since: it has more reasons to stop.
 Next: the script as a "why am I standing still" line on the cart.
 

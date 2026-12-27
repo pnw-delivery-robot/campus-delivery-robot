@@ -5,8 +5,8 @@ import json
 import pytest
 
 pytest.importorskip("ros_mcp")
-import read_only_server as ro  # noqa: E402
-from fastmcp import Client  # noqa: E402
+import read_only_server as ro  # noqa: E402 - only when ros_mcp is installed
+from fastmcp import Client  # noqa: E402 - the same
 
 
 class Wire:
@@ -66,6 +66,7 @@ def test_acting_tools_are_refused_and_logged(server, tmp_path, monkeypatch):
     assert [x["tool"] for x in logged] == list(tries) and not any(x["allowed"] for x in logged)
 
 
-def test_the_address_cannot_be_changed(server):
+@pytest.mark.usefixtures("server")
+def test_the_address_cannot_be_changed():
     ro.ws_manager.set_ip("192.0.2.1", 9090)
     assert ro.ws_manager.ip == "127.0.0.1"

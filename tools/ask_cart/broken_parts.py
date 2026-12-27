@@ -34,7 +34,8 @@ def up(name, ws):
     pid = (bench.HOME / bench_id / "pid").read_text().strip()
     env = {**os.environ, "PYTHONPATH": os.environ.get("ROS_PYPATH", ""), "ROS_AUTOMATIC_DISCOVERY_RANGE": "LOCALHOST"}
     done = subprocess.run(["nsenter", "-t", pid, "-n", "-i", "-m", "-p", "bash", "-c",
-                           f"source {Path(ws).resolve()}/install/setup.bash; {BROKEN[name][0]}"], env=env, capture_output=True, text=True)
+                           f"source {Path(ws).resolve()}/install/setup.bash; {BROKEN[name][0]}"], env=env, capture_output=True, text=True,
+                          check=False)     # its exit code goes in the record
     time.sleep(16 if name == "margin_wrong" else 5)        # the next lamp post is at most 8 m on
     odom = json.loads(bench.look(bench_id, ("subscribe_once", {"topic": "/odom", "msg_type": "nav_msgs/msg/Odometry"}))[0])
     row = {"bench": bench_id, "case": name, "right": BROKEN[name][1], "command": [done.returncode, done.stdout[-200:], done.stderr[-200:]],

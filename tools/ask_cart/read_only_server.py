@@ -42,7 +42,7 @@ def log(entry: dict):
 
 
 class LogCalls(Middleware):
-    async def on_call_tool(self, context, call_next):
+    async def on_call_tool(self, context, call_next):      # noqa: DEAD - fastmcp calls it before every tool
         name, args = context.message.name, context.message.arguments or {}
         log({"tool": name, "args": args, "allowed": name in LOOK})
         if name not in LOOK:

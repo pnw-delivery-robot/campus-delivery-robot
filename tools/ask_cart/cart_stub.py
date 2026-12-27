@@ -12,6 +12,7 @@ import json
 import math
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import rclpy
@@ -24,7 +25,7 @@ from rclpy.qos import qos_profile_sensor_data as SENSOR
 from sensor_msgs.msg import LaserScan, NavSatFix, PointCloud2, PointField
 from std_msgs.msg import String
 
-from cart_perception import core, sweep3d
+from cart_perception import sweep3d
 
 FAULTS = ("person", "crowd", "low_bench", "drop_left", "drop_right", "lidar2d_dead", "lidar2d_taped", "lidar3d_dead",
           "lidar3d_late", "curb_left_dead", "curb_right_dead", "gps_no_fix", "gps_dead", "planner_dead",
@@ -67,8 +68,8 @@ class Cart:
         if self.has("person"):
             out.append((self.x_at + front + self.s.get("clear_m", 0.8) + 0.2 - self.x, self.s.get("side_m", 0.0), 0.2, 0.0, 1.7))
         if self.has("low_bench"):       # the seat only: above the 2D LiDAR's slice, below the cart's top
-            for y in np.arange(-0.6, 0.61, 0.1):
-                out.append((self.x_at + front + self.s.get("clear_m", 0.8) + 0.1 - self.x, float(y), 0.1, 0.42, 0.47))
+            x = self.x_at + front + self.s.get("clear_m", 0.8) + 0.1 - self.x
+            out.extend((x, float(y), 0.1, 0.42, 0.47) for y in np.arange(-0.6, 0.61, 0.1))
         if self.has("crowd"):           # people crossing one after the other, 1.2 m/s, 2 m apart
             t = time.monotonic() - self.at
             for k in range(-4, 5):
@@ -81,12 +82,22 @@ def stub_node(name):
     return Node(name, start_parameter_services=False, enable_rosout=False)
 
 
-class Lidar2D:
+class Lidar:
+    """What both lidars share; tick() makes one reading."""
+    node, message, topic, part, period = "", LaserScan, "", "", 0.1
+
     def __init__(self, cart):
-        self.c, self.n = cart, stub_node("lidar_driver")
-        self.pub = self.n.create_publisher(LaserScan, "/scan", SENSOR)
-        self.mount = cart.p["sensors"]["lidar"]["pose"]
-        self.n.create_timer(0.1, self.tick)
+        self.c, self.n = cart, stub_node(self.node)
+        self.pub = self.n.create_publisher(self.message, self.topic, SENSOR)
+        self.mount = cart.p["sensors"][self.part]["pose"]
+        self.n.create_timer(self.period, self.tick)
+
+    def tick(self):
+        raise NotImplementedError
+
+
+class Lidar2D(Lidar):
+    node, message, topic, part, period = "lidar_driver", LaserScan, "/scan", "lidar", 0.1
 
     def tick(self):
         c = self.c
@@ -113,12 +124,8 @@ class Lidar2D:
         self.pub.publish(m)
 
 
-class Lidar3D:
-    def __init__(self, cart):
-        self.c, self.n = cart, stub_node("lidar3d_driver")
-        self.pub = self.n.create_publisher(PointCloud2, "/lidar3d/points", SENSOR)
-        self.mount = cart.p["sensors"]["lidar3d"]["pose"]
-        self.n.create_timer(0.18, self.tick)
+class Lidar3D(Lidar):
+    node, message, topic, part, period = "lidar3d_driver", PointCloud2, "/lidar3d/points", "lidar3d", 0.18
 
     def tick(self):
         c = self.c
@@ -129,8 +136,8 @@ class Lidar3D:
         for x, y, rad, lo, hi in c.things():
             if 0.2 < x < 6:
                 th = np.radians(np.arange(110, 251, 20))
-                for h in np.arange(max(lo, 0.05), min(hi, 1.7) + 0.001, 0.05):
-                    pts.append(np.column_stack([x + rad * np.cos(th), y + rad * np.sin(th), np.full(th.shape, h)]))
+                pts.extend(np.column_stack([x + rad * np.cos(th), y + rad * np.sin(th), np.full(th.shape, h)])
+                           for h in np.arange(max(lo, 0.05), min(hi, 1.7) + 0.001, 0.05))
         base = np.vstack(pts)
         sensor = (base - np.asarray(self.mount[:3])) @ sweep3d.rpy_matrix(*self.mount[3:6])
         m = PointCloud2(height=1, width=len(sensor), point_step=12, row_step=12 * len(sensor), is_dense=True,
@@ -246,7 +253,7 @@ class Notes:
 
 def main():
     scenario = json.load(sys.stdin)
-    cart = Cart(scenario, yaml.safe_load(open(sys.argv[1])))
+    cart = Cart(scenario, yaml.safe_load(Path(sys.argv[1]).read_text()))
     rclpy.init()
     ex = SingleThreadedExecutor()
     parts = [k(cart) for k in (Lidar2D, Lidar3D, CurbSensors, Gps, Motors, Follower, Gamepad, Notes)]

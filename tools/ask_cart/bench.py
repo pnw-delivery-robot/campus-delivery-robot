@@ -8,6 +8,7 @@ Each bench lives in /tmp/ask_cart/ID (ASK_CART_HOME). COMPUTER ONLY, see cart_st
 """
 import argparse
 import asyncio
+import contextlib
 import json
 import os
 import signal
@@ -33,8 +34,12 @@ async def session(bench_id, calls):
     from fastmcp import Client
     from fastmcp.client.transports import StdioTransport
     cmd, args = server_command(bench_id)
-    log = open(HOME / bench_id / "server.log", "a")
-    async with Client(StdioTransport(cmd, args, log_file=log)) as c:
+    with open(HOME / bench_id / "server.log", "a") as log:
+        return await _ask(Client(StdioTransport(cmd, args, log_file=log)), calls)
+
+
+async def _ask(client, calls):
+    async with client as c:
         if calls is None:
             return await c.list_tools()
         out = []
@@ -63,16 +68,17 @@ def read(bench_id):
 def start(scenario, bench_id, ws, settle=5.0, limit=60.0):
     d = HOME / bench_id
     d.mkdir(parents=True)
-    p = subprocess.Popen(["unshare", "--net", "--ipc", "--mount", "--pid", "--fork", "--mount-proc", "--kill-child", "bash",
-                          str(HERE / "inner.sh"), str(Path(ws).resolve()), str(d)], stdin=subprocess.PIPE,
-                         stdout=subprocess.DEVNULL, stderr=open(d / "inner.log", "w"), start_new_session=True)
-    p.stdin.write(json.dumps(scenario).encode())
-    p.stdin.close()
+    (d / "scenario.json").write_text(json.dumps(scenario))
+    with open(d / "scenario.json") as given, open(d / "inner.log", "w") as log:
+        p = subprocess.Popen(["unshare", "--net", "--ipc", "--mount", "--pid", "--fork", "--mount-proc", "--kill-child", "bash",
+                              str(HERE / "inner.sh"), str(Path(ws).resolve()), str(d)], stdin=given,
+                             stdout=subprocess.DEVNULL, stderr=log, start_new_session=True)
+    (d / "scenario.json").unlink()      # the program keeps it open; the answer must not lie about in the folder
     (d / "outer_pid").write_text(str(p.pid))
     t0, wants_stop = time.time(), bool(scenario["faults"]) or scenario.get("goal_m", 400) < 100
     while time.time() - t0 < limit:
         time.sleep(1)
-        kids = subprocess.run(["pgrep", "-P", str(p.pid)], capture_output=True, text=True).stdout.split()
+        kids = subprocess.run(["pgrep", "-P", str(p.pid)], capture_output=True, text=True, check=False).stdout.split()
         if p.poll() is not None:
             break
         if not kids:
@@ -91,10 +97,8 @@ def start(scenario, bench_id, ws, settle=5.0, limit=60.0):
 
 def stop(bench_id):
     """Ends only what start() began, by its recorded process id."""
-    try:
+    with contextlib.suppress(ProcessLookupError):       # already ended
         os.killpg(int((HOME / bench_id / "outer_pid").read_text()), signal.SIGTERM)
-    except ProcessLookupError:
-        pass
 
 
 def main():

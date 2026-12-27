@@ -56,7 +56,7 @@ def right_causes():
 
 @solver
 def recorded(answers, who):
-    async def solve(state, generate):
+    async def solve(state, generate):       # noqa: ARG001 - Inspect calls every solver with both
         if who == "ai":
             f = Path(answers) / f"{state.metadata['bench']}.json"
             text = f.read_text() if f.exists() else "no answer"
@@ -67,7 +67,7 @@ def recorded(answers, who):
     return solve
 
 
-@task
+@task       # noqa: DEAD - `inspect eval` finds it by this decorator
 def ask_the_cart(run: str, answers: str = "", who: str = "ai"):
     rows = json.loads((Path(run) / "key.json").read_text())
     return Task(dataset=[Sample(id=r["case"], input=r["ask"], target=json.dumps(r["causes"]),
