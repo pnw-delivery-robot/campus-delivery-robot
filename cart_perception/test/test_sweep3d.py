@@ -108,3 +108,9 @@ def test_cloud_xyz_reads_float32_fields():
     raw["x"], raw["y"], raw["z"] = [1.0, 2.0], [0.5, -0.5], [0.1, np.inf]
     xyz = sweep3d.cloud_xyz(raw.tobytes(), 16, (0, 4, 8), 2)
     assert xyz.shape == (2, 3) and xyz[0, 1] == 0.5 and np.isinf(xyz[1, 2])
+
+
+def test_an_empty_or_almost_empty_cloud_is_no_data_not_clear():
+    for pts in (np.zeros((0, 3)), ground(n=40), box(-0.45, -0.05, -0.15, 0.15, 0.385, 0.635, n=2000)):    # the last: only the cart itself
+        r = clear(pts)
+        assert r["kind"] == "no-data" and r["clear_m"] == 0.0

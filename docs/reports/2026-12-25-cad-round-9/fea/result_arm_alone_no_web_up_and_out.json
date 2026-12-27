@@ -1,0 +1,52 @@
+{
+ "case": "arm_alone_no_web_up_and_out",
+ "mesh_mm": 2.5211,
+ "max_displacement_mm": 6.714921,
+ "findings": [
+  "yields",
+  "low_margin",
+  "bonded_edge_peak",
+  "large_displacement",
+  "bonded_edge_peak",
+  "mesh_not_converged",
+  "mesh_not_converged",
+  "large_displacement",
+  "solver_note",
+  "solver_note"
+ ],
+ "parts": [
+  {
+   "name": "antitip_arm",
+   "peak_MPa": 269.2129,
+   "peak_gauss_MPa": 276.6953,
+   "safety_factor": 1.021,
+   "peak_at_mm": [
+    158.323,
+    200.0,
+    183.887
+   ]
+  },
+  {
+   "name": "rail_piece",
+   "peak_MPa": 710.1716,
+   "peak_gauss_MPa": 479.3923,
+   "safety_factor": 0.387,
+   "peak_at_mm": [
+    160.0,
+    200.0,
+    185.0
+   ]
+  },
+  {
+   "name": "wheel_stand_in",
+   "peak_MPa": 104.1735,
+   "peak_gauss_MPa": 128.2477,
+   "safety_factor": 2.639,
+   "peak_at_mm": [
+    216.0,
+    192.4,
+    52.9
+   ]
+  }
+ ]
+}

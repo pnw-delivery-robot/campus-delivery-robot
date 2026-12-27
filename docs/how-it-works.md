@@ -25,7 +25,7 @@ Every claim in this repo should fit one of these levels. A higher level is never
 | Step | How it is meant to work | Level today | Details |
 | --- | --- | --- | --- |
 | 1. Load it | Someone puts up to 5 kg in the bucket on top. There is no lid or lock | Calculated | [current design](current-design.md) |
-| 2. Pick a route | A map of the campus walks gives the way from the Student Union to Calumet Hall, about 325 m with no street to cross. Later, Andre's rerouting picks another way when one is slow | Map and its connection to the planner checked; rerouting on the cart: idea | [routing](wiki/Routing-Interface.md) |
+| 2. Pick a route | A map of the campus walks gives the way from the Student Union to Calumet Hall, 325.5 m on the map (not measured on foot), with no street to cross. Later, Andre's rerouting picks another way when one is slow | Map and its connection to the planner checked; rerouting on the cart: idea | [routing](wiki/Routing-Interface.md) |
 | 3. Know where it is | GPS with corrections, wheel turns and a motion sensor are combined | **Idea. This is the biggest missing piece.** Simulated drives in this repo were told their true position | [architecture](architecture.md#the-gaps-that-matter-most) |
 | 4. Follow the path | ROS 2's navigation package, Nav2, steers along the route | Idea. In Unity a simple path follower does it: simulated | [Unity cart tests](unity/python-bridge.md#the-cart-in-play-mode-tests) |
 | 5. See what is ahead | A flat LiDAR looks 0.30 m above the ground, a 3D LiDAR looks for benches, two small sensors look for curbs, and a camera names what it sees | Simulated in the old simulator, Gazebo. Not in Unity. The camera part has never run | [perception](../cart_perception/README.md) |
@@ -65,13 +65,14 @@ off.** The Raspberry Pi drives and keeps it safe. The Jetson runs the camera AI 
 ## What the numbers say
 
 All simulated or calculated. The first two rows come from pull request 73, which is still in review. They use two other
-simulators, MuJoCo and our own top view, not Unity.
+simulators, MuJoCo and our own top view, not Unity. The class change row comes from a third one, SUMO.
 
 | Question | Answer | Good enough? |
 | --- | --- | --- |
 | How often does a hard 12 m test go wrong? | 15.8 % in one simulator, 11.2 % in the other | **No**, the goal is under 5 % in both |
 | How often does it not finish the whole route without help? | About 32 of 100 trips, or 15 if the tall lips were fixed first | **No** |
 | Does it stay on the path in Unity? | Yes: the whole route with nobody around, never on the lawn | Yes, for an empty campus |
+| Does it get through a class change? | Yes, on 60 of 60 trips in SUMO, among invented people. No sensor was simulated ([campus crowds](campus-crowds.md)) | Unknown until real people are counted |
 | Does it stop at curbs in Unity? | Yes: it stopped at all 4 curbs and climbed both ramps | Yes, in that test. The curb itself stops it there, not a sensor |
 | Does it get over lips? | Unity and Gazebo disagree for a slow cart | Unknown |
 | Where is a tracked person, compared with the truth? | 0.15 m off in Gazebo | **No**, the target is 0.10 m |
@@ -98,6 +99,7 @@ person is in [BLOCKERS.md](../log/BLOCKERS.md).
 | The version on `main`: parts, wiring, risks | [design-v2.md](design-v2.md), and [the CAD](../cad/README.md) |
 | Every layer of the system and what is missing | [architecture.md](architecture.md) |
 | The simulated campus, and how to run it | [Unity](unity/README.md), [how accurate it is](campus-accuracy.md) |
+| The made-up people on campus | [campus-crowds.md](campus-crowds.md) |
 | How the cart sees and stops | [cart_perception](../cart_perception/README.md) |
 | What comes next | [roadmap.md](roadmap.md) |
 | What was decided and why | [DECISIONS.md](../log/DECISIONS.md) |

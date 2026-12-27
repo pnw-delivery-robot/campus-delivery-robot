@@ -1,0 +1,83 @@
+# Slope of the outdoor route SULB to Calumet Hall, by the route team, 2026-12-25 (round 3). VERSION 1.
+# Replaces ONLY: the slope draw in out/referee/trip.py (half the runs running_walk 0-2-5 %, half curb_ramp 5-8.33-12 %, over the whole run) and ranges.yaml cross_slope.
+# basis: measured = 2018 lidar ground points in the repo, plane fits by out/team_route/slopes.py; rule = design limit, NOT seen on this route; assumed = judgement; unknown = no data.
+# No one has put a level on this route. The route does not change from trip to trip: every full trip meets the same worst places.
+# Signs as driven SULB -> Calumet: grade + = climb; cross + = left side higher. Driving back flips BOTH signs. All slopes are rise/run.
+urls:
+  lidar: "repo worlds_src/indiana/lidar (USGS 3DEP IN_Statewide_Opt2_B1_2017, flown 2018)"
+  qls: https://www.usgs.gov/ngp-standards-and-specifications/lidar-base-specification-tables
+  curb_ramp_rule: https://www.access-board.gov/ada/guides/chapter-4-ramps-and-curb-ramps/
+
+accuracy:
+  point_noise_m: {value: 0.015, basis: "measured: scatter about 5 m plane fits; the survey class allows 0.06 on smooth ground (qls)"}
+  points_per_m2: {north_of_s_237: 1.8, south_of_s_237: 0.5}
+  grade_error_1_sd: {1m: 0.027, 3m: 0.0055, 10m: 0.0009, 12m: 0.0007, note: "random part only; use the sd values in the draw"}
+  window_1m: "NOT USABLE: only about 20 % of the route can be fitted, and noise alone gives as many metres over 5 % as we see. A 1.5 m kerb ramp holds 3 to 6 points"
+  window_3m: "about 75 % of the route can be fitted, none of it south of s 240"
+  stale_since_2018: {s_m: [[57, 118], [302, 330]], basis: "surface in the 2018 echoes differs from the 2023 photo (57-118); Calumet Hall was built after both (302-330)"}
+
+measured_route:          # s = metres from the route's start by SULB
+  length_m: 329.9
+  height_change_m: {start_to_kerb: -1.08, start_to_end: -1.3, note: "the end is the 2018 car park, not today's plaza"}
+  share_pct_unchanged_straight_parts:       # steepness either way; 3 m where it can be fitted
+    window_3m:  {over_2: 12.5, over_5: 0, over_8p33: 0}
+    window_10m: {over_2: 5.2, over_5: 0, over_8p33: 0}
+  share_pct_whole_route_as_of_2018:
+    window_3m:  {over_2: 15.5, over_5: 0.1, over_8p33: 0, note: "the 0.1 is a 6-point fit at s 100, on the surface since rebuilt"}
+    window_10m: {over_2: 7.3, climb_over_2_outbound: 2.0, climb_over_2_back: 5.3, over_5: 0}
+  steepest: {s_m: [0, 17], grade_12m: -0.037, grade_3m: -0.045, basis: "measured; a CLIMB on the way back to SULB. docs/campus-sources.md says about 3 % at most: slightly too low"}
+  cross_slope_12m: {median: 0.024, p90: 0.037, max: 0.045, share_over_1_in_48_pct: 65, basis: "measured, unchanged straight parts"}
+  cross_slope_long_lean: {s_m: [158, 285], range: [0.017, 0.045], low_side: "east (left driving south)", basis: measured}
+
+draw_12m_stretch:        # 'a 12 m stretch of this route'
+  recipe: "pick one row evenly; direction +1 or -1 at 50 % multiplies grade and cross; then add N(0, sd). The pair stays together. Then add short_ramp below."
+  sd: {measured: {grade: 0.003, cross: 0.005}, stale: {grade: 0.010, cross: 0.010}, basis: "measured: fit error plus line position; stale: ASSUMED"}
+  rows:                  # [s of the middle, grade, cross, basis]
+    - [6, -0.036, 0.021, measured]
+    - [18, -0.018, -0.011, measured]
+    - [30, -0.009, -0.004, measured]
+    - [43, -0.006, 0.019, measured]
+    - [55, -0.004, -0.003, measured]
+    - [67, -0.006, -0.018, stale]
+    - [79, 0.000, -0.022, stale]
+    - [92, -0.001, -0.018, stale]
+    - [104, 0.000, -0.020, stale]
+    - [116, 0.016, 0.001, stale]
+    - [128, -0.003, -0.003, measured]
+    - [140, -0.007, -0.011, measured]
+    - [153, -0.007, -0.018, measured]
+    - [165, -0.013, -0.025, measured]
+    - [177, -0.013, -0.031, measured]
+    - [190, -0.001, -0.040, measured]
+    - [202, 0.001, -0.025, measured]
+    - [214, -0.003, -0.028, measured]
+    - [226, -0.006, -0.026, measured]
+    - [238, -0.002, -0.033, measured]
+    - [250, -0.001, -0.021, measured]
+    - [263, 0.005, -0.036, measured]
+    - [275, 0.003, -0.038, measured]
+    - [287, 0.000, -0.031, measured]
+    - [312, -0.008, 0.018, stale]
+    - [324, 0.012, 0.020, stale]
+  left_out: "the window over the kerb at s 302: that is short_ramp"
+
+short_ramp:              # a tilt of about a metre inside a flat stretch, NOT a slope under the whole run
+  kerb_at_s_302: {step_m: 0.09, basis: "measured 2018: 9 cm lower within 0.9 m, the same 7 m along the kerb, so no ramp is resolved; what is there today is unknown"}
+  slope: {low: 0.05, typical: 0.0833, high: 0.12, basis: "typical = RULE 1:12 (curb_ramp_rule); low and high ASSUMED as in ranges.yaml. NOT measured"}
+  length_m: "step / slope: 1.1 m for 9 cm at 1:12 (derived). The campus model draws 1.8 m for a 15 cm kerb: rule, not measurement"
+  number_per_trip: {low: 1, typical: 1, high: 2, basis: "ASSUMED: one at the kerb; a second at Calumet's new plaza is unknown"}
+  chance_per_12m_stretch: {value: 0.04, basis: "derived: (12 + 1.1) / 330 for one ramp"}
+  model_ramps_not_found: "the model draws ramps near s 17 (B1) and s 57 (C2); the 2018 lidar shows no step over about 2 cm at either"
+
+draw_worst_12m_of_a_trip:   # run ALL THREE; they are different places and must not be added up
+  steepest:   {s_m: [4, 16], grade: {low: 0.033, typical: 0.037, high: 0.043}, cross: {low: 0.005, typical: 0.010, high: 0.021}, direction: "down going out, UP coming back", basis: "measured; high = other line positions, rounded up"}
+  most_tilted: {s_m: [184, 242], grade: {low: 0.0, typical: 0.004, high: 0.010}, cross: {low: 0.034, typical: 0.042, high: 0.055}, direction: "low side left going out, right coming back", basis: "measured; range = strip width 1.2 to 3 m plus error"}
+  kerb_ramp:  {use: short_ramp, cross: {low: 0.0, typical: 0.02, high: 0.05}, basis: "slope from the RULE, cross ASSUMED"}
+
+old_draw:                # trip.py draw(), 20,000 trips, with its extra +-2 % on the grade
+  pct: {steeper_than_5_either_way: 50.6, climb_over_5: 25.1, steeper_than_8p33_either_way: 25.9}
+  cross: {median: 0.026, p90: 0.039, max: 0.050}
+  grade: "TOO HARSH: no 12 m stretch of the 2018 ground reaches 5 %. Only a ramp about a metre long may"
+  cross_slope: "ABOUT RIGHT for a random stretch, TOO MILD for a whole trip: every trip meets about 4 %, and leans one way for 127 m; a 12 m run cannot show the drift"
+use_rule: "Say if a run stands for a random stretch or a trip's worst places. Keep the forced case 'climb 8.33 %, 1.1 to 1.8 m, with a lip at its foot': a real ramp there would be met on EVERY trip. Do not use this file for another route."
+unknown: {calumet_plaza_and_door: "built after the lidar", rebuilt_walk_57_118: "ends 0.3 m apart in height, so 0.5 % on average; local slope unknown", s_300_ramp: "slope, lip and position", settling_since_2018: "not known"}

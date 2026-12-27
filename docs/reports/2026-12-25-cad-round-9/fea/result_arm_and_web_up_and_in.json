@@ -1,0 +1,95 @@
+{
+ "case": "arm_and_web_up_and_in",
+ "mesh_mm": 3.0,
+ "max_displacement_mm": 2.987942,
+ "findings": [
+  "yields",
+  "low_margin",
+  "bonded_edge_peak",
+  "low_margin",
+  "bonded_edge_peak",
+  "large_displacement",
+  "solver_note",
+  "solver_note",
+  "solver_note"
+ ],
+ "parts": [
+  {
+   "name": "antitip_arm",
+   "peak_MPa": 204.3252,
+   "peak_gauss_MPa": 203.3027,
+   "safety_factor": 1.345,
+   "peak_at_mm": [
+    194.398,
+    200.0,
+    94.869
+   ]
+  },
+  {
+   "name": "antitip_web",
+   "peak_MPa": 74.259,
+   "peak_gauss_MPa": 62.8696,
+   "safety_factor": 3.703,
+   "peak_at_mm": [
+    160.0,
+    200.0,
+    108.718
+   ]
+  },
+  {
+   "name": "antitip_cleat",
+   "peak_MPa": 260.7331,
+   "peak_gauss_MPa": 171.1186,
+   "safety_factor": 1.054,
+   "peak_at_mm": [
+    194.925,
+    200.0,
+    96.0
+   ]
+  },
+  {
+   "name": "antitip_block",
+   "peak_MPa": 12.9824,
+   "peak_gauss_MPa": 9.1677,
+   "safety_factor": 21.182,
+   "peak_at_mm": [
+    59.0,
+    180.0,
+    205.0
+   ]
+  },
+  {
+   "name": "rail_piece",
+   "peak_MPa": 30.3259,
+   "peak_gauss_MPa": 22.2152,
+   "safety_factor": 9.068,
+   "peak_at_mm": [
+    160.0,
+    180.0,
+    185.0
+   ]
+  },
+  {
+   "name": "cross_rail_piece",
+   "peak_MPa": 36.7311,
+   "peak_gauss_MPa": 27.2784,
+   "safety_factor": 7.486,
+   "peak_at_mm": [
+    160.0,
+    166.695,
+    185.0
+   ]
+  },
+  {
+   "name": "wheel_stand_in",
+   "peak_MPa": 453.6706,
+   "peak_gauss_MPa": 441.0766,
+   "safety_factor": 0.606,
+   "peak_at_mm": [
+    214.598,
+    196.759,
+    53.147
+   ]
+  }
+ ]
+}

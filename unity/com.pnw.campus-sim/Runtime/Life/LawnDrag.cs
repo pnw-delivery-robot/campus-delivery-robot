@@ -16,7 +16,7 @@
 //
 // WHICH WHEELS: every wheel, casters included, as in Gazebo. With the driven wheels alone the motors would never
 // notice the lawn: each side would carry 51 N of drag, and the 22.9 N a motor sustains (2.29 N.m on a 0.1 m wheel)
-// holds that up to 1.23 m/s, above the cart's 0.85 m/s top speed. Set includeCasters false to see that.
+// holds that up to 1.23 m/s, above the cart's top speed. Set includeCasters false to see that.
 //
 // HOW IT SLOWS THE CART, since 18 Dec 2026: the cart drives on its physical running gear (Runtime/Bridge/
 // CartRunningGear.cs: motored wheels, swivel casters, tyre friction), so the law is applied as forces, at each wheel

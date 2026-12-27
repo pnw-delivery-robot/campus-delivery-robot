@@ -1,0 +1,35 @@
+{
+ "material": {
+  "name": "6061-T6",
+  "E_MPa": 68900,
+  "nu": 0.33,
+  "yield_MPa": 275,
+  "density_t_per_mm3": 2.7e-09
+ },
+ "fixtures": [
+  {
+   "faces": [
+    "rail_piece_left/f:antitip_arms_and_bar.pair.3",
+    "rail_piece_right/f:antitip_arms_and_bar.kids_cagjdj~17354be4c7f4"
+   ],
+   "type": "fixed"
+  }
+ ],
+ "loads": [
+  {
+   "faces": [
+    "antitip_arm_left/f:arm.s_pploji5_make_cylinder1.1;M:arm.s_pploji5"
+   ],
+   "type": "force",
+   "vector_N": [
+    0,
+    252,
+    420
+   ]
+  }
+ ],
+ "margin": 2,
+ "mesh": {
+  "size_mm": 3.5
+ }
+}

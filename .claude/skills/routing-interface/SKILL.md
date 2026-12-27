@@ -11,20 +11,22 @@ segment, time bin, predicted and actual duration; a predictor estimates each seg
 switches when predicted time saved exceeds τ (10 s), with a 120 s backtrack penalty. Next step on
 his side: SUMO + TraCI with the real PNW campus map.
 
-Mismatch to settle with Andre: his prototype uses `v_nominal = 1.2 m/s` for edges with no history;
-the cart's `drivetrain.service_speed` in `params/cart.yaml` is 1.0 m/s. Read the value from params,
-don't hard-code either number.
+Mismatch to settle with Andre: his prototype uses `v_nominal = 1.2 m/s` for edges with no history, faster
+than the cart's `drivetrain.service_speed` in `params/cart.yaml`. Read the value from params, don't hard-code
+either number.
 
 We do **not** build his routing. We provide the robot-side contract:
 
 ## 1. Route graph
 
 - Format: Nav2 Route Server GeoJSON (`nav2_route::GeoJsonGraphFileLoader`), file
-  `cart_navigation/graphs/pnw_hammond.geojson` (to be created from the route survey, goal RG-R1).
-- Node ids: intersections and building entrances (SULB, Calumet Hall …). Edge ids: stable integers
-  (uint16 in `nav2_msgs/EdgeCost`). Edge metadata: `length_m`, `surface`, `has_lip_mm`, `name`.
+  `cart_navigation/graphs/pnw_hammond.geojson`, written by `tools/gen_campus.py` from OpenStreetMap and the aerial
+  photo; not surveyed on foot yet (goal RG-R1). Its route and size are in `docs/wiki/Routing-Interface.md`.
+- Node ids: intersections and building entrances (SULB, Calumet Hall …). Edge ids: integers
+  (uint16 in `nav2_msgs/EdgeCost`) that a campus map round can renumber, so keep the graph file with any log that
+  uses them. Edge metadata: `length_m`, `kind`, `surface`, `osm_way`, some with `name`.
 - Coordinates in the map frame used by slam_toolbox's saved map.
-- Links through a building (PNW's indoor ways, 6 links, 309 m) carry `indoor: true` and `indoor_m` in their
+- Links through a building (PNW's indoor ways, 8 links, 416.9 m) carry `indoor: true` and `indoor_m` in their
   metadata. The cart never goes indoors (Jih, 9 Dec 2026): `python tools/campus_surface.py indoor` prints their
   ids as `closed_edges` for the service below; our own planner in `tools/gen_campus.py` already leaves them out.
   Ids and geometry are unchanged by the marking.

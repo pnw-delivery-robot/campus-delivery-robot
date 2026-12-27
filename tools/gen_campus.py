@@ -936,7 +936,7 @@ def main() -> None:
         ax.set_ylim(cg.Y1 - cg.H * cg.RES, cg.Y1)
         ax.set_xlabel("x east (m)")
         ax.set_ylabel("y north (m)")
-        ax.set_title(f"PNW Hammond walkways: SULB to Calumet Hall, {length:.0f} m (red)\n"
+        ax.set_title(f"PNW Hammond walkways: SULB to Calumet Hall, {length:.1f} m (red)\n"
                      "Map data (c) OpenStreetMap contributors (ODbL); aerial: Indiana GIO 2023 (CC0). Calumet Hall traced, +/-5 m.",
                      fontsize=9)
         ax.grid(alpha=0.2)

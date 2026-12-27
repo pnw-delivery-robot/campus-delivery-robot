@@ -56,6 +56,8 @@ Yes, on paper, at the present track width (0.480 m). `cad/src/checks.py` checks 
 - **The hub** has to grip the shaft in the inner half of the wheel. goBILDA's 1310-0016-4008 is 20 mm long and 30.7 mm
   across, so it fits if the wheel is open that far on its inner side. The wheel is not chosen.
 
+**Since the second CAD round (24 Dec) a flat plate replaces this bracket:** `cad/src/drive_mount.py`, `docs/reports/2026-12-24-cad-sensor-mounts/`. As first written:
+
 Not drawn, for whoever designs the bracket: its screw holes, and how a screwdriver reaches the inner block, which sits
 behind the outer wall. Drawn solid, a bracket is about 0.37 kg in aluminium, 0.74 kg for both. The mass list has 0.8 kg
 for all brackets and fasteners of the cart, so it needs to be lighter or the list needs more.

@@ -1,14 +1,13 @@
 # Route survey: SULB to Calumet Hall
 
-Planned for Friday 2026-12-04 by Jih. Issue #14 (RG-R1). Written by Claude for Jih on 2026-12-02.
+Planned by Jih, first for Friday 2026-12-04; not walked yet. Map, stops and expected values redone on 2026-12-26 for today's route (325.5 m on the map). Issue #14 (RG-R1). Written by Claude for Jih on 2026-12-02.
 
 Everything the simulator knows about this path is a guess from maps, a 2018 lidar scan and a 2023 aerial photo.
 No curb, ramp or lip on it has been measured. This walk replaces the guesses with numbers.
 
 ![Stops on the route](route_survey_stops.png)
 
-Yellow: the path the simulator drives. Red: where the model puts the path at road level, with a ramp at each
-end. The stop positions come from the model, so a real ramp may be a few metres from its pin, or not there.
+Yellow: the planned route. Red: where the model puts it at road level, with a ramp at each end. The stop positions come from the model, so a real ramp may be a few metres from its pin, or not there.
 
 ## What is needed, and why
 
@@ -31,25 +30,26 @@ Three of the "must" rows were added on 4 December, after the roads were traced f
 walking lane beside the wall is made of, the kerbs of the diagonal drive, and where walks meet that drive.
 Twelve of the "must" rows were added on 2 December from Jih's videos and ten on 3 December from the Street View
 survey (`worlds_src/street_view/`). Stop "V" is the covered walkways and the places in those videos; it is
-not a pin on the map. Since 3 December the model has no ramp at stops B2 and C1: it has one road-level
+not a pin on the map. The model has no ramp at stops B2 and C1: it has one road-level
 stretch from B1 to C2, as the 2023 aerial photo shows. The rows for B2 and C1 stay: write "flush" if that is
 what is there. If time runs short, the ramps and
-lips (stops B to E) come first: they decide the casters. The fill-in
-copy is a Sheet in Jih's Claude account; this CSV is the same list for anyone else.
+lips (stops B to E) come first: they decide the casters. Look at B1 and E2 first: the model only assumes a ramp there, while the ones at C2 and
+E1 were read off the 2023 photo. The fill-in copy is a Sheet in Jih's Claude account, with the values from before
+26 December; use this CSV.
 
 ## Stops
 
 | Stop | What the model has there | Metres from the SULB door | Latitude, longitude |
 | --- | --- | --- | --- |
-| A | SULB door, the start | 0 | 41.584472, -87.474729 |
-| B1 | ramp down onto the drive | 17 | 41.584399, -87.474906 |
-| B2 | ramp back up | 37 | 41.584246, -87.474979 |
-| C1 | ramp down | 49 | 41.584137, -87.474980 |
-| C2 | ramp back up | 58 | 41.584055, -87.474981 |
-| D | the long walkway south | 60 to 330 | 41.583536, -87.474931 (D1 on the map) |
-| E1 | ramp down in front of Calumet Hall | 331 | 41.581971, -87.475355 |
-| E2 | ramp back up | 336 | 41.581920, -87.475355 |
-| F | Calumet Hall door, the end | 356 | 41.581743, -87.475355 |
+| A | where the walk starts, about 7 m from SULB's west door | 0 | 41.584465, -87.474725 |
+| B1 | ramp down onto the drive (assumed) | 17 | 41.584391, -87.474898 |
+| B2 | nothing: still at road level | 37 | 41.584245, -87.474976 |
+| C1 | nothing: still at road level | 49 | 41.584137, -87.474976 |
+| C2 | ramp back up, at a slant (from the photo) | 56 | 41.584069, -87.474976 |
+| D | the long walkway south | 59 to 291 | 41.583536, -87.474911 (D1 on the map) |
+| E1 | ramp down onto the drive north of Calumet Hall's lot (from the photo) | 293 | 41.581979, -87.474911 |
+| E2 | ramp back up (assumed) | 299 | 41.581918, -87.474911 |
+| F | Calumet Hall door, the end | 325.5 | 41.581722, -87.475018 |
 
 ## How to measure
 

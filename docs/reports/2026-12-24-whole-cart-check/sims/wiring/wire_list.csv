@@ -1,0 +1,89 @@
+wire,sheet,what,from,terminal,end at from,to,terminal,end at to,gauge AWG,colour,wires side by side,length m (measure first),fuse A
+1,1,battery plus,BATTERY,+,Powerpole PP45,F1 holder,in,butt splice on the holder's lead,12,red,1,0.10,none: at most 180 mm
+2,1,to the main switch,F1 holder,out,butt splice on the holder's lead,S1 main,line,ring #10,12,red,1,0.35,F1 30
+3,1,BUS,S1 main,load,ring #10,FUSE BLOCK,stud,ring for the block's stud,12,red,1,0.65,F1 30
+4,1,battery minus,BATTERY,-,Powerpole PP45,0 V BAR,stud 1,ring for the bar's stud,12,black,1,0.70,-
+5,1,motor power,FUSE BLOCK,F2,ring #8,K1,contact 1,ring M5,12,red,1,0.40,F2 20
+6,1,motor power,K1,contact 2,ring M5,ROBOCLAW,B+,ferrule,12,red,1,0.25,F2 20
+7,1,"RoboClaw minus: bolted, pull-tested",ROBOCLAW,B-,ferrule,0 V BAR,stud 2,ring for the bar's stud,12,black,1,0.35,-
+8,1,"return diode, anode",K1,contact 2,ring M5,D1,both ~ tabs,two push-on 6.3 mm,12,red,1,0.25,F2 20
+9,1,"return diode, cathode",D1,+ tab,push-on 6.3 mm,FUSE BLOCK,stud,ring for the block's stud,12,red,1,0.30,F1 30
+10,1,"left motor, drive side",ROBOCLAW,M1A,"ferrule, F9 holder spliced in",K2,"14, through F9",ferrule,16,blue,1,0.40,F9 10
+11,1,"right motor, drive side",ROBOCLAW,M2A,"ferrule, F10 holder spliced in",K3,"14, through F10",ferrule,16,blue,1,0.40,F10 10
+12,1,left motor,K2,11,ferrule,LEFT DRIVE,motor lead 1,3.5 mm bullet,16,blue,1,1.00,F9 10
+13,1,left brake resistor,K2,12,ferrule,LEFT DRIVE,R3 tag 1,"soldered, sleeve",16,white,1,1.00,-
+14,1,"left motor, other side",ROBOCLAW,M1B,ferrule,LEFT DRIVE,splice SL: motor lead 2 and R3 tag 2,3-way lever splice,16,grey,1,0.85,F9 10
+15,1,right motor,K3,11,ferrule,RIGHT DRIVE,motor lead 1,3.5 mm bullet,16,blue,1,1.00,F10 10
+16,1,right brake resistor,K3,12,ferrule,RIGHT DRIVE,R4 tag 1,"soldered, sleeve",16,white,1,1.00,-
+17,1,"right motor, other side",ROBOCLAW,M2B,ferrule,RIGHT DRIVE,splice SR: motor lead 2 and R4 tag 2,3-way lever splice,16,grey,1,0.70,F10 10
+18,1,Jetson's converter,FUSE BLOCK,F4,ring #8,15 V converter,VIN,ferrule,18,red,1,0.45,F4 5
+19,1,its minus,15 V converter,GND,ferrule,0 V BAR,screw 1,ring #8,18,black,1,0.40,-
+20,1,15 V to the Jetson,15 V converter,"VOUT, GND",ferrule,JETSON,"round plug, middle plus",5.5 x 2.5 mm plug with leads,18,red + black,2,0.25,converter
+21,1,Pi's converter,FUSE BLOCK,F5,ring #8,5 V converter,VIN,soldered,18,red,1,0.90,F5 5
+22,1,its minus,5 V converter,GND,soldered,0 V BAR,screw 2,ring #8,18,black,1,0.85,-
+23,1,5 V to the Pi: four wires,5 V converter,"VOUT, GND",soldered,RASPBERRY PI,"pins 2, 4 (5 V) and 6, 9 (0 V)",2.54 mm crimp socket,22,2 red + 2 black,4,0.20,converter
+24,1,3D LiDAR's converter,FUSE BLOCK,F7,ring #8,12 V converter,VIN,soldered,18,red,1,0.65,F7 3
+25,1,its minus,12 V converter,GND,soldered,0 V BAR,screw 3,ring #8,18,black,1,0.60,-
+26,1,12 V to the 3D LiDAR,12 V converter,"VOUT, GND",soldered,3D LIDAR (post),power plug,the LiDAR's own plug,20,red + black,2,1.00,converter
+27,1,RoboClaw logic,FUSE BLOCK,F8,ring #8,ROBOCLAW,LB+,ferrule,20,red,1,0.35,F8 1
+28,1,lights,FUSE BLOCK,F13,ring #8,S2 lights,in,push-on 6.3 mm,20,red,1,0.80,F13 2
+29,1,"right headlight, splice for the left one",S2 lights,out,push-on 6.3 mm,light R,+,5-way lever splice,20,yellow,1,0.55,F13 2
+30,1,left headlight,light R,"+, -",5-way lever splice,light L,"+, -",butt splice,20,yellow + black,2,0.60,F13 2
+31,1,headlights' minus,light R,-,5-way lever splice,0 V BAR,screw 4,ring #8,20,black,1,0.85,-
+32,1,rear light,S2 lights,out,push-on 6.3 mm,rear light,+,butt splice,20,yellow,1,0.85,F13 2
+33,1,rear light's minus,rear light,-,butt splice,0 V BAR,screw 4,ring #8 (shared),20,black,1,0.55,-
+34,1,"fan, always on",FUSE BLOCK,F13,ring #8 (shared),FAN,"+, through two 1N4007 in line",butt splice,20,red,1,0.60,F13 2
+35,1,fan's minus,FAN,-,butt splice,0 V BAR,screw 5,ring #8,20,black,1,0.60,-
+36,2,L0,FUSE BLOCK,F6,ring #8,K6,supply + and contact in,"ferrule, short link",20,green,1,0.45,F6 3
+37,2,L0,K6,contact in,ferrule,CONTROL BOARD,12V in,ferrule,20,green,1,0.45,F6 3
+38,2,K6 minus,K6,supply -,ferrule,0 V BAR,screw 1,ring #8 (shared),20,black,1,0.45,-
+39,2,loop; one 4-core cable up the mast,K6,contact out (closed when good),ferrule,E-STOP (rear mast),"MIDDLE block (the one that also opens when it comes off the button), a",ferrule,20,green,1,1.05,F6 3
+40,2,"loop, same cable",E-STOP (rear mast),"middle block, b",ferrule,radio link,in,5-way lever splice,20,green,1,0.85,F6 3
+41,2,loop,radio link,out,5-way lever splice,CONTROL BOARD,from RADIO,ferrule,20,green,1,0.25,F6 3
+42,2,"coil return, same cable",CONTROL BOARD,E2 a,ferrule,E-STOP (rear mast),"side block, a",ferrule,20,green/black,1,0.95,F6 3
+43,2,"coil return, same cable",E-STOP (rear mast),"side block, b",ferrule,CONTROL BOARD,E2 b,ferrule,20,black,1,0.95,-
+44,2,control board's minus,CONTROL BOARD,0V,ferrule,0 V BAR,screw 5,ring #8 (shared),18,black,1,0.55,-
+45,2,green button,CONTROL BOARD,"GREEN a, GREEN b",ferrule,S3 green S5 brakes,"S3, 13 and 14",ferrule,20,"green, 2 cores",2,0.95,F6 3
+46,2,brake release,CONTROL BOARD,"S5 a, S5 b",ferrule,S3 green S5 brakes,S5 contact 1,ferrule,20,"brown, 2 cores",2,0.95,F6 3
+47,2,brake release,CONTROL BOARD,"E2 a, E2 b (second wire in each)",twin ferrule,S3 green S5 brakes,S5 contact 2,ferrule,20,"violet, 2 cores",2,0.95,F6 3
+48,2,lamps,CONTROL BOARD,"red +, white +, lamps 0V",ferrule,lamps,red and white lamp,butt splice,22,"red, white, black",3,1.00,"R9, R10"
+49,2,BRAKES OFF lamp,BRAKE BOARD with K11,"amber +, amber -",ferrule,lamps,amber lamp,butt splice,22,"yellow, black",2,0.70,converter
+50,2,"pre-charge, red lamp: behind its own 1 A fuse",CONTROL BOARD,B+,ferrule,F14,holder's lead,butt splice,20,red,1,0.70,F14 1
+51,2,K1 coil,CONTROL BOARD,"K1, K1",ferrule,K1,coil,"push-on, by the maker's coil tabs",20,"green, green/black",2,0.65,F6 3
+52,2,K2 coil,CONTROL BOARD,"K2 A1, K2 A2",ferrule,K2,"A1, A2",ferrule,20,"green, green/black",2,0.30,F6 3
+53,2,K3 coil,CONTROL BOARD,"K3 A1, K3 A2",ferrule,K3,"A1, A2",ferrule,20,"green, green/black",2,0.25,F6 3
+54,2,K9 coil,CONTROL BOARD,"K9 A1, K9 A2",ferrule,K9,"A1, A2",ferrule,20,"green, green/black",2,0.25,F6 3
+55,2,chain,CONTROL BOARD,chain out,ferrule,K2,21,ferrule,20,orange,1,0.30,F6 3
+56,2,chain,K2,24,ferrule,K3,21,ferrule,20,orange,1,0.15,F6 3
+57,2,chain,K3,24,ferrule,BRAKE BOARD with K11,K7 a,ferrule,20,orange,1,0.30,F6 3
+58,2,chain,BRAKE BOARD with K11,K7 b,ferrule,CONTROL BOARD,chain in,ferrule,20,orange,1,0.40,F6 3
+59,2,RoboClaw stop input,CONTROL BOARD,"S4, sig 0V",ferrule,ROBOCLAW,S4 and the 0 V pin beside it,2.54 mm crimp socket,24,orange + black twisted,2,0.50,-
+60,2,brakes,FUSE BLOCK,F11,ring #8,K9,11,ferrule,18,red,1,0.35,F11 5
+61,2,link: both poles in series,K9,14,ferrule,K9,21,ferrule,18,red,1,0.10,F11 5
+62,2,brakes' converter,K9,24,ferrule,24 V CONVERTER,+ in,butt splice,18,red,1,0.55,F11 5
+63,2,its minus,24 V CONVERTER,- in,butt splice,0 V BAR,screw 3,ring #8 (shared),18,black,1,0.75,-
+64,2,24 V,24 V CONVERTER,"+ out, - out",butt splice,BRAKE BOARD with K11,"24V in, 0V conv",ferrule,18,"pink, black",2,0.65,converter
+65,2,brake board's own minus,BRAKE BOARD with K11,0V bar,ferrule,0 V BAR,screw 2,ring #8 (shared),18,black,1,0.25,-
+66,2,K10's coil,CONTROL BOARD,to brakes,ferrule,BRAKE BOARD with K11,RUN,ferrule,22,green,1,0.40,F6 3
+67,2,left brake coil,BRAKE BOARD with K11,"LEFT +, LEFT -",ferrule,LEFT DRIVE,left brake,"butt splice, sleeve",20,"pink, grey",2,1.00,converter
+68,2,right brake coil,BRAKE BOARD with K11,"RIGHT +, RIGHT -",ferrule,RIGHT DRIVE,right brake,"butt splice, sleeve",20,"pink, grey",2,0.85,converter
+69,3,heartbeat and sense,RASPBERRY PI,"pins PULSE, OFF, before, after, 0 V",2.54 mm crimp socket,CONTROL BOARD,Pi plug,2.54 mm crimp socket,24,5 cores,5,0.70,-
+70,3,two INA260 and K10,RASPBERRY PI,"second I2C, 3.3 V, 0 V, pin TEST",2.54 mm crimp socket,BRAKE BOARD with K11,sensor plug,2.54 mm crimp socket,24,5 cores,5,0.85,-
+71,3,motor commands,RASPBERRY PI,USB,USB A,ROBOCLAW,micro USB,micro USB,ready-made cable,cable,1,0.75,-
+72,3,2D LiDAR,RASPBERRY PI,USB,USB A,2D LIDAR,USB board,maker's plug,ready-made cable,cable,1,0.40,-
+73,3,GPS,RASPBERRY PI,USB,USB A,GPS (mast),USB-C,USB-C,ready-made cable,cable,1,1.70,-
+74,3,adapter,RASPBERRY PI,USB,USB A,USB to Ethernet,plug,-,ready-made cable,part of the adapter,1,0.25,-
+75,3,3D LiDAR,USB to Ethernet,Ethernet,RJ45,3D LIDAR (post),Ethernet,the LiDAR's own,ready-made cable,cable,1,0.95,-
+76,3,Pi to Jetson,RASPBERRY PI,Ethernet,RJ45,JETSON,Ethernet,RJ45,ready-made cable,cable,1,0.60,-
+77,3,camera,JETSON,USB 3,USB A,CAMERA (front rail),"USB-C, right angle",USB-C,ready-made cable,cable,1,0.80,-
+78,3,IMU,RASPBERRY PI,"I2C, 3.3 V, 0 V",2.54 mm crimp socket,IMU,plug,maker's plug,24,4 cores,4,0.30,-
+79,3,left curb sensor,RASPBERRY PI,"I2C, 3.3 V, 0 V, reset",2.54 mm crimp socket,curb L,header,2.54 mm crimp socket,24,5 cores,5,0.30,-
+80,3,right curb sensor,RASPBERRY PI,"I2C, 3.3 V, 0 V, reset",2.54 mm crimp socket,curb R,header,2.54 mm crimp socket,24,5 cores,5,0.55,-
+81,3,left encoder,LEFT DRIVE,encoder,maker's 4-way plug,ROBOCLAW,"EN1, +5 V, 0 V",2.54 mm crimp socket,24,"4 cores, twisted",4,0.85,-
+82,3,right encoder,RIGHT DRIVE,encoder,maker's 4-way plug,ROBOCLAW,"EN2, +5 V, 0 V",2.54 mm crimp socket,24,"4 cores, twisted",4,0.70,-
+83,2,"feed of F14: keep it SHORT, it is the only thin wire behind the 20 A fuse",K1,contact 2,ring M5,F14,holder's other lead,"the holder's own 16 AWG lead, cut to 100 mm",16,red,1,0.10,F2 20
+84,2,"K11's coil: on while the loop is good, also before green",CONTROL BOARD,GREEN a (second wire),twin ferrule,BRAKE BOARD with K11,OK,ferrule,22,green,1,0.40,F6 3
+85,2,"link at the button, 100 mm",S3 green S5 brakes,"S5 contact 1, the side that S5 a feeds",twin ferrule,S3 green S5 brakes,S5 contact 3,ferrule,22,brown,1,0.10,F6 3
+86,2,brake release: K11's coil,S3 green S5 brakes,S5 contact 3,ferrule,BRAKE BOARD with K11,S5 c,ferrule,22,brown,1,0.65,F6 3
+87,2,tells the Pi that K11 has not let go,BRAKE BOARD with K11,"K11 BACK a, K11 BACK b",ferrule,CONTROL BOARD,"plug K11 back, a and b",2.54 mm crimp socket,24,"white, 2 cores",2,0.40,F6 3
+88,3,gamepad,RASPBERRY PI,"Bluetooth: no wire. Option: USB, in the GPS's socket, for indoor tests",USB A,"GAMEPAD Bluetooth, or 3 m cable",USB-C,USB-C,ready-made cable,"cable, 3 m, clipped at the rail",1,3.00,-

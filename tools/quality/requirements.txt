@@ -1,0 +1,5 @@
+# Tools behind tools/quality/check.py, pinned so that everyone sees the same findings. All MIT.
+ruff==0.16.9
+pyright[nodejs]==1.1.414
+vulture==2.16
+lizard==1.26.2

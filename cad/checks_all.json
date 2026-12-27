@@ -1,0 +1,289 @@
+{
+  "checks_py": [],
+  "cut_files": {
+    "result": {
+      "cut_coupon": {
+        "cut_outs": 10,
+        "meant": 10,
+        "open_lines": 0,
+        "least_web_mm": 4.4,
+        "at": [
+          45.0,
+          30.0
+        ],
+        "need_mm": 2.0
+      },
+      "cut_l2_cheek": {
+        "cut_outs": 5,
+        "meant": 5,
+        "open_lines": 0,
+        "least_web_mm": 5.87,
+        "at": [
+          20.9,
+          130.4
+        ],
+        "need_mm": 2.0
+      },
+      "cut_l2_plate": {
+        "cut_outs": 8,
+        "meant": 8,
+        "open_lines": 0,
+        "least_web_mm": 6.35,
+        "at": [
+          41.0,
+          101.0
+        ],
+        "need_mm": 2.0
+      },
+      "cut_camera_plate": {
+        "cut_outs": 8,
+        "meant": 8,
+        "open_lines": 0,
+        "least_web_mm": 4.25,
+        "at": [
+          8.5,
+          6.5
+        ],
+        "need_mm": 2.0
+      },
+      "cut_estop_plate": {
+        "cut_outs": 2,
+        "meant": 2,
+        "open_lines": 0,
+        "least_web_mm": 4.85,
+        "at": [
+          44.0,
+          102.5
+        ],
+        "need_mm": 2.0
+      },
+      "cut_rear_light_plate": {
+        "cut_outs": 3,
+        "meant": 3,
+        "open_lines": 0,
+        "least_web_mm": 7.35,
+        "at": [
+          10.0,
+          10.0
+        ],
+        "need_mm": 2.0
+      },
+      "cut_gps_plate": {
+        "cut_outs": 1,
+        "meant": 1,
+        "open_lines": 0,
+        "least_web_mm": 47.33,
+        "at": [
+          50.0,
+          50.0
+        ],
+        "need_mm": 2.0
+      },
+      "cut_foot_tee": {
+        "cut_outs": 13,
+        "meant": 13,
+        "open_lines": 0,
+        "least_web_mm": 6.35,
+        "at": [
+          84.0,
+          9.0
+        ],
+        "need_mm": 2.0
+      },
+      "cut_motor_plate": {
+        "cut_outs": 12,
+        "meant": 12,
+        "open_lines": 0,
+        "least_web_mm": 3.06,
+        "at": [
+          27.0,
+          19.0
+        ],
+        "need_mm": 2.0
+      },
+      "cut_brake_plate": {
+        "cut_outs": 11,
+        "meant": 11,
+        "open_lines": 0,
+        "least_web_mm": 4.57,
+        "at": [
+          28.8,
+          53.2
+        ],
+        "need_mm": 2.0
+      },
+      "cut_outer_plate": {
+        "cut_outs": 8,
+        "meant": 8,
+        "open_lines": 0,
+        "least_web_mm": 3.75,
+        "at": [
+          51.0,
+          11.0
+        ],
+        "need_mm": 2.0
+      },
+      "cut_switch_panel": {
+        "cut_outs": 10,
+        "meant": 10,
+        "open_lines": 0,
+        "least_web_mm": 6.35,
+        "at": [
+          84.0,
+          9.0
+        ],
+        "need_mm": 2.0
+      },
+      "cut_drive_plate": {
+        "cut_outs": 19,
+        "meant": 19,
+        "open_lines": 0,
+        "least_web_mm": 2.08,
+        "at": [
+          94.0,
+          12.0
+        ],
+        "need_mm": 2.0
+      },
+      "cut_antitip_arm": {
+        "cut_outs": 9,
+        "meant": 9,
+        "open_lines": 0,
+        "least_web_mm": 7.35,
+        "at": [
+          48.0,
+          150.0
+        ],
+        "need_mm": 2.0
+      },
+      "cut_antitip_web": {
+        "cut_outs": 7,
+        "meant": 7,
+        "open_lines": 0,
+        "least_web_mm": 5.35,
+        "at": [
+          162.0,
+          99.0
+        ],
+        "need_mm": 2.0
+      },
+      "cut_floor": {
+        "cut_outs": 54,
+        "meant": 54,
+        "open_lines": 0,
+        "least_web_mm": 4.1,
+        "at": [
+          10.0,
+          120.0
+        ],
+        "need_mm": 3.0
+      },
+      "cut_tray": {
+        "cut_outs": 35,
+        "meant": 35,
+        "open_lines": 0,
+        "least_web_mm": 4.4,
+        "at": [
+          73.0,
+          388.0
+        ],
+        "need_mm": 3.0
+      }
+    },
+    "faults": []
+  },
+  "reach_and_order": {
+    "result": {
+      "screws": 208,
+      "driver_mm": [
+        100.0,
+        6.0
+      ],
+      "no_head_drawn": [
+        "screw_l2_0",
+        "screw_l2_1",
+        "screw_l2_2",
+        "screw_l2_3"
+      ]
+    },
+    "faults": []
+  },
+  "lists": {
+    "result": {
+      "drawn_parts": 635
+    },
+    "faults": []
+  },
+  "sheets": {
+    "result": {
+      "1/8 in 6061-T6": {
+        "buy": "1/8 x 12 x 12 in",
+        "have": 3,
+        "need": 3,
+        "pieces": 20,
+        "used": 0.58
+      },
+      "1/4 in 6061-T6": {
+        "buy": "1/4 x 12 x 24 in",
+        "have": 1,
+        "need": 1,
+        "pieces": 5,
+        "used": 0.61
+      },
+      "1/8 in HDPE": {
+        "buy": "1/8 x 24 x 24 in",
+        "have": 1,
+        "need": 1,
+        "pieces": 1,
+        "used": 0.62
+      }
+    },
+    "faults": []
+  },
+  "lifting": {
+    "result": {
+      "load_per_tab_n": 137.3,
+      "lift_g": 2.0,
+      "tab_arm_mm": 10.5,
+      "washer_mm": [
+        20.0,
+        2.0
+      ],
+      "washer_reaches_the_upright_leg": true,
+      "tab_factor": 53.35,
+      "bucket_floor_factor": 15.44,
+      "need": 1.5,
+      "assumed": {
+        "washer_yield_mpa": 250.0,
+        "pp_shear_mpa": 15.0,
+        "bucket_floor_mm": 3.0
+      },
+      "note": "hand sum; the box's rim itself is not checked (no figure from its maker): lift by the two top side rails"
+    },
+    "faults": []
+  },
+  "pi_antenna": {
+    "result": {
+      "corner_xyz": [
+        108.0,
+        152.5,
+        219.8
+      ],
+      "clear_mm": 20.0,
+      "metal_inside": [],
+      "note": "which corner holds the antenna is from pictures of the board, not from the maker's drawing"
+    },
+    "faults": []
+  },
+  "words": {
+    "result": {},
+    "faults": []
+  },
+  "hardware_outside_the_anti_tip_set": {
+    "drawn_pieces": 351,
+    "kg": 0.622,
+    "slot_nuts_for_drawn_screws": 123,
+    "slot_nuts_kg_at_1p5_g": 0.184
+  },
+  "failed": []
+}

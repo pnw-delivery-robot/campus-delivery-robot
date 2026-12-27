@@ -90,7 +90,7 @@ IndustryNav installs `mlagents-envs` from a source checkout instead; either work
    `RpcCommunicator.Exchange`). It hands the side-channel bytes to their channels first, then any RESET command,
    then stores the action for the cart (`RpcCommunicator.cs`, `UpdateEnvironmentWithInput`).
 3. Still in that physics step, `CartAgent.OnActionReceived` turns move and look into two wheel speeds limited by
-   cart.json (`max_speed` 0.85 m/s a wheel, `max_accel` 1.0, `max_decel` 2.5 m/s²: `DiffDrive.cs`, as Gazebo's
+   cart.json (`max_speed` 0.60 m/s a wheel, `max_accel` 1.0, `max_decel` 2.2 m/s²: `DiffDrive.cs`, as Gazebo's
    diff-drive plugin did) and hands them to the running gear (`CartRunningGear.cs`, since 18 Dec): each driven
    wheel's hinge motor aims at its speed with at most the torque the motor has at that speed (`WheelMotor.cs`,
    below), and Unity's physics moves the cart on its tyres. Without every number the running gear needs in
@@ -113,7 +113,7 @@ first picture of the episode one physics step later.
 ML-Agents' `CameraSensor` (on the cart: a `CameraSensorComponent` named `ego`, set up by `CartCameraRig`) renders
 the child camera `EgoCamera` by hand into a temporary RenderTexture of the observation's size, reads it into an
 8-bit RGB texture and PNG-encodes it (`Sensors/CameraSensor.cs`). The camera sits at `sensors.camera.pose` from
-cart.json (0, 0, 0.445 m: above the drive axle, looking straight ahead) and covers `hfov_deg` 69° across the
+cart.json (0.03, 0, 0.445 m since 25 Dec: just ahead of the drive axle, looking straight ahead) and covers `hfov_deg` 69° across the
 picture; Unity cameras take the vertical angle, so `CartCameraRig` sets 42.3° for 640 × 360. The size comes from
 cart.json (640 × 360) unless the Cart Camera Rig's Width and Height are set, or a built player gets IndustryNav's
 `--ego-width W --ego-height H` (`CampusEnv(ego_size=(W, H))`).
@@ -165,7 +165,7 @@ Both ride along with every exchange, outside the observations and actions.
    `docs/unity/campus-import.md`), then **PNW > Add Cart To Scene**, then save the scene. Without a CartSpawn the
    cart is put at the world origin.
 4. What the menu builds, in case you check or rebuild by hand (object `CampusCart`):
-   - Rigidbody: mass 16.98 kg, Automatic Center Of Mass off, centre of mass (x −0.163, y 0, z 0.254) m in the cart
+   - Rigidbody: mass 22.51 kg (26 Dec, tenth CAD round, rubber casters; 21.88 before it, 21.93 before that, 21.20 before the anti-tip wheels), Automatic Center Of Mass off, centre of mass (see `python tools/gen_model.py`) m in the cart
      frame, Interpolate **None** (interpolation would make the camera lag the physics), not kinematic.
    - Behavior Parameters: Behavior Name `CampusCart`, Team Id 0, Behavior Type **Default** (Python when one is
      listening, else the keyboard), Space Size 4, Stacked Vectors 1, Continuous Actions 3, Discrete Branches 0.
@@ -279,8 +279,8 @@ limit and turned the cart onto its nose.
 | Tyres | friction 0.9 static and dynamic, combined with the ground by Maximum (the tyre's number is the contact's, as in Gazebo's DART build); sphere colliders of the wheel's radius | params; combine ours |
 | Solver | 0.02 s step, 100 position and 100 velocity iterations, contact offset 0.02 m, spin limit 200 rad/s | ours (fewer iterations let a stopped cart creep down a 1:12 ramp: 0.039 m/s at 30/10) |
 
-At 0.85 m/s the wheel turns at 81 of the motor's 84 rpm, so each motor has only 0.31 N.m left: the cart at top speed
-cannot climb much (the params' numbers, not a choice). The lawn's drag is applied as forces at the wheels and the
+At 0.85 m/s, the limit until 26 Dec, the wheel turned at 81 of the motor's 84 rpm and each motor had only 0.31 N.m left. At
+today's limit of 0.60 m/s it turns at 57 rpm and has about 2.9 N.m (by the torque line; the drive tests have not run since). The lawn's drag is applied as forces at the wheels and the
 motors answer it (`LawnDrag.cs`). `CartAgent.SetPayload(kg, at)` adds a load at a point on the cart;
 `CartAgent.PlaceAt(position, rotation)` moves the cart and its running gear together. The ML-Agents actions and
 observations are unchanged.

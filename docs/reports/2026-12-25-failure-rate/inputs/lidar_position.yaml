@@ -1,0 +1,91 @@
+what: Lidar position error model for the steering teams. SIMULATION (3D ray cast of the drawn campus, matched to a map). Not measured. No such software exists in the repo yet.
+made: 2026-12-24, perception team, team_perception/loc.py
+use_this: recommended
+recommended:
+  needs: L2 + C1, and a lidar map RECORDED on the path with a fixed RTK position (map error 0.05 m assumed)
+  along: {availability: 0.58, sigma_core_m: 0.18, p95_m: 0.48, share_of_fixes_over_0p5m: 0.046, share_of_route_without_usable_fix: 0.26, longest_gap_m: 35}
+  across: {availability: 0.56, sigma_core_m: 0.12, p95_m: 0.37, share_of_fixes_over_0p5m: 0.023, share_of_route_without_usable_fix: 0.3, longest_gap_m: 35}
+  rate_hz: 2
+  delay_s: {low: 0.2, typical: 0.35, high: 0.6, basis: 'assumed: 0.54 s of scan gathered (mean age 0.27) + computing; 5 % of fixes late or lost on top'}
+  how_to_draw: ['path metre s picks the row of sections_recommended: [from, to, avail_along, s68_along, p95_along, avail_across, s68_across, p95_across]; null = no fix', 'error is NOT white noise: it comes
+      from the map and from what blocks the view. Draw it once per 10 m of path and hold it (blend over 2 m), add 0.02 m white noise per fix', 'draw 90 % of the holds from normal(0, s68) and 10 % as an
+      outlier of +-p95 to 2 x p95 (the cart does NOT know which)', 'availability: also draw once per 10 m, not per message. Along and across together in 85 % of the cases', 'reported sigma to give the controller:
+      0.10 m, whatever the true error; the matcher was about 2 times too sure of itself', 'a real filter must reject a fix more than 3 sigma from wheels + gyro, and must not drive on lidar alone in the
+      gap']
+c1_only:
+  along: {availability: 0.09, sigma_core_m: 0.13, p95_m: 0.42, share_of_fixes_over_0p5m: 0.034, share_of_route_without_usable_fix: 0.86, longest_gap_m: 165}
+  across: {availability: 0.12, sigma_core_m: 0.12, p95_m: 0.43, share_of_fixes_over_0p5m: 0.034, share_of_route_without_usable_fix: 0.83, longest_gap_m: 75}
+both_but_using_the_repo_drawing_as_map:
+  note: drawn building walls assumed 0.40 m off (1 sigma)
+  along: {availability: 0.54, sigma_core_m: 0.41, p95_m: 0.82, share_of_fixes_over_0p5m: 0.226, share_of_route_without_usable_fix: 0.26, longest_gap_m: 35}
+  across: {availability: 0.56, sigma_core_m: 0.37, p95_m: 0.77, share_of_fixes_over_0p5m: 0.189, share_of_route_without_usable_fix: 0.24, longest_gap_m: 35}
+assumed: ['range 15-25 m L2, 6-10 m C1, drawn per object by reflectivity', '0.03 m range noise, 1 deg tilt, 10 % lost points', '5-20 % of objects gone or changed; small ones moved 0.5 m, walls 0.15 m',
+  2 people within 8 m and 0.5 unmapped cars on average (Poisson), gyro heading good to 1 deg, 'lamp posts, signs, shrubs, fences and kerb edges are NOT in the drawing, so a real map may do better, above
+    all in the gap']
+sections_recommended:
+- [0, 5, 0.95, 0.16, 0.31, 0.95, 0.07, 0.18]
+- [5, 10, 0.88, 0.27, 0.57, 0.88, 0.19, 0.38]
+- [10, 15, 0.99, 0.22, 0.41, 0.99, 0.14, 0.24]
+- [15, 20, 0.97, 0.2, 0.4, 0.97, 0.13, 0.27]
+- [20, 25, 0.55, 0.25, 0.43, 0.56, 0.18, 0.35]
+- [25, 30, 0.98, 0.26, 0.51, 0.99, 0.11, 0.26]
+- [30, 35, 0.92, 0.25, 0.53, 1.0, 0.09, 0.24]
+- [35, 40, 0.62, 0.21, 0.46, 0.97, 0.08, 0.26]
+- [40, 45, 0.03, null, null, 0.06, 0.04, 0.09]
+- [45, 50, 0.35, 0.17, 0.37, 0.28, 0.14, 0.57]
+- [50, 55, 0.72, 0.16, 0.4, 0.76, 0.23, 0.44]
+- [55, 60, 0.9, 0.18, 0.37, 0.9, 0.15, 0.36]
+- [60, 65, 0.92, 0.18, 0.42, 0.91, 0.08, 0.27]
+- [65, 70, 0.62, 0.23, 0.64, 0.56, 0.1, 0.36]
+- [70, 75, 0.73, 0.33, 0.73, 0.68, 0.24, 0.78]
+- [75, 80, 0.93, 0.29, 0.56, 0.93, 0.14, 0.56]
+- [80, 85, 0.92, 0.26, 0.72, 0.92, 0.26, 0.5]
+- [85, 90, 0.92, 0.27, 0.59, 0.92, 0.29, 0.58]
+- [90, 95, 0.74, 0.54, 0.88, 0.74, 0.16, 0.43]
+- [95, 100, 0.17, 0.35, 0.52, 0.17, 0.08, 0.23]
+- [100, 105, 0.12, 0.21, 0.28, 0.12, 0.25, 0.42]
+- [105, 110, 0.66, 0.18, 0.35, 0.66, 0.2, 0.36]
+- [110, 115, 0.0, null, null, 0.0, null, null]
+- [115, 120, 0.0, null, null, 0.0, null, null]
+- [120, 125, 0.0, null, null, 0.0, null, null]
+- [125, 130, 0.0, null, null, 0.0, null, null]
+- [130, 135, 0.0, null, null, 0.0, null, null]
+- [135, 140, 0.0, null, null, 0.0, null, null]
+- [140, 145, 0.04, 0.19, 0.33, 0.01, null, null]
+- [145, 150, 0.32, 0.17, 0.43, 0.41, 0.2, 0.47]
+- [150, 155, 0.68, 0.18, 0.43, 0.78, 0.15, 0.35]
+- [155, 160, 0.86, 0.19, 0.41, 0.92, 0.09, 0.21]
+- [160, 165, 0.92, 0.08, 0.31, 0.97, 0.07, 0.19]
+- [165, 170, 0.88, 0.09, 0.23, 0.94, 0.1, 0.27]
+- [170, 175, 0.91, 0.1, 0.32, 0.96, 0.07, 0.18]
+- [175, 180, 0.56, 0.11, 0.4, 0.78, 0.06, 0.22]
+- [180, 185, 0.25, 0.18, 0.46, 0.58, 0.11, 0.37]
+- [185, 190, 0.61, 0.18, 0.36, 0.73, 0.11, 0.29]
+- [190, 195, 0.81, 0.2, 0.41, 0.86, 0.1, 0.25]
+- [195, 200, 0.89, 0.21, 0.52, 0.95, 0.06, 0.16]
+- [200, 205, 0.17, 0.21, 0.43, 0.62, 0.08, 0.28]
+- [205, 210, 0.38, 0.23, 0.61, 0.66, 0.09, 0.28]
+- [210, 215, 0.62, 0.22, 0.47, 0.76, 0.07, 0.17]
+- [215, 220, 0.69, 0.19, 0.34, 0.74, 0.08, 0.43]
+- [220, 225, 0.71, 0.15, 0.37, 0.76, 0.15, 0.34]
+- [225, 230, 0.87, 0.16, 0.42, 0.87, 0.08, 0.22]
+- [230, 235, 0.69, 0.16, 0.72, 0.69, 0.06, 0.41]
+- [235, 240, 0.43, 0.24, 0.5, 0.43, 0.11, 0.26]
+- [240, 245, 0.33, 0.27, 0.76, 0.33, 0.06, 0.2]
+- [245, 250, 0.07, 0.18, 0.29, 0.0, null, null]
+- [250, 255, 0.28, 0.14, 0.26, 0.14, 0.34, 0.47]
+- [255, 260, 0.78, 0.15, 0.34, 0.78, 0.25, 0.51]
+- [260, 265, 0.84, 0.15, 0.4, 0.84, 0.15, 0.42]
+- [265, 270, 0.93, 0.16, 0.33, 0.93, 0.08, 0.22]
+- [270, 275, 0.67, 0.14, 0.33, 0.67, 0.07, 0.22]
+- [275, 280, 0.45, 0.2, 0.39, 0.45, 0.15, 0.31]
+- [280, 285, 0.67, 0.21, 0.41, 0.67, 0.07, 0.15]
+- [285, 290, 0.13, 0.19, 0.27, 0.13, 0.06, 0.38]
+- [290, 295, 0.59, 0.1, 0.27, 0.59, 0.17, 0.38]
+- [295, 300, 0.98, 0.07, 0.28, 0.97, 0.09, 0.35]
+- [300, 305, 0.0, null, null, 0.0, null, null]
+- [305, 310, 0.09, 0.04, 0.09, 0.0, null, null]
+- [310, 315, 0.54, 0.06, 0.15, 0.0, null, null]
+- [315, 320, 0.95, 0.07, 0.13, 0.04, 0.28, 0.31]
+- [320, 325, 0.93, 0.06, 0.14, 0.12, 0.28, 0.51]
+- [325, 330, 0.94, 0.06, 0.13, 0.1, 0.19, 0.91]

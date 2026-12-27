@@ -28,8 +28,8 @@ def place_links(swivel_deg: float = 0.0):
     return links
 
 
-def cart_at(swivel_deg: float = 0.0):
-    children = [build_body()]
+def cart_at(swivel_deg: float = 0.0, lid=True):
+    children = [build_body(lid)]
     for label, shape in place_links(swivel_deg):
         shape.label = label
         children.append(shape)
@@ -42,6 +42,12 @@ def cart():
 
 
 @model
+def cart_open():
+    """Without the lid over the electronics, so the Jetson and its neighbours can be seen. This one goes to Onshape."""
+    return cart_at(lid=False)
+
+
+@model
 def cart_turning():
     """Casters swung sideways, as in a turn on the spot."""
     return cart_at(swivel_deg=90.0)
@@ -49,4 +55,5 @@ def cart_turning():
 
 if __name__ == "__main__":
     cart()
+    cart_open()
     cart_turning()

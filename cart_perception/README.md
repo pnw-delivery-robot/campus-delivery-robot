@@ -10,18 +10,176 @@ yet, so today only the logic tests run these nodes.
              ▼
 /camera/image ─► camera_fusion ──► /perception/image_annotated, /perception/detections_2d
                  (projects LiDAR tracks into the image; optional RF-DETR labels; LiDAR never dropped)
-/tof/left,right ─► curb_detector ──► /perception/curb, /perception/drop_ahead
-/scan + drop_ahead + /cmd_vel_in ─► safety_monitor ──► /cmd_vel, /perception/stop, /perception/safety
+/tof/left,right ─► curb_detector ──► /perception/curb, drop_left, drop_right, drop_ahead
+/lidar3d/points ─► front_clearance ──► /perception/clear_3d
+/scan + clear_3d + drop_left, drop_right + curb_speed_limit + /odom + /cmd_vel_in ─► safety_monitor ──► /cmd_vel, /perception/stop, /perception/safety
 ```
 
 | Node | Does | Key parameters |
 | --- | --- | --- |
-| `lidar_obstacles` | splits the scan where neighbouring points are > 0.35 m apart; clusters ≤ 1.8 m wide are obstacles, wider ones are structure (walls); nearest-neighbour tracking with velocity; "moving" above 0.4 m/s | `cluster_gap`, `max_width`, `gate` |
-| `curb_detector` | each VL53L1X is read as a near and a far zone: two ground points give the slope ahead. Up to a legal 1:12 ramp either way is `ok`; steeper falling is `drop` (so is no reading), steeper rising is `rise`. Median of 3, slope offset zeroed at start-up. Also publishes a walking-pace speed limit while the ground ahead slopes at all |
+| `lidar_obstacles` | splits the scan where neighbouring points are > 0.35 m apart; clusters ≤ 1.8 m wide are obstacles, wider ones are structure (walls); nearest-neighbour tracking with velocity; "moving" above 0.4 m/s. A tilt (`/imu`) or `/odom` older than 0.3 s is not used: nothing is called ground by an old tilt, and without `/odom` speeds are measured from the cart | `cluster_gap`, `max_width`, `gate`, `imu_timeout`, `odom_timeout` |
+| `curb_detector` | each VL53L1X is read as a near and a far zone: two ground points give the slope ahead. Up to a legal 1:12 ramp either way is `ok`; steeper falling is `drop` (so is no reading), steeper rising is `rise`. Ground at the near spot more than 8 cm under the wheels is a `drop` too ("Close to an edge"). Median of 3, slope offset zeroed at start-up. Also publishes a walking-pace speed limit while the ground ahead slopes at all |
 | `camera_fusion` | draws every LiDAR track as a box on the camera image; with `detector:=rfdetr` labels tracks that overlap a camera detection (not run yet in this repo) | `detector`, `detector_every` |
-| `safety_monitor` | corridor = cart width + 15 cm; stop inside the stopping distance (v²/2a + v·0.3 s + 0.6 m, min 0.8 m), slow down up to 2x that + 1 m, stop on a drop-off; resumes after 1 s clear; turning in place allowed | `decel`, `margin`, `buffer` |
+| `safety_monitor` | corridor = cart width + 15 cm; stop inside the stopping distance (v²/2a + v·0.3 s + 0.6 m, min 0.8 m), slow down up to 2x that + 1 m, stop on a drop-off; also stops for people about to walk in from the side; resumes after 1 s clear; turning in place allowed, slowly, but not at a drop-off, while someone walks in, or towards something close ("Turning beside something"); no movement at all while an input is silent (next section) | `decel`, `margin`, `buffer` |
 
 Mount poses come from `params/cart.yaml` (installed copy in `cart_description/share/.../params`).
+
+## Silence means stop
+
+The safety monitor sends `/cmd_vel` 20 times a second, whether or not anyone commands the cart. It sends zero:
+
+| When | Limit (parameter) | First word of `/perception/safety` |
+| --- | --- | --- |
+| no command | 0.3 s (`cmd_timeout`) | `no-command` |
+| no 2D scan, or a dead or covered 2D LiDAR (below) | 0.4 s (`scan_timeout`, `scan_min_points`, `scan_min_own`) | `no-data:2d-lidar` |
+| no 3D clearance; `front_clearance` sends none for a cloud with under 100 points in the cart's path | 0.5 s (`clear3d_timeout`; `min_cloud` in `front_clearance`) | `no-data:3d-lidar` |
+| a curb sensor is dead or never finished calibrating, each side by itself | 0.4 s (`curb_timeout`) | `no-data:curb-left`, `no-data:curb-right` |
+| a scan or cloud that is too old when it arrives, by its time stamp (a curb reading: counts as a drop-off) | 0.5 s, curb 0.3 s (`max_age`): at once | `no-data:2d-lidar`, `no-data:3d-lidar`, `drop-off` |
+| `/odom` was heard and went quiet, came too late, or is not a number | 0.3 s (`odom_timeout`) | `no-data:odom` |
+| ROS time stands still (`use_sim_time:=true` without a simulator) | 0.5 s (`clock_timeout`) | `clock-stopped` |
+
+**A silent LiDAR means stop.** The cart does not drive on with the camera instead.
+
+`/odom` that was never heard since the start does not stop the cart, because nothing publishes it on the real cart yet; the
+status says `odom=never-heard`. Set `require_odom` to true once the motor driver sends it.
+
+How long until the motors are told to stop, from the last message (the limit, plus at most one 0.05 s step; the logic tests
+check this), and how far the cart gets from 0.55 m/s **if** it brakes at the 0.8 m/s² that we assume and nobody has measured:
+
+| Goes quiet | Zero after | Distance |
+| --- | --- | --- |
+| commands, `/odom` | 0.30 to 0.35 s | 0.38 m |
+| 2D LiDAR, a curb sensor | 0.40 to 0.45 s | 0.44 m |
+| 3D LiDAR | 0.50 to 0.55 s | 0.49 m |
+
+The curb detector's speed limit is not in the table: when it is old (0.4 s) or never came, the cart goes on at 0.5 m/s at most
+(`curb_unknown_speed`). A limit that is not a number or is negative is ignored and ages like a missing one.
+
+**Do not let the cart drive itself on real ground yet:** once a silent sensor is back, the autopilot carries on by itself after 1 s.
+Jih decided on 26 Dec 2026 that it must wait for a button press; that comes with the controller code, in the next pull request.
+
+It starts stopped, and after missing data it waits for 1 s of good data. Missing data also stops reversing and
+turning. `perception.launch.py lidar3d:=false` drives without the 3D LiDAR; the status then says
+`clear3d_m=none(not-required)`. Reversing is limited to 0.3 m/s and turning to 0.4 rad/s (`reverse_limit`,
+`yaw_limit`); forward speed drops with the yaw rate, so the curve stays the same.
+
+**Nothing watches behind the cart.** It reverses at up to 0.3 m/s and does not stop for a person, a wall or an edge there.
+Whoever drives has to look. This was decided, not forgotten.
+
+**All these numbers are provisional**: chosen by hand, tried only in the logic tests (`test/test_silence.py` injects
+the faults), never on hardware. A 3D driver that sends partial turns needs a lower `min_cloud`.
+
+**Open lawn or dead LiDAR?** Under 10 returns is fine only if nearly every ray of the open 230° arrives and says
+"nothing there" (inf), with no hole wider than 5°, and at least 30 rays behind it hit the cart's own frame, and the 3D LiDAR is on. So the 2D
+driver must send the full circle: with only the front 230° the cart stops on an empty lawn, as before. How many
+returns the real frame gives is not measured. Not caught: a cover over the front only that swallows the light, so
+nothing comes back; then only the 3D LiDAR looks ahead.
+
+**Half a picture is no picture.** A scan with a hole of more than 5° in the open 230° (cut short, or rays marked NaN or 0) is no scan,
+however many points the rest has. A return from ahead of the LiDAR but inside the cart's outline, or up to 3 cm in front
+of it, is a leg at the bumper or a hand on the sensor: `obstacle`. Not caught: a LiDAR that keeps sending the same old picture with new time stamps.
+
+**Time stamps.** The age of a message is taken from its stamp. A stamp that is not set, from the future, or over 1 s
+old before the clocks ever agreed counts from arrival. Once they agreed, old means old. The same stamp
+again is the same message again, and ages from its first arrival. So keep the clocks of the two
+computers in step. What the cart drove since the scan was measured is taken off the free distance.
+
+## Close to an edge
+
+With an edge less than about 0.5 m ahead of the axle both spots of a curb sensor lie on the lower ground. That looks
+flat, so the slope alone says `ok`. The height of the near spot tells (`drop_height`, 8 cm). By geometry:
+
+| Ground | Near spot under the wheels |
+| --- | --- |
+| legal 1:12 ramp, starting right at the wheels | 4.7 cm; with the nose 1° up 5.9 cm, 2° up 7.1 cm, 3° up 8.4 cm (stops for nothing) |
+| curb of 15 cm (all curbs of the campus model) | 15 cm; with the nose 2° down 13 cm |
+| step of 10 cm (the main walk's east edge by the 2018 lidar: 6 to 30 cm) | 10 cm; with the nose 2° down 8 cm: at the limit |
+
+**Steps under 8 cm are not seen from closer than about 0.4 m**, only on the way there.
+
+- The start-up zeroing takes only ground within 4 cm of the wheels' height (`start_height`). A cart switched on at a
+  curb stays still and says `no-data:curb-...`: roll it back by hand.
+- At a drop-off the only motion left is straight back, at most 0.3 m/s. Turning on the spot moves one driven wheel
+  forward by up to 0.27 m, and the sensors cannot tell how close the edge is. Turning comes back after 1 s without a drop.
+- Nothing sees an edge **beside or behind** the cart. When it turns on the spot the casters swing 0.57 m round the
+  axle. Beside a curb a person has to watch.
+
+## Turning beside something
+
+When the cart turns on the spot its rear corners swing 0.57 m round the axle. So the monitor refuses a turn that would
+bring the cart's outline to within 5 cm (`turn_margin`) of a `/scan` point; the first word is then `too-close-to-turn`, and
+`turn=left-blocked` or `turn=right-blocked` says which way. The other way and straight driving stay free. Two looks:
+
+- the angle the cart turns while it reacts and brakes: 8.4° at 0.4 rad/s, plus the age of the scan;
+- a point about to drop out of sight is followed 60° on. The LiDAR sees 230° and the rear corners arrive long after it has
+  lost the point. The first look alone would let the rear corner hit most things.
+
+A forward curve that would touch stops the cart; a backward one goes straight back. Something already inside the 5 cm blocks
+only the direction that brings it closer. A refused turn comes back after 1 s without a reason.
+
+Tried in a small simulation, **not on hardware**: 400 turns of a full circle at 0.4 rad/s, one or two thin poles within
+0.8 m, 1 cm LiDAR noise, 0.25 s delay.
+
+| | Turns that hit a pole |
+| --- | --- |
+| before | 163 |
+| first look only | 129 |
+| both looks | 11, all with a pole behind the LiDAR's view from the start |
+
+It also refused 55 of the 237 turns that would have gone well, at places that come within a few centimetres or after more
+than the driver may have wanted to turn.
+
+**Not seen:** the 130° behind the LiDAR. Beside the cart its view ends 6 cm behind the axle at the tyres and 18 cm behind it
+at 0.57 m to the side. A thing or person further back, or who steps in there later, stops no turn. Nor does anything within
+3 cm of the outline (taken for the cart itself; ahead of the LiDAR it does stop driving forward), or lower or higher than the LiDAR's one plane at 30 cm.
+
+How much this alone holds the cart up (computed, the cart parallel to the wall). The corridor ahead counts too: a wall that
+goes on ahead less than 15 cm beside the cart stops it forward, and where it may not turn either, only straight back is left.
+
+| Place | Turn on the spot | Forward |
+| --- | --- | --- |
+| wall beside, tyre up to 6 cm away | neither way | straight; next to no curve |
+| wall beside, 7 to 35 cm | only towards the wall; away would swing the rear corner into it | gentle curves; at 10 cm and 0.55 m/s up to 0.2 rad/s away from the wall, 0.1 towards it |
+| wall beside, 36 cm or more | both ways | free |
+| 0.85 m doorway, 12 cm deep, centred, the axle from 9 cm before its middle to 15 cm past it | neither way | straight and curves up to 0.4 rad/s at 0.4 m/s |
+| 0.85 m corridor, centred | neither way | straight and curves up to 0.2 rad/s at 0.2 to 0.55 m/s |
+
+**A turn right after a doorway is not caught.** Once the axle is over 15 cm past the frame the LiDAR has lost it, but the rear
+corners are still between the posts. After any narrow place drive 0.6 m straight on before turning. The monitor could remember
+the posts once `/odom` exists.
+
+In that corridor the cart really touches after turning 20°. Straight forward (if nothing is ahead) and straight back always
+stay free, so it can drive out; a planner that only knows turning on the spot will stand still there.
+
+## People walking in from the side
+
+The monitor follows what moves in `/scan` with the tracker of `lidar_obstacles` (`core.Tracker`; run here again,
+because the obstacle message carries no speeds and may stop coming). If someone and the cart, both going on as they
+do, would come within 12 cm in the next 1.8 s (`look_ahead`, `side_margin`), the cart stops: `walking-in`. It can only
+add a stop. **It needs `/odom`, which nothing publishes yet**; until then the status says `predict=off odom=never-heard` and only the
+corridor ahead counts. Not foreseen: someone who starts, turns or steps out from behind something within about half a
+second, and things that stand still beside a curve.
+
+Changed topics: `/perception/drop_left` and `/perception/drop_right` (Bool) are new and are what the monitor reads.
+`/perception/drop_ahead` is now also true while a side is silent or calibrating. `/perception/curb` can say
+`calibrating` and `silent`. `/perception/clear_3d` is no longer sent for an empty cloud. Do not run
+`tools/wasd_teleop.py --raw` beside the monitor: both would write to `/cmd_vel`.
+
+**What the RoboClaw driver must do** (no driver is in this repo yet). If the monitor, the Pi or the USB cable dies,
+nobody is left to send zero, so the motors must stop by themselves:
+
+1. Set the RoboClaw's own timeout at start (`SetTimeout`, command 14, steps of 0.1 s) to 0.2 to 0.3 s, read it back,
+   and refuse to start if it differs. Test that polling the encoders does not keep the timeout from firing.
+2. Run its own 20 Hz timer on the steady clock: no `/cmd_vel` for 0.3 s means zero to both motors.
+3. Keep sending stop after read errors; never drop a stop command because the link is marked down.
+4. Publish `/odom` from the encoders.
+
+TODO, once something publishes measured wheel speeds: `core.WheelFault` (one per wheel) compares them with the
+speed the motor driver is really asking of that wheel, and latches a stop after 0.2 s outside its band, until a person resets it. It is tested
+but **not wired in**: no node here publishes `/odom`, so today nothing notices a dead motor or encoder.
+Do not feed it the monitor's `/cmd_vel`: when a motor is at its limit the driver slows both wheels to keep the curve, and
+in simulation that stopped 27 of 60 healthy trips; against the driver's own target, none. It cannot see a dead wheel
+below 0.15 m/s, which is all of turning on the spot at 0.4 rad/s (about 0.10 m/s a wheel).
 
 ```bash
 python -m pytest cart_perception/test                       # logic tests, no ROS needed
@@ -32,6 +190,8 @@ At the tag `gazebo-final` (history): `ros2 launch cart_bringup campus.launch.py`
 perception), `python tests/campus_perception_eval.py --lighting day` (score against ground truth, simulation
 only) and `python tests/curb_eval.py` (ToF curb detection on the test track).
 
-Known limits (MVP): 2D LiDAR only sees what crosses its plane at 22.5 cm (low curbs, tables and
+Known limits (MVP): the 3D LiDAR sees nothing small under 8 cm (`h_min`); 10 cm would mean fewer stops for nothing with
+a noisy sensor but lose 8 to 9.5 cm high bricks, shoes and hands, so it stays at 8 until the real noise is measured;
+2D LiDAR only sees what crosses its plane at 30 cm (low curbs, tables and
 overhangs are invisible to it); no classification without a camera detector; tracks live in the drifting
 wheel-odometry frame; no stereo depth yet; the RF-DETR path is untested.

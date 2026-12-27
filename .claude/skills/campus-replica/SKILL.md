@@ -53,8 +53,8 @@ Jih, 9 Dec 2026: "use multiple data as reference". One source alone got a lamp p
 4. `python tools/gen_campus.py` (graph + map), `python tools/unity_look/build_all.py` (every layer check; its
    truth check holds Unity's route, curbs and ground to the generator's), then in Unity `CampusBatch.BuildAll`
    and `CampusBatch.Screenshot` (the `unity-campus` skill), and look at the pictures.
-5. The cart still reaching Calumet Hall: no Unity test yet; `tests/campus_route_drive.py` at `gazebo-final`
-   was the last evidence.
+5. The cart still reaching Calumet Hall: `CartCampusTests.Route_SulbToCalumet_StaysOnThePaths` in Unity
+   (PlayMode; simulation only).
 6. Log entry + `docs/campus-sources.md`.
 
 ## Buildings that are not solid blocks

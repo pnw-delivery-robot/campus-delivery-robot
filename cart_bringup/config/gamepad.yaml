@@ -1,5 +1,6 @@
 # Gamepad driving with the stock joy and teleop_twist_joy packages.
-# Hold the left shoulder button (LB / L1) to drive at a walk, the right one (RB / R1) for full speed; let go
+# Hold the left shoulder button (LB / L1) to drive at a walk, the right one (RB / R1) for full speed, which
+# control.launch.py sets from drivetrain.max_speed in params/cart.yaml and is not written here; let go
 # and the cart stops (or the route follower takes over again). Left stick: forward/back and turn.
 # Button and axis numbers are the usual ones for Xbox and PlayStation pads on Linux; they are NOT checked on a
 # real pad yet. `ros2 topic echo /joy` shows the numbers of the pad in your hand.
@@ -17,8 +18,6 @@ teleop_twist_joy_node:
       x: 1                         # left stick, up/down
     scale_linear:
       x: 0.4
-    scale_linear_turbo:
-      x: 0.85                      # params/cart.yaml drivetrain.max_speed
     axis_angular:
       yaw: 0                       # left stick, left/right
     scale_angular:

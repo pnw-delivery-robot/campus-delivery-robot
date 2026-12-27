@@ -13,13 +13,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+from repo_git import git
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "docs/wiki"
 GONE = "0" * 40                  # the blob id git gives a deleted file
-
-
-def git(*args: str, cwd: Path) -> str:
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout
 
 
 def past_texts(repo: Path) -> dict[str, set[str]]:

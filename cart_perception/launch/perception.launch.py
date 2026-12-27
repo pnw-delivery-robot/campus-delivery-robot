@@ -1,6 +1,8 @@
 """Start the perception MVP. Mount poses come from the installed copy of params/cart.yaml.
 
-    ros2 launch cart_perception perception.launch.py [detector:=rfdetr] [use_sim_time:=true]
+    ros2 launch cart_perception perception.launch.py [detector:=rfdetr] [lidar3d:=false]
+
+use_sim_time:=true is for a simulator that publishes /clock; without one the safety monitor refuses to move.
 """
 import math
 import os
@@ -32,11 +34,12 @@ def generate_launch_description():
     top = max(body["mast"]["z_max"] + 0.025, (l3["pose"][2] + 0.05) if l3 else 0.0) + 0.05     # the cart's height plus 5 cm
     has_3d = LaunchConfiguration("lidar3d")
     return LaunchDescription([
-        DeclareLaunchArgument("use_sim_time", default_value="true"),
+        DeclareLaunchArgument("use_sim_time", default_value="false"),
         DeclareLaunchArgument("detector", default_value="none"),
         # ai:=false leaves out the camera node (the Jetson's half): driving and stopping must not depend on it
         DeclareLaunchArgument("ai", default_value="true"),
-        # lidar3d:=false runs the cart of D-015 (2D LiDAR and curb sensors only), for comparison
+        # lidar3d:=false runs the cart of D-015 (2D LiDAR and curb sensors only), for comparison: the safety monitor
+        # then does not ask for the 3D LiDAR, and says "clear3d_m=none(not-required)" in /perception/safety
         DeclareLaunchArgument("lidar3d", default_value="true" if l3 else "false"),
         Node(package="cart_perception", executable="front_clearance", condition=IfCondition(has_3d),
              parameters=[sim, {"mount": [float(v) for v in (l3 or {"pose": [0.0] * 6})["pose"]],
@@ -56,6 +59,7 @@ def generate_launch_description():
                                "detector": LaunchConfiguration("detector")}]),
         Node(package="cart_perception", executable="safety_monitor",
              parameters=[sim, mount, {"half_width": float(half_width), "front_x": float(front_x),
-                                      # with the 3D LiDAR fitted, no fresh 3D clearance means no driving
-                                      "require_3d": ParameterValue(PythonExpression(["'", has_3d, "' == 'true'"]), value_type=bool)}]),
+                                      "open_arc": math.radians(s["lidar"]["fov_deg"]),
+                                      # no fresh 3D clearance means no driving, unless the 3D LiDAR was turned off by name
+                                      "require_3d": ParameterValue(PythonExpression(["'", has_3d, "'.lower() not in ('false', '0')"]), value_type=bool)}]),
     ])

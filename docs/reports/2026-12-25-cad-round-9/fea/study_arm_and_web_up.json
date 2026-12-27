@@ -1,0 +1,35 @@
+{
+ "material": {
+  "name": "6061-T6",
+  "E_MPa": 68900,
+  "nu": 0.33,
+  "yield_MPa": 275,
+  "density_t_per_mm3": 2.7e-09
+ },
+ "fixtures": [
+  {
+   "faces": [
+    "rail_piece/f:study_rails.side.3",
+    "cross_rail_piece/f:study_rails.cross.1"
+   ],
+   "type": "fixed"
+  }
+ ],
+ "loads": [
+  {
+   "faces": [
+    "wheel_stand_in/f:study_wheel.foot.5"
+   ],
+   "type": "force",
+   "vector_N": [
+    0,
+    0,
+    800
+   ]
+  }
+ ],
+ "margin": 1.5,
+ "mesh": {
+  "size_mm": 3.0
+ }
+}

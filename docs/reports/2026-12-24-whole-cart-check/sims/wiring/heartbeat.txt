@@ -1,0 +1,30 @@
+normal {'closed while beating': 1.0, 'lowest gate V': 4.7, 'opens after s': 0.42, 'closed at the end': False}
+battery 10.5 V, gate threshold 1.0 V {'closed while beating': 1.0, 'lowest gate V': 3.7, 'opens after s': 0.47, 'closed at the end': False}
+battery 10.5 V, gate threshold 2.0 V {'closed while beating': 1.0, 'lowest gate V': 3.7, 'opens after s': 0.28, 'closed at the end': False}
+battery 14.6 V, gate threshold 1.0 V {'closed while beating': 1.0, 'lowest gate V': 5.4, 'opens after s': 0.57, 'closed at the end': False}
+battery 14.6 V, gate threshold 2.0 V {'closed while beating': 1.0, 'lowest gate V': 5.4, 'opens after s': 0.38, 'closed at the end': False}
+quickest: small capacitors, 10.5 V, 2 V {'closed while beating': 1.0, 'lowest gate V': 2.9, 'opens after s': 0.19, 'closed at the end': False}
+slowest:  large capacitors, 14.6 V, 1 V {'closed while beating': 1.0, 'lowest gate V': 6.4, 'opens after s': 0.74, 'closed at the end': False}
+the Pi up to 0.08 s late each time {'closed while beating': 1.0, 'lowest gate V': 2.3, 'opens after s': 0.42, 'closed at the end': False}
+the Pi far too slow, 0.3 s each {'closed while beating': 0.48578571428571427, 'lowest gate V': 0.2, 'opens after s': 0.0, 'closed at the end': False}
+
+broken part | closed while beating | Pi stops, pin low: opens after, end | Pi stops, pin high: opens after, end
+none                    | 100% | 0.42 s, open | 0.2 s, open
+Q1 short                | 0% | 0.0 s, open | 0.0 s, open
+Q1 open                 | 0% | 0.0 s, open | 0.0 s, open
+R20 open                | 0% | 0.0 s, open | 0.0 s, open
+R21 open                | 0% | 0.0 s, open | 0.0 s, open
+C20 or C21 open         | 0% | 0.0 s, open | 0.0 s, open
+one of C20, C21 short   | 100% | 0.73 s, open | 0.23 s, open
+both C20 and C21 short  | 100% | None s, STILL CLOSED | 0.27 s, open
+D20 short               | 0% | 0.0 s, open | 0.0 s, open
+D20 open                | 0% | 0.0 s, open | 0.0 s, open
+D21 short               | 100% | 0.43 s, open | 0.2 s, open
+D21 open                | 0% | 0.0 s, open | 0.0 s, open
+C22 open                | 61% | 0.25 s, open | 0.01 s, open
+C22 or gate short       | 0% | 0.0 s, open | 0.0 s, open
+R22 open                | 100% | None s, STILL CLOSED | None s, STILL CLOSED
+Q2 short                | 100% | None s, STILL CLOSED | None s, STILL CLOSED
+Q2 open                 | 0% | 0.0 s, open | 0.0 s, open
+K8 contact stuck        | 100% | None s, STILL CLOSED | None s, STILL CLOSED
+K8 coil open            | 0% | 0.0 s, open | 0.0 s, open
