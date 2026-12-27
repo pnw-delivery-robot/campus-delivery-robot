@@ -22,25 +22,16 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import re
 import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
+import xy_args
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "worlds_src" / "indiana"
-
-
-def _protect(argv: list) -> list:
-    """argparse takes "-67,-57" for an option. Mark every a,b pair so that it reads as a value."""
-    return ["ab:" + a if re.fullmatch(r"-?\d+(\.\d+)?,-?\d+(\.\d+)?", a) else a for a in argv]
-
-
-def _ab(s: str) -> tuple:
-    a, b = s.removeprefix("ab:").split(",")
-    return float(a), float(b)
 
 
 class Photo:
@@ -115,10 +106,10 @@ def main():
     ap.add_argument("--colour", action="store_true", help="also print red minus blue (lawn is 15 or more, asphalt about 11, concrete under 6)")
     ap.add_argument("--json", default=None, help="append this reading to a JSON file (for a report)")
     ap.add_argument("--name", default=None)
-    a = ap.parse_args(_protect(sys.argv[1:]))
+    a = ap.parse_args(xy_args.protect(sys.argv[1:]))
     photo = Photo()
-    c0, c1 = _ab(a.ends)
-    prof = profile(photo, a.along, c0, c1, _ab(a.over), a.step)
+    c0, c1 = xy_args.pair(a.ends)
+    prof = profile(photo, a.along, c0, c1, xy_args.pair(a.over), a.step)
     es = edges(prof, a.jump)
     other = "y" if a.along == "x" else "x"
     print(f"{a.name + ': ' if a.name else ''}brightness along {a.along} from {c0} to {c1}, median over {other} {a.over.removeprefix('ab:')}")
@@ -134,7 +125,7 @@ def main():
         p = Path(a.json)
         doc = json.loads(p.read_text()) if p.exists() else {"source": "IndianaMap 2023 aerial, 15 cm, CC0 (route_ortho_2023_15cm.jpg)",
                                                                "how": "tools/campus_photo_profile.py", "readings": []}
-        doc["readings"].append({"name": a.name, "along": a.along, "from": c0, "to": c1, "median_over": {other: list(_ab(a.over))},
+        doc["readings"].append({"name": a.name, "along": a.along, "from": c0, "to": c1, "median_over": {other: list(xy_args.pair(a.over))},
                                 "edges": rows, "profile": [[round(c, 2), round(v)] for c, v, _ in prof[::every]]})
         p.write_text(json.dumps(doc, indent=1))
     return 0

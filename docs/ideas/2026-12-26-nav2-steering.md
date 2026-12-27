@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| State | short drives pass, long routes fail; Jih decides whether it is kept |
+| State | short drives pass, long routes fail; merged on Jih's yes on 27 December 2026, simulation only |
 | Who | Claude, for Jih |
 | Tool and version | [Nav2](https://github.com/ros-navigation/navigation2) 1.3 for ROS 2 Jazzy, Apache-2.0 and others; MPPI controller, Smac Hybrid planner |
 | Where it ran | computer only: the real Nav2 programs and the real safety monitor of pull request 74, with a simulated cart, lidar, curb sensors and people. Not Unity: it has no lidar and no ROS 2 link yet |
@@ -72,7 +72,7 @@ a few metres, from light to extreme snow ([CADC](https://arxiv.org/abs/2001.1011
 
 With these, a position program and a change in how goals are chosen, neither of them here yet, the same long routes reach the end in 18 of 18 drives.
 
-**Kept or dropped:** not decided. The short drives are good enough to go on with; line 4 waits for a position. Jih decides, and also whether the
+**Kept or dropped:** kept as simulation only (Jih, 27 December). The short drives are good enough to go on with; line 4 waits for a position. Still open for Jih: whether the
 safety monitor may read the cloud without the flakes ([the question](../../cart_navigation/README.md)).
 
 **Do it again:** the tests of the logic: `cd cart_navigation && python -m pytest -q test`. The simulator of these drives is not in this repo. It is in the

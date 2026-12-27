@@ -14,7 +14,7 @@ table of people per walk and quarter hour.
    the route graph, by roughly the shortest way. Some people go between the joined buildings indoors and are not seen.
 3. **Walking** (SUMO, a free traffic simulator from the German Aerospace Center). People step round each other in half-metre strips.
 4. **The cart** (`cart.py`) drives from the Student Union to Calumet Hall among them, with the real cart's own stopping rule
-   (`cart_perception/core.py`): stop when somebody is less than about 0.95 m ahead, start again a second after the way is free.
+   (`cart_perception/cart_perception/core.py`): stop when somebody is less than about 0.95 m ahead, start again a second after the way is free.
 5. **What-ifs.** Snow, free lunch, a career fair, a day online: factors on a normal day. A crowd of made-up students with a
    language model can suggest more (`talk.py`), but none of its numbers are used.
 

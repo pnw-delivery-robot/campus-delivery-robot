@@ -1,6 +1,8 @@
-# Who drives. The highest-priority source that has spoken in the last half second wins; when it goes quiet the
-# next one takes over. Output: /cmd_vel_in, which the safety monitor turns into /cmd_vel for the motors, so a
-# person on the gamepad or the keyboard is still stopped for people and curbs.
+# Who drives. The highest-priority source that has spoken in the last half second wins. Output: /cmd_vel_in, which
+# the safety monitor turns into /cmd_vel for the motors, so a person on the gamepad or the keyboard is still
+# stopped for people and curbs.
+# Autonomy drives only while hand_drive says it may (the lock below). After a person drove, by pad or keyboard,
+# it stays locked out until someone resumes it: Start on the pad, R in wasd_teleop.py, or /drive/resume.
 twist_mux:
   ros__parameters:
     use_stamped: false
@@ -13,7 +15,12 @@ twist_mux:
         topic: cmd_vel_key
         timeout: 0.5
         priority: 90
-      gamepad:             # joy + teleop_twist_joy (cart_bringup/config/gamepad.yaml)
+      gamepad:             # joy_node + hand_drive (cart_bringup/config/gamepad.yaml)
         topic: cmd_vel_joy
         timeout: 0.5
         priority: 100
+    locks:
+      hand:                # true, or silent for half a second (hand_drive died): everything below priority 50 is shut out
+        topic: drive/auto_locked
+        timeout: 0.5
+        priority: 50
