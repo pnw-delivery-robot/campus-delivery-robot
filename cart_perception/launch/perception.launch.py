@@ -59,6 +59,7 @@ def generate_launch_description():
                                "detector": LaunchConfiguration("detector")}]),
         Node(package="cart_perception", executable="safety_monitor",
              parameters=[sim, mount, {"half_width": float(half_width), "front_x": float(front_x),
+                                      "inch_speed": float(params["drivetrain"]["inch_speed"]),
                                       "open_arc": math.radians(s["lidar"]["fov_deg"]),
                                       # no fresh 3D clearance means no driving, unless the 3D LiDAR was turned off by name
                                       "require_3d": ParameterValue(PythonExpression(["'", has_3d, "'.lower() not in ('false', '0')"]), value_type=bool)}]),

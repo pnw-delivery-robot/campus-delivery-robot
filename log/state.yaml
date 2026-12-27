@@ -8,7 +8,8 @@ deliverables:
   unity_render_speed: working   # 18 Dec: GPU Resident Drawer, look GLBs 17 % smaller, CampusRenderBudgetTests (PlayMode, batches and shadow casters at 3 views, with and without interiors); docs/unity/life.md Performance; simulation only
   design_v2: working        # 26 Dec, tenth CAD round: rubber casters, limit 23.0 kg (D-032), 22.51 kg on paper, tipping margin 1.12 (aim 1.5) and brake hold 1.86 (aim 2) below their aims, drawing and sums only (docs/reports/2026-12-26-cad-round-10/); 25 Dec, ninth CAD round: stronger anti-tip wheels and arms, real casters and bucket, 21.88 kg with nylon casters, provisional, drawing and sums only (docs/reports/2026-12-25-cad-round-9/); before it: anti-tip wheels and frame 30 mm forward (S30), 0.760 m long, 21.93 kg (docs/reports/2026-12-25-anti-tip-s30/); D-013 to D-017, D-030 (goBILDA 5204, 24 Dec; 21.20 kg then, with the mounts and brakes drawn, two pillow blocks per wheel, goBILDA 192 mm wheel and hub, provisional): two computers, 12 V 20 Ah battery, placement search, LiDAR 0.30 m; simulation only; owners' review open
   params_to_model: working
-  manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; faked gamepad only
+  manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; 25 Dec: hand_drive (dead, lost or frozen pad stops the cart; autonomy only after a resume; inch mode for doors), docs/drive-by-hand.md; faked gamepad only, also under real ROS 2; 26 Dec: one checked pad only (tools/check_pad.py), Start after a silent sensor; pad: Flydigi Vader 5 Pro, not tried
+  cart_log: working   # 26 Dec: docs/cart-log.md; real recorder with made-up messages, not on the Pi or the cart
   sensors: in_progress
   worlds: in_progress     # test track + campus: photo, two ground levels, curb ramps, lidar trees; Student Union and Gyte with covered walks, columns, courtyard; walls, dock, bell tower on Peregrine Path (sizes mostly estimated); ground repainted dark/light/green; car surfaces along the route traced from the 2023 photo, straight curbs; walkways drawn as connected strips; walkway lines on the route picture fitted to the 2023 photo (within 0.2 m, checked in CI), route 356 m; brick, concrete, siding and metal building fronts of the kind seen (16 of 17), shaped tree crowns, sky (looks only, generic windows); lawn as its own surface with rolling resistance (chosen numbers, grass test in CI); street sidewalks OSM does not map read off the 2023 aerial (10 Dec); building outlines on the 2018 lidar roofs since 10 Dec (D-021); roof heights re-measured inside them (none changed by more than 0.3 m) and the fronts of 16 of 17 buildings right in kind since 10 Dec (docs/reports/2026-12-10-building-heights-fronts/); walks by the moved walls, Powers' demolished corridor wing out of its outline and its east lean-to roof built (10 Dec, docs/reports/2026-12-10-walks-by-walls/)
   ros_launch_bridge: working   # control.launch.py (mux, teleop) for the real cart; the Gazebo launch and bridge removed (D-024)
@@ -66,6 +67,10 @@ known_issues:
   - nothing_localises_the_cart   # /gps/fix exists in sim, robot_localization and Nav2 not set up
   - pi5_carrying_nav2_not_measured
   - gamepad_checked_with_fake_joy_only
+  - bluetooth_pad_frozen_rule_0p3_s_stops_a_stick_held_at_its_end_stop_untested_with_a_real_thumb   # docs/drive-by-hand.md; off with pad_link:=usb
+  - time_for_the_pi_to_notice_a_dead_bluetooth_pad_not_measured   # 20 s by the Bluetooth default; the frozen-pad rule covers it meanwhile
+  - inch_mode_distances_chosen_not_tried_at_a_real_door_or_beside_a_person   # 5 cm side margin, stop at 0.25 to 0.30 m
+  - no_light_on_the_cart_says_who_drives
   - vl53l1x_and_imu_on_pi_i2c_untested
   - rtk_corrections_no_internet_link
   - joint_states_rate_ignored

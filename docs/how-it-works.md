@@ -47,7 +47,9 @@ stop button ─► cuts the motors' power, no software involved
 ```
 
 The gamepad beats the keyboard, and the keyboard beats the cart driving itself. All three go through the safety monitor, so a
-person driving is stopped for a curb too.
+person driving is stopped for a curb too. When that person lets go, the cart stays stopped until someone tells it to drive itself again
+([driving by hand](drive-by-hand.md)). A log on the cart is meant to show why it stopped ([the cart's log](cart-log.md)). No real gamepad
+has been tried.
 
 There are two computers, and one rule decides what runs where: **the cart must drive, steer and stop with the AI computer switched
 off.** The Raspberry Pi drives and keeps it safe. The Jetson runs the camera AI and the rerouting.
