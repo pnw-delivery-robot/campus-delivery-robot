@@ -1231,7 +1231,8 @@ def paint_regions(inp: Inputs, reg, segs):
     marks, stalls = {"white": [], "yellow": [], "blue": []}, {"white": [], "yellow": []}
     conc, notes, count, cut = [], [], {}, []
     for e, colour, g in campus_markings.shapes(drawn):
-        if e["kind"] in ("arrow", "word") and shapely.intersection(g, reg["ASPH"]).area < 0.8 * g.area:
+        car = shapely.union(reg["ASPH"], reg["PADS"]) if e.get("on_concrete") else reg["ASPH"]
+        if e["kind"] in ("arrow", "word") and shapely.intersection(g, car).area < 0.8 * g.area:
             cut.append(e["name"])                                # a kerb of the model runs through it: no half arrows
             continue
         (marks if e["kind"] in ("hatch", "arrow", "word") else area)[colour].append(g)
