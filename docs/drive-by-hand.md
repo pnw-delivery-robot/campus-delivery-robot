@@ -23,7 +23,7 @@ program's own output) says why in a sentence, and which pads the cart sees.
 1. Put the cart on blocks, **all wheels off the ground**.
 2. Connect the pad to the cart's computer the way you will drive: Bluetooth, dongle or cable.
 3. On that computer, in the repo: `python3 tools/check_pad.py`
-4. Do what it asks: press LB, RB, A, Start, push the left stick up, then left, press LB again. It writes the settings
+4. Do what it asks: press LB, RB, A, X, Start, push the left stick up, then left, press LB again. It writes the settings
    itself. If you stop halfway, nothing changes.
 5. `colcon build --packages-select cart_bringup`, start the cart again and try every button, still on blocks.
 
@@ -126,13 +126,14 @@ ros2 launch cart_bringup control.launch.py gamepad:=true      # add pad_link:=us
 | let go of everything for 0.3 s, then hold **LB / L1** and push the left stick | drives at walking pace (0.4 m/s) |
 | hold **LB + RB** (L1 + R1) | up to full speed (0.6 m/s) |
 | hold **A / Cross** instead | inches: 0.3 m/s at most, and it stops closer to things (next section) |
+| hold **X / Square** | creeps: 0.2 m/s at most, and **only while a LiDAR is silent**. You are the lookout ([below](#the-lidar-is-dead-creep-home)) |
 | let go | stops and **stays stopped**. Autonomy does not take over |
 | press **Start** (Menu / Options) with nothing held | go again: autonomy may drive (also: `R` in the keyboard tool, or `/drive/resume`) |
 
 Holding a dead-man button always takes the cart from autonomy (a pad that was not let go first only stops it). The cart also starts stopped, with autonomy locked out.
 
 The speeds are in `params/cart.yaml` and nowhere else: full speed is `drivetrain.max_speed`, walking pace that divided by 1.5, inching
-`drivetrain.inch_speed`. On the keyboard W is walking pace and Shift + W full speed. By itself the cart is to drive 0.55 m/s (`service_speed`).
+`drivetrain.inch_speed`, creeping `drivetrain.creep_speed`. On the keyboard W is walking pace and Shift + W full speed. By itself the cart is to drive 0.55 m/s (`service_speed`).
 
 ## When the cart stops by itself: does it need Start?
 
@@ -149,10 +150,36 @@ The press only ends the waiting:
   If you press while someone stands in front, the cart goes by itself about a second after they step aside;
 - driving by hand needs no Start.
 
-**While a needed sensor is silent you cannot drive by hand either.** The safety monitor holds the cart still whoever drives, so a cart with a
-dead LiDAR has to be pushed home. **Open choice for Jih:** keep it so, or let a person inch the cart home while a sensor is dead. Until then the safer one holds.
+**While a needed sensor is silent you cannot drive by hand as usual either.** The safety monitor holds the cart still whoever drives.
+There is one exception, for a dead LiDAR: the next section.
 
 `/drive/mode` says `hold:sensor-silent` while it is silent and `hold:press-start` once it is back.
+
+## The LiDAR is dead: creep home
+
+Jih's choice (26 Dec 2026): with a silent LiDAR a person may bring the cart home slowly by hand, instead of pushing 22.5 kg with its brakes shut.
+
+1. The cart has stopped. Let go of everything for 0.3 s.
+2. Look around the cart, **behind it too**. Hold **X / Square** and push the left stick a little.
+3. Let go to stop.
+
+**You are the lookout.** With the LiDAR dead the cart may not stop for someone you did not notice. Walk where you see its whole way, and
+keep the E-stop in reach.
+
+| | While creeping |
+| --- | --- |
+| speed | 0.2 m/s at most, forward and back; turning 0.3 rad/s at most |
+| still stops it | a drop-off; a thing or a person that the *other* LiDAR sees within 0.25 m ahead; whatever half a scan of the dying 2D LiDAR shows, until you let go of X; your letting go; a pad that dies |
+| does not stop it any more | with the flat (2D) LiDAR dead: things beside the cart when it turns, and people walking in from the side. With the 3D one dead: things above or below the flat LiDAR's height. With both dead: **nothing but a drop-off** |
+| not allowed at all | when a curb sensor, the wheel sensors (once they exist) or the clock is silent too; for the autopilot; from the keyboard |
+| ends by itself | when the LiDAR is back, or the other one goes silent too. Then let go of X; drive as usual, or press X again |
+| goes on by itself | about a second after a thing in front, or a drop-off, is gone, if you still hold X |
+
+A LiDAR that comes and goes (a loose plug) ends it each time: let go of X and press again. A covered LiDAR (a bag, mud) sees nothing useful:
+take the cover off instead of creeping. A cover close to the 2D LiDAR can also keep the cart from creeping forward, as if a thing stood there.
+If the pad was checked before this button existed, run `tools/check_pad.py` again; until then X does nothing. Every use is in the log (`docs/cart-log.md`).
+
+Tested in code only (`cart_perception/test/test_creep.py`) and with the real programs under ROS 2 on a cloud computer; never on the cart.
 
 ## What if
 
@@ -171,6 +198,7 @@ dead LiDAR has to be pushed home. **Open choice for Jih:** keep it so, or let a 
 | the pad was put in another mode or connected another way | it cannot drive | `tools/check_pad.py` again |
 | the launch file runs twice, so two programs read pads | no pad drives | stop one of them |
 | someone holds a key on the keyboard tool while you let go of the pad | the cart follows the keyboard half a second later | one person drives at a time |
+| a LiDAR dies | stops, whoever drives | hold **X / Square** to creep it home; you are the lookout |
 | the cart will not move near a wall or a door | the safety monitor sees it in the way | hold A / Cross to inch |
 | anything else goes wrong | | **press the E-stop** |
 
@@ -267,6 +295,7 @@ the Pi and four programs to all be working. It also does not stop someone who ke
 4. Range with the Pi inside the frame, next to the motors and battery, and with Wi-Fi busy.
 5. Real braking: the times above assume it.
 6. Inching through a real door, and beside a real person, at 0.3 m/s.
+7. Unplug the 2D LiDAR, then the 3D one, on blocks: the cart stops, X creeps, and a hand in front of the other LiDAR stops it.
 
 Sources: `joy_node` (ros-drivers/joystick_drivers, branch `ros2`, `joy/src/joy.cpp`: repeats the last state while
 the device is open; version 3.3.0 for Jazzy picks the first pad whose name matches); `teleop_twist_joy` (`joyCallback`); `twist_mux` (`topic_handle.hpp`: a silent lock counts as
@@ -274,4 +303,4 @@ locked); Linux 6.8 `net/bluetooth/hci_core.c` (LE supervision timeout 0x2a = 420
 BlueZ `src/main.conf`; Bluetooth Core Specification (link supervision timeout default 0x7D00 = 20 s); SDL2
 `SDL_hidapi_ps5.c`; xpadneo documentation (atar-axis.github.io/xpadneo); Raspberry Pi 5 launch page (raspberrypi.com).
 The rules: `cart_perception/cart_perception/hand.py`, `pads.py`. The tests: `cart_perception/test/test_hand.py`, `test_one_pad.py`,
-`test_doors.py`, `test_pads.py`, `tests/teleop_mux_check.py`.
+`test_doors.py`, `test_creep.py`, `test_pads.py`, `tests/teleop_mux_check.py`.

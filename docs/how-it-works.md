@@ -59,7 +59,7 @@ off.** The Raspberry Pi drives and keeps it safe. The Jetson runs the camera AI 
 | If this fails | What should happen | True today? |
 | --- | --- | --- |
 | The AI computer | The cart keeps driving on its LiDAR and curb sensors | Simulated in Gazebo |
-| A sensor or the commands go silent | The cart stops | In code, yes: tests pass, and it did so in ROS 2 on a computer. No real sensor yet |
+| A sensor or the commands go silent | The cart stops. If it is a LiDAR, a person can creep the cart home with a button held | In code, yes: tests pass, and it did so in ROS 2 on a computer. No real sensor yet |
 | The Raspberry Pi or its cable | The motor controller stops by itself | **No.** Its timeout has to be set by us, and nothing does that yet |
 | Someone presses the stop button on a ramp | The cart stops and stays put | **On paper.** A spring brake on each drive wheel holds it by our sums, with less margin than we want. None is bought ([how it stops](cart-explained.md#how-it-stops)) |
 | GPS near a building or under a roof | It carries on for a short way by its wheels, then asks for help | Idea; only [simulated](reports/2026-12-25-failure-rate/README.md) |

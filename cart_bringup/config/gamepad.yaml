@@ -3,6 +3,7 @@
 #   hold LB / L1            dead-man: walking pace. Let go and the cart stops and STAYS stopped.
 #   hold LB + RB (L1 + R1)  full speed
 #   hold A / Cross          inch: 0.3 m/s, and the safety monitor stops closer to things (doors, benches)
+#   hold X / Square         creep: 0.2 m/s, only while a LiDAR is silent. You are the lookout
 #   left stick              forward/back and turn
 #   Start (Menu / Options)  go again: autonomy may drive (only with every dead-man button up and every sensor heard)
 #
@@ -29,11 +30,13 @@ hand_drive:
     full_button: 5                 # [check_pad] RB / R1
     inch_button: 0                 # [check_pad] A / Cross
     resume_button: 7               # [check_pad] Start (Menu / Options)
+    creep_button: -1               # [check_pad] X / Square. -1: not checked yet, no creeping
     axis_linear: 1                 # [check_pad] left stick, up/down
     axis_angular: 0                # [check_pad] left stick, left/right
     walk_turn: 0.8                 # rad/s at full stick (the safety monitor allows 0.4)
     full_turn: 1.2
     inch_turn: 0.4
+    creep_turn: 0.3
     let_go_for: 0.3                # s with everything let go before a new or lost pad may drive
     joy_timeout: 0.2               # s without a message from joy_node: the pad is gone
     max_age: 0.2                   # s: an older message is thrown away

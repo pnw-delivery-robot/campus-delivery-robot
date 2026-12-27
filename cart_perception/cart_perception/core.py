@@ -367,6 +367,15 @@ def time_to_touch(things, v, w, body, margin=0.12, horizon=1.8, step=0.1):
 # ---------------------------------------------------------------- silence means stop
 # Every time `t` below comes from a steady clock (time.monotonic), never from ROS time: simulated time that nobody
 # publishes stands at 0, and then nothing ever looks old.
+LIDARS = frozenset(("2d-lidar", "3d-lidar"))
+
+
+def may_creep(silent):
+    """May a person creep the cart along by hand with these required inputs silent? Only if a LiDAR is all that is missing:
+    without the curb sensors, the wheel sensors or the clock the cart stays where it is."""
+    return bool(silent) and LIDARS.issuperset(silent)
+
+
 def silent_inputs(last_seen, timeouts, t):
     """Names in `timeouts` that never gave usable data (None or missing in last_seen) or not within their timeout."""
     return [n for n, limit in timeouts.items() if last_seen.get(n) is None or t - last_seen[n] > limit]

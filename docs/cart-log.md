@@ -24,6 +24,8 @@ It copies the newest log into `cart_logs/` and prints it, for example (a made-up
 1 stop. The last one, 0:02.0 after the start: STOPPED by the safety monitor: no fresh data from the 2D LiDAR.
 ```
 
+Creeping with a dead LiDAR (`docs/drive-by-hand.md`) shows up as "a person creeps the cart along WITH A SILENT LIDAR", each time.
+
 `--list` shows which logs there are. `python tools/read_log.py cart_logs/0007_...` prints an older one you already have. The `.mcap` files also open in Foxglove.
 
 ## What is in it
