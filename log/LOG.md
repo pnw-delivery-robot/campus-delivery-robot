@@ -3,12 +3,21 @@
 ## 2026-12-27 (Nav2 steering brought up to date and merged) · Claude, for Jih · feat/nav2-steering
 Goal: Jih, 27 Dec: "ok sure to all", to "Steering, PR 91: merge it?" and "Position, PR 95: merge it after 91?".
 Did: `main` merged in: driving by hand, creeping home, the checks on size and links. The clashes were in this log, `log/STATUS.md` and the list of
-ideas; no line about driving or stopping clashed.
+ideas; no line about driving or stopping clashed. The short status page of pull request 99 is kept, with one row added.
 Evidence, SIMULATION ONLY: seven more drives with the new stop code, together with the position program: five of 70 to 90 m arrive (moved cars, no GPS and
 snow among them), a dead lidar and a wrong map end with a call to a person, nothing touched. 37 steering tests and the page checks pass.
 Found: since driving by hand is on `main`, the mux shuts Nav2 out until someone presses Start, and `route_feed` does not know it. Written in
 `cart_navigation/README.md`, not changed in the code.
 Next: the position program (pull request 95). Before the real cart: `route_feed` should wait for Start, if Jih wants that.
+
+## 2026-12-27 (stale pages, all repos) · Claude, for Jih · docs/stale-facts
+Goal: Jih, 27 Dec (UTC): "i dont think the overview is updated, update everything look everywhere for stale code, stale everything, bad info anything". This is the words; code and configs are another branch.
+Did: `log/STATUS.md` rewritten to one page (5,500 words before; the old text is in git). Corrected: Unity's pages and the wiki still said Play mode never ran; the route
+survey "planned for Friday"; `main` "is protected"; blockers on building fronts, simulated people, position and first-pick wheels; six known issues that were Gazebo's or solved;
+the old 22 kg limit; "pull request 74" as a place to build from. On GitHub: the organization's front page, firmware's and perception's to-do lists, issues 2, 19, 20, 25 and 39;
+16 (curb sensors, solved in simulation) and 4 (shell, D-012) closed.
+Evidence: `tests/docs_links_check.py`, route, speed and size checks, `tools/quality/check.py`. Words only: no code, number or test changed. Unity not run; its results are quoted from the entries of 25 Dec.
+Not touched: Thomas's and Andre's repos. Left for Jih: draft pull request 98 (four main pages).
 
 ## 2026-12-27 (which computer does what, and other outdated facts) · Claude, for Jih · docs/computers-and-status
 Goal: Jih, 27 Dec (UTC): the docs match tonight's decisions: "the Jetson runs the AI; the Raspberry Pi 5 does routing, the controller and
