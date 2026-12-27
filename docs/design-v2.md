@@ -131,7 +131,7 @@ ahead) go through the safety monitor as they did in Gazebo.
 | Driving a path, avoiding obstacles | Nav2 | Open Navigation | Route Server already verified on Jazzy here |
 | **People, curbs, safety stops** | `cart_perception` | **ours (Jih, Justin): the perception paper** | ran in Gazebo; logic tests pass; not in Unity yet |
 | **Which route, re-planned as conditions change** | rerouting package on the Nav2 Route Server | **ours (Andre): the time-sensitive rerouting paper** | interface verified |
-| Manual driving, and who has the cart | `joy` + `teleop_twist_joy` (gamepad), `tools/wasd_teleop.py` (keyboard), `twist_mux` | ROS community; the keyboard tool is ours | works with a faked gamepad; a real gamepad is not tried |
+| Manual driving, and who has the cart | `joy` (gamepad), `hand_drive` in `cart_perception` (what the pad may do, since 25 Dec; it replaces `teleop_twist_joy`), `tools/wasd_teleop.py` (keyboard), `twist_mux` | ROS community; `hand_drive` and the keyboard tool are ours | works with a faked gamepad; a real gamepad is not tried |
 | Start-up | `cart_bringup` (`control.launch.py`) | ours | working; its Gazebo launches and `cart_gazebo` are finalized at `gazebo-final` |
 | Simulation | Unity 6 + ML-Agents: `unity/`, `unity_bridge/` (D-022) | ours, on Unity's packages | campus and cart run in Unity, also in Play mode (`docs/unity/python-bridge.md`); no ROS 2 link |
 
@@ -143,16 +143,18 @@ detection is never discarded because the camera sees nothing.
 ## Driving it by hand
 
 One mux decides who has the cart: gamepad first, then keyboard, then autonomy. Whoever wins still goes through
-the safety monitor, so a person driving is also stopped for people and curbs. Half a second after the gamepad
-or keyboard goes quiet, autonomy has the cart again.
+the safety monitor, so a person driving is also stopped for people and curbs. Since 25 Dec a person who lets go
+leaves the cart stopped: autonomy drives again only when someone says so, and a pad that dies stops the cart
+instead of handing it over. Only one checked pad can drive (`tools/check_pad.py`), and
+after a silent sensor autonomy waits for Start. How to pair and drive: `docs/drive-by-hand.md`. Why it stopped: `docs/cart-log.md`.
 
 ```
-ros2 launch cart_bringup control.launch.py gamepad:=true     # hold LB / L1 and push the left stick; RB / R1 = full speed
-python tools/wasd_teleop.py                                  # W A S D in a terminal; Space = stop and hold
+ros2 launch cart_bringup control.launch.py gamepad:=true     # let go, then hold LB / L1 and push the left stick; + RB / R1 = full speed; A / Cross = inch
+python tools/wasd_teleop.py                                  # W A S D in a terminal; Space = stop and hold; R = go again
 ```
 
 Checked with a faked gamepad (`tests/teleop_mux_check.py`, no simulator; `tests/campus_manual_override_check.py`,
-in Gazebo, at the tag `gazebo-final`): the cart follows the route, reverses while the gamepad says so, and takes the route up again.
+in Gazebo, at the tag `gazebo-final`, with the hand-over as it was then): the cart follows the route, reverses while the gamepad says so, and took the route up again by itself.
 Not checked: a real gamepad (button numbers differ between pads), Bluetooth range, any of it on the real cart.
 A gamepad is not an E-stop: the E-stop button cuts motor power without any software.
 

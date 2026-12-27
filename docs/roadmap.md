@@ -55,7 +55,7 @@ This file is the same list for people reading the repo; it is refreshed when a g
 
 ### Gate 3: it rolls — February
 - [ ] Frame built, two driven wheels and two casters on
-- [ ] Drives by gamepad on flat ground (`control.launch.py`); E-stop cuts motor power
+- [ ] Drives by gamepad on flat ground (`control.launch.py`); E-stop cuts motor power; the six hardware checks of `docs/drive-by-hand.md`
 - [ ] Real speed, braking and turning measured and written into `params/cart.yaml`
 
 ### Gate 4: it sees — March
