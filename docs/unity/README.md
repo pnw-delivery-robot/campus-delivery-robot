@@ -6,7 +6,7 @@ history; its results say nothing about Unity until reproduced here. How it is bu
 the cart are generated from `worlds_src/`, the campus generator and `params/cart.yaml`: change those and rebuild,
 never the scene by hand.
 
-**What runs today, simulation only:** the campus builds with no errors, and Play mode works with people, traffic, doors and the cart
+**What runs today, simulation only:** the campus builds with no errors, and Play mode works with people, traffic and the cart
 driving (since 17 and 18 December). The last run of all tests, on 25 December: 124 EditMode tests pass, none fails; the three campus drives
 pass; of the four cart tests two pass, and slow lips and hard tipping still fail ([why](python-bridge.md#the-cart-in-play-mode-tests)).
 **Never run:** the link between Python and Unity. Whoever tries it follows step 8 below and writes the result in `log/LOG.md`.
