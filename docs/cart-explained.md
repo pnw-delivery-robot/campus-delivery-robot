@@ -19,7 +19,7 @@ One page for a new teammate: what it does, why each part is there, and how sure 
 
 Two wheels in front are driven, one motor each. It steers by turning them at different speeds. Two swivel casters carry the rear. Two small wheels hang 32 mm above the ground in front and touch only when the cart pitches forward.
 
-A **Raspberry Pi** does everything needed to drive and stop: it reads the laser scanners, GPS, tilt sensor and curb sensors and tells the motor driver how fast each wheel should turn. A **Jetson** does only the camera's AI. If the Jetson dies, the cart still drives and stops.
+A **Raspberry Pi 5** does everything needed to pick a route, drive and stop: it reads the laser scanners, GPS, tilt sensor and curb sensors and tells the motor driver how fast each wheel should turn. A **Jetson** runs only the AI: the camera, and later advice for a stuck cart ([which computer does what](architecture.md)). If the Jetson dies, the cart still drives and stops.
 
 A person with a gamepad comes before the keyboard, and the keyboard before the program. All of them go through one safety program that can only slow or stop the cart.
 

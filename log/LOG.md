@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-27 (which computer does what, and other outdated facts) · Claude, for Jih · docs/computers-and-status
+Goal: Jih, 27 Dec (UTC): the docs match tonight's decisions: "the Jetson runs the AI; the Raspberry Pi 5 does routing, the controller and
+everything low level. Andre's averages keep the rerouting timing." The AI is for a stuck cart, tested in simulation only.
+Did: corrected `docs/architecture.md`, `how-it-works.md`, `cart-explained.md`, `design-v2.md` and two wiki pages. Also outdated: the wiring
+called a sketch, the motor controller's timeout, Unity's cart tests called missing, and three rows in `log/STATUS.md`.
+Evidence: `tests/docs_links_check.py`, the route, speed and size checks. Words only: no code, number or test changed.
+Decided by Jih the same night: D-033 records the split and leaves D-015 as it was, and "back off" is not one of the AI's choices.
+Not measured: whether a Pi 5 carries Nav2 and routing together (`log/BLOCKERS.md`).
+
 ## 2026-12-27 (a dead LiDAR: a person may creep the cart home) · Claude, for Jih · feat/creep-home
 Goal: Jih chose it on 26 Dec: with a silent LiDAR the cart stops, and a person may drive it slowly by hand while a button is held. Until now it stayed blocked for everyone.
 Did: X / Square on the pad: 0.2 m/s and 0.3 rad/s at most, only while a LiDAR and nothing else is silent. Needs a press made after the LiDAR went silent; ends on
