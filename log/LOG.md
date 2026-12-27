@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-27 (stale pages, all repos) · Claude, for Jih · docs/stale-facts
+Goal: Jih, 27 Dec (UTC): "i dont think the overview is updated, update everything look everywhere for stale code, stale everything, bad info anything". This is the words; code and configs are another branch.
+Did: `log/STATUS.md` rewritten to one page (5,500 words before; the old text is in git). Corrected: Unity's pages and the wiki still said Play mode never ran; the route
+survey "planned for Friday"; `main` "is protected"; blockers on building fronts, simulated people, position and first-pick wheels; six known issues that were Gazebo's or solved;
+the old 22 kg limit; "pull request 74" as a place to build from. On GitHub: the organization's front page, firmware's and perception's to-do lists, issues 2, 19, 20, 25 and 39;
+16 (curb sensors, solved in simulation) and 4 (shell, D-012) closed.
+Evidence: `tests/docs_links_check.py`, route, speed and size checks, `tools/quality/check.py`. Words only: no code, number or test changed. Unity not run; its results are quoted from the entries of 25 Dec.
+Not touched: Thomas's and Andre's repos. Left for Jih: draft pull request 98 (four main pages).
+
 ## 2026-12-27 (four main pages for the docs) · Claude, for Jih · docs/four-pages
 Goal: Jih, 27 Dec (UTC): "make the documents human readable, easy to find and well documented for anyone to reference", and "these rigurous
 testings for sim will be converted to irl?". Jih chose four main pages and sees them before they merge.

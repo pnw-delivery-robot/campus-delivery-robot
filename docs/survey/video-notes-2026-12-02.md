@@ -5,7 +5,7 @@ Gyte building and SULB. **The videos are not in this repo and will not be:** peo
 (repo rule 3). This page is what was seen in them, in words.
 
 **Nothing here is a measurement.** No tape was in the pictures. Every size below is an estimate from the
-shape and from typical products, and is marked as one. The survey of Friday 4 December replaces them
+shape and from typical products, and is marked as one. The route survey, not walked yet, will replace them
 (`route_survey_rows.csv`, the rows with stop "V").
 
 Which building each video shows was not known when this was written. **Update, 3 December:** matched to

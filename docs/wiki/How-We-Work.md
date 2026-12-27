@@ -6,8 +6,7 @@
 - The org Project board shows every repo's issues by status.
 
 ## Branches and pull requests
-`feat/…`, `fix/…`, `docs/…`, `spike/…` from `main`. The rule for `main`: PR, one human review, green CI.
-GitHub does not enforce it yet, so it is on us.
+`feat/…`, `fix/…`, `docs/…`, `spike/…` from `main`. The rule for `main`: a pull request, one human review and green CI. GitHub does not enforce it yet.
 
 ## The project log
 `log/` in `campus-delivery-robot` is how people and agents know what's done. Read it before working;

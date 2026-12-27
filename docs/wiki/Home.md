@@ -29,8 +29,8 @@ MVP by May 2027: autonomous driving on one route, plus time-sensitive rerouting.
 | `campus-delivery-robot` | params (source of truth), build123d CAD, the Unity simulator (Gazebo finalized at the tag `gazebo-final`), ROS 2 packages for the real cart, project log |
 | `rerouting` | Andre's adaptive time-sensitive rerouting (predictor, SUMO/TraCI) |
 | `perception` | detector training and evaluation, datasets tooling, blur tools |
-| `firmware` | motor controller settings, bench tests, E-stop and power |
-| `modeling-for-drivetrain` | Thomas's MATLAB model of what the drive motors must deliver |
+| `firmware` | motor controller settings, bench tests, emergency stop and power (a plan so far) |
+| `modeling-for-drivetrain` | what the drive motors must deliver, worked out in MATLAB |
 | `.github` | org profile, shared issue/PR templates |
 
 The wiki source is `docs/wiki/` in `campus-delivery-robot`: edit there in a PR, so wiki changes are reviewed too.
