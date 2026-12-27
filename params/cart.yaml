@@ -73,6 +73,7 @@ drivetrain:
   # Whether the real motors and the RoboClaw brake this hard is NOT tested: Ian, Hunter.
   max_decel: 2.2               # was 2.5
   inch_speed: 0.30             # by hand past walls and through doors (docs/drive-by-hand.md). Chosen, not tested
+  creep_speed: 0.20            # by hand, a button held, while a LiDAR is silent and the person is the lookout (Jih, 26 Dec 2026). Not tested
 
 body:                          # frame + deck + battery + electronics + bucket + mast, one rigid body
   frame: {x_min: -0.440, x_max: 0.160, y: 0.400, z_min: 0.185, z_max: 0.385}   # 2020 extrusion: lower rails, uprights, top rails. PROVISIONAL (D-031), was -0.470 to 0.130: the whole frame, and all that is bolted to it, 30 mm forward on the drive axle (S30), for weight on the driven wheels

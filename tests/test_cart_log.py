@@ -121,6 +121,21 @@ def test_a_silent_sensor_and_the_press_that_ends_the_wait(run):
     assert text.index("gamepad: 'Test Pad' may drive") < text.index("STOPPED") < text.index("waits for Start on the gamepad") < text.rindex("now the cart drives itself") and "nobody known" not in text
 
 
+def test_creeping_with_a_dead_lidar_is_in_the_log_and_so_is_what_stops_it(run):
+    log = Fake(run / f"{run.name}_0.mcap")
+    log.drive(1.0, asked=0.2, out=0.0, safety="no-data:2d-lidar clear_m=none creep=off")
+    log.drive(1.0, mode="hand:creep", asked=0.2, out=0.2, safety="no-data:2d-lidar clear_m=none creep=on")
+    log.drive(1.0, mode="hand:creep", asked=0.2, out=0.0, safety="no-data:2d-lidar clear_m=none clear3d_m=0.21 by=3d stop_m=0.25 inch=on creep=obstacle")
+    log.drive(1.0, mode="hand:creep", asked=0.2, out=0.2, safety="no-data:2d-lidar clear_m=none creep=on")
+    log.drive(1.0, mode="hold:lidar-back", asked=None, out=0.0)
+    log.close()
+    s, said, _ = story(run)
+    text = "\n".join(said)
+    assert text.count("WITH A SILENT LIDAR") >= 1 and len(s.stops) == 2
+    assert "something in the way about 0.21 m ahead (3D LiDAR); the cart keeps 0.25 m when inching" in s.stops[0][1]
+    assert "the LiDAR is back" in s.stops[1][1]
+
+
 def test_the_monitor_dying_while_driving_is_the_loudest_line(run):
     log = Fake(run / f"{run.name}_0.mcap")
     log.drive(3.0)

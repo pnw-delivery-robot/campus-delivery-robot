@@ -13,6 +13,7 @@ topics:
   - /drive/pad                    # which gamepad may drive, or why none; the make of a pad, never its address
   - /drive/auto_locked
   - /drive/inch
+  - /drive/creep                  # a person moves the cart while a LiDAR is silent
   - /drive/hold
   - /drive/resume
   # why it stopped

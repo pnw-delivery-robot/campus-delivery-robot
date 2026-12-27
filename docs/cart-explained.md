@@ -47,9 +47,9 @@ stop.
 
 | Situation | What the program does |
 | --- | --- |
-| A sensor or the commands go silent | It tells the motors to stop within 0.3 to 0.55 s. A silent LiDAR means stop: the cart does not drive on with the camera |
+| A sensor or the commands go silent | It tells the motors to stop within 0.3 to 0.55 s. A silent LiDAR means stop: the cart does not drive on with the camera. One exception: a person may creep it home at 0.2 m/s with a button held, as the lookout ([how](drive-by-hand.md#the-lidar-is-dead-creep-home)) |
 | A silent sensor comes back | It lets a person drive again. Driving itself waits until someone presses Start ([driving by hand](drive-by-hand.md)) |
-| Something is in front | It slows down, then stops |
+| Something is in front | It slows down, then stops, whoever drives. The one exception: with **both** LiDARs dead and a person creeping it home, only a drop-off stops it, so that person is the brake |
 | Very close to a curb | It sees the drop, and only lets the cart back away |
 | Something close beside it | It refuses a turn that would swing the cart into it |
 | Someone walks in from the side | It stops if they would meet within 1.8 s. This needs wheel speeds, which nothing sends yet |
