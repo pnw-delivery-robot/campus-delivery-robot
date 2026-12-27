@@ -493,3 +493,11 @@ What this changes: the checks that depend on weight were run again at 22.51 kg; 
 them. The caster's friction for rubber (0.8) is an estimate, and no trip was simulated again.
 What stays: nothing is bought (D-031), nothing has been weighed, and the margin under 23.0 is 0.49 kg with about 2.6 kg
 still guessed. The makers' ratings of the motors and brakes do not move with this limit.
+
+## D-033 · 2026-12-26 · The Raspberry Pi 5 does the routing, the Jetson runs only the AI (Jih)
+The Pi does routing, the controller and everything low level. Andre's averages keep the rerouting timing.
+The AI is for a stuck cart. It chooses between four things: wait, go round, another route, or call the person. It is tested in
+simulation only.
+Rejected: letting the AI back the cart off. Nothing looks behind the cart when it reverses.
+What this changes: D-015 put the rerouting on the Jetson. The rest of D-015 stays.
+Not measured: whether a Pi 5 can carry navigation and routing together.

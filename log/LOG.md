@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-27 (round 6 again in Unity: the cart drives the route) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-6
+Did: ran dad1fb2 in Unity on Jih's Mac, in the separate copy. `BuildAll` and `Report` 0 errors, EditMode 124 passed and 1 skipped.
+Route: Student Union to Calumet Hall reached in 536.8 s, 319.8 m driven, 0.00 m on lawn, at most 0.34 m off the line. Curbs and ramps 6 of 6; the bus lane ramp is climbed.
+Still red: the grass test (the cart's weight, 0.73 m in 10 s, not back onto the walk; Jih has the choice) and the two known `CartDriveTests`.
+Seen in the pictures: the ramp is one slope, the kerb across 173rd Street is gone. Left: a ledge of 15 to 54 mm at the ramp's west edge (x -74.6 to -75.0, y -34.5),
+about a metre from the route; a hairline of green on 173rd Street at x -280.
+Joined with `main` (b1ae5e0), which changed documents only: the tested model is the same. Render budget and frame times not run again.
+SIMULATION ONLY. Next: Jih decides about merging; then the 42 ledges beside ramps and the indoor leftovers.
+
 ## 2026-12-27 (round 6 in Unity: a ledge at the bus lane ramp) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-6
 Did: ran round 6 (fb8ee45) in Unity on Jih's Mac, in a separate copy. `BuildAll` and `Report` 0 errors, EditMode 124 passed and 1 skipped, render budget and both
 Play mode walks pass, `CartDriveTests` only the two known failures. All three `CartCampusTests` failed; on 25 Dec all three passed.
@@ -34,6 +43,15 @@ Route graph: points and ids changed again (348 points, 850 links): tell Andre be
 27 Dec: joined with `main` (be6d2a8: split files, new cart, 0.55 and 0.60 m/s, driving by hand); every GLB is byte for byte the one of 26 Dec, all checks run again.
 Not run in Unity yet when this was written.
 Next: the Unity test on Jih's Mac (look at the houses' roofs, the streets' ends, 173rd Street's walk edges, Nelson's east door); the visit list.
+
+## 2026-12-27 (which computer does what, and other outdated facts) · Claude, for Jih · docs/computers-and-status
+Goal: Jih, 27 Dec (UTC): the docs match tonight's decisions: "the Jetson runs the AI; the Raspberry Pi 5 does routing, the controller and
+everything low level. Andre's averages keep the rerouting timing." The AI is for a stuck cart, tested in simulation only.
+Did: corrected `docs/architecture.md`, `how-it-works.md`, `cart-explained.md`, `design-v2.md` and two wiki pages. Also outdated: the wiring
+called a sketch, the motor controller's timeout, Unity's cart tests called missing, and three rows in `log/STATUS.md`.
+Evidence: `tests/docs_links_check.py`, the route, speed and size checks. Words only: no code, number or test changed.
+Decided by Jih the same night: D-033 records the split and leaves D-015 as it was, and "back off" is not one of the AI's choices.
+Not measured: whether a Pi 5 carries Nav2 and routing together (`log/BLOCKERS.md`).
 
 ## 2026-12-27 (a dead LiDAR: a person may creep the cart home) · Claude, for Jih · feat/creep-home
 Goal: Jih chose it on 26 Dec: with a silent LiDAR the cart stops, and a person may drive it slowly by hand while a button is held. Until now it stayed blocked for everyone.

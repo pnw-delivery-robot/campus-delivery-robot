@@ -67,3 +67,4 @@ stood square to it, but the kerb runs askew across the walk: the ramp's side cut
 55.5 m into the Union to Calumet route. The ramp's sides now follow the walk (`along:` in `ground.curb_ramps`). `tests/campus_graph_check.py` has
 a new finding for it, `ledge`: 0 allowed on the route; 42 elsewhere are left, walk lines that pass beside the real ramp, mostly at street corners.
 The grass drive fails for another reason: the cart is 22.51 kg now (`log/BLOCKERS.md`, the lawn's row).
+Run again the same day with the correction: the route is driven in 536.8 s, 0.00 m on lawn, at most 0.34 m off the line, and both ramps are climbed.

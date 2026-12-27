@@ -1,6 +1,7 @@
 # Routing interface (Andre ↔ robot)
 
-Andre's rerouting and the robot share a contract, nothing else:
+The rerouting runs on the cart's Raspberry Pi 5, not on the Jetson (Jih, 26 Dec 2026). It is Andre's averages of how long each stretch of
+walk took before, not AI. Andre's rerouting and the robot share a contract, nothing else:
 
 1. **Route graph**: Nav2 Route Server GeoJSON, `cart_navigation/graphs/pnw_hammond.geojson`, generated from
    OpenStreetMap by `tools/gen_campus.py`: 348 nodes (junctions, path ends, SULB and Calumet Hall doors),
