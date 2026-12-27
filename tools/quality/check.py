@@ -41,6 +41,7 @@ MAX_FUNCTION_LINES = 100
 MAX_PARAMETERS = 9
 MAX_FILE_LINES = 800
 GROWTH = 1.10              # what is over a limit already may grow by a tenth in one change
+NO_PYTHON = "/no/python"     # types from the packages one computer happens to have give findings nobody else sees
 
 UNITY_CALLS = frozenset(   # methods Unity finds by name
     "Awake Start Update FixedUpdate LateUpdate OnEnable OnDisable OnDestroy OnValidate Reset OnGUI OnDrawGizmos "
@@ -112,7 +113,7 @@ def lint(root: Path, what: str = ".") -> Iterator[Finding]:
 
 
 def types(root: Path) -> Iterator[Finding]:
-    for d in json.loads(run_tool("pyright", "--threads", "4", "--outputjson", cwd=root))["generalDiagnostics"]:
+    for d in json.loads(run_tool("pyright", "--threads", "4", "--pythonpath", NO_PYTHON, "--outputjson", cwd=root))["generalDiagnostics"]:
         if d["severity"] == "error":
             file, rule = Path(d["file"]).resolve().relative_to(root).as_posix(), d.get("rule", "SYNTAX")
             if IS_TEST.search(file) and rule.startswith(("reportOptional", "reportGeneral")):
