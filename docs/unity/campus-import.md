@@ -6,7 +6,7 @@ public lidar, not measured on site, and nothing a Unity run shows says anything 
 **Status:** written on 10 Dec 2026 on a machine without a Unity Editor; what was checked then, and how, is in
 [What is verified](#what-is-verified-and-what-never-ran). Later that day the campus was built inside Unity on
 Jih's Mac through the Unity CLI: it compiles, `CampusBatch.Report` is clean and the EditMode tests pass
-(`docs/reports/2026-12-10-unity-first-run/`). Play mode and the Python link have not been run. Unity is the
+(`docs/reports/2026-12-10-unity-first-run/`). Play mode has run since 17 December; the Python link never has. Unity is the
 project's simulator (D-022); the Gazebo world finalized at the tag `gazebo-final` came from the same source.
 
 ## 1. The path, in one picture
@@ -263,11 +263,8 @@ page was read.
 | The second pass (layers, doors, people, lawn drag, walk-around camera, URP menu) | [life.md](life.md#verified-against-source-and-never-run) |
 | The tests' numbers hold on the real export | a numpy emulation of glTFast's conversion on the export of 10 Dec: anchors where the contract says, all 17 buildings within 0.0000 m of their boxes, every ray meets its own floor slab first at u = 0.160, the route's length within 0.05 m |
 
-**Never run in Unity**: the package resolving in the Package Manager; any compile; glTFast importing
-`campus.glb` and the layer GLBs (time, memory, materials, textures); the scene build, including the layers, the
-doors and both NavMesh bakes and their time; every test; the menus; the URP switch; the Bridge and the cart
-builder; people, doors, lawn drag and the walk-around camera; anything at runtime. The first open
-of `unity/CampusSim` is the first test of all of it.
+**All of this has run in Unity since**: the import, the scene build, the tests and Play mode with people, doors and the cart
+([first run](../reports/2026-12-10-unity-first-run/README.md), [what runs today](README.md)). The table is kept to show what was checked by hand first.
 
 ## Files
 

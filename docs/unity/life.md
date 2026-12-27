@@ -4,8 +4,7 @@
 without a Unity Editor; what was checked then, and how, is in
 [Verified against source, and never run](#verified-against-source-and-never-run). Later that day it was built
 inside Unity on Jih's Mac (`docs/reports/2026-12-10-unity-first-run/`): it compiles, the layers load, 76 doors
-have controllers, both NavMeshes bake and the EditMode tests pass. **Not run yet: Play mode**, so no door has
-opened, no person has walked and no lawn drag has acted on the cart in Unity (README, First run, step 7).
+have controllers, both NavMeshes bake and the EditMode tests pass. Play mode came a week later, below.
 
 **17 Dec 2026:** the landmarks layer, the clock and bell, flags, traffic, people on the walkway graph, the sky and
 the backdrop were added and run in Unity 6000.3.30f1 on a scratch copy of the project: BuildAll and Report with no
@@ -660,8 +659,6 @@ path `Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData
 code falls back and says so); NUnit's attributes (from NUnit 3's documented shape, no source here); the body
 proportions (from memory).
 
-**Never run in Unity:** any compile; every `CampusBatch` method, its exit codes and its screenshots (whether
-`Camera.Render()` into a RenderTexture gives URP's post-processing in a batch Editor is not checked); the layer import and how long it takes; every collider, physic material and
-NavMesh bake; the cart's agent type; doors opening in Play mode (triggers, `MoveRotation`); people spawning,
-walking, avoiding and stepping aside; the walk cycle's look; LawnDrag on the real campus colliders; the
-walk-around camera; the URP switch, the reload and reimport, the Volume; every test. Simulation only.
+**Run in Unity since 10 and 17 December:** the compile, the layer import, the `CampusBatch` steps, the NavMeshes, the tests, and people and traffic
+in Play mode. Nobody has written down whether these were watched there: a door opening, a person stepping aside, how the walk looks, the
+walk-around camera. Simulation only.
