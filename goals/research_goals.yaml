@@ -15,11 +15,11 @@ goals:
     team: Mechanical
     owner: Adrian
     title: Size targets benchmarked against real delivery robots
-    why: The size (760 x 560 x 875 mm limit), 192 mm drive wheels, 22 kg empty and the 30 L bucket are unconfirmed.
+    why: The size (760 x 560 x 875 mm limit), 192 mm drive wheels, 22.5 kg empty (limit 23) and the 19.4 L cargo box are unconfirmed.
     find:
       - Dimensions, mass, wheel size and cargo volume of Starship, Kiwibot, Serve and Coco robots
       - The width of the narrowest point on the SULB to Calumet Hall path and of campus doors (ties to RG-R1)
-      - "What fits in the bucket: a standard food delivery bag, a pizza box, a binder or textbook stack"
+      - "What fits in the cargo box: a standard food delivery bag, a pizza box, a binder or textbook stack"
     done_when: A table of 4+ robots with sources, plus a yes/no or new number for each of our four targets
     sources:
       - https://www.starship.xyz/our-robots/
@@ -32,7 +32,7 @@ goals:
     why: In the current drawing the wheel sits on the motor's own shaft, held by two bearing blocks. goBILDA does not publish its steel or a sideways limit; if it is soft, a hard sideways skid bends it.
     find:
       - How other builds support a wheel on bearings and couple it to a gearmotor (own axle, coupler, hub)
-      - The bench test of one motor, wheel and two blocks (test 0 in tests.md, pull request 73)
+      - The bench test of one motor, wheel and two blocks (test 0 in docs/reports/2026-12-24-cad-sensor-mounts/tests.md)
       - Who owns this design (Mechanical or Mechatronics); agree with Ian and Hunter
     done_when: The test's numbers, and a yes or no to the motor shaft as the axle; if no, an own axle with parts and price for 2 sides
     due: 2026-12-19
@@ -53,7 +53,7 @@ goals:
     team: Mechatronics
     owner: Ian
     title: Drive wheel and hub, flat-free
-    why: The current drawing uses the goBILDA Wasteland wheel, 192 mm, solid rubber, as a first pick. Nobody has confirmed it.
+    why: The current drawing uses the goBILDA Wasteland wheel, 192 mm, rubber on a plastic core, as a first pick. Nobody has confirmed it.
     find:
       - Two other wheels around 200 mm that mount to the motor's 8 mm shaft or an axle from RG-A3
       - Weight, tread, load rating, price, shipping time
