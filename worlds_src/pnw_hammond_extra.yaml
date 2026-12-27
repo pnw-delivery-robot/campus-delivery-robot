@@ -8573,6 +8573,13 @@ site_patches:
 # patches on the lawn. Inside these only streets and mapped walkways are drawn, as further from the campus.
 # Each holds no campus building, car park or walkway line (checked 10 Dec). Rectangles between the streets'
 # kerbs, from OpenStreetMap's street lines and the 2023 aerial.
+  - name: "171st Street, north side, verge between the sidewalk and the kerb, x 82 to 214"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 25 px/m, 27 Dec (+/- 0.3 m): the pale sidewalk is y 52.3 to 54; between it and the kerb a darker worn strip, not paving (worn lawn or gravel: to look at on campus)"
+    pts: [[82.0, 48.9], [214.0, 48.7], [214.0, 51.4], [180.0, 51.9], [82.0, 52.2], [82.0, 48.9]]
+
 house_blocks:
   - name: houses between the east campus drive and Ontario Avenue
     source: "2023 IndianaMap aerial at 50 cm: house roofs, garages and an alley; west edge 2 m east of the drive's sidewalk"
