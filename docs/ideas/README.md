@@ -21,6 +21,8 @@ These had their pass line written before the run:
 
 | Idea | What happened | Kept? | Where |
 | --- | --- | --- | --- |
+| Ask Claude why the cart stopped, through ROS MCP | 24 of 24 known causes right, but a plain script got 24 too; 5 of 5 breakdowns nobody had listed, where the script got none. ROS MCP has no lock of its own | Kept, computer only; the script is the one for the cart | [page](2026-12-25-ros-mcp.md) |
+| Inspect AI as the scorer for tests of an AI | Scores saved answers for free; asking Claude by itself needs a paid key | Kept for tests of AI | [page](2026-12-25-inspect-ai.md) |
 | SUMO: people from a class timetable, with the cart among them | The cart got stuck on none of 60 trips. **But the day's shape failed:** our invented people bunch at class changes about four times more than published counts | Kept for where and when it is busy, not for how many people | [record](2026-12-26-sumo-class-change.md) |
 | MiroFish's engine: made-up students read news and change their plans | Too slow on our computer, and the students copied each other | Dropped | [record](2026-12-26-mirofish-crowd.md) |
 | AgentSociety: made-up people who also move over a map | Not run: it needs a paid language model, and a study found its trips far from real ones | Not now | [record](2026-12-26-agentsociety.md) |
@@ -43,7 +45,5 @@ Jih asked on 25 December for the ones that suit our cart to be tried. Being list
 
 | Tool | What we want to find out |
 | --- | --- |
-| Inspect AI, a free tool for testing AI | Can it hold our pass lines and rerun them for us? |
-| ROS MCP, which lets Claude read and drive a ROS robot | Can it tell us why the cart stopped? In simulation only |
 | EmbodiedSplat, which turns a phone scan into a simulated room | Is one scanned hallway good enough to drive in? |
 | CityWalker, which learned to walk from city videos | Does its path match our planner's on the same clip? |
