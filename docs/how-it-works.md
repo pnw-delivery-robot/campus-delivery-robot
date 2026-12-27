@@ -53,8 +53,8 @@ has been tried.
 
 There are two computers, and one rule decides what runs where: **the cart must drive, steer and stop with the AI computer switched
 off.** The Raspberry Pi 5 picks the route, drives, listens to the gamepad and keeps the cart safe. The Jetson runs only the AI: naming
-what the camera sees and, later, helping a stuck cart choose between waiting, going round, taking another route, backing off or calling the
-person. That helper is being tested in simulation only, and nothing in this repo does it yet.
+what the camera sees and, later, helping a stuck cart choose between waiting, going round, taking another route or calling the
+person (D-033). That helper is being tested in simulation only, and nothing in this repo does it yet.
 
 ## What happens when something fails
 

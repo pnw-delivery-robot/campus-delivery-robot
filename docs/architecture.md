@@ -6,7 +6,7 @@
 > Gazebo simulator is finalized at the tag `gazebo-final` and kept as history. The real cart's software below
 > (ROS 2 on the Pi and the Jetson) is unchanged.
 
-## Which computer does what (D-015, 2026-12-02; routing moved to the Pi by Jih, 26 Dec 2026)
+## Which computer does what (D-015, 2 Dec 2026; D-033, 26 Dec 2026, moved the routing to the Pi)
 
 Two computers, joined by one Ethernet cable. The rule that decides every case: **the cart must drive, steer
 and stop with the Jetson switched off.**
@@ -30,11 +30,11 @@ wheels or the safety stop. Three robots that work are built this way:
 - **JPL Open Source Rover**: a Raspberry Pi is the brain and RoboClaw controllers drive the motors, with ROS 2.
 
 **Rerouting is not AI.** Andre's method averages how long each stretch of walk took before, per 15 minutes of the day, and compares
-routes with that ([routing](wiki/Routing-Interface.md)). D-015 had put it on the Jetson; since 26 December it belongs on the Pi.
+routes with that ([routing](wiki/Routing-Interface.md)). It belongs on the Pi (D-033).
 
-**What the AI is for:** the cart is stuck, and something has to choose between waiting, going round, taking another route, backing off or
-calling the person. It is being tested in simulation only, and nothing in this repo does it yet. Whatever it picks still goes through the
-safety monitor. Backing off has a catch: nothing looks behind the cart.
+**What the AI is for:** the cart is stuck, and something has to choose between waiting, going round, taking another route or calling the
+person. It never reverses the cart, because nothing looks behind it. The helper is being tested in simulation only, and nothing in this repo
+does it yet. Whatever it picks still goes through the safety monitor.
 
 The fallback if the Pi turns out too slow: Nav2's planner moves to the Jetson and the safety monitor,
 mux and motor driver stay on the Pi. Nothing in the wiring changes.

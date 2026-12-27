@@ -6,7 +6,7 @@ everything low level. Andre's averages keep the rerouting timing." The AI is for
 Did: corrected `docs/architecture.md`, `how-it-works.md`, `cart-explained.md`, `design-v2.md` and two wiki pages. Also outdated: the wiring
 called a sketch, the motor controller's timeout, Unity's cart tests called missing, and three rows in `log/STATUS.md`.
 Evidence: `tests/docs_links_check.py`, the route, speed and size checks. Words only: no code, number or test changed.
-Left: D-015 in `log/DECISIONS.md` still puts the rerouting on the Jetson. No entry replaces that line yet; Jih decides.
+Decided by Jih the same night: D-033 records the split and leaves D-015 as it was, and "back off" is not one of the AI's choices.
 Not measured: whether a Pi 5 carries Nav2 and routing together (`log/BLOCKERS.md`).
 
 ## 2026-12-26 (a reviewer for what the checks cannot see) · Claude, for Jih · feat/code-reviewer
