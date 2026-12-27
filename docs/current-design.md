@@ -52,6 +52,7 @@ stop.
 | Situation | What the program does |
 | --- | --- |
 | A sensor or the commands go silent | It tells the motors to stop within 0.3 to 0.55 s. A silent LiDAR means stop: the cart does not drive on with the camera |
+| A silent sensor comes back | It lets a person drive again. Driving itself waits until someone presses Start ([driving by hand](drive-by-hand.md)) |
 | Something is in front | It slows down, then stops |
 | Very close to a curb | It sees the drop, and only lets the cart back away |
 | Something close beside it | It refuses a turn that would swing the cart into it |
@@ -64,11 +65,10 @@ curb runs drove off the edge before these rules and none after.
 
 - It has never run on a cart, and how hard the real cart brakes is assumed.
 - In simulation it still stops for nothing about 75 times per 100 m with people beside it.
-- After a silent sensor comes back, the cart drives on by itself after 1 s. Jih decided on 26 December that it must wait for a button
-  press. That is not written yet, so it must not drive itself on real ground.
 - Nothing looks behind the cart.
 
-The details are in [its README](../cart_perception/README.md).
+The details are in [its README](../cart_perception/README.md). How a person drives the cart: [driving by hand](drive-by-hand.md). How to
+find out why it stopped: [the cart's log](cart-log.md).
 
 ## Where else to look
 

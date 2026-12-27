@@ -43,7 +43,8 @@ As of 26 December 2026. **No cart is built and nothing has been tried on hardwar
 | The cart's CAD: real mounts, brakes, front wheels, cut and print files | **calculated, not ready to build**: checked on the drawing only; two safety margins are below our aim | [the cart, explained](docs/cart-explained.md) |
 | Seeing and stopping: obstacles, curbs, safety monitor (ROS 2) | **simulated in Gazebo only**; code tests pass; Unity has no such sensors yet | [cart_perception](cart_perception/README.md) |
 | Stopping when a sensor or command goes silent | **calculated**: code tests, and a run in ROS 2 on a computer; no real sensor | [current design](docs/current-design.md#how-it-sees-and-stops) |
-| Driving by hand: gamepad over keyboard over autonomy | **simulated in Gazebo**, with a pretend gamepad | `python tests/teleop_mux_check.py` |
+| Driving by hand: one checked gamepad over keyboard over autonomy; a dead pad stops the cart ([how](docs/drive-by-hand.md)) | **calculated**: tests with a pretend gamepad, also on real ROS 2; no real gamepad tried | `python tests/teleop_mux_check.py`, `cart_perception/test/test_hand.py`, `test_pads.py` |
+| The cart's log: why did it stop ([how](docs/cart-log.md)) | **calculated**: the real recorder with made-up messages; not on the cart | `tests/test_cart_log.py`, `tests/cart_log_check.py` |
 | Campus route map and its link to Andre's rerouting | **calculated**: map made and checked, connection tried on ROS 2; no route is re-planned on the cart yet | [routing](docs/wiki/Routing-Interface.md) |
 | Python driving the Unity cart through its camera | **calculated**: tests pass without Unity; the two were never connected | [Python bridge](docs/unity/python-bridge.md) |
 | Knowing where it is, motor driver | **missing** | [architecture](docs/architecture.md#the-gaps-that-matter-most) |
