@@ -64,7 +64,7 @@ These are the numbers in `params/cart.yaml`. x is measured forward from the driv
 | Casters | 150 mm (6 in) swivel, rubber tyre (Blickle LKPA-VPA 150G, 1.0 kg each, provisional product; rubber decided 26 Dec, D-032), pins 0.36 m behind the axle (0.39 until 25 Dec), 0.305 m apart | still the weak point on rough ground |
 | Motors | 2 × goBILDA 5204-8002-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder, 501 g | 0.84 m/s with no load on the 192 mm wheel; we limit the cart to 0.60 m/s, and to 0.55 m/s when it drives itself, so that the motors keep room to steer. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s |
 | Motor controller | RoboClaw 2x30A, USB to the Raspberry Pi | stall current is 9.2 A per motor, inside 30 A |
-| Computers | Raspberry Pi 5 (4 GB) drives the cart; Jetson Orin Nano runs the camera AI and the rerouting AI; one Ethernet cable between them | the cart drives and stops with the Jetson off (D-015) |
+| Computers | Raspberry Pi 5 (4 GB) drives the cart and does the routing; Jetson Orin Nano runs only the AI; one Ethernet cable between them | the cart drives and stops with the Jetson off (D-015) |
 | Battery | 12 V 20 Ah LiFePO4 with a 30 A BMS; reference product Bioenno BLF-1220A (256 Wh, 2.4 kg) | about 2.4 h of driving on the flat, 2.2 h at night with the lights (5.0 and 4.4 until the brakes, relays and 3D LiDAR came in); worst case 28.2 A against the 30 A limit (`tools/power_budget.py`, an estimate). Samudra and JacJac to confirm |
 | Lights | 2 LED lights, about 3 W each, on the front top rail | for the camera at night |
 | Frame | 2020 extrusion, 0.60 × 0.40 m, deck plate 0.21 m above the ground | battery low and just behind the drive axle: 62 % of the weight on the driven wheels |
@@ -123,7 +123,7 @@ ahead) go through the safety monitor as they did in Gazebo.
 
 | Job | Package | Whose | State |
 | --- | --- | --- | --- |
-| *Where it runs* | *Raspberry Pi: every row except the camera, the camera part of perception and the rerouting AI, which run on the Jetson* | | |
+| *Where it runs* | *Raspberry Pi: every row except the camera and the camera part of perception, which run on the Jetson (routing moved to the Pi, 26 Dec)* | | |
 | Motors, wheel odometry | `basicmicro_ros2` (ros2_control) + `diff_drive_controller` | Basicmicro, ros-controls | exists; not tried by us; which ROS 2 versions it is tested on is not checked |
 | LiDAR | Slamtec's ROS 2 driver | Slamtec | not tried by us; Jazzy support not checked |
 | Camera | `depthai-ros` | Luxonis | not tried by us; Jazzy support not checked |

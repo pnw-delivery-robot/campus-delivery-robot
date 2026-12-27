@@ -18,9 +18,9 @@ Full steps: `docs/unity/README.md` and the `unity-campus` skill. Python gets the
 numbers (east, north, heading, speed: the simulator's truth) and sends a forward speed and a turn rate
 (`docs/unity/python-bridge.md`).
 
-Not in Unity yet: the 2D and 3D LiDARs, the ToF curb sensors, IMU, GPS, the safety monitor, curb lips. No Unity
-test yet drives the cart over a lip, against a curb, on the lawn or along the route; the Gazebo tests at
-`gazebo-final` were the last evidence.
+Not in Unity yet: the 2D and 3D LiDARs, the ToF curb sensors, IMU, GPS, the safety monitor.
+Unity tests do drive the cart along the route, against curbs, up ramps, on the lawn and over a 20 mm lip, and they pass. Slow lips and
+hard tipping still fail their tests; for those the Gazebo tests at `gazebo-final` stay the evidence.
 
 ![Campus map](https://raw.githubusercontent.com/pnw-delivery-robot/campus-delivery-robot/main/docs/img/pnw_hammond_map.png)
 

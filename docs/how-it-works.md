@@ -25,7 +25,7 @@ Every claim in this repo should fit one of these levels. A higher level is never
 | Step | How it is meant to work | Level today | Details |
 | --- | --- | --- | --- |
 | 1. Load it | Someone puts up to 5 kg in the box on top. There is no lid or lock | Calculated | [current design](current-design.md) |
-| 2. Pick a route | A map of the campus walks gives the way from the Student Union to Calumet Hall, 325.5 m on the map (not measured on foot), with no street to cross. Later, Andre's rerouting picks another way when one is slow | Map and its connection to the planner checked; rerouting on the cart: idea | [routing](wiki/Routing-Interface.md) |
+| 2. Pick a route | A map of the campus walks gives the way from the Student Union to Calumet Hall, 325.5 m on the map (not measured on foot), with no street to cross. Later, Andre's rerouting picks another way when one is slow, from the average time each stretch took before | Map and its connection to the planner checked; rerouting on the cart: idea | [routing](wiki/Routing-Interface.md) |
 | 3. Know where it is | GPS with corrections, wheel turns and a motion sensor are combined | **Idea. This is the biggest missing piece.** Simulated drives in this repo were told their true position | [architecture](architecture.md#the-gaps-that-matter-most) |
 | 4. Follow the path | ROS 2's navigation package, Nav2, steers along the route | Idea. In Unity a simple path follower does it: simulated | [Unity cart tests](unity/python-bridge.md#the-cart-in-play-mode-tests) |
 | 5. See what is ahead | A flat LiDAR looks 0.30 m above the ground, a 3D LiDAR looks for benches, two small sensors look for curbs, and a camera names what it sees | Simulated in the old simulator, Gazebo. Not in Unity. The camera part has never run | [perception](../cart_perception/README.md) |
@@ -52,15 +52,17 @@ person driving is stopped for a curb too. When that person lets go, the cart sta
 has been tried.
 
 There are two computers, and one rule decides what runs where: **the cart must drive, steer and stop with the AI computer switched
-off.** The Raspberry Pi drives and keeps it safe. The Jetson runs the camera AI and the rerouting.
+off.** The Raspberry Pi 5 picks the route, drives, listens to the gamepad and keeps the cart safe. The Jetson runs only the AI: naming
+what the camera sees and, later, helping a stuck cart choose between waiting, going round, taking another route, backing off or calling the
+person. That helper is being tested in simulation only, and nothing in this repo does it yet.
 
 ## What happens when something fails
 
 | If this fails | What should happen | True today? |
 | --- | --- | --- |
-| The AI computer | The cart keeps driving on its LiDAR and curb sensors | Simulated in Gazebo |
+| The AI computer | The cart keeps driving on its LiDAR and curb sensors, and can still change its route | Driving: simulated in Gazebo. Changing the route: idea |
 | A sensor or the commands go silent | The cart stops | In code, yes: tests pass, and it did so in ROS 2 on a computer. No real sensor yet |
-| The Raspberry Pi or its cable | The motor controller stops by itself | **No.** Its timeout has to be set by us, and nothing does that yet |
+| The Raspberry Pi or its cable | The motor controller stops by itself | **Not yet.** Our driver code sets its timeout and checks it, but has only met a pretend controller, and nothing uses it yet ([cart_base](../cart_base/README.md)) |
 | Someone presses the stop button on a ramp | The cart stops and stays put | **On paper.** A spring brake on each drive wheel holds it by our sums, with less margin than we want. None is bought ([how it stops](cart-explained.md#how-it-stops)) |
 | GPS near a building or under a roof | It carries on for a short way by its wheels, then asks for help | Idea; only [simulated](reports/2026-12-25-failure-rate/README.md) |
 
@@ -98,7 +100,8 @@ person is in [BLOCKERS.md](../log/BLOCKERS.md).
 | Why we are doing this | [GOAL.md](GOAL.md) |
 | What was tried and what came of it | [ideas](ideas/README.md) |
 | The newest cart and perception work, and why it is not ready | [current-design.md](current-design.md) |
-| The version on `main`: parts, wiring, risks | [design-v2.md](design-v2.md), and [the CAD](../cad/README.md) |
+| The reasons and risks written on 2 December, before the brakes | [design-v2.md](design-v2.md) |
+| The drawing as code | [the CAD](../cad/README.md) |
 | Every layer of the system and what is missing | [architecture.md](architecture.md) |
 | The simulated campus, and how to run it | [Unity](unity/README.md), [how accurate it is](campus-accuracy.md) |
 | The made-up people on campus | [campus-crowds.md](campus-crowds.md) |
