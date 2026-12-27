@@ -30,7 +30,7 @@ nothing about Unity.
 | Ask the cart why it stopped | working on a pretend cart ([result](../docs/ideas/2026-12-25-ros-mcp.md)) |
 | Overview docs, agent skills, code checks, CI | working. GitHub does not protect `main` yet |
 | Computer setup | in progress: Linux checked, Mac partly, Windows not |
-| Team goals, decision logger | in progress: goals are GitHub issues; the logger's daily read is on, no decision has reached this log through it |
+| Team goals, decision logger | in progress: goals are GitHub issues; the logger reads the chat daily, and its first approved decision reached this log on 24 December |
 
 ## Missing
 
