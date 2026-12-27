@@ -47,7 +47,7 @@
 //
 // Simulation only: people here walk at random between random points; nothing about real foot traffic at PNW.
 //
-// Runs in Unity 6000.3.30f1 since 10 Dec 2026 (log/LOG.md). Checked in com.unity.ml-agents release/4.2.0 Runtime/Academy.cs (IsInitialized, Instance,
+// Compiles in Unity 6000.3.30f1 since 10 Dec 2026, run in Play mode since 17 Dec (log/LOG.md). Checked in com.unity.ml-agents release/4.2.0 Runtime/Academy.cs (IsInitialized, Instance,
 // EnvironmentParameters, event OnEnvironmentReset; EnvironmentReset() raises it, ForcedFullReset() calls that at
 // the first step and on every reset from Python) and Runtime/EnvironmentParameters.cs (GetWithDefault). Unity API
 // in UnityCsReference 6000.3.30f1 Modules/AI/NavMesh/NavMesh.bindings.cs (CalculateTriangulation, NavMeshTriangulation

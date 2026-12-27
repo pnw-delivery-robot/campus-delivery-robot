@@ -10,7 +10,7 @@
 // Units: metres, kilograms, seconds, radians; degrees only where a key ends in _deg.
 // Frame: base_link, x forward, y left, z up (CartFrame.cs converts to Unity).
 //
-// Not compiled in Unity yet. JsonUtility's handling of missing keys is engine code that is not in the C#
+// Compiles in Unity since 10 Dec 2026 (log/LOG.md). JsonUtility's handling of missing keys is engine code that is not in the C#
 // reference source, so every field is checked after parsing instead of trusted.
 
 using System;

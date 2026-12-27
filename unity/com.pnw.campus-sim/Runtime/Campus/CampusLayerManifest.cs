@@ -14,7 +14,7 @@
 // C# keyword, so its field is written @static: the field's name, and so the JSON key it reads, is "static".
 //
 // Checked against docs/unity/layers.md (10 Dec 2026) and the props generator's writer
-// (tools/unity_look/props.py, "manifest"). NEVER COMPILED IN UNITY: see docs/unity/life.md.
+// (tools/unity_look/props.py, "manifest"). Compiles in Unity since 10 Dec 2026 (log/LOG.md).
 
 using System;
 using UnityEngine;
