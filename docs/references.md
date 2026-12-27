@@ -48,7 +48,7 @@ Add to this file when you find something useful; say in one line why it matters 
 | [Nav2 Route Server configuration](https://docs.nav2.org/configuration/packages/configuring-route-server.html) · [navigation2 repo](https://github.com/ros-navigation/navigation2) | Andre's edge costs go in through `DynamicEdgesScorer` (verified, see the `routing-interface` skill). |
 | [slam_toolbox](https://github.com/SteveMacenski/slam_toolbox) | 2D mapping with the RPLIDAR C1. |
 | [RTAB-Map ROS](https://github.com/introlab/rtabmap_ros) | Visual + LiDAR SLAM if 2D isn't enough outdoors. |
-| [SUMO](https://github.com/eclipse-sumo/sumo) · [TraCI](https://sumo.dlr.de/docs/TraCI.html) | Andre's next step: campus graph simulation with injected delays. |
+| [SUMO](https://github.com/eclipse-sumo/sumo) · [TraCI](https://sumo.dlr.de/docs/TraCI.html) | Walks our invented crowds between classes ([campus crowds](campus-crowds.md)); also Andre's tool for trying delays. |
 | Andre's poster (`Cereno - CS Senior Design Poster v4.pdf`, team drive) | PredictTime and AdaptiveDelivery algorithms; k = 5, 15-min bins, τ = 10 s, 120 s backtrack penalty. Not committed. |
 
 ## Sensors and perception (Jih)

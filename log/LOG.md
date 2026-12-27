@@ -15,6 +15,15 @@ Found, not changed: two Unity drive tests still ask for 0.9 and 0.85 m/s, but th
 `CartDriveTests` lips), so the route test asks for more than the cart can do and the last column of the lip table no longer matches Gazebo's. They need a run in Unity.
 Next: the Gazebo-only options of `tools/gen_campus.py` and the unused C# methods, after campus round 6.
 
+## 2026-12-27 (stale pages, all repos) · Claude, for Jih · docs/stale-facts
+Goal: Jih, 27 Dec (UTC): "i dont think the overview is updated, update everything look everywhere for stale code, stale everything, bad info anything". This is the words; code and configs are another branch.
+Did: `log/STATUS.md` rewritten to one page (5,500 words before; the old text is in git). Corrected: Unity's pages and the wiki still said Play mode never ran; the route
+survey "planned for Friday"; `main` "is protected"; blockers on building fronts, simulated people, position and first-pick wheels; six known issues that were Gazebo's or solved;
+the old 22 kg limit; "pull request 74" as a place to build from. On GitHub: the organization's front page, firmware's and perception's to-do lists, issues 2, 19, 20, 25 and 39;
+16 (curb sensors, solved in simulation) and 4 (shell, D-012) closed.
+Evidence: `tests/docs_links_check.py`, route, speed and size checks, `tools/quality/check.py`. Words only: no code, number or test changed. Unity not run; its results are quoted from the entries of 25 Dec.
+Not touched: Thomas's and Andre's repos. Left for Jih: draft pull request 98 (four main pages).
+
 ## 2026-12-27 (which computer does what, and other outdated facts) · Claude, for Jih · docs/computers-and-status
 Goal: Jih, 27 Dec (UTC): the docs match tonight's decisions: "the Jetson runs the AI; the Raspberry Pi 5 does routing, the controller and
 everything low level. Andre's averages keep the rerouting timing." The AI is for a stuck cart, tested in simulation only.

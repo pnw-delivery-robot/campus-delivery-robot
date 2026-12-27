@@ -414,8 +414,8 @@ anti_tip:
   wheel_part: "Blickle PO 50/8G, 50 x 18 mm nylon 6, plain 8 mm bore, hub 22 mm, 75 kg rolling and 190 kg standing, 0.1 kg (blickle.us/en-us/product/PO-50-8G-387316, read 2026-12-25)"
 
 # Where the parts on the deck go (centre of each part, mm, base_link: x forward from the drive axle, y left, z up
-# from the ground). The deck top is at z = 208 here; the CAD lifts everything onto the real floor and tray. Adrian owns
-# the real one. All but the battery, the Pi and the 24 V converter (sealed) share one lidded box at the rear. The main switch and the
+# from the ground). The deck top is at z = 208 here; the CAD lifts everything onto the real floor and tray. It is
+# provisional (D-031). All but the battery, the Pi and the 24 V converter (sealed) share one lidded box at the rear. The main switch and the
 # restart button are on a panel outside the box: switch_panel below. The brake resistors are on the drive plates (cad/src/drive_mount.py).
 layout:
   battery_20ah:    {at: [-50, 0, 249.5], why: "heaviest part: low, on the centre line, as far forward as fits, for weight on the driven wheels"}
