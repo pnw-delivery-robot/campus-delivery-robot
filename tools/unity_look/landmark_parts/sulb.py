@@ -48,6 +48,7 @@ LOW_ROOF = (-2.0, 41.0, -41.0, -32.5, 3.0, 3.5)       # truth layer outline; und
 ARC = dict(c=(51.9, -52.4), r0=11.9, r1=17.2, a0=5.0, a1=155.0, top=4.85, deep=0.9, pier_r=16.75,
            piers=(10.0, 27.5, 45.0, 62.5, 78.0, 91.0, 119.5, 135.0, 150.0))     # clear of the route graph's walks
 PAD, PAD_R = (51.0, -54.4), 1.85         # the sculpture's round pad, 2023 aerial
+RAMP_UP = 0.45                  # m: the east door over the walk, at the head of its switchback ramp (guess)
 
 
 def op(p0, p1, a, b, z0, z1, **kw):
@@ -127,6 +128,22 @@ def sculpture(kit, m, base, mat):
         e = (np.array(q) - np.array(p)) * 0.08
         kit.beam(m, mat, b + np.array(p) - e, b + np.array(q) + e, 0.50 - 0.075 * k, 0.16 - 0.015 * k, up=up)
     kit.beam(m, mat, b + np.array(path[-1]), b + np.array((1.75, 0.6, 7.5)), 0.035, 0.035)
+
+
+def east_ramp(kit, low, hit, roof, XE, YE, ye, g, Z):
+    """The east door's switchback ramp: a landing at the door, a run north, a turn, a run back south to the walk."""
+    x0, x1, x2, x3 = XE, XE + 1.6, XE + 1.75, XE + 3.25
+    y0, y1, y2, y3 = ye - 0.75, ye + 0.75, ye + 0.75 + 6 * RAMP_UP, ye + 2.25 + 6 * RAMP_UP
+    top, mid = Z(RAMP_UP), Z(RAMP_UP / 2)
+    for a, b, w, za, zb in (((x0 + 0.8, y0), (x0 + 0.8, y1), 1.6, top, top), ((x0 + 0.8, y1), (x0 + 0.8, y2), 1.6, top, mid),
+                            (((x0 + x3) / 2, y2), ((x0 + x3) / 2, y3), x3 - x0, mid, mid),
+                            (((x2 + x3) / 2, y2), ((x2 + x3) / 2, y1), x3 - x2, mid, Z(0.01))):
+        kit.flight((low, hit), "concrete_light", a, b, w, za, zb, g - 0.2)
+    kit.pipe_rail(low, [(x0 + 0.1, YE + 0.1, top + (mid - top) * (YE + 0.1 - y1) / (y2 - y1)), (x0 + 0.1, y2, mid), (x0 + 0.1, y3 - 0.1, mid),
+                        (x3 - 0.05, y3 - 0.1, mid), (x3 - 0.05, y2, mid), (x3 - 0.05, y1, Z(0))])
+    kit.pipe_rail(low, [(x0 + 0.1, y0 + 0.05, top), (x1 - 0.05, y0 + 0.05, top), (x1 - 0.05, y1, top), (x1 - 0.05, y2, mid)])
+    kit.pipe_rail(low, [(x2 + 0.05, y1, Z(0)), (x2 + 0.05, y2, mid)])
+    kit.prism(roof, "concrete_light", [(x0, y0), (x1 + 0.2, y0), (x1 + 0.2, YE), (x0, YE)], Z(RAMP_UP + 2.4), Z(RAMP_UP + 2.6))
 
 
 def build(kit):
@@ -251,8 +268,9 @@ def build(kit):
     lv = [op(p0, p1, a, a + 3.0, Z(5.6), Z(7.4), fill="blank", blank=kit.mat(LOUVRE), recess=0.08, frame="frame_dark", rows=6)
           for a in (-28.3, -12.6, 3.1)]
     ye = 8.1                                       # the door at the north end, beyond the lean-to (Street View in words)
-    lv.append(op(p0, p1, ye - 0.45, ye + 0.45, Z(0.01), Z(2.15), fill="door", door="door_grey", recess=0.1,
-                 frame="frame_dark"))
+    lv.append(op(p0, p1, ye - 0.45, ye + 0.45, Z(RAMP_UP + 0.01), Z(RAMP_UP + 2.15), fill="door", door="door_grey",
+                 recess=0.1, frame="frame_dark"))
+    east_ramp(kit, low, hit, roof, XE, YE, ye, g, Z)
     facade(kit, walls, BRICK, p0, p1, g, Z(E_TOP), lv, zones=eband)
 
     # -- the open walkway: back wall, end wall, soffit, edge beam, floor ----------------------------------------
@@ -411,9 +429,11 @@ def build(kit):
              "Street View Jul 2011 from the drive, in words (worlds_src/street_view/pass3_guesses.yaml sv3-07; it finds the "
              "north door pass2_sulb_route.yaml missed)", "seen")
     kit.note("what the east lean-tos are (drawn as plain brick)", "chosen", "guess")
-    kit.note("the east wall's door at its north end, between the lean-to and the corner (y 7.65 to 8.55); its flat "
-             "canopy and switchback ramp are not drawn; the plan's double door at y 2.4 opens into the lean-to",
-             "Street View Jul 2011 in words (worlds_src/street_view/sulb.yaml); floor plan, exterior only", "seen")
+    kit.note("the east wall's door at its north end, between the lean-to and the corner (y 7.65 to 8.55), under a flat concrete "
+             "canopy at the head of a concrete switchback ramp with black metal rails on both sides; the plan's double door at "
+             "y 2.4 opens into the lean-to", "Street View Jul 2011 in words (worlds_src/street_view/sulb.yaml); floor plan, exterior only", "seen")
+    kit.note(f"the switchback ramp's rise ({RAMP_UP} m, three steps' worth), its two runs of 1:12, 1.5 m wide, 1.5 m landings (the ADA "
+             "rule for ramps, 405), which way it turns, the canopy's size: trees hide it on the aerial", "chosen", "guess")
     kit.note("lettering STUDENT UNION & LIBRARY on the beam over the entrance bay", "Street View Jul 2011 in words (worlds_src/street_view/)", "seen")
     kit.note("sculpture: pad 3.7 m across at (51.0, -54.4) measured; the form (post, knot, leaning twisted blade to 5.5 m, "
              "needle to 7.5 m) from one small frame, +/- 1.5 m", aerial + "; " + photos, "guess")

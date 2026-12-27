@@ -629,8 +629,8 @@ namespace Pnw.CampusSim.Editor
                     float sEnd = Mathf.Min(line.Length, s + step);
                     Vector3 da, db;
                     Vector3 a = line.Evaluate(s, ref hint, out da), b = line.Evaluate(sEnd, ref hint, out db);
-                    Vector3 mid = 0.5f * (a + b);
-                    if (model.Contains(new Vector2(mid.x, mid.z))) continue;
+                    // A piece that straddles the edge is drawn whole: left out, up to 5 cm of far grass showed across the street as a green line.
+                    if (model.Contains(new Vector2(a.x, a.z)) && model.Contains(new Vector2(b.x, b.z))) continue;
                     Vector3 ra = new Vector3(da.z, 0f, -da.x), rb = new Vector3(db.z, 0f, -db.x);
                     Vector3 up = Vector3.up * (y + 0.03f);
                     asphalt.Quad(a - ra * half + up, b - rb * half + up, b + rb * half + up, a + ra * half + up);

@@ -712,6 +712,18 @@ CONCRETE_STREETS = {"Woodmar Avenue": 9.2, "171st Street": 9.3, "172nd Street": 
 # every car park is asphalt. 173rd Street (tertiary) keeps its asphalt where a concrete street meets it.
 
 
+# 169th Street is not in the OpenStreetMap extract: the line through the north ends of Woodmar and Wicker Avenues
+STREET_169 = LineString([(-300.0, 450.6), (420.0, 445.5)])
+
+
+def street_corridors(inp: Inputs):
+    """The public streets' ground, by OpenStreetMap's lines: 11.5 m each side of a tertiary street, half the width
+    and 2 m of a jointed concrete one, 6 m of any other, and 169th Street."""
+    return shapely.union_all([LineString(r_["pts"]).buffer(
+        11.5 if r_["hw"] == "tertiary" else CONCRETE_STREETS.get(r_["name"], 8.0) / 2 + 2.0, cap_style="flat")
+        for r_ in inp.osm["roads"] if r_["hw"] != "service"] + [STREET_169.buffer(11.5)])
+
+
 def concrete_streets(inp: Inputs, road):
     """The concrete streets' part of `road`, cut per stretch of OpenStreetMap line so each piece's panel joints
     run across its stretch: [(piece, frame origin, angle)]. Looks only: the car surface itself is unchanged."""
@@ -1969,8 +1981,11 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
     notes += pnotes
     paint = shapely.union_all([white, yel, blu])
     asph = clean(shapely.difference(reg["ASPH"], paint), 1e-4)
-    park = clean(shapely.intersection(asph, reg["PARK"]), 1e-3)
-    road = clean(shapely.difference(asph, reg["PARK"]), 1e-4)
+    # A car park and the drives through it are one paving: only the public streets have the road's darker tone, so
+    # the tone changes at a street and never along the edge of a mapped car park in the middle of an aisle.
+    lots = shapely.difference(reg["BOX"], street_corridors(inp))
+    park = clean(shapely.intersection(asph, shapely.union(lots, reg["PARK"])), 1e-3)
+    road = clean(shapely.difference(asph, park), 1e-4)
     tint_r = road_tint(seed + 12)
     roads, parks, pads, concs = Part(), Part(), Part(), Part()
     cpieces = concrete_streets(inp, road)

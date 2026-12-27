@@ -907,8 +907,8 @@ def turf_cells(g: Ground, surface_at, buildings=()) -> np.ndarray:
     xs = X0 + (np.arange(W) + 0.5) * RES
     ys = Y1 - (np.arange(H) + 0.5) * RES
     lawn = np.ones((H, W), bool)
-    for dx in (-0.2, 0.0, 0.2):                     # the whole cell, not just its middle: turf never lies on a walk
-        for dy in (-0.2, 0.0, 0.2):
+    for dx in (-0.24, 0.0, 0.24):                   # the whole cell, not just its middle: turf never lies on a walk
+        for dy in (-0.24, 0.0, 0.24):
             X, Y = np.meshgrid(xs + dx, ys + dy)
             lawn &= surface_at(X, Y) == 0
     solid = g.raised >= 0.999

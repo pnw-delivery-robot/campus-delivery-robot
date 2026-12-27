@@ -233,6 +233,32 @@ class Kit:
         self.cap(m, top or mat, ring, z1, True)
         self.cap(m, bottom or mat, ring, z0, False)
 
+    def flight(self, meshes, mat, a, b, w, za, zb, base):
+        """A solid ramp, w wide, from the middle of its one end a (top at za) to b (zb), down to `base`, in each of `meshes`.
+        za = zb: a level landing."""
+        L = math.dist(a, b)
+        nx, ny = -(b[1] - a[1]) / L * w / 2, (b[0] - a[0]) / L * w / 2
+        ring = [(a[0] + nx, a[1] + ny, za), (a[0] - nx, a[1] - ny, za), (b[0] - nx, b[1] - ny, zb), (b[0] + nx, b[1] + ny, zb)]
+        mt = self.mat(mat)
+        tw, th = self.tile(mt)
+        up = v3(((a[0] - b[0]) * (zb - za) / L, (a[1] - b[1]) * (zb - za) / L, L))
+        for m in meshes:
+            m.quad(mt, *ring, up / np.linalg.norm(up), [(0, 0), (w / tw, 0), (w / tw, L / th), (0, L / th)])
+            for p, q in zip(ring, ring[1:] + ring[:1]):
+                d = math.dist(p[:2], q[:2])
+                m.quad(mt, (p[0], p[1], base), (q[0], q[1], base), q, p, ((q[1] - p[1]) / d, (p[0] - q[0]) / d, 0),
+                       [(0, base / th), (d / tw, base / th), (d / tw, q[2] / th), (0, p[2] / th)])
+
+    def pipe_rail(self, m, pts, mat="steel_dark"):
+        """A pipe railing over the points (x, y, height of the floor there): two rails and a post at least every 1.5 m."""
+        for p, q in zip(pts, pts[1:]):
+            for h in (0.5, 0.92):
+                self.beam(m, mat, (p[0], p[1], p[2] + h), (q[0], q[1], q[2] + h), 0.045, 0.045)
+            k = max(1, math.ceil(math.dist(p[:2], q[:2]) / 1.5))
+            for i in range(k + 1):
+                x, y, z = (p[j] + (q[j] - p[j]) * i / k for j in range(3))
+                self.beam(m, mat, (x, y, z - 0.03), (x, y, z + 0.92), 0.045, 0.045)
+
     def slab(self, m, mat, ring, z0, z1, soffit=None):
         self.prism(m, mat, ring, z0, z1, bottom=soffit or mat)
 
