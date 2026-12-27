@@ -29,8 +29,7 @@ dependencies:
   - ros-jazzy-nav2-lifecycle-manager
   - ros-jazzy-foxglove-bridge
   - ros-jazzy-twist-mux           # who drives: gamepad > keyboard > autonomy
-  - ros-jazzy-joy                 # gamepad
-  - ros-jazzy-teleop-twist-joy
+  - ros-jazzy-joy                 # gamepad (cart_perception's hand_drive turns /joy into commands)
   - ros-jazzy-launch-ros
   - ros-jazzy-ament-cmake
   - ros-jazzy-ament-index-python
