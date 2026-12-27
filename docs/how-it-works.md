@@ -14,7 +14,7 @@ Every claim in this repo should fit one of these levels. A higher level is never
 
 | Level | Means | Example |
 | --- | --- | --- |
-| **Idea** | Written down, not checked | The robot finds its position from GPS, wheels and a motion sensor |
+| **Idea** | Written down, not checked | One drive with the real lidar gives the map the cart finds its place on |
 | **Calculated** | Sums, drawings or tests of the code alone | The battery lasts about 2.4 hours |
 | **Simulated** | A simulated cart did it | The cart drives the whole route in Unity |
 | **Bench** | A real part did it on a table | Nothing yet |
@@ -26,7 +26,7 @@ Every claim in this repo should fit one of these levels. A higher level is never
 | --- | --- | --- | --- |
 | 1. Load it | Someone puts up to 5 kg in the box on top. There is no lid or lock | Calculated | [current design](current-design.md) |
 | 2. Pick a route | A map of the campus walks gives the way from the Student Union to Calumet Hall, 325.5 m on the map (not measured on foot), with no street to cross. Later, Andre's rerouting picks another way when one is slow, from the average time each stretch took before | Map and its connection to the planner checked; rerouting on the cart: idea | [routing](wiki/Routing-Interface.md) |
-| 3. Know where it is | GPS with corrections, wheel turns and a motion sensor are combined | **Idea. This is the biggest missing piece.** Simulated drives in this repo were told their true position | [architecture](architecture.md#the-gaps-that-matter-most) |
+| 3. Know where it is | What the 3D lidar sees is laid onto a saved map; GPS with corrections, wheel turns and a motion sensor help | Simulated, with everything made up: within half a metre in 45 of 47 runs. **On the real cart this is the biggest missing piece.** Older simulated drives were told their true position | [architecture](architecture.md#the-gaps-that-matter-most) |
 | 4. Follow the path | ROS 2's navigation package, Nav2, steers along the route and round what stands on it. With no way round, the cart calls a person | Simulated, with a made-up cart and lidar and a position that is nearly right. In Unity a simple path follower does it | [steering](../cart_navigation/README.md), [Unity cart tests](unity/python-bridge.md#the-cart-in-play-mode-tests) |
 | 5. See what is ahead | A flat LiDAR looks 0.30 m above the ground, a 3D LiDAR looks for benches, two small sensors look for curbs, and a camera names what it sees | Simulated in the old simulator, Gazebo. Not in Unity. The camera part has never run | [perception](../cart_perception/README.md) |
 | 6. Stop in time | The safety monitor sits between every command and the motors. It slows the cart, or stops it for obstacles and curbs | Simulated in Gazebo; its code tests pass. The newer rules, such as stopping when a sensor goes silent, have only run on a computer | [the rules](current-design.md#how-it-sees-and-stops) |

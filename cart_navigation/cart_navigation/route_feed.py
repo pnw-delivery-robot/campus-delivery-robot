@@ -1,12 +1,16 @@
 """Starts a trip only when everything is there, and hands the route to Nav2 in short pieces.
 
 In:  /route (nav_msgs/Path, latched: the Route Server's answer, or a file), /walk_map and /walk_map_wide (latched),
-     /local_costmap/costmap, /global_costmap/costmap, /nav/points, /perception/safety, tf
+     /local_costmap/costmap, /global_costmap/costmap, /nav/points, /perception/safety, tf,
+     /position/state ("sure" or why not; without a position program nobody asks)
 Out: goals for Nav2 (navigate_to_pose), /mission/state (String): "waiting for ...", "driving to ...", "arrived", "needs a person: ..."
 
 Start check: both costmaps really show the walk map, the lidar's points and the safety monitor's word are fresh, the position is
 known, and the cart stands at the start of the route and looks along it: it never turns round by itself, someone walks beside it.
 A program can miss the walk map while it starts; then Nav2 is reset once. After 40 s of waiting a person is called.
+
+While the position isn't sure the cart stands, and after 30 s of that a person is called. When Nav2 finds no way to a goal, up to
+four others a little nearer or farther are tried first.
 
 Whatever ends the trip also cancels Nav2's goal, so "needs a person" means that the cart stands. If this program dies, the cart
 drives to the end of the piece it has, 10 m at most, and stands there. The safety monitor stays the last word in any case.
@@ -35,8 +39,10 @@ from cart_navigation.costmap_check import free, shows_map
 from cart_navigation.route import Route, angle_between
 
 AHEAD, FARTHEST, AGAIN = 8.0, 10.5, 4.5                # m: how far ahead a goal lies; at most; and when the next one is sent
+NEAR_END = 1.4                                         # m: so near to the end of the route is good enough when there is no way closer
 START_OFF, START_TURNED = 1.0, math.radians(60)        # so far from the route's start, or turned so far, a trip does not begin
 LISTEN_AGAIN, RESET, GIVE_UP = 9.0, 13.0, 40.0         # s of waiting at the start
+SURE_AGAIN, UNSURE_FOR = 1.0, 30.0                     # s: so long sure before the cart goes on; so long unsure before a person is called
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 COSTMAPS = {"local": "/walk_map", "global": "/walk_map_wide"}
 
@@ -53,6 +59,8 @@ class RouteFeed(Node):
         self._listen_to_costmaps()
         self.create_subscription(PointCloud2, "/nav/points", lambda _: self._hear("lidar points"), qos_profile_sensor_data)
         self.create_subscription(String, "/perception/safety", self._safety, 10)
+        self.create_subscription(String, "/position/state", self._position_state, LATCHED)
+        self.position_state = ""                       # empty: nothing here says how sure the position is
         self.pub = self.create_publisher(String, "/mission/state", LATCHED)
         self.nav = ActionClient(self, NavigateToPose, "navigate_to_pose")
         self.nav2 = self.create_client(ManageLifecycleNodes, "/lifecycle_manager/manage_nodes")
@@ -66,7 +74,8 @@ class RouteFeed(Node):
     def _new_trip(self):
         self.began, self.ready_for, self.over = time.monotonic(), 0, False
         self.s, self.goal = 0.0, None                  # metres along the route: the cart, and Nav2's goal
-        self.last_place, self.lost_since, self.goal_moved, self.tries = None, None, -math.inf, 0
+        self.last_place, self.lost_since, self.goal_moved, self.failed = None, None, -math.inf, []
+        self.unsure_since, self.sure_since = None, None
 
     # ---- what comes in
     def _hear(self, name): self.heard[name] = time.monotonic()
@@ -83,6 +92,13 @@ class RouteFeed(Node):
     def _safety(self, m):
         if not m.data.startswith(("no-data", "clock")):
             self._hear("the safety monitor")
+
+    def _position_state(self, m):
+        self.position_state = m.data
+        self._hear("the position program")
+
+    def _unsure(self):
+        return bool(self.position_state) and not (self.position_state.startswith("sure") and self._fresh("the position program"))
 
     def _route(self, m):
         try:
@@ -140,6 +156,8 @@ class RouteFeed(Node):
                 out.append("the cart to stand at the start of the route")
             elif angle_between(place[2], self.route.heading(1.0)) > START_TURNED:
                 out.append("the cart to look along the route")
+        if self._unsure():
+            out.append("a sure position")
         out += [n for n in ("lidar points", "the safety monitor") if not self._fresh(n)]
         if not self.nav.server_is_ready():
             out.append("Nav2")
@@ -185,9 +203,35 @@ class RouteFeed(Node):
             self.get_logger().error(repr(e))
             self._end("needs a person: the route program failed")
 
+    def _stand_until_sure(self) -> bool:
+        """True while the cart has to stand because the position program does not know well enough where it is."""
+        now = time.monotonic()
+        if self._unsure():
+            self.sure_since = None
+            if self.unsure_since is None:
+                self.unsure_since, self.number = now, self.number + 1      # the answer to the cancelled piece is nobody's business
+                if self.goal_handle is not None:
+                    self.goal_handle.cancel_goal_async()
+                self._say("standing: not sure where the cart is")
+            elif now - self.unsure_since > UNSURE_FOR:
+                self._end("needs a person: not sure where the cart is")
+        elif self.unsure_since is not None:
+            self.sure_since = self.sure_since or now
+            place = self._place()
+            if place and now - self.sure_since > SURE_AGAIN:
+                self.s, off = self.route.nearest(*place[:2], self.s - 3, self.s + 3)
+                if off > START_OFF:
+                    self._end("needs a person: the cart is not on the route")
+                self.unsure_since, self.last_place, self.lost_since, self.goal = None, None, None, self.s
+                if not self.over:
+                    self._send_next()
+        return self.unsure_since is not None or self.over
+
     def _step(self):
         if self.goal is None:
             self._start()
+        elif self._stand_until_sure():
+            pass
         elif self._follow():
             left, now = self.goal - self.s, time.monotonic()
             if left < AGAIN and self.goal < self.route.length:
@@ -210,7 +254,8 @@ class RouteFeed(Node):
         end = self.route.length
         want = self.goal if instead else self.route.before_sharp_turn(self.s, min(self.s + AHEAD, end))
         places = [want, *np.arange(want + .5, self.s + FARTHEST, .5), *np.arange(want - .5, self.s + 1.5, -.5)]
-        good = [q for q in places if q <= end and (q <= want or self.route.before_sharp_turn(self.s, q) == q) and self._room(q)]
+        good = [q for q in places if q <= end and all(abs(q - f) >= 1.0 for f in self.failed)
+                and (q <= want or self.route.before_sharp_turn(self.s, q) == q) and self._room(q)]
         pick = good[0] if good else want
         if instead and (not good or pick == self.goal) or not instead and self.goal is not None and pick <= self.goal + .3:
             return False
@@ -219,6 +264,7 @@ class RouteFeed(Node):
         g.pose.header.frame_id, g.pose.pose.position.x, g.pose.pose.position.y = "map", x, y
         g.pose.pose.orientation.z, g.pose.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
         self.goal, self.number = float(pick), self.number + 1
+        self.failed = self.failed if instead else []
         self._say(f"driving to {pick:.1f} of {end:.1f} m")
         number, last = self.number, pick >= end
         self.nav.send_goal_async(g).add_done_callback(lambda f: self._answered(f.result(), number, last))
@@ -226,7 +272,7 @@ class RouteFeed(Node):
 
     def _answered(self, handle, number, last):
         if self.over or number != self.number:         # too late: the trip ended or a newer piece is on its way
-            if handle.accepted and self.over:
+            if handle.accepted and (self.over or self.unsure_since is not None):
                 handle.cancel_goal_async()
         elif not handle.accepted:
             self._end("needs a person: Nav2 refused the goal")
@@ -237,13 +283,16 @@ class RouteFeed(Node):
     def _finished(self, status, number, last):
         if self.over or number != self.number:
             return                                     # an older piece: the newer one replaced it
-        if status == GoalStatus.STATUS_SUCCEEDED and last:
+        near_end = last and self.last_place and math.dist(self.last_place[1:], self.route.at(self.route.length)) < NEAR_END
+        if last and (status == GoalStatus.STATUS_SUCCEEDED or near_end):      # somebody on the last metre, or a place it cannot curve onto
             self._end("arrived")
         elif status == GoalStatus.STATUS_SUCCEEDED:
             self.s, self.goal = max(self.s, self.goal - .5), self.goal - 1
             self._send_next()
-        elif self.tries < 2 and not self._room(self.goal) and self._send_next(instead=True):
-            self.tries += 1
+        elif len(self.failed) < 4:                     # no way to this place: one a little farther or nearer may do
+            self.failed.append(self.goal)
+            if not self._send_next(instead=True):
+                self._end("needs a person: no way through")
         else:
             self._end("needs a person: no way through")
 

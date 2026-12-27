@@ -2,15 +2,17 @@
 <package format="3">
   <name>cart_navigation</name>
   <version>0.1.0</version>
-  <description>Nav2 for the campus cart: settings, heights over the local ground, a start check, and the route in short pieces.</description>
+  <description>Nav2 for the campus cart: settings, heights over the local ground, a start check, the route in short pieces, and a position on a saved map.</description>
   <maintainer email="noreply@example.com">campus-delivery-robot team</maintainer>
   <license>Apache-2.0</license>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>action_msgs</exec_depend>
   <exec_depend>nav2_msgs</exec_depend>
+  <exec_depend>tf2_msgs</exec_depend>
   <exec_depend>tf2_ros_py</exec_depend>
   <exec_depend>nav2_controller</exec_depend>
   <exec_depend>nav2_mppi_controller</exec_depend>

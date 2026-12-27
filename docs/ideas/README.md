@@ -38,6 +38,7 @@ In simulation only. The numbers are from 24 to 26 December.
 | Lidar for finding the position | No gain in the hard test; not tried on the whole route | Not now | [report](../reports/2026-12-25-failure-rate/README.md) |
 | Four driven wheels with a rocking axle | Gets over lips up to 45 mm, but is heavier, slower and about $370 more | Waits until the route's lips are measured | [report](../reports/2026-12-25-failure-rate/README.md) |
 | Nav2 steers round things instead of only stopping | Short drives: 23 of 23 reach the goal by day, 16 of 16 in made-up snow, nothing touched. **Long routes failed:** 12 of 15, the line was 90 % | Merged on Jih's yes (27 December), simulation only; not on the cart before it has a position | [record](2026-12-26-nav2-steering.md) |
+| The cart finds its place from the 3D lidar, a saved map, the wheels and GPS | Within 0.5 m in 45 of 47 replays, never lost without saying so in those, the whole route 2 of 2. **Long pieces failed:** 18 of 21, the line was 90 %. A second agent still fools it in 8 of 95 attacks | Merged on Jih's yes (27 December), simulation only | [record](2026-12-26-position.md) |
 | Stop whenever commands or sensors go silent | 6 of 200 simulated curb runs drove off the edge before, none after. It stops for nothing about 75 times per 100 m | Kept; the false stops still need work | [cart_perception](../../cart_perception/README.md) |
 
 ## On the list, no result yet

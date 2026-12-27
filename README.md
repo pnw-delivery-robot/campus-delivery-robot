@@ -109,7 +109,7 @@ tools/                  gen_campus.py (campus generator) and the campus_*.py it 
                         unity_look/ (the Unity campus), placement_search.py, power_budget.py, wasd_teleop.py
 cart_perception/        perception, curb detector, safety monitor (ROS 2, for the real cart)
 cart_bringup/           control.launch.py (command mux, gamepad)
-cart_navigation/        Nav2 round things on the walk (simulation only), and graphs/: the Route Server's graph of the campus
+cart_navigation/        Nav2 round things on the walk, and where the cart is (simulation only), and graphs/: the Route Server's graph of the campus
                         walkways (generated from OSM)
 cart_description/       ROS package: a copy of the params for the nodes and meshes/ from CAD
 tests/                  unity_*_check.py and campus_*_check.py (no simulator), teleop checks; the Gazebo

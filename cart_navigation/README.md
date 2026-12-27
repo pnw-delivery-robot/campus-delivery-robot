@@ -1,7 +1,7 @@
-# cart_navigation: driving round things with Nav2
+# cart_navigation: driving round things with Nav2, and knowing where the cart is
 
 **Simulation only. Never run on the cart, a Raspberry Pi or a Jetson.** The tests and their results, failures included:
-[docs/ideas/2026-12-26-nav2-steering.md](../docs/ideas/2026-12-26-nav2-steering.md).
+[steering](../docs/ideas/2026-12-26-nav2-steering.md), [position](../docs/ideas/2026-12-26-position.md).
 
 Today the cart stops for whatever is in front of it. This package makes it look for a way round, and calls a person when there is none.
 The safety monitor keeps the last word: nothing here can make the cart drive when it says stop.
@@ -21,23 +21,46 @@ The safety monitor keeps the last word: nothing here can make the cart drive whe
 | `settings.py` | Fills in the cart's speed and outline from `params/cart.yaml` |
 | `graphs/` | The Route Server's graph of the campus walks |
 
+## Where the cart is
+
+```
+/odom (wheels, gyro) ─┐
+/imu (roll, pitch) ───┤
+/gps (campus metres) ─┼─► cart_position ─► map -> odom, /position/pose
+/lidar3d/points ──────┘        ▲       └─► /position/state: "sure", or "unsure: GPS, wheels and the map disagree"
+                     saved 3D map of the campus            └─► route_feed: stands while it isn't sure, calls a person after 30 s
+```
+
+| Part | What it does |
+| --- | --- |
+| `position.py` | The filter. Wheels and gyro move the place, the lidar on the saved map and GPS hold it. Most of it is about noticing that the place is wrong |
+| `cloud_match.py` | Lays a cloud onto the map near a place, and looks round for other places that fit |
+| `saved_map.py` | The map: what stands up on it, the ground's height, and what the lidar should see of it |
+| `position_node.py` | The same as a ROS 2 program. `route_feed` works without it, but then nobody says when the place is wrong |
+
+The map is an `.npz` with `points`, (N, 3) in campus metres, from one earlier drive. Nothing here makes it from a recording yet: the
+simulated one came from our test programs, and a ready-made offline mapper (GLIM, RTAB-Map) should do it for the real one.
+
 ## Try it
 
 ```bash
 cd cart_navigation && python -m pytest -q test         # the logic, no ROS, a few seconds
+ros2 launch cart_navigation position.launch.py map:=/path/to/campus_cloud.npz start:="[12.0, 3.5, 1.57]"      # x, y, heading where it stands
 ros2 launch cart_navigation navigation.launch.py       # with control.launch.py and perception.launch.py running
 ```
 
 ## Before it goes near the real cart
 
-1. **A position.** Nav2 needs `map -> odom -> base_link`. Nothing in this repo gives that on the real cart yet.
+1. **What the position needs.** `/odom` from the wheels and the gyro, `/imu`, and `/gps` in campus metres, made from
+   the receiver's latitude and longitude: nothing publishes them on the real cart yet. And a saved 3D map
+   from a real drive with the L2.
 2. **The walk map.** `/walk_map` says what is walkway; `/walk_map_wide` is the same, 0.10 m wider on each side. Nothing makes them yet.
 3. The safety monitor that stops when a sensor goes silent (on `main` since pull request 74). All drives were run with it.
 4. The Unitree L2, or another 3D lidar (`points_per_sr` tells the filter how dense that one's points are).
-5. No route that doubles back within 1.6 m: in simulation the cart often stops in such a turn and calls a person.
+5. No route that doubles back within 1.6 m. In simulation the cart often stopped in such a turn; since the planner draws wider turns all 5 later tries made it.
 6. Someone presses Start on the pad (or R, or `/drive/resume`): until then the mux shuts out Nav2, and again after anyone drove by hand
    ([driving by hand](../docs/drive-by-hand.md)). `route_feed` does not know about that lock. A trip asked for while it is on goes nowhere and ends
-   with a call to a person, so press Start first.
+   with a call to a person after almost four minutes, so press Start first.
 7. First with the wheels off the ground, then on a rope, always with a person at the stop button.
 
 ## For Jih to decide: may the safety monitor use the snow filter?
