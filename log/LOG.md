@@ -1,5 +1,15 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-27 (every page gives the new cart) · Claude, for Jih · docs/match-new-cart
+Goal: Jih, 26 Dec: "everything has to coincide". The new cart (tenth CAD round) and the new stop rules are on main; the pages still described the cart before them.
+Did: `docs/current-design.md` is one current design, no longer "on main today" beside "in review", and sends the reader to `docs/cart-explained.md` for the rest. Size,
+weight, limit, wheels, casters, brakes, driving time and cargo box corrected in the README, how-it-works, ideas, roadmap, architecture, the CAD questions, the research
+goals, the wiki, the route survey and `cad/README.md`; links to pull requests 73 and 74 now go to the reports. The picture of 25 Dec is replaced by `cad/renders/cart_iso.png`.
+Evidence: `tests/route_numbers_check.py`, `tests/cart_speed_check.py`, a link check over every page and `tools/quality/check.py` pass. Words and numbers only: no code, no parameter.
+Left as they were: the approved buying plan of 2 Dec (older wheels and casters, no brakes; a note on it now says so), reports and older log entries.
+Not done: nothing fails yet when a page copies an old size or wheel; the speed and route checks do that for speed and route only.
+Next: that check; then move what is still true in `docs/design-v2.md` into the current page.
+
 ## 2026-12-26 (driving by hand: merged with the new stops, and reviewed) · Claude, for Jih · feat/drive-by-hand
 Goal: bring `feat/stop-on-silence` and main into this branch, then try to break it.
 Did: `hand_drive` stays, `teleop_twist_joy` is gone, speeds come from `params/cart.yaml` only. The safety monitor has both: the short distances

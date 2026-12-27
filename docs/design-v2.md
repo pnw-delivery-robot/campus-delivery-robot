@@ -3,8 +3,9 @@
 Decided by Jih (co-lead) on 2026-12-02, drafted by Claude. Decision record: D-013 in `log/DECISIONS.md`.
 Proof for the base and the motors: `docs/reports/2026-12-02-base-sizing/` (**simulation only**).
 
-> **The newest drawing is in pull request 73**, not on this page yet: real mounts, spring brakes and two small front wheels against
-> tipping. [The current design](current-design.md) shows it next to this one. Neither is ready to build.
+> **Read [the current design](current-design.md) and [the cart, explained](cart-explained.md) first.** This page is from 2 December. Its
+> table "The cart" is kept up to date; its wiring has no brakes yet
+> ([newer wiring](reports/2026-12-24-whole-cart-check/details/wiring.md)). Nothing here is ready to build.
 
 **Status: built in simulation and CAD (2026-12-02).** `params/cart.yaml` v0.3, the Gazebo model, the CAD, the
 placement check and every test now describe this cart; results are in `docs/reports/2026-12-02-cart-v2/`
@@ -34,7 +35,7 @@ route's lips are measured.
 
 ## The idea
 
-An open aluminium frame on two driven wheels and two casters, a bucket on top, the sensors on a mast, and
+An open aluminium frame on two driven wheels and two casters, a box on top, the sensors on a mast, and
 bought parts talking over USB to a Raspberry Pi that drives the cart, with the Jetson beside it for the AI. ROS 2 stays, but only as the glue between packages other people
 maintain, plus the two things this team actually researches: perception and time-sensitive rerouting.
 

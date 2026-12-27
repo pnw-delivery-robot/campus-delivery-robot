@@ -25,17 +25,17 @@ These had their pass line written before the run:
 | MiroFish's engine: made-up students read news and change their plans | Too slow on our computer, and the students copied each other | Dropped | [record](2026-12-26-mirofish-crowd.md) |
 | AgentSociety: made-up people who also move over a map | Not run: it needs a paid language model, and a study found its trips far from real ones | Not now | [record](2026-12-26-agentsociety.md) |
 
-## Tested, still in review
+## Tested on the current cart
 
-These are in open pull requests, so the numbers can still change.
+In simulation only. The numbers are from 24 to 26 December.
 
 | Idea | What happened | Kept? | Where |
 | --- | --- | --- | --- |
-| Two small wheels in front, so that a shove does not tip the cart | Dangerous trips about halved in the hard test | Kept in the drawing | [pull request 73](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/73) |
-| Join the motor leads through a resistor to hold the cart on a ramp | Slowed it, but it still crept at 6 to 13 cm/s | Dropped, a spring brake on each wheel instead | the same pull request |
-| Lidar for finding the position | No gain in the hard test; not tried on the whole route | Not now | the same pull request |
-| Four driven wheels with a rocking axle | Gets over lips up to 45 mm, but is heavier, slower and about $370 more | Waits until the route's lips are measured | the same pull request |
-| Stop whenever commands or sensors go silent | 6 of 200 simulated curb runs drove off the edge before, none after. It stops for nothing about 75 times per 100 m | Kept; the false stops still need work | [pull request 74](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/74) |
+| Two small wheels in front, so that a shove does not tip the cart | Dangerous trips about halved in the hard test | Kept in the drawing | [report](../reports/2026-12-25-anti-tip-s30/README.md) |
+| Join the motor leads through a resistor to hold the cart on a ramp | Slowed it, but it still crept at 8 to 15 cm/s by our sums | Dropped, a spring brake on each wheel instead | [report](../reports/2026-12-24-whole-cart-check/README.md) |
+| Lidar for finding the position | No gain in the hard test; not tried on the whole route | Not now | [report](../reports/2026-12-25-failure-rate/README.md) |
+| Four driven wheels with a rocking axle | Gets over lips up to 45 mm, but is heavier, slower and about $370 more | Waits until the route's lips are measured | [report](../reports/2026-12-25-failure-rate/README.md) |
+| Stop whenever commands or sensors go silent | 6 of 200 simulated curb runs drove off the edge before, none after. It stops for nothing about 75 times per 100 m | Kept; the false stops still need work | [cart_perception](../../cart_perception/README.md) |
 
 ## On the list, no result yet
 
