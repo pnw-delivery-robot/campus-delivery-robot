@@ -10,7 +10,9 @@ never goes indoors. Findings:
   piece    a part of the graph no route reaches from the Student Union (listed, limit PIECES);
   post     a link's cart-wide lane (0.94 m, params/cart.yaml) runs into a solid thing or a building outside a door's reach;
   lawn     a link's middle line crosses lawn for over 1 m (the second look at round 6
-           found 171st Street's walk cut by 2.8 m of lawn on the photo's unbroken concrete, with every other check passing).
+           found 171st Street's walk cut by 2.8 m of lawn on the photo's unbroken concrete, with every other check passing);
+  ledge    within 1 m of a curb ramp, one of the cart's wheel lines along a link meets a step over what the cart climbs, off the
+           planned route; `route ledge`: on it (Unity, 27 Dec: the cart stuck at a ramp whose side cut across the walk it serves).
 The limits only ever go down. Simulation only.
 """
 from __future__ import annotations
@@ -29,12 +31,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "tools")]
 import campus_paths_check as pc  # noqa: E402 - the path is set above
 import campus_streets  # noqa: E402 - the path is set above
+from campus_ramps_check import outline  # noqa: E402 - the path is set above
 
 HOME = (-52.0, 150.0)            # near the Student Union, where the route starts
-LIMIT = {"street": 0, "piece": 4, "post": 0, "lawn": 0}   # 4 short walks whose only way on is car park asphalt, with no walk or crossing on the photo
+LIMIT = {"street": 0, "piece": 4, "post": 0, "lawn": 0, "ledge": 42, "route ledge": 0}   # 4 short walks whose only way on is car park asphalt, with no walk or crossing on the photo
 DOOR = 2.5                       # m: a link's end this close to a door may touch the building
 END = 0.8                        # m
 HALF = 0.47                      # m: half the cart's width
+WHEELS = (-0.24, 0.0, 0.24)      # m: the driven wheels' lines and the middle (params/cart.yaml, wheel.track_width 0.482)
+STEP = 0.025                     # m between two samples along a wheel line; a step is what rises over four of them
 
 
 def pieces(nodes, links):
@@ -81,18 +86,52 @@ def ends_and_pieces(k, node, parts, ad):
     return out
 
 
-def on_the_line(k, name, pts, doors):
-    """Lawn on a link's line, and something solid in the cart's lane along it."""
+def along(pts, step):
+    """(distances, x, y, unit directions) every `step` m along a line."""
     P = np.array(pts, float)
     seg = np.hypot(*np.diff(P, axis=0).T)
     s = np.r_[0, np.cumsum(seg)]
-    if s[-1] < .5:
-        return []
-    out = []
-    t = np.arange(0, s[-1], .1)
-    X, Y = np.interp(t, s, P[:, 0]), np.interp(t, s, P[:, 1])
+    t = np.arange(0, s[-1], step)
     j = np.clip(np.searchsorted(s, t, "right") - 1, 0, len(seg) - 1)
-    u = np.diff(P, axis=0)[j] / np.maximum(seg[j], 1e-9)[:, None]
+    return t, np.interp(t, s, P[:, 0]), np.interp(t, s, P[:, 1]), np.diff(P, axis=0)[j] / np.maximum(seg[j], 1e-9)[:, None]
+
+
+def ledge(k, link, ramps, climbs):
+    """The highest step by a curb ramp that a wheel meets along a link (a list of one finding, or none)."""
+    t, X, Y, u = along(link["pts"], STEP)
+    worst = (climbs, 0.0, 0.0)
+    if link["indoor"] or len(t) < 5:
+        return []
+    for o in WHEELS:
+        x, y = X - u[:, 1] * o, Y + u[:, 0] * o
+        h, paved = k.sample(k.H, x, y).astype(float), k.sample(k.cls, x, y) >= pc.ROAD
+        up = np.abs(h[4:] - h[:-4]) * np.all([paved[i:len(t) - 4 + i] for i in range(5)], 0)
+        up *= shapely.dwithin(ramps, shapely.points(x[2:-2], y[2:-2]), 1.0)
+        i = int(up.argmax())
+        worst = max(worst, (float(up[i]), float(x[i + 2]), float(y[i + 2])))
+    if worst[0] <= climbs:
+        return []
+    kind = "route ledge" if link["route"] else "ledge"
+    return [(kind, round(worst[1], 1), round(worst[2], 1), f"{1000 * worst[0]:.0f} mm across a wheel's way beside a ramp" + (f" ({link['name']})" if link["name"] else ""))]
+
+
+def ledges(k, work):
+    """(findings, does the check find 50 mm steps laid over the whole campus on the route?)"""
+    ramps = shapely.union_all([outline(r) for r in json.loads((work / "truth.json").read_text())["ground"]["ramps"]])
+    climbs = pc.cart_limits()["step_m"]
+    found = [f for link in k.links for f in ledge(k, link, ramps, climbs)]
+    flat, k.H = k.H, k.H + 0.05 * (np.indices(k.H.shape).sum(0) // 20 % 2)
+    planted = any(ledge(k, link, ramps, climbs) for link in k.links if link["route"])
+    k.H = flat
+    return found, planted
+
+
+def on_the_line(k, name, pts, doors):
+    """Lawn on a link's line, and something solid in the cart's lane along it."""
+    t, X, Y, u = along(pts, .1)
+    if len(t) <= 5:
+        return []
+    end, out = float(np.hypot(*np.diff(np.array(pts, float), axis=0).T).sum()), []
     lawn = k.sample(k.cls, X, Y) == pc.LAWN
     run = np.diff(np.flatnonzero(np.diff(np.r_[0, lawn, 0])).reshape(-1, 2), axis=1)
     if len(run) and run.max() > 10:
@@ -101,7 +140,7 @@ def on_the_line(k, name, pts, doors):
     hit = np.zeros(len(t), bool)
     for o in np.arange(-HALF, HALF + .01, HALF / 4):
         hit |= k.sample(k.S, X - u[:, 1] * o, Y + u[:, 0] * o) != 0
-    hit &= (t > END) & (t < s[-1] - END)                       # a link that ends at a wall: the cart stops before it
+    hit &= (t > END) & (t < end - END)                       # a link that ends at a wall: the cart stops before it
     hit &= np.hypot(X[:, None] - doors[:, 0], Y[:, None] - doors[:, 1]).min(1) > DOOR
     if hit.sum() >= 2:
         i = np.flatnonzero(hit)[hit.sum() // 2]
@@ -135,9 +174,11 @@ def main() -> int:
     out = ends_and_pieces(k, node, parts, ad)
     for (n, m), pts in links.items():
         out += on_the_line(k, f"{n}-{m}", pts, doors)
+    found, planted_step = ledges(k, a.work)
+    out += found
     # the check finds what it is for: cut a link that holds the graph together
     n = next(n for n, b in ad.items() if len(b) == 1)
-    planted = len(pieces(node, [l for l in links if n not in l] + [(n, -1)])[0]) > len(parts)
+    planted = planted_step and len(pieces(node, [l for l in links if n not in l] + [(n, -1)])[0]) > len(parts)
     count = collections.Counter(o[0] for o in out)
     for o in sorted(out):
         print(f"  {o[0]:7s} {o[1]:7.1f}, {o[2]:7.1f}  {o[3]}")

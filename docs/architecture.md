@@ -2,7 +2,7 @@
 
 > New here? Read [how the robot works](how-it-works.md) first: the same system in plain words, with how sure we are of each part.
 
-> The cart itself: [the current design](current-design.md), and `docs/design-v2.md` for what is on `main`. Since 10 Dec 2026 (D-022) the simulator is Unity 6 with ML-Agents (`docs/unity/`); the
+> The cart itself: [the current design](current-design.md) and [the cart, explained](cart-explained.md). Since 10 Dec 2026 (D-022) the simulator is Unity 6 with ML-Agents (`docs/unity/`); the
 > Gazebo simulator is finalized at the tag `gazebo-final` and kept as history. The real cart's software below
 > (ROS 2 on the Pi and the Jetson) is unchanged.
 

@@ -1049,6 +1049,12 @@ site_patches:
     keep_trees: true
     source: as the kerb before it
     pts: [[212.8, 254.0], [216.5, 254.0], [216.5, 308.5], [212.8, 308.5], [212.8, 254.0]]
+  - name: 173rd Street, its last metre at the model's west edge
+    material: asphalt
+    visual: false
+    source: >-
+      the traced edge stopped 1 m short of the model's edge and left a kerb across the road (seen in Unity, 27 Dec 2026); 2023 aerial at 15 cm: the asphalt runs on west without a kerb
+    pts: [[-281.0, -363.3], [-278.0, -363.3], [-278.0, -352.5], [-281.0, -352.5], [-281.0, -363.3]]
   - name: 173rd Street, north kerb Ontario to Wicker Avenue
     material: asphalt
     visual: false
@@ -6044,8 +6050,8 @@ ground:
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): red strip at x 228.8"}
     - {name: "housing drive at 173rd Street, west corner", from: [218.2, -368.9], to: [219.6, -370.9], foot: photo, replaces_m: 1.5,
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): red strip at (217.5, -369.9), the kerb runs askew"}
-    - {name: "walk by the bus lane, y -31", from: [-74.6, -31.8], to: [-72.3, -28.7], foot: photo, replaces_m: 2.5, strip: false,
-       source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec: the kerb runs askew across the walk's end, from (-74.6, -31.8) to (-72.2, -28.5)"}
+    - {name: "walk by the bus lane, y -31", from: [-75.0, -32.4], to: [-72.0, -28.3], along: [0, -1], foot: photo, replaces_m: 2.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec: the kerb runs askew across the walk's end, from (-74.6, -31.8) to (-72.2, -28.5); here on that line to the model walk's edges"}
     - {name: "Wicker Avenue and 169th Street, south-west", from: [216.8, 436.3], to: [219.6, 434.6], replaces_m: 0.8,
        source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): brown strip all round the corner, x 216.5 to 221; the model has the part between the two crossings' middles"}
     - {name: "drive to Wicker Avenue, north side", from: [217.2, 247.75], to: [218.6, 247.75], foot: photo, replaces_m: 2,

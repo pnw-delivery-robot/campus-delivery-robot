@@ -32,7 +32,7 @@ Files:
 | Python | `unity_bridge/env.py` | `CampusEnv`, `Spawn`, `StepResult` |
 | Python | `unity_bridge/run_vision.py` | `python -m unity_bridge.run_vision --model module:function` |
 | Python | `unity_bridge/contract.py` | every name and number both sides must agree on |
-| Python | `unity_bridge/tests/` | 63 tests that need no Unity; `tests/csharp/` runs the C# side channel under Mono |
+| Python | `unity_bridge/tests/` | 63 tests that need no Unity; `unity_bridge/tests/csharp/` runs the C# side channel under Mono |
 
 ## Versions, and why these
 
@@ -231,7 +231,7 @@ To run the C# checks again (needs Mono: `csc` and `mono`):
 | `CartConfig` field names against the real cart.json | **run outside Unity**, with a stand-in for JsonUtility | `/tmp/ue_try/cart.json` (schema 1, commit `279700c`) parsed into `CartConfig` by a reflection stand-in; mass and centre of mass equal `tools/gen_model.py mass_and_com` (16.88 kg, x −0.1636, z 0.2554) |
 | Picture decoding and layout (3, H, W), 0 to 1, back to bytes exactly | **run** | real `rpc_utils.process_pixels` / `steps_from_proto` on protobuf messages built as `GrpcExtensions.GetObservationProto` builds them |
 | Action layout, ActionTuple shape, behaviour name, observation names | **run** (Python) / read (C#) | real `ActionSpec._validate_action`; the C# constants are parsed from the .cs files by a test |
-| `CampusEnv` reset / step / episode end / errors | **run against a fake Unity** | `tests/fake_unity.py`: real protobuf, real side-channel manager, crude cart |
+| `CampusEnv` reset / step / episode end / errors | **run against a fake Unity** | `unity_bridge/tests/fake_unity.py`: real protobuf, real side-channel manager, crude cart |
 | Every other Unity and ML-Agents call in the C# (Agent overrides, BehaviorParameters, DecisionRequester, CameraSensorComponent, Rigidbody, PhysicsMaterial, Physics.RaycastAll, Camera, JsonUtility, Undo, AssetDatabase, MenuItem, Input) | **read in source only** | the file is named in a comment above each call |
 | `ENABLE_INPUT_SYSTEM` / `ENABLE_LEGACY_INPUT_MANAGER` | read in the Input System manual (web, 1.11) | not in the sources on this machine |
 | The C# compiling in Unity 6000.3 with ML-Agents 4.2.0 | **never run** | only the three files above were compiled, and against stand-ins for UnityEngine |
@@ -272,15 +272,15 @@ limit and turned the cart onto its nose.
 
 | Part | Numbers | Source |
 | --- | --- | --- |
-| Body | `body.mass` 13.5 kg at `body.com`; Gazebo's box inertia; collision boxes frame, bucket, mast, front post | params (cart.json `body`, copied whole since 18 Dec); boxes as `gen_model.py` |
-| Driven wheels | 1.0 kg, r 0.1 m, solid-cylinder inertia, hinge to the body, axle damping 0.01 N.m.s/rad | params; damping chosen, from the Gazebo model |
+| Body | `body.mass` 18.85 kg at `body.com`; Gazebo's box inertia; collision boxes frame, bucket, mast, front post | params (cart.json `body`, copied whole since 18 Dec); boxes as `gen_model.py` |
+| Driven wheels | 0.83 kg, r 0.096 m, solid-cylinder inertia, hinge to the body, axle damping 0.01 N.m.s/rad | params; damping chosen, from the Gazebo model |
 | Motors | hinge motor aiming at the ramped wheel speed; torque at most `min(limit, stall x (1 - w/w0))` helping, `min(limit, stall x (1 + w/w0))` braking: stall 9.18 N.m, no load 84 rpm, limit `sim_torque_limit` 4.59 N.m (`WheelTorqueLimitNm` changes it) | params; the DC line is ours: Gazebo had a flat 4.59 N.m cap |
-| Casters | fork 0.3 kg on a swivel pin (`pin_x`, `pin_y`, 0.05 m above the axle; inertia 3e-4, 3e-4, 2e-4; damping 0.005), wheel 0.4 kg, r 0.075, `trail` 0.04 behind, axle damping 0.002 | params; fork height, inertia and dampings chosen, from the Gazebo model |
+| Casters | fork 0.5 kg on a swivel pin (`pin_x`, `pin_y`, 0.05 m above the axle; inertia 3e-4, 3e-4, 2e-4; damping 0.005), wheel 0.5 kg, r 0.075, `trail` 0.04 behind, axle damping 0.002 | params; fork height, inertia and dampings chosen, from the Gazebo model |
 | Tyres | friction 0.9 static and dynamic, combined with the ground by Maximum (the tyre's number is the contact's, as in Gazebo's DART build); sphere colliders of the wheel's radius | params; combine ours |
 | Solver | 0.02 s step, 100 position and 100 velocity iterations, contact offset 0.02 m, spin limit 200 rad/s | ours (fewer iterations let a stopped cart creep down a 1:12 ramp: 0.039 m/s at 30/10) |
 
 At 0.85 m/s, the limit until 26 Dec, the wheel turned at 81 of the motor's 84 rpm and each motor had only 0.31 N.m left. At
-today's limit of 0.60 m/s it turns at 57 rpm and has about 2.9 N.m (by the torque line; the drive tests have not run since). The lawn's drag is applied as forces at the wheels and the
+today's limit of 0.60 m/s on the 192 mm wheel it turns at 60 rpm and has about 2.6 N.m left (by the torque line; the drive tests have not run since). The lawn's drag is applied as forces at the wheels and the
 motors answer it (`LawnDrag.cs`). `CartAgent.SetPayload(kg, at)` adds a load at a point on the cart;
 `CartAgent.PlaceAt(position, rotation)` moves the cart and its running gear together. The ML-Agents actions and
 observations are unchanged.

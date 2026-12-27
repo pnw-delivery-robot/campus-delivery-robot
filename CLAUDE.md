@@ -31,7 +31,8 @@ Why: agents do not remember earlier sessions, and three people plus many agent r
 ## 2. One source of truth
 
 Geometry, masses, speeds, motor limits and sensor specs live in `params/cart.yaml`. Read them from there; a copy that is right today
-is wrong after the next change (`tests/cart_speed_check.py` fails on a copied speed). Generated files (the Unity campus
+is wrong after the next change (`tests/cart_speed_check.py` fails on a copied speed,
+`tests/cart_size_check.py` on a page with another size, weight or drive wheel). Generated files (the Unity campus
 GLBs, manifests and `cart.json` in `unity/com.pnw.campus-sim/Campus/`, the Unity scene `CampusBatch` builds, and
 the built campus in `build/campus/`) are never edited by hand, in the Unity Editor or anywhere else: change the
 params or the generator and rebuild. Changes to kinematics and mass do not wait for approval until further notice (D-031):
@@ -79,7 +80,7 @@ buying or spending, and never pass a safety check that fails.
 - After any change to the cart's masses, wheel or caster positions, or braking, run `build_all.py` (`cart.json`
   must repeat `params/cart.yaml`) and the `unity_bridge` tests. A hard stop can tip the cart forward (driven
   wheels in front): `CartDriveTests.BrakeTip_FromTopSpeed_StopsWithoutLiftingCasters` (PlayMode) passes (2.5 m/s2
-  from 0.85 m/s, flat and down 1:12, stops in 0.16 m, no lift), but `BrakeTip_TipsBeyondHandLimit` fails: since
+  from 0.85 m/s, the limit until 26 Dec, flat and down 1:12, stops in 0.16 m, no lift), but `BrakeTip_TipsBeyondHandLimit` fails: since
   18 Dec the brake acts at the tyres and the nose dips (1.4 degrees), yet asked 10.8 m/s2 the cart reaches 7.2,
   briefly, and the casters stay down, so `tests/brake_tip_test.py` at the tag `gazebo-final` stays the evidence.
 - After any change to who may command the real cart (`cart_bringup/config/`, `control.launch.py`, a teleop tool),
@@ -127,8 +128,8 @@ buying or spending, and never pass a safety check that fails.
   stretches): its limit on guessed kerb only ever goes down. And
   `tests/campus_kerb_jogs_check.py`: no straight kerb steps sideways but where the photo shows it (name what it shows). Lighten the shadows (local contrast) before calling a kerb invisible.
   After touching a curb ramp, a walk's end or a crossing also `tests/campus_ramps_check.py` (each ramp in its kerb, whole, apart from the
-  others, facing its crossing) and after touching a walkway line `tests/campus_graph_check.py` (the route graph in one piece, no end in a
-  street, the cart's width clear along every link). `graph_paths` in `worlds_src/pnw_hammond_extra.yaml` are walks for the graph only.
+  others, facing its crossing), and after touching any of these or a walkway line `tests/campus_graph_check.py` (the route graph in one piece,
+  no end in a street, the cart's width clear along every link, no ledge where a link passes a ramp). `graph_paths` in `worlds_src/pnw_hammond_extra.yaml` are walks for the graph only.
 - After any change to building details (`worlds_src/pnw_hammond_building_details.yaml`,
   `tools/campus_buildings.py`), run `python tests/campus_buildings_check.py` (no simulator), then `build_all.py`
   (outlines, heights, hollow shells, doors). The cart under a roof, beside columns and stopping for a table: no
@@ -159,8 +160,8 @@ buying or spending, and never pass a safety check that fails.
   `perception.launch.py lidar3d:=false` gives the cart's software without it.
 - Research goals and tasks are GitHub issues (`goals/research_goals.yaml` seeds them). The team Discord's
   `#goals` channel shows issue and PR activity through a GitHub webhook; there is no bot.
-- The cart is two driven wheels and two swivel casters (D-013). `docs/current-design.md` has the newest drawing and perception
-  work, still in pull requests and not ready to build: update it when they merge. Unity's cart is a first model (`docs/unity/python-bridge.md`), not compared with the real one.
+- The cart is two driven wheels and two swivel casters (D-013). `docs/current-design.md` and `docs/cart-explained.md` describe the newest
+  drawing and perception, not ready to build: update them when the cart changes. Unity's cart is a first model (`docs/unity/python-bridge.md`), not compared with the real one.
 
 ## 7. CAD
 
@@ -184,5 +185,6 @@ left with D-024 (tag `gazebo-final`). Don't add hooks from third-party skill pac
   Use what exists; if you add one anyway, say in the pull request what you found and why it did not fit.
 - Before a pull request: `python tools/quality/check.py` (after `pip install -r tools/quality/requirements.txt`). It compares
   with `main` and fails on new findings only: lint, types, dead code, copies, size. CI runs the same.
+- Then have the `code-reviewer` agent (`.claude/agents/code-reviewer.md`) read the change: it looks for what the checks cannot see.
 - Fix the finding, not the check. Never raise a limit or drop a rule in the pull request that breaks it.
   What each finding means: `tools/quality/README.md`.

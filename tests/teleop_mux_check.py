@@ -33,6 +33,7 @@ from std_msgs.msg import Empty, String
 ROOT = Path(__file__).resolve().parents[1]
 FULL = yaml.safe_load((ROOT / "params/cart.yaml").read_text())["drivetrain"]["max_speed"]
 WALK = round(FULL / 1.5, 2)
+CREEP = yaml.safe_load((ROOT / "params/cart.yaml").read_text())["drivetrain"]["creep_speed"]
 
 
 def fake_linux(root):
@@ -49,7 +50,7 @@ def fake_linux(root):
     (root / "proc/77/fd/3").symlink_to("/dev/input/event5")
     y = yaml.safe_load((ROOT / "cart_bringup/config/gamepad.yaml").read_text())
     y["hand_drive"]["ros__parameters"].update(pad_name="Test Pad", pad_id="0005:1234:0001", pad_checked=True, input_root=str(root),
-                                              enable_button=4, full_button=5, inch_button=0, resume_button=7, axis_linear=1, axis_angular=0)
+                                              enable_button=4, full_button=5, inch_button=0, creep_button=2, resume_button=7, axis_linear=1, axis_angular=0)
     (root / "gamepad.yaml").write_text(yaml.safe_dump(y))
     return root / "gamepad.yaml"
 
@@ -78,13 +79,13 @@ def main():
         m.linear.x, m.angular.z = v, w
         return m
 
-    def pad(enable=False, turbo=False, inch=False, start=False, stick_y=0.0, stick_x=0.0):
+    def pad(enable=False, turbo=False, inch=False, start=False, creep=False, stick_y=0.0, stick_x=0.0):
         count[0] += 1
         m = Joy()
         m.header.stamp = n.get_clock().now().to_msg()
         # a real thumb is never perfectly still: something changes in every message (hand_drive's frozen-pad rule)
         m.axes = [stick_x, stick_y, 0.0, 0.001 * (count[0] % 7), 0.0, 0.0, 0.0, 0.0]
-        m.buttons = [int(inch), 0, 0, 0, int(enable), int(turbo), 0, int(start), 0, 0, 0]
+        m.buttons = [int(inch), 0, int(creep), 0, int(enable), int(turbo), 0, int(start), 0, 0, 0]
         return m
 
     def run(seconds, auto=None, key=None, joy=None, frozen=None):
@@ -125,7 +126,8 @@ def main():
         run(1.0, auto=A)
         check("at start autonomy is locked out", run(1.5, auto=A), None, "hold:start")
         check("resumed: autonomy alone", resume(), A, "auto")
-        check("keyboard over autonomy", run(1.0, auto=A, key=(0.55, 0.0)), (0.55, 0.0))
+        # taking the cart from autonomy, hand_drive first says zero for 0.5 s, and that holds the mux for another 0.5 s
+        check("keyboard over autonomy", run(1.6, auto=A, key=(0.55, 0.0)), (0.55, 0.0))
         check("keyboard quiet: autonomy does not come back", run(1.5, auto=A), None, "hold:keyboard")
         check("resumed again: autonomy", resume(), A, "auto")
         check("a pad that shows up with the dead-man already held: does not drive, but stops autonomy",
@@ -154,6 +156,19 @@ def main():
         check("a sensor goes silent: autonomy is out", run(1.0, auto=A, joy={}), None, "hold:sensor-silent")
         check("Start and R while it is silent: nothing", (run(0.5, auto=A, joy=dict(start=True)), resume_pub.publish(Empty()), run(0.5, auto=A, joy={}))[2],
               None, "hold:sensor-silent")
+        check("the creep button while a LiDAR is silent: slow", run(1.0, auto=A, key=(0.55, 0.0), joy=dict(creep=True, stick_y=1.0)), (CREEP, 0.0), "hand:creep")
+        run(0.6, auto=A, joy={})
+        safety["says"] = "no-data:2d-lidar,curb-left"
+        check("the creep button while a curb sensor is silent too: nothing", run(1.0, auto=A, joy=dict(creep=True, stick_y=1.0)), None)
+        run(0.6, auto=A, joy={})
+        safety["says"] = "no-data:2d-lidar"
+        run(0.6, auto=A, joy=dict(creep=True, stick_y=1.0))
+        safety["says"] = "clear"
+        check("the LiDAR is back with the creep button held: over", run(1.0, auto=A, joy=dict(creep=True, stick_y=1.0)), None, "hold:lidar-back")
+        run(0.6, auto=A, joy={})
+        run(0.6, auto=A, joy=dict(start=True))                                  # autonomy has the cart when the next one goes silent
+        safety["says"] = "no-data:2d-lidar"
+        run(1.0, auto=A, joy={})
         safety["says"] = "clear"
         check("the sensor is back: autonomy waits", run(1.5, auto=A, joy={}), None, "hold:press-start")
         check("Start pressed now: autonomy", run(1.0, auto=A, joy=dict(start=True)), A, "auto")
@@ -170,7 +185,7 @@ def main():
                 os.killpg(os.getpgid(p.pid), signal.SIGINT)
             except ProcessLookupError:
                 pass
-    res = {"all_pass": all(r["pass"] for r in results) and len(results) == 25, "cases": results}
+    res = {"all_pass": all(r["pass"] for r in results) and len(results) == 28, "cases": results}
     print(json.dumps(res, indent=1))
     sys.stdout.flush()
     os._exit(0 if res["all_pass"] else 1)

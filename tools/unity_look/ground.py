@@ -243,7 +243,7 @@ def ramp_geoms(inp: Inputs):
         ws, wr = rp["surface_width_m"], rp["width_m"]
         if rp.get("outline"):                                      # a ramp's flared side: a triangle, no strip
             quad, landing = (Polygon(q) for q in cg.slope_quads(rp))
-            out.append({"quad": quad, "landing": landing, "strip": Polygon(), "b": (bx, by), "u": (ux, uy), "L": L, "kind": "flare", "grade": False})
+            out.append({"quad": quad, "landing": landing, "strip": Polygon(), "b": (bx, by), "u": (ux, uy), "L": L, "kind": rp["kind"], "grade": False})
             continue
         nx, ny = -uy, ux
         tx, ty = bx + ux * L, by + uy * L

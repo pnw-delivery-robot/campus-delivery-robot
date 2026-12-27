@@ -1,5 +1,19 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-27 (round 6 in Unity: a ledge at the bus lane ramp) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-6
+Did: ran round 6 (fb8ee45) in Unity on Jih's Mac, in a separate copy. `BuildAll` and `Report` 0 errors, EditMode 124 passed and 1 skipped, render budget and both
+Play mode walks pass, `CartDriveTests` only the two known failures. All three `CartCampusTests` failed; on 25 Dec all three passed.
+Ramp and route: the bus lane's curb ramp, moved to its kerb in this round, stood square to a kerb that runs askew across the walk, so its side cut the walk off with a
+ledge of 21 to 56 mm; the cart stopped there, 55.5 m into the Union to Calumet route. The ramp's sides now follow the walk (`along:` in `ground.curb_ramps`).
+Every cloud check had passed: `campus_paths_check` lists the step but never fails on it. New finding `ledge` in `tests/campus_graph_check.py`: a step over what the cart
+climbs on a wheel's line within 1 m of a curb ramp. It fails the pushed round 6 at that ramp. Limits: 0 on the route, 42 elsewhere (walk lines that pass beside the
+real ramp, mostly at street corners: next round).
+Grass: not the campus. The cart of tenth-round CAD weighs 22.51 kg (16.98 before), so at its all-day torque (2.29 N.m a motor, 47.7 N) it barely beats the lawn's chosen
+drag (44.2 N): 0.73 m in 10 s, and it doesn't get back onto the walk. The test is not changed; it stays red until Jih decides (`log/BLOCKERS.md`).
+Also: a kerb across 173rd Street at the model's west edge is gone. Seen in the pictures and good: the houses' walls and roofs, the walk edges on 173rd Street, the glazed
+link at Potter. Not good yet, indoors: light round Nelson's east door, pale strips in Griffin's ceiling, posts between some inner double doors.
+SIMULATION ONLY. Next: `CartCampusTests` again on the Mac with this version; Jih's choice about the grass test; the 42 ledges.
+
 ## 2026-12-26 round 6 (kerbs in the shade, a council, the route map) · Claude, the campus session in the cloud · feat/campus-round-6
 Did: Jih, 25 Dec: "keep testing, council test, add rigurous harnesses". Report: `docs/reports/2026-12-25-kerbs-in-the-shade/`. Three people who built
 none of round 5 judged it apart from each other (photo, Indiana's rules, does the cart get through) and found about 70 faults every check had passed.
@@ -18,8 +32,82 @@ walkway lines is `tools/campus_join.py` now; `_halls.py` no longer takes a step'
 landmarks GLB and the kerb readings are byte for byte the same before and after.
 Route graph: points and ids changed again (348 points, 850 links): tell Andre before a merge.
 27 Dec: joined with `main` (be6d2a8: split files, new cart, 0.55 and 0.60 m/s, driving by hand); every GLB is byte for byte the one of 26 Dec, all checks run again.
-Not run in Unity yet.
+Not run in Unity yet when this was written.
 Next: the Unity test on Jih's Mac (look at the houses' roofs, the streets' ends, 173rd Street's walk edges, Nelson's east door); the visit list.
+
+## 2026-12-27 (a dead LiDAR: a person may creep the cart home) · Claude, for Jih · feat/creep-home
+Goal: Jih chose it on 26 Dec: with a silent LiDAR the cart stops, and a person may drive it slowly by hand while a button is held. Until now it stayed blocked for everyone.
+Did: X / Square on the pad: 0.2 m/s and 0.3 rad/s at most, only while a LiDAR and nothing else is silent. Needs a press made after the LiDAR went silent; ends on
+letting go, a dead pad, or any change in which LiDARs are silent. Drop-offs and what the other LiDAR sees still stop it. Never for autonomy or the keyboard. The rule is in
+`hand.py` (rule 6) and again, on its own, in `safety_monitor.py`; `creep_speed` is in `params/cart.yaml`; every use is in the cart's log. X does nothing until
+`tools/check_pad.py` has asked for it.
+Found by a second agent trying to break it, all fixed: people walking in were missed when scans came 0.4 to 0.5 s late (also outside creeping); with the second LiDAR
+dying as well the cart could start again without a new press; X was live on a pad checked before the button existed; an older keyboard command could slip out at 0.2 m/s;
+the guide promised that a dying 3D LiDAR's few points still stop the cart (they do not: it now says so); the speed cap was not really tested.
+Evidence, SIMULATION ONLY: `cart_perception/test` 311 passed (46 for creeping; 23 deliberate faults put into the new code, all caught), `tests/test_cart_log.py`
+17 passed; about 1.6 million random values the same as on main while X is not pressed; real ROS 2 Jazzy in the cloud: `tests/teleop_mux_check.py` 28 of 28,
+and the real mux, `hand_drive` and safety monitor together with made-up sensors: every step as described.
+Also: `tests/teleop_mux_check.py` failed in about one run of four, on main too: it looked for the keyboard's command after 1.0 s, just when the switch
+from autonomy to the keyboard ends (zero for 0.5 s, then 0.5 s until the mux lets go). It now waits 1.6 s.
+Didn't finish: no real pad, LiDAR or cart. With both LiDARs dead only a drop-off stops it: the person is the lookout.
+Next: Jih runs `tools/check_pad.py` with the real pad (it now asks for X too), then unplugs each LiDAR with the wheels off the ground.
+
+## 2026-12-26 (a reviewer for what the checks cannot see) · Claude, for Jih · feat/code-reviewer
+Did: `.claude/agents/code-reviewer.md`, an agent that reads one change and reports. It looks for what `tools/quality/check.py` cannot find.
+`tools/quality/review_case/` is a made-up change to test it with. CLAUDE.md section 9 says when to use it.
+Evidence: one run, 26 Dec: 8 of 8 planted faults, no false alarm, two real extras (`review_case/README.md`). One run says little about how
+often it misses; repeat it after every edit.
+Not done: it does not run in CI. That would need a paid API key.
+
+## 2026-12-26 (the dated reports in one index, dead links found by CI) · Claude, for Jih · docs/links-and-index
+Goal: Jih, 26 Dec: "clean the docs and everywhere".
+Did: `docs/reports/README.md` lists all 48 reports by subject and says they describe their own day; `docs/reports/` had no page of its own.
+`tests/docs_links_check.py`, new in CI, fails on a link or a file path that leads nowhere in the pages and skills that describe today, and
+on a report that the index misses. The log, the decisions and the dated reports are not read: they may name what is gone.
+Found by it and fixed: `cad-iterate` sent people to `cad/src/body.py`, which is gone; two paths in `docs/unity/python-bridge.md`.
+Not checked: addresses on the web, and anchors inside a page.
+Also: `tools/quality/check.py` read types from whatever Python packages a computer had, so CI found problems that a run at home did not.
+It no longer looks at installed packages: two environments, one with numpy and shapely and one without, now both count 957.
+
+## 2026-12-26 (one copy of each small campus helper) · Claude, for Jih · clean/shared-geometry
+Goal: Jih, 26 Dec: clean the code. First the copied helpers that `tools/quality/check.py` found.
+Did: `tools/geo2d.py` (point in a ring), `tools/xy_args.py` (a place such as `-72,-261.2` on the command line) and `tools/masks.py`
+(grow, shrink, blur) replace the copies in twelve campus tools. Three unused names removed on the way. Tests in `tools/tests/`.
+Left on purpose: the copies inside `tests/unity_*_check.py`, because a check that shares code with what it checks cannot find that
+code's mistakes. The copies in the files of the running campus round wait until it is merged.
+Evidence: the campus was built twice, with the old and the new tools: every generated mesh, texture, manifest and GLB is the same, apart from
+the commit and time stamps and the code's own hash in `painted.json`. `build_all.py` passed every check on the new build. 8 new tests.
+Next: the same copies in the files of the running campus round.
+After the merge with main also in two landmark parts (`nelson.py`, `campus_items.py`): `campus_landmarks.glb` byte for byte the same.
+
+## 2026-12-27 (ask the pretend cart why it stopped) · Claude, for Jih · feat/ask-the-cart
+Goal: Jih, 25 Dec: try the new tools that suit our cart; this one is ROS MCP with Inspect AI, in simulation only.
+Did: `tools/ask_cart/`: the real mux, curb detector, 3D lidar check and safety monitor (pull request 74, `4d07596`) with pretend sensors, motors
+and route follower, in a network with no way out; ROS MCP cut down to looking; 24 frozen cases and 5 unlisted breakdowns, pass lines committed first.
+Results, COMPUTER ONLY, not Unity (Unity has no ROS 2 link): Claude 24 of 24, a script without AI 24, the monitor's first word 14. Unlisted
+breakdowns: Claude 5 of 5, script 0. `test_read_only.py` 19 passed. Pages: `docs/ideas/2026-12-25-ros-mcp.md`, `-inspect-ai.md`.
+Found: ROS MCP can drive and can be pointed at any address; rosbridge asks for no password (a small program drove the pretend cart 1.2 m).
+Neither goes on the real cart as it is.
+Speed: the pretend cart drove at 0.55 m/s, the normal speed in `params/cart.yaml`.
+The bench was tidied for the code checks on 27 Dec; on the 24 cases again the script got 24 and the first word 14. Claude was not asked again.
+Not repeated with the newer stop software that is on `main` since: it has more reasons to stop.
+Next: the script as a "why am I standing still" line on the cart.
+
+## 2026-12-27 (a check holds the pages to the cart's size and weight) · Claude, for Jih · feat/cart-size-check
+Did: `tests/cart_size_check.py`, a CI step: the live pages must give the drawn size (or the params' limits), the empty weight, the weight limit and the drive wheels of
+today's cart. Like the speed and route checks; dated reports and the log are not read.
+Evidence: `tests/cart_size_test.py`, 22 cases; run on main before the pages were matched, it lists the old numbers that were there.
+Not caught: casters, brakes, driving time, and a size written with only one or two of its numbers.
+
+## 2026-12-27 (every page gives the new cart) · Claude, for Jih · docs/match-new-cart
+Goal: Jih, 26 Dec: "everything has to coincide". The new cart (tenth CAD round) and the new stop rules are on main; the pages still described the cart before them.
+Did: `docs/current-design.md` is one current design, no longer "on main today" beside "in review", and sends the reader to `docs/cart-explained.md` for the rest. Size,
+weight, limit, wheels, casters, brakes, driving time and cargo box corrected in the README, how-it-works, ideas, roadmap, architecture, the CAD questions, the research
+goals, the wiki, the route survey and `cad/README.md`; links to pull requests 73 and 74 now go to the reports. The picture of 25 Dec is replaced by `cad/renders/cart_iso.png`.
+Evidence: `tests/route_numbers_check.py`, `tests/cart_speed_check.py`, a link check over every page and `tools/quality/check.py` pass. Words and numbers only: no code, no parameter.
+Left as they were: the approved buying plan of 2 Dec (older wheels and casters, no brakes; a note on it now says so), reports and older log entries.
+Not done: nothing fails yet when a page copies an old size or wheel; the speed and route checks do that for speed and route only.
+Next: that check; then move what is still true in `docs/design-v2.md` into the current page.
 
 ## 2026-12-26 (driving by hand: merged with the new stops, and reviewed) · Claude, for Jih · feat/drive-by-hand
 Goal: bring `feat/stop-on-silence` and main into this branch, then try to break it.

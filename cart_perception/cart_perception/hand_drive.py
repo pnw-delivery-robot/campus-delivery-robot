@@ -4,6 +4,7 @@
                          /drive/auto_locked (Bool, 20 Hz: the mux's lock on autonomy; if this node dies the mux
                                              locks autonomy by itself after half a second)
                          /drive/inch (Bool, 20 Hz: the safety monitor's short distances, while the inch button is held)
+                         /drive/creep (Bool, 20 Hz: a person creeps the cart along while a LiDAR is silent, creep button held)
                          /drive/mode (String: "hand:walk", "hold:pad-lost", "auto", ... for people and the laptop)
                          /drive/pad (String: whether this pad may drive, why not, and which pads are here)
     /perception/safety (String) -> a silent required sensor ends autonomy, until a person says "go again" (hand.py, rule 5)
@@ -48,6 +49,7 @@ class HandDriveNode(Node):
         self.cmd_pub = self.create_publisher(Twist, "/cmd_vel_joy", 10)
         self.lock_pub = self.create_publisher(Bool, "/drive/auto_locked", 10)
         self.inch_pub = self.create_publisher(Bool, "/drive/inch", 10)
+        self.creep_pub = self.create_publisher(Bool, "/drive/creep", 10)
         self.mode_pub = self.create_publisher(String, "/drive/mode", 10)
         self.why_pub = self.create_publisher(String, "/drive/pad", 10)
         self.create_subscription(Joy, "/joy", self._joy, 10)
@@ -104,6 +106,7 @@ class HandDriveNode(Node):
             self.cmd_pub.publish(out)
         self.lock_pub.publish(Bool(data=locked))
         self.inch_pub.publish(Bool(data=inch))
+        self.creep_pub.publish(Bool(data=self.drive.creeping))
         status = self.drive.status(now)
         self.mode_pub.publish(String(data=status))
         if status != self.said:

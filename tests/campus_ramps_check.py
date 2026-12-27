@@ -33,6 +33,8 @@ FRONT, BEHIND, OVERLAP, FACING, NEAR, RADIUS = 0.5, 0.8, 0.1, 70.0, 2.5, 4.0
 
 
 def outline(r):
+    if r.get("cut"):
+        return Polygon(r["cut"])
     b, u = np.array(r["bottom"]), np.array(r["uphill"])
     n = np.array([-u[1], u[0]]) * r["width_m"] / 2
     t = b + u * r["length_m"]

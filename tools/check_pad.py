@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tells the cart which gamepad it may listen to, and which button is which. Until this has run, no gamepad moves the cart.
 
-    python3 tools/check_pad.py                    # walks you through seven short steps, then writes the result
+    python3 tools/check_pad.py                    # walks you through eight short steps, then writes the result
     python3 tools/check_pad.py --list             # which gamepads this computer sees; changes nothing
     python3 tools/check_pad.py --only-this-one    # also remember the pad's own address (Bluetooth), if a friend has the same model
 
@@ -135,6 +135,7 @@ class Walk:
         r["enable_button"] = self.button("LB (left shoulder, the upper one)")
         r["full_button"] = self.button("RB (right shoulder, the upper one)", r.values())
         r["inch_button"] = self.button("A (the lowest of the four round ones; X on PlayStation)", r.values())
+        r["creep_button"] = self.button("X (the left one of the four round ones; Square on PlayStation)", r.values())
         r["resume_button"] = self.button("Start (the small one right of the middle, Menu or Options)", r.values())
         r["axis_linear"] = self.stick("the LEFT stick UP (away from you)")
         r["axis_angular"] = self.stick("the LEFT stick to the LEFT", [r["axis_linear"]])

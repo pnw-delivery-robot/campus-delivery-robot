@@ -208,7 +208,8 @@ def _in_slope(rp, x, y, a0, a1, margin=0.0):
 
 def slope_quads(rp, over=0.0):
     """A sloping surface and the level landing above it, as outlines ((x, y), ...) in the same order as before 25 Dec:
-    foot, top, top, foot. A flare is a triangle: its `outline` is foot corner, far kerb point, top corner."""
+    foot, top, top, foot. A flare is a triangle: its `outline` is foot corner, far kerb point, top corner; a ramp askew to its
+    walk has all four corners there."""
     (bx, by), (ux, uy), L = rp["bottom"], rp["uphill"], rp["length_m"]
     if rp.get("outline"):
         p = [tuple(q) for q in rp["outline"]]
@@ -227,12 +228,29 @@ def slope_height(rp, x, y, curb):
     return min(1.0, max(0.0, ((x - bx) * ux + (y - by) * uy) / rp["length_m"])) * curb
 
 
+def _kerb_near(f, mid, t, name):
+    """(metres to the model's kerb nearest the point along the way the ground rises, that way), square to the kerb's direction t."""
+    best = None
+    for n in (np.array([-t[1], t[0]]), np.array([t[1], -t[0]])):
+        v = [_field_at(f, *(mid + n * s)) for s in np.arange(-2.5, 2.51, 0.05)]
+        for i in range(len(v) - 1):
+            if v[i] < 0.5 <= v[i + 1]:
+                s = -2.5 + 0.05 * (i + (0.5 - v[i]) / (v[i + 1] - v[i]))
+                deep = np.mean([_field_at(f, *(mid + n * (s + d))) > 0.5 for d in (0.5, 1.0, 1.5)])
+                if best is None or (deep, -abs(s)) > (best[0], -abs(best[1])):
+                    best = (deep, s, n)
+    if best is None:
+        raise SystemExit(f"ground.curb_ramps {name!r}: no kerb within 2.5 m of the middle of from -> to")
+    return best[1:]
+
+
 def photo_ramps(entries, f, L):
     """`ground.curb_ramps`: ramps where the photo shows one (its red warning strip or its paler apron). `from` and `to`:
     the ends of the ramp along the kerb. The ramp's foot is put on the model's own kerb, square to from -> to, and the
     ramp rises towards the raised side; `flares`: its two sides slope as well (1:10 along the kerb) where a sidewalk
     runs over it; `foot: photo`: the foot stays where it was read, and what the model has in front of it (a finger of walk
-    the lines gave, `clear`) goes down to road level. Returns (ramps, flares, clear)."""
+    the lines gave, `clear`) goes down to road level; `along: [x, y]`: the walk's direction where the kerb runs askew across
+    it (`_askew`). Returns (ramps, flares, clear)."""
     ramps, flares, clear = [], [], []
     for e in entries:
         if e.get("drop"):
@@ -241,18 +259,7 @@ def photo_ramps(entries, f, L):
         w = float(np.hypot(*(b - a)))
         t = (b - a) / w
         mid = (a + b) / 2
-        best = None
-        for n in (np.array([-t[1], t[0]]), np.array([t[1], -t[0]])):
-            v = [_field_at(f, *(mid + n * s)) for s in np.arange(-2.5, 2.51, 0.05)]
-            for i in range(len(v) - 1):
-                if v[i] < 0.5 <= v[i + 1]:
-                    s = -2.5 + 0.05 * (i + (0.5 - v[i]) / (v[i + 1] - v[i]))
-                    deep = np.mean([_field_at(f, *(mid + n * (s + d))) > 0.5 for d in (0.5, 1.0, 1.5)])
-                    if best is None or (deep, -abs(s)) > (best[0], -abs(best[1])):
-                        best = (deep, s, n)
-        if best is None:
-            raise SystemExit(f"ground.curb_ramps {e['name']!r}: no kerb within 2.5 m of the middle of from -> to")
-        _, s, n = best
+        s, n = _kerb_near(f, mid, t, e["name"])
         B = mid + n * s
         if e.get("foot") == "photo":
             if s < 0:
@@ -263,6 +270,8 @@ def photo_ramps(entries, f, L):
         ramps.append({"bottom": [round(float(B[0]), 2), round(float(B[1]), 2)], "uphill": [round(float(n[0]), 4), round(float(n[1]), 4)],
                       "length_m": round(L, 2), "width_m": round(w, 2), "surface_width_m": round(w if fl else w + 0.8, 2),
                       "kind": "photo", "name": e["name"], "strip": bool(e.get("strip", True))})
+        if e.get("along"):
+            ramps[-1].update(_askew(B, t * w / 2, n, np.asarray(e["along"], float), L))
         if fl:
             for side in (-1, 1):
                 out = t * side
@@ -275,6 +284,18 @@ def photo_ramps(entries, f, L):
                                "length_m": round(1 / k, 4), "width_m": 0.0, "surface_width_m": 0.0, "kind": "flare",
                                "outline": [[round(float(c), 3) for c in q] for q in (A, far, top)], "name": e["name"]})
     return ramps, flares, clear
+
+
+def _askew(B, half, n, along, L):
+    """A ramp whose foot runs askew across its walk: it rises square to the kerb as any other, but its sides follow the walk.
+    With square sides the walk ran off the ramp's side, over a 44 mm ledge the cart stopped at (Unity, 27 Dec 2026).
+    `outline`: the sloping surface, 0.4 m wider at each side than the `cut` in the raised ground, whose apron lies on the road."""
+    up = along / (along @ n) * L                                    # one ramp's length uphill, going along the walk
+    wide = half * (1 + 0.4 / np.hypot(*half))
+
+    def ring(h, foot):
+        return [[round(float(c), 3) for c in q] for q in (B - h - foot, B - h + up, B + h + up, B + h - foot)]
+    return {"outline": ring(wide, 0 * n), "cut": ring(half, 0.5 * n), "strip": False}
 
 
 LANDING = 0.8          # m: the level strip built past a ramp's top, hidden under the raised ground
@@ -563,6 +584,9 @@ def build(extra, walk_lines, buildings):
     # 3. cut the ramps out of the raised ground and record the surface height everywhere
     sloped = [(rp, L) for rp in ramps] + [(gr, gr["length_m"]) for gr in grades]
     for rp, Ls in sloped:
+        if rp.get("cut"):
+            slots.append([tuple(q) for q in rp["cut"]])
+            continue
         (bx, by), (ux, uy), wr = rp["bottom"], rp["uphill"], rp["width_m"]
         nx, ny = -uy * wr / 2, ux * wr / 2
         ax, ay, tx, ty = bx - 0.5 * ux, by - 0.5 * uy, bx + Ls * ux, by + Ls * uy
@@ -580,11 +604,12 @@ def build(extra, walk_lines, buildings):
         grade = rp.get("kind") == "flush_edge"
         c, r = _cell(bx, by)
         k = int((math.hypot(Ls, wr / 2) + 3) / RES)
+        cut = rp.get("cut")
         for rr in range(max(0, r - k), min(H, r + k + 1)):
             for cc in range(max(0, c - k), min(W, c + k + 1)):
                 dx, dy = X0 + (cc + .5) * RES - bx, Y1 - (rr + .5) * RES - by
                 along, across = dx * ux + dy * uy, -dx * uy + dy * ux
-                if -0.5 <= along <= Ls and abs(across) <= wr / 2:
+                if _inside((bx + dx, by + dy), cut) if cut else -0.5 <= along <= Ls and abs(across) <= wr / 2:
                     car[rr, cc] = True
                     h = max(0.0, along / Ls) * curb if along > 0 else 0.0
                     # a ramp only lowers what it cuts (and its cells already at road level stay at 0, as before); a

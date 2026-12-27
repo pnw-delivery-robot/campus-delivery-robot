@@ -59,3 +59,11 @@ walk between 169th and 171st Street has no passing place 5 ft wide over 87 m.
 - The drain inlet behind the kerb at (-95, -369) is not drawn.
 - The walk north of the Student Union, 1.5 m further south on the photo than on the map.
 - INDOT's standard drawing E 605 (kerbs) is still unread; heights, slopes and landings need a tape and a level.
+
+## In Unity, 27 December (simulation only)
+
+The first Unity run of this round failed all three campus drives. The curb ramp at the bus lane, (-73.4, -31), had been moved to its kerb and
+stood square to it, but the kerb runs askew across the walk: the ramp's side cut the walk off with a ledge of 21 to 56 mm, and the cart stopped there,
+55.5 m into the Union to Calumet route. The ramp's sides now follow the walk (`along:` in `ground.curb_ramps`). `tests/campus_graph_check.py` has
+a new finding for it, `ledge`: 0 allowed on the route; 42 elsewhere are left, walk lines that pass beside the real ramp, mostly at street corners.
+The grass drive fails for another reason: the cart is 22.51 kg now (`log/BLOCKERS.md`, the lawn's row).
