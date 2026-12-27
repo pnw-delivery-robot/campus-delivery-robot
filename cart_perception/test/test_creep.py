@@ -2,6 +2,7 @@
 SIMULATION ONLY. The point of most tests here: this one exception to "silent means stop" opens nothing else."""
 import math
 import random
+from typing import Any
 
 import numpy as np
 import pytest
@@ -228,7 +229,7 @@ def walker(t):
 def test_people_walking_in_are_still_seen_in_a_late_scan(monkeypatch, late):
     """Not creeping: this must stay as it was."""
     world = World()
-    cart = Cart(world, fake_ros(monkeypatch, world, ("curb_detector", "front_clearance", "safety_monitor")))
+    cart: Any = Cart(world, fake_ros(monkeypatch, world, ("curb_detector", "front_clearance", "safety_monitor")))
     cart.pose, cart.late["scan"] = (0.0, 0.0, 0.0), late
     cart.run(3, v=0.3)
     said = len(cart.w.sent["/perception/safety"])
