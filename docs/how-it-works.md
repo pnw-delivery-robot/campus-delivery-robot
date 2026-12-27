@@ -1,16 +1,17 @@
 # How the robot works, and what is proven
 
-**As of 25 December 2026, nothing on this page has been done by a real cart.** No cart is built and no part of it is ordered.
+**As of 27 December 2026, nothing on this page has been done by a real cart.** No cart is built and no part of it is ordered.
 What exists is a design, a model of the campus, simulators, and software that has only met pretend sensors.
 
-The cart is two driven wheels, two casters, an open frame and a cargo box. [The current design](current-design.md) shows the newest
-drawing. It is not ready to build.
+The cart is two driven wheels, two casters, an open frame and a cargo box. [The cart, explained](cart-explained.md) shows the
+newest drawing. It is not ready to build.
 
 This page is the overview in plain words. Each part links to the page that has the details.
 
 ## How sure are we?
 
-Every claim in this repo should fit one of these levels. A higher level is never assumed from a lower one.
+Every claim in this repo should fit one of these levels. A higher level is never assumed from a lower one. How a claim moves up a level:
+[how we test](how-we-test.md).
 
 | Level | Means | Example |
 | --- | --- | --- |
@@ -24,13 +25,13 @@ Every claim in this repo should fit one of these levels. A higher level is never
 
 | Step | How it is meant to work | Level today | Details |
 | --- | --- | --- | --- |
-| 1. Load it | Someone puts up to 5 kg in the box on top. There is no lid or lock | Calculated | [current design](current-design.md) |
+| 1. Load it | Someone puts up to 5 kg in the box on top. There is no lid or lock | Calculated | [the cart, explained](cart-explained.md) |
 | 2. Pick a route | A map of the campus walks gives the way from the Student Union to Calumet Hall, 325.5 m on the map (not measured on foot), with no street to cross. Later, Andre's rerouting picks another way when one is slow, from the average time each stretch took before | Map and its connection to the planner checked; rerouting on the cart: idea | [routing](wiki/Routing-Interface.md) |
-| 3. Know where it is | GPS with corrections, wheel turns and a motion sensor are combined | **Idea. This is the biggest missing piece.** Simulated drives in this repo were told their true position | [architecture](architecture.md#the-gaps-that-matter-most) |
+| 3. Know where it is | GPS with corrections, wheel turns and a motion sensor are combined | **Idea. This is the biggest missing piece.** Simulated drives in this repo were told their true position | [the gaps](roadmap.md#the-gaps-that-matter-most) |
 | 4. Follow the path | ROS 2's navigation package, Nav2, steers along the route | Idea. In Unity a simple path follower does it: simulated | [Unity cart tests](unity/python-bridge.md#the-cart-in-play-mode-tests) |
 | 5. See what is ahead | A flat LiDAR looks 0.30 m above the ground, a 3D LiDAR looks for benches, two small sensors look for curbs, and a camera names what it sees | Simulated in the old simulator, Gazebo. Not in Unity. The camera part has never run | [perception](../cart_perception/README.md) |
-| 6. Stop in time | The safety monitor sits between every command and the motors. It slows the cart, or stops it for obstacles and curbs | Simulated in Gazebo; its code tests pass. The newer rules, such as stopping when a sensor goes silent, have only run on a computer | [the rules](current-design.md#how-it-sees-and-stops) |
-| 7. Turn the wheels | A Raspberry Pi tells the motor controller how fast each of the two wheels should turn | Idea. The driver has not been tried | [design, software](design-v2.md#software) |
+| 6. Stop in time | The safety monitor sits between every command and the motors. It slows the cart, or stops it for obstacles and curbs | Simulated in Gazebo; its code tests pass. The newer rules, such as stopping when a sensor goes silent, have only run on a computer | [the rules](cart-explained.md#how-it-sees-and-decides-to-stop) |
+| 7. Turn the wheels | A Raspberry Pi tells the motor controller how fast each of the two wheels should turn | Idea. The driver has not been tried | [the software](cart-explained.md#the-software-on-the-cart) |
 | 8. Hand it over | Someone takes the delivery out at Calumet Hall's glass entrance (D-025) | Idea | |
 
 A person walks beside the cart the whole time, with a hand near the stop.
@@ -51,10 +52,28 @@ person driving is stopped for a curb too. When that person lets go, the cart sta
 ([driving by hand](drive-by-hand.md)). A log on the cart is meant to show why it stopped ([the cart's log](cart-log.md)). No real gamepad
 has been tried.
 
-There are two computers, and one rule decides what runs where: **the cart must drive, steer and stop with the AI computer switched
-off.** The Raspberry Pi 5 picks the route, drives, listens to the gamepad and keeps the cart safe. The Jetson runs only the AI: naming
-what the camera sees and, later, helping a stuck cart choose between waiting, going round, taking another route or calling the
-person (D-033). That helper is being tested in simulation only, and nothing in this repo does it yet.
+## Which computer does what
+
+Two computers, joined by one Ethernet cable (D-015, D-033). One rule decides what runs where: **the cart must drive, steer and stop with
+the Jetson switched off.**
+
+| | Raspberry Pi 5: the robot computer | Jetson Orin Nano: the AI computer |
+| --- | --- | --- |
+| Runs | everything needed to pick a route, drive and stop: motor driver, safety monitor, LiDAR and curb sensors, position, steering, routing, the gamepad, the log | the AI only: naming what the camera sees and, later, helping a stuck cart |
+| Plugged into it | motor controller, flat LiDAR, GPS and gamepad (USB); motion sensor and curb sensors (I2C); 3D LiDAR (Ethernet, through a USB adapter) | the camera (USB 3) |
+| If it dies | the cart stops | the cart drives on, and can still change its route. A stuck cart gets no advice, so it calls the person |
+
+Why split: only the Jetson can run a neural network at camera speed, and work on models means new versions and things that break. None of
+that should be able to stop the wheels or the safety stop. Leo Rover is built the same way, and TurtleBot 4 and JPL's Open Source Rover
+also drive from a Raspberry Pi ([sources](reports/2026-12-02-bare-bones-design/README.md#sources)).
+
+- **Rerouting is not AI.** Andre's method averages how long each stretch of walk took before, per 15 minutes of the day, and compares
+  routes with that.
+- **The AI is for a stuck cart.** It chooses between waiting, going round, taking another route or calling the person. It never reverses
+  the cart, because nothing looks behind it. Whatever it picks goes through the safety monitor. It is being tested in simulation only,
+  and nothing in this repo does it yet.
+- **Not measured: whether a Pi 5 is fast enough** for steering and routing together. If it is not, the written way out moves Nav2's planner
+  to the Jetson, which would break this split, so measure it early.
 
 ## What happens when something fails
 
@@ -64,7 +83,13 @@ person (D-033). That helper is being tested in simulation only, and nothing in t
 | A sensor or the commands go silent | The cart stops | In code, yes: tests pass, and it did so in ROS 2 on a computer. No real sensor yet |
 | The Raspberry Pi or its cable | The motor controller stops by itself | **Not yet.** Our driver code sets its timeout and checks it, but has only met a pretend controller, and nothing uses it yet ([cart_base](../cart_base/README.md)) |
 | Someone presses the stop button on a ramp | The cart stops and stays put | **On paper.** A spring brake on each drive wheel holds it by our sums, with less margin than we want. None is bought ([how it stops](cart-explained.md#how-it-stops)) |
+| The battery is empty, a wire comes off, or a motor runs away | The motors lose power and the brakes clamp | **On paper.** A runaway motor still moves the cart 0.5 to 0.8 m, so everyone keeps 1.5 m away |
+| One brake does not hold | Nobody notices while driving. The start test should find it, and then nobody drives | Program tests only. One brake alone does not hold the cart on a steep ramp |
+| The gamepad dies or goes out of range | The cart stops, and does not start again by itself | In code, yes, with a pretend gamepad |
 | GPS near a building or under a roof | It carries on for a short way by its wheels, then asks for help | Idea; only [simulated](reports/2026-12-25-failure-rate/README.md) |
+
+The full list of what can break, part by part (an *FMEA*), is from 24 December and several rows are already out of date:
+[failure list](reports/2026-12-24-whole-cart-check/details/failures.md), [wiring faults](reports/2026-12-24-whole-cart-check/details/wiring.md).
 
 ## What the numbers say
 
@@ -82,16 +107,25 @@ simulators, MuJoCo and our own top view, not Unity. The class change row comes f
 | Where is a tracked person, compared with the truth? | 0.15 m off in Gazebo | **No**, the target is 0.10 m |
 | How long does the battery last? | About 2.4 hours of driving on the flat, 1.8 up a steep ramp | Yes, on paper |
 
-## What to measure first
+Two real measurements matter more than any new simulation: the height of the lips on the route, and how long GPS drops out.
+[How we test](how-we-test.md#these-need-a-measurement-not-a-test) says how to take them.
 
-Real measurements now matter more than more simulation:
+## What exists of each part
 
-1. **The height of every lip on the route**, with a ruler ([issue 14](https://github.com/pnw-delivery-robot/campus-delivery-robot/issues/14)).
-2. **How long GPS drops out along the route**, with the cart's own receiver.
-3. **One motor, one wheel and one brake on a bench.**
+"In Unity" is the simulator we use now, and "in Gazebo" is the one it replaced on 10 December. **On a real cart, every row is: nothing.**
 
-And one thing to ask rather than measure: Purdue's permission, which takes at least 30 days. Everything that waits for a
-person is in [BLOCKERS.md](../log/BLOCKERS.md).
+| Part | In Unity | In Gazebo (history) | Still missing | Whose |
+| --- | --- | --- | --- | --- |
+| Frame and wheels | drives the route, curbs, ramps, braking and grass; slow lips and hard tipping fail their tests | drove, climbed 30 mm lips and 1:12 ramps | bench tests of motor shaft, brake and front wheels | Mechanical, Mechatronics |
+| Power and stop circuit | not modelled | not modelled | Electrical's review of the [draft wiring](reports/2026-12-24-whole-cart-check/details/wiring.md), real schematics (started 26 December), a bench test, the remote stop | Electrical |
+| Motor control | two wheel speeds, motors with real limits | a plugin stood in for it | the motor controller on a bench; our driver code connected to it | Mechatronics |
+| Sensors | a camera only | LiDARs, curb sensors, camera, motion sensor, perfect GPS | drivers for the real ones | Perception, Mechatronics |
+| Seeing and stopping | none | obstacles, curbs, the safety monitor | a camera detector, depth | Perception |
+| **Knowing where it is** | **told its true position** | **told its true position** | GPS, wheels and motion sensor combined | Perception, Routing |
+| **Steering along the route** | a simple path follower | a simple path follower | Nav2 | Perception, Routing |
+| Routing | the map's route, 325.5 m | the map, and its link to the planner | rerouting on the cart, a second route | Routing |
+| Running it | build, report and pictures from a command line | headless runs | start on boot, network, LTE | Comms, Perception |
+| Scoring | pass lines for the cart, none for seeing | scored against the truth | scoring from recorded real drives | Perception |
 
 ## Where to read more
 
@@ -99,16 +133,17 @@ person is in [BLOCKERS.md](../log/BLOCKERS.md).
 | --- | --- |
 | Why we are doing this | [GOAL.md](GOAL.md) |
 | What was tried and what came of it | [ideas](ideas/README.md) |
-| The newest cart and perception work, and why it is not ready | [current-design.md](current-design.md) |
-| The reasons and risks written on 2 December, before the brakes | [design-v2.md](design-v2.md) |
+| The cart, part by part, and why it is not ready | [cart-explained.md](cart-explained.md) |
+| Which tests count, and which become real tests | [how-we-test.md](how-we-test.md) |
 | The drawing as code | [the CAD](../cad/README.md) |
-| Every layer of the system and what is missing | [architecture.md](architecture.md) |
 | The simulated campus, and how to run it | [Unity](unity/README.md), [how accurate it is](campus-accuracy.md) |
 | The made-up people on campus | [campus-crowds.md](campus-crowds.md) |
 | How the cart sees and stops | [cart_perception](../cart_perception/README.md) |
 | What comes next | [roadmap.md](roadmap.md) |
+| What waits for a person | [BLOCKERS.md](../log/BLOCKERS.md) |
 | What was decided and why | [DECISIONS.md](../log/DECISIONS.md) |
 | What happened, day by day | [LOG.md](../log/LOG.md) |
 
 The team's other parts live in their own repos: [rerouting](https://github.com/pnw-delivery-robot/rerouting),
-[perception](https://github.com/pnw-delivery-robot/perception) and [firmware](https://github.com/pnw-delivery-robot/firmware).
+[perception](https://github.com/pnw-delivery-robot/perception), [firmware](https://github.com/pnw-delivery-robot/firmware) and
+[what the motors must deliver](https://github.com/pnw-delivery-robot/modeling-for-drivetrain).

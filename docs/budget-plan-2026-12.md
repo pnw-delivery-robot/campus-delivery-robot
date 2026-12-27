@@ -87,7 +87,7 @@ About $943 stays under the $4,000 ceiling. The candidates listed under plan v2 s
 
 Decided by Jih (co-lead) on 2026-12-02, drafted by Claude. Prices are the team sheet's unless marked;
 "estimate" means no product is chosen. No shipping or tax (bought through the school). **The team sheet itself
-is unchanged.** Design: `docs/design-v2.md`. Proof for the base and motors: `docs/reports/2026-12-02-base-sizing/`.
+is unchanged.** Design: `docs/reports/2026-12-02-bare-bones-design/README.md`. Proof for the base and motors: `docs/reports/2026-12-02-base-sizing/`.
 
 | Team line | Items | Cost |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ About $1,151 stays under the $4,000 ceiling. It is not allocated. Candidates, no
 | Option | Cost | Why |
 | --- | --- | --- |
 | A pair of goBILDA 5203 50.9:1 motors | $109.98 | same mounting; about 1.2 m/s instead of 0.85 once the lip survey and first drives are in (Claude's recommendation) |
-| Our own GPS base station: second ZED-F9P + antenna, plus a 915 MHz serial radio pair | $344.95 + radios (price not checked) | corrections with no internet (`docs/design-v2.md`) |
+| Our own GPS base station: second ZED-F9P + antenna, plus a 915 MHz serial radio pair | $344.95 + radios (price not checked) | corrections with no internet (`docs/reports/2026-12-02-bare-bones-design/README.md`) |
 | A gamepad | about $30, estimate | manual driving; any Xbox or PlayStation pad the team already owns works |
 | Rear camera | $30 | nothing looks behind the cart now |
 | A 3D LiDAR | not priced | later research |

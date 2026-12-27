@@ -2,7 +2,7 @@
 
 Each report says what was tried on one day, how, and what came out. They are evidence, so they are not updated: a report may
 describe a cart, a route or a simulator that has changed since. For today, read [how it works](../how-it-works.md),
-[the current design](../current-design.md) and [the status](../../log/STATUS.md). Reports up to 9 December about driving and
+[the cart, explained](../cart-explained.md) and [the status](../../log/STATUS.md). Reports up to 9 December about driving and
 seeing were measured in Gazebo, which Unity replaced on 10 December (D-022). Everything is simulation or sums; nothing is from
 a real cart.
 
@@ -13,6 +13,7 @@ A new report gets a row here; `tests/docs_links_check.py` fails without it.
 | Date | Report |
 | --- | --- |
 | 2 Dec | [Which base and which motors?](2026-12-02-base-sizing/) |
+| 2 Dec | [The bare-bones design: what was chosen, risks, software, sources](2026-12-02-bare-bones-design/) |
 | 2 Dec | [Cart v2 rebuilt in simulation and CAD](2026-12-02-cart-v2/) |
 | 2 Dec | [Where the bought parts go, and whether that makes sense](2026-12-02-placement/) |
 | 3 Dec | [Iteration after cart v2: two computers, battery, placement, furniture, night, GPS](2026-12-03-iteration/) |

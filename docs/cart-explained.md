@@ -1,6 +1,6 @@
 # The cart, explained
 
-One page for a new teammate: what it does, why each part is there, and how sure we are. State of 26 Dec 2026, tenth CAD round.
+One page for a new teammate: what it does, why each part is there, and how sure we are. State of 27 Dec 2026, tenth CAD round.
 
 **Nothing is built, bought, weighed or tested.** Every number is a maker's figure, a sum, a simulation or a guess, and the tables say which. Where this page and [`params/cart.yaml`](../params/cart.yaml) differ, the params are right.
 
@@ -19,7 +19,7 @@ One page for a new teammate: what it does, why each part is there, and how sure 
 
 Two wheels in front are driven, one motor each. It steers by turning them at different speeds. Two swivel casters carry the rear. Two small wheels hang 32 mm above the ground in front and touch only when the cart pitches forward.
 
-A **Raspberry Pi 5** does everything needed to pick a route, drive and stop: it reads the laser scanners, GPS, tilt sensor and curb sensors and tells the motor driver how fast each wheel should turn. A **Jetson** runs only the AI: the camera, and later advice for a stuck cart ([which computer does what](architecture.md)). If the Jetson dies, the cart still drives and stops.
+A **Raspberry Pi 5** does everything needed to pick a route, drive and stop: it reads the laser scanners, GPS, tilt sensor and curb sensors and tells the motor driver how fast each wheel should turn. A **Jetson** runs only the AI: the camera, and later advice for a stuck cart ([which computer does what](how-it-works.md#which-computer-does-what)). If the Jetson dies, the cart still drives and stops.
 
 A person with a gamepad comes before the keyboard, and the keyboard before the program. All of them go through one safety program that can only slow or stop the cart.
 
@@ -32,6 +32,39 @@ A person with a gamepad comes before the keyboard, and the keyboard before the p
 The brakes are clamped **without** power and open only while everything is well. Two relays, K9 and K11, feed them one after the other, so one stuck relay cannot hold them open. Only the green button starts the cart again, after the cart has tested its own stop circuit for 5 to 20 seconds.
 
 One thing beats it: the brake release button jammed in, or held. The motors still stop, but the brakes stay open, so on a slope the cart rolls. The next start test finds it. All cases: [`wiring.md`](reports/2026-12-24-whole-cart-check/details/wiring.md), section 6.
+
+## How it sees and decides to stop
+
+| Sensor | Where | What it is for |
+| --- | --- | --- |
+| RPLIDAR C1, a flat LiDAR | 0.30 m up at the front | legs, bins, posts and walls, over the front 230 degrees |
+| Unitree L2, a 3D LiDAR | 0.80 m up on the front post, looking down | benches, tables and other things the flat one misses |
+| 2 x VL53L1X, short-range sensors | front corners, 0.25 m up | curbs and drops |
+| OAK-D Lite camera | 0.445 m up on the same post | saying what a thing is. This part has never run |
+
+Every command to the motors goes through one program, the safety monitor. It can slow or stop the cart. The camera can never cancel a
+stop.
+
+| Situation | What the program does |
+| --- | --- |
+| A sensor or the commands go silent | It tells the motors to stop within 0.3 to 0.55 s. A silent LiDAR means stop: the cart does not drive on with the camera |
+| A silent sensor comes back | It lets a person drive again. Driving itself waits until someone presses Start ([driving by hand](drive-by-hand.md)) |
+| Something is in front | It slows down, then stops |
+| Very close to a curb | It sees the drop, and only lets the cart back away |
+| Something close beside it | It refuses a turn that would swing the cart into it |
+| Someone walks in from the side | It stops if they would meet within 1.8 s. This needs wheel speeds, which nothing sends yet |
+
+**What is proven:** the code tests pass, and silent sensors stopped it in the real robot software (ROS 2) on a computer. In simulation, 6 of 200
+curb runs drove off the edge before these rules and none after.
+
+**What is not:**
+
+- It has never run on a cart, and how hard the real cart brakes is assumed.
+- In simulation it still stops for nothing about 75 times per 100 m with people beside it.
+- Nothing looks behind the cart.
+
+The details: [cart_perception](../cart_perception/README.md). Driving it by hand: [drive-by-hand.md](drive-by-hand.md). Finding out why it
+stopped: [cart-log.md](cart-log.md).
 
 ## How it is powered
 
@@ -67,6 +100,25 @@ Worst case on paper: 28.2 A of the battery's 30.
 | Box for the cargo: Utz EUROWAVE, 19.4 L | a real box with a published weight, 0.81 kg | an unnamed 30 L tote | maker; its rim's strength is unknown: do not lift by it |
 | Floor: 1/8 in HDPE plastic | 0.54 kg | 3/16 in: 0.4 kg more | calculated |
 
+## The software on the cart
+
+ROS 2 joins packages that other people maintain with the parts this team researches. Everything runs on the cart's own two computers.
+
+| Job | Package | Whose | State |
+| --- | --- | --- | --- |
+| Motors and wheel sensors | our driver in [`cart_base`](../cart_base/README.md); the maker's `basicmicro_ros2` was the first plan | ours | tested against a pretend controller, connected to nothing |
+| Flat LiDAR, camera | Slamtec's driver, `depthai-ros` | their makers | not tried by us |
+| GPS and its corrections | `ublox_dgnss` or `ntrip_client` | community | not tried by us |
+| Position | `robot_localization` | community | not set up |
+| Following the path, going round things | Nav2 | Open Navigation | its route planner's connection is checked, the rest is not set up |
+| **People, curbs, safety stops** | `cart_perception` | **ours: the perception paper** | ran in Gazebo; code tests pass |
+| **Which route, and when to change it** | [rerouting](https://github.com/pnw-delivery-robot/rerouting), on Nav2's Route Server | **ours, Andre: the rerouting paper** | connection checked |
+| Who has the cart | `joy`, `hand_drive`, `twist_mux`, `tools/wasd_teleop.py` | community and ours | works with a pretend gamepad |
+
+**Without internet** everything works except the GPS corrections, and plain GPS is a metre or two off, too much for a 1.2 m walk. For now a
+phone hotspot brings the free corrections from INDOT. The way out is our own base station: a second receiver and antenna, $344.95 plus a
+radio pair.
+
 ## Tested, simulated or only calculated
 
 - **Tested on real hardware: nothing.** Program tests run on a computer: motor driver, start test and brake watch (`cart_base/`, 104) and seeing (`cart_perception/`, 153). `cart_base` is not connected to the cart's software yet.
@@ -101,5 +153,7 @@ Worst case on paper: 28.2 A of the battery's 30.
 | build it | [`build.md`](reports/2026-12-24-cad-sensor-mounts/build.md), [lists and cut files](reports/2026-12-24-cad-sensor-mounts/make/README.md) |
 | wire it | [`wiring.md`](reports/2026-12-24-whole-cart-check/details/wiring.md) |
 | change it | [`CHANGE-IT.md`](../cad/CHANGE-IT.md), then `python tools/check_cart.py` |
+| read the first design, with its sources (2 December) | [the bare-bones design](reports/2026-12-02-bare-bones-design/README.md) |
+| know what it costs | [`budget-plan-2026-12.md`](budget-plan-2026-12.md) |
 | know why something was decided | [`DECISIONS.md`](../log/DECISIONS.md) |
 | know what blocks us | [`BLOCKERS.md`](../log/BLOCKERS.md) |

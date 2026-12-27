@@ -31,7 +31,7 @@ _Rewritten to be true right now. Last update: 2026-12-27 (routing is on the Rasp
 | Ask the cart why it stopped (`tools/ask_cart/`) | working on a computer-only bench with pretend sensors: Claude 24 of 24, script without AI 24, monitor's first word 14 (`docs/ideas/2026-12-25-ros-mcp.md`); never near the real cart |
 | Decision logger (`tools/decision_logger/`, D-028) | in progress: the first real read worked and Jih agreed with it; daily read on once this is on `main`; no approved decision has travelled to this log yet, and 5 of the 14 test chats are unreported |
 | Code checks (`tools/quality/`) | working: CI fails on new lint, type, dead-code, copy and size findings; planted faults are found (26 Dec, LOG); the findings already on `main` are still there |
-| Goal and overview docs | working: `docs/GOAL.md`, `docs/how-it-works.md`, `docs/ideas/` (25 Dec), `docs/current-design.md` and `docs/cart-explained.md` (26 Dec: the newest cart and perception, one set of numbers on every live page); links checked by script; five ideas tested or looked at with the template (`docs/ideas/README.md`) |
+| Goal and overview docs | working: `docs/GOAL.md`, `docs/how-it-works.md`, `docs/ideas/` (25 Dec), `docs/cart-explained.md`, `docs/how-we-test.md` and `docs/roadmap.md` (27 Dec: four main pages, one home for each fact; 26 Dec: the newest cart and perception, one set of numbers on every live page); links checked by script; five ideas tested or looked at with the template (`docs/ideas/README.md`) |
 | Agent skills | working: 21 project skills (incl. `unity-campus`; `cad-orchestrator`, 24 Dec) + 27 vendored (`.claude/skills/VENDORED.md`); `sim-run`, `add-world`, `cad-to-sim`, `add-sensor`, `dev-env-doctor`, `campus-replica` describe Unity since D-022 |
 | Robustness (domain randomization) | working: 200-run batch on the test track, turning test (spike 2026-12-01) (Gazebo, history at `gazebo-final`); since 25 Dec hundreds of imperfect carts in two other simulators, a frozen test, goal of under 5 % not met (`docs/reports/2026-12-25-failure-rate/`); none in Unity yet. It is testing: the cart's driving is not trained |
 
@@ -120,13 +120,13 @@ _Rewritten to be true right now. Last update: 2026-12-27 (routing is on the Rasp
 - Roadmap with gates and a to-do list per team: `docs/roadmap.md` (live copy: the Roadmap issue)
 
 - Campus accuracy checked against lidar (10 of 17 buildings; heights now measured): `docs/campus-accuracy.md`
-- Architecture, layer by layer, with what is missing: `docs/architecture.md`
+- Architecture, layer by layer, with what is missing: `docs/how-it-works.md`
 
 - Base and motors for the bare-bones cart, SIMULATION ONLY plus hand numbers: two driven
   wheels and casters turn as commanded, skid steer does not; the goBILDA 71.2:1
   carries the ramp at 14 % of stall: `docs/reports/2026-12-02-base-sizing/` (128 runs, before D-030; the 5204 chosen since
   has the same published torque, speed and stall current)
-- Decision D-013 and the v2 design with sources: `docs/design-v2.md`; buying list $2,849.26
+- Decision D-013 and the v2 design with sources: `docs/reports/2026-12-02-bare-bones-design/README.md`; buying list $2,849.26
 
 - Cart v2 rebuilt, SIMULATION ONLY (`docs/reports/2026-12-02-cart-v2/`): turns at 100 % of the commanded rate;
   30 mm obstacle track passed at 0.6 m/s; no caster lift braking at 2.5 m/s² down a 1:12 ramp with 5 kg at
@@ -187,7 +187,7 @@ _Rewritten to be true right now. Last update: 2026-12-27 (routing is on the Rasp
   cause not established.
 - Nothing looks behind the cart: 230° LiDAR arc, no rear camera, and the tail swings in a turn on the spot.
 - RTK corrections need a phone hotspot or a spare phone with the data SIM of plan v3 (or our own base station:
-  `docs/design-v2.md`); nothing is bought or tried.
+  `docs/reports/2026-12-02-bare-bones-design/README.md`); nothing is bought or tried.
 - Older reports (perception MVP, campus levels, placement, domain randomization, rocker differential) were made
   with an earlier cart that D-013 replaced, and say so at the top; `docs/reports/2026-12-02-cart-v2/` and
   `docs/reports/2026-12-03-iteration/` describe the current one.

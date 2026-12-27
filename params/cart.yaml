@@ -9,7 +9,7 @@
 # STATUS: v0.3 proposal (decision D-013, 2026-12-02): the bare-bones cart. Two driven wheels in front, two
 # swivel casters behind, an open extrusion frame, a bucket on top. No part is bought and no real chassis CAD
 # exists, so every geometry number is a first guess for Adrian to correct (he approves kinematics and mass).
-# Why these numbers: docs/design-v2.md and docs/reports/2026-12-02-base-sizing (simulation only).
+# Why these numbers: docs/reports/2026-12-02-bare-bones-design/README.md and docs/reports/2026-12-02-base-sizing (simulation only).
 
 meta:
   name: cart
@@ -22,7 +22,7 @@ envelope:            # outer limits the whole cart must fit inside
   height: 0.875      # the GPS mast; the bucket rim is at 0.607
 
 mass_budget:
-  all_up_max: 23.0   # cart without payload. D-032 (26 Dec 2026): raised from 22.0 with the rubber casters. The 22.0 came from a line of docs/design-v2.md that meant the cart WITH 5 kg of cargo
+  all_up_max: 23.0   # cart without payload. D-032 (26 Dec 2026): raised from 22.0 with the rubber casters. The 22.0 came from a line of docs/reports/2026-12-02-bare-bones-design/README.md that meant the cart WITH 5 kg of cargo
   payload_max: 5.0
 
 wheel:               # the two driven wheels: goBILDA Wasteland 3616-0014-0192, rubber on a plastic core, no air. PROVISIONAL pick (RG-D1)

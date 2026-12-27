@@ -4,7 +4,7 @@
 # After seeding, the issue is the live copy: discuss, update and close it on GitHub. Add new goals here
 # (or open an issue with the Research goal template) and re-run the workflow; existing issues are skipped.
 #
-# Rewritten 2026-12-26 for the current cart (docs/current-design.md). Goals about an earlier cart, a shell or parts that are
+# Rewritten 2026-12-26 for the current cart (docs/cart-explained.md). Goals about an earlier cart, a shell or parts that are
 # now chosen were taken out; their issues on GitHub keep what was found.
 # Already decided (not goals): two driven wheels and two casters (D-013), goBILDA 5204 motors (D-030), 12 V 20 Ah battery (D-015).
 

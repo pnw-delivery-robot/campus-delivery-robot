@@ -1,10 +1,30 @@
-# Roadmap: from simulation to a cart that drives the route
+# What comes next: from simulation to a cart that drives the route
 
 Written 2026-12-02. **The live copy is the GitHub issue [pnw-delivery-robot/campus-delivery-robot#18](https://github.com/pnw-delivery-robot/campus-delivery-robot/issues/18)**: tick boxes there.
 This file is the same list for people reading the repo; it is refreshed when a gate changes.
 
-> The cart is two driven wheels and two swivel casters on an open frame (D-013). The newest drawing, which is not ready to build, and
-> the newest perception work: [the current design](current-design.md). Each team's first steps: `docs/design-v2.md`.
+The cart itself: [the cart, explained](cart-explained.md). What each test must show: [how we test](how-we-test.md).
+
+## The gaps that matter most
+
+1. **The cart does not know where it is.** Every simulated drive was told its true position. This is the largest piece of software still to
+   write.
+2. **Nothing connects the software to a motor.** That stays simulated until a motor controller and one motor are on a bench.
+3. **No stop circuit on a bench.** The wiring is a draft, checked on paper with one part broken at a time. Nothing may drive near people
+   before it exists.
+4. **The flat LiDAR sees one slice of the world, 0.30 m up.** It misses a bench approached between its legs, a scooter's deck and a wheel
+   stop. The 3D LiDAR closed this in Gazebo; it is approved (D-017), not bought.
+5. **Two numbers nobody has measured:** the lips on the route, and how long GPS drops out
+   ([how to](how-we-test.md#these-need-a-measurement-not-a-test)).
+
+## What can go on at the same time
+
+- **Now:** the electrical schematics and stop circuit, one motor on a bench, the LiDARs in Unity, position and Nav2, rerouting on the
+  campus map, walking the route with a ruler.
+- **When parts arrive:** bench tests, then the rolling frame, then the sensors, then position and navigation on real data.
+- **Ask Purdue for permission early.** It takes at least 30 days ([what they want to know](reports/2026-12-24-whole-cart-check/details/approval.md)).
+
+## Each team's list
 
 | Team | Their list |
 | --- | --- |
@@ -40,7 +60,7 @@ This file is the same list for people reading the repo; it is refreshed when a g
 - [ ] Battery product named (#13): proposed 12 V 20 Ah LiFePO4 with a 30 A BMS (D-015); Electrical to confirm
 - [ ] Wheel, hub, caster and bearing (#6, firmware#1): first picks drawn, owners to confirm; the motor is the goBILDA 5204 (D-030)
 - [ ] Frame and mounts reviewed by working in the CAD file (D-031)
-- [ ] What must be tested before the big orders: motor shaft and brake ([why](current-design.md#why-it-is-not-ready-to-build))
+- [ ] What must be tested before the big orders: motor shaft and brake ([why](cart-explained.md#not-ready-to-build-what-is-left))
 - [ ] Each team has confirmed its lines in plan v4 of the buying order (D-017)
 - [ ] Route surveyed on foot (#14): planned for Friday 2026-12-04, field guide in `docs/survey/`
 
@@ -81,8 +101,10 @@ This file is the same list for people reading the repo; it is refreshed when a g
 
 ## Open risks
 - Lips on the real route are unmeasured; in simulation a 30 mm lip met slowly stops the cart (#14).
-- The motor shaft may bend in a hard sideways skid, and the spring brake's length is assumed ([current design](current-design.md)).
-- Nothing looks behind the cart; an open frame keeps no rain off.
+- The motor shaft may bend in a hard sideways skid, and the spring brake's length is assumed ([what is left](cart-explained.md#not-ready-to-build-what-is-left)).
+- Nothing looks behind the cart; an open frame keeps no rain off the electronics.
+- goBILDA publishes no continuous rating for the motor: one motor on a bench for 10 minutes, current and temperature.
+- Whether a Raspberry Pi 5 carries Nav2, position and routing together is not measured.
+- GPS beside the buildings: both doors are next to walls.
 - Curb sensing by two-zone VL53L1X and braking at the params' limit exist only in simulation.
-- Without a shell the electronics are in the weather.
 - The budget sheet adds up to $5,123 against a ceiling of about $4,000; the buying order fits, the sheet does not.

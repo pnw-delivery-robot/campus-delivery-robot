@@ -3,9 +3,9 @@
 Decided by Jih (co-lead) on 2026-12-02, drafted by Claude. Decision record: D-013 in `log/DECISIONS.md`.
 Proof for the base and the motors: `docs/reports/2026-12-02-base-sizing/` (**simulation only**).
 
-> **Read [the current design](current-design.md) and [the cart, explained](cart-explained.md) first.** This page is from 2 December. Its
-> table "The cart" is kept up to date; its wiring has no brakes yet
-> ([newer wiring](reports/2026-12-24-whole-cart-check/details/wiring.md)). Nothing here is ready to build.
+> **Read [the cart, explained](../../cart-explained.md) first.** This page is from 2 December and moved here on 27 December; it is
+> no longer updated. Its wiring has no brakes yet
+> ([newer wiring](../2026-12-24-whole-cart-check/details/wiring.md)). Nothing here is ready to build.
 
 **Status: built in simulation and CAD (2026-12-02).** `params/cart.yaml` v0.3, the Gazebo model, the CAD, the
 placement check and every test now describe this cart; results are in `docs/reports/2026-12-02-cart-v2/`
@@ -74,7 +74,7 @@ These are the numbers in `params/cart.yaml`. x is measured forward from the driv
 | Mass | 22.51 kg empty on paper, 27.51 kg with 5 kg of cargo; limit 23.0 kg empty (D-032, 26 Dec) | published weights and CAD volumes, about 2.6 kg still guessed, nothing weighed (`tools/placement_search.py`, `tools/gen_model.py`). This row said "17.0 kg empty, 22.0 kg with 5 kg of cargo" until 26 Dec: a first estimate of 2 Dec. The old 22.0 kg limit for the empty cart was taken from it by mistake |
 | Speed on slopes | 0.5 m/s (the curb detector's rule) | |
 
-![The cart, CAD concept](../cad/renders/cart_iso.png)
+![The cart, CAD concept](../../../cad/renders/cart_iso.png)
 
 Where the sensors are (`tools/placement_eval.py` passes; output in the cart v2 report):
 

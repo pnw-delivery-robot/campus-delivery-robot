@@ -154,8 +154,9 @@ buying or spending, and never pass a safety check that fails.
   `perception.launch.py lidar3d:=false` gives the cart's software without it.
 - Research goals and tasks are GitHub issues (`goals/research_goals.yaml` seeds them). The team Discord's
   `#goals` channel shows issue and PR activity through a GitHub webhook; there is no bot.
-- The cart is two driven wheels and two swivel casters (D-013). `docs/current-design.md` and `docs/cart-explained.md` describe the newest
-  drawing and perception, not ready to build: update them when the cart changes. Unity's cart is a first model (`docs/unity/python-bridge.md`), not compared with the real one.
+- The cart is two driven wheels and two swivel casters (D-013). `docs/cart-explained.md` describes the newest drawing and
+  perception, not ready to build: update it when the cart changes. A fact has one home among `docs/how-it-works.md`, `docs/cart-explained.md`,
+  `docs/how-we-test.md` and `docs/roadmap.md`; other pages link to it. Unity's cart is a first model (`docs/unity/python-bridge.md`), not compared with the real one.
 
 ## 7. CAD
 

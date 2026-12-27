@@ -2,7 +2,7 @@
 
 Simulation playground and design source for a bare-bones delivery cart at Purdue University Northwest
 (Hammond), driving between SULB and Calumet Hall: two driven wheels, two casters, an open frame and a cargo box
-(decision D-013, `docs/design-v2.md`). The cart is described once in `params/cart.yaml`; the build123d CAD and
+(decision D-013). The cart is described once in `params/cart.yaml`; the build123d CAD and
 the Unity campus and cart are generated from it and from the measured campus in `worlds_src/`.
 
 **The goal:** a working robot that tries new technology in the open, documented well enough that anyone can see how it works
@@ -12,8 +12,9 @@ and what is really proven.
 | --- | --- |
 | [The goal](docs/GOAL.md) | what we are building and how we work toward it |
 | [How the robot works](docs/how-it-works.md) | one delivery from start to end, what happens when something fails, and how sure we are |
-| [The current design](docs/current-design.md) | the newest cart drawing and how it sees, and why it is not ready to build |
-| [The cart, explained](docs/cart-explained.md) | how the cart drives, stops and gets its power, why each part, and how sure we are |
+| [The cart, explained](docs/cart-explained.md) | how the cart drives, sees, stops and gets its power, why each part, and why it is not ready to build |
+| [How we test](docs/how-we-test.md) | which simulation tests become real tests, with their pass lines, and which never will |
+| [What comes next](docs/roadmap.md) | the gaps that matter most, the steps to May 2027, and each team's list |
 | [Reports by subject](docs/reports/README.md) | every dated test and measurement, 2 December on |
 | [Ideas we tested](docs/ideas/README.md) | what we tried, what we kept and what did not work, with a one-page template for the next one |
 
@@ -43,12 +44,12 @@ As of 26 December 2026. **No cart is built and nothing has been tried on hardwar
 | How often the cart fails with things going wrong | **simulated, not good enough**: 15.8 % and 11.2 % of hard 12 m tests in two other simulators; the goal is under 5 % | [failure rate](docs/reports/2026-12-25-failure-rate/README.md) |
 | The cart's CAD: real mounts, brakes, front wheels, cut and print files | **calculated, not ready to build**: checked on the drawing only; two safety margins are below our aim | [the cart, explained](docs/cart-explained.md) |
 | Seeing and stopping: obstacles, curbs, safety monitor (ROS 2) | **simulated in Gazebo only**; code tests pass; Unity has no such sensors yet | [cart_perception](cart_perception/README.md) |
-| Stopping when a sensor or command goes silent | **calculated**: code tests, and a run in ROS 2 on a computer; no real sensor | [current design](docs/current-design.md#how-it-sees-and-stops) |
+| Stopping when a sensor or command goes silent | **calculated**: code tests, and a run in ROS 2 on a computer; no real sensor | [how it sees and stops](docs/cart-explained.md#how-it-sees-and-decides-to-stop) |
 | Driving by hand: one checked gamepad over keyboard over autonomy; a dead pad stops the cart ([how](docs/drive-by-hand.md)) | **calculated**: tests with a pretend gamepad, also on real ROS 2; no real gamepad tried | `python tests/teleop_mux_check.py`, `cart_perception/test/test_hand.py`, `test_pads.py` |
 | The cart's log: why did it stop ([how](docs/cart-log.md)) | **calculated**: the real recorder with made-up messages; not on the cart | `tests/test_cart_log.py`, `tests/cart_log_check.py` |
 | Campus route map and its link to Andre's rerouting | **calculated**: map made and checked, connection tried on ROS 2; no route is re-planned on the cart yet | [routing](docs/wiki/Routing-Interface.md) |
 | Python driving the Unity cart through its camera | **calculated**: tests pass without Unity; the two were never connected | [Python bridge](docs/unity/python-bridge.md) |
-| Knowing where it is, motor driver | **missing** | [architecture](docs/architecture.md#the-gaps-that-matter-most) |
+| Knowing where it is, motor driver | **missing** | [the gaps](docs/roadmap.md#the-gaps-that-matter-most) |
 | Stereo depth, a camera that names what it sees | **missing** | [sensors](docs/sensors.md) |
 
 ## Quickstart: the campus in Unity (simulation only)
