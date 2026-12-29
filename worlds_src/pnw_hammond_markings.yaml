@@ -117,7 +117,7 @@ markings:
   - {name: 'campus drive, between its two southbound lanes', kind: line, colour: white, pts: [[-20.55, -323.8], [-21.05, -338.7]], style: solid, source: aerial_2023, read: 23.3}
   - {name: 'campus drive, centre line at 173rd Street', kind: line, colour: yellow, pts: [[-17.58, -323.6], [-17.65, -338.6]], style: double, source: aerial_2023, read: 17.2}
   - {name: 'campus drive, centre line, north part', kind: line, colour: white, pts: [[-19.4, -273.5], [-19.4, -301.2], [-18.7, -303.9]], style: broken, dash_m: 3, gap_m: 1.55, start_m: 0, source: aerial_2023}
-  - {name: 'campus drive, centre line, south part', kind: line, colour: white, pts: [[-18.2, -305.3], [-18.2, -321.8]], style: broken, dash_m: 3, gap_m: 1.55, start_m: 0, source: aerial_2023}
+  - {name: 'campus drive, centre line, south part', kind: line, colour: white, pts: [[-18.5, -305.3], [-18.5, -321.8]], style: broken, dash_m: 3, gap_m: 1.55, start_m: 0, source: aerial_2023}
   - {name: 'campus drive, right lane, southbound', kind: arrow, colour: white, at: [-22.35, -330.1], heading_deg: 270, turn: through_right, length_m: 2.4, source: aerial_2023, read: 49.1}
   - {name: 'campus drive, left lane, southbound', kind: arrow, colour: white, at: [-19.55, -329.7], heading_deg: 270, turn: left, length_m: 2.4, source: aerial_2023, read: 53.1}
   - {name: 'campus drive, northbound', kind: arrow, colour: white, at: [-15.7, -330.4], heading_deg: 90, turn: through, length_m: 2.4, source: aerial_2023, read: 67.4}
@@ -261,9 +261,9 @@ markings:
   - {name: 'north car parks, to 169th Street', kind: arrow, colour: white, at: [-6.95, 372.85], heading_deg: 180, turn: right, length_m: 2.6, source: aerial_2023, read: 48.0}
   - {name: 'north car parks, past the campus drive', kind: arrow, colour: white, at: [-15.55, 363.35], heading_deg: 0, turn: through_right, length_m: 3.4, source: aerial_2023, read: 52.4}
   - {name: 'north car parks, at the row end', kind: arrow, colour: white, at: [-11.1, 341.85], heading_deg: 90, turn: right, length_m: 2.6, source: aerial_2023, read: 32.1}
-  - {name: 'car park aisle, north car park x -13.6', kind: line, colour: white, pts: [[-13.7, 344.0], [-13.6, 163.6]], style: broken, dash_m: 1.2, gap_m: 0.657, start_m: 1.45, source: aerial_2023, read: 10.3}
+  - {name: 'car park aisle, north car park x -13.6', kind: line, colour: white, pts: [[-13.7, 344.0], [-13.6, 163.6]], style: broken, dash_m: 1.2, gap_m: 0.657, start_m: 1.45, on_concrete: true, source: aerial_2023, read: 10.3}
   - {name: 'car park aisle, north car park x 4.7', kind: line, colour: white, pts: [[4.7, 352.8], [4.72, 163.6]], style: broken, dash_m: 1.2, gap_m: 0.711, start_m: 1.15, source: aerial_2023, read: 10.4}
-  - {name: 'car park aisle, north car park x 25.4', kind: line, colour: white, pts: [[25.4, 337.0], [25.38, 275.0], [25.1, 266.0], [23.2, 249.5], [22.95, 240.0], [22.95, 163.6]], style: broken, dash_m: 1.2, gap_m: 0.71, start_m: 0.8, source: aerial_2023, read: 14.4}
+  - {name: 'car park aisle, north car park x 25.4', kind: line, colour: white, pts: [[25.4, 337.0], [25.38, 275.0], [25.1, 266.0], [23.2, 249.5], [22.95, 240.0], [22.95, 163.6]], style: broken, dash_m: 1.2, gap_m: 0.71, start_m: 0.8, on_concrete: true, source: aerial_2023, read: 14.4}
   - {name: 'north car park, x -34', kind: stop, colour: white, pts: [[-37.95, 162.25], [-29.35, 162.25]], width_m: 0.6, source: aerial_2023, read: 85.9}
   - {name: 'north car park, x 21', kind: stop, colour: white, pts: [[18.6, 162.25], [23.0, 162.25]], width_m: 0.6, source: aerial_2023, read: 78.9}
   - {name: 'north car park, speed bump', kind: block, colour: yellow, pts: [[-35.05, 241.4], [-28.25, 241.4]], width_m: 0.8, source: aerial_2023, read: 62.8}
@@ -805,3 +805,12 @@ markings:
   - {name: 'Anderson Building yard, hatch at the walk', kind: hatch, colour: yellow, pts: [[-90.6, 338.5], [-88.35, 338.5], [-88.35, 340.65], [-90.6, 340.65], [-90.6, 338.5]], stripe_deg: 35.0, spacing_m: 1.0, source: aerial_2023, note: 'west part in the building shade'}
   - {name: 'car park north of 169th Street, hatch west of the stalls', kind: hatch, colour: yellow, pts: [[283.6, 461.2], [284.85, 461.2], [284.85, 469.9], [283.6, 469.9], [283.6, 461.2]], stripe_deg: 25.0, spacing_m: 0.56, source: aerial_2023}
   - {name: 'car park north of 169th Street, stall line at y 464', kind: line, colour: white, pts: [[284.9, 463.85], [288.0, 463.85]], style: solid, source: aerial_2023}
+  # >>> 29 Dec, round 7, last look
+  - {name: 'car park at 173rd Street, x 297, west rows', kind: stalls, colour: white, pts: [[290, -323.1], [290, -345.1]], n: 8, first_m: 0, pitch_m: 2.75, left_m: 5, right_m: 5, source: aerial_2023}
+  - {name: 'car park at 173rd Street, x 297, east row', kind: stalls, colour: white, pts: [[309.4, -332.6], [309.4, -343.45]], n: 4, first_m: 0, pitch_m: 2.71, left_m: 0, right_m: 4.8, source: aerial_2023}
+  - {name: 'car park at 173rd Street, x 297, access aisle', kind: hatch, colour: blue, pts: [[304.8, -343.5], [309.4, -343.5], [309.4, -345.1], [304.8, -345.1], [304.8, -343.5]], stripe_deg: 125.0, spacing_m: 0.8, source: aerial_2023}
+  - {name: 'car park west of Gyte, triangle at the island', kind: hatch, colour: yellow, pts: [[-126.5, 152.1], [-124.2, 152.1], [-125.5, 149.5], [-126.5, 149.9], [-126.5, 152.1]], stripe_deg: 145.0, spacing_m: 0.8, source: aerial_2023}
+  - {name: 'accessible bays at (63, 135), line at y 138', kind: line, colour: blue, pts: [[60.8, 138.3], [66.0, 138.3]], style: solid, note: 'pale blue on asphalt', source: aerial_2023}
+  - {name: 'accessible bays at (63, 135), line at y 141', kind: line, colour: yellow, pts: [[60.8, 141.1], [66.2, 141.1]], style: solid, source: aerial_2023}
+  - {name: 'car park at (112, 349), box', kind: hatch, colour: yellow, pts: [[111.3, 350.7], [113.0, 350.7], [113.0, 347.6], [111.3, 347.6], [111.3, 350.7]], stripe_deg: 45.0, spacing_m: 0.8, source: aerial_2023}
+  # <<< 29 Dec, round 7, last look

@@ -2245,10 +2245,6 @@ site_patches:
     material: concrete
     source: "2023 IndianaMap aerial at 15 cm (campus_ortho_2023_15cm.jpg, its shadows brightened), 24 Dec, +/- 0.3 m: a light disc 2.6 m across; what it carries cannot be told"
     pts: [[-2.2, -147.3], [-2.3, -146.8], [-2.58, -146.38], [-3.0, -146.1], [-3.5, -146.0], [-4.0, -146.1], [-4.42, -146.38], [-4.7, -146.8], [-4.8, -147.3], [-4.7, -147.8], [-4.42, -148.22], [-4.0, -148.5], [-3.5, -148.6], [-3.0, -148.5], [-2.58, -148.22], [-2.3, -147.8], [-2.2, -147.3]]
-  - name: "round concrete pad at (-137.0, -488.7)"
-    material: concrete
-    source: "2023 IndianaMap aerial at 15 cm (campus_ortho_2023_15cm.jpg, its shadows brightened), 24 Dec, +/- 0.3 m: a light disc 2.6 m across; what it carries cannot be told"
-    pts: [[-135.7, -488.7], [-135.8, -488.2], [-136.08, -487.78], [-136.5, -487.5], [-137.0, -487.4], [-137.5, -487.5], [-137.92, -487.78], [-138.2, -488.2], [-138.3, -488.7], [-138.2, -489.2], [-137.92, -489.62], [-137.5, -489.9], [-137.0, -490.0], [-136.5, -489.9], [-136.08, -489.62], [-135.8, -489.2], [-135.7, -488.7]]
   - name: "round concrete pad at (-119.4, 39.7)"
     material: concrete
     source: "2023 IndianaMap aerial at 15 cm (campus_ortho_2023_15cm.jpg, its shadows brightened), 24 Dec, +/- 0.3 m: a light disc 2.6 m across; what it carries cannot be told"
@@ -9029,7 +9025,7 @@ site_patches:
     exact: true
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): one straight kerb line"
-    pts: [[63, -348.85], [65, -349.05], [70, -349.7], [74.5, -350.12], [75.4, -350.1], [75.6, -350.8], [63, -350.8], [63, -348.85]]
+    pts: [[56, -347.9], [60, -348.5], [63, -348.85], [65, -349.05], [70, -349.7], [74.5, -350.12], [75.4, -350.1], [75.6, -350.8], [56, -350.8], [56, -347.9]]
   - name: "173rd Street, north side, x 70 to 76, bed"
     material: grass
     exact: true
@@ -9077,7 +9073,7 @@ site_patches:
     exact: true
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): back alley, pale worn paving with straight sides, between the garages and the car park's lawn; its surface (gravel or old asphalt) is not readable, and north of y -395 it is lost under trees: not drawn"
-    pts: [[-118, -394.5], [-117.6, -420], [-117.4, -450], [-117.6, -478], [-118, -495], [-118.4, -519.9], [-121.4, -519.9], [-121.2, -495], [-121.2, -478], [-121.4, -450], [-121, -420], [-121, -394.5], [-118, -394.5]]
+    pts: [[-118, -394.5], [-117.7, -420], [-117.2, -440], [-117.3, -460], [-117.6, -485], [-118.2, -505], [-118.5, -519.9], [-121.2, -519.9], [-120.9, -505], [-120.2, -485], [-120, -460], [-120, -440], [-120.6, -420], [-121.2, -394.5], [-118, -394.5]]
   - name: "Woodmar Avenue, west side, driveway at y -406"
     material: concrete
     exact: true
@@ -9544,6 +9540,266 @@ site_patches:
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 25 to 60 px/m, 27 Dec (+/- 0.3 m): straight edge"
     pts: [[374.0, 298.0], [376.95, 298.0], [376.95, 326.0], [376.5, 331.0], [374.0, 331.0], [374.0, 298.0]]
   # <<< 27 Dec, round 8, north
+  # >>> 29 Dec, round 7, last look
+  - name: "Schneider Avenue, west side, driveway at y 278, seen in the last look"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): driveway with a flared mouth, the walk carried across"
+    pts: [[324.6, 280], [321.1, 279.2], [309, 279.2], [309, 276.3], [321.1, 276.3], [324.6, 275.5], [324.6, 280]]
+  - name: "Schneider Avenue, west side, driveway at y 341, seen in the last look"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): driveway with a flared mouth, the walk carried across"
+    pts: [[324.6, 343.3], [321.1, 342.5], [314, 342.5], [314, 340], [321.1, 340], [324.6, 339.2], [324.6, 343.3]]
+  - name: "Schneider Avenue, west side, driveway at y 363, seen in the last look"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): driveway with a flared mouth, the walk carried across"
+    pts: [[324.6, 364.8], [321.1, 364], [310, 364], [310, 361.2], [321.1, 361.2], [324.6, 360.4], [324.6, 364.8]]
+  - name: "Schneider Avenue, west side, driveway at y 309, seen in the last look"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): driveway, partly under a tree"
+    pts: [[324.6, 311.1], [321.1, 310.3], [309, 310.3], [309, 307.7], [321.1, 307.7], [324.6, 306.9], [324.6, 311.1]]
+  - name: "Schneider Avenue, west side, driveway at y 4, seen in the last look"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): driveway; its last metres to the street are under branches: guess"
+    pts: [[324.6, 5.8], [321.1, 5], [310, 5], [310, 2.5], [321.1, 2.5], [324.6, 1.7], [324.6, 5.8]]
+  - name: "Schneider Avenue, west side, driveway at y -237, seen in the last look"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): concrete apron; behind the walk it is under an evergreen: not drawn"
+    pts: [[324.6, -234.9], [321.1, -235.7], [318, -235.7], [318, -239], [321.1, -239], [324.6, -239.8], [324.6, -234.9]]
+  - name: "Schneider Avenue, west side, driveways at y 130 and 133, joined"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): two drives side by side, no grass between"
+    pts: [[324.2, 134.6], [314, 134.6], [314, 129], [324.2, 129], [324.2, 134.6]]
+  - name: "Schneider Avenue, east side, driveway at y 85, seen in the last look"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): driveway with a flared mouth, the walk carried across"
+    pts: [[332.4, 86.8], [336.3, 86], [347, 86], [347, 83.5], [336.3, 83.5], [332.4, 82.7], [332.4, 86.8]]
+  - name: "Schneider Avenue, east side, driveway at y 133, seen in the last look"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): driveway with a flared mouth, the walk carried across"
+    pts: [[332.4, 135.5], [336.3, 134.7], [348, 134.7], [348, 132], [336.3, 132], [332.4, 131.2], [332.4, 135.5]]
+  - name: "Schneider Avenue, east side, driveway at y 194, seen in the last look"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): driveway with a flared mouth, the walk carried across"
+    pts: [[332.4, 195.8], [336.3, 195], [347, 195], [347, 192.6], [336.3, 192.6], [332.4, 191.8], [332.4, 195.8]]
+  - name: "Schneider Avenue, east side, driveway at y 328, seen in the last look"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): driveway with a flared mouth, the walk carried across"
+    pts: [[332.4, 330.4], [336.3, 329.6], [347, 329.6], [347, 327], [336.3, 327], [332.4, 326.2], [332.4, 330.4]]
+  - name: "Schneider Avenue, east side, driveway at y 1, seen in the last look"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): strip to the garage; its street end is under branches: guess"
+    pts: [[332.4, 3.6], [336.3, 2.8], [367, 2.8], [367, 0], [336.3, 0], [332.4, -0.8], [332.4, 3.6]]
+  - name: "169th Street, south side, driveway at the model's west edge"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): wide concrete drive to the street, the sidewalk ends on it"
+    pts: [[-280, 439.4], [-271, 439.4], [-272.8, 435.2], [-272.8, 420], [-280, 420], [-280, 439.4]]
+  - name: "169th Street, south side, driveway at x -194"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): driveway with a flared mouth, the walk carried across"
+    pts: [[-198.4, 439.2], [-191, 439.2], [-192.8, 434.6], [-192.8, 428], [-196, 428], [-196, 434.6], [-198.4, 439.2]]
+  - name: "Wicker Avenue, east side, driveway at y 429"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): apron seen, the drive on to the car at (244, 419) is under a tree: its width is a guess"
+    pts: [[232.2, 431.5], [236.5, 430.5], [238.5, 428.5], [245.4, 421.5], [242.8, 419.3], [236.5, 426], [232.2, 426.4], [232.2, 431.5]]
+  - name: "Wicker Avenue, east side, driveway at y 372, before the house"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): paved over the house's whole front"
+    pts: [[236.6, 374], [246, 374], [246, 365.9], [236.6, 365.9], [236.6, 374]]
+  - name: "Wicker Avenue, east side, driveways at y 312, lawn between"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): two drives with grass between them"
+    pts: [[238, 311.1], [249, 311.1], [249, 312.6], [238, 312.6], [238, 311.1]]
+  - name: "171st Street, north side, driveway at x 367"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): driveway to the garage"
+    pts: [[363.4, 46.3], [369.8, 46.3], [369.8, 52.3], [363.4, 52.3], [363.4, 46.3]]
+  - name: "172nd Street, north side, driveway at x 374"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): driveway, garage to street"
+    pts: [[370.8, -144], [376.4, -144], [376.4, -154.9], [370.8, -154.9], [370.8, -144]]
+  - name: "172nd Street, north side, driveway at x 389"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): driveway, cars on it"
+    pts: [[385.5, -150], [391.5, -150], [391.5, -154.9], [385.5, -154.9], [385.5, -150]]
+  - name: "170th Street, north side, driveway at x 267"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): driveway with a car on it; its east edge is unclear"
+    pts: [[263.5, 246.8], [270, 246.8], [270, 258], [263.5, 258], [263.5, 246.8]]
+  - name: "Woodmar Avenue, west side, paved court at (-224, 6)"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): grey paved court to the garage doors, meeting the curved walk"
+    pts: [[-231, 0.5], [-217, 0.5], [-217, 11], [-227.5, 11], [-229.3, 12.6], [-235, 7.4], [-231, 0.5]]
+  - name: "Schneider Avenue, east side, driveway at y -306, on to the alley"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the drive runs on past the house to the alley, partly in its shadow"
+    pts: [[351, -304.5], [379, -304.5], [379, -308], [351, -308], [351, -304.5]]
+  - name: "alley at x -225, south of 173rd Street"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): back alley with straight sides; south of y -503 in shade, north of y -458 only grass: not drawn"
+    pts: [[-225.9, -458], [-223.3, -458], [-223.3, -503], [-225.9, -503], [-225.9, -458]]
+  - name: "car park at 173rd Street, x 297, walk on its east side"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): a paved strip beside the bays, its far edge blurred: +/- 0.5 m"
+    pts: [[310.2, -327], [312.6, -327], [312.6, -347.6], [310.2, -347.6], [310.2, -327]]
+  - name: "service walk west of the car park at Calumet Hall"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): a short slab from the kerb to a pole"
+    pts: [[-147.7, -153.5], [-141.3, -153.5], [-141.3, -154.6], [-147.7, -154.6], [-147.7, -153.5]]
+  - name: "Woodmar Avenue, east walk at y -275, lawn on both sides"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): even edges, partly under branches"
+    pts: [[-156.8, -270], [-154.6, -270], [-154.9, -272.5], [-155.2, -275.5], [-155.6, -279], [-155.9, -281], [-157, -281], [-156.8, -270]]
+  - name: "Woodmar Avenue, east walk at y -275, lawn on the east"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): even edges, partly under branches"
+    pts: [[-153.1, -270], [-153.6, -273], [-154, -276], [-154.3, -279], [-154.5, -281], [-153, -281], [-151.8, -270], [-153.1, -270]]
+  - name: "Woodmar Avenue, east walk at y -275"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): one even strip, partly under branches"
+    pts: [[-154.6, -270], [-154.9, -272.5], [-155.2, -275.5], [-155.6, -279], [-155.9, -281], [-154.5, -281], [-154.3, -279], [-154, -276], [-153.6, -273], [-153.1, -270], [-154.6, -270]]
+  - name: "Griffin Hall, walk to the west door, lawn on the west"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): one clean edge"
+    pts: [[129.5, -478.5], [131, -478.5], [132.3, -484.6], [132.2, -486], [132.4, -488], [129.5, -488], [129.5, -478.5]]
+  - name: "Griffin Hall, walk to the west door, bed on the north"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): a bed against the building"
+    pts: [[132.4, -478.5], [133, -482.6], [133.8, -483.6], [137.7, -483.7], [137.7, -482.5], [133.9, -482.5], [133.9, -478.5], [132.4, -478.5]]
+  - name: "Griffin Hall, walk to the west door, bed on the south"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): a bed with a round corner"
+    pts: [[133.7, -486.5], [134, -485.6], [134.6, -485.4], [136.5, -485.4], [138.4, -485.8], [138.6, -487.8], [134.4, -487.9], [133.7, -486.5]]
+  - name: "169th Street, north walk, house walk at x 74, not there"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): lawn; the walk is at x 83"
+    pts: [[73.3, 462.7], [75.2, 462.7], [75.2, 469.4], [73.3, 469.4], [73.3, 462.7]]
+  - name: "169th Street, north walk, house walk at x 83"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): a walk to a house"
+    pts: [[82.8, 462.4], [83.8, 462.4], [83.8, 470], [82.8, 470], [82.8, 462.4]]
+  - name: "169th Street, north walk, house walk at x -17"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): it reaches the sidewalk"
+    pts: [[-17.6, 463], [-16.8, 463], [-16.8, 466], [-17.6, 466], [-17.6, 463]]
+  - name: "Classroom Office Building, south walk, no arm to the east"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): lawn up to the walk; the walk runs up to the wall"
+    pts: [[121.2, 86.6], [124.6, 86.6], [124.6, 88.2], [121.2, 88.7], [121.2, 86.6]]
+  - name: "169th Street at x -268, east corner, lawn"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): small lawn between walk and kerb"
+    pts: [[-263.3, 462.6], [-261.3, 463], [-261.1, 461.2], [-262.1, 461.4], [-263.3, 462.6]]
+  - name: "Schneider Avenue north at 169th Street, west corner, lawn"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): small lawn between walk and kerb"
+    pts: [[320.3, 458.3], [322.8, 458.3], [322.3, 457], [321.3, 455.9], [320.4, 455.7], [320.3, 458.3]]
+  - name: "alley at x 379, y 326 to 337, lawn on the west"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): no wider than the rest of the alley"
+    pts: [[375.5, 326], [377.2, 326], [377.2, 337], [375.5, 337], [375.5, 326]]
+  - name: "alley at x 379, y 326 to 337, lawn on the east"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): no wider than the rest of the alley"
+    pts: [[380.3, 326], [382, 326], [382, 337], [380.3, 337], [380.3, 326]]
+  - name: "slab in the lawn at (-65, 429)"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): a concrete slab"
+    pts: [[-66.1, 427.2], [-63.7, 427.2], [-63.8, 430.9], [-64.8, 431.3], [-65.9, 431], [-66.1, 427.2]]
+  - name: "concrete square round a drain at (24, 180)"
+    material: concrete_at_road_level
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): a concrete square in the asphalt with a dark drain in its middle, the lane's dashes painted over it"
+    pts: [[22.1, 178.5], [25.6, 178.5], [25.6, 181.9], [22.1, 181.9], [22.1, 178.5]]
+  - name: "concrete square round a drain at (-14, 166)"
+    material: concrete_at_road_level
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): a concrete square in the asphalt with a dark drain in its middle, the lane's dashes painted over it"
+    pts: [[-15.2, 164.5], [-12.1, 164.5], [-12.1, 167.6], [-15.2, 167.6], [-15.2, 164.5]]
+  # <<< 29 Dec, round 7, last look
 
 house_blocks:
   - name: houses between the east campus drive and Ontario Avenue
@@ -9678,7 +9934,7 @@ markings:
   - kind: accessible_bay
     name: accessible bays at the two housing car parks' crossings
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): pale blue squares beside the hatched access aisles; one half under a car"
-    bays: [[107.15, -447.85, 12], [108.55, -452.1, 5], [179.8, -444.5, 148], [177.3, -448.2, 160]]
+    bays: [[65.2, 123.4, 180], [107.15, -447.85, 12], [108.55, -452.1, 5], [179.8, -444.5, 148], [177.3, -448.2, 160]]
   # <<< 29 Dec, round 8, south
 
 ground:
@@ -9791,15 +10047,15 @@ ground:
        source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): a separate darker slab before a pale one"}
     - {name: "main walk west of the car park east of Lawshe Hall", from: [-64.2, -161.7], to: [-64.2, -160.2], replaces_m: 1.8, strip: false,
        source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): at the head of the hatched aisle; chosen"}
-    - {name: "Woodmar Avenue north at 169th Street, west, south side", from: [-181.6, 458.75], to: [-180.1, 459.2], replaces_m: 0.5,
+    - {name: "Woodmar Avenue north at 169th Street, west, south side", from: [-181.7, 459.1], to: [-180.2, 459.55], replaces_m: 0.5,
        source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
     - {name: "Woodmar Avenue north at 169th Street, east, south side", from: [-164.8, 459.3], to: [-163.1, 458.9], replaces_m: 0.5,
        source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
-    - {name: "street at x -268 at 169th Street, east, south side", from: [-261.2, 460.1], to: [-259.5, 459.4], replaces_m: 0.5,
+    - {name: "street at x -268 at 169th Street, east, south side", from: [-261, 460.5], to: [-259.3, 459.8], replaces_m: 0.5,
        source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
-    - {name: "Schneider Avenue north at 169th Street, west, south side", from: [318.6, 454.6], to: [320.1, 454.9], replaces_m: 0.5,
+    - {name: "Schneider Avenue north at 169th Street, west, south side", from: [318.5, 455], to: [320, 455.3], replaces_m: 0.5,
        source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
-    - {name: "Schneider Avenue north at 169th Street, east, south side", from: [335.3, 454.6], to: [337, 454.2], replaces_m: 0.5,
+    - {name: "Schneider Avenue north at 169th Street, east, south side", from: [335.4, 455], to: [337.1, 454.6], replaces_m: 0.5,
        source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
     - {name: "drive at Schneider Avenue, y 428, north side", from: [317, 428.1], to: [318.4, 428.1], replaces_m: 0.5,
        source: "council of round 6, 25 Dec: 2023 IndianaMap aerial at 15 cm, shades lifted, read at 60 to 140 px/m with the model on top (+/- 0.2 m): warning strip on the photo"}
@@ -10210,6 +10466,42 @@ ground:
     - {name: "Griffin's south walk, at the drive", from: [237.2, -495.9], to: [238.8, -495.9], replaces_m: 2,
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): red warning strip across the walk's end at y -495.2"}
     # <<< 29 Dec, round 8, south
+    # >>> 29 Dec, round 7, last look
+    - {name: "Schneider Avenue, west side, driveway at y 278, seen in the last look, dropped kerb", from: [324.6, 280.0], to: [324.6, 275.5], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "Schneider Avenue, west side, driveway at y 341, seen in the last look, dropped kerb", from: [324.6, 343.3], to: [324.6, 339.2], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "Schneider Avenue, west side, driveway at y 363, seen in the last look, dropped kerb", from: [324.6, 364.8], to: [324.6, 360.4], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "Schneider Avenue, west side, driveway at y 309, seen in the last look, dropped kerb", from: [324.6, 311.1], to: [324.6, 306.9], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "Schneider Avenue, west side, driveway at y 4, seen in the last look, dropped kerb", from: [324.6, 5.8], to: [324.6, 1.7], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "Schneider Avenue, west side, driveway at y -237, seen in the last look, dropped kerb", from: [324.6, -234.9], to: [324.6, -239.8], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "Schneider Avenue, east side, driveway at y 85, seen in the last look, dropped kerb", from: [332.4, 86.8], to: [332.4, 82.7], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "Schneider Avenue, east side, driveway at y 133, seen in the last look, dropped kerb", from: [332.4, 135.5], to: [332.4, 131.2], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "Schneider Avenue, east side, driveway at y 194, seen in the last look, dropped kerb", from: [332.4, 195.8], to: [332.4, 191.8], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "Schneider Avenue, east side, driveway at y 328, seen in the last look, dropped kerb", from: [332.4, 330.4], to: [332.4, 326.2], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "Schneider Avenue, east side, driveway at y 1, seen in the last look, dropped kerb", from: [332.4, 3.6], to: [332.4, -0.8], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "169th Street, south side, driveway at the model's west edge, dropped kerb", from: [-279.6, 439.7], to: [-271, 439.7], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "169th Street, south side, driveway at x -194, dropped kerb", from: [-198.4, 439.6], to: [-191, 439.5], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "Wicker Avenue, east side, driveway at y 429, dropped kerb", from: [232.15, 431.5], to: [232.15, 426.4], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "171st Street, north side, driveway at x 367, dropped kerb", from: [362.9, 45.9], to: [370.3, 45.9], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "172nd Street, north side, driveway at x 374, dropped kerb", from: [370.40000000000003, -155.2], to: [376.79999999999995, -155.2], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    - {name: "172nd Street, north side, driveway at x 389, dropped kerb", from: [385.1, -155.2], to: [391.9, -155.2], replaces_m: 0.5, strip: false,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the driveway meets the street without a kerb"}
+    # <<< 29 Dec, round 7, last look
     # >>> 27 Dec, round 8, middle (ramps)
     - {name: "171st Street west of Woodmar Avenue, driveway at x -264, dropped kerb", from: [-265.7, 9.95], to: [-262, 10.05], replaces_m: 0.5, strip: false, flares: true,
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 24 to 45 px/m, 27 Dec (+/- 0.3 m): the drive meets the street without a kerb; the walk runs over it"}
@@ -10318,6 +10610,9 @@ ground:
   # crown tops), moved to the nearest lawn 0.4 m clear of paving (tools/campus_surface.py). trees_on_pavement:
   # trees that do stand on paving, with their source. tests/unity_look_ground_check.py: no other tree on paving.
   tree_edits:
+    - {at: [-120.5, -496.5], to: [-121.9, -496.5], why: "2023 15 cm photo: beside the back alley, not on it (+/- 1 m)"}
+    - {at: [-120.5, -505.5], to: [-122.2, -505.5], why: "2023 15 cm photo: beside the back alley, not on it (+/- 1 m)"}
+    - {at: [-118.5, -398.5], to: [-116.6, -398.5], why: "2023 15 cm photo: beside the back alley, not on it (+/- 1 m)"}
     - {at: [-146.5, 469.5], drop: true, why: "2023 15 cm photo: on the edge of a flat white roof at the photo's north edge, no crown or shadow (a roof edge in the lidar)"}
     - {at: [-96.5, 469.5], drop: true, why: "2023 15 cm photo: on the edge of a flat white roof at the photo's north edge, no crown or shadow (a roof edge in the lidar)"}
     - {at: [-167.5, 373.5], to: [-165.4, 373.5], why: "2023 15 cm photo: the trunk stands in the middle of the verge between kerb and walk"}
