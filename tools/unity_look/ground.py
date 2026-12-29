@@ -1241,6 +1241,8 @@ def paint_regions(inp: Inputs, reg, segs):
             stalls[colour].append(g)
         if e.get("on_concrete"):                                 # crosses a concrete drive at road level (a pad)
             conc.append(g)
+    conc += [shapely.Point(b[:2]).buffer(SYMBOL_M, cap_style="square") for m in inp.extra.get("markings", [])
+             if m.get("kind") == "accessible_bay" and m.get("on_concrete") for b in m["bays"]]     # bays on a concrete pad
     asph = shapely.union(reg["ASPH"], shapely.intersection(reg["PADS"], shapely.union_all(conc))) if conc else reg["ASPH"]
     notes.append("markings of " + campus_markings.FILE.name + ": " + ", ".join(f"{n} {k}" for k, n in sorted(count.items())))
     if cut:
