@@ -7,8 +7,8 @@
 # That is the point the cart turns about, so sensor poses are measured from there.
 #
 # STATUS: v0.3 proposal (decision D-013, 2026-12-02): the bare-bones cart. Two driven wheels in front, two
-# swivel casters behind, an open extrusion frame, a bucket on top. No part is bought and no real chassis CAD
-# exists, so every geometry number is a first guess for Adrian to correct (he approves kinematics and mass).
+# swivel casters behind, an open extrusion frame, a bucket on top. No part is bought. The geometry and mass are those of the
+# CAD in cad/src: a first version, provisional, for the team to correct (D-031).
 # Why these numbers: docs/reports/2026-12-02-bare-bones-design/README.md and docs/reports/2026-12-02-base-sizing (simulation only).
 
 meta:

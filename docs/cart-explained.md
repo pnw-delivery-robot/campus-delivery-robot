@@ -121,7 +121,7 @@ radio pair.
 
 ## Tested, simulated or only calculated
 
-- **Tested on real hardware: nothing.** Program tests run on a computer: motor driver, start test and brake watch (`cart_base/`, 104) and seeing (`cart_perception/`, 153). `cart_base` is not connected to the cart's software yet.
+- **Tested on real hardware: nothing.** Program tests run on a computer: motor driver, start test and brake watch (`cart_base/`, 104), seeing and stopping (`cart_perception/`, 311), steering and position (`cart_navigation/`, 52). `cart_base` is not connected to the cart's software yet.
 - **Simulated:** driving the route, turning, curbs, furniture, shoves, faults. In the last frozen test of 25 Dec about 32 of 100 whole trips did not arrive without help, and 11 to 16 % of the hard trips failed or were dangerous; the goal is under 5 % ([failure rate](reports/2026-12-25-failure-rate/README.md)). Today's drawing was tried on part of those trips on 26 Dec and did no worse than that cart. If the walkways are as flat as Jih remembers them (nobody measured), about 95 of 100 simulated trips arrive alone, with steering that exists only in the simulators.
 - **Checked on the drawing:** 635 parts, none inside another; a tool reaches all 208 screws; the stop circuit with one part broken at a time, and in pairs.
 - **Calculated:** weight, balance, tipping, brakes, motors, battery, arms ([tenth round](reports/2026-12-26-cad-round-10/README.md)).
