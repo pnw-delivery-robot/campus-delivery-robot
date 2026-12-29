@@ -9751,7 +9751,7 @@ ground:
     # 27 Dec, round 8, middle: trees the lidar put on the alleys and drives drawn now
     - {at: [-263.5, 18.5], to: [-265.6, 21.6], why: "2023 15 cm photo: the trunk stands west of the drive's end, its branches hang over the drive (+/- 1 m)"}
     - {at: [-185.5, 135.5], to: [-188.2, 133.4], why: "2023 15 cm photo: the trunk is seen at x -188.3, on the drive's south side; only its crown is over the drive (+/- 1 m)"}
-    - {at: [179.5, -304.5], to: [182.9, -303], why: "2023 15 cm photo: branches over the alley from a trunk on its east side (+/- 1 m)"}
+    - {at: [179.5, -304.5], drop: true, why: "2023 15 cm photo: no trunk on the alley: limbs of the tree at (183.5, -302.5), which has its own entry in the lidar's list (+/- 1 m)"}
     - {at: [277.5, 97.5], to: [273.8, 94.3], why: "2023 15 cm photo: the trunk stands in the yard west of the alley, nothing on the alley (+/- 1 m)"}
     - {at: [380.5, -338.5], to: [385.3, -336.4], why: "2023 15 cm photo: branches over the alley from a trunk at its east edge (+/- 1 m)"}
     - {at: [381.5, -232.5], to: [383.5, -234], why: "2023 15 cm photo: branches over the alley from a trunk at its east edge (+/- 1 m)"}
