@@ -1,0 +1,349 @@
+"""Where the cart is on the campus map, and whether it really knows. ROS-free, tested in test/test_position.py.
+
+Wheels and gyro move the estimate. The 3D lidar, matched to a saved map, and GPS that claims centimetres hold it. The state is x, y, heading,
+wheel scale and gyro bias, in a Kalman filter.
+
+A wrong place that nobody notices is worse than no place, so most of this file is about doubt:
+- every cloud speaks for or against the present place, and that is added up. Too much against: the cart is not here, and it looks for the place that fits;
+- GPS is compared with the wheels over the last 12 and 30 s. When they part, one of them is wrong; the lidar decides, or nobody;
+- a receiver that jumps while it claims centimetres is not believed again until the lidar bears it out.
+`state()` says "sure" or why not. What it still gets wrong: docs/ideas/2026-12-26-position.md"""
+from __future__ import annotations
+
+import math
+from collections import deque
+
+import numpy as np
+
+from cart_navigation import cloud_match as cm
+from cart_navigation.cloud_match import Place, distance, turned
+from cart_navigation.saved_map import SavedMap, View, seen_from, upright_points
+
+ENOUGH, PLENTY = 40, 100                               # upright points: so many say something; so many say it clearly
+UNSURE = 0.40                                          # m: standard deviation above which the place counts as unknown
+NEVER = -99.0                                          # s
+X, Y, HEADING, SCALE, BIAS = range(5)
+
+
+class Position:
+    def __init__(self, saved: SavedMap, start, spread: tuple[float, float, float], antenna_x: float, lidar):
+        """start: x, y, heading by hand; spread: how far off that may be (m, m, rad); antenna_x, lidar: where they sit in base_link (m)"""
+        self.saved, self.antenna_x, self.lidar = saved, antenna_x, np.asarray(lidar, float)
+        self.x = np.r_[np.asarray(start, float), 1., 0.]
+        self.cov = np.diag([spread[0]**2, spread[1]**2, spread[2]**2, .03**2, math.radians(.03)**2])
+        self.t, self.found = 0.0, False                # s since the start; found: the first place is confirmed
+        self.notes: list[tuple] = []                   # what happened, for the log
+        # wheels and gyro alone, from the start
+        self.wheels, self.driven, self.still_for = np.zeros(3), 0.0, 0.0
+        # lidar
+        self.heard_at, self.fitted_at, self.pulled_at = 0.0, NEVER, NEVER
+        self.fit, self.upright, self.bad_clouds = 0.0, 0, 0
+        self.pulls: deque[np.ndarray] = deque(maxlen=5)
+        self.elsewhere: list[tuple[float, float, float]] = []        # (when, x, y) of a place far off that fits well
+        self.elsewhere_at = NEVER
+        # doubt: how much speaks against the present place
+        self.against, self.doubting, self.best_fit, self.fit_dropped = 0.0, False, 0.0, False
+        self.candidate: tuple[float, float, int] | None = None       # (dx, dy, times seen in a row)
+        # GPS
+        self.gps_place: tuple[float, np.ndarray] | None = None       # (when, where it puts the cart)
+        self.gps_off: tuple[float, np.ndarray] | None = None         # (when, how far from the estimate)
+        self.gps_shift = np.zeros(2)                   # m: the map and the GPS base lie a little beside each other
+        self.gps_agreed, self.gps_refused = 0, []      # fixes in a row that agree; when the last ones were refused
+        self.gps_trusted, self.gps_jumped, self.gps_blamed = True, False, False
+        self.gps_used_at, self.clash_at = NEVER, NEVER
+        self.history: deque[tuple] = deque(maxlen=400)
+        self.parted_at, self.strong_at = NEVER, NEVER  # GPS and wheels went different ways; the lidar last fitted well
+
+    # ---- wheels and gyro ---------------------------------------------------------------------------------------------
+
+    def move(self, dt: float, forward: float, sideways: float, turn: float) -> None:
+        """In dt s the cart moved so many m, by the wheels, and turned so many rad, by the gyro."""
+        self._learn_bias(dt, abs(forward) + abs(sideways), turn)
+        x, y, heading, scale, bias = self.x
+        turn = turn - bias * dt
+        self.driven += abs(forward)
+        middle = self.wheels[2] + turn / 2
+        self.wheels += [scale * (math.cos(middle) * forward - math.sin(middle) * sideways),
+                        scale * (math.sin(middle) * forward + math.cos(middle) * sideways), turn]
+        middle = heading + turn / 2
+        c, s = math.cos(middle), math.sin(middle)
+        dx, dy = c * forward - s * sideways, s * forward + c * sideways
+        self.x = np.array([x + scale * dx, y + scale * dy, heading + turn, scale, bias])
+        f = np.eye(5)
+        f[X, HEADING], f[Y, HEADING], f[X, SCALE], f[Y, SCALE], f[HEADING, BIAS] = -scale * dy, scale * dx, dx, dy, -dt
+        self.cov = f @ self.cov @ f.T + self._wheel_noise(dt, abs(forward), c, s)
+        self.t += dt
+
+    @staticmethod
+    def _wheel_noise(dt: float, m: float, c: float, s: float) -> np.ndarray:
+        along, across = .008 * m + 1e-8, .0004 * m + 1e-8
+        q = np.zeros((5, 5))
+        q[X, X], q[Y, Y], q[X, Y] = c * c * along + s * s * across, s * s * along + c * c * across, c * s * (along - across)
+        q[Y, X] = q[X, Y]
+        q[HEADING, HEADING] = math.radians(.05)**2 * m + math.radians(.01)**2 * dt
+        q[SCALE, SCALE] = 1e-7 * m
+        q[BIAS, BIAS] = math.radians(.0005)**2 * dt
+        return q
+
+    def _learn_bias(self, dt: float, moved: float, turn: float) -> None:
+        """While the wheels stand still, what the gyro says is its error."""
+        if moved >= 2e-4 or abs(turn) >= math.radians(.5) * dt:
+            self.still_for = 0.0
+            return
+        self.still_for += dt
+        if self.still_for > 1.0:
+            gain = self.cov[:, BIAS] / (self.cov[BIAS, BIAS] + math.radians(.1)**2 / dt * .05)
+            self.x = self.x + gain * (turn / dt - self.x[BIAS])
+            self.cov = self.cov - np.outer(gain, self.cov[BIAS])
+
+    def blind(self, dt: float) -> None:
+        """No word from the wheels for dt s: the cart can have driven on."""
+        self.cov[:2, :2] += np.eye(2) * (.6 * dt)**2
+        self.cov[HEADING, HEADING] += (.3 * dt)**2
+        self.t += dt
+        self.history.clear()
+
+    # ---- lidar -------------------------------------------------------------------------------------------------------
+
+    def cloud(self, points: np.ndarray, roll: float, pitch: float) -> None:
+        """points: in base_link as it stands now, with the cart's own motion taken out"""
+        self.upright, self.heard_at = 0, self.t
+        if len(points) < 300:
+            return
+        p = upright_points(points, roll, pitch)
+        self.upright, z = len(p), self.saved.ground_height(*self.x[:2])
+        enough = self.upright >= ENOUGH
+        if self.found and enough and self._doubt(p, z, seen_from(points, self.lidar, roll, pitch)):
+            return                                     # found again somewhere else
+        # It looks round only when it does not know. With the wheels and the gyro still good, things that fit nowhere are people, or new
+        if not self.found or not self.doubting and self.bad_clouds >= 5 and enough and self.sigma() > .3:
+            if enough:
+                self._look_for_start(p, z, seen_from(points, self.lidar, roll, pitch))
+        elif self.upright >= 12:
+            self._follow(p, z)
+
+    def _follow(self, p: np.ndarray, z: float) -> None:
+        """The usual case: the place is about right, and the cloud pulls it straight."""
+        m = cm.match(self.saved, p, self.x, self.cov, z)
+        e, self.fit = self._change(m), m.fit
+        fits = m.fit > .45 and m.found >= 8 or m.fit > .25 and m.fit * self.upright > 60
+        if fits and e @ np.linalg.solve(self.cov[:3, :3] + np.diag([.01, .01, .0004]), e) < 14:
+            self.pulls.append(e[:2])
+            if np.hypot(*sum(self.pulls)) > .6:
+                self.pulled_at = self.t                # always the same way: the wheels tell something else
+            self.x, self.cov, self.bad_clouds = m.state, m.cov, 0
+            if self.upright >= ENOUGH:
+                self.fitted_at = self.t
+        elif self.upright >= ENOUGH:
+            self.bad_clouds += 1
+
+    def _change(self, place: Place) -> np.ndarray:
+        e = place.state[:3] - self.x[:3]
+        e[2] = turned(e[2])
+        return e
+
+    def _look_for_start(self, p: np.ndarray, z: float, view: View) -> None:
+        """At the start, and when the place got lost: which place round here fits?"""
+        spread = self.sigma()
+        turn = min(28., max(8., 3 * math.degrees(math.sqrt(self.cov[HEADING, HEADING]))))
+        places = cm.look_round(self.saved, p, self.x, self.cov, z, min(4., max(1.4, 3 * spread)), turn, max(spread, .3))
+        good = [q for q in places if q.fit > .5]
+        self.bad_clouds = 2
+        if not good:
+            return
+        if self.found and all(distance(q.state, self.x) > .5 for q in good):
+            self.against, self.doubting = max(self.against, 11.), True
+        if not self.found and all(distance(q.state, self.x) > .6 for q in good):
+            self.elsewhere_at = self.t
+        best, e = good[0], self._change(good[0])
+        alike = any(distance(q.state, best.state) > .8 and q.fit > best.fit - .06 for q in good[1:])
+        near = e @ np.linalg.solve(self.cov[:3, :3] + np.diag([.01, .01, .0003]), e) < 16
+        if near and not alike:
+            self._settle(best, "found", e)
+            return
+        self._note("two places fit" if alike else "fits only far away", round(best.fit, 2))
+        if not alike and best.fit > .75 and spread < 1.:
+            self._seen_elsewhere(*best.state[:2])
+        if len(self.elsewhere) >= 4 and cm.speaks_against(self.saved, p, best.state, z, view, best.fit) < -1.:
+            self._settle(best, "started somewhere else", e)
+
+    def _seen_elsewhere(self, x: float, y: float) -> None:
+        """Put down somewhere else than it was told: four times the same place, and it is believed."""
+        self.elsewhere = [q for q in self.elsewhere if math.hypot(q[1] - x, q[2] - y) < .4 and self.t - q[0] < 9.] + [(self.t, x, y)]
+
+    def _settle(self, place: Place, why: str, moved: np.ndarray) -> None:
+        """This is the place: take it, and forget what spoke against the old one."""
+        cov = place.cov
+        cov[:3, 3:] = cov[3:, :3] = 0
+        cov[3:, 3:] = np.diag([min(.02**2, self.cov[SCALE, SCALE]), math.radians(.02)**2])
+        self.x, self.cov = np.r_[place.state[:3], self.x[3:]], cov
+        self.found, self.fitted_at, self.fit, self.best_fit = True, self.t, place.fit, place.fit
+        self.doubting = self.fit_dropped = self.gps_blamed = False
+        self.against, self.candidate, self.bad_clouds, self.parted_at = 0.0, None, 0, NEVER
+        self.history.clear()
+        self.pulls.clear()
+        self._note(why, round(place.fit, 2), np.round(moved[:2], 2).tolist())
+
+    # ---- doubt -------------------------------------------------------------------------------------------------------
+
+    def _doubt(self, p: np.ndarray, z: float, view: View) -> bool:
+        """True when the cart turned out to be somewhere else, and that place was taken."""
+        fit = cm.share(self.saved, p, self.x, z)
+        self._weigh(p, z, view, fit)
+        parted = self.t - self.parted_at < 3 or self.gps_blamed and self.against > 2.       # the lidar has to say which one is right
+        return (self.doubting or parted) and self.upright >= PLENTY and self._find_again(p, z, view, fit)
+
+    def _weigh(self, p: np.ndarray, z: float, view: View, fit: float) -> None:
+        """Adds up what the clouds say against the present place."""
+        says = cm.speaks_against(self.saved, p, self.x, z, view, fit)
+        if self.gps_trusted and self._gps_puts_it(self.x, .25):
+            says = min(says, .6)                       # GPS says the same place: more likely that things here have moved
+        if self.upright >= PLENTY:
+            if fit < .62 * self.best_fit and self.best_fit > .5 and cm.share(self.saved, p, self.x, z, 2.) > .7:
+                says = max(says, 0.) + 5.              # it fitted well a moment ago and now it does not: something moved the cart
+            self.best_fit = max(fit, self.best_fit - .03)
+            self.fit_dropped = fit < .75 * self.best_fit
+        self.against = min(20., max(0., self.against + says))
+        if self.against > 10. and not self.doubting:
+            self.doubting, self.candidate = True, None
+            self._note("this is not where I am")
+        if self.against < 4. and self.doubting:
+            self.doubting = False
+            self._note("here after all")
+
+    def _find_again(self, p: np.ndarray, z: float, view: View, fit: float) -> bool:
+        """Looks within 4 m for the place that fits. It must be the only one, fit much better, and be seen twice (once if GPS agrees)."""
+        places = cm.look_round(self.saved, p, self.x, self.cov, z, 4., 16., 3.)
+        seen, self.candidate = self.candidate, None
+        if not places or any(q.fit > places[0].fit - .08 and distance(q.state, places[0].state) > .8 for q in places[1:]):
+            return False
+        best = places[0]
+        moved = best.state[:2] - self.x[:2]
+        far, gps = math.hypot(*moved), self._gps_puts_it(best.state, .5)
+        if far < .5:
+            if best.fit > .45:
+                self.against = min(self.against, 5.)   # looked everywhere, and here fits best
+            return False
+        if best.fit < (.5 if gps else .7) or best.fit < fit + .2 or far > 2.3 and best.fit < .85:
+            return False
+        if cm.speaks_against(self.saved, p, best.state, z, view, best.fit) > -1.:
+            return False
+        same = seen is not None and math.hypot(seen[0] - moved[0], seen[1] - moved[1]) < .35
+        times = 1 + (seen[2] if seen is not None and same else 0)
+        self.candidate = (moved[0], moved[1], times)
+        if times < (1 if gps else 2):
+            return False
+        self._settle(best, "found again", moved)
+        return True
+
+    def _gps_puts_it(self, x: np.ndarray, within: float) -> bool:
+        return self.gps_place is not None and self.t - self.gps_place[0] < 1. and distance(self.gps_place[1], x) < within
+
+    # ---- GPS ---------------------------------------------------------------------------------------------------------
+
+    def gps(self, antenna, fixed: bool) -> None:
+        """antenna: where the receiver puts it on the map; fixed: it claims centimetres. Without that it wanders by metres, which is no
+        help to a cart that knows its place to 0.3 m."""
+        antenna = np.asarray(antenna, float) - self.gps_shift
+        if not fixed or not np.isfinite(antenna).all():
+            return
+        c, s = math.cos(self.x[HEADING]), math.sin(self.x[HEADING])
+        h = np.array([[1, 0, -self.antenna_x * s, 0, 0], [0, 1, self.antenna_x * c, 0, 0]])
+        off = antenna - self.x[:2] - self.antenna_x * np.array([c, s])
+        spread, lidar = h @ self.cov @ h.T, self.t - self.fitted_at < 3.
+        good = off @ np.linalg.solve(spread + np.eye(2) * .12**2, off) < (11.8 if self.found else 6.) and (not lidar or np.hypot(*off) < .45)
+        strong = lidar and self.fit > .45 and self.upright >= PLENTY and self.sigma() < .15
+        if strong and not self.fit_dropped:
+            self.strong_at = self.t
+        cart = antenna - self.antenna_x * np.array([c, s])
+        self.gps_place = (self.t, cart)
+        self._compare(cart)
+        jumped = self.gps_off is not None and self.t - self.gps_off[0] < 1. and np.hypot(*(off - self.gps_off[1])) > .35
+        self.gps_off = (self.t, off)
+        if good:
+            self._agree(off, h, spread, lidar, strong)
+        else:
+            self._refuse(jumped, strong)
+
+    def _agree(self, off: np.ndarray, h: np.ndarray, spread: np.ndarray, lidar: bool, strong: bool) -> None:
+        self.gps_agreed += 1
+        self.gps_refused = []
+        # one that jumped is believed again only where the lidar bears it out, or after a minute
+        backed = not self.gps_jumped or lidar and self.sigma() < .2
+        again = self.gps_agreed >= (25 if backed else 300)
+        if strong and self.gps_trusted:
+            self.gps_shift += .01 * off
+        if self.gps_trusted or again:
+            self.gps_trusted, self.gps_jumped, self.gps_blamed = True, False, False
+            noise = np.eye(2) * (.45 if not lidar or self.upright < 150 else .80)**2         # its errors last for minutes, so each fix counts little
+            gain = self.cov @ h.T @ np.linalg.inv(spread + noise)
+            self.x = self.x + gain @ off
+            keep = np.eye(5) - gain @ h
+            self.cov = keep @ self.cov @ keep.T + gain @ noise @ gain.T
+            self.gps_used_at, self.clash_at = self.t, NEVER
+            self.gps_off = (self.t, off - h @ gain @ off)
+        narrow = self.sigma() < .2 and self.cov[HEADING, HEADING] < math.radians(6)**2
+        if not self.found and self.gps_agreed > 10 and self.t - self.elsewhere_at > 5. and narrow:
+            self.found = True                          # GPS is enough to start with; the heading comes with the first metres
+
+    def _refuse(self, jumped: bool, strong: bool) -> None:
+        self.gps_agreed, self.gps_trusted = 0, False
+        self.gps_jumped = self.gps_jumped or bool(jumped)
+        if not self.found:
+            self.elsewhere_at = self.t
+        self.gps_refused = [u for u in [*self.gps_refused, self.t] if self.t - u < 6.]
+        if len(self.gps_refused) >= 25 and not strong and not self.gps_jumped:
+            self.clash_at = self.t                     # GPS did not jump, and what the cart sees does not settle it: one of the two is wrong
+
+    def _compare(self, cart: np.ndarray) -> None:
+        """GPS against wheels and gyro over the last 12 and 30 s."""
+        self.history.append((self.t, *cart, *self.wheels, self.x[HEADING] - self.wheels[2], self.driven))
+        if not (self._parted(cart, 12.) or self._parted(cart, 30.)):
+            return
+        self.gps_trusted, self.gps_agreed, self.gps_jumped = False, 0, True
+        if self.fit_dropped:
+            self.gps_blamed = False
+        elif self.t - self.strong_at < 6.:
+            self.gps_blamed = True                     # the lidar held the wheels all along: it is the GPS
+        if not self.gps_blamed:
+            if self.t - self.parted_at > 12.:          # here, or where GPS says: both are possible until something settles it
+                r = cart - self.x[:2]
+                r *= min(1., 2. / max(np.hypot(*r), .01))
+                self.cov[:2, :2] += np.outer(r, r)
+            self.parted_at = self.t
+
+    def _parted(self, cart: np.ndarray, seconds: float) -> bool:
+        then = next((u for u in self.history if self.t - u[0] <= seconds), None)
+        if then is None or self.t - then[0] < seconds - 1.5:
+            return False
+        frame = (then[6] + self.x[HEADING] - self.wheels[2]) / 2         # from the wheels' own frame to the map
+        c, s = math.cos(frame), math.sin(frame)
+        d = self.wheels[:2] - np.array(then[3:5])
+        moved = np.array([c * d[0] - s * d[1], s * d[0] + c * d[1]])
+        e = cart - np.array(then[1:3]) - moved
+        way = self.x[HEADING] if math.hypot(*d) < .5 else math.atan2(moved[1], moved[0])
+        m = self.driven - then[7]
+        along, across = abs(e[0] * math.cos(way) + e[1] * math.sin(way)), abs(-e[0] * math.sin(way) + e[1] * math.cos(way))
+        # wheels can miscount along the way, never sideways
+        return along > .30 + (.04 + 3 * math.sqrt(self.cov[SCALE, SCALE])) * m or across > .25 + .035 * m
+
+    # ---- how sure ----------------------------------------------------------------------------------------------------
+
+    def sigma(self) -> float:
+        """m: standard deviation in the worst direction"""
+        return math.sqrt(np.linalg.eigvalsh(self.cov[:2, :2])[1])
+
+    def state(self) -> str:
+        if not self.found:
+            return "unsure: not found yet"
+        if self.doubting:
+            return "unsure: what the lidar sees does not belong here"
+        if self.t - self.clash_at < 5. or self.t - self.parted_at <= 3.:
+            return "unsure: GPS, wheels and the map disagree"
+        silent = self.t - self.heard_at >= 4. and self.t - self.gps_used_at >= 2.
+        if self.sigma() >= UNSURE or self.t - self.pulled_at <= 2. or silent:
+            return "unsure: nothing to hold on to for too long"
+        return "sure"
+
+    def _note(self, *what) -> None:
+        self.notes.append((round(self.t, 1), *what))

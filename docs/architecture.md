@@ -69,8 +69,8 @@ issues it links.
 ## The gaps that matter most
 
 1. **The cart does not know where it is.** Every simulated drive used Gazebo's true position, and Unity gives
-   Python the true position too. Layers 7 and 8 do not exist. This is the largest piece of software still to
-   write. Gazebo had the simulated GPS fix (`/gps/fix`), IMU and wheel odometry to feed `robot_localization`
+   Python the true position too. On the real cart layers 7 and 8 do not exist: since 26 December a position program and
+   Nav2's settings are in `cart_navigation/`, tried only in a light simulator of their own, and nothing feeds them yet. Gazebo had the simulated GPS fix (`/gps/fix`), IMU and wheel odometry to feed `robot_localization`
    (the unfinished work is kept as the tag `archive/feat/localization`); Unity has no IMU, GPS or ROS 2 link yet.
 2. **Nothing connects ROS to motors.** Layer 3 is simulated until a RoboClaw and one motor are on a bench.
 3. **No power or safety design on a bench.** The battery maths is done (`docs/reports/2026-12-03-iteration/`). The wiring is a draft,
