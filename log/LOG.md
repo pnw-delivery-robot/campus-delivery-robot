@@ -1,5 +1,32 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-27 (the position program brought up to date and merged) · Claude, for Jih · feat/cart-position
+Goal: Jih, 27 Dec: "ok sure to all", to "Position, PR 95: merge it after 91?", asked with "8 of 95 planted faults still got the cart lost without it noticing".
+Did: the steering branch (pull request 91) with today's `main` merged in. Clashes only in pages and this log. `docs/how-it-works.md` and `docs/architecture.md` now say what
+is simulated and what the real cart still lacks.
+Evidence, SIMULATION ONLY: the seven drives in the entry below ran with this program. One drive more with Nav2 shut out, as before Start is pressed: the cart stays put, `route_feed`
+tries five goals and calls a person after 3 min 40 s.
+Next: one real drive with the L2 and a GPS receiver recorded.
+
+## 2026-12-27 (Nav2 steering brought up to date and merged) · Claude, for Jih · feat/nav2-steering
+Goal: Jih, 27 Dec: "ok sure to all", to "Steering, PR 91: merge it?" and "Position, PR 95: merge it after 91?".
+Did: `main` merged in: driving by hand, creeping home, the checks on size and links. The clashes were in this log, `log/STATUS.md` and the list of
+ideas; no line about driving or stopping clashed. The short status page of pull request 99 is kept, with one row added.
+Evidence, SIMULATION ONLY: seven more drives with the new stop code, together with the position program: five of 70 to 90 m arrive (moved cars, no GPS and
+snow among them), a dead lidar and a wrong map end with a call to a person, nothing touched. 37 steering tests and the page checks pass.
+Found: since driving by hand is on `main`, the mux shuts Nav2 out until someone presses Start, and `route_feed` does not know it. Written in
+`cart_navigation/README.md`, not changed in the code.
+Next: the position program (pull request 95). Before the real cart: `route_feed` should wait for Start, if Jih wants that.
+
+## 2026-12-27 (stale pages, all repos) · Claude, for Jih · docs/stale-facts
+Goal: Jih, 27 Dec (UTC): "i dont think the overview is updated, update everything look everywhere for stale code, stale everything, bad info anything". This is the words; code and configs are another branch.
+Did: `log/STATUS.md` rewritten to one page (5,500 words before; the old text is in git). Corrected: Unity's pages and the wiki still said Play mode never ran; the route
+survey "planned for Friday"; `main` "is protected"; blockers on building fronts, simulated people, position and first-pick wheels; six known issues that were Gazebo's or solved;
+the old 22 kg limit; "pull request 74" as a place to build from. On GitHub: the organization's front page, firmware's and perception's to-do lists, issues 2, 19, 20, 25 and 39;
+16 (curb sensors, solved in simulation) and 4 (shell, D-012) closed.
+Evidence: `tests/docs_links_check.py`, route, speed and size checks, `tools/quality/check.py`. Words only: no code, number or test changed. Unity not run; its results are quoted from the entries of 25 Dec.
+Not touched: Thomas's and Andre's repos. Left for Jih: draft pull request 98 (four main pages).
+
 ## 2026-12-27 (round 6 again in Unity: the cart drives the route) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-6
 Did: ran dad1fb2 in Unity on Jih's Mac, in the separate copy. `BuildAll` and `Report` 0 errors, EditMode 124 passed and 1 skipped.
 Route: Student Union to Calumet Hall reached in 536.8 s, 319.8 m driven, 0.00 m on lawn, at most 0.34 m off the line. Curbs and ramps 6 of 6; the bus lane ramp is climbed.
@@ -163,6 +190,60 @@ disk full. Once by hand: the real `joy_node` 3.3.0, `check_pad.py` and `hand_dri
 the same buttons and axes, the numbers fitted, the named pad drove, a second one was ignored. Not kept as a test.
 Didn't finish: **no real pad, no Pi, no cart.** The dongle's behaviour when the pad's battery dies is unknown. The laptop's network link to the cart is not set up.
 Next: Jih runs `tools/check_pad.py` with the real pad, wheels off the ground.
+
+## 2026-12-26 (a position for the cart, for review) · Claude, for Jih · feat/cart-position
+Goal: Jih, 26 Dec: "Yes, start on position", then "Add and open", to a pull request with the position program. It sits on top of the Nav2 steering branch (pull request 91).
+Did: `cart_navigation` finds where the cart is: the 3D lidar's cloud laid onto a saved map, with wheels, gyro and GPS, and says "unsure: ..." when it does not know.
+`route_feed` then stands, and calls a person after 30 s. It also tries up to four other goals before it gives up, and counts 1.4 m from the end as arrived. New dependency
+small_gicp 1.0.1 (MIT), through pip. `position.launch.py` takes the lidar's and the antenna's place from `params/cart.yaml`. 15 tests.
+Evidence, SIMULATION ONLY, new random numbers, once: within 0.5 m in 45 of 47 replays, never lost without saying so in those; the whole route 2 of 2; the long routes that failed
+before 18 of 18; nothing touched in 47 drives. **One line fails:** long pieces 18 of 21 (line 90 %); the other three stood and called a person. **It can still be fooled:** 8 of 95
+deliberate attacks got it lost for 2 s or longer without saying so. All of it in `docs/ideas/2026-12-26-position.md`.
+The tested code was written again so that people can read it. The new code gives the same numbers to the last digit in 15 replays and 25 attacks, and the same results with 23
+kinds of broken messages. Nine more drives with it: the whole route and six long pieces arrive, a dead lidar and a wrong map end with a call, nothing touched.
+Tried and dropped: KISS-ICP and RKO-LIO (lose the way on the L2's pattern), Nav2's AMCL (0.5 to 3 m off).
+Not done: anything on hardware; nothing publishes /odom, /imu or /gps, nothing makes the saved map from a recording, no timing on the Pi or the Jetson.
+Next: Jih reviews pull request 91, then this one; then one real drive with the L2 and a GPS receiver recorded.
+
+## 2026-12-26 (three faults of the Nav2 steering fixed) · Claude, for Jih · feat/nav2-steering
+Goal: Jih, 26 Dec: "Add and open", to the fixes found while testing a position for the cart: into this branch.
+Did: (1) the wide costmap is sent whole every time (`always_send_full_costmap`). Before, it went out once, and a program that missed it waited for ever: the
+slow starts whose cause was unknown. (2) The planner plans turns of 0.80 m radius, not 0.60 m, the least the controller will drive: at the limit
+the cart crept round a U-turn at 0.03 m/s and gave up. (3) The start check reads only the part of the walk map round the cart. With a map of the whole campus it read 40
+million cells at every step, and the trip never began. Two tests more, 37 in all.
+Evidence, SIMULATION ONLY, with these three, a position program and a change in how goals are chosen, both not on this branch: 47 of 47 starts within 6.3 s, the old long routes 18
+of 18 (12 of 15 before). The three were not driven alone, so pass line 4 of `docs/ideas/2026-12-26-nav2-steering.md` stays failed for this branch.
+Next: Jih reviews this branch; the position program comes as a pull request of its own.
+
+## 2026-12-26 (main merged into the Nav2 steering branch) · Claude, for Jih · feat/nav2-steering
+Did: `main` with the safety monitor (74) and the new cart drawing (73) merged in, so that the steering branch merges cleanly again. Conflicts only in the
+log files and in CI's list of tests. The outline Nav2 uses is now the one in `params/cart.yaml`; before, the drives took it from the open pull request.
+Evidence: 35 steering tests, the speed, route and code checks pass. SIMULATION ONLY, with 74's last version: 11 of 12 more drives pass; the twelfth is the known slow
+stop after a dead sensor (1.05 s, line 0.6 s).
+Next: a position for the cart, then the long routes again. That work is not on this branch.
+
+## 2026-12-26 (the result of the Nav2 steering drives) · Claude, for Jih · feat/nav2-steering
+Goal: the 72 final drives announced in the entry below, once, against the pass lines written before them.
+Results, SIMULATION ONLY: short drives 23 of 23 to the goal by day and 16 of 16 in made-up snow (safety monitor on the cloud without flakes), 10 of 10
+call a person when there is no way, nothing touched. **Two lines fail:** long routes 12 of 15 (line 90 %), and 0.95 to 1.53 s to stand after a sensor
+dies (line 0.6 s, announced). One contact in a long drive came from a person our test had placed inside the cart.
+Found: a hairpin within 1.6 m stops the cart in 3 of 5 later drives; without a real position a 35 m drive drifts 1.2 m; one costmap was silent after 15 of 72 starts
+(1 in 5, not 1 in 6 as below), healed by one reset, cause unknown, and it is not the shared-memory transport.
+Did: part 2 of `docs/ideas/2026-12-26-nav2-steering.md`, its row in the ideas list, one line in `cart_navigation/README.md`. No code changed.
+Next: Jih decides about the snow filter and whether this is kept; a position for the cart, then the long routes again.
+
+## 2026-12-26 (Nav2 steers round things, for review) · Claude, for Jih · feat/nav2-steering
+Goal: Jih, 25 Dec: "we don't want the car to be constantly stuck on anything"; 26 Dec: "Open it", to a pull request with the Nav2 steering for review.
+Did: `cart_navigation` is now a ROS 2 package: Nav2's settings with the cart's numbers from `params/cart.yaml`, heights over the local
+ground so that a ramp is not a wall, a filter for falling snow, a start check, and the route in pieces of at most 10 m. The safety
+monitor is untouched and keeps the last word. 35 tests of the logic, run in CI; seven Nav2 packages and scipy in `environment.yml`.
+Evidence, SIMULATION ONLY: three rounds of drives with the real Nav2 and pull request 74's safety monitor. The rounds found among others: ramps
+taken for walls, gaps too narrow for the safety monitor, the person beside the cart blocking every plan, and a costmap that is silent
+after the start in about 1 of 6 starts (Nav2 is then reset once). `navigation.launch.py` was started and its programs came up. The pass lines for
+the final drives are in `docs/ideas/2026-12-26-nav2-steering.md`, written before them.
+Found while looking for existing functions: `cart_perception.sweep3d` already reads clouds and turns them into base_link, so it is used.
+Not done: anything on hardware, Unity (no lidar, no ROS 2 link), a position, the walk map, timing on the Pi or the Jetson.
+Next: the final drives, once; then Jih decides about the snow filter in front of the safety monitor (`cart_navigation/README.md`).
 
 ## 2026-12-26 (the tenth drawing in the simulators; the cart branch tidied for main) · Claude, for Jih · cad/sensor-mounts
 Goal: the drawing's weight, casters and balance changed, so test it again; then make this branch agree with main.

@@ -234,11 +234,11 @@ To run the C# checks again (needs Mono: `csc` and `mono`):
 | `CampusEnv` reset / step / episode end / errors | **run against a fake Unity** | `unity_bridge/tests/fake_unity.py`: real protobuf, real side-channel manager, crude cart |
 | Every other Unity and ML-Agents call in the C# (Agent overrides, BehaviorParameters, DecisionRequester, CameraSensorComponent, Rigidbody, PhysicsMaterial, Physics.RaycastAll, Camera, JsonUtility, Undo, AssetDatabase, MenuItem, Input) | **read in source only** | the file is named in a comment above each call |
 | `ENABLE_INPUT_SYSTEM` / `ENABLE_LEGACY_INPUT_MANAGER` | read in the Input System manual (web, 1.11) | not in the sources on this machine |
-| The C# compiling in Unity 6000.3 with ML-Agents 4.2.0 | **never run** | only the three files above were compiled, and against stand-ins for UnityEngine |
+| The C# compiling in Unity 6000.3 with ML-Agents 4.2.0 | **run in Unity** (10 Dec) | [first run](../reports/2026-12-10-unity-first-run/README.md) |
 | The camera rendering in the project's render pipeline (`Camera.Render()` from `CameraSensor`), the picture's colours, frame rate | **never run** | |
 | The cart's physics: motored wheels on the torque line, tyre friction, swivel casters; ramps, curbs, slopes, stability | **run in Play mode** (18 Dec) | compared with the Gazebo tests in [The cart in Play mode tests](#the-cart-in-play-mode-tests): ramps, curbs, braking, the lawn and the route as Gazebo; slow lips and tipping not; never compared with the real cart |
-| Ground search at spawn, `CartSpawn` placement, the camera sitting inside the body box | **never run** | |
-| PNW > Add Cart To Scene, its Undo, the primitives' materials | **never run** | |
+| Ground search at spawn and `CartSpawn` placement | **run in Play mode** (18 Dec) | the cart tests start from them |
+| Adding the cart to the scene | **run in Unity** (10 Dec) | through `CampusBatch.BuildAll`; its Undo was not tried |
 | A connection between Python and Unity, in the Editor or a player; `--ego-width` on a player; keyboard driving | **never run** | |
 
 ## The cart in Play mode tests
