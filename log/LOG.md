@@ -7,6 +7,9 @@ position and Nav2 steering exist in `cart_navigation/`, simulation only, and not
 motor driver "missing"; each now has its real level.
 Evidence: `tests/docs_links_check.py`, the route, speed and size checks, `tools/quality/check.py`. Words only: no code or number changed. Unity not run.
 Left: no pass line exists for the position program on a real recording; that is Jih's to set.
+Later the same day: Jih's changes of 29 Dec, as Jih's agent passed them on: $3,500 in all without tax and shipping, Jih makes every decision and the teams review, the cart must
+work without the Jetson. Those lines are corrected in the pages, `log/STATUS.md` and `log/BLOCKERS.md`. The cart is being redesigned, so parts, weight and wiring are not
+touched: the pages carry a note. Open: what happens if a Pi 5 is too slow, since the way out through the Jetson is gone.
 
 ## 2026-12-27 (the position program brought up to date and merged) · Claude, for Jih · feat/cart-position
 Goal: Jih, 27 Dec: "ok sure to all", to "Position, PR 95: merge it after 91?", asked with "8 of 95 planted faults still got the cart lost without it noticing".

@@ -1,6 +1,11 @@
-# Spending plan under a $3,000–4,000 ceiling (2026-12-01)
+# Spending plan
 
-> **Plan v4 is the approved one** (D-017, 2026-12-02): plan v3 plus a forward 3D LiDAR and one corrected price.
+> **The budget is $3,500 in all** (29 December 2026), without tax and shipping, because the school buys. Jih decides every purchase.
+>
+> **The plans below are history.** They were made for the older $3,000 to $4,000 ceiling, and the cart is being redesigned to fit $3,500. Until
+> that is done there is no parts list to order from.
+
+> Plan v4 was approved on 2 December (D-017): plan v3 plus a forward 3D LiDAR and one corrected price.
 >
 > **Do not order the cart's parts from this page.** The drawing has changed since: other wheels and casters, and brakes that are not in this
 > total. As drawn on 24 December the cart comes to about $4,010, of which about $1,130 is guessed:

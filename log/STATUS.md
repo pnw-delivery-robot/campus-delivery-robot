@@ -1,6 +1,6 @@
 # Status
 
-_True on 27 December 2026. This page is short on purpose: what changed and when is in [LOG.md](LOG.md), newest first, and every test is in the
+_True on 29 December 2026. This page is short on purpose: what changed and when is in [LOG.md](LOG.md), newest first, and every test is in the
 [reports](../docs/reports/README.md). The long version of this page is in git before 27 December._
 
 **No cart is built, nothing is bought, and nothing has been tried on real hardware.** "Working" below means working on a computer, with proof.
@@ -11,7 +11,7 @@ nothing about Unity.
 
 | Deliverable | State |
 | --- | --- |
-| The cart's design | working on paper and in simulation, **not ready to build**: two driven wheels, two casters, two small front wheels, goBILDA 5204 motors, 12 V 20 Ah battery, 22.51 kg on paper, limit 23.0 ([why not ready](../docs/cart-explained.md)). The owners have not reviewed it |
+| The cart's design | working on paper and in simulation, **not ready to build**: two driven wheels, two casters, two small front wheels, goBILDA 5204 motors, 12 V 20 Ah battery, 22.51 kg on paper, limit 23.0 ([why not ready](../docs/cart-explained.md)). **Being redesigned since 29 December** (parts, drawing, wiring) to fit $3,500; Jih decides, the teams review |
 | CAD | working: 635 parts drawn, with files to cut and print; every check in `tools/check_cart.py` passes |
 | Params to the simulated cart | working: `cart.json` is written from `params/cart.yaml` and checked. The front wheels are not in Unity's cart yet |
 | The simulator in Unity | in progress: the campus, people, traffic and the driving cart run. It has no LiDAR, curb sensor, IMU or GPS, and the link to Python was never connected |
@@ -57,7 +57,7 @@ nothing about Unity.
 1. **Walk the route with a ruler** (Jih, Justin, Andre; issue #14).
 2. **Ask Purdue for permission** (Jih with Dr. Ni). It takes at least 30 days.
 3. **Test one motor's shaft and one brake** before any plate is cut (Ian, Hunter, Adrian; issue #3).
-4. **Name a product for the 31 open lines** of the order list (each team), then hand the list to the school (Jih).
+4. **Finish the redesign to $3,500** (Jih). The old order list is not final; order nothing from it.
 5. **Which Unity licence we may use** (Jih asks Dr. Ni; issue #45).
 
 ## Next up

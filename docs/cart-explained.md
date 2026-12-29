@@ -4,6 +4,9 @@ One page for a new teammate: what it does, why each part is there, and how sure 
 
 **Nothing is built, bought, weighed or tested.** Every number is a maker's figure, a sum, a simulation or a guess, and the tables say which. Where this page and [`params/cart.yaml`](../params/cart.yaml) differ, the params are right.
 
+> **The cart is being redesigned** (29 December 2026) to fit a budget of $3,500. Parts, weight, drawing and wiring on this page are the tenth CAD
+> round, from before that, and will change. Do not order from it.
+
 ![The cart](../cad/renders/cart_iso.png)
 
 ## In numbers
@@ -19,7 +22,7 @@ One page for a new teammate: what it does, why each part is there, and how sure 
 
 Two wheels in front are driven, one motor each. It steers by turning them at different speeds. Two swivel casters carry the rear. Two small wheels hang 32 mm above the ground in front and touch only when the cart pitches forward.
 
-A **Raspberry Pi 5** does everything needed to pick a route, drive and stop: it reads the laser scanners, GPS, tilt sensor and curb sensors and tells the motor driver how fast each wheel should turn. A **Jetson** runs only the AI: the camera, and later advice for a stuck cart ([which computer does what](how-it-works.md#which-computer-does-what)). If the Jetson dies, the cart still drives and stops.
+A **Raspberry Pi 5** does everything needed to pick a route, drive and stop: it reads the laser scanners, GPS, tilt sensor and curb sensors and tells the motor driver how fast each wheel should turn. A **Jetson** Orin Nano, if we can borrow one, runs only the AI: the camera, and later advice for a stuck cart ([which computer does what](how-it-works.md#which-computer-does-what)). The cart must work without it: with no Jetson, or a dead one, it still drives and stops.
 
 A person with a gamepad comes before the keyboard, and the keyboard before the program. All of them go through one safety program that can only slow or stop the cart.
 
@@ -85,11 +88,11 @@ Worst case on paper: 28.2 A of the battery's 30.
 | --- | --- | --- | --- |
 | Two driven wheels, two casters | it turns, with few parts of our own | six wheels on rocker arms: did not turn; four fixed wheels: turned only near stall ([D-013](../log/DECISIONS.md)) | simulated |
 | Motors: 2 goBILDA 5204, 71.2:1 | steep ramp at 1.40 N·m of 9.2 at stall; 80 mm shaft reaches through two bearings | 5203: shaft 24 mm; RobotShop's planetary motor: 20 A at stall, heavier wire and driver; Pololu 37D: too weak ([D-030](../log/DECISIONS.md)) | maker, calculated. How long it may work warm: guess |
-| Wheels: goBILDA 192 mm | first pick with a matching hub; no air to lose | a 200 mm air tyre with no product behind it | guess, owners to confirm |
+| Wheels: goBILDA 192 mm | first pick with a matching hub; no air to lose | a 200 mm air tyre with no product behind it | guess, Jih to decide |
 | Casters: Blickle LKPA-VPA 150G, rubber | softer and quieter, for sensors and people | the nylon version: 0.4 kg lighter for the pair, harder and louder ([D-032](../log/DECISIONS.md)). 125 mm casters: failed the 30 mm lip | maker (weight, size); grip is a guess; lip simulated |
 | Brakes: StepperOnline SWB-03, one a wheel | holds without power; short; $33 each | Miki Pulley: quote only, too long by 1.1 mm; Inertia Dynamics: too heavy; pin or pad: shock, wet tyres ([`brake.md`](reports/2026-12-24-whole-cart-check/details/brake.md)) | torque: maker. Its **length is a guess**. Hold on 1:12: calculated, 1.86 times what is needed, aim 2 |
 | Motor driver: RoboClaw 2x30A | USB, reads the wheel sensors, holds the speed, has a stop input | our own firmware on a Teensy: work nobody has to do ([D-013](../log/DECISIONS.md)) | maker. Our driver program ran only against a pretend one |
-| Computers: Raspberry Pi 5 and Jetson Orin Nano | the part that stops the cart stays simple | the Jetson alone: the cart would need the AI computer to stop ([D-015](../log/DECISIONS.md)) | curb stop without the camera: simulated |
+| Computers: Raspberry Pi 5, and a Jetson Orin Nano if we can borrow one | the part that stops the cart stays simple | the Jetson alone: the cart would need the AI computer to stop ([D-015](../log/DECISIONS.md)) | curb stop without the camera: simulated |
 | Battery: Bioenno 12 V 20 Ah, 30 A | matches the 12 V motors; 2.4 kg | a pack with a 20 A limit: too small ([D-015](../log/DECISIONS.md)) | maker (weight, limit); time calculated |
 | Flat laser scanner: RPLIDAR C1, 0.30 m up | the lowest height at which it does not see the cart itself | 0.26 m: it saw its own brackets and stopped for good ([D-015](../log/DECISIONS.md)) | simulated |
 | 3D laser scanner: Unitree L2, 0.80 m up | sees the benches and tables the flat one passes under | a depth camera: blind at night; Livox Mid-360: $899 or more ([D-016, D-017](../log/DECISIONS.md)) | 14 of 14 kinds of furniture, simulated with an ideal sensor |
@@ -144,7 +147,7 @@ radio pair.
 
 **Not drawn or not decided:** a place for the GPS receiver board and for the 3D scanner's USB-to-Ethernet adapter; a rainproof electronics box (lid and covers are drafts); part of the cable clips.
 
-**Not done:** connecting `cart_base` to the cart; feeding the position program from real sensors, with a map from a real drive; Purdue's permission ([`approval.md`](reports/2026-12-24-whole-cart-check/details/approval.md)); the owners' yes to motors, wheels, fuses and size.
+**Not done:** connecting `cart_base` to the cart; feeding the position program from real sensors, with a map from a real drive; Purdue's permission ([`approval.md`](reports/2026-12-24-whole-cart-check/details/approval.md)); Jih's yes to motors, wheels, fuses and size, after the teams have reviewed them.
 
 ## Where things are
 

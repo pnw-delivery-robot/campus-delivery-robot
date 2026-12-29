@@ -4,7 +4,7 @@
 What exists is a design, a model of the campus, simulators, and software that has only met pretend sensors.
 
 The cart is two driven wheels, two casters, an open frame and a cargo box. [The cart, explained](cart-explained.md) shows the
-newest drawing. It is not ready to build.
+newest drawing. It is not ready to build, and it is being redesigned (parts, drawing and wiring) to fit a budget of $3,500.
 
 This page is the overview in plain words. Each part links to the page that has the details.
 
@@ -55,7 +55,7 @@ has been tried.
 ## Which computer does what
 
 Two computers, joined by one Ethernet cable (D-015, D-033). One rule decides what runs where: **the cart must drive, steer and stop with
-the Jetson switched off.**
+the Jetson switched off, or not there at all.** We have no Jetson yet and hope to borrow one.
 
 | | Raspberry Pi 5: the robot computer | Jetson Orin Nano: the AI computer |
 | --- | --- | --- |
@@ -72,8 +72,8 @@ also drive from a Raspberry Pi ([sources](reports/2026-12-02-bare-bones-design/R
 - **The AI is for a stuck cart.** It chooses between waiting, going round, taking another route or calling the person. It never reverses
   the cart, because nothing looks behind it. Whatever it picks goes through the safety monitor. It is being tested in simulation only,
   and nothing in this repo does it yet.
-- **Not measured: whether a Pi 5 is fast enough** for steering and routing together. If it is not, the written way out moves Nav2's planner
-  to the Jetson, which would break this split, so measure it early.
+- **Not measured: whether a Pi 5 is fast enough** for steering and routing together. The old way out was to move Nav2's
+  planner to the Jetson. That no longer works, because the cart must run without one. No other way out is chosen, so measure it early.
 
 ## What happens when something fails
 

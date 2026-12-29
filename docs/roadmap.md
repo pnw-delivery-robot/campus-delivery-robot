@@ -59,19 +59,22 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
   which has no IMU, GPS or ROS 2 link yet
 
 ### Gate 1: every part chosen — end of December
-- [x] Steering decision (#12): two driven wheels and casters, D-013 (owners still to confirm)
-- [ ] Battery product named (#13): proposed 12 V 20 Ah LiFePO4 with a 30 A BMS (D-015); Electrical to confirm
-- [ ] Wheel, hub, caster and bearing (#6, firmware#1): first picks drawn, owners to confirm; the motor is the goBILDA 5204 (D-030)
+> **The cart is being redesigned** (29 December: parts, drawing and wiring) to fit a budget of $3,500. The parts named here are from before that.
+> Order nothing until it is done. Jih decides on every part; the teams read and review.
+
+- [x] Steering decision (#12): two driven wheels and casters, D-013
+- [ ] Battery product named (#13): proposed 12 V 20 Ah LiFePO4 with a 30 A BMS (D-015); Jih to decide, Electrical reviews
+- [ ] Wheel, hub, caster and bearing (#6, firmware#1): first picks drawn, Jih to decide, Mechanical and Mechatronics review; the motor is the goBILDA 5204 (D-030)
 - [ ] Frame and mounts reviewed by working in the CAD file (D-031)
 - [ ] What must be tested before the big orders: motor shaft and brake ([why](cart-explained.md#not-ready-to-build-what-is-left))
-- [ ] Each team has confirmed its lines in plan v4 of the buying order (D-017)
+- [ ] The new parts list fits $3,500, the teams have reviewed it and Jih has said yes
 - [ ] Route surveyed on foot (#14): not walked yet; field guide in `docs/survey/`
 
 ### Gate 2: parts ordered and working on a bench — January
-- [ ] Plan v4 of `docs/budget-plan-2026-12.md` ordered
+- [ ] The new parts list ordered through the school
 - [ ] One motor turning from the RoboClaw over USB from a laptop; the cable-pull stop test done
 - [ ] Battery, fuse, converters and E-stop working on a bench
-- [ ] Raspberry Pi 5 running ROS 2 Jazzy with the LiDAR; Jetson running the camera; the two talking over Ethernet
+- [ ] Raspberry Pi 5 running ROS 2 Jazzy with the LiDAR. If a Jetson is there: it runs the camera, and the two talk over Ethernet
 - [ ] VL53L1X two-zone test done on the Pi's I2C pins
 - [ ] 3D LiDAR: driver running on the Pi under Jazzy; a plank at seat height stopped for in sun and at night
 - [ ] GPS fix with corrections logged along the route
@@ -110,4 +113,6 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 - Whether a Raspberry Pi 5 carries Nav2, position and routing together is not measured.
 - GPS beside the buildings: both doors are next to walls.
 - Curb sensing by two-zone VL53L1X and braking at the params' limit exist only in simulation.
-- The budget sheet adds up to $5,123 against a ceiling of about $4,000; the buying order fits, the sheet does not.
+- The budget is [$3,500 in all](budget-plan-2026-12.md). The last order list came to $3,576.05 and the cart as drawn on 24 December to about $4,010, so
+  neither fits; the redesign has to.
+- No Jetson is in hand. Without one, nothing names what the camera sees.
