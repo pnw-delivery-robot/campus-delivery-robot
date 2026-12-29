@@ -117,8 +117,8 @@ markings:
   - {name: 'campus drive at 173rd Street, southbound', kind: stop, colour: white, pts: [[-23.85, -339.1], [-17.15, -339.1]], width_m: 0.6, source: aerial_2023, read: 66.3}
   - {name: 'campus drive, between its two southbound lanes', kind: line, colour: white, pts: [[-20.55, -323.8], [-21.05, -338.7]], style: solid, source: aerial_2023, read: 23.3}
   - {name: 'campus drive, centre line at 173rd Street', kind: line, colour: yellow, pts: [[-17.58, -323.6], [-17.65, -338.6]], style: double, source: aerial_2023, read: 17.2}
-  - {name: 'campus drive, centre line, north part', kind: line, colour: white, pts: [[-19.3, -273.4], [-19.1, -301.5]], style: broken, dash_m: 3, gap_m: 5.446, start_m: 5.45, source: aerial_2023, read: 7.5}
-  - {name: 'campus drive, centre line, south part', kind: line, colour: white, pts: [[-17.6, -305.4], [-17.75, -321.8]], style: broken, dash_m: 3, gap_m: 5.426, start_m: 5.0, source: aerial_2023, read: 13.6}
+  - {name: 'campus drive, centre line, north part', kind: line, colour: white, pts: [[-19.4, -273.5], [-19.4, -301.2], [-18.7, -303.9]], style: broken, dash_m: 3, gap_m: 1.55, start_m: 0, source: aerial_2023}
+  - {name: 'campus drive, centre line, south part', kind: line, colour: white, pts: [[-18.2, -305.3], [-18.2, -321.8]], style: broken, dash_m: 3, gap_m: 1.55, start_m: 0, source: aerial_2023}
   - {name: 'campus drive, right lane, southbound', kind: arrow, colour: white, at: [-22.35, -330.1], heading_deg: 270, turn: through_right, length_m: 2.4, source: aerial_2023, read: 49.1}
   - {name: 'campus drive, left lane, southbound', kind: arrow, colour: white, at: [-19.55, -329.7], heading_deg: 270, turn: left, length_m: 2.4, source: aerial_2023, read: 53.1}
   - {name: 'campus drive, northbound', kind: arrow, colour: white, at: [-15.7, -330.4], heading_deg: 90, turn: through, length_m: 2.4, source: aerial_2023, read: 67.4}
@@ -749,3 +749,13 @@ markings:
   - {name: 'drop-off east of Schneider Avenue, accessible bays, line 1', kind: line, colour: blue, pts: [[341.5, 412.6], [343.7, 412.6]], style: solid, source: aerial_2023, note: 'pale blue on grey asphalt: colour differs, brightness hardly'}
   - {name: 'drop-off east of Schneider Avenue, accessible bays, line 2', kind: line, colour: blue, pts: [[341.5, 414.3], [343.7, 414.3]], style: solid, source: aerial_2023, note: 'pale blue on grey asphalt: colour differs, brightness hardly'}
   - {name: 'yard drive car park, access aisle at x 148', kind: hatch, colour: blue, pts: [[147.4, 316.4], [149.1, 316.4], [149.1, 312.6], [148.5, 312.6], [147.4, 316.4]], stripe_deg: 45.0, spacing_m: 0.7, source: aerial_2023, note: 'pale blue on grey asphalt: colour differs, brightness hardly; blue diagonals seen through branches, outline +/- 0.4 m'}
+  # >>> 29 Dec, round 8, south
+  - {name: 'basketball half court south of the Fitness Center, half line', kind: line, colour: white, pts: [[46.9, -494.9], [56.3, -494.9]], style: solid, source: aerial_2023}
+  - {name: 'basketball half court south of the Fitness Center, three-point line', kind: line, colour: white, pts: [[56.3, -496.1], [55.9, -496.1], [55.01, -496.16], [54.14, -496.33], [53.3, -496.62], [52.5, -497.01], [51.76, -497.51], [51.09, -498.09], [50.51, -498.76], [50.01, -499.5], [49.62, -500.3], [49.33, -501.14], [49.16, -502.01], [49.1, -502.9], [49.16, -503.79], [49.33, -504.66], [49.62, -505.5], [50.01, -506.3], [50.51, -507.04], [51.09, -507.71], [51.76, -508.29], [52.5, -508.79], [53.3, -509.18], [54.14, -509.47], [55.01, -509.64], [55.9, -509.7], [56.3, -509.7]], style: solid, source: aerial_2023}
+  - {name: 'basketball half court south of the Fitness Center, key', kind: line, colour: white, pts: [[56.3, -500.8], [51.2, -500.8], [51.2, -504.5], [56.3, -504.5]], style: solid, source: aerial_2023}
+  - {name: 'basketball half court south of the Fitness Center, half circle', kind: line, colour: white, pts: [[51.2, -500.8], [50.79, -500.85], [50.4, -500.98], [50.05, -501.2], [49.75, -501.5], [49.53, -501.85], [49.4, -502.24], [49.35, -502.65], [49.4, -503.06], [49.53, -503.45], [49.75, -503.8], [50.05, -504.1], [50.4, -504.32], [50.79, -504.45], [51.2, -504.5]], style: solid, source: aerial_2023}
+  - {name: 'car park south of the drive, x -24, line at the bays', kind: line, colour: yellow, pts: [[-24, -274], [-24, -318]], style: solid, source: aerial_2023}
+  - {name: 'housing east car park, end line at y -512', kind: line, colour: yellow, pts: [[234, -512.2], [236.4, -512.2]], style: solid, source: aerial_2023}
+  - {name: 'Fitness Center car park, south row, east end', kind: hatch, colour: yellow, pts: [[-55.1, -517.1], [-53.2, -517.1], [-53.2, -519.9], [-55.1, -519.9], [-55.1, -517.1]], stripe_deg: 45.0, spacing_m: 0.9, source: aerial_2023}
+  - {name: 'drive north of Calumet Hall, west end', kind: arrow, colour: white, at: [-132.3, -262.8], heading_deg: 180, turn: through, length_m: 2.3, source: aerial_2023}
+  # <<< 29 Dec, round 8, south

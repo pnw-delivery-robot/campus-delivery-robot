@@ -20,7 +20,7 @@ Where things are comes from the measured data, never from how they look:
   * concrete pads at road level: worlds_src/pnw_hammond_extra.yaml site patches of that material;
   * walks of brick pavers: worlds_src/pnw_hammond_extra.yaml `ground.pavers` (a walk's name; the kind was seen,
     the bond is a guess), drawn in the plazas' node with their own material, and brick rings laid into a plaza
-    (`markings` of kind paver_ring);
+    (`markings` of kind paver_ring); a dark play court and a sand court (`markings` of kind ground_look);
   * which streets are jointed concrete: CONCRETE_STREETS below (tools/campus_lidar.py's list and Ontario Avenue),
     drawn in the roads' node with their own material; every other car surface is asphalt;
   * lawn at road level: worlds_src/pnw_hammond_extra.yaml `ground.lawn_at_road_level`;
@@ -659,6 +659,14 @@ def paver_rings(inp: Inputs, walk):
     if not out:
         return Polygon()
     return clean(shapely.intersection(shapely.union_all(out), walk), 0.005)
+
+
+def look_areas(inp: Inputs, look: str, within):
+    """The `ground_look` markings of pnw_hammond_extra.yaml with this look (`dark_court`, `sand`), cut to `within`:
+    an outline (`pts`) or a round (`centre`, `radius_m`). Looks only, the ground's level and surface stay."""
+    marks = [mk for mk in inp.extra.get("markings", []) if mk.get("kind") == "ground_look" and mk["look"] == look]
+    areas = [Polygon(mk["pts"]) if "pts" in mk else shapely.Point(mk["centre"]).buffer(mk["radius_m"], 32) for mk in marks]
+    return clean(shapely.intersection(shapely.union_all(areas), within), 0.005) if areas else Polygon()
 
 
 def ladder(frame_a, ang, length, width, line_w, rung_w, rung_step, edge=True):
@@ -1816,6 +1824,8 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
          "ring": mat("ground_brick_ring", "plaza", 0.88, (0.75, 0.74, 0.71, 1)),     # pale on the 2023 photo, about (174, 168, 153)
          "pad": mat("ground_pad_concrete", "plaza", 0.84, (0.93, 0.93, 0.93, 1)),
          "slab": mat("ground_building_slab", "plaza", 0.88, (0.78, 0.78, 0.77, 1)),   # plain grey concrete: chosen
+         "sand": mat("ground_sand", "plaza", 0.95, (0.86, 0.77, 0.6, 1)),               # pale sand: colour chosen
+         "court": mat("ground_play_court", "asphalt", 0.92, (0.9, 0.86, 0.86, 1)),      # dark on the 2023 photo: chosen
          "road": mat("ground_asphalt_road", "asphalt", 0.9, (0.82, 0.82, 0.84, 1)),
          "street": mat("ground_concrete_street", "street", 0.85),
          "park": mat("ground_asphalt_car_park", "asphalt", 0.92),
@@ -1859,13 +1869,17 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
             z = base(e, n) if callable(base) else np.full(len(e), float(base))
             return np.where(shapely.dwithin(reg["LAWN"], shapely.points(e, n), 1e-6), lawn_z, z)
         return f
-    lawn = Part()
-    lawn.add(*flat(triangulate_cells(reg["LAWN"], LAWN_CELL, shade_zone, LAWN_FINE), lawn_z, uv_g, tint_l))
+    lawn, sand = Part(), Part()
+    SAND = look_areas(inp, "sand", reg["LAWN"])
+    lawn.add(*flat(triangulate_cells(shapely.difference(reg["LAWN"], SAND), LAWN_CELL, shade_zone, LAWN_FINE), lawn_z, uv_g,
+                   tint_l))
+    if not SAND.is_empty:
+        sand.add(*flat(tri_geom(SAND), lawn_z, planar_uv(tile["plaza"])))
     S, n = boundary_segments(reg["R"], reg["R"], clip=shapely.difference(box(*BOX).buffer(0.01), box(*BOX).buffer(-0.01)))
     if len(S):
         P, N, UV = vertical_quads(S, n, 0.0, lawn_z, tile["grass"])
         lawn.add(P, N, UV, tint_l(P[:, 0], P[:, 1]))
-    add_node("ground_lawn", "lawn", "lawn", [(lawn, M["grass"])])
+    add_node("ground_lawn", "lawn", "lawn", [(lawn, M["grass"])] + ([(sand, M["sand"])] if len(sand) else []))
 
     # the slab-on-grade under each building (plain concrete, no lawn): SLAB_DOWN under walk level, so that it does not
     # flicker with the building's own floor and door sills there, or the lawn's height where the generator's turf reaches
@@ -1901,7 +1915,7 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
 
     # walks along their runs, plazas and what no run claims
     pieces, rest = walk_pieces(reg["WALK_ALL"], segs)
-    walks, plazas, pavers, rings = Part(), Part(), Part(), Part()
+    walks, plazas, pavers, rings, courts = Part(), Part(), Part(), Part(), Part()
     paver_walks = {pv["walk"] for pv in inp.extra["ground"].get("pavers") or []}   # walks seen to be brick pavers
     RING = paver_rings(inp, reg["WALK_ALL"])                     # brick bands laid into a plaza: cut out of it
     for piece, a, ang, kind, name in pieces:
@@ -1917,10 +1931,14 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
         rest = clean(shapely.difference(rest, RING), 0.005)
         rings.add(*flat(tri_geom(RING), edge_z(curb), planar_uv(tile["plaza"])))
         notes.append(f"brick paver rings laid into plazas (markings kind paver_ring): {RING.area:.1f} m2")
+    COURT = look_areas(inp, "dark_court", rest)
+    if not COURT.is_empty:
+        rest = clean(shapely.difference(rest, COURT), 0.005)
+        courts.add(*flat(tri_geom(COURT), edge_z(curb), planar_uv(tile["asphalt"])))
     plazas.add(*flat(tri_geom(rest), edge_z(curb), planar_uv(tile["plaza"])))
     add_node("ground_walks", "walk", "walk", [(walks, M["walk"])])
     add_node("ground_plazas", "plaza", "walk", [(plazas, M["plaza"])] + ([(pavers, M["pavers"])] if len(pavers) else [])
-             + ([(rings, M["ring"])] if len(rings) else []))
+             + ([(rings, M["ring"])] if len(rings) else []) + ([(courts, M["court"])] if len(courts) else []))
 
     # curb ramps and warning strips
     ramps, strips, grades = Part(), Part(), Part()
