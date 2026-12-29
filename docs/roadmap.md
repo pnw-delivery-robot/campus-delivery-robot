@@ -7,8 +7,9 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 
 ## The gaps that matter most
 
-1. **The cart does not know where it is.** Every simulated drive was told its true position. This is the largest piece of software still to
-   write.
+1. **The real cart does not know where it is.** A position program and Nav2's settings are in [`cart_navigation/`](../cart_navigation/README.md)
+   since 27 December, tried only in a light simulator of their own. On the cart nothing feeds them: no wheels, motion sensor or GPS, and no
+   saved map from a real drive. In Unity and Gazebo the cart was told its true position.
 2. **Nothing connects the software to a motor.** That stays simulated until a motor controller and one motor are on a bench.
 3. **No stop circuit on a bench.** The wiring is a draft, checked on paper with one part broken at a time. Nothing may drive near people
    before it exists.
@@ -19,8 +20,8 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 
 ## What can go on at the same time
 
-- **Now:** the electrical schematics and stop circuit, one motor on a bench, the LiDARs in Unity, position and Nav2, rerouting on the
-  campus map, walking the route with a ruler.
+- **Now:** the electrical schematics and stop circuit, one motor on a bench, the LiDARs in Unity, sending wheels, motion sensor and GPS to
+  the position program, rerouting on the campus map, walking the route with a ruler.
 - **When parts arrive:** bench tests, then the rolling frame, then the sensors, then position and navigation on real data.
 - **Ask Purdue for permission early.** It takes at least 30 days ([what they want to know](reports/2026-12-24-whole-cart-check/details/approval.md)).
 
@@ -53,8 +54,9 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 - [x] The campus built inside Unity at 1:1 through the Unity CLI (D-019, D-020, `docs/reports/2026-12-10-unity-first-run/`)
 - [x] In Unity: Play mode, and the drive, curb, braking, grass and route tests (18 Dec; two of the cart's tests, slow lips and hard tipping, still fail)
 - [ ] In Unity: the Python ML-Agents link, then the LiDARs, then the furniture tests
-- [ ] Localisation in simulation: `robot_localization` on `/gps/fix`, `/imu`, `/odom`; then Nav2 (parked as the tag
-  `archive/feat/localization`, built on Gazebo; Unity has no IMU, GPS or ROS 2 link yet)
+- [ ] Position and Nav2 steering in simulation: they run in a light simulator of their own ([steering](ideas/2026-12-26-nav2-steering.md),
+  [position](ideas/2026-12-26-position.md)). The whole route arrived 2 of 2 times; long pieces 18 of 21, under the 90 % pass line. Not in Unity,
+  which has no IMU, GPS or ROS 2 link yet
 
 ### Gate 1: every part chosen — end of December
 - [x] Steering decision (#12): two driven wheels and casters, D-013 (owners still to confirm)

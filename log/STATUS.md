@@ -19,6 +19,8 @@ nothing about Unity.
 | Interiors, render speed | working. The interiors themselves are private (D-027) |
 | Driving in Unity | working: route, curbs, ramps, braking, grass and a 20 mm lip pass. **Slow lips and hard tipping fail** ([tests](../docs/unity/python-bridge.md#the-cart-in-play-mode-tests)) |
 | Driving by hand | working in code tests with a pretend gamepad: a dead or frozen pad stops the cart; with a dead LiDAR a person may creep it home at 0.2 m/s ([how](../docs/drive-by-hand.md)) |
+| Steering round things (`cart_navigation/`) | in progress: the real Nav2 with a made-up cart, lidar and people, not in Unity: 39 of 39 short drives arrive, long routes fail, 12 of 15 ([record](../docs/ideas/2026-12-26-nav2-steering.md)) |
+| Where the cart is (`cart_navigation/position.py`) | in progress: the 3D lidar on a saved map, with wheels, gyro and GPS, all made up: within 0.5 m in 45 of 47 runs, the whole route 2 of 2, long pieces fail, 18 of 21; 8 of 95 planted faults still fool it ([record](../docs/ideas/2026-12-26-position.md)) |
 | Seeing and stopping | in progress: worked in Gazebo; the newer rules only pass code tests. Position of a tracked person is 0.15 m off, the target is 0.10 |
 | Sensors | in progress: LiDAR and curb sensor sizes from datasheets; stereo depth and IMU noise not yet ([list](../docs/sensors.md)) |
 | Scoring how well it sees | in progress: compares with the truth in Gazebo; no real recordings, nothing to compare against |
@@ -34,7 +36,7 @@ nothing about Unity.
 
 ## Missing
 
-- **The cart does not know where it is.** Pull requests 95 (position) and 91 (Nav2) are first tries in simulation, not on `main`.
+- **The cart does not know where it is.** The program for it is in `cart_navigation/`, simulation only: nothing on the cart sends it wheels, gyro or GPS, and there is no saved map from a real drive.
 - **Nothing connects the software to a motor.** `cart_base/` has only met a pretend motor controller.
 - **The stop circuit** is a [draft on paper](../docs/reports/2026-12-24-whole-cart-check/details/wiring.md).
 - **A camera that names what it sees**, and depth from its two lenses.
@@ -62,5 +64,5 @@ nothing about Unity.
 
 - LiDARs and curb sensors in Unity, then the curb, furniture and people tests there.
 - The Python link: `docs/unity/README.md`, step 8, on a machine with Unity.
-- Position and Nav2 (pull requests 95 and 91).
+- One real drive recorded with the L2 and a GPS receiver, to test the position on.
 - Branch protection on `main`, and the `#goals` webhook (Jih; [how](../docs/wiki/How-We-Work.md)).

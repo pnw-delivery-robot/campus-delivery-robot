@@ -33,7 +33,7 @@ and what is really proven.
 
 ## What works today
 
-As of 26 December 2026. **No cart is built and nothing has been tried on hardware.** "Simulated" means a simulated cart did it;
+As of 27 December 2026. **No cart is built and nothing has been tried on hardware.** "Simulated" means a simulated cart did it;
 [how the robot works](docs/how-it-works.md) explains the levels and walks through one delivery. `log/STATUS.md` is the full list.
 
 | Piece | How far it is | Evidence |
@@ -49,7 +49,8 @@ As of 26 December 2026. **No cart is built and nothing has been tried on hardwar
 | The cart's log: why did it stop ([how](docs/cart-log.md)) | **calculated**: the real recorder with made-up messages; not on the cart | `tests/test_cart_log.py`, `tests/cart_log_check.py` |
 | Campus route map and its link to Andre's rerouting | **calculated**: map made and checked, connection tried on ROS 2; no route is re-planned on the cart yet | [routing](docs/wiki/Routing-Interface.md) |
 | Python driving the Unity cart through its camera | **calculated**: tests pass without Unity; the two were never connected | [Python bridge](docs/unity/python-bridge.md) |
-| Knowing where it is, motor driver | **missing** | [the gaps](docs/roadmap.md#the-gaps-that-matter-most) |
+| Steering round things with Nav2, and knowing where it is | **simulated** in a light simulator of its own, not in Unity: the whole route 2 of 2, but long pieces 18 of 21 miss the 90 % pass line. Nothing on the real cart feeds it | [cart_navigation](cart_navigation/README.md) |
+| Motor driver | **calculated**: code tests with a pretend motor controller; connected to nothing | [cart_base](cart_base/README.md) |
 | Stereo depth, a camera that names what it sees | **missing** | [sensors](docs/sensors.md) |
 
 ## Quickstart: the campus in Unity (simulation only)
@@ -79,6 +80,7 @@ micromamba create -f environment.yml && micromamba activate cart-sim
 export COLCON_LOG_PATH=build/colcon_log     # colcon's default log/ is our project log
 colcon build && source install/setup.bash
 python -m pytest cart_perception/test        # perception, curb detector, safety monitor logic
+python -m pytest cart_navigation/test        # steering: local ground, snow filter, route
 python tests/teleop_mux_check.py             # gamepad over keyboard over autonomy
 ```
 
@@ -109,7 +111,8 @@ tools/                  gen_campus.py (campus generator) and the campus_*.py it 
                         unity_look/ (the Unity campus), placement_search.py, power_budget.py, wasd_teleop.py
 cart_perception/        perception, curb detector, safety monitor (ROS 2, for the real cart)
 cart_bringup/           control.launch.py (command mux, gamepad)
-cart_navigation/graphs/ Nav2 Route Server graph of the campus walkways (generated from OSM)
+cart_navigation/        Nav2 round things on the walk, and where the cart is (simulation only), and graphs/: the Route Server's graph of the campus
+                        walkways (generated from OSM)
 cart_description/       ROS package: a copy of the params for the nodes and meshes/ from CAD
 tests/                  unity_*_check.py and campus_*_check.py (no simulator), teleop checks; the Gazebo
                         tests are at the tag gazebo-final (D-024)

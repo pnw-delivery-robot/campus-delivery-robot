@@ -33,7 +33,8 @@ It works in both directions. A real test gives a number, such as how hard the br
 | Does a dead gamepad stop it? | code tests with a pretend gamepad | the checks at the end of [driving by hand](drive-by-hand.md#must-be-tried-on-real-hardware-before-anyone-relies-on-this) | as written there |
 | Does it see a bench or a table? | simulated in Gazebo with a perfect sensor: 14 of 14 kinds | a plank at seat height, in sun and at night ([roadmap](roadmap.md), gate 2) | it stops. **No distance written yet** |
 | Does it stop when a sensor goes silent? | code tests: told to stop within 0.3 to 0.55 s | unplug each sensor in turn, wheels in the air | **not written yet** |
-| Does it drive the whole route? | simulated in Unity, empty campus, told its true position | SULB to Calumet Hall with a person beside it (gate 5) | ten runs in a row without a touch |
+| Does it know where it is? | simulated with a made-up lidar, wheels and GPS: within 0.5 m in 45 of 47 runs | record one drive along the route with the 3D LiDAR and a GPS receiver, then run the position program on the recording | **not written yet** |
+| Does it drive the whole route? | simulated in Unity, empty campus, told its true position; and 2 of 2 times with Nav2 finding its own position in a light simulator | SULB to Calumet Hall with a person beside it (gate 5) | ten runs in a row without a touch |
 
 ### These need a measurement, not a test
 
@@ -76,6 +77,7 @@ run it again.
 | --- | --- | --- |
 | **Unity**, the simulator of record (D-022) | the campus at 1:1: the route, curbs, ramps, grass, braking | anything about sensors. Slow lips and hard tipping still fail their own tests |
 | **MuJoCo and our own top view** | the failure tests, always in both, so that one simulator's mistake shows | they are not in this repo, and their steering is not the cart's own software |
+| **A light simulator for [`cart_navigation`](../cart_navigation/README.md)** | the real Nav2, safety monitor and position program, with a made-up lidar, wheels, GPS and people | anything about a real LiDAR or real GPS. It is not in this repo |
 | **SUMO** | people walking between classes | how many people there really are |
 | **Gazebo**, finished in December | history. For seeing and stopping it is still the only evidence | nothing about Unity |
 
@@ -88,7 +90,7 @@ run it again.
 | Compare two designs on the same trips | paired comparison | [the failure tests](reports/2026-12-25-failure-rate/README.md) | the steering it compares exists only in the simulators |
 | Try many slightly broken carts instead of one perfect one | domain randomization | [the ranges](reports/2026-12-25-failure-rate/inputs/ranges_v3.yaml) | the ranges that matter most are guesses, and it has never run in Unity |
 | Fixed situations: a curb, a ramp, the route | scenario tests | [the Unity cart tests](unity/python-bridge.md#the-cart-in-play-mode-tests) | they run by hand on a Mac, not in CI |
-| Run the cart's own code against pretend sensors | software-in-the-loop | [`teleop_mux_check.py`](../tests/teleop_mux_check.py), [`test_silence.py`](../cart_perception/test/test_silence.py) | only the stopping and gamepad code |
+| Run the cart's own code against pretend sensors | software-in-the-loop | [`teleop_mux_check.py`](../tests/teleop_mux_check.py), [`test_silence.py`](../cart_perception/test/test_silence.py) | in this repo only the stopping and gamepad code. Nav2 and the position program were run the same way, but that simulator is not here |
 | Someone who did not build it tries to break it | red teaming | [what they found](reports/2026-12-25-failure-rate/details/red.md) | so far AI agents only, no teammate |
 | Whoever builds a change does not approve it | independent review | [the goal](GOAL.md) | GitHub does not enforce it |
 | List how each part can fail | FMEA | [failure list](reports/2026-12-24-whole-cart-check/details/failures.md), [wiring faults](reports/2026-12-24-whole-cart-check/details/wiring.md) | from 24 December, and several rows are out of date |

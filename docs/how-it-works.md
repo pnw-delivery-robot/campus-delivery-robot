@@ -15,7 +15,7 @@ Every claim in this repo should fit one of these levels. A higher level is never
 
 | Level | Means | Example |
 | --- | --- | --- |
-| **Idea** | Written down, not checked | The robot finds its position from GPS, wheels and a motion sensor |
+| **Idea** | Written down, not checked | One drive with the real lidar gives the map the cart finds its place on |
 | **Calculated** | Sums, drawings or tests of the code alone | The battery lasts about 2.4 hours |
 | **Simulated** | A simulated cart did it | The cart drives the whole route in Unity |
 | **Bench** | A real part did it on a table | Nothing yet |
@@ -27,11 +27,11 @@ Every claim in this repo should fit one of these levels. A higher level is never
 | --- | --- | --- | --- |
 | 1. Load it | Someone puts up to 5 kg in the box on top. There is no lid or lock | Calculated | [the cart, explained](cart-explained.md) |
 | 2. Pick a route | A map of the campus walks gives the way from the Student Union to Calumet Hall, 325.5 m on the map (not measured on foot), with no street to cross. Later, Andre's rerouting picks another way when one is slow, from the average time each stretch took before | Map and its connection to the planner checked; rerouting on the cart: idea | [routing](wiki/Routing-Interface.md) |
-| 3. Know where it is | GPS with corrections, wheel turns and a motion sensor are combined | **Idea. This is the biggest missing piece.** Simulated drives in this repo were told their true position | [the gaps](roadmap.md#the-gaps-that-matter-most) |
-| 4. Follow the path | ROS 2's navigation package, Nav2, steers along the route | Idea. In Unity a simple path follower does it: simulated | [Unity cart tests](unity/python-bridge.md#the-cart-in-play-mode-tests) |
+| 3. Know where it is | What the 3D lidar sees is laid onto a saved map; GPS with corrections, wheel turns and a motion sensor help | Simulated, with everything made up: within half a metre in 45 of 47 runs. **On the real cart this is the biggest missing piece.** Older simulated drives were told their true position | [where the cart is](../cart_navigation/README.md#where-the-cart-is), [the gaps](roadmap.md#the-gaps-that-matter-most) |
+| 4. Follow the path | ROS 2's navigation package, Nav2, steers along the route and round what stands on it. With no way round, the cart calls a person | Simulated, with a made-up cart and lidar and a position that is nearly right. In Unity a simple path follower does it | [steering](../cart_navigation/README.md), [Unity cart tests](unity/python-bridge.md#the-cart-in-play-mode-tests) |
 | 5. See what is ahead | A flat LiDAR looks 0.30 m above the ground, a 3D LiDAR looks for benches, two small sensors look for curbs, and a camera names what it sees | Simulated in the old simulator, Gazebo. Not in Unity. The camera part has never run | [perception](../cart_perception/README.md) |
 | 6. Stop in time | The safety monitor sits between every command and the motors. It slows the cart, or stops it for obstacles and curbs | Simulated in Gazebo; its code tests pass. The newer rules, such as stopping when a sensor goes silent, have only run on a computer | [the rules](cart-explained.md#how-it-sees-and-decides-to-stop) |
-| 7. Turn the wheels | A Raspberry Pi tells the motor controller how fast each of the two wheels should turn | Idea. The driver has not been tried | [the software](cart-explained.md#the-software-on-the-cart) |
+| 7. Turn the wheels | A Raspberry Pi tells the motor controller how fast each of the two wheels should turn | Calculated: our driver passes code tests with a pretend motor controller. It is connected to nothing yet | [the software](cart-explained.md#the-software-on-the-cart) |
 | 8. Hand it over | Someone takes the delivery out at Calumet Hall's glass entrance (D-025) | Idea | |
 
 A person walks beside the cart the whole time, with a hand near the stop.
@@ -86,7 +86,7 @@ also drive from a Raspberry Pi ([sources](reports/2026-12-02-bare-bones-design/R
 | The battery is empty, a wire comes off, or a motor runs away | The motors lose power and the brakes clamp | **On paper.** A runaway motor still moves the cart 0.5 to 0.8 m, so everyone keeps 1.5 m away |
 | One brake does not hold | Nobody notices while driving. The start test should find it, and then nobody drives | Program tests only. One brake alone does not hold the cart on a steep ramp |
 | The gamepad dies or goes out of range | The cart stops, and does not start again by itself | In code, yes, with a pretend gamepad |
-| GPS near a building or under a roof | It carries on for a short way by its wheels, then asks for help | Idea; only [simulated](reports/2026-12-25-failure-rate/README.md) |
+| GPS near a building or under a roof | The 3D LiDAR on the saved map and the wheels carry it on. When it is not sure where it is, it stands still, and calls a person after 30 s | Only [simulated](ideas/2026-12-26-position.md). A wrong GPS or a shove can still fool it: 8 of 95 planted faults did |
 
 The full list of what can break, part by part (an *FMEA*), is from 24 December and several rows are already out of date:
 [failure list](reports/2026-12-24-whole-cart-check/details/failures.md), [wiring faults](reports/2026-12-24-whole-cart-check/details/wiring.md).
@@ -121,8 +121,8 @@ Two real measurements matter more than any new simulation: the height of the lip
 | Motor control | two wheel speeds, motors with real limits | a plugin stood in for it | the motor controller on a bench; our driver code connected to it | Mechatronics |
 | Sensors | a camera only | LiDARs, curb sensors, camera, motion sensor, perfect GPS | drivers for the real ones | Perception, Mechatronics |
 | Seeing and stopping | none | obstacles, curbs, the safety monitor | a camera detector, depth | Perception |
-| **Knowing where it is** | **told its true position** | **told its true position** | GPS, wheels and motion sensor combined | Perception, Routing |
-| **Steering along the route** | a simple path follower | a simple path follower | Nav2 | Perception, Routing |
+| **Knowing where it is** | **told its true position** | **told its true position** | the program exists and ran in [a light simulator of its own](../cart_navigation/README.md#where-the-cart-is). Missing: wheels, motion sensor and GPS feeding it, and a saved map from a real drive | Perception, Routing |
+| **Steering along the route** | a simple path follower | a simple path follower | Nav2 ran in the same light simulator; long pieces of the route miss their pass line. Missing: a try in Unity, the walk map, a timing on the Pi | Perception, Routing |
 | Routing | the map's route, 325.5 m | the map, and its link to the planner | rerouting on the cart, a second route | Routing |
 | Running it | build, report and pictures from a command line | headless runs | start on boot, network, LTE | Comms, Perception |
 | Scoring | pass lines for the cart, none for seeing | scored against the truth | scoring from recorded real drives | Perception |
@@ -139,6 +139,7 @@ Two real measurements matter more than any new simulation: the height of the lip
 | The simulated campus, and how to run it | [Unity](unity/README.md), [how accurate it is](campus-accuracy.md) |
 | The made-up people on campus | [campus-crowds.md](campus-crowds.md) |
 | How the cart sees and stops | [cart_perception](../cart_perception/README.md) |
+| How it steers round things and knows where it is | [cart_navigation](../cart_navigation/README.md) |
 | What comes next | [roadmap.md](roadmap.md) |
 | What waits for a person | [BLOCKERS.md](../log/BLOCKERS.md) |
 | What was decided and why | [DECISIONS.md](../log/DECISIONS.md) |

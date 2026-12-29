@@ -109,8 +109,8 @@ ROS 2 joins packages that other people maintain with the parts this team researc
 | Motors and wheel sensors | our driver in [`cart_base`](../cart_base/README.md); the maker's `basicmicro_ros2` was the first plan | ours | tested against a pretend controller, connected to nothing |
 | Flat LiDAR, camera | Slamtec's driver, `depthai-ros` | their makers | not tried by us |
 | GPS and its corrections | `ublox_dgnss` or `ntrip_client` | community | not tried by us |
-| Position | `robot_localization` | community | not set up |
-| Following the path, going round things | Nav2 | Open Navigation | its route planner's connection is checked, the rest is not set up |
+| Position | our program in [`cart_navigation`](../cart_navigation/README.md): the 3D LiDAR on a saved map, with wheels, motion sensor and GPS | ours | simulated in a light simulator of its own; nothing on the cart feeds it yet |
+| Following the path, going round things | Nav2, with our settings and route feeder in `cart_navigation` | Open Navigation and ours | simulated in the same place: short drives pass, long pieces of the route miss their pass line; not timed on the Pi |
 | **People, curbs, safety stops** | `cart_perception` | **ours: the perception paper** | ran in Gazebo; code tests pass |
 | **Which route, and when to change it** | [rerouting](https://github.com/pnw-delivery-robot/rerouting), on Nav2's Route Server | **ours, Andre: the rerouting paper** | connection checked |
 | Who has the cart | `joy`, `hand_drive`, `twist_mux`, `tools/wasd_teleop.py` | community and ours | works with a pretend gamepad |
@@ -144,7 +144,7 @@ radio pair.
 
 **Not drawn or not decided:** a place for the GPS receiver board and for the 3D scanner's USB-to-Ethernet adapter; a rainproof electronics box (lid and covers are drafts); part of the cable clips.
 
-**Not done:** connecting `cart_base` to the cart; finding its own position; Purdue's permission ([`approval.md`](reports/2026-12-24-whole-cart-check/details/approval.md)); the owners' yes to motors, wheels, fuses and size.
+**Not done:** connecting `cart_base` to the cart; feeding the position program from real sensors, with a map from a real drive; Purdue's permission ([`approval.md`](reports/2026-12-24-whole-cart-check/details/approval.md)); the owners' yes to motors, wheels, fuses and size.
 
 ## Where things are
 
