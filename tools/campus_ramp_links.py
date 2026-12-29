@@ -47,21 +47,27 @@ def lead(edges, nodes, ramps, low):
 
 def _gather(edges, nodes, r, same, of, low):
     """The nodes beside ramp r become one, on its landing, if a link leaves them for the road or one of them stands on the slope."""
-    links = collections.defaultdict(list)
-    for a, b, line, _ in edges:
-        for n, way in ((a, line), (b, line[::-1])):
-            links[same.get(n, n)].append(_ahead(way, 3.0))
+    links = _leaving(edges, same)
     here = [n for n in links if beside(r, nodes[n]) <= NEAR_M and place(r, nodes[n])[0] > -APRON_M]
     ends = [q for n in here for q in links[n] if beside(r, q) > NEAR_M]
-    if all(low(*q) for q in ends) or not any(low(*q) for q in ends) and min(beside(r, nodes[n]) for n in here) > WHEELS_M:
+    walks = [q for q in ends if not low(*q)]
+    if not walks or len(walks) == len(ends) and min(beside(r, nodes[n]) for n in here) > WHEELS_M:
         return
     to = min(here)
-    walks = [q for q in ends if not low(*q)]
     nodes[to] = min((up(r, c)[1] for c in lanes(r)), key=lambda t: sum(math.dist(t, q) for q in walks))
     for n in [*here, *(n for n, m in same.items() if m in here)]:
         same[n], of[n] = to, r
     for n, m in list(same.items()):
         same[n] = same.get(m, m)
+
+
+def _leaving(edges, same):
+    """{node: [where each of its links is 3 m on]}, with the nodes already made one counted as one."""
+    links = collections.defaultdict(list)
+    for a, b, line, _ in edges:
+        for n, way in ((a, line), (b, line[::-1])):
+            links[same.get(n, n)].append(_ahead(way, 3.0))
+    return links
 
 
 def _from(line, r):
@@ -98,12 +104,9 @@ def _bend(line, ramps, low):
         if back and not side[k] and all(beside(r, q) <= CLEAR_M for q in P[k:back + 1]):      # over the slope and up again:
             a, b = _clear(r, P, k, -1), _clear(r, P, back + 1, 1)                             # round it, on its landing
             ways[a] = [min((up(r, c)[1] for c in lanes(r)), key=lambda t: math.dist(t, q)) for q in (P[a], P[b])]
-            keep[a + 1:b] = [False] * (b - a - 1)
-            continue
-        a, b = _clear(r, P, k, -1), _clear(r, P, k + 1, 1)
-        foot, top = (P[a], P[b]) if side[k] else (P[b], P[a])
-        way = min((up(r, c) for c in lanes(r)), key=lambda w: math.dist(w[0], foot) + 3 * math.dist(w[1], top))
-        ways[a] = [q for q in way[::1 if side[k] else -1] if min(math.dist(q, line[0]), math.dist(q, line[-1])) > 0.3]
+        else:
+            a, b = _clear(r, P, k, -1), _clear(r, P, k + 1, 1)
+            ways[a] = [q for q in _lane(r, P[a], P[b], side[k]) if min(math.dist(q, line[0]), math.dist(q, line[-1])) > 0.3]
         keep[a + 1:b] = [False] * (b - a - 1)
     if not ways:
         return line
@@ -111,6 +114,13 @@ def _bend(line, ramps, low):
     for i, q in enumerate(P):
         out += [q] * keep[i] + ways.get(i, [])
     return _plain(out)
+
+
+def _lane(r, start, end, uphill):
+    """Ramp r's lane that suits a link from `start` to `end` best, in the link's own direction."""
+    foot, top = (start, end) if uphill else (end, start)
+    way = min((up(r, c) for c in lanes(r)), key=lambda w: math.dist(w[0], foot) + 3 * math.dist(w[1], top))
+    return way[::1 if uphill else -1]
 
 
 def _samples(line):

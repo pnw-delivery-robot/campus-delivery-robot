@@ -84,9 +84,7 @@ def box(p, q, half):
 
 def findings(ways, markings, ramps):
     """[(kind, x, y, what)]"""
-    out, street = [], campus_streets.streets()[0]
     crossings = [e for e in markings if e["kind"] == "crosswalk"]
-    ends = [q for e in crossings for q in (e["pts"][0], e["pts"][-1])]
     hatched = [(e["colour"], shapely.Polygon(e["pts"])) for e in markings if e["kind"] == "hatch"]
     aisles = [h for c, h in hatched if c == "blue"]
     strips = [h for c, h in hatched if c != "blue"]              # walking strips, islands, row ends without parking
@@ -96,22 +94,29 @@ def findings(ways, markings, ramps):
         zone = shapely.Polygon(ring)
         return ways.reached(ring)[0] >= ENOUGH or any(h.distance(zone) < REACH for h in onto)
 
-    for e in crossings:
-        P = e["pts"]
-        good = [leads(box(p, q, e["width_m"] / 2), aisles + strips) for p, q in ((P[1], P[0]), (P[-2], P[-1]))]
-        for q, ok in zip((P[0], P[-1]), good):
-            goes_on = sum(math.dist(q, t) < 1.5 for t in ends) > 1
-            in_car_park = any(good) and street.distance(shapely.Point(q)) > 2.5
-            if not (ok or goes_on or in_car_park):
-                out.append(("crossing", *q, f"no walk to roll onto at this end of '{e['name']}'"))
-    for e in markings:
-        if e["kind"] == "hatch" and e["colour"] == "blue" and not leads(e["pts"], strips + bars):
-            out.append(("aisle", *np.mean(e["pts"][:-1], 0), f"no walk to roll onto from '{e['name']}'"))
+    out = crossing_faults(crossings, lambda ring: leads(ring, aisles + strips))
+    out += [("aisle", *np.mean(e["pts"][:-1], 0), f"no walk to roll onto from '{e['name']}'") for e in markings
+            if e["kind"] == "hatch" and e["colour"] == "blue" and not leads(e["pts"], strips + bars)]
     for r in ramps:
         walk, road = ways.reached(outline(r).exterior.coords)
         if min(walk, road) < ENOUGH:
             out.append(("ramp", *r["bottom"], f"no {'walk above' if walk < ENOUGH else 'pavement before'} it ({r.get('name', r['kind'])})"))
     return [(kind, round(float(x), 1), round(float(y), 1), what) for kind, x, y, what in out]
+
+
+def crossing_faults(crossings, leads):
+    """The crosswalk ends that lead nowhere, but for one where another crossing goes on and one out in a car park."""
+    out, street = [], campus_streets.streets()[0]
+    ends = [q for e in crossings for q in (e["pts"][0], e["pts"][-1])]
+    for e in crossings:
+        P = e["pts"]
+        good = [leads(box(p, q, e["width_m"] / 2)) for p, q in ((P[1], P[0]), (P[-2], P[-1]))]
+        for q, ok in zip((P[0], P[-1]), good):
+            goes_on = sum(math.dist(q, t) < 1.5 for t in ends) > 1
+            in_car_park = any(good) and street.distance(shapely.Point(q)) > 2.5
+            if not (ok or goes_on or in_car_park):
+                out.append(("crossing", *q, f"no walk to roll onto at this end of '{e['name']}'"))
+    return out
 
 
 def main() -> int:

@@ -9678,7 +9678,7 @@ markings:
   - kind: accessible_bay
     name: accessible bays at the two housing car parks' crossings
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): pale blue squares beside the hatched access aisles; one half under a car"
-    bays: [[107.15, -447.85, 12], [108.55, -452.1, 5], [179.4, -444.7, 148], [177.3, -448.2, 160]]
+    bays: [[107.15, -447.85, 12], [108.55, -452.1, 5], [179.8, -444.5, 148], [177.3, -448.2, 160]]
   # <<< 29 Dec, round 8, south
 
 ground:
@@ -9811,9 +9811,9 @@ ground:
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): the walk's paving meets the drive"}
     - {name: "housing drive at 173rd Street, east corner", from: [238.0, -371.2], to: [239.3, -369.5], foot: photo, replaces_m: 1.5,
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): pale apron, the kerb runs askew"}
-    - {name: "housing drive at 173rd Street, island, east side", from: [233.4, -369.3], to: [233.4, -371.0], foot: photo, replaces_m: 1.5,
+    - {name: "housing drive at 173rd Street, island, east side", from: [233.4, -369.5], to: [233.4, -370.9], foot: photo, replaces_m: 1.5,
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): red strip at x 232.2; squared to the crossing 27 Dec, as the strip lies"}
-    - {name: "housing drive at 173rd Street, island, west side", from: [227.8, -369.3], to: [227.8, -371.0], foot: photo, replaces_m: 1.5,
+    - {name: "housing drive at 173rd Street, island, west side", from: [227.8, -369.5], to: [227.8, -370.9], foot: photo, replaces_m: 1.5,
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): red strip at x 228.8; squared to the crossing 27 Dec, as the strip lies"}
     - {name: "housing drive at 173rd Street, west corner", from: [218.2, -368.9], to: [219.6, -370.9], foot: photo, replaces_m: 1.5,
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, 25 Dec (+/- 0.2 m): red strip at (217.5, -369.9), the kerb runs askew"}
@@ -9863,9 +9863,9 @@ ground:
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): sidewalk ends at the paved exit"}
     - {name: "Nelson building, crossing south of the door, north kerb", from: [-11.55, -126.5], to: [-5.25, -126.5],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip x -11.5 to -5.2 along the kerb"}
-    - {name: "main drive north of Calumet Hall, west corner", from: [-24.1, -258.5], to: [-24.1, -260.9],
+    - {name: "main drive north of Calumet Hall, west corner", from: [-24.1, -258.6], to: [-24.1, -260.6],
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the kerb is dropped round the corner with a red strip along it; the ramp is drawn square to the crossing, as people cross: chosen"}
-    - {name: "main drive north of Calumet Hall, east corner", from: [-12.3, -258.5], to: [-12.3, -260.9],
+    - {name: "main drive north of Calumet Hall, east corner", from: [-12.3, -258.6], to: [-12.3, -260.6],
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the kerb is dropped round the corner with a red strip along it; the ramp is drawn square to the crossing, as people cross: chosen"}
     - {name: "Woodmar Avenue and 169th Street, south crossing, west end", from: [-176.3, 433.1], to: [-176.3, 434.7],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}

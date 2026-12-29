@@ -520,7 +520,7 @@ def build(kit):
         for h in (0.5, 1.0):
             kit.beam(ex, "steel_dark", (x, ly, Z(UP + h)), (x, y0, Z(UP + h)), 0.045, 0.045)
             kit.beam(ex, "steel_dark", (x, y0, Z(UP + h)), (x, y1, Z(h)), 0.045, 0.045)
-    px0, px1, py0, py1 = PORCH                           # east of the link: a flat roof against its wall, on two posts
+    _, px1, py0, py1 = PORCH                           # east of the link: a flat roof against its wall, on two posts
     for m in (ex, xhit):
         kit.prism(m, "roof_membrane", rect(*PORCH), Z(H_PORCH - 0.2), Z(H_PORCH))
         for y in (py0 + 0.1, py1 - 0.1):
