@@ -8629,7 +8629,7 @@ site_patches:
     exact: true
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 24 to 45 px/m, 27 Dec (+/- 0.3 m): the kerb line round the corner, seen between the branches"
-    pts: [[-179.8, 41.5], [-179, 41.2], [-178, 40.5], [-177, 39.2], [-176.35, 37.2], [-176.2, 35], [-179.9, 35], [-179.8, 41.5]]
+    pts: [[-179.8, 41.55], [-179, 41.45], [-178.2, 41.1], [-177.4, 40.5], [-176.8, 39.8], [-176.35, 38.5], [-176.2, 37], [-176.2, 35], [-179.9, 35], [-179.8, 41.55]]
   - name: "Woodmar Avenue and 171st Street, south-west corner, walk"
     material: concrete
     exact: true
@@ -8832,8 +8832,8 @@ site_patches:
     material: grass
     exact: true
     keep_trees: true
-    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 24 to 45 px/m, 27 Dec (+/- 0.3 m): straight flare"
-    pts: [[-156.95, -63], [-156.95, -69.15], [-153.15, -72.75], [-152.9, -72.9], [-152.9, -63], [-156.95, -63]]
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 24 to 45 px/m, 27 Dec (+/- 0.3 m): straight kerb and flare"
+    pts: [[-156.65, -59], [-156.65, -69.1], [-153.15, -72.75], [-152.9, -72.9], [-152.55, -62.5], [-152.55, -59], [-156.65, -59]]
   - name: "Woodmar Avenue car park exit, north kerb, lawn behind it"
     material: grass
     exact: true
@@ -8845,7 +8845,7 @@ site_patches:
     exact: true
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 24 to 45 px/m, 27 Dec (+/- 0.3 m): the walk runs down to the kerb, its own width"
-    pts: [[-152.9, -63], [-152.9, -72.9], [-151.2, -73.45], [-151.2, -63], [-152.9, -63]]
+    pts: [[-152.55, -62.5], [-152.9, -72.9], [-151.2, -73.45], [-151.1, -62.5], [-152.55, -62.5]]
   - name: "Woodmar Avenue car park exit, asphalt along the north kerb"
     material: asphalt
     exact: true
@@ -8857,7 +8857,7 @@ site_patches:
     exact: true
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 24 to 45 px/m, 27 Dec (+/- 0.3 m): pale concrete apron and the strip south of it"
-    pts: [[-157.3, -69], [-156.95, -69.15], [-153.15, -72.75], [-151.2, -73.45], [-149.2, -73.7], [-149.2, -80.2], [-152.8, -80.2], [-153.05, -86], [-157.3, -86], [-157.3, -69]]
+    pts: [[-157.3, -69], [-156.65, -69.1], [-153.15, -72.75], [-151.2, -73.45], [-149.2, -73.7], [-149.2, -80.2], [-152.8, -80.2], [-153.05, -86], [-157.3, -86], [-157.3, -69]]
   - name: "Woodmar Avenue car park exit, walk south of it"
     material: concrete
     exact: true
@@ -8947,7 +8947,7 @@ site_patches:
     exact: true
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 24 to 45 px/m, 27 Dec (+/- 0.3 m): a drive 2.7 m wide, seen from x -204 to -190; on to Woodmar Avenue it is under a tree"
-    pts: [[-195.6, 137.1], [-181.4, 136.9], [-181.4, 134.4], [-195.6, 134.3], [-195.6, 137.1]]
+    pts: [[-195.6, 137.1], [-180.2, 136.9], [-180.2, 134.4], [-195.6, 134.3], [-195.6, 137.1]]
   - name: "Woodmar Avenue, west side, driveway at y 136, across the verge"
     material: concrete
     exact: true
@@ -9748,6 +9748,14 @@ ground:
     - {at: [129.5, 277.5], drop: true, why: "2023 15 cm photo: a cooling tower's fan and its pipe, no tree"}
     - {at: [275.5, 372.5], to: [274.4, 373.6], why: "2023 15 cm photo: the trunk and its shadow stand beside the alley, in the yard west of it (+/- 0.5 m)"}
     - {at: [276.5, 269.5], to: [274.9, 269.5], why: "2023 15 cm photo: crown in the yard west of the alley, no trunk to be seen on the alley (+/- 1 m)"}
+    # 27 Dec, round 8, middle: trees the lidar put on the alleys and drives drawn now
+    - {at: [-263.5, 18.5], to: [-265.6, 21.6], why: "2023 15 cm photo: the trunk stands west of the drive's end, its branches hang over the drive (+/- 1 m)"}
+    - {at: [-185.5, 135.5], to: [-188.2, 133.4], why: "2023 15 cm photo: the trunk is seen at x -188.3, on the drive's south side; only its crown is over the drive (+/- 1 m)"}
+    - {at: [179.5, -304.5], to: [182.9, -303], why: "2023 15 cm photo: branches over the alley from a trunk on its east side (+/- 1 m)"}
+    - {at: [277.5, 97.5], to: [273.8, 94.3], why: "2023 15 cm photo: the trunk stands in the yard west of the alley, nothing on the alley (+/- 1 m)"}
+    - {at: [380.5, -338.5], to: [385.3, -336.4], why: "2023 15 cm photo: branches over the alley from a trunk at its east edge (+/- 1 m)"}
+    - {at: [381.5, -232.5], to: [383.5, -234], why: "2023 15 cm photo: branches over the alley from a trunk at its east edge (+/- 1 m)"}
+    - {at: [381.5, -327.5], to: [384.9, -328], why: "2023 15 cm photo: branches over the alley from the strip on its east side (+/- 1 m)"}
   trees_on_pavement:
     - {at: [385.5, 331.5], why: "2023 15 cm photo: branches over a backyard (a house's yard, not on any walk); the paint calls the yard paving"}
     - {at: [70.5, 8.5], why: "2023 15 cm photo: bare crowns over lawn and leaves between the Student Union and the alley, no paving to be seen under them; the paint calls a patch there paving"}
