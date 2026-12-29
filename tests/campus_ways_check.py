@@ -39,7 +39,7 @@ REACH = 5.0                 # m past the mark's or the ramp's own edge (chosen)
 ENOUGH = 2.0                # m2 of walk (chosen: a landing alone, 1.5 x 1.2 m, is less)
 # 3 aisles stand at a kerb where the photo shows neither a ramp nor a walk (log/BLOCKERS.md, to look at on campus): the limit
 # may go down, never up
-LIMIT = {"crossing": 0, "aisle": 3, "ramp": 0}
+LIMIT = {"crossing": 0, "aisle": 2, "ramp": 0}
 
 
 class Ways:

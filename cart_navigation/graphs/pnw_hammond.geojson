@@ -4098,8 +4098,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     369.0,
-     46.8
+     361.4,
+     46.82
     ]
    }
   },
@@ -4448,8 +4448,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -25.88,
-     -259.7
+     -25.79,
+     -259.73
     ]
    }
   },
@@ -6696,7 +6696,7 @@
     "metadata": {
      "osm_way": 10000228,
      "kind": "footway",
-     "length_m": 31.32,
+     "length_m": 23.72,
      "surface": null,
      "name": "171st Street, north walk east of Schneider Avenue"
     }
@@ -6714,8 +6714,8 @@
        46.89
       ],
       [
-       369.0,
-       46.8
+       361.4,
+       46.82
       ]
      ]
     ]
@@ -6730,7 +6730,7 @@
     "metadata": {
      "osm_way": 10000228,
      "kind": "footway",
-     "length_m": 31.32,
+     "length_m": 23.72,
      "surface": null,
      "name": "171st Street, north walk east of Schneider Avenue"
     }
@@ -6740,8 +6740,8 @@
     "coordinates": [
      [
       [
-       369.0,
-       46.8
+       361.4,
+       46.82
       ],
       [
        339.84,
@@ -8256,7 +8256,7 @@
     "metadata": {
      "osm_way": 10000245,
      "kind": "footway",
-     "length_m": 32.52,
+     "length_m": 32.61,
      "surface": null,
      "name": "walk north of the main drive, to the crossing beside the route"
     }
@@ -8270,12 +8270,12 @@
        -259.8
       ],
       [
-       -27.1,
-       -259.71
+       -27.0,
+       -259.7
       ],
       [
-       -25.88,
-       -259.7
+       -25.79,
+       -259.73
       ]
      ]
     ]
@@ -8290,7 +8290,7 @@
     "metadata": {
      "osm_way": 10000245,
      "kind": "footway",
-     "length_m": 32.52,
+     "length_m": 32.61,
      "surface": null,
      "name": "walk north of the main drive, to the crossing beside the route"
     }
@@ -8300,12 +8300,12 @@
     "coordinates": [
      [
       [
-       -25.88,
-       -259.7
+       -25.79,
+       -259.73
       ],
       [
-       -27.1,
-       -259.71
+       -27.0,
+       -259.7
       ],
       [
        -58.4,
@@ -8324,7 +8324,7 @@
     "metadata": {
      "osm_way": 10000246,
      "kind": "footway",
-     "length_m": 20.32,
+     "length_m": 20.23,
      "surface": null,
      "name": "main drive at the car park, crossing beside the route"
     }
@@ -8334,11 +8334,11 @@
     "coordinates": [
      [
       [
-       -25.88,
-       -259.7
+       -25.79,
+       -259.73
       ],
       [
-       -22.0,
+       -21.9,
        -259.68
       ],
       [
@@ -8366,7 +8366,7 @@
     "metadata": {
      "osm_way": 10000246,
      "kind": "footway",
-     "length_m": 20.32,
+     "length_m": 20.23,
      "surface": null,
      "name": "main drive at the car park, crossing beside the route"
     }
@@ -8388,12 +8388,12 @@
        -259.6
       ],
       [
-       -22.0,
+       -21.9,
        -259.68
       ],
       [
-       -25.88,
-       -259.7
+       -25.79,
+       -259.73
       ]
      ]
     ]

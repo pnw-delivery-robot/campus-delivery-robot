@@ -1,5 +1,17 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-29 (campus round 7: streets, marks and ramps as what they are for) · Claude, the campus session in the cloud · feat/campus-round-7
+Goal: Jih, 27 Dec: "ok keep fixing exteriors", first the walking lines and the ramps for the disabled, "not blobs and splats and draw what it is seen, use logic", "no to interiors only. exteriors".
+Did: about 140 driveways with flared mouths and the sidewalk carried across, verges as lawn, walks as strips of one width, alleys, car parks with their stalls and wheelchair symbols;
+ramps at 21 access aisles and at doors of the Student Union, Powers, Gyte, Anderson and the Schneider Avenue Building; route links go up the real curb ramps (`tools/campus_ramp_links.py`).
+New check `tests/campus_ways_check.py`: a wheelchair rolled from every crosswalk, access aisle and ramp must reach a walk; it found 67 faults in round 6, now 2 (access aisles whose way on the photo does not show).
+Three looks at every 60 m of campus, photo beside model, by reviewers who had built nothing; the last found 37 smaller things, corrected but for the ones under trees. `main` (ddb6b2e) is merged in.
+Evidence, SIMULATION ONLY: the final build passes every check that needs no Unity: ground, buildings, landmarks, props and truth layers, 343 ramps, streets, paths v1.0, rules, markings, walk lines, kerbs,
+crowds, 52 navigation, 31 tool and 63 bridge tests. Ledges beside ramps 42 to 8, none on the route (limits lowered). Route 325.5 m, 334 points, 792 links. `tools/check_cart.py` stopped at 90 s and not repeated: no cart file changed.
+Not done: not run in Unity (the bus lane ramp and the main drive's crossing ramps moved, so the route must be driven again); Gyte's north ramp, which goes down 1.3 m, is not built;
+guesses are listed in `docs/reports/2026-12-27-what-marks-are-for/` for a look on campus. Nothing pushed.
+Next: Unity on the Mac, then Jih decides on pushing.
+
 ## 2026-12-27 (the position program brought up to date and merged) · Claude, for Jih · feat/cart-position
 Goal: Jih, 27 Dec: "ok sure to all", to "Position, PR 95: merge it after 91?", asked with "8 of 95 planted faults still got the cart lost without it noticing".
 Did: the steering branch (pull request 91) with today's `main` merged in. Clashes only in pages and this log. `docs/how-it-works.md` and `docs/architecture.md` now say what

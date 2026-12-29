@@ -116,8 +116,8 @@ markings:
   - {name: 'campus drive at 173rd Street, southbound', kind: stop, colour: white, pts: [[-23.85, -339.1], [-17.15, -339.1]], width_m: 0.6, source: aerial_2023, read: 66.3}
   - {name: 'campus drive, between its two southbound lanes', kind: line, colour: white, pts: [[-20.55, -323.8], [-21.05, -338.7]], style: solid, source: aerial_2023, read: 23.3}
   - {name: 'campus drive, centre line at 173rd Street', kind: line, colour: yellow, pts: [[-17.58, -323.6], [-17.65, -338.6]], style: double, source: aerial_2023, read: 17.2}
-  - {name: 'campus drive, centre line, north part', kind: line, colour: white, pts: [[-19.4, -273.5], [-19.4, -301.2], [-18.7, -303.9]], style: broken, dash_m: 3, gap_m: 1.55, start_m: 0, source: aerial_2023}
-  - {name: 'campus drive, centre line, south part', kind: line, colour: white, pts: [[-18.5, -305.3], [-18.5, -321.8]], style: broken, dash_m: 3, gap_m: 1.55, start_m: 0, source: aerial_2023}
+  - {name: 'campus drive, centre line, north part', kind: line, colour: white, pts: [[-19.4, -273.5], [-19.3, -301.0], [-19.0, -302.6], [-18.4, -303.8]], style: broken, dash_m: 3, gap_m: 1.55, start_m: 0, source: aerial_2023}
+  - {name: 'campus drive, centre line, south part', kind: line, colour: white, pts: [[-17.95, -305.3], [-17.73, -321.8]], style: broken, dash_m: 3, gap_m: 1.55, start_m: 0, source: aerial_2023}
   - {name: 'campus drive, right lane, southbound', kind: arrow, colour: white, at: [-22.35, -330.1], heading_deg: 270, turn: through_right, length_m: 2.4, source: aerial_2023, read: 49.1}
   - {name: 'campus drive, left lane, southbound', kind: arrow, colour: white, at: [-19.55, -329.7], heading_deg: 270, turn: left, length_m: 2.4, source: aerial_2023, read: 53.1}
   - {name: 'campus drive, northbound', kind: arrow, colour: white, at: [-15.7, -330.4], heading_deg: 90, turn: through, length_m: 2.4, source: aerial_2023, read: 67.4}

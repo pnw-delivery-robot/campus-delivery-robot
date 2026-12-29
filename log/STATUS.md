@@ -1,6 +1,6 @@
 # Status
 
-_True on 27 December 2026. This page is short on purpose: what changed and when is in [LOG.md](LOG.md), newest first, and every test is in the
+_True on 29 December 2026. This page is short on purpose: what changed and when is in [LOG.md](LOG.md), newest first, and every test is in the
 [reports](../docs/reports/README.md). The long version of this page is in git before 27 December._
 
 **No cart is built, nothing is bought, and nothing has been tried on real hardware.** "Working" below means working on a computer, with proof.
@@ -15,7 +15,7 @@ nothing about Unity.
 | CAD | working: 635 parts drawn, with files to cut and print; every check in `tools/check_cart.py` passes |
 | Params to the simulated cart | working: `cart.json` is written from `params/cart.yaml` and checked. The front wheels are not in Unity's cart yet |
 | The simulator in Unity | in progress: the campus, people, traffic and the driving cart run. It has no LiDAR, curb sensor, IMU or GPS, and the link to Python was never connected |
-| The campus, one to one | working: last run in Unity on 25 December with no errors; about 70 places still look wrong ([accuracy](../docs/campus-accuracy.md)) |
+| The campus, one to one | working: round 7 (29 December, outdoors only) redraws streets, driveways, walks and wheelchair ramps; it passes every check outside Unity and has not been run in Unity; round 6 ran there on 27 December ([what changed, and what to look at on campus](../docs/reports/2026-12-27-what-marks-are-for/), [accuracy](../docs/campus-accuracy.md)) |
 | Interiors, render speed | working. The interiors themselves are private (D-027) |
 | Driving in Unity | working: route, curbs, ramps, braking, grass and a 20 mm lip pass. **Slow lips and hard tipping fail** ([tests](../docs/unity/python-bridge.md#the-cart-in-play-mode-tests)) |
 | Driving by hand | working in code tests with a pretend gamepad: a dead or frozen pad stops the cart; with a dead LiDAR a person may creep it home at 0.2 m/s ([how](../docs/drive-by-hand.md)) |

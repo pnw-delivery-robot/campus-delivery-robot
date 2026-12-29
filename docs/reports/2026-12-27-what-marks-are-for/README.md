@@ -1,6 +1,6 @@
 # Streets, marks and ramps as what they are for (campus round 7)
 
-27 December 2026, on top of round 6. Simulation only. Nothing indoors was changed.
+27 to 29 December 2026, on top of round 6. Simulation only. Nothing indoors was changed.
 
 Jih: "some paints are indications for people to walk on and for the disabled to walk on ... it's not blobs and splats, draw what it is seen, use
 logic." So the photo and the map data say where a thing is, and what it is for says what it is: a crosswalk joins two walks, an accessible
@@ -11,9 +11,9 @@ goes across it.
 
 | Part | What |
 | --- | --- |
-| Public streets | 101 driveways with flared mouths and the sidewalk carried across; verges are lawn, not scraps of concrete; crossings, ramps and walks at 173rd Street's west edge; 169th Street's north crossings; bays end in square corners |
-| Wheelchair ways | ramps at 21 access aisles; the Student Union's east door with a railed switchback ramp and canopy; Powers' west door with a railed ramp; Gyte's north-east landing; a wider bus lane ramp |
-| North, core and south campus | walks as strips of one width instead of traced edges, the star plaza, islands and car parks with clean outlines, one asphalt for all car parks |
+| Public streets | about 140 driveways with flared mouths and the sidewalk carried across; verges are lawn, not scraps of concrete; crossings, ramps and walks at 173rd Street's west edge; 169th Street's north crossings; bays end in square corners |
+| Wheelchair ways | ramps at 21 access aisles; the Student Union's east door with a railed switchback ramp and canopy; Powers' west door with a railed ramp; Gyte's north-east landing; ramps at Anderson and the Schneider Avenue Building; a wider bus lane ramp |
+| North, core and south campus | walks as strips of one width instead of traced edges, the star plaza, islands and car parks with clean outlines, one asphalt for all car parks; car park paint that was missing (stalls, wheelchair symbols, hatched aisles) |
 | Route map | links go up the real curb ramps instead of over the kerb beside them (`tools/campus_ramp_links.py`); the walkway lines stay the walks' middles |
 | Ramp tops | the raised ground is cut 0.3 m past a ramp's top, so its smoothed corners no longer stand up to 45 mm out of the slope |
 
@@ -21,11 +21,20 @@ goes across it.
 
 `tests/campus_ways_check.py` rolls a 0.8 m wide wheelchair over the built ground, from the end of every painted crosswalk, from every blue
 access aisle and from every curb ramp, and fails when it gets nowhere. On round 6 it finds 67 faults; on the first build of this round it found
-29. The ledges beside ramps that `tests/campus_graph_check.py` counts went from 42 to the number under Results.
+29.
 
 ## Results
 
-RESULTS
+The final build passes every check that needs no Unity (29 December, simulation only):
+
+| Check | Round 6 | Now |
+| --- | --- | --- |
+| Crosswalks, access aisles and ramps that lead nowhere (`campus_ways_check.py`) | 67 | 2, both access aisles, listed below |
+| Ledges beside a ramp under a cart's wheels (`campus_graph_check.py`) | 42 | 8, none on the Student Union to Calumet Hall route |
+| Curb ramps, each whole and in its kerb (`campus_ramps_check.py`) | 162 | 343 |
+| Route map | 348 points, 850 links | 334 points, 792 links: what stood on one ramp is one point now; the route is 325.5 m |
+
+Not run in Unity yet: the bus lane ramp and the main drive's crossing ramps moved, so the cart must drive the route there again.
 
 ## To look at on campus
 
@@ -36,9 +45,9 @@ the campus frame's origin.
 | --- | --- |
 | Student Union, east door (55, 8) | how high the door is above the walk (0.45 m guessed) and where the ramp turns |
 | Powers, west door | how high the ramp rises |
-| Gyte | which door has the accessible ramp, and how high; the entrance facing the Union is level on 2011 pictures, so no ramp is built there |
+| Gyte, north side (-67, 135) | the 2018 lidar shows a ramp going DOWN here, from the walk to about 1.3 m below it, under a low roof; it is not in the model yet (next round) |
 | Gyte, north-east landing | a step or level |
-| Access aisles at (-81, 338), (-70, 407), (148, 314) | the aisle ends at a kerb and the photo shows no ramp |
+| Access aisles at (-81, 338), (148, 314) | the aisle ends at a kerb and the photo shows no ramp |
 | All 21 aisles that got a ramp | a ramp, or level with the car park |
 | 169th Street, north crossings (x -268, -172, -72, 27, 127, 226, 328) | red warning strips at the ramps, yes or no |
 | 173rd Street, west edge (-276, -364) | ramp and landing under the tree |
@@ -50,3 +59,21 @@ the campus frame's origin.
 | Round court (105, -385) | paving or mulch |
 | Fitness Center, east doors (52, -438 to -462) | the paths to them |
 | Calumet Hall | the plaza's and the east terrace's edges; built after the photo |
+| Main drive crossing (-24 and -12, -260) | on the photo the red strips go round the corner; the model's ramps are drawn square to the crossing |
+| Housing car park islands (211 and 219, -496) | ramps through the island, or level |
+| Kerbs beside doors: Gyte Annex (-9, 136), Porter's service door (70, 102), Fitness Center (46, -483) | a 15 cm step or level |
+| Student Union (55, 8), Powers walk (70, 4), Gyte (76, 42), (-76, 42), (10, 23), (-24, 77), (-24, 130) | which strips are walk and which are planting |
+| Plazas (-40, 280), (-39, 280), (-25, 125), (-20, 130), (-164, 40), (43, -39) | the pattern and edges of the paving |
+| Woodmar Avenue (-155, -275), (-159, 243), (-232, 330) | the east walk and lawn edges under the trees |
+| Woodmar Avenue south of 173rd (y -449 east, -494, -503 east) and at y 136 | the driveway mouths under the trees |
+| Schneider Avenue (y 1, 4, 103) and the walk west of it (y 290 to 307) | driveway mouths and the walk in the shade |
+| Alleys at x -119 (south of 173rd) and x 279 (north of y -110) | what they are paved with, how far they go |
+| 169th Street corners and verge (-84, 323), (-85, 325), (-72, 283), (-41, 366), (-10, 376), (-11, 355) | island, walk or lawn |
+| North-east blocks (77, 280), (117, 305), (206, 350), (287, 384), (320, 243), (337, 244), (379, 355) | walks and drives in the shade |
+| North of Gyte (-123, 242), (-112, 251), (-94, 248), (-93, 245), (172, 212) | walk edges; at (172, 212) a ramp or a drain |
+| Edges of the model (-265, -5), (188, -163), (196, -163), (200, -402), (110, -402), (209, -58), (281, -335) | hidden by shade |
+| 171st Street at Wicker Avenue, north-east corner (237, 48); its north verge; 170th Street | paving and ramps under the trees |
+| Car park paint: arrow (155, 159), bay (86, 105) | which way it points |
+| Building at (-100, -300) | newer than the photo: its outline |
+| Patio (75, -405) | is there a way through to the walk |
+| Lamps near Griffin Hall (115, -453), (130, -448) | lamps seen as shadows only, not in the model |

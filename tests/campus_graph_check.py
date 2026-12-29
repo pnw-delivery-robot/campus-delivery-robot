@@ -34,7 +34,7 @@ import campus_streets  # noqa: E402 - the path is set above
 from campus_ramps_check import outline  # noqa: E402 - the path is set above
 
 HOME = (-52.0, 150.0)            # near the Student Union, where the route starts
-LIMIT = {"street": 0, "piece": 4, "post": 0, "lawn": 0, "ledge": 42, "route ledge": 0}   # 4 short walks whose only way on is car park asphalt, with no walk or crossing on the photo
+LIMIT = {"street": 0, "piece": 4, "post": 0, "lawn": 0, "ledge": 8, "route ledge": 0}   # 4 short walks whose only way on is car park asphalt, with no walk or crossing on the photo
 DOOR = 2.5                       # m: a link's end this close to a door may touch the building
 END = 0.8                        # m
 HALF = 0.47                      # m: half the cart's width
