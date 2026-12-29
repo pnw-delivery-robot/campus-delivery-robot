@@ -25,5 +25,6 @@ setup(
         "safety_monitor = cart_perception.safety_monitor:main",
         "front_clearance = cart_perception.front_clearance:main",
         "hand_drive = cart_perception.hand_drive:main",
+        "stop_recorder = cart_perception.stop_recorder:main",
     ]},
 )

@@ -41,6 +41,12 @@ def generate_launch_description():
         # lidar3d:=false runs the cart of D-015 (2D LiDAR and curb sensors only), for comparison: the safety monitor
         # then does not ask for the 3D LiDAR, and says "clear3d_m=none(not-required)" in /perception/safety
         DeclareLaunchArgument("lidar3d", default_value="true" if l3 else "false"),
+        DeclareLaunchArgument("stops", default_value="true", description="keep a record of every stop (docs/stop-recorder.md)"),
+        DeclareLaunchArgument("stop_photos", default_value="false", description="with two coarse photos: they show passers-by, ask Jih first"),
+        Node(package="cart_perception", executable="stop_recorder", condition=IfCondition(LaunchConfiguration("stops")),
+             respawn=True, respawn_delay=10.0,
+             parameters=[sim, mount, {"front_x": float(front_x), "half_width": float(half_width),
+                                      "photos": ParameterValue(LaunchConfiguration("stop_photos"), value_type=bool)}]),
         Node(package="cart_perception", executable="front_clearance", condition=IfCondition(has_3d),
              parameters=[sim, {"mount": [float(v) for v in (l3 or {"pose": [0.0] * 6})["pose"]],
                                "front_x": float(front_x), "half_width": float(half_width), "top": float(top),
