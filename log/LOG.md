@@ -1,5 +1,19 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (campus round 8: what Unity's pictures of round 7 showed wrong) · Claude, the campus session in the cloud · feat/campus-round-8
+Goal: Jih, 24 Dec: "keep improving it. recursively do it til the campus is done". Outdoors only. Nothing pushed.
+Did: the Student Union's east ramp redrawn where the 2023 photo has it, a curved 1 in 13 ramp from a paved court to the bay between the two low side buildings; the 2018 laser points give the heights (the old
+place was lawn 0.9 m up). One mouth for Woodmar Avenue's two drives; the alley at x -119 to 173rd Street; 169th Street's three driveways and the car park behind them, which a kerb closed off; two ramps at the
+north car park's plaza corner without the lone round of kerb; the bus lane ramp's slope carried under its kerb (ledge at most 14 mm, was up to 55).
+`tests/campus_ways_check.py` also rolls down ramps that belong to a building: round 7's Union ramp fails it, Powers' and the new one pass. The ledge limit of `campus_graph_check.py` goes from 8 to 7.
+Unity code, NOT compiled (no Unity in the cloud): `CampusLifeBuilder.cs` draws the far streets as wide as they leave the model and cut along its edge, against the green line at 173rd Street.
+A test changed: `CartCampusTests` "one side on the lawn" starts at x -70.4, not -69.9, because the walk's edge moved to -70.45 in round 7. Nothing else in the grass test is touched.
+Evidence, SIMULATION ONLY: @RESULT@
+A reviewer who had built nothing looked at each place from above and in 3D and found eight things; the five larger ones are corrected.
+Not done: Peregrine's hatched crossing (three such places match the photo; the spot in Unity's picture was not found), the main drive crossing's curved ramps, a street along the model's west edge at x -277,
+Gyte's north ramp that goes down, small steps where lawn meets a dropped kerb. Guesses are in `docs/reports/2026-12-27-what-marks-are-for/`.
+Next: Unity on the Mac, on Jih's yes.
+
 ## 2026-12-30 (campus round 7 in Unity: no new failure, the cart drives the route; nine things to fix in the pictures) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-7
 Did: ran 5d6668e in Unity on Jih's Mac, in the separate copy, on Jih's go for the test only. `build_all.py` (307 s) and `BuildAll` (26 s) pass, `Report` 0 errors and 0 warnings.
 Tests, SIMULATION ONLY: EditMode 124 passed, 1 skipped. CartCampusTests 2 of 3, CartDriveTests 2 of 4, the same three failures as round 6 (grass; BrakeTip_TipsBeyondHandLimit; Lip_SlowCasterStall, 10 of 13 cells).

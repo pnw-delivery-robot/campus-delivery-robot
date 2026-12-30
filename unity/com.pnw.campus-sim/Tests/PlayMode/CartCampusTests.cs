@@ -268,7 +268,7 @@ namespace Pnw.CampusSim.Tests
                 ("on the lawn", new Vector2(-73.5f, -196.0f), new Vector2(0f, -1f), 10f),
                 ("off the walk", new Vector2(-68.6f, -212.0f), new Vector2(-1f, 0f), 10f),
                 ("back onto the walk", new Vector2(-73.5f, -226.0f), new Vector2(1f, 0f), 20f),
-                ("one side on the lawn", new Vector2(-69.9f, -202.0f), new Vector2(0f, -1f), 10f),
+                ("one side on the lawn", new Vector2(-70.4f, -202.0f), new Vector2(0f, -1f), 10f),
             };
             Dictionary<string, (float adv, float side, Vector3 end)> by = new Dictionary<string, (float, float, Vector3)>();
             List<string> lines = new List<string>();

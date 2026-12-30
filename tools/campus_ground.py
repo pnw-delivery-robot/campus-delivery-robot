@@ -250,7 +250,7 @@ def photo_ramps(entries, f, L):
     ramp rises towards the raised side; `flares`: its two sides slope as well (1:10 along the kerb) where a sidewalk
     runs over it; `foot: photo`: the foot stays where it was read, and what the model has in front of it (a finger of walk
     the lines gave, `clear`) goes down to road level; `along: [x, y]`: the walk's direction where the kerb runs askew across
-    it (`_askew`). Returns (ramps, flares, clear)."""
+    it (`_askew`; two directions, one per end, where two ramps meet at a corner), with `past`: how far the slope runs on beyond each end, under the raised ground beside it. Returns (ramps, flares, clear)."""
     ramps, flares, clear = [], [], []
     for e in entries:
         if e.get("drop"):
@@ -271,7 +271,7 @@ def photo_ramps(entries, f, L):
                       "length_m": round(L, 2), "width_m": round(w, 2), "surface_width_m": round(w if fl else w + 0.8, 2),
                       "kind": "photo", "name": e["name"], "strip": bool(e.get("strip", True))})
         if e.get("along"):
-            ramps[-1].update(_askew(B, t * w / 2, n, np.asarray(e["along"], float), L))
+            ramps[-1].update(_askew(B, t * w / 2, n, np.asarray(e["along"], float), L, e.get("past", (0.4, 0.4))))
         if fl:
             for side in (-1, 1):
                 out = t * side
@@ -286,16 +286,16 @@ def photo_ramps(entries, f, L):
     return ramps, flares, clear
 
 
-def _askew(B, half, n, along, L):
+def _askew(B, half, n, along, L, past):
     """A ramp whose foot runs askew across its walk: it rises square to the kerb as any other, but its sides follow the walk.
     With square sides the walk ran off the ramp's side, over a 44 mm ledge the cart stopped at (Unity, 27 Dec 2026).
-    `outline`: the sloping surface, 0.4 m wider at each side than the `cut` in the raised ground, whose apron lies on the road."""
-    up = along / (along @ n) * L                                    # one ramp's length uphill, going along the walk
-    wide = half * (1 + 0.4 / np.hypot(*half))
+    `outline`: the sloping surface, `past` (m, at `from` and at `to`; 0.4) wider than the `cut` in the raised ground, whose apron lies on the road."""
+    up, up_b = [w / (w @ n) * L for w in np.broadcast_to(along, (2, 2))]      # one ramp's length uphill, going along the walk, at each end
+    unit = half / np.hypot(*half)
 
-    def ring(h, foot):
-        return [[round(float(c), 3) for c in q] for q in (B - h - foot, B - h + up, B + h + up, B + h - foot)]
-    return {"outline": ring(wide, 0 * n), "cut": ring(half, 0.5 * n), "strip": False}
+    def ring(a, b, foot):
+        return [[round(float(c), 3) for c in q] for q in (B - half - a - foot, B - half - a + up, B + half + b + up_b, B + half + b - foot)]
+    return {"outline": ring(unit * past[0], unit * past[1], 0 * n), "cut": ring(0 * n, 0 * n, 0.5 * n), "strip": False}
 
 
 TOP_CLEAR_M = 0.3      # m: the raised ground is cut this far past a ramp's top, under its landing. Cut at the top itself, its smoothed

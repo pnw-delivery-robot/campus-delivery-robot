@@ -8,9 +8,16 @@ pier row and the low roof stand where the truth layer has them. Heights: 2018 li
 doors are along the outer wall: "floor plan, exterior only". The rest: public photos and the 2023 aerial, looked
 at, never copied. Simulation only.
 """
+import importlib.util
 import math
+from pathlib import Path
 
 import numpy as np
+
+_s = importlib.util.spec_from_file_location("sulb_between", Path(__file__).with_name("_between.py"))
+assert _s and _s.loader
+bt = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(bt)
 
 PIER_BRICK = "brick_buff@0.76,0.33,0.28"  # orange-red, the piers
 BRICK = "brick_buff@0.76,0.42,0.36"      # the walls: lighter and more orange than the campus's red-brown brick
@@ -48,7 +55,16 @@ LOW_ROOF = (-2.0, 41.0, -41.0, -32.5, 3.0, 3.5)       # truth layer outline; und
 ARC = dict(c=(51.9, -52.4), r0=11.9, r1=17.2, a0=5.0, a1=155.0, top=4.85, deep=0.9, pier_r=16.75,
            piers=(10.0, 27.5, 45.0, 62.5, 78.0, 91.0, 119.5, 135.0, 150.0))     # clear of the route graph's walks
 PAD, PAD_R = (51.0, -54.4), 1.85         # the sculpture's round pad, 2023 aerial
-RAMP_UP = 0.45                  # m: the east door over the walk, at the head of its switchback ramp (guess)
+RAMP_UP = 0.82                  # m: the landing at the east door over the service court (2018 lidar: 0.80 to 0.91)
+DOOR_E = -8.6                   # the east door's middle, between the two lean-tos (the bay is open to the sky and paved, 2018 lidar)
+LANDING = (55.02, 59.3, -10.98, -6.22)                  # x0, x1, y0, y1
+# the ramp's middle line from the landing to its foot (2023 aerial, +/- 0.2 m; its last 3 m by the wall up to 0.9 m north of the
+# photo's, where the truth layer's south lean-to stands in the way)
+RAMP = ((59.3, -10.05), (60.3, -10.3), (61.5, -10.4), (62.5, -10.2), (63.4, -9.75), (64.1, -9.0), (64.65, -8.0), (65.05, -6.9), (65.3, -5.6),
+        (65.3, -3.9))
+WALL_Y, WALL = -3.7, ((59.3, 0.82), (61.2, 0.53), (62.9, 0.37), (63.8, 0.25), (64.3, 0.08))    # the wall along the court: x, height of the bed behind
+BANK = (3.0, 3.0, 3.0, 2.8, 2.2, 1.4, 0.7, 0.3, 0.1, 0.1)                                      # m the lawn takes to fall from the ramp's outer edge
+LAWN = (0.085, 0.137, 0.03)      # the ground layer's grass as one colour
 
 
 def op(p0, p1, a, b, z0, z1, **kw):
@@ -130,20 +146,35 @@ def sculpture(kit, m, base, mat):
     kit.beam(m, mat, b + np.array(path[-1]), b + np.array((1.75, 0.6, 7.5)), 0.035, 0.035)
 
 
-def east_ramp(kit, low, hit, roof, XE, YE, ye, g, Z):
-    """The east door's switchback ramp: a landing at the door, a run north, a turn, a run back south to the walk."""
-    x0, x1, x2, x3 = XE, XE + 1.6, XE + 1.75, XE + 3.25
-    y0, y1, y2, y3 = ye - 0.75, ye + 0.75, ye + 0.75 + 6 * RAMP_UP, ye + 2.25 + 6 * RAMP_UP
-    top, mid = Z(RAMP_UP), Z(RAMP_UP / 2)
-    for a, b, w, za, zb in (((x0 + 0.8, y0), (x0 + 0.8, y1), 1.6, top, top), ((x0 + 0.8, y1), (x0 + 0.8, y2), 1.6, top, mid),
-                            (((x0 + x3) / 2, y2), ((x0 + x3) / 2, y3), x3 - x0, mid, mid),
-                            (((x2 + x3) / 2, y2), ((x2 + x3) / 2, y1), x3 - x2, mid, Z(0.01))):
-        kit.flight((low, hit), "concrete_light", a, b, w, za, zb, g - 0.2)
-    kit.pipe_rail(low, [(x0 + 0.1, YE + 0.1, top + (mid - top) * (YE + 0.1 - y1) / (y2 - y1)), (x0 + 0.1, y2, mid), (x0 + 0.1, y3 - 0.1, mid),
-                        (x3 - 0.05, y3 - 0.1, mid), (x3 - 0.05, y2, mid), (x3 - 0.05, y1, Z(0))])
-    kit.pipe_rail(low, [(x0 + 0.1, y0 + 0.05, top), (x1 - 0.05, y0 + 0.05, top), (x1 - 0.05, y1, top), (x1 - 0.05, y2, mid)])
-    kit.pipe_rail(low, [(x2 + 0.05, y1, Z(0)), (x2 + 0.05, y2, mid)])
-    kit.prism(roof, "concrete_light", [(x0, y0), (x1 + 0.2, y0), (x1 + 0.2, YE), (x0, YE)], Z(RAMP_UP + 2.4), Z(RAMP_UP + 2.6))
+def east_ramp(kit, low, hit, roof, XE, Z, g):
+    """The curved ramp from the service court up round a planted bed to the landing between the two lean-tos, and the door there."""
+    P = np.array(RAMP, float)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    top = [(x, y, Z(0.01) + (RAMP_UP - 0.01) * (1 - t / s[-1])) for (x, y), t in zip(P, s)]
+    inner, outer = kit.way((low, hit), "concrete_light", top, 1.8, g - 0.2)
+    x0, x1, y0, y1 = LANDING
+    kit.flight((low, hit), "concrete_light", (x0, (y0 + y1) / 2), (x1, (y0 + y1) / 2), y1 - y0, Z(RAMP_UP), Z(RAMP_UP), g - 0.2)
+    inner, outer = (inner, outer) if inner[-1][0] < outer[-1][0] else (outer, inner)
+    for e, f in ((inner, outer), (outer, inner)):
+        kit.pipe_rail(low, [tuple(p + (q - p) * (0.06, 0.06, 0) / 1.8) for p, q in zip(e, f)])
+    # the bed inside the bend lies as high as the ramp beside it and falls to a low wall at the court (2018 lidar, m over the court)
+    X = np.linspace(x1, WALL[-1][0], len(P))
+    wall = np.c_[X, np.full(len(P), WALL_Y), [Z(h) for h in np.interp(X, *zip(*WALL))]]
+    kit.way((low, hit), "concrete_light", [(x, y - 0.1, z + 0.08) for x, y, z in wall], 0.2, g - 0.2, ramp=False)
+    edge = inner - (0, 0, 0.03)
+    kit.ruled((low,), "mulch", wall - (0, 0.2, 0), edge)
+    for i, t in enumerate(np.linspace(0.06, 0.94, 22)):            # shrubs, a sunflower's even spread
+        k = t * (len(P) - 1)
+        a, b = (np.array([np.interp(k, range(len(P)), L[:, c]) for c in range(3)]) for L in (wall - (0, 0.2, 0), edge))
+        p = a + (b - a) * (0.2 + 0.6 * (i * 0.618 % 1))
+        if np.linalg.norm(b - a) > 1.6:
+            bt.dome(kit, low, "shrub_green", tuple(p - (0, 0, 0.03)), 0.5 + 0.1 * (i % 3), 0.55 + 0.1 * (i % 4))
+    # outside the bend the lawn falls away from it
+    out = np.array([o + (o - n) / 1.8 * (r, r, 0) for o, n, r in zip(outer, inner, BANK)])
+    out[:, 2] = g - 0.02
+    kit.ruled((low,), LAWN, outer - (0, 0, 0.03), out)
+    kit.prism(roof, "concrete_light", [(XE, DOOR_E - 1.0), (XE + 1.6, DOOR_E - 1.0), (XE + 1.6, DOOR_E + 1.0), (XE, DOOR_E + 1.0)],
+              Z(RAMP_UP + 2.4), Z(RAMP_UP + 2.6))
 
 
 def build(kit):
@@ -267,10 +298,11 @@ def build(kit):
     p0, p1 = (XE, Y0), (XE, YE)
     lv = [op(p0, p1, a, a + 3.0, Z(5.6), Z(7.4), fill="blank", blank=kit.mat(LOUVRE), recess=0.08, frame="frame_dark", rows=6)
           for a in (-28.3, -12.6, 3.1)]
-    ye = 8.1                                       # the door at the north end, beyond the lean-to (Street View in words)
-    lv.append(op(p0, p1, ye - 0.45, ye + 0.45, Z(RAMP_UP + 0.01), Z(RAMP_UP + 2.15), fill="door", door="door_grey",
+    lv.append(op(p0, p1, DOOR_E - 0.45, DOOR_E + 0.45, Z(RAMP_UP + 0.01), Z(RAMP_UP + 2.15), fill="door", door="door_grey",
                  recess=0.1, frame="frame_dark"))
-    east_ramp(kit, low, hit, roof, XE, YE, ye, g, Z)
+    ramp_hit = kit.mesh()
+    east_ramp(kit, low, ramp_hit, roof, XE, Z, g)
+    kit.collider("lmk_sulb_east_ramp_collision", ramp_hit)      # stands in the court, up to 11 m out: not one of the building's walls
     facade(kit, walls, BRICK, p0, p1, g, Z(E_TOP), lv, zones=eband)
 
     # -- the open walkway: back wall, end wall, soffit, edge beam, floor ----------------------------------------
@@ -429,11 +461,12 @@ def build(kit):
              "Street View Jul 2011 from the drive, in words (worlds_src/street_view/pass3_guesses.yaml sv3-07; it finds the "
              "north door pass2_sulb_route.yaml missed)", "seen")
     kit.note("what the east lean-tos are (drawn as plain brick)", "chosen", "guess")
-    kit.note("the east wall's door at its north end, between the lean-to and the corner (y 7.65 to 8.55), under a flat concrete "
-             "canopy at the head of a concrete switchback ramp with black metal rails on both sides; the plan's double door at "
-             "y 2.4 opens into the lean-to", "Street View Jul 2011 in words (worlds_src/street_view/sulb.yaml); floor plan, exterior only", "seen")
-    kit.note(f"the switchback ramp's rise ({RAMP_UP} m, three steps' worth), its two runs of 1:12, 1.5 m wide, 1.5 m landings (the ADA "
-             "rule for ramps, 405), which way it turns, the canopy's size: trees hide it on the aerial", "chosen", "guess")
+    kit.note("the curved concrete ramp from the service court up round a planted bed to the paved bay between the two lean-tos: its line "
+             "and width (1.8 m), rails on both sides", aerial + "; Street View Jul 2011 in words (worlds_src/street_view/sulb.yaml: a "
+             "switchback ramp with black rails from the sidewalk to a canopied door beyond the end of the lean-to, a kerbed bed between)", "measured")
+    kit.note(f"the ramp's rise ({RAMP_UP} m over 10.6 m, 1 in 13), the bed's slope and the wall at the court", lid + " (0.05 m at the ramp's "
+             "foot, 0.80 to 0.91 in the bay, 0.53 to 0.08 behind the wall)", "measured")
+    kit.note("where in the bay the door is, its size and its flat canopy's (shade hides them on the aerial); no level rest on the ramp", "chosen", "guess")
     kit.note("lettering STUDENT UNION & LIBRARY on the beam over the entrance bay", "Street View Jul 2011 in words (worlds_src/street_view/)", "seen")
     kit.note("sculpture: pad 3.7 m across at (51.0, -54.4) measured; the form (post, knot, leaning twisted blade to 5.5 m, "
              "needle to 7.5 m) from one small frame, +/- 1.5 m", aerial + "; " + photos, "guess")

@@ -48,6 +48,28 @@ What Unity's pictures still show wrong:
 8. Peregrine Hall's car park: the hatched crossing has a ramp on one side and a kerb on the other.
 9. The alley at x -119 starts bluntly in lawn; small notches in the plaza walks.
 
+## Round 8 (30 December): those nine corrected
+
+Read again on the 2023 photo, and on the 2018 laser points for heights. In the model since `feat/campus-round-8`; not yet run in Unity.
+
+| Item | What was found | Now |
+| --- | --- | --- |
+| 1 | The old ramp stood in the wrong place: the laser points show lawn 0.9 m up there. The photo shows a curved concrete ramp from the court north of it, round a planted bed, to the bay between the two low side buildings | that ramp, 1.8 m wide, 0.82 m up over 10.6 m (1 in 13), rails, landing, door, bed and the paved court at its foot |
+| 1, the check | it skipped ramps that belong to a building | `campus_ways_check.py` rolls down them too (Powers' and the Student Union's). It fails on round 7's ramp and passes on this one |
+| 2 | Three such crossings and the car park's ladder were compared with the photo; ramps and kerbs are where the photo has them | nothing changed; the spot in Unity's picture was not found again |
+| 3 | The two drives share one paved mouth | one mouth, one dropped kerb |
+| 4 | The slope stopped short of the kerb beside it | it runs on under the kerb; the ledge is at most 14 mm |
+| 3, 173rd Street | The street carried on beyond the model with one fixed width and a square end | it leaves with the width it has at the edge, cut along the edge (`CampusLifeBuilder.cs`, not compiled yet: no Unity in the cloud) |
+| 5 | The photo's ramps curve with the corner; the model can only draw straight ones | open, in the list below |
+| 6 | Mouths too wide, with ragged lawn; a kerb closed off the car park behind the middle one | three mouths with the photo's curves, and a slope down into the car park |
+| 7 | A round of kerb stood alone between two ramps at (-38, 280) | the two ramps meet at the plaza's corner, as the paving on the photo does. Whether this was the picture's spot is not certain |
+| 9 | The alley goes through to 173rd Street | drawn to the street with its own mouth; the notch in the walk west of the Student Union filled |
+
+A reviewer who had built nothing looked at every place. Left from that look: small steps where the lawn meets a dropped kerb, the alley south of
+y -430 about 0.7 m too narrow, a kerb jog at (-75, -33).
+
+Still missing: a north-south street along the model's west edge (its east kerb is at x -277, y -195 to -520 on the photo); the model has lawn there.
+
 ## To look at on campus
 
 The photo is from 2023 and does not show these clearly. Each is a guess in the model until someone has looked. x is metres east, y metres north of
@@ -55,7 +77,10 @@ the campus frame's origin.
 
 | Where | What to look at |
 | --- | --- |
-| Student Union, east door (55, 8) | how high the door is above the walk (0.45 m guessed) and where the ramp turns |
+| Student Union, east door (55, -9) | where in the bay the door is, its size and canopy; whether the curved ramp has a level rest; the wall along the bed |
+| Student Union, court at (59 to 76, -3 to 7) | the paving's edges under the trees, and whether the slope north of it has a wall |
+| Car park north of 169th Street (286 to 299, 461) | how it gets up to the sidewalk |
+| North car park's plaza corner (-38, 280) | whether both sides of the corner slope down to the car park |
 | Powers, west door | how high the ramp rises |
 | Gyte, north side (-67, 135) | the 2018 lidar shows a ramp going DOWN here, from the walk to about 1.3 m below it, under a low roof; it is not in the model yet (next round) |
 | Gyte, north-east landing | a step or level |
@@ -79,7 +104,7 @@ the campus frame's origin.
 | Woodmar Avenue (-155, -275), (-159, 243), (-232, 330) | the east walk and lawn edges under the trees |
 | Woodmar Avenue south of 173rd (y -449 east, -494, -503 east) and at y 136 | the driveway mouths under the trees |
 | Schneider Avenue (y 1, 4, 103) and the walk west of it (y 290 to 307) | driveway mouths and the walk in the shade |
-| Alleys at x -119 (south of 173rd) and x 279 (north of y -110) | what they are paved with, how far they go |
+| Alleys at x -119 (south of 173rd; hidden by branches at y -381 to -386) and x 279 (north of y -110) | what they are paved with, how far they go |
 | 169th Street corners and verge (-84, 323), (-85, 325), (-72, 283), (-41, 366), (-10, 376), (-11, 355) | island, walk or lawn |
 | North-east blocks (77, 280), (117, 305), (206, 350), (287, 384), (320, 243), (337, 244), (379, 355) | walks and drives in the shade |
 | North of Gyte (-123, 242), (-112, 251), (-94, 248), (-93, 245), (172, 212) | walk edges; at (172, 212) a ramp or a drain |
