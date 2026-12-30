@@ -281,8 +281,8 @@ def span(s):
     return f"{s / 3600:.0f} hours" if s < 172800 else f"{s / 86400:.0f} days"
 
 
-def messages(path):
-    """(topic, message, seconds) of one file in recorded order. Ends quietly where the file is cut; returns True if whole."""
+def messages(path, only=None):
+    """(topic, message, seconds) of one file in recorded order, or of the topics in `only`. Ends quietly where the file is cut; returns True if whole."""
     from mcap.records import Channel, Message, Schema
     from mcap.stream_reader import StreamReader
     from mcap_ros2.decoder import DecoderFactory
@@ -300,7 +300,7 @@ def messages(path):
                 schemas[r.id] = r
             elif isinstance(r, Channel):
                 channels[r.id] = r
-                decoders[r.id] = factory.decoder_for(r.message_encoding, schemas.get(r.schema_id))
+                decoders[r.id] = factory.decoder_for(r.message_encoding, schemas.get(r.schema_id)) if only is None or r.topic in only else None
             elif isinstance(r, Message) and decoders.get(r.channel_id):
                 yield channels[r.channel_id].topic, decoders[r.channel_id](r.data), r.log_time * 1e-9
 

@@ -109,4 +109,4 @@ were written here.
 
 1. Copy the new upstream folder over the old one (keep `LICENSE`).
 2. Re-apply the local patches above.
-3. Update the commit in this table and add a `log/LOG.md` entry.
+3. Update the commit in this table and add a log entry (`log/entries/`).
