@@ -129,7 +129,8 @@ buying or spending, and never pass a safety check that fails.
   `tests/campus_kerb_jogs_check.py`: no straight kerb steps sideways but where the photo shows it (name what it shows). Lighten the shadows (local contrast) before calling a kerb invisible.
   After touching a curb ramp, a walk's end or a crossing also `tests/campus_ramps_check.py` (each ramp in its kerb, whole, apart from the
   others, facing its crossing), and after touching any of these or a walkway line `tests/campus_graph_check.py` (the route graph in one piece,
-  no end in a street, the cart's width clear along every link, no ledge where a link passes a ramp). `graph_paths` in `worlds_src/pnw_hammond_extra.yaml` are walks for the graph only.
+  no end in a street, the cart's width clear along every link, no ledge where a link passes a ramp) and `tests/campus_ways_check.py`
+  (every painted crossing, blue access aisle and ramp leads a wheelchair on to a walk). Links are led up the ramps by `tools/campus_ramp_links.py`; the walkway lines stay the walks' middles. `graph_paths` in `worlds_src/pnw_hammond_extra.yaml` are walks for the graph only.
 - After any change to building details (`worlds_src/pnw_hammond_building_details.yaml`,
   `tools/campus_buildings.py`), run `python tests/campus_buildings_check.py` (no simulator), then `build_all.py`
   (outlines, heights, hollow shells, doors). The cart under a roof, beside columns and stopping for a table: no
