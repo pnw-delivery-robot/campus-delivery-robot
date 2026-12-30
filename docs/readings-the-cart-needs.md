@@ -18,7 +18,7 @@ within 0.05 s (not tried: `/joy`). The rates are what the programs were tested w
 | `/scan`, a full circle | safety monitor, `lidar_obstacles` | 10 a second; **0.4 s** | Slamtec RPLIDAR C1 | ready-made driver, not installed, needs Jih's yes |
 | `/lidar3d/points` | `front_clearance` (safety), `ground_points` (Nav2), `cart_position` | 5 a second; **0.5 s** | Unitree L2 | ready-made driver, not installed, needs Jih's yes |
 | `/tof/left`, `/tof/right`: near and far distance | `curb_detector` (safety) | 20 a second; **0.4 s** each | two Pololu 3415 boards (VL53L1X), package `cart_sensors` | being written (its own pull request) |
-| `/imu`: roll and pitch | `cart_position`, `lidar_obstacles` | 10 a second; never | Adafruit BNO085, package `cart_sensors` | being written (its own pull request) |
+| `/imu`: roll and pitch | `cart_position`, `lidar_obstacles` | 10 a second; never | Adafruit BNO085, package `cart_sensors` | written, not tested on hardware ([how](../cart_sensors/docs/tilt-sensor.md)) |
 | `/gps`: metres on the campus map | `cart_position` | 5 a second; never | Waveshare LG290P, package `cart_sensors` | written, not tested on hardware ([how](../cart_sensors/docs/gps.md)) |
 | `/gps/fix`: latitude and longitude | only the [log](cart-log.md) | never | the same package | written, not tested on hardware |
 | `/battery_state`, `/diagnostics` | only the log | never | the wheel program could send both | nobody has written it |
