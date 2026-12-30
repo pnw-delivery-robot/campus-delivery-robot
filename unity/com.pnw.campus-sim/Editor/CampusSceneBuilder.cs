@@ -10,10 +10,9 @@
 // Since 10 Dec 2026 (second pass, docs/unity/life.md): steps 6 (layers, Editor/CampusLayerLoader.cs), 7 (doors,
 // Editor/CampusDoorBuilder.cs), physic materials (Editor/CampusPhysicsMaterialAssets.cs, the table in
 // Runtime/Campus/CampusPhysicsMaterials.cs), the URP Volume (Editor/CampusUrpSetup.cs) and the cart's NavMesh
-// (Editor/CampusNavMeshAgents.cs). Never run in Unity either.
+// (Editor/CampusNavMeshAgents.cs).
 //
-// NEVER COMPILED OR RUN IN UNITY (written 9 Dec, reviewed 10 Dec 2026): see docs/unity/campus-import.md
-// for what was checked against source and what was not. Every step logs one "[CampusSim]" line and
+// Runs in Unity 6000.3.30f1 since 10 Dec 2026 (log/LOG.md). Every step logs one "[CampusSim]" line and
 // any failed check stops the build with a CampusBuildException that says what to do.
 //
 // The .glb is read through the AssetDatabase only; this file calls no glTFast API and would work with

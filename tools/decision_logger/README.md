@@ -65,7 +65,8 @@ About 20 minutes, once. You paste the keys into GitHub yourself; nobody else nee
    people without sending anything to Claude. Use it to fill in `people` in `config.yaml`.
 8. **Try the judgement** (below), then press "Run workflow" on "Read the chat". To catch up on older decisions, give
    it a start date.
-9. When you trust it, uncomment the two `schedule` lines in `daily.yml` and it runs every morning.
+9. When you trust it, uncomment the two `schedule` lines in `daily.yml` to run it every morning, and check the next day that it did.
+   GitHub never started ours: a scheduled Claude task presses "Run workflow" instead.
 
 ## Is it any good at judging?
 

@@ -41,7 +41,7 @@
 // The lawn is whatever a short ray down from a wheel's centre meets first marked CampusSurface "lawn": the truth
 // layer's collision_turf, 1.5 cm above the walks wherever the ground is lawn (tools/campus_ground.py).
 //
-// NEVER RUN IN UNITY. The arithmetic (LawnDragLaw) is checked by EditMode tests that need no physics
+// Compiles in Unity 6000.3.30f1 since 10 Dec 2026, run in Play mode since 18 Dec (log/LOG.md). The arithmetic (LawnDragLaw) is checked by EditMode tests that need no physics
 // (Tests/EditMode/CampusLifeTests.cs). Unity API, each checked in UnityCsReference 6000.3.30f1:
 // Modules/Physics/ScriptBindings/Physics.bindings.cs RaycastNonAlloc(Vector3, Vector3, RaycastHit[], float, int,
 // QueryTriggerInteraction), DefaultRaycastLayers, gravity; Rigidbody.bindings.cs mass, centerOfMass, isKinematic,

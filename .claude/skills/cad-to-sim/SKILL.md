@@ -30,11 +30,12 @@ unity test unity/CampusSim --mode EditMode       # LawnDragLawTests read the sta
 | `unity_bridge` tests | all pass |
 | `CampusBatch.Report` | no errors; the cart is in the scene |
 | EditMode tests | exit 0 |
-| a screenshot or Play mode look | the cart upright, wheels on the ground (Play mode never run yet: say so if not done) |
+| a screenshot or Play mode look | the cart upright, wheels on the ground (say so if not done) |
 
-Not in Unity yet: driving over lips and ramps, hard braking, sensor topics. After a change to masses, wheel or caster
-positions or braking there is no Unity test yet; `tests/drive_test.py` and `tests/brake_tip_test.py` at
-`gazebo-final` were the last evidence (`CLAUDE.md` section 6). Kinematics and mass changes: Adrian approves.
+After a change to masses, wheel or caster positions or braking, run the PlayMode tests `CartDriveTests` (lips, a ramp, hard
+stops) and `CartCampusTests`. Two of the first four fail, so `tests/drive_test.py` and `tests/brake_tip_test.py` at
+`gazebo-final` stay the evidence for lips and for tipping (`CLAUDE.md` section 6). Not in Unity yet: sensor topics and
+the anti-tip wheels. Changes to kinematics and mass do not wait for approval (D-031): mark them provisional, say why.
 
 ## Gazebo model (finalized, history)
 

@@ -5,7 +5,7 @@
 // colliders, every layer node's collider) and the doors (a DoorController per door, its hinges where the manifest
 // says, its leaves swinging to the side the manifest says).
 //
-// NEVER RUN IN UNITY: written on 10 Dec 2026 on a machine without a Unity Editor. Compiled with Roslyn (C# 9)
+// Runs in Unity since 10 Dec 2026 (log/LOG.md). Written without a Unity Editor: compiled with Roslyn (C# 9)
 // against stand-ins whose signatures were read in UnityCsReference 6000.3.30f1, com.unity.ai.navigation 2.0.17
 // and NUnit 3; the expected numbers of LawnDragLawTests were worked out in numpy from cart.json of 10 Dec 2026 and
 // cart_gazebo/plugins/terrain_drag.py's own formula (tag gazebo-final) (docs/unity/life.md, "Lawn drag"). Simulation only.

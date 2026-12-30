@@ -6,7 +6,7 @@
 // walk-around camera is replaced. The camera is tagged MainCamera, sees 1.5 km (the campus is about 600 m
 // across), gets an AudioListener when the scene has none, and URP post-processing when URP is active.
 //
-// NEVER RUN IN UNITY. Checked in UnityCsReference 6000.3.30f1: Runtime/Export/Camera/Camera.bindings.cs
+// Compiles in Unity 6000.3.30f1, and CampusBatch puts it in the scene. Checked in UnityCsReference 6000.3.30f1: Runtime/Export/Camera/Camera.bindings.cs
 // (nearClipPlane, farClipPlane, fieldOfView, depth), Modules/Physics/ScriptBindings/CharacterController.bindings.cs
 // (radius, height, center, stepOffset, slopeLimit, skinWidth), Physics.bindings.cs (Raycast), Editor/Mono/Undo/
 // Undo.bindings.cs (RegisterCreatedObjectUndo, DestroyObjectImmediate), Selection.bindings.cs (activeGameObject),

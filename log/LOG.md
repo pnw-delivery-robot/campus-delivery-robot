@@ -7,12 +7,19 @@ place was lawn 0.9 m up). One mouth for Woodmar Avenue's two drives; the alley a
 north car park's plaza corner without the lone round of kerb; the bus lane ramp's slope carried under its kerb (ledge at most 14 mm, was up to 55).
 `tests/campus_ways_check.py` also rolls down ramps that belong to a building: round 7's Union ramp fails it, Powers' and the new one pass. The ledge limit of `campus_graph_check.py` goes from 8 to 7.
 Unity code, NOT compiled (no Unity in the cloud): `CampusLifeBuilder.cs` draws the far streets as wide as they leave the model and cut along its edge, against the green line at 173rd Street.
-A test changed: `CartCampusTests` "one side on the lawn" starts at x -70.4, not -69.9, because the walk's edge moved to -70.45 in round 7. Nothing else in the grass test is touched.
+A test changed: `CartCampusTests` "one side on the lawn" starts at x -70.4, not -69.9, because the walk's edge moved to -70.45 in round 7. Nothing else in the grass test is touched by this round; the burst Jih allowed is joined in from round 7.
 Evidence, SIMULATION ONLY: @RESULT@
 A reviewer who had built nothing looked at each place from above and in 3D and found eight things; the five larger ones are corrected.
 Not done: Peregrine's hatched crossing (three such places match the photo; the spot in Unity's picture was not found), the main drive crossing's curved ramps, a street along the model's west edge at x -277,
 Gyte's north ramp that goes down, small steps where lawn meets a dropped kerb. Guesses are in `docs/reports/2026-12-27-what-marks-are-for/`.
 Next: Unity on the Mac, on Jih's yes.
+
+## 2026-12-30 (the grass test may use a short motor burst for the way back) · Claude, the campus session in the cloud · feat/campus-round-7
+Goal: Jih chose "Allow the short burst" on 30 Dec: only for driving back onto the walk, the limit per motor goes from 2.29 to 4.59 N.m (half of stall); the other grass drives keep 2.29.
+Did: `CartCampusTests.Grass_HoldsTheCartBackAndItGetsBackOntoTheWalk` sets the limit per drive. The pass line is unchanged. The same drive at 2.29 N.m still runs first and is printed beside the burst.
+The weak result stands, SIMULATION ONLY: at 2.29 N.m, what a motor may give all day, the 22.5 kg cart got 1.47 m in 20 s and stayed on the lawn; loaded to 27.5 kg it would need 2.6 N.m before it moves (worked out). The grass numbers are chosen, not measured.
+Not run in Unity yet, not even compiled there: it may still fail. The docs' older grass rows are for the 16.9 kg cart.
+Next: the next Unity run on Jih's Mac; whether a real motor can give 4.59 N.m for that long without overheating is for the bench test.
 
 ## 2026-12-30 (campus round 7 in Unity: no new failure, the cart drives the route; nine things to fix in the pictures) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-7
 Did: ran 5d6668e in Unity on Jih's Mac, in the separate copy, on Jih's go for the test only. `build_all.py` (307 s) and `BuildAll` (26 s) pass, `Report` 0 errors and 0 warnings.
@@ -36,6 +43,27 @@ crowds, 52 navigation, 31 tool and 63 bridge tests. Ledges beside ramps 42 to 8,
 Not done: not run in Unity (the bus lane ramp and the main drive's crossing ramps moved, so the route must be driven again); Gyte's north ramp, which goes down 1.3 m, is not built;
 guesses are listed in `docs/reports/2026-12-27-what-marks-are-for/` for a look on campus. Nothing pushed.
 Next: Unity on the Mac, then Jih decides on pushing.
+
+## 2026-12-30 (campus round 6 joined with main and merged) · Claude, the campus session in the cloud · feat/campus-round-6
+Goal: Jih chose "Merge both to main" on 30 Dec for round 6 (this repository and the private interiors).
+Did: joined with main at ddb6b2e, then at 7cbf41e (pull request 100: comments, settings and unused parts; the campus build does not read them). Clashes only in three Unity pages, this log, the status page and `state.yaml`: main's pages kept, every log entry of both sides kept.
+Evidence, SIMULATION ONLY: campus built again from the joined version and every check outside Unity run on it. Unity ran round 6 on 27 Dec, before the join, and round 7, which contains this join, on 30 Dec.
+Known: `Grass_HoldsTheCartBackAndItGetsBackOntoTheWalk` is red with the 22.5 kg cart; Jih allowed a short motor burst for one part of it, which follows with round 7. The route map's ids changed: whoever loads it (Andre's rerouting) must take the new file.
+
+## 2026-12-27 (stale code, comments and settings) · Claude, for Jih · clean/stale
+Goal: Jih, 27 Dec (UTC): "look everywhere for stale code, stale everything, bad info anything". This is the code; the pages are another pull request.
+Removed: seven parts nobody uses any more from `params/components.yaml` (ultrasonics, rear camera, Teensy, USB-I2C bridge, LTE router, 24 V 50 Ah
+battery: D-011, D-013, D-015; aluminium base plate: the CAD's floor is HDPE); the `--views` option of `tools/street_view_walk.py`, which wrote a file for a
+Gazebo tool that is gone; three keys of the old Discord bot (D-006) in `.env.example`; three Gazebo or solved issues in `log/state.yaml`.
+Moved: `tools/base_sizing.py` into its report of 2 Dec, the only place that uses it.
+Corrected: 22 Unity files said they had never been compiled or run in Unity (compiled since 10 Dec, in Play mode since 17 Dec); four skills still waited for Adrian's approval of mass and
+geometry (paused by D-031) or said Unity has no tests for lips and braking; `params/cart.yaml` said there is no CAD; error messages told people to
+run `colcon build` for the campus; the Pi's line in the parts list lacked routing (D-033).
+Evidence: `params/cart.yaml` has the same values; `tools/check_cart.py --quick`, the placement, power and mass tools and `base_sizing.py` print
+the same as before, apart from one corrected sentence and run times; the C# is the same once comments are taken out. Not run in Unity.
+Found, not changed: two Unity drive tests still ask for 0.9 and 0.85 m/s, but the cart does 0.60 at most since 26 Dec (`CartCampusTests` route,
+`CartDriveTests` lips), so the route test asks for more than the cart can do and the last column of the lip table no longer matches Gazebo's. They need a run in Unity.
+Next: the Gazebo-only options of `tools/gen_campus.py` and the unused C# methods, after campus round 6.
 
 ## 2026-12-27 (the position program brought up to date and merged) · Claude, for Jih · feat/cart-position
 Goal: Jih, 27 Dec: "ok sure to all", to "Position, PR 95: merge it after 91?", asked with "8 of 95 planted faults still got the cart lost without it noticing".

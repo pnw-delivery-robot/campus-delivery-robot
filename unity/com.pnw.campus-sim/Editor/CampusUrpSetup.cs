@@ -21,7 +21,7 @@
 // (supportsSoftShadows is get only), so that one is written to the serialized field m_SoftShadowsSupported, and
 // the Console says so if the field is not found.
 //
-// NEVER RUN IN UNITY. URP was checked against the URP 17.3 API reference on docs.unity3d.com (the package's
+// Runs in Unity 6000.3.30f1 since 10 Dec 2026 (log/LOG.md). URP was checked against the URP 17.3 API reference on docs.unity3d.com (the package's
 // source could not be downloaded here): UniversalRenderPipelineAsset.Create(ScriptableRendererData rendererData = null),
 // shadowDistance { get; set; }, shadowCascadeCount { get; set; }, mainLightShadowmapResolution { get; set; },
 // supportsHDR { get; set; }, supportsSoftShadows { get; } (no setter); UniversalRendererData : ScriptableRendererData,

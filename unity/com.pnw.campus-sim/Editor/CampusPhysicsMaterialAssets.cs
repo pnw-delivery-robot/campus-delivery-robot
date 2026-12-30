@@ -4,7 +4,7 @@
 // Assets/Settings/CampusPhysics/Campus_<Name>.asset, rewritten from the table on every PNW > Build Campus Scene so
 // the table stays the only source of the numbers. Every number is chosen, not measured.
 //
-// NEVER RUN IN UNITY. Checked in UnityCsReference 6000.3.30f1: Modules/Physics/ScriptBindings/
+// Runs in Unity 6000.3.30f1 since 10 Dec 2026 (log/LOG.md). Checked in UnityCsReference 6000.3.30f1: Modules/Physics/ScriptBindings/
 // PhysicsMaterial.bindings.cs (PhysicsMaterial(string), dynamicFriction, staticFriction, bounciness,
 // frictionCombine, bounceCombine), Collider.bindings.cs (sharedMaterial); Modules/AssetDatabase/Editor/
 // ScriptBindings/AssetDatabase.bindings.cs (LoadAssetAtPath<T>, CreateAsset). A PhysicsMaterial is saved with the
