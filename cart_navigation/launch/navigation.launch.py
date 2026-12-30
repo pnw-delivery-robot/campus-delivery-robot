@@ -4,6 +4,7 @@
 
 Needs: /lidar3d/points, /odom, tf (map -> odom -> base_link: nothing in this repo gives that on the real cart yet),
 /walk_map and /walk_map_wide (what is walkway; the wide one 0.10 m wider on each side), and /route.
+walk_maps:=true sends the two maps of the campus from maps/. Off by default, because every simulator here sends its own.
 Nothing moves before a route comes in, and then only through twist_mux and the safety monitor.
 """
 import os
@@ -13,6 +14,7 @@ import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
@@ -37,6 +39,8 @@ def generate_launch_description():
     sim = {"use_sim_time": LaunchConfiguration("use_sim_time")}
     return LaunchDescription([
         DeclareLaunchArgument("use_sim_time", default_value="false"),
+        DeclareLaunchArgument("walk_maps", default_value="false"),
+        Node(package="cart_navigation", executable="walk_maps", parameters=[sim], condition=IfCondition(LaunchConfiguration("walk_maps"))),
         Node(package="cart_navigation", executable="ground_points",
              parameters=[sim, {"mount": [float(v) for v in lidar],
                                "body": [float(foot[k]) for k in ("x_min", "x_max", "half_width")]}]),

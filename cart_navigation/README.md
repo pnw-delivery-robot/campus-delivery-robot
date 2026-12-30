@@ -20,6 +20,7 @@ The safety monitor keeps the last word: nothing here can make the cart drive whe
 | `config/nav2_cart.yaml` | Nav2's settings, each odd one with its reason. No reverse and no turning on the spot: nothing looks behind the cart |
 | `settings.py` | Fills in the cart's speed and outline from `params/cart.yaml` |
 | `graphs/` | The Route Server's graph of the campus walks |
+| `walk_maps`, `maps/` | What is walkway, for Nav2 and `route_feed`: see [below](#the-walk-map). Off unless you ask for it |
 
 ## Where the cart is
 
@@ -41,6 +42,59 @@ The safety monitor keeps the last word: nothing here can make the cart drive whe
 The map is an `.npz` with `points`, (N, 3) in campus metres, from one earlier drive. Nothing here makes it from a recording yet: the
 simulated one came from our test programs, and a ready-made offline mapper (GLIM, RTAB-Map) should do it for the real one.
 
+## The walk map
+
+Nav2 may only drive where `/walk_map` says walkway; the cart does not see where a path ends. Every simulator makes up its own: a band of even width
+round the route line. This is the one for the real campus. **Not tested on hardware. Nobody has measured the walks on site.**
+
+```
+built campus (build_all.py) ─► tools/walk_map.py ─► maps/pnw_hammond_walk.npz ─► walk_maps ─► /walk_map, /walk_map_wide (latched, once)
+      a laptop                     a laptop              100 kB, committed          the Pi  └─► /walk_map/state: "sent: ..." or "no walk map: ..."
+```
+
+| Question | Answer |
+| --- | --- |
+| What is walkway? | Pavement of the campus model with no step over 20 mm, 0.20 m away from every kerb that goes down, with nothing on it, wide enough for the cart, and reachable from the route |
+| Roads? | Shut, car parks too. A strip 2 m wide is open where the route or a way round crosses: 4 places, listed in the file. The first is the drive west of the Student Union, 38 m along the yellow walking lane. **There the 2 m is a choice, not an edge the cart could feel** |
+| How far does it reach? | 135 by 334 m: the route, the shortest way round each of its links, and 15 m more. 18 million cells |
+| `/walk_map_wide`? | The same with the edge 0.10 m further out, over lawn or a kerb's top; never over a step, onto a road or into a thing |
+| Memory? | A byte a cell in every program that takes it. Against a tiny map, on a cloud computer: planner and controller 87 MB more each, `route_feed` 90, `walk_maps` 34, so about 300 MB in all. The simulators' maps have 4 million cells, a quarter of that |
+| Processor? | Half a second at the start, then nothing |
+| What is not in it? | **Snow, puddles, building works, people, parked cars and bicycles, anything newer than the 2023 photo.** The lidar and the safety monitor have to see those |
+
+```bash
+python tools/unity_look/build_all.py --skip-checks && python tools/walk_map.py --look /tmp/look    # make it again, with pictures; commit the .npz
+python tests/walk_maps_check.py                                        # does the route fit? how wide is it at every metre (--json)? is the file stale?
+python tests/walk_maps_ros_check.py                                    # the real programs with a cart that only stands (ROS 2, after colcon build)
+ros2 launch cart_navigation navigation.launch.py walk_maps:=true       # on the cart. NOT together with a simulator: it sends its own
+```
+
+**It goes stale.** The file remembers the route graph it was made from. After a change of the graph the check fails and says what to run, and `walk_maps`
+sends nothing. When only the campus model changed, the check says so and the GitHub job that builds the campus compares the two.
+
+Why not Nav2's own map server: it is not in our environment, it has no checksum and does not know the route graph, and it would be two programs more.
+
+What the check found on 30 December 2026 (simulation inputs only):
+
+- The cart with 0.15 m on each side fits along the whole route but for 1 m, at 305 m: the line cuts the corner of the paving before Calumet Hall. There is
+  room west of it, and Nav2's planner takes it.
+- Walkway across the route: 2.0 m on the drive (our strip), 3.0 m to 4.1 m on most of the long walk, 1.8 m at the narrowest, on the kerb ramp before Calumet
+  Hall, which the model only assumes. The simulators' even band is 2.4 to 3.0 m.
+- If the map or the line is off by 0.3 m, the bare cart still stays on the walkway everywhere but at that corner; at 0.5 m it also leaves it for half a metre
+  at 15 m; at 1 m it leaves it for 71 m, mostly on the drive.
+
+**The first hour on the campus.** By hand, with a tape:
+
+1. `ros2 topic echo --once /walk_map/state` says `sent`, with the size of the map and the commit of the campus.
+2. Look at `/walk_map` in Foxglove or RViz over the aerial photo: does the walk lie on the walk?
+3. Push the cart along the route with the position program running. Every 20 m stop, and measure from a wheel to the edge of the walk. Compare with the map.
+4. At 17 m and 299 m, and wherever the map shows a kerb ramp: is there one, and is it as wide as on the map?
+5. On the drive: is the yellow lane still painted, and does the cart's place lie in it? This edge is painted, no sensor finds it.
+6. At 305 m: where does the paving really end?
+7. Is there anything new that the model does not have: a post, a bench, a fence?
+
+For Jih to decide: whether the cart may drive the 38 m on the drive by itself at all. Cars use it, and the lane is only paint.
+
 ## Try it
 
 ```bash
@@ -54,7 +108,7 @@ ros2 launch cart_navigation navigation.launch.py       # with control.launch.py 
 1. **What the position needs.** `/odom` from the wheels and the gyro, `/imu`, and `/gps` in campus metres, made from
    the receiver's latitude and longitude: nothing publishes them on the real cart yet. And a saved 3D map
    from a real drive with the L2.
-2. **The walk map.** `/walk_map` says what is walkway; `/walk_map_wide` is the same, 0.10 m wider on each side. Nothing makes them yet.
+2. **The walk map**, [checked on site](#the-walk-map). It comes from a photo of 2023 and nobody has laid a tape on it.
 3. The safety monitor that stops when a sensor goes silent (on `main` since pull request 74). All drives were run with it.
 4. The Unitree L2, or another 3D lidar (`points_per_sr` tells the filter how dense that one's points are).
 5. No route that doubles back within 1.6 m. In simulation the cart often stopped in such a turn; since the planner draws wider turns all 5 later tries made it.
