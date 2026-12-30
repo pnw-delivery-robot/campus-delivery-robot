@@ -1,5 +1,13 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (one campus walk becomes the trip exam's numbers) · Claude, the campus walk session in the cloud · feat/campus-walk
+Goal: one walk that measures what the exam guesses, a logger for the GPS receiver, and a script that turns the results into exam inputs.
+Did: `docs/survey/measuring-sheet.pdf`, two pages for a phone or a pen. `tools/campus_walk/`: `survey.py` turns the sheet, loose texts, Sensor Logger exports and pins into `survey.json` and a report; `gps_log.py` logs an NMEA receiver and says where it had no centimetre fix.
+The steps reach the exam only when somebody looked at the whole walk and every step can be read, because the exam takes them in place of all its guesses. "Not measured" and "nothing there" stay apart. In `docs/survey/README.md`, stop D is now D1 to D3, as on its map.
+Evidence: 305 tests on made-up data, among them damaged files and a pretended serial port; with the exam's branch laid beside it, the exam takes the output. Three checkers who had not written it found 51 faults, several of which lost a step without a word; those are corrected and are tests now. NOT TESTED ON HARDWARE: no receiver was connected, and nobody has walked the route with the sheet.
+Not done: the exam itself is untouched (`feat/whole-trip-exam`, not on main). The logger sends the receiver no corrections. A walk that covers part of the route gives the exam width and things, but no steps.
+Next: somebody walks the route with a ruler; then the exam runs again with `--survey`.
+
 ## 2026-12-30 (campus rounds 7 and 8 go to main) · Claude, the campus session in the cloud · feat/campus-round-8
 Did: Jih chose "Put both on main" on 30 Dec. Both rounds joined with main (9adfb41), no conflict. The route map's point numbers changed again: 336 points, 800 links; whoever loads it must take the new file.
 Evidence: `check_cart.py --quick`, not run before, has no failure (7 pass, 2 below aim, 2 not run); buildings, kerb evidence, crowds, route numbers and docs links pass; no new quality finding. The model is the one Unity ran at 5b67c29.

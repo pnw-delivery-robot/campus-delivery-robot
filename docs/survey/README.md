@@ -46,10 +46,18 @@ E1 were read off the 2023 photo. The fill-in copy is a Sheet in Jih's Claude acc
 | B2 | nothing: still at road level | 37 | 41.584245, -87.474976 |
 | C1 | nothing: still at road level | 49 | 41.584137, -87.474976 |
 | C2 | ramp back up, at a slant (from the photo) | 56 | 41.584069, -87.474976 |
-| D | the long walkway south | 59 to 291 | 41.583536, -87.474911 (D1 on the map) |
+| D1 | the long walkway south, which runs from 59 to 291 m | 120 | 41.583536, -87.474911 |
+| D2 | the same | 196 | 41.582852, -87.474911 |
+| D3 | the same | 271 | 41.582174, -87.474911 |
 | E1 | ramp down onto the drive north of Calumet Hall's lot (from the photo) | 293 | 41.581979, -87.474911 |
 | E2 | ramp back up (assumed) | 299 | 41.581918, -87.474911 |
 | F | Calumet Hall door, the end | 325.5 | 41.581722, -87.475018 |
+
+## The short way: two pages and a script
+
+[The measuring sheet](measuring-sheet.pdf) fits a phone or a pen: the steps and ramps first (20 minutes), then width, things in the way and the
+two phone apps. `tools/campus_walk/` turns the answers into the trip exam's `survey.json`
+([how](../../tools/campus_walk/README.md)). The long list below stays for whatever the sheet leaves out.
 
 ## How to measure
 
