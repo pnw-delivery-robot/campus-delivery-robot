@@ -1,5 +1,11 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (the cart's environment lacked a package) · Claude, for Jih · fix/cart-environment
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Found: `environment.yml` had no `vision_msgs` since Gazebo left with it (D-024), so `lidar_obstacles` and `camera_fusion` end at once in the documented environment. The whole-trip exam met it for real.
+No test saw it: the unit tests put a pretend package in its place. The safety monitor does not need it.
+Did: the package added; `robot-state-publisher`, which nothing starts, removed. New in CI: `tests/ros_programs_import_check.py` loads all nine programs of `cart_perception` and `cart_navigation` with the real packages.
+
 ## 2026-12-30 (campus rounds 7 and 8 go to main) · Claude, the campus session in the cloud · feat/campus-round-8
 Did: Jih chose "Put both on main" on 30 Dec. Both rounds joined with main (9adfb41), no conflict. The route map's point numbers changed again: 336 points, 800 links; whoever loads it must take the new file.
 Evidence: `check_cart.py --quick`, not run before, has no failure (7 pass, 2 below aim, 2 not run); buildings, kerb evidence, crowds, route numbers and docs links pass; no new quality finding. The model is the one Unity ran at 5b67c29.
