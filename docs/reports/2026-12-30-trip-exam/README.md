@@ -57,6 +57,27 @@ GPS lied 14, stopped for nothing 12, changed view 10, slab edges 9, lost its pla
 lost, and which were dangerous, is the same in both.** The corrected rules were written after the run, by whoever ran it, so they are
 worth less than frozen ones. One height in the frozen table is wrong too: "12 mm" is the edge beside the one that jammed, which was 15.
 
+## Added afterwards: a fault in how the exam drew slabs
+
+*30 December, after the result above was final. The result was not changed.*
+
+Whoever worked on the slab edges found that three of the 68 lost trips may say nothing about the cart (7131, 7137 and 7192). I checked. **The fault is real, but it explains at most
+two of the three, and the count stays 68 of 100.** Without those three it would be 65 of 97, which is the same 67 per 100.
+
+The exam drew each lifted slab as one straight board, for the lidars and the curb sensors only. The simulated wheels felt the ground plus every slab there. Over the top of a kerb
+ramp the board stuck out by up to 11 cm, and where two slabs overlap the sensors saw one of them and the wheels climbed both. In 90 of the 100 trips the two differ somewhere by 8 mm or more, mostly
+by 8 to 15 mm at the foot of a ramp. [Version 3 of the exam](../../../exam/version3/PASS_LINE.md) draws what the wheels feel. In it I drove the places again, with the same code as then:
+
+| Trip | Then | With the drawing mended | So |
+| --- | --- | --- | --- |
+| 7137, 198 m | stopped by the curb sensors at two slabs over each other, 45 mm | stopped at the same place, 3 of 3 | not the exam's fault: the edge is real there |
+| 7192, 14 m | stood at the top of the first ramp for good | gets past, 3 of 3, and jams 10 m further on at an edge of 28 mm, 3 of 3 | the exam's fault there, lost all the same |
+| 7131, 290 m | gave up on an open walk at the top of a ramp | 1 of 2 stood there again, stopped for a drop that is none; 1 of 2 went on | can't tell |
+
+Two more trips had such a place where they ended. 7188 (14 m, the top of the first ramp) stood there once more and went on once. 7196 (100 m) jammed once more at its edge of 29 mm and got over it
+once, which is as close to the limit as it was before. 7124 and 7185 were lost again in 2 of 2. All this is pieces of 30 to 50 m, few repeats, simulation only; one drive each of 7137 and 7192 was
+a whole trip, on a computer that was too busy for the exam's own rules.
+
 ## Cases that were set, not drawn
 
 14 cases, two drives each, apart from the 100 ([table](result.md)). **Right in both drives, 9:** the whole trip with nothing on it, a GPS gap of 40 s, a slab edge of
