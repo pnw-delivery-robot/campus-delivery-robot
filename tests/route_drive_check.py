@@ -52,7 +52,7 @@ class Driven(Cart):
         self.create_subscription(String, "/route/state", lambda m: self.heard.update({"/route/state": m.data}), LATCHED)
         self.start, self.hold = self.create_publisher(Empty, "/drive/resume", 10), self.create_publisher(Empty, "/drive/hold", 10)
 
-    def _asked(self, m):
+    def _asked(self, m):                               # copy on purpose: the exam is frozen and this check must run without it
         self.asked, self.asked_at = (m.linear.x, m.angular.z), time.monotonic()
 
     def _stand(self):
@@ -85,7 +85,7 @@ class Driven(Cart):
 def drive(cart: Driven, at: float, stop: float | None) -> dict:
     route = cart.way_of.route
     cart.place = (*route.at(at), route.heading(at + .5))
-    seen = {"ready": cart.wait(60, lambda: cart.says("waiting for someone to press Start") and cart.heard["/mission/state"].count(",") == 0)}
+    seen = {"ready": cart.wait(60, lambda: cart.heard.get("/mission/state") == "waiting for someone to press Start")}
     seen["it_said"] = cart.heard.get("/route/state")
     cart.wait(5)
     seen["stood_until_start"] = cart.metres == 0
