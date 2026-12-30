@@ -1,6 +1,7 @@
 """The port against a pretend terminal of the kernel's. No hardware."""
 import contextlib
 import os
+import termios
 import time
 
 import pytest
@@ -68,3 +69,11 @@ def test_a_port_that_is_missing_taken_or_too_fast(ends):
         SerialPort(path, 115200)
     first.close()
     SerialPort(path, 115200).close()
+
+
+def test_what_was_never_sent_is_thrown_away_before_the_port_closes(ends, monkeypatch):
+    """Else a board that wakes up later finds an old order. A pretend terminal hands its bytes over at once, so this only sees that the kernel is told"""
+    port, told = SerialPort(ends[1], 115200), []
+    monkeypatch.setattr(termios, "tcflush", lambda fd, what: told.append((fd, what)))
+    port.close()
+    assert told == [(port.fd, termios.TCOFLUSH)]

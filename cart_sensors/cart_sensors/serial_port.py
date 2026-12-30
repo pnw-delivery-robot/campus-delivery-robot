@@ -5,6 +5,7 @@ also when the cable is pulled, so nobody mistakes a lost port for a quiet one. N
 """
 from __future__ import annotations
 
+import contextlib
 import fcntl
 import os
 import select
@@ -60,4 +61,7 @@ class SerialPort:
             raise OSError(f"{self.path}: {e}") from e
 
     def close(self) -> None:
+        """What was not sent yet is thrown away: a board that wakes up later must not find an old order, and the kernel must not wait for it"""
+        with contextlib.suppress(termios.error):         # the cable is gone, and the bytes with it
+            termios.tcflush(self.fd, termios.TCOFLUSH)
         os.close(self.fd)
