@@ -11,7 +11,7 @@ driving (since 17 and 18 December). The last test run of `main`'s campus, on 30 
 skipped. All three campus drives pass, the lawn one only
 with a short motor burst (4.59 N.m, allowed by Jih on 30 Dec) for the way back onto the walk. Of the four cart tests two pass; slow lips and hard
 tipping fail ([why](python-bridge.md#the-cart-in-play-mode-tests)).
-**Never run:** the link between Python and Unity. Whoever tries it follows step 8 below and writes the result in `log/LOG.md`.
+**Never run:** the link between Python and Unity. Whoever tries it follows step 8 below and writes the result in a log entry (`log/entries/`).
 
 ## What is where
 

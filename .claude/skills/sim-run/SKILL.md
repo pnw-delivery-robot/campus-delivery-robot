@@ -46,7 +46,7 @@ numbers (east, north, heading, speed): the simulator's truth, never a measuremen
 
 `CampusBatch.Report` with no errors (anchors "1:1, X east, Z north", layers, doors, NavMeshes) and
 `unity test unity/CampusSim --mode EditMode` exit 0. The Python link has never been run yet
-(`log/BLOCKERS.md`): its first run is itself the result to write in `log/LOG.md`.
+(`log/BLOCKERS.md`): its first run is itself the result to write in a log entry (`log/entries/`).
 
 Not in Unity yet: the LiDARs, ToF curb sensors, IMU, GPS, the safety monitor, curb lips on the campus. Drives over lips,
 against curbs, on grass and along the route: `CartDriveTests` and `CartCampusTests` (PlayMode). Some of them are red: `CLAUDE.md` section 6 and `log/STATUS.md`.

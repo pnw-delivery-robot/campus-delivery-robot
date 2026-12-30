@@ -23,6 +23,8 @@ A new report gets a row here; `tests/docs_links_check.py` fails without it.
 | 25 Dec | [Anti-tip wheels and the frame 30 mm forward](2026-12-25-anti-tip-s30/) |
 | 25 Dec | [Ninth CAD round: front wheels that hold a hard shove, a weight budget with sources](2026-12-25-cad-round-9/) |
 | 25 Dec | [How often does the simulated cart fail, and what would fix it?](2026-12-25-failure-rate/) |
+| 30 Dec | [The trip exam: 100 whole trips from the Student Union to Calumet Hall](2026-12-30-trip-exam/) |
+| 30 Dec | [The loop that learns from every drive, proven on the exam's own drives](2026-12-30-drive-loop/) |
 | 26 Dec | [Tenth CAD round: rubber casters, 23 kg, one command that checks everything](2026-12-26-cad-round-10/) |
 | 30 Dec | [The cart for 3,500 USD, drawn to be bought and built once](2026-12-30-cad-buy-once/) |
 
@@ -33,6 +35,7 @@ A new report gets a row here; `tests/docs_links_check.py` fails without it.
 | 2 Dec | [Perception MVP on the PNW campus world](2026-12-02-perception-mvp/) |
 | 2 Dec | [Two shapes from Jih's campus videos: does the cart stop for them?](2026-12-02-campus-video-furniture/) |
 | 4 Dec | [A forward 3D LiDAR to see what the 2D LiDAR misses (issue #23)](2026-12-04-front-3d-lidar/) |
+| 30 Dec | [Can the cart stop less often for nothing? Three rules tried, all three thrown away](2026-12-30-false-stops/) |
 
 ## Where the cart may drive: walks, doors, routes
 
