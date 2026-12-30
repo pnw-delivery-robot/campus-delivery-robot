@@ -39,8 +39,9 @@ test is somebody else's, on fresh seeds from 7200 on.
 
 The walls go to the planner's and the controller's maps and nowhere else. The collision monitor and the safety monitor never hear of them.
 
-What the cart takes at its usual speed is a setting: up to 28 mm up, 24 mm down (deeper, and the curb sensors rightly call it a drop). **For the redrawn cart of pull
-request 101 start it with `edge_climbs:=0.020`**, CAD's figure. Both come from simulations.
+What the cart takes at its usual speed is a setting, `edge_climbs`. **These drives were made with the exam's cart, the one before 30 December's redraw: 28 mm up.** CAD's
+simulation gives the redrawn cart 20 mm, so that is what the program starts with now. That cart will go round more edges, and call a person at more of them. It was not driven
+here. Down it is 24 mm for both: deeper, and the curb sensors rightly call it a drop.
 
 ## What was tried
 
@@ -94,5 +95,6 @@ a 2 cm board on the floor 3 m ahead, and look at `/nav/edges_seen`.
 
 ```bash
 cd cart_navigation && python -m pytest -q test/test_slab_edges.py
-bash exam/quick.sh RUN --out OUT --repo CHECKOUT --jobs 2 --trips 7102 7115 7124 7135 7144 7148      # RUN: the exam's recorded trips
+# RUN: the exam's recorded trips. CHECKOUT: with slab_edges "true" and edge_climbs "0.028" as defaults in navigation.launch.py, for the exam's cart
+bash exam/quick.sh RUN --out OUT --repo CHECKOUT --jobs 2 --trips 7102 7115 7124 7135 7144 7148
 ```

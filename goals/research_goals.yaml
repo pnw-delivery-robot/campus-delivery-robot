@@ -6,7 +6,7 @@
 #
 # Rewritten 2026-12-26 for the current cart (docs/current-design.md). Goals about an earlier cart, a shell or parts that are
 # now chosen were taken out; their issues on GitHub keep what was found.
-# Already decided (not goals): two driven wheels and two casters (D-013), goBILDA 5204 motors (D-030), 12 V 20 Ah battery (D-015).
+# Already decided (not goals): two driven wheels and two casters (D-013), goBILDA 5204 motors (D-030), 12 V 15 Ah battery (D-034; 20 Ah in D-015).
 
 goals:
 
@@ -15,7 +15,7 @@ goals:
     team: Mechanical
     owner: Adrian
     title: Size targets benchmarked against real delivery robots
-    why: The size (760 x 560 x 875 mm limit), 192 mm drive wheels, 22.5 kg empty (limit 23) and the 19.4 L cargo box are unconfirmed.
+    why: The size (760 x 560 x 875 mm limit), 192 mm drive wheels, 20.5 kg empty (limit 23) and the 400 x 300 mm cargo box are unconfirmed.
     find:
       - Dimensions, mass, wheel size and cargo volume of Starship, Kiwibot, Serve and Coco robots
       - The width of the narrowest point on the SULB to Calumet Hall path and of campus doors (ties to RG-R1)
@@ -89,8 +89,8 @@ goals:
   - id: RG-E1
     team: Electrical
     owner: Electrical team
-    title: Confirm the 12 V 20 Ah battery
-    why: D-015 names a 12 V 20 Ah LiFePO4 pack with a 30 A limit. With the spring brakes of the current drawing it lasts about 2.4 hours on paper.
+    title: Confirm the 12 V 15 Ah battery
+    why: D-034 names a 12 V 15 Ah LiFePO4 pack with a 30 A limit. With the spring brakes of the current drawing it lasts about 1.8 hours on paper.
     find:
       - Real power draw of the Jetson, the Raspberry Pi, the sensors and the brakes, to replace the estimate
       - Whether the pack stops charging in the cold

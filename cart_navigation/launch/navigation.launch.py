@@ -16,6 +16,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 from cart_navigation.settings import for_the_cart
 
@@ -41,7 +42,8 @@ def programs(context):
         Node(package="cart_navigation", executable="ground_points",
              parameters=[sim, {"mount": [float(v) for v in lidar],
                                "body": [float(foot[k]) for k in ("x_min", "x_max", "half_width")]}]),
-        Node(package="cart_navigation", executable="route_feed", parameters=[sim]),
+        Node(package="cart_navigation", executable="route_feed",
+             parameters=[sim, {"unsure_for": ParameterValue(LaunchConfiguration("unsure_for"), value_type=float)}]),
         *([Node(package="cart_navigation", executable="edge_guide", respawn=True,
                 parameters=[sim, {"mount": [float(v) for v in lidar], "front": float(foot["x_max"]),
                                   "climbs": float(LaunchConfiguration("edge_climbs").perform(context))}])] if edges else []),
@@ -54,8 +56,9 @@ def programs(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("use_sim_time", default_value="false"),
+        DeclareLaunchArgument("unsure_for", default_value="30.0"),       # s the cart stands and waits for a sure position before it calls a person
         DeclareLaunchArgument("slab_edges", default_value="false"),      # true: go round edges between slabs (edge_guide.py). Never on the real cart yet
-        DeclareLaunchArgument("edge_climbs", default_value="0.028"),     # m, the step up this cart takes at its usual speed. CAD's figure for the
-                                                                         # redrawn cart (pull request 101) is 0.020. Both come from simulations
+        DeclareLaunchArgument("edge_climbs", default_value="0.020"),     # m, the step up the cart takes at its usual speed: CAD's simulation of the
+                                                                         # cart in params/cart.yaml. The trip exam's cart is the one before it: 0.028
         OpaqueFunction(function=programs),
     ])
