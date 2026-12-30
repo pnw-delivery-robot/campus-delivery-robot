@@ -1,5 +1,10 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (campus rounds 7 and 8 go to main) · Claude, the campus session in the cloud · feat/campus-round-8
+Did: Jih chose "Put both on main" on 30 Dec. Both rounds joined with main (9adfb41), no conflict. The route map's point numbers changed again: 336 points, 800 links; whoever loads it must take the new file.
+Evidence: `check_cart.py --quick`, not run before, has no failure (7 pass, 2 below aim, 2 not run); buildings, kerb evidence, crowds, route numbers and docs links pass; no new quality finding. The model is the one Unity ran at 5b67c29.
+Next: round 9, the thin green line at the streets' edges first.
+
 ## 2026-12-30 (campus round 8 in Unity: compiles, no new failure, the grass test passes) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-8
 Goal: Jih, 30 Dec: "Run round 8 now". The test only; nothing pushed.
 Did: ran 5b67c29 in Unity on Jih's Mac, in the separate copy. `build_all.py` (289 s) and `BuildAll` (27 s) pass with no compile error, `Report` 0 errors and 0 warnings.
