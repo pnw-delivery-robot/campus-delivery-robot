@@ -1,5 +1,8 @@
 # Spending plan under a $3,000–4,000 ceiling (2026-12-01)
 
+> **Out of date since 29 December 2026.** The cart may cost **3,500 USD in all**, and the list to buy from is [`parts-list.csv`](parts-list.csv):
+> `python tools/budget_check.py` adds it up and fails over 3,500. This page and `order-plan-v4.csv` stay as the record of the plans before.
+
 > **Plan v4 is the approved one** (D-017, 2026-12-02): plan v3 plus a forward 3D LiDAR and one corrected price.
 >
 > **Do not order the cart's parts from this page.** The drawing has changed since: other wheels and casters, and brakes that are not in this

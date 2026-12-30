@@ -46,7 +46,7 @@ scene, and what moves in it.
 
 | Menu | What it does | Code |
 | --- | --- | --- |
-| **PNW > Build Campus Scene** | the campus scene, now with the look layers, physic materials, doors, two NavMeshes and walking people (11 steps, below) | `Editor/CampusSceneBuilder.cs` |
+| **PNW > Build Campus Scene** | the campus scene, now with the look layers, physic materials, doors, two NavMeshes and walking people (steps below) | `Editor/CampusSceneBuilder.cs` |
 | **PNW > Campus Report** | what the open scene holds; now also which layers are in it, the door count and the cart's NavMesh | same |
 | **PNW > Add Cart To Scene** | the cart, now with `LawnDrag` and a `NavMeshObstacle` | `Editor/CartBuilder.cs` |
 | **PNW > Add Walk-Around Camera** | a person-height camera to walk the campus in Play mode | `Editor/WalkAroundCameraMenu.cs` |
@@ -136,11 +136,11 @@ mode Average, bounciness 0.
 | furniture | 0.45 | 0.55 | painted metal, wood and concrete benches, bins, posts |
 | tree | 0.60 | 0.70 | tree bark |
 
-What they do **not** touch: the cart's drive. Its wheel colliders carry a frictionless material with Combine =
-Minimum (`CartAgent.ConfigureBody`), its speed comes from its drive model, and the lawn's hold on it is
-`LawnDrag` below, not the lawn's friction. People are kinematic and the walk-around camera is a
-CharacterController: neither uses friction. What they do touch: the cart's body box scraping a wall, a bench or a
-car, and anything dynamic added later.
+What they do **not** touch: the cart's drive. Its tyres have the friction in `params/cart.yaml` (one number for the
+driven wheels, one for the casters), combined with the ground's by Maximum (`CartRunningGear.cs`), so this table does
+not change the cart's grip. The lawn's hold on it is `LawnDrag` below, not the lawn's friction. People are kinematic
+and the walk-around camera is a CharacterController: neither uses friction. What they do touch: the cart's body boxes
+scraping a wall, a bench or a car, and anything dynamic added later.
 
 ## Doors
 
@@ -497,16 +497,12 @@ Lawn is what a ray down from each wheel's centre meets first marked "lawn" (the 
 51 N of drag, which the 22.9 N a motor sustains (2.29 N.m on a 0.1 m wheel) holds up to 1.23 m/s, above the
 cart's top speed: the lawn would cost nothing. (`includeCasters` off shows that.)
 
-**How it slows the cart.** `CartAgent` sets the body's speed and turn rate every physics step from two wheel
-speeds, so a force on the Rigidbody would be undone a step later. Instead each side (driven wheel and caster)
-goes through a motor with a torque cap: the side's speed changes by (motor force + lawn force) / (the side's mass)
-x dt, the motor force at most torque / wheel radius. The cap is `drivetrain.motor.continuous_torque` from
-cart.json (2.29 N.m; `cart.json` gained `drivetrain.motor` in `CartConfig`). On a walk nothing changes (the drive's
-own limits ask at most 2.5 m/s2 x 8.4 kg = 21 N of a side). One side on grass pulls the cart towards the lawn.
-Without a CartAgent the law is applied as forces at the wheels, exactly as the Gazebo plugin did.
+**How it slows the cart.** Since 18 Dec the drag is a force at each wheel on the lawn, and the hinge motors answer it
+(`LawnDrag.cs`).
 
-The numbers, from cart.json of 10 Dec (16.88 kg, 165.6 N), checked by `LawnDragLawTests` and by a harness run
-outside Unity (below):
+The numbers of the first model, 16.88 kg (165.6 N, cart.json of 10 Dec), checked by `LawnDragLawTests` and by a harness run
+outside Unity (below). Today's heavier cart, 22.51 kg, barely moves on the lawn with what its motors may give all day, and does not get back
+onto the walk without a short burst (simulation only, `log/BLOCKERS.md`):
 
 | | value |
 | --- | --- |
@@ -520,8 +516,9 @@ outside Unity (below):
 | 10 s at 0.6 m/s commanded, 2.26 N.m: on a walk / on lawn | 5.83 m / 3.48 m (Gazebo: 5.91 m / 2.92 m) |
 
 The last row is the drive model's arithmetic, not a Unity run; Gazebo's 2.92 m came out of a physics engine with
-the turf's 1.5 cm lip and wheel slip, which this model does not have. The motor cap is flat; the real gearmotor's
-torque falls with speed (issue #39 in `log/BLOCKERS.md`).
+the turf's 1.5 cm lip and wheel slip, which this model does not have. The motor cap in this model is flat; the real
+gearmotor's torque falls with speed, and so does the simulated one since 18 Dec
+([python-bridge.md](python-bridge.md#the-drive-since-18-dec-running-gear)).
 
 ## Walk-around camera
 
@@ -584,7 +581,7 @@ Jih wants the campus built by an agent driving the Unity CLI, not by someone cli
 | `Screenshot` | PNGs from the campus scene: the three below, and when they are in the scene `bell_tower`, `bell_tower_close`, `nelson_northwest`, `peregrine_northwest`, `porter_south`, `street_traffic` (from the kerb behind the standing car nearest the campus's middle) and `car_park` (6 m up off the south-east corner of the stalls that come and go). The first three, placed from the manifest: `overview.png` (from the south over the buildings' box), `main_walk_south.png` (1.6 m eye height at the start of the route's longest southward stretch, looking along it), `student_union_west.png` (30 m west of the Student Union, 1.7 m up, looking at its west front). `-outDir <folder>` (default `unity/CampusSim/Screenshots`), `-width`, `-height` (default 1920 x 1080), `-hour <h>` (the clock hour to show: sun, sky, haze, lit lamps and the cars the schedule parks then; default the saved 10:00 light with the stalls empty). Needs a graphics device: no `-nographics` |
 | `Report` | `campus_report.json` in `-outDir`, or `-reportFile <path>`: layers (files there, in the scene, nodes, marked objects), marked objects by layer and surface, colliders by type, doors (in the manifest, with a controller, leaves, ids without one), both NavMeshes baked and the total area, the anchor check (100 / 100 / 10 m, handedness, worst anchor error, ok), landmarks (replaced nodes off and hit by nothing, collision-only nodes not drawn, motions against components, flags, alpha MASK materials that clip), life (clock, car pool, backdrop, sky, haze), people, cart, walker, the render pipeline, errors and warnings. It fails when there are errors |
 
-Every method logs one `[CampusBatch]` line per step (and the scene builder its 11 `[CampusSim]` lines). In a batch
+Every method logs one `[CampusBatch]` line per step (and the scene builder its `[CampusSim]` lines). In a batch
 Editor started with `-executeMethod` naming a CampusBatch method, it ends the process with `EditorApplication.Exit`:
 **0** done, **1** a step failed, **2** run BuildAll again. In any other Editor (one driven through `unity command`)
 it never exits: a failure throws, so the command fails, and `CampusBatch.LastResult` holds a one-line summary.
@@ -594,7 +591,7 @@ them after `--`; `build-run-test.md` of the unity-cli skill). From the repo root
 
 ```
 unity run unity/CampusSim --log-file /tmp/campus-build.log -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll
-# exit 2 the first time on a fresh project (URP was just switched on): run the same line again
+# if it exits 2 (URP was just switched on), run the same line again
 unity run unity/CampusSim --log-file /tmp/campus-shots.log -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.Screenshot -outDir /tmp/campus-shots
 unity run unity/CampusSim --log-file /tmp/campus-report.log -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.Report -outDir /tmp/campus-shots
 unity test unity/CampusSim --mode EditMode --output /tmp/campus-tests.xml
@@ -624,7 +621,7 @@ Checked: `-executeMethod` takes a static method in an Editor folder, and its arg
 `System.Environment.GetCommandLineArgs` (Unity Manual 6000.3, "Unity Editor command line arguments reference";
 the call itself is native, not in the C# reference); `EditorApplication.Exit(int)` in
 `Editor/Mono/EditorApplication.bindings.cs`; the CLI's `unity run` forwarding and reserved flags in the unity-cli
-skill's `references/build-run-test.md`; `script eval` and its `--timeout` in the unity-pipeline skill. Never run.
+skill's `references/build-run-test.md`; `script eval` and its `--timeout` in the unity-pipeline skill. No run of `script eval` is written down.
 
 ## Python
 

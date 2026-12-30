@@ -40,6 +40,7 @@ from tf2_msgs.msg import TFMessage
 from cart_navigation.costmap_check import shows_map
 from cart_navigation.route import Route
 from cart_navigation.walk_map_file import load, occupancy
+from cart_perception import messages
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "tools")]
@@ -200,6 +201,7 @@ def main() -> int:
     foot = yaml.safe_load((Path(get_package_share_directory("cart_description")) / "params/cart.yaml").read_text(encoding="utf-8"))["footprint"]
     graph = json.loads(wm.GRAPH.read_text(encoding="utf-8"))
     route = Route(wm.line_of(graph, wm.shortest(graph)))
+    os.environ.update(messages.environment())       # as the launch files do it: this check has to hear the cart's programs
     rclpy.init()
     cart = Cart()
     cart.place = (*route.at(0.5), route.heading(1.0))

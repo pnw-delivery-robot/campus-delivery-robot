@@ -6,6 +6,8 @@ from __future__ import annotations
 MARGIN = 0.15                                          # m beside the cart that the safety monitor keeps free, and so does the planner
 TOUCH = 0.03                                           # m round the cart for Nav2's own collision check
 
+POSITION_SWITCHES = ("cars_out", "witnesses")          # launch arguments of position.launch.py, off until somebody turns them on: see README.md
+
 
 def outline(x_min: float, x_max: float, half: float) -> str:
     return str([[x_max, half], [x_max, -half], [x_min, -half], [x_min, half]])

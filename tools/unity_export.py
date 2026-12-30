@@ -2,7 +2,7 @@
 """Export the PNW Hammond campus to Unity at exactly 1:1 scale (1 unit = 1 metre, no scale factors).
 
     python tools/unity_export.py                     # runs tools/gen_campus.py into a temp folder, then exports
-    python tools/unity_export.py --from /tmp/ue      # reuse a generator run (see GEN_ARGS below for its command)
+    python tools/unity_export.py --from build/campus  # reuse a generator run (see GEN_ARGS below for its command)
     python tools/unity_export.py --out /tmp/out --crowns none
 
 The campus generator (tools/gen_campus.py, worlds_src/) stays the source of truth. This tool reads what it

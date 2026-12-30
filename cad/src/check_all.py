@@ -7,7 +7,7 @@
     cd cad && cad run src/check_all.py --quick    # without the DXF files and the design checks of checks.py
 
 What it runs:
-- checks.py, all of it: envelope, caster sweep, drive axle, FIT (no part inside another: since round 10 the screws of the floor, the tray, D1 and the rear
+- checks.py, all of it: envelope, caster sweep, drive axle, FIT (no part inside another: since round 10 the screws of the floor, the tray and the rear
   light are drawn with their washers, so they are in it), bracket legs, screw depth in a slot (3.5 to 5.5 mm), taking apart, anti-tip, clearance;
 - cut files: every DXF is written and read back; it must have exactly the cut-outs the model means it to have (two that run together count as one,
   and fail), no open line, and at least WEB mm of material between any two cut-outs and to the edge;
@@ -16,6 +16,7 @@ What it runs:
 - the DXFs and parts.csv in the build guide's make/ folder are the ones the model gives now;
 - lists: every drawn part is in parts.csv or the saw list, every list line has a drawn part or is declared as not drawn, the counts of made files match;
 - sheets: the flat parts fit the sheets the list says to buy, 3 mm apart (sheets.py);
+- rail: every length fits on the bars the list buys, saw cuts counted;
 - lifting: the cart lifted by the bucket's rim at 2 g does not bend the tabs of the bucket's angles or pull a screw through the bucket's floor;
 - the Raspberry Pi's antenna corner has no metal within 20 mm above the floor;
 - words: the tables and numbers in build.md, make/README.md and tests.md are the model's (docs.py).
@@ -45,10 +46,10 @@ sys.path.insert(0, str(docs.REPO / "tools"))
 from truth_layer.geometry import seg_dist  # noqa: E402 - found through the path above
 
 OUT = Path(__file__).resolve().parents[1] / "checks_all.json"
-WEB = {"6061": 2.0, "HDPE": 3.0, "polypropylene": 3.0}      # least material between two cut-outs, or a cut-out and the edge, mm: chosen (the jet's stream is about 1 mm)
+WEB = {"6061": 2.0, "polypropylene": 3.0}      # least material between two cut-outs, or a cut-out and the edge, mm: chosen
 # cut-outs each plate is meant to have (inner closed lines). The floor's and the tray's are counted while they are built (hybrid_frame.EXPECT)
-CUTOUTS = {"cut_antitip_arm": 9, "cut_antitip_web": 7, "cut_brake_plate": 11, "cut_camera_plate": 8, "cut_coupon": 10, "cut_drive_plate": 19, "cut_estop_plate": 2,
-           "cut_foot_tee": 13, "cut_gps_plate": 1, "cut_l2_cheek": 5, "cut_l2_plate": 8, "cut_motor_plate": 12, "cut_outer_plate": 8, "cut_switch_panel": 10,
+CUTOUTS = {"cut_antitip_arm": 9, "cut_antitip_web": 7, "cut_brake_plate": 11, "cut_drive_plate": 23, "cut_estop_plate": 1,
+           "cut_gps_plate": 5, "cut_l2_cheek": 5, "cut_l2_plate": 8, "cut_motor_plate": 12, "cut_outer_plate": 8,
            "cut_rear_light_plate": 3}
 DRIVER = (100.0, 6.0)     # length and thickness of the straight tool that must reach a screw's head: a hex key's long leg or a driver's blade
 LIFT_G = 2.0              # a jerk when two people lift the loaded cart by the bucket's rim
@@ -198,7 +199,7 @@ def antenna_check(parts):
     """No metal within frame.PI_ANTENNA_CLEAR of the Pi's antenna corner, above the floor (rails under the floor are allowed, Electrical)."""
     x, y, z = frame.pi_antenna_corner()
     ball = bd.Pos(x, y, z) * bd.Sphere(frame.PI_ANTENNA_CLEAR)
-    floor = parts["floor_hdpe"].bounding_box().max.Z
+    floor = parts["floor_sheet"].bounding_box().max.Z
     plastic = ("floor", "tray", "pi5", "cover_", "asa_", "standoff_", "electronics_cover", "bucket", "battery", "dcdc", "sensor_", "bno", "clip_")
     near = sorted(k for k, s in parts.items() if not k.startswith(plastic) and s.bounding_box().max.Z > floor + 0.1 and overlap_volume(ball, s) > 0.5)
     return {"corner_xyz": [round(v, 1) for v in (x, y, z)], "clear_mm": frame.PI_ANTENNA_CLEAR, "metal_inside": near,
@@ -247,12 +248,17 @@ def main():
     plan = sheets.plan()
     run("sheets", ({m: {k: v[k] for k in ("buy", "have", "need", "pieces")} | {"used": round(v["used"], 2)} for m, v in plan.items()},
                    [f"{m}: the parts need {v['need']} sheet(s) of {v['buy']} with {sheets.GAP:g} mm gaps, the list buys {v['have']}" for m, v in plan.items() if v["need"] > v["have"]]))
+    bars = sheets.pack_bars([length for length, n in mf.shopping(parts)[1] for _ in range(n)])
+    run("rail", ({"bars": bars}, [f"the rails need {len(bars)} bars of {hf.BAR_MM:g} mm, the pack has {hf.BARS}"] if len(bars) > hf.BARS else []))
     run("lifting", lift_check(parts))
     run("pi_antenna", antenna_check(parts))
     run("words", ({}, docs.check(parts, allowed)))
+    beside = Path(__file__).resolve().parents[2] / "docs/reports/2026-12-24-cad-sensor-mounts/steps/drawn_from.json"
+    was, now = json.loads(beside.read_text()) if beside.exists() else {}, build_steps.stamp(parts)
+    run("step_pictures", ({}, [f"the picture of step {k} is older than the drawing: cad run src/build_steps.py" for k in now if was.get(k) != now[k]]))
     kg, n = hardware_kg(parts)
     nuts = next(c for w, _, c in mf.shopping(parts)[0] if w.startswith("slot nut M5")) - mf.SPARE_NUTS
-    results["hardware_outside_the_anti_tip_set"] = {"drawn_pieces": n, "kg": kg, "slot_nuts_for_drawn_screws": nuts, "slot_nuts_kg_at_1p5_g": round(nuts * 0.0015, 3)}
+    results["hardware_outside_the_anti_tip_set"] = {"drawn_pieces": n, "kg": kg, "slot_nuts_for_drawn_screws": nuts, "slot_nuts_kg_at_2p3_g": round(nuts * 0.0023, 3)}
     print("slot nuts for drawn screws:", nuts)
     results["failed"] = failed
     OUT.write_text(json.dumps(results, indent=2, default=str) + "\n")
