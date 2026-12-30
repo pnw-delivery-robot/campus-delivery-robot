@@ -23,7 +23,7 @@ First time on a computer: `uv tool install cad`, then `cad telemetry off` and `c
 | **put in the brake's real length** | `params/components.yaml` | `brake:` `size`, second number | over 32.7 also change `brake_spacer` (goBILDA sells 38) and `track_width` in `cart.yaml`, 4 mm more for 2 mm of brake. The check says no when it is too long |
 | use another shaft collar | `params/components.yaml` | `drive_axle:` `collar` | outside, width, shim |
 | move the main switch or a button | `params/components.yaml` | `switch_panel:` | on the right side, outside the lid |
-| another floor thickness | `cad/src/hybrid_frame.py` | `FLOOR_T` | screw lengths follow by hand: `FLOOR_SCREW`, `TRAY_SCREW`, `STOP_SCREW`, `D1_SCREW` beside it. The check says when one stands too deep or too shallow in its slot (3.5 to 5.5 mm) |
+| another floor thickness | `cad/src/hybrid_frame.py` | `FLOOR_T` | screw lengths follow by hand: `FLOOR_SCREW`, `TRAY_SCREW`, `STOP_SCREW` beside it. The check says when one stands too deep or too shallow in its slot (3.5 to 5.5 mm) |
 | move the battery, Jetson, Pi, RoboClaw... | `params/components.yaml` | `layout:` | millimetres, middle of the part |
 | swap an electronics part | `params/components.yaml` | its `size` and `mass` | |
 | corner brackets of another size | `cad/src/hybrid_frame.py` | `BRACKET_LEG` | measure a real one first; 20 to 30 mm fit today |

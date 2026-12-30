@@ -12,7 +12,7 @@ nothing about Unity.
 | Deliverable | State |
 | --- | --- |
 | The cart's design | working on paper and in simulation, **not ready to build**: two driven wheels, two casters, two small front wheels, goBILDA 5204 motors, 12 V 15 Ah battery, 20.57 kg on paper, limit 23.0, about 3,125 USD of the 3,500 it may cost ([why not ready](../docs/cart-explained.md)). The owners have not reviewed it |
-| CAD | working: 564 parts drawn, with files to cut and print and a [shopping list](../docs/parts-list.csv) that a check holds to the drawing and to 3,500 USD; every check in `tools/check_cart.py` passes |
+| CAD | working: 562 parts drawn, with files to cut and print and a [shopping list](../docs/parts-list.csv) that a check holds to the drawing and to 3,500 USD; the checks in `tools/check_cart.py` pass (the circuit boards' own check and Unity's were not run on 30 Dec) |
 | Params to the simulated cart | working: `cart.json` is written from `params/cart.yaml` and checked. The front wheels are not in Unity's cart yet |
 | The simulator in Unity | in progress: the campus, people, traffic and the driving cart run. It has no LiDAR, curb sensor, IMU or GPS, and the link to Python was never connected |
 | The campus, one to one | working: last run in Unity on 25 December with no errors; about 70 places still look wrong ([accuracy](../docs/campus-accuracy.md)) |
@@ -44,7 +44,7 @@ nothing about Unity.
 ## Known problems
 
 - Two brakes hold a loaded cart on a 1:12 ramp 2.0 times over, just our aim, with nothing to spare. Badly placed cargo tips it at 1.58 times the brakes' most
-  (aim 1.5), but only with the foam block in the front of the box: 1.1 without it (sums, not tests).
+  (aim 1.5), but only with the foam block in the front of the box: 1.15 without it (sums, not tests).
 - There is no remote stop: losing the gamepad while the cart drives itself does not stop it. The parts list keeps 45 USD for one.
 - One caster meeting a lip alone can stop a slow cart: 20 mm needs 0.5 m/s (Gazebo; Unity disagrees when slow).
 - Until the 3D LiDAR is bought and checked, the cart would drive under a bench seat. Nothing looks behind the cart.

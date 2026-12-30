@@ -14,7 +14,7 @@ from lib import params, style
 
 RAIL = 20.0
 SLOT = 6.0             # "European standard" 2020 rail takes nuts for a 6 mm slot. The seller gives no slot depth: measure the first bar
-RAIL_KG_M = 0.45       # VEVOR 10 x 1000 mm pack, 66.90 USD: 4.5 kg for ten (seller's page, stored copy of 24 Oct 2026). 6063-T5, bore 5 mm. Until 29 Dec: MISUMI HFS5-2020, 0.50 kg/m
+RAIL_KG_M = 0.45       # VEVOR 10 x 1000 mm pack, 65.90 USD: 4.5 kg for ten (seller's page, stored copy of 24 Oct 2026). 6063-T5, bore 5 mm. Until 29 Dec: MISUMI HFS5-2020, 0.50 kg/m
 BAR_MM, BARS = 1000.0, 10   # what the pack holds; tools and docs lay the saw list out on it (sheets.py)
 BORE = 5.0             # so a rail's end is tapped M6, not M5
 END_D, END_HEAD, END_HOLE = 6.0, (10.5, 3.3), 6.4     # M6 button head into a rail's end: thread, head (across, high), hole in the plate
@@ -45,11 +45,10 @@ KEY_ROOM = 34.0                              # between the front post and the Li
 POST_ROOM = 1.5                              # air round the front post where it passes the floor
 MOTOR_LEADS_X = -158.0                       # two 22 mm holes in the floor, between the battery and the lid
 ALIGN_MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
-FLOOR_SCREW, TRAY_SCREW, STOP_SCREW, D1_SCREW = 10.0, 14.0, 10.0, 25.0   # M5 lengths: floor to the rails, tray through the floor, battery stops from below, D1 through tray and floor
+FLOOR_SCREW, TRAY_SCREW, STOP_SCREW = 10.0, 14.0, 10.0   # M5 lengths: floor to the rails, tray through the floor, battery stops from below
 TRAY_SCREW_X = (-345.0, -240.0)              # the tray's four screws: on tabs that reach the lower side rails, OUTSIDE the lid, so nothing on the tray can stand on one
 TRAY_TAB = 24.0                              # width of a tab
 SLEEVE_M5, SLEEVE_M3 = (7.0, 5.2), (5.0, 3.2)        # metal sleeves through the soft tray, so a screw clamps metal and not the sheet's flutes
-D1_BODY = 11.0                               # ASSUMED thickness of the rectifier where its screw passes (GBPC case): measure, the screw must stand 3.5 to 5.5 mm in the slot
 COVER_STRAP_X = 85.0                         # the two floor slots for the strap over the Raspberry Pi's splash cover
 EXPECT = {}                                  # cut-outs each flat part is meant to have, filled as the part is built: check_all.py compares them with the outline
 
@@ -181,11 +180,12 @@ def floor_screws():
     return out
 
 
-def d1_screw():
-    """x, y of the rectifier D1: it stands over the right caster rail, and its own M5 screw goes through tray and floor into that rail's slot."""
-    x, y, _ = load_components()["layout"]["d1"]["at"]
-    assert abs(abs(y) - caster_rail_y()) < 0.01, "D1 must stand on a caster rail's middle line: its screw goes into the slot"
-    return x, y
+def d1_tie():
+    """x, y of the tray's two slots for the cable tie over the rectifier D1. A tie and not a screw: the hole in the GBPC case is for a No. 8 screw (4.9 mm by a
+    copy of its sheet), an M5 does not go through, and D1 conducts for a moment only when the power is cut: it needs no cooling."""
+    c = load_components()
+    (x, y, _), (_, wide, _) = c["layout"]["d1"]["at"], c["power"]["d1"]["size"]
+    return [(x, y + s * (wide / 2 + 4.0)) for s in (1, -1)]
 
 
 def box_holes():
@@ -241,7 +241,7 @@ def floor_holes(z):
     """Every hole and slot in the floor that must stay one of its own, as solids to take away. M5 screws into the rails: one round hole fixes the sheet,
     slots let it grow (polypropylene: about 2.6 mm over 580 mm at 30 C). A metal sleeve in each, so that the screw clamps metal and not the soft sheet."""
     out = []
-    for x, y, slot in floor_screws() + [(x, y, 1) for x, y in tray_screws()] + [(*d1_screw(), 1)]:
+    for x, y, slot in floor_screws() + [(x, y, 1) for x, y in tray_screws()]:
         d = SLEEVE_M5[0] + 0.4
         cut = rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, d)
         if slot:
@@ -409,14 +409,13 @@ def tray():
     for x, y, d, _ in box_holes():                           # the two boards: punch these from the printed outline
         s -= rod((x, y, z - 1), (0, 0, 1), TRAY_T + 2, d)
         inner += 1
-    s -= rod((*d1_screw(), z - 1), (0, 0, 1), TRAY_T + 2, 5.5)
-    inner += 1
     for x, y in f14_tie():
         s -= rod((x, y, z - 1), (0, 0, 1), TRAY_T + 2, 4.5)
         inner += 1
     slots = [(at["estop_contactor"][0], at["estop_contactor"][1] + v, 22) for v in (-26.6, 26.6)]
     slots += [(at["relay_k6"][0], at["relay_k6"][1] + v, 14) for v in (-48.5, 48.5)]
     slots += [((at[a][0] + at[b][0]) / 2, at[a][1] + v, 22) for a, b in (("relay_k2", "relay_k3"), ("relay_k9", "relay_k12")) for v in (-43.5, 43.5)]      # one strap over each pair of the four relays
+    slots += [(x, y, 10) for x, y in d1_tie()]
     for a, b, length in slots:
         s -= strap(a, b, length, z, TRAY_T)
         inner += 1

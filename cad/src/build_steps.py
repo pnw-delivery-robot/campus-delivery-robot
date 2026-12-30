@@ -18,7 +18,7 @@ from cart import place_links
 DONE, NEW = "#C4C8CE", "#F08A24"
 UPSIDE_DOWN = (2, 3)
 SMALL_FOR = {"plate": 2, "drive": 2, "motor": 2, "block": 2, "blockin": 2, "blockout": 2, "brake": 2, "res": 2, "collar": 2, "switch": 8, "tie": 2, "caster": 3, "angle": 5, "foot": 6, "mast": 6, "stop": 4, "gps": 6, "blockstop": 9, "standoff": 8,
-             "l2plate": 7, "l2": 7, "cheek": 7, "estop": 6, "light": 7, "bucket": 9, "c1": 7, "c1top": 7, "tof": 7, "tofm2": 7, "floor": 4, "tray": 8, "rc": 8, "d1": 8, "rearlight": 6, "antitip": 10, "bar": 10, "atlug": 10, "atca": 10, "atcw": 10, "atweb": 10, "atwebend": 10}
+             "l2plate": 7, "l2": 7, "cheek": 7, "estop": 6, "light": 7, "bucket": 9, "c1": 7, "c1top": 7, "tof": 7, "tofm2": 7, "floor": 4, "tray": 8, "rc": 8, "rearlight": 6, "antitip": 10, "bar": 10, "atlug": 10, "atca": 10, "atcw": 10, "atweb": 10, "atwebend": 10}
 STEPS = {  # step: (camera, how the names of its parts begin)
     1: ("35:35", ("lower_", "lidar_rail", "caster_rail", "br_low", "br_lidar", "br_caster")),
     2: ("50:40", ("drive_plate", "motor_plate", "brake", "outer_plate", "pillow_", "gearmotor", "axle", "collar", "tie_rail")),

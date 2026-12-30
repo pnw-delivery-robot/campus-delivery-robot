@@ -7,7 +7,7 @@
     cd cad && cad run src/check_all.py --quick    # without the DXF files and the design checks of checks.py
 
 What it runs:
-- checks.py, all of it: envelope, caster sweep, drive axle, FIT (no part inside another: since round 10 the screws of the floor, the tray, D1 and the rear
+- checks.py, all of it: envelope, caster sweep, drive axle, FIT (no part inside another: since round 10 the screws of the floor, the tray and the rear
   light are drawn with their washers, so they are in it), bracket legs, screw depth in a slot (3.5 to 5.5 mm), taking apart, anti-tip, clearance;
 - cut files: every DXF is written and read back; it must have exactly the cut-outs the model means it to have (two that run together count as one,
   and fail), no open line, and at least WEB mm of material between any two cut-outs and to the edge;
@@ -51,7 +51,9 @@ WEB = {"6061": 2.0, "polypropylene": 3.0}      # least material between two cut-
 CUTOUTS = {"cut_antitip_arm": 9, "cut_antitip_web": 7, "cut_brake_plate": 11, "cut_drive_plate": 23, "cut_estop_plate": 2,
            "cut_gps_plate": 1, "cut_l2_cheek": 5, "cut_l2_plate": 8, "cut_motor_plate": 12, "cut_outer_plate": 8, "cut_switch_panel": 9 + frame.later_part("headlights"),
            "cut_rear_light_plate": 3}
-KEY = (20.0, 63.0, 3.5)   # short arm, long arm and thickness over the corners of a 3 mm hex key (its standard size)
+KEY = (20.0, 48.0, 3.5)   # short arm, long arm and thickness over the corners of a 3 mm hex key; its long arm (63 mm) SAWN to 48 for the front post's low two screws
+KEY_IN = 1.6              # how far a key goes into the socket of an M5 button head, mm
+KEY_SWING = (-60, -30, 0, 30, 60)   # degrees from hanging straight down: a key must be free over more than one sixth of a turn
 DRIVER = (100.0, 6.0)     # length and thickness of the straight tool that must reach a screw's head: a hex key's long leg or a driver's blade
 LIFT_G = 2.0              # a jerk when two people lift the loaded cart by the bucket's rim
 LIFT_NEED = 1.5
@@ -152,9 +154,11 @@ def reach_check(parts, earlier=()):
         tip = max(bd.Vector(v.X - c.X, v.Y - c.Y, v.Z - c.Z).dot(d) for v in screw.vertices())
         start = bd.Vector(c.X, c.Y, c.Z) + d * (tip + 0.3)
         if name.startswith(build_steps.KEY_FROM_BELOW):
-            bend = start + d * KEY[0]
-            way = bd.Plane(origin=start, z_dir=d).location * bd.Cylinder(KEY[2] / 2, KEY[0] + KEY[2] / 2, align=hf.ALIGN_MIN) \
-                + bd.Plane(origin=bend, z_dir=(0, 0, -1)).location * bd.Cylinder(KEY[2] / 2, KEY[1], align=hf.ALIGN_MIN)
+            out = KEY[0] - KEY_IN
+            way = bd.Plane(origin=start, z_dir=d).location * bd.Cylinder(KEY[2] / 2, out + KEY[2] / 2, align=hf.ALIGN_MIN)
+            for a in KEY_SWING:
+                down = bd.Vector(0, 0, -1).rotate(bd.Axis((0, 0, 0), d), a)
+                way += bd.Plane(origin=start + d * out, z_dir=down).location * bd.Cylinder(KEY[2] / 2, KEY[1], align=hf.ALIGN_MIN)
         else:
             way = bd.Plane(origin=start, z_dir=d).location * bd.Cylinder(DRIVER[1] / 2, DRIVER[0], align=hf.ALIGN_MIN)
         wb = way.bounding_box()

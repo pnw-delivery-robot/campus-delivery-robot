@@ -94,7 +94,7 @@ def deck_search(cart: dict, comp: dict) -> list[dict]:
     parts = {k: v for grp in ("sensors", "compute", "power") for k, v in comp[grp].items()}
     z = lambda key: round(deck + parts[key]["size"][2] / 2, 1)  # noqa: E731
     old = comp["layout"]
-    here = lambda *keys: {k: old[k] for k in keys}  # noqa: E731
+    here = lambda *keys: {k: old[k] for k in keys}  # noqa: E731 - a short name used once below
     boxes = {"as drawn": here("jetson", "roboclaw"), "Jetson and RoboClaw one in the other's place": {
         "jetson": dict(old["jetson"], at=[*old["roboclaw"]["at"][:2], z("jetson")]), "roboclaw": dict(old["roboclaw"], at=[*old["jetson"]["at"][:2], z("roboclaw")])}}
     pis = {"front shelf, left (as drawn)": here("pi5", "gnss"), "front shelf, right, the GPS board left": {

@@ -120,7 +120,7 @@ anti_tip:
     friction: 0.4              # hard nylon on concrete, estimate (was 0.8 for soft rubber)
 
 cargo:
-  size: {x: 0.400, y: 0.300, z: 0.220}      # the bucket's outside, 26 L; the maker gives 19.4 L inside (360 x 260 x 218 mm). Was 0.250 high, a box with no product
+  size: {x: 0.400, y: 0.300, z: 0.220}      # the bucket's outside, 26 L; 356 x 256 x 215 mm inside at the floor, 19.6 L, of which 12.4 behind the foam block. Was 0.250 high, a box with no product
 
 sensors:
   imu:                         # Adafruit BNO085, on the deck near the axle, in front of the battery. PROVISIONAL: at -0.060 it was inside the battery

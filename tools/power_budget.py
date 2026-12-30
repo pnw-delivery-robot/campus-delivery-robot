@@ -93,7 +93,7 @@ def main():
                     "thin wire to the control board's B+ (in-line, at the contactor)": 1},
         "voltage_window_v": [10.0, 14.6],
         "voltage_notes": {
-            "RoboClaw 2x30A": "6-34 V: inside",
+            "RoboClaw 2x15A": "6-34 V: inside",
             "Jetson Orin Nano": "9-20 V at its jack: inside even without a converter; it gets 15 V from its own converter so motor dips cannot reset it",
             "Raspberry Pi 5": "5 V from its own 5 A converter",
             "motors (12 V nominal)": "a full battery is 14.4 V, 20 % over nominal: more speed, set the RoboClaw's current limit to the motor's 9.2 A stall",

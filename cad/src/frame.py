@@ -107,9 +107,9 @@ def switch_panel():
     (x, z), (w, deep, h) = s["main_switch"], power["main_switch"]["size"]
     out.append(part(box(w, deep, h, x, y1 + deep / 2, z), style.BLACK, "main_switch"))
     out.append(part(bd.Pos(x, y1 - 10, z) * turn * bd.Cylinder(4, 20), style.BLACK, "main_switch_toggle"))
-    w, deep, _ = power["panel_button"]["size"]
+    w, deep, tall = power["panel_button"]["size"]
     for (x, z), name, colour in zip(s["buttons"], ("panel_restart", "panel_release"), ("#2E9E4F", style.BLACK)):
-        body = box(w, deep - 15, 34, x, y1 + (deep - 15) / 2, z)
+        body = box(w, deep - 15, tall, x, y1 + (deep - 15) / 2, z)
         out.append(part(body, style.BOXGREY, f"{name}_body"))
         out.append(part(bd.Pos(x, y1 - ESTOP_T - 6, z) * turn * bd.Cylinder(14.5, 12), colour, name))
     if later_part("headlights"):
@@ -311,9 +311,9 @@ def floor_and_tray_screws(floor_top):
     """The screws of the floor and the tray, with their wide washers; the sleeves in the soft tray (all drawn since round 10, so the fit check sees them)."""
     parts = []
 
-    def down(name, x, y, top_z, length, washers=1):
-        """An M5 button head put in from above on wide washers; top_z is the face it stands on."""
-        w = hf.WIDE_T * washers
+    def down(name, x, y, top_z, length):
+        """An M5 button head put in from above on a wide washer; top_z is the face it stands on."""
+        w = hf.WIDE_T
         parts.append(part(bd.Pos(x, y, top_z + w / 2) * (bd.Cylinder(7.5, w) - bd.Cylinder(2.7, w)), style.METAL, f"washer_{name}"))
         parts.append(part(bd.Pos(x, y, top_z + w) * (bd.Pos(0, 0, -length / 2) * bd.Cylinder(2.5, length) + bd.Pos(0, 0, 1.375) * bd.Cylinder(4.75, 2.75)), style.DARK, f"screw_{name}"))
     for i, (x, y, _) in enumerate(hf.floor_screws()):
@@ -325,8 +325,6 @@ def floor_and_tray_screws(floor_top):
         parts.append(part(bd.Pos(x, y, floor_top + hf.TRAY_T - long / 2) * (bd.Cylinder(hf.SLEEVE_M5[0] / 2, long) - bd.Cylinder(hf.SLEEVE_M5[1] / 2, long)), style.METAL, f"sleeve_tray_{i}"))
     for i, (x, y) in enumerate(hf.roboclaw_holes()):
         parts.append(part(bd.Pos(x, y, floor_top + hf.TRAY_T / 2) * (bd.Cylinder(hf.SLEEVE_M3[0] / 2, hf.TRAY_T) - bd.Cylinder(hf.SLEEVE_M3[1] / 2, hf.TRAY_T)), style.METAL, f"sleeve_rc_{i}"))
-    dx, dy = hf.d1_screw()
-    down("d1", dx, dy, floor_top + hf.TRAY_T + hf.D1_BODY, hf.D1_SCREW, washers=2)
     return parts
 
 
@@ -417,8 +415,6 @@ def build_parts():
         allowed[f"screw_floor_{i}"] = set(rails)
     for i in range(len(hf.tray_screws())):
         allowed[f"screw_tray_{i}"] = {"lower_rail_left", "lower_rail_right", f"sleeve_tray_{i}"}
-    allowed["screw_d1"] = {"d1", "caster_rail_right", "caster_rail_left"}
-    allowed["washer_d1"] = {"d1"}                            # D1 is drawn as a box with its tabs, 23 high; the washer lies on its body, lower
     for i in range(2):
         allowed[f"screw_rearlight_{i}"] = {"mast"}
     allowed = {k: v for k, v in allowed.items() if k in parts}      # the lights are not in the first build

@@ -237,7 +237,7 @@ power:
     mass: 0.032
     size_source: "datasheet: HS series table (RS), read 2026-12-24; the table's letters matched to the shape by us"
   motor_relay:
-    part: "K2, K3 and K9 (K9 carries the brakes' 3 A, so that the E-stop contact does not): Schneider RPM22JD, 12 V coil, two changeover contacts (the second one is the interlock), each in a RPZF2 socket"
+    part: "K2, K3 and K9 (K9 carries the brakes' 3 A, so that the E-stop contact does not): bought: AutomationDirect 782-2C-12D in a 782-2C-SKT socket, 12 V coil, two changeover contacts (the second one is the interlock). Drawn to the size of the Schneider RPM22JD in a RPZF2 socket: measure one before the lid is cut"
     team: Electrical
     status: estimate
     qty: 4                              # the fourth, K12, opens the RoboClaw's side when a motor wire rubs on 12 V (Electrical, 29 Dec). The third one, K9, since the ninth round (Electrical); rated -40 to 55 C, coil 9.6 to 13.2 V (maker)
@@ -279,7 +279,7 @@ power:
     team: Electrical
     status: estimate
     qty: 1
-    size: [29.0, 29.0, 23.0]            # with its tabs; one M5 screw in the middle
+    size: [29.0, 29.0, 23.0]            # with its tabs. Held by a cable tie: its hole is for a No. 8 screw
     mass: 0.018
 
   signal_relay:
@@ -317,7 +317,7 @@ power:
     mass: 0.08                          # maker's page bluesea.com/products/7220, read 2026-12-24; the 300 A switch 6006 before it was 0.29
     size_source: "maker's page for weight and ratings, sizes typical"
   panel_button:
-    part: "S3: Schneider XB5AA31 (plastic, 37 g; the metal XB4BA31 was 80), green, restart after a stop; and S5, brake release: Schneider XB5AA21, black, springs back, three closing contacts (two more ZBE101 blocks, side by side), drawn the same size"
+    part: "bought: AutomationDirect GCX1102, green, restart after a stop (S3), and GCX1120, black, springs back, the brake release (S5), with ECX contact blocks. Drawn to the size of the Schneider XB5AA31 and XB5AA21: hold the real ones on the print first"
     team: Electrical
     status: estimate
     qty: 2
@@ -360,7 +360,7 @@ power:
     size_source: "maker's page pololu.com/product/2577/specs, read 2026-12-24"
   headlights:
     first_build: false                  # not bought and not drawn until this says true: then daylight only is over, and the cart is 0.2 kg heavier
-    part: "2 LED lights, about 3 W each, 12 V, each on one screw in the front top cross rail. LATER: not in the 3,500 USD first build, so no night driving; their weight and current stay counted"
+    part: "2 LED lights, about 3 W each, 12 V, each on one screw in the front top cross rail. LATER: not in the 3,500 USD first build, so no night driving; their weight is not counted, their current still is in the worst case"
     team: Electrical
     status: estimate                    # not on the team sheet; about $10 each
     qty: 2
@@ -409,7 +409,7 @@ power:
     size_source: "datasheet: ALEV50, read 2026-12-24"
 
 frame:
-  extrusion: {part: "2020 aluminium extrusion, one pack of ten 1000 mm bars (VEVOR, 66.90 USD)", team: Mechanical, status: estimate, section_mm: 20}
+  extrusion: {part: "2020 aluminium extrusion, one pack of ten 1000 mm bars (VEVOR, 65.90 USD)", team: Mechanical, status: estimate, section_mm: 20}
   base_plate: {part: "aluminium base plate", team: Mechanical, status: estimate}
   wheels: {part: "goBILDA Wasteland wheel 192 x 72 mm, 3616-0014-0192, x3 (2 driven + 1 spare)", team: Mechatronics, status: estimate,
            note: "PROVISIONAL pick, $39.99 on gobilda.com 2026-12-24, with hub 1313-1632-4008 ($12.99) on the gearmotor's 80 mm shaft; RG-D1 confirms"}
@@ -490,11 +490,11 @@ layout:
   radio_stop:      {at: [72, -55, 221.5], why: "front, between the GPS board and the IMU, in its own plastic box: clear of metal above, reachable without opening the lid. NOT DESIGNED YET (30 Dec 2026): the place is kept"}
   dcdc_l2:         {at: [31, -110, 222], why: "front right, outside the lidded box, mirror of the Pi's converter: short 12 V to the 3D LiDAR, less heat under the lid"}
   dcdc_5v:         {at: [15, 110, 222], why: "beside the Raspberry Pi: 5 V at 5 A runs 0.10 m, not 0.70 m"}
-  d1:              {at: [-215, -115, 219.5], why: "near the contactor, on the right caster rail's middle line: its own M5 screw goes through tray and floor into that rail"}
+  d1:              {at: [-215, -115, 219.5], why: "near the contactor, on the right caster rail's middle line: a cable tie through two slots in the tray holds it"}
   fuse_f1:         {at: [-62, -82, 220.5], why: "on the floor right of the battery, outside the lid: within 180 mm of the battery's plug, reachable without opening anything"}
   dcdc_24v:        {rot90: true, at: [-34, -135, 219], why: "on the floor right of the battery, outside the box: sealed, and it warms up while the brakes are held off"}
 
 # The main switch, the green restart button and the brake release, on a 1/8 in plate outside the right lower rail: reachable with the lid on
 # and the bucket full. x and z in mm; the plate stands on the rail's outer face. It did NOT move forward with the frame on 25 Dec (S30): 30 mm further
 # forward its lower edge would stand 1.8 mm beside the top of the right tyre. Here it is behind the tyre's top, as before.
-switch_panel: {x: [-150, -55], z: [186, 300], main_switch: [-130, 259], switch_slot: [16, 28], buttons: [[-80, 240], [-80, 278]], lamps: [[-108, 232], [-108, 257], [-108, 282]], screws_x: [-140, -104, -66], light_switch: [-131, 217]}
+switch_panel: {x: [-150, -55], z: [186, 300], main_switch: [-130, 259], switch_slot: [16, 28], buttons: [[-80, 231], [-80, 281]], lamps: [[-108, 232], [-108, 257], [-108, 282]], screws_x: [-140, -104, -66], light_switch: [-131, 217]}

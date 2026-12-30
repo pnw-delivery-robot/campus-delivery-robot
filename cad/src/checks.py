@@ -360,7 +360,7 @@ def taking_apart(named):
     """Can it be opened, bucket and rails in place?"""
     lid = way_out(named, ("electronics_cover", "electronics_cover_fan"), ("none",), LID_WAY)
     on_tray = ("tray_sheet", *(k for k in load_components()["layout"] if k not in hf.ON_FLOOR))
-    tray = way_out(named, on_tray, ("electronics_cover", "screw_", "washer_tray", "washer_d1"), TRAY_WAY)
+    tray = way_out(named, on_tray, ("electronics_cover", "screw_", "washer_tray"), TRAY_WAY)
     battery = way_out(named, ("battery",), ("battery_strap",), BATTERY_WAY)
     ok = not lid and not tray and not battery
     return {"battery_way_mm": BATTERY_WAY, "battery_hits": battery, "lid_way_mm": LID_WAY, "lid_hits": lid, "tray_way_mm": TRAY_WAY, "tray_hits": tray, "pass": ok}, ok
@@ -371,6 +371,7 @@ def adjusts(named):
     out = {}
     for what, (move, on, ends) in ADJUST.items():
         moving = tuple(k for k in named if any(k == m or k.startswith(m + "_") for m in move))
+        assert moving, f"ADJUST: the drawing has no part named {move}"
         out[what] = {str(e): way_out(named, moving, on, (e,), step=1e3) for e in ends}
     b = named["battery"].bounding_box()
     big = max(load_components()["power"]["battery"]["fits"].values())

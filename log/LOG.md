@@ -5,7 +5,7 @@ Goal: Jih, 29 Dec: "we have areal budget constraint and you blew it off so much,
 Did: the cart drawn again for what it may cost, tools and every stop included. One kind of rail from ten 1 m bars, posts screwed straight to the frame, every plate from two sheets for a band saw and a drill press,
 a 130 mm foam block in the front of the cargo box, the 15 Ah battery, the brakes drawn the way their maker's drawing shows, places for the GPS board, the borrowed Jetson and the remote stop. No camera and no lights in the first build.
 `docs/parts-list.csv` is the shopping list; `tools/budget_check.py`, also in `tools/check_cart.py`, fails over 3,500 USD, on a line without a price, and when the drawing needs a part no line buys.
-Evidence, on paper only: 3,125 USD, about 450 guessed; 20.57 kg (was 22.51); tipping 1.58 (was 1.12, aim 1.5); two brakes 2.00 (was 1.86, aim 2, nothing to spare); `cad/src/check_all.py` and `tools/check_cart.py` pass. Nothing built or weighed, no trip simulated.
+Evidence, on paper only: 3,125 USD, about 640 in lines with a guess; 20.57 kg (was 22.51); tipping 1.58 (was 1.12, aim 1.5); two brakes 2.00 (was 1.86, aim 2, nothing to spare); `cad/src/check_all.py` and `tools/check_cart.py` pass (not run: the boards' KiCad check, Unity's). Two other agents attacked it (`review.md`): nine faults, fixed or written down. In the 24 Dec simulation it fails as often as the cart before (12.2 and 12.1 % of 1,500 trips). Nothing built or weighed.
 Not done: the frozen exam on this cart; the remote stop's design; everything in the page of guesses, `docs/reports/2026-12-30-cad-buy-once/`.
 
 ## 2026-12-27 (the position program brought up to date and merged) · Claude, for Jih · feat/cart-position

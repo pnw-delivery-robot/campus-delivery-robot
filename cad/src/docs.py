@@ -30,7 +30,7 @@ NO_NUT = mf.NO_NUT
 # what each group of drawn screws holds; the key is the second word of the screw's name (screw_KEY_...)
 WHERE = {"plate": "drive plates to the lower side rails", "antitip": "anti-tip arms to the lower side rails", "tie": "drive plates into the ends of the two tie rails",
          "bar": "anti-tip arms into the ends of the bumper's rail", "caster": "casters, up into the rails", "floor": "floor to the rails", "stop": "battery stops, up through the floor",
-         "tray": "electronics tray, through its tabs and the floor into the lower side rails", "d1": "rectifier D1, through tray and floor into the right 290 rail", "switch": "switch panel",
+         "tray": "electronics tray, through its tabs and the floor into the lower side rails", "switch": "switch panel",
          "estop": "E-stop plate to the mast", "rearlight": "rear light's plate to the mast", "gps": "GPS plate into the mast's top end", "foot": "front post, straight through each rail into the two cross rails behind it",
          "mast": "rear mast and the short rail beside it, straight through into the two rear cross rails", "blockstop": "stops behind the foam block, through the box's side walls", "cheek": "3D LiDAR's two side plates", "l2plate": "3D LiDAR's plate to its two rail pieces",
          "angle": "the bucket's two angles to the top side rails",

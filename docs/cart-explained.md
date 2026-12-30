@@ -12,7 +12,7 @@ One page for a new teammate: what it does, why each part is there, and how sure 
 | --- | --- | --- |
 | Size | 757 x 554 x 868 mm | drawing |
 | Weight | 20.6 kg empty (limit 23), 5 kg of cargo | published weights and drawn volumes; about 2.6 kg guessed, the casters alone 2 kg |
-| Price | 3,125 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), about 450 of it guessed; `python tools/budget_check.py` adds it up and fails over 3,500 |
+| Price | 3,125 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), about 640 of it in lines with a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
 | Speed | 0.55 m/s, never over 0.60 | chosen: at more, simulated carts had no motor power left to steer |
 | Driving time | 1.8 h on the flat, 1.4 h up a steep ramp | calculated |
 
@@ -52,7 +52,7 @@ Worst case on paper: 28.2 A of the battery's 30.
 | Part | Why this one | What was rejected | How sure |
 | --- | --- | --- | --- |
 | Two driven wheels, two casters | it turns, with few parts of our own | six wheels on rocker arms: did not turn; four fixed wheels: turned only near stall ([D-013](../log/DECISIONS.md)) | simulated |
-| Motors: 2 goBILDA 5204, 71.2:1 | steep ramp at 1.40 N·m of 9.2 at stall; 80 mm shaft reaches through two bearings | 5203: shaft 24 mm; RobotShop's planetary motor: 20 A at stall, heavier wire and driver; Pololu 37D: too weak ([D-030](../log/DECISIONS.md)) | maker, calculated. How long it may work warm: guess |
+| Motors: 2 goBILDA 5204, 71.2:1 | steep ramp at 1.30 N·m of 9.2 at stall; 80 mm shaft reaches through two bearings | 5203: shaft 24 mm; RobotShop's planetary motor: 20 A at stall, heavier wire and driver; Pololu 37D: too weak ([D-030](../log/DECISIONS.md)) | maker, calculated. How long it may work warm: guess |
 | Wheels: goBILDA 192 mm | first pick with a matching hub; no air to lose | a 200 mm air tyre with no product behind it | guess, owners to confirm |
 | Casters: Zoro 406P71, 6 in, rubber | softer and quieter, for sensors and people ([D-032](../log/DECISIONS.md)); $20 each, in a US shop | Blickle LKPA-VPA 150G: price only by quote. 125 mm casters: failed the 30 mm lip | size: shop page. Its **weight is a guess**, 1.0 kg each; lip simulated |
 | Brakes: StepperOnline SWB-03, one a wheel | holds without power; short; $33 each | Miki Pulley: quote only, too long by 1.1 mm; Inertia Dynamics: too heavy; pin or pad: shock, wet tyres ([`brake.md`](reports/2026-12-24-whole-cart-check/details/brake.md)) | torque and length: maker's drawing, not measured. Hold on 1:12: calculated, 2.0 times what is needed, aim 2, nothing to spare |
@@ -72,7 +72,7 @@ Worst case on paper: 28.2 A of the battery's 30.
 
 - **Tested on real hardware: nothing.** Program tests run on a computer: motor driver, start test and brake watch (`cart_base/`, 104) and seeing (`cart_perception/`, 153). `cart_base` is not connected to the cart's software yet.
 - **Simulated:** driving the route, turning, curbs, furniture, shoves, faults. In the last frozen test of 25 Dec about 32 of 100 whole trips did not arrive without help, and 11 to 16 % of the hard trips failed or were dangerous; the goal is under 5 % ([failure rate](reports/2026-12-25-failure-rate/README.md)). The drawing of 26 Dec was tried on part of those trips and did no worse than that cart; the one of 30 Dec has not been simulated yet. If the walkways are as flat as Jih remembers them (nobody measured), about 95 of 100 simulated trips arrive alone, with steering that exists only in the simulators.
-- **Checked on the drawing:** 564 parts, none inside another; a tool reaches all 178 screws; everything drawn has a line on the shopping list; the stop circuit with one part broken at a time, and in pairs.
+- **Checked on the drawing:** 562 parts, none inside another; a tool reaches 177 of 185 screws (eight have no head drawn); everything drawn has a line on the shopping list; the stop circuit with one part broken at a time, and in pairs.
 - **Calculated:** weight, balance, tipping, brakes, motors, battery, arms ([30 Dec](reports/2026-12-30-cad-buy-once/README.md)).
 
 ## Not ready to build: what is left
@@ -87,7 +87,7 @@ Worst case on paper: 28.2 A of the battery's 30.
 
 **Not good enough on paper:**
 
-- Two brakes hold 2.0 times what a steep ramp needs, just what we want, **with nothing to spare**: 0.05 kg more and it is under. One alone does not hold: with one dead, do not drive.
+- Two brakes hold 2.0 times what a steep ramp needs, just what we want, **with nothing to spare**: any extra weight and it is under. One alone does not hold: with one dead, do not drive.
 - Tipping forward with badly placed cargo, braking down a steep ramp: 1.58 times the brakes, we want 1.5. **Without the foam block in the box it is 1.1.**
 - A runaway motor is stopped in 0.5 to 0.8 m on the flat. Keep everyone 1.5 m away.
 

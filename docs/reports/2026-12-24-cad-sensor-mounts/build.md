@@ -53,9 +53,8 @@ A flat ladder of nine rails, all lying on the table. Work on a flat table, right
 | cross rail under the battery (360) | top | 2 | floor to the rails 2 |
 | 76 rail in the nose | top | 1 | 2D LiDAR's printed stool to the rails 1 |
 | left 290 rail | underside | 2 | casters, up into the rails 2 |
-| right 290 rail | top | 1 | rectifier D1, through tray and floor into the right 290 rail 1 |
 | right 290 rail | underside | 2 | casters, up into the rails 2 |
-| **all** | | **63** | |
+| **all** | | **62** | |
 <!-- /cad:nuts_frame -->
 
 The eight nuts for the battery stops are not in this table: they go into the stops themselves, in step 4.
@@ -80,7 +79,7 @@ Screw two brown resistors to the inside of each drive plate, one lying above the
 
 **Hub first, wheel second:** once the wheel is on, its clamp screw is hard to reach. Slide the 3.5 mm ring on the shaft, then the hub, flat side outwards. **Push the hub hard against the ring, and the ring against the bearing**, and tighten its clamp screw. The ring keeps the wheel from
 moving in; the thin collar on the other side of that bearing keeps it from moving out. Pull and push the hub: it must not move. Then hold the wheel against it and put in the four M4 x 14 from the outside.
-Casters: four M5 x 10 each, **one large washer, 20 mm across and 2 mm thick, under each head**, up into the nuts in the undersides of the 600 and the 290 rails. Not longer: an M5 x 12 touches the bottom of the slot before it clamps. The caster's plate is drawn 4 mm thick; if the real one is thinner or thicker, tell the team before tightening. The casters have rubber tyres (decided 26 Dec). **Weigh them:** they are drawn as 1.0 kg each, and the brakes hold twice the cart's pull on a ramp only up to 20.6 kg for the whole empty cart.
+Casters: four M5 x 10 each, **one large washer, 20 mm across and 2 mm thick, under each head**, up into the nuts in the undersides of the 600 and the 290 rails. Not longer: an M5 x 12 touches the bottom of the slot before it clamps. The caster's plate is drawn 4 mm thick; if the real one is thinner or thicker, tell the team before tightening. The casters have rubber tyres (decided 26 Dec). **Weigh them:** they are drawn as 1.0 kg each, and the brakes hold twice the cart's pull on a ramp only up to 20.57 kg for the whole empty cart, which is what it weighs on paper.
 **Good when:** 5 mm of air between tyre and frame, and both casters swing all the way round. Turn it over.
 
 **Then the rock test, it matters more than it looks.** On a floor you know is flat, press on each corner. If the cart rocks, one caster is high: put thin washers under all four screws of the short one until nothing rocks and a sheet of paper is gripped under all four wheels. In the simulator a caster 3 mm off made a drive wheel lose grip, and more trips failed.
@@ -139,7 +138,7 @@ Slot nuts first:
 | **all** | | **16** | |
 <!-- /cad:nuts_posts -->
 
-**Front post:** two **568** rails side by side, 40 mm across together. They stand on nothing: they lean flat against the **front** of two cross rails, the lower one at the drive axle and the front top one, their feet level with the underside of the frame; the floor has a window for them. Each rail is held by two M5 x 25, straight through it from the front, a wide washer under each head, into a nut in the slot of the cross rail behind: one 10 mm above the foot, one 180 mm higher. Turn the low two with a hex key whose long arm hangs down below the frame. The front post has 4 M5 x 25 in all.
+**Front post:** two **568** rails side by side, 40 mm across together. They stand on nothing: they lean flat against the **front** of two cross rails, the lower one at the drive axle and the front top one, their feet level with the underside of the frame; the floor has a window for them. Each rail is held by two M5 x 25, straight through it from the front, a wide washer under each head, into a nut in the slot of the cross rail behind: one 10 mm above the foot, one 180 mm higher. **The low two need a 3 mm hex key with its long arm sawn off to 48 mm:** short end in the screw, long end hanging down. Any longer and it hits the rail between the drive plates. To feel 4 N.m on it, hook the luggage scale on the end of that arm and pull square to it with 9 kg. The front post has 4 M5 x 25 in all.
 
 **Rear mast.** The rear mast (20 x 20, 640 long) leans in the same way against the **back** of the two rear cross rails, tapped end up, its foot level with the underside of the frame. Beside it on the right, against it, the **235** rail, foot level too: it takes the worst of a hard slap on the stop button. The two together have 4 M5 x 25, from behind.
 
@@ -198,8 +197,8 @@ Strap and wire everything on the tray at a desk. The tray is 4 mm corrugated pla
 **What is screwed to the tray, before it goes in:** push a metal sleeve (7 mm outside, 8 long, it goes through the floor too) into each of the four tab holes, and a small one (5 mm outside) into each of the RoboClaw's four holes: the sleeves carry the screws' force, so the soft sheet is not crushed. The two circuit boards on 6 mm stand-offs (M3 x 10 from below), the fuse block (two M4 x 12 flat heads from below), the RoboClaw (four M3 x 12 on 6 mm nylon stand-offs). Everything else is held by hook-and-loop straps through the tray's slots.
 
 **Tray in:** from the left, held 32 mm above the floor so it passes over the frame's brackets, then straight down. Four M5 x 14 with wide washers through the tabs and the floor into the nuts in the top slots of the two 600 rails, 95 and 200 mm from the rails' rear ends. The four screws stand outside the lid, so you reach them with the lid on. Snug only, about 1.5 N.m.
-**The rectifier D1** (the square black block with one hole in its middle) stands on the tray over the right 290 rail. Its own screw, one M5 x 25 with two wide washers, goes through D1, the tray and the floor into a nut in that rail's top slot. Heat paste under D1 is not needed.
-**Tray out:** lid off, unplug, D1's screw and the four tab screws out, straight up 32 mm, out to the left. The bucket and its two angles can stay.
+**The rectifier D1** (the square black block with one hole in its middle) stands on the tray, held by a cable tie through the two slots beside it. No screw: its hole is made for a thinner one than M5. It works for a moment only, when the power is cut, so it needs no cooling.
+**Tray out:** lid off, unplug, the four tab screws out, straight up 32 mm, out to the left. The bucket and its two angles can stay.
 
 The Raspberry Pi and the small IMU board sit on the floor, in front of the battery on the left, on nylon stand-offs through the floor with a nylon nut below: four of 10 mm for the Pi, four of 5 mm for the IMU.
 **The Pi lies with its USB sockets towards the cart's middle.** Its Bluetooth antenna (for the gamepad) is then in the outer front corner, 20 mm from any metal: do not turn it, and never put a metal cover over it.
@@ -210,10 +209,11 @@ The Pi's small converter stands behind the Pi on two M2 x 12 with 4 mm spacers a
 **Fuse F1** (30 A, the battery's own) is in a holder in the wire, strapped to the floor right of the battery, outside the lid: you can change it without opening anything.
 
 **On the tray, under the lid:** the big relay (K1), four relays in sockets (K2, K3, K9, K12), the low-battery relay (K6), the fuse block with its minus bar, D1, the RoboClaw, the control board (relays K4, K5, K8, the heartbeat circuit and the temperature switch TH1 are on it) and the brake board (relays K7, K10 and K11, capacitor C1 lying down with its resistor R5, the two current sensors). The brakes get their power through K9 and K11, one after the other, so one stuck relay cannot hold them off. Fuse F14 (1 A) is in a small holder in the wire beside K1; a cable tie through the two small holes in the tray holds it. R5 can get very hot if C1 fails: keep it 10 mm clear of plastic and wires.
-**Every electrical part, also the small ones,** is a line in [`make/parts.csv`](make/parts.csv) marked **Electrical decides**: fuses F1, F2, F4 to F11, F13 and F14 (there is no F3 and no F12; F11, 5 A, is the brakes'), diodes, resistors, capacitor, lamps, wire. The circuit is [`wiring.md`](../2026-12-24-whole-cart-check/details/wiring.md).
-Many of these boxes have guessed sizes. Lay the real parts on `cut_tray` printed on paper at 100 % before cutting it.
+**Every electrical part, also the small ones,** is a line in [`make/parts.csv`](make/parts.csv) marked **Electrical decides**: fuses F1, F2, F4 to F11, F13 and F14 (there is no F3 and no F12; F11, 5 A, is the brakes'), diodes, resistors, capacitor, lamps, wire. The circuit is [`wiring.md`](../2026-12-24-whole-cart-check/details/wiring.md); its part names are older than the shopping list, see the note at its top.
+Many of these boxes have guessed sizes. Lay the real parts on `cut_tray` printed on paper at 100 % before cutting it. **Do not cut the tray before both circuit boards exist:** nobody has laid them out yet, and their holes are drawn from a plan.
 **Cables:** clip the motors' leads to the frame 30 mm from each motor, and clip every plug of the Pi and the Jetson within a hand's width, so a tug does not pull on the socket. Keep the two brakes' wires apart: one along the left of the floor's middle line, one 25 mm to the right of it, each in its own row of clips. These clips are not drawn.
 
+**Hold both real buttons, with their contact blocks, on the printed panel before you drill it:** they are drawn 42 mm high with 8 mm between them, and that is not their maker's figure.
 **The switch panel** goes on the right side of the cart, outside the lid: main switch (a breaker with a black toggle), green restart button, brake release button, and three lamps: amber = brakes off, red = motor power on, white = press green now. **Press green only when the white lamp stays on:** before that the cart tests its own stop circuit, 5 to 20 seconds. Start on level ground. Three M5 x 8 with threadlock into the outer slot of the right 600 rail. You can reach all three with the lid on.
 **The brake release lets the cart roll.** Use it only to push the cart by hand, never on a slope. Its button must spring back by itself.
 
@@ -228,7 +228,7 @@ Battery between its four stops, not connected until the wiring has been checked 
 ![Step 9](steps/step_9.png)
 
 Stand the bucket on its two angles. Drill four 5.5 mm holes in its floor, over the inner holes of the two angles, and put in the bucket's four screws (M5 x 16) from above with wide washers, lock nuts underneath. The floor is drawn 5 mm thick; if the real one differs, choose the screw again: it must come through the nut.
-**Then the foam block, it is not packing material:** it keeps 5 kg of food from standing right over the drive axle, where a hard stop on a ramp would tip the cart. Stiff insulation board, stacked and taped to 130 mm, the full width and height of the box, two small pockets pressed into its underside for the front screw heads. Push it against the box's **front** wall. Behind it four M5 x 12 through the side walls, heads outside, so it cannot slide back. Write "never take out" on it.
+**Then the foam block, it is not packing material:** it keeps 5 kg of food from standing right over the drive axle, where a hard stop on a ramp would tip the cart. Stiff insulation board, stacked and taped to 130 mm, the full width and height of the box, two small pockets pressed into its underside for the front screw heads. Push it against the box's **front** wall. Behind it four M5 x 12 through the side walls, heads outside, so it cannot slide back. Write **"never take out, nothing on top"** on it: its top is a shelf level with the rim, and 5 kg up there brings the tipping margin from 1.58 down to 1.26, under the 1.5 we ask.
 **Do not lift the cart by the bucket's rim.** Nobody has published how strong the rim is. The large washers of step 5 are there in case somebody does it anyway.
 
 ## 10. Anti-tip wheels and bumper 

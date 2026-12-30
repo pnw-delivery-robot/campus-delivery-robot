@@ -1,7 +1,8 @@
 """The wires of the cart: writes wire_list.csv and three top-view drawings (layout_1_power, layout_2_stop_loop, layout_3_signals, .svg), all from the table below.
 Length = square path between the boxes (x, y and height) x 1.25 + 100 mm, up to the next 0.05 m. Measure with string before cutting. DRAFT, nothing built.
-The places are those of the CAD at the end of round 10 (params/components.yaml, layout), which has the last word: D1 at y -115 (asked -124: a tray screw),
+The places are those of the CAD of 30 Dec 2026 (params/components.yaml, layout), which has the last word: D1 at y -115 (asked -124: a tray screw),
 F1's holder on the floor right of the battery at (-62, -82), the Raspberry Pi turned a quarter (USB sockets to the cart's middle). F14 is as asked on 26 Dec.
+NOT IN THE LIST YET, their wires are drawn by the electrical group: relay K12, and the second brake resistor of each side (R44, R45). Do not wire those from here.
 New wires go at the END of the table, so that the numbers written on the wires and in the texts stay.
     python wire_list.py [folder]        # open each svg in a browser for the png"""
 import csv, heapq, math, sys

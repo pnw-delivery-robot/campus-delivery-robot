@@ -33,7 +33,7 @@
     "pass": true
   },
   "fit": {
-    "parts": 564,
+    "parts": 562,
     "overlapping": [],
     "pass": true
   },
@@ -43,8 +43,8 @@
     "pass": true
   },
   "screw_depth_mm": {
-    "screws": 95,
-    "least": 3.6,
+    "screws": 94,
+    "least": 3.8,
     "most": 5.02,
     "limits": [
       3.5,

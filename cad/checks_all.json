@@ -124,8 +124,8 @@
         "need_mm": 2.0
       },
       "cut_floor": {
-        "cut_outs": 54,
-        "meant": 54,
+        "cut_outs": 53,
+        "meant": 53,
         "open_lines": 0,
         "least_web_mm": 3.3,
         "at": [
@@ -135,8 +135,8 @@
         "need_mm": 3.0
       },
       "cut_tray": {
-        "cut_outs": 27,
-        "meant": 27,
+        "cut_outs": 28,
+        "meant": 28,
         "open_lines": 0,
         "least_web_mm": 4.4,
         "at": [
@@ -150,7 +150,7 @@
   },
   "reach_and_order": {
     "result": {
-      "screws": 178,
+      "screws": 177,
       "driver_mm": [
         100.0,
         6.0
@@ -170,7 +170,7 @@
   },
   "lists": {
     "result": {
-      "drawn_parts": 564
+      "drawn_parts": 562
     },
     "faults": []
   },
@@ -181,7 +181,7 @@
         "have": 1,
         "need": 1,
         "pieces": 14,
-        "used": 0.65
+        "used": 0.67
       },
       "1/4 in 6061-T6": {
         "buy": "1/4 x 12 x 24 in",
@@ -299,10 +299,10 @@
     "faults": []
   },
   "hardware_outside_the_anti_tip_set": {
-    "drawn_pieces": 318,
-    "kg": 0.585,
-    "slot_nuts_for_drawn_screws": 95,
-    "slot_nuts_kg_at_2p3_g": 0.218
+    "drawn_pieces": 316,
+    "kg": 0.578,
+    "slot_nuts_for_drawn_screws": 94,
+    "slot_nuts_kg_at_2p3_g": 0.216
   },
   "failed": []
 }

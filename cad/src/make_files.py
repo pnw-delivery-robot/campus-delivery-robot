@@ -47,7 +47,7 @@ CASTER = params.load()["caster"]            # the option named on one line of pa
 CASTER_WHAT = (f"swivel caster 150 mm, {'nylon wheel' if CASTER['option'] == 'nylon' else 'rubber tyre'}, plate about 92 x 64 mm, {CASTER['wheel_mass'] + CASTER['fork_mass']:.1f} kg drawn "
                "(rubber decided 26 Dec 2026, D-032; the nylon-wheel one fits the same holes: one line in params/cart.yaml; weigh the first one and measure its offset, 40 mm drawn)")
 BOUGHT = [
-    ("gnss_ground_plate", "", ""), ("jetson", "Jetson for the detector: hoped for as a loan from the lab, not arranged, 0 USD. The cart drives and stops without it", "NVIDIA Jetson Orin Nano"), ("pi5", "robot computer, 4 GB, with its active cooler", "Raspberry Pi 5"),
+    ("gnss_ground_plate", "", ""), ("jetson", "Jetson for the detector: hoped for as a loan from the lab, not arranged, 0 USD. The cart drives and stops without it", "NVIDIA Jetson Orin Nano"), ("pi5", "robot computer, 4 GB, board only", "Raspberry Pi 5"),
     ("sensor_c1", "2D LiDAR", "Slamtec RPLIDAR C1"), ("sensor_l2", "3D LiDAR (approved, D-017; not ordered)", "Unitree 4D LiDAR L2"),
     ("sensor_tof", "curb sensor board", "Pololu VL53L1X time-of-flight carrier"), ("gnss_antenna", "GPS antenna with its lead: comes in the GPS kit; its plug and size are not published", "in the kit"), ("gnss", "GPS receiver with antenna, kit", "Waveshare LG290P kit"), 
     ("bno085", "IMU board", "Adafruit BNO085"),
@@ -80,11 +80,11 @@ BOUGHT = [
     (("nut_atca", "nut_atcw"), "M5 lock nut", "any"), ("washer_angle", "large washer M5, 20 mm across, 2 mm thick", "any, steel"),
     (("screw_atlug", "screw_atwebend", "screw_bar"), "M6 x 16 button, class 8.8 or better", "any"), (("screw_atca", "screw_atcw"), "M5 x 16 button, class 8.8 or better", "any"),
     (("washer_plate", "washer_antitip", "washer_estop"), "wedge-lock washer M5, a pair", "Nord-Lock NL5"),
-    (("washer_stop", "washer_floor", "washer_tray", "washer_d1", "washer_bucket", "washer_blockstop", "washer_foot", "washer_mast"), "wide washer M5, 15 mm across", "any"), ("washer_caster", "steel washer M5, 20 mm across, 2 mm thick", "any"),
+    (("washer_stop", "washer_floor", "washer_tray", "washer_bucket", "washer_blockstop", "washer_foot", "washer_mast"), "wide washer M5, 15 mm across", "any"), ("washer_caster", "steel washer M5, 20 mm across, 2 mm thick", "any"),
     (("washer_c1_", "washer_tof", "shim_c1"), "washer M5, 1 mm thick, 10 mm across", "any"), ("washer_c1top", "washer M2.5, 0.5 mm thick", "any"),
     ("estop_box", "E-stop button in a box, twist to release, two opening contacts that also open when the block comes off the button", E + "IDEC XW1E-BV402M-R in box FB1W-111Y"), ("estop", "", ""),
     ("sleeve_tray", "metal sleeve 7 / 5.2 mm, 8 long, through tray and floor at each of the tray's screws", "cut from tube"), ("sleeve_floor", "metal sleeve 7 / 5.2 mm, 4 long, in the floor at each of its screws", "cut from tube"), ("sleeve_rc", "metal sleeve 5 / 3.2 mm, 4 long, in the tray under the RoboClaw's screws", "cut from tube"),
-    (("screw_floor", "screw_stop", "screw_estop"), "M5 x 10 button", "any"), ("screw_tray", "M5 x 14 button", "any"), (("screw_d1", "screw_foot", "screw_mast"), "M5 x 25 button", "any"),
+    (("screw_floor", "screw_stop", "screw_estop"), "M5 x 10 button", "any"), ("screw_tray", "M5 x 14 button", "any"), (("screw_foot", "screw_mast"), "M5 x 25 button", "any"),
     ("wheel_core", "", ""), ("gnss_ground_plate", "", ""), ("floor_sheet", "", ""), ("tray_sheet", "", ""), ("post_", "", ""), ("mast", "", ""), ("plate_", "", ""), ("asa_", "", ""), ("drive_plate", "", ""), ("motor_plate", "", ""), ("outer_plate", "", ""),
     ("axle_", "", ""), ("tie_rail", "", ""),
     ("gearmotor", "motor", "goBILDA 5204-8002-0071"), ("pillow_block", "pillow block, 8 mm REX", "goBILDA 1603-0032-4008"),
@@ -106,7 +106,7 @@ if frame.later_part("rear_light"):
 UNDRAWN = [("M3 x 12 screw, nylon standoff 6 mm and nut, set", 4, "RoboClaw, through the tray's sleeves"), ("M3 x 10 screw, 6 mm standoff and nut, set", 8, "control board 4, brake board 4, from under the tray"),
            ("M2 x 12 screw, 4 mm spacer and nut, set", 4, "the Pi's converter 2, the Jetson's converter 2, through the floor"),
            ("M4 x 12 flat head and nut, from under the tray", 2, "fuse block; mark its holes with the block in hand"), ("M4 x 10, from below into the antenna", 2, "GPS antenna to its plate, chosen with the antenna in hand"),
-           ("wide washer M5, 15 mm across", 1, "the second one under D1's screw"), ("adhesive hook-and-loop, 20 mm wide, 40 mm pieces", 4, "the 3D LiDAR's converter and its cover"),
+           ("active cooler for the robot computer (Raspberry Pi 5 Active Cooler)", 1, "on the Pi"), ("adhesive hook-and-loop, 20 mm wide, 40 mm pieces", 4, "the 3D LiDAR's converter and its cover"),
            ("hook-and-loop strap 10 mm wide, about 300 mm", 13, "Jetson 2, contactor, low-battery relay, relays 2, 24 V converter, fuse F1's holder, the Pi's cover, spares"),
            ("M4 screws, nuts and washers for the E-stop's box, chosen with the box in hand", 4, "E-stop box to its plate"),
            ("M4 x 35 screw and nut", 4, "fan to the lid (draft)"), ("rubber grommet for a 22 mm hole", 2, "motor leads through the floor"),

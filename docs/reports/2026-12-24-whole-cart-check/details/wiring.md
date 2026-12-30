@@ -1,11 +1,16 @@
 # DRAFT wiring for the electrical team to review
 
+> **Older than the cart of 30 Dec 2026 (3,500 USD).** The circuit's idea holds; these parts changed. Buy from [`docs/parts-list.csv`](../../../parts-list.csv), wire from [`wire_list.csv`](../sims/wiring/wire_list.csv).
+> Battery BLF-1215A (not 1220A). One fuse block with its own minus bar, Blue Sea 5026 (not 5046 and 2304). RoboClaw 2x15A (not 2x30A). Converters: Pololu 5571 for the Pi, 2577 for the 3D LiDAR, 4984 for a borrowed Jetson.
+> Brake resistors: four of 3 ohm (not two of 1.5). A fourth relay, K12. **The wires of K12 and of the second resistor on each side are not in any list yet: the electrical group draws them. Do not wire the motors before that.** No lights, no camera, no network adapter.
+
+
 **The electrical team decides.** Nothing here is built or tested. It is not certified, and nothing here says it is safe. The numbers are hand calculations unless a source is named; **(A)** marks my assumption. All parts are provisional picks (D-031).
 
 | To see | Open |
 |---|---|
 | How it works: the schematic, five panels | [`wiring.png`](../wiring.png), [`wiring.svg`](../wiring.svg) |
-| Where the boxes sit and the cables run, from above | [power](../sims/wiring/layout_1_power.png), [stop loop and brakes](../sims/wiring/layout_2_stop_loop.png), [signals](../sims/wiring/layout_3_signals.png) |
+| Where the boxes sit and the cables run, from above | [power](../sims/wiring/layout_1_power.svg), [stop loop and brakes](../sims/wiring/layout_2_stop_loop.svg), [signals](../sims/wiring/layout_3_signals.svg) |
 | Every wire: both ends, gauge, colour, length, fuse | [`wire_list.csv`](../sims/wiring/wire_list.csv), 88 wires and cables |
 | The control board, routed, rule check clean | [picture](../sims/wiring/control_board/control_board.png), [folder](../sims/wiring/control_board/) |
 | The brake board, new, routed, rule check clean | [picture](../sims/wiring/brake_board/brake_board.png), [folder](../sims/wiring/brake_board/) |

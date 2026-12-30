@@ -4,8 +4,9 @@
     python tools/budget_check.py            # the total, by group, and what is still a guess
     python tools/budget_check.py --lines    # the same with every line
 
-It also holds the list to the drawing, line by line: everything in make/parts.csv is bought by a line of the list (or named below as not bought), in enough
-pieces where pieces can be counted, and every line that names parts of the drawing still finds them there. No tax, no shipping. A price marked "guess" is one.
+It also holds the list to the drawing, line by line: everything in make/parts.csv is bought by ONE line of the list (or named below as not bought), and every
+line that names parts of the drawing still finds them there. `pieces` is how many of them the line was counted for: when the drawing needs more, this fails,
+and someone looks at the line (its pack, its price) before raising the number. No tax, no shipping. A price marked "guess" is one.
 A line may cost 0 only where its price_basis starts with "lent".
 """
 from __future__ import annotations
@@ -53,17 +54,22 @@ def money(rows, limit):
 
 def against_drawing(rows, drawn):
     """What the drawing needs and no line buys, what a line buys and the drawing no longer has, and where there are too few pieces."""
-    faults, bought = [], set()
+    faults, bought = [], {}
     for r in rows:
         if not r["buys_from_parts_csv"]:
             continue
         hits = [d for d in drawn if re.match(r["buys_from_parts_csv"], d["what"])]
         if not hits:
             faults.append(f"{r['id']} ({r['line']}) buys parts that the drawing does not have")
-        bought |= {d["what"] for d in hits}
+        for d in hits:
+            if d["what"] in bought:
+                faults.append(f"{r['id']} and {bought[d['what']]} both say that they buy: {d['what']}")
+            bought[d["what"]] = r["id"]
         need = sum(int(d["count"]) for d in hits)
-        if r["pieces"] and need > int(r["pieces"]):
-            faults.append(f"{r['id']} ({r['line']}): {need} needed, {r['pieces']} bought")
+        if not r["pieces"].isdigit():
+            faults.append(f"{r['id']} ({r['line']}) does not say how many pieces it was counted for")
+        elif need > int(r["pieces"]):
+            faults.append(f"{r['id']} ({r['line']}): the drawing needs {need}, the line was counted for {r['pieces']}")
     faults += [f"nothing on the list buys: {d['what']}" for d in drawn if d["what"] not in bought and not d["what"].startswith(tuple(NOT_BOUGHT))]
     return faults
 
