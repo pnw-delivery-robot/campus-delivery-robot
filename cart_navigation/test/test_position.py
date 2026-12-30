@@ -249,6 +249,30 @@ def test_wheels_that_start_to_count_too_much_past_parked_cars_are_not_trusted_fo
     assert t.worst_while_sure() < 1.0
 
 
+def test_while_gps_is_wrong_and_nothing_bears_out_the_wheels_it_is_not_sure():
+    t = Trip(witnesses=True).drive(14, gps=0.0).drive(12, gps=np.array([0.0, 3.0]), walls=(), trunks=())
+    assert t.p.jumps.wrong and not t.sure[-1]
+    t.drive(4, gps=0.0, walls=(), trunks=())
+    assert t.sure[-1] and t.off[-1] < .2               # and when GPS is back it goes on
+
+
+def test_gps_that_comes_back_right_mends_a_place_that_was_pulled_aside():
+    t = Trip(saved=FAR_WALL, witnesses=True).drive(20, gps=0.0, walls=CARS, trunks=()).drive(8, walls=CARS, trunks=())
+    t.p.cov[:2, :2] = np.eye(2) * .15**2
+    t.p.x[1] += .8                                     # something new beside the way looked like something on the map
+    t.drive(10, gps=0.0, walls=CARS, trunks=())
+    assert t.sure[-1] and t.off[-1] < .25
+
+
+def test_it_stops_doubting_when_gps_has_said_the_same_for_long_while_it_stands():
+    t = Trip(saved=FAR_WALL, witnesses=True).drive(14, gps=0.0, walls=CARS, trunks=())
+    t.p.against, t.p.doubting = 10.5, True
+    t.drive(10, gps=0.0, speed=0.0, walls=CARS, trunks=())
+    assert not t.sure[-1]
+    t.drive(40, gps=0.0, speed=0.0, walls=CARS, trunks=())
+    assert t.sure[-1] and t.off[-1] < .2
+
+
 def test_a_gps_jump_that_ends_costs_no_doubt():
     t = Trip(witnesses=True).drive(14, gps=0.0).drive(8, gps=np.array([0.0, 2.0])).drive(8, gps=0.0)
     assert all(t.sure[-150:]) and t.off[-1] < .2

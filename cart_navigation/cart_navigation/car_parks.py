@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 CELL = 0.5                                             # m: the outlines are kept as a grid of yes and no
-GROWN = 1.5                                            # m: how far a car can stand out of the drawn outline, and the outline beside the real one
+GROWN = 2.5                                            # m: how far a car can stand out of the drawn outline, and the outline beside the real one
 HIGH = 2.3                                             # m over the ground: a tall van
 
 

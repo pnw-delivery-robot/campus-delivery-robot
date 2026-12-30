@@ -27,6 +27,7 @@ UNSURE = 0.40                                          # m: standard deviation a
 UNCHECKED, CHECKED = .008, .0015                       # m2 a metre by which the wheels can miscount: on their own word, and while what stands round agrees
 LOOKED = 2.0                                           # s of clouds after GPS and the wheels parted, before the lidar is asked which one is right
 SETTLED = 25                                           # fixes in a row, 5 s, until GPS and the wheels count as together again
+ALONE = 5.0                                            # s that wheels and gyro count alone while GPS is known to be wrong
 NEVER = -99.0                                          # s
 X, Y, HEADING, SCALE, BIAS = range(5)
 
@@ -68,6 +69,7 @@ class Position:
         self.split, self.split_at = 0, NEVER           # GPS and wheels went different ways: so many fixes have to agree again; since when
         self.split_from: tuple = ()                    # the entry of history from 12 s before that
         self.jumps, self.around = (GpsJumps(), Surroundings()) if witnesses else (None, None)
+        self.borne_out_at = NEVER                      # the map or what stands round the cart last agreed with the wheels
         self.weighed = 0.0                             # m driven at the last cloud that counted
 
     # ---- wheels and gyro ---------------------------------------------------------------------------------------------
@@ -88,10 +90,13 @@ class Position:
         self.x = np.array([x + scale * dx, y + scale * dy, heading + turn, scale, bias])
         f = np.eye(5)
         f[X, HEADING], f[Y, HEADING], f[X, SCALE], f[Y, SCALE], f[HEADING, BIAS] = -scale * dy, scale * dx, dx, dy, -dt
-        around = self.around
-        borne_out = around is not None and around.agree and around.held_since is not None and self.t - around.held_since > 5.
-        self.cov = f @ self.cov @ f.T + self._wheel_noise(dt, abs(forward), c, s, CHECKED if borne_out else UNCHECKED)
+        self.cov = f @ self.cov @ f.T + self._wheel_noise(dt, abs(forward), c, s, CHECKED if self._agree_round_it() else UNCHECKED)
         self.t += dt
+
+    def _agree_round_it(self) -> bool:
+        """For 5 s now what stands round the cart has moved past it as the wheels say."""
+        around = self.around
+        return around is not None and around.agree and around.held_since is not None and self.t - around.held_since > 5.
 
     @staticmethod
     def _wheel_noise(dt: float, m: float, c: float, s: float, per_metre: float) -> np.ndarray:
@@ -133,12 +138,7 @@ class Position:
             return
         p, facing = upright_faces(points, roll, pitch)
         if self.around is not None:
-            self.around.cloud(self.t, p, facing, self.wheels, self.driven)
-            if self.around.moved_at == self.t and not (self.gps_agreed >= SETTLED and self.gps_place and self.t - self.gps_place[0] < 1.):
-                # with GPS that has agreed until now there is no need to listen: if the cart was pushed, GPS and the wheels part
-                self._note("the cart moved, and not by its wheels")
-                self.jumps.forget()
-                self.jumps.wrong, self.split, self.split_at, self.split_from = False, SETTLED, self.t, ()
+            self._look_at_surroundings(p, facing)
         z = self.saved.ground_height(*self.x[:2])
         if self.saved.car_parks is not None:
             p = p[~self.saved.car_parks.hold(cm.on_map(p, self.x, z), z)]
@@ -152,6 +152,20 @@ class Position:
                 self._look_for_start(p, z, seen_from(points, self.lidar, roll, pitch))
         elif self.upright >= 12:
             self._follow(p, z)
+        if self.fitted_at == self.t and self.fit > .45 and self.upright >= PLENTY and self.sigma() < .15:
+            self.borne_out_at = self.t
+
+    def _look_at_surroundings(self, p: np.ndarray, facing: np.ndarray) -> None:
+        """Every upright point counts here, parked cars and all."""
+        self.around.cloud(self.t, p, facing, self.wheels, self.driven)
+        if self.around.moved_at == self.t and not (self.gps_agreed >= SETTLED and self.gps_place and self.t - self.gps_place[0] < 1.):
+            # with GPS that has agreed until now there is no need to listen: if the cart was pushed, GPS and the wheels part
+            self._note("the cart moved, and not by its wheels")
+            self.jumps.forget()
+            self.jumps.wrong, self.split, self.split_at, self.split_from = False, SETTLED, self.t, ()
+            self.history.clear()                   # what lies on two sides of a push is not compared
+        if self._agree_round_it():
+            self.borne_out_at = self.t
 
     def _follow(self, p: np.ndarray, z: float) -> None:
         """The usual case: the place is about right, and the cloud pulls it straight."""
@@ -245,6 +259,8 @@ class Position:
             says = min(says, .6)                       # GPS says the same place: more likely that things here have moved
             if self._remembered_here():
                 says = min(says, 0.)                   # and so do the wheels, from where it was half a minute ago
+            if self.jumps is not None and self.doubting and self.gps_agreed >= 4 * SETTLED:
+                says = min(says, -.3)                  # it stands and doubts, and GPS has said the same for 20 s without parting from the wheels
         if self.upright >= PLENTY:
             if fit < .62 * self.best_fit and self.best_fit > .5 and cm.share(self.saved, p, self.x, z, 2.) > .7:
                 says = max(says, 0.) + 5.              # it fitted well a moment ago and now it does not: something moved the cart
@@ -342,6 +358,8 @@ class Position:
             self._forget_the_split()
         if word == AGAIN:
             self.gps_jumped = False
+            if not strong:                             # it comes back where the wheels lead to; the place can have been pulled aside since
+                self._allow(cart)
         if word == AGAIN and (self.t - self.parted_at < 35. or self.t - self.clash_at < 35.):
             self.history.clear()                       # what it said before the gap does not matter any more
             self.gps_refused, self.parted_at, self.clash_at, self.split = [], NEVER, NEVER, 0
@@ -436,9 +454,7 @@ class Position:
             self.gps_blamed = True                     # the lidar held the wheels all along: it is the GPS
         if not self.gps_blamed:
             if self.t - self.parted_at > 12.:          # here, or where GPS says: both are possible until something settles it
-                r = cart - self.x[:2]
-                r *= min(1., 2. / max(np.hypot(*r), .01))
-                self.cov[:2, :2] += np.outer(r, r)
+                self._allow(cart)
             self.parted_at, self.split = self.t, SETTLED if self.jumps is not None else 0
 
     def _still_split(self, cart: np.ndarray) -> None:
@@ -453,9 +469,15 @@ class Position:
             if not self.split:
                 self.history.clear()                   # settled: the last 30 s would only open it again
 
+    def _allow(self, cart: np.ndarray) -> None:
+        """The cart can be where GPS says as well."""
+        r = cart - self.x[:2]
+        r *= min(1., 2. / max(np.hypot(*r), .01))
+        self.cov[:2, :2] += np.outer(r, r)
+
     def _parted(self, cart: np.ndarray, seconds: float) -> bool:
         then = next((u for u in self.history if self.t - u[0] <= seconds), None)
-        if then is None or self.t - then[0] < seconds - 1.5:
+        if then is None or self.t - then[0] < (seconds - 1.5 if self.jumps is None else 3.):
             return False
         frame = (then[6] + self.x[HEADING] - self.wheels[2]) / 2         # from the wheels' own frame to the map
         c, s = math.cos(frame), math.sin(frame)
@@ -483,6 +505,8 @@ class Position:
             return "unsure: what the lidar sees does not belong here"
         if self.split or self.t - self.clash_at < 5. or self.t - self.parted_at <= 3.:
             return "unsure: GPS, wheels and the map disagree"
+        if self.jumps is not None and self.jumps.wrong and self.t - self.borne_out_at > ALONE:
+            return "unsure: GPS is wrong, and nothing bears out the wheels"
         silent = self.t - self.heard_at >= 4. and self.t - self.gps_used_at >= 2.
         if self.sigma() >= UNSURE or self.t - self.pulled_at <= 2. or silent:
             return "unsure: nothing to hold on to for too long"
