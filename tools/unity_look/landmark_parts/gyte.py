@@ -65,6 +65,7 @@ LINK_W = ((124.24, 125.38),) + LINK_E
 LINK_Z = (2.95, 4.6)                                     # clear of the low roof on its west side
 LINK_SIDE = (124.42, 125.33)                             # the door at the head of the outside stair
 LINK_END = (-72.41, -70.89)                              # the double door at its north end
+PORCH, H_PORCH = (-70.2, -67.55, 133.35, 138.95), 2.61      # the flat roof east of the link, over the lower entrance (lidar)
 LINK_STEPS = (141.9, 144.35)                             # nine risers down to the north from a landing
 NE_DOORS = ((-25.09, -23.56), (-22.95, -21.43))
 DOCK_DOOR, DOCK_SIDE = (-18.2, -15.86), (-20.39, -19.47)
@@ -519,6 +520,12 @@ def build(kit):
         for h in (0.5, 1.0):
             kit.beam(ex, "steel_dark", (x, ly, Z(UP + h)), (x, y0, Z(UP + h)), 0.045, 0.045)
             kit.beam(ex, "steel_dark", (x, y0, Z(UP + h)), (x, y1, Z(h)), 0.045, 0.045)
+    _, px1, py0, py1 = PORCH                           # east of the link: a flat roof against its wall, on two posts
+    for m in (ex, xhit):
+        kit.prism(m, "roof_membrane", rect(*PORCH), Z(H_PORCH - 0.2), Z(H_PORCH))
+        for y in (py0 + 0.1, py1 - 0.1):
+            kit.prism(m, "steel_dark", rect(px1 - 0.16, px1 - 0.04, y - 0.06, y + 0.06), g - 0.2, Z(H_PORCH - 0.2))
+    kit.open_air(rect(*PORCH))
     (dx0, dy), (dx1, _) = his[DOCK][7], his[DOCK][6]
     for m in (ax, axhit):
         for k in range(7):                               # eight risers; the top tread is the landing at the door
@@ -576,7 +583,15 @@ def build(kit):
              "raised doors 1.55 m (dock 1.4 m), door heights; kinds of the doors; plain brick on the low blocks",
              photos + "; chosen", "guess")
     kit.note("not drawn: the sunken yard west of the low block (x -97 to -91, y 125.3 to 128.6, its floor 2.7 m below the "
-             "ground) and the 2.65 m block east of the link (x -70 to -67.6, y 133.5 to 139) with the ramp behind it: the "
-             "truth ground has no sunken parts and a walk line runs there", lid + "; 2023 aerial", "measured")
+             "ground): the truth ground has no sunken parts", lid + "; 2023 aerial", "measured")
+    kit.note("the flat roof east of the link (x -70.2 to -67.55, y 133.35 to 138.95, top 2.61 m)", lid + " (33 returns, 2.59 to "
+             "2.65 m); 2023 aerial", "measured")
+    kit.note("that roof is 0.2 m thick, on two posts at its outer corners, open below: what stands under it is not seen",
+             "chosen", "guess")
+    kit.note("not drawn: the ramp east of that roof goes down, not up: a level landing at the ground (x -67.7 to -65.9, y 134.3 to "
+             "136.2), a run east down to -0.56 m at x -59.1 (y 135 to 136.1, 1:13), a turn there (x -59.1 to -57, 0.6 m below "
+             "the walk's end, a wall between them) and a run back west down to -1.27 m at x -67.2 under the roof (y 136.1 to "
+             "137.3, 1:12); no stair is seen. The ground is flat paving here until the truth and ground layers are cut open for "
+             "it, and a walk line runs over it", lid + "; 2023 aerial (the dark wedges are its walls' shadows)", "measured")
     kit.note("Gyte Building on the glass of the north-west entrance; colours of brick, stone, roof and glass block",
              photos, "seen")

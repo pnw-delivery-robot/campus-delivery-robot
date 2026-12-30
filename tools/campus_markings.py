@@ -19,7 +19,7 @@ An entry is one line of the file. Kinds:
              lines are either side of it), spine (is that line painted too), skew_deg
   hatch      pts (outline), stripe_deg, spacing_m (across the stripes), first_m, stripe_m, double (two lines round it)
   arrow      at, heading_deg, turn (through, left, right, through_left, through_right, left_right), length_m
-  word       at, heading_deg (ONLY, 8 ft letters)
+  word       at, heading_deg, text ONLY (8 ft letters) or ONE WAY (two rows, height_m each)
   block      pts (two ends of its middle), width_m: a speed bump's yellow. The model has no height for it.
 Simulation only. Needs numpy, PyYAML, shapely; --read and --fit also Pillow and scipy.
 """
@@ -125,6 +125,18 @@ def word_only(height=8 * FT, width=2.3, w=0.17):
                               L([(0, 1), (.5, .5), (1, 1)], 3), L([(.5, .5), (.5, 0)], 3)])
 
 
+def word_one_way(height=1.1, width=1.9, w=0.14, gap=0.35):
+    """ONE over WAY in block strokes, as painted on the drive (its letters are lower than the rule book's 6 ft)."""
+    cw, g = width / 3 * 0.76, width / 3
+    x0 = -width / 2 + 0.12 * g
+    def row(letters, y0):
+        return [LineString([(x0 + k * g + x * cw, y0 + y * height) for x, y in pts]).buffer(w / 2, cap_style="square", join_style="mitre")
+                for k, strokes in enumerate(letters) for pts in strokes]
+    one = [[[(0, 0), (0, 1), (1, 1), (1, 0), (0, 0)]], [[(0, 0), (0, 1), (1, 0), (1, 1)]], [[(1, 1), (0, 1), (0, 0), (1, 0)], [(0, .5), (.8, .5)]]]
+    way = [[[(0, 1), (.25, 0), (.5, .7), (.75, 0), (1, 1)]], [[(0, 0), (.5, 1), (1, 0)], [(.2, .35), (.8, .35)]], [[(0, 1), (.5, .5), (1, 1)], [(.5, .5), (.5, 0)]]]
+    return shapely.union_all(row(one, gap / 2) + row(way, -gap / 2 - height))
+
+
 def stall_places(e):
     """[(point on the head line, unit along the lines to the left)] of every line of a `stalls` entry."""
     a, b = e["pts"][0], e["pts"][-1]
@@ -191,7 +203,7 @@ def shape(e: dict):
     elif k == "arrow":
         g = [_place(arrow(e["turn"], e.get("length_m", 2.9)), e["at"], e["heading_deg"])]
     elif k == "word":
-        g = [_place(word_only(), e["at"], e["heading_deg"])]
+        g = [_place(word_one_way(e.get("height_m", 1.1)) if e.get("text") == "ONE WAY" else word_only(), e["at"], e["heading_deg"])]
     else:
         raise ValueError(f"kind {k}")
     return shapely.make_valid(shapely.union_all(g))

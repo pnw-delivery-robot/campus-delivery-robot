@@ -1,6 +1,6 @@
 # Status
 
-_True on 29 December 2026. This page is short on purpose: what changed and when is in [LOG.md](LOG.md), newest first, and every test is in the
+_True on 30 December 2026. This page is short on purpose: what changed and when is in [LOG.md](LOG.md), newest first, and every test is in the
 [reports](../docs/reports/README.md). The long version of this page is in git before 27 December._
 
 **No cart is built, nothing is bought, and nothing has been tried on real hardware.** "Working" below means working on a computer, with proof.
@@ -11,19 +11,20 @@ nothing about Unity.
 
 | Deliverable | State |
 | --- | --- |
-| The cart's design | working on paper and in simulation, **not ready to build**: two driven wheels, two casters, two small front wheels, goBILDA 5204 motors, 12 V 20 Ah battery, 22.51 kg on paper, limit 23.0 ([why not ready](../docs/cart-explained.md)). **Being redesigned since 29 December** (parts, drawing, wiring) to fit $3,500; Jih decides, the teams review |
-| CAD | working: 635 parts drawn, with files to cut and print; every check in `tools/check_cart.py` passes |
+| The cart's design | working on paper and in simulation, **not ready to build**: two driven wheels, two casters, two small front wheels, goBILDA 5204 motors, 12 V 15 Ah battery, 20.56 kg on paper, limit 23.0, 3,357 USD of the 3,500 it may cost ([why not ready](../docs/cart-explained.md)). Jih decides; the teams have not reviewed it |
+| CAD | working: 556 parts drawn, with files to cut and print and a [shopping list](../docs/parts-list.csv) that a check holds to the drawing and to 3,500 USD; the checks in `tools/check_cart.py` pass (the circuit boards' own check and Unity's were not run on 30 Dec) |
 | Params to the simulated cart | working: `cart.json` is written from `params/cart.yaml` and checked. The front wheels are not in Unity's cart yet |
 | The simulator in Unity | in progress: the campus, people, traffic and the driving cart run. It has no LiDAR, curb sensor, IMU or GPS, and the link to Python was never connected |
-| The campus, one to one | working: last run in Unity on 25 December with no errors; about 70 places still look wrong ([accuracy](../docs/campus-accuracy.md)) |
+| The campus, one to one | working: round 7 (29 December, outdoors only) redraws streets, driveways, walks and wheelchair ramps; it ran in Unity on 30 December with no new failure and the cart drives the route, but its pictures showed nine faults. Round 8 (30 December) corrects seven of them, first the Student Union's east ramp, which ended in grass; it ran in Unity the same day with no new failure, but the pictures still show a thin green line at the edge of 173rd and 169th Street and kerb stubs beside ramps ([what changed, and what to look at on campus](../docs/reports/2026-12-27-what-marks-are-for/), [accuracy](../docs/campus-accuracy.md)) |
 | Interiors, render speed | working. The interiors themselves are private (D-027) |
-| Driving in Unity | working: route, curbs, ramps, braking, grass and a 20 mm lip pass. **Slow lips and hard tipping fail** ([tests](../docs/unity/python-bridge.md#the-cart-in-play-mode-tests)) |
+| Driving in Unity | working: route, curbs, ramps, braking and a 20 mm lip pass. **Slow lips and hard tipping fail.** Getting back off the grass passes only with a short motor burst (4.59 N.m, allowed by Jih), not at the 2.29 N.m a motor may give all day ([tests](../docs/unity/python-bridge.md#the-cart-in-play-mode-tests)) |
 | Driving by hand | working in code tests with a pretend gamepad: a dead or frozen pad stops the cart; with a dead LiDAR a person may creep it home at 0.2 m/s ([how](../docs/drive-by-hand.md)) |
-| Steering round things (`cart_navigation/`) | in progress: the real Nav2 with a made-up cart, lidar and people, not in Unity: 39 of 39 short drives arrive, long routes fail, 12 of 15 ([record](../docs/ideas/2026-12-26-nav2-steering.md)) |
+| Steering round things (`cart_navigation/`) | in progress: the real Nav2 with a made-up cart, lidar and people, not in Unity: 39 of 39 short drives arrive, long routes fail, 12 of 15; since 30 Dec a trip waits for Start ([record](../docs/ideas/2026-12-26-nav2-steering.md)) |
 | Where the cart is (`cart_navigation/position.py`) | in progress: the 3D lidar on a saved map, with wheels, gyro and GPS, all made up: within 0.5 m in 45 of 47 runs, the whole route 2 of 2, long pieces fail, 18 of 21; 8 of 95 planted faults still fool it ([record](../docs/ideas/2026-12-26-position.md)) |
 | Seeing and stopping | in progress: worked in Gazebo; the newer rules only pass code tests. Position of a tracked person is 0.15 m off, the target is 0.10 |
 | Sensors | in progress: LiDAR and curb sensor sizes from datasheets; stereo depth and IMU noise not yet ([list](../docs/sensors.md)) |
 | Scoring how well it sees | in progress: compares with the truth in Gazebo; no real recordings, nothing to compare against |
+| Measuring the route | the sheet and the scripts that turn a walk into exam numbers pass their tests on made-up data; **nobody has walked it yet**, and no GPS receiver was tried ([how](../tools/campus_walk/README.md)) |
 | The cart's log | working with made-up messages ([how](../docs/cart-log.md)) |
 | ROS 2 launch files | working: hand driving and the choice of who drives. Nothing links ROS 2 to Unity |
 | Route map and rerouting | in progress: 285 nodes, 678 edges, 325.5 m from SULB to Calumet Hall on the map; Andre's code waits in a pull request in `rerouting` |
@@ -43,11 +44,13 @@ nothing about Unity.
 
 ## Known problems
 
-- With badly placed cargo, braking downhill comes close to tipping: 1.12 times the brakes' most, we aim for 1.5. Two brakes hold a loaded cart on a
-  1:12 ramp with 1.86 times what is needed, we aim for 2 (sums, not tests).
+- Two brakes hold a loaded cart on a 1:12 ramp 2.0 times over, just our aim, with 10 g to spare. Badly placed cargo tips it at 1.60 times the brakes' most
+  (aim 1.5), but only with the foam block in the front of the box: 1.19 without it (sums, not tests).
+- The remote stop is a drawing (30 Dec, Electrical; about 49 USD and its circuit board): until it is built and tried, losing the gamepad while the cart drives itself does not stop it.
+- **A hard push by a person tips the cart:** a steady 60 to 85 N sideways at the box's rim on paper, whatever the drawing does inside our limits. Bumps, gusts and nudges did not, in 1,500 simulated trips ([study](../docs/reports/2026-12-30-cad-buy-once/tipping_and_edges.md)).
+- **Slab edges over 20 mm stop it, over 15 mm from a stand** (simulation, same study); bigger casters would not help. Nobody has measured the edges on the route.
 - One caster meeting a lip alone can stop a slow cart: 20 mm needs 0.5 m/s (Gazebo; Unity disagrees when slow).
 - Until the 3D LiDAR is bought and checked, the cart would drive under a bench seat. Nothing looks behind the cart.
-- The GPS receiver's board and the 3D LiDAR's network adapter have no place in the drawing.
 - The full list is in [state.yaml](state.yaml).
 
 ## Blocked, and by whom
@@ -57,7 +60,7 @@ nothing about Unity.
 1. **Walk the route with a ruler** (Jih, Justin, Andre; issue #14).
 2. **Ask Purdue for permission** (Jih with Dr. Ni). It takes at least 30 days.
 3. **Test one motor's shaft and one brake** before any plate is cut (Ian, Hunter, Adrian; issue #3).
-4. **Finish the redesign to $3,500** (Jih). The old order list is not final; order nothing from it.
+4. **Hand the [shopping list](../docs/parts-list.csv) to the school** (Jih), from 10 January.
 5. **Which Unity licence we may use** (Jih asks Dr. Ni; issue #45).
 
 ## Next up

@@ -22,13 +22,13 @@ It works in both directions. A real test gives a number, such as how hard the br
 
 | Question | On the computer today | The real test | Pass line |
 | --- | --- | --- | --- |
-| Does the brake hold a wheel? | paper: 1.86 times what a loaded cart needs on a 1:12 ramp | test 0a: one brake, a wheel and a luggage scale | no slip under a 2.1 kg pull at the tyre, dry and wet |
+| Does the brake hold a wheel? | paper: 2.0 times what a loaded cart needs on a 1:12 ramp | test 0a: both brakes, a wheel and a luggage scale | no slip under a 2.1 kg pull at the tyre, dry and wet |
 | Does the motor's shaft bend? | paper only | test 0: pull the wheel sideways, 11 then 22 kg | the rim wobbles less than 0.2 mm more than before |
 | Does it stop when the computer hangs? | code tests with a pretend motor controller | test 13 and W 7b, wheels in the air: freeze the Pi's program, then pull its pulse wire | motors stop within 0.5 s, brakes clamp within 1.7 s, and it stays stopped |
 | Does it stop when the USB cable falls out? | code tests with a pretend motor controller | W 7, wheels in the air: pull the cable while driving slowly | stops within 0.5 s |
 | Does the stop button stop it on a ramp, and hold it? | simulated in the two failure simulators, and paper | test 13: a 1:12 ramp, with a rope on the cart | from 0.6 m/s it stops within 0.35 m, then moves under 5 mm in 10 minutes |
-| How hard a shove tips it? | simulated, and paper: the casters lift at 36 N, and it goes over the front wheels at 87 N | test 14: a luggage scale on the mast, brakes on | within 20 % of those numbers |
-| Does it get over a lip? | simulated. Unity and Gazebo disagree for a slow cart | test 15: a 20 mm board, at 0.3 and 0.55 m/s, square and at 25 degrees | at 0.55 m/s it gets over every time. At 0.3 m/s it may stop: write down which runs did |
+| How hard a shove tips it? | paper: pulled forward at the mast, the casters lift at 35 N, and it goes over the front wheels at 82 N. Simulated: from the side, a steady 60 to 85 N (6 to 9 kg) at the box's rim tips it | test 14, forward only: a luggage scale on the mast, brakes on | within 20 % of 35 and 82 N |
+| Does it get over a lip? | simulated: up to 20 mm when rolling, 15 mm from a stand | test 15: a 20 mm board, at 0.3 and 0.55 m/s, square and at 25 degrees | at 0.55 m/s it gets over every time. At 0.3 m/s it may stop: write down which runs did |
 | Do the curb sensors see a curb? | simulated in Gazebo: 4 of 4 stops | test 7: roll it to a real curb by hand | steady within 18 mm on the flat, and a clear jump before the wheels reach the edge |
 | Does a dead gamepad stop it? | code tests with a pretend gamepad | the checks at the end of [driving by hand](drive-by-hand.md#must-be-tried-on-real-hardware-before-anyone-relies-on-this) | as written there |
 | Does it see a bench or a table? | simulated in Gazebo with a perfect sensor: 14 of 14 kinds | a plank at seat height, in sun and at night ([roadmap](roadmap.md), gate 2) | it stops. **No distance written yet** |

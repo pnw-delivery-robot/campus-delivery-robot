@@ -1,9 +1,9 @@
 # Spending plan
 
 > **The budget is $3,500 in all** (29 December 2026), without tax and shipping, because the school buys. Jih decides every purchase.
+> The list to buy from is [`parts-list.csv`](parts-list.csv): `python tools/budget_check.py` adds it up and fails over 3,500.
 >
-> **The plans below are history.** They were made for the older $3,000 to $4,000 ceiling, and the cart is being redesigned to fit $3,500. Until
-> that is done there is no parts list to order from.
+> **The plans below are history**, and so is `order-plan-v4.csv`. They were made for the older $3,000 to $4,000 ceiling.
 
 > Plan v4 was approved on 2 December (D-017): plan v3 plus a forward 3D LiDAR and one corrected price.
 >

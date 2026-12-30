@@ -33,7 +33,7 @@ and what is really proven.
 
 ## What works today
 
-As of 27 December 2026. **No cart is built and nothing has been tried on hardware.** "Simulated" means a simulated cart did it;
+As of 30 December 2026. **No cart is built and nothing has been tried on hardware.** "Simulated" means a simulated cart did it;
 [how the robot works](docs/how-it-works.md) explains the levels and walks through one delivery. `log/STATUS.md` is the full list.
 
 | Piece | How far it is | Evidence |
@@ -42,7 +42,7 @@ As of 27 December 2026. **No cart is built and nothing has been tried on hardwar
 | The cart driving in Unity | **simulated**: the empty route, four curbs, two ramps, braking, grass and a 20 mm lip pass; slow lips and hard tipping fail their tests | [cart tests](docs/unity/python-bridge.md#the-cart-in-play-mode-tests) |
 | People on campus from a class timetable, walked by SUMO | **simulated**, invented people: the cart gets through; how many people is not known until somebody counts | [campus crowds](docs/campus-crowds.md) |
 | How often the cart fails with things going wrong | **simulated, not good enough**: 15.8 % and 11.2 % of hard 12 m tests in two other simulators; the goal is under 5 % | [failure rate](docs/reports/2026-12-25-failure-rate/README.md) |
-| The cart's CAD: real mounts, brakes, front wheels, cut and print files | **calculated, not ready to build**: checked on the drawing only; two safety margins are below our aim | [the cart, explained](docs/cart-explained.md) |
+| The cart's CAD: real mounts, brakes, front wheels, cut and print files | **calculated, not ready to build**: checked on the drawing only; $3,357 of the $3,500 it may cost, and the brakes just meet their aim with nothing to spare | [the cart, explained](docs/cart-explained.md) |
 | Seeing and stopping: obstacles, curbs, safety monitor (ROS 2) | **simulated in Gazebo only**; code tests pass; Unity has no such sensors yet | [cart_perception](cart_perception/README.md) |
 | Stopping when a sensor or command goes silent | **calculated**: code tests, and a run in ROS 2 on a computer; no real sensor | [how it sees and stops](docs/cart-explained.md#how-it-sees-and-decides-to-stop) |
 | Driving by hand: one checked gamepad over keyboard over autonomy; a dead pad stops the cart ([how](docs/drive-by-hand.md)) | **calculated**: tests with a pretend gamepad, also on real ROS 2; no real gamepad tried | `python tests/teleop_mux_check.py`, `cart_perception/test/test_hand.py`, `test_pads.py` |

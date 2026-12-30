@@ -59,22 +59,20 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
   which has no IMU, GPS or ROS 2 link yet
 
 ### Gate 1: every part chosen — end of December
-> **The cart is being redesigned** (29 December: parts, drawing and wiring) to fit a budget of $3,500. The parts named here are from before that.
-> Order nothing until it is done. Jih decides on every part; the teams read and review.
-
 - [x] Steering decision (#12): two driven wheels and casters, D-013
-- [ ] Battery product named (#13): proposed 12 V 20 Ah LiFePO4 with a 30 A BMS (D-015); Jih to decide, Electrical reviews
+- [ ] Battery product named (#13): 12 V 15 Ah, Bioenno BLF-1215A (D-034); Jih to decide, Electrical reviews
 - [ ] Wheel, hub, caster and bearing (#6, firmware#1): first picks drawn, Jih to decide, Mechanical and Mechatronics review; the motor is the goBILDA 5204 (D-030)
 - [ ] Frame and mounts reviewed by working in the CAD file (D-031)
 - [ ] What must be tested before the big orders: motor shaft and brake ([why](cart-explained.md#not-ready-to-build-what-is-left))
-- [ ] The new parts list fits $3,500, the teams have reviewed it and Jih has said yes
+- [x] [The new parts list](parts-list.csv) fits $3,500: $3,357 (30 December)
+- [ ] The teams have reviewed it and Jih has said yes
 - [ ] Route surveyed on foot (#14): not walked yet; field guide in `docs/survey/`
 
 ### Gate 2: parts ordered and working on a bench — January
 - [ ] The new parts list ordered through the school
 - [ ] One motor turning from the RoboClaw over USB from a laptop; the cable-pull stop test done
 - [ ] Battery, fuse, converters and E-stop working on a bench
-- [ ] Raspberry Pi 5 running ROS 2 Jazzy with the LiDAR. If a Jetson is there: it runs the camera, and the two talk over Ethernet
+- [ ] Raspberry Pi 5 running ROS 2 Jazzy with the LiDAR. If a Jetson is there: the two talk over USB
 - [ ] VL53L1X two-zone test done on the Pi's I2C pins
 - [ ] 3D LiDAR: driver running on the Pi under Jazzy; a plank at seat height stopped for in sun and at night
 - [ ] GPS fix with corrections logged along the route
@@ -106,13 +104,13 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 - [ ] One update to the advisors from the `status` skill
 
 ## Open risks
-- Lips on the real route are unmeasured; in simulation a 30 mm lip met slowly stops the cart (#14).
-- The motor shaft may bend in a hard sideways skid, and the spring brake's length is assumed ([what is left](cart-explained.md#not-ready-to-build-what-is-left)).
+- Lips on the real route are unmeasured; in simulation an edge over 20 mm stops the cart, over 15 mm from a stand (#14).
+- The motor shaft may bend in a hard sideways skid, and nobody has measured the spring brake ([what is left](cart-explained.md#not-ready-to-build-what-is-left)).
 - Nothing looks behind the cart; an open frame keeps no rain off the electronics.
 - goBILDA publishes no continuous rating for the motor: one motor on a bench for 10 minutes, current and temperature.
 - Whether a Raspberry Pi 5 carries Nav2, position and routing together is not measured.
 - GPS beside the buildings: both doors are next to walls.
 - Curb sensing by two-zone VL53L1X and braking at the params' limit exist only in simulation.
-- The budget is [$3,500 in all](budget-plan-2026-12.md). The last order list came to $3,576.05 and the cart as drawn on 24 December to about $4,010, so
-  neither fits; the redesign has to.
-- No Jetson is in hand. Without one, nothing names what the camera sees.
+- Without a shell the electronics are in the weather.
+- The ceiling is $3,500 in all since 29 Dec 2026; [the parts list](parts-list.csv) adds up to $3,357: a quarter of it from shop pages stored before 30 Dec, $23 a guess.
+- No Jetson is in hand and no camera is bought: nothing names what is in the way. The cart stops for it all the same.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The props layer of the Unity campus: street furniture and parked cars, as low-poly models with colliders.
 
-    python tools/unity_look/props.py --truth unity/com.pnw.campus-sim/Campus --from /tmp/ue \
+    python tools/unity_look/props.py --truth unity/com.pnw.campus-sim/Campus --from build/campus \
         --out unity/com.pnw.campus-sim/Campus [--kit /tmp/props_kit.glb] [--stalls-json PATH]
 
 Writes campus_props.glb and campus_props_manifest.json (the contract is docs/unity/layers.md). The layer replaces
@@ -966,7 +966,8 @@ LOT_POLES = [
     (62.5, 240.15), (61.5, 175.65), (98.5, 196.15), (138.5, 195.15), (32.5, 187.15), (171.5, 211.15), (191.5, 194.65),
     (175.0, 310.15), (187.5, 311.15), (196.5, 261.65),                                             # east of Services
     (-94.5, -408.85), (-90.0, -488.35), (-63.5, -432.85),                                          # south of 173rd Street
-    (94.0, -448.85), (113.9, -447.85), (172.1, -452.85), (191.8, -455.85), (218.3, -462.85),         # residence lots
+    (94.0, -448.85), (172.1, -452.85), (191.8, -455.85), (216.4, -471.7),          # residence lots (the last foot read again 25 Dec 2026: it stood on its own shadow;
+    #   one at (113.9, -447.85) taken out 27 Dec 2026: the photo shows bare walk there, and a walk lamp at the lawn's edge)
 ]
 POLE_CLEAR = 0.6                                  # metres from a stall's rectangle to a pole's centre
 
@@ -1564,7 +1565,7 @@ def build_kit(path: Path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--truth", default=str(ROOT / "unity/com.pnw.campus-sim/Campus"))
-    ap.add_argument("--from", dest="ue", default="/tmp/ue", help="a run of tools/gen_campus.py (truth.json)")
+    ap.add_argument("--from", dest="ue", default=str(ROOT / "build/campus"), help="a run of tools/gen_campus.py (truth.json)")
     ap.add_argument("--out", default=str(ROOT / "unity/com.pnw.campus-sim/Campus"))
     ap.add_argument("--kit", default=None, help="also write a lineup of every model, for pictures")
     ap.add_argument("--fill", type=float, default=0.65, help="share of the eligible stalls that get a car")

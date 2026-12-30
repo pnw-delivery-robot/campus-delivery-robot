@@ -1,10 +1,10 @@
 # How the robot works, and what is proven
 
-**As of 27 December 2026, nothing on this page has been done by a real cart.** No cart is built and no part of it is ordered.
+**As of 30 December 2026, nothing on this page has been done by a real cart.** No cart is built and no part of it is ordered.
 What exists is a design, a model of the campus, simulators, and software that has only met pretend sensors.
 
 The cart is two driven wheels, two casters, an open frame and a cargo box. [The cart, explained](cart-explained.md) shows the
-newest drawing. It is not ready to build, and it is being redesigned (parts, drawing and wiring) to fit a budget of $3,500.
+newest drawing, redrawn on 30 December to cost $3,357 of the $3,500 we may spend. It is not ready to build.
 
 This page is the overview in plain words. Each part links to the page that has the details.
 
@@ -16,7 +16,7 @@ Every claim in this repo should fit one of these levels. A higher level is never
 | Level | Means | Example |
 | --- | --- | --- |
 | **Idea** | Written down, not checked | One drive with the real lidar gives the map the cart finds its place on |
-| **Calculated** | Sums, drawings or tests of the code alone | The battery lasts about 2.4 hours |
+| **Calculated** | Sums, drawings or tests of the code alone | The battery lasts about 1.8 hours |
 | **Simulated** | A simulated cart did it | The cart drives the whole route in Unity |
 | **Bench** | A real part did it on a table | Nothing yet |
 | **Real** | The real cart did it on campus | Nothing yet |
@@ -29,7 +29,7 @@ Every claim in this repo should fit one of these levels. A higher level is never
 | 2. Pick a route | A map of the campus walks gives the way from the Student Union to Calumet Hall, 325.5 m on the map (not measured on foot), with no street to cross. Later, Andre's rerouting picks another way when one is slow, from the average time each stretch took before | Map and its connection to the planner checked; rerouting on the cart: idea | [routing](wiki/Routing-Interface.md) |
 | 3. Know where it is | What the 3D lidar sees is laid onto a saved map; GPS with corrections, wheel turns and a motion sensor help | Simulated, with everything made up: within half a metre in 45 of 47 runs. **On the real cart this is the biggest missing piece.** Older simulated drives were told their true position | [where the cart is](../cart_navigation/README.md#where-the-cart-is), [the gaps](roadmap.md#the-gaps-that-matter-most) |
 | 4. Follow the path | ROS 2's navigation package, Nav2, steers along the route and round what stands on it. With no way round, the cart calls a person | Simulated, with a made-up cart and lidar and a position that is nearly right. In Unity a simple path follower does it | [steering](../cart_navigation/README.md), [Unity cart tests](unity/python-bridge.md#the-cart-in-play-mode-tests) |
-| 5. See what is ahead | A flat LiDAR looks 0.30 m above the ground, a 3D LiDAR looks for benches, two small sensors look for curbs, and a camera names what it sees | Simulated in the old simulator, Gazebo. Not in Unity. The camera part has never run | [perception](../cart_perception/README.md) |
+| 5. See what is ahead | A flat LiDAR looks 0.30 m above the ground, a 3D LiDAR looks for benches, two small sensors look for curbs. A camera may come later: the first cart has none | Simulated in the old simulator, Gazebo. Not in Unity | [perception](../cart_perception/README.md) |
 | 6. Stop in time | The safety monitor sits between every command and the motors. It slows the cart, or stops it for obstacles and curbs | Simulated in Gazebo; its code tests pass. The newer rules, such as stopping when a sensor goes silent, have only run on a computer | [the rules](cart-explained.md#how-it-sees-and-decides-to-stop) |
 | 7. Turn the wheels | A Raspberry Pi tells the motor controller how fast each of the two wheels should turn | Calculated: our driver passes code tests with a pretend motor controller. It is connected to nothing yet | [the software](cart-explained.md#the-software-on-the-cart) |
 | 8. Hand it over | Someone takes the delivery out at Calumet Hall's glass entrance (D-025) | Idea | |
@@ -54,13 +54,13 @@ has been tried.
 
 ## Which computer does what
 
-Two computers, joined by one Ethernet cable (D-015, D-033). One rule decides what runs where: **the cart must drive, steer and stop with
+Two computers, joined by one USB cable (D-015, D-033; that link has not been tried). One rule decides what runs where: **the cart must drive, steer and stop with
 the Jetson switched off, or not there at all.** We have no Jetson yet and hope to borrow one.
 
 | | Raspberry Pi 5: the robot computer | Jetson Orin Nano: the AI computer |
 | --- | --- | --- |
-| Runs | everything needed to pick a route, drive and stop: motor driver, safety monitor, LiDAR and curb sensors, position, steering, routing, the gamepad, the log | the AI only: naming what the camera sees and, later, helping a stuck cart |
-| Plugged into it | motor controller, flat LiDAR, GPS and gamepad (USB); motion sensor and curb sensors (I2C); 3D LiDAR (Ethernet, through a USB adapter) | the camera (USB 3) |
+| Runs | everything needed to pick a route, drive and stop: motor driver, safety monitor, LiDAR and curb sensors, position, steering, routing, the gamepad, the log | the AI only: later, helping a stuck cart, and naming what a camera sees once there is one |
+| Plugged into it | motor controller, flat LiDAR and GPS (USB); gamepad (Bluetooth, or a cable); motion sensor and curb sensors (I2C); 3D LiDAR (the Pi's own Ethernet socket) | nothing in the first build; a camera later (USB 3) |
 | If it dies | the cart stops | the cart drives on, and can still change its route. A stuck cart gets no advice, so it calls the person |
 
 Why split: only the Jetson can run a neural network at camera speed, and work on models means new versions and things that break. None of
@@ -82,10 +82,10 @@ also drive from a Raspberry Pi ([sources](reports/2026-12-02-bare-bones-design/R
 | The AI computer | The cart keeps driving on its LiDAR and curb sensors, and can still change its route | Driving: simulated in Gazebo. Changing the route: idea |
 | A sensor or the commands go silent | The cart stops. If it is a LiDAR, a person can creep the cart home with a button held | In code, yes: tests pass, and it did so in ROS 2 on a computer. No real sensor yet |
 | The Raspberry Pi or its cable | The motor controller stops by itself | **Not yet.** Our driver code sets its timeout and checks it, but has only met a pretend controller, and nothing uses it yet ([cart_base](../cart_base/README.md)) |
-| Someone presses the stop button on a ramp | The cart stops and stays put | **On paper.** A spring brake on each drive wheel holds it by our sums, with less margin than we want. None is bought ([how it stops](cart-explained.md#how-it-stops)) |
+| Someone presses the stop button on a ramp | The cart stops and stays put | **On paper.** A spring brake on each drive wheel holds it twice over by our sums, just what we want and nothing to spare. None is bought ([how it stops](cart-explained.md#how-it-stops)) |
 | The battery is empty, a wire comes off, or a motor runs away | The motors lose power and the brakes clamp | **On paper.** A runaway motor still moves the cart 0.5 to 0.8 m, so everyone keeps 1.5 m away |
-| One brake does not hold | Nobody notices while driving. The start test should find it, and then nobody drives | Program tests only. One brake alone does not hold the cart on a steep ramp |
-| The gamepad dies or goes out of range | The cart stops, and does not start again by itself | In code, yes, with a pretend gamepad |
+| One brake does not hold | Nobody notices while driving. The start test should find it, and then nobody drives | Program tests only. One brake alone only just balances the loaded cart on a steep ramp: with one dead, nobody drives |
+| The gamepad dies or goes out of range | The cart stops, and does not start again by itself | While a person drives: in code, yes, with a pretend gamepad. **While it drives itself: no**, not until the remote stop is built, and that is a drawing |
 | GPS near a building or under a roof | The 3D LiDAR on the saved map and the wheels carry it on. When it is not sure where it is, it stands still, and calls a person after 30 s | Only [simulated](ideas/2026-12-26-position.md). A wrong GPS or a shove can still fool it: 8 of 95 planted faults did |
 
 The full list of what can break, part by part (an *FMEA*), is from 24 December and several rows are already out of date:
@@ -103,9 +103,10 @@ simulators, MuJoCo and our own top view, not Unity. The class change row comes f
 | Does it stay on the path in Unity? | Yes: the whole route with nobody around, never on the lawn | Yes, for an empty campus |
 | Does it get through a class change? | Yes, on 60 of 60 trips in SUMO, among invented people. No sensor was simulated ([campus crowds](campus-crowds.md)) | Unknown until real people are counted |
 | Does it stop at curbs in Unity? | Yes: it stopped at all 4 curbs and climbed both ramps | Yes, in that test. The curb itself stops it there, not a sensor |
-| Does it get over lips? | Unity and Gazebo disagree for a slow cart | Unknown |
+| Does it get over lips? | Up to 20 mm when rolling and 15 mm from a stand, for the cart drawn on 30 December ([study](reports/2026-12-30-cad-buy-once/tipping_and_edges.md)) | Unknown until the route is measured |
+| Can it tip over? | Yes: a steady push of 6 to 9 kg at the side of the box does it, and so does driving off a curb at an angle (same study) | **No.** Nobody leans on it, and it keeps half a metre from every drop |
 | Where is a tracked person, compared with the truth? | 0.15 m off in Gazebo | **No**, the target is 0.10 m |
-| How long does the battery last? | About 2.4 hours of driving on the flat, 1.8 up a steep ramp | Yes, on paper |
+| How long does the battery last? | About 1.8 hours of driving on the flat, 1.4 up a steep ramp | Yes, on paper |
 
 Two real measurements matter more than any new simulation: the height of the lips on the route, and how long GPS drops out.
 [How we test](how-we-test.md#these-need-a-measurement-not-a-test) says how to take them.
@@ -117,7 +118,7 @@ Two real measurements matter more than any new simulation: the height of the lip
 | Part | In Unity | In Gazebo (history) | Still missing | Whose |
 | --- | --- | --- | --- | --- |
 | Frame and wheels | drives the route, curbs, ramps, braking and grass; slow lips and hard tipping fail their tests | drove, climbed 30 mm lips and 1:12 ramps | bench tests of motor shaft, brake and front wheels | Mechanical, Mechatronics |
-| Power and stop circuit | not modelled | not modelled | Electrical's review of the [draft wiring](reports/2026-12-24-whole-cart-check/details/wiring.md), real schematics (started 26 December), a bench test, the remote stop | Electrical |
+| Power and stop circuit | not modelled | not modelled | Electrical's review of the [draft wiring](reports/2026-12-24-whole-cart-check/details/wiring.md) and of the three circuit boards, a bench test, the remote stop | Electrical |
 | Motor control | two wheel speeds, motors with real limits | a plugin stood in for it | the motor controller on a bench; our driver code connected to it | Mechatronics |
 | Sensors | a camera only | LiDARs, curb sensors, camera, motion sensor, perfect GPS | drivers for the real ones | Perception, Mechatronics |
 | Seeing and stopping | none | obstacles, curbs, the safety monitor | a camera detector, depth | Perception |

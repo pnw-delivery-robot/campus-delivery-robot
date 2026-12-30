@@ -182,12 +182,13 @@ def main() -> int:
                                    "meaning": "how far each curb line strays from a straight line over 28 m; the old 0.5 m grid gave a staircase"}
 
     # 5. a walkway's edges are two straight parallel lines: the walk from the Student Union's south-west corner
-    #    to the dock court (pnw_hammond_extra.yaml, path_corrections), read across every half metre
+    #    to the dock court (pnw_hammond_extra.yaml, path_corrections), read across every half metre from where it leaves
+    #    the triangle of paving in the drive's corner (6 m from the corner on the 2023 photo, 25 Dec 2026)
     (ax, ay), (bx, by) = (-66.5, -9.4), (-51.9, -34.2)
     length = math.hypot(bx - ax, by - ay)
     ux, uy = (bx - ax) / length, (by - ay) / length
     lefts, rights = [], []
-    for t in np.arange(3.0, length - 3.0, 0.5):
+    for t in np.arange(6.5, length - 3.0, 0.5):
         cx, cy = ax + ux * t, ay + uy * t
         if route_pic.at(cx, cy) != "light":
             continue

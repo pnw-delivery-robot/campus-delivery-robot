@@ -7,7 +7,7 @@ twist_mux:
   ros__parameters:
     use_stamped: false
     topics:
-      autonomy:            # the route follower today, Nav2 later
+      autonomy:            # Nav2, through its collision monitor; simulation only so far
         topic: cmd_vel_auto
         timeout: 0.5
         priority: 10

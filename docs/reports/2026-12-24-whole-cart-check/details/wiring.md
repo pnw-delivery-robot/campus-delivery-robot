@@ -1,12 +1,23 @@
 # DRAFT wiring for the electrical team to review
 
+> **Older than the cart of 30 Dec 2026 (3,500 USD).** The circuit's idea holds; these parts changed. Buy from [`docs/parts-list.csv`](../../../parts-list.csv), wire from [`wire_list.csv`](../sims/wiring/wire_list.csv).
+> Battery BLF-1215A (not 1220A). One fuse block with its own minus bar, Blue Sea 5026 (not 5046 and 2304). RoboClaw 2x15A (not 2x30A). Converters: Pololu 5571 for the Pi, 2577 for the 3D LiDAR, 4984 for a borrowed Jetson.
+> Brake resistors: four of 3 ohm (not two of 1.5). A fourth relay, K12, opens the motors' other side. A radio stop. No lights, no camera, no network adapter.
+> **Three new circuit boards** (Electrical, 30 Dec): control 100 x 100 mm, brakes 100 x 94, radio stop 90 x 62. The two board files in this folder, `sims/wiring/control_board/` and `brake_board/`, are the older ones: **do not order them.** Electrical found their relays drawn as a mirror image.
+> The fault check in this folder still runs the circuit before K12 and the radio stop. **The wiring goes to electrical for review.** Do not wire the motors before that.
+> **Changed in the wire list on 30 Dec, evening:** the stop loop's two halves run in two separate cables (never in one: one squeeze could join them); the Pi commands the RoboClaw over a serial link with an isolator, USB only on the bench; the RoboClaw's minus has a screw of its own on the minus bar; the fan's wires end in lever splices, because it comes off with the lid. The boxes moved: see the three layouts.
+> **Second round, same evening:** the list says which wires may share a cable or sleeve (Electrical's own groups; 66 rubbing on 84 let the cart start by itself in their simulation). The amber lamp's minus is grey and never goes on the 0 V bar. D3, D10 and D24 are SB160, not 1N4007: warm relays pull in with 0.5 V less at the battery. The isolator's RoboClaw side runs through two 1N4007, so that the RoboClaw's 3.3 V counts as high; its Pi side hangs on a five-port splitter. K1's coil has two leads, no tabs. Where a test below says "pull the Pi's USB", unplug the serial link instead. **Set up the RoboClaw first, over USB with its maker's program, save, switch off and on, read it back:** control mode packet serial, address 0x80 (128, what our program calls), one speed for both ends (115200 proposed; the program's port must say the same), and its own serial timeout 0.3 s: from the factory the timeout is off, and then a dead link keeps the last speed. This version has no buttons to set it.
+> **Third round, same evening:** with the SB160 a battery fresh off the charger (14.6 V) puts 13.4 to 13.6 V on the relays' coils, over the 13.2 V they allow; at rest (13.6) it does not. In test S4 use a rested battery, or Electrical says otherwise. Wires 78 to 80 go to the five-port splitter, not to the Pi; the splitter comes without leads.
+> **Fourth round:** the bought relays (782-2C) number their second pole 41, 42, 44 where this page and the lists say 21, 22, 24: 21 is 41 (pin 12), 22 is 42 (pin 4), 24 is 44 (pin 8); 11, 12, 14 are pins 9, 1, 5. Look at the maker's sheet and check one relay with a meter in its socket first. K1 has threaded holes, M5, at most 7 turns deep, and **comes without screws**: they are on the list; choose the length with the real rings stacked. The stop button is IDEC's, one block with two opening contacts that open when it comes off the head: where a test below says "unclip the middle block", take that block off the head. The encoder leads are 0.9 m: two extensions in a row.
+
+
 **The electrical team decides.** Nothing here is built or tested. It is not certified, and nothing here says it is safe. The numbers are hand calculations unless a source is named; **(A)** marks my assumption. All parts are provisional picks (D-031).
 
 | To see | Open |
 |---|---|
 | How it works: the schematic, five panels | [`wiring.png`](../wiring.png), [`wiring.svg`](../wiring.svg) |
-| Where the boxes sit and the cables run, from above | [power](../sims/wiring/layout_1_power.png), [stop loop and brakes](../sims/wiring/layout_2_stop_loop.png), [signals](../sims/wiring/layout_3_signals.png) |
-| Every wire: both ends, gauge, colour, length, fuse | [`wire_list.csv`](../sims/wiring/wire_list.csv), 88 wires and cables |
+| Where the boxes sit and the cables run, from above | [power](../sims/wiring/layout_1_power.svg), [stop loop and brakes](../sims/wiring/layout_2_stop_loop.svg), [signals](../sims/wiring/layout_3_signals.svg) |
+| Every wire: both ends, gauge, colour, length, fuse | [`wire_list.csv`](../sims/wiring/wire_list.csv), 104 lines, 96 of them in the first build |
 | The control board, routed, rule check clean | [picture](../sims/wiring/control_board/control_board.png), [folder](../sims/wiring/control_board/) |
 | The brake board, new, routed, rule check clean | [picture](../sims/wiring/brake_board/brake_board.png), [folder](../sims/wiring/brake_board/) |
 | What each single fault does | [`faults.txt`](../sims/wiring/faults.txt) |
