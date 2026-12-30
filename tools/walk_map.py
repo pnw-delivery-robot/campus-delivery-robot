@@ -22,7 +22,6 @@ Simulation inputs only; never driven on.
 from __future__ import annotations
 
 import argparse
-import heapq
 import json
 import math
 import struct
@@ -41,12 +40,12 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "cart_navigation")]
 import campus_ground  # noqa: E402 - the path is set above
 import campus_surface  # noqa: E402 - the path is set above
 
+from cart_navigation.route_graph import links_of, shortest  # noqa: E402 - the path is set above
 from cart_navigation.walk_map_file import CELL, WIDER, WalkMaps, fingerprint, save  # noqa: E402 - the path is set above
 
 GRAPH = ROOT / "cart_navigation/graphs/pnw_hammond.geojson"
 MAP = ROOT / "cart_navigation/maps/pnw_hammond_walk.npz"
 AGAIN = "python tools/unity_look/build_all.py --skip-checks && python tools/walk_map.py"
-START, GOAL = "SULB", "Calumet Hall"
 PAVEMENT, ROAD, FLUSH = 80, 160, 240                   # grey values of the surface maps (tools/campus_paint.py SURFACE)
 AROUND = 15.0                                          # m of map beyond the links: Nav2's costmap reaches 12 m from the cart
 CROSSING = 2.0                                         # m: how wide a road is opened. The walks' own width in the campus generator (WALK_WIDTH), and
@@ -61,45 +60,6 @@ LOW, SLICES = 0.07, 8                                  # m over the walk: from h
 
 
 # ---------------------------------------------------------------------- the route graph
-def links_of(graph: dict) -> dict[tuple[int, int], dict]:
-    """(from node, to node) -> the outdoor links: "m" metres, "line" [(x, y), ...], "kind" """
-    out = {}
-    for f in graph["features"]:
-        p = f["properties"]
-        if f["geometry"]["type"] != "Point" and not p["metadata"].get("indoor"):
-            line = [tuple(q) for part in f["geometry"]["coordinates"] for q in part]
-            out[p["startid"], p["endid"]] = {"m": p["metadata"]["length_m"], "line": line, "kind": p["metadata"]["kind"]}
-    return out
-
-
-def shortest(graph: dict, without: tuple[int, int] | None = None) -> list[tuple[int, int]]:
-    """The links of the shortest outdoor way from START to GOAL, in order; none when there is no way. without: a link that is shut, both ways"""
-    ends = {f["properties"]["metadata"]["name"]: f["properties"]["id"] for f in graph["features"] if "name" in f["properties"].get("metadata", {})
-            and f["geometry"]["type"] == "Point"}
-    ways: dict[int, list] = {}
-    for (a, b), link in links_of(graph).items():
-        if without not in ((a, b), (b, a)):
-            ways.setdefault(a, []).append((b, link["m"]))
-    queue, done = [(0.0, ends[START], [])], set()
-    while queue:
-        metres, node, way = heapq.heappop(queue)
-        if node == ends[GOAL]:
-            return way
-        if node not in done:
-            done.add(node)
-            for to, m in ways.get(node, []):
-                heapq.heappush(queue, (metres + m, to, [*way, (node, to)]))
-    return []
-
-
-def line_of(graph: dict, way: list[tuple[int, int]]) -> list[tuple[float, float]]:
-    """The links of a way as one line."""
-    links, out = links_of(graph), []
-    for link in way:
-        out += [q for q in links[link]["line"] if not out or math.dist(q, out[-1]) > .01]
-    return out
-
-
 def used_links(graph: dict) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
     """(the links of the route, the links only a way round uses)"""
     direct = shortest(graph)
