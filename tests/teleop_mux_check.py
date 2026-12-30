@@ -59,7 +59,7 @@ def fake_linux(root):
 
 def main():
     env = dict(os.environ)
-    os.environ.update(messages.for_this_computer())    # this check plays the safety monitor: it must not be held up either
+    os.environ.update(messages.environment())    # this check plays the safety monitor: it must not be held up either
     linux = Path(tempfile.mkdtemp(prefix="mux_check_"))
     settings = fake_linux(linux)
     procs = [subprocess.Popen(["ros2", "launch", "cart_bringup", "control.launch.py", "use_sim_time:=false", "log:=false", f"pad_settings:={settings}"], env=env,

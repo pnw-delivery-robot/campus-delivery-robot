@@ -7,7 +7,8 @@
 The pretend cart drives (tools/ask_cart/cart_stub.py: lidars, curb sensors, wheels, route) while one program after another comes, begins to listen to the
 topics that a stop goes through, and leaves. Every message of these topics is timed where it arrives, and:
 
-  1. no program of the cart may have Fast DDS's shared memory open (cart_perception/messages.py says why). This one fails at once and every time;
+  1. no program of the cart may have Fast DDS's shared memory open, or a socket that reaches beyond this computer (cart_perception/messages.py says why both). These two fail
+     at once and every time. That a jammed radio does no harm then was tried by hand with a pretend one, not here: it needs root;
   2. no topic may stay silent for LONGEST seconds. That is what it is about, whatever the reason: without the fix about one newcomer in 20 does it, for 1/3 s.
      A silence during which this check itself was held up says nothing and is counted apart.
 """
@@ -89,17 +90,29 @@ class Ear(Node):
             last = now
 
 
-def with_shared_memory(groups: list[int]) -> list[str]:
-    """Which programs of these process groups have a piece of Fast DDS's shared memory open"""
-    found = []
+def look_inside(roots: list[int]) -> dict[str, list[str]]:
+    """The programs under these ones, and those with a piece of Fast DDS's shared memory open or a UDP socket on another address than 127.0.0.1.
+    239.255.0.1 is the address at which programs find each other; with the cart's setting they listen to it on the loopback only"""
+    udp = [line.split() for line in Path("/proc/net/udp").read_text(encoding="utf-8").splitlines()[1:]]
+    beyond = {f"socket:[{q[9]}]" for q in udp if q[1].split(":")[0] not in ("0100007F", "0100FFEF")}
+    out = {"programs": set(), "with_shared_memory": set(), "beyond_this_computer": set()}
+    parents = {int(p.parent.name): int(p.read_text(encoding="utf-8").rsplit(")", 1)[1].split()[1]) for p in Path("/proc").glob("[0-9]*/stat")}
+    family = set(roots)
+    while more := {pid for pid, parent in parents.items() if parent in family} - family:
+        family |= more
     for p in Path("/proc").iterdir():
-        if p.name.isdigit():
+        if p.name.isdigit() and int(p.name) in family:
             try:
-                if os.getpgid(int(p.name)) in groups and "/dev/shm/fastrtps_" in (p / "maps").read_text(encoding="utf-8"):
-                    found.append(next(w for w in reversed((p / "cmdline").read_bytes().decode().split("\0")) if w.startswith("/") and "/lib/" in w).split("/")[-1])
-            except (OSError, StopIteration):
+                words = (p / "cmdline").read_bytes().decode().split("\0")
+                name = next((w for w in words if "/lib/cart_" in w or "/lib/twist_mux" in w), " ".join(words[1:4])).split("/")[-1]
+                out["programs"].add(name)
+                if "/dev/shm/fastrtps_" in (p / "maps").read_text(encoding="utf-8"):
+                    out["with_shared_memory"].add(name)
+                if beyond & {os.readlink(f) for f in (p / "fd").iterdir()}:
+                    out["beyond_this_computer"].add(name)
+            except OSError:                            # ended meanwhile
                 continue
-    return sorted(set(found))
+    return {k: sorted(v) for k, v in out.items()}
 
 
 def main() -> int:
@@ -114,8 +127,9 @@ def main() -> int:
     if args.newcomer is not None:
         newcomer(args.newcomer, args.crash)
     os.environ["ROS_AUTOMATIC_DISCOVERY_RANGE"] = "LOCALHOST" if args.local else "SUBNET"
+    os.environ["RMW_IMPLEMENTATION"] = ""              # as good as not there
     plain = dict(os.environ)                           # for the newcomers and the launch files, which have to see to it themselves
-    ours = {**plain, **messages.for_this_computer()}
+    ours = {**plain, **messages.environment()}
     os.environ.update(ours)                            # this check must not be held up either
     params = ROOT / "params" / "cart.yaml"
     started, logs = [], Path(tempfile.mkdtemp(prefix="stop_chain_"))
@@ -128,7 +142,7 @@ def main() -> int:
             started[-1].stdin.close()
 
     start(["ros2", "launch", "cart_perception", "perception.launch.py", "ai:=false"], plain)
-    start(["ros2", "launch", "cart_bringup", "control.launch.py", "log:=false"], plain)
+    start(["ros2", "launch", "cart_bringup", "control.launch.py", f"log_folder:={logs / 'cart_logs'}"], plain)
     start([sys.executable, str(ROOT / "tools/ask_cart/cart_stub.py"), str(params)], ours, json.dumps({"faults": [], "goal_m": 1e6}))
     burners = [subprocess.Popen([sys.executable, "-c", "while True: pass"]) for _ in range(args.burn)]
     rclpy.init()
@@ -150,7 +164,7 @@ def main() -> int:
             spin(1.5, lambda: ear.speed > .1)
         out["drives"] = ear.speed > .1
         spin(3)
-        out["with_shared_memory"] = with_shared_memory([p.pid for p in started[:2]])
+        out |= look_inside([p.pid for p in started[:2]])
         ear.on, began = True, time.monotonic()
         while out["drives"] and (k < args.newcomers or running):
             running = [p for p in running if p.poll() is None]
@@ -166,8 +180,9 @@ def main() -> int:
         silent = [t for t in CHAIN if time.monotonic() - ear.last.get(t, -math.inf) > 1]
         moments = sorted(a for a, b, t in silences if b - a - CHAIN[t][1] > LONGEST)
         out |= {"newcomers": k, "silences": len(long), "moments": sum(i == 0 or m - moments[i - 1] > .5 for i, m in enumerate(moments)), "longest": sorted(long)[-6:],
-                "longest_at_all_s": max((round(b - a, 3) for a, b, _ in silences), default=0.0), "check_itself_late": len(ear.late), "silent_topics": silent}
-        out["ok"] = out["drives"] and not out["with_shared_memory"] and not long and not silent
+                "longest_at_all_s": max((round(b - a, 3) for a, b, _ in silences), default=0.0), "check_itself_late_s": round(sum(b - a for a, b in ear.late), 1), "silent_topics": silent}
+        out["ok"] = (out["drives"] and not out["with_shared_memory"] and not out["beyond_this_computer"] and not long and not silent
+                     and out["check_itself_late_s"] < .05 * out["seconds"])      # too busy to hear anything is no pass
     finally:
         for p in burners + running:
             p.kill()

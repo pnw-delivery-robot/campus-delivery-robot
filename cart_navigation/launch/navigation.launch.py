@@ -37,7 +37,7 @@ def generate_launch_description():
         yaml.safe_dump(for_the_cart(read(config, "nav2_cart.yaml"), params, os.path.join(config, "nav2_cart_bt.xml")), f)
     sim = {"use_sim_time": LaunchConfiguration("use_sim_time")}
     return LaunchDescription([
-        *messages.without_shared_memory(),
+        *messages.on_this_computer(),
         DeclareLaunchArgument("use_sim_time", default_value="false"),
         Node(package="cart_navigation", executable="ground_points",
              parameters=[sim, {"mount": [float(v) for v in lidar],

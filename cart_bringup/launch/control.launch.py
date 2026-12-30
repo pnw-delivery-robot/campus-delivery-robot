@@ -41,7 +41,7 @@ def generate_launch_description():
     sim = {"use_sim_time": LaunchConfiguration("use_sim_time")}
     pad = IfCondition(LaunchConfiguration("gamepad"))
     return LaunchDescription([
-        *messages.without_shared_memory(),
+        *messages.on_this_computer(),
         DeclareLaunchArgument("use_sim_time", default_value="false"),
         DeclareLaunchArgument("gamepad", default_value="false"),
         DeclareLaunchArgument("pad_settings", default_value=os.path.join(cfg, "gamepad.yaml"),

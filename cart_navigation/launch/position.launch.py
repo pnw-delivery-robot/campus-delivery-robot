@@ -22,7 +22,7 @@ def generate_launch_description():
     with open(os.path.join(get_package_share_directory("cart_description"), "params", "cart.yaml"), encoding="utf-8") as f:
         sensors = yaml.safe_load(f)["sensors"]
     return LaunchDescription([
-        *messages.without_shared_memory(),
+        *messages.on_this_computer(),
         DeclareLaunchArgument("map"),
         DeclareLaunchArgument("start"),
         DeclareLaunchArgument("use_sim_time", default_value="false"),
