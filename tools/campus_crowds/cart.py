@@ -18,8 +18,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "cart_perception"))
 from cart_perception import core  # noqa: E402 - found through the path above
 
-# safety_monitor.py's defaults
-HALF_WIDTH, MARGIN, DECEL, REACT, BUFFER, RESUME = 0.265, 0.15, 0.8, 0.3, 0.6, 1.0
+CART = yaml.safe_load((ROOT / "params/cart.yaml").read_text())
+HALF_WIDTH, BRAKE = CART["footprint"]["half_width"], CART["drivetrain"]["max_decel"]
+# safety_monitor.py's defaults. DECEL is the braking it counts on, weaker than BRAKE on purpose
+MARGIN, DECEL, REACT, BUFFER, RESUME = 0.15, 0.8, 0.3, 0.6, 1.0
 BODY = 0.22                             # a person's radius, as the Unity people's capsules
 STEP = 0.25
 STUCK = 60.0                            # seconds standing still in one go
@@ -57,7 +59,7 @@ class StopRule:
             self.blocked = False
         want = 0.0 if self.blocked else self.vmax * scale
         if want < self.speed:
-            self.speed = max(want, self.speed - 2.5 * STEP)
+            self.speed = max(want, self.speed - BRAKE * STEP)
         else:
             self.speed = min(want, self.speed + self.accel * STEP)
         self.stops += self.blocked and not was
@@ -88,9 +90,8 @@ def around(person, length):
 
 def drive(net, people, ids, leave, end=(-76.9, -289.8), limit=2400.0, seed=1):
     import libsumo as traci
-    p = yaml.safe_load((ROOT / "params/cart.yaml").read_text())
-    length = p["envelope"]["length"]
-    rule = StopRule(p["drivetrain"]["service_speed"], p["drivetrain"]["max_accel"])
+    length = CART["envelope"]["length"]
+    rule = StopRule(CART["drivetrain"]["service_speed"], CART["drivetrain"]["max_accel"])
     leave = round(leave / STEP) * STEP      # SUMO never starts the cart at a time between two steps
     traci.start([wk.tool("sumo"), "-n", str(net), "-r", str(people), "-b", str(max(0, leave - 900)), "--step-length", str(STEP),
                  "--seed", str(seed), "--no-step-log", "--ignore-route-errors", "--no-warnings", *wk.STRIPS])
@@ -100,7 +101,7 @@ def drive(net, people, ids, leave, end=(-76.9, -289.8), limit=2400.0, seed=1):
         traci.simulationStep(leave)
         traci.vehicletype.copy("DEFAULT_PEDTYPE", "cart")
         traci.vehicletype.setLength("cart", length)
-        traci.vehicletype.setWidth("cart", p["envelope"]["width"])
+        traci.vehicletype.setWidth("cart", CART["envelope"]["width"])
         traci.vehicletype.setSpeedFactor("cart", 1.0)
         traci.person.add("cart", f"e{ids[0]}", 0.1, typeID="cart")
         traci.person.appendWalkingStage("cart", [f"e{i}" for i in ids], -0.1, speed=rule.vmax)

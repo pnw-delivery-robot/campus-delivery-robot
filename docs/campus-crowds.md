@@ -40,7 +40,7 @@ people are counted per walk. Look walks up by position if the graph has changed 
 
 | Question | Answer |
 | --- | --- |
-| Does the cart get stuck in a class change? | Not in 60 trips; the longest stand was 52 s, at a corner. The middle trip is 2.3 % slower than on an empty campus. With 2 and 3 times the people: no trip of 20 stuck, 2.1 % and 3.2 % slower |
+| Does the cart get stuck in a class change? | Not in 60 trips (run again on 30 Dec 2026); the longest stand was 4 s. The middle trip is 2.0 % slower than on an empty campus. With 2 and 3 times the people: no trip of 20 stuck, 2.4 % and 2.2 % slower |
 | Do people walk at a real speed? | Yes, 1.32 m/s (measured elsewhere: 1.2 to 1.5) |
 | Does a day have the shape of a real campus day? | **No, not shown.** Our people bunch at class changes about four times as much as five other US campuses did in 1993. The busiest hour is right (10:00 to 12:00 on 58 of 60 days) |
 | Can made-up students tell us what snow or free food changes? Partly. MiroFish's engine was too slow here and its students copied each other, so it is dropped. Asked one by one, 12 of 15 runs went the right way, but the sizes are not to be trusted ([record](ideas/2026-12-26-mirofish-crowd.md)) |

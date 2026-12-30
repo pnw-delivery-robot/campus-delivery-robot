@@ -42,8 +42,8 @@ The safety monitor sends `/cmd_vel` 20 times a second, whether or not anyone com
 
 **A silent LiDAR means stop.** The cart does not drive on with the camera instead.
 
-`/odom` that was never heard since the start does not stop the cart, because nothing publishes it on the real cart yet; the
-status says `odom=never-heard`. Set `require_odom` to true once the motor driver sends it.
+`/odom` that was never heard since the start does not stop the cart, so without the wheel program ([`cart_base`](../cart_base/README.md)) it
+drives on; the status says `odom=never-heard`. Set `require_odom` to true once that program is on the cart.
 
 How long until the motors are told to stop, from the last message (the limit, plus at most one 0.05 s step; the logic tests
 check this), and how far the cart gets from 0.55 m/s **if** it brakes at the 0.8 m/s² that we assume and nobody has measured:
@@ -198,7 +198,7 @@ stay free, so it can drive out; a planner that only knows turning on the spot wi
 The monitor follows what moves in `/scan` with the tracker of `lidar_obstacles` (`core.Tracker`; run here again,
 because the obstacle message carries no speeds and may stop coming). If someone and the cart, both going on as they
 do, would come within 12 cm in the next 1.8 s (`look_ahead`, `side_margin`), the cart stops: `walking-in`. It can only
-add a stop. **It needs `/odom`, which nothing publishes yet**; until then the status says `predict=off odom=never-heard` and only the
+add a stop. **It needs `/odom`, from the wheel program in [`cart_base`](../cart_base/README.md)**; without it the status says `predict=off odom=never-heard` and only the
 corridor ahead counts. Not foreseen: someone who starts, turns or steps out from behind something within about half a
 second, and things that stand still beside a curve.
 
@@ -207,7 +207,7 @@ Changed topics: `/perception/drop_left` and `/perception/drop_right` (Bool) are 
 `calibrating` and `silent`. `/perception/clear_3d` is no longer sent for an empty cloud. Do not run
 `tools/wasd_teleop.py --raw` beside the monitor: both would write to `/cmd_vel`.
 
-**What the RoboClaw driver must do** (no driver is in this repo yet). If the monitor, the Pi or the USB cable dies,
+**What the RoboClaw driver must do** (`cart_base` does it since 30 Dec 2026, tried with a pretend controller only). If the monitor, the Pi or the USB cable dies,
 nobody is left to send zero, so the motors must stop by themselves:
 
 1. Set the RoboClaw's own timeout at start (`SetTimeout`, command 14, steps of 0.1 s) to 0.2 to 0.3 s, read it back,
@@ -216,9 +216,9 @@ nobody is left to send zero, so the motors must stop by themselves:
 3. Keep sending stop after read errors; never drop a stop command because the link is marked down.
 4. Publish `/odom` from the encoders.
 
-TODO, once something publishes measured wheel speeds: `core.WheelFault` (one per wheel) compares them with the
+Not used: `core.WheelFault` (one per wheel) compares them with the
 speed the motor driver is really asking of that wheel, and latches a stop after 0.2 s outside its band, until a person resets it. It is tested
-but **not wired in**: no node here publishes `/odom`, so today nothing notices a dead motor or encoder.
+but **not wired in**. `cart_base`'s own `WheelWatch` looks for dead motors and encoders instead.
 Do not feed it the monitor's `/cmd_vel`: when a motor is at its limit the driver slows both wheels to keep the curve, and
 in simulation that stopped 27 of 60 healthy trips; against the driver's own target, none. It cannot see a dead wheel
 below 0.15 m/s, which is all of turning on the spot at 0.4 rad/s (about 0.10 m/s a wheel).
