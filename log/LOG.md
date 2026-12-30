@@ -1,6 +1,6 @@
 # Log (newest first, never edited after the fact)
 
-**New entries go into a file of their own in [`entries/`](entries/), one per pull request, named `YYYY-MM-DD-HHMM-what.md`.** This page is
+**New entries go into a file of their own in [`entries/`](entries/), one per pull request, named `YYYY-MM-DD-HHMM-what.md` (UTC).** This page is
 closed since 30 Dec 2026: every pull request wrote at its top, so every merge made all the others clash.
 The newest ten: `ls -r log/entries/*.md | head -10 | xargs tail -n +1`. What came before is below.
 

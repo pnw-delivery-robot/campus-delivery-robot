@@ -1,6 +1,6 @@
 # Status
 
-_True on 30 December 2026. This page is short on purpose: what changed and when is in [LOG.md](LOG.md), newest first, and every test is in the
+_True on 30 December 2026. This page is short on purpose: what changed and when is in `log/entries/` (up to 30 December in [LOG.md](LOG.md)), and every test is in the
 [reports](../docs/reports/README.md). The long version of this page is in git before 27 December._
 
 **No cart is built, nothing is bought, and nothing has been tried on real hardware.** "Working" below means working on a computer, with proof.

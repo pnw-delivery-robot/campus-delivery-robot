@@ -2,7 +2,7 @@
 
 Welcome. This repo is the cart's single source of truth: params, CAD, simulation and ROS 2 packages.
 
-1. **Read the log first**: `log/STATUS.md`, `log/BLOCKERS.md`, newest files in `log/entries/`.
+1. **Read the log first**: `log/STATUS.md`, `log/BLOCKERS.md`, newest files in `log/entries/` (older ones: `log/LOG.md`).
 2. **Pick an issue** (or open one with a template). Research goals are issues labelled `research-goal`.
 3. **Branch**: `feat/...`, `fix/...`, `docs/...`, `spike/...` from `main`.
 4. **Make the change**, with evidence: a test, a render, a plot.

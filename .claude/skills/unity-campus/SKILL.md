@@ -23,7 +23,7 @@ Code. Read `unity-cli` and `unity-pipeline` before step 3: they hold the exact f
 
 ## Steps
 
-1. **Read the log** (`CLAUDE.md` rule 1): `log/STATUS.md`, `log/BLOCKERS.md`, newest files in `log/entries/`.
+1. **Read the log** (`CLAUDE.md` rule 1): `log/STATUS.md`, `log/BLOCKERS.md`, newest files in `log/entries/` (then `log/LOG.md`).
 2. **Unity CLI and Editor.** `unity --version`; if missing, install with Unity's script
    (`curl -fsSL https://unity.com/install.sh | bash` on macOS/Linux; read it first, it is Unity's own) and open a
    new shell. `unity preflight` says what is missing. Sign-in and licence: the person, then

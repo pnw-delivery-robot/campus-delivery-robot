@@ -18,7 +18,7 @@ Agents do not remember earlier sessions and three people plus many agent runs to
 
 ## End of a session (in the same pull request as the work)
 
-1. Add one entry as a **new file**, `log/entries/YYYY-MM-DD-HHMM-what.md` (`date -u +%F-%H%M`, then a few words in small letters).
+1. Add one entry as a **new file**, `log/entries/YYYY-MM-DD-HHMM-what.md` (`date -u +%F-%H%M`, then a few words in small letters; the time is UTC).
    Never write into `log/LOG.md`: two pull requests that write in the same place clash.
 
 ```
@@ -50,4 +50,4 @@ Next step: <one line>
 ## How to verify
 
 `python3 -c "import yaml; yaml.safe_load(open('log/state.yaml'))"` parses, every deliverable in
-STATUS.md appears in state.yaml with the same state, and the newest file in `log/entries/` has today's date.
+STATUS.md appears in state.yaml with the same state, and the newest file in `log/entries/` has today's date (UTC).

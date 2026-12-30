@@ -18,7 +18,7 @@ The private half (Purdue floor plans, room data, interiors) has its own guide:
 
 ## 1. Start of every session
 
-1. Read `CLAUDE.md` (the rules), `log/STATUS.md`, `log/BLOCKERS.md`, the newest ~10 files in `log/entries/`, and
+1. Read `CLAUDE.md` (the rules), `log/STATUS.md`, `log/BLOCKERS.md`, the newest ~10 files in `log/entries/` (then `log/LOG.md`), and
    `log/DECISIONS.md` D-019 to D-027. Do not redo what the log says is done.
 2. Look at the machine (read only):
 
