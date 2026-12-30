@@ -229,7 +229,8 @@ cart in Unity.
 
 ## 6. What to swarm first
 
-Everything on the list of 24 Dec 2026 (sensor mounts, joints, drive wheels, electronics box, mast, casters, box) is drawn since. What is open now is in
+Everything on the list of 24 Dec 2026 (sensor mounts, joints, drive wheels, electronics box, mast, casters, box) is drawn since, except that the electronics
+box is not rainproof yet (lid and covers are drafts) and the camera bracket was dropped with the camera. What is open now is in
 `docs/cart-explained.md`, "Not ready to build: what is left", and in `log/BLOCKERS.md`: start there.
 
 ## 7. End of a round

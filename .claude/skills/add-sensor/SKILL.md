@@ -35,7 +35,7 @@ A sensor touches five places. Do them in this order.
 | Unitree L2 (3D LiDAR, D-017) | yes | yes | no (planned) | yes (ideal model) | partly (`log/BLOCKERS.md`: the scan pattern disagrees with the SDK) |
 | VL53L1X ×2 (curb, two zones) | yes | yes | no | yes | partly |
 | BNO085 | yes | yes | no | yes | no: needs noise density |
-| LG290P GPS | yes | yes | no | ideal fix | no |
+| LG290P GPS | yes | yes | no | ideal fix (of the ZED-F9P) | no |
 
 ## Pitfalls
 

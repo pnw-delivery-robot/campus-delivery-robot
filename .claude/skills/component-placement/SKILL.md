@@ -18,7 +18,7 @@ Output: `docs/reports/<date>-placement/` and, when a pose wins, a change to `par
 1. A part is modelled from its datasheet, with the link, in `params/components.yaml`. If the sim models a
    different part than the budget lists, that is a bug: fix the sim (`add-sensor` skill).
 2. "Estimate" rows in the budget are not bought yet: mark `status: planned` and keep the envelope generous.
-3. Quantities come from the budget, not from what would be nice (one LiDAR, one stereo camera, two ToF).
+3. Quantities come from the budget, not from what would be nice (one 2D and one 3D LiDAR, two ToF, no camera).
 
 ## Rule set 2: each sensor has a job, and the job sets the pose
 
