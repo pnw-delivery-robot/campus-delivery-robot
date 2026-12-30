@@ -26,6 +26,7 @@ A new report gets a row here; `tests/docs_links_check.py` fails without it.
 | 30 Dec | [The trip exam: 100 whole trips from the Student Union to Calumet Hall](2026-12-30-trip-exam/) |
 | 30 Dec | [The loop that learns from every drive, proven on the exam's own drives](2026-12-30-drive-loop/) |
 | 26 Dec | [Tenth CAD round: rubber casters, 23 kg, one command that checks everything](2026-12-26-cad-round-10/) |
+| 30 Dec | [The cart for 3,500 USD, drawn to be bought and built once](2026-12-30-cad-buy-once/) |
 
 ## What the cart sees
 
