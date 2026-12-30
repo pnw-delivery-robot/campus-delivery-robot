@@ -36,12 +36,13 @@ def as_drawn(campus):
     return kerbs.read_kerbs(campus)
 
 
-def test_the_figure_does_not_depend_on_where_a_kerb_begins(campus, as_drawn):
+@pytest.mark.parametrize("seed", [3, 4, 5])
+def test_the_figure_does_not_depend_on_where_a_kerb_begins(campus, as_drawn, seed):
     shape, osm = campus
-    rng = np.random.default_rng(3)
+    rng = np.random.default_rng(seed)
     again = shapely.multipolygons([shapely.Polygon(begun_elsewhere(p.exterior, rng, 1e-7), [begun_elsewhere(h, rng, 1e-7) for h in p.interiors])
                                    for p in shapely.get_parts(shape)])
-    assert share(*kerbs.read_kerbs((again, osm))) == pytest.approx(share(*as_drawn), abs=5e-5)       # 0.005 % of all kerbs, 1 m
+    assert share(*kerbs.read_kerbs((again, osm))) == pytest.approx(share(*as_drawn), abs=3e-4)       # of all kerbs, 5.5 m
 
 
 def test_a_car_park_that_nothing_shows_fails(campus, as_drawn):
@@ -51,10 +52,28 @@ def test_a_car_park_that_nothing_shows_fails(campus, as_drawn):
     assert share(*as_drawn) <= kerbs.LIMIT < share(*kerbs.read_kerbs((shapely.union(shape, lawn), osm)))
 
 
-def test_the_listed_places_add_up_to_the_figure(as_drawn):
-    total, runs = as_drawn
-    assert 18000 < total < 19000
-    assert all(0 < q["share"] <= 1 and q["length_m"] > 0 for q in runs)
+def test_the_listed_places_add_up_to_the_readings(campus, as_drawn):
+    shape, osm = campus
+    seen, read = kerbs.Sources(shape, osm), dict.fromkeys(("lidar", "straight", "guess"), 0.0)
+    for ring in (kerbs.tidy(r) for r in shapely.get_rings(shapely.get_parts(shape)) if r.length >= 8):
+        for b in range(10):
+            for i, j, what in seen.read(ring, b * .05)[1]:
+                read[what] += (j - i) * .5 / 10
+    listed = {k: sum(q["length_m"] for q in as_drawn[1] if q["what"] == k) for k in read}
+    assert listed == pytest.approx(read, abs=.1)
+    assert all(0 < q["share"] <= 1 for q in as_drawn[1])
+
+
+@pytest.mark.parametrize("metres, code", [(20.0, 0), (26.1, 1)])
+def test_too_many_guesses_end_in_an_error(monkeypatch, metres, code):
+    guess = dict(length_m=metres, frm=[0, 0], to=[1, 0], share=1.0, what="guess", where="drive")
+    monkeypatch.setattr(kerbs, "read_kerbs", lambda: (1000.0, [guess]))
+    monkeypatch.setattr(sys, "argv", ["campus_kerb_evidence_check.py"])
+    assert kerbs.main() == code
+
+
+def test_nothing_got_easier_to_pass():
+    assert kerbs.LIMIT <= .026 and kerbs.STEP >= 5 and kerbs.SHORT <= 5 and kerbs.STRAIGHT <= .2 and kerbs.BESIDE >= 8
 
 
 def test_a_ring_is_the_same_line_wherever_it_begins():

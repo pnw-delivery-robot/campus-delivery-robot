@@ -6,8 +6,10 @@ Found: OpenBLAS, the library under numpy, adds up in another order on another pr
 corner, 3.8 m on. The check read every kerb each half metre from its first corner, so all its points moved. That beginning is chance: ten of them give 2.23 to 2.58 % on the same map.
 Did: `tests/campus_kerb_evidence_check.py` writes every kerb line the same way first, reads it from ten beginnings 5 cm apart and takes the mean: 2.45 %, 453 m of 18,522 m. A stretch over the
 beginning of a line is no longer cut in two. The limit stays 2.6 %; so do the classes and every other number. The list names each guessed place and in how many of the readings it is one.
-Evidence: the same result file to the byte with seven of OpenBLAS's processor types, without numpy's newer instructions and on one thread. Every line begun at another corner: within 0.005 %.
-Of 16 invented car parks on lawns, 8 of 8 at 40 x 30 m and 7 of 8 at 25 x 18 m fail it. New: `tests/campus_kerb_same_test.py`, in the same job.
+Evidence: the same result file to the byte with OpenBLAS set to five kinds of processor, without numpy's newer instructions and on one thread. Every line begun at another corner and moved by up
+to a millimetre: within 0.03 %. New: `tests/campus_kerb_same_test.py`, in the same job; a second agent planted twelve mistakes, it missed three, and those are tests now.
+What it costs: the old figure stood by chance at the limit, the mean stands 28 m of kerb under it. Of 60 invented car parks a size, 60 fail at 40 x 30 m and 52 at 25 x 18 m, but 41 at 15 x 10 m
+and 19 at 10 x 6 m (before, on the luckier computer: 59, 54, 52, 39). With a limit of 2.5 % it would be 60, 59, 57 and 55: Jih's choice.
 Not changed: the campus itself. Two computers may still write that one line from another corner into the campus files.
 
 ## 2026-12-30 (one campus walk becomes the trip exam's numbers) · Claude, the campus walk session in the cloud · feat/campus-walk
