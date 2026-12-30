@@ -159,7 +159,7 @@ jobs:
           else
             changed=$(git diff --name-only "$BEFORE" HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD)
           fi
-          if echo "$changed" | grep -qE '^(cart_[a-z_]+/|tools/wasd_teleop\.py$|tests/(teleop|ros|route_start)_|environment\.yml$|params/|\.github/workflows/)'; then
+          if echo "$changed" | grep -qE '^(cart_[a-z_]+/|tools/wasd_teleop\.py$|tests/(teleop|ros|route_start|stop_chain)_|tools/ask_cart/cart_stub\.py$|environment\.yml$|params/|\.github/workflows/)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - uses: mamba-org/setup-micromamba@v2
         if: steps.diff.outputs.run == 'true'
@@ -182,6 +182,10 @@ jobs:
         if: steps.diff.outputs.run == 'true'
         shell: bash -el {0}
         run: source install/setup.bash && python tests/teleop_quit_check.py | tee teleop_quit.json
+      - name: No other program can hold up the programs that stop the cart
+        if: steps.diff.outputs.run == 'true'
+        shell: bash -el {0}
+        run: source install/setup.bash && python tests/stop_chain_check.py --crash && python tests/stop_chain_check.py --crash --local
       - name: A trip waits for Start, and goes on after somebody drove by hand
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}

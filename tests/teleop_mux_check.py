@@ -30,6 +30,8 @@ from geometry_msgs.msg import Twist
 from sensor_msgs.msg import Joy
 from std_msgs.msg import Empty, String
 
+from cart_perception import messages
+
 ROOT = Path(__file__).resolve().parents[1]
 FULL = yaml.safe_load((ROOT / "params/cart.yaml").read_text())["drivetrain"]["max_speed"]
 WALK = round(FULL / 1.5, 2)
@@ -57,6 +59,7 @@ def fake_linux(root):
 
 def main():
     env = dict(os.environ)
+    os.environ.update(messages.for_this_computer())    # this check plays the safety monitor: it must not be held up either
     linux = Path(tempfile.mkdtemp(prefix="mux_check_"))
     settings = fake_linux(linux)
     procs = [subprocess.Popen(["ros2", "launch", "cart_bringup", "control.launch.py", "use_sim_time:=false", "log:=false", f"pad_settings:={settings}"], env=env,

@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (another program could hold up the safety monitor) · Claude, for Jih · fix/safety-monitor-not-held-up
+Goal: found while steadying the Start test: can the cart's real safety monitor get stuck while it sends?
+Found: yes. Fast DDS, which carries ROS's messages, looks at the shared memory of every program that has just begun to listen, and sleeps 1/3 s at a time for up to 1 s a program while it holds
+the sender (`SharedMemGlobal.hpp`, `healthy_check()`). A program that starts or crashes, or a laptop that looks in, so held up all six programs a stop goes through. The wheels give up
+on a command after 0.3 s, so a stop could come that much late, and the cart stood still for nothing.
+Did: every launch file of the cart takes its messages off shared memory first (`cart_perception/messages.py`). `tests/stop_chain_check.py` runs the real launch files in real time while programs
+come, listen, leave and crash, and is in CI.
+Evidence, SIMULATION ONLY, on a cloud computer, never a Raspberry Pi: RESULTS
+Before the real cart: the load test (`tools/pi5_load`) and this check on the Raspberry Pi itself. Drivers that are started some other way (the L2's, the C1's) need the same setting.
 ## 2026-12-30 (the kerb check gives one figure on every computer) · Claude, for Jih · fix/kerb-same-everywhere
 Goal: the campus check failed pull requests by chance: on one map 2.51 or 2.61 % guessed kerbs, limit 2.6 % then, depending on the computer GitHub gave it.
 Found: OpenBLAS, the library under numpy, adds up in another order on another processor. In the drawn streets that moves nothing by more than a millimetre, but one kerb line then begins at another

@@ -17,6 +17,7 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 from cart_navigation.settings import for_the_cart
+from cart_perception import messages
 
 NAV2 = (("nav2_controller", "controller_server"), ("nav2_planner", "planner_server"), ("nav2_behaviors", "behavior_server"),
         ("nav2_bt_navigator", "bt_navigator"), ("nav2_collision_monitor", "collision_monitor"),
@@ -36,6 +37,7 @@ def generate_launch_description():
         yaml.safe_dump(for_the_cart(read(config, "nav2_cart.yaml"), params, os.path.join(config, "nav2_cart_bt.xml")), f)
     sim = {"use_sim_time": LaunchConfiguration("use_sim_time")}
     return LaunchDescription([
+        *messages.without_shared_memory(),
         DeclareLaunchArgument("use_sim_time", default_value="false"),
         Node(package="cart_navigation", executable="ground_points",
              parameters=[sim, {"mount": [float(v) for v in lidar],

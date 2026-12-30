@@ -57,6 +57,10 @@ check this), and how far the cart gets from 0.55 m/s **if** it brakes at the 0.8
 The curb detector's speed limit is not in the table: when it is old (0.4 s) or never came, the cart goes on at 0.5 m/s at most
 (`curb_unknown_speed`). A limit that is not a number or is negative is ignored and ages like a missing one.
 
+**Nothing may hold the monitor up while it sends.** With shared memory, ROS's own default, a program that starts, crashes or looks in from a laptop held up every stop program for
+1/3 to 2 s. Every launch file of the cart therefore begins with `*messages.without_shared_memory()` ([why](cart_perception/messages.py)), and `tests/stop_chain_check.py` checks it in real time.
+A driver that is started some other way needs `FASTDDS_BUILTIN_TRANSPORTS=UDPv4` in its environment.
+
 Once a silent sensor is back the safety monitor lets commands through again after 1 s. The autopilot still waits: `hand_drive` keeps it
 locked out until a person presses Start or `R` (Jih, 26 Dec 2026; "Driving by hand" below). That lock is in the command mux, so it works
 only when `control.launch.py` runs. A program that sends to `/cmd_vel_in` past the mux is not held back.
