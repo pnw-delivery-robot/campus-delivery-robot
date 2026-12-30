@@ -1,10 +1,11 @@
 # /// script
 # dependencies = ["pyyaml"]
 # ///
-"""DRAFT: the flat outlines to send to the water jet, one model per plate, in millimetres at true size (no kerf allowance).
+"""DRAFT: the flat outlines of the plates, one model each, in millimetres at true size. For the lab's band saw and drill press (30 Dec 2026): straight edges, round
+holes of sizes a drill, a step drill or a hole saw makes, 8 mm holes in the inside corners of notches. Two openings need a file: the main switch's slot and the
+key slot in the outer plate. Outside corners are drawn round; filing them blunt is enough.
 
 They are sliced from the same solids as the assembly, so they cannot drift from it. Export: cad model export <id> x.dxf.
-cut_coupon is the first thing to cut: it tells whether our machine's holes and edges come out at size.
 """
 import build123d as bd
 from cad import model  # pyright: ignore[reportAttributeAccessIssue] - this is the installed cad tool; pyright takes it for this repo's cad/ folder
@@ -43,11 +44,6 @@ def cut_l2_plate():
 
 
 @model
-def cut_camera_plate():
-    return outline(m.camera_plate(), (m.PB + m.T / 2, 0, 0), m.Y, m.X, "cut_camera_plate")
-
-
-@model
 def cut_estop_plate():
     s = frame.estop_plate()
     return outline(s, s.center(), m.X, m.neg(m.Y), "cut_estop_plate")
@@ -65,11 +61,6 @@ def cut_gps_plate():
     p = frame.gps_plate()
     b = p.bounding_box()
     return outline(p, (b.center().X, 0, b.min.Z + 0.1), m.X, m.Z, "cut_gps_plate")
-
-
-@model
-def cut_foot_tee():
-    return outline(m.foot_tee(), (m.PA - m.T / 2, 0, 0), m.Y, m.X, "cut_foot_tee")
 
 
 @model
@@ -110,9 +101,9 @@ def cut_motor_plate():
 
 @model
 def cut_brake_plate():
-    """Seen from the wheel's side on the left of the cart, like the other small plates. The countersinks are made by hand."""
+    """Seen from the wheel's side on the left of the cart, like the other small plates. Six of its holes are tapped M4."""
     n = d.numbers()
-    return outline(d.brake_plate(sunk=False), (0, n["brake_plate"] + n["thin"] / 2, 0), m.X, m.neg(m.Y), "cut_brake_plate")
+    return outline(d.brake_plate(), (0, n["brake_plate"] + n["thin"] / 2, 0), m.X, m.neg(m.Y), "cut_brake_plate")
 
 
 @model
@@ -127,26 +118,12 @@ def cut_switch_panel():
     return outline(s, (0, s.bounding_box().center().Y, 0), m.X, m.neg(m.Y), "cut_switch_panel")
 
 
-@model
-def cut_coupon():
-    """110 x 40, with the real holes (M3, M4, M5) in 0.2 mm steps and one 20 mm notch that must slide over the rail."""
-    s = m.ext(0, 110, 0, 40, 0, m.T)
-    for i, hole in enumerate((3.2, 3.4, 3.6, 4.3, 4.5, 4.7)):
-        s -= m.rod((9 + 9 * i, 30, -1), m.Z, 6, hole)
-    for i, hole in enumerate((5.1, 5.3, 5.5, 5.8)):
-        s -= m.rod((9 + 12 * i, 14, -1), m.Z, 6, hole)
-    s -= m.ext(74, 94.3, 20, 41, -1, 6)
-    return outline(s, (0, 0, m.T / 2), m.X, m.Z, "cut_coupon")
-
-
 if __name__ == "__main__":
     cut_l2_cheek()
     cut_l2_plate()
-    cut_camera_plate()
     cut_estop_plate()
     cut_rear_light_plate()
     cut_gps_plate()
-    cut_foot_tee()
     cut_floor()
     cut_tray()
     cut_drive_plate()
@@ -156,4 +133,3 @@ if __name__ == "__main__":
     cut_brake_plate()
     cut_outer_plate()
     cut_switch_panel()
-    cut_coupon()

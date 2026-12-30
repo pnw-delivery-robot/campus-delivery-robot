@@ -1,5 +1,7 @@
 # What is proven, on the computer only
 
+**Older drawing (24 to 27 Dec 2026).** The cart was redrawn on 30 Dec to fit $3,500: read [that page](../2026-12-30-cad-buy-once/README.md) for the cart as it is now. The words, numbers and pictures below are kept as they were.
+
 Models: `cad/src/sensor_mounts.py`, `hybrid_frame.py`, `drive_mount.py`, all part of `cart.py`. Strength: `proof/fea_models.py`, `proof/run_fea.py` (CalculiX, static, linear, automatic mesh).
 
 ## Strength, 50 N (11 lb) at the sensor

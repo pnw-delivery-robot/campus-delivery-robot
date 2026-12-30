@@ -61,17 +61,17 @@ These are the numbers in `params/cart.yaml`. x is measured forward from the driv
 | --- | --- | --- |
 | Layout | two driven wheels in front, two swivel casters behind | casters in front fail the 30 mm lip in the simulator |
 | Drive wheels | 192 mm goBILDA, rubber on a plastic core, no air (200 mm pneumatic until 24 Dec), 0.48 m apart | on the motor's 80 mm shaft, held by two pillow blocks (a bearing in a mount on the frame) per wheel, both between motor and tyre (D-030; a provisional layout, the team changes it in the CAD; no block chosen). It fits; whether the shaft survives hard bumps is not known: `docs/reports/2026-12-24-motor-5204/`. A gearmotor shaft is not an axle (Pololu puts the 37D's limit at 1 to 1.5 kgf; goBILDA publishes none) |
-| Casters | 150 mm (6 in) swivel, rubber tyre (Blickle LKPA-VPA 150G, 1.0 kg each, provisional product; rubber decided 26 Dec, D-032), pins 0.36 m behind the axle (0.39 until 25 Dec), 0.305 m apart | still the weak point on rough ground |
+| Casters | 150 mm (6 in) swivel, rubber tyre (Zoro Select 406P71, 20.29 USD each; weight not published, 1.0 kg guessed; provisional product; rubber decided 26 Dec, D-032), pins 0.36 m behind the axle (0.39 until 25 Dec), 0.305 m apart | still the weak point on rough ground |
 | Motors | 2 × goBILDA 5204-8002-0071: 12 V, 84 rpm, 9.2 N·m stall, encoder, 501 g | 0.84 m/s with no load on the 192 mm wheel; we limit the cart to 0.60 m/s, and to 0.55 m/s when it drives itself, so that the motors keep room to steer. The 50.9:1 version (same price, same mounting) gives about 1.2 m/s |
 | Motor controller | RoboClaw 2x30A, USB to the Raspberry Pi | stall current is 9.2 A per motor, inside 30 A |
 | Computers | Raspberry Pi 5 (4 GB) drives the cart and does the routing; Jetson Orin Nano runs only the AI; one Ethernet cable between them | the cart drives and stops with the Jetson off (D-015) |
 | Battery | 12 V 20 Ah LiFePO4 with a 30 A BMS; reference product Bioenno BLF-1220A (256 Wh, 2.4 kg) | about 2.4 h of driving on the flat, 2.2 h at night with the lights (5.0 and 4.4 until the brakes, relays and 3D LiDAR came in); worst case 28.2 A against the 30 A limit (`tools/power_budget.py`, an estimate). Samudra and JacJac to confirm |
 | Lights | 2 LED lights, about 3 W each, on the front top rail | for the camera at night |
 | Frame | 2020 extrusion, 0.60 × 0.40 m, deck plate 0.21 m above the ground | battery low and just behind the drive axle: 62 % of the weight on the driven wheels |
-| Cargo | a plastic box on the top rails, Utz EUROWAVE 400 x 300 x 220, 19.4 L inside, rim at 0.607 m (a 30 L tote until 25 Dec) | no lid, no lock |
-| Size | 0.760 × 0.554 × 0.868 m with the mast (25 Dec; 0.678 long before the anti-tip wheels) | from the CAD checks |
-| Anti-tip wheels (25 Dec, provisional) | two free 50 mm nylon wheels 0.216 m ahead of the drive axle, 32 mm off the ground, on flat arms; the frame 30 mm forward on the axle | package S30 of the mechanical review, simulation and drawing only: `docs/reports/2026-12-25-anti-tip-s30/` |
-| Mass | 22.51 kg empty on paper, 27.51 kg with 5 kg of cargo; limit 23.0 kg empty (D-032, 26 Dec) | published weights and CAD volumes, about 2.6 kg still guessed, nothing weighed (`tools/placement_search.py`, `tools/gen_model.py`). This row said "17.0 kg empty, 22.0 kg with 5 kg of cargo" until 26 Dec: a first estimate of 2 Dec. The old 22.0 kg limit for the empty cart was taken from it by mistake |
+| Cargo | a plastic box on the top rails, SSI Schaefer ELB4220, 400 x 300 x 220, with a 130 mm foam block in its front, rim at 0.607 m (30 Dec) | no lid, no lock |
+| Size | 0.757 × 0.554 × 0.868 m with the mast (25 Dec; 0.678 long before the anti-tip wheels) | from the CAD checks |
+| Anti-tip wheels (25 Dec, provisional) | two free 51 mm acetal discs 0.216 m ahead of the drive axle, 32 mm off the ground, on flat arms; the frame 30 mm forward on the axle | package S30 of the mechanical review, simulation and drawing only: `docs/reports/2026-12-25-anti-tip-s30/` |
+| Mass | 20.57 kg empty on paper (30 Dec), 25.57 kg with 5 kg of cargo; limit 23.0 kg empty (D-032, 26 Dec) | published weights and CAD volumes, about 2.6 kg still guessed, nothing weighed (`tools/placement_search.py`, `tools/gen_model.py`). This row said "17.0 kg empty, 22.0 kg with 5 kg of cargo" until 26 Dec: a first estimate of 2 Dec. The old 22.0 kg limit for the empty cart was taken from it by mistake |
 | Speed on slopes | 0.5 m/s (the curb detector's rule) | |
 
 ![The cart, CAD concept](../cad/renders/cart_iso.png)

@@ -18,6 +18,7 @@ from pathlib import Path
 
 import build123d as bd
 
+import hybrid_frame as hf
 import make_files as mf
 import sheets
 from lib import params
@@ -30,18 +31,18 @@ NO_NUT = mf.NO_NUT
 WHERE = {"plate": "drive plates to the lower side rails", "antitip": "anti-tip arms to the lower side rails", "tie": "drive plates into the ends of the two tie rails",
          "bar": "anti-tip arms into the ends of the bumper's rail", "caster": "casters, up into the rails", "floor": "floor to the rails", "stop": "battery stops, up through the floor",
          "tray": "electronics tray, through its tabs and the floor into the lower side rails", "d1": "rectifier D1, through tray and floor into the right 290 rail", "switch": "switch panel",
-         "estop": "E-stop plate to the mast", "rearlight": "rear light's plate to the mast", "gps": "GPS plate into the mast's top end", "tee": "three foot plates to their cross rails",
-         "teepost": "foot plates to the front post and the rear mast", "cheek": "3D LiDAR's two side plates", "l2plate": "3D LiDAR's plate to its rail piece", "camplate": "camera plate to the post",
-         "end": "end angles of the square tube", "angle": "the bucket's two angles to the top side rails", "brfront": "the two front brackets of the post", "post": "up through the front top cross rail into the post",
-         "light": "headlights, down through the square tube", "bucket": "bucket's floor to its two angles", "c1": "2D LiDAR's printed stool to the rails", "tof": "curb-sensor blocks to the front cross rail",
+         "estop": "E-stop plate to the mast", "rearlight": "rear light's plate to the mast", "gps": "GPS plate into the mast's top end", "foot": "front post, straight through each rail into the two cross rails behind it",
+         "mast": "rear mast and the short rail beside it, straight through into the two rear cross rails", "blockstop": "stops behind the foam block, through the box's side walls", "cheek": "3D LiDAR's two side plates", "l2plate": "3D LiDAR's plate to its two rail pieces",
+         "angle": "the bucket's two angles to the top side rails",
+         "light": "headlights to the front top cross rail", "bucket": "bucket's floor to its two angles", "c1": "2D LiDAR's printed stool to the rails", "tof": "curb-sensor blocks to the front cross rail",
          "atlug": "anti-tip arm's lug into its block", "atca": "anti-tip arm to its angle piece", "atcw": "angle piece to the web", "atweb": "webs into the front cross rail",
          "atwebend": "web into the lower side rail's tapped end", "drive": "the four long screws of each drive side", "blockin": "inner bearing block, from the motor's side",
          "blockout": "outer bearing block to the outer plate", "motor": "motor plate to the motor", "brake": "brake to its plate", "res": "brake resistors to the drive plates", "wheel": "hub to wheel",
-         "cam": "camera to its plate", "l2": "3D LiDAR to its plate", "c1top": "2D LiDAR to its stool", "tofm2": "curb sensors to their blocks"}
+         "l2": "3D LiDAR to its plate", "c1top": "2D LiDAR to its stool", "tofm2": "curb sensors to their blocks"}
 RAIL_NAME = {"lower_rail_left": "left 600 rail", "lower_rail_right": "right 600 rail", "lower_cross_0": "rear cross rail (360)", "lower_cross_1": "cross rail at the drive axle (360)",
-             "lower_cross_2": "front cross rail (360)", "lower_cross_3": "cross rail under the battery (360)", "lidar_rail": "130 rail in the nose", "caster_rail_left": "left 290 rail",
+             "lower_cross_2": "front cross rail (360)", "lower_cross_3": "cross rail under the battery (360)", "lidar_rail": "76 rail in the nose", "caster_rail_left": "left 290 rail",
              "caster_rail_right": "right 290 rail", "top_rail_left": "left 450 rail", "top_rail_right": "right 450 rail", "top_cross_0": "rear top cross rail (360)", "top_cross_1": "front top cross rail (360)",
-             "mast": "rear mast", "post": "front post", "l2_head_rail": "140 mm piece behind the 3D LiDAR"}
+             "mast": "rear mast", "mast_brace": "short rail beside the rear mast", "post_l": "front post, left rail", "post_r": "front post, right rail", "l2_head_rail_l": "left 140 piece behind the 3D LiDAR", "l2_head_rail_r": "right 140 piece behind the 3D LiDAR"}
 RAIL_STEP = {"nuts_frame": ("lower_", "lidar_rail", "caster_rail"), "nuts_top": ("top_", "upright"), "nuts_posts": ("mast", "post", "l2_head_rail")}
 
 
@@ -84,7 +85,7 @@ def slot_nuts(parts, allowed):
             continue
         ax = axis_of(screw)
         for rail in allowed.get(name, ()):
-            if rail in parts and rail.startswith(("lower_", "top_", "upright", "lidar_rail", "caster_rail", "mast", "post", "l2_head_rail", "battery_stop")):
+            if rail in parts and not hf.only_passes(name, rail) and rail.startswith(("lower_", "top_", "upright", "lidar_rail", "caster_rail", "mast", "post", "l2_head_rail", "battery_stop")):
                 from cad.build123d import overlap_volume
                 if overlap_volume(screw, parts[rail]) > 1:
                     assert ax is not None, f"{name} is drawn without a head: which side of {rail} it comes from cannot be told"
@@ -135,39 +136,41 @@ def screw_table(parts):
 
 def saw_table(parts):
     _, rails = mf.shopping(parts)
-    rows = ["| Rail 20 x 20, MISUMI HFS5-2020 | Length, mm | Count |", "| --- | --- | --- |"]
-    use = {600: "lower side", 450: "top side, **front end tapped M5**", 360: "cross (4 low, 2 top)", 290: "beside the casters", 160: "upright", 130: "under the 2D LiDAR",
-           40: "battery stops, offcuts will do", 20: "under the anti-tip arms' lugs, **one end tapped M5**", 640: "rear mast, **top end tapped M5**", 400: "between the anti-tip arms, carries the bumper, **both ends tapped M5**"}
-    for length, n in rails:
-        label = use.get(round(length), "between the drive plates, **both ends tapped M5**" if abs(length - 347.3) < 1 else "?")
-        if round(length) == 600:
-            label = "lower side, **front end tapped M5**"
-        rows.append(f"| {label} | {length:g} | {n} |")
-    metres = sum(length * n for length, n in rails) / 1000
-    rows += ["| | | |", "| **Rail 20 x 40, MISUMI HFS5-2040** | | |",
-             f"| sensor post, **both bores at the bottom tapped M5** | {parts['post'].bounding_box().size.Z:g} | 1 |", "| behind the 3D LiDAR | 140 | 1 |"]
-    return "\n".join(rows), metres
+    rows = ["| Rail 20 x 20, sawn from ten 1 m bars | Length, mm | Count |", "| --- | --- | --- |"]
+    use = {600: "lower side, **front end tapped M6**", 450: "top side", 360: "cross (4 low, 2 top)", 290: "beside the casters", 160: "upright", 76: "under the 2D LiDAR",
+           36: "battery stops, offcuts will do", 20: "under the anti-tip arms' lugs, **one end tapped M6**", 640: "rear mast, **top end tapped M6**", 400: "between the anti-tip arms, carries the bumper, **both ends tapped M6**",
+           568: "front post, two side by side", 235: "beside the rear mast", 140: "behind the 3D LiDAR", 347: "between the drive plates, **both ends tapped M6**"}
+    rows += [f"| {use[round(length)]} | {length:g} | {n} |" for length, n in rails]
+    return "\n".join(rows), sum(length * n for length, n in rails) / 1000
+
+
+def bar_table(parts):
+    """Which lengths come from which bar, longest first into the first bar with room (sheets.pack_bars)."""
+    _, rails = mf.shopping(parts)
+    bars = sheets.pack_bars([length for length, n in rails for _ in range(n)])
+    rows = ["| Bar of 1,000 mm | Saw these | Left over, mm |", "| --- | --- | --- |"]
+    rows += [f"| {i} | {' + '.join(f'{v:g}' for v in b)} | {hf.BAR_MM - sum(b) - sheets.KERF * len(b):.0f} |" for i, b in enumerate(bars, 1)]
+    return "\n".join(rows)
 
 
 def angle_mm(parts):
-    """Length of 1-1/4 x 1/8 in angle the cart needs: the two end slices at the square tube and the two cleats of the anti-tip arms."""
-    ends = [parts[k].bounding_box().size.Y for k in parts if k.startswith("angle_end")]
+    """Length of 1-1/4 x 1/8 in angle the cart needs: the two cleats of the anti-tip arms."""
     cleats = [parts[k].bounding_box().size.Z for k in parts if k.startswith("antitip_cleat")]
-    return round(sum(ends) + sum(cleats))
+    return round(sum(cleats))
 
 
 def heights(parts):
     """name -> millimetres above the ground, for the dimensioned sheet and its table."""
     p = params.load()
     S = p["sensors"]
-    b = {k: parts[k].bounding_box() for k in ("mast", "gnss_antenna", "estop", "post", "sensor_l2", "sensor_oak", "sensor_c1", "bucket", "rear_light", "floor_hdpe", "foot_tube", "plate_camera", "plate_l2")}
+    b = {k: parts[k].bounding_box() for k in ("mast", "gnss_antenna", "estop", "post_l", "sensor_l2", "sensor_c1", "bucket", "floor_sheet", "plate_l2")}
     top = max(parts, key=lambda k: parts[k].bounding_box().max.Z)        # whatever it is, it must be named: the antenna is not it
     assert top.startswith(("rail_l2", "plate_l2", "l2_")), f"the highest part is {top}: change its words here"
     return {"rail and plate behind the 3D LiDAR (highest point)": parts[top].bounding_box().max.Z, "top of the GPS antenna": b["gnss_antenna"].max.Z, "top of the rear mast (cut the rail 640 mm)": b["mast"].max.Z, "middle of the E-stop button": b["estop"].center().Z,
-            "middle of the rear light": b["rear_light"].center().Z, "top of the front post": b["post"].max.Z, "3D LiDAR, the middle of its window (tilted 15 degrees down)": params.mm(S["lidar3d"]["pose"][2]),
-            "3D LiDAR, its highest point": b["sensor_l2"].max.Z, "bucket rim": b["bucket"].max.Z, "camera, the middle of its lenses": params.mm(S["camera"]["pose"][2]),
-            "top of the square tube under the post": b["foot_tube"].max.Z, "2D LiDAR, its scanning plane": params.mm(S["lidar"]["pose"][2]), "2D LiDAR, its top": b["sensor_c1"].max.Z,
-            "curb sensors": params.mm(S["tof"]["poses"][0][2]), "top of the floor": b["floor_hdpe"].max.Z, "underside of the frame": params.mm(p["body"]["frame"]["z_min"])}
+            "top of the front post": b["post_l"].max.Z, "3D LiDAR, the middle of its window (tilted 15 degrees down)": params.mm(S["lidar3d"]["pose"][2]),
+            "3D LiDAR, its highest point": b["sensor_l2"].max.Z, "bucket rim": b["bucket"].max.Z, "place kept for a camera, the middle of its lenses": params.mm(S["camera"]["pose"][2]),
+            "2D LiDAR, its scanning plane": params.mm(S["lidar"]["pose"][2]), "2D LiDAR, its top": b["sensor_c1"].max.Z,
+            "curb sensors": params.mm(S["tof"]["poses"][0][2]), "top of the floor": b["floor_sheet"].max.Z, "underside of the frame": params.mm(p["body"]["frame"]["z_min"])}
 
 
 def heights_table(parts):
@@ -195,6 +198,7 @@ def blocks(parts, allowed):
     b, stops = nut_tables(parts, allowed)
     b["screws"] = screw_table(parts)
     b["saw"], metres = saw_table(parts)
+    b["bars"] = bar_table(parts)
     b["heights"] = heights_table(parts)
     b["sheets"] = sheets.table(sheets.plan())
     return b, {"stop_nuts": stops, "rail_m": metres}
@@ -203,28 +207,24 @@ def blocks(parts, allowed):
 def facts(parts):
     """(file, pattern, what the groups must be, what it is)."""
     mast = parts["mast"].bounding_box().size
-    tee = Counter()
-    for k in parts:
-        if k.startswith(("screw_tee_", "screw_teepost_")):
-            tee["top" if "_mt" in k else "low" if "_ml" in k else "front"] += 1
     gps = sum(1 for k in parts if k.startswith("screw_gps"))
     total, tip = angle_mm(parts), side_tip_n()
     count = {w: n for w, _, n in mf.shopping(parts)[0]}
     wedge = sum(n for w, n in count.items() if w.startswith("wedge-lock washer M5"))
     thin = sum(n for w, n in count.items() if w.startswith("washer M5, 1 mm"))
     nuts = sum(n for w, n in count.items() if w.startswith("slot nut M5"))
-    floor = parts["floor_hdpe"].bounding_box().size
+    floor = parts["floor_sheet"].bounding_box().size
     f = [
         ("build", r"The rear mast \((\d+ x \d+), (\d+) long\)", (f"{mast.X:.0f} x {mast.Y:.0f}", f"{mast.Z:.0f}"), "the rear mast's rail and length"),
-        ("build", r"front post's foot plate has (\d+) M5 x 10", (str(tee["front"]),), "screws of the front foot plate"),
-        ("build", r"each of the mast's two foot plates has (\d+)", (str(tee["top"]),), "screws of a mast foot plate"),
-        ("build", r"GPS plate on top with (\w+) flat-head M5 x 16", ({1: "one", 2: "two"}[gps],), "screws of the GPS plate"),
-        ("make", r"\| `cut_gps_plate.dxf` \| 1, then countersink its (\w+) hole", ({1: "one", 2: "two"}[gps],), "holes of the GPS plate"),
-        ("make", r"(\d+) mm of 1-1/4 x 1-1/4 x 1/8 in angle", (str(total),), "length of 1-1/4 in angle"),
-        ("make", r"(\d+) used, all drawn", (str(wedge),), "wedge-lock washers M5"),
-        ("make", r"thin M5 washers: (\d+)", (str(thin),), "thin M5 washers"),
-        ("make", r"\| Slot nut M5 \|[^\n]*\| (\d+), spares included", (str(nuts),), "slot nuts"),
-        ("make", r"\| `cut_floor.dxf` \| 1 \| \*\*1/8 in\*\* HDPE[^|]*\| (\d+) x (\d+) \|", (f"{floor.X:.0f}", f"{floor.Y:.0f}"), "the floor's size"),
+        ("build", r"The front post has (\d+) M5 x 25", (str(sum(k.startswith("screw_foot_") for k in parts)),), "screws of the front post"),
+        ("build", r"The two together have (\d+) M5 x 25, from behind", (str(sum(k.startswith("screw_mast_") for k in parts)),), "screws of the rear mast"),
+        ("build", r"GPS plate on top with (\w+) flat-head M6 x 16", ({1: "one", 2: "two"}[gps],), "screws of the GPS plate"),
+        ("make", r"\| `cut_gps_plate.dxf` \| 1 \| 1/8 in \| countersink its (\w+) hole", ({1: "one", 2: "two"}[gps],), "holes of the GPS plate"),
+        ("make", r"- (\d+) mm of 1-1/4 x 1-1/4 x 1/8 in angle", (str(total),), "length of 1-1/4 in angle"),
+        ("make", r"(\d+) wedge-lock washers M5 used, all drawn", (str(wedge),), "wedge-lock washers M5"),
+        ("make", r"(\d+) thin M5 washers", (str(thin),), "thin M5 washers"),
+        ("make", r"(\d+) slot nuts, spares included", (str(nuts),), "slot nuts"),
+        ("build", r"one sheet of 4 mm corrugated plastic, (\d+) x (\d+) mm", (f"{floor.X:.0f}", f"{floor.Y:.0f}"), "the floor's size"),
         ("tests", r"about (\d+) N \((\d+\.\d) kg on the scale\) sideways at the button's height tips the empty cart", (f"{tip:.0f}", f"{tip / 9.81:.1f}"), "sideways pull that tips the empty cart"),
     ]
     sys.path.insert(0, str(REPO / "tools"))
@@ -239,9 +239,9 @@ def facts(parts):
 
 
 STALE = [   # words of an older drawing that must not come back
-    ("build", r"rear mast \(20 x 40"), ("build", r"two flat-head M5 x 16"), ("build", r"before the plate goes on"), ("build", r"F1 to F13"), ("build", r"four M5 x 14\b"),
-    ("make", r"3/16\*\* x 24 x 24"), ("make", r"1/8 x 12 x 24 in \| any plastics"), ("make", r"countersink both holes"), ("make", r"three foot plates 30"), ("make", r"1/2 in wrenches"),
-    ("make", r"\| 40 mm \| not looked up"), ("build", r"XALK178F"), ("make", r"XALK178F"),
+    ("build", r"rear mast \(20 x 40"), ("build", r"flat-head M5 x 16"), ("build", r"before the plate goes on"), ("build", r"F1 to F13"), ("build", r"square tube"), ("build", r"foot plate"),
+    ("make", r"foot plate"), ("make", r"square tube"), ("make", r"HDPE"), ("make", r"[Ww]ater jet"), ("make", r"tapped M5"), ("make", r"MISUMI cuts"), ("make", r"1/2 in wrenches"), ("make", r"countersink both holes"),
+    ("build", r"XALK178"), ("make", r"XALK178"), ("tests", r"[Ww]ater jet"), ("tests", r"coupon"), ("tests", r"SEP\b"),
 ]
 
 

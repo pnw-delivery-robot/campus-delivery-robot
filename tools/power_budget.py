@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Does a 12 V 20 Ah battery carry the cart? The power budget, in watts and amps.
+"""Does the 12 V battery carry the cart? The power budget, in watts and amps.
 
     python tools/power_budget.py [--out docs/reports/2026-12-03-iteration]
 
@@ -39,15 +39,15 @@ def main():
     a = ap.parse_args()
     cart = yaml.safe_load((ROOT / "params/cart.yaml").read_text())
     comp = yaml.safe_load((ROOT / "params/components.yaml").read_text())
-    bat, d = comp["power"]["battery_20ah"], cart["drivetrain"]
-    v_nom, ah = 12.8, 20.0
+    bat, d = comp["power"]["battery"], cart["drivetrain"]
+    v_nom, ah = 12.8, float(bat["capacity_ah"])
     wh = v_nom * ah
     mass = gen_model.mass_and_com(cart)[0] + cart["mass_budget"]["payload_max"]
     jet, pi, light = comp["compute"]["jetson"]["power_w"], comp["compute"]["pi5"]["power_w"], comp["power"]["headlights"]
     extra = dict(ELECTRONICS)
     l3 = cart["sensors"].get("lidar3d")
     if l3 and not a.no_lidar3d:
-        extra["3d lidar and its USB-Ethernet adapter"] = (l3["power_w"][0] + 1.0, l3["power_w"][1] + 1.0)   # adapter: about 1 W, typical
+        extra["3d lidar"] = tuple(l3["power_w"])
     typ = {"jetson": (jet[0] + jet[1]) / 2, "raspberry pi": (pi[0] + pi[1]) / 2, **{k: v[0] for k, v in extra.items()}}
     peak = {"jetson": jet[1], "raspberry pi": pi[1], **{k: v[1] for k, v in extra.items()}}
     lights = light["qty"] * light["power_w"][1]

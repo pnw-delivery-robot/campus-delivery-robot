@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-4D
+4C
   9
 $SURFTAB1
  70
@@ -1377,7 +1377,7 @@ AcDbSymbolTable
   0
 VPORT
   5
-49
+48
 330
 8
 100
@@ -1749,7 +1749,7 @@ ACAD
   0
 APPID
   5
-4A
+49
 330
 3
 100
@@ -1763,7 +1763,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-4B
+4A
 330
 3
 100
@@ -2221,29 +2221,9 @@ AcDbArc
  51
 -270.0
   0
-CIRCLE
-  5
-36
-330
-17
-100
-AcDbEntity
-  8
-CUT
-100
-AcDbCircle
- 10
-19.0
- 20
-31.0
- 30
-0.0
- 40
-6.1
-  0
 ARC
   5
-37
+36
 330
 17
 100
@@ -2269,7 +2249,7 @@ AcDbArc
   0
 CIRCLE
   5
-38
+37
 330
 17
 100
@@ -2289,7 +2269,7 @@ AcDbCircle
   0
 CIRCLE
   5
-39
+38
 330
 17
 100
@@ -2309,7 +2289,7 @@ AcDbCircle
   0
 CIRCLE
   5
-3A
+39
 330
 17
 100
@@ -2329,7 +2309,7 @@ AcDbCircle
   0
 CIRCLE
   5
-3B
+3A
 330
 17
 100
@@ -2349,7 +2329,7 @@ AcDbCircle
   0
 CIRCLE
   5
-3C
+3B
 330
 17
 100
@@ -2369,7 +2349,7 @@ AcDbCircle
   0
 CIRCLE
   5
-3D
+3C
 330
 17
 100
@@ -2389,7 +2369,7 @@ AcDbCircle
   0
 CIRCLE
   5
-3E
+3D
 330
 17
 100
@@ -2409,7 +2389,7 @@ AcDbCircle
   0
 ARC
   5
-3F
+3E
 330
 17
 100
@@ -2435,7 +2415,7 @@ AcDbArc
   0
 ARC
   5
-40
+3F
 330
 17
 100
@@ -2461,7 +2441,7 @@ AcDbArc
   0
 LINE
   5
-41
+40
 330
 17
 100
@@ -2485,7 +2465,7 @@ AcDbLine
   0
 LINE
   5
-42
+41
 330
 17
 100
@@ -2504,6 +2484,30 @@ AcDbLine
 89.0
  21
 0.0
+ 31
+0.0
+  0
+LINE
+  5
+42
+330
+17
+100
+AcDbEntity
+  8
+CUT
+100
+AcDbLine
+ 10
+12.0
+ 20
+62.0
+ 30
+0.0
+ 11
+12.0
+ 21
+84.0
  31
 0.0
   0
@@ -2519,15 +2523,15 @@ CUT
 100
 AcDbLine
  10
-12.0
+15.0
  20
-62.0
+87.0
  30
 0.0
  11
-12.0
+25.0
  21
-84.0
+87.0
  31
 0.0
   0
@@ -2543,45 +2547,21 @@ CUT
 100
 AcDbLine
  10
-15.0
+25.0
  20
-87.0
+59.0
  30
 0.0
  11
-25.0
+15.0
  21
-87.0
+59.0
  31
 0.0
   0
 LINE
   5
 45
-330
-17
-100
-AcDbEntity
-  8
-CUT
-100
-AcDbLine
- 10
-25.0
- 20
-59.0
- 30
-0.0
- 11
-15.0
- 21
-59.0
- 31
-0.0
-  0
-LINE
-  5
-46
 330
 17
 100
@@ -2605,7 +2585,7 @@ AcDbLine
   0
 LINE
   5
-47
+46
 330
 17
 100
@@ -2629,7 +2609,7 @@ AcDbLine
   0
 LINE
   5
-48
+47
 330
 17
 100
@@ -3641,7 +3621,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-4C
+4B
   0
 DICTIONARYVAR
   5
@@ -3657,7 +3637,7 @@ DictionaryVariables
   0
 DICTIONARYVAR
   5
-4C
+4B
 330
 2D
 100

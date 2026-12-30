@@ -1,10 +1,12 @@
 # /// script
 # dependencies = ["pyyaml"]
 # ///
-"""The sensor mounts: flat water-jet plates for the two tall sensors, printed ASA for the low ones.
+"""The sensor mounts: three flat plates for the 3D LiDAR on its post, printed ASA for the two low sensors.
 
-Provisional (D-031), part of cart.py through frame.build_parts(). All the
-flat plates come from one 1/8 in sheet. Threads are plain cylinders. Millimetres, base_link (X forward, Y left, Z up,
+Provisional (D-031), part of cart.py through frame.build_parts(). Since 29 Dec 2026 (3,500 USD in all): the front post is two 20 x 20 rails side
+by side that run down in front of both middle cross rails, one screw straight through each rail into each cross rail. The square tube, the foot
+plates, their brackets and the camera plate are gone. The rear mast is held the same way against the rear cross rails. The plates are straight cuts
+and round holes, for a saw and a drill. Threads are plain cylinders. Millimetres, base_link (X forward, Y left, Z up,
 origin on the ground under the drive axle). The frame around them is hybrid_frame.py. Reasons, sums, parts to buy and
 real-life tests: docs/reports/2026-12-24-cad-sensor-mounts/. Running this checks fit, screw depths, views and mass.
 Check a printed part's walls: cad model dfm "$ID" --process printing --material abs --build-volume 250x250x250
@@ -29,11 +31,10 @@ PLATE_COL = "#6FA8DC"
 ASA_G_CM3 = 1.07       # typical ASA datasheet value, 100 % solid
 SHIM = 1.0             # nominal metal shim pack under each C1 foot (levelling)
 M5_HOLE, M5_SLEEVE = 7.2, 7.0       # hole in the plastic / outside of the metal sleeve
-TUBE, WALL = 31.75, 3.175            # 1-1/4 in square, 1/8 in wall aluminium tube
 ROUND = 2.0            # outside edges a hand can touch (R19)
 ASA_COL = "#D9772B"
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
-POST_X = hf.numbers()["ux"][1]   # the front post stands on the front uprights' line (params body.uprights_x); its rear and front face:
+POST_X = hf.numbers()["ux"][1] + hf.RAIL   # the front post stands against the front of the cross rails on the front uprights' line (params body.uprights_x); its rear and front face:
 PA, PB = POST_X - 10.0, POST_X + 10.0
 
 
@@ -128,9 +129,9 @@ def l2_at(a, t):
 
 
 POST_TOP = 753.0
-POST_Y = 20.0          # half width: the post and the piece behind the L2 are 20 x 40 rail (HFS5-2040), 40 across the cart
-ROWS = (-10.0, 10.0)   # its two slots
-BR_T = 4.5             # a corner bracket's wall, on the maker's drawing
+POST_Y = 20.0          # half width: the post and the piece behind the L2 are each two 20 x 20 rails side by side, 40 across the cart
+ROWS = (-10.0, 10.0)   # their middles
+THROUGH = 25.0         # M5 screw straight through a rail on a wide washer, into the slot of the cross rail behind it: 3.8 mm in
 CHEEK_POST_Z, CHEEK_HEAD_T = (655.0, 695.0, 735.0), (-78.0, -43.0)
 
 
@@ -145,10 +146,6 @@ def l2_cheek(sy=1):
         x, z = l2_at(-T - 10, t)
         s -= rod((x, y0 - 1, z), Y, T + 2, 5.3)
     return s
-
-
-def l2_head_rail():
-    return prism([l2_at(-T - 20, -88), l2_at(-T, -88), l2_at(-T, 52), l2_at(-T - 20, 52)], -POST_Y, POST_Y)
 
 
 def l2_plate():
@@ -166,40 +163,7 @@ def l2_plate():
     return s
 
 
-CAM_X = PB + T                                             # the camera's back: 0.7 mm ahead of the params, R1 allows 2
-
-
-def camera_plate():
-    c = poses()["cam_z0"]
-    s = ext(PB, CAM_X, -46, 46, c + 30, c + 50) + ext(PB, CAM_X, -19, 19, c + 30, c + 76)
-    for sy in (1, -1):
-        y0, y1 = sorted((sy * 29, sy * 46))
-        s += ext(PB, CAM_X, y0, y1, c + 12, c + 31)
-    s = bd.fillet([e for e in s.edges().filter_by(bd.Axis.X) if e.length > T - 1e-6], 3)
-    for sy in (1, -1):
-        s -= rod((PB - 1, sy * 37.5, c + 18.5), X, T + 2, 4.5)
-        s -= rod((PB - 1, sy * 28, c + 40), X, T + 2, 5)        # cable tie
-    for z in (c + 40, c + 66):
-        for y in ROWS:
-            s -= rod((PB - 1, y, z), X, T + 2, 5.3)
-    return s
-
-
-TEE_Y, TEE_Z = (-48.0, -26.0, 26.0, 48.0), (402.0, 428.0, 454.0)
-TEE_MID_Z = (393.0, 415.0, 441.0)      # a third row of holes on the middle line, between the others: the rear mast is 20 x 20 rail with one slot (ninth round)
-
-
-def foot_tee():
-    s = ext(PA - T, PA, -58, 58, 366, 384) + ext(PA - T, PA, -20, 20, 366, 466)
-    s = bd.fillet([e for e in s.edges().filter_by(bd.Axis.X) if e.length > T - 1e-6], 5)
-    for y in TEE_Y:
-        s -= rod((PA - 5, y, 375), X, 8, 5.3)
-    for z in TEE_Z:
-        for y in ROWS:
-            s -= rod((PA - 5, y, z), X, 8, 5.3)
-    for z in TEE_MID_Z:
-        s -= rod((PA - 5, 0, z), X, 8, 5.3)
-    return s
+CAM_X = PB + T                                             # where a camera's back would be, on a plate on the post. None is bought: the place and its view are kept free
 
 
 def tof_face(p, i, s, t):
@@ -227,7 +191,7 @@ def tof_block(i=0):
     s -= bd.Plane(origin=q, x_dir=Y, z_dir=n).location * bd.Box(30, 3.6, 5)
     for sy in (6.35, -6.35):
         q, n, _ = tof_face(p, i, 3.3, -2.2)
-        s -= rod((q[0], y + sy, q[2]), neg(n), 5.5, 3.2)     # M2 brass insert
+        s -= rod((q[0], y + sy, q[2]), neg(n), 5.5, 1.6)     # the M2 screw cuts its own thread: the board weighs 1 g
     for sy in (TOF_BOLT, -TOF_BOLT):
         s -= rod((FRONT - 10, y + sy, RAIL_TOP - 1), Z, FOOT + 2, M5_HOLE)
     s -= rod((FRONT - 18, y - 14, 226), Y, 28, 4)                   # tie hole
@@ -244,10 +208,10 @@ class Assembly:
     def put(self, name, shape, colour, into=()):
         self.parts[name], self.allowed[name] = hf.named(shape, name, colour), set(into)
 
-    def wedged(self, name, seat, into, target, length=10, d_head=9.5, h_head=2.75):
-        """An M5 screw on a wedge-lock washer: seat is the plate's face."""
-        self.put(f"washer_{name}", tube(seat, neg(into), hf.WEDGE_T, 9, 5.4), style.METAL)
-        self.put(f"screw_{name}", screw(add(seat, neg(into), hf.WEDGE_T), into, 5, length, d_head, h_head), style.DARK, [target] if isinstance(target, str) else target)
+    def through(self, name, seat, into, target):
+        """An M5 screw straight through a rail, on a wide washer that lies on both lips of its slot."""
+        self.put(f"washer_{name}", tube(seat, neg(into), hf.WIDE_T, 15, 5.4), style.METAL)
+        self.put(f"screw_{name}", screw(add(seat, neg(into), hf.WIDE_T), into, 5, THROUGH, 9.5, 2.75), style.DARK, target)
 
 
 def put_neighbours(a):
@@ -255,8 +219,8 @@ def put_neighbours(a):
         a.put(n, s, style.ALU)
     for n, s in hf.brackets().items():
         a.put(n, s, style.METAL)
-    a.put("floor_hdpe", hf.floor(), "#F4F1E6")
-    a.put("tray_hdpe", hf.tray(), "#FFFDF2")
+    a.put("floor_sheet", hf.floor(), "#F4F1E6")
+    a.put("tray_sheet", hf.tray(), "#FFFDF2")
     for c in frame.base_parts():
         if c.label.startswith(("bucket", "headlight", "pi5", "battery", "bno")):
             a.put(c.label, c, style.GREY)
@@ -268,7 +232,6 @@ def put_neighbours(a):
 def put_sensors(a, p):
     x, cz = p["c1_x"], p["c1_base"]
     a.put("sensor_c1", ext(x - 27.8, x + 27.8, -27.8, 27.8, cz, cz + 23.1) + rod((x, 0, cz + 23.1), Z, 18.2, 54), style.LENS)
-    a.put("sensor_oak", ext(CAM_X, CAM_X + 17.5, -45.5, 45.5, p["cam_z0"], p["cam_z0"] + 28), style.LENS)
     a.put("sensor_l2", rod(p["l2_base"], p["l2_axis"], 65, 75), style.DARK)
     for i in range(2):
         q, n, _ = tof_face(p, i, -0.55, -2.2)
@@ -284,34 +247,28 @@ def put_printed(a):
         a.put(k, v, ASA_COL)
 
 
-def put_post_and_foot(a):
-    """The post, the metal foot under it, the plates and the L2's rail piece."""
-    a.put("post", ext(PA, PB, -POST_Y, POST_Y, 385, POST_TOP), style.ALU)
-    a.put("l2_head_rail", l2_head_rail(), style.ALU)
-    plates = {"plate_l2_cheek_l": l2_cheek(1), "plate_l2_cheek_r": l2_cheek(-1), "plate_l2": l2_plate(),
-              "plate_camera": camera_plate(), "plate_foot_tee": foot_tee()}
+def put_post(a):
+    """The post, the plates and the rail pieces behind the L2."""
+    foot = hf.numbers()["z0"]
+    for y, t in ((10, "l"), (-10, "r")):
+        a.put(f"post_{t}", ext(PA, PB, y - 10, y + 10, foot, POST_TOP), style.ALU)
+        a.put(f"l2_head_rail_{t}", prism([l2_at(-T - 20, -88), l2_at(-T, -88), l2_at(-T, 52), l2_at(-T - 20, 52)], y - 10, y + 10), style.ALU)
+    plates = {"plate_l2_cheek_l": l2_cheek(1), "plate_l2_cheek_r": l2_cheek(-1), "plate_l2": l2_plate()}
     for k, v in plates.items():
         assert len(v.solids()) == 1, k
         a.put(k, v, PLATE_COL)
-    tx, tz = PB + TUBE, 385 - TUBE
-    a.put("foot_tube", ext(PB, tx, -200, 200, tz, 385) - ext(PB + WALL, tx - WALL, -201, 201, tz + WALL, 385 - WALL), style.METAL)
-    for y in ROWS:                                           # ribbed corner brackets, tab on the post's side only
-        a.put(f"br_post_front_{y:.0f}", hf.wedge((PB, y, 385), X, Z, Y), style.METAL)
-    tri = [(0, 0), (hf.BRACKET_LEG, 0), (0, hf.BRACKET_LEG)]
-    for sy, n in ((1, "l"), (-1, "r")):
-        pr = bd.extrude(bd.Plane(origin=(PA + 1, 0, 0), x_dir=Y, z_dir=X) *
-                        bd.Polygon(*[(sy * (POST_Y + v), 385 + w) for v, w in tri], align=None), 18, dir=X)
-        a.put(f"foot_corner_{n}", pr, style.METAL)
-        y0, y1 = sorted((sy * 180, sy * 200))
-        a.put(f"angle_end_{n}", ext(PB, tx, y0, y1, tz - T, tz) + ext(PB, PB + T, y0, y1, tz - TUBE, tz), style.METAL)
-        for z in (329, 343):
-            a.put(f"screw_end_{n}_{z}", screw((PB + T, sy * 190, z), neg(X), 5, 8, 9.5, 2.75), style.DARK, [f"upright_1_{'left' if sy > 0 else 'right'}", f"angle_end_{n}"])
-        a.put(f"screw_end_top_{n}", screw((tx, sy * 190, 375), neg(X), 5, 45, 8.5, 5), style.DARK,
-            ["foot_tube", f"top_rail_{'left' if sy > 0 else 'right'}"])
-    for y in ROWS:
-        a.put(f"screw_brfront_tube_{y:.0f}", screw((PB + 14, y, 385 + BR_T), neg(Z), 5, 10, 9.5, 2.75), style.DARK, [f"br_post_front_{y:.0f}", "foot_tube"])
-        a.put(f"screw_brfront_post_{y:.0f}", screw((PB + BR_T, y, 399), neg(X), 5, 10, 9.5, 2.75), style.DARK, [f"br_post_front_{y:.0f}", "post"])
-        a.wedged(f"post_axial_{y:.0f}", (POST_X, y, 365), Z, ["top_cross_1", "post"], 35, 8.5, 5)
+
+
+def put_upright_screws(a):
+    """Post and mast: straight through the rail into the cross rail it stands against, below and 180 mm higher. Nothing else holds them to the frame."""
+    n = hf.numbers()
+    levels = (("low", n["z0"] + 10), ("top", n["z1"] - 10))
+    for level, z in levels:
+        cross = {"low": ("lower_cross_1", "lower_cross_0"), "top": ("top_cross_1", "top_cross_0")}[level]
+        for y, t in ((10, "l"), (-10, "r")):
+            a.through(f"foot_{level}_{t}", (PB, y, z), neg(X), [f"post_{t}", cross[0]])
+        a.through(f"mast_{level}", (n["mast_x"] - 10, 0, z), X, ["mast", cross[1]])
+        a.through(f"mast_{level}_b", (n["mast_x"] - 10, -hf.MAST_Y - hf.RAIL / 2, z), X, ["mast_brace", cross[1]])
 
 
 def put_c1_hardware(a, p):
@@ -331,18 +288,6 @@ def put_c1_hardware(a, p):
     assert 8 - 4 - 0.5 <= 4 and 8 - 4 <= 4                   # R10, also with the washer forgotten
 
 
-def put_camera_hardware(a, p):
-    hz = p["cam_z0"] + 18.5
-    for sy in (1, -1):
-        t = "l" if sy > 0 else "r"
-        a.put(f"washer_cam_{t}", tube((PB - 0.8, sy * 37.5, hz), X, 0.8, 9, 4.3), style.METAL)
-        a.put(f"screw_cam_{t}", screw((PB - 0.8, sy * 37.5, hz), X, 4, 8, 7, 4), style.DARK, ["sensor_oak"])
-    assert 3 <= 8 - T - 0.8 <= 6.5 and 8 - T <= 6.5            # R10, also with the washer forgotten
-    for z in (p["cam_z0"] + 40, p["cam_z0"] + 66):
-        for y in ROWS:
-            a.put(f"screw_camplate_{z:.0f}_{y:.0f}", screw((CAM_X, y, z), neg(X), 5, 8, 9.5, 2.75), style.DARK, ["post"])
-
-
 def put_l2_hardware(a, p):
     axis = p["l2_axis"]
     for i, deg in enumerate(L2_HOLES):
@@ -351,26 +296,11 @@ def put_l2_hardware(a, p):
     for i, t in enumerate((-46, 46)):
         x3, z3 = l2_at(0, t)
         for y in ROWS:
-            a.put(f"screw_l2plate_{i}_{y:.0f}", screw((x3, y, z3), neg(axis), 5, 8, 9.5, 2.75), style.DARK, ["l2_head_rail"])
+            a.put(f"screw_l2plate_{i}_{y:.0f}", screw((x3, y, z3), neg(axis), 5, 8, 9.5, 2.75), style.DARK, [f"l2_head_rail_{'l' if y > 0 else 'r'}"])
     for sy, t in ((1, "l"), (-1, "r")):
         out = (0, -sy, 0)
-        for k, (x3, z3, into) in enumerate([(POST_X, z, "post") for z in CHEEK_POST_Z] + [(*l2_at(-T - 10, v), "l2_head_rail") for v in CHEEK_HEAD_T]):
-            a.wedged(f"cheek_{t}_{k}", (x3, sy * (POST_Y + T), z3), out, into)
-
-
-def put_foot_plates(a):
-    """The foot plate three times: behind the front post, and twice between the rear mast and its two cross rails. A corner bracket
-    cannot hold the mast: it passes behind the rails, so no bracket has a slot under both legs. Wedge washers under every head."""
-    nf = hf.numbers()
-    back = nf["x0"] - PA                                      # from behind the post to behind the rear cross rails
-    for key, dx, dz, bar, post in (("", 0, 0, "top_cross_1", "post"), ("mt", back, 0, "top_cross_0", "mast"),
-                                   ("ml", back, nf["z0"] - nf["z1"] + hf.RAIL, "lower_cross_0", "mast")):
-        if key:
-            a.put(f"plate_mast_tee_{'top' if key == 'mt' else 'low'}", foot_tee().moved(bd.Location((dx, 0, dz))), PLATE_COL)
-        for y in TEE_Y:
-            a.wedged(f"tee_{key}{y:.0f}", (dx + PA - T, y, 375 + dz), X, bar)
-        for z, y in [(z, y) for z in (TEE_MID_Z if key else TEE_Z) for y in ((0.0,) if key else ROWS)]:      # the mast stands behind its plates, so there the screws go in from the front
-            a.wedged(f"teepost_{key}{z:.0f}_{y:.0f}", (dx + PA - (0 if key else T), y, z + dz), neg(X) if key else X, post)
+        for k, (x3, z3, into) in enumerate([(POST_X, z, f"post_{t}") for z in CHEEK_POST_Z] + [(*l2_at(-T - 10, v), f"l2_head_rail_{t}") for v in CHEEK_HEAD_T]):
+            a.put(f"screw_cheek_{t}_{k}", screw((x3, sy * (POST_Y + T), z3), out, 5, 8, 9.5, 2.75), style.DARK, [into])
 
 
 def put_curb_hardware(a, p):
@@ -383,8 +313,7 @@ def put_curb_hardware(a, p):
             a.put(f"screw_tof_{t}", screw((FRONT - 10, y + sy, RAIL_TOP + FOOT + 3), neg(Z), 5, FOOT_SCREW, 8.5, 5), style.DARK, ["lower_cross_2"])
             q, nrm, _ = tof_face(p, i, 3.3, -2.2)
             q = (q[0], y + sy * 6.35 / TOF_BOLT, q[2])
-            a.put(f"insert_tof_{t}", tube(add(q, nrm, -4), nrm, 4, 3.2, 2.0), "#B8963E")
-            a.put(f"screw_tofm2_{t}", screw(add(q, nrm, 1.02), neg(nrm), 2, 5, 3.8, 1.3), style.DARK, [f"sensor_tof_{i}"])
+            a.put(f"screw_tofm2_{t}", screw(add(q, nrm, 1.02), neg(nrm), 2, 5, 3.8, 1.3), style.DARK, [f"sensor_tof_{i}", f"asa_tof_block_{i}"])
 
 
 def build():
@@ -392,11 +321,10 @@ def build():
     put_neighbours(a)
     put_sensors(a, p)
     put_printed(a)
-    put_post_and_foot(a)
+    put_post(a)
     put_c1_hardware(a, p)
-    put_camera_hardware(a, p)
     put_l2_hardware(a, p)
-    put_foot_plates(a)
+    put_upright_screws(a)
     put_curb_hardware(a, p)
     return p, a.parts, a.allowed
 
@@ -413,8 +341,8 @@ def overlap(a, b):
 
 
 def assert_fit(parts, allowed, ours):
-    # the check must be able to fail: the foot plate pushed 5 mm forward has to hit something
-    assert overlap(parts["plate_foot_tee"].moved(bd.Location((5, 0, 0))), parts["post"]) > 1
+    # the check must be able to fail: the LiDAR's plate pushed 5 mm back has to hit something
+    assert overlap(parts["plate_l2"].moved(bd.Location((-5, 0, 0))), parts["l2_head_rail_l"]) > 1
     bad, names = [], list(parts)
     for i, a in enumerate(names):
         for b in names[i + 1:]:
@@ -439,7 +367,7 @@ def assert_views(p, parts, ours):
             1.0, 1.0 + 300 * math.tan(math.radians(13.5)), 300, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
         for n in ours:
             assert overlap(parts[n], cone) < 0.01, ("curb view", n)
-    # camera: from its whole front face, 45 deg to each side and 35 deg up and down (wider than params' 69 deg)
+    # a camera, if one is ever added: from its whole front face, 45 deg to each side and 35 deg up and down (wider than params' 69 deg)
     lens_z = p["cam_z0"] + 19
     near, far = (bd.Plane(origin=(cx, 0, lens_z), x_dir=Y, z_dir=X) * bd.Rectangle(w, h)
                  for cx, w, h in ((CAM_X + 17.51, 91, 10), (CAM_X + 317.51, 91 + 600, 10 + 600 * math.tan(math.radians(35)))))
@@ -481,13 +409,12 @@ def check(p, parts, allowed):
     assert_views(p, parts, ours)
     inside = inside_l2_view(p, {**asa, **{k: v for k, v in parts.items() if k.startswith("plate_")}}, f)
     gap = {"L2 plate to L2": parts["plate_l2"].distance_to(parts["sensor_l2"]),
-           "camera to post": parts["sensor_oak"].distance_to(parts["post"]),
            "curb block to Pi": parts["asa_tof_block_0"].distance_to(parts["pi5"]),
            "stool to Pi": parts["asa_c1_stool"].distance_to(parts["pi5"]),
-           "foot screws to bucket": parts["screw_teepost_402_10"].distance_to(parts["bucket"]),
-           "post end to L2": parts["post"].distance_to(parts["sensor_l2"])}
-    kg = {n: s.volume * hf.RHO["6061"] for n, s in parts.items() if n.startswith(("plate_", "angle_", "foot_tube"))}
-    kg["post and head rail"] = (parts["post"].bounding_box().size.Z + 140) / 1000 * hf.RAIL_2040_KG_M
+           "IMU to post": parts["bno085"].distance_to(parts["post_l"]),
+           "post end to L2": parts["post_l"].distance_to(parts["sensor_l2"])}
+    kg = {n: s.volume * hf.RHO["6061"] for n, s in parts.items() if n.startswith("plate_")}
+    kg["post and head rail"] = 2 * (parts["post_l"].bounding_box().size.Z + 140) / 1000 * hf.RAIL_KG_M
     print("metal kg", {k: round(v, 3) for k, v in kg.items()}, "sum", round(sum(kg.values()), 2))
     print("frame", hf.weigh())
     print("grams", {k: round(v, 1) for k, v in grams.items()}, "sum", round(sum(grams.values()), 1))

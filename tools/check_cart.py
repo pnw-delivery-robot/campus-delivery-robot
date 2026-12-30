@@ -34,11 +34,11 @@ PY = sys.executable
 PASS, AIM, SKIP, FAIL = "PASS", "BELOW AIM", "SKIP", "FAIL"
 NEAR = 2.0                   # mm a box on the wiring drawing may stand from its place in the CAD
 # the wiring drawing's box -> its line in params/components.yaml, layout
-SAME = {"BAT": "battery_20ah", "F1": "fuse_f1", "FB": "fuse_disconnect", "BAR": "bus_minus", "K1": "estop_contactor", "D1": "d1", "RC": "roboclaw", "K2": "relay_k2", "K3": "relay_k3", "K9": "relay_k9",
-        "K6": "relay_k6", "CB": "board_control", "BB": "board_brake", "CJ": "dcdc", "JET": "jetson", "C24": "dcdc_24v", "C5": "dcdc_5v", "PI": "pi5", "CL": "dcdc_l2"}
+SAME = {"BAT": "battery", "F1": "fuse_f1", "FB": "fuse_disconnect", "K1": "estop_contactor", "D1": "d1", "RC": "roboclaw", "K2": "relay_k2", "K3": "relay_k3", "K9": "relay_k9", "K12": "relay_k12",
+        "K6": "relay_k6", "CB": "board_control", "BB": "board_brake", "CJ": "dcdc", "JET": "jetson", "C24": "dcdc_24v", "C5": "dcdc_5v", "PI": "pi5", "CL": "dcdc_l2", "RAD": "radio_stop", "GPS": "gnss"}
 # ready-made cables of the wire list -> the words of their line in parts.csv
-CABLES = {("PI", "RC"): r"Pi to RoboClaw", ("PI", "LID"): r"2D LiDAR's adapter", ("PI", "GPS"): r"Pi to the GPS board", ("PI", "JET"): r"Pi to Jetson", ("JET", "CAM"): r"camera to Jetson",
-          ("USB", "L2"): r"Ethernet lead of the 3D LiDAR", ("PI", "USB"): r"USB 3 to Ethernet adapter", ("PI", "PAD"): r"for the gamepad"}
+CABLES = {("PI", "RC"): r"Pi to RoboClaw", ("PI", "LID"): r"2D LiDAR's adapter", ("PI", "GPS"): r"Pi to the GPS board", ("PI", "JET"): r"Pi to Jetson", ("PI", "L2"): r"Ethernet lead of the 3D LiDAR",
+          ("PI", "PAD"): r"for the gamepad"}
 
 
 def run(cmd, cwd=ROOT, limit=1500):
@@ -149,7 +149,7 @@ def cable_fault(rows, ends, metres):
 def wire_faults(rows, wl):
     """4. Enough wire of every gauge, and a cable long enough for every ready-made run."""
     faults, need = [], {}
-    for w in wl.W:
+    for w in wl.BUILT:
         ends, gauge = (w[1], w[3]), w[5]
         if gauge:
             need[gauge] = need.get(gauge, 0) + wl.length(*ends) * wl.CORES(w)
@@ -169,7 +169,7 @@ def lists_agree(_quick):
     wl = wire_list()
     with PARTS.open(newline="") as f:
         rows = list(csv.DictReader(f))
-    fuses = {m.group(1): m.group(2) for w in wl.W for m in [re.match(r"(F\d+) (\d+)$", w[7])] if m}
+    fuses = {m.group(1): m.group(2) for w in wl.BUILT for m in [re.match(r"(F\d+) (\d+)$", w[7])] if m}
     faults = place_faults(comp["layout"], kinds, wl.B) + board_faults(rows, kinds) + fuse_faults(rows, fuses) + wire_faults(rows, wl)
     # 5. bought parts named with a maker's code in the params are bought under the same code. The caster comes from one line of cart.yaml
     cart = yaml.safe_load((ROOT / "params/cart.yaml").read_text())
@@ -237,7 +237,7 @@ def cart_json(_quick):
 
 
 CHECKS = [("CAD: fit, cut files, reach, lists, words", cad), ("wiring: every fault, wire list, boards", wiring), ("parts list, CAD places and wiring agree", lists_agree),
-          ("mass, size, tipping (gen_model)", gen_model), ("brakes, motors, stops at this weight", tool("weight_checks", "cart ", "BELOW AIM")), ("layout and cables (placement_eval)", placement_eval),
+          ("money: the parts list and the 3,500 USD (budget_check)", tool("budget_check", "budget: ")), ("mass, size, tipping (gen_model)", gen_model), ("brakes, motors, stops at this weight", tool("weight_checks", "cart ", "BELOW AIM")), ("layout and cables (placement_eval)", placement_eval),
           ("body mass in the params (placement_search)", tool("placement_search", "params/cart.yaml says")), ("power budget", tool("power_budget", "worst case")),
           ("cart_base tests", tests("cart_base")), ("cart_perception tests", tests("cart_perception")), ("Unity's cart.json is today's", cart_json)]
 

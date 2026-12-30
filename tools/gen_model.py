@@ -22,6 +22,14 @@ ROOT = Path(__file__).resolve().parents[1]
 G = 9.81
 
 
+def cargo_front(p: dict) -> float:
+    """x of the furthest forward the cargo can reach: the box's front end, or the back of the block that fills the box's front (body.bucket.block)."""
+    b = p["body"]["bucket"]
+    if not b.get("block"):
+        return b["x_max"]
+    return (b["x_min"] + b["x_max"]) / 2 + b["inside"][0] / 2 - b["block"]
+
+
 def mass_and_com(p: dict, payload: dict | None = None) -> tuple[float, list[float]]:
     """Total mass and centre of mass of the cart (with an optional payload), in base_link."""
     w, c, b, half = p["wheel"], p["caster"], p["body"], p["drivetrain"]["track_width"] / 2
@@ -32,7 +40,7 @@ def mass_and_com(p: dict, payload: dict | None = None) -> tuple[float, list[floa
         items.append((c["wheel_mass"], [c["pin_x"] - c["trail"], sign * c["pin_y"], c["radius"]]))
     if payload and payload.get("mass"):
         bk = b["bucket"]
-        centre = [(bk["x_min"] + bk["x_max"]) / 2, 0.0, bk["z_min"] + 0.12]
+        centre = [(cargo_front(p) + bk["x_min"]) / 2, 0.0, bk["z_min"] + 0.12]
         items.append((payload["mass"], [payload.get("x", centre[0]), payload.get("y", 0.0), payload.get("z", centre[2])]))
     m = sum(i[0] for i in items)
     return m, [sum(i[0] * i[1][k] for i in items) / m for k in range(3)]
@@ -56,9 +64,10 @@ def side_tip_deg(p: dict, payload: dict | None = None) -> float:
 
 
 def bad_cargo(p: dict) -> dict:
-    """The full load placed badly (assumed): its middle 0.215 m above the bucket's floor, 0.10 m to the left, 30 mm from the front end."""
+    """The full load placed badly (assumed): its middle 0.215 m above the bucket's floor, 0.10 m to the left, 30 mm behind
+    the furthest forward it can reach. The block in the box moves that point back; without a block it is the box's outside, the older and slightly harsher rule."""
     b = p["body"]["bucket"]
-    return {"mass": p["mass_budget"]["payload_max"], "x": b["x_max"] - 0.03, "y": 0.10, "z": b["z_min"] + 0.215}
+    return {"mass": p["mass_budget"]["payload_max"], "x": cargo_front(p) - 0.03, "y": 0.10, "z": b["z_min"] + 0.215}
 
 
 def load_share(p: dict, payload: dict | None = None, slope: float = 0.0) -> float:

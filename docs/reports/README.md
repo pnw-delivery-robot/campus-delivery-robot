@@ -24,6 +24,7 @@ A new report gets a row here; `tests/docs_links_check.py` fails without it.
 | 25 Dec | [Ninth CAD round: front wheels that hold a hard shove, a weight budget with sources](2026-12-25-cad-round-9/) |
 | 25 Dec | [How often does the simulated cart fail, and what would fix it?](2026-12-25-failure-rate/) |
 | 26 Dec | [Tenth CAD round: rubber casters, 23 kg, one command that checks everything](2026-12-26-cad-round-10/) |
+| 30 Dec | [The cart for 3,500 USD, drawn to be bought and built once](2026-12-30-cad-buy-once/) |
 
 ## What the cart sees
 

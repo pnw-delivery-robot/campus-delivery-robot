@@ -8,14 +8,16 @@ A rectangle is a safe size for a part (an L-shaped arm could be nested tighter b
     cd cad && cad run src/sheets.py
 """
 import cut_files as cut
+import frame
+import hybrid_frame as hf
 import make_files as mf
 
-GAP = 3.0                 # between two parts and to the sheet's edge: room for the jet and for a clamp. Chosen
+GAP = 3.0                 # between two parts and to the sheet's edge: room for a saw blade. Chosen
 INCH = 25.4
 # material -> the sheet to buy (x, y in mm), how many, and what to call it. check_all.py fails when the parts do not fit this many.
-BUY = {"1/8 in 6061-T6": ((12 * INCH, 12 * INCH), 3, "1/8 x 12 x 12 in"), "1/4 in 6061-T6": ((12 * INCH, 24 * INCH), 1, "1/4 x 12 x 24 in"),
-       "1/8 in HDPE": ((24 * INCH, 24 * INCH), 1, "1/8 x 24 x 24 in")}
-EXTRA = [("cut_coupon", "1/4 in 6061-T6", 1)]       # the second test coupon
+BUY = {"1/8 in 6061-T6": ((12 * INCH, 24 * INCH), 1, "1/8 x 12 x 24 in"), "1/4 in 6061-T6": ((12 * INCH, 24 * INCH), 1, "1/4 x 12 x 24 in"),
+       mf.PP: ((36 * INCH, 24 * INCH), 2, "4 mm corrugated, 36 x 24 in")}
+KERF = 3.0                # a hacksaw's cut and filing the end square, mm of rail a piece
 
 
 def sizes():
@@ -26,10 +28,22 @@ def sizes():
             continue
         b = getattr(cut, name)().shape.bounding_box().size
         out.setdefault(material, []).extend([(name, b.X, b.Y)] * n)
-    for name, material, n in EXTRA:
-        b = getattr(cut, name)().shape.bounding_box().size
-        out[material].extend([(name, b.X, b.Y)] * n)
+    for name, s in {"electronics_cover": frame.cover(), **frame.splash_covers()}.items():       # folded boxes, open below: their flat size
+        b = s.bounding_box().size
+        out[mf.PP].append((name, b.X + 2 * b.Z, b.Y + 2 * b.Z))
     return out
+
+
+def pack_bars(lengths):
+    """The rail's lengths laid on bars of hf.BAR_MM, each into the fullest bar that still has room. Returns a list of bars, each a list of lengths."""
+    bars = []
+    for v in sorted(lengths, reverse=True):
+        room = [b for b in bars if sum(b) + v + KERF * (len(b) + 1) <= hf.BAR_MM]
+        if room:
+            max(room, key=sum).append(v)
+        else:
+            bars.append([v])
+    return bars
 
 
 def pack(rects, W, H):
@@ -75,6 +89,43 @@ def plan():
         area = sum(w * h for _, w, h in rects)
         out[material] = {"buy": text, "have": have, "need": len(packed), "sheets": packed, "pieces": len(rects), "used": area / (W * H * have)}
     return out
+
+
+def outline_of(name, x, y, w, h):
+    """The part's own outline and holes where the packing puts it: (list of closed point lists, list of (x, y, diameter)). Turned a quarter where the packing turned it."""
+    face = getattr(cut, name)().shape
+    face = face if hasattr(face, "outer_wire") else face.faces()[0]
+    b = face.bounding_box()
+    turned = abs(b.size.X - w) > 0.01
+
+    def put(p):
+        px, py = p.X - b.min.X, p.Y - b.min.Y
+        return (x + (py if turned else px), y + (b.size.X - px if turned else py))
+    lines, holes = [], []
+    for wire in [face.outer_wire(), *face.inner_wires()]:
+        edges = wire.edges()
+        if len(edges) == 1:
+            c = edges[0].arc_center
+            holes.append((*put(c), 2 * edges[0].radius))
+        else:
+            lines.append([put(wire.position_at(i / 400)) for i in range(400)])
+    return lines, holes
+
+
+def layout_svg(material):
+    """The cut layout of the material's first sheet, true size (print at 100 %, on several pages): saw along the outlines, drill at the crosses. Metal only."""
+    (W, H), _, text = BUY[material]
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.1f}mm" height="{H + 12:.1f}mm" viewBox="0 -12 {W:.1f} {H + 12:.1f}" font-family="Arial, sans-serif">',
+         f'<rect x="0" y="-12" width="{W:.1f}" height="{H + 12:.1f}" fill="#fff"/><text x="2" y="-4" font-size="5">{text}, {material}. Print at 100 %: this bar is 100 mm</text><rect x="180" y="-6" width="100" height="2"/>',
+         f'<rect x="0" y="0" width="{W:.1f}" height="{H:.1f}" fill="#f4f6f8" stroke="#888" stroke-width="0.5"/>']
+    for name, x, y, w, h in plan()[material]["sheets"][0]:
+        lines, holes = outline_of(name, x, y, w, h)
+        o += ['<polygon points="' + " ".join(f"{a:.2f},{b:.2f}" for a, b in p) + '" fill="#fff" stroke="#000" stroke-width="0.25"/>' for p in lines]
+        for a, b, d in holes:
+            o.append(f'<circle cx="{a:.2f}" cy="{b:.2f}" r="{d / 2:.2f}" fill="none" stroke="#c0392b" stroke-width="0.25"/><path d="M{a - 3:.2f} {b:.2f}h6M{a:.2f} {b - 3:.2f}v6" stroke="#c0392b" stroke-width="0.15"/>'
+                     f'<text x="{a + 2:.2f}" y="{b - 2:.2f}" font-size="2.6" fill="#c0392b">{d:.3g}</text>')
+        o.append(f'<text x="{x + w / 2:.1f}" y="{y + h / 2 + 7:.1f}" font-size="3.6" text-anchor="middle" fill="#1f5fa8">{name.removeprefix("cut_").replace("_", " ")}</text>')
+    return "\n".join([*o, "</svg>", ""])
 
 
 def table(plan_):

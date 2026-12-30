@@ -36,11 +36,12 @@ First time on a computer: `uv tool install cad`, then `cad telemetry off` and `c
 | another anti-tip wheel | `params/cart.yaml` | `anti_tip:` `wheel:` | then `anti_tip:` `axle` in `params/components.yaml`: bolt diameter and the hub's length |
 | a stronger or lighter anti-tip arm | `params/components.yaml` | `anti_tip:` `arm:` | `leg` is the width beside the window (0: no window), `screws_x` the screws on the rail. `cad run src/anti_tip.py` prints the hand sum and the weight |
 | move the drive axle along the frame | `params/cart.yaml` | `frame:` `x_min`, `x_max`, then everything on the frame | done once, 25 Dec: 30 mm. `uprights_x`, `bucket`, `mast`, `caster` `pin_x`, every sensor pose, `footprint`; `layout:` in `components.yaml`; in `cad/src`: `MID_RAIL_X`, `STRAP_X`, `TRAY_X`, `MOTOR_LEADS_X`, `tray_screws`, `COVER`, `FAN`, `RAIL_SCREWS`. Then `tools/placement_search.py` for the mass |
-| **nylon or rubber caster** | `params/cart.yaml` | `caster:`, the line `<<: *caster_rubber` (decided, D-032) | `*caster_nylon` is 0.4 kg lighter for the pair and grips less: one line. Wheel width, mass and friction follow. Same plate and holes, so no part changes. The weight limit is not changed by this: `tools/gen_model.py` says if the cart is over it |
+| **another caster** | `params/cart.yaml` | `caster:`, the line `<<: *caster_bought` (rubber decided, D-032) | `*caster_nylon` is 0.4 kg lighter for the pair and grips less: one line. Wheel width, mass and friction follow. Same plate and holes, so no part changes. The weight limit is not changed by this: `tools/gen_model.py` says if the cart is over it |
 | a caster with another plate | `cad/src/hybrid_frame.py` | `CASTER_BOLTS` | and `CASTER_PLATE` in `drive_mount.py`; a new block under `caster_options:` in `cart.yaml` |
 | move the tray's four screws | `cad/src/hybrid_frame.py` | `TRAY_SCREW_X` | they are in tabs on the 600 rails, outside the lid. Not under a part: the check draws each screw and tests it against every part |
 | holes for a board or box on the tray | `params/components.yaml` | its `hole_pattern` | the tray's holes and the floor's room for the screw heads follow |
-| move the rear light or a mast clip | `cad/src/frame.py` | `REAR_LIGHT`, `MAST_CLIPS_Z` | |
+| move a mast clip | `cad/src/frame.py` | `MAST_CLIPS_Z` | |
+| **put the lights back** | `params/components.yaml` | `headlights`, `rear_light`: `first_build: true` | they, their screws, plate and switch are drawn and listed again. Then add their price to `docs/parts-list.csv` |
 | buy other sheet sizes | `cad/src/sheets.py` | `BUY` | the check lays the pieces out with 3 mm between them and says if they no longer fit |
 | change the build order | `cad/src/build_steps.py` | `STEPS`, `ORDER`, `PACKETS` | the check fails if a part put on earlier covers a screw put in later |
 | a longer or shorter LiDAR post | `cad/src/sensor_mounts.py` | `POST_TOP` | |
@@ -100,6 +101,17 @@ wheel's hub runs into the bearing block. Move it back, or make room. Do not swit
 | all 1/8 in aluminium on two 12 x 12 in sheets, or one 12 x 24 in | does not fit with 3 mm gaps: three 12 x 12 in |
 | battery further back (asked: up to x -75) | not done: the front stops' washers land on the cross rail at the drive axle from about x -73, and 25 mm gives 2.5 mm of centre of mass |
 | rubber casters, in a copy: the one line | everything runs; 22.51 kg (nylon: 22.11). Both were over the limit of 22.0. **Decided the same day: rubber, limit 23.0 (D-032)** |
+
+## Tried, 30 Dec 2026 (the cart for 3,500 USD)
+
+| Change | Result |
+| --- | --- |
+| front post through the frame, held by four M5 straight through it; no square tube, no foot plates | 0.9 kg and about 60 USD less; about 30 swings a second by hand, as before |
+| rear mast alone on two screws | a hard slap on the E-stop comes within 1.1 of bending it: a 235 mm rail stands beside it, 1.3 now |
+| Sterilite 25 qt box, 17 USD cheaper | not drawn: 222 mm wide inside at the floor, 75 mm taller, 0.23 kg heavier; the brakes fall under 2 |
+| battery out over the Jetson's cover, lifted 58 mm | runs into the cover: 66 mm |
+| Jetson's straps through slots of their own beside the battery's | refused by the cut-file check: the slots run together. They share one, made wider |
+| 1-1/2 in hole saw for the motor | 1.3 mm left to a screw hole: 1-7/16 in |
 
 ## In Onshape
 

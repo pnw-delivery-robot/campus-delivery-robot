@@ -1,7 +1,7 @@
 """The wires of the cart: writes wire_list.csv and three top-view drawings (layout_1_power, layout_2_stop_loop, layout_3_signals, .svg), all from the table below.
 Length = square path between the boxes (x, y and height) x 1.25 + 100 mm, up to the next 0.05 m. Measure with string before cutting. DRAFT, nothing built.
 The places are those of the CAD at the end of round 10 (params/components.yaml, layout), which has the last word: D1 at y -115 (asked -124: a tray screw),
-F1's holder on the floor right of the battery at (-100, -110), the Raspberry Pi turned a quarter (USB sockets to the cart's middle). F14 is as asked on 26 Dec.
+F1's holder on the floor right of the battery at (-62, -82), the Raspberry Pi turned a quarter (USB sockets to the cart's middle). F14 is as asked on 26 Dec.
 New wires go at the END of the table, so that the numbers written on the wires and in the texts stay.
     python wire_list.py [folder]        # open each svg in a browser for the png"""
 import csv, heapq, math, sys
@@ -9,22 +9,22 @@ from pathlib import Path
 
 # box: name on the drawing, centre x, y, z and size x, y (mm; x forward from the drive axle, y left, z up); (last) where it is drawn, if not there
 B = {
-    "BAT": ("BATTERY", -50, 0, 249, 160, 108), "F1": ("F1 holder", -100, -110, 221, 90, 25), "S1": ("S1\nmain", -128, -222, 259, 30, 44), "FB": ("FUSE BLOCK\nF2 F4 F5 F6\nF7 F8 F11 F13", -388, -91, 225, 44, 146),
-    "BAR": ("0 V BAR", -311.5, -152, 220, 107, 23), "K1": ("K1", -227, -130, 234, 58, 46), "D1": ("D1", -282, -115, 220, 29, 29), "RC": ("ROBOCLAW", -240, -60, 217, 74, 52),
-    "K2": ("K2", -362, 1, 241, 80, 28), "K3": ("K3", -362, 31, 241, 80, 28), "K9": ("K9", -362, 61, 241, 80, 28), "K6": ("K6", -238, -2, 242, 90, 18), "CB": ("CONTROL\nBOARD", -359, 128, 221, 100, 62),
-    "BB": ("BRAKE\nBOARD\nwith K11", -330, -75, 228, 56, 112), "CJ": ("15 V", -307, 70, 218, 16, 41), "JET": ("JETSON", -240, 62, 225, 103, 91), "C24": ("24 V\nCONVERTER", -100, 120, 219, 66, 60),
-    "C5": ("5 V", 15, 110, 222, 30, 25), "PI": ("RASPBERRY\nPI", 80, 110, 229, 58, 88), "CL": ("12 V", 15, -110, 222, 43, 21), "FAN": ("FAN", -270, 160, 240, 60, 25),
-    "F14": ("F14", -200, -152, 215, 22, 14), "PAD": ("GAMEPAD\nBluetooth, or\n3 m cable", 150, 230, 900, 70, 40),
+    "BAT": ("BATTERY", -61.5, 0, 247, 137, 107), "F1": ("F1 holder", -62, -82, 221, 90, 25), "S1": ("S1\nmain", -128, -222, 259, 30, 44), "FB": ("FUSE BLOCK\nF2 F4 F5 F6\nF7 F8 F11 F13", -326, -118, 227, 164, 84),
+    "BAR": ("0 V BAR, in the fuse block", -326, -153, 227, 120, 12), "K1": ("K1", -219, 21, 234, 58, 46), "D1": ("D1", -215, -115, 220, 29, 29), "RC": ("ROBOCLAW", -231, -39, 217, 74, 52),
+    "K2": ("K2", -391, -25, 241, 28, 80), "K3": ("K3", -361, -25, 241, 28, 80), "K9": ("K9", -331, -25, 241, 28, 80), "K12": ("K12\nroom", -301, -25, 241, 28, 80), "K6": ("K6", -319, 110, 242, 18, 90), "CB": ("CONTROL\nBOARD", -240, 89, 221, 100, 62),
+    "BB": ("BRAKE\nBOARD\nwith K11", -380, 92, 228, 56, 112), "CJ": ("12 V", -147, 131, 218, 23, 23), "JET": ("JETSON", -63, 117, 225, 91, 103), "C24": ("24 V\nCONVERTER", -34, -135, 219, 60, 66),
+    "C5": ("5 V", 15, 110, 222, 30, 25), "PI": ("RASPBERRY\nPI", 80, 110, 229, 58, 88), "CL": ("12 V", 31, -110, 222, 43, 21), "FAN": ("FAN", -270, 160, 240, 60, 25),
+    "F14": ("F14", -254, 21, 215, 14, 22), "PAD": ("GAMEPAD\nBluetooth, or\n3 m cable", 150, 230, 900, 70, 40),
     "F9": ("F9", -200, 8, 217, 0, 0), "F10": ("F10", -200, 8, 217, 0, 0),
     "LD": ("LEFT DRIVE\nmotor, R3, SL,\nbrake", 0, 190, 110, 76, 70), "RD": ("RIGHT DRIVE\nmotor, R4, SR,\nbrake", 0, -190, 110, 76, 70),
     "BTN": ("S3 green\nS5 brakes", -80, -222, 259, 40, 44), "LMP": ("lamps", -110, -290, 257, 60, 30), "S2": ("S2\nlights", -40, -262, 250, 32, 30),
-    "ES": ("E-STOP\n(rear mast)", -463, 60, 705, 40, 60), "RAD": ("radio\nlink", -440, 128, 225, 30, 34), "REAR": ("rear\nlight", -440, -200, 380, 34, 30), "HL": ("headlights", 26, 0, 415, 0, 0),
+    "ES": ("E-STOP\n(rear mast)", -463, 60, 705, 40, 60), "RAD": ("REMOTE\nSTOP", 72, -55, 221, 55, 35), "REAR": ("rear\nlight", -440, -200, 380, 34, 30), "HL": ("headlights", 0, 0, 415, 0, 0),
     "HLL": ("light L", 60, 185, 415, 34, 28), "HLR": ("light R", 60, -185, 415, 34, 28), "L2": ("3D LIDAR\n(post)", 30, 0, 800, 44, 50), "CAM": ("CAMERA\n(front rail)", 30, 0, 445, 34, 50),
-    "LID": ("2D\nLIDAR", 120, 0, 300, 40, 50), "GPS": ("GPS (mast)", -453, 0, 830, 34, 44), "IMU": ("IMU", 50, 0, 215, 26, 24), "TL": ("curb L", 152, 150, 250, 30, 26), "TR": ("curb R", 152, -150, 250, 30, 26), "USB": ("USB to\nEthernet", 95, 30, 225, 60, 25),
+    "LID": ("2D\nLIDAR", 120, 0, 300, 40, 50), "GPS": ("GPS", 94, -112, 215, 50, 33), "IMU": ("IMU", 50, 0, 215, 26, 24), "TL": ("curb L", 152, 150, 250, 30, 26), "TR": ("curb R", 152, -150, 250, 30, 26),
 }
-DRAW = {"L2": (62, -45), "CAM": (62, 25), "LID": (125, 30), "GPS": (-458, 0), "IMU": (55, 76), "USB": (112, -45), "TL": (170, 150), "TR": (170, -150), "HLL": (63, 163), "HLR": (60, -160), "RAD": (-455, 140), "ES": (-458, 75),
-        "LD": (0, 210), "RD": (0, -210), "PI": (108, 100), "C5": (15, 118), "CL": (15, -110), "FAN": (-270, 195), "BTN": (-78, -222), "S2": (-30, -290), "REAR": (-440, -220), "PAD": (150, 240), "F14": (-176, -160)}
-SIZE = {"F14": (34, 14), "LD": (90, 66), "RD": (90, 66), "BTN": (44, 44), "LMP": (60, 30), "TL": (36, 26), "TR": (36, 26), "USB": (44, 30), "CAM": (44, 40), "L2": (44, 44)}
+DRAW = {"L2": (62, -45), "CAM": (62, 25), "LID": (125, 30), "IMU": (55, 76), "TL": (170, 150), "TR": (170, -150), "HLL": (63, 163), "HLR": (60, -160), "ES": (-458, 75),
+        "LD": (0, 210), "RD": (0, -210), "PI": (108, 100), "C5": (15, 118), "FAN": (-270, 195), "BTN": (-78, -222), "S2": (-30, -290), "REAR": (-440, -220), "PAD": (150, 240)}
+SIZE = {"LD": (90, 66), "RD": (90, 66), "BTN": (44, 44), "LMP": (60, 30), "TL": (36, 26), "TR": (36, 26), "CAM": (44, 40), "L2": (44, 44)}
 F, R8, RM5, T63, BL, DP, WG, PIG = "ferrule", "ring #8", "ring M5", "push-on 6.3 mm", "3.5 mm bullet", "2.54 mm crimp socket", "5-way lever splice", "butt splice on the holder's lead"
 # (sheet, from, terminal, to, terminal, gauge, colour, fuse, end at from, end at to, what)
 P, L, S = 1, 2, 3
@@ -48,7 +48,7 @@ W = [
     (P, "RC", "M2B", "RD", "splice SR: motor lead 2 and R4 tag 2", 16, "grey", "F10 10", F, "3-way lever splice", "right motor, other side"),
     (P, "FB", "F4", "CJ", "VIN", 18, "red", "F4 5", R8, F, "Jetson's converter"),
     (P, "CJ", "GND", "BAR", "screw 1", 18, "black", "-", F, R8, "its minus"),
-    (P, "CJ", "VOUT, GND", "JET", "round plug, middle plus", 18, "red + black", "converter", F, "5.5 x 2.5 mm plug with leads", "15 V to the Jetson"),
+    (P, "CJ", "VOUT, GND", "JET", "round plug, middle plus", 18, "red + black", "converter", F, "5.5 x 2.5 mm plug with leads", "12 V to the Jetson (borrowed: the cart drives and stops without it)"),
     (P, "FB", "F5", "C5", "VIN", 18, "red", "F5 5", R8, "soldered", "Pi's converter"),
     (P, "C5", "GND", "BAR", "screw 2", 18, "black", "-", "soldered", R8, "its minus"),
     (P, "C5", "VOUT, GND", "PI", "pins 2, 4 (5 V) and 6, 9 (0 V)", 22, "2 red + 2 black", "converter", "soldered", DP, "5 V to the Pi: four wires"),
@@ -56,12 +56,12 @@ W = [
     (P, "CL", "GND", "BAR", "screw 3", 18, "black", "-", "soldered", R8, "its minus"),
     (P, "CL", "VOUT, GND", "L2", "power plug", 20, "red + black", "converter", "soldered", "the LiDAR's own plug", "12 V to the 3D LiDAR"),
     (P, "FB", "F8", "RC", "LB+", 20, "red", "F8 1", R8, F, "RoboClaw logic"),
-    (P, "FB", "F13", "S2", "in", 20, "red", "F13 2", R8, T63, "lights"),
-    (P, "S2", "out", "HLR", "+", 20, "yellow", "F13 2", T63, WG, "right headlight, splice for the left one"),
-    (P, "HLR", "+, -", "HLL", "+, -", 20, "yellow + black", "F13 2", WG, "butt splice", "left headlight"),
-    (P, "HLR", "-", "BAR", "screw 4", 20, "black", "-", WG, R8, "headlights' minus"),
-    (P, "S2", "out", "REAR", "+", 20, "yellow", "F13 2", T63, "butt splice", "rear light"),
-    (P, "REAR", "-", "BAR", "screw 4", 20, "black", "-", "butt splice", R8 + " (shared)", "rear light's minus"),
+    (P, "FB", "F13", "S2", "in", 20, "red", "F13 2", R8, T63, "LATER, no lights in the first build: feed"),
+    (P, "S2", "out", "HLR", "+", 20, "yellow", "F13 2", T63, WG, "LATER: right headlight, splice for the left one"),
+    (P, "HLR", "+, -", "HLL", "+, -", 20, "yellow + black", "F13 2", WG, "butt splice", "LATER: left headlight"),
+    (P, "HLR", "-", "BAR", "screw 4", 20, "black", "-", WG, R8, "LATER: headlights' minus"),
+    (P, "S2", "out", "REAR", "+", 20, "yellow", "F13 2", T63, "butt splice", "LATER: rear light"),
+    (P, "REAR", "-", "BAR", "screw 4", 20, "black", "-", "butt splice", R8 + " (shared)", "LATER: rear light's minus"),
     (P, "FB", "F13", "FAN", "+, through two 1N4007 in line", 20, "red", "F13 2", R8 + " (shared)", "butt splice", "fan, always on"),
     (P, "FAN", "-", "BAR", "screw 5", 20, "black", "-", "butt splice", R8, "fan's minus"),
     # stop loop and brakes
@@ -104,10 +104,10 @@ W = [
     (S, "PI", "USB", "RC", "micro USB", 0, "cable", "-", "USB A", "micro USB", "motor commands"),
     (S, "PI", "USB", "LID", "USB board", 0, "cable", "-", "USB A", "maker's plug", "2D LiDAR"),
     (S, "PI", "USB", "GPS", "USB-C", 0, "cable", "-", "USB A", "USB-C", "GPS"),
-    (S, "PI", "USB", "USB", "plug", 0, "part of the adapter", "-", "USB A", "-", "adapter"),
-    (S, "USB", "Ethernet", "L2", "Ethernet", 0, "cable", "-", "RJ45", "the LiDAR's own", "3D LiDAR"),
-    (S, "PI", "Ethernet", "JET", "Ethernet", 0, "cable", "-", "RJ45", "RJ45", "Pi to Jetson"),
-    (S, "JET", "USB 3", "CAM", "USB-C, right angle", 0, "cable", "-", "USB A", "USB-C", "camera"),
+    (S, "PI", "USB", "JET", "USB-C", 0, "cable", "-", "USB A", "USB-C", "Pi to Jetson: this cable carries the network. Not tried on a Pi"),
+    (S, "PI", "Ethernet", "L2", "Ethernet", 0, "cable", "-", "RJ45", "the LiDAR's own", "3D LiDAR"),
+    (S, "PI", "Ethernet", "JET", "Ethernet", 0, "cable", "-", "RJ45", "RJ45", "NOT USED since 30 Dec 2026: the Pi's one network socket is the 3D LiDAR's"),
+    (S, "JET", "USB 3", "CAM", "USB-C, right angle", 0, "cable", "-", "USB A", "USB-C", "LATER: camera"),
     (S, "PI", "I2C, 3.3 V, 0 V", "IMU", "plug", 24, "4 cores", "-", DP, "maker's plug", "IMU"),
     (S, "PI", "I2C, 3.3 V, 0 V, reset", "TL", "header", 24, "5 cores", "-", DP, DP, "left curb sensor"),
     (S, "PI", "I2C, 3.3 V, 0 V, reset", "TR", "header", 24, "5 cores", "-", DP, DP, "right curb sensor"),
@@ -121,6 +121,8 @@ W = [
     (L, "BB", "K11 BACK a, K11 BACK b", "CB", "plug K11 back, a and b", 24, "white, 2 cores", "F6 3", F, DP, "tells the Pi that K11 has not let go"),
     (S, "PI", "Bluetooth: no wire. Option: USB, in the GPS's socket, for indoor tests", "PAD", "USB-C", 0, "cable, 3 m, clipped at the rail", "-", "USB A", "USB-C", "gamepad"),
 ]
+LATER = ("LATER", "NOT USED")                                                          # wires whose text starts so are not in the first build (30 Dec 2026, 3,500 USD): no wire, no length, not drawn
+BUILT = [w for w in W if not w[10].startswith(LATER)]
 GRAMS = {12: 40, 16: 17, 18: 11, 20: 7.5, 22: 5.5, 24: 4, 0: 35}                      # per metre and core with insulation, typical (assumed)
 CORES = lambda w: sum(int(x) for x in w[6].split() if x.isdigit()) or 1 + sum(w[6].count(c) for c in ("+", ","))
 
@@ -146,11 +148,11 @@ def place(k):
 
 
 def draw(sheet, title, note):
-    ws = [(i + 1, w) for i, w in enumerate(W) if w[0] == sheet]
+    ws = [(i + 1, w) for i, w in enumerate(W) if w[0] == sheet and w in BUILT]
     used = {k for _, w in ws for k in (w[1], w[3])}
-    boxes = {k: place(k) for k in B if place(k)[2] and k not in ("HL",)}
-    if sheet != 1: boxes = {k: v for k, v in boxes.items() if k in used or k not in ("D1", "F1", "REAR", "S2", "FAN", "HLL", "HLR", "CL", "C5", "CJ", "F14", "PAD")}
-    if sheet != 3: boxes = {k: v for k, v in boxes.items() if k in used or k not in ("USB", "IMU", "TL", "TR", "GPS", "CAM", "LID")}
+    boxes = {k: place(k) for k in B if place(k)[2] and k not in ("HL", "HLL", "HLR", "REAR", "S2", "CAM")}
+    if sheet != 1: boxes = {k: v for k, v in boxes.items() if k in used or k not in ("D1", "F1", "FAN", "CL", "C5", "CJ", "F14", "PAD")}
+    if sheet != 3: boxes = {k: v for k, v in boxes.items() if k in used or k not in ("IMU", "TL", "TR", "GPS", "LID")}
     if sheet != 2: boxes = {k: v for k, v in boxes.items() if k in used or k not in ("RAD", "LMP")}
     solid = {}
     for k, (x, y, w, h) in boxes.items():
@@ -258,11 +260,14 @@ if __name__ == "__main__":
         for i, w in enumerate(W):
             sh, a, ta, b, tb, g, col, fu, ea, eb, what = w
             m = length(a, b); n = CORES(w) if g else 1
+            if w not in BUILT:
+                c.writerow([i + 1, sh, what, *[""] * 11])
+                continue
             total[g] = total.get(g, 0) + m * n; mass += GRAMS[g] * m * n * (b != "PAD")           # the gamepad's cable is not on the cart
             nm = lambda k: B[k][0].split("\n")[0] if k in ("FB", "LD", "RD") else B[k][0].replace("\n", " ") + (" converter" if k in ("CJ", "C5", "CL") else "")
             c.writerow([i + 1, sh, what, nm(a), ta, ea, nm(b), tb, eb, g or "ready-made cable", col, n, f"{m:.2f}", fu])
-    print(len(W), "wires and cables;", ", ".join(f"{g or 'ready-made'}{' AWG' if g else ''} {m:.1f} m" for g, m in sorted(total.items())), f"; about {mass / 1000:.2f} kg (typical weights)")
-    for i, name, t, note in ((1, "layout_1_power", "Wiring 1 of 3: battery, motors, converters, lights. DRAFT for the electrical team, not certified", "Red = plus, black = minus, blue / grey = motor leads, white = brake resistor, yellow = switched light. Thick = 12 AWG."),
+    print(len(BUILT), "wires and cables;", ", ".join(f"{g or 'ready-made'}{' AWG' if g else ''} {m:.1f} m" for g, m in sorted(total.items())), f"; about {mass / 1000:.2f} kg (typical weights)")
+    for i, name, t, note in ((1, "layout_1_power", "Wiring 1 of 3: battery, motors, converters. DRAFT for the electrical team, not certified", "Red = plus, black = minus, blue / grey = motor leads, white = brake resistor. Thick = 12 AWG."),
                              (2, "layout_2_stop_loop", "Wiring 2 of 3: stop loop and brakes. DRAFT for the electrical team, not certified", "Green = stop loop, orange = the chain that frees the RoboClaw, pink = 24 V, grey = the brakes' own minus, brown / violet = brake release button. Keep pink and grey away from every red wire."),
                              (3, "layout_3_signals", "Wiring 3 of 3: signal cables. DRAFT for the electrical team, not certified", "Keep these away from the motor leads; cross them at a right angle.")):
         svg, worst = draw(i, t, note); (out / f"{name}.svg").write_text(svg); print(name, "worst label overlap", round(worst))

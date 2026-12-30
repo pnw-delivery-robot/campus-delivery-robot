@@ -62,7 +62,7 @@ sensors:
     points_per_s: 64000
     rate_hz: 5.55                       # one full sweep; 216 vertical scans a second
     power_w: [10, 13]                   # 13 with its self-heating on; supply 12 V DC (user manual)
-    interface: "Ethernet (UDP) or UART; on the Pi through a USB-Ethernet adapter, because the Pi's one Ethernet port is the Jetson link"
+    interface: "Ethernet (UDP) or UART; straight into the Pi's one Ethernet port since 29 Dec 2026. The Jetson then talks to the Pi over its USB-C plug's own network link: not tried"
     size_source: "maker's page via the research of 2026-12-02; size and supply from the maker's user manual"
     note: >-
       Maker's ROS 2 driver is verified on Foxy only; Jazzy on a Raspberry Pi 5 is an open request on its tracker.
@@ -89,15 +89,16 @@ sensors:
     interface: "I2C / UART-RVC / SPI, 3-5 V"
     size_source: "typical: Adafruit STEMMA QT breakout size"
   gnss:
-    part: SparkFun GPS-RTK2 ZED-F9P + multiband L1/L2 antenna
+    part: Waveshare LG290P GPS kit with its antenna (picked by the project lead, 29 Dec 2026, 89.99 USD; the ZED-F9P kit before it is 260 USD)
     team: Routing
-    status: verified
+    status: estimate
     qty: 1
-    size: [43.5, 43.2, 8.0]
-    antenna_size: [82.0, 60.0, 22.5]   # u-blox ANN-MB-00 class antenna; needs a metal ground plane >= 100 mm across
-    mass: 0.170
+    size: [49.5, 33.0, 12.0]            # the 33 x 33 board with its USB-C plug in (seller's page); the height is ASSUMED
+    place: [62.0, 48.0, 30.0]           # room kept for it on the floor, under its own splash cover: a 43.5 x 43.2 mm ZED-F9P board fits there too
+    antenna_size: [82.0, 60.0, 22.5]   # u-blox ANN-MB-00 class antenna; needs a metal ground plane >= 100 mm across. The kit's own antenna has no published size: measure it when it comes
+    mass: 0.010                         # the board and its cover, ASSUMED. The antenna, 0.17, is on the mast: tools/placement_search.py FIXED
     interface: "USB-C to the Raspberry Pi (D-015; this line said the Jetson until the ninth round); antenna on a 5 m SMA lead"
-    size_source: "typical: SparkFun board size and the ANN-MB-00 antenna; antenna model not in the budget"
+    size_source: "board: seller's page, read 2026-12-29; the antenna drawn is the ANN-MB-00"
   rear_camera:
     part: wide-angle USB camera (rear)
     team: Cybersecurity
@@ -118,7 +119,8 @@ compute:
                                         # positions (they are in NVIDIA's design files, behind a login): the Jetson is held by two straps, not by screws
     mass: 0.175
     power_w: [7, 25]
-    supply: "9 to 20 V jack, 5.5 x 2.5 mm, centre plus, jack rated 3.5 A (carrier board specification); fed 15 V by a Pololu U3V70F15"
+    supply: "9 to 20 V jack, 5.5 x 2.5 mm, centre plus, jack rated 3.5 A (carrier board specification); fed 12 V by a Pololu S13V25F12"
+    link: "to the Pi by one USB A to C cable that carries the network: NVIDIA documents it for a PC, on the Pi it is not tried. No network adapter, no switch"
     needs: "air in and out (fan on the heat sink); M.2 SSD under the board"
     size_source: "datasheet: NVIDIA developer kit dimensions (not re-read here)"
   teensy:
@@ -140,15 +142,6 @@ compute:
     interface: "USB to the Jetson; I2C to the two VL53L1X and the BNO085; 4 GPIO for the VL53L1X XSHUT pins"
     why: "the I2C runs from the front sensors to the Jetson would be over 0.5 m; untested with the two-zone read"
     size_source: "typical: 1.0 x 0.7 in breakout"
-  usb_ethernet:
-    part: USB 3 to Gigabit Ethernet adapter for the 3D LiDAR (or a 5-port switch instead)
-    team: Perception
-    status: approved                    # with the 3D LiDAR (D-017); estimate about $15, no product chosen
-    qty: 1
-    size: [60.0, 25.0, 15.0]
-    mass: 0.030
-    power_w: [0.5, 1.5]
-    size_source: "typical"
   pi5:
     part: "Raspberry Pi 5 (4 GB) with its cooler, on four stand-offs: the robot computer (D-015)"
     team: Mechatronics
@@ -160,7 +153,7 @@ compute:
     power_w: [4, 12]
     supply: "5 V, 5 A, from its own converter"
     does: "RoboClaw, LiDAR, GPS, IMU, curb sensors, command mux, safety monitor, localisation, path following"
-    interface: "4 USB (RoboClaw, LiDAR, GPS, the 3D LiDAR's USB-Ethernet adapter), I2C pins (2 x VL53L1X, BNO085), Ethernet to the Jetson; the gamepad is on the Pi's own Bluetooth (a 3 m cable is the option: it takes the GPS's socket for indoor tests)"
+    interface: "4 USB (RoboClaw, LiDAR, GPS, the Jetson's USB-C), I2C pins (2 x VL53L1X, BNO085), Ethernet to the 3D LiDAR; the gamepad is on the Pi's own Bluetooth (a 3 m cable is the option: it takes the GPS's socket for indoor tests)"
     size_source: "board and holes: Raspberry Pi 5 mechanical drawing; height with the cooler typical"
   lte_router:
     part: 4G LTE router
@@ -172,16 +165,18 @@ compute:
     size_source: "typical"
 
 power:
-  battery_20ah:
-    part: "12 V 20 Ah LiFePO4 with a 30 A BMS; reference product Bioenno BLF-1220A (D-015)"
+  battery:
+    part: "12 V 15 Ah LiFePO4 with a 30 A BMS: Bioenno BLF-1215A (picked by the project lead, 29 Dec 2026)"
     team: Electrical
-    status: estimate                    # price read on bioennopower.com ($192.99); not on the team sheet
+    status: estimate                    # 149.99 USD on bioennopower.com, read 2026-12-29
     qty: 1
-    size: [160.0, 108.0, 83.0]
-    mass: 2.4
+    size: [137.0, 107.0, 78.0]
+    fits: {"BLF-1215A, 15 Ah": [137.0, 107.0, 78.0], "BLF-1220A, 20 Ah": [160.0, 108.0, 83.0]}   # the same floor takes both: the rear stops slide back 23 mm. The 20 Ah one is 0.5 kg heavier
+    mass: 1.9
+    capacity_ah: 15
     continuous_a: 30
     peak_a: 40                          # for 3 s
-    size_source: "maker page: bioennopower.com BLF-1220A (160 x 108 x 83 mm, 2.4 kg, 30 A continuous)"
+    size_source: "maker's pages bioennopower.com: BLF-1215A 137 x 107 x 78 mm, 1.9 kg, 30 A continuous; BLF-1220A 160 x 108 x 83 mm, 2.4 kg, 30 A"
   battery_50ah:
     part: "24 V 50 Ah lithium (Mechanical's line), NOT BEING BOUGHT (D-011), too tall for the tray and 6 kg heavier"
     team: Mechanical
@@ -191,13 +186,13 @@ power:
     mass: 11.5
     size_source: "typical 8S 50 Ah case; the budget gives a price, not a product"
   roboclaw:
-    part: BasicMicro RoboClaw 2x30A
+    part: "BasicMicro RoboClaw 2x15A (99.95 USD, 35 less than the 2x30A; same board size, commands and stop input)"
     team: Mechatronics
     status: verified
     qty: 1                              # one controller, two channels: left motor on one, right motor on the other
     size: [74.0, 52.0, 17.0]            # BasicMicro's data sheet: 2.9 x 2.06 in board (73.66 x 52.32), 0.70 in high, holes 2.63 x 1.8 in (66.68 x 45.72), 0.125 in
     mass: 0.062                         # the same data sheet: 2.2 oz (62 g); read 2026-12-25
-    note: "one goBILDA 5204 per channel stalls at 9.2 A (goBILDA's page, 2026-12-24): inside 30 A continuous. On USB to the Raspberry Pi (D-015)"
+    note: "one goBILDA 5204 per channel stalls at 9.2 A (goBILDA's page, 2026-12-24): inside 15 A continuous. The 6 A limit is set before it is ever plugged in. On USB to the Raspberry Pi (D-015)"
     size_source: "datasheet: BasicMicro RoboClaw 2x30A, mechanical section read 2026-12-25 (the numbers are there, the drawing that says which is which was not readable)"
   motors:
     part: goBILDA 5204 Yellow Jacket 71.2:1, 12 V, with encoder (5204-8002-0071)
@@ -224,18 +219,19 @@ power:
     team: Electrical
     status: estimate                    # $32.67 on omc-stepperonline.com, 2026-12-24
     qty: 2
-    size: [56.0, 32.0, 56.0]            # the middle number is its LENGTH along the shaft: ASSUMED. The drawing's text has a "32" but we could not see what it measures. Measure a sample first
-    bore: 8.0                           # round, +0.01 to +0.03 (maker's datasheet); our shaft is 8 mm REX
-    bolt_circle: 48.0                   # three M4 (maker's datasheet)
+    size: [56.0, 32.0, 56.0]            # the middle number is its LENGTH along the shaft: ASSUMED. 32 on the maker's own drawing (dated 23 Aug 2023), looked at as a picture on 29 Dec. Not measured: measure the first one. Up to 32.7 fits
+    bore: 8.0                           # a D, 7.15 over the flat (maker's drawing): it does NOT go on our 8 mm REX shaft until the hub's flat is filed 0.4 deeper. Do not ream it
+    bolt_circle: 48.0                   # three M4 x 8 socket screws come out of the brake's mounting face, about 4 mm (maker's drawing): the plate they go into is tapped M4
+    screw_out: 4.0                      # how far they stand out of that face, scaled from the drawing
     torque: 2.0                         # N.m, holding, dry (maker)
     mass: 0.40
     power_w: 11.5                       # +-10 %, all the time while driving
     size_source: "maker's datasheet SWB-03_Full_Datasheet.pdf and product page, text only, read 2026-12-24"
   brake_resistor:
-    part: "Arcol/Ohmite HS50 1R5, 1.5 ohm 50 W, one per motor, screwed to its drive plate"
+    part: "Ohmite HS50 3R, 3 ohm 50 W, two side by side per motor (1.5 ohm together), both screwed to its drive plate: with one of them loose the stop stays nearly straight (Electrical, simulated)"
     team: Electrical
     status: estimate
-    qty: 2
+    qty: 4
     size: [93.0, 14.8, 28.0]            # with its two solder tags, as mounted on the drive plate's inner face
     hole_pattern: [39.7, 21.4]
     mass: 0.032
@@ -244,7 +240,7 @@ power:
     part: "K2, K3 and K9 (K9 carries the brakes' 3 A, so that the E-stop contact does not): Schneider RPM22JD, 12 V coil, two changeover contacts (the second one is the interlock), each in a RPZF2 socket"
     team: Electrical
     status: estimate
-    qty: 3                              # third one, K9, since the ninth round (Electrical); rated -40 to 55 C, coil 9.6 to 13.2 V (maker)
+    qty: 4                              # the fourth, K12, opens the RoboClaw's side when a motor wire rubs on 12 V (Electrical, 29 Dec). The third one, K9, since the ninth round (Electrical); rated -40 to 55 C, coil 9.6 to 13.2 V (maker)
     size: [80.0, 30.0, 66.0]            # the socket's 30 mm width is the maker's, 80 x 66 (relay plugged in) ASSUMED
     mass: 0.090                         # 36 g relay + 54 g socket (maker)
     power_w: 0.85                       # coil (maker)
@@ -278,14 +274,6 @@ power:
     hole_pattern: [92.0, 54.0]
     mass: 0.087                         # 0.085 and the temperature switch TH1 (opens at 50 C), round 10
     power_w: 0.5                        # the small parts on it (Electrical); the coils of K4, K5 and K8 are counted with their relays
-  bus_minus:
-    part: "minus bus bar: Blue Sea 2304, 5 screws and 2 studs"
-    team: Electrical
-    status: estimate
-    qty: 1
-    size: [106.7, 22.9, 25.0]           # length and width from a seller's page (Electrical); the height is ASSUMED. Two M5 screws 90.5 apart
-    hole_pattern: 90.5
-    mass: 0.080
   d1:
     part: "D1: bridge rectifier GBPC3510 used as one diode (insulated case, push-on tabs; the stud diode's bare case was battery plus)"
     team: Electrical
@@ -337,16 +325,24 @@ power:
     mass: 0.037
     size_source: "data sheet: Schneider XB5AA31, read 2026-12-24"
   dcdc:
-    part: "15 V converter for the Jetson alone: Pololu U3V70F15, 9 to 14.6 V in, $25.95 (pololu.com/product/2896, Electrical, ninth round)"
+    part: "for the Jetson alone, bought only when it is really lent: Pololu S13V25F12 (4984), 12 V, up and down, so a spike on the cart's 12 V does not reach a borrowed board; 2.8 to 22 V in, 2.5 A typical (pololu.com/product/4984, 18.95 USD, read 2026-12-30). A step-up type before it would have passed every spike on"
     team: Electrical
     status: estimate
     qty: 1
-    size: [15.2, 40.6, 13.0]            # on 4 mm spacers, two M2 holes
-    hole_pattern: [10.8, 36.2]          # ASSUMED: holes 2.2 mm from two opposite corners. Lay the real board on the printed tray outline and mark before punching
-    mass: 0.007
-    size_source: "Electrical, from the maker's page"
+    size: [22.9, 22.9, 13.0]            # maker's page: 22.9 x 22.9 x 9.7, about 13 with its terminals
+    hole_pattern: [18.5, 18.5]          # ASSUMED: two M2 holes near two opposite corners (the maker's drawing was not read). Mark them with the real board
+    mass: 0.005
+    size_source: "maker's page"
+  radio_stop:
+    part: "remote stop, the receiver on the cart: a home-made radio pair (two ESP32 boards, one relay) that opens the stop loop when its signal is lost. NOT DESIGNED YET, 45 USD held for it (Electrical, 29 Dec 2026)"
+    team: Electrical
+    status: estimate
+    qty: 1
+    size: [55.0, 35.0, 25.0]            # GUESS: an ESP32 board of about 52 x 28 and a relay in a plastic box
+    mass: 0.050                         # guess
+    size_source: "guess"
   dcdc_5v:
-    part: "5 V 5 A converter for the Raspberry Pi: Pololu D24V50F5, $32.95 (pololu.com/product/2851, Electrical, ninth round)"
+    part: "5 V converter for the Raspberry Pi: Pololu 5571, holds 5 V within 3 % (47.95 USD, Electrical, 29 Dec). About 25.4 mm square; its holes are not those of the D24V50F5 drawn: mark them with the board in hand"
     team: Electrical
     status: estimate
     qty: 1
@@ -363,7 +359,8 @@ power:
     mass: 0.011                         # maker: 7.5 g + 3.4 g of terminal blocks
     size_source: "maker's page pololu.com/product/2577/specs, read 2026-12-24"
   headlights:
-    part: 2 LED lights, about 3 W each, 12 V, each on one screw through the square tube
+    first_build: false                  # not bought and not drawn until this says true: then daylight only is over, and the cart is 0.2 kg heavier
+    part: "2 LED lights, about 3 W each, 12 V, each on one screw in the front top cross rail. LATER: not in the 3,500 USD first build, so no night driving; their weight and current stay counted"
     team: Electrical
     status: estimate                    # not on the team sheet; about $10 each
     qty: 2
@@ -372,13 +369,13 @@ power:
     power_w: [0, 3]
     size_source: "typical"
   fuse_disconnect:
-    part: "fuse block, eight ways with cover: Blue Sea 5046, 30 A a way, 100 A in all; F2, F4 to F8, F11, F13 (F12 is gone). F1, F9, F10 are in-line"
+    part: "fuse block, twelve ways with its own minus bar and cover: Blue Sea 5026 (46.79 USD, less than the 5046 and a separate bar); F2, F4 to F8, F11, F13. F1, F9, F10 are in-line"
     team: Electrical
     status: estimate
     qty: 1
-    size: [44.5, 146.0, 33.3]           # 5-3/4 x 1-3/4 x 1-5/16 in (West Marine's page)
-    mass: 0.180                         # maker's page bluesea.com/products/5046, read 2026-12-24; the six-way 5025 was 0.25 and had too few ways
-    size_source: "maker's page for the weight, a shop's for the size"
+    size: [84.0, 164.0, 38.0]           # length and width by Electrical, 29 Dec; the height is ASSUMED
+    mass: 0.300                         # ASSUMED: the 5046 is 0.18 and a separate bar was 0.08
+    size_source: "a shop's page, read by Electrical 2026-12-29"
   fuse_f1:
     part: "F1, the battery's 30 A fuse, in an in-line holder (Blue Sea 5064): on the floor beside the battery, outside the lid, within 180 mm of the battery's plug (Electrical)"
     team: Electrical
@@ -394,6 +391,7 @@ power:
     size: [13.0, 15.0, 10.0]            # body behind the panel: ASSUMED, typical for a small toggle; x, depth, z
     mass: 0.010                         # assumed
   rear_light:
+    first_build: false                  # not bought and not drawn until this says true
     part: "rear light: Optronics MCL10RKB, 19 mm hole with grommet, 24 mm deep, on a small plate on the rear mast"
     team: Electrical
     status: estimate
@@ -411,14 +409,14 @@ power:
     size_source: "datasheet: ALEV50, read 2026-12-24"
 
 frame:
-  extrusion: {part: "2020 aluminium extrusion, 1000 mm x 20", team: Mechanical, status: verified, section_mm: 20}
+  extrusion: {part: "2020 aluminium extrusion, one pack of ten 1000 mm bars (VEVOR, 66.90 USD)", team: Mechanical, status: estimate, section_mm: 20}
   base_plate: {part: "aluminium base plate", team: Mechanical, status: estimate}
   wheels: {part: "goBILDA Wasteland wheel 192 x 72 mm, 3616-0014-0192, x3 (2 driven + 1 spare)", team: Mechatronics, status: estimate,
            note: "PROVISIONAL pick, $39.99 on gobilda.com 2026-12-24, with hub 1313-1632-4008 ($12.99) on the gearmotor's 80 mm shaft; RG-D1 confirms"}
-  casters: {part: "Blickle LKPA-VPA 150G, 150 x 30 mm rubber-tyred swivel caster (80 Shore A), plate 90 x 66 mm, 1.0 kg, x2", team: Mechatronics, status: estimate,
-            note: "Rubber tyre decided by the project lead, 26 Dec 2026 (D-032); the product is still a provisional pick (D-031). blickle.co.uk/product/LKPA-VPA-150G-286971 read 2026-12-25, no price on the page; 125 mm casters fail the 30 mm lip test in simulation. Rejected: the nylon-wheel LKPA-POA 150G (0.8 kg, same plate and height: lighter, harder and louder; it stays as an option in params/cart.yaml). Zoro 406P71 before: no weight published"}
-  bucket: {part: "Utz EUROWAVE stacking container 400 x 300 x 220 mm, 0.81 kg, article 21296082", team: Mechanical, status: estimate,
-           note: "PROVISIONAL pick (D-031), utzgroup.ch read 2026-12-25, no price on the page"}
+  casters: {part: "Zoro Select 406P71, 6 in rubber swivel caster, plate 92 x 64 mm, x2", team: Mechatronics, status: estimate,
+            note: "Rubber tyre decided by the project lead, 26 Dec 2026 (D-032); the product is a provisional pick (D-031). 20.29 USD each in a US shop, read 2026-12-29. Its height and holes are published and fit the drawing; its WEIGHT and OFFSET are not: 1.0 kg and 40 mm are drawn, weigh and measure the first one. The 3D shape drawn is the Blickle LKPA-VPA 150G's (150 x 30 mm, 80 Shore A, 1.0 kg, 185 high), sold here by quote only. 125 mm casters fail the 30 mm lip test in simulation. The nylon-wheel LKPA-POA 150G (0.8 kg) stays as an option in params/cart.yaml"}
+  bucket: {part: "SSI Schaefer ELB4220.GY1 container 399 x 299 x 220 mm, 0.59 kg, Zoro G9173534, with a 130 mm stiff foam block in its front", team: Mechanical, status: estimate,
+           note: "PROVISIONAL (D-031), 29.15 USD, read 2026-12-29 (stored copy). Weight 1.3 lb from a dealer's sheet of the ELB series. The Utz EUROWAVE before it is sold from 1,000 pieces"}
   electronics_box: {part: "lidded plastic box for the Jetson, RoboClaw and converters", team: Mechanical, status: estimate}
 
 # How a drive wheel is held. The wheel is hollow on its inner side, so the outer bearing block sits inside it, almost under
@@ -454,16 +452,16 @@ anti_tip:
   arm:
     thickness: 6.35                    # 1/4 in 6061-T6, the same sheet as the drive plates
     rail_x: [58, 160]                  # where it lies on the rail: its rear end stays 10 mm clear of the tyre, its front is the rail's end
-    screws_x: [86, 106, 126, 146]      # M5 x 14 into the rail's outer slot: they clamp it; the two stops carry the load
+    screws_x: [86, 106, 126, 146]      # M5 x 12 into the rail's outer slot: they clamp it; the two stops carry the load
     lug: {x: [58, 80], z: 229.0, block_x: 69.0}   # the lug over the rail at the rear, its top, and the middle of the 20 mm offcut of rail screwed to it
     edge: 12.0                         # metal left around the axle's hole and the bar's screw
     leg: 0.0                           # width left beside a window that would make it lighter; 0 = no window (a window saves 30 g a side and was not studied)
   web:
     thickness: 3.175                   # 1/8 in 6061-T6
     y_in: 28.0                         # its inner end, from the cart's middle
-    screws_y: [160, 120, 80, 40]       # M5 x 10 into the front cross rail's front slot; one more, M5 x 16, goes into the side rail's tapped end
+    screws_y: [160, 120, 80, 40]       # M5 x 8 into the front cross rail's front slot; one more, M6 x 16, goes into the side rail's tapped end
     gusset: [100.0, 96.0]              # the triangle down to the arm: where it starts on the strip (y) and its lowest edge (z)
-    cleat: {z: [96, 180], web_screws_z: [124, 168], arm_screws_z: [108, 148], hole: 18.0}   # an 84 mm piece of 1-1/4 x 1/8 in angle (the stock of the tube's end slices) in the corner between web and
+    cleat: {z: [96, 180], web_screws_z: [124, 168], arm_screws_z: [108, 148], hole: 18.0}   # an 84 mm piece of 1-1/4 x 1/8 in angle  in the corner between web and
                                        # arm: two M5 with nuts through each leg, at different heights; hole = from the corner to the holes' middle
   axle: {diameter: 8.0, length: 50.0, jam_nut: 4.0, washer: 1.6, lock_nut: 8.0, hub: 22.0, hub_diameter: 16.0, clamp_washer: [24.0, 2.0]}   # M8 x 50 hex screw, threaded to the head, class 10.9; the wheel's 22 mm hub (the maker's T1)
   bar_z: 102.0                         # middle of the bumper bar: 10 mm above the anti-tip wheels, under the curb sensors' beams
@@ -474,25 +472,27 @@ anti_tip:
 # the real one. All but the battery, the Pi and the 24 V converter (sealed) share one lidded box at the rear. The main switch and the
 # restart button are on a panel outside the box: switch_panel below. The brake resistors are on the drive plates (cad/src/drive_mount.py).
 layout:
-  battery_20ah:    {at: [-50, 0, 249.5], why: "heaviest part: low, on the centre line, as far forward as fits, for weight on the driven wheels"}
+  battery:         {at: [-61.5, 0, 247], why: "heaviest part: low, on the centre line; its back end is where the 20 Ah one's was, both stand on two cross rails"}
   pi5:             {rot90: true, at: [80, 110, 229], why: "on the sensor shelf, on 10 mm stand-offs: the I2C runs to both curb sensors and the IMU stay under 0.5 m; USB to the LiDAR is short. Turned (round 10): USB sockets to the cart's middle, the corner with the Bluetooth antenna outward and forward, 20 mm from any metal above the floor"}
-  jetson:          {at: [-240, 62, 225.4], why: "in the box at the rear: only the camera's USB and one Ethernet cable reach it"}
-  roboclaw:        {at: [-240, -60, 216.5], why: "in the box: short power leads from the contactor, USB to the Pi under 1 m"}
-  fuse_disconnect: {at: [-388, -91, 224.65], why: "rear right: between the main switch and everything else"}
-  estop_contactor: {at: [-227, -130, 234.25], why: "in the motor feed only, beside the RoboClaw; 5 mm forward for the minus bar"}
-  relay_k2:        {part: "motor_relay", at: [-362, 1, 241], why: "left motor: RoboClaw or brake resistor"}
-  relay_k3:        {part: "motor_relay", at: [-362, 31, 241], why: "right motor: RoboClaw or brake resistor"}
-  relay_k9:        {part: "motor_relay", at: [-362, 61, 241], why: "beside K3: carries the brakes' 3 A"}
-  board_control:   {at: [-359, 128, 221], why: "rear left, where the two big converters stood: K4, K5, K8 and the heartbeat circuit on one board"}
-  board_brake:     {at: [-330, -75, 228], why: "between the 24 V converter and the brakes: delay, current sensors, and the relays that test the brakes. y -75 since the board is 112 long (Electrical, 26 Dec): 6 mm to K2, 9 mm to the minus bar"}
-  relay_k6:        {part: "low_voltage_relay", at: [-238, -2, 242], why: "low battery: opens the stop loop"}
-  dcdc:            {at: [-307, 70, 218.5], why: "beside the relays, on 4 mm spacers: 15 V for the Jetson, so motor dips cannot reset it"}
-  dcdc_l2:         {at: [15, -110, 222], why: "front right, outside the lidded box, mirror of the Pi's converter: short 12 V to the 3D LiDAR, less heat under the lid"}
+  jetson:          {rot90: true, at: [-63, 117, 225.4], why: "borrowed from the lab, not arranged yet: on the floor left of the battery, two straps, its own splash cover with open ends for its fan. Outside the lid since 29 Dec 2026, so the lid has room for relay K12; the cart drives and stops without it"}
+  roboclaw:        {at: [-231, -39, 216.5], why: "in the box, in front: short power leads from the contactor, close to the motor leads' holes, USB to the Pi under 1 m"}
+  fuse_disconnect: {rot90: true, at: [-326, -118, 227], why: "along the right wall, on the main switch's side: every plus wire starts here and every minus wire ends here (its own minus bar)"}
+  estop_contactor: {at: [-219, 21, 234.25], why: "in the motor feed only, beside the RoboClaw"}
+  relay_k2:        {rot90: true, part: "motor_relay", at: [-391, -25, 241], why: "left motor: RoboClaw or brake resistors"}
+  relay_k3:        {rot90: true, part: "motor_relay", at: [-361, -25, 241], why: "right motor: RoboClaw or brake resistors"}
+  relay_k9:        {rot90: true, part: "motor_relay", at: [-331, -25, 241], why: "beside K3: carries the brakes' 3 A"}
+  relay_k12:       {rot90: true, part: "motor_relay", at: [-301, -25, 241], why: "the fourth of the row: opens the RoboClaw's minus side when a motor wire rubs on 12 V (Electrical's newer drawing, not in the wire list here yet)"}
+  board_control:   {at: [-240, 89, 221], why: "in the box, front left: K4, K5, K8 and the heartbeat circuit on one board"}
+  board_brake:     {at: [-380, 92, 228], why: "rear left: delay, current sensors, and the relays that test the brakes; its terminals face the front"}
+  relay_k6:        {rot90: true, part: "low_voltage_relay", at: [-319, 110, 242], why: "low battery: opens the stop loop"}
+  dcdc:            {at: [-147, 131, 218.5], why: "the Jetson's converter, beside it on the floor; bought only when the Jetson is really lent"}
+  gnss:            {at: [94, -112, 215], why: "front right, mirror of the Raspberry Pi: 0.3 m of USB to it; on foam tape, under its own splash cover"}
+  radio_stop:      {at: [72, -55, 221.5], why: "front, between the GPS board and the IMU, in its own plastic box: clear of metal above, reachable without opening the lid. NOT DESIGNED YET (30 Dec 2026): the place is kept"}
+  dcdc_l2:         {at: [31, -110, 222], why: "front right, outside the lidded box, mirror of the Pi's converter: short 12 V to the 3D LiDAR, less heat under the lid"}
   dcdc_5v:         {at: [15, 110, 222], why: "beside the Raspberry Pi: 5 V at 5 A runs 0.10 m, not 0.70 m"}
-  bus_minus:       {at: [-311.5, -152, 220.5], why: "right edge of the tray, along the cart: every minus wire ends here. Electrical asked for y -154: that is 0.5 mm inside the lid's wall"}
-  d1:              {at: [-282, -115, 219.5], why: "between the bar and the contactor, on the right caster rail's middle line: its own M5 screw goes through tray and floor into that rail (round 10; at y -122 it stood on a tray screw). Electrical asked for y -124, and for x -282 (5 mm of air to the longer brake board's corner)"}
-  fuse_f1:         {at: [-100, -110, 220.5], why: "on the floor right of the battery, outside the lid: within 180 mm of the battery's plug, reachable without opening anything"}
-  dcdc_24v:        {at: [-100, 120, 219], why: "beside the battery, outside the box: sealed, and it warms up while the brakes are held off"}
+  d1:              {at: [-215, -115, 219.5], why: "near the contactor, on the right caster rail's middle line: its own M5 screw goes through tray and floor into that rail"}
+  fuse_f1:         {at: [-62, -82, 220.5], why: "on the floor right of the battery, outside the lid: within 180 mm of the battery's plug, reachable without opening anything"}
+  dcdc_24v:        {rot90: true, at: [-34, -135, 219], why: "on the floor right of the battery, outside the box: sealed, and it warms up while the brakes are held off"}
 
 # The main switch, the green restart button and the brake release, on a 1/8 in plate outside the right lower rail: reachable with the lid on
 # and the bucket full. x and z in mm; the plate stands on the rail's outer face. It did NOT move forward with the frame on 25 Dec (S30): 30 mm further
