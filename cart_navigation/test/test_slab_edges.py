@@ -105,6 +105,16 @@ def test_no_new_wall_right_in_front_of_the_bumper_or_along_the_way():
     assert len(walls(step(.045, x=.30))) == 0 and len(walls(step(.045, normal=math.radians(70)))) == 0
 
 
+def test_an_edge_met_at_a_slant_gets_a_gate_square_to_it():
+    slanted = step(.020, x=2.5, normal=math.radians(-35), left=2.2, right=-2.2)
+    p = walls(slanted, half_walk=2.0)
+    across = -(p[:, 0] - slanted.x) * math.sin(slanted.normal) + (p[:, 1] - slanted.y) * math.cos(slanted.normal)
+    a, b = sorted(set(across.round(3)))
+    assert b - a == pytest.approx(1.1) and len(p) == 40
+    assert len(walls(step(.020, normal=math.radians(-35), x=1.0), half_walk=2.0)) == 0      # too close to come round
+    assert len(walls(step(.020, normal=math.radians(-10)), half_walk=2.0)) == 0             # straight enough
+
+
 def test_beside_the_edge_the_cart_has_room_with_the_planners_margins():
     assert 2 * (PARAMS["footprint"]["half_width"] + .15) < ROOM
 

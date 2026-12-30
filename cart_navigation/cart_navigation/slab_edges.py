@@ -99,8 +99,12 @@ class SlabEdges:
         saw = np.array([(NEAR + max(q), FAR + min(q)) for q in parts])
         noise = max(.002, 1.48 * float(np.median(np.abs(h[~up]))))
         found = []
-        for a in ANGLES:
+        for a in ANGLES[::2]:                          # every other angle first, the ones between only next to a find
             found += self._across(x, y, h, up, group, saw, a, noise)
+        hits = {q[1] for q in found}
+        for a in ANGLES[1::2]:
+            if any(abs(a - q) < 1.5 * (ANGLES[1] - ANGLES[0]) for q in hits):
+                found += self._across(x, y, h, up, group, saw, a, noise)
         out: list[Edge] = []
         for z, a, u, j, v0, v1, *level in sorted(found, reverse=True):
             mid = (v0 + v1) / 2                        # in the frame turned by a: u along the normal, v across
@@ -140,23 +144,27 @@ class SlabEdges:
         near, off = ((c * (worth > 1e-6)[..., None])[..., q].sum(0) for q in (slice(None, REACH), slice(REACH, None)))
         good = (np.minimum(near.sum(-1), off.sum(-1)) > ENOUGH) & ~roll(stands, 2 * REACH, axis=0).any(-1)
         jump, spread = np.where(good, jump, 0.0), np.where(good, noise ** 2 / np.maximum(know, 1e-9), np.inf)
-        out = []
-        for lo in range(nv):                           # every run of strips that lie side by side
-            for hi in range(lo + 2, nv + 1):
-                part = good[:, lo:hi].all(1)
-                if not part.any():
+        return self._runs(jump, spread, good, a)
+
+    def _runs(self, jump: np.ndarray, spread: np.ndarray, good: np.ndarray, a: float) -> list[tuple]:
+        """The surest line for every run of strips that lie side by side and jump alike"""
+        out, nv, w = [], jump.shape[1], 1 / spread
+        for lo in range(nv - 1):
+            weight, part = np.cumsum(w[:, lo:], 1), np.logical_and.accumulate(good[:, lo:], 1)
+            least, most = np.minimum.accumulate(jump[:, lo:], 1), np.maximum.accumulate(jump[:, lo:], 1)
+            j = np.cumsum(jump[:, lo:] * w[:, lo:], 1) / np.maximum(weight, 1e-9)
+            alike = np.where(j > 0, least, -most) > .4 * np.abs(j)
+            sure = np.where(part & alike & (np.abs(j) > self.least), np.abs(j) * np.sqrt(weight), 0.0)
+            best = sure.argmax(0)
+            for more in range(1, nv - lo):             # one strip alone is no edge
+                b, hi = int(best[more]), lo + more + 1
+                if sure[b, more] <= self.sure:
                     continue
-                w = 1 / spread[:, lo:hi]
-                j = (jump[:, lo:hi] * w).sum(1) / np.maximum(w.sum(1), 1e-9)
-                z = np.abs(j) * np.sqrt(w.sum(1))
-                same = (np.sign(jump[:, lo:hi]) == np.sign(j)[:, None]).all(1) & (np.abs(jump[:, lo:hi]).min(1) > .4 * np.abs(j))
-                t = np.where(part & same & (np.abs(j) > self.least), z, 0.0)
-                b = int(np.argmax(t))
-                if t[b] > self.sure:
-                    level = good[b] & (np.abs(jump[b]) < .35 * abs(j[b]))              # but for the strip in which it ends
-                    left, right = level[hi + 1:hi + 1 + BESIDE], level[max(lo - 1 - BESIDE, 0):max(lo - 1, 0)]
-                    out.append((float(t[b]), float(a), (b + REACH) * U - .4, float(j[b]), lo * V - SIDE, hi * V - SIDE,
-                                len(left) > 0 and bool(left.all()), len(right) > 0 and bool(right.all())))
+                tall = float(j[b, more])
+                level = good[b] & (np.abs(jump[b]) < .35 * abs(tall))                  # but for the strip in which it ends
+                left, right = level[hi + 1:hi + 1 + BESIDE], level[max(lo - 1 - BESIDE, 0):max(lo - 1, 0)]
+                out.append((float(sure[b, more]), float(a), (b + REACH) * U - .4, tall, lo * V - SIDE, hi * V - SIDE,
+                            len(left) > 0 and bool(left.all()), len(right) > 0 and bool(right.all())))
         return out
 
     def _remember(self, new: list[Edge], pose) -> None:
