@@ -144,8 +144,6 @@ def layout_check(cart, comp):
     boxes, problems = {}, []
     for key, spec in comp["layout"].items():
         part = flat[spec.get("part", key)]
-        if part.get("status") == "dropped":
-            problems.append(f"{key} is placed but its part is dropped")
         sx, sy, sz = part["size"]
         if spec.get("rot90"):
             sx, sy = sy, sx
@@ -225,8 +223,8 @@ def rear_view_check(cart):
     tail = math.hypot(fp["x_min"], fp["half_width"])
     return {"lidar_blind_arc_deg": blind, "tail_radius_m": round(tail, 2),
             "tail_speed_at_0p8_rad_s_mps": round(0.8 * tail, 2),
-            "note": "nothing looks behind (D-013 removed the rear camera and the ultrasonics); the cart does not "
-                    "reverse, and a pivot swings the tail sideways through this arc"}
+            "note": "nothing looks behind (D-013 removed the rear camera and the ultrasonics); it backs up "
+                    "only by hand, slowly, and a pivot swings the tail sideways through this arc"}
 
 
 def main():

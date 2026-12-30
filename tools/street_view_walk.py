@@ -9,13 +9,12 @@ metres, and reads the built campus to tell you what to compare against.
     python tools/street_view_walk.py path -72,-76 -90,-124 --every 15 # stops along any line of points
     python tools/street_view_walk.py at -105,-262 --towards -105,-275 # one stop
     python tools/street_view_walk.py where "<a Google Maps link>"     # where a panorama stands, campus metres
-    python tools/street_view_walk.py route --every 25 --views views.json   # the same stops as views (campus_snapshot.py: tag gazebo-final)
     python tools/street_view_walk.py route --every 25 --rows rows.yaml     # empty survey rows to fill in
 
 For each stop it prints the link and `model_says`: the level under the stop, what lies ahead (a step down or
 up, a ramp), and how far to the left and right the ground changes level. That is the question to answer from
 the picture: is there really a car surface there, is its edge a curb or flush, is there a ramp.
-Needs a built campus for `model_says` (`colcon build`, or `--campus <dir with levels.npz>`); without one it
+Needs a built campus for `model_says` (`tools/unity_look/build_all.py`, or `--campus <dir with levels.npz>`); without one it
 prints the links only. Positions are campus metres: x east, y north (worlds_src/indiana/meta.json).
 """
 from __future__ import annotations
@@ -33,7 +32,6 @@ ROOT = Path(__file__).resolve().parents[1]
 META = json.loads((ROOT / "worlds_src/indiana/meta.json").read_text())
 LAT0, LON0 = META["lat0"], META["lon0"]
 KX, KY = math.cos(math.radians(LAT0)) * 111320.0, 110574.0
-EYE = 2.0            # camera height for the matching simulator views, m (the 2011 path camera stood about this high)
 
 
 def latlon(x: float, y: float) -> tuple:
@@ -163,7 +161,6 @@ def main():
             p.add_argument("--heading", type=float, default=0.0, help="compass bearing, if no --towards")
         p.add_argument("--every", type=float, default=25.0, help="metres between stops")
         p.add_argument("--campus", default=None, help="folder with levels.npz and the route file (default: the build)")
-        p.add_argument("--views", default=None, help="write the same stops as views (for tools/campus_snapshot.py at the tag gazebo-final)")
         p.add_argument("--rows", default=None, help="write empty survey rows (YAML) to fill in while looking")
         p.add_argument("--prefix", default="sw", help="id prefix of the stops")
     w = sub.add_parser("where")
@@ -176,7 +173,7 @@ def main():
     xy = xy_args.pair
     if a.cmd == "route":
         if not folder or not (folder / "route_sulb_calumet.json").exists():
-            sys.exit("no built route: run colcon build, or give --campus <folder>")
+            sys.exit("no built route: run tools/unity_look/build_all.py, or give --campus <folder>")
         stops = stops_along(json.loads((folder / "route_sulb_calumet.json").read_text())["waypoints"], a.every)
     elif a.cmd == "path":
         stops = stops_along([xy(p) for p in a.points], a.every)
@@ -185,18 +182,13 @@ def main():
         t = xy(a.towards) if a.towards else None
         stops = [(x, y, bearing(t[0] - x, t[1] - y) if t else a.heading)]
     model = Campus(folder) if folder else None
-    rows, views = [], {}
+    rows = []
     for i, (x, y, brg) in enumerate(stops, 1):
         sid = f"{a.prefix}-{i:02d}"
-        says = model.says(x, y, brg) if model else "no built campus found: run colcon build"
+        says = model.says(x, y, brg) if model else "no built campus found: run tools/unity_look/build_all.py"
         rows.append({"id": sid, "at": [round(x, 1), round(y, 1)], "heading_deg": round(brg), "link": link(x, y, brg, -5),
                      "model_says": says})
-        yaw = math.radians(90.0 - brg)                       # compass bearing -> simulator yaw (0 = east)
-        views[sid.replace("-", "_")] = [f"{x:.1f} {y:.1f} {(model.h(x, y) or 0.0) + EYE if model else EYE:.2f} 0 0.09 {yaw:.3f}", 1.4]
         print(f"{sid}  at ({x:.1f}, {y:.1f}) looking {brg:.0f} deg\n  {rows[-1]['link']}\n  model: {says}\n")
-    if a.views:
-        Path(a.views).write_text(json.dumps(views, indent=1))
-        print("wrote", a.views)
     if a.rows:
         with open(a.rows, "w") as fh:
             fh.write("# Street View walk, rows to fill in. Our own words only; no picture is saved. Rules:\n"

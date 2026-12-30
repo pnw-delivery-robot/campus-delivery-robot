@@ -13,7 +13,7 @@
     python tools/placement_search.py --out docs/reports/2026-12-03-iteration
     python tools/placement_search.py --apply              # write the best deck layout and mass into params/
 
-Geometry on paper. Masses are mostly typical weights. Adrian owns the real layout.
+Geometry on paper. Masses are mostly typical weights. The layout is provisional (D-031).
 """
 from __future__ import annotations
 

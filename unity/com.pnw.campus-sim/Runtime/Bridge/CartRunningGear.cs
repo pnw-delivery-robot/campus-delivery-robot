@@ -76,10 +76,10 @@ namespace Pnw.CampusSim
 
         public const int SolverVelocityIterations = 100;
 
-        /// <summary>Spin limit of a part, rad/s. Unity's default (50 in this project) is too low for nothing, but a caster at 0.85 m/s turns 11 rad/s.</summary>
+        /// <summary>Spin limit of a part, rad/s. Unity's default (50 in this project) is too low for nothing, but a caster at the top speed, 0.60 m/s, turns 8 rad/s.</summary>
         public const float MaxSpin = 200f;
 
-        /// <summary>Contacts are made this far out, metres: at 0.85 m/s and 0.02 s a step the cart moves 1.7 cm.</summary>
+        /// <summary>Contacts are made this far out, metres: at 0.60 m/s and 0.02 s a step the cart moves 1.2 cm.</summary>
         public const float TyreContactOffset = 0.02f;
 
         sealed class Part
