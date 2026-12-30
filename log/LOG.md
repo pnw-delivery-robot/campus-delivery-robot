@@ -7,6 +7,11 @@ in two building files. It now compares like with like: 53 pairs in the repositor
 Also: the advice `# noqa: COPY` never worked. A copy that has to stay now says so beside its name: `# copy on purpose: the reason`; without a reason it does not count.
 Evidence: comparing every pair of functions the slow way finds the same 53; two new tests fail without the fix; no new finding in this change. Old copies fail nobody: only new ones do.
 Two of the last eleven code merges (73 and 85) would have been asked for such a reason.
+## 2026-12-30 (the cart's environment lacked a package) · Claude, for Jih · fix/cart-environment
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Found: `environment.yml` had no `vision_msgs` since Gazebo left with it (D-024), so `lidar_obstacles` and `camera_fusion` end at once in the documented environment. The whole-trip exam met it for real.
+No test saw it: the unit tests put a pretend package in its place. The safety monitor does not need it.
+Did: the package added; `robot-state-publisher`, which nothing starts, removed. New in CI: `tests/ros_programs_import_check.py` loads all nine programs of `cart_perception` and `cart_navigation` with the real packages.
 
 ## 2026-12-30 (campus rounds 7 and 8 go to main) · Claude, the campus session in the cloud · feat/campus-round-8
 Did: Jih chose "Put both on main" on 30 Dec. Both rounds joined with main (9adfb41), no conflict. The route map's point numbers changed again: 336 points, 800 links; whoever loads it must take the new file.
