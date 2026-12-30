@@ -1,6 +1,7 @@
 """Nav2 round things on the campus route. SIMULATION ONLY so far: see README.md before you start this near a real cart.
 
     ros2 launch cart_navigation navigation.launch.py            # with control.launch.py and perception.launch.py running
+    ros2 launch cart_navigation navigation.launch.py slab_edges:=true      # goes round edges between slabs where there is room
 
 Needs: /lidar3d/points, /odom, tf (map -> odom -> base_link: nothing in this repo gives that on the real cart yet),
 /walk_map and /walk_map_wide (what is walkway; the wide one 0.10 m wider on each side), and /route.
@@ -12,7 +13,7 @@ import tempfile
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
@@ -28,20 +29,30 @@ def read(*parts):
         return yaml.safe_load(f)
 
 
-def generate_launch_description():
+def programs(context):
     config = os.path.join(get_package_share_directory("cart_navigation"), "config")
     params = read(get_package_share_directory("cart_description"), "params", "cart.yaml")
     foot, lidar = params["footprint"], params["sensors"]["lidar3d"]["pose"]
+    edges = LaunchConfiguration("slab_edges").perform(context).lower() in ("true", "1")
     with tempfile.NamedTemporaryFile("w", prefix="nav2_cart_", suffix=".yaml", delete=False, encoding="utf-8") as f:
-        yaml.safe_dump(for_the_cart(read(config, "nav2_cart.yaml"), params, os.path.join(config, "nav2_cart_bt.xml")), f)
+        yaml.safe_dump(for_the_cart(read(config, "nav2_cart.yaml"), params, os.path.join(config, "nav2_cart_bt.xml"), edges), f)
     sim = {"use_sim_time": LaunchConfiguration("use_sim_time")}
-    return LaunchDescription([
-        DeclareLaunchArgument("use_sim_time", default_value="false"),
+    return [
         Node(package="cart_navigation", executable="ground_points",
              parameters=[sim, {"mount": [float(v) for v in lidar],
                                "body": [float(foot[k]) for k in ("x_min", "x_max", "half_width")]}]),
         Node(package="cart_navigation", executable="route_feed", parameters=[sim]),
+        *([Node(package="cart_navigation", executable="edge_guide", parameters=[sim, {"mount": [float(v) for v in lidar], "front": float(foot["x_max"])}])]
+          if edges else []),
         *(Node(package=package, executable=executable, parameters=[f.name, sim],
                remappings=[("cmd_vel", "cmd_vel_nav")] if executable == "controller_server" else [])
           for package, executable in NAV2),
+    ]
+
+
+def generate_launch_description():
+    return LaunchDescription([
+        DeclareLaunchArgument("use_sim_time", default_value="false"),
+        DeclareLaunchArgument("slab_edges", default_value="false"),      # true: go round edges between slabs (edge_guide.py). Never on the real cart yet
+        OpaqueFunction(function=programs),
     ])

@@ -1,0 +1,199 @@
+"""Finds edges between slabs ahead of the cart in the 3D lidar's clouds. numpy only, no ROS.
+
+One turn of the lidar cannot show an edge of 2 cm: a single point is off by about as much. But a few seconds of turns lay hundreds of points on
+the ground on each side of an edge, and their average is good to a millimetre or two. What is looked for is a jump in height across a straight
+line, not a height: a tilted lidar, a nodding cart, a ramp and a slab that slopes bend the ground, but none of them makes it jump.
+
+In: one turn at a time, in base_link, with the time of each point, and where the wheels say the cart was.
+Out: edges in the wheels' frame (odom): a line, how high the step is (above 0: up for a cart that comes this way) and from where to where it reaches.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import numpy as np
+
+NEAR, FAR, SIDE = 0.25, 4.4, 1.65                      # m in front of the drive axle and to each side: the ground that is looked at
+FLAT = 0.10                                            # m off the ground's plane: a point farther off is not ground
+KEEP = 22                                              # turns that are remembered, 4 to 5 s
+AFTER = 4                                              # a look at the edges once in so many turns
+U, V = 0.05, 0.30                                      # m: how finely it is binned along the way and across
+GROUP = 3                                              # turns that are piled up together
+REACH = 7                                              # bins on each side of a line that are compared: 0.35 m
+ANGLES = np.radians(np.arange(-60, 61, 5))             # how an edge can lie to the cart's heading
+WOBBLY = 1.3                                           # times the usual roughness: such a turn is left out
+ENOUGH = 25                                            # points on each side of the line in one strip
+
+
+@dataclass
+class Edge:
+    x: float                                           # m in odom, a point on it: the middle of what was seen
+    y: float
+    normal: float                                      # rad in odom, across the edge, the way the cart comes
+    height: float                                      # m
+    left: float                                        # m it reaches along itself from (x, y), to the left of the normal
+    right: float                                       # ... and to the right (below 0)
+    sure: float                                        # height over its own uncertainty
+    seen: int = 1                                      # looks that found it
+    missed: int = 0                                    # looks in a row that should have and did not
+
+
+def _weights(n: int, blurred: int) -> np.ndarray:
+    """What to multiply 2 n neighbouring bins with to get the jump in their middle, and nothing from a slope that runs through it or from a
+    bend right there. The `blurred` bins next to the middle don't count: the edge itself is not that sharp in the data"""
+    p = np.arange(-n, n) + .5
+    use = np.abs(p) > blurred
+    w = use * (np.sign(p) - p * np.abs(p[use]).sum() / (p[use] ** 2).sum())
+    return w / w[n:].sum()
+
+
+JUMP = _weights(REACH, 1)
+
+
+class SlabEdges:
+    def __init__(self, least: float = 0.010, sure: float = 6.0):
+        """least: m, lower edges are not told; sure: how many times its uncertainty a jump has to be"""
+        self.least, self.sure = least, sure
+        self.turns: list[np.ndarray] = []              # x, y in odom, height over the plane, and whether it stands up
+        self.poses: list[tuple[float, float, float]] = []
+        self.rough: list[float] = []                   # m, how far a turn's ground lies off its plane, as a rule
+        self.count = 0
+        self.known: list[Edge] = []
+
+    def add(self, p: np.ndarray, pose: tuple[float, float, float]) -> bool:
+        """p: (n, 3) in base_link as it was at `pose`. -> True when the edges were looked for anew"""
+        self.count += 1
+        turn, rough = self._flatten(p, pose)
+        usual = float(np.median(self.rough)) if len(self.rough) >= 5 else math.inf
+        self.rough = [*self.rough, rough][-KEEP:]
+        if rough < WOBBLY * usual:                     # the cart tipped over an edge while the lidar turned: the turn's parts don't fit each other
+            self.turns, self.poses = [*self.turns, turn][-KEEP:], [*self.poses, pose][-KEEP:]
+        if self.count % AFTER or not self.turns:
+            return False
+        self._remember(self._look(pose), pose)
+        return True
+
+    @staticmethod
+    def _flatten(p: np.ndarray, pose) -> tuple[np.ndarray, float]:
+        """The ground in front with this turn's own tilt taken out, in odom; and how far off the plane its points lie"""
+        p = p[(p[:, 0] > NEAR) & (p[:, 0] < FAR) & (np.abs(p[:, 1]) < SIDE) & (np.abs(p[:, 2]) < 1.2)]
+        a = np.c_[np.ones(len(p)), p[:, :2]]
+        plane = _plane(a, p[:, 2], np.abs(p[:, 2]) < .16)
+        if plane is None:
+            return np.empty((0, 4)), math.inf
+        h = p[:, 2] - a @ plane
+        c, s = math.cos(pose[2]), math.sin(pose[2])
+        up = h > FLAT
+        keep = up | (h > -FLAT)
+        return np.c_[pose[0] + c * p[:, 0] - s * p[:, 1], pose[1] + s * p[:, 0] + c * p[:, 1], h, up][keep], float(np.median(np.abs(h[~up & keep])))
+
+    def _look(self, pose) -> list[Edge]:
+        q = np.vstack(self.turns)
+        if len(q) < 500:
+            return []
+        c, s = math.cos(pose[2]), math.sin(pose[2])
+        x, y = (q[:, 0] - pose[0]) * c + (q[:, 1] - pose[1]) * s, -(q[:, 0] - pose[0]) * s + (q[:, 1] - pose[1]) * c
+        near = (x > -.4) & (x < FAR) & (np.abs(y) < SIDE)
+        x, y, h, up = x[near], y[near], q[near, 2], q[near, 3] > 0
+        # how far ahead of the cart each turn could see, in groups, the newest first
+        c0, s0 = math.cos(pose[2]), math.sin(pose[2])
+        reach = [FAR + (o[0] - pose[0]) * c0 + (o[1] - pose[1]) * s0 for o in self.poses]
+        group = np.repeat([(len(self.turns) - 1 - k) // GROUP for k in range(len(self.turns))], [len(t) for t in self.turns])[near]
+        far = [min(r for k, r in enumerate(reach) if (len(reach) - 1 - k) // GROUP == g) for g in range(group.max() + 1)]
+        noise = max(.002, 1.48 * float(np.median(np.abs(h[~up]))))
+        found = []
+        for a in ANGLES:
+            found += self._across(x, y, h, up, group, far, a, noise)
+        out: list[Edge] = []
+        for z, a, u, j, v0, v1 in sorted(found, reverse=True):
+            mid = (v0 + v1) / 2                        # in the frame turned by a: u along the normal, v across
+            px, py = u * math.cos(a) - mid * math.sin(a), u * math.sin(a) + mid * math.cos(a)
+            if all(abs((px - e.x) * math.cos(e.normal) + (py - e.y) * math.sin(e.normal)) > .5 for e in out):
+                out.append(Edge(px, py, a, j, (v1 - v0) / 2, (v0 - v1) / 2, z))
+        return [Edge(pose[0] + c * e.x - s * e.y, pose[1] + s * e.x + c * e.y, pose[2] + e.normal, e.height, e.left, e.right, e.sure) for e in out]
+
+    def _across(self, x, y, h, up, group, far, a: float, noise: float) -> list[tuple]:
+        """Jumps along lines whose normal is turned by `a` from the cart's heading: (sureness, a, u, height, from v, to v)"""
+        u, v = x * math.cos(a) + y * math.sin(a), -x * math.sin(a) + y * math.cos(a)
+        nu, nv = round((FAR + .4) / U), round(2 * SIDE / V)
+        i, k = np.floor((u + .4) / U).astype(int), np.floor((v + SIDE) / V).astype(int)
+        ok = (i >= 0) & (i < nu) & (k >= 0) & (k < nv)
+        key, g, ng = i * nv + k, ok & ~up, len(far)
+        # turns pile up from the newest to the oldest. A line is judged by those turns alone that saw the ground on both sides of it: where a turn
+        # ends, the pile has a step of its own
+        pile = key + group * nu * nv
+        n = np.bincount(pile[g], minlength=ng * nu * nv).reshape(ng, nu, nv).cumsum(0).astype(float)
+        total = np.bincount(pile[g], h[g], minlength=ng * nu * nv).reshape(ng, nu, nv).cumsum(0)
+        stands = np.bincount(key[ok & up], minlength=nu * nv).reshape(nu, nv) > 2
+        n = np.where(stands, 0, n)
+        lines = np.arange(nu - 2 * REACH + 1)
+        ends = (lines + 2 * REACH) * U - .4            # m ahead: how far the ground on a line's far side reaches
+        use = np.maximum(sum((ends < np.minimum.accumulate(far)[q]).astype(int) for q in range(ng)) - 1, 0)
+        bins = lines[:, None] + np.arange(2 * REACH)
+        c, t = (z[use[:, None], bins].transpose(0, 2, 1) for z in (n, total))         # (lines, strips, bins)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            m, q = np.where(c > 0, t / c, np.nan), np.where(c > 0, noise ** 2 / c, np.nan)
+        jump, spread = (m * JUMP).sum(-1), (q * JUMP ** 2).sum(-1)
+        good = np.isfinite(jump) & (np.minimum(c[..., :REACH].sum(-1), c[..., REACH:].sum(-1)) > ENOUGH)
+        jump, spread = np.where(good, jump, 0.0), np.where(good, spread, np.inf)
+        out = []
+        for lo in range(nv):                           # every run of strips that lie side by side
+            for hi in range(lo + 2, nv + 1):
+                part = good[:, lo:hi].all(1)
+                if not part.any():
+                    continue
+                w = 1 / spread[:, lo:hi]
+                j = (jump[:, lo:hi] * w).sum(1) / np.maximum(w.sum(1), 1e-9)
+                z = np.abs(j) * np.sqrt(w.sum(1))
+                same = (np.sign(jump[:, lo:hi]) == np.sign(j)[:, None]).all(1) & (np.abs(jump[:, lo:hi]).min(1) > .4 * np.abs(j))
+                t = np.where(part & same & (np.abs(j) > self.least), z, 0.0)
+                b = int(np.argmax(t))
+                if t[b] > self.sure:
+                    out.append((float(t[b]), float(a), (b + REACH) * U - .4, float(j[b]), lo * V - SIDE, hi * V - SIDE))
+        return out
+
+    def _remember(self, new: list[Edge], pose) -> None:
+        """An edge has to be found at the same place in three looks before it is told, in two when it is plain, and stays until it lies behind the cart"""
+        for e in new:
+            old = next((q for q in self.known if _same(q, e)), None)
+            if old is None:
+                self.known.append(e)
+                continue
+            k = old.sure / (old.sure + e.sure)         # looks share most of their turns, so this is a smoothing and not an average of many
+            old.height, old.normal = k * old.height + (1 - k) * e.height, old.normal + (1 - k) * _turn(e.normal, old.normal)
+            old.x, old.y = k * old.x + (1 - k) * e.x, k * old.y + (1 - k) * e.y
+            wider = e.sure > .7 * old.sure             # seen well enough to say how far it reaches
+            old.left, old.right = (e.left, e.right) if wider else (old.left, old.right)
+            old.sure, old.seen, old.missed = max(old.sure, e.sure), old.seen + 1, -1
+        c, s = math.cos(pose[2]), math.sin(pose[2])
+        for q in self.known:
+            ahead = (q.x - pose[0]) * c + (q.y - pose[1]) * s
+            in_view = .6 < ahead < 2.4 and abs(-(q.x - pose[0]) * s + (q.y - pose[1]) * c) < 1.2
+            q.missed += in_view                        # what the lidar no longer sees close by was not there
+        self.known = [q for q in self.known if (q.x - pose[0]) * c + (q.y - pose[1]) * s > -1.5 and q.missed < 3 + min(q.seen, 6)]
+
+    @property
+    def edges(self) -> list[Edge]:
+        return [q for q in self.known if q.sure > 1.4 * self.sure and q.seen >= (2 if q.sure > 3 * self.sure else 3)]
+
+
+def _plane(a: np.ndarray, z: np.ndarray, use: np.ndarray) -> np.ndarray | None:
+    """The plane through most of the points; None when there are too few"""
+    plane = None
+    for width in (.08, .05, .04):
+        if use.sum() < 50:
+            return None
+        plane = np.linalg.lstsq(a[use], z[use], rcond=None)[0]
+        with np.errstate(invalid="ignore"):
+            use = np.abs(z - a @ plane) < width
+    return plane
+
+
+def _turn(a: float, b: float) -> float:
+    return (a - b + math.pi) % (2 * math.pi) - math.pi
+
+
+def _same(a: Edge, b: Edge) -> bool:
+    apart = abs((b.x - a.x) * math.cos(a.normal) + (b.y - a.y) * math.sin(a.normal))
+    return apart < .20 and abs(_turn(a.normal, b.normal)) < math.radians(30) and a.height * b.height > 0 and math.hypot(b.x - a.x, b.y - a.y) < 1.5
