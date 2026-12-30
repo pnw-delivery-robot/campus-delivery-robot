@@ -17,7 +17,7 @@ within 0.05 s (not tried: `/joy`). The rates are what the programs were tested w
 | `/odom` and the transform `odom` to `base_link` | safety monitor, `cart_position`, `lidar_obstacles`, Nav2 | 20 a second; **0.3 s**, but only once it was heard | the motors' encoders and the RoboClaw, from `cart_base` | written, not tested on hardware |
 | `/scan`, a full circle | safety monitor, `lidar_obstacles` | 10 a second; **0.4 s** | Slamtec RPLIDAR C1 | ready-made driver, not installed, needs Jih's yes |
 | `/lidar3d/points` | `front_clearance` (safety), `ground_points` (Nav2), `cart_position` | 5 a second; **0.5 s** | Unitree L2 | ready-made driver, not installed, needs Jih's yes |
-| `/tof/left`, `/tof/right`: near and far distance | `curb_detector` (safety) | 20 a second; **0.4 s** each | two Pololu 3415 boards (VL53L1X), package `cart_sensors` | being written (its own pull request) |
+| `/tof/left`, `/tof/right`: near and far distance | `curb_detector` (safety) | 20 a second; **0.4 s** each | two Pololu 3415 boards (VL53L1X), package `cart_sensors` | written, not tested on hardware ([how](../cart_sensors/docs/curb-sensors.md)) |
 | `/imu`: roll and pitch | `cart_position`, `lidar_obstacles` | 10 a second; never | Adafruit BNO085, package `cart_sensors` | written, not tested on hardware ([how](../cart_sensors/docs/tilt-sensor.md)) |
 | `/gps`: metres on the campus map | `cart_position` | 5 a second; never | Waveshare LG290P, package `cart_sensors` | written, not tested on hardware ([how](../cart_sensors/docs/gps.md)) |
 | `/gps/fix`: latitude and longitude | only the [log](cart-log.md) | never | the same package | written, not tested on hardware |
@@ -25,7 +25,7 @@ within 0.05 s (not tried: `/joy`). The rates are what the programs were tested w
 | Transform `map` to `odom` | `route_feed`, Nav2 | with each `/odom`; never | `cart_position`, once `/odom` comes | written, not tested on hardware |
 | Saved 3D map, a `.npz` file (`map:=`) | `cart_position`; without the file it ends at once | read once | one drive by hand with the L2, then a mapper (GLIM or RTAB-Map) | nobody has written it |
 | Start place (`start:=`): x, y, heading, within 0.3 m and 4 degrees | `cart_position` | given once | a person types it; there is no marked place yet | nobody has written it |
-| `/walk_map`, `/walk_map_wide` | `route_feed`, Nav2's two maps | sent once and kept; never | made from the campus map, `cart_navigation` | being written (its own pull request) |
+| `/walk_map`, `/walk_map_wide` | `route_feed`, Nav2's two maps | sent once and kept; never | made from the campus map, `cart_navigation` | written, not tested on hardware; off unless started with `walk_maps:=true` ([how](../cart_navigation/README.md#the-walk-map)) |
 | `/route` | `route_feed` | sent once and kept; never | a small program that asks Nav2's Route Server ([routing](wiki/Routing-Interface.md)). No launch file starts that server | nobody has written it |
 | `/joy` | `hand_drive` | 20 a second; 0.2 s, only while driving by pad | the gamepad, with `gamepad:=true` and after `tools/check_pad.py` | ready-made (`joy`), started by our launch file; no real pad tried |
 | `/cmd_vel_key`, `/drive/resume` | the mux, `hand_drive` | only when a person wants something | `tools/wasd_teleop.py` on a laptop; Start on the pad does the second too | written, not tested on hardware |
@@ -98,7 +98,7 @@ Read in their source code, not run. "Computed" means our own functions were give
 
 **No ROS 2 driver we found reads two zones.** [ROS2-VL53L1X](https://github.com/slaghuis/ROS2-VL53L1X) (Apache-2.0, December 2021) and
 [vl53l1x_ros](https://github.com/okalachev/vl53l1x_ros) (BSD, ROS 1 only) send one distance as a `Range`. We wrote our own small program
-(package `cart_sensors`, its own pull request). What `curb_detector` expects:
+([package `cart_sensors`](../cart_sensors/docs/curb-sensors.md)). What `curb_detector` expects:
 
 - A `LaserScan` with exactly two `ranges`, near then far, in metres. No valid reading is `inf`, never the last value: `inf` counts as a drop.
 - Near is the **lower** zone. If the two are swapped, the cart stays stopped with `no-data:curb-...` (computed).

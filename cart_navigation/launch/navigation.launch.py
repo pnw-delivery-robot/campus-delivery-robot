@@ -2,8 +2,9 @@
 
     ros2 launch cart_navigation navigation.launch.py            # with control.launch.py and perception.launch.py running
 
-Needs: /lidar3d/points, /odom, tf map -> odom (cart_position, once it is fed) and odom -> base_link (nothing gives it yet),
+Needs: /lidar3d/points, /odom, tf map -> odom (cart_position, once it is fed) and odom -> base_link (cart_base),
 /walk_map and /walk_map_wide (what is walkway; the wide one 0.10 m wider on each side), and /route (nothing publishes it on the real cart yet).
+walk_maps:=true sends the two maps of the campus from maps/. Off by default, because every simulator here sends its own.
 Nothing moves before a route comes in, and then only through twist_mux and the safety monitor.
 """
 import os
@@ -13,6 +14,7 @@ import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -40,7 +42,10 @@ def generate_launch_description():
     return LaunchDescription([
         *messages.on_this_computer(),
         DeclareLaunchArgument("use_sim_time", default_value="false"),
+        DeclareLaunchArgument("walk_maps", default_value="false"),
         DeclareLaunchArgument("unsure_for", default_value="30.0"),       # s the cart stands and waits for a sure position before it calls a person
+        Node(package="cart_navigation", executable="walk_maps", parameters=[sim], condition=IfCondition(LaunchConfiguration("walk_maps")),
+             respawn=True, respawn_delay=3.0),         # a latched map is gone with its sender: a Nav2 that is reset later would never get it
         Node(package="cart_navigation", executable="ground_points",
              parameters=[sim, {"mount": [float(v) for v in lidar],
                                "body": [float(foot[k]) for k in ("x_min", "x_max", "half_width")]}]),

@@ -76,6 +76,8 @@ jobs:
         run: python tools/gen_campus.py --world /tmp/campus.sdf --graph /tmp/g.geojson --route-json /tmp/route.json --no-map
       - name: The pages give the route length and graph size of the committed map
         run: python -m pytest -q tests/route_numbers_test.py && python tests/route_numbers_check.py
+      - name: The cart's walk map belongs to the committed route graph, and the route fits on it
+        run: python tests/walk_maps_check.py
       - name: Building details hold together (covered walkways, columns, courtyards, placed furniture), and that route keeps clear of them
         run: python -m pytest -q tests/campus_buildings_route_test.py && python tests/campus_buildings_check.py --route /tmp/route.json
       - name: Every cart check that needs no CAD program (tools/check_cart.py; layout, cables, power, brakes, every wiring fault, lists, cart_base and cart_perception tests)

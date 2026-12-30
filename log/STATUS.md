@@ -25,6 +25,7 @@ nothing about Unity.
 | GPS receiver | in progress: `gps` sends campus metres from a made-up LG290P; no corrections yet, the 1.3 m datum question needs a check on campus; never on hardware ([how](../cart_sensors/docs/gps.md)) |
 | Seeing and stopping | in progress: worked in Gazebo; the newer rules only pass code tests. Position of a tracked person is 0.15 m off, the target is 0.10. It stops for nothing 21 to 58 times per 100 m beside people; three rules against it were thrown away ([report](../docs/reports/2026-12-30-false-stops/README.md)) |
 | Sensors | in progress: LiDAR and curb sensor sizes from datasheets; stereo depth and IMU noise not yet ([list](../docs/sensors.md)) |
+| Curb sensors | in progress: `tof` sends `/tof/left` and `/tof/right` from pretend sensors; never on hardware, and the chip may be blind in the sun ([how](../cart_sensors/docs/curb-sensors.md)) |
 | Tilt sensor | in progress: `imu` sends `/imu` from a pretend BNO085; never on hardware ([how](../cart_sensors/docs/tilt-sensor.md)) |
 | Scoring how well it sees | in progress: compares with the truth in Gazebo; no real recordings, nothing to compare against |
 | Measuring the route | the sheet and the scripts that turn a walk into exam numbers pass their tests on made-up data; **nobody has walked it yet**, and no GPS receiver was tried ([how](../tools/campus_walk/README.md)) |
@@ -33,6 +34,7 @@ nothing about Unity.
 | ROS 2 launch files | working: hand driving and the choice of who drives. Nothing links ROS 2 to Unity |
 | Wheels: where they went, and the motors | in progress: `cart_base` sends `/odom` and can drive a pretend motor board; motors off by default; wires that break end the pulses for the brake relay and so close the brakes; roll watch and brake test not connected; never on hardware ([how](../cart_base/README.md)) |
 | Route map and rerouting | in progress: 285 nodes, 678 edges, 325.5 m from SULB to Calumet Hall on the map; Andre's code waits in a pull request in `rerouting` |
+| The walk map | in progress: made from the campus model, the whole route fits; not measured on site, no drive on it yet ([how](../cart_navigation/README.md)) |
 | People on campus | in progress: invented people walked by SUMO; no real count yet ([crowds](../docs/campus-crowds.md)) |
 | Failure tests | working, **goal not met**: 15.8 % and 11.2 % of hard tests fail in two simulators, the goal is under 5 % ([report](../docs/reports/2026-12-25-failure-rate/README.md)) |
 | The trip exam (`exam/`) | working, **not passed**: the real Nav2, position program, route_feed and safety monitor in a simulated campus lose 68 of 100 whole trips (58 to 76), 4 of them dangerous (all shoves, dealt seven times as often as thought); the line is 4 and none. Slab edges cost 23, losing its place 34 ([report](../docs/reports/2026-12-30-trip-exam/README.md)) |
