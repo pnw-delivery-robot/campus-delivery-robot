@@ -168,7 +168,9 @@ def east_ramp(kit, low, hit, roof, XE, Z, g):
         a, b = (np.array([np.interp(k, range(len(P)), L[:, c]) for c in range(3)]) for L in (wall - (0, 0.2, 0), edge))
         p = a + (b - a) * (0.2 + 0.6 * (i * 0.618 % 1))
         if np.linalg.norm(b - a) > 1.6:
-            bt.dome(kit, low, "shrub_green", tuple(p - (0, 0, 0.03)), 0.5 + 0.1 * (i % 3), 0.55 + 0.1 * (i % 4))
+            room = float(np.linalg.norm(inner[:, :2] - p[:2], axis=1).min()) - 0.15      # clear of the ramp's inner rail
+            if room > 0.25:
+                bt.dome(kit, low, "shrub_green", tuple(p - (0, 0, 0.03)), min(room, 0.5 + 0.1 * (i % 3)), 0.55 + 0.1 * (i % 4))
     # outside the bend the lawn falls away from it
     out = np.array([o + (o - n) / 1.8 * (r, r, 0) for o, n, r in zip(outer, inner, BANK)])
     out[:, 2] = g - 0.02

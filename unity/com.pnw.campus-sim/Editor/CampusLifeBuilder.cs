@@ -596,15 +596,25 @@ namespace Pnw.CampusSim.Editor
             {
                 al = ToEdge(model, al, da);
                 ar = ToEdge(model, ar, da);
+                Close(asphalt, al, ar, up);
             }
 
             if (model.Contains(new Vector2(b.x, b.z)))
             {
                 bl = ToEdge(model, bl, db);
                 br = ToEdge(model, br, db);
+                Close(asphalt, bl, br, up);
             }
 
             asphalt.Quad(al + up, bl + up, br + up, ar + up);
+        }
+
+        /// <summary>Closes the front of a street that lies a little above the far grass: from eye height one looked in under it, and the
+        /// grass there showed as a thin green line across the road at the model's edge. Seen from both sides.</summary>
+        static void Close(Shape asphalt, Vector3 left, Vector3 right, Vector3 up)
+        {
+            asphalt.Quad(left, left + up, right + up, right);
+            asphalt.Quad(right, right + up, left + up, left);
         }
 
         static float DistanceToStreets(CampusPolyline[] streets, Vector3 p)

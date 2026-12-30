@@ -9907,7 +9907,7 @@ site_patches:
     exact: true
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 30 Dec (+/- 0.3 m): a narrow walk from the house across the sidewalk to the kerb"
-    pts: [[-188.0, -437.1], [-176.1, -437.1], [-176.1, -438.3], [-188.0, -438.3], [-188.0, -437.1]]
+    pts: [[-188.0, -437.1], [-175.6, -437.1], [-175.6, -438.3], [-188.0, -438.3], [-188.0, -437.1]]
   - name: "Student Union, between the foot of its east ramp and the walk"
     material: concrete
     exact: true
@@ -10234,8 +10234,8 @@ ground:
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): sidewalk ends at the paved exit"}
     - {name: "Nelson building, crossing south of the door, north kerb", from: [-11.55, -126.5], to: [-5.25, -126.5],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip x -11.5 to -5.2 along the kerb"}
-    - {name: "main drive north of Calumet Hall, west corner", from: [-24.1, -258.6], to: [-24.1, -260.6],
-       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the kerb is dropped round the corner with a red strip along it; the ramp is drawn square to the crossing, as people cross: chosen"}
+    - {name: "main drive north of Calumet Hall, west corner", from: [-25.9, -260.85], to: [-23.2, -258.4], foot: photo, along: [-1, 0],
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the kerb is dropped round the corner with a red strip along it. 30 Dec: the foot follows the corner, as a straight line where the photo has a curve, and the slope runs along the walk"}
     - {name: "main drive north of Calumet Hall, east corner", from: [-12.3, -258.6], to: [-12.3, -260.6],
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the kerb is dropped round the corner with a red strip along it; the ramp is drawn square to the crossing, as people cross: chosen"}
     - {name: "Woodmar Avenue and 169th Street, south crossing, west end", from: [-176.3, 433.1], to: [-176.3, 434.7],
