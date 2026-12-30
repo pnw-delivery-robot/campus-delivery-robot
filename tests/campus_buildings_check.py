@@ -2,16 +2,18 @@
 """Checks on worlds_src/pnw_hammond_building_details.yaml and on what tools/campus_buildings.py builds
 from it. No simulator.
 
-    python tests/campus_buildings_check.py
+    python tests/campus_buildings_check.py [--route route.json]
 
 Fails when: two building outlines overlap (a moved one, `building_moves`); an entry has no source; a cut-out is
 slanted or outside its building; the built ground floor's
 area is not the footprint minus the cut-outs; a column stands inside a wall or in the open air away from any
-roof; a placed thing stands inside a wall, on a column or on the delivery route; the route goes through a wall
-or within 0.6 m of a column.
+roof; a placed thing stands inside a wall, on a column or on the delivery route; the route goes through a building's wall
+(its middle line: how near it passes is not looked at) or over steps, or too close to a column, a free-standing wall or a placed thing for the cart;
+the route is cut short or begins or ends somewhere else.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import sys
@@ -24,7 +26,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 import campus_buildings as cb  # noqa: E402
 import campus_furniture as cf  # noqa: E402
 
-CART_HALF_WIDTH = 0.27
+CART_HALF_WIDTH = yaml.safe_load((ROOT / "params/cart.yaml").read_text())["footprint"]["half_width"]
+BUILT_ROUTE = ROOT / "build/campus/campus/route_sulb_calumet.json"
+SHORT_NAMES = {"SULB": "Student Union and Library"}
+AT_THE_DOOR = 10.0                  # m: a route begins and ends this near its building
 
 
 def seg_dist(p, a, b):
@@ -79,7 +84,61 @@ def overlap_check(blds, problems, step=0.2):
                 problems.append(f"{a['name']} and {b['name']} overlap, about {n * step * step:.1f} m2")
 
 
+def whole_route_faults(route, ends):
+    """Is it the whole way, from the one building to the other?"""
+    problems, wps = [], route["waypoints"]
+    long = sum(math.dist(p, q) for p, q in zip(wps[:-1], wps[1:]))
+    if abs(long - route["length_m"]) > 1.0:
+        problems.append(f"the route says {route['length_m']} m, its points make {long:.1f} m: part of it is missing")
+    for at, outline, name, does in zip((wps[0], wps[-1]), ends, (route["from"], route["to"]), ("begins", "ends")):
+        away = 0 if cb.inside(at[0], at[1], outline) else min(seg_dist(at, p, q) for p, q in zip(outline, outline[1:] + outline[:1]))
+        if away > AT_THE_DOOR:
+            problems.append(f"the route {does} {away:.0f} m away from {name}")
+    return problems
+
+
+def too_near(pts, cols, placed):
+    """Columns and placed things that these points pass too closely for the cart."""
+    problems = []
+    for c in cols:
+        dmin = min(math.hypot(x - c["x"], y - c["y"]) for x, y in pts)
+        if dmin < c["size_m"] / 2 + CART_HALF_WIDTH + 0.33:
+            problems.append(f"the route passes {dmin:.2f} m from the column at ({c['x']}, {c['y']})")
+    for _, f in placed:
+        if f.get("kind") in cf.CATALOGUE:
+            dmin = min(math.hypot(x - f["at"][0], y - f["at"][1]) for x, y in pts)
+            if dmin < cf.CATALOGUE[f["kind"]]["radius"] + CART_HALF_WIDTH + 0.15:
+                problems.append(f"the route passes {dmin:.2f} m from the placed {f['kind']} at {f['at']}")
+    return problems
+
+
+def route_faults(route, ends, walls, cols, wall_segs, structs, placed):
+    """How many points of the route were looked at, and what is wrong with it. ends: the outlines of the buildings it begins and ends at."""
+    wps = route["waypoints"]
+    if len(wps) < 2:
+        return 0, ["the route has no way in it"]
+    problems, pts = whole_route_faults(route, ends), []
+    for p, q in zip(wps[:-1], wps[1:]):
+        n = max(1, int(math.dist(p, q) / 0.25))
+        pts += [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(n + 1)]
+    through = [(round(x, 1), round(y, 1)) for x, y in pts
+               if math.dist((x, y), wps[0]) > 1.0 and any(in_rect(x, y, r, shrink=0.05) for r in walls)]
+    if through:
+        problems.append(f"the route goes through a wall at {through[0]} ({len(through)} points)")
+    for p, q, t in wall_segs:
+        dmin = min(seg_dist(at, p, q) for at in pts)
+        if dmin < t / 2 + CART_HALF_WIDTH + 0.15:
+            problems.append(f"the route passes {dmin:.2f} m from the wall {p} - {q}")
+    for st in structs:
+        if st.get("kind") == "steps" and min(seg_dist(at, st["from"], st["to"]) for at in pts) < float(st["width_m"]) / 2:
+            problems.append(f"the route goes over the steps at {st['from']}")
+    return len(pts), problems + too_near(pts, cols, placed)
+
+
 def main():
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
+    ap.add_argument("--route", type=Path, help="a route of tools/gen_campus.py --route-json: it must be there. Else the last one built here, if any")
+    a = ap.parse_args()
     problems, notes = [], []
     self_test(problems)
     extra = yaml.safe_load((ROOT / "worlds_src/pnw_hammond_extra.yaml").read_text())
@@ -191,38 +250,19 @@ def main():
     except (ValueError, KeyError, TypeError) as e:
         problems.append(f"structures do not build: {e!r}")
 
-    # the route as last generated, if there is one (tools/unity_look/build_all.py writes it)
-    route_file = ROOT / "build/campus/campus/route_sulb_calumet.json"
-    if route_file.exists():
-        wps = json.loads(route_file.read_text())["waypoints"]
-        pts = []
-        for a, b in zip(wps[:-1], wps[1:]):
-            n = max(1, int(math.dist(a, b) / 0.25))
-            pts += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n + 1)]
-        start = wps[0]
-        through = [(round(x, 1), round(y, 1)) for x, y in pts
-                   if math.dist((x, y), start) > 1.0 and any(in_rect(x, y, r, shrink=0.05) for r in walls)]
-        if through:
-            problems.append(f"the route goes through a wall at {through[0]} ({len(through)} points)")
-        for c in cols:
-            dmin = min(math.hypot(x - c["x"], y - c["y"]) for x, y in pts)
-            if dmin < c["size_m"] / 2 + CART_HALF_WIDTH + 0.33:
-                problems.append(f"the route passes {dmin:.2f} m from the column at ({c['x']}, {c['y']})")
-        for a, b, t in wall_segs:
-            dmin = min(seg_dist(q, a, b) for q in pts)
-            if dmin < t / 2 + CART_HALF_WIDTH + 0.15:
-                problems.append(f"the route passes {dmin:.2f} m from the wall {a} - {b}")
-        for st in structs:
-            if st.get("kind") == "steps" and min(seg_dist(q, st["from"], st["to"]) for q in pts) < float(st["width_m"]) / 2:
-                problems.append(f"the route goes over the steps at {st['from']}")
-        for owner, f in placed:
-            if f.get("kind") in cf.CATALOGUE:
-                dmin = min(math.hypot(x - f["at"][0], y - f["at"][1]) for x, y in pts)
-                if dmin < cf.CATALOGUE[f["kind"]]["radius"] + CART_HALF_WIDTH + 0.15:
-                    problems.append(f"the route passes {dmin:.2f} m from the placed {f['kind']} at {f['at']}")
-        notes.append(f"route checked: {len(pts)} points against {len(walls)} wall boxes, {len(cols)} columns, {len(placed)} placed things")
+    # the route: the one asked for, or the last one built here (tools/unity_look/build_all.py writes it)
+    route_file = a.route or BUILT_ROUTE
+    if a.route or route_file.exists():
+        try:
+            route = json.loads(route_file.read_text())
+        except (OSError, ValueError) as e:
+            sys.exit(f"the route can't be read: {e}")
+        ends = [buildings[SHORT_NAMES.get(route[k], route[k])]["pts"] for k in ("from", "to")]
+        n, faults = route_faults(route, ends, walls, cols, wall_segs, structs, placed)
+        problems += faults
+        notes.append(f"route checked: {n} points against {len(walls)} wall boxes, {len(cols)} columns, {len(placed)} placed things")
     else:
-        notes.append("route not checked: no generated route (run colcon build first)")
+        notes.append("ROUTE NOT CHECKED: none is built here. Run tools/unity_look/build_all.py, or give one with --route (tools/gen_campus.py --route-json writes it)")
 
     print(json.dumps({"pass": not problems, "buildings_with_details": len(det["buildings"]), "placed_things": len(placed), "structures": len(structs),
                       "problems": problems, "notes": notes}, indent=1))
