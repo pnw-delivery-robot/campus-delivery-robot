@@ -1,5 +1,9 @@
 # Log (newest first, never edited after the fact)
 
+**New entries go into a file of their own in [`entries/`](entries/), one per pull request, named `YYYY-MM-DD-HHMM-what.md`.** This page is
+closed since 30 Dec 2026: every pull request wrote at its top, so every merge made all the others clash.
+The newest ten: `ls -r log/entries/*.md | head -10 | xargs tail -n +1`. What came before is below.
+
 ## 2026-12-30 (the kerb check gives one figure on every computer) · Claude, for Jih · fix/kerb-same-everywhere
 Goal: the campus check failed pull requests by chance: on one map 2.51 or 2.61 % guessed kerbs, limit 2.6 % then, depending on the computer GitHub gave it.
 Found: OpenBLAS, the library under numpy, adds up in another order on another processor. In the drawn streets that moves nothing by more than a millimetre, but one kerb line then begins at another

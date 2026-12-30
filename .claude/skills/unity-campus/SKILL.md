@@ -23,7 +23,7 @@ Code. Read `unity-cli` and `unity-pipeline` before step 3: they hold the exact f
 
 ## Steps
 
-1. **Read the log** (`CLAUDE.md` rule 1): `log/STATUS.md`, `log/BLOCKERS.md`, newest `log/LOG.md` entries.
+1. **Read the log** (`CLAUDE.md` rule 1): `log/STATUS.md`, `log/BLOCKERS.md`, newest files in `log/entries/`.
 2. **Unity CLI and Editor.** `unity --version`; if missing, install with Unity's script
    (`curl -fsSL https://unity.com/install.sh | bash` on macOS/Linux; read it first, it is Unity's own) and open a
    new shell. `unity preflight` says what is missing. Sign-in and licence: the person, then
@@ -55,7 +55,7 @@ Code. Read `unity-cli` and `unity-pipeline` before step 3: they hold the exact f
    enter Play mode within 120 s). Look at a saved frame.
 8. **Commit what Unity generated** (`.meta` files of the package, `ProjectSettings/`, `Assets/Settings/` for URP,
    the scene if it is not ignored), never `Library/`, `Temp/`, `Logs/` or the git-ignored campus files. One pull
-   request, with a `log/LOG.md` entry that lists what passed and what did not, the screenshots in
+   request, with a log entry (`log/entries/`) that lists what passed and what did not, the screenshots in
    `docs/reports/<date>-unity-first-run/`, and `log/STATUS.md` and `log/state.yaml` updated. Simulation only.
 
 ## When something fails

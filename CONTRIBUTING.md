@@ -2,11 +2,11 @@
 
 Welcome. This repo is the cart's single source of truth: params, CAD, simulation and ROS 2 packages.
 
-1. **Read the log first**: `log/STATUS.md`, `log/BLOCKERS.md`, newest entries of `log/LOG.md`.
+1. **Read the log first**: `log/STATUS.md`, `log/BLOCKERS.md`, newest files in `log/entries/`.
 2. **Pick an issue** (or open one with a template). Research goals are issues labelled `research-goal`.
 3. **Branch**: `feat/...`, `fix/...`, `docs/...`, `spike/...` from `main`.
 4. **Make the change**, with evidence: a test, a render, a plot.
-5. **Update `log/`** in the same PR (CI checks this).
+5. **Update `log/`** in the same PR: a new file in `log/entries/` (CI checks this).
 6. **Open a PR**; one human review and green CI to merge. Geometry or mass changes need Adrian.
 
 **Trying a new tool or idea?** Copy the [one-page template](docs/ideas/TEMPLATE.md), write the pass line before you run it, and

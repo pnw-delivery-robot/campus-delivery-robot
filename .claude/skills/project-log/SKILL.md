@@ -1,6 +1,6 @@
 ---
 name: project-log
-description: Start-of-session and end-of-session routine for the campus delivery robot repo's log/ folder (STATUS.md, LOG.md, DECISIONS.md, BLOCKERS.md, state.yaml). Use at the start of every task in this repo and before opening any pull request.
+description: Start-of-session and end-of-session routine for the campus delivery robot repo's log/ folder (STATUS.md, entries/, DECISIONS.md, BLOCKERS.md, state.yaml). Use at the start of every task in this repo and before opening any pull request.
 ---
 
 # Project log
@@ -11,14 +11,15 @@ Agents do not remember earlier sessions and three people plus many agent runs to
 ## Start of a session (before changing anything)
 
 1. Read `log/STATUS.md` and `log/BLOCKERS.md` in full.
-2. Read the newest ~10 entries of `log/LOG.md` (newest is on top).
+2. Read the newest ~10 entries: `ls -r log/entries/*.md | head -10 | xargs tail -n +1`. Entries up to 30 Dec 2026 are in `log/LOG.md`.
 3. Read the `log/DECISIONS.md` entries that touch what you are about to change.
 4. If the issue you are working on is already marked done, or a decision forbids your plan, stop
    and say so instead of redoing it. Reopening a decision needs a written reason.
 
 ## End of a session (in the same pull request as the work)
 
-1. Add one entry at the **top** of `log/LOG.md`:
+1. Add one entry as a **new file**, `log/entries/YYYY-MM-DD-HHMM-what.md` (`date -u +%F-%H%M`, then a few words in small letters).
+   Never write into `log/LOG.md`: two pull requests that write in the same place clash.
 
 ```
 ## YYYY-MM-DD HH:MM · <who: name or model> · branch <branch> · issue #<n>
@@ -42,13 +43,11 @@ Next step: <one line>
 
 ## Rules
 
-- Never edit an old LOG.md entry. Correct it with a new entry.
+- Never edit an old log entry. Correct it with a new entry.
 - Be honest: failures and shortcuts go in the log. A log that reads like a press release is useless.
 - No secrets, PUIDs, emails or footage of people in the log.
-- When LOG.md passes ~400 lines, move entries older than a month to `log/archive/YYYY-MM.md` with
-  a three-line summary at the top.
 
 ## How to verify
 
 `python3 -c "import yaml; yaml.safe_load(open('log/state.yaml'))"` parses, every deliverable in
-STATUS.md appears in state.yaml with the same state, and the top LOG.md entry has today's date.
+STATUS.md appears in state.yaml with the same state, and the newest file in `log/entries/` has today's date.

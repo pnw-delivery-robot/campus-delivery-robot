@@ -5,7 +5,7 @@ description: Summarize the campus delivery robot's log/ folder into a short prog
 
 # Status report
 
-1. Read `log/STATUS.md`, `log/BLOCKERS.md`, `log/state.yaml` and the `log/LOG.md` entries since
+1. Read `log/STATUS.md`, `log/BLOCKERS.md`, `log/state.yaml` and the files in `log/entries/` (before 30 Dec 2026: `log/LOG.md`) since
    the date asked about (default: the last 7 days).
 2. Write, in this order and under 250 words:
    - **Headline:** one sentence on overall progress.
