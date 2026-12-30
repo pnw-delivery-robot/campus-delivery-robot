@@ -16,7 +16,7 @@ The safety monitor keeps the last word: nothing here can make the cart drive whe
 | Part | What it does |
 | --- | --- |
 | `ground_points` | Turns the 3D lidar's points into heights over the ground around them, so that a ramp is not a wall. Marks steps and drops from 5 cm. Takes falling snow out |
-| `route_feed` | Starts a trip only when the map, the position, the lidar and the safety monitor are all there. Hands the route to Nav2 in pieces, takes a new route on the way, and stops the cart when it calls a person |
+| `route_feed` | Starts a trip only when the map, the position, the lidar and the safety monitor are all there. Hands the route to Nav2 in pieces, takes a new route on the way, and stops the cart when it calls a person. Waits for Start, and again after somebody drove by hand |
 | `config/nav2_cart.yaml` | Nav2's settings, each odd one with its reason. No reverse and no turning on the spot: nothing looks behind the cart |
 | `settings.py` | Fills in the cart's speed and outline from `params/cart.yaml` |
 | `graphs/` | The Route Server's graph of the campus walks |
@@ -67,15 +67,19 @@ ros2 launch cart_navigation navigation.launch.py       # with control.launch.py 
 ## Before it goes near the real cart
 
 1. **What the position needs.** `/odom` from the wheels and the gyro, `/imu`, and `/gps` in campus metres, made from
-   the receiver's latitude and longitude: nothing publishes them on the real cart yet. And a saved 3D map
-   from a real drive with the L2.
+   the receiver's latitude and longitude: nothing publishes them on the real cart yet. Nothing publishes tf
+   `odom -> base_link` either. And a saved 3D map from a real drive with the L2.
 2. **The walk map.** `/walk_map` says what is walkway; `/walk_map_wide` is the same, 0.10 m wider on each side. Nothing makes them yet.
+   Nothing publishes `/route` on the real cart yet either.
 3. The safety monitor that stops when a sensor goes silent (on `main` since pull request 74). All drives were run with it.
 4. The Unitree L2, or another 3D lidar (`points_per_sr` tells the filter how dense that one's points are).
 5. No route that doubles back within 1.6 m. In simulation the cart often stopped in such a turn; since the planner draws wider turns all 5 later tries made it.
 6. Someone presses Start on the pad (or R, or `/drive/resume`): until then the mux shuts out Nav2, and again after anyone drove by hand
-   ([driving by hand](../docs/drive-by-hand.md)). `route_feed` does not know about that lock. A trip asked for while it is on goes nowhere and ends
-   with a call to a person after almost four minutes, so press Start first.
+   ([driving by hand](../docs/drive-by-hand.md)). `route_feed` knows about that lock: it sends Nav2 nothing and says "waiting for someone to press
+   Start" for as long as it takes. When the lock comes on during a trip, Nav2's goal is taken back. **After the next Start the cart goes on by
+   itself** from where it stands, if that is on the route (1 m) and it looks along it. A silent `hand_drive` counts as locked, as in the mux.
+   Start it at the end of the route and it has arrived. If a silent sensor locked the cart and not a person, `route_feed` says "needs a person"
+   after 40 s, and after Start that trip still goes on. After every other "needs a person" the trip is over: it needs a new route, from its start.
 7. First with the wheels off the ground, then on a rope, always with a person at the stop button.
 
 ## For Jih to decide: may the safety monitor use the snow filter?

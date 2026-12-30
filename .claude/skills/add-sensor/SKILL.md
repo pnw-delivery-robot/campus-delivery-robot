@@ -24,7 +24,7 @@ A sensor touches five places. Do them in this order.
    one is C# in `unity/com.pnw.campus-sim/Runtime/Bridge/` with its numbers from `cart.json`, its name in
    `unity_bridge/contract.py`, and tests on both sides (`docs/unity/python-bridge.md`).
 5. **The real cart (ROS 2)**: the driver and topic the nodes in `cart_perception/` expect, and their logic tests
-   (`python -m pytest cart_perception/test`).
+   (`cd cart_perception && python -m pytest -q test`).
 
 ## Sensor list (status)
 

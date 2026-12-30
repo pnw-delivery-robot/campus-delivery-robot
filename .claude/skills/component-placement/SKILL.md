@@ -1,11 +1,11 @@
 ---
 name: component-placement
-description: Decide and check where the cart's bought parts go - LiDAR, cameras, ToF, ultrasonics, IMU, GPS and LTE antennas, Jetson, motor controller, battery, e-stop - using real dimensions, fields of view, blind zones, self-occlusion, ramp-versus-curb geometry, heat, vibration, EMI and cable lengths. Use when someone asks "where should the lidar/camera go", "does this placement make sense", when a part in params/components.yaml changes, or before moving any sensor pose in params/cart.yaml.
+description: Decide and check where the cart's bought parts go - 2D and 3D LiDAR, cameras, ToF, IMU, GPS antenna, Jetson, motor controller, battery, e-stop - using real dimensions, fields of view, blind zones, self-occlusion, ramp-versus-curb geometry, heat, vibration, EMI and cable lengths. Use when someone asks "where should the lidar/camera go", "does this placement make sense", when a part in params/components.yaml changes, or before moving any sensor pose in params/cart.yaml.
 ---
 
 # Component placement
 
-Inputs: `params/components.yaml` (what was bought: size, mass, field of view, power, connector, source),
+Inputs: `params/components.yaml` (what is chosen, nothing is bought yet: size, mass, field of view, power, connector, source),
 `params/cart.yaml` (where things are), the CAD meshes. Tools, run from `tools/`: `python placement_eval.py`
 (checks one layout), `python placement_search.py` (tries every LiDAR height and deck arrangement and can
 `--apply` the best), `python power_budget.py` (battery current and running time).
@@ -25,12 +25,11 @@ Output: `docs/reports/<date>-placement/` and, when a pose wins, a change to `par
 | Sensor | Job | Hard rules |
 | --- | --- | --- |
 | 2D LiDAR | map and localise (SLAM), see people's legs and walls | scan plane level within 1 deg when the cart stands on flat ground; as much unobstructed arc as possible, and the arc must be known (mask the rest in the driver); plane must clear the cart's own parts by its datasheet margin; low enough to hit shins and curbs it must not climb, high enough that the plane does not hit the ground ahead on a 1:12 ramp inside the stopping distance |
+| 3D LiDAR (Unitree L2) | see what stands above and below the 2D LiDAR's plane, such as a bench seat or a low box; steer round things; find the cart's place on the saved map | looks forward and down; few of its rays lost on the cart's own parts; sees the ground from the cart's front on; top under the GNSS antenna's top. Compare mounts with `tools/lidar3d_mount.py` (geometry only) |
 | Stereo/colour camera | recognise what the LiDAR found; depth close in | nothing of the cart in the frame; ground visible from at most 1 m ahead; a 1.8 m person fully in frame by 3 m; inside the stereo's minimum depth nothing is expected; behind a window = no IR reflections, lens flush to the window |
 | ToF pair | curb and drop-off ahead of the front wheels | beam meets flat ground further ahead of the front wheel than the stopping distance at service speed plus one sample of latency; a legal 1:12 down ramp must read differently from a drop of 0.6 wheel radius (4.5 cm; one beam cannot do better than the ramp's own fall over the look-ahead), with 3 sigma over the sensor's noise (issue #16); a slope test from two zones needs the body pitch from the IMU; the cone, not the centre ray, must miss the cart and the wheels |
-| Ultrasonics | touch-range safety net where nothing else looks | cover the corners and sides the LiDAR arc misses; not aimed at the ground inside their beam angle; no two facing each other |
 | IMU | body rates and tilt | on the rigid body near the centre of rotation, axes square to the cart, away from motor leads and the battery's main cable |
-| GNSS antenna | position outdoors | highest point, sky view above 15 deg all round, on a ground plane, away from the LTE antenna and the Jetson's USB 3 |
-| LTE antenna | link | outside the metal frame, vertical, apart from the GNSS antenna |
+| GNSS antenna | position outdoors | highest point, sky view above 15 deg all round, on a ground plane, away from the Jetson's USB 3 |
 
 ## Rule set 3: the body
 
