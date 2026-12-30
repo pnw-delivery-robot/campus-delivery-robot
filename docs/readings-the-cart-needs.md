@@ -25,7 +25,7 @@ within 0.05 s (not tried: `/joy`). The rates are what the programs were tested w
 | Transform `map` to `odom` | `route_feed`, Nav2 | with each `/odom`; never | `cart_position`, once `/odom` comes | written, not tested on hardware |
 | Saved 3D map, a `.npz` file (`map:=`) | `cart_position`; without the file it ends at once | read once | one drive by hand with the L2, then a mapper (GLIM or RTAB-Map) | nobody has written it |
 | Start place (`start:=`): x, y, heading, within 0.3 m and 4 degrees | `cart_position` | given once | a person types it; there is no marked place yet | nobody has written it |
-| `/walk_map`, `/walk_map_wide` | `route_feed`, Nav2's two maps | sent once and kept; never | made from the campus map, `cart_navigation` | being written (its own pull request) |
+| `/walk_map`, `/walk_map_wide` | `route_feed`, Nav2's two maps | sent once and kept; never | made from the campus map, `cart_navigation` | written, not tested on hardware; off unless started with `walk_maps:=true` ([how](../cart_navigation/README.md#the-walk-map)) |
 | `/route` | `route_feed` | sent once and kept; never | a small program that asks Nav2's Route Server ([routing](wiki/Routing-Interface.md)). No launch file starts that server | nobody has written it |
 | `/joy` | `hand_drive` | 20 a second; 0.2 s, only while driving by pad | the gamepad, with `gamepad:=true` and after `tools/check_pad.py` | ready-made (`joy`), started by our launch file; no real pad tried |
 | `/cmd_vel_key`, `/drive/resume` | the mux, `hand_drive` | only when a person wants something | `tools/wasd_teleop.py` on a laptop; Start on the pad does the second too | written, not tested on hardware |
