@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The buildings layer of the PNW Hammond campus for Unity 6 and the web viewer (D-020, docs/unity/layers.md).
 
-    python tools/unity_look/buildings.py --truth unity/com.pnw.campus-sim/Campus --from /tmp/ue \
+    python tools/unity_look/buildings.py --truth unity/com.pnw.campus-sim/Campus --from build/campus \
         --out unity/com.pnw.campus-sim/Campus
 
 writes campus_buildings.glb and campus_buildings_manifest.json into --out.

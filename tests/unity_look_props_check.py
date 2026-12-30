@@ -2,7 +2,7 @@
 """Check the props layer (tools/unity_look/props.py) without a simulator and without Unity.
 
     python tests/unity_look_props_check.py                       # the Campus folder next to campus.glb
-    python tests/unity_look_props_check.py --dir /tmp/out --truth unity/com.pnw.campus-sim/Campus --from /tmp/ue
+    python tests/unity_look_props_check.py --dir /tmp/out --truth unity/com.pnw.campus-sim/Campus --from build/campus
     python tests/unity_look_props_check.py --rebuild             # also run the generator again and compare (fixed seed)
 
 campus_props.glb is read with pygltflib (positions, indices, node transforms) by code of its own: nothing is imported
@@ -460,7 +460,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=str(DEFAULT_DIR), help="folder with campus_props.glb and its manifest")
     ap.add_argument("--truth", default=str(DEFAULT_DIR), help="folder with the truth layer (campus.glb, campus_manifest.json)")
-    ap.add_argument("--from", dest="ue", default="/tmp/ue", help="generator run, for --rebuild")
+    ap.add_argument("--from", dest="ue", default=str(ROOT / "build/campus"), help="generator run, for --rebuild")
     ap.add_argument("--rebuild", action="store_true", help="also run the generator again and compare")
     ap.add_argument("--json", default=None)
     a = ap.parse_args()

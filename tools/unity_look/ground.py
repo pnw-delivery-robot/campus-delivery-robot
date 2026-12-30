@@ -2,7 +2,7 @@
 """The ground layer of the campus for Unity 6 and the web viewer: lawns, walks, plazas, roads, car parks, curbs
 with a chamfered top edge, curb ramps with their tactile warning strips, road paint, trees and grass tufts.
 
-    python tools/unity_look/ground.py --from /tmp/ue --truth unity/com.pnw.campus-sim/Campus --out unity/com.pnw.campus-sim/Campus
+    python tools/unity_look/ground.py --from build/campus --truth unity/com.pnw.campus-sim/Campus --out unity/com.pnw.campus-sim/Campus
 
 writes `campus_ground.glb` and `campus_ground_manifest.json` (the contract: docs/unity/layers.md). Needs numpy,
 Pillow, PyYAML, matplotlib's contourpy, pygltflib and shapely >= 2.1 (`pip install "shapely>=2.1" pygltflib`).

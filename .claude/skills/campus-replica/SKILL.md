@@ -112,7 +112,8 @@ Jih, 9 Dec 2026: "use multiple data as reference". One source alone got a lamp p
   by hand at a plaza (the route should cross it at a right angle; give the other walk a `via` corner), write
   each correction with its source, run `python tools/gen_campus.py` and commit the regenerated graph and map,
   then `python tests/campus_walk_lines_check.py`. `move` keeps the graph's ids; tell Andre that lengths changed.
-  It only sees the route picture (x -150 to -30, y -335 to 35): the rest of the campus needs a 15 cm photo first.
+  It sees the route picture (x -150 to -30, y -335 to 35). Off the route: `--wide`, on the 50 cm picture (good to about
+  0.4 m). The tool does not read the campus-wide 15 cm photo yet.
 - Where is an edge, exactly? `python tools/campus_photo_profile.py x -67,-57 --over -192,-222` prints the photo's
   brightness across it (the median over the stretch, so one parked car does not move it) and the edges it finds,
   to about 0.2 m. Is it a curb? `python tools/campus_edge_step.py x,y x,y --raised left|right` (2018 lidar).
@@ -138,10 +139,10 @@ Jih, 9 Dec 2026: "use multiple data as reference". One source alone got a lamp p
   in Unity the truth layer's `collision_turf`), and every wheel on it is held back by rolling resistance: in
   Unity `LawnDrag` (`docs/unity/life.md`, checked by the EditMode `LawnDragLawTests`), the law Gazebo's
   `cart_gazebo/plugins/terrain_drag.py` had at `gazebo-final`. Numbers: `ground.turf`, all estimates.
-  `--no-turf` gives the campus without it. Driving on grass: no Unity test yet;
-  `tests/campus_grass_test.py` at `gazebo-final` was the last evidence (`docs/reports/2026-12-09-grass/`).
+  `--no-turf` gives the campus without it. Driving on grass: `CartCampusTests` in Unity (passes only with a short motor burst);
+  Gazebo's `tests/campus_grass_test.py` is at `gazebo-final` (`docs/reports/2026-12-09-grass/`).
 - Check a change with `build_all.py` and Unity pictures. The route drive (`tests/campus_route_drive.py`) and
-  `campus_curb_ramp.png` were Gazebo's (history, `gazebo-final`); no Unity route drive yet.
+  `campus_curb_ramp.png` were Gazebo's (history, `gazebo-final`); in Unity the route drive is in `CartCampusTests`.
 - More lidar: the Entwine tiles are at `usgs-lidar-public.s3.amazonaws.com/IN_Statewide_Opt2_B1_2017/`
   (EPSG:3857, `ept.json` for the layout). The workspace shell can't reach it; the browser can.
 
