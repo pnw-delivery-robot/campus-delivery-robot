@@ -2,7 +2,7 @@
 """Check the Unity export (tools/unity_export.py) without a simulator and without Unity.
 
     python tests/unity_export_check.py                         # runs the generator for the reference (about 80 s)
-    python tests/unity_export_check.py --from /tmp/ue          # reuse a generator run
+    python tests/unity_export_check.py --from build/campus     # reuse a generator run
     python tests/unity_export_check.py --dir /tmp/out --json /tmp/verify.json
 
 campus.glb is read back with pygltflib, a reader that shares no code with the exporter's writer (and, when it
