@@ -8,7 +8,7 @@ The safety monitor keeps the last word: nothing here can make the cart drive whe
 
 ```
 /lidar3d/points ─► ground_points ─► /nav/points ──────► Nav2: planner ─► controller ─► collision monitor ─► /cmd_vel_auto
-/route ─► route_feed ─► goals, at most 10 m ahead ────►                                                        │
+route_sender ─► /route ─► route_feed ─► goals, at most 10 m ahead ────►                                        │
               └► /mission/state: "driving to 8.0 of 325.5 m", "needs a person: no way through"                 ▼
                                                       gamepad and keyboard win ─► twist_mux ─► safety monitor ─► motors
 ```
@@ -17,6 +17,7 @@ The safety monitor keeps the last word: nothing here can make the cart drive whe
 | --- | --- |
 | `ground_points` | Turns the 3D lidar's points into heights over the ground around them, so that a ramp is not a wall. Marks steps and drops from 5 cm. Takes falling snow out |
 | `route_feed` | Starts a trip only when the map, the position, the lidar and the safety monitor are all there. Hands the route to Nav2 in pieces, takes a new route on the way, and stops the cart when it calls a person. Waits for Start, and again after somebody drove by hand |
+| `route_sender`, `route_graph.py` | Gives the cart its route, from where it stands to the next stretch that a person drives: see [below](#the-route). Off unless you ask for it |
 | `config/nav2_cart.yaml` | Nav2's settings, each odd one with its reason. No reverse and no turning on the spot: nothing looks behind the cart |
 | `settings.py` | Fills in the cart's speed and outline from `params/cart.yaml` |
 | `graphs/` | The Route Server's graph of the campus walks |
@@ -113,7 +114,40 @@ What the check found on 30 December 2026 (simulation inputs only):
 7. Is there anything new that the model does not have: a post, a bench, a fence?
 
 For Jih to decide: whether the cart may drive the 38 m on the drive by itself at all. Cars use it, and the lane is only paint. And whether it may drive the last 26 m by itself
-before somebody has measured them.
+before somebody has measured them. Until then a person drives both ([the route](#the-route)).
+
+## The route
+
+`route_sender` sends `/route` on the real cart; the simulators send their own. **Not tested on hardware.**
+
+```bash
+ros2 launch cart_navigation navigation.launch.py walk_maps:=true send_route:=true
+ros2 topic echo /route/state                   # what a person has to do next
+ros2 param set /route_sender to SULB           # the way back; "Calumet Hall" is the way there
+```
+
+What happens on a trip, today:
+
+| Where, m from the Student Union | Who drives |
+| --- | --- |
+| 0 to 16 | the cart, after Start |
+| 17 to 55, the service drive | a person: cars use it, and the lane is only paint |
+| 55 to 292 | the cart, after Start again |
+| 293 to 326, a road and the paving before Calumet Hall | a person: nobody has measured that ground |
+
+**This split is our careful guess: Jih has not decided which part the cart drives.** It stands in `config/by_hand.json`, as places in campus metres. Take a stretch out of
+the list and the cart drives it too; put one in and it stops before it, with the whole cart outside. If a place of the list is not on the route any more, after a change of the campus
+for example, there is no route at all and a check on GitHub fails.
+
+- **It never starts a trip.** A route goes out only while the autopilot is locked, or within 2 s of a press of Start, and then that press starts the trip.
+- **After a trip it locks the autopilot**, whether the cart arrived or called a person. One press of Start then goes on from where the cart stands. The pad and the keyboard win as before.
+- Put the cart on the route within 0.9 m of the line, looking along it, and stand still for 2 s. Otherwise `/route/state` says what is wrong, and Start does nothing.
+- It uses the shortest way in the graph, the one the walk map was made for. It does not plan round a closed walk. That is Andre's rerouting, which plans on the same graph with Nav2's
+  Route Server. When that steers, something has to send its way to `/route`, and `route_sender` stays off: two senders would overrule each other.
+
+```bash
+python tests/route_sender_check.py             # the real programs with a pretend Nav2, cart and person, about a minute
+```
 
 ### Three switches, off by default
 
@@ -143,7 +177,7 @@ Who is to send each reading, and which ready-made drivers do not fit: [the readi
    the receiver's latitude and longitude: [each has its program, or waits for one](../docs/readings-the-cart-needs.md), none has met a real part. `cart_base` also
    sends tf `odom -> base_link`. And a saved 3D map from a real drive with the L2, which nobody has made.
 2. **The walk map**, [checked on site](#the-walk-map). It comes from a photo of 2023 and nobody has laid a tape on it.
-   Nothing publishes `/route` on the real cart yet.
+   [`route_sender`](#the-route) sends the route.
 3. The safety monitor that stops when a sensor goes silent (on `main` since pull request 74). All drives were run with it.
 4. The Unitree L2, or another 3D lidar (`points_per_sr` tells the filter how dense that one's points are).
 5. No route that doubles back within 1.6 m. In simulation the cart often stopped in such a turn; since the planner draws wider turns all 5 later tries made it.

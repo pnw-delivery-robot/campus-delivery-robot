@@ -26,10 +26,10 @@ within 0.05 s (not tried: `/joy`). The rates are what the programs were tested w
 | Saved 3D map, a `.npz` file (`map:=`) | `cart_position`; without the file it ends at once | read once | one drive by hand with the L2, then a mapper (GLIM or RTAB-Map) | nobody has written it |
 | Start place (`start:=`): x, y, heading, within 0.3 m and 4 degrees | `cart_position` | given once | a person types it; there is no marked place yet | nobody has written it |
 | `/walk_map`, `/walk_map_wide` | `route_feed`, Nav2's two maps | sent once and kept; never | made from the campus map, `cart_navigation` | written, not tested on hardware; off unless started with `walk_maps:=true` ([how](../cart_navigation/README.md#the-walk-map)) |
-| `/route` | `route_feed` | sent once and kept; never | a small program that asks Nav2's Route Server ([routing](wiki/Routing-Interface.md)). No launch file starts that server | nobody has written it |
+| `/route` | `route_feed` | before each piece of a trip; never | `route_sender` in `cart_navigation`, from the route graph | written, not tested on hardware; off unless started with `send_route:=true` ([how](../cart_navigation/README.md#the-route)) |
 | `/joy` | `hand_drive` | 20 a second; 0.2 s, only while driving by pad | the gamepad, with `gamepad:=true` and after `tools/check_pad.py` | ready-made (`joy`), started by our launch file; no real pad tried |
 | `/cmd_vel_key`, `/drive/resume` | the mux, `hand_drive` | only when a person wants something | `tools/wasd_teleop.py` on a laptop; Start on the pad does the second too | written, not tested on hardware |
-| `/drive/hold`: a stop button on a laptop, not the emergency stop | `hand_drive` | never | nothing | nobody has written it |
+| `/drive/hold`: a stop button on a laptop, not the emergency stop | `hand_drive` | never | `route_sender`, after each trip; no button on a laptop yet | half written |
 | `/camera/image` | `camera_fusion` | never | no camera is planned: start perception with `ai:=false` | left out |
 
 Nobody needs a robot description or fixed transforms (`/tf_static`): our programs take each sensor's place from `params/cart.yaml` and
@@ -113,7 +113,7 @@ Read in their source code, not run. "Computed" means our own functions were give
 2. **C1, L2 and curb sensors.** Now a person can drive with every stop working. Try the curb boards in the sun first: their maker calls the chip an indoor or shade sensor.
 3. **Tilt sensor and GPS.** Compare both with a hand-pushed drive.
 4. **The saved 3D map**, from a recording of one slow drive. The cart cannot find its place without it.
-5. **Walk maps, then the program that sends `/route`.** Only now can it drive itself.
+5. **Walk maps, then `send_route:=true`.** Only now can it drive itself.
 
 Before step 2 Jih says yes or no to one driver for each LiDAR. What the programs do with the readings:
 [cart_navigation](../cart_navigation/README.md), [cart_perception](../cart_perception/README.md). What the cart is as a whole: [how the robot works](how-it-works.md).
