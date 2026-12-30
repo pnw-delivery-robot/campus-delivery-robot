@@ -1,13 +1,49 @@
 # Log (newest first, never edited after the fact)
 
-## 2026-12-30 (the wheels tell where the cart went) · Claude, for Jih · feat/wheels
-Goal: Jih, 29 Dec: "Build them one at a time with replayable tests. Fix route_feed so it waits for Start".
-Did: `cart_base` is a ROS package with one program, `wheels`: `/odom` and its transform, distance from the wheel counts, heading from the tilt sensor's gyro. Any doubt means silence, and the safety monitor stops the cart. The motors stay off unless started with `drive:=true`. The heartbeat relay, brake watch and roll watch are NOT connected yet.
-Port: `/dev/ttyAMA0` by default, because the cart drawing of 30 Dec, 05:31 UTC, has the motor board on the Pi's pins 8 and 10 through an isolator; USB only on the bench.
-Evidence, NOT TESTED ON HARDWARE, a pretend motor board only: 204 tests; `tests/wheels_node_check.py` 13 of 13: with /imu, the board, the cable or the program gone at 0.3 m/s the safety monitor says zero after 0.24 to 0.34 s. A second agent attacked it: five faults, mended.
-Known: with no tilt sensor from the start the safety monitor lets the cart drive without any `/odom`, because `require_odom` is false.
-Next: Jih decides on `require_odom:=true`; then the bench list in `cart_base/README.md`.
+**New entries go into a file of their own in [`entries/`](entries/), one per pull request, named `YYYY-MM-DD-HHMM-what.md` (UTC).** This page is
+closed since 30 Dec 2026: every pull request wrote at its top, so every merge made all the others clash.
+The newest ten: `ls -r log/entries/*.md | head -10 | xargs tail -n +1`. What came before is below.
 
+## 2026-12-30 (the kerb check gives one figure on every computer) · Claude, for Jih · fix/kerb-same-everywhere
+Goal: the campus check failed pull requests by chance: on one map 2.51 or 2.61 % guessed kerbs, limit 2.6 % then, depending on the computer GitHub gave it.
+Found: OpenBLAS, the library under numpy, adds up in another order on another processor. In the drawn streets that moves nothing by more than a millimetre, but one kerb line then begins at another
+corner, 3.8 m on. The check read every kerb each half metre from its first corner, so all its points moved. That beginning is chance: ten of them give 2.23 to 2.58 % on the same map.
+Did: `tests/campus_kerb_evidence_check.py` writes every kerb line the same way first, reads it from ten beginnings 5 cm apart and takes the mean: 2.45 %, 453 m of 18,522 m. A stretch over the
+beginning of a line is no longer cut in two. The limit goes down from 2.6 to 2.5 % (Jih, 30 Dec); the classes and every other number stay.
+The list names each guessed place and in how many of the readings it is one.
+Evidence: the same result file to the byte with OpenBLAS set to five kinds of processor, without numpy's newer instructions and on one thread. Every line begun at another corner and moved by up
+to a millimetre: within 0.03 %. New: `tests/campus_kerb_same_test.py`, in the same job; a second agent planted twelve mistakes, it missed three, and those are tests now.
+Why 2.5 %: the old figure stood by chance at the limit, the mean stands 28 m of kerb under 2.6 %, and small invented car parks would pass more easily. Of 60 a size (40 x 30, 25 x 18, 15 x 10,
+10 x 6 m) now 60, 59, 57 and 55 fail; before, on the luckier computer, 59, 54, 52 and 39. Some 10 m of new guesses fail the check.
+Not changed: the campus itself. Two computers may still write that one line from another corner into the campus files.
+## 2026-12-30 (heights over the ground worked out three times as fast) · Claude, for Jih · perf/lidar-ground
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: `local_ground.py`, which tells ramps, holes and things apart in every cloud of the 3D lidar, adds up a cell's 25 neighbours in one go from lists made once.
+No threshold, rule or message changed. This is a driving program, so it waits for Jih.
+Evidence, SIMULATION ONLY, on a cloud computer, never a Raspberry Pi: 15.2 to 4.3 ms a cloud, five clouds a second; the same bytes out.
+`test_ground_same_as_before.py` runs the old way beside the new one over drives with holes that come and go, empty clouds, points on the border and two outlines of the cart:
+the same to the last bit. A planted mistake (one table used again every turn, which the 52 older tests miss) is caught.
+Dropped: a quicker snow filter. It won 12 to 23 % only, and nothing tested it well enough.
+Before the real cart: run that test once on the Raspberry Pi, whose processor may round differently.
+## 2026-12-30 (skills and comments made true again) · Claude, for Jih · docs/skills-true-again
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: twelve skills corrected against the code: the CAD's origin (under the middle of the drive axle), which Unity drive tests exist and that some are red, the one STEP file,
+parts that are gone (ultrasonics, LTE antenna) and one that was missing (3D LiDAR), how to run the perception tests. Comments in the Nav2, mux and launch files: what still has no sender on the
+real cart, who sends `/cmd_vel_auto`, and that a blocked cart can wait almost 4 minutes before it calls a person. Seven campus tools and checks named an old folder, `/tmp/ue`; now `build/campus`.
+Evidence: three separate reviewers checked the list of corrections first. The two YAML files parse to the same values and the two launch files are the same code without their
+docstrings; in the tools only three default folders differ. `cart_navigation` tests and the checks on links, route numbers, size and speed pass. No ROS 2 launch and no Unity run.
+Not changed: `unity_bridge/tests/csharp/run.sh` still falls back to folders of an earlier computer (it needs Mono to try); the C# comments. The exam counts comments in `cart_navigation` and
+`cart_bringup` as a new version of the program: merge this between exam runs.
+## 2026-12-30 (pages made true again) · Claude, for Jih · docs/pages-true-again
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: 14 pages corrected against the code. Driving by hand: the cart's size, how close to the middle of a door it must be, how far it takes to stop at 2.2 m/s², and that
+the motor driver is written but connected to nothing. Unity pages: URP is already set up in git, twelve build steps, the cart's tyres, and that the lawn drive passes only with a
+short motor burst. Campus pages: Calumet Hall's outline, trees, the 15 cm photo, where the curb ramps come from. Sensors: a row for the Unitree L2. Getting started: clone first,
+a Python environment outside the repo, where to stop without Unity.
+Evidence: three separate reviewers checked the list of corrections first and dropped three. The stopping test (`cart_perception/test/test_hand.py`) and the campus generator were run again, SIMULATION ONLY.
+The checks on links, route numbers, size and speed pass. Unity not run.
+Not changed: any code, param or test; pages that pull requests 98 and 101 change; dated reports. For the campus session: comments in `CampusPhysicsMaterials.cs`,
+`CartRunningGear.cs` and `CampusBatch.cs` still say the old thing (frictionless wheels, 0.9 for the casters too, 11 steps).
 ## 2026-12-30 (the route waits for Start) · Claude, for Jih · fix/route-waits-for-start
 Goal: Jih, 29 Dec: "Build them one at a time with replayable tests. Fix route_feed so it waits for Start".
 Did: `route_feed` listens to hand_drive's lock. Before Start it sends Nav2 nothing, for as long as it takes. When somebody takes the cart on the way, Nav2's goal is taken back; after the next Start the cart goes on from where it stands on the route.
@@ -30,6 +66,7 @@ Every check starts only after the last file. A failure stops the others and ends
 Evidence: all five campus files byte for byte those of the old way, into an empty folder and into one with spoiled files of an older build; the JSON files differ only in date, commit and folder.
 17 tests: every program waits for what it reads, whichever is the slowest, and each failure ends the build with an error; three planted mistakes are caught. On a 4-core cloud computer, busy with other work:
 530 s, where the same steps one after another add up to 866 s. The checks together may take 9 GB of memory: `--jobs 1` on a small computer.
+
 ## 2026-12-30 (a check that never ran, and tests side by side) · Claude, for Jih · fix/checks-that-check
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
 Found: `tests/campus_buildings_check.py` looks whether the route runs through a wall, a column, steps or a bench. In CI nobody gave it a route: it wrote "not checked" and passed.
@@ -37,6 +74,7 @@ Did: CI hands it the route it builds one step earlier (`--route`), and a missing
 `params/cart.yaml` (0.277; the copy here said 0.27). Eight tests hold bad routes against it; the real route passes (1,312 points). The generator's two Gazebo-only options and OpenCV are gone from that job.
 Also: `cart_base`'s and `cart_perception`'s tests run side by side, one file per worker. Not freely: `test_sweep3d.py` shares one random generator, and 2 of its tests fail now and then in another order
 (over 300 other seeds a curb beside the cart stops it for nothing in 65: a lead for the false stops). The same 415 tests run.
+
 ## 2026-12-30 (the wiring check in a sixth of the time) · Claude, for Jih · perf/wiring-check
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
 Did: `faults.py`, the check of every fault in the drawn stop circuit, asked for the state of each wire and contact again in every pass, 387 million times. Now it works
@@ -46,6 +84,7 @@ A same table proves little: two wrong solvers print it too (found by a second ag
 step: every single fault and some 60 pairs in three circuits, 2.1 million steps, no difference, and eight planted wrong solvers are all caught. A sample of it runs in every wiring check.
 Corrected: `faults.txt` was older than its program: 79 lines had the start test's old messages. No fault changed from held to not held.
 For the wiring thread: a new relay or radio stop goes into `E`, `COIL` and `ARM` as before.
+
 ## 2026-12-30 (the copy check misses fewer copies) · Claude, for Jih · fix/copy-detector
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
 Did: `tools/quality` compared the telling pieces of two functions with all their pieces, so an exact copy made of everyday code went unseen, such as a 27-line function
@@ -53,6 +92,7 @@ in two building files. It now compares like with like: 53 pairs in the repositor
 Also: the advice `# noqa: COPY` never worked. A copy that has to stay now says so beside its name: `# copy on purpose: the reason`; without a reason it does not count.
 Evidence: comparing every pair of functions the slow way finds the same 53; two new tests fail without the fix; no new finding in this change. Old copies fail nobody: only new ones do.
 Two of the last eleven code merges (73 and 85) would have been asked for such a reason.
+
 ## 2026-12-30 (the cart's environment lacked a package) · Claude, for Jih · fix/cart-environment
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
 Found: `environment.yml` had no `vision_msgs` since Gazebo left with it (D-024), so `lidar_obstacles` and `camera_fusion` end at once in the documented environment. The whole-trip exam met it for real.

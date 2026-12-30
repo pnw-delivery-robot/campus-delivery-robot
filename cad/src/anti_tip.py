@@ -9,11 +9,11 @@ needs friction to carry the wheel's load. Per side:
 - the arm, one flat 1/4 in plate on the OUTER face of the lower rail, clamped by M5 screws and slot nuts like a drive plate;
 - a lug at its rear end rises over the rail, and a 20 mm offcut of rail screwed to it lies ON the rail: when the wheel is pushed up the arm's
   rear end wants to go down, and this block stops it (a positive stop);
-- the web, a flat 1/8 in plate across the cart on the frame's FRONT face: one M5 into the side rail's tapped end (a screw in a hole, so it holds
+- the web, a flat 1/8 in plate across the cart on the frame's FRONT face: one M6 into the side rail's tapped end (a screw in a hole, so it holds
   without friction), four M5 into the front cross rail's slot. Two tabs of the web pass through slots in the arm and one M5 with a nut caught
   in the web pulls the two together. The web carries the wheel's load into the rail's end and keeps the arm from bending sideways;
-- the wheel, hard nylon, turns on an M8 screw that a thin nut clamps to the arm.
-A piece of 20 x 20 rail joins the two arms in front, one M5 into each tapped end, and carries the foam bumper: foam, not an arm's edge, is what
+- the wheel, a disc of acetal, turns on an M8 screw that a thin nut clamps to the arm.
+A piece of 20 x 20 rail joins the two arms in front, one M6 into each tapped end, and carries the foam bumper: foam, not an arm's edge, is what
 meets a leg. Numbers: params/cart.yaml anti_tip (where the wheels are) and params/components.yaml anti_tip (arm, web, axle). Drawn for the left
 side and mirrored. Millimetres, base_link.
 
@@ -32,18 +32,20 @@ from lib import params, style
 Y = (0, 1, 0)
 PLATE_COL = "#6FA8DC"
 SLOT_Z = 10.0              # the rail's outer slot, above the rail's underside
-SCREW = (12.0, 20.0)       # M5: arm to rail (14 until round 10: 5.85 mm in a 6 mm slot), and arm to the bar's tapped end
-END_SCREW = 16.0           # M5: lug to its block, web to the side rail's end, arm to the web's nut
-WEB_SCREW = 10.0           # M5: web to the front cross rail's slot
+SCREW = 12.0               # M5 on a wedge washer: arm to the rail's slot
+END_SCREW = 16.0           # M6: arm to the bar's end, lug to its block, web to the side rail's end (the rail's bore is 5 mm, tapped M6)
+CLEAT_SCREW = 16.0         # M5 with a lock nut: arm and web to the cleat
+WEB_SCREW = 8.0            # M5: web to the front cross rail's slot
+REAR_CUT = (26.0, 19.0)    # the arm's lower rear corner is cut away, along x and up: a finger (25 mm) between the turning tyre and the arm goes free. 12 mm until 30 Dec 2026
 BLOCK = 20.0               # length of the rail offcut on the lug
-CLEAT_ANGLE = (31.75, 3.175)   # 1-1/4 x 1-1/4 x 1/8 in angle, 6061-T6: the stock of the slices at the square tube's ends
+CLEAT_ANGLE = (31.75, 3.175)   # 1-1/4 x 1-1/4 x 1/8 in angle, 6061-T6: sold by the foot
 YIELD_6061 = 275.0         # MPa, 6061-T6, handbook
 BOLT_YIELD = 940.0         # MPa, class 10.9: the axle screw
 M5_YIELD = 640.0           # MPa, class 8.8: every M5
-M5_AREA, M8_ROOT = 14.2, 6.83   # mm2 stress area of M5; mm, diameter of the M8 thread's stress area (36.6 mm2)
-M5_PRELOAD_N = 5000.0      # ASSUMED: an M5 slot nut tightened to 5 N.m, F = T / (0.2 d). Measure the torque the rail's maker allows
+M5_AREA, M6_AREA, M8_ROOT = 14.2, 20.1, 6.83   # mm2 stress area of M5; mm, diameter of the M8 thread's stress area (36.6 mm2)
+M5_PRELOAD_N = 4000.0      # ASSUMED: an M5 slot nut tightened to 4 N.m, F = T / (0.2 d): the cheap rail's alloy is softer (5 N.m until 29 Dec). Nobody gives a torque for it: try one nut in a scrap first
 SLIP_MU = 0.15             # ASSUMED: oiled or anodised aluminium on aluminium, low end
-SLOT_LIP = (1.8, 200.0)    # ASSUMED: thickness of the slot's lip the screw would bear on if it slipped, and what it bears (MPa, 6063-T5)
+SLOT_LIP = (1.8, 145.0)    # ASSUMED: thickness of the slot's lip the screw would bear on if it slipped, and what it bears (MPa, 6063-T5 yield, handbook; 200 for the dearer rail until 29 Dec)
 SIDE_MU = 0.6              # tyre on concrete, sideways, as the review's grip
 
 
@@ -71,8 +73,9 @@ def outline():
     n = numbers()
     (x0, x1), top, low, e = n["rail_x"], n["z0"] + hf.RAIL, n["z0"], n["edge"]
     nose = max(n["bar_x"] + hf.RAIL / 2, n["x"] + e)                              # flush with the bar's front face; below the bar it slopes back to the axle
+    ax, az = REAR_CUT
     (l0, l1), lz = n["lug"]["x"], n["lug"]["z"]                                   # the lug over the rail, at the rear
-    return [(l0, lz), (l1, lz), (l1 + 6, top), (x1, top), (nose, n["bar_z"] + hf.RAIL / 2 + 4), (nose, n["bar_z"] - hf.RAIL / 2 - 4), (n["x"] + e, n["z"] - e), (n["x"] - e, n["z"] - e), (x0 + 42, low), (x0, low)]
+    return [(l0, lz), (l1, lz), (l1 + 6, top), (x1, top), (nose, n["bar_z"] + hf.RAIL / 2 + 4), (nose, n["bar_z"] - hf.RAIL / 2 - 4), (n["x"] + e, n["z"] - e), (n["x"] - e, n["z"] - e), (x0 + 42, low), (x0 + ax, low), (x0, low + az)]
 
 
 def web_parts():
@@ -92,8 +95,8 @@ def arm():
     s = bd.Pos(0, y0, 0) * bd.extrude(face, t, dir=Y)
     s = bd.fillet(s.edges().filter_by(bd.Axis.Y), 4)
     assert not n["leg"], "a window in the arm was not studied: leave leg at 0"
-    cuts = [((x, n["z0"] + SLOT_Z), 5.3) for x in n["screws_x"]] + [((n["x"], n["z"]), n["axle"]["diameter"] + 0.2), ((n["bar_x"], n["bar_z"]), 5.3)]
-    cuts += [((n["lug"]["block_x"], n["z0"] + hf.RAIL + BLOCK / 2), 5.3)] + [((w["arm_x"], z), 5.3) for z in w["arm_z"]]
+    cuts = [((x, n["z0"] + SLOT_Z), 5.3) for x in n["screws_x"]] + [((n["x"], n["z"]), n["axle"]["diameter"] + 0.2), ((n["bar_x"], n["bar_z"]), hf.END_HOLE)]
+    cuts += [((n["lug"]["block_x"], n["z0"] + hf.RAIL + BLOCK / 2), hf.END_HOLE)] + [((w["arm_x"], z), 5.3) for z in w["arm_z"]]
     for (x, z), d in cuts:
         s -= hf.rod((x, y0 - 1, z), Y, t + 2, d)
     assert len(s.solids()) == 1
@@ -110,7 +113,7 @@ def web():
     s = bd.extrude(face, x1 - x0, dir=(1, 0, 0))
     s = bd.fillet(s.edges().filter_by(bd.Axis.X), 3)
     for y, z in [(y, w["slot_z"]) for y in (w["end_y"], *w["screws_y"])] + [(w["web_y"], z) for z in w["web_z"]]:
-        s -= hf.rod((x0 - 1, y, z), (1, 0, 0), x1 - x0 + 2, 5.3)
+        s -= hf.rod((x0 - 1, y, z), (1, 0, 0), x1 - x0 + 2, hf.END_HOLE if y == w["end_y"] else 5.3)
     assert len(s.solids()) == 1
     return s
 
@@ -147,6 +150,11 @@ def button(seat, way, length):
     return hf.rod(seat, way, length, 5) + hf.rod(seat, tuple(-v for v in way), 2.75, 9.5)
 
 
+def end_button(seat, way):
+    """An M6 button-head screw into a rail's tapped end."""
+    return hf.rod(seat, way, END_SCREW, hf.END_D) + hf.rod(seat, tuple(-v for v in way), hf.END_HEAD[1], hf.END_HEAD[0])
+
+
 def one_side():
     """name -> (shape, colour, names it may enter), left side."""
     n, w = numbers(), web_parts()
@@ -156,26 +164,23 @@ def one_side():
     seat = y0 + t + hf.WEDGE_T
     for i, sx in enumerate(n["screws_x"]):                                        # as a drive plate's screws, from outside
         out[f"washer_antitip_{i}"] = (tube((sx, y0 + t, n["z0"] + SLOT_Z), Y, hf.WEDGE_T, 9, 5.4), style.METAL, ())
-        out[f"screw_antitip_{i}"] = (button((sx, seat, n["z0"] + SLOT_Z), inward, SCREW[0]), style.DARK, ("lower_rail",))
+        out[f"screw_antitip_{i}"] = (button((sx, seat, n["z0"] + SLOT_Z), inward, SCREW), style.DARK, ("lower_rail",))
     sx, sz = n["lug"]["block_x"], n["z0"] + hf.RAIL + BLOCK / 2                   # the lug's screw into its block
-    out["washer_atlug"] = (tube((sx, y0 + t, sz), Y, hf.WEDGE_T, 9, 5.4), style.METAL, ())
-    out["screw_atlug"] = (button((sx, seat, sz), inward, END_SCREW), style.DARK, ("antitip_block",))
+    out["screw_atlug"] = (end_button((sx, y0 + t, sz), inward), style.DARK, ("antitip_block",))
     at = CLEAT_ANGLE[1]
     for i, sz in enumerate(w["arm_z"]):                                           # arm to cleat: head outside, lock nut on the cleat's leg
-        out[f"washer_atca_{i}"] = (tube((w["arm_x"], y0 + t, sz), Y, hf.WEDGE_T, 9, 5.4), style.METAL, ())
-        out[f"screw_atca_{i}"] = (button((w["arm_x"], seat, sz), inward, END_SCREW), style.DARK, (f"nut_atca_{i}",))
+        out[f"screw_atca_{i}"] = (button((w["arm_x"], y0 + t, sz), inward, CLEAT_SCREW), style.DARK, (f"nut_atca_{i}",))
         out[f"nut_atca_{i}"] = (hexagon((w["arm_x"], y0 - at - 5, sz), Y, 5, 8.0, 4.2), style.DARK, (f"screw_atca_{i}",))
     wx0, wx1 = n["web_x"]
     for i, sz in enumerate(w["web_z"]):                                           # cleat to web: head on the cleat, lock nut behind the web
-        out[f"washer_atcw_{i}"] = (tube((wx1 + at, w["web_y"], sz), (1, 0, 0), hf.WEDGE_T, 9, 5.4), style.METAL, ())
-        out[f"screw_atcw_{i}"] = (button((wx1 + at + hf.WEDGE_T, w["web_y"], sz), (-1, 0, 0), END_SCREW), style.DARK, (f"nut_atcw_{i}",))
+        out[f"screw_atcw_{i}"] = (button((wx1 + at, w["web_y"], sz), (-1, 0, 0), CLEAT_SCREW), style.DARK, (f"nut_atcw_{i}",))
         out[f"nut_atcw_{i}"] = (hexagon((wx0 - 5, w["web_y"], sz), (1, 0, 0), 5, 8.0, 4.2), style.DARK, (f"screw_atcw_{i}",))
     # the web on the frame's front face: one screw into the side rail's tapped end, the others into the cross rail's slot
     face = n["web_x"][1]
     for i, sy in enumerate([w["end_y"], *w["screws_y"]]):
         key = "atwebend" if i == 0 else f"atweb_{i - 1}"
-        out[f"washer_{key}"] = (tube((face, sy, w["slot_z"]), (1, 0, 0), hf.WEDGE_T, 9, 5.4), style.METAL, ())
-        out[f"screw_{key}"] = (button((face + hf.WEDGE_T, sy, w["slot_z"]), (-1, 0, 0), END_SCREW if i == 0 else WEB_SCREW), style.DARK, ("lower_rail",) if i == 0 else ("lower_cross_2",))
+        at0 = (face, sy, w["slot_z"])
+        out[f"screw_{key}"] = (end_button(at0, (-1, 0, 0)) if i == 0 else button(at0, (-1, 0, 0), WEB_SCREW), style.DARK, ("lower_rail",) if i == 0 else ("lower_cross_2",))
     # along the axle screw, from outside in: head, large washer, arm, large washer, thin nut (clamps the screw to the arm between the two large
     # washers, which spread the wheel's leverage over the plate), washer, the wheel's hub, washer, lock nut left just free
     wsh, (big, cw) = ax["washer"], ax["clamp_washer"]
@@ -194,8 +199,7 @@ def one_side():
     y -= wsh + ax["lock_nut"]
     out["nut_antitip_lock"] = (hexagon((x, y, z), Y, ax["lock_nut"], 13.0, d), style.DARK, ())
     assert head - ax["length"] <= y - 1.5, "the axle screw is too short for its lock nut"
-    out["washer_bar"] = (tube((n["bar_x"], y0 + t, n["bar_z"]), Y, hf.WEDGE_T, 9, 5.4), style.METAL, ())      # the bar's end screw
-    out["screw_bar"] = (button((n["bar_x"], seat, n["bar_z"]), inward, SCREW[1]), style.DARK, ("bumper_bar",))
+    out["screw_bar"] = (end_button((n["bar_x"], y0 + t, n["bar_z"]), inward), style.DARK, ("bumper_bar",))
     return out
 
 
@@ -230,7 +234,7 @@ def hand_sum():
     # straight up: the arm is a lever on two stops, the block on the rail (rear, pushed down) and the web's screw in the rail's end (front, pushed up)
     r_block = P * (n["x"] - xe) / (xe - xb)
     r_end = P + r_block
-    m5_shear = 0.577 * M5_YIELD * M5_AREA                                         # N, one M5 class 8.8 in shear, at yield
+    m5_shear, m6_shear = (0.577 * M5_YIELD * a for a in (M5_AREA, M6_AREA))      # N, one screw class 8.8 in shear, at yield
     # sideways: the wheel's grip, at the ground, and the wheel standing beside the plate turn the arm about the rail; the web takes that in its own plane
     drop = n["z0"] + SLOT_Z - (n["z"] - n["r"])                                   # screw line down to where the wheel touches
     offset = n["half"] + t / 2 - n["wheel_y"]
@@ -259,7 +263,7 @@ def hand_sum():
     lever = n["half"] - n["wheel_y"]
     bolt = P * lever / (math.pi * M8_ROOT ** 3 / 32)
     wheel = params.load()["anti_tip"]["wheel"]
-    f = {"block_screw_shear": m5_shear / r_block, "end_screw_shear": m5_shear / end_all, "end_screw_bearing_in_the_web": 1.5 * YIELD_6061 * 5.0 * c["thickness"] / end_all,
+    f = {"block_screw_shear": m6_shear / r_block, "end_screw_shear": m6_shear / end_all, "end_screw_bearing_in_the_web": 1.5 * YIELD_6061 * hf.END_D * c["thickness"] / end_all,
          "web_screws_before_one_slips": SLIP_MU * M5_PRELOAD_N / worst, "slot_lip_if_they_slip": lip / worst,
          "arm_between_web_and_wheel": YIELD_6061 / mises, "web_in_its_plane": YIELD_6061 / web_bend, "cleat_screws_shear": m5_shear / cleat_shear,
          "cleat_screw_pulled": M5_YIELD * M5_AREA / pull, "cleat_leg_bent": YIELD_6061 / cleat_bend, "axle_screw": BOLT_YIELD / bolt}
@@ -272,6 +276,9 @@ def hand_sum():
             "assumed": {"m5_preload_n": M5_PRELOAD_N, "slip_friction": SLIP_MU, "slot_lip_mm_mpa": SLOT_LIP, "sideways_grip": SIDE_MU, "m5_class": "8.8", "axle_screw_class": "10.9"}}
 
 
+FOAM_KG = 0.036        # the strip the shops sell: EPDM, 3/4 x 5/8 in, 413 mm long, 18 lb/ft3 by the seller (30 Dec 2026). 15 x 20 mm at 60 kg/m3 was drawn, 7 g
+
+
 def weigh():
     """kg and middle (x, z) of what this file adds, for tools/placement_search.py. The wheel's weight is the maker's; screws and nuts as steel."""
     parts, _ = build()
@@ -280,9 +287,9 @@ def weigh():
     for k, s in parts.items():
         c = s.center(bd.CenterOf.MASS)
         kg = wheel if k.startswith("antitip_wheel") else s.volume * hf.RHO["6061"] if k.startswith("antitip_cleat") else hf.RAIL_KG_M * 2 * numbers()["half"] / 1000 if k == "bumper_bar" else hf.RAIL_KG_M * BLOCK / 1000 if k.startswith("antitip_block") else \
-            s.volume * (hf.RHO["6061"] if k.startswith("plate_") else 60e-9 if k == "bumper_foam" else 7.85e-6)
+            s.volume * (hf.RHO["6061"] if k.startswith("plate_") else FOAM_KG / s.volume if k == "bumper_foam" else 7.85e-6)
         items.append((k, kg, c.X, c.Z))
-    slot_nuts = 0.004 * 2 * (len(numbers()["screws_x"]) + len(numbers()["web"]["screws_y"]))      # typical
+    slot_nuts = 0.0023 * 2 * (len(numbers()["screws_x"]) + len(numbers()["web"]["screws_y"]))      # typical
     m = sum(i[1] for i in items)
     return {"kg": round(m + slot_nuts, 3), "x": round(sum(i[1] * i[2] for i in items) / m, 1), "z": round(sum(i[1] * i[3] for i in items) / m, 1),
             "arm_kg_each": round(parts["plate_antitip_left"].volume * hf.RHO["6061"], 3), "web_kg_each": round(parts["plate_antitip_web_left"].volume * hf.RHO["6061"], 3)}

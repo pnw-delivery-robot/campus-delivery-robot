@@ -4,6 +4,7 @@
 
 It is not started again when it dies: a fault that a person has to look at would be forgotten that way.
 """
+from cart_perception import messages
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
@@ -15,6 +16,7 @@ def generate_launch_description():
     settings = {name: ParameterValue(LaunchConfiguration(name), value_type=kind) for name, kind in
                 (("port", str), ("baud", int), ("sign", list[int]), ("drive", bool), ("cart_file", str))}
     return LaunchDescription([
+        *messages.on_this_computer(),
         DeclareLaunchArgument("port", default_value="/dev/ttyAMA0", description="the Pi's pins 8 and 10; over USB, on the bench, its name under /dev/serial/by-id/"),
         DeclareLaunchArgument("baud", default_value="115200"),
         DeclareLaunchArgument("sign", default_value="[1, 1]", description="left, right: -1 where the motor sits mirrored"),

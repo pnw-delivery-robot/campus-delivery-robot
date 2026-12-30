@@ -2,14 +2,14 @@
 
 The campus (`tools/gen_campus.py`) is built only from sources we are allowed to use in a public Apache-2.0 repo.
 Unity, the simulator since D-022, builds its campus from the generator's output; so did the Gazebo world finalized
-at the tag `gazebo-final` (the DART rows below are from that time). Every number in `worlds_src/` names its source. Updated 2026-12-08.
+at the tag `gazebo-final` (the DART rows below are from that time). Every number in `worlds_src/` names its source.
 
 ## Used
 
 | Source | What it gives the world | Licence | Where |
 | --- | --- | --- | --- |
 | OpenStreetMap (Overpass API, snapshot 2026-12-01) | building outlines, walkways, crossings, roads, parking | ODbL 1.0, attribution | `worlds_src/pnw_hammond_osm.json` |
-| Indiana GIO orthophoto, Lake County 2023, 6-inch (`Indiana_Current_Imagery`) | the ground texture: real paths, lawns, lots, shadows; 0.5 m over the whole campus, 0.15 m along the route | CC0 | `worlds_src/indiana/campus_ortho_2023.jpg`, `route_ortho_2023_15cm.jpg` |
+| Indiana GIO orthophoto, Lake County 2023, 6-inch (`Indiana_Current_Imagery`) | the ground texture: real paths, lawns, lots, shadows; 0.15 m over the whole campus, and older cuts at 0.5 m (whole campus) and 0.15 m (route) that some tools still read | CC0 | `worlds_src/indiana/campus_ortho_2023_15cm.jpg`, `campus_ortho_2023.jpg`, `route_ortho_2023_15cm.jpg` |
 | Indiana GIO 2016–2020 bare-earth DEM (QL2 lidar, Lake County flown 2018) | ground elevation, 1 m grid: the route drops ~1 m from SULB to Calumet Hall, max slope ~3 % | CC0 | `worlds_src/indiana/campus_dem_2018.npz` (not used in physics yet, see below) |
 | USGS 3DEP lidar point cloud, project `IN_Statewide_Opt2_B1_2017` (Lake County flown 2018, ~2 points/m², public Entwine tiles on `usgs-lidar-public.s3.amazonaws.com`) | (1) which ground is asphalt that cars drive on: asphalt returns a weak laser echo; (2) every tree: position, height, crown width; (3) measured height steps between car surfaces, lawns and walkways | public domain (USGS) | `worlds_src/indiana/lidar/*.laz` (12 tiles, 4 MB) → `tools/campus_lidar.py` → `car_surface_2018.png`, `pnw_hammond_trees.json`, `lidar_measurements.json` |
 | The same lidar, roofs | roof height of 10 buildings and a check of their outlines (`tools/campus_accuracy.py`) | public domain (USGS) | `worlds_src/indiana/building_heights_2018.json`, `docs/campus-accuracy.md` |
@@ -19,7 +19,8 @@ at the tag `gazebo-final` (the DART rows below are from that time). Every number
 | The same lidar, outlines (2026-12-03) | outline of Gyte, its annex and its courtyard, and of the Student Union, from returns more than 4 to 6 m above the ground, about ± 0.5 m. Replaces the OpenStreetMap outline of the Student Union (2 to 3.5 m off) and our photo trace of Gyte (south wall 2 to 3.5 m off) | public domain (USGS) | `pnw_hammond_extra.yaml`, `pnw_hammond_building_details.yaml` |
 | Jih's own videos, 2 Dec 2026 | which furniture stands under the roofs today (round tables, slab benches, picnic tables) | ours; not committed (people walk through them) | `docs/survey/video-notes-2026-12-02.md` |
 | AASHTO curb types (via TxDOT), ADA 303 and PROWAG R302 | vertical curb = 6 in or more, mountable = less; lips over 1/2 in must be ramped; 48 in clear width | public rules | `ground.standards` in `pnw_hammond_extra.yaml` |
-| PNW illustrated campus map (maps.pnw.edu, Concept3D) | Calumet Hall's position and U-shape (not in OSM or the 2023 photo) | © PNW; used to measure, not copied | footprint in `pnw_hammond_extra.yaml` |
+| PNW illustrated campus map (maps.pnw.edu, Concept3D) | until 16 Dec 2026: Calumet Hall's position and U-shape (not in OSM or the 2023 photo) | © PNW; used to measure, not copied | replaced by the next row |
+| USDA NAIP aerial photo, flown 1 Aug 2025, 0.6 m pixels | Calumet Hall's outline, traced from its foundation slab, about ±0.5 m (since 16 Dec 2026) | public domain | footprint in `pnw_hammond_extra.yaml` |
 | PNW news and facilities pages, Purdue capital projects page | Calumet Hall: 3 floors, 42,000 sq ft, NE corner of 173rd and Woodmar | facts | `pnw_hammond_extra.yaml` |
 | Wikipedia, Purdue News (1988, 1998), Structurepoint, Design & Build with Metal | floors and floor areas of SULB, CLO, Anderson, Powers, Lawshe, Potter, Nelson | facts | `building_info` in `pnw_hammond_extra.yaml` |
 | Our own tracing of the 2023 photo | the asphalt drive west of the Student Union (15 cm pixels). Until 2026-12-03 also Gyte and its annex, now from lidar | ours | `site_patches` in `pnw_hammond_extra.yaml` |
@@ -51,11 +52,11 @@ What the lidar measured on this campus (`worlds_src/indiana/lidar_measurements.j
 | --- | --- | --- |
 | Are walkways higher than the lawn next to them? | No: median −1 cm (quartiles −5.5 to +3.5 cm) over ~2,200 places | walkways and lawns share one level |
 | How high is the step from a car surface to the ground beside it? | where there is a step over 8 cm (36 % of edges): median 14.5 cm, i.e. the 6 in curb. Over all edges the median is 4.5 cm: many parking-lot edges are flush or lower | one 0.15 m curb on every edge (the harder case for the cart) |
-| Where are the car surfaces? | weak single-return ground echoes at least 3 m wide, joined to an OSM street, drive or lot; minus 4,200 m² that the 2023 photo shows rebuilt as concrete or lawn; plus OSM drives the photo shows as dark pavement | 23 % of the area is car surface |
-| Where are the trees? | 1,130 tree tops 3 m or more above the ground (median height 15.7 m, crown radius 4.1 m); 121 dropped because today's pavement is where the trunk would be | 1,110 are in the world (20 more fall on buildings or rebuilt sites); the 375 within 25 m of a walkway are solid |
+| Where are the car surfaces? | weak single-return ground echoes at least 3 m wide, joined to an OSM street, drive or lot; minus 4,200 m² that the 2023 photo shows rebuilt as concrete or lawn; plus OSM drives the photo shows as dark pavement | about a quarter of the area is car surface |
+| Where are the trees? | 1,890 tree tops 3 m or more above the ground (median height 15.6 m, crown radius 4.1 m); 119 more dropped because today's pavement is where the trunk would be | the trees that do not fall on a building or a rebuilt site are in the world; those within 25 m of a walkway are solid (count: [scorecard](campus-accuracy.md)) |
 
-Curb ramps are not surveyed. The generator puts one 1:12 ramp (1.8 m long, with a warning strip) at each of the
-104 places where a walkway centreline goes from the raised level to a car surface. A walkway that only runs
+Curb ramps are not surveyed: they are read off the photo, or placed where a walk meets a road (count:
+[scorecard](campus-accuracy.md)). Each is 1:12 and 1.8 m long. A walkway that only runs
 along a curb stays raised; a walkway island shorter than two ramps is cut through at road level.
 
 ## Where the car surfaces end (2026-12-04)
@@ -104,7 +105,7 @@ Report: `docs/reports/2026-12-08-campus-looks/`.
 - Calumet Hall's entrance plaza and the walk to it from the sidewalk (the footprint is its 2025 slab, ±0.5 m; the
   door is the corner tower's, D-025).
 - Floors of Lawshe, Potter, SULB (from floor area), Gyte and the annex (default 2), all unlisted buildings (default 3).
-- Facades: plain colours with generic window bands (not the real window layout). No entrances, railings or steps.
+- Facades: the right kind of wall; windows and entrances mostly generic.
 - Curbs: the same 0.15 m everywhere; real ramp positions, widths and slopes; whether the concrete walk inside the
   drive south of SULB is flush with the asphalt (the model raises it).
 - Trees: 2018 positions, estimated trunk thickness, leafy crowns on a leaf-off photo.
