@@ -208,7 +208,8 @@ def _in_slope(rp, x, y, a0, a1, margin=0.0):
 
 def slope_quads(rp, over=0.0):
     """A sloping surface and the level landing above it, as outlines ((x, y), ...) in the same order as before 25 Dec:
-    foot, top, top, foot. A flare is a triangle: its `outline` is foot corner, far kerb point, top corner."""
+    foot, top, top, foot. A flare is a triangle: its `outline` is foot corner, far kerb point, top corner; a ramp askew to its
+    walk has all four corners there."""
     (bx, by), (ux, uy), L = rp["bottom"], rp["uphill"], rp["length_m"]
     if rp.get("outline"):
         p = [tuple(q) for q in rp["outline"]]
@@ -227,12 +228,30 @@ def slope_height(rp, x, y, curb):
     return min(1.0, max(0.0, ((x - bx) * ux + (y - by) * uy) / rp["length_m"])) * curb
 
 
+def _kerb_near(f, mid, t, name):
+    """(metres to the model's kerb nearest the point along the way the ground rises, that way), square to the kerb's direction t."""
+    best = None
+    for n in (np.array([-t[1], t[0]]), np.array([t[1], -t[0]])):
+        v = [_field_at(f, *(mid + n * s)) for s in np.arange(-2.5, 2.51, 0.05)]
+        for i in range(len(v) - 1):
+            if v[i] < 0.5 <= v[i + 1]:
+                s = -2.5 + 0.05 * (i + (0.5 - v[i]) / (v[i + 1] - v[i]))
+                deep = np.mean([_field_at(f, *(mid + n * (s + d))) > 0.5 for d in (0.5, 1.0, 1.5)])
+                if best is None or (deep, -abs(s)) > (best[0], -abs(best[1])):
+                    best = (deep, s, n)
+    if best is None:
+        raise SystemExit(f"ground.curb_ramps {name!r}: no kerb within 2.5 m of the middle of from -> to")
+    return best[1:]
+
+
 def photo_ramps(entries, f, L):
     """`ground.curb_ramps`: ramps where the photo shows one (its red warning strip or its paler apron). `from` and `to`:
     the ends of the ramp along the kerb. The ramp's foot is put on the model's own kerb, square to from -> to, and the
     ramp rises towards the raised side; `flares`: its two sides slope as well (1:10 along the kerb) where a sidewalk
-    runs over it. Returns (ramps, flares)."""
-    ramps, flares = [], []
+    runs over it; `foot: photo`: the foot stays where it was read, and what the model has in front of it (a finger of walk
+    the lines gave, `clear`) goes down to road level; `along: [x, y]`: the walk's direction where the kerb runs askew across
+    it (`_askew`; two directions, one per end, where two ramps meet at a corner), with `past`: how far the slope runs on beyond each end, under the raised ground beside it. Returns (ramps, flares, clear)."""
+    ramps, flares, clear = [], [], []
     for e in entries:
         if e.get("drop"):
             continue
@@ -240,23 +259,19 @@ def photo_ramps(entries, f, L):
         w = float(np.hypot(*(b - a)))
         t = (b - a) / w
         mid = (a + b) / 2
-        best = None
-        for n in (np.array([-t[1], t[0]]), np.array([t[1], -t[0]])):
-            v = [_field_at(f, *(mid + n * s)) for s in np.arange(-2.5, 2.51, 0.05)]
-            for i in range(len(v) - 1):
-                if v[i] < 0.5 <= v[i + 1]:
-                    s = -2.5 + 0.05 * (i + (0.5 - v[i]) / (v[i + 1] - v[i]))
-                    deep = np.mean([_field_at(f, *(mid + n * (s + d))) > 0.5 for d in (0.5, 1.0, 1.5)])
-                    if best is None or (deep, -abs(s)) > (best[0], -abs(best[1])):
-                        best = (deep, s, n)
-        if best is None:
-            raise SystemExit(f"ground.curb_ramps {e['name']!r}: no kerb within 2.5 m of the middle of from -> to")
-        _, s, n = best
+        s, n = _kerb_near(f, mid, t, e["name"])
         B = mid + n * s
+        if e.get("foot") == "photo":
+            if s < 0:
+                h = t * (w / 2 + 0.8)
+                clear.append([tuple(q) for q in (mid - h, mid + h, mid + h + n * (s - 1), mid - h + n * (s - 1))])
+            B = mid
         fl = bool(e.get("flares"))
         ramps.append({"bottom": [round(float(B[0]), 2), round(float(B[1]), 2)], "uphill": [round(float(n[0]), 4), round(float(n[1]), 4)],
                       "length_m": round(L, 2), "width_m": round(w, 2), "surface_width_m": round(w if fl else w + 0.8, 2),
-                      "kind": "photo", "name": e["name"]})
+                      "kind": "photo", "name": e["name"], "strip": bool(e.get("strip", True))})
+        if e.get("along"):
+            ramps[-1].update(_askew(B, t * w / 2, n, np.asarray(e["along"], float), L, e.get("past", (0.4, 0.4))))
         if fl:
             for side in (-1, 1):
                 out = t * side
@@ -268,9 +283,23 @@ def photo_ramps(entries, f, L):
                 flares.append({"bottom": [round(float(A[0]), 3), round(float(A[1]), 3)], "uphill": [round(float(c), 5) for c in u / k],
                                "length_m": round(1 / k, 4), "width_m": 0.0, "surface_width_m": 0.0, "kind": "flare",
                                "outline": [[round(float(c), 3) for c in q] for q in (A, far, top)], "name": e["name"]})
-    return ramps, flares
+    return ramps, flares, clear
 
 
+def _askew(B, half, n, along, L, past):
+    """A ramp whose foot runs askew across its walk: it rises square to the kerb as any other, but its sides follow the walk.
+    With square sides the walk ran off the ramp's side, over a 44 mm ledge the cart stopped at (Unity, 27 Dec 2026).
+    `outline`: the sloping surface, `past` (m, at `from` and at `to`; 0.4) wider than the `cut` in the raised ground, whose apron lies on the road."""
+    up, up_b = [w / (w @ n) * L for w in np.broadcast_to(along, (2, 2))]      # one ramp's length uphill, going along the walk, at each end
+    unit = half / np.hypot(*half)
+
+    def ring(a, b, foot):
+        return [[round(float(c), 3) for c in q] for q in (B - half - a - foot, B - half - a + up, B + half + b + up_b, B + half + b - foot)]
+    return {"outline": ring(unit * past[0], unit * past[1], 0 * n), "cut": ring(0 * n, 0 * n, 0.5 * n), "strip": False}
+
+
+TOP_CLEAR_M = 0.3      # m: the raised ground is cut this far past a ramp's top, under its landing. Cut at the top itself, its smoothed
+#                        corners stood up to 45 mm out of the slope there (tests/campus_graph_check.py `ledge`, 27 Dec 2026)
 LANDING = 0.8          # m: the level strip built past a ramp's top, hidden under the raised ground
 FLARE = 10 / 12        # a flare's run along the kerb, as a share of the ramp's own: 1:10 (ADA 406.3, at most 1:10)
 
@@ -544,42 +573,56 @@ def build(extra, walk_lines, buildings):
         m = [(p + q) / 2 for p, q in zip(e["from"], e["to"])]
         reach = math.dist(e["from"], e["to"]) / 2 + (e.get("replaces_m", 2.0))
         ramps = [r for r in ramps if math.dist(r["bottom"], m) > reach]
-    more, flares = photo_ramps(entries, edge, L)
+    # A warning strip belongs where a walk meets a street (PROWAG R205). At car parks and drives the photo shows them only
+    # where `curb_ramps` says so (the council of round 6, 25 Dec 2026).
+    import shapely
+    import campus_streets
+    street = campus_streets.streets()[0]
+    for r in ramps:
+        r["strip"] = bool(street.distance(shapely.Point(r["bottom"])) < 2.5)
+    more, flares, slots = photo_ramps(entries, edge, L)
     ramps += more
 
     # 3. cut the ramps out of the raised ground and record the surface height everywhere
-    slots = []
     sloped = [(rp, L) for rp in ramps] + [(gr, gr["length_m"]) for gr in grades]
     for rp, Ls in sloped:
+        if rp.get("cut"):
+            slots.append([tuple(q) for q in rp["cut"]])
+            continue
         (bx, by), (ux, uy), wr = rp["bottom"], rp["uphill"], rp["width_m"]
         nx, ny = -uy * wr / 2, ux * wr / 2
-        ax, ay, tx, ty = bx - 0.5 * ux, by - 0.5 * uy, bx + Ls * ux, by + Ls * uy
+        top = Ls + (0.0 if rp.get("kind") == "flush_edge" else TOP_CLEAR_M)
+        ax, ay, tx, ty = bx - 0.5 * ux, by - 0.5 * uy, bx + top * ux, by + top * uy
         slots.append([(ax - nx, ay - ny), (tx - nx, ty - ny), (tx + nx, ty + ny), (ax + nx, ay + ny)])
     for fl in flares:                                           # the kerb goes on along a flare's edge at the street
         (A, far, top), (ux, uy) = fl["outline"], next(r for r in ramps if r.get("name") == fl["name"])["uphill"]
         slots.append([(A[0] - .5 * ux, A[1] - .5 * uy), (far[0] - .5 * ux, far[1] - .5 * uy), tuple(far), tuple(top)])
+    was = _field(cov) >= 0.5                                    # raised before the ramps were cut
     cov = np.maximum(cov, _coverage(slots))
     # the edge the meshes are cut at: smoothed, so a diagonal kerb is a line and a corner has a kerb's radius
     raised = _field(cov)
     car = raised < 0.5
     z = np.where(car, 0.0, curb).astype(np.float32)
+    slope = set()
     for rp, Ls in sloped:
         (bx, by), (ux, uy), wr = rp["bottom"], rp["uphill"], rp["width_m"]
         grade = rp.get("kind") == "flush_edge"
         c, r = _cell(bx, by)
         k = int((math.hypot(Ls, wr / 2) + 3) / RES)
+        cut = rp.get("cut")
         for rr in range(max(0, r - k), min(H, r + k + 1)):
             for cc in range(max(0, c - k), min(W, c + k + 1)):
                 dx, dy = X0 + (cc + .5) * RES - bx, Y1 - (rr + .5) * RES - by
                 along, across = dx * ux + dy * uy, -dx * uy + dy * ux
-                if -0.5 <= along <= Ls and abs(across) <= wr / 2:
+                if _inside((bx + dx, by + dy), cut) if cut else -0.5 <= along <= Ls and abs(across) <= wr / 2:
                     car[rr, cc] = True
+                    slope.add((rr, cc))     # on a narrow island one ramp's landing reaches the next one's slope
                     h = max(0.0, along / Ls) * curb if along > 0 else 0.0
                     # a ramp only lowers what it cuts (and its cells already at road level stay at 0, as before); a
                     # grade is the lawn's own surface, 3.5 m of it, so its slope is the height there
                     z[rr, cc] = h if grade else min(float(z[rr, cc]), h)
-                elif grade and Ls < along <= Ls + 0.5 and abs(across) <= wr / 2:
-                    z[rr, cc] = curb        # the lawn above a grade's top, where the smoothed edge leaves a cell at 0
+                elif not cut and Ls < along <= Ls + 0.5 and abs(across) <= wr / 2 and (rr, cc) not in slope and (grade or was[rr, cc]):
+                    z[rr, cc] = curb        # the lawn above a grade's top or a ramp's landing, where the smoothed edge leaves a cell at 0
     for fl in flares:
         c, r = _cell(*fl["bottom"])
         k = int(4 / RES)
@@ -870,8 +913,8 @@ def turf_cells(g: Ground, surface_at, buildings=()) -> np.ndarray:
     xs = X0 + (np.arange(W) + 0.5) * RES
     ys = Y1 - (np.arange(H) + 0.5) * RES
     lawn = np.ones((H, W), bool)
-    for dx in (-0.2, 0.0, 0.2):                     # the whole cell, not just its middle: turf never lies on a walk
-        for dy in (-0.2, 0.0, 0.2):
+    for dx in (-0.24, 0.0, 0.24):                   # the whole cell, not just its middle: turf never lies on a walk
+        for dy in (-0.24, 0.0, 0.24):
             X, Y = np.meshgrid(xs + dx, ys + dy)
             lawn &= surface_at(X, Y) == 0
     solid = g.raised >= 0.999
@@ -968,8 +1011,10 @@ def write_ground_meshes(g: Ground, trees, out_dir: Path, photos, blob_crowns=Tru
     # detectable warning strips at the foot of each ramp (0.61 m = 24 in deep, full width)
     o = Obj()
     for rp in g.ramps:
+        if not rp.get("strip", True):
+            continue
         (bx, by), (ux, uy), L, wr = rp["bottom"], rp["uphill"], rp["length_m"], rp["width_m"]
-        nx, ny = -uy * (wr - 0.6) / 2, ux * (wr - 0.6) / 2
+        nx, ny = -uy * wr / 2, ux * wr / 2
         d0, d1 = 0.05, 0.05 + 0.61
         q = [(bx + ux * d + s * nx, by + uy * d + s * ny, d / L * g.curb + 0.012) for d, s in ((d0, -1), (d1, -1), (d1, 1), (d0, 1))]
         o.tri(q, [(0, 0)] * 4, (0, 0, 1))
@@ -1019,9 +1064,10 @@ def tree_rows(extra) -> list:
     return [tuple(r) for r in rows]
 
 
-def load_trees(extra, walk_lines, buildings, g: Ground, inside):
+def load_trees(extra, walk_lines, buildings, g: Ground, inside, graph_lines=()):
     rows = tree_rows(extra)
     segs = [(a, b) for _, _, pts in walk_lines for a, b in zip(pts[:-1], pts[1:])]
+    beside = [(a, b) for pts in graph_lines for a, b in zip(pts[:-1], pts[1:]) if math.dist(a, b) > 0.5]
     # a patch marks ground rebuilt since the 2018 survey: its lidar trees are gone, unless the patch only
     # straightens an edge under trees that still stand (`keep_trees`)
     patches = [sp["pts"] for sp in extra.get("site_patches", []) if not sp.get("keep_trees")]
@@ -1031,6 +1077,13 @@ def load_trees(extra, walk_lines, buildings, g: Ground, inside):
         if (g.is_car(x, y) and not g.on_grade(x, y) and not g.on_low_lawn(x, y)) \
                 or any(inside(x, y, b["pts"], 1.5) for b in buildings) or any(inside(x, y, p) for p in patches):
             continue
+        # a sidewalk drawn from the photo: the lidar gives the crown's middle, not the trunk's, and the trunk stands beside the walk
+        for a, b in beside:
+            d = _seg_dist(a, b, (x, y))
+            if 0.0 < d < TRUNK_CLEAR:
+                ux, uy = (b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b)
+                k = math.copysign(TRUNK_CLEAR - d, (y - a[1]) * ux - (x - a[0]) * uy)
+                x, y = x - uy * k, y + ux * k
         near = min((_seg_dist(a, b, (x, y)) for a, b in segs), default=1e9)
         if near < 1.6:                                   # a trunk on a walkway that exists today
             continue
@@ -1038,6 +1091,7 @@ def load_trees(extra, walk_lines, buildings, g: Ground, inside):
     return keep
 
 
+TRUNK_CLEAR = 1.2       # m from the middle of a sidewalk to a trunk: half the narrowest 1.5 m walk and a trunk's radius (chosen)
 CROWN_WIDEST = 1.06     # campus_looks.write_crowns draws a crown up to 6 % wider than its radius
 
 

@@ -40,6 +40,7 @@ KEYWORDS = frozenset(
     "and as assert await break case catch class continue def del do elif else except finally for foreach from if import in "
     "is lambda new not or out pass raise ref return switch throw try using var while with yield None True False null".split()
 )
+ON_PURPOSE = re.compile(r"(?:#|//)\s*copy on purpose:\s*\w")       # without a reason it does not count
 COMMON_WORDS = frozenset("a an and are at by for from get in is it of on or that the this to with".split())
 
 
@@ -52,6 +53,7 @@ class Function:
     params: tuple[str, ...]
     summary: str
     tokens: tuple[str, ...] = field(repr=False)
+    on_purpose: bool = False           # its line says why it is a copy
 
     def overlaps(self, other: Function) -> bool:
         return self.file == other.file and self.line <= other.end and other.line <= self.end
@@ -83,7 +85,8 @@ def python_functions(file: str, source: str) -> Iterator[Function]:
         args = node.args
         params = tuple(a.arg for a in (*args.posonlyargs, *args.args, *args.kwonlyargs) if a.arg not in ("self", "cls"))
         summary = " ".join((ast.get_docstring(node) or comment_above(lines, node.lineno)).split())
-        yield Function(file, node.name, node.lineno, node.end_lineno or node.lineno, params, summary, normalise(code))
+        yield Function(file, node.name, node.lineno, node.end_lineno or node.lineno, params, summary, normalise(code),
+                       bool(ON_PURPOSE.search(lines[node.lineno - 1])))
 
 
 def csharp_functions(file: str, source: str) -> Iterator[Function]:
@@ -94,7 +97,8 @@ def csharp_functions(file: str, source: str) -> Iterator[Function]:
         code = "".join(lines[f.start_line - 1 : f.end_line])
         body = code[code.find("{") :] if "{" in code else code[code.find("=>") :]
         name = f.name.rpartition("::")[2]
-        yield Function(file, name, f.start_line, f.end_line, tuple(f.parameters), comment_above(lines, f.start_line), normalise(body))
+        yield Function(file, name, f.start_line, f.end_line, tuple(f.parameters), comment_above(lines, f.start_line), normalise(body),
+                       bool(ON_PURPOSE.search(lines[f.start_line - 1])))
 
 
 def comment_above(lines: list[str], line: int) -> str:
@@ -132,15 +136,17 @@ def twins(functions: list[Function]) -> Iterator[tuple[Function, Function, float
             for s in shingles[i]:
                 by_shingle[s].append(i)
     shared: dict[tuple[int, int], int] = defaultdict(int)
+    telling = [0] * len(functions)     # how many of a function's pieces of code say something
     for owners in by_shingle.values():
         if len(owners) > 40:           # says nothing: `self.x = x`, `for i in range(n)`
             continue
         for n, i in enumerate(owners):
+            telling[i] += 1
             for j in owners[n + 1 :]:
                 shared[i, j] += 1
     for (i, j), count in shared.items():
         a, b = functions[i], functions[j]
-        if a.overlaps(b) or count < 0.5 * min(len(shingles[i]), len(shingles[j])):
+        if a.overlaps(b) or a.on_purpose or b.on_purpose or count < 0.5 * min(telling[i], telling[j]):
             continue
         similarity = len(shingles[i] & shingles[j]) / len(shingles[i] | shingles[j])
         long_enough = min(len(a.tokens), len(b.tokens)) >= TWIN_MIN_TOKENS
