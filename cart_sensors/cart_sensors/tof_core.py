@@ -27,6 +27,7 @@ EARLY = 0.002                                          # s before the end of its
 POLL = 0.002
 LIMIT = 0.06                                           # s for one measurement: three times what it was told to take
 TOGETHER = 0.15                                        # s from the near spot's start to the far one's end; longer: the computer stood still
+LATE = "this computer was too slow to fetch its answers in time"
 MISSED = 3                                             # measurements in a row that did not come: the sensor is dead
 SAME = 5                                               # times the very same answer, light and noise included: it is stuck. A living one trembles in the last digits (a guess)
 PROOF = 10                                             # rounds after each start that nobody gets: a stuck one is found out within SAME of them
@@ -34,6 +35,8 @@ RAISED, BLIND = 0.05, 1.0                              # m, m: ground that stays
 SHAKY, ASKEW = 0.02, 0.08                              # m, and share: how much a measured flat floor may tremble, and its two side spots may differ
 WALL, STEEPEST = 0.02, 0.35                            # m, as in curb_detector's core.tof_slope; fall per m that is an edge for sure (its limit is 0.12)
 NEAR_FAR = (0.75, 1.35)                                # how far a flat floor may be from the drawing's distances
+TURNED = math.radians(4)                               # how far a bracket may look up or down from the drawing. More: that floor lay 4 cm or more too low or too high
+BENT = 0.05                                            # share by which the middle of the view may miss a flat floor through the near and the far spot
 Wait = Generator[float, None, None]
 
 
@@ -75,6 +78,8 @@ class Mount:
             raise ValueError(f"the flat floor at {flat.near:.3f} and {flat.far:.3f} m does not fit the drawing ({should[0]:.3f} and {should[1]:.3f} m)")
         self.flat, self.z = flat, z
         self.true, self.drawn = [math.asin(z / flat.near), math.asin(z / flat.far)], [pitch + offset, pitch - offset]
+        if abs(turned := fmean(self.true) - pitch) > TURNED:
+            raise ValueError(f"the sensor would look {abs(math.degrees(turned)):.0f} degrees too far {'down' if turned > 0 else 'up'}: a bent bracket, or the floor lay {'higher' if turned > 0 else 'lower'} than the wheels")
 
     def as_drawn(self, near: float, far: float) -> tuple[float, float]:
         """Same height of the near spot, same slope between the two: these are the two things curb_detector works out"""
@@ -159,13 +164,17 @@ class Side:
         got, began, wrong = [], self.clock(), ""
         try:
             for name in self.zones:
-                asked = self.clock()
                 self.chip.start(ZONES[name])
+                asked = self.clock()
                 yield BUDGET_MS / 1000 - EARLY
-                while not self.chip.ready() and self.clock() - asked < LIMIT:
+                while not (ready := self.chip.ready()) and self.clock() - asked < LIMIT:
                     yield POLL
                 echo = self.chip.take(ZONES[name])
-                if self.clock() - asked >= LIMIT:      # never ready, or we stood still ourselves and what lies there is old
+                if self.clock() - asked >= LIMIT:
+                    if ready:                          # it had measured, we came too late and what lies there is old: no fault of the sensor
+                        self.why = LATE
+                        yield POLL
+                        return
                     wrong = "it answers but does not measure"
                     break
                 got.append(self._living(name, echo))
@@ -178,7 +187,9 @@ class Side:
             yield POLL
             return
         self.missed, self.proof = 0, max(0, self.proof - 1)
-        if not self.proof and self.clock() - began < TOGETHER * len(self.zones) / 2:
+        if self.clock() - began >= TOGETHER * len(self.zones) / 2:
+            self.why = LATE
+        elif not self.proof:
             self.rounds.append((began, got))
 
     def _living(self, name: str, echo: Echo) -> Echo:
@@ -203,6 +214,8 @@ class Rules:
         spots = [math.inf if e.distance is None else e.distance for e in echoes]
         self.why = ""
         for i, (spot, flat) in enumerate(zip(spots, self.mount.flat[1:])):
+            if spot == math.inf:                       # no light: that does not say that the dirt is gone
+                continue
             if self.mount.z * (1 - spot / flat) < RAISED:
                 self.since[i] = None
                 continue
@@ -233,5 +246,7 @@ def judge(rounds: list[list[Echo]], z: float, pitch: float, offset: float) -> Fl
     if spots[far] != max(spots.values()) or abs(beside[0] - beside[1]) > ASKEW * min(beside):
         raise ValueError(f"the board sits askew, or the floor is not flat: {', '.join(f'{z} {d:.3f}' for z, d in spots.items())} m")
     flat = Flat(near, spots[near], spots[far])
-    Mount(flat, z, pitch, offset)
+    middle = z / math.sin(fmean(Mount(flat, z, pitch, offset).true))
+    if abs(fmean(beside) / middle - 1) > BENT:
+        raise ValueError(f"the floor is not flat: its middle is {fmean(beside):.3f} m away and not {middle:.3f}")
     return flat

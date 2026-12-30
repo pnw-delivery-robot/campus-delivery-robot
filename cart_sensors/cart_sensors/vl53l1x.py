@@ -23,6 +23,7 @@ SETTINGS = bytes.fromhex(                              # registers 0x2D to 0x87 
     "0000000102000208000810010100000000ff000f0000000000200b0000020a2100000500000000c8000038ff01000800"
     "0001cc0f01f10d0168008008b8000000000f8900000000000000010f0d0e0e000002c7ff9b000000010000")
 SHORT_20MS = {0x4B: "14", 0x5E: "0051", 0x60: "07", 0x61: "006e", 0x63: "05", 0x69: "38", 0x78: "0705", 0x7A: "0606"}       # near things, 20 ms
+LIMITS = {0x30: "01", 0x46: "20", 0x64: "01680080"}    # as in SETTINGS: ready means a new answer, and how much noise and how little light still count as good
 
 
 class Fault(Exception):
@@ -107,7 +108,7 @@ class Chip:
         self.write(LOOPS, b"\x09")
         self.write(WARM, b"\0")
         clock = int.from_bytes(self.read(CLOCK, 2), "big") & 0x3FF
-        wanted = {r: bytes.fromhex(v) for r, v in SHORT_20MS.items()} | {0x6C: struct.pack(">I", int(clock * REST_MS * 1.075))}
+        wanted = {r: bytes.fromhex(v) for r, v in (SHORT_20MS | LIMITS).items()} | {0x6C: struct.pack(">I", int(clock * REST_MS * 1.075))}
         for register, value in wanted.items():
             self.write(register, value)
         if not clock or any(self.read(r, len(v)) != v for r, v in wanted.items()):

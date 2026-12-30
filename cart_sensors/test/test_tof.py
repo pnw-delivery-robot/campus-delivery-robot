@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import random
 import struct
 import sys
 from pathlib import Path
@@ -90,7 +91,7 @@ def test_the_first_reading_comes_within_a_second_and_a_bit_of_the_start():
 
 # ---- trouble: from the moment it begins nothing goes out for that side, and the other goes on
 @pytest.mark.parametrize(("fault", "says", "within"), [
-    ("dead", "does not answer", .07), ("mute", "does not measure", .25), ("frozen", "same numbers", .45), ("ready", "before it was asked", .07),
+    ("dead", "does not answer", .07), ("mute", "does not measure", .25), ("frozen", "same numbers", .30), ("ready", "before it was asked", .07),
     ("ones", "", .07), ("zeros", "", .07), ("zone", "which way to look", .07)])
 def test_a_sick_sensor_says_no_ground_then_goes_silent_and_the_other_side_goes_on(rig, fault, says, within):
     began = rig.clock()
@@ -116,11 +117,44 @@ def test_one_failure_on_the_wires_costs_one_reading_and_no_stop(rig):
         assert len(rounds) > 280 and not any(None in pair for pair in spots(rounds)) and max(b[0] - a[0] for a, b in zip(rounds, rounds[1:])) < .3
 
 
+def test_a_computer_that_is_often_late_loses_rounds_but_never_calls_a_healthy_sensor_dead(rig):
+    """Ten times a second everything stands still for 20 to 60 ms, wherever the program just is"""
+    seeded, plain, sleep = random.Random(4), rig.clock.sleep, [rig.clock() + .1]
+
+    def late(seconds):
+        plain(seconds)
+        if rig.clock() > sleep[0]:
+            plain(seeded.uniform(.02, .06))
+            sleep[0] = rig.clock() + seeded.expovariate(10)
+    rig.clock.sleep = rig.bus.sleep = late
+    off = []
+    for side in rig.sides.values():
+        side._off = lambda s=side: off.append(s.why)
+    assert all(len(r) > 200 for r in rig.run(60.0).values()) and not off
+    assert {side.why for side in rig.sides.values()} == {core.LATE}              # and if it stays silent the state says whose fault it is
+
+
 def test_wires_that_hang_silence_both_and_both_come_back(rig):
     rig.bus.hangs = True
     assert all(spots(r) == [[None, None]] * 2 for r in rig.run(3.0).values())
     rig.bus.hangs = False
     assert all(len(r) > 20 for r in rig.run(3.0).values())
+
+
+@pytest.mark.parametrize("register", sorted(vl53l1x.LIMITS))
+def test_one_wrong_bit_in_the_chips_own_limits_is_found_at_the_start(register):
+    """They say when the chip itself calls an answer good, and they hold until the next start: 0 for the least light would let through everything"""
+    chip, clock = FakeChip(1), Clock()
+    chip.address, bus = core.OWN["left"], FakeBus({"left": chip}, clock, clock.sleep)
+    clock.sleep(1)
+    mine = vl53l1x.Chip(bus, core.OWN["left"])
+    mine.settle()
+    mine.tune()
+    store = chip._store
+    chip._store = lambda at, value, now: store(at, value ^ (at == register), now)
+    mine.settle()
+    with pytest.raises(vl53l1x.Fault, match="settings"):
+        mine.tune()
 
 
 def test_no_light_is_no_ground_and_not_silence(rig):
@@ -186,6 +220,19 @@ def test_after_the_computer_stood_still_nothing_old_comes_out(rig, stood):
                     assert echoes[0].distance == pytest.approx((Z + .15 * (i % 2)) / math.sin(PITCH + OFFSET), abs=.03)
 
 
+def test_two_spots_with_a_long_pause_between_them_are_no_pair(rig):
+    """The computer stands still in the middle of a call, after the near spot's answer was fetched and before the far one is asked for"""
+    left, whole = rig.sides["left"], rig.sides["left"].chip.start
+
+    def slow(zone):
+        if zone == vl53l1x.ZONES["bottom"]:
+            rig.clock.sleep(core.TOGETHER)
+        whole(zone)
+    left.chip.start = slow
+    rig.run(.3)                                        # the round it was in
+    assert not rig.run(2.0)["left"] and left.why == core.LATE
+
+
 # ---- the flat floor
 @pytest.mark.parametrize("turned", range(4))
 @pytest.mark.parametrize("tilt", [-3, 0, 3])
@@ -215,7 +262,28 @@ def test_a_floor_that_is_none_is_refused(spoil, says):
         core.judge([echoes for _, echoes in rig.run(10.0)["left"]], *SEAT)
 
 
-@pytest.mark.parametrize("text", ["", "top", "top 0.4", "up 0.447 0.667", "top 0.667 0.447", "top nan 0.667", "top 0 0.667", "top 0.447 inf", "top 0.2 0.667"])
+@pytest.mark.parametrize(("ground", "says"), [
+    (lambda _: -.05, "lower than the wheels"), (lambda _: -.08, "lower than the wheels"), (lambda x: -x / 12 - .0125, "lower than the wheels"),
+    (lambda x: 0.0 if x < .5 else -.05, "not flat"), (lambda x: 0.0 if x < .5 else -.07, "not flat")])
+def test_a_floor_that_would_hide_an_edge_afterwards_is_refused(ground, says):
+    """The cart stood before a kerb or at the top of a ramp. Taken for flat, a 10 cm edge would be seen 24 cm later or not at all"""
+    rig = Rig(vl53l1x.ZONES)
+    rig.chips["left"].ground = ground
+    with pytest.raises(ValueError, match=says):
+        core.judge([echoes for _, echoes in rig.run(10.0)["left"]], *SEAT)
+
+
+@pytest.mark.parametrize(("sides", "shake", "says"), [((.533, .533), 0, ""), ((.47, .60), 0, "askew"), ((.533, .533), .04, "jump about")])
+def test_a_board_turned_by_an_eighth_and_a_floor_that_moves_are_refused(sides, shake, says):
+    rounds = [[echo(d + shake * (-1)**i) for d in (SHOULD[0], sides[0], SHOULD[1], sides[1])] for i in range(40)]
+    if not says:
+        assert core.judge(rounds, *SEAT).zone == "top"
+        return
+    with pytest.raises(ValueError, match=says):
+        core.judge(rounds, *SEAT)
+
+
+@pytest.mark.parametrize("text", ["", "top", "top 0.4", "up 0.447 0.667", "top 0.667 0.447", "top nan 0.667", "top 0 0.667", "top 0.447 inf", "top 0.2 0.667", "top 0.590 0.882"])
 def test_a_wrong_line_in_the_cart_file_is_refused(text):
     with pytest.raises((ValueError, ZeroDivisionError)):
         rules(core.Flat.from_text(text))
@@ -288,6 +356,13 @@ def test_dirt_that_reads_too_high_goes_silent_after_a_metre(spot):
     out = [mine.pair(i / 20, [echo(d) for d in dirty], i * .0275) for i in range(60)]
     assert out[36] is not None and out[38] is None and "dirt" in mine.why
     assert mine.pair(9, [echo(d) for d in SHOULD], 2.0) and not mine.why
+
+
+def test_dirt_that_lets_no_light_through_now_and_then_is_still_dirt():
+    """One lost reading in five: curb_detector's median hides it, and it must not start our metre anew"""
+    mine, seeded = rules(), random.Random(1)
+    out = [mine.pair(i / 20, [echo(SHOULD[0]), echo(None if seeded.random() < .2 else .2)], i * .0275) for i in range(60)]
+    assert None not in out[:36] and None in out[36:42]
 
 
 def test_a_wall_while_the_cart_stands_or_turns_is_no_dirt():

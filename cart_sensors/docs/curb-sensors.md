@@ -38,7 +38,13 @@ also finds out which way round the board sits. It prints one line for `params/ca
     flat: {left: top 0.447 0.667, right: top 0.447 0.667}
 ```
 
-`top` is the part of the receiver that sees the near spot. A floor that is not flat, a board that sits askew and distances that do not fit the drawing are refused. Measure again after every knock.
+`top` is the part of the receiver that sees the near spot. A board that sits askew, distances that do not fit the drawing, a bracket that looks more than 4 degrees too
+far up or down, and a floor whose middle does not lie between its two ends are refused.
+
+**It cannot see everything: stand where the floor is flat from the wheels to a metre ahead, for both sensors.** Ground 3 cm lower, or a 1:12 ramp that begins 10 cm ahead, is still taken for flat. Together with
+a bracket that sits 3 degrees off, 6 cm lower is too.
+
+**Measure again after every knock; nothing tells you that it is needed.** By sums, a bracket that was knocked 5 degrees down still sees a 12 cm edge come, but a cart that is switched on right before one gets `ok`.
 
 ## What stops the cart
 
@@ -46,19 +52,22 @@ also finds out which way round the board sits. It prints one line for `params/ca
 | --- | --- | --- |
 | an edge of 10 cm | sends what it sees | about 0.1 s |
 | no light comes back: too dark, too bright, too far | `inf` | about 0.1 s |
-| a sensor dies, or the wires hang | three failures in a row, then "no ground" twice, then silence and a new start every second | 0.02 to 0.13 s |
-| it answers but never measures | the same after three times 0.06 s | 0.18 s |
+| a sensor dies, or the wires hang | three failures in a row, then "no ground" twice, then silence and a new start every second | 0.02 to 0.17 s |
+| it answers but never measures | the same after three times 0.06 s | 0.18 to 0.23 s |
 | **the very same numbers again and again** | the same after five, light and noise included | 0.2 s |
 | **dirt: a spot that looks 5 cm too high while the cart rolls a metre** | silence. Needs `/odom` | after 1.2 m of way |
 | the chip lost its power for a moment and forgot everything | found at the next question; a new start | as a dead one |
 | the program dies | nothing | 0.4 s |
+| the Pi is too busy to fetch the answers in time | those readings are lost, the sensor is not started anew, and the state says that it was the computer | 0.4 s after the last good one |
 
-A single failure on the wires costs one reading and stops nothing. After each new start the first ten rounds are thrown away, so a stuck sensor does not get its old numbers out once a second.
+A single question without an answer costs one reading and stops nothing. One wrong bit does the same, except in the answer to "are you ready" before a measurement and to "which part do you use": then that sensor
+starts anew and the cart stands for some 3 s. After each new start the first ten rounds are thrown away, so a stuck sensor does not get its old numbers out once a second.
 
 ## What it does not see
 
 - **An edge that the cart meets almost along it.** Each sensor looks straight ahead, 13 cm further in than the outside of the tyre. By sums, at 0.55 m/s and with the braking `cart_perception` assumes (nobody has measured it): it stands
-  0.47 m before a 10 to 15 cm edge met square on, 0.25 m at 60 degrees off square, 0.12 m at 70. **At 75 the tyre is at the edge, beyond that it goes over.** Turning on the spot beside an edge is not covered either.
+  0.47 m before a 10 to 15 cm edge met square on, 0.25 m at 60 degrees off square, 0.12 m at 70. **At 75 the tyre is at the edge, beyond that it goes over.** That is for a sensor that sits as drawn: one that looks 3 degrees too far down sees the edge 9 cm later, measured floor or not, and then
+  0.12 m at 70 degrees is 0.03. Turning on the spot beside an edge is not covered either.
 - **Dirt in the first metre**, dirt without `/odom`, and dirt that happens to read like flat ground with a little tremble.
 - **A window of a building or a reflector far below** (over 1 m deep): from some 2.3 m on a strong echo can come back as a short distance ([ST community](https://community.st.com/imaging-sensors-49/vl53l1x-uld-short-range-behaviour-when-target-is-located-outside-of-measurement-range-39377)). Ground
   would have to throw enough light back over 4.5 and 6.5 m; ST's reach is a third of that.
