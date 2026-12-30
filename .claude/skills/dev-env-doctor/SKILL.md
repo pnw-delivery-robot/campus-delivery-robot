@@ -37,9 +37,6 @@ python tests/teleop_mux_check.py                  # the command mux, no simulato
 cad --version && cad telemetry status             # expect 0.11.21 and "off"
 ```
 
-Write the output to `docs/env-reports/<name>-<os>.txt` and commit it: that is how "works on all
-three OSes" is proven.
-
 ## Per OS
 
 | Machine | Route | Notes |
@@ -51,9 +48,9 @@ three OSes" is proven.
 ## Known fixes
 
 - `build_all.py` stops on a missing `scipy`, `shapely` or `pygltflib` in `cart-sim` → a separate venv with CI's
-  list: `pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless`.
+  list: `pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless "laspy[lazrs]"`.
 - `mlagents-envs` will not install → it needs Python 3.10.1 to 3.10.12: `uv venv --python 3.10.12`.
-- `CampusBatch.BuildAll` exits 2 on a fresh project → URP was just switched on: run it again.
+- `CampusBatch.BuildAll` exits 2 → URP was just switched on: run it again.
 - The Editor opens on an empty scene → `Editor/CampusSceneAutoOpen.cs` opens the campus scene when the Editor
   starts on an empty one; if not, open `Assets/Scenes/PnwHammondCampus.unity`.
 - colcon wrote `log/latest*` into the project log → `export COLCON_LOG_PATH=build/colcon_log`.
@@ -62,7 +59,7 @@ three OSes" is proven.
 ## How to verify
 
 `build_all.py`, the `unity_bridge` tests and the EditMode tests pass on a machine with Unity; `colcon build` and
-the `cart_perception` tests pass in the conda env; the report file is committed.
+the `cart_perception` tests pass in the conda env.
 
 ## Gazebo (finalized, history)
 

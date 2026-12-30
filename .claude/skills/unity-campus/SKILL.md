@@ -45,7 +45,7 @@ Code. Read `unity-cli` and `unity-pipeline` before step 3: they hold the exact f
    Exact commands: `docs/unity/life.md`, "Driving it from the CLI".
 6. **Prove it.** `CampusBatch.Report` writes a JSON (layers loaded, colliders by kind, doors with controllers,
    NavMesh area, anchor scale "1:1, X east, Z north"); `CampusBatch.Screenshot` writes the overview, the main
-   walk at eye height and the Student Union's west side. **Look at every screenshot.** Pink means a shader
+   walk at eye height, the Student Union's west side and close-ups (listed in `docs/unity/life.md`). **Look at every screenshot.** Pink means a shader
    the render pipeline lacks (run `SetUpUrp`, reimport); black means no light or a camera inside a wall.
    Then `unity test --mode editor --project-path unity/CampusSim` (exit 0 = all pass, 8 = a test failed,
    6 = no verdict: read the log).

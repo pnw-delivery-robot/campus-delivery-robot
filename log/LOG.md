@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (skills and comments made true again) · Claude, for Jih · docs/skills-true-again
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: twelve skills corrected against the code: the CAD's origin (under the middle of the drive axle), which Unity drive tests exist and that some are red, the one STEP file,
+parts that are gone (ultrasonics, LTE antenna) and one that was missing (3D LiDAR), how to run the perception tests. Comments in the Nav2, mux and launch files: what still has no sender on the
+real cart, who sends `/cmd_vel_auto`, and that a blocked cart can wait almost 4 minutes before it calls a person. Seven campus tools and checks named an old folder, `/tmp/ue`; now `build/campus`.
+Evidence: three separate reviewers checked the list of corrections first. The two YAML files parse to the same values and the two launch files are the same code without their
+docstrings; in the tools only three default folders differ. `cart_navigation` tests and the checks on links, route numbers, size and speed pass. No ROS 2 launch and no Unity run.
+Not changed: `unity_bridge/tests/csharp/run.sh` still falls back to folders of an earlier computer (it needs Mono to try); the C# comments. The exam counts comments in `cart_navigation` and
+`cart_bringup` as a new version of the program: merge this between exam runs.
 ## 2026-12-30 (pages made true again) · Claude, for Jih · docs/pages-true-again
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
 Did: 14 pages corrected against the code. Driving by hand: the cart's size, how close to the middle of a door it must be, how far it takes to stop at 2.2 m/s², and that
