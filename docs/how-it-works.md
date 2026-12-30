@@ -103,6 +103,7 @@ person is in [BLOCKERS.md](../log/BLOCKERS.md).
 | The reasons and risks written on 2 December, before the brakes | [design-v2.md](design-v2.md) |
 | The drawing as code | [the CAD](../cad/README.md) |
 | Every layer of the system and what is missing | [architecture.md](architecture.md) |
+| Which readings the programs wait for, and who sends them on the real cart | [readings-the-cart-needs.md](readings-the-cart-needs.md) |
 | The simulated campus, and how to run it | [Unity](unity/README.md), [how accurate it is](campus-accuracy.md) |
 | The made-up people on campus | [campus-crowds.md](campus-crowds.md) |
 | How the cart sees and stops | [cart_perception](../cart_perception/README.md) |

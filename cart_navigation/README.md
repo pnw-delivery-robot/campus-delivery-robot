@@ -51,6 +51,8 @@ ros2 launch cart_navigation navigation.launch.py       # with control.launch.py 
 
 ## Before it goes near the real cart
 
+Who is to send each reading, and which ready-made drivers do not fit: [the readings the cart needs](../docs/readings-the-cart-needs.md).
+
 1. **What the position needs.** `/odom` from the wheels and the gyro, `/imu`, and `/gps` in campus metres, made from
    the receiver's latitude and longitude: nothing publishes them on the real cart yet. And a saved 3D map
    from a real drive with the L2.
