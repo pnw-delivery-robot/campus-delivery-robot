@@ -2,7 +2,7 @@
 """Check the ground layer (campus_ground.glb + campus_ground_manifest.json) against the layer contract
 (docs/unity/layers.md) and against the truth layer (campus.glb), with no simulator and no Unity.
 
-    python tests/unity_look_ground_check.py --dir unity/com.pnw.campus-sim/Campus --from /tmp/ue [--json out.json]
+    python tests/unity_look_ground_check.py --dir unity/com.pnw.campus-sim/Campus --from build/campus [--json out.json]
 
 `--dir` holds the ground layer and the truth layer; `--from` is the generator run the layer was built from (for
 its surface maps, which say where the pavement is). Exits 1 if any check fails.
@@ -283,7 +283,7 @@ def jsonutility_ok(obj, path="$"):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--dir", default=str(ROOT / "unity/com.pnw.campus-sim/Campus"))
-    ap.add_argument("--from", dest="src", default="/tmp/ue")
+    ap.add_argument("--from", dest="src", default=str(ROOT / "build/campus"))
     ap.add_argument("--samples", type=int, default=240000, help="random points over all surfaces (plus every vertex)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--json", default=None)
