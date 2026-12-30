@@ -10,6 +10,7 @@ an encoder that skips counts. A first rule for that one compared wheels and tilt
 Evidence, a pretend cart written by us, never on hardware: `test/test_broken_wires.py` and `tests/broken_wires_check.py` (the real program in real time), 20 to 24 more runs a fault for the table in
 `cart_base/README.md`. Pulses end after 0.26 s at worst for the command line, 0.42 s for one encoder wire at driving speed, some seconds at a crawl; it moves 0.43 m at most until it stands.
 60 healthy carts, 90 s each: one stop for nothing, in a hard shove.
+The wiring report's fault simulator (`sims/wiring/faults.py`) knows the pin OFF now: a dead OFF pin is found at every start instead of once a month, all other rows are as before.
 Needs pull request 124 first: a program that starts to listen holds up the pulses otherwise, and the cart stops for nothing.
 Not seen: a fifth of the counts lost, or a third below 0.3 m/s. Not connected: the roll watch and the brake test before a trip. Not known: whether K8 really lets go in 0.02 s, how often a real Pi is
 late with a pulse, how late the board's current reading is.
