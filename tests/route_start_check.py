@@ -391,8 +391,15 @@ CASES = [start_before_the_route, start_late, never_started_with_the_cart_elsewhe
          driven_by_hand_past_the_end, nav2_dies_on_the_way, a_new_route_while_locked, a_new_route_while_not_sure_where_it_is]
 
 
+PROGRAM = __file__                                     # tests/route_sender_check.py drives its own cases with this file's world
+
+
+def make(name: str) -> Run:
+    return Run(RESTART if name == the_lock_goes_silent.__name__ else GIVE_UP)
+
+
 def one(name: str) -> int:
-    r = Run(RESTART if name == the_lock_goes_silent.__name__ else GIVE_UP)
+    r = make(name)
     try:
         {c.__name__: c for c in CASES}[name](r)
     finally:
@@ -434,7 +441,7 @@ def again(case, domain: int) -> int:
 
 
 def start(case, domain: int) -> subprocess.Popen:
-    return subprocess.Popen([sys.executable, __file__, "--case", case.__name__], env={**os.environ, "ROS_DOMAIN_ID": str(domain)})
+    return subprocess.Popen([sys.executable, PROGRAM, "--case", case.__name__], env={**os.environ, "ROS_DOMAIN_ID": str(domain)})
 
 
 if __name__ == "__main__":

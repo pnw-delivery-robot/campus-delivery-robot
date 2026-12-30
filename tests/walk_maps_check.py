@@ -30,6 +30,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "cart_navigation")]
 import walk_map as wm  # noqa: E402 - the path is set above
 
 from cart_navigation.settings import MARGIN  # noqa: E402 - the path is set above
+from cart_navigation.route_graph import line_of  # noqa: E402 - the path is set above
 from cart_navigation.walk_map_file import CELL, WIDER, WalkMaps, load  # noqa: E402 - the path is set above
 
 # Metres along the route, from and to, of places where the cart does not fit and that people have to look at on site. Only ever fewer. None since campus round 7:
@@ -113,7 +114,7 @@ def narrowest(p: np.ndarray, wide: np.ndarray, n: int = 8) -> list[dict]:
 
 def along_the_route(maps: WalkMaps, graph: dict, cart: dict) -> dict:
     foot, m = cart["footprint"], Map(maps.walk, maps.info)
-    p = poses(wm.line_of(graph, wm.shortest(graph)))
+    p = poses(line_of(graph, wm.shortest(graph)))
     ends, half = (foot["x_min"], foot["x_max"]), foot["half_width"]
     fits = covered(m, p, ends, half + MARGIN)
     left, right = widths(m, p)
@@ -129,7 +130,7 @@ def along_the_route(maps: WalkMaps, graph: dict, cart: dict) -> dict:
     return {"route_m": round(float(p[-1, 0]), 1), "needs_m": round(2 * (half + MARGIN), 3),
             "does_not_fit": [{"from_m": a, "to_m": b, "place": where(p, (a + b) / 2), "share_of_the_outline_free": round(float(fits[(p[:, 0] >= a) & (p[:, 0] <= b)].min()), 3),
                               "known": any(a >= u and b <= v for u, v in KNOWN)} for a, b in bad],
-            "a_way_within_reach_of_the_line_all_along": way_beside(m, wm.line_of(graph, wm.shortest(graph)), half + MARGIN),
+            "a_way_within_reach_of_the_line_all_along": way_beside(m, line_of(graph, wm.shortest(graph)), half + MARGIN),
             "bare_cart_does_not_fit": stretches(p, covered(m, p, ends, half) < 1),
             "width_m": {q: round(float(np.percentile(wide[inside], k)), 2) for q, k in (("least", 0), ("5 %", 5), ("half", 50), ("95 %", 95))},
             "narrowest": narrowest(p, np.where(inside, wide, np.inf)), "every_metre": metre,
