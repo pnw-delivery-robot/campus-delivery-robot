@@ -48,9 +48,10 @@ What Unity's pictures still show wrong:
 8. Peregrine Hall's car park: the hatched crossing has a ramp on one side and a kerb on the other.
 9. The alley at x -119 starts bluntly in lawn; small notches in the plaza walks.
 
-## Round 8 (30 December): those nine corrected
+## Round 8 (30 December): seven of those nine worked on
 
-Read again on the 2023 photo, and on the 2018 laser points for heights. In the model since `feat/campus-round-8`; not yet run in Unity.
+Read again on the 2023 photo, and on the 2018 laser points for heights. In the model since `feat/campus-round-8`. Unity ran it on 30 December (simulation only): no error,
+no new test failure, and the cart drives the route as before.
 
 | Item | What was found | Now |
 | --- | --- | --- |
@@ -59,7 +60,7 @@ Read again on the 2023 photo, and on the 2018 laser points for heights. In the m
 | 2 | Three such crossings and the car park's ladder were compared with the photo; ramps and kerbs are where the photo has them | nothing changed; the spot in Unity's picture was not found again |
 | 3 | The two drives share one paved mouth | one mouth, one dropped kerb |
 | 4 | The slope stopped short of the kerb beside it | it runs on under the kerb; the ledge is at most 14 mm |
-| 3, 173rd Street | The street carried on beyond the model with one fixed width and a square end | it leaves with the width it has at the edge, cut along the edge (`CampusLifeBuilder.cs`, not compiled yet: no Unity in the cloud) |
+| 3, 173rd Street | The street carried on beyond the model with one fixed width and a square end | it leaves with the width it has at the edge, cut along the edge (`CampusLifeBuilder.cs`). **Not good yet:** Unity still shows a thin green line across the road there and at 169th Street |
 | 5 | The photo's ramps curve with the corner; the model can only draw straight ones | open, in the list below |
 | 6 | Mouths too wide, with ragged lawn; a kerb closed off the car park behind the middle one | three mouths with the photo's curves, and a slope down into the car park |
 | 7 | A round of kerb stood alone between two ramps at (-38, 280) | the two ramps meet at the plaza's corner, as the paving on the photo does. Whether this was the picture's spot is not certain |
@@ -67,6 +68,10 @@ Read again on the 2023 photo, and on the 2018 laser points for heights. In the m
 
 A reviewer who had built nothing looked at every place. Left from that look: small steps where the lawn meets a dropped kerb, the alley south of
 y -430 about 0.7 m too narrow, a kerb jog at (-75, -33), a house walk at (-177, -438) that stops 0.6 m short of the kerb.
+
+Unity's pictures also show, for the next round: kerb ends standing as stubs on the walk at the bus lane ramp and the main crossing; a hatched
+crossing with a ramp at one end only (`car_park`); a flat dark grass bank, a sliver of grass and bushes through the rail at the Student Union's ramp;
+the car park north of 169th Street cut off straight, with ragged lawn; a sharp ramp corner in the asphalt at the plaza corner.
 
 Still missing: a north-south street along the model's west edge (its east kerb is at x -277, y -195 to -520 on the photo); the model has lawn there.
 

@@ -1,5 +1,18 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (campus round 8 in Unity: compiles, no new failure, the grass test passes) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-8
+Goal: Jih, 30 Dec: "Run round 8 now". The test only; nothing pushed.
+Did: ran 5b67c29 in Unity on Jih's Mac, in the separate copy. `build_all.py` (289 s) and `BuildAll` (27 s) pass with no compile error, `Report` 0 errors and 0 warnings.
+Tests, SIMULATION ONLY: 133 run, 130 passed, 2 failed, 1 skipped. EditMode 124 passed, 1 skipped. CartCampusTests 3 of 3. CartDriveTests 2 of 4, the two known failures (BrakeTip_TipsBeyondHandLimit; Lip_SlowCasterStall, 10 of 13 cells).
+Grass: passes with the burst Jih allowed (4.59 N.m per motor, only for driving back onto the walk). The other drives keep 2.29 N.m, and the way back at 2.29 is still run and printed beside it: on the lawn the cart gets 0.73 m where it gets 5.92 m on the walk. Whether a real motor can give the burst is for the bench.
+Route: reached in 537.2 s, 319.8 m driven, 0.00 m on lawn, at most 0.34 m off the line, pitch at most 4.8 degrees. Curbs and ramps 6 of 6. Batches 5256 (limit 5400), 5517 (5900), 1513 (1600).
+Pictures: a session that built nothing looked at 24, once, by eye. The Student Union's east ramp joins the paving at its foot and the landing at its door. Woodmar's and 169th Street's drives join their streets.
+NOT corrected, though round 8 meant to: a thin green line still crosses the road at the model's edge at 173rd Street and at 169th Street; kerbs, walks and lane paint change there at once.
+Also seen: kerb ends stand as stubs on the walk at the bus lane ramp, the main crossing and in `street_traffic`; the residence car park's hatched crossing has a ramp at one end only (`car_park`); the Union ramp's grass bank is a flat dark green,
+with a sliver of grass at the planter and bushes through the rail; the car park north of 169th Street is cut off straight; ragged lawn points there; the plaza corner's ramp has a sharp corner out in the asphalt; two drives end at a wall without a garage door.
+Not checked: flicker (still pictures). `check_cart.py --quick` was not run.
+Next: round 9 takes these, the green line first; pushing rounds 7 and 8 is Jih's choice.
+
 ## 2026-12-30 (campus round 8: what Unity's pictures of round 7 showed wrong) · Claude, the campus session in the cloud · feat/campus-round-8
 Goal: Jih, 24 Dec: "keep improving it. recursively do it til the campus is done". Outdoors only. Nothing pushed.
 Did: the Student Union's east ramp redrawn where the 2023 photo has it, a curved 1 in 13 ramp from a paved court to the bay between the two low side buildings; the 2018 laser points give the heights (the old
