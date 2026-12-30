@@ -9,6 +9,30 @@ Did: every launch file of the cart takes its messages off shared memory first (`
 come, listen, leave and crash, and is in CI.
 Evidence, SIMULATION ONLY, on a cloud computer, never a Raspberry Pi: RESULTS
 Before the real cart: the load test (`tools/pi5_load`) and this check on the Raspberry Pi itself. Drivers that are started some other way (the L2's, the C1's) need the same setting.
+
+## 2026-12-30 (fewer stops for nothing: tried, and thrown away) · Claude, for Jih · fix/false-stops
+Goal: Jih, 29 Dec: "Reproduce that, then sort every false stop by sensor and rule. Reduce them without missing one real obstacle, curb or drop-off that is caught today."
+Did: a test, frozen before any change (`tests/false_stops/`): the real stop programs drive a made-up cart past 54 kinds of real things and along clear walks. Then three rules.
+Result, SIMULATION ONLY: beside people 21 stops per 100 m became 7, with noisier guesses 58 became 10. Three agents who had not written the rules then found real misses in every one: a slow
+walker behind a companion, a stake beside a hole or a grating, a hole half covered by leaves. Repaired versions fell as well. **The stop programs are main's, unchanged.**
+Also found: of the first 13 exam trips that got stuck, 11 were at raised or sunken slabs. Of all 100 trips 2 ended at a stop for nothing, both at the first ramp, where a small edge (8 and 13 mm) made a legal ramp look too steep. The test compares two drives, and main against itself "misses" 9 of 196; so a second test gives both versions the same readings.
+Not done: the two wider findings about old test sizes in `test_sweep3d.py` and `test_core.py` (they use the cart of early December).
+Next: steering past slab edges, and a legal ramp beside a small edge. On the real parts: the 3D lidar's noise and the curb sensors' lost readings.
+
+## 2026-12-30 (one exam for the whole trip: 68 of 100 lost) · Claude, for Jih · feat/whole-trip-exam
+Goal: Jih, 29 Dec: "Build one repeatable exam for the whole SULB to Calumet Hall trip using the code on main today [...] Write the pass line and freeze the exam before running it."
+Did: `exam/`: Nav2, the position program, route_feed and the safety monitor from a checkout of this repo, unchanged and in real time, in a simulated campus with slab edges, shoves, GPS gaps of 5, 10, 20
+and 40 s, GPS lies, people and parked objects. Every guess is in `exam/guesses.yaml`. Rules, seeds and code were frozen by checksum (`exam/freeze.py`) before the run. Nothing on main was changed.
+Result, simulation only, main at `ddb6b2e`, seeds 7100 to 7199: 68 of 100 trips lost (95 % range 58 to 76), 4 of them dangerous (1.6 to 9.8), all after shoves, which it deals out seven times as often as thought. The line was 4 and none: **not passed**. Slab edges cost
+23 trips; other parked cars than on the map 16, GPS lies 14; standing at a parked object or on an open walk 5; shoves 4; GPS gaps 3; the top of a kerb ramp taken for a drop 2; 1 unclear.
+In 27 of the 34 trips lost over the position, the position was right to within 0.5 m when the cart called a person.
+Mistakes of mine on the way: version 1 was stopped after 9 trips because simulated walkers got stuck against the cart; the frozen rules that name a cause named 20 trips wrongly, so the ranking above is a second
+one, made after the run (`exam/causes_after.py`); the frozen one stands beside it in the report. Which trips were lost is the same in both.
+A second agent checked the numbers and the text and found ten faults; they are corrected.
+Evidence: `docs/reports/2026-12-30-trip-exam/`; `python -m pytest exam/tests`, 103 passed; the drives' recordings are in the project files, not here.
+Not done: no fix, as asked. The causes rest on guesses (BLOCKERS). The redrawn cart and a Raspberry Pi's speed are not in it. How often the same trip ends differently was not measured.
+Next: a fix is compared on paired trips with development seeds, then confirmed by somebody else on seeds from 7200 on.
+
 ## 2026-12-30 (the kerb check gives one figure on every computer) · Claude, for Jih · fix/kerb-same-everywhere
 Goal: the campus check failed pull requests by chance: on one map 2.51 or 2.61 % guessed kerbs, limit 2.6 % then, depending on the computer GitHub gave it.
 Found: OpenBLAS, the library under numpy, adds up in another order on another processor. In the drawn streets that moves nothing by more than a millimetre, but one kerb line then begins at another
@@ -49,6 +73,7 @@ Evidence: three separate reviewers checked the list of corrections first and dro
 The checks on links, route numbers, size and speed pass. Unity not run.
 Not changed: any code, param or test; pages that pull requests 98 and 101 change; dated reports. For the campus session: comments in `CampusPhysicsMaterials.cs`,
 `CartRunningGear.cs` and `CampusBatch.cs` still say the old thing (frictionless wheels, 0.9 for the casters too, 11 steps).
+
 ## 2026-12-30 (the route waits for Start) · Claude, for Jih · fix/route-waits-for-start
 Goal: Jih, 29 Dec: "Build them one at a time with replayable tests. Fix route_feed so it waits for Start".
 Did: `route_feed` listens to hand_drive's lock. Before Start it sends Nav2 nothing, for as long as it takes. When somebody takes the cart on the way, Nav2's goal is taken back; after the next Start the cart goes on from where it stands on the route.
