@@ -19,8 +19,8 @@ from rclpy.node import Node
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "cart_base"), str(REPO / "cart_base" / "test")]
-from cart_base.roboclaw_core import Config, Driver  # noqa: E402
-from fake_roboclaw import FakeRoboClaw  # noqa: E402
+from cart_base.roboclaw_core import Config, Driver  # noqa: E402 - found through the path above
+from fake_roboclaw import FakeRoboClaw  # noqa: E402 - found through the path above
 
 TURN, WIRE = 0.05, 0.008
 

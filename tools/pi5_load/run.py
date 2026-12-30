@@ -18,10 +18,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "exam"))
-from stack import built, versions  # noqa: E402
+from stack import built, versions  # noqa: E402 - found through the path above
 
-import verdict  # noqa: E402
-from meter import family, name  # noqa: E402
+import verdict  # noqa: E402 - found through the path above
+from meter import family, name  # noqa: E402 - found through the path above
 
 UP = "Managed nodes are active"                        # said once by each of the two lifecycle managers
 STOPS = ["safety_monitor", "front_clearance", "curb_detector", "twist_mux", "hand_drive", "motor_loop.py"]
@@ -59,14 +59,11 @@ def named(words: list[str]) -> list[int]:
 
 def stop(p: subprocess.Popen) -> None:
     for how, wait in ((signal.SIGINT, 8), (signal.SIGTERM, 3), (signal.SIGKILL, 3)):
-        try:
+        with contextlib.suppress(ProcessLookupError):
             os.killpg(p.pid, how)
+        with contextlib.suppress(subprocess.TimeoutExpired):
             p.wait(wait)
             return
-        except ProcessLookupError:
-            return
-        except subprocess.TimeoutExpired:
-            continue
 
 
 def main() -> None:

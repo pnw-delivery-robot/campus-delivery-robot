@@ -23,6 +23,7 @@ if [ "$(uname -m)" = aarch64 ]; then
         tar -xjf "$MAMBA_ROOT_PREFIX/$file" -C "$MAMBA_ROOT_PREFIX" bin/micromamba
     fi
 fi
+if [ -d /proc/device-tree ] && [[ " $* " != *" --cloud "* ]]; then python3 "$here/meter.py" --can-you; fi
 export MAMBA_EXE="$mamba"
 in_env() { "$mamba" run -n cart-sim "$@"; }
 if ! in_env python -c "import rclpy, small_gicp, vision_msgs, nav2_msgs" 2> /dev/null; then bash "$repo/exam/setup.sh"; fi

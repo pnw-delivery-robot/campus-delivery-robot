@@ -2,7 +2,8 @@
 
     python player.py RECORDING OUT --up FILE        # run.py starts it
 
-Writes OUT/planted.txt: "when what" by the steady clock: 2d or 3d for an obstacle, cloud for every turn of the L2, and "end why" as its last line.
+Writes OUT/planted.txt: "when what" by the steady clock: 2d or 3d for an obstacle, cloud for every turn of the L2,
+asked and answered for a route, and "end why" as its last line.
 """
 from __future__ import annotations
 
@@ -24,10 +25,10 @@ from std_msgs.msg import Empty
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "exam"))
-from campus import Campus  # noqa: E402
-from cart_node import CartNode  # noqa: E402
-from make_recording import KINDS  # noqa: E402
-from sensors import turn  # noqa: E402
+from campus import Campus  # noqa: E402 - found through the path above
+from cart_node import CartNode  # noqa: E402 - found through the path above
+from make_recording import KINDS  # noqa: E402 - found through the path above
+from sensors import turn  # noqa: E402 - found through the path above
 
 FASTER = 5.55 / 5                                      # the exam's L2 turns 5 times a second, the maker's 5.55 (params/cart.yaml): the trip is played so much faster
 LEVELS = 10                                            # /imu ten times as often as the exam sends it: 100 a second, as params/cart.yaml says
@@ -49,7 +50,7 @@ class Player(CartNode):
         self.wall = ((np.c_[np.full(len(y), self.wall_x), y, z] - l2[:3]) @ turn(*l2[3:])).astype("<f4")      # base_link -> the lidar's own frame
         self.planted = (out / "planted.txt").open("w", encoding="utf-8")
         self.until, self.next = {"2d": 0.0, "3d": 0.0}, {"2d": math.inf, "3d": math.inf}
-        self.router, self.route_next, self.routes = ActionClient(self, ComputeRoute, "compute_route"), math.inf, 0
+        self.router, self.route_next = ActionClient(self, ComputeRoute, "compute_route"), math.inf
 
     def _plant(self, which: str) -> bool:
         """Does an obstacle stand there now? Writes down when a new one is sent for the first time"""
@@ -90,14 +91,20 @@ class Player(CartNode):
     def ask_route(self) -> None:
         """What Andre's rerouting and a new destination ask of the Route Server"""
         now = time.monotonic()
-        if now < self.route_next or not self.router.server_is_ready():
+        if now < self.route_next:
             return
-        self.route_next, self.routes = now + ROUTE_EVERY, self.routes + 1
+        self.route_next = now + ROUTE_EVERY
+        self.planted.write(f"{now:.4f} asked\n")
         goal = ComputeRoute.Goal(use_poses=True, use_start=True)
         goal.start.header.frame_id = goal.goal.header.frame_id = "map"
         for pose, place in ((goal.start.pose, self.told), (goal.goal.pose, self.end)):
             pose.position.x, pose.position.y, pose.orientation.w = place[0], place[1], 1.0
-        self.router.send_goal_async(goal)
+        self.router.send_goal_async(goal).add_done_callback(self._route_taken)
+
+    def _route_taken(self, sent) -> None:
+        if sent.result().accepted:
+            sent.result().get_result_async().add_done_callback(
+                lambda done: self.planted.write(f"{time.monotonic():.4f} answered {len(done.result().result.route.nodes)}\n"))
 
     # ---- the whole run
     def play(self, rows: np.ndarray, go_on) -> None:

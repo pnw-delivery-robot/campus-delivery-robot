@@ -1,5 +1,16 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (can one Raspberry Pi 5 run the whole cart) · Claude, for Jih · feat/pi5-load-test
+Goal: Jih, 29 Dec: "write a load test for the Raspberry Pi 5 running Nav2, position and routing together: CPU, memory, temperature and worst-case delay, with a pass
+line set first", and on 30 Dec "Check the Pi first". The parts are bought from 10 January.
+Did: `tools/pi5_load/`: one command that plays a whole trip to every program of the cart, plants obstacles, and holds the run against a pass line committed before the first run.
+A second agent tried to break it and found ten things; the ones in the test are repaired.
+Evidence, A CLOUD COMPUTER WITH MADE-UP SENSORS, NOT TESTED ON HARDWARE: @EV
+Found: a raw saved 3D map is far too big for a Pi of any size (about 270 bytes a point while it loads), it must be thinned on a laptop first. `lidar_obstacles` does work
+nobody uses while there is no Jetson. No launch file gives the stop programs priority. nav2_route refuses the committed route graph for its empty fields (known since 26 Dec).
+Not touched: the cart's own programs and launch files, and `exam/`.
+Next: run the one command on the real Pi 5 the day it arrives, before anything is bolted down.
+
 ## 2026-12-27 (the position program brought up to date and merged) · Claude, for Jih · feat/cart-position
 Goal: Jih, 27 Dec: "ok sure to all", to "Position, PR 95: merge it after 91?", asked with "8 of 95 planted faults still got the cart lost without it noticing".
 Did: the steering branch (pull request 91) with today's `main` merged in. Clashes only in pages and this log. `docs/how-it-works.md` and `docs/architecture.md` now say what

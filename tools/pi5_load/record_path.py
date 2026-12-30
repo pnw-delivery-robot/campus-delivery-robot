@@ -17,8 +17,8 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "exam"))
-import drive  # noqa: E402
-import trip as t  # noqa: E402
+import drive  # noqa: E402 - found through the path above
+import trip as t  # noqa: E402 - found through the path above
 
 FIELDS = ("x", "y", "heading", "lean_roll", "lean_pitch", "v", "w", "wheel_v", "going")
 

@@ -39,6 +39,9 @@ plants an obstacle 0.4 m ahead every few seconds and takes the time until the sa
 It shows memory well and speed badly. As root, `--cloud --slow 0.5 --memory-mb 3400` halves every core and holds the programs to what a 4 GB board has left.
 A result from there is an estimate and never a result of the Pi.
 
+Two options try out what helps when a computer is too slow: `--stops-first` gives the stop programs priority over the rest, and `--leave-out lidar_obstacles`
+goes without a program. They say so in the result: a run with them says nothing about the cart as it is on `main`.
+
 ## What it cannot show
 
 The real drivers of the L2, C1, GPS and RoboClaw, the radio link of the pad, a camera, vibration, and a summer day. The stop itself also needs the wheels

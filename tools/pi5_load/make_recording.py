@@ -16,7 +16,7 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "exam"))
-import drive  # noqa: E402
+import drive  # noqa: E402 - found through the path above
 
 KINDS = ("odom", "level", "gps", "cloud", "scan", "tof")
 INDEX = np.dtype([("t", "f8"), ("kind", "i4"), ("at", "i8"), ("many", "i4")])        # s since the route was given; numbers of 4 bytes in data.bin
@@ -34,7 +34,8 @@ class Paper:
         data = np.concatenate([np.ravel(np.asarray(q, "<f4")) for q in numbers])
         self.index.append((self.t, KINDS.index(kind), self.at, len(data)))
         self.at += len(data)
-        self.file.write(data.tobytes())
+        if self.file is not None:
+            self.file.write(data.tobytes())
 
     def say_odom(self, place, v, w) -> None:
         self.keep("odom", place, [v, w])

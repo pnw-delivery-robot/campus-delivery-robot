@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import contextlib
+import functools
 import json
 import os
 import subprocess
@@ -61,6 +62,22 @@ def own_memory(pid: int) -> int:
     return 0
 
 
+@functools.cache
+def throttle_files() -> list[Path]:
+    """The firmware's own file, without Raspberry Pi's tools. Looked for once: the tree is large"""
+    return list(PROC.parent.glob("sys/devices/platform/soc*/**/get_throttled"))
+
+
+def throttled() -> str | None:
+    """The firmware's word, 0x0 when all is well: the low 4 bits are now, bits 16 to 19 are since the board was switched on"""
+    for file in throttle_files():
+        with contextlib.suppress(OSError):
+            return "0x" + file.read_text(encoding="utf-8").strip().removeprefix("0x")
+    with contextlib.suppress(OSError, subprocess.SubprocessError):
+        return subprocess.run(["vcgencmd", "get_throttled"], capture_output=True, text=True, check=True, timeout=2).stdout.strip().split("=")[-1]
+    return None
+
+
 def board() -> dict:
     """What only the Pi can say"""
     out = {}
@@ -68,8 +85,9 @@ def board() -> dict:
         out["celsius"] = int(Path("/sys/class/thermal/thermal_zone0/temp").read_text(encoding="utf-8")) / 1000
     with contextlib.suppress(OSError, ValueError):
         out["mhz"] = int(Path("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq").read_text(encoding="utf-8")) // 1000
-    with contextlib.suppress(OSError, subprocess.SubprocessError):
-        out["throttled"] = subprocess.run(["vcgencmd", "get_throttled"], capture_output=True, text=True, check=True, timeout=2).stdout.strip().split("=")[-1]
+    word = throttled()
+    if word is not None:
+        out["throttled"] = word
     return out
 
 
@@ -94,7 +112,7 @@ def main() -> None:
             is_now = {pid: threads(pid) for pid in ours}
             for pid, each in is_now.items():
                 with contextlib.suppress(OSError):
-                    names.setdefault(pid, name(pid))
+                    names[pid] = name(pid)             # each time: a program just started still has its parent's name
                 old = was.get(pid, {})
                 used = [(n - old.get(tid, 0)) / HZ / seconds for tid, n in each.items()] if old else []
                 if used:
@@ -117,5 +135,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--can-you"]:                  # run.sh asks before it begins: a run without these can never pass
+        have = board()
+        sys.exit(None if {"celsius", "throttled"} <= have.keys() else f"This board does not say how hot it is or whether it is throttled ({have}). It needs vcgencmd: Raspberry Pi OS has it; on Ubuntu try: sudo apt install libraspberrypi-bin")
     with contextlib.suppress(KeyboardInterrupt):       # run.py ends it this way
         main()

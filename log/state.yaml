@@ -64,7 +64,7 @@ known_issues:
   - order_list_31_of_43_lines_have_no_product_chosen   # docs/order-plan-v4.csv
   - motor_shaft_strength_over_bumps_unknown   # goBILDA publishes no steel and no sideways load; hand estimate, docs/reports/2026-12-24-motor-5204/; BLOCKERS
   - nothing_localises_the_real_cart   # 26 Dec: a position program exists, simulation only; nothing publishes /odom, /imu or /gps and there is no saved 3D map
-  - pi5_carrying_nav2_not_measured
+  - pi5_carrying_everything_not_measured_on_a_real_pi   # 30 Dec: probably enough with 4 GB, estimated on a cloud computer; docs/ideas/2026-12-30-pi5-load.md; run tools/pi5_load/run.sh on the board
   - gamepad_checked_with_fake_joy_only
   - bluetooth_pad_frozen_rule_0p3_s_stops_a_stick_held_at_its_end_stop_untested_with_a_real_thumb   # docs/drive-by-hand.md; off with pad_link:=usb
   - time_for_the_pi_to_notice_a_dead_bluetooth_pad_not_measured   # 20 s by the Bluetooth default; the frozen-pad rule covers it meanwhile
