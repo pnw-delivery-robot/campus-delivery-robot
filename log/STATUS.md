@@ -34,6 +34,7 @@ nothing about Unity.
 | The trip exam (`exam/`) | working, **not passed**: the real Nav2, position program, route_feed and safety monitor in a simulated campus lose 68 of 100 whole trips (58 to 76), 4 of them dangerous (all shoves, dealt seven times as often as thought); the line is 4 and none. Slab edges cost 23, losing its place 34 ([report](../docs/reports/2026-12-30-trip-exam/README.md)) |
 | Ask the cart why it stopped | working on a pretend cart ([result](../docs/ideas/2026-12-25-ros-mcp.md)) |
 | Overview docs, agent skills, code checks, CI | working. GitHub does not protect `main` yet |
+| What the real cart still lacks | working: every reading with nobody to send it, on one page ([list](../docs/readings-the-cart-needs.md)) |
 | Computer setup | in progress: Linux checked, Mac partly, Windows not |
 | Team goals, decision logger | in progress: goals are GitHub issues; the logger reads the chat daily, and its first approved decision reached this log on 24 December |
 
