@@ -61,7 +61,7 @@ no new test failure, and the cart drives the route as before.
 | 3 | The two drives share one paved mouth | one mouth, one dropped kerb |
 | 4 | The slope stopped short of the kerb beside it | it runs on under the kerb; the ledge is at most 14 mm |
 | 3, 173rd Street | The street carried on beyond the model with one fixed width and a square end | it leaves with the width it has at the edge, cut along the edge (`CampusLifeBuilder.cs`). **Not good yet:** Unity still shows a thin green line across the road there and at 169th Street |
-| 5 | The photo's ramps curve with the corner; the model can only draw straight ones | open, in the list below |
+| 5 | The photo's ramps curve with the corner; the model can only draw straight ones | round 9: the west corner's foot follows the corner as a straight line; the east corner is still square |
 | 6 | Mouths too wide, with ragged lawn; a kerb closed off the car park behind the middle one | three mouths with the photo's curves, and a slope down into the car park |
 | 7 | A round of kerb stood alone between two ramps at (-38, 280) | the two ramps meet at the plaza's corner, as the paving on the photo does. Whether this was the picture's spot is not certain |
 | 9 | The alley goes through to 173rd Street | drawn to the street with its own mouth; the notch in the walk west of the Student Union filled |
@@ -72,6 +72,9 @@ y -430 about 0.7 m too narrow, a kerb jog at (-75, -33), a house walk at (-177, 
 Unity's pictures also show, for the next round: kerb ends standing as stubs on the walk at the bus lane ramp and the main crossing; a hatched
 crossing with a ramp at one end only (`car_park`); a flat dark grass bank, a sliver of grass and bushes through the rail at the Student Union's ramp;
 the car park north of 169th Street cut off straight, with ragged lawn; a sharp ramp corner in the asphalt at the plaza corner.
+
+Round 9 (30 December) closes the open sides of ramps. The green line at the street edges is gone, and a kerb narrows to nothing where the ramp beside it reaches the walk.
+The hatched crossing in the residence car park is as the photo has it: it leads to an island's kerb.
 
 Still missing: a north-south street along the model's west edge (its east kerb is at x -277, y -195 to -520 on the photo); the model has lawn there.
 
@@ -91,6 +94,7 @@ the campus frame's origin.
 | Gyte, north-east landing | a step or level |
 | Access aisles at (-81, 338), (148, 314) | the aisle ends at a kerb and the photo shows no ramp |
 | All 21 aisles that got a ramp | a ramp, or level with the car park |
+| Residence car park, island at (235, -496) | whether the kerb is lowered where the hatched crossing meets it |
 | 169th Street, north crossings (x -268, -172, -72, 27, 127, 226, 328) | red warning strips at the ramps, yes or no |
 | 173rd Street, west edge (-276, -364) | ramp and landing under the tree |
 | 172nd Street at Ontario and Wicker, 171st at Ontario | sidewalk and ramps under the trees |
