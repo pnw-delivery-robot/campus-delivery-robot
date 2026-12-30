@@ -19,8 +19,22 @@ reason: a drop-off needs an edge, an obstacle something in front, and the second
 **The line: 0 drives LATER, apart from drives in which the old version's reason is shown to be noise, each named and traced in the report.**
 `missed.py` is still run and reported as it is, by its own line. For things that stand still and for edges its 0 stands.
 
-The rule for people beside took more than the three tries that `PASS_LINE.md` allows, all on building seeds. The verdict seeds and the `HELD` cases
-were not looked at before the change was committed.
+## What the attackers broke
+
+Two agents who did not write the change attacked its first version (commit cb0958c, three rules) with cases of their own. Both found real misses,
+so by the line above:
+
+- **The rule for people beside is thrown away.** It looked at whether the side of a person nearest to the cart comes nearer, because legs that
+  change places look like walking in. In 15 of 896 of the attacker's drives the cart touched somebody whom main avoids on the same readings: a slow
+  walker hidden behind a nearer companion, and somebody who steps out and comes back within a second. It had also taken more than the three
+  tries that `PASS_LINE.md` allows. `safety_monitor.py` and the tracker are main's again.
+- **The rule for lidar noise was repaired.** A hole made the lidar look noisy, and a stake of 15 cm beside it passed as noise (3 of 40 touched).
+  Now the noise is one number for the sensor, not for the place, and never more than earlier clouds said.
+- **The rule for lost curb readings was made much stricter.** It let the cart onto dark slots of 15 cm. Now two losses in a row, three in five, or one
+  on each side are a drop, as on main; only two losses with a good reading between them are not.
+
+Their cases that the bench can draw are `FOUND_STILL` and `FOUND_EDGES` in `cases.py`. The first verdict seeds (5000 on) had been used by then, so
+the verdict on the repaired version runs on seeds 7000 on. The `HELD` cases were still unseen.
 
 ## The frozen programs were tidied once
 

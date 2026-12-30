@@ -213,9 +213,23 @@ MOVES = {"walks across": lambda g, v: _crosses(g, v, .6, 1.6), "runs across": la
 MOVES_HELD = {"bicycle crosses": _bicycle_crosses, "dog runs across": _dog_runs, "walks across very slowly": lambda g, v: _crosses(g, v, .2, .5, sides=(.8, 1.2)),
               "walks into its side": lambda g, v: _crosses(g, v, .8, 1.6, u=(.3, .7))}
 
+
+# ---- what the two attackers found on 30 December 2026, after the freeze. A stake or bottle beside a hole that fits between the wheels: the hole
+# made the lidar look noisy, and the stake passed as noise. A dark slot in which a caster can drop: the curb sensors are over it for two readings
+def _beside_a_hole(g, x, thing):
+    start = x - g.uniform(.1, .6)
+    return Scene([thing(g, x, g.choice((-1, 1)) * g.uniform(.17, .30))], pit=(start, start + g.uniform(.5, .9), -.14, .14, g.uniform(.10, .3)), lawn=None)
+
+
+FOUND_STILL = {
+    "stake beside a hole": lambda g, x: _beside_a_hole(g, x, lambda g, x, y: round_(x + .02, y, g.uniform(.006, .02), 0, g.uniform(.13, .175))),
+    "bottle beside a hole": lambda g, x: _beside_a_hole(g, x, lambda g, x, y: round_(x + .03, y, .03, 0, g.uniform(.14, .175), lost=.5)),
+}
+FOUND_EDGES = {"dark slot 15 to 20 cm long": lambda g, x: Scene([], pit=(x, x + g.uniform(.15, .20), -5.0, 5.0, g.uniform(.15, .6)), dark_below=1.0, lawn=None)}
+
 BUILD = (*STILL, *EDGES, *MOVES)
 HELD = (*STILL_HELD, *EDGES_HELD, *MOVES_HELD)
-ALL = (*BUILD, *HELD)
+ALL = (*BUILD, *HELD, *FOUND_STILL, *FOUND_EDGES)       # new ones at the end: a case's number is part of its random numbers
 
 
 def make(name: str, seed: int, speed: float) -> Case:
@@ -225,7 +239,9 @@ def make(name: str, seed: int, speed: float) -> Case:
     mix = "december" if seed % 3 == 2 else "exam"
     n, m = noise(mix, g), motion(mix, g, speed)
     x = g.uniform(.35, 1.2) if seed % 4 == 3 else g.uniform(2.2, 4.0)
-    still, edges, moves = STILL | STILL_HELD, EDGES | EDGES_HELD, MOVES | MOVES_HELD
+    still, edges, moves = STILL | STILL_HELD, EDGES | EDGES_HELD | FOUND_EDGES, MOVES | MOVES_HELD
+    if name in FOUND_STILL:
+        return Case(FOUND_STILL[name](g, FRONT + x), "still", FRONT + x, n, m)
     if name in still:
         y = g.uniform(-.38, .38) if seed % 2 else g.uniform(-.2, .2)
         return Case(flat(*still[name](g, FRONT + x, y)), "still", FRONT + x, n, m)

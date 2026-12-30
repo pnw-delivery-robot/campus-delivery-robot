@@ -42,7 +42,7 @@ class CurbDetector(Node):
         self.declare_parameter("caution_slope", 0.04)       # half a legal ramp: slow down from here
         self.declare_parameter("caution_speed", 0.5)
         self.declare_parameter("window", 3)
-        self.declare_parameter("lost_enough", 3)            # so many of one more readings without an answer are a drop (core.only_lost); 2: as until 30 Dec 2026
+        self.declare_parameter("lone_losses", True)         # two answers lost with a good one between them are no drop (core.lone_losses); False: as until 30 Dec 2026
         self.declare_parameter("calibrate_samples", 30)
         self.declare_parameter("silent_after", 0.4)
         self.declare_parameter("drop_height", 0.08)         # core.tof_near_height: a legal ramp stays above it
@@ -56,7 +56,7 @@ class CurbDetector(Node):
         self.zero = {"left": 0.0, "right": 0.0}
         w = self.get_parameter("window").value
         self.buf = {"left": deque(maxlen=w), "right": deque(maxlen=w)}
-        self.lost = {"left": deque(maxlen=10), "right": deque(maxlen=10)}     # did that reading come back without an answer?
+        self.lost = {"left": deque(maxlen=5), "right": deque(maxlen=5)}     # did that reading come back without an answer?
         self.state = {"left": "calibrating", "right": "calibrating"}
         self.age = {"left": core.DataAge(), "right": core.DataAge()}
         self.seen = {}
@@ -96,7 +96,8 @@ class CurbDetector(Node):
             self.state[side] = core.classify_slope(None if med == math.inf else med, self.zero[side], g("slope_limit"))
             low = math.isfinite(near) and height < -g("drop_height")
             self.lost[side].append(slope is None and not late and not low)     # a late reading or low ground is no chance loss
-            if self.state[side] == "drop" and core.only_lost(self.buf[side], self.lost[side], self.zero[side], g("slope_limit"), g("lost_enough")):
+            if self.state[side] == "drop" and g("lone_losses") and core.lone_losses(
+                    self.buf[side], self.lost[side], self.lost["right" if side == "left" else "left"], self.zero[side], g("slope_limit")):
                 self.state[side] = "ok"
             self.side_drop[side].publish(Bool(data=self.state[side] == "drop"))
         self._report(g)

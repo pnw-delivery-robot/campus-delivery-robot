@@ -5,7 +5,6 @@ Frames: base_link is x forward, y left, z up, origin on the ground under the mid
 from __future__ import annotations
 
 import math
-from collections import deque
 from dataclasses import dataclass, field
 
 
@@ -124,8 +123,7 @@ class Track:
     width: float = 0.3
     hits: int = 1
     t_last: float = 0.0
-    near_side: deque = field(default_factory=lambda: deque(maxlen=13))  # (t, x, y) of their point nearest to the cart's line, by note_near_sides
-    at: tuple = (0.0, 0.0)                                              # where it was measured last, not filtered
+    history: list = field(default_factory=list)
 
     @property
     def speed(self):
@@ -166,10 +164,9 @@ class Tracker:
             tr.width = 0.7 * tr.width + 0.3 * w
             tr.hits += 1
             tr.t_last = t
-            tr.at = x, y
         for di, (x, y, w) in enumerate(dets):
             if di not in used_d:
-                self.tracks.append(Track(self.next_id, x, y, width=w, t_last=t, at=(x, y)))
+                self.tracks.append(Track(self.next_id, x, y, width=w, t_last=t))
                 self.next_id += 1
         self.tracks = [tr for tr in self.tracks if t - tr.t_last <= self.max_age]
         return [tr for tr in self.tracks if tr.hits >= self.confirm and tr.t_last == t]
@@ -266,16 +263,19 @@ def classify_slope(slope, zero=0.0, limit=RAMP_SLOPE + 0.035):
     return "ok"
 
 
-def only_lost(slopes, lost, zero, limit, enough):
-    """Are the last readings of one curb sensor no more than an answer or two that never came, with no sign of a fall?
+def lone_losses(slopes, lost, others, zero, limit):
+    """Are the last readings of one curb sensor good ones with a lost answer here and there? Then the ground was seen, and it did not fall.
 
-    slopes: the last three, inf where nothing came back or the ground right ahead lies low; lost: which of the last few had no answer.
-    False, so a drop, as soon as one of them measured a fall, or when `enough` of the newest `enough` + 1 went without an answer: ground too deep
-    or too dark to answer does that at once, a reading lost by chance stands alone. 2 is how it was until 30 December 2026."""
+    slopes: the last three, inf where nothing came back or the ground right ahead lies low; lost: which of the last few had no answer;
+    others: the same of the sensor on the other side. False, so a drop, when one of them measured a fall, when two in a row went without an answer (a deep edge, a dark slot across the path)
+    or three of the last five did (weeds over a ditch), or when the other side lost one as well (a narrow slot across the path)."""
     lost = list(lost)
+    if any(others):
+        return False
     if any(not gone and slope - zero > limit for slope, gone in zip(slopes, lost[-len(slopes):])):
         return False
-    return sum(lost[-enough - 1:]) < enough
+    pair = any(a and b for a, b in zip(lost[-3:], lost[-2:]))
+    return not pair and sum(lost[-5:]) < 3
 
 
 # ---------------------------------------------------------------- safety corridor
@@ -363,51 +363,6 @@ def moving_things(tracks, pose, age, min_speed=0.4, fastest=7.0, max_width=1.2):
             vx, vy = to_base(tr.vx, tr.vy, (0.0, 0.0, pose[2]))
             out.append((x, y, vx, vy, tr.width / 2))
     return out
-
-
-def note_near_sides(tracks, points, pose, t, reach=0.45):
-    """Write down for every track seen at time t which of the points round it lies nearest to the line that the cart drives along.
-
-    A lidar sees legs. When one hides the other, or two tracks swap legs, a track jumps sideways by a leg's distance and looks like somebody who
-    walks in at half a metre a second. The side of a person that is nearest to the cart does not jump. points: (x, y, ...) in base_link."""
-    for tr in tracks:
-        if tr.t_last == t:
-            x0, y0 = to_base(tr.at[0], tr.at[1], pose)
-            side = [(abs(y), x, y) for x, y, *_ in points if abs(x - x0) <= reach and abs(y - y0) <= reach]
-            if side:
-                _, x, y = min(side)
-                tr.near_side.append((t, *to_fixed(x, y, pose)))
-
-
-def _speed_towards(seen, still):
-    """(time, distance) of the last scans -> how fast the distance shrinks, m/s: by all of them, or by the newest step once that is more than noise"""
-    t0, y0 = sum(t for t, _ in seen) / len(seen), sum(y for _, y in seen) / len(seen)
-    fit = -sum((t - t0) * (y - y0) for t, y in seen) / sum((t - t0) ** 2 for t, _ in seen)
-    (t1, y1), (t2, y2) = seen[-2:]
-    return max(0.0, fit, (y1 - y2) / (t2 - t1) if y1 - y2 > 1.5 * still else 0.0)
-
-
-def coming_nearer(track, pose, lately=0.25, still=0.015, jump=0.10, walks=0.4):
-    """How fast does the near side of whoever this track follows come nearer to the cart's line? -> (m/s, metres to the line now, does it surely
-    walk in?); 0 m/s when it is no nearer than it was before the last quarter second. None when that can't be told yet: then the track's own speed
-    has to do.
-
-    The newest step counts as soon as it is more than noise, so somebody who steps in is seen at once. A single jump of more than `jump` can be a
-    step in or a leg that comes out from behind the other: the next scan tells. Surely: two fresh steps of over 5 cm, at a walk."""
-    seen = [(t, abs(to_base(x, y, pose)[1])) for t, x, y in track.near_side]
-    now = [q for q in seen if track.t_last - q[0] < lately]
-    before = seen[:len(seen) - len(now)]
-    if len(before) < 2 or not now:
-        return None
-    edge, was = min(y for _, y in now), min(y for _, y in before)
-    if was - edge <= still:
-        return 0.0, edge, False
-    steps = [a[1] - b[1] for a, b in zip(seen, seen[1:]) if track.t_last - b[0] < 2 * lately]
-    big, inward = max(steps), sum(step for step in steps if step > 0)
-    if big > jump and inward - big <= jump / 2:
-        return None
-    speed, fresh = _speed_towards([before[-1], *now], still), sorted(steps[-len(now):])
-    return speed, edge, len(before) >= 4 and len(fresh) > 1 and fresh[-2] > jump / 2 and was - edge > jump and speed > walks
 
 
 def time_to_touch(things, v, w, body, margin=0.12, horizon=1.8, step=0.1):
