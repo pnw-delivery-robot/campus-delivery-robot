@@ -1,4 +1,4 @@
-"""Where did somebody stand still with the receiver? For measuring the map's offset on campus (README.md). ROS-free.
+"""Where did somebody stand still with the receiver? For measuring the map's offset on campus (docs/gps.md). ROS-free.
 
     python3 -m cart_sensors.gps_stands walk.nmea
 

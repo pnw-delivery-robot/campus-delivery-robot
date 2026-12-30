@@ -162,11 +162,16 @@ def a_good_stretch(c: Check) -> None:
 
 def corrections(c: Check) -> None:
     c.receiver.told = b""
-    rtcm = bytes([0xD3, 0, 19]) + bytes(range(22))
-    for data in (b"$PQTMRESTOREPAR*13\r\n", rtcm):
+    rtcm = bytes.fromhex("D300133ED7D30202980EDEEF34B4BD62AC0941986F33360B98")
+    for data in (b"$PQTMRESTOREPAR*13\r\n", b"\xd3\x00\x13$PQTMRESTOREPAR*13\r\n" + bytes(3), rtcm):
         c.corrections.publish(UInt8MultiArray(data=data))
     c.run(1)
-    c.case("corrections go through to the receiver, text does not", rtcm in c.receiver.told and b"RESTORE" not in c.receiver.told)
+    c.case("corrections go through to the receiver, text does not, dressed up or not", rtcm in c.receiver.told and b"RESTORE" not in c.receiver.told)
+    c.receiver.told = b""
+    c.corrections.publish(UInt8MultiArray(data=rtcm * 600))          # the network was away, and now 15 kB come at once
+    gps, words = c.run(2)
+    c.case("a burst of corrections goes through whole, and the port is not lost over it", c.receiver.told == rtcm * 600 and len(gps) >= 9
+           and all(claims(m) for _, m in gps), bytes=len(c.receiver.told), state=words[-1])
 
 
 def frozen_and_pulled_out(c: Check) -> None:
@@ -203,6 +208,13 @@ def killed_and_held_up(c: Check, settings: dict) -> None:
     c.case("the computer hangs for 3 s: what comes then is stamped with its own time", worst < .05 and len(gps) >= 9, worst_m=round(worst, 3), fixes=len(gps))
 
 
+def full_disk(c: Check, settings: dict) -> None:
+    c.start(**{**settings, "record": "/dev/full"})
+    c.until(lambda: c.gps)
+    gps, _ = c.run(3)
+    c.case("the disk is full while it records: the fixes go on", c.program.poll() is None and len(gps) >= 13, fixes=len(gps))
+
+
 def not_checked_and_played_back(c: Check, settings: dict) -> None:
     c.start(**{**settings, "datum_checked": "false"})
     c.until(lambda: c.gps)
@@ -215,7 +227,8 @@ def not_checked_and_played_back(c: Check, settings: dict) -> None:
     c.start(**settings, replay=recording)
     c.until(lambda: c.gps)
     gps, words = c.run(12)
-    c.case("the recording that it made, played back", len(gps) > 40 and any(claims(m) for _, m in gps), fixes=len(gps), state=words[-1])
+    c.case("the recording that it made, played back, and the state says what it is", len(gps) > 40 and any(claims(m) for _, m in gps)
+           and "A RECORDING" in words[-1], fixes=len(gps), state=words[-1])
 
 
 def main() -> int:
@@ -228,10 +241,11 @@ def main() -> int:
         corrections(c)
         frozen_and_pulled_out(c)
         killed_and_held_up(c, settings)
+        full_disk(c, settings)
         not_checked_and_played_back(c, settings)
     finally:
         c.stop()
-    passed = all(r["pass"] for r in c.results) and len(c.results) == 15
+    passed = all(r["pass"] for r in c.results) and len(c.results) == 17
     print(json.dumps({"all_pass": passed, "cases": c.results}, indent=1))
     return 0 if passed else 1
 

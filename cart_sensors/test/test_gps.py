@@ -11,7 +11,7 @@ from cart_sensors import gps_fix
 from cart_sensors.gps_fix import CENTIMETRES, OFF, ON, ORIGIN, PER_DEGREE, SETTINGS, TO_NAD83, Receiver, on_map
 from cart_sensors.gps_replay import Replay
 from cart_sensors.gps_stands import stands
-from cart_sensors.nmea import Lines, day_seconds, is_rtcm, read_estimate, read_gga, sentence
+from cart_sensors.nmea import Lines, day_seconds, read_estimate, read_gga, rtcm, sentence
 
 TODAY = datetime(2027, 1, 20, tzinfo=timezone.utc).timestamp()
 TRAVEL = .08                                           # s that the made-up bytes take to get here
@@ -72,6 +72,8 @@ def test_damaged_sentences_give_nothing():
         gga = data.split(b"\r\n")[0]
         for bad in (gga.replace(b",N,", b",S,") + b"\r\n", gga[:-9] + b"\r\n", gga[20:] + b"\r\n", gga[:-2] + b"\r\n", gga[:-2] + b"ZZ\r\n"):
             assert Receiver().hear(bad, utc, TODAY + utc) == []
+        one_digit = gga[:24] + bytes([gga[24] ^ 1]) + gga[25:]
+        assert Receiver().hear(one_digit + b"\r\n", utc, TODAY + utc) == []      # half a kilometre or some metres beside: only the sum tells
 
 
 @pytest.mark.parametrize("change", [("4135", "9935"), ("4135", "4175"), ("4135", ""), ("4135", "nan"), (",N,", ",,"), ("120000.0", "250000.0"), ("120000.000", ""),
@@ -130,6 +132,21 @@ def test_the_datum_shift_is_the_one_the_building_report_used(monkeypatch):
 def test_each_kind_of_fix_gets_the_shift_of_its_datum(source, quality, station, shifted):
     (place, fix), *_ = hear(Receiver(source), drive(.2, quality=quality, station=station, noise=0))
     assert (fix.x - place[0], fix.y - place[1]) == pytest.approx(TO_NAD83 if shifted else (0, 0), abs=1e-3)
+
+
+def test_the_shift_has_the_sign_and_size_of_a_surveyed_station():
+    """The NGS sheet of INGG in south-east Indiana gives the same bolt both ways: ITRF (IGS08, 2005.0, moving 15 mm a year west and 0.7 mm north) and
+    NAD83(2011). https://www.ngs.noaa.gov/corsdata/coord/coord_08/ingg_08.coord.txt. A wrong sign would put every fix 2.7 m off."""
+    second, years = math.radians(1 / 3600), 2027 - 2005
+    east = (53.76067 - 53.73714) * second * 6378137 * math.cos(math.radians(39.36)) + .0150 * years
+    north = (35.41599 - 35.44361) * second * 6358000 - .0007 * years
+    assert pytest.approx((east, north), abs=.15) == TO_NAD83                      # 280 km from campus the shift is 0.1 m another
+
+
+@pytest.mark.parametrize("offset", [(99.5, 0.0), (2.5, -2.5), (math.nan, 0.0), (0.0, math.inf)])
+def test_an_offset_that_can_only_be_a_typing_mistake_is_refused(offset):
+    with pytest.raises(ValueError, match="typing mistake"):
+        Receiver(checked=True, offset=offset)
 
 
 def test_the_measured_offset_is_added_to_every_kind_of_fix():
@@ -194,10 +211,24 @@ def test_a_jump_while_it_claims_to_be_fixed_costs_the_trust_for_five_seconds():
     assert all(trusted[25:100]) and not any(trusted[100:125]) and not any(trusted[140:165]) and all(trusted[165:])
 
 
-def test_a_long_gap_is_no_jump():
-    told = drive(80)
-    heard = hear(Receiver(checked=True), told[:100] + told[300:])
+def test_a_short_gap_costs_nothing():
+    told = drive(40)
+    heard = hear(Receiver(checked=True), told[:100] + told[104:])                 # 1 s from one fix to the next
     assert all(sure(f) for _, f in heard[25:])
+
+
+@pytest.mark.parametrize("away", [1.4, 5, 10, 40])
+@pytest.mark.parametrize("meanwhile", ["nothing", "float"])
+def test_a_fixed_place_that_comes_back_wrong_is_not_believed_at_once(away, meanwhile):
+    """Under trees it loses the fixed place, and comes back "fixed" 1.5 m beside it. A cart may have driven that far meanwhile, so it is no jump to be seen"""
+    told, back = [], NOON + 20 + away
+    for t, p, d in drive(100):
+        if NOON + 20 <= t < back:
+            d = epoch(t, p, quality=5, own=.3) if meanwhile == "float" else b""
+        told.append((t, p, d if t < back else epoch(t, p + (np.array([1.5, 0]) if t < back + 4 else 0))))        # 4 s later it sees its mistake
+    heard = hear(Receiver(checked=True), [q for q in told if q[2]])
+    assert not any(sure(f) for p, f in heard if error(p, f) > .5)
+    assert all(sure(f) for _, f in heard[-100:])
 
 
 # ---- frozen, late, restarted -----------------------------------------------------------------------------------------
@@ -233,6 +264,29 @@ def test_bytes_that_wait_three_seconds_in_a_busy_computer_get_their_true_age_or_
         assert error(along(wake - f.age - NOON), f) < .07
     after = hear(r, told[115:])
     assert len(after) == 35 and all(f.age == pytest.approx(TRAVEL, abs=.01) for _, f in after)
+
+
+@pytest.mark.parametrize("held_up", [.8, 1.5, 3.0])
+def test_fixes_that_all_come_late_from_now_on_never_claim_centimetres(held_up):
+    """Something on the way holds every single one up: the program can't tell how old they are, and the cart is somewhere else by then"""
+    r, told = Receiver(checked=True), drive(60)
+    hear(r, told[:75])
+    late = [(along(t + held_up - f.age - NOON), f) for t, _, d in told[75:] for f in r.hear(d, 1000 + t + held_up, TODAY + t + held_up)]
+    assert late and not any(sure(f) and error(p, f) > .1 for p, f in late) and not any(sure(f) for _, f in late)
+    assert "comes late" in r.state(1000 + NOON + 60 + held_up)
+    quick = hear(r, [(t + 60, p, epoch(t + 60, p)) for t, p, _ in drive(20)])
+    assert all(sure(f) for _, f in quick[30:])
+
+
+def test_a_leap_second_costs_five_seconds_and_nothing_else():
+    r, heard = Receiver(checked=True), []
+    texts = [clock_text(86380 + n / 5) for n in range(100)] + [f"235960.{2 * n}00" for n in range(5)] + [clock_text(n / 5) for n in range(60)]
+    for n, text in enumerate(texts):
+        place = np.random.default_rng(n).normal(size=2) * .01
+        said = [q[1:].split(b"*")[0].decode().replace("000000.000", text) for q in epoch(0, place).split(b"\r\n") if q]
+        heard += r.hear(b"".join(map(sentence, said)), 1000 + n / 5, TODAY + n / 5)
+    assert len(heard) == len(texts)
+    assert all(f.age <= .1 for f in heard) and all(sure(f) for f in heard[-30:])
 
 
 @pytest.mark.parametrize(("wrong_by", "age"), [(0.0, .08), (-400 * 86400.0, .08), (-400 * 86400.0 - 1234.5, .1), (5.0, .1), (-1.0, .1)])
@@ -300,9 +354,16 @@ def test_silence_has_a_reason():
     assert r.state(8.1) == "silent: the receiver sends no GGA sentences"
 
 
-def test_only_corrections_go_through_to_the_receiver():
-    assert is_rtcm(bytes([0xD3, 0, 19]) + bytes(22))
-    assert not any(map(is_rtcm, (b"", b"\xd3", b"$PQTMRESTOREPAR*13\r\n", b"SOURCETABLE 200 OK", bytes([0xD3, 0xFF]) + bytes(20))))
+def test_only_whole_corrections_go_through_to_the_receiver():
+    station = bytes.fromhex("D300133ED7D30202980EDEEF34B4BD62AC0941986F33360B98")         # message 1005, the example in the RTCM 3 standard
+    assert rtcm(station) == station and rtcm(b"ICY 200 OK\r\n" + station + station[:9] + station) == station * 2
+    spoiled = station[:8] + b"\x00" + station[9:]
+    hidden = b"\xd3\x00\x13$PQTMRESTOREPAR*13\r\n" + bytes(3)
+    for bad in (b"", b"\xd3", spoiled, station[:-1], hidden, b"$PQTMRESTOREPAR*13\r\n", b"SOURCETABLE 200 OK", bytes([0xD3, 0xFF]) + bytes(20)):
+        assert rtcm(bad) == b""
+    assert rtcm(hidden + station) == station
+    noise = np.random.default_rng(6).integers(0, 256, 20000, np.uint8).tobytes()
+    assert rtcm(noise) == b""
 
 
 # ---- recordings ------------------------------------------------------------------------------------------------------
@@ -320,7 +381,7 @@ def test_a_recording_comes_back_whole_and_at_its_own_pace(tmp_path):
         now[0] += .04
     assert first == said and len(heard) == 80
     assert max(b - a for (a, _), (b, _) in zip(heard, heard[1:])) == pytest.approx(4.2, abs=.05)
-    assert all(sure(f) for _, f in heard[30:])
+    assert all(sure(f) for _, f in heard[30:40] + heard[65:]) and not any(sure(f) for _, f in heard[40:64])
 
 
 def test_a_file_that_is_no_recording_says_so(tmp_path):

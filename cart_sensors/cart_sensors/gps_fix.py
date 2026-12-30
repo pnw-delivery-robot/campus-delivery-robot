@@ -29,6 +29,7 @@ CORRECTIONS_IN = {"nad83": (0.0, 0.0), "itrf": TO_NAD83}
 SATELLITE_STATIONS = "9001", "9002"                    # corrections by satellite (BeiDou B2b, Galileo HAS): ITRF, some 0.2 m, even if it says "float"
 UNCHECKED = 0.9                                        # m on each axis: as much as we are off if one of the two is taken for the other
 CHECKED = 0.12                                         # m: three corners, each read off the photo to 0.2 m
+FARTHEST = 3.0                                         # m: an offset over this is a typing mistake. The datum trap (1.33 m) and what the photo moved (0.9 m) fit in
 
 # ---- what may be believed
 RATE = 5                                               # fixes sent per s: what cart_position was tested with
@@ -39,6 +40,7 @@ FLOOR = {4: 0.5, 5: 0.5, 2: 1.0, 1: 1.5}               # m: no fix is better tha
 NAMES = {4: "fixed", 5: "float", 2: "satellite-corrected", 1: "plain"}
 FASTEST, SLACK = 2.0, 0.15                             # m/s and m: a fixed place that moves more has jumped
 AGREE = 5.0                                            # s without a jump until centimetres are believed (again)
+HOLE = 1.05                                            # s without a fixed place: whether it jumped meanwhile, nobody can tell. A second allows 2 m already
 OFF_CAMPUS = 3000.0                                    # m from the origin
 QUIET = 1.5                                            # s without a fix after which the state says "silent"
 
@@ -48,6 +50,7 @@ LATE = 0.5                                             # s behind the quickest f
 QUICKEST = 0.3                                         # s: most that a fix takes to get here; a computer clock that says otherwise is wrong
 DELAY = 0.1                                            # s it takes, when the computer's clock can't tell. GUESS: to be measured
 DRIFT = 1e-4                                           # s per s that two clocks may part, at most
+BACKLOG = 10.0                                         # s: fixes that stay behind by more are no backlog, the receiver's clock was set (leap seconds: 18)
 
 # ---- the receiver's settings. They are lost when it loses power, so they are sent again whenever its estimates are missing
 ON, OFF = ("GGA,1", "GST,1", "PQTMEPE,1,2"), ("GSV,0", "GSA,0", "GLL,0", "VTG,0", "RMC,0")
@@ -81,6 +84,7 @@ class Clock:
         self.last: float | None = None                 # UTC of the last fix
         self.ours = self.apart = 0.0                   # our clock then; ours minus the receiver's
         self.behind_since: float | None = None
+        self.unsure = False                            # the fixes stay behind, and whether the way or the receiver's clock is to blame can't be told
 
     def age(self, utc: float, ours: float, computer: float) -> tuple[float, float, str]:
         """ours: s of a clock that never jumps; computer: s of the computer's clock, which may.
@@ -93,6 +97,7 @@ class Clock:
         if step == 0 and not first:
             return behind, 0.0, "again"
         if step < 0 or behind < -LATE or self._stays_behind(behind, ours):
+            self.unsure = step > 0 and LATE < behind < BACKLOG             # a clock that runs back was set, that is no backlog
             wrong, self.apart, behind = "jumped", ours - utc, 0.0
         elif behind < 0:
             self.apart, behind = self.apart + behind, 0.0
@@ -100,11 +105,12 @@ class Clock:
             self.apart += min(behind, DRIFT * (ours - self.ours))
         self.last, self.ours = utc, ours
         quickest = day_part(computer - utc) - behind
+        self.unsure = self.unsure and not 0 <= quickest <= QUICKEST                  # the computer's clock says that they are quick again
         age = behind + (quickest if 0 <= quickest <= QUICKEST else DELAY)
         return age, step, wrong or ("late" if behind > LATE else "")
 
     def _stays_behind(self, behind: float, ours: float) -> bool:
-        """For 3 s: that is no backlog, the receiver's clock was set back"""
+        """For 3 s: that is no hiccup. Either the receiver's clock was set back or something on the way holds every fix up"""
         if behind <= LATE:
             self.behind_since = None
         elif self.behind_since is None:
@@ -115,6 +121,8 @@ class Clock:
 class Receiver:
     def __init__(self, corrections_in: str = "nad83", checked: bool = False, offset: tuple[float, float] = (0.0, 0.0)):
         """corrections_in: how the base stations count, "nad83" or "itrf"; checked: a person measured `offset` (m, east and north, to add to every fix) on campus"""
+        if not math.hypot(*offset) <= FARTHEST:        # NaN too
+            raise ValueError(f"the map's offset {offset} is no number or over {FARTHEST:.0f} m: a typing mistake?")
         self.shift, self.checked, self.offset = CORRECTIONS_IN[corrections_in], checked, offset
         self.lines, self.clock = Lines(), Clock()
         self.estimates: dict[str, tuple[tuple[float, float], int]] = {}              # (east, north) in m, and for how many more fixes it holds
@@ -153,8 +161,8 @@ class Receiver:
         age, step, wrong = self.clock.age(g.clock, ours, computer)
         if wrong == "jumped":
             self.agreed = 0.0
-        elif wrong:
-            self.why = "the receiver's clock stands still" if wrong == "again" else "the fixes come late, the computer is too busy"
+        elif wrong == "again":
+            self.why = "the receiver's clock stands still"
             return None
         x, y = on_map(g.lat, g.lon)
         if math.hypot(x, y) > OFF_CAMPUS:
@@ -168,6 +176,9 @@ class Receiver:
         shift = self.shift if based else TO_NAD83
         x, y = x + shift[0] + self.offset[0], y + shift[1] + self.offset[1]
         jump = self._steady(g, x, y, step) if g.quality == 4 else 0.0
+        if wrong == "late":                            # too old to use, but it shows that the place went on without a jump
+            self.why = "the fixes come late, the computer is too busy"
+            return None
         doubts = self._doubts(g, own, based)
         self._say(g, own, doubts, jump)
         if 0 <= day_part(g.clock - self.sent_clock) < .95 / RATE:
@@ -184,8 +195,12 @@ class Receiver:
     def _steady(self, g: Gga, x: float, y: float, step: float) -> float:
         """Does this fixed place follow from the one before? -> m that it jumped, or 0"""
         before, self.trusted_at = self.trusted_at, (g.clock, x, y)
-        moved = math.hypot(x - before[1], y - before[2]) if before else 0.0
-        if before and moved > SLACK + FASTEST * abs(day_part(g.clock - before[0])):
+        since = abs(day_part(g.clock - before[0])) if before else 0.0
+        if before is None or since > HOLE:
+            self.agreed = 0.0
+            return 0.0
+        moved = math.hypot(x - before[1], y - before[2])
+        if moved > SLACK + FASTEST * since:
             self.agreed = 0.0
             return moved
         self.agreed += min(max(step, 0.0), 1.0)
@@ -197,7 +212,8 @@ class Receiver:
         says = [(g.quality != 4, NAMES[g.quality]), (not based and g.quality == 4, "corrected by satellite"),
                 (own is None, "it gives no error of its own"), (own is not None and max(own) > SMALL, "its own error is too big"),
                 (not g.corrections_age <= FRESH, "its corrections are old, or of unknown age"),
-                (round(self.agreed, 2) < AGREE, f"it started or jumped less than {AGREE:.0f} s ago")]
+                (self.clock.unsure, "it comes late, and how late can't be told"),
+                (round(self.agreed, 2) < AGREE, f"it started, was away or jumped less than {AGREE:.0f} s ago")]
         return [word for wrong, word in says if wrong]
 
     def _variance(self, g: Gga, own: tuple[float, float] | None, doubted: bool) -> tuple[float, float]:

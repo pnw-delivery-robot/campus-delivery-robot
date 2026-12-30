@@ -95,6 +95,26 @@ def read_estimate(f: list[str]) -> tuple[float, float] | None:
     return (east, north) if east > 0 and north > 0 else None          # 0.0: older firmware writes too few digits, and no fix is perfect
 
 
-def is_rtcm(data: bytes) -> bool:
-    """Begins like a correction message (RTCM 3). Keeps text, such as an error page or a command, out of the receiver."""
-    return len(data) > 5 and data[0] == 0xD3 and data[1] < 4
+def _crc_step(crc: int) -> int:
+    for _ in range(8):
+        crc = crc << 1 ^ (0x1864CFB if crc & 0x800000 else 0)
+    return crc
+
+
+CRC24 = [_crc_step(first << 16) & 0xFFFFFF for first in range(256)]         # CRC-24Q, the sum at the end of every RTCM 3 message
+
+
+def rtcm(data: bytes) -> bytes:
+    """The whole, undamaged correction messages (RTCM 3) in it, one behind the other; all else is left out. Keeps text, such as an error page or a command
+    that resets the receiver, away from it, also when it is wrapped up to look like a correction."""
+    out, at = b"", data.find(b"\xd3")
+    while 0 <= at <= len(data) - 6:
+        end = at + 6 + ((data[at + 1] & 3) << 8 | data[at + 2])
+        message = data[at:end]
+        crc = 0
+        for byte in message:
+            crc = (crc << 8 & 0xFFFFFF) ^ CRC24[crc >> 16 ^ byte]
+        whole = data[at + 1] < 4 and end <= len(data) and crc == 0           # over a message with its own sum behind it, the sum is 0
+        out += message if whole else b""
+        at = data.find(b"\xd3", end if whole else at + 1)
+    return out

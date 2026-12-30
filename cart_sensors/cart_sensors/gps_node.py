@@ -25,12 +25,14 @@ from std_msgs.msg import String, UInt8MultiArray
 
 from cart_sensors.gps_fix import Fix, Receiver
 from cart_sensors.gps_replay import Replay
-from cart_sensors.nmea import is_rtcm
+from cart_sensors.nmea import rtcm
 from cart_sensors.serial_port import SerialPort
 
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 UNKNOWN = 1e6                                          # variance of the height and the angles, which nobody measures here
 LOOK = 0.04                                            # s between two looks at the port
+BITE = 1000                                            # bytes written at one look, 25000 a second: a port takes only some thousand at once, and one that is full counts as lost
+OLD = 20000                                            # bytes of corrections that wait: more is a backlog of old ones, worth nothing
 STATUS = {4: NavSatStatus.STATUS_GBAS_FIX, 5: NavSatStatus.STATUS_GBAS_FIX, 2: NavSatStatus.STATUS_SBAS_FIX, 1: NavSatStatus.STATUS_FIX}
 SATELLITES = NavSatStatus.SERVICE_GPS | NavSatStatus.SERVICE_GLONASS | NavSatStatus.SERVICE_COMPASS | NavSatStatus.SERVICE_GALILEO
 
@@ -43,11 +45,12 @@ class GpsNode(Node):
         self.replay = self.declare_parameter("replay", "").value                      # a file of raw bytes instead of the port
         record = self.declare_parameter("record", "").value                           # write the raw bytes to this file as well
         corrections_in = self.declare_parameter("corrections_in", "nad83").value      # how the base stations count: "nad83" (InCORS) or "itrf"
-        checked = self.declare_parameter("datum_checked", False).value                # true once the offset was measured on campus: cart_sensors/README.md
+        checked = self.declare_parameter("datum_checked", False).value                # true once the offset was measured on campus: docs/gps.md
         offset = [self.declare_parameter(name, 0.0).value for name in ("offset_east", "offset_north")]       # m to add to every fix
         self.receiver = Receiver(corrections_in, checked, (offset[0], offset[1]))
         self.record: BinaryIO | None = open(record, "ab") if record else None         # noqa: SIM115 - open as long as the program runs
         self.port: SerialPort | Replay | None = None
+        self.waiting = b""                             # for the receiver, whole messages one behind the other
         self.trouble, self.try_at, self.told_at, self.kind = "the port is not open yet", 0.0, 0.0, ""
         self.gps = self.create_publisher(PoseWithCovarianceStamped, "/gps", 10)
         self.fix = self.create_publisher(NavSatFix, "/gps/fix", 10)
@@ -69,11 +72,11 @@ class GpsNode(Node):
             for fix in self.receiver.hear(data, at, computer.nanoseconds * 1e-9):
                 self._send(fix, computer)
             self._write(self.receiver.wants(at))
+            self._feed()
         except OSError as e:
             data = b""
             self._lost(e)
-        if self.record and data:
-            self.record.write(data)
+        self._keep(data)
         self._tell(now)
 
     def _open(self) -> None:
@@ -84,6 +87,7 @@ class GpsNode(Node):
             self.trouble = f"the port does not open: {e}"
             return
         self.receiver.restarted()
+        self.waiting = b""
 
     def _lost(self, e: OSError) -> None:
         self.trouble = f"the port is gone: {e}"
@@ -94,16 +98,34 @@ class GpsNode(Node):
 
     def _write(self, data: bytes) -> None:
         if data and self.port:
-            self.port.write(data)
+            self.waiting += data
+
+    def _feed(self) -> None:
+        """A bite of what waits, so that a burst of corrections does not fill the port up"""
+        bite, self.waiting = self.waiting[:BITE], self.waiting[BITE:]
+        if bite and self.port:
+            self.port.write(bite)
 
     def _correct(self, data: bytes) -> None:
-        if not is_rtcm(data):
-            self.get_logger().warning("what came on the corrections topic does not begin like RTCM 3: thrown away", throttle_duration_sec=10)
+        good = rtcm(data)
+        if len(good) < len(data):
+            self.get_logger().warning("not all that came on the corrections topic is whole RTCM 3 messages: the rest is thrown away", throttle_duration_sec=10)
+        if len(self.waiting) + len(good) > OLD:
+            self.get_logger().warning("corrections come faster than the receiver takes them: the old ones are thrown away", throttle_duration_sec=10)
+            self.waiting = b""
+        self._write(good)
+
+    def _keep(self, data: bytes = b"") -> None:
+        """Into the recording. A full disk ends the recording, never the program"""
+        if self.record is None:
             return
         try:
-            self._write(data)
+            self.record.write(data) if data else self.record.flush()
         except OSError as e:
-            self._lost(e)
+            self.get_logger().error(f"the recording ends here: {e}")
+            record, self.record = self.record, None
+            with suppress(OSError):
+                record.close()
 
     # ---- what goes out
     def _send(self, f: Fix, now: Time) -> None:
@@ -130,6 +152,8 @@ class GpsNode(Node):
             word = f"silent: {self.trouble}"
         elif isinstance(self.port, Replay) and self.port.over and word.startswith("silent"):
             word = "silent: the recording is over"
+        if isinstance(self.port, Replay):
+            word += " (A RECORDING, not the receiver)"
         kind = word.split()[0]
         if kind == self.kind and now - self.told_at < 1:
             return
@@ -137,8 +161,7 @@ class GpsNode(Node):
             self.get_logger().info(word)
         self.kind, self.told_at = kind, now
         self.state.publish(String(data=word))
-        if self.record:
-            self.record.flush()
+        self._keep()
 
 
 def main():

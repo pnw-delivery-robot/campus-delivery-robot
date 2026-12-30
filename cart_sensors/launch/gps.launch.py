@@ -1,4 +1,4 @@
-"""The GPS receiver on /gps. NOT TESTED ON HARDWARE: see cart_sensors/README.md before the first start.
+"""The GPS receiver on /gps. NOT TESTED ON HARDWARE: see cart_sensors/docs/gps.md before the first start.
 
     ros2 launch cart_sensors gps.launch.py port:=/dev/serial/by-id/usb-1a86_...
 
