@@ -6,6 +6,42 @@ Did: `docs/readings-the-cart-needs.md`: each reading, who needs it, how often, w
 Evidence, a cloud computer without a simulator: all four launch files started and every topic without a sender listed; pretend senders switched off one at a time: zero speed after 0.30 to 0.52 s, but never for `/imu` and `/gps`, and with `/odom` never heard the cart drives.
 Next: the curb sensors' program (nobody makes one that reads two zones), then the two lidar drivers, which need Jih's yes to install.
 
+## 2026-12-30 (the campus build runs what it can side by side) · Claude, for Jih · perf/campus-build
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: `tools/unity_look/build_all.py` starts each program as soon as the files it reads are written, instead of one after another. `--jobs 1` is the old way.
+Every check starts only after the last file. A failure stops the others and ends the build with that program's exit code.
+Evidence: all five campus files byte for byte those of the old way, into an empty folder and into one with spoiled files of an older build; the JSON files differ only in date, commit and folder.
+17 tests: every program waits for what it reads, whichever is the slowest, and each failure ends the build with an error; three planted mistakes are caught. On a 4-core cloud computer, busy with other work:
+530 s, where the same steps one after another add up to 866 s. The checks together may take 9 GB of memory: `--jobs 1` on a small computer.
+## 2026-12-30 (a check that never ran, and tests side by side) · Claude, for Jih · fix/checks-that-check
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Found: `tests/campus_buildings_check.py` looks whether the route runs through a wall, a column, steps or a bench. In CI nobody gave it a route: it wrote "not checked" and passed.
+Did: CI hands it the route it builds one step earlier (`--route`), and a missing file is an error. New: a route cut short, or with its ends somewhere else, fails. The cart's half width comes from
+`params/cart.yaml` (0.277; the copy here said 0.27). Eight tests hold bad routes against it; the real route passes (1,312 points). The generator's two Gazebo-only options and OpenCV are gone from that job.
+Also: `cart_base`'s and `cart_perception`'s tests run side by side, one file per worker. Not freely: `test_sweep3d.py` shares one random generator, and 2 of its tests fail now and then in another order
+(over 300 other seeds a curb beside the cart stops it for nothing in 65: a lead for the false stops). The same 415 tests run.
+## 2026-12-30 (the wiring check in a sixth of the time) · Claude, for Jih · perf/wiring-check
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: `faults.py`, the check of every fault in the drawn stop circuit, asked for the state of each wire and contact again in every pass, 387 million times. Now it works
+them out once per round and follows a list of neighbours. No rule, fault or limit changed. It now stops with an error if the relays never come to rest; before, it went on.
+Evidence, sums on a drawing, nothing built: the same printed table to the byte in all three modes, every pair of faults included; about 170 s before, 25 s after, on a 4-core cloud computer.
+A same table proves little: two wrong solvers print it too (found by a second agent). So `solver_check.py` runs the old solver beside the new one and compares every relay after every
+step: every single fault and some 60 pairs in three circuits, 2.1 million steps, no difference, and eight planted wrong solvers are all caught. A sample of it runs in every wiring check.
+Corrected: `faults.txt` was older than its program: 79 lines had the start test's old messages. No fault changed from held to not held.
+For the wiring thread: a new relay or radio stop goes into `E`, `COIL` and `ARM` as before.
+## 2026-12-30 (the copy check misses fewer copies) · Claude, for Jih · fix/copy-detector
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: `tools/quality` compared the telling pieces of two functions with all their pieces, so an exact copy made of everyday code went unseen, such as a 27-line function
+in two building files. It now compares like with like: 53 pairs in the repository, 20 before, none of those lost.
+Also: the advice `# noqa: COPY` never worked. A copy that has to stay now says so beside its name: `# copy on purpose: the reason`; without a reason it does not count.
+Evidence: comparing every pair of functions the slow way finds the same 53; two new tests fail without the fix; no new finding in this change. Old copies fail nobody: only new ones do.
+Two of the last eleven code merges (73 and 85) would have been asked for such a reason.
+## 2026-12-30 (the cart's environment lacked a package) · Claude, for Jih · fix/cart-environment
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Found: `environment.yml` had no `vision_msgs` since Gazebo left with it (D-024), so `lidar_obstacles` and `camera_fusion` end at once in the documented environment. The whole-trip exam met it for real.
+No test saw it: the unit tests put a pretend package in its place. The safety monitor does not need it.
+Did: the package added; `robot-state-publisher`, which nothing starts, removed. New in CI: `tests/ros_programs_import_check.py` loads all nine programs of `cart_perception` and `cart_navigation` with the real packages.
+
 ## 2026-12-30 (campus rounds 7 and 8 go to main) · Claude, the campus session in the cloud · feat/campus-round-8
 Did: Jih chose "Put both on main" on 30 Dec. Both rounds joined with main (9adfb41), no conflict. The route map's point numbers changed again: 336 points, 800 links; whoever loads it must take the new file.
 Evidence: `check_cart.py --quick`, not run before, has no failure (7 pass, 2 below aim, 2 not run); buildings, kerb evidence, crowds, route numbers and docs links pass; no new quality finding. The model is the one Unity ran at 5b67c29.
