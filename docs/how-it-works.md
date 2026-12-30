@@ -31,7 +31,7 @@ Every claim in this repo should fit one of these levels. A higher level is never
 | 4. Follow the path | ROS 2's navigation package, Nav2, steers along the route and round what stands on it. With no way round, the cart calls a person | Simulated, with a made-up cart and lidar and a position that is nearly right. In Unity a simple path follower does it | [steering](../cart_navigation/README.md), [Unity cart tests](unity/python-bridge.md#the-cart-in-play-mode-tests) |
 | 5. See what is ahead | A flat LiDAR looks 0.30 m above the ground, a 3D LiDAR looks for benches, two small sensors look for curbs. A camera may come later: the first cart has none | Simulated in the old simulator, Gazebo. Not in Unity | [perception](../cart_perception/README.md) |
 | 6. Stop in time | The safety monitor sits between every command and the motors. It slows the cart, or stops it for obstacles and curbs | Simulated in Gazebo; its code tests pass. The newer rules, such as stopping when a sensor goes silent, have only run on a computer | [the rules](cart-explained.md#how-it-sees-and-decides-to-stop) |
-| 7. Turn the wheels | A Raspberry Pi tells the motor controller how fast each of the two wheels should turn | Calculated: our program `wheels` drives a pretend motor controller and reports how far the wheels went. Its motors stay off unless a person starts it with them on | [the software](cart-explained.md#the-software-on-the-cart) |
+| 7. Turn the wheels | A Raspberry Pi tells the motor controller how fast each of the two wheels should turn | Calculated: our program `wheels` drives a pretend motor controller and reports how far the wheels went. It obeys no driving command unless a person starts it that way. On a bench without the stop circuit the motors are live even so | [the software](cart-explained.md#the-software-on-the-cart) |
 | 8. Hand it over | Someone takes the delivery out at Calumet Hall's glass entrance (D-025) | Idea | |
 
 A person walks beside the cart the whole time, with a hand near the stop.
@@ -54,7 +54,7 @@ has been tried.
 
 ## Which computer does what
 
-Two computers, joined by one USB cable (D-015, D-033; that link has not been tried). One rule decides what runs where: **the cart must drive, steer and stop with
+Two computers, joined by one USB cable (D-015, D-033; that link has not been tried, and since 30 December the cart's programs talk only inside the Pi, so it has to be built first). One rule decides what runs where: **the cart must drive, steer and stop with
 the Jetson switched off, or not there at all.** We have no Jetson yet and hope to borrow one.
 
 | | Raspberry Pi 5 (4 GB): the robot computer | Jetson Orin Nano: the AI computer |
@@ -72,8 +72,8 @@ also drive from a Raspberry Pi ([sources](reports/2026-12-02-bare-bones-design/R
 - **The AI is for a stuck cart.** It chooses between waiting, going round, taking another route or calling the person. It never reverses
   the cart, because nothing looks behind it. Whatever it picks goes through the safety monitor. It is being tested in simulation only,
   and nothing in this repo does it yet.
-- **Not measured on a real Pi 5: whether it is fast enough** for everything together. On a cloud computer slowed to its likely speed, a whole trip kept every limit and used 1.6 GB, so 4 GB is
-  probably enough. At the slow end of the estimate the stops were still in time, but the processor was over our limit ([record](ideas/2026-12-30-pi5-load.md)). The old way out was to move Nav2's
+- **Not measured on a real Pi 5: whether it is fast enough** for everything together. On a cloud computer slowed to its likely speed, a recorded trip played back kept every limit and used 1.6 GB, so 4 GB is
+  probably enough. The real sensors' drivers were not in it, and the slowdown may be too kind. At the slow end of the estimate the stops were still in time, but the processor was over our limit ([record](ideas/2026-12-30-pi5-load.md)). The old way out was to move Nav2's
   planner to the Jetson. That no longer works, because the cart must run without one. No other way out is chosen, so the test runs the day the board arrives.
   TurtleBot 4's manual says that Nav2 runs much better on a bigger computer.
 
@@ -82,12 +82,12 @@ also drive from a Raspberry Pi ([sources](reports/2026-12-02-bare-bones-design/R
 | If this fails | What should happen | True today? |
 | --- | --- | --- |
 | The AI computer | The cart keeps driving on its LiDAR and curb sensors, and can still change its route | Driving: simulated in Gazebo. Changing the route: idea |
-| A sensor or the commands go silent | The cart stops. If it is a LiDAR, a person can creep the cart home with a button held | In code, yes: tests pass, and it did so in ROS 2 on a computer. No real sensor yet |
+| A sensor or the commands go silent | The cart stops. If it is a LiDAR, a person can creep the cart home with a button held. **Two exceptions today:** a silent GPS, because the LiDAR and wheels carry on; and wheel readings that never came at all, until that check (`require_odom`) is switched on | In code, yes: tests pass, and it did so in ROS 2 on a computer. No real sensor yet |
 | The Raspberry Pi or its cable | The motor controller stops by itself | **Only with a pretend controller.** Our program sets the controller's timeout and checks it. It also holds the brakes open with a pulse 40 times a second, so a program that hangs lets them close ([cart_base](../cart_base/README.md)) |
 | Someone presses the stop button on a ramp | The cart stops and stays put | **On paper.** A spring brake on each drive wheel holds it twice over by our sums, just what we want and nothing to spare. None is bought ([how it stops](cart-explained.md#how-it-stops)) |
-| The battery is empty, a wire comes off, or a motor runs away | The motors lose power and the brakes clamp | **On paper, and in code with a pretend cart.** A broken wire to the motor controller, or of one wheel sensor at driving speed, closes the brakes and the cart moves 0.4 m at most. A wheel sensor that skips a fifth of its counts is not noticed. A runaway motor still moves the cart 0.3 to 0.5 m on the flat and up to 0.7 m down a steep ramp (simulated), so everyone keeps 1.5 m away |
+| The battery is empty, a wire comes off, or a motor runs away | The motors lose power and the brakes clamp | **On paper, and in code with a pretend cart.** A broken wire to the motor controller, or of one wheel sensor at driving speed, closes the brakes: the cart moves 0.4 m at most and turns up to 30 degrees. **A wheel sensor that loses part of its counts is worse:** with a third missing the cart went up to 5 m, and a fifth or less is not noticed. A runaway motor that is noticed in time still moves the cart 0.3 to 0.5 m on the flat and up to 0.7 m down a steep ramp; 6 of 60 shorted motors were noticed late, and the worst wheel rolled 3 m first (simulated). Everyone keeps 1.5 m away, which does not cover that worst case |
 | Another program starts, crashes, or a laptop looks in over weak Wi-Fi | Nothing: the safety monitor goes on sending | Fixed on 30 December, simulated: before, it could fall silent for up to 2 s, or for as long as the laptop's radio was jammed. The cart's programs talk only inside the Pi now, so a laptop looks in through `ssh` ([why](../cart_perception/README.md)) |
-| One brake does not hold | Nobody notices while driving. The start test should find it, and then nobody drives | Program tests only. One brake alone does not hold the loaded cart on a steep ramp: with one dead, nobody drives |
+| One brake does not hold | Nobody notices, while driving or before. A brake test before each trip is written, but not connected: until it is, a person checks both brakes by hand | Tried on a pretend cart only. One brake alone does not hold the loaded cart on a steep ramp: with one dead, nobody drives |
 | The gamepad dies or goes out of range | The cart stops, and does not start again by itself | While a person drives: in code, yes, with a pretend gamepad. **While it drives itself: no**, not until the remote stop is built, and that is a drawing |
 | GPS near a building or under a roof | The 3D LiDAR on the saved map and the wheels carry it on. When it is not sure where it is, it stands still, and calls a person after 30 s | Only [simulated](ideas/2026-12-26-position.md). A wrong GPS or a shove can still fool it: 8 of 95 planted faults did. In the trip exam it lost 34 of 100 trips here. Three switches that cure most of it are in the code, turned off until they are confirmed ([record](ideas/2026-12-30-position-parked-cars.md)) |
 
@@ -127,7 +127,7 @@ Two real measurements matter more than any new simulation: the height of the lip
 | Sensors | a camera only | LiDARs, curb sensors, camera, motion sensor, perfect GPS | our programs for the wheels, motion sensor, GPS and curb sensors have met pretend parts only; the two LiDARs' drivers are not installed ([every reading](readings-the-cart-needs.md)); each sensor's measured place | Perception, Mechatronics |
 | Seeing and stopping | none | obstacles, curbs, the safety monitor | a camera detector, depth | Perception |
 | **Knowing where it is** | **told its true position** | **told its true position** | the program exists and ran in [a light simulator of its own](../cart_navigation/README.md#where-the-cart-is). Missing: real parts feeding it, and a saved map from a real drive | Perception, Routing |
-| **Steering along the route** | a simple path follower | a simple path follower | Nav2 ran in the same light simulator; long pieces of the route miss their pass line. A walk map is made from the campus model and the whole route fits on it. Missing: a drive on that map, a try in Unity, a timing on a real Pi | Perception, Routing |
+| **Steering along the route** | a simple path follower | a simple path follower | Nav2 ran in the same light simulator; long pieces of the route miss their pass line. A walk map is made from the campus model and the whole route fits on it; the last 26 m are a guess. Missing: a drive on that map, a try in Unity, a timing on a real Pi | Perception, Routing |
 | Routing | the map's route, 325.5 m | the map, and its link to the planner | **a program that sends the route to the cart: nobody has written it**; rerouting on the cart, a second route | Routing |
 | Running it | build, report and pictures from a command line | headless runs | start on boot, network, LTE | Comms, Perception |
 | Scoring | pass lines for the cart, none for seeing | scored against the truth | scoring from recorded real drives | Perception |

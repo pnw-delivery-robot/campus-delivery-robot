@@ -53,7 +53,7 @@ stop.
 | Something is in front | It slows down, then stops, whoever drives. The one exception: with **both** LiDARs dead and a person creeping it home, only a drop-off stops it, so that person is the brake |
 | Very close to a curb | It sees the drop, and only lets the cart back away |
 | Something close beside it | It refuses a turn that would swing the cart into it |
-| Someone walks in from the side | It stops if they would meet within 1.8 s. This needs wheel speeds, which nothing sends yet |
+| Someone walks in from the side | It stops if they would meet within 1.8 s. This needs wheel speeds: our wheel program sends them, tried with a pretend controller only |
 
 **What is proven:** the code tests pass, and silent sensors stopped it in the real robot software (ROS 2) on a computer. In simulation, 6 of 200
 curb runs drove off the edge before these rules and none after.
@@ -108,11 +108,12 @@ ROS 2 joins packages that other people maintain with the parts this team researc
 
 | Job | Package | Whose | State |
 | --- | --- | --- | --- |
-| Motors and wheel sensors | our driver in [`cart_base`](../cart_base/README.md); the maker's `basicmicro_ros2` was the first plan | ours | a program since 30 December; it has only met a pretend controller, and its motors are off unless asked for |
+| Motors and wheel sensors | our driver in [`cart_base`](../cart_base/README.md); the maker's `basicmicro_ros2` was the first plan | ours | a program since 30 December; it has only met a pretend controller, and obeys no driving command unless a person starts it that way |
 | Flat LiDAR | Slamtec's driver | its maker | not tried by us |
+| 3D LiDAR | Unitree's driver or a volunteer's ([both](readings-the-cart-needs.md#unitree-l2-lidar3dpoints)) | its maker or community | not installed, Jih chooses |
 | GPS and its corrections | our program `gps` in [`cart_sensors`](../cart_sensors/README.md); `ntrip_client` for the corrections | ours and community | tried on a made-up receiver only; no corrections yet |
 | Tilt sensor and curb sensors | our programs `imu` and `tof` in [`cart_sensors`](../cart_sensors/README.md) | ours | tried on pretend sensors only. The curb sensor's maker calls it an indoor or shade sensor: try it in the sun before the big order |
-| Position | our program in [`cart_navigation`](../cart_navigation/README.md): the 3D LiDAR on a saved map, with wheels, motion sensor and GPS | ours | simulated in a light simulator of its own; the programs that feed it have met pretend parts only, and there is no saved map |
+| Position | our program in [`cart_navigation`](../cart_navigation/README.md): the 3D LiDAR on a saved map, with wheels, motion sensor and GPS | ours | simulated in a light simulator of its own; wheels, tilt sensor and GPS have programs that met pretend parts only; the 3D LiDAR's driver is not chosen, and there is no saved map |
 | Following the path, going round things | Nav2, with our settings and route feeder in `cart_navigation` | Open Navigation and ours | simulated in the same place: short drives pass, long pieces of the route miss their pass line; timed on a slowed cloud computer, not on a Pi |
 | **People, curbs, safety stops** | `cart_perception` | **ours: the perception paper** | ran in Gazebo; code tests pass |
 | **Which route, and when to change it** | [rerouting](https://github.com/pnw-delivery-robot/rerouting), on Nav2's Route Server | **ours, Andre: the rerouting paper** | connection checked; **no program sends the route to the real cart yet** |
@@ -143,7 +144,7 @@ radio pair.
 
 - Two brakes hold 2.0 times what a steep ramp needs, just what we want, **with nothing to spare**: any extra weight and it is under, and with the cart standing askew on the ramp the brakes alone give about 1.7. The tyres should bring the rest, which test 13 has to show. One alone does not hold: with one dead, do not drive.
 - Tipping forward with badly placed cargo, braking down a steep ramp: 1.60 times the brakes, we want 1.5. **Without the foam block in the box it is 1.2.**
-- A runaway motor is stopped in 0.3 to 0.5 m on the flat, and up to 0.7 m down a steep ramp. Keep everyone 1.5 m away.
+- In simulation a runaway motor that is noticed in time is stopped in 0.3 to 0.5 m on the flat and up to 0.7 m down a steep ramp. **6 of 60 shorted motors were noticed late, and the worst wheel rolled 3 m first.** Keep everyone 1.5 m away, which does not cover that worst case.
 - A brake that has current and still does not hold is not noticed: the watch for it and the brake test before a trip are written, not connected.
 
 **On paper only:** the remote stop. Its board is drawn; until it is built and tried, losing the gamepad while the cart drives itself does not stop it. Its contact sits in the stop loop, so nobody drives, by hand either, until it works (**open:** Jih has not decided whether this rule stays); a marked bridge is for the bench only. **Not drawn or not decided:** a rainproof electronics box (lid and covers are drafts); part of the cable clips.
