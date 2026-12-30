@@ -22,7 +22,7 @@
 // Door positions are estimates (approximate: true in the manifest, with the words they came from); the cart never
 // goes indoors (D-018). Simulation only.
 //
-// NEVER RUN IN UNITY. Unity API, each checked in UnityCsReference 6000.3.30f1: Modules/Physics/ScriptBindings/
+// Compiles in Unity 6000.3.30f1 since 10 Dec 2026, run in Play mode since 17 Dec (log/LOG.md). Unity API, each checked in UnityCsReference 6000.3.30f1: Modules/Physics/ScriptBindings/
 // Collider.bindings.cs attachedRigidbody, isTrigger, enabled; BoxCollider.bindings.cs center, size;
 // Rigidbody.bindings.cs isKinematic, useGravity, MoveRotation, interpolation; Runtime/Transform localRotation,
 // parent, rotation; Runtime/Export/Time/Time.bindings.cs fixedDeltaTime, fixedTime; MonoBehaviour messages

@@ -9,7 +9,7 @@
 // their default (0, false, null). Both rules: Unity Manual 6000.3, "JSON serialization".
 //
 // Checked against the manifest the exporter wrote on 10 Dec 2026 (schema 1, 112 nodes, 17 buildings,
-// source commit 279700c). NEVER COMPILED IN UNITY: see docs/unity/campus-import.md.
+// source commit 279700c). Compiles in Unity since 10 Dec 2026 (log/LOG.md).
 
 using System;
 using UnityEngine;

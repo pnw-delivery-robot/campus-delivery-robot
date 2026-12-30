@@ -59,7 +59,7 @@
 // KEYBOARD        W A S D drive the cart when Python is not connected, unless a WalkAroundCamera in the scene has
 //                 the keyboard (Runtime/Life/WalkAroundCamera.cs; C hands it to the cart and back).
 //
-// Not compiled in Unity yet. Checked against com.unity.ml-agents release/4.2.0 (82ce499, the package version
+// Compiles in Unity since 10 Dec 2026 (log/LOG.md). Checked against com.unity.ml-agents release/4.2.0 (82ce499, the package version
 // pinned for this bridge; 4.1.0 at 4cd1bad and develop at 4649106 compared for every file named below) and
 // UnityCsReference 6000.3.30f1 (1f5017e) and 6000.0.86f1 (df94b56); the comment above each call names the
 // file. docs/unity/python-bridge.md lists what is and is not verified.

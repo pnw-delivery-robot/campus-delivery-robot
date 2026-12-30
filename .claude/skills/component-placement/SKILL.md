@@ -62,7 +62,8 @@ Output: `docs/reports/<date>-placement/` and, when a pose wins, a change to `par
 
 ## Rule set 5: what needs a person
 
-- Anything that changes mass, the frame or the suspension: Adrian (CLAUDE.md section 2).
+- A choice only the team can make. A change of mass or frame no longer waits for a yes (D-031, CLAUDE.md section 2): make it, mark it
+  provisional, say why.
 - A pose that needs a new hole in a bought part, or a mount outside the envelope in `params/cart.yaml`.
 - Buying a different or an extra sensor.
 Record these in `log/BLOCKERS.md` and open a `needs-human` issue instead of deciding.
