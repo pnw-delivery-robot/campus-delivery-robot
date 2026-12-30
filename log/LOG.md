@@ -1,5 +1,15 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (the kerb check gives one figure on every computer) · Claude, for Jih · fix/kerb-same-everywhere
+Goal: the campus check failed pull requests by chance: on one map 2.51 or 2.61 % guessed kerbs, limit 2.6 %, depending on the computer GitHub gave it.
+Found: OpenBLAS, the library under numpy, adds up in another order on another processor. In the drawn streets that moves nothing by more than a millimetre, but one kerb line then begins at another
+corner, 3.8 m on. The check read every kerb each half metre from its first corner, so all its points moved. That beginning is chance: ten of them give 2.23 to 2.58 % on the same map.
+Did: `tests/campus_kerb_evidence_check.py` writes every kerb line the same way first, reads it from ten beginnings 5 cm apart and takes the mean: 2.45 %, 453 m of 18,522 m. A stretch over the
+beginning of a line is no longer cut in two. The limit stays 2.6 %; so do the classes and every other number. The list names each guessed place and in how many of the readings it is one.
+Evidence: the same result file to the byte with seven of OpenBLAS's processor types, without numpy's newer instructions and on one thread. Every line begun at another corner: within 0.005 %.
+Of 16 invented car parks on lawns, 8 of 8 at 40 x 30 m and 7 of 8 at 25 x 18 m fail it. New: `tests/campus_kerb_same_test.py`, in the same job.
+Not changed: the campus itself. Two computers may still write that one line from another corner into the campus files.
+
 ## 2026-12-30 (one campus walk becomes the trip exam's numbers) · Claude, the campus walk session in the cloud · feat/campus-walk
 Goal: one walk that measures what the exam guesses, a logger for the GPS receiver, and a script that turns the results into exam inputs.
 Did: `docs/survey/measuring-sheet.pdf`, two pages for a phone or a pen. `tools/campus_walk/`: `survey.py` turns the sheet, loose texts, Sensor Logger exports and pins into `survey.json` and a report; `gps_log.py` logs an NMEA receiver and says where it had no centimetre fix.
@@ -15,6 +25,7 @@ Every check starts only after the last file. A failure stops the others and ends
 Evidence: all five campus files byte for byte those of the old way, into an empty folder and into one with spoiled files of an older build; the JSON files differ only in date, commit and folder.
 17 tests: every program waits for what it reads, whichever is the slowest, and each failure ends the build with an error; three planted mistakes are caught. On a 4-core cloud computer, busy with other work:
 530 s, where the same steps one after another add up to 866 s. The checks together may take 9 GB of memory: `--jobs 1` on a small computer.
+
 ## 2026-12-30 (a check that never ran, and tests side by side) · Claude, for Jih · fix/checks-that-check
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
 Found: `tests/campus_buildings_check.py` looks whether the route runs through a wall, a column, steps or a bench. In CI nobody gave it a route: it wrote "not checked" and passed.
@@ -22,6 +33,7 @@ Did: CI hands it the route it builds one step earlier (`--route`), and a missing
 `params/cart.yaml` (0.277; the copy here said 0.27). Eight tests hold bad routes against it; the real route passes (1,312 points). The generator's two Gazebo-only options and OpenCV are gone from that job.
 Also: `cart_base`'s and `cart_perception`'s tests run side by side, one file per worker. Not freely: `test_sweep3d.py` shares one random generator, and 2 of its tests fail now and then in another order
 (over 300 other seeds a curb beside the cart stops it for nothing in 65: a lead for the false stops). The same 415 tests run.
+
 ## 2026-12-30 (the wiring check in a sixth of the time) · Claude, for Jih · perf/wiring-check
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
 Did: `faults.py`, the check of every fault in the drawn stop circuit, asked for the state of each wire and contact again in every pass, 387 million times. Now it works
@@ -31,6 +43,7 @@ A same table proves little: two wrong solvers print it too (found by a second ag
 step: every single fault and some 60 pairs in three circuits, 2.1 million steps, no difference, and eight planted wrong solvers are all caught. A sample of it runs in every wiring check.
 Corrected: `faults.txt` was older than its program: 79 lines had the start test's old messages. No fault changed from held to not held.
 For the wiring thread: a new relay or radio stop goes into `E`, `COIL` and `ARM` as before.
+
 ## 2026-12-30 (the copy check misses fewer copies) · Claude, for Jih · fix/copy-detector
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
 Did: `tools/quality` compared the telling pieces of two functions with all their pieces, so an exact copy made of everyday code went unseen, such as a 27-line function
@@ -38,6 +51,7 @@ in two building files. It now compares like with like: 53 pairs in the repositor
 Also: the advice `# noqa: COPY` never worked. A copy that has to stay now says so beside its name: `# copy on purpose: the reason`; without a reason it does not count.
 Evidence: comparing every pair of functions the slow way finds the same 53; two new tests fail without the fix; no new finding in this change. Old copies fail nobody: only new ones do.
 Two of the last eleven code merges (73 and 85) would have been asked for such a reason.
+
 ## 2026-12-30 (the cart's environment lacked a package) · Claude, for Jih · fix/cart-environment
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
 Found: `environment.yml` had no `vision_msgs` since Gazebo left with it (D-024), so `lidar_obstacles` and `camera_fusion` end at once in the documented environment. The whole-trip exam met it for real.

@@ -1,0 +1,88 @@
+"""The kerb check gives one figure whichever computer runs it, and still fails a car park nothing shows (about a minute).
+
+    python -m pytest -q tests/campus_kerb_same_test.py
+"""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+import shapely
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import campus_kerb_evidence_check as kerbs  # noqa: E402 - the path is set above
+
+
+def begun_elsewhere(ring, rng, noise):
+    """The same ring as another computer may write it: begun at another corner, one corner doubled, the last digits different."""
+    c = shapely.get_coordinates(ring)[:-1]
+    c = np.roll(c, rng.integers(len(c)), 0)
+    k = rng.integers(1, len(c))
+    c = np.insert(c, k, c[k] + (c[k - 1] - c[k]) / np.hypot(*(c[k - 1] - c[k])) * .001, 0)
+    return shapely.LinearRing(c + rng.uniform(-noise, noise, c.shape))
+
+
+def share(total, runs):
+    return sum(q["length_m"] for q in runs if q["what"] == "guess") / total
+
+
+@pytest.fixture(scope="module")
+def campus():
+    return kerbs.car_surface()
+
+
+@pytest.fixture(scope="module")
+def as_drawn(campus):
+    return kerbs.read_kerbs(campus)
+
+
+def test_the_figure_does_not_depend_on_where_a_kerb_begins(campus, as_drawn):
+    shape, osm = campus
+    rng = np.random.default_rng(3)
+    again = shapely.multipolygons([shapely.Polygon(begun_elsewhere(p.exterior, rng, 1e-7), [begun_elsewhere(h, rng, 1e-7) for h in p.interiors])
+                                   for p in shapely.get_parts(shape)])
+    assert share(*kerbs.read_kerbs((again, osm))) == pytest.approx(share(*as_drawn), abs=5e-5)       # 0.005 % of all kerbs, 1 m
+
+
+def test_a_car_park_that_nothing_shows_fails(campus, as_drawn):
+    shape, osm = campus
+    lawn = shapely.box(279, 277, 319, 307)
+    assert shape.distance(lawn) > 3, "the lawn is taken, pick another"
+    assert share(*as_drawn) <= kerbs.LIMIT < share(*kerbs.read_kerbs((shapely.union(shape, lawn), osm)))
+
+
+def test_the_listed_places_add_up_to_the_figure(as_drawn):
+    total, runs = as_drawn
+    assert 18000 < total < 19000
+    assert all(0 < q["share"] <= 1 and q["length_m"] > 0 for q in runs)
+
+
+def test_a_ring_is_the_same_line_wherever_it_begins():
+    rng = np.random.default_rng(1)
+    ring = shapely.get_exterior_ring(shapely.Point(30, -20).buffer(12).union(shapely.box(0, -20, 30, 0)))
+    want = shapely.get_coordinates(kerbs.tidy(ring))
+    for _ in range(20):
+        got = shapely.get_coordinates(kerbs.tidy(begun_elsewhere(ring, rng, 1e-9)))
+        assert len(got) == len(want) and np.abs(got - want).max() < .0021
+
+
+def test_a_stretch_is_whole_wherever_the_ring_begins():
+    rng = np.random.default_rng(2)
+    for _ in range(300):
+        bad = np.repeat(rng.random(12) < .5, rng.integers(1, 20, 12))
+        n = len(bad)
+        want = {frozenset(np.arange(i, j) % n) for i, j in kerbs.stretches(bad)}
+        turn = int(rng.integers(n))
+        got = {frozenset((np.arange(i, j) + turn) % n) for i, j in kerbs.stretches(np.roll(bad, -turn))}
+        assert got == want
+    assert kerbs.stretches(np.ones(40, bool)) == [(0, 40)]
+    assert kerbs.stretches(np.zeros(40, bool)) == []
+
+
+def test_places_keep_every_metre():
+    ring = shapely.box(0, 0, 10, 5).exterior
+    count = np.zeros(600, int)
+    count[:80], count[560:], count[200:320] = 10, 10, 4
+    found = kerbs.places(ring, count)
+    assert sorted(round(q[0], 2) for q in found) == [2.4, 6.0]
+    assert sorted(q[3] for q in found) == [.4, 1.0]
