@@ -10,7 +10,7 @@ Inputs: `params/components.yaml` (what is chosen, nothing is bought yet: size, m
 (checks one layout), `python placement_search.py` (tries every LiDAR height and deck arrangement and can
 `--apply` the best), `python power_budget.py` (battery current and running time).
 Two computers since D-015: sensors that must work for the cart to stop (LiDAR, curb sensors, IMU, GPS) plug
-into the Raspberry Pi; only the camera plugs into the Jetson. Keep I2C runs to the Pi under 0.5 m.
+into the Raspberry Pi; a Jetson, if one is lent, plugs into the Pi's USB. There is no camera in the first build. Keep I2C runs to the Pi under 0.5 m.
 Output: `docs/reports/<date>-placement/` and, when a pose wins, a change to `params/cart.yaml` only.
 
 ## Rule set 1: the part is what the receipt says

@@ -4,9 +4,9 @@
 
 | File | Does |
 | --- | --- |
-| `cart_base/roboclaw_core.py` | talks to the RoboClaw 2x30A: refuses to start unless its timeout and current limits read back as set; the top speed has no default, `Config.from_params(cart)` takes it from `params/cart.yaml`; sends the speed first, then reads; no fresh command for 0.3 s means stop; faults stay until a person resets them |
+| `cart_base/roboclaw_core.py` | talks to the RoboClaw (the 2x15A since 30 Dec 2026; the code has met neither, so check its current limits against the smaller board): refuses to start unless its timeout and current limits read back as set; the top speed has no default, `Config.from_params(cart)` takes it from `params/cart.yaml`; sends the speed first, then reads; no fresh command for 0.3 s means stop; faults stay until a person resets them |
 | `cart_base/wheel_watch.py` | `WheelWatch`, one per wheel: runaway, reversed or dead encoder, shorted transistor. The driver runs it; its alarm ends the pulses |
-| `cart_base/heartbeat.py` | the pulses that hold relay K8 in, and the test of the stop circuit before every start. Its messages name every part one reading can mean, K9 and K11 too |
+| `cart_base/heartbeat.py` | the pulses that hold relay K8 in, and the test of the stop circuit before every start. Its messages name every part one reading can mean, K9 and K11 too (not K12 and the second resistors, which the drawing got on 30 Dec 2026) |
 | `cart_base/brake_watch.py` | `CoilWatch`: does each brake coil have current. `RollWatch`: does the cart roll in the 60 s after a stop. `DragWatch`: does a brake rub. `StartTest`: do the brakes hold; needs the relay K10, now in the drawing, see below |
 
 The circuit: [`wiring.md`](../docs/reports/2026-12-24-whole-cart-check/details/wiring.md), section 12. Pins: PULSE and OFF to the control board, "before" and "after" back from it, TEST to the brake board.
@@ -30,7 +30,7 @@ The circuit: [`wiring.md`](../docs/reports/2026-12-24-whole-cart-check/details/w
 
 The late ones: the driver asked for full voltage anyway, so the short changed nothing until it wanted less.
 
-Then the cart still rolls until K8, the relays and the brakes have acted (`test/sim_runaway.py`, loaded, 27.51 kg, one motor at full voltage, top 0.77 to 0.96 m/s). Metres of the faulty wheel from the fault to standstill, and how far the cart swings round; second figure: slow catch (0.35 s) and the slowest parts.
+Then the cart still rolls until K8, the relays and the brakes have acted (`test/sim_runaway.py`, loaded, 27.51 kg: the cart before 30 Dec 2026, not run again with the lighter one; one motor at full voltage, top 0.77 to 0.96 m/s). Metres of the faulty wheel from the fault to standstill, and how far the cart swings round; second figure: slow catch (0.35 s) and the slowest parts.
 
 | | From 0.55 m/s, flat | From rest, flat | From 0.55, down 1:12 |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ Then the cart still rolls until K8, the relays and the brakes have acted (`test/
 
 ## A brake that does not hold
 
-- **While driving nobody sees it.** One dead brake: on the flat the resistors still stop the cart; on 1:12 one brake alone does not hold (0.93 times what is needed).
+- **While driving nobody sees it.** One dead brake: on the flat the resistors still stop the cart; on 1:12 one brake alone only just balances the loaded cart on paper (1.0 times what is needed): do not count on it.
 - **After a stop:** `RollWatch` shouts when a wheel moves 10 mm (the gears' play is up to 7, so the road may be 17) from 2 to 60 s after the loop opened. A frozen encoder hides it.
 - **Before a trip:** by hand, 1.7 A gives 1.75 N·m, 1.4 after motor friction: under a healthy brake's 2.0, so nothing slips. But casters standing askew hold up to 3.4 N·m: **a standing push finds only 25 % of single dead brakes.** So `StartTest` also rolls at 0.15 m/s and clamps: a good brake costs 1.9 A more, a dead one nothing. About 3.5 A in all, 3 W a brake for half a second, up to 0.4 m of path. Found: 100 % dead, 99.8 % weak, no false alarm in 2,000 (our own simple motor model).
 - **It needs a part: relay K10, in the drawing since 25 Dec**, on the brake board (Omron G5V-2-DC12, CAD 5.87). One closed-at-rest pole in each coil's 24 V lead, after K7 and C1, pulled only by this test (`StartTest.ONE_SWITCH`, pin TEST). **Its coil hangs on point RUN, behind a diode of its own (D17).** On the battery side, or on RUN without the diode, one insulation fault between its coil and contact would feed the brakes after the button is pressed. If it pulls by mistake, the brakes clamp and `CoilWatch` stops the cart.

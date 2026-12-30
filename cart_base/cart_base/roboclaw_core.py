@@ -1,4 +1,4 @@
-"""RoboClaw 2x30A over packet serial: the logic, without ROS and without pyserial. UNVERIFIED ON HARDWARE.
+"""RoboClaw 2x15A (2x30A until 30 Dec 2026) over packet serial: the logic, without ROS and without pyserial. UNVERIFIED ON HARDWARE.
 
 Command numbers and byte layouts: basicmicro's own libraries (github.com/basicmicro/Basicmicro_arduino and basicmicro_python, code read
 2026-12-24) and an older RoboClaw manual (through a page summariser). Where they differ, README.md says what is done.

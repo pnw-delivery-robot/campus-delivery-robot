@@ -1,5 +1,12 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (the last pages fit the redrawn cart) · Claude, for Jih · docs/fit-redrawn-cart
+Goal: Jih, 30 Dec: "update documentation, look for stale code". Pages that pull request 101 (the redrawn cart) left with the old one, and that no check can catch.
+Did: `cart_base/README.md` (the RoboClaw is the 2x15A, one brake alone only just balances, the runaway table is the heavier cart's, K12 has no message yet), `docs/sensors.md` and three skills (GPS is the
+LG290P, no camera in the first build, choose from `docs/parts-list.csv` and not from the old order plan). The CAD skill's list of 24 Dec is gone: all of it is drawn.
+Not done: `tools/campus_crowds/cart.py` still has the old half width (0.265 m) and clearance, and needs a new SUMO run; `cart_base/test/sim_runaway.py` was not run with the lighter cart.
+Evidence: words and one docstring only; `cart_base`'s 104 tests and the checks on links, sizes and speeds pass.
+
 ## 2026-12-30 (three reviewers try to break the cart, and what tips it) · Claude, for Jih · cad/buy-once
 Goal: Jih, 30 Dec: "keep trying to break"; "i dont want the robot getting stuck or tipped".
 Did: three reviewers who had not drawn it (four rounds of them in the end) asked 40 hard questions about building it, its strength and its parts and wiring; about 30 were worth a change ([review](../docs/reports/2026-12-30-cad-buy-once/review.md)). Changed in the drawing: room for wires and hands in
