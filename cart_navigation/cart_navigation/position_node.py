@@ -15,9 +15,11 @@ import math
 import time
 from collections import deque
 from contextlib import suppress
+from pathlib import Path
 
 import numpy as np
 import rclpy
+from ament_index_python.packages import get_package_share_directory
 from cart_perception.sweep3d import cloud_xyz, to_base
 from geometry_msgs.msg import PoseWithCovarianceStamped, TransformStamped
 from nav_msgs.msg import Odometry
@@ -28,9 +30,11 @@ from sensor_msgs.msg import Imu, PointCloud2
 from std_msgs.msg import String
 from tf2_msgs.msg import TFMessage
 
+from cart_navigation.car_parks import CarParks
 from cart_navigation.cloud_match import turned
 from cart_navigation.position import HEADING, Position
 from cart_navigation.saved_map import SavedMap
+from cart_navigation.settings import POSITION_SWITCHES
 
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 CLOUDS = 5                                             # turns of the lidar put together: one alone has holes
@@ -60,8 +64,11 @@ class CartPosition(Node):
         start = self.declare_parameter("start", [0.0, 0.0, 0.0]).value     # x, y, heading, within 0.3 m and 4 degrees
         antenna_x = self.declare_parameter("antenna_x", 0.0).value
         self.mount = list(self.declare_parameter("mount", [0.0, 0.0, 0.8, 0.0, 1.8326, 0.0]).value)
+        cars_out, witnesses = (bool(self.declare_parameter(name, False).value) for name in POSITION_SWITCHES)
+        car_parks = CarParks.read(Path(get_package_share_directory("cart_navigation"), "config", "car_parks.json")) if cars_out else None
         with np.load(saved) as f:
-            self.position = Position(SavedMap(f["points"]), start, (.3, .3, math.radians(4)), antenna_x, self.mount[:3])
+            self.position = Position(SavedMap(f["points"], car_parks), start, (.3, .3, math.radians(4)), antenna_x, self.mount[:3], witnesses)
+        self.get_logger().info(f"parked cars left out: {cars_out}; GPS, wheels and surroundings as witnesses: {witnesses}")
         self.odom: deque[tuple[float, float, float, float]] = deque(maxlen=80)               # (when, x, y, heading)
         self.roll_pitch, self.clouds = (0.0, 0.0), []
         self.word, self.count, self.took = "", 0, deque(maxlen=200)

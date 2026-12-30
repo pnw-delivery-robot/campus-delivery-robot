@@ -9,7 +9,7 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 
 1. **The real cart does not know where it is.** A position program and Nav2's settings are in [`cart_navigation/`](../cart_navigation/README.md)
    since 27 December, tried only in a light simulator of their own. On the cart nothing feeds them: no wheels, motion sensor or GPS, and no
-   saved map from a real drive. In Unity and Gazebo the cart was told its true position.
+   saved map from a real drive. [What each program waits for](readings-the-cart-needs.md) is listed. In Unity and Gazebo the cart was told its true position.
 2. **Nothing connects the software to a motor.** That stays simulated until a motor controller and one motor are on a bench.
 3. **No stop circuit on a bench.** The wiring is a draft, checked on paper with one part broken at a time. Nothing may drive near people
    before it exists.
@@ -55,7 +55,8 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 - [x] In Unity: Play mode, and the drive, curb, braking, grass and route tests (18 Dec; two of the cart's tests, slow lips and hard tipping, still fail)
 - [ ] In Unity: the Python ML-Agents link, then the LiDARs, then the furniture tests
 - [ ] Position and Nav2 steering in simulation: they run in a light simulator of their own ([steering](ideas/2026-12-26-nav2-steering.md),
-  [position](ideas/2026-12-26-position.md)). The whole route arrived 2 of 2 times; long pieces 18 of 21, under the 90 % pass line. Not in Unity,
+  [position](ideas/2026-12-26-position.md)). The whole route arrived 2 of 2 times; long pieces 18 of 21, under the 90 % pass line. With
+  everything that can go wrong, the trip exam lost 68 of 100 trips ([report](reports/2026-12-30-trip-exam/README.md)). Not in Unity,
   which has no IMU, GPS or ROS 2 link yet
 
 ### Gate 1: every part chosen — end of December

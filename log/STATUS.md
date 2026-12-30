@@ -20,7 +20,7 @@ nothing about Unity.
 | Driving in Unity | working: route, curbs, ramps, braking and a 20 mm lip pass. **Slow lips and hard tipping fail.** Getting back off the grass passes only with a short motor burst (4.59 N.m, allowed by Jih), not at the 2.29 N.m a motor may give all day ([tests](../docs/unity/python-bridge.md#the-cart-in-play-mode-tests)) |
 | Driving by hand | working in code tests with a pretend gamepad: a dead or frozen pad stops the cart; with a dead LiDAR a person may creep it home at 0.2 m/s ([how](../docs/drive-by-hand.md)) |
 | Steering round things (`cart_navigation/`) | in progress: the real Nav2 with a made-up cart, lidar and people, not in Unity: 39 of 39 short drives arrive, long routes fail, 12 of 15; since 30 Dec a trip waits for Start ([record](../docs/ideas/2026-12-26-nav2-steering.md)) |
-| Where the cart is (`cart_navigation/position.py`) | in progress: the 3D lidar on a saved map, with wheels, gyro and GPS, all made up: within 0.5 m in 45 of 47 runs, the whole route 2 of 2, long pieces fail, 18 of 21; 8 of 95 planted faults still fool it ([record](../docs/ideas/2026-12-26-position.md)) |
+| Where the cart is (`cart_navigation/position.py`) | in progress: the 3D lidar on a saved map, with wheels, gyro and GPS, all made up: within 0.5 m in 45 of 47 runs, the whole route 2 of 2, long pieces fail, 18 of 21; 8 of 95 planted faults still fool it ([record](../docs/ideas/2026-12-26-position.md)). Three switches, off by default, took the trips lost over the position from 11 to 0 of 24 in the exam ([record](../docs/ideas/2026-12-30-position-parked-cars.md)) |
 | Seeing and stopping | in progress: worked in Gazebo; the newer rules only pass code tests. Position of a tracked person is 0.15 m off, the target is 0.10. It stops for nothing 21 to 58 times per 100 m beside people; three rules against it were thrown away ([report](../docs/reports/2026-12-30-false-stops/README.md)) |
 | Sensors | in progress: LiDAR and curb sensor sizes from datasheets; stereo depth and IMU noise not yet ([list](../docs/sensors.md)) |
 | Scoring how well it sees | in progress: compares with the truth in Gazebo; no real recordings, nothing to compare against |
@@ -34,6 +34,7 @@ nothing about Unity.
 | The trip exam (`exam/`) | working, **not passed**: the real Nav2, position program, route_feed and safety monitor in a simulated campus lose 68 of 100 whole trips (58 to 76), 4 of them dangerous (all shoves, dealt seven times as often as thought); the line is 4 and none. Slab edges cost 23, losing its place 34 ([report](../docs/reports/2026-12-30-trip-exam/README.md)) |
 | Ask the cart why it stopped | working on a pretend cart ([result](../docs/ideas/2026-12-25-ros-mcp.md)) |
 | Overview docs, agent skills, code checks, CI | working. GitHub does not protect `main` yet |
+| What the real cart still lacks | working: every reading with nobody to send it, on one page ([list](../docs/readings-the-cart-needs.md)) |
 | Computer setup | in progress: Linux checked, Mac partly, Windows not |
 | Team goals, decision logger | in progress: goals are GitHub issues; the logger reads the chat daily, and its first approved decision reached this log on 24 December |
 

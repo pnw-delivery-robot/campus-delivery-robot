@@ -15,6 +15,7 @@ and what is really proven.
 | [The cart, explained](docs/cart-explained.md) | how the cart drives, sees, stops and gets its power, why each part, and why it is not ready to build |
 | [How we test](docs/how-we-test.md) | which simulation tests become real tests, with their pass lines, and which never will |
 | [What comes next](docs/roadmap.md) | the gaps that matter most, the steps to May 2027, and each team's list |
+| [The readings the cart needs](docs/readings-the-cart-needs.md) | what every program waits for, what sends it on the real cart, and what nobody has written yet |
 | [Reports by subject](docs/reports/README.md) | every dated test and measurement, 2 December on |
 | [Ideas we tested](docs/ideas/README.md) | what we tried, what we kept and what did not work, with a one-page template for the next one |
 
@@ -51,7 +52,7 @@ As of 30 December 2026. **No cart is built and nothing has been tried on hardwar
 | Campus route map and its link to Andre's rerouting | **calculated**: map made and checked, connection tried on ROS 2; no route is re-planned on the cart yet | [routing](docs/wiki/Routing-Interface.md) |
 | Python driving the Unity cart through its camera | **calculated**: tests pass without Unity; the two were never connected | [Python bridge](docs/unity/python-bridge.md) |
 | Steering round things with Nav2, and knowing where it is | **simulated** in a light simulator of its own, not in Unity: the whole route 2 of 2, but long pieces 18 of 21 miss the 90 % pass line. Nothing on the real cart feeds it | [cart_navigation](cart_navigation/README.md) |
-| Motor driver | **calculated**: code tests with a pretend motor controller; connected to nothing | [cart_base](cart_base/README.md) |
+| Programs for the motors and every sensor of the real cart | **missing** on `main`, some being written; the motor controller's own driver has only met a pretend one ([cart_base](cart_base/README.md)) | [what each program waits for](docs/readings-the-cart-needs.md) |
 | Stereo depth, a camera that names what it sees | **missing** | [sensors](docs/sensors.md) |
 
 ## Quickstart: the campus in Unity (simulation only)

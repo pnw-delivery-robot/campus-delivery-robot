@@ -85,9 +85,9 @@ also drive from a Raspberry Pi ([sources](reports/2026-12-02-bare-bones-design/R
 | The Raspberry Pi or its cable | The motor controller stops by itself | **Not yet.** Our driver code sets its timeout and checks it, but has only met a pretend controller, and nothing uses it yet ([cart_base](../cart_base/README.md)) |
 | Someone presses the stop button on a ramp | The cart stops and stays put | **On paper.** A spring brake on each drive wheel holds it twice over by our sums, just what we want and nothing to spare. None is bought ([how it stops](cart-explained.md#how-it-stops)) |
 | The battery is empty, a wire comes off, or a motor runs away | The motors lose power and the brakes clamp | **On paper.** A runaway motor still moves the cart 0.5 to 0.8 m on the flat and up to 1 m down a steep ramp (simulated), so everyone keeps 1.5 m away |
-| One brake does not hold | Nobody notices while driving. The start test should find it, and then nobody drives | Program tests only. One brake alone only just balances the loaded cart on a steep ramp: with one dead, nobody drives |
+| One brake does not hold | Nobody notices while driving. The start test should find it, and then nobody drives | Program tests only. One brake alone does not hold the loaded cart on a steep ramp: with one dead, nobody drives |
 | The gamepad dies or goes out of range | The cart stops, and does not start again by itself | While a person drives: in code, yes, with a pretend gamepad. **While it drives itself: no**, not until the remote stop is built, and that is a drawing |
-| GPS near a building or under a roof | The 3D LiDAR on the saved map and the wheels carry it on. When it is not sure where it is, it stands still, and calls a person after 30 s | Only [simulated](ideas/2026-12-26-position.md). A wrong GPS or a shove can still fool it: 8 of 95 planted faults did |
+| GPS near a building or under a roof | The 3D LiDAR on the saved map and the wheels carry it on. When it is not sure where it is, it stands still, and calls a person after 30 s | Only [simulated](ideas/2026-12-26-position.md). A wrong GPS or a shove can still fool it: 8 of 95 planted faults did. In the trip exam it lost 34 of 100 trips here. Three switches that cure most of it are in the code, turned off until they are confirmed ([record](ideas/2026-12-30-position-parked-cars.md)) |
 
 The full list of what can break, part by part (an *FMEA*), is from 24 December and several rows are already out of date:
 [failure list](reports/2026-12-24-whole-cart-check/details/failures.md), [wiring faults](reports/2026-12-24-whole-cart-check/details/wiring.md).
@@ -139,6 +139,7 @@ Two real measurements matter more than any new simulation: the height of the lip
 | The cart, part by part, and why it is not ready | [cart-explained.md](cart-explained.md) |
 | Which tests count, and which become real tests | [how-we-test.md](how-we-test.md) |
 | The drawing as code | [the CAD](../cad/README.md) |
+| Which readings the programs wait for, and who sends them on the real cart | [readings-the-cart-needs.md](readings-the-cart-needs.md) |
 | The simulated campus, and how to run it | [Unity](unity/README.md), [how accurate it is](campus-accuracy.md) |
 | The made-up people on campus | [campus-crowds.md](campus-crowds.md) |
 | How the cart sees and stops | [cart_perception](../cart_perception/README.md) |
