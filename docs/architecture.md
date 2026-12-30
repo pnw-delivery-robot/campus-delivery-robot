@@ -8,12 +8,12 @@
 
 ## Which computer does what (D-015, 2 Dec 2026; D-033, 26 Dec 2026, moved the routing to the Pi)
 
-Two computers, joined by one Ethernet cable. The rule that decides every case: **the cart must drive, steer
+Two computers, joined by one USB cable (the second one, a Jetson, is borrowed and not arranged yet). The rule that decides every case: **the cart must drive, steer
 and stop with the Jetson switched off.**
 
 | | Raspberry Pi 5 (4 GB): the robot computer | Jetson Orin Nano: the AI computer |
 | --- | --- | --- |
-| Plugged into it | RoboClaw (USB), RPLIDAR C1 (USB), ZED-F9P GPS (USB), gamepad receiver (USB), BNO085 and 2 × VL53L1X on its own I2C pins; approved, not bought: Unitree L2 3D LiDAR (Ethernet through a USB adapter) | OAK-D Lite (USB 3) |
+| Plugged into it | RoboClaw (USB), RPLIDAR C1 (USB), LG290P GPS (USB), gamepad receiver (USB), BNO085 and 2 × VL53L1X on its own I2C pins; approved, not bought: Unitree L2 3D LiDAR (the Pi's own Ethernet socket) | nothing in the first build; a camera later (USB 3) |
 | Runs | motor driver and wheel odometry, command mux, **safety monitor**, curb detector, LiDAR obstacle tracker, localisation (`robot_localization`), Nav2 path following and obstacle avoidance, **routing** (the route, and Andre's rerouting from average travel times), the gamepad, logging | the AI only: camera driver, camera detector, camera + LiDAR fusion, the helper for a stuck cart (see below), any training or model evaluation |
 | If it dies | the cart stops: the RoboClaw gets no more commands (the driver must send commands that expire) and the E-stop still cuts power | the cart keeps driving on LiDAR and curb sensors, with no camera labels. It can still change its route, because routing is on the Pi. A stuck cart gets no advice, so it has to call the person |
 | Start it with (Gazebo did this at `gazebo-final`; no Unity link to ROS 2 yet) | `perception.launch.py ai:=false` | `perception.launch.py` (default `ai:=true` adds the camera fusion node) |
