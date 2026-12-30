@@ -190,7 +190,9 @@ Tested in code only (`cart_perception/test/test_creep.py`) and with the real pro
 | you push the stick to its end stop (Bluetooth) | stops after 0.3 s | let go, press again, hold the stick a little short of the end |
 | cable pulled out | stops | plug in, let go, press again |
 | pad battery dies or the pad goes away **while the cart drives itself** | it drives on: the pad was not driving | connect it again, or press the **E-stop** |
-| you steer towards something close | stops: that turn is refused (`too-close-to-turn`) | stick straight or the other way |
+| you steer towards something close | slows down, then stops: that turn is refused (`too-close-to-turn`) | stick straight or the other way |
+| you back towards something the cart has passed | slows down, then stops (`too-close-behind`) | drive forward. If nothing stands there any more: let go, hold A / Cross and pull back again; it goes on at 0.15 m/s |
+| you drift towards a curb beside the cart | stops with a gap (`drop-off`) | steer away, or straight back |
 | the hand-drive program crashes | a hand-driven cart is told to stop after 0.3 s; autonomy is shut out after 0.5 s. The keyboard still works | restart the launch file |
 | after a crash and a restart nobody can drive, and `/drive/mode` says nothing | seen when programs were killed hard in the cloud: the new one hung at its start. The cart stays stopped | restart the computer |
 | the safety monitor crashes | **not solved**: nothing tells the motors to stop. The driver code (`cart_base/`) is meant to stop by itself when commands end, but it is connected to nothing and has never run on hardware (`log/BLOCKERS.md`) | **press the E-stop** |
@@ -245,7 +247,8 @@ person walking in (once wheel odometry exists) and when a sensor goes silent. Wh
 within 0.25 m of a person ahead before it stops, and it passes someone standing 5 cm beside its path where outdoors
 it wants 15 cm. Autonomy never gets the short distances.
 
-**Nothing watches behind the cart, inching or not.** Backwards it goes at up to 0.3 m/s and stops for nobody and nothing. You look.
+**No sensor looks behind the cart, inching or not.** Backwards it goes at up to 0.3 m/s. It slows down and stops before what it has just passed and remembers. It does
+**not** stop for somebody who steps in behind, or for what stood there when it was switched on. You look.
 
 **Turning.** Turning on the spot swings the tail 0.57 m round the axle, so the cart needs 1.15 m of free width to turn round. The safety
 monitor refuses a turn that would bring the cart within 5 cm of something the 2D LiDAR has seen, inching too. What stands beside or behind the tail

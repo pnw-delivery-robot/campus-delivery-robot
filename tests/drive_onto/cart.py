@@ -140,7 +140,10 @@ class Pushed(Rig):
             self.w.t, self.w.ros_t, self.t = self.w.t + DT, self.w.ros_t + DT, self.t + DT
             v, w = self._drive()
             since = self.t - STARTED
-            if self.t >= PUT_DOWN:
+            if self.t >= PUT_DOWN and scene.things is not things:
+                word = self.w.sent["/perception/safety"][-1].data
+                if word.startswith("no-data"):          # a fault of this test: the cart would stand still and never hit anything
+                    raise RuntimeError("a sensor of the made-up cart is silent on an empty walk: " + word)
                 scene.things = things
             self.world.stand(self.x, self.y, self.yaw, v, max(0.0, since))
             for q in self.world.scene.things:
@@ -158,8 +161,6 @@ class Pushed(Rig):
                 if len(sent) > 50:
                     del sent[:-5]
             if since > 0:
-                if since <= DT + 1e-9 and self.w.sent["/perception/safety"][-1].data.startswith("no-data"):
-                    raise RuntimeError("a sensor of the made-up cart is silent before the drive: " + self.w.sent["/perception/safety"][-1].data)
                 self._watch(tick, v, w)
                 if d.hit:
                     break

@@ -11,8 +11,8 @@ yet, so today only the logic tests run these nodes.
 /camera/image ─► camera_fusion ──► /perception/image_annotated, /perception/detections_2d
                  (projects LiDAR tracks into the image; optional RF-DETR labels; LiDAR never dropped)
 /tof/left,right ─► curb_detector ──► /perception/curb, drop_left, drop_right, drop_ahead
-/lidar3d/points ─► front_clearance ──► /perception/clear_3d
-/scan + clear_3d + drop_left, drop_right + curb_speed_limit + /odom + /cmd_vel_in ─► safety_monitor ──► /cmd_vel, /perception/stop, /perception/safety
+/lidar3d/points ─► front_clearance ──► /perception/clear_3d, /perception/near_3d (what stands round the cart)
+/scan + clear_3d + near_3d + drop_left, drop_right + curb_speed_limit + /odom + /cmd_vel_in ─► safety_monitor ──► /cmd_vel, /perception/stop, /perception/safety
 /joy ─► hand_drive ──► /cmd_vel_joy, /drive/auto_locked (the mux's lock on autonomy), /drive/inch, /drive/creep, /drive/mode, /drive/pad
 ```
 
@@ -21,7 +21,7 @@ yet, so today only the logic tests run these nodes.
 | `lidar_obstacles` | splits the scan where neighbouring points are > 0.35 m apart; clusters ≤ 1.8 m wide are obstacles, wider ones are structure (walls); nearest-neighbour tracking with velocity; "moving" above 0.4 m/s. A tilt (`/imu`) or `/odom` older than 0.3 s is not used: nothing is called ground by an old tilt, and without `/odom` speeds are measured from the cart | `cluster_gap`, `max_width`, `gate`, `imu_timeout`, `odom_timeout` |
 | `curb_detector` | each VL53L1X is read as a near and a far zone: two ground points give the slope ahead. Up to a legal 1:12 ramp either way is `ok`; steeper falling is `drop` (so is no reading), steeper rising is `rise`. Ground at the near spot more than 8 cm under the wheels is a `drop` too ("Close to an edge"). Median of 3, slope offset zeroed at start-up. Also publishes a walking-pace speed limit while the ground ahead slopes at all |
 | `camera_fusion` | draws every LiDAR track as a box on the camera image; with `detector:=rfdetr` labels tracks that overlap a camera detection (not run yet in this repo) | `detector`, `detector_every` |
-| `safety_monitor` | corridor = cart width + 15 cm; stop inside the stopping distance (v²/2a + v·0.3 s + 0.6 m, min 0.8 m), slow down up to 2x that + 1 m, stop on a drop-off; also stops for people about to walk in from the side; resumes after 1 s clear; turning in place allowed, slowly, but not at a drop-off, while someone walks in, or towards something close ("Turning beside something"); no movement at all while an input is silent (next section) | `decel`, `margin`, `buffer` |
+| `safety_monitor` | corridor = cart width + 15 cm; stop inside the stopping distance (v²/2a + v·0.3 s + 0.6 m, min 0.8 m), slow down up to 2x that + 1 m, stop on a drop-off; also stops for people about to walk in from the side; resumes after 1 s clear; turning in place allowed, slowly, but not at a drop-off, while someone walks in, or towards something close ("Turning beside something"); slower, then a stop, before it touches something in a curve, on the spot or backwards ("Never onto something"); no movement at all while an input is silent (next section) | `decel`, `margin`, `buffer` |
 | `hand_drive` | driving by hand with a gamepad, and who has the cart: a person on the pad or the keyboard, nobody, or autonomy (below). Started by `cart_bringup`'s `control.launch.py`, not by this package's launch file | `still_timeout`, `joy_timeout`, button numbers |
 
 Mount poses come from `params/cart.yaml` (installed copy in `cart_description/share/.../params`).
@@ -71,8 +71,8 @@ turning. `perception.launch.py lidar3d:=false` drives without the 3D LiDAR; the 
 `clear3d_m=none(not-required)`. Reversing is limited to 0.3 m/s and turning to 0.4 rad/s (`reverse_limit`,
 `yaw_limit`); forward speed drops with the yaw rate, so the curve stays the same.
 
-**Nothing watches behind the cart.** It reverses at up to 0.3 m/s and does not stop for a person, a wall or an edge there.
-Whoever drives has to look. This was decided, not forgotten.
+**No sensor looks behind the cart.** It reverses at up to 0.3 m/s. Since 30 Dec 2026 it stops for what it has passed and still remembers
+("Never onto something"), but **not for whoever steps in there, and not for what stood there when it was switched on**. Whoever drives has to look.
 
 **All these numbers are provisional**: chosen by hand, tried only in the logic tests (`test/test_silence.py` injects
 the faults), never on hardware. A 3D driver that sends partial turns needs a lower `min_cloud`.
@@ -192,6 +192,27 @@ the posts once `/odom` exists.
 
 In that corridor the cart really touches after turning 20°. Straight forward (if nothing is ahead) and straight back always
 stay free, so it can drive out; a planner that only knows turning on the spot will stand still there.
+
+## Never onto something
+
+Jih, 30 Dec 2026: "do what DJI drones do where we cant drive the cart directly onto things", "and also the self driving too". Straight ahead that was so already: the cart
+slows down from 2.6 m on and stops. `around.py` adds the rest, inside the safety monitor, for every driver alike. It only takes speed away.
+
+- **What the 3D LiDAR sees counts in curves and on the spot too**: low boxes, table tops, bars, handlebars. Until now only the 2D LiDAR's one plane, 0.30 m up, did.
+- **An edge beside the cart** that the 3D LiDAR sees, more than 8 cm down, stops the drive towards it. The curb sensors look ahead only, 15 cm left and right of the
+  middle, and a cart that drifts to a curb at a flat angle puts a wheel over before they see it.
+- **A short memory.** A thing or edge that stood still for a second within 1.6 m stays known when it drops out of view, for the next 6 m of driving. So the cart does not
+  back or swing into what it has just passed. It needs `/odom`. A look at the empty place ends the memory. People who walk by leave none.
+- **Slower first.** The cart gets only the speed from which it can still stop in the way that is left (half as hard as a real stop), down to a quarter; less than that is a stop.
+- **There is a way out.** A stop holds only for the way that was refused; every other way stays open. If what the cart remembers is gone in truth: turn a little, so that
+  a LiDAR sees the place, or let go, then hold the pad's inch button and pull again. Then only what is seen now counts, at 0.15 m/s at most.
+
+`round=` in `/perception/safety` is the share of the speed that is left and why (`thing`, `edge`, with `-remembered`). The words are `too-close-to-turn`, `too-close-behind` and
+`drop-off`. `watch_around:=false` gives the old behaviour back.
+
+**Not seen, whoever drives:** glass; anything under 8 cm; a thin pole or a low thing that stood behind the LiDARs from the start; whoever steps in behind; an edge behind that the
+cart has not passed. While a person creeps the cart home without a LiDAR the memory is off, and that person is the lookout. How well it works, in simulation only:
+[the report](../docs/reports/2026-12-30-never-onto-things/README.md).
 
 ## People walking in from the side
 

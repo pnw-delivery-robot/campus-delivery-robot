@@ -22,9 +22,11 @@ NX, NY = round((X1 - X0) / CELL), round(2 * Y1 / CELL)
 FINE = 0.04                                            # m: points closer together than this are passed on as one
 
 
-def outline_gap(x: np.ndarray, y: np.ndarray, outline) -> np.ndarray:  # copy on purpose: core.outline_gap for whole arrays, 100 times as fast
-    """Distance from points to the cart's rectangle (x_min, x_max, half_width), 0 inside it"""
-    return np.hypot(np.maximum(np.maximum(outline[0] - x, x - outline[1]), 0.0), np.maximum(np.abs(y) - outline[2], 0.0))
+def outline_gap(x: np.ndarray, y: np.ndarray, outline) -> np.ndarray:
+    """Distance from points to a rectangle (x_min, x_max, half_width). core.outline_gap for whole arrays, but negative inside, so that a point that is
+    in already can still come deeper"""
+    dx, dy = np.maximum(outline[0] - x, x - outline[1]), np.abs(y) - outline[2]
+    return np.hypot(np.maximum(dx, 0.0), np.maximum(dy, 0.0)) + np.minimum(np.maximum(dx, dy), 0.0)
 
 
 def _middle_of_nine(a: np.ndarray) -> np.ndarray:
@@ -183,6 +185,7 @@ class Guard:
     drive again; then only what the sensors see now counts, at `blind_speed` at most."""
 
     LEAST = 0.25                                        # less of the asked speed than this is a stop
+    FRESH = 0.6                                         # s: what a lidar saw longer ago is not "now". The monitor stops by itself when one goes silent
 
     def __init__(self, outline, decel: float, react: float, margin: float, back_room: float, resume_after: float, blind_speed: float = 0.15):
         self.outline, self.decel, self.react, self.margin = outline, 0.6 * decel, react, margin     # softer than a stop
@@ -191,17 +194,22 @@ class Guard:
         self.resume_after, self.blind_speed = resume_after, blind_speed
         self.around, self.raw = Surroundings(), {"thing": np.zeros((0, 2)), "drop": np.zeros((0, 2))}
         self.holds = {way: core.StopHold() for way in ("left", "right", "back", "ahead")}
+        self.flat, self.flat_at, self.cloud_at = np.zeros((0, 2)), -math.inf, -math.inf        # the 2D lidar's points; when each lidar looked last
         self.share, self.drove_at = 1.0, -math.inf      # of the asked speed; when the last command that was not zero came
+        self.why = ""                                   # what slows the cart down most, or did when it was stopped: "thing", "edge", "thing-remembered"...
         self.by_memory = self.let_go = self.lifted = False
 
     # ---- what the sensors say
     def cloud(self, things: np.ndarray, drops: np.ndarray, pose, t: float) -> None:
+        self.cloud_at = t
         for kind, p in (("thing", things), ("drop", drops)):
             self.raw[kind] = p
             if pose is not None:
                 self.around.look(kind, p, pose, t, True)
 
     def scan(self, p: np.ndarray, pose, t: float, seen_free) -> None:
+        """p: (n, 2) of the 2D lidar in base_link. For a turn core.turn_touches has judged them already: there they only slow the cart down here"""
+        self.flat, self.flat_at = p, t
         if pose is None:
             self.around.clear()                         # without /odom nobody knows where a remembered place is now
             return
@@ -209,18 +217,17 @@ class Guard:
         self.around.forget(pose, t, seen_free)
 
     # ---- what the cart may do
-    def limit(self, v: float, w: float, t: float, scan: np.ndarray, pose, inch: bool = False, memory: bool = True) -> tuple[float, float, str]:
-        """(v, w) as they may go to the motors, and the way that is refused or ''. scan: (n, 2) of the 2D lidar, already checked for turning by
-        core.turn_touches: in a curve it only slows the cart down here. memory: False while a person creeps the cart home without a lidar"""
+    def limit(self, v: float, w: float, t: float, pose, inch: bool = False, memory: bool = True) -> tuple[float, float, str]:
+        """(v, w) as they may go to the motors, and the way that is refused or ''. memory: False while a person creeps the cart home without a lidar"""
         self._let_go(v, w, t, inch)
         way, refused = way_name(v, w), ""
-        self.share = self._share(v, w, t, scan, pose, memory) if v or w else 1.0
+        self.share = self._share(v, w, t, pose, memory) if v or w else 1.0
         for name, hold in self.holds.items():
             hold.update(name == way and self.share < self.LEAST, t, self.resume_after)
         if (v or w) and self.holds[way].stopped:
             refused, self.share = way, 0.0
             if v < 0 and w:                             # straight back may still be free
-                share = self._share(v, 0.0, t, scan, pose, memory)
+                share = self._share(v, 0.0, t, pose, memory)
                 if share >= self.LEAST:
                     self.share = share
                     return v * share, 0.0, refused
@@ -234,23 +241,29 @@ class Guard:
         elif t - self.drove_at > 0.5:
             self.let_go, self.by_memory, self.lifted = self.let_go or self.by_memory, False, False
 
-    def _share(self, v: float, w: float, t: float, scan: np.ndarray, pose, memory: bool) -> float:
+    def _share(self, v: float, w: float, t: float, pose, memory: bool) -> float:
         speed = abs(v) + abs(w) * math.hypot(max(-self.outline[0], self.outline[1]), self.outline[2])
         horizon = 1.5 * (self.react + speed / (2 * self.decel))
-        now = {kind: self.around.newest(kind, pose) if pose is not None else self.raw[kind] for kind in ("thing", "drop")}
-        seen = self._of(v, w, speed, horizon, np.concatenate([now["thing"], scan]) if v < 0 else now["thing"], now["drop"])
-        if v >= 0:                                      # core.turn_touches says when the 2D lidar's points refuse a turn
-            seen = min(seen, max(self.LEAST, self._of(v, w, speed, horizon, scan, now["drop"][:0])))
-        if pose is None or not memory:
-            return seen
-        if self.lifted:
-            return min(seen, self.blind_speed / speed)
-        behind = self._of(v, w, speed, horizon, *(self.around.remembered(kind, pose, t) for kind in ("thing", "drop")))
-        self.by_memory = self.by_memory or behind < self.LEAST <= seen
-        return min(seen, behind)
 
-    def _of(self, v: float, w: float, speed: float, horizon: float, things: np.ndarray, drops: np.ndarray) -> float:
-        outline = self.longer if v < 0 else self.outline
-        touch = min(time_to_touch(things, v, w, outline, self.margin, horizon, v > 0) if w or v < 0 else math.inf,
-                    time_to_touch(drops, v, w, outline, self.margin, horizon, False))
-        return slow_down(touch, speed, self.react, self.decel)
+        def share(p: np.ndarray, corridor_watches: bool) -> float:
+            """corridor_watches: what is straight ahead is not this guard's business"""
+            if corridor_watches and not w:
+                return 1.0
+            touch = time_to_touch(p, v, w, self.longer if v < 0 else self.outline, self.margin, horizon, corridor_watches)
+            return slow_down(touch, speed, self.react, self.decel)
+        old = t - self.cloud_at > self.FRESH
+        now = {kind: self.raw[kind][:0] if old else self.raw[kind] if pose is None else self.around.newest(kind, pose) for kind in ("thing", "drop")}
+        flat = share(self.flat[:0] if t - self.flat_at > self.FRESH else self.flat, v > 0)
+        # forward and on the spot core.turn_touches says when a point of the 2D lidar refuses a turn
+        shares = {"thing": min(share(now["thing"], v > 0), flat if v < 0 else max(self.LEAST, flat)), "edge": share(now["drop"], False)}
+        if pose is not None and memory:
+            if self.lifted:
+                shares["slowly"] = self.blind_speed / speed
+            else:
+                shares["thing-remembered"] = share(self.around.remembered("thing", pose, t), v > 0)
+                shares["edge-remembered"] = share(self.around.remembered("drop", pose, t), False)
+                self.by_memory |= min(shares.values()) < self.LEAST <= min(shares["thing"], shares["edge"])
+        least = min(shares, key=lambda name: shares[name])
+        if shares[least] < 1:
+            self.why = least
+        return min(1.0, shares[least])

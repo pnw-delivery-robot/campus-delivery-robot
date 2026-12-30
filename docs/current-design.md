@@ -57,7 +57,8 @@ stop.
 | A silent sensor comes back | It lets a person drive again. Driving itself waits until someone presses Start ([driving by hand](drive-by-hand.md)) |
 | Something is in front | It slows down, then stops |
 | Very close to a curb | It sees the drop, and only lets the cart back away |
-| Something close beside it | It refuses a turn that would swing the cart into it |
+| Something close beside it, or a curb | It slows down, then refuses the turn or curve that would bring the cart onto it. Low and overhanging things count too |
+| Backing towards something it has passed | It slows down, then stops: it remembers what stood there ([how](../cart_perception/README.md#never-onto-something)) |
 | Someone walks in from the side | It stops if they would meet within 1.8 s. This needs wheel speeds, which nothing sends yet |
 
 **What is proven:** the code tests pass, and silent sensors stopped it in the real robot software (ROS 2) on a computer. In simulation, 6 of 200
@@ -68,7 +69,7 @@ curb runs drove off the edge before these rules and none after.
 - It has never run on a cart, and how hard the real cart brakes is assumed.
 - In simulation it still stops for nothing 21 to 58 times per 100 m with people beside it, depending on how noisy the sensors are guessed to be. Three
   rules against it were tried on 30 December and thrown away, because each missed something real ([report](reports/2026-12-30-false-stops/README.md)).
-- Nothing looks behind the cart.
+- No sensor looks behind the cart: it does not see whoever steps in there. Glass, and things under 8 cm, it does not see at all.
 
 The details are in [its README](../cart_perception/README.md). How a person drives the cart: [driving by hand](drive-by-hand.md). How to
 find out why it stopped: [the cart's log](cart-log.md).

@@ -88,6 +88,8 @@ def test_every_kind_of_stop_is_said_in_words(run):
              (dict(safety="no-data:2d-lidar,curb-right clear_m=9.00", out=0.0), "no fresh data from the 2D LiDAR and the right curb sensor"),
              (dict(safety="walking-in clear_m=9.00", out=0.0), "about to cross the cart's path"),
              (dict(safety="too-close-to-turn clear_m=9.00 turn=left-blocked", out=0.0), "turning that way would swing the cart into something close"),
+             (dict(safety="too-close-behind clear_m=9.00 round=0.00:thing-remembered", out=0.0), "backing on would touch something behind the cart"),
+             (dict(safety="drop-off clear_m=9.00 round=0.00:edge", drop=False, out=0.0), "seen by the 3D LiDAR beside the cart"),
              (dict(safety="no-data:odom clear_m=9.00", out=0.0), "no fresh data from the wheel sensors"),
              (dict(safety="clock-stopped clear_m=9.00", out=0.0), "clock (ROS time) stood still"),
              (dict(mode="hold:released", asked=0.0, out=0.0), "the person let go of the gamepad button"),

@@ -8,6 +8,7 @@ import argparse
 import json
 import math
 import multiprocessing as mp
+import os
 import sys
 from collections import Counter
 from pathlib import Path
@@ -43,7 +44,8 @@ def one(job: tuple) -> dict:
 def table(rows: list[dict]) -> None:
     void, rows = [r for r in rows if r.get("void")], [r for r in rows if not r.get("void")]
     stood = sum(r["metres"] < .05 and r["swung"] < .05 for r in rows)
-    print(f"{len(rows)} drives; {len(void)} left out, no free place to start; in {stood} the cart never moved at all\n")
+    print(f"{len(rows)} drives; {len(void)} left out, no free place to start; in {stood} the cart never moved at all, "
+          f"{sum(r['metres'] < .05 and r['swung'] < .05 and any(k.startswith('no-data') for k in r['words']) for r in rows)} of them because a sensor said nothing\n")
     print(f"{'way':32s}{'thing':26s}{'drives':>7s}{'hit':>6s}{'speed then':>12s}{'came within 1 cm':>18s}{'air left, middle / least':>27s}")
     for way in dict.fromkeys(r["way"] for r in rows if r["way"] not in scenes.LEAVES):
         for thing in dict.fromkeys(r["thing"] for r in rows if r["way"] == way):
@@ -78,10 +80,11 @@ def main() -> None:
     low, high = map(int, o.seeds.split(":"))
     jobs = [(str(o.code.resolve()), str(o.params.resolve()), way, thing, seed, json.loads(o.extra))
             for way in ways for thing in (things if way in scenes.STANDS else ("person",) if way in scenes.WALKS else ("",)) for seed in range(low, high)]
-    with mp.Pool(o.jobs, maxtasksperchild=6) as pool:
-        rows = pool.map(one, jobs, chunksize=1)
-    if o.out:
-        o.out.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    rows = []
+    with mp.Pool(o.jobs, maxtasksperchild=6) as pool, open(o.out or os.devnull, "w", encoding="utf-8") as out:
+        for r in pool.imap(one, jobs, chunksize=1):    # written one by one: a long run that breaks off is not lost
+            rows.append(r)
+            print(json.dumps(r), file=out, flush=True)
     table(rows)
 
 

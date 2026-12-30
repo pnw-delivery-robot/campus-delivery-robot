@@ -131,7 +131,6 @@ class SafetyMonitor(Node):
         # curves, turning and backing: slower as something comes close, and a stop before it touches
         self.guard = around.Guard((g("body_x_min") or -0.5, g("body_x_max") or g("front_x"), g("half_width")), g("decel"), g("react"), g("turn_margin"),
                                   g("back_room"), g("resume_after"))
-        self.flat = np.zeros((0, 2))            # the points of the last scan, for the guard
         self.near_age = core.DataAge()
         self.reported = None
         self.cmd_pub = self.create_publisher(Twist, "/cmd_vel", 10)
@@ -195,15 +194,15 @@ class SafetyMonitor(Node):
 
     def _look_round(self, pts, t, mount):
         """For the guard: what the 2D LiDAR sees, and which remembered places it looks at now"""
-        self.flat = np.array([p[:2] for p in pts], float).reshape(-1, 2)
-        angle, far = np.arctan2(self.flat[:, 1] - mount[1], self.flat[:, 0] - mount[0]), np.hypot(self.flat[:, 0] - mount[0], self.flat[:, 1] - mount[1])
+        flat = np.array([p[:2] for p in pts], float).reshape(-1, 2)
+        angle, far = np.arctan2(flat[:, 1] - mount[1], flat[:, 0] - mount[0]), np.hypot(flat[:, 0] - mount[0], flat[:, 1] - mount[1])
         half_arc = self._get("open_arc") / 2 - 0.05
 
         def seen_free(x, y, by_3d):
             a, r = np.arctan2(y - mount[1], x - mount[0]), np.hypot(x - mount[0], y - mount[1])
             hidden = ((np.abs(a[:, None] - angle) < 0.05) & (far < r[:, None] - 0.10)).any(1)
             return np.where(by_3d, x > 0.10, np.abs(a) < half_arc) & ~hidden
-        self.guard.scan(self.flat, self._pose(t), t, seen_free)
+        self.guard.scan(flat, self._pose(t), t, seen_free)
 
     def _near_things(self, m):
         """What front_clearance found round the cart in the last 3D cloud"""
@@ -307,14 +306,15 @@ class SafetyMonitor(Node):
             out.linear.x = 0.0 if too_close and speed > 0 else speed    # a curve must not become a straight line
         refused = ""
         if g("watch_around"):
-            out.linear.x, out.angular.z, refused = self.guard.limit(out.linear.x, out.angular.z, now, self.flat, self._pose(now), inch, not creep)
+            out.linear.x, out.angular.z, refused = self.guard.limit(out.linear.x, out.angular.z, now, self._pose(now), inch, not creep)
         self.cmd_pub.publish(out)
         self.stop_pub.publish(Bool(data=no_data or blocked or bool(refused) or too_close and speed > 0))
         problem = self._first((not clock_ok, "clock-stopped"), (silent, "no-data:" + ",".join(silent)), (True, None))
         self._log(problem)
-        reason = self._first((drop, "drop-off"), (ahead.scale == 0.0, "obstacle"), (walking_in, "walking-in"),
+        edge_near = refused and self.guard.why.startswith("edge")
+        reason = self._first((drop or edge_near, "drop-off"), (ahead.scale == 0.0, "obstacle"), (walking_in, "walking-in"),
                              (no_data or blocked, "resuming"), (not has_cmd, "no-command"), (too_close or refused in ("left", "right"), "too-close-to-turn"),
-                             (refused == "back", "too-close-behind"), (refused == "ahead", "edge-beside"),
+                             (refused == "back", "too-close-behind"),
                              (min(ahead.scale, self.guard.share) < 1, "slow"), (True, "clear"))
         creep_word = self._first((not creep, "off"), (reason in ("slow", "clear", "no-command"), "on"), (True, reason))
         self._tell(problem or reason, ahead, now, creep_word)
@@ -417,7 +417,7 @@ class SafetyMonitor(Node):
             f"{reason} clear_m={c2} clear3d_m={c3} by={ahead.by} stop_m={ahead.stop_d:.2f} scale={ahead.scale:.2f} "
             f"predict={'off' if self._pose(now) is None else 'on'} odom={odom} turn={turn + '-blocked' if turn else 'ok'} "
             f"curb_limit={'none' if limit >= 99 else f'{limit:.2f}'}{'' if fresh else '(old)'} "
-            f"near={self.guard.share:.2f} inch={'on' if ahead.inch else 'off'} creep={creep} stops={self.no_data.stops + self.blocked.stops}")))
+            f"round={self.guard.share:.2f}{':' + self.guard.why if self.guard.share < 1 else ''} inch={'on' if ahead.inch else 'off'} creep={creep} stops={self.no_data.stops + self.blocked.stops}")))
 
 
 def main():
