@@ -10,6 +10,8 @@ from __future__ import annotations
 from collections import Counter
 from typing import NamedTuple
 
+FELT, LIP_COUNTS = 13.0, 10.0                          # mm from which a lip can turn the cart or hold it; s after such a lip that count as its doing
+VIEW = "what the lidar sees does not belong here"      # position.py says so when what stands upright is not on the saved map
 SHOVE_COUNTS = 10.0                                    # s after a shove within which a cart that stopped or went wrong did so because of it
 GPS_COUNTS = {"lie": 60.0, "gap": 40.0, "float": 20.0, "none": 40.0}      # s after the end of such a stretch
 GPS_WORDS = {"lie": ("GPS lied", "gps.lie"), "gap": ("GPS gap", "gps.gap_seconds"), "none": ("no GPS under a roof", "gps.gap_seconds"), "float": ("rough GPS", "gps.sky_limit")}
@@ -41,11 +43,17 @@ def went_wrong(track: list) -> float:
     return next((q[T] for q in reversed(track) if q[ERROR] < WRONG), 0.0)
 
 
-def by_position(track: list, events: list, since: float) -> Cause:
-    """What the GPS did last before the cart stopped knowing where it was. since: s, when the trouble began"""
-    shove = last([e for e in events if e[0] <= since + 1], "shove")
-    if shove and since - shove[0] < SHOVE_COUNTS:
-        return Cause("position", "lost after a shove", "shoves")
+def unsure_since(events: list, now: float) -> float:
+    """s, when the position program last began to say that it is unsure, whatever reasons it gave after that"""
+    for e in reversed([e for e in events if e[2] == "position"]):
+        if not e[3]["says"].startswith("unsure"):
+            break
+        now = e[0]
+    return now
+
+
+def by_gps(track: list, since: float) -> Cause:
+    """What the GPS did last before that"""
     spans: list[list] = []                             # [word, from, to] of every stretch
     for q in track:
         if q[T] > since + 1:
@@ -57,8 +65,22 @@ def by_position(track: list, events: list, since: float) -> Cause:
         # what comes after a gap or a lie is often a rough stretch of its making
         if word in GPS_WORDS and since - end < GPS_COUNTS[word] and not (word == "float" and any(q[0] != "fixed" and q[0] != "float" and begin - q[2] < 1.5 for q in spans)):
             words, guess = GPS_WORDS[word]
-            return Cause("position", words + (f" of {end - begin:.0f} s" if word == "gap" else ""), guess)
-    return Cause("position", "GPS was fine", "")
+            return Cause(f"lost its place: {words}", f"{end - begin:.0f} s of it" if word == "gap" else "while it lasted" if since <= end + 1 else "after it", guess)
+    return Cause("lost its place: GPS was fine", "", "")
+
+
+def by_position(track: list, events: list, since: float) -> Cause:
+    """Why the cart stopped knowing where it was. since: s, when the trouble began"""
+    before = [e for e in events if e[0] <= since + 1]
+    shove, lip = last(before, "shove"), next((e for e in reversed(before) if e[2] in ("jammed at lip", "lip crossed") and abs(e[3]["height_mm"]) >= FELT), None)
+    if shove and since - shove[0] < SHOVE_COUNTS:
+        return Cause("shove", "lost its place after it", "shoves")
+    if lip and since - lip[0] < LIP_COUNTS:
+        return Cause("lip", "lost its place at it" + (", stuck there" if lip[2] == "jammed at lip" else ""), "lips")
+    word, near = last(before, "position"), min(track, key=lambda q: abs(q[T] - since))
+    if word and VIEW in word[3]["says"] and near[ERROR] < WRONG:
+        return Cause("lost its place: changed view", "it was right, but too many parked cars had changed since the map was made", "cars.changed")
+    return by_gps(track, since)
 
 
 def in_the_way(trip: dict, result: dict, track: list) -> Cause:
@@ -69,7 +91,7 @@ def in_the_way(trip: dict, result: dict, track: list) -> Cause:
         if free < result["needs_m"]:
             return Cause("really blocked", f"{q['kind']}, {free:.2f} m free", "things.free")
     if track[-1][ERROR] > WRONG:
-        return Cause("position", "off to the side, " + by_position(track, result["events"], went_wrong(track)).detail, "gps")
+        return by_position(track, result["events"], went_wrong(track))
     seen = Counter(q[PERSON] for q in stood if q[PERSON])
     if seen.total() > THERE * len(stood):
         kind = seen.most_common(1)[0][0]
@@ -126,8 +148,7 @@ def cause(trip: dict, result: dict, track: list) -> Cause:
         silent = next((e[3]["says"] for e in reversed(events) if e[2] == "safety" and e[3]["says"].startswith(("no-data", "clock"))), "no sensor named")
         return Cause("locked itself", silent, "")
     if any(words in why for words in ("position", "where the cart is", "not on the route", "not pass here")):
-        unsure = last(events, "position")
-        return by_position(track, events, unsure[0] if unsure and unsure[3]["says"].startswith("unsure") else result["t"])
+        return by_position(track, events, unsure_since(events, result["t"]))
     if what == "stood for two minutes" or why == "no way through":
         return by_stall(trip, result, track)
     return Cause(what, why, "")

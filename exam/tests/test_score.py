@@ -161,7 +161,7 @@ def test_causes_of_a_stall():
         return [{"kind": "bin", "s": 53.0, "side_m": 0, "turn_deg": 0, "free": free}]
     assert lost(*NO_WAY, things=thing(.5))[0] == "really blocked"
     assert lost(*NO_WAY, things=thing(1.4)) == ("no way through", "gave up at a parked bin")
-    assert lost(*NO_WAY, things=thing(1.4), track=stood(error=2.0)) == ("position", "off to the side, GPS was fine")
+    assert lost(*NO_WAY, things=thing(1.4), track=stood(error=2.0)) [0] == "lost its place: GPS was fine"
     assert lost("stood for two minutes", track=stood(person="group", safety="obstacle")) == ("no way through", "people in the way (group)")
     gone = [line(k, min(k, 50.0), "obstacle", person="group" if 50 <= k < 53 else "") for k in range(170)]
     assert lost("stood for two minutes", track=gone) == ("stopped for nothing", "obstacle")
@@ -171,15 +171,27 @@ def test_causes_of_a_stall():
 
 def test_causes_of_a_wrong_position():
     lied = [line(k, k, gps="lie" if 40 < k < 60 else "fixed", error=0 if k < 50 else 2.0) for k in range(100)]
-    assert lost("lost without knowing it", track=lied) == ("position", "GPS lied")
+    assert lost("lost without knowing it", track=lied) == ("lost its place: GPS lied", "while it lasted")
     both = [line(k, k, gps="lie" if 10 < k < 20 else "gap" if 40 <= k < 80 else "fixed", error=0 if k < 70 else 2.0) for k in range(100)]
-    assert lost("lost without knowing it", track=both)[1].startswith("GPS gap")
+    assert lost("lost without knowing it", track=both)[0] == "lost its place: GPS gap"
     after = [line(k, k, gps="gap" if 40 <= k < 60 else "float" if 60 <= k < 75 else "fixed", error=0 if k < 70 else 2.0) for k in range(100)]
-    assert lost("lost without knowing it", track=after)[1] == "GPS gap of 19 s"
+    assert lost("lost without knowing it", track=after) == ("lost its place: GPS gap", "19 s of it")
     sure = [[.05, 0, "position", {"says": "sure"}]]
     rough_start = [line(k, k, gps="float" if k < 5 else "fixed") for k in range(100)]
-    assert lost("called a person", "the position jumped", events=sure, track=rough_start) == ("position", "GPS was fine")
-    assert lost("said it had arrived and had not", track=[line(k, k, error=0 if k < 80 else 1.8) for k in range(100)])[0] == "position"
+    assert lost("called a person", "the position jumped", events=sure, track=rough_start)[0] == "lost its place: GPS was fine"
+    assert lost("said it had arrived and had not", track=[line(k, k, error=0 if k < 80 else 1.8) for k in range(100)])[0] == "lost its place: GPS was fine"
+
+
+def test_a_lip_and_a_changed_view_are_not_blamed_on_the_gps():
+    unsure = [[k, 50.0, "position", {"says": says}] for k, says in ((45, "sure"), (52, "unsure: GPS, wheels and the map disagree"), (70, "unsure: nothing to hold on to"))]
+    stuck = [[50, 50.0, "jammed at lip", {"height_mm": 36.3}]]
+    why, gap = "not sure where the cart is", [line(k, k, gps="gap" if 20 < k < 40 else "fixed", error=.1) for k in range(100)]
+    assert lost("called a person", why, events=stuck + unsure, track=gap) == ("lip", "lost its place at it, stuck there")
+    small = [[50, 50.0, "lip crossed", {"height_mm": -9.0}]]
+    assert lost("called a person", why, events=small + unsure, track=gap)[0] == "lost its place: GPS gap"
+    view = [*unsure[:1], [52, 50.0, "position", {"says": f"unsure: {causes.VIEW}"}]]
+    assert lost("called a person", why, events=view, track=gap)[0] == "lost its place: changed view"
+    assert lost("called a person", why, events=view, track=[[*q[:12], .8, *q[13:]] for q in gap])[0] == "lost its place: GPS gap"
 
 
 def test_other_causes():

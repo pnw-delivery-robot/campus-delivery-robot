@@ -18,8 +18,8 @@ from trips import drawn
 
 HERE = Path(__file__).parent
 FROZEN = HERE / "FROZEN.json"
-VERSION = 1
-EXAM_SEEDS = range(7000, 7100)
+VERSION = 2
+EXAM_SEEDS = range(7100, 7200)
 # what is frozen; the tests, the readme, the case format and the tools that made the .npz files are not
 FILES = ("*.c", "*.npz", "PASS_LINE.md", "guesses.yaml", "stack.launch.py", "cases/forced_v1.json",
          *(f"{name}.py" for name in "body campus canary cart_node causes drive freeze gps people rays referee report run_exam sensors stack trip trips".split()))
