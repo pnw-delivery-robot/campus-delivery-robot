@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (heights over the ground worked out three times as fast) · Claude, for Jih · perf/lidar-ground
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: `local_ground.py`, which tells ramps, holes and things apart in every cloud of the 3D lidar, adds up a cell's 25 neighbours in one go from lists made once.
+No threshold, rule or message changed. This is a driving program, so it waits for Jih.
+Evidence, SIMULATION ONLY, on a cloud computer, never a Raspberry Pi: 15.2 to 4.3 ms a cloud, five clouds a second; the same bytes out.
+`test_ground_same_as_before.py` runs the old way beside the new one over drives with holes that come and go, empty clouds, points on the border and two outlines of the cart:
+the same to the last bit. A planted mistake (one table used again every turn, which the 52 older tests miss) is caught.
+Dropped: a quicker snow filter. It won 12 to 23 % only, and nothing tested it well enough.
+Before the real cart: run that test once on the Raspberry Pi, whose processor may round differently.
 ## 2026-12-30 (skills and comments made true again) · Claude, for Jih · docs/skills-true-again
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
 Did: twelve skills corrected against the code: the CAD's origin (under the middle of the drive axle), which Unity drive tests exist and that some are red, the one STEP file,
