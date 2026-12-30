@@ -4,20 +4,29 @@ Two parts. The simulator is **Unity 6 with ML-Agents** (D-022, 10 Dec 2026). The
 Jazzy, in a conda environment from RoboStack. The Gazebo simulator is finalized at the tag `gazebo-final` and kept
 as history (last section).
 
+For both, first get the code:
+
+```bash
+git clone https://github.com/pnw-delivery-robot/campus-delivery-robot.git
+cd campus-delivery-robot
+```
+
 ## The simulator: Unity
 
 **Checked on Jih's Mac (Apple silicon), 10 Dec 2026**, through the Unity CLI with no menu clicking. Windows and
 Linux PCs with a desktop follow the same steps; nobody has tried them yet. Full steps: `docs/unity/README.md` and
-the `unity-campus` skill (an agent can do all of it).
+the `unity-campus` skill (an agent can do all of it). No Unity? Do the first three commands of step 3 and stop after
+`build_all.py`: the campus checks need no Unity.
 
 1. Licence and sign-in are yours to do: Unity Personal for now (issue #45); which licence the lab may use is a
    question for Dr. Ni (`log/BLOCKERS.md`).
 2. The Unity CLI and Unity 6000.3.30f1 (`unity-campus` skill, step 2).
-3. From the repo root, with Python and these packages:
+3. From the repo root. The environment stands outside the repo, because one check reads every new file in the repo:
    ```bash
-   pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless
-   python tools/unity_look/build_all.py    # every check must pass
-   unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll   # twice on a fresh project
+   python3 -m venv ~/campus-venv && source ~/campus-venv/bin/activate      # Windows, not tried yet: py -m venv $HOME\campus-venv; & $HOME\campus-venv\Scripts\Activate.ps1
+   pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless "laspy[lazrs]"
+   python tools/unity_look/build_all.py    # about 10 minutes; every check must pass
+   unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll   # if it exits 2, run it again
    unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.Report
    unity test unity/CampusSim --mode EditMode
    ```
@@ -31,8 +40,6 @@ the `unity-campus` skill (an agent can do all of it).
 happened in an issue labelled `dev-env` (the `dev-env-doctor` skill helps).
 
 ```bash
-git clone https://github.com/pnw-delivery-robot/campus-delivery-robot.git
-cd campus-delivery-robot
 # install micromamba: https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html
 micromamba create -f environment.yml
 micromamba activate cart-sim

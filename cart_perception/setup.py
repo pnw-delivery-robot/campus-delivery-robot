@@ -10,6 +10,7 @@ setup(
         ("share/ament_index/resource_index/packages", ["resource/cart_perception"]),
         ("share/cart_perception", ["package.xml"]),
         ("share/cart_perception/launch", glob("launch/*.py")),
+        ("share/cart_perception/config", glob("config/*")),
     ],
     install_requires=["setuptools"],
     zip_safe=True,

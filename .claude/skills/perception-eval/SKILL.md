@@ -35,7 +35,7 @@ version and no rosbag input for real data yet. These are the fixed rules it must
 
 ## Report format
 
-`docs/reports/<date>-<what>.md`: setup (world, preset, commit), per-preset table with all metrics
+`docs/reports/<date>-<what>/README.md`, with a line in `docs/reports/README.md`: setup (world, preset, commit), per-preset table with all metrics
 and both baselines, plots, failures with example frames, and what changed since the last report.
 
 ## How to verify

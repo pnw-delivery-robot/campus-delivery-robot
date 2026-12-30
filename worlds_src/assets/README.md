@@ -14,5 +14,5 @@ imagery, no downloaded model. Licence: the same as this repository.
 | `trees/crown_<shape>_<hi\|lo>.obj` | a tree crown in a ball of radius 1; `hi` 320 triangles, `lo` about 110 | `make_trees.py` |
 | `trees/leaves.jpg` | leaf clumps, 256 px, repeats without a seam | `make_trees.py` |
 
-Kinds of front: `brick_brown`, `brick_red`, `concrete_cream`, `concrete_grey`, `panel_silver`, `garage_brick`.
+Kinds of front: one `facades/<kind>.jpg` each.
 Which building gets which, and why: `facade:` in `worlds_src/pnw_hammond_extra.yaml`.

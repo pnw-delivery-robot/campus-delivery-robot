@@ -20,6 +20,7 @@ from pathlib import Path
 
 import numpy as np
 import rclpy
+from cart_perception import messages
 from geometry_msgs.msg import PoseWithCovarianceStamped
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from sensor_msgs.msg import NavSatFix
@@ -81,6 +82,7 @@ class Check:
     def __init__(self):
         self.dir = Path(tempfile.mkdtemp(prefix="gps_check_"))
         self.receiver, self.results = PretendReceiver(self.dir / "gps"), []
+        os.environ.update(messages.environment())       # as the launch files do it: this check has to hear the cart's programs
         rclpy.init()
         self.node = rclpy.create_node("gps_node_check")
         self.gps, self.fix, self.words = [], [], []

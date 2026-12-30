@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The props layer of the Unity campus: street furniture and parked cars, as low-poly models with colliders.
 
-    python tools/unity_look/props.py --truth unity/com.pnw.campus-sim/Campus --from /tmp/ue \
+    python tools/unity_look/props.py --truth unity/com.pnw.campus-sim/Campus --from build/campus \
         --out unity/com.pnw.campus-sim/Campus [--kit /tmp/props_kit.glb] [--stalls-json PATH]
 
 Writes campus_props.glb and campus_props_manifest.json (the contract is docs/unity/layers.md). The layer replaces
@@ -1565,7 +1565,7 @@ def build_kit(path: Path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--truth", default=str(ROOT / "unity/com.pnw.campus-sim/Campus"))
-    ap.add_argument("--from", dest="ue", default="/tmp/ue", help="a run of tools/gen_campus.py (truth.json)")
+    ap.add_argument("--from", dest="ue", default=str(ROOT / "build/campus"), help="a run of tools/gen_campus.py (truth.json)")
     ap.add_argument("--out", default=str(ROOT / "unity/com.pnw.campus-sim/Campus"))
     ap.add_argument("--kit", default=None, help="also write a lineup of every model, for pictures")
     ap.add_argument("--fill", type=float, default=0.65, help="share of the eligible stalls that get a car")
