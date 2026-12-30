@@ -21,7 +21,7 @@ nothing about Unity.
 | Driving by hand | working in code tests with a pretend gamepad: a dead or frozen pad stops the cart; with a dead LiDAR a person may creep it home at 0.2 m/s ([how](../docs/drive-by-hand.md)) |
 | Steering round things (`cart_navigation/`) | in progress: the real Nav2 with a made-up cart, lidar and people, not in Unity: 39 of 39 short drives arrive, long routes fail, 12 of 15 ([record](../docs/ideas/2026-12-26-nav2-steering.md)) |
 | Where the cart is (`cart_navigation/position.py`) | in progress: the 3D lidar on a saved map, with wheels, gyro and GPS, all made up: within 0.5 m in 45 of 47 runs, the whole route 2 of 2, long pieces fail, 18 of 21; 8 of 95 planted faults still fool it ([record](../docs/ideas/2026-12-26-position.md)) |
-| Seeing and stopping | in progress: worked in Gazebo; the newer rules only pass code tests. Position of a tracked person is 0.15 m off, the target is 0.10 |
+| Seeing and stopping | in progress: worked in Gazebo; the newer rules only pass code tests. Position of a tracked person is 0.15 m off, the target is 0.10. It stops for nothing 21 to 58 times per 100 m beside people; three rules against it were thrown away ([report](../docs/reports/2026-12-30-false-stops/README.md)) |
 | Sensors | in progress: LiDAR and curb sensor sizes from datasheets; stereo depth and IMU noise not yet ([list](../docs/sensors.md)) |
 | Scoring how well it sees | in progress: compares with the truth in Gazebo; no real recordings, nothing to compare against |
 | Measuring the route | the sheet and the scripts that turn a walk into exam numbers pass their tests on made-up data; **nobody has walked it yet**, and no GPS receiver was tried ([how](../tools/campus_walk/README.md)) |

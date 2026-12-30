@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (fewer stops for nothing: tried, and thrown away) · Claude, for Jih · fix/false-stops
+Goal: Jih, 29 Dec: "Reproduce that, then sort every false stop by sensor and rule. Reduce them without missing one real obstacle, curb or drop-off that is caught today."
+Did: a test, frozen before any change (`tests/false_stops/`): the real stop programs drive a made-up cart past 54 kinds of real things and along clear walks. Then three rules.
+Result, SIMULATION ONLY: beside people 21 stops per 100 m became 7, with noisier guesses 58 became 10. Three agents who had not written the rules then found real misses in every one: a slow
+walker behind a companion, a stake beside a hole or a grating, a hole half covered by leaves. Repaired versions fell as well. **The stop programs are main's, unchanged.**
+Also found: of 13 exam trips that got stuck, 11 were at raised or sunken slabs and none at a stop for nothing. The test compares two drives, and main against itself "misses" 9 of 196; so a second test gives both versions the same readings.
+Not done: the two wider findings about old test sizes in `test_sweep3d.py` and `test_core.py` (they use the cart of early December).
+Next: measure the 3D lidar's noise and the curb sensors' lost readings on the real parts. Then steering past slab edges.
+
 ## 2026-12-30 (one campus walk becomes the trip exam's numbers) · Claude, the campus walk session in the cloud · feat/campus-walk
 Goal: one walk that measures what the exam guesses, a logger for the GPS receiver, and a script that turns the results into exam inputs.
 Did: `docs/survey/measuring-sheet.pdf`, two pages for a phone or a pen. `tools/campus_walk/`: `survey.py` turns the sheet, loose texts, Sensor Logger exports and pins into `survey.json` and a report; `gps_log.py` logs an NMEA receiver and says where it had no centimetre fix.
