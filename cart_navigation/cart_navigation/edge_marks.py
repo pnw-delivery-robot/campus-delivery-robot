@@ -23,6 +23,7 @@ from cart_navigation.slab_edges import Edge
 LOW, SHALLOW = 0.013, 0.020                            # m: a step up, and down, that is not worth going round
 UNSURE = 0.003                                         # m: how far off a height told by slab_edges can be; edges near the limit are tried
 ROOM = 0.95                                            # m of level walk beside an edge: the cart with the planner's margins needs 0.84
+HIDDEN = 0.30                                          # m
 TOO_CLOSE = 0.20                                       # m in front of the bumper: too late for another way
 HEAD_ON = math.radians(42)                             # an edge that lies more along the way than across is passed beside, not over
 WAITED = 6.0                                           # s of standing after which an edge that can be taken is taken
@@ -121,5 +122,6 @@ def _along(e: Edge, v: np.ndarray) -> np.ndarray:
 
 
 def _wall(e: Edge, left: bool, right: bool) -> np.ndarray:
-    """On a side without room it reaches on to the end of the walk, so that no gap is left there that is none"""
-    return _along(e, np.arange(e.right - (0 if right else ROOM), e.left + (0 if left else ROOM) + STEP / 2, STEP))
+    """A little longer where no level walk was seen beside it: an end looks nearer than it is. Not much longer, because it can also be a low thing
+    that stands on the walk, with room beside it that something hides"""
+    return _along(e, np.arange(e.right - (0 if right else HIDDEN), e.left + (0 if left else HIDDEN) + STEP / 2, STEP))

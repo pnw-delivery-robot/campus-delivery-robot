@@ -78,13 +78,15 @@ def step(height: float, left: float = 1.6, right: float = -1.6, x: float = 2.5, 
 def test_an_edge_the_cart_can_take_is_a_wall_only_with_level_walk_beside_it():
     assert len(walls(step(.022))) == 0
     beside = walls(step(.022, left=.2))
-    assert len(beside) and beside[:, 1].max() < .25 and beside[:, 1].min() < -1.35
+    assert len(beside) and beside[:, 1].max() < .25 and beside[:, 1].min() < -1.8
 
 
 @pytest.mark.parametrize("height", [.045, -.040])
-def test_an_edge_it_cannot_take_is_a_wall_from_one_side_of_the_walk_to_the_other(height):
-    y = np.sort(walls(step(height, left=.9))[:, 1])
+def test_an_edge_it_cannot_take_is_a_wall_with_or_without_room_beside_it(height):
+    y = np.sort(walls(step(height))[:, 1])
     assert y[0] < -1.35 and y[-1] > 1.35 and np.diff(y).max() < .06
+    y = walls(step(height, left=.3, right=-.3), half_walk=1.0)[:, 1]
+    assert np.abs(y).max() < .7                        # a low thing on the walk: what is hidden beside it is no wall
 
 
 @pytest.mark.parametrize("height", [.012, -.018])
