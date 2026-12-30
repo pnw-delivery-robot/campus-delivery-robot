@@ -47,7 +47,7 @@ nothing about Unity.
 
 ## Missing
 
-- **The cart does not know where it is.** The program for it is in `cart_navigation/`, simulation only: the programs that send it wheels, tilt and GPS have met pretend parts only, there is no saved map from a real drive, and no program sends the route.
+- **The cart does not know where it is.** The program for it is in `cart_navigation/`, simulation only: the programs that send it wheels, tilt and GPS have met pretend parts only, there is no saved map from a real drive, and the program that sends the route is off by default.
 - **Nothing connects the software to a motor.** `cart_base/` has a program for it since 30 Dec, off by default, and has only met a pretend motor controller.
 - **The stop circuit** is a [draft on paper](../docs/reports/2026-12-24-whole-cart-check/details/wiring.md).
 - **A camera that names what it sees**, and depth from its two lenses.

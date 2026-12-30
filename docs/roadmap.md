@@ -21,7 +21,7 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 
 ## What can go on at the same time
 
-- **Now:** the electrical schematics and stop circuit, one motor on a bench, the LiDARs in Unity, the program that sends the route, rerouting on the campus map, walking the route with a ruler.
+- **Now:** the electrical schematics and stop circuit, one motor on a bench, the LiDARs in Unity, rerouting on the campus map, walking the route with a ruler.
 - **When parts arrive:** bench tests, then the rolling frame, then the sensors, then position and navigation on real data.
 - **Ask Purdue for permission early.** It takes at least 30 days ([what they want to know](reports/2026-12-24-whole-cart-check/details/approval.md)).
 

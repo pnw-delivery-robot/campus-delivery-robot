@@ -116,7 +116,7 @@ ROS 2 joins packages that other people maintain with the parts this team researc
 | Position | our program in [`cart_navigation`](../cart_navigation/README.md): the 3D LiDAR on a saved map, with wheels, motion sensor and GPS | ours | simulated in a light simulator of its own; wheels, tilt sensor and GPS have programs that met pretend parts only; the 3D LiDAR's driver is not chosen, and there is no saved map |
 | Following the path, going round things | Nav2, with our settings and route feeder in `cart_navigation` | Open Navigation and ours | simulated in the same place: short drives pass, long pieces of the route miss their pass line; timed on a slowed cloud computer, not on a Pi |
 | **People, curbs, safety stops** | `cart_perception` | **ours: the perception paper** | ran in Gazebo; code tests pass |
-| **Which route, and when to change it** | [rerouting](https://github.com/pnw-delivery-robot/rerouting), on Nav2's Route Server | **ours, Andre: the rerouting paper** | connection checked; **no program sends the route to the real cart yet** |
+| **Which route, and when to change it** | [rerouting](https://github.com/pnw-delivery-robot/rerouting), on Nav2's Route Server | **ours, Andre: the rerouting paper** | connection checked; until it steers, [`route_sender`](../cart_navigation/README.md#the-route) sends the shortest way (off by default, simulation only) |
 | Who has the cart | `joy`, `hand_drive`, `twist_mux`, `tools/wasd_teleop.py` | community and ours | works with a pretend gamepad |
 
 **Without internet** everything works except the GPS corrections, and plain GPS is a metre or two off, too much for a 1.2 m walk. For now a
@@ -149,7 +149,7 @@ radio pair.
 
 **On paper only:** the remote stop. Its board is drawn; until it is built and tried, losing the gamepad while the cart drives itself does not stop it. Its contact sits in the stop loop, so nobody drives, by hand either, until it works (**open:** Jih has not decided whether this rule stays); a marked bridge is for the bench only. **Not drawn or not decided:** a rainproof electronics box (lid and covers are drafts); part of the cable clips.
 
-**Not done:** trying any of our programs on a real part; a program that sends the route to the cart; a map from a real drive; Purdue's permission ([`approval.md`](reports/2026-12-24-whole-cart-check/details/approval.md)); the teams' review of motors, wheels, fuses and size, then Jih's yes.
+**Not done:** trying any of our programs on a real part; which part of the route the cart may drive by itself (our guess is about 250 of 325 m, Jih decides); a map from a real drive; Purdue's permission ([`approval.md`](reports/2026-12-24-whole-cart-check/details/approval.md)); the teams' review of motors, wheels, fuses and size, then Jih's yes.
 
 ## Where things are
 

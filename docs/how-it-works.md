@@ -128,7 +128,7 @@ Two real measurements matter more than any new simulation: the height of the lip
 | Seeing and stopping | none | obstacles, curbs, the safety monitor | a camera detector, depth | Perception |
 | **Knowing where it is** | **told its true position** | **told its true position** | the program exists and ran in [a light simulator of its own](../cart_navigation/README.md#where-the-cart-is). Missing: real parts feeding it, and a saved map from a real drive | Perception, Routing |
 | **Steering along the route** | a simple path follower | a simple path follower | Nav2 ran in the same light simulator; long pieces of the route miss their pass line. A walk map is made from the campus model and the whole route fits on it; the last 26 m are a guess. Missing: a drive on that map, a try in Unity, a timing on a real Pi | Perception, Routing |
-| Routing | the map's route, 325.5 m | the map, and its link to the planner | **a program that sends the route to the cart: nobody has written it**; rerouting on the cart, a second route | Routing |
+| Routing | the map's route, 325.5 m | the map, its link to the planner, and `route_sender`, which gives the cart its route in pieces and leaves two stretches to a person (off by default) | Jih's choice of those stretches; rerouting on the cart, a second route | Routing |
 | Running it | build, report and pictures from a command line | headless runs | start on boot, network, LTE | Comms, Perception |
 | Scoring | pass lines for the cart, none for seeing | scored against the truth | scoring from recorded real drives | Perception |
 

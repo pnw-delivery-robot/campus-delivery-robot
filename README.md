@@ -52,7 +52,7 @@ As of 30 December 2026. **No cart is built and nothing has been tried on hardwar
 | Campus route map and its link to Andre's rerouting | **calculated**: map made and checked, connection tried on ROS 2; no route is re-planned on the cart yet | [routing](docs/wiki/Routing-Interface.md) |
 | Python driving the Unity cart through its camera | **calculated**: tests pass without Unity; the two were never connected | [Python bridge](docs/unity/python-bridge.md) |
 | Steering round things with Nav2, and knowing where it is | **simulated** in a light simulator of its own, not in Unity: the whole route 2 of 2, but long pieces 18 of 21 miss the 90 % pass line. Nothing on the real cart feeds it | [cart_navigation](cart_navigation/README.md) |
-| Programs for the motors and every sensor of the real cart | **calculated**: wheels, tilt sensor, GPS and curb sensors work with pretend parts ([cart_base](cart_base/README.md), [cart_sensors](cart_sensors/README.md)); the two LiDARs' drivers are not installed, and no program sends the route yet | [what each program waits for](docs/readings-the-cart-needs.md) |
+| Programs for the motors and every sensor of the real cart | **calculated**: wheels, tilt sensor, GPS and curb sensors work with pretend parts ([cart_base](cart_base/README.md), [cart_sensors](cart_sensors/README.md)); the two LiDARs' drivers are not installed, and the program that sends the route is off by default, tried in simulation only | [what each program waits for](docs/readings-the-cart-needs.md) |
 | Stereo depth, a camera that names what it sees | **missing** | [sensors](docs/sensors.md) |
 
 ## Quickstart: the campus in Unity (simulation only)
