@@ -119,6 +119,9 @@ buying or spending, and never pass a safety check that fails.
   well inside a building or in through one wall and out through another are marked `indoor` by the generator
   (`indoor_links` in `worlds_src/pnw_hammond_extra.yaml` lists the ones it cannot tell, with sources) and no route
   is planned over them: the cart never goes indoors (`python tools/campus_surface.py indoor`).
+- After any change to the route graph, the walks, kerbs or things on the campus: `python tools/walk_map.py` (it reads the built campus) and commit
+  `cart_navigation/maps/pnw_hammond_walk.npz`, the map the real cart drives on. `python tests/walk_maps_check.py` fails when it is stale or the route
+  does not fit; never widen the map to make it fit, list the place. Then compare it with the built campus by hand (`--truth`, `--from`): GitHub does not.
 - After any change to streets, car parks, their paint, doors or paving (`tools/campus_streets.py`,
   `tools/campus_markings.py`, `worlds_src/pnw_hammond_markings.yaml`, `worlds_src/pnw_hammond_extra.yaml`), run `build_all.py`, then
   `tests/campus_streets_check.py`, `tests/campus_markings_check.py` and `tests/campus_paths_check.py` (no simulator; can the cart roll on

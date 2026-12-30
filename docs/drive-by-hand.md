@@ -92,7 +92,7 @@ short of the end, or use a USB cable, where this rule is off because pulling the
 | DualSense (PS5) over Bluetooth | about $75 | yes, driver in the kernel | 0.35 s by the frozen-pad rule | also has a motion sensor that could serve as a true heartbeat later |
 | Xbox Wireless Controller over Bluetooth | about $65 | needs the `xpadneo` driver built on the Pi, again after kernel updates | 0.35 s by the frozen-pad rule | known pairing and reconnect trouble on some adapters |
 | 8BitDo pad (Bluetooth or its own 2.4 GHz USB dongle) | about $30 to $50 | depends on the pad's mode | Bluetooth: as above; dongle: not known, must be tested | cheapest; the dongle may stay "present" when the pad is off |
-| Laptop keyboard over the Pi's own Wi-Fi | $0 | yes (`tools/wasd_teleop.py`) | 0.3 s after the last key or packet | lost Wi-Fi means silence, and silence stops the cart; no feel for speed |
+| Laptop keyboard over the Pi's own Wi-Fi | $0 | yes (`tools/wasd_teleop.py` on the Pi, through `ssh`) | 0.3 s after the last key or packet | lost Wi-Fi means silence, and silence stops the cart; no feel for speed |
 
 Campus Wi-Fi is not a good link between laptop and cart: such networks often keep devices from talking to each
 other, and we have not asked. Use the Pi's own hotspot on 5 GHz (the Pi's one radio chip does Wi-Fi and Bluetooth,
@@ -268,7 +268,8 @@ one refused turn. So the gap stays at 5 cm: a smaller one is not clearly better,
 Why did it stop, afterwards: the cart keeps a log, `docs/cart-log.md`. Live:
 
 Recommended: **Foxglove** in a browser or its app, talking to `foxglove_bridge` on the Pi over the Pi's hotspot. It is
-already in our environment, needs one network port, and needs no ROS on the laptop.
+already in our environment, needs one network port, and needs no ROS on the laptop. ROS on a laptop hears nothing of the cart: its programs talk
+only inside the Pi, because a laptop on weak Wi-Fi could stop the safety monitor from sending ([why](../cart_perception/cart_perception/messages.py)).
 
 | Show | Topic | Exists today? |
 | --- | --- | --- |
