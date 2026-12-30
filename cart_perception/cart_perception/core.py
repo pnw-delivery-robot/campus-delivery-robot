@@ -263,21 +263,6 @@ def classify_slope(slope, zero=0.0, limit=RAMP_SLOPE + 0.035):
     return "ok"
 
 
-def lone_losses(slopes, lost, others, zero, limit):
-    """Are the last readings of one curb sensor good ones with a lost answer here and there? Then the ground was seen, and it did not fall.
-
-    slopes: the last three, inf where nothing came back or the ground right ahead lies low; lost: which of the last few had no answer;
-    others: the same of the sensor on the other side. False, so a drop, when one of them measured a fall, when two in a row went without an answer (a deep edge, a dark slot across the path)
-    or three of the last five did (weeds over a ditch), or when the other side lost one as well (a narrow slot across the path)."""
-    lost = list(lost)
-    if any(others):
-        return False
-    if any(not gone and slope - zero > limit for slope, gone in zip(slopes, lost[-len(slopes):])):
-        return False
-    pair = any(a and b for a, b in zip(lost[-3:], lost[-2:]))
-    return not pair and sum(lost[-5:]) < 3
-
-
 # ---------------------------------------------------------------- safety corridor
 def stopping_distance(v, decel=0.8, react=0.3, buffer=0.6, minimum=0.8):
     v = max(0.0, v)

@@ -21,8 +21,6 @@ import math
 
 import numpy as np
 
-BIN = 0.10                 # m, one bin of the ground profile
-WINDOW = 0.20              # m along the path in which the returns of one thing have to lie
 RAMP_SLOPE_MAX = 0.12      # rise per metre the ground may have: a legal ramp is 1:12 = 0.083, plus the cart's own pitching
 
 
@@ -77,49 +75,11 @@ def ground_profile(x: np.ndarray, z: np.ndarray, x0: float, x_far: float, bin_m:
     return edges, ground, step_at
 
 
-def ground_noise(x: np.ndarray, over: np.ndarray, bins: np.ndarray, count: int, eye: tuple[float, float], known: float = math.inf,
-                 most: float = 0.045) -> tuple[np.ndarray, float]:
-    """How much of the height over the ground is the lidar's own noise -> (one sigma for each point, one for the cloud along the beam), metres.
-
-    The noise is the sensor's and not the place's: one number for the whole cloud, the lower quarter of what the bins say, so that a hole or a
-    patch of grass excuses nothing. Seen from `eye` (x, z of the lidar) far ground moves less in height than near ground. A bin quieter than that
-    counts as it is. over: heights over the followed ground; only what lies under it is looked at, since a thing adds points above and must not
-    make the ground look noisy. `known`: what earlier clouds said at most. `most` is the noisiest that is believed."""
-    under, sigma, mid = over < 0, np.zeros(count), np.ones(count)
-    slant = np.hypot(np.maximum(x - eye[0], 0.05), eye[1]) / eye[1]     # one metre along the beam is 1 / slant metres of height
-    for i in range(count):
-        near = under & (np.abs(bins - i) <= 1)
-        if near.any():
-            sigma[i], mid[i] = np.median(-over[near]) / 0.6745, np.median(slant[near])
-    filled = np.bincount(bins, minlength=count) >= 10
-    beam = float(np.quantile((sigma * mid)[filled], 0.25)) if filled.any() else 0.0
-    return np.minimum(np.minimum(sigma[bins], 1.15 * min(beam, known) / slant), most), beam
-
-
-def more_than_noise(pts: np.ndarray, over: np.ndarray, sigma: np.ndarray, h_min: float, unsure: np.ndarray, reach: float = 0.08,
-                    chance: float = 1e-3) -> np.ndarray:
-    """Which of the `unsure` points, a little over h_min on noisy ground, belong to a real thing?
-
-    Around each one (within `reach`) the returns over h_min are counted. The ground's own noise lifts a known share of them that high: they
-    are a thing if that many would come up by noise less than once in 1 / chance times. A brick lifts half of the returns around it."""
-    real = np.zeros(len(pts), bool)
-    for i in np.nonzero(unsure)[0]:
-        around = (np.abs(pts[:, 0] - pts[i, 0]) <= reach) & (np.abs(pts[:, 1] - pts[i, 1]) <= reach)
-        high = int((around & (over > h_min)).sum())
-        expected = float(around.sum()) * 0.5 * math.erfc(h_min / sigma[i] / math.sqrt(2))
-        p = term = math.exp(-expected)                 # Poisson: how likely are fewer than `high`?
-        for k in range(1, high):
-            term *= expected / k
-            p += term
-        real[i] = 1 - p < chance
-    return real
-
-
 def sweep_clearance(pts: np.ndarray, front_x: float, half_width: float, margin: float = 0.15, top: float = 0.90,
-                    body=None, x_far: float = 6.0, h_min: float = 0.08, step_min: float = 0.04,
-                    min_points: int = 3, underside: float = 0.185, low_margin: float = 0.05,
-                    min_cloud: int = 100, sure_sigmas: float = 4.0, eye: tuple[float, float] = (0.03, 0.80),
-                    known_noise: float = math.inf) -> dict:
+                    body=None, x_far: float = 6.0, bin_m: float = 0.10, h_min: float = 0.08, step_min: float = 0.04,
+                    min_points: int = 3, window_m: float = 0.20, slope_max: float = RAMP_SLOPE_MAX,
+                    underside: float = 0.185, low_margin: float = 0.05,
+                    min_cloud: int = 100) -> dict:
     """Distance from the cart's front to the nearest thing in the volume it is about to sweep.
 
     pts: (N, 3) in base_link. Returns {"clear_m": float (inf if clear), "kind": "clear" | "thing" | "step" | "no-data",
@@ -132,11 +92,6 @@ def sweep_clearance(pts: np.ndarray, front_x: float, half_width: float, margin: 
     The volume is the cart's width plus `margin` each side for anything that reaches the height of the frame's
     underside, and the width plus `low_margin` for lower things: a curb edge 10 cm beside the tyres is not in
     the way, a bench seat 10 cm beside the bucket nearly is.
-
-    A noisy sensor lifts ground points over h_min. Its noise is measured on the ground of the same cloud (ground_noise; `eye` is where the lidar
-    sits, x and z): points within `sure_sigmas` of it count only where more of them stand together than that noise explains (more_than_noise).
-    With less than 2 cm of noise nothing is unsure and this changes nothing. `known_noise`: what earlier clouds said, see front_clearance.
-    sure_sigmas 0 switches all of it off. "noise_m" in the answer is this cloud's noise along the beam.
     """
     pts = np.asarray(pts, dtype=float).reshape(-1, 3)
     if body is not None and len(pts):
@@ -148,28 +103,24 @@ def sweep_clearance(pts: np.ndarray, front_x: float, half_width: float, margin: 
         out.update(clear_m=0.0, kind="no-data")
         return out
     x, z = pts[:, 0], pts[:, 2]
-    edges, ground, step_at = ground_profile(x, z, front_x, x_far, BIN, RAMP_SLOPE_MAX, step_min)
+    edges, ground, step_at = ground_profile(x, z, front_x, x_far, bin_m, slope_max, step_min)
     # ground under each point: its bin's value, or the last known one raised as far as a ramp could have risen
-    idx = np.clip(np.floor((x - front_x) / BIN).astype(int), 0, len(ground) - 1)
+    idx = np.clip(np.floor((x - front_x) / bin_m).astype(int), 0, len(ground) - 1)
     known = np.where(~np.isnan(ground))[0]
     g = np.zeros(len(pts))
     if len(known):
         last = np.searchsorted(known, idx, side="right") - 1            # index into `known` of the nearest known bin at or before
         has = last >= 0
         k = known[np.clip(last, 0, None)]
-        g = np.where(has, ground[k] + RAMP_SLOPE_MAX * BIN * (idx - k), RAMP_SLOPE_MAX * (x - front_x))
+        g = np.where(has, ground[k] + slope_max * bin_m * (idx - k), slope_max * (x - front_x))
     else:
-        g = RAMP_SLOPE_MAX * (x - front_x)
+        g = slope_max * (x - front_x)
     high = (z > g + h_min) & ((z > g + underside) | (np.abs(pts[:, 1]) <= half_width + low_margin))
-    if sure_sigmas:
-        sigma, out["noise_m"] = ground_noise(x, z - g, idx, len(ground), eye, known_noise)
-        unsure = high & (z - g < sure_sigmas * sigma)
-        high &= ~unsure | more_than_noise(pts, z - g, sigma, h_min, unsure)
     out["obstacle_points"] = int(high.sum())
     nearest = math.inf
     xs = np.sort(x[high])
     if len(xs) >= min_points:
-        close = xs[min_points - 1:] - xs[:len(xs) - min_points + 1] <= WINDOW        # min_points returns within WINDOW
+        close = xs[min_points - 1:] - xs[:len(xs) - min_points + 1] <= window_m      # min_points returns within window_m
         if close.any():
             nearest = float(xs[np.argmax(close)])
     kind = "thing" if math.isfinite(nearest) else "clear"
