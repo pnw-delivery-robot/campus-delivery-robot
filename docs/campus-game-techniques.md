@@ -25,7 +25,7 @@ Parked cars and walking people are in Unity since. What is left is the furnishin
    (`worlds_src/street_view/satellite_view_2026-12-09.yaml`).
 2. Parked cars in the stalls beside the main walk: the cart's LiDAR and camera see them all along that stretch.
 3. People with a shape, then people who follow the paths and a timetable.
-4. The same rules off the route, once a 15 cm photo of the whole campus is in the repo.
+4. The same rules off the route.
 
 ## What did not work
 

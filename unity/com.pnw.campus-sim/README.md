@@ -13,12 +13,13 @@ walk-around camera and the URP menu: [`docs/unity/life.md`](../../docs/unity/lif
 
 | Folder | Assembly | What |
 | --- | --- | --- |
-| `Campus/` | (assets, git-ignored) | `campus.glb`, `campus_manifest.json`, `cart.json`, written by `python tools/unity_export.py`; the look layers `campus_ground.glb`, `campus_buildings.glb`, `campus_props.glb` with their `*_manifest.json` (`docs/unity/layers.md`). Not in git: run the generators after cloning. |
+| `Campus/` | (assets, git-ignored) | `campus.glb`, `campus_manifest.json`, `cart.json`, written by `python tools/unity_export.py`; the look layers `campus_ground.glb`, `campus_buildings.glb`, `campus_props.glb`, `campus_landmarks.glb` with their `*_manifest.json` (`docs/unity/layers.md`). Not in git: run the generators after cloning. |
 | `Runtime/Campus/` | `Pnw.CampusSim` | `CampusManifest` (the manifest as C# classes, and `CampusFrame`: campus east/north/up to Unity X/Y/Z), `CampusAnchors` (scale and axes measured from four empty nodes), `CampusSurface` (what a collider is: walk, lawn, road, curb, building, door, vehicle ...), `CampusLayerManifest` (the layer manifests), `CampusPhysicsMaterials` (the friction table, chosen not measured). |
-| `Runtime/Life/` | `Pnw.CampusSim` | `DoorController`, `Pedestrians` and `PedestrianFigure`, `LawnDrag` (and `LawnDragLaw`, its arithmetic), `WalkAroundCamera`. |
+| `Runtime/Life/` | `Pnw.CampusSim` | Everything that moves on the campus, and the lawn's drag on the cart. See `docs/unity/life.md`. |
 | `Runtime/Bridge/` | `Pnw.CampusSim` | The cart as an ML-Agents agent, its camera, drive and side channel. See `docs/unity/python-bridge.md`. |
 | `Editor/` | `Pnw.CampusSim.Editor` | `PNW > Build Campus Scene`, `PNW > Campus Report` (`CampusSceneBuilder.cs`, with `CampusLayerLoader`, `CampusDoorBuilder`, `CampusPhysicsMaterialAssets`, `CampusNavMeshAgents`); `PNW > Add Cart To Scene` (`CartBuilder.cs`); `PNW > Add Walk-Around Camera`; `PNW > Set Up URP` (`CampusUrpSetup.cs`); `CampusBatch.cs`: the same steps, screenshots and a JSON report for `-executeMethod` and the Unity CLI. |
-| `Tests/EditMode/` | `Pnw.CampusSim.Tests.EditMode` | `CampusScaleTests`: scale, handedness, building sizes, hollow buildings, route length. `CampusLifeTests`: the lawn law, layer manifests, layers and doors in the built scene. |
+| `Tests/EditMode/` | `Pnw.CampusSim.Tests.EditMode` | `CampusScaleTests`: scale, handedness, building sizes, hollow buildings, route length. `CampusLifeTests`: the lawn law, layer manifests, layers and doors in the built scene. The other files test the landmarks, the day, its rhythm and the interiors. |
+| `Tests/PlayMode/` | `Pnw.CampusSim.Tests.PlayMode` | The cart and campus drives, people and traffic, and the render budget. Which ones fail: `docs/unity/README.md`. |
 
 ## Dependencies
 
@@ -31,7 +32,7 @@ walk-around camera and the URP menu: [`docs/unity/life.md`](../../docs/unity/lif
 | `com.unity.inputsystem` | optional | keyboard driving in the bridge and the walk-around camera. When the project has it, the runtime assembly gets the define `PNW_CAMPUS_SIM_INPUT_SYSTEM` (a version define in `Pnw.CampusSim.asmdef`); without it the reference to `Unity.InputSystem` is skipped. |
 | `com.unity.render-pipelines.universal` | optional (17.3.0 in `unity/CampusSim`) | `PNW > Set Up URP` and the scene's tonemapping Volume. When the project has it, the Editor assembly gets `PNW_CAMPUS_SIM_URP` (a version define in `Pnw.CampusSim.Editor.asmdef`, which references `Unity.RenderPipelines.Core.Runtime` and `Unity.RenderPipelines.Universal.Runtime`, skipped when absent). |
 
-Where each version was checked is in `docs/unity/campus-import.md`, "Verified against source or docs".
+Where each version was checked is in `docs/unity/campus-import.md`, "What is verified and what never ran".
 Unity 6.3 (6000.3) or later; ML-Agents' Python side needs Python 3.10 (3.10.1 to 3.10.12).
 
 ## A package cannot add layers or tags
