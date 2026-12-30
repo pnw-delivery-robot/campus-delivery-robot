@@ -67,6 +67,7 @@ class Position:
         self.parted_at, self.strong_at = NEVER, NEVER  # GPS and wheels went different ways; the lidar last fitted well
         self.split, self.split_at = 0, NEVER           # GPS and wheels went different ways: so many fixes have to agree again; since when
         self.split_from: tuple = ()                    # the entry of history from 12 s before that
+        self.split_sudden = False                      # it happened within 3 s
         self.jumps, self.around = (GpsJumps(), Surroundings()) if witnesses else (None, None)
         self.borne_out_at = NEVER                      # the map or what stands round the cart last agreed with the wheels
 
@@ -357,6 +358,8 @@ class Position:
         saved map or among what stands round it. Asked at once, the last cloud can be from before somebody pushed the cart."""
         if not self.split:
             self.split_at, self.split_from = self.t, next(u for u in self.history if self.t - u[0] <= 12.)
+            step = self._apart(cart, 3., 2.)
+            self.split_sudden = step is not None and math.hypot(*step[:2]) > .25
         on_map = bool(self.split_from) and self.strong_at > self.split_at + LOOKED and math.dist(cart, self.x[:2]) > .5
         if not on_map and not self._borne_out_since(self.split_from):
             return False
@@ -423,6 +426,11 @@ class Position:
         """GPS against wheels and gyro over the last 12 and 30 s."""
         around = () if self.around is None else self.around.place(self.wheels)
         self.history.append((self.t, *cart, *self.wheels, self.x[HEADING] - self.wheels[2], self.driven, *around))
+        if self.split and self._too_small_to_matter(cart):
+            self._note("GPS and the wheels parted by too little to matter")
+            self.split, self.parted_at, self.gps_jumped = 0, NEVER, False
+            self.history.clear()
+            return
         seconds = next((q for q in (12., 30.) if self._parted(cart, q)), None)
         if seconds is None:
             self._still_split(cart)
@@ -457,22 +465,39 @@ class Position:
         r *= min(1., 2. / max(np.hypot(*r), .01))
         self.cov[:2, :2] += np.outer(r, r)
 
-    def _parted(self, cart: np.ndarray, seconds: float) -> bool:
+    def _apart(self, cart: np.ndarray, seconds: float, least: float) -> tuple[float, float, float] | None:
+        """How far GPS and the wheels moved apart in the last so many seconds: along the way, across it, and the metres driven. least: s of history without
+        which nothing is said"""
         then = next((u for u in self.history if self.t - u[0] <= seconds), None)
-        if then is None or self.t - then[0] < (seconds - 1.5 if self.jumps is None else 3.):
-            return False
+        if then is None or self.t - then[0] < least:
+            return None
         frame = (then[6] + self.x[HEADING] - self.wheels[2]) / 2         # from the wheels' own frame to the map
         c, s = math.cos(frame), math.sin(frame)
         d = self.wheels[:2] - np.array(then[3:5])
         moved = np.array([c * d[0] - s * d[1], s * d[0] + c * d[1]])
         e = cart - np.array(then[1:3]) - moved
         way = self.x[HEADING] if math.hypot(*d) < .5 else math.atan2(moved[1], moved[0])
-        m = self.driven - then[7]
-        along, across = abs(e[0] * math.cos(way) + e[1] * math.sin(way)), abs(-e[0] * math.sin(way) + e[1] * math.cos(way))
+        return abs(e[0] * math.cos(way) + e[1] * math.sin(way)), abs(-e[0] * math.sin(way) + e[1] * math.cos(way)), self.driven - then[7]
+
+    def _parted(self, cart: np.ndarray, seconds: float) -> bool:
+        apart = self._apart(cart, seconds, seconds - 1.5 if self.jumps is None else 3.)
+        if apart is None:
+            return False
+        along, across, m = apart
         if self.jumps is not None:
             return along > .25 + (.02 + math.sqrt(self.cov[SCALE, SCALE])) * m or across > .25 + .02 * m
         # wheels can miscount along the way, never sideways
         return along > .30 + (.04 + 3 * math.sqrt(self.cov[SCALE, SCALE])) * m or across > .25 + .035 * m
+
+    def _too_small_to_matter(self, cart: np.ndarray) -> bool:
+        """The wheels slipped at an edge, or GPS made a small step: it happened at once, whoever was right the cart is less than half a metre from both places,
+        and since then the two have moved together. GPS that creeps away slowly is not meant: the place can have been pulled along already."""
+        if not self.split_sudden:
+            return False
+        since = self._apart(cart, 8., 7.)
+        known = self.jumps.by_wheels(self.moving, self.wheels, self.driven)
+        near = known is not None and math.dist(known[0], cart) < .7                     # small steps must not add up to a big one
+        return since is not None and math.hypot(*since[:2]) < .10 and math.dist(cart, self.x[:2]) < .5 and near
 
     # ---- how sure ----------------------------------------------------------------------------------------------------
 

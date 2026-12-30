@@ -1,7 +1,7 @@
 """Drives the position program over whole trips or against planted faults, and counts how they end. SIMULATION ONLY; README.md says what for.
 
     python tools/position_trips/run.py --seeds 0-39 --on                      # the exam's kind of trips, the switches on
-    python tools/position_trips/run.py --attacks --on                         # 120 planted faults on pieces of 60 m
+    python tools/position_trips/run.py --attacks --on                         # 124 planted faults on pieces of 60 m
     python tools/position_trips/run.py --wide 9000-9047 --on                  # every guess drawn over a wide range
 Without --on it is the program as it starts by default. --repo tests another checkout."""
 from __future__ import annotations

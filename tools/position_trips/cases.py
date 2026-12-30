@@ -79,6 +79,7 @@ def attacks() -> Iterator[tuple[str, float, float, dict, list]]:
         spin, gyro = {"kind": "spin", "at_m": m, "seconds": 4}, {"kind": "gyro", "at_m": m, "seconds": 1, "deg_s": .2}
         yield f"pushed 1.4 m back, GPS right, {place}", a, b, fine, [back]
         yield f"wheels spin 4 s, GPS right, {place}", a, b, fine, [spin]
+        yield f"wheels slip 1 s, GPS right, {place}", a, b, fine, [{**spin, "seconds": 1}]
         yield f"wheels spin 4 s while GPS is wrong, {place}", a, b, lies(m - 6, 40, 2.0, 0.0), [spin]
         yield f"gyro starts to drift 0.2 deg/s, GPS right, {place}", a, b, fine, [gyro]
         yield f"gyro starts to drift 0.2 deg/s without GPS, {place}", a, b, gone, [gyro]

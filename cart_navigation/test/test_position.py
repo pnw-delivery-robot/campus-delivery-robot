@@ -260,6 +260,19 @@ def test_a_place_a_metre_off_needs_a_good_fit_that_had_no_twin_a_moment_ago():
     assert p._too_little(Place(.80, off, p.cov, 50), alike=False)                       # and now it had a twin a moment ago
 
 
+@pytest.mark.parametrize("slip", [.4, .55])
+def test_wheels_that_slip_half_a_metre_at_an_edge_cost_seconds_and_no_person(slip):
+    nothing = dict(walls=(), trunks=())
+    t = Trip(witnesses=True).drive(14, gps=0.0).drive(16, gps=0.0, **nothing)
+    for _ in range(5):                                 # 1.5 s: the wheels turn, the cart does not move
+        t.p.move(.3, slip / 5, 0.0, 0.0)
+        t.p.gps(t.at + [-.45, 0], fixed=True)
+    t.drive(1, gps=0.0, **nothing).drive(18, gps=0.0, speed=0.0, **nothing)
+    assert t.sure[-1] and t.worst_while_sure() < .6
+    t.drive(12, gps=0.0, **nothing)
+    assert t.sure[-1] and t.off[-1] < .3
+
+
 def test_while_gps_is_wrong_and_nothing_bears_out_the_wheels_it_is_not_sure():
     t = Trip(witnesses=True).drive(14, gps=0.0).drive(12, gps=np.array([0.0, 3.0]), walls=(), trunks=())
     assert t.p.jumps.wrong and not t.sure[-1]

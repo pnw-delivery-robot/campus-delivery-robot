@@ -5,7 +5,7 @@ position program alone, about ten times faster than real time on each core, so a
 
 ```bash
 python tools/position_trips/run.py --seeds 0-39 --on          # the exam's kind of trips; without --on: as the program starts by default
-python tools/position_trips/run.py --attacks --on             # 120 planted faults: GPS that creeps away, a cart pushed aside, spinning wheels, a drifting gyro
+python tools/position_trips/run.py --attacks --on             # 124 planted faults: GPS that creeps away, a cart pushed aside, spinning wheels, a drifting gyro
 python tools/position_trips/run.py --wide 9000-9047 --on      # every number that nobody has measured, drawn anew over a wide range for each trip
 ```
 

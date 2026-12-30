@@ -43,10 +43,6 @@ def use(exam: Path, repo: Path) -> None:
     sys.path[:0] = [str(exam), str(repo / "cart_navigation"), str(repo / "cart_perception")]
 
 
-def turned(angle: float) -> float:
-    return (angle + math.pi) % (2 * math.pi) - math.pi
-
-
 class Standing:
     """route_feed.py's rules about the position: when the cart stands, and when somebody is called"""
 
@@ -104,7 +100,7 @@ class Drive:
         from people import People
         from sensors import Sensors
         params = yaml.safe_load((repo / "params" / "cart.yaml").read_text(encoding="utf-8"))
-        self.trip, self.campus, self.line = trip, Campus(trip), None
+        self.trip, self.campus = trip, Campus(trip)
         self.line, foot, start = self.campus.line, params["footprint"], trip["start"]
         x, y, h = self.line.at(trip["from_m"])
         pose = (x + start["x_m"], y + start["y_m"], h + math.radians(start["turned_deg"]))
@@ -216,7 +212,7 @@ class Drive:
                 self.clouds = []
                 self.position.blind(now - t0)
             else:
-                heading = h0 + turned(heading - h0)
+                heading = h0 + math.remainder(heading - h0, math.tau)
                 middle, dx, dy = (h0 + heading) / 2, x - x0, y - y0
                 self.position.move(now - t0, dx * math.cos(middle) + dy * math.sin(middle), -dx * math.sin(middle) + dy * math.cos(middle), heading - h0)
         self.odom.append((now, x, y, heading))
@@ -254,7 +250,7 @@ class Drive:
             if d < 2.5:
                 side = (-1 if q["side_m"] > 0 else 1) * max(0., .75 - abs(q["side_m"])) * min(1., (2.5 - d) / 1.2)
         way = self.route.heading(ahead)
-        turn = turned(math.atan2(ty + side * math.cos(way) - y, tx - side * math.sin(way) - x) - heading)
+        turn = math.remainder(math.atan2(ty + side * math.cos(way) - y, tx - side * math.sin(way) - x) - heading, math.tau)
         speed = SPEED if go and not self._someone_in_front() else 0.0
         if abs(turn) > .5:
             speed *= .6

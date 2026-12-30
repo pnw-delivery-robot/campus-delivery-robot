@@ -11,7 +11,7 @@ sys.path[:0] = [str(ROOT / "tools" / "position_trips"), str(ROOT / "cart_navigat
 
 import cases
 from cart_navigation.route import Route
-from drive import Standing, turned
+from drive import Standing
 
 STRAIGHT = Route([(x, 0.0) for x in np.arange(0, 60, .5)])
 
@@ -52,11 +52,7 @@ def test_a_position_that_jumps_while_it_is_sure_ends_the_trip():
     assert "jumped" in s.end
 
 
-def test_there_are_120_attacks_with_names_of_their_own():
+def test_there_are_124_attacks_with_names_of_their_own():
     names = [q[0] for q in cases.attacks()]
-    assert len(names) == len(set(names)) == 120
-    assert Counter(n.split(",")[0].split(" ")[0] for n in names) == {"GPS": 68, "pushed": 36, "wheels": 8, "gyro": 8}
-
-
-def test_an_angle_stays_between_minus_and_plus_half_a_turn():
-    assert turned(3 * np.pi) == pytest.approx(-np.pi) and turned(-.5) == pytest.approx(-.5)
+    assert len(names) == len(set(names)) == 124
+    assert Counter(n.split(",")[0].split(" ")[0] for n in names) == {"GPS": 68, "pushed": 36, "wheels": 12, "gyro": 8}

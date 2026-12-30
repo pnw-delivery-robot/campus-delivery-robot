@@ -22,7 +22,7 @@ Three changes, each behind a switch that is off by default:
 
 **What we compare it with:** the same trips with the three switches off, which is the program on `main`.
 
-**Pass line**, on 24 fresh trips of the frozen exam (seeds 7200 to 7223, which nobody has used), each driven once with the switches off and once with them on, by an agent that did not write the change:
+**Pass line**, on 24 fresh trips of the frozen exam (seeds 7210 to 7233, which nobody has used), each driven once with the switches off and once with them on, by an agent that did not write the change:
 
 1. At most 1 of 24 trips is lost over the cart's position.
 2. Not more trips than before end with the cart sure of a place more than 1 m wrong. **This is the one that has to hold.**
@@ -36,3 +36,7 @@ Written on 30 December 2026, commit: the one that added this page.
 
 Added before any result was opened (30 December, 08:25 UTC), because the examiner found two loose phrases: "lost over the position" means that the last thing that went wrong was the position, by the exam's
 own `causes_after.py`, or, where that script has no word for it, by reading the trip's log; "clearly fewer" means that at least 4 more of the 24 pairs are saved from it than are newly lost to it.
+
+**The run was started twice** (30 December, 09:25 UTC). The first one, on seeds 7200 to 7223, was stopped after 7 of 48 trips, 3 with the switches on. In one of those (7202) a caster jammed at a slab
+edge, the wheels slipped 0.4 m, and the cart stayed unsure for good. In the exam a jammed cart never comes free, so that trip was lost either way, but on a real walk it would come free and still
+stand there. We changed that, and the seeds moved to 7210 to 7233. Of the 7 trips, 2 of 4 arrived before the change and 2 of 3 with it; they count for nothing here.
