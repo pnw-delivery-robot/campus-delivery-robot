@@ -45,8 +45,8 @@ SD_V, SD_W, SD_SIDE = .03, .02, .02                    # m/s, rad/s, m/s: guesse
 class WheelsNode(Node):
     def __init__(self):
         super().__init__("wheels")
-        port = self.declare_parameter("port", "/dev/ttyACM0").value         # better: its name under /dev/serial/by-id/
-        baud = self.declare_parameter("baud", 115200).value                 # USB takes any
+        port = self.declare_parameter("port", "/dev/ttyAMA0").value         # the Pi's pins 8 and 10, as the wiring of 30 December has it
+        baud = self.declare_parameter("baud", 115200).value                 # has to be what is saved in the board; USB takes any
         sign = tuple(self.declare_parameter("sign", [1, 1]).value)          # left, right; -1 where the motor sits mirrored
         drive = self.declare_parameter("drive", False).value
         cart = self.declare_parameter("cart_file", "").value or Path(get_package_share_directory("cart_description")) / "params/cart.yaml"

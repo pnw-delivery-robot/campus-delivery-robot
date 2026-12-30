@@ -17,13 +17,14 @@ brake or relay. Electrical and Computer Science decide whether it is used.
 ## `wheels`: /odom from wheels and gyro
 
 ```
-ros2 launch cart_base wheels.launch.py port:=/dev/serial/by-id/usb-...            # tells where the cart is, obeys no /cmd_vel
-ros2 launch cart_base wheels.launch.py port:=/dev/serial/by-id/usb-... drive:=true sign:="[1, -1]"
+ros2 launch cart_base wheels.launch.py                                              # tells where the cart is, obeys no /cmd_vel
+ros2 launch cart_base wheels.launch.py drive:=true sign:="[1, -1]"
 ros2 topic echo /wheels/state                                                       # what it does, or why it says nothing
 ros2 service call /wheels/reset std_srvs/srv/Trigger                                # a person has looked at the fault, the cart stands
 ```
 
-`port` (use the name under `/dev/serial/by-id/`: `ttyACM0` may be the GPS tomorrow), `baud`, `sign` (left, right; -1 for the mirrored motor), `drive`, `cart_file`
+`port` (without it `/dev/ttyAMA0`, the Pi's pins 8 and 10 through the isolator, as the wiring drawing of 30 December has it; that needs `dtoverlay=uart0-pi5` in the Pi's `config.txt` and
+no text console on it. Over USB, on the bench: its name under `/dev/serial/by-id/`, because `ttyACM0` may be the GPS tomorrow), `baud` (what is saved in the board: 115200), `sign` (left, right; -1 for the mirrored motor), `drive`, `cart_file`
 (empty: the installed `params/cart.yaml`, where sizes and speeds come from).
 
 **`drive` false is not "motors off".** The board is told to hold speed zero, and it uses current for that. With an encoder wired the wrong way round, holding zero drives the wheel away: in
@@ -63,21 +64,22 @@ carried a wrong turn or way), and `python tests/wheels_node_check.py`, the real 
 | --- | --- | --- |
 | /imu | 0.28 to 0.30 s | 0.45 to 0.49 s |
 | the board's answers | 0.29 to 0.32 s | 0.43 to 0.45 s |
-| the USB cable | 0.33 to 0.34 s | 0.50 s |
+| the cable | 0.33 to 0.34 s | 0.50 s |
 | the program (kill -9) | 0.24 to 0.28 s | 0.43 to 0.44 s |
 
 The pretend board brakes at 2.1 m/s². The real one: nobody knows. The program used a tenth of one core there; the Pi 5 is not measured. Shoved carts from the exam's body model (one run,
 246 carts still upright): 0 alarms on lips and in curves, 4 of 147 after 50 to 100 N, 47 of 99 after 100 to 200 N, most of them wheels that the model spins faster than 2 m/s, which these gears hardly allow.
 
 **First hour with the real board** (wheels in the air, red button in reach; start with `drive` false)
-1. Tune speed control in the maker's program and save. Find the name under `/dev/serial/by-id/`.
-2. Start `wheels`. The state names what is missing; with board and tilt sensor there it says `/odom ok`.
+1. Over USB, in the maker's program: tune speed control, set packet serial, address 0x80, 115200, save. Then the wire to the Pi's pins.
+2. On the Pi's pins the bytes of one round alone take 5 of its 50 ms, and the maker allows 10 ms for each of six answers: read how often `/odom` comes (`ros2 topic hz`), it should be 20.
+   Start `wheels`. The state names what is missing; with board and tilt sensor there it says `/odom ok`.
 3. **Press the red button before a hand turns a wheel or pushes the cart.** The driver then knows that the motors are off (the board's E-stop input). Without it the board holds the
    wheels, and a push faster than 0.15 m/s is a fault that silences `/odom` until a reset.
 4. Turn both wheels forward together: the forward speed in `/odom` is positive. If not, flip a `sign`. One wheel alone counts as "wheels and gyro disagree" after 0.30 m.
 5. On the floor, red button pressed: push it 6.03 m straight, which is ten turns of a wheel, and once round to the left. `x` within 2 %, heading back within 2 degrees, a left turn is positive.
 6. Let it stand for 10 minutes: note how far the heading drifts, and how long the tilt sensor repeats the very same reading.
-7. Pull the USB cable, then the tilt sensor's plug, then the board's supply, each while `/perception/safety` is watched: `no-data:odom` within 0.35 s.
+7. Pull the serial cable, then the tilt sensor's plug, then the board's supply, each while `/perception/safety` is watched: `no-data:odom` within 0.35 s.
 8. Wheels in the air again, `drive:=true`, 0.1 m/s from the gamepad: each wheel turns the way it is asked. Then the list "On the bench" below.
 9. Watch the CPU share of `wheels` (`top`) with everything else running.
 
@@ -162,7 +164,7 @@ Then the cart still rolls until K8, the relays and the brakes have acted (`test/
 6. **Duty (command 48):** 32767 at full? What does it say at the current limit? How often does the same current reading repeat (20 times in a row counts as a dead sensor)?
 7. Motor resistance and speed per volt, warm and cold. `WheelWatch` assumes 1.3 ohm. Set to 1.6 it did as well in simulation; set to 1.1 it gave 4 false alarms in 100 strong pushes instead of none.
 8. What the second value of command 133 does. We send 0. Does duty 0 brake or roll free?
-9. Timeout: pull the USB cable, then stop only the speed commands while status reads go on. The motors must stop both times: **we do not know whether reads keep it awake.** Do they brake or roll free?
+9. Timeout: pull the serial cable, then stop only the speed commands while status reads go on. The motors must stop both times: **we do not know whether reads keep it awake.** Do they brake or roll free?
 10. Save, switch off and on: are timeout and limits still there?
 11. Heartbeat and coils: tests 7b to 7e in `wiring.md`, section 9. Time K8 with the pin left low and left high (0.42 and 0.20 s on paper).
 12. Swap one encoder's A and B, then unplug it: duty zero at once, loop open within 0.7 s of the fault. Current limit 2 A for this.
