@@ -1,5 +1,13 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (the campus build runs what it can side by side) · Claude, for Jih · perf/campus-build
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: `tools/unity_look/build_all.py` starts each program as soon as the files it reads are written, instead of one after another. `--jobs 1` is the old way.
+Every check starts only after the last file. A failure stops the others and ends the build with that program's exit code.
+Evidence: all five campus files byte for byte those of the old way, into an empty folder and into one with spoiled files of an older build; the JSON files differ only in date, commit and folder.
+17 tests: every program waits for what it reads, whichever is the slowest, and each failure ends the build with an error; three planted mistakes are caught. On a 4-core cloud computer, busy with other work:
+530 s, where the same steps one after another add up to 866 s. The checks together may take 9 GB of memory: `--jobs 1` on a small computer.
+
 ## 2026-12-30 (campus rounds 7 and 8 go to main) · Claude, the campus session in the cloud · feat/campus-round-8
 Did: Jih chose "Put both on main" on 30 Dec. Both rounds joined with main (9adfb41), no conflict. The route map's point numbers changed again: 336 points, 800 links; whoever loads it must take the new file.
 Evidence: `check_cart.py --quick`, not run before, has no failure (7 pass, 2 below aim, 2 not run); buildings, kerb evidence, crowds, route numbers and docs links pass; no new quality finding. The model is the one Unity ran at 5b67c29.
