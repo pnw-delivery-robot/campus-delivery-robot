@@ -1,5 +1,5 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
-updated: 2026-12-27
+updated: 2026-12-30
 deliverables:
   gazebo_simulator: removed   # D-024 (finalized D-022, frozen D-018): only at the tag gazebo-final and branch gazebo-archived (0449e7f); the states below that say "working" in simulation are Gazebo results, history
   unity_simulator: in_progress   # D-022; Play mode, people, traffic and the cart run since 17-18 Dec; 25 Dec: EditMode 124/0/1, CartCampus 3/3, CartDrive 2/4 (slow lips, hard tipping fail); no LiDAR, curb sensor, IMU or GPS in it; the Python link never connected
@@ -9,6 +9,7 @@ deliverables:
   design_v2: working        # 26 Dec, tenth CAD round: rubber casters, limit 23.0 kg (D-032), 22.51 kg on paper, tipping margin 1.12 (aim 1.5) and brake hold 1.86 (aim 2) below their aims, drawing and sums only (docs/reports/2026-12-26-cad-round-10/); 25 Dec, ninth CAD round: stronger anti-tip wheels and arms, real casters and bucket, 21.88 kg with nylon casters, provisional, drawing and sums only (docs/reports/2026-12-25-cad-round-9/); before it: anti-tip wheels and frame 30 mm forward (S30), 0.760 m long, 21.93 kg (docs/reports/2026-12-25-anti-tip-s30/); D-013 to D-017, D-030 (goBILDA 5204, 24 Dec; 21.20 kg then, with the mounts and brakes drawn, two pillow blocks per wheel, goBILDA 192 mm wheel and hub, provisional): two computers, 12 V 20 Ah battery, placement search, LiDAR 0.30 m; simulation only; owners' review open
   params_to_model: working
   manual_driving: working   # gamepad > keyboard > autonomy through twist_mux; 25 Dec: hand_drive (dead, lost or frozen pad stops the cart; autonomy only after a resume; inch mode for doors), docs/drive-by-hand.md; faked gamepad only, also under real ROS 2; 26 Dec: one checked pad only (tools/check_pad.py), Start after a silent sensor; pad: Flydigi Vader 5 Pro, not tried; 27 Dec: creep home with a dead LiDAR, button held; faked gamepad only
+  route_survey: in_progress   # 30 Dec: docs/survey/measuring-sheet.pdf and tools/campus_walk/ (sheet, loose texts, phone and GPS logs to the trip exam's survey.json); made-up data only, not tested on hardware, not walked yet
   cart_log: working   # 26 Dec: docs/cart-log.md; real recorder with made-up messages, not on the Pi or the cart
   sensors: in_progress
   tilt_sensor_program: in_progress   # 30 Dec: cart_sensors imu, pretend BNO085 only, tests/imu_node_check.py; never on hardware
