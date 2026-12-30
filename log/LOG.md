@@ -1,15 +1,16 @@
 # Log (newest first, never edited after the fact)
 
 ## 2026-12-30 (the kerb check gives one figure on every computer) · Claude, for Jih · fix/kerb-same-everywhere
-Goal: the campus check failed pull requests by chance: on one map 2.51 or 2.61 % guessed kerbs, limit 2.6 %, depending on the computer GitHub gave it.
+Goal: the campus check failed pull requests by chance: on one map 2.51 or 2.61 % guessed kerbs, limit 2.6 % then, depending on the computer GitHub gave it.
 Found: OpenBLAS, the library under numpy, adds up in another order on another processor. In the drawn streets that moves nothing by more than a millimetre, but one kerb line then begins at another
 corner, 3.8 m on. The check read every kerb each half metre from its first corner, so all its points moved. That beginning is chance: ten of them give 2.23 to 2.58 % on the same map.
 Did: `tests/campus_kerb_evidence_check.py` writes every kerb line the same way first, reads it from ten beginnings 5 cm apart and takes the mean: 2.45 %, 453 m of 18,522 m. A stretch over the
-beginning of a line is no longer cut in two. The limit stays 2.6 %; so do the classes and every other number. The list names each guessed place and in how many of the readings it is one.
+beginning of a line is no longer cut in two. The limit goes down from 2.6 to 2.5 % (Jih, 30 Dec); the classes and every other number stay.
+The list names each guessed place and in how many of the readings it is one.
 Evidence: the same result file to the byte with OpenBLAS set to five kinds of processor, without numpy's newer instructions and on one thread. Every line begun at another corner and moved by up
 to a millimetre: within 0.03 %. New: `tests/campus_kerb_same_test.py`, in the same job; a second agent planted twelve mistakes, it missed three, and those are tests now.
-What it costs: the old figure stood by chance at the limit, the mean stands 28 m of kerb under it. Of 60 invented car parks a size, 60 fail at 40 x 30 m and 52 at 25 x 18 m, but 41 at 15 x 10 m
-and 19 at 10 x 6 m (before, on the luckier computer: 59, 54, 52, 39). With a limit of 2.5 % it would be 60, 59, 57 and 55: Jih's choice.
+Why 2.5 %: the old figure stood by chance at the limit, the mean stands 28 m of kerb under 2.6 %, and small invented car parks would pass more easily. Of 60 a size (40 x 30, 25 x 18, 15 x 10,
+10 x 6 m) now 60, 59, 57 and 55 fail; before, on the luckier computer, 59, 54, 52 and 39. Some 10 m of new guesses fail the check.
 Not changed: the campus itself. Two computers may still write that one line from another corner into the campus files.
 ## 2026-12-30 (heights over the ground worked out three times as fast) · Claude, for Jih · perf/lidar-ground
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".

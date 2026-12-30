@@ -37,7 +37,7 @@ import campus_ground as cg  # noqa: E402 - the path is set above
 import campus_lidar as cl  # noqa: E402 - the path is set above
 import campus_streets as cs  # noqa: E402 - the path is set above
 
-LIMIT = 0.026               # share of the kerbs that may be a guess: 2.45 % on 30 Dec 2026, so some 28 m of new guesses fail. Lower it, never raise it
+LIMIT = 0.025               # share of the kerbs that may be a guess: 2.45 % on 30 Dec 2026, so some 10 m of new guesses fail. Lower it, never raise it
 STEP = 5.0                  # grey levels: the smallest colour step taken as seen
 SHORT, STRAIGHT, BESIDE = 5.0, 0.2, 8.0          # m
 APART, STARTS = 0.5, 10                          # m between the points along a kerb, and how many beginnings they are read from

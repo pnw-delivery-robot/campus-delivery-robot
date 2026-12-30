@@ -64,7 +64,7 @@ def test_the_listed_places_add_up_to_the_readings(campus, as_drawn):
     assert all(0 < q["share"] <= 1 for q in as_drawn[1])
 
 
-@pytest.mark.parametrize("metres, code", [(20.0, 0), (26.1, 1)])
+@pytest.mark.parametrize("metres, code", [(20.0, 0), (25.1, 1)])
 def test_too_many_guesses_end_in_an_error(monkeypatch, metres, code):
     guess = dict(length_m=metres, frm=[0, 0], to=[1, 0], share=1.0, what="guess", where="drive")
     monkeypatch.setattr(kerbs, "read_kerbs", lambda: (1000.0, [guess]))
@@ -73,7 +73,7 @@ def test_too_many_guesses_end_in_an_error(monkeypatch, metres, code):
 
 
 def test_nothing_got_easier_to_pass():
-    assert kerbs.LIMIT <= .026 and kerbs.STEP >= 5 and kerbs.SHORT <= 5 and kerbs.STRAIGHT <= .2 and kerbs.BESIDE >= 8
+    assert kerbs.LIMIT <= .025 and kerbs.STEP >= 5 and kerbs.SHORT <= 5 and kerbs.STRAIGHT <= .2 and kerbs.BESIDE >= 8
 
 
 def test_a_ring_is_the_same_line_wherever_it_begins():
