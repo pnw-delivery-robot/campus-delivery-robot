@@ -7,7 +7,22 @@ robot getting stuck or tipped".
 
 ## The answer
 
-@@ANSWER@@
+Yes, where part of the walk is level. That was 6 of the 23 lost trips. In 11 more the edge covers the whole walk and is too much for the cart: it now stops short of it and calls a
+person. Those trips still fail, but no wheel is stuck. Five are smaller edges over the whole walk, which it meets as before, and one is a fault of the exam (below).
+
+| Where the exam's trips were lost | Today's code | With the edges |
+| --- | --- | --- |
+| Edge on part of the walk, 6 places: got past it | 1 of 18 drives | **24 of 24** |
+| The same drives: arrived 20 m further on | 1 of 18 | 21 of 24 |
+| Edge over the whole walk, too high or too deep, 12 places, one drive each | 11 ended at the edge, most of them on top of it; 1 arrived | **12 of 12 stopped with the wheels 1.0 to 4.0 m before it** and called a person |
+| 16 places where the exam's trip had gone well | 12 of 16 arrived | 11 of 16 arrived |
+
+The twelfth place is trip 7185, which the exam counts as "no way through" beside a parked object; it is a step of 58 mm. The one that arrived with today's code is a step down of 33 mm (trip
+7163), near the limit of what the curb sensors call a drop. There the new program gives up a trip that can go well.
+
+The three drives that did not arrive lost their place 14 m after the edge, all in trip 7148, where 73 % of the parked cars had changed. In the last row four
+drives fail either way, because they begin in the middle of a trip. **The fifth is a real loss:** the cart waited 30 s before a 25 mm step down that it took in the end, came
+to the next edge, 27 mm up, too slowly and jammed. Today's code took both (trip 7118).
 
 These are pieces of the exam's trips, 30 m or so around the place, not whole trips, and the program was built while looking at these same trips. The fair
 test is somebody else's, on fresh seeds from 7200 on.
@@ -35,11 +50,18 @@ request 101 start it with `edge_climbs:=0.020`**, CAD's figure. Both come from s
 | An edge the cart cannot take, over the whole walk | stopped short of it in 40 of 40 made-up drives |
 | Meeting an edge squarely through a "gate" | **thrown away:** an attacker's drives stopped at it in 17 of 18, and it gained nothing in 15 |
 
-@@TABLE@@
+## Three lost trips that say nothing about the cart
+
+While looking for causes, a fault in the exam's made-up campus turned up. It draws a lifted slab as one straight board.
+
+- **Trips 7131 and 7192:** the board reaches over the top of a kerb ramp and hangs in the air, up to 5 cm over the ground that the wheels feel. The sensors see its end as a drop, rightly.
+- **Trip 7137:** two boards lie over each other. The wheels climb both, 45 mm; the sensors see one, 28 mm.
+
+The exam is frozen and stays as it is. In its next version the boards have to follow the ground.
 
 ## Who tried to break it
 
-Two agents who had not written it. The first broke four things, now repaired and tried again with its own scripts:
+Two agents who had not written it. The first broke a good deal. The worst four, repaired and tried again with its own scripts:
 
 | What broke | Before | Now |
 | --- | --- | --- |
