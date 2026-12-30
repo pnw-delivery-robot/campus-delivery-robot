@@ -14,13 +14,15 @@ It fails when the guesses pass LIMIT of all kerbs, so a street or car park canno
 "straight" is a conclusion, not a sighting: a driveway's dropped kerb inside such a stretch would be missed.
 Where the half metres begin is chance, and it moved the guesses between 2.2 and 2.6 % on the same map, so a last digit that
 differs from one processor to the next passed or failed the check. So every kerb is read STARTS times, its half metres beginning
-a twentieth of a metre further on each time, and the figure is the mean of all. tests/campus_kerb_same_test.py holds it to that.
+25 mm further on each time, and the figure is the mean of all. With 10 readings a corner that moved by a millimetre still shifted
+the figure by up to 0.035 of a percent, with 20 by 0.019 (40 redrawings each, 30 Dec 2026). tests/campus_kerb_same_test.py holds it to that.
 Not covered: edges within 0.6 m of a building (its wall is the edge) and outside the photo. In one reading a stretch under 5 m
 counts as shown.
 """
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import sys
 from pathlib import Path
@@ -37,10 +39,10 @@ import campus_ground as cg  # noqa: E402 - the path is set above
 import campus_lidar as cl  # noqa: E402 - the path is set above
 import campus_streets as cs  # noqa: E402 - the path is set above
 
-LIMIT = 0.025               # share of the kerbs that may be a guess: 2.45 % on 30 Dec 2026, so some 10 m of new guesses fail. Lower it, never raise it
+LIMIT = 0.025               # share of the kerbs that may be a guess: 2.40 % on 30 Dec 2026, so some 20 m of new guesses fail. Lower it, never raise it
 STEP = 5.0                  # grey levels: the smallest colour step taken as seen
 SHORT, STRAIGHT, BESIDE = 5.0, 0.2, 8.0          # m
-APART, STARTS = 0.5, 10                          # m between the points along a kerb, and how many beginnings they are read from
+APART, STARTS = 0.5, 20                          # m between the points along a kerb, and how many beginnings they are read from
 SAME = 0.005                                     # m: corners nearer than this are one, whichever computer drew them
 FRAME = (-272, 393, -512, 462)                   # the photo, less a margin
 
@@ -60,6 +62,12 @@ def lidar_points():
     q = {k: np.r_[a[k], b[k]] for k in ("x", "y", "z", "i", "nr", "cls")}
     g = np.isin(q["cls"], (2, 11)) & (q["nr"] <= 1)
     return np.c_[q["x"], q["y"]][g], q["z"][g] * 100, np.minimum(q["i"], 50000)[g] / 1000
+
+
+@functools.cache
+def photo_and_lidar():
+    xy, z, echo = lidar_points()
+    return cs._Photo(), (cKDTree(xy), xy, (echo, z))
 
 
 def lidar_step(tree, xy, vals, p, n):
@@ -147,9 +155,7 @@ def goes_straight_on(p, i, j, dark):
 class Sources:
     """What a kerb is held against: the photo, the lidar, and where buildings and car surfaces are."""
     def __init__(self, shape, osm):
-        self.ph = cs._Photo()
-        xy, z, echo = lidar_points()
-        self.lidar = cKDTree(xy), xy, (echo, z)
+        self.ph, self.lidar = photo_and_lidar()
         self.shape = shape
         self.near = shapely.buffer(shapely.union_all([shapely.Polygon(b["pts"]) for b in osm["buildings"]]), 0.6)
         shapely.prepare(self.near)
@@ -171,7 +177,7 @@ class Sources:
 
 def places(ring, count):
     """[(metres on average, from, to, share of the readings)] of the stretches of a kerb that got one class; count: how many
-    readings gave it to each twentieth of a metre."""
+    readings gave it to each APART / STARTS of a metre."""
     if not count.any():
         return []
     fine = APART / STARTS
