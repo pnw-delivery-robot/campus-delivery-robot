@@ -1,0 +1,86 @@
+# Everything the exam has to guess, because nobody has measured it. SIMULATION ONLY. Version 1, written before any exam trip was run.
+#
+# Each entry is drawn once per trip unless it says otherwise. draw:
+#   triangular  low, typical, high: most often near typical, never outside
+#   signed      the same, and then a random sign
+#   chance      this happens in that share of the trips
+# basis: measured | sourced (read on a page named in docs/reports/2026-12-25-failure-rate/inputs/) | derived | assumed (judgement, NO source).
+# measure: what settles it. `walk` = one walk along the route with a ruler, a tape and the GPS receiver; `bench` = the built cart or its parts.
+# A survey file replaces guesses with what was found (FORMAT.md, "What a survey replaces").
+
+cart:
+  grip:            {draw: triangular, low: 0.60, typical: 0.75, high: 0.90, unit: "tyre on dry concrete", basis: "sourced for car tyres (ranges.yaml); this tyre never tried", measure: bench}
+  cargo:           {draw: triangular, low: 0.0, typical: 2.5, high: 5.0, unit: "kg", basis: "params/cart.yaml says 5 at most; the usual load is assumed", measure: bench}
+  decel:           {draw: triangular, low: 0.8, typical: 1.5, high: 2.2, unit: "m/s2", basis: "params say 2.2, the safety monitor counts on 0.8, nobody has braked it", measure: bench}
+  accel:           {draw: triangular, low: 0.6, typical: 0.8, high: 1.0, unit: "m/s2", basis: "params say 1.0 at most", measure: bench}
+  delay:           {draw: triangular, low: 0.05, typical: 0.12, high: 0.20, unit: "s from command to motor", basis: "assumed (imperfections.yaml command_latency)", measure: bench}
+  turn_gain:       {draw: triangular, low: 0.93, typical: 0.98, high: 1.03, unit: "true turn / asked turn", basis: "derived from effective_track_scale 0.97 to 1.10", measure: bench}
+  curve:           {draw: signed, low: 0.0, typical: 0.005, high: 0.02, unit: "rad per m it pulls to one side", basis: "derived from odometry_heading_error 0.5 to 8 deg per 10 m", measure: bench}
+  spin_share:      {draw: triangular, low: 0.2, typical: 0.6, high: 1.0, unit: "share of the wheel speed that goes on while a caster is jammed", basis: assumed, measure: bench}
+
+sensors:
+  wheel_scale:     {draw: signed, low: 0.0, typical: 0.01, high: 0.04, unit: "wheel odometry off by this share", basis: "sourced (UMBmark, imperfections.yaml odometry_distance_error)", measure: bench}
+  gyro_bias:       {draw: signed, low: 0.0, typical: 0.01, high: 0.05, unit: "deg/s, changing slowly", basis: "sourced (BNO080 sheet 0.5 deg/min; 3 deg/min assumed)", measure: bench}
+  l2_noise:        {draw: triangular, low: 0.008, typical: 0.012, high: 0.020, unit: "m, one sigma", basis: "assumed; the maker gives no accuracy", measure: bench}
+  c1_noise:        {draw: triangular, low: 0.005, typical: 0.010, high: 0.030, unit: "m, one sigma", basis: "sourced (maker: +-30 mm), the split is assumed", measure: bench}
+  tof_noise:       {draw: triangular, low: 0.003, typical: 0.005, high: 0.010, unit: "m, one sigma", basis: assumed, measure: bench}
+  tilt:            {draw: signed, low: 0.0, typical: 0.5, high: 1.5, unit: "deg, how far the L2's mount is off, pitch and roll apart; nobody tells the software", basis: "assumed (imperfections.yaml lidar_pitch 0.3 to 2.5)", measure: bench}
+
+map:
+  error:           {draw: triangular, low: 0.02, typical: 0.05, high: 0.10, unit: "m, by how much the walk map lies beside the walk", basis: "assumed; no map from a real drive exists", measure: walk}
+  start_off:       {draw: triangular, low: 0.0, typical: 0.10, high: 0.25, unit: "m, how far from the told place the cart is put down", basis: "position.launch.py asks for 0.3 m; assumed kept", measure: walk}
+  start_turned:    {draw: signed, low: 0.0, typical: 1.5, high: 3.5, unit: "deg, the same for its heading", basis: "position.launch.py asks for 4 deg; assumed kept", measure: walk}
+
+walk:
+  width:           {draw: triangular, low: 2.4, typical: 2.7, high: 3.0, unit: "m", basis: "derived: the campus model has 2.5 to 3 m (docs/survey/README.md)", measure: walk}
+
+lips:              # steps between slabs. The numbers of the `typical` scenario of inputs/ranges_lips_v3.yaml; jih remembers a route without lips over 13 mm
+  over_13_per_km:  {value: 15.0, unit: "lips over 13 mm that the wheels meet", basis: "derived from counts in other towns, NOT this route", measure: walk}
+  clean_blocks:    {value: 0.5, unit: "gamma shape: every 120 m of walk has its own rate, about half of them hardly any", basis: assumed, measure: walk}
+  tail:            {value: 6.7, unit: "mm, how fast tall ones get rare above 13 mm (15 % of those over 13 are over 25)", basis: "derived from counts in other towns", measure: walk}
+  small_per_tall:  {value: 2.26, unit: "lips of 6 to 13 mm for each one over 13", basis: "sourced (Long Beach)", measure: walk}
+  up:              {value: 0.5, unit: "share that step up on the way to Calumet Hall", basis: assumed, measure: walk}
+  one_sided:       {value: 0.3, unit: "share that reach over one half of the walk only", basis: assumed, measure: walk}
+  skew:            {draw: triangular, low: 0, typical: 5, high: 30, unit: "deg off square, each lip", basis: "assumed (imperfections.yaml approach_angle_to_lip 0-10-40)", measure: walk}
+  ramp_foot:       {draw: triangular, low: 0, typical: 6, high: 19, unit: "mm, at the lower end of each of the route's four ramps", basis: "assumed; the rule for new ramps is 0, for old thresholds 19", measure: walk}
+
+gps:
+  wander:          {draw: triangular, low: 0.010, typical: 0.032, high: 0.104, unit: "m, slow error of a good fix", basis: "sourced (urban RTK, static antenna)", measure: walk}
+  refix:           {draw: triangular, low: 2, typical: 8, high: 25, unit: "s from the first signal after a gap to a centimetre fix", basis: assumed, measure: walk}
+  gap_seconds:     {value: [5, 10, 20, 40], unit: "s without any fix: each trip has one of each, at places drawn anew", basis: "asked for by jih; their sum is about 12 % of a trip, the typical share without a fix in ranges.yaml", measure: walk}
+  lie:             {draw: chance, value: 0.5, unit: "share of trips in which the receiver says `fixed, 2 cm` once while it is off by more", basis: "assumed; one lie in 5 % of the 12 m stretches was used before, which is more", measure: walk}
+  lie_offset:      {draw: triangular, low: 0.5, typical: 1.5, high: 5.0, unit: "m", basis: "assumed (gps_near_building_error 1-3-16 m)", measure: walk}
+  lie_seconds:     {draw: triangular, low: 5, typical: 15, high: 60, unit: "s", basis: assumed, measure: walk}
+  lie_creeps:      {draw: chance, value: 0.5, unit: "share of the lies that grow slowly; the others jump", basis: assumed, measure: walk}
+  lie_growth:      {draw: triangular, low: 5, typical: 15, high: 40, unit: "s until a creeping lie is full", basis: assumed, measure: walk}
+  sky_limit:       {value: 0.22, unit: "share of the sky hidden above which the fix is off by metres, and says so", basis: "assumed in round 1 of the position work", measure: walk}
+
+shoves:            # drawn seven times as often as they happen, so that a hundred trips say something; report.py weighs them back
+  in_exam:         {draw: chance, value: 0.25, unit: "share of exam trips with one shove", basis: "a choice of the exam, not a guess about the world", measure: none}
+  in_life:         {value: 0.036, unit: "share of real trips with one: bump 2 %, touch 1 %, lean 0.5 %, hard shove 0.1 %", basis: "derived and assumed (ranges_v3.yaml pushes); rests on thin data", measure: "counting on the first drives"}
+  kinds:           {value: {bump: 0.555, touch: 0.278, lean: 0.139, hard: 0.028}, unit: "share of the shoves", basis: "the same", measure: "counting on the first drives"}
+  bump_n:          {draw: triangular, low: 20, typical: 40, high: 90, unit: "N for 0.1 to 0.3 s", basis: "the top is sourced", measure: none}
+  touch_n:         {draw: triangular, low: 10, typical: 25, high: 60, unit: "N for 0.2 to 1 s", basis: assumed, measure: none}
+  lean_n:          {draw: triangular, low: 20, typical: 50, high: 150, unit: "N for 1 to 10 s", basis: assumed, measure: none}
+  hard_n:          {draw: triangular, low: 100, typical: 200, high: 460, unit: "N for 0.15 to 0.35 s", basis: "sourced peak forces", measure: none}
+  height:          {draw: triangular, low: 0.40, typical: 0.65, high: 0.85, unit: "m above the ground", basis: "derived from the cart's outline", measure: none}
+
+things:            # parked objects on the walk
+  number:          {draw: triangular, low: 0, typical: 4, high: 12, unit: "per trip", basis: assumed, measure: walk}
+  kinds:           {value: {bin: 0.2, bag: 0.15, scooter: 0.2, bicycle: 0.15, sign: 0.15, chair: 0.1, low box: 0.05}, unit: share, basis: assumed, measure: walk}
+  free:            {draw: triangular, low: 0.95, typical: 1.4, high: 2.2, unit: "m left on the wider side of each; the cart with its margins needs about 0.85", basis: assumed, measure: walk}
+  turned:          {draw: signed, low: 0, typical: 5, high: 30, unit: "deg off the direction of the walk", basis: assumed, measure: walk}
+
+people:
+  walkers:         {draw: triangular, low: 1, typical: 4, high: 12, unit: "per 100 m of walk at any time", basis: "assumed; no count exists (docs/campus-crowds.md)", measure: walk}
+  speed:           {draw: triangular, low: 0.8, typical: 1.3, high: 1.7, unit: "m/s, each", basis: "sourced (ordinary walking speeds)", measure: none}
+  not_looking:     {draw: chance, value: 0.1, unit: "share of the walkers who do not step aside for the cart, only stop short of it", basis: assumed, measure: walk}
+  crossers:        {draw: triangular, low: 0, typical: 4, high: 12, unit: "per trip: they cross the walk close in front of the cart", basis: assumed, measure: walk}
+  crosses_at:      {draw: triangular, low: 1.2, typical: 3.0, high: 6.0, unit: "m in front of the bumper", basis: assumed, measure: walk}
+  groups:          {draw: triangular, low: 0, typical: 2, high: 6, unit: "per trip: one to three people stand on the walk", basis: assumed, measure: walk}
+  group_waits:     {draw: triangular, low: 3, typical: 12, high: 60, unit: "s after the bumper comes within 6 m until they step aside", basis: assumed, measure: "counting on the first drives"}
+  beside_room:     {draw: triangular, low: 0.25, typical: 0.35, high: 0.50, unit: "m of air between the cart and the one who always walks beside it", basis: assumed, measure: "counting on the first drives"}
+  beside_ahead:    {draw: triangular, low: -0.3, typical: -0.05, high: 0.2, unit: "m that person walks ahead of the drive axle", basis: assumed, measure: "counting on the first drives"}
+
+cars:
+  changed:         {draw: triangular, low: 0.2, typical: 0.5, high: 1.0, unit: "share of the parking stalls that differ from the day the map was made", basis: assumed, measure: walk}
