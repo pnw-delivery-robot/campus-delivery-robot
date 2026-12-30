@@ -10,7 +10,7 @@ Inputs: `params/components.yaml` (what is chosen, nothing is bought yet: size, m
 (checks one layout), `python placement_search.py` (tries every LiDAR height and deck arrangement and can
 `--apply` the best), `python power_budget.py` (battery current and running time).
 Two computers since D-015: sensors that must work for the cart to stop (LiDAR, curb sensors, IMU, GPS) plug
-into the Raspberry Pi; only the camera plugs into the Jetson. Keep I2C runs to the Pi under 0.5 m.
+into the Raspberry Pi; a Jetson, if one is lent, plugs into the Pi's USB. There is no camera in the first build. Keep I2C runs to the Pi under 0.5 m.
 Output: `docs/reports/<date>-placement/` and, when a pose wins, a change to `params/cart.yaml` only.
 
 ## Rule set 1: the part is what the receipt says
@@ -18,7 +18,7 @@ Output: `docs/reports/<date>-placement/` and, when a pose wins, a change to `par
 1. A part is modelled from its datasheet, with the link, in `params/components.yaml`. If the sim models a
    different part than the budget lists, that is a bug: fix the sim (`add-sensor` skill).
 2. "Estimate" rows in the budget are not bought yet: mark `status: planned` and keep the envelope generous.
-3. Quantities come from the budget, not from what would be nice (one LiDAR, one stereo camera, two ToF).
+3. Quantities come from the budget, not from what would be nice (one 2D and one 3D LiDAR, two ToF, no camera).
 
 ## Rule set 2: each sensor has a job, and the job sets the pose
 
