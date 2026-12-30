@@ -1,8 +1,8 @@
 """The campus of exam version 3: that of version 2, with one fault of its drawing mended. SIMULATION ONLY.
 
 Version 2 drew a lifted slab as one straight board from its joint to 1.5 m further on, for the lidars and the curb sensors only. The wheels felt something else: the ground
-plus every slab lifted there. The two part where the ground under a slab is not level (at the kerb ramps the board stuck out over the slope, by up to 11 cm) and where two slabs
-overlap (the sensors saw the higher one, the wheels climbed both). Here such a slab is drawn point by point on the ground that the wheels feel. A slab that lies alone on level
+plus every slab lifted there. The two part where the ground under a slab is not level (at the top of a kerb ramp the board stuck out over the slope, by up to 11 cm; at the foot it
+lay under the slope) and where two slabs overlap (the sensors saw the higher one, the wheels climbed both). Here such a slab is drawn point by point on the ground that the wheels feel. A slab that lies alone on level
 ground is drawn as before, to the last corner.
 """
 from __future__ import annotations

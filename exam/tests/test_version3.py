@@ -1,6 +1,7 @@
 """Exam version 3: do the sensors see the ground that the wheels feel? Run: python -m pytest -q exam/tests/test_version3.py"""
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import sys
@@ -58,11 +59,11 @@ def test_a_slab_alone_on_level_ground_is_drawn_as_before():
         assert all(np.array_equal(p, r) for p, r in zip(a.wedge(z), b.wedge(z), strict=True))
 
 
-def test_only_the_named_files_differ_from_version_2():
-    found = compose.parts()
-    assert {name for name, file in found.items() if file.parent.name == "version3"} <= set(compose.OURS)
-    frozen = json.loads((EXAM / "FROZEN.json").read_text(encoding="utf-8"))["files"]
-    assert set(frozen) <= set(found) and found["campus_2.py"] == EXAM / "campus.py"
+def test_it_is_as_it_was_frozen():
+    found = compose.parts()                            # stops if a file of version 2 has changed
+    assert found["campus_2.py"] == EXAM / "campus.py"
+    told = json.loads((EXAM / "version3" / "FROZEN.json").read_text(encoding="utf-8"))["files"]
+    assert told == {name: hashlib.sha256(found[name].read_bytes()).hexdigest() for name in told}
 
 
 def test_pairs_are_weighed_like_mcnemar():

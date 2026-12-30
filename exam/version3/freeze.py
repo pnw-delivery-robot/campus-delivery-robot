@@ -14,7 +14,7 @@ from freeze_2 import *  # noqa: F403 - run_exam.py asks this module what it asks
 
 freeze_2.VERSION = VERSION = 3
 freeze_2.EXAM_SEEDS = EXAM_SEEDS = range(8400, 8500)
-freeze_2.FILES += ("campus_2.py", "freeze_2.py")
+freeze_2.FILES += ("campus_2.py", "freeze_2.py", "causes_after.py", "pairs.py")          # the last two judge a comparison
 
 
 def write(repo: Path) -> None:

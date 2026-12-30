@@ -35,6 +35,11 @@ the fixes lose, with its reason.
 
 Written on 30 December 2026, commit: the one that added this page.
 
+**Added at 14:20 UTC, when 7 of the 120 drives had ended** (a second reader found these gaps; no line changed): the side with the fixes is the local join `94688c5`, code fingerprint `adb681a16058`, `main` is
+`947c51692ad8`. Joining the two pull requests needed one edit by hand in `navigation.launch.py`, where both add a setting. It is not on GitHub, because its last commit switches everything on. "Each
+driven once with either side" means once with each. Line 1 is strict on purpose: a cart that comes further meets more shoves, and a drop for that reason alone will be told as such. Line 2 counts
+trips that arrive as well.
+
 ## Part 2: after the run
 
 Not run yet.

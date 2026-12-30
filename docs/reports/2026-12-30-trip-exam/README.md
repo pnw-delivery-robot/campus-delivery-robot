@@ -20,7 +20,7 @@ The rules: [`exam/PASS_LINE.md`](../../../exam/PASS_LINE.md). The full tables: [
 | No way through | 5 | Three times it drove right up to a parked object and stood there with 0 to 2 cm to spare; once it gave up before a bicycle. All four left enough room. Once on an open walk at 290 m, cause unknown |
 | Shoves | 4, all dangerous | Three tipped over; one was leaned on, rolled along and drove on without knowing where it was |
 | Lost its place: GPS gap | 3 | After gaps of 5 to 40 s |
-| Stopped for nothing | 2 | Both at the top of the first kerb ramp, 14 m from the start: the slope down was taken for a drop |
+| Stopped for nothing | 2 | Both at the top of the first kerb ramp, 14 m from the start: the slope down was taken for a drop. At one of them the exam had drawn the ramp wrongly ([below](#added-afterwards-a-fault-in-how-the-exam-drew-slabs)) |
 | Lost its place, GPS fine | 1 | The map pulled the position 0.8 m aside |
 
 **Losing its place costs 34 trips where nothing else came first: more than the slab edges.** (Eight more ended that way after an edge or a shove; they are counted there.) In
@@ -62,7 +62,8 @@ worth less than frozen ones. One height in the frozen table is wrong too: "12 mm
 *30 December, after the result above was final. The result was not changed.*
 
 Whoever worked on the slab edges found that three of the 68 lost trips may say nothing about the cart (7131, 7137 and 7192). I checked. **The fault is real, but it explains at most
-two of the three, and the count stays 68 of 100.** Without those three it would be 65 of 97, which is the same 67 per 100.
+two of the three. Two more, 7188 and 7196, may have been touched by it.** The count stays 68 of 100, because a frozen result is not changed afterwards, and because most of these trips are lost with the
+drawing mended as well. Without the three it would be 65 of 97, which is the same 67 per 100.
 
 The exam drew each lifted slab as one straight board, for the lidars and the curb sensors only. The simulated wheels felt the ground plus every slab there. Over the top of a kerb
 ramp the board stuck out by up to 11 cm, and where two slabs overlap the sensors saw one of them and the wheels climbed both. In 90 of the 100 trips the two differ somewhere by 8 mm or more, mostly
