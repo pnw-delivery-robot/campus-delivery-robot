@@ -1,0 +1,8 @@
+{
+  "what": "Stretches of the route that a person drives. The route that route_sender gives the cart ends before each of them. Places in campus metres, from the Student Union to Calumet Hall; the way back uses the same ones.",
+  "decided_by": "Nobody yet: Jih has not said which part the cart may drive by itself. These are the two stretches our own pages warn about (cart_navigation/README.md, The walk map). 30 Dec 2026.",
+  "stretches": [
+    {"from": [-66.9, 5.3], "to": [-73.4, -29.2], "why": "the service drive west of the Student Union: cars use it, and the walking lane is only paint"},
+    {"from": [-67.9, -261.4], "to": [-76.9, -289.8], "why": "the road before Calumet Hall and the paving after it, which nobody has measured"}
+  ]
+}
