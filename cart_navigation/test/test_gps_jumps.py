@@ -34,6 +34,10 @@ def test_a_jump_away_and_back_is_settled_once_each():
     assert d.words == [AWAY, BACK] and not d.j.wrong
 
 
+def test_a_small_jump_far_from_the_remembered_place_is_settled_by_which_side_lies_nearer():
+    assert Drive().go(50).go(10, gps=(0.0, .7)).go(5).words == [AWAY, BACK]
+
+
 def test_a_receiver_that_crept_away_and_jumps_back_is_believed_after_the_jump():
     d = Drive().go(20)
     for k in range(40):
