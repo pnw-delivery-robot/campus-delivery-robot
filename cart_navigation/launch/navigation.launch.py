@@ -52,7 +52,7 @@ def generate_launch_description():
         Node(package="cart_navigation", executable="ground_points",
              parameters=[sim, {"mount": [float(v) for v in lidar],
                                "body": [float(foot[k]) for k in ("x_min", "x_max", "half_width")]}]),
-        Node(package="cart_navigation", executable="route_feed",
+        Node(package="cart_navigation", executable="route_feed", respawn=LaunchConfiguration("send_route"), respawn_delay=3.0,     # route_sender locks first
              parameters=[sim, {"unsure_for": ParameterValue(LaunchConfiguration("unsure_for"), value_type=float)}]),
         *(Node(package=package, executable=executable, parameters=[f.name, sim],
                remappings=[("cmd_vel", "cmd_vel_nav")] if executable == "controller_server" else [])

@@ -131,8 +131,8 @@ What happens on a trip, today:
 | Where, m from the Student Union | Who drives |
 | --- | --- |
 | 0 to 16 | the cart, after Start |
-| 16 to 56, the service drive | a person: cars use it, and the lane is only paint |
-| 56 to 292 | the cart, after Start again |
+| 16 to 57, the service drive | a person: cars use it, and the lane is only paint |
+| 57 to 292 | the cart, after Start again |
 | 293 to 326, a road and the paving before Calumet Hall | a person: nobody has measured that ground |
 
 **This split is our careful guess: Jih has not decided which part the cart drives.** It stands in `config/by_hand.json`, as places in campus metres. Take a stretch out of
@@ -140,7 +140,8 @@ the list and the cart drives it too; put one in and it stops before it. The whol
 for example, there is no route at all and a check on GitHub fails.
 
 - **It never starts a trip.** A route goes out only while the autopilot is locked, or within 2 s of a press of Start, and then that press starts the trip.
-- **After a trip it locks the autopilot**, whether the cart arrived or called a person. One press of Start then goes on from where the cart stands. The same when `route_feed` died on the way: a new one drives nothing before somebody pressed Start. The pad and the keyboard win as before.
+- **After a trip it locks the autopilot**, whether the cart arrived or called a person. One press of Start then goes on from where the cart stands. The same when `route_feed` died on the way: it is started again and drives
+  nothing before somebody pressed Start. The pad and the keyboard win as before. Whoever grabs the pad in the same twentieth of a second in which a trip ends has to let go and press again.
 - Put the cart on the route within 0.9 m of the line, looking along it, and stand still for 2 s. Otherwise `/route/state` says what is wrong, and Start does nothing.
 - It uses the shortest way in the graph, the one the walk map was made for. It does not plan round a closed walk. That is Andre's rerouting, which plans on the same graph with Nav2's
   Route Server. When that steers, something has to send its way to `/route`, and `route_sender` stays off: two senders would overrule each other.
