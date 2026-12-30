@@ -247,11 +247,14 @@ namespace Pnw.CampusSim.Tests
         }
 
         /// <summary>
-        /// campus_grass_test.py: the same command (0.6 m/s) five times beside the main walk south of the car park (walk x
+        /// campus_grass_test.py: the same command (0.6 m/s) six times beside the main walk south of the car park (walk x
         /// -70 to -66 in the 2023 aerial, lawn to the west). Pass: on the walk the cart covers at least 80 % of
         /// 0.6 m/s x 10 s; on the lawn between 5 % and 75 % of that, and it moves; from the lawn it gets back with its
         /// middle 0.3 m over the walk. Off the walk and one side on the lawn are reported. The motors' current limit is
-        /// cart.json's continuous torque (2.29 N.m), as Gazebo's grass test ran 2.26 (campus_grass_test.py --torque 2.26).
+        /// cart.json's continuous torque (2.29 N.m), as Gazebo's grass test ran 2.26 (campus_grass_test.py --torque 2.26),
+        /// but for one drive: "back onto the walk" may use sim_torque_limit (4.59 N.m, half of stall), a short burst. Jih
+        /// allowed it on 30 Dec 2026, for that drive only: at 2.29 N.m the 22.5 kg cart got 1.47 m in 20 s and stayed on
+        /// the lawn (log/LOG.md, 30 Dec). That weak drive still runs, and is reported, beside the burst.
         /// The grass numbers are chosen, not measured.
         /// </summary>
         [UnityTest]
@@ -260,28 +263,30 @@ namespace Pnw.CampusSim.Tests
             CartRig rig = new CartRig();
             yield return CartTestKit.Load(rig);
             Assert.That(rig.Lawn, Is.Not.Null, "the cart has no LawnDrag");
-            rig.Agent.WheelTorqueLimitNm = rig.Config.drivetrain.motor.continuous_torque;
+            float sustained = rig.Config.drivetrain.motor.continuous_torque, burst = rig.Config.drivetrain.motor.sim_torque_limit;
             const float speed = 0.6f;
-            var cases = new (string name, Vector2 start, Vector2 dir, float seconds)[]
+            var cases = new (string name, Vector2 start, Vector2 dir, float seconds, float torque)[]
             {
-                ("on the walk", new Vector2(-68.0f, -196.0f), new Vector2(0f, -1f), 10f),
-                ("on the lawn", new Vector2(-73.5f, -196.0f), new Vector2(0f, -1f), 10f),
-                ("off the walk", new Vector2(-68.6f, -212.0f), new Vector2(-1f, 0f), 10f),
-                ("back onto the walk", new Vector2(-73.5f, -226.0f), new Vector2(1f, 0f), 20f),
-                ("one side on the lawn", new Vector2(-69.9f, -202.0f), new Vector2(0f, -1f), 10f),
+                ("on the walk", new Vector2(-68.0f, -196.0f), new Vector2(0f, -1f), 10f, sustained),
+                ("on the lawn", new Vector2(-73.5f, -196.0f), new Vector2(0f, -1f), 10f, sustained),
+                ("off the walk", new Vector2(-68.6f, -212.0f), new Vector2(-1f, 0f), 10f, sustained),
+                ("back onto the walk, no burst", new Vector2(-73.5f, -226.0f), new Vector2(1f, 0f), 20f, sustained),
+                ("back onto the walk", new Vector2(-73.5f, -226.0f), new Vector2(1f, 0f), 20f, burst),
+                ("one side on the lawn", new Vector2(-70.4f, -202.0f), new Vector2(0f, -1f), 10f, sustained),
             };
             Dictionary<string, (float adv, float side, Vector3 end)> by = new Dictionary<string, (float, float, Vector3)>();
             List<string> lines = new List<string>();
             foreach (var c in cases)
             {
                 GroundAt g0 = Ground(c.start.x, c.start.y, rig.Body);
+                rig.Agent.WheelTorqueLimitNm = c.torque;
                 yield return Straight(rig, c.start, c.dir, speed, c.seconds);
                 Vector3 p = rig.Position;
                 Vector2 moved = new Vector2(p.x, p.z) - c.start;
                 float adv = Vector2.Dot(moved, c.dir);
                 float side = -moved.x * c.dir.y + moved.y * c.dir.x;   // left positive
                 by[c.name] = (adv, side, p);
-                lines.Add(c.name + " (starts on " + g0.kind + "): advanced " + CartTestKit.F(adv) + " m, sideways " + CartTestKit.F(side)
+                lines.Add(c.name + " (starts on " + g0.kind + ", motors to " + CartTestKit.F(c.torque) + " N.m): advanced " + CartTestKit.F(adv) + " m, sideways " + CartTestKit.F(side)
                     + " m, end (" + CartTestKit.F(p.x) + ", " + CartTestKit.F(p.z) + ")");
             }
 
@@ -295,7 +300,7 @@ namespace Pnw.CampusSim.Tests
             string say = string.Join(" | ", lines) + " | lawn/walk " + (walk > 0f ? CartTestKit.F(lawn / walk) : "n/a")
                 + ", walk is easy " + easy + ", lawn is hard " + hard + ", gets back " + back + ", left the walk " + left
                 + ", pulled towards the lawn " + CartTestKit.F(pulled) + " m; walk's west edge at x " + CartTestKit.F(edge196) + " (z -196), "
-                + CartTestKit.F(edgeOff) + " (z -212), " + CartTestKit.F(edgeBack) + " (z -226); motor current limit " + CartTestKit.F(rig.Agent.WheelTorqueLimitNm) + " N.m; "
+                + CartTestKit.F(edgeOff) + " (z -212), " + CartTestKit.F(edgeBack) + " (z -226); "
                 + rig.LifeOff;
             Debug.Log("[CartTest] grass: " + say + ". Simulation only: the grass numbers are chosen, not measured.");
             Assert.That(easy && hard && back, say);

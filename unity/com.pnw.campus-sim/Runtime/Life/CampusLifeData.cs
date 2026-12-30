@@ -53,6 +53,12 @@ namespace Pnw.CampusSim
         public string speed_note;
         /// <summary>Kerb to centre line, metres (chosen).</summary>
         public float half_width_m;
+        /// <summary>Line to kerb, metres, left and right of the line's own direction, where the street leaves the model at its
+        /// start and at its end; 0 in an older file. Only the backdrop beyond the edge is drawn with them.</summary>
+        public float start_left_m;
+        public float start_right_m;
+        public float end_left_m;
+        public float end_right_m;
         /// <summary>A car's line, right of the centre line, metres.</summary>
         public float lane_offset_m;
         public float length_m;
