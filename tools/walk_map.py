@@ -53,6 +53,7 @@ CROSSING = 2.0                                         # m: how wide a road is o
                                                        # about that of the yellow walking lane on the drive west of the Student Union (2.1 m)
 ONTO = 1.0                                             # m: so far a strip runs on past the road's edge, for kerbs that lie askew
 CLIMBS = 0.02                                          # m: the highest step the cart crosses, at 0.6 m/s (CLAUDE.md section 6, simulation)
+FLAT = 0.003                                           # m: ground lower than this is the road
 EDGE = 0.20                                            # m kept from a step down: the kerbs were read off the photo to about 0.2 m (docs/campus-accuracy.md)
 ALL, FROM_1, TO_1 = slice(None), slice(1, None), slice(None, -1)
 NEXT = (((FROM_1, ALL), (TO_1, ALL)), ((ALL, FROM_1), (ALL, TO_1)), ((FROM_1, FROM_1), (TO_1, TO_1)), ((FROM_1, TO_1), (TO_1, FROM_1)))   # neighbours, corners too
@@ -167,6 +168,13 @@ def heights(g: Grid, levels, ground: dict) -> np.ndarray:
             up = np.full(x.shape, curb) if k else np.clip(((x - bx) * ux + (y - by) * uy) / ramp["length_m"], 0, 1) * curb
             z[win] = np.where(np.asarray(g.fill(outline))[win], np.maximum(z[win], up), z[win]) if x.size else z[win]
     return z
+
+
+def as_the_ground_lies(kind: np.ndarray, z: np.ndarray) -> np.ndarray:
+    """The surfaces, put right where the heights know better. The picture draws a kerb ramp up to 0.6 m out onto the road, where cars drive, and it calls
+    a seam at the top of some ramps, a pixel wide, road."""
+    out = np.where(np.isin(kind, (ROAD, FLUSH)) & (z > CLIMBS), np.uint8(PAVEMENT), kind)
+    return np.where((out == PAVEMENT) & (z < FLAT), np.uint8(ROAD), out)
 
 
 # ---------------------------------------------------------------------- what stands on it
@@ -327,7 +335,7 @@ def make(built: Path, work: Path, graph: dict, cart: dict) -> tuple[WalkMaps, di
     p = np.vstack(lines)
     g = Grid(p[:, 0].min() - AROUND, p[:, 1].min() - AROUND, p[:, 0].max() + AROUND, p[:, 1].max() + AROUND)
     kind, z = surfaces(g, campus_surface.Surface(work)), heights(g, levels, truth["ground"])
-    kind[np.isin(kind, (ROAD, FLUSH)) & (z > CLIMBS)] = PAVEMENT             # a seam at the top of a kerb ramp, a pixel wide, that the picture calls road
+    kind = as_the_ground_lies(kind, z)
     strips, shut, opened = crossings(g, kind, graph, chosen)
     solid = solids(g, truth, built, truth["ground"]["curb_height_m"], cart["envelope"]["height"])
     step, upper = steps(z)

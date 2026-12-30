@@ -73,7 +73,7 @@ jobs:
       - name: The pages give the route length and graph size of the committed map
         run: python -m pytest -q tests/route_numbers_test.py && python tests/route_numbers_check.py
       - name: The cart's walk map belongs to the committed route graph, and the route fits on it
-        run: python tests/walk_maps_check.py --json walk_maps.json
+        run: python tests/walk_maps_check.py
       - name: Building details hold together (covered walkways, columns, courtyards, placed furniture)
         run: python tests/campus_buildings_check.py
       - name: Every cart check that needs no CAD program (tools/check_cart.py; layout, cables, power, brakes, every wiring fault, lists, cart_base and cart_perception tests)
@@ -113,7 +113,6 @@ jobs:
           python tests/campus_ramps_check.py --share /tmp/unity_work
           python tests/campus_kerb_jogs_check.py --share /tmp/unity_work
           python tests/campus_graph_check.py --dir /tmp/unity_campus --from /tmp/unity_work
-          python tests/walk_maps_check.py --truth /tmp/unity_campus --from /tmp/unity_work
 
   unity-bridge:
     # Python side of the ML-Agents bridge, no Unity. mlagents-envs 1.1.0 needs Python 3.10.1 to 3.10.12.

@@ -55,9 +55,10 @@ built campus (build_all.py) ─► tools/walk_map.py ─► maps/pnw_hammond_wal
 | Question | Answer |
 | --- | --- |
 | What is walkway? | Pavement of the campus model with no step over 20 mm, 0.20 m away from every kerb that goes down, with nothing on it, wide enough for the cart, and reachable from the route |
-| Roads? | Shut, car parks too. A strip 2 m wide is open where the route or a way round crosses: 4 places, listed in the file. The first is the drive west of the Student Union, 38 m along the yellow walking lane. **There the 2 m is a choice, not an edge the cart could feel** |
+| Roads? | Shut, car parks too. A strip 2 m wide is open where the route or a way round crosses: 4 places, listed in the file. The first is the drive west of the Student Union, 40 m along the yellow walking lane. **There the 2 m is a choice, not an edge the cart could feel.** One, for a way round only, runs 13 m slantwise over that drive where nothing is painted |
+| Is all of it seen on the photo? | **No. The last 26 m, from 299 m to Calumet Hall, are a guess.** The hall is newer than the photo, which shows a car park there. How far the new paving reaches is estimated from press pictures; its planting beds, young trees and tables are not in the map |
 | How far does it reach? | 135 by 334 m: the route, the shortest way round each of its links, and 15 m more. 18 million cells |
-| `/walk_map_wide`? | The same with the edge 0.10 m further out, over lawn or a kerb's top; never over a step, onto a road or into a thing |
+| `/walk_map_wide`? | The same with the edge 0.10 m further out, over lawn or a kerb's top; never over a step, onto a shut road or into a thing. So the strips across roads are 2.2 m wide in it, and it keeps 0.10 m from a kerb that goes down, not 0.20 |
 | Memory? | A byte a cell in every program that takes it. Against a tiny map, on a cloud computer: planner and controller 87 MB more each, `route_feed` 90, `walk_maps` 34, so about 300 MB in all. The simulators' maps have 4 million cells, a quarter of that |
 | Processor? | Half a second at the start, then nothing |
 | What is not in it? | **Snow, puddles, building works, people, parked cars and bicycles, anything newer than the 2023 photo.** The lidar and the safety monitor have to see those |
@@ -70,7 +71,23 @@ ros2 launch cart_navigation navigation.launch.py walk_maps:=true       # on the 
 ```
 
 **It goes stale.** The file remembers the route graph it was made from. After a change of the graph the check fails and says what to run, and `walk_maps`
-sends nothing. When only the campus model changed, the check says so and the GitHub job that builds the campus compares the two.
+sends nothing. **When only a kerb, a walk or a bench in the campus model changed, nothing fails:** the check prints a note. Then make the map again.
+
+**Compare it with a built campus by hand**, after making it and before committing. GitHub does not do this. It takes 15 s once the campus is built, and it is
+the only check that sees a forgotten post, a map half a cell off or a piece of road called walkway:
+
+```bash
+python tools/unity_look/build_all.py --skip-checks --out /tmp/unity_campus --work /tmp/unity_work
+python tests/walk_maps_check.py --truth /tmp/unity_campus --from /tmp/unity_work
+```
+
+**The committed file was not made with a full install.** The computer that made it had no `opencv`, `trimesh`, `pygltflib` and no `contourpy` beside `shapely`, so
+small stand-ins took their place. We expect the same map from a full install, for these reasons: `contourpy` was the real one, asked in another Python; `opencv` only
+finds parked cars, which the map leaves out; `pygltflib` only writes the 3D file of the furniture, which the map does not read; `trimesh` changes nothing. Built
+twice there, the ground came out the same to the byte. Other versions of `shapely`, `scipy` or `Pillow` may move an edge by a cell (0.05 m). **Nobody has
+tried it.** Whoever has the full install: make the map once more, run the two lines above, and commit the new file if it differs.
+
+If `walk_maps` dies, the launch file starts it again after 3 s and it sends both maps once more. Nav2 keeps the old ones until then (tried, with a cart that stands).
 
 Why not Nav2's own map server: it is not in our environment, it has no checksum and does not know the route graph, and it would be two programs more.
 
@@ -78,10 +95,10 @@ What the check found on 30 December 2026 (simulation inputs only):
 
 - The cart with 0.15 m on each side fits along the whole route but for 1 m, at 305 m: the line cuts the corner of the paving before Calumet Hall. There is
   room west of it, and Nav2's planner takes it.
-- Walkway across the route: 2.0 m on the drive (our strip), 3.0 m to 4.1 m on most of the long walk, 1.8 m at the narrowest, on the kerb ramp before Calumet
+- Walkway across the route: 1.9 to 2.0 m on the drive (our strip), 3.0 m to 4.1 m on most of the long walk, 1.8 m at the narrowest, on the kerb ramp before Calumet
   Hall, which the model only assumes. The simulators' even band is 2.4 to 3.0 m.
 - If the map or the line is off by 0.3 m, the bare cart still stays on the walkway everywhere but at that corner; at 0.5 m it also leaves it for half a metre
-  at 15 m; at 1 m it leaves it for 71 m, mostly on the drive.
+  at 15 m; at 1 m it leaves it for 73 m, mostly on the drive.
 
 **The first hour on the campus.** By hand, with a tape:
 
@@ -90,10 +107,11 @@ What the check found on 30 December 2026 (simulation inputs only):
 3. Push the cart along the route with the position program running. Every 20 m stop, and measure from a wheel to the edge of the walk. Compare with the map.
 4. At 17 m and 299 m, and wherever the map shows a kerb ramp: is there one, and is it as wide as on the map?
 5. On the drive: is the yellow lane still painted, and does the cart's place lie in it? This edge is painted, no sensor finds it.
-6. At 305 m: where does the paving really end?
+6. From 299 m to the door of Calumet Hall: where does the paving really end, and what stands on it? The map guesses here. Look at the corner at 305 m first.
 7. Is there anything new that the model does not have: a post, a bench, a fence?
 
-For Jih to decide: whether the cart may drive the 38 m on the drive by itself at all. Cars use it, and the lane is only paint.
+For Jih to decide: whether the cart may drive the 40 m on the drive by itself at all. Cars use it, and the lane is only paint. And whether it may drive the last 26 m by itself
+before somebody has measured them.
 
 ## Try it
 

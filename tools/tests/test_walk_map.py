@@ -66,6 +66,17 @@ def test_a_road_is_opened_only_where_a_link_crosses_it():
     assert not (strip & shut).any()
 
 
+def test_a_ramp_drawn_out_onto_the_road_is_road():
+    _, kind, z = a_street()
+    kerb, foot = round(4 / wm.CELL), round(3 / wm.CELL)
+    z[foot:kerb, 100:140] = np.linspace(CURB, 0.0, kerb - foot, endpoint=False)[:, None]        # a kerb ramp down to the road, 1 m long
+    kind[kerb:kerb + 12, 100:140] = wm.PAVEMENT                                                  # and 0.6 m of road beyond its foot, painted like it
+    kind[foot - 1, 100:140] = wm.ROAD                                                           # the seam at its top
+    kind = wm.as_the_ground_lies(kind, z)
+    assert (kind[:kerb, 100:140] == wm.PAVEMENT).all()
+    assert (kind[kerb:kerb + 12] == wm.ROAD).all()
+
+
 def test_strips_too_narrow_for_the_cart_and_paving_nobody_can_reach_are_left_out():
     g = wm.Grid(0, 0, 20, 20)
     free = np.zeros(g.shape, bool)

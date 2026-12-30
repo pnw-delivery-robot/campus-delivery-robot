@@ -8,7 +8,7 @@ FAILS when the file is damaged or was made from another route graph than the com
 (params/cart.yaml, cart_navigation/settings.py MARGIN) does not fit somewhere along the route and the place is not in KNOWN, or when the wide map
 is not the walk with its edge at most WIDER further out. With the built campus also when a walkway cell is not pavement, two neighbouring
 ones lie on either side of a step the cart does not climb (measured on the simulator's collision mesh, not on the heights the map was made of),
-something stands on one, or one is road away from the crossings the file lists.
+something stands on one, or one is at road level away from the crossings the file lists.
 LISTS how wide the walkway is at every metre, the narrowest places, how far that is from the even band the simulators drive on, and what a
 wrong edge or line would do. Snow, building works and parked things are not in the map. Simulation inputs only: nobody has measured the walk.
 """
@@ -204,7 +204,8 @@ def against_the_campus(maps: WalkMaps, built: Path, work: Path, cart: dict) -> d
     solid = wm.solids(g, truth, built, truth["ground"]["curb_height_m"], cart["envelope"]["height"])
     ends = [wm.sampled([c["from"], c["to"]]) for c in info["crossings"]]
     crossing = wm.near(g.marked(*np.vstack(ends).T), wm.CROSSING / 2 + wm.ONTO + CELL)
-    road = np.isin(kind, (wm.ROAD, wm.FLUSH)) & (z < wm.CLIMBS)
+    road = ndimage.binary_erosion(z < 1e-3)                # by the height alone: the picture draws kerb ramps out onto the road. Not its outermost cell,
+    #                                                        where the mesh and the heights the map was made of may differ by one
     out: dict = {"campus_commit": json.loads((built / "campus_manifest.json").read_text(encoding="utf-8"))["source_commit"]}
     for name, free in (("walk_map", maps.walk), ("walk_map_wide", maps.wide)):
         kerb = np.zeros(free.shape, bool)

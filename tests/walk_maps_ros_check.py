@@ -7,7 +7,7 @@
 Starts cart_navigation/launch/navigation.launch.py with walk_maps:=true. This script plays the cart that stands at one place of the route
 after another on flat, empty ground: tf, /odom, the lidar's points as ground_points would send them, the safety monitor's word. It asks Nav2's
 planner for the next PIECE metres from each place, and lays the cart's outline along every answer. Then the sender alone gets a file that is
-damaged and one that is missing. Prints JSON; exit code 0 if everything holds. SIMULATION ONLY, nothing drives.
+damaged and one that is missing. Before that the sender is killed once: the launch file has to start it again. Prints JSON; exit code 0 if everything holds. SIMULATION ONLY, nothing drives.
 """
 from __future__ import annotations
 
@@ -158,6 +158,17 @@ def with_a_bad_file(cart: Cart, file: Path) -> dict:
     return {"says": cart.heard.get("/walk_map/state", ""), "sent": "/walk_map" in cart.heard or "/walk_map_wide" in cart.heard}
 
 
+def killed_and_back(cart: Cart) -> bool:
+    """The sender is killed: does the launch file start it again, and do both maps come once more?"""
+    before = subprocess.run(["pgrep", "-f", "lib/cart_navigation/walk_maps"], capture_output=True, text=True, check=False).stdout.split()
+    for n in ("/walk_map", "/walk_map_wide"):
+        cart.heard.pop(n, None)
+    for pid in before:
+        if (Path("/proc") / pid / "environ").read_bytes().split(b"ROS_DOMAIN_ID=")[-1].split(b"\0")[0] == os.environ.get("ROS_DOMAIN_ID", "").encode():
+            os.kill(int(pid), signal.SIGKILL)          # only ours: somebody else on this computer may run one in another domain
+    return cart.wait(20, lambda: "/walk_map" in cart.heard and "/walk_map_wide" in cart.heard)
+
+
 def stop(p: subprocess.Popen) -> None:
     os.killpg(p.pid, signal.SIGINT)
     try:
@@ -171,6 +182,14 @@ def as_the_file_says(m: OccupancyGrid | None, free: np.ndarray, info: dict) -> b
     return (m is not None and m.header.frame_id == "map" and (m.info.height, m.info.width) == free.shape and math.isclose(m.info.resolution, wc.CELL, rel_tol=1e-6)
             and (m.info.origin.position.x, m.info.origin.position.y) == (info["west_m"], info["south_m"])
             and np.array_equal(np.asarray(m.data, np.int8), occupancy(free).ravel()))
+
+
+def all_as_it_should_be(results: dict) -> bool:
+    """What has to hold for exit code 0"""
+    ways = results["planner"]
+    return (all(results["sent_as_in_the_file"].values()) and list(results["shown_by"].values()) == [True, True]
+            and "walk map" not in str(results["route_feed"]) and all(w["found"] for w in ways) and results["killed_and_back"]
+            and all(not results[k]["sent"] and results[k]["says"].startswith("no walk map") for k in ("damaged_file", "no_file")))
 
 
 def main() -> int:
@@ -199,6 +218,7 @@ def main() -> int:
         results["planner"] = planned(cart, route, wc.Map(maps.walk, maps.info), foot)
         results["questions_the_planner_never_heard"] = cart.unanswered
         results["memory_MB"] = {n: memory_mb(n) for n in ("walk_maps", "planner_server", "controller_server", "route_feed")}
+        results["killed_and_back"] = killed_and_back(cart)
     finally:
         stop(nav)
     with tempfile.TemporaryDirectory() as d:
@@ -207,9 +227,7 @@ def main() -> int:
         results["damaged_file"], results["no_file"] = with_a_bad_file(cart, damaged), with_a_bad_file(cart, Path(d) / "none.npz")
     ways = results["planner"]
     results["ways_found"] = f"{sum(w['found'] for w in ways)} of {len(ways)}"
-    results["passed"] = (all(results["sent_as_in_the_file"].values()) and list(results["shown_by"].values()) == [True, True]
-                         and "walk map" not in str(results["route_feed"]) and all(w["found"] for w in ways)
-                         and all(not results[k]["sent"] and results[k]["says"].startswith("no walk map") for k in ("damaged_file", "no_file")))
+    results["passed"] = all_as_it_should_be(results)
     results = {"simulation_only": True, "computer": "not a Raspberry Pi", "log": log.name, **results}
     print(json.dumps(results, indent=1))
     if a.json:
