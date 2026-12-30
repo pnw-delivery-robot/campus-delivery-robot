@@ -34,6 +34,7 @@ class EdgeMarks:
     front: float                                       # m from the drive axle to the bumper
     taken: list[Edge] = field(default_factory=list)    # edges it drives over after all
     marked: list[Edge] = field(default_factory=list)
+    rooms: dict[int, tuple[bool, bool]] = field(default_factory=dict)    # of the marked ones: is there room on the left, and on the right
     stood: float = 0.0                                 # s
 
     def walls(self, edges: list[Edge], pose: tuple[float, float, float], walk: Callable[[np.ndarray], np.ndarray], moving: bool, dt: float) -> np.ndarray:
@@ -48,11 +49,17 @@ class EdgeMarks:
             if can and (-SHALLOW <= e.height <= LOW):
                 continue
             room = self._room(e, walk)
-            if can and (not any(room) or self.stood > WAITED):
+            if can and self.stood > WAITED:
                 self.taken = [*self.taken, e][-20:]
                 continue
+            if can and not any(room):                  # none, or not seen yet. A wall that stands already stays: the end is only hidden for a moment
+                if not any(e is q for q in before):
+                    continue
+                room = self.rooms[id(e)]
             self.marked.append(e)
+            self.rooms[id(e)] = room
             out.append(_wall(e, *room))
+        self.rooms = {id(e): self.rooms[id(e)] for e in self.marked}
         return np.vstack(out) if out else np.empty((0, 2))
 
     def _in_time(self, e: Edge, pose) -> bool:
@@ -63,9 +70,10 @@ class EdgeMarks:
 
     @staticmethod
     def _room(e: Edge, walk) -> tuple[bool, bool]:
-        """Is there level walk to pass on beside the edge's left end, and beside its right end?"""
+        """Is there level walk to pass on beside the edge's left end, and beside its right end? Only where the lidar saw it: from far off an edge
+        looks shorter than it is"""
         beyond = np.arange(STEP, ROOM + .01, STEP)
-        return tuple(bool(walk(_along(e, end + way * beyond)).all()) for end, way in ((e.left, 1), (e.right, -1)))
+        return tuple(level and bool(walk(_along(e, end + way * beyond)).all()) for end, way, level in ((e.left, 1, e.level_left), (e.right, -1, e.level_right)))
 
 
 def _along(e: Edge, v: np.ndarray) -> np.ndarray:

@@ -14,16 +14,17 @@ from dataclasses import dataclass
 
 import numpy as np
 
-NEAR, FAR, SIDE = 0.25, 4.4, 1.65                      # m in front of the drive axle and to each side: the ground that is looked at
-FLAT = 0.10                                            # m off the ground's plane: a point farther off is not ground
-KEEP = 22                                              # turns that are remembered, 4 to 5 s
-AFTER = 4                                              # a look at the edges once in so many turns
+NEAR, FAR, SIDE = 0.25, 5.5, 1.65                      # m in front of the drive axle and to each side: the ground that is looked at
+FLAT, DEEP = 0.10, 0.40                                # m over and under the ground's plane: a point farther off is not ground
+KEEP = 26                                              # turns that are remembered, about 5 s
+AFTER = 3                                              # a look at the edges once in so many turns
 U, V = 0.05, 0.30                                      # m: how finely it is binned along the way and across
-GROUP = 3                                              # turns that are piled up together
+GROUP = 4                                              # turns that are piled up together
 REACH = 7                                              # bins on each side of a line that are compared: 0.35 m
+BESIDE = 3                                             # strips beside an edge, as far as they are in view, that must be level to call it an end
 ANGLES = np.radians(np.arange(-60, 61, 5))             # how an edge can lie to the cart's heading
 WOBBLY = 1.3                                           # times the usual roughness: such a turn is left out
-ENOUGH = 25                                            # points on each side of the line in one strip
+ENOUGH = 18                                            # points on each side of the line in one strip
 
 
 @dataclass
@@ -35,24 +36,19 @@ class Edge:
     left: float                                        # m it reaches along itself from (x, y), to the left of the normal
     right: float                                       # ... and to the right (below 0)
     sure: float                                        # height over its own uncertainty
+    level_left: bool = False                           # the ground beyond its left end was seen and has no step there
+    level_right: bool = False
     seen: int = 1                                      # looks that found it
     missed: int = 0                                    # looks in a row that should have and did not
 
 
-def _weights(n: int, blurred: int) -> np.ndarray:
-    """What to multiply 2 n neighbouring bins with to get the jump in their middle, and nothing from a slope that runs through it or from a
-    bend right there. The `blurred` bins next to the middle don't count: the edge itself is not that sharp in the data"""
-    p = np.arange(-n, n) + .5
-    use = np.abs(p) > blurred
-    w = use * (np.sign(p) - p * np.abs(p[use]).sum() / (p[use] ** 2).sum())
-    return w / w[n:].sum()
-
-
-JUMP = _weights(REACH, 1)
+PLACE = np.arange(-REACH, REACH) + .5                  # of the bins round a line, in bins
+SIDES = np.sign(PLACE) / 2 * (np.abs(PLACE) > 1)       # the two bins at the line don't count: the edge is not that sharp in the data
+FITS = np.stack([np.abs(SIDES) * 2, PLACE * np.abs(SIDES) * 2, SIDES])                        # level, slope, jump
 
 
 class SlabEdges:
-    def __init__(self, least: float = 0.010, sure: float = 6.0):
+    def __init__(self, least: float = 0.012, sure: float = 6.0):
         """least: m, lower edges are not told; sure: how many times its uncertainty a jump has to be"""
         self.least, self.sure = least, sure
         self.turns: list[np.ndarray] = []              # x, y in odom, height over the plane, and whether it stands up
@@ -84,9 +80,9 @@ class SlabEdges:
             return np.empty((0, 4)), math.inf
         h = p[:, 2] - a @ plane
         c, s = math.cos(pose[2]), math.sin(pose[2])
-        up = h > FLAT
-        keep = up | (h > -FLAT)
-        return np.c_[pose[0] + c * p[:, 0] - s * p[:, 1], pose[1] + s * p[:, 0] + c * p[:, 1], h, up][keep], float(np.median(np.abs(h[~up & keep])))
+        up = np.abs(h) > FLAT                          # a thing, or ground that bends away from the plane: cells with such points tell nothing
+        keep = h > -DEEP
+        return np.c_[pose[0] + c * p[:, 0] - s * p[:, 1], pose[1] + s * p[:, 0] + c * p[:, 1], h, up][keep], float(np.median(np.abs(h[~up])))
 
     def _look(self, pose) -> list[Edge]:
         q = np.vstack(self.turns)
@@ -96,47 +92,54 @@ class SlabEdges:
         x, y = (q[:, 0] - pose[0]) * c + (q[:, 1] - pose[1]) * s, -(q[:, 0] - pose[0]) * s + (q[:, 1] - pose[1]) * c
         near = (x > -.4) & (x < FAR) & (np.abs(y) < SIDE)
         x, y, h, up = x[near], y[near], q[near, 2], q[near, 3] > 0
-        # how far ahead of the cart each turn could see, in groups, the newest first
-        c0, s0 = math.cos(pose[2]), math.sin(pose[2])
-        reach = [FAR + (o[0] - pose[0]) * c0 + (o[1] - pose[1]) * s0 for o in self.poses]
+        # from where to where ahead of the cart each group of turns saw the ground, the newest first
+        moved = [(o[0] - pose[0]) * c + (o[1] - pose[1]) * s for o in self.poses][::-1]
         group = np.repeat([(len(self.turns) - 1 - k) // GROUP for k in range(len(self.turns))], [len(t) for t in self.turns])[near]
-        far = [min(r for k, r in enumerate(reach) if (len(reach) - 1 - k) // GROUP == g) for g in range(group.max() + 1)]
+        parts = [moved[k:k + GROUP] for k in range(0, len(moved), GROUP)][:group.max() + 1]
+        saw = np.array([(NEAR + max(q), FAR + min(q)) for q in parts])
         noise = max(.002, 1.48 * float(np.median(np.abs(h[~up]))))
         found = []
         for a in ANGLES:
-            found += self._across(x, y, h, up, group, far, a, noise)
+            found += self._across(x, y, h, up, group, saw, a, noise)
         out: list[Edge] = []
-        for z, a, u, j, v0, v1 in sorted(found, reverse=True):
+        for z, a, u, j, v0, v1, *level in sorted(found, reverse=True):
             mid = (v0 + v1) / 2                        # in the frame turned by a: u along the normal, v across
             px, py = u * math.cos(a) - mid * math.sin(a), u * math.sin(a) + mid * math.cos(a)
             if all(abs((px - e.x) * math.cos(e.normal) + (py - e.y) * math.sin(e.normal)) > .5 for e in out):
-                out.append(Edge(px, py, a, j, (v1 - v0) / 2, (v0 - v1) / 2, z))
-        return [Edge(pose[0] + c * e.x - s * e.y, pose[1] + s * e.x + c * e.y, pose[2] + e.normal, e.height, e.left, e.right, e.sure) for e in out]
+                out.append(Edge(px, py, a, j, (v1 - v0) / 2, (v0 - v1) / 2, z, *level))
+        return [Edge(pose[0] + c * e.x - s * e.y, pose[1] + s * e.x + c * e.y, pose[2] + e.normal, e.height, e.left, e.right, e.sure, e.level_left, e.level_right)
+                for e in out]
 
-    def _across(self, x, y, h, up, group, far, a: float, noise: float) -> list[tuple]:
+    def _across(self, x, y, h, up, group, saw, a: float, noise: float) -> list[tuple]:
         """Jumps along lines whose normal is turned by `a` from the cart's heading: (sureness, a, u, height, from v, to v)"""
         u, v = x * math.cos(a) + y * math.sin(a), -x * math.sin(a) + y * math.cos(a)
         nu, nv = round((FAR + .4) / U), round(2 * SIDE / V)
         i, k = np.floor((u + .4) / U).astype(int), np.floor((v + SIDE) / V).astype(int)
         ok = (i >= 0) & (i < nu) & (k >= 0) & (k < nv)
-        key, g, ng = i * nv + k, ok & ~up, len(far)
-        # turns pile up from the newest to the oldest. A line is judged by those turns alone that saw the ground on both sides of it: where a turn
-        # ends, the pile has a step of its own
+        key, g, ng = i * nv + k, ok & ~up, len(saw)
+        # Each group of turns is judged for itself, by its own level and slope: two turns that see different parts of a bent walk are not flattened
+        # alike. And only where it saw the ground on both sides of the line.
         pile = key + group * nu * nv
-        n = np.bincount(pile[g], minlength=ng * nu * nv).reshape(ng, nu, nv).cumsum(0).astype(float)
-        total = np.bincount(pile[g], h[g], minlength=ng * nu * nv).reshape(ng, nu, nv).cumsum(0)
+        n = np.bincount(pile[g], minlength=ng * nu * nv).reshape(ng, nu, nv).astype(float)
+        total = np.bincount(pile[g], h[g], minlength=ng * nu * nv).reshape(ng, nu, nv)
         stands = np.bincount(key[ok & up], minlength=nu * nv).reshape(nu, nv) > 2
-        n = np.where(stands, 0, n)
-        lines = np.arange(nu - 2 * REACH + 1)
-        ends = (lines + 2 * REACH) * U - .4            # m ahead: how far the ground on a line's far side reaches
-        use = np.maximum(sum((ends < np.minimum.accumulate(far)[q]).astype(int) for q in range(ng)) - 1, 0)
-        bins = lines[:, None] + np.arange(2 * REACH)
-        c, t = (z[use[:, None], bins].transpose(0, 2, 1) for z in (n, total))         # (lines, strips, bins)
+        starts = np.arange(nu - 2 * REACH + 1) * U - .4                                # m ahead: where the ground on a line's near side begins
+        roll = np.lib.stride_tricks.sliding_window_view
+        c, t = (roll(np.where(stands, 0, z), 2 * REACH, axis=1) for z in (n, total))   # (groups, lines, strips, bins)
+        c = c * ((starts > saw[:, :1]) & (starts + 2 * REACH * U < saw[:, 1:]))[..., None, None]
+        s00, s01, s02, s11, s12, s22 = (c @ (FITS[i] * FITS[j]) for i, j in ((0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (2, 2)))
+        t = t * (c > 0)
+        z0, z1, z2 = (t @ f for f in FITS)
         with np.errstate(invalid="ignore", divide="ignore"):
-            m, q = np.where(c > 0, t / c, np.nan), np.where(c > 0, noise ** 2 / c, np.nan)
-        jump, spread = (m * JUMP).sum(-1), (q * JUMP ** 2).sum(-1)
-        good = np.isfinite(jump) & (np.minimum(c[..., :REACH].sum(-1), c[..., REACH:].sum(-1)) > ENOUGH)
-        jump, spread = np.where(good, jump, 0.0), np.where(good, spread, np.inf)
+            det = s00 * s11 - s01 ** 2                 # level and slope are taken out of the jump's own equation
+            a0, a1 = (s02 * s11 - s12 * s01) / det, (s12 * s00 - s02 * s01) / det
+            worth = np.where((det > 1e-6) & (np.minimum(c[..., :REACH].sum(-1), c[..., REACH:].sum(-1)) >= 4), s22 - a0 * s02 - a1 * s12, 0.0)
+            piece = np.where(worth > 1e-6, z2 - a0 * z0 - a1 * z1, 0.0)
+            know = np.where(worth > 1e-6, worth, 0.0).sum(0)
+            jump = np.where(know > 0, piece.sum(0) / know, 0.0)
+        near, off = ((c * (worth > 1e-6)[..., None])[..., q].sum(0) for q in (slice(None, REACH), slice(REACH, None)))
+        good = (np.minimum(near.sum(-1), off.sum(-1)) > ENOUGH) & ~roll(stands, 2 * REACH, axis=0).any(-1)
+        jump, spread = np.where(good, jump, 0.0), np.where(good, noise ** 2 / np.maximum(know, 1e-9), np.inf)
         out = []
         for lo in range(nv):                           # every run of strips that lie side by side
             for hi in range(lo + 2, nv + 1):
@@ -150,7 +153,10 @@ class SlabEdges:
                 t = np.where(part & same & (np.abs(j) > self.least), z, 0.0)
                 b = int(np.argmax(t))
                 if t[b] > self.sure:
-                    out.append((float(t[b]), float(a), (b + REACH) * U - .4, float(j[b]), lo * V - SIDE, hi * V - SIDE))
+                    level = good[b] & (np.abs(jump[b]) < .35 * abs(j[b]))              # but for the strip in which it ends
+                    left, right = level[hi + 1:hi + 1 + BESIDE], level[max(lo - 1 - BESIDE, 0):max(lo - 1, 0)]
+                    out.append((float(t[b]), float(a), (b + REACH) * U - .4, float(j[b]), lo * V - SIDE, hi * V - SIDE,
+                                len(left) > 0 and bool(left.all()), len(right) > 0 and bool(right.all())))
         return out
 
     def _remember(self, new: list[Edge], pose) -> None:
@@ -164,7 +170,8 @@ class SlabEdges:
             old.height, old.normal = k * old.height + (1 - k) * e.height, old.normal + (1 - k) * _turn(e.normal, old.normal)
             old.x, old.y = k * old.x + (1 - k) * e.x, k * old.y + (1 - k) * e.y
             wider = e.sure > .7 * old.sure             # seen well enough to say how far it reaches
-            old.left, old.right = (e.left, e.right) if wider else (old.left, old.right)
+            if wider:
+                old.left, old.right, old.level_left, old.level_right = e.left, e.right, e.level_left, e.level_right
             old.sure, old.seen, old.missed = max(old.sure, e.sure), old.seen + 1, -1
         c, s = math.cos(pose[2]), math.sin(pose[2])
         for q in self.known:
@@ -175,7 +182,7 @@ class SlabEdges:
 
     @property
     def edges(self) -> list[Edge]:
-        return [q for q in self.known if q.sure > 1.4 * self.sure and q.seen >= (2 if q.sure > 3 * self.sure else 3)]
+        return [q for q in self.known if q.sure > 1.8 * self.sure and q.seen >= (2 if q.sure > 3 * self.sure else 3)]
 
 
 def _plane(a: np.ndarray, z: np.ndarray, use: np.ndarray) -> np.ndarray | None:
