@@ -33,3 +33,6 @@ Three changes, each behind a switch that is off by default:
 measured how often GPS lies on our route, or for how long; the exam's lies are guesses, and half of them creep away slowly, for which we found no measured example.
 
 Written on 30 December 2026, commit: the one that added this page.
+
+Added before any result was opened (30 December, 08:25 UTC), because the examiner found two loose phrases: "lost over the position" means that the last thing that went wrong was the position, by the exam's
+own `causes_after.py`, or, where that script has no word for it, by reading the trip's log; "clearly fewer" means that at least 4 more of the 24 pairs are saved from it than are newly lost to it.
