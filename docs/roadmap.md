@@ -19,7 +19,8 @@ This file is the same list for people reading the repo; it is refreshed when a g
 
 ### Gate 0: it works in simulation — done in Gazebo, December; now in Unity (D-022)
 > The ticked lines below are Gazebo results, finalized at the tag `gazebo-final`. Since 10 Dec 2026 the simulator
-> is Unity 6 with ML-Agents (D-022), and none of them is reproduced there yet (`log/STATUS.md`, Next up).
+> is Unity 6 with ML-Agents (D-022). Driving the empty route, curbs, ramps, braking and grass work there too; seeing and stopping do not
+> exist there yet.
 
 - [x] Cart and sensors in Gazebo with ROS 2 (rebuilt for the two-wheel cart on 2026-12-02)
 - [x] Campus world with roads, curbs, ramps, trees and people
@@ -42,7 +43,7 @@ This file is the same list for people reading the repo; it is refreshed when a g
 - [ ] Frame and mounts reviewed by working in the CAD file (D-031)
 - [ ] What must be tested before the big orders: motor shaft and brake ([why](current-design.md#why-it-is-not-ready-to-build))
 - [ ] Each team has confirmed its lines in plan v4 of the buying order (D-017)
-- [ ] Route surveyed on foot (#14): planned for Friday 2026-12-04, field guide in `docs/survey/`
+- [ ] Route surveyed on foot (#14): not walked yet; field guide in `docs/survey/`
 
 ### Gate 2: parts ordered and working on a bench — January
 - [ ] Plan v4 of `docs/budget-plan-2026-12.md` ordered

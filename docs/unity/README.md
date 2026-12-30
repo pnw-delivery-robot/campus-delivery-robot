@@ -6,11 +6,10 @@ history; its results say nothing about Unity until reproduced here. How it is bu
 the cart are generated from `worlds_src/`, the campus generator and `params/cart.yaml`: change those and rebuild,
 never the scene by hand.
 
-**Run in Unity since 10 Dec 2026** on Jih's Mac, through the Unity CLI: the package compiles, `CampusBatch.BuildAll`
-and `Report` run clean (`docs/reports/2026-12-10-unity-first-run/`). **Play mode runs since 17 Dec:** people walk, doors
-open, the cart drives the route, stops at curbs and climbs the ramps; two cart tests still fail, on lips and on tipping
-([python-bridge.md](python-bridge.md#the-cart-in-play-mode-tests)). Newest results: the top entries of `log/LOG.md`.
-The Python link has no run in the log yet. Simulation only.
+**What runs today, simulation only:** the campus builds with no errors, and Play mode works with people, traffic and the cart
+driving (since 17 and 18 December). The last run of all tests, on 25 December: 124 EditMode tests pass, none fails; the three campus drives
+pass; of the four cart tests two pass, and slow lips and hard tipping still fail ([why](python-bridge.md#the-cart-in-play-mode-tests)).
+**Never run:** the link between Python and Unity. Whoever tries it follows step 8 below and writes the result in `log/LOG.md`.
 
 ## What is where
 
@@ -64,6 +63,5 @@ The 2D and 3D LiDARs (plan: our own sensor on `RaycastCommand`, `research/lidar-
 a depth camera and minimap like IndustryNav's, curb lips, the safety monitor, indoor scenes inside the hollow
 buildings, and Unity tests for drops, furniture and the covered walkway (`CLAUDE.md` section 6 names the Gazebo
 test at `gazebo-final` that was the last evidence for each). Lips, braking, curbs, the lawn and the route drive have
-PlayMode tests since 18 Dec; two of them fail on what Unity's cart model cannot do
-([python-bridge.md](python-bridge.md#the-cart-in-play-mode-tests)). Lawn drag, walking people, traffic and
-doors run in Play mode ([life.md](life.md)).
+PlayMode tests since 18 Dec; two of them, slow lips and hard tipping, still fail
+([python-bridge.md](python-bridge.md#the-cart-in-play-mode-tests)).

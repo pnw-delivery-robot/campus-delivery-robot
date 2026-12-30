@@ -10,7 +10,7 @@
 | `unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll` | builds the campus scene, the cart and the walk-around camera (twice on a fresh project: exit 2 means URP was just switched on) |
 | `... CampusBatch.Report -outDir <dir>` | `campus_report.json`: layers, colliders, doors, NavMeshes, anchors at 1:1; fails on any error |
 | `... CampusBatch.Screenshot -outDir <dir>` | three pictures: the overview, the main walk at eye height, the Student Union's west side |
-| `unity test unity/CampusSim --mode EditMode` | the EditMode tests (44 of 44 on 10 Dec) |
+| `unity test unity/CampusSim --mode EditMode` | the EditMode tests (124 pass, none fails, on 25 Dec) |
 | `python -m pytest unity_bridge/tests` | the Python side of the bridge, no Unity (Python 3.10.12) |
 | `python -m unity_bridge.run_vision --model unity_bridge.demo_models:walkway_follower --steps 300` | a vision model drives the cart from its camera; press Play within 120 s (never run yet) |
 
