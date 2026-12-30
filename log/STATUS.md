@@ -24,6 +24,7 @@ nothing about Unity.
 | Seeing and stopping | in progress: worked in Gazebo; the newer rules only pass code tests. Position of a tracked person is 0.15 m off, the target is 0.10 |
 | Sensors | in progress: LiDAR and curb sensor sizes from datasheets; stereo depth and IMU noise not yet ([list](../docs/sensors.md)) |
 | Scoring how well it sees | in progress: compares with the truth in Gazebo; no real recordings, nothing to compare against |
+| Measuring the route | the sheet and the scripts that turn a walk into exam numbers pass their tests on made-up data; **nobody has walked it yet**, and no GPS receiver was tried ([how](../tools/campus_walk/README.md)) |
 | The cart's log | working with made-up messages ([how](../docs/cart-log.md)) |
 | ROS 2 launch files | working: hand driving and the choice of who drives. Nothing links ROS 2 to Unity |
 | Route map and rerouting | in progress: 285 nodes, 678 edges, 325.5 m from SULB to Calumet Hall on the map; Andre's code waits in a pull request in `rerouting` |

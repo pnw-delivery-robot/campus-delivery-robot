@@ -31,6 +31,14 @@ a 130 mm foam block in the front of the cargo box, the 15 Ah battery, the brakes
 Evidence, on paper only: 3,125 USD, about 640 in lines with a guess; 20.57 kg (was 22.51); tipping 1.58 (was 1.12, aim 1.5); two brakes 2.00 (was 1.86, aim 2, nothing to spare); `cad/src/check_all.py` and `tools/check_cart.py` pass (not run: the boards' KiCad check, Unity's). Two other agents attacked it (`review.md`): nine faults, fixed or written down. In the 24 Dec simulation it fails as often as the cart before (12.2 and 12.1 % of 1,500 trips). Nothing built or weighed.
 Not done: the frozen exam on this cart; the remote stop's design; everything in the page of guesses, `docs/reports/2026-12-30-cad-buy-once/`.
 
+## 2026-12-30 (one campus walk becomes the trip exam's numbers) · Claude, the campus walk session in the cloud · feat/campus-walk
+Goal: one walk that measures what the exam guesses, a logger for the GPS receiver, and a script that turns the results into exam inputs.
+Did: `docs/survey/measuring-sheet.pdf`, two pages for a phone or a pen. `tools/campus_walk/`: `survey.py` turns the sheet, loose texts, Sensor Logger exports and pins into `survey.json` and a report; `gps_log.py` logs an NMEA receiver and says where it had no centimetre fix.
+The steps reach the exam only when somebody looked at the whole walk and every step can be read, because the exam takes them in place of all its guesses. "Not measured" and "nothing there" stay apart. In `docs/survey/README.md`, stop D is now D1 to D3, as on its map.
+Evidence: 305 tests on made-up data, among them damaged files and a pretended serial port; with the exam's branch laid beside it, the exam takes the output. Three checkers who had not written it found 51 faults, several of which lost a step without a word; those are corrected and are tests now. NOT TESTED ON HARDWARE: no receiver was connected, and nobody has walked the route with the sheet.
+Not done: the exam itself is untouched (`feat/whole-trip-exam`, not on main). The logger sends the receiver no corrections. A walk that covers part of the route gives the exam width and things, but no steps.
+Next: somebody walks the route with a ruler; then the exam runs again with `--survey`.
+
 ## 2026-12-30 (the campus build runs what it can side by side) · Claude, for Jih · perf/campus-build
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
 Did: `tools/unity_look/build_all.py` starts each program as soon as the files it reads are written, instead of one after another. `--jobs 1` is the old way.
