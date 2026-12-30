@@ -23,9 +23,10 @@ import numpy as np
 HERE = Path(__file__).resolve().parents[2]
 
 
-def seeds(text: str) -> range:
-    first, _, final = text.partition("-")
-    return range(int(first), int(final or first) + 1)
+def several(text: str) -> range:
+    """7-9 is 7, 8 and 9; 7 is 7"""
+    ends = [int(n) for n in text.split("-")]
+    return range(ends[0], ends[-1] + 1)
 
 
 def _shifted(repo: Path, told: dict, seed: int):
@@ -60,8 +61,8 @@ def one(job: tuple) -> dict:
 
 def main() -> None:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("--seeds", type=seeds)
-    a.add_argument("--wide", type=seeds)
+    a.add_argument("--seeds", type=several)
+    a.add_argument("--wide", type=several)
     a.add_argument("--attacks", action="store_true")
     a.add_argument("--only", default="", help="attacks whose name holds this")
     a.add_argument("--on", action="store_true", help="cars_out, witnesses and unsure_for:=90")

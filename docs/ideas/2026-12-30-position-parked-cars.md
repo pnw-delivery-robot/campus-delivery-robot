@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| State | running |
+| State | done, both lines hold; simulation only |
 | Who | Claude, for Jih ("i dont want the robot getting stuck or tipped. say 5-10 for every 100 trips", 30 December 2026) |
 | Tool and version | our own position program, changed; no new package |
 | Where it ran | computer only: a quick simulator without ROS for trying things out, and the [trip exam](../../exam/README.md) version 2 for the result. Never on the cart |
@@ -40,3 +40,38 @@ own `causes_after.py`, or, where that script has no word for it, by reading the 
 **The run was started twice** (30 December, 09:11 UTC). The first one, on seeds 7200 to 7223, was stopped after 7 of 48 trips, 3 with the switches on. In one of those (7202) a caster jammed at a slab
 edge, the wheels slipped 0.4 m, and the cart stayed unsure for good. In the exam a jammed cart never comes free, so that trip was lost either way, but on a real walk it would come free and still
 stand there. We changed that, and the seeds moved to 7210 to 7233. Of the 7 trips, 2 of 4 arrived before the change and 2 of 3 with it; they count for nothing here.
+
+## Part 2: what happened
+
+**Simulation only. Both lines hold**, by the count of an agent that did not write the change. All 48 trips ran on one cloud computer, 30 December, `main` at `7968ea6` against this branch at `9ff0f43`
+with the three switches on; every pair got the same campus, people, cars, GPS faults and shoves.
+
+| 24 trips each | Switches off | Switches on |
+| --- | --- | --- |
+| Lost over the position (line 1: at most 1) | 11 | **0** (95 % range 0 to 14 %) |
+| Ended sure of a place more than 1 m wrong (line 2: not more) | 0 | **0** |
+| Dangerous | 0 | 0 |
+| Arrived | 3 | 14 |
+
+No pair was newly lost. How far to trust it:
+
+- **The gain in arrivals is partly luck.** Seven of the eleven additional arrivals come from the position. The other four were lost before to a slab edge or a chair that the same trip got past this time. And
+  3 of 24 is a poor draw for `main`, which brought 32 of 100 home in the exam. Do not quote "from 12 to 58 %".
+- **Line 2 shows no gain here**, because neither side had such a trip. The planted faults below do.
+- **Waiting carries much of it.** In 5 of the 24 trips the cart stood unsure for 32 to 53 s and went on when GPS was right again. With 30 s those five would have called a person.
+- **The exam is kind to change 1:** it parks cars by the very outlines that `cars_out` uses.
+
+**What stops the 10 trips that are still lost:** slab edges 6, a bin with 1.0 m of room beside it 2, a shove 1, the time limit 1 (it stood 33 s over a GPS lie, 103 s because somebody was too close for a
+turn). Work on those is separate from this. A cart that is stuck at an edge also loses its place in the end (2 of the 6).
+
+**Is it the software or the exam?** Of the 34 trips the exam lost over the position, 27 had the cart within 0.5 m of the truth: it was the software that doubted. The exam is harsher than what we found published
+in one point. Its GPS lies fill about 1.7 % of the time and half of them creep away by metres while the receiver still says 2 cm. Published drives in cities report wrong fixes 0.2 to 0.6 % of the time
+([TEX-CUP](https://arxiv.org/abs/2201.11776)) and 2.4 % ([Humphreys](https://arxiv.org/abs/1906.09539)), mostly jumps of seconds; for the slow creep we found no measured example. The exam was not changed.
+
+WIDE
+
+**What still fools it.** 124 planted faults on pieces of 60 m, ATTACKS
+
+**Thrown away:** five smaller rules were taken out again because 16 of 16 test trips ended the same without them.
+
+**Verdict:** kept, behind switches that stay off until Jih says otherwise. What to measure first is in [BLOCKERS](../../log/BLOCKERS.md).
