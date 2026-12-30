@@ -15,14 +15,15 @@ person. Those trips still fail, but no wheel is stuck. Five are smaller edges ov
 | Edge on part of the walk, 6 places: got past it | 1 of 18 drives | **24 of 24** |
 | The same drives: arrived 20 m further on | 1 of 18 | 21 of 24 |
 | Edge over the whole walk, too high or too deep, 12 places, one drive each | 11 ended at the edge, most of them on top of it; 1 arrived | **12 of 12 stopped with the wheels 1.0 to 4.0 m before it** and called a person |
-| 16 places where the exam's trip had gone well | 12 of 16 arrived | 11 of 16 arrived |
+| 32 places where the exam's trip had gone well | 26 of 32 arrived | 24 of 32 arrived |
 
 The twelfth place is trip 7185, which the exam counts as "no way through" beside a parked object; it is a step of 58 mm. The one that arrived with today's code is a step down of 33 mm (trip
 7163), near the limit of what the curb sensors call a drop. There the new program gives up a trip that can go well.
 
-The three drives that did not arrive lost their place 14 m after the edge, all in trip 7148, where 73 % of the parked cars had changed. In the last row four
-drives fail either way, because they begin in the middle of a trip. **The fifth is a real loss:** the cart waited 30 s before a 25 mm step down that it took in the end, came
-to the next edge, 27 mm up, too slowly and jammed. Today's code took both (trip 7118).
+The three drives that did not arrive lost their place 14 m after the edge, all in trip 7148, where 73 % of the parked cars had changed. In the last row six
+drives fail either way: they begin in the middle of a trip and lose their place. **One of the other two is a real loss:** the cart waited 30 s before a 25 mm step down that
+it took in the end, came to the next edge, 27 mm up, too slowly and jammed. Today's code took both (trip 7118). The other (7179) had no edge near it: people stood where the
+piece ends, and Nav2 gave up on the last metres.
 
 These are pieces of the exam's trips, 30 m or so around the place, not whole trips, and the program was built while looking at these same trips. The fair
 test is somebody else's, on fresh seeds from 7200 on.
