@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "cart_sensors"), str(ROOT / "cart_sensors/test")]
 
 from made_up_gps import along, epoch  # noqa: E402 - found only after the line above
+from processor_time import cpu  # noqa: E402 - found only after the line above
 
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 TRAVEL = .07                                           # s from the measurement to the first byte
@@ -96,6 +97,7 @@ class Check:
         self.stop()
         words = [w for name, value in settings.items() for w in ("-p", f"{name}:={value}")]
         env = {**os.environ, "PYTHONPATH": f"{ROOT / 'cart_sensors'}:{os.environ.get('PYTHONPATH', '')}"}
+        self.gps.clear()                               # what the last program sent is no sign that this one is up
         self.program = subprocess.Popen([sys.executable, "-m", "cart_sensors.gps_node", "--ros-args", *words], env=env)
 
     def stop(self, how=signal.SIGINT) -> int | None:
@@ -124,10 +126,6 @@ class Check:
     def case(self, name: str, ok, **numbers):
         self.results.append({"case": name, "pass": bool(ok), **numbers})
 
-    def cpu(self) -> float:
-        fields = Path(f"/proc/{self.program.pid}/stat").read_text().rsplit(")", 1)[1].split()
-        return (int(fields[11]) + int(fields[12])) / os.sysconf("SC_CLK_TCK")
-
 
 def stamp(m) -> float:
     return m.header.stamp.sec + m.header.stamp.nanosec * 1e-9
@@ -152,9 +150,9 @@ def plugged_in(c: Check) -> None:
 
 
 def a_good_stretch(c: Check) -> None:
-    before = c.cpu()
+    before = cpu(c.program.pid)
     gps, words = c.run(10)
-    percent = round((c.cpu() - before) * 10, 1)
+    percent = round((cpu(c.program.pid) - before) * 10, 1)
     c.case("5 fixes a second from a receiver that measures 10", 48 <= len(gps) <= 52 and abs(len(c.fix) - len(gps)) <= 1, fixes=len(gps))
     worst, late = max(off(m) for _, m in gps), max(at - stamp(m) for at, m in gps)
     c.case("each lies where the antenna was at the time of its stamp", worst < .05 and late < .3, worst_m=round(worst, 3), oldest_s=round(late, 3))
