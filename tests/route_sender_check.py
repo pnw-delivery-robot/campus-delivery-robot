@@ -208,7 +208,7 @@ def route_feed_dies_on_the_way(r):
     r.drives()
 
 
-def a_new_route_feed_near_the_begin(r):
+def a_new_route_feed_near_the_begin(r, program=rsc.ROUTE_FEED):
     """It gets the old route from /route, and finds the lock open and the cart where that route begins"""
     r.tells("press Start")
     r.press()
@@ -216,11 +216,17 @@ def a_new_route_feed_near_the_begin(r):
     r.stop("route_feed", signal.SIGKILL)
     r.until("the pretend Nav2 ends its piece", lambda: r.world.driving is None, 10)
     r.world.put(200.3)
-    r.run("route_feed", [sys.executable, "-c", rsc.ROUTE_FEED.format(rsc.RESTART)])
+    r.run("route_feed", [sys.executable, "-c", program.format(rsc.RESTART)])
     r.locked_again(10)
     r.stands_still(5)
     r.press()
     r.drives()
+
+
+def a_new_route_feed_with_the_old_ones_words(r):
+    """Everything is there at its first look, so the first it says is "driving to", word for word what the dead one said last"""
+    quiet = 'import cart_navigation.route_feed as q; s = q.RouteFeed._say; q.RouteFeed._say = lambda n, w: s(n, w) if w.startswith("driving") or "Start" in w and n.on_the_way else None; '
+    a_new_route_feed_near_the_begin(r, quiet + rsc.ROUTE_FEED)
 
 
 def route_feed_stays_dead(r):
@@ -252,7 +258,7 @@ def the_other_way_with_the_cart_not_turned(r):
 
 STARTS = {three_pieces: 4.0, after_a_call_one_press_goes_on: 150.0, pressed_too_early: 200.0, the_sender_dies_and_comes_back: 200.0,
           a_person_takes_it_on_the_way: 150.0, route_feed_dies_on_the_way: 200.0,
-          a_new_route_feed_near_the_begin: 200.0, route_feed_stays_dead: 200.0, the_other_way_with_the_cart_not_turned: 200.0}
+          a_new_route_feed_near_the_begin: 200.0, a_new_route_feed_with_the_old_ones_words: 200.0, route_feed_stays_dead: 200.0, the_other_way_with_the_cart_not_turned: 200.0}
 
 
 if __name__ == "__main__":

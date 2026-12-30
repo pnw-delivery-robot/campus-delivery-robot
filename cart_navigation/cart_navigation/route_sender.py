@@ -49,6 +49,7 @@ class Seen(NamedTuple):
     locked: bool | None                                # None: no word about the lock
     mission: str                                       # route_feed's last word, empty: none yet
     place: tuple[float, float, float] | None           # x, y, heading; None: not known, or not sure
+    feeds: frozenset = frozenset()                     # who says mission: one mark for each program, a killed one's stays for up to 20 s
 
 
 class Sender:
@@ -64,6 +65,7 @@ class Sender:
         self.word, self.sent, self.sent_at, self.answered = "", None, -math.inf, True
         self.was_locked, self.pressed_at, self.mission = None, None, ""       # pressed_at: when the press was made that this trip runs on. None: there is none
         self.stood, self.stood_since, self.held_at, self.began = None, 0.0, -math.inf, None
+        self.feeds, self.anew = frozenset(), False     # every route_feed so far; one more came, and the lock was not on since
 
     def look(self, seen: Seen, way: Way) -> Piece | str | None:
         """-> a piece to send, "hold" to lock the autopilot, or None"""
@@ -74,7 +76,7 @@ class Sender:
         if seen.locked is None:
             self.word = "waiting for the program for driving by hand"
             return None
-        if not seen.locked and self._drives():
+        if not seen.locked and self._drives() and not self.anew:
             self.word = f"on the way to {self.sent[0] if self.sent else way.to}"
             return None
         piece = way.from_here(*seen.place) if seen.place else "waiting for a sure position"
@@ -83,8 +85,11 @@ class Sender:
         return self._locked(seen, way, piece, standing) if seen.locked else self._unlocked(seen, way, piece)
 
     def _presses(self, seen):
+        if self.feeds and seen.feeds - self.feeds:     # its words alone don't tell: they can be the dead one's last ones, letter for letter
+            self.pressed_at, self.anew = None, True
+        self.feeds |= seen.feeds
         if seen.locked:
-            self.pressed_at = None
+            self.pressed_at, self.anew = None, False
         elif self.was_locked and seen.locked is False:
             self.pressed_at = seen.t
         self.was_locked = seen.locked
@@ -214,8 +219,9 @@ class RouteSender(Node):
         to = self.get_parameter("to").value
         now = time.monotonic()
         locked = self.lock[0] if now - self.lock[1] < LOCK_SILENT else None
-        mission = self.mission if self.count_publishers("/mission/state") else ""      # its last word stays when route_feed is gone
-        what = self.sender.look(Seen(now, locked, mission, self._place()), self.ways[to])
+        feeds = frozenset(tuple(q.endpoint_gid) for q in self.get_publishers_info_by_topic("/mission/state"))
+        mission = self.mission if feeds else ""        # its last word stays when route_feed is gone
+        what = self.sender.look(Seen(now, locked, mission, self._place(), feeds), self.ways[to])
         self.say(self.sender.word)
         if what == "hold":
             self.hold.publish(Empty())

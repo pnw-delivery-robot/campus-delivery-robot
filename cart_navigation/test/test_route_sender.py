@@ -16,13 +16,13 @@ NO_ROUTE, READY = "waiting for the route, someone to press Start", "waiting for 
 class Walk:
     def __init__(self, s=100.0):
         self.sender, self.t, self.s, self.locked, self.mission, self.known = Sender(), 0.0, s, True, NO_ROUTE, True
-        self.sent, self.holds, self.lock_obeys = [], 0, True
+        self.sent, self.holds, self.lock_obeys, self.feeds = [], 0, True, frozenset({"first"})
 
     def wait(self, seconds):
         for _ in range(round(seconds * 20)):
             self.t += .05
             place = (*WAY.route.at(self.s), WAY.route.heading(self.s + .5)) if self.known else None
-            what = self.sender.look(Seen(self.t, self.locked, self.mission, place), WAY)
+            what = self.sender.look(Seen(self.t, self.locked, self.mission, place, self.feeds), WAY)
             if what == "hold":
                 assert self.locked is False, "it locks only the autopilot, never a person who drives"
                 self.holds += 1
@@ -200,6 +200,31 @@ def test_a_route_feed_that_started_anew_does_not_drive_on_an_old_press():
     w = Stage().trip()
     w.mission = FRESH
     assert w.wait(.1).locked
+
+
+def test_a_new_route_feed_with_the_old_ones_words_does_not_drive_on_an_old_press():
+    """Seen once on GitHub: with everything there at its first look it says nothing before "driving to", word for word what the dead one said last"""
+    w = Walk().wait(3).press().wait(.5)
+    w.mission = "driving to 108.0 of 191.0 m"
+    w.wait(3)
+    assert w.holds == 0
+    w.feeds = frozenset({"first", "second"})           # one that was killed stays in the list of programs for a while
+    w.wait(.2)
+    assert (w.holds, w.locked) == (1, True)
+    w.mission = READY
+    w.wait(1).press().wait(1)
+    w.mission = "driving to 108.0 of 191.0 m"
+    w.wait(5)
+    assert (w.holds, w.locked) == (1, False), "the new press counts"
+
+
+def test_a_route_feed_that_drops_out_of_the_list_for_a_moment_is_no_new_one():
+    w = Walk().wait(3).press().wait(.5)
+    w.mission = "driving to 108.0 of 191.0 m"
+    for feeds in (frozenset(), frozenset({"first"})) * 3:
+        w.feeds = feeds
+        w.wait(1)
+    assert w.holds == 0
 
 
 @pytest.mark.parametrize("pressed", [False, True])
