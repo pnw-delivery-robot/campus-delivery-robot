@@ -21,6 +21,7 @@ from pathlib import Path
 
 import rclpy
 from ament_index_python.packages import get_package_prefix
+from cart_perception import messages
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
@@ -213,6 +214,7 @@ def pretend(orders: Path) -> None:
 
 
 def main() -> None:
+    os.environ.update(messages.environment())       # as the launch files do it: this check has to hear the cart's programs
     rclpy.init()
     lib = Path(get_package_prefix("cart_perception")) / "lib/cart_perception"
     behind = [subprocess.Popen([str(lib / name), "--ros-args", *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for name, args in (("curb_detector", ()), ("safety_monitor", ()))]

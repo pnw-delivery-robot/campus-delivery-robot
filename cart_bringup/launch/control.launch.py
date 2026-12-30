@@ -6,7 +6,7 @@
 
     /joy -> hand_drive -> /cmd_vel_joy  (gamepad, priority 100) --\\
                           /cmd_vel_key  (keyboard, priority 90) ---+--> twist_mux --> /cmd_vel_in --> safety monitor --> /cmd_vel
-                          /cmd_vel_auto (route follower / Nav2) --/      ^ lock: /drive/auto_locked (hand_drive)
+                          /cmd_vel_auto (Nav2, simulation only) --/      ^ lock: /drive/auto_locked (hand_drive)
 
 A person always wins: holding a dead-man button on the pad, or a key, takes the cart. Afterwards the cart stays
 stopped; autonomy is locked out until someone says so (Start on the pad, R on the keyboard, /drive/resume). It also
@@ -30,7 +30,7 @@ from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
-from cart_perception import hand
+from cart_perception import hand, messages
 
 
 def generate_launch_description():
@@ -41,6 +41,7 @@ def generate_launch_description():
     sim = {"use_sim_time": LaunchConfiguration("use_sim_time")}
     pad = IfCondition(LaunchConfiguration("gamepad"))
     return LaunchDescription([
+        *messages.on_this_computer(),
         DeclareLaunchArgument("use_sim_time", default_value="false"),
         DeclareLaunchArgument("gamepad", default_value="false"),
         DeclareLaunchArgument("pad_settings", default_value=os.path.join(cfg, "gamepad.yaml"),

@@ -57,7 +57,7 @@ Add to this file when you find something useful; say in one line why it matters 
 | --- | --- |
 | [docs/sensors.md](sensors.md) | Cited datasheet numbers used in `params/cart.yaml`. |
 | [depthai-ros](https://github.com/luxonis/depthai-ros) | OAK-D Lite driver: stereo depth, IMU, on-device NN. |
-| [sllidar_ros2](https://github.com/Slamtec/sllidar_ros2) | RPLIDAR C1 driver for ROS 2. |
+| [sllidar_ros2](https://github.com/Slamtec/sllidar_ros2) | RPLIDAR C1 driver for ROS 2. Two others, the L2's drivers and where each does not fit: [the readings the cart needs](readings-the-cart-needs.md). |
 | [RF-DETR](https://github.com/roboflow/rf-detr) | Detector chosen in D-003. Nano, Small, Medium, Large detection are Apache-2.0 (`pip install rfdetr`); Atto/Femto/Pico/XL/2XL are PML 1.0 in `rfdetr[plus]`: don't install `[plus]`. |
 
 ## Tools

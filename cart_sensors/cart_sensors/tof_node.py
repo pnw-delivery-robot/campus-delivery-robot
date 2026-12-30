@@ -13,6 +13,7 @@ The answer to every doubt about a sensor is "no ground" twice and then silence: 
 """
 from __future__ import annotations
 
+import os
 import math
 import time
 from contextlib import suppress
@@ -28,6 +29,7 @@ from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
 
+from cart_perception import messages
 from cart_sensors import i2c_bus, reset_pins
 from cart_sensors.tof_core import OWN, Door, Flat, Mount, Pair, Rules, Side, expected, judge, sight
 from cart_sensors.vl53l1x import ACROSS, FARTHEST, ZONES
@@ -183,6 +185,7 @@ class TofNode(Node):
 
 
 def main():
+    os.environ.update(messages.environment())       # over this computer's own loopback only: nobody who listens can hold it up
     rclpy.init()
     node = TofNode()
     with suppress(KeyboardInterrupt):                  # the launch file ends it this way
