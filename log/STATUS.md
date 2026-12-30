@@ -23,6 +23,7 @@ nothing about Unity.
 | Where the cart is (`cart_navigation/position.py`) | in progress: the 3D lidar on a saved map, with wheels, gyro and GPS, all made up: within 0.5 m in 45 of 47 runs, the whole route 2 of 2, long pieces fail, 18 of 21; 8 of 95 planted faults still fool it ([record](../docs/ideas/2026-12-26-position.md)) |
 | Seeing and stopping | in progress: worked in Gazebo; the newer rules only pass code tests. Position of a tracked person is 0.15 m off, the target is 0.10 |
 | Sensors | in progress: LiDAR and curb sensor sizes from datasheets; stereo depth and IMU noise not yet ([list](../docs/sensors.md)) |
+| Tilt sensor | in progress: `imu` sends `/imu` from a pretend BNO085; never on hardware ([how](../cart_sensors/docs/tilt-sensor.md)) |
 | Scoring how well it sees | in progress: compares with the truth in Gazebo; no real recordings, nothing to compare against |
 | The cart's log | working with made-up messages ([how](../docs/cart-log.md)) |
 | ROS 2 launch files | working: hand driving and the choice of who drives. Nothing links ROS 2 to Unity |

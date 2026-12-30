@@ -1,7 +1,7 @@
 """/imu from the cart's tilt sensor, an Adafruit BNO085. NOT TESTED ON HARDWARE, see docs/tilt-sensor.md.
 
     ros2 run cart_sensors imu                                                    # over I2C, as the wiring is drawn
-    ros2 run cart_sensors imu --ros-args -p reader:=rvc                          # over one serial wire
+    ros2 run cart_sensors imu --ros-args -p reader:=rvc -p yaw_left:=1           # over one serial wire; 1 or -1 is found on the bench
     ros2 run cart_sensors imu --ros-args -p measure_level:=true                  # the cart standing still on a flat floor, 5 s
 
 Out: /imu        sensor_msgs/Imu, 100 a second, stamped with the time of the measurement. Orientation in base_link axes; its yaw has no north,
@@ -53,12 +53,13 @@ class ImuNode(Node):
         ask = lambda name, value: self.declare_parameter(name, value).value
         kind = ask("reader", "i2c")                    # i2c or rvc
         port, bus = ask("port", SERIAL), ask("bus", imu_i2c.PATH)
+        yaw_left = ask("yaw_left", int(known.get("yaw_left", 0)))       # rvc only: 1 or -1 once somebody has turned the board by hand; 0 keeps it silent
         chip = ask("chip_deg", [float(v) for v in known.get("chip_deg", (0, 0, 0))])          # roll, pitch, yaw of the chip's x, y, z seen from the cart's
         level = ask("level_deg", [float(v) for v in known.get("level_deg", (0, 0))])          # roll, pitch from measure_level
         self.measuring = ask("measure_level", False)
         if kind not in ("i2c", "rvc"):
             raise SystemExit(f"reader is i2c or rvc, not {kind}")
-        self.open = (lambda: imu_i2c.I2cReader(imu_i2c.I2cBus(bus))) if kind == "i2c" else lambda: imu_rvc.RvcReader(port)
+        self.open = (lambda: imu_i2c.I2cReader(imu_i2c.I2cBus(bus))) if kind == "i2c" else lambda: imu_rvc.RvcReader(port, yaw_left)
         self.reader, self.why, self.said, self.said_at = None, "starting", "", -math.inf
         self.good_at = -math.inf                       # when the last one went out
         self.state = self.create_publisher(String, "/imu/state", LATCHED)
@@ -67,6 +68,8 @@ class ImuNode(Node):
         self.message.header.frame_id = "imu"
         self.message.orientation_covariance[[0, 4, 8]] = LEVEL_VAR, LEVEL_VAR, YAW_VAR
         try:
+            if kind == "rvc":
+                imu_rvc.Parser(yaw_left)
             base = mounting(known["pose"], [math.radians(v) for v in chip], [0.0, 0.0] if self.measuring else [math.radians(v) for v in level])
         except (ValueError, TypeError) as e:
             self.gate, self.why = None, str(e)         # it stays silent and says so until somebody starts it with other numbers

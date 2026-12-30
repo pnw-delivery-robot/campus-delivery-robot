@@ -11,7 +11,7 @@ Reads the Adafruit BNO085 on the deck and says how the cart leans and turns.
 
 ```bash
 ros2 run cart_sensors imu                                                 # over I2C, as the wiring is drawn
-ros2 run cart_sensors imu --ros-args -p reader:=rvc                       # over one serial wire, /dev/ttyAMA0
+ros2 run cart_sensors imu --ros-args -p reader:=rvc -p yaw_left:=1        # over one serial wire, /dev/ttyAMA0
 ros2 run cart_sensors imu --ros-args -p measure_level:=true               # the tilt zero, 5 s standing still on a flat floor
 cd cart_sensors && python -m pytest -q test                               # no ROS needed
 python tests/imu_node_check.py                                            # the real program with pretend chips, needs ROS 2
@@ -36,8 +36,9 @@ should not: its step is 0.001 g on the serial wire and 0.0004 g on I2C, and a se
 
 **What it cannot see.** Gravity says nothing about yaw, so a yaw that is wrong with a good tilt goes out as `ok`:
 
-- **Yaw that counts the wrong way round** (`YAW_LEFT` in `imu_rvc.py`, serial wire only). The maker's own program gives a yaw that falls when the chip turns left; which way the serial mode counts is written nowhere
+- **Yaw that counts the wrong way round** (serial wire only). The maker's own program gives a yaw that falls when the chip turns left; which way the serial mode counts is written nowhere
   we found. With the wrong sign the cart takes a left turn for a right one. The wheels' program notices only turns that are quicker than about 0.1 rad/s, after some 35 degrees, and then goes on.
+  So over the serial wire `imu` stays silent until somebody has turned the board by hand and starts it with `yaw_left:=1` or `-1`.
 - **A yaw that stands still** while the rest trembles (serial wire: there is no gyro to compare with). The wheels' program notices turns that are quicker than about 0.2 rad/s.
 - **A board turned on its place** (x arrow to the back or the side, `chip_deg` not set): yaw is right, roll and pitch are swapped or have the wrong sign. Lying flat nothing shows. Step 4 below does.
 - **A tilt that is off by up to 14 degrees**, by warmth or a knock: under that, gravity is taken for a curve or a push. Measure the tilt zero again after a knock.
@@ -74,7 +75,7 @@ After each full set the program leaves the bus alone until 6 ms after that set b
 2. Serial: `stty -F /dev/ttyAMA0 115200 raw && timeout 1 cat /dev/ttyAMA0 | xxd | head` shows `aaaa` every 19 bytes. I2C: `i2cdetect -y 1` shows `4a`.
 3. Start `imu`. `/imu/state` says `ok` within 2 s, `ros2 topic hz /imu` 100.
 4. **Nose up by hand: pitch goes negative. Left side up: roll goes positive. Turn left: yaw grows.** On the serial wire the maker's text and the maker's example disagree about pitch and roll. We follow the example (`imu_rvc.py`).
-   **Which way yaw counts on the serial wire is a guess**, and no program will notice if it is wrong. If yaw falls when you turn the board left, set `YAW_LEFT = -1` in `imu_rvc.py`.
+   **Which way yaw counts on the serial wire is a guess**, and no program will notice if it is wrong. Start with `yaw_left:=1`. If yaw falls when you turn the board left, it is `-1`. Then write it into `params/cart.yaml` as `sensors.imu.yaw_left`.
    If roll or pitch is wrong, correct `_message` there, or `chip_deg`. Until all three are right, nobody drives.
 5. Lean it by 30 degrees each way for 5 s: still `ok`. If it says that the tilt does not agree with gravity, step 4 was wrong.
 6. Bolt it down. Flat floor, nobody touches the cart: `measure_level`. Turn the cart round on the same spot, once more. The middle of the two goes into `level_deg`: that takes the floor's own slope out.

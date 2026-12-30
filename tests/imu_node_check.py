@@ -167,7 +167,12 @@ class Run:
 def serial_cases(run: Run, folder: Path) -> None:
     ear, chip = run.ear, SerialChip(folder / "imu")
     chip.start()
-    settings = ("reader:=rvc", f"port:={chip.path}")
+    program = run.start("reader:=rvc", f"port:={chip.path}")
+    ear.hear(2.0)
+    run.check("nobody has checked which way yaw counts: it stays silent and says so", not ear.got and "turn the board left by hand" in ear.word, said=ear.word)
+    program.kill()
+    ear.forget()
+    settings = ("reader:=rvc", "yaw_left:=1", f"port:={chip.path}")
     program, began = run.start(*settings), time.monotonic()
     run.check("the first message comes after the first silence", ear.wait_for("ok") and time.monotonic() - began > .6)
     run.well("serial: all is well", program.pid, 20.0)
@@ -179,7 +184,8 @@ def serial_cases(run: Run, folder: Path) -> None:
     how = lambda word: lambda: setattr(chip, "how", word)
     run.stops_and_returns("the wire goes silent", how("silent"), how("well"), "no word")
     run.stops_and_returns("wrong sums", how("wrong sums"), how("well"), "no word")
-    run.stops_and_returns("half messages", how("half"), how("well"), "no word")
+    # two halves joined can have a right sum by chance (1 in 256): then the rules refuse it, in other words than "no word"
+    run.stops_and_returns("half messages", how("half"), how("well"), "nothing usable")
     run.stops_and_returns("every number frozen", how("frozen"), how("well"), "again and again", within=1.2, quiet=0.0)
     ear.hear(.5)
     threading.Timer(.3, chip.anew).start()
@@ -251,7 +257,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="imu_check_") as folder:
         serial_cases(run, Path(folder))
     i2c_cases(run)
-    ok = all(r["pass"] for r in run.results) and len(run.results) == 21
+    ok = all(r["pass"] for r in run.results) and len(run.results) == 22
     print(json.dumps({"all_pass": ok, "on": "a cloud computer, not the cart's", "numbers": run.numbers, "cases": run.results}, indent=1))
     sys.stdout.flush()
     os._exit(0 if ok else 1)

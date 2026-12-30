@@ -8,7 +8,6 @@ from collections.abc import Callable
 import pytest
 from fake_bno import GREETING, Cart, Clock, Hub, attitude, rvc
 
-from cart_sensors import imu_rvc
 from cart_sensors.imu_core import G, Gate, Reading, about, back, from_rpy, mounting, product, to_rpy, turn
 from cart_sensors.imu_i2c import I2cReader
 from cart_sensors.imu_rvc import Parser, RvcReader
@@ -40,7 +39,7 @@ def gaps(sent) -> list[tuple[float, float]]:
 
 # ---- the serial message
 def test_the_data_sheets_own_example_and_gravity_agree_on_which_way_pitch_and_roll_turn():
-    (count, q, accel), = Parser().feed(EXAMPLE)
+    (count, q, accel), = Parser(1).feed(EXAMPLE)
     assert count == 222
     assert accel == pytest.approx((-3.638, -.196, 9.581), abs=.001)
     want = attitude(math.radians(.01), math.radians(-1.10), math.radians(20.85))
@@ -51,26 +50,31 @@ def test_the_data_sheets_own_example_and_gravity_agree_on_which_way_pitch_and_ro
     assert math.dist(gate._up(Reading(0.0, 1, said_in_words, None, accel)), (0, 0, math.hypot(*accel))) > 5
 
 
-def test_the_makers_own_program_agrees_on_pitch_and_roll_and_not_on_the_way_yaw_counts(monkeypatch):
+def test_the_makers_own_program_agrees_on_pitch_and_roll_and_not_on_the_way_yaw_counts():
     """euler.c of github.com/ceva-dsp/sh2, from orientation to the three angles. Until the bench nobody knows which way the chip's own yaw counts"""
     def euler_c(w, x, y, z):
         return (math.atan2(2 * x * y - 2 * w * z, 2 * w * w + 2 * y * y - 1), math.asin(2 * y * z + 2 * w * x),
                 math.atan2(-2 * x * z + 2 * w * y, 2 * w * w + 2 * z * z - 1))
     angles = math.radians(30), math.radians(-1.1), math.radians(20.85)
     for way in (1, -1):
-        monkeypatch.setattr(imu_rvc, "YAW_LEFT", way)
-        (_, q, _), = Parser().feed(rvc(1, angles, (0, 0, G)))
+        (_, q, _), = Parser(way).feed(rvc(1, angles, (0, 0, G)))
         assert euler_c(*q) == pytest.approx((-way * angles[0], *angles[1:]), abs=1e-3)
-        flat, = Parser().feed(rvc(1, (angles[0], 0, 0), (0, 0, G)))
+        flat, = Parser(way).feed(rvc(1, (angles[0], 0, 0), (0, 0, G)))
         assert to_rpy(flat[1]) == pytest.approx((0, 0, way * angles[0]), abs=1e-3)
+
+
+def test_the_serial_wire_is_refused_until_somebody_has_looked_which_way_yaw_counts():
+    for way in (0, 2):
+        with pytest.raises(ValueError, match="turn the board left by hand"):
+            Parser(way)
 
 
 def test_a_stream_cut_anywhere_gives_the_same_messages():
     cart = Cart(1)
     stream = b"".join(rvc(i, cart.angles(i / 100), cart.accel(i / 100)) for i in range(300))
-    whole = Parser().feed(stream[5:])
+    whole = Parser(1).feed(stream[5:])
     for size in (1, 7, 19, 64):
-        p = Parser()
+        p = Parser(1)
         assert [m for i in range(5, len(stream), size) for m in p.feed(stream[i:i + size])] == whole
     assert [m[0] for m in whole] == [i % 256 for i in range(1, 300)]
 
@@ -79,7 +83,7 @@ def test_broken_messages_are_left_out_and_the_next_one_counts():
     good = [rvc(i, (0, 0, 0), (0, 0, G)) for i in range(4)]
     spoiled = bytearray(good[1])
     spoiled[5] ^= 1
-    p = Parser()
+    p = Parser(1)
     assert [m[0] for m in p.feed(good[0] + bytes(spoiled) + good[2][:11] + good[3])] == [0, 3]
     assert p.bad > 0
     impossible = bytearray(rvc(5, (0, 0, 0), (0, 0, G)))
@@ -90,14 +94,14 @@ def test_broken_messages_are_left_out_and_the_next_one_counts():
 
 def test_noise_on_the_wire_hardly_ever_makes_a_message_and_never_an_error():
     noise = random.Random(3).randbytes(400_000)
-    assert len(Parser().feed(noise)) <= 1
-    assert not any(isinstance(m, tuple) for m in Parser().feed(bytes(1000) + b"\xff" * 1000 + b"\xaa" * 1000))
+    assert len(Parser(1).feed(noise)) <= 1
+    assert not any(isinstance(m, tuple) for m in Parser(1).feed(bytes(1000) + b"\xff" * 1000 + b"\xaa" * 1000))
 
 
 def test_the_chips_greeting_is_a_restart():
     message = rvc(0, (0, 0, 0), (0, 0, G))
     for size in (1, 13, 500):
-        p, stream = Parser(), message + GREETING + message
+        p, stream = Parser(1), message + GREETING + message
         said = [m for i in range(0, len(stream), size) for m in p.feed(stream[i:i + size])]
         assert [type(m) for m in said] == [tuple, str, str, tuple] or [type(m) for m in said] == [tuple, str, tuple]
 
@@ -112,7 +116,7 @@ def test_a_normal_drive_goes_out_whole_after_the_first_silence():
 
 def test_standing_still_for_a_minute_goes_out_whole():
     """Orientation and turning rate repeat exactly; only the acceleration trembles, by one step of 0.001 g"""
-    p, cart = Parser(), Cart(5, moving=False)
+    p, cart = Parser(1), Cart(5, moving=False)
     stream = b"".join(rvc(i, cart.angles(i / 100), cart.accel(i / 100)) for i in range(6000))
     readings = [Reading(50 + i / 100, c, q, None, a) for i, (c, q, a) in enumerate(p.feed(stream))]
     assert len({r.q for r in readings}) == 1
@@ -256,7 +260,7 @@ def test_a_level_over_five_degrees_is_refused():
 @pytest.fixture
 def wire():
     chip, program = os.openpty()
-    reader = RvcReader(os.ttyname(program))
+    reader = RvcReader(os.ttyname(program), 1)
     os.close(program)
     yield chip, reader
     reader.close()
