@@ -34,7 +34,7 @@ known_issues:
   - two_brakes_hold_2p0_times_a_1_in_12_ramp_loaded_nothing_to_spare_one_alone_1p0   # 30 Dec, by hand
   - a_steady_60_to_85_n_push_at_the_rim_tips_the_cart_no_drawing_inside_our_limits_cures_it   # 30 Dec, simulated
   - slab_edges_over_20_mm_stop_the_cart_over_15_from_a_stand_route_not_measured   # 30 Dec, simulated
-  - tipping_1p62_only_with_the_foam_block_in_the_cargo_box_1p2_without   # 30 Dec, by hand
+  - tipping_1p60_only_with_the_foam_block_in_the_cargo_box_1p2_without   # 30 Dec, by hand
   - no_remote_stop_losing_the_gamepad_while_it_drives_itself_does_not_stop_it   # 45 USD and a place are kept
   - unity_cart_does_not_build_the_anti_tip_wheels_cart_json_carries_them   # 25 Dec
   - campus_crowds_bunch_at_class_changes_about_four_times_more_than_published_counts   # guessed timetable; docs/ideas/2026-12-26-sumo-class-change.md
