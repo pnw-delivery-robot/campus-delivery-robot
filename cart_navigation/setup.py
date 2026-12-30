@@ -12,6 +12,7 @@ setup(
         ("share/cart_navigation/launch", glob("launch/*.py")),
         ("share/cart_navigation/config", glob("config/*")),
         ("share/cart_navigation/graphs", glob("graphs/*.geojson")),
+        ("share/cart_navigation/maps", glob("maps/*.npz")),
     ],
     install_requires=["setuptools"],
     zip_safe=True,
@@ -23,5 +24,7 @@ setup(
         "cart_position = cart_navigation.position_node:main",
         "ground_points = cart_navigation.ground_points:main",
         "route_feed = cart_navigation.route_feed:main",
+        "route_sender = cart_navigation.route_sender:main",
+        "walk_maps = cart_navigation.walk_maps:main",
     ]},
 )

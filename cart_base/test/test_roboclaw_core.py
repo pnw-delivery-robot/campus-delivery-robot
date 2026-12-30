@@ -178,3 +178,10 @@ def test_a_dead_wheel_whose_encoder_trembles_by_one_count_is_seen():
     f, d = cart(); d.start(); f.dead[0] = True
     def tremble(t): f.enc[0] = round(t / .05) % 2
     assert "stands still" in run(f, d, 2, .1, before=tremble).fault
+
+
+def test_a_board_that_takes_no_more_speeds_is_left_alone_so_that_its_own_timeout_strikes():
+    """Reads may keep it awake (nobody knows): it held 0.5 m/s for good while every tick asked for its counts"""
+    f, d = cart(); d.start(); run(f, d, 2, .5); write = f.write
+    f.write = lambda b: setattr(f, "out", b"") if b[1] in (34, 40) else write(b)
+    s = run(f, d, 1, .5); assert "link" in s.fault and moving(f) == 0

@@ -57,7 +57,8 @@ class Both(F.Cart):
         return seen
 
     def slow_settle(self, given):
-        beating = self.f.get("Q3") != "short" and self.t - self.edge < F.HOLD or self.f.get("Q2") == "short" or self.f.get("R22") == "open"
+        cut = self.off and self.f.get("Q3") != "open" or self.f.get("Q3") == "short"
+        beating = not cut and self.t - self.edge < F.HOLD or self.f.get("Q2") == "short" or self.f.get("R22") == "open"
         for _ in range(12):
             src = (["BAT"] if self.bat else []) + (["RCB"] if self.rolling and (self.bridge("K2") or self.bridge("K3")) else [])
             hi, lo = self.slow_reach(src, given, True), self.slow_reach(["GND"], given, False)

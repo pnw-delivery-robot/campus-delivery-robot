@@ -3,8 +3,8 @@
 **Nothing on this page has met a real part.** On 30 December 2026 all programs on `main` were started together with ROS 2 Jazzy on a cloud
 computer, without a simulator. The table lists what they waited for and nobody sent. In every simulated drive so far, a simulator sent it.
 
-Started: `control.launch.py`, `perception.launch.py`, `navigation.launch.py` and `position.launch.py`. No program on `main` drives the
-motors: `cart_base` is not a ROS package yet.
+Started: `control.launch.py`, `perception.launch.py`, `navigation.launch.py` and `position.launch.py`. The wheels program `cart_base` came
+later and was not among them.
 
 "Stops after" is the time from the last message until the cart is told to stop: the limit in the code. A run with pretend senders agreed
 within 0.05 s (not tried: `/joy`). The rates are what the programs were tested with; the sensors' own are in [`params/cart.yaml`](../params/cart.yaml).
@@ -13,23 +13,23 @@ within 0.05 s (not tried: `/joy`). The rates are what the programs were tested w
 
 | Reading | Who needs it | How often; stops after | What sends it on the real cart | State |
 | --- | --- | --- | --- | --- |
-| `/cmd_vel`, the other way: from the safety monitor to the wheels | the motors | 20 a second; the wheel program must stop by itself when it goes quiet | RoboClaw 2x15A, from `cart_base` | being written (its own pull request). Today only the logger listens |
-| `/odom` and the transform `odom` to `base_link` | safety monitor, `cart_position`, `lidar_obstacles`, Nav2 | 20 a second; **0.3 s**, but only once it was heard | the motors' encoders and the RoboClaw, from `cart_base` | being written (its own pull request) |
+| `/cmd_vel`, the other way: from the safety monitor to the wheels | the motors | 20 a second; the wheel program must stop by itself when it goes quiet | RoboClaw 2x15A, from [`cart_base`](../cart_base/README.md) | written, not tested on hardware; the motors stay off unless started with `drive:=true` |
+| `/odom` and the transform `odom` to `base_link` | safety monitor, `cart_position`, `lidar_obstacles`, Nav2 | 20 a second; **0.3 s**, but only once it was heard | the motors' encoders and the RoboClaw, from `cart_base` | written, not tested on hardware |
 | `/scan`, a full circle | safety monitor, `lidar_obstacles` | 10 a second; **0.4 s** | Slamtec RPLIDAR C1 | ready-made driver, not installed, needs Jih's yes |
 | `/lidar3d/points` | `front_clearance` (safety), `ground_points` (Nav2), `cart_position` | 5 a second; **0.5 s** | Unitree L2 | ready-made driver, not installed, needs Jih's yes |
-| `/tof/left`, `/tof/right`: near and far distance | `curb_detector` (safety) | 20 a second; **0.4 s** each | two Pololu 3415 boards (VL53L1X), package `cart_sensors` | being written (its own pull request) |
-| `/imu`: roll and pitch | `cart_position`, `lidar_obstacles` | 10 a second; never | Adafruit BNO085, package `cart_sensors` | being written (its own pull request) |
-| `/gps`: metres on the campus map | `cart_position` | 5 a second; never | Waveshare LG290P, package `cart_sensors` | being written (its own pull request) |
-| `/gps/fix`: latitude and longitude | only the [log](cart-log.md) | never | the same package | being written (its own pull request) |
+| `/tof/left`, `/tof/right`: near and far distance | `curb_detector` (safety) | 20 a second; **0.4 s** each | two Pololu 3415 boards (VL53L1X), package `cart_sensors` | written, not tested on hardware ([how](../cart_sensors/docs/curb-sensors.md)) |
+| `/imu`: roll and pitch | `cart_position`, `lidar_obstacles` | 10 a second; never | Adafruit BNO085, package `cart_sensors` | written, not tested on hardware ([how](../cart_sensors/docs/tilt-sensor.md)) |
+| `/gps`: metres on the campus map | `cart_position` | 5 a second; never | Waveshare LG290P, package `cart_sensors` | written, not tested on hardware ([how](../cart_sensors/docs/gps.md)) |
+| `/gps/fix`: latitude and longitude | only the [log](cart-log.md) | never | the same package | written, not tested on hardware |
 | `/battery_state`, `/diagnostics` | only the log | never | the wheel program could send both | nobody has written it |
 | Transform `map` to `odom` | `route_feed`, Nav2 | with each `/odom`; never | `cart_position`, once `/odom` comes | written, not tested on hardware |
 | Saved 3D map, a `.npz` file (`map:=`) | `cart_position`; without the file it ends at once | read once | one drive by hand with the L2, then a mapper (GLIM or RTAB-Map) | nobody has written it |
 | Start place (`start:=`): x, y, heading, within 0.3 m and 4 degrees | `cart_position` | given once | a person types it; there is no marked place yet | nobody has written it |
-| `/walk_map`, `/walk_map_wide` | `route_feed`, Nav2's two maps | sent once and kept; never | made from the campus map, `cart_navigation` | being written (its own pull request) |
-| `/route` | `route_feed` | sent once and kept; never | a small program that asks Nav2's Route Server ([routing](wiki/Routing-Interface.md)). No launch file starts that server | nobody has written it |
+| `/walk_map`, `/walk_map_wide` | `route_feed`, Nav2's two maps | sent once and kept; never | made from the campus map, `cart_navigation` | written, not tested on hardware; off unless started with `walk_maps:=true` ([how](../cart_navigation/README.md#the-walk-map)) |
+| `/route` | `route_feed` | before each piece of a trip; never | `route_sender` in `cart_navigation`, from the route graph | written, not tested on hardware; off unless started with `send_route:=true` ([how](../cart_navigation/README.md#the-route)) |
 | `/joy` | `hand_drive` | 20 a second; 0.2 s, only while driving by pad | the gamepad, with `gamepad:=true` and after `tools/check_pad.py` | ready-made (`joy`), started by our launch file; no real pad tried |
 | `/cmd_vel_key`, `/drive/resume` | the mux, `hand_drive` | only when a person wants something | `tools/wasd_teleop.py` on a laptop; Start on the pad does the second too | written, not tested on hardware |
-| `/drive/hold`: a stop button on a laptop, not the emergency stop | `hand_drive` | never | nothing | nobody has written it |
+| `/drive/hold`: a stop button on a laptop, not the emergency stop | `hand_drive` | never | `route_sender`, after each trip; no button on a laptop yet | half written |
 | `/camera/image` | `camera_fusion` | never | no camera is planned: start perception with `ai:=false` | left out |
 
 Nobody needs a robot description or fixed transforms (`/tf_static`): our programs take each sensor's place from `params/cart.yaml` and
@@ -98,7 +98,7 @@ Read in their source code, not run. "Computed" means our own functions were give
 
 **No ROS 2 driver we found reads two zones.** [ROS2-VL53L1X](https://github.com/slaghuis/ROS2-VL53L1X) (Apache-2.0, December 2021) and
 [vl53l1x_ros](https://github.com/okalachev/vl53l1x_ros) (BSD, ROS 1 only) send one distance as a `Range`. We wrote our own small program
-(package `cart_sensors`, its own pull request). What `curb_detector` expects:
+([package `cart_sensors`](../cart_sensors/docs/curb-sensors.md)). What `curb_detector` expects:
 
 - A `LaserScan` with exactly two `ranges`, near then far, in metres. No valid reading is `inf`, never the last value: `inf` counts as a drop.
 - Near is the **lower** zone. If the two are swapped, the cart stays stopped with `no-data:curb-...` (computed).
@@ -113,7 +113,7 @@ Read in their source code, not run. "Computed" means our own functions were give
 2. **C1, L2 and curb sensors.** Now a person can drive with every stop working. Try the curb boards in the sun first: their maker calls the chip an indoor or shade sensor.
 3. **Tilt sensor and GPS.** Compare both with a hand-pushed drive.
 4. **The saved 3D map**, from a recording of one slow drive. The cart cannot find its place without it.
-5. **Walk maps, then the program that sends `/route`.** Only now can it drive itself.
+5. **Walk maps, then `send_route:=true`.** Only now can it drive itself.
 
 Before step 2 Jih says yes or no to one driver for each LiDAR. What the programs do with the readings:
 [cart_navigation](../cart_navigation/README.md), [cart_perception](../cart_perception/README.md). What the cart is as a whole: [how the robot works](how-it-works.md).

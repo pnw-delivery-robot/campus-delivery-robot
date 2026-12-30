@@ -53,6 +53,11 @@ drives at 0.55 m/s, its normal speed since 26 December.
 **More people than we think?** With 2 times the people 0 of 20 trips got stuck and the middle trip was 2.1 % slower; with 3
 times 0 of 20 and 3.2 %. These runs were added afterwards, so they are no pass line.
 
+**Again on 30 December**, on the corrected campus and with the redrawn cart's width and braking read from `params/cart.yaml`; only the trips, seeds 401 to 460, and 501 to 520 for more people:
+0 of 60 stuck, the longest stand 4 s, the middle trip 2.0 % slower, the slowest 5.9 %. With 2 and 3 times the people 0 of 20 each, 2.4 % and 2.2 %. The width
+changed little: the old cart on the same campus gives the same middle trip within 0.1 %; single trips differ by up to 1.6 %, the longest stand by up to 1.5 s. The braking makes no difference here, because
+either value stops the cart within one step of 0.25 s. So the shorter stand comes from what else changed since 26 December, most likely the corrected map. The longest stand is still at the corner named below.
+
 **The first time, at the old speed of 0.80 m/s** (seeds 101 to 160): 1 of 60 stuck, for 132 s, and the middle trip 1.3 % slower. Both that trip and
 the 52 s one stood at the same corner, 70 m west and 79 m south of the map's origin: the place to watch on a real test.
 
