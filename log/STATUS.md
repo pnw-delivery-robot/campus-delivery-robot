@@ -48,6 +48,7 @@ nothing about Unity.
 - With badly placed cargo, braking downhill comes close to tipping: 1.12 times the brakes' most, we aim for 1.5. Two brakes hold a loaded cart on a
   1:12 ramp with 1.86 times what is needed, we aim for 2 (sums, not tests).
 - One caster meeting a lip alone can stop a slow cart: 20 mm needs 0.5 m/s (Gazebo; Unity disagrees when slow).
+- Edges between slabs ended 23 of the trip exam's 100 trips. Steering round them is built and switched off, simulation only ([report](../docs/reports/2026-12-30-slab-edges/README.md)).
 - Until the 3D LiDAR is bought and checked, the cart would drive under a bench seat. Nothing looks behind the cart.
 - The GPS receiver's board and the 3D LiDAR's network adapter have no place in the drawing.
 - The full list is in [state.yaml](state.yaml).

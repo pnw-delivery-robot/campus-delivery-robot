@@ -48,6 +48,7 @@ simulated one came from our test programs, and a ready-made offline mapper (GLIM
 cd cart_navigation && python -m pytest -q test         # the logic, no ROS, a few seconds
 ros2 launch cart_navigation position.launch.py map:=/path/to/campus_cloud.npz start:="[12.0, 3.5, 1.57]"      # x, y, heading where it stands
 ros2 launch cart_navigation navigation.launch.py       # with control.launch.py and perception.launch.py running
+ros2 launch cart_navigation navigation.launch.py slab_edges:=true edge_climbs:=0.028     # the same, going round slab edges; 0.020 for the cart of pull request 101
 ```
 
 ## Before it goes near the real cart

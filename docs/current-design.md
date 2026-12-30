@@ -66,6 +66,8 @@ curb runs drove off the edge before these rules and none after.
 - It has never run on a cart, and how hard the real cart brakes is assumed.
 - In simulation it still stops for nothing 21 to 58 times per 100 m with people beside it, depending on how noisy the sensors are guessed to be. Three
   rules against it were tried on 30 December and thrown away, because each missed something real ([report](reports/2026-12-30-false-stops/README.md)).
+- Raised and sunken slabs stop it more than anything else in simulation: 23 of the trip exam's 100 trips. A program that sees them ahead and steers round them
+  is built and **switched off** ([report](reports/2026-12-30-slab-edges/README.md)).
 - Nothing looks behind the cart.
 
 The details are in [its README](../cart_perception/README.md). How a person drives the cart: [driving by hand](drive-by-hand.md). How to
