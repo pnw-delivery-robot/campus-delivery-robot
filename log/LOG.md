@@ -1,5 +1,12 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (a check that never ran, and tests side by side) · Claude, for Jih · fix/checks-that-check
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Found: `tests/campus_buildings_check.py` looks whether the route runs through a wall, a column, steps or a bench. In CI nobody gave it a route: it wrote "not checked" and passed.
+Did: CI hands it the route it builds one step earlier (`--route`), and a missing file is an error. New: a route cut short, or with its ends somewhere else, fails. The cart's half width comes from
+`params/cart.yaml` (0.277; the copy here said 0.27). Eight tests hold bad routes against it; the real route passes (1,312 points). The generator's two Gazebo-only options and OpenCV are gone from that job.
+Also: `cart_base`'s and `cart_perception`'s tests run side by side, one file per worker. Not freely: `test_sweep3d.py` shares one random generator, and 2 of its tests fail now and then in another order
+(over 300 other seeds a curb beside the cart stops it for nothing in 65: a lead for the false stops). The same 415 tests run.
 ## 2026-12-30 (the wiring check in a sixth of the time) · Claude, for Jih · perf/wiring-check
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
 Did: `faults.py`, the check of every fault in the drawn stop circuit, asked for the state of each wire and contact again in every pass, 387 million times. Now it works
