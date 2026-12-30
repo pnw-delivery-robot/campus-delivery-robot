@@ -160,12 +160,12 @@ def main():
         check("Start and R while it is silent: nothing", (run(0.5, auto=A, joy=dict(start=True)), resume_pub.publish(Empty()), run(0.5, auto=A, joy={}))[2],
               None, "hold:sensor-silent")
         check("the creep button while a LiDAR is silent: slow", run(1.0, auto=A, key=(0.55, 0.0), joy=dict(creep=True, stick_y=1.0)), (CREEP, 0.0), "hand:creep")
-        run(0.6, auto=A, joy={})
         safety["says"] = "no-data:2d-lidar,curb-left"
-        check("the creep button while a curb sensor is silent too: nothing", run(1.0, auto=A, joy=dict(creep=True, stick_y=1.0)), None)
         run(0.6, auto=A, joy={})
-        safety["says"] = "no-data:2d-lidar"
-        run(0.6, auto=A, joy=dict(creep=True, stick_y=1.0))
+        check("the creep button while a curb sensor is silent too: nothing", run(1.0, auto=A, joy=dict(creep=True, stick_y=1.0)), None)
+        safety["says"] = "no-data:2d-lidar"                                     # hand_drive has to hear it before the press: a press counts for what is silent then
+        run(0.6, auto=A, joy={})
+        check("only the LiDAR is silent again, pressed anew: slow", run(0.6, auto=A, joy=dict(creep=True, stick_y=1.0)), (CREEP, 0.0), "hand:creep")
         safety["says"] = "clear"
         check("the LiDAR is back with the creep button held: over", run(1.0, auto=A, joy=dict(creep=True, stick_y=1.0)), None, "hold:lidar-back")
         run(0.6, auto=A, joy={})
@@ -188,7 +188,7 @@ def main():
                 os.killpg(os.getpgid(p.pid), signal.SIGINT)
             except ProcessLookupError:
                 pass
-    res = {"all_pass": all(r["pass"] for r in results) and len(results) == 28, "cases": results}
+    res = {"all_pass": all(r["pass"] for r in results) and len(results) == 29, "cases": results}
     print(json.dumps(res, indent=1))
     sys.stdout.flush()
     os._exit(0 if res["all_pass"] else 1)

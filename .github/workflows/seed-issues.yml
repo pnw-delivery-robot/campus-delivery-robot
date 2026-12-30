@@ -6,6 +6,9 @@ on:
 permissions:
   contents: read
   issues: write
+defaults:
+  run:
+    shell: bash      # with -eo pipefail: a failure inside a pipe counts
 jobs:
   seed:
     runs-on: ubuntu-latest
