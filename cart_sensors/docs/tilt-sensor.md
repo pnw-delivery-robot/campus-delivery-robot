@@ -11,7 +11,7 @@ Reads the Adafruit BNO085 on the deck and says how the cart leans and turns.
 
 ```bash
 ros2 run cart_sensors imu                                                 # over I2C, as the wiring is drawn
-ros2 run cart_sensors imu --ros-args -p reader:=rvc -p yaw_left:=1        # over one serial wire, /dev/ttyAMA0
+ros2 run cart_sensors imu --ros-args -p reader:=rvc -p yaw_left:=1        # over one serial wire, /dev/ttyAMA3
 ros2 run cart_sensors imu --ros-args -p measure_level:=true               # the tilt zero, 5 s standing still on a flat floor
 cd cart_sensors && python -m pytest -q test                               # no ROS needed
 python tests/imu_node_check.py                                            # the real program with pretend chips, needs ROS 2
@@ -57,8 +57,10 @@ The drawing puts the chip on I2C with the two curb sensors. The program does tha
   calls a wire that is held for 10 ms stuck ([source](https://github.com/raspberrypi/linux/blob/rpi-6.12.y/drivers/i2c/busses/i2c-designware-master.c)), and 10 ms is just how long this chip may hold it. We found nobody who measured the two together.
 - The serial mode is made for small robots on wheels, speaks by itself, has a sum in every message, and a dead chip cannot hold up the curb sensors. Price: no turning rate, and yaw in steps of 0.01 degree.
 
-The change, for whoever keeps the wiring: the IMU cable's blue wire goes from the hub's SDA to the **Pi's pin 10** (GPIO15, receive); the yellow one (SCL) goes away; red and black stay. On the
-board, the solder jumper **P0** is closed, or P0 is wired to 3.3 V. In the Pi's `config.txt`: `dtoverlay=uart0-pi5`. No text console may run on `/dev/ttyAMA0`. Pin 10 is free in `wires.csv` of 30 December.
+The change, for whoever keeps the wiring: the IMU cable's blue wire goes from the hub's SDA to the **Pi's pin 21** (GPIO9, receive); the yellow one (SCL) goes away; red and black stay. On the
+board, the solder jumper **P0** is closed, or P0 is wired to 3.3 V. In the Pi's `config.txt`: `dtoverlay=uart3-pi5`, which makes
+`/dev/ttyAMA3` ([pin table](https://deepbluembedded.com/raspberry-pi-5-pinout-datasheet-schematic/)) and also takes pin 24. Both are free in the wiring files of 30 December. **Not pin 10**, as this page said first: since
+that day's drawing pins 8 and 10 carry the motor commands.
 
 With I2C as drawn: set the bus to 400 kHz (`dtparam=i2c_arm_baudrate=400000`; Adafruit found that it works best). At 100 kHz the chip alone takes most of the bus.
 After each full set the program leaves the bus alone until 6 ms after that set began, and it sets the bus's timeout to 30 ms for everybody on it.
@@ -72,7 +74,7 @@ After each full set the program leaves the bus alone until 6 ms after that set b
 ## The first hour with the real board
 
 1. Look for the printed axes. Decide `chip_deg`. With the serial wire: P0 closed before power.
-2. Serial: `stty -F /dev/ttyAMA0 115200 raw && timeout 1 cat /dev/ttyAMA0 | xxd | head` shows `aaaa` every 19 bytes. I2C: `i2cdetect -y 1` shows `4a`.
+2. Serial: `stty -F /dev/ttyAMA3 115200 raw && timeout 1 cat /dev/ttyAMA3 | xxd | head` shows `aaaa` every 19 bytes. I2C: `i2cdetect -y 1` shows `4a`.
 3. Start `imu`. `/imu/state` says `ok` within 2 s, `ros2 topic hz /imu` 100.
 4. **Nose up by hand: pitch goes negative. Left side up: roll goes positive. Turn left: yaw grows.** On the serial wire the maker's text and the maker's example disagree about pitch and roll. We follow the example (`imu_rvc.py`).
    **Which way yaw counts on the serial wire is a guess**, and no program will notice if it is wrong. Start with `yaw_left:=1`. If yaw falls when you turn the board left, it is `-1`. Then write it into `params/cart.yaml` as `sensors.imu.yaw_left`.

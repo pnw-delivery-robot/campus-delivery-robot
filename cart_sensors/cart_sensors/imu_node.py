@@ -32,7 +32,7 @@ from cart_sensors import imu_i2c, imu_rvc
 from cart_sensors.imu_core import G, Gate, Reading, mounting, to_rpy
 
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
-SERIAL = "/dev/ttyAMA0"                                # the Pi 5's pins 8 and 10 with dtoverlay=uart0-pi5
+SERIAL = "/dev/ttyAMA3"                                # the Pi 5's pin 21 (receive) with dtoverlay=uart3-pi5: 8 and 10 are the motor board's
 AGAIN = 1.0                                            # s between two tries to open the sensor
 USELESS = 2.0                                          # s open without one usable reading: open it anew
 NO_WORD = 0.1                                          # s after which "ok" is no longer true
