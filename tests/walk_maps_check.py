@@ -32,9 +32,9 @@ import walk_map as wm  # noqa: E402 - the path is set above
 from cart_navigation.settings import MARGIN  # noqa: E402 - the path is set above
 from cart_navigation.walk_map_file import CELL, WIDER, WalkMaps, load  # noqa: E402 - the path is set above
 
-# Metres along the route, from and to, of places that people have to look at on site. Only ever fewer. Today there is one: the line cuts the corner of the
-# paving before Calumet Hall by a hand's breadth, and there is room to the west of it.
-KNOWN = [(305.0, 306.4)]
+# Metres along the route, from and to, of places where the cart does not fit and that people have to look at on site. Only ever fewer. None since campus round 7:
+# the one there was, a corner of the paving before Calumet Hall at 305 m, went when that paving was drawn anew. It is a guess now as it was then.
+KNOWN: list[tuple[float, float]] = []
 STEP = 0.1                                             # m between two places of the cart along the route
 BESIDE = 1.5                                           # m off the route's line within which a way for the cart is looked for
 FARTHEST = 6.0                                         # m to either side that a width is looked for
@@ -252,7 +252,7 @@ def main() -> int:
         a.json.write_text(json.dumps(out, indent=1))
     show = {**out, "route": {k: v for k, v in out["route"].items() if k != "every_metre"}}
     print(json.dumps(show, indent=1))
-    print("\n".join([f"[FAIL] {f}" for f in failed] or [f"[PASS] the cart and its margin fit on the walk map along the {out['route']['route_m']} m route, but for the places in KNOWN: {KNOWN}"]), file=sys.stderr)
+    print("\n".join([f"[FAIL] {f}" for f in failed] or [f"[PASS] the cart and its margin fit on the walk map along the {out['route']['route_m']} m route; places in KNOWN where they do not: {len(KNOWN)}"]), file=sys.stderr)
     if git("rev-parse", "HEAD:worlds_src") != maps.info["campus_inputs"]:
         print(f"Note: worlds_src/ has changed since the map was made ({maps.info['campus_commit'][:7]}); the route graph has not. To be sure: {wm.AGAIN}", file=sys.stderr)
     return 1 if failed else 0

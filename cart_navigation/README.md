@@ -55,11 +55,11 @@ built campus (build_all.py) ─► tools/walk_map.py ─► maps/pnw_hammond_wal
 | Question | Answer |
 | --- | --- |
 | What is walkway? | Pavement of the campus model with no step over 20 mm, 0.20 m away from every kerb that goes down, with nothing on it, wide enough for the cart, and reachable from the route |
-| Roads? | Shut, car parks too. A strip 2 m wide is open where the route or a way round crosses: 4 places, listed in the file. The first is the drive west of the Student Union, 40 m along the yellow walking lane. **There the 2 m is a choice, not an edge the cart could feel.** One, for a way round only, runs 13 m slantwise over that drive where nothing is painted |
-| Is all of it seen on the photo? | **No. The last 26 m, from 299 m to Calumet Hall, are a guess.** The hall is newer than the photo, which shows a car park there. How far the new paving reaches is estimated from press pictures; its planting beds, young trees and tables are not in the map |
-| How far does it reach? | 135 by 334 m: the route, the shortest way round each of its links, and 15 m more. 18 million cells |
+| Roads? | Shut, car parks too. A strip 2 m wide is open where the route or a way round crosses: 4 places, listed in the file. The first is the drive west of the Student Union, 38 m along the yellow walking lane. **There the 2 m is a choice, not an edge the cart could feel.** One, for a way round only, runs 13 m slantwise over that drive where nothing is painted |
+| Is all of it seen on the photo? | **No. The last 26 m, from 299 m to Calumet Hall, are a guess.** The hall is newer than the photo, which shows a car park there. How far the new paving reaches is estimated from press pictures and drawn as one plain plaza; its planting beds, young trees and tables are not in the map |
+| How far does it reach? | 129 by 334 m: the route, the shortest way round each of its links, and 15 m more. 17 million cells |
 | `/walk_map_wide`? | The same with the edge 0.10 m further out, over lawn or a kerb's top; never over a step, onto a shut road or into a thing. So the strips across roads are 2.2 m wide in it, and it keeps 0.10 m from a kerb that goes down, not 0.20 |
-| Memory? | A byte a cell in every program that takes it. Against a tiny map, on a cloud computer: planner and controller 87 MB more each, `route_feed` 90, `walk_maps` 34, so about 300 MB in all. The simulators' maps have 4 million cells, a quarter of that |
+| Memory? | A byte a cell in every program that takes it. Against a tiny map, on a cloud computer: planner and controller 87 MB more each, `route_feed` 90, `walk_maps` 34, so about 300 MB in all (measured with a map of 18 million cells). The simulators' maps have 4 million cells, a quarter of that |
 | Processor? | Half a second at the start, then nothing |
 | What is not in it? | **Snow, puddles, building works, people, parked cars and bicycles, anything newer than the 2023 photo.** The lidar and the safety monitor have to see those |
 
@@ -93,24 +93,26 @@ Why not Nav2's own map server: it is not in our environment, it has no checksum 
 
 What the check found on 30 December 2026 (simulation inputs only):
 
-- The cart with 0.15 m on each side fits along the whole route but for 1 m, at 305 m: the line cuts the corner of the paving before Calumet Hall. There is
-  room west of it, and Nav2's planner takes it.
-- Walkway across the route: 1.9 to 2.0 m on the drive (our strip), 3.0 m to 4.1 m on most of the long walk, 1.8 m at the narrowest, on the kerb ramp before Calumet
-  Hall, which the model only assumes. The simulators' even band is 2.4 to 3.0 m.
-- If the map or the line is off by 0.3 m, the bare cart still stays on the walkway everywhere but at that corner; at 0.5 m it also leaves it for half a metre
-  at 15 m; at 1 m it leaves it for 73 m, mostly on the drive.
+- The cart with 0.15 m on each side fits along the whole route. Until campus round 7 it did not at 305 m, where the line cut a corner of the paving before Calumet
+  Hall. **That corner is gone because the paving was drawn anew, not because anybody saw it:** it is still a guess.
+- Walkway across the route: 1.9 to 2.0 m on the drive (our strip), 2.0 to 2.1 m on the crossing before Calumet Hall (our strip too), 3.0 m to 4.1 m on most of the long
+  walk. Off the road it is narrowest, 2.1 m, at 59 m, where the kerb beside the ramp south of the drive reaches into the walk, and at 300 m, on the kerb ramp before
+  Calumet Hall, which the model only assumes. The simulators' even band is 2.4 to 3.0 m.
+- If the map or the line is off by 0.3 m, the bare cart still stays on the walkway everywhere; at 0.5 m it leaves it for 1 m, at 59 m; at 1 m it leaves it for
+  81 m, mostly on the drive and the walk before it.
+- Five links that only a way round uses run too close to an edge for the cart with its 0.15 m. Beside each line there is room. The check lists them.
 
 **The first hour on the campus.** By hand, with a tape:
 
 1. `ros2 topic echo --once /walk_map/state` says `sent`, with the size of the map and the commit of the campus.
 2. Look at `/walk_map` in Foxglove or RViz over the aerial photo: does the walk lie on the walk?
 3. Push the cart along the route with the position program running. Every 20 m stop, and measure from a wheel to the edge of the walk. Compare with the map.
-4. At 17 m and 299 m, and wherever the map shows a kerb ramp: is there one, and is it as wide as on the map?
+4. At 17 m, 55 to 59 m and 299 m, and wherever the map shows a kerb ramp: is there one, and is it as wide as on the map?
 5. On the drive: is the yellow lane still painted, and does the cart's place lie in it? This edge is painted, no sensor finds it.
 6. From 299 m to the door of Calumet Hall: where does the paving really end, and what stands on it? The map guesses here. Look at the corner at 305 m first.
 7. Is there anything new that the model does not have: a post, a bench, a fence?
 
-For Jih to decide: whether the cart may drive the 40 m on the drive by itself at all. Cars use it, and the lane is only paint. And whether it may drive the last 26 m by itself
+For Jih to decide: whether the cart may drive the 38 m on the drive by itself at all. Cars use it, and the lane is only paint. And whether it may drive the last 26 m by itself
 before somebody has measured them.
 
 ## Try it
