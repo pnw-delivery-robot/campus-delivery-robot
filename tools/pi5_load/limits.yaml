@@ -23,3 +23,6 @@ computer:
   one_program_core: 0.70       # of ONE core, for the busiest single thread in its busiest minute: most of our programs use one thread each
   celsius: 75                  # in a room of 20 to 25 C. The chip slows itself from 80; a summer day adds 10 or more
   throttled: 0                 # vcgencmd get_throttled must say 0x0: never too hot, never too little voltage
+
+cloud:                         # not a limit: only used on a cloud computer, where the Pi's own system is not there to be measured
+  system_gb: 0.53              # Raspberry Pi OS with a desktop, idle: 525.5 MiB (cnx-software.com, Raspberry Pi 5 review, 5 Nov 2023)
