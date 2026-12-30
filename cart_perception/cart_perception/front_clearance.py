@@ -31,7 +31,7 @@ class FrontClearance(Node):
                               ("margin", 0.15), ("top", 0.90), ("x_far", 6.0), ("h_min", 0.08), ("step_min", 0.04),
                               ("min_points", 3), ("min_cloud", 100), ("underside", 0.185),
                               ("body_x_min", -0.5035), ("body_x_max", 0.2565), ("body_half_width", 0.277),
-                              ("max_age", 0.5), ("inch_margin", 0.05)):
+                              ("max_age", 0.5), ("inch_margin", 0.05), ("sure_sigmas", 4.0)):
             self.declare_parameter(name, default)
         self.age = core.DataAge()
         self.pub = self.create_publisher(Float32, "/perception/clear_3d", 10)
@@ -52,7 +52,7 @@ class FrontClearance(Node):
             return sweep3d.sweep_clearance(pts, g("front_x"), g("half_width"), margin, g("top"),
                                            (g("body_x_min"), g("body_x_max"), g("body_half_width")), g("x_far"),
                                            h_min=g("h_min"), step_min=g("step_min"), min_points=g("min_points"),
-                                           underside=g("underside"), min_cloud=g("min_cloud"))
+                                           underside=g("underside"), min_cloud=g("min_cloud"), sure_sigmas=g("sure_sigmas"))
         res = sweep(g("margin"))
         if res["kind"] != "no-data":
             near = sweep(min(g("inch_margin"), g("margin")))

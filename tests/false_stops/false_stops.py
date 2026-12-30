@@ -18,8 +18,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import numpy as np                                     # noqa: E402 - the folder of this script has to come first
-import walks                                           # noqa: E402
-from rig import Rig, read_params                       # noqa: E402
+import walks                                           # noqa: E402 - found through the path above
+from rig import Rig, read_params                       # noqa: E402 - found through the path above
 
 ROOT = HERE.parents[1]
 

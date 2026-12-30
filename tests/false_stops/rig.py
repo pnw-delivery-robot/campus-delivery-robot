@@ -158,7 +158,7 @@ class Rig:
         return max(-.4, min(.4, -.6 * self.y - 1.2 * self.yaw + self.sway))
 
     def _note(self) -> None:
-        last = lambda topic: self.w.sent[topic][-1].data if topic in self.w.sent else ""  # noqa: E731
+        last = lambda topic: self.w.sent[topic][-1].data if topic in self.w.sent else ""  # noqa: E731 - one short line, used twice below
         status, stopped = last("/perception/safety"), bool(last("/perception/stop"))
         if stopped and not self.was and status:
             why = status.split()[0]
@@ -197,6 +197,22 @@ class Rig:
             found = ""
         return found, round(nearest, 2)
 
+    def _deliver(self) -> None:
+        """Every message whose time has come"""
+        while self.mail and self.mail[0][0] <= self.t + 1e-9:
+            _, _, topic, message = heapq.heappop(self.mail)
+            if topic.startswith("/tof/"):
+                lost = "lost" if math.inf in message.ranges else "slope"
+                self.curb[topic[5:]].append("late" if self.w.ros_t - message.header.stamp.sec - message.header.stamp.nanosec * 1e-9 > .3 else lost)
+            self.w.publish(topic, message)
+
+    def _measure_air(self, v: float, w: float) -> None:
+        if v > .02 or abs(w) > .05:
+            air = self.truth.gap((self.x, self.y, self.yaw), self.world.t)
+            self.out.smallest = min(self.out.smallest, air)
+            if air <= .005 and v > .05:
+                self.out.hit_at = max(self.out.hit_at, round(v, 2))
+
     def run(self, metres: float, seconds: float, started: float = 3.5) -> Result:
         """Until the bumper has gone so many metres or so many seconds are over. The first `started` seconds the cart stands and its sensors warm up."""
         tick = 0
@@ -208,12 +224,7 @@ class Rig:
                 if q.when_x is not None and q.starts == math.inf and self.x >= q.when_x:
                     q.starts = self.world.t
             self._sense(tick, v, w)
-            while self.mail and self.mail[0][0] <= self.t + 1e-9:
-                _, _, topic, message = heapq.heappop(self.mail)
-                if topic.startswith("/tof/"):
-                    lost = "lost" if math.inf in message.ranges else "slope"
-                    self.curb[topic[5:]].append("late" if self.w.ros_t - message.header.stamp.sec - message.header.stamp.nanosec * 1e-9 > .3 else lost)
-                self.w.publish(topic, message)
+            self._deliver()
             go = self.t > started
             if not go:
                 self.was = "/perception/stop" in self.w.sent and self.w.sent["/perception/stop"][-1].data
@@ -228,11 +239,7 @@ class Rig:
                     del sent[:-5]
             if go:
                 self._note()
-                if v > .02 or abs(w) > .05:
-                    air = self.truth.gap((self.x, self.y, self.yaw), self.world.t)
-                    self.out.smallest = min(self.out.smallest, air)
-                    if air <= .005 and v > .05:
-                        self.out.hit_at = max(self.out.hit_at, round(v, 2))
+                self._measure_air(v, w)
                 self.out.dropped = min(self.out.dropped, self.truth.wheel_over((self.x, self.y, self.yaw), self.wheels))
             tick += 1
         self.out.metres, self.out.seconds, self.out.held = self.x, self.t - started, self.stood

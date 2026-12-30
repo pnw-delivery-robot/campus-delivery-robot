@@ -101,7 +101,8 @@ class SafetyMonitor(Node):
                               ("scan_min_points", 10), ("reverse_limit", 0.3), ("yaw_limit", 0.4),
                               ("max_age", 0.5), ("open_arc", math.radians(230)), ("scan_min_own", 30),
                               ("look_ahead", 1.8), ("side_margin", 0.12), ("odom_timeout", 0.3),
-                              ("require_odom", False), ("turn_margin", 0.05), ("curb_unknown_speed", 0.5),
+                              ("require_odom", False), ("near_side", True),
+                              ("turn_margin", 0.05), ("curb_unknown_speed", 0.5),
                               ("inch_speed", 0.3), ("inch_margin", 0.05), ("inch_buffer", 0.15), ("inch_min", 0.25),
                               ("inch_timeout", 0.3), ("creep_speed", 0.2), ("creep_turn", 0.3), ("creep_settle", 0.1)):
             self.declare_parameter(name, default)
@@ -182,6 +183,7 @@ class SafetyMonitor(Node):
             self.tracker.tracks, self.tracks = [], []
             return
         self.tracks = self.tracker.update([(*core.to_fixed(c.x, c.y, pose), c.width) for c in core.segment(pts)], t)
+        core.note_near_sides(self.tracker.tracks, pts, pose, t)
 
     def _creeping(self, silent, now):
         """Does the creep button count now? See the top of this file."""
@@ -201,10 +203,27 @@ class SafetyMonitor(Node):
             return False
         if blind and now - self.tracker.t > g("scan_timeout"):      # where they are by now is a guess
             return False
-        things = core.moving_things(self.tracks, pose, now - self.tracker.t)
         body = (g("body_x_min"), g("body_x_max"), g("half_width"))
-        return any(core.time_to_touch(things, s, w, body, g("side_margin"), g("look_ahead")) < math.inf
-                   for s in {v, 0.0} if s or w)
+
+        def touches(things):
+            return any(core.time_to_touch(things, s, w, body, g("side_margin"), g("look_ahead")) < math.inf for s in {v, 0.0} if s or w)
+        age = now - self.tracker.t
+        for track in self.tracks:
+            things = core.moving_things([track], pose, age)
+            legs = all(-math.copysign(vy, y * vy) < 0.8 for _, y, _, vy, _ in things)      # m/s inwards: faster than legs changing places makes it look
+            side = core.coming_nearer(track, pose) if g("near_side") and legs else None
+            if side:                                    # legs change places, the side of a person that is nearest to the cart does not
+                speed, edge, sure = side
+                x, y = core.to_base(track.x, track.y, pose)
+                vx, _ = core.to_base(track.vx, track.vy, (0.0, 0.0, pose[2]))
+                sign = math.copysign(1.0, y)
+                things = [(x0, sign * min(abs(y0), edge + r), vx0, vy0 if vy0 * sign > 0 else -sign * min(speed, abs(vy0)), r)
+                          for x0, y0, vx0, vy0, r in things]
+                if sure:                                # seen before the track's own speed gets there
+                    things.append((x + vx * age, sign * (edge - speed * age), vx, -sign * speed, 0.0))
+            if touches(things):
+                return True
+        return False
 
     def _clear3d(self, m):
         if m.data >= 0:

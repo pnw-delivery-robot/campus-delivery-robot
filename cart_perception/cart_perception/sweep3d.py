@@ -75,11 +75,44 @@ def ground_profile(x: np.ndarray, z: np.ndarray, x0: float, x_far: float, bin_m:
     return edges, ground, step_at
 
 
+def ground_noise(over: np.ndarray, bins: np.ndarray, count: int, most: float = 0.045) -> np.ndarray:
+    """How much the ground itself seems to jump about in each bin, one sigma in metres, with its two neighbours counted in.
+
+    over: heights over the followed ground. Only what lies under it is looked at: a thing adds points above, and must not make the ground
+    look noisy. `most` is the noisiest that is believed, so that holes and edges cannot excuse much."""
+    under = over < 0
+    sigma = np.zeros(count)
+    for i in range(count):
+        near = under & (np.abs(bins - i) <= 1)
+        if near.any():
+            sigma[i] = np.median(-over[near]) / 0.6745
+    return np.minimum(sigma, most)
+
+
+def more_than_noise(pts: np.ndarray, over: np.ndarray, sigma: np.ndarray, h_min: float, unsure: np.ndarray, reach: float = 0.08,
+                    chance: float = 1e-3) -> np.ndarray:
+    """Which of the `unsure` points, a little over h_min on noisy ground, belong to a real thing?
+
+    Around each one (within `reach`) the returns over h_min are counted. The ground's own noise lifts a known share of them that high: they
+    are a thing if that many would come up by noise less than once in 1 / chance times. A brick lifts half of the returns around it."""
+    real = np.zeros(len(pts), bool)
+    for i in np.nonzero(unsure)[0]:
+        around = (np.abs(pts[:, 0] - pts[i, 0]) <= reach) & (np.abs(pts[:, 1] - pts[i, 1]) <= reach)
+        high = int((around & (over > h_min)).sum())
+        expected = float(around.sum()) * 0.5 * math.erfc(h_min / sigma[i] / math.sqrt(2))
+        p = term = math.exp(-expected)                 # Poisson: how likely are fewer than `high`?
+        for k in range(1, high):
+            term *= expected / k
+            p += term
+        real[i] = 1 - p < chance
+    return real
+
+
 def sweep_clearance(pts: np.ndarray, front_x: float, half_width: float, margin: float = 0.15, top: float = 0.90,
                     body=None, x_far: float = 6.0, bin_m: float = 0.10, h_min: float = 0.08, step_min: float = 0.04,
                     min_points: int = 3, window_m: float = 0.20, slope_max: float = RAMP_SLOPE_MAX,
                     underside: float = 0.185, low_margin: float = 0.05,
-                    min_cloud: int = 100) -> dict:
+                    min_cloud: int = 100, sure_sigmas: float = 4.0) -> dict:
     """Distance from the cart's front to the nearest thing in the volume it is about to sweep.
 
     pts: (N, 3) in base_link. Returns {"clear_m": float (inf if clear), "kind": "clear" | "thing" | "step" | "no-data",
@@ -92,6 +125,10 @@ def sweep_clearance(pts: np.ndarray, front_x: float, half_width: float, margin: 
     The volume is the cart's width plus `margin` each side for anything that reaches the height of the frame's
     underside, and the width plus `low_margin` for lower things: a curb edge 10 cm beside the tyres is not in
     the way, a bench seat 10 cm beside the bucket nearly is.
+
+    A noisy sensor lifts ground points over h_min. The noise is measured on the ground of the same cloud: points within `sure_sigmas` of it count
+    only where more of them stand together than that noise explains (more_than_noise). With less than 2 cm of noise nothing is unsure and this
+    changes nothing. 0 switches it off.
     """
     pts = np.asarray(pts, dtype=float).reshape(-1, 3)
     if body is not None and len(pts):
@@ -116,6 +153,10 @@ def sweep_clearance(pts: np.ndarray, front_x: float, half_width: float, margin: 
     else:
         g = slope_max * (x - front_x)
     high = (z > g + h_min) & ((z > g + underside) | (np.abs(pts[:, 1]) <= half_width + low_margin))
+    if sure_sigmas and high.any():
+        sigma = ground_noise(z - g, idx, len(ground))[idx]
+        unsure = high & (z - g < sure_sigmas * sigma)
+        high &= ~unsure | more_than_noise(pts, z - g, sigma, h_min, unsure)
     out["obstacle_points"] = int(high.sum())
     nearest = math.inf
     xs = np.sort(x[high])

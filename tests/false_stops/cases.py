@@ -71,8 +71,13 @@ def _scooter_down(g, x, y):
     return [box(m, y, .5, .07, .03, .13, turned), box(m + .5 * math.cos(turned), y + .5 * math.sin(turned), .05, .22, .02, .16, turned)]
 
 
+def _on_four(x, y, trunk, along, across, thick, high):
+    """A body, given as box() wants it, on four legs or wheels"""
+    return [box(x, y, *trunk), *[round_(x + i * along, y + j * across, thick, 0, high) for i in (-1, 1) for j in (-1, 1)]]
+
+
 def _dog(_g, x, y):
-    return [box(x + .35, y, .3, .11, .30, .55), *[round_(x + .35 + i * .22, y + j * .08, .025, 0, .3) for i in (-1, 1) for j in (-1, 1)]]
+    return _on_four(x + .35, y, (.3, .11, .30, .55), .22, .08, .025, .3)
 
 
 def _lying(g, x, y):
@@ -81,7 +86,7 @@ def _lying(g, x, y):
 
 
 def _pram(_g, x, y):
-    return [box(x + .4, y, .35, .22, .45, .95), *[round_(x + .4 + i * .3, y + j * .22, .09, 0, .18) for i in (-1, 1) for j in (-1, 1)]]
+    return _on_four(x + .4, y, (.35, .22, .45, .95), .3, .22, .09, .18)
 
 
 def _barrier(g, x, y):

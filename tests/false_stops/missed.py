@@ -23,8 +23,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import cases                                           # noqa: E402 - the folder of this script has to come first
-import numpy as np                                     # noqa: E402
-from rig import Rig, read_params                       # noqa: E402
+import numpy as np                                     # noqa: E402 - after the path
+from rig import Rig, read_params                       # noqa: E402 - found through the path above
 
 ROOT = HERE.parents[1]
 NEAR = 1.5                                             # m
@@ -89,15 +89,19 @@ def upper(k: int, n: int) -> float:
     return (p + z * z / 2 / n + z * math.sqrt(p * (1 - p) / n + z * z / 4 / n / n)) / (1 + z * z / n)
 
 
+def line(name: str, some: list[dict]) -> str:
+    """One case of the table"""
+    both = [r for r in some if r["old"]["caught"] and r["new"]["caught"]]
+    loss = [r["old"]["air"] - r["new"]["air"] for r in both] or [0.0]
+    return (f"{name:34s} {len(some):5d} {sum(r['old']['caught'] for r in some):11d} {sum(r['new']['caught'] for r in some):11d} "
+            f"{sum(map(missed, some)):7d} {sum(r['new']['caught'] and r['old']['bad'] for r in some):7d}   "
+            f"{np.median([r['old']['air'] for r in both] or [0]):.2f} -> {np.median([r['new']['air'] for r in both] or [0]):.2f}  ({np.median(loss):+.3f}, {max(loss):+.3f})")
+
+
 def report(rows: list[dict]) -> int:
     print(f"{'case':34s} pairs  old caught  new caught  missed  gained   air left old -> new (median, worst loss)")
     for name in dict.fromkeys(r["case"] for r in rows):
-        some = [r for r in rows if r["case"] == name]
-        both = [r for r in some if r["old"]["caught"] and r["new"]["caught"]]
-        loss = [r["old"]["air"] - r["new"]["air"] for r in both] or [0.0]
-        print(f"{name:34s} {len(some):5d} {sum(r['old']['caught'] for r in some):11d} {sum(r['new']['caught'] for r in some):11d} "
-              f"{sum(map(missed, some)):7d} {sum(r['new']['caught'] and r['old']['bad'] for r in some):7d}   "
-              f"{np.median([r['old']['air'] for r in both] or [0]):.2f} -> {np.median([r['new']['air'] for r in both] or [0]):.2f}  ({np.median(loss):+.3f}, {max(loss):+.3f})")
+        print(line(name, [r for r in rows if r["case"] == name]))
     gone = [r for r in rows if missed(r)]
     n = sum(r["old"]["caught"] for r in rows)
     touches = [sum(r[v]["hit"] >= 0 for r in rows) for v in ("old", "new")]
