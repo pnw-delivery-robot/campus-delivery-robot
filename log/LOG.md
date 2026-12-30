@@ -1,15 +1,16 @@
 # Log (newest first, never edited after the fact)
 
-## 2026-12-30 (another program could hold up the safety monitor) · Claude, for Jih · fix/safety-monitor-not-held-up
+## 2026-12-30 (another program, or a weak wifi, could silence the safety monitor) · Claude, for Jih · fix/safety-monitor-not-held-up
 Goal: found while steadying the Start test: can the cart's real safety monitor get stuck while it sends?
-Found: yes. Fast DDS, which carries ROS's messages, looks at the shared memory of every program that has just begun to listen, and sleeps 1/3 s at a time for up to 1 s a program while it holds
-the sender (`SharedMemGlobal.hpp`, `healthy_check()`). A program that starts or crashes, or a laptop that looks in, so held up all six programs a stop goes through. The wheels give up
-on a command after 0.3 s, so a stop could come that much late, and the cart stood still for nothing.
-Did: every launch file of the cart takes its messages off shared memory first (`cart_perception/messages.py`). `tests/stop_chain_check.py` runs the real launch files in real time while programs
-come, listen, leave and crash, and is in CI.
-Evidence, SIMULATION ONLY, on a cloud computer, never a Raspberry Pi: RESULTS
-Before the real cart: the load test (`tools/pi5_load`) and this check on the Raspberry Pi itself. Drivers that are started some other way (the L2's, the C1's) need the same setting.
-
+Found: yes, in two ways, with ROS's own settings. A program sends to each listener itself and waits for it. One: Fast DDS looks at the shared memory of a program that has just begun to listen
+and sleeps 1/3 s at a time, for up to 1 s a newcomer (`SharedMemGlobal.hpp`, `healthy_check()`). Two, found by the agent that attacked the first fix: a laptop listens, the radio jams, and the
+monitor stands still in the middle of sending until the radio is free. Also: programs started before and after wifi came lost each other when it went.
+Did: every launch file of the cart keeps its messages inside the computer and out of shared memory (`cart_perception/messages.py`); the keyboard tool too. New: `tests/stop_chain_check.py`, the
+real launch files in real time while programs come, listen, leave and crash, in CI.
+What it costs: ROS on a laptop no longer hears the cart. Look through `ssh` or `foxglove_bridge` on the Pi. A Jetson will need a way of its own.
+Evidence, SIMULATION ONLY, on a cloud computer, never a Raspberry Pi: counts and runs are in the pull request. A pretend radio jammed for 16 s: `/cmd_vel` silent from the fourth second on before,
+never longer than 0.06 s now.
+Before the real cart: this check and the load test (`tools/pi5_load`) on the Raspberry Pi itself, and a trip out of the wifi's reach with a laptop looking in.
 ## 2026-12-30 (fewer stops for nothing: tried, and thrown away) · Claude, for Jih · fix/false-stops
 Goal: Jih, 29 Dec: "Reproduce that, then sort every false stop by sensor and rule. Reduce them without missing one real obstacle, curb or drop-off that is caught today."
 Did: a test, frozen before any change (`tests/false_stops/`): the real stop programs drive a made-up cart past 54 kinds of real things and along clear walks. Then three rules.
