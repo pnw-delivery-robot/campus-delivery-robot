@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless "laspy[lazrs]"
+      - run: pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless "laspy[lazrs]" pytest
       - name: Build the campus for Unity (truth, ground, buildings, props) and check every layer
         run: python tools/unity_look/build_all.py --out /tmp/unity_campus --work /tmp/unity_work
       - name: The campus built for Unity - walk lines on their walks (and the committed route graph is the built one), ground reads as road, walk and lawn, fronts and crowns complete
@@ -110,7 +110,9 @@ jobs:
           python tests/campus_markings_check.py --dir /tmp/unity_campus --no-photo
           python tests/campus_paths_check.py --dir /tmp/unity_campus --from /tmp/unity_work
           python tests/campus_rules_check.py --dir /tmp/unity_campus --from /tmp/unity_work
+          python -m pytest -q tests/campus_kerb_same_test.py & same=$!      # beside the check: both draw the streets first
           python tests/campus_kerb_evidence_check.py
+          wait $same
           python tests/campus_ramps_check.py --share /tmp/unity_work
           python tests/campus_kerb_jogs_check.py --share /tmp/unity_work
           python tests/campus_graph_check.py --dir /tmp/unity_campus --from /tmp/unity_work
