@@ -124,6 +124,7 @@ def build(truth_dir: Path, out: Path, only=None, quick=False) -> dict:
            "replaces_nodes": sorted(hidden), "replaced_by": [{"node": n, "part": p} for n, p in sorted(hidden.items())],
            "frame": "same as campus.glb; root CampusLandmarks at identity; anchor_origin at (0, 0, 0)",
            "parts": parts, "nodes": nodes, "doors": kit.doors, "door_report": kit.door_report, "animations": [], "motions": kit.motions,
+           "ramps": [{**r, "top": [round(v, 3) for v in r["top"]], "foot": [round(v, 3) for v in r["foot"]]} for r in kit.ramps],
            "materials": [{"name": n, "source": d["source"]} for n, d in sorted(kit.mats.defs.items()) if n in used],
            "open_fronts": kit.open_fronts,                 # open porches and arcades inside a truth outline
            "eaves": list(kit.eaves.values()),              # buildings whose walls stand inside the truth outline, the roofs' drip line
