@@ -127,6 +127,8 @@ def goes_straight_on(p, i, j, dark):
 def read_kerbs():
     """(metres of kerb, [the stretches where the photo shows no step, each with what says it is there])"""
     shape, osm = car_surface()
+    # to the millimetre, every ring from the same corner: processors differ in the last digits, the half-metre points then started elsewhere, and one commit gave 2.51 or 2.61 %
+    shape = shapely.normalize(shapely.set_precision(shape, 1e-3))
     ph = cs._Photo()
     xy, z, echo = lidar_points()
     tree = cKDTree(xy)
