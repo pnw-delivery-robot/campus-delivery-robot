@@ -13,7 +13,7 @@ import numpy as np
 JUMP, TOGETHER = 0.35, 0.45                            # m more than the wheels say; s between two fixes of one piece
 EVERY, OLDEST = 2.0, 45.0                              # s of driving between two places that are remembered, and how long: standing makes nothing older
 OFF, PER_METRE = 0.25, 0.025                           # m that the remembered place can be off, and how much more for each metre driven
-CLEARLY = 0.30                                         # m by which one side of a jump has to lie nearer to the remembered place
+CLEARLY = 0.15                                         # m by which one side of a jump has to lie nearer to the remembered place
 AWAY, BACK, AGAIN, UNSETTLED = "GPS jumped away", "GPS jumped back", "GPS agrees again", "GPS jumped, unsettled"
 
 
