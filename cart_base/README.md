@@ -17,7 +17,7 @@ brake or relay. Electrical and Computer Science decide whether it is used.
 ## `wheels`: /odom from wheels and gyro
 
 ```
-ros2 launch cart_base wheels.launch.py port:=/dev/serial/by-id/usb-...            # tells where the cart is, never moves it
+ros2 launch cart_base wheels.launch.py port:=/dev/serial/by-id/usb-...            # tells where the cart is, obeys no /cmd_vel
 ros2 launch cart_base wheels.launch.py port:=/dev/serial/by-id/usb-... drive:=true sign:="[1, -1]"
 ros2 topic echo /wheels/state                                                       # what it does, or why it says nothing
 ros2 service call /wheels/reset std_srvs/srv/Trigger                                # a person has looked at the fault, the cart stands
@@ -26,10 +26,14 @@ ros2 service call /wheels/reset std_srvs/srv/Trigger                            
 `port` (use the name under `/dev/serial/by-id/`: `ttyACM0` may be the GPS tomorrow), `baud`, `sign` (left, right; -1 for the mirrored motor), `drive`, `cart_file`
 (empty: the installed `params/cart.yaml`, where sizes and speeds come from).
 
+**`drive` false is not "motors off".** The board is told to hold speed zero, and it uses current for that. With an encoder wired the wrong way round, holding zero drives the wheel away: in
+the pretend board up to 0.66 m/s and 0.6 s (2.5 s in the case that looks like a push) until the wheel watch sends duty zero. Only the red button takes the power away.
+
 Distance comes from the wheels, heading only from the gyro, as the difference of the chip's yaw between two wheel readings, both taken at the time of the reading. A lost
 message on either side loses nothing. `/odom` and `odom -> base_link` go out 20 times a second, stamped with the time of the counts. The spreads in it are guesses.
 
-**In doubt it sends nothing**, and the safety monitor stops the cart 0.3 s after the last `/odom`:
+**In doubt it sends nothing**, and the safety monitor stops the cart 0.3 s after the last `/odom`. **If none ever came, it does not**, unless it was started with `require_odom:=true`:
+without a tilt sensor from the start the cart would drive with no `/odom` at all.
 
 | What happens | How it is seen | Silent until |
 | --- | --- | --- |
@@ -46,7 +50,7 @@ measured is never passed on as none. A battery or E-stop fault does not silence 
 
 **Driving** (`drive:=true`): the driver starts by itself once the board agrees to everything in `start()`. After a start or a reset nothing moves until `/cmd_vel` has said zero
 once. That does not replace the lock in `hand_drive`: when `/odom` was silent, the safety monitor itself says zero and passes commands on 1 s after it is back. A fault stays until
-`/wheels/reset`, which refuses while the wheels roll. A pulled cable is tried again every second; the driver then still needs the reset. The launch file does not start the program
+`/wheels/reset`, which refuses while the wheels roll or nobody can read the counts. A pulled cable is tried again every second; the driver then still needs the reset. The launch file does not start the program
 again when it dies, because a new one would have forgotten the fault. Give nothing but the safety monitor the topic `/cmd_vel`.
 
 **Not seen:** two dead encoders while somebody pushes the cart (with the motors driving, the driver sees them); a gyro that is a few percent off (position on the map corrects that);
@@ -126,7 +130,7 @@ Then the cart still rolls until K8, the relays and the brakes have acted (`test/
 
 ## Tests
 
-`cd cart_base && python -m pytest -q test` (190, in CI). They use a pretend RoboClaw (`fake_roboclaw.py`) written by us from the same reading, so a wrong reading passes too, and `recorded_wheels.json.gz`, 135 pieces from simulator 1.
+`cd cart_base && python -m pytest -q test` (204, in CI). They use a pretend RoboClaw (`fake_roboclaw.py`) written by us from the same reading, so a wrong reading passes too, and `recorded_wheels.json.gz`, 135 pieces from simulator 1.
 `test_wheel_watch.py` holds `WheelWatch` against the older rule, `core.WheelFault` in `cart_perception`.
 
 `PYTHONPATH=. python test/sim_brake_watch.py`, a simple motor model with guessed spreads, simulation only:

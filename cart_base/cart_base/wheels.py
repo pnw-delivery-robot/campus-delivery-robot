@@ -70,7 +70,7 @@ class Wheels:
         """open_port: gives a port or raises OSError. clocks: gives (ROS time, steady clock), both s."""
         self.cfg, self.clocks, self.drive = cfg, clocks, drive
         self.port = Port(open_port, clocks)
-        self.driver = Driver(self.port, cfg)
+        self.driver = Driver(self.port, cfg, lambda: clocks()[1])
         self.odometry = Odometry(cfg.track, cfg.v_max, 2 ** 32 / self.driver.per_m)
         self.state, self.not_ready, self.start_at, self.heard_zero = State(), ["not tried yet"], -math.inf, False
 
@@ -88,7 +88,9 @@ class Wheels:
 
     def reset(self) -> tuple[bool, str]:
         """A person has looked at the fault and the cart stands. (Is it ready, words)"""
-        if any(v is not None and abs(v) > ROLLS for v in self.state.speed):
+        if None in self.state.speed:
+            return False, "no wheel counts, so this program can't tell whether the cart stands. First the cable and the board, then ask again"
+        if max(map(abs, self.state.speed)) > ROLLS:
             return False, "the cart still rolls: hold it, then ask again"
         self.heard_zero, self.not_ready = False, self.driver.reset()
         return not self.not_ready, "; ".join(self.not_ready) or "started. It drives after /cmd_vel has said zero once"

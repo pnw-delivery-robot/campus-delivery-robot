@@ -5,7 +5,7 @@ import random
 import pytest
 from cart_base.odometry import SPIN, SHOW
 from conftest import CART
-from pretend_cart import PretendCart
+from pretend_cart import EPOCH, PretendCart
 
 TOP, SERVICE, TRACK = CART["drivetrain"]["max_speed"], CART["drivetrain"]["service_speed"], CART["drivetrain"]["track_width"]
 
@@ -60,6 +60,12 @@ def test_a_sensor_without_a_yaw_rate_does_too_and_its_restart_is_still_seen(cart
     turn = cart.w.turn; cart.w.turn = lambda t, q, _: turn(t, q, None); start = cart.board.now
     cart.drive(10, .4, .4); assert cart.longest_gap(start) < .06 and cart.error()[1] < .01 and cart.places[-1][1].w == pytest.approx(.4, abs=.06)
     start = cart.board.now; cart.chip_yaw = -cart.yaw; cart.drive(2, .4, .4); assert cart.longest_gap(start) >= SHOW
+
+
+def test_after_a_gap_it_is_less_sure_of_its_place(cart):
+    cart.drive(1, .4); before = cart.places[-1][1]; cart.imu_on = False; cart.drive(1, .4); cart.imu_on = True; start = cart.board.now; cart.drive(1, .4)
+    after = cart.spoke(start)[0]; gap = after.stamp - before.stamp
+    assert after.sd_way > before.sd_way + .5 * gap and after.sd_heading > before.sd_heading + .25 * gap
 
 
 def test_a_lost_tilt_message_and_a_missed_board_reply_lose_nothing(cart):
@@ -258,6 +264,42 @@ def test_a_loop_that_hangs_for_a_second_says_so_with_a_gap(cart):
     assert cart.longest_gap(start) >= 1
 
 
+@pytest.mark.parametrize("seconds", [.05, .15, .2, .25, .5])
+def test_a_loop_that_hangs_inside_a_tick_is_no_fault_of_a_wheel(cart, seconds):
+    """Between the start of the tick and the question for the counts: the wheels seemed to race and then to stand, and a person had to come"""
+    cart.drive(2, .5); send, cart.board.write, start = cart.board.write, None, cart.board.now
+
+    def hangs_first(data):
+        cart.board.write = send
+        for _ in range(round(seconds * 100)): cart.board.step(.01); cart.imu(0.0)
+        return send(data)
+    cart.board.write = hangs_first; cart.drive(2, .5)
+    assert cart.words() == "/odom ok | motors: ready" and max(p.v for p in cart.spoke(start)) < .52
+    assert seconds > .3 or cart.places[-1][1].x == pytest.approx(cart.board.enc[0] / 3305.17, abs=.03)       # and none of the way is missing
+
+
+def test_the_stamp_is_the_time_of_the_question_and_not_of_the_answer(cart):
+    read, asked = cart.board.read, []
+
+    def slow(n):
+        if cart.board.log[-1][1] == 78: asked.append(cart.board.now); cart.board.now += .03
+        return read(n)
+    cart.board.read = slow; start = cart.board.now; cart.drive(1, .3)
+    stamps = [p.stamp - EPOCH for p in cart.spoke(start + .1)]
+    assert len(stamps) > 5 and all(min(abs(t - a) for a in asked) < 1e-3 for t in stamps)
+
+
+def test_a_program_that_ends_brings_the_wheels_to_rest_itself(cart):
+    cart.drive(2, .5)
+    for _ in range(5): cart.w.stop(); cart.board.step(.05)              # 0.25 s: the board's own timeout has not struck yet
+    assert cart.board.speed == [0, 0] and not cart.board.timed_out
+
+
+def test_a_missing_port_is_tried_once_a_second():
+    cart = PretendCart(); cart.unplug(); tries = []; cart.w.port.open_port = lambda: tries.append(1) or cart.open(); cart.drive(5)
+    assert 4 <= len(tries) <= 6
+
+
 # ---- who may drive
 def test_without_drive_no_command_moves_it():
     cart = PretendCart(drive=False).ready(); cart.drive(3, .5, .3)
@@ -278,6 +320,26 @@ def test_commands_that_stop_coming_and_commands_that_are_no_number(cart):
 def test_reset_only_while_it_stands(cart):
     cart.drive(2, .5); ok, words = cart.w.reset()
     assert not ok and "rolls" in words and cart.board.speed[0] > 1000
+
+
+def test_a_zero_from_before_the_start_does_not_count():
+    cart = PretendCart(); cart.board.volts = 9.0; cart.drive(2); cart.drive(1, .5); cart.board.volts = 13.0; cart.drive(2, .5)
+    assert cart.board.speed == [0, 0] and "said zero once" in cart.words()
+
+
+def test_no_reset_while_nobody_knows_whether_it_rolls(cart):
+    """A reset with the cable out ended the fault unseen, and the cart drove again by itself when the cable was back"""
+    cart.drive(2, .5); cart.board.enc_dead = [True, False]; cart.drive(1, .5); cart.board.enc_dead = [False, False]
+    cart.unplug(); cart.drive(.2, .5); ok, words = cart.w.reset(); assert not ok and "no wheel counts" in words
+    cart.plugged = True; cart.drive(2); cart.drive(1, .5)
+    assert cart.board.speed == [0, 0] and "/wheels/reset" in cart.words()
+
+
+@pytest.mark.parametrize("drive", [True, False])
+def test_a_wheel_that_runs_away_is_seen_although_the_board_refuses_the_start(drive):
+    """Every try to start, one a second, made the wheel watch forget what it had seen"""
+    cart = PretendCart(drive=drive); cart.board.volts = 9.8; cart.board.bridge = [-1, 1]; cart.drive(4)
+    assert cart.board.speed == [0, 0] and "left: wheel does not follow" in cart.words()
 
 
 def test_a_start_that_the_board_refuses_is_tried_again_and_says_why():
