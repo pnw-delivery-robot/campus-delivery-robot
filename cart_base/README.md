@@ -1,13 +1,91 @@
-# cart_base: motor driver, wheel watch, brake watch, heartbeat. NEVER ON HARDWARE
+# cart_base: motor driver, /odom, wheel watch, brake watch, heartbeat. NEVER ON HARDWARE
 
-**Never on hardware, not wired in.** No ROS node uses this, there is no `package.xml`, so `colcon` skips it. It never talked to a real RoboClaw, brake or relay. Electrical and Computer Science decide whether it is used.
+**Never on hardware.** The program `wheels` uses the motor driver and the wheel watch: it sends `/odom` and, only if asked, drives.
+**NOT CONNECTED: the heartbeat relay's pulses, the brake watch and the roll watch.** With `drive:=true` the cart therefore has no second way to cut the motors: the
+program can't open the stop loop, and a brake that fails is not seen. Wheels in the air or a person at the red button. Nothing here ever talked to a real RoboClaw,
+brake or relay. Electrical and Computer Science decide whether it is used.
 
 | File | Does |
 | --- | --- |
-| `cart_base/roboclaw_core.py` | talks to the RoboClaw 2x30A: refuses to start unless its timeout and current limits read back as set; the top speed has no default, `Config.from_params(cart)` takes it from `params/cart.yaml`; sends the speed first, then reads; no fresh command for 0.3 s means stop; faults stay until a person resets them |
+| `cart_base/roboclaw_core.py` | talks to the RoboClaw 2x15A (Pololu 3683): refuses to start unless its timeout and current limits read back as set; the top speed has no default, `Config.from_params(cart)` takes it from `params/cart.yaml`; sends the speed first, then reads; no fresh command for 0.3 s means stop; faults stay until a person resets them |
 | `cart_base/wheel_watch.py` | `WheelWatch`, one per wheel: runaway, reversed or dead encoder, shorted transistor. The driver runs it; its alarm ends the pulses |
 | `cart_base/heartbeat.py` | the pulses that hold relay K8 in, and the test of the stop circuit before every start. Its messages name every part one reading can mean, K9 and K11 too |
 | `cart_base/brake_watch.py` | `CoilWatch`: does each brake coil have current. `RollWatch`: does the cart roll in the 60 s after a stop. `DragWatch`: does a brake rub. `StartTest`: do the brakes hold; needs the relay K10, now in the drawing, see below |
+| `cart_base/odometry.py` | puts wheel counts and the tilt sensor's yaw together, and says nothing when in doubt |
+| `cart_base/wheels.py`, `wheels_node.py` | the one program that holds the board's port: opens it, runs the driver at 20 Hz, start, reset; the second file is its ROS side |
+
+## `wheels`: /odom from wheels and gyro
+
+```
+ros2 launch cart_base wheels.launch.py                                              # tells where the cart is, obeys no /cmd_vel
+ros2 launch cart_base wheels.launch.py drive:=true sign:="[1, -1]"
+ros2 topic echo /wheels/state                                                       # what it does, or why it says nothing
+ros2 service call /wheels/reset std_srvs/srv/Trigger                                # a person has looked at the fault, the cart stands
+```
+
+`port` (without it `/dev/ttyAMA0`, the Pi's pins 8 and 10 through the isolator, as the wiring drawing of 30 December has it; that needs `dtoverlay=uart0-pi5` in the Pi's `config.txt` and
+no text console on it. Over USB, on the bench: its name under `/dev/serial/by-id/`, because `ttyACM0` may be the GPS tomorrow), `baud` (what is saved in the board: 115200), `sign` (left, right; -1 for the mirrored motor), `drive`, `cart_file`
+(empty: the installed `params/cart.yaml`, where sizes and speeds come from).
+
+**`drive` false is not "motors off".** The board is told to hold speed zero, and it uses current for that. With an encoder wired the wrong way round, holding zero drives the wheel away: in
+the pretend board up to 0.66 m/s and 0.6 s (2.5 s in the case that looks like a push) until the wheel watch sends duty zero. Only the red button takes the power away.
+
+Distance comes from the wheels, heading only from the gyro, as the difference of the chip's yaw between two wheel readings, both taken at the time of the reading. A lost
+message on either side loses nothing. `/odom` and `odom -> base_link` go out 20 times a second, stamped with the time of the counts. The spreads in it are guesses.
+
+**In doubt it sends nothing**, and the safety monitor stops the cart 0.3 s after the last `/odom`. **If none ever came, it does not**, unless it was started with `require_odom:=true`:
+without a tilt sensor from the start the cart would drive with no `/odom` at all.
+
+| What happens | How it is seen | Silent until |
+| --- | --- | --- |
+| board or tilt sensor silent, late, or sends no numbers | 0.15 s without a good one: half the monitor's 0.3 s, so the reason stands in the state before the cart is stopped | both are back |
+| tilt sensor silent for 0.25 s, board for 0.3 s | either may have started again | gap |
+| the tilt sensor's chip starts again | yaw steps by more than 1.1 degrees that its yaw rate does not explain | gap |
+| the same tilt reading again and again | 0.3 s while the wheels turn the cart, 1 s and 0.3 m on a straight way. **A guess**: how often a healthy one repeats itself, only the bench tells | it changes, then gap |
+| wheels claim a turn that the gyro denies: gyro dead or upside down, encoder that counts half, wheels that spin on the spot | more than 36 degrees in 3 s: one wheel spinning for 0.5 s at top speed. In curves with a fifth of slip it reaches 14 | 2 s without it, then gap |
+| wheel counts jump, or a fault of a wheel or encoder in the driver | over 2 m/s, the driver's own rule; its faults: next chapter | gap; a person's reset |
+| the computer's clock jumps, our own start | ROS time moves 0.05 s against the steady clock | gap |
+
+**Gap:** 0.3 s of good readings and at least 0.6 s between two stamps. `position_node` calls more than 0.5 s a gap, throws the piece away and widens its doubt, so a turn nobody
+measured is never passed on as none. A battery or E-stop fault does not silence `/odom`: the counts are still true.
+
+**Driving** (`drive:=true`): the driver starts by itself once the board agrees to everything in `start()`. After a start or a reset nothing moves until `/cmd_vel` has said zero
+once. That does not replace the lock in `hand_drive`: when `/odom` was silent, the safety monitor itself says zero and passes commands on 1 s after it is back. A fault stays until
+`/wheels/reset`, which refuses while the wheels roll or nobody can read the counts. A pulled cable is tried again every second; the driver then still needs the reset. The launch file does not start the program
+again when it dies, because a new one would have forgotten the fault. Give nothing but the safety monitor the topic `/cmd_vel`.
+
+**Not seen:** two dead encoders while somebody pushes the cart (with the motors driving, the driver sees them); a gyro that is a few percent off (position on the map corrects that);
+both wheels spinning alike on ice; a restart of the chip while its yaw happens to be within 1 to 5 degrees of zero.
+
+**Tested, without hardware:** `test/test_wheels.py` (pretend board, pretend tilt sensor, every row above, and 25 runs of random trouble in which no two stamps under 0.5 s apart
+carried a wrong turn or way), and `python tests/wheels_node_check.py`, the real program behind a pretend serial port with the real safety monitor, on a cloud computer:
+
+| Killed while driving at 0.3 m/s | `/cmd_vel` is zero after | Pretend wheels stand after |
+| --- | --- | --- |
+| /imu | 0.28 to 0.30 s | 0.45 to 0.49 s |
+| the board's answers | 0.29 to 0.32 s | 0.43 to 0.45 s |
+| the cable | 0.33 to 0.34 s | 0.50 s |
+| the program (kill -9) | 0.24 to 0.28 s | 0.43 to 0.44 s |
+
+The pretend board brakes at 2.1 m/s². The real one: nobody knows. The program used a tenth of one core there; the Pi 5 is not measured. Shoved carts from the exam's body model (one run,
+246 carts still upright): 0 alarms on lips and in curves, 4 of 147 after 50 to 100 N, 47 of 99 after 100 to 200 N, most of them wheels that the model spins faster than 2 m/s, which these gears hardly allow.
+
+**First hour with the real board** (wheels in the air, red button in reach; start with `drive` false)
+1. Over USB, in the maker's program: tune speed control, set packet serial, address 0x80, 115200, save. Then the wire to the Pi's pins.
+2. On the Pi's pins the bytes of one round alone take 5 of its 50 ms, and the maker allows 10 ms for each of six answers: read how often `/odom` comes (`ros2 topic hz`), it should be 20.
+   Start `wheels`. The state names what is missing; with board and tilt sensor there it says `/odom ok`.
+3. **Press the red button before a hand turns a wheel or pushes the cart.** The driver then knows that the motors are off (the board's E-stop input). Without it the board holds the
+   wheels, and a push faster than 0.15 m/s is a fault that silences `/odom` until a reset.
+4. Turn both wheels forward together: the forward speed in `/odom` is positive. If not, flip a `sign`. One wheel alone counts as "wheels and gyro disagree" after 0.30 m.
+5. On the floor, red button pressed: push it 6.03 m straight, which is ten turns of a wheel, and once round to the left. `x` within 2 %, heading back within 2 degrees, a left turn is positive.
+6. Let it stand for 10 minutes: note how far the heading drifts, and how long the tilt sensor repeats the very same reading.
+7. Pull the serial cable, then the tilt sensor's plug, then the board's supply, each while `/perception/safety` is watched: `no-data:odom` within 0.35 s.
+8. Wheels in the air again, `drive:=true`, 0.1 m/s from the gamepad: each wheel turns the way it is asked. Then the list "On the bench" below.
+9. Watch the CPU share of `wheels` (`top`) with everything else running.
+
+**A person decides:** who calls `/wheels/reset` on a walk (no gamepad button does it yet); when the heartbeat relay and the brake watches are connected, and that nobody drives on the ground before.
+
+## The parts that are not connected, and the driver
 
 The circuit: [`wiring.md`](../docs/reports/2026-12-24-whole-cart-check/details/wiring.md), section 12. Pins: PULSE and OFF to the control board, "before" and "after" back from it, TEST to the brake board.
 
@@ -30,14 +108,14 @@ The circuit: [`wiring.md`](../docs/reports/2026-12-24-whole-cart-check/details/w
 
 The late ones: the driver asked for full voltage anyway, so the short changed nothing until it wanted less.
 
-Then the cart still rolls until K8, the relays and the brakes have acted (`test/sim_runaway.py`, loaded, 27.51 kg, one motor at full voltage, top 0.77 to 0.96 m/s). Metres of the faulty wheel from the fault to standstill, and how far the cart swings round; second figure: slow catch (0.35 s) and the slowest parts.
+Then the cart still rolls until K8, the relays and the brakes have acted (`test/sim_runaway.py`, loaded, 25.56 kg, one motor at full voltage, top 0.77 to 0.96 m/s). Metres of the faulty wheel from the fault to standstill, and how far the cart swings round; second figure: slow catch (0.35 s) and the slowest parts.
 
 | | From 0.55 m/s, flat | From rest, flat | From 0.55, down 1:12 |
 | --- | --- | --- | --- |
-| Pin left low after the last pulse (before) | 0.68 to 1.19 m, 65 to 113° | 0.59 to 1.10 m | 0.84 to 1.46 m |
-| **Pin left high (now, costs nothing)** | **0.48 to 0.81 m, 42 to 67°** | **0.39 to 0.71 m** | **0.62 to 1.03 m** |
-| Extra pin OFF, drawn, not in the code | 0.32 to 0.50 m, 17 to 27° | 0.20 to 0.41 m | 0.43 to 0.69 m |
-| Pin high, C1 10 mF instead of 22 | 0.45 to 0.78 m | 0.35 to 0.69 m | 0.55 to 0.94 m |
+| Pin left low after the last pulse (before) | 0.68 to 1.19 m, 65 to 113° | 0.59 to 1.10 m | 0.83 to 1.44 m |
+| **Pin left high (now, costs nothing)** | **0.48 to 0.80 m, 42 to 67°** | **0.39 to 0.72 m** | **0.60 to 1.01 m** |
+| Extra pin OFF, drawn, not in the code | 0.31 to 0.50 m, 17 to 27° | 0.21 to 0.41 m | 0.41 to 0.68 m |
+| Pin high, C1 10 mF instead of 22 | 0.44 to 0.78 m | 0.35 to 0.69 m | 0.54 to 0.92 m |
 
 - **Not good enough beside people:** half a metre and a 40° swing. Proposal: everyone 1.5 m away until test 15 says better.
 - **In the drawing since 25 Dec (pin OFF, Q3 on the control board), not yet used by this code:** a second Pi pin through 10k to a 2N3904 (**4.7k** from its base to 0 V, not 100k) that pulls K8's gate low through 100 ohm. High = K8 lets go in about 0.02 s. Broken, the pulses still open the loop, so the start test must try it before the program relies on it. Until then keep the pin low. With 100k a broken emitter wire would lift the gate to 2.3 V and **hold K8 in** just when it should let go; with 4.7k it is 0.5 V, under the 1 to 2 V it needs. Hand sum, for the bench.
@@ -54,7 +132,7 @@ Then the cart still rolls until K8, the relays and the brakes have acted (`test/
 
 ## Tests
 
-`cd cart_base && python -m pytest -q test` (104, in CI). They use a pretend RoboClaw (`fake_roboclaw.py`) written by us from the same reading, so a wrong reading passes too, and `recorded_wheels.json.gz`, 135 pieces from simulator 1.
+`cd cart_base && python -m pytest -q test` (204, in CI). They use a pretend RoboClaw (`fake_roboclaw.py`) written by us from the same reading, so a wrong reading passes too, and `recorded_wheels.json.gz`, 135 pieces from simulator 1.
 `test_wheel_watch.py` holds `WheelWatch` against the older rule, `core.WheelFault` in `cart_perception`.
 
 `PYTHONPATH=. python test/sim_brake_watch.py`, a simple motor model with guessed spreads, simulation only:
@@ -72,21 +150,21 @@ Then the cart still rolls until K8, the relays and the brakes have acted (`test/
 | | |
 | --- | --- |
 | Matches basicmicro's own libraries (code read) | command numbers (34 duty and 48 PWM too), byte order, checksum, 32-bit status |
-| Matches an older manual (read through a summariser) | current in steps of 10 mA, 16-bit status, timeout in steps of 0.1 s |
-| **They disagree** | the libraries' comments say mA for currents: a wrong guess gives 0.6 A instead of 6, the safe side. The older manual sends current limits in 2 bytes, not 4: such a RoboClaw refuses, and `start()` refuses to run |
-| **Not readable for us** | the command pages of the newer manual. From memory: status bits 0x40 and 0x80 are driver faults |
+| Matches the maker's manual, revision 5.7, "firmware 4.1.34 and newer", one text for Solo to 2x60A, **2x15A included** (page by page through a summariser, 2026-12-30: [page 73](https://www.manualslib.com/manual/2874135/Basicmicro-Roboclaw-Series.html?page=73), also 58, 59, 67, 69, 74, 79, 88, 94) | 14/15 timeout in 0.1 s; 24 in 0.1 V; 40 two signed speeds and one acceleration; 48 PWM, 32767 full; 49 and 133 to 136 in 10 mA, limits as 4 + 4 bytes; 78 two counters of 4 bytes; every status bit, 0x40 and 0x80 are the driver faults, E-stop 0x1; address 0x80 works on any USB port; checksum; an answer comes within 10 ms |
+| **They disagree** | bits 0x1000 and 0x2000: "Current Error" in the manual (page 44, over current: motors freewheel, damage detected), "Current Limited" in the library. The driver only notes them as "current limit working", and drives on. The library's comments say mA for currents, the manual 10 mA: a wrong guess gives 0.6 A instead of 6, the safe side. Command 94 has no key in the manual, but one in the library; a firmware from before 4.1.34 may answer the status in 2 bytes |
+| **Not readable for us** | the maker's data sheet of the 2x15A itself (Pololu: 15 A steady, 30 A peak per motor, up to 34 V); what firmware the board comes with; page 67 on what the motors do when the timeout strikes is garbled ("will stop automatically") |
 
 ## On the bench, in this order (wheels in the air, motors at low speed)
 
 1. Tune speed control in the maker's program, save it. Without it speed commands do nothing useful.
 2. Which motor is mirrored (`Config.sign`); does each encoder count up when its wheel goes forward.
-3. Read the firmware version, then compare every command and status bit used here with the manual **for that version**.
+3. Read the firmware version (it should be 4.1.34 or newer), then compare every command and status bit used here with the manual **for that version**.
 4. Current: compare a reading with a meter, then read the limits back in the maker's program.
 5. **The sign of the current:** negative when the motor brakes (hold the wheel back, then turn it on faster by hand)? `WheelWatch` needs that. Without it: false alarms.
 6. **Duty (command 48):** 32767 at full? What does it say at the current limit? How often does the same current reading repeat (20 times in a row counts as a dead sensor)?
 7. Motor resistance and speed per volt, warm and cold. `WheelWatch` assumes 1.3 ohm. Set to 1.6 it did as well in simulation; set to 1.1 it gave 4 false alarms in 100 strong pushes instead of none.
 8. What the second value of command 133 does. We send 0. Does duty 0 brake or roll free?
-9. Timeout: pull the USB cable, then stop only the speed commands while status reads go on. The motors must stop both times: **we do not know whether reads keep it awake.** Do they brake or roll free?
+9. Timeout: pull the serial cable, then stop only the speed commands while status reads go on. The motors must stop both times: **we do not know whether reads keep it awake.** Do they brake or roll free?
 10. Save, switch off and on: are timeout and limits still there?
 11. Heartbeat and coils: tests 7b to 7e in `wiring.md`, section 9. Time K8 with the pin left low and left high (0.42 and 0.20 s on paper).
 12. Swap one encoder's A and B, then unplug it: duty zero at once, loop open within 0.7 s of the fault. Current limit 2 A for this.

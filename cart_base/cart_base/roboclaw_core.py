@@ -1,13 +1,15 @@
-"""RoboClaw 2x30A over packet serial: the logic, without ROS and without pyserial. UNVERIFIED ON HARDWARE.
+"""RoboClaw 2x15A over packet serial: the logic, without ROS and without pyserial. UNVERIFIED ON HARDWARE.
 
 Command numbers and byte layouts: basicmicro's own libraries (github.com/basicmicro/Basicmicro_arduino and basicmicro_python, code read
-2026-12-24) and an older RoboClaw manual (through a page summariser). Where they differ, README.md says what is done.
+2026-12-24) and the maker's manual 5.7 for firmware 4.1.34 and newer, one text for all RoboClaws, the 2x15A too (read page by page through a
+summariser, 2026-12-30). Where they differ, README.md says what is done.
 Port: any object with write(bytes), read(n) -> up to n bytes (waits a few ms at most), and flush_input().
 
 Rules kept here:
   * start() refuses to run unless the RoboClaw's own timeout and current limits read back as set, and no fault is active.
   * tick() at 20 Hz always SENDS A SPEED FIRST, then reads. No fresh command for 0.3 s means zero. A failed read or write never
-    skips the next stop.
+    skips the next stop. A speed that was not acknowledged is followed by no reads: they may keep the RoboClaw's own timeout from
+    striking, and then it would hold the old speed for good.
   * A latched fault needs reset() by a person. `beat_ok` False must stop the pulses to the heartbeat relay (heartbeat.py), which
     opens the stop loop: some RoboClaw faults may let the motors FREEWHEEL, and no serial message can be trusted when the link is bad.
   * After a wheel fault (wheel_watch.py) it sends DUTY zero, not speed zero: speed control with a lying encoder drives on.
@@ -26,7 +28,8 @@ ESTOP = "E-stop input active"
 SET_MAX_CURRENT, GET_MAX_CURRENT = (133, 134), (135, 136)
 # Status bits: the reply is 2 bytes in the older manual, 4 in the current libraries, and the SAME bit means different things.
 BITS16 = {"estop": 0x0004, "stop": 0x0008 | 0x0010 | 0x0020 | 0x0040 | 0x0080, "freewheel": 0x0100 | 0x0200, "warn": 0x3C00, "limiting": 0x0003}
-# 32 bit: 0x40 and 0x80 have no name in the libraries. From memory they are the two driver faults in the newer manual: check the page.
+# 32 bit: manual 5.7, page 73. 0x40 and 0x80, without a name in the libraries, are the two driver faults there. 0x1000 and 0x2000 are "Current Error" in
+# the manual and "Current Limited" in the library: taken as limiting here, see README.md.
 BITS32 = {"estop": 0x1, "stop": 0x2 | 0x4 | 0x8 | 0x10 | 0x20 | 0x300 | 0xC00 | 0x4000 | 0x8000, "freewheel": 0x40 | 0x80, "warn": 0x003C0000,
           "limiting": 0x00033000, "boot": 0x20000000}
 
@@ -127,20 +130,26 @@ class State:
 
 
 class Driver:
-    def __init__(self, port, cfg):
-        self.c, self.link = cfg, Link(port)
+    def __init__(self, port, cfg, clock=None):
+        """clock: the one that tick() gets its time from. With it the counts carry the time they were asked for: when the computer hangs for 0.2 s
+        between the start of a tick and that question, the wheels would seem to race and then to stand."""
+        self.c, self.link, self.clock = cfg, Link(port), clock
         self.per_m = self.c.counts_per_rev / (2 * math.pi * self.c.radius)
         self.watch = [WheelWatch(), WheelWatch()]
         self.odom = (0.0, 0.0, 0.0)
         self.started = False
         self._clear()
+        self._watch_anew()
 
     def _clear(self):
         self.fault, self.bad, self.v, self.w = "", 0, 0.0, 0.0
         self.cmd, self.cmd_t, self.t, self.enc, self.enc_t = (0.0, 0.0), None, None, None, None
-        self.v_room, self.still_since, self.dead_since, self.checked_t = self.c.v_max, None, [None, None], None
+        self.v_room, self.still_since, self.checked_t = self.c.v_max, None, None
         self.amps, self.volts, self.jumps = (None, None), None, 0
-        self.wheel_off = False
+
+    def _watch_anew(self):
+        """Not at every try of start(): one a second would keep a wheel that runs away from ever being seen"""
+        self.wheel_off, self.dead_since = False, [None, None]
         for w in self.watch:
             w.reset()
 
@@ -172,7 +181,7 @@ class Driver:
 
     def reset(self):
         """A person's act, cart standing still. Runs all of start() again; odometry is kept."""
-        self._clear()
+        self._watch_anew()
         return self.start()
 
     def save_settings(self):
@@ -194,17 +203,15 @@ class Driver:
         target = (0.0, 0.0) if self.wheel_off else (self.v - self.w * c.track / 2, self.v + self.w * c.track / 2)
         sent = self._send_off() if self.wheel_off else self._send(target)       # FIRST: the stop goes out whatever the reads do later
         s.target = target
-        got, faults, all_read = self._read_all(s)
-        s.odom_ok = self._odometry(got, t, s)
+        got, asked, faults, all_read = self._read_all(t, s) if sent else (None, t, [], False)
+        s.odom_ok = self._odometry(got, asked, s)
         bad_link = not sent or not all_read
         self.bad = self.bad + 1 if bad_link else 0
         if self.started and not self.fault:
             self._look_for_faults(t, faults, s.volts)
         # Also before start() and after an E-stop: green closes the loop first, and from then on a shorted transistor or a lying encoder drives.
         if ESTOP in faults and not self.wheel_off:          # the motors are off the RoboClaw: nothing to compare
-            self.dead_since = [None, None]
-            for watch in self.watch:
-                watch.reset()
+            self._watch_anew()
         elif not self.wheel_off and not (bad_link and (self.fault or not self.started)):    # a silent RoboClaw has a rule of its own
             self._wheels(t, target, s)
         s.standstill = self._stands_still(t, got, s)
@@ -219,9 +226,9 @@ class Driver:
         fresh = self.cmd_t is not None and 0 <= t - self.cmd_t < self.c.command_age
         return self.started and not self.fault and fresh and not late
 
-    def _read_all(self, s):
-        """Reads everything, always in this order, into `s`. Returns (encoder counts or None, faults of the status, was every reply good)."""
-        c = self.c
+    def _read_all(self, t, s):
+        """Reads everything, always in this order, into `s`. Returns (encoder counts or None, their time, faults of the status, was every reply good)."""
+        c, asked = self.c, self.clock() if self.clock else t
         got = self._read_encoders()
         currents = self.link.read(GET_CURRENTS, 4)
         self.amps = tuple(x * 0.01 * k for x, k in zip(struct.unpack(">hh", currents), c.sign)) if currents else (None, None)
@@ -233,7 +240,7 @@ class Driver:
         volts_ok = self._read_volts()
         faults, s.notes = self._status()
         s.amps, s.volts = self.amps, self.volts if volts_ok else None
-        return got, faults, None not in (got, currents, pwms) and volts_ok and "no status" not in faults
+        return got, asked, faults, None not in (got, currents, pwms) and volts_ok and "no status" not in faults
 
     def _look_for_faults(self, t, faults, volts):
         """Everything that latches while driving, except the wheels. The first one found stays: _latch() keeps it."""

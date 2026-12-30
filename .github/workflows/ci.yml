@@ -87,6 +87,8 @@ jobs:
         run: pip install networkx && python tests/campus_crowds_check.py
       - name: Steering and position logic tests (local ground, snow filter, route, place on a saved map)
         run: pip install small_gicp==1.0.1 && cd cart_navigation && python -m pytest -q test
+      - name: Programs for the real cart's sensors, with pretend devices
+        run: cd cart_sensors && python -m pytest -q test
       - name: Parts of the campus tools
         run: cd tools && python -m pytest -q tests
       - name: The wiki job never replaces an edit made on the wiki
