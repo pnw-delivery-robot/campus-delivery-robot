@@ -5,10 +5,11 @@ The relay stays in only while the pin keeps CHANGING. Rules for whoever calls th
     Never from a thread or a timer of its own, and never with the Pi's hardware PWM: those go on pulsing when the program hangs.
   * `ok` is the driver's State.beat_ok, and no fault from CoilWatch or RollWatch. Not ok = no pulses = the loop opens, brakes clamp.
 
-When it stops pulsing it leaves the pin HIGH: on paper K8 then lets go in 0.20 s (worst 0.35) instead of 0.42 (0.79) with the pin low,
-because a low pin gives the board one last charge. A program that hangs may still leave it low.
+A second pin, OFF, drops K8 at once (0.02 s on paper): it is high whenever there are no pulses, but in the one step that tests the pulses alone. It can only
+stop: a broken wire there leaves the pulses' own way, and that is slower. When it stops pulsing it leaves the pulse pin HIGH: on paper K8 then lets go in 0.20 s
+(worst 0.35) instead of 0.42 (0.79) with the pin low, because a low pin gives the board one last charge. A program that hangs may still leave it low.
 
-Before every start, and after every stop, it tests the loop itself: pulses off, on, off, on. The brakes stay clamped meanwhile.
+Before every start, and after every stop, it tests the loop itself: pulses off, on, off, on, cut by the OFF pin, on. The brakes stay clamped meanwhile.
 Then a person presses green. The Pi cannot start the cart: K4 needs that button.
 """
 from dataclasses import dataclass
@@ -44,10 +45,11 @@ class Times:
 
 
 class Heartbeat:
-    """state: 'loop open' -> 'off' -> 'on' -> 'off again' -> 'settle' -> 'press green' -> 'running'; or 'fault', until reset()."""
+    """state: 'loop open' -> 'off' -> 'on' -> 'off again' -> 'on again' -> 'cut' -> 'settle' -> 'press green' -> 'running'; or 'fault', until reset().
+    beating: the last update() pulsed. off: the level for the pin OFF."""
 
     def __init__(self, times=None):
-        self.l, self.pin = times or Times(), 1
+        self.l, self.pin, self.off, self.beating = times or Times(), 1, 1, False
         self.reset()
 
     def reset(self):
@@ -68,9 +70,18 @@ class Heartbeat:
             self.t0 = t
         if self.state != "fault":
             self._step(t, ok, s)
-        beat = ok and self.state in ("on", "settle", "press green", "running")
-        self.pin = 1 - self.pin if beat else 1
+        self.beating = ok and self.state in ("on", "on again", "cut", "settle", "press green", "running")
+        self.off = int(self.state == "cut" or not self.beating and self.state != "off again")
+        return self.turn() if self.beating else self._rest()
+
+    def turn(self):
+        """Changes the pin"""
+        self.pin = 1 - self.pin
         return self.pin
+
+    def _rest(self):
+        self.pin = 1
+        return 1
 
     def _step(self, t, ok, s):
         quiet = all(a is not None and abs(a) < self.l.coil_off for a in s.coils)
@@ -83,7 +94,7 @@ class Heartbeat:
                 self._go("loop open", t)
         elif self.state == "press green":
             self._wait_for_green(t, s)
-        elif self.state in ("on", "settle") and (s.stopped is False or not quiet):
+        elif self.state in ("on", "on again", "cut", "settle") and (s.stopped is False or not quiet):
             self._fail(CLOSED if s.stopped is False else COIL, t)
         else:
             self._test_the_loop(t, s, quiet)
@@ -101,7 +112,7 @@ class Heartbeat:
         wrong = [why for good, why in checks if not good]
         self.good = None if wrong else t if self.good is None else self.good
         if not wrong and t - self.good >= self.l.steady:
-            self._go({"off": "on", "on": "off again", "off again": "settle", "settle": "press green"}[self.state], t)
+            self._go({"off": "on", "on": "off again", "off again": "on again", "on again": "cut", "cut": "settle", "settle": "press green"}[self.state], t)
         elif wrong and late > limit:
             self._fail(wrong[0], t)
 
@@ -115,4 +126,6 @@ class Heartbeat:
                      (quiet, "a brake coil has current while stopped: S5 stuck, or both K9 and K11")], self.l.drain),
             "on": ([(s.after, "K8 does not close"), (b is not None and b > self.l.live_volts, "no pre-charge: F14 blown, or R1 or D6 open")], self.l.charge),
             "off again": ([(not s.after, "does not open when the pulses stop: " + NOT_OPEN)], self.l.react),
+            "on again": ([(s.after, "K8 does not close")], self.l.react),
+            "cut": ([(not s.after, "the OFF pin does not drop K8: its wire (Pi pin 13), Q3 or R24. The cart would stop 0.2 to 0.4 s later than it should")], self.l.react),
             "settle": ([(s.after, "K8 does not close")], self.l.react)}[self.state]

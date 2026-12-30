@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Fast DDS over loopback only: cart_perception/messages.py says why. 100: so many programs can find each other (ROS's own LOCALHOST: 32) -->
+<dds><profiles xmlns="http://www.eprosima.com">
+  <transport_descriptors><transport_descriptor>
+    <transport_id>loopback</transport_id>
+    <type>UDPv4</type>
+    <maxInitialPeersRange>100</maxInitialPeersRange>
+    <interfaceWhiteList><address>127.0.0.1</address></interfaceWhiteList>
+  </transport_descriptor></transport_descriptors>
+  <participant profile_name="this_computer_only" is_default_profile="true"><rtps>
+    <userTransports><transport_id>loopback</transport_id></userTransports>
+    <useBuiltinTransports>false</useBuiltinTransports>
+    <builtin><initialPeersList><locator><udpv4><address>127.0.0.1</address></udpv4></locator></initialPeersList></builtin>
+  </rtps></participant>
+</profiles></dds>

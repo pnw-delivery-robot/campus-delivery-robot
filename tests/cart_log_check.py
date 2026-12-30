@@ -2,13 +2,15 @@
 """The cart's logger with the real ROS 2 recorder and made-up messages at the rates of the real programs. No cart, no hardware.
 
     python tests/cart_log_check.py            # about a minute; needs ros2bag, rosbag2_storage_mcap and mcap-ros2-support
+    python tests/cart_log_check.py --cost 60 [--config FILE]     # only what the logger costs in 60 s: size, processor, memory; with another list of topics
 
 Checks: it records and tools/read_log.py reads it; a sender never waits while the recorder hangs, is killed or the disk is full;
-a killed recorder is started again; a log cut off as by a power cut is readable. Prints the size per hour.
+a killed recorder is started again; a log cut off as by a power cut is readable. Prints the size per hour and what the logger costs this computer.
 The disk-full part needs root (it mounts a 12 MB disk in memory) and is reported as skipped without it.
 """
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import json
 import os
@@ -23,9 +25,9 @@ from pathlib import Path
 import rclpy
 import yaml
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus
-from geometry_msgs.msg import Twist
+from geometry_msgs.msg import PoseWithCovarianceStamped, Twist
 from nav_msgs.msg import Odometry
-from sensor_msgs.msg import BatteryState, NavSatFix
+from sensor_msgs.msg import BatteryState, Imu, NavSatFix
 from std_msgs.msg import Bool, Float32, String
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,7 +48,8 @@ class Cart:
                       "/perception/curb": (S, 20), "/perception/drop_left": (B, 20), "/perception/drop_right": (B, 20), "/perception/drop_ahead": (B, 20),
                       "/perception/curb_speed_limit": (F, 20), "/perception/clear_3d": (F, 10), "/perception/clear_3d_near": (F, 10),
                       "/perception/front_3d": (S, 10), "/odom": (Odometry, 50), "/gps/fix": (NavSatFix, 5), "/battery_state": (BatteryState, 1),
-                      "/diagnostics": (DiagnosticArray, 1)}
+                      "/diagnostics": (DiagnosticArray, 1), "/mission/state": (S, 0.3), "/position/state": (S, 4), "/position/pose": (PoseWithCovarianceStamped, 20),
+                      "/gps": (PoseWithCovarianceStamped, 5), "/imu": (Imu, 100)}
         self.pubs = {t: self.n.create_publisher(kind, t, 10) for t, (kind, _) in self.rates.items()}
         self.due = dict.fromkeys(self.rates, 0.0)
         self.slowest = 0.0
@@ -58,12 +61,18 @@ class Cart:
             m.linear.x, m.angular.z = 0.5 + 0.05 * r(), 0.1 * r()
         elif kind is String:
             m.data = {"/perception/safety": f"clear clear_m={5 * r():.2f} clear3d_m={5 * r():.2f} by=- stop_m=0.80 scale=1.00 predict=on inch=off stops=0",
-                      "/drive/mode": "auto pad=ok armed=yes", "/perception/front_3d": f"clear clear_m={5 * r():.2f} points={int(900 * r())} above_ground=0 returns=9000",
+                      "/drive/mode": "auto pad=ok armed=yes", "/position/state": "sure", "/mission/state": f"driving to {300 * r():.1f} of 325.1 m", "/perception/front_3d": f"clear clear_m={5 * r():.2f} points={int(900 * r())} above_ground=0 returns=9000",
                       "/drive/pad": "'Test Pad' may drive. Pads here: 'Test Pad' over Bluetooth."}.get(topic, f"ok slope={r():.3f} near={r():.3f} far={r():.3f}")
         elif kind is Float32:
             m.data = 5 * r()
         elif kind is Odometry:
             m.pose.pose.position.x, m.pose.pose.position.y, m.twist.twist.linear.x, m.pose.pose.orientation.z = 100 * r(), 100 * r(), 0.5 + 0.05 * r(), r()
+        elif kind is PoseWithCovarianceStamped:
+            p, m.pose.covariance[0], m.pose.covariance[7] = m.pose.pose, 4e-4 * r(), 4e-4 * r()
+            p.position.x, p.position.y, p.orientation.z, p.orientation.w = 100 * r(), 100 * r(), r(), r()
+        elif kind is Imu:
+            q, w, a = m.orientation, m.angular_velocity, m.linear_acceleration
+            q.x, q.y, q.z, q.w, w.x, w.y, w.z, a.x, a.y, a.z = (r() for _ in range(10))
         elif kind is NavSatFix:
             m.latitude, m.longitude, m.altitude = 41.5 + 1e-4 * r(), -87.4 + 1e-4 * r(), 180 + r()
         elif kind is BatteryState:
@@ -103,9 +112,41 @@ def runs(folder):
     return read_log.all_runs(folder)
 
 
+def used(log) -> tuple[float, float]:
+    """The logger and its recorder: s of processor time so far, MB of memory of their own"""
+    ticks = memory = 0.0
+    for pid in filter(None, (log.pid, recorder(log))):
+        ticks += sum(int(v) for v in Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[11:13])
+        memory += next(int(line.split()[1]) for line in Path(f"/proc/{pid}/smaps_rollup").read_text().splitlines() if line.startswith("Pss:")) / 1000
+    return ticks / os.sysconf("SC_CLK_TCK"), memory
+
+
+def cost(cart, seconds, config=None):
+    """What recording costs, without anything else"""
+    folder = Path(tempfile.mkdtemp(prefix="cart_log_cost_"))
+    log = logger(folder, config)
+    if not cart.run(20, lambda: runs(folder)):
+        raise SystemExit("the logger did not start")
+    cart.run(5)
+    size, (cpu, _), t = sum(p.stat().st_size for p in folder.rglob("*.mcap")), used(log), time.monotonic()
+    cart.run(seconds)
+    took, (cpu_after, memory) = time.monotonic() - t, used(log)
+    grew = sum(p.stat().st_size for p in folder.rglob("*.mcap")) - size
+    log.send_signal(signal.SIGINT)
+    log.wait(10)
+    return {"mb_per_hour": round(grew / took * 3600 / 1e6, 1), "percent_of_one_core": round(100 * (cpu_after - cpu) / took, 1), "memory_mb": round(memory)}
+
+
 def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("--cost", type=float, metavar="S")
+    a.add_argument("--config", type=Path, help="another log_topics.yaml, only with --cost")
+    args = a.parse_args()
     rclpy.init()
     cart, res = Cart(), {}
+    if args.cost:
+        print(json.dumps(cost(cart, args.cost, args.config)), flush=True)
+        os._exit(0)
     folder = Path(tempfile.mkdtemp(prefix="cart_log_check_"))
     cart.run(2)
     res["publish_ms_without_logger"] = cart.slow()

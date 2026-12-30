@@ -11,7 +11,7 @@ env:
   COLCON_LOG_PATH: build/colcon_log
 jobs:
   log-updated:
-    # Rule 1 in CLAUDE.md: a PR that changes code or params also updates log/LOG.md.
+    # Rule 1 in CLAUDE.md: a PR that changes code or params also brings a log entry, a file of its own so that no two PRs clash.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -21,8 +21,12 @@ jobs:
         run: |
           changed=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
           echo "$changed"
+          name='^log/entries/20[0-9]{2}-[01][0-9]-[0-3][0-9]-[0-2][0-9][0-5][0-9]-[a-z0-9-]+\.md$'
+          if echo "$changed" | grep -E '^"?log/entries/' | grep -qvE "$name"; then
+            echo "::error::Name it log/entries/YYYY-MM-DD-HHMM-what.md, in small letters"; exit 1
+          fi
           if echo "$changed" | grep -qE '^(params|cad/src|tools|tests|cart_[a-z_]+)/'; then
-            echo "$changed" | grep -q '^log/LOG.md$' || { echo "::error::Add a log/LOG.md entry (CLAUDE.md rule 1)"; exit 1; }
+            git diff --name-only --diff-filter=A origin/${{ github.base_ref }}...HEAD | grep -qE "$name" || { echo "::error::Add a log entry: a new file log/entries/YYYY-MM-DD-HHMM-what.md, not log/LOG.md (CLAUDE.md rule 1)"; exit 1; }
           fi
 
   secrets:
@@ -83,12 +87,14 @@ jobs:
         run: pip install networkx && python tests/campus_crowds_check.py
       - name: Steering and position logic tests (local ground, snow filter, route, place on a saved map)
         run: pip install small_gicp==1.0.1 && cd cart_navigation && python -m pytest -q test
+      - name: Programs for the real cart's sensors, with pretend devices
+        run: cd cart_sensors && python -m pytest -q test
       - name: Parts of the campus tools
         run: cd tools && python -m pytest -q tests
       - name: The wiki job never replaces an edit made on the wiki
         run: python -m pytest -q tests/wiki_sync_test.py
-      - name: The cart's logger keeps to its limits and tools/read_log.py says why the cart stopped
-        run: pip install mcap-ros2-support && python -m pytest -q tests/test_cart_log.py
+      - name: The cart's logger keeps to its limits, tools/read_log.py says why the cart stopped, and the drive loop names why a trip was lost
+        run: pip install mcap-ros2-support && python -m pytest -q tests/test_cart_log.py tools/tests/test_drive_loop.py
       - name: Links and file paths in the docs lead somewhere, and every report is in the index
         run: python tests/docs_links_check.py
 
@@ -159,7 +165,7 @@ jobs:
           else
             changed=$(git diff --name-only "$BEFORE" HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD)
           fi
-          if echo "$changed" | grep -qE '^(cart_[a-z_]+/|tools/wasd_teleop\.py$|tests/(teleop|ros|route_start)_|environment\.yml$|params/|\.github/workflows/)'; then
+          if echo "$changed" | grep -qE '^(cart_[a-z_]+/|tools/wasd_teleop\.py$|tests/(teleop|ros|route_start|stop_chain)_|tools/ask_cart/cart_stub\.py$|environment\.yml$|params/|\.github/workflows/)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - uses: mamba-org/setup-micromamba@v2
         if: steps.diff.outputs.run == 'true'
@@ -182,6 +188,10 @@ jobs:
         if: steps.diff.outputs.run == 'true'
         shell: bash -el {0}
         run: source install/setup.bash && python tests/teleop_quit_check.py | tee teleop_quit.json
+      - name: No other program can hold up the programs that stop the cart
+        if: steps.diff.outputs.run == 'true'
+        shell: bash -el {0}
+        run: source install/setup.bash && python tests/stop_chain_check.py --crash && python tests/stop_chain_check.py --crash --local
       - name: A trip waits for Start, and goes on after somebody drove by hand
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}

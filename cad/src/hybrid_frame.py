@@ -1,51 +1,68 @@
 # /// script
 # dependencies = ["pyyaml"]
 # ///
-"""The cart's frame: bought 2020 rail and corner brackets, a flat plastic floor and a tray for the electronics.
+"""The cart's frame: 2020 rail sawn from ten 1 m bars, bought corner brackets, a flat plastic floor and a tray for the electronics.
 
 PROVISIONAL (D-031), part of cart.py. It keeps the frame of params/cart.yaml and adds rails where something heavy or
 wobbly is held: under the 2D LiDAR, under the battery, beside each caster. The rear mast (20 x 20) runs down behind both rear
-cross rails, on two flat plates (sensor_mounts.py). The drive plates are in drive_mount.py. Millimetres, base_link. Weighed by weigh().
+cross rails, one screw straight through it into each (sensor_mounts.py). The drive plates are in drive_mount.py. Millimetres, base_link. Weighed by weigh().
 """
 import build123d as bd
 
+import boards
 from components import load as load_components
 from lib import params, style
 
 RAIL = 20.0
-SLOT = 6.0             # MISUMI HFS5-2020, the 5 series; only the slot nut depends on it
-RAIL_KG_M = 0.50       # MISUMI catalogue, HFS5-2020: 0.5 kg/m, 183 mm2, I 0.742 cm4, 4.2 mm bore (read 2026-12-25; the lighter HFSR5-2020, 0.42 kg/m, has one rounded corner and two slots)
-RAIL_2040_KG_M = 0.88  # HFS5-2040, the same page: the front post and the piece behind the 3D LiDAR
+SLOT = 6.0             # "European standard" 2020 rail takes nuts for a 6 mm slot. The seller gives no slot depth: measure the first bar
+RAIL_KG_M = 0.45       # VEVOR 10 x 1000 mm pack, 65.90 USD: 4.5 kg for ten (seller's page, stored copy of 24 Oct 2026). 6063-T5, bore 5 mm. Until 29 Dec: MISUMI HFS5-2020, 0.50 kg/m
+BAR_MM, BARS = 1000.0, 10   # what the pack holds; tools and docs lay the saw list out on it (sheets.py)
+BORE = 5.0             # so a rail's end is tapped M6, not M5
+END_D, END_HEAD, END_HOLE = 6.0, (10.5, 3.3), 6.4     # M6 button head into a rail's end: thread, head (across, high), hole in the plate
+STOP_POST = 80.0       # the offcut beside the rear mast that carries the stop button, tapped M6 on top. 80 mm, its two screws 49 mm apart: 200 N on the button from any side then stays under their grip (60 mm and 29 mm for a few hours on 30 Dec 2026: it slipped at 118 N)
 MAST_Y = 10.0          # half width of the rear mast: 20 x 20 rail since the ninth round (was 20 x 40, 0.25 kg more); it carries the antenna (0.24 kg) and the E-stop box
 MID_RAIL_X = -120.0    # the cross rail under the battery
-FLOOR_T = 3.175        # 1/8 in HDPE since the ninth round: 0.33 kg lighter than 3/16 in (1/4 in until the brakes came). The battery stands over two cross rails, the tray over two more
+FLOOR_T = 4.0          # 4 mm corrugated polypropylene since 30 Dec 2026, the same sheet as the tray, the lid and the covers: 0.40 kg lighter than 1/8 in HDPE and, along its flutes, as
+                       # stiff (sum: two 0.25 mm skins 3.8 mm apart, about 2.3 N.m against 2.4). Cut with a knife. The battery stands over two cross rails, the tray over two more
 TRAY_T = 4.0           # 4 mm corrugated polypropylene since the ninth round (the lid's sheet; was 1/8 in HDPE, 0.19 kg more), on the floor: carries the electronics, comes out in one piece
 FLOOR_WINDOW_X, FLOOR_WINDOW_Y = (-405.0, -175.0), (15.0, 95.0)   # the floor's two windows under the tray: between the rear cross rail and the motor leads' holes,
                                                                    # a 30 mm rib left in the middle; the caster rails are at +-115
 TRAY_KG_M2 = 0.75      # that sheet: 700 to 750 g/m2 by its sellers
 CASTER_BOLTS = (45.0, 75.0)       # Blickle LKPA-POA 150G (and the rubber LKPA-VPA 150G): 45 along the cart, 75 across it (the maker gives 75 x 45 / 61 x 51: slots), 8.5 mm holes
-RHO = {"6061": 2.70e-6, "6063": 2.70e-6, "HDPE": 0.95e-6, "ASA": 1.07e-6}      # kg/mm3, handbook values
+RHO = {"6061": 2.70e-6, "6063": 2.70e-6, "ASA": 1.07e-6}      # kg/mm3, handbook values
 BRACKET_KG = 0.015     # MISUMI HBLFSN5, catalogue
 # Leg length of the corner bracket. The maker's drawing shows 30, 18, 12 and 4.5 without saying what is what; 30 legs (hole at 18,
 # 4.5 thick) also fit its 15 g, 20 legs do not. Everything must fit with 20 and with 30: measure a real one, then set this.
 BRACKET_LEG = 30.0
-WEDGE_T = 1.8          # Nord-Lock NL5 wedge washer pair: 5.4 / 9.0 mm, 1.8 thick
+WEDGE_T = 1.8          # Nord-Lock NL5 wedge washer pair: 5.4 / 9.0 mm, 1.8 thick. Since 29 Dec only under the drive plates' and the anti-tip arms' rail screws: one pack of 20
 WIDE_T = 1.2           # wide M5 washer
 BUCKET_ANGLE = (19.05, 1.5875) # 3/4 x 3/4 x 1/16 in, 6061-T6 (1/8 in until the ninth round, 0.11 kg more): 5.8 kg of bucket and cargo at a 3 g bump, all in the
                                # middle: 52 MPa of 241, 0.6 mm of sag
-BATTERY_STOP = (40.0, 38.0, (28.0, 48.0))    # rail offcut: length, where its middle is off the centre line, its two screws
+BATTERY_STOP = (36.0, 40.0, (31.0, 49.0))    # rail offcut: length, where its middle is off the centre line, its two screws. The front pair stands beside the front post
 PI_UP, IMU_UP = 10.0, 5.0                     # height of the M2.5 stand-offs under the Raspberry Pi and the IMU
-ON_FLOOR = ("battery_20ah", "pi5", "dcdc_24v", "dcdc_5v", "dcdc_l2", "fuse_f1")   # everything else in the layout stands on the tray
+ON_FLOOR = ("battery", "pi5", "gnss", "dcdc_24v", "dcdc_5v", "dcdc_l2", "fuse_f1", "jetson", "dcdc", "radio_stop")   # everything else in the layout stands on the tray
 STRAP_X = (-90.0, -30.0)                     # the two battery straps, between the cross rails under it
+POST_ROOM = 1.5                              # air round the front post where it passes the floor
 MOTOR_LEADS_X = -158.0                       # two 22 mm holes in the floor, between the battery and the lid
 ALIGN_MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
-FLOOR_SCREW, TRAY_SCREW, STOP_SCREW, D1_SCREW = 8.0, 12.0, 8.0, 25.0   # M5 lengths: floor to the rails, tray through the floor, battery stops from below, D1 through tray and floor
+FLOOR_SCREW, TRAY_SCREW, STOP_SCREW = 10.0, 14.0, 10.0   # M5 lengths: floor to the rails, tray through the floor, battery stops from below
 TRAY_SCREW_X = (-345.0, -240.0)              # the tray's four screws: on tabs that reach the lower side rails, OUTSIDE the lid, so nothing on the tray can stand on one
 TRAY_TAB = 24.0                              # width of a tab
 SLEEVE_M5, SLEEVE_M3 = (7.0, 5.2), (5.0, 3.2)        # metal sleeves through the soft tray, so a screw clamps metal and not the sheet's flutes
-D1_BODY = 11.0                               # ASSUMED thickness of the rectifier where its screw passes (GBPC case): measure, the screw must stand 3.5 to 5.5 mm in the slot
+LID_STRAP = ((-320.0, 11.0), (-215.0, 14.0))   # the two straps over the lid, round the lower side rails: x and length of their slots in the floor. Free below there: not over a caster's plate, a bracket or the fan
+LID_STRAP_Y = 177.0
 COVER_STRAP_X = 85.0                         # the two floor slots for the strap over the Raspberry Pi's splash cover
 EXPECT = {}                                  # cut-outs each flat part is meant to have, filled as the part is built: check_all.py compares them with the outline
+
+
+def stop_post_top():
+    """Height of the shelf under the stop button's box: params/components.yaml has the button's top."""
+    return load_components()["estop"]["button_top_z"] - load_components()["estop"]["high"] - 3.175
+
+
+def only_passes(screw, rail):
+    """Does this screw only go through that rail, on its way into the slot of the one behind it? (the front post and the rear mast)"""
+    return (screw.startswith("screw_foot_") and rail.startswith("post_")) or (screw.startswith("screw_mast_") and rail == "mast") or (screw.startswith("screw_estoppost_") and rail == "mast_estop")
 
 
 def ext(x0, x1, y0, y1, z0, z1):
@@ -101,11 +118,12 @@ def rails():
         add(f"lower_cross_{i}", x - 10, x + 10, -inner, inner, z0, z0 + RAIL)
     for i, x in enumerate(n["ux"]):
         add(f"top_cross_{i}", x - 10, x + 10, -inner, inner, z1 - RAIL, z1)
-    add("lidar_rail", n["ux"][1] + 10, x1 - RAIL, -10, 10, z0, z0 + RAIL)  # new: under the 2D LiDAR
     y = caster_rail_y()
     for sy, side in ((1, "left"), (-1, "right")):                          # new: the inner two bolts of each caster
         add(f"caster_rail_{side}", x0 + RAIL, MID_RAIL_X - 10, *sorted((sy * (y - 10), sy * (y + 10))), z0, z0 + RAIL)
-    add("mast", n["mast_x"] - 10, n["mast_x"] + 10, -MAST_Y, MAST_Y, z0, n["mast_z"])     # behind both rear cross rails
+    add("mast", n["mast_x"] - 10, n["mast_x"] + 10, -MAST_Y, MAST_Y, z0, n["mast_z"])     # against the back of both rear cross rails
+    top = stop_post_top()
+    add("mast_estop", n["mast_x"] - 10, n["mast_x"] + 10, MAST_Y, MAST_Y + RAIL, top - STOP_POST, top)      # on the mast's left: a hand presses the button down, along the mast. A 235 mm rail stood beside the mast until 30 Dec, when the button faced left and a slap bent the mast
     return out
 
 
@@ -133,10 +151,10 @@ def bucket_angles():
 
 
 def wedge(corner, u, v, w):
-    """A bought corner bracket as a solid wedge, 18 wide, with legs of BRACKET_LEG: the most room it can take."""
+    """A bought corner bracket as a solid wedge, 20 wide, with legs of BRACKET_LEG: the most room it can take (MISUMI's drawing: 30 legs, 20 wide, 4.5 thick)."""
     face = bd.Face(bd.Wire.make_polygon([bd.Vector(*corner), bd.Vector(*corner) + bd.Vector(*u) * BRACKET_LEG,
                                          bd.Vector(*corner) + bd.Vector(*v) * BRACKET_LEG], close=True))
-    return bd.extrude(face, 9, dir=bd.Vector(*w), both=True)
+    return bd.extrude(face, 10, dir=bd.Vector(*w), both=True)
 
 
 def brackets():
@@ -147,15 +165,16 @@ def brackets():
     def add(name, *a):
         out[name] = named(wedge(*a), name, style.METAL)
     for sy, s in ((1, "l"), (-1, "r")):
-        for i, (x, d) in enumerate(((n["x0"] + 20, 1), (n["ux"][1] - 10, -1), (n["x1"] - 20, -1), (MID_RAIL_X - 10, -1), (MID_RAIL_X + 10, 1))):
+        for i, (x, d) in enumerate(((n["x0"] + 20, 1), (n["ux"][1] - 10, -1), (n["x1"] - 20, -1), (MID_RAIL_X - 10, -1))):          # one at each end of every cross rail. The rail under the battery had two until 30 Dec 2026
             add(f"br_low_{i}_{s}", (x, sy * y, zc), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
         for i, (x, d) in enumerate(((n["ux"][0] + 10, 1), (n["ux"][1] - 10, -1))):
             add(f"br_top_{i}_{s}", (x, sy * y, zt), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
-            add(f"br_up_{i}_{s}", (x, sy * (y + 10), n["z0"] + RAIL), (d, 0, 0), (0, 0, 1), (0, 1, 0))
+            if i:
+                add(f"br_up_{i}_{s}", (x, sy * (y + 10), n["z0"] + RAIL), (d, 0, 0), (0, 0, 1), (0, 1, 0))
+            else:                                            # the rear uprights' lower brackets lie ACROSS the cart, on the rear cross rail (30 Dec 2026): nothing else held the frame square sideways
+                add(f"br_up_{i}_{s}", (x - 10, sy * y, n["z0"] + RAIL), (0, -sy, 0), (0, 0, 1), (1, 0, 0))
             add(f"br_under_{i}_{s}", (x, sy * (y + 10), n["z1"] - RAIL), (d, 0, 0), (0, 0, -1), (0, 1, 0))
         add(f"br_foot_front_{s}", (n["ux"][1] + 10, sy * (y + 10), n["z0"] + RAIL), (1, 0, 0), (0, 0, 1), (0, 1, 0))
-        for i, (x, d) in enumerate(((n["ux"][1] + 10, 1), (n["x1"] - 20, -1))):
-            add(f"br_lidar_{i}_{s}", (x, sy * 10, zc), (d, 0, 0), (0, sy, 0), (0, 0, 1))
         for i, (x, d) in enumerate(((n["x0"] + RAIL, 1), (MID_RAIL_X - 10, -1))):
             add(f"br_caster_{i}_{s}", (x, sy * (caster_rail_y() - 10), zc), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
     return out
@@ -170,24 +189,18 @@ def floor_screws():
     return out
 
 
-def d1_screw():
-    """x, y of the rectifier D1: it stands over the right caster rail, and its own M5 screw goes through tray and floor into that rail's slot."""
-    x, y, _ = load_components()["layout"]["d1"]["at"]
-    assert abs(abs(y) - caster_rail_y()) < 0.01, "D1 must stand on a caster rail's middle line: its screw goes into the slot"
-    return x, y
+def d1_tie():
+    """x, y of the tray's two slots for the cable tie over the rectifier D1. A tie and not a screw: the hole in the GBPC case is for a No. 8 screw (4.9 mm by a
+    copy of its sheet), an M5 does not go through, and D1 conducts for a moment only when the power is cut: it needs no cooling."""
+    c = load_components()
+    (x, y, _), (_, wide, _) = c["layout"]["d1"]["at"], c["power"]["d1"]["size"]
+    return [(x, y + s * (wide / 2 + 4.0)) for s in (1, -1)]
 
 
 def box_holes():
-    """(x, y, hole diameter, screw) of the screws that hold boxes to the tray, from Electrical's hole patterns (params/components.yaml)."""
+    """(x, y, hole diameter, screw) of the screws that hold boxes to the tray, from Electrical's board files (params/components.yaml, `holes`)."""
     c = load_components()
-    at, parts = {k: v["at"] for k, v in c["layout"].items()}, c["power"]
-    out = []
-    for key in ("board_control", "board_brake"):
-        a, b = parts[key]["hole_pattern"]
-        out += [(at[key][0] + sx * a / 2, at[key][1] + sy * b / 2, 3.4, "M3") for sx in (1, -1) for sy in (1, -1)]
-    out += [(at["bus_minus"][0] + sx * parts["bus_minus"]["hole_pattern"] / 2, at["bus_minus"][1], 5.5, "M5") for sx in (1, -1)]
-    out += [(x, y, 2.4, "M2") for x, y in converter_holes("dcdc")]
-    return out
+    return [(x, y, boards.SCREW_ROOM, "M3") for key in ("board_control", "board_brake") for x, y in boards.hole_places(c["power"][key], c["layout"][key]["at"])]
 
 
 def converter_holes(key):
@@ -200,18 +213,25 @@ def converter_holes(key):
 def tray_reliefs():
     """x, y, diameter of the room the floor leaves under a screw head below the tray, where the floor is solid there."""
     out = []
-    for x, y, _, kind in box_holes():
+    for x, y, _, kind in box_holes() + [(x, y, 0.0, "M3") for x, y in roboclaw_holes()]:
         over_window = FLOOR_WINDOW_X[0] + 4 < x < FLOOR_WINDOW_X[1] - 4 and FLOOR_WINDOW_Y[0] + 4 < abs(y) < FLOOR_WINDOW_Y[1] - 4
         if not over_window:
             out.append((x, y, {"M2": 6.0, "M3": 7.0, "M5": 11.0}[kind]))
     return out
 
 
-def f14_tie():
-    """Two holes in the tray for the cable tie of fuse F14's in-line holder, beside the contactor K1 (Electrical: within 100 mm of its stud)."""
+def cut_last():
+    """x, y of the floor's holes that hang on a part nobody has in hand yet: under the tray's screw heads, the radio board, the IMU, the small converters."""
     c = load_components()
-    (x, y, _), (sx, _, _) = c["layout"]["estop_contactor"]["at"], c["power"]["estop_contactor"]["size"]
-    x = x + sx / 2 + 6.0
+    return [(x, y) for x, y, _ in tray_reliefs()] + boards.hole_places(c["power"]["radio_stop"], c["layout"]["radio_stop"]["at"]) + [(x, y) for x, y, _ in standoffs()] \
+        + converter_holes("dcdc_5v")
+
+
+def f14_tie():
+    """Two holes in the tray for the cable tie of fuse F14's in-line holder, beside the contactor K1, behind it (Electrical: within 100 mm of its stud)."""
+    c = load_components()
+    (x, y, _), sx = c["layout"]["estop_contactor"]["at"], box_size("estop_contactor")[0]
+    x = x - sx / 2 - 7.5
     return (x, y - 6.0), (x, y + 6.0)
 
 
@@ -228,32 +248,50 @@ def cover_pi_box():
     return (min(b[0] for b in boxes) - 14, max(b[1] for b in boxes) + 9, min(b[2] for b in boxes) - 6, max(b[3] for b in boxes) + 9, 50.0)
 
 
+def strap_slots():
+    """Every slot in the floor for a hook-and-loop strap: name, x, y, length along x. A strap goes down through it and on under the floor or round a rail, so there must be room below (checks.py, strap_room)."""
+    layout, (_, _, half, _) = load_components()["layout"], battery()
+    out = [(f"battery {i} {side}", x, sy * (half + 5.5), 24) for i, x in enumerate(STRAP_X) for sy, side in ((1, "left"), (-1, "right"))]
+    out += [(f"battery {i} left", x, half + 9.5, 24) for i, x in enumerate(STRAP_X)]        # wider: the Jetson's straps go down there too
+    for key, dx, long in (("dcdc_24v", -9, 14), ("fuse_f1", -4.5, 17)):      # the 24 V converter's strap 9 back and short: a corner bracket lies under the sheet further forward, fuse F1's slot behind
+        (cx, cy, _), half_y = layout[key]["at"], box_size(key)[1] / 2 + 3.5
+        out += [(f"{key} {s}", cx + dx, cy + s * half_y, long) for s in (1, -1)]
+    (_, cy, _), half_y = layout["jetson"]["at"], box_size("jetson")[1] / 2 + 3.5     # the Jetson's two straps: outer slots of their own, the front one short and 11 back: between a corner bracket and a drive plate's screw
+    out += [(f"jetson {i}", x - 11.5 * i, cy + half_y, (22, 12)[i]) for i, x in enumerate(STRAP_X)]
+    assert abs(cy - half_y - (half + 5.5)) < 6, "the Jetson's inner strap no longer meets the battery's slot: give it one of its own"
+    out += [(f"lid {i} {s}", x, s * LID_STRAP_Y, long) for i, (x, long) in enumerate(LID_STRAP) for s in (1, -1)]
+    _, py, _ = layout["pi5"]["at"]                          # the strap over the Pi's splash cover
+    return out + [(f"pi cover {i}", COVER_STRAP_X, y + (3.5 if y > py else -3.5), 22) for i, y in enumerate(cover_pi_box()[2:4])]
+
+
 def floor_holes(z):
     """Every hole and slot in the floor that must stay one of its own, as solids to take away. M5 screws into the rails: one round hole fixes the sheet,
-    slots let it grow (HDPE: about 2.6 mm over 580 mm at 30 C)."""
+    slots let it grow (polypropylene: about 2.6 mm over 580 mm at 30 C). A metal sleeve in each, so that the screw clamps metal and not the soft sheet."""
     out = []
-    for x, y, slot in floor_screws() + [(x, y, 1) for x, y in tray_screws()] + [(*d1_screw(), 1)]:
-        cut = rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.8)
+    for x, y, slot in floor_screws() + [(x, y, 1) for x, y in tray_screws()]:
+        d = SLEEVE_M5[0] + 0.4
+        cut = rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, d)
         if slot:
-            cut = ext(x - 3, x + 3, y - 2.9, y + 2.9, z - 1, z + FLOOR_T + 1) + rod((x - 3, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.8) \
-                + rod((x + 3, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.8)
+            cut = ext(x - 3, x + 3, y - d / 2, y + d / 2, z - 1, z + FLOOR_T + 1) + rod((x - 3, y, z - 1), (0, 0, 1), FLOOR_T + 2, d) \
+                + rod((x + 3, y, z - 1), (0, 0, 1), FLOOR_T + 2, d)
         out.append(cut)
-    _, _, half, _ = battery()                                # two straps round the battery and under the floor, and four end stops
-    out += [strap(x, sy * (half + 5.5), 24, z, FLOOR_T) for x in STRAP_X for sy in (1, -1)]
-    out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.5) for x, y in stop_screws()]
-    layout, comp = load_components()["layout"], load_components()
-    out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 2.1) for x, y, _ in standoffs()]      # drill 2.1 mm by hand, tap M2.5: the jet makes only a mark there
-    for key, half_y in (("dcdc_24v", 34), ("fuse_f1", comp["power"]["fuse_f1"]["size"][1] / 2 + 3.5)):      # the 24 V converter's strap, and the strap of fuse F1's holder
-        cx, cy, _ = layout[key]["at"]
-        out += [strap(cx, cy + sy * half_y, 22, z, FLOOR_T) for sy in (1, -1)]
+    slots = {}
+    for name, x, y, long in strap_slots():                   # two that share a name are one wide slot
+        slots[name] = slots.get(name, bd.Part()) + strap(x, y, long, z, FLOOR_T)
+    out += slots.values()
+    out += battery_stop_holes(z)
+    x, w = numbers()["ux"][1] + 10, POST_ROOM                # the front post passes the floor just ahead of the cross rail
+    out.append(ext(x - w, x + RAIL + w, -RAIL - w, RAIL + w, z - 1, z + FLOOR_T + 1))
+    layout = load_components()["layout"]
+    out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, boards.SCREW_ROOM) for x, y in boards.hole_places(load_components()["power"]["radio_stop"], layout["radio_stop"]["at"])]     # the radio board: M3 from below
+    out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 2.8) for x, y, _ in standoffs()]      # M2.5 through the sheet, a nylon nut under it
     out += [rod((MOTOR_LEADS_X, sy * 90, z - 1), (0, 0, 1), FLOOR_T + 2, 22) for sy in (1, -1)]      # the motor's leads come up here
-    out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 1.6) for x, y in converter_holes("dcdc_5v")]  # the Pi's 5 V converter: drill 1.6 mm, tap M2 (two marks)
-    _, py, _ = layout["pi5"]["at"]                          # the strap over the Pi's splash cover
-    return out + [strap(COVER_STRAP_X, y + (3.5 if y > py else -3.5), 22, z, FLOOR_T) for y in cover_pi_box()[2:4]]
+    out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 2.4) for x, y in converter_holes("dcdc_5v")]  # the Pi's 5 V converter: two M2 with nuts
+    return out
 
 
 def floor(z=None):
-    """One flat HDPE sheet. Rounded cut-outs clear the uprights, their brackets and the 2D LiDAR's feet."""
+    """One flat sheet of 4 mm corrugated polypropylene, flutes along the cart. Rounded cut-outs clear the uprights, their brackets and the 2D LiDAR's stool."""
     n = numbers()
     z = n["z0"] + RAIL if z is None else z
     x1 = n["x1"] - RAIL - 8.0                                # stops short of the front rail: mounts sit on metal
@@ -266,7 +304,9 @@ def floor(z=None):
             y0, y1 = sorted((sy * (n["half"] - 22), sy * (n["half"] + 9)))
             c = ext(a, b, y0, y1, z - 1, z + FLOOR_T + 1)
             s -= bd.fillet(c.edges().filter_by(bd.Axis.Z), 3)
-    s -= bd.fillet(ext(x1 - 64, x1 + 16, -33, 33, z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 5)
+        y0, y1 = sorted((sy * (n["half"] - RAIL - 34), sy * n["half"]))     # the rear uprights' brackets on the rear cross rail
+        s -= ext(n["x0"] - 1, n["ux"][0] + 12, y0, y1, z - 1, z + FLOOR_T + 1)
+    s -= bd.fillet(ext(x1 - 45, x1 + 16, -33, 33, z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 5)
     for sy in (1, -1):                                       # ninth round: two windows under the tray, 0.11 kg; the tray lies on the rib between them and on the caster rails
         a, b = sorted((sy * FLOOR_WINDOW_Y[0], sy * FLOOR_WINDOW_Y[1]))
         s -= bd.fillet(ext(*FLOOR_WINDOW_X, a, b, z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 8)
@@ -281,15 +321,18 @@ def floor(z=None):
             y0, y1 = sorted((y, (1 if y > 0 else -1) * (FLOOR_WINDOW_Y[1] - 9)))
             s -= ext(min(x - d / 2, xc), max(x + d / 2, xc), y0, y1, z - 1, z + FLOOR_T + 1) \
                 + rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, d)
+        elif FLOOR_WINDOW_X[0] < x < FLOOR_WINDOW_X[1] and FLOOR_WINDOW_Y[0] - d < abs(y) < FLOOR_WINDOW_Y[0] + d:      # on the middle rib, at a window's edge: a bay of that window too
+            y0, y1 = sorted((y, (1 if y > 0 else -1) * (FLOOR_WINDOW_Y[0] + 9)))
+            s -= ext(x - d / 2, x + d / 2, y0, y1, z - 1, z + FLOOR_T + 1) + rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, d)
         else:
             s -= rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, d)
-            inner += 1
+            inner += not (FLOOR_WINDOW_X[0] - d / 2 < x < FLOOR_WINDOW_X[1] + d / 2 and FLOOR_WINDOW_Y[0] - d / 2 < abs(y) < FLOOR_WINDOW_Y[1] + d / 2)     # one that opens into a window is part of it
     (ax, ay), (_, by) = f14_tie()                           # the cable tie of fuse F14's holder passes under the tray here
     s -= bd.fillet(ext(ax - 4, ax + 4, min(ay, by) - 4, max(ay, by) + 4, z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 3)
-    inner += 1
+    inner += not (max(abs(ay), abs(by)) + 4 > FLOOR_WINDOW_Y[0] and min(abs(ay), abs(by)) - 4 < FLOOR_WINDOW_Y[1])     # beside a window it opens into it
     EXPECT["cut_floor"] = inner
     assert len(s.solids()) == 1
-    return named(s, "floor_hdpe", "#F4F1E6")
+    return named(s, "floor_sheet", "#F4F1E6")
 
 
 def standoffs():
@@ -311,7 +354,7 @@ def standoffs():
 def battery():
     """x of its back and front end, half its width, its top: on the floor, where params/components.yaml puts it."""
     c = load_components()
-    at, (sx, sy, sz) = c["layout"]["battery_20ah"]["at"], c["power"]["battery_20ah"]["size"]
+    at, (sx, sy, sz) = c["layout"]["battery"]["at"], c["power"]["battery"]["size"]
     return at[0] - sx / 2, at[0] + sx / 2, sy / 2, numbers()["z0"] + RAIL + FLOOR_T + sz
 
 
@@ -325,9 +368,34 @@ def battery_stops():
     return [ext(a, b, y0, y1, z, z + RAIL) for a, b in at for y0, y1 in sides]
 
 
+def battery_stop_holes(z):
+    """The floor's holes for the stops' screws. The rear pair's are slots, so the same floor takes every battery length of `fits` in params/components.yaml:
+    the front end stays where it is and the rear stops slide back."""
+    lengths = [v[0] for v in load_components()["power"]["battery"]["fits"].values()]
+    x0, x1, _, _ = battery()
+    slide = max(lengths) - (x1 - x0)
+    assert min(lengths) >= x1 - x0 - 0.01, "the battery drawn must be the shortest one: the rear stops only slide back"
+    out = []
+    for x, y in stop_screws():
+        back = slide if x < x0 else 0.0
+        hole = rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.5)
+        if back:
+            hole = hole + rod((x - back, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.5) + ext(x - back, x, y - 2.75, y + 2.75, z - 1, z + FLOOR_T + 1)
+        out.append(hole)
+    return out
+
+
 def stop_screws():
     """x, y of their screws, up through the floor."""
     return [(s.center().X, (1 if s.center().Y > 0 else -1) * y) for s in battery_stops() for y in BATTERY_STOP[2]]
+
+
+def box_size(key):
+    """x, y, z size of a part as it lies in the layout."""
+    c = load_components()
+    spec = c["layout"][key]
+    sx, sy, sz = (c["sensors"] | c["compute"] | c["power"])[spec.get("part", key)]["size"]
+    return (sy, sx, sz) if spec.get("rot90") else (sx, sy, sz)
 
 
 def strap(x, y, length, z, t):
@@ -342,13 +410,15 @@ def tray_screws():
     return [(x, sy * y) for x in TRAY_SCREW_X for sy in (1, -1)]
 
 
-TRAY_X = (-418.0, -180.0)         # the tray's rear and front edge
+TRAY_X = (-418.0, -175.0)         # the tray's rear and front edge
+TRAY_HALF = 174.0                  # half its width without the tabs: as wide as the lid
 ROBOCLAW_HOLES = (66.68, 45.72)   # read off BasicMicro's datasheet drawing, which does not label them: check on ours
 
 
 def roboclaw_holes():
-    x, y, _ = load_components()["layout"]["roboclaw"]["at"]
-    return [(x + sx * ROBOCLAW_HOLES[0] / 2, y + sy * ROBOCLAW_HOLES[1] / 2) for sx in (1, -1) for sy in (1, -1)]
+    spec = load_components()["layout"]["roboclaw"]
+    (x, y, _), (a, b) = spec["at"], ROBOCLAW_HOLES[::-1] if spec.get("rot90") else ROBOCLAW_HOLES
+    return [(x + sx * a / 2, y + sy * b / 2) for sx in (1, -1) for sy in (1, -1)]
 
 
 def tray():
@@ -356,7 +426,7 @@ def tray():
     one caster rail to the other. Four tabs reach out under the lid's side walls to the lower side rails: its screws are there, in the open."""
     n = numbers()
     z, at = n["z0"] + RAIL + FLOOR_T, {k: v["at"] for k, v in load_components()["layout"].items()}
-    s = bd.fillet(ext(*TRAY_X, -170, 170, z, z + TRAY_T).edges().filter_by(bd.Axis.Z), 6)
+    s = bd.fillet(ext(*TRAY_X, -TRAY_HALF, TRAY_HALF, z, z + TRAY_T).edges().filter_by(bd.Axis.Z), 6)
     for x in TRAY_SCREW_X:
         s += bd.fillet(ext(x - TRAY_TAB / 2, x + TRAY_TAB / 2, -n["half"] + 2, n["half"] - 2, z, z + TRAY_T).edges().filter_by(bd.Axis.Z), 4)
     inner = 0
@@ -366,37 +436,35 @@ def tray():
     for x, y in roboclaw_holes():
         s -= rod((x, y, z - 1), (0, 0, 1), TRAY_T + 2, SLEEVE_M3[0] + 0.2)
         inner += 1
-    for x, y, d, _ in box_holes():                           # the two boards, the minus bar, the Jetson's converter: punch these from the printed outline
+    for x, y, d, _ in box_holes():                           # the two boards: punch these from the printed outline
         s -= rod((x, y, z - 1), (0, 0, 1), TRAY_T + 2, d)
         inner += 1
-    s -= rod((*d1_screw(), z - 1), (0, 0, 1), TRAY_T + 2, 5.5)
-    inner += 1
     for x, y in f14_tie():
         s -= rod((x, y, z - 1), (0, 0, 1), TRAY_T + 2, 4.5)
         inner += 1
-    x, y, _ = at["jetson"]                                   # two narrow straps at its ends, clear of the fan
-    slots = [(x + sx * 38, y + sy * 49, 12) for sx in (1, -1) for sy in (1, -1)]
-    slots += [(at[k][0], at[k][1] + v, 22) for k, half in (("estop_contactor", 23.1), ("relay_k6", 8.75)) for v in (-half - 3.5, half + 3.5)]
-    slots += [(at["relay_k3"][0] + v, at["relay_k3"][1] + w, 12) for v in (-25, 25) for w in (-48.5, 48.5)]      # two straps over K2, K3 and K9: relay_k3 is the middle of the row
+    slots = [(at["estop_contactor"][0], at["estop_contactor"][1] + v, 22) for v in (-32.5, 32.5)]
+    slots += [(at["relay_k6"][0], at["relay_k6"][1] + v, 14) for v in (-48.5, 48.5)]
+    slots += [((at[a][0] + at[b][0]) / 2, at[a][1] + v, 22) for a, b in (("relay_k2", "relay_k3"), ("relay_k9", "relay_k12")) for v in (-43.5, 43.5)]      # one strap over each pair of the four relays
+    slots += [(x, y, 10) for x, y in d1_tie()]
     for a, b, length in slots:
         s -= strap(a, b, length, z, TRAY_T)
         inner += 1
     assert len(s.solids()) == 1
     EXPECT["cut_tray"] = inner
-    return named(s, "tray_hdpe", "#FFFDF2")
+    return named(s, "tray_sheet", "#FFFDF2")
 
 
 def weigh():
     r, b = rails(), brackets()
-    mast = r.pop("mast")[1] / 1000
+    mast = (r.pop("mast")[1] + r.pop("mast_estop")[1]) / 1000
     metres = sum(v[1] for v in r.values()) / 1000
     return {"rail_m": round(metres, 2), "rail_kg": round(metres * RAIL_KG_M, 2), "mast_kg": round(mast * RAIL_KG_M, 2), "brackets": len(b),
-            "brackets_kg": round(len(b) * BRACKET_KG, 2), "floor_kg": round(floor().volume * RHO["HDPE"], 2),
+            "brackets_kg": round(len(b) * BRACKET_KG, 2), "floor_kg": round(floor().volume / FLOOR_T * TRAY_KG_M2 * 1e-6, 2),
             "tray_kg": round(tray().volume / TRAY_T * TRAY_KG_M2 * 1e-6, 2)}
 
 
 def cut_list():
-    """(count, length mm) of every 20 x 20 rail, longest first, the mast with them; the post and the L2's rail piece are 20 x 40."""
+    """(count, length mm) of the frame's rails, longest first, the mast with them. The front post, the L2's pieces, the ties and the bumper bar are in other files: make_files.shopping()."""
     lengths = [v[1] for k, v in rails().items()]
     return sorted(((lengths.count(v), v) for v in set(lengths)), key=lambda t: -t[1])
 

@@ -14,6 +14,7 @@ and what is really proven.
 | [How the robot works](docs/how-it-works.md) | one delivery from start to end, what happens when something fails, and how sure we are |
 | [The current design](docs/current-design.md) | the newest cart drawing and how it sees, and why it is not ready to build |
 | [The cart, explained](docs/cart-explained.md) | how the cart drives, stops and gets its power, why each part, and how sure we are |
+| [The readings the cart needs](docs/readings-the-cart-needs.md) | what every program waits for, what sends it on the real cart, and what nobody has written yet |
 | [Reports by subject](docs/reports/README.md) | every dated test and measurement, 2 December on |
 | [Ideas we tested](docs/ideas/README.md) | what we tried, what we kept and what did not work, with a one-page template for the next one |
 
@@ -46,9 +47,11 @@ As of 26 December 2026. **No cart is built and nothing has been tried on hardwar
 | Stopping when a sensor or command goes silent | **calculated**: code tests, and a run in ROS 2 on a computer; no real sensor | [current design](docs/current-design.md#how-it-sees-and-stops) |
 | Driving by hand: one checked gamepad over keyboard over autonomy; a dead pad stops the cart ([how](docs/drive-by-hand.md)) | **calculated**: tests with a pretend gamepad, also on real ROS 2; no real gamepad tried | `python tests/teleop_mux_check.py`, `cart_perception/test/test_hand.py`, `test_pads.py` |
 | The cart's log: why did it stop ([how](docs/cart-log.md)) | **calculated**: the real recorder with made-up messages; not on the cart | `tests/test_cart_log.py`, `tests/cart_log_check.py` |
+| The loop that learns from every drive: what failed, why, what changed, and a test case of it ([how](tools/drive_loop/README.md)) | **simulated**: named the cause of 21 of 27 new drives from the cart's own log; no real drive yet | [report](docs/reports/2026-12-30-drive-loop/README.md) |
 | Campus route map and its link to Andre's rerouting | **calculated**: map made and checked, connection tried on ROS 2; no route is re-planned on the cart yet | [routing](docs/wiki/Routing-Interface.md) |
 | Python driving the Unity cart through its camera | **calculated**: tests pass without Unity; the two were never connected | [Python bridge](docs/unity/python-bridge.md) |
-| Knowing where it is, motor driver | **missing** | [architecture](docs/architecture.md#the-gaps-that-matter-most) |
+| Knowing where it is | **simulated** in a light simulator of its own; on the real cart nothing feeds it | [cart_navigation](cart_navigation/README.md) |
+| Programs for the motors and every sensor of the real cart | **missing** on `main`, some being written | [what each program waits for](docs/readings-the-cart-needs.md) |
 | Stereo depth, a camera that names what it sees | **missing** | [sensors](docs/sensors.md) |
 
 ## Quickstart: the campus in Unity (simulation only)

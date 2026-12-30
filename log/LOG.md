@@ -1,31 +1,8 @@
 # Log (newest first, never edited after the fact)
 
-## 2026-12-30 (can one Raspberry Pi 5 run the whole cart) · Claude, for Jih · feat/pi5-load-test
-Goal: Jih, 29 Dec: "write a load test for the Raspberry Pi 5 running Nav2, position and routing together: CPU, memory, temperature and worst-case delay, with a pass
-line set first", and on 30 Dec "Check the Pi first". The parts are bought from 10 January.
-Did: `tools/pi5_load/`: one command that plays a whole trip to every program of the cart, plants obstacles, and holds the run against a pass line committed before the first run.
-A second agent tried to break it and found ten things; the ones in the test are repaired.
-Evidence, A CLOUD COMPUTER WITH MADE-UP SENSORS, NOT TESTED ON HARDWARE: at a Pi's likely speed (every core 2.1 times slower) a whole trip of 325 m passes every line: worst lidar reading to answer 0.133 s of 0.20, 1.64 GB of 3.0, cores 52 % of 70.
-At the slow end of the estimate (3.1 times) the stops are in time, 0.166 s, but the cores are at 78 %: not passed. Slower than that single answers come too late, up to 0.31 s at 3.6 times. Giving the stop programs
-priority and leaving out `lidar_obstacles` brought them under 0.19 s in three of three one-minute pairs, but one answer of a whole trip still took 0.256 s. Driven live, both slowed trips called a person at 253 m, unsure of the position; at full speed two of three arrived. 15 tests pass.
-Found: a raw saved 3D map is far too big for a Pi of any size (about 270 bytes a point while it loads), it must be thinned on a laptop first. `lidar_obstacles` does work
-nobody uses while there is no Jetson. No launch file gives the stop programs priority. nav2_route refuses the committed route graph for its empty fields (known since 26 Dec).
-Not touched: the cart's own programs and launch files, and `exam/`.
-Next: run the one command on the real Pi 5 the day it arrives, before anything is bolted down.
-
-## 2026-12-30 (one exam for the whole trip: 68 of 100 lost) · Claude, for Jih · feat/whole-trip-exam
-Goal: Jih, 29 Dec: "Build one repeatable exam for the whole SULB to Calumet Hall trip using the code on main today [...] Write the pass line and freeze the exam before running it."
-Did: `exam/`: Nav2, the position program, route_feed and the safety monitor from a checkout of this repo, unchanged and in real time, in a simulated campus with slab edges, shoves, GPS gaps of 5, 10, 20
-and 40 s, GPS lies, people and parked objects. Every guess is in `exam/guesses.yaml`. Rules, seeds and code were frozen by checksum (`exam/freeze.py`) before the run. Nothing on main was changed.
-Result, simulation only, main at `ddb6b2e`, seeds 7100 to 7199: 68 of 100 trips lost (95 % range 58 to 76), 4 of them dangerous (1.6 to 9.8), all after shoves, which it deals out seven times as often as thought. The line was 4 and none: **not passed**. Slab edges cost
-23 trips; other parked cars than on the map 16, GPS lies 14; standing at a parked object or on an open walk 5; shoves 4; GPS gaps 3; the top of a kerb ramp taken for a drop 2; 1 unclear.
-In 27 of the 34 trips lost over the position, the position was right to within 0.5 m when the cart called a person.
-Mistakes of mine on the way: version 1 was stopped after 9 trips because simulated walkers got stuck against the cart; the frozen rules that name a cause named 20 trips wrongly, so the ranking above is a second
-one, made after the run (`exam/causes_after.py`); the frozen one stands beside it in the report. Which trips were lost is the same in both.
-A second agent checked the numbers and the text and found ten faults; they are corrected.
-Evidence: `docs/reports/2026-12-30-trip-exam/`; `python -m pytest exam/tests`, 103 passed; the drives' recordings are in the project files, not here.
-Not done: no fix, as asked. The causes rest on guesses (BLOCKERS). The redrawn cart and a Raspberry Pi's speed are not in it. How often the same trip ends differently was not measured.
-Next: a fix is compared on paired trips with development seeds, then confirmed by somebody else on seeds from 7200 on.
+**New entries go into a file of their own in [`entries/`](entries/), one per pull request, named `YYYY-MM-DD-HHMM-what.md` (UTC).** This page is
+closed since 30 Dec 2026: every pull request wrote at its top, so every merge made all the others clash.
+The newest ten: `ls -r log/entries/*.md | head -10 | xargs tail -n +1`. What came before is below.
 
 ## 2026-12-30 (the kerb check gives one figure on every computer) · Claude, for Jih · fix/kerb-same-everywhere
 Goal: the campus check failed pull requests by chance: on one map 2.51 or 2.61 % guessed kerbs, limit 2.6 % then, depending on the computer GitHub gave it.

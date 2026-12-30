@@ -16,6 +16,8 @@ from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.actions import Node
 
+from cart_perception import messages
+
 
 def generate_launch_description():
     params = yaml.safe_load(open(os.path.join(get_package_share_directory("cart_description"), "params", "cart.yaml")))
@@ -34,6 +36,7 @@ def generate_launch_description():
     top = max(body["mast"]["z_max"] + 0.025, (l3["pose"][2] + 0.05) if l3 else 0.0) + 0.05     # the cart's height plus 5 cm
     has_3d = LaunchConfiguration("lidar3d")
     return LaunchDescription([
+        *messages.on_this_computer(),
         DeclareLaunchArgument("use_sim_time", default_value="false"),
         DeclareLaunchArgument("detector", default_value="none"),
         # ai:=false leaves out the camera node (the Jetson's half): driving and stopping must not depend on it

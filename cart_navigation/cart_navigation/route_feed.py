@@ -19,7 +19,8 @@ the route, if it looks along it. Put down at the end of the route, it has arrive
 pushed, ends the trip as it does on the way. No word about the lock counts as locked, as in the mux, but no press of Start brings that
 program back, so it is one of the missing ones.
 
-While the position isn't sure the cart stands, and after 30 s of that a person is called. When Nav2 finds no way to a goal, up to
+While the position isn't sure the cart stands, and after `unsure_for` s of that (30, unless the launch
+file says otherwise) a person is called. When Nav2 finds no way to a goal, up to
 four others a little nearer or farther are tried first.
 
 Whatever ends the trip also cancels Nav2's goal, so "needs a person" means that the cart stands. If this program dies, the cart
@@ -55,7 +56,7 @@ LISTEN_AGAIN, RESET, GIVE_UP = 9.0, 13.0, 40.0         # s of waiting at the sta
 LOCK_SILENT = 1.0                                      # s without a word about the lock (20 a second). The mux shuts Nav2 out after 0.5 s already
 BACK_ON = (3.0, 10.0, 30.0, 9999.0)                   # m each way in which the cart is looked for after somebody drove it by hand, nearest first
 PUSHED = 2.0                                           # m/s: nobody pushes or drives the cart by hand faster than this
-SURE_AGAIN, UNSURE_FOR = 1.0, 30.0                     # s: so long sure before the cart goes on; so long unsure before a person is called
+SURE_AGAIN, UNSURE_FOR = 1.0, 30.0                     # s: so long sure before the cart goes on; so long unsure before a person is called, unless the launch file says otherwise
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 COSTMAPS = {"local": "/walk_map", "global": "/walk_map_wide"}
 PRESS_START, SURE_PLACE = "someone to press Start", "a sure position"
@@ -88,6 +89,7 @@ class RouteFeed(Node):
         self.tf_listener = TransformListener(self.tf, self)
         self.state, self.number, self.goal_handle = "", 0, None
         self.listened_again = self.was_reset = False
+        self.unsure_for = self.declare_parameter("unsure_for", UNSURE_FOR).value
         self._new_trip()
         self.create_timer(.25, self._tick)
 
@@ -305,7 +307,7 @@ class RouteFeed(Node):
                 if self.goal_handle is not None:
                     self.goal_handle.cancel_goal_async()
                 self._say("standing: not sure where the cart is")
-            elif now - self.unsure_since > UNSURE_FOR:
+            elif now - self.unsure_since > self.unsure_for:
                 self._end("needs a person: not sure where the cart is")
         elif self.unsure_since is not None:
             self.sure_since = self.sure_since or now
