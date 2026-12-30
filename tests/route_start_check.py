@@ -8,7 +8,8 @@ The pretend Nav2 drives straight to every goal it is given, on /cmd_vel_auto; th
 person's 40 s of patience are 4 s here (GIVE_UP), and the cart does 2 m/s, so that a trip of 30 m is over soon.
 
 A case that fails while the pretend sensors were silent for 0.4 s says nothing about the programs: a computer that busy locks a real cart too. It
-is driven once more, alone, and that one counts. The line says how long they were silent.
+is driven again, alone, until it says something, AGAIN times at most; still nothing is a failure. A case that fails with the sensors awake counts at once. The line says how
+long they were silent.
 """
 from __future__ import annotations
 
@@ -36,6 +37,7 @@ from sensor_msgs.msg import PointCloud2
 from std_msgs.msg import Bool, Empty, String
 from tf2_msgs.msg import TFMessage
 
+AGAIN = 4
 DRIVE_AGAIN = 3                                        # exit code of a case that says nothing
 VOID = 0.4                                             # s that the pretend sensors may fall silent: from 0.5 s on hand_drive locks the cart, and is right
 GIVE_UP, LONG = 4.0, 9.0                               # s: route_feed's patience in this check, and well over twice that
@@ -404,10 +406,16 @@ def main() -> int:
             code = running.pop(k).returncode
             void += [k] * (code == DRIVE_AGAIN)
             failed += code not in (0, DRIVE_AGAIN)
-    for k in void:                                     # once more, with nothing beside it, and that one counts
-        failed += start(CASES[k], args.domain + k).wait() != 0
+    for k in void:                                     # with nothing beside it
+        failed += again(CASES[k], args.domain + k) != 0
     print(json.dumps({"cases": len(CASES), "failed": failed, "driven_again": len(void)}))
     return int(failed > 0)
+
+
+def again(case, domain: int) -> int:
+    """Its exit code as soon as it says something"""
+    codes = (start(case, domain).wait() for _ in range(AGAIN))
+    return next((code for code in codes if code != DRIVE_AGAIN), DRIVE_AGAIN)
 
 
 def start(case, domain: int) -> subprocess.Popen:
