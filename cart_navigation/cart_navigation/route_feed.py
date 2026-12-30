@@ -2,12 +2,19 @@
 
 In:  /route (nav_msgs/Path, latched: the Route Server's answer, or a file), /walk_map and /walk_map_wide (latched),
      /local_costmap/costmap, /global_costmap/costmap, /nav/points, /perception/safety, tf,
-     /position/state ("sure" or why not; without a position program nobody asks)
+     /position/state ("sure" or why not; without a position program nobody asks),
+     /drive/auto_locked (hand_drive's lock: while it is on, the mux lets nothing of Nav2's through)
 Out: goals for Nav2 (navigate_to_pose), /mission/state (String): "waiting for ...", "driving to ...", "arrived", "needs a person: ..."
 
 Start check: both costmaps really show the walk map, the lidar's points and the safety monitor's word are fresh, the position is
 known, and the cart stands at the start of the route and looks along it: it never turns round by itself, someone walks beside it.
 A program can miss the walk map while it starts; then Nav2 is reset once. After 40 s of waiting a person is called.
+
+Start: the cart waits for as long as it takes until somebody presses Start (hand_drive's lock goes off), and Nav2 gets no goal before.
+Nobody is called for that, nor for what is up to whoever has the cart meanwhile: where it stands. A program or a sensor that is missing
+still calls a person after 40 s. When the lock comes on during a trip, Nav2's goal is cancelled; after the next Start the cart goes on by
+itself from wherever it stands on the route, if it looks along it. No word about the lock counts as locked, as in the mux, but no press of
+Start brings that program back, so it is one of the missing ones.
 
 While the position isn't sure the cart stands, and after 30 s of that a person is called. When Nav2 finds no way to a goal, up to
 four others a little nearer or farther are tried first.
@@ -32,7 +39,7 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from sensor_msgs.msg import PointCloud2
-from std_msgs.msg import String
+from std_msgs.msg import Bool, String
 from tf2_ros import Buffer, TransformException, TransformListener
 
 from cart_navigation.costmap_check import free, shows_map
@@ -42,9 +49,14 @@ AHEAD, FARTHEST, AGAIN = 8.0, 10.5, 4.5                # m: how far ahead a goal
 NEAR_END = 1.4                                         # m: so near to the end of the route is good enough when there is no way closer
 START_OFF, START_TURNED = 1.0, math.radians(60)        # so far from the route's start, or turned so far, a trip does not begin
 LISTEN_AGAIN, RESET, GIVE_UP = 9.0, 13.0, 40.0         # s of waiting at the start
+LOCK_SILENT = 1.0                                      # s without a word about the lock (20 a second). The mux shuts Nav2 out after 0.5 s already
+BACK_ON = (3.0, 10.0, 30.0, 9999.0)                   # m each way in which the cart is looked for after somebody drove it by hand, nearest first
 SURE_AGAIN, UNSURE_FOR = 1.0, 30.0                     # s: so long sure before the cart goes on; so long unsure before a person is called
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 COSTMAPS = {"local": "/walk_map", "global": "/walk_map_wide"}
+PRESS_START, SURE_PLACE = "someone to press Start", "a sure position"
+STANDS, LOOKS = "the cart to stand ", "the cart to look along the route"
+UP_TO_THE_DRIVER = (PRESS_START, SURE_PLACE, STANDS, LOOKS)      # while the lock is on, nobody is called for these
 
 
 class RouteFeed(Node):
@@ -60,6 +72,8 @@ class RouteFeed(Node):
         self.create_subscription(PointCloud2, "/nav/points", lambda _: self._hear("lidar points"), qos_profile_sensor_data)
         self.create_subscription(String, "/perception/safety", self._safety, 10)
         self.create_subscription(String, "/position/state", self._position_state, LATCHED)
+        self.create_subscription(Bool, "/drive/auto_locked", self._lock, 10)
+        self.locked = True
         self.position_state = ""                       # empty: nothing here says how sure the position is
         self.pub = self.create_publisher(String, "/mission/state", LATCHED)
         self.nav = ActionClient(self, NavigateToPose, "navigate_to_pose")
@@ -73,6 +87,7 @@ class RouteFeed(Node):
 
     def _new_trip(self):
         self.began, self.ready_for, self.over = time.monotonic(), 0, False
+        self.on_the_way = False                        # it has driven a piece of this trip: it may go on from the middle of the route
         self.s, self.goal = 0.0, None                  # metres along the route: the cart, and Nav2's goal
         self.last_place, self.lost_since, self.goal_moved, self.failed = None, None, -math.inf, []
         self.unsure_since, self.sure_since = None, None
@@ -97,6 +112,16 @@ class RouteFeed(Node):
         self.position_state = m.data
         self._hear("the position program")
 
+    def _lock(self, m):
+        self.locked = m.data
+        self._hear("the lock")
+
+    def _shut_out(self) -> str | None:
+        """What keeps Nav2 from driving the cart: nobody pressed Start, or the program that says so is silent. None: nothing"""
+        if not self._fresh("the lock", LOCK_SILENT):
+            return "the program for driving by hand"
+        return PRESS_START if self.locked else None
+
     def _unsure(self):
         return bool(self.position_state) and not (self.position_state.startswith("sure") and self._fresh("the position program"))
 
@@ -107,9 +132,12 @@ class RouteFeed(Node):
             self.get_logger().error(f"ignored what came on /route: {e}")
             return
         running, self.route = self.goal is not None and not self.over, route
-        if not running:
+        if not running or self.unsure_since is not None:
             if self.over:
                 self._new_trip()
+            elif running:
+                self._wait_again()                     # it stands because it isn't sure of its place: a new route changes nothing about that
+            self.s = 0.0                               # the cart is looked for on the new route when it goes on
             return
         place = self._place()                          # rerouted on the way: only onto a route that passes here, the way the cart looks
         s, off = route.nearest(*place[:2]) if place else (0.0, math.inf)
@@ -152,12 +180,15 @@ class RouteFeed(Node):
         if place is None:
             out.append("the position")
         elif self.route is not None:
-            if math.dist(place[:2], self.route.at(0)) > START_OFF:
-                out.append("the cart to stand at the start of the route")
+            if self.on_the_way:
+                if self._back_on(place) is None:
+                    out.append(STANDS + "on the route and look along it")
+            elif math.dist(place[:2], self.route.at(0)) > START_OFF:
+                out.append(STANDS + "at the start of the route")
             elif angle_between(place[2], self.route.heading(1.0)) > START_TURNED:
-                out.append("the cart to look along the route")
+                out.append(LOOKS)
         if self._unsure():
-            out.append("a sure position")
+            out.append(SURE_PLACE)
         out += [n for n in ("lidar points", "the safety monitor") if not self._fresh(n)]
         if not self.nav.server_is_ready():
             out.append("Nav2")
@@ -170,12 +201,31 @@ class RouteFeed(Node):
                 frame = self._place(self.grids[name].header.frame_id)
                 if frame is None or shows_map(self.grids[name], self.grids[walk], frame) is False:
                     out.append(f"the walk map in the {name} costmap")
-        return list(dict.fromkeys(out))
+        shut_out = self._shut_out()
+        return list(dict.fromkeys([*out, *([shut_out] if shut_out else [])]))
+
+    def _back_on(self, place) -> float | None:
+        """The metre of the route on which the cart stands and looks along it, the nearest one to where it was; None: on none"""
+        for far in BACK_ON:
+            s, off = self.route.nearest(*place[:2], self.s - far, self.s + far)
+            if off <= START_OFF and angle_between(place[2], self.route.heading(s + .5)) <= START_TURNED:
+                return s
+        return None
 
     def _start(self):
-        missing, waited = self._missing(), time.monotonic() - self.began
+        missing, now = self._missing(), time.monotonic()
+        if PRESS_START in missing and all(m.startswith(UP_TO_THE_DRIVER) for m in missing):
+            self.began = now                           # a person has the cart: no reason to call one
+        waited = now - self.began
         self.ready_for = 0 if missing else self.ready_for + 1
         if self.ready_for >= 4:                        # everything there for a second
+            if self.on_the_way:
+                place = self._place()
+                back = self._back_on(place) if place else None
+                if back is None:
+                    return                             # moved a moment ago: the next look tells
+                self.s = back
+            self.on_the_way = True
             self._send_next()
             return
         if missing:
@@ -190,7 +240,7 @@ class RouteFeed(Node):
                 order = ManageLifecycleNodes.Request
                 self.nav2.call_async(order(command=order.RESET)).add_done_callback(
                     lambda _: self.nav2.call_async(order(command=order.STARTUP)))
-        if waited > GIVE_UP:
+        if missing and waited > GIVE_UP:
             self._end("needs a person: still waiting for " + ", ".join(missing))
 
     # ---- driving
@@ -227,10 +277,26 @@ class RouteFeed(Node):
                     self._send_next()
         return self.unsure_since is not None or self.over
 
+    def _stand_while_locked(self) -> bool:
+        """True when Nav2 was shut out during a trip: its goal is taken back, and the trip waits as it did before its start."""
+        if self._shut_out() is None:
+            return False
+        if self.goal_handle is not None:
+            self.goal_handle.cancel_goal_async()
+        self._wait_again()
+        self._start()
+        return True
+
+    def _wait_again(self):
+        """Back to waiting, in the middle of a trip"""
+        self.goal, self.number = None, self.number + 1           # the answer to the cancelled piece is nobody's business
+        self.last_place, self.lost_since, self.unsure_since, self.sure_since, self.failed = None, None, None, None, []
+        self.began, self.ready_for = time.monotonic(), 0
+
     def _step(self):
         if self.goal is None:
             self._start()
-        elif self._stand_until_sure():
+        elif self._stand_while_locked() or self._stand_until_sure():
             pass
         elif self._follow():
             left, now = self.goal - self.s, time.monotonic()
@@ -272,7 +338,7 @@ class RouteFeed(Node):
 
     def _answered(self, handle, number, last):
         if self.over or number != self.number:         # too late: the trip ended or a newer piece is on its way
-            if handle.accepted and (self.over or self.unsure_since is not None):
+            if handle.accepted and (self.over or self.unsure_since is not None or self.goal is None):
                 handle.cancel_goal_async()
         elif not handle.accepted:
             self._end("needs a person: Nav2 refused the goal")

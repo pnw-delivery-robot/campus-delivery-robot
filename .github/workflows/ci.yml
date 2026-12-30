@@ -153,7 +153,7 @@ jobs:
           else
             changed=$(git diff --name-only "$BEFORE" HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD)
           fi
-          if echo "$changed" | grep -qE '^(cart_[a-z_]+/|tools/wasd_teleop\.py$|tests/teleop_|environment\.yml$|params/|\.github/workflows/)'; then
+          if echo "$changed" | grep -qE '^(cart_[a-z_]+/|tools/wasd_teleop\.py$|tests/(teleop|route_start)_|environment\.yml$|params/|\.github/workflows/)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - uses: mamba-org/setup-micromamba@v2
         if: steps.diff.outputs.run == 'true'
@@ -172,6 +172,10 @@ jobs:
         if: steps.diff.outputs.run == 'true'
         shell: bash -el {0}
         run: source install/setup.bash && python tests/teleop_quit_check.py | tee teleop_quit.json
+      - name: A trip waits for Start, and goes on after somebody drove by hand
+        if: steps.diff.outputs.run == 'true'
+        shell: bash -eo pipefail -l {0}
+        run: source install/setup.bash && python tests/route_start_check.py
 
   cad:
     runs-on: ubuntu-latest
