@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (the wiring check in a sixth of the time) · Claude, for Jih · perf/wiring-check
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: `faults.py`, the check of every fault in the drawn stop circuit, asked for the state of each wire and contact again in every pass, 387 million times. Now it works
+them out once per round and follows a list of neighbours. No rule, fault or limit changed. It now stops with an error if the relays never come to rest; before, it went on.
+Evidence, sums on a drawing, nothing built: the same printed table to the byte in all three modes, every pair of faults included; about 170 s before, 25 s after, on a 4-core cloud computer.
+A same table proves little: two wrong solvers print it too (found by a second agent). So `solver_check.py` runs the old solver beside the new one and compares every relay after every
+step: every single fault and some 60 pairs in three circuits, 2.1 million steps, no difference, and eight planted wrong solvers are all caught. A sample of it runs in every wiring check.
+Corrected: `faults.txt` was older than its program: 79 lines had the start test's old messages. No fault changed from held to not held.
+For the wiring thread: a new relay or radio stop goes into `E`, `COIL` and `ARM` as before.
 ## 2026-12-30 (the copy check misses fewer copies) · Claude, for Jih · fix/copy-detector
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
 Did: `tools/quality` compared the telling pieces of two functions with all their pieces, so an exact copy made of everyday code went unseen, such as a 27-line function
