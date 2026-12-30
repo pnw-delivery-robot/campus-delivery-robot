@@ -5,7 +5,7 @@
 | State | running |
 | Who | Claude, for Jih ("i dont want the robot getting stuck or tipped. say 5-10 for every 100 trips", 30 December 2026) |
 | Tool and version | our own position program, changed; no new package |
-| Where it ran | computer only: a quick simulator without ROS for trying things out, and the [trip exam](https://github.com/pnw-delivery-robot/campus-delivery-robot/tree/feat/whole-trip-exam/exam) version 2 for the result. Never on the cart |
+| Where it ran | computer only: a quick simulator without ROS for trying things out, and the [trip exam](../../exam/README.md) version 2 for the result. Never on the cart |
 
 ## Part 1: before the run
 
@@ -37,6 +37,6 @@ Written on 30 December 2026, commit: the one that added this page.
 Added before any result was opened (30 December, 08:25 UTC), because the examiner found two loose phrases: "lost over the position" means that the last thing that went wrong was the position, by the exam's
 own `causes_after.py`, or, where that script has no word for it, by reading the trip's log; "clearly fewer" means that at least 4 more of the 24 pairs are saved from it than are newly lost to it.
 
-**The run was started twice** (30 December, 09:25 UTC). The first one, on seeds 7200 to 7223, was stopped after 7 of 48 trips, 3 with the switches on. In one of those (7202) a caster jammed at a slab
+**The run was started twice** (30 December, 09:11 UTC). The first one, on seeds 7200 to 7223, was stopped after 7 of 48 trips, 3 with the switches on. In one of those (7202) a caster jammed at a slab
 edge, the wheels slipped 0.4 m, and the cart stayed unsure for good. In the exam a jammed cart never comes free, so that trip was lost either way, but on a real walk it would come free and still
 stand there. We changed that, and the seeds moved to 7210 to 7233. Of the 7 trips, 2 of 4 arrived before the change and 2 of 3 with it; they count for nothing here.
