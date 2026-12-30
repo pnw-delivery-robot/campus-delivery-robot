@@ -86,4 +86,4 @@ This file is the same list for people reading the repo; it is refreshed when a g
 - Nothing looks behind the cart; an open frame keeps no rain off.
 - Curb sensing by two-zone VL53L1X and braking at the params' limit exist only in simulation.
 - Without a shell the electronics are in the weather.
-- The ceiling is $3,500 in all since 29 Dec 2026; [the parts list](parts-list.csv) adds up to $3,287, about a fifth of it in lines with a guess.
+- The ceiling is $3,500 in all since 29 Dec 2026; [the parts list](parts-list.csv) adds up to $3,357: a quarter of it from shop pages stored before 30 Dec, $23 a guess.

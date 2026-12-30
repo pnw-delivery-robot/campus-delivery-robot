@@ -92,7 +92,7 @@ body:                          # frame + deck + battery + electronics + bucket +
   mast: {x: -0.450, y: 0.0, z_max: 0.825}   # rear post, 20 x 20 rail: GPS antenna on top, E-stop button below it. PROVISIONAL (D-031): straight against the back of both rear cross rails, one screw through it into each; its middle is 10 mm behind the frame's rear end. -0.4532 until 29 Dec, on two plates
   bumper: {thickness: 0.015, height: 0.020} # firm foam on the front face of the bar between the two anti-tip arms (anti_tip below), so foam and not an arm meets a leg. PROVISIONAL (D-031): its whole 15 mm stands ahead of the wheels, the arms and the bar; the strength review asked for 30 mm of foam
   com: [-0.103, 0.0, 0.266]     # from tools/placement_search.py: part masses, CAD volumes and the layout in components.yaml. PROVISIONAL (D-031); [-0.097, 0, 0.271] until 27 Dec
-  mass: 16.87                  # everything except the wheels and casters: the same sum, published weights and CAD volumes where there are any, nothing weighed. PROVISIONAL (D-031).
+  mass: 16.88                  # everything except the wheels and casters: the same sum, published weights and CAD volumes where there are any, nothing weighed. PROVISIONAL (D-031).
                                # 30 Dec 2026, the 3,500 USD redraw: 18.85 before (cart 22.51). Less: square tube and foot plates, floor of corrugated sheet, smaller battery, lighter rail and
                                # box, no camera and no lights in the first build. More: the foam block, a fourth relay, two more brake resistors, slot nuts and brackets at a fairer weight
 

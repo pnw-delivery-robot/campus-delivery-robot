@@ -45,7 +45,7 @@ LID_NOTCH = (-205.0, 40.0, 15.0)       # cable notch low in the lid's left wall:
 REAR_LIGHT = (560.0, -33.0, 19.0)      # the rear light on its small plate on the rear mast: z, y of its middle, hole (Optronics MCL10RKB, grommet)
 REAR_LIGHT_PLATE = (-52.0, 10.0, 44.0) # that plate: from y, to y, height. Two M5 into the mast's rear slot
 MAST_CLIPS_Z = (435.0, 340.0, 245.0)   # cable clips for the E-stop's cables on the mast's left face, below the offcut that carries the button, at most 150 mm apart (Electrical)
-FENDER = (20.0, 2.0)                   # large washer M5 on each end of the bucket's angles: the 1/16 in tab alone bends when the cart is lifted by the bucket
+FENDER = (20.0, 1.3)                   # large washer M5 on each end of the bucket's angles: the 1/16 in tab alone bends when the cart is lifted by the bucket
 COVER_T = 4.0                          # splash covers: the lid's corrugated polypropylene. Plastic on purpose: the Pi's Bluetooth antenna is under it
 PI_ANTENNA_CLEAR = 20.0                # no metal within this of the Pi's antenna corner, above the floor (Electrical)
 
@@ -255,7 +255,7 @@ def bucket_parts(b):
     under = z1 + hf.BUCKET_ANGLE[1]
     for i, x in enumerate(hf.numbers()["bucket_x"]):         # one screw at each end of an angle, four through the bucket's floor into lock nuts under it
         for sy, side in ((1, "left"), (-1, "right")):
-            at = bd.Pos(x, sy * (params.mm(F["y"]) / 2 - 10), under)                 # M5 x 8 on a LARGE 2 mm washer (round 10): it reaches the upright leg, so the thin tab is not bent when the cart is lifted by the bucket
+            at = bd.Pos(x, sy * (params.mm(F["y"]) / 2 - 10), under)                 # M5 x 8 on a LARGE washer (round 10; the shop's are 1.3 mm thick, 2 was drawn until 30 Dec): it reaches the upright leg, so the thin tab is not bent when the cart is lifted by the bucket
             d, t = FENDER
             parts.append(part(at * bd.Pos(0, 0, t / 2) * (bd.Cylinder(d / 2, t) - bd.Cylinder(2.7, t)), style.METAL, f"washer_angle_{i}_{side}"))
             parts.append(part(at * bd.Pos(0, 0, t) * (bd.Pos(0, 0, -4) * bd.Cylinder(2.5, 8) + bd.Pos(0, 0, 1.375) * bd.Cylinder(4.75, 2.75)),

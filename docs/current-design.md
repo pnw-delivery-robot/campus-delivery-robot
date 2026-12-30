@@ -13,7 +13,7 @@ wheels at the very front hang above the ground and only touch it when the cart t
 | | On paper |
 | --- | --- |
 | Size | 757 x 554 x 868 mm |
-| Price | about 3,287 USD of 3,500, with the lab's tools ([shopping list](parts-list.csv)) |
+| Price | 3,357 USD of 3,500, with the lab's tools ([shopping list](parts-list.csv)) |
 | Weight | 20.5 kg empty, limit 23.0 kg ([D-032](../log/DECISIONS.md)); up to 5 kg of cargo on top of that |
 | Drive wheels | goBILDA, 192 mm, rubber on a plastic core, no air |
 | Rear casters | 6 in, rubber |

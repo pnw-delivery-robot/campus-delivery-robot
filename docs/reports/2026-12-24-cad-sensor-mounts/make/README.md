@@ -63,7 +63,7 @@ Countersink = widen the hole's mouth into a cone, so a flat screw head sits leve
 | `print_c1_stool.stl` | 1, top face down as in the file; needs support under the foot | 74 g |
 | `print_switch_panel.stl` | 1, flat. **Not before both real buttons and the main switch have been measured:** change the holes in the drawing first if they differ | 35 g |
 | `print_brake_cover.stl` | 2. Goes round the brake against splashes; the long opening faces down. **A brake coil makes 11.5 W of heat inside it: test 0a says if ASA stands that** | 10 g each |
-| `print_tof_block.stl` | 3: two for the cart, one to break in test 3; as it stands, little support | 43 g each |
+| `print_tof_block.stl` | 3: two for the cart, one to break in test 3; as it stands, hollow and open below, little support | 30 g each |
 
 Weights are for solid plastic. Use at least 5 walls and 50 % infill, or solid: the strength check assumed solid. A printer bed of 180 x 180 mm is enough for all of them.
 
@@ -153,7 +153,7 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | M4 x 65 socket head | M4 lock nut | 8 | the four long screws of each drive side 8 |
 | M4 x 16 flat head | M4 lock nut | 8 | outer bearing block to the outer plate 8 |
 | M4 x 10 flat head | - | 8 | motor plate to the motor 8 |
-| M4 x 14 button | - | 8 | hub to wheel 8 |
+| M4 x 16 button | - | 8 | hub to wheel 8 |
 | M4 x 20 socket head | wedge-lock washer M4, a pair | 6 | inner bearing block, from the motor's side 6 |
 | M4 x 8 socket head, comes with the brake | - | 6 | brake to its plate 6 |
 | M5 x 8 button | - | 22 | webs into the front cross rail 8, 3D LiDAR's plate to its two rail pieces 4, 3D LiDAR's two side plates 10 |
@@ -161,10 +161,10 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | M5 x 12 button | wedge-lock washer M5, a pair | 18 | anti-tip arms to the lower side rails 8, drive plates to the lower side rails 10 |
 | M5 x 16 button, class 8.8 or better | M5 lock nut | 8 | anti-tip arm to its angle piece 4, angle piece to the web 4 |
 | M5 x 25 button | wide washer M5, 15 mm across | 8 | front post, straight through each rail into the two cross rails behind it 4, rear mast, straight through into the two rear cross rails 2, stop button's rail piece to the mast 2 |
-| M5 x 10 button | steel washer M5, 20 mm across, 2 mm thick | 8 | casters, up into the rails 8 |
+| M5 x 10 button | steel washer M5, 20 mm across, 1.3 mm thick | 8 | casters, up into the rails 8 |
 | M5 x 20 | washer M5, 1 mm thick, 10 mm across | 6 | 2D LiDAR's printed stool to the rails 2, curb-sensor blocks to the front cross rail 4 |
 | M5 x 12 button | M5 lock nut + wide washer M5, 15 mm across | 4 | stops behind the foam block, through the box's side walls 4 |
-| M5 x 8 button | large washer M5, 20 mm across, 2 mm thick | 4 | the bucket's two angles to the top side rails 4 |
+| M5 x 8 button | large washer M5, 20 mm across, 1.3 mm thick | 4 | the bucket's two angles to the top side rails 4 |
 | M5 x 16 button, class 8.8 or better | M5 lock nut + wide washer M5, 15 mm across | 4 | bucket's floor to its two angles 4 |
 | M5 x 14 button | wide washer M5, 15 mm across | 4 | electronics tray, through its tabs and the floor into the lower side rails 4 |
 | M6 x 16 button, class 8.8 or better | - | 6 | anti-tip arm's lug into its block 2, web into the lower side rail's tapped end 2, anti-tip arms into the ends of the bumper's rail 2 |

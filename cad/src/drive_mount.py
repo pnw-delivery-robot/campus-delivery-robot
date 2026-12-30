@@ -36,7 +36,7 @@ BRAKE_AT = (105, 225, 345)                         # degrees round the shaft, of
 BLOCK_LEFT_OUT = (-1, -1)                          # is held by three screws, not four: this corner's hole (rear, low) stays empty and the nearest is 12.1 mm away
 TIE_SCREW = 20.0                                   # M6: through the drive plate into the tie rail's end (bore 5, tapped M6), threadlocker
 LOCK_M4 = (7.6, 4.4, 1.8)                          # Nord-Lock NL4 wedge washer pair: outside, inside, thickness
-CASTER_WASHER = (2.0, 20.0)                        # thickness and outside of the washers between the 8.5 mm holes and the M5 heads: parts review, 29 Dec
+CASTER_WASHER = (1.3, 20.0)                        # thickness and outside of the washers between the 8.5 mm holes and the M5 heads: parts review, 29 Dec; the shop's are 1.3 thick, 2 was drawn until 30 Dec
 CASTER_SCREW = 10.0                                # M5, up through a wide washer and the caster's plate
 CASTER_PLATE = (66.0, 90.0, 4.0)                   # Blickle LKPA-POA 150G (and the rubber LKPA-VPA 150G): 66 x 90 mm (maker); its thickness is not given, 4 mm is assumed
 
@@ -272,7 +272,7 @@ def one_side():
     for i, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, -1), (-1, 1))):
         x, y = px + sx * hf.CASTER_BOLTS[0] / 2, py + sy * hf.CASTER_BOLTS[1] / 2
         plate -= hf.rod((x, y, z0 - ct - 1), Z, ct + 2, 8.5)
-        w, across = CASTER_WASHER                                # it covers the 8.5 mm hole; 4.0 mm in the slot with a 4 mm plate
+        w, across = CASTER_WASHER                                # it covers the 8.5 mm hole; 4.7 mm in the slot with a 4 mm plate
         out[f"washer_caster_{i}"] = (hf.rod((x, y, z0 - ct - w), Z, w, across) - hf.rod((x, y, z0 - ct - w - 1), Z, w + 2, 5.3), style.METAL, ())
         s = hf.rod((x, y, z0 - ct - w), Z, CASTER_SCREW, 5) + hf.rod((x, y, z0 - ct - w), (0, 0, -1), 2.75, 9.5)
         out[f"screw_caster_{i}"] = (s, style.DARK, ("lower_rail", "caster_rail"))

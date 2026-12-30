@@ -53,7 +53,7 @@ def wheel_body(side: int):
     for i, (x, z) in enumerate(corners):
         core -= at(ring(inner - 1, outer + 1, 4.2), x, z)
         grip -= at(ring(inner - 10, inner + 1, 4), x, z)
-        s = at(ring(outer - 14, outer, 4) + ring(outer, outer + 2.2, 7.6), x, z)
+        s = at(ring(outer - 16, outer, 4) + ring(outer, outer + 2.2, 7.6), x, z)
         screws.append((s, f"screw_wheel_{i}", style.DARK))
     kids = []
     for s, label, colour in [(tyre, "tyre", style.TYRE), (core, "wheel_core", style.HUB), (grip, "wheel_hub", style.METAL), (shield, "wheel_shield", "#FFFDF2"), *screws]:

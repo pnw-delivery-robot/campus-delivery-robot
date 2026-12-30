@@ -135,3 +135,5 @@ Smaller: the daily pull goes to the lower frame, the bore's edge gets broken for
 Tried and held: all 30 printed pages against the model, the cut-back arm (1.69), the 80 mm post (about 180 N at the button's top), the plate on the mast against wind, forward off 10 cm in 72 runs, 50 trips of fatigue on the shaft, being pinned against a wall (122 N), every wire of the stop loop, the motors and the brakes from end to end, and the prices of the mechanical parts.
 
 **Why we stopped here:** four rounds were agreed. Each still found something, the last one mostly missing words, screws and pack sizes; nothing in it changed the frame, the drive or the stop circuit. What is left needs real parts.
+
+**After the rounds:** every price was looked up at a shop on 30 Dec. The total went from 3,287 to 3,357 USD, the spare on the brakes from 25 g to 10.

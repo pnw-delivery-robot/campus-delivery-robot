@@ -187,6 +187,9 @@ def tof_block(i=0):
     for sy in (1, -1):                                       # gussets from the neck to the bolts
         s += bd.extrude(bd.Plane(origin=(FRONT - 26, 0, 0), x_dir=Y, z_dir=X) * bd.Polygon(
             (y + sy * 12, 216), (y + sy * 30, 216), (y + sy * 12, 242), align=None), 3.5, dir=X)
+    # hollow, open to the rail below it, 3 mm walls, 3.5 at the sides, thicker behind the board for its screws: the block carries 1 g. 13 g less each since 30 Dec 2026, 2.1 times the strength needed for a 50 N push (finite elements; 2.4 when solid)
+    room = [(FRONT - 23, RAIL_TOP - 1), (FRONT - 23, 245), (FRONT - 19, 249), (FRONT - 12, 234), (FRONT - 4, 222), (FRONT - 4, RAIL_TOP - 1)]
+    s -= prism(room, y - 9.5, y + 9.5)
     q, n, _ = tof_face(p, i, -5.7, -2.2)                     # groove for the solder tails, pins on the low edge
     s -= bd.Plane(origin=q, x_dir=Y, z_dir=n).location * bd.Box(30, 3.6, 5)
     for sy in (6.35, -6.35):

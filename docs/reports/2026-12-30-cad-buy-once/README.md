@@ -5,10 +5,10 @@ Jih, 29 Dec: 3,500 USD in all, stop circuit, cutting and tools included, no tax 
 
 | | Before (27 Dec) | Now | Aim |
 | --- | --- | --- | --- |
-| Price of everything | about 4,000, cutting and tools not in it | **3,287 USD**, about 746 of it in lines with a guess | 3,500 |
-| Empty weight | 22.51 kg | **20.55 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
+| Price of everything | about 4,000, cutting and tools not in it | **3,357 USD:** 2,530 read at the shops on 30 Dec, 804 from their pages as stored earlier, 23 a guess | 3,500 |
+| Empty weight | 22.51 kg | **20.56 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
 | Tipping: badly placed food behind the block, hard stop down a 1:12 ramp | 1.12 | **1.60** | 1.5 |
-| Two brakes holding the full cart on 1:12 | 1.86 | **2.00, 25 g to spare.** Standing askew on the ramp about 1.7 by the brakes alone; the tyres' scrub should bring the rest: test 13 | 2 |
+| Two brakes holding the full cart on 1:12 | 1.86 | **2.00, 10 g to spare.** Standing askew on the ramp about 1.7 by the brakes alone; the tyres' scrub should bring the rest: test 13 | 2 |
 | One brake alone | 0.93 | 1.00: does not hold | - |
 | Trips it tips over in, 1,500 simulated ones with something wrong in each | 12 (without the small front wheels in the model) | 0 (with them) | 0 |
 | Drop off a kerb that never tipped it, simulated | - | 8 cm. From 12 cm forwards, 10 backwards, it can tip with food in it: keep half a metre away | - |
@@ -28,7 +28,7 @@ Build it: [`build.md`](../2026-12-24-cad-sensor-mounts/build.md), [cut files, sa
 - **Stop loop in two cables:** the two halves that must never touch no longer share one. The motor commands go over a serial link with an isolator, as the RoboClaw's maker advises, not over USB.
 - **Plates:** all from one 1/8 in and one 1/4 in sheet, straight cuts and round holes, with printable layouts. The bearing plates of a side are drilled as one stack.
 - **The three circuit boards** have the sizes and holes of Electrical's own files (30 Dec): control 100 x 100, brakes 100 x 94 with a capacitor that stands 64 mm high, radio stop 90 x 62. The box's insides moved for them. The wiring goes to electrical for review; tray and lid are cut last.
-- **Weight:** the wires of K12 and of the second resistors added 0.14 kg, the real boards and a published weight of the fuse block 0.1, and the brakes fell to 1.98. So the foam block became hollow (0.10 kg), and the 2D LiDAR's stool stands on two screws in the front rail instead of three, without a rail and two brackets of its own (0.10 kg). A last check of all weights then gave 20.57.
+- **Weight:** the wires of K12 and of the second resistors added 0.14 kg, the real boards and a published weight of the fuse block 0.1, and the brakes fell to 1.98. So the foam block became hollow (0.10 kg), and the 2D LiDAR's stool stands on two screws in the front rail instead of three, without a rail and two brackets of its own (0.10 kg). A last check of all weights then gave 20.57. With what the shops really sell the foam strip is 29 g heavier and the wires 20 g, the large washers 19 g lighter; hollow curb-sensor blocks (26 g) keep the brakes at 2.00.
 - **Places** for the GPS board and the borrowed Jetson (the cart drives and stops without it).
 - **Not bought in this build:** camera, headlights, rear light. The camera's place stays free.
 
@@ -54,7 +54,7 @@ On hold (Jih). If it comes: both casters (41), the motor controller, which is to
 | 9b | **How hard people push or lean on it** | a steady 60 to 85 N (6 to 9 kg) sideways at the box's rim tips it ([study](tipping_and_edges.md)) | a person beside it, the label "do not lean, sit or climb" |
 | 10 | The GPS antenna's size, holes and bands | another antenna, 78 USD | when it comes |
 | 11 | The foam block stays in the box, nothing on top of it | tipping 1.19 or 1.26 instead of 1.60 | the words on it, and a look before each drive |
-| 12 | About 746 USD in lines with a guess: screws, wire, straps, connectors | the 213 left absorb one bad surprise, not two: with every guess at its worst about 3,800, and about 4,170 if the brakes fail too | the orders |
+| 12 | 804 USD come from shop pages stored before 30 Dec, 23 are a guess | the 143 left cover a small rise, not a big surprise: stronger brakes, if test 0a asks for them, are about 325 more and would go over | the orders |
 | 13 | The stop's soft start, capacitor C1. If it fails, brakes and resistors act together: 3.1 to 4.4 m/s2 on the flat, by how heavy the motors' insides turn, and badly placed food tips it from 4.35. Close: the small front wheels must catch it | a pitch forward onto the small wheels | test 13, and the Pi times every stop |
 
 ## Choices taken on the safe side, to be overruled

@@ -6,7 +6,7 @@
 
 It also holds the list to the drawing, line by line: everything in make/parts.csv is bought by ONE line of the list (or named below as not bought), and every
 line that names parts of the drawing still finds them there. `pieces` is how many of them the line was counted for: when the drawing needs more, this fails,
-and someone looks at the line (its pack, its price) before raising the number. No tax, no shipping. A price marked "guess" is one.
+and someone looks at the line (its pack, its price) before raising the number. No tax, no shipping. A price marked "guess" is one ("guess for 6.00 of it": only that much of the line).
 A line may cost 0 only where its price_basis starts with "lent".
 """
 from __future__ import annotations
@@ -45,7 +45,8 @@ def money(rows, limit):
         if not r["price_basis"].strip():
             faults.append(f"{r['id']} ({r['line']}) does not say where its price comes from")
         groups[r["group"]] += usd
-        guessed += usd if "guess" in r["price_basis"].lower() else 0.0
+        part = re.search(r"guess for ([\d.]+) of it", r["price_basis"])                 # a line of several things, one of them without a price read
+        guessed += float(part[1]) if part else usd if "guess" in r["price_basis"].lower() else 0.0
     total = round(sum(groups.values()), 2)
     if total > limit:
         faults.insert(0, f"OVER THE BUDGET by {total - limit:.2f} USD: {total:.2f} of {limit:.0f}")

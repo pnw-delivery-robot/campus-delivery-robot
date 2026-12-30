@@ -65,7 +65,7 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 - **Also the 2D LiDAR's stool,** on its two screws, a wooden block in the LiDAR's place: 5 kg back, forward, left, right. On paper 65 % of its strength, so it must not crack.
 - **Make:** print one. Turn an M2 x 5 into each of its two small holes once, with two fingers, and out again. Bolt it to a rail with its sleeves.
 - **Do:** hook the luggage scale where the sensor sits. Pull back, forward, left, right: 5 kg (11 lb), 10 seconds each. Then pull until it breaks.
-- **Pass:** no crack or white line at 5 kg, and it breaks above 10 kg. The computer says it has about 2.4 times the strength needed.
+- **Pass:** no crack or white line at 5 kg, and it breaks above 10 kg. The computer says it has about 2.1 times the strength needed (hollow since 30 Dec).
 - **Fail tells you:** a clean flat break between layers means the layers did not bond: hotter nozzle, no fan, warm enclosure. A break at the foot means thicker foot.
 
 ## 4. Does the post hold? (the important one)

@@ -71,7 +71,7 @@ These are the numbers in `params/cart.yaml`. x is measured forward from the driv
 | Cargo | a plastic box on the top rails, SSI Schaefer ELB4220, 400 x 300 x 220, with a 125 mm foam block in its front, rim at 0.607 m (30 Dec) | no lid, no lock |
 | Size | 0.757 × 0.554 × 0.868 m with the mast (25 Dec; 0.678 long before the anti-tip wheels) | from the CAD checks |
 | Anti-tip wheels (25 Dec, provisional) | two free 51 mm acetal discs 0.216 m ahead of the drive axle, 32 mm off the ground, on flat arms; the frame 30 mm forward on the axle | package S30 of the mechanical review, simulation and drawing only: `docs/reports/2026-12-25-anti-tip-s30/` |
-| Mass | 20.55 kg empty on paper (30 Dec), 25.55 kg with 5 kg of cargo; limit 23.0 kg empty (D-032, 26 Dec) | published weights and CAD volumes, about 2.6 kg still guessed, nothing weighed (`tools/placement_search.py`, `tools/gen_model.py`). This row said "17.0 kg empty, 22.0 kg with 5 kg of cargo" until 26 Dec: a first estimate of 2 Dec. The old 22.0 kg limit for the empty cart was taken from it by mistake |
+| Mass | 20.56 kg empty on paper (30 Dec), 25.56 kg with 5 kg of cargo; limit 23.0 kg empty (D-032, 26 Dec) | published weights and CAD volumes, about 2.6 kg still guessed, nothing weighed (`tools/placement_search.py`, `tools/gen_model.py`). This row said "17.0 kg empty, 22.0 kg with 5 kg of cargo" until 26 Dec: a first estimate of 2 Dec. The old 22.0 kg limit for the empty cart was taken from it by mistake |
 | Speed on slopes | 0.5 m/s (the curb detector's rule) | |
 
 ![The cart, CAD concept](../cad/renders/cart_iso.png)

@@ -276,6 +276,9 @@ def hand_sum():
             "assumed": {"m5_preload_n": M5_PRELOAD_N, "slip_friction": SLIP_MU, "slot_lip_mm_mpa": SLOT_LIP, "sideways_grip": SIDE_MU, "m5_class": "8.8", "axle_screw_class": "10.9"}}
 
 
+FOAM_KG = 0.036        # the strip the shops sell: EPDM, 3/4 x 5/8 in, 413 mm long, 18 lb/ft3 by the seller (30 Dec 2026). 15 x 20 mm at 60 kg/m3 was drawn, 7 g
+
+
 def weigh():
     """kg and middle (x, z) of what this file adds, for tools/placement_search.py. The wheel's weight is the maker's; screws and nuts as steel."""
     parts, _ = build()
@@ -284,7 +287,7 @@ def weigh():
     for k, s in parts.items():
         c = s.center(bd.CenterOf.MASS)
         kg = wheel if k.startswith("antitip_wheel") else s.volume * hf.RHO["6061"] if k.startswith("antitip_cleat") else hf.RAIL_KG_M * 2 * numbers()["half"] / 1000 if k == "bumper_bar" else hf.RAIL_KG_M * BLOCK / 1000 if k.startswith("antitip_block") else \
-            s.volume * (hf.RHO["6061"] if k.startswith("plate_") else 60e-9 if k == "bumper_foam" else 7.85e-6)
+            s.volume * (hf.RHO["6061"] if k.startswith("plate_") else FOAM_KG / s.volume if k == "bumper_foam" else 7.85e-6)
         items.append((k, kg, c.X, c.Z))
     slot_nuts = 0.0023 * 2 * (len(numbers()["screws_x"]) + len(numbers()["web"]["screws_y"]))      # typical
     m = sum(i[1] for i in items)
