@@ -34,6 +34,13 @@ class Twist:
         self.linear, self.angular = Msg(x=v, y=0.0, z=0.0), Msg(x=0.0, y=0.0, z=w)
 
 
+class CloudMsg(Msg):
+    """A PointCloud2 that one of the programs makes itself"""
+
+    def __init__(self, **fields):
+        super().__init__(**{"header": Msg(stamp=None, frame_id=""), **fields})
+
+
 class Blank:
     """A message whose fields appear when they are used: lists for the ones that hold many."""
 
@@ -112,7 +119,7 @@ def fake_ros(monkeypatch, world, names):
     fake("rclpy.clock", Clock=lambda clock_type: clock_type, ClockType=Msg(STEADY_TIME="steady"))
     fake("geometry_msgs.msg", Twist=Twist)
     fake("nav_msgs.msg", Odometry=Msg)
-    fake("sensor_msgs.msg", LaserScan=Msg, PointCloud2=Msg, Imu=Msg, Joy=Msg)
+    fake("sensor_msgs.msg", LaserScan=Msg, PointCloud2=CloudMsg, PointField=type("PointField", (Msg,), {"FLOAT32": 7}), Imu=Msg, Joy=Msg)
     fake("vision_msgs.msg", Detection3D=Blank, Detection3DArray=Blank, ObjectHypothesisWithPose=Blank)
     fake("visualization_msgs.msg", Marker=Marker, MarkerArray=Blank)
     fake("std_msgs.msg", Bool=Msg, Float32=Msg, String=Msg, Empty=Msg)

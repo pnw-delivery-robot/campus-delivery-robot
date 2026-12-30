@@ -57,16 +57,17 @@ import time
 from collections import deque
 from dataclasses import dataclass
 
+import numpy as np
 import rclpy
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
-from sensor_msgs.msg import LaserScan
+from sensor_msgs.msg import LaserScan, PointCloud2
 from std_msgs.msg import Bool, Float32, String
 
-from cart_perception import core
+from cart_perception import around, core, sweep3d
 
 
 @dataclass
@@ -103,7 +104,8 @@ class SafetyMonitor(Node):
                               ("look_ahead", 1.8), ("side_margin", 0.12), ("odom_timeout", 0.3),
                               ("require_odom", False), ("turn_margin", 0.05), ("curb_unknown_speed", 0.5),
                               ("inch_speed", 0.3), ("inch_margin", 0.05), ("inch_buffer", 0.15), ("inch_min", 0.25),
-                              ("inch_timeout", 0.3), ("creep_speed", 0.2), ("creep_turn", 0.3), ("creep_settle", 0.1)):
+                              ("inch_timeout", 0.3), ("creep_speed", 0.2), ("creep_turn", 0.3), ("creep_settle", 0.1),
+                              ("watch_around", True), ("back_room", 0.10)):
             self.declare_parameter(name, default)
         self.seen = {}                          # input name -> when it last gave usable data
         self.clear = self.clear3d = 0.0         # not known yet is not clear
@@ -125,12 +127,19 @@ class SafetyMonitor(Node):
         self.edge = core.StopHold()             # stops turning, near a drop-off
         self.person = core.StopHold()           # stops turning, while someone walks in
         self.turn = {"left": core.StopHold(), "right": core.StopHold()}     # stops turning that way: too close
+        g = self._get
+        # curves, turning and backing: slower as something comes close, and a stop before it touches
+        self.guard = around.Guard((g("body_x_min") or -0.5, g("body_x_max") or g("front_x"), g("half_width")), g("decel"), g("react"), g("turn_margin"),
+                                  g("back_room"), g("resume_after"))
+        self.flat = np.zeros((0, 2))            # the points of the last scan, for the guard
+        self.near_age = core.DataAge()
         self.reported = None
         self.cmd_pub = self.create_publisher(Twist, "/cmd_vel", 10)
         self.stop_pub = self.create_publisher(Bool, "/perception/stop", 10)
         self.status_pub = self.create_publisher(String, "/perception/safety", 10)
         self.create_subscription(Float32, "/perception/clear_3d", self._clear3d, 10)
         self.create_subscription(Float32, "/perception/clear_3d_near", self._near3d, 10)
+        self.create_subscription(PointCloud2, "/perception/near_3d", self._near_things, 10)
         self.create_subscription(Bool, "/drive/inch", self._inch, 10)
         self.create_subscription(Bool, "/drive/creep", self._creep, 10)
         self.create_subscription(Odometry, "/odom", self._odom, 20)
@@ -157,6 +166,7 @@ class SafetyMonitor(Node):
         if body and self._at_the_nose(core.scan_to_points(scan.ranges, scan.angle_min, scan.angle_increment, mount), body):
             clear = near = 0.0
         self._track(pts, now - age)
+        self._look_round(pts, now - age, mount)
         whole = core.whole_view(scan.ranges, scan.angle_min, scan.angle_increment, mount[2], g("open_arc"))
         if whole and (len(pts) >= max(g("scan_min_points"), 1) or body and g("require_3d") and core.empty_scan_alive(
                 scan.ranges, scan.angle_min, scan.angle_increment, mount, body, g("open_arc"), g("scan_min_own"))):
@@ -182,6 +192,25 @@ class SafetyMonitor(Node):
             self.tracker.tracks, self.tracks = [], []
             return
         self.tracks = self.tracker.update([(*core.to_fixed(c.x, c.y, pose), c.width) for c in core.segment(pts)], t)
+
+    def _look_round(self, pts, t, mount):
+        """For the guard: what the 2D LiDAR sees, and which remembered places it looks at now"""
+        self.flat = np.array([p[:2] for p in pts], float).reshape(-1, 2)
+        angle, far = np.arctan2(self.flat[:, 1] - mount[1], self.flat[:, 0] - mount[0]), np.hypot(self.flat[:, 0] - mount[0], self.flat[:, 1] - mount[1])
+        half_arc = self._get("open_arc") / 2 - 0.05
+
+        def seen_free(x, y, by_3d):
+            a, r = np.arctan2(y - mount[1], x - mount[0]), np.hypot(x - mount[0], y - mount[1])
+            hidden = ((np.abs(a[:, None] - angle) < 0.05) & (far < r[:, None] - 0.10)).any(1)
+            return np.where(by_3d, x > 0.10, np.abs(a) < half_arc) & ~hidden
+        self.guard.scan(self.flat, self._pose(t), t, seen_free)
+
+    def _near_things(self, m):
+        """What front_clearance found round the cart in the last 3D cloud"""
+        age = self.near_age.update(m.header.stamp, self.get_clock().now().nanoseconds * 1e-9)
+        p = sweep3d.cloud_xyz(bytes(m.data), 12, (0, 4, 8), m.width)
+        t = time.monotonic() - age
+        self.guard.cloud(p[p[:, 2] > 0, :2], p[p[:, 2] < 0, :2], self._pose(t), t)
 
     def _creeping(self, silent, now):
         """Does the creep button count now? See the top of this file."""
@@ -276,13 +305,17 @@ class SafetyMonitor(Node):
         if not no_data:
             out.angular.z = 0.0 if edge or person and v >= 0 or too_close else w
             out.linear.x = 0.0 if too_close and speed > 0 else speed    # a curve must not become a straight line
+        refused = ""
+        if g("watch_around"):
+            out.linear.x, out.angular.z, refused = self.guard.limit(out.linear.x, out.angular.z, now, self.flat, self._pose(now), inch, not creep)
         self.cmd_pub.publish(out)
-        self.stop_pub.publish(Bool(data=no_data or blocked or too_close and speed > 0))
+        self.stop_pub.publish(Bool(data=no_data or blocked or bool(refused) or too_close and speed > 0))
         problem = self._first((not clock_ok, "clock-stopped"), (silent, "no-data:" + ",".join(silent)), (True, None))
         self._log(problem)
         reason = self._first((drop, "drop-off"), (ahead.scale == 0.0, "obstacle"), (walking_in, "walking-in"),
-                             (no_data or blocked, "resuming"), (not has_cmd, "no-command"), (too_close, "too-close-to-turn"),
-                             (ahead.scale < 1, "slow"), (True, "clear"))
+                             (no_data or blocked, "resuming"), (not has_cmd, "no-command"), (too_close or refused in ("left", "right"), "too-close-to-turn"),
+                             (refused == "back", "too-close-behind"), (refused == "ahead", "edge-beside"),
+                             (min(ahead.scale, self.guard.share) < 1, "slow"), (True, "clear"))
         creep_word = self._first((not creep, "off"), (reason in ("slow", "clear", "no-command"), "on"), (True, reason))
         self._tell(problem or reason, ahead, now, creep_word)
 
@@ -384,7 +417,7 @@ class SafetyMonitor(Node):
             f"{reason} clear_m={c2} clear3d_m={c3} by={ahead.by} stop_m={ahead.stop_d:.2f} scale={ahead.scale:.2f} "
             f"predict={'off' if self._pose(now) is None else 'on'} odom={odom} turn={turn + '-blocked' if turn else 'ok'} "
             f"curb_limit={'none' if limit >= 99 else f'{limit:.2f}'}{'' if fresh else '(old)'} "
-            f"inch={'on' if ahead.inch else 'off'} creep={creep} stops={self.no_data.stops + self.blocked.stops}")))
+            f"near={self.guard.share:.2f} inch={'on' if ahead.inch else 'off'} creep={creep} stops={self.no_data.stops + self.blocked.stops}")))
 
 
 def main():

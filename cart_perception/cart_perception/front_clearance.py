@@ -7,18 +7,21 @@
                                                      /perception/clear_3d_near (the same for the narrow
                                                      corridor of inching by hand: the cart's width + inch_margin)
                                                      /perception/front_3d (String, for people and tests)
+                                                     /perception/near_3d (PointCloud2 in base_link: what stands round
+                                                     the cart, z = 1, and where the ground is gone, z = -1; around.py)
 Runs on the robot computer (numpy only). The safety monitor takes the smaller of this and the 2D LiDAR's
 corridor distance, so this node can only add stops. Logic and its limits: cart_perception/sweep3d.py.
 """
 import math
 
+import numpy as np
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
-from sensor_msgs.msg import PointCloud2
+from sensor_msgs.msg import PointCloud2, PointField
 from std_msgs.msg import Float32, String
 
-from cart_perception import core, sweep3d
+from cart_perception import around, core, sweep3d
 
 
 class FrontClearance(Node):
@@ -37,6 +40,7 @@ class FrontClearance(Node):
         self.pub = self.create_publisher(Float32, "/perception/clear_3d", 10)
         self.near_pub = self.create_publisher(Float32, "/perception/clear_3d_near", 10)
         self.spub = self.create_publisher(String, "/perception/front_3d", 10)
+        self.round_pub = self.create_publisher(PointCloud2, "/perception/near_3d", 10)
         self.create_subscription(PointCloud2, "/lidar3d/points", self._cloud, qos_profile_sensor_data)
 
     def _cloud(self, m):
@@ -59,8 +63,18 @@ class FrontClearance(Node):
             # an almost empty narrow corridor: NaN, and the monitor uses the wide one
             self.near_pub.publish(Float32(data=math.nan if near["kind"] == "no-data" else float(near["clear_m"])))
             self.pub.publish(Float32(data=float(res["clear_m"])))
+            self._round(pts, m.header.stamp, g)
         self.spub.publish(String(data=f"{res['kind']} clear_m={res['clear_m']:.2f} points={res['points']} "
                                       f"above_ground={res['obstacle_points']} returns={len(pts)}"))
+
+    def _round(self, pts, stamp, g):
+        """For curves, turning and backing: the safety monitor looks where the cart would go"""
+        things, drops = around.near_things(pts, (g("body_x_min"), g("body_x_max"), g("body_half_width")), g("top"), g("h_min"), g("min_points"))
+        xyz = np.concatenate([np.c_[things, np.ones(len(things))], np.c_[drops, -np.ones(len(drops))]]).astype("<f4")
+        out = PointCloud2(height=1, width=len(xyz), point_step=12, row_step=12 * len(xyz), is_dense=True, data=xyz.tobytes())
+        out.header.stamp, out.header.frame_id = stamp, "base_link"
+        out.fields = [PointField(name=n, offset=4 * i, datatype=PointField.FLOAT32, count=1) for i, n in enumerate("xyz")]
+        self.round_pub.publish(out)
 
 
 def main():
