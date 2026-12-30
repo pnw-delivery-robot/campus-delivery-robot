@@ -12,9 +12,9 @@ matter what like, human / chair", so none of them goes in.
 | People beside, the trip exam's sensor guesses | 21 to 22 | 7.4 | 19.8 |
 | People beside, December's noisier guesses | 53 to 58 | 9.5 | 28.6 |
 | Empty lawn | 5.5 to 5.7 | 0.2 | 3.1 |
-| **What it missed** | | **touched a person in 15 of 896 drives of an attacker, a stake in 3 of 40** | **touched a stake in 4 of 84, a wheel over a hole in 2 of 40** |
+| **What it touched or fell into, and today's code does not** | | **in an attacker's drives, people whom today's code avoids in 15 of 896, a stake in 3 of 40** | **a stake in 6 of 84, a wheel over a hole in 2 of 40** |
 
-Each number is 40 drives of 25 m; people walk past, beside and towards the cart. The targets were 5 and 10. On the redrawn cart (pull request 101) today's
+Each number is 40 drives of up to 25 m; people walk past, beside and towards the cart. The targets were 5 and 10. On the redrawn cart (pull request 101) today's
 programs stop as often: 21 per 100 m.
 
 ## Where the stops come from
@@ -31,6 +31,9 @@ guesses gives 54 (35 to 78), and today's code 62 (40 to 88).
 
 ## Why each rule fell
 
+The repaired version also failed the test itself: in 5 of 1,080 drives it let the cart roll on for 0.2 to 0.45 s when today's code said stop for something real. The line is 0. Those five were not traced
+any further, because the attack had already settled it, and `missed.py` was not run to its end for the same reason.
+
 - **Watch the side of the person that is nearest to the cart.** Somebody slow who walks in behind a nearer companion is hidden from it, and so is somebody
   who steps out and comes back within a second. One was touched at full speed.
 - **Call low returns noise when the ground is noisy.** Gaps in the ground, like a hole, a grating or wheel tracks, look like noise, and a stake of 10 to 17 cm
@@ -41,12 +44,21 @@ One turn of the lidar cannot tell a leg from a step. Waiting for the next turn i
 
 ## What it means for the trips
 
-Stops for nothing cost time: the cart stands 12 % of the time with people beside it, 37 % with the noisier guesses. They did not end a trip. Of the 13 trips
-in which the cart got stuck in the first 44 of the trip exam, 11 were at raised or sunken slabs and 2 had no room to pass.
+Stops for nothing cost time: the cart stands 12 % of the time with people beside it, 37 % with the noisier guesses. They ended 2 of the trip exam's 100 trips
+(68 were lost), and neither of the two was one of the stops above. Both times the cart stood for two minutes before the first ramp down, a legal one of 1:12, because a small
+edge made it look steeper than it is to the curb sensors:
+
+- **Trip 7188:** an 8 mm edge lay 0.7 m ahead while the cart stood at the start and set its curb sensors to zero. So the zero was wrong by 2°, and the ramp read 0.122
+  where 0.118 is the limit.
+- **Trip 7192:** one wheel had just come over a 13 mm edge, and one sensor looked across it down the ramp: 0.143.
+
+Of the 13 trips in which the cart got stuck in the first 44, 11 were at raised or sunken slabs and 2 had no room to pass. So edges are the thing to work on.
 
 ## What would cut them without missing anything
 
-- **Measure the 3D lidar's noise on flat ground.** Under 2 cm that cause is gone by itself: 0 stops with the exam's guesses, 205 with December's.
+- **Start on flat ground with no edge within 1.5 m ahead.** That alone avoids trip 7188's stop. Not tried: refuse a zero as
+  large as that one and ask for another start.
+- **Measure the 3D lidar's noise on flat ground.** Under 3 cm it causes no stops: all 205 came from the 11 drives with more, the other 29 had none.
 - **Measure how often the curb sensors get no answer** on the route's dry, wet and dark ground. The guess is 0.5 to 2 %.
 - Not tried: call a lost curb reading chance only where the 3D lidar sees level ground at that very spot.
 

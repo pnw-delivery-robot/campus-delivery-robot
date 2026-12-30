@@ -18,8 +18,10 @@ reason: a drop-off needs an edge, an obstacle something in front, and the second
 
 **The line: 0 drives LATER, apart from drives in which the old version's reason is shown to be noise, each named and traced.**
 
-Neither test is enough alone. The first version had 1 drive in 280 LATER, traced to noise, and still fell to attackers with cases of their own. So the attack
-belongs to the verdict.
+Neither test is enough alone. The first version had 1 of 280 drives LATER ("cuts in from beside", seed 2: main stopped for ground noise on the other side of the
+cart), and still fell to attackers with cases of their own. So the attack belongs to the verdict.
+
+The rule for people beside took more than the three tries that `PASS_LINE.md` allows, all on building seeds. It was thrown away anyway.
 
 ## New cases
 

@@ -234,7 +234,7 @@ ALL = (*BUILD, *HELD, *FOUND_STILL, *FOUND_EDGES)       # new ones at the end: a
 
 def make(name: str, seed: int, speed: float) -> Case:
     """The first draws are the same for every version of the code under test. One seed in three has December's noisier sensors, one in four starts
-    with the thing already close, one in five drives in a slight curve towards nowhere."""
+    with the thing already close."""
     g = np.random.default_rng([seed, ALL.index(name), 5])
     mix = "december" if seed % 3 == 2 else "exam"
     n, m = noise(mix, g), motion(mix, g, speed)
