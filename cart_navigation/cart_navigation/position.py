@@ -27,6 +27,7 @@ UNSURE = 0.40                                          # m: standard deviation a
 UNCHECKED, CHECKED = .008, .0015                       # m2 a metre by which the wheels can miscount: on their own word, and while what stands round agrees
 LOOKED = 2.0                                           # s of clouds after GPS and the wheels parted, before the lidar is asked which one is right
 SETTLED = 25                                           # fixes in a row, 5 s, until GPS and the wheels count as together again
+CREPT = 0.40                                           # m that GPS has to go another way before it is blamed: an honest receiver can wander 0.2 m
 ALONE = 5.0                                            # s that wheels and gyro count alone while GPS is known to be wrong
 NEVER = -99.0                                          # s
 X, Y, HEADING, SCALE, BIAS = range(5)
@@ -375,7 +376,7 @@ class Position:
         saved map or among what stands round it. Asked at once, the last cloud can be from before somebody pushed the cart."""
         if not self.split:
             self.split_at, self.split_from = self.t, next(u for u in self.history if self.t - u[0] <= 12.)
-        on_map = bool(self.split_from) and self.strong_at > self.split_at + LOOKED and math.dist(cart, self.x[:2]) > .35
+        on_map = bool(self.split_from) and self.strong_at > self.split_at + LOOKED and math.dist(cart, self.x[:2]) > .5
         if not on_map and not self._borne_out_since(self.split_from):
             return False
         self._note("GPS creeps away")
@@ -398,7 +399,7 @@ class Position:
             dx, dy = now[x] - then[x], now[y] - then[y]
             ways.append((math.cos(h) * dx + math.sin(h) * dy, -math.sin(h) * dx + math.cos(h) * dy))
         gps, wheels, around = ways
-        return math.dist(gps, around) >= max(.25, 3 * math.dist(wheels, around))
+        return math.dist(gps, around) >= max(CREPT, 3 * math.dist(wheels, around))
 
     def _forget_the_split(self) -> None:
         self.history.clear()                           # what lies on two sides of a jump is not compared
@@ -488,7 +489,7 @@ class Position:
         m = self.driven - then[7]
         along, across = abs(e[0] * math.cos(way) + e[1] * math.sin(way)), abs(-e[0] * math.sin(way) + e[1] * math.cos(way))
         if self.jumps is not None:
-            return along > .20 + (.02 + math.sqrt(self.cov[SCALE, SCALE])) * m or across > .20 + .02 * m
+            return along > .25 + (.02 + math.sqrt(self.cov[SCALE, SCALE])) * m or across > .25 + .02 * m
         # wheels can miscount along the way, never sideways
         return along > .30 + (.04 + 3 * math.sqrt(self.cov[SCALE, SCALE])) * m or across > .25 + .035 * m
 
