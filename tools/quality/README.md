@@ -19,7 +19,7 @@ than it had. CI runs it on every pull request. In Claude Code, `after_edit.py` r
 | --- | --- | --- |
 | `F401`, `B023`, `BLE001`, ... | [ruff](https://docs.astral.sh/ruff/rules/)'s own codes; the chosen rules are in `ruff.toml` | the page of the rule says |
 | `report...` | pyright: a call, a name or a `None` that does not fit | fix it, or check for `None` |
-| `COPY` | a function that is the same code as another one, even with other names | keep one, import it |
+| `COPY` | a function that is the same code as another one, even with other names | keep one, import it. A copy that has to stay, such as a check with code of its own: `# copy on purpose: the reason` beside its name |
 | `DEAD` | nothing calls it, in Python or C# | delete it; git remembers |
 | `COMPLEX`, `LONG`, `PARAMETERS`, `LONG-FILE` | over 20 paths, 100 lines, 9 parameters, or 800 lines in a file | give the steps names of their own |
 | `SWALLOWED`, `S110` | a caught error that nobody hears of | handle it or let it through |
