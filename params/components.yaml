@@ -83,7 +83,7 @@ sensors:
     status: estimate
     qty: 1
     size: [49.5, 33.0, 12.0]            # the 33 x 33 board with its USB-C plug in (seller's page); the height is ASSUMED
-    place: [62.0, 48.0, 30.0]           # room kept for it on the floor, under its own splash cover: a 43.5 x 43.2 mm ZED-F9P board fits there too
+    place: [62.0, 46.0, 30.0]           # room kept for it on the floor, under its own splash cover. A ZED-F9P board of 43.5 x 43.2 mm no longer fits under it (48 until 30 Dec 2026): that one needs a wider cover
     antenna_size: [82.0, 60.0, 22.5]   # u-blox ANN-MB-00 class antenna; needs a metal ground plane >= 100 mm across. The kit's own antenna has no published size: measure it when it comes
     mass: 0.010                         # the board and its cover, ASSUMED. The antenna, 0.17, is on the mast: tools/placement_search.py FIXED
     interface: "USB-C to the Raspberry Pi (D-015; this line said the Jetson until the ninth round); antenna on a 5 m SMA lead"
@@ -199,26 +199,40 @@ power:
     mass: 0.005
     power_w: 0.5                        # coil 42 mA at 12 V (Electrical)
 
+  # The three circuit boards, from Electrical's own board files of 30 Dec 2026 (rev 0.2; read off the files: size, holes, where the tall parts stand). NOT reviewed by
+  # anyone who knows circuits, NOT ordered, no part was ever pushed through a print. x and y below run from the board's top left corner, seen from the parts' side,
+  # y DOWN, as in the board files. In the cart the board's top edge points left (+y) and its left edge points to the rear. cad/src/boards.py draws them.
+  # tall: [x0, y0, x1, y1, how far it stands above the board]. The HEIGHTS are typical ones, a guess, but C1's; low parts are left out.
   board_brake:
-    part: "brake board, a circuit board 56 x 112, two layers (Electrical's file, docs/reports/2026-12-24-whole-cart-check/sims/wiring/brake_board/): C1 22 mF 35 V lying down (Nichicon LGU1V223MELC, 35 x 52), R5, D7, K7, the two INA260 current sensors, the brake-test relay K10 and the second brake relay K11 (Omron G2R-2 DC12). Electrical decides"
+    part: "brake board, 100 x 94 mm, two layers (Electrical, 30 Dec): C1 22 mF 35 V STANDING (Nichicon LGU1V223MELC, 35 mm across, 52 high at most), R5, D7, K7, two INA260 current sensors, the brake-test relay K10, the second brake relay K11 (Omron G2R-2 DC12), fuse F15"
     team: Electrical
     status: estimate
     qty: 1
-    size: [56.0, 112.0, 40.0]           # Electrical's second issue of 26 Dec (56 x 100 before: the parts did not fit); four M3 holes, 48 x 104 pattern, 4 mm from each corner. Screw terminals on the long edge that faces the rear: 15 mm free there
-    hole_pattern: [48.0, 104.0]
-    mass: 0.170                         # Electrical, 26 Dec: 0.140 and the second brake relay K11 on a real circuit board with terminals
+    size: [100.0, 94.0, 64.0]           # 10 stand-off + 1.6 board + 52 capacitor = 63.6. Under the lid are 71: its vent keeps 7, Nichicon asks for 3
+    holes: [[4, 4], [95.5, 4], [4, 77.5], [96, 77.5]]      # M3
+    standoff: 10.0                      # over 14 the capacitor would touch the lid
+    tall: {C1: [3.5, 3.5, 38.5, 38.5, 52], U6: [44, 1, 66.9, 23.8, 14], U5: [67.4, 1, 90.3, 23.8, 14], R5: [49.8, 26.8, 72.2, 36.2, 15], K10: [62.6, 39, 83.1, 49.3, 12], K7: [17.1, 45.5, 37.6, 55.8, 12],
+           F15: [89.6, 29.8, 99.4, 55.8, 14], K11: [7.6, 57.8, 36.6, 70.8, 26], J21: [7.5, 83.5, 92.5, 93.5, 14], J22: [93.7, 10.1, 96.3, 23, 9]}
+    on_it: C1 D7 D8 D9 D17 D18 D26 D27 D28 D39 F15 K7 K10 K11 Q4 R5 R40 R41 Z1      # tools/check_cart.py: each of them must be on the parts list
+    mass: 0.185                         # GUESS, a sum: board 0.032, C1 0.075, K11 0.017, the other relays 0.010, terminals 0.022, sensors, fuse, resistor and diodes 0.021, stand-offs and screws 0.008. Was 0.170 for the smaller board
     power_w: 1.5                        # K7's coil and its zener: 24 V x 56 mA, through the 24 V converter
 
+
   board_control:
-    part: "control board 100 x 62 mm, two layers (Electrical's own file, docs/reports/2026-12-24-whole-cart-check/sims/wiring/control_board/): K4, K5, K8, the heartbeat circuit, all diodes"
+    part: "control board, 100 x 100 mm, two layers (Electrical, 30 Dec): K4, K5, K8, the heartbeat circuit, all diodes, temperature switch TH1"
     team: Electrical
     status: estimate
     qty: 1
-    size: [100.0, 62.0, 26.0]           # board 1.6 on 6 mm stand-offs, tallest part 16 above. Four M3 holes, 92 x 54 pattern. Screw terminals on both long edges:
-                                        # keep 18 mm free on the relays' side and 8 mm on the outer side; the Pi's 5-pin plug is on the short edge that faces forward
-    hole_pattern: [92.0, 54.0]
-    mass: 0.087                         # 0.085 and the temperature switch TH1 (opens at 50 C), round 10
+    size: [100.0, 100.0, 28.0]          # 6 stand-off + 1.6 board + 20 for TH1 and Q2, which stand up
+    holes: [[4, 16], [96, 16], [4, 96], [96, 96]]          # M3
+    standoff: 6.0
+    tall: {J11: [7.5, 0.5, 92.5, 9.9, 14], J12: [25.5, 90.1, 90.5, 99.5, 14], J13: [8.8, 94.6, 24.1, 97.5, 9], J14: [1.6, 22.2, 4.5, 27.3, 9], K8: [20.9, 16.7, 41.4, 26.8, 12], K4: [44.3, 16.8, 64.8, 26.9, 12],
+           K5: [30.2, 75.5, 50.7, 85.6, 12], TH1: [8.9, 14.7, 19.1, 19.5, 20], Q2: [27.4, 35.8, 37.7, 40.4, 20], C23: [81, 14.4, 91.2, 24.6, 16], C34: [3.5, 33.9, 11.9, 42.1, 12], R1: [89.7, 59, 98.3, 83.5, 14],
+           R10: [93, 35.1, 98, 50.6, 10], MOV1: [71.5, 80.5, 88.5, 85.5, 18], C20: [15.9, 34.4, 23.1, 49.4, 11], C22: [28.9, 41.1, 36.1, 46.1, 10]}
+    on_it: C20 C21 C22 C23 C34 D2 D3 D4 D5 D6 D10 D11 D12 D13 D14 D15 D16 D20 D21 D22 D23 D24 D25 D31 D32 D33 D34 D35 D36 D37 D38 D54 K4 K5 K8 MOV1 Q1 Q2 Q3 R1 R2 R8 R9 R10 R20 R21 R22 R23 R24 R25 R26 R27 R28 R29 R30 R31 R32 R33 R34 R35 R36 R37 R38 R39 R42 R43 TH1 Z2 Z3 Z4 Z5      # tools/check_cart.py: each of them must be on the parts list
+    mass: 0.112                         # GUESS, a sum: board 0.034, three relays 0.015, terminals 0.035, the rest 0.020, stand-offs and screws 0.008. Was 0.087 for the smaller board
     power_w: 0.5                        # the small parts on it (Electrical); the coils of K4, K5 and K8 are counted with their relays
+
   d1:
     part: "D1: bridge rectifier GBPC3510 used as one diode (insulated case, push-on tabs; the stud diode's bare case was battery plus)"
     team: Electrical
@@ -279,13 +293,19 @@ power:
     mass: 0.005
     size_source: "maker's page"
   radio_stop:
-    part: "remote stop, the receiver on the cart: a home-made radio pair (two ESP32 boards, one relay) that opens the stop loop when its signal is lost. NOT DESIGNED YET, 45 USD held for it (Electrical, 29 Dec 2026)"
+    part: "radio stop, the receiver on the cart: a board of 90 x 62 mm, two layers (Electrical, 30 Dec), with an ESP32-DevKitC on pin strips and the relay K13: it opens the stop loop when the hand unit's signal is lost. On paper only, to be tested every day"
     team: Electrical
     status: estimate
     qty: 1
-    size: [55.0, 35.0, 25.0]            # GUESS: an ESP32 board of about 52 x 28 and a relay in a plastic box
-    mass: 0.050                         # guess
-    size_source: "guess"
+    size: [90.0, 62.0, 28.0]            # 6 stand-off + 1.6 board + 20 for Q6, which stands up
+    holes: [[4.7, 4.7], [85.3, 25], [4.7, 57.3], [85.3, 57.3]]     # M3; none beside the antenna
+    standoff: 6.0
+    tall: {A13: [52.6, 7.2, 80.6, 55.4, 14], antenna: [57.6, 1.1, 75.6, 7.2, 13], J31: [0.5, 15.5, 9.9, 40.5, 14], K13: [22.1, 10.1, 32.2, 30.6, 12], Q6: [14.7, 40, 25, 44.6, 20], C33: [34.9, 26.9, 43.1, 35.1, 12],
+           C31: [25.8, 49.3, 33, 56.5, 11], C30: [38.4, 49.3, 45.6, 56.5, 11], C32: [4.7, 47.5, 11.9, 52.5, 10]}
+    antenna_clear: 10.0                 # no metal within this in front of the top edge, none above the antenna (Electrical, from the maker's guide)
+    on_it: A13 C30 C31 C32 C33 D50 D51 D52 D53 K13 Q5 Q6 R50 R51 R52 R53 R54 R55 Z6      # tools/check_cart.py: each of them must be on the parts list
+    mass: 0.060                         # GUESS, a sum: board 0.018, the ESP32 board and its strips 0.016, relay 0.005, terminals 0.007, the rest 0.006, stand-offs and screws 0.008. Was 0.050
+
   dcdc_5v:
     part: "5 V converter for the Raspberry Pi: Pololu 5571, holds 5 V within 3 % (47.95 USD, Electrical, 29 Dec). About 25.4 mm square; its holes are not those of the D24V50F5 drawn: mark them with the board in hand"
     team: Electrical
@@ -319,7 +339,7 @@ power:
     status: estimate
     qty: 1
     size: [84.0, 164.0, 38.0]           # length and width by Electrical, 29 Dec; the height is ASSUMED
-    mass: 0.300                         # ASSUMED: the 5046 is 0.18 and a separate bar was 0.08
+    mass: 0.340                         # 0.75 lb on westmarine.com, read 2026-12-30 (stored copy). 0.300 assumed until then
     size_source: "a shop's page, read by Electrical 2026-12-29"
   fuse_f1:
     part: "F1, the battery's 30 A fuse, in an in-line holder (Blue Sea 5064): on the floor beside the battery, outside the lid, within 180 mm of the battery's plug (Electrical)"
@@ -419,22 +439,22 @@ layout:
   battery:         {at: [-61.5, 0, 247], why: "heaviest part: low, on the centre line; its back end is where the 20 Ah one's was, both stand on two cross rails"}
   pi5:             {rot90: true, at: [80, 110, 229], why: "on the sensor shelf, on 10 mm stand-offs: the I2C runs to both curb sensors and the IMU stay under 0.5 m; USB to the LiDAR is short. Turned (round 10): USB sockets to the cart's middle, the corner with the Bluetooth antenna outward and forward, 20 mm from any metal above the floor"}
   jetson:          {rot90: true, at: [-63, 117, 225.4], why: "borrowed from the lab, not arranged yet: on the floor left of the battery, two straps, its own splash cover with open ends for its fan. Outside the lid since 29 Dec 2026, so the lid has room for relay K12; the cart drives and stops without it"}
-  roboclaw:        {at: [-231, -39, 216.5], why: "in the box, in front: short power leads from the contactor, close to the motor leads' holes, USB to the Pi under 1 m"}
-  fuse_disconnect: {rot90: true, at: [-326, -118, 227], why: "along the right wall, on the main switch's side: every plus wire starts here and every minus wire ends here (its own minus bar)"}
-  estop_contactor: {at: [-219, 21, 234.25], why: "in the motor feed only, beside the RoboClaw"}
+  roboclaw:        {rot90: true, at: [-214, -50, 216.5], why: "in the box, in front: its big terminals face the contactor, close to the motor leads' holes, USB to the Pi under 1 m"}
+  fuse_disconnect: {rot90: true, at: [-330, -118, 227], why: "along the right wall, on the main switch's side: every plus wire starts here and every minus wire ends here (its own minus bar)"}
+  estop_contactor: {rot90: true, at: [-210, -130, 234.25], why: "in the motor feed only, right front corner: between the fuse block and the RoboClaw. Moved and turned on 30 Dec: the real control board is 38 mm deeper"}
   relay_k2:        {rot90: true, part: "motor_relay", at: [-391, -25, 241], why: "left motor: RoboClaw or brake resistors"}
   relay_k3:        {rot90: true, part: "motor_relay", at: [-361, -25, 241], why: "right motor: RoboClaw or brake resistors"}
   relay_k9:        {rot90: true, part: "motor_relay", at: [-331, -25, 241], why: "beside K3: carries the brakes' 3 A"}
-  relay_k12:       {rot90: true, part: "motor_relay", at: [-301, -25, 241], why: "the fourth of the row: opens the RoboClaw's minus side when a motor wire rubs on 12 V (Electrical's newer drawing, not in the wire list here yet)"}
-  board_control:   {at: [-240, 89, 221], why: "in the box, front left: K4, K5, K8 and the heartbeat circuit on one board"}
-  board_brake:     {at: [-380, 92, 228], why: "rear left: delay, current sensors, and the relays that test the brakes; its terminals face the front"}
-  relay_k6:        {rot90: true, part: "low_voltage_relay", at: [-319, 110, 242], why: "low battery: opens the stop loop"}
+  relay_k12:       {rot90: true, part: "motor_relay", at: [-301, -25, 241], why: "the fourth of the row: opens the RoboClaw's minus side when a motor wire rubs on 12 V (Electrical, 30 Dec)"}
+  board_control:   {at: [-240, 84, 222], why: "in the box, front left: 31 mm free for the wires on its left edge, 14 to 20 on its right one"}
+  board_brake:     {at: [-361, 91, 240], why: "rear left: its terminals face the relays, 26 mm free there; the tall capacitor stands behind the fan's jet"}
+  relay_k6:        {rot90: true, part: "low_voltage_relay", at: [-274.5, -24, 242], why: "low battery: opens the stop loop. The fifth of the relays' row since the boards have their real sizes"}
   dcdc:            {at: [-147, 131, 218.5], why: "the Jetson's converter, beside it on the floor; bought only when the Jetson is really lent"}
-  gnss:            {at: [94, -112, 215], why: "front right, mirror of the Raspberry Pi: 0.3 m of USB to it; on foam tape, under its own splash cover"}
-  radio_stop:      {at: [72, -55, 221.5], why: "front, between the GPS board and the IMU, in its own plastic box: clear of metal above, reachable without opening the lid. NOT DESIGNED YET (30 Dec 2026): the place is kept"}
-  dcdc_l2:         {at: [31, -110, 222], why: "front right, outside the lidded box, mirror of the Pi's converter: short 12 V to the 3D LiDAR, less heat under the lid"}
+  gnss:            {at: [61, -156.5, 215], why: "front right: 0.4 m of USB to the Raspberry Pi; on foam tape, under its own splash cover, its USB plug to the front"}
+  radio_stop:      {at: [81, -96, 222], why: "front right, on the floor under its own splash cover: antenna edge to the cart's middle, clear of metal in front and above, reachable without opening the lid"}
+  dcdc_l2:         {at: [-98, -121, 222], why: "right of the battery, outside the lidded box: close to the fuse block, less heat under the lid. Moved back on 30 Dec: the radio board needs the front corner"}
   dcdc_5v:         {at: [15, 110, 222], why: "beside the Raspberry Pi: 5 V at 5 A runs 0.10 m, not 0.70 m"}
-  d1:              {at: [-215, -115, 219.5], why: "near the contactor, on the right caster rail's middle line: a cable tie through two slots in the tray holds it"}
+  d1:              {at: [-214, 5, 219.5], why: "between the RoboClaw and the control board: a cable tie through two slots in the tray holds it"}
   fuse_f1:         {at: [-62, -82, 220.5], why: "on the floor right of the battery, outside the lid: within 180 mm of the battery's plug, reachable without opening anything"}
   dcdc_24v:        {rot90: true, at: [-34, -135, 219], why: "on the floor right of the battery, outside the box: sealed, and it warms up while the brakes are held off"}
 

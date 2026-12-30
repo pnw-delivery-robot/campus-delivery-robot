@@ -9,6 +9,7 @@ cross rails, one screw straight through it into each (sensor_mounts.py). The dri
 """
 import build123d as bd
 
+import boards
 from components import load as load_components
 from lib import params, style
 
@@ -41,7 +42,6 @@ BATTERY_STOP = (36.0, 40.0, (31.0, 49.0))    # rail offcut: length, where its mi
 PI_UP, IMU_UP = 10.0, 5.0                     # height of the M2.5 stand-offs under the Raspberry Pi and the IMU
 ON_FLOOR = ("battery", "pi5", "gnss", "dcdc_24v", "dcdc_5v", "dcdc_l2", "fuse_f1", "jetson", "dcdc", "radio_stop")   # everything else in the layout stands on the tray
 STRAP_X = (-90.0, -30.0)                     # the two battery straps, between the cross rails under it
-KEY_ROOM = 34.0                              # between the front post and the LiDAR's rail: the heads of the post's low screws and the short arm of a hex key; the long arm hangs below the frame
 POST_ROOM = 1.5                              # air round the front post where it passes the floor
 MOTOR_LEADS_X = -158.0                       # two 22 mm holes in the floor, between the battery and the lid
 ALIGN_MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
@@ -111,7 +111,6 @@ def rails():
         add(f"lower_cross_{i}", x - 10, x + 10, -inner, inner, z0, z0 + RAIL)
     for i, x in enumerate(n["ux"]):
         add(f"top_cross_{i}", x - 10, x + 10, -inner, inner, z1 - RAIL, z1)
-    add("lidar_rail", n["ux"][1] + 10 + RAIL + KEY_ROOM, x1 - RAIL, -10, 10, z0, z0 + RAIL)  # under the 2D LiDAR: held by the front cross rail alone, it ends short of the post's screws
     y = caster_rail_y()
     for sy, side in ((1, "left"), (-1, "right")):                          # new: the inner two bolts of each caster
         add(f"caster_rail_{side}", x0 + RAIL, MID_RAIL_X - 10, *sorted((sy * (y - 10), sy * (y + 10))), z0, z0 + RAIL)
@@ -165,7 +164,6 @@ def brackets():
             add(f"br_up_{i}_{s}", (x, sy * (y + 10), n["z0"] + RAIL), (d, 0, 0), (0, 0, 1), (0, 1, 0))
             add(f"br_under_{i}_{s}", (x, sy * (y + 10), n["z1"] - RAIL), (d, 0, 0), (0, 0, -1), (0, 1, 0))
         add(f"br_foot_front_{s}", (n["ux"][1] + 10, sy * (y + 10), n["z0"] + RAIL), (1, 0, 0), (0, 0, 1), (0, 1, 0))
-        add(f"br_lidar_{s}", (n["x1"] - 20, sy * 10, zc), (-1, 0, 0), (0, sy, 0), (0, 0, 1))
         for i, (x, d) in enumerate(((n["x0"] + RAIL, 1), (MID_RAIL_X - 10, -1))):
             add(f"br_caster_{i}_{s}", (x, sy * (caster_rail_y() - 10), zc), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
     return out
@@ -189,14 +187,9 @@ def d1_tie():
 
 
 def box_holes():
-    """(x, y, hole diameter, screw) of the screws that hold boxes to the tray, from Electrical's hole patterns (params/components.yaml)."""
+    """(x, y, hole diameter, screw) of the screws that hold boxes to the tray, from Electrical's board files (params/components.yaml, `holes`)."""
     c = load_components()
-    at, parts = {k: v["at"] for k, v in c["layout"].items()}, c["power"]
-    out = []
-    for key in ("board_control", "board_brake"):
-        a, b = parts[key]["hole_pattern"]
-        out += [(at[key][0] + sx * a / 2, at[key][1] + sy * b / 2, 3.4, "M3") for sx in (1, -1) for sy in (1, -1)]
-    return out
+    return [(x, y, boards.SCREW_ROOM, "M3") for key in ("board_control", "board_brake") for x, y in boards.hole_places(c["power"][key], c["layout"][key]["at"])]
 
 
 def converter_holes(key):
@@ -219,8 +212,8 @@ def tray_reliefs():
 def f14_tie():
     """Two holes in the tray for the cable tie of fuse F14's in-line holder, beside the contactor K1, behind it (Electrical: within 100 mm of its stud)."""
     c = load_components()
-    (x, y, _), (sx, _, _) = c["layout"]["estop_contactor"]["at"], c["power"]["estop_contactor"]["size"]
-    x = x - sx / 2 - 6.0
+    (x, y, _), sx = c["layout"]["estop_contactor"]["at"], box_size("estop_contactor")[0]
+    x = x - sx / 2 - 7.5
     return (x, y - 6.0), (x, y + 6.0)
 
 
@@ -254,6 +247,7 @@ def floor_holes(z):
     x, w = numbers()["ux"][1] + 10, POST_ROOM                # the front post passes the floor just ahead of the cross rail
     out.append(ext(x - w, x + RAIL + w, -RAIL - w, RAIL + w, z - 1, z + FLOOR_T + 1))
     layout = load_components()["layout"]
+    out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, boards.SCREW_ROOM) for x, y in boards.hole_places(load_components()["power"]["radio_stop"], layout["radio_stop"]["at"])]     # the radio board: M3 from below
     out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 2.8) for x, y, _ in standoffs()]      # M2.5 through the sheet, a nylon nut under it
     for key, dx in (("dcdc_24v", 8), ("fuse_f1", 0)):        # the straps of the 24 V converter (8 forward: clear of the bay at the floor's edge) and of fuse F1's holder
         (cx, cy, _), half_y = layout[key]["at"], box_size(key)[1] / 2 + 3.5
@@ -268,7 +262,7 @@ def floor_holes(z):
 
 
 def floor(z=None):
-    """One flat sheet of 4 mm corrugated polypropylene, flutes along the cart. Rounded cut-outs clear the uprights, their brackets and the 2D LiDAR's feet."""
+    """One flat sheet of 4 mm corrugated polypropylene, flutes along the cart. Rounded cut-outs clear the uprights, their brackets and the 2D LiDAR's stool."""
     n = numbers()
     z = n["z0"] + RAIL if z is None else z
     x1 = n["x1"] - RAIL - 8.0                                # stops short of the front rail: mounts sit on metal
@@ -281,7 +275,7 @@ def floor(z=None):
             y0, y1 = sorted((sy * (n["half"] - 22), sy * (n["half"] + 9)))
             c = ext(a, b, y0, y1, z - 1, z + FLOOR_T + 1)
             s -= bd.fillet(c.edges().filter_by(bd.Axis.Z), 3)
-    s -= bd.fillet(ext(x1 - 64, x1 + 16, -33, 33, z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 5)
+    s -= bd.fillet(ext(x1 - 45, x1 + 16, -33, 33, z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 5)
     for sy in (1, -1):                                       # ninth round: two windows under the tray, 0.11 kg; the tray lies on the rib between them and on the caster rails
         a, b = sorted((sy * FLOOR_WINDOW_Y[0], sy * FLOOR_WINDOW_Y[1]))
         s -= bd.fillet(ext(*FLOOR_WINDOW_X, a, b, z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 8)
@@ -301,7 +295,7 @@ def floor(z=None):
             inner += not (FLOOR_WINDOW_X[0] - d / 2 < x < FLOOR_WINDOW_X[1] + d / 2 and FLOOR_WINDOW_Y[0] - d / 2 < abs(y) < FLOOR_WINDOW_Y[1] + d / 2)     # one that opens into a window is part of it
     (ax, ay), (_, by) = f14_tie()                           # the cable tie of fuse F14's holder passes under the tray here
     s -= bd.fillet(ext(ax - 4, ax + 4, min(ay, by) - 4, max(ay, by) + 4, z - 1, z + FLOOR_T + 1).edges().filter_by(bd.Axis.Z), 3)
-    inner += not max(abs(ay), abs(by)) + 4 > FLOOR_WINDOW_Y[0]   # beside a window it opens into it
+    inner += not (max(abs(ay), abs(by)) + 4 > FLOOR_WINDOW_Y[0] and min(abs(ay), abs(by)) - 4 < FLOOR_WINDOW_Y[1])     # beside a window it opens into it
     EXPECT["cut_floor"] = inner
     assert len(s.solids()) == 1
     return named(s, "floor_sheet", "#F4F1E6")
@@ -387,8 +381,9 @@ ROBOCLAW_HOLES = (66.68, 45.72)   # read off BasicMicro's datasheet drawing, whi
 
 
 def roboclaw_holes():
-    x, y, _ = load_components()["layout"]["roboclaw"]["at"]
-    return [(x + sx * ROBOCLAW_HOLES[0] / 2, y + sy * ROBOCLAW_HOLES[1] / 2) for sx in (1, -1) for sy in (1, -1)]
+    spec = load_components()["layout"]["roboclaw"]
+    (x, y, _), (a, b) = spec["at"], ROBOCLAW_HOLES[::-1] if spec.get("rot90") else ROBOCLAW_HOLES
+    return [(x + sx * a / 2, y + sy * b / 2) for sx in (1, -1) for sy in (1, -1)]
 
 
 def tray():
@@ -412,7 +407,7 @@ def tray():
     for x, y in f14_tie():
         s -= rod((x, y, z - 1), (0, 0, 1), TRAY_T + 2, 4.5)
         inner += 1
-    slots = [(at["estop_contactor"][0], at["estop_contactor"][1] + v, 22) for v in (-26.6, 26.6)]
+    slots = [(at["estop_contactor"][0], at["estop_contactor"][1] + v, 22) for v in (-32.5, 32.5)]
     slots += [(at["relay_k6"][0], at["relay_k6"][1] + v, 14) for v in (-48.5, 48.5)]
     slots += [((at[a][0] + at[b][0]) / 2, at[a][1] + v, 22) for a, b in (("relay_k2", "relay_k3"), ("relay_k9", "relay_k12")) for v in (-43.5, 43.5)]      # one strap over each pair of the four relays
     slots += [(x, y, 10) for x, y in d1_tie()]

@@ -13,8 +13,8 @@ wheels at the very front hang above the ground and only touch it when the cart t
 | | On paper |
 | --- | --- |
 | Size | 757 x 554 x 868 mm |
-| Price | about 3,125 USD of 3,500, with the lab's tools ([shopping list](parts-list.csv)) |
-| Weight | 20.6 kg empty, limit 23.0 kg ([D-032](../log/DECISIONS.md)); up to 5 kg of cargo on top of that |
+| Price | about 3,134 USD of 3,500, with the lab's tools ([shopping list](parts-list.csv)) |
+| Weight | 20.5 kg empty, limit 23.0 kg ([D-032](../log/DECISIONS.md)); up to 5 kg of cargo on top of that |
 | Drive wheels | goBILDA, 192 mm, rubber on a plastic core, no air |
 | Rear casters | 6 in, rubber |
 | Motors | 2 x goBILDA 5204 ([D-030](../log/DECISIONS.md)) |
@@ -31,7 +31,7 @@ says something else, the params are right.
 - **Nobody has measured the brake**, and the whole drive side is drawn around it. Its hub must be filed to go on our shaft.
 - **The motor shaft may bend.** The wheel sits straight on it, and goBILDA does not say how much sideways load it takes.
 - **The brakes hold the full cart on a steep ramp just twice over, with nothing to spare.** Tipping forward with badly placed cargo is above our aim now, because of a foam block in the front of the box.
-- **There is no remote stop yet**, only a place and 45 USD for one.
+- **The remote stop is only on paper:** a circuit board and its place are drawn, nothing is built or tried by radio.
 - **It fails too often in simulation:** 15.8 % and 11.2 % of hard 12 m tests, and the goal is under 5 %. Lips over 30 mm stop it
   ([failure rate](reports/2026-12-25-failure-rate/README.md)). The drawing of 30 December has not been simulated yet.
 - **The weight is a sum.** About 2.6 kg of it is guessed.

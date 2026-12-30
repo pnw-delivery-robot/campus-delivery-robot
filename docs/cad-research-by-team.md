@@ -14,7 +14,7 @@ and still needs a yes from its team.
 
 1. **Frame and mounts**: first pick drawn. Work in the CAD file and change what is wrong (D-031).
 2. **Wheel axle support**: first pick drawn, two bearing blocks per wheel. The open question is whether the motor's shaft can be the axle: bench test. [RG-A3]
-3. **Size and weight**: is 760 x 560 mm right for the doors and walks on the route? The empty cart is 20.6 kg on paper, and its limit is 23 kg (D-032). [RG-A2]
+3. **Size and weight**: is 760 x 560 mm right for the doors and walks on the route? The empty cart is 20.5 kg on paper, and its limit is 23 kg (D-032). [RG-A2]
 4. **Casters**: first pick drawn, Blickle with a 150 mm rubber wheel (D-032). Confirm it, and weigh one.
 5. **Small front wheels against tipping**: first pick drawn, stronger since 25 December. Only a real push test shows whether they catch the cart.
 6. **Rain**: a real cover for the electronics. There is no shell.

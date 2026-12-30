@@ -91,16 +91,14 @@ def l2_point(p, deg, r, t):
 
 
 # ---- printed parts -----------------------------------------------------------------------------------
-C1_FEET = [(FRONT - 10, 38.0), (FRONT - 10, -38.0), (FRONT - 78, 0.0)]
+C1_FEET = [(FRONT - 10, 38.0), (FRONT - 10, -38.0)]     # both on the front cross rail; a third foot behind, on a rail of its own with two brackets, went on 30 Dec 2026: 0.10 kg for a sensor of 0.11
 
 
 def c1_stool():
     p = poses()
     x, z1, z0 = p["c1_x"], p["c1_base"], RAIL_TOP + SHIM
     s = rext(x - 28, x + 28, -28, 28, z0, z1) - ext(x - 25, x + 25, -25, 25, z0 - 1, z1 - 4)
-    s += rext(FRONT - 19, FRONT - 1, -48, 48, z0, z0 + FOOT) + rext(FRONT - 88, x - 24, -12, 12, z0, z0 + FOOT) - ext(x - 25, x + 25, -25, 25, z0 - 1, z1 - 4)
-    for y in (-12, 9):                                       # ribs beside the rear foot
-        s += prism([(FRONT - 86, z0 + FOOT), (x - 26, z0 + FOOT), (x - 26, z0 + 30)], y, y + 3)
+    s += rext(FRONT - 19, FRONT - 1, -48, 48, z0, z0 + FOOT) - ext(x - 25, x + 25, -25, 25, z0 - 1, z1 - 4)
     for sy in (1, -1):                                       # ribs over the front feet
         s += bd.extrude(bd.Plane(origin=(FRONT - 19, 0, 0), x_dir=Y, z_dir=X) *
                         bd.Polygon((sy * 27, z0 + FOOT), (sy * 46, z0 + FOOT), (sy * 27, z0 + FOOT + 18), align=None), 3, dir=X)
@@ -276,7 +274,7 @@ def put_c1_hardware(a, p):
         a.put(f"shim_c1_{i}", tube((fx, fy, RAIL_TOP), Z, SHIM, 10, 5.3), style.METAL)
         a.put(f"sleeve_c1_{i}", tube((fx, fy, RAIL_TOP + SHIM), Z, FOOT, M5_SLEEVE, 5.2), style.METAL)
         a.put(f"washer_c1_{i}", tube((fx, fy, RAIL_TOP + SHIM + FOOT), Z, 2, 10, 5.3), style.METAL)
-        a.put(f"screw_c1_{i}", screw((fx, fy, RAIL_TOP + FOOT + 3), neg(Z), 5, FOOT_SCREW, 8.5, 5), style.DARK, ["lidar_rail", "lower_cross_2"])
+        a.put(f"screw_c1_{i}", screw((fx, fy, RAIL_TOP + FOOT + 3), neg(Z), 5, FOOT_SCREW, 8.5, 5), style.DARK, ["lower_cross_2"])
     n, x, cz = 0, p["c1_x"], p["c1_base"]
     for sx in (1, -1):
         for sy in (1, -1):

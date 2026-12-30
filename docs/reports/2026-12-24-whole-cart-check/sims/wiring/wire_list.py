@@ -1,8 +1,8 @@
 """The wires of the cart: writes wire_list.csv and three top-view drawings (layout_1_power, layout_2_stop_loop, layout_3_signals, .svg), all from the table below.
 Length = square path between the boxes (x, y and height) x 1.25 + 100 mm, up to the next 0.05 m. Measure with string before cutting. DRAFT, nothing built.
-The places are those of the CAD of 30 Dec 2026 (params/components.yaml, layout), which has the last word: D1 at y -115 (asked -124: a tray screw),
-F1's holder on the floor right of the battery at (-62, -82), the Raspberry Pi turned a quarter (USB sockets to the cart's middle). F14 is as asked on 26 Dec.
-NOT IN THE LIST YET, their wires are drawn by the electrical group: relay K12, and the second brake resistor of each side (R44, R45). Do not wire those from here.
+The places are those of the CAD of 30 Dec 2026 (params/components.yaml, layout), which has the last word. F14's holder lies between the fuse block and K1.
+Since 30 Dec the list follows Electrical's newer drawing of that day (three real boards, relay K12, a second brake resistor on each side, the radio stop): the wire numbers
+are the same on both. faults.py and heartbeat.py in this folder still check the circuit BEFORE K12 and the radio stop; the newer one is checked in Electrical's own files.
 New wires go at the END of the table, so that the numbers written on the wires and in the texts stay.
     python wire_list.py [folder]        # open each svg in a browser for the png"""
 import csv, heapq, math, sys
@@ -10,21 +10,21 @@ from pathlib import Path
 
 # box: name on the drawing, centre x, y, z and size x, y (mm; x forward from the drive axle, y left, z up); (last) where it is drawn, if not there
 B = {
-    "BAT": ("BATTERY", -61.5, 0, 247, 137, 107), "F1": ("F1 holder", -62, -82, 221, 90, 25), "S1": ("S1\nmain", -128, -222, 259, 30, 44), "FB": ("FUSE BLOCK\nF2 F4 F5 F6\nF7 F8 F11 F13", -326, -118, 227, 164, 84),
-    "BAR": ("0 V BAR, in the fuse block", -326, -153, 227, 120, 12), "K1": ("K1", -219, 21, 234, 58, 46), "D1": ("D1", -215, -115, 220, 29, 29), "RC": ("ROBOCLAW", -231, -39, 217, 74, 52),
-    "K2": ("K2", -391, -25, 241, 28, 80), "K3": ("K3", -361, -25, 241, 28, 80), "K9": ("K9", -331, -25, 241, 28, 80), "K12": ("K12\nroom", -301, -25, 241, 28, 80), "K6": ("K6", -319, 110, 242, 18, 90), "CB": ("CONTROL\nBOARD", -240, 89, 221, 100, 62),
-    "BB": ("BRAKE\nBOARD\nwith K11", -380, 92, 228, 56, 112), "CJ": ("12 V", -147, 131, 218, 23, 23), "JET": ("JETSON", -63, 117, 225, 91, 103), "C24": ("24 V\nCONVERTER", -34, -135, 219, 60, 66),
-    "C5": ("5 V", 15, 110, 222, 30, 25), "PI": ("RASPBERRY\nPI", 80, 110, 229, 58, 88), "CL": ("12 V", 31, -110, 222, 43, 21), "FAN": ("FAN", -270, 160, 240, 60, 25),
-    "F14": ("F14", -254, 21, 215, 14, 22), "PAD": ("GAMEPAD\nBluetooth, or\n3 m cable", 150, 230, 900, 70, 40),
-    "F9": ("F9", -200, 8, 217, 0, 0), "F10": ("F10", -200, 8, 217, 0, 0),
-    "LD": ("LEFT DRIVE\nmotor, R3, SL,\nbrake", 0, 190, 110, 76, 70), "RD": ("RIGHT DRIVE\nmotor, R4, SR,\nbrake", 0, -190, 110, 76, 70),
+    "BAT": ("BATTERY", -61.5, 0, 247, 137, 107), "F1": ("F1 holder", -62, -82, 221, 90, 25), "S1": ("S1\nmain", -128, -222, 259, 30, 44), "FB": ("FUSE BLOCK\nF2 F4 F5 F6\nF7 F8 F11 F13", -330, -118, 227, 164, 84),
+    "BAR": ("0 V BAR, in the fuse block", -330, -153, 227, 120, 12), "K1": ("K1", -210, -130, 234, 46, 58), "D1": ("D1", -214, 5, 220, 29, 29), "RC": ("ROBOCLAW", -214, -50, 217, 52, 74),
+    "K2": ("K2", -391, -25, 241, 28, 80), "K3": ("K3", -361, -25, 241, 28, 80), "K9": ("K9", -331, -25, 241, 28, 80), "K12": ("K12", -301, -25, 241, 28, 80), "K6": ("K6", -274.5, -24, 242, 18, 90), "CB": ("CONTROL\nBOARD", -240, 84, 222, 100, 100),
+    "BB": ("BRAKE\nBOARD\nwith K11", -361, 91, 240, 100, 94), "CJ": ("12 V", -147, 131, 218, 23, 23), "JET": ("JETSON", -63, 117, 225, 91, 103), "C24": ("24 V\nCONVERTER", -34, -135, 219, 60, 66),
+    "C5": ("5 V", 15, 110, 222, 30, 25), "PI": ("RASPBERRY\nPI", 80, 110, 229, 58, 88), "CL": ("12 V", -98, -121, 222, 43, 21), "FAN": ("FAN", -325, 160, 240, 60, 25),
+    "F14": ("F14", -240, -130, 215, 14, 22), "PAD": ("GAMEPAD\nBluetooth, or\n3 m cable", 150, 230, 900, 70, 40),
+    "F9": ("F9", -214, -90, 217, 0, 0), "F10": ("F10", -214, -90, 217, 0, 0),
+    "LD": ("LEFT DRIVE\nmotor, R3, R44,\nbrake", 0, 190, 110, 76, 70), "RD": ("RIGHT DRIVE\nmotor, R4, R45,\nbrake", 0, -190, 110, 76, 70),
     "BTN": ("S3 green\nS5 brakes", -80, -222, 259, 40, 44), "LMP": ("lamps", -110, -290, 257, 60, 30), "S2": ("S2\nlights", -40, -262, 250, 32, 30),
-    "ES": ("E-STOP\n(rear mast)", -463, 60, 705, 40, 60), "RAD": ("REMOTE\nSTOP", 72, -55, 221, 55, 35), "REAR": ("rear\nlight", -440, -200, 380, 34, 30), "HL": ("headlights", 0, 0, 415, 0, 0),
+    "ES": ("E-STOP\n(rear mast)", -463, 60, 705, 40, 60), "RAD": ("RADIO\nSTOP", 81, -96, 222, 90, 62), "REAR": ("rear\nlight", -440, -200, 380, 34, 30), "HL": ("headlights", 0, 0, 415, 0, 0),
     "HLL": ("light L", 60, 185, 415, 34, 28), "HLR": ("light R", 60, -185, 415, 34, 28), "L2": ("3D LIDAR\n(post)", 30, 0, 800, 44, 50), "CAM": ("CAMERA\n(front rail)", 30, 0, 445, 34, 50),
-    "LID": ("2D\nLIDAR", 120, 0, 300, 40, 50), "GPS": ("GPS", 94, -112, 215, 50, 33), "IMU": ("IMU", 50, 0, 215, 26, 24), "TL": ("curb L", 152, 150, 250, 30, 26), "TR": ("curb R", 152, -150, 250, 30, 26),
+    "LID": ("2D\nLIDAR", 120, 0, 300, 40, 50), "GPS": ("GPS", 61, -156.5, 215, 50, 33), "IMU": ("IMU", 50, 0, 215, 26, 24), "TL": ("curb L", 152, 150, 250, 30, 26), "TR": ("curb R", 152, -150, 250, 30, 26),
 }
 DRAW = {"L2": (62, -45), "CAM": (62, 25), "LID": (125, 30), "IMU": (55, 76), "TL": (170, 150), "TR": (170, -150), "HLL": (63, 163), "HLR": (60, -160), "ES": (-458, 75),
-        "LD": (0, 210), "RD": (0, -210), "PI": (108, 100), "C5": (15, 118), "FAN": (-270, 195), "BTN": (-78, -222), "S2": (-30, -290), "REAR": (-440, -220), "PAD": (150, 240)}
+        "LD": (0, 210), "RD": (0, -210), "PI": (108, 100), "C5": (15, 118), "FAN": (-325, 195), "BTN": (-78, -222), "S2": (-30, -290), "REAR": (-440, -220), "PAD": (150, 240)}
 SIZE = {"LD": (90, 66), "RD": (90, 66), "BTN": (44, 44), "LMP": (60, 30), "TL": (36, 26), "TR": (36, 26), "CAM": (44, 40), "L2": (44, 44)}
 F, R8, RM5, T63, BL, DP, WG, PIG = "ferrule", "ring #8", "ring M5", "push-on 6.3 mm", "3.5 mm bullet", "2.54 mm crimp socket", "5-way lever splice", "butt splice on the holder's lead"
 # (sheet, from, terminal, to, terminal, gauge, colour, fuse, end at from, end at to, what)
@@ -43,10 +43,10 @@ W = [
     (P, "RC", "M2A", "K3", "14, through F10", 16, "blue", "F10 10", F + ", F10 holder spliced in", F, "right motor, drive side"),
     (P, "K2", "11", "LD", "motor lead 1", 16, "blue", "F9 10", F, BL, "left motor"),
     (P, "K2", "12", "LD", "R3 tag 1", 16, "white", "-", F, "soldered, sleeve", "left brake resistor"),
-    (P, "RC", "M1B", "LD", "splice SL: motor lead 2 and R3 tag 2", 16, "grey", "F9 10", F, "3-way lever splice", "left motor, other side"),
+    (P, "RC", "M1B", "K12", "14", 16, "blue/white", "F9 10", F, F, "left motor, other side: in a sleeve of its own, away from every red wire"),
     (P, "K3", "11", "RD", "motor lead 1", 16, "blue", "F10 10", F, BL, "right motor"),
     (P, "K3", "12", "RD", "R4 tag 1", 16, "white", "-", F, "soldered, sleeve", "right brake resistor"),
-    (P, "RC", "M2B", "RD", "splice SR: motor lead 2 and R4 tag 2", 16, "grey", "F10 10", F, "3-way lever splice", "right motor, other side"),
+    (P, "RC", "M2B", "K12", "24", 16, "blue/white", "F10 10", F, F, "right motor, other side: in a sleeve of its own, away from every red wire"),
     (P, "FB", "F4", "CJ", "VIN", 18, "red", "F4 5", R8, F, "Jetson's converter"),
     (P, "CJ", "GND", "BAR", "screw 1", 18, "black", "-", F, R8, "its minus"),
     (P, "CJ", "VOUT, GND", "JET", "round plug, middle plus", 18, "red + black", "converter", F, "5.5 x 2.5 mm plug with leads", "12 V to the Jetson (borrowed: the cart drives and stops without it)"),
@@ -70,19 +70,19 @@ W = [
     (L, "K6", "contact in", "CB", "12V in", 20, "green", "F6 3", F, F, "L0"),
     (L, "K6", "supply -", "BAR", "screw 1", 20, "black", "-", F, R8 + " (shared)", "K6 minus"),
     (L, "K6", "contact out (closed when good)", "ES", "MIDDLE block (the one that also opens when it comes off the button), a", 20, "green", "F6 3", F, F, "loop; one 4-core cable up the mast"),
-    (L, "ES", "middle block, b", "RAD", "in", 20, "green", "F6 3", F, WG, "loop, same cable"),
-    (L, "RAD", "out", "CB", "from RADIO", 20, "green", "F6 3", WG, F, "loop"),
-    (L, "CB", "E2 a", "ES", "side block, a", 20, "green/black", "F6 3", F, F, "coil return, same cable"),
-    (L, "ES", "side block, b", "CB", "E2 b", 20, "black", "-", F, F, "coil return, same cable"),
-    (L, "CB", "0V", "BAR", "screw 5", 18, "black", "-", F, R8 + " (shared)", "control board's minus"),
-    (L, "CB", "GREEN a, GREEN b", "BTN", "S3, 13 and 14", 20, "green, 2 cores", "F6 3", F, F, "green button"),
+    (L, "ES", "middle block, b", "RAD", "3 LOOP IN", 20, "green", "F6 3", F, F, "loop, same cable"),
+    (L, "RAD", "5 LOOP OUT", "CB", "from RADIO", 20, "green", "F6 3", F, F, "loop, from the radio stop"),
+    (L, "CB", "stop return", "ES", "side block, a", 20, "green/black", "F6 3", F, F, "coil return, same cable"),
+    (L, "ES", "side block, b", "CB", "0V stop, S5", 20, "black", "-", F, F, "coil return, same cable"),
+    (L, "CB", "0V bar", "BAR", "screw 5", 18, "black", "-", F, R8 + " (shared)", "control board's minus"),
+    (L, "CB", "GREEN 1, 2, 3", "BTN", "S3: 21, 22 linked to 13, 14", 20, "3 cores", "F6 3", F, F, "green button: its opening contact charges C23, its closing one starts"),
     (L, "CB", "S5 a, S5 b", "BTN", "S5 contact 1", 20, "brown, 2 cores", "F6 3", F, F, "brake release"),
-    (L, "CB", "E2 a, E2 b (second wire in each)", "BTN", "S5 contact 2", 20, "violet, 2 cores", "F6 3", "twin " + F, F, "brake release"),
+    (L, "CB", "K9 minus, 0V stop", "BTN", "S5 contact 2", 20, "2 cores", "F6 3", F, F, "brake release"),
     (L, "CB", "red +, white +, lamps 0V", "LMP", "red and white lamp", 22, "red, white, black", "R9, R10", F, "butt splice", "lamps"),
     (L, "BB", "amber +, amber -", "LMP", "amber lamp", 22, "yellow, black", "converter", F, "butt splice", "BRAKES OFF lamp"),
-    (L, "CB", "B+", "F14", "holder's lead", 20, "red", "F14 1", F, "butt splice", "pre-charge, red lamp: behind its own 1 A fuse"),
+    (L, "CB", "B+ behind F14", "F14", "holder's lead", 20, "red", "F14 1", F, "butt splice", "pre-charge, red lamp: behind its own 1 A fuse"),
     (L, "CB", "K1, K1", "K1", "coil", 20, "green, green/black", "F6 3", F, "push-on, by the maker's coil tabs", "K1 coil"),
-    (L, "CB", "K2 A1, K2 A2", "K2", "A1, A2", 20, "green, green/black", "F6 3", F, F, "K2 coil"),
+    (L, "CB", "K2 A1, K2 A2", "K12", "A1, A2", 20, "green, green/black", "F6 3", F, F, "coils of K12 and K2, K12 first"),
     (L, "CB", "K3 A1, K3 A2", "K3", "A1, A2", 20, "green, green/black", "F6 3", F, F, "K3 coil"),
     (L, "CB", "K9 A1, K9 A2", "K9", "A1, A2", 20, "green, green/black", "F6 3", F, F, "K9 coil"),
     (L, "CB", "chain out", "K2", "21", 20, "orange", "F6 3", F, F, "chain"),
@@ -116,11 +116,27 @@ W = [
     (S, "RD", "encoder", "RC", "EN2, +5 V, 0 V", 24, "4 cores, twisted", "-", "maker's 4-way plug", DP, "right encoder"),
     # added 26 Dec, after the council's review
     (L, "K1", "contact 2", "F14", "holder's other lead", 16, "red", "F2 20", RM5, "the holder's own 16 AWG lead, cut to 100 mm", "feed of F14: keep it SHORT, it is the only thin wire behind the 20 A fuse"),
-    (L, "CB", "GREEN a (second wire)", "BB", "OK", 22, "green", "F6 3", "twin " + F, F, "K11's coil: on while the loop is good, also before green"),
+    (L, "CB", "OK", "BB", "OK", 22, "green", "F6 3", "twin " + F, F, "K11's coil: on while the loop is good, also before green"),
     (L, "BTN", "S5 contact 1, the side that S5 a feeds", "BTN", "S5 contact 3", 22, "brown", "F6 3", "twin " + F, F, "link at the button, 100 mm"),
     (L, "BTN", "S5 contact 3", "BB", "S5 c", 22, "brown", "F6 3", F, F, "brake release: K11's coil"),
     (L, "BB", "K11 BACK a, K11 BACK b", "CB", "plug K11 back, a and b", 24, "white, 2 cores", "F6 3", F, DP, "tells the Pi that K11 has not let go"),
     (S, "PI", "Bluetooth: no wire. Option: USB, in the GPS's socket, for indoor tests", "PAD", "USB-C", 0, "cable, 3 m, clipped at the rail", "-", "USB A", "USB-C", "gamepad"),
+    # added 30 Dec, from Electrical's newer drawing; its numbers 89 to 103
+    (L, "CB", "OK (second wire), hold", "BTN", "S5 contact 4, the one that opens", 20, "brown, 2 cores", "F6 3", "twin " + F, F, "with S5 held the cart cannot start"),
+    (P, "CJ", "VIN, GND", "CJ", "C24: 100 uF 35 V", 18, "red + black", "F4 5", "soldered", "soldered", "right at the converter's input; only with the Jetson"),
+    (L, "C24", "+ in, - in", "C24", "C25: 100 uF 35 V", 18, "red + black", "F11 5", "soldered", "soldered", "right at the converter's input"),
+    (S, "PI", "3.3 V, 0 V, SDA, SCL", "PI", "I2C splitter beside it", 24, "4 cores", "-", DP, "maker's plug", "I2C for the IMU and both curb sensors"),
+    (P, "K12", "11", "LD", "motor lead 2", 16, "blue/white", "F9 10", F, BL, "left motor, other side: in a sleeve of its own, away from every red wire"),
+    (P, "K12", "12", "LD", "R3 tag 2", 16, "white/blue", "-", F, "soldered, sleeve", "left brake resistor, other side"),
+    (P, "K12", "21", "RD", "motor lead 2", 16, "blue/white", "F10 10", F, BL, "right motor, other side: in a sleeve of its own, away from every red wire"),
+    (P, "K12", "22", "RD", "R4 tag 2", 16, "white/blue", "-", F, "soldered, sleeve", "right brake resistor, other side"),
+    (L, "K12", "A1, A2", "K2", "A1, A2", 20, "green, green/black", "F6 3", F, F, "on from K12's coil to K2's: a loose one drops both"),
+    (P, "K2", "12 (a ferrule of its own)", "LD", "R44 tag 1", 16, "white", "-", F, "soldered, sleeve", "left brake resistor, the second one"),
+    (P, "K12", "12 (a ferrule of its own)", "LD", "R44 tag 2", 16, "white/blue", "-", F, "soldered, sleeve", "left brake resistor, the second one, other side"),
+    (P, "K3", "12 (a ferrule of its own)", "RD", "R45 tag 1", 16, "white", "-", F, "soldered, sleeve", "right brake resistor, the second one"),
+    (P, "K12", "22 (a ferrule of its own)", "RD", "R45 tag 2", 16, "white/blue", "-", F, "soldered, sleeve", "right brake resistor, the second one, other side"),
+    (L, "C5", "VOUT", "RAD", "1 +5V", 22, "red", "converter", F, F, "5 V for the radio stop"),
+    (L, "RAD", "2 0V", "BAR", "screw 1", 22, "black", "-", F, R8 + " (shared)", "radio stop's minus"),
 ]
 LATER = ("LATER", "NOT USED")                                                          # wires whose text starts so are not in the first build (30 Dec 2026, 3,500 USD): no wire, no length, not drawn
 BUILT = [w for w in W if not w[10].startswith(LATER)]
@@ -268,7 +284,7 @@ if __name__ == "__main__":
             nm = lambda k: B[k][0].split("\n")[0] if k in ("FB", "LD", "RD") else B[k][0].replace("\n", " ") + (" converter" if k in ("CJ", "C5", "CL") else "")
             c.writerow([i + 1, sh, what, nm(a), ta, ea, nm(b), tb, eb, g or "ready-made cable", col, n, f"{m:.2f}", fu])
     print(len(BUILT), "wires and cables;", ", ".join(f"{g or 'ready-made'}{' AWG' if g else ''} {m:.1f} m" for g, m in sorted(total.items())), f"; about {mass / 1000:.2f} kg (typical weights)")
-    for i, name, t, note in ((1, "layout_1_power", "Wiring 1 of 3: battery, motors, converters. DRAFT for the electrical team, not certified", "Red = plus, black = minus, blue / grey = motor leads, white = brake resistor. Thick = 12 AWG."),
+    for i, name, t, note in ((1, "layout_1_power", "Wiring 1 of 3: battery, motors, converters. DRAFT for the electrical team, not certified", "Red = plus, black = minus, blue and blue/white = motor leads, white and white/blue = brake resistors. Thick = 12 AWG."),
                              (2, "layout_2_stop_loop", "Wiring 2 of 3: stop loop and brakes. DRAFT for the electrical team, not certified", "Green = stop loop, orange = the chain that frees the RoboClaw, pink = 24 V, grey = the brakes' own minus, brown / violet = brake release button. Keep pink and grey away from every red wire."),
                              (3, "layout_3_signals", "Wiring 3 of 3: signal cables. DRAFT for the electrical team, not certified", "Keep these away from the motor leads; cross them at a right angle.")):
         svg, worst = draw(i, t, note); (out / f"{name}.svg").write_text(svg); print(name, "worst label overlap", round(worst))

@@ -39,7 +39,7 @@ First time on a computer: `uv tool install cad`, then `cad telemetry off` and `c
 | **another caster** | `params/cart.yaml` | `caster:`, the line `<<: *caster_bought` (rubber decided, D-032) | `*caster_nylon` is 0.4 kg lighter for the pair and grips less: one line. Wheel width, mass and friction follow. Same plate and holes, so no part changes. The weight limit is not changed by this: `tools/gen_model.py` says if the cart is over it |
 | a caster with another plate | `cad/src/hybrid_frame.py` | `CASTER_BOLTS` | and `CASTER_PLATE` in `drive_mount.py`; a new block under `caster_options:` in `cart.yaml` |
 | move the tray's four screws | `cad/src/hybrid_frame.py` | `TRAY_SCREW_X` | they are in tabs on the 600 rails, outside the lid. Not under a part: the check draws each screw and tests it against every part |
-| holes for a board or box on the tray | `params/components.yaml` | its `hole_pattern` | the tray's holes and the floor's room for the screw heads follow |
+| holes for a board or box on the tray | `params/components.yaml` | its `hole_pattern`; a circuit board: `holes`, measured from its top left corner | the tray's holes and the floor's room for the screw heads follow |
 | move a mast clip | `cad/src/frame.py` | `MAST_CLIPS_Z` | |
 | **put the lights back** | `params/components.yaml` | `headlights`, `rear_light`: `first_build: true` | they, their screws, plate and switch are drawn and listed again. Then add their price to `docs/parts-list.csv` |
 | buy other sheet sizes | `cad/src/sheets.py` | `BUY` | the check lays the pieces out with 3 mm between them and says if they no longer fit |

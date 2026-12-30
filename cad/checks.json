@@ -33,7 +33,7 @@
     "pass": true
   },
   "fit": {
-    "parts": 562,
+    "parts": 556,
     "overlapping": [],
     "pass": true
   },
@@ -43,7 +43,7 @@
     "pass": true
   },
   "screw_depth_mm": {
-    "screws": 94,
+    "screws": 93,
     "least": 3.8,
     "most": 5.02,
     "limits": [
@@ -125,6 +125,16 @@
       "(-23, 0, 0)": {}
     },
     "20 Ah battery": {},
+    "pass": true
+  },
+  "radio_antenna": {
+    "room_mm": [
+      83.6,
+      121.6,
+      -72.2,
+      -55.0
+    ],
+    "metal_in_it": [],
     "pass": true
   },
   "bucket_stands_on": [
@@ -265,7 +275,7 @@
   "ground_clearance_mm": 45.0,
   "bucket_litres": 26.4,
   "tip_angle_deg": {
-    "sideways": 42.1,
+    "sideways": 42.2,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []

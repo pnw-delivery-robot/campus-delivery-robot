@@ -109,16 +109,13 @@ def place_faults(layout, kinds, boxes):
 
 
 def board_faults(rows, kinds):
-    """2. The two circuit boards: the size, and every part on them is on the list."""
+    """2. The three circuit boards: the size, and every part on them (`on_it` in the params) is on the list."""
     faults, listed = [], {d for r in rows for d in designators(r["what"])}
-    for name, key in (("brake board", "board_brake"), ("control board", "board_control")):
+    for name, key in (("brake board", "board_brake"), ("control board", "board_control"), ("radio stop board", "radio_stop")):
         w, h = (f"{v:g}" for v in kinds[key]["size"][:2])
         if not any(r["what"].startswith(name) and f"{w} x {h}" in r["what"] for r in rows):
             faults.append(f"parts.csv has no {name} of {w} x {h}")
-        text = (WIRING / name.replace(" ", "_") / f"{name.replace(' ', '_')}.kicad_pcb").read_text()
-        # H, J and U are holes and plugs; U1 and U2 are the two INA260 boards
-        faults += [f"{d} is on the {name} but in no line of parts.csv" for d in sorted(set(re.findall(r'property "Reference" "([^"]+)"', text)))
-                   if d[0] not in "HJU" and d not in listed]
+        faults += [f"{d} is on the {name} but in no line of parts.csv" for d in kinds[key]["on_it"].split() if d not in listed]
     return faults
 
 

@@ -21,18 +21,19 @@ from lib import params, style
 RAIL = 20.0            # 2020 extrusion
 BUCKET_SCREW = 16.0    # M5, through the box's floor and the angle into a lock nut
 BLOCK_POCKET = (22.0, 12.0)            # holes pressed into the foam block's underside for the heads of the box's two front screws: across, deep
+BLOCK_WALL = 25.4                          # the block is a hollow one of 1 in boards since 30 Dec 2026, 0.10 kg lighter than a solid one. Its back holds 5 kg of food at the hardest stop with 1 % of its strength
 BLOCK_STOP = 12.0                      # M5 screws through the box's side walls just behind the block, so it cannot slide back: length
 LID_T = 4.0                            # corrugated polypropylene sheet, 4 mm, 700 to 730 g/m2; was 2 mm solid plastic: 0.24 kg heavier
 COVER = (-417.0, -181.0, 169.0, 75.0)  # electronics lid, DRAFT: x_min, x_max, half width, height above its tray (the low-voltage relay is 68)
-FAN = (-270.0, 60.0, 25.0, 50.0)       # a 60 mm fan inside the lid's left wall: x, size, thickness, its screw holes' spacing (the usual one)
-CABLE_Y = (-90.0, 0.0, 90.0)           # cable notches in the lid's front wall: beside the motor leads' floor holes, and the battery
+FAN = (-325.0, 60.0, 25.0, 50.0)       # a 60 mm fan inside the lid's left wall: x, size, thickness, its screw holes' spacing (the usual one)
+CABLE_NOTCHES = ((-88.0, 44.0), (0.0, 36.0), (90.0, 36.0))      # cable notches in the lid's front wall, y and width: beside the motor leads' floor holes, and the battery. The right one is wider: the switch panel's wires come in there too
 ESTOP, ESTOP_T = (76.0, 59.5, 98.0), 3.175     # IDEC FB1W-111Y: box 76 x 76 x 59.5 (maker's sheet), its button about 38 more (ASSUMED); the Schneider XALK178 before it was 68 x 68
 LIGHT_SCREW = 8.0                      # M5, through the headlight's bracket into the front top cross rail's slot
 SMALL_PLATE_SCREW = 8.0                # M5 button, no washer: 4.8 mm in the slot through a 1/8 in plate. Threadlocker holds it (until 29 Dec: M5 x 10 on a wedge washer pair)
 SWITCH_SCREW_Z = 195.0                 # the lower rail's outer slot
 ROBOCLAW_FEET = 6.0                    # nylon standoffs under the RoboClaw
 GPS_SCREWS = (0.0,)                    # y of the screws through the GPS plate into the mast's end: one bore in a 20 x 20 rail, tapped M6
-LID_NOTCH = (-205.0, 40.0, 15.0)       # cable notches low in the lid's two side walls: middle x, length, height (Electrical: 40 x 15; left the Pi's trunk, right the switch panel)
+LID_NOTCH = (-205.0, 40.0, 15.0)       # cable notch low in the lid's left wall: middle x, length, height (Electrical: 40 x 15, the Pi's trunk). The one on the right went on 30 Dec: the contactor stands there
 REAR_LIGHT = (560.0, -33.0, 19.0)      # the rear light on its small plate on the rear mast: z, y of its middle, hole (Optronics MCL10RKB, grommet)
 REAR_LIGHT_PLATE = (-52.0, 10.0, 44.0) # that plate: from y, to y, height. Two M5 into the mast's rear slot
 MAST_CLIPS_Z = (590.0, 440.0, 290.0)   # cable clips for the E-stop's cable on the mast's left face, 150 mm apart (Electrical)
@@ -133,8 +134,8 @@ def rear_light_plate():
 
 
 def splash_covers():
-    """Four open-bottom covers of 4 mm corrugated plastic, DRAFT like the lid: over the Raspberry Pi and its 5 V converter, the 3D LiDAR's
-    converter, the GPS receiver's board, and the Jetson. Plastic, never metal: the Pi's Bluetooth antenna is under the first. Its wall on the cart's middle side is open low down for the USB,
+    """Five open-bottom covers of 4 mm corrugated plastic, DRAFT like the lid: over the Raspberry Pi and its 5 V converter, the 3D LiDAR's
+    converter, the GPS receiver's board, the radio stop's board, and the Jetson. Plastic, never metal: the Pi's Bluetooth antenna is under the first. Its wall on the cart's middle side is open low down for the USB,
     Ethernet and pin cables, so a socket stays reachable with the cover on; a strap through two floor slots holds it. Returns label -> shape."""
     c = load_components()
     floor = params.mm(params.load()["body"]["frame"]["z_min"]) + RAIL + hf.FLOOR_T
@@ -153,12 +154,16 @@ def splash_covers():
     (gx, gy, _), (sx, sy, sz) = c["layout"]["gnss"]["at"], c["sensors"]["gnss"]["place"]
     gps = box(sx, sy, sz, gx, gy, floor + sz / 2) - box(sx - 2 * t, sy - 2 * t, sz, gx, gy, floor + sz / 2 - t)
     gps -= box(3 * t, sy - 6 * t, 2 * 18, gx + sx / 2, gy, floor)       # USB cable out at the front, open below
+    (rx, ry, _), (sx, sy, sz) = c["layout"]["radio_stop"]["at"], c["power"]["radio_stop"]["size"]
+    x0, x1, high = rx - sx / 2 - 18, rx + sx / 2 + 6, sz + 8                        # 14 mm for the five wires behind its terminals; 2 mm of air elsewhere
+    radio = box(x1 - x0, sy + 12, high, (x0 + x1) / 2, ry, floor + high / 2) - box(x1 - x0 - 2 * t, sy + 12 - 2 * t, high, (x0 + x1) / 2, ry, floor + high / 2 - t)
+    radio -= box(3 * t, 24, 2 * 10, x0, ry - sy / 2 + 14, floor)                    # its wires in, at the rear
     (jx, jy, _), (sx, sy, sz) = c["layout"]["jetson"]["at"], hf.box_size("jetson")
     sx, sy, high = sx + t, sy + 2 * t + 1, sz + 25                                 # 20 of air over its fan
     jet = box(sx, sy, high, jx, jy, floor + high / 2) - box(sx - 2 * t, sy - 2 * t, high, jx, jy, floor + high / 2 - t)
     for sgn in (1, -1):
         jet -= box(3 * t, sy - 2 * t, 2 * (high - 3 * t), jx + sgn * sx / 2, jy, floor)     # both ends open under a lip: its fan breathes, its plugs stay reachable
-    for name, shape in (("cover_pi", pi), ("cover_l2", l2), ("cover_gps", gps), ("cover_jetson", jet)):
+    for name, shape in (("cover_pi", pi), ("cover_l2", l2), ("cover_gps", gps), ("cover_radio", radio), ("cover_jetson", jet)):
         shape.color, shape.label = bd.Color(style.BOXGREY, 0.3), name
         out[name] = shape
     return out
@@ -180,12 +185,13 @@ def later_part(key):
 
 
 def cargo_block(K):
-    """The stiff foam block that fills the front of the cargo box, so that the heaviest cargo cannot stand over the drive axle (tipping: tools/gen_model.py
+    """The hollow block of stiff foam boards that fills the front of the cargo box, so that the heaviest cargo cannot stand over the drive axle (tipping: tools/gen_model.py
     bad_cargo). Full height, wall to wall. The box's front wall holds it against braking; four screws through the side walls stop it from sliding back."""
     ix, iy, iz = (params.mm(v) for v in K["inside"])
     x1 = (params.mm(K["x_min"]) + params.mm(K["x_max"])) / 2 + ix / 2
     x0, top = x1 - params.mm(K["block"]), params.mm(K["z_max"])
-    s = box(x1 - x0, iy, iz, (x0 + x1) / 2, 0, top - iz / 2)
+    t = BLOCK_WALL                                            # four boards: back, two sides, top. Open to the box's front wall and to its floor
+    s = box(x1 - x0, iy, iz, (x0 + x1) / 2, 0, top - iz / 2) - box(x1 - x0 - t + 1, iy - 2 * t, iz - t + 1, (x0 + t + x1 + 1) / 2, 0, top - t - (iz - t + 1) / 2)
     d, deep = BLOCK_POCKET
     for x in hf.numbers()["bucket_x"]:
         for sy in (1, -1):
@@ -365,12 +371,11 @@ def cover():
     for i in range(4):                                       # air out: 8 slots of 40 x 5, as much area as the fan's hole is not needed
         for k in range(2):
             s -= box(40, 10, 5, x0 + 34 + 56 * i, -half, z + high - 14 - 12 * k)
-    for y in CABLE_Y:
-        s -= box(10, 36, 36, x1, y, z)                       # 18 high, open below
+    for y, wide in CABLE_NOTCHES:
+        s -= box(10, wide, 36, x1, y, z)                     # 18 high, open below
     s -= box(10, 30, 36, x0, 40, z)                          # the E-stop's cable, from the mast
     nx, nl, nh = LID_NOTCH
-    for sy in (1, -1):                                       # low in each side wall, open below: the trunk to the Raspberry Pi (left), the switch panel's wires (right)
-        s -= box(nl, 10, 2 * nh, nx, sy * half, z)
+    s -= box(nl, 10, 2 * nh, nx, half, z)                    # low in the left wall, open below: the trunk to the Raspberry Pi
     s.color, s.label = bd.Color(style.BOXGREY, 0.25), "electronics_cover"
     return s
 
@@ -428,7 +433,7 @@ GROUPS = {
     "5_small_hardware": ("screw_", "washer_", "nut_", "sleeve_", "shim_", "insert_", "spacer_", "ring_", "standoff_", "clip_"),
     "2_drive_and_casters": ("drive_plate", "motor_plate", "brake", "outer_plate", "pillow_", "gearmotor", "axle", "collar", "tie_rail", "caster_plate", "plate_antitip", "antitip_"),
     "3_electronics": ("tray", "battery", "pi5", "jetson", "roboclaw", "dcdc", "fuse", "estop_contactor", "electronics_cover", "bno", "relay_", "board_", "bus_minus", "d1", "plate_switches", "main_switch", "panel_", "cover_", "light_switch"),
-    "1_frame": ("lower_", "top_", "upright", "lidar_rail", "caster_rail", "mast", "br_low", "br_top", "br_up", "br_under", "br_foot", "br_lidar",
+    "1_frame": ("lower_", "top_", "upright", "caster_rail", "mast", "br_low", "br_top", "br_up", "br_under", "br_foot", 
                 "br_caster", "plate_mast", "floor", "bucket", "bumper"),
     "4_sensors_and_lights": ("",),
 }

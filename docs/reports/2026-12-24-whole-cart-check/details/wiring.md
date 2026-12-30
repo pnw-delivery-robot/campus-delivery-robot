@@ -2,7 +2,9 @@
 
 > **Older than the cart of 30 Dec 2026 (3,500 USD).** The circuit's idea holds; these parts changed. Buy from [`docs/parts-list.csv`](../../../parts-list.csv), wire from [`wire_list.csv`](../sims/wiring/wire_list.csv).
 > Battery BLF-1215A (not 1220A). One fuse block with its own minus bar, Blue Sea 5026 (not 5046 and 2304). RoboClaw 2x15A (not 2x30A). Converters: Pololu 5571 for the Pi, 2577 for the 3D LiDAR, 4984 for a borrowed Jetson.
-> Brake resistors: four of 3 ohm (not two of 1.5). A fourth relay, K12. **The wires of K12 and of the second resistor on each side are not in any list yet: the electrical group draws them. Do not wire the motors before that.** No lights, no camera, no network adapter.
+> Brake resistors: four of 3 ohm (not two of 1.5). A fourth relay, K12, opens the motors' other side. A radio stop. No lights, no camera, no network adapter.
+> **Three new circuit boards** (Electrical, 30 Dec): control 100 x 100 mm, brakes 100 x 94, radio stop 90 x 62. The two board files in this folder, `sims/wiring/control_board/` and `brake_board/`, are the older ones: **do not order them.** Electrical found their relays drawn as a mirror image.
+> The fault check in this folder still runs the circuit before K12 and the radio stop. **Nobody who knows circuits has reviewed either.** Do not wire the motors before that.
 
 
 **The electrical team decides.** Nothing here is built or tested. It is not certified, and nothing here says it is safe. The numbers are hand calculations unless a source is named; **(A)** marks my assumption. All parts are provisional picks (D-031).
@@ -11,7 +13,7 @@
 |---|---|
 | How it works: the schematic, five panels | [`wiring.png`](../wiring.png), [`wiring.svg`](../wiring.svg) |
 | Where the boxes sit and the cables run, from above | [power](../sims/wiring/layout_1_power.svg), [stop loop and brakes](../sims/wiring/layout_2_stop_loop.svg), [signals](../sims/wiring/layout_3_signals.svg) |
-| Every wire: both ends, gauge, colour, length, fuse | [`wire_list.csv`](../sims/wiring/wire_list.csv), 88 wires and cables |
+| Every wire: both ends, gauge, colour, length, fuse | [`wire_list.csv`](../sims/wiring/wire_list.csv), 103 lines, 95 of them in the first build |
 | The control board, routed, rule check clean | [picture](../sims/wiring/control_board/control_board.png), [folder](../sims/wiring/control_board/) |
 | The brake board, new, routed, rule check clean | [picture](../sims/wiring/brake_board/brake_board.png), [folder](../sims/wiring/brake_board/) |
 | What each single fault does | [`faults.txt`](../sims/wiring/faults.txt) |

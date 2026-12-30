@@ -11,7 +11,7 @@ Two agents that had not drawn it, one on the drawing and the sums, one on the co
 | 3 | The front post's two low screws: a normal 3 mm key hits the rail below in most of its swing. The check had started the key outside the screw's socket | one key's long arm sawn to 48 mm; the check now turns it over 120 degrees; 4 N.m felt with the luggage scale |
 | 4 | 5 kg **on top of** the foam block tips at 1.26 times the hardest stop, under the 1.5 aim | not solved by the drawing: "nothing on top" on the block; the 1.58 is for food behind it |
 | 5 | Two push buttons drawn 34 mm high, their data says 42: they would have overlapped | 50 mm apart; do not drill before both real ones lie on the print |
-| 6 | The brake board is drawn 112 mm long, the list priced it under 100; neither board is laid out | the list says so; the tray is cut last |
+| 6 | The brake board is drawn 112 mm long, the list priced it under 100; neither board is laid out | solved later on 30 Dec: 100 x 94 mm, laid out and drawn. The tray is still cut last |
 | 7 | The stop button's mast: 1.3 times to yield holds only for a slap to the right, onto the short rail. To the other sides 1.1 | written down; test 12's limit is now 7 mm, not 5 (5.1 on paper) |
 | 8 | Relays and push buttons are drawn as Schneider's and bought as AutomationDirect's | the names are right now, the sizes still Schneider's: measure one of each before the lid and the panel are cut |
 | 9 | Two wide washers and four steel ones short on the list | more on the list, inside its price |
@@ -24,7 +24,7 @@ Tried and not broken: hole patterns between stacked plates, inside corners, thin
 | --- | --- |
 | The budget check let six bought parts vanish, and 26 lines had no count | one line per part, a count on every line; each line of a drawn part was taken out once: the check fails every time |
 | The wiring text was the old cart's | a note at its top says what changed |
-| **Relay K12 and the second brake resistor on each side have a place and are bought, but no wire in any list** | said in the wiring text and the report; the electrical group draws them. Do not wire the motors before that |
+| **Relay K12 and the second brake resistor on each side have a place and are bought, but no wire in any list** | in the wire list since later on 30 Dec, from Electrical's newer drawing |
 | About 40 old numbers and part names in ten files | corrected |
 | "All screws reached" left out eight without a drawn head | the number says so |
 

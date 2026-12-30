@@ -32,6 +32,7 @@ from cad.build123d import leaves, overlap_volume
 import build123d as bd
 
 import anti_tip
+import boards
 import hybrid_frame as hf
 from cart import place_links
 from components import load as load_components
@@ -47,7 +48,7 @@ MOTOR_GAP_MM = 20.0      # least room between the backs of the two motors, for t
 SLOT_MM = (3.5, 5.5)     # least and most screw past a rail's face: chosen. A generic 6 mm slot is 6.0 deep and the maker's was not found (test 2), so 0.5 mm is kept
                          # in hand since round 10: an M5 x 14 through a 1/4 in plate stood 5.85 in, and would have touched the bottom of a slot only 0.15 mm shallower
 IN_AN_END = ("screw_tie", "screw_gps", "screw_bar", "screw_atlug", "screw_atwebend", "screw_atca", "screw_atcw")      # these go into a tapped end, not a slot
-RAILS = ("lower_", "top_", "upright", "lidar_rail", "caster_rail", "post", "mast", "l2_head_rail", "battery_stop")
+RAILS = ("lower_", "top_", "upright", "caster_rail", "post", "mast", "l2_head_rail", "battery_stop")
 LID_WAY = ((0, 0, 72), (30, 0, 72), (30, 420, 72))          # up, forward, out to the left
 # What can be moved when a guess was wrong, and how far (make/README.md, "What can be moved"): moving parts, parts they may touch (what they are screwed to), end points in mm
 ADJUST = {"3D LiDAR on the post": (("plate_l2", "sensor_l2", "l2_head_rail", "screw_l2", "screw_l2plate", "screw_cheek"), ("post_",), ((0, 0, -30), (0, 0, 10))),
@@ -380,6 +381,18 @@ def adjusts(named):
     return {**out, "pass": ok}, ok
 
 
+PLASTIC = ("floor_sheet", "tray_sheet", "cover_", "asa_", "bucket", "electronics_cover", "radio_stop", "bumper_foam")
+
+
+def radio_antenna(named):
+    """No metal beside, in front of or above the radio board's antenna, up to the cargo box (Electrical, 30 Dec 2026). Plastic may be there."""
+    c = load_components()
+    x0, x1, y0, y1, z0 = boards.antenna_room(c["power"]["radio_stop"], c["layout"]["radio_stop"]["at"])
+    room = bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, z0) * bd.Box(x1 - x0, y1 - y0, 120, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    near = [k for k, s in named.items() if not k.startswith(PLASTIC) and (s & room) and (s & room).volume > TOL_MM3]
+    return {"room_mm": [round(v, 1) for v in (x0, x1, y0, y1)], "metal_in_it": near, "pass": not near}, not near
+
+
 def bucket_stands_on(named):
     """Does the bucket stand on something? (until 2026-12-24 it hung in an open frame)"""
     pressed = bd.Pos(0, 0, -1) * named["bucket"]
@@ -413,6 +426,7 @@ def main():
     note("screw_depth_mm", screw_depth(named, allowed), "screw_depth")
     note("taking_apart", taking_apart(named))
     note("adjusts", adjusts(named))
+    note("radio_antenna", radio_antenna(named))
     note("bucket_stands_on", bucket_stands_on(named))
     note("anti_tip_mm", anti_tip_checks(p, named, neutral), "anti_tip")
     note("ground_clearance_mm", ground_clearance(named), "ground_clearance")

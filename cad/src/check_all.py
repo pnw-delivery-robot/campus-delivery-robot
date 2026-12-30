@@ -51,9 +51,6 @@ WEB = {"6061": 2.0, "polypropylene": 3.0}      # least material between two cut-
 CUTOUTS = {"cut_antitip_arm": 9, "cut_antitip_web": 7, "cut_brake_plate": 11, "cut_drive_plate": 23, "cut_estop_plate": 2,
            "cut_gps_plate": 1, "cut_l2_cheek": 5, "cut_l2_plate": 8, "cut_motor_plate": 12, "cut_outer_plate": 8, "cut_switch_panel": 9 + frame.later_part("headlights"),
            "cut_rear_light_plate": 3}
-KEY = (20.0, 48.0, 3.5)   # short arm, long arm and thickness over the corners of a 3 mm hex key; its long arm (63 mm) SAWN to 48 for the front post's low two screws
-KEY_IN = 1.6              # how far a key goes into the socket of an M5 button head, mm
-KEY_SWING = (-60, -30, 0, 30, 60)   # degrees from hanging straight down: a key must be free over more than one sixth of a turn
 DRIVER = (100.0, 6.0)     # length and thickness of the straight tool that must reach a screw's head: a hex key's long leg or a driver's blade
 LIFT_G = 2.0              # a jerk when two people lift the loaded cart by the bucket's rim
 LIFT_NEED = 1.5
@@ -153,14 +150,7 @@ def reach_check(parts, earlier=()):
         c, d = ax
         tip = max(bd.Vector(v.X - c.X, v.Y - c.Y, v.Z - c.Z).dot(d) for v in screw.vertices())
         start = bd.Vector(c.X, c.Y, c.Z) + d * (tip + 0.3)
-        if name.startswith(build_steps.KEY_FROM_BELOW):
-            out = KEY[0] - KEY_IN
-            way = bd.Plane(origin=start, z_dir=d).location * bd.Cylinder(KEY[2] / 2, out + KEY[2] / 2, align=hf.ALIGN_MIN)
-            for a in KEY_SWING:
-                down = bd.Vector(0, 0, -1).rotate(bd.Axis((0, 0, 0), d), a)
-                way += bd.Plane(origin=start + d * out, z_dir=down).location * bd.Cylinder(KEY[2] / 2, KEY[1], align=hf.ALIGN_MIN)
-        else:
-            way = bd.Plane(origin=start, z_dir=d).location * bd.Cylinder(DRIVER[1] / 2, DRIVER[0], align=hf.ALIGN_MIN)
+        way = bd.Plane(origin=start, z_dir=d).location * bd.Cylinder(DRIVER[1] / 2, DRIVER[0], align=hf.ALIGN_MIN)
         wb = way.bounding_box()
         packet = build_steps.packet_of(name)
         n += 1

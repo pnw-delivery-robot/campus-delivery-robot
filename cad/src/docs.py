@@ -40,10 +40,10 @@ WHERE = {"plate": "drive plates to the lower side rails", "antitip": "anti-tip a
          "blockout": "outer bearing block to the outer plate", "motor": "motor plate to the motor", "brake": "brake to its plate", "res": "brake resistors to the drive plates", "wheel": "hub to wheel",
          "l2": "3D LiDAR to its plate", "c1top": "2D LiDAR to its stool", "tofm2": "curb sensors to their blocks"}
 RAIL_NAME = {"lower_rail_left": "left 600 rail", "lower_rail_right": "right 600 rail", "lower_cross_0": "rear cross rail (360)", "lower_cross_1": "cross rail at the drive axle (360)",
-             "lower_cross_2": "front cross rail (360)", "lower_cross_3": "cross rail under the battery (360)", "lidar_rail": "76 rail in the nose", "caster_rail_left": "left 290 rail",
+             "lower_cross_2": "front cross rail (360)", "lower_cross_3": "cross rail under the battery (360)", "caster_rail_left": "left 290 rail",
              "caster_rail_right": "right 290 rail", "top_rail_left": "left 450 rail", "top_rail_right": "right 450 rail", "top_cross_0": "rear top cross rail (360)", "top_cross_1": "front top cross rail (360)",
              "mast": "rear mast", "mast_brace": "short rail beside the rear mast", "post_l": "front post, left rail", "post_r": "front post, right rail", "l2_head_rail_l": "left 140 piece behind the 3D LiDAR", "l2_head_rail_r": "right 140 piece behind the 3D LiDAR"}
-RAIL_STEP = {"nuts_frame": ("lower_", "lidar_rail", "caster_rail"), "nuts_top": ("top_", "upright"), "nuts_posts": ("mast", "post", "l2_head_rail")}
+RAIL_STEP = {"nuts_frame": ("lower_", "caster_rail"), "nuts_top": ("top_", "upright"), "nuts_posts": ("mast", "post", "l2_head_rail")}
 
 
 def axis_of(screw):
@@ -85,7 +85,7 @@ def slot_nuts(parts, allowed):
             continue
         ax = axis_of(screw)
         for rail in allowed.get(name, ()):
-            if rail in parts and not hf.only_passes(name, rail) and rail.startswith(("lower_", "top_", "upright", "lidar_rail", "caster_rail", "mast", "post", "l2_head_rail", "battery_stop")):
+            if rail in parts and not hf.only_passes(name, rail) and rail.startswith(("lower_", "top_", "upright", "caster_rail", "mast", "post", "l2_head_rail", "battery_stop")):
                 from cad.build123d import overlap_volume
                 if overlap_volume(screw, parts[rail]) > 1:
                     assert ax is not None, f"{name} is drawn without a head: which side of {rail} it comes from cannot be told"
