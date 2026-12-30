@@ -7,7 +7,7 @@ Two attacks by other agents: 8 and 7 points. Fixed: green opened the brakes for 
 an encoder that skips counts. A first rule for that one compared wheels and tilt sensor; it stopped carts that only slip, so the current rule took its place.
 Evidence, a pretend cart written by us, never on hardware: `test/test_broken_wires.py` and `tests/broken_wires_check.py` (the real program in real time), 20 to 24 more runs a fault for the table in
 `cart_base/README.md`. Pulses end after 0.26 s at worst for the command line, 0.42 s for one encoder wire at driving speed, some seconds at a crawl; it moves 0.43 m at most until it stands.
-60 healthy carts, 90 s each: one stop for nothing, in a hard shove.
+60 healthy carts, 90 s each: two stops for nothing with the new, lighter cart, one with the old, all in a hard shove.
 The wiring report's fault simulator (`sims/wiring/faults.py`) knows the pin OFF now: a dead OFF pin is found at every start instead of once a month, all other rows are as before.
 Built on pull request 124: without it a program that starts to listen holds up the pulses, and the cart stops for nothing. Run again with the new, lighter cart (25.56 kg loaded, 20.56 empty): no wire
 break stops later or farther.

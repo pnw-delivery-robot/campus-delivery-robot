@@ -106,7 +106,7 @@ the motor board, right after its answers. A program that hangs, dies, or no long
 After the last pulse the pin OFF drops K8 in about 0.02 s instead of 0.2. A program that hangs or is killed can't switch that pin, so then K8 takes its own time (0.09 to 0.35 s here; the
 drawing allows 0.72 s with the slowest parts, which would be about 0.2 m more). **All on a pretend cart written by us** (`test/wired_cart.py`, 20 to 24 runs a row, slopes to 1:12, relays, brakes and
 speed loops drawn anew; `tests/broken_wires_check.py`: the real program in real time). The table is for 27.5 kg.
-With the cart as drawn on 30 Dec, 25.56 kg loaded and 20.56 empty, the wire, board, encoder, 12 V and hanging rows were run again: none gets longer. 60 healthy carts, 90 s each, with slopes, curves and pushes up to 60 N: one stop for nothing, in a hard shove that turned it.
+With the cart as drawn on 30 Dec, 25.56 kg loaded and 20.56 empty, the wire, board, encoder, 12 V and hanging rows were run again: none gets longer. 60 healthy carts, 90 s each, with slopes, curves and pushes up to 60 N: two stops for nothing (one at 27.5 kg), both in a hard shove that turned it.
 
 - **Not seen:** an encoder that skips a fifth of its counts or less, or a third below 0.3 m/s. The cart then drives faster than asked and pulls to one side. Self-driving, the tilt sensor sees
   the turn: `/odom` goes silent and the monitor stops the cart, unless both wheels skip the same share. By hand, the person sees it. Nor a board that keeps 0.55 m/s when asked for 0.4.
