@@ -49,14 +49,22 @@ class EdgeMarks:
             self.taken = [*self.taken, *(e for e in self.away if self._in_time(e, pose))][-20:]
         self.stood = self.stood + dt if stuck and self.stood < WAITED + LIFTED else 0.0
         lifted, self.away = self.stood > WAITED, []
-        matter = [e for e in edges if not (self._can(e) and (-SHALLOW <= e.height <= LOW or _among(e, self.taken)))]      # taken, but too high after all: a wall again
-        matter = [e for e in matter if _among(e, self.marked) or self._in_time(e, pose)]
+        matter = [e for e in edges if self._matters(e, pose)]
         if lifted:
             self.away = [e for e in matter if self._can(e)]
-        rooms = {id(e): self._room_or_last(e, walk) for e in matter if not _among(e, self.away)}
-        self.marked = [e for e in matter if id(e) in rooms and (any(rooms[id(e)]) or not self._can(e))]
+        return self._mark([e for e in matter if not _among(e, self.away)], walk)
+
+    def _mark(self, edges: list[Edge], walk) -> np.ndarray:
+        """Those of them that are walls: all that the cart cannot take, and the others that have room beside them"""
+        rooms = {id(e): self._room_or_last(e, walk) for e in edges}
+        self.marked = [e for e in edges if any(rooms[id(e)]) or not self._can(e)]
         self.rooms = {id(e): rooms[id(e)] for e in self.marked}
         return np.vstack([_wall(e, *self.rooms[id(e)]) for e in self.marked]) if self.marked else np.empty((0, 2))
+
+    def _matters(self, e: Edge, pose) -> bool:
+        if self._can(e) and (-SHALLOW <= e.height <= LOW or _among(e, self.taken)):           # taken, but too high after all: a wall again
+            return False
+        return _among(e, self.marked) or self._in_time(e, pose)
 
     def _can(self, e: Edge) -> bool:
         """Can the cart drive over it?"""
