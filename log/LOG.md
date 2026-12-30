@@ -1,5 +1,16 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (campus round 7 in Unity: no new failure, the cart drives the route; nine things to fix in the pictures) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-7
+Did: ran 5d6668e in Unity on Jih's Mac, in the separate copy, on Jih's go for the test only. `build_all.py` (307 s) and `BuildAll` (26 s) pass, `Report` 0 errors and 0 warnings.
+Tests, SIMULATION ONLY: EditMode 124 passed, 1 skipped. CartCampusTests 2 of 3, CartDriveTests 2 of 4, the same three failures as round 6 (grass; BrakeTip_TipsBeyondHandLimit; Lip_SlowCasterStall, 10 of 13 cells).
+Route: Student Union to Calumet Hall reached in 537.1 s, 319.8 m driven, 0.00 m on lawn, at most 0.34 m off the line, pitch at most 4.8 degrees. Curbs and ramps 6 of 6. Batches 5210 (limit 5400), 5700 (5900), 1524 (1600).
+Found in the pictures, not fixed: the Student Union's east door ramp ends in lawn about 9 m from the nearest walk (no check rolls down ramps of the landmarks layer: `campus_ways_check.py` should);
+a grass strip across the Woodmar driveway at (-177, -445); the green hairline at 173rd Street's west edge (x -280) is still there and the street narrows there; a kerb stub and an 18 to 55 mm ledge at x -74.4 to -74.8 by
+the bus lane ramp; jogs at the main drive's crossing ramps; ragged grass at 169th Street's driveways; loose kerb bits by a ramp (`street_traffic`); the Peregrine car park's hatched crossing has a ramp on one side only.
+The grass test's "one side on the lawn" start (x -69.9) now lies on the walk, whose west edge moved from x -69.95 to -70.45: that part tests no grass until its start is moved.
+Not checked: flicker (still pictures). Nothing pushed.
+Next: `docs/reports/2026-12-27-what-marks-are-for/` lists these; fix, build, check, Unity again.
+
 ## 2026-12-29 (campus round 7: streets, marks and ramps as what they are for) · Claude, the campus session in the cloud · feat/campus-round-7
 Goal: Jih, 27 Dec: "ok keep fixing exteriors", first the walking lines and the ramps for the disabled, "not blobs and splats and draw what it is seen, use logic", "no to interiors only. exteriors".
 Did: about 140 driveways with flared mouths and the sidewalk carried across, verges as lawn, walks as strips of one width, alleys, car parks with their stalls and wheelchair symbols;

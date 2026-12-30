@@ -34,7 +34,19 @@ The final build passes every check that needs no Unity (29 December, simulation 
 | Curb ramps, each whole and in its kerb (`campus_ramps_check.py`) | 162 | 343 |
 | Route map | 348 points, 850 links | 334 points, 792 links: what stood on one ramp is one point now; the route is 325.5 m |
 
-Not run in Unity yet: the bus lane ramp and the main drive's crossing ramps moved, so the cart must drive the route there again.
+In Unity (30 December, simulation only): no error and no new test failure; the cart drives the 325.5 m route in 537 s, never on lawn, at most 0.34 m off the line.
+
+What Unity's pictures still show wrong:
+
+1. The Student Union's east door ramp ends in lawn, about 9 m from the nearest walk. The ways check missed it: it does not look at ramps that belong to a building.
+2. Woodmar Avenue, (-177, -445): grass across the driveway's mouth.
+3. 173rd Street's west edge, x -280: a green hairline, and the street narrows abruptly.
+4. Bus lane ramp: a stub of kerb and a ledge of 18 to 55 mm at x -74.4 to -74.8, beside where the cart drives.
+5. Main drive crossing, y -260: small jogs where kerbs meet the ramps' sides.
+6. 169th Street: ragged grass at a driveway's mouth, two narrow drives that stop at the model's edge.
+7. A street view with loose bits of kerb beside a ramp and a notch between two slabs.
+8. Peregrine Hall's car park: the hatched crossing has a ramp on one side and a kerb on the other.
+9. The alley at x -119 starts bluntly in lawn; small notches in the plaza walks.
 
 ## To look at on campus
 
