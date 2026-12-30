@@ -5,7 +5,7 @@
 
 Per side one flat 1/4 in plate stands on the inside of the lower rail. The motor's front end passes through it and hangs on a
 thin plate on its outside. Then, along the shaft: the inner pillow block, the brake plate with the spring brake on it (it clamps when
-its power is off; the block is screwed on from the motor's side, into threads in this plate), a thin clamp collar, the outer plate and the outer block, which sits inside the hollow wheel, beside the hub. Four long
+its power is off; its own three screws come out of its face into threads in this plate, and so do the block's, from the motor's side), a thin clamp collar, the outer plate and the outer block, which sits inside the hollow wheel, beside the hub. Four long
 M4 screws outside the brake hold it all to the drive plate. The outer block alone holds the wheel along its axle: the collar
 stops it going out, the hub with a ring stops it going in. Two pieces of rail (the ties) join the left and right plates, so the push of
 the ground does not twist the side rails. The numbers
@@ -25,15 +25,18 @@ RAIL_SCREWS = (-68.0, -53.0, 24.0, 46.0, 68.0)     # along the lower rail, clear
 RAIL_SCREW = 12.0                                  # M5: through a wedge washer and the plate, 3.85 mm into the rail (14 until round 10: 5.85, too near the slot's bottom)
 TIE_X, TIE_Z = (-42.0, 42.0), 130.0
 MOTOR_SCREWS = [(8.0, 8.0), (8.0, -8.0), (-8.0, -8.0), (-8.0, 8.0)]     # M4, 10 mm deep: goBILDA's drawing and CAD file
-MOTOR_HOLE = 36.6                                  # the gearbox is 36.0 across for its first 17 mm
+MOTOR_HOLE = 36.5                                  # a 1-7/16 in hole saw (or 1-3/8 in and a half-round file). The gearbox is 36.0 across for its first 17 mm
 CSK = 8.5                                          # countersink for an M4 flat head (8.0), 90 degrees
 BRAKE_COVER = (57.6, 60.6, 35.6)                   # printed ring round the brake: inside, outside, length (36 between the plates)
+COLLAR_HOLE = 25.4                                 # a 1 in hole saw: the 20 mm collar turns in it
 KEY_SLOT = (3.0, 10.0)                             # x, below the shaft: the hex key reaches the collar's clamp screw here
-RESISTOR_AT = (0.0, 160.0)                         # brake resistor on the drive plate's inner face, above the motor
+RESISTORS = ((0.0, 160.0, False), (-67.0, 141.0, True))   # two brake resistors on the drive plate's inner face: x, z, standing upright. One above the motor, one behind it
 BRAKE_AT = (105, 225, 345)                         # degrees round the shaft, of the brake's three screws. Three on a 48 mm circle and four on a 32 mm
-#   square come within 6.2 mm of each other however they are turned, and their countersinks cut into the holes. So the inner block
+#   square come within 6.2 mm of each other however they are turned. So the inner block
 BLOCK_LEFT_OUT = (-1, -1)                          # is held by three screws, not four: this corner's hole (rear, low) stays empty and the nearest is 12.1 mm away
+TIE_SCREW = 20.0                                   # M6: through the drive plate into the tie rail's end (bore 5, tapped M6), threadlocker
 LOCK_M4 = (7.6, 4.4, 1.8)                          # Nord-Lock NL4 wedge washer pair: outside, inside, thickness
+CASTER_WASHER = (1.3, 20.0)                        # thickness and outside of the washers between the 8.5 mm holes and the M5 heads: parts review, 29 Dec; the shop's are 1.3 thick, 2 was drawn until 30 Dec
 CASTER_SCREW = 10.0                                # M5, up through a wide washer and the caster's plate
 CASTER_PLATE = (66.0, 90.0, 4.0)                   # Blickle LKPA-POA 150G (and the rubber LKPA-VPA 150G): 66 x 90 mm (maker); its thickness is not given, 4 mm is assumed
 
@@ -99,12 +102,12 @@ def drive_plate():
     n = numbers()
     a, b, r = n["plate_in"], n["plate_out"], n["r"]
     cross = hf.numbers()["ux"][1]
-    n0, n1, back = cross - 43, cross + 14, hf.MID_RAIL_X + 42          # the notch clears the cross rail and a bracket with 30 mm legs
+    n0, n1, back = cross - 43, cross + 10.5, hf.MID_RAIL_X + 42        # the notch clears a bracket with 30 mm legs behind the cross rail; its FRONT edge is the stop: push the plate back until it touches the rail (14 until 30 Dec: 4 mm of play)
     assert -55 > back and n0 - back >= 30 and n1 <= 30, (back, n0, n1)  # room for the screws at each end of the notch
-    outline = [(-55, r - 28), (55, r - 28), (55, 150), (77, 176), (77, 203), (n1, 203), (n1, 182), (n0, 182), (n0, 203), (back, 203), (back, 165), (-55, 136)]
+    outline = [(-55, r - 28), (55, r - 28), (55, 150), (77, 176), (77, 203), (n1, 203), (n1, 182), (n0, 182), (n0, 203), (back, 203), (back, 182), (-85, 176), (-85, 110), (-55, 102)]      # the rear lobe carries the second brake resistor
     s = bd.Pos(0, b, 0) * bd.extrude(bd.Plane.XZ * bd.Polygon(*outline, align=None), n["plate_t"], dir=(0, -1, 0))
     s = bd.fillet(list(s.edges().filter_by(bd.Axis.Y)), 4)
-    cuts = [((x, n["rail_z"]), 5.3) for x in RAIL_SCREWS] + [((x, TIE_Z), 5.3) for x in TIE_X] + [((0, r), MOTOR_HOLE)]
+    cuts = [((x, n["rail_z"]), 5.3) for x in RAIL_SCREWS] + [((x, TIE_Z), hf.END_HOLE) for x in TIE_X] + [((0, r), MOTOR_HOLE)]
     cuts += [((x, r + z), 4.5) for x, z in block_points() + corners(*n["posts"])]
     cuts += [((x, z), 3.4) for x, z in resistor_holes()]
     for (x, z), d in cuts:
@@ -114,7 +117,7 @@ def drive_plate():
 
 def resistor_holes():
     px, pz = load_components()["power"]["brake_resistor"]["hole_pattern"]
-    return [(RESISTOR_AT[0] + x, RESISTOR_AT[1] + z) for x, z in corners(px / 2, pz / 2)]
+    return [(x0 + (z if up else x), z0 + (x if up else z)) for x0, z0, up in RESISTORS for x, z in corners(px / 2, pz / 2)]
 
 
 def small_plate(y0, outline="outline"):
@@ -146,24 +149,20 @@ def motor_plate(sunk=True):
     return s
 
 
-def brake_plate(sunk=True):
-    """Between the inner block and the brake. The block's three screws end in threads in this plate (jet 3.3 mm, tap M4), so nothing has to be
-    held behind the brake. The brake's three are sunk on the block's side."""
+def brake_plate():
+    """Between the inner block and the brake. Six threads (drill 3.3 mm, tap M4): the block's three screws come from the motor's side, the brake's own
+    three come out of the brake's face, so nothing has to be held behind the brake."""
     n = numbers()
     y0 = n["brake_plate"]
-    s = drill(drill(small_plate(y0, "brake_outline"), y0, [(0, 0)], 16.0), y0, corners(*n["posts"]) + brake_points(), 4.5)
-    s = drill(s, y0, block_points(), 3.3)
-    if sunk:
-        for x, z in brake_points():
-            s -= sink((x, y0, n["r"] + z), Y)
-    return s
+    s = drill(drill(small_plate(y0, "brake_outline"), y0, [(0, 0)], 16.0), y0, corners(*n["posts"]), 4.5)
+    return drill(s, y0, block_points() + brake_points(), 3.3)
 
 
 def outer_plate(sunk=True):
     """Holds the outer block. The collar turns inside its large hole; the slot below lets a hex key reach the collar's screw."""
     n = numbers()
     y0, half = n["outer_plate"], corners(n["half"], n["half"])
-    s = drill(drill(small_plate(y0), y0, [(0, 0)], n["collar"][0] + 4), y0, half + corners(*n["posts"]), 4.5)
+    s = drill(drill(small_plate(y0), y0, [(0, 0)], COLLAR_HOLE), y0, half + corners(*n["posts"]), 4.5)
     s -= hf.ext(*KEY_SLOT, y0 - 1, y0 + n["thin"] + 1, n["r"] - n["outline"][1] - 1, n["r"])
     if sunk:
         for x, z in half:
@@ -239,27 +238,32 @@ def one_side():
     for i, (x, z) in enumerate(MOTOR_SCREWS):
         out[f"screw_motor_{i}"] = (flat_head((x, n["inner"], r + z), inward, 10), dark, ("gearmotor",))
     for i, (x, z) in enumerate(brake_points()):
-        out[f"screw_brake_{i}"] = (flat_head((x, n["brake_plate"], r + z), Y, 10), dark, ("brake",))
+        stick = load_components()["power"]["brake"]["screw_out"]              # the brake's own M4 x 8. The one at 225 degrees meets the block's corner: file it 1 mm shorter
+        length = 8.0 if abs(z) > n["size"][2] / 2 or abs(x) > n["size"][0] / 2 else 7.0
+        stick -= 8.0 - length
+        out[f"screw_brake_{i}"] = (hf.rod((x, n["brake_in"] - stick, r + z), Y, length, 4) + hf.rod((x, n["brake_in"] - stick + length, r + z), Y, 4, 7), dark, ("brake", "brake_plate"))
     res = load_components()["power"]["brake_resistor"]["size"]
-    (x, z), y0 = RESISTOR_AT, n["plate_in"]
-    foot = 2.6                                                                 # its feet are this thick (maker); its screws pass there
-    s = hf.ext(x - 24.5, x + 24.5, y0 - foot, y0, z - res[2] / 2, z + res[2] / 2) \
-        + hf.ext(x - 24.5, x + 24.5, y0 - res[1], y0, z - 7.5, z + 7.5) + hf.ext(x - res[0] / 2, x + res[0] / 2, y0 - 10, y0 - 6, z - 2.5, z + 2.5)
+    y0, foot = n["plate_in"], 2.6                                              # its feet are this thick (maker); its screws pass there
+
+    def bar(half, deep, y1, tall):
+        return hf.ext(-half, half, y1 - deep, y1, -tall, tall)
+    for k, (x, z, up) in enumerate(RESISTORS):
+        s = bar(24.5, foot, y0, res[2] / 2) + bar(24.5, res[1], y0, 7.5) + bar(res[0] / 2, 4, y0 - 6, 2.5)
+        s = bd.Pos(x, 0, z) * (bd.Rot(0, 90, 0) * s if up else s)
+        for a, b in resistor_holes()[4 * k:4 * k + 4]:
+            s -= hf.rod((a, y0 - 20, b), Y, 30, 3.4)
+        out[f"brake_resistor_{k}"] = (s, style.COPPER, ())
     for i, (a, b) in enumerate(resistor_holes()):
-        s -= hf.rod((a, y0 - 20, b), Y, 30, 3.4)
         q = hf.rod((a, y0 - foot, b), Y, 16, 3)
         out[f"screw_res_{i}"] = (q + hf.rod((a, y0 - foot, b), inward, 1.8, 5.7), dark, (f"nut_res_{i}",))
         out[f"nut_res_{i}"] = (hf.rod((a, n["plate_out"], b), Y, 4, 6) - hf.rod((a, n["plate_out"] - 1, b), Y, 6, 2.9), dark, (f"screw_res_{i}",))
-    out["brake_resistor"] = (s, style.COPPER, ())
     for i, x in enumerate(RAIL_SCREWS):
         seat = n["plate_in"] - hf.WEDGE_T
         out[f"washer_plate_{i}"] = (tube((x, seat, n["rail_z"]), Y, hf.WEDGE_T, 9, 5.4), style.METAL, ())
         s = hf.rod((x, seat, n["rail_z"]), Y, RAIL_SCREW, 5) + hf.rod((x, seat, n["rail_z"]), (0, -1, 0), 2.75, 9.5)
         out[f"screw_plate_{i}"] = (s, style.DARK, ("lower_rail",))
     for i, x in enumerate(TIE_X):
-        seat = n["plate_out"] + hf.WEDGE_T
-        out[f"washer_tie_{i}"] = (tube((x, n["plate_out"], TIE_Z), Y, hf.WEDGE_T, 9, 5.4), style.METAL, ())
-        s = hf.rod((x, seat, TIE_Z), (0, -1, 0), 20, 5) + hf.rod((x, seat, TIE_Z), Y, 2.75, 9.5)
+        s = hf.rod((x, n["plate_out"], TIE_Z), (0, -1, 0), TIE_SCREW, hf.END_D) + hf.rod((x, n["plate_out"], TIE_Z), Y, hf.END_HEAD[1], hf.END_HEAD[0])
         out[f"screw_tie_{i}"] = (s, style.DARK, (f"tie_rail_{i}",))
     # caster: its plate stays still, the fork below it swivels (caster.py)
     px, py = n["pin"][0], hf.caster_rail_y() + hf.CASTER_BOLTS[1] / 2           # within 1 mm of params caster.pin_y
@@ -268,8 +272,8 @@ def one_side():
     for i, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, -1), (-1, 1))):
         x, y = px + sx * hf.CASTER_BOLTS[0] / 2, py + sy * hf.CASTER_BOLTS[1] / 2
         plate -= hf.rod((x, y, z0 - ct - 1), Z, ct + 2, 8.5)
-        w = hf.WIDE_T                                            # one wide washer and an M5 x 10 (round 10): 4.8 mm in the slot with a 4 mm plate. Two washers and an M5 x 12 stood 5.6 in
-        out[f"washer_caster_{i}"] = (hf.rod((x, y, z0 - ct - w), Z, w, 15) - hf.rod((x, y, z0 - ct - w - 1), Z, w + 2, 5.3), style.METAL, ())
+        w, across = CASTER_WASHER                                # it covers the 8.5 mm hole; 4.7 mm in the slot with a 4 mm plate
+        out[f"washer_caster_{i}"] = (hf.rod((x, y, z0 - ct - w), Z, w, across) - hf.rod((x, y, z0 - ct - w - 1), Z, w + 2, 5.3), style.METAL, ())
         s = hf.rod((x, y, z0 - ct - w), Z, CASTER_SCREW, 5) + hf.rod((x, y, z0 - ct - w), (0, 0, -1), 2.75, 9.5)
         out[f"screw_caster_{i}"] = (s, style.DARK, ("lower_rail", "caster_rail"))
     out["caster_plate"] = (plate, style.METAL, ())

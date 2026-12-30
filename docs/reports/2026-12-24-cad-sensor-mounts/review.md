@@ -1,9 +1,11 @@
 # The cart with real mounts: read this first
 
+**Older drawing (24 to 27 Dec 2026).** The cart was redrawn on 30 Dec to fit $3,500: read [that page](../2026-12-30-cad-buy-once/README.md) for the cart as it is now. The words, numbers and pictures below are kept as they were.
+
 The cart we already had in the repo, reviewed and built on. Same layout, but its placeholder boxes are now mounts that can be made or bought.
 Checked on the computer only: nothing has been cut, printed, bought or loaded.
 
-**Want to change something?** [`cad/CHANGE-IT.md`](../../../cad/CHANGE-IT.md), one page. **Want to build it?** [`build.md`](build.md), nine steps with pictures.
+**Want to change something?** [`cad/CHANGE-IT.md`](../../../cad/CHANGE-IT.md), one page. **Want to build it?** [`build.md`](build.md), the steps with pictures (kept current).
 
 ![The whole cart](../../../cad/renders/cart_iso.png)
 

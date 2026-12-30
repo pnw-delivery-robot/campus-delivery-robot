@@ -42,7 +42,7 @@ def rows(cart: dict, comp: dict) -> list[dict]:
 
     hold = loaded * G * math.sin(slope) * r / 2                                   # N.m each wheel must hold; the casters' friction is not counted
     add("two brakes hold the loaded cart on 1:12", brake / hold, "x", *BRAKE, note=f"each wheel needs {hold:.2f} N.m, a brake gives {brake:.1f} (maker, dry)")
-    out.append({"what": "one brake alone, loaded, 1:12", "value": round(brake / hold / 2, 2), "unit": "x", "aim": None, "fails_at": None, "state": "KNOWN" if brake < 2 * hold else "PASS",
+    out.append({"what": "one brake alone, loaded, 1:12", "value": round(brake / hold / 2, 2), "unit": "x", "aim": None, "fails_at": None, "state": "KNOWN" if brake < 2 * BRAKE[1] * hold else "PASS",
                 "note": "under 1 it does not hold: with one brake dead, do not drive (tests.md, 13)"})
     spare = 2 * brake / r - loaded * G * math.sin(slope)
     out.append({"what": "extra downhill pull before the brakes slip, loaded, 1:12", "value": round(spare / G, 2), "unit": "kg on the scale", "aim": None, "fails_at": None, "state": "INFO",

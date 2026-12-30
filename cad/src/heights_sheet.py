@@ -18,10 +18,10 @@ import docs
 import frame
 from lib import params
 
-SHOW = {"lower_rail_left": "#B8BcC2", "top_rail_left": "#B8BCC2", "upright_0_left": "#B8BCC2", "upright_1_left": "#B8BCC2", "mast": "#8FA3B8", "post": "#8FA3B8", "bucket": "#E8D9A8",
-        "gnss_ground_plate": "#6FA8DC", "gnss_antenna": "#FFFFFF", "estop_box": "#F2C200", "sensor_l2": "#444444", "sensor_oak": "#444444", "sensor_c1": "#444444", "foot_tube": "#B8BCC2",
-        "battery_20ah": "#2F6FB0", "electronics_cover": "#DDDDDD", "plate_antitip_left": "#6FA8DC", "bumper_foam": "#333333", "rear_light": "#D03030", "asa_tof_block_0": "#D9772B",
-        "floor_hdpe": "#F4F1E6", "plate_l2_cheek_l": "#6FA8DC", "plate_l2": "#6FA8DC", "asa_c1_stool": "#D9772B"}
+SHOW = {"lower_rail_left": "#B8BcC2", "top_rail_left": "#B8BCC2", "upright_0_left": "#B8BCC2", "upright_1_left": "#B8BCC2", "mast": "#8FA3B8", "post_l": "#8FA3B8", "bucket": "#E8D9A8",
+        "gnss_ground_plate": "#6FA8DC", "gnss_antenna": "#FFFFFF", "estop_box": "#F2C200", "sensor_l2": "#444444", "sensor_c1": "#444444", "bucket_block": "#E8A0B8",
+        "battery": "#2F6FB0", "electronics_cover": "#DDDDDD", "plate_antitip_left": "#6FA8DC", "bumper_foam": "#333333", "asa_tof_block_0": "#D9772B",
+        "floor_sheet": "#F4F1E6", "plate_l2_cheek_l": "#6FA8DC", "plate_l2": "#6FA8DC", "asa_c1_stool": "#D9772B"}
 
 
 def main(folder):
