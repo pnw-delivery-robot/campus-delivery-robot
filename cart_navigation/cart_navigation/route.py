@@ -44,6 +44,18 @@ class Route:
         k = int(np.argmin(d))
         return (a + k) * GRID, float(d[k])
 
+    def nearest_along(self, x: float, y: float, heading: float, start: float, end: float, off: float, turned: float) -> float | None:
+        """The metre between start and end nearest to a cart that stands at most `off` m away and looks along the route there, `turned` rad at most.
+        At a corner or a crossing the nearest metre of all can belong to a piece that goes another way. None: there is none"""
+        a, b = self._index(start), self._index(min(end, self.length))
+        d = np.hypot(*(self.xy[a:b + 1] - (x, y)).T)
+        for k in np.argsort(d, kind="stable"):
+            if d[k] > off:
+                break
+            if angle_between(heading, self.heading((a + k) * GRID + .5)) <= turned:
+                return float((a + k) * GRID)
+        return None
+
     def before_sharp_turn(self, s: float, want: float) -> float:
         """`want`, or a place just before the first sharp turn between s and want: with a goal beyond it the cart would cut it off"""
         now = self.heading(s + 0.8)

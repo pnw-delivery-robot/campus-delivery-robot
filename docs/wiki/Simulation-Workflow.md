@@ -7,9 +7,9 @@
 | Command | What it does |
 | --- | --- |
 | `python tools/unity_look/build_all.py` | runs the campus generator, writes the truth and look layers into `unity/com.pnw.campus-sim/Campus/` and checks every layer (no Unity needed) |
-| `unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll` | builds the campus scene, the cart and the walk-around camera (twice on a fresh project: exit 2 means URP was just switched on) |
+| `unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll` | builds the campus scene, the cart and the walk-around camera (if it exits 2, run the same line again) |
 | `... CampusBatch.Report -outDir <dir>` | `campus_report.json`: layers, colliders, doors, NavMeshes, anchors at 1:1; fails on any error |
-| `... CampusBatch.Screenshot -outDir <dir>` | three pictures: the overview, the main walk at eye height, the Student Union's west side |
+| `... CampusBatch.Screenshot -outDir <dir>` | three pictures: the overview, the main walk at eye height, the Student Union's west side; and close-ups, listed in `docs/unity/life.md` |
 | `unity test unity/CampusSim --mode EditMode` | the EditMode tests (124 pass, none fails, on 25 Dec) |
 | `python -m pytest unity_bridge/tests` | the Python side of the bridge, no Unity (Python 3.10.12) |
 | `python -m unity_bridge.run_vision --model unity_bridge.demo_models:walkway_follower --steps 300` | a vision model drives the cart from its camera; press Play within 120 s (never run yet) |
@@ -19,8 +19,9 @@ numbers (east, north, heading, speed: the simulator's truth) and sends a forward
 (`docs/unity/python-bridge.md`).
 
 Not in Unity yet: the 2D and 3D LiDARs, the ToF curb sensors, IMU, GPS, the safety monitor.
-Unity tests do drive the cart along the route, against curbs, up ramps, on the lawn and over a 20 mm lip, and they pass. Slow lips and
-hard tipping still fail their tests; for those the Gazebo tests at `gazebo-final` stay the evidence.
+Unity tests drive the cart along the route, against curbs, up ramps and over a 20 mm lip, and these pass. The lawn test passes only
+with a short motor burst (`log/STATUS.md`).
+Slow lips and hard tipping fail: for those two the Gazebo tests at `gazebo-final` stay the evidence.
 
 ![Campus map](https://raw.githubusercontent.com/pnw-delivery-robot/campus-delivery-robot/main/docs/img/pnw_hammond_map.png)
 

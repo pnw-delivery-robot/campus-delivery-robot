@@ -30,6 +30,16 @@ def test_on_a_route_that_doubles_back_the_cart_is_looked_for_near_where_it_was()
     assert s == pytest.approx(5.0, abs=.06)
 
 
+def test_at_a_corner_the_cart_is_looked_for_on_the_leg_it_looks_along():
+    r, up = Route([(0, 0), (30, 0), (30, 30)]), math.radians(75)
+    assert r.nearest(29.2, .75)[0] == pytest.approx(29.2)                 # the leg before the corner is nearer
+    assert r.nearest_along(29.2, .75, up, 0, 60, 1, 1) == pytest.approx(30.8, abs=.11)
+    assert r.nearest_along(29.2, .75, 0, 0, 60, 1, 1) == pytest.approx(29.2)
+    assert r.nearest_along(29.2, .75, math.pi, 0, 60, 1, 1) is None       # it looks back
+    assert r.nearest_along(25, 1.2, 0, 0, 60, 1, 1) is None               # too far off
+    assert r.nearest_along(29.2, .75, up, 0, 20, 1, 1) is None            # not between these metres
+
+
 def test_no_goal_beyond_a_sharp_turn():
     r = Route(HAIRPIN)
     assert 9 < r.before_sharp_turn(6.0, 14.0) < 11.8

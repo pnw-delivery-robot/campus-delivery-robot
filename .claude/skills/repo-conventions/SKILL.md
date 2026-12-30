@@ -10,7 +10,7 @@ description: Branch, commit, pull request and secrets rules for the pnw-delivery
 - Branch from `main`: `feat/<topic>`, `fix/<topic>`, `cad/<topic>`, `sim/<topic>`, `docs/<topic>`, `spike/<topic>`.
 - Commit messages: imperative, under 72 characters for the first line, body says why.
   Reference the issue: `Add TF-Luna to sim (#12)`.
-- Never push to `main` directly; `main` is protected.
+- Never push to `main` directly. GitHub does not stop you: `main` is not protected.
 
 ## Pull requests
 
