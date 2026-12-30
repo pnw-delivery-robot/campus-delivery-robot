@@ -5,12 +5,12 @@
 // (CampusScaleTests). Run them in Window > General > Test Runner > EditMode, or from a shell (see
 // docs/unity/campus-import.md, "Running the tests").
 //
-// NEVER RUN IN UNITY: written on 10 Dec 2026 on a machine without a Unity Editor. What was checked
-// instead: every Unity and NUnit call against UnityCsReference tag 6000.3.30f1 (file named at the call
+// Runs in Unity since 10 Dec 2026 (log/LOG.md). Written without a Unity Editor; what was checked
+// then: every Unity and NUnit call against UnityCsReference tag 6000.3.30f1 (file named at the call
 // or in CampusSceneBuilder.cs's header), the syntax with Roslyn (C# 9, the language Unity 6 compiles),
 // and the numbers these tests expect with a numpy emulation of glTFast's conversion on the real export
 // of 10 Dec 2026 (all 17 buildings within 0.0000 m of their boxes, every downward ray meets its own
-// floor slab first, the route's waypoints add up to 356.155 m against 356.2 m). Results are
+// floor slab first, the waypoints of that day's route add up to 356.155 m against 356.2 m). Results are
 // "simulation only": they prove the model, not the campus.
 
 using System;

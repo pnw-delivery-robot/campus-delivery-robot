@@ -23,7 +23,7 @@
 // slope 10 deg (a 1:12 ramp is 4.8 deg). Chosen from cart.json, not measured. The cart is not a NavMeshAgent:
 // this mesh is for planning and for checking that the route lies on drivable ground.
 //
-// NEVER RUN IN UNITY. Checked in UnityCsReference 6000.3.30f1: Modules/AI/NavMesh/NavMesh.bindings.cs
+// Runs in Unity 6000.3.30f1 since 10 Dec 2026 (log/LOG.md). Checked in UnityCsReference 6000.3.30f1: Modules/AI/NavMesh/NavMesh.bindings.cs
 // (CreateSettings, GetSettingsCount, GetSettingsByIndex, GetSettingsNameFromID), Public/NavMeshBuildSettings.bindings.cs
 // (agentTypeID); Editor/Mono/Unsupported.bindings.cs (GetSerializedAssetInterfaceSingleton(string));
 // SerializedObject.bindings.cs (SerializedObject(Object), Update, FindProperty, ApplyModifiedPropertiesWithoutUndo);

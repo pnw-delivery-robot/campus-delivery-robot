@@ -11,6 +11,21 @@ Later the same day: Jih's changes of 29 Dec, as Jih's agent passed them on: $3,5
 work without the Jetson. Those lines are corrected in the pages, `log/STATUS.md` and `log/BLOCKERS.md`. The cart is being redesigned, so parts, weight and wiring are not
 touched: the pages carry a note. Open: what happens if a Pi 5 is too slow, since the way out through the Jetson is gone.
 
+## 2026-12-27 (stale code, comments and settings) · Claude, for Jih · clean/stale
+Goal: Jih, 27 Dec (UTC): "look everywhere for stale code, stale everything, bad info anything". This is the code; the pages are another pull request.
+Removed: seven parts nobody uses any more from `params/components.yaml` (ultrasonics, rear camera, Teensy, USB-I2C bridge, LTE router, 24 V 50 Ah
+battery: D-011, D-013, D-015; aluminium base plate: the CAD's floor is HDPE); the `--views` option of `tools/street_view_walk.py`, which wrote a file for a
+Gazebo tool that is gone; three keys of the old Discord bot (D-006) in `.env.example`; three Gazebo or solved issues in `log/state.yaml`.
+Moved: `tools/base_sizing.py` into its report of 2 Dec, the only place that uses it.
+Corrected: 22 Unity files said they had never been compiled or run in Unity (compiled since 10 Dec, in Play mode since 17 Dec); four skills still waited for Adrian's approval of mass and
+geometry (paused by D-031) or said Unity has no tests for lips and braking; `params/cart.yaml` said there is no CAD; error messages told people to
+run `colcon build` for the campus; the Pi's line in the parts list lacked routing (D-033).
+Evidence: `params/cart.yaml` has the same values; `tools/check_cart.py --quick`, the placement, power and mass tools and `base_sizing.py` print
+the same as before, apart from one corrected sentence and run times; the C# is the same once comments are taken out. Not run in Unity.
+Found, not changed: two Unity drive tests still ask for 0.9 and 0.85 m/s, but the cart does 0.60 at most since 26 Dec (`CartCampusTests` route,
+`CartDriveTests` lips), so the route test asks for more than the cart can do and the last column of the lip table no longer matches Gazebo's. They need a run in Unity.
+Next: the Gazebo-only options of `tools/gen_campus.py` and the unused C# methods, after campus round 6.
+
 ## 2026-12-27 (the position program brought up to date and merged) · Claude, for Jih · feat/cart-position
 Goal: Jih, 27 Dec: "ok sure to all", to "Position, PR 95: merge it after 91?", asked with "8 of 95 planted faults still got the cart lost without it noticing".
 Did: the steering branch (pull request 91) with today's `main` merged in. Clashes only in pages and this log. `docs/how-it-works.md` and `docs/architecture.md` now say what

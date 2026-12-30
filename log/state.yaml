@@ -22,7 +22,7 @@ deliverables:
   repo_ci: working        # CI green on GitHub 2026-12-02
   dev_env: in_progress   # Linux verified; Mac: env, build, teleop start; Unity 6000.3.30f1 and the CLI run (10 Dec); Gazebo no longer needed (D-022)
   team_goals: in_progress   # GitHub issues + Discord webhook channel
-  decision_logger: in_progress   # D-028; first real read done and checked by Jih, daily read on; publishing to log/DECISIONS.md not tried yet
+  decision_logger: in_progress   # D-028; read every morning since 24 Dec; its first entry reached log/DECISIONS.md the same day (PR 70)
   code_checks: working   # 26 Dec: tools/quality/, new findings only; planted faults found (LOG)
   overview_docs: working   # GOAL, how-it-works, ideas (25 Dec), cart-explained, how-we-test, roadmap (four main pages, 27 Dec); links checked; computer split corrected 27 Dec
   ask_cart: working   # 26 Dec, computer only, pretend sensors: docs/ideas/2026-12-25-ros-mcp.md
