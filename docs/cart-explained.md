@@ -147,7 +147,7 @@ radio pair.
 - In simulation a runaway motor that is noticed in time is stopped in 0.3 to 0.5 m on the flat and up to 0.7 m down a steep ramp. **6 of 60 shorted motors were noticed late, and the worst wheel rolled 3 m first.** Keep everyone 1.5 m away, which does not cover that worst case.
 - A brake that has current and still does not hold is not noticed: the watch for it and the brake test before a trip are written, not connected.
 
-**On paper only:** the remote stop. Its board is drawn; until it is built and tried, losing the gamepad while the cart drives itself does not stop it. Its contact sits in the stop loop, so nobody drives, by hand either, until it works (**open:** Jih has not decided whether this rule stays); a marked bridge is for the bench only. **Not drawn or not decided:** a rainproof electronics box (lid and covers are drafts); part of the cable clips.
+**On paper only:** the remote stop. Its board is drawn; until it is built and tried, losing the gamepad while the cart drives itself does not stop it. **So it does not drive itself before that** ([D-035](../log/DECISIONS.md)). A person may drive it by hand before, on [three conditions](drive-by-hand.md#before-the-remote-stop-is-there). **Not drawn or not decided:** a rainproof electronics box (lid and covers are drafts); part of the cable clips.
 
 **Not done:** trying any of our programs on a real part; which part of the route the cart may drive by itself (our guess is about 250 of 325 m, Jih decides); a map from a real drive; Purdue's permission ([`approval.md`](reports/2026-12-24-whole-cart-check/details/approval.md)); the teams' review of motors, wheels, fuses and size, then Jih's yes.
 

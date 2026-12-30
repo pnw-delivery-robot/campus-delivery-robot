@@ -73,7 +73,8 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 - [ ] The new parts list ordered through the school
 - [ ] One motor turning from the RoboClaw over USB from a laptop; the cable-pull stop test done
 - [ ] Battery, fuse, converters and E-stop working on a bench
-- [ ] Radio stop built, tested and in the stop loop: nothing drives before that (**open:** Jih has not decided whether this rule stays)
+- [ ] On blocks, wheels in the air: the gamepad's radio is taken away with the stick held, and the real wheels stop. Nobody drives on the ground before that
+- [ ] Radio stop built, tested and in the stop loop: the cart does not drive itself before that ([D-035](../log/DECISIONS.md)). By hand it may, on [three conditions](drive-by-hand.md#before-the-remote-stop-is-there)
 - [ ] Raspberry Pi 5 running ROS 2 Jazzy with the LiDAR. If a Jetson is there: the two talk over USB, a link that has to be built first
 - [ ] VL53L1X two-zone test done on the Pi's I2C pins
 - [ ] 3D LiDAR: driver running on the Pi under Jazzy; a plank at seat height stopped for in sun and at night

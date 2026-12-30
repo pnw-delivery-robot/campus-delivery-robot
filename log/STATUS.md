@@ -56,7 +56,7 @@ nothing about Unity.
 
 - Two brakes hold a loaded cart on a 1:12 ramp 2.0 times over, just our aim, with 10 g to spare. Badly placed cargo tips it at 1.60 times the brakes' most
   (aim 1.5), but only with the foam block in the front of the box: 1.19 without it (sums, not tests).
-- The remote stop is a drawing (30 Dec, Electrical; about 46 USD and its circuit board): until it is built and tried, losing the gamepad while the cart drives itself does not stop it.
+- The remote stop is a drawing (30 Dec, Electrical; about 46 USD and its circuit board): until it is built and tried, losing the gamepad while the cart drives itself does not stop it. So it does not drive itself before that; by hand it may, on three conditions (D-035).
 - **A hard push by a person tips the cart:** a steady 60 to 85 N sideways at the box's rim on paper, whatever the drawing does inside our limits. Bumps, gusts and nudges did not, in 1,500 simulated trips ([study](../docs/reports/2026-12-30-cad-buy-once/tipping_and_edges.md)).
 - **Slab edges over 20 mm stop it, over 15 mm from a stand** (simulation, same study); bigger casters would not help. Nobody has measured the edges on the route.
 - One caster meeting a lip alone can stop a slow cart: 20 mm needs 0.5 m/s (Gazebo; Unity disagrees when slow).

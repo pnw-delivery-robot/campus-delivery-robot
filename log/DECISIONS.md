@@ -508,3 +508,10 @@ No brake and no stop is made cheaper to get there. On 30 Dec: the lab lends the 
 Picked for it: the LG290P GPS kit (not the ZED-F9P), the 15 Ah battery (not 20), a 130 mm foam block in the cargo box, aluminium from Zoro. The Jetson is hoped for as a loan. No camera in the first build.
 What this changes: plan v4 (D-017) and the 3,000 to 4,000 ceilings are out of date. `docs/parts-list.csv` is the list and `tools/budget_check.py` fails over the limit.
 What stays: the targets (23 kg, tipping 1.5, brakes 2), the 3D LiDAR (D-017), rubber casters (D-032; now a US shop's, not Blickle's), and every pick of a product stays provisional (D-031).
+
+## D-035 · 2026-12-30 · Only self-driving waits for the remote stop (Jih)
+The cart does not drive itself until the remote stop is built, tried and in the stop loop: until then a lost gamepad does not stop a cart that drives itself.
+A person may drive it by hand before that. In simulation a lost gamepad stops it within 0.3 m from full speed; nothing was tried on hardware.
+The conditions: (1) on blocks, with the gamepad's radio taken away and the stick held, the real wheels stop; (2) on the ground only the gamepad, because key presses from a laptop can arrive late and still drive the cart;
+(3) a marked bridge stands in for the remote stop's contact, and nobody presses Start or R while it is in.
+Not solved: nothing in the code keeps the cart from driving itself while the bridge is in.

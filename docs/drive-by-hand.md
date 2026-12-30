@@ -7,6 +7,16 @@ at all times, also when it drives itself, so the controller only has to work fro
 faked pad (26 Dec 2026). The red E-stop on the mast cuts motor power and is the only real stop; a pad, a keyboard and a
 laptop button are not.
 
+## Before the remote stop is there
+
+The remote stop is only a drawing. Until it is built and tried, **the cart does not drive itself** (Jih, 30 Dec 2026, [D-035](../log/DECISIONS.md)): it would go on when the gamepad is
+lost. A person may drive it by hand before that, because then a lost gamepad stops it, in simulation within 0.3 m. Three conditions:
+
+1. **First on blocks, all wheels in the air:** hold the stick, then take the pad's radio away (pull its battery, or wrap it in foil). The real wheels have to stop. Not before that on the ground.
+2. **On the ground only with the gamepad.** Key presses from a laptop can arrive late over Wi-Fi, and a late one still drives the cart ([below](#what-if)).
+3. **A marked bridge stands in for the remote stop's contact**, because without it the motors get no power. While it is in, nobody presses Start or R: nothing in the code keeps the cart from
+   driving itself. It comes out when the remote stop goes in.
+
 ## One controller only
 
 The pad is Jih's Flydigi Vader 5 Pro. The cart listens to **one** pad, and a new pad moves nothing until a person has
@@ -92,7 +102,7 @@ short of the end, or use a USB cable, where this rule is off because pulling the
 | DualSense (PS5) over Bluetooth | about $75 | yes, driver in the kernel | 0.35 s by the frozen-pad rule | also has a motion sensor that could serve as a true heartbeat later |
 | Xbox Wireless Controller over Bluetooth | about $65 | needs the `xpadneo` driver built on the Pi, again after kernel updates | 0.35 s by the frozen-pad rule | known pairing and reconnect trouble on some adapters |
 | 8BitDo pad (Bluetooth or its own 2.4 GHz USB dongle) | about $30 to $50 | depends on the pad's mode | Bluetooth: as above; dongle: not known, must be tested | cheapest; the dongle may stay "present" when the pad is off |
-| Laptop keyboard over the Pi's own Wi-Fi | $0 | yes (`tools/wasd_teleop.py` on the Pi, through `ssh`) | 0.3 s after the last key or packet | lost Wi-Fi means silence, and silence stops the cart; no feel for speed |
+| Laptop keyboard over the Pi's own Wi-Fi | $0 | yes (`tools/wasd_teleop.py` on the Pi, through `ssh`) | told to stop 0.45 s after the last key that arrives | lost Wi-Fi means silence, and silence stops the cart. **Slow Wi-Fi does not:** late keys still drive. On blocks only; no feel for speed |
 
 Campus Wi-Fi is not a good link between laptop and cart: such networks often keep devices from talking to each
 other, and we have not asked. Use the Pi's own hotspot on 5 GHz (the Pi's one radio chip does Wi-Fi and Bluetooth,
@@ -193,7 +203,8 @@ Tested in code only (`cart_perception/test/test_creep.py`) and with the real pro
 | you steer towards something close | stops: that turn is refused (`too-close-to-turn`) | stick straight or the other way |
 | the hand-drive program crashes | a hand-driven cart is told to stop after 0.3 s; autonomy is shut out after 0.5 s. The keyboard still works | restart the launch file |
 | after a crash and a restart nobody can drive, and `/drive/mode` says nothing | seen when programs were killed hard in the cloud: the new one hung at its start. The cart stays stopped | restart the computer |
-| the safety monitor crashes | **not solved**: nothing tells the motors to stop. The driver code (`cart_base/`) is meant to stop by itself when commands end, but it is connected to nothing and has never run on hardware (`log/BLOCKERS.md`) | **press the E-stop** |
+| the safety monitor crashes | the wheel program (`cart_base/`) stops the wheels when it has heard no command for 0.3 s. Tried with a pretend motor board only | **press the E-stop** |
+| you drive with the laptop's keys and the Wi-Fi is slow | it goes on for as long as the keys are late: 2 s late, 2 s longer. After a gap, saved-up keys can move it by about 0.1 m with nobody at the keys | **press the E-stop**. On the ground use the gamepad |
 | another pad is switched on or plugged in | nothing: it is ignored | |
 | the pad was put in another mode or connected another way | it cannot drive | `tools/check_pad.py` again |
 | the launch file runs twice, so two programs read pads | no pad drives | stop one of them |
