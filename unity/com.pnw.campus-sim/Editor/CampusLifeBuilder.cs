@@ -427,6 +427,14 @@ namespace Pnw.CampusSim.Editor
             public readonly List<Vector3> vertices = new List<Vector3>();
             public readonly List<int> triangles = new List<int>();
             public readonly List<Vector2> uvs = new List<Vector2>();
+            readonly List<int> litFromAbove = new List<int>();
+
+            /// <summary>An upright face with the light of a level one, so that a low step does not show as a dark line.</summary>
+            public void QuadLitFromAbove(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            {
+                for (int k = 0; k < 4; k++) litFromAbove.Add(vertices.Count + k);
+                Quad(a, b, c, d);
+            }
 
             /// <summary>A four-cornered face with its own corners (flat shaded), seen from the side a, b, c, d go clockwise.</summary>
             public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
@@ -494,6 +502,13 @@ namespace Pnw.CampusSim.Editor
                 mesh.SetUVs(0, uvs);
                 mesh.SetTriangles(triangles, 0);
                 mesh.RecalculateNormals();
+                if (litFromAbove.Count > 0)
+                {
+                    Vector3[] normals = mesh.normals;
+                    foreach (int i in litFromAbove) normals[i] = Vector3.up;
+                    mesh.normals = normals;
+                }
+
                 mesh.RecalculateBounds();
                 return mesh;
             }
@@ -596,15 +611,26 @@ namespace Pnw.CampusSim.Editor
             {
                 al = ToEdge(model, al, da);
                 ar = ToEdge(model, ar, da);
+                Close(asphalt, al, ar, up);
             }
 
             if (model.Contains(new Vector2(b.x, b.z)))
             {
                 bl = ToEdge(model, bl, db);
                 br = ToEdge(model, br, db);
+                Close(asphalt, bl, br, up);
             }
 
             asphalt.Quad(al + up, bl + up, br + up, ar + up);
+        }
+
+        /// <summary>Closes the front of a street that lies a little above the far grass: from eye height one looked in under it, and the
+        /// grass there showed as a thin green line across the road at the model's edge. Seen from both sides, and
+        /// lit as the street's top is: with its own shade the 3 cm were a thin dark line instead.</summary>
+        static void Close(Shape asphalt, Vector3 left, Vector3 right, Vector3 up)
+        {
+            asphalt.QuadLitFromAbove(left, left + up, right + up, right);
+            asphalt.QuadLitFromAbove(right, right + up, left + up, left);
         }
 
         static float DistanceToStreets(CampusPolyline[] streets, Vector3 p)

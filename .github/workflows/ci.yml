@@ -76,6 +76,8 @@ jobs:
         run: python tools/gen_campus.py --world /tmp/campus.sdf --graph /tmp/g.geojson --route-json /tmp/route.json --no-map
       - name: The pages give the route length and graph size of the committed map
         run: python -m pytest -q tests/route_numbers_test.py && python tests/route_numbers_check.py
+      - name: The cart's walk map belongs to the committed route graph, and the route fits on it
+        run: python tests/walk_maps_check.py
       - name: Building details hold together (covered walkways, columns, courtyards, placed furniture), and that route keeps clear of them
         run: python -m pytest -q tests/campus_buildings_route_test.py && python tests/campus_buildings_check.py --route /tmp/route.json
       - name: Every cart check that needs no CAD program (tools/check_cart.py; layout, cables, power, brakes, every wiring fault, lists, cart_base and cart_perception tests)
@@ -87,6 +89,8 @@ jobs:
         run: pip install networkx && python tests/campus_crowds_check.py
       - name: Steering and position logic tests (local ground, snow filter, route, place on a saved map)
         run: pip install small_gicp==1.0.1 && cd cart_navigation && python -m pytest -q test
+      - name: Programs for the real cart's sensors, with pretend devices
+        run: cd cart_sensors && python -m pytest -q test
       - name: Parts of the campus tools
         run: cd tools && python -m pytest -q tests
       - name: The wiki job never replaces an edit made on the wiki
@@ -163,7 +167,7 @@ jobs:
           else
             changed=$(git diff --name-only "$BEFORE" HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD)
           fi
-          if echo "$changed" | grep -qE '^(cart_[a-z_]+/|tools/wasd_teleop\.py$|tests/(teleop|ros|route_start)_|environment\.yml$|params/|\.github/workflows/)'; then
+          if echo "$changed" | grep -qE '^(cart_[a-z_]+/|tools/wasd_teleop\.py$|tests/(teleop|ros|route_start|stop_chain)_|tools/ask_cart/cart_stub\.py$|environment\.yml$|params/|\.github/workflows/)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - uses: mamba-org/setup-micromamba@v2
         if: steps.diff.outputs.run == 'true'
@@ -186,6 +190,10 @@ jobs:
         if: steps.diff.outputs.run == 'true'
         shell: bash -el {0}
         run: source install/setup.bash && python tests/teleop_quit_check.py | tee teleop_quit.json
+      - name: No other program can hold up the programs that stop the cart
+        if: steps.diff.outputs.run == 'true'
+        shell: bash -el {0}
+        run: source install/setup.bash && python tests/stop_chain_check.py --crash && python tests/stop_chain_check.py --crash --local
       - name: A trip waits for Start, and goes on after somebody drove by hand
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}

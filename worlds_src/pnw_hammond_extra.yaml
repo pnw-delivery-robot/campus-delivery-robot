@@ -2597,6 +2597,11 @@ site_patches:
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): the car park's exit to Woodmar Avenue, open at road level"
     pts: [[-156.8, -69.2], [-156.69, -69.2], [-156.49, -69.34], [-156.01, -69.74], [-153.0, -72.5], [-152.44, -72.95], [-152.03, -73.17], [-151.59, -73.33], [-151.06, -73.45], [-150.12, -73.6], [-149.58, -73.67], [-149.32, -73.7], [-149.1, -73.7], [-149.1, -80.2], [-156.8, -80.2], [-156.8, -69.2]]
+  - name: "corner of that exit, between the walk's ramp and the kerb"
+    material: concrete_at_road_level
+    exact: true
+    source: "2023 IndianaMap aerial at 15 cm, 30 Dec (+/- 0.3 m): concrete up to the kerb; the model showed asphalt there as a dark notch"
+    pts: [[-151.4, -80.15], [-150.75, -80.15], [-151.3, -80.6], [-151.4, -80.6], [-151.4, -80.15]]
   - name: "asphalt behind that exit"
     material: asphalt
     exact: true
@@ -7645,6 +7650,12 @@ site_patches:
     keep_trees: true
     source: "guess: in Gyte's shadow on the 2023 aerial; a small yard behind a white screen wall, drawn paved like the court round it, not as a scrap of lawn"
     pts: [[-28.6, 122.5], [-22, 122.5], [-22, 127.3], [-27, 127.3], [-28.6, 122.5]]
+  - name: "drive up to that screen wall, west of it"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 30 Dec (+/- 0.3 m): the screen wall stands square in the paving; the round apron the model had in front of it is not there"
+    pts: [[-32, 122.5], [-26.2, 122.5], [-26.2, 130.0], [-27.2, 130.0], [-30, 128.0], [-32, 124.0], [-32, 122.5]]
   # <<< 27 Dec, round 7
   # >>> 27 Dec, round 7, grounds south of y = -60: each surface as the shape it is for; later ones lie on earlier ones
   - name: "star plaza west of Nelson, paving"
@@ -9901,7 +9912,7 @@ site_patches:
     exact: true
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 30 Dec (+/- 0.3 m): a narrow walk from the house across the sidewalk to the kerb"
-    pts: [[-188.0, -437.1], [-176.1, -437.1], [-176.1, -438.3], [-188.0, -438.3], [-188.0, -437.1]]
+    pts: [[-188.0, -437.1], [-175.6, -437.1], [-175.6, -438.3], [-188.0, -438.3], [-188.0, -437.1]]
   - name: "Student Union, between the foot of its east ramp and the walk"
     material: concrete
     exact: true
@@ -10228,8 +10239,8 @@ ground:
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): sidewalk ends at the paved exit"}
     - {name: "Nelson building, crossing south of the door, north kerb", from: [-11.55, -126.5], to: [-5.25, -126.5],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip x -11.5 to -5.2 along the kerb"}
-    - {name: "main drive north of Calumet Hall, west corner", from: [-24.1, -258.6], to: [-24.1, -260.6],
-       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the kerb is dropped round the corner with a red strip along it; the ramp is drawn square to the crossing, as people cross: chosen"}
+    - {name: "main drive north of Calumet Hall, west corner", from: [-25.9, -260.85], to: [-23.2, -258.4], foot: photo, along: [-1, 0],
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the kerb is dropped round the corner with a red strip along it. 30 Dec: the foot follows the corner, as a straight line where the photo has a curve, and the slope runs along the walk"}
     - {name: "main drive north of Calumet Hall, east corner", from: [-12.3, -258.6], to: [-12.3, -260.6],
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the kerb is dropped round the corner with a red strip along it; the ramp is drawn square to the crossing, as people cross: chosen"}
     - {name: "Woodmar Avenue and 169th Street, south crossing, west end", from: [-176.3, 433.1], to: [-176.3, 434.7],

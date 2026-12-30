@@ -8,9 +8,10 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 ## The gaps that matter most
 
 1. **The real cart does not know where it is.** A position program and Nav2's settings are in [`cart_navigation/`](../cart_navigation/README.md)
-   since 27 December, tried only in a light simulator of their own. On the cart nothing feeds them: no wheels, motion sensor or GPS, and no
-   saved map from a real drive. [What each program waits for](readings-the-cart-needs.md) is listed. In Unity and Gazebo the cart was told its true position.
-2. **Nothing connects the software to a motor.** That stays simulated until a motor controller and one motor are on a bench.
+   since 27 December, tried only in a light simulator of their own. The programs that feed them are written since
+   30 December, for wheels, motion sensor, GPS and curb sensors, and have met pretend parts only. There is no saved map from a real drive. [What each program waits for](readings-the-cart-needs.md) is listed. In Unity and Gazebo the cart was told its true position.
+2. **Nobody sends the cart its route, and nothing has turned a real motor.** The program that asks the Route Server for a route is not written. The motor program drives a pretend
+   controller only. That stays simulated until a motor controller and one motor are on a bench.
 3. **No stop circuit on a bench.** The wiring is a draft, checked on paper with one part broken at a time. Nothing may drive near people
    before it exists.
 4. **The flat LiDAR sees one slice of the world, 0.30 m up.** It misses a bench approached between its legs, a scooter's deck and a wheel
@@ -20,8 +21,7 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 
 ## What can go on at the same time
 
-- **Now:** the electrical schematics and stop circuit, one motor on a bench, the LiDARs in Unity, sending wheels, motion sensor and GPS to
-  the position program, rerouting on the campus map, walking the route with a ruler.
+- **Now:** the electrical schematics and stop circuit, one motor on a bench, the LiDARs in Unity, the program that sends the route, rerouting on the campus map, walking the route with a ruler.
 - **When parts arrive:** bench tests, then the rolling frame, then the sensors, then position and navigation on real data.
 - **Ask Purdue for permission early.** It takes at least 30 days ([what they want to know](reports/2026-12-24-whole-cart-check/details/approval.md)).
 
@@ -73,7 +73,7 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 - [ ] The new parts list ordered through the school
 - [ ] One motor turning from the RoboClaw over USB from a laptop; the cable-pull stop test done
 - [ ] Battery, fuse, converters and E-stop working on a bench
-- [ ] Radio stop built, tested and in the stop loop: nothing drives before that
+- [ ] Radio stop built, tested and in the stop loop: nothing drives before that (**open:** Jih has not decided whether this rule stays)
 - [ ] Raspberry Pi 5 running ROS 2 Jazzy with the LiDAR. If a Jetson is there: the two talk over USB
 - [ ] VL53L1X two-zone test done on the Pi's I2C pins
 - [ ] 3D LiDAR: driver running on the Pi under Jazzy; a plank at seat height stopped for in sun and at night
@@ -110,7 +110,7 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 - The motor shaft may bend in a hard sideways skid, and nobody has measured the spring brake ([what is left](cart-explained.md#not-ready-to-build-what-is-left)).
 - Nothing looks behind the cart; an open frame keeps no rain off the electronics.
 - goBILDA publishes no continuous rating for the motor: one motor on a bench for 10 minutes, current and temperature.
-- Whether a Raspberry Pi 5 carries Nav2, position and routing together is not measured.
+- Whether a real Raspberry Pi 5 carries Nav2, position and routing together. On a slowed cloud computer: probably ([record](ideas/2026-12-30-pi5-load.md)).
 - GPS beside the buildings: both doors are next to walls.
 - Curb sensing by two-zone VL53L1X and braking at the params' limit exist only in simulation.
 - Without a shell the electronics are in the weather.

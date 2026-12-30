@@ -1,13 +1,15 @@
-"""RoboClaw 2x30A over packet serial: the logic, without ROS and without pyserial. UNVERIFIED ON HARDWARE.
+"""RoboClaw 2x15A over packet serial: the logic, without ROS and without pyserial. UNVERIFIED ON HARDWARE.
 
 Command numbers and byte layouts: basicmicro's own libraries (github.com/basicmicro/Basicmicro_arduino and basicmicro_python, code read
-2026-12-24) and an older RoboClaw manual (through a page summariser). Where they differ, README.md says what is done.
+2026-12-24) and the maker's manual 5.7 for firmware 4.1.34 and newer, one text for all RoboClaws, the 2x15A too (read page by page through a
+summariser, 2026-12-30). Where they differ, README.md says what is done.
 Port: any object with write(bytes), read(n) -> up to n bytes (waits a few ms at most), and flush_input().
 
 Rules kept here:
   * start() refuses to run unless the RoboClaw's own timeout and current limits read back as set, and no fault is active.
   * tick() at 20 Hz always SENDS A SPEED FIRST, then reads. No fresh command for 0.3 s means zero. A failed read or write never
-    skips the next stop.
+    skips the next stop. A speed that was not acknowledged is followed by no reads: they may keep the RoboClaw's own timeout from
+    striking, and then it would hold the old speed for good.
   * A latched fault needs reset() by a person. `beat_ok` False must stop the pulses to the heartbeat relay (heartbeat.py), which
     opens the stop loop: some RoboClaw faults may let the motors FREEWHEEL, and no serial message can be trusted when the link is bad.
   * After a wheel fault (wheel_watch.py) it sends DUTY zero, not speed zero: speed control with a lying encoder drives on.
@@ -23,10 +25,12 @@ SPEED_ACCEL_BOTH, GET_CURRENTS, GET_ENCODERS, GET_ERROR = 40, 49, 78, 90
 DUTY_BOTH, GET_PWMS = 34, 48         # duty and PWM: signed 16 bit, 32767 = full
 WRITE_NVM = 94
 ESTOP = "E-stop input active"
+CREEP = 0.03                         # m/s: five times what one count in a tick reads as
 SET_MAX_CURRENT, GET_MAX_CURRENT = (133, 134), (135, 136)
 # Status bits: the reply is 2 bytes in the older manual, 4 in the current libraries, and the SAME bit means different things.
 BITS16 = {"estop": 0x0004, "stop": 0x0008 | 0x0010 | 0x0020 | 0x0040 | 0x0080, "freewheel": 0x0100 | 0x0200, "warn": 0x3C00, "limiting": 0x0003}
-# 32 bit: 0x40 and 0x80 have no name in the libraries. From memory they are the two driver faults in the newer manual: check the page.
+# 32 bit: manual 5.7, page 73. 0x40 and 0x80, without a name in the libraries, are the two driver faults there. 0x1000 and 0x2000 are "Current Error" in
+# the manual and "Current Limited" in the library: taken as limiting here, see README.md.
 BITS32 = {"estop": 0x1, "stop": 0x2 | 0x4 | 0x8 | 0x10 | 0x20 | 0x300 | 0xC00 | 0x4000 | 0x8000, "freewheel": 0x40 | 0x80, "warn": 0x003C0000,
           "limiting": 0x00033000, "boot": 0x20000000}
 
@@ -99,6 +103,8 @@ class Config:
     ohm: float = 1.6                    # high end (hot copper)
     volt_per_rad: float = 1.47          # high end
     bad_ticks: int = 3                  # 3 bad cycles in a row = 0.15 s
+    bad_share: float = 0.25             # a loose wire: each bad cycle counts 1, each good one takes this much away again, and at `bad_most` it is a fault: over one in five
+    bad_most: float = 6.0
     settings_every: float = 1.0         # read the timeout back again: a RoboClaw that restarted may have lost it
 
     @classmethod
@@ -121,45 +127,61 @@ class State:
     standstill: bool = False            # stopped for 0.5 s: the brakes may clamp
     slowed: bool = False                # steering had priority over speed
     fault: str = ""
+    stopped: bool = None                # its E-stop input is active: motor relays or brakes not ready. None when not read this time
     ready: bool = False                 # started and no fault: it will drive
     beat_ok: bool = False               # give this to Heartbeat.update(). True also BEFORE start(), which needs the loop closed first
     notes: list = field(default_factory=list)
 
 
 class Driver:
-    def __init__(self, port, cfg):
-        self.c, self.link = cfg, Link(port)
+    def __init__(self, port, cfg, clock=None):
+        """clock: the one that tick() gets its time from. With it the counts carry the time they were asked for: when the computer hangs for 0.2 s
+        between the start of a tick and that question, the wheels would seem to race and then to stand."""
+        self.c, self.link, self.clock = cfg, Link(port), clock
         self.per_m = self.c.counts_per_rev / (2 * math.pi * self.c.radius)
         self.watch = [WheelWatch(), WheelWatch()]
         self.odom = (0.0, 0.0, 0.0)
         self.started = False
         self._clear()
+        self._watch_anew()
 
     def _clear(self):
-        self.fault, self.bad, self.v, self.w = "", 0, 0.0, 0.0
+        self.fault, self.bad, self.loose, self.v, self.w = "", 0, 0.0, 0.0, 0.0
         self.cmd, self.cmd_t, self.t, self.enc, self.enc_t = (0.0, 0.0), None, None, None, None
-        self.v_room, self.still_since, self.dead_since, self.checked_t = self.c.v_max, None, [None, None], None
-        self.amps, self.volts, self.jumps = (None, None), None, 0
-        self.wheel_off = False
+        self.v_room, self.still_since, self.checked_t = self.c.v_max, None, None
+        self.amps, self.volts, self.jumps, self.creeps_since = (None, None), None, 0, None
+
+    def _watch_anew(self):
+        """Not at every try of start(): one a second would keep a wheel that runs away from ever being seen"""
+        self.wheel_off, self.dead_since = False, [None, None]
         for w in self.watch:
             w.reset()
 
     # ---- start
     def start(self):
         """Returns the list of reasons NOT to drive; empty means ready. It does not clear a wheel fault: only reset() does."""
+        for why in self.starting():                     # noqa: B007 - the last one counts
+            pass
+        return why
+
+    def starting(self):
+        """The same in steps, one after each tick: all at once it takes the board longer than relay K8 waits for a pulse. Gives the reasons after each step"""
         if self.wheel_off:
-            return [self.fault]
+            yield [self.fault]
+            return
         self._clear()
         self.started, why, units = False, [], round(self.c.current_limit / self.c.amps_per_unit)
         self._send((0.0, 0.0))
         self.link.write(SET_TIMEOUT, bytes([round(self.c.hw_timeout * 10)]))
         if not self._timeout_ok():
             why.append("timeout does not read back as set")
+        yield why
         for name, put, get in zip(("left", "right"), SET_MAX_CURRENT, GET_MAX_CURRENT):
             self.link.write(put, struct.pack(">II", units, 0))
             r = self.link.read(get, 8)
             if r is None or struct.unpack(">I", r[:4])[0] != units:
                 why.append(f"{name} current limit does not read back as set")
+            yield why
         why += self._status()[0]
         if not self._read_volts():
             why.append("no battery voltage")
@@ -168,12 +190,18 @@ class Driver:
         if self._read_encoders() is None:
             why.append("no encoder reading")
         self.started = not why
-        return why
+        yield why
 
     def reset(self):
         """A person's act, cart standing still. Runs all of start() again; odometry is kept."""
-        self._clear()
+        self._watch_anew()
         return self.start()
+
+    def forget(self):
+        """The person's act was the green button: the fault goes, and starting() is still to come"""
+        self._watch_anew()
+        self._clear()
+        self.started = False
 
     def save_settings(self):
         """Once, on the bench: so that a RoboClaw that restarts comes back WITH its timeout."""
@@ -194,23 +222,24 @@ class Driver:
         target = (0.0, 0.0) if self.wheel_off else (self.v - self.w * c.track / 2, self.v + self.w * c.track / 2)
         sent = self._send_off() if self.wheel_off else self._send(target)       # FIRST: the stop goes out whatever the reads do later
         s.target = target
-        got, faults, all_read = self._read_all(s)
-        s.odom_ok = self._odometry(got, t, s)
-        bad_link = not sent or not all_read
-        self.bad = self.bad + 1 if bad_link else 0
+        got, asked, faults, all_read = self._read_all(t, s) if sent else (None, t, [], False)
+        s.odom_ok = self._odometry(got, asked, s)
+        bad_link = self._count_bad(sent and all_read)
         if self.started and not self.fault:
             self._look_for_faults(t, faults, s.volts)
-        # Also before start() and after an E-stop: green closes the loop first, and from then on a shorted transistor or a lying encoder drives.
-        if ESTOP in faults and not self.wheel_off:          # the motors are off the RoboClaw: nothing to compare
-            self.dead_since = [None, None]
-            for watch in self.watch:
-                watch.reset()
-        elif not self.wheel_off and not (bad_link and (self.fault or not self.started)):    # a silent RoboClaw has a rule of its own
-            self._wheels(t, target, s)
+        if not self.wheel_off:
+            self._look_at_wheels(t, target, s, ESTOP in faults, bad_link and (self.fault or not self.started))
         s.standstill = self._stands_still(t, got, s)
         s.odom, s.fault, s.ready = self.odom, self.fault, self.started and not self.fault
-        s.beat_ok = self.bad < c.bad_ticks and not self.wheel_off and (not self.fault or self.fault.startswith(ESTOP))     # an E-stop opened the loop already
+        # A fault that the board reports counts before start() too: green could close the loop, and with free motors nothing but the brakes holds the cart.
+        reported = [f for f in faults if f not in (ESTOP, "no status")]
+        s.beat_ok = self.bad < c.bad_ticks and not self.wheel_off and not reported and (not self.fault or self.fault.startswith(ESTOP))   # an E-stop opened the loop already
+        s.fault = s.fault or "; ".join(reported)
         return s
+
+    def stop_for(self, why):
+        """A reason from outside this driver, for a person to look at"""
+        self._latch(why)
 
     # ---- parts of a tick
     def _may_go(self, t):
@@ -219,9 +248,14 @@ class Driver:
         fresh = self.cmd_t is not None and 0 <= t - self.cmd_t < self.c.command_age
         return self.started and not self.fault and fresh and not late
 
-    def _read_all(self, s):
-        """Reads everything, always in this order, into `s`. Returns (encoder counts or None, faults of the status, was every reply good)."""
-        c = self.c
+    def _count_bad(self, good):
+        self.bad = 0 if good else self.bad + 1
+        self.loose = max(0.0, self.loose - self.c.bad_share) if good else self.loose + 1
+        return not good
+
+    def _read_all(self, t, s):
+        """Reads everything, always in this order, into `s`. Returns (encoder counts or None, their time, faults of the status, was every reply good)."""
+        c, asked = self.c, self.clock() if self.clock else t
         got = self._read_encoders()
         currents = self.link.read(GET_CURRENTS, 4)
         self.amps = tuple(x * 0.01 * k for x, k in zip(struct.unpack(">hh", currents), c.sign)) if currents else (None, None)
@@ -233,13 +267,16 @@ class Driver:
         volts_ok = self._read_volts()
         faults, s.notes = self._status()
         s.amps, s.volts = self.amps, self.volts if volts_ok else None
-        return got, faults, None not in (got, currents, pwms) and volts_ok and "no status" not in faults
+        s.stopped = None if "no status" in faults else ESTOP in faults
+        return got, asked, faults, None not in (got, currents, pwms) and volts_ok and "no status" not in faults
 
     def _look_for_faults(self, t, faults, volts):
         """Everything that latches while driving, except the wheels. The first one found stays: _latch() keeps it."""
         c = self.c
         if self.bad >= c.bad_ticks:
             self._latch("link to the RoboClaw")
+        if self.loose >= c.bad_most:
+            self._latch("link to the RoboClaw: too many answers missing, a loose wire or noise")
         for f in faults:
             if f != "no status":
                 self._latch(f)
@@ -248,9 +285,13 @@ class Driver:
         if self.jumps >= 3:
             self._latch("encoder jumps")
         if self.checked_t is None or t - self.checked_t >= c.settings_every:
-            if not self._timeout_ok() and not self._timeout_ok():       # a second try: one damaged reply is not a fault
+            same = self._timeout_ok()
+            if same is False:
                 self._latch("the RoboClaw lost its timeout")
-            self.checked_t = t
+            elif same:
+                self.checked_t = t
+            elif self.checked_t is not None and t - self.checked_t >= 5 * c.settings_every:
+                self._latch("the RoboClaw no longer says what its timeout is")
 
     def _stands_still(self, t, got, s):
         """Asked to stand and standing, for 0.5 s."""
@@ -291,8 +332,9 @@ class Driver:
         return self.link.write(DUTY_BOTH, struct.pack(">hh", 0, 0))
 
     def _timeout_ok(self):
+        """None: no good answer. Asked again at the next tick; three ticks without answers are a fault of the link anyway"""
         r = self.link.read(GET_TIMEOUT, 1)
-        return r is not None and r[0] == round(self.c.hw_timeout * 10)
+        return None if r is None else r[0] == round(self.c.hw_timeout * 10)
 
     def _read_volts(self):
         r = self.link.read(GET_MBATT, 2)
@@ -335,6 +377,13 @@ class Driver:
         self.odom = (x + ds * math.cos(yaw + dyaw / 2), y + ds * math.sin(yaw + dyaw / 2), math.atan2(math.sin(yaw + dyaw), math.cos(yaw + dyaw)))
         return True
 
+    def _look_at_wheels(self, t, target, s, motors_off, silent):
+        """Also before start() and after an E-stop: green closes the loop first, and from then on a shorted transistor or a lying encoder drives."""
+        if motors_off:                                      # off the RoboClaw: nothing to compare
+            self._watch_anew()
+        elif not silent:                                    # a silent RoboClaw has a rule of its own
+            self._wheels(t, target, s)
+
     def _wheels(self, t, target, s):
         for i, name in enumerate(("left", "right")):
             try:
@@ -345,12 +394,25 @@ class Driver:
                 self.fault = f"{name}: {why}" if not self.fault or self.fault.startswith(ESTOP) else self.fault
                 self.wheel_off = True
                 self._send_off()                        # now, not at the next tick. A shorted transistor does not listen: K8 is for that
-            # The speed rule is blind under 0.15 m/s. This is not: asked to move, and no movement at all for 1 s.
-            asleep = abs(target[i]) >= 0.04 and s.speed[i] is not None and abs(s.speed[i]) < 0.01        # one count in a tick reads as 0.006
-            self.dead_since[i] = (self.dead_since[i] if self.dead_since[i] is not None else t) if asleep else None
-            if asleep and t - self.dead_since[i] >= 1.0:
-                a = s.amps[i]
-                self._latch(f"{name} wheel stands still" + (" at high current: jammed or brake clamped" if a and abs(a) > 1.5 else ": motor, wire or encoder"))
+            self._asleep(i, name, t, abs(target[i]), s)
+        self._creeps(t, target, s)
+
+    # The speed rule is blind under 0.15 m/s. These two are not.
+    def _asleep(self, i, name, t, target, s):
+        """Asked to roll 12 cm, for 1 s at least, and no movement at all"""
+        asleep = target >= 0.01 and s.speed[i] is not None and abs(s.speed[i]) < min(0.01, target / 2)      # one count in a tick reads as 0.006
+        since, asked, before = self.dead_since[i] or (t, 0.0, t)
+        self.dead_since[i] = (since, asked + target * (t - before), t) if asleep else None
+        if asleep and t - since >= 1.0 and asked >= 0.12:
+            a = s.amps[i]
+            self._latch(f"{name} wheel stands still" + (" at high current: jammed or brake clamped" if a and abs(a) > 1.5 else ": motor, wire or encoder"))
+
+    def _creeps(self, t, target, s):
+        """Told to stand, and rolling all the same: the board acknowledges speeds and does not carry them out, or the motors can't hold the cart"""
+        creeps = self.started and target == (0.0, 0.0) and None not in s.speed and max(map(abs, s.speed)) > CREEP
+        self.creeps_since = (self.creeps_since if self.creeps_since is not None else t) if creeps else None
+        if creeps and t - self.creeps_since >= 1.0:
+            self._latch("the cart rolls although the wheels are told to stand")
 
 
 def w_keep(v_old, v_new, w):

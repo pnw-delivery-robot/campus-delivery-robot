@@ -57,6 +57,11 @@ check this), and how far the cart gets from 0.55 m/s **if** it brakes at the 0.8
 The curb detector's speed limit is not in the table: when it is old (0.4 s) or never came, the cart goes on at 0.5 m/s at most
 (`curb_unknown_speed`). A limit that is not a number or is negative is ignored and ages like a missing one.
 
+**Other programs must not hold the monitor up while it sends.** With ROS's own settings a program that started or crashed silenced all stop programs for up to 2 s, and a laptop listening
+over a jammed radio did it until the radio was free. So every launch file of the cart begins with `*messages.on_this_computer()`: messages stay inside the Pi and out of shared memory
+([why](cart_perception/messages.py)). `tests/stop_chain_check.py` checks it in real time. In a terminal on the Pi `ros2 topic echo` still works; on a laptop it hears nothing.
+A driver with a launch file of its own has to be started from one of ours, which passes the setting on.
+
 Once a silent sensor is back the safety monitor lets commands through again after 1 s. The autopilot still waits: `hand_drive` keeps it
 locked out until a person presses Start or `R` (Jih, 26 Dec 2026; "Driving by hand" below). That lock is in the command mux, so it works
 only when `control.launch.py` runs. A program that sends to `/cmd_vel_in` past the mux is not held back.

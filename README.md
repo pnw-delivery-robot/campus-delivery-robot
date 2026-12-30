@@ -52,7 +52,7 @@ As of 30 December 2026. **No cart is built and nothing has been tried on hardwar
 | Campus route map and its link to Andre's rerouting | **calculated**: map made and checked, connection tried on ROS 2; no route is re-planned on the cart yet | [routing](docs/wiki/Routing-Interface.md) |
 | Python driving the Unity cart through its camera | **calculated**: tests pass without Unity; the two were never connected | [Python bridge](docs/unity/python-bridge.md) |
 | Steering round things with Nav2, and knowing where it is | **simulated** in a light simulator of its own, not in Unity: the whole route 2 of 2, but long pieces 18 of 21 miss the 90 % pass line. Nothing on the real cart feeds it | [cart_navigation](cart_navigation/README.md) |
-| Programs for the motors and every sensor of the real cart | **missing** on `main`, some being written; the motor controller's own driver has only met a pretend one ([cart_base](cart_base/README.md)) | [what each program waits for](docs/readings-the-cart-needs.md) |
+| Programs for the motors and every sensor of the real cart | **calculated**: wheels, tilt sensor, GPS and curb sensors work with pretend parts ([cart_base](cart_base/README.md), [cart_sensors](cart_sensors/README.md)); the two LiDARs' drivers are not installed, and no program sends the route yet | [what each program waits for](docs/readings-the-cart-needs.md) |
 | Stereo depth, a camera that names what it sees | **missing** | [sensors](docs/sensors.md) |
 
 ## Quickstart: the campus in Unity (simulation only)
@@ -113,6 +113,8 @@ tools/                  gen_campus.py (campus generator) and the campus_*.py it 
                         unity_look/ (the Unity campus), placement_search.py, power_budget.py, wasd_teleop.py
 cart_perception/        perception, curb detector, safety monitor (ROS 2, for the real cart)
 cart_bringup/           control.launch.py (command mux, gamepad)
+cart_base/              the motor program: /odom, driving, the pulses for the brakes (pretend parts only)
+cart_sensors/           the programs for GPS, tilt sensor and curb sensors (pretend parts only)
 cart_navigation/        Nav2 round things on the walk, and where the cart is (simulation only), and graphs/: the Route Server's graph of the campus
                         walkways (generated from OSM)
 cart_description/       ROS package: a copy of the params for the nodes and meshes/ from CAD

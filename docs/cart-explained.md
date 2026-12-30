@@ -108,13 +108,14 @@ ROS 2 joins packages that other people maintain with the parts this team researc
 
 | Job | Package | Whose | State |
 | --- | --- | --- | --- |
-| Motors and wheel sensors | our driver in [`cart_base`](../cart_base/README.md); the maker's `basicmicro_ros2` was the first plan | ours | tested against a pretend controller, connected to nothing |
+| Motors and wheel sensors | our driver in [`cart_base`](../cart_base/README.md); the maker's `basicmicro_ros2` was the first plan | ours | a program since 30 December; it has only met a pretend controller, and its motors are off unless asked for |
 | Flat LiDAR | Slamtec's driver | its maker | not tried by us |
-| GPS and its corrections | a program of our own for the receiver, not in `main` yet; `ntrip_client` for the corrections | ours and community | not tried on a receiver |
-| Position | our program in [`cart_navigation`](../cart_navigation/README.md): the 3D LiDAR on a saved map, with wheels, motion sensor and GPS | ours | simulated in a light simulator of its own; nothing on the cart feeds it yet |
-| Following the path, going round things | Nav2, with our settings and route feeder in `cart_navigation` | Open Navigation and ours | simulated in the same place: short drives pass, long pieces of the route miss their pass line; not timed on the Pi |
+| GPS and its corrections | our program `gps` in [`cart_sensors`](../cart_sensors/README.md); `ntrip_client` for the corrections | ours and community | tried on a made-up receiver only; no corrections yet |
+| Tilt sensor and curb sensors | our programs `imu` and `tof` in [`cart_sensors`](../cart_sensors/README.md) | ours | tried on pretend sensors only. The curb sensor's maker calls it an indoor or shade sensor: try it in the sun before the big order |
+| Position | our program in [`cart_navigation`](../cart_navigation/README.md): the 3D LiDAR on a saved map, with wheels, motion sensor and GPS | ours | simulated in a light simulator of its own; the programs that feed it have met pretend parts only, and there is no saved map |
+| Following the path, going round things | Nav2, with our settings and route feeder in `cart_navigation` | Open Navigation and ours | simulated in the same place: short drives pass, long pieces of the route miss their pass line; timed on a slowed cloud computer, not on a Pi |
 | **People, curbs, safety stops** | `cart_perception` | **ours: the perception paper** | ran in Gazebo; code tests pass |
-| **Which route, and when to change it** | [rerouting](https://github.com/pnw-delivery-robot/rerouting), on Nav2's Route Server | **ours, Andre: the rerouting paper** | connection checked |
+| **Which route, and when to change it** | [rerouting](https://github.com/pnw-delivery-robot/rerouting), on Nav2's Route Server | **ours, Andre: the rerouting paper** | connection checked; **no program sends the route to the real cart yet** |
 | Who has the cart | `joy`, `hand_drive`, `twist_mux`, `tools/wasd_teleop.py` | community and ours | works with a pretend gamepad |
 
 **Without internet** everything works except the GPS corrections, and plain GPS is a metre or two off, too much for a 1.2 m walk. For now a
@@ -123,7 +124,7 @@ radio pair.
 
 ## Tested, simulated or only calculated
 
-- **Tested on real hardware: nothing.** Program tests run on a computer: motor driver, start test and brake watch (`cart_base/`, 104), seeing and stopping (`cart_perception/`, 311), steering and position (`cart_navigation/`, 73). `cart_base` is not connected to the cart's software yet.
+- **Tested on real hardware: nothing.** Program tests run on a computer: motors, wheel sensors and stop circuit (`cart_base/`, 263), seeing and stopping (`cart_perception/`, 327), steering and position (`cart_navigation/`, 126), GPS, tilt and curb sensors (`cart_sensors/`, 246).
 - **Simulated:** driving the route, turning, curbs, furniture, shoves, faults. The trip exam of 30 Dec, with the cart's real software, lost 68 of 100 whole trips, 4 of them dangerous ([trip exam](reports/2026-12-30-trip-exam/README.md)). In the older frozen test of 25 Dec 11 to 16 % of the hard trips failed or were dangerous; the goal is under 5 % ([failure rate](reports/2026-12-25-failure-rate/README.md)). Both drove the cart from before the redrawing. The drawing of 26 Dec was tried on part of those trips and did no worse than that cart; the one of 30 Dec was tried on the 1,500 trips of 24 Dec and fails as often as the one before, about 12 of 100 ([the redrawn cart](reports/2026-12-30-cad-buy-once/README.md), [what tips it](reports/2026-12-30-cad-buy-once/tipping_and_edges.md)). If the walkways are as flat as Jih remembers them (nobody measured), about 95 of 100 simulated trips arrive alone, with steering that exists only in the simulators.
 - **Checked on the drawing:** 556 parts, none inside another; a tool reaches 176 of 184 screws (eight have no head drawn); everything drawn has a line on the shopping list; the stop circuit with one part broken at a time, and in pairs.
 - **Calculated:** weight, balance, tipping, brakes, motors, battery, arms ([30 Dec](reports/2026-12-30-cad-buy-once/README.md)).
@@ -142,11 +143,12 @@ radio pair.
 
 - Two brakes hold 2.0 times what a steep ramp needs, just what we want, **with nothing to spare**: any extra weight and it is under, and with the cart standing askew on the ramp the brakes alone give about 1.7. The tyres should bring the rest, which test 13 has to show. One alone does not hold: with one dead, do not drive.
 - Tipping forward with badly placed cargo, braking down a steep ramp: 1.60 times the brakes, we want 1.5. **Without the foam block in the box it is 1.2.**
-- A runaway motor is stopped in 0.5 to 0.8 m on the flat. Keep everyone 1.5 m away.
+- A runaway motor is stopped in 0.3 to 0.5 m on the flat, and up to 0.7 m down a steep ramp. Keep everyone 1.5 m away.
+- A brake that has current and still does not hold is not noticed: the watch for it and the brake test before a trip are written, not connected.
 
-**On paper only:** the remote stop. Its board is drawn; until it is built and tried, losing the gamepad while the cart drives itself does not stop it. Its contact sits in the stop loop, so nobody drives, by hand either, until it works; a marked bridge is for the bench only. **Not drawn or not decided:** a rainproof electronics box (lid and covers are drafts); part of the cable clips.
+**On paper only:** the remote stop. Its board is drawn; until it is built and tried, losing the gamepad while the cart drives itself does not stop it. Its contact sits in the stop loop, so nobody drives, by hand either, until it works (**open:** Jih has not decided whether this rule stays); a marked bridge is for the bench only. **Not drawn or not decided:** a rainproof electronics box (lid and covers are drafts); part of the cable clips.
 
-**Not done:** connecting `cart_base` to the cart; feeding the position program from real sensors, with a map from a real drive; Purdue's permission ([`approval.md`](reports/2026-12-24-whole-cart-check/details/approval.md)); the teams' review of motors, wheels, fuses and size, then Jih's yes.
+**Not done:** trying any of our programs on a real part; a program that sends the route to the cart; a map from a real drive; Purdue's permission ([`approval.md`](reports/2026-12-24-whole-cart-check/details/approval.md)); the teams' review of motors, wheels, fuses and size, then Jih's yes.
 
 ## Where things are
 

@@ -2,7 +2,7 @@
 """Drive the cart with W A S D from a terminal.
 
     ros2 launch cart_bringup control.launch.py use_sim_time:=false              # terminal 1 (on the cart)
-    python tools/wasd_teleop.py                                                  # terminal 2 (keep it focused)
+    python tools/wasd_teleop.py                                                  # terminal 2 (on the cart too, by ssh from a laptop; keep it focused)
 
     W forward   S back   A turn left   D turn right   Q / E forward while turning
     Shift = faster   Space = stop and hold   R = go again (autonomy may drive)   X or Ctrl-C = quit
@@ -18,6 +18,7 @@ against it). Through the monitor, reversing and turning are slower than asked (0
 On the real cart a keyboard is not an E-stop.
 """
 import argparse
+import os
 import select
 import sys
 import termios
@@ -30,6 +31,8 @@ import yaml
 from geometry_msgs.msg import Twist
 from std_msgs.msg import Empty
 from rclpy.signals import SignalHandlerOptions
+
+from cart_perception import messages
 
 KEYS = {"w": (1, 0), "s": (-0.5, 0), "a": (0, 1), "d": (0, -1), "q": (1, 0.6), "e": (1, -0.6)}
 FASTER = 1.5   # with Shift
@@ -46,6 +49,7 @@ def main():
     a = ap.parse_args()
     # Ctrl-C is handled here, not by rclpy: rclpy's handler shuts ROS down first, and then the stop
     # command below cannot be sent (and the terminal was left in raw mode).
+    os.environ.update(messages.environment())
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     node = rclpy.create_node("wasd_teleop")
     pub = node.create_publisher(Twist, "/cmd_vel" if a.raw else "/cmd_vel_key", 10)
