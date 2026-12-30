@@ -23,7 +23,7 @@ Code. Read `unity-cli` and `unity-pipeline` before step 3: they hold the exact f
 
 ## Steps
 
-1. **Read the log** (`CLAUDE.md` rule 1): `log/STATUS.md`, `log/BLOCKERS.md`, newest `log/LOG.md` entries.
+1. **Read the log** (`CLAUDE.md` rule 1): `log/STATUS.md`, `log/BLOCKERS.md`, newest files in `log/entries/` (then `log/LOG.md`).
 2. **Unity CLI and Editor.** `unity --version`; if missing, install with Unity's script
    (`curl -fsSL https://unity.com/install.sh | bash` on macOS/Linux; read it first, it is Unity's own) and open a
    new shell. `unity preflight` says what is missing. Sign-in and licence: the person, then
@@ -45,7 +45,7 @@ Code. Read `unity-cli` and `unity-pipeline` before step 3: they hold the exact f
    Exact commands: `docs/unity/life.md`, "Driving it from the CLI".
 6. **Prove it.** `CampusBatch.Report` writes a JSON (layers loaded, colliders by kind, doors with controllers,
    NavMesh area, anchor scale "1:1, X east, Z north"); `CampusBatch.Screenshot` writes the overview, the main
-   walk at eye height and the Student Union's west side. **Look at every screenshot.** Pink means a shader
+   walk at eye height, the Student Union's west side and close-ups (listed in `docs/unity/life.md`). **Look at every screenshot.** Pink means a shader
    the render pipeline lacks (run `SetUpUrp`, reimport); black means no light or a camera inside a wall.
    Then `unity test --mode editor --project-path unity/CampusSim` (exit 0 = all pass, 8 = a test failed,
    6 = no verdict: read the log).
@@ -55,7 +55,7 @@ Code. Read `unity-cli` and `unity-pipeline` before step 3: they hold the exact f
    enter Play mode within 120 s). Look at a saved frame.
 8. **Commit what Unity generated** (`.meta` files of the package, `ProjectSettings/`, `Assets/Settings/` for URP,
    the scene if it is not ignored), never `Library/`, `Temp/`, `Logs/` or the git-ignored campus files. One pull
-   request, with a `log/LOG.md` entry that lists what passed and what did not, the screenshots in
+   request, with a log entry (`log/entries/`) that lists what passed and what did not, the screenshots in
    `docs/reports/<date>-unity-first-run/`, and `log/STATUS.md` and `log/state.yaml` updated. Simulation only.
 
 ## When something fails

@@ -18,7 +18,7 @@ Why it is built this way, with sources and what is unproven: [references/sources
 
 ## 1. Rules that never bend
 
-1. Read `CLAUDE.md`, `log/STATUS.md`, `log/BLOCKERS.md`, the newest 10 entries of `log/LOG.md`, and D-012 to D-017, D-030 and D-031 first.
+1. Read `CLAUDE.md`, `log/STATUS.md`, `log/BLOCKERS.md`, the newest 10 files in `log/entries/` (then `log/LOG.md`), and D-012 to D-017, D-030 and D-031 first.
 2. **Measure, don't look.** A number comes from the geometry. A picture shows arrangement only. A check that did not
    run is "NOT CHECKED", never a pass.
 3. **Choose, never invent.** `docs/order-plan-v4.csv` and `params/components.yaml` say what is chosen. If a part is not,
@@ -243,6 +243,6 @@ The cart is a concept: brackets, bearings, fasteners and the electronics box are
 
 ## 7. End of a round
 
-`log/LOG.md`, `log/STATUS.md` and `log/state.yaml` in the same pull request (`project-log` skill), section 6 above
+A log entry (`log/entries/`), `log/STATUS.md` and `log/state.yaml` in the same pull request (`project-log` skill), section 6 above
 brought up to date, open choices in `log/BLOCKERS.md` with a `needs-human` issue. Tell the person in plain words what
 exists now, what was proven, what was not, and which provisional choices matter most.

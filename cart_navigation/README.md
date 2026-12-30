@@ -1,7 +1,7 @@
 # cart_navigation: driving round things with Nav2, and knowing where the cart is
 
 **Simulation only. Never run on the cart, a Raspberry Pi or a Jetson.** The tests and their results, failures included:
-[steering](../docs/ideas/2026-12-26-nav2-steering.md), [position](../docs/ideas/2026-12-26-position.md).
+[steering](../docs/ideas/2026-12-26-nav2-steering.md), [position](../docs/ideas/2026-12-26-position.md) and [its three switches](../docs/ideas/2026-12-30-position-parked-cars.md).
 
 Today the cart stops for whatever is in front of it. This package makes it look for a way round, and calls a person when there is none.
 The safety monitor keeps the last word: nothing here can make the cart drive when it says stop.
@@ -36,10 +36,25 @@ The safety monitor keeps the last word: nothing here can make the cart drive whe
 | `position.py` | The filter. Wheels and gyro move the place, the lidar on the saved map and GPS hold it. Most of it is about noticing that the place is wrong |
 | `cloud_match.py` | Lays a cloud onto the map near a place, and looks round for other places that fit |
 | `saved_map.py` | The map: what stands up on it, the ground's height, and what the lidar should see of it |
+| `car_parks.py` | Which points stand low in a car park. `config/car_parks.json` holds the outlines, from OpenStreetMap |
+| `gps_jumps.py` | Settles once whether GPS jumped away from the cart or back to it |
+| `surroundings.py` | How far the cart really moved, by what stands round it now |
 | `position_node.py` | The same as a ROS 2 program. `route_feed` works without it, but then nobody says when the place is wrong |
 
 The map is an `.npz` with `points`, (N, 3) in campus metres, from one earlier drive. Nothing here makes it from a recording yet: the
 simulated one came from our test programs, and a ready-made offline mapper (GLIM, RTAB-Map) should do it for the real one.
+
+### Three switches, off by default
+
+| Switch | On | Why |
+| --- | --- | --- |
+| `cars_out:=true` for `position.launch.py` | Parked cars are no landmarks, on the map or today | Other cars stand there than on the day of the map: the cart doubted a right place, or leapt one stall over |
+| `witnesses:=true` for `position.launch.py` | When GPS and the wheels part, the saved map or what stands round the cart now says which is wrong | GPS can be metres off while it claims 2 cm |
+| `unsure_for:=90.0` for `navigation.launch.py` | The cart stands up to 90 s, not 30 s, before it calls a person | Many GPS errors are over by then |
+
+They were tried together. `witnesses` needs a GPS fix at least three times a second: with fewer, a jump looks like a gap. **What still fools it:** somebody pushes the cart more than a metre, or its wheels
+spin for seconds, just while GPS is wrong or gone; or the gyro starts to drift by 0.2 degrees a second in a gap. So someone keeps walking beside the cart.
+A new car park, or one that OpenStreetMap does not draw, has to go into `config/car_parks.json`.
 
 ## Try it
 
@@ -51,10 +66,13 @@ ros2 launch cart_navigation navigation.launch.py       # with control.launch.py 
 
 ## Before it goes near the real cart
 
+Who is to send each reading, and which ready-made drivers do not fit: [the readings the cart needs](../docs/readings-the-cart-needs.md).
+
 1. **What the position needs.** `/odom` from the wheels and the gyro, `/imu`, and `/gps` in campus metres, made from
-   the receiver's latitude and longitude: nothing publishes them on the real cart yet. And a saved 3D map
-   from a real drive with the L2.
+   the receiver's latitude and longitude: nothing publishes them on the real cart yet. Nothing publishes tf
+   `odom -> base_link` either. And a saved 3D map from a real drive with the L2.
 2. **The walk map.** `/walk_map` says what is walkway; `/walk_map_wide` is the same, 0.10 m wider on each side. Nothing makes them yet.
+   Nothing publishes `/route` on the real cart yet either.
 3. The safety monitor that stops when a sensor goes silent (on `main` since pull request 74). All drives were run with it.
 4. The Unitree L2, or another 3D lidar (`points_per_sr` tells the filter how dense that one's points are).
 5. No route that doubles back within 1.6 m. In simulation the cart often stopped in such a turn; since the planner draws wider turns all 5 later tries made it.

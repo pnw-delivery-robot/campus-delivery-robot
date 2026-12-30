@@ -47,7 +47,7 @@ should not: its step is 0.001 g on the serial wire and 0.0004 g on I2C, and a se
 `measure_level`, over 5 degrees refused, and `chip_deg: [roll, pitch, yaw]`, how the chip's own axes lie on the cart. Now both count as 0: the chip's x arrow points forward and its
 z up. In the data sheet's figure 4-1 the chip's dot is at the far left corner, x runs to the right and y away from you: compare with the arrows printed on the board.
 
-## Which wire: we recommend the serial one
+## Which wire: the serial one
 
 The drawing puts the chip on I2C with the two curb sensors. The program does that, but the maker's own papers speak against it:
 
@@ -61,6 +61,10 @@ The change, for whoever keeps the wiring: the IMU cable's blue wire goes from th
 board, the solder jumper **P0** is closed, or P0 is wired to 3.3 V. In the Pi's `config.txt`: `dtoverlay=uart3-pi5`, which makes
 `/dev/ttyAMA3` ([pin table](https://deepbluembedded.com/raspberry-pi-5-pinout-datasheet-schematic/)) and also takes pin 24. Both are free in the wiring files of 30 December. **Not pin 10**, as this page said first: since
 that day's drawing pins 8 and 10 carry the motor commands.
+
+**Is its heading good enough without the turning rate? Yes, in simulation.** 24 whole trips with each, the same made-up walks, GPS errors and sensor errors: the cart lost its place in 6 with the serial
+wire and in the same 6 with I2C, and in 7 with a perfect sensor. In the middle trip its heading was within 1 degree for 95 % of the way, with both. What would spoil it is one thing the maker
+warns of: the chip can take a slow, steady turn for its own error. In our worst guess of that, 4 of 4 trips lost their place (tried with the serial wire; I2C uses the same chip). Step 7b below looks for it.
 
 With I2C as drawn: set the bus to 400 kHz (`dtparam=i2c_arm_baudrate=400000`; Adafruit found that it works best). At 100 kHz the chip alone takes most of the bus.
 After each full set the program leaves the bus alone until 6 ms after that set began, and it sets the bus's timeout to 30 ms for everybody on it.
@@ -82,6 +86,7 @@ After each full set the program leaves the bus alone until 6 ms after that set b
 5. Lean it by 30 degrees each way for 5 s: still `ok`. If it says that the tilt does not agree with gravity, step 4 was wrong.
 6. Bolt it down. Flat floor, nobody touches the cart: `measure_level`. Turn the cart round on the same spot, once more. The middle of the two goes into `level_deg`: that takes the floor's own slope out.
 7. Leave it still for ten minutes and read yaw before and after. Over 5 degrees is worth a look.
+   **7b.** Then turn the cart by 90 degrees, evenly, in a minute and a half: about 1 degree a second. Yaw has to say 90, within 3. Do it to the left and to the right. Less means that the chip took the turn for its own error: tell the team before it drives by itself.
 8. Motors on, wheels off the ground: still `ok`? How much do roll and pitch tremble?
 9. Pull its plug while it runs: `/imu` stops, the state says why, the cart stops. Put it back: it returns by itself, after 0.6 s of silence or more.
 10. I2C only: run the curb sensors at the same time for an hour. Count their missed readings and look for `controller timed out` in `dmesg`.

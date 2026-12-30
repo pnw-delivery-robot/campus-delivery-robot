@@ -6,7 +6,7 @@ description: Change the campus delivery cart's design (params/cart.yaml or the b
 # CAD iteration loop
 
 The cart is described once in `params/cart.yaml` (metres). `cad/src/*.py` turns it into a styled
-build123d model (millimetres, Z up, X forward, origin on the ground under the body centre).
+build123d model (millimetres, Z up, X forward, origin on the ground under the middle of the drive axle).
 The `cad` skill covers build123d and the `cad` tool in general; this skill is the project's loop for one change.
 Designing something new (a mount, a subsystem), or with several agents: `cad-orchestrator`.
 
@@ -36,17 +36,12 @@ cad server start
    ```
    Look at every compare image. A change you did not intend is a bug.
 4. **Regenerate the sim model** if geometry or sensors changed: follow the `cad-to-sim` skill.
-5. **Summarize** in the PR and in `log/LOG.md`: what changed, check results (copy the numbers from
+5. **Summarize** in the PR and in the log entry (`log/entries/`): what changed, check results (copy the numbers from
    `cad/checks.json`), and the render compare images.
 
 ## Checks that exist (cad/src/checks.py)
 
-| Check | Fails when |
-| --- | --- |
-| envelope | cart (antenna flag excluded) exceeds `envelope` in params |
-| caster_sweep | a caster, swung to any angle, enters the frame, a deck part or a driven wheel |
-| ground_clearance | lowest non-tyre point below 40 mm |
-| reported only | cargo litres, tip-over angles, flag height |
+The checks and their rules are listed at the top of `cad/src/checks.py`.
 
 Add a check rather than eyeballing: a new rule goes into `checks.py` with a failing case first.
 

@@ -13,6 +13,7 @@ The program tries the sensor again every second by itself.
 """
 from __future__ import annotations
 
+import os
 import math
 import time
 from contextlib import suppress
@@ -28,6 +29,7 @@ from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from sensor_msgs.msg import Imu
 from std_msgs.msg import String
 
+from cart_perception import messages
 from cart_sensors import imu_i2c, imu_rvc
 from cart_sensors.imu_core import G, Gate, Reading, mounting, to_rpy
 
@@ -186,6 +188,7 @@ def level_report(got: list[Reading]) -> str:
 
 
 def main():
+    os.environ.update(messages.environment())       # over this computer's own loopback only: nobody who listens can hold it up
     rclpy.init()
     node = ImuNode()
     with suppress(KeyboardInterrupt):                  # the launch file ends it this way

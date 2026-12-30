@@ -12,7 +12,11 @@ every car surface's edge is put in one of four classes:
   guess     none of these: only a look on site settles it
 It fails when the guesses pass LIMIT of all kerbs, so a street or car park cannot be drawn where nothing shows one.
 "straight" is a conclusion, not a sighting: a driveway's dropped kerb inside such a stretch would be missed.
-Not covered: edges within 0.6 m of a building (its wall is the edge) and outside the photo. Stretches under 5 m are not listed.
+Where the half metres begin is chance, and it moved the guesses between 2.2 and 2.6 % on the same map, so a last digit that
+differs from one processor to the next passed or failed the check. So every kerb is read STARTS times, its half metres beginning
+a twentieth of a metre further on each time, and the figure is the mean of all. tests/campus_kerb_same_test.py holds it to that.
+Not covered: edges within 0.6 m of a building (its wall is the edge) and outside the photo. In one reading a stretch under 5 m
+counts as shown.
 """
 from __future__ import annotations
 
@@ -33,9 +37,11 @@ import campus_ground as cg  # noqa: E402 - the path is set above
 import campus_lidar as cl  # noqa: E402 - the path is set above
 import campus_streets as cs  # noqa: E402 - the path is set above
 
-LIMIT = 0.026               # share of the kerbs that may be a guess: 2.57 % on 25 Dec 2026, so new guesses fail. Lower it, never raise it
+LIMIT = 0.025               # share of the kerbs that may be a guess: 2.45 % on 30 Dec 2026, so some 10 m of new guesses fail. Lower it, never raise it
 STEP = 5.0                  # grey levels: the smallest colour step taken as seen
 SHORT, STRAIGHT, BESIDE = 5.0, 0.2, 8.0          # m
+APART, STARTS = 0.5, 10                          # m between the points along a kerb, and how many beginnings they are read from
+SAME = 0.005                                     # m: corners nearer than this are one, whichever computer drew them
 FRAME = (-272, 393, -512, 462)                   # the photo, less a margin
 
 
@@ -75,13 +81,21 @@ def lidar_step(tree, xy, vals, p, n):
     return False
 
 
-def sample(ring):
-    """Points every half metre along a kerb, and the unit normals there."""
-    L = ring.length
-    t = np.arange(0, L, .5)
+def tidy(ring):
+    """The same closed line whichever computer drew it: millimetres, no doubled corners, beginning at its westernmost corner."""
+    c = shapely.get_coordinates(ring)[:-1].round(3)
+    c = np.roll(c, -int(np.lexsort((c[:, 1], c[:, 0].round(2)))[0]), 0)
+    return shapely.remove_repeated_points(shapely.LinearRing(c), SAME)
+
+
+def sample(ring, begin=0.0):
+    """Points every half metre along a kerb from `begin` metres on, and the unit normals there."""
+    c = shapely.get_coordinates(ring)
+    along = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]
+    t = np.arange(0, along[-1], APART) + begin
 
     def at(s):
-        return shapely.get_coordinates(shapely.line_interpolate_point(ring, s % L))
+        return np.c_[np.interp(s % along[-1], along, c[:, 0]), np.interp(s % along[-1], along, c[:, 1])]
     u = at(t + 1) - at(t - 1)
     u /= np.maximum(np.hypot(*u.T), 1e-6)[:, None]
     return at(t), np.c_[-u[:, 1], u[:, 0]]
@@ -99,16 +113,22 @@ def photo_step(ph, p, n):
 
 
 def stretches(bad):
-    """[(from, to)] of the points without a step, at least SHORT long; a gap of two points does not end one."""
-    out, i = [], 0
-    while i < len(bad):
-        if not bad[i]:
+    """[(from, to)] of the points without a step round a closed kerb, at least SHORT long; a gap of two points does not end one.
+    `to` may pass the last point: the line is closed, and where it begins means nothing."""
+    n = len(bad)
+    twice = np.r_[bad, bad, bad[:3]]
+    shown = np.flatnonzero(~(twice[:n] | twice[1:n + 1] | twice[2:n + 2]))       # three shown points in a row: a stretch ends there
+    if not len(shown):
+        return [(0, n)] if n * APART >= SHORT else []
+    out, i, end = [], int(shown[0]), int(shown[0]) + n
+    while i < end:
+        if not twice[i]:
             i += 1
             continue
         j = i
-        while j < len(bad) and bad[j:j + 3].any():
+        while j < end and twice[j:j + 3].any():
             j += 1
-        if (j - i) / 2 >= SHORT:
+        if (j - i) * APART >= SHORT:
             out.append((i, j))
         i = j
     return out
@@ -116,43 +136,75 @@ def stretches(bad):
 
 def goes_straight_on(p, i, j, dark):
     """Is the stretch i..j in one straight line with the kerb the photo shows on both sides of it?"""
-    m = int(BESIDE * 2)
+    m = int(BESIDE / APART)
     q0, q1 = np.arange(i - m, i - 1) % len(p), np.arange(j + 1, j + m) % len(p)
     q = np.r_[q0, q1]
     c = p[q].mean(0)
     w = np.linalg.svd(p[q] - c)[2][1]
-    return np.abs((np.r_[p[q], p[i:j]] - c) @ w).max() <= STRAIGHT and max(dark[q0].mean(), dark[q1].mean()) <= .5
+    return np.abs((p[np.r_[q, np.arange(i, j) % len(p)]] - c) @ w).max() <= STRAIGHT and max(dark[q0].mean(), dark[q1].mean()) <= .5
 
 
-def read_kerbs():
-    """(metres of kerb, [the stretches where the photo shows no step, each with what says it is there])"""
-    shape, osm = car_surface()
-    ph = cs._Photo()
-    xy, z, echo = lidar_points()
-    tree = cKDTree(xy)
-    near = shapely.buffer(shapely.union_all([shapely.Polygon(b["pts"]) for b in osm["buildings"]]), 0.6)
-    shapely.prepare(near)
-    shapely.prepare(shape)
-    roads = [(r["name"] or "drive", shapely.LineString(r["pts"])) for r in osm["roads"]]
-    total, runs = 0.0, []
-    for r in shapely.get_rings(shapely.get_parts(shape)):
-        if r.length < 8:
-            continue
-        p, n = sample(r)
-        n[shapely.contains_xy(shape, *(p + n * .3).T)] *= -1
+class Sources:
+    """What a kerb is held against: the photo, the lidar, and where buildings and car surfaces are."""
+    def __init__(self, shape, osm):
+        self.ph = cs._Photo()
+        xy, z, echo = lidar_points()
+        self.lidar = cKDTree(xy), xy, (echo, z)
+        self.shape = shape
+        self.near = shapely.buffer(shapely.union_all([shapely.Polygon(b["pts"]) for b in osm["buildings"]]), 0.6)
+        shapely.prepare(self.near)
+        shapely.prepare(self.shape)
+
+    def read(self, ring, begin):
+        """(metres of this kerb looked at, [(from, to, class)] of the stretches the photo does not show), in points."""
+        p, n = sample(ring, begin)
+        n[shapely.contains_xy(self.shape, *(p + n * .3).T)] *= -1
         x, y = p.T
-        ins = (x > FRAME[0]) & (x < FRAME[1]) & (y > FRAME[2]) & (y < FRAME[3]) & ~shapely.contains_xy(near, x, y)
-        total += ins.sum() / 2
-        mine = [(i, j, lidar_step(tree, xy, (echo, z), p[i:j], n[i:j])) for i, j in stretches(ins & (photo_step(ph, p, n) < STEP))]
+        ins = (x > FRAME[0]) & (x < FRAME[1]) & (y > FRAME[2]) & (y < FRAME[3]) & ~shapely.contains_xy(self.near, x, y)
+        mine = [(i, j, lidar_step(*self.lidar, p[np.arange(i, j) % len(p)], n[np.arange(i, j) % len(p)]))
+                for i, j in stretches(ins & (photo_step(self.ph, p, n) < STEP))]
         dark = np.zeros(len(p), bool)
         for i, j, k in mine:
-            dark[i:j] |= not k
-        for i, j, k in mine:
-            what = "lidar" if k else "straight" if goes_straight_on(p, i, j, dark) else "guess"
-            mid = shapely.Point(p[(i + j) // 2])
-            d, name = min((g.distance(mid), nm) for nm, g in roads)
-            runs.append(dict(length_m=(j - i) / 2, frm=p[i].round(1).tolist(), to=p[j - 1].round(1).tolist(), what=what,
-                             where=name if d < 9 else "car park or drive"))
+            dark[np.arange(i, j) % len(p)] |= not k
+        return ins.sum() * APART, [(i, j, "lidar" if k else "straight" if goes_straight_on(p, i, j, dark) else "guess") for i, j, k in mine]
+
+
+def places(ring, count):
+    """[(metres on average, from, to, share of the readings)] of the stretches of a kerb that got one class; count: how many
+    readings gave it to each twentieth of a metre."""
+    if not count.any():
+        return []
+    fine = APART / STARTS
+    lo = int(np.argmin(count))                                   # begin where fewest readings gave it, so none is cut in two
+    c = np.r_[0, np.roll(count, -lo), 0]
+    edge = np.flatnonzero(np.diff((c > 0).astype(np.int8)))
+    at = [shapely.get_coordinates(ring.interpolate(((e + lo) * fine) % ring.length))[0].round(1).tolist() for e in edge]
+    return [(c[a + 1:b + 1].sum() * fine / STARTS, at[k], at[k + 1], c[a + 1:b + 1].max() / STARTS)
+            for k, (a, b) in enumerate(zip(edge, edge[1:])) if k % 2 == 0]
+
+
+def read_kerbs(surface=None):
+    """(metres of kerb, [the stretches where the photo shows no step, each with what says it is there]), the mean of all readings."""
+    shape, osm = surface or car_surface()
+    seen = Sources(shape, osm)
+    roads = [(r["name"] or "drive", shapely.LineString(r["pts"])) for r in osm["roads"]]
+    total, runs = 0.0, []
+    for ring in shapely.get_rings(shapely.get_parts(shape)):
+        if ring.length < 8:
+            continue
+        ring = tidy(ring)
+        points = len(np.arange(0, ring.length, APART))
+        count = {k: np.zeros(points * STARTS, int) for k in ("lidar", "straight", "guess")}
+        for b in range(STARTS):
+            m, mine = seen.read(ring, b * APART / STARTS)
+            total += m / STARTS
+            for i, j, what in mine:
+                count[what][np.arange(i * STARTS + b, j * STARTS + b) % len(count[what])] += 1
+        for what, c in count.items():
+            for length, frm, to, share in places(ring, c):
+                mid = shapely.Point(np.mean([frm, to], 0))
+                d, name = min((g.distance(mid), nm) for nm, g in roads)
+                runs.append(dict(length_m=round(length, 3), frm=frm, to=to, share=share, what=what, where=name if d < 9 else "car park or drive"))
     return total, sorted(runs, key=lambda q: -q["length_m"])
 
 
@@ -165,7 +217,7 @@ def main() -> int:
     print(f"{total:.0f} m of kerb: photo {total - sum(s.values()):.0f}, lidar {s['lidar']:.0f}, straight {s['straight']:.0f}, "
           f"guess {s['guess']:.0f} ({100 * s['guess'] / total:.2f} %, at most {100 * LIMIT:.1f} %)")
     for q in [q for q in runs if q["what"] == "guess"][:12]:
-        print(f"  {q['length_m']:5.1f} m  {q['frm']} to {q['to']}  {q['where']}")
+        print(f"  {q['length_m']:5.1f} m  {q['frm']} to {q['to']}  {q['where']}, a guess in {q['share']:.0%} of the readings")
     if a.json:
         a.json.write_text(json.dumps(dict(kerb_m=round(total), **{k: round(v) for k, v in s.items()}, runs=runs), indent=0))
     ok = s["guess"] <= LIMIT * total

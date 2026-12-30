@@ -18,7 +18,7 @@ The private half (Purdue floor plans, room data, interiors) has its own guide:
 
 ## 1. Start of every session
 
-1. Read `CLAUDE.md` (the rules), `log/STATUS.md`, `log/BLOCKERS.md`, the newest ~10 entries of `log/LOG.md`, and
+1. Read `CLAUDE.md` (the rules), `log/STATUS.md`, `log/BLOCKERS.md`, the newest ~10 files in `log/entries/` (then `log/LOG.md`), and
    `log/DECISIONS.md` D-019 to D-027. Do not redo what the log says is done.
 2. Look at the machine (read only):
 
@@ -80,13 +80,13 @@ what would settle it.
 2. **Decide.** Sort the findings into fixes with disjoint file sets. Anything only the team can decide goes to
    `log/BLOCKERS.md` and a `needs-human` issue, not into a guess (CLAUDE.md rule 5).
 3. **Fix.** One agent per file set (two writers never share files), each with its own `--out`/`--work` folders and
-   Unity copy under the scratch folder. Each runs the checks for what it changed and adds a `log/LOG.md` entry.
+   Unity copy under the scratch folder. Each runs the checks for what it changed and adds a log entry (`log/entries/`).
 4. **Integrate** (the orchestrator, after every fixer is done): stages 3 to 7 into the user's project in one go:
    quit Unity (with the user's OK) -> `build_all.py` -> interiors against the new `Campus/` and their check ->
    repo checks and bridge tests in parallel -> BuildAll and Report -> EditMode on the project with CartCampusTests
    and CartDriveTests in two copies, in parallel -> the timing tests alone (they measure frame time) -> reopen
    Unity with `nohup unity open unity/CampusSim &`. Stop at the first failure and say where.
-5. **Log.** A `log/LOG.md` entry (newest on top), `log/STATUS.md`, `log/state.yaml`; every result labelled
+5. **Log.** A log entry (a new file in `log/entries/`), `log/STATUS.md`, `log/state.yaml`; every result labelled
    "simulation only".
 6. **Ship** (only when the user says so): section 7.
 

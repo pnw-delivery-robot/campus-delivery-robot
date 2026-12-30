@@ -24,6 +24,7 @@ from pathlib import Path
 
 import rclpy
 from ament_index_python.packages import get_package_prefix
+from cart_perception import messages
 from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from sensor_msgs.msg import Imu
 from std_msgs.msg import String
@@ -252,6 +253,7 @@ def pretend_i2c() -> None:
 
 
 def main() -> None:
+    os.environ.update(messages.environment())       # as the launch files do it: this check has to hear the cart's programs
     rclpy.init()
     run = Run()
     with tempfile.TemporaryDirectory(prefix="imu_check_") as folder:
