@@ -17,7 +17,8 @@ controller_server:
     progress_checker_plugins: ["progress_checker"]
     goal_checker_plugins: ["general_goal_checker"]
     controller_plugins: ["FollowPath"]
-    progress_checker:                   # the "blocked for 10 s, call the person" signal: FollowPath aborts
+    progress_checker:                   # under 0.3 m in 8 s: FollowPath aborts. The tree waits 4 s and tries again, 3 times, and route_feed
+                                        # up to 4 other places if they are free: a person is called after about 45 s (a sum) to almost 4 minutes (simulated)
       plugin: "nav2_controller::SimpleProgressChecker"
       required_movement_radius: 0.3
       movement_time_allowance: 8.0
