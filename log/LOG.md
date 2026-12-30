@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (fewer stops for nothing: tried, and thrown away) · Claude, for Jih · fix/false-stops
+Goal: Jih, 29 Dec: "Reproduce that, then sort every false stop by sensor and rule. Reduce them without missing one real obstacle, curb or drop-off that is caught today."
+Did: a test, frozen before any change (`tests/false_stops/`): the real stop programs drive a made-up cart past 54 kinds of real things and along clear walks. Then three rules.
+Result, SIMULATION ONLY: beside people 21 stops per 100 m became 7, with noisier guesses 58 became 10. Three agents who had not written the rules then found real misses in every one: a slow
+walker behind a companion, a stake beside a hole or a grating, a hole half covered by leaves. Repaired versions fell as well. **The stop programs are main's, unchanged.**
+Also found: of the first 13 exam trips that got stuck, 11 were at raised or sunken slabs. Of all 100 trips 2 ended at a stop for nothing, both at the first ramp, where a small edge (8 and 13 mm) made a legal ramp look too steep. The test compares two drives, and main against itself "misses" 9 of 196; so a second test gives both versions the same readings.
+Not done: the two wider findings about old test sizes in `test_sweep3d.py` and `test_core.py` (they use the cart of early December).
+Next: steering past slab edges, and a legal ramp beside a small edge. On the real parts: the 3D lidar's noise and the curb sensors' lost readings.
+
 ## 2026-12-30 (one exam for the whole trip: 68 of 100 lost) · Claude, for Jih · feat/whole-trip-exam
 Goal: Jih, 29 Dec: "Build one repeatable exam for the whole SULB to Calumet Hall trip using the code on main today [...] Write the pass line and freeze the exam before running it."
 Did: `exam/`: Nav2, the position program, route_feed and the safety monitor from a checkout of this repo, unchanged and in real time, in a simulated campus with slab edges, shoves, GPS gaps of 5, 10, 20
@@ -54,6 +63,7 @@ Evidence: three separate reviewers checked the list of corrections first and dro
 The checks on links, route numbers, size and speed pass. Unity not run.
 Not changed: any code, param or test; pages that pull requests 98 and 101 change; dated reports. For the campus session: comments in `CampusPhysicsMaterials.cs`,
 `CartRunningGear.cs` and `CampusBatch.cs` still say the old thing (frictionless wheels, 0.9 for the casters too, 11 steps).
+
 ## 2026-12-30 (the route waits for Start) · Claude, for Jih · fix/route-waits-for-start
 Goal: Jih, 29 Dec: "Build them one at a time with replayable tests. Fix route_feed so it waits for Start".
 Did: `route_feed` listens to hand_drive's lock. Before Start it sends Nav2 nothing, for as long as it takes. When somebody takes the cart on the way, Nav2's goal is taken back; after the next Start the cart goes on from where it stands on the route.

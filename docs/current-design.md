@@ -64,7 +64,8 @@ curb runs drove off the edge before these rules and none after.
 **What is not:**
 
 - It has never run on a cart, and how hard the real cart brakes is assumed.
-- In simulation it still stops for nothing about 75 times per 100 m with people beside it.
+- In simulation it still stops for nothing 21 to 58 times per 100 m with people beside it, depending on how noisy the sensors are guessed to be. Three
+  rules against it were tried on 30 December and thrown away, because each missed something real ([report](reports/2026-12-30-false-stops/README.md)).
 - Nothing looks behind the cart.
 
 The details are in [its README](../cart_perception/README.md). How a person drives the cart: [driving by hand](drive-by-hand.md). How to
