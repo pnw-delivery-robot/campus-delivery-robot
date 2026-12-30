@@ -7,7 +7,7 @@ of this repo, together, in real time, in a simulated campus with lips, shoves, G
 bash exam/run.sh                                         # installs ROS 2 and Nav2 the first time, then 100 trips, the forced cases and the report
 ```
 
-It takes hours: the programs keep real time, a trip is 10 to 15 minutes, and a computer drives as many side by side as it has cores for (`--jobs`). A
+It takes hours: the programs keep real time, a trip that arrives takes 13 to 18 minutes, and a computer drives as many side by side as it has cores for (`--jobs`). A
 run that was broken off goes on where it stopped. The result is `~/exam-runs/main/result.md`.
 
 | You want to | Do this |
@@ -29,7 +29,8 @@ run that was broken off goes on where it stopped. The result is `~/exam-runs/mai
 - `campus.py`, `people.py`, `gps.py`, `sensors.py`, `body.py`: the simulated world. `rays.py` and `rays.c` cast its rays
 - `cart_node.py` speaks ROS for the simulated cart; `stack.py` and `stack.launch.py` build and start the programs under test
 - `drive.py` drives one trip; `referee.py` watches it and never tells the programs anything
-- `causes.py`, `report.py`: why trips were lost, and the count
+- `causes.py`, `report.py`: why trips were lost, and the count. `causes_after.py FOLDER`: a second ranking, by rules corrected after the first run
+- `quick.sh`, `quick.py`: only the stretches where an earlier run lost its trips. A hint for whoever tries a fix, never the verdict
 - `campus.npz` is a piece of the campus model on main (`make_campus.py`), `saved_map.npz` one simulated mapping drive (`make_map.py`)
 
 ## Changing the exam
