@@ -8,6 +8,7 @@ circuit before every start (heartbeat.py). A person at the green button starts i
 from __future__ import annotations
 
 import fcntl
+import math
 import os
 import struct
 from contextlib import suppress
@@ -111,7 +112,7 @@ class StopLoop:
         self.board, self.heartbeat = board, heartbeat or Heartbeat()
         self.coils, self.alarm = CoilWatch(WITHOUT_DRIVERS), ""
         self.stopped, self.volts, self.amps = Last(), Last(), (Last(), Last())
-        self.running_since, self.at, self.why = None, None, ""
+        self.running_since, self.at, self.why, self.changed = None, None, "", -math.inf
 
     @property
     def running(self) -> bool:
@@ -126,12 +127,18 @@ class StopLoop:
         self.why = "" if ok else self.alarm or (s.fault or "no good answer from the motor board" if allowed else "drive is false")
         self.board.write(self.heartbeat.update(t, ok, seen), self.heartbeat.off)
         self.running_since = None if not self.running else t if self.running_since is None else self.running_since
-        self.at = t
+        self.at = self.changed = t
 
-    def again(self, t: float) -> None:
-        """One more change of the pin between two ticks: K8 then forgives 50 ms of delay and not 25. Only while the last tick is fresh and was good"""
-        if self.at is not None and 0 <= t - self.at < FRESH and self.heartbeat.beating:
+    def again(self, t: float, every: float = 0.0) -> None:
+        """One more change of the pin between two ticks: K8 then forgives 50 ms of delay and not 25. Only while the last tick is fresh and was good.
+        every: s that the last change must be ago"""
+        if self.at is not None and 0 <= t - self.at < FRESH and self.heartbeat.beating and t - self.changed >= every:
             self.board.write(self.heartbeat.turn(), self.heartbeat.off)
+            self.changed = t
+
+    def cut(self) -> None:
+        self.at = None
+        self.board.write(1, 1)
 
     def _brakes(self, t: float, amps) -> str:
         """While the cart may drive both coils carry current, or a brake drags and the other wheel pulls the cart round"""

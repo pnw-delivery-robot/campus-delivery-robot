@@ -6,7 +6,7 @@ import pytest
 from cart_base import stop_loop
 from cart_base.heartbeat import Heartbeat
 from cart_base.stop_loop import StopLoop
-from wired_cart import WiredCart
+from wired_cart import SlowBoard, WiredCart
 
 LINK = {"command wire": {"to board"}, "answer wire": {"from board"}, "both": {"to board", "from board"}}
 COUNTS = {"one track": {"encoder left A"}, "its supply": {"encoder right supply"}, "both sides": {"encoder left supply", "encoder right supply"}}
@@ -115,6 +115,92 @@ def test_after_a_broken_wire_green_alone_does_not_start_it():
     c.ask = (0, 0)
     c.go(.55)
     assert c.board.v[0] > .5
+
+
+@pytest.mark.parametrize("bits", [0x40, 0x100, 0x20000000])
+def test_green_opens_no_brake_while_the_board_reports_a_fault(bits):
+    c = WiredCart(slope=.083)
+    c.board.also, c.board.green = bits, True
+    for _ in range(300):
+        assert c.run(.1).board.clamped, c.w.words()
+    assert "A person looks" in c.w.words() and "RoboClaw" in c.w.words()
+
+
+@pytest.mark.parametrize("command", [14, 133])
+def test_a_board_that_does_not_take_its_settings_is_cut_off_after_green(command):
+    c = WiredCart()
+    c.board.ignore = {command}
+    c.board.timeout = 0
+    c.run(60, lambda: c.loop.heartbeat.state == "press green")
+    c.board.green = True; c.run(.3); c.board.green = False; c.run(4)
+    assert not c.loop.running and "does not start" in c.w.words() and "/wheels/reset" in c.w.words()
+    c.board.ignore = set()
+    c.board.green = True; c.run(30)
+    assert c.board.clamped                              # it takes them now, and still nobody has looked
+
+
+@pytest.mark.parametrize("v,kept", [(.55, .67), (.55, .75), (.4, .6), (.3, .6), (.2, .5)])
+def test_a_wheel_that_loses_some_of_its_counts_turns_the_cart_and_the_tilt_sensor_sees_it(v, kept):
+    c = WiredCart()
+    c.tilt = True
+    r = c.go(v).fault(lambda b: b.kept.__setitem__(0, kept), 12)
+    assert r["pulses"] and r["pulses"] < 6 and r["turned"] < 75 and "tilt sensor" in r["words"], r
+    c.board.kept = [1.0, 1.0]
+    c.board.green = True
+    assert c.run(30).board.clamped                      # only after a person's reset
+
+
+def test_healthy_curves_with_the_tilt_sensor():
+    for g, c in carts(6, 5):
+        c.tilt = True
+        c.go()
+        for _ in range(15):
+            c.ask = g.choice([.55, .3, .1]), g.choice([0, .4, -.8])
+            c.run(4)
+            assert c.loop.running and not c.w.odometry.reason, c.w.words()
+
+
+@pytest.mark.parametrize("wires", COUNTS)
+def test_a_dead_encoder_at_a_crawl(wires):
+    for g, c in carts(3, 6):
+        c.board.slope = 0.0
+        r = c.go(g.choice([.02, .03]), seconds=2).fault(lambda b: b.cut.update(COUNTS[wires]), 5)
+        assert r["pulses"] and r["pulses"] <= 2.4 and r["way"] < .45, r
+
+
+@pytest.mark.parametrize("v", [.55, .1])
+def test_a_board_that_does_not_stop_when_told_to(v):
+    c = WiredCart().go(v)
+    c.board.deaf, c.ask = True, (0, 0)
+    r = c.fault(lambda b: None)
+    assert r["pulses"] and r["pulses"] <= 1.5 and "told to stand" in r["words"], r
+
+
+@pytest.mark.parametrize("thinks", [.002, .005, .007])
+def test_a_board_that_thinks_before_each_answer_and_the_most_impatient_relay(thinks):
+    c = WiredCart(kind=SlowBoard, k8=(.074, .02))
+    c.board.thinks = thinks
+    c.go(.55, seconds=20)
+    assert c.loop.running and c.board.v[0] > .5, c.w.words()
+
+
+def test_a_program_that_falls_over_takes_the_short_way():
+    c = WiredCart().go(.55)
+    c.w.cut()
+    assert c.board.off == 1
+    c.w.between()                                       # must not undo it
+    c.board.step(.03)
+    assert c.board.off == 1 and not c.board.k8()
+
+
+def test_a_program_that_is_asked_to_end_ramps_down_with_the_brakes_open():
+    c = WiredCart().go(.55)
+    for _ in range(8):
+        c.w.stop()
+        c.board.step(.025)
+        c.w.between()
+        c.board.step(.025)
+    assert not c.board.clamped and max(map(abs, c.board.v)) < .05
 
 
 def test_without_drive_there_is_no_power():

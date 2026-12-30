@@ -139,14 +139,18 @@ def main():
     node = WheelsNode()
     if why := go_first():
         node.get_logger().warning(why)
+    asked = False
     try:
         with suppress(KeyboardInterrupt, ExternalShutdownException):      # the launch file ends it this way
             rclpy.spin(node)
+        asked = True
     finally:
         signal.signal(signal.SIGINT, signal.SIG_IGN)    # a second Ctrl-C must not cut the stop short
-        for _ in range(8):                              # 0.4 s: down from top speed at the driver's own ramp. Killed hard: the board's own timeout
-            node.wheels.stop()
-            time.sleep(0.05)
+        if not asked:                                   # it fell over something of its own: the brakes first
+            node.wheels.cut()
+        for _ in range(16 if asked else 0):             # 0.4 s: down from top speed at the driver's own ramp. Killed hard: K8 without pulses, and the board's timeout
+            node.wheels.stop() if _ % 2 == 0 else node.wheels.between()
+            time.sleep(0.025)
         node.wheels.port.close()
         if node.wheels.loop:
             node.wheels.loop.board.close()

@@ -25,6 +25,7 @@ SPEED_ACCEL_BOTH, GET_CURRENTS, GET_ENCODERS, GET_ERROR = 40, 49, 78, 90
 DUTY_BOTH, GET_PWMS = 34, 48         # duty and PWM: signed 16 bit, 32767 = full
 WRITE_NVM = 94
 ESTOP = "E-stop input active"
+CREEP = 0.03                         # m/s: five times what one count in a tick reads as
 SET_MAX_CURRENT, GET_MAX_CURRENT = (133, 134), (135, 136)
 # Status bits: the reply is 2 bytes in the older manual, 4 in the current libraries, and the SAME bit means different things.
 BITS16 = {"estop": 0x0004, "stop": 0x0008 | 0x0010 | 0x0020 | 0x0040 | 0x0080, "freewheel": 0x0100 | 0x0200, "warn": 0x3C00, "limiting": 0x0003}
@@ -148,7 +149,7 @@ class Driver:
         self.fault, self.bad, self.loose, self.v, self.w = "", 0, 0.0, 0.0, 0.0
         self.cmd, self.cmd_t, self.t, self.enc, self.enc_t = (0.0, 0.0), None, None, None, None
         self.v_room, self.still_since, self.checked_t = self.c.v_max, None, None
-        self.amps, self.volts, self.jumps = (None, None), None, 0
+        self.amps, self.volts, self.jumps, self.creeps_since = (None, None), None, 0, None
 
     def _watch_anew(self):
         """Not at every try of start(): one a second would keep a wheel that runs away from ever being seen"""
@@ -159,19 +160,28 @@ class Driver:
     # ---- start
     def start(self):
         """Returns the list of reasons NOT to drive; empty means ready. It does not clear a wheel fault: only reset() does."""
+        for why in self.starting():                     # noqa: B007 - the last one counts
+            pass
+        return why
+
+    def starting(self):
+        """The same in steps, one after each tick: all at once it takes the board longer than relay K8 waits for a pulse. Gives the reasons after each step"""
         if self.wheel_off:
-            return [self.fault]
+            yield [self.fault]
+            return
         self._clear()
         self.started, why, units = False, [], round(self.c.current_limit / self.c.amps_per_unit)
         self._send((0.0, 0.0))
         self.link.write(SET_TIMEOUT, bytes([round(self.c.hw_timeout * 10)]))
         if not self._timeout_ok():
             why.append("timeout does not read back as set")
+        yield why
         for name, put, get in zip(("left", "right"), SET_MAX_CURRENT, GET_MAX_CURRENT):
             self.link.write(put, struct.pack(">II", units, 0))
             r = self.link.read(get, 8)
             if r is None or struct.unpack(">I", r[:4])[0] != units:
                 why.append(f"{name} current limit does not read back as set")
+            yield why
         why += self._status()[0]
         if not self._read_volts():
             why.append("no battery voltage")
@@ -180,7 +190,7 @@ class Driver:
         if self._read_encoders() is None:
             why.append("no encoder reading")
         self.started = not why
-        return why
+        yield why
 
     def reset(self):
         """A person's act, cart standing still. Runs all of start() again; odometry is kept."""
@@ -220,8 +230,19 @@ class Driver:
             self._wheels(t, target, s)
         s.standstill = self._stands_still(t, got, s)
         s.odom, s.fault, s.ready = self.odom, self.fault, self.started and not self.fault
-        s.beat_ok = self.bad < c.bad_ticks and not self.wheel_off and (not self.fault or self.fault.startswith(ESTOP))     # an E-stop opened the loop already
+        # A fault that the board reports counts before start() too: green could close the loop, and with free motors nothing but the brakes holds the cart.
+        s.beat_ok = (self.bad < c.bad_ticks and not self.wheel_off and not self._board_faults(faults)
+                     and (not self.fault or self.fault.startswith(ESTOP)))              # an E-stop opened the loop already
+        s.fault = s.fault or "; ".join(self._board_faults(faults))
         return s
+
+    def stop_for(self, why):
+        """A reason from outside this driver, for a person to look at"""
+        self._latch(why)
+
+    @staticmethod
+    def _board_faults(faults):
+        return [f for f in faults if f != ESTOP and f != "no status"]
 
     # ---- parts of a tick
     def _may_go(self, t):
@@ -364,12 +385,18 @@ class Driver:
                 self.fault = f"{name}: {why}" if not self.fault or self.fault.startswith(ESTOP) else self.fault
                 self.wheel_off = True
                 self._send_off()                        # now, not at the next tick. A shorted transistor does not listen: K8 is for that
-            # The speed rule is blind under 0.15 m/s. This is not: asked to move, and no movement at all for 1 s.
-            asleep = abs(target[i]) >= 0.04 and s.speed[i] is not None and abs(s.speed[i]) < 0.01        # one count in a tick reads as 0.006
-            self.dead_since[i] = (self.dead_since[i] if self.dead_since[i] is not None else t) if asleep else None
-            if asleep and t - self.dead_since[i] >= 1.0:
+            # The speed rule is blind under 0.15 m/s. These two are not. Asked to roll 4 cm, for 1 s at least, and no movement at all:
+            asleep = abs(target[i]) >= 0.01 and s.speed[i] is not None and abs(s.speed[i]) < min(0.01, abs(target[i]) / 2)        # one count in a tick reads as 0.006
+            since, asked, before = self.dead_since[i] or (t, 0.0, t)
+            self.dead_since[i] = (since, asked + abs(target[i]) * (t - before), t) if asleep else None
+            if asleep and t - since >= 1.0 and asked >= 0.04:
                 a = s.amps[i]
                 self._latch(f"{name} wheel stands still" + (" at high current: jammed or brake clamped" if a and abs(a) > 1.5 else ": motor, wire or encoder"))
+        # Told to stand, and rolling all the same: the board acknowledges speeds and does not carry them out, or the motors can't hold the cart.
+        creeps = self.started and target == (0.0, 0.0) and None not in s.speed and max(map(abs, s.speed)) > CREEP
+        self.creeps_since = (self.creeps_since if self.creeps_since is not None else t) if creeps else None
+        if creeps and t - self.creeps_since >= 1.0:
+            self._latch("the cart rolls although the wheels are told to stand")
 
 
 def w_keep(v_old, v_new, w):

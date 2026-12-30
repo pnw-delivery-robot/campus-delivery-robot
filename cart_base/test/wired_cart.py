@@ -27,7 +27,8 @@ class WiredBoard(FakeRoboClaw):
         self.kp, self.ki, self.jitter, self.tremble = kp, ki, [0, 0], 0
         self.pin, self.off, self.edge, self.off_at, self.k4, self.green, self.button, self.clamped, self.open_at = 1, 1, -9., 0., False, False, False, True, -9.
         self.precharge, self.yaw, self.way, self.push = 0.0, 0.0, 0.0, [0.0, 0.0]
-        self.i2c_dead = False
+        self.i2c_dead, self.also, self.kept, self.deaf = False, 0, [1.0, 1.0], False       # also: status bits it reports besides. kept: share of its counts that
+                                                                                           # each encoder still gives. deaf: it acknowledges speeds and keeps the old one
 
     # ---- the wires of the serial link
     def write(self, b):
@@ -60,7 +61,7 @@ class WiredBoard(FakeRoboClaw):
             self.clamped = True
         goal = 13.0 if self.k4 else 11.6 if k8 else 0.0
         self.precharge += (goal - self.precharge) * min(1.0, dt * (50 if self.k4 else 1.0 if k8 else .4))
-        self.volts, self.status = self.precharge, 0 if self.k4 else 1
+        self.volts, self.status = self.precharge, (0 if self.k4 else 1) | self.also
 
     # ---- the board's speed loop and the motors
     def _duty(self, i, dt):
@@ -79,7 +80,10 @@ class WiredBoard(FakeRoboClaw):
     seen = (0.0, 0.0)
 
     def carry_out(self, cmd, p):
+        keeps = list(self.target)
         super().carry_out(cmd, p)
+        if self.deaf:
+            self.target = keeps
         if cmd in (34, 40):
             self.duty_only = cmd == 34
 
@@ -128,7 +132,7 @@ class WiredBoard(FakeRoboClaw):
                 self.enc[i] += (int(self.true[i] / 2) % 2) - self.jitter[i]
                 self.jitter[i] = int(self.true[i] / 2) % 2
             else:
-                self.enc[i] += self.v[i] * PER_M * dt
+                self.enc[i] += self.v[i] * PER_M * dt * self.kept[i]
         k = dt / .01                                    # the board's own speed measurement, over 10 ms
         self.seen = [s + k * ((e - b) / dt - s) for s, e, b in zip(self.seen, self.enc, before)]
         self.speed = [x * PER_M for x in self.v]
@@ -140,6 +144,27 @@ class WiredBoard(FakeRoboClaw):
         return [a + .03 * (self.tremble - 1) for a in self.current]
 
 
+class SlowBoard(WiredBoard):
+    """Its answers take the time that their bytes need at 115200, and `thinks` seconds each; the port waits 10 ms for one, no longer"""
+    thinks, rest, asked = 0.0, 0.0, 0
+
+    def write(self, b):
+        super().write(b)
+        self.asked = len(b)
+
+    def read(self, n):
+        needs = (self.asked + min(n, len(self.out))) * 10 / 115200 + self.thinks
+        if len(self.out) < n or needs > .01:
+            self.out = self.out if needs <= .01 else b""
+            needs = .01
+        self.rest += needs
+        steps = int(self.rest / DT)
+        self.rest -= steps * DT
+        if steps:
+            self.step(steps * DT)
+        return super().read(n)
+
+
 class Pins:
     """What StopLoop writes and reads"""
     def __init__(self, board): self.b = board
@@ -149,25 +174,33 @@ class Pins:
 
 
 class WiredCart:
-    def __init__(self, late=0.0, **board):
+    def __init__(self, late=0.0, kind=WiredBoard, **board):
         """late: s, how unevenly the ticks come"""
         import random
         self.g, self.late = random.Random(board.get("seed", 0)), late
-        self.board = WiredBoard(**board)
+        self.board = kind(**board)
         self.loop = StopLoop(Pins(self.board))
         self.w = Wheels(lambda: self.board, Config.from_params(CART), lambda: (1.8e9 + self.board.now, self.board.now), True, self.loop)
-        self.ask, self.hung = (0.0, 0.0), False
+        self.ask, self.hung, self.tilt = (0.0, 0.0), False, False          # tilt: the tilt sensor sends its heading
+
+    def _tilt(self):
+        if self.tilt:
+            half, now = (self.board.yaw + self.g.gauss(0, .0002)) / 2, self.board.now
+            self.w.turn(1.8e9 + now, (0.0, 0.0, math.sin(half), math.cos(half)), None)
 
     def run(self, seconds, until=lambda: False):
         end = self.board.now + seconds
         while self.board.now < end - 1e-9 and not until():
+            began = self.board.now
             if not self.hung:
                 self.w.command(*self.ask)
                 self.w.tick()
-            self.board.step(.025)
+            self.board.step(max(DT, .025 - (self.board.now - began)))
+            self._tilt()
             if not self.hung:
                 self.w.between()
             self.board.step(.025 + round(self.g.uniform(0, self.late), 3))
+            self._tilt()
         return self
 
     def go(self, v=0.0, w=0.0, seconds=3.0):
