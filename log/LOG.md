@@ -1,5 +1,9 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (GitHub's campus check gets its missing package) · Claude, the campus session in the cloud · fix/ci-laspy
+Did: the `unity-export` job failed on main at fdcdf5d: `tests/campus_kerb_evidence_check.py`, new in round 6, reads the 2018 lidar with `laspy`, which the job did not install. It installs `laspy[lazrs]` now.
+Evidence: in a clean Python environment with exactly the job's packages and a fresh clone of main, that check and the three after it pass. The campus itself was not at fault; the seven checks before it had passed on GitHub.
+
 ## 2026-12-30 (campus round 6 joined with main and merged) · Claude, the campus session in the cloud · feat/campus-round-6
 Goal: Jih chose "Merge both to main" on 30 Dec for round 6 (this repository and the private interiors).
 Did: joined with main at ddb6b2e, then at 7cbf41e (pull request 100: comments, settings and unused parts; the campus build does not read them). Clashes only in three Unity pages, this log, the status page and `state.yaml`: main's pages kept, every log entry of both sides kept.
