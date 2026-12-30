@@ -1,5 +1,12 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (broken wires: the brakes close, and no wheel runs away) · Claude, for Jih · feat/broken-wires
+Goal: from the finished wiring drawing: motor command wires that break must also close the brakes, and a broken encoder wire must not make a wheel run at full speed.
+Did: `cart_base/stop_loop.py`: the pulses that hold relay K8 in come from the loop that talks to the motor board, only after a round of good answers, and stop with any fault of a wheel, an encoder
+or a brake coil. The pin OFF drops K8 in 0.02 s and is tested before every start. Only a person at the green button starts it again.
+Evidence, a pretend cart written by us, never on hardware: `test/test_broken_wires.py` (60 runs a fault) and `tests/broken_wires_check.py` (the real program in real time). Pulses end after 0.15 s
+for the command line, 0.3 s for one encoder wire, 0.7 s at worst when slow; the cart moves 0.46 m at most until it stands. 60 healthy carts, no stop for nothing.
+Not connected: the roll watch and the brake test before a trip. Not known: whether K8 really lets go in 0.02 s, and how often a real Pi is late with a pulse.
 ## 2026-12-30 (the wheels tell where the cart went) · Claude, for Jih · feat/wheels
 Goal: Jih, 29 Dec: "Build them one at a time with replayable tests. Fix route_feed so it waits for Start".
 Did: `cart_base` is a ROS package with one program, `wheels`: `/odom` and its transform, distance from the wheel counts, heading from the tilt sensor's gyro. Any doubt means silence, and the safety monitor stops the cart. The motors stay off unless started with `drive:=true`. The heartbeat relay, brake watch and roll watch are NOT connected yet.
