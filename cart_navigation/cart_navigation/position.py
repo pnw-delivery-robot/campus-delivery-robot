@@ -52,7 +52,7 @@ class Position:
         self.fit, self.upright, self.bad_clouds = 0.0, 0, 0
         self.pulls: deque[np.ndarray] = deque(maxlen=5)
         self.elsewhere: list[tuple[float, float, float]] = []        # (when, x, y) of a place far off that fits well
-        self.elsewhere_at = NEVER
+        self.elsewhere_at = self.alike_at = NEVER      # alike: two places fitted as well as each other
         # doubt: how much speaks against the present place
         self.against, self.doubting, self.best_fit, self.fit_dropped = 0.0, False, 0.0, False
         self.candidate: tuple[float, float, int] | None = None       # (dx, dy, times seen in a row)
@@ -201,6 +201,8 @@ class Position:
             self.elsewhere_at = self.t
         best, e = good[0], self._change(good[0])
         alike = _has_twin(best, good[1:])
+        if self._too_little(best, alike):
+            return
         near = e @ np.linalg.solve(self.cov[:3, :3] + np.diag([.01, .01, .0003]), e) < 16
         if near and not alike:
             self._settle(best, "found", e)
@@ -213,6 +215,12 @@ class Position:
 
     def _started_elsewhere(self, p: np.ndarray, z: float, view: View, best: Place) -> bool:
         return len(self.elsewhere) >= 4 and cm.speaks_against(self.saved, p, best.state, z, view, best.fit) < -1.
+
+    def _too_little(self, best: Place, alike: bool) -> bool:
+        """So far off, half a fit is not enough, nor one that had a twin a moment ago."""
+        if alike:
+            self.alike_at = self.t
+        return self.jumps is not None and distance(best.state, self.x) > .5 and (best.fit < .7 or not alike and self.t - self.alike_at < 10.)
 
     def _seen_elsewhere(self, x: float, y: float) -> None:
         """Put down somewhere else than it was told: four times the same place, and it is believed."""

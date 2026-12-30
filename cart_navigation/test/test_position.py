@@ -6,7 +6,7 @@ import pytest
 from cart_perception.sweep3d import to_base
 from fake_l2 import MOUNT, Scene
 
-from cart_navigation.cloud_match import match, turned
+from cart_navigation.cloud_match import Place, match, turned
 from cart_navigation.position import Position
 from cart_navigation.saved_map import SavedMap, seen_from, upright_points
 
@@ -248,6 +248,16 @@ def test_wheels_that_start_to_count_too_much_past_parked_cars_are_not_trusted_fo
     far = [(x, x + 1.8, side, side + 4.4, 0, 1.6) for x in range(-12, 60, 3) for side in (4.0, -8.4)]
     t = Trip(saved=FAR_WALL, witnesses=True).drive(50, gps=0.0, walls=far, trunks=()).drive(45, wheels=1.05, walls=far, trunks=())
     assert t.worst_while_sure() < 1.0
+
+
+def test_a_place_a_metre_off_needs_a_good_fit_that_had_no_twin_a_moment_ago():
+    """Between rows of parked cars it once started 1.2 m off, on a fit of 0.51 that had had a twin until then."""
+    p = Trip(witnesses=True).drive(2).p
+    off = p.x + [1.0, 0, 0, 0, 0]
+    assert p._too_little(Place(.60, off, p.cov, 50), alike=False)
+    assert not p._too_little(Place(.80, off, p.cov, 50), alike=False)
+    assert not p._too_little(Place(.60, p.x, p.cov, 50), alike=True)                    # here half a fit will do
+    assert p._too_little(Place(.80, off, p.cov, 50), alike=False)                       # and now it had a twin a moment ago
 
 
 def test_while_gps_is_wrong_and_nothing_bears_out_the_wheels_it_is_not_sure():
