@@ -56,7 +56,7 @@ class World(Node):
         super().__init__("pretend_world")
         self.x, self.y, self.heading, self.goals, self.cancelled, self.driving = 0.0, 0.0, 0.0, [], 0, None
         self.asked, self.asked_at, self.mission, self.locked, self.moved = 0.0, -math.inf, "", True, 0.0
-        self.points_on, self.word = True, "sure"
+        self.points_on, self.word, self.safety_word = True, "sure", "clear"
         group = ReentrantCallbackGroup()
         self.nav = ActionServer(self, NavigateToPose, "navigate_to_pose", self._drive, callback_group=group,
                                 handle_accepted_callback=self._accepted, cancel_callback=lambda _: CancelResponse.ACCEPT)
@@ -92,7 +92,7 @@ class World(Node):
         self.tf.publish(TFMessage(transforms=[t]))
         if self.points_on:
             self.points.publish(PointCloud2())
-        self.safety.publish(String(data="clear clear_m=5.00 by=-"))
+        self.safety.publish(String(data=f"{self.safety_word} clear_m=5.00 by=-"))
         self.position.publish(String(data=self.word))
 
     # ---- the pretend Nav2
@@ -160,6 +160,12 @@ class Run:
         time.sleep(1.1)
         self.world.start.publish(Empty())
         self.until("Start is taken", lambda: not self.world.locked, 1)
+
+    def push(self, dx=0.0, dy=0.0):
+        """Somebody moves the cart by hand, at 1.5 m/s: a place that jumps is a wrong place"""
+        for _ in range(steps := math.ceil(math.hypot(dx, dy) / 1.5 / .05)):
+            self.world.x, self.world.y = self.world.x + dx / steps, self.world.y + dy / steps
+            time.sleep(.05)
 
     def say(self, word, seconds=6.0):
         self.until(f"it says '{word}'", lambda: word in self.world.mission, seconds)
@@ -236,7 +242,7 @@ def a_sensor_missing_before_start_still_calls(r):
 def driven_by_hand_on_the_way(r):
     r.on_the_way()
     r.taken_by_hand()
-    r.world.x += 6.0                                   # somebody drives it on, by hand
+    r.push(6.0)
     r.stands(LONG)
     before = len(r.world.goals)
     r.press_start()
@@ -247,7 +253,7 @@ def driven_by_hand_on_the_way(r):
 def pushed_back(r):
     r.on_the_way()
     r.taken_by_hand()
-    r.world.x -= 4.5
+    r.push(-4.5)
     r.press_start()
     r.arrives()
 
@@ -255,12 +261,12 @@ def pushed_back(r):
 def moved_off_the_route(r):
     r.on_the_way()
     r.taken_by_hand()
-    r.world.y = 2.5
+    r.push(dy=2.5)
     r.say(STANDS, 2)
     r.stands(LONG, "someone to press Start")
     r.press_start()
     r.stands(2, STANDS)
-    r.world.y = 0.3
+    r.push(dy=-2.2)
     r.arrives()
 
 
@@ -300,6 +306,34 @@ def a_sensor_dies_and_locks_it(r):
     r.say("needs a person: still waiting for lidar points", GIVE_UP + 3)
 
 
+def a_sensor_blinks_and_locks_it(r):
+    """The sensor is back at once, but the cart stays locked until a person comes: somebody has to call that person"""
+    r.on_the_way()
+    r.world.safety_word = "no-data:curb-left"
+    r.until("hand_drive locks it", lambda: r.world.locked, 1)
+    r.world.safety_word = "clear"
+    r.say(START, 2)
+    r.say("needs a person: a sensor was silent", GIVE_UP + 2)
+    r.press_start()
+    r.arrives()
+
+
+def driven_by_hand_past_the_end(r):
+    r.on_the_way()
+    r.taken_by_hand()
+    r.push(LENGTH + .8 - r.world.x)
+    goals = len(r.world.goals)
+    r.press_start()
+    r.arrives()
+    r.expect("no goal behind the cart", len(r.world.goals) == goals)
+
+
+def nav2_dies_on_the_way(r):
+    r.on_the_way()
+    r.world.nav.destroy()
+    r.say("needs a person", 6)
+
+
 def a_new_route_while_locked(r):
     r.on_the_way()
     r.taken_by_hand()
@@ -323,8 +357,8 @@ def a_new_route_while_not_sure_where_it_is(r):
 
 
 CASES = [start_before_the_route, start_late, never_started_with_the_cart_elsewhere, a_sensor_missing_before_start_still_calls, driven_by_hand_on_the_way,
-         pushed_back, moved_off_the_route, left_looking_back, the_lock_goes_silent, the_lock_stays_silent, a_sensor_dies_and_locks_it, a_new_route_while_locked,
-         a_new_route_while_not_sure_where_it_is]
+         pushed_back, moved_off_the_route, left_looking_back, the_lock_goes_silent, the_lock_stays_silent, a_sensor_dies_and_locks_it, a_sensor_blinks_and_locks_it,
+         driven_by_hand_past_the_end, nav2_dies_on_the_way, a_new_route_while_locked, a_new_route_while_not_sure_where_it_is]
 
 
 def one(name: str) -> int:

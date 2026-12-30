@@ -175,7 +175,7 @@ jobs:
       - name: A trip waits for Start, and goes on after somebody drove by hand
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}
-        run: source install/setup.bash && python tests/route_start_check.py
+        run: source install/setup.bash && python tests/route_start_order_check.py && python tests/route_start_check.py
 
   cad:
     runs-on: ubuntu-latest

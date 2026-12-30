@@ -62,6 +62,8 @@ ros2 launch cart_navigation navigation.launch.py       # with control.launch.py 
    ([driving by hand](../docs/drive-by-hand.md)). `route_feed` knows about that lock: it sends Nav2 nothing and says "waiting for someone to press
    Start" for as long as it takes. When the lock comes on during a trip, Nav2's goal is taken back. **After the next Start the cart goes on by
    itself** from where it stands, if that is on the route (1 m) and it looks along it. A silent `hand_drive` counts as locked, as in the mux.
+   Start it at the end of the route and it has arrived. If a silent sensor locked the cart and not a person, `route_feed` says "needs a person"
+   after 40 s, and after Start that trip still goes on. After every other "needs a person" the trip is over: it needs a new route, from its start.
 7. First with the wheels off the ground, then on a rope, always with a person at the stop button.
 
 ## For Jih to decide: may the safety monitor use the snow filter?
