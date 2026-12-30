@@ -256,7 +256,7 @@ def person_resets(c):
 
 
 def checks(c):
-    launch = ["ros2", "launch", "cart_base", "wheels.launch.py", f"port:={c.board.link}"]
+    launch = ["ros2", "launch", "cart_base", "wheels.launch.py", f"port:={c.board.link}", "stop_loop:=false"]
     idle = c.start(*launch)
     c.start("ros2", "run", "cart_perception", "safety_monitor", "--ros-args", "-p", "require_odom:=true")
     c.ask = DRIVE

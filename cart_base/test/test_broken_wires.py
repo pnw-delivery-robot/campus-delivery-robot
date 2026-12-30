@@ -1,0 +1,161 @@
+"""A wire breaks while the cart drives: do the pulses end, and does it stand? The whole chain with the pretend cart of wired_cart.py. SIMULATION ONLY."""
+import random
+import struct
+
+import pytest
+from cart_base import stop_loop
+from cart_base.heartbeat import Heartbeat
+from cart_base.stop_loop import StopLoop
+from wired_cart import WiredCart
+
+LINK = {"command wire": {"to board"}, "answer wire": {"from board"}, "both": {"to board", "from board"}}
+COUNTS = {"one track": {"encoder left A"}, "its supply": {"encoder right supply"}, "both sides": {"encoder left supply", "encoder right supply"}}
+
+
+def carts(n, seed):
+    """Speed loops, slopes, relays and brakes drawn anew; ticks up to 40 ms late"""
+    g = random.Random(seed)
+    for i in range(n):
+        yield g, WiredCart(late=g.choice([0, .02, .04]), seed=i, slope=g.choice([0, .083, -.083]), k8=(g.uniform(.09, .35), .02), c1=g.uniform(.2, .95),
+                           kp=g.uniform(.3, 4), ki=g.uniform(1, 20), dead=g.choice(["off", "hold", "full"]))
+
+
+@pytest.mark.parametrize("wires", LINK)
+def test_without_the_motor_board_the_pulses_end_at_once(wires):
+    for g, c in carts(6, wires):
+        r = c.go(g.choice([.55, .2]), g.choice([0, .3])).fault(lambda b: b.cut.update(LINK[wires]))
+        assert r["pulses"] <= .3 and r["stands"] < 1.4 and r["way"] < .4, r
+
+
+def test_a_dead_board_that_goes_on_pushing_is_cut_off():
+    for g, c in carts(9, 1):
+        r = c.go(g.choice([.55, .2])).fault(lambda b: setattr(b, "killed", True))
+        assert r["pulses"] <= .3 and r["way"] < .5, r
+
+
+@pytest.mark.parametrize("wires", COUNTS)
+@pytest.mark.parametrize("v,within", [(.55, .45), (.3, .5), (.1, 1.2)])
+def test_a_wheel_without_its_counts_does_not_run_away(wires, v, within):
+    for g, c in carts(5, wires):
+        r = c.go(v, seconds=g.uniform(.1, 4)).fault(lambda b: b.cut.update(COUNTS[wires]))
+        assert r["pulses"] <= within and r["way"] < .5 and "encoder" in r["words"], r
+
+
+def test_counts_lost_while_standing_are_seen_as_soon_as_it_sets_off():
+    for _, c in carts(4, 2):
+        c.go()
+        assert c.fault(lambda b: b.cut.add("encoder left supply"), 5)["way"] < .05
+        c.ask = (.55, 0)
+        r = c.fault(lambda b: None)
+        assert r["pulses"] <= .7 and r["way"] < .5, r
+
+
+def test_a_loose_wire_that_loses_two_answers_of_three_is_a_fault():
+    c = WiredCart().go(.55)
+    for i in range(60):
+        c.board.mute = i % 3 != 0
+        c.run(.05)
+    assert not c.loop.running and "loose wire" in c.w.words()
+
+
+def test_a_single_lost_answer_is_none():
+    c = WiredCart().go(.55)
+    for i in range(400):
+        c.board.mute = i % 20 == 0
+        c.run(.05)
+    assert c.loop.running and c.board.v[0] > .5
+
+
+def test_healthy_carts_are_not_stopped():
+    """Slopes, curves, pushes of up to 60 N, late ticks, relays that let go early: half an hour of driving"""
+    for g, c in carts(20, 3):
+        c.go()
+        for _ in range(20):
+            v = g.choice([.55, .55, .3, .1, 0])
+            c.ask = v, g.choice([0, .3, -.8]) if v > .2 else 0
+            c.board.push = [g.uniform(-30, 30) for _ in range(2)] if g.random() < .3 else [0, 0]
+            c.run(.5)
+            c.board.push = [0, 0]
+            c.run(4)
+            assert c.loop.running, c.w.words()
+
+
+def test_a_program_that_hangs():
+    r = WiredCart().go(.55).fault(lambda b: None, 0)
+    c = WiredCart().go(.55)
+    r = c.fault(lambda b: setattr(c, "hung", True))
+    assert r["power"] <= .25 and r["way"] < .3
+
+
+def test_a_silent_brake_sensor_ends_the_pulses_and_a_dead_coil_too():
+    r = WiredCart().go(.55).fault(lambda b: setattr(b, "i2c_dead", True))
+    assert r["pulses"] <= .45 and "brake coil: no reading" in r["words"]
+
+
+def test_red_button_then_green_and_an_old_command_does_not_start_it():
+    c = WiredCart().go(.55)
+    c.fault(lambda b: setattr(b, "button", True), 1)
+    c.board.button = False
+    c.run(30)
+    assert c.board.v == [0, 0] and "press the green button" in c.w.words()
+    c.board.green = True; c.run(.3); c.board.green = False; c.run(2)
+    assert c.loop.running and c.board.v == [0, 0] and "said zero once" in c.w.words()
+    c.ask = (0, 0); c.run(.2); c.ask = (.55, 0); c.run(2)
+    assert c.board.v[0] > .5
+
+
+def test_after_a_broken_wire_green_alone_does_not_start_it():
+    c = WiredCart().go(.55)
+    c.fault(lambda b: b.cut.add("to board"), 2)
+    c.board.cut.clear()
+    c.run(40)
+    c.board.green = True; c.run(.3); c.board.green = False; c.run(3)
+    assert not c.loop.running and c.board.v == [0, 0] and "/wheels/reset" in c.w.words()
+    assert c.w.reset()[0] is False                      # the circuit is open: "E-stop input active"
+    c.ask = (0, 0)
+    c.go(.55)
+    assert c.board.v[0] > .5
+
+
+def test_without_drive_there_is_no_power():
+    c = WiredCart()
+    c.w.drive = False
+    c.board.green = True
+    assert not c.run(40).board.k4 and "drive is false" in c.w.words()
+
+
+class NoPins:
+    def __init__(self): self.log = []
+    def write(self, *levels): self.log.append(levels)
+    def read(self): return True, False
+    def coils(self): return 0.0, 0.0
+
+
+def test_between_two_ticks_it_pulses_only_after_a_good_and_fresh_one():
+    pins = NoPins(); loop = StopLoop(pins, Heartbeat())
+    loop.again(5.0); assert not pins.log
+    loop.at, loop.heartbeat.beating, loop.heartbeat.off = 5.0, True, 0
+    loop.again(5.025); loop.again(5.06); assert [p for p, _ in pins.log] == [0, 1]
+    loop.again(5.08); assert len(pins.log) == 2
+    loop.heartbeat.beating = False; loop.again(5.03); assert len(pins.log) == 2
+
+
+def test_the_kernel_gets_the_pins_it_should(monkeypatch):
+    """The bytes for linux/gpio.h, and two bits of 12 V sense out of its answer"""
+    asked = []
+
+    def ioctl(fd, request, data):
+        asked.append((request, bytes(data)))
+        if request == stop_loop.GET_LINE:
+            data[-4:] = struct.pack("i", 40 + len(asked)); data[588:592] = struct.pack("i", 40 + len(asked))
+        if request == stop_loop.GET_VALUES:
+            data[:8] = struct.pack("Q", 0b10)
+    monkeypatch.setattr(stop_loop.fcntl, "ioctl", ioctl)
+    monkeypatch.setattr(stop_loop, "find_chip", lambda label: 9)
+    monkeypatch.setattr(stop_loop.os, "close", lambda fd: None)
+    b = stop_loop.Board()
+    assert struct.unpack_from("2I", asked[0][1]) == (17, 27) and struct.unpack_from("2I", asked[1][1]) == (23, 24)
+    assert b.read() == (False, True)
+    b.write(1, 0)
+    assert asked[-1] == (stop_loop.SET_VALUES, struct.pack("=QQ", 1, 3))
+    assert b.coils() == (None, None)                    # no such bus on this computer

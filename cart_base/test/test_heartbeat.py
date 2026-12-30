@@ -6,13 +6,13 @@ class Loop:
     """The stop loop as a few yes/no facts, with K8's delay. Broken parts are switched on by name."""
 
     def __init__(self, broken=""):
-        self.broken, self.t, self.pin, self.edge_t = broken, 0.0, 0, -9.0
+        self.broken, self.t, self.pin, self.edge_t, self.off = broken, 0.0, 0, -9.0, 1
         self.button_in = self.green = self.running = False
         self.b = 0.0
 
     def seen(self):
         before = not self.button_in
-        k8 = before and (self.t - self.edge_t < 0.5 or self.broken == "K8 stuck") and self.broken != "K8 dead"
+        k8 = before and (self.t - self.edge_t < 0.5 and not (self.off and self.broken != "OFF wire") or self.broken == "K8 stuck") and self.broken != "K8 dead"
         self.running = k8 and (self.running or self.green or self.broken == "K4 stuck")
         after = k8 or (before and self.broken == "K11 stuck")       # K11's second pole is joined to the same pin (R34)
         full = self.running or self.broken == "K1 stuck"
@@ -26,7 +26,7 @@ class Loop:
         return h.state
 
     def go_once(self, h, ok):
-        pin = h.update(self.t, ok, self.seen())
+        pin, self.off = h.update(self.t, ok, self.seen()), h.off
         if pin != self.pin:
             self.pin, self.edge_t = pin, self.t
         self.t += 0.05
@@ -46,7 +46,7 @@ def test_tests_itself_then_waits_for_the_green_button():
 
 
 @pytest.mark.parametrize("broken,word", [("K8 stuck", "K8 or K11 is closed"), ("K11 stuck", "K11"), ("K9 stuck", "K9"), ("K8 dead", "does not close"), ("K1 stuck", "K1 stuck"), ("S5 stuck", "S5"), ("K4 stuck", "K4"), ("R1 open", "pre-charge"),
-                                          ("S4 wire", "S4")])
+                                          ("S4 wire", "S4"), ("OFF wire", "OFF pin")])
 def test_a_broken_part_is_named_and_the_loop_stays_open(broken, word):
     c, h = Loop(broken), Heartbeat()
     c.go(h, 40)

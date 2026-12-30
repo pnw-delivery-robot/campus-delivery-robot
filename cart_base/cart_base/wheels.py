@@ -7,7 +7,9 @@ Who may do what:
     by reset(), a person's act, never from here.
   * After every start and every reset the cart waits until /cmd_vel has said zero once: nobody's old command makes it leap off.
   * A lost port is opened again every second. A driver that had started then still needs the person.
-NOT CONNECTED HERE: the pulses to the heartbeat relay, the brake watch and the roll watch (heartbeat.py, brake_watch.py).
+  * With a stop loop (stop_loop.py) the pulses that hold the motors' power and the brakes come from this same loop, and only while the driver says so. Without
+    `drive` there are none: the motors have no power and the brakes stay clamped. The green button also ends a fault that only said "E-stop".
+NOT CONNECTED HERE: the roll watch, and the test of the brakes before a trip (brake_watch.py).
 """
 from __future__ import annotations
 
@@ -15,7 +17,7 @@ import math
 from contextlib import suppress
 
 from cart_base.odometry import Odometry
-from cart_base.roboclaw_core import GET_ENCODERS, Config, Driver, State
+from cart_base.roboclaw_core import ESTOP, GET_ENCODERS, Config, Driver, State
 
 AGAIN = 1.0             # s between two tries to open the port or to start the driver
 ROLLS = 0.02            # m/s: a cart that rolls faster is not reset
@@ -66,9 +68,9 @@ class Port:
 
 
 class Wheels:
-    def __init__(self, open_port, cfg: Config, clocks, drive: bool = False):
-        """open_port: gives a port or raises OSError. clocks: gives (ROS time, steady clock), both s."""
-        self.cfg, self.clocks, self.drive = cfg, clocks, drive
+    def __init__(self, open_port, cfg: Config, clocks, drive: bool = False, loop=None):
+        """open_port: gives a port or raises OSError. clocks: gives (ROS time, steady clock), both s. loop: the StopLoop, None without that circuit"""
+        self.cfg, self.clocks, self.drive, self.loop = cfg, clocks, drive, loop
         self.port = Port(open_port, clocks)
         self.driver = Driver(self.port, cfg, lambda: clocks()[1])
         self.odometry = Odometry(cfg.track, cfg.v_max, 2 ** 32 / self.driver.per_m)
@@ -92,6 +94,8 @@ class Wheels:
             return False, "no wheel counts, so this program can't tell whether the cart stands. First the cable and the board, then ask again"
         if max(map(abs, self.state.speed)) > ROLLS:
             return False, "the cart still rolls: hold it, then ask again"
+        if self.loop:
+            self.loop.reset()
         self.heard_zero, self.not_ready = False, self.driver.reset()
         return not self.not_ready, "; ".join(self.not_ready) or "started. It drives after /cmd_vel has said zero once"
 
@@ -103,6 +107,8 @@ class Wheels:
             self.not_ready, self.start_at = self.driver.start(), now + AGAIN
         self.port.asked = None
         self.state = s = self.driver.tick(self.clocks()[1])
+        if self.loop:
+            self._pulse(s)
         self.heard_zero = self.heard_zero and s.ready
         self.odometry.look(*self.clocks())
         if self._wheels_lie(s):
@@ -110,6 +116,17 @@ class Wheels:
         elif None not in s.wheel_rad and self.port.asked:
             self.odometry.wheels(*self.port.asked, *(a * self.cfg.radius for a in s.wheel_rad))
         return s
+
+    def _pulse(self, s: State) -> None:
+        was = self.loop.running
+        self.loop.tick(self.clocks()[1], s, self.drive)
+        if self.loop.running and not was and self.driver.fault.startswith(ESTOP):       # somebody has pressed green: that is the person's act
+            self.heard_zero, self.not_ready, self.start_at = False, self.driver.reset(), self.clocks()[1] + AGAIN
+
+    def between(self) -> None:
+        """Half way between two ticks: one more pulse, if the last tick was good"""
+        if self.loop:
+            self.loop.again(self.clocks()[1])
 
     def _wheels_lie(self, s: State) -> bool:
         """A fault of a wheel, its motor or its encoder. After the others (E-stop, battery) the counts are still true."""
@@ -123,7 +140,7 @@ class Wheels:
     # ---- what goes out
     def words(self) -> str:
         why = "the wheel counts can't be trusted" if self._wheels_lie(self.state) else self.odometry.why(self.clocks()[1])
-        return (f"no /odom: {why}" if why else "/odom ok") + f" | motors: {self._motors()}"
+        return (f"no /odom: {why}" if why else "/odom ok") + f" | motors: {self._motors()}" + (f" | {self.loop.words()}" if self.loop else "")
 
     def _motors(self) -> str:
         s = self.state

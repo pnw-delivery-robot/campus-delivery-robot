@@ -102,6 +102,8 @@ class Config:
     ohm: float = 1.6                    # high end (hot copper)
     volt_per_rad: float = 1.47          # high end
     bad_ticks: int = 3                  # 3 bad cycles in a row = 0.15 s
+    bad_share: float = 0.25             # a loose wire: each bad cycle counts 1, each good one takes this much away again, and at `bad_most` it is a fault: over one in five
+    bad_most: float = 6.0
     settings_every: float = 1.0         # read the timeout back again: a RoboClaw that restarted may have lost it
 
     @classmethod
@@ -124,6 +126,7 @@ class State:
     standstill: bool = False            # stopped for 0.5 s: the brakes may clamp
     slowed: bool = False                # steering had priority over speed
     fault: str = ""
+    stopped: bool = None                # its E-stop input is active: motor relays or brakes not ready. None when not read this time
     ready: bool = False                 # started and no fault: it will drive
     beat_ok: bool = False               # give this to Heartbeat.update(). True also BEFORE start(), which needs the loop closed first
     notes: list = field(default_factory=list)
@@ -142,7 +145,7 @@ class Driver:
         self._watch_anew()
 
     def _clear(self):
-        self.fault, self.bad, self.v, self.w = "", 0, 0.0, 0.0
+        self.fault, self.bad, self.loose, self.v, self.w = "", 0, 0.0, 0.0, 0.0
         self.cmd, self.cmd_t, self.t, self.enc, self.enc_t = (0.0, 0.0), None, None, None, None
         self.v_room, self.still_since, self.checked_t = self.c.v_max, None, None
         self.amps, self.volts, self.jumps = (None, None), None, 0
@@ -207,6 +210,7 @@ class Driver:
         s.odom_ok = self._odometry(got, asked, s)
         bad_link = not sent or not all_read
         self.bad = self.bad + 1 if bad_link else 0
+        self.loose = self.loose + 1 if bad_link else max(0.0, self.loose - c.bad_share)
         if self.started and not self.fault:
             self._look_for_faults(t, faults, s.volts)
         # Also before start() and after an E-stop: green closes the loop first, and from then on a shorted transistor or a lying encoder drives.
@@ -240,6 +244,7 @@ class Driver:
         volts_ok = self._read_volts()
         faults, s.notes = self._status()
         s.amps, s.volts = self.amps, self.volts if volts_ok else None
+        s.stopped = None if "no status" in faults else ESTOP in faults
         return got, asked, faults, None not in (got, currents, pwms) and volts_ok and "no status" not in faults
 
     def _look_for_faults(self, t, faults, volts):
@@ -247,6 +252,8 @@ class Driver:
         c = self.c
         if self.bad >= c.bad_ticks:
             self._latch("link to the RoboClaw")
+        if self.loose >= c.bad_most:
+            self._latch("link to the RoboClaw: too many answers missing, a loose wire or noise")
         for f in faults:
             if f != "no status":
                 self._latch(f)
@@ -255,9 +262,13 @@ class Driver:
         if self.jumps >= 3:
             self._latch("encoder jumps")
         if self.checked_t is None or t - self.checked_t >= c.settings_every:
-            if not self._timeout_ok() and not self._timeout_ok():       # a second try: one damaged reply is not a fault
+            same = self._timeout_ok()
+            if same is False:
                 self._latch("the RoboClaw lost its timeout")
-            self.checked_t = t
+            elif same:
+                self.checked_t = t
+            elif self.checked_t is not None and t - self.checked_t >= 5 * c.settings_every:
+                self._latch("the RoboClaw no longer says what its timeout is")
 
     def _stands_still(self, t, got, s):
         """Asked to stand and standing, for 0.5 s."""
@@ -298,8 +309,9 @@ class Driver:
         return self.link.write(DUTY_BOTH, struct.pack(">hh", 0, 0))
 
     def _timeout_ok(self):
+        """None: no good answer. Asked again at the next tick; three ticks without answers are a fault of the link anyway"""
         r = self.link.read(GET_TIMEOUT, 1)
-        return r is not None and r[0] == round(self.c.hw_timeout * 10)
+        return None if r is None else r[0] == round(self.c.hw_timeout * 10)
 
     def _read_volts(self):
         r = self.link.read(GET_MBATT, 2)
