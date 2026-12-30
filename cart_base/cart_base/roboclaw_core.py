@@ -1,7 +1,8 @@
-"""RoboClaw 2x30A over packet serial: the logic, without ROS and without pyserial. UNVERIFIED ON HARDWARE.
+"""RoboClaw 2x15A over packet serial: the logic, without ROS and without pyserial. UNVERIFIED ON HARDWARE.
 
 Command numbers and byte layouts: basicmicro's own libraries (github.com/basicmicro/Basicmicro_arduino and basicmicro_python, code read
-2026-12-24) and an older RoboClaw manual (through a page summariser). Where they differ, README.md says what is done.
+2026-12-24) and the maker's manual 5.7 for firmware 4.1.34 and newer, one text for all RoboClaws, the 2x15A too (read page by page through a
+summariser, 2026-12-30). Where they differ, README.md says what is done.
 Port: any object with write(bytes), read(n) -> up to n bytes (waits a few ms at most), and flush_input().
 
 Rules kept here:
@@ -26,7 +27,8 @@ ESTOP = "E-stop input active"
 SET_MAX_CURRENT, GET_MAX_CURRENT = (133, 134), (135, 136)
 # Status bits: the reply is 2 bytes in the older manual, 4 in the current libraries, and the SAME bit means different things.
 BITS16 = {"estop": 0x0004, "stop": 0x0008 | 0x0010 | 0x0020 | 0x0040 | 0x0080, "freewheel": 0x0100 | 0x0200, "warn": 0x3C00, "limiting": 0x0003}
-# 32 bit: 0x40 and 0x80 have no name in the libraries. From memory they are the two driver faults in the newer manual: check the page.
+# 32 bit: manual 5.7, page 73. 0x40 and 0x80, without a name in the libraries, are the two driver faults there. 0x1000 and 0x2000 are "Current Error" in
+# the manual and "Current Limited" in the library: taken as limiting here, see README.md.
 BITS32 = {"estop": 0x1, "stop": 0x2 | 0x4 | 0x8 | 0x10 | 0x20 | 0x300 | 0xC00 | 0x4000 | 0x8000, "freewheel": 0x40 | 0x80, "warn": 0x003C0000,
           "limiting": 0x00033000, "boot": 0x20000000}
 
