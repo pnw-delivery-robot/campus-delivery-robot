@@ -17,7 +17,7 @@ DARK_FAR = 6.0                                         # m, the C1 on black (mak
 SHAKE = math.radians(.25)                              # how far the cart nods and rolls at full speed. Assumed
 
 
-def turn(roll: float, pitch: float, yaw: float) -> np.ndarray:
+def turn(roll: float, pitch: float, yaw: float) -> np.ndarray:      # copy on purpose: the exam is frozen and this test must run without it
     cr, sr, cp, sp, cy, sy = (f(a) for a in (roll, pitch, yaw) for f in (math.cos, math.sin))
     return np.array([[cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr], [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr], [-sp, cp * sr, cp * cr]])
 
