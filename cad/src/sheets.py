@@ -138,7 +138,7 @@ def outline_of(name, x, y, w):
             wx, wy = c.X + hf.numbers()["x0"], c.Y - hf.numbers()["half"]                    # the floor's corner in the cart
             holes.append((*_place((c.X, c.Y), x, y, box, turned), 2 * edges[0].radius, any(abs(wx - u) < 0.6 and abs(wy - v) < 0.6 for u, v in last)))
     lines = [[_place(p, x, y, box, turned) for p in pts] for pts, wire in zip(flats.outline(face), [face.outer_wire(), *face.inner_wires()]) if len(wire.edges()) > 1]
-    return lines, holes, [[_place(p, x, y, box, turned) for p in f] for f in folds]
+    return lines, holes, [[_place(p, x, y, box, turned) for p in f] for f in folds], turned
 
 
 # Which face the layout is glued on, for the plates of which there are a left and a right one: every one is drawn with the cart's front to the right (cut_files.py)
@@ -147,25 +147,37 @@ PAIRED = {"cut_motor_plate": ("LEFT side: sink the BACK face", "RIGHT side: sink
           "cut_drive_plate": ("LEFT side: this face to the middle", "RIGHT side: this face outward"), "cut_antitip_arm": ("LEFT side: this face to the middle", "RIGHT side: this face outward")}
 
 
+FRONT_RIGHT = (*PAIRED, "cut_floor", "cut_tray", "cut_estop_plate", "cut_gps_plate", "cut_l2_cheek")      # their drawings have the cart's front to the right (cut_files.py)
+NOTES = {"cut_estop_plate": ("TOP: sink this face, M6.", "Long end to the cart's REAR"), "cut_gps_plate": ("TOP: sink this face, M6.", "Long end to the cart's RIGHT"),
+         "cut_floor": ("TOP, this side up",), "cut_tray": ("TOP, this side up",)}
+
+
 def piece(name, n, x, y, w, h, H):
     """One plate of a layout as SVG lines, its lower left corner at x, y on a sheet H high. n: which of the pieces with this name."""
     m, o = room_round(name), []
-    lines, holes, folds = outline_of(name, x + m, y + m, w - 2 * m)
+    lines, holes, folds, turned = outline_of(name, x + m, y + m, w - 2 * m)
     # a drawing's y runs up, a picture's runs down: turned over here, or the print would be a mirror image (it was until 30 Dec 2026)
     lines, folds = [[(a, H - b) for a, b in p] for p in lines], [[(a, H - b) for a, b in p] for p in folds]
     holes, y = [(a, H - b, d, last) for a, b, d, last in holes], H - y - h
     if m:
-        o.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="none" stroke="#1f5fa8" stroke-width="0.4" stroke-dasharray="3 1.5"/>'
-                 f'<text x="{x + w / 2:.1f}" y="{y + h - 5:.1f}" font-size="2.8" text-anchor="middle" fill="#1f5fa8">SAW ON THE DASHED LINE FIRST</text>')
+        o.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="none" stroke="#1f5fa8" stroke-width="0.4" stroke-dasharray="3 1.5"/>')
     o += ['<polygon points="' + " ".join(f"{a:.2f},{b:.2f}" for a, b in p) + '" fill="#fff" stroke="#000" stroke-width="0.25"/>' for p in lines]
     o += [f'<path d="M{a[0]:.2f} {a[1]:.2f}L{b[0]:.2f} {b[1]:.2f}" stroke="#c0392b" stroke-width="0.4" stroke-dasharray="4 2"/>' for a, b in folds]
     for a, b, d, last in holes:
         c = "#e08a00" if last else "#c0392b"
         o.append(f'<circle cx="{a:.2f}" cy="{b:.2f}" r="{d / 2:.2f}" fill="none" stroke="{c}" stroke-width="0.25"/><path d="M{a - 3:.2f} {b:.2f}h6M{a:.2f} {b - 3:.2f}v6" stroke="{c}" stroke-width="0.15"/>'
-                 f'<text x="{a + 2:.2f}" y="{b - 2:.2f}" font-size="2.6" fill="{c}">{d:.3g}</text>')
+                 f'<text x="{a + 2:.2f}" y="{b - 2:.2f}" font-size="2.6" fill="{c}">{math.floor(10 * d + 0.01) / 10:g}</text>')
     o.append(f'<text x="{x + w / 2:.1f}" y="{y + h / 2 + 7:.1f}" font-size="3.6" text-anchor="middle" fill="#1f5fa8">{name.removeprefix("cut_").replace("_", " ")}</text>')
     if name in PAIRED:
         o.append(f'<text x="{x + w / 2:.1f}" y="{y + h / 2 + 12:.1f}" font-size="3.6" font-weight="bold" text-anchor="middle" fill="#1f5fa8">{PAIRED[name][n]}</text>')
+    cx, cy = x + w / 2, y + h / 2
+    for i, line in enumerate(NOTES.get(name, ())):
+        o.append(f'<text x="{cx:.1f}" y="{cy + 12 + 5 * i:.1f}" font-size="3.6" font-weight="bold" text-anchor="middle" fill="#1f5fa8">{line}</text>')
+    if name in FRONT_RIGHT:
+        o.append(f'<g transform="translate({cx:.1f} {cy - 12:.1f}) rotate({90 if turned else 0})" fill="#1f5fa8" stroke="#1f5fa8"><path d="M-9 1.5h16m-3 -2l3 2l-3 2" fill="none" stroke-width="0.4"/>'
+                 '<text x="-1" y="0" font-size="3" text-anchor="middle" stroke="none">FRONT</text></g>')
+    if m:
+        o.append(f'<text x="{cx:.1f}" y="{y + 5.5:.1f}" font-size="2.8" font-weight="bold" text-anchor="middle" fill="#1f5fa8">SAW ON THE DASHED LINE FIRST</text>')
     return o
 
 
@@ -203,7 +215,7 @@ def plates_html():
         for i in range(across):
             for j in range(up):
                 x0, y0 = i * (PAGE[0] - JOIN), j * (PAGE[1] - JOIN)
-                where = f"page {i + 1} across, {j + 1} down, of {across} x {up}: lay the blue lines of two pages on each other" if across * up > 1 else "one page"
+                where = f"page {i + 1} across, {j + 1} down, of {across} x {up}: lay the blue lines of two pages on each other, this side is the TOP" if across * up > 1 else "one page"
                 joins = "".join(f'<path d="M{k * (PAGE[0] - JOIN) + JOIN / 2:.1f} {y0:.1f}v{PAGE[1]:.0f}" stroke="#1f5fa8" stroke-width="0.2"/>' for k in range(1, across)) + \
                     "".join(f'<path d="M{x0:.1f} {k * (PAGE[1] - JOIN) + JOIN / 2:.1f}h{PAGE[0]:.0f}" stroke="#1f5fa8" stroke-width="0.2"/>' for k in range(1, up))
                 o.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{PAGE[0]:.0f}mm" height="{PAGE[1] + 21:.0f}mm" viewBox="0 0 {PAGE[0]:.0f} {PAGE[1] + 21:.0f}">'

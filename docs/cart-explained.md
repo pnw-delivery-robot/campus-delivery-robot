@@ -12,7 +12,7 @@ One page for a new teammate: what it does, why each part is there, and how sure 
 | --- | --- | --- |
 | Size | 757 x 554 x 868 mm | drawing |
 | Weight | 20.5 kg empty (limit 23), 5 kg of cargo | published weights and drawn volumes; about 2.6 kg guessed, the casters alone 2 kg |
-| Price | 3,289 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), about 739 of it in lines with a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
+| Price | 3,287 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), about 746 of it in lines with a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
 | Speed | 0.55 m/s, never over 0.60 | chosen: at more, simulated carts had no motor power left to steer |
 | Driving time | 1.8 h on the flat, 1.4 h up a steep ramp | calculated |
 

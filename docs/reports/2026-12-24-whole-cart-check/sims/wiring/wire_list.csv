@@ -37,11 +37,11 @@ wire,sheet,what,from,terminal,end at from,to,terminal,end at to,cable or sleeve,
 36,2,L0,FUSE BLOCK,F6,ring #8,K6,supply + and contact in,"ferrule, short link",,20,green,1,0.35,F6 3
 37,2,L0,K6,contact in,ferrule,CONTROL BOARD,12V in,ferrule,,20,green,1,0.35,F6 3
 38,2,K6 minus,K6,supply -,ferrule,"0 V BAR, in the fuse block",screw 1,ring #8 (shared),,20,black,1,0.40,-
-39,2,"loop: cable A up the mast, two cores of its own. Never in one cable with w42 and w43: one squeeze could join both halves",K6,contact out (closed when good),ferrule,E-STOP (rear mast),"MIDDLE block (the one that also opens when it comes off the button), a",ferrule,mast cable A,20,green,1,1.00,F6 3
-40,2,"loop, cable A: runs on to the front from the mast's foot",E-STOP (rear mast),"middle block, b",ferrule,RADIO STOP,3 LOOP IN,ferrule,mast cable A,20,green,1,1.55,F6 3
+39,2,"loop: cable A up the mast, two cores of its own. Never in one cable with w42 and w43: one squeeze could join both halves",K6,contact out (closed when good),ferrule,E-STOP (rear mast),"first opening contact, a (M3 screw)",ferrule,mast cable A,20,green,1,1.00,F6 3
+40,2,"loop, cable A: runs on to the front from the mast's foot",E-STOP (rear mast),"first opening contact, b",ferrule,RADIO STOP,3 LOOP IN,ferrule,mast cable A,20,green,1,1.55,F6 3
 41,2,"loop, from the radio stop",RADIO STOP,5 LOOP OUT,ferrule,CONTROL BOARD,from RADIO,ferrule,,20,green,1,0.75,F6 3
-42,2,"coil return: cable B up the mast, two cores of its own",CONTROL BOARD,stop return,ferrule,E-STOP (rear mast),"side block, a",ferrule,mast cable B,20,violet,1,1.00,F6 3
-43,2,"coil return, cable B",E-STOP (rear mast),"side block, b",ferrule,CONTROL BOARD,"0V stop, S5",ferrule,mast cable B,20,black,1,1.00,-
+42,2,"coil return: cable B up the mast, two cores of its own",CONTROL BOARD,stop return,ferrule,E-STOP (rear mast),"second opening contact, a",ferrule,mast cable B,20,violet,1,1.00,F6 3
+43,2,"coil return, cable B",E-STOP (rear mast),"second opening contact, b",ferrule,CONTROL BOARD,"0V stop, S5",ferrule,mast cable B,20,black,1,1.00,-
 44,2,control board's minus,CONTROL BOARD,0V bar,ferrule,"0 V BAR, in the fuse block",screw 5,ring #8 (shared),,18,black,1,0.55,-
 45,2,"green button: its opening contact charges C23, its closing one starts",CONTROL BOARD,"GREEN 1, 2, 3",ferrule,S3 green S5 brakes,"S3: 21, 22 linked to 13, 14",ferrule,green button's cable,20,3 cores,3,0.80,F6 3
 46,2,brake release,CONTROL BOARD,"S5 a, S5 b",ferrule,S3 green S5 brakes,S5 contact 1,ferrule,S5 cable 1,20,"brown, 2 cores",2,0.80,F6 3

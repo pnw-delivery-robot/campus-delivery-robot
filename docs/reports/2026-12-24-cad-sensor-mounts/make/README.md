@@ -4,7 +4,7 @@ Draft files for the cart of 30 Dec 2026 (3,500 USD in all, `docs/parts-list.csv`
 
 ## Plates: band saw and drill press
 
-Two sheets of aluminium give every metal plate. **Print [`plates.html`](plates.html) at 100 %** (open it in a browser, letter paper, margins as they are, scale 100): one page for each metal plate, with its centre crosses, hole sizes and LEFT or RIGHT; the floor and the tray come as pages to join at their corner marks. Check the 100 mm bar on every page with a ruler. How the pieces lie on the sheets: [1/8 in](layout_1_8_sheet.svg), [1/4 in](layout_1_4_sheet.svg). Then, glue them on, centre-punch every cross, drill, then saw. A flat plate has no left or right until it is countersunk: turn it over as the table says.
+Two sheets of aluminium give every metal plate. **Print [`plates.html`](plates.html) at 100 %** (open it in a browser, letter paper, margins as they are, scale 100): one page for each metal plate, with its centre crosses, hole sizes and LEFT or RIGHT; the floor and the tray come as pages to join at their blue lines. Check the 100 mm bar on every page with a ruler. How the pieces lie on the sheets: [1/8 in](layout_1_8_sheet.svg), [1/4 in](layout_1_4_sheet.svg). Then, glue them on, centre-punch every cross, drill, then saw. A flat plate has no left or right until it is countersunk: turn it over as the table says.
 
 - **Order:** punch, drill all small holes, then the large ones, saw last, file the edges smooth. **Not so the six plates with a dashed line round them** (motor, brake, outer): saw those on the dashed line first, then drill them as a stack, see below. Clamp every piece: a drill that catches spins it like a blade.
 - **Inside corners** of a notch: drill 8 mm there first (they are drawn with that radius), then saw to the hole. Outside corners: file them blunt, no exact shape needed.
@@ -20,7 +20,7 @@ Two sheets of aluminium give every metal plate. **Print [`plates.html`](plates.h
 | `cut_antitip_web.dxf` | 2, one turned over | 1/8 in | |
 | `cut_l2_cheek.dxf` | 2, one turned over | 1/8 in | clamp the two together and drill both at once: they set the 3D LiDAR's tilt |
 | `cut_l2_plate.dxf` | 1 | 1/8 in | countersink the four small holes for M3, on the back. Screw the LiDAR on before the plate goes on its rails |
-| `cut_estop_plate.dxf` | 1 | 1/8 in | hold the button's box on it, mark its holes, drill them, and take screws that fit |
+| `cut_estop_plate.dxf` | 1 | 1/8 in | **countersink its one hole for M6, on top;** the page says which face and which end goes to the rear. Hold the button's box on it, mark its holes, drill them, and take screws that fit |
 | `cut_gps_plate.dxf` | 1 | 1/8 in | countersink its one hole, 20 mm from an edge, for M6, on top. The four 25 mm holes only save weight. The antenna's magnet does not hold on aluminium. Its size and holes are published nowhere: mark them with the antenna in hand |
 | `flat_electronics_cover.dxf` (the lid), `flat_cover_*.dxf` | 1 each | same | the lid and five splash covers, unfolded: cut the solid lines, fold on the dashed ones (run a blunt edge along the fold first), tape the corners. **The lid last,** with the tray |
 | `cut_floor.dxf` | 1 | 4 mm corrugated polypropylene | print at 100 %, cut with a knife, flutes along the cart. The holes: a sharp drill turned by hand, or a hollow punch. **The orange holes, for the small boards, come last,** when the boards lie on it |
@@ -112,6 +112,7 @@ Also to saw:
 - 168 mm of 1-1/4 x 1-1/4 x 1/8 in angle: two 84 mm pieces, four 5.5 mm holes each, for the anti-tip arms. All 18 mm from the outer corner; from the piece's lower end, one leg (to the web) at 28 and 72 mm, the other (to the arm) at 12 and 52 mm. The second piece is the mirror image;
 - **the bucket's two angles**: 3/4 x 3/4 x 1/16 in, 398 mm long each. On each, cut the upright leg away for 19.5 mm at both ends, so the flat leg lies on the rails and the upright one hangs between them;
 - **the two anti-tip wheels**: two discs 22 mm wide from the 2 in acetal rod. Find the middle with a centre square, drill 8 mm **on the drill press, the disc flat on its table**; a crooked hole makes the wheel wobble;
+- **two rings from the corrugated sheet's offcuts,** 136 mm across, 60 mm hole: they close the drive wheels' openings from inside;
 - sleeves from the thin tube, see the end of the screw list.
 
 ## Drill and tap
@@ -129,10 +130,11 @@ Tap = cut a thread. For M6 in a rail's end: the bore is 5 mm as sold and M6 want
 | the 2 front post rails (568) | two 5.5 mm holes straight through, front to back, 10 and 190 mm from the lower end. Clamp both rails side by side and drill them together |
 | 2 anti-tip angle pieces, the bucket's two angles | 5.5 mm holes; in the bucket's angles four each in the flat leg, 190 and 100 mm left and right of the middle |
 | 2 brake plates | six M4 taps each |
-| 3D LiDAR plate, GPS plate, motor and outer plates | countersink as in the table above |
+| 3D LiDAR plate, GPS plate, stop button's shelf, motor and outer plates | countersink as in the table above |
+| the mast's top end and the 80 mm offcut's tapped end | break the edge of the bore 1 mm deep with the countersink: a flat head sunk a little too deep would sit on the rail and leave the plate loose |
 | box | four 5.5 mm holes in its floor, over the inner holes of the two angles; four in its side walls, 9 mm behind the foam block, 60 and 160 mm above the box's floor |
 
-**Tools, lent by the lab:** band saw, drill press, vice and clamps; drills 1.6, 2.4, 2.8, 3.3, 3.4, 4.5, 5.0, 5.3, 5.5, 6.4, 7, 8 and 8.2 mm, hole saws 1 and 1-7/16 in, a step drill to 22 mm, 90 degree countersink; taps M4 and M6; files, a needle file for the brake's hub; caliper, square, centre punch; hex keys 1.5 (a **long** one, for the thin collar), 2, 2.5, 3 and 4 mm; 5.5, 7 and 8 mm wrenches, **two 13 mm wrenches** (the anti-tip wheels' M8);
+**Tools, lent by the lab:** band saw, drill press, vice and clamps; drills 1.6, 2.4, 2.8, 3.3, 3.4, 4.0, 4.2, 4.5, 5.0, 5.3, 5.5, 6.4, 7, 8 and 8.2 mm, hole saws 1 and 1-7/16 in, a step drill to 22 mm, 90 degree countersink; taps M4 and M6; files, a needle file for the brake's hub; caliper, square, centre punch; hex keys 1.5 (a **long** one, for the thin collar), 2, 2.5, 3 and 4 mm; 5.5, 7 and 8 mm wrenches, **two 13 mm wrenches** (the anti-tip wheels' M8);
 torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a steel rule, safety glasses.
 
 ## Buy
@@ -168,6 +170,7 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | M6 x 16 button, class 8.8 or better | - | 6 | anti-tip arm's lug into its block 2, web into the lower side rail's tapped end 2, anti-tip arms into the ends of the bumper's rail 2 |
 | M6 x 20 button, class 8.8 or better | - | 4 | drive plates into the ends of the two tie rails 4 |
 | M6 x 16 flat head | - | 2 | GPS plate into the mast's top end 1, stop button's shelf into its rail piece 1 |
+| M5 x 8, 10 and 12 steel screws with split washers, for relay K1's two contacts | not drawn | 6 | K1 comes without them. Its threads are 5.6 mm deep: pick the length with the real rings stacked, 3 to 4 N.m |
 | M3 x 16 screw, plain nylon spacer 6 mm and nut, set | not drawn | 12 | RoboClaw 4 through the tray's sleeves, control board 4 from under the tray, radio board 4 from under the floor |
 | M3 x 20 screw, plain nylon spacer 10 mm and nut, set | not drawn | 4 | brake board, from under the tray |
 | M3 x 25 screw and nut | not drawn | 2 | hold the four plates of a drive side together while they are drilled |
@@ -186,7 +189,7 @@ Sleeves, from one length of 7 / 5.2 mm tube: 12 long for the printed parts, 8 lo
 
 Counted from the model: a screw that is in this table and "not drawn" has no solid in the drawing, so nothing checks that it fits. "With each" is what goes on every screw of that row.
 
-**No screw may stand more than 5.5 mm in a slot, or less than 3.5,** or it touches the bottom before it clamps, or holds by too few threads. The slot is taken as 6 mm deep; **the maker of this rail publishes nothing, so measure it first** (test 2). The lengths above give 3.6 to 5.0 (`checks.py`, screw_depth, which fails outside these limits).
+**No screw may stand more than 5.5 mm in a slot, or less than 3.5,** or it touches the bottom before it clamps, or holds by too few threads. The slot is taken as 6 mm deep; **the maker of this rail publishes nothing, so measure it first** (test 2). The lengths above give 3.8 to 5.3 (`checks.py`, screw_depth, which fails outside these limits).
 
 **How tight** (nothing here is tested by us):
 
@@ -241,7 +244,7 @@ Taking a motor out later: wheel, hub, ring, four long screws, outer packet, coll
 
 ## Battery out
 
-Bucket on, electronics lid on. Pull its plug apart, open both straps, lift it 66 mm straight up between the box's two angles, back 46 mm, then out to the left over the Jetson's cover. The computer moves it along this way and it touches nothing (`cad run src/checks.py`, taking_apart). The lid comes off the same side, its three straps open and the fan's two wires unplugged: up 72 mm, forward 30, out to the left. The tray: up 32 mm, out to the left.
+Bucket on, electronics lid on. Pull its plug apart, open both straps, lift it 66 mm straight up between the box's two angles, back 46 mm, then out to the left over the Jetson's cover. The computer moves it along this way and it touches nothing (`cad run src/checks.py`, taking_apart). The lid comes off the same side, its two straps open and the fan's two wires unplugged: up 72 mm, forward 30, out to the left. The tray: up 32 mm, out to the left.
 
 ## What can be moved, so that a wrong guess does not cost a new part
 

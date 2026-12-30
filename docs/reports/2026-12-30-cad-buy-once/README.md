@@ -5,13 +5,13 @@ Jih, 29 Dec: 3,500 USD in all, stop circuit, cutting and tools included, no tax 
 
 | | Before (27 Dec) | Now | Aim |
 | --- | --- | --- | --- |
-| Price of everything | about 4,000, cutting and tools not in it | **3,289 USD**, about 739 of it in lines with a guess | 3,500 |
-| Empty weight | 22.51 kg | **20.53 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
+| Price of everything | about 4,000, cutting and tools not in it | **3,287 USD**, about 746 of it in lines with a guess | 3,500 |
+| Empty weight | 22.51 kg | **20.55 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
 | Tipping: badly placed food behind the block, hard stop down a 1:12 ramp | 1.12 | **1.60** | 1.5 |
-| Two brakes holding the full cart on 1:12 | 1.86 | **2.00, 45 g to spare.** Standing askew on the ramp about 1.7 by the brakes alone; the tyres' scrub should bring the rest: test 13 | 2 |
+| Two brakes holding the full cart on 1:12 | 1.86 | **2.00, 25 g to spare.** Standing askew on the ramp about 1.7 by the brakes alone; the tyres' scrub should bring the rest: test 13 | 2 |
 | One brake alone | 0.93 | 1.00: does not hold | - |
 | Trips it tips over in, 1,500 simulated ones with something wrong in each | 12 (without the small front wheels in the model) | 0 (with them) | 0 |
-| Kerb it drives off at an angle without tipping, simulated | - | 10 cm; from 12 cm it tips with food in it. Keep half a metre away | - |
+| Drop off a kerb that never tipped it, simulated | - | 8 cm. From 12 cm forwards, 10 backwards, it can tip with food in it: keep half a metre away | - |
 | Slab edge it gets over, simulated | - | 20 mm moving, 15 mm from a stand | not known: the route is not measured |
 
 Check it: `python tools/check_cart.py` (everything), `python tools/budget_check.py` (the money). The list to buy from: [`docs/parts-list.csv`](../../parts-list.csv).
@@ -54,14 +54,14 @@ On hold (Jih). If it comes: both casters (41), the motor controller, which is to
 | 9b | **How hard people push or lean on it** | a steady 60 to 85 N (6 to 9 kg) sideways at the box's rim tips it ([study](tipping_and_edges.md)) | a person beside it, the label "do not lean, sit or climb" |
 | 10 | The GPS antenna's size, holes and bands | another antenna, 78 USD | when it comes |
 | 11 | The foam block stays in the box, nothing on top of it | tipping 1.19 or 1.26 instead of 1.60 | the words on it, and a look before each drive |
-| 12 | About 739 USD in lines with a guess: screws, wire, straps, connectors | the 211 left absorb one bad surprise, not two: with every guess at its worst about 3,800, and about 4,170 if the brakes fail too | the orders |
-| 13 | The stop's soft start, capacitor C1. If it fails, brakes and resistors stop the cart at 3.8 m/s2 and badly placed food tips it from 3.6: the small front wheels must catch it | a pitch forward onto the small wheels | test 13, and the Pi times every stop |
+| 12 | About 746 USD in lines with a guess: screws, wire, straps, connectors | the 213 left absorb one bad surprise, not two: with every guess at its worst about 3,800, and about 4,170 if the brakes fail too | the orders |
+| 13 | The stop's soft start, capacitor C1. If it fails, brakes and resistors act together: 3.1 to 4.4 m/s2 on the flat, by how heavy the motors' insides turn, and badly placed food tips it from 4.35. Close: the small front wheels must catch it | a pitch forward onto the small wheels | test 13, and the Pi times every stop |
 
 ## Choices taken on the safe side, to be overruled
 
 - **On day one the radio stop holds up all driving,** by hand too: its contact sits in the stop loop. Until its board exists, a marked bridge between wires 40 and 41 closes the loop on the bench only.
-- With a dead battery the brakes stay locked: one person lifts the front by the bumper bar, about 9 kg, and rolls it on its casters; not tried.
-- **No gap for a finger beside the turning tyres:** a soft strip on the rail (3 mm left), and the front arms and the switch panel cut back to 25 mm. The GPS plate moved 30 mm to the right, clear of a hand on the stop button.
+- With a dead battery the brakes stay locked: one person lifts the front by a rope on both ends of the bumper bar, about 9 kg, a second one holds the rim, and it rolls on its casters; not tried.
+- **No gap for a finger beside the turning tyres:** a soft strip on the rail (3 mm left), the front arms and the switch panel cut back to 25 mm, and a ring of corrugated sheet inside each wheel over its openings. The GPS plate moved 30 mm to the right, clear of a hand on the stop button.
 - The bumper bar may dent against a post (114 of 110 MPa on paper): it is the part meant to give, an offcut replaces it.
 - The band saw and the drill press stay the plan. If the lab's waterjet may be used, the metal files can go on it as they are.
 - First orders, because they may run out: **both brakes at once (2 left in US stock on 30 Dec)**, relay K1 (3, then 14 weeks), the surge parts MOV1 (7) and TH1 (19), the main switch (5). Pololu shows no stock for the three converters and the pin housings: ask for a shipping date.

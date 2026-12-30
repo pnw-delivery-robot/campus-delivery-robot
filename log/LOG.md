@@ -2,15 +2,16 @@
 
 ## 2026-12-30 (three reviewers try to break the cart, and what tips it) · Claude, for Jih · cad/buy-once
 Goal: Jih, 30 Dec: "keep trying to break"; "i dont want the robot getting stuck or tipped".
-Did: three reviewers who had not drawn it asked 40 hard questions about building it, its strength and its parts and wiring; about 30 were worth a change ([review](../docs/reports/2026-12-30-cad-buy-once/review.md)). Changed in the drawing: room for wires and hands in
+Did: three reviewers who had not drawn it (four rounds of them in the end) asked 40 hard questions about building it, its strength and its parts and wiring; about 30 were worth a change ([review](../docs/reports/2026-12-30-cad-buy-once/review.md)). Changed in the drawing: room for wires and hands in
 the electronics box, a lid with a drawing and straps, the fan outside, a rib and a sheet in the foam block (its top would have broken under a 5 kg bag), a thicker neck on the 2D LiDAR's stool, a printed switch panel, the stop button 35 mm lower.
 In the lists: the stop loop in two separate cables, motor commands over an isolated serial link, parts for thick wire that were missing. New checks: wire room, board screws, and that the step pictures show today's drawing.
 Simulated: the exam's two tipped trips again, 1,500 trips with the anti-tip wheels in the model for the first time, pushes from every side, 1,000 random slab edges ([study](../docs/reports/2026-12-30-cad-buy-once/tipping_and_edges.md)).
 Round 2, three more reviewers: the stop button faces up now (a slap from the side could tip the empty cart), the rear uprights' lower brackets lie across the cart, straps moved to where the floor is free below (a new check), wires that may never share a sleeve are named, a five-port splitter,
 three better diodes for warm relays.
 Round 3, three more: no gap for a finger beside the turning tyres, a free way for a hand to the stop button, a page to print for each plate, both brakes ordered first. New and not cured: with food in it the cart tips off a kerb of 12 cm or more met at an angle ([sim](../docs/reports/2026-12-30-cad-buy-once/sims/drops.py)).
-Evidence, on paper and in simulation only: 3,289 USD (155 more, parts that were missing); 20.53 kg; tipping 1.60; two brakes 2.00, 45 g to spare; 0 of 1,500 trips tipped; a steady push of 65 to 85 N at the box's rim does tip it; edges to 20 mm crossed when moving.
-Next: a last round with new reviewers; the route keeps half a metre from kerbs; the wiring goes to electrical for review; somebody measures the slab edges on the route.
+Round 4, the last, three more: a ring inside each wheel so that no finger goes through its openings, screws for relay K1, the right crimped leads, FRONT and TOP on every printed plate, how to move a dead cart; backwards it tips off a 10 cm drop.
+Evidence, on paper and in simulation only: 3,287 USD (153 more, parts that were missing); 20.55 kg; tipping 1.60; two brakes 2.00, 25 g to spare; 0 of 1,500 trips tipped; a steady push of 65 to 85 N at the box's rim does tip it; edges to 20 mm crossed when moving.
+Next: the route keeps half a metre from every drop over 8 cm; the wiring goes to electrical for review; somebody measures the slab edges on the route.
 
 ## 2026-12-30 (the real circuit boards in the drawing, brakes back at 2.0) · Claude, for Jih · cad/buy-once
 Goal: Electrical's three boards have their sizes: put them in the drawing instead of the stand-ins, with the wires of relay K12 and the second brake resistors. Jih, 30 Dec: "keep reviewing the CAD".

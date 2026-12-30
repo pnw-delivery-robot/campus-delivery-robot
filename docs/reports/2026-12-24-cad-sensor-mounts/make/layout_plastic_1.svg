@@ -65,6 +65,8 @@
 <circle cx="352.00" cy="530.10" r="1.40" fill="none" stroke="#e08a00" stroke-width="0.25"/><path d="M349.00 530.10h6M352.00 527.10v6" stroke="#e08a00" stroke-width="0.15"/><text x="354.00" y="528.10" font-size="2.6" fill="#e08a00">2.8</text>
 <circle cx="352.00" cy="579.10" r="1.40" fill="none" stroke="#e08a00" stroke-width="0.25"/><path d="M349.00 579.10h6M352.00 576.10v6" stroke="#e08a00" stroke-width="0.15"/><text x="354.00" y="577.10" font-size="2.6" fill="#e08a00">2.8</text>
 <text x="203.0" y="327.6" font-size="3.6" text-anchor="middle" fill="#1f5fa8">floor</text>
+<text x="203.0" y="332.6" font-size="3.6" font-weight="bold" text-anchor="middle" fill="#1f5fa8">TOP, this side up</text>
+<g transform="translate(203.0 308.6) rotate(90)" fill="#1f5fa8" stroke="#1f5fa8"><path d="M-9 1.5h16m-3 -2l3 2l-3 2" fill="none" stroke-width="0.4"/><text x="-1" y="0" font-size="3" text-anchor="middle" stroke="none">FRONT</text></g>
 <polygon points="825.00,531.60 904.00,531.60 904.00,522.60 889.00,522.60 889.00,482.60 904.00,482.60 904.00,290.60 825.00,290.60 825.00,215.60 710.00,215.60 710.00,233.60 680.00,233.60 680.00,215.60 485.00,215.60 485.00,290.60 406.00,290.60 406.00,531.60 485.00,531.60 485.00,606.60 545.00,606.60 545.00,588.60 589.00,588.60 589.00,606.60 637.00,606.60 637.00,588.60 673.00,588.60 673.00,606.60 727.00,606.60 727.00,588.60 763.00,588.60 763.00,606.60 825.00,606.60" fill="#fff" stroke="#000" stroke-width="0.25"/>
 <polygon points="457.50,472.60 457.50,512.60 452.50,512.60 452.50,472.60" fill="#fff" stroke="#000" stroke-width="0.25"/>
 <polygon points="464.50,304.60 469.50,304.60 469.50,344.60 464.50,344.60" fill="#fff" stroke="#000" stroke-width="0.25"/>

@@ -13,6 +13,8 @@ from cad import model
 from components import load as load_components
 from lib import params, style
 
+OPENING = (48.0, 24.0)         # the eight openings: from the axle, across. By eye: measure the real ones
+SHIELD = (136.0, 60.0, 4.0)    # a ring of the corrugated sheet inside the wheel, over those openings, tied through them: a finger does not get through the turning wheel. Across, hole, thickness
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
 
@@ -38,7 +40,10 @@ def wheel_body(side: int):
     tyre = bd.fillet(ring(-half, half, 2 * r).edges(), 9) - ring(-half - 1, half + 1, web["cavity"] + 6)
     core = ring(-half, half, web["cavity"] + 6, web["cavity"]) + ring(inner, outer, web["cavity"] + 1, web["bore"])
     for k in range(8):                                     # the openings between its spokes, sizes by eye
-        core -= bd.Rot(0, 45 * k + 22.5, 0) * at(ring(inner - 1, outer + 1, 24), 48, 0)
+        core -= bd.Rot(0, 45 * k + 22.5, 0) * at(ring(inner - 1, outer + 1, OPENING[1]), OPENING[0], 0)
+    wide, hole, thick = SHIELD
+    assert wide / 2 >= OPENING[0] + OPENING[1] / 2 + 4 and hole / 2 <= OPENING[0] - OPENING[1] / 2 - 4 and wide < web["cavity"], "the ring inside the wheel does not cover its openings"
+    shield = ring(inner - thick, inner, wide, hole)
     grip = ring(inner - hub["length"], inner - hub["flange"], hub["body"], 8) + ring(inner - hub["flange"], inner, 24, 8) \
         + ring(inner, inner + hub["boss"], web["bore"] - 0.1, 8)
     for a in (45, 135):
@@ -51,7 +56,7 @@ def wheel_body(side: int):
         s = at(ring(outer - 14, outer, 4) + ring(outer, outer + 2.2, 7.6), x, z)
         screws.append((s, f"screw_wheel_{i}", style.DARK))
     kids = []
-    for s, label, colour in [(tyre, "tyre", style.TYRE), (core, "wheel_core", style.HUB), (grip, "wheel_hub", style.METAL), *screws]:
+    for s, label, colour in [(tyre, "tyre", style.TYRE), (core, "wheel_core", style.HUB), (grip, "wheel_hub", style.METAL), (shield, "wheel_shield", "#FFFDF2"), *screws]:
         s = s if side > 0 else bd.mirror(s, about=bd.Plane.XZ)
         s.label, s.color = label, bd.Color(colour)
         assert s.is_valid and s.volume > 0, label

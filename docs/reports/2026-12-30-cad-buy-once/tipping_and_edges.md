@@ -24,16 +24,17 @@ Model: the MuJoCo cart of 24 Dec ([`setup.sh`](sims/setup.sh) builds it), with t
 **A slap is enough, too:** 200 N sideways at 0.67 m tips the empty cart in 0.10 s, 150 N in 0.16, 100 N in 0.30; with 5 kg of food 0.14, 0.21 and 0.45. So the stop button faces up since 30 Dec: a hand that hits it pushes the cart onto the ground.
 A short shove (0.3 s) takes about 105 N there. 5 kg of food adds 13 N or so. Grip, 10 % more or less weight and a middle 20 to 30 mm elsewhere change these by a tenth at most. **So where and how hard people push matters most, and nobody has measured it.**
 
-**Off a kerb** at 0.55 m/s, one front wheel first ([`drops.py`](sims/drops.py)); the trips above have edges and bumps, no drops:
+**Off a kerb,** one wheel first ([`drops.py`](sims/drops.py)); the trips above have edges and bumps, no drops:
 
-| Drop | Met at 10 to 45 degrees | Straight off (90) |
+| Drop | Forwards at 0.55 m/s, met at 10 to 45 degrees | Backwards at 0.2 m/s, 10 to 45 degrees |
 | --- | --- | --- |
-| up to 10 cm | leans 21 degrees at most, stays up | stays up |
-| 12 cm | empty stays up; with 5 kg it tips in 2 of 8 | stays up |
-| 15 cm, a usual kerb (6 in) | empty stays up; **with 5 kg it tips in 7 of 8** | stays up |
-| 20 cm | **tips, empty or loaded** | stays up |
+| 8 cm | leans 15 degrees at most | leans 24 at most |
+| 10 cm | leans 21 | **badly placed food: tips**; else leans 26 |
+| 12 cm | empty stays up; with 5 kg it tips in 2 of 8 | empty stays up; with 5 kg it tips in 7 of 8 |
+| 15 cm, a usual kerb (6 in) | empty stays up; **with 5 kg it tips in 7 of 8** | with 5 kg 7 of 8, empty 2 of 4 |
+| 20 cm | **tips, empty or loaded** | tips nearly always |
 
-Stopping the motors once it leans does not save it. The curb sensors look ahead in two spots, 0.52 and 0.77 m in front: when it drifts over an edge at under about 7 degrees, the wheel is over before they see it. **So the route keeps half a metre from every drop over 10 cm, and kerbs are crossed at ramps only.** The model leaves out the drive plates' low edges: take the heights as rough.
+Straight off (90 degrees) it stays up forwards from all of these; backwards it does not from 15 cm with badly placed food. **8 cm is the last height that never tipped it.** Stopping the motors once it leans does not save it. The curb sensors look ahead in two spots, 0.52 and 0.77 m in front: when it drifts over an edge at under about 7 degrees, the wheel is over before they see it. **So the route keeps half a metre from every drop over 8 cm, kerbs are crossed at ramps only, and nobody drives it backwards near one: nothing looks behind.** The model leaves out the drive plates' low edges: take the heights as rough.
 
 **With a rider it runs away:** both brakes balance about 51 kg in all on 1:12. An empty cart with a 31 kg child on it rolls down; a 20 kg child leaves a factor of 1.26 on 1:12, 0.85 on 1:8.
 

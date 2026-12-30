@@ -31,7 +31,7 @@ mass_budget:
 wheel:               # the two driven wheels: goBILDA Wasteland 3616-0014-0192, rubber on a plastic core, no air. PROVISIONAL pick (RG-D1)
   radius: 0.096      # goBILDA: 192 mm across, 72 mm wide. Was a 200 x 60 mm wheel with no product
   width: 0.072
-  mass: 0.83         # goBILDA: wheel 788 g, hub 31 g, and four screws; ours not weighed
+  mass: 0.84         # goBILDA: wheel 788 g, hub 31 g, and four screws; a ring of corrugated sheet inside, 9 g (cad/src/wheel.py); ours not weighed
   friction: 0.9      # rubber on dry concrete, estimate
 
 # The two caster products that fit the same four holes. Everything that differs between them is in these two lines; the cart uses the one

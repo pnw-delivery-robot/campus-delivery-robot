@@ -115,3 +115,23 @@ Tried and held: every DXF (closed outlines, true sizes, no text, fit for a saw o
 Smaller: push from the front and from behind had changed places in the study; relays over 13.2 V just after charging; spare brackets counted (14); the GPS plate's edge gets foam tape; no driving in rain now stands in the build guide.
 Tried and held: stops on a 1:12 and a 1:8 ramp with one brake or the resistors dead, casters jammed at any angle, the turned rear brackets, the weight sum, the stop button's box, the unfolded lid and covers, all straps, lid, tray and battery coming out, the isolator, the mast's cables, part counts.
 **Not looked at again by the reviewers:** a few prices they could only read as stored copies.
+
+## Grilled, round 4, the last (30 Dec, night): three more, who had seen none of the answers
+
+| Question | Answer | Proof | Changed |
+| --- | --- | --- | --- |
+| Does a finger fit through the turning wheel? | Yes: eight 24 mm openings, and screw heads that stand still 26 mm behind | drawing; the openings are by eye | yes: a ring of corrugated sheet inside each wheel, 9 g; `wheel.py` checks that it covers them |
+| And backwards off a kerb? | Tips from 10 cm with badly placed food, one wheel first | [`drops.py`](sims/drops.py), now both ways | rule and texts: 8 cm, never backwards near a drop. **Not cured** |
+| Can one person roll a dead cart by a rope on the bar? | The weight, yes; but lifted at one point it goes over sideways from 20 to 30 N | sum | yes: rope at both ends, a second person at the rim, food out |
+| What if a 3 to 9 cm step hits the small front wheels? | Their screws may bend: 1,560 to 3,100 N against 1,580 | sum, stiffness guessed | daily look, two spare screws; **open** |
+| How firm must the bumper's foam be? | Nobody had said. About 150 to 200 kPa at half height | sum, limit from memory | yes: on the list, and pressed in test 14 |
+| Can the stop button's shelf be made from the papers? | No: its countersink and its direction stood nowhere | make/README.md | yes: both, and FRONT and TOP on every printed page |
+| Does relay K1 come with its screws? | No | [DigiKey's forum](https://forum.digikey.com/t/contact-screws-for-altran-magnetics-asev30-alev50-alev100-contactors/25837) | yes: bought |
+| Do our relay contact numbers stand on the bought relay? | No: 21, 22, 24 are 41, 42, 44 there | [maker's sheet](https://cdn.automationdirect.com/static/specs/78relays.pdf), read by a text program | yes: table in `wiring.md`; Electrical's list has the same numbers |
+| How many ready-crimped leads are in a pack? | Five, not ten | shop's page | yes: seven packs (+29); the 24 AWG colour kit goes, nothing used it (-24) |
+| Do the I2C leads have the right ends? | No, pins for sockets, too short, and out of stock | shop's pages | yes: the right ones named; ask for stock |
+
+Smaller: the daily pull goes to the lower frame, the bore's edge gets broken for the flat heads, drill sizes, four counts and a price.
+Tried and held: all 30 printed pages against the model, the cut-back arm (1.69), the 80 mm post (about 180 N at the button's top), the plate on the mast against wind, forward off 10 cm in 72 runs, 50 trips of fatigue on the shaft, being pinned against a wall (122 N), every wire of the stop loop, the motors and the brakes from end to end, and the prices of the mechanical parts.
+
+**Why we stopped here:** four rounds were agreed. Each still found something, the last one mostly missing words, screws and pack sizes; nothing in it changed the frame, the drive or the stop circuit. What is left needs real parts.

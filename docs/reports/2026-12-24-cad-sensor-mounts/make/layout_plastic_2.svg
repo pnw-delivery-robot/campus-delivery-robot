@@ -31,6 +31,8 @@
 <circle cx="181.00" cy="218.60" r="3.60" fill="none" stroke="#c0392b" stroke-width="0.25"/><path d="M178.00 218.60h6M181.00 215.60v6" stroke="#c0392b" stroke-width="0.15"/><text x="183.00" y="216.60" font-size="2.6" fill="#c0392b">7.2</text>
 <circle cx="227.00" cy="272.60" r="1.70" fill="none" stroke="#c0392b" stroke-width="0.25"/><path d="M224.00 272.60h6M227.00 269.60v6" stroke="#c0392b" stroke-width="0.15"/><text x="229.00" y="270.60" font-size="2.6" fill="#c0392b">3.4</text>
 <text x="124.5" y="415.6" font-size="3.6" text-anchor="middle" fill="#1f5fa8">tray</text>
+<text x="124.5" y="420.6" font-size="3.6" font-weight="bold" text-anchor="middle" fill="#1f5fa8">TOP, this side up</text>
+<g transform="translate(124.5 396.6) rotate(0)" fill="#1f5fa8" stroke="#1f5fa8"><path d="M-9 1.5h16m-3 -2l3 2l-3 2" fill="none" stroke-width="0.4"/><text x="-1" y="0" font-size="3" text-anchor="middle" stroke="none">FRONT</text></g>
 <polygon points="416.80,594.60 480.60,594.60 480.60,500.10 416.80,500.10 416.80,488.10 312.80,488.10 312.80,500.10 249.00,500.10 249.00,594.60 312.80,594.60 312.80,606.60 416.80,606.60" fill="#fff" stroke="#000" stroke-width="0.25"/>
 <path d="M308.80 500.10L308.80 594.60" stroke="#c0392b" stroke-width="0.4" stroke-dasharray="4 2"/>
 <path d="M420.80 500.10L420.80 594.60" stroke="#c0392b" stroke-width="0.4" stroke-dasharray="4 2"/>
