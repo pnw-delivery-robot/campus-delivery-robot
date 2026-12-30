@@ -3,8 +3,8 @@
 **Simulation only** for everything measured in Gazebo. The hand numbers are estimates from maker data.
 Nothing here has been tried on a real motor. Decision record: D-013. Design: `docs/design-v2.md`.
 
-Reproduce: `python tools/base_sizing.py` (hand numbers), `python tools/base_sizing.py --sim` (128 Gazebo
-runs, about 20 minutes), `python tools/base_sizing.py --markdown` (the two tables below).
+Reproduce: `python docs/reports/2026-12-02-base-sizing/base_sizing.py` (hand numbers; `--markdown` prints the two tables
+below). The 128 Gazebo runs were `python tools/base_sizing.py --sim` at the tag `gazebo-final`.
 Data: `sizing.json`, `sim_results.json`.
 
 ## What was asked

@@ -32,7 +32,7 @@
 // nothing else ("var channels = grayscale ? 1 : 3" in 4.1.0, 4.2.0 and develop). IndustryNav's depth is its
 // own shader drawn into a colour target. docs/unity/python-bridge.md says what building ours needs.
 //
-// Not compiled in Unity yet. Unity API checked against UnityCsReference 6000.3.30f1 (1f5017e) and
+// Compiles in Unity since 10 Dec 2026 (log/LOG.md). Unity API checked against UnityCsReference 6000.3.30f1 (1f5017e) and
 // 6000.0.86f1 (df94b56); ML-Agents API against com.unity.ml-agents release/4.2.0 (82ce499), with 4.1.0
 // (4cd1bad) and develop (4649106) compared file by file.
 

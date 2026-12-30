@@ -20,7 +20,8 @@ also appear in the Discord goals channel through the GitHub webhook.
    - What is still unknown.
 5. **Evidence**: photos, sketches, quotes, screenshots of datasheet tables, attached to the issue.
 6. **If it changes the design**: open a PR updating `params/cart.yaml` or the docs, and add a
-   decision to `log/DECISIONS.md` (project-log skill). Mechanical numbers need Adrian's approval.
+   decision to `log/DECISIONS.md` (project-log skill). A mechanical number no longer waits for approval (D-031):
+   mark it provisional and say why.
 7. **Close** only when Done-when is met. If it cannot be, write why and label `needs-human`.
 
 Agents may do the desk research for a goal; a human signs off on any purchase or design decision.

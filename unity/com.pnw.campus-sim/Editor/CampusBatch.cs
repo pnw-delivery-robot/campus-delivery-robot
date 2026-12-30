@@ -23,7 +23,7 @@
 // Arguments: -outDir <folder> (Screenshot, Report; default <project>/Screenshots), -width <px> -height <px>
 // (Screenshot, default 1920 x 1080), -reportFile <path> (Report; default <outDir>/campus_report.json).
 //
-// NEVER RUN IN UNITY. Unity API checked in UnityCsReference 6000.3.30f1: EditorApplication.Exit(int);
+// Runs in Unity 6000.3.30f1 since 10 Dec 2026 (log/LOG.md). Unity API checked in UnityCsReference 6000.3.30f1: EditorApplication.Exit(int);
 // Application.isBatchMode, dataPath (Runtime/Export/Application/Application.bindings.cs); Camera.Render(),
 // targetTexture (Runtime/Export/Camera/Camera.bindings.cs); RenderTexture(int, int, int), RenderTexture.active,
 // Release() (Runtime/Export/Graphics/Texture.cs, Texture.bindings.cs); Texture2D(int, int, TextureFormat, bool),

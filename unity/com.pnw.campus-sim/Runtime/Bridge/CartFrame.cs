@@ -16,8 +16,8 @@
 // Positive pitch is nose-down in both frames; positive yaw is to the left in the cart's frame and to the
 // right in Unity's (Unity's yaw grows clockwise seen from above).
 //
-// Not run in Unity. The algebra above is checked by hand only; the Mono harness in
-// unity_bridge/tests/csharp/ cannot run it because Quaternion.AngleAxis is native engine code.
+// The algebra above is checked by hand only; the Mono harness in unity_bridge/tests/csharp/ cannot run it
+// because Quaternion.AngleAxis is native engine code.
 
 using UnityEngine;
 
