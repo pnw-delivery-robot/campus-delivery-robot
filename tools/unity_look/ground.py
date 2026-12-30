@@ -392,6 +392,16 @@ def kerb_tops(R, faces, face_n, wide):
     return CHAMF, clean(shapely.difference(shapely.intersection(R, shapely.union_all([band[0], *ends])), CHAMF), 1e-5)
 
 
+def pads_to_the_kerb(car, pads):
+    """The concrete pads at road level, with the asphalt under 0.3 m wide that is left between one and a kerb (a dark wedge otherwise)."""
+    pads = clean(shapely.intersection(car, pads), 0.05)
+    rest = shapely.difference(car, pads)
+    thin = shapely.difference(rest, rest.buffer(-0.15).buffer(0.151)).buffer(1e-3).intersection(car)
+    near = pads.buffer(5e-3)
+    slivers = [q for q in shapely.get_parts(thin) if q.geom_type == "Polygon" and q.area > 1e-3 and q.intersects(near)]
+    return clean(shapely.union_all([pads, *slivers]), 0.05)
+
+
 def build_regions(inp: Inputs):
     t0 = time.time()
     R0 = raised_region(inp)
@@ -487,7 +497,7 @@ def build_regions(inp: Inputs):
         f"lawn under open ground floors {OPEN_SLAB.area:.1f} m2")
     pads_src = [Polygon(sp["pts"]) for sp in inp.extra.get("site_patches", []) if sp.get("material") == "concrete_at_road_level"]
     # 3 cm wider: drawn to a ramp's foot, a centimetre of asphalt was left before it as a dark line
-    PADS = clean(shapely.intersection(CAR, shapely.union_all(pads_src).buffer(0.03, join_style="mitre")), 0.05) if pads_src else Polygon()
+    PADS = pads_to_the_kerb(CAR, shapely.union_all(pads_src).buffer(0.03, join_style="mitre")) if pads_src else Polygon()
     low_src = [Polygon(lp["pts"]) for lp in inp.extra["ground"].get("lawn_at_road_level") or []]
     LOWL = clean(shapely.intersection(shapely.difference(CAR, PADS), shapely.union_all(low_src)), 0.05) if low_src else Polygon()
     ASPH = clean(shapely.difference(CAR, shapely.union(PADS, LOWL)), 1e-4)

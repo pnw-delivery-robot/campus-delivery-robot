@@ -275,8 +275,7 @@ def photo_ramps(entries, f, L):
             if e.get("strip", True):                                # the warning strip lies along the askew foot
                 foot, top, top_b, foot_b = [np.array(q) for q in ramps[-1]["cut"]]
                 foot, foot_b = foot + 0.5 * n, foot_b + 0.5 * n      # (the cut's apron reaches 0.5 m into the road)
-                ramps[-1]["strip_outline"] = [[round(float(c), 3) for c in q] for q in (
-                    foot + (top - foot) * 0.05 / L, foot + (top - foot) * 0.66 / L, foot_b + (top_b - foot_b) * 0.66 / L, foot_b + (top_b - foot_b) * 0.05 / L)]
+                ramps[-1]["strip_outline"] = _square_strip((foot, top, top_b, foot_b), t, n, L)
         if fl:
             for side in (-1, 1):
                 out = t * side
@@ -289,6 +288,15 @@ def photo_ramps(entries, f, L):
                                "length_m": round(1 / k, 4), "width_m": 0.0, "surface_width_m": 0.0, "kind": "flare",
                                "outline": [[round(float(c), 3) for c in q] for q in (A, far, top)], "name": e["name"]})
     return ramps, flares, clear
+
+
+def _square_strip(cut, t, n, L, depth=(0.05, 0.66)):
+    """The warning strip of an askew ramp: a rectangle along the foot (t), as long as fits between the ramp's sides from
+    depth[0] to depth[1] m uphill (n). Cut along the sides it ended in a long point (Unity, 30 Dec 2026)."""
+    foot, top, top_b, foot_b = cut
+    a = max((foot + (top - foot) * d / L) @ t for d in depth)
+    b = min((foot_b + (top_b - foot_b) * d / L) @ t for d in depth)
+    return [[round(float(c), 3) for c in t * s + n * (foot @ n + d)] for s, d in ((a, depth[0]), (a, depth[1]), (b, depth[1]), (b, depth[0]))]
 
 
 def _askew(B, half, n, along, L, past):
@@ -730,12 +738,18 @@ def _cut(g: Ground):
     Squares wholly on one side are merged into rectangles; only squares the edge passes through are cut."""
     if g._cut is not None:
         return g._cut
+    # The squares lie between cell centres (x, y); the outermost reach on to the grid's rim, half a cell out. Without them the raised ground ended
+    # there, with a kerb and 25 cm of asphalt round the whole model: a pale line across every lawn (Unity, 30 Dec 2026).
     f = g.raised
+    f = np.concatenate([1.5 * f[:1] - 0.5 * f[1:2], f, 1.5 * f[-1:] - 0.5 * f[-2:-1]], 0)      # (carried on as straight as it runs)
+    f = np.concatenate([1.5 * f[:, :1] - 0.5 * f[:, 1:2], f, 1.5 * f[:, -1:] - 0.5 * f[:, -2:-1]], 1)
+    x = [X0, *(X0 + (np.arange(W) + .5) * RES).tolist(), X0 + W * RES]
+    y = [Y1, *(Y1 - (np.arange(H) + .5) * RES).tolist(), Y1 - H * RES]
     ins = f >= 0.5
     count = ins[1:, :-1].astype(np.int8) + ins[1:, 1:] + ins[:-1, 1:] + ins[:-1, :-1]
 
     def rects(mask):
-        return [(X0 + (c0 + .5) * RES, X0 + (c1 + .5) * RES, Y1 - (r1 + .5) * RES, Y1 - (r0 + .5) * RES)
+        return [(x[c0], x[c1], y[r1], y[r0])
                 for c0, r0, c1, r1 in rectangles(mask)]
     raised_polys, car_polys, walls = [], [], []
     # Long straight edges along the grid first: where the edge crosses a run of squares at one height (or one
@@ -755,9 +769,8 @@ def _cut(g: Ground):
                 a = c0
                 for c in range(c0 + 1, c1 + 1):                    # split where the height changes
                     if c == c1 or t[c] != t[a]:
-                        xa, xb = X0 + (a + .5) * RES, X0 + (c + .5) * RES
-                        yn, ys = Y1 - (r + .5) * RES, Y1 - (r + 1.5) * RES
-                        yc = yn - float(tv[r, a]) * RES
+                        xa, xb, yn, ys = x[a], x[c], y[r], y[r + 1]
+                        yc = yn - float(tv[r, a]) * (yn - ys)
                         up, down = (xa, xb, yc, yn), (xa, xb, ys, yc)
                         if not north_up:
                             up, down = down, up
@@ -775,9 +788,8 @@ def _cut(g: Ground):
                 a = r0
                 for r in range(r0 + 1, r1 + 1):
                     if r == r1 or t[r] != t[a]:
-                        yb, ya = Y1 - (a + .5) * RES, Y1 - (r + .5) * RES
-                        xw, xe = X0 + (c + .5) * RES, X0 + (c + 1.5) * RES
-                        xc = xw + float(th[a, c]) * RES
+                        yb, ya, xw, xe = y[a], y[r], x[c], x[c + 1]
+                        xc = xw + float(th[a, c]) * (xe - xw)
                         up, down = (xw, xc, ya, yb), (xc, xe, ya, yb)
                         if not west_up:
                             up, down = down, up
@@ -788,7 +800,7 @@ def _cut(g: Ground):
                         a = r
                 done[r0:r1, c] = True
     for r, c in np.argwhere((count > 0) & (count < 4) & ~done).tolist():
-        xw, xe, ys, yn = X0 + (c + .5) * RES, X0 + (c + 1.5) * RES, Y1 - (r + 1.5) * RES, Y1 - (r + .5) * RES
+        xw, xe, ys, yn = x[c], x[c + 1], y[r + 1], y[r]
         P = ((xw, ys), (xe, ys), (xe, yn), (xw, yn))                       # SW, SE, NE, NW: counter-clockwise
         V = (float(f[r + 1, c]), float(f[r + 1, c + 1]), float(f[r, c + 1]), float(f[r, c]))
         I = [v >= 0.5 for v in V]

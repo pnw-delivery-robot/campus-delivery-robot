@@ -279,6 +279,11 @@ extra_paths:
 # they are straight". Positions: 2023 IndianaMap aerial at 15 cm, +/- 0.3 m. What they are: seen in Street
 # View (Jul 2011, worlds_src/street_view/roads_check_2026-12-04.yaml). The graph keeps its nodes and edges.
 path_corrections:
+  - {name: "169th Street, south walk, its end at the model's east edge (1 of 5)", move: [407.8, 433.3], to: [396.0, 433.4], source: "the model ends at x 400 and draws nothing beyond: the walk ended 23 m out there, first along 169th Street and then south. Its last points are put on the part of the walk that is drawn, y 433.4 (2023 IndianaMap aerial at 15 cm, 30 Dec, +/- 0.2 m)"}
+  - {name: "169th Street, south walk, its end at the model's east edge (2 of 5)", move: [417.9, 433.2], to: [397.0, 433.4], source: "the model ends at x 400 and draws nothing beyond: the walk ended 23 m out there, first along 169th Street and then south. Its last points are put on the part of the walk that is drawn, y 433.4 (2023 IndianaMap aerial at 15 cm, 30 Dec, +/- 0.2 m)"}
+  - {name: "169th Street, south walk, its end at the model's east edge (3 of 5)", move: [419.3, 432.7], to: [398.0, 433.4], source: "the model ends at x 400 and draws nothing beyond: the walk ended 23 m out there, first along 169th Street and then south. Its last points are put on the part of the walk that is drawn, y 433.4 (2023 IndianaMap aerial at 15 cm, 30 Dec, +/- 0.2 m)"}
+  - {name: "169th Street, south walk, its end at the model's east edge (4 of 5)", move: [419.9, 431.8], to: [399.0, 433.4], source: "the model ends at x 400 and draws nothing beyond: the walk ended 23 m out there, first along 169th Street and then south. Its last points are put on the part of the walk that is drawn, y 433.4 (2023 IndianaMap aerial at 15 cm, 30 Dec, +/- 0.2 m)"}
+  - {name: "169th Street, south walk, its end at the model's east edge (5 of 5)", move: [420.1, 386.1], to: [399.6, 433.4], source: "the model ends at x 400 and draws nothing beyond: the walk ended 23 m out there, first along 169th Street and then south. Its last points are put on the part of the walk that is drawn, y 433.4 (2023 IndianaMap aerial at 15 cm, 30 Dec, +/- 0.2 m)"}
   - {name: "painted path across the car park north of Porter Hall, west end", move: [68.8, 122.3], to: [68.8, 121.2], source: "2023 IndianaMap aerial at 15 cm, shades lifted, 27 Dec: the ladder's two lines are at y 120.2 and 122.3; the line ran on the north one"}
   - {name: "Founder's Plaza, its end at Woodmar Avenue", move: [-170.5, 46.8], to: [-166.2, 47.5], source: "25 Dec: OpenStreetMap ran it 4 m into Woodmar Avenue, where the 2023 aerial shows no crossing; it ends on the paved verge"}
   - {name: "round the bed by the plaza at (72, 54)", move: [71.8, 53.2], to: [72.4, 51.9], source: "2023 IndianaMap aerial at 15 cm, 25 Dec: the paving's edge bends round the planted bed; the line crossed 1.6 m of the bed"}
@@ -2597,11 +2602,6 @@ site_patches:
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): the car park's exit to Woodmar Avenue, open at road level"
     pts: [[-156.8, -69.2], [-156.69, -69.2], [-156.49, -69.34], [-156.01, -69.74], [-153.0, -72.5], [-152.44, -72.95], [-152.03, -73.17], [-151.59, -73.33], [-151.06, -73.45], [-150.12, -73.6], [-149.58, -73.67], [-149.32, -73.7], [-149.1, -73.7], [-149.1, -80.2], [-156.8, -80.2], [-156.8, -69.2]]
-  - name: "corner of that exit, between the walk's ramp and the kerb"
-    material: concrete_at_road_level
-    exact: true
-    source: "2023 IndianaMap aerial at 15 cm, 30 Dec (+/- 0.3 m): concrete up to the kerb; the model showed asphalt there as a dark notch"
-    pts: [[-151.4, -80.15], [-150.75, -80.15], [-151.3, -80.6], [-151.4, -80.6], [-151.4, -80.15]]
   - name: "asphalt behind that exit"
     material: asphalt
     exact: true
@@ -9094,8 +9094,8 @@ site_patches:
     material: concrete
     exact: true
     keep_trees: true
-    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): back alley, pale worn paving with straight sides, between the garages and the car park's lawn; its surface (gravel or old asphalt) is not readable, and north of y -395 it is lost under trees: not drawn"
-    pts: [[-118, -394.5], [-117.7, -420], [-117.2, -440], [-117.3, -460], [-117.6, -485], [-118.2, -505], [-118.5, -519.9], [-121.2, -519.9], [-120.9, -505], [-120.2, -485], [-120, -460], [-120, -440], [-120.6, -420], [-121.2, -394.5], [-118, -394.5]]
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): back alley, pale worn paving with straight sides, between the garages and the car park's lawn; its surface (gravel or old asphalt) is not readable, and north of y -395 it is lost under trees: not drawn. South of y -430 read again at 46 px/m, 30 Dec (+/- 0.3 m); y -485 to -500 its west edge is in a building's shade: a guess"
+    pts: [[-118, -394.5], [-117.7, -420], [-117.5, -432], [-117.4, -450], [-117.3, -470], [-117.4, -485], [-117.5, -505], [-117.5, -519.9], [-120.1, -519.9], [-120.1, -505], [-120.4, -497], [-120.55, -480], [-120.7, -460], [-120.0, -450], [-119.9, -440], [-120.1, -430], [-120.6, -420], [-121.2, -394.5], [-118, -394.5]]
   - name: "Woodmar Avenue, west side, driveway at y -406"
     material: concrete
     exact: true
@@ -10233,16 +10233,16 @@ ground:
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "Woodmar Avenue and 171st Street, west crossing, south end", from: [-181.4, 41.75], to: [-179.8, 41.55], flares: true,
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
-    - {name: "car park exit to Woodmar Avenue, south side", from: [-152.45, -80.2], to: [-151.75, -80.2],
-       source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
+    - {name: "car park exit to Woodmar Avenue, south side", from: [-152.5, -80.2], to: [-151.05, -80.2],
+       source: "2023 IndianaMap aerial at 15 cm, read at 46 px/m, 30 Dec (+/- 0.2 m): red warning strip; the walk is 1.5 m wide and the kerb begins at its east edge"}
     - {name: "car park exit to Woodmar Avenue, north side", from: [-152.62, -73.11], to: [-151.18, -73.49],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): sidewalk ends at the paved exit"}
     - {name: "Nelson building, crossing south of the door, north kerb", from: [-11.55, -126.5], to: [-5.25, -126.5],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip x -11.5 to -5.2 along the kerb"}
-    - {name: "main drive north of Calumet Hall, west corner", from: [-25.9, -260.85], to: [-23.2, -258.4], foot: photo, along: [-1, 0],
+    - {name: "main drive north of Calumet Hall, west corner", from: [-25.9, -260.85], to: [-23.2, -258.4], foot: photo, along: [-1, 0], past: [0.4, 0.1],
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the kerb is dropped round the corner with a red strip along it. 30 Dec: the foot follows the corner, as a straight line where the photo has a curve, and the slope runs along the walk"}
-    - {name: "main drive north of Calumet Hall, east corner", from: [-12.3, -258.6], to: [-12.3, -260.6],
-       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 18 to 45 px/m, 29 Dec (+/- 0.3 m): the kerb is dropped round the corner with a red strip along it; the ramp is drawn square to the crossing, as people cross: chosen"}
+    - {name: "main drive north of Calumet Hall, east corner", from: [-12.75, -258.9], to: [-11.0, -260.75], foot: photo, along: [1, 0], past: [0.1, 0.4],
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 71 px/m, 30 Dec (+/- 0.3 m): the kerb is dropped round the corner with a red strip along it, from (-13.1, -258.5) through (-11.3, -259.9); the foot follows the corner, as a straight line where the photo has a curve, and the slope runs along the walk, as at the west corner"}
     - {name: "Woodmar Avenue and 169th Street, south crossing, west end", from: [-176.3, 433.1], to: [-176.3, 434.7],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "Woodmar Avenue and 169th Street, south crossing, east end", from: [-166.9, 433.2], to: [-166.9, 434.8],
