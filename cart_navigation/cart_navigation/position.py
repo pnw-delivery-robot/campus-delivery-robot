@@ -22,9 +22,7 @@ from cart_navigation.saved_map import SavedMap, View, seen_from, upright_faces
 from cart_navigation.surroundings import Surroundings
 
 ENOUGH, PLENTY = 40, 100                               # upright points: so many say something; so many say it clearly
-SAME_VIEW = 0.25                                       # m: a cart that drove less than this sees the same as before
 UNSURE = 0.40                                          # m: standard deviation above which the place counts as unknown
-UNCHECKED, CHECKED = .008, .0015                       # m2 a metre by which the wheels can miscount: on their own word, and while what stands round agrees
 LOOKED = 2.0                                           # s of clouds after GPS and the wheels parted, before the lidar is asked which one is right
 SETTLED = 25                                           # fixes in a row, 5 s, until GPS and the wheels count as together again
 CREPT = 0.40                                           # m that GPS has to go another way before it is blamed: an honest receiver can wander 0.2 m
@@ -54,7 +52,7 @@ class Position:
         self.fit, self.upright, self.bad_clouds = 0.0, 0, 0
         self.pulls: deque[np.ndarray] = deque(maxlen=5)
         self.elsewhere: list[tuple[float, float, float]] = []        # (when, x, y) of a place far off that fits well
-        self.elsewhere_at = self.alike_at = NEVER      # alike: two places fitted as well as each other
+        self.elsewhere_at = NEVER
         # doubt: how much speaks against the present place
         self.against, self.doubting, self.best_fit, self.fit_dropped = 0.0, False, 0.0, False
         self.candidate: tuple[float, float, int] | None = None       # (dx, dy, times seen in a row)
@@ -71,7 +69,6 @@ class Position:
         self.split_from: tuple = ()                    # the entry of history from 12 s before that
         self.jumps, self.around = (GpsJumps(), Surroundings()) if witnesses else (None, None)
         self.borne_out_at = NEVER                      # the map or what stands round the cart last agreed with the wheels
-        self.weighed = 0.0                             # m driven at the last cloud that counted
 
     # ---- wheels and gyro ---------------------------------------------------------------------------------------------
 
@@ -91,7 +88,7 @@ class Position:
         self.x = np.array([x + scale * dx, y + scale * dy, heading + turn, scale, bias])
         f = np.eye(5)
         f[X, HEADING], f[Y, HEADING], f[X, SCALE], f[Y, SCALE], f[HEADING, BIAS] = -scale * dy, scale * dx, dx, dy, -dt
-        self.cov = f @ self.cov @ f.T + self._wheel_noise(dt, abs(forward), c, s, CHECKED if self._agree_round_it() else UNCHECKED)
+        self.cov = f @ self.cov @ f.T + self._wheel_noise(dt, abs(forward), c, s)
         self.t += dt
 
     def _agree_round_it(self) -> bool:
@@ -100,8 +97,8 @@ class Position:
         return around is not None and around.agree and around.held_since is not None and self.t - around.held_since > 5.
 
     @staticmethod
-    def _wheel_noise(dt: float, m: float, c: float, s: float, per_metre: float) -> np.ndarray:
-        along, across = per_metre * m + 1e-8, .0004 * m + 1e-8
+    def _wheel_noise(dt: float, m: float, c: float, s: float) -> np.ndarray:
+        along, across = .008 * m + 1e-8, .0004 * m + 1e-8
         q = np.zeros((5, 5))
         q[X, X], q[Y, Y], q[X, Y] = c * c * along + s * s * across, s * s * along + c * c * across, c * s * (along - across)
         q[Y, X] = q[X, Y]
@@ -195,7 +192,7 @@ class Position:
         places = cm.look_round(self.saved, p, self.x, self.cov, z, min(4., max(1.4, 3 * spread)), turn, max(spread, .3))
         good = [q for q in places if q.fit > .5]
         self.bad_clouds = 2
-        if not good or self._gps_says_here() and distance(good[0].state, self.x) > .5:
+        if not good:
             return
         nearest = min(distance(q.state, self.x) for q in good)
         if self.found and nearest > .5:
@@ -204,8 +201,6 @@ class Position:
             self.elsewhere_at = self.t
         best, e = good[0], self._change(good[0])
         alike = _has_twin(best, good[1:])
-        if self._too_little(best, alike):
-            return
         near = e @ np.linalg.solve(self.cov[:3, :3] + np.diag([.01, .01, .0003]), e) < 16
         if near and not alike:
             self._settle(best, "found", e)
@@ -218,12 +213,6 @@ class Position:
 
     def _started_elsewhere(self, p: np.ndarray, z: float, view: View, best: Place) -> bool:
         return len(self.elsewhere) >= 4 and cm.speaks_against(self.saved, p, best.state, z, view, best.fit) < -1.
-
-    def _too_little(self, best: Place, alike: bool) -> bool:
-        """So far off, half a fit is not enough, nor one that had a twin a moment ago."""
-        if alike:
-            self.alike_at = self.t
-        return self.jumps is not None and distance(best.state, self.x) > .5 and (best.fit < .7 or not alike and self.t - self.alike_at < 10.)
 
     def _seen_elsewhere(self, x: float, y: float) -> None:
         """Put down somewhere else than it was told: four times the same place, and it is believed."""
@@ -258,8 +247,6 @@ class Position:
         says = cm.speaks_against(self.saved, p, self.x, z, view, fit)
         if self.gps_trusted and self._gps_puts_it(self.x, .25):
             says = min(says, .6)                       # GPS says the same place: more likely that things here have moved
-            if self._remembered_here():
-                says = min(says, 0.)                   # and so do the wheels, from where it was half a minute ago
             if self.jumps is not None and self.doubting and self.gps_agreed >= 4 * SETTLED:
                 says = min(says, -.3)                  # it stands and doubts, and GPS has said the same for 20 s without parting from the wheels
         if self.upright >= PLENTY:
@@ -267,10 +254,6 @@ class Position:
                 says = max(says, 0.) + 5.              # it fitted well a moment ago and now it does not: something moved the cart
             self.best_fit = max(fit, self.best_fit - .03)
             self.fit_dropped = fit < .75 * self.best_fit
-        if self.jumps is not None and 0 < says < 5.:             # a cart that stands sees the same again: that is no second witness
-            if self.driven - self.weighed < SAME_VIEW:
-                return
-            self.weighed = self.driven
         self.against = min(20., max(0., self.against + says))
         if self.against > 10. and not self.doubting:
             self.doubting, self.candidate = True, None
@@ -278,11 +261,6 @@ class Position:
         if self.against < 4. and self.doubting:
             self.doubting = False
             self._note("here after all")
-
-    def _remembered_here(self) -> bool:
-        """GPS has agreed for 5 s, and the wheels lead here from a place that was sure at least 15 s of driving ago"""
-        known = self.jumps.by_wheels(self.moving, self.wheels, self.driven) if self.jumps is not None and self.gps_agreed >= 25 else None
-        return known is not None and self.moving - self.jumps.places[0][0] > 15. and math.dist(known[0], self.x[:2]) < min(known[1], .5)
 
     def _find_again(self, p: np.ndarray, z: float, view: View, fit: float) -> bool:
         """Looks within 4 m for the place that fits. It must be the only one, fit much better, and be seen twice (once if GPS agrees)."""
@@ -297,8 +275,6 @@ class Position:
             if best.fit > .45:
                 self.against = min(self.against, 5.)   # looked everywhere, and here fits best
             return False
-        if self._gps_says_here():
-            return False                               # GPS has held the cart here all along
         if best.fit < (.5 if gps else .7) or best.fit < fit + .2 or far > 2.3 and best.fit < .85:
             return False
         if cm.speaks_against(self.saved, p, best.state, z, view, best.fit) > -1.:
@@ -310,9 +286,6 @@ class Position:
             return False
         self._settle(best, "found again", moved)
         return True
-
-    def _gps_says_here(self) -> bool:
-        return self.jumps is not None and self.gps_agreed > 10 and self._gps_puts_it(self.x, .35)
 
     def _gps_puts_it(self, x: np.ndarray, within: float) -> bool:
         return self.gps_place is not None and self.t - self.gps_place[0] < 1. and distance(self.gps_place[1], x) < within

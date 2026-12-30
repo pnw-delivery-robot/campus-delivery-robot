@@ -191,7 +191,8 @@ def creep(witnesses):
 def test_gps_that_creeps_away_past_parked_cars_is_found_out():
     before, now = creep(False), creep(True)
     assert not before.sure[-1]                         # without the switch it stands there and calls a person
-    assert now.worst_while_sure() < .5 and now.sure[-1] and now.off[-1] < .3
+    assert now.worst_while_sure() < .5 and now.off[-1] < .3
+    assert all(now.sure[-130:-10])                     # it goes on by the wheels alone, for as long as it would without GPS
     assert any("GPS creeps away" in n for n in now.p.notes)
 
 
