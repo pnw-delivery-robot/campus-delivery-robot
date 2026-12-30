@@ -15,10 +15,16 @@ class Loop:
         k8 = before and (self.t - self.edge_t < 0.5 and not (self.off and self.broken != "OFF wire") or self.broken == "K8 stuck") and self.broken != "K8 dead"
         self.running = k8 and (self.running or self.green or self.broken == "K4 stuck")
         after = k8 or (before and self.broken == "K11 stuck")       # K11's second pole is joined to the same pin (R34)
-        full = self.running or self.broken == "K1 stuck"
-        self.b += ((13.0 if full else 11.6 if k8 and self.broken != "R1 open" else 0.0) - self.b) * (1.0 if full else 0.05 if k8 else 0.01)
+        goal, share = self.precharge(k8)
+        self.b += (goal - self.b) * share
         amps = 0.48 if self.running or self.broken == "S5 stuck" or (k8 and self.broken == "K9 stuck") else 0.0      # K9 bridged: the coils wait only for K11, which comes with K8
         return Seen(before, after, self.b, not self.running and self.broken != "S4 wire", (amps, amps))
+
+    def precharge(self, k8):
+        """V that the big capacitors go to, and which share of the way in one step"""
+        if self.running or self.broken == "K1 stuck":
+            return 13.0, 1.0
+        return (11.6 if self.broken != "R1 open" else 0.0, 0.05) if k8 else (0.0, 0.01)
 
     def go(self, h, seconds, ok=True):
         for _ in range(round(seconds / 0.05)):

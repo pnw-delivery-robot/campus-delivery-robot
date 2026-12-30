@@ -122,10 +122,6 @@ class Wheels:
             self.odometry.lost("a wheel or its encoder had a fault")
         elif None not in s.wheel_rad and self.port.asked:
             self.odometry.wheels(*self.port.asked, *(a * self.cfg.radius for a in s.wheel_rad))
-        if s.target == (0.0, 0.0) or not s.ready:
-            self.odometry.twist.clear()
-        elif self.odometry.twisted():         # the current does not show it: a wheel that loses a third of its counts turns half as fast again
-            self.driver.stop_for("wheels and tilt sensor disagree about a turn: a wheel's encoder loses counts, a wheel spins, or the tilt sensor is wrong")
         return s
 
     def _start_driver(self, now: float) -> None:
@@ -156,7 +152,8 @@ class Wheels:
         was = self.loop.running
         self.loop.tick(self.clocks()[1], s, self.drive)
         if self.loop.running and not was and self.driver.fault.startswith(ESTOP):       # somebody has pressed green: that is the person's act
-            self.heard_zero, self.not_ready, self.start_at = False, self.driver.reset(), self.clocks()[1] + AGAIN
+            self.driver.forget()
+            self.heard_zero, self.starting, self.start_at = False, None, -math.inf
 
     def between(self) -> None:
         """Half way between two ticks: one more pulse, if the last tick was good"""

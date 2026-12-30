@@ -99,18 +99,10 @@ def test_slip_in_curves_and_a_wheel_in_the_air_for_a_moment_are_not_a_fault(seed
     assert cart.longest_gap(start) < .06 and cart.error()[1] < .02
 
 
-@pytest.mark.parametrize("rate,seconds", [(3, .7), (-2, .8)])
-def test_a_shove_that_turns_the_cart_round_is_no_fault(cart, rate, seconds):
+@pytest.mark.parametrize("rate,seconds", [(3, .7), (-2, 1.5), (.8, 5)])
+def test_a_shove_or_a_person_who_turns_the_cart_round_is_no_fault(cart, rate, seconds):
     start = cart.board.now; cart.drive(1, .5); cart.twist = rate; cart.drive(seconds, .5); cart.twist = 0.0; cart.drive(3, .4, -.4 * rate / abs(rate))
     assert cart.longest_gap(start) < .06 and cart.error()[1] < .02
-
-
-@pytest.mark.parametrize("rate,seconds", [(-2, 1.5), (.8, 5)])
-def test_a_person_who_turns_it_round_while_it_stands_is_no_fault_and_while_it_drives_stops_it(cart, rate, seconds):
-    start = cart.board.now; cart.drive(2); cart.twist = rate; cart.drive(seconds); cart.twist = 0.0; cart.drive(3, .4, -.4 * rate / abs(rate))
-    assert cart.longest_gap(start) < .06 and cart.error()[1] < .02
-    cart.twist = rate; cart.drive(seconds, .5)
-    assert "disagree about a turn" in cart.words()      # the same looks like a wheel's encoder that loses counts
 
 
 def test_standing_still_for_long_with_a_sensor_that_repeats_itself_is_fine(cart):

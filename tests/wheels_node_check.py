@@ -177,7 +177,7 @@ class Check:
         self.run(3)
 
     def case(self, name, passed, **more):
-        self.results.append({"case": name, "pass": bool(passed), **{k: round(v, 3) if isinstance(v, float) else v for k, v in more.items()}})
+        self.results.append(case(name, passed, more))
 
     def kill(self, name, act, limit, stands, reason):
         """Do something bad while driving. limit: s until /cmd_vel is zero. stands: s until the wheels stand"""
@@ -193,6 +193,10 @@ class Check:
         said = next((w for w in self.words if reason in w), None)
         self.case(name, driving and cmd <= limit and stood <= stands and not after and (said or not reason), zero_on_cmd_vel_after_s=cmd, allowed_s=limit,
                   wheels_stand_after_s=stood, odom_messages_after=len(after), state=said)
+
+
+def case(name, passed, more):
+    return {"case": name, "pass": bool(passed), **{k: round(v, 3) if isinstance(v, float) else v for k, v in more.items()}}
 
 
 def cpu_seconds(pid):

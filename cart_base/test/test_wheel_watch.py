@@ -80,6 +80,14 @@ def test_a_healthy_wheel_with_a_frozen_current_sensor():
     assert "frozen" in r[-1] and not r[15]
 
 
+@pytest.mark.parametrize("way", [1, -1])
+def test_an_encoder_that_skips_a_third_of_its_counts_and_a_healthy_one(way):
+    for share, stops in ((.67, True), (1.0, False), (1.15, False)):         # 1.15: a motor that makes less volts than the maker says
+        w = WheelWatch()
+        r = [w.update(way * .4, way * .4 * share, k * .05, way * (1.5 + k % 2 / 50), way * (1.5 * 1.3 + 13.9 * .4) / 13.0, 13.0) for k in range(80)]
+        assert ("skips" in r[-1]) == stops and not r[10], (share, r[-1])
+
+
 def test_one_missing_reading_does_not_end_the_excuse_of_a_push():
     w = WheelWatch(); v = 0.75     # 0.25 m/s too fast, the motor brakes
     for k in range(40):

@@ -90,21 +90,35 @@ The pretend board brakes at 2.1 m/s². The real one: nobody knows. The program u
 While relay K8 is in, the motors have power and the brakes are open. The Pi holds it in with a pulse 40 times a second, and `stop_loop.py` gives that pulse from the same loop that talks to
 the motor board, right after its answers. A program that hangs, dies, or no longer knows what the wheels do therefore ends the motors and closes the brakes, without anybody deciding it.
 
-| What breaks | How it is seen | Pulses end after, middle / worst | Most the cart moves until it stands |
+| What breaks | How it is seen | Pulses end after, middle / worst | Most the cart moves, turns until it stands |
 | --- | --- | --- | --- |
-| a wire of the command line to the board, or of its answers | three rounds without a good answer | 0.15 / 0.25 s | 0.32 m |
-| the board dies and goes on pushing | the same | 0.17 / 0.27 s | 0.46 m |
-| one encoder wire | the wheel watch: the current does not fit the speed | 0.30 / 0.70 s | 0.46 m |
-| both encoders at once, at 0.1 m/s | the same, the slowest case | up to 1.05 s | 0.46 m |
-| battery voltage straight on one motor | the same | 0.28 / 0.55 s | 0.46 m |
-| the program hangs or is killed | no pulse comes | 0.06 s | 0.30 m |
+| a wire of the command line to the board, or of its answers | three rounds without a good answer | 0.18 / 0.26 s | 0.34 m, 12 degrees |
+| the board dies and goes on pushing | the same | 0.17 / 0.25 s | 0.35 m, 11 degrees |
+| one encoder's wire, at 0.3 m/s and more | the wheel watch: the current does not fit the speed | 0.25 / 0.42 s | 0.38 m, 30 degrees |
+| the same at 0.1 to 0.2 m/s | the same | 0.37 / 0.6 s | 0.28 m, 42 degrees |
+| both encoders at once, 0.1 m/s and more | the same | 0.3 / 0.7 s | 0.43 m |
+| one or both at a crawl, 0.02 to 0.05 m/s | the same, or the wheel seems to stand | about 1 / 4.7 s | 0.42 m, 46 degrees |
+| battery voltage straight on one motor | the same | 0.28 / 0.45 s | 0.43 m, 49 degrees |
+| an encoder that skips half its counts, at 0.3 m/s and more | over 2 s the motor takes 1.2 A less than its speed explains | 0.3 / 1.5 s | 0.66 m, 22 degrees |
+| the same with a third of its counts | the same | 1.8 / 5.5 s, 1 of 20 not in 14 s | 5 m, 100 degrees, nobody steering |
+| the program hangs or is killed | no pulse comes | none comes; the motors have no power after 0.23 / 0.35 s | 0.39 m, 13 degrees |
 
-After the last pulse the pin OFF drops K8 in about 0.02 s instead of 0.2. **All on a pretend cart written by us** (`test/wired_cart.py`: 60 runs a fault, 0.1 m/s to top speed, slopes, loads;
-`tests/broken_wires_check.py`: the real program in real time). 60 healthy carts with slopes, curves and pushes up to 60 N: no stop for nothing, but a line that spoils one message in five is a fault.
+After the last pulse the pin OFF drops K8 in about 0.02 s instead of 0.2. A program that hangs or is killed can't switch that pin, so then K8 takes its own time (0.09 to 0.35 s here; the
+drawing allows 0.72 s with the slowest parts, which would be about 0.2 m more). **All on a pretend cart written by us** (`test/wired_cart.py`, 20 to 24 runs a row, slopes to 1:12, relays, brakes and
+speed loops drawn anew; `tests/broken_wires_check.py`: the real program in real time). 60 healthy carts, 90 s each, with slopes, curves and pushes up to 60 N: one stop for nothing, in a hard shove that turned it.
 
+- **Not seen:** an encoder that skips a fifth of its counts or less, or a third below 0.3 m/s. The cart then drives faster than asked and pulls to one side. Self-driving, the tilt sensor sees
+  the turn: `/odom` goes silent and the monitor stops the cart, unless both wheels skip the same share. By hand, the person sees it. Nor a board that keeps 0.55 m/s when asked for 0.4.
 - **After such a stop a person looks, calls `/wheels/reset` and presses green.** The program never closes the loop itself. An old command does not count: `/cmd_vel` has to say zero first.
-- **An encoder that breaks while the cart stands** is seen only when it sets off, 0.4 to 0.5 s later.
-- **The computer must keep up.** K8 lets go when a pulse is 0.074 s late (on paper), so `wheels` asks for real-time priority. Without it, it says so, and another program can stop the cart for nothing.
+- **Green opens no brake while the board reports a fault.** If it does not take its settings within 2.5 s after green, the brakes close again and stay so.
+- **A line that spoils about one message in 30** (one round in five) is a fault too.
+- **Pull request 124 has to be in first.** Without it, another program that starts to listen to `/odom` holds this one up for 0.35 to 2 s, K8 lets go, and the cart stops for nothing: 2 of 7 pretend
+  carts within 4 such programs each. With its settings none of 8 carts did, 64 such programs.
+- **The computer must keep up.** K8 lets go 0.074 s after the last pulse in the worst case on paper, and one is due every 0.025 s: a tick may be 0.049 s late. So `wheels` asks for real-time
+  priority. Without it, it says so, and another program can stop the cart for nothing. While it asks the board, pulses go on, for answers that take up to 7 ms each.
+- **Before the first drive, measure two things on the bench:** a motor's resistance (1.30 ohm from the maker; at 2.0 the watch stops healthy carts) and how late the board's current reading is
+  (at 0.1 s late, too). Tune the speed loop first: a lazy one leaves a wheel standing on a ramp.
+- **Pushing the standing cart by hand is a fault after about 1 s.** Red button first.
 - `stop_loop:=false` is for the bench without the stop circuit. The motors then have no second way off.
 
 ## The stop circuit and the driver

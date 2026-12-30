@@ -36,8 +36,6 @@ SAME_LONG, SAME_WAY = 1.0, 0.3  # s and m: the same on a straight way, where onl
 FASTEST_TURN = 4.0      # rad/s that a turn may have when the message carries no yaw rate
 WINDOW = 3.0            # s over which the turning that the wheels claim and the gyro denies is added up
 SPIN = 0.5              # s for which one wheel may spin on the spot at top speed. The wheels then claim a turn of v / track per s that is none
-TWIST = 0.5             # rad within WINDOW. In curves with a fifth of slip it reached 0.24; a wheel that spins at top speed for half a second makes 0.57
-TWIST_PART, TWIST_EVEN = 0.4, 0.6       # s: and in each of the last three parts it turned at least 0.6 of what it did in the strongest one. A shove is shorter
 NOT_MEASURED = 1e6      # variance of what neither sensor sees
 
 
@@ -84,7 +82,6 @@ class Odometry:
         self.turns: deque[tuple[float, float, float]] = deque(maxlen=100)       # (stamp, yaw added up, yaw rate)
         self.waiting: deque[Rolled] = deque(maxlen=10)
         self.apart: deque[tuple[float, float]] = deque()            # (stamp, rad that the wheels claimed and the gyro denied, added up)
-        self.twist: deque[tuple[float, float]] = deque()            # (stamp, rad that the wheels turned it less what the gyro saw, added up)
         self.out: list[Place] = []
         self.offset = self.sent = None                              # ROS time minus steady clock; stamp of the last place sent
         self.wheels_at = self.turn_at = self.sent_at = -math.inf    # steady clock
@@ -202,24 +199,6 @@ class Odometry:
         self.apart.append((r.stamp, (self.apart[-1][1] if self.apart else 0.0) + denied))
         while r.stamp - self.apart[0][0] > WINDOW:
             self.apart.popleft()
-        self.twist.append((r.stamp, (self.twist[-1][1] if self.twist else 0.0) + by_wheels - by_gyro))
-        while r.stamp - self.twist[0][0] > WINDOW:
-            self.twist.popleft()
-
-    def twisted(self) -> bool:
-        """Does the cart keep turning another way than its wheels claim? Then a wheel does not roll as far as its counter says. A shove does it too, but not
-        evenly for 1.2 s. /odom does not go silent for it: heading comes from the gyro anyway"""
-        if not self.twist or abs(self.twist[-1][1] - self.twist[0][1]) < TWIST:
-            return False
-        now, parts, at = self.twist[-1][0], [], len(self.twist) - 1
-        for k in range(1, 4):
-            begin = at
-            while begin > 0 and self.twist[begin][0] > now - k * TWIST_PART:
-                begin -= 1
-            parts.append(self.twist[at][1] - self.twist[begin][1])
-            at = begin
-        least, most = sorted((min(parts), max(parts)), key=abs)
-        return least * most > 0 and least / most > TWIST_EVEN
 
     def _doubt(self) -> None:
         """Do wheels and tilt sensor still tell one story?"""

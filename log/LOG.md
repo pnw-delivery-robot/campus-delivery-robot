@@ -3,10 +3,17 @@
 ## 2026-12-30 (broken wires: the brakes close, and no wheel runs away) · Claude, for Jih · feat/broken-wires
 Goal: from the finished wiring drawing: motor command wires that break must also close the brakes, and a broken encoder wire must not make a wheel run at full speed.
 Did: `cart_base/stop_loop.py`: the pulses that hold relay K8 in come from the loop that talks to the motor board, only after a round of good answers, and stop with any fault of a wheel, an encoder
-or a brake coil. The pin OFF drops K8 in 0.02 s and is tested before every start. Only a person at the green button starts it again.
-Evidence, a pretend cart written by us, never on hardware: `test/test_broken_wires.py` (60 runs a fault) and `tests/broken_wires_check.py` (the real program in real time). Pulses end after 0.15 s
-for the command line, 0.3 s for one encoder wire, 0.7 s at worst when slow; the cart moves 0.46 m at most until it stands. 60 healthy carts, no stop for nothing.
-Not connected: the roll watch and the brake test before a trip. Not known: whether K8 really lets go in 0.02 s, and how often a real Pi is late with a pulse.
+or a brake coil. The pin OFF drops K8 in 0.02 s and is tested before every start. Only a person at the green button starts it again. `wheel_watch.py` also averages the current over 2 s: an encoder that
+skips counts makes the motor turn faster than it says, and then it takes less current than its speed explains.
+Two attacks by other agents: 8 and 7 points. Fixed: green opened the brakes for 2.6 s while the board reported a fault; a board that takes 2 ms or more per answer could not start; a dead encoder at a crawl;
+an encoder that skips counts. A first rule for that one compared wheels and tilt sensor; it stopped carts that only slip, so the current rule took its place.
+Evidence, a pretend cart written by us, never on hardware: `test/test_broken_wires.py` and `tests/broken_wires_check.py` (the real program in real time), 20 to 24 more runs a fault for the table in
+`cart_base/README.md`. Pulses end after 0.26 s at worst for the command line, 0.42 s for one encoder wire at driving speed, some seconds at a crawl; it moves 0.43 m at most until it stands.
+60 healthy carts, 90 s each: one stop for nothing, in a hard shove.
+Needs pull request 124 first: a program that starts to listen holds up the pulses otherwise, and the cart stops for nothing.
+Not seen: a fifth of the counts lost, or a third below 0.3 m/s. Not connected: the roll watch and the brake test before a trip. Not known: whether K8 really lets go in 0.02 s, how often a real Pi is
+late with a pulse, how late the board's current reading is.
+
 ## 2026-12-30 (the wheels tell where the cart went) · Claude, for Jih · feat/wheels
 Goal: Jih, 29 Dec: "Build them one at a time with replayable tests. Fix route_feed so it waits for Start".
 Did: `cart_base` is a ROS package with one program, `wheels`: `/odom` and its transform, distance from the wheel counts, heading from the tilt sensor's gyro. Any doubt means silence, and the safety monitor stops the cart. The motors stay off unless started with `drive:=true`. The heartbeat relay, brake watch and roll watch are NOT connected yet.

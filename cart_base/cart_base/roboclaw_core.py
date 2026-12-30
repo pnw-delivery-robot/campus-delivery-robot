@@ -197,6 +197,12 @@ class Driver:
         self._watch_anew()
         return self.start()
 
+    def forget(self):
+        """The person's act was the green button: the fault goes, and starting() is still to come"""
+        self._watch_anew()
+        self._clear()
+        self.started = False
+
     def save_settings(self):
         """Once, on the bench: so that a RoboClaw that restarts comes back WITH its timeout."""
         return self.link.write(WRITE_NVM, struct.pack(">I", 0xE22EAB7A))
@@ -218,31 +224,22 @@ class Driver:
         s.target = target
         got, asked, faults, all_read = self._read_all(t, s) if sent else (None, t, [], False)
         s.odom_ok = self._odometry(got, asked, s)
-        bad_link = not sent or not all_read
-        self.bad = self.bad + 1 if bad_link else 0
-        self.loose = self.loose + 1 if bad_link else max(0.0, self.loose - c.bad_share)
+        bad_link = self._count_bad(sent and all_read)
         if self.started and not self.fault:
             self._look_for_faults(t, faults, s.volts)
-        # Also before start() and after an E-stop: green closes the loop first, and from then on a shorted transistor or a lying encoder drives.
-        if ESTOP in faults and not self.wheel_off:          # the motors are off the RoboClaw: nothing to compare
-            self._watch_anew()
-        elif not self.wheel_off and not (bad_link and (self.fault or not self.started)):    # a silent RoboClaw has a rule of its own
-            self._wheels(t, target, s)
+        if not self.wheel_off:
+            self._look_at_wheels(t, target, s, ESTOP in faults, bad_link and (self.fault or not self.started))
         s.standstill = self._stands_still(t, got, s)
         s.odom, s.fault, s.ready = self.odom, self.fault, self.started and not self.fault
         # A fault that the board reports counts before start() too: green could close the loop, and with free motors nothing but the brakes holds the cart.
-        s.beat_ok = (self.bad < c.bad_ticks and not self.wheel_off and not self._board_faults(faults)
-                     and (not self.fault or self.fault.startswith(ESTOP)))              # an E-stop opened the loop already
-        s.fault = s.fault or "; ".join(self._board_faults(faults))
+        reported = [f for f in faults if f not in (ESTOP, "no status")]
+        s.beat_ok = self.bad < c.bad_ticks and not self.wheel_off and not reported and (not self.fault or self.fault.startswith(ESTOP))   # an E-stop opened the loop already
+        s.fault = s.fault or "; ".join(reported)
         return s
 
     def stop_for(self, why):
         """A reason from outside this driver, for a person to look at"""
         self._latch(why)
-
-    @staticmethod
-    def _board_faults(faults):
-        return [f for f in faults if f != ESTOP and f != "no status"]
 
     # ---- parts of a tick
     def _may_go(self, t):
@@ -250,6 +247,11 @@ class Driver:
         late = self.t is not None and t - self.t > self.c.command_age
         fresh = self.cmd_t is not None and 0 <= t - self.cmd_t < self.c.command_age
         return self.started and not self.fault and fresh and not late
+
+    def _count_bad(self, good):
+        self.bad = 0 if good else self.bad + 1
+        self.loose = max(0.0, self.loose - self.c.bad_share) if good else self.loose + 1
+        return not good
 
     def _read_all(self, t, s):
         """Reads everything, always in this order, into `s`. Returns (encoder counts or None, their time, faults of the status, was every reply good)."""
@@ -375,6 +377,13 @@ class Driver:
         self.odom = (x + ds * math.cos(yaw + dyaw / 2), y + ds * math.sin(yaw + dyaw / 2), math.atan2(math.sin(yaw + dyaw), math.cos(yaw + dyaw)))
         return True
 
+    def _look_at_wheels(self, t, target, s, motors_off, silent):
+        """Also before start() and after an E-stop: green closes the loop first, and from then on a shorted transistor or a lying encoder drives."""
+        if motors_off:                                      # off the RoboClaw: nothing to compare
+            self._watch_anew()
+        elif not silent:                                    # a silent RoboClaw has a rule of its own
+            self._wheels(t, target, s)
+
     def _wheels(self, t, target, s):
         for i, name in enumerate(("left", "right")):
             try:
@@ -385,14 +394,21 @@ class Driver:
                 self.fault = f"{name}: {why}" if not self.fault or self.fault.startswith(ESTOP) else self.fault
                 self.wheel_off = True
                 self._send_off()                        # now, not at the next tick. A shorted transistor does not listen: K8 is for that
-            # The speed rule is blind under 0.15 m/s. These two are not. Asked to roll 4 cm, for 1 s at least, and no movement at all:
-            asleep = abs(target[i]) >= 0.01 and s.speed[i] is not None and abs(s.speed[i]) < min(0.01, abs(target[i]) / 2)        # one count in a tick reads as 0.006
-            since, asked, before = self.dead_since[i] or (t, 0.0, t)
-            self.dead_since[i] = (since, asked + abs(target[i]) * (t - before), t) if asleep else None
-            if asleep and t - since >= 1.0 and asked >= 0.04:
-                a = s.amps[i]
-                self._latch(f"{name} wheel stands still" + (" at high current: jammed or brake clamped" if a and abs(a) > 1.5 else ": motor, wire or encoder"))
-        # Told to stand, and rolling all the same: the board acknowledges speeds and does not carry them out, or the motors can't hold the cart.
+            self._asleep(i, name, t, abs(target[i]), s)
+        self._creeps(t, target, s)
+
+    # The speed rule is blind under 0.15 m/s. These two are not.
+    def _asleep(self, i, name, t, target, s):
+        """Asked to roll 12 cm, for 1 s at least, and no movement at all"""
+        asleep = target >= 0.01 and s.speed[i] is not None and abs(s.speed[i]) < min(0.01, target / 2)      # one count in a tick reads as 0.006
+        since, asked, before = self.dead_since[i] or (t, 0.0, t)
+        self.dead_since[i] = (since, asked + target * (t - before), t) if asleep else None
+        if asleep and t - since >= 1.0 and asked >= 0.12:
+            a = s.amps[i]
+            self._latch(f"{name} wheel stands still" + (" at high current: jammed or brake clamped" if a and abs(a) > 1.5 else ": motor, wire or encoder"))
+
+    def _creeps(self, t, target, s):
+        """Told to stand, and rolling all the same: the board acknowledges speeds and does not carry them out, or the motors can't hold the cart"""
         creeps = self.started and target == (0.0, 0.0) and None not in s.speed and max(map(abs, s.speed)) > CREEP
         self.creeps_since = (self.creeps_since if self.creeps_since is not None else t) if creeps else None
         if creeps and t - self.creeps_since >= 1.0:

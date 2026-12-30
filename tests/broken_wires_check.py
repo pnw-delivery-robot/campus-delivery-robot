@@ -9,6 +9,7 @@ The pins are a piece of shared memory: the program runs as it is, only its class
 """
 from __future__ import annotations
 
+import importlib
 import json
 import mmap
 import multiprocessing
@@ -30,6 +31,12 @@ SIZE, KEPT = 65536, 8000                               # bytes; changes of the p
 EARLY = 0.074                                          # s without a change after which the worst K8 lets go (cart-electrical, notes/pi-program.md)
 
 
+def put(memory, at, form, *values):
+    """In one copy. struct.pack_into clears the place first, and the other program then reads a button that nobody pressed"""
+    new = struct.pack(form, *values)
+    memory[at:at + len(new)] = new
+
+
 class SharedPins:
     """What the program sees instead of the Pi's pins"""
 
@@ -42,19 +49,25 @@ class SharedPins:
         if pulse != self.last:
             self.last, self.n = pulse, self.n + 1
             now = time.monotonic()
-            struct.pack_into("=d", self.m, 0, now)
-            struct.pack_into("=Q", self.m, 24, self.n)
-            struct.pack_into("=d", self.m, 64 + 8 * (self.n % KEPT), now)
-        struct.pack_into("=BB", self.m, 8, pulse, off)
+            put(self.m, 0, "=d", now)
+            put(self.m, 24, "=Q", self.n)
+            put(self.m, 64 + 8 * (self.n % KEPT), "=d", now)
+        put(self.m, 8, "=BB", pulse, off)
 
     def read(self): return tuple(bool(b) for b in self.m[10:12])
     def coils(self): return struct.unpack_from("=ff", self.m, 12)
     def close(self): self.write(1, 1)
 
 
+# Not through shared memory: there a program that starts to listen to /odom holds up whoever sends it for 1/3 s and more, and K8 lets go after 0.074 s. Pull request 124
+# does this for the whole cart; without it, the cart stops for nothing now and then when another program starts.
+NETWORK_ONLY = {"FASTDDS_BUILTIN_TRANSPORTS": "UDPv4", "ROS_AUTOMATIC_DISCOVERY_RANGE": "SUBNET"}
+
+
 def program():
-    from cart_base import stop_loop, wheels_node
-    wheels_node.Board = stop_loop.Board = SharedPins
+    stop_loop, wheels_node = (importlib.import_module(f"cart_base.{x}") for x in ("stop_loop", "wheels_node"))
+    for part in (stop_loop, wheels_node):
+        vars(part)["Board"] = SharedPins
     sys.argv = sys.argv[:1] + sys.argv[2:]
     wheels_node.main()
 
@@ -63,13 +76,13 @@ if __name__ == "__main__" and "--program" in sys.argv[:2]:
     program()
     sys.exit()
 
-import rclpy  # noqa: E402
-from geometry_msgs.msg import Twist  # noqa: E402
-from rclpy.qos import DurabilityPolicy, QoSProfile  # noqa: E402
-from std_msgs.msg import String  # noqa: E402
-from std_srvs.srv import Trigger  # noqa: E402
-from wheels_node_check import packets  # noqa: E402
-from wired_cart import WiredBoard  # noqa: E402
+import rclpy  # noqa: E402 - the program under test above runs without these
+from geometry_msgs.msg import Twist  # noqa: E402 - the program under test above runs without these
+from rclpy.qos import DurabilityPolicy, QoSProfile  # noqa: E402 - the program under test above runs without these
+from std_msgs.msg import String  # noqa: E402 - the program under test above runs without these
+from std_srvs.srv import Trigger  # noqa: E402 - the program under test above runs without these
+from wheels_node_check import case, packets  # noqa: E402 - the program under test above runs without these
+from wired_cart import WiredBoard  # noqa: E402 - the program under test above runs without these
 
 
 class Cart:
@@ -81,7 +94,6 @@ class Cart:
         self.fd, program_side = os.openpty()
         self.port, self.m = os.ttyname(program_side), mmap.mmap(os.open(self.pins, os.O_RDWR), SIZE)
         self.b = WiredBoard(k8=(EARLY, .02))
-        self.gaps = []
         for loop in (self._serve, self._world):
             threading.Thread(target=loop, daemon=True).start()
 
@@ -94,7 +106,7 @@ class Cart:
                 self.b.off_at = self.b.now
             self.b.pin, self.b.off = pulse, off
             self.b.step(.002)
-        struct.pack_into("=BBff", self.m, 10, not self.b.button, self.b.k8(), *((.40, .41) if self.b.k4 else (0.0, 0.0)))
+        put(self.m, 10, "=BBff", not self.b.button, self.b.k8(), *((.40, .41) if self.b.k4 else (0.0, 0.0)))
 
     def _world(self):
         while not self.over:
@@ -126,6 +138,7 @@ class Cart:
 class Check:
     def __init__(self, folder):
         self.folder, self.results = folder, []
+        os.environ.update(NETWORK_ONLY)
         rclpy.init()
         self.node = rclpy.create_node("broken_wires_check")
         self.cmd = self.node.create_publisher(Twist, "/cmd_vel", 1)
@@ -168,7 +181,7 @@ class Check:
             rclpy.spin_once(self.node, timeout_sec=.005)
 
     def case(self, name, passed, **more):
-        self.results.append({"case": name, "pass": bool(passed), **{k: round(v, 3) if isinstance(v, float) else v for k, v in more.items()}})
+        self.results.append(case(name, passed, more))
 
     def broken(self, name, act, within, way):
         cart = self.begin()
@@ -183,11 +196,14 @@ class Check:
 
 def checks(c, busy):
     cart = c.begin()
+    began = cart.b.now
     c.run(60, lambda: not cart.b.k4)
-    at = [a for a in cart.changes() if a > cart.b.now - 64]
+    at = [a for a in cart.changes() if a > began]
+    if not cart.b.k4 and cart.b.off_at > at[-1]:        # it came too late, saw that K8 had gone, and gave no more
+        at.append(cart.b.off_at)
     gaps = [b - a for a, b in zip(at, at[1:])]
     c.case("a minute of driving: K8 stays in, even the one that lets go first", cart.b.k4 and cart.b.v[0] > .5 and "stop circuit closed" in c.words,
-           longest_wait_between_changes_s=max(gaps), k8_lets_go_after_s=EARLY, usual_s=sorted(gaps)[len(gaps) // 2], state=c.words)
+           longest_wait_between_changes_s=max(gaps, default=None), drove_s=cart.b.now - began, k8_lets_go_after_s=EARLY, usual_s=sorted(gaps)[len(gaps) // 2] if gaps else None, state=c.words)
     late = .1 if busy else 0.0
     c.broken("the command wire breaks", lambda b: b.cut.add("to board"), .4 + late, .45)
     c.broken("the answer wire breaks", lambda b: b.cut.add("from board"), .4 + late, .45)
@@ -199,11 +215,16 @@ def checks(c, busy):
     c.broken("the program hangs", signal.SIGSTOP, .2 + late, .35)
 
 
+def work():
+    while True:
+        pass
+
+
 def main():
     busy = "--busy" in sys.argv
     if busy:
         for _ in range(os.cpu_count()):
-            multiprocessing.Process(target=lambda: [None for _ in iter(int, 1)], daemon=True).start()
+            multiprocessing.Process(target=work, daemon=True).start()
     c = Check(Path(tempfile.mkdtemp(prefix="broken_wires_")))
     try:
         checks(c, busy)

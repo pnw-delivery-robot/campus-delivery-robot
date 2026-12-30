@@ -20,7 +20,7 @@ DT = .001
 class WiredBoard(FakeRoboClaw):
     """cut: names of broken wires. "to board", "from board", "encoder left A/B/supply", "encoder right ...". rub: {"left": 1} 12 V on that motor's wire"""
 
-    def __init__(self, seed=0, slope=0.0, k8=(.20, .02), c1=.36, dead="off", kp=1.0, ki=6.0):
+    def __init__(self, slope=0.0, k8=(.20, .02), c1=.36, dead="off", kp=1.0, ki=6.0):
         super().__init__(saved_timeout=3)
         self.cut, self.rub, self.slope, self.k8_after, self.k8_off, self.c1, self.how_dead, self.killed = set(), {}, slope, *k8, c1, dead, False
         self.v, self.true, self.ref, self.sum, self.given, self.current = [0., 0.], [0., 0.], [0., 0.], [0., 0.], [0., 0.], [0., 0.]
@@ -91,29 +91,39 @@ class WiredBoard(FakeRoboClaw):
         for _ in range(round(dt / DT)):
             self._step(DT)
 
+    def _amps(self, i, dt):
+        """A through the motor; `current` is what the board measures of it"""
+        w, rub = self.v[i] / R, self.rub.get(("left", "right")[i])
+        if not self.k4:
+            self.given[i], self.sum[i], self.ref[i], self.current[i] = 0.0, 0.0, 0.0, 0.0
+            return -KE * w / (OHM + 1.5)
+        limit, duty = 6.0 if self.limit[i] else 30.0, self._duty(i, dt)
+        amps = (duty * 13.0 - KE * w) / OHM
+        if abs(amps) > limit and not self.killed:
+            amps = math.copysign(limit, amps)
+            duty = (amps * OHM + KE * w) / 13.0
+        self.given[i], self.current[i] = duty, 0.0 if rub else amps
+        return (13.0 * rub - KE * w) / OHM if rub else amps
+
+    def _count(self, i, side, dt):
+        self.true[i] += self.v[i] * PER_M * dt
+        lost = [f"encoder {side} {x}" in self.cut for x in ("A", "B", "supply")]
+        if lost[2] or lost[0] and lost[1]:
+            return
+        if lost[0] or lost[1]:                          # one track alone only steps to and fro
+            self.enc[i] += (int(self.true[i] / 2) % 2) - self.jitter[i]
+            self.jitter[i] = int(self.true[i] / 2) % 2
+        else:
+            self.enc[i] += self.v[i] * PER_M * dt * self.kept[i]
+
     def _step(self, dt):
         self.now += dt
         self._circuit(dt)
         if self.timeout and self.now - self.last_rx > self.timeout / 10 and not self.killed:
             self.target, self.timed_out = [0, 0], True
         torque, hold = [], []
-        for i, side in enumerate(("left", "right")):
-            w = self.v[i] / R
-            if self.k4:
-                limit = 6.0 if self.limit[i] else 30.0
-                duty = self._duty(i, dt)
-                amps = (duty * 13.0 - KE * w) / OHM
-                if abs(amps) > limit and not self.killed:
-                    amps = math.copysign(limit, amps)
-                    duty = (amps * OHM + KE * w) / 13.0
-                self.given[i] = duty
-                self.current[i] = amps
-                if self.rub.get(side):
-                    self.current[i], amps = 0.0, (13.0 * self.rub[side] - KE * w) / OHM
-            else:
-                self.given[i], self.sum[i], self.ref[i], self.current[i] = 0.0, 0.0, 0.0, 0.0
-                amps = -KE * w / (OHM + 1.5)
-            torque.append(KT * amps + M * G * self.slope * R / 2 + self.push[i] * R)
+        for i in (0, 1):
+            torque.append(KT * self._amps(i, dt) + M * G * self.slope * R / 2 + self.push[i] * R)
             hold.append(FRICTION + M * G * ROLL * R / 2 + (2.0 if self.clamped else 0.0))
         f = [(q - math.copysign(h, x)) / R if abs(x) > 1e-3 else math.copysign(max(0.0, abs(q) - h), q) / R for q, h, x in zip(torque, hold, self.v)]
         m, j = M + 2 * ROTOR / R ** 2, YAW_I + ROTOR / R ** 2 * T ** 2 / 2
@@ -124,15 +134,7 @@ class WiredBoard(FakeRoboClaw):
         self.yaw += (self.v[1] - self.v[0]) / T * dt
         before = list(self.enc)
         for i, side in enumerate(("left", "right")):
-            self.true[i] += self.v[i] * PER_M * dt
-            lost = [f"encoder {side} {x}" in self.cut for x in ("A", "B", "supply")]
-            if lost[2] or lost[0] and lost[1]:
-                pass
-            elif lost[0] or lost[1]:                    # one track alone only steps to and fro
-                self.enc[i] += (int(self.true[i] / 2) % 2) - self.jitter[i]
-                self.jitter[i] = int(self.true[i] / 2) % 2
-            else:
-                self.enc[i] += self.v[i] * PER_M * dt * self.kept[i]
+            self._count(i, side, dt)
         k = dt / .01                                    # the board's own speed measurement, over 10 ms
         self.seen = [s + k * ((e - b) / dt - s) for s, e, b in zip(self.seen, self.enc, before)]
         self.speed = [x * PER_M for x in self.v]
@@ -174,10 +176,10 @@ class Pins:
 
 
 class WiredCart:
-    def __init__(self, late=0.0, kind=WiredBoard, **board):
+    def __init__(self, late=0.0, kind=WiredBoard, seed=0, **board):
         """late: s, how unevenly the ticks come"""
         import random
-        self.g, self.late = random.Random(board.get("seed", 0)), late
+        self.g, self.late = random.Random(seed), late
         self.board = kind(**board)
         self.loop = StopLoop(Pins(self.board))
         self.w = Wheels(lambda: self.board, Config.from_params(CART), lambda: (1.8e9 + self.board.now, self.board.now), True, self.loop)

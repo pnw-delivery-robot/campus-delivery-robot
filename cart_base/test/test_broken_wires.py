@@ -139,25 +139,46 @@ def test_a_board_that_does_not_take_its_settings_is_cut_off_after_green(command)
     assert c.board.clamped                              # it takes them now, and still nobody has looked
 
 
-@pytest.mark.parametrize("v,kept", [(.55, .67), (.55, .75), (.4, .6), (.3, .6), (.2, .5)])
-def test_a_wheel_that_loses_some_of_its_counts_turns_the_cart_and_the_tilt_sensor_sees_it(v, kept):
+@pytest.mark.parametrize("wheels", [(0,), (1,), (0, 1)])
+@pytest.mark.parametrize("v,kept", [(.55, .7), (.4, .6), (.3, .6), (.2, .5)])
+def test_a_wheel_that_loses_some_of_its_counts(v, kept, wheels):
+    def skip(b):
+        for i in wheels:
+            b.kept[i] = kept
     c = WiredCart()
     c.tilt = True
-    r = c.go(v).fault(lambda b: b.kept.__setitem__(0, kept), 12)
-    assert r["pulses"] and r["pulses"] < 6 and r["turned"] < 75 and "tilt sensor" in r["words"], r
-    c.board.kept = [1.0, 1.0]
-    c.board.green = True
+    r = c.go(v).fault(skip)
+    assert r["pulses"] and r["pulses"] < 2 and r["way"] < 1.4 and r["turned"] < 50 and "skips counts" in r["words"], r
+    c.board.kept, c.board.green = [1.0, 1.0], True
     assert c.run(30).board.clamped                      # only after a person's reset
 
 
-def test_healthy_curves_with_the_tilt_sensor():
-    for g, c in carts(6, 5):
-        c.tilt = True
-        c.go()
-        for _ in range(15):
-            c.ask = g.choice([.55, .3, .1]), g.choice([0, .4, -.8])
-            c.run(4)
-            assert c.loop.running and not c.w.odometry.reason, c.w.words()
+def test_an_encoder_that_loses_counts_now_and_then():
+    c = WiredCart().go(.55)
+    for i in range(120):
+        c.board.kept[0] = .6 if i % 24 < 12 else 1.0
+        c.run(.05)
+    assert not c.loop.running and "encoder" in c.w.words()
+
+
+@pytest.mark.parametrize("slope", [.083, -.083, 0])
+def test_a_wheel_that_waits_before_it_crawls_is_healthy(slope):
+    for v in (.02, .03, .05):
+        for kp, ki in ((.3, 1), (1, 1.5), (3, 1.1)):
+            c = WiredCart(slope=slope, kp=kp, ki=ki).go(.55)
+            c.ask = v, 0
+            assert c.run(8).loop.running, (v, slope, kp, ki, c.w.words())
+
+
+def test_a_slow_board_starts_again_after_red_and_green():
+    c = WiredCart(kind=SlowBoard, k8=(.09, .02))
+    c.board.thinks = .007
+    c.go(.55)
+    c.fault(lambda b: setattr(b, "button", True), 2)
+    c.board.button = False
+    c.run(30)
+    c.board.green = True; c.run(.3); c.board.green = False; c.ask = (0, 0); c.run(3); c.ask = (.55, 0); c.run(3)
+    assert c.board.v[0] > .5, c.w.words()
 
 
 @pytest.mark.parametrize("wires", COUNTS)
@@ -230,7 +251,7 @@ def test_the_kernel_gets_the_pins_it_should(monkeypatch):
     """The bytes for linux/gpio.h, and two bits of 12 V sense out of its answer"""
     asked = []
 
-    def ioctl(fd, request, data):
+    def ioctl(_fd, request, data):
         asked.append((request, bytes(data)))
         if request == stop_loop.GET_LINE:
             data[-4:] = struct.pack("i", 40 + len(asked)); data[588:592] = struct.pack("i", 40 + len(asked))
@@ -238,7 +259,7 @@ def test_the_kernel_gets_the_pins_it_should(monkeypatch):
             data[:8] = struct.pack("Q", 0b10)
     monkeypatch.setattr(stop_loop.fcntl, "ioctl", ioctl)
     monkeypatch.setattr(stop_loop, "find_chip", lambda label: 9)
-    monkeypatch.setattr(stop_loop.os, "close", lambda fd: None)
+    monkeypatch.setattr(stop_loop.os, "close", lambda _fd: None)
     b = stop_loop.Board()
     assert struct.unpack_from("2I", asked[0][1]) == (17, 27) and struct.unpack_from("2I", asked[1][1]) == (23, 24)
     assert b.read() == (False, True)
