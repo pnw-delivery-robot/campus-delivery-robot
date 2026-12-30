@@ -45,7 +45,8 @@ import campus_ground as cg  # noqa: E402
 import campus_furniture  # noqa: E402
 import campus_buildings as cb  # noqa: E402
 import campus_paint  # noqa: E402
-import campus_join  # noqa: E402 - the path is set above
+import campus_join  # noqa: E402 - see above
+import campus_ramp_links  # noqa: E402 - the path is set above
 import campus_looks  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -636,7 +637,11 @@ def main() -> None:
     details = {"buildings": {}, "furniture": [], "structures": []} if a.no_details else cb.load(Path(a.details))
 
     # --- route graph ----------------------------------------------------------------------
-    edges = build_graph(paths, nodes)
+    walk_lines = [(kind(p), WALK_WIDTH.get(kind(p), 2.0), [nodes[n] for n in p["n"]])
+                  for p in paths if kind(p) in GRAPH_KINDS and not p.get("graph_only")]
+    ground = cg.build(extra, walk_lines, buildings)
+    # the lines are the walks' middles; the graph's links go up the curb ramps beside them
+    edges, graph_nodes = campus_ramp_links.lead(build_graph(paths, nodes), nodes, ground.ramps, lambda x, y: ground.height(x, y) < ground.curb / 2)
     # Links that run through a building the cart cannot enter. OpenStreetMap maps PNW's indoor ways (Peregrine
     # Path north of the Student Union) as footways through the buildings. Jih, 9 Dec 2026: the cart never goes
     # indoors. Such a link keeps its id and gets `indoor: true`; no route is planned over it.
@@ -663,7 +668,7 @@ def main() -> None:
     def nearest_node(poly):
         best = None
         for n in gnodes:
-            x, y = nodes[n]
+            x, y = graph_nodes[n]
             d = min(seg_point_dist(a, b, (x, y)) for a, b in zip(poly[:-1], poly[1:]))
             if best is None or d < best[0]:
                 best = (d, n)
@@ -688,7 +693,7 @@ def main() -> None:
         if names:
             props["metadata"] = {"name": names[0]}
         feats.append({"type": "Feature", "properties": props,
-                      "geometry": {"type": "Point", "coordinates": [round(c, 2) for c in nodes[n]]}})
+                      "geometry": {"type": "Point", "coordinates": [round(c, 2) for c in graph_nodes[n]]}})
     eid = len(gnodes)
     adj = {}
     edge_rows = []
@@ -721,10 +726,7 @@ def main() -> None:
     sun, sdir, amb, bg = LIGHTING[a.lighting]
     links = []
     photo = a.ground == "photo"
-    walk_lines = [(kind(p), WALK_WIDTH.get(kind(p), 2.0), [nodes[n] for n in p["n"]])
-                  for p in paths if kind(p) in GRAPH_KINDS and not p.get("graph_only")]
     graph_lines = [[nodes[n] for n in p["n"]] for p in paths if p.get("graph_only")]
-    ground = cg.build(extra, walk_lines, buildings)
     rich = photo and not a.plain_looks           # building fronts, shaped tree crowns, a sky (looks only)
     unknown = set(details["buildings"]) - {b.get("name") for b in buildings}
     assert not unknown, f"building details for buildings that do not exist: {sorted(unknown)}"
@@ -935,7 +937,7 @@ def main() -> None:
         for _, poly, _ in route:
             ax.plot(*zip(*poly), color="#e63946", lw=3.2, zorder=4)
         for label, ep in endpoints.items():
-            x, y = nodes[ep["osm_node_index"]]
+            x, y = graph_nodes[ep["osm_node_index"]]
             ax.plot(x, y, "o", color="#1d3557", ms=7, zorder=6)
             ax.annotate(label, (x, y), xytext=(6, 6), textcoords="offset points", fontsize=8, weight="bold", zorder=6)
         ax.set_aspect("equal")

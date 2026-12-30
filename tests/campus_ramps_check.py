@@ -59,7 +59,7 @@ def in_its_kerb(r, raised):
             out.append(("foot", b, f"{off:.1f} m in front of the kerb beside it ({name})"))
         elif off < -BEHIND:
             out.append(("foot", b, f"{-off:.1f} m behind the kerb beside it ({name})"))
-    T = b + u * (r["length_m"] + 0.4)                            # level paving must go on past the ramp's top
+    T = b + u * (r["length_m"] + cg.TOP_CLEAR_M + 0.4)                            # level paving must go on past the ramp's top
     if sum(cg._field_at(raised, *(T + n * c)) < 0.5 for c in (-w / 4, 0.0, w / 4)) > 1:
         out.append(("top", b, f"its top hangs over road level ({name})"))
     return out
