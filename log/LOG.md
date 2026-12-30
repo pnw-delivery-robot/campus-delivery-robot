@@ -7,6 +7,13 @@ Found: the campus map's metres are 0.44 % short north to south (1.35 m between t
 Evidence, NOT TESTED ON HARDWARE, a made-up receiver only: 85 tests, `tests/gps_node_check.py` 17 of 17. With `cart_position`, no lidar, 80 s: 28 mm off at most when checked. A second agent attacked it: five faults, mended; the open ones are on the page.
 Next: corrections (an agreement with InCORS, a phone's internet, a ready-made client), then the campus check in `cart_sensors/docs/gps.md`.
 
+## 2026-12-30 (the route waits for Start) · Claude, for Jih · fix/route-waits-for-start
+Goal: Jih, 29 Dec: "Build them one at a time with replayable tests. Fix route_feed so it waits for Start".
+Did: `route_feed` listens to hand_drive's lock. Before Start it sends Nav2 nothing, for as long as it takes. When somebody takes the cart on the way, Nav2's goal is taken back; after the next Start the cart goes on from where it stands on the route.
+Found on the way and mended: a call to a person for nothing when the last missing thing came just at 40 s; a new route given while the cart was not sure of its place made it drive; a dead Nav2 on the way was told to nobody.
+Evidence, SIMULATION ONLY: `tests/route_start_check.py` 16 of 16 (real route_feed, hand_drive and mux, pretend Nav2), `tests/route_start_order_check.py` 15 of 15, 11 of them failed before the review. With the real Nav2 and position program in the trip exam's world, metres 60 to 95: Start 60 s late, arrived; driven by hand for 3 m and left 50 s, arrived after Start. A second agent attacked it: eight faults, mended.
+Next: Jih decides whether the cart may go on by itself after a Start in the middle of a trip.
+
 ## 2026-12-30 (one campus walk becomes the trip exam's numbers) · Claude, the campus walk session in the cloud · feat/campus-walk
 Goal: one walk that measures what the exam guesses, a logger for the GPS receiver, and a script that turns the results into exam inputs.
 Did: `docs/survey/measuring-sheet.pdf`, two pages for a phone or a pen. `tools/campus_walk/`: `survey.py` turns the sheet, loose texts, Sensor Logger exports and pins into `survey.json` and a report; `gps_log.py` logs an NMEA receiver and says where it had no centimetre fix.
