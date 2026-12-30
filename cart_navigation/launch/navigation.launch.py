@@ -43,7 +43,8 @@ def programs(context):
                                "body": [float(foot[k]) for k in ("x_min", "x_max", "half_width")]}]),
         Node(package="cart_navigation", executable="route_feed", parameters=[sim]),
         *([Node(package="cart_navigation", executable="edge_guide", respawn=True,
-                parameters=[sim, {"mount": [float(v) for v in lidar], "front": float(foot["x_max"])}])] if edges else []),
+                parameters=[sim, {"mount": [float(v) for v in lidar], "front": float(foot["x_max"]),
+                                  "climbs": float(LaunchConfiguration("edge_climbs").perform(context))}])] if edges else []),
         *(Node(package=package, executable=executable, parameters=[f.name, sim],
                remappings=[("cmd_vel", "cmd_vel_nav")] if executable == "controller_server" else [])
           for package, executable in NAV2),
@@ -54,5 +55,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("use_sim_time", default_value="false"),
         DeclareLaunchArgument("slab_edges", default_value="false"),      # true: go round edges between slabs (edge_guide.py). Never on the real cart yet
+        DeclareLaunchArgument("edge_climbs", default_value="0.028"),     # m, the step up this cart takes at its usual speed. CAD's figure for the
+                                                                         # redrawn cart (pull request 101) is 0.020. Both come from simulations
         OpaqueFunction(function=programs),
     ])
