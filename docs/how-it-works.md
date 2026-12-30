@@ -57,10 +57,10 @@ has been tried.
 Two computers, joined by one USB cable (D-015, D-033; that link has not been tried). One rule decides what runs where: **the cart must drive, steer and stop with
 the Jetson switched off, or not there at all.** We have no Jetson yet and hope to borrow one.
 
-| | Raspberry Pi 5: the robot computer | Jetson Orin Nano: the AI computer |
+| | Raspberry Pi 5 (4 GB): the robot computer | Jetson Orin Nano: the AI computer |
 | --- | --- | --- |
 | Runs | everything needed to pick a route, drive and stop: motor driver, safety monitor, LiDAR and curb sensors, position, steering, routing, the gamepad, the log | the AI only: later, helping a stuck cart, and naming what a camera sees once there is one |
-| Plugged into it | motor controller, flat LiDAR and GPS (USB); gamepad (Bluetooth, or a cable); motion sensor and curb sensors (I2C); 3D LiDAR (the Pi's own Ethernet socket) | nothing in the first build; a camera later (USB 3) |
+| Plugged into it | flat LiDAR and GPS (USB); motor controller (serial pins through an isolator, USB only on the bench); gamepad (Bluetooth, or a cable); motion sensor and curb sensors (I2C); 3D LiDAR (the Pi's own Ethernet socket) | nothing in the first build; a camera later (USB 3) |
 | If it dies | the cart stops | the cart drives on, and can still change its route. A stuck cart gets no advice, so it calls the person |
 
 Why split: only the Jetson can run a neural network at camera speed, and work on models means new versions and things that break. None of
@@ -74,6 +74,7 @@ also drive from a Raspberry Pi ([sources](reports/2026-12-02-bare-bones-design/R
   and nothing in this repo does it yet.
 - **Not measured: whether a Pi 5 is fast enough** for steering and routing together. The old way out was to move Nav2's
   planner to the Jetson. That no longer works, because the cart must run without one. No other way out is chosen, so measure it early.
+  TurtleBot 4's manual says that Nav2 runs much better on a bigger computer.
 
 ## What happens when something fails
 
@@ -83,7 +84,7 @@ also drive from a Raspberry Pi ([sources](reports/2026-12-02-bare-bones-design/R
 | A sensor or the commands go silent | The cart stops. If it is a LiDAR, a person can creep the cart home with a button held | In code, yes: tests pass, and it did so in ROS 2 on a computer. No real sensor yet |
 | The Raspberry Pi or its cable | The motor controller stops by itself | **Not yet.** Our driver code sets its timeout and checks it, but has only met a pretend controller, and nothing uses it yet ([cart_base](../cart_base/README.md)) |
 | Someone presses the stop button on a ramp | The cart stops and stays put | **On paper.** A spring brake on each drive wheel holds it twice over by our sums, just what we want and nothing to spare. None is bought ([how it stops](cart-explained.md#how-it-stops)) |
-| The battery is empty, a wire comes off, or a motor runs away | The motors lose power and the brakes clamp | **On paper.** A runaway motor still moves the cart 0.5 to 0.8 m, so everyone keeps 1.5 m away |
+| The battery is empty, a wire comes off, or a motor runs away | The motors lose power and the brakes clamp | **On paper.** A runaway motor still moves the cart 0.5 to 0.8 m on the flat and up to 1 m down a steep ramp (simulated), so everyone keeps 1.5 m away |
 | One brake does not hold | Nobody notices while driving. The start test should find it, and then nobody drives | Program tests only. One brake alone only just balances the loaded cart on a steep ramp: with one dead, nobody drives |
 | The gamepad dies or goes out of range | The cart stops, and does not start again by itself | While a person drives: in code, yes, with a pretend gamepad. **While it drives itself: no**, not until the remote stop is built, and that is a drawing |
 | GPS near a building or under a roof | The 3D LiDAR on the saved map and the wheels carry it on. When it is not sure where it is, it stands still, and calls a person after 30 s | Only [simulated](ideas/2026-12-26-position.md). A wrong GPS or a shove can still fool it: 8 of 95 planted faults did |
@@ -93,8 +94,8 @@ The full list of what can break, part by part (an *FMEA*), is from 24 December a
 
 ## What the numbers say
 
-All simulated or calculated. The first two rows come from [the failure tests](reports/2026-12-25-failure-rate/README.md). They use two other
-simulators, MuJoCo and our own top view, not Unity. The class change row comes from a third one, SUMO.
+All simulated or calculated. The first two rows come from [the failure tests](reports/2026-12-25-failure-rate/README.md). They are for the cart of 25 December, the second on
+a 375 m route, and today's cart has not done them. They use two other simulators, MuJoCo and our own top view, not Unity. The class change row comes from a third one, SUMO.
 
 | Question | Answer | Good enough? |
 | --- | --- | --- |
@@ -120,7 +121,7 @@ Two real measurements matter more than any new simulation: the height of the lip
 | Frame and wheels | drives the route, curbs, ramps, braking and grass; slow lips and hard tipping fail their tests | drove, climbed 30 mm lips and 1:12 ramps | bench tests of motor shaft, brake and front wheels | Mechanical, Mechatronics |
 | Power and stop circuit | not modelled | not modelled | Electrical's review of the [draft wiring](reports/2026-12-24-whole-cart-check/details/wiring.md) and of the three circuit boards, a bench test, the remote stop | Electrical |
 | Motor control | two wheel speeds, motors with real limits | a plugin stood in for it | the motor controller on a bench; our driver code connected to it | Mechatronics |
-| Sensors | a camera only | LiDARs, curb sensors, camera, motion sensor, perfect GPS | drivers for the real ones | Perception, Mechatronics |
+| Sensors | a camera only | LiDARs, curb sensors, camera, motion sensor, perfect GPS | drivers for the real ones; a robot description with the measured place of each sensor | Perception, Mechatronics |
 | Seeing and stopping | none | obstacles, curbs, the safety monitor | a camera detector, depth | Perception |
 | **Knowing where it is** | **told its true position** | **told its true position** | the program exists and ran in [a light simulator of its own](../cart_navigation/README.md#where-the-cart-is). Missing: wheels, motion sensor and GPS feeding it, and a saved map from a real drive | Perception, Routing |
 | **Steering along the route** | a simple path follower | a simple path follower | Nav2 ran in the same light simulator; long pieces of the route miss their pass line. Missing: a try in Unity, the walk map, a timing on the Pi | Perception, Routing |

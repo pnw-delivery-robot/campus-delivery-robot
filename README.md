@@ -24,7 +24,7 @@ and what is really proven.
 > `gazebo-final` (also the branch `gazebo-archived`). `worlds_src/`, the campus generator, `params/cart.yaml` and the CAD stay in
 > use: the Unity campus and cart are built from them. The ROS 2 code for the real cart stays.
 
-| The cart as drawn on 26 Dec 2026, not ready to build | The campus in Unity (10 Dec 2026, simulation only) |
+| The cart as drawn on 30 Dec 2026, not ready to build | The campus in Unity (10 Dec 2026, simulation only) |
 | --- | --- |
 | ![The cart: two driven wheels, two casters, a cargo box and two small wheels in front against tipping](cad/renders/cart_iso.png) | ![The Student Union's west side in Unity](docs/reports/2026-12-10-unity-first-run/student_union_west.jpg) |
 

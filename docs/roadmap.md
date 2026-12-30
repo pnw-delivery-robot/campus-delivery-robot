@@ -72,6 +72,7 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 - [ ] The new parts list ordered through the school
 - [ ] One motor turning from the RoboClaw over USB from a laptop; the cable-pull stop test done
 - [ ] Battery, fuse, converters and E-stop working on a bench
+- [ ] Radio stop built, tested and in the stop loop: nothing drives before that
 - [ ] Raspberry Pi 5 running ROS 2 Jazzy with the LiDAR. If a Jetson is there: the two talk over USB
 - [ ] VL53L1X two-zone test done on the Pi's I2C pins
 - [ ] 3D LiDAR: driver running on the Pi under Jazzy; a plank at seat height stopped for in sun and at night
@@ -79,7 +80,7 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 
 ### Gate 3: it rolls — February
 - [ ] Frame built, two driven wheels and two casters on
-- [ ] Drives by gamepad on flat ground (`control.launch.py`); E-stop cuts motor power; the six hardware checks of `docs/drive-by-hand.md`
+- [ ] Drives by gamepad on flat ground (`control.launch.py`); E-stop cuts motor power; the seven hardware checks of `docs/drive-by-hand.md`
 - [ ] Real speed, braking and turning measured and written into `params/cart.yaml`
 
 ### Gate 4: it sees — March

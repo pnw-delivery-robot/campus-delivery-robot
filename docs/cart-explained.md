@@ -11,7 +11,7 @@ One page for a new teammate: what it does, why each part is there, and how sure 
 | | | How we know |
 | --- | --- | --- |
 | Size | 757 x 554 x 868 mm | drawing |
-| Weight | 20.5 kg empty (limit 23), 5 kg of cargo | published weights and drawn volumes; about 2.6 kg guessed, the casters alone 2 kg |
+| Weight | 20.6 kg empty (limit 23), 5 kg of cargo | published weights and drawn volumes; about 2.6 kg guessed, the casters alone 2 kg |
 | Price | 3,357 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), 2,530 of it read at the shops on 30 Dec, 804 from their pages as stored earlier, 23 a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
 | Speed | 0.55 m/s, never over 0.60 | chosen: at more, simulated carts had no motor power left to steer |
 | Driving time | 1.8 h on the flat, 1.4 h up a steep ramp | calculated |
@@ -27,10 +27,10 @@ A person with a gamepad comes before the keyboard, and the keyboard before the p
 ## How it stops
 
 1. **By the program**, for a person, a curb or a stale sensor. The motors slow the wheels.
-2. **By the red button on the mast.** It cuts the motors' power with no computer involved. The motors are joined to resistors, which slows the cart at about 2 m/s². About 0.6 s later a spring clamps each wheel's shaft. The delay keeps the two from adding up and tipping the cart.
+2. **By the red button on the mast.** It cuts the motors' power with no computer involved. Relays join each motor to two resistors, which slows the cart at about 2 m/s². About 0.6 s later (both calculated) a spring clamps each wheel's shaft. The delay keeps the two from adding up and tipping the cart.
 3. **By itself**, the same way, when something fails: the Pi hangs, the battery is flat or trips, a wire comes off, a motor runs away, the electronics box gets hotter than 50 °C.
 
-The brakes are clamped **without** power and open only while everything is well. Two relays, K9 and K11, feed them one after the other, so one stuck relay cannot hold them open. Only the green button starts the cart again, after the cart has tested its own stop circuit for 5 to 20 seconds.
+The brakes are clamped **without** power and open only while everything is well. Two relays feed them, K9 in their plus wire and K11 in their minus wire, so one stuck relay cannot hold them open. Only the green button starts the cart again, after the cart has tested its own stop circuit for 5 to 20 seconds.
 
 One thing beats it: the brake release button jammed in, or held. The motors still stop, but the brakes stay open, so on a slope the cart rolls. The next start test finds it. All cases: [`wiring.md`](reports/2026-12-24-whole-cart-check/details/wiring.md), section 6.
 
@@ -74,7 +74,7 @@ One 12 V battery. Its own 30 A fuse and the main switch come first, then a fuse 
 - The motor driver, through the big relay K1 that the red button opens.
 - The brakes, through a 24 V converter and K9 and K11.
 - The Pi (5 V), the Jetson and the 3D scanner, each through a converter of its own, so one dead converter does not blind everything.
-- The fan. It is not optional: the relays are rated to 55 °C.
+- The fan. It is not optional: the relays are rated to 55 °C (the maker's figure for the first ones we picked; check the ones we buy).
 
 Worst case on paper: 28.2 A of the battery's 30.
 
@@ -89,7 +89,7 @@ Worst case on paper: 28.2 A of the battery's 30.
 | Wheels: goBILDA 192 mm | first pick with a matching hub; no air to lose | a 200 mm air tyre with no product behind it | guess, Jih to decide |
 | Casters: Zoro 406P71, 6 in, rubber | softer and quieter, for sensors and people ([D-032](../log/DECISIONS.md)); $20 each, in a US shop | Blickle LKPA-VPA 150G: price only by quote. 125 mm casters: failed the 30 mm lip | size: shop page. Its **weight is a guess**, 1.0 kg each; lip simulated |
 | Brakes: StepperOnline SWB-03, one a wheel | holds without power; short; $33 each | Miki Pulley: quote only, too long by 1.1 mm; Inertia Dynamics: too heavy; pin or pad: shock, wet tyres ([`brake.md`](reports/2026-12-24-whole-cart-check/details/brake.md)) | torque and length: maker's drawing, not measured. Hold on 1:12: calculated, 2.0 times what is needed, aim 2, nothing to spare |
-| Motor driver: RoboClaw 2x15A | USB, reads the wheel sensors, holds the speed, has a stop input | our own firmware on a Teensy: work nobody has to do ([D-013](../log/DECISIONS.md)) | maker. Our driver program ran only against a pretend one |
+| Motor driver: RoboClaw 2x15A | isolated serial link (USB only on the bench), reads the wheel sensors, holds the speed, has a stop input | our own firmware on a Teensy: work nobody has to do ([D-013](../log/DECISIONS.md)) | maker. Our driver program ran only against a pretend one |
 | Computers: Raspberry Pi 5, and a Jetson Orin Nano if we can borrow one | the part that stops the cart stays simple | the Jetson alone: the cart would need the AI computer to stop ([D-015](../log/DECISIONS.md)) | curb stop without the camera: simulated |
 | Battery: Bioenno 12 V 15 Ah, 30 A | matches the 12 V motors; 1.9 kg; same 30 A as the 20 Ah one, which still fits | the 20 Ah one: 0.5 kg more; a pack with a 20 A limit: too small ([D-015](../log/DECISIONS.md)) | maker (weight, limit); time calculated |
 | Flat laser scanner: RPLIDAR C1, 0.30 m up | the lowest height at which it does not see the cart itself | 0.26 m: it saw its own brackets and stopped for good ([D-015](../log/DECISIONS.md)) | simulated |
@@ -98,7 +98,7 @@ Worst case on paper: 28.2 A of the battery's 30.
 | GPS: Waveshare LG290P kit | centimetres, with free corrections from InCORS | leaving it for later: nothing else tells the cart where it is ([D-013](../log/DECISIONS.md)) | maker. How often it drops out on campus: guess, and it decides many trips |
 | Anti-tip wheels: two discs of acetal, sawn and bored by us | catch the cart; $7 for both | Blickle PO 50/8G, nylon: price only by quote; a soft rubber wheel: rated too low for a hard shove ([ninth round](reports/2026-12-25-cad-round-9/README.md)) | **no maker's rating**, 179 kg standing by our sum. Arm: calculated, factor 1.69. Fewer dangerous trips: simulated |
 | Frame: 20 x 20 mm aluminium rail | easy to change with one key | a closed shell first: only if there is time ([D-012](../log/DECISIONS.md)) | calculated |
-| Box for the cargo: SSI Schaefer ELB4220, **a 125 mm foam block in its front** | 0.59 kg, sold one by one. The block keeps food from standing over the drive axle, where a hard stop on a ramp tips the cart. Left for food: 226 x 256 mm | Utz EUROWAVE: sold from 1,000 pieces. Sterilite 25 qt, $17 cheaper: 222 mm wide inside, too narrow for a 9 in meal box, taller and heavier | dealer's sheet; its rim's strength is unknown: do not lift by it |
+| Box for the cargo: SSI Schaefer ELB4220, **a 125 mm foam block in its front** | 0.59 kg, sold one by one. The block keeps food from standing over the drive axle, where a hard stop on a ramp tips the cart. Left for food: 231 x 256 mm | Utz EUROWAVE: sold from 1,000 pieces. Sterilite 25 qt, $17 cheaper: 222 mm wide inside, too narrow for a 9 in meal box, taller and heavier | dealer's sheet; its rim's strength is unknown: do not lift by it |
 | Floor: 4 mm corrugated plastic, metal sleeves under the screws | 0.13 kg, $10 | 1/8 in HDPE: 0.4 kg more | calculated; softer to step on or lean on |
 
 ## The software on the cart
@@ -143,7 +143,7 @@ radio pair.
 - Tipping forward with badly placed cargo, braking down a steep ramp: 1.60 times the brakes, we want 1.5. **Without the foam block in the box it is 1.2.**
 - A runaway motor is stopped in 0.5 to 0.8 m on the flat. Keep everyone 1.5 m away.
 
-**On paper only:** the remote stop. Its board is drawn; until it is built and tried, losing the gamepad while the cart drives itself does not stop it. **Not drawn or not decided:** a rainproof electronics box (lid and covers are drafts); part of the cable clips.
+**On paper only:** the remote stop. Its board is drawn; until it is built and tried, losing the gamepad while the cart drives itself does not stop it. Its contact sits in the stop loop, so nobody drives, by hand either, until it works; a marked bridge is for the bench only. **Not drawn or not decided:** a rainproof electronics box (lid and covers are drafts); part of the cable clips.
 
 **Not done:** connecting `cart_base` to the cart; feeding the position program from real sensors, with a map from a real drive; Purdue's permission ([`approval.md`](reports/2026-12-24-whole-cart-check/details/approval.md)); the teams' review of motors, wheels, fuses and size, then Jih's yes.
 

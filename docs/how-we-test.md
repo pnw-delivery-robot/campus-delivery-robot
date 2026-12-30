@@ -25,7 +25,7 @@ It works in both directions. A real test gives a number, such as how hard the br
 | Does the brake hold a wheel? | paper: 2.0 times what a loaded cart needs on a 1:12 ramp | test 0a: both brakes, a wheel and a luggage scale | no slip under a 2.1 kg pull at the tyre, dry and wet |
 | Does the motor's shaft bend? | paper only | test 0: pull the wheel sideways, 11 then 22 kg | the rim wobbles less than 0.2 mm more than before |
 | Does it stop when the computer hangs? | code tests with a pretend motor controller | test 13 and W 7b, wheels in the air: freeze the Pi's program, then pull its pulse wire | motors stop within 0.5 s, brakes clamp within 1.7 s, and it stays stopped |
-| Does it stop when the USB cable falls out? | code tests with a pretend motor controller | W 7, wheels in the air: pull the cable while driving slowly | stops within 0.5 s |
+| Does it stop when the motor controller's cable falls out? | code tests with a pretend motor controller | W 7, wheels in the air: unplug the serial link while driving slowly | stops within 0.5 s |
 | Does the stop button stop it on a ramp, and hold it? | simulated in the two failure simulators, and paper | test 13: a 1:12 ramp, with a rope on the cart | from 0.6 m/s it stops within 0.35 m, then moves under 5 mm in 10 minutes |
 | How hard a shove tips it? | paper: pulled forward at the mast, the casters lift at 35 N, and it goes over the front wheels at 82 N. Simulated: from the side, a steady 60 to 85 N (6 to 9 kg) at the box's rim tips it | test 14, forward only: a luggage scale on the mast, brakes on | within 20 % of 35 and 82 N |
 | Does it get over a lip? | simulated: up to 20 mm when rolling, 15 mm from a stand | test 15: a 20 mm board, at 0.3 and 0.55 m/s, square and at 25 degrees | at 0.55 m/s it gets over every time. At 0.3 m/s it may stop: write down which runs did |
@@ -76,7 +76,7 @@ run it again.
 | Simulator | What it is good for | What it cannot say |
 | --- | --- | --- |
 | **Unity**, the simulator of record (D-022) | the campus at 1:1: the route, curbs, ramps, grass, braking | anything about sensors. Slow lips and hard tipping still fail their own tests |
-| **MuJoCo and our own top view** | the failure tests, always in both, so that one simulator's mistake shows | they are not in this repo, and their steering is not the cart's own software |
+| **MuJoCo and our own top view** | the failure tests, in both, so that one simulator's mistake shows; the tipping study of 30 December used MuJoCo only | the frozen test's versions are not in this repo, and their steering is not the cart's own software |
 | **A light simulator for [`cart_navigation`](../cart_navigation/README.md)** | the real Nav2, safety monitor and position program, with a made-up lidar, wheels, GPS and people | anything about a real LiDAR or real GPS. It is not in this repo |
 | **SUMO** | people walking between classes | how many people there really are |
 | **Gazebo**, finished in December | history. For seeing and stopping it is still the only evidence | nothing about Unity |
