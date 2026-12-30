@@ -19,7 +19,7 @@ deliverables:
   routing_interface: in_progress
   perception: in_progress   # MVP in sim; 24 Dec: silence means stop, curbs under 0.5 m, people walking in (needs /odom, not published yet) in the safety monitor; 26 Dec: no turn into something close that the 2D LiDAR sees, stop when /odom goes silent; nothing watches behind; 30 Dec: stops for nothing 21 to 58 times per 100 m beside people, three rules against it tried and thrown away (docs/reports/2026-12-30-false-stops/), code unchanged; logic tests and made-up simulations only
   steering: in_progress   # 30 Dec: route_feed waits for Start, tests/route_start_check.py; 26 Dec: cart_navigation, the real Nav2 in a light simulator of its own; simulation only: short drives 39 of 39, long routes 12 of 15 (fail), three faults found since are fixed; not in Unity; no position on the real cart yet
-  position: in_progress   # 26 Dec: cart_navigation/position.py, lidar on a saved map + wheels + GPS; simulation only: 45 of 47 replays within 0.5 m, whole route 2 of 2, long pieces 18 of 21 (fail); nothing gives it /odom, /imu, /gps or a map on the real cart
+  position: in_progress   # 26 Dec: cart_navigation/position.py, lidar on a saved map + wheels + GPS; simulation only: 45 of 47 replays within 0.5 m, whole route 2 of 2, long pieces 18 of 21 (fail); 30 Dec: three switches, off by default, 24 exam trips each: lost over the position 11 -> 0, docs/ideas/2026-12-30-position-parked-cars.md; nothing gives it /odom, /imu, /gps or a map on the real cart
   eval: in_progress
   repo_ci: working        # CI green on GitHub 2026-12-02
   dev_env: in_progress   # Linux verified; Mac: env, build, teleop start; Unity 6000.3.30f1 and the CLI run (10 Dec); Gazebo no longer needed (D-022)

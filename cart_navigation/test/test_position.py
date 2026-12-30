@@ -6,7 +6,7 @@ import pytest
 from cart_perception.sweep3d import to_base
 from fake_l2 import MOUNT, Scene
 
-from cart_navigation.cloud_match import match, turned
+from cart_navigation.cloud_match import Place, match, turned
 from cart_navigation.position import Position
 from cart_navigation.saved_map import SavedMap, seen_from, upright_points
 
@@ -49,14 +49,14 @@ def cloud(x, y, walls=WALLS, trunks=TRUNKS):
 class Trip:
     """A cart that drives along x at 0.5 m/s, a cloud every 0.9 s, GPS every 0.3 s."""
 
-    def __init__(self, start=(0.0, 0.0, 0.0), saved=SAVED, spread=(.3, .3, math.radians(4))):
-        self.p, self.at, self.n = Position(saved, start, spread, -.45, MOUNT[:3]), np.zeros(2), 0
+    def __init__(self, start=(0.0, 0.0, 0.0), saved=SAVED, spread=(.3, .3, math.radians(4)), witnesses=False):
+        self.p, self.at, self.n = Position(saved, start, spread, -.45, MOUNT[:3], witnesses), np.zeros(2), 0
         self.sure, self.off = [], []
 
-    def drive(self, seconds, speed=.5, wheels=1.0, gps=None, lidar=True, **scene):
-        """wheels: how many metres they count for one; gps: how far off its fixes are, in m, or None without GPS"""
+    def drive(self, seconds, speed=.5, wheels=1.0, gps=None, lidar=True, pushed=0.0, **scene):
+        """wheels: how many metres they count for one; gps: how far off its fixes are, in m, or None without GPS; pushed: m/s to the left"""
         for _ in range(round(seconds / STEP)):
-            self.at[0] += speed * STEP
+            self.at += [speed * STEP, pushed * STEP]
             self.p.move(STEP, speed * STEP * wheels, 0.0, 0.0)
             self.n += 1
             if gps is not None and self.n % 3 == 0:
@@ -173,3 +173,130 @@ def test_what_is_no_number_changes_nothing():
 def test_angles_stay_between_minus_and_plus_180_degrees():
     assert turned(math.radians(350)) == pytest.approx(math.radians(-10))
     assert turned(math.radians(-190)) == pytest.approx(math.radians(170))
+
+
+# ---- with the switch `witnesses` on: today's parked cars, which are not on the map, and GPS that lies
+CARS = [(x, x + 1.8, side, side + 4.4, 0, 1.6) for x in range(-12, 40, 3) for side in (4.0, -8.4)]
+FAR_WALL = SavedMap(street([(-12, 32, 30, 31, 0, 3)], ()))       # a map that says nothing about what stands here
+
+
+def creep(witnesses):
+    """GPS is right for 14 s and then creeps away by 1.5 m in 25 s, while it claims centimetres."""
+    t = Trip(saved=FAR_WALL, witnesses=witnesses).drive(14, gps=0.0, walls=CARS, trunks=())
+    for k in range(25):
+        t.drive(1, gps=np.array([0.0, .06 * k]), walls=CARS, trunks=())
+    return t
+
+
+def test_gps_that_creeps_away_past_parked_cars_is_found_out():
+    before, now = creep(False), creep(True)
+    assert not before.sure[-1]                         # without the switch it stands there and calls a person
+    assert now.worst_while_sure() < .5 and now.off[-1] < .3
+    assert all(now.sure[-130:-10])                     # it goes on by the wheels alone, for as long as it would without GPS
+    assert any("GPS creeps away" in n for n in now.p.notes)
+
+
+def test_a_cart_pushed_aside_past_parked_cars_does_not_blame_gps():
+    t = Trip(saved=FAR_WALL, witnesses=True).drive(14, gps=0.0, walls=CARS, trunks=())
+    t.drive(5, gps=0.0, pushed=.3, walls=CARS, trunks=()).drive(8, gps=0.0, speed=0.0, walls=CARS, trunks=())
+    assert t.worst_while_sure() < .6
+    assert not any("GPS creeps away" in n for n in t.p.notes)
+
+
+def test_pushed_aside_without_gps_the_parked_cars_tell():
+    t = Trip(saved=FAR_WALL, witnesses=True).drive(14, gps=0.0, walls=CARS, trunks=())
+    t.drive(4, pushed=.35, walls=CARS, trunks=()).drive(3, speed=0.0, walls=CARS, trunks=())
+    assert not t.sure[-1] and any("not by its wheels" in n[1] for n in t.p.notes)
+
+
+def test_gps_caught_creeping_is_not_believed_again_because_it_fell_silent():
+    t = creep(True).drive(1, walls=CARS, trunks=()).drive(20, gps=np.array([0.0, 1.5]), walls=CARS, trunks=())
+    assert t.worst_while_sure() < .5
+
+
+def test_gps_that_jumps_from_one_wrong_place_to_another_is_not_followed():
+    t = Trip(saved=FAR_WALL, witnesses=True).drive(24, gps=0.0, walls=CARS, trunks=())
+    t.drive(20, gps=np.array([0.0, 3.0]), walls=CARS, trunks=()).drive(12, gps=np.array([0.0, 1.3]), walls=CARS, trunks=())
+    assert t.worst_while_sure() < .5
+
+
+def test_what_the_wheels_lead_back_to_is_forgotten_when_they_were_silent():
+    t = Trip(saved=FAR_WALL, witnesses=True).drive(14, gps=0.0, walls=CARS, trunks=())
+    t.at += [1.5, 0.0]                                 # 3 s that the wheels never reported
+    t.p.blind(3.0)
+    t.drive(16, gps=0.0, walls=CARS, trunks=())
+    assert t.sure[-1] and t.off[-1] < .2
+    for k in range(20):
+        t.drive(1, gps=np.array([0.0, .06 * k]), walls=CARS, trunks=())
+    assert t.worst_while_sure() < .5
+
+
+def test_a_cart_pushed_aside_where_the_map_knows_the_street_does_not_blame_gps():
+    t = Trip(witnesses=True).drive(12, gps=0.0).drive(4, gps=0.0, pushed=.3).drive(12, gps=0.0)
+    assert not any("GPS creeps away" in n for n in t.p.notes)
+    assert t.sure[-1] and t.off[-1] < .2
+
+
+def test_beside_one_long_wall_spinning_wheels_do_not_blame_gps():
+    wall = dict(walls=[(-40, 120, 3.0, 4.0, 0, 3)], trunks=())
+    t = Trip(saved=FAR_WALL, witnesses=True).drive(40, gps=0.0, **wall).drive(5, gps=0.0, wheels=1.6, **wall).drive(10, gps=0.0, **wall)
+    assert not any("GPS creeps away" in n for n in t.p.notes)
+    assert t.worst_while_sure() < .6
+
+
+def test_wheels_that_start_to_count_too_much_past_parked_cars_are_not_trusted_for_long():
+    far = [(x, x + 1.8, side, side + 4.4, 0, 1.6) for x in range(-12, 60, 3) for side in (4.0, -8.4)]
+    t = Trip(saved=FAR_WALL, witnesses=True).drive(50, gps=0.0, walls=far, trunks=()).drive(45, wheels=1.05, walls=far, trunks=())
+    assert t.worst_while_sure() < 1.0
+
+
+def test_a_place_a_metre_off_needs_a_good_fit_that_had_no_twin_a_moment_ago():
+    """Between rows of parked cars it once started 1.2 m off, on a fit of 0.51 that had had a twin until then."""
+    p = Trip(witnesses=True).drive(2).p
+    off = p.x + [1.0, 0, 0, 0, 0]
+    assert p._too_little(Place(.60, off, p.cov, 50), alike=False)
+    assert not p._too_little(Place(.80, off, p.cov, 50), alike=False)
+    assert not p._too_little(Place(.60, p.x, p.cov, 50), alike=True)                    # here half a fit will do
+    assert p._too_little(Place(.80, off, p.cov, 50), alike=False)                       # and now it had a twin a moment ago
+
+
+@pytest.mark.parametrize("slip", [.4, .55])
+def test_wheels_that_slip_half_a_metre_at_an_edge_cost_seconds_and_no_person(slip):
+    nothing = dict(walls=(), trunks=())
+    t = Trip(witnesses=True).drive(14, gps=0.0).drive(16, gps=0.0, **nothing)
+    for _ in range(5):                                 # 1.5 s: the wheels turn, the cart does not move
+        t.p.move(.3, slip / 5, 0.0, 0.0)
+        t.p.gps(t.at + [-.45, 0], fixed=True)
+    t.drive(1, gps=0.0, **nothing).drive(18, gps=0.0, speed=0.0, **nothing)
+    assert t.sure[-1] and t.worst_while_sure() < .6
+    t.drive(12, gps=0.0, **nothing)
+    assert t.sure[-1] and t.off[-1] < .3
+
+
+def test_while_gps_is_wrong_and_nothing_bears_out_the_wheels_it_is_not_sure():
+    t = Trip(witnesses=True).drive(14, gps=0.0).drive(12, gps=np.array([0.0, 3.0]), walls=(), trunks=())
+    assert t.p.jumps.wrong and not t.sure[-1]
+    t.drive(4, gps=0.0, walls=(), trunks=())
+    assert t.sure[-1] and t.off[-1] < .2               # and when GPS is back it goes on
+
+
+def test_gps_that_comes_back_right_mends_a_place_that_was_pulled_aside():
+    t = Trip(saved=FAR_WALL, witnesses=True).drive(20, gps=0.0, walls=CARS, trunks=()).drive(8, walls=CARS, trunks=())
+    t.p.cov[:2, :2] = np.eye(2) * .15**2
+    t.p.x[1] += .8                                     # something new beside the way looked like something on the map
+    t.drive(10, gps=0.0, walls=CARS, trunks=())
+    assert t.sure[-1] and t.off[-1] < .25
+
+
+def test_it_stops_doubting_when_gps_has_said_the_same_for_long_while_it_stands():
+    t = Trip(saved=FAR_WALL, witnesses=True).drive(14, gps=0.0, walls=CARS, trunks=())
+    t.p.against, t.p.doubting = 10.5, True
+    t.drive(10, gps=0.0, speed=0.0, walls=CARS, trunks=())
+    assert not t.sure[-1]
+    t.drive(40, gps=0.0, speed=0.0, walls=CARS, trunks=())
+    assert t.sure[-1] and t.off[-1] < .2
+
+
+def test_a_gps_jump_that_ends_costs_no_doubt():
+    t = Trip(witnesses=True).drive(14, gps=0.0).drive(8, gps=np.array([0.0, 2.0])).drive(8, gps=0.0)
+    assert all(t.sure[-150:]) and t.off[-1] < .2
