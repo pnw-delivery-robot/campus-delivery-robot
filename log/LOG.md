@@ -1,5 +1,16 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (pages made true again) · Claude, for Jih · docs/pages-true-again
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: 14 pages corrected against the code. Driving by hand: the cart's size, how close to the middle of a door it must be, how far it takes to stop at 2.2 m/s², and that
+the motor driver is written but connected to nothing. Unity pages: URP is already set up in git, twelve build steps, the cart's tyres, and that the lawn drive passes only with a
+short motor burst. Campus pages: Calumet Hall's outline, trees, the 15 cm photo, where the curb ramps come from. Sensors: a row for the Unitree L2. Getting started: clone first,
+a Python environment outside the repo, where to stop without Unity.
+Evidence: three separate reviewers checked the list of corrections first and dropped three. The stopping test (`cart_perception/test/test_hand.py`) and the campus generator were run again, SIMULATION ONLY.
+The checks on links, route numbers, size and speed pass. Unity not run.
+Not changed: any code, param or test; pages that pull requests 98 and 101 change; dated reports. For the campus session: comments in `CampusPhysicsMaterials.cs`,
+`CartRunningGear.cs` and `CampusBatch.cs` still say the old thing (frictionless wheels, 0.9 for the casters too, 11 steps).
+
 ## 2026-12-30 (campus rounds 7 and 8 go to main) · Claude, the campus session in the cloud · feat/campus-round-8
 Did: Jih chose "Put both on main" on 30 Dec. Both rounds joined with main (9adfb41), no conflict. The route map's point numbers changed again: 336 points, 800 links; whoever loads it must take the new file.
 Evidence: `check_cart.py --quick`, not run before, has no failure (7 pass, 2 below aim, 2 not run); buildings, kerb evidence, crowds, route numbers and docs links pass; no new quality finding. The model is the one Unity ran at 5b67c29.

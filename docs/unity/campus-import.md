@@ -33,7 +33,7 @@ whenever `worlds_src/` changes, then rebuild the scene. Why the scene is not com
 `campus.glb` by the GUID in `campus.glb.meta`, and that file is made afresh on each machine because the
 `.glb` itself is not committed.
 
-The exporter needs `numpy`, `pyyaml` and `pillow` (the repo's conda environment has them). It writes into the
+The packages it needs: [Getting started](../wiki/Getting-Started.md). It writes into the
 package folder by default; `--out <dir>` writes elsewhere.
 
 ## 2. The frames
@@ -84,38 +84,24 @@ Unity for this project, settle which licence the lab may use
      Editor can take commands.
 3. Wait. The first import builds `Library/` and imports the 20 MB `campus.glb`: minutes, not seconds.
 
-What `unity/CampusSim` contains in git: `Packages/manifest.json`, `ProjectSettings/ProjectVersion.txt` and an
-empty `Assets/Scenes/`. The manifest lists the campus package as `"file:../../com.pnw.campus-sim"`; a
+What `unity/CampusSim` contains in git: `Packages/`, `ProjectSettings/`, `Assets/Settings/` (the URP and physics
+assets) and an empty `Assets/Scenes/`. The manifest lists the campus package as `"file:../../com.pnw.campus-sim"`; a
 `file:` path is relative to the project's `Packages` folder (Unity Manual 6000.3, "Local folder or tarball
 paths"), so `../..` is `unity/`. It also lists Input System, URP and the Test Framework, and
 `"testables": ["com.pnw.campus-sim"]`, without which the Test Runner does not show the tests of a package that
 lives outside the project's `Packages` folder (Unity Manual 6000.3, "Add tests to your package").
 
-**What Unity writes on first open**, and what to do with it:
+**What Unity writes on first open** and git ignores:
 
-| Written | Commit it? |
-| --- | --- |
-| `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `obj/`, `*.csproj`, `*.sln` | no (ignored) |
-| `Packages/packages-lock.json` (the exact versions resolved) | yes |
-| `ProjectSettings/*.asset` (Graphics, Quality, Player, Tag Manager, NavMesh areas, ...), and the revision line in `ProjectVersion.txt` | yes |
-| a `.meta` file beside every file and folder in `unity/com.pnw.campus-sim/` (the package is a local, writable one) and in `Assets/` | yes, in one pull request, so the GUIDs stay the same for everyone |
-| `.meta` files for `Campus/` and its files | no (ignored) |
+- `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `obj/`, `*.csproj`, `*.sln`;
+- the `.meta` files for `Campus/` and its files. Every other new file in the package or `Assets/` gets a `.meta` too: commit it with the file, so that its GUID is
+  the same for everyone.
 
 Dialogs you may see: the Input System may offer to enable its new input backends and restart: say yes (the
 cart's keyboard driving uses it). If scripts fail to compile, Unity offers Safe Mode: enter it, read the errors
 in the Console, and report them.
 
-**Render pipeline.** The project installs URP 17.3.0 (the version bound to Unity 6.3) but does not switch to it:
-a project only renders with URP once a URP Asset is assigned in the Graphics settings, and making that asset
-needs a running Editor. Until then it renders with the Built-in pipeline, which glTFast also supports. To
-switch, once: **PNW > Set Up URP** (since 10 Dec, [life.md](life.md#pnw--set-up-urp)). It makes the URP asset and
-its renderer in `Assets/Settings/`, assigns it in Graphics and in every Quality level, turns on soft shadows
-(150 m, 4 cascades), adds a mild tonemapping Volume, reloads the scripts and reimports every campus GLB (glTFast
-decides which shaders to use when it imports, and remembers the pipeline until the scripts reload:
-`Runtime/Scripts/RenderPipelineUtils.cs`). Then rebuild the scene. Commit `Assets/Settings/`,
-`GraphicsSettings.asset` and `QualitySettings.asset`. By hand, the same is: Assets > Create > Rendering > URP
-Asset (with Universal Renderer); Edit > Project Settings > Graphics > Default Render Pipeline = that asset, and
-the same asset in Quality; restart the Editor; right-click `campus.glb` > Reimport; rebuild the scene.
+**Render pipeline.** The project renders with URP 17.3.0; its settings are in git.
 
 **Python side.** ML-Agents' Python packages need **Python 3.10** (3.10.1 to 3.10.12: `ml-agents/setup.py` and
 `ml-agents-envs/setup.py` of release 4.2.0, `python_requires`). See `unity_bridge/` and its `pyproject.toml`.
@@ -127,7 +113,7 @@ All are in the Editor's menu bar under **PNW**. This section covers the two in `
 [python-bridge.md](python-bridge.md) and [life.md](life.md).
 
 **PNW > Build Campus Scene** makes a new scene and saves it to `Assets/Scenes/PnwHammondCampus.unity`. It
-asks first if the open scene has unsaved changes. Eleven steps, one `[CampusSim]` line each in the Console
+asks first if the open scene has unsaved changes. It logs one `[CampusSim]` line for each step in the Console
 (steps 6, 7 and 10's second NavMesh and the people since 10 Dec: [life.md](life.md)):
 
 1. reads `Campus/campus_manifest.json` (schema 1, units "metres", or it stops);
@@ -151,9 +137,10 @@ asks first if the open scene has unsaved changes. Eleven steps, one `[CampusSim]
 10. two NavMeshes: `CampusNavMesh` on the walk surfaces for people (Humanoid), with lawns, buildings, structures,
    furniture, trees and parked cars cut out; it stops at the curbs, so the route's stretch on the service drive
    is off it; and `CampusNavMeshCart` for the agent type "PNW Cart" (made by the builder, in
-   `ProjectSettings/NavMeshAreas.asset`: commit it) on walks and roads, curbs cut out. Then `CampusPeople`, whose
+   `ProjectSettings/NavMeshAreas.asset`, which is in git) on walks and roads, curbs cut out. Then `CampusPeople`, whose
    `Pedestrians` puts 12 walking people on the walks in Play mode;
-11. saves the scene and the two NavMeshes.
+11. life and looks: the clock, streets and walkway graph, sky and haze, tree crowns, backdrop and cars ([life.md](life.md));
+12. saves the scene and the two NavMeshes.
 
 Any failed check stops the build with a message that says what to do, and leaves the half-built scene open
 and unsaved to look at. From a shell, with the Editor closed:
