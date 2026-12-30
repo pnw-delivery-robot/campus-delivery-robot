@@ -1,5 +1,12 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (the grass test may use a short motor burst for the way back) · Claude, the campus session in the cloud · feat/campus-round-7
+Goal: Jih chose "Allow the short burst" on 30 Dec: only for driving back onto the walk, the limit per motor goes from 2.29 to 4.59 N.m (half of stall); the other grass drives keep 2.29.
+Did: `CartCampusTests.Grass_HoldsTheCartBackAndItGetsBackOntoTheWalk` sets the limit per drive. The pass line is unchanged. The same drive at 2.29 N.m still runs first and is printed beside the burst.
+The weak result stands, SIMULATION ONLY: at 2.29 N.m, what a motor may give all day, the 22.5 kg cart got 1.47 m in 20 s and stayed on the lawn; loaded to 27.5 kg it would need 2.6 N.m before it moves (worked out). The grass numbers are chosen, not measured.
+Not run in Unity yet, not even compiled there: it may still fail. The docs' older grass rows are for the 16.9 kg cart.
+Next: the next Unity run on Jih's Mac; whether a real motor can give 4.59 N.m for that long without overheating is for the bench test.
+
 ## 2026-12-30 (campus round 7 in Unity: no new failure, the cart drives the route; nine things to fix in the pictures) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-7
 Did: ran 5d6668e in Unity on Jih's Mac, in the separate copy, on Jih's go for the test only. `build_all.py` (307 s) and `BuildAll` (26 s) pass, `Report` 0 errors and 0 warnings.
 Tests, SIMULATION ONLY: EditMode 124 passed, 1 skipped. CartCampusTests 2 of 3, CartDriveTests 2 of 4, the same three failures as round 6 (grass; BrakeTip_TipsBeyondHandLimit; Lip_SlowCasterStall, 10 of 13 cells).
