@@ -76,9 +76,9 @@ wire,sheet,what,from,terminal,end at from,to,terminal,end at to,cable or sleeve,
 75,3,3D LiDAR,RASPBERRY PI,Ethernet,RJ45,3D LIDAR (post),Ethernet,the LiDAR's own,,ready-made cable,cable,1,1.05,-
 76,3,NOT USED since 30 Dec 2026: the Pi's one network socket is the 3D LiDAR's,,,,,,,,,,,,
 77,3,LATER: camera,,,,,,,,,,,,
-78,3,IMU,RASPBERRY PI,"I2C, 3.3 V, 0 V",2.54 mm crimp socket,IMU,plug,maker's plug,,24,4 cores,4,0.30,-
-79,3,left curb sensor,RASPBERRY PI,"I2C, 3.3 V, 0 V, reset",2.54 mm crimp socket,curb L,header,2.54 mm crimp socket,,24,5 cores,5,0.30,-
-80,3,right curb sensor,RASPBERRY PI,"I2C, 3.3 V, 0 V, reset",2.54 mm crimp socket,curb R,header,2.54 mm crimp socket,,24,5 cores,5,0.55,-
+78,3,IMU,RASPBERRY PI,from the I2C splitter beside it,2.54 mm crimp socket,IMU,plug,maker's plug,,24,4 cores,4,0.30,-
+79,3,left curb sensor,RASPBERRY PI,from the I2C splitter beside it; reset from a pin of the Pi,2.54 mm crimp socket,curb L,header,2.54 mm crimp socket,,24,5 cores,5,0.30,-
+80,3,right curb sensor,RASPBERRY PI,from the I2C splitter beside it; reset from a pin of the Pi,2.54 mm crimp socket,curb R,header,2.54 mm crimp socket,,24,5 cores,5,0.55,-
 81,3,left encoder,LEFT DRIVE,encoder,maker's 4-way plug,ROBOCLAW,"EN1, +5 V, 0 V",2.54 mm crimp socket,,24,"4 cores, twisted",4,0.80,-
 82,3,right encoder,RIGHT DRIVE,encoder,maker's 4-way plug,ROBOCLAW,"EN2, +5 V, 0 V",2.54 mm crimp socket,,24,"4 cores, twisted",4,0.70,-
 83,2,"feed of F14: keep it SHORT, it is the only thin wire behind the 20 A fuse",K1,contact 2,ring M5,F14,holder's other lead,"the holder's own 16 AWG lead, cut to 100 mm",,16,red,1,0.10,F2 20

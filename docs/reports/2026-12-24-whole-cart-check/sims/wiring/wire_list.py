@@ -110,9 +110,9 @@ W = [
     (S, "PI", "Ethernet", "L2", "Ethernet", 0, "cable", "-", "RJ45", "the LiDAR's own", "3D LiDAR"),
     (S, "PI", "Ethernet", "JET", "Ethernet", 0, "cable", "-", "RJ45", "RJ45", "NOT USED since 30 Dec 2026: the Pi's one network socket is the 3D LiDAR's"),
     (S, "JET", "USB 3", "CAM", "USB-C, right angle", 0, "cable", "-", "USB A", "USB-C", "LATER: camera"),
-    (S, "PI", "I2C, 3.3 V, 0 V", "IMU", "plug", 24, "4 cores", "-", DP, "maker's plug", "IMU"),
-    (S, "PI", "I2C, 3.3 V, 0 V, reset", "TL", "header", 24, "5 cores", "-", DP, DP, "left curb sensor"),
-    (S, "PI", "I2C, 3.3 V, 0 V, reset", "TR", "header", 24, "5 cores", "-", DP, DP, "right curb sensor"),
+    (S, "PI", "from the I2C splitter beside it", "IMU", "plug", 24, "4 cores", "-", DP, "maker's plug", "IMU"),
+    (S, "PI", "from the I2C splitter beside it; reset from a pin of the Pi", "TL", "header", 24, "5 cores", "-", DP, DP, "left curb sensor"),
+    (S, "PI", "from the I2C splitter beside it; reset from a pin of the Pi", "TR", "header", 24, "5 cores", "-", DP, DP, "right curb sensor"),
     (S, "LD", "encoder", "RC", "EN1, +5 V, 0 V", 24, "4 cores, twisted", "-", "maker's 4-way plug", DP, "left encoder"),
     (S, "RD", "encoder", "RC", "EN2, +5 V, 0 V", 24, "4 cores, twisted", "-", "maker's 4-way plug", DP, "right encoder"),
     # added 26 Dec, after the council's review

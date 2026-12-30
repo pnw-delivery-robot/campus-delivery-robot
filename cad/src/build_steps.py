@@ -24,7 +24,7 @@ SMALL_FOR = {"plate": 2, "drive": 2, "motor": 2, "block": 2, "blockin": 2, "bloc
 STEPS = {  # step: (camera, how the names of its parts begin)
     1: ("35:35", ("lower_", "caster_rail", "br_low", "br_caster")),
     2: ("50:40", ("drive_plate", "motor_plate", "brake", "outer_plate", "pillow_", "gearmotor", "axle", "collar", "tie_rail")),
-    3: ("50:30", ("caster_", "wheel_")),
+    3: ("50:30", ("caster_", "wheel_", "tyre_guard")),
     4: ("35:35", ("floor", "battery_stop")),
     5: ("35:25", ("upright", "top_", "br_up", "br_under", "br_top", "br_foot", "bucket_angle")),
     6: ("215:20", ("mast", "post", "gnss_", "plate_estop", "estop_box", "estop", "plate_rear_light", "rear_light", "clip_mast")),

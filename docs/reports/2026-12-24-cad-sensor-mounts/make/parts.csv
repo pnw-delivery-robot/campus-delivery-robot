@@ -25,7 +25,7 @@ saw,"rail 20 x 20, 347.3 mm",2,"VEVOR 2020 rail, 10 x 1000 mm","vevor.com, 1000 
 saw,"rail 20 x 20, 290 mm",2,"VEVOR 2020 rail, 10 x 1000 mm","vevor.com, 1000 mm 2020 T-slot, read 2026-12-29",65.90 USD for ten bars
 saw,"rail 20 x 20, 160 mm",4,"VEVOR 2020 rail, 10 x 1000 mm","vevor.com, 1000 mm 2020 T-slot, read 2026-12-29",65.90 USD for ten bars
 saw,"rail 20 x 20, 140 mm",2,"VEVOR 2020 rail, 10 x 1000 mm","vevor.com, 1000 mm 2020 T-slot, read 2026-12-29",65.90 USD for ten bars
-saw,"rail 20 x 20, 60 mm",1,"VEVOR 2020 rail, 10 x 1000 mm","vevor.com, 1000 mm 2020 T-slot, read 2026-12-29",65.90 USD for ten bars
+saw,"rail 20 x 20, 80 mm",1,"VEVOR 2020 rail, 10 x 1000 mm","vevor.com, 1000 mm 2020 T-slot, read 2026-12-29",65.90 USD for ten bars
 saw,"rail 20 x 20, 36 mm",4,"VEVOR 2020 rail, 10 x 1000 mm","vevor.com, 1000 mm 2020 T-slot, read 2026-12-29",65.90 USD for ten bars
 saw,"rail 20 x 20, 20 mm",2,"VEVOR 2020 rail, 10 x 1000 mm","vevor.com, 1000 mm 2020 T-slot, read 2026-12-29",65.90 USD for ten bars
 buy,"12 V converter for the 3D LiDAR alone, 2 A",1,Electrical decides: Pololu S18V20F12 (2577),"pololu.com/product/2577, read 2026-12-24",29.95 USD
@@ -127,7 +127,7 @@ buy,"Z1: zener 15 V 3 W, in series with K7",1,Electrical decides: 1N5929B,,
 buy,"Z2: zener 12 V 0.5 W, gate of Q2",1,Electrical decides: any,,
 buy,"Z3, Z4, Z5: zener 3.3 V, sense wires to the Pi",3,Electrical decides: any,,
 buy,active cooler for the robot computer (Raspberry Pi 5 Active Cooler),1,any,,
-buy,"adhesive hook-and-loop, 20 mm wide, 40 mm pieces",8,any,,
+buy,"adhesive hook-and-loop, 20 mm wide, 40 mm pieces",14,any,,
 buy,"amber lamp 24 V, 8 mm hole, BRAKES OFF",1,Electrical decides: APEM QS83XXY24,,
 buy,"angle 1-1/4 x 1-1/4 x 1/8 in, 84 mm, four 5.5 mm holes",2,6061-T6,,
 buy,"angle 3/4 x 3/4 x 1/16 in, 398 mm, upright leg cut away 19.5 mm at each end",2,6061-T6,,
@@ -142,8 +142,9 @@ buy,blade fuse 20 A: F2,1,"Electrical decides: any ATOF, 32 V DC",,
 buy,"blade fuse 3 A: F6, F7",2,"Electrical decides: any ATOF, 32 V DC",,
 buy,blade fuse 30 A: F1; and spares,1,"Electrical decides: any ATOF, 32 V DC",,
 buy,"blade fuse 5 A: F4, F5, F11",3,"Electrical decides: any ATOF, 32 V DC",,
+buy,"braided sleeve 1/4 in, black, 25 ft roll: the wire list gives 19 wires a sleeve of their own, about 12.5 m",2,"Electrical decides: Electriduct BS-025-25-BK, Zoro G9814093",,
 buy,"brake board, two layers, 100 x 94",1,"Electrical decides: Electrical's own file; not reviewed, order none yet",,
-buy,"brake, clamps without power, 24 V, 2.0 N.m, with its own three M4 x 8 screws. BUY ONE AND MEASURE IT FIRST",2,StepperOnline SWB-03,"omc-stepperonline.com, SWB-03, read 2026-12-29",32.67 USD each and 6.55 USD surcharge
+buy,"brake, clamps without power, 24 V, 2.0 N.m, with its own three M4 x 8 screws. ORDER BOTH IN THE FIRST ORDER (2 left in US stock on 30 Dec), measure and test them before any drive plate is cut",2,StepperOnline SWB-03,"omc-stepperonline.com, SWB-03, read 2026-12-29",32.67 USD each and 6.55 USD surcharge
 buy,"butt splices with heat-shrink: yellow (12 AWG) 10, red 20, blue 10",40,Electrical decides: any,,
 buy,"cable clip that snaps into a rail's slot, or a stick-on tie mount with a cable tie",17,any,,
 buy,"cable gland M20 with nut, for the stop button's box",2,any,,
@@ -158,7 +159,7 @@ buy,"current sensor board INA260, one per brake coil; the second one on address 
 buy,"diodes 1N4007: D2, D4 to D6, D8, D9, D12 to D18, D22, D23, D25 to D28, D35, D39, two for the fan, two for the isolator: 25 on the cart, and spares",35,Electrical decides: any,,
 buy,drive wheel 192 x 72 mm,2,goBILDA 3616-0014-0192,"gobilda.com, 3616-0014-0192, read 2026-12-24",39.99 USD each
 buy,"edge trim for the lid's cable notches, about 0.5 m",1,any,,
-buy,"encoder extension, 4-pin JST XH, 300 mm",2,any,,
+buy,"encoder extension, 4-pin JST XH, 300 mm",4,any,,
 buy,encoder lead with loose sockets for the RoboClaw,2,any,,
 buy,"fan 60 x 60 x 25, 12 V, REQUIRED: the relays are rated to 55 C",1,Electrical decides: Sunon MF60251V1-1000U-A99,,
 buy,"ferrules, insulated, assortment 0.25 to 1.5 mm2 and twin 2 x 0.5 (about 120 used)",400,Electrical decides: any,,
@@ -168,7 +169,7 @@ buy,"flat washer M8, 16 mm across",4,any,,
 buy,"fuse block, 12 ways, with its own minus bar and cover",1,Electrical decides: Blue Sea 5026,"powerwerx.com, Blue Sea 5026, read by Electrical 2026-12-29",46.79 USD
 buy,gamepad with Bluetooth and a USB-C socket,1,Electrical decides: not chosen,,
 buy,"heat paste, small tube",1,any,,
-buy,"heat-shrink assortment, cable ties 100 mm x 100, tie bases x 20, braided sleeve 6 mm x 2 m, rubber boots M5 x 2, one lot",1,Electrical decides: any,,
+buy,"heat-shrink assortment, cable ties 100 mm x 100, tie bases x 20, rubber boots M5 x 2, one lot",1,Electrical decides: any,,
 buy,"hex screw M8 x 50, threaded to the head (the thin nut sits 10 mm from the head), class 10.9: the anti-tip wheel's axle",2,any,,
 buy,"hook-and-loop strap 10 mm wide, about 300 mm",15,any,,
 buy,"hook-and-loop strap 20 mm wide, about 500 mm",2,any,,
@@ -211,12 +212,13 @@ buy,"screw terminals 5.00 mm for circuit boards: 2-way 20, 3-way 4, for three bo
 buy,shim ring 8 x 10 x 0.5 mm,2,any,,
 buy,"slot nut M5 for 6 mm slot, single ones",101,uxcell M5 roll-in spring nuts,"walmart.com/ip/17395907195, read 2026-12-29",14.89 USD for 100
 buy,"socket strip 2.54 mm, 1 x 19: the radio board's ESP32 plugs into them and comes off before its USB is used",2,Electrical decides: any,,
+buy,"soft side of 20 mm adhesive hook-and-loop, 110 mm, on the lower rail beside the tyre: closes the gap to 3 mm, so no finger goes in",2,any,,
 buy,"spacer 4 mm hole, 36 mm long",8,goBILDA 1502-0006-0360,"gobilda.com, 1502-0006-0360, read 2026-12-24",4.09 USD for 4
 buy,"spacer 4 mm hole, 6 mm long",8,goBILDA 1502-0006-0060,,
 buy,"spacer, 8 mm hole, 10 mm outside: 3.5 mm in all, a 3 mm one and a 0.5 mm shim ring",2,goBILDA 1522-0010-0030 for the 3 mm one,,
 buy,"stacking box 400 x 300 x 220 mm; four 5.5 mm holes drilled in its floor, four in its sides",1,SSI Schaefer ELB4220.GY1,"zoro.com, G9173534, read 2026-12-29 (stored copy)",29.15 USD
 buy,"steel washer M5, 20 mm across, 2 mm thick",8,any,,
-buy,"stiff foam board 1 in thick (pink or blue insulation), about 0.17 m2: the hollow block 130 x 256 x 215 mm, five pieces glued with a foam-safe glue and taped",1,any,,
+buy,"stiff foam board 1 in thick (pink or blue insulation), about 0.17 m2: the hollow block 125 x 256 x 215 mm, five pieces glued with a foam-safe glue and taped",1,any,,
 buy,"strip 96 x 18 x 1.6 mm under the 2D LiDAR's stool, sawn from what is left of the box's 1/16 in angle",1,6061-T6,,
 buy,"swivel caster 150 mm, rubber tyre, plate about 92 x 64 mm, 1.0 kg drawn (rubber decided 26 Dec 2026, D-032; the nylon-wheel one fits the same holes: one line in params/cart.yaml; weigh the first one and measure its offset, 40 mm drawn)",2,Zoro Select 406P71,"zoro.com G6593890, read 2026-12-29",20.29 each
 buy,thin (jam) nut M8,2,any,,

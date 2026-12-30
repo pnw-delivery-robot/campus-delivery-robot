@@ -5,10 +5,10 @@ Model: the MuJoCo cart of 24 Dec ([`setup.sh`](sims/setup.sh) builds it), with t
 
 ## Tipping
 
-**Only a hard push by a person tips it. The redraw does not cure that.**
+**Two things tip it: a hard push by a person, and driving off a kerb at an angle. The redraw cures neither.**
 
 - **The two trips of the frozen exam that tipped** (`trip-7123`, `trip-7128`, the cart before this one): somebody pushes 335 N sideways for a quarter of a second, 0.73 m up; somebody leans on it from behind with 118 N for 4.5 seconds. Played again with this cart in the exam's own model ([`replay_tips.py`](sims/replay_tips.py)): it tips in both, too.
-- **1,500 trips with something wrong in each,** bumps, gusts, nudges, misplaced food, one weak wheel: **0 tipped.** Without the two small front wheels in the model 13 did; with them the same 13 stay up. With everything two or three times worse than guessed, 2 and 15 of 300 tip, all from a nudge of 30 to 57 N on the move.
+- **1,500 trips with something wrong in each,** bumps, gusts, nudges, misplaced food, one weak wheel: **0 tipped.** (This model has no brakes in it: a stop is the resistors alone.) Without the two small front wheels in the model 13 did; with them the same 13 stay up. With everything two or three times worse than guessed, 2 and 15 of 300 tip, all from a nudge of 30 to 57 N on the move.
 - **How hard a push it takes,** standing, brakes locked ([`pushes.py`](sims/pushes.py)):
 
 | Steady push for 2 s, empty cart | Newton | About |
@@ -17,15 +17,28 @@ Model: the MuJoCo cart of 24 Dec ([`setup.sh`](sims/setup.sh) builds it), with t
 | from the side, at the bucket's rim (0.61 m) | **85** | 9 kg |
 | from the side, at the stop button (0.66 m) | about 77 | 8 kg |
 | from the side, at the top of the mast (0.80 m) | 59 | 6 kg |
-| from the front, 0.65 m | 103 | 10 kg |
-| from behind, 0.65 m | 84 | 9 kg |
+| from behind, 0.65 m | 103 | 10 kg |
+| from the front, 0.65 m | 84 | 9 kg |
 
-**At worst about 60 N at the rim, 55 on a 1:12 side slope:** the sum by hand with a caster turned inward and the wheels standing on their middles; the simulator's casters trail and its tyres are square, and a push of 6 s instead of 2 tips it at 70 N. Plan with 55.
+**At worst about 60 N at the rim, 55 on a 1:12 side slope:** the sum by hand with a caster turned inward and the wheels standing on their middles; the simulator's casters trail and its tyres are square, and a push of 6 s instead of 2 tips it at 70 N. Plan with 55. From behind and 20 to 40 degrees to one side 86 N is enough once the small front wheels grip sideways as real ones do (the model lets them slide).
 **A slap is enough, too:** 200 N sideways at 0.67 m tips the empty cart in 0.10 s, 150 N in 0.16, 100 N in 0.30; with 5 kg of food 0.14, 0.21 and 0.45. So the stop button faces up since 30 Dec: a hand that hits it pushes the cart onto the ground.
 A short shove (0.3 s) takes about 105 N there. 5 kg of food adds 13 N or so. Grip, 10 % more or less weight and a middle 20 to 30 mm elsewhere change these by a tenth at most. **So where and how hard people push matters most, and nobody has measured it.**
 
+**Off a kerb** at 0.55 m/s, one front wheel first ([`drops.py`](sims/drops.py)); the trips above have edges and bumps, no drops:
+
+| Drop | Met at 10 to 45 degrees | Straight off (90) |
+| --- | --- | --- |
+| up to 10 cm | leans 21 degrees at most, stays up | stays up |
+| 12 cm | empty stays up; with 5 kg it tips in 2 of 8 | stays up |
+| 15 cm, a usual kerb (6 in) | empty stays up; **with 5 kg it tips in 7 of 8** | stays up |
+| 20 cm | **tips, empty or loaded** | stays up |
+
+Stopping the motors once it leans does not save it. The curb sensors look ahead in two spots, 0.52 and 0.77 m in front: when it drifts over an edge at under about 7 degrees, the wheel is over before they see it. **So the route keeps half a metre from every drop over 10 cm, and kerbs are crossed at ramps only.** The model leaves out the drive plates' low edges: take the heights as rough.
+
+**With a rider it runs away:** both brakes balance about 51 kg in all on 1:12. An empty cart with a 31 kg child on it rolls down; a 20 kg child leaves a factor of 1.26 on 1:12, 0.85 on 1:8.
+
 **What would help, and why it is not drawn.** Wheels 40 mm further out on each side: 85 becomes 101 N; a metre wide: 124. Heavier (23 kg): 96. None stops a leaning adult, and the first two do not fit the 560 mm limit.
-**What was changed:** the stop button faces up and sits 50 mm lower. **What is left to people:** somebody walks beside it, a "do not lean" label on the rim, no driving in gusts over 12 m/s, a daily look that the foam block is in its place.
+**What was changed:** the stop button faces up and sits 50 mm lower. **What is left to people:** somebody walks beside it, a "do not lean, sit or climb" label on the rim, no driving in gusts over 12 m/s, a daily look that the foam block is in its place.
 
 ## Slab edges
 

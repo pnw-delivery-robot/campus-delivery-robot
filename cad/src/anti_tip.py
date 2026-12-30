@@ -36,6 +36,7 @@ SCREW = 12.0               # M5 on a wedge washer: arm to the rail's slot
 END_SCREW = 16.0           # M6: arm to the bar's end, lug to its block, web to the side rail's end (the rail's bore is 5 mm, tapped M6)
 CLEAT_SCREW = 16.0         # M5 with a lock nut: arm and web to the cleat
 WEB_SCREW = 8.0            # M5: web to the front cross rail's slot
+REAR_CUT = (26.0, 19.0)    # the arm's lower rear corner is cut away, along x and up: a finger (25 mm) between the turning tyre and the arm goes free. 12 mm until 30 Dec 2026
 BLOCK = 20.0               # length of the rail offcut on the lug
 CLEAT_ANGLE = (31.75, 3.175)   # 1-1/4 x 1-1/4 x 1/8 in angle, 6061-T6: sold by the foot
 YIELD_6061 = 275.0         # MPa, 6061-T6, handbook
@@ -72,8 +73,9 @@ def outline():
     n = numbers()
     (x0, x1), top, low, e = n["rail_x"], n["z0"] + hf.RAIL, n["z0"], n["edge"]
     nose = max(n["bar_x"] + hf.RAIL / 2, n["x"] + e)                              # flush with the bar's front face; below the bar it slopes back to the axle
+    ax, az = REAR_CUT
     (l0, l1), lz = n["lug"]["x"], n["lug"]["z"]                                   # the lug over the rail, at the rear
-    return [(l0, lz), (l1, lz), (l1 + 6, top), (x1, top), (nose, n["bar_z"] + hf.RAIL / 2 + 4), (nose, n["bar_z"] - hf.RAIL / 2 - 4), (n["x"] + e, n["z"] - e), (n["x"] - e, n["z"] - e), (x0 + 42, low), (x0, low)]
+    return [(l0, lz), (l1, lz), (l1 + 6, top), (x1, top), (nose, n["bar_z"] + hf.RAIL / 2 + 4), (nose, n["bar_z"] - hf.RAIL / 2 - 4), (n["x"] + e, n["z"] - e), (n["x"] - e, n["z"] - e), (x0 + 42, low), (x0 + ax, low), (x0, low + az)]
 
 
 def web_parts():

@@ -139,7 +139,7 @@ def saw_table(parts):
     rows = ["| Rail 20 x 20, sawn from ten 1 m bars | Length, mm | Count |", "| --- | --- | --- |"]
     use = {600: "lower side, **front end tapped M6**", 450: "top side", 360: "cross (4 low, 2 top)", 290: "beside the casters", 160: "upright", 76: "under the 2D LiDAR",
            36: "battery stops, offcuts will do", 20: "under the anti-tip arms' lugs, **one end tapped M6**", 640: "rear mast, **top end tapped M6**", 400: "between the anti-tip arms, carries the bumper, **both ends tapped M6**",
-           568: "front post, two side by side", 60: "under the stop button, beside the rear mast, **one end tapped M6**", 140: "behind the 3D LiDAR", 347: "between the drive plates, **both ends tapped M6**"}
+           568: "front post, two side by side", 80: "under the stop button, beside the rear mast, **one end tapped M6**", 140: "behind the 3D LiDAR", 347: "between the drive plates, **both ends tapped M6**"}
     rows += [f"| {use[round(length)]} | {length:g} | {n} |" for length, n in rails]
     return "\n".join(rows), sum(length * n for length, n in rails) / 1000
 

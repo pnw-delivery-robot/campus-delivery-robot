@@ -51,6 +51,7 @@ BOUGHT = [
     ("sensor_c1", "2D LiDAR", "Slamtec RPLIDAR C1"), ("sensor_l2", "3D LiDAR (approved, D-017; not ordered)", "Unitree 4D LiDAR L2"),
     ("sensor_tof", "curb sensor board", "Pololu VL53L1X time-of-flight carrier"), ("gnss_antenna", "GPS antenna with its lead: comes in the GPS kit; its plug and size are not published", "in the kit"), ("gnss", "GPS receiver with antenna, kit", "Waveshare LG290P kit"), 
     ("bno085", "IMU board", "Adafruit BNO085"),
+    ("tyre_guard", "soft side of 20 mm adhesive hook-and-loop, 110 mm, on the lower rail beside the tyre: closes the gap to 3 mm, so no finger goes in", "any"),
     ("battery_strap", "hook-and-loop strap 20 mm wide, about 500 mm", "any"), ("battery_stop", "", ""), ("battery", "battery 12.8 V 15 Ah LiFePO4, picked by the project lead 29 Dec", E + "Bioenno BLF-1215A"),
     ("roboclaw", "motor controller", E + "BasicMicro RoboClaw 2x15A"), ("dcdc_5v", "5 V converter: Raspberry Pi", E + "Pololu 5571"),
     ("fuse_f1", "in-line blade fuse holder: F1 (drawn), F9, F10 (in the wires)", E + "OptiFuse LPR-01B-12B"),
@@ -58,11 +59,11 @@ BOUGHT = [
     ("electronics_cover_fan", "fan 60 x 60 x 25, 12 V, REQUIRED: the relays are rated to 55 C", E + "Sunon MF60251V1-1000U-A99"),
     ("electronics_cover", "corrugated polypropylene sheet 4 mm, 36 x 24 in, the second of two: the lid and the five splash covers (draft)", "any sign-board sheet"),
     ("br_", "corner bracket 20 x 28 x 28 mm with 2 screws M5 x 8 and 2 nuts", "VXB 1121-1099, packs of 20"),
-    ("bucket_top_sheet", "", ""), ("bucket_block", "stiff foam board 1 in thick (pink or blue insulation), about 0.17 m2: the hollow block 130 x 256 x 215 mm, five pieces glued with a foam-safe glue and taped", "any"), ("bucket_angle", "angle 3/4 x 3/4 x 1/16 in, 398 mm, upright leg cut away 19.5 mm at each end", "6061-T6"), ("bucket", "stacking box 400 x 300 x 220 mm; four 5.5 mm holes drilled in its floor, four in its sides", "SSI Schaefer ELB4220.GY1"),
+    ("bucket_top_sheet", "", ""), ("bucket_block", "stiff foam board 1 in thick (pink or blue insulation), about 0.17 m2: the hollow block 125 x 256 x 215 mm, five pieces glued with a foam-safe glue and taped", "any"), ("bucket_angle", "angle 3/4 x 3/4 x 1/16 in, 398 mm, upright leg cut away 19.5 mm at each end", "6061-T6"), ("bucket", "stacking box 400 x 300 x 220 mm; four 5.5 mm holes drilled in its floor, four in its sides", "SSI Schaefer ELB4220.GY1"),
     ("collar", "thin clamp collar, 8 mm bore, 20 x 5.5 mm", "Ruland ENCL20-8MM-SS"), ("shim_collar", "shim ring 8 x 10 x 0.5 mm", "any"),
     ("ring_hub", "spacer, 8 mm hole, 10 mm outside: 3.5 mm in all, a 3 mm one and a 0.5 mm shim ring", "goBILDA 1522-0010-0030 for the 3 mm one"),
     ("brake_resistor", "R3, R4 and a second one beside each (R44, R45): resistor 3 ohm, 50 W", E + "Ohmite HS50 3R F"), ("brake_cover", "", ""), ("brake_plate", "", ""),
-    ("brake", "brake, clamps without power, 24 V, 2.0 N.m, with its own three M4 x 8 screws. BUY ONE AND MEASURE IT FIRST", "StepperOnline SWB-03"),
+    ("brake", "brake, clamps without power, 24 V, 2.0 N.m, with its own three M4 x 8 screws. ORDER BOTH IN THE FIRST ORDER (2 left in US stock on 30 Dec), measure and test them before any drive plate is cut", "StepperOnline SWB-03"),
     ("relay_k6", "K6: low-voltage relay", E + "Broyce LBVR/A 12-24VDC"),
     ("relay_", "K2, K3, K9, K12: relay 12 V, two changeover contacts, with its socket", E + "AutomationDirect 782-2C-12D and 782-2C-SKT"), ("board_brake", "brake board, two layers, 100 x 94", E + "Electrical's own file; not reviewed, order none yet"),
     ("board_control", "control board 100 x 100, two layers", E + "Electrical's own file; not reviewed, order none yet"),
@@ -108,7 +109,7 @@ UNDRAWN = [("M3 x 16 screw, plain nylon spacer 6 mm and nut, set", 12, "RoboClaw
            ("piece of 35 mm DIN rail, 40 mm, under relay K6", 1, "two M4 flat heads into the tray"), ("edge trim for the lid's cable notches, about 0.5 m", 1, "so that no edge cuts a wire"),
            ("M2 x 12 screw, 4 mm spacer and nut, set", 4, "the Pi's converter 2, the Jetson's converter 2, through the floor"),
            ("M4 x 12 flat head and nut, from under the tray", 2, "fuse block; mark its holes with the block in hand"), ("M4 x 10, from below into the antenna", 2, "GPS antenna to its plate, chosen with the antenna in hand"),
-           ("active cooler for the robot computer (Raspberry Pi 5 Active Cooler)", 1, "on the Pi"), ("adhesive hook-and-loop, 20 mm wide, 40 mm pieces", 8, "the 3D LiDAR's converter and its cover, the covers of the GPS and the radio board"),
+           ("active cooler for the robot computer (Raspberry Pi 5 Active Cooler)", 1, "on the Pi"), ("adhesive hook-and-loop, 20 mm wide, 40 mm pieces", 14, "the 3D LiDAR's converter and its cover, the covers of the GPS and the radio board"),
            ("hook-and-loop strap 10 mm wide, about 300 mm", 15, "Jetson 2, contactor, low-battery relay, relays 2, 24 V converter, fuse F1's holder, the Pi's cover, the lid 3 joined end to end, spares"),
            ("M4 screws, nuts and washers for the E-stop's box, chosen with the box in hand", 4, "E-stop box to its plate"),
            ("M4 x 35 screw and nut", 4, "fan and its finger guard to the lid"), ("finger guard 60 mm for the fan", 1, "on the fan's outer face"), ("rubber grommet for a 22 mm hole", 2, "motor leads through the floor"), ("M5 x 12 button, spare: for a caster with 1 or 2 mm of shims", 8, "any"), ("M5 x 14 button, spare: for a caster with 3 mm of shims", 4, "any"), ("cable gland M20 with nut, for the stop button's box", 2, "any: the maker supplies none"),
@@ -117,7 +118,7 @@ UNDRAWN = [("M3 x 16 screw, plain nylon spacer 6 mm and nut, set", 12, "RoboClaw
            ("USB A to micro-B cable, 1.0 m: laptop to RoboClaw", 1, "for its settings on the bench; stays in the workshop"),
            ("USB cable for the 2D LiDAR's adapter, about 0.4 m", 1, "comes with the LiDAR: check"), ("USB A to C cable, 0.5 m: Pi to the GPS board", 1, "the run is 0.40 m; the antenna's own lead goes up the mast"),
            ("USB 3 A to C cable, 0.5 m: Pi to Jetson, only with the Jetson", 1, "it carries the network; not tried on a Pi"), ("Ethernet lead of the 3D LiDAR to the Pi, about 1.5 m", 1, "a patch cable if none comes with the LiDAR"),
-           ("encoder extension, 4-pin JST XH, 300 mm", 2, "one per side, then the lead to the RoboClaw: the run is 0.85 m"), ("encoder lead with loose sockets for the RoboClaw", 2, "one per side"), ("3.5 mm bullet plug, pair", 4, "two per side, crimped on the motor wires")]
+           ("encoder extension, 4-pin JST XH, 300 mm", 4, "two per side in a row, then the 300 mm lead to the RoboClaw: 0.9 m for a run of 0.7 to 0.85"), ("encoder lead with loose sockets for the RoboClaw", 2, "one per side"), ("3.5 mm bullet plug, pair", 4, "two per side, crimped on the motor wires")]
 # Runs and lengths: Electrical's wire_list.csv, last issue of 26 Dec. tools/check_cart.py holds every ready-made cable there to a line here
 # M5 screws that need no loose slot nut: they go into a tapped end or a tapped hole
 NO_NUT = ("screw_bucket", "screw_blockstop", "screw_tie", "screw_bar", "screw_gps", "screw_estop_", "screw_atlug", "screw_atwebend", "screw_atca", "screw_atcw")
@@ -156,7 +157,7 @@ ELECTRICAL = [   # Electrical's list of the ninth round; reasons, prices and lin
     ("socket strip 2.54 mm, 1 x 19: the radio board's ESP32 plugs into them and comes off before its USB is used", 2, "any"),
     ("pin housings 1 x 1, 1 x 2, 1 x 3 and 1 x 4, a pack each", 4, "Pololu 1900 to 1903"), ("wires with 2.54 mm sockets crimped on, 600 and 900 mm, packs of 10: long enough without a joint. The Pi's four 5 V wires are 22 AWG, soldered", 5, "Pololu's ready-crimped family"),
     ("screw terminals 5.00 mm for circuit boards: 2-way 20, 3-way 4, for three boards of 17, 13, 17 and 5 poles", 24, "any, DG126 type"), ("pin strip 2.54 mm, 1 x 40", 3, "any"), ("cable, 2 cores, 0.5 mm2, 3 m: E-stop, two separate runs down the mast", 1, "any"),
-    ("heat-shrink assortment, cable ties 100 mm x 100, tie bases x 20, braided sleeve 6 mm x 2 m, rubber boots M5 x 2, one lot", 1, "any"), ("wire markers 0 to 9 or label tape, one lot", 1, "any"),
+    ("heat-shrink assortment, cable ties 100 mm x 100, tie bases x 20, rubber boots M5 x 2, one lot", 1, "any"), ("braided sleeve 1/4 in, black, 25 ft roll: the wire list gives 19 wires a sleeve of their own, about 12.5 m", 2, "Electriduct BS-025-25-BK, Zoro G9814093"), ("wire markers 0 to 9 or label tape, one lot", 1, "any"),
     ("Powerpole PP45 plug, pair, for the battery", 1, "Anderson PP45"),
 ]
 
@@ -285,6 +286,7 @@ def main(folder):
         (folder / name).write_text(sheets.layout_svg(material))
     for i in range(len(sheets.plan()[PP]["sheets"])):
         (folder / f"layout_plastic_{i + 1}.svg").write_text(sheets.layout_svg(PP, i))
+    (folder / "plates.html").write_text(sheets.plates_html())
     for name, solid in sheets.flats.boxes().items():
         sheets.flats.write_dxf(solid, folder / f"flat_{name}.dxf")
     for name, (where, _) in PRINTS.items():

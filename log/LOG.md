@@ -8,8 +8,9 @@ In the lists: the stop loop in two separate cables, motor commands over an isola
 Simulated: the exam's two tipped trips again, 1,500 trips with the anti-tip wheels in the model for the first time, pushes from every side, 1,000 random slab edges ([study](../docs/reports/2026-12-30-cad-buy-once/tipping_and_edges.md)).
 Round 2, three more reviewers: the stop button faces up now (a slap from the side could tip the empty cart), the rear uprights' lower brackets lie across the cart, straps moved to where the floor is free below (a new check), wires that may never share a sleeve are named, a five-port splitter,
 three better diodes for warm relays.
-Evidence, on paper and in simulation only: 3,262 USD (128 more, parts that were missing); 20.52 kg; tipping 1.61; two brakes 2.00, 55 g to spare; 0 of 1,500 trips tipped; a steady push of 65 to 85 N at the box's rim does tip it; edges to 20 mm crossed when moving.
-Next: more rounds with new reviewers; the wiring goes to electrical for review; somebody measures the slab edges on the route.
+Round 3, three more: no gap for a finger beside the turning tyres, a free way for a hand to the stop button, a page to print for each plate, both brakes ordered first. New and not cured: with food in it the cart tips off a kerb of 12 cm or more met at an angle ([sim](../docs/reports/2026-12-30-cad-buy-once/sims/drops.py)).
+Evidence, on paper and in simulation only: 3,289 USD (155 more, parts that were missing); 20.53 kg; tipping 1.60; two brakes 2.00, 45 g to spare; 0 of 1,500 trips tipped; a steady push of 65 to 85 N at the box's rim does tip it; edges to 20 mm crossed when moving.
+Next: a last round with new reviewers; the route keeps half a metre from kerbs; the wiring goes to electrical for review; somebody measures the slab edges on the route.
 
 ## 2026-12-30 (the real circuit boards in the drawing, brakes back at 2.0) · Claude, for Jih · cad/buy-once
 Goal: Electrical's three boards have their sizes: put them in the drawing instead of the stand-ins, with the wires of relay K12 and the second brake resistors. Jih, 30 Dec: "keep reviewing the CAD".

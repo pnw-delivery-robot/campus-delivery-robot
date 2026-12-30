@@ -91,3 +91,27 @@ Tried and held: the sum of the weights, tipping under braking, 8 kg thrown into 
 | Is the brakes' price right? | 6.55 too low: the surcharge is per brake | shop's page | yes: total 3,262 |
 
 Tried and held: every DXF (closed outlines, true sizes, no text, fit for a saw or a waterjet), bars, sheets, nut counts, key access, the order of building, taking apart, the prints; fuses against wires, fuse ratings, battery, K1, single wires off, each half of the stop loop; the weight sum, food at rim height over edges (0 of 220 tipped), the caster hit on a 20 mm edge, the box's angles, anti-tip arms at 800 N (1.69).
+
+## Grilled, round 3 (30 Dec, late night): three more, who had seen neither set of answers
+
+| Question | Answer | Proof | Changed |
+| --- | --- | --- | --- |
+| Can the turning tyre pull a finger in? | Yes: 5 mm to the rail, 12 mm to the front arm and to the switch panel, and our own rule forbids 4 to 25 | [spec R19](../2026-12-24-cad-sensor-mounts/spec.md), the drawing | yes: a soft strip on the rail leaves 3 mm, arm and panel cut back to 25; `checks.py` finger_gaps |
+| Can a hand come straight down on the stop button? | No, the GPS plate was over half of it | drawing | yes: that plate stands 30 mm to the right; `checks.py` stop_button_room |
+| What if it drives off a kerb? | Straight: it stays up. At an angle: with food it tips from 12 cm, empty from 20 | [`drops.py`](sims/drops.py) | **not cured**; the study said "only a hard push tips it", which was wrong. Rule: half a metre from any drop, kerbs only at ramps |
+| What if somebody sits on it on a ramp? | Over about 51 kg in all it rolls away | sum | the label says "do not lean, sit or climb"; never left alone on a ramp |
+| Does the daily look find one dead brake? | No: a gentle push passes with one | sums: 4.2 kg both, 2.1 kg one | yes: pull with the scale to 3.5 kg |
+| How does one person move a dead cart? | The text said two people | sum | yes: lift the front by the bar, 9 to 10 kg, roll on the casters; now a test |
+| Where is it lifted? | Two places in the text, one with no room for a hand | drawing | yes: the top side rails, only those |
+| Does a 9 in meal box lie flat? | No: 226 mm for 229 | drawing | yes: the foam block is 125 mm deep, tipping 1.61 to 1.60 |
+| How does a student print one plate? | Not with our files | make/README.md | yes: `make/plates.html`, one page for each plate |
+| Does the stop button's post hold a push along the cart? | It would slip at 118 N | sum | yes: offcut of 80 mm, screws 49 mm apart, about 200 N |
+| Will two brakes be there? | Two left in US stock | [shop](https://www.omc-stepperonline.com/dc-electromagnetic-brake-24v-2-0nm-283oz-in-for-nema-23-24-stepper-motor-swb-03), 30 Dec | written: order both first |
+| Is there enough sleeve for the wires that may never touch? | 2 m for 12.5 | wire list | yes: two rolls, 22 USD |
+| Do the encoder leads reach? | 0.6 m for 0.8 | wire list | yes: one more extension on each side, 6 USD |
+| How is the RoboClaw told to listen on its serial pins? | Nowhere written | maker's manual | yes: settings in `wiring.md` |
+| Which shop sells the 16 lines without one? | Named by the parts group | their list | yes: names in the parts list |
+
+Smaller: push from the front and from behind had changed places in the study; relays over 13.2 V just after charging; spare brackets counted (14); the GPS plate's edge gets foam tape; no driving in rain now stands in the build guide.
+Tried and held: stops on a 1:12 and a 1:8 ramp with one brake or the resistors dead, casters jammed at any angle, the turned rear brackets, the weight sum, the stop button's box, the unfolded lid and covers, all straps, lid, tray and battery coming out, the isolator, the mast's cables, part counts.
+**Not looked at again by the reviewers:** a few prices they could only read as stored copies.

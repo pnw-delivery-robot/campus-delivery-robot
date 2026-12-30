@@ -379,7 +379,7 @@ frame:
            note: "PROVISIONAL pick, $39.99 on gobilda.com 2026-12-24, with hub 1313-1632-4008 ($12.99) on the gearmotor's 80 mm shaft; RG-D1 confirms"}
   casters: {part: "Zoro Select 406P71, 6 in rubber swivel caster, plate 92 x 64 mm, x2", team: Mechatronics, status: estimate,
             note: "Rubber tyre decided by the project lead, 26 Dec 2026 (D-032); the product is a provisional pick (D-031). 20.29 USD each in a US shop, read 2026-12-29. Its height and holes are published and fit the drawing; its WEIGHT and OFFSET are not: 1.0 kg and 40 mm are drawn, weigh and measure the first one. The 3D shape drawn is the Blickle LKPA-VPA 150G's (150 x 30 mm, 80 Shore A, 1.0 kg, 185 high), sold here by quote only. 125 mm casters fail the 30 mm lip test in simulation. The nylon-wheel LKPA-POA 150G (0.8 kg) stays as an option in params/cart.yaml"}
-  bucket: {part: "SSI Schaefer ELB4220.GY1 container 399 x 299 x 220 mm, 0.59 kg, Zoro G9173534, with a 130 mm stiff foam block in its front", team: Mechanical, status: estimate,
+  bucket: {part: "SSI Schaefer ELB4220.GY1 container 399 x 299 x 220 mm, 0.59 kg, Zoro G9173534, with a 125 mm stiff foam block in its front", team: Mechanical, status: estimate,
            note: "PROVISIONAL (D-031), 29.15 USD, read 2026-12-29 (stored copy). Weight 1.3 lb from a dealer's sheet of the ELB series. The Utz EUROWAVE before it is sold from 1,000 pieces"}
   electronics_box: {part: "lidded plastic box for the Jetson, RoboClaw and converters", team: Mechanical, status: estimate}
 
@@ -465,4 +465,4 @@ layout:
 # The main switch, the green restart button and the brake release, on a printed panel 3.5 mm thick outside the right lower rail: reachable with the lid on
 # and the bucket full. x and z in mm; the plate stands on the rail's outer face. It did NOT move forward with the frame on 25 Dec (S30): 30 mm further
 # forward its lower edge would stand 1.8 mm beside the top of the right tyre. Here it is behind the tyre's top, as before.
-switch_panel: {x: [-150, -55], z: [186, 300], main_switch: [-130, 259], switch_slot: [16, 28], buttons: [[-80, 231], [-80, 278]], lamps: [[-108, 232], [-108, 257], [-108, 282]], screws_x: [-140, -104, -66], light_switch: [-131, 217]}
+switch_panel: {x: [-150, -55], z: [186, 300], main_switch: [-130, 259], switch_slot: [16, 28], buttons: [[-80, 231], [-80, 278]], lamps: [[-108, 232], [-108, 257], [-108, 282]], screws_x: [-140, -117, -94], light_switch: [-131, 217]}

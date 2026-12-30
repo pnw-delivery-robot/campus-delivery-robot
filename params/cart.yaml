@@ -86,13 +86,13 @@ body:                          # frame + deck + battery + electronics + bucket +
   uprights_x: [-0.430, 0.000]  # the front pair stands behind the sensor shelf so the LiDAR sees past it
   # cargo, on two angles across the top rails. `inside` is the smallest inside (at the floor; the box widens upward). `block`: a stiff foam block fills this much of the
   # box's front, full height, wall to wall, so that no load can stand over the drive axle: badly placed cargo then tips the cart at 1.5 x max_decel, not 1.1 x.
-  # PROVISIONAL (D-031); the block picked by the project lead, 29 Dec 2026. Left for food: 226 x 256 mm, 215 high
-  bucket: {x_min: -0.420, x_max: -0.020, y: 0.300, z_min: 0.3866, z_max: 0.6066, inside: [0.356, 0.256, 0.215], block: 0.130}
+  # PROVISIONAL (D-031); the block picked by the project lead, 29 Dec 2026 (130 mm; 125 since 30 Dec, so that a 9 in meal box, 229 mm, lies flat). Left for food: 231 x 256 mm, 215 high
+  bucket: {x_min: -0.420, x_max: -0.020, y: 0.300, z_min: 0.3866, z_max: 0.6066, inside: [0.356, 0.256, 0.215], block: 0.125}
                                # The box: SSI Schaefer ELB4220.GY1, 399 x 299 x 220 outside, 356 x 256 x 215 inside at the floor (maker's catalogue), 0.59 kg (dealer's sheet). Utz EUROWAVE before: sold from 1,000 pieces
   mast: {x: -0.450, y: 0.0, z_max: 0.825}   # rear post, 20 x 20 rail: GPS antenna on top, E-stop button below it. PROVISIONAL (D-031): straight against the back of both rear cross rails, one screw through it into each; its middle is 10 mm behind the frame's rear end. -0.4532 until 29 Dec, on two plates
   bumper: {thickness: 0.015, height: 0.020} # firm foam on the front face of the bar between the two anti-tip arms (anti_tip below), so foam and not an arm meets a leg. PROVISIONAL (D-031): its whole 15 mm stands ahead of the wheels, the arms and the bar; the strength review asked for 30 mm of foam
   com: [-0.103, 0.0, 0.266]     # from tools/placement_search.py: part masses, CAD volumes and the layout in components.yaml. PROVISIONAL (D-031); [-0.097, 0, 0.271] until 27 Dec
-  mass: 16.86                  # everything except the wheels and casters: the same sum, published weights and CAD volumes where there are any, nothing weighed. PROVISIONAL (D-031).
+  mass: 16.87                  # everything except the wheels and casters: the same sum, published weights and CAD volumes where there are any, nothing weighed. PROVISIONAL (D-031).
                                # 30 Dec 2026, the 3,500 USD redraw: 18.85 before (cart 22.51). Less: square tube and foot plates, floor of corrugated sheet, smaller battery, lighter rail and
                                # box, no camera and no lights in the first build. More: the foam block, a fourth relay, two more brake resistors, slot nuts and brackets at a fairer weight
 
@@ -120,7 +120,7 @@ anti_tip:
     friction: 0.4              # hard nylon on concrete, estimate (was 0.8 for soft rubber)
 
 cargo:
-  size: {x: 0.400, y: 0.300, z: 0.220}      # the bucket's outside, 26 L; 356 x 256 x 215 mm inside at the floor, 19.6 L, of which 12.4 behind the foam block. Was 0.250 high, a box with no product
+  size: {x: 0.400, y: 0.300, z: 0.220}      # the bucket's outside, 26 L; 356 x 256 x 215 mm inside at the floor, 19.6 L, of which 12.7 behind the foam block. Was 0.250 high, a box with no product
 
 sensors:
   imu:                         # Adafruit BNO085, on the deck near the axle, in front of the battery. PROVISIONAL: at -0.060 it was inside the battery
@@ -189,8 +189,9 @@ sensors:
     range: 12.0
     intensity: 1.0             # sim only; not a calibrated light output
     power_w: 3.0               # each
-  gnss:                        # Waveshare LG290P: antenna on a 100 mm plate on top of the rear mast
-    antenna_pose: [-0.450, 0.0, 0.825, 0.0, 0.0, 0.0]
+  gnss:                        # Waveshare LG290P: antenna on a 100 mm plate on top of the rear mast. 10 mm right of the middle since 30 Dec 2026: the plate stands to the right, clear of the hand that
+                               # comes down on the stop button. cart_navigation/position_node.py takes only x: the 1 cm is less than the receiver's own noise
+    antenna_pose: [-0.450, -0.010, 0.825, 0.0, 0.0, 0.0]
     rate: 5                    # Hz in the simulator; the receiver does up to 20 Hz with RTK
     noise_std_m: 0.014         # sim only: an ideal RTK fix (u-blox datasheet: 0.01 m + 1 ppm CEP). No multipath,
                                # no dropouts beside buildings, no float or plain-GPS periods: not real GPS behaviour

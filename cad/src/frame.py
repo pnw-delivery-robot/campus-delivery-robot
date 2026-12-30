@@ -36,6 +36,9 @@ ROBOCLAW_FEET = 6.0                    # nylon standoffs under the RoboClaw
 PANEL_T = 3.5                          # the switch panel: printed in ASA since 30 Dec 2026 (was 1/8 in aluminium, 40 g more, and its switch slot had to be filed)
 PANEL_SCREW = 10.0                     # M5 on a wide washer: 5.3 mm in the slot
 BLOCK_TOP = 4.0                        # a piece of the corrugated sheet glued on the foam block's top: a bag put down there does not break through
+GPS_PLATE_Y = -30.0                    # the plate's middle, to the right of the mast's: a hand must come straight down on the stop button (checks.py, stop_button_room). It was over half the button until 30 Dec 2026
+TYRE_GUARD = (110.0, 2.0)              # soft side of the hook-and-loop, stuck on each lower rail beside the tyre: length, thickness. Leaves 3 mm, too little for a finger (4 mm)
+PANEL_CUT = (28.0, 20.0)               # the switch panel's lower front corner is cut away, along x and up: 25 mm to the turning tyre, room for a finger to go free
 GPS_LIGHT = 28.0                       # where the middles of its four lightening holes are, along and across
 GPS_SCREWS = (0.0,)                    # y of the screws through the GPS plate into the mast's end: one bore in a 20 x 20 rail, tapped M6
 LID_NOTCH = (-205.0, 40.0, 15.0)       # cable notch low in the lid's left wall: middle x, length, height (Electrical: 40 x 15, the Pi's trunk). The one on the right went on 30 Dec: the contactor stands there
@@ -88,13 +91,13 @@ def gps_plate():
     antenna's lead tied to the mast so that it cannot turn the plate). A magnet does not hold on it: the antenna is screwed on with its own two M4 holes
     (u-blox ANN-MB data sheet). They are not drawn: mark them with the antenna in hand."""
     m = params.load()["body"]["mast"]
-    at = bd.Pos(params.mm(m["x"]), params.mm(m["y"]), params.mm(m["z_max"]))
+    at = bd.Pos(params.mm(m["x"]), params.mm(m["y"]) + GPS_PLATE_Y, params.mm(m["z_max"]))
     s = at * bd.extrude(bd.Polygon(*[(sx * a, sy * b) for sx, sy, turn in ((1, 1, 0), (-1, 1, 1), (-1, -1, 0), (1, -1, 1)) for a, b in (((50, 30), (30, 50)) if not turn else ((30, 50), (50, 30)))], align=None), ESTOP_T)
     for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1)):         # four 1 in holes, 17 g less at the top of the mast. For the antenna the plate is still closed: 25 mm is an eighth of its wave
         s -= at * bd.Pos(a * GPS_LIGHT, b * GPS_LIGHT, 0) * bd.Cylinder(12.7, 10)
     for y in GPS_SCREWS:
-        s -= at * bd.Pos(0, y, -1) * bd.Cylinder(3.2, 9, align=hf.ALIGN_MIN)
-        s -= at * bd.Pos(0, y, ESTOP_T - 3.1) * bd.Cone(3.2, 6.3, 3.1, align=hf.ALIGN_MIN)
+        s -= at * bd.Pos(0, y - GPS_PLATE_Y, -1) * bd.Cylinder(3.2, 9, align=hf.ALIGN_MIN)
+        s -= at * bd.Pos(0, y - GPS_PLATE_Y, ESTOP_T - 3.1) * bd.Cone(3.2, 6.3, 3.1, align=hf.ALIGN_MIN)
     return s
 
 
@@ -104,7 +107,9 @@ def switch_plate():
     s = load_components()["switch_panel"]
     (x0, x1), (z0, z1), y1 = s["x"], s["z"], -params.mm(params.load()["body"]["frame"]["y"]) / 2
     p = box(x1 - x0, PANEL_T, z1 - z0, (x0 + x1) / 2, y1 - PANEL_T / 2, (z0 + z1) / 2)
-    p = bd.fillet(p.edges().filter_by(bd.Axis.Y), 6)
+    cx, cz = PANEL_CUT
+    p -= bd.Pos(0, y1 + 10, 0) * bd.extrude(bd.Plane.XZ * bd.Polygon((x1 + 1, z0 - 1), (x1 + 1, z0 + cz), (x1, z0 + cz), (x1 - cx, z0), (x1 - cx, z0 - 1), align=None), 30)
+    p = bd.fillet(p.edges().filter_by(bd.Axis.Y), 4)
     holes = [(*b, 22.5) for b in s["buttons"]] + [(*b, 8.2) for b in s["lamps"]] + [(x, SWITCH_SCREW_Z, 5.3) for x in s["screws_x"]] + ([(*s["light_switch"], 12.2)] if later_part("headlights") else [])
     (x, z), (w, h) = s["main_switch"], s["switch_slot"]
     p -= bd.fillet(box(w, 20, h, x, y1, z).edges().filter_by(bd.Axis.Y), 3)
@@ -282,10 +287,13 @@ def mast_parts(M):
     parts = []
     mx, my, mz = params.mm(M["x"]), params.mm(M["y"]), params.mm(M["z_max"])
     parts.append(part(gps_plate(), style.METAL, "gnss_ground_plate"))
+    (long, thick), half = TYRE_GUARD, params.mm(params.load()["body"]["frame"]["y"]) / 2
+    for sy, side in ((1, "left"), (-1, "right")):
+        parts.append(part(box(long, thick, RAIL, 0, sy * (half + thick / 2), params.mm(params.load()["body"]["frame"]["z_min"]) + RAIL / 2), "#3A3A3A", f"tyre_guard_{side}"))
     for i, y in enumerate(GPS_SCREWS):
         s = bd.Cylinder(3.0, 16, align=hf.ALIGN_MIN) + bd.Pos(0, 0, 16 - 3.0) * bd.Cone(3.0, 6.0, 3.0, align=hf.ALIGN_MIN)
         parts.append(part(bd.Pos(mx, my + y, mz + ESTOP_T - 16) * s, style.DARK, f"screw_gps_{i}"))
-    parts.append(part(box(82, 60, 22.5, mx, my, mz + ESTOP_T + 11.25), style.WHITE, "gnss_antenna"))
+    parts.append(part(box(82, 60, 22.5, mx, params.mm(params.load()["sensors"]["gnss"]["antenna_pose"][1]), mz + ESTOP_T + 11.25), style.WHITE, "gnss_antenna"))
     ex, ey, e, ez = estop_box()
     parts.append(part(estop_plate(), "#6FA8DC", "plate_estop"))
     parts.append(part(box(e["wide"], e["wide"], e["box_high"], ex, ey, ez + e["box_high"] / 2), style.ESTOP_YELLOW, "estop_box"))
@@ -457,7 +465,7 @@ GROUPS = {
     "2_drive_and_casters": ("drive_plate", "motor_plate", "brake", "outer_plate", "pillow_", "gearmotor", "axle", "collar", "tie_rail", "caster_plate", "plate_antitip", "antitip_"),
     "3_electronics": ("tray", "battery", "pi5", "jetson", "roboclaw", "dcdc", "fuse", "estop_contactor", "electronics_cover", "bno", "relay_", "board_", "bus_minus", "d1", "plate_switches", "main_switch", "panel_", "cover_", "light_switch"),
     "1_frame": ("lower_", "top_", "upright", "caster_rail", "mast", "br_low", "br_top", "br_up", "br_under", "br_foot", 
-                "br_caster", "plate_mast", "floor", "bucket", "bumper"),
+                "br_caster", "plate_mast", "tyre_guard", "floor", "bucket", "bumper"),
     "4_sensors_and_lights": ("",),
 }
 

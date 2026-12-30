@@ -5,12 +5,13 @@ Jih, 29 Dec: 3,500 USD in all, stop circuit, cutting and tools included, no tax 
 
 | | Before (27 Dec) | Now | Aim |
 | --- | --- | --- | --- |
-| Price of everything | about 4,000, cutting and tools not in it | **3,262 USD**, about 717 of it in lines with a guess | 3,500 |
-| Empty weight | 22.51 kg | **20.52 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
-| Tipping: badly placed food behind the block, hard stop down a 1:12 ramp | 1.12 | **1.61** | 1.5 |
-| Two brakes holding the full cart on 1:12 | 1.86 | **2.00, 55 g to spare.** Standing askew on the ramp about 1.7 by the brakes alone; the tyres' scrub should bring the rest: test 13 | 2 |
+| Price of everything | about 4,000, cutting and tools not in it | **3,289 USD**, about 739 of it in lines with a guess | 3,500 |
+| Empty weight | 22.51 kg | **20.53 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
+| Tipping: badly placed food behind the block, hard stop down a 1:12 ramp | 1.12 | **1.60** | 1.5 |
+| Two brakes holding the full cart on 1:12 | 1.86 | **2.00, 45 g to spare.** Standing askew on the ramp about 1.7 by the brakes alone; the tyres' scrub should bring the rest: test 13 | 2 |
 | One brake alone | 0.93 | 1.00: does not hold | - |
 | Trips it tips over in, 1,500 simulated ones with something wrong in each | 12 (without the small front wheels in the model) | 0 (with them) | 0 |
+| Kerb it drives off at an angle without tipping, simulated | - | 10 cm; from 12 cm it tips with food in it. Keep half a metre away | - |
 | Slab edge it gets over, simulated | - | 20 mm moving, 15 mm from a stand | not known: the route is not measured |
 
 Check it: `python tools/check_cart.py` (everything), `python tools/budget_check.py` (the money). The list to buy from: [`docs/parts-list.csv`](../../parts-list.csv).
@@ -18,7 +19,7 @@ Build it: [`build.md`](../2026-12-24-cad-sensor-mounts/build.md), [cut files, sa
 
 ## What changed
 
-- **Balance:** a stiff foam block, 130 mm deep, fills the front of the cargo box. Without it: 1.19. With 5 kg put on top of it: about 1.26, so nothing goes there. It is hollow, with a rib in the middle and a sheet on top, so that a bag put down on it does not break it ([sums](stool_and_block.py)). It leaves 226 x 256 mm for food. The battery is the 15 Ah one, further back.
+- **Balance:** a stiff foam block, 125 mm deep, fills the front of the cargo box. Without it: 1.19. With 5 kg put on top of it: about 1.26, so nothing goes there. It is hollow, with a rib in the middle and a sheet on top, so that a bag put down on it does not break it ([sums](stool_and_block.py)). It leaves 231 x 256 mm for food, so that a 9 in meal box lies flat. The battery is the 15 Ah one, further back.
 - **Frame:** one kind of rail, ten 1 m bars, sawn by hand. The front post goes down through the floor and is screwed straight into two cross rails; so is the rear mast. The square tube, five foot plates and the camera plate are gone.
 - **Mast:** one 20 x 20 rail, two screws. Pressing the stop button with 200 N bends it to an eighth of its strength; the same from the side is 1.3 times to yield and tips a free cart first ([sums](post_and_mast.py)).
 - **Brakes:** as before, but drawn the way their maker's drawing shows: own screws into a threaded plate, hub filed and put on first. Four brake resistors, not two, so that one loose wire does not swing the cart, and relay K12, with all their wires in the [wire list](../2026-12-24-whole-cart-check/sims/wiring/wire_list.csv).
@@ -50,19 +51,20 @@ On hold (Jih). If it comes: both casters (41), the motor controller, which is to
 | 7 | The anti-tip wheels, sawn by us: 179 kg standing by our sum, no rating | they crack in the first real shove | press one in the vice; test 14 |
 | 8 | The three circuit boards and the wiring: go to electrical for review; some part shapes guessed. Tray, lid and switch panel are cut last. **A warm cart may not start again when its battery is below about 12.4 V:** warm relays need more voltage (three better diodes are in, 0.5 V gained) | it stands until it cools or is charged: it fails on the safe side | the bench, `wiring.md` section 9 |
 | 9 | **Slab edges on the route,** nobody has measured them | over 20 mm the cart gets stuck, more often if it meets them askew or slowly ([study](tipping_and_edges.md)) | an hour with a ruler |
-| 9b | **How hard people push or lean on it** | a steady 60 to 85 N (6 to 9 kg) sideways at the box's rim tips it ([study](tipping_and_edges.md)) | a person beside it, the label "do not lean" |
+| 9b | **How hard people push or lean on it** | a steady 60 to 85 N (6 to 9 kg) sideways at the box's rim tips it ([study](tipping_and_edges.md)) | a person beside it, the label "do not lean, sit or climb" |
 | 10 | The GPS antenna's size, holes and bands | another antenna, 78 USD | when it comes |
-| 11 | The foam block stays in the box, nothing on top of it | tipping 1.19 or 1.26 instead of 1.61 | the words on it, and a look before each drive |
-| 12 | About 717 USD in lines with a guess: screws, wire, straps, connectors | the 238 left absorb one bad surprise, not two: with every guess at its worst about 3,800, and about 4,170 if the brakes fail too | the orders |
+| 11 | The foam block stays in the box, nothing on top of it | tipping 1.19 or 1.26 instead of 1.60 | the words on it, and a look before each drive |
+| 12 | About 739 USD in lines with a guess: screws, wire, straps, connectors | the 211 left absorb one bad surprise, not two: with every guess at its worst about 3,800, and about 4,170 if the brakes fail too | the orders |
 | 13 | The stop's soft start, capacitor C1. If it fails, brakes and resistors stop the cart at 3.8 m/s2 and badly placed food tips it from 3.6: the small front wheels must catch it | a pitch forward onto the small wheels | test 13, and the Pi times every stop |
 
 ## Choices taken on the safe side, to be overruled
 
 - **On day one the radio stop holds up all driving,** by hand too: its contact sits in the stop loop. Until its board exists, a marked bridge between wires 40 and 41 closes the loop on the bench only.
-- With a dead battery the brakes stay locked: two people lift the cart, nobody rolls it.
+- With a dead battery the brakes stay locked: one person lifts the front by the bumper bar, about 9 kg, and rolls it on its casters; not tried.
+- **No gap for a finger beside the turning tyres:** a soft strip on the rail (3 mm left), and the front arms and the switch panel cut back to 25 mm. The GPS plate moved 30 mm to the right, clear of a hand on the stop button.
 - The bumper bar may dent against a post (114 of 110 MPa on paper): it is the part meant to give, an offcut replaces it.
 - The band saw and the drill press stay the plan. If the lab's waterjet may be used, the metal files can go on it as they are.
-- First orders, because they may run out: relay K1 (3 in stock on 30 Dec, then 14 weeks), the surge parts MOV1 and TH1.
+- First orders, because they may run out: **both brakes at once (2 left in US stock on 30 Dec)**, relay K1 (3, then 14 weeks), the surge parts MOV1 (7) and TH1 (19), the main switch (5). Pololu shows no stock for the three converters and the pin housings: ask for a shipping date.
 
 **One thing the drawing cannot promise:** a cart that finishes its trips. In the 24 Dec simulation (1,500 trips, something wrong with the cart in each, same trips for both) this cart fails as often as the one before: 12.2 and 12.1 %; tipped or rolled away in 17 and 16. So the redraw made it no worse and no better. The frozen exam of the whole campus trip still has to judge it. [What tips it, what it gets stuck on](tipping_and_edges.md).
 

@@ -19,7 +19,7 @@ RAIL_KG_M = 0.45       # VEVOR 10 x 1000 mm pack, 65.90 USD: 4.5 kg for ten (sel
 BAR_MM, BARS = 1000.0, 10   # what the pack holds; tools and docs lay the saw list out on it (sheets.py)
 BORE = 5.0             # so a rail's end is tapped M6, not M5
 END_D, END_HEAD, END_HOLE = 6.0, (10.5, 3.3), 6.4     # M6 button head into a rail's end: thread, head (across, high), hole in the plate
-STOP_POST = 60.0       # the offcut beside the rear mast that carries the stop button, tapped M6 on top
+STOP_POST = 80.0       # the offcut beside the rear mast that carries the stop button, tapped M6 on top. 80 mm, its two screws 49 mm apart: 200 N on the button from any side then stays under their grip (60 mm and 29 mm for a few hours on 30 Dec 2026: it slipped at 118 N)
 MAST_Y = 10.0          # half width of the rear mast: 20 x 20 rail since the ninth round (was 20 x 40, 0.25 kg more); it carries the antenna (0.24 kg) and the E-stop box
 MID_RAIL_X = -120.0    # the cross rail under the battery
 FLOOR_T = 4.0          # 4 mm corrugated polypropylene since 30 Dec 2026, the same sheet as the tray, the lid and the covers: 0.40 kg lighter than 1/8 in HDPE and, along its flutes, as
@@ -253,7 +253,7 @@ def strap_slots():
     layout, (_, _, half, _) = load_components()["layout"], battery()
     out = [(f"battery {i} {side}", x, sy * (half + 5.5), 24) for i, x in enumerate(STRAP_X) for sy, side in ((1, "left"), (-1, "right"))]
     out += [(f"battery {i} left", x, half + 9.5, 24) for i, x in enumerate(STRAP_X)]        # wider: the Jetson's straps go down there too
-    for key, dx, long in (("dcdc_24v", -9, 14), ("fuse_f1", -7, 22)):      # the 24 V converter's strap 9 back and short: a corner bracket lies under the sheet further forward, fuse F1's slot behind
+    for key, dx, long in (("dcdc_24v", -9, 14), ("fuse_f1", -4.5, 17)):      # the 24 V converter's strap 9 back and short: a corner bracket lies under the sheet further forward, fuse F1's slot behind
         (cx, cy, _), half_y = layout[key]["at"], box_size(key)[1] / 2 + 3.5
         out += [(f"{key} {s}", cx + dx, cy + s * half_y, long) for s in (1, -1)]
     (_, cy, _), half_y = layout["jetson"]["at"], box_size("jetson")[1] / 2 + 3.5     # the Jetson's two straps: outer slots of their own, the front one short and 11 back: between a corner bracket and a drive plate's screw

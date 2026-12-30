@@ -33,7 +33,7 @@
     "pass": true
   },
   "fit": {
-    "parts": 554,
+    "parts": 556,
     "overlapping": [],
     "pass": true
   },
@@ -194,6 +194,23 @@
     },
     "pass": true
   },
+  "finger_gaps": {
+    "left": {
+      "to_the_guard_mm": 3.2,
+      "next_mm": 26.3,
+      "next": "plate_antitip_left"
+    },
+    "right": {
+      "to_the_guard_mm": 3.2,
+      "next_mm": 26.3,
+      "next": "plate_antitip_right"
+    },
+    "pass": true
+  },
+  "stop_button_room": {
+    "in_the_way": [],
+    "pass": true
+  },
   "bucket_stands_on": [
     "bucket_angle_0",
     "bucket_angle_1"
@@ -245,19 +262,19 @@
       "need_deg": 5.0
     },
     "lidar_3d": {
-      "points_inside_its_view": 5542,
-      "points": 5542,
+      "points_inside_its_view": 5610,
+      "points": 5610,
       "all_inside_the_footprint": true,
       "note": "the 3D LiDAR looks down on the arms and the bumper; cart_perception drops returns inside params footprint, which now ends at the foam"
     },
     "air_round_what_turns": {
       "drive tyre left": {
-        "mm": 5.1,
-        "to": "lower_rail_left"
+        "mm": 3.2,
+        "to": "tyre_guard_left"
       },
       "drive tyre right": {
-        "mm": 5.1,
-        "to": "lower_rail_right"
+        "mm": 3.2,
+        "to": "tyre_guard_right"
       },
       "anti-tip wheel left": {
         "mm": 5.6,
@@ -276,7 +293,7 @@
     "switch_panel": {
       "in_the_way": [],
       "panel_to_the_right_arm_mm": 113.0,
-      "panel_to_the_right_tyre_mm": 14.2
+      "panel_to_the_right_tyre_mm": 27.0
     },
     "hand_sum": {
       "load_n": 800,

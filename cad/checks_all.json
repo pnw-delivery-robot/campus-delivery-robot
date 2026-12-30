@@ -94,10 +94,10 @@
         "cut_outs": 9,
         "meant": 9,
         "open_lines": 0,
-        "least_web_mm": 6.8,
+        "least_web_mm": 6.64,
         "at": [
-          173.5,
-          57.0
+          28.0,
+          150.0
         ],
         "need_mm": 2.0
       },
@@ -113,7 +113,7 @@
         "need_mm": 2.0
       },
       "cut_floor": {
-        "cut_outs": 61,
+        "cut_outs": 62,
         "meant": 62,
         "open_lines": 0,
         "least_web_mm": 3.3,
@@ -135,9 +135,7 @@
         "need_mm": 3.0
       }
     },
-    "faults": [
-      "cut_floor: 61 cut-outs in the file, 62 meant: two have run together, or one is missing"
-    ]
+    "faults": []
   },
   "reach_and_order": {
     "result": {
@@ -161,7 +159,7 @@
   },
   "lists": {
     "result": {
-      "drawn_parts": 554
+      "drawn_parts": 556
     },
     "faults": []
   },
@@ -200,8 +198,7 @@
         ],
         [
           600.0,
-          360.0,
-          20.0
+          360.0
         ],
         [
           600.0,
@@ -215,18 +212,19 @@
         [
           568.0,
           360.0,
-          60.0
-        ],
-        [
-          450.0,
-          450.0,
           36.0,
-          36.0
+          20.0
+        ],
+        [
+          450.0,
+          450.0,
+          80.0
         ],
         [
           360.0,
           360.0,
-          160.0
+          160.0,
+          36.0
         ],
         [
           360.0,
@@ -298,7 +296,5 @@
     "slot_nuts_for_drawn_screws": 91,
     "slot_nuts_kg_at_2p3_g": 0.209
   },
-  "failed": [
-    "cut_files"
-  ]
+  "failed": []
 }

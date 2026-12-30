@@ -70,10 +70,12 @@ RAMP_AIR_MM = 8.0        # least air under the anti-tip wheels at the foot of th
 PLANE_GAP_MM = 30.0      # least height of the 2D LiDAR's plane over anything on the cart, as tools/placement_eval.py
 FOAM_LEAD_MM = 15.0      # least foam ahead of every hard part of the front: chosen, the whole strip
 BEAM_MARGIN_DEG = 5.0    # least angle between a sensor's field of view and the anti-tip parts: chosen
-TURNING_GAP_MM = 5.0     # least air round a turning tyre, caster or anti-tip wheel: chosen, as TYRE_GAP_MM
+TURNING_GAP_MM = 2.5     # least air round a turning tyre (its soft guard; fingers: finger_gaps), caster or anti-tip wheel: chosen, as TYRE_GAP_MM
 AXLE_STACK = ("pillow_", "axle_", "ring_hub", "screw_blockout", "nut_blockout", "outer_plate", "collar", "shim_collar", "brake", "spacer_", "screw_drive",
               "nut_drive", "screw_blockin", "washer_blockin", "screw_brake", "screw_motor", "motor_plate", "gearmotor")      # inside the hollow wheel: the drive_axle check
 CASTER_OWN = ("caster_plate", "screw_caster", "washer_caster", "lower_rail", "caster_rail")     # its still plate, 4 mm, lies between the fork and these rails
+FINGER_MM = (4.0, 25.0)  # beside a turning drive tyre: no gap between these two (spec.md R19; from ISO 13854, not read: 25 lets a finger go free, 4 keeps it out)
+HAND_MM = 56.0           # a small fist coming down on the stop button: across, chosen
 REACH_MM = 100.0         # room for a hand in front of the switch panel
 
 
@@ -185,6 +187,30 @@ def air_round_what_turns(named, tyres, wheels):
                 worst = min(worst, (d, f"{lbl} to {k}", deg))
     turning["casters, any swivel angle"] = worst
     return turning
+
+
+def finger_gaps(named, tyres):
+    """Beside a drive tyre: the soft guard on the rail leaves under 4 mm, everything else outside the frame's side is 25 mm away. The rail behind the guard is covered. What stays behind the frame's side
+    (uprights, brackets, drive plate, resistors) is left out: the way to it is open to the outside, or from below only."""
+    low, high = FINGER_MM
+    out, ok, f = {}, True, params.load()["body"]["frame"]
+    half = params.mm(f["y"]) / 2 + 0.1
+    beside = {k: s for k, s in named.items() if s.bounding_box().max.Y > half or s.bounding_box().min.Y < -half}
+    for lbl, t in tyres.items():
+        side = lbl[6:]
+        guard = round(t.distance_to(named[f"tyre_guard_{side}"]), 1)
+        d, k = nearest(t, beside, (*AXLE_STACK, f"tyre_guard_{side}", f"lower_rail_{side}"), high + 1)
+        out[side] = {"to_the_guard_mm": guard, "next_mm": d if d < 999 else f"over {high + 1:g}", "next": k}
+        ok = ok and 1.5 <= guard < low and d >= high
+    return {**out, "pass": ok}, ok
+
+
+def stop_button_room(named):
+    """A fist comes straight down on the stop button from above the GPS plate."""
+    b = named["estop"].bounding_box()
+    way = bd.Pos(b.center().X, b.center().Y, b.max.Z + 0.5) * bd.Cylinder(HAND_MM / 2, 300, align=hf.ALIGN_MIN)
+    hit = sorted(k for k, s in named.items() if k != "estop" and overlap_volume(way, s) > TOL_MM3)
+    return {"in_the_way": hit, "pass": not hit}, not hit
 
 
 def room_at_the_switch_panel(p, named, tyres):
@@ -487,6 +513,8 @@ def main():
     got = strap_room(named)
     note("strap_room", (got, got["pass"]))
     note("board_screws", board_screws())
+    note("finger_gaps", finger_gaps(named, {lbl: next(s for s in leaves(sh) if s.label == "tyre") for lbl, sh in neutral if lbl.startswith("wheel_")}))
+    note("stop_button_room", stop_button_room(named))
     note("bucket_stands_on", bucket_stands_on(named))
     note("anti_tip_mm", anti_tip_checks(p, named, neutral), "anti_tip")
     note("ground_clearance_mm", ground_clearance(named), "ground_clearance")

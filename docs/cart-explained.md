@@ -12,7 +12,7 @@ One page for a new teammate: what it does, why each part is there, and how sure 
 | --- | --- | --- |
 | Size | 757 x 554 x 868 mm | drawing |
 | Weight | 20.5 kg empty (limit 23), 5 kg of cargo | published weights and drawn volumes; about 2.6 kg guessed, the casters alone 2 kg |
-| Price | 3,262 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), about 717 of it in lines with a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
+| Price | 3,289 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), about 739 of it in lines with a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
 | Speed | 0.55 m/s, never over 0.60 | chosen: at more, simulated carts had no motor power left to steer |
 | Driving time | 1.8 h on the flat, 1.4 h up a steep ramp | calculated |
 
@@ -65,7 +65,7 @@ Worst case on paper: 28.2 A of the battery's 30.
 | GPS: Waveshare LG290P kit | centimetres, with free corrections from InCORS | leaving it for later: nothing else tells the cart where it is ([D-013](../log/DECISIONS.md)) | maker. How often it drops out on campus: guess, and it decides many trips |
 | Anti-tip wheels: two discs of acetal, sawn and bored by us | catch the cart; $7 for both | Blickle PO 50/8G, nylon: price only by quote; a soft rubber wheel: rated too low for a hard shove ([ninth round](reports/2026-12-25-cad-round-9/README.md)) | **no maker's rating**, 179 kg standing by our sum. Arm: calculated, factor 1.69. Fewer dangerous trips: simulated |
 | Frame: 20 x 20 mm aluminium rail | easy to change with one key | a closed shell first: only if there is time ([D-012](../log/DECISIONS.md)) | calculated |
-| Box for the cargo: SSI Schaefer ELB4220, **a 130 mm foam block in its front** | 0.59 kg, sold one by one. The block keeps food from standing over the drive axle, where a hard stop on a ramp tips the cart. Left for food: 226 x 256 mm | Utz EUROWAVE: sold from 1,000 pieces. Sterilite 25 qt, $17 cheaper: 222 mm wide inside, too narrow for a 9 in meal box, taller and heavier | dealer's sheet; its rim's strength is unknown: do not lift by it |
+| Box for the cargo: SSI Schaefer ELB4220, **a 125 mm foam block in its front** | 0.59 kg, sold one by one. The block keeps food from standing over the drive axle, where a hard stop on a ramp tips the cart. Left for food: 226 x 256 mm | Utz EUROWAVE: sold from 1,000 pieces. Sterilite 25 qt, $17 cheaper: 222 mm wide inside, too narrow for a 9 in meal box, taller and heavier | dealer's sheet; its rim's strength is unknown: do not lift by it |
 | Floor: 4 mm corrugated plastic, metal sleeves under the screws | 0.13 kg, $10 | 1/8 in HDPE: 0.4 kg more | calculated; softer to step on or lean on |
 
 ## Tested, simulated or only calculated
@@ -88,7 +88,7 @@ Worst case on paper: 28.2 A of the battery's 30.
 **Not good enough on paper:**
 
 - Two brakes hold 2.0 times what a steep ramp needs, just what we want, **with nothing to spare**: any extra weight and it is under. One alone does not hold: with one dead, do not drive.
-- Tipping forward with badly placed cargo, braking down a steep ramp: 1.61 times the brakes, we want 1.5. **Without the foam block in the box it is 1.2.**
+- Tipping forward with badly placed cargo, braking down a steep ramp: 1.60 times the brakes, we want 1.5. **Without the foam block in the box it is 1.2.**
 - A runaway motor is stopped in 0.5 to 0.8 m on the flat. Keep everyone 1.5 m away.
 
 **On paper only:** the remote stop. Its board is drawn; until it is built and tried, losing the gamepad while the cart drives itself does not stop it. **Not drawn or not decided:** a rainproof electronics box (lid and covers are drafts); part of the cable clips.

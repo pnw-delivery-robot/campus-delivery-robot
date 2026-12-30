@@ -7,6 +7,8 @@ A rectangle is a safe size for a part (an L-shaped arm could be nested tighter b
 
     cd cad && cad run src/sheets.py
 """
+import math
+
 import cut_files as cut
 import flats
 import hybrid_frame as hf
@@ -19,7 +21,7 @@ INCH = 25.4
 # material -> the sheet to buy (x, y in mm), how many, and what to call it. check_all.py fails when the parts do not fit this many.
 BUY = {"1/8 in 6061-T6": ((12 * INCH, 24 * INCH), 1, "1/8 x 12 x 24 in"), "1/4 in 6061-T6": ((12 * INCH, 24 * INCH), 1, "1/4 x 12 x 24 in"),
        mf.PP: ((36 * INCH, 24 * INCH), 2, "4 mm corrugated, 36 x 24 in")}
-FOAM_TOP = (256.0, 130.0)  # the piece glued on the foam block's top (frame.cargo_block)
+FOAM_TOP = (256.0, hf.params.mm(hf.params.load()["body"]["bucket"]["block"]))  # the piece glued on the foam block's top (frame.cargo_block)
 KERF = 3.0                # a hacksaw's cut and filing the end square, mm of rail a piece
 
 
@@ -145,6 +147,28 @@ PAIRED = {"cut_motor_plate": ("LEFT side: sink the BACK face", "RIGHT side: sink
           "cut_drive_plate": ("LEFT side: this face to the middle", "RIGHT side: this face outward"), "cut_antitip_arm": ("LEFT side: this face to the middle", "RIGHT side: this face outward")}
 
 
+def piece(name, n, x, y, w, h, H):
+    """One plate of a layout as SVG lines, its lower left corner at x, y on a sheet H high. n: which of the pieces with this name."""
+    m, o = room_round(name), []
+    lines, holes, folds = outline_of(name, x + m, y + m, w - 2 * m)
+    # a drawing's y runs up, a picture's runs down: turned over here, or the print would be a mirror image (it was until 30 Dec 2026)
+    lines, folds = [[(a, H - b) for a, b in p] for p in lines], [[(a, H - b) for a, b in p] for p in folds]
+    holes, y = [(a, H - b, d, last) for a, b, d, last in holes], H - y - h
+    if m:
+        o.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="none" stroke="#1f5fa8" stroke-width="0.4" stroke-dasharray="3 1.5"/>'
+                 f'<text x="{x + w / 2:.1f}" y="{y + h - 5:.1f}" font-size="2.8" text-anchor="middle" fill="#1f5fa8">SAW ON THE DASHED LINE FIRST</text>')
+    o += ['<polygon points="' + " ".join(f"{a:.2f},{b:.2f}" for a, b in p) + '" fill="#fff" stroke="#000" stroke-width="0.25"/>' for p in lines]
+    o += [f'<path d="M{a[0]:.2f} {a[1]:.2f}L{b[0]:.2f} {b[1]:.2f}" stroke="#c0392b" stroke-width="0.4" stroke-dasharray="4 2"/>' for a, b in folds]
+    for a, b, d, last in holes:
+        c = "#e08a00" if last else "#c0392b"
+        o.append(f'<circle cx="{a:.2f}" cy="{b:.2f}" r="{d / 2:.2f}" fill="none" stroke="{c}" stroke-width="0.25"/><path d="M{a - 3:.2f} {b:.2f}h6M{a:.2f} {b - 3:.2f}v6" stroke="{c}" stroke-width="0.15"/>'
+                 f'<text x="{a + 2:.2f}" y="{b - 2:.2f}" font-size="2.6" fill="{c}">{d:.3g}</text>')
+    o.append(f'<text x="{x + w / 2:.1f}" y="{y + h / 2 + 7:.1f}" font-size="3.6" text-anchor="middle" fill="#1f5fa8">{name.removeprefix("cut_").replace("_", " ")}</text>')
+    if name in PAIRED:
+        o.append(f'<text x="{x + w / 2:.1f}" y="{y + h / 2 + 12:.1f}" font-size="3.6" font-weight="bold" text-anchor="middle" fill="#1f5fa8">{PAIRED[name][n]}</text>')
+    return o
+
+
 def layout_svg(material, sheet=0):
     """The cut layout of one of the material's sheets, true size (print at 100 %, on several pages): saw along the outlines, drill at the crosses."""
     (W, H), _, text = BUY[material]
@@ -154,25 +178,39 @@ def layout_svg(material, sheet=0):
          f'<rect x="0" y="0" width="{W:.1f}" height="{H:.1f}" fill="#f4f6f8" stroke="#888" stroke-width="0.5"/>']
     seen = {}
     for name, x, y, w, h in plan()[material]["sheets"][sheet]:
-        m, n = room_round(name), seen.get(name, 0)
-        seen[name] = n + 1
-        lines, holes, folds = outline_of(name, x + m, y + m, w - 2 * m)
-        # a drawing's y runs up, a picture's runs down: turned over here, or the print would be a mirror image (it was until 30 Dec 2026)
-        lines, folds = [[(a, H - b) for a, b in p] for p in lines], [[(a, H - b) for a, b in p] for p in folds]
-        holes, y = [(a, H - b, d, last) for a, b, d, last in holes], H - y - h
-        if m:
-            o.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="none" stroke="#1f5fa8" stroke-width="0.4" stroke-dasharray="3 1.5"/>'
-                     f'<text x="{x + w / 2:.1f}" y="{y + h - 5:.1f}" font-size="2.8" text-anchor="middle" fill="#1f5fa8">SAW ON THE DASHED LINE FIRST</text>')
-        o += ['<polygon points="' + " ".join(f"{a:.2f},{b:.2f}" for a, b in p) + '" fill="#fff" stroke="#000" stroke-width="0.25"/>' for p in lines]
-        o += [f'<path d="M{a[0]:.2f} {a[1]:.2f}L{b[0]:.2f} {b[1]:.2f}" stroke="#c0392b" stroke-width="0.4" stroke-dasharray="4 2"/>' for a, b in folds]
-        for a, b, d, last in holes:
-            c = "#e08a00" if last else "#c0392b"
-            o.append(f'<circle cx="{a:.2f}" cy="{b:.2f}" r="{d / 2:.2f}" fill="none" stroke="{c}" stroke-width="0.25"/><path d="M{a - 3:.2f} {b:.2f}h6M{a:.2f} {b - 3:.2f}v6" stroke="{c}" stroke-width="0.15"/>'
-                     f'<text x="{a + 2:.2f}" y="{b - 2:.2f}" font-size="2.6" fill="{c}">{d:.3g}</text>')
-        o.append(f'<text x="{x + w / 2:.1f}" y="{y + h / 2 + 7:.1f}" font-size="3.6" text-anchor="middle" fill="#1f5fa8">{name.removeprefix("cut_").replace("_", " ")}</text>')
-        if name in PAIRED:
-            o.append(f'<text x="{x + w / 2:.1f}" y="{y + h / 2 + 12:.1f}" font-size="3.6" font-weight="bold" text-anchor="middle" fill="#1f5fa8">{PAIRED[name][n]}</text>')
+        seen[name] = seen.get(name, 0) + 1
+        o += piece(name, seen[name] - 1, x, y, w, h, H)
     return "\n".join([*o, "</svg>", ""])
+
+
+PAGE = (196.0, 236.0)      # what a letter page shows of a drawing, mm: 10 mm margins, 22 mm for the title and the ruler
+JOIN = 10.0                # two pages of one large piece overlap by this much
+
+
+def plates_html():
+    """Every piece of the two metal sheets, and the plastic floor and tray, true size on letter pages: open it in a browser and print at 100 %."""
+    o = ['<!doctype html><html lang="en"><meta charset="utf-8"><title>Plates, true size</title><style>@page{size:letter portrait;margin:10mm}body{margin:0;font-family:Arial,sans-serif}'
+         'svg{display:block;break-after:page;page-break-after:always}</style>']
+    jobs, seen = [], {}
+    for material, v in plan().items():
+        for name, _, _, w, h in (r for sheet in v["sheets"] for r in sheet):
+            if material != mf.PP or name in FLUTED:
+                jobs.append((name, seen.get(name, 0), w, h, material))
+                seen[name] = seen.get(name, 0) + 1
+    for name, n, w, h, material in jobs:
+        art = "".join(piece(name, n, 0, 0, w, h, h))
+        across, up = (1 if a <= b else math.ceil((a - JOIN) / (b - JOIN)) for a, b in zip((w, h), PAGE))
+        for i in range(across):
+            for j in range(up):
+                x0, y0 = i * (PAGE[0] - JOIN), j * (PAGE[1] - JOIN)
+                where = f"page {i + 1} across, {j + 1} down, of {across} x {up}: lay the blue lines of two pages on each other" if across * up > 1 else "one page"
+                joins = "".join(f'<path d="M{k * (PAGE[0] - JOIN) + JOIN / 2:.1f} {y0:.1f}v{PAGE[1]:.0f}" stroke="#1f5fa8" stroke-width="0.2"/>' for k in range(1, across)) + \
+                    "".join(f'<path d="M{x0:.1f} {k * (PAGE[1] - JOIN) + JOIN / 2:.1f}h{PAGE[0]:.0f}" stroke="#1f5fa8" stroke-width="0.2"/>' for k in range(1, up))
+                o.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{PAGE[0]:.0f}mm" height="{PAGE[1] + 21:.0f}mm" viewBox="0 0 {PAGE[0]:.0f} {PAGE[1] + 21:.0f}">'
+                         f'<text x="0" y="5" font-size="4.5" font-weight="bold">{name.removeprefix("cut_").replace("_", " ")} {n + 1}, {material.split(",")[0]}</text><text x="0" y="10" font-size="3">{where}. Black: cut. Red: hole, '
+                         f'diameter in mm. Orange: last.</text><path d="M0 13v4M0 15h100M100 13v4" stroke="#000" stroke-width="0.3"/><text x="103" y="16.2" font-size="3">must measure 100 mm</text>'
+                         f'<svg x="0" y="20" width="{PAGE[0]:.0f}" height="{PAGE[1]:.0f}" viewBox="{x0:.1f} {y0:.1f} {PAGE[0]:.0f} {PAGE[1]:.0f}">{art}{joins}</svg></svg>')
+    return "\n".join([*o, "</html>", ""])
 
 
 def table(plan_):
