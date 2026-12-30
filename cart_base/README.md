@@ -1,15 +1,15 @@
-# cart_base: motor driver, /odom, wheel watch, brake watch, heartbeat. NEVER ON HARDWARE
+# cart_base: motor driver, /odom, wheel watch, stop loop. NEVER ON HARDWARE
 
-**Never on hardware.** The program `wheels` uses the motor driver and the wheel watch: it sends `/odom` and, only if asked, drives.
-**NOT CONNECTED: the heartbeat relay's pulses, the brake watch and the roll watch.** With `drive:=true` the cart therefore has no second way to cut the motors: the
-program can't open the stop loop, and a brake that fails is not seen. Wheels in the air or a person at the red button. Nothing here ever talked to a real RoboClaw,
-brake or relay. Electrical and Computer Science decide whether it is used.
+**Never on hardware.** The program `wheels` uses the motor driver, the wheel watch, the relay's pulses and the brake coils' currents: it sends `/odom` and, only if asked, drives.
+**NOT CONNECTED: the roll watch and the brake test before a trip.** A brake that has current and still does not hold is not seen. Wheels in the air or a person at the red button.
+Nothing here ever talked to a real RoboClaw, brake or relay. Electrical and Computer Science decide whether it is used.
 
 | File | Does |
 | --- | --- |
 | `cart_base/roboclaw_core.py` | talks to the RoboClaw 2x15A (Pololu 3683): refuses to start unless its timeout and current limits read back as set; the top speed has no default, `Config.from_params(cart)` takes it from `params/cart.yaml`; sends the speed first, then reads; no fresh command for 0.3 s means stop; faults stay until a person resets them |
 | `cart_base/wheel_watch.py` | `WheelWatch`, one per wheel: runaway, reversed or dead encoder, shorted transistor. The driver runs it; its alarm ends the pulses |
 | `cart_base/heartbeat.py` | the pulses that hold relay K8 in, and the test of the stop circuit before every start. Its messages name every part one reading can mean, K9 and K11 too |
+| `cart_base/stop_loop.py` | the four pins and two current sensors of the stop circuit, and when the pulses may go on: next chapter but one |
 | `cart_base/brake_watch.py` | `CoilWatch`: does each brake coil have current. `RollWatch`: does the cart roll in the 60 s after a stop. `DragWatch`: does a brake rub. `StartTest`: do the brakes hold; needs the relay K10, now in the drawing, see below |
 | `cart_base/odometry.py` | puts wheel counts and the tilt sensor's yaw together, and says nothing when in doubt |
 | `cart_base/wheels.py`, `wheels_node.py` | the one program that holds the board's port: opens it, runs the driver at 20 Hz, start, reset; the second file is its ROS side |
@@ -83,13 +83,50 @@ The pretend board brakes at 2.1 m/s². The real one: nobody knows. The program u
 8. Wheels in the air again, `drive:=true`, 0.1 m/s from the gamepad: each wheel turns the way it is asked. Then the list "On the bench" below.
 9. Watch the CPU share of `wheels` (`top`) with everything else running.
 
-**A person decides:** who calls `/wheels/reset` on a walk (no gamepad button does it yet); when the heartbeat relay and the brake watches are connected, and that nobody drives on the ground before.
+**A person decides:** who calls `/wheels/reset` on a walk (no gamepad button does it yet), and that nobody drives on the ground before the bench list is done.
 
-## The parts that are not connected, and the driver
+## Broken wires: the brakes have to close, and no wheel may run away
+
+While relay K8 is in, the motors have power and the brakes are open. The Pi holds it in with a pulse 40 times a second, and `stop_loop.py` gives that pulse from the same loop that talks to
+the motor board, right after its answers. A program that hangs, dies, or no longer knows what the wheels do therefore ends the motors and closes the brakes, without anybody deciding it.
+
+| What breaks | How it is seen | Pulses end after, middle / worst | Most the cart moves, turns until it stands |
+| --- | --- | --- | --- |
+| a wire of the command line to the board, or of its answers | three rounds without a good answer | 0.18 / 0.26 s | 0.34 m, 12 degrees |
+| the board dies and goes on pushing | the same | 0.17 / 0.25 s | 0.35 m, 11 degrees |
+| one encoder's wire, at 0.3 m/s and more | the wheel watch: the current does not fit the speed | 0.25 / 0.42 s | 0.38 m, 30 degrees |
+| the same at 0.1 to 0.2 m/s | the same | 0.37 / 0.6 s | 0.28 m, 42 degrees |
+| both encoders at once, 0.1 m/s and more | the same | 0.3 / 0.7 s | 0.43 m |
+| one or both at a crawl, 0.02 to 0.05 m/s | the same, or the wheel seems to stand | about 1 / 4.7 s | 0.42 m, 46 degrees |
+| battery voltage straight on one motor | the same | 0.28 / 0.45 s | 0.43 m, 49 degrees |
+| an encoder that skips half its counts, at 0.3 m/s and more | over 2 s the motor takes 1.2 A less than its speed explains | 0.3 / 1.5 s | 0.66 m, 22 degrees |
+| the same with a third of its counts | the same | 1.8 / 5.5 s, 1 of 20 not in 14 s | 5 m, 100 degrees, nobody steering |
+| the program hangs or is killed | no pulse comes | none comes; the motors have no power after 0.23 / 0.35 s | 0.39 m, 13 degrees |
+
+After the last pulse the pin OFF drops K8 in about 0.02 s instead of 0.2. A program that hangs or is killed can't switch that pin, so then K8 takes its own time (0.09 to 0.35 s here; the
+drawing allows 0.72 s with the slowest parts, which would be about 0.2 m more). **All on a pretend cart written by us** (`test/wired_cart.py`, 20 to 24 runs a row, slopes to 1:12, relays, brakes and
+speed loops drawn anew; `tests/broken_wires_check.py`: the real program in real time). The table is for 27.5 kg.
+With the cart as drawn on 30 Dec, 25.56 kg loaded and 20.56 empty, the wire, board, encoder, 12 V and hanging rows were run again: none gets longer. 60 healthy carts, 90 s each, with slopes, curves and pushes up to 60 N: two stops for nothing (one at 27.5 kg), both in a hard shove that turned it.
+
+- **Not seen:** an encoder that skips a fifth of its counts or less, or a third below 0.3 m/s. The cart then drives faster than asked and pulls to one side. Self-driving, the tilt sensor sees
+  the turn: `/odom` goes silent and the monitor stops the cart, unless both wheels skip the same share. By hand, the person sees it. Nor a board that keeps 0.55 m/s when asked for 0.4.
+- **After such a stop a person looks, calls `/wheels/reset` and presses green.** The program never closes the loop itself. An old command does not count: `/cmd_vel` has to say zero first.
+- **Green opens no brake while the board reports a fault.** If it does not take its settings within 2.5 s after green, the brakes close again and stay so.
+- **A line that spoils about one message in 30** (one round in five) is a fault too.
+- **Start it with its launch file, or with `messages.environment()`** (`cart_perception`, pull request 124). Without, another program that starts to listen to `/odom` holds this one up for
+  0.35 to 2 s, K8 lets go, and the cart stops for nothing: 2 of 7 pretend carts within 4 such programs each. With it none of 8 carts did, 64 such programs.
+- **The computer must keep up.** K8 lets go 0.074 s after the last pulse in the worst case on paper, and one is due every 0.025 s: a tick may be 0.049 s late. So `wheels` asks for real-time
+  priority. Without it, it says so, and another program can stop the cart for nothing. While it asks the board, pulses go on, for answers that take up to 7 ms each.
+- **Before the first drive, measure two things on the bench:** a motor's resistance (1.30 ohm from the maker; at 2.0 the watch stops healthy carts) and how late the board's current reading is
+  (at 0.1 s late, too). Tune the speed loop first: a lazy one leaves a wheel standing on a ramp.
+- **Pushing the standing cart by hand is a fault after about 1 s.** Red button first.
+- `stop_loop:=false` is for the bench without the stop circuit. The motors then have no second way off.
+
+## The stop circuit and the driver
 
 The circuit: [`wiring.md`](../docs/reports/2026-12-24-whole-cart-check/details/wiring.md), section 12. Pins: PULSE and OFF to the control board, "before" and "after" back from it, TEST to the brake board.
 
-**Rules for whoever connects it:** change the pulse pin in the same loop that sends the motor commands, never by hardware PWM or a thread. Give `Heartbeat.update()` an `ok` made of `State.beat_ok`, `CoilWatch` and `RollWatch`, so that a fault opens the stop loop. An alarm of `RollWatch` must also sound a horn: by then there is nothing left to cut. Take all times from `time.monotonic()`. If `tick()` raises, do not pulse: never reuse the last answer. `reset()` only when a person asks, never in a loop: it clears a wheel fault, `start()` does not.
+**Rules for whoever changes it:** the pulse comes from the loop that sends the motor commands, never from hardware PWM or a thread. An alarm of `RollWatch`, once it is connected, must also sound a horn: by then there is nothing left to cut. Take all times from `time.monotonic()`. If `tick()` raises, do not pulse: never reuse the last answer. `reset()` only when a person asks, never in a loop: it clears a wheel fault, `start()` does not.
 
 ## A motor runs away: is it stopped in time?
 
@@ -112,13 +149,13 @@ Then the cart still rolls until K8, the relays and the brakes have acted (`test/
 
 | | From 0.55 m/s, flat | From rest, flat | From 0.55, down 1:12 |
 | --- | --- | --- | --- |
-| Pin left low after the last pulse (before) | 0.68 to 1.19 m, 65 to 113° | 0.59 to 1.10 m | 0.83 to 1.44 m |
-| **Pin left high (now, costs nothing)** | **0.48 to 0.80 m, 42 to 67°** | **0.39 to 0.72 m** | **0.60 to 1.01 m** |
-| Extra pin OFF, drawn, not in the code | 0.31 to 0.50 m, 17 to 27° | 0.21 to 0.41 m | 0.41 to 0.68 m |
+| Pin left low after the last pulse | 0.68 to 1.19 m, 65 to 113° | 0.59 to 1.10 m | 0.83 to 1.44 m |
+| Pin left high (before) | **0.48 to 0.80 m, 42 to 67°** | **0.39 to 0.72 m** | **0.60 to 1.01 m** |
+| **Extra pin OFF (now)** | 0.31 to 0.50 m, 17 to 27° | 0.21 to 0.41 m | 0.41 to 0.68 m |
 | Pin high, C1 10 mF instead of 22 | 0.44 to 0.78 m | 0.35 to 0.69 m | 0.54 to 0.92 m |
 
 - **Not good enough beside people:** half a metre and a 40° swing. Proposal: everyone 1.5 m away until test 15 says better.
-- **In the drawing since 25 Dec (pin OFF, Q3 on the control board), not yet used by this code:** a second Pi pin through 10k to a 2N3904 (**4.7k** from its base to 0 V, not 100k) that pulls K8's gate low through 100 ohm. High = K8 lets go in about 0.02 s. Broken, the pulses still open the loop, so the start test must try it before the program relies on it. Until then keep the pin low. With 100k a broken emitter wire would lift the gate to 2.3 V and **hold K8 in** just when it should let go; with 4.7k it is 0.5 V, under the 1 to 2 V it needs. Hand sum, for the bench.
+- **In the drawing since 25 Dec (pin OFF, Q3 on the control board), used since 30 Dec:** a second Pi pin through 10k to a 2N3904 (**4.7k** from its base to 0 V, not 100k) that pulls K8's gate low through 100 ohm. High = K8 lets go in about 0.02 s. Broken, the pulses still open the loop; the start test tries it before every start. With 100k a broken emitter wire would lift the gate to 2.3 V and **hold K8 in** just when it should let go; with 4.7k it is 0.5 V, under the 1 to 2 V it needs. Hand sum, for the bench.
 - **Leave C1 at 22 mF:** the resistors already brake during its delay, so a smaller one saves 3 to 9 cm and lets brakes and resistors add up, which tips on paper ([`brake.md`](../docs/reports/2026-12-24-whole-cart-check/details/brake.md)).
 - With a lying encoder the driver also sends **duty** zero at once: speed zero would drive on. A shorted transistor does not listen to that. If duty zero brakes, it does so like a bare short: 3 to 4 m/s² for a twentieth of a second, 5 if both encoders lie. Badly placed cargo down 1:12 lifts the casters at 2.5.
 - **Not seen:** an encoder that counts half, below about 0.28 m/s asked (the wheel then turns twice as fast as asked, up to 0.56 m/s). A reversed or dead encoder while standing still: seen 0.2 to 0.3 s after it starts to move. Own rough model.

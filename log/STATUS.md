@@ -28,7 +28,7 @@ nothing about Unity.
 | The cart's log | working with made-up messages and on simulated drives; since 30 Dec it also holds what tells why a trip was lost ([how](../docs/cart-log.md)) |
 | Learning from every drive (`tools/drive_loop/`) | working on simulated drives: one small log for each, its cause, one page, cases for the simulator. From the cart's own log it named the cause in 21 of 27 new drives; **no real drive yet** ([report](../docs/reports/2026-12-30-drive-loop/README.md)) |
 | ROS 2 launch files | working: hand driving and the choice of who drives. Nothing links ROS 2 to Unity |
-| Wheels: where they went, and the motors | in progress: `cart_base` sends `/odom` and can drive a pretend motor board; motors off by default, heartbeat relay and brake watch not connected; never on hardware ([how](../cart_base/README.md)) |
+| Wheels: where they went, and the motors | in progress: `cart_base` sends `/odom` and can drive a pretend motor board; motors off by default; wires that break end the pulses for the brake relay and so close the brakes; roll watch and brake test not connected; never on hardware ([how](../cart_base/README.md)) |
 | Route map and rerouting | in progress: 285 nodes, 678 edges, 325.5 m from SULB to Calumet Hall on the map; Andre's code waits in a pull request in `rerouting` |
 | People on campus | in progress: invented people walked by SUMO; no real count yet ([crowds](../docs/campus-crowds.md)) |
 | Failure tests | working, **goal not met**: 15.8 % and 11.2 % of hard tests fail in two simulators, the goal is under 5 % ([report](../docs/reports/2026-12-25-failure-rate/README.md)) |

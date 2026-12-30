@@ -66,7 +66,7 @@ class Cart:
         self.f, self.drivers = {}, drivers                      # drivers: one DRV110 per brake, switched on by the Pi (option)
         self.on = dict.fromkeys(COIL, 0)
         self.bat = self.pi = 1
-        self.rolling = self.pin = 0
+        self.rolling = self.pin = self.off = 0
         self.t, self.edge = 0.0, -9.0
         self.beat, self.coils, self.latched, self.want = Heartbeat(), CoilWatch(Limits() if drivers else WITHOUT_DRIVERS), "", 0
         self.o = {}
@@ -114,7 +114,8 @@ class Cart:
         return FIXED and m != "open" and (m == "short" or self.bridge("K11"))
 
     def settle(self, given):
-        beating = self.f.get("Q3") != "short" and self.t - self.edge < HOLD or self.f.get("Q2") == "short" or self.f.get("R22") == "open"
+        cut = self.off and self.f.get("Q3") != "open" or self.f.get("Q3") == "short"           # pin OFF, or its transistor
+        beating = not cut and self.t - self.edge < HOLD or self.f.get("Q2") == "short" or self.f.get("R22") == "open"
         for _ in range(12):
             src = (["BAT"] if self.bat else []) + (["RCB"] if self.rolling and (self.bridge("K2") or self.bridge("K3")) else [])
             now = {n: self.cond(n, given) for n in E}            # every round again: the relays have moved
@@ -146,6 +147,7 @@ class Cart:
             if running and o["ok"] and o["free"]:
                 self.latched = self.latched or self.coils.update(self.t, (1, 1), amps) or ("no battery voltage at the RoboClaw" if o["b"] < 10 else "")
             pin = self.beat.update(self.t, not self.latched, Seen(o["before"], o["after"], o["b"], not o["free"], amps))
+            self.off = self.beat.off
             if pin != self.pin:
                 self.pin, self.edge = pin, self.t
         self.t += STEP
@@ -255,7 +257,6 @@ FOUND_BY = {
     "F14 short": (LOOK, "works as before, but the thin B+ wire and track are unprotected"),
     "K10a short": ("start test of the brakes", "left coil keeps its current"), "K10b short": ("start test of the brakes", "right coil keeps its current"),
     "K10 coil open": ("start test of the brakes", "both coils keep their current"), "Q4 open": ("start test of the brakes", "both coils keep their current"), "D17 open": ("start test of the brakes", "both coils keep their current"),
-    "Q3 open": (MONTHLY, "test 7e: the off pin alone must let K8 go; only the speed of a stop is lost"),
     "BRL driver short": ("start test of the brakes", "one brake told off keeps its current (StartTest in brake_watch.py)"),
     "BRR driver short": ("start test of the brakes", "as the left one"),
 }

@@ -11,6 +11,7 @@ When in doubt it sends no /odom and no /tf: the safety monitor then stops the ca
 from __future__ import annotations
 
 import math
+import os
 import re
 import signal
 import time
@@ -35,6 +36,7 @@ from tf2_msgs.msg import TFMessage
 
 from cart_base.odometry import NOT_MEASURED
 from cart_base.roboclaw_core import Config
+from cart_base.stop_loop import Board, StopLoop
 from cart_base.wheels import Wheels
 
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -53,7 +55,8 @@ class WheelsNode(Node):
         if len(sign) != 2 or any(s not in (1, -1) for s in sign):
             raise ValueError(f"sign is {sign}, but it has to be two numbers, each 1 or -1")
         cfg = Config.from_params(yaml.safe_load(Path(cart).read_text()), sign=sign)
-        self.wheels = Wheels(lambda: SerialPort(port, baud), cfg, self._clocks, drive)
+        loop = StopLoop(Board()) if self.declare_parameter("stop_loop", True).value else None        # false: on the bench, without that circuit
+        self.wheels = Wheels(lambda: SerialPort(port, baud), cfg, self._clocks, drive, loop)
         self.said, self.said_at = "", -math.inf
         self.odom = self.create_publisher(Odometry, "/odom", 20)
         self.tf = self.create_publisher(TFMessage, "/tf", 20)
@@ -64,10 +67,11 @@ class WheelsNode(Node):
             self.create_subscription(Twist, "/cmd_vel", lambda m: self.wheels.command(m.linear.x, m.angular.z), 1)
         self.get_logger().warning(
             f"NEVER TESTED ON HARDWARE. drive is {str(drive).lower()}: " + ("THE WHEELS OBEY /cmd_vel. " if drive else "/cmd_vel is not listened to, the wheels are told to stand. ")
-            + "NOT CONNECTED: the pulses of the heartbeat relay, the brake watch and the roll watch. This program can't open the stop loop and does not "
-            "see a brake that fails. Wheels in the air, a hand on the red button.")
+            + ("" if loop else "NO STOP LOOP: this program can't cut the motors and does not see a brake coil that fails. ")
+            + "NOT CONNECTED: the roll watch and the brake test before a trip. Wheels in the air, a hand on the red button.")
         # the steady clock: one that is set right, or stands still, must not hold up the stop
-        self.create_timer(0.05, self._tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
+        self.create_timer(0.025, self._tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
+        self.half = False
 
     def _clocks(self) -> tuple[float, float]:
         return self.get_clock().now().nanoseconds * 1e-9, time.monotonic()
@@ -86,6 +90,10 @@ class WheelsNode(Node):
         return answer
 
     def _tick(self):
+        self.half = not self.half
+        if self.half:
+            self.wheels.between()
+            return
         self.wheels.tick()
         self._send()
         words, now = self.wheels.words(), time.monotonic()
@@ -117,18 +125,35 @@ def diagonal(*d) -> list[float]:
     return [float(d[i // 7]) if i % 7 == 0 else 0.0 for i in range(36)]
 
 
+def go_first() -> str:
+    """Before every ordinary program on this computer: K8 lets go when the pulses are late. "" or why not"""
+    try:
+        os.sched_setscheduler(0, os.SCHED_FIFO, os.sched_param(20))
+    except (PermissionError, OSError) as e:
+        return f"no real-time priority ({e}): other programs can hold up the pulses, and the cart then stops for nothing"
+    return ""
+
+
 def main():
     rclpy.init()
     node = WheelsNode()
+    if why := go_first():
+        node.get_logger().warning(why)
+    asked = False
     try:
         with suppress(KeyboardInterrupt, ExternalShutdownException):      # the launch file ends it this way
             rclpy.spin(node)
+        asked = True
     finally:
         signal.signal(signal.SIGINT, signal.SIG_IGN)    # a second Ctrl-C must not cut the stop short
-        for _ in range(8):                              # 0.4 s: down from top speed at the driver's own ramp. Killed hard: the board's own timeout
-            node.wheels.stop()
-            time.sleep(0.05)
+        if not asked:                                   # it fell over something of its own: the brakes first
+            node.wheels.cut()
+        for _ in range(16 if asked else 0):             # 0.4 s: down from top speed at the driver's own ramp. Killed hard: K8 without pulses, and the board's timeout
+            node.wheels.stop() if _ % 2 == 0 else node.wheels.between()
+            time.sleep(0.025)
         node.wheels.port.close()
+        if node.wheels.loop:
+            node.wheels.loop.board.close()
 
 
 if __name__ == "__main__":
