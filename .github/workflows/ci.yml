@@ -91,8 +91,8 @@ jobs:
         run: cd tools && python -m pytest -q tests
       - name: The wiki job never replaces an edit made on the wiki
         run: python -m pytest -q tests/wiki_sync_test.py
-      - name: The cart's logger keeps to its limits and tools/read_log.py says why the cart stopped
-        run: pip install mcap-ros2-support && python -m pytest -q tests/test_cart_log.py
+      - name: The cart's logger keeps to its limits, tools/read_log.py says why the cart stopped, and the drive loop names why a trip was lost
+        run: pip install mcap-ros2-support && python -m pytest -q tests/test_cart_log.py tools/tests/test_drive_loop.py
       - name: Links and file paths in the docs lead somewhere, and every report is in the index
         run: python tests/docs_links_check.py
 

@@ -21,15 +21,17 @@ nothing about Unity.
 | Driving by hand | working in code tests with a pretend gamepad: a dead or frozen pad stops the cart; with a dead LiDAR a person may creep it home at 0.2 m/s ([how](../docs/drive-by-hand.md)) |
 | Steering round things (`cart_navigation/`) | in progress: the real Nav2 with a made-up cart, lidar and people, not in Unity: 39 of 39 short drives arrive, long routes fail, 12 of 15; since 30 Dec a trip waits for Start ([record](../docs/ideas/2026-12-26-nav2-steering.md)) |
 | Where the cart is (`cart_navigation/position.py`) | in progress: the 3D lidar on a saved map, with wheels, gyro and GPS, all made up: within 0.5 m in 45 of 47 runs, the whole route 2 of 2, long pieces fail, 18 of 21; 8 of 95 planted faults still fool it ([record](../docs/ideas/2026-12-26-position.md)) |
-| Seeing and stopping | in progress: worked in Gazebo; the newer rules only pass code tests. Position of a tracked person is 0.15 m off, the target is 0.10 |
+| Seeing and stopping | in progress: worked in Gazebo; the newer rules only pass code tests. Position of a tracked person is 0.15 m off, the target is 0.10. It stops for nothing 21 to 58 times per 100 m beside people; three rules against it were thrown away ([report](../docs/reports/2026-12-30-false-stops/README.md)) |
 | Sensors | in progress: LiDAR and curb sensor sizes from datasheets; stereo depth and IMU noise not yet ([list](../docs/sensors.md)) |
 | Scoring how well it sees | in progress: compares with the truth in Gazebo; no real recordings, nothing to compare against |
 | Measuring the route | the sheet and the scripts that turn a walk into exam numbers pass their tests on made-up data; **nobody has walked it yet**, and no GPS receiver was tried ([how](../tools/campus_walk/README.md)) |
-| The cart's log | working with made-up messages ([how](../docs/cart-log.md)) |
+| The cart's log | working with made-up messages and on simulated drives; since 30 Dec it also holds what tells why a trip was lost ([how](../docs/cart-log.md)) |
+| Learning from every drive (`tools/drive_loop/`) | working on simulated drives: one small log for each, its cause, one page, cases for the simulator. From the cart's own log it named the cause in 21 of 27 new drives; **no real drive yet** ([report](../docs/reports/2026-12-30-drive-loop/README.md)) |
 | ROS 2 launch files | working: hand driving and the choice of who drives. Nothing links ROS 2 to Unity |
 | Route map and rerouting | in progress: 285 nodes, 678 edges, 325.5 m from SULB to Calumet Hall on the map; Andre's code waits in a pull request in `rerouting` |
 | People on campus | in progress: invented people walked by SUMO; no real count yet ([crowds](../docs/campus-crowds.md)) |
 | Failure tests | working, **goal not met**: 15.8 % and 11.2 % of hard tests fail in two simulators, the goal is under 5 % ([report](../docs/reports/2026-12-25-failure-rate/README.md)) |
+| The trip exam (`exam/`) | working, **not passed**: the real Nav2, position program, route_feed and safety monitor in a simulated campus lose 68 of 100 whole trips (58 to 76), 4 of them dangerous (all shoves, dealt seven times as often as thought); the line is 4 and none. Slab edges cost 23, losing its place 34 ([report](../docs/reports/2026-12-30-trip-exam/README.md)) |
 | Ask the cart why it stopped | working on a pretend cart ([result](../docs/ideas/2026-12-25-ros-mcp.md)) |
 | Overview docs, agent skills, code checks, CI | working. GitHub does not protect `main` yet |
 | Computer setup | in progress: Linux checked, Mac partly, Windows not |

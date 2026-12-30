@@ -68,13 +68,13 @@ person (D-033). That helper is being tested in simulation only, and nothing in t
 
 ## What the numbers say
 
-All simulated or calculated. The first two rows come from [the failure tests](reports/2026-12-25-failure-rate/README.md). They use two other
-simulators, MuJoCo and our own top view, not Unity. The class change row comes from a third one, SUMO.
+All simulated or calculated. The first row and the 32 of 100 come from [the failure tests](reports/2026-12-25-failure-rate/README.md). They use two other
+simulators, MuJoCo and our own top view, not Unity. The trip exam has a third one of its own, round the real programs. The class change row comes from SUMO.
 
 | Question | Answer | Good enough? |
 | --- | --- | --- |
 | How often does a hard 12 m test go wrong? | 15.8 % in one simulator, 11.2 % in the other | **No**, the goal is under 5 % in both |
-| How often does it not finish the whole route without help? | About 32 of 100 trips, or 15 if the tall lips were fixed first | **No** |
+| How often does it not finish the whole route without help? | With the cart's real software: 68 of 100 trips, 4 of them dangerous, all after shoves that the exam deals out more often than life ([trip exam](reports/2026-12-30-trip-exam/README.md)). About 32 of 100 in the older simulators, with steering that exists only there | **No**, the goal is under 5 |
 | Does it stay on the path in Unity? | Yes: the whole route with nobody around, never on the lawn | Yes, for an empty campus |
 | Does it get through a class change? | Yes, on 60 of 60 trips in SUMO, among invented people. No sensor was simulated ([campus crowds](campus-crowds.md)) | Unknown until real people are counted |
 | Does it stop at curbs in Unity? | Yes: it stopped at all 4 curbs and climbed both ramps | Yes, in that test. The curb itself stops it there, not a sensor |
