@@ -6,7 +6,7 @@ SIMULATION ONLY, and never the verdict: that is the whole exam, on seeds nobody 
     bash exam/quick.sh RUN --out DIR --arrived                      # pieces of the trips that arrived: does a fix break them?
 
 RUN is a folder with a `trip-SEED/` for each trip, holding given.json, result.json and track.jsonl (or track.jsonl.gz). A piece starts 20 m before the cart
-got stuck or lost, or before what set it off (a GPS lie, a gap), and ends 15 m after. The people have walked on for as long as the whole trip took to get there,
+got stuck or lost, or 25 m before the GPS lie or gap that set it off, and ends 15 m after. The people have walked on for as long as the whole trip took to get there,
 and the cart stands where it stood. What a piece cannot have: the position program starts fresh and sure, and Nav2 has not seen the way so far.
 """
 from __future__ import annotations
@@ -24,7 +24,8 @@ from campus import Campus
 from causes import T, unsure_since
 from people import LOOP
 
-BEFORE, AFTER, LEAD = 20.0, 15.0, 5.0                  # m: before the place, beyond it, and before what set the trouble off
+BEFORE, AFTER, LEAD = 20.0, 15.0, 25.0                 # m: before the place, beyond it, and before the GPS trouble that set it off, because position.py
+                                                       # compares the GPS with the last 30 s of driving
 AT_ONCE = 60.0                                         # s: a gap or lie that began this long before the end can have to do with it
 S, X, Y, HEADING = 1, 2, 3, 4                          # columns of track.jsonl
 
