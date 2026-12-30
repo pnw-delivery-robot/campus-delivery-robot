@@ -3,8 +3,8 @@
     ros2 launch cart_navigation navigation.launch.py            # with control.launch.py and perception.launch.py running
     ros2 launch cart_navigation navigation.launch.py slab_edges:=true      # goes round edges between slabs where there is room
 
-Needs: /lidar3d/points, /odom, tf (map -> odom -> base_link: nothing in this repo gives that on the real cart yet),
-/walk_map and /walk_map_wide (what is walkway; the wide one 0.10 m wider on each side), and /route.
+Needs: /lidar3d/points, /odom, tf map -> odom (cart_position, once it is fed) and odom -> base_link (nothing gives it yet),
+/walk_map and /walk_map_wide (what is walkway; the wide one 0.10 m wider on each side), and /route (nothing publishes it on the real cart yet).
 Nothing moves before a route comes in, and then only through twist_mux and the safety monitor.
 """
 import os

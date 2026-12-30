@@ -113,7 +113,7 @@ first picture of the episode one physics step later.
 ML-Agents' `CameraSensor` (on the cart: a `CameraSensorComponent` named `ego`, set up by `CartCameraRig`) renders
 the child camera `EgoCamera` by hand into a temporary RenderTexture of the observation's size, reads it into an
 8-bit RGB texture and PNG-encodes it (`Sensors/CameraSensor.cs`). The camera sits at `sensors.camera.pose` from
-cart.json (0.03, 0, 0.445 m since 25 Dec: just ahead of the drive axle, looking straight ahead) and covers `hfov_deg` 69° across the
+cart.json (just ahead of the drive axle, looking straight ahead) and covers `hfov_deg` 69° across the
 picture; Unity cameras take the vertical angle, so `CartCameraRig` sets 42.3° for 640 × 360. The size comes from
 cart.json (640 × 360) unless the Cart Camera Rig's Width and Height are set, or a built player gets IndustryNav's
 `--ego-width W --ego-height H` (`CampusEnv(ego_size=(W, H))`).
@@ -165,14 +165,13 @@ Both ride along with every exchange, outside the observations and actions.
    `docs/unity/campus-import.md`), then **PNW > Add Cart To Scene**, then save the scene. Without a CartSpawn the
    cart is put at the world origin.
 4. What the menu builds, in case you check or rebuild by hand (object `CampusCart`):
-   - Rigidbody: mass 22.51 kg (26 Dec, tenth CAD round, rubber casters; 21.88 before it, 21.93 before that, 21.20 before the anti-tip wheels), Automatic Center Of Mass off, centre of mass (see `python tools/gen_model.py`) m in the cart
-     frame, Interpolate **None** (interpolation would make the camera lag the physics), not kinematic.
+   - Rigidbody: mass and centre of mass from `cart.json`, Automatic Center Of Mass off, Interpolate **None** (interpolation would make the camera lag the physics), not kinematic.
    - Behavior Parameters: Behavior Name `CampusCart`, Team Id 0, Behavior Type **Default** (Python when one is
      listening, else the keyboard), Space Size 4, Stacked Vectors 1, Continuous Actions 3, Discrete Branches 0.
    - Decision Requester: Decision Period 5, Take Actions Between Decisions on.
    - Cart Agent: Cart Json = `cart.json`, Wheel Colliders = the four wheel spheres. Cart Camera Rig: Width and
      Height 0 (= cart.json). Camera Sensor: name `ego`, Observation Stacks 1, Compression PNG, Grayscale off.
-   - Children: `Body` (box collider of the envelope), `WheelLeft`, `WheelRight`, `CasterLeft`, `CasterRight`
+   - Children: `Body` (four box colliders: frame, bucket, mast, front post), `WheelLeft`, `WheelRight`, `CasterLeft`, `CasterRight`
      (sphere colliders), `EgoCamera`.
 5. Defaults that matter, all left as Unity ships them: Project Settings > Time > Fixed Timestep 0.02;
    Project Settings > ML-Agents > Connect Trainer on, Editor Port 5004.
@@ -272,7 +271,7 @@ limit and turned the cart onto its nose.
 
 | Part | Numbers | Source |
 | --- | --- | --- |
-| Body | `body.mass` 18.85 kg at `body.com`; Gazebo's box inertia; collision boxes frame, bucket, mast, front post | params (cart.json `body`, copied whole since 18 Dec); boxes as `gen_model.py` |
+| Body | `body.mass` at `body.com`, from `cart.json`; Gazebo's box inertia; collision boxes frame, bucket, mast, front post | params (cart.json `body`, copied whole since 18 Dec); boxes as `gen_model.py` |
 | Driven wheels | 0.83 kg, r 0.096 m, solid-cylinder inertia, hinge to the body, axle damping 0.01 N.m.s/rad | params; damping chosen, from the Gazebo model |
 | Motors | hinge motor aiming at the ramped wheel speed; torque at most `min(limit, stall x (1 - w/w0))` helping, `min(limit, stall x (1 + w/w0))` braking: stall 9.18 N.m, no load 84 rpm, limit `sim_torque_limit` 4.59 N.m (`WheelTorqueLimitNm` changes it) | params; the DC line is ours: Gazebo had a flat 4.59 N.m cap |
 | Casters | fork 0.5 kg on a swivel pin (`pin_x`, `pin_y`, 0.05 m above the axle; inertia 3e-4, 3e-4, 2e-4; damping 0.005), wheel 0.5 kg, r 0.075, `trail` 0.04 behind, axle damping 0.002 | params; fork height, inertia and dampings chosen, from the Gazebo model |
@@ -304,7 +303,8 @@ Second run, 18 Dec, the running gear, same scratch project and campus, SIMULATIO
 | `Campus_PlaysWithPeopleCarsBellAndFlags` | | pass (pass) |
 
 EditMode 103 passed, 4 skipped; `unity_bridge` 63 passed. The lips and tipping stay with the Gazebo tests at
-`gazebo-final`.
+`gazebo-final`. Since the cart got heavier (27 Dec) the lawn test passes only with a short motor burst, 4.59 N.m, on the way back onto the walk.
+With the 2.29 N.m a motor may give all day it stays on the lawn, whose drag is chosen, not measured (`log/BLOCKERS.md`).
 
 ## Differences from IndustryNav's contract
 

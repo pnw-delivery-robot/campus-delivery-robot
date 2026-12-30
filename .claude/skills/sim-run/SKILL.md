@@ -13,7 +13,7 @@ This page is the short version for running, driving and taking evidence. Every r
 
 ```bash
 python tools/unity_look/build_all.py                       # generator, truth and look layers, every check
-unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll   # twice on a fresh project
+unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll   # if it exits 2, run it again
 unity open unity/CampusSim --until-ready                   # the Editor opens the campus scene
 ```
 
@@ -39,18 +39,17 @@ numbers (east, north, heading, speed): the simulator's truth, never a measuremen
 - Frames: `--save-frames` writes one PNG per step and a `steps.csv`. `runs/` holds no real people, but keep the
   habit: recordings of real people never go in git (IRB).
 - Pictures: `unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.Screenshot -outDir <dir>`
-  (overview, the main walk at eye height, the Student Union's west side). Look at every one: pink is a missing
+  (overview, the main walk at eye height, the Student Union's west side, and close-ups listed in `docs/unity/life.md`). Look at every one: pink is a missing
   shader, black is no light or a camera inside a wall.
 
 ## How to verify
 
 `CampusBatch.Report` with no errors (anchors "1:1, X east, Z north", layers, doors, NavMeshes) and
-`unity test unity/CampusSim --mode EditMode` exit 0. Play mode and the Python link have never been run yet
-(`log/BLOCKERS.md`): the first run of each is itself the result to write in `log/LOG.md`.
+`unity test unity/CampusSim --mode EditMode` exit 0. The Python link has never been run yet
+(`log/BLOCKERS.md`): its first run is itself the result to write in `log/LOG.md`.
 
-Not in Unity yet: the LiDARs, ToF curb sensors, IMU, GPS, the safety monitor, curb lips. No Unity test yet drives
-the cart over a lip, against a curb or along the route; `CLAUDE.md` section 6 names the Gazebo test at
-`gazebo-final` that was the last evidence for each.
+Not in Unity yet: the LiDARs, ToF curb sensors, IMU, GPS, the safety monitor, curb lips on the campus. Drives over lips,
+against curbs, on grass and along the route: `CartDriveTests` and `CartCampusTests` (PlayMode). Some of them are red: `CLAUDE.md` section 6 and `log/STATUS.md`.
 
 ## Gazebo (finalized, history)
 

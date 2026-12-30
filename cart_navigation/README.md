@@ -52,9 +52,10 @@ ros2 launch cart_navigation navigation.launch.py       # with control.launch.py 
 ## Before it goes near the real cart
 
 1. **What the position needs.** `/odom` from the wheels and the gyro, `/imu`, and `/gps` in campus metres, made from
-   the receiver's latitude and longitude: nothing publishes them on the real cart yet. And a saved 3D map
-   from a real drive with the L2.
+   the receiver's latitude and longitude: nothing publishes them on the real cart yet. Nothing publishes tf
+   `odom -> base_link` either. And a saved 3D map from a real drive with the L2.
 2. **The walk map.** `/walk_map` says what is walkway; `/walk_map_wide` is the same, 0.10 m wider on each side. Nothing makes them yet.
+   Nothing publishes `/route` on the real cart yet either.
 3. The safety monitor that stops when a sensor goes silent (on `main` since pull request 74). All drives were run with it.
 4. The Unitree L2, or another 3D lidar (`points_per_sr` tells the filter how dense that one's points are).
 5. No route that doubles back within 1.6 m. In simulation the cart often stopped in such a turn; since the planner draws wider turns all 5 later tries made it.
