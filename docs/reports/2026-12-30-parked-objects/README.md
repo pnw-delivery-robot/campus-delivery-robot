@@ -14,6 +14,7 @@ so it cut the corner behind the object. Then the safety monitor stopped the cart
 | Past the sign (trip 7126) and the bin (trip 7181), 6 drives each | 4 of 12 | **12 of 12** |
 | Past the bicycle just behind a bend (trip 7119) | 1 of 6 | 1 of 6 |
 | 12 new places, gaps of 0.86 to 1.30 m, practice seeds | 9 of 12 | 11 of 12 |
+| Starting with a bin 5 to 12 cm beside the cart, 6 places | 1 of 6 | 1 of 6 |
 | 32 places where the exam's trip had gone well | 26 of 32 arrived | 26 of 32 arrived |
 
 The drives are pieces of about 30 m, not whole trips. The six that fail in the last row are the same six both ways: they begin in the middle of a trip and lose their place.
