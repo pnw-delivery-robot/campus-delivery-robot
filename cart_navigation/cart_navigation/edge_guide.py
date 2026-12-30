@@ -1,23 +1,23 @@
 """Shows the planner the edges between slabs that it should go round. Off unless navigation.launch.py is started with slab_edges:=true.
 
-In:  /lidar3d/points, /odom, /walk_map (latched), tf
+In:  /lidar3d/points, /odom, /walk_map (latched), tf; /cmd_vel_nav and /mission/state: has Nav2 a way?
 Out: /nav/edges (sensor_msgs/PointCloud2, base_link): walls for Nav2's two costmaps alone. The collision monitor and the safety monitor don't
      hear them: an edge changes the way, never whether the cart may drive.
      /nav/edges_seen (std_msgs/String): what was found, for the recording
-How the edges are found and what is done about them: slab_edges.py, edge_marks.py. If this program dies, Nav2 keeps the last walls until the
-lidar's rays wipe them, and drives as it does without it.
+How the edges are found and what is done about them: slab_edges.py, edge_marks.py. If this program falls silent, Nav2 stops the cart
+after 2 s, as when the clouds stop, and the launch file starts it again.
 """
 from __future__ import annotations
 
 import bisect
 import math
-import time
 from collections import deque
 from contextlib import suppress
 
 import numpy as np
 import rclpy
 from cart_perception.sweep3d import cloud_xyz, to_base
+from geometry_msgs.msg import Twist
 from nav_msgs.msg import OccupancyGrid, Odometry
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
@@ -32,6 +32,7 @@ from cart_navigation.slab_edges import SlabEdges
 
 TOO_OLD = 0.15                                         # s between a cloud and the wheels' nearest word: such a cloud is not used
 MOVING = 0.05                                          # m/s
+NO_ORDER = 1.0                                         # s without an order to move after which Nav2 has no way
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
 
@@ -44,17 +45,26 @@ class EdgeGuide(Node):
         self.finder, self.marks = SlabEdges(), EdgeMarks(climbs, drops, front)
         self.odom: deque[tuple[float, float, float, float, float, float]] = deque(maxlen=100)     # t, x, y, heading, v, w
         self.walk: OccupancyGrid | None = None
-        self.said, self.last = "", None
+        self.said, self.last, self.ordered, self.mission = "", None, -math.inf, ""
         self.pub, self.seen = self.create_publisher(PointCloud2, "/nav/edges", 1), self.create_publisher(String, "/nav/edges_seen", 10)
         self.tf = Buffer()
         self.tf_listener = TransformListener(self.tf, self)
         self.create_subscription(Odometry, "/odom", self._odom, 50)
         self.create_subscription(OccupancyGrid, "/walk_map", lambda m: setattr(self, "walk", m), LATCHED)
+        self.create_subscription(Twist, "/cmd_vel_nav", self._order, 10)
+        self.create_subscription(String, "/mission/state", lambda m: setattr(self, "mission", m.data), LATCHED)
         self.create_subscription(PointCloud2, "/lidar3d/points", self._cloud, qos_profile_sensor_data)
 
     def _odom(self, m):
         p, q, v = m.pose.pose.position, m.pose.pose.orientation, m.twist.twist
         self.odom.append((_seconds(m.header.stamp), p.x, p.y, 2 * math.atan2(q.z, q.w), v.linear.x, v.angular.z))
+
+    def _now(self) -> float:
+        return self.get_clock().now().nanoseconds * 1e-9
+
+    def _order(self, m):
+        if m.linear.x > MOVING:
+            self.ordered = self._now()
 
     def _then(self, t: float):
         """What the wheels said at time t"""
@@ -80,9 +90,10 @@ class EdgeGuide(Node):
         self._tell(m.header.stamp, o)
 
     def _tell(self, stamp, o):
-        now = time.monotonic()
+        now = self._now()
         dt, self.last = min(1.0, now - self.last) if self.last else 0.0, now
-        walls = self.marks.walls(self.finder.edges, o[1:4], self._on_walk, abs(o[4]) > MOVING, dt)
+        stuck = abs(o[4]) < MOVING and now - self.ordered > NO_ORDER and self.mission.startswith("driving")
+        walls = self.marks.walls(self.finder.edges, o[1:4], self._on_walk, stuck, dt)
         c, s = math.cos(o[3]), math.sin(o[3])
         dx, dy = walls[:, 0] - o[1], walls[:, 1] - o[2]
         self.pub.publish(cloud(np.c_[dx * c + dy * s, dy * c - dx * s, np.full(len(dx), .5)], stamp, "base_link"))

@@ -33,7 +33,7 @@ def programs(context):
     config = os.path.join(get_package_share_directory("cart_navigation"), "config")
     params = read(get_package_share_directory("cart_description"), "params", "cart.yaml")
     foot, lidar = params["footprint"], params["sensors"]["lidar3d"]["pose"]
-    edges = LaunchConfiguration("slab_edges").perform(context).lower() in ("true", "1")
+    edges = {"true": True, "false": False}[LaunchConfiguration("slab_edges").perform(context).lower()]      # anything else is an error, not "off"
     with tempfile.NamedTemporaryFile("w", prefix="nav2_cart_", suffix=".yaml", delete=False, encoding="utf-8") as f:
         yaml.safe_dump(for_the_cart(read(config, "nav2_cart.yaml"), params, os.path.join(config, "nav2_cart_bt.xml"), edges), f)
     sim = {"use_sim_time": LaunchConfiguration("use_sim_time")}
@@ -42,8 +42,8 @@ def programs(context):
              parameters=[sim, {"mount": [float(v) for v in lidar],
                                "body": [float(foot[k]) for k in ("x_min", "x_max", "half_width")]}]),
         Node(package="cart_navigation", executable="route_feed", parameters=[sim]),
-        *([Node(package="cart_navigation", executable="edge_guide", parameters=[sim, {"mount": [float(v) for v in lidar], "front": float(foot["x_max"])}])]
-          if edges else []),
+        *([Node(package="cart_navigation", executable="edge_guide", respawn=True,
+                parameters=[sim, {"mount": [float(v) for v in lidar], "front": float(foot["x_max"])}])] if edges else []),
         *(Node(package=package, executable=executable, parameters=[f.name, sim],
                remappings=[("cmd_vel", "cmd_vel_nav")] if executable == "controller_server" else [])
           for package, executable in NAV2),

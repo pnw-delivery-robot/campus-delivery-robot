@@ -12,12 +12,12 @@ def outline(x_min: float, x_max: float, half: float) -> str:
 
 
 def hear_the_edges(nav2: dict) -> None:
-    """Both costmaps take the walls of edge_guide.py for things, until the lidar's rays wipe them or the next message comes. Silence there is no
-    fault: without edge_guide Nav2 drives as it always did."""
+    """Both costmaps take the walls of edge_guide.py for things, until its next message. Silence stops the cart, as with the clouds: Nav2 would keep
+    the last walls for ever."""
     for name in ("local_costmap", "global_costmap"):
         layer = nav2[name][name]["ros__parameters"]["cloud_layer"]
         layer["observation_sources"] += " edges"
-        layer["edges"] = {"topic": "/nav/edges", "data_type": "PointCloud2", "sensor_frame": "base_link", "expected_update_rate": 0.0,
+        layer["edges"] = {"topic": "/nav/edges", "data_type": "PointCloud2", "sensor_frame": "base_link", "expected_update_rate": 2.0,
                           "min_obstacle_height": 0.08, "max_obstacle_height": 1.0, "marking": True, "clearing": False,
                           "obstacle_max_range": 6.0, "obstacle_min_range": 0.0}
 

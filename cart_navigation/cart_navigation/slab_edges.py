@@ -23,6 +23,8 @@ GROUP = 4                                              # turns that are piled up
 REACH = 7                                              # bins on each side of a line that are compared: 0.35 m
 BESIDE = 3                                             # strips beside an edge, as far as they are in view, that must be level to call it an end
 ANGLES = np.radians(np.arange(-60, 61, 5))             # how an edge can lie to the cart's heading
+MISSED = 5                                             # looks that should have shown an edge and did not, after which it is gone
+JUMPED = 0.5                                           # m between two turns: the wheels' program began anew
 WOBBLY = 1.3                                           # times the usual roughness: such a turn is left out
 ENOUGH = 18                                            # points on each side of the line in one strip
 
@@ -56,9 +58,13 @@ class SlabEdges:
         self.rough: list[float] = []                   # m, how far a turn's ground lies off its plane, as a rule
         self.count = 0
         self.known: list[Edge] = []
+        self.at: tuple[float, float, float] | None = None
 
     def add(self, p: np.ndarray, pose: tuple[float, float, float]) -> bool:
         """p: (n, 3) in base_link as it was at `pose`. -> True when the edges were looked for anew"""
+        before, self.at = self.at, pose
+        if before and math.dist(before[:2], pose[:2]) > JUMPED:
+            self.turns, self.poses, self.rough, self.known = [], [], [], []
         self.count += 1
         turn, rough = self._flatten(p, pose)
         usual = float(np.median(self.rough)) if len(self.rough) >= 5 else math.inf
@@ -181,12 +187,22 @@ class SlabEdges:
             if wider:
                 old.left, old.right, old.level_left, old.level_right = e.left, e.right, e.level_left, e.level_right
             old.sure, old.seen, old.missed = max(old.sure, e.sure), old.seen + 1, -1
-        c, s = math.cos(pose[2]), math.sin(pose[2])
         for q in self.known:
-            ahead = (q.x - pose[0]) * c + (q.y - pose[1]) * s
-            in_view = .6 < ahead < 2.4 and abs(-(q.x - pose[0]) * s + (q.y - pose[1]) * c) < 1.2
-            q.missed += in_view                        # what the lidar no longer sees close by was not there
-        self.known = [q for q in self.known if (q.x - pose[0]) * c + (q.y - pose[1]) * s > -1.5 and q.missed < 3 + min(q.seen, 6)]
+            q.missed += self._could_see(q, pose)       # ground that is seen well and shows no edge has none, or no longer
+        c, s = math.cos(pose[2]), math.sin(pose[2])
+        self.known = [q for q in self.known if (q.x - pose[0]) * c + (q.y - pose[1]) * s > -1.5 and q.missed < MISSED]
+
+    def _could_see(self, e: Edge, pose) -> bool:
+        """Did the last turns lay enough points on both sides of it to find it again?"""
+        c, s = math.cos(e.normal), math.sin(e.normal)
+        ahead = (e.x - pose[0]) * math.cos(pose[2]) + (e.y - pose[1]) * math.sin(pose[2])
+        if not 1.1 < ahead < 4.0:                      # nearer, the turns that saw both sides are too few
+            return False
+        q = np.vstack(self.turns[-2 * GROUP:])
+        u, v = (q[:, 0] - e.x) * c + (q[:, 1] - e.y) * s, -(q[:, 0] - e.x) * s + (q[:, 1] - e.y) * c
+        there = (q[:, 3] == 0) & (v > e.right) & (v < e.left) & (np.abs(u) < REACH * U)
+        strips = max(1, round((e.left - e.right) / V))
+        return min(np.sum(there & (u < -U)), np.sum(there & (u > U))) > ENOUGH / 3 * strips
 
     @property
     def edges(self) -> list[Edge]:

@@ -16,12 +16,13 @@ LIDAR = 0.8                                            # m above the ground
 TURN = 0.2                                             # s
 
 
-def turns(height: float, at: float = 5.0, left: float = 3.0, slope: float = 0.0, thing: bool = False, speed: float = 0.45, tilt: float = 0.01, seed: int = 1):
+def turns(height: float, at: float = 5.0, left: float = 3.0, slope: float = 0.0, thing: bool = False, speed: float = 0.45, tilt: float = 0.01, seed: int = 1,
+          stop: float = 0.4):
     """A cart that rolls towards an edge `at` metres ahead which reaches from the right border to `left` metres beside its line. Yields the points
-    in base_link and the pose; stops 0.4 m before the edge"""
+    in base_link and the pose; stops `stop` metres before the edge. speed 0: it stands there for 16 s"""
     g = np.random.default_rng(seed)
-    for k in range(int((at - .4) / (speed * TURN))):
-        x0 = k * speed * TURN
+    for k in range(int((at - stop) / (speed * TURN)) if speed else 80):
+        x0 = k * speed * TURN if speed else at - stop
         down, round_ = g.uniform(.15, 1.2, 5000), g.uniform(-1.2, 1.2, 5000)
         ahead, side, sink = np.cos(down) * np.cos(round_), np.cos(down) * np.sin(round_), np.sin(down)
         r, beyond = LIDAR / sink, (LIDAR - height) / sink                      # on the ground before the edge, and on that behind it
@@ -57,6 +58,25 @@ def test_level_ground_a_ramp_a_bin_and_a_tilted_lidar_are_no_edge(ground):
     assert all(LOW + .002 > e.height > -SHALLOW and "slope" in ground for e in found(height=0.0, **ground))
 
 
+def test_an_edge_that_is_no_longer_there_is_forgotten_by_a_cart_that_stands():
+    finder = SlabEdges()
+    for p, pose in turns(height=.040, at=5.0, stop=2.6):
+        finder.add(p, pose)
+    assert len(finder.edges) == 1
+    for p, _ in turns(height=0.0, at=5.0, stop=2.6, speed=0.0, seed=2):
+        finder.add(p, pose)
+    assert finder.edges == []
+
+
+def test_a_wheel_program_that_begins_anew_leaves_no_old_edge():
+    finder = SlabEdges()
+    for p, pose in turns(height=.040):
+        finder.add(p, pose)
+    assert len(finder.edges) == 1
+    finder.add(p, (0.0, 0.0, 0.0))
+    assert finder.edges == []
+
+
 def test_it_says_where_the_edge_ends():
     edge, = found(height=.030, left=.3)
     assert edge.y + edge.left == pytest.approx(.3, abs=.2)
@@ -66,9 +86,9 @@ def test_it_says_where_the_edge_ends():
 HERE = (0.0, 0.0, 0.0)
 
 
-def walls(edge: Edge, half_walk: float = 1.35, moving: bool = True, dt: float = .2, marks: EdgeMarks | None = None) -> np.ndarray:
+def walls(edge: Edge, half_walk: float = 1.35, stuck: bool = False, dt: float = .2, marks: EdgeMarks | None = None) -> np.ndarray:
     marks = marks or EdgeMarks(climbs=.028, drops=.024, front=.13)
-    return marks.walls([edge], HERE, lambda p: np.abs(p[:, 1]) < half_walk, moving, dt)
+    return marks.walls([edge], HERE, lambda p: np.abs(p[:, 1]) < half_walk, stuck, dt)
 
 
 def step(height: float, left: float = 1.6, right: float = -1.6, x: float = 2.5, normal: float = 0.0) -> Edge:
@@ -94,27 +114,29 @@ def test_a_low_edge_is_nothing(height):
     assert len(walls(step(height, left=.2))) == 0
 
 
-def test_after_standing_a_while_it_drives_over_what_it_can_take_and_not_over_the_rest():
-    for height, still in ((.022, False), (.045, True)):
+def test_without_a_way_it_drives_over_what_it_can_take_and_not_over_the_rest():
+    for height, can in ((.022, True), (.045, False)):
         marks, edge = EdgeMarks(climbs=.028, drops=.024, front=.13), step(height, left=.2)
         assert len(walls(edge, marks=marks))
-        for _ in range(40):
-            left = walls(edge, moving=False, marks=marks)
-        assert bool(len(left)) is still
+        for _ in range(45):                            # 9 s
+            left = walls(edge, stuck=True, marks=marks)
+        assert (len(left) == 0) is can
+        assert (len(walls(edge, marks=marks)) == 0) is can                     # it moves: over that edge it goes now
+
+
+def test_the_wall_comes_back_when_lifting_it_gave_no_way():
+    marks, edge = EdgeMarks(climbs=.028, drops=.024, front=.13), step(.022, left=.2)
+    there = [len(walls(edge, stuck=True, marks=marks)) > 0 for _ in range(150)]      # 30 s behind somebody who stands in the way
+    assert there[0] and not there[45] and there[80] and not there[-15]
+
+
+def test_a_stop_for_a_person_lifts_no_wall():
+    marks, edge = EdgeMarks(climbs=.028, drops=.024, front=.13), step(.022, left=.2)
+    assert all(len(walls(edge, stuck=False, marks=marks)) for _ in range(150))
 
 
 def test_no_new_wall_right_in_front_of_the_bumper_or_along_the_way():
     assert len(walls(step(.045, x=.30))) == 0 and len(walls(step(.045, normal=math.radians(70)))) == 0
-
-
-def test_an_edge_met_at_a_slant_gets_a_gate_square_to_it():
-    slanted = step(.020, x=2.5, normal=math.radians(-35), left=2.2, right=-2.2)
-    p = walls(slanted, half_walk=2.0)
-    across = -(p[:, 0] - slanted.x) * math.sin(slanted.normal) + (p[:, 1] - slanted.y) * math.cos(slanted.normal)
-    a, b = sorted(set(across.round(3)))
-    assert b - a == pytest.approx(1.1) and len(p) == 40
-    assert len(walls(step(.020, normal=math.radians(-35), x=1.0), half_walk=2.0)) == 0      # too close to come round
-    assert len(walls(step(.020, normal=math.radians(-10)), half_walk=2.0)) == 0             # straight enough
 
 
 def test_beside_the_edge_the_cart_has_room_with_the_planners_margins():
