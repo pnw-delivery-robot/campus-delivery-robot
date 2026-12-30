@@ -8,6 +8,14 @@ Evidence, NOT TESTED ON HARDWARE, a pretend motor board only: 204 tests; `tests/
 Known: with no tilt sensor from the start the safety monitor lets the cart drive without any `/odom`, because `require_odom` is false.
 Next: Jih decides on `require_odom:=true`; then the bench list in `cart_base/README.md`.
 
+## 2026-12-30 (one campus walk becomes the trip exam's numbers) · Claude, the campus walk session in the cloud · feat/campus-walk
+Goal: one walk that measures what the exam guesses, a logger for the GPS receiver, and a script that turns the results into exam inputs.
+Did: `docs/survey/measuring-sheet.pdf`, two pages for a phone or a pen. `tools/campus_walk/`: `survey.py` turns the sheet, loose texts, Sensor Logger exports and pins into `survey.json` and a report; `gps_log.py` logs an NMEA receiver and says where it had no centimetre fix.
+The steps reach the exam only when somebody looked at the whole walk and every step can be read, because the exam takes them in place of all its guesses. "Not measured" and "nothing there" stay apart. In `docs/survey/README.md`, stop D is now D1 to D3, as on its map.
+Evidence: 305 tests on made-up data, among them damaged files and a pretended serial port; with the exam's branch laid beside it, the exam takes the output. Three checkers who had not written it found 51 faults, several of which lost a step without a word; those are corrected and are tests now. NOT TESTED ON HARDWARE: no receiver was connected, and nobody has walked the route with the sheet.
+Not done: the exam itself is untouched (`feat/whole-trip-exam`, not on main). The logger sends the receiver no corrections. A walk that covers part of the route gives the exam width and things, but no steps.
+Next: somebody walks the route with a ruler; then the exam runs again with `--survey`.
+
 ## 2026-12-30 (the campus build runs what it can side by side) · Claude, for Jih · perf/campus-build
 Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
 Did: `tools/unity_look/build_all.py` starts each program as soon as the files it reads are written, instead of one after another. `--jobs 1` is the old way.
