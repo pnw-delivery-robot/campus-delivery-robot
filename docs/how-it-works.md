@@ -95,7 +95,7 @@ The full list of what can break, part by part (an *FMEA*), is from 24 December a
 ## What the numbers say
 
 All simulated or calculated. The first two rows come from [the failure tests](reports/2026-12-25-failure-rate/README.md). They are for the cart of 25 December, the second on
-a 375 m route, and today's cart has not done them. They use two other simulators, MuJoCo and our own top view, not Unity. The class change row comes from a third one, SUMO.
+a route 50 m longer than the map says, and today's cart has not done them. They use two other simulators, MuJoCo and our own top view, not Unity. The class change row comes from a third one, SUMO.
 
 | Question | Answer | Good enough? |
 | --- | --- | --- |
