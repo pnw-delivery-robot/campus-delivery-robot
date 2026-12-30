@@ -130,7 +130,7 @@ class WiredBoard(FakeRoboClaw):
         m, j = M + 2 * ROTOR / R ** 2, YAW_I + ROTOR / R ** 2 * T ** 2 / 2
         a, b = (f[0] + f[1]) / m, (f[1] - f[0]) * T / 2 / j
         new = [self.v[0] + (a - b * T / 2) * dt, self.v[1] + (a + b * T / 2) * dt]
-        self.v = [0.0 if x * y < 0 and abs(q) <= h else y for x, y, q, h in zip(self.v, new, torque, hold)]
+        self.v = [0.0 if (x * y < 0 or abs(x) <= 1e-3) and abs(q) <= h else y for x, y, q, h in zip(self.v, new, torque, hold)]
         self.way += abs(sum(self.v)) / 2 * dt
         self.yaw += (self.v[1] - self.v[0]) / T * dt
         before = list(self.enc)
