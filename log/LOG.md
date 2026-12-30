@@ -2,7 +2,7 @@
 
 ## 2026-12-30 (campus round 6 joined with main and merged) · Claude, the campus session in the cloud · feat/campus-round-6
 Goal: Jih chose "Merge both to main" on 30 Dec for round 6 (this repository and the private interiors).
-Did: joined with main at ddb6b2e. Clashes only in three Unity pages, this log, the status page and `state.yaml`: main's pages kept, every log entry of both sides kept.
+Did: joined with main at ddb6b2e, then at 7cbf41e (pull request 100: comments, settings and unused parts; the campus build does not read them). Clashes only in three Unity pages, this log, the status page and `state.yaml`: main's pages kept, every log entry of both sides kept.
 Evidence, SIMULATION ONLY: campus built again from the joined version and every check outside Unity run on it. Unity ran round 6 on 27 Dec, before the join, and round 7, which contains this join, on 30 Dec.
 Known: `Grass_HoldsTheCartBackAndItGetsBackOntoTheWalk` is red with the 22.5 kg cart; Jih allowed a short motor burst for one part of it, which follows with round 7. The route map's ids changed: whoever loads it (Andre's rerouting) must take the new file.
 
