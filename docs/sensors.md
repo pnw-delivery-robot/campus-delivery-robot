@@ -27,7 +27,7 @@ the same params through `cart.json`); the add-sensor skill fixes these.
 | ST VL53L1X on the Pololu carrier (the curb sensor, in the Gazebo sim from 2026-12-01 as two zones per sensor; not in Unity yet) | field of view, range, rate | 27° typical full FoV, up to 4 m, up to 50 Hz; region of interest size and position programmable | [st.com VL53L1X](https://www.st.com/en/imaging-and-photonics-solutions/vl53l1x.html) |
 | | range in sunlight, carrier size, I2C details | not yet (datasheet DS12385 not re-read; see `params/components.yaml`) | — |
 | Adafruit BNO085 | noise density, rates | not yet (Gazebo used 100 Hz with its default noise; no IMU in Unity yet) | — |
-| Waveshare LG290P (the GPS since 29 Dec 2026, not bought) | all | not yet: the data sheet has not been read | — |
+| Waveshare LG290P (the GPS since 29 Dec 2026, not bought) | all | no numbers here yet; what our program reads from it, and what it guesses, is on [its own page](../cart_sensors/docs/gps.md) | — |
 
 Motor numbers used by the sim (`drivetrain.motor`):
 
