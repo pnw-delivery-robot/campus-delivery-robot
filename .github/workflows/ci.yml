@@ -95,7 +95,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless
+      - run: pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless "laspy[lazrs]"
       - name: Build the campus for Unity (truth, ground, buildings, props) and check every layer
         run: python tools/unity_look/build_all.py --out /tmp/unity_campus --work /tmp/unity_work
       - name: The campus built for Unity - walk lines on their walks (and the committed route graph is the built one), ground reads as road, walk and lawn, fronts and crowns complete

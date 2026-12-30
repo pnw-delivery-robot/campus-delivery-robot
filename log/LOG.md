@@ -14,6 +14,10 @@ Not done: Peregrine's hatched crossing (three such places match the photo; the s
 Gyte's north ramp that goes down, small steps where lawn meets a dropped kerb, a house walk at (-177, -438) that stops 0.6 m short of the kerb. Guesses are in `docs/reports/2026-12-27-what-marks-are-for/`.
 Next: Unity on the Mac, on Jih's yes.
 
+## 2026-12-30 (GitHub's campus check gets its missing package) · Claude, the campus session in the cloud · fix/ci-laspy
+Did: the `unity-export` job failed on main at fdcdf5d: `tests/campus_kerb_evidence_check.py`, new in round 6, reads the 2018 lidar with `laspy`, which the job did not install. It installs `laspy[lazrs]` now.
+Evidence: in a clean Python environment with exactly the job's packages and a fresh clone of main, that check and the three after it pass. The campus itself was not at fault; the seven checks before it had passed on GitHub.
+
 ## 2026-12-30 (the grass test may use a short motor burst for the way back) · Claude, the campus session in the cloud · feat/campus-round-7
 Goal: Jih chose "Allow the short burst" on 30 Dec: only for driving back onto the walk, the limit per motor goes from 2.29 to 4.59 N.m (half of stall); the other grass drives keep 2.29.
 Did: `CartCampusTests.Grass_HoldsTheCartBackAndItGetsBackOntoTheWalk` sets the limit per drive. The pass line is unchanged. The same drive at 2.29 N.m still runs first and is printed beside the burst.
