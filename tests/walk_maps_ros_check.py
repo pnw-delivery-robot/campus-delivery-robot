@@ -58,7 +58,7 @@ class Cart(Node):
 
     def __init__(self):
         super().__init__("walk_maps_ros_check")
-        self.place, self.unanswered = (0.0, 0.0, 0.0), 0
+        self.place, self.speed, self.unanswered = (0.0, 0.0, 0.0), (0.0, 0.0), 0
         self.tf, self.odom = self.create_publisher(TFMessage, "/tf", 20), self.create_publisher(Odometry, "/odom", 20)
         self.clouds = [self.create_publisher(PointCloud2, f"/nav/{n}", qos_profile_sensor_data) for n in ("points", "points_plan")]
         self.safety = self.create_publisher(String, "/perception/safety", 10)
@@ -77,17 +77,23 @@ class Cart(Node):
         self.create_timer(.15, self._see)
 
     def _stand(self):
-        now, (x, y, th) = self.get_clock().now().to_msg(), self.place
+        now = self.get_clock().now().to_msg()
         t = [TransformStamped(), TransformStamped()]
         for q, parent, child in zip(t, ("map", "odom"), ("odom", "base_link")):
-            q.header.stamp, q.header.frame_id, q.child_frame_id, q.transform.rotation.w = now, parent, child, 1.0
-        t[0].transform.translation.x, t[0].transform.translation.y = x, y
-        t[0].transform.rotation.z, t[0].transform.rotation.w = math.sin(th / 2), math.cos(th / 2)
+            q.header.stamp, q.header.frame_id, q.child_frame_id = now, parent, child
+        for q, (x, y, th) in zip(t, self._tf()):
+            q.transform.translation.x, q.transform.translation.y = x, y
+            q.transform.rotation.z, q.transform.rotation.w = math.sin(th / 2), math.cos(th / 2)
         self.tf.publish(TFMessage(transforms=t))
         o = Odometry()
         o.header.stamp, o.header.frame_id, o.child_frame_id, o.pose.pose.orientation.w = now, "odom", "base_link", 1.0
+        o.twist.twist.linear.x, o.twist.twist.angular.z = self.speed
         self.odom.publish(o)
         self.safety.publish(String(data="clear"))
+
+    def _tf(self):
+        """map -> odom, odom -> base_link: a cart that only stands jumps from place to place in the first"""
+        return self.place, (0.0, 0.0, 0.0)
 
     def _see(self):
         m = PointCloud2()

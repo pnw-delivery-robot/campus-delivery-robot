@@ -148,6 +148,7 @@ for example, there is no route at all and a check on GitHub fails.
 
 ```bash
 python tests/route_sender_check.py             # the real programs with a pretend Nav2, cart and person, about a minute
+python tests/route_drive_check.py --at 4       # one piece with the real Nav2 on an empty, flat campus; its help lists the others
 ```
 
 ### Three switches, off by default
