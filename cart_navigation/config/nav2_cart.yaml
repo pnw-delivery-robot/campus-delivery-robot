@@ -92,7 +92,9 @@ local_costmap:
       height: 8
       resolution: 0.05
       # footprint: filled in by settings.py
-      footprint_padding: 0.03
+      # The safety monitor wants 0.15 m free beside the cart, the planner plans with that. With 0.03 here the controller cut the corner behind a
+      # parked thing and stood there for good: 4 of 12 drives arrived, 12 of 12 with 0.10 (docs/ideas, 30 Dec)
+      footprint_padding: 0.10
       plugins: ["walk_layer", "cloud_layer", "inflation_layer"]
       always_send_full_costmap: true
       walk_layer:                       # the map: everything that is not walkway is a wall (the cart does not see the path's edge)
@@ -138,7 +140,7 @@ local_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 6.0
-        inflation_radius: 0.66          # more than the footprint's farthest corner, 0.575 m + padding
+        inflation_radius: 0.72          # more than the padded footprint's farthest corner
 
 global_costmap:
   global_costmap:
