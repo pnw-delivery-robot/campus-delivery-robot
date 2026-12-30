@@ -18,6 +18,7 @@ from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
 from cart_navigation.settings import for_the_cart
+from cart_perception import messages
 
 NAV2 = (("nav2_controller", "controller_server"), ("nav2_planner", "planner_server"), ("nav2_behaviors", "behavior_server"),
         ("nav2_bt_navigator", "bt_navigator"), ("nav2_collision_monitor", "collision_monitor"),
@@ -37,6 +38,7 @@ def generate_launch_description():
         yaml.safe_dump(for_the_cart(read(config, "nav2_cart.yaml"), params, os.path.join(config, "nav2_cart_bt.xml")), f)
     sim = {"use_sim_time": LaunchConfiguration("use_sim_time")}
     return LaunchDescription([
+        *messages.on_this_computer(),
         DeclareLaunchArgument("use_sim_time", default_value="false"),
         DeclareLaunchArgument("unsure_for", default_value="30.0"),       # s the cart stands and waits for a sure position before it calls a person
         Node(package="cart_navigation", executable="ground_points",
