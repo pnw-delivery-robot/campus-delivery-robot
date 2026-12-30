@@ -84,7 +84,8 @@ python tools/unity_look/build_all.py --skip-checks --out /tmp/unity_campus --wor
 python tests/walk_maps_check.py --truth /tmp/unity_campus --from /tmp/unity_work
 ```
 
-The committed file was made on a full install, with the packages that GitHub uses. A first one, made with small stand-ins for four of them, had the same 17 million cells in both maps.
+The committed file was made on a full install, with the packages that GitHub uses. A first one, made with small stand-ins for four of them, had the same 17 million cells in both maps. Made again after
+campus round 9, whose kerbs narrow at the ramps: 3 m² less walkway, and every number below stayed the same.
 
 If `walk_maps` dies, the launch file starts it again after 3 s and it sends both maps once more. Nav2 keeps the old ones until then (tried, with a cart that stands).
 
