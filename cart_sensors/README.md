@@ -8,10 +8,11 @@ hour with the real part.
 | Program | Sensor | Sends | Its page in `docs` |
 | --- | --- | --- | --- |
 | `imu` | tilt sensor, Adafruit BNO085 | `/imu` | tilt-sensor.md |
+| `tof` | two curb sensors, Pololu 3415 (ST VL53L1X) | `/tof/left`, `/tof/right` | [curb-sensors.md](docs/curb-sensors.md) |
 | `gps` | GPS receiver, Quectel LG290P | `/gps` | gps.md |
 
-One rule for all of them: a program that does not know says nothing on its topic, and says why on its own state topic (`/imu/state`, `/gps/state`). None gives the
-last value again.
+One rule for all of them: a program that does not know says nothing on its topic, and says why on its own state topic (`/imu/state`, `/gps/state`, `/tof/state`). None gives the
+last value again. `tof` says "no ground" twice before it falls silent, because that stops the cart sooner.
 
 ```bash
 cd cart_sensors && python -m pytest -q test                               # no ROS needed

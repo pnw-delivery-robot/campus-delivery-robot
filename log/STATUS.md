@@ -25,6 +25,7 @@ nothing about Unity.
 | GPS receiver | in progress: `gps` sends campus metres from a made-up LG290P; no corrections yet, the 1.3 m datum question needs a check on campus; never on hardware ([how](../cart_sensors/docs/gps.md)) |
 | Seeing and stopping | in progress: worked in Gazebo; the newer rules only pass code tests. Position of a tracked person is 0.15 m off, the target is 0.10. It stops for nothing 21 to 58 times per 100 m beside people; three rules against it were thrown away ([report](../docs/reports/2026-12-30-false-stops/README.md)) |
 | Sensors | in progress: LiDAR and curb sensor sizes from datasheets; stereo depth and IMU noise not yet ([list](../docs/sensors.md)) |
+| Curb sensors | in progress: `tof` sends `/tof/left` and `/tof/right` from pretend sensors; never on hardware, and the chip may be blind in the sun ([how](../cart_sensors/docs/curb-sensors.md)) |
 | Tilt sensor | in progress: `imu` sends `/imu` from a pretend BNO085; never on hardware ([how](../cart_sensors/docs/tilt-sensor.md)) |
 | Scoring how well it sees | in progress: compares with the truth in Gazebo; no real recordings, nothing to compare against |
 | Measuring the route | the sheet and the scripts that turn a walk into exam numbers pass their tests on made-up data; **nobody has walked it yet**, and no GPS receiver was tried ([how](../tools/campus_walk/README.md)) |
