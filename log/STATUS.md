@@ -17,7 +17,7 @@ nothing about Unity.
 | The simulator in Unity | in progress: the campus, people, traffic and the driving cart run. It has no LiDAR, curb sensor, IMU or GPS, and the link to Python was never connected |
 | The campus, one to one | working: round 6 ran in Unity on 27 December, the cart drives the Student Union to Calumet route; smaller faults outdoors are being fixed in round 7 ([accuracy](../docs/campus-accuracy.md)) |
 | Interiors, render speed | working. The interiors themselves are private (D-027) |
-| Driving in Unity | working: route, curbs, ramps, braking, grass and a 20 mm lip pass. **Slow lips and hard tipping fail** ([tests](../docs/unity/python-bridge.md#the-cart-in-play-mode-tests)) |
+| Driving in Unity | working: route, curbs, ramps, braking and a 20 mm lip pass. **Slow lips, hard tipping and getting back off the grass fail** ([tests](../docs/unity/python-bridge.md#the-cart-in-play-mode-tests)) |
 | Driving by hand | working in code tests with a pretend gamepad: a dead or frozen pad stops the cart; with a dead LiDAR a person may creep it home at 0.2 m/s ([how](../docs/drive-by-hand.md)) |
 | Steering round things (`cart_navigation/`) | in progress: the real Nav2 with a made-up cart, lidar and people, not in Unity: 39 of 39 short drives arrive, long routes fail, 12 of 15 ([record](../docs/ideas/2026-12-26-nav2-steering.md)) |
 | Where the cart is (`cart_navigation/position.py`) | in progress: the 3D lidar on a saved map, with wheels, gyro and GPS, all made up: within 0.5 m in 45 of 47 runs, the whole route 2 of 2, long pieces fail, 18 of 21; 8 of 95 planted faults still fool it ([record](../docs/ideas/2026-12-26-position.md)) |
