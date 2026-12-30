@@ -69,3 +69,25 @@ They saw the drawing, lists and texts, not our answers. An answer without proof 
 | What does the list come to if every guess is wrong? | about 3,800, with other brakes 4,170 | parts list | written in the page of guesses |
 
 Tried and held: the sum of the weights, tipping under braking, 8 kg thrown into the box, the anti-tip arms (1.35 at the web's screws at 1,000 N), wet tyres, the front post, one brake alone (1.00, known).
+
+## Grilled, round 2 (30 Dec, night): three other reviewers, who had not seen the answers above
+
+| Question | Answer | Proof | Changed |
+| --- | --- | --- | --- |
+| What does a hard slap on the stop button do to the empty cart? | Tips it: 200 N sideways for 0.10 s | [`pushes.py`](sims/pushes.py) | yes: the button faces up, on a 60 mm rail offcut beside the mast; the 235 mm brace is not needed any more |
+| What keeps the frame square when pushed from the side? | Only clamped rail ends: every bracket of the uprights lay along the cart | drawing, frame sum | yes: the rear uprights' lower brackets lie across it now; test 12 looks at them |
+| Can one rubbed pair of wires start the cart by itself? | Yes, 66 on 84, in one bundle in our layout | Electrical's own simulation | yes: every wire of the list says which cable or sleeve it may share |
+| Does the amber lamp's black minus belong on the 0 V bar? | No: that would bypass relay K11 | Electrical's drawing | yes: grey, with a warning |
+| Does the RoboClaw's 3.3 V answer count as high for an isolator on 5 V? | No, it wants 3.5 V | [isolator's sheet](https://www.pololu.com/product/5748) | yes: two diodes in its supply |
+| Where does the Pi's third 3.3 V come from? | It has two pins, both used | pin list | yes: five-port splitter |
+| Does a warm cart start again? | Not below about 12.9 V at the battery | sum with warm coils | yes: three better diodes, about 12.4 V now; **still a limit**, it fails on the safe side |
+| How does water stay out of the stop button's box? | No cable entry was on the list | maker's sheet | yes: two glands |
+| Where do the lid's straps go under the floor? | Into a caster's plate; two other straps into brackets | drawing | yes: moved, and `checks.py` strap_room looks under every slot |
+| Do shimmed casters still hold? | Their screws would sit 1 to 3 mm in the nut | drawing | yes: longer spare screws, text |
+| Can a drill press place the threads for a bought bearing block? | Not to 0.1 mm | hole sizes | yes: the real part is the drill guide |
+| Are the build text's screw lengths the list's? | Not for the boards and the 2D LiDAR's foot | list | yes |
+| Brakes standing askew on the ramp? | About 1.7 by the brakes alone, tyres' scrub brings about 2 | sum | test 13 has it now; **open until measured** |
+| Is everything in the weight? | Glue, blade fuses and edge trim were not | weight list | yes: 45 g added, 55 g to spare after the brace went |
+| Is the brakes' price right? | 6.55 too low: the surcharge is per brake | shop's page | yes: total 3,262 |
+
+Tried and held: every DXF (closed outlines, true sizes, no text, fit for a saw or a waterjet), bars, sheets, nut counts, key access, the order of building, taking apart, the prints; fuses against wires, fuse ratings, battery, K1, single wires off, each half of the stop loop; the weight sum, food at rim height over edges (0 of 220 tipped), the caster hit on a 20 mm edge, the box's angles, anti-tip arms at 800 N (1.69).

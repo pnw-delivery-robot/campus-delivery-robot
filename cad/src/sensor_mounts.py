@@ -268,7 +268,8 @@ def put_upright_screws(a):
         for y, t in ((10, "l"), (-10, "r")):
             a.through(f"foot_{level}_{t}", (PB, y, z), neg(X), [f"post_{t}", cross[0]])
         a.through(f"mast_{level}", (n["mast_x"] - 10, 0, z), X, ["mast", cross[1]])
-        a.through(f"mast_{level}_b", (n["mast_x"] - 10, -hf.MAST_Y - hf.RAIL / 2, z), X, ["mast_brace", cross[1]])
+    for i, down in enumerate((13.0, 47.0)):                  # the offcut under the stop button, from the left into the mast's left slot. The upper one clears the M6 from above: that goes 13 mm in
+        a.through(f"estoppost_{i}", (n["mast_x"], hf.MAST_Y + hf.RAIL, hf.stop_post_top() - down - 5 * (i == 0)), neg(Y), ["mast_estop", "mast"])
 
 
 def put_c1_hardware(a, p):

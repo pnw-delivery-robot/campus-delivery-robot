@@ -1,105 +1,105 @@
-wire,sheet,what,from,terminal,end at from,to,terminal,end at to,gauge AWG,colour,wires side by side,length m (measure first),fuse A
-1,1,battery plus,BATTERY,+,Powerpole PP45,F1 holder,in,butt splice on the holder's lead,12,red,1,0.10,none: at most 180 mm
-2,1,to the main switch,F1 holder,out,butt splice on the holder's lead,S1 main,line,ring #10,12,red,1,0.45,F1 30
-3,1,BUS,S1 main,load,ring #10,FUSE BLOCK,stud,ring for the block's stud,12,red,1,0.55,F1 30
-4,1,battery minus,BATTERY,-,Powerpole PP45,"0 V BAR, in the fuse block",stud 1,ring for the bar's stud,12,black,1,0.65,-
-5,1,motor power,FUSE BLOCK,F2,ring #8,K1,contact 1,ring M5,12,red,1,0.30,F2 20
-6,1,motor power,K1,contact 2,ring M5,ROBOCLAW,B+,ferrule,12,red,1,0.25,F2 20
-7,1,"RoboClaw minus: bolted, pull-tested. Never on the stud: that is the battery minus's",ROBOCLAW,B-,ferrule,"0 V BAR, in the fuse block",a #8 screw of its own,ring #8 for 12 AWG,12,black,1,0.40,-
-8,1,"return diode, anode",K1,contact 2,ring M5,D1,both ~ tabs,two push-on 6.3 mm,12,red,1,0.35,F2 20
-9,1,"return diode, cathode",D1,+ tab,push-on 6.3 mm,FUSE BLOCK,stud,ring for the block's stud,12,red,1,0.45,F1 30
-10,1,"left motor, drive side",ROBOCLAW,M1A,"ferrule, F9 holder spliced in",K2,"14, through F9",ferrule,16,blue,1,0.40,F9 10
-11,1,"right motor, drive side",ROBOCLAW,M2A,"ferrule, F10 holder spliced in",K3,"14, through F10",ferrule,16,blue,1,0.40,F10 10
-12,1,left motor,K2,11,ferrule,LEFT DRIVE,motor lead 1,3.5 mm bullet,16,blue,1,1.05,F9 10
-13,1,left brake resistor,K2,12,ferrule,LEFT DRIVE,R3 tag 1,"soldered, sleeve",16,white,1,1.05,-
-14,1,"left motor, other side: in a sleeve of its own, away from every red wire",ROBOCLAW,M1B,ferrule,K12,14,ferrule,16,blue/white,1,0.30,F9 10
-15,1,right motor,K3,11,ferrule,RIGHT DRIVE,motor lead 1,3.5 mm bullet,16,blue,1,0.95,F10 10
-16,1,right brake resistor,K3,12,ferrule,RIGHT DRIVE,R4 tag 1,"soldered, sleeve",16,white,1,0.95,-
-17,1,"right motor, other side: in a sleeve of its own, away from every red wire",ROBOCLAW,M2B,ferrule,K12,24,ferrule,16,blue/white,1,0.30,F10 10
-18,1,Jetson's converter,FUSE BLOCK,F4,ring #8,12 V converter,VIN,ferrule,18,red,1,0.65,F4 5
-19,1,its minus,12 V converter,GND,ferrule,"0 V BAR, in the fuse block",screw 1,ring #8,18,black,1,0.70,-
-20,1,12 V to the Jetson (borrowed: the cart drives and stops without it),12 V converter,"VOUT, GND",ferrule,JETSON,"round plug, middle plus",5.5 x 2.5 mm plug with leads,18,red + black,2,0.25,converter
-21,1,Pi's converter,FUSE BLOCK,F5,ring #8,5 V converter,VIN,soldered,18,red,1,0.85,F5 5
-22,1,its minus,5 V converter,GND,soldered,"0 V BAR, in the fuse block",screw 2,ring #8,18,black,1,0.90,-
-23,1,5 V to the Pi: four wires,5 V converter,"VOUT, GND",soldered,RASPBERRY PI,"pins 2, 4 (5 V) and 6, 9 (0 V)",2.54 mm crimp socket,22,2 red + 2 black,4,0.20,converter
-24,1,3D LiDAR's converter,FUSE BLOCK,F7,ring #8,12 V converter,VIN,soldered,18,red,1,0.45,F7 3
-25,1,its minus,12 V converter,GND,soldered,"0 V BAR, in the fuse block",screw 3,ring #8,18,black,1,0.45,-
-26,1,12 V to the 3D LiDAR,12 V converter,"VOUT, GND",soldered,3D LIDAR (post),power plug,the LiDAR's own plug,20,red + black,2,1.15,converter
-27,1,RoboClaw logic,FUSE BLOCK,F8,ring #8,ROBOCLAW,LB+,ferrule,20,red,1,0.35,F8 1
-28,1,"LATER, no lights in the first build: feed",,,,,,,,,,,
-29,1,"LATER: right headlight, splice for the left one",,,,,,,,,,,
-30,1,LATER: left headlight,,,,,,,,,,,
-31,1,LATER: headlights' minus,,,,,,,,,,,
-32,1,LATER: rear light,,,,,,,,,,,
-33,1,LATER: rear light's minus,,,,,,,,,,,
-34,1,"fan, always on",FUSE BLOCK,F13,ring #8 (shared),FAN,"+, through two 1N4007 in line",lever splice: the lid comes off,20,red,1,0.55,F13 2
-35,1,fan's minus,FAN,-,butt splice,"0 V BAR, in the fuse block",screw 5,ring #8,20,black,1,0.60,-
-36,2,L0,FUSE BLOCK,F6,ring #8,K6,supply + and contact in,"ferrule, short link",20,green,1,0.35,F6 3
-37,2,L0,K6,contact in,ferrule,CONTROL BOARD,12V in,ferrule,20,green,1,0.35,F6 3
-38,2,K6 minus,K6,supply -,ferrule,"0 V BAR, in the fuse block",screw 1,ring #8 (shared),20,black,1,0.40,-
-39,2,"loop: cable A up the mast, two cores of its own. Never in one cable with w42 and w43: one squeeze could join both halves",K6,contact out (closed when good),ferrule,E-STOP (rear mast),"MIDDLE block (the one that also opens when it comes off the button), a",ferrule,20,green,1,1.00,F6 3
-40,2,"loop, cable A: runs on to the front from the mast's foot",E-STOP (rear mast),"middle block, b",ferrule,RADIO STOP,3 LOOP IN,ferrule,20,green,1,1.55,F6 3
-41,2,"loop, from the radio stop",RADIO STOP,5 LOOP OUT,ferrule,CONTROL BOARD,from RADIO,ferrule,20,green,1,0.75,F6 3
-42,2,"coil return: cable B up the mast, two cores of its own",CONTROL BOARD,stop return,ferrule,E-STOP (rear mast),"side block, a",ferrule,20,green/black,1,1.00,F6 3
-43,2,"coil return, cable B",E-STOP (rear mast),"side block, b",ferrule,CONTROL BOARD,"0V stop, S5",ferrule,20,black,1,1.00,-
-44,2,control board's minus,CONTROL BOARD,0V bar,ferrule,"0 V BAR, in the fuse block",screw 5,ring #8 (shared),18,black,1,0.55,-
-45,2,"green button: its opening contact charges C23, its closing one starts",CONTROL BOARD,"GREEN 1, 2, 3",ferrule,S3 green S5 brakes,"S3: 21, 22 linked to 13, 14",ferrule,20,3 cores,3,0.80,F6 3
-46,2,brake release,CONTROL BOARD,"S5 a, S5 b",ferrule,S3 green S5 brakes,S5 contact 1,ferrule,20,"brown, 2 cores",2,0.80,F6 3
-47,2,brake release,CONTROL BOARD,"K9 minus, 0V stop",ferrule,S3 green S5 brakes,S5 contact 2,ferrule,20,2 cores,2,0.80,F6 3
-48,2,lamps,CONTROL BOARD,"red +, white +, lamps 0V",ferrule,lamps,red and white lamp,butt splice,22,"red, white, black",3,0.80,"R9, R10"
-49,2,BRAKES OFF lamp,BRAKE BOARD with K11,"amber +, amber -",ferrule,lamps,amber lamp,butt splice,22,"yellow, black",2,0.95,converter
-50,2,"pre-charge, red lamp: behind its own 1 A fuse",CONTROL BOARD,B+ behind F14,ferrule,F14,holder's lead,butt splice,20,red,1,0.45,F14 1
-51,2,K1 coil,CONTROL BOARD,"K1, K1",ferrule,K1,coil,"push-on, by the maker's coil tabs",20,"green, green/black",2,0.45,F6 3
-52,2,"coils of K12 and K2, K12 first",CONTROL BOARD,"K2 A1, K2 A2",ferrule,K12,"A1, A2",ferrule,20,"green, green/black",2,0.35,F6 3
-53,2,K3 coil,CONTROL BOARD,"K3 A1, K3 A2",ferrule,K3,"A1, A2",ferrule,20,"green, green/black",2,0.45,F6 3
-54,2,K9 coil,CONTROL BOARD,"K9 A1, K9 A2",ferrule,K9,"A1, A2",ferrule,20,"green, green/black",2,0.40,F6 3
-55,2,chain,CONTROL BOARD,chain out,ferrule,K2,21,ferrule,20,orange,1,0.50,F6 3
-56,2,chain,K2,24,ferrule,K3,21,ferrule,20,orange,1,0.15,F6 3
-57,2,chain,K3,24,ferrule,BRAKE BOARD with K11,K7 a,ferrule,20,orange,1,0.25,F6 3
-58,2,chain,BRAKE BOARD with K11,K7 b,ferrule,CONTROL BOARD,chain in,ferrule,20,orange,1,0.30,F6 3
-59,2,RoboClaw stop input,CONTROL BOARD,"S4, sig 0V",ferrule,ROBOCLAW,S4 and the 0 V pin beside it,2.54 mm crimp socket,24,orange + black twisted,2,0.35,-
-60,2,brakes,FUSE BLOCK,F11,ring #8,K9,11,ferrule,18,red,1,0.25,F11 5
-61,2,link: both poles in series,K9,14,ferrule,K9,21,ferrule,18,red,1,0.10,F11 5
-62,2,brakes' converter,K9,24,ferrule,24 V CONVERTER,+ in,butt splice,18,red,1,0.70,F11 5
-63,2,its minus,24 V CONVERTER,- in,butt splice,"0 V BAR, in the fuse block",screw 3,ring #8 (shared),18,black,1,0.50,-
-64,2,24 V,24 V CONVERTER,"+ out, - out",butt splice,BRAKE BOARD with K11,"24V in, 0V conv",ferrule,18,"pink, black",2,0.85,converter
-65,2,brake board's own minus,BRAKE BOARD with K11,0V bar,ferrule,"0 V BAR, in the fuse block",screw 2,ring #8 (shared),18,black,1,0.50,-
-66,2,K10's coil,CONTROL BOARD,to brakes,ferrule,BRAKE BOARD with K11,RUN,ferrule,22,green,1,0.30,F6 3
-67,2,left brake coil,BRAKE BOARD with K11,"LEFT +, LEFT -",ferrule,LEFT DRIVE,left brake,"butt splice, sleeve",20,"pink, grey",2,0.85,converter
-68,2,right brake coil,BRAKE BOARD with K11,"RIGHT +, RIGHT -",ferrule,RIGHT DRIVE,right brake,"butt splice, sleeve",20,"pink, grey",2,1.10,converter
-69,3,heartbeat and sense,RASPBERRY PI,"pins PULSE, OFF, before, after, return, 0 V",2.54 mm crimp socket,CONTROL BOARD,Pi plug,2.54 mm crimp socket,24,6 cores,6,0.55,-
-70,3,two INA260 and K10,RASPBERRY PI,"second I2C, 3.3 V, 0 V, pin TEST",2.54 mm crimp socket,BRAKE BOARD with K11,sensor plug,2.54 mm crimp socket,24,5 cores,5,0.70,-
-71,3,"motor commands: serial, through an isolator, so a loose RoboClaw minus cannot send motor current home through the Pi. USB only on the bench, for settings",RASPBERRY PI,"serial pins 8 and 10, 3.3 V, 0 V",2.54 mm crimp socket,isolator,the Pi's side,2.54 mm crimp socket,24,4 cores,4,0.70,-
-72,3,2D LiDAR,RASPBERRY PI,USB,USB A,2D LIDAR,USB board,maker's plug,ready-made cable,cable,1,0.40,-
-73,3,GPS,RASPBERRY PI,USB,USB A,GPS,USB-C,USB-C,ready-made cable,cable,1,0.50,-
-74,3,Pi to Jetson: this cable carries the network. Not tried on a Pi,RASPBERRY PI,USB,USB A,JETSON,USB-C,USB-C,ready-made cable,cable,1,0.30,-
-75,3,3D LiDAR,RASPBERRY PI,Ethernet,RJ45,3D LIDAR (post),Ethernet,the LiDAR's own,ready-made cable,cable,1,1.05,-
-76,3,NOT USED since 30 Dec 2026: the Pi's one network socket is the 3D LiDAR's,,,,,,,,,,,
-77,3,LATER: camera,,,,,,,,,,,
-78,3,IMU,RASPBERRY PI,"I2C, 3.3 V, 0 V",2.54 mm crimp socket,IMU,plug,maker's plug,24,4 cores,4,0.30,-
-79,3,left curb sensor,RASPBERRY PI,"I2C, 3.3 V, 0 V, reset",2.54 mm crimp socket,curb L,header,2.54 mm crimp socket,24,5 cores,5,0.30,-
-80,3,right curb sensor,RASPBERRY PI,"I2C, 3.3 V, 0 V, reset",2.54 mm crimp socket,curb R,header,2.54 mm crimp socket,24,5 cores,5,0.55,-
-81,3,left encoder,LEFT DRIVE,encoder,maker's 4-way plug,ROBOCLAW,"EN1, +5 V, 0 V",2.54 mm crimp socket,24,"4 cores, twisted",4,0.80,-
-82,3,right encoder,RIGHT DRIVE,encoder,maker's 4-way plug,ROBOCLAW,"EN2, +5 V, 0 V",2.54 mm crimp socket,24,"4 cores, twisted",4,0.70,-
-83,2,"feed of F14: keep it SHORT, it is the only thin wire behind the 20 A fuse",K1,contact 2,ring M5,F14,holder's other lead,"the holder's own 16 AWG lead, cut to 100 mm",16,red,1,0.10,F2 20
-84,2,"K11's coil: on while the loop is good, also before green",CONTROL BOARD,OK,twin ferrule,BRAKE BOARD with K11,OK,ferrule,22,green,1,0.30,F6 3
-85,2,"link at the button, 100 mm",S3 green S5 brakes,"S5 contact 1, the side that S5 a feeds",twin ferrule,S3 green S5 brakes,S5 contact 3,ferrule,22,brown,1,0.10,F6 3
-86,2,brake release: K11's coil,S3 green S5 brakes,S5 contact 3,ferrule,BRAKE BOARD with K11,S5 c,ferrule,22,brown,1,0.90,F6 3
-87,2,tells the Pi that K11 has not let go,BRAKE BOARD with K11,"K11 BACK a, K11 BACK b",ferrule,CONTROL BOARD,"plug K11 back, a and b",2.54 mm crimp socket,24,"white, 2 cores",2,0.30,F6 3
-88,3,gamepad,RASPBERRY PI,"Bluetooth: no wire. Option: USB, in the GPS's socket, for indoor tests",USB A,"GAMEPAD Bluetooth, or 3 m cable",USB-C,USB-C,ready-made cable,"cable, 3 m, clipped at the rail",1,3.00,-
-89,2,with S5 held the cart cannot start,CONTROL BOARD,"OK (second wire), hold",twin ferrule,S3 green S5 brakes,"S5 contact 4, the one that opens",ferrule,20,"brown, 2 cores",2,0.80,F6 3
-90,1,right at the converter's input; only with the Jetson,12 V converter,"VIN, GND",soldered,12 V converter,C24: 100 uF 35 V,soldered,18,red + black,2,0.10,F4 5
-91,2,right at the converter's input,24 V CONVERTER,"+ in, - in",soldered,24 V CONVERTER,C25: 100 uF 35 V,soldered,18,red + black,2,0.10,F11 5
-92,3,I2C for the IMU and both curb sensors,RASPBERRY PI,"3.3 V, 0 V, SDA, SCL",2.54 mm crimp socket,RASPBERRY PI,I2C splitter beside it,maker's plug,24,4 cores,4,0.10,-
-93,1,"left motor, other side: in a sleeve of its own, away from every red wire",K12,11,ferrule,LEFT DRIVE,motor lead 2,3.5 mm bullet,16,blue/white,1,0.90,F9 10
-94,1,"left brake resistor, other side",K12,12,ferrule,LEFT DRIVE,R3 tag 2,"soldered, sleeve",16,white/blue,1,0.90,-
-95,1,"right motor, other side: in a sleeve of its own, away from every red wire",K12,21,ferrule,RIGHT DRIVE,motor lead 2,3.5 mm bullet,16,blue/white,1,0.90,F10 10
-96,1,"right brake resistor, other side",K12,22,ferrule,RIGHT DRIVE,R4 tag 2,"soldered, sleeve",16,white/blue,1,0.90,-
-97,2,on from K12's coil to K2's: a loose one drops both,K12,"A1, A2",ferrule,K2,"A1, A2",ferrule,20,"green, green/black",2,0.25,F6 3
-98,1,"left brake resistor, the second one",K2,12 (a ferrule of its own),ferrule,LEFT DRIVE,R44 tag 1,"soldered, sleeve",16,white,1,1.05,-
-99,1,"left brake resistor, the second one, other side",K12,12 (a ferrule of its own),ferrule,LEFT DRIVE,R44 tag 2,"soldered, sleeve",16,white/blue,1,0.90,-
-100,1,"right brake resistor, the second one",K3,12 (a ferrule of its own),ferrule,RIGHT DRIVE,R45 tag 1,"soldered, sleeve",16,white,1,0.95,-
-101,1,"right brake resistor, the second one, other side",K12,22 (a ferrule of its own),ferrule,RIGHT DRIVE,R45 tag 2,"soldered, sleeve",16,white/blue,1,0.90,-
-102,2,5 V for the radio stop,5 V converter,VOUT,ferrule,RADIO STOP,1 +5V,ferrule,22,red,1,0.45,converter
-103,2,radio stop's minus,RADIO STOP,2 0V,ferrule,"0 V BAR, in the fuse block",screw 1,ring #8 (shared),22,black,1,0.70,-
-104,3,"motor commands, isolated: the second half of wire 71",isolator,the RoboClaw's side,2.54 mm crimp socket,ROBOCLAW,"S1, S2, 5 V, 0 V",2.54 mm crimp socket,24,4 cores,4,0.20,-
+wire,sheet,what,from,terminal,end at from,to,terminal,end at to,cable or sleeve,gauge AWG,colour,wires side by side,length m (measure first),fuse A
+1,1,battery plus,BATTERY,+,Powerpole PP45,F1 holder,in,butt splice on the holder's lead,,12,red,1,0.10,none: at most 180 mm
+2,1,to the main switch,F1 holder,out,butt splice on the holder's lead,S1 main,line,ring #10,,12,red,1,0.45,F1 30
+3,1,BUS,S1 main,load,ring #10,FUSE BLOCK,stud,ring for the block's stud,,12,red,1,0.55,F1 30
+4,1,battery minus,BATTERY,-,Powerpole PP45,"0 V BAR, in the fuse block",stud 1,ring for the bar's stud,,12,black,1,0.65,-
+5,1,motor power,FUSE BLOCK,F2,ring #8,K1,contact 1,ring M5,,12,red,1,0.30,F2 20
+6,1,motor power,K1,contact 2,ring M5,ROBOCLAW,B+,ferrule,,12,red,1,0.25,F2 20
+7,1,"RoboClaw minus: bolted, pull-tested. Never on the stud: that is the battery minus's",ROBOCLAW,B-,ferrule,"0 V BAR, in the fuse block",a #8 screw of its own,ring #8 for 12 AWG,,12,black,1,0.40,-
+8,1,"return diode, anode",K1,contact 2,ring M5,D1,both ~ tabs,two push-on 6.3 mm,,12,red,1,0.35,F2 20
+9,1,"return diode, cathode",D1,+ tab,push-on 6.3 mm,FUSE BLOCK,stud,ring for the block's stud,,12,red,1,0.45,F1 30
+10,1,"left motor, drive side",ROBOCLAW,M1A,"ferrule, F9 holder spliced in",K2,"14, through F9",ferrule,,16,blue,1,0.40,F9 10
+11,1,"right motor, drive side",ROBOCLAW,M2A,"ferrule, F10 holder spliced in",K3,"14, through F10",ferrule,,16,blue,1,0.40,F10 10
+12,1,left motor,K2,11,ferrule,LEFT DRIVE,motor lead 1,3.5 mm bullet,,16,blue,1,1.05,F9 10
+13,1,left brake resistor,K2,12,ferrule,LEFT DRIVE,R3 tag 1,"soldered, sleeve",,16,white,1,1.05,-
+14,1,"left motor, other side: in a sleeve of its own, away from every red wire",ROBOCLAW,M1B,ferrule,K12,14,ferrule,,16,blue/white,1,0.30,F9 10
+15,1,right motor,K3,11,ferrule,RIGHT DRIVE,motor lead 1,3.5 mm bullet,,16,blue,1,0.95,F10 10
+16,1,right brake resistor,K3,12,ferrule,RIGHT DRIVE,R4 tag 1,"soldered, sleeve",,16,white,1,0.95,-
+17,1,"right motor, other side: in a sleeve of its own, away from every red wire",ROBOCLAW,M2B,ferrule,K12,24,ferrule,,16,blue/white,1,0.30,F10 10
+18,1,Jetson's converter,FUSE BLOCK,F4,ring #8,12 V converter,VIN,ferrule,,18,red,1,0.65,F4 5
+19,1,its minus,12 V converter,GND,ferrule,"0 V BAR, in the fuse block",screw 1,ring #8,,18,black,1,0.70,-
+20,1,12 V to the Jetson (borrowed: the cart drives and stops without it),12 V converter,"VOUT, GND",ferrule,JETSON,"round plug, middle plus",5.5 x 2.5 mm plug with leads,,18,red + black,2,0.25,converter
+21,1,Pi's converter,FUSE BLOCK,F5,ring #8,5 V converter,VIN,soldered,,18,red,1,0.85,F5 5
+22,1,its minus,5 V converter,GND,soldered,"0 V BAR, in the fuse block",screw 2,ring #8,,18,black,1,0.90,-
+23,1,5 V to the Pi: four wires,5 V converter,"VOUT, GND",soldered,RASPBERRY PI,"pins 2, 4 (5 V) and 6, 9 (0 V)",2.54 mm crimp socket,,22,2 red + 2 black,4,0.20,converter
+24,1,3D LiDAR's converter,FUSE BLOCK,F7,ring #8,12 V converter,VIN,soldered,,18,red,1,0.45,F7 3
+25,1,its minus,12 V converter,GND,soldered,"0 V BAR, in the fuse block",screw 3,ring #8,,18,black,1,0.45,-
+26,1,12 V to the 3D LiDAR,12 V converter,"VOUT, GND",soldered,3D LIDAR (post),power plug,the LiDAR's own plug,,20,red + black,2,1.15,converter
+27,1,RoboClaw logic,FUSE BLOCK,F8,ring #8,ROBOCLAW,LB+,ferrule,,20,red,1,0.35,F8 1
+28,1,"LATER, no lights in the first build: feed",,,,,,,,,,,,
+29,1,"LATER: right headlight, splice for the left one",,,,,,,,,,,,
+30,1,LATER: left headlight,,,,,,,,,,,,
+31,1,LATER: headlights' minus,,,,,,,,,,,,
+32,1,LATER: rear light,,,,,,,,,,,,
+33,1,LATER: rear light's minus,,,,,,,,,,,,
+34,1,"fan, always on",FUSE BLOCK,F13,ring #8 (shared),FAN,"+, through two 1N4007 in line",lever splice: the lid comes off,,20,red,1,0.55,F13 2
+35,1,fan's minus,FAN,-,butt splice,"0 V BAR, in the fuse block",screw 5,ring #8,,20,black,1,0.60,-
+36,2,L0,FUSE BLOCK,F6,ring #8,K6,supply + and contact in,"ferrule, short link",,20,green,1,0.35,F6 3
+37,2,L0,K6,contact in,ferrule,CONTROL BOARD,12V in,ferrule,,20,green,1,0.35,F6 3
+38,2,K6 minus,K6,supply -,ferrule,"0 V BAR, in the fuse block",screw 1,ring #8 (shared),,20,black,1,0.40,-
+39,2,"loop: cable A up the mast, two cores of its own. Never in one cable with w42 and w43: one squeeze could join both halves",K6,contact out (closed when good),ferrule,E-STOP (rear mast),"MIDDLE block (the one that also opens when it comes off the button), a",ferrule,mast cable A,20,green,1,1.00,F6 3
+40,2,"loop, cable A: runs on to the front from the mast's foot",E-STOP (rear mast),"middle block, b",ferrule,RADIO STOP,3 LOOP IN,ferrule,mast cable A,20,green,1,1.55,F6 3
+41,2,"loop, from the radio stop",RADIO STOP,5 LOOP OUT,ferrule,CONTROL BOARD,from RADIO,ferrule,,20,green,1,0.75,F6 3
+42,2,"coil return: cable B up the mast, two cores of its own",CONTROL BOARD,stop return,ferrule,E-STOP (rear mast),"side block, a",ferrule,mast cable B,20,violet,1,1.00,F6 3
+43,2,"coil return, cable B",E-STOP (rear mast),"side block, b",ferrule,CONTROL BOARD,"0V stop, S5",ferrule,mast cable B,20,black,1,1.00,-
+44,2,control board's minus,CONTROL BOARD,0V bar,ferrule,"0 V BAR, in the fuse block",screw 5,ring #8 (shared),,18,black,1,0.55,-
+45,2,"green button: its opening contact charges C23, its closing one starts",CONTROL BOARD,"GREEN 1, 2, 3",ferrule,S3 green S5 brakes,"S3: 21, 22 linked to 13, 14",ferrule,green button's cable,20,3 cores,3,0.80,F6 3
+46,2,brake release,CONTROL BOARD,"S5 a, S5 b",ferrule,S3 green S5 brakes,S5 contact 1,ferrule,S5 cable 1,20,"brown, 2 cores",2,0.80,F6 3
+47,2,brake release,CONTROL BOARD,"K9 minus, 0V stop",ferrule,S3 green S5 brakes,S5 contact 2,ferrule,S5 cable 2,20,2 cores,2,0.80,F6 3
+48,2,lamps,CONTROL BOARD,"red +, white +, lamps 0V",ferrule,lamps,red and white lamp,butt splice,lamp cable,22,"red, white, black",3,0.80,"R9, R10"
+49,2,"BRAKES OFF lamp. Its minus is the brakes' own: grey, labelled, NEVER on the 0 V bar, or relay K11 no longer holds the brakes shut",BRAKE BOARD with K11,"amber +, amber -",ferrule,lamps,amber lamp,butt splice,"amber lamp's cable: its grey core is the brakes' own minus, NEVER on the 0 V bar",22,"yellow, grey",2,0.95,converter
+50,2,"pre-charge, red lamp: behind its own 1 A fuse",CONTROL BOARD,B+ behind F14,ferrule,F14,holder's lead,butt splice,,20,red,1,0.45,F14 1
+51,2,K1 coil,CONTROL BOARD,"K1, K1",ferrule,K1,coil,"butt splice on the coil's own two white leads, 380 mm",,20,"green, green/black",2,0.45,F6 3
+52,2,"coils of K12 and K2, K12 first",CONTROL BOARD,"K2 A1, K2 A2",ferrule,K12,"A1, A2",ferrule,,20,"green, green/black",2,0.35,F6 3
+53,2,K3 coil,CONTROL BOARD,"K3 A1, K3 A2",ferrule,K3,"A1, A2",ferrule,,20,"green, green/black",2,0.45,F6 3
+54,2,K9 coil,CONTROL BOARD,"K9 A1, K9 A2",ferrule,K9,"A1, A2",ferrule,,20,"green, green/black",2,0.40,F6 3
+55,2,chain,CONTROL BOARD,chain out,ferrule,K2,21,ferrule,,20,orange,1,0.50,F6 3
+56,2,chain,K2,24,ferrule,K3,21,ferrule,,20,orange,1,0.15,F6 3
+57,2,chain,K3,24,ferrule,BRAKE BOARD with K11,K7 a,ferrule,chain sleeve,20,orange,1,0.25,F6 3
+58,2,chain,BRAKE BOARD with K11,K7 b,ferrule,CONTROL BOARD,chain in,ferrule,chain sleeve,20,orange,1,0.30,F6 3
+59,2,RoboClaw stop input,CONTROL BOARD,"S4, sig 0V",ferrule,ROBOCLAW,S4 and the 0 V pin beside it,2.54 mm crimp socket,twisted pair,24,orange + black twisted,2,0.35,-
+60,2,brakes,FUSE BLOCK,F11,ring #8,K9,11,ferrule,,18,red,1,0.25,F11 5
+61,2,link: both poles in series,K9,14,ferrule,K9,21,ferrule,,18,red,1,0.10,F11 5
+62,2,brakes' converter,K9,24,ferrule,24 V CONVERTER,+ in,butt splice,,18,red,1,0.70,F11 5
+63,2,its minus,24 V CONVERTER,- in,butt splice,"0 V BAR, in the fuse block",screw 3,ring #8 (shared),,18,black,1,0.50,-
+64,2,24 V,24 V CONVERTER,"+ out, - out",butt splice,BRAKE BOARD with K11,"24V in, 0V conv",ferrule,24 V pair,18,"pink, black",2,0.85,converter
+65,2,brake board's own minus,BRAKE BOARD with K11,0V bar,ferrule,"0 V BAR, in the fuse block",screw 2,ring #8 (shared),,18,black,1,0.50,-
+66,2,K10's coil,CONTROL BOARD,to brakes,ferrule,BRAKE BOARD with K11,RUN,ferrule,a sleeve of its own,22,green,1,0.30,F6 3
+67,2,left brake coil,BRAKE BOARD with K11,"LEFT +, LEFT -",ferrule,LEFT DRIVE,left brake,"butt splice, sleeve",left brake's cable,20,"pink, grey",2,0.85,converter
+68,2,right brake coil,BRAKE BOARD with K11,"RIGHT +, RIGHT -",ferrule,RIGHT DRIVE,right brake,"butt splice, sleeve",right brake's cable,20,"pink, grey",2,1.10,converter
+69,3,heartbeat and sense,RASPBERRY PI,"pins PULSE, OFF, before, after, return, 0 V",2.54 mm crimp socket,CONTROL BOARD,Pi plug,2.54 mm crimp socket,Pi cable 1,24,6 cores,6,0.55,-
+70,3,two INA260 and K10,RASPBERRY PI,"second I2C, 3.3 V, 0 V, pin TEST",2.54 mm crimp socket,BRAKE BOARD with K11,sensor plug,2.54 mm crimp socket,Pi cable 2,24,5 cores,5,0.70,-
+71,3,"motor commands: serial, through an isolator, so a loose RoboClaw minus cannot send motor current home through the Pi. USB only on the bench, for settings",RASPBERRY PI,serial pins 8 and 10; 3.3 V and 0 V from the I2C splitter's fifth port,2.54 mm crimp socket,isolator,the Pi's side,2.54 mm crimp socket,,24,4 cores,4,0.70,-
+72,3,2D LiDAR,RASPBERRY PI,USB,USB A,2D LIDAR,USB board,maker's plug,,ready-made cable,cable,1,0.40,-
+73,3,GPS,RASPBERRY PI,USB,USB A,GPS,USB-C,USB-C,,ready-made cable,cable,1,0.50,-
+74,3,Pi to Jetson: this cable carries the network. Not tried on a Pi,RASPBERRY PI,USB,USB A,JETSON,USB-C,USB-C,,ready-made cable,cable,1,0.30,-
+75,3,3D LiDAR,RASPBERRY PI,Ethernet,RJ45,3D LIDAR (post),Ethernet,the LiDAR's own,,ready-made cable,cable,1,1.05,-
+76,3,NOT USED since 30 Dec 2026: the Pi's one network socket is the 3D LiDAR's,,,,,,,,,,,,
+77,3,LATER: camera,,,,,,,,,,,,
+78,3,IMU,RASPBERRY PI,"I2C, 3.3 V, 0 V",2.54 mm crimp socket,IMU,plug,maker's plug,,24,4 cores,4,0.30,-
+79,3,left curb sensor,RASPBERRY PI,"I2C, 3.3 V, 0 V, reset",2.54 mm crimp socket,curb L,header,2.54 mm crimp socket,,24,5 cores,5,0.30,-
+80,3,right curb sensor,RASPBERRY PI,"I2C, 3.3 V, 0 V, reset",2.54 mm crimp socket,curb R,header,2.54 mm crimp socket,,24,5 cores,5,0.55,-
+81,3,left encoder,LEFT DRIVE,encoder,maker's 4-way plug,ROBOCLAW,"EN1, +5 V, 0 V",2.54 mm crimp socket,,24,"4 cores, twisted",4,0.80,-
+82,3,right encoder,RIGHT DRIVE,encoder,maker's 4-way plug,ROBOCLAW,"EN2, +5 V, 0 V",2.54 mm crimp socket,,24,"4 cores, twisted",4,0.70,-
+83,2,"feed of F14: keep it SHORT, it is the only thin wire behind the 20 A fuse",K1,contact 2,ring M5,F14,holder's other lead,"the holder's own 16 AWG lead, cut to 100 mm",,16,red,1,0.10,F2 20
+84,2,"K11's coil: on while the loop is good, also before green",CONTROL BOARD,OK,twin ferrule,BRAKE BOARD with K11,OK,ferrule,a sleeve of its own,22,green,1,0.30,F6 3
+85,2,"link at the button, 100 mm",S3 green S5 brakes,"S5 contact 1, the side that S5 a feeds",twin ferrule,S3 green S5 brakes,S5 contact 3,ferrule,,22,brown,1,0.10,F6 3
+86,2,brake release: K11's coil,S3 green S5 brakes,S5 contact 3,ferrule,BRAKE BOARD with K11,S5 c,ferrule,a sleeve of its own,22,brown,1,0.90,F6 3
+87,2,tells the Pi that K11 has not let go,BRAKE BOARD with K11,"K11 BACK a, K11 BACK b",ferrule,CONTROL BOARD,"plug K11 back, a and b",2.54 mm crimp socket,a sleeve of its own,24,"white, 2 cores",2,0.30,F6 3
+88,3,gamepad,RASPBERRY PI,"Bluetooth: no wire. Option: USB, in the GPS's socket, for indoor tests",USB A,"GAMEPAD Bluetooth, or 3 m cable",USB-C,USB-C,,ready-made cable,"cable, 3 m, clipped at the rail",1,3.00,-
+89,2,with S5 held the cart cannot start,CONTROL BOARD,"OK (second wire), hold",twin ferrule,S3 green S5 brakes,"S5 contact 4, the one that opens",ferrule,"S5 cable 3, never with 46",20,"brown/black, brown/yellow, 2 cores",2,0.80,F6 3
+90,1,right at the converter's input; only with the Jetson,12 V converter,"VIN, GND",soldered,12 V converter,C24: 100 uF 35 V,soldered,,18,red + black,2,0.10,F4 5
+91,2,right at the converter's input,24 V CONVERTER,"+ in, - in",soldered,24 V CONVERTER,C25: 100 uF 35 V,soldered,,18,red + black,2,0.10,F11 5
+92,3,I2C for the IMU and both curb sensors,RASPBERRY PI,"3.3 V, 0 V, SDA, SCL",2.54 mm crimp socket,RASPBERRY PI,"I2C splitter beside it, five ports",maker's plug,,24,4 cores,4,0.10,-
+93,1,"left motor, other side: in a sleeve of its own, away from every red wire",K12,11,ferrule,LEFT DRIVE,motor lead 2,3.5 mm bullet,,16,blue/white,1,0.90,F9 10
+94,1,"left brake resistor, other side",K12,12,ferrule,LEFT DRIVE,R3 tag 2,"soldered, sleeve",,16,white/blue,1,0.90,-
+95,1,"right motor, other side: in a sleeve of its own, away from every red wire",K12,21,ferrule,RIGHT DRIVE,motor lead 2,3.5 mm bullet,,16,blue/white,1,0.90,F10 10
+96,1,"right brake resistor, other side",K12,22,ferrule,RIGHT DRIVE,R4 tag 2,"soldered, sleeve",,16,white/blue,1,0.90,-
+97,2,on from K12's coil to K2's: a loose one drops both,K12,"A1, A2",ferrule,K2,"A1, A2",ferrule,,20,"green, green/black",2,0.25,F6 3
+98,1,"left brake resistor, the second one",K2,12 (a ferrule of its own),ferrule,LEFT DRIVE,R44 tag 1,"soldered, sleeve",,16,white,1,1.05,-
+99,1,"left brake resistor, the second one, other side",K12,12 (a ferrule of its own),ferrule,LEFT DRIVE,R44 tag 2,"soldered, sleeve",,16,white/blue,1,0.90,-
+100,1,"right brake resistor, the second one",K3,12 (a ferrule of its own),ferrule,RIGHT DRIVE,R45 tag 1,"soldered, sleeve",,16,white,1,0.95,-
+101,1,"right brake resistor, the second one, other side",K12,22 (a ferrule of its own),ferrule,RIGHT DRIVE,R45 tag 2,"soldered, sleeve",,16,white/blue,1,0.90,-
+102,2,5 V for the radio stop,5 V converter,VOUT,ferrule,RADIO STOP,1 +5V,ferrule,,22,red,1,0.45,converter
+103,2,radio stop's minus,RADIO STOP,2 0V,ferrule,"0 V BAR, in the fuse block",screw 1,ring #8 (shared),,22,black,1,0.70,-
+104,3,"motor commands, isolated: the second half of wire 71. Two 1N4007 in series, sleeved, in the 5 V core: the RoboClaw answers with 3.3 V, and the isolator on a full 5 V wants 3.5",isolator,the RoboClaw's side,2.54 mm crimp socket,ROBOCLAW,"S1, S2, 5 V, 0 V",2.54 mm crimp socket,,24,4 cores,4,0.20,-

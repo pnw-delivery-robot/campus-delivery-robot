@@ -435,6 +435,10 @@ anti_tip:
 # from the ground). The deck top is at z = 208 here; the CAD lifts everything onto the real floor and tray. It is
 # provisional (D-031). All but the battery, the Pi and the 24 V converter (sealed) share one lidded box at the rear. The main switch and the
 # restart button are on a panel outside the box: switch_panel below. The brake resistors are on the drive plates (cad/src/drive_mount.py).
+# The stop button, facing up on a shelf on the rear mast's left side, behind the box: a press goes down the mast. wide, box_high: IDEC FB1W-111Y (maker's sheet, 76 x 76 x 59.5);
+# high: with the button, about 38 more (ASSUMED). button_top_z: chosen, 48 mm above the box's rim, 170 mm below the antenna's plate: room for a hand. dx: the box's middle behind the mast's, clear of the box's rim.
+estop: {wide: 76.0, box_high: 59.5, high: 98.0, button_top_z: 655.0, dx: -13.0}
+
 layout:
   battery:         {at: [-61.5, 0, 247], why: "heaviest part: low, on the centre line; its back end is where the 20 Ah one's was, both stand on two cross rails"}
   pi5:             {rot90: true, at: [80, 110, 229], why: "on the sensor shelf, on 10 mm stand-offs: the I2C runs to both curb sensors and the IMU stay under 0.5 m; USB to the LiDAR is short. Turned (round 10): USB sockets to the cart's middle, the corner with the Bluetooth antenna outward and forward, 20 mm from any metal above the floor"}

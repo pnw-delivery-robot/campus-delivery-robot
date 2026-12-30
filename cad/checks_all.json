@@ -25,13 +25,13 @@
         "need_mm": 2.0
       },
       "cut_estop_plate": {
-        "cut_outs": 2,
-        "meant": 2,
+        "cut_outs": 1,
+        "meant": 1,
         "open_lines": 0,
-        "least_web_mm": 4.85,
+        "least_web_mm": 5.77,
         "at": [
-          48.0,
-          102.5
+          51.0,
+          9.0
         ],
         "need_mm": 2.0
       },
@@ -113,8 +113,8 @@
         "need_mm": 2.0
       },
       "cut_floor": {
-        "cut_outs": 60,
-        "meant": 60,
+        "cut_outs": 61,
+        "meant": 62,
         "open_lines": 0,
         "least_web_mm": 3.3,
         "at": [
@@ -135,11 +135,13 @@
         "need_mm": 3.0
       }
     },
-    "faults": []
+    "faults": [
+      "cut_floor: 61 cut-outs in the file, 62 meant: two have run together, or one is missing"
+    ]
   },
   "reach_and_order": {
     "result": {
-      "screws": 176,
+      "screws": 175,
       "driver_mm": [
         100.0,
         6.0
@@ -159,7 +161,7 @@
   },
   "lists": {
     "result": {
-      "drawn_parts": 557
+      "drawn_parts": 554
     },
     "faults": []
   },
@@ -170,7 +172,7 @@
         "have": 1,
         "need": 1,
         "pieces": 13,
-        "used": 0.61
+        "used": 0.6
       },
       "1/4 in 6061-T6": {
         "buy": "1/4 x 12 x 24 in",
@@ -198,7 +200,8 @@
         ],
         [
           600.0,
-          360.0
+          360.0,
+          20.0
         ],
         [
           600.0,
@@ -212,8 +215,7 @@
         [
           568.0,
           360.0,
-          36.0,
-          20.0
+          60.0
         ],
         [
           450.0,
@@ -224,7 +226,7 @@
         [
           360.0,
           360.0,
-          235.0
+          160.0
         ],
         [
           360.0,
@@ -236,10 +238,10 @@
           290.0,
           160.0,
           160.0,
+          36.0,
           36.0
         ],
         [
-          160.0,
           140.0,
           140.0
         ]
@@ -291,10 +293,12 @@
     "faults": []
   },
   "hardware_outside_the_anti_tip_set": {
-    "drawn_pieces": 314,
-    "kg": 0.596,
-    "slot_nuts_for_drawn_screws": 93,
-    "slot_nuts_kg_at_2p3_g": 0.214
+    "drawn_pieces": 311,
+    "kg": 0.593,
+    "slot_nuts_for_drawn_screws": 91,
+    "slot_nuts_kg_at_2p3_g": 0.209
   },
-  "failed": []
+  "failed": [
+    "cut_files"
+  ]
 }

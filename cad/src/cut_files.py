@@ -46,7 +46,8 @@ def cut_l2_plate():
 @model
 def cut_estop_plate():
     s = frame.estop_plate()
-    return outline(s, s.center(), m.X, m.neg(m.Y), "cut_estop_plate")
+    b = s.bounding_box()
+    return outline(s, (b.center().X, b.center().Y, b.min.Z + 0.1), m.X, m.Z, "cut_estop_plate")
 
 
 @model

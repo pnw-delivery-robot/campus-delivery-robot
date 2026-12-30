@@ -73,16 +73,16 @@ W = [
     (L, "K6", "contact out (closed when good)", "ES", "MIDDLE block (the one that also opens when it comes off the button), a", 20, "green", "F6 3", F, F, "loop: cable A up the mast, two cores of its own. Never in one cable with w42 and w43: one squeeze could join both halves"),
     (L, "ES", "middle block, b", "RAD", "3 LOOP IN", 20, "green", "F6 3", F, F, "loop, cable A: runs on to the front from the mast's foot"),
     (L, "RAD", "5 LOOP OUT", "CB", "from RADIO", 20, "green", "F6 3", F, F, "loop, from the radio stop"),
-    (L, "CB", "stop return", "ES", "side block, a", 20, "green/black", "F6 3", F, F, "coil return: cable B up the mast, two cores of its own"),
+    (L, "CB", "stop return", "ES", "side block, a", 20, "violet", "F6 3", F, F, "coil return: cable B up the mast, two cores of its own"),
     (L, "ES", "side block, b", "CB", "0V stop, S5", 20, "black", "-", F, F, "coil return, cable B"),
     (L, "CB", "0V bar", "BAR", "screw 5", 18, "black", "-", F, R8 + " (shared)", "control board's minus"),
     (L, "CB", "GREEN 1, 2, 3", "BTN", "S3: 21, 22 linked to 13, 14", 20, "3 cores", "F6 3", F, F, "green button: its opening contact charges C23, its closing one starts"),
     (L, "CB", "S5 a, S5 b", "BTN", "S5 contact 1", 20, "brown, 2 cores", "F6 3", F, F, "brake release"),
     (L, "CB", "K9 minus, 0V stop", "BTN", "S5 contact 2", 20, "2 cores", "F6 3", F, F, "brake release"),
     (L, "CB", "red +, white +, lamps 0V", "LMP", "red and white lamp", 22, "red, white, black", "R9, R10", F, "butt splice", "lamps"),
-    (L, "BB", "amber +, amber -", "LMP", "amber lamp", 22, "yellow, black", "converter", F, "butt splice", "BRAKES OFF lamp"),
+    (L, "BB", "amber +, amber -", "LMP", "amber lamp", 22, "yellow, grey", "converter", F, "butt splice", "BRAKES OFF lamp. Its minus is the brakes' own: grey, labelled, NEVER on the 0 V bar, or relay K11 no longer holds the brakes shut"),
     (L, "CB", "B+ behind F14", "F14", "holder's lead", 20, "red", "F14 1", F, "butt splice", "pre-charge, red lamp: behind its own 1 A fuse"),
-    (L, "CB", "K1, K1", "K1", "coil", 20, "green, green/black", "F6 3", F, "push-on, by the maker's coil tabs", "K1 coil"),
+    (L, "CB", "K1, K1", "K1", "coil", 20, "green, green/black", "F6 3", F, "butt splice on the coil's own two white leads, 380 mm", "K1 coil"),
     (L, "CB", "K2 A1, K2 A2", "K12", "A1, A2", 20, "green, green/black", "F6 3", F, F, "coils of K12 and K2, K12 first"),
     (L, "CB", "K3 A1, K3 A2", "K3", "A1, A2", 20, "green, green/black", "F6 3", F, F, "K3 coil"),
     (L, "CB", "K9 A1, K9 A2", "K9", "A1, A2", 20, "green, green/black", "F6 3", F, F, "K9 coil"),
@@ -103,7 +103,7 @@ W = [
     # signals
     (S, "PI", "pins PULSE, OFF, before, after, return, 0 V", "CB", "Pi plug", 24, "6 cores", "-", DP, DP, "heartbeat and sense"),
     (S, "PI", "second I2C, 3.3 V, 0 V, pin TEST", "BB", "sensor plug", 24, "5 cores", "-", DP, DP, "two INA260 and K10"),
-    (S, "PI", "serial pins 8 and 10, 3.3 V, 0 V", "ISO", "the Pi's side", 24, "4 cores", "-", DP, DP, "motor commands: serial, through an isolator, so a loose RoboClaw minus cannot send motor current home through the Pi. USB only on the bench, for settings"),
+    (S, "PI", "serial pins 8 and 10; 3.3 V and 0 V from the I2C splitter's fifth port", "ISO", "the Pi's side", 24, "4 cores", "-", DP, DP, "motor commands: serial, through an isolator, so a loose RoboClaw minus cannot send motor current home through the Pi. USB only on the bench, for settings"),
     (S, "PI", "USB", "LID", "USB board", 0, "cable", "-", "USB A", "maker's plug", "2D LiDAR"),
     (S, "PI", "USB", "GPS", "USB-C", 0, "cable", "-", "USB A", "USB-C", "GPS"),
     (S, "PI", "USB", "JET", "USB-C", 0, "cable", "-", "USB A", "USB-C", "Pi to Jetson: this cable carries the network. Not tried on a Pi"),
@@ -123,10 +123,10 @@ W = [
     (L, "BB", "K11 BACK a, K11 BACK b", "CB", "plug K11 back, a and b", 24, "white, 2 cores", "F6 3", F, DP, "tells the Pi that K11 has not let go"),
     (S, "PI", "Bluetooth: no wire. Option: USB, in the GPS's socket, for indoor tests", "PAD", "USB-C", 0, "cable, 3 m, clipped at the rail", "-", "USB A", "USB-C", "gamepad"),
     # added 30 Dec, from Electrical's newer drawing; its numbers 89 to 103
-    (L, "CB", "OK (second wire), hold", "BTN", "S5 contact 4, the one that opens", 20, "brown, 2 cores", "F6 3", "twin " + F, F, "with S5 held the cart cannot start"),
+    (L, "CB", "OK (second wire), hold", "BTN", "S5 contact 4, the one that opens", 20, "brown/black, brown/yellow, 2 cores", "F6 3", "twin " + F, F, "with S5 held the cart cannot start"),
     (P, "CJ", "VIN, GND", "CJ", "C24: 100 uF 35 V", 18, "red + black", "F4 5", "soldered", "soldered", "right at the converter's input; only with the Jetson"),
     (L, "C24", "+ in, - in", "C24", "C25: 100 uF 35 V", 18, "red + black", "F11 5", "soldered", "soldered", "right at the converter's input"),
-    (S, "PI", "3.3 V, 0 V, SDA, SCL", "PI", "I2C splitter beside it", 24, "4 cores", "-", DP, "maker's plug", "I2C for the IMU and both curb sensors"),
+    (S, "PI", "3.3 V, 0 V, SDA, SCL", "PI", "I2C splitter beside it, five ports", 24, "4 cores", "-", DP, "maker's plug", "I2C for the IMU and both curb sensors"),
     (P, "K12", "11", "LD", "motor lead 2", 16, "blue/white", "F9 10", F, BL, "left motor, other side: in a sleeve of its own, away from every red wire"),
     (P, "K12", "12", "LD", "R3 tag 2", 16, "white/blue", "-", F, "soldered, sleeve", "left brake resistor, other side"),
     (P, "K12", "21", "RD", "motor lead 2", 16, "blue/white", "F10 10", F, BL, "right motor, other side: in a sleeve of its own, away from every red wire"),
@@ -138,11 +138,16 @@ W = [
     (P, "K12", "22 (a ferrule of its own)", "RD", "R45 tag 2", 16, "white/blue", "-", F, "soldered, sleeve", "right brake resistor, the second one, other side"),
     (L, "C5", "VOUT", "RAD", "1 +5V", 22, "red", "converter", F, F, "5 V for the radio stop"),
     (L, "RAD", "2 0V", "BAR", "screw 1", 22, "black", "-", F, R8 + " (shared)", "radio stop's minus"),
-    (S, "ISO", "the RoboClaw's side", "RC", "S1, S2, 5 V, 0 V", 24, "4 cores", "-", DP, DP, "motor commands, isolated: the second half of wire 71"),
+    (S, "ISO", "the RoboClaw's side", "RC", "S1, S2, 5 V, 0 V", 24, "4 cores", "-", DP, DP, "motor commands, isolated: the second half of wire 71. Two 1N4007 in series, sleeved, in the 5 V core: the RoboClaw answers with 3.3 V, and the isolator on a full 5 V wants 3.5"),
 ]
 LATER = ("LATER", "NOT USED")                                                          # wires whose text starts so are not in the first build (30 Dec 2026, 3,500 USD): no wire, no length, not drawn
 BUILT = [w for w in W if not w[10].startswith(LATER)]
 GRAMS = {12: 40, 16: 17, 18: 11, 20: 7.5, 22: 5.5, 24: 4, 0: 35}                      # per metre and core with insulation, typical (assumed)
+# What may lie in one cable or sleeve. Electrical's list of 30 Dec has the same groups: two wires from different groups must never share one, because rubbing through between them
+# lets the cart start by itself, or keeps it driving when the Pi hangs. Wires that are not named here: no rule beyond the sheets' own.
+CABLE = {**{n: "mast cable A" for n in (39, 40)}, **{n: "mast cable B" for n in (42, 43)}, 45: "green button's cable", 46: "S5 cable 1", 47: "S5 cable 2", 89: "S5 cable 3, never with 46",
+         48: "lamp cable", 49: "amber lamp's cable: its grey core is the brakes' own minus, NEVER on the 0 V bar", 57: "chain sleeve", 58: "chain sleeve", 66: "a sleeve of its own", 84: "a sleeve of its own",
+         86: "a sleeve of its own", 87: "a sleeve of its own", 59: "twisted pair", 67: "left brake's cable", 68: "right brake's cable", 64: "24 V pair", 69: "Pi cable 1", 70: "Pi cable 2"}
 CORES = lambda w: sum(int(x) for x in w[6].split() if x.isdigit()) or 1 + sum(w[6].count(c) for c in ("+", ","))
 
 
@@ -275,18 +280,18 @@ if __name__ == "__main__":
     total, mass = {}, 0
     with open(out / "wire_list.csv", "w", newline="") as f:
         c = csv.writer(f)
-        c.writerow(["wire", "sheet", "what", "from", "terminal", "end at from", "to", "terminal", "end at to", "gauge AWG", "colour", "wires side by side", "length m (measure first)", "fuse A"])
+        c.writerow(["wire", "sheet", "what", "from", "terminal", "end at from", "to", "terminal", "end at to", "cable or sleeve", "gauge AWG", "colour", "wires side by side", "length m (measure first)", "fuse A"])
         for i, w in enumerate(W):
             sh, a, ta, b, tb, g, col, fu, ea, eb, what = w
             m = length(a, b); n = CORES(w) if g else 1
             if w not in BUILT:
-                c.writerow([i + 1, sh, what, *[""] * 11])
+                c.writerow([i + 1, sh, what, *[""] * 12])
                 continue
             total[g] = total.get(g, 0) + m * n; mass += GRAMS[g] * m * n * (b != "PAD")           # the gamepad's cable is not on the cart
             nm = lambda k: B[k][0].split("\n")[0] if k in ("FB", "LD", "RD") else B[k][0].replace("\n", " ") + (" converter" if k in ("CJ", "C5", "CL") else "")
-            c.writerow([i + 1, sh, what, nm(a), ta, ea, nm(b), tb, eb, g or "ready-made cable", col, n, f"{m:.2f}", fu])
+            c.writerow([i + 1, sh, what, nm(a), ta, ea, nm(b), tb, eb, CABLE.get(i + 1, ""), g or "ready-made cable", col, n, f"{m:.2f}", fu])
     print(len(BUILT), "wires and cables;", ", ".join(f"{g or 'ready-made'}{' AWG' if g else ''} {m:.1f} m" for g, m in sorted(total.items())), f"; about {mass / 1000:.2f} kg (typical weights)")
     for i, name, t, note in ((1, "layout_1_power", "Wiring 1 of 3: battery, motors, converters. DRAFT for the electrical team, not certified", "Red = plus, black = minus, blue and blue/white = motor leads, white and white/blue = brake resistors. Thick = 12 AWG."),
-                             (2, "layout_2_stop_loop", "Wiring 2 of 3: stop loop and brakes. DRAFT for the electrical team, not certified", "Green = stop loop, orange = the chain that frees the RoboClaw, pink = 24 V, grey = the brakes' own minus, brown / violet = brake release button. Keep pink and grey away from every red wire."),
+                             (2, "layout_2_stop_loop", "Wiring 2 of 3: stop loop and brakes. DRAFT for the electrical team, not certified", "Green = stop loop, orange = the chain that frees the RoboClaw, pink = 24 V, grey = the brakes' own minus, brown / violet = brake release button. Keep pink and grey away from every red wire. A label with several numbers is NOT one bundle: 58, 66, 84, 87 and 89 each have a sleeve or cable of their own (column in the list)."),
                              (3, "layout_3_signals", "Wiring 3 of 3: signal cables. DRAFT for the electrical team, not certified", "Keep these away from the motor leads; cross them at a right angle.")):
         svg, worst = draw(i, t, note); (out / f"{name}.svg").write_text(svg); print(name, "worst label overlap", round(worst))

@@ -79,12 +79,12 @@ BOUGHT = [
     ("antitip_cleat", "angle 1-1/4 x 1-1/4 x 1/8 in, 84 mm, four 5.5 mm holes", "6061-T6"), ("antitip_block", "", ""),
     (("nut_atca", "nut_atcw"), "M5 lock nut", "any"), ("washer_angle", "large washer M5, 20 mm across, 2 mm thick", "any, steel"),
     (("screw_atlug", "screw_atwebend", "screw_bar"), "M6 x 16 button, class 8.8 or better", "any"), (("screw_atca", "screw_atcw"), "M5 x 16 button, class 8.8 or better", "any"),
-    (("washer_plate", "washer_antitip", "washer_estop"), "wedge-lock washer M5, a pair", "Nord-Lock NL5"),
-    (("washer_stop", "washer_floor", "washer_tray", "washer_bucket", "washer_blockstop", "washer_foot", "washer_mast", "washer_switch"), "wide washer M5, 15 mm across", "any"), ("washer_caster", "steel washer M5, 20 mm across, 2 mm thick", "any"),
+    (("washer_plate", "washer_antitip"), "wedge-lock washer M5, a pair", "Nord-Lock NL5"),
+    (("washer_stop", "washer_floor", "washer_tray", "washer_bucket", "washer_blockstop", "washer_foot", "washer_mast", "washer_estoppost", "washer_switch"), "wide washer M5, 15 mm across", "any"), ("washer_caster", "steel washer M5, 20 mm across, 2 mm thick", "any"),
     (("washer_c1_", "washer_tof"), "washer M5, 1 mm thick, 10 mm across", "any"), ("shim_c1", "strip 96 x 18 x 1.6 mm under the 2D LiDAR's stool, sawn from what is left of the box's 1/16 in angle", "6061-T6"), ("washer_c1top", "washer M2.5, 0.5 mm thick", "any"),
     ("estop_box", "E-stop button in a box, twist to release, two opening contacts that also open when the block comes off the button", E + "IDEC XW1E-BV402M-R in box FB1W-111Y"), ("estop", "", ""),
     ("sleeve_tray", "metal sleeve 7 / 5.2 mm, 8 long, through tray and floor at each of the tray's screws", "cut from tube"), ("sleeve_floor", "metal sleeve 7 / 5.2 mm, 4 long, in the floor at each of its screws", "cut from tube"), ("sleeve_rc", "metal sleeve 5 / 3.2 mm, 4 long, in the tray under the RoboClaw's screws", "cut from tube"),
-    (("screw_floor", "screw_stop", "screw_estop", "screw_switch"), "M5 x 10 button", "any"), ("screw_tray", "M5 x 14 button", "any"), (("screw_foot", "screw_mast"), "M5 x 25 button", "any"),
+    (("screw_foot", "screw_mast", "screw_estoppost"), "M5 x 25 button", "any"), (("screw_floor", "screw_stop", "screw_switch"), "M5 x 10 button", "any"), ("screw_tray", "M5 x 14 button", "any"),
     ("wheel_core", "", ""), ("gnss_ground_plate", "", ""), ("floor_sheet", "", ""), ("tray_sheet", "", ""), ("post_", "", ""), ("mast", "", ""), ("plate_", "", ""), ("asa_", "", ""), ("drive_plate", "", ""), ("motor_plate", "", ""), ("outer_plate", "", ""),
     ("axle_", "", ""), ("tie_rail", "", ""),
     ("gearmotor", "motor", "goBILDA 5204-8002-0071"), ("pillow_block", "pillow block, 8 mm REX", "goBILDA 1603-0032-4008"),
@@ -94,7 +94,7 @@ BOUGHT = [
     ("sleeve", "metal sleeve 7 / 5.2 mm, 12 long", "cut from tube"),
     (("nut_drive", "nut_blockout"), "M4 lock nut", "any"), ("nut_res", "M3 lock nut", "any"), ("screw_res", "M3 x 16 button", "any"), (("nut_blockstop", "nut_bucket"), "M5 lock nut", "any"), ("screw_blockstop", "M5 x 12 button", "any"), ("screw_bucket", "M5 x 16 button, class 8.8 or better", "any"), ("screw_drive", "M4 x 65 socket head", "any"), ("screw_motor", "M4 x 10 flat head", "any"), ("screw_brake", "M4 x 8 socket head, comes with the brake", "with the brake"),
     ("screw_blockin", "M4 x 20 socket head", "any"), ("washer_blockin", "wedge-lock washer M4, a pair", "Nord-Lock NL4"), ("screw_blockout", "M4 x 16 flat head", "any"),
-    ("screw_wheel", "M4 x 14 button", "any"), (("screw_plate", "screw_antitip"), "M5 x 12 button", "any"), ("screw_caster", "M5 x 10 button", "any"), ("screw_gps", "M6 x 16 flat head", "any"),
+    ("screw_wheel", "M4 x 14 button", "any"), (("screw_plate", "screw_antitip"), "M5 x 12 button", "any"), ("screw_caster", "M5 x 10 button", "any"), (("screw_gps", "screw_estop"), "M6 x 16 flat head", "any"),
     ("screw_l2_", "M3 x 8 flat head", "any"), ("screw_c1top", "M2.5 x 8", "any"), ("screw_tofm2", "M2 x 5, cuts its own thread in the print", "any"),
     ("screw_tie", "M6 x 20 button, class 8.8 or better", "any"), (("screw_c1", "screw_tof"), "M5 x 20", "any"), ("screw_", "M5 x 8 button", "any"),
 ]
@@ -111,7 +111,7 @@ UNDRAWN = [("M3 x 16 screw, plain nylon spacer 6 mm and nut, set", 12, "RoboClaw
            ("active cooler for the robot computer (Raspberry Pi 5 Active Cooler)", 1, "on the Pi"), ("adhesive hook-and-loop, 20 mm wide, 40 mm pieces", 8, "the 3D LiDAR's converter and its cover, the covers of the GPS and the radio board"),
            ("hook-and-loop strap 10 mm wide, about 300 mm", 15, "Jetson 2, contactor, low-battery relay, relays 2, 24 V converter, fuse F1's holder, the Pi's cover, the lid 3 joined end to end, spares"),
            ("M4 screws, nuts and washers for the E-stop's box, chosen with the box in hand", 4, "E-stop box to its plate"),
-           ("M4 x 35 screw and nut", 4, "fan and its finger guard to the lid"), ("finger guard 60 mm for the fan", 1, "on the fan's outer face"), ("rubber grommet for a 22 mm hole", 2, "motor leads through the floor"),
+           ("M4 x 35 screw and nut", 4, "fan and its finger guard to the lid"), ("finger guard 60 mm for the fan", 1, "on the fan's outer face"), ("rubber grommet for a 22 mm hole", 2, "motor leads through the floor"), ("M5 x 12 button, spare: for a caster with 1 or 2 mm of shims", 8, "any"), ("M5 x 14 button, spare: for a caster with 3 mm of shims", 4, "any"), ("cable gland M20 with nut, for the stop button's box", 2, "any: the maker supplies none"),
            ("cable clip that snaps into a rail's slot, or a stick-on tie mount with a cable tie", 14, "motor leads 30 mm from each motor 2, each plug of the Pi 6, Jetson 2, gamepad cable 1, fuse F14 1"),
            ("thread-locker, medium strength, small bottle", 1, "the screws marked in the tightening table"), ("heat paste, small tube", 1, "under the four brake resistors"), ("paint marker", 1, "a line over every tightened screw"),
            ("USB A to micro-B cable, 1.0 m: laptop to RoboClaw", 1, "for its settings on the bench; stays in the workshop"),
@@ -120,7 +120,7 @@ UNDRAWN = [("M3 x 16 screw, plain nylon spacer 6 mm and nut, set", 12, "RoboClaw
            ("encoder extension, 4-pin JST XH, 300 mm", 2, "one per side, then the lead to the RoboClaw: the run is 0.85 m"), ("encoder lead with loose sockets for the RoboClaw", 2, "one per side"), ("3.5 mm bullet plug, pair", 4, "two per side, crimped on the motor wires")]
 # Runs and lengths: Electrical's wire_list.csv, last issue of 26 Dec. tools/check_cart.py holds every ready-made cable there to a line here
 # M5 screws that need no loose slot nut: they go into a tapped end or a tapped hole
-NO_NUT = ("screw_bucket", "screw_blockstop", "screw_tie", "screw_bar", "screw_gps", "screw_atlug", "screw_atwebend", "screw_atca", "screw_atcw")
+NO_NUT = ("screw_bucket", "screw_blockstop", "screw_tie", "screw_bar", "screw_gps", "screw_estop_", "screw_atlug", "screw_atwebend", "screw_atca", "screw_atcw")
 SPARE_NUTS = 10
 # On the wiring draft (docs/reports/2026-12-24-whole-cart-check/wiring.png), not in the model. Values are the draft's; the electrical team decides.
 ELECTRICAL = [   # Electrical's list of the ninth round; reasons, prices and links: docs/reports/2026-12-24-whole-cart-check/details/wiring.md, section 8
@@ -135,7 +135,7 @@ ELECTRICAL = [   # Electrical's list of the ninth round; reasons, prices and lin
     ("current sensor board INA260, one per brake coil; the second one on address 0x41", 2, "Adafruit 4226"),
     ("red lamp 12 V, 8 mm hole, MOTOR POWER ON", 1, "Tayda A-8394"), ("white lamp 12 V, 8 mm hole, READY: PRESS GREEN", 1, "APEM QS83XXW12"), ("amber lamp 24 V, 8 mm hole, BRAKES OFF", 1, "APEM QS83XXY24"),
     ("MOV1: varistor across K1's coil", 1, "Littelfuse V22ZA3P"),
-    ("diodes 1N4007: D2 to D6, D8 to D10, D12 to D18, D22 to D28, D35, D39, two for the fan: 26 on the cart, and spares", 35, "any"), ("D11, D34, D38, D54: Schottky diode 1 A 60 V", 4, "SB160"), ("Q1, Q3, Q4: transistor NPN", 3, "2N3904"),
+    ("diodes 1N4007: D2, D4 to D6, D8, D9, D12 to D18, D22, D23, D25 to D28, D35, D39, two for the fan, two for the isolator: 25 on the cart, and spares", 35, "any"), ("D3, D10, D24, D11, D34, D38, D54: Schottky diode 1 A 60 V", 8, "SB160: at D3, D10 and D24 they leave warm relays 0.5 V more to pull in with"), ("Q1, Q3, Q4: transistor NPN", 3, "2N3904"),
     ("Q2: MOSFET, 55 V or more, gate threshold 1 to 2 V", 1, "IRLZ44N"), ("D20, D21, D31 to D33, D36, D37: small diode, and spares", 10, "1N4148"),
     ("Z2: zener 12 V 0.5 W, gate of Q2", 1, "any"), ("C20, C21: capacitor 2.2 uF 50 V, not electrolytic", 2, "any, 10 %"), ("C22: capacitor 1 uF 50 V, not electrolytic", 1, "any, 10 %"), ("C23: capacitor 1000 uF 25 V", 1, "any"),
     ("R21, R28, R29, R43: resistor 1k 0.5 W", 4, "any"), ("R20, R27, R40: resistor 1k", 3, "any"), ("R22, R42: resistor 220k", 2, "any"), ("R31, R33: resistor 2.7k, sense wires to the Pi", 2, "any"), ("R32, R34: resistor 2.2k, sense wires to the Pi", 2, "any"),
@@ -146,9 +146,9 @@ ELECTRICAL = [   # Electrical's list of the ninth round; reasons, prices and lin
     ("blade fuse 5 A: F4, F5, F11", 3, "any ATOF, 32 V DC"), ("blade fuse 3 A: F6, F7", 2, "any ATOF, 32 V DC"), ("blade fuse 2 A: F13", 1, "any ATOF, 32 V DC"), ("blade fuse 1 A: F8, F14", 2, "any ATOF, 32 V DC"),
     ("radio stop, the board's parts: A13 (ESP32-DevKitC-32E), K13 (Omron G5V-2-DC5), Q5, Q6, Z6, R50 to R55, C30 to C33, D50 to D53, one lot", 1, "Espressif, any"),
     ("radio stop, hand unit: ESP32-DevKitC-32E, box, holder for 4 AA cells with a switch, red push button closed at rest", 1, "Espressif, any"), ("plug lead 3.5 x 1.35 mm: 12 V to the 3D LiDAR", 1, "any"), ("memory card, 64 GB, for the Raspberry Pi", 1, "Kingston SDCS3/64GB"), ("memory card for the borrowed Jetson, 64 GB, only if it comes without a disk", 1, "any"),
-    ("I2C splitter, 4-way, with STEMMA QT leads", 1, "Adafruit"), ("beeper 5 V, 95 dB, with a transistor and a resistor", 1, "Same Sky CMI-1210-5-95T"), ("C24, C25, C34 and a spare: capacitor 100 uF 35 V", 4, "any"), ("isolator board, one line each way, in the serial link Pi to RoboClaw, and a spare", 2, "Pololu 5748"), ("coating for the three boards, one can", 1, "any"),
+    ("I2C splitter, 5-way, with STEMMA QT leads: IMU, two curb sensors, the Pi, the isolator", 1, "Adafruit 5625"), ("beeper 5 V, 95 dB, with a transistor and a resistor", 1, "Same Sky CMI-1210-5-95T"), ("C24, C25, C34 and a spare: capacitor 100 uF 35 V", 4, "any"), ("isolator board, one line each way, in the serial link Pi to RoboClaw, and a spare", 2, "Pololu 5748"), ("coating for the three boards, one can", 1, "any"),
     ("wire 12 AWG, metres", 5, "from wire_list.csv, a third more"), ("wire 16 AWG, metres", 17, "from wire_list.csv, a third more"), ("wire 18 AWG, metres", 12, "from wire_list.csv, a third more"),
-    ("wire 20 AWG, metres", 36, "from wire_list.csv, a third more"), ("wire 22 AWG, metres", 11, "from wire_list.csv, a third more"), ("wire 24 AWG, metres", 28, "from wire_list.csv, a third more"),
+    ("wire 20 AWG, metres", 36, "from wire_list.csv, a third more"), ("wire 22 AWG, metres", 11, "from wire_list.csv, a third more"), ("wire 24 AWG, metres", 32, "from wire_list.csv, a third more"),
     ("ratchet crimper", 1, "any"),
     # small parts of Electrical's last issue (26 Dec): counts from the wire list, with spares. Their prices are guesses, so none is written here
     ("ferrules, insulated, assortment 0.25 to 1.5 mm2 and twin 2 x 0.5 (about 120 used)", 400, "any"), ("ring terminals: M5 for 12 AWG 10, #8 for 12 AWG 5, M5 for 16 AWG 4, #8 for 16 to 18 AWG 12, #8 for 20 AWG 12", 43, "any, insulated"),

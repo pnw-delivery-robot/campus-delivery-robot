@@ -48,14 +48,14 @@ HUB_GRIP_MM = 16.0       # least shaft inside the 20 mm hub, so both pinch bolts
 MOTOR_GAP_MM = 20.0      # least room between the backs of the two motors, for their plugs: chosen
 SLOT_MM = (3.5, 5.5)     # least and most screw past a rail's face: chosen. A generic 6 mm slot is 6.0 deep and the maker's was not found (test 2), so 0.5 mm is kept
                          # in hand since round 10: an M5 x 14 through a 1/4 in plate stood 5.85 in, and would have touched the bottom of a slot only 0.15 mm shallower
-IN_AN_END = ("screw_tie", "screw_gps", "screw_bar", "screw_atlug", "screw_atwebend", "screw_atca", "screw_atcw")      # these go into a tapped end, not a slot
+IN_AN_END = ("screw_tie", "screw_gps", "screw_estop_", "screw_bar", "screw_atlug", "screw_atwebend", "screw_atca", "screw_atcw")      # these go into a tapped end, not a slot
 RAILS = ("lower_", "top_", "upright", "caster_rail", "post", "mast", "l2_head_rail", "battery_stop")
 LID_WAY = ((0, 0, 72), (30, 0, 72), (30, 420, 72))          # up, forward, out to the left
 # What can be moved when a guess was wrong, and how far (make/README.md, "What can be moved"): moving parts, parts they may touch (what they are screwed to), end points in mm
 ADJUST = {"3D LiDAR on the post": (("plate_l2", "sensor_l2", "l2_head_rail", "screw_l2", "screw_l2plate", "screw_cheek"), ("post_",), ((0, 0, -30), (0, 0, 10))),
-          "E-stop on the mast": (("plate_estop", "estop_box", "washer_estop", "screw_estop"), ("mast", "clip_mast"), ((0, 0, -5), (0, 0, 80))),
+          "E-stop on the mast": (("plate_estop", "estop_box", "estop", "mast_estop", "washer_estoppost", "screw_estoppost", "screw_estop"), ("mast", "clip_mast"), ((0, 0, -40), (0, 0, 60))),
           "left curb sensor": (("asa_tof_block_0", "sensor_tof_0", "sleeve_tof_0", "washer_tof_0", "screw_tof_0", "screw_tofm2_0"), ("lower_cross_2",), ((0, -10, 0),)),
-          "box on the top side rails": (("bucket", "washer_angle", "screw_angle", "washer_bucket", "screw_bucket", "nut_bucket", "washer_blockstop", "nut_blockstop", "screw_blockstop"), ("top_rail",), ((-15, 0, 0), (15, 0, 0))),
+          "box on the top side rails": (("bucket", "washer_angle", "screw_angle", "washer_bucket", "screw_bucket", "nut_bucket", "washer_blockstop", "nut_blockstop", "screw_blockstop"), ("top_rail",), ((-3, 0, 0), (15, 0, 0))),
           "rear battery stops, for the 20 Ah battery": (("battery_stop_2", "battery_stop_3", "washer_stop_4", "washer_stop_5", "washer_stop_6", "washer_stop_7", "screw_stop_4", "screw_stop_5", "screw_stop_6", "screw_stop_7"), ("floor_sheet",), ((-23, 0, 0),))}
 BATTERY_WAY = ((0, 0, 66), (-46, 0, 66), (-46, 420, 66))      # up between the box's two angles, back, out to the left over the Jetson's cover
 TRAY_WAY = ((0, 0, 32), (0, 420, 32))                       # up over the frame's brackets, out to the left
@@ -372,7 +372,7 @@ def adjusts(named):
     """Every "it can be moved that far" of the build guide, moved there: what does it run into? And the 20 Ah battery in the 15 Ah one's place."""
     out = {}
     for what, (move, on, ends) in ADJUST.items():
-        moving = tuple(k for k in named if any(k == m or k.startswith(m + "_") for m in move))
+        moving = tuple(k for k in named if any(k == m or k.startswith(m + "_") for m in move) and k != "estop_contactor")
         assert moving, f"ADJUST: the drawing has no part named {move}"
         out[what] = {str(e): way_out(named, moving, on, (e,), step=1e3) for e in ends}
     b = named["battery"].bounding_box()
@@ -397,6 +397,28 @@ def radio_antenna(named):
 WIRE_ROOM_MM = {"roboclaw_to_contactor": 20.0, "relays_to_fuse_block": 15.0, "relays_to_brake_board": 15.0, "k6_to_control_board": 15.0, "k6_to_fuse_block": 15.0, "fuse_block_to_lid": 15.0,
                 "control_board_to_d1": 15.0, "control_board_to_lid": 15.0, "brake_board_to_lid": 15.0, "fan_to_boards": 20.0}      # 4 x a cable's thickness to bend it: 16 mm for 12 AWG, 12 for
                 # 16 AWG; 15 for a screwdriver (docs/reports/2026-12-24-whole-cart-check/details/wiring.md, Room)
+
+
+STRAP_ROOM = 11.0        # least free width under each strap slot, for 10 mm hook-and-loop: chosen
+
+
+def strap_room(named):
+    """A strap must get out below the floor: under every slot, 11 mm of its length and 20 mm down, free of rails, brackets and caster plates."""
+    z, got, bad = params.mm(params.load()["body"]["frame"]["z_min"]) + hf.RAIL, {}, []
+    near = {k: (s, s.bounding_box()) for k, s in named.items() if k != "floor_sheet" and "strap" not in k}
+    for name, x, y, long in hf.strap_slots():
+        best, hit = 0.0, []
+        for k in range(int(long - STRAP_ROOM) + 1):
+            x0 = x - long / 2 + k
+            probe = hf.ext(x0, x0 + STRAP_ROOM, y - 1.5, y + 1.5, z - 20.5, z - 0.5)
+            hit = [n for n, (s, b) in near.items() if b.max.X > x0 and b.min.X < x0 + STRAP_ROOM and b.max.Y > y - 1.5 and b.min.Y < y + 1.5 and b.max.Z > z - 20.5 and b.min.Z < z - 0.5 and overlap_volume(s, probe) > 1]
+            if not hit:
+                best = STRAP_ROOM
+                break
+        got[name] = best or hit
+        if not best:
+            bad.append(name)
+    return {"slots": got, "pass": not bad}
 
 
 def wire_room(named):
@@ -462,6 +484,8 @@ def main():
     note("adjusts", adjusts(named))
     note("radio_antenna", radio_antenna(named))
     note("wire_room", wire_room(named))
+    got = strap_room(named)
+    note("strap_room", (got, got["pass"]))
     note("board_screws", board_screws())
     note("bucket_stands_on", bucket_stands_on(named))
     note("anti_tip_mm", anti_tip_checks(p, named, neutral), "anti_tip")

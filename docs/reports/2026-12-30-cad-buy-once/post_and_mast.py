@@ -31,15 +31,15 @@ def main():
     hz = (50 / (bend / 1e3) / mass) ** 0.5 / 6.283
     print(f"front post, 50 N at the 3D LiDAR ({lidar:.2f} m): {bend:.1f} mm, {stress:.0f} MPa ({YIELD / 1e6 / stress:.1f} times to yield), "
           f"{up / 2:.0f} N on each upper screw, friction holds {MU * CLAMP:.0f}. Shakes at about {hz:.0f} a second")
-    top = P["body"]["frame"]["z_min"] + 0.235                        # top of the short rail beside the mast
-    button = P["body"]["mast"]["z_max"] - 0.155
-    for force, what in ((98, "test 12"), (200, "a hard slap")):
+    e = yaml.safe_load((Path(__file__).resolve().parents[3] / "params/components.yaml").read_text())["estop"]
+    button = e["button_top_z"] / 1000
+    off = 0.011 + e["wide"] / 2000                                   # the button faces up beside the mast: pressing it bends the mast by this lever, all the way down
+    press = 200 * off / (INERTIA / 0.010) / 1e6
+    print(f"rear mast, stop button pressed down with 200 N: {press:.0f} MPa ({YIELD / 1e6 / press:.1f} times to yield), {200 * off / 0.034:.0f} N on each screw of its offcut")
+    for force, what in ((98, "test 12"), (200, "a hard hit from the side; it tips a free cart first")):
         bend, stress, up, _ = beam(force, button, 1)
-        print(f"rear mast alone, {force} N at the E-stop ({button:.3f} m), {what}: {bend:.1f} mm, {stress:.0f} MPa ({YIELD / 1e6 / stress:.1f} times to yield), "
+        print(f"rear mast, {force} N sideways at the button ({button:.3f} m), {what}: {bend:.1f} mm, {stress:.0f} MPa ({YIELD / 1e6 / stress:.1f} times to yield), "
               f"{up:.0f} N on the upper screw, friction holds {MU * CLAMP:.0f}: {MU * CLAMP / up:.2f} times")
-        # with the short rail beside it: two rails share the bend at the cross rail, the mast is alone from the short rail's top up; two screws share the joint
-        both, alone = stress / 2, stress * (button - top) / (button - HIGH)
-        print(f"   with the short rail: {max(both, alone):.0f} MPa ({YIELD / 1e6 / max(both, alone):.1f} times), {up / 2:.0f} N on each upper screw: {2 * MU * CLAMP / up:.1f} times")
 
 
 if __name__ == "__main__":

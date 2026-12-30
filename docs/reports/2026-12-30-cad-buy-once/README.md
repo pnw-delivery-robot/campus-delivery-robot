@@ -5,10 +5,10 @@ Jih, 29 Dec: 3,500 USD in all, stop circuit, cutting and tools included, no tax 
 
 | | Before (27 Dec) | Now | Aim |
 | --- | --- | --- | --- |
-| Price of everything | about 4,000, cutting and tools not in it | **3,247 USD**, about 710 of it in lines with a guess | 3,500 |
-| Empty weight | 22.51 kg | **20.57 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
-| Tipping: badly placed food behind the block, hard stop down a 1:12 ramp | 1.12 | **1.62** | 1.5 |
-| Two brakes holding the full cart on 1:12 | 1.86 | **2.00, nothing to spare** | 2 |
+| Price of everything | about 4,000, cutting and tools not in it | **3,262 USD**, about 717 of it in lines with a guess | 3,500 |
+| Empty weight | 22.51 kg | **20.52 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
+| Tipping: badly placed food behind the block, hard stop down a 1:12 ramp | 1.12 | **1.61** | 1.5 |
+| Two brakes holding the full cart on 1:12 | 1.86 | **2.00, 55 g to spare.** Standing askew on the ramp about 1.7 by the brakes alone; the tyres' scrub should bring the rest: test 13 | 2 |
 | One brake alone | 0.93 | 1.00: does not hold | - |
 | Trips it tips over in, 1,500 simulated ones with something wrong in each | 12 (without the small front wheels in the model) | 0 (with them) | 0 |
 | Slab edge it gets over, simulated | - | 20 mm moving, 15 mm from a stand | not known: the route is not measured |
@@ -20,9 +20,9 @@ Build it: [`build.md`](../2026-12-24-cad-sensor-mounts/build.md), [cut files, sa
 
 - **Balance:** a stiff foam block, 130 mm deep, fills the front of the cargo box. Without it: 1.19. With 5 kg put on top of it: about 1.26, so nothing goes there. It is hollow, with a rib in the middle and a sheet on top, so that a bag put down on it does not break it ([sums](stool_and_block.py)). It leaves 226 x 256 mm for food. The battery is the 15 Ah one, further back.
 - **Frame:** one kind of rail, ten 1 m bars, sawn by hand. The front post goes down through the floor and is screwed straight into two cross rails; so is the rear mast. The square tube, five foot plates and the camera plate are gone.
-- **Stop button:** a hard slap (200 N) nearly bent the lighter mast, so a 235 mm offcut stands beside it, on the side a slap pushes to: 1.5 times to yield, 2.3 before a joint slips. To the other sides the mast is alone: 1.2 ([sums](post_and_mast.py)).
+- **Mast:** one 20 x 20 rail, two screws. Pressing the stop button with 200 N bends it to an eighth of its strength; the same from the side is 1.3 times to yield and tips a free cart first ([sums](post_and_mast.py)).
 - **Brakes:** as before, but drawn the way their maker's drawing shows: own screws into a threaded plate, hub filed and put on first. Four brake resistors, not two, so that one loose wire does not swing the cart, and relay K12, with all their wires in the [wire list](../2026-12-24-whole-cart-check/sims/wiring/wire_list.csv).
-- **Stop button lower:** 0.67 m, was 0.705. The switch panel is printed now, not sawn.
+- **The stop button faces up,** 0.655 m high: a slap pushes the cart down. Facing left, a hard slap could tip the empty cart (200 N for a tenth of a second, simulated). The switch panel is printed now, not sawn.
 - **Room for hands and wires** in the electronics box: the relays, the RoboClaw and the boards moved apart, the lid got a drawing, and its fan sits outside on the wall.
 - **Stop loop in two cables:** the two halves that must never touch no longer share one. The motor commands go over a serial link with an isolator, as the RoboClaw's maker advises, not over USB.
 - **Plates:** all from one 1/8 in and one 1/4 in sheet, straight cuts and round holes, with printable layouts. The bearing plates of a side are drilled as one stack.
@@ -35,7 +35,7 @@ Build it: [`build.md`](../2026-12-24-cad-sensor-mounts/build.md), [cut files, sa
 
 ## Four driven wheels later: what would be thrown away
 
-On hold (Jih). If it comes: both casters (41), the motor controller, which is too small for four motors (100), the two rails beside the casters and the floor sheet (10). **About 150 USD lost.** Frame, post, mast, box, anti-tip arms, stop circuit, brakes and both drive sides stay. It would add two more drive sides without brakes and a larger controller, about 435 USD and 2 kg: **about 3,680 in all, over the budget,** and the two brakes would be under 2.
+On hold (Jih). If it comes: both casters (41), the motor controller, which is too small for four motors (100), the two rails beside the casters and the floor sheet (10). **About 150 USD lost.** Frame, post, mast, box, anti-tip arms, stop circuit, brakes and both drive sides stay. It would add two more drive sides without brakes and a larger controller, about 435 USD and 2 kg: **about 3,700 in all, over the budget,** and the two brakes would be under 2.
 
 ## What is still a guess, worst first
 
@@ -48,12 +48,12 @@ On hold (Jih). If it comes: both casters (41), the motor controller, which is to
 | 5 | **The casters weigh 1.0 kg each**; the shop gives no weight | a few grams more in all and the brakes are under 2 | the scale, on the first day |
 | 6 | The rail's slot, bore and strength; the nuts and brackets that go with it. No maker's name, no figures | other rail or brackets (about 60 USD), before sawing | tests 2 and 2b |
 | 7 | The anti-tip wheels, sawn by us: 179 kg standing by our sum, no rating | they crack in the first real shove | press one in the vice; test 14 |
-| 8 | The three circuit boards and the wiring: go to electrical for review; some part shapes guessed. Tray, lid and switch panel are cut last; relays 782-2C-12D must close at 9.6 V | 44 USD for other relays | the bench, `wiring.md` section 9 |
+| 8 | The three circuit boards and the wiring: go to electrical for review; some part shapes guessed. Tray, lid and switch panel are cut last. **A warm cart may not start again when its battery is below about 12.4 V:** warm relays need more voltage (three better diodes are in, 0.5 V gained) | it stands until it cools or is charged: it fails on the safe side | the bench, `wiring.md` section 9 |
 | 9 | **Slab edges on the route,** nobody has measured them | over 20 mm the cart gets stuck, more often if it meets them askew or slowly ([study](tipping_and_edges.md)) | an hour with a ruler |
-| 9b | **How hard people push or lean on it** | a steady 65 to 85 N (7 to 9 kg) sideways at the box's rim tips it ([study](tipping_and_edges.md)) | a person beside it, the label "do not lean" |
+| 9b | **How hard people push or lean on it** | a steady 60 to 85 N (6 to 9 kg) sideways at the box's rim tips it ([study](tipping_and_edges.md)) | a person beside it, the label "do not lean" |
 | 10 | The GPS antenna's size, holes and bands | another antenna, 78 USD | when it comes |
-| 11 | The foam block stays in the box, nothing on top of it | tipping 1.19 or 1.26 instead of 1.62 | the words on it, and a look before each drive |
-| 12 | About 710 USD in lines with a guess: screws, wire, straps, connectors | the 253 left absorb one bad surprise, not two: with every guess at its worst about 3,800, and about 4,170 if the brakes fail too | the orders |
+| 11 | The foam block stays in the box, nothing on top of it | tipping 1.19 or 1.26 instead of 1.61 | the words on it, and a look before each drive |
+| 12 | About 717 USD in lines with a guess: screws, wire, straps, connectors | the 238 left absorb one bad surprise, not two: with every guess at its worst about 3,800, and about 4,170 if the brakes fail too | the orders |
 | 13 | The stop's soft start, capacitor C1. If it fails, brakes and resistors stop the cart at 3.8 m/s2 and badly placed food tips it from 3.6: the small front wheels must catch it | a pitch forward onto the small wheels | test 13, and the Pi times every stop |
 
 ## Choices taken on the safe side, to be overruled

@@ -25,15 +25,14 @@ BLOCK_WALL = 25.4                          # the block is a hollow one of 1 in b
 BLOCK_STOP = 12.0                      # M5 screws through the box's side walls just behind the block, so it cannot slide back: length
 LID_T = 4.0                            # corrugated polypropylene sheet, 4 mm, 700 to 730 g/m2; was 2 mm solid plastic: 0.24 kg heavier
 COVER = (-417.0, -176.0, 174.0, 75.0)  # electronics lid, DRAFT: x_min, x_max, half width, height above its tray (the low-voltage relay is 68)
-FAN = (-292.0, 60.0, 25.0, 50.0)       # a 60 mm fan OUTSIDE the lid's left wall, above the frame's edge, with a finger guard: x, size, thickness, its screw holes' spacing (the usual one).
+FAN = (-284.0, 60.0, 25.0, 50.0)       # a 60 mm fan OUTSIDE the lid's left wall, above the frame's edge, with a finger guard: x, size, thickness, its screw holes' spacing (the usual one).
                                        # Inside until 30 Dec 2026: the brake board's edge stood 2 mm in front of it, and the wires need that room
 CABLE_NOTCHES = ((-88.0, 44.0), (0.0, 36.0), (90.0, 36.0))      # cable notches in the lid's front wall, y and width: beside the motor leads' floor holes, and the battery. The right one is wider: the switch panel's wires come in there too
-ESTOP, ESTOP_T = (76.0, 59.5, 98.0), 3.175     # IDEC FB1W-111Y: box 76 x 76 x 59.5 (maker's sheet), its button about 38 more (ASSUMED); the Schneider XALK178 before it was 68 x 68
+ESTOP_T = 3.175       # the plates on the mast. The stop button itself: params/components.yaml, estop
 LIGHT_SCREW = 8.0                      # M5, through the headlight's bracket into the front top cross rail's slot
 SMALL_PLATE_SCREW = 8.0                # M5 button, no washer: 4.8 mm in the slot through a 1/8 in plate. Threadlocker holds it (until 29 Dec: M5 x 10 on a wedge washer pair)
 SWITCH_SCREW_Z = 195.0                 # the lower rail's outer slot
 ROBOCLAW_FEET = 6.0                    # nylon standoffs under the RoboClaw
-ESTOP_DOWN = 155.0                     # the E-stop plate's middle under the mast's top. 120 until 30 Dec 2026: a hard slap bends the mast 12 % less here, and the button is still 0.67 m up
 PANEL_T = 3.5                          # the switch panel: printed in ASA since 30 Dec 2026 (was 1/8 in aluminium, 40 g more, and its switch slot had to be filed)
 PANEL_SCREW = 10.0                     # M5 on a wide washer: 5.3 mm in the slot
 BLOCK_TOP = 4.0                        # a piece of the corrugated sheet glued on the foam block's top: a bag put down there does not break through
@@ -42,7 +41,7 @@ GPS_SCREWS = (0.0,)                    # y of the screws through the GPS plate i
 LID_NOTCH = (-205.0, 40.0, 15.0)       # cable notch low in the lid's left wall: middle x, length, height (Electrical: 40 x 15, the Pi's trunk). The one on the right went on 30 Dec: the contactor stands there
 REAR_LIGHT = (560.0, -33.0, 19.0)      # the rear light on its small plate on the rear mast: z, y of its middle, hole (Optronics MCL10RKB, grommet)
 REAR_LIGHT_PLATE = (-52.0, 10.0, 44.0) # that plate: from y, to y, height. Two M5 into the mast's rear slot
-MAST_CLIPS_Z = (590.0, 440.0, 290.0)   # cable clips for the E-stop's cable on the mast's left face, 150 mm apart (Electrical)
+MAST_CLIPS_Z = (435.0, 340.0, 245.0)   # cable clips for the E-stop's cables on the mast's left face, below the offcut that carries the button, at most 150 mm apart (Electrical)
 FENDER = (20.0, 2.0)                   # large washer M5 on each end of the bucket's angles: the 1/16 in tab alone bends when the cart is lifted by the bucket
 COVER_T = 4.0                          # splash covers: the lid's corrugated polypropylene. Plastic on purpose: the Pi's Bluetooth antenna is under it
 PI_ANTENNA_CLEAR = 20.0                # no metal within this of the Pi's antenna corner, above the floor (Electrical)
@@ -68,15 +67,20 @@ def pose_loc(pose):
                        (math.degrees(roll), math.degrees(pitch), math.degrees(yaw)), bd.Extrinsic.XYZ)
 
 
+def estop_box():
+    """Middle of the stop button's box in x and y, its size and the height of its underside. It stands beside the mast on its left, button UP: a hand presses it down along the mast. Facing
+    left, as until 30 Dec 2026, a hard slap (200 N for 0.1 s, simulated) tipped the empty cart."""
+    m, e = params.load()["body"]["mast"], hf.load_components()["estop"]
+    return params.mm(m["x"]) + e["dx"], hf.MAST_Y + 1.0 + e["wide"] / 2, e, hf.stop_post_top() + ESTOP_T
+
+
 def estop_plate():
-    """Flat plate on the mast's left side. The box's own holes are drilled with the box as the guide: its maker's hole drawing was not found."""
-    m = params.load()["body"]["mast"]
-    mx, my, ez = params.mm(m["x"]), params.mm(m["y"]) + hf.MAST_Y, params.mm(m["z_max"]) - ESTOP_DOWN
-    s = box(ESTOP[0], ESTOP_T, 110, mx - 10, my + ESTOP_T / 2, ez)
-    s = bd.fillet(s.edges().filter_by(bd.Axis.Y), 5)
-    for z in (-47.5, 47.5):
-        s -= bd.Pos(mx, my, ez + z) * (bd.Rot(90, 0, 0) * bd.Cylinder(2.65, 20))
-    return s
+    """A shelf under the stop button's box, on the tapped end of the offcut beside the mast. Its edge lies along the mast's side, so it cannot turn. The box's own holes are drilled with the box as the guide."""
+    mx, (x, y, e, z) = params.mm(params.load()["body"]["mast"]["x"]), estop_box()
+    s = box(e["wide"], e["wide"], ESTOP_T, x, y, z - ESTOP_T / 2)
+    s = bd.fillet(s.edges().filter_by(bd.Axis.Z), 5)
+    at = bd.Pos(mx, hf.MAST_Y + hf.RAIL / 2, z)
+    return s - at * bd.Cylinder(3.2, 20) - at * bd.Pos(0, 0, -3.1) * bd.Cone(3.2, 6.3, 3.1, align=hf.ALIGN_MIN)
 
 
 def gps_plate():
@@ -282,15 +286,12 @@ def mast_parts(M):
         s = bd.Cylinder(3.0, 16, align=hf.ALIGN_MIN) + bd.Pos(0, 0, 16 - 3.0) * bd.Cone(3.0, 6.0, 3.0, align=hf.ALIGN_MIN)
         parts.append(part(bd.Pos(mx, my + y, mz + ESTOP_T - 16) * s, style.DARK, f"screw_gps_{i}"))
     parts.append(part(box(82, 60, 22.5, mx, my, mz + ESTOP_T + 11.25), style.WHITE, "gnss_antenna"))
-    ez = mz - ESTOP_DOWN
-    side, (w, box_y, all_y) = my + hf.MAST_Y, ESTOP           # it faces left: facing back it would stick out past the longest allowed cart
+    ex, ey, e, ez = estop_box()
     parts.append(part(estop_plate(), "#6FA8DC", "plate_estop"))
-    parts.append(part(box(w, box_y, w, mx - 10, side + ESTOP_T + box_y / 2, ez), style.ESTOP_YELLOW, "estop_box"))
-    parts.append(part(bd.Pos(mx - 10, side + ESTOP_T + (box_y + all_y) / 2, ez) * (bd.Rot(90, 0, 0) * bd.Cylinder(20, all_y - box_y)), style.ESTOP_RED, "estop"))
-    for i, z in enumerate((-47.5, 47.5)):
-        at, t = bd.Pos(mx, side + ESTOP_T, ez + z) * bd.Rot(-90, 0, 0), hf.WEDGE_T                 # wedge washers here: this joint carries the stop button
-        parts.append(part(at * bd.Pos(0, 0, t / 2) * (bd.Cylinder(4.5, t) - bd.Cylinder(2.7, t)), style.METAL, f"washer_estop_{i}"))
-        parts.append(part(at * bd.Pos(0, 0, t) * button(10.0), style.DARK, f"screw_estop_{i}"))
+    parts.append(part(box(e["wide"], e["wide"], e["box_high"], ex, ey, ez + e["box_high"] / 2), style.ESTOP_YELLOW, "estop_box"))
+    parts.append(part(bd.Pos(ex, ey, ez + (e["box_high"] + e["high"]) / 2) * bd.Cylinder(20, e["high"] - e["box_high"]), style.ESTOP_RED, "estop"))
+    s = bd.Cylinder(3.0, 16, align=hf.ALIGN_MIN) + bd.Pos(0, 0, 16 - 3.0) * bd.Cone(3.0, 6.0, 3.0, align=hf.ALIGN_MIN)
+    parts.append(part(bd.Pos(mx, my + hf.MAST_Y + hf.RAIL / 2, ez - 16) * s, style.DARK, "screw_estop_0"))
     if later_part("rear_light"):
         parts += rear_light_parts(mx, my)
     for i, z in enumerate(MAST_CLIPS_Z):                        # nylon cable clips in the mast's left slot, for the E-stop's cable
@@ -422,8 +423,8 @@ def build_parts():
     parts.update({s.label: s for s in base_parts()})
     for i in range(len(GPS_SCREWS)):
         allowed[f"screw_gps_{i}"] = {"mast"}
+    allowed["screw_estop_0"] = {"mast_estop"}
     for i in range(2):
-        allowed[f"screw_estop_{i}"] = {"mast"}
         allowed[f"screw_light_{i}"] = {"top_cross_1"}
         for sy in (1, -1):
             allowed[f"screw_bucket_{i}_{sy}"] = {f"nut_bucket_{i}_{sy}"}

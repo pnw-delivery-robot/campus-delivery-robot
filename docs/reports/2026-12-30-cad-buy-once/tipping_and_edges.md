@@ -15,16 +15,17 @@ Model: the MuJoCo cart of 24 Dec ([`setup.sh`](sims/setup.sh) builds it), with t
 | --- | --- | --- |
 | from the side, at the lower rails' top (0.40 m) | 168 | 17 kg |
 | from the side, at the bucket's rim (0.61 m) | **85** | 9 kg |
-| from the side, at the stop button (0.67 m) | about 75 | 8 kg |
+| from the side, at the stop button (0.66 m) | about 77 | 8 kg |
 | from the side, at the top of the mast (0.80 m) | 59 | 6 kg |
 | from the front, 0.65 m | 103 | 10 kg |
 | from behind, 0.65 m | 84 | 9 kg |
 
-**At worst about 65 N at the rim:** the sum by hand with a caster turned inward and the wheels standing on their middles (59 N at the button); the simulator's casters trail and its tyres are square, and a push of 6 s instead of 2 tips it at 70 N. Plan with 65.
+**At worst about 60 N at the rim, 55 on a 1:12 side slope:** the sum by hand with a caster turned inward and the wheels standing on their middles; the simulator's casters trail and its tyres are square, and a push of 6 s instead of 2 tips it at 70 N. Plan with 55.
+**A slap is enough, too:** 200 N sideways at 0.67 m tips the empty cart in 0.10 s, 150 N in 0.16, 100 N in 0.30; with 5 kg of food 0.14, 0.21 and 0.45. So the stop button faces up since 30 Dec: a hand that hits it pushes the cart onto the ground.
 A short shove (0.3 s) takes about 105 N there. 5 kg of food adds 13 N or so. Grip, 10 % more or less weight and a middle 20 to 30 mm elsewhere change these by a tenth at most. **So where and how hard people push matters most, and nobody has measured it.**
 
 **What would help, and why it is not drawn.** Wheels 40 mm further out on each side: 85 becomes 101 N; a metre wide: 124. Heavier (23 kg): 96. None stops a leaning adult, and the first two do not fit the 560 mm limit.
-**What was changed:** the stop button sits 35 mm lower. **What is left to people:** somebody walks beside it, a "do not lean" label on the rim, no driving in gusts over 12 m/s, a daily look that the foam block is in its place.
+**What was changed:** the stop button faces up and sits 50 mm lower. **What is left to people:** somebody walks beside it, a "do not lean" label on the rim, no driving in gusts over 12 m/s, a daily look that the foam block is in its place.
 
 ## Slab edges
 

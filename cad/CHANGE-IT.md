@@ -107,7 +107,8 @@ wheel's hub runs into the bearing block. Move it back, or make room. Do not swit
 | Change | Result |
 | --- | --- |
 | front post through the frame, held by four M5 straight through it; no square tube, no foot plates | 0.9 kg and about 60 USD less; about 30 swings a second by hand, as before |
-| rear mast alone on two screws | a hard slap on the E-stop comes within 1.1 of bending it: a 235 mm rail stands beside it, 1.3 now |
+| rear mast alone on two screws | a hard slap on the E-stop comes within 1.1 of bending it: a 235 mm rail stood beside it for a day; then the button was turned to face up, and the rail went (0.12 kg) |
+| stop button facing left | a slap of 200 N for 0.1 s tips the empty cart (simulated): it faces up now |
 | Sterilite 25 qt box, 17 USD cheaper | not drawn: 222 mm wide inside at the floor, 75 mm taller, 0.23 kg heavier; the brakes fall under 2 |
 | battery out over the Jetson's cover, lifted 58 mm | runs into the cover: 66 mm |
 | Jetson's straps through slots of their own beside the battery's | refused by the cut-file check: the slots run together. They share one, made wider |

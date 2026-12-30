@@ -1,7 +1,7 @@
 {
   "envelope_mm": {
     "size_LxWxH": [
-      756.5,
+      757.5,
       554.0,
       867.7
     ],
@@ -33,7 +33,7 @@
     "pass": true
   },
   "fit": {
-    "parts": 557,
+    "parts": 554,
     "overlapping": [],
     "pass": true
   },
@@ -43,7 +43,7 @@
     "pass": true
   },
   "screw_depth_mm": {
-    "screws": 93,
+    "screws": 91,
     "least": 3.8,
     "most": 5.3,
     "limits": [
@@ -111,14 +111,14 @@
       "(0, 0, 10)": {}
     },
     "E-stop on the mast": {
-      "(0, 0, -5)": {},
-      "(0, 0, 80)": {}
+      "(0, 0, -40)": {},
+      "(0, 0, 60)": {}
     },
     "left curb sensor": {
       "(0, -10, 0)": {}
     },
     "box on the top side rails": {
-      "(-15, 0, 0)": {},
+      "(-3, 0, 0)": {},
       "(15, 0, 0)": {}
     },
     "rear battery stops, for the 20 Ah battery": {
@@ -161,6 +161,27 @@
       "control_board_to_lid": 15.0,
       "brake_board_to_lid": 15.0,
       "fan_to_boards": 20.0
+    },
+    "pass": true
+  },
+  "strap_room": {
+    "slots": {
+      "battery 0 left": 11.0,
+      "battery 0 right": 11.0,
+      "battery 1 left": 11.0,
+      "battery 1 right": 11.0,
+      "dcdc_24v 1": 11.0,
+      "dcdc_24v -1": 11.0,
+      "fuse_f1 1": 11.0,
+      "fuse_f1 -1": 11.0,
+      "jetson 0": 11.0,
+      "jetson 1": 11.0,
+      "lid 0 1": 11.0,
+      "lid 0 -1": 11.0,
+      "lid 1 1": 11.0,
+      "lid 1 -1": 11.0,
+      "pi cover 0": 11.0,
+      "pi cover 1": 11.0
     },
     "pass": true
   },
@@ -311,7 +332,7 @@
   "ground_clearance_mm": 45.0,
   "bucket_litres": 26.4,
   "tip_angle_deg": {
-    "sideways": 42.1,
+    "sideways": 42.2,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []
