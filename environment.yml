@@ -5,9 +5,8 @@
 #   micromamba create -f environment.yml      # or: conda env create -f environment.yml
 #   micromamba activate cart-sim
 #
-# The same packages exist for linux-aarch64, osx-arm64 and win-64 on RoboStack. osx-arm64 solves
-# (2026-12-02, dry run: 686 packages, about 880 MB, needs macOS 14 or newer) but has not been run yet;
-# only linux-64 has. Native Ubuntu + apt (packages.ros.org) is the other supported route.
+# The same packages exist for linux-aarch64, osx-arm64 and win-64 on RoboStack. osx-arm64 (macOS 14 or newer)
+# installs, builds and starts the teleop on one Mac; only linux-64 is verified. Native Ubuntu + apt (packages.ros.org) is the other supported route.
 name: cart-sim
 channels:
   - robostack-jazzy
@@ -24,7 +23,7 @@ dependencies:
   - ros-jazzy-ros2interface
   - ros-jazzy-ros2lifecycle
   - ros-jazzy-ros2param
-  - ros-jazzy-nav2-route
+  - ros-jazzy-nav2-route          # for the rerouting: nothing in this repo starts it yet
   - ros-jazzy-nav2-msgs
   - ros-jazzy-nav2-lifecycle-manager
   - ros-jazzy-nav2-controller     # these seven: cart_navigation/launch/navigation.launch.py
@@ -40,21 +39,21 @@ dependencies:
   - ros-jazzy-launch-ros
   - ros-jazzy-ament-cmake
   - ros-jazzy-ament-index-python
-  - ros-jazzy-robot-state-publisher
   - ros-jazzy-geometry-msgs
   - ros-jazzy-nav-msgs
   - ros-jazzy-sensor-msgs
+  - ros-jazzy-vision-msgs         # cart_perception's lidar_obstacles and camera_fusion
   - ros-jazzy-tf2-msgs
   - ros-jazzy-rosbag2
   - ros-jazzy-rosbag2-storage-mcap
   - colcon-common-extensions
   - cmake
-  - make
+  - make                          # colcon build stops without it
   - compilers
   - pyyaml
   - numpy
   - scipy
-  - matplotlib
+  - matplotlib                    # tools/gen_campus.py draws the map with it
   - pillow
   - pip
   - pip:

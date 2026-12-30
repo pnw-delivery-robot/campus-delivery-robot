@@ -204,3 +204,23 @@ def test_a_piece_of_a_trip_does_not_start_with_all_that_came_before():
 def test_a_misspelt_case_is_refused(patch):
     with pytest.raises((KeyError, ValueError)):
         trip.check(trip.changed(trip.calm(1), patch))
+
+
+def test_nobody_stays_stuck_against_a_cart_that_stands():
+    """Also at the corners of the walk: version 1 of the exam lost trips to a walker who stood there against the cart for minutes"""
+    plain, outline = trip.calm(3), tuple(PARAMS["footprint"][k] for k in ("x_min", "x_max", "half_width"))
+    campus = Campus(plain)
+    for n, s in enumerate((60.0, 102.5, 103.0, 105.0, 108.0, 109.0, 110.5, 140.0)):
+        for side, turn in ((-.9, .5), (-.45, 0.0), (0.0, -.25), (.45, .25), (.9, -.5)):
+            x, y, h = campus.line.at(s, side)
+            cart, seen = (x, y, h + turn), []
+            plan = {"walkers": [dict(s=s - 6 * w, way=w, side_m=q, speed=1.3, looks=bool(n % 2)) for w in (1, -1) for q in (-.8, 0.0, .8)],
+                    "crossers": [dict(s=s + .3, ahead_m=3.0, way=w, speed=1.2) for w in (1, -1)],
+                    "groups": [dict(s=s + outline[1] + 2.0, number=2, side_m=side, waits_s=5.0)], "beside": plain["people"]["beside"]}
+            p = People(plan, campus, outline, cart)
+            for _ in range(500):
+                p.step(cart, s)
+                seen.append(min(g for g, _ in p.gaps()))
+            assert all((q.s - s) * q.plan["way"] > 2 for q in p.all[:6]), f"a walker is stuck at {s} m"
+            assert not any(q.here for q in p.all[6:8]) and all(abs(q.side) > campus.width / 2 + .7 for q in p.all[8:10]), f"somebody is stuck at {s} m"
+            assert min(seen) >= min(0.0, seen[0]), "and nobody walks into the cart; where the walk bends, the group may be drawn into it"

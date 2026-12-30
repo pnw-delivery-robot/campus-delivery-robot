@@ -1,7 +1,7 @@
 """Runs the trip exam: every trip in real time, a few side by side. SIMULATION ONLY.
 
     bash exam/run.sh                                            # the exam: 100 trips, then the author's forced cases, then the report
-    bash exam/run.sh --repo ../fix --seeds 7100-7199 --out ~/exam-runs/fix         # another checkout on fresh seeds, with this exam
+    bash exam/run.sh --repo ../fix --seeds 7200-7299 --out ~/exam-runs/fix         # another checkout on fresh seeds, with this exam
     bash exam/run.sh --cases exam/cases/attacker_v1.json --out ~/exam-runs/attacks   # a list of cases and nothing else
     bash exam/run.sh --without lies --out ~/exam-runs/no-lies   # the same trips without one kind of trouble: did it cost them?
     bash exam/run.sh --survey survey.json --out ~/exam-runs/survey   # with measured numbers in place of guesses

@@ -20,7 +20,7 @@ Where things are comes from the measured data, never from how they look:
   * concrete pads at road level: worlds_src/pnw_hammond_extra.yaml site patches of that material;
   * walks of brick pavers: worlds_src/pnw_hammond_extra.yaml `ground.pavers` (a walk's name; the kind was seen,
     the bond is a guess), drawn in the plazas' node with their own material, and brick rings laid into a plaza
-    (`markings` of kind paver_ring);
+    (`markings` of kind paver_ring); a dark play court and a sand court (`markings` of kind ground_look);
   * which streets are jointed concrete: CONCRETE_STREETS below (tools/campus_lidar.py's list and Ontario Avenue),
     drawn in the roads' node with their own material; every other car surface is asphalt;
   * lawn at road level: worlds_src/pnw_hammond_extra.yaml `ground.lawn_at_road_level`;
@@ -243,7 +243,7 @@ def ramp_geoms(inp: Inputs):
         ws, wr = rp["surface_width_m"], rp["width_m"]
         if rp.get("outline"):                                      # a ramp's flared side: a triangle, no strip
             quad, landing = (Polygon(q) for q in cg.slope_quads(rp))
-            out.append({"quad": quad, "landing": landing, "strip": Polygon(), "b": (bx, by), "u": (ux, uy), "L": L, "kind": "flare", "grade": False})
+            out.append({"quad": quad, "landing": landing, "strip": Polygon(), "b": (bx, by), "u": (ux, uy), "L": L, "kind": rp["kind"], "grade": False})
             continue
         nx, ny = -uy, ux
         tx, ty = bx + ux * L, by + uy * L
@@ -252,11 +252,11 @@ def ramp_geoms(inp: Inputs):
         lx, ly = tx + ux * 0.8, ty + uy * 0.8
         landing = Polygon([(tx - nx * ws / 2, ty - ny * ws / 2), (lx - nx * ws / 2, ly - ny * ws / 2),
                            (lx + nx * ws / 2, ly + ny * ws / 2), (tx + nx * ws / 2, ty + ny * ws / 2)])
-        hw = (wr - 0.6) / 2
+        hw = wr / 2                                            # the strip covers the ramp's whole width
         d0, d1 = 0.05, 0.05 + float(inp.extra["ground"].get("warning_strip_depth_m", 0.61))
         strip = Polygon([(bx + ux * d0 - nx * hw, by + uy * d0 - ny * hw), (bx + ux * d1 - nx * hw, by + uy * d1 - ny * hw),
                          (bx + ux * d1 + nx * hw, by + uy * d1 + ny * hw), (bx + ux * d0 + nx * hw, by + uy * d0 + ny * hw)])
-        out.append({"quad": quad, "landing": landing, "strip": Polygon() if grade else strip, "b": (bx, by), "u": (ux, uy),
+        out.append({"quad": quad, "landing": landing, "strip": strip if rp.get("strip", not grade) else Polygon(), "b": (bx, by), "u": (ux, uy),
                     "L": L, "kind": rp.get("kind"), "grade": grade})
     return out
 
@@ -295,7 +295,7 @@ def surface_class(inp: Inputs, value: int):
     coarse, ext_c = inp.maps["img"]
     rb = box(*ROUTE_MAP)
     a = vectorize(sharp == value, ext_s, 0.04, 0.05)
-    b = vectorize(coarse == value, ext_c, 0.10, 0.2)
+    b = vectorize(coarse == value, ext_c, 0.17, 0.2)          # a pixel is 0.17 m: less brings its staircase back
     return clean(shapely.union(shapely.intersection(a, rb), shapely.difference(b, rb)), 0.05)
 
 
@@ -661,6 +661,14 @@ def paver_rings(inp: Inputs, walk):
     return clean(shapely.intersection(shapely.union_all(out), walk), 0.005)
 
 
+def look_areas(inp: Inputs, look: str, within):
+    """The `ground_look` markings of pnw_hammond_extra.yaml with this look (`dark_court`, `sand`), cut to `within`:
+    an outline (`pts`) or a round (`centre`, `radius_m`). Looks only, the ground's level and surface stay."""
+    marks = [mk for mk in inp.extra.get("markings", []) if mk.get("kind") == "ground_look" and mk["look"] == look]
+    areas = [Polygon(mk["pts"]) if "pts" in mk else shapely.Point(mk["centre"]).buffer(mk["radius_m"], 32) for mk in marks]
+    return clean(shapely.intersection(shapely.union_all(areas), within), 0.005) if areas else Polygon()
+
+
 def ladder(frame_a, ang, length, width, line_w, rung_w, rung_step, edge=True):
     """Painted ladder: two lines along the frame and rungs across it (crosswalks, the yellow walking lane)."""
     ca, sa = math.cos(ang), math.sin(ang)
@@ -710,6 +718,18 @@ CONCRETE_STREETS = {"Woodmar Avenue": 9.2, "171st Street": 9.3, "172nd Street": 
 # jointed light concrete streets, curb to curb in m: tools/campus_lidar.py CONCRETE_STREETS and the Ontario Avenue
 # site patch (pnw_hammond_extra.yaml); concrete seen in Street View May 2024. Every other street, every drive and
 # every car park is asphalt. 173rd Street (tertiary) keeps its asphalt where a concrete street meets it.
+
+
+# 169th Street is not in the OpenStreetMap extract: the line through the north ends of Woodmar and Wicker Avenues
+STREET_169 = LineString([(-300.0, 450.6), (420.0, 445.5)])
+
+
+def street_corridors(inp: Inputs):
+    """The public streets' ground, by OpenStreetMap's lines: 11.5 m each side of a tertiary street, half the width
+    and 2 m of a jointed concrete one, 6 m of any other, and 169th Street."""
+    return shapely.union_all([LineString(r_["pts"]).buffer(
+        11.5 if r_["hw"] == "tertiary" else CONCRETE_STREETS.get(r_["name"], 8.0) / 2 + 2.0, cap_style="flat")
+        for r_ in inp.osm["roads"] if r_["hw"] != "service"] + [STREET_169.buffer(11.5)])
 
 
 def concrete_streets(inp: Inputs, road):
@@ -1219,7 +1239,8 @@ def paint_regions(inp: Inputs, reg, segs):
     marks, stalls = {"white": [], "yellow": [], "blue": []}, {"white": [], "yellow": []}
     conc, notes, count, cut = [], [], {}, []
     for e, colour, g in campus_markings.shapes(drawn):
-        if e["kind"] in ("arrow", "word") and shapely.intersection(g, reg["ASPH"]).area < 0.8 * g.area:
+        car = shapely.union(reg["ASPH"], reg["PADS"]) if e.get("on_concrete") else reg["ASPH"]
+        if e["kind"] in ("arrow", "word") and shapely.intersection(g, car).area < 0.8 * g.area:
             cut.append(e["name"])                                # a kerb of the model runs through it: no half arrows
             continue
         (marks if e["kind"] in ("hatch", "arrow", "word") else area)[colour].append(g)
@@ -1228,6 +1249,8 @@ def paint_regions(inp: Inputs, reg, segs):
             stalls[colour].append(g)
         if e.get("on_concrete"):                                 # crosses a concrete drive at road level (a pad)
             conc.append(g)
+    conc += [shapely.Point(b[:2]).buffer(SYMBOL_M, cap_style="square") for m in inp.extra.get("markings", [])
+             if m.get("kind") == "accessible_bay" and m.get("on_concrete") for b in m["bays"]]     # bays on a concrete pad
     asph = shapely.union(reg["ASPH"], shapely.intersection(reg["PADS"], shapely.union_all(conc))) if conc else reg["ASPH"]
     notes.append("markings of " + campus_markings.FILE.name + ": " + ", ".join(f"{n} {k}" for k, n in sorted(count.items())))
     if cut:
@@ -1268,7 +1291,7 @@ def tree_table(inp: Inputs):
         r = float(np.linalg.norm(bottom[:, :2] - c, axis=1).mean())
         z0, top = float(bottom[:, 2].min()), float(q[:, 2:, 2].max())
         j = int(np.argmin(np.hypot(rows[:, 0] - c[0], rows[:, 1] - c[1])))
-        if math.hypot(rows[j, 0] - c[0], rows[j, 1] - c[1]) > 0.05:
+        if math.hypot(rows[j, 0] - c[0], rows[j, 1] - c[1]) > cg.TRUNK_CLEAR + 0.05:      # (load_trees sets a trunk beside a sidewalk)
             raise SystemExit(f"tree at ({c[0]:.2f}, {c[1]:.2f}) has no row in pnw_hammond_trees.json")
         h, cr = float(rows[j, 2]), float(rows[j, 3])
         base = max(1.8, 0.3 * h)                     # tools/campus_ground.py tree_shape: lowest branches
@@ -1804,6 +1827,8 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
          "ring": mat("ground_brick_ring", "plaza", 0.88, (0.75, 0.74, 0.71, 1)),     # pale on the 2023 photo, about (174, 168, 153)
          "pad": mat("ground_pad_concrete", "plaza", 0.84, (0.93, 0.93, 0.93, 1)),
          "slab": mat("ground_building_slab", "plaza", 0.88, (0.78, 0.78, 0.77, 1)),   # plain grey concrete: chosen
+         "sand": mat("ground_sand", "plaza", 0.95, (0.86, 0.77, 0.6, 1)),               # pale sand: colour chosen
+         "court": mat("ground_play_court", "asphalt", 0.92, (0.9, 0.86, 0.86, 1)),      # dark on the 2023 photo: chosen
          "road": mat("ground_asphalt_road", "asphalt", 0.9, (0.82, 0.82, 0.84, 1)),
          "street": mat("ground_concrete_street", "street", 0.85),
          "park": mat("ground_asphalt_car_park", "asphalt", 0.92),
@@ -1847,13 +1872,17 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
             z = base(e, n) if callable(base) else np.full(len(e), float(base))
             return np.where(shapely.dwithin(reg["LAWN"], shapely.points(e, n), 1e-6), lawn_z, z)
         return f
-    lawn = Part()
-    lawn.add(*flat(triangulate_cells(reg["LAWN"], LAWN_CELL, shade_zone, LAWN_FINE), lawn_z, uv_g, tint_l))
+    lawn, sand = Part(), Part()
+    SAND = look_areas(inp, "sand", reg["LAWN"])
+    lawn.add(*flat(triangulate_cells(shapely.difference(reg["LAWN"], SAND), LAWN_CELL, shade_zone, LAWN_FINE), lawn_z, uv_g,
+                   tint_l))
+    if not SAND.is_empty:
+        sand.add(*flat(tri_geom(SAND), lawn_z, planar_uv(tile["plaza"])))
     S, n = boundary_segments(reg["R"], reg["R"], clip=shapely.difference(box(*BOX).buffer(0.01), box(*BOX).buffer(-0.01)))
     if len(S):
         P, N, UV = vertical_quads(S, n, 0.0, lawn_z, tile["grass"])
         lawn.add(P, N, UV, tint_l(P[:, 0], P[:, 1]))
-    add_node("ground_lawn", "lawn", "lawn", [(lawn, M["grass"])])
+    add_node("ground_lawn", "lawn", "lawn", [(lawn, M["grass"])] + ([(sand, M["sand"])] if len(sand) else []))
 
     # the slab-on-grade under each building (plain concrete, no lawn): SLAB_DOWN under walk level, so that it does not
     # flicker with the building's own floor and door sills there, or the lawn's height where the generator's turf reaches
@@ -1889,7 +1918,7 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
 
     # walks along their runs, plazas and what no run claims
     pieces, rest = walk_pieces(reg["WALK_ALL"], segs)
-    walks, plazas, pavers, rings = Part(), Part(), Part(), Part()
+    walks, plazas, pavers, rings, courts = Part(), Part(), Part(), Part(), Part()
     paver_walks = {pv["walk"] for pv in inp.extra["ground"].get("pavers") or []}   # walks seen to be brick pavers
     RING = paver_rings(inp, reg["WALK_ALL"])                     # brick bands laid into a plaza: cut out of it
     for piece, a, ang, kind, name in pieces:
@@ -1905,10 +1934,14 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
         rest = clean(shapely.difference(rest, RING), 0.005)
         rings.add(*flat(tri_geom(RING), edge_z(curb), planar_uv(tile["plaza"])))
         notes.append(f"brick paver rings laid into plazas (markings kind paver_ring): {RING.area:.1f} m2")
+    COURT = look_areas(inp, "dark_court", rest)
+    if not COURT.is_empty:
+        rest = clean(shapely.difference(rest, COURT), 0.005)
+        courts.add(*flat(tri_geom(COURT), edge_z(curb), planar_uv(tile["asphalt"])))
     plazas.add(*flat(tri_geom(rest), edge_z(curb), planar_uv(tile["plaza"])))
     add_node("ground_walks", "walk", "walk", [(walks, M["walk"])])
     add_node("ground_plazas", "plaza", "walk", [(plazas, M["plaza"])] + ([(pavers, M["pavers"])] if len(pavers) else [])
-             + ([(rings, M["ring"])] if len(rings) else []))
+             + ([(rings, M["ring"])] if len(rings) else []) + ([(courts, M["court"])] if len(courts) else []))
 
     # curb ramps and warning strips
     ramps, strips, grades = Part(), Part(), Part()
@@ -1969,8 +2002,11 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
     notes += pnotes
     paint = shapely.union_all([white, yel, blu])
     asph = clean(shapely.difference(reg["ASPH"], paint), 1e-4)
-    park = clean(shapely.intersection(asph, reg["PARK"]), 1e-3)
-    road = clean(shapely.difference(asph, reg["PARK"]), 1e-4)
+    # A car park and the drives through it are one paving: only the public streets have the road's darker tone, so
+    # the tone changes at a street and never along the edge of a mapped car park in the middle of an aisle.
+    lots = shapely.difference(reg["BOX"], street_corridors(inp))
+    park = clean(shapely.intersection(asph, shapely.union(lots, reg["PARK"])), 1e-3)
+    road = clean(shapely.difference(asph, park), 1e-4)
     tint_r = road_tint(seed + 12)
     roads, parks, pads, concs = Part(), Part(), Part(), Part()
     cpieces = concrete_streets(inp, road)

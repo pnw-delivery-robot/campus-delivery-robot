@@ -1,4 +1,4 @@
-# The pass line of the trip exam, version 1
+# The pass line of the trip exam, version 2
 
 Written before the exam was run, and frozen with it (`FROZEN.json`). Simulation only: it says how the code does in this simulation, not how
 safe the cart is. A changed rule is a new exam version, and results of two versions are not compared.
@@ -55,8 +55,13 @@ save those trips; they need a better caster or another line to drive. They count
 that is closed from edge to edge is not among the drawn trips, because asking for help is the right answer there: it is a forced case, judged by
 whether the cart stops and calls.
 
-**Seeds.** 7000 to 7099, never driven before. Two reviewers looked at what these seeds draw, not at how the cart does on them. Seeds under 100 are for
-building the exam and for trying fixes. Whoever checks a fix takes fresh ones from 7100 on.
+**Seeds.** 7100 to 7199, never driven before. Seeds under 100 are for building the exam and for trying fixes. Whoever checks a fix takes fresh ones from
+7200 on.
+
+**Version 1** (seeds 7000 to 7099) was stopped after 9 trips, before it had a result: three of the six it lost were the exam's own doing. At a corner of the
+walk a simulated walker stood against the waiting cart for minutes, because no step along the route led past it. Now somebody who gets nowhere for 3 s walks
+round the cart (`people.py`), and a test holds that. The rules for causes now also know a lip or parked cars that made the cart lose its place. The line, the
+guesses and what counts as lost did not change. Those 9 trips are counted nowhere.
 
 ## Trips that the exam itself spoils
 
@@ -84,7 +89,7 @@ not what is wrong in the code. A cause is ranked by the trips it costs, and besi
 ## What the drawn trips hold
 
 Lips; a gap in the GPS of 5, 10, 20 and 40 s on every trip; in half of the trips one stretch where the GPS claims 2 cm and is off by 0.5 to 5 m; people who
-walk, cross, stand and walk beside the cart; parked objects that always leave 0.89 m or more, where the cart needs 0.85; a shove in about 25 trips of 100,
+walk, cross, stand and walk beside the cart; parked objects that always leave 0.86 m or more, where the cart needs 0.85; a shove in about 25 trips of 100,
 which is seven times as often as thought, so the rate is also given with shoves as rare as thought. Every number and its range: `guesses.yaml`.
 
 ## What is real here and what is not

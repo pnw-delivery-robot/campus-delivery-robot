@@ -18,7 +18,11 @@ PARTS = ((.09, .06, .0, .8), (-.09, .06, .0, .8), (.0, .2, .8, 1.75))    # besid
 SEES = 16.0                                            # m, beyond this neither lidar gets anything back from a leg
 PERSONAL = .12                                         # m, closer than this nobody steps on their own to the cart
 NOTICED = 6.0                                          # m ahead of the bumper at which a group's waiting time begins
+CLEAR = 0.5                                            # m from the cart at which somebody has got past it
 PATIENCE = 2.0                                         # s someone stands before the cart until they step aside after all
+HEMMED_IN = 3.0                                        # s of getting nowhere after which somebody goes round the cart, over the grass if need be
+PAST = 2.5                                             # m beyond the cart, where they come back to their way
+STROLL = 0.8                                           # m/s of a group that makes way
 ASIDE = 0.9                                            # m/s, stepping sideways
 ROOM = 1.0                                             # m from the middle of the cart to somebody who makes room for it
 LOOP = 40.0                                            # m of walk added to the route: who leaves at one end comes back at the other
@@ -38,6 +42,7 @@ class Person:
     waited: float = 0.0
     minds: bool = False                                # makes room for the cart, or goes round it
     here: bool = True
+    round: tuple[float, float, int] | None = None      # goes round the cart: to where (s, side), and on which hand
 
 
 class People:
@@ -92,12 +97,14 @@ class People:
             then = self._gap_at(x, y)
             if then > PERSONAL or then > now:
                 p.s, p.side, p.x, p.y = p.s + along, p.side + beside, x, y
-                p.waited = p.waited + DT if n else 0.0
+                p.waited = p.waited + DT if n else 0.0 if then > CLEAR else p.waited      # half a step now and then is not getting past
                 return
         p.waited += DT
 
     def _walk(self, p: Person, s: float, side: float) -> None:
         q = p.plan
+        if self._goes_round(p, s + PAST * q["way"], q["side_m"], (.5 * q["way"], 0.0)):
+            return
         ahead = (s - p.s) * q["way"]                    # m until they are level with the cart
         p.minds = -2.0 < ahead < 4.0 and (p.minds or q["looks"] or p.waited > PATIENCE)
         want = q["side_m"]
@@ -112,6 +119,32 @@ class People:
         if not -LOOP / 2 <= p.s <= end:                 # out at one end, in at the other
             p.s = -LOOP / 2 if q["way"] > 0 else end
             p.x, p.y = self.spot(p.s, p.side)
+
+    def _goes_round(self, p: Person, s: float, side: float, on: tuple[float, float]) -> bool:
+        """Whether they walk freely over the ground now, close along the cart's outline, to (s, side), and by `on` further if the cart stands there. At a
+        corner of the walk no step along or across the route may lead past the cart; somebody on foot just walks round it."""
+        now = self._gap_at(p.x, p.y)
+        if p.round is None:
+            if p.waited <= HEMMED_IN or now >= CLEAR:
+                return False
+            (gx, gy), (cx, cy, _) = self.spot(s, side), self.cart
+            p.round = s, side, -1 if (gx - p.x) * (cy - p.y) - (gy - p.y) * (cx - p.x) > 0 else 1      # the cart stays on the other hand
+        s, side, hand = p.round
+        while self._gap_at(*self.spot(s, side)) < CLEAR:
+            s, side = s + on[0], side + on[1]
+        p.round, (gx, gy), step = (s, side, hand), self.spot(s, side), p.plan.get("speed", STROLL) * DT
+        if math.hypot(gx - p.x, gy - p.y) <= step:
+            p.s, p.side, p.x, p.y, p.waited, p.round = s, side, gx, gy, 0.0, None
+            return True
+        aim = math.atan2(gy - p.y, gx - p.x)
+        for turn in range(0, 181, 15):
+            a = aim + hand * math.radians(turn)
+            x, y = p.x + step * math.cos(a), p.y + step * math.sin(a)
+            then = self._gap_at(x, y)
+            if then > PERSONAL or then > now:
+                p.x, p.y = x, y
+                break
+        return True
 
     def _aside(self, mine: float, other: float, room: float) -> float:
         """A place `room` beside something, on the nearer side; up to 1 m off the walk if there is no room on it"""
@@ -129,6 +162,8 @@ class People:
                 return
             p.here = True
         step, way = q["speed"] * DT, q["way"]
+        if self._goes_round(p, q["s"], way * (self.edge + .9), (0.0, .5 * way)):
+            return
         p.minds = p.minds or p.waited > PATIENCE        # from then on round the front of a cart that stands in the way
         self._try(p, [(0.0, way * step), *([(step, 0.0), (step, -way * step)] if p.minds else [])])
         if p.side * q["way"] > self.edge + 5.0:
@@ -139,7 +174,9 @@ class People:
         if q["met"] is None:
             q["met"] = self.t if q["s"] - s - self.outline[1] < NOTICED else None
         elif self.t - q["met"] > q["waits_s"] and abs(p.side) < self.edge + .8:
-            self._try(p, [(0.0, math.copysign(.8 * DT, p.side or 1.0))])
+            way = math.copysign(1.0, p.side or 1.0)
+            if not self._goes_round(p, p.s, way * (self.edge + .9), (0.0, .5 * way)):
+                self._try(p, [(0.0, way * STROLL * DT)])
 
     def _accompany(self, p: Person) -> None:
         """Beside the cart, or behind it where there is no room: jih says that somebody always walks along."""

@@ -1,6 +1,6 @@
 """ONE command for every check of the wiring. It ends with exit code 0 only if all of them pass.
 
-    python docs/reports/2026-12-24-whole-cart-check/sims/wiring/check_all.py           # about 3 minutes
+    python docs/reports/2026-12-24-whole-cart-check/sims/wiring/check_all.py           # about half a minute
     python .../check_all.py --full                                                      # also every pair of faults: some minutes more
     python .../check_all.py --no-boards                                                 # without step 4 (tools/check_cart.py --quick uses it)
 
@@ -13,6 +13,7 @@ What it runs:
   5. The Pi's own tests of the heartbeat and the brake watch (cart_base/test), if pytest is there.
   6. tools/power_budget.py: the battery's limit against the worst case.
   7. No file here names a folder outside the repository.
+  8. solver_check.py: the quick solver of faults.py gives the same as the slow one it replaced, after every step, and planted wrong solvers are caught.
 It checks the drawing against itself. It does not say the cart is safe: nothing is built."""
 import csv
 import io
@@ -37,7 +38,9 @@ def run(cmd, cwd=HERE):
 def faults_now():
     code, out = run([PY, "faults.py"] + ([] if "--full" in sys.argv else ["--no-pairs"]))
     last = [x for x in out.strip().splitlines() if x.strip()][-2:]
-    return code == 0 and "Every single fault ends stopped and held" in out, " ".join(last) if code == 0 else out[out.find("NOT COVERED"):][:1500] or out[-800:]
+    if code == 0 and "--full" in sys.argv and out != (HERE / "faults.txt").read_text():
+        return False, "faults.txt is not what the script prints now: python faults.py > faults.txt"
+    return code == 0 and "Every single fault ends stopped and held" in out, " ".join(last) if code == 0 else out[out.find("NOT COVERED"):][:1500] if "NOT COVERED" in out else out[-800:]
 
 
 def faults_before():
@@ -99,6 +102,11 @@ def power():
     return code == 0, line[0].strip() if line else out[-300:]
 
 
+def solver():
+    code, out = run([PY, "solver_check.py"] + (["--all"] if "--full" in sys.argv else []))
+    return code == 0 and "QUICK AND SLOW SOLVER AGREE" in out, " ".join(out.split())[-1500:]
+
+
 def no_outside_paths():
     bad = []
     for f in list(HERE.rglob("*")) + list((HERE.parents[1] / "details").glob("*.md")):
@@ -109,7 +117,8 @@ def no_outside_paths():
 
 
 CHECKS = [("1 every fault, as drawn now", faults_now), ("2 the same checks fail on the round 9 circuit", faults_before), ("3 wire list", wire_list), ("4 boards, KiCad rule check", drc),
-          ("5 the Pi's tests", pi_tests), ("6 power budget", power), ("7 no outside folders in the files", no_outside_paths)]
+          ("5 the Pi's tests", pi_tests), ("6 power budget", power), ("7 no outside folders in the files", no_outside_paths),
+          ("8 the quick solver against the slow one", solver)]
 
 if __name__ == "__main__":
     with ThreadPoolExecutor(4) as ex:

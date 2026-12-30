@@ -21,6 +21,7 @@ TALL_ROOF, TALL_TOP = 12.30, 13.25        # the north-east block
 LINK_ROOF, LINK_TOP = 7.40, 7.55          # the block that joins Potter
 LINK_FLOOR = 3.95                         # its upper floor: level with Potter's, which its double doors open into
 WALK_IN = (18.6, 19.5)                    # along the west side: a walk meets the arcade here (2023 aerial, y 208.9 to 210.6)
+UP = 0.3                                  # m: the tower's west door over the walk, at the head of its ramp (guess)
 STEP_W, STEP_H, STEPS = 0.27, 0.24, 4     # stepped (corbelled) pier heads
 XW = -123.38                              # ground-floor wall behind the west piers (the tower's west face, carried on)
 
@@ -176,20 +177,6 @@ def parapet_back(kit, m, ring, skip, g, roof, top, mat=BRICK, cap=CREAM, t=0.3):
     kit.cap(m, "roof_membrane", ring, g + roof, True)
 
 
-def rail(kit, m, a, b, s0, s1, g, out=1.25, ends=(True, True)):
-    """A black pipe railing along a wall (the ramp to the tower's west door); ends: which ends turn back to the wall
-    (an open end is the way onto the ramp)."""
-    for z in (0.55, 1.05):
-        kit.beam(m, "steel_dark", (*at(a, b, s0, out), g + z), (*at(a, b, s1, out), g + z), 0.045, 0.045)
-    k = max(2, round((s1 - s0) / 1.5))
-    for i in range(k + 1):
-        p = at(a, b, s0 + (s1 - s0) * i / k, out)
-        kit.beam(m, "steel_dark", (*p, g), (*p, g + 1.05), 0.045, 0.045)
-    for s, shut in zip((s0, s1), ends):
-        if shut:
-            kit.beam(m, "steel_dark", (*at(a, b, s, out), g + 1.05), (*at(a, b, s, 0.05), g + 1.05), 0.045, 0.045)
-
-
 def build(kit):
     b = kit.building("Powers")
     fp = [(p["e"], p["n"]) for p in b["footprint"]]
@@ -244,12 +231,17 @@ def build(kit):
         gr = []
         if i == 0:                                         # west face: a grey door 7.6 m from the south corner (plan), a railed ramp
             d0, d1 = L - 8.1, L - 7.14                     # the door (plan); its landing and the ramp run south from it
-            gr = [dict(s0=d0, s1=d1, z0=g + 0.02, z1=g + 2.13, fill="door", door="door_grey", frame="frame_grey", recess=0.2)]
+            gr = [dict(s0=d0, s1=d1, z0=g + UP + 0.02, z1=g + UP + 2.13, fill="door", door="door_grey", frame="frame_grey", recess=0.2)]
             r0, r1 = d0 - 0.4, L - 0.8                     # the railing runs from the door's north side, past the door, to
-            rail(kit, m, p, q, d0 - 0.3, r1, g, ends=(True, False))   # near the south corner (seen, May 2024); the
-            # north end meets the wall, so the way on is at the south end, the ramp's foot (inferred: one end must be open)
-            kit.prism(m, "concrete_light", [at(p, q, r0, 0.0), at(p, q, r1, 0.0), at(p, q, r1, 1.25), at(p, q, r0, 1.25)],
-                      g - 0.1, g + 0.025)                  # the landing and ramp, flush: no level step is known here
+            # near the south corner (seen, May 2024); the north end meets the wall, so the way on is at the south end, the
+            # ramp's foot (inferred: one end must be open). The sloping lower rail and the raised edge under it: a ramp 1:12
+            f0, f1 = d1 + 0.4, d1 + 0.4 + 12 * UP
+            for u0, u1, za, zb in ((r0, f0, UP, UP), (f0, f1, UP, 0.02)):
+                kit.flight((m, hit), "concrete_light", at(p, q, u0, 0.66), at(p, q, u1, 0.66), 1.3, g + za, g + zb, g - 0.2)
+            kit.prism(m, "concrete_light", [at(p, q, f1, 0.0), at(p, q, r1, 0.0), at(p, q, r1, 1.3), at(p, q, f1, 1.3)],
+                      g - 0.1, g + 0.025)
+            kit.pipe_rail(m, [(*at(p, q, r0 + 0.05, 0.05), g + UP), (*at(p, q, r0 + 0.05, 1.25), g + UP), (*at(p, q, f0, 1.25), g + UP),
+                              (*at(p, q, f1, 1.25), g), (*at(p, q, r1, 1.25), g)])
         wall(kit, m, p, q, g, groups=[(0.61, L - (1.22 if i == 0 else 0.61))], ground=gr, panel=True)
     wall(kit, m, O[8], O[9], g)                            # south wall east of the tower: no windows
     wall(kit, m, O[9], O[10], g)
@@ -399,7 +391,7 @@ def build(kit):
              "Street View May 2024 from two places on Woodmar Ave, in words (worlds_src/street_view/pass3_guesses.yaml "
              "sv3-01)", "seen")
     kit.note("the tower's west door: the railing 1.25 m out; the way onto the ramp at its south end (inferred: the north "
-             "end meets the wall); landing and ramp drawn flush, their levels not known", "chosen", "guess")
+             f"end meets the wall); the door {UP} m over the walk (two steps' worth), a 1.6 m landing and 1:12 down", "chosen", "guess")
     kit.note("the joining block's doors: a glass door on either long side beside the main block, a double door in the middle of "
              "the east end, a double door upstairs into Potter", "floor plan, exterior only (door swings on the outer wall)",
              "measured")

@@ -8,7 +8,7 @@
 // Encoding (Runtime/SideChannels/OutgoingMessage.cs, a BinaryWriter): int32 and float32 little-endian, bool
 // one byte, string = int32 byte count then ASCII bytes (a character outside ASCII becomes '?').
 //
-// Not compiled in Unity yet. Checked against com.unity.ml-agents release/4.2.0 (82ce499); the files named in
+// Compiles in Unity since 10 Dec 2026 (log/LOG.md). Checked against com.unity.ml-agents release/4.2.0 (82ce499); the files named in
 // the comments are the same in 4.1.0 (4cd1bad) and develop (4649106). This file, with ML-Agents' own
 // SideChannel.cs, SideChannelManager.cs, IncomingMessage.cs, OutgoingMessage.cs and UnityAgentsException.cs
 // and a few UnityEngine stand-ins, IS compiled and run under Mono by unity_bridge/tests/csharp/run.sh: the

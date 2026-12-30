@@ -1,5 +1,7 @@
 # Streets, car parks and drives on the kerbs the photo shows, and Indiana's rules (25 Dec 2026)
 
+_Superseded in part on 26 Dec by `docs/reports/2026-12-25-kerbs-in-the-shade/` (round 6): kerb counts, curb ramps and turning spaces._
+
 Jih: some streets are "just black blobs here and there because they got blocked by trees", fix streets and paths "and run it
 through indiana guidelines". SIMULATION ONLY: this is about the model's shape, not about the cart.
 

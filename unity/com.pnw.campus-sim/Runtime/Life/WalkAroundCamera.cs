@@ -21,7 +21,7 @@
 // Mouse: the Input System's delta is in pixels; the old manager's "Mouse X" / "Mouse Y" axes are pixels x 0.1 by
 // default (Edit > Project Settings > Input Manager), so they are multiplied by 10 to feel the same.
 //
-// NEVER RUN IN UNITY. Checked: com.unity.inputsystem 1.20.1 InputSystem/Runtime/Devices/Keyboard.cs (current, wKey,
+// Compiles in Unity 6000.3.30f1, and CampusBatch puts it in the scene. Checked: com.unity.inputsystem 1.20.1 InputSystem/Runtime/Devices/Keyboard.cs (current, wKey,
 // aKey, sKey, dKey, fKey, cKey, qKey, eKey, spaceKey, leftShiftKey, rightShiftKey, leftCtrlKey, escapeKey),
 // Devices/Mouse.cs (current, leftButton), Devices/Pointer.cs (delta, a DeltaControl : Vector2Control),
 // Controls/ButtonControl.cs (isPressed, wasPressedThisFrame), Controls/InputControl.cs (ReadValue());

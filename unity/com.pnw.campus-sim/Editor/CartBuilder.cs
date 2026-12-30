@@ -32,7 +32,7 @@
 // Simplifications, all simulation only: a sphere of wheel.radius is wider than the tyre (the same circle in the
 // wheel's plane); the body is the Gazebo cart's four boxes; no part is compared with the real cart.
 //
-// NEVER COMPILED OR RUN IN UNITY when written (10 Dec 2026). Unity Editor API checked against UnityCsReference
+// Runs in Unity 6000.3.30f1 since 10 Dec 2026 (log/LOG.md). Unity Editor API checked against UnityCsReference
 // 6000.0.86f1 (df94b56, which has the Editor sources); runtime API against 6000.3.30f1 (1f5017e) too;
 // ML-Agents API against com.unity.ml-agents release/4.2.0 (82ce499). docs/unity/python-bridge.md has the list.
 

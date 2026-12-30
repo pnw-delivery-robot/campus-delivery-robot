@@ -13,6 +13,151 @@ nobody uses while there is no Jetson. No launch file gives the stop programs pri
 Not touched: the cart's own programs and launch files, and `exam/`.
 Next: run the one command on the real Pi 5 the day it arrives, before anything is bolted down.
 
+## 2026-12-30 (one exam for the whole trip: 68 of 100 lost) · Claude, for Jih · feat/whole-trip-exam
+Goal: Jih, 29 Dec: "Build one repeatable exam for the whole SULB to Calumet Hall trip using the code on main today [...] Write the pass line and freeze the exam before running it."
+Did: `exam/`: Nav2, the position program, route_feed and the safety monitor from a checkout of this repo, unchanged and in real time, in a simulated campus with slab edges, shoves, GPS gaps of 5, 10, 20
+and 40 s, GPS lies, people and parked objects. Every guess is in `exam/guesses.yaml`. Rules, seeds and code were frozen by checksum (`exam/freeze.py`) before the run. Nothing on main was changed.
+Result, simulation only, main at `ddb6b2e`, seeds 7100 to 7199: 68 of 100 trips lost (95 % range 58 to 76), 4 of them dangerous (1.6 to 9.8), all after shoves, which it deals out seven times as often as thought. The line was 4 and none: **not passed**. Slab edges cost
+23 trips; other parked cars than on the map 16, GPS lies 14; standing at a parked object or on an open walk 5; shoves 4; GPS gaps 3; the top of a kerb ramp taken for a drop 2; 1 unclear.
+In 27 of the 34 trips lost over the position, the position was right to within 0.5 m when the cart called a person.
+Mistakes of mine on the way: version 1 was stopped after 9 trips because simulated walkers got stuck against the cart; the frozen rules that name a cause named 20 trips wrongly, so the ranking above is a second
+one, made after the run (`exam/causes_after.py`); the frozen one stands beside it in the report. Which trips were lost is the same in both.
+A second agent checked the numbers and the text and found ten faults; they are corrected.
+Evidence: `docs/reports/2026-12-30-trip-exam/`; `python -m pytest exam/tests`, 103 passed; the drives' recordings are in the project files, not here.
+Not done: no fix, as asked. The causes rest on guesses (BLOCKERS). The redrawn cart and a Raspberry Pi's speed are not in it. How often the same trip ends differently was not measured.
+Next: a fix is compared on paired trips with development seeds, then confirmed by somebody else on seeds from 7200 on.
+
+## 2026-12-30 (one campus walk becomes the trip exam's numbers) · Claude, the campus walk session in the cloud · feat/campus-walk
+Goal: one walk that measures what the exam guesses, a logger for the GPS receiver, and a script that turns the results into exam inputs.
+Did: `docs/survey/measuring-sheet.pdf`, two pages for a phone or a pen. `tools/campus_walk/`: `survey.py` turns the sheet, loose texts, Sensor Logger exports and pins into `survey.json` and a report; `gps_log.py` logs an NMEA receiver and says where it had no centimetre fix.
+The steps reach the exam only when somebody looked at the whole walk and every step can be read, because the exam takes them in place of all its guesses. "Not measured" and "nothing there" stay apart. In `docs/survey/README.md`, stop D is now D1 to D3, as on its map.
+Evidence: 305 tests on made-up data, among them damaged files and a pretended serial port; with the exam's branch laid beside it, the exam takes the output. Three checkers who had not written it found 51 faults, several of which lost a step without a word; those are corrected and are tests now. NOT TESTED ON HARDWARE: no receiver was connected, and nobody has walked the route with the sheet.
+Not done: the exam itself is untouched (`feat/whole-trip-exam`, not on main). The logger sends the receiver no corrections. A walk that covers part of the route gives the exam width and things, but no steps.
+Next: somebody walks the route with a ruler; then the exam runs again with `--survey`.
+
+## 2026-12-30 (the campus build runs what it can side by side) · Claude, for Jih · perf/campus-build
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: `tools/unity_look/build_all.py` starts each program as soon as the files it reads are written, instead of one after another. `--jobs 1` is the old way.
+Every check starts only after the last file. A failure stops the others and ends the build with that program's exit code.
+Evidence: all five campus files byte for byte those of the old way, into an empty folder and into one with spoiled files of an older build; the JSON files differ only in date, commit and folder.
+17 tests: every program waits for what it reads, whichever is the slowest, and each failure ends the build with an error; three planted mistakes are caught. On a 4-core cloud computer, busy with other work:
+530 s, where the same steps one after another add up to 866 s. The checks together may take 9 GB of memory: `--jobs 1` on a small computer.
+## 2026-12-30 (a check that never ran, and tests side by side) · Claude, for Jih · fix/checks-that-check
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Found: `tests/campus_buildings_check.py` looks whether the route runs through a wall, a column, steps or a bench. In CI nobody gave it a route: it wrote "not checked" and passed.
+Did: CI hands it the route it builds one step earlier (`--route`), and a missing file is an error. New: a route cut short, or with its ends somewhere else, fails. The cart's half width comes from
+`params/cart.yaml` (0.277; the copy here said 0.27). Eight tests hold bad routes against it; the real route passes (1,312 points). The generator's two Gazebo-only options and OpenCV are gone from that job.
+Also: `cart_base`'s and `cart_perception`'s tests run side by side, one file per worker. Not freely: `test_sweep3d.py` shares one random generator, and 2 of its tests fail now and then in another order
+(over 300 other seeds a curb beside the cart stops it for nothing in 65: a lead for the false stops). The same 415 tests run.
+## 2026-12-30 (the wiring check in a sixth of the time) · Claude, for Jih · perf/wiring-check
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: `faults.py`, the check of every fault in the drawn stop circuit, asked for the state of each wire and contact again in every pass, 387 million times. Now it works
+them out once per round and follows a list of neighbours. No rule, fault or limit changed. It now stops with an error if the relays never come to rest; before, it went on.
+Evidence, sums on a drawing, nothing built: the same printed table to the byte in all three modes, every pair of faults included; about 170 s before, 25 s after, on a 4-core cloud computer.
+A same table proves little: two wrong solvers print it too (found by a second agent). So `solver_check.py` runs the old solver beside the new one and compares every relay after every
+step: every single fault and some 60 pairs in three circuits, 2.1 million steps, no difference, and eight planted wrong solvers are all caught. A sample of it runs in every wiring check.
+Corrected: `faults.txt` was older than its program: 79 lines had the start test's old messages. No fault changed from held to not held.
+For the wiring thread: a new relay or radio stop goes into `E`, `COIL` and `ARM` as before.
+## 2026-12-30 (the copy check misses fewer copies) · Claude, for Jih · fix/copy-detector
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: `tools/quality` compared the telling pieces of two functions with all their pieces, so an exact copy made of everyday code went unseen, such as a 27-line function
+in two building files. It now compares like with like: 53 pairs in the repository, 20 before, none of those lost.
+Also: the advice `# noqa: COPY` never worked. A copy that has to stay now says so beside its name: `# copy on purpose: the reason`; without a reason it does not count.
+Evidence: comparing every pair of functions the slow way finds the same 53; two new tests fail without the fix; no new finding in this change. Old copies fail nobody: only new ones do.
+Two of the last eleven code merges (73 and 85) would have been asked for such a reason.
+## 2026-12-30 (the cart's environment lacked a package) · Claude, for Jih · fix/cart-environment
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Found: `environment.yml` had no `vision_msgs` since Gazebo left with it (D-024), so `lidar_obstacles` and `camera_fusion` end at once in the documented environment. The whole-trip exam met it for real.
+No test saw it: the unit tests put a pretend package in its place. The safety monitor does not need it.
+Did: the package added; `robot-state-publisher`, which nothing starts, removed. New in CI: `tests/ros_programs_import_check.py` loads all nine programs of `cart_perception` and `cart_navigation` with the real packages.
+
+## 2026-12-30 (campus rounds 7 and 8 go to main) · Claude, the campus session in the cloud · feat/campus-round-8
+Did: Jih chose "Put both on main" on 30 Dec. Both rounds joined with main (9adfb41), no conflict. The route map's point numbers changed again: 336 points, 800 links; whoever loads it must take the new file.
+Evidence: `check_cart.py --quick`, not run before, has no failure (7 pass, 2 below aim, 2 not run); buildings, kerb evidence, crowds, route numbers and docs links pass; no new quality finding. The model is the one Unity ran at 5b67c29.
+Next: round 9, the thin green line at the streets' edges first.
+
+## 2026-12-30 (campus round 8 in Unity: compiles, no new failure, the grass test passes) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-8
+Goal: Jih, 30 Dec: "Run round 8 now". The test only; nothing pushed.
+Did: ran 5b67c29 in Unity on Jih's Mac, in the separate copy. `build_all.py` (289 s) and `BuildAll` (27 s) pass with no compile error, `Report` 0 errors and 0 warnings.
+Tests, SIMULATION ONLY: 133 run, 130 passed, 2 failed, 1 skipped. EditMode 124 passed, 1 skipped. CartCampusTests 3 of 3. CartDriveTests 2 of 4, the two known failures (BrakeTip_TipsBeyondHandLimit; Lip_SlowCasterStall, 10 of 13 cells).
+Grass: passes with the burst Jih allowed (4.59 N.m per motor, only for driving back onto the walk). The other drives keep 2.29 N.m, and the way back at 2.29 is still run and printed beside it: on the lawn the cart gets 0.73 m where it gets 5.92 m on the walk. Whether a real motor can give the burst is for the bench.
+Route: reached in 537.2 s, 319.8 m driven, 0.00 m on lawn, at most 0.34 m off the line, pitch at most 4.8 degrees. Curbs and ramps 6 of 6. Batches 5256 (limit 5400), 5517 (5900), 1513 (1600).
+Pictures: a session that built nothing looked at 24, once, by eye. The Student Union's east ramp joins the paving at its foot and the landing at its door. Woodmar's and 169th Street's drives join their streets.
+NOT corrected, though round 8 meant to: a thin green line still crosses the road at the model's edge at 173rd Street and at 169th Street; kerbs, walks and lane paint change there at once.
+Also seen: kerb ends stand as stubs on the walk at the bus lane ramp, the main crossing and in `street_traffic`; the residence car park's hatched crossing has a ramp at one end only (`car_park`); the Union ramp's grass bank is a flat dark green,
+with a sliver of grass at the planter and bushes through the rail; the car park north of 169th Street is cut off straight; ragged lawn points there; the plaza corner's ramp has a sharp corner out in the asphalt; two drives end at a wall without a garage door.
+Not checked: flicker (still pictures). `check_cart.py --quick` was not run.
+Next: round 9 takes these, the green line first; pushing rounds 7 and 8 is Jih's choice.
+
+## 2026-12-30 (campus round 8: what Unity's pictures of round 7 showed wrong) · Claude, the campus session in the cloud · feat/campus-round-8
+Goal: Jih, 24 Dec: "keep improving it. recursively do it til the campus is done". Outdoors only. Nothing pushed.
+Did: the Student Union's east ramp redrawn where the 2023 photo has it, a curved 1 in 13 ramp from a paved court to the bay between the two low side buildings; the 2018 laser points give the heights (the old
+place was lawn 0.9 m up). One mouth for Woodmar Avenue's two drives; the alley at x -119 to 173rd Street; 169th Street's three driveways and the car park behind them, which a kerb closed off; two ramps at the
+north car park's plaza corner without the lone round of kerb; the bus lane ramp's slope carried under its kerb (ledge at most 14 mm, was up to 55).
+`tests/campus_ways_check.py` also rolls down ramps that belong to a building: round 7's Union ramp fails it, Powers' and the new one pass. The ledge limit of `campus_graph_check.py` goes from 8 to 7.
+Unity code, NOT compiled (no Unity in the cloud): `CampusLifeBuilder.cs` draws the far streets as wide as they leave the model and cut along its edge, against the green line at 173rd Street.
+A test changed: `CartCampusTests` "one side on the lawn" starts at x -70.4, not -69.9, because the walk's edge moved to -70.45 in round 7. Nothing else in the grass test is touched by this round; the burst Jih allowed is joined in from round 7.
+Evidence, SIMULATION ONLY: the final build passes all 15 checks that need no Unity: ground, buildings, landmarks, props and truth layers, 344 ramps, streets, kerb jogs, paths v1.0, graph (7 ledges, none on the route), ways, rules, markings, walk lines; 52 navigation tests. Route 325.5 m, 336 points, 800 links. `check_cart.py --quick` was not run.
+A reviewer who had built nothing looked at each place from above and in 3D and found eight things; the five larger ones are corrected and were looked at again: four good, the house walk not finished.
+Not done: Peregrine's hatched crossing (three such places match the photo; the spot in Unity's picture was not found), the main drive crossing's curved ramps, a street along the model's west edge at x -277,
+Gyte's north ramp that goes down, small steps where lawn meets a dropped kerb, a house walk at (-177, -438) that stops 0.6 m short of the kerb. Guesses are in `docs/reports/2026-12-27-what-marks-are-for/`.
+Next: Unity on the Mac, on Jih's yes.
+
+## 2026-12-30 (GitHub's campus check gets its missing package) · Claude, the campus session in the cloud · fix/ci-laspy
+Did: the `unity-export` job failed on main at fdcdf5d: `tests/campus_kerb_evidence_check.py`, new in round 6, reads the 2018 lidar with `laspy`, which the job did not install. It installs `laspy[lazrs]` now.
+Evidence: in a clean Python environment with exactly the job's packages and a fresh clone of main, that check and the three after it pass. The campus itself was not at fault; the seven checks before it had passed on GitHub.
+
+## 2026-12-30 (the grass test may use a short motor burst for the way back) · Claude, the campus session in the cloud · feat/campus-round-7
+Goal: Jih chose "Allow the short burst" on 30 Dec: only for driving back onto the walk, the limit per motor goes from 2.29 to 4.59 N.m (half of stall); the other grass drives keep 2.29.
+Did: `CartCampusTests.Grass_HoldsTheCartBackAndItGetsBackOntoTheWalk` sets the limit per drive. The pass line is unchanged. The same drive at 2.29 N.m still runs first and is printed beside the burst.
+The weak result stands, SIMULATION ONLY: at 2.29 N.m, what a motor may give all day, the 22.5 kg cart got 1.47 m in 20 s and stayed on the lawn; loaded to 27.5 kg it would need 2.6 N.m before it moves (worked out). The grass numbers are chosen, not measured.
+Not run in Unity yet, not even compiled there: it may still fail. The docs' older grass rows are for the 16.9 kg cart.
+Next: the next Unity run on Jih's Mac; whether a real motor can give 4.59 N.m for that long without overheating is for the bench test.
+
+## 2026-12-30 (campus round 7 in Unity: no new failure, the cart drives the route; nine things to fix in the pictures) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-7
+Did: ran 5d6668e in Unity on Jih's Mac, in the separate copy, on Jih's go for the test only. `build_all.py` (307 s) and `BuildAll` (26 s) pass, `Report` 0 errors and 0 warnings.
+Tests, SIMULATION ONLY: EditMode 124 passed, 1 skipped. CartCampusTests 2 of 3, CartDriveTests 2 of 4, the same three failures as round 6 (grass; BrakeTip_TipsBeyondHandLimit; Lip_SlowCasterStall, 10 of 13 cells).
+Route: Student Union to Calumet Hall reached in 537.1 s, 319.8 m driven, 0.00 m on lawn, at most 0.34 m off the line, pitch at most 4.8 degrees. Curbs and ramps 6 of 6. Batches 5210 (limit 5400), 5700 (5900), 1524 (1600).
+Found in the pictures, not fixed: the Student Union's east door ramp ends in lawn about 9 m from the nearest walk (no check rolls down ramps of the landmarks layer: `campus_ways_check.py` should);
+a grass strip across the Woodmar driveway at (-177, -445); the green hairline at 173rd Street's west edge (x -280) is still there and the street narrows there; a kerb stub and an 18 to 55 mm ledge at x -74.4 to -74.8 by
+the bus lane ramp; jogs at the main drive's crossing ramps; ragged grass at 169th Street's driveways; loose kerb bits by a ramp (`street_traffic`); the Peregrine car park's hatched crossing has a ramp on one side only.
+The grass test's "one side on the lawn" start (x -69.9) now lies on the walk, whose west edge moved from x -69.95 to -70.45: that part tests no grass until its start is moved.
+Not checked: flicker (still pictures). Nothing pushed.
+Next: `docs/reports/2026-12-27-what-marks-are-for/` lists these; fix, build, check, Unity again.
+
+## 2026-12-29 (campus round 7: streets, marks and ramps as what they are for) · Claude, the campus session in the cloud · feat/campus-round-7
+Goal: Jih, 27 Dec: "ok keep fixing exteriors", first the walking lines and the ramps for the disabled, "not blobs and splats and draw what it is seen, use logic", "no to interiors only. exteriors".
+Did: about 140 driveways with flared mouths and the sidewalk carried across, verges as lawn, walks as strips of one width, alleys, car parks with their stalls and wheelchair symbols;
+ramps at 21 access aisles and at doors of the Student Union, Powers, Gyte, Anderson and the Schneider Avenue Building; route links go up the real curb ramps (`tools/campus_ramp_links.py`).
+New check `tests/campus_ways_check.py`: a wheelchair rolled from every crosswalk, access aisle and ramp must reach a walk; it found 67 faults in round 6, now 2 (access aisles whose way on the photo does not show).
+Three looks at every 60 m of campus, photo beside model, by reviewers who had built nothing; the last found 37 smaller things, corrected but for the ones under trees. `main` (ddb6b2e) is merged in.
+Evidence, SIMULATION ONLY: the final build passes every check that needs no Unity: ground, buildings, landmarks, props and truth layers, 343 ramps, streets, paths v1.0, rules, markings, walk lines, kerbs,
+crowds, 52 navigation, 31 tool and 63 bridge tests. Ledges beside ramps 42 to 8, none on the route (limits lowered). Route 325.5 m, 334 points, 792 links. `tools/check_cart.py --quick`: 0 fail (2 below aim, 2 not run).
+Not done: not run in Unity (the bus lane ramp and the main drive's crossing ramps moved, so the route must be driven again); Gyte's north ramp, which goes down 1.3 m, is not built;
+guesses are listed in `docs/reports/2026-12-27-what-marks-are-for/` for a look on campus. Nothing pushed.
+Next: Unity on the Mac, then Jih decides on pushing.
+
+## 2026-12-30 (campus round 6 joined with main and merged) · Claude, the campus session in the cloud · feat/campus-round-6
+Goal: Jih chose "Merge both to main" on 30 Dec for round 6 (this repository and the private interiors).
+Did: joined with main at ddb6b2e, then at 7cbf41e (pull request 100: comments, settings and unused parts; the campus build does not read them). Clashes only in three Unity pages, this log, the status page and `state.yaml`: main's pages kept, every log entry of both sides kept.
+Evidence, SIMULATION ONLY: campus built again from the joined version and every check outside Unity run on it. Unity ran round 6 on 27 Dec, before the join, and round 7, which contains this join, on 30 Dec.
+Known: `Grass_HoldsTheCartBackAndItGetsBackOntoTheWalk` is red with the 22.5 kg cart; Jih allowed a short motor burst for one part of it, which follows with round 7. The route map's ids changed: whoever loads it (Andre's rerouting) must take the new file.
+
+## 2026-12-27 (stale code, comments and settings) · Claude, for Jih · clean/stale
+Goal: Jih, 27 Dec (UTC): "look everywhere for stale code, stale everything, bad info anything". This is the code; the pages are another pull request.
+Removed: seven parts nobody uses any more from `params/components.yaml` (ultrasonics, rear camera, Teensy, USB-I2C bridge, LTE router, 24 V 50 Ah
+battery: D-011, D-013, D-015; aluminium base plate: the CAD's floor is HDPE); the `--views` option of `tools/street_view_walk.py`, which wrote a file for a
+Gazebo tool that is gone; three keys of the old Discord bot (D-006) in `.env.example`; three Gazebo or solved issues in `log/state.yaml`.
+Moved: `tools/base_sizing.py` into its report of 2 Dec, the only place that uses it.
+Corrected: 22 Unity files said they had never been compiled or run in Unity (compiled since 10 Dec, in Play mode since 17 Dec); four skills still waited for Adrian's approval of mass and
+geometry (paused by D-031) or said Unity has no tests for lips and braking; `params/cart.yaml` said there is no CAD; error messages told people to
+run `colcon build` for the campus; the Pi's line in the parts list lacked routing (D-033).
+Evidence: `params/cart.yaml` has the same values; `tools/check_cart.py --quick`, the placement, power and mass tools and `base_sizing.py` print
+the same as before, apart from one corrected sentence and run times; the C# is the same once comments are taken out. Not run in Unity.
+Found, not changed: two Unity drive tests still ask for 0.9 and 0.85 m/s, but the cart does 0.60 at most since 26 Dec (`CartCampusTests` route,
+`CartDriveTests` lips), so the route test asks for more than the cart can do and the last column of the lip table no longer matches Gazebo's. They need a run in Unity.
+Next: the Gazebo-only options of `tools/gen_campus.py` and the unused C# methods, after campus round 6.
+
 ## 2026-12-27 (the position program brought up to date and merged) · Claude, for Jih · feat/cart-position
 Goal: Jih, 27 Dec: "ok sure to all", to "Position, PR 95: merge it after 91?", asked with "8 of 95 planted faults still got the cart lost without it noticing".
 Did: the steering branch (pull request 91) with today's `main` merged in. Clashes only in pages and this log. `docs/how-it-works.md` and `docs/architecture.md` now say what
@@ -39,6 +184,50 @@ the old 22 kg limit; "pull request 74" as a place to build from. On GitHub: the 
 16 (curb sensors, solved in simulation) and 4 (shell, D-012) closed.
 Evidence: `tests/docs_links_check.py`, route, speed and size checks, `tools/quality/check.py`. Words only: no code, number or test changed. Unity not run; its results are quoted from the entries of 25 Dec.
 Not touched: Thomas's and Andre's repos. Left for Jih: draft pull request 98 (four main pages).
+
+## 2026-12-27 (round 6 again in Unity: the cart drives the route) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-6
+Did: ran dad1fb2 in Unity on Jih's Mac, in the separate copy. `BuildAll` and `Report` 0 errors, EditMode 124 passed and 1 skipped.
+Route: Student Union to Calumet Hall reached in 536.8 s, 319.8 m driven, 0.00 m on lawn, at most 0.34 m off the line. Curbs and ramps 6 of 6; the bus lane ramp is climbed.
+Still red: the grass test (the cart's weight, 0.73 m in 10 s, not back onto the walk; Jih has the choice) and the two known `CartDriveTests`.
+Seen in the pictures: the ramp is one slope, the kerb across 173rd Street is gone. Left: a ledge of 15 to 54 mm at the ramp's west edge (x -74.6 to -75.0, y -34.5),
+about a metre from the route; a hairline of green on 173rd Street at x -280.
+Joined with `main` (b1ae5e0), which changed documents only: the tested model is the same. Render budget and frame times not run again.
+SIMULATION ONLY. Next: Jih decides about merging; then the 42 ledges beside ramps and the indoor leftovers.
+
+## 2026-12-27 (round 6 in Unity: a ledge at the bus lane ramp) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-6
+Did: ran round 6 (fb8ee45) in Unity on Jih's Mac, in a separate copy. `BuildAll` and `Report` 0 errors, EditMode 124 passed and 1 skipped, render budget and both
+Play mode walks pass, `CartDriveTests` only the two known failures. All three `CartCampusTests` failed; on 25 Dec all three passed.
+Ramp and route: the bus lane's curb ramp, moved to its kerb in this round, stood square to a kerb that runs askew across the walk, so its side cut the walk off with a
+ledge of 21 to 56 mm; the cart stopped there, 55.5 m into the Union to Calumet route. The ramp's sides now follow the walk (`along:` in `ground.curb_ramps`).
+Every cloud check had passed: `campus_paths_check` lists the step but never fails on it. New finding `ledge` in `tests/campus_graph_check.py`: a step over what the cart
+climbs on a wheel's line within 1 m of a curb ramp. It fails the pushed round 6 at that ramp. Limits: 0 on the route, 42 elsewhere (walk lines that pass beside the
+real ramp, mostly at street corners: next round).
+Grass: not the campus. The cart of tenth-round CAD weighs 22.51 kg (16.98 before), so at its all-day torque (2.29 N.m a motor, 47.7 N) it barely beats the lawn's chosen
+drag (44.2 N): 0.73 m in 10 s, and it doesn't get back onto the walk. The test is not changed; it stays red until Jih decides (`log/BLOCKERS.md`).
+Also: a kerb across 173rd Street at the model's west edge is gone. Seen in the pictures and good: the houses' walls and roofs, the walk edges on 173rd Street, the glazed
+link at Potter. Not good yet, indoors: light round Nelson's east door, pale strips in Griffin's ceiling, posts between some inner double doors.
+SIMULATION ONLY. Next: `CartCampusTests` again on the Mac with this version; Jih's choice about the grass test; the 42 ledges.
+
+## 2026-12-26 round 6 (kerbs in the shade, a council, the route map) · Claude, the campus session in the cloud · feat/campus-round-6
+Did: Jih, 25 Dec: "keep testing, council test, add rigurous harnesses". Report: `docs/reports/2026-12-25-kerbs-in-the-shade/`. Three people who built
+none of round 5 judged it apart from each other (photo, Indiana's rules, does the cart get through) and found about 70 faults every check had passed.
+Corrected on the photo with its shadows lifted: 162 curb ramps in their kerbs and apart, kerbs that stepped sideways, walks, islands and corners; every
+half metre of kerb has a source, 2.3 % is a guess. The route graph is joined (13 pieces to 4) and has the sidewalks and painted crossings of the streets.
+Unity scripts, NOT compiled or seen yet: `CampusLifeBuilder.cs` (stand-in houses have all walls and both roof sides, streets start at the model's
+edge); solid outside doors close against a stop.
+Two later looks by others found 15 more faults, then 2 made by the corrections; what the photo can settle is corrected. A last look, 26 Dec, at ten places: on the route, the
+curb ramp at the bus lane stood 0.8 m behind its kerb; corrected, with two smaller edges.
+Four new checks in CI, each with a planted fault: kerb evidence, curb ramps, route graph, kerbs that step sideways.
+`docs/unity/` and the wiki no longer say that Play mode was never run.
+Results, SIMULATION ONLY, cloud build: every `build_all.py` check and every check `CLAUDE.md` names passes, `unity_bridge` 63 passed. Paths (v1.0): Union to
+Calumet Hall 0 model faults, campus 29 (one is the fenced substation's pad, an island in earnest), 104 of 120 doors.
+Code: the new checks of pull request 77, tried on this round, found 19 things (long functions, unexplained `noqa`); corrected. The joining of
+walkway lines is `tools/campus_join.py` now; `_halls.py` no longer takes a step's bricks from whatever came before the loop. The graph, the
+landmarks GLB and the kerb readings are byte for byte the same before and after.
+Route graph: points and ids changed again (348 points, 850 links): tell Andre before a merge.
+27 Dec: joined with `main` (be6d2a8: split files, new cart, 0.55 and 0.60 m/s, driving by hand); every GLB is byte for byte the one of 26 Dec, all checks run again.
+Not run in Unity yet when this was written.
+Next: the Unity test on Jih's Mac (look at the houses' roofs, the streets' ends, 173rd Street's walk edges, Nelson's east door); the visit list.
 
 ## 2026-12-27 (which computer does what, and other outdated facts) · Claude, for Jih · docs/computers-and-status
 Goal: Jih, 27 Dec (UTC): the docs match tonight's decisions: "the Jetson runs the AI; the Raspberry Pi 5 does routing, the controller and

@@ -481,9 +481,11 @@ def hall(kit, S):
                 out.append(dict(s0=sd - gw / 2 + 0.1, s1=sd + gw / 2 - 0.1, z0=g + 0.02, z1=g + h + 0.12, panes=1, door="hole"))
         return out
 
+    first = Wall(*next(side for side, _, _ in faces if side is not None))
+    kind, brick = bay_of(first, S["bays"])[0], S["brick_side"](*first.xy(first.L / 2))
     for side, a, c in faces:
         w = Wall(a, c)
-        if side is None:                                       # a step between two walls in one line
+        if side is None:                                       # a step in one line: looks like the wall before it
             wall(kit, walls, a, c, g, g + E, bay_sd, zones(kind, brick))
             kit.facade(hit, "steel_grey", a, c, g, g + E)
             continue

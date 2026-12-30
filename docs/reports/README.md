@@ -23,6 +23,7 @@ A new report gets a row here; `tests/docs_links_check.py` fails without it.
 | 25 Dec | [Anti-tip wheels and the frame 30 mm forward](2026-12-25-anti-tip-s30/) |
 | 25 Dec | [Ninth CAD round: front wheels that hold a hard shove, a weight budget with sources](2026-12-25-cad-round-9/) |
 | 25 Dec | [How often does the simulated cart fail, and what would fix it?](2026-12-25-failure-rate/) |
+| 30 Dec | [The trip exam: 100 whole trips from the Student Union to Calumet Hall](2026-12-30-trip-exam/) |
 | 26 Dec | [Tenth CAD round: rubber casters, 23 kg, one command that checks everything](2026-12-26-cad-round-10/) |
 
 ## What the cart sees
@@ -85,6 +86,8 @@ A new report gets a row here; `tests/docs_links_check.py` fails without it.
 | 10 Dec | [Buildings layer: hollow buildings with facades, windows, roof edges and opening doors](2026-12-10-unity-look/buildings.md) |
 | 10 Dec | [Grass tufts along the lawn edges read as grass in Unity](2026-12-10-unity-tufts/) |
 | 16 Dec | [Campus one to one](2026-12-16-campus-one-to-one/) |
+| 25 Dec | [Kerbs in the shade: round 6, a council's faults, the route map, and the Unity run of 27 Dec](2026-12-25-kerbs-in-the-shade/) |
+| 27 Dec | [Streets, marks and ramps as what they are for: round 7](2026-12-27-what-marks-are-for/) |
 
 ## Other dated notes
 

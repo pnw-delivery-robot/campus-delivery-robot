@@ -61,7 +61,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pyyaml pytest matplotlib numpy pillow scipy shapely opencv-python-headless
+      - run: pip install pyyaml pytest pytest-xdist==3.9.0 matplotlib numpy pillow scipy shapely
       - name: The cart's params hold together (envelope, mass budget, forward tip under braking)
         run: python tools/gen_model.py
       - name: The cart's speeds are written in params/cart.yaml and nowhere else
@@ -69,15 +69,18 @@ jobs:
       - name: The pages give the size, weight, limit and drive wheels of the cart as drawn
         run: python -m pytest -q tests/cart_size_test.py && python tests/cart_size_check.py
       - name: Campus world and route graph generate
-        run: python tools/gen_campus.py --world /tmp/campus.sdf --graph /tmp/g.geojson --no-map --pedestrians 12 --clutter 60
+        run: python tools/gen_campus.py --world /tmp/campus.sdf --graph /tmp/g.geojson --route-json /tmp/route.json --no-map
       - name: The pages give the route length and graph size of the committed map
         run: python -m pytest -q tests/route_numbers_test.py && python tests/route_numbers_check.py
-      - name: Building details hold together (covered walkways, columns, courtyards, placed furniture)
-        run: python tests/campus_buildings_check.py
+      - name: Building details hold together (covered walkways, columns, courtyards, placed furniture), and that route keeps clear of them
+        run: python -m pytest -q tests/campus_buildings_route_test.py && python tests/campus_buildings_check.py --route /tmp/route.json
       - name: Every cart check that needs no CAD program (tools/check_cart.py; layout, cables, power, brakes, every wiring fault, lists, cart_base and cart_perception tests)
         run: python tools/check_cart.py --quick
+        env:
+          # The tests of one file stay together and in their order: test_sweep3d.py shares one random generator, and fails now and then without this
+          PYTEST_ADDOPTS: "-n auto --dist loadfile"
       - name: The made-up people on campus keep to PNW's calendar and the pass lines
-        run: pip install numpy networkx && python tests/campus_crowds_check.py
+        run: pip install networkx && python tests/campus_crowds_check.py
       - name: Steering and position logic tests (local ground, snow filter, route, place on a saved map)
         run: pip install small_gicp==1.0.1 && cd cart_navigation && python -m pytest -q test
       - name: Parts of the campus tools
@@ -95,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless
+      - run: pip install pyyaml numpy pillow matplotlib trimesh pygltflib scipy shapely opencv-python-headless "laspy[lazrs]"
       - name: Build the campus for Unity (truth, ground, buildings, props) and check every layer
         run: python tools/unity_look/build_all.py --out /tmp/unity_campus --work /tmp/unity_work
       - name: The campus built for Unity - walk lines on their walks (and the committed route graph is the built one), ground reads as road, walk and lawn, fronts and crowns complete
@@ -107,6 +110,11 @@ jobs:
           python tests/campus_markings_check.py --dir /tmp/unity_campus --no-photo
           python tests/campus_paths_check.py --dir /tmp/unity_campus --from /tmp/unity_work
           python tests/campus_rules_check.py --dir /tmp/unity_campus --from /tmp/unity_work
+          python tests/campus_kerb_evidence_check.py
+          python tests/campus_ramps_check.py --share /tmp/unity_work
+          python tests/campus_kerb_jogs_check.py --share /tmp/unity_work
+          python tests/campus_graph_check.py --dir /tmp/unity_campus --from /tmp/unity_work
+          python tests/campus_ways_check.py --dir /tmp/unity_campus --from /tmp/unity_work
 
   unity-bridge:
     # Python side of the ML-Agents bridge, no Unity. mlagents-envs 1.1.0 needs Python 3.10.1 to 3.10.12.
@@ -149,7 +157,7 @@ jobs:
           else
             changed=$(git diff --name-only "$BEFORE" HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD)
           fi
-          if echo "$changed" | grep -qE '^(cart_[a-z_]+/|tools/wasd_teleop\.py$|tests/teleop_|environment\.yml$|params/|\.github/workflows/)'; then
+          if echo "$changed" | grep -qE '^(cart_[a-z_]+/|tools/wasd_teleop\.py$|tests/teleop_|tests/ros_|environment\.yml$|params/|\.github/workflows/)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - uses: mamba-org/setup-micromamba@v2
         if: steps.diff.outputs.run == 'true'
@@ -160,6 +168,10 @@ jobs:
         if: steps.diff.outputs.run == 'true'
         shell: bash -el {0}
         run: colcon build
+      - name: Every program of cart_perception and cart_navigation loads with the packages of environment.yml
+        if: steps.diff.outputs.run == 'true'
+        shell: bash -el {0}
+        run: source install/setup.bash && python tests/ros_programs_import_check.py
       - name: Gamepad over keyboard over autonomy
         if: steps.diff.outputs.run == 'true'
         shell: bash -el {0}
