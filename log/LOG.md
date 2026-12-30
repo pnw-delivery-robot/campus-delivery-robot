@@ -1,5 +1,15 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (pages made true again) · Claude, for Jih · docs/pages-true-again
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: 14 pages corrected against the code. Driving by hand: the cart's size, how close to the middle of a door it must be, how far it takes to stop at 2.2 m/s², and that
+the motor driver is written but connected to nothing. Unity pages: URP is already set up in git, twelve build steps, the cart's tyres, and that the lawn drive passes only with a
+short motor burst. Campus pages: Calumet Hall's outline, trees, the 15 cm photo, where the curb ramps come from. Sensors: a row for the Unitree L2. Getting started: clone first,
+a Python environment outside the repo, where to stop without Unity.
+Evidence: three separate reviewers checked the list of corrections first and dropped three. The stopping test (`cart_perception/test/test_hand.py`) and the campus generator were run again, SIMULATION ONLY.
+The checks on links, route numbers, size and speed pass. Unity not run.
+Not changed: any code, param or test; pages that pull requests 98 and 101 change; dated reports. For the campus session: comments in `CampusPhysicsMaterials.cs`,
+`CartRunningGear.cs` and `CampusBatch.cs` still say the old thing (frictionless wheels, 0.9 for the casters too, 11 steps).
 ## 2026-12-30 (the route waits for Start) · Claude, for Jih · fix/route-waits-for-start
 Goal: Jih, 29 Dec: "Build them one at a time with replayable tests. Fix route_feed so it waits for Start".
 Did: `route_feed` listens to hand_drive's lock. Before Start it sends Nav2 nothing, for as long as it takes. When somebody takes the cart on the way, Nav2's goal is taken back; after the next Start the cart goes on from where it stands on the route.

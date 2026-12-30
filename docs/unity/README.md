@@ -7,8 +7,10 @@ the cart are generated from `worlds_src/`, the campus generator and `params/cart
 never the scene by hand.
 
 **What runs today, simulation only:** the campus builds with no errors, and Play mode works with people, traffic and the cart
-driving (since 17 and 18 December). The last run of all tests, on 25 December: 124 EditMode tests pass, none fails; the three campus drives
-pass; of the four cart tests two pass, and slow lips and hard tipping still fail ([why](python-bridge.md#the-cart-in-play-mode-tests)).
+driving (since 17 and 18 December). The last test run of `main`'s campus, on 30 December: 124 EditMode tests pass and one is
+skipped. All three campus drives pass, the lawn one only
+with a short motor burst (4.59 N.m, allowed by Jih on 30 Dec) for the way back onto the walk. Of the four cart tests two pass; slow lips and hard
+tipping fail ([why](python-bridge.md#the-cart-in-play-mode-tests)).
 **Never run:** the link between Python and Unity. Whoever tries it follows step 8 below and writes the result in `log/LOG.md`.
 
 ## What is where
@@ -29,14 +31,12 @@ pass; of the four cart tests two pass, and slow lips and hard tipping still fail
    section 1.7, `log/BLOCKERS.md`). Ask Dr. Ni which licence his lab uses for IndustryNav.
 2. Unity Hub: read and accept the terms, sign in, install **Unity 6000.3.30f1** (or the Unity CLI:
    `curl -fsSL https://unity.com/install.sh | bash`, then `unity auth login` and an Editor install).
-3. From the repo root, in the conda env: `python tools/unity_export.py` (writes `unity/com.pnw.campus-sim/Campus/`),
-   then the look layers with the generators in `tools/unity_look/` ([layers.md](layers.md)). Any layer left out
-   is fine: the scene falls back to `campus.glb` for it.
+3. From the repo root, with the packages of [Getting started](../wiki/Getting-Started.md) (the cart's conda environment lacks some):
+   `python tools/unity_look/build_all.py`. It writes the campus and every look layer ([layers.md](layers.md)) into
+   `unity/com.pnw.campus-sim/Campus/` and checks them.
 4. Open `unity/CampusSim` (Hub: Projects > Add > Add project from disk; or `unity open unity/CampusSim`).
-   Let it import. Then **PNW > Set Up URP** once: it makes the URP assets, switches Graphics and every Quality
-   level to them, reloads the scripts and reimports the campus GLBs ([life.md](life.md#pnw--set-up-urp)). Wait for
-   its second message ("reimported ... campus GLB(s)").
-5. **PNW > Build Campus Scene** (11 steps; read steps 6, 7 and 10 in the Console: layers, doors, the two
+   Let it import. The project's render settings (URP) are in git, so there is nothing to switch.
+5. **PNW > Build Campus Scene** (read steps 6, 7 and 10 in the Console: layers, doors, the two
    NavMeshes), then **PNW > Campus Report**: the anchors line must say "1:1, X east, Z north", and the layer lines
    say which layers are in the scene.
 6. Run the EditMode tests (Window > General > Test Runner, or
@@ -50,12 +50,9 @@ pass; of the four cart tests two pass, and slow lips and hard tipping still fail
    then `python -m unity_bridge.run_vision --model unity_bridge.demo_models:walkway_follower --steps 300 --save-frames /tmp/frames`
    and press Play within 120 s. The cart should move and frames should appear.
    An agent can do steps 4 to 7 without the menus:
-   `unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll` (twice on a fresh
-   project: exit 2 means URP was just switched on), then `...CampusBatch.Screenshot -outDir /tmp/campus-shots` and
+   `unity run unity/CampusSim -- -executeMethod Pnw.CampusSim.Editor.CampusBatch.BuildAll` (if it exits 2, run
+   the same line again), then `...CampusBatch.Screenshot -outDir /tmp/campus-shots` and
    `...CampusBatch.Report` ([life.md](life.md#driving-it-from-the-cli)).
-9. Commit the `.meta` files, `ProjectSettings/` (including `NavMeshAreas.asset`, which now holds the "PNW Cart"
-   agent type, and `GraphicsSettings.asset` / `QualitySettings.asset` from the URP switch) and `Assets/Settings/`
-   Unity generated, in one pull request, with a log entry that says what passed and what did not.
 
 ## Not built yet
 
@@ -63,5 +60,5 @@ The 2D and 3D LiDARs (plan: our own sensor on `RaycastCommand`, `research/lidar-
 a depth camera and minimap like IndustryNav's, curb lips, the safety monitor, indoor scenes inside the hollow
 buildings, and Unity tests for drops, furniture and the covered walkway (`CLAUDE.md` section 6 names the Gazebo
 test at `gazebo-final` that was the last evidence for each). Lips, braking, curbs, the lawn and the route drive have
-PlayMode tests since 18 Dec; two of them, slow lips and hard tipping, still fail
+PlayMode tests since 18 Dec; two of them, slow lips and hard tipping, fail
 ([python-bridge.md](python-bridge.md#the-cart-in-play-mode-tests)).

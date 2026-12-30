@@ -96,7 +96,7 @@ short of the end, or use a USB cable, where this rule is off because pulling the
 
 Campus Wi-Fi is not a good link between laptop and cart: such networks often keep devices from talking to each
 other, and we have not asked. Use the Pi's own hotspot on 5 GHz (the Pi's one radio chip does Wi-Fi and Bluetooth,
-and both crowd 2.4 GHz), or the $35 travel router already in the order plan.
+and both crowd 2.4 GHz).
 
 ## Pair it (Bluetooth), once
 
@@ -157,7 +157,7 @@ There is one exception, for a dead LiDAR: the next section.
 
 ## The LiDAR is dead: creep home
 
-Jih's choice (26 Dec 2026): with a silent LiDAR a person may bring the cart home slowly by hand, instead of pushing 22.5 kg with its brakes shut.
+Jih's choice (26 Dec 2026): with a silent LiDAR a person may bring the cart home slowly by hand, instead of pushing it with its brakes shut.
 
 1. The cart has stopped. Let go of everything for 0.3 s.
 2. Look around the cart, **behind it too**. Hold **X / Square** and push the left stick a little.
@@ -193,7 +193,7 @@ Tested in code only (`cart_perception/test/test_creep.py`) and with the real pro
 | you steer towards something close | stops: that turn is refused (`too-close-to-turn`) | stick straight or the other way |
 | the hand-drive program crashes | a hand-driven cart is told to stop after 0.3 s; autonomy is shut out after 0.5 s. The keyboard still works | restart the launch file |
 | after a crash and a restart nobody can drive, and `/drive/mode` says nothing | seen when programs were killed hard in the cloud: the new one hung at its start. The cart stays stopped | restart the computer |
-| the safety monitor crashes | **not solved**: nothing tells the motors to stop. The motor driver we do not have yet must stop by itself when commands end (`log/BLOCKERS.md`) | **press the E-stop** |
+| the safety monitor crashes | **not solved**: nothing tells the motors to stop. The driver code (`cart_base/`) is meant to stop by itself when commands end, but it is connected to nothing and has never run on hardware (`log/BLOCKERS.md`) | **press the E-stop** |
 | another pad is switched on or plugged in | nothing: it is ignored | |
 | the pad was put in another mode or connected another way | it cannot drive | `tools/check_pad.py` again |
 | the launch file runs twice, so two programs read pads | no pad drives | stop one of them |
@@ -209,12 +209,12 @@ lamp that says who is driving yet; `/drive/mode` says it in words (`hand:walk`, 
 
 Link lost with the stick held, the radio not noticing. Worst of 10 runs each, from the moment the link dies.
 The braking is a number from `params/cart.yaml` that nobody has tested on the motors; the second row is the slower
-braking the safety monitor assumes. No delay in the motor driver is counted: there is no driver yet.
+braking the safety monitor assumes. No delay in the motor driver is counted: the driver is not connected yet.
 
 | | 0.3 m/s (inch) | 0.4 m/s (walk) | 0.6 m/s (full) |
 | --- | --- | --- | --- |
 | cart told to stop after | 0.34 s | 0.34 s | 0.34 s |
-| standing after, braking 2.5 m/s² | 0.45 s, 0.11 m | 0.49 s, 0.16 m | 0.57 s, 0.27 m |
+| standing after, braking 2.2 m/s² | 0.47 s, 0.12 m | 0.52 s, 0.17 m | 0.61 s, 0.27 m |
 | standing after, braking 0.8 m/s² | 0.71 s, 0.15 m | 0.83 s, 0.23 m | 1.08 s, 0.42 m |
 | before this change (radio gives up after 20 s) | 20 s, 6 m | 20 s, 8 m | 20 s, 12 m |
 
@@ -224,9 +224,9 @@ A pad that disappears (cable pulled, switched off, radio notices): told to stop 
 
 ## Indoors: inching past walls and through doors
 
-The cart is 0.54 m wide over the tyres and 0.64 m long. Outdoors the safety monitor keeps a corridor of the cart's
-width plus 15 cm each side (0.84 m) clear, and stops 0.8 m before anything in it. So it cannot pass a door: a
-0.80 m door's frame is inside the corridor, and a 0.90 m door only fits if the cart is within 3 cm of the middle.
+The cart is 0.55 m wide over the tyres and 0.76 m long. Outdoors the safety monitor keeps a corridor of the cart's
+width plus 15 cm each side (0.85 m) clear, and stops 0.8 m before anything in it. So it cannot pass a door: a
+0.80 m door's frame is inside the corridor, and a 0.90 m door only fits if the cart is within 2 cm of the middle.
 It also cannot drive towards a wall that is closer than 0.8 m, which is most of a lab.
 
 While you hold the inch button, and only then:
@@ -236,9 +236,9 @@ While you hold the inch button, and only then:
 | top speed | 0.6 m/s | 0.3 m/s |
 | corridor kept clear | cart + 15 cm each side | cart + 5 cm each side |
 | stops this far before a thing in the corridor | 0.8 m or more | 0.25 to 0.30 m |
-| slows down from | 2.6 m | 1.6 m |
-| 0.80 m door | stops | passes if within 8 cm of the middle |
-| 0.90 m door | within 3 cm of the middle | within 13 cm of the middle |
+| slows down from | 2.6 m at a crawl, about 3 m at full speed | 1.6 m |
+| 0.80 m door | stops | passes if within 7 cm of the middle |
+| 0.90 m door | within 2 cm of the middle | within 12 cm of the middle |
 
 What stays: it stops for anything and anyone in that narrower corridor, for a drop (stairs, a loading dock), for a
 person walking in (once wheel odometry exists) and when a sensor goes silent. What you give up, honestly: it comes
