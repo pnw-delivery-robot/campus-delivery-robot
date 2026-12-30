@@ -8,6 +8,7 @@
     not measured,D1 to D2,,,,,,,,it was dark
     width,halfway D1 to D2,,,,,2.6,,,
     bin,3 m before D2,,,,,,left,140,
+    drop,D1 to D2,9 cm,,,,,right,,the grass is 9 cm lower than the walk
 
 A stretch that nobody mentions was not measured. "nothing" is a measurement: somebody looked, and there is none. "checked" is a stretch where every
 step there is has a line of its own.
@@ -29,6 +30,7 @@ LETTER = r"(?:door |stop )?([a-f]\s?-?[123]?)"
 STEP = {"step", "bump", "lip", "edge", "crack", "curb", "kerb", "ramp", "joint", "slab"}
 UNMEASURED = re.compile(r"\?+|un(measured|known|checked)|missing|skip(ped)?|closed|blocked|n/?a|(not|no|did ?n.?t|did not|could ?n.?t|could not|can.?t|was ?n.?t)\b.*(measure|check|done|look|ruler|time|access|see).*")
 NOTHING = {"nothing", "none", "flush", "smooth", "level", "no step", "no steps", "no bumps"}
+DROP = {"drop", "drop off", "dropoff", "drop-off", "drops"}
 SEAM = 3.0                                             # m between two checked stretches that count as joined
 
 
@@ -39,6 +41,7 @@ class Notes:
     missing: list[tuple[float, float]] = field(default_factory=list)   # what somebody says was left out
     smooth: list[tuple[float, float]] = field(default_factory=list)    # stretches with nothing in them, ramps too
     widths: list[tuple[float, str]] = field(default_factory=list)      # (metres along the route, what is written)
+    drops: list[tuple[str, float, str]] = field(default_factory=list)  # beside the walk: (where, mm, which side)
     ask: list[str] = field(default_factory=list)
     unsure: list[str] = field(default_factory=list)
 
@@ -150,6 +153,8 @@ def _one(n: int, q: dict[str, str], line, out: Notes) -> None:
         _looked(n, what, q, line, out)
     elif what == "width":
         _width(q, line, out)
+    elif what in DROP:
+        _drop(q, line, out)
     else:
         _solid(n, q, line, out)
 
@@ -159,6 +164,20 @@ def _width(q: dict[str, str], line, out: Notes) -> None:
         raise written.Unreadable("a width, and nothing in its column")
     half = re.sub(r"^(half ?way|middle|mid)\s*(between|from|of|,)?\s*", "", written.tidy(q["where"]))
     out.widths.append((sum(between) / 2 if (between := stretch(half)) else metres(q["where"], line), q["width"]))
+
+
+def _drop(q: dict[str, str], line, out: Notes) -> None:
+    """The ground beside the walk is lower than the walk. Not a step on it: the exam's cart never meets it, a real one that leaves the walk does."""
+    if stretch(q["where"]) is None:
+        spot(q["where"], line)                         # raises where nobody can tell where it is
+    if q["across"]:
+        raise written.Unreadable("a drop is beside the walk. If the cart has to cross it, it is a step")
+    deep, side = written.length_mm(q["height"], "mm"), written.left_or_right(q["side"])
+    if not deep:
+        raise written.Unreadable("a drop, and no height")
+    if deep < 5 and not written.has_unit(q["height"]):
+        raise written.Unreadable(f"{q['height']!r}: millimetres or centimetres?")
+    out.drops.append((q["where"], deep, side or "side not said"))
 
 
 def _solid(n: int, q: dict[str, str], line, out: Notes) -> None:

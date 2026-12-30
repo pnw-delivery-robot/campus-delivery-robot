@@ -36,10 +36,13 @@ not measured,D1 to D2,,,,,,,,it was dark
 checked,D2 to F,,,,,,,,every bump here has its own line
 width,halfway D1 to D2,,,,,2.6,,,
 bin,3 m before D2,,,,,,left,140,
+drop,D1 to D2,9 cm,,,,,right,,the grass is 9 cm lower
 ```
 
 - **nothing** is a measurement: somebody looked, and there is no step over 5 mm. **not measured**, or no line at all, is not.
 - Whatever else stands in the first column, such as a crack or a hole, is a step and needs a height. A thing in the way has a `side` and `free` instead.
+- **drop** is ground beside the walk that lies lower. It goes into the report, not into the exam. Over 8 cm is marked: in simulation the loaded cart can tip off
+  about 10 cm backwards and 12 cm forwards when it meets the edge at an angle, and never off 8.
 - `height` is in mm, or with its unit; `across` is whole, left or right; `free` is the walk left beside a thing, in cm; `width` is in m.
 - `up_down` and the sides are as seen on the way to Calumet Hall. `where` may be a photo's latitude and longitude.
 

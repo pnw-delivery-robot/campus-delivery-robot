@@ -329,6 +329,19 @@ def test_two_millimetres_at_a_ramp_are_level_and_said(tmp_path, monkeypatch):
     assert "C2: 2 mm counts as level" in texts(tmp_path, monkeypatch, LOOKED.replace("nothing,C2\n", "step,C2,2,whole,up\n"))[2]
 
 
+def test_a_drop_beside_the_walk_is_reported_and_is_no_step(tmp_path, monkeypatch):
+    code, out, text = texts(tmp_path, monkeypatch, LOOKED + "drop,D1 to D2,9 cm,,,,,right\ndrop,5 m after D3,60,,,,,left\ndrop,D3,12\n")
+    assert (code, out["lips"]) == (0, [])
+    assert "D1 to D2, right: 90 mm. DEEP" in text
+    assert "5 m after D3, left: 60 mm\n" in text
+    assert "D3, side not said: 12 mm" in text
+
+
+@pytest.mark.parametrize("line", ["drop,D1", "drop,D1,?", "drop,D1,2", "drop,somewhere,90", "drop,D1,90,whole"])
+def test_a_drop_that_is_not_clear_is_a_question(tmp_path, monkeypatch, line):
+    assert texts(tmp_path, monkeypatch, LOOKED + line + "\n")[0] == 1
+
+
 def test_a_quotation_mark_that_never_ends_is_refused(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="never closed"):
         texts(tmp_path, monkeypatch, LOOKED + 'step,D1,14,whole,up,,,,,"bump at D1\nstep,D2,30,whole,up\n')

@@ -31,6 +31,7 @@ import written
 from route_stops import FEET, MODEL_WAY, STOPS, route
 from boxes import LABELS, MORE, ROWS
 
+DEEP = 80.0                                            # mm: in simulation the loaded cart tips off about 100 backwards and 120 forwards, never off this
 LEVEL = 5.0                                            # mm: the sheet asks for steps over this; lower counts as level
 TALLEST = 400.0                                        # mm: more is a wall or a slip of the pen
 NARROWER = 2.0                                         # m from a ramp's or a door's letter: a width there is its own, not the walk's
@@ -67,6 +68,7 @@ class Found:
     ask: list[str] = field(default_factory=list)       # keeps the lips out until it is answered
     unsure: list[str] = field(default_factory=list)    # read, but with an assumption
     facts: list[str] = field(default_factory=list)     # measured, and nothing the exam takes
+    drops: list[str] = field(default_factory=list)     # beside the walk
 
 
 def read_sheet(path: Path) -> list[tuple[str, str]]:
@@ -532,6 +534,7 @@ def report(answers: dict[str, str], found: Found, walks: list[str], gps: dict) -
     lines += listed("In the exam as well", ([f"the walk is {found.width:.2f} m wide (middle of the widths)"] if found.width else [])
                     + [f"a {q['kind']} at {q['s']:g} m, {abs(q['side_m']):g} m to the {'left' if q['side_m'] > 0 else 'right'} of the middle" for q in found.narrow])
     lines += listed("Read with an assumption: check these", found.unsure)
+    lines += listed("Drops beside the walk, which the exam does not have", found.drops)
     lines += listed("The heights as they were written, left/middle/right", as_written(answers))
     lines += listed("Measured, and nothing the exam takes", found.facts)
     lines += listed("The phone's recordings", walks)
@@ -571,6 +574,11 @@ def with_notes(answers: dict[str, str], said: loose.Notes, found: Found) -> dict
     return {**smooth, **said.answers, **{k: v for k, v in answers.items() if v}}
 
 
+def drops(said: loose.Notes) -> list[str]:
+    """What lies lower beside the walk, the deepest first"""
+    return [f"{where}, {side}: {mm:g} mm" + (". DEEP: the loaded cart may tip off it (simulation)" if mm > DEEP else "") for where, mm, side in sorted(said.drops, key=lambda q: -q[1])]
+
+
 def pinned(path: Path, line, answers: dict[str, str], found: Found) -> dict[str, tuple[float, float]]:
     pins, about = phone.pins(path, line)
     used = {f"{t}.{n}" for t in ("step", "thing") for n in numbers(answers, t)}
@@ -588,6 +596,7 @@ def main() -> int:
     answers, said = sheets(args.sheet, args.fix, found), loose.read(args.notes, line) if args.notes else None
     if said:
         answers = with_notes(answers, said, found)
+        found.drops = drops(said)
     pins = pinned(args.pins, line, answers, found) if args.pins else {}
     lips(answers, pins, found, said)
     widths(answers, found, said)
