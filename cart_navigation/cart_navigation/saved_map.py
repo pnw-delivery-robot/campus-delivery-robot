@@ -12,6 +12,8 @@ import small_gicp
 from cart_perception.sweep3d import rpy_matrix
 from scipy.spatial import cKDTree
 
+from cart_navigation.car_parks import CarParks
+
 MAP_GRID, CLOUD_GRID = 0.20, 0.25                      # m: one point is kept in a cell of this size
 UPRIGHT, FLAT = 0.5, 0.9                               # how far a surface's normal points up: less than this, more than this
 MIDDLE = 1.2                                           # m over the ground: what stands round the cart is looked up from here
@@ -33,9 +35,16 @@ def thinned(points: np.ndarray, grid: float) -> tuple[np.ndarray, np.ndarray]:
 
 def upright_points(points: np.ndarray, roll: float, pitch: float) -> np.ndarray:
     """The points on upright things, thinned and levelled, without what is closer than 0.8 m. points: in base_link."""
+    return upright_faces(points, roll, pitch)[0]
+
+
+def upright_faces(points: np.ndarray, roll: float, pitch: float) -> tuple[np.ndarray, np.ndarray]:
+    """The same points, and for each the direction it faces, flat."""
     kept, facing = thinned(points, CLOUD_GRID)
-    p = kept[np.abs(facing[:, 2]) < UPRIGHT] @ rpy_matrix(roll, pitch, 0.0).T
-    return p[np.hypot(p[:, 0], p[:, 1]) > .8]
+    up = np.abs(facing[:, 2]) < UPRIGHT
+    p, n = (q[up] @ rpy_matrix(roll, pitch, 0.0).T for q in (kept, facing))
+    far = np.hypot(p[:, 0], p[:, 1]) > .8
+    return p[far], n[far][:, :2] / np.linalg.norm(n[far][:, :2], axis=1)[:, None]
 
 
 def _windows(p: np.ndarray, r: np.ndarray) -> np.ndarray:
@@ -57,15 +66,17 @@ def seen_from(points: np.ndarray, lidar: np.ndarray, roll: float, pitch: float) 
 
 
 class SavedMap:
-    """points: (N, 3) in campus coordinates"""
+    """points: (N, 3) in campus coordinates; car_parks: what stands low in them is left out, on the map and in every cloud"""
 
-    def __init__(self, points: np.ndarray):
+    def __init__(self, points: np.ndarray, car_parks: CarParks | None = None):
         p, facing = thinned(points, MAP_GRID)
         up, flat = np.abs(facing[:, 2]) < UPRIGHT, np.abs(facing[:, 2]) > FLAT
+        ground = self._lowest(p[flat])
+        self.ground_z, self.ground, self.car_parks = ground[:, 2], cKDTree(ground[:, :2]), car_parks
+        if car_parks is not None:
+            up[up] = ~car_parks.hold(p[up], self.ground_z[self.ground.query(p[up][:, :2])[1]])
         self.points, self.normals = p[up], facing[up][:, :2] / np.linalg.norm(facing[up][:, :2], axis=1)[:, None]
         self.tree = cKDTree(self.points)
-        ground = self._lowest(p[flat])
-        self.ground_z, self.ground = ground[:, 2], cKDTree(ground[:, :2])
 
     @staticmethod
     def _lowest(flat: np.ndarray) -> np.ndarray:

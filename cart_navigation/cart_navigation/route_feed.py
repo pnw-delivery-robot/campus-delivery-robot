@@ -9,7 +9,7 @@ Start check: both costmaps really show the walk map, the lidar's points and the 
 known, and the cart stands at the start of the route and looks along it: it never turns round by itself, someone walks beside it.
 A program can miss the walk map while it starts; then Nav2 is reset once. After 40 s of waiting a person is called.
 
-While the position isn't sure the cart stands, and after 30 s of that a person is called. When Nav2 finds no way to a goal, up to
+While the position isn't sure the cart stands, and after `unsure_for` s of that, 30 unless the launch file says otherwise, a person is called. When Nav2 finds no way to a goal, up to
 four others a little nearer or farther are tried first.
 
 Whatever ends the trip also cancels Nav2's goal, so "needs a person" means that the cart stands. If this program dies, the cart
@@ -42,7 +42,7 @@ AHEAD, FARTHEST, AGAIN = 8.0, 10.5, 4.5                # m: how far ahead a goal
 NEAR_END = 1.4                                         # m: so near to the end of the route is good enough when there is no way closer
 START_OFF, START_TURNED = 1.0, math.radians(60)        # so far from the route's start, or turned so far, a trip does not begin
 LISTEN_AGAIN, RESET, GIVE_UP = 9.0, 13.0, 40.0         # s of waiting at the start
-SURE_AGAIN, UNSURE_FOR = 1.0, 30.0                     # s: so long sure before the cart goes on; so long unsure before a person is called
+SURE_AGAIN, UNSURE_FOR = 1.0, 30.0                     # s: so long sure before the cart goes on; so long unsure before a person is called, if the launch file says nothing else
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 COSTMAPS = {"local": "/walk_map", "global": "/walk_map_wide"}
 
@@ -68,6 +68,7 @@ class RouteFeed(Node):
         self.tf_listener = TransformListener(self.tf, self)
         self.state, self.number, self.goal_handle = "", 0, None
         self.listened_again = self.was_reset = False
+        self.unsure_for = self.declare_parameter("unsure_for", UNSURE_FOR).value
         self._new_trip()
         self.create_timer(.25, self._tick)
 
@@ -213,7 +214,7 @@ class RouteFeed(Node):
                 if self.goal_handle is not None:
                     self.goal_handle.cancel_goal_async()
                 self._say("standing: not sure where the cart is")
-            elif now - self.unsure_since > UNSURE_FOR:
+            elif now - self.unsure_since > self.unsure_for:
                 self._end("needs a person: not sure where the cart is")
         elif self.unsure_since is not None:
             self.sure_since = self.sure_since or now
