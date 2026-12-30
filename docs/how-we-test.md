@@ -34,7 +34,7 @@ It works in both directions. A real test gives a number, such as how hard the br
 | Does it see a bench or a table? | simulated in Gazebo with a perfect sensor: 14 of 14 kinds | a plank at seat height, in sun and at night ([roadmap](roadmap.md), gate 2) | it stops. **No distance written yet** |
 | Does it stop when a sensor goes silent? | code tests: told to stop within 0.3 to 0.55 s | unplug each sensor in turn, wheels in the air | **not written yet** |
 | Does it know where it is? | simulated with a made-up lidar, wheels and GPS: within 0.5 m in 45 of 47 runs | record one drive along the route with the 3D LiDAR and a GPS receiver, then run the position program on the recording | **not written yet** |
-| Does it drive the whole route? | simulated in Unity, empty campus, told its true position; and 2 of 2 times with Nav2 finding its own position in a light simulator | SULB to Calumet Hall with a person beside it (gate 5) | ten runs in a row without a touch |
+| Does it drive the whole route? | simulated in Unity, empty campus, told its true position; and 2 of 2 times with Nav2 finding its own position in a light simulator. With everything that can go wrong, 32 of 100 in [the trip exam](reports/2026-12-30-trip-exam/README.md) | SULB to Calumet Hall with a person beside it (gate 5) | ten runs in a row without a touch |
 
 ### These need a measurement, not a test
 
@@ -78,6 +78,7 @@ run it again.
 | **Unity**, the simulator of record (D-022) | the campus at 1:1: the route, curbs, ramps, grass, braking | anything about sensors. Slow lips and hard tipping still fail their own tests |
 | **MuJoCo and our own top view** | the failure tests, in both, so that one simulator's mistake shows; the tipping study of 30 December used MuJoCo only | the frozen test's versions are not in this repo, and their steering is not the cart's own software |
 | **A light simulator for [`cart_navigation`](../cart_navigation/README.md)** | the real Nav2, safety monitor and position program, with a made-up lidar, wheels, GPS and people | anything about a real LiDAR or real GPS. It is not in this repo |
+| **The trip exam's own simulator** ([`exam/`](../exam/README.md)) | the whole trip in real time with the cart's real programs: slab edges, shoves, GPS gaps and lies, moved cars, people | how often those things happen here: every number of them is a guess |
 | **SUMO** | people walking between classes | how many people there really are |
 | **Gazebo**, finished in December | history. For seeing and stopping it is still the only evidence | nothing about Unity |
 

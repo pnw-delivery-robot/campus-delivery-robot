@@ -18,11 +18,11 @@ teleop and command mux.
 
 ## 1. Read the log first, update it last
 
-Before doing anything: read `log/STATUS.md`, `log/BLOCKERS.md`, the newest ~10 entries in `log/LOG.md`, and any
-relevant `log/DECISIONS.md` items. Do not redo work the log says is done. Do not reopen a recorded decision
+Before doing anything: read `log/STATUS.md`, `log/BLOCKERS.md`, the newest ~10 files in `log/entries/` (fewer than ten? go on at
+the top of `log/LOG.md`), and any relevant `log/DECISIONS.md` items. Do not redo work the log says is done. Do not reopen a recorded decision
 without writing down why.
 
-Before finishing: add a `log/LOG.md` entry (newest on top), update `log/STATUS.md` and `log/state.yaml`, and add
+Before finishing: add a log entry (a new file `log/entries/YYYY-MM-DD-HHMM-what.md`), update `log/STATUS.md` and `log/state.yaml`, and add
 any new blocker or decision, **in the same pull request as the work**. "Wrote the code" is `in progress`.
 `working` or `verified` needs linked evidence: a test output, a plot, a screenshot.
 

@@ -36,7 +36,7 @@ cad server start
    ```
    Look at every compare image. A change you did not intend is a bug.
 4. **Regenerate the sim model** if geometry or sensors changed: follow the `cad-to-sim` skill.
-5. **Summarize** in the PR and in `log/LOG.md`: what changed, check results (copy the numbers from
+5. **Summarize** in the PR and in the log entry (`log/entries/`): what changed, check results (copy the numbers from
    `cad/checks.json`), and the render compare images.
 
 ## Checks that exist (cad/src/checks.py)

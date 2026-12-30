@@ -61,7 +61,8 @@ curb runs drove off the edge before these rules and none after.
 **What is not:**
 
 - It has never run on a cart, and how hard the real cart brakes is assumed.
-- In simulation it still stops for nothing about 75 times per 100 m with people beside it.
+- In simulation it still stops for nothing 21 to 58 times per 100 m with people beside it, depending on how noisy the sensors are guessed to be. Three
+  rules against it were tried on 30 December and thrown away, because each missed something real ([report](reports/2026-12-30-false-stops/README.md)).
 - Nothing looks behind the cart.
 
 The details: [cart_perception](../cart_perception/README.md). Driving it by hand: [drive-by-hand.md](drive-by-hand.md). Finding out why it
@@ -123,7 +124,7 @@ radio pair.
 ## Tested, simulated or only calculated
 
 - **Tested on real hardware: nothing.** Program tests run on a computer: motor driver, start test and brake watch (`cart_base/`, 104), seeing and stopping (`cart_perception/`, 311), steering and position (`cart_navigation/`, 73). `cart_base` is not connected to the cart's software yet.
-- **Simulated:** driving the route, turning, curbs, furniture, shoves, faults. In the last frozen test of 25 Dec about 32 of 100 whole trips did not arrive without help, and 11 to 16 % of the hard trips failed or were dangerous; the goal is under 5 % ([failure rate](reports/2026-12-25-failure-rate/README.md)). The drawing of 26 Dec was tried on part of those trips and did no worse than that cart; the one of 30 Dec was tried on the 1,500 trips of 24 Dec and fails as often as the one before, about 12 of 100 ([the redrawn cart](reports/2026-12-30-cad-buy-once/README.md), [what tips it](reports/2026-12-30-cad-buy-once/tipping_and_edges.md)). If the walkways are as flat as Jih remembers them (nobody measured), about 95 of 100 simulated trips arrive alone, with steering that exists only in the simulators.
+- **Simulated:** driving the route, turning, curbs, furniture, shoves, faults. The trip exam of 30 Dec, with the cart's real software, lost 68 of 100 whole trips, 4 of them dangerous ([trip exam](reports/2026-12-30-trip-exam/README.md)). In the older frozen test of 25 Dec 11 to 16 % of the hard trips failed or were dangerous; the goal is under 5 % ([failure rate](reports/2026-12-25-failure-rate/README.md)). Both drove the cart from before the redrawing. The drawing of 26 Dec was tried on part of those trips and did no worse than that cart; the one of 30 Dec was tried on the 1,500 trips of 24 Dec and fails as often as the one before, about 12 of 100 ([the redrawn cart](reports/2026-12-30-cad-buy-once/README.md), [what tips it](reports/2026-12-30-cad-buy-once/tipping_and_edges.md)). If the walkways are as flat as Jih remembers them (nobody measured), about 95 of 100 simulated trips arrive alone, with steering that exists only in the simulators.
 - **Checked on the drawing:** 556 parts, none inside another; a tool reaches 176 of 184 screws (eight have no head drawn); everything drawn has a line on the shopping list; the stop circuit with one part broken at a time, and in pairs.
 - **Calculated:** weight, balance, tipping, brakes, motors, battery, arms ([30 Dec](reports/2026-12-30-cad-buy-once/README.md)).
 

@@ -20,7 +20,7 @@ working in; import the next version as a new one.
 7. In Onshape: create a version-named document (`Cart v<version>`), Import → STEP, keep the
    assembly structure. Part names come from the CAD labels (frame, deck, bucket, mast, caster,
    wheel …). Check mass properties after assigning materials in Onshape.
-8. Log it: LOG.md entry with the release link.
+8. Log it: a log entry (`log/entries/`) with the release link.
 
 Automation (Onshape REST API import) is possible later; it needs an API key, which would live in
 the Discord resources channel and GitHub secrets, never in the repo.
@@ -28,4 +28,4 @@ the Discord resources channel and GitHub secrets, never in the repo.
 ## How to verify
 
 The GitHub release has the STEP file, the Onshape document opens with all parts named, and the
-release link is in LOG.md.
+release link is in the log entry.

@@ -1,43 +1,8 @@
 # Log (newest first, never edited after the fact)
 
-## 2026-12-30 (the four pages fit the redrawn cart) · Claude, for Jih · docs/four-pages
-Goal: Jih, 30 Dec: "update everything, ci/cd". Pull request 98 brought up to date with `main`, the redrawn cart (pull request 101) in it. It stays a draft: Jih reads it first.
-Did: `docs/architecture.md` and `docs/current-design.md` stay deleted; what 101 had written there (price, weight, 1.8 hours, no camera, the Jetson over USB, the 3D LiDAR in the Pi's own socket, the
-remote stop that is a drawing) is in the four pages now. Where both had changed a line, the facts are 101's and who decides is Jih's. The note "being redesigned" is gone.
-Also corrected: a gamepad lost while the cart drives itself does not stop it yet; what tips the cart and which edges it gets over; brakes 2.0 times, one alone does not hold.
-Evidence: the checks on links, route numbers, size and speed. Words only: in `params/cart.yaml` only comments differ from `main`.
-Left: the whole-trip exam of 30 Dec (pull request 121) is not in `main`, so the pages still give the failure rate of 25 Dec.
-
-## 2026-12-30 (three reviewers try to break the cart, and what tips it) · Claude, for Jih · cad/buy-once
-Goal: Jih, 30 Dec: "keep trying to break"; "i dont want the robot getting stuck or tipped".
-Did: three reviewers who had not drawn it (four rounds of them in the end) asked 40 hard questions about building it, its strength and its parts and wiring; about 30 were worth a change ([review](../docs/reports/2026-12-30-cad-buy-once/review.md)). Changed in the drawing: room for wires and hands in
-the electronics box, a lid with a drawing and straps, the fan outside, a rib and a sheet in the foam block (its top would have broken under a 5 kg bag), a thicker neck on the 2D LiDAR's stool, a printed switch panel, the stop button 35 mm lower.
-In the lists: the stop loop in two separate cables, motor commands over an isolated serial link, parts for thick wire that were missing. New checks: wire room, board screws, and that the step pictures show today's drawing.
-Simulated: the exam's two tipped trips again, 1,500 trips with the anti-tip wheels in the model for the first time, pushes from every side, 1,000 random slab edges ([study](../docs/reports/2026-12-30-cad-buy-once/tipping_and_edges.md)).
-Round 2, three more reviewers: the stop button faces up now (a slap from the side could tip the empty cart), the rear uprights' lower brackets lie across the cart, straps moved to where the floor is free below (a new check), wires that may never share a sleeve are named, a five-port splitter,
-three better diodes for warm relays.
-Round 3, three more: no gap for a finger beside the turning tyres, a free way for a hand to the stop button, a page to print for each plate, both brakes ordered first. New and not cured: with food in it the cart tips off a kerb of 12 cm or more met at an angle ([sim](../docs/reports/2026-12-30-cad-buy-once/sims/drops.py)).
-Round 4, the last, three more: a ring inside each wheel so that no finger goes through its openings, screws for relay K1, the right crimped leads, FRONT and TOP on every printed plate, how to move a dead cart; backwards it tips off a 10 cm drop.
-Then every price looked up at a shop, and the drawing held against what the shops sell: the bumper foam on sale is 29 g heavier than drawn, the wires with their sleeves 20 g, the large washers 19 g lighter (1.3 mm thick, not 2). To stay at 2.00 the two curb-sensor blocks
-became hollow (26 g; they carry a board of 1 g and still hold 2.1 times a 50 N push, by finite elements). `budget_check.py` counts only the guessed part of a line.
-Evidence, on paper and in simulation only: 3,357 USD (223 more: parts that were missing, and real prices); 20.56 kg; tipping 1.60; two brakes 2.00, 10 g to spare; 0 of 1,500 trips tipped; a steady push of 65 to 85 N at the box's rim does tip it; edges to 20 mm crossed when moving.
-Next: the route keeps half a metre from every drop over 8 cm; the wiring goes to electrical for review; somebody measures the slab edges on the route.
-
-## 2026-12-30 (the real circuit boards in the drawing, brakes back at 2.0) · Claude, for Jih · cad/buy-once
-Goal: Electrical's three boards have their sizes: put them in the drawing instead of the stand-ins, with the wires of relay K12 and the second brake resistors. Jih, 30 Dec: "keep reviewing the CAD".
-Did: control board 100 x 100 mm, brake board 100 x 94 with a capacitor that stands 64 mm high, radio stop board 90 x 62 on the floor in front, its antenna clear of metal (a new check). The contactor, the RoboClaw, K6, D1, the fan,
-the GPS board and the 3D LiDAR's converter moved for them. The wire list follows Electrical's drawing of 30 Dec and has the same numbers. Two older board files are marked "do not order": their relays are mirrored.
-With 0.14 kg more wire the brakes fell to 1.98. Taken out: the solid middle of the foam block (0.10 kg) and the third foot of the 2D LiDAR's stool with its rail and two brackets (0.10 kg). Corrected in the weight sum: fuse block 0.34 kg (a shop's
-page) for 0.30, the 2D LiDAR and printed mounts 0.28 for 0.35 (its parts add up to that).
-Evidence, on paper only: 3,134 USD; 20.54 kg; tipping 1.61; two brakes 2.00, 33 g to spare; `cad/src/check_all.py`, `tools/check_cart.py`. Nothing built or weighed.
-
-## 2026-12-30 (the cart redrawn to cost 3,500 USD) · Claude, for Jih · cad/buy-once
-Goal: Jih, 29 Dec: "we have areal budget constraint and you blew it off so much, RE DO THE CAD AND EVERYTHING TO NOT GO OVER"; 30 Dec, asked if the lab can lend the tools, a band saw and a drill press: "yes tools are ok".
-Did: the cart drawn again for what it may cost, tools and every stop included. One kind of rail from ten 1 m bars, posts screwed straight to the frame, every plate from two sheets for a band saw and a drill press,
-a 130 mm foam block in the front of the cargo box, the 15 Ah battery, the brakes drawn the way their maker's drawing shows, places for the GPS board, the borrowed Jetson and the remote stop. No camera and no lights in the first build.
-`docs/parts-list.csv` is the shopping list; `tools/budget_check.py`, also in `tools/check_cart.py`, fails over 3,500 USD, on a line without a price, and when the drawing needs a part no line buys.
-Evidence, on paper only: 3,125 USD, about 640 in lines with a guess; 20.57 kg (was 22.51); tipping 1.58 (was 1.12, aim 1.5); two brakes 2.00 (was 1.86, aim 2, nothing to spare); `cad/src/check_all.py` and `tools/check_cart.py` pass (not run: the boards' KiCad check, Unity's). Two other agents attacked it (`review.md`): nine faults, fixed or written down. In the 24 Dec simulation it fails as often as the cart before (12.2 and 12.1 % of 1,500 trips). Nothing built or weighed.
-Not done: the frozen exam on this cart; the remote stop's design; everything in the page of guesses, `docs/reports/2026-12-30-cad-buy-once/`.
+**New entries go into a file of their own in [`entries/`](entries/), one per pull request, named `YYYY-MM-DD-HHMM-what.md` (UTC).** This page is
+closed since 30 Dec 2026: every pull request wrote at its top, so every merge made all the others clash.
+The newest ten: `ls -r log/entries/*.md | head -10 | xargs tail -n +1`. What came before is below.
 
 ## 2026-12-30 (the kerb check gives one figure on every computer) · Claude, for Jih · fix/kerb-same-everywhere
 Goal: the campus check failed pull requests by chance: on one map 2.51 or 2.61 % guessed kerbs, limit 2.6 % then, depending on the computer GitHub gave it.
@@ -205,29 +170,6 @@ Goal: Jih chose "Merge both to main" on 30 Dec for round 6 (this repository and 
 Did: joined with main at ddb6b2e, then at 7cbf41e (pull request 100: comments, settings and unused parts; the campus build does not read them). Clashes only in three Unity pages, this log, the status page and `state.yaml`: main's pages kept, every log entry of both sides kept.
 Evidence, SIMULATION ONLY: campus built again from the joined version and every check outside Unity run on it. Unity ran round 6 on 27 Dec, before the join, and round 7, which contains this join, on 30 Dec.
 Known: `Grass_HoldsTheCartBackAndItGetsBackOntoTheWalk` is red with the 22.5 kg cart; Jih allowed a short motor burst for one part of it, which follows with round 7. The route map's ids changed: whoever loads it (Andre's rerouting) must take the new file.
-
-## 2026-12-29 (the four pages brought up to date with steering and position) · Claude, for Jih · docs/four-pages
-Goal: Jih, 29 Dec: "Yes, update both", to bringing pull requests 98 and 100 up to date with `main`. Jih still reads this one before it merges.
-Did: `main` merged in. `docs/architecture.md` stays deleted; what pull requests 91 and 95 had put there and in the old tables is now in the four pages:
-position and Nav2 steering exist in `cart_navigation/`, simulation only, and nothing on the real cart feeds them. `README.md` still called position and the
-motor driver "missing"; each now has its real level.
-Evidence: `tests/docs_links_check.py`, the route, speed and size checks, `tools/quality/check.py`. Words only: no code or number changed. Unity not run.
-Left: no pass line exists for the position program on a real recording; that is Jih's to set.
-Later the same day: Jih's changes of 29 Dec, as Jih's agent passed them on: $3,500 in all without tax and shipping, Jih makes every decision and the teams review, the cart must
-work without the Jetson. Those lines are corrected in the pages, `log/STATUS.md` and `log/BLOCKERS.md`. The cart is being redesigned, so parts, weight and wiring are not
-touched: the pages carry a note. Open: what happens if a Pi 5 is too slow, since the way out through the Jetson is gone.
-
-## 2026-12-27 (four main pages for the docs) · Claude, for Jih · docs/four-pages
-Goal: Jih, 27 Dec (UTC): "make the documents human readable, easy to find and well documented for anyone to reference", and "these rigurous
-testings for sim will be converted to irl?". Jih chose four main pages and sees them before they merge.
-Did: new `docs/how-we-test.md`: which simulation tests become real tests, with pass lines, and which do not. `docs/how-it-works.md`,
-`docs/cart-explained.md` and `docs/roadmap.md` took in `docs/architecture.md`, `docs/current-design.md` and what still holds in
-`docs/design-v2.md`. The first two are gone; the third is now `docs/reports/2026-12-02-bare-bones-design/`, with its sources.
-Also: the wiki said `main` is protected (it is not) and left out the drivetrain repo.
-Evidence: `tests/docs_links_check.py`, the route, speed and size checks. Words only: no code, number or test changed.
-Left: no pass line exists for unplugging a sensor or for the distance to a bench; new tests wait for Jih.
-`log/STATUS.md` opened with one paragraph of old updates about 1,500 words long; it now points here, where those entries are.
-Older entries and dated reports still name the three old pages; they are not edited.
 
 ## 2026-12-27 (stale code, comments and settings) · Claude, for Jih · clean/stale
 Goal: Jih, 27 Dec (UTC): "look everywhere for stale code, stale everything, bad info anything". This is the code; the pages are another pull request.
