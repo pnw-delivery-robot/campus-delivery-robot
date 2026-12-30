@@ -46,7 +46,7 @@ class ResetPins:
         os.close(self.fd)
 
 
-def find_chip(folder: Path = Path("/dev")) -> int:
+def find_chip(folder: Path = Path("/dev")) -> int:       # copy on purpose: the stop circuit has its own, so that no change for the curb sensors ever reaches it
     seen = []
     for path in sorted(folder.glob("gpiochip*")):
         fd = os.open(path, os.O_RDWR)

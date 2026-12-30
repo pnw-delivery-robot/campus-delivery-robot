@@ -13,15 +13,12 @@ The answer to every doubt about a sensor is "no ground" twice and then silence: 
 """
 from __future__ import annotations
 
-import os
 import math
+import os
 import time
 from contextlib import suppress
-from pathlib import Path
 
 import rclpy
-import yaml
-from ament_index_python.packages import get_package_share_directory
 from nav_msgs.msg import Odometry
 from rclpy.duration import Duration
 from rclpy.node import Node
@@ -31,6 +28,7 @@ from std_msgs.msg import String
 
 from cart_perception import messages
 from cart_sensors import i2c_bus, reset_pins
+from cart_sensors.cart_file import sensor
 from cart_sensors.tof_core import OWN, Door, Flat, Mount, Pair, Rules, Side, expected, judge, sight
 from cart_sensors.vl53l1x import ACROSS, FARTHEST, ZONES
 
@@ -44,15 +42,10 @@ JUMP = 0.5                                             # s between two /odom tha
 UNKNOWN = "nobody has measured it on a flat floor yet: measure_flat"
 
 
-def cart() -> dict:
-    """sensors.tof of params/cart.yaml. `flat` may be added there: flat: {left: top 0.447 0.667, right: top 0.447 0.667}, as measure_flat prints it"""
-    return yaml.safe_load((Path(get_package_share_directory("cart_description")) / "params/cart.yaml").read_text())["sensors"]["tof"]
-
-
 class TofNode(Node):
     def __init__(self):
         super().__init__("tof", start_parameter_services=False)
-        known = cart()
+        known = sensor("tof")      # `flat` may be added there, as measure_flat prints it: {left: top 0.447 0.667, right: top 0.447 0.667}
         ask = lambda name, value: self.declare_parameter(name, value).value
         self.bus_path = ask("bus", i2c_bus.PATH)
         self.gpio = {side: ask(f"reset_{side}", pin) for side, pin in PINS.items()}
