@@ -12,8 +12,9 @@ import numpy as np
 
 CELL, X0, X1, Y1 = 0.15, -0.90, 6.0, 3.0               # metres: the grid from behind the cart to 6 m ahead
 NX, NY = round((X1 - X0) / CELL), round(2 * Y1 / CELL)
-NZ = 7                                                 # height cells over the ground, CELL each
 NEAR = 2                                               # cells: how far a cell looks for ground that is already known
+WIDE = NY + 2 * NEAR                                   # cells in a row of the grid, with a border of empty ones on both sides
+NZ = 7                                                 # height cells over the ground, CELL each
 SOLID = 0.003                                          # m2 of something solid that must be there: 6 x 5 cm seen square on
 THING, TOO_HIGH = 0.08, 1.0                            # m over the ground: lower is ground, higher passes over the cart
 STEP = 0.05                                            # m: a drop or a step is passed on from here
@@ -42,6 +43,11 @@ class LocalGround:
         i, j = np.meshgrid(np.arange(NX), np.arange(NY), indexing="ij")
         ring = np.maximum(np.maximum(i0 - i, i - i1), np.maximum(j0 - j, j - j1)).clip(0)        # 0 round the cart's outline
         self.rings = [np.nonzero(ring == k) for k in range(ring.max() + 1)]
+        # for _follow_ground, worked out once: the cells round a cell, one row each, and where every ring's cells and theirs lie in a flat grid
+        da, db = np.array([(a, b) for a in range(-NEAR, NEAR + 1) for b in range(-NEAR, NEAR + 1)]).T[:, :, None]
+        self.closeness, self.steps = da * da + db * db + .25, np.hypot(da, db)
+        flat = [(a + NEAR) * WIDE + b + NEAR for a, b in self.rings]
+        self.cells = [(cell, cell + da * WIDE + db) for cell in flat]
         self.old_edges: list[np.ndarray] = []
         self.old_things: list[np.ndarray] = []
 
@@ -83,18 +89,14 @@ class LocalGround:
 
     def _follow_ground(self, low, high, top, count) -> tuple[np.ndarray, np.ndarray]:
         """-> the ground's height in every cell, and which cells are a drop or a step"""
-        size = NX + 2 * NEAR, NY + 2 * NEAR            # a border of empty cells keeps the neighbour sums simple
-        g, sure, edge = np.zeros(size), np.zeros(size), np.zeros((NX, NY), bool)
-        a, b = self.rings[0]
-        sure[a + NEAR, b + NEAR] = 1.0                 # the wheels stand on z = 0
-        around = [(da, db) for da in range(-NEAR, NEAR + 1) for db in range(-NEAR, NEAR + 1)]
-        for a, b in self.rings[1:]:
-            i, j = a + NEAR, b + NEAR
-            weight, height, far = np.zeros(len(a)), np.zeros(len(a)), np.full(len(a), 9.0)
-            for da, db in around:
-                w = sure[i + da, j + db] / (da * da + db * db + .25)
-                weight, height = weight + w, height + w * g[i + da, j + db]
-                far = np.where(sure[i + da, j + db] > 0, np.minimum(far, np.hypot(da, db)), far)
+        size = (NX + 2 * NEAR) * WIDE                  # the border of empty cells keeps the neighbour sums simple
+        g, sure, edge = np.zeros(size), np.zeros(size), np.zeros((NX, NY), bool)        # new ones every turn: run() keeps the last edges
+        sure[self.cells[0][0]] = 1.0                   # the wheels stand on z = 0
+        for (a, b), (here, around) in zip(self.rings[1:], self.cells[1:], strict=True):
+            known = sure[around]
+            w = known / self.closeness
+            weight, height = np.add.reduce(w, 0), np.add.reduce(w * g[around], 0)       # row by row: another order rounds differently
+            far = np.where(known > 0, self.steps, 9.0).min(0)
             expected = height / np.maximum(weight, 1e-9)
             reach = self.slope * CELL * 1.6 * far + self.tolerance
             lo, hi, n = low[a, b], high[a, b], count[a, b]
@@ -103,9 +105,9 @@ class LocalGround:
                 drop = (n >= 2) & (hi < expected - np.maximum(reach, STEP)) & (top[a, b] < expected - reach) & (hi - lo < .06)
                 step = (n >= 3) & (lo > expected + np.maximum(reach, STEP)) & (lo < expected + .25) & (hi - lo < .04)
             edge[a, b] = drop | step
-            g[i, j] = np.where(ground, lo, expected)
-            sure[i, j] = np.where(ground, np.minimum(n, 4) / 4, np.where(weight > 0, np.minimum(.05, weight), 0.0))
-        return g[NEAR:-NEAR, NEAR:-NEAR], edge
+            g[here] = np.where(ground, lo, expected)
+            sure[here] = np.where(ground, np.minimum(n, 4) / 4, np.where(weight > 0, np.minimum(.05, weight), 0.0))
+        return g.reshape(-1, WIDE)[NEAR:-NEAR, NEAR:-NEAR], edge
 
     def _unsure(self, p: np.ndarray, key: np.ndarray, h: np.ndarray) -> np.ndarray:
         """Points over the ground that are not a thing. The idea is that of the radius filters used against snow (DROR): a solid
