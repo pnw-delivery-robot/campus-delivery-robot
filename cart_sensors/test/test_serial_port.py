@@ -1,4 +1,5 @@
 """The port against a pretend terminal of the kernel's. No hardware."""
+import contextlib
 import os
 import time
 
@@ -14,10 +15,8 @@ def ends():
     path = os.ttyname(program)
     os.close(program)
     yield device, path
-    try:
+    with contextlib.suppress(OSError):  # the test pulled the cable
         os.close(device)
-    except OSError:
-        pass                                             # the test pulled the cable
 
 
 def test_bytes_pass_both_ways_untouched(ends):

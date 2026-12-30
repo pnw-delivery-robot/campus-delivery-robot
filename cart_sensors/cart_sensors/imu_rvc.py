@@ -6,7 +6,11 @@ Low byte first. It has no turning rate. After a reset it says a few lines of tex
 
 PITCH AND ROLL. The data sheet's words say pitch turns about y and roll about x. Its own example message says the other way round: roll 20.85
 degrees goes with -0.371 g along x. The maker's program (github.com/ceva-dsp/sh2, euler.c) agrees with the example, and so do we: yaw about z,
-then pitch about x, then roll about y. To be checked on the bench (README.md), and imu_core.py stays silent when gravity says otherwise.
+then pitch about x, then roll about y. To be checked on the bench (docs/tilt-sensor.md), and imu_core.py stays silent when gravity says otherwise.
+
+WHICH WAY YAW COUNTS IS OPEN. The same euler.c gives a yaw that FALLS when the chip turns left, as a compass does; the data sheet's words and its example (0.01
+degree) don't settle it. We take it as growing to the left. NOTHING HERE CAN NOTICE IF THAT IS WRONG: gravity says nothing about yaw. The cart would then
+believe that it turns right when it turns left. So nobody drives over this wire before somebody has turned the board by hand (YAW_LEFT).
 """
 from __future__ import annotations
 
@@ -18,6 +22,7 @@ from cart_sensors.imu_core import G, Reading, about, product
 from cart_sensors.serial_port import SerialPort
 
 BAUD, SIZE, PERIOD = 115200, 19, 0.01
+YAW_LEFT = 1                                           # 1: yaw grows when the board, lying flat, is turned left. -1: it falls. A GUESS until the bench, see above
 HEAD = b"\xaa\xaa"
 FIELDS = struct.Struct("<B6h")
 LATENCY = 0.0066 + SIZE * 10 / BAUD                    # s from the movement to the last byte: the data sheet's typical 6.6 ms for this sum at 100 Hz (figure 6-15; for this mode a guess) and the wire
@@ -64,7 +69,7 @@ class Parser:
         if abs(yaw) > 18000 or abs(pitch) > 9000 or abs(roll) > 18000:
             return None
         z, x, y = (math.radians(a / 100) for a in (yaw, pitch, roll))
-        return count, product(product(about(2, z), about(0, x)), about(1, y)), tuple(a * G / 1000 for a in accel)
+        return count, product(product(about(2, YAW_LEFT * z), about(0, x)), about(1, y)), tuple(a * G / 1000 for a in accel)
 
 
 class RvcReader:

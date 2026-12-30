@@ -1,4 +1,4 @@
-"""/imu from the cart's tilt sensor, an Adafruit BNO085. NOT TESTED ON HARDWARE, see README.md.
+"""/imu from the cart's tilt sensor, an Adafruit BNO085. NOT TESTED ON HARDWARE, see docs/tilt-sensor.md.
 
     ros2 run cart_sensors imu                                                    # over I2C, as the wiring is drawn
     ros2 run cart_sensors imu --ros-args -p reader:=rvc                          # over one serial wire

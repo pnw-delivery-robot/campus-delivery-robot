@@ -8,7 +8,8 @@ from collections.abc import Callable
 import pytest
 from fake_bno import GREETING, Cart, Clock, Hub, attitude, rvc
 
-from cart_sensors.imu_core import G, Gate, Reading, about, from_rpy, mounting, product, to_rpy
+from cart_sensors import imu_rvc
+from cart_sensors.imu_core import G, Gate, Reading, about, back, from_rpy, mounting, product, to_rpy, turn
 from cart_sensors.imu_i2c import I2cReader
 from cart_sensors.imu_rvc import Parser, RvcReader
 
@@ -48,6 +49,20 @@ def test_the_data_sheets_own_example_and_gravity_agree_on_which_way_pitch_and_ro
     assert math.dist(gate._up(Reading(0.0, 1, q, None, accel)), (0, 0, math.hypot(*accel))) < .1
     said_in_words = product(product(about(2, 0.0), about(1, math.radians(-1.10))), about(0, math.radians(20.85)))
     assert math.dist(gate._up(Reading(0.0, 1, said_in_words, None, accel)), (0, 0, math.hypot(*accel))) > 5
+
+
+def test_the_makers_own_program_agrees_on_pitch_and_roll_and_not_on_the_way_yaw_counts(monkeypatch):
+    """euler.c of github.com/ceva-dsp/sh2, from orientation to the three angles. Until the bench nobody knows which way the chip's own yaw counts"""
+    def euler_c(w, x, y, z):
+        return (math.atan2(2 * x * y - 2 * w * z, 2 * w * w + 2 * y * y - 1), math.asin(2 * y * z + 2 * w * x),
+                math.atan2(-2 * x * z + 2 * w * y, 2 * w * w + 2 * z * z - 1))
+    angles = math.radians(30), math.radians(-1.1), math.radians(20.85)
+    for way in (1, -1):
+        monkeypatch.setattr(imu_rvc, "YAW_LEFT", way)
+        (_, q, _), = Parser().feed(rvc(1, angles, (0, 0, G)))
+        assert euler_c(*q) == pytest.approx((-way * angles[0], *angles[1:]), abs=1e-3)
+        flat, = Parser().feed(rvc(1, (angles[0], 0, 0), (0, 0, G)))
+        assert to_rpy(flat[1]) == pytest.approx((0, 0, way * angles[0]), abs=1e-3)
 
 
 def test_a_stream_cut_anywhere_gives_the_same_messages():
@@ -183,6 +198,25 @@ def test_bumps_do_not_stop_it():
     assert gaps(sent) == []
 
 
+@pytest.mark.parametrize("shake", [10, 20, 40])
+def test_a_rough_walk_does_not_stop_it(shake):
+    """Shaken up and down 13 times a second. What is cut off must be cut off both ways, or gravity seems to shrink"""
+    rough = lambda i, r: r._replace(accel=(*r.accel[:2], r.accel[2] + shake * math.sin(2 * math.pi * 13 * i / 100)))
+    assert gaps(drive(ride(1000, rough))[1]) == []
+
+
+@pytest.mark.parametrize("way", [(180, 0, 0), (0, 180, 0), (90, 0, 0), (0, -60, 0)])
+def test_a_board_that_sits_upside_down_or_a_cart_that_lies_on_its_side_is_silent(way):
+    """Gravity and orientation agree with each other then, so that rule sees nothing"""
+    seen, noise = from_rpy(*map(math.radians, way)), random.Random(4)
+    flat = turn(back(seen), (0, 0, G))
+    readings = [Reading(50 + i / 100, i % 256, seen, None, tuple(v + noise.gauss(0, .01) for v in flat)) for i in range(300)]
+    gate, sent = drive(readings)
+    assert sent == []
+    assert "leans over 45 degrees" in gate.why
+    assert len(drive(readings, base=mounting(LEVEL_POSE, [math.radians(v) for v in way]))[1]) > 200      # chip_deg says so: all is well
+
+
 # ---- axes and the tilt zero
 def test_a_chip_mounted_any_way_round_gives_the_carts_own_angles():
     want = from_rpy(math.radians(3), math.radians(-5), 1.0)
@@ -192,6 +226,10 @@ def test_a_chip_mounted_any_way_round_gives_the_carts_own_angles():
         gate = Gate(mounting(LEVEL_POSE, rad), 0.0)
         r = gate._on_the_cart(Reading(0.0, 0, seen, None, None))
         assert to_rpy(r.q) == pytest.approx((math.radians(3), math.radians(-5), 1.0), abs=1e-9)
+        felt = turn(back(from_rpy(*rad)), (.1, .2, .5))         # turning and pushed in the cart's axes, told in the chip's
+        r = gate._on_the_cart(Reading(0.0, 0, seen, felt, felt))
+        assert r.gyro == pytest.approx((.1, .2, .5))
+        assert r.accel == pytest.approx((.1, .2, .5))
 
 
 def test_after_measuring_the_level_a_flat_floor_is_flat_whichever_way_the_cart_stands():
@@ -247,6 +285,18 @@ def test_after_the_computer_stood_still_nothing_old_comes_out(wire):
     assert reader.read() == []
     os.write(chip, messages(51, 1))
     assert [r.count for r in reader.read()] == [51]
+
+
+def test_after_a_long_stand_the_whole_store_is_thrown_away(wire):
+    """More waits than one look takes: the rest would come out next time, seconds old and dated as new"""
+    chip, reader = wire
+    for first in range(0, 600, 100):
+        os.write(chip, messages(first, 100))
+    time.sleep(.15)
+    assert reader.read() == []
+    assert reader.read() == []
+    os.write(chip, messages(601, 1))
+    assert [r.count for r in reader.read()] == [601 % 256]
 
 
 def test_a_quiet_wire_waits_little_and_a_pulled_one_is_an_error(wire):

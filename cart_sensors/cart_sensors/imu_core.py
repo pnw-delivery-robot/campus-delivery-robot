@@ -19,12 +19,13 @@ FRESH = 0.05                                           # s: older than this when
 GAP = 0.08                                             # s without a reading: did the chip start anew? A restart takes 0.094 (data sheet, 6.5.3)
 LOST = 0.25                                            # s without a reading: treated as a restart, whatever the counter says
 JUMP = (math.radians(3), math.radians(360))            # rad, and rad/s on top: the wheels turn the cart at 2.5 rad/s at most, falling off a lip is slower too
-FROZEN = 1.0                                           # s with every number exactly the same. See "The same numbers again and again" in README.md
+FROZEN = 1.0                                           # s with every number exactly the same. See "The same numbers again and again" in docs/tilt-sensor.md
 FROZEN_TURNING = 0.5                                   # s with exactly the same orientation while the chip's own gyro says that it turns
 TURNING = 0.05                                         # rad/s: 25 steps of the gyro report, far over its noise
 TILT_OFF = 2.5                                         # m/s2 between gravity as felt and "up" as told, about 15 degrees: 0.55 m/s in a curve gives 0.6
 SETTLE = 1.0                                           # s over which gravity is averaged: bumps are gone after that
-SHOCK = 20.0                                           # m/s2: more than this in one reading counts as this much
+SHOCK = 20.0                                           # m/s2: more than this off gravity in one reading counts as this much, up and down alike: a rough walk shakes both ways
+TIPPED = math.radians(45)                              # a cart that leans more has fallen over, or its board sits another way than chip_deg says
 LEVEL_MAX = math.radians(5)                            # a mounting further off level than this is a fault to repair, not to subtract
 
 
@@ -143,7 +144,8 @@ class Gate:
 
     # ---- over the last second
     def _up(self, r: Reading) -> Vec | None:
-        return turn(r.q, tuple(max(-SHOCK, min(SHOCK, v)) for v in r.accel)) if r.accel else None
+        """The acceleration as the ground sees it: (0, 0, G) when all is well"""
+        return tuple(g + max(-SHOCK, min(SHOCK, v - g)) for v, g in zip(turn(r.q, r.accel), (0.0, 0.0, G))) if r.accel else None
 
     def _follow(self, r: Reading) -> None:
         last = self.last
@@ -167,6 +169,9 @@ class Gate:
             return "the gyro turns and the orientation does not"
         if self.felt and math.dist(self.felt, (0.0, 0.0, G)) > TILT_OFF:
             return "the tilt does not agree with gravity"
+        _, x, y, _ = product(r.q, self.base)
+        if 1 - 2 * (x * x + y * y) < math.cos(TIPPED):
+            return f"it leans over {math.degrees(TIPPED):.0f} degrees: the cart has fallen over, or the board sits another way than chip_deg says"
         return ""
 
     def _on_the_cart(self, r: Reading) -> Reading:
