@@ -73,6 +73,14 @@ in one point. Its GPS lies fill about 1.7 % of the time and half of them creep a
 3 m off. After that come the scatter of the GPS fixes and the size of its errors, both too weak in 48 trips to be sure of. How many cars had changed did not matter any more. So the list for January starts with
 where cars really stand.
 
+**How long may GPS be wrong?** The same 8 quick trips, each with one GPS error of 1 to 5 m made longer and longer. None ended sure of a wrong place.
+
+| The error lasts | 30 s | 60 s | 90 s | 2 minutes | 3 minutes |
+| --- | --- | --- | --- | --- | --- |
+| Arrive, of 8 | 8 | 7 | 8 | 4 | 3 |
+
+The others call a person. The exam's errors last 36 s in the middle and hardly ever more than 90 s, so this is the second thing to measure.
+
 **What still fools it.** 124 planted faults on pieces of 60 m, the same ones with the switches off and on: 33 arrive before and 72 after, 72 call a person before and 46 after, and **19 end sure of a wrong place before, 6 after**. Those six: pushed 1.4 m aside within
 seconds while GPS is gone (4) or wrong (1), and wheels that spin for 4 s while GPS is wrong (1). Somebody has to keep walking beside the cart.
 
