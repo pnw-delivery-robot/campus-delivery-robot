@@ -46,7 +46,8 @@ This is a sum, not a run: it takes the causes as independent of each other.
 - **Shoves:** how hard and how often people push a cart like this one.
 
 So the order of the causes can change when the walk is measured. How the cart behaves when it meets such
-a thing was seen in the simulation; how often it meets one is the guess. The one behaviour that needs no guess is the kerb ramp: it is on every trip, and 2 of 100 ended there.
+a thing was seen in the simulation; how often it meets one is the guess. The kerb ramps are on every trip, and 2 of 100 ended at the first one; their slope is the
+campus model's, not measured either.
 
 ## The ranking was made twice
 
