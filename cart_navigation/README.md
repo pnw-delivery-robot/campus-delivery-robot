@@ -84,11 +84,7 @@ python tools/unity_look/build_all.py --skip-checks --out /tmp/unity_campus --wor
 python tests/walk_maps_check.py --truth /tmp/unity_campus --from /tmp/unity_work
 ```
 
-**The committed file was not made with a full install.** The computer that made it had no `opencv`, `trimesh`, `pygltflib` and no `contourpy` beside `shapely`, so
-small stand-ins took their place. We expect the same map from a full install, for these reasons: `contourpy` was the real one, asked in another Python; `opencv` only
-finds parked cars, which the map leaves out; `pygltflib` only writes the 3D file of the furniture, which the map does not read; `trimesh` changes nothing. Built
-twice there, the ground came out the same to the byte. Other versions of `shapely`, `scipy` or `Pillow` may move an edge by a cell (0.05 m). **Nobody has
-tried it.** Whoever has the full install: make the map once more, run the two lines above, and commit the new file if it differs.
+The committed file was made on a full install, with the packages that GitHub uses. A first one, made with small stand-ins for four of them, had the same 17 million cells in both maps.
 
 If `walk_maps` dies, the launch file starts it again after 3 s and it sends both maps once more. Nav2 keeps the old ones until then (tried, with a cart that stands).
 
