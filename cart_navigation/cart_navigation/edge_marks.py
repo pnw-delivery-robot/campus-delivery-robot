@@ -49,27 +49,23 @@ class EdgeMarks:
             self.taken = [*self.taken, *(e for e in self.away if self._in_time(e, pose))][-20:]
         self.stood = self.stood + dt if stuck and self.stood < WAITED + LIFTED else 0.0
         lifted, self.away = self.stood > WAITED, []
-        out = []
-        self.marked, before = [], self.marked
-        for e in edges:
-            can = -e.height <= self.drops + UNSURE if e.height < 0 else e.height <= self.climbs + UNSURE
-            if can and (-SHALLOW <= e.height <= LOW or any(e is q for q in self.taken)):      # taken, but too high after all: a wall again
-                continue
-            if not (any(e is q for q in before) or self._in_time(e, pose)):
-                continue
-            room = self._room(e, walk)
-            if can and lifted:
-                self.away.append(e)
-                continue
-            if can and not any(room):                  # none, or not seen yet. A wall that stands already stays: the end is only hidden for a moment
-                if not (any(e is q for q in before) and any(self.rooms[id(e)])):      # or a wall only because it was read too high at first
-                    continue
-                room = self.rooms[id(e)]
-            self.marked.append(e)
-            self.rooms[id(e)] = room
-            out.append(_wall(e, *room))
-        self.rooms = {id(e): self.rooms[id(e)] for e in self.marked}
-        return np.vstack(out) if out else np.empty((0, 2))
+        matter = [e for e in edges if not (self._can(e) and (-SHALLOW <= e.height <= LOW or _among(e, self.taken)))]      # taken, but too high after all: a wall again
+        matter = [e for e in matter if _among(e, self.marked) or self._in_time(e, pose)]
+        if lifted:
+            self.away = [e for e in matter if self._can(e)]
+        rooms = {id(e): self._room_or_last(e, walk) for e in matter if not _among(e, self.away)}
+        self.marked = [e for e in matter if id(e) in rooms and (any(rooms[id(e)]) or not self._can(e))]
+        self.rooms = {id(e): rooms[id(e)] for e in self.marked}
+        return np.vstack([_wall(e, *self.rooms[id(e)]) for e in self.marked]) if self.marked else np.empty((0, 2))
+
+    def _can(self, e: Edge) -> bool:
+        """Can the cart drive over it?"""
+        return -e.height <= self.drops + UNSURE if e.height < 0 else e.height <= self.climbs + UNSURE
+
+    def _room_or_last(self, e: Edge, walk) -> tuple[bool, bool]:
+        """Where there is room beside it. The end of an edge that the cart can take may be hidden for a moment: then what was seen before counts"""
+        room = self._room(e, walk)
+        return self.rooms.get(id(e), room) if self._can(e) and not any(room) else room
 
     def _in_time(self, e: Edge, pose) -> bool:
         turned = abs((e.normal - pose[2] + math.pi) % (2 * math.pi) - math.pi)
@@ -83,6 +79,10 @@ class EdgeMarks:
         looks shorter than it is"""
         beyond = np.arange(STEP, ROOM + .01, STEP)
         return tuple(level and bool(walk(_along(e, end + way * beyond)).all()) for end, way, level in ((e.left, 1, e.level_left), (e.right, -1, e.level_right)))
+
+
+def _among(e: Edge, some: list[Edge]) -> bool:
+    return any(e is q for q in some)
 
 
 def _along(e: Edge, v: np.ndarray) -> np.ndarray:

@@ -28,8 +28,7 @@ def turns(height: float, at: float = 5.0, left: float = 3.0, slope: float = 0.0,
         r, beyond = LIDAR / sink, (LIDAR - height) / sink                      # on the ground before the edge, and on that behind it
         face, there = (at - x0) / ahead, beyond * side < left
         r = np.where(there & (x0 + beyond * ahead > at) & (x0 + r * ahead > at), beyond, np.where(there & (x0 + r * ahead > at), face, r))
-        x, y = x0 + r * ahead, r * side
-        r = np.where(x > 4.0, (LIDAR + slope * (4.0 - x0)) / (sink + slope * ahead), r) if slope else r
+        r = np.where(x0 + r * ahead > 4.0, (LIDAR + slope * (4.0 - x0)) / (sink + slope * ahead), r) if slope else r
         if thing:                                      # a box: whatever would land behind its front ends there
             hit = (3.2 - x0) / ahead
             r = np.where((hit > 0) & (hit < r) & (np.abs(hit * side - .8) < .3), hit, r)
