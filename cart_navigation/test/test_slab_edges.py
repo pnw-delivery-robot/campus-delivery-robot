@@ -158,3 +158,28 @@ def _sources(s: dict) -> list[bool]:
     monitor = s["collision_monitor"]["ros__parameters"]
     assert "/nav/edges" not in str(monitor)            # an edge changes the way, never whether the cart may drive
     return out
+
+
+def test_an_edge_that_turns_out_too_high_is_a_wall_even_after_it_was_to_be_driven_over():
+    marks, e = EdgeMarks(.028, .024, .13), Edge(2.5, 0.0, 0.0, .025, .2, -1.7, 30.0, True, False)
+    for stuck in [True] * 45 + [False]:
+        marks.walls([e], (0, 0, 0), lambda p: np.abs(p[:, 1]) < 1.3, stuck, .2)
+    assert marks.taken and not len(marks.walls([e], (0, 0, 0), lambda p: np.abs(p[:, 1]) < 1.3, False, .2))
+    e.height = .045
+    assert len(marks.walls([e], (0, 0, 0), lambda p: np.abs(p[:, 1]) < 1.3, False, .2))
+
+
+def test_an_edge_over_the_whole_walk_is_a_wall_only_while_it_reads_too_high():
+    marks, e = EdgeMarks(.028, .024, .13), Edge(2.5, 0.0, 0.0, .031, 1.7, -1.7, 30.0, False, False)
+    assert len(marks.walls([e], (0, 0, 0), lambda p: np.abs(p[:, 1]) < 1.3, False, .2))
+    e.height = .025
+    assert not len(marks.walls([e], (0, 0, 0), lambda p: np.abs(p[:, 1]) < 1.3, False, .2))
+
+
+def test_turns_without_ground_after_some_with_ground_are_no_crash():
+    finder, g = SlabEdges(), np.random.default_rng(0)
+    for k in range(10):
+        finder.add(np.c_[g.uniform(.3, 5.4, 3000), g.uniform(-1.6, 1.6, 3000), g.normal(0, .01, 3000)], (k * .09, 0, 0))
+    for k in range(100):
+        finder.add(np.c_[np.full(400, 1.0), g.uniform(-1, 1, 400), g.uniform(.3, 1, 400)], (.9 + k * .09, 0, 0))
+    assert finder.edges == [] or finder.edges[0].x < 9

@@ -97,6 +97,8 @@ class SlabEdges:
         c, s = math.cos(pose[2]), math.sin(pose[2])
         x, y = (q[:, 0] - pose[0]) * c + (q[:, 1] - pose[1]) * s, -(q[:, 0] - pose[0]) * s + (q[:, 1] - pose[1]) * c
         near = (x > -.4) & (x < FAR) & (np.abs(y) < SIDE)
+        if not near.any():
+            return []
         x, y, h, up = x[near], y[near], q[near, 2], q[near, 3] > 0
         # from where to where ahead of the cart each group of turns saw the ground, the newest first
         moved = [(o[0] - pose[0]) * c + (o[1] - pose[1]) * s for o in self.poses][::-1]

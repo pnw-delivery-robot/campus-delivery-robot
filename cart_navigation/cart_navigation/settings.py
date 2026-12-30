@@ -12,8 +12,8 @@ def outline(x_min: float, x_max: float, half: float) -> str:
 
 
 def hear_the_edges(nav2: dict) -> None:
-    """Both costmaps take the walls of edge_guide.py for things, until its next message. Silence stops the cart, as with the clouds: Nav2 would keep
-    the last walls for ever."""
+    """Both costmaps take the walls of edge_guide.py for things. A wall that is no longer sent goes when the lidar next sees the ground there, so in
+    somebody's shadow it stays until they leave. Silence stops the cart, as with the clouds: Nav2 would keep the last walls."""
     for name in ("local_costmap", "global_costmap"):
         layer = nav2[name][name]["ros__parameters"]["cloud_layer"]
         layer["observation_sources"] += " edges"

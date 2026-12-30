@@ -52,10 +52,8 @@ class EdgeMarks:
         out = []
         self.marked, before = [], self.marked
         for e in edges:
-            if any(e is q for q in self.taken):
-                continue
             can = -e.height <= self.drops + UNSURE if e.height < 0 else e.height <= self.climbs + UNSURE
-            if can and (-SHALLOW <= e.height <= LOW):
+            if can and (-SHALLOW <= e.height <= LOW or any(e is q for q in self.taken)):      # taken, but too high after all: a wall again
                 continue
             if not (any(e is q for q in before) or self._in_time(e, pose)):
                 continue
@@ -64,7 +62,7 @@ class EdgeMarks:
                 self.away.append(e)
                 continue
             if can and not any(room):                  # none, or not seen yet. A wall that stands already stays: the end is only hidden for a moment
-                if not any(e is q for q in before):
+                if not (any(e is q for q in before) and any(self.rooms[id(e)])):      # or a wall only because it was read too high at first
                     continue
                 room = self.rooms[id(e)]
             self.marked.append(e)
