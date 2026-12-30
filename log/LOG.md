@@ -31,6 +31,41 @@ a 130 mm foam block in the front of the cargo box, the 15 Ah battery, the brakes
 Evidence, on paper only: 3,125 USD, about 640 in lines with a guess; 20.57 kg (was 22.51); tipping 1.58 (was 1.12, aim 1.5); two brakes 2.00 (was 1.86, aim 2, nothing to spare); `cad/src/check_all.py` and `tools/check_cart.py` pass (not run: the boards' KiCad check, Unity's). Two other agents attacked it (`review.md`): nine faults, fixed or written down. In the 24 Dec simulation it fails as often as the cart before (12.2 and 12.1 % of 1,500 trips). Nothing built or weighed.
 Not done: the frozen exam on this cart; the remote stop's design; everything in the page of guesses, `docs/reports/2026-12-30-cad-buy-once/`.
 
+## 2026-12-30 (heights over the ground worked out three times as fast) · Claude, for Jih · perf/lidar-ground
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: `local_ground.py`, which tells ramps, holes and things apart in every cloud of the 3D lidar, adds up a cell's 25 neighbours in one go from lists made once.
+No threshold, rule or message changed. This is a driving program, so it waits for Jih.
+Evidence, SIMULATION ONLY, on a cloud computer, never a Raspberry Pi: 15.2 to 4.3 ms a cloud, five clouds a second; the same bytes out.
+`test_ground_same_as_before.py` runs the old way beside the new one over drives with holes that come and go, empty clouds, points on the border and two outlines of the cart:
+the same to the last bit. A planted mistake (one table used again every turn, which the 52 older tests miss) is caught.
+Dropped: a quicker snow filter. It won 12 to 23 % only, and nothing tested it well enough.
+Before the real cart: run that test once on the Raspberry Pi, whose processor may round differently.
+## 2026-12-30 (skills and comments made true again) · Claude, for Jih · docs/skills-true-again
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: twelve skills corrected against the code: the CAD's origin (under the middle of the drive axle), which Unity drive tests exist and that some are red, the one STEP file,
+parts that are gone (ultrasonics, LTE antenna) and one that was missing (3D LiDAR), how to run the perception tests. Comments in the Nav2, mux and launch files: what still has no sender on the
+real cart, who sends `/cmd_vel_auto`, and that a blocked cart can wait almost 4 minutes before it calls a person. Seven campus tools and checks named an old folder, `/tmp/ue`; now `build/campus`.
+Evidence: three separate reviewers checked the list of corrections first. The two YAML files parse to the same values and the two launch files are the same code without their
+docstrings; in the tools only three default folders differ. `cart_navigation` tests and the checks on links, route numbers, size and speed pass. No ROS 2 launch and no Unity run.
+Not changed: `unity_bridge/tests/csharp/run.sh` still falls back to folders of an earlier computer (it needs Mono to try); the C# comments. The exam counts comments in `cart_navigation` and
+`cart_bringup` as a new version of the program: merge this between exam runs.
+## 2026-12-30 (pages made true again) · Claude, for Jih · docs/pages-true-again
+Goal: Jih, 30 Dec: "keep improving the cart. update documentation, look for stale code and places to optimize. all ran through a council, harnesses and agents".
+Did: 14 pages corrected against the code. Driving by hand: the cart's size, how close to the middle of a door it must be, how far it takes to stop at 2.2 m/s², and that
+the motor driver is written but connected to nothing. Unity pages: URP is already set up in git, twelve build steps, the cart's tyres, and that the lawn drive passes only with a
+short motor burst. Campus pages: Calumet Hall's outline, trees, the 15 cm photo, where the curb ramps come from. Sensors: a row for the Unitree L2. Getting started: clone first,
+a Python environment outside the repo, where to stop without Unity.
+Evidence: three separate reviewers checked the list of corrections first and dropped three. The stopping test (`cart_perception/test/test_hand.py`) and the campus generator were run again, SIMULATION ONLY.
+The checks on links, route numbers, size and speed pass. Unity not run.
+Not changed: any code, param or test; pages that pull requests 98 and 101 change; dated reports. For the campus session: comments in `CampusPhysicsMaterials.cs`,
+`CartRunningGear.cs` and `CampusBatch.cs` still say the old thing (frictionless wheels, 0.9 for the casters too, 11 steps).
+## 2026-12-30 (the route waits for Start) · Claude, for Jih · fix/route-waits-for-start
+Goal: Jih, 29 Dec: "Build them one at a time with replayable tests. Fix route_feed so it waits for Start".
+Did: `route_feed` listens to hand_drive's lock. Before Start it sends Nav2 nothing, for as long as it takes. When somebody takes the cart on the way, Nav2's goal is taken back; after the next Start the cart goes on from where it stands on the route.
+Found on the way and mended: a call to a person for nothing when the last missing thing came just at 40 s; a new route given while the cart was not sure of its place made it drive; a dead Nav2 on the way was told to nobody.
+Evidence, SIMULATION ONLY: `tests/route_start_check.py` 16 of 16 (real route_feed, hand_drive and mux, pretend Nav2), `tests/route_start_order_check.py` 15 of 15, 11 of them failed before the review. With the real Nav2 and position program in the trip exam's world, metres 60 to 95: Start 60 s late, arrived; driven by hand for 3 m and left 50 s, arrived after Start. A second agent attacked it: eight faults, mended.
+Next: Jih decides whether the cart may go on by itself after a Start in the middle of a trip.
+
 ## 2026-12-30 (one campus walk becomes the trip exam's numbers) · Claude, the campus walk session in the cloud · feat/campus-walk
 Goal: one walk that measures what the exam guesses, a logger for the GPS receiver, and a script that turns the results into exam inputs.
 Did: `docs/survey/measuring-sheet.pdf`, two pages for a phone or a pen. `tools/campus_walk/`: `survey.py` turns the sheet, loose texts, Sensor Logger exports and pins into `survey.json` and a report; `gps_log.py` logs an NMEA receiver and says where it had no centimetre fix.
