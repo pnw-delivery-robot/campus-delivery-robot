@@ -7645,6 +7645,12 @@ site_patches:
     keep_trees: true
     source: "guess: in Gyte's shadow on the 2023 aerial; a small yard behind a white screen wall, drawn paved like the court round it, not as a scrap of lawn"
     pts: [[-28.6, 122.5], [-22, 122.5], [-22, 127.3], [-27, 127.3], [-28.6, 122.5]]
+  - name: "drive up to that screen wall, west of it"
+    material: asphalt
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 30 Dec (+/- 0.3 m): the screen wall stands square in the paving; the round apron the model had in front of it is not there"
+    pts: [[-32, 122.5], [-26.2, 122.5], [-26.2, 130.0], [-27.2, 130.0], [-30, 128.0], [-32, 124.0], [-32, 122.5]]
   # <<< 27 Dec, round 7
   # >>> 27 Dec, round 7, grounds south of y = -60: each surface as the shape it is for; later ones lie on earlier ones
   - name: "star plaza west of Nelson, paving"

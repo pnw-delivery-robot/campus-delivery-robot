@@ -1,5 +1,10 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (campus: GitHub's `unity-export` is red on main) · Claude, the campus session in the cloud · fix/kerb-by-gyte-annex
+`campus_kerb_evidence_check.py` found 2.61 % guessed kerbs on GitHub and 2.51 % in the cloud, limit 2.6 %: the photo's sampling points shift a little with the processor (`OPENBLAS_CORETYPE=Haswell` shows it here).
+The limit stays. The model had a round apron west of Gyte Annex that the 2023 photo does not have; the drive now runs up to the screen wall there (`worlds_src/pnw_hammond_extra.yaml`).
+Evidence, SIMULATION ONLY: 2.25 to 2.28 % on four processor types; a full build passes the 15 checks that need no Unity; the route map is unchanged.
+
 ## 2026-12-30 (campus rounds 7 and 8 go to main) · Claude, the campus session in the cloud · feat/campus-round-8
 Did: Jih chose "Put both on main" on 30 Dec. Both rounds joined with main (9adfb41), no conflict. The route map's point numbers changed again: 336 points, 800 links; whoever loads it must take the new file.
 Evidence: `check_cart.py --quick`, not run before, has no failure (7 pass, 2 below aim, 2 not run); buildings, kerb evidence, crowds, route numbers and docs links pass; no new quality finding. The model is the one Unity ran at 5b67c29.
