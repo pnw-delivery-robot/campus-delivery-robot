@@ -29,7 +29,8 @@ FOOT = 12.0            # thickness of the printed feet
 FOOT_SCREW = 20.0      # M5 x 20 through foot, sleeve and 3 mm of washers and shim: 5 mm into the rail
 PLATE_COL = "#6FA8DC"
 ASA_G_CM3 = 1.07       # typical ASA datasheet value, 100 % solid
-SHIM = 1.0             # nominal metal shim pack under each C1 foot (levelling)
+SHIM = 1.6             # one flat strip under the C1 stool's whole foot, from the spare piece of the box's 1/16 in angle: the foot stands on its full depth, not on two washers
+SHORT = 0.2            # the C1 sleeves are filed this much shorter than the print, so the screws clamp the print too and the stool cannot rock
 M5_HOLE, M5_SLEEVE = 7.2, 7.0       # hole in the plastic / outside of the metal sleeve
 ROUND = 2.0            # outside edges a hand can touch (R19)
 ASA_COL = "#D9772B"
@@ -101,9 +102,10 @@ def c1_stool():
     s += rext(FRONT - 19, FRONT - 1, -48, 48, z0, z0 + FOOT) - ext(x - 25, x + 25, -25, 25, z0 - 1, z1 - 4)
     for sy in (1, -1):                                       # ribs over the front feet
         s += bd.extrude(bd.Plane(origin=(FRONT - 19, 0, 0), x_dir=Y, z_dir=X) *
-                        bd.Polygon((sy * 27, z0 + FOOT), (sy * 46, z0 + FOOT), (sy * 27, z0 + FOOT + 18), align=None), 3, dir=X)
+                        bd.Polygon((sy * 27, z0 + FOOT), (sy * 46, z0 + FOOT), (sy * 27, z0 + FOOT + 18), align=None), 3.5, dir=X)
+    s += rext(x + 22, x + 28, -28, 28, z0, z0 + 32)          # the front wall and the first 11 mm of both side walls are 6 thick low down: all of a push on the lidar goes through here
+    s += rext(x + 11, x + 23, 22, 28, z0, z0 + 32) + rext(x + 11, x + 23, -28, -22, z0, z0 + 32)
     s -= rod((x, -40, 236), Y, 80, 28)                       # side windows: light, air, cable tie
-    s -= ext(FRONT - 19, x + 25, -25, 25, z0 - 1, z0 + 8)
     for fx, fy in C1_FEET:
         s -= rod((fx, fy, z0 - 1), Z, FOOT + 2, M5_HOLE)
     for sx in (1, -1):
@@ -184,7 +186,7 @@ def tof_block(i=0):
     s += prism([(FRONT - 26, 214), (FRONT - 26, 253), f(8, -13), f(8, -2.2), f(-9, -2.2), (FRONT - 8, 236), (FRONT - 1, 226), (FRONT - 1, 214)], y - 13, y + 13)
     for sy in (1, -1):                                       # gussets from the neck to the bolts
         s += bd.extrude(bd.Plane(origin=(FRONT - 26, 0, 0), x_dir=Y, z_dir=X) * bd.Polygon(
-            (y + sy * 12, 216), (y + sy * 30, 216), (y + sy * 12, 242), align=None), 5, dir=X)
+            (y + sy * 12, 216), (y + sy * 30, 216), (y + sy * 12, 242), align=None), 3.5, dir=X)
     q, n, _ = tof_face(p, i, -5.7, -2.2)                     # groove for the solder tails, pins on the low edge
     s -= bd.Plane(origin=q, x_dir=Y, z_dir=n).location * bd.Box(30, 3.6, 5)
     for sy in (6.35, -6.35):
@@ -270,11 +272,14 @@ def put_upright_screws(a):
 
 
 def put_c1_hardware(a, p):
+    strip = ext(FRONT - 19, FRONT - 1, -48, 48, RAIL_TOP, RAIL_TOP + SHIM)
+    for fx, fy in C1_FEET:
+        strip -= rod((fx, fy, RAIL_TOP - 1), Z, SHIM + 2, 5.5)
+    a.put("shim_c1", strip, style.METAL)
     for i, (fx, fy) in enumerate(C1_FEET):
-        a.put(f"shim_c1_{i}", tube((fx, fy, RAIL_TOP), Z, SHIM, 10, 5.3), style.METAL)
-        a.put(f"sleeve_c1_{i}", tube((fx, fy, RAIL_TOP + SHIM), Z, FOOT, M5_SLEEVE, 5.2), style.METAL)
+        a.put(f"sleeve_c1_{i}", tube((fx, fy, RAIL_TOP + SHIM), Z, FOOT - SHORT, M5_SLEEVE, 5.2), style.METAL)
         a.put(f"washer_c1_{i}", tube((fx, fy, RAIL_TOP + SHIM + FOOT), Z, 2, 10, 5.3), style.METAL)
-        a.put(f"screw_c1_{i}", screw((fx, fy, RAIL_TOP + FOOT + 3), neg(Z), 5, FOOT_SCREW, 8.5, 5), style.DARK, ["lower_cross_2"])
+        a.put(f"screw_c1_{i}", screw((fx, fy, RAIL_TOP + SHIM + FOOT + 2), neg(Z), 5, FOOT_SCREW, 8.5, 5), style.DARK, ["lower_cross_2"])
     n, x, cz = 0, p["c1_x"], p["c1_base"]
     for sx in (1, -1):
         for sy in (1, -1):

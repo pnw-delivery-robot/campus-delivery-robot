@@ -102,7 +102,7 @@ def drive_plate():
     n = numbers()
     a, b, r = n["plate_in"], n["plate_out"], n["r"]
     cross = hf.numbers()["ux"][1]
-    n0, n1, back = cross - 43, cross + 14, hf.MID_RAIL_X + 42          # the notch clears the cross rail and a bracket with 30 mm legs
+    n0, n1, back = cross - 43, cross + 10.5, hf.MID_RAIL_X + 42        # the notch clears a bracket with 30 mm legs behind the cross rail; its FRONT edge is the stop: push the plate back until it touches the rail (14 until 30 Dec: 4 mm of play)
     assert -55 > back and n0 - back >= 30 and n1 <= 30, (back, n0, n1)  # room for the screws at each end of the notch
     outline = [(-55, r - 28), (55, r - 28), (55, 150), (77, 176), (77, 203), (n1, 203), (n1, 182), (n0, 182), (n0, 203), (back, 203), (back, 182), (-85, 176), (-85, 110), (-55, 102)]      # the rear lobe carries the second brake resistor
     s = bd.Pos(0, b, 0) * bd.extrude(bd.Plane.XZ * bd.Polygon(*outline, align=None), n["plate_t"], dir=(0, -1, 0))

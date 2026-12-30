@@ -36,13 +36,13 @@
         "need_mm": 2.0
       },
       "cut_gps_plate": {
-        "cut_outs": 1,
-        "meant": 1,
+        "cut_outs": 5,
+        "meant": 5,
         "open_lines": 0,
-        "least_web_mm": 46.77,
+        "least_web_mm": 4.27,
         "at": [
-          50.0,
-          50.0
+          78.0,
+          78.0
         ],
         "need_mm": 2.0
       },
@@ -76,17 +76,6 @@
         "at": [
           51.0,
           11.0
-        ],
-        "need_mm": 2.0
-      },
-      "cut_switch_panel": {
-        "cut_outs": 9,
-        "meant": 9,
-        "open_lines": 0,
-        "least_web_mm": 6.35,
-        "at": [
-          84.0,
-          9.0
         ],
         "need_mm": 2.0
       },
@@ -124,8 +113,8 @@
         "need_mm": 2.0
       },
       "cut_floor": {
-        "cut_outs": 58,
-        "meant": 58,
+        "cut_outs": 60,
+        "meant": 60,
         "open_lines": 0,
         "least_web_mm": 3.3,
         "at": [
@@ -170,7 +159,7 @@
   },
   "lists": {
     "result": {
-      "drawn_parts": 556
+      "drawn_parts": 557
     },
     "faults": []
   },
@@ -180,8 +169,8 @@
         "buy": "1/8 x 12 x 24 in",
         "have": 1,
         "need": 1,
-        "pieces": 14,
-        "used": 0.67
+        "pieces": 13,
+        "used": 0.61
       },
       "1/4 in 6061-T6": {
         "buy": "1/4 x 12 x 24 in",
@@ -194,8 +183,8 @@
         "buy": "4 mm corrugated, 36 x 24 in",
         "have": 2,
         "need": 2,
-        "pieces": 8,
-        "used": 0.59
+        "pieces": 9,
+        "used": 0.63
       }
     },
     "faults": []
@@ -297,9 +286,13 @@
     "result": {},
     "faults": []
   },
+  "step_pictures": {
+    "result": {},
+    "faults": []
+  },
   "hardware_outside_the_anti_tip_set": {
-    "drawn_pieces": 312,
-    "kg": 0.571,
+    "drawn_pieces": 314,
+    "kg": 0.596,
     "slot_nuts_for_drawn_screws": 93,
     "slot_nuts_kg_at_2p3_g": 0.214
   },

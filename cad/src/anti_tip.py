@@ -284,7 +284,7 @@ def weigh():
         kg = wheel if k.startswith("antitip_wheel") else s.volume * hf.RHO["6061"] if k.startswith("antitip_cleat") else hf.RAIL_KG_M * 2 * numbers()["half"] / 1000 if k == "bumper_bar" else hf.RAIL_KG_M * BLOCK / 1000 if k.startswith("antitip_block") else \
             s.volume * (hf.RHO["6061"] if k.startswith("plate_") else 60e-9 if k == "bumper_foam" else 7.85e-6)
         items.append((k, kg, c.X, c.Z))
-    slot_nuts = 0.004 * 2 * (len(numbers()["screws_x"]) + len(numbers()["web"]["screws_y"]))      # typical
+    slot_nuts = 0.0023 * 2 * (len(numbers()["screws_x"]) + len(numbers()["web"]["screws_y"]))      # typical
     m = sum(i[1] for i in items)
     return {"kg": round(m + slot_nuts, 3), "x": round(sum(i[1] * i[2] for i in items) / m, 1), "z": round(sum(i[1] * i[3] for i in items) / m, 1),
             "arm_kg_each": round(parts["plate_antitip_left"].volume * hf.RHO["6061"], 3), "web_kg_each": round(parts["plate_antitip_web_left"].volume * hf.RHO["6061"], 3)}

@@ -6,6 +6,8 @@ Steps 2 and 3 are drawn upside down, which is how they are easiest to do on a ta
 
     cd cad && cad run src/build_steps.py [folder]        # default: the report's steps/ folder
 """
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -84,6 +86,15 @@ def at_step(k):
     return bd.Compound(children=kids, label=f"step_{k}")
 
 
+def stamp(parts):
+    """A fingerprint per step of what its picture shows: each part's name and the corners of its box. check_all.py compares it with the one written beside the pictures."""
+    told = {}
+    for name, s in sorted((k, v) for k, v in parts.items() if not k.startswith(frame.LIDS)):
+        b = s.bounding_box()
+        told.setdefault(step_of(name), []).append((name, *(round(v, 1) + 0.0 for v in (b.min.X, b.min.Y, b.min.Z, b.max.X, b.max.Y, b.max.Z))))
+    return {str(k): hashlib.sha256(json.dumps(v).encode()).hexdigest()[:16] for k, v in sorted(told.items())}
+
+
 @model
 def step_1():
     return at_step(1)
@@ -140,4 +151,5 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     for k, m in enumerate((step_1, step_2, step_3, step_4, step_5, step_6, step_7, step_8, step_9, step_10), 1):
         m().snapshot(out / f"step_{k}.png", preview=True, camera=STEPS[k][0], size_profile="simple")
+    (out / "drawn_from.json").write_text(json.dumps(stamp(frame.build_parts()[0]), indent=1) + "\n")
     print("steps:", out)

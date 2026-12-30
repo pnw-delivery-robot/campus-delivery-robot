@@ -27,15 +27,15 @@ from cart import cart_open, place_links
 
 PP = "4 mm corrugated polypropylene, cut with a knife from the outline printed 1:1"
 CUTS = {"cut_l2_cheek": ("1/8 in 6061-T6", 2), "cut_l2_plate": ("1/8 in 6061-T6", 1), "cut_estop_plate": ("1/8 in 6061-T6", 1), "cut_gps_plate": ("1/8 in 6061-T6", 1),
-        "cut_motor_plate": ("1/8 in 6061-T6", 2), "cut_brake_plate": ("1/8 in 6061-T6", 2), "cut_outer_plate": ("1/8 in 6061-T6", 2), "cut_switch_panel": ("1/8 in 6061-T6", 1),
+        "cut_motor_plate": ("1/8 in 6061-T6", 2), "cut_brake_plate": ("1/8 in 6061-T6", 2), "cut_outer_plate": ("1/8 in 6061-T6", 2),
         "cut_drive_plate": ("1/4 in 6061-T6", 2), "cut_antitip_arm": ("1/4 in 6061-T6", 2), "cut_antitip_web": ("1/8 in 6061-T6", 2), "cut_floor": (PP, 1), "cut_tray": (PP, 1)}
-PRINTS = {"print_c1_stool": (sm, 1), "print_tof_block": (sm, 3), "print_brake_cover": (dm, 2)}
+PRINTS = {"print_c1_stool": (sm, 1), "print_switch_panel": (frame, 1), "print_tof_block": (sm, 3), "print_brake_cover": (dm, 2)}
 # which drawn parts each made file is: check_all.py holds the counts to the model. SPARE = pieces made beyond the cart's own (test pieces)
 MADE = {"cut_l2_cheek": ("plate_l2_cheek_",), "cut_l2_plate": ("plate_l2$",), "cut_estop_plate": ("plate_estop",),
         "cut_gps_plate": ("gnss_ground_plate",), "cut_motor_plate": ("motor_plate_",), "cut_brake_plate": ("brake_plate_",),
-        "cut_outer_plate": ("outer_plate_",), "cut_switch_panel": ("plate_switches",), "cut_drive_plate": ("drive_plate_",), "cut_antitip_arm": ("plate_antitip_left", "plate_antitip_right"),
+        "cut_outer_plate": ("outer_plate_",), "cut_drive_plate": ("drive_plate_",), "cut_antitip_arm": ("plate_antitip_left", "plate_antitip_right"),
         "cut_antitip_web": ("plate_antitip_web_",), "cut_floor": ("floor_sheet",), "cut_tray": ("tray_sheet",),
-        "print_c1_stool": ("asa_c1_stool",), "print_tof_block": ("asa_tof_block_",), "print_brake_cover": ("brake_cover_",)}
+        "print_c1_stool": ("asa_c1_stool",), "print_switch_panel": ("plate_switches",), "print_tof_block": ("asa_tof_block_",), "print_brake_cover": ("brake_cover_",)}
 if frame.later_part("rear_light"):
     CUTS["cut_rear_light_plate"], MADE["cut_rear_light_plate"] = ("1/8 in 6061-T6", 1), ("plate_rear_light",)
 SPARE = {"print_tof_block": 1}
@@ -58,7 +58,7 @@ BOUGHT = [
     ("electronics_cover_fan", "fan 60 x 60 x 25, 12 V, REQUIRED: the relays are rated to 55 C", E + "Sunon MF60251V1-1000U-A99"),
     ("electronics_cover", "corrugated polypropylene sheet 4 mm, 36 x 24 in, the second of two: the lid and the five splash covers (draft)", "any sign-board sheet"),
     ("br_", "corner bracket 20 x 28 x 28 mm with 2 screws M5 x 8 and 2 nuts", "VXB 1121-1099, packs of 20"),
-    ("bucket_block", "stiff foam board 1 in thick (pink or blue insulation), about 0.15 m2: the hollow block 130 x 256 x 215 mm, four pieces glued and taped", "any"), ("bucket_angle", "angle 3/4 x 3/4 x 1/16 in, 398 mm, upright leg cut away 19.5 mm at each end", "6061-T6"), ("bucket", "stacking box 400 x 300 x 220 mm; four 5.5 mm holes drilled in its floor, four in its sides", "SSI Schaefer ELB4220.GY1"),
+    ("bucket_top_sheet", "", ""), ("bucket_block", "stiff foam board 1 in thick (pink or blue insulation), about 0.17 m2: the hollow block 130 x 256 x 215 mm, five pieces glued with a foam-safe glue and taped", "any"), ("bucket_angle", "angle 3/4 x 3/4 x 1/16 in, 398 mm, upright leg cut away 19.5 mm at each end", "6061-T6"), ("bucket", "stacking box 400 x 300 x 220 mm; four 5.5 mm holes drilled in its floor, four in its sides", "SSI Schaefer ELB4220.GY1"),
     ("collar", "thin clamp collar, 8 mm bore, 20 x 5.5 mm", "Ruland ENCL20-8MM-SS"), ("shim_collar", "shim ring 8 x 10 x 0.5 mm", "any"),
     ("ring_hub", "spacer, 8 mm hole, 10 mm outside: 3.5 mm in all, a 3 mm one and a 0.5 mm shim ring", "goBILDA 1522-0010-0030 for the 3 mm one"),
     ("brake_resistor", "R3, R4 and a second one beside each (R44, R45): resistor 3 ohm, 50 W", E + "Ohmite HS50 3R F"), ("brake_cover", "", ""), ("brake_plate", "", ""),
@@ -80,11 +80,11 @@ BOUGHT = [
     (("nut_atca", "nut_atcw"), "M5 lock nut", "any"), ("washer_angle", "large washer M5, 20 mm across, 2 mm thick", "any, steel"),
     (("screw_atlug", "screw_atwebend", "screw_bar"), "M6 x 16 button, class 8.8 or better", "any"), (("screw_atca", "screw_atcw"), "M5 x 16 button, class 8.8 or better", "any"),
     (("washer_plate", "washer_antitip", "washer_estop"), "wedge-lock washer M5, a pair", "Nord-Lock NL5"),
-    (("washer_stop", "washer_floor", "washer_tray", "washer_bucket", "washer_blockstop", "washer_foot", "washer_mast"), "wide washer M5, 15 mm across", "any"), ("washer_caster", "steel washer M5, 20 mm across, 2 mm thick", "any"),
-    (("washer_c1_", "washer_tof", "shim_c1"), "washer M5, 1 mm thick, 10 mm across", "any"), ("washer_c1top", "washer M2.5, 0.5 mm thick", "any"),
+    (("washer_stop", "washer_floor", "washer_tray", "washer_bucket", "washer_blockstop", "washer_foot", "washer_mast", "washer_switch"), "wide washer M5, 15 mm across", "any"), ("washer_caster", "steel washer M5, 20 mm across, 2 mm thick", "any"),
+    (("washer_c1_", "washer_tof"), "washer M5, 1 mm thick, 10 mm across", "any"), ("shim_c1", "strip 96 x 18 x 1.6 mm under the 2D LiDAR's stool, sawn from what is left of the box's 1/16 in angle", "6061-T6"), ("washer_c1top", "washer M2.5, 0.5 mm thick", "any"),
     ("estop_box", "E-stop button in a box, twist to release, two opening contacts that also open when the block comes off the button", E + "IDEC XW1E-BV402M-R in box FB1W-111Y"), ("estop", "", ""),
     ("sleeve_tray", "metal sleeve 7 / 5.2 mm, 8 long, through tray and floor at each of the tray's screws", "cut from tube"), ("sleeve_floor", "metal sleeve 7 / 5.2 mm, 4 long, in the floor at each of its screws", "cut from tube"), ("sleeve_rc", "metal sleeve 5 / 3.2 mm, 4 long, in the tray under the RoboClaw's screws", "cut from tube"),
-    (("screw_floor", "screw_stop", "screw_estop"), "M5 x 10 button", "any"), ("screw_tray", "M5 x 14 button", "any"), (("screw_foot", "screw_mast"), "M5 x 25 button", "any"),
+    (("screw_floor", "screw_stop", "screw_estop", "screw_switch"), "M5 x 10 button", "any"), ("screw_tray", "M5 x 14 button", "any"), (("screw_foot", "screw_mast"), "M5 x 25 button", "any"),
     ("wheel_core", "", ""), ("gnss_ground_plate", "", ""), ("floor_sheet", "", ""), ("tray_sheet", "", ""), ("post_", "", ""), ("mast", "", ""), ("plate_", "", ""), ("asa_", "", ""), ("drive_plate", "", ""), ("motor_plate", "", ""), ("outer_plate", "", ""),
     ("axle_", "", ""), ("tie_rail", "", ""),
     ("gearmotor", "motor", "goBILDA 5204-8002-0071"), ("pillow_block", "pillow block, 8 mm REX", "goBILDA 1603-0032-4008"),
@@ -103,19 +103,20 @@ if frame.later_part("headlights"):
               ("light_switch_toggle", "", ""), ("light_switch", "S2: light switch, 12 mm hole", E + "E-Switch ST141D00"), *BOUGHT]
 if frame.later_part("rear_light"):
     BOUGHT = [("rear_light", "rear light, 19 mm hole with grommet", E + "Optronics MCL10RKB"), *BOUGHT]
-UNDRAWN = [("M3 x 12 screw, nylon standoff 6 mm and nut, set", 4, "RoboClaw, through the tray's sleeves"), ("M3 x 10 screw, 6 mm standoff and nut, set", 8, "control board 4 from under the tray, radio board 4 from under the floor"), ("M3 x 10 screw, 10 mm standoff and nut, set", 4, "brake board, from under the tray"),
+UNDRAWN = [("M3 x 16 screw, plain nylon spacer 6 mm and nut, set", 12, "RoboClaw 4 through the tray's sleeves, control board 4 from under the tray, radio board 4 from under the floor"), ("M3 x 20 screw, plain nylon spacer 10 mm and nut, set", 4, "brake board, from under the tray"),
+           ("M3 x 25 screw and nut", 2, "hold the four plates of a drive side together while they are drilled"),
            ("piece of 35 mm DIN rail, 40 mm, under relay K6", 1, "two M4 flat heads into the tray"), ("edge trim for the lid's cable notches, about 0.5 m", 1, "so that no edge cuts a wire"),
            ("M2 x 12 screw, 4 mm spacer and nut, set", 4, "the Pi's converter 2, the Jetson's converter 2, through the floor"),
            ("M4 x 12 flat head and nut, from under the tray", 2, "fuse block; mark its holes with the block in hand"), ("M4 x 10, from below into the antenna", 2, "GPS antenna to its plate, chosen with the antenna in hand"),
            ("active cooler for the robot computer (Raspberry Pi 5 Active Cooler)", 1, "on the Pi"), ("adhesive hook-and-loop, 20 mm wide, 40 mm pieces", 8, "the 3D LiDAR's converter and its cover, the covers of the GPS and the radio board"),
-           ("hook-and-loop strap 10 mm wide, about 300 mm", 13, "Jetson 2, contactor, low-battery relay, relays 2, 24 V converter, fuse F1's holder, the Pi's cover, spares"),
+           ("hook-and-loop strap 10 mm wide, about 300 mm", 15, "Jetson 2, contactor, low-battery relay, relays 2, 24 V converter, fuse F1's holder, the Pi's cover, the lid 3 joined end to end, spares"),
            ("M4 screws, nuts and washers for the E-stop's box, chosen with the box in hand", 4, "E-stop box to its plate"),
-           ("M4 x 35 screw and nut", 4, "fan to the lid (draft)"), ("rubber grommet for a 22 mm hole", 2, "motor leads through the floor"),
+           ("M4 x 35 screw and nut", 4, "fan and its finger guard to the lid"), ("finger guard 60 mm for the fan", 1, "on the fan's outer face"), ("rubber grommet for a 22 mm hole", 2, "motor leads through the floor"),
            ("cable clip that snaps into a rail's slot, or a stick-on tie mount with a cable tie", 14, "motor leads 30 mm from each motor 2, each plug of the Pi 6, Jetson 2, gamepad cable 1, fuse F14 1"),
            ("thread-locker, medium strength, small bottle", 1, "the screws marked in the tightening table"), ("heat paste, small tube", 1, "under the four brake resistors"), ("paint marker", 1, "a line over every tightened screw"),
-           ("USB A to micro-B cable, 1.0 m: Pi to RoboClaw", 1, "the run is 0.75 m"),
-           ("USB cable for the 2D LiDAR's adapter, about 0.4 m", 1, "comes with the LiDAR: check"), ("USB A to C cable, 1.0 m: Pi to the GPS board", 1, "the run is 0.40 m; the antenna's own lead goes up the mast"),
-           ("USB 3 A to C cable, 1.0 m: Pi to Jetson, only with the Jetson", 1, "it carries the network; not tried on a Pi"), ("Ethernet lead of the 3D LiDAR to the Pi, about 1.5 m", 1, "a patch cable if none comes with the LiDAR"),
+           ("USB A to micro-B cable, 1.0 m: laptop to RoboClaw", 1, "for its settings on the bench; stays in the workshop"),
+           ("USB cable for the 2D LiDAR's adapter, about 0.4 m", 1, "comes with the LiDAR: check"), ("USB A to C cable, 0.5 m: Pi to the GPS board", 1, "the run is 0.40 m; the antenna's own lead goes up the mast"),
+           ("USB 3 A to C cable, 0.5 m: Pi to Jetson, only with the Jetson", 1, "it carries the network; not tried on a Pi"), ("Ethernet lead of the 3D LiDAR to the Pi, about 1.5 m", 1, "a patch cable if none comes with the LiDAR"),
            ("encoder extension, 4-pin JST XH, 300 mm", 2, "one per side, then the lead to the RoboClaw: the run is 0.85 m"), ("encoder lead with loose sockets for the RoboClaw", 2, "one per side"), ("3.5 mm bullet plug, pair", 4, "two per side, crimped on the motor wires")]
 # Runs and lengths: Electrical's wire_list.csv, last issue of 26 Dec. tools/check_cart.py holds every ready-made cable there to a line here
 # M5 screws that need no loose slot nut: they go into a tapped end or a tapped hole
@@ -123,7 +124,7 @@ NO_NUT = ("screw_bucket", "screw_blockstop", "screw_tie", "screw_bar", "screw_gp
 SPARE_NUTS = 10
 # On the wiring draft (docs/reports/2026-12-24-whole-cart-check/wiring.png), not in the model. Values are the draft's; the electrical team decides.
 ELECTRICAL = [   # Electrical's list of the ninth round; reasons, prices and links: docs/reports/2026-12-24-whole-cart-check/details/wiring.md, section 8
-    ("round plug 5.5 x 2.5 mm with leads, 18 AWG: Jetson", 1, "Jameco 2229714"),
+    ("round plug (the male end) 5.5 x 2.5 mm with leads, 18 AWG: Jetson", 1, "any; NOT Jameco 2229714, that is the socket"),
     ("K11: second brake relay, 12 V, two changeover contacts, 5 A", 1, "Omron G2R-2 DC12"),
     ("TH1: temperature switch, opens at 50 C, closes again at 30 C", 1, "Sensata/Airpax 67L050"), ("F14: in-line blade fuse holder with 16 AWG leads", 1, "Littelfuse FHAC0001ZXJ"),
     ("battery charger 14.6 V 4 A for LiFePO4, round plug (stays in the workshop)", 1, "Bioenno BPC-1504DC"), ("gamepad with Bluetooth and a USB-C socket", 1, "not chosen"),
@@ -145,15 +146,16 @@ ELECTRICAL = [   # Electrical's list of the ninth round; reasons, prices and lin
     ("blade fuse 5 A: F4, F5, F11", 3, "any ATOF, 32 V DC"), ("blade fuse 3 A: F6, F7", 2, "any ATOF, 32 V DC"), ("blade fuse 2 A: F13", 1, "any ATOF, 32 V DC"), ("blade fuse 1 A: F8, F14", 2, "any ATOF, 32 V DC"),
     ("radio stop, the board's parts: A13 (ESP32-DevKitC-32E), K13 (Omron G5V-2-DC5), Q5, Q6, Z6, R50 to R55, C30 to C33, D50 to D53, one lot", 1, "Espressif, any"),
     ("radio stop, hand unit: ESP32-DevKitC-32E, box, holder for 4 AA cells with a switch, red push button closed at rest", 1, "Espressif, any"), ("plug lead 3.5 x 1.35 mm: 12 V to the 3D LiDAR", 1, "any"), ("memory card, 64 GB, for the Raspberry Pi", 1, "Kingston SDCS3/64GB"), ("memory card for the borrowed Jetson, 64 GB, only if it comes without a disk", 1, "any"),
-    ("I2C splitter, 4-way, with STEMMA QT leads", 1, "Adafruit"), ("beeper 5 V, 95 dB, with a transistor and a resistor", 1, "Same Sky CMI-1210-5-95T"), ("C24, C25, C34 and a spare: capacitor 100 uF 35 V", 4, "any"), ("isolator board for USB or signals, Pi to RoboClaw, and a spare", 2, "Pololu 5748"), ("coating for the three boards, one can", 1, "any"),
+    ("I2C splitter, 4-way, with STEMMA QT leads", 1, "Adafruit"), ("beeper 5 V, 95 dB, with a transistor and a resistor", 1, "Same Sky CMI-1210-5-95T"), ("C24, C25, C34 and a spare: capacitor 100 uF 35 V", 4, "any"), ("isolator board, one line each way, in the serial link Pi to RoboClaw, and a spare", 2, "Pololu 5748"), ("coating for the three boards, one can", 1, "any"),
     ("wire 12 AWG, metres", 5, "from wire_list.csv, a third more"), ("wire 16 AWG, metres", 17, "from wire_list.csv, a third more"), ("wire 18 AWG, metres", 12, "from wire_list.csv, a third more"),
     ("wire 20 AWG, metres", 36, "from wire_list.csv, a third more"), ("wire 22 AWG, metres", 11, "from wire_list.csv, a third more"), ("wire 24 AWG, metres", 28, "from wire_list.csv, a third more"),
     ("ratchet crimper", 1, "any"),
     # small parts of Electrical's last issue (26 Dec): counts from the wire list, with spares. Their prices are guesses, so none is written here
-    ("ferrules, insulated, assortment 0.25 to 1.5 mm2 and twin 2 x 0.5 (about 120 used)", 400, "any"), ("ring terminals: M5 for 12 AWG 10, M5 for 16 AWG 4, #8 for 16 to 18 AWG 12, #8 for 20 AWG 12", 38, "any, insulated"),
-    ("push-on tabs 6.3 mm, fully insulated: blue 10, red 10", 20, "any"), ("butt splices with heat-shrink: red 10, blue 10", 20, "any"), ("pin housing 2.54 mm, 1 x 5, pack of 10", 1, "Pololu 1904"),
-    ("pin housings 1 x 2, 1 x 3 and 1 x 4, a pack of 10 each", 3, "Pololu 1901, 1902, 1903"), ("wires with 2.54 mm sockets crimped on, 300 mm, pack of 10", 3, "Pololu 1800 family"),
-    ("screw terminals 5.00 mm for circuit boards: 2-way 20, 3-way 4, for three boards of 17, 13, 17 and 5 poles", 24, "any, DG126 type"), ("pin strip 2.54 mm, 1 x 40", 3, "any"), ("screened cable, 4 cores, 0.5 mm2, 2 m: E-stop, down the mast", 1, "any"),
+    ("ferrules, insulated, assortment 0.25 to 1.5 mm2 and twin 2 x 0.5 (about 120 used)", 400, "any"), ("ring terminals: M5 for 12 AWG 10, #8 for 12 AWG 5, M5 for 16 AWG 4, #8 for 16 to 18 AWG 12, #8 for 20 AWG 12", 43, "any, insulated"),
+    ("push-on tabs 6.3 mm, fully insulated: yellow (12 AWG) 5, blue 10, red 10", 25, "any"), ("butt splices with heat-shrink: yellow (12 AWG) 10, red 20, blue 10", 40, "any"), ("pin housing 2.54 mm, 1 x 5, pack of 10", 1, "Pololu 1904"), ("pin housing 2.54 mm, 1 x 6, pack", 1, "Pololu 1905"), ("lever splice, 2-way: fan 2, and 3 for tests", 5, "any"),
+    ("socket strip 2.54 mm, 1 x 19: the radio board's ESP32 plugs into them and comes off before its USB is used", 2, "any"),
+    ("pin housings 1 x 1, 1 x 2, 1 x 3 and 1 x 4, a pack each", 4, "Pololu 1900 to 1903"), ("wires with 2.54 mm sockets crimped on, 600 and 900 mm, packs of 10: long enough without a joint. The Pi's four 5 V wires are 22 AWG, soldered", 5, "Pololu's ready-crimped family"),
+    ("screw terminals 5.00 mm for circuit boards: 2-way 20, 3-way 4, for three boards of 17, 13, 17 and 5 poles", 24, "any, DG126 type"), ("pin strip 2.54 mm, 1 x 40", 3, "any"), ("cable, 2 cores, 0.5 mm2, 3 m: E-stop, two separate runs down the mast", 1, "any"),
     ("heat-shrink assortment, cable ties 100 mm x 100, tie bases x 20, braided sleeve 6 mm x 2 m, rubber boots M5 x 2, one lot", 1, "any"), ("wire markers 0 to 9 or label tape, one lot", 1, "any"),
     ("Powerpole PP45 plug, pair, for the battery", 1, "Anderson PP45"),
 ]
@@ -251,7 +253,7 @@ def shopping(parts=None):
         count[what, E + where] += n
     m5 = [k for k in parts if k.startswith("screw_") and not k.startswith(NO_NUT) and parts_d(parts[k]) == 5]
     count["slot nut M5 for 6 mm slot, single ones", "uxcell M5 roll-in spring nuts"] = len(m5) + SPARE_NUTS
-    count["washer M5, 1 mm thick, 10 mm across", "any"] = (2 + 1) * 3 + 3 * 4    # stacked: two on each 2D LiDAR foot and one under it to level it, three on each curb block bolt
+    count["washer M5, 1 mm thick, 10 mm across", "any"] = 2 * 2 + 3 * 4    # stacked: two on each screw of the 2D LiDAR's stool, three on each curb block bolt
     rails = Counter(length for k, (_, length) in hf.rails().items())                # the mast is 20 x 20 since the ninth round
     rails[anti_tip.BLOCK] += 2
     rails[round(parts["tie_rail_0"].bounding_box().size.Y, 1)] += 2
@@ -281,6 +283,10 @@ def main(folder):
     import sheets                                            # it imports this file
     for name, material in (("layout_1_8_sheet.svg", "1/8 in 6061-T6"), ("layout_1_4_sheet.svg", "1/4 in 6061-T6")):
         (folder / name).write_text(sheets.layout_svg(material))
+    for i in range(len(sheets.plan()[PP]["sheets"])):
+        (folder / f"layout_plastic_{i + 1}.svg").write_text(sheets.layout_svg(PP, i))
+    for name, solid in sheets.flats.boxes().items():
+        sheets.flats.write_dxf(solid, folder / f"flat_{name}.dxf")
     for name, (where, _) in PRINTS.items():
         model.export(getattr(where, name)(), folder / f"{name}.stl")
     with (folder / "parts.csv").open("w", newline="") as f:

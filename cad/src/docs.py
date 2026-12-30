@@ -190,7 +190,7 @@ def side_tip_n():
     L = math.hypot(ax, half - ay)
     ux, uy = ax / L, (ay - half) / L                          # along the line from the drive tyre to the caster
     d = abs((com[0] - 0) * uy - (0 - half) * ux)              # the centre of mass from that line
-    h = params.mm(p["body"]["mast"]["z_max"]) / 1000 - 0.120  # the button
+    h = params.mm(p["body"]["mast"]["z_max"]) / 1000 - 0.155  # the button
     return total * 9.81 * d / (h * abs(ux))
 
 

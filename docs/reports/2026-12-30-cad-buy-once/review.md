@@ -1,4 +1,4 @@
-# Two attacks on this drawing, and what came of them (30 Dec 2026)
+# Attacks on this drawing, and what came of them (30 Dec 2026)
 
 Two agents that had not drawn it, one on the drawing and the sums, one on the code, the lists and the text. Paper and computer only.
 
@@ -40,3 +40,32 @@ The simulation of 24 Dec (`docs/reports/2026-12-24-whole-cart-check/sims/final/`
 | E-stop on a slope, distance: middle, worst tenth | 0.14 m, 0.44 m | 0.12 m, 0.41 m |
 
 No difference that 1,500 trips can show. Most failures are leaving the path, which weight does not cure.
+
+## Grilled, round 1 (30 Dec, evening): three new reviewers, relentless questions
+
+They saw the drawing, lists and texts, not our answers. An answer without proof counted as a hole. Forty questions; the ones that changed something or stay open:
+
+| Question | Answer | Proof | Changed |
+| --- | --- | --- | --- |
+| Can a hand and a wire get at the terminals in the electronics box? | No: 3 to 9 mm in places | drawing | yes: everything moved, 15 mm or more everywhere, 20 at the RoboClaw; `checks.py` wire_room fails under that |
+| What holds the lid, and who cuts it? | Nothing did, and it had no cut file | drawing | yes: three straps; lid and covers unfolded in `flat_*.dxf` |
+| Where does the fan blow, and is it in the way? | Inside, against the brake board | drawing | yes: outside on the left wall, with a guard |
+| The foam block is hollow: what if a 5 kg bag lands on it? | Its top breaks, 1.3 times its strength | [sums](stool_and_block.py) | yes: a rib and a sheet, 0.65 now |
+| The 2D LiDAR's stool on two screws: where does it crack? | At the neck | finite elements, then [sums](stool_and_block.py) | yes: walls 6 mm there, 65 % of its strength at 50 N; added to test 3 |
+| Do the step pictures show today's drawing? | No, some were of an older one | comparing files | yes: made again, and a check compares them with the drawing |
+| Which of two mirrored plates is left? | Not said; two plastic prints were mirror images themselves | layouts | yes: LEFT and RIGHT on every pair, prints turned |
+| Can the three plates of a bearing stack be drilled in line? | Only with a guide | build text | yes: the thick plate is drilled first and guides the drill |
+| How is the 2D LiDAR levelled on two screws? | The old text spoke of a third foot | tests.md | yes: foil under one edge of the strip |
+| "Tray out": how long? | Not a quick job, about 45 wires end on it | wire list | yes: text honest, wires numbered |
+| Can one squeeze of the mast's cable join both halves of the stop loop? | Yes, they shared one cable | wire list | yes: two separate cables |
+| What if the RoboClaw's minus comes loose while the Pi hangs on its USB? | Motor current could return through the Pi | RoboClaw maker's advice | yes: serial link with an isolator; USB on the bench only |
+| Does the list buy lugs and splices for 12 AWG? | No | parts list | yes: 113 USD of small parts added |
+| Is the Jetson's plug a plug? | The one listed was a socket | shop's page | yes |
+| Will relay K1 be there when needed? | 3 in stock, then 14 weeks | shop's page, 30 Dec | written: order first |
+| How hard a push tips it? | 65 to 85 N at the rim | [study](tipping_and_edges.md) | button lower, "do not lean"; **not cured** |
+| Brakes: is 2.0 N.m a sure value? | No, the seller calls it a maximum | maker's page | run-in added to test 0a, with what 1.9, 1.8 and 1.5 still allow; **open until measured** |
+| Capacitor C1 dead: does the soft stop still work? | No: 3.8 m/s2, badly placed food tips from 3.6 | sums | test 13 with C1 out, the Pi times every stop; **open until measured** |
+| Bumper bar against a post? | May dent: 114 of 110 MPa | sum | no: it is the part meant to give |
+| What does the list come to if every guess is wrong? | about 3,800, with other brakes 4,170 | parts list | written in the page of guesses |
+
+Tried and held: the sum of the weights, tipping under braking, 8 kg thrown into the box, the anti-tip arms (1.35 at the web's screws at 1,000 N), wet tyres, the front post, one brake alone (1.00, known).

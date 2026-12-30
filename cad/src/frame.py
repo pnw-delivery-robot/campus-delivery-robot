@@ -24,14 +24,20 @@ BLOCK_POCKET = (22.0, 12.0)            # holes pressed into the foam block's und
 BLOCK_WALL = 25.4                          # the block is a hollow one of 1 in boards since 30 Dec 2026, 0.10 kg lighter than a solid one. Its back holds 5 kg of food at the hardest stop with 1 % of its strength
 BLOCK_STOP = 12.0                      # M5 screws through the box's side walls just behind the block, so it cannot slide back: length
 LID_T = 4.0                            # corrugated polypropylene sheet, 4 mm, 700 to 730 g/m2; was 2 mm solid plastic: 0.24 kg heavier
-COVER = (-417.0, -181.0, 169.0, 75.0)  # electronics lid, DRAFT: x_min, x_max, half width, height above its tray (the low-voltage relay is 68)
-FAN = (-325.0, 60.0, 25.0, 50.0)       # a 60 mm fan inside the lid's left wall: x, size, thickness, its screw holes' spacing (the usual one)
+COVER = (-417.0, -176.0, 174.0, 75.0)  # electronics lid, DRAFT: x_min, x_max, half width, height above its tray (the low-voltage relay is 68)
+FAN = (-292.0, 60.0, 25.0, 50.0)       # a 60 mm fan OUTSIDE the lid's left wall, above the frame's edge, with a finger guard: x, size, thickness, its screw holes' spacing (the usual one).
+                                       # Inside until 30 Dec 2026: the brake board's edge stood 2 mm in front of it, and the wires need that room
 CABLE_NOTCHES = ((-88.0, 44.0), (0.0, 36.0), (90.0, 36.0))      # cable notches in the lid's front wall, y and width: beside the motor leads' floor holes, and the battery. The right one is wider: the switch panel's wires come in there too
 ESTOP, ESTOP_T = (76.0, 59.5, 98.0), 3.175     # IDEC FB1W-111Y: box 76 x 76 x 59.5 (maker's sheet), its button about 38 more (ASSUMED); the Schneider XALK178 before it was 68 x 68
 LIGHT_SCREW = 8.0                      # M5, through the headlight's bracket into the front top cross rail's slot
 SMALL_PLATE_SCREW = 8.0                # M5 button, no washer: 4.8 mm in the slot through a 1/8 in plate. Threadlocker holds it (until 29 Dec: M5 x 10 on a wedge washer pair)
 SWITCH_SCREW_Z = 195.0                 # the lower rail's outer slot
 ROBOCLAW_FEET = 6.0                    # nylon standoffs under the RoboClaw
+ESTOP_DOWN = 155.0                     # the E-stop plate's middle under the mast's top. 120 until 30 Dec 2026: a hard slap bends the mast 12 % less here, and the button is still 0.67 m up
+PANEL_T = 3.5                          # the switch panel: printed in ASA since 30 Dec 2026 (was 1/8 in aluminium, 40 g more, and its switch slot had to be filed)
+PANEL_SCREW = 10.0                     # M5 on a wide washer: 5.3 mm in the slot
+BLOCK_TOP = 4.0                        # a piece of the corrugated sheet glued on the foam block's top: a bag put down there does not break through
+GPS_LIGHT = 28.0                       # where the middles of its four lightening holes are, along and across
 GPS_SCREWS = (0.0,)                    # y of the screws through the GPS plate into the mast's end: one bore in a 20 x 20 rail, tapped M6
 LID_NOTCH = (-205.0, 40.0, 15.0)       # cable notch low in the lid's left wall: middle x, length, height (Electrical: 40 x 15, the Pi's trunk). The one on the right went on 30 Dec: the contactor stands there
 REAR_LIGHT = (560.0, -33.0, 19.0)      # the rear light on its small plate on the rear mast: z, y of its middle, hole (Optronics MCL10RKB, grommet)
@@ -65,7 +71,7 @@ def pose_loc(pose):
 def estop_plate():
     """Flat plate on the mast's left side. The box's own holes are drilled with the box as the guide: its maker's hole drawing was not found."""
     m = params.load()["body"]["mast"]
-    mx, my, ez = params.mm(m["x"]), params.mm(m["y"]) + hf.MAST_Y, params.mm(m["z_max"]) - 120
+    mx, my, ez = params.mm(m["x"]), params.mm(m["y"]) + hf.MAST_Y, params.mm(m["z_max"]) - ESTOP_DOWN
     s = box(ESTOP[0], ESTOP_T, 110, mx - 10, my + ESTOP_T / 2, ez)
     s = bd.fillet(s.edges().filter_by(bd.Axis.Y), 5)
     for z in (-47.5, 47.5):
@@ -80,6 +86,8 @@ def gps_plate():
     m = params.load()["body"]["mast"]
     at = bd.Pos(params.mm(m["x"]), params.mm(m["y"]), params.mm(m["z_max"]))
     s = at * bd.extrude(bd.Polygon(*[(sx * a, sy * b) for sx, sy, turn in ((1, 1, 0), (-1, 1, 1), (-1, -1, 0), (1, -1, 1)) for a, b in (((50, 30), (30, 50)) if not turn else ((30, 50), (50, 30)))], align=None), ESTOP_T)
+    for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1)):         # four 1 in holes, 17 g less at the top of the mast. For the antenna the plate is still closed: 25 mm is an eighth of its wave
+        s -= at * bd.Pos(a * GPS_LIGHT, b * GPS_LIGHT, 0) * bd.Cylinder(12.7, 10)
     for y in GPS_SCREWS:
         s -= at * bd.Pos(0, y, -1) * bd.Cylinder(3.2, 9, align=hf.ALIGN_MIN)
         s -= at * bd.Pos(0, y, ESTOP_T - 3.1) * bd.Cone(3.2, 6.3, 3.1, align=hf.ALIGN_MIN)
@@ -87,11 +95,11 @@ def gps_plate():
 
 
 def switch_plate():
-    """Flat plate for the main switch, two buttons and three lamps. The switch's slot is a first guess and its two small screw holes are not drawn: mark them
+    """Panel for the main switch, two buttons and three lamps, printed. The switch's slot is a first guess and its two small screw holes are not drawn: mark them
     with the switch in hand."""
     s = load_components()["switch_panel"]
     (x0, x1), (z0, z1), y1 = s["x"], s["z"], -params.mm(params.load()["body"]["frame"]["y"]) / 2
-    p = box(x1 - x0, ESTOP_T, z1 - z0, (x0 + x1) / 2, y1 - ESTOP_T / 2, (z0 + z1) / 2)
+    p = box(x1 - x0, PANEL_T, z1 - z0, (x0 + x1) / 2, y1 - PANEL_T / 2, (z0 + z1) / 2)
     p = bd.fillet(p.edges().filter_by(bd.Axis.Y), 6)
     holes = [(*b, 22.5) for b in s["buttons"]] + [(*b, 8.2) for b in s["lamps"]] + [(x, SWITCH_SCREW_Z, 5.3) for x in s["screws_x"]] + ([(*s["light_switch"], 12.2)] if later_part("headlights") else [])
     (x, z), (w, h) = s["main_switch"], s["switch_slot"]
@@ -99,6 +107,16 @@ def switch_plate():
     for x, z, d in holes:
         p -= bd.Pos(x, y1, z) * bd.Rot(90, 0, 0) * bd.Cylinder(d / 2, 20)
     return p
+
+
+@model
+def print_switch_panel():
+    """The panel as it lies on the printer, its outer face down."""
+    s = bd.Rot(-90, 0, 0) * switch_plate()
+    b = s.bounding_box()
+    s = bd.Pos(-b.center().X, -b.center().Y, -b.min.Z) * s
+    s.label, s.color = "print_switch_panel", bd.Color("#F2C200")
+    return s
 
 
 def switch_panel():
@@ -112,13 +130,15 @@ def switch_panel():
     for (x, z), name, colour in zip(s["buttons"], ("panel_restart", "panel_release"), ("#2E9E4F", style.BLACK)):
         body = box(w, deep - 15, tall, x, y1 + (deep - 15) / 2, z)
         out.append(part(body, style.BOXGREY, f"{name}_body"))
-        out.append(part(bd.Pos(x, y1 - ESTOP_T - 6, z) * turn * bd.Cylinder(14.5, 12), colour, name))
+        out.append(part(bd.Pos(x, y1 - PANEL_T - 6, z) * turn * bd.Cylinder(20 if name == "panel_release" else 14.5, 12), colour, name))
     if later_part("headlights"):
         (x, z), (w, deep, h) = s["light_switch"], power["light_switch"]["size"]
         out.append(part(box(w, deep, h, x, y1 + deep / 2, z), style.BLACK, "light_switch"))
-        out.append(part(bd.Pos(x, y1 - ESTOP_T - 6, z) * turn * bd.Cylinder(3, 12), style.METAL, "light_switch_toggle"))
+        out.append(part(bd.Pos(x, y1 - PANEL_T - 6, z) * turn * bd.Cylinder(3, 12), style.METAL, "light_switch_toggle"))
     for i, x in enumerate(s["screws_x"]):
-        out.append(part(bd.Pos(x, y1 - ESTOP_T, SWITCH_SCREW_Z) * turn * button(SMALL_PLATE_SCREW), style.DARK, f"screw_switch_{i}"))
+        at, w = bd.Pos(x, y1 - PANEL_T, SWITCH_SCREW_Z) * turn, hf.WIDE_T
+        out.append(part(at * bd.Pos(0, 0, w / 2) * (bd.Cylinder(7.5, w) - bd.Cylinder(2.7, w)), style.METAL, f"washer_switch_{i}"))
+        out.append(part(at * bd.Pos(0, 0, w) * button(PANEL_SCREW), style.DARK, f"screw_switch_{i}"))
     return out
 
 
@@ -190,14 +210,16 @@ def cargo_block(K):
     ix, iy, iz = (params.mm(v) for v in K["inside"])
     x1 = (params.mm(K["x_min"]) + params.mm(K["x_max"])) / 2 + ix / 2
     x0, top = x1 - params.mm(K["block"]), params.mm(K["z_max"])
-    t = BLOCK_WALL                                            # four boards: back, two sides, top. Open to the box's front wall and to its floor
+    t = BLOCK_WALL                                            # five boards: back, two sides, top, a rib in the middle. Open to the box's front wall and to its floor
+    rim, top, iz = top, top - BLOCK_TOP, iz - BLOCK_TOP
     s = box(x1 - x0, iy, iz, (x0 + x1) / 2, 0, top - iz / 2) - box(x1 - x0 - t + 1, iy - 2 * t, iz - t + 1, (x0 + t + x1 + 1) / 2, 0, top - t - (iz - t + 1) / 2)
+    s += box(x1 - x0 - t, t, iz - t, (x0 + t + x1) / 2, 0, top - t - (iz - t) / 2)      # a rib in the middle: the top board spans half as far
     d, deep = BLOCK_POCKET
     for x in hf.numbers()["bucket_x"]:
         for sy in (1, -1):
             if x0 - d < x < x1 + d:
                 s -= bd.Pos(x, sy * 100, top - iz) * bd.Cylinder(d / 2, 2 * deep)
-    out = [part(s, "#E8A0B8", "bucket_block")]
+    out = [part(s, "#E8A0B8", "bucket_block"), part(box(x1 - x0, iy, BLOCK_TOP, (x0 + x1) / 2, 0, rim - BLOCK_TOP / 2), "#FFFDF2", "bucket_top_sheet")]
     wall = (params.mm(K["y"]) - iy) / 2
     for i, (sy, z) in enumerate(((1, 60), (1, 160), (-1, 60), (-1, 160))):
         at = bd.Pos(x0 - 9.0, sy * iy / 2, top - iz + z) * bd.Rot(90 * sy, 0, 0)          # z points into the box
@@ -260,7 +282,7 @@ def mast_parts(M):
         s = bd.Cylinder(3.0, 16, align=hf.ALIGN_MIN) + bd.Pos(0, 0, 16 - 3.0) * bd.Cone(3.0, 6.0, 3.0, align=hf.ALIGN_MIN)
         parts.append(part(bd.Pos(mx, my + y, mz + ESTOP_T - 16) * s, style.DARK, f"screw_gps_{i}"))
     parts.append(part(box(82, 60, 22.5, mx, my, mz + ESTOP_T + 11.25), style.WHITE, "gnss_antenna"))
-    ez = mz - 120
+    ez = mz - ESTOP_DOWN
     side, (w, box_y, all_y) = my + hf.MAST_Y, ESTOP           # it faces left: facing back it would stick out past the longest allowed cart
     parts.append(part(estop_plate(), "#6FA8DC", "plate_estop"))
     parts.append(part(box(w, box_y, w, mx - 10, side + ESTOP_T + box_y / 2, ez), style.ESTOP_YELLOW, "estop_box"))
@@ -354,7 +376,7 @@ def base_parts():
 
 
 def cover():
-    """DRAFT lid over the electronics, drawn see-through: 4 mm corrugated plastic, folded, open below. A fan blows in through the left wall, air leaves by
+    """DRAFT lid over the electronics, drawn see-through: 4 mm corrugated plastic, folded, open below. A fan outside the left wall blows in, air leaves by
     slots high in the right wall. Notches for cables, so it lifts off with everything wired. To take it off, bucket and rails in
     place: up 72, forward 30, out to the left (checks.py lid_off).
     """
@@ -384,7 +406,7 @@ def cover_fan():
     x, size, deep, _ = FAN
     _, _, half, high = COVER
     z = params.mm(params.load()["body"]["frame"]["z_min"]) + RAIL + hf.FLOOR_T + hf.TRAY_T + high - LID_T - 2 - size / 2
-    s = box(size, deep, size, x, half - LID_T - deep / 2, z) - bd.Pos(x, half, z) * bd.Rot(90, 0, 0) * bd.Cylinder(size / 2 - 1.5, 90)
+    s = box(size, deep, size, x, half + deep / 2, z) - bd.Pos(x, half, z) * bd.Rot(90, 0, 0) * bd.Cylinder(size / 2 - 1.5, 90)
     return part(s, style.BLACK, "electronics_cover_fan")
 
 
@@ -466,3 +488,4 @@ def body():
 
 if __name__ == "__main__":
     body()
+    print_switch_panel()

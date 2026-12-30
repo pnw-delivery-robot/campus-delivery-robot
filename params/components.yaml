@@ -439,26 +439,26 @@ layout:
   battery:         {at: [-61.5, 0, 247], why: "heaviest part: low, on the centre line; its back end is where the 20 Ah one's was, both stand on two cross rails"}
   pi5:             {rot90: true, at: [80, 110, 229], why: "on the sensor shelf, on 10 mm stand-offs: the I2C runs to both curb sensors and the IMU stay under 0.5 m; USB to the LiDAR is short. Turned (round 10): USB sockets to the cart's middle, the corner with the Bluetooth antenna outward and forward, 20 mm from any metal above the floor"}
   jetson:          {rot90: true, at: [-63, 117, 225.4], why: "borrowed from the lab, not arranged yet: on the floor left of the battery, two straps, its own splash cover with open ends for its fan. Outside the lid since 29 Dec 2026, so the lid has room for relay K12; the cart drives and stops without it"}
-  roboclaw:        {rot90: true, at: [-214, -50, 216.5], why: "in the box, in front: its big terminals face the contactor, close to the motor leads' holes, USB to the Pi under 1 m"}
-  fuse_disconnect: {rot90: true, at: [-330, -118, 227], why: "along the right wall, on the main switch's side: every plus wire starts here and every minus wire ends here (its own minus bar)"}
-  estop_contactor: {rot90: true, at: [-210, -130, 234.25], why: "in the motor feed only, right front corner: between the fuse block and the RoboClaw. Moved and turned on 30 Dec: the real control board is 38 mm deeper"}
-  relay_k2:        {rot90: true, part: "motor_relay", at: [-391, -25, 241], why: "left motor: RoboClaw or brake resistors"}
-  relay_k3:        {rot90: true, part: "motor_relay", at: [-361, -25, 241], why: "right motor: RoboClaw or brake resistors"}
-  relay_k9:        {rot90: true, part: "motor_relay", at: [-331, -25, 241], why: "beside K3: carries the brakes' 3 A"}
-  relay_k12:       {rot90: true, part: "motor_relay", at: [-301, -25, 241], why: "the fourth of the row: opens the RoboClaw's minus side when a motor wire rubs on 12 V (Electrical, 30 Dec)"}
-  board_control:   {at: [-240, 84, 222], why: "in the box, front left: 31 mm free for the wires on its left edge, 14 to 20 on its right one"}
-  board_brake:     {at: [-361, 91, 240], why: "rear left: its terminals face the relays, 26 mm free there; the tall capacitor stands behind the fan's jet"}
-  relay_k6:        {rot90: true, part: "low_voltage_relay", at: [-274.5, -24, 242], why: "low battery: opens the stop loop. The fifth of the relays' row since the boards have their real sizes"}
+  roboclaw:        {rot90: true, at: [-214, -43, 216.5], why: "in the box, in front: its big terminals face the contactor, close to the motor leads' holes; the Pi talks to it over a serial link with an isolator. Room for its big wires and their screws on both sides (30 Dec)"}
+  fuse_disconnect: {rot90: true, at: [-330, -111, 227], why: "along the right wall, on the main switch's side: every plus wire starts here and every minus wire ends here (its own minus bar)"}
+  estop_contactor: {rot90: true, at: [-210, -133, 234.25], why: "in the motor feed only, right front corner: between the fuse block and the RoboClaw. Moved and turned on 30 Dec: the real control board is 38 mm deeper"}
+  relay_k2:        {rot90: true, part: "motor_relay", at: [-391, -12, 241], why: "left motor: RoboClaw or brake resistors"}
+  relay_k3:        {rot90: true, part: "motor_relay", at: [-361, -12, 241], why: "right motor: RoboClaw or brake resistors"}
+  relay_k9:        {rot90: true, part: "motor_relay", at: [-331, -12, 241], why: "beside K3: carries the brakes' 3 A. The row of five has room for a finger and a screwdriver on both sides (checks.py, wire_room)"}
+  relay_k12:       {rot90: true, part: "motor_relay", at: [-301, -12, 241], why: "the fourth of the row: opens the RoboClaw's minus side when a motor wire rubs on 12 V (Electrical, 30 Dec)"}
+  board_control:   {at: [-240, 102, 222], why: "in the box, front left: the wires' room on both edges is measured by checks.py, wire_room"}
+  board_brake:     {at: [-361, 103, 240], why: "rear left: its terminals face the relays, room there in checks.py, wire_room; the tall capacitor stands beside the fan's jet"}
+  relay_k6:        {rot90: true, part: "low_voltage_relay", at: [-274.5, -8, 242], why: "low battery: opens the stop loop. The fifth of the relays' row since the boards have their real sizes"}
   dcdc:            {at: [-147, 131, 218.5], why: "the Jetson's converter, beside it on the floor; bought only when the Jetson is really lent"}
   gnss:            {at: [61, -156.5, 215], why: "front right: 0.4 m of USB to the Raspberry Pi; on foam tape, under its own splash cover, its USB plug to the front"}
   radio_stop:      {at: [81, -96, 222], why: "front right, on the floor under its own splash cover: antenna edge to the cart's middle, clear of metal in front and above, reachable without opening the lid"}
   dcdc_l2:         {at: [-98, -121, 222], why: "right of the battery, outside the lidded box: close to the fuse block, less heat under the lid. Moved back on 30 Dec: the radio board needs the front corner"}
   dcdc_5v:         {at: [15, 110, 222], why: "beside the Raspberry Pi: 5 V at 5 A runs 0.10 m, not 0.70 m"}
-  d1:              {at: [-214, 5, 219.5], why: "between the RoboClaw and the control board: a cable tie through two slots in the tray holds it"}
+  d1:              {at: [-214, 13.5, 219.5], why: "between the RoboClaw and the control board: a cable tie through two slots in the tray holds it"}
   fuse_f1:         {at: [-62, -82, 220.5], why: "on the floor right of the battery, outside the lid: within 180 mm of the battery's plug, reachable without opening anything"}
   dcdc_24v:        {rot90: true, at: [-34, -135, 219], why: "on the floor right of the battery, outside the box: sealed, and it warms up while the brakes are held off"}
 
-# The main switch, the green restart button and the brake release, on a 1/8 in plate outside the right lower rail: reachable with the lid on
+# The main switch, the green restart button and the brake release, on a printed panel 3.5 mm thick outside the right lower rail: reachable with the lid on
 # and the bucket full. x and z in mm; the plate stands on the rail's outer face. It did NOT move forward with the frame on 25 Dec (S30): 30 mm further
 # forward its lower edge would stand 1.8 mm beside the top of the right tyre. Here it is behind the tyre's top, as before.
-switch_panel: {x: [-150, -55], z: [186, 300], main_switch: [-130, 259], switch_slot: [16, 28], buttons: [[-80, 231], [-80, 281]], lamps: [[-108, 232], [-108, 257], [-108, 282]], screws_x: [-140, -104, -66], light_switch: [-131, 217]}
+switch_panel: {x: [-150, -55], z: [186, 300], main_switch: [-130, 259], switch_slot: [16, 28], buttons: [[-80, 231], [-80, 278]], lamps: [[-108, 232], [-108, 257], [-108, 282]], screws_x: [-140, -104, -66], light_switch: [-131, 217]}

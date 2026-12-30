@@ -17,13 +17,14 @@ The whole drive side is drawn around this brake. Its maker's drawing (picture da
 - **You need:** the two SWB-03 brakes, the motor from test 0, the 24 V converter or a bench supply, a needle file, a scrap of 1/8 in sheet with a 16 mm hole and three M4 threads on a 48 mm circle.
 - **Measure and write down, on both:** its length over everything that sticks out; that the thin 3 mm plate is the side with the screw ends; how far the three screws stick out (we drew 4.0 mm); the flat inside the hub, from the middle (3.1 to 3.3 on the drawing); its two set screws, and that they are 60 degrees apart. Where the wire comes out.
 - **Do:**
+  0. **Run it in first:** the maker's 2.0 N.m is a highest value, and a new brake often holds less. Six to eight times, let it slip round once, clamped, slowly, by the tyre (after step 3 of this list), then measure.
   1. 24 V off: try to turn the hub by hand. 24 V on: it must turn freely, and the current is 0.48 A, plus or minus 10 %. Turn the supply down to 21.6 V: it must still let go. Then turn it down slowly and **write down the voltage where it clamps**: the delay depends on it (we assumed 8 V).
   2. File the hub's flat about 0.4 mm deeper until the motor's shaft slides in without a hammer. Put the hub on, tighten its two set screws on flats, threadlock. Then slide the brake over it and screw it to the scrap plate.
   3. Fix the wheel to the shaft and pull at the edge of the tyre with the luggage scale, along the direction it rolls: **once with the brake open (24 V on), once clamped.** The difference is the brake. Five times each way. Then mist the brake with water and do it again.
   4. Paint a line across hub and shaft. **50 reversals at 2 N.m:** still clamped, pull the tyre to 2.1 kg one way, then the other way; that is one. Fifty of them.
   5. With its printed cover on, leave it at 24 V for one hour. Measure the coil and the plastic.
 - **Pass:** 32.7 mm long or less; it goes on the filed hub; nothing slips under a difference of **2.1 kg** at the tyre, dry and wet (that is the 2.0 N.m its maker gives, and what holds a loaded cart twice over on a 1:12 ramp); after the 50 reversals the paint line is whole and there is no play; the plastic stays under 70 degrees.
-- **Fail tells you:** 33 to 34 mm long: it still fits with 38 mm spacers ([`CHANGE-IT.md`](../../../cad/CHANGE-IT.md)). Longer: stop, the drive side must be drawn again. It slips earlier than 2.1 kg: **the brakes hold less than twice the cart's pull; write the number down and tell the project lead, do not lower the target.** Under 1.05 kg two of them do not hold the loaded cart at all.
+- **Fail tells you:** 33 to 34 mm long: it still fits with 38 mm spacers ([`CHANGE-IT.md`](../../../cad/CHANGE-IT.md)). Longer: stop, the drive side must be drawn again. It slips earlier than 2.1 kg: **the brakes hold less than twice the cart's pull; write the number down and tell the project lead, do not lower the target.** Under 1.05 kg two of them do not hold the loaded cart at all. What twice over still allows: at 1.9 N.m 3.7 kg of food instead of 5, at 1.8 2.5 kg, at 1.5 none.
   The hub slips on the shaft: stop, see "One drive side" in [`make/README.md`](make/README.md#one-drive-side). **Do not drill a hole through the shaft:** it is the axle. Too hot: more openings, or no cover.
 
 ## 0. Is the motor's shaft strong enough? (one motor, before cutting the second side)
@@ -61,6 +62,7 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 
 ## 3. Is the print strong enough? (one curb-sensor block)
 
+- **Also the 2D LiDAR's stool,** on its two screws, a wooden block in the LiDAR's place: 5 kg back, forward, left, right. On paper 65 % of its strength, so it must not crack.
 - **Make:** print one. Turn an M2 x 5 into each of its two small holes once, with two fingers, and out again. Bolt it to a rail with its sleeves.
 - **Do:** hook the luggage scale where the sensor sits. Pull back, forward, left, right: 5 kg (11 lb), 10 seconds each. Then pull until it breaks.
 - **Pass:** no crack or white line at 5 kg, and it breaks above 10 kg. The computer says it has about 2.4 times the strength needed.
@@ -87,7 +89,7 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 - **Do:** put the cart on a flat floor. Point the 2D LiDAR at a wall 3 m away and find its light with a phone camera, or a card if the phone does not show it.
   Measure its height at the LiDAR and at the wall. Do not stare into any laser.
 - **Pass:** the two heights differ by less than 52 mm (1 degree over 3 m).
-- **Fail tells you:** put a thin shim under the low foot. A 1 mm shim under the rear foot turns it by 0.8 degrees.
+- **Fail tells you:** the stool stands on two screws in one rail, on a metal strip 18 mm deep. Beam too high at the wall: put kitchen foil under the strip's rear edge; too low: under its front edge. 0.1 mm turns it by about 0.3 degrees, 17 mm at the wall.
 
 ## 7. Do the curb sensors see a curb?
 
@@ -125,10 +127,10 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 
 ## 12. Can you hit the E-stop hard?
 
-- **Danger first:** on paper about 56 N (5.8 kg on the scale) sideways at the button's height tips the empty cart over onto its side, and about 35 N forwards lifts its casters (test 14). This test pulls with 98 N. **So never do it on a cart that stands free.**
+- **Danger first:** on paper about 59 N (6.1 kg on the scale) sideways at the button's height tips the empty cart over onto its side, and about 35 N forwards lifts its casters (test 14). This test pulls with 98 N. **So never do it on a cart that stands free.**
 - **Set up:** brakes clamped. Hold the lower frame down: two bar clamps from the lower side rails to a heavy bench, or a ratchet strap over both lower side rails round the bench. Push at a top rail by hand: the frame must not lift or slide. One person pulls, one watches the clamps; nobody stands on the side the mast is pulled towards.
 - **Do:** pull 10 kg (98 N, 22 lb) backwards, forwards and sideways at the button's height with the luggage scale, slowly, and let go slowly. The button faces left, so sideways is how it gets hit.
-- **Pass:** the mast moves less than 7 mm there (5.1 on paper), comes back, and no paint line at its two screws is broken. (By hand, for a push to the right, the way the button is hit, onto the short rail beside the mast. To the other sides the mast stands alone: 99 MPa and 570 N at 200 N, 1.1 times: a 200 N slap presses each of the two upper screws with about 280 N, friction holds about 600, and gives about 85 MPa in a rail that yields at 110 at least. Friction 0.15 assumed, nothing measured. [`post_and_mast.py`](../2026-12-30-cad-buy-once/post_and_mast.py))
+- **Pass:** the mast moves less than 7 mm there (3.8 on paper), comes back, and no paint line at its two screws is broken. (By hand, for a push to the right, the way the button is hit, onto the short rail beside the mast. To the other sides the mast stands alone: 88 MPa and 530 N at 200 N, 1.2 times: a 200 N slap presses each of the two upper screws with about 260 N, friction holds about 600, and gives about 75 MPa in a rail that yields at 110 at least. Friction 0.15 assumed, nothing measured. [`post_and_mast.py`](../2026-12-30-cad-buy-once/post_and_mast.py))
 - **Fail tells you:** a broken paint line: a joint slips; clean it, threadlock, 4 N.m, and do it again; if it slips again, a longer short rail (there is 0.45 m left of the last bar). Too much movement without that: the rear cross rails twist; add a bracket at their ends.
 
 ## 13. Does the E-stop stop it on a ramp? (tethered)
@@ -141,9 +143,10 @@ Pressing the E-stop cuts the power, the resistors slow the wheels, and about 0.6
 - **Do, moving:** drive down at 0.2 m/s and press, then 0.4, then 0.6. Mark where it stops. Do it again with 5 kg.
 - **Do, dead battery:** switch the main switch off instead of pressing, standing and at 0.2 m/s. Release the button at the end: the cart must not start by itself.
 - **Do, brakes without power** (wheels off the ground, wait 2 seconds after the green button each time): pull fuse F11: the motors must stop and not start again. Put it back and unplug **one** brake: the relay K7 does **not** see this, the Pi must, from the sensor in that coil's wire: everything stops within 1 second.
+- **Do, no soft stop** (capacitor C1 on the brake board pulled out of its circuit, rope on, 0.3 m/s, then 0.55): brakes and resistors now act together. On paper it stops at 3.8 m/s2 and tips from 3.6 with badly placed food: the small front wheels must catch it. Write down how far it pitches.
 - **Do, a hanging computer** (wheels off the ground): while the wheels turn slowly, freeze the Pi's program, then in a second run pull the wire that carries its pulses. The motors must stop within 0.5 seconds and both brakes clamp within 1.7. Let the program run on: the wheels must stay still until the green button.
 - **Pass:** it **holds still: under 5 mm in 10 minutes**, also with the pull. From 0.6 m/s it stops within 0.35 m and the casters stay down.
-- **On paper:** each wheel needs 1.00 N.m to hold a loaded cart (25.54 kg) on 1:12, and a brake gives 2.0 by its maker's word: 2.0 times enough, **with nothing to spare: a cart 40 g heavier, or a brake that gives 1.9, is under it.** With 5 kg in the bucket it should slip at about 2.1 kg on the scale, just what is asked (empty: 2.54). Do not lower the 2.1: write down the pull at which it slips. **One brake alone just balances and is not enough** (2.00 against 2.00 needed), and the cart would swing round it. So if one brake fails, do not drive.
+- **On paper:** each wheel needs 1.00 N.m to hold a loaded cart (25.54 kg) on 1:12, and a brake gives 2.0 by its maker's word: 2.0 times enough, **with nothing to spare: a cart 10 g heavier, or a brake that gives 1.9, is under it.** With 5 kg in the bucket it should slip at about 2.1 kg on the scale, just what is asked (empty: 2.54). Do not lower the 2.1: write down the pull at which it slips. **One brake alone just balances and is not enough** (2.00 against 2.00 needed), and the cart would swing round it. So if one brake fails, do not drive.
 - **Fail tells you:** it creeps: a brake is wet, oily or worn, or its hub slips on the shaft (paint a line across hub and shaft). It rolls on for more than a second: the brakes still get power. It stops so hard that the casters lift: brakes and
   resistors act together; the delay (C1) is missing. It moves on release: the stop must stay latched. **Do not drive on any slope until this passes.**
 
@@ -154,7 +157,7 @@ Two small wheels in front catch the cart when it pitches forward (build step 10)
 - **Set up:** flat floor, brakes clamped (E-stop pressed), bucket empty, a folded blanket in front of the cart, **one person ready to catch the mast**. Hook the luggage scale on the rear mast 0.70 m above the floor and pull forward, level, slowly.
 - **Do, without the front wheels** (take both wheels off their bolts; the arms and the bar stay on): pull until both casters leave the floor, read the scale, let it down again. Three times. Do not go further: nothing catches it.
 - **Do, with the front wheels:** the same pull. Read the scale when the casters lift, keep pulling until the front wheels are on the floor (8.6 degrees, the casters about 60 mm up), then until the drive wheels start to lift, read again, and let it down. Three times. Then again with 2.5 kg in the middle of the bucket.
-- **Pass:** on paper (`python tools/gen_model.py`, forward_push_on_the_mast; nothing slides, rigid cart): casters lift at **35 N** (3.6 kg on the scale) either way; with the front wheels it then takes **82 N** (8.3 kg) to go over them. With 2.5 kg: 45 N and 96 N (these follow the drawing's weights; `cad/src/docs.py` fails when this line and the model differ).
+- **Pass:** on paper (`python tools/gen_model.py`, forward_push_on_the_mast; nothing slides, rigid cart): casters lift at **35 N** (3.6 kg on the scale) either way; with the front wheels it then takes **82 N** (8.3 kg) to go over them. With 2.5 kg: 46 N and 96 N (these follow the drawing's weights; `cad/src/docs.py` fails when this line and the model differ).
   Within 20 % of these is a pass. Afterwards no paint line on the arms' and webs' screws is broken and both wheels still spin.
 - **Fail tells you:** casters lift much earlier: the cart is more nose-heavy than the weights we assumed; weigh each caster (30 N each on paper with the bucket empty, 39 N with 2.5 kg in it) and tell the team. A broken paint line on a web screw: the web slipped in the cross rail's slot; clean, threadlock, 4 N.m; on any other screw: stop and look at the hole, those hold by their shanks.
   The drive tyres slide before it tips: note the pull, that is the brakes or the floor, not the arms.
@@ -164,6 +167,7 @@ Two small wheels in front catch the cart when it pitches forward (build step 10)
 - **Set up:** a board 20 mm thick and at least 1 m long, screwed or taped down so it cannot slide. Cart empty, then with 5 kg. A rope on the lower frame, held slack by a second person.
 - **Do, standing:** push the cart by hand up to the board, square on, then turned 25 degrees so one side meets it first. Look from the side: the front wheels and the foam must pass over the board without touching.
 - **Do, driving:** over the board at 0.3 m/s and at 0.55 m/s, square and 25 degrees off, both ways round, three times each. Film it from the side at wheel height. Then the same coming off the board.
+- **What to expect** (1,000 random edges, simulation only, [study](../2026-12-30-cad-buy-once/README.md#tipping-and-slab-edges)): moving at 0.55 m/s and straight, 20 mm every time and 25 nearly; turned 25 degrees, 20 mm nearly every time; from a stand with the casters at the edge, 15 mm.
 - **Pass:** standing, at least 10 mm of air between the board and the front wheels (11.6 on paper: 31.6 - 20), on both sides. Driving, the cart gets over every time at 0.55 m/s, the front wheels touch the ground at most briefly while a caster climbs, and never the board on the way in.
   At 0.3 m/s and 25 degrees off the simulators say it may stop with one caster at the board (it stalls there, simulation only): write down which runs stopped. No broken paint line on the arm screws afterwards.
 - **Fail tells you:** the front wheels hit the board on the way in: they are lower than drawn, or the frame's nose sags; measure the 31.6 mm. The cart pitches onto them and stays there: note the speed and the angle, that is the lip problem the review describes, not a fault of the arms.

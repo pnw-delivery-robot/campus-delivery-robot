@@ -32,7 +32,7 @@ def main():
     print(f"front post, 50 N at the 3D LiDAR ({lidar:.2f} m): {bend:.1f} mm, {stress:.0f} MPa ({YIELD / 1e6 / stress:.1f} times to yield), "
           f"{up / 2:.0f} N on each upper screw, friction holds {MU * CLAMP:.0f}. Shakes at about {hz:.0f} a second")
     top = P["body"]["frame"]["z_min"] + 0.235                        # top of the short rail beside the mast
-    button = P["body"]["mast"]["z_max"] - 0.120
+    button = P["body"]["mast"]["z_max"] - 0.155
     for force, what in ((98, "test 12"), (200, "a hard slap")):
         bend, stress, up, _ = beam(force, button, 1)
         print(f"rear mast alone, {force} N at the E-stop ({button:.3f} m), {what}: {bend:.1f} mm, {stress:.0f} MPa ({YIELD / 1e6 / stress:.1f} times to yield), "

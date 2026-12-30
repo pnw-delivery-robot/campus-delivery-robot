@@ -12,7 +12,7 @@ One page for a new teammate: what it does, why each part is there, and how sure 
 | --- | --- | --- |
 | Size | 757 x 554 x 868 mm | drawing |
 | Weight | 20.5 kg empty (limit 23), 5 kg of cargo | published weights and drawn volumes; about 2.6 kg guessed, the casters alone 2 kg |
-| Price | 3,134 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), about 630 of it in lines with a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
+| Price | 3,247 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), about 710 of it in lines with a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
 | Speed | 0.55 m/s, never over 0.60 | chosen: at more, simulated carts had no motor power left to steer |
 | Driving time | 1.8 h on the flat, 1.4 h up a steep ramp | calculated |
 
@@ -88,7 +88,7 @@ Worst case on paper: 28.2 A of the battery's 30.
 **Not good enough on paper:**
 
 - Two brakes hold 2.0 times what a steep ramp needs, just what we want, **with nothing to spare**: any extra weight and it is under. One alone does not hold: with one dead, do not drive.
-- Tipping forward with badly placed cargo, braking down a steep ramp: 1.61 times the brakes, we want 1.5. **Without the foam block in the box it is 1.2.**
+- Tipping forward with badly placed cargo, braking down a steep ramp: 1.62 times the brakes, we want 1.5. **Without the foam block in the box it is 1.2.**
 - A runaway motor is stopped in 0.5 to 0.8 m on the flat. Keep everyone 1.5 m away.
 
 **On paper only:** the remote stop. Its board is drawn; until it is built and tried, losing the gamepad while the cart drives itself does not stop it. **Not drawn or not decided:** a rainproof electronics box (lid and covers are drafts); part of the cable clips.

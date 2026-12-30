@@ -6,13 +6,13 @@ cut,cut_gps_plate.dxf,1,1/8 in 6061-T6
 cut,cut_motor_plate.dxf,2,1/8 in 6061-T6
 cut,cut_brake_plate.dxf,2,1/8 in 6061-T6
 cut,cut_outer_plate.dxf,2,1/8 in 6061-T6
-cut,cut_switch_panel.dxf,1,1/8 in 6061-T6
 cut,cut_drive_plate.dxf,2,1/4 in 6061-T6
 cut,cut_antitip_arm.dxf,2,1/4 in 6061-T6
 cut,cut_antitip_web.dxf,2,1/8 in 6061-T6
 cut,cut_floor.dxf,1,"4 mm corrugated polypropylene, cut with a knife from the outline printed 1:1"
 cut,cut_tray.dxf,1,"4 mm corrugated polypropylene, cut with a knife from the outline printed 1:1"
 3D print,print_c1_stool.stl,1,ASA
+3D print,print_switch_panel.stl,1,ASA
 3D print,print_tof_block.stl,3,ASA
 3D print,print_brake_cover.stl,2,ASA
 saw,"rail 20 x 20, 640 mm",1,"VEVOR 2020 rail, 10 x 1000 mm","vevor.com, 1000 mm 2020 T-slot, read 2026-12-29",65.90 USD for ten bars
@@ -62,10 +62,10 @@ buy,"M2 x 12 screw, 4 mm spacer and nut, set",4,any,,
 buy,"M2 x 5, cuts its own thread in the print",4,any,,
 buy,M2.5 x 8,4,any,,
 buy,M3 lock nut,16,any,,
-buy,"M3 x 10 screw, 10 mm standoff and nut, set",4,any,,
-buy,"M3 x 10 screw, 6 mm standoff and nut, set",8,any,,
-buy,"M3 x 12 screw, nylon standoff 6 mm and nut, set",4,any,,
 buy,M3 x 16 button,16,any,,
+buy,"M3 x 16 screw, plain nylon spacer 6 mm and nut, set",12,any,,
+buy,"M3 x 20 screw, plain nylon spacer 10 mm and nut, set",4,any,,
+buy,M3 x 25 screw and nut,2,any,,
 buy,M3 x 8 flat head,4,any,,
 buy,M4 lock nut,16,any,,
 buy,"M4 screws, nuts and washers for the E-stop's box, chosen with the box in hand",4,any,,
@@ -79,13 +79,13 @@ buy,M4 x 35 screw and nut,4,any,,
 buy,M4 x 65 socket head,8,any,,
 buy,"M4 x 8 socket head, comes with the brake",6,with the brake,,
 buy,M5 lock nut,16,any,,
-buy,M5 x 10 button,28,any,,
+buy,M5 x 10 button,31,any,,
 buy,M5 x 12 button,22,any,,
 buy,M5 x 14 button,4,any,,
 buy,"M5 x 16 button, class 8.8 or better",12,any,,
 buy,M5 x 20,6,any,,
 buy,M5 x 25 button,8,any,,
-buy,M5 x 8 button,29,any,,
+buy,M5 x 8 button,26,any,,
 buy,"M6 x 16 button, class 8.8 or better",6,any,,
 buy,M6 x 16 flat head,1,any,,
 buy,"M6 x 20 button, class 8.8 or better",4,any,,
@@ -116,9 +116,9 @@ buy,"S1: main switch, a 30 A breaker with a black toggle",1,Electrical decides: 
 buy,"S3: green push button, one closing and one opening contact",1,Electrical decides: AutomationDirect GCX1102 and one ECX1030,,
 buy,"S5: brake release, black push button, springs back, sits below its ring; three closing and one opening contact",1,"Electrical decides: AutomationDirect GCX1120, ECX1040-2, ECX1030-2",,
 buy,"TH1: temperature switch, opens at 50 C, closes again at 30 C",1,Electrical decides: Sensata/Airpax 67L050,,
-buy,"USB 3 A to C cable, 1.0 m: Pi to Jetson, only with the Jetson",1,any,,
-buy,"USB A to C cable, 1.0 m: Pi to the GPS board",1,any,,
-buy,"USB A to micro-B cable, 1.0 m: Pi to RoboClaw",1,any,,
+buy,"USB 3 A to C cable, 0.5 m: Pi to Jetson, only with the Jetson",1,any,,
+buy,"USB A to C cable, 0.5 m: Pi to the GPS board",1,any,,
+buy,"USB A to micro-B cable, 1.0 m: laptop to RoboClaw",1,any,,
 buy,"USB cable for the 2D LiDAR's adapter, about 0.4 m",1,any,,
 buy,"USB-C to USB-A cable, 3 m, for the gamepad (option)",1,"Electrical decides: any, USB 2",,
 buy,"Z1: zener 15 V 3 W, in series with K7",1,Electrical decides: 1N5929B,,
@@ -142,12 +142,13 @@ buy,blade fuse 30 A: F1; and spares,1,"Electrical decides: any ATOF, 32 V DC",,
 buy,"blade fuse 5 A: F4, F5, F11",3,"Electrical decides: any ATOF, 32 V DC",,
 buy,"brake board, two layers, 100 x 94",1,"Electrical decides: Electrical's own file; not reviewed, order none yet",,
 buy,"brake, clamps without power, 24 V, 2.0 N.m, with its own three M4 x 8 screws. BUY ONE AND MEASURE IT FIRST",2,StepperOnline SWB-03,"omc-stepperonline.com, SWB-03, read 2026-12-29",32.67 USD each and 6.55 USD surcharge
-buy,"butt splices with heat-shrink: red 10, blue 10",20,Electrical decides: any,,
+buy,"butt splices with heat-shrink: yellow (12 AWG) 10, red 20, blue 10",40,Electrical decides: any,,
 buy,"cable clip that snaps into a rail's slot, or a stick-on tie mount with a cable tie",17,any,,
+buy,"cable, 2 cores, 0.5 mm2, 3 m: E-stop, two separate runs down the mast",1,Electrical decides: any,,
 buy,"coating for the three boards, one can",1,Electrical decides: any,,
 buy,"control board 100 x 100, two layers",1,"Electrical decides: Electrical's own file; not reviewed, order none yet",,
 buy,"converter of the borrowed Jetson, 12 V up and down: only with the Jetson",1,Electrical decides: Pololu S13V25F12 (4984),"pololu.com/product/4984, read 2026-12-30",18.95 USD
-buy,corner bracket 20 x 28 x 28 mm with 2 screws M5 x 8 and 2 nuts,28,"VXB 1121-1099, packs of 20","vxb.com, pack of 20, read 2026-12-29",18.94 USD a pack
+buy,corner bracket 20 x 28 x 28 mm with 2 screws M5 x 8 and 2 nuts,26,"VXB 1121-1099, packs of 20","vxb.com, pack of 20, read 2026-12-29",18.94 USD a pack
 buy,"corrugated polypropylene sheet 4 mm, 36 x 24 in, the second of two: the lid and the five splash covers (draft)",1,any sign-board sheet,,
 buy,curb sensor board,2,Pololu VL53L1X time-of-flight carrier,,
 buy,"current sensor board INA260, one per brake coil; the second one on address 0x41",2,Electrical decides: Adafruit 4226,"adafruit.com/product/4226, read 2026-12-24",9.95 USD each
@@ -158,6 +159,7 @@ buy,"encoder extension, 4-pin JST XH, 300 mm",2,any,,
 buy,encoder lead with loose sockets for the RoboClaw,2,any,,
 buy,"fan 60 x 60 x 25, 12 V, REQUIRED: the relays are rated to 55 C",1,Electrical decides: Sunon MF60251V1-1000U-A99,,
 buy,"ferrules, insulated, assortment 0.25 to 1.5 mm2 and twin 2 x 0.5 (about 120 used)",400,Electrical decides: any,,
+buy,finger guard 60 mm for the fan,1,any,,
 buy,"firm closed-cell foam strip 15 x 20 x 413 mm, sticky back, on the bar between the anti-tip arms",1,any,,
 buy,"flat washer M8, 16 mm across",4,any,,
 buy,"fuse block, 12 ways, with its own minus bar and cover",1,Electrical decides: Blue Sea 5026,"powerwerx.com, Blue Sea 5026, read by Electrical 2026-12-29",46.79 USD
@@ -165,12 +167,13 @@ buy,gamepad with Bluetooth and a USB-C socket,1,Electrical decides: not chosen,,
 buy,"heat paste, small tube",1,any,,
 buy,"heat-shrink assortment, cable ties 100 mm x 100, tie bases x 20, braided sleeve 6 mm x 2 m, rubber boots M5 x 2, one lot",1,Electrical decides: any,,
 buy,"hex screw M8 x 50, threaded to the head (the thin nut sits 10 mm from the head), class 10.9: the anti-tip wheel's axle",2,any,,
-buy,"hook-and-loop strap 10 mm wide, about 300 mm",13,any,,
+buy,"hook-and-loop strap 10 mm wide, about 300 mm",15,any,,
 buy,"hook-and-loop strap 20 mm wide, about 500 mm",2,any,,
 buy,"in-line blade fuse holder: F1 (drawn), F9, F10 (in the wires)",3,Electrical decides: OptiFuse LPR-01B-12B,"zoro.com, G913840127, read by Electrical 2026-12-29","3.15 USD each, sold in threes"
-buy,"isolator board for USB or signals, Pi to RoboClaw, and a spare",2,Electrical decides: Pololu 5748,,
+buy,"isolator board, one line each way, in the serial link Pi to RoboClaw, and a spare",2,Electrical decides: Pololu 5748,,
 buy,"large (fender) washer M8, 24 mm across, 2 mm thick",4,any,,
 buy,"large washer M5, 20 mm across, 2 mm thick",4,"any, steel",,
+buy,"lever splice, 2-way: fan 2, and 3 for tests",5,Electrical decides: any,,
 buy,"memory card for the borrowed Jetson, 64 GB, only if it comes without a disk",1,Electrical decides: any,,
 buy,"memory card, 64 GB, for the Raspberry Pi",1,Electrical decides: Kingston SDCS3/64GB,,
 buy,"metal sleeve 4.5 / 2.7 mm, 4 long",4,cut from tube,,
@@ -187,40 +190,42 @@ buy,paint marker,1,any,,
 buy,"piece of 35 mm DIN rail, 40 mm, under relay K6",1,any,,
 buy,"pillow block, 8 mm REX",4,goBILDA 1603-0032-4008,"gobilda.com, 1603-0032-4008, read 2026-12-24",7.99 USD each
 buy,"pin housing 2.54 mm, 1 x 5, pack of 10",1,Electrical decides: Pololu 1904,"pololu.com/product/1904, read by Electrical 2026-12-26",2.24 USD
-buy,"pin housings 1 x 2, 1 x 3 and 1 x 4, a pack of 10 each",3,"Electrical decides: Pololu 1901, 1902, 1903",,
+buy,"pin housing 2.54 mm, 1 x 6, pack",1,Electrical decides: Pololu 1905,,
+buy,"pin housings 1 x 1, 1 x 2, 1 x 3 and 1 x 4, a pack each",4,Electrical decides: Pololu 1900 to 1903,,
 buy,"pin strip 2.54 mm, 1 x 40",3,Electrical decides: any,,
 buy,plug lead 3.5 x 1.35 mm: 12 V to the 3D LiDAR,1,Electrical decides: any,,
-buy,"push-on tabs 6.3 mm, fully insulated: blue 10, red 10",20,Electrical decides: any,,
+buy,"push-on tabs 6.3 mm, fully insulated: yellow (12 AWG) 5, blue 10, red 10",25,Electrical decides: any,,
 buy,"radio stop board 90 x 62, two layers: opens the stop loop when the hand unit's signal is lost",1,"Electrical decides: Electrical's own file; not reviewed, order none yet",,
 buy,"radio stop, hand unit: ESP32-DevKitC-32E, box, holder for 4 AA cells with a switch, red push button closed at rest",1,"Electrical decides: Espressif, any",,
 buy,"radio stop, the board's parts: A13 (ESP32-DevKitC-32E), K13 (Omron G5V-2-DC5), Q5, Q6, Z6, R50 to R55, C30 to C33, D50 to D53, one lot",1,"Electrical decides: Espressif, any",,
 buy,ratchet crimper,1,Electrical decides: any,,
 buy,"red lamp 12 V, 8 mm hole, MOTOR POWER ON",1,Electrical decides: Tayda A-8394,,
-buy,"ring terminals: M5 for 12 AWG 10, M5 for 16 AWG 4, #8 for 16 to 18 AWG 12, #8 for 20 AWG 12",38,"Electrical decides: any, insulated",,
+buy,"ring terminals: M5 for 12 AWG 10, #8 for 12 AWG 5, M5 for 16 AWG 4, #8 for 16 to 18 AWG 12, #8 for 20 AWG 12",43,"Electrical decides: any, insulated",,
 buy,"robot computer, 4 GB, board only",1,Raspberry Pi 5,,
-buy,"round plug 5.5 x 2.5 mm with leads, 18 AWG: Jetson",1,Electrical decides: Jameco 2229714,,
+buy,"round plug (the male end) 5.5 x 2.5 mm with leads, 18 AWG: Jetson",1,"Electrical decides: any; NOT Jameco 2229714, that is the socket",,
 buy,rubber grommet for a 22 mm hole,2,any,,
-buy,"screened cable, 4 cores, 0.5 mm2, 2 m: E-stop, down the mast",1,Electrical decides: any,,
 buy,"screw terminals 5.00 mm for circuit boards: 2-way 20, 3-way 4, for three boards of 17, 13, 17 and 5 poles",24,"Electrical decides: any, DG126 type",,
 buy,shim ring 8 x 10 x 0.5 mm,2,any,,
 buy,"slot nut M5 for 6 mm slot, single ones",103,uxcell M5 roll-in spring nuts,"walmart.com/ip/17395907195, read 2026-12-29",14.89 USD for 100
+buy,"socket strip 2.54 mm, 1 x 19: the radio board's ESP32 plugs into them and comes off before its USB is used",2,Electrical decides: any,,
 buy,"spacer 4 mm hole, 36 mm long",8,goBILDA 1502-0006-0360,"gobilda.com, 1502-0006-0360, read 2026-12-24",4.09 USD for 4
 buy,"spacer 4 mm hole, 6 mm long",8,goBILDA 1502-0006-0060,,
 buy,"spacer, 8 mm hole, 10 mm outside: 3.5 mm in all, a 3 mm one and a 0.5 mm shim ring",2,goBILDA 1522-0010-0030 for the 3 mm one,,
 buy,"stacking box 400 x 300 x 220 mm; four 5.5 mm holes drilled in its floor, four in its sides",1,SSI Schaefer ELB4220.GY1,"zoro.com, G9173534, read 2026-12-29 (stored copy)",29.15 USD
 buy,"steel washer M5, 20 mm across, 2 mm thick",8,any,,
-buy,"stiff foam board 1 in thick (pink or blue insulation), about 0.15 m2: the hollow block 130 x 256 x 215 mm, four pieces glued and taped",1,any,,
+buy,"stiff foam board 1 in thick (pink or blue insulation), about 0.17 m2: the hollow block 130 x 256 x 215 mm, five pieces glued with a foam-safe glue and taped",1,any,,
+buy,"strip 96 x 18 x 1.6 mm under the 2D LiDAR's stool, sawn from what is left of the box's 1/16 in angle",1,6061-T6,,
 buy,"swivel caster 150 mm, rubber tyre, plate about 92 x 64 mm, 1.0 kg drawn (rubber decided 26 Dec 2026, D-032; the nylon-wheel one fits the same holes: one line in params/cart.yaml; weigh the first one and measure its offset, 40 mm drawn)",2,Zoro Select 406P71,"zoro.com G6593890, read 2026-12-29",20.29 each
 buy,thin (jam) nut M8,2,any,,
 buy,"thin clamp collar, 8 mm bore, 20 x 5.5 mm",2,Ruland ENCL20-8MM-SS,,
 buy,"thread-locker, medium strength, small bottle",1,any,,
 buy,"washer M2.5, 0.5 mm thick",4,any,,
-buy,"washer M5, 1 mm thick, 10 mm across",21,any,,
+buy,"washer M5, 1 mm thick, 10 mm across",16,any,,
 buy,"wedge-lock washer M4, a pair",6,Nord-Lock NL4,,
 buy,"wedge-lock washer M5, a pair",20,Nord-Lock NL5,"globalindustrial.com, wedge locking washer M5, pack of 20, read 2026-12-24",25.95 USD a pack
 buy,"wheel hub, 8 mm REX",2,goBILDA 1313-1632-4008,"gobilda.com, 1313-1632-4008, read 2026-12-24",12.99 USD each
 buy,"white lamp 12 V, 8 mm hole, READY: PRESS GREEN",1,Electrical decides: APEM QS83XXW12,,
-buy,"wide washer M5, 15 mm across",38,any,,
+buy,"wide washer M5, 15 mm across",41,any,,
 buy,"wire 12 AWG, metres",5,"Electrical decides: from wire_list.csv, a third more",,
 buy,"wire 16 AWG, metres",17,"Electrical decides: from wire_list.csv, a third more",,
 buy,"wire 18 AWG, metres",12,"Electrical decides: from wire_list.csv, a third more",,
@@ -228,4 +233,4 @@ buy,"wire 20 AWG, metres",36,"Electrical decides: from wire_list.csv, a third mo
 buy,"wire 22 AWG, metres",11,"Electrical decides: from wire_list.csv, a third more",,
 buy,"wire 24 AWG, metres",28,"Electrical decides: from wire_list.csv, a third more",,
 buy,"wire markers 0 to 9 or label tape, one lot",1,Electrical decides: any,,
-buy,"wires with 2.54 mm sockets crimped on, 300 mm, pack of 10",3,Electrical decides: Pololu 1800 family,,
+buy,"wires with 2.54 mm sockets crimped on, 600 and 900 mm, packs of 10: long enough without a joint. The Pi's four 5 V wires are 22 AWG, soldered",5,Electrical decides: Pololu's ready-crimped family,,

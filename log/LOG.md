@@ -1,5 +1,14 @@
 # Log (newest first, never edited after the fact)
 
+## 2026-12-30 (three reviewers try to break the cart, and what tips it) · Claude, for Jih · cad/buy-once
+Goal: Jih, 30 Dec: "keep trying to break"; "i dont want the robot getting stuck or tipped".
+Did: three reviewers who had not drawn it asked 40 hard questions about building it, its strength and its parts and wiring; about 30 were worth a change ([review](../docs/reports/2026-12-30-cad-buy-once/review.md)). Changed in the drawing: room for wires and hands in
+the electronics box, a lid with a drawing and straps, the fan outside, a rib and a sheet in the foam block (its top would have broken under a 5 kg bag), a thicker neck on the 2D LiDAR's stool, a printed switch panel, the stop button 35 mm lower.
+In the lists: the stop loop in two separate cables, motor commands over an isolated serial link, parts for thick wire that were missing. New checks: wire room, board screws, and that the step pictures show today's drawing.
+Simulated: the exam's two tipped trips again, 1,500 trips with the anti-tip wheels in the model for the first time, pushes from every side, 1,000 random slab edges ([study](../docs/reports/2026-12-30-cad-buy-once/tipping_and_edges.md)).
+Evidence, on paper and in simulation only: 3,247 USD (113 more, parts that were missing); 20.57 kg; tipping 1.62; two brakes 2.00, nothing to spare; 0 of 1,500 trips tipped; a steady push of 65 to 85 N at the box's rim does tip it; edges to 20 mm crossed when moving.
+Next: more rounds with new reviewers; the wiring goes to electrical for review; somebody measures the slab edges on the route.
+
 ## 2026-12-30 (the real circuit boards in the drawing, brakes back at 2.0) · Claude, for Jih · cad/buy-once
 Goal: Electrical's three boards have their sizes: put them in the drawing instead of the stand-ins, with the wires of relay K12 and the second brake resistors. Jih, 30 Dec: "keep reviewing the CAD".
 Did: control board 100 x 100 mm, brake board 100 x 94 with a capacitor that stands 64 mm high, radio stop board 90 x 62 on the floor in front, its antenna clear of metal (a new check). The contactor, the RoboClaw, K6, D1, the fan,

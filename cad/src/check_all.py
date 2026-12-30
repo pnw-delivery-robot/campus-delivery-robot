@@ -49,7 +49,7 @@ OUT = Path(__file__).resolve().parents[1] / "checks_all.json"
 WEB = {"6061": 2.0, "polypropylene": 3.0}      # least material between two cut-outs, or a cut-out and the edge, mm: chosen
 # cut-outs each plate is meant to have (inner closed lines). The floor's and the tray's are counted while they are built (hybrid_frame.EXPECT)
 CUTOUTS = {"cut_antitip_arm": 9, "cut_antitip_web": 7, "cut_brake_plate": 11, "cut_drive_plate": 23, "cut_estop_plate": 2,
-           "cut_gps_plate": 1, "cut_l2_cheek": 5, "cut_l2_plate": 8, "cut_motor_plate": 12, "cut_outer_plate": 8, "cut_switch_panel": 9 + frame.later_part("headlights"),
+           "cut_gps_plate": 5, "cut_l2_cheek": 5, "cut_l2_plate": 8, "cut_motor_plate": 12, "cut_outer_plate": 8,
            "cut_rear_light_plate": 3}
 DRIVER = (100.0, 6.0)     # length and thickness of the straight tool that must reach a screw's head: a hex key's long leg or a driver's blade
 LIFT_G = 2.0              # a jerk when two people lift the loaded cart by the bucket's rim
@@ -253,6 +253,9 @@ def main():
     run("lifting", lift_check(parts))
     run("pi_antenna", antenna_check(parts))
     run("words", ({}, docs.check(parts, allowed)))
+    beside = Path(__file__).resolve().parents[2] / "docs/reports/2026-12-24-cad-sensor-mounts/steps/drawn_from.json"
+    was, now = json.loads(beside.read_text()) if beside.exists() else {}, build_steps.stamp(parts)
+    run("step_pictures", ({}, [f"the picture of step {k} is older than the drawing: cad run src/build_steps.py" for k in now if was.get(k) != now[k]]))
     kg, n = hardware_kg(parts)
     nuts = next(c for w, _, c in mf.shopping(parts)[0] if w.startswith("slot nut M5")) - mf.SPARE_NUTS
     results["hardware_outside_the_anti_tip_set"] = {"drawn_pieces": n, "kg": kg, "slot_nuts_for_drawn_screws": nuts, "slot_nuts_kg_at_2p3_g": round(nuts * 0.0023, 3)}

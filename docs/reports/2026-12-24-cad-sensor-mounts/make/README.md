@@ -21,10 +21,12 @@ Two sheets of aluminium give every metal plate. **Print the two cut layouts at 1
 | `cut_l2_cheek.dxf` | 2, one turned over | 1/8 in | clamp the two together and drill both at once: they set the 3D LiDAR's tilt |
 | `cut_l2_plate.dxf` | 1 | 1/8 in | countersink the four small holes for M3, on the back. Screw the LiDAR on before the plate goes on its rails |
 | `cut_estop_plate.dxf` | 1 | 1/8 in | hold the button's box on it, mark its holes, drill them, and take screws that fit |
-| `cut_gps_plate.dxf` | 1 | 1/8 in | countersink its one hole for M6, on top. The antenna's magnet does not hold on aluminium. Its size and holes are published nowhere: mark them with the antenna in hand |
-| `cut_switch_panel.dxf` | 1 | 1/8 in | **not before both real buttons lie on the print.** 22.5 mm holes: step drill, or 7/8 in hole saw and a file. The switch's slot: a row of drill holes, then a file; hold the real switch on it first, mark its two screws |
-| `cut_floor.dxf` | 1 | 4 mm corrugated polypropylene | print at 100 %, cut with a knife, flutes along the cart. The holes: a sharp drill turned by hand, or a hollow punch |
+| `cut_gps_plate.dxf` | 1 | 1/8 in | countersink its one hole in the middle for M6, on top. The four 25 mm holes only save weight. The antenna's magnet does not hold on aluminium. Its size and holes are published nowhere: mark them with the antenna in hand |
+| `flat_electronics_cover.dxf` (the lid), `flat_cover_*.dxf` | 1 each | same | the lid and five splash covers, unfolded: cut the solid lines, fold on the dashed ones (run a blunt edge along the fold first), tape the corners. **The lid last,** with the tray |
+| `cut_floor.dxf` | 1 | 4 mm corrugated polypropylene | print at 100 %, cut with a knife, flutes along the cart. The holes: a sharp drill turned by hand, or a hollow punch. **The orange holes, for the small boards, come last,** when the boards lie on it |
 | `cut_tray.dxf` | 1 | same | flutes across the cart. **Last, when the real circuit boards lie on the print.** Check their holes and the RoboClaw's on the real parts first. The fuse block's are not drawn: lay the block down, mark, drill |
+
+**Left and right.** The layouts say LEFT or RIGHT on every plate that has a twin, with the side to countersink. Lay each pair on the table as a mirror image before you countersink: two left plates is the easiest mistake here.
 
 **Can every plate be made this way? Yes.** The hardest are the two brake plates (six M4 threads each in 3.2 mm of metal: about four turns each, a crooked tap spoils the plate, so practise on the scrap) and the two large holes in the drive plates.
 
@@ -32,6 +34,7 @@ Two sheets of aluminium give every metal plate. **Print the two cut layouts at 1
 
 1. Saw the motor plate, brake plate and outer plate on their dashed lines, 2 mm too large all round. Clamp them on the drive plate, layout on top.
 2. Drill the four corner holes (56 x 40) through all four at 3.3 mm. Put two M3 screws through two opposite holes: they hold the stack from now on.
+   *Easier:* drill the drive plate's four corner holes first, at 3.3 mm, from its own print. It is the thickest plate, so its holes guide the drill through the other three. Two M3 x 25 screws hold the stack.
 3. Drill the inner square (32 x 32) at 3.3 mm: the three holes that all plates share go through everything. The fourth is in the outer plate alone: drill it later, from that plate's own print.
 4. Mark the stack's front edge with a paint line, take it apart, open each plate's holes to the sizes in its own file, and saw to size.
 
@@ -42,10 +45,12 @@ Countersink = widen the hole's mouth into a cone, so a flat screw head sits leve
 <!-- cad:sheets -->
 | Material | Sheet to buy | Count | Pieces on it | Area used |
 | --- | --- | --- | --- | --- |
-| 1/8 in 6061-T6 | 1/8 x 12 x 24 in | 1 | 14 | 67 % |
+| 1/8 in 6061-T6 | 1/8 x 12 x 24 in | 1 | 13 | 61 % |
 | 1/4 in 6061-T6 | 1/4 x 12 x 24 in | 1 | 4 | 60 % |
-| 4 mm corrugated polypropylene, cut with a knife from the outline printed 1:1 | 4 mm corrugated, 36 x 24 in | 2 | 8 | 59 % |
+| 4 mm corrugated polypropylene, cut with a knife from the outline printed 1:1 | 4 mm corrugated, 36 x 24 in | 2 | 9 | 63 % |
 <!-- /cad:sheets -->
+
+**If the lab's waterjet may be used** (not confirmed, not planned, not in the price): the metal DXFs have closed outlines, true hole sizes and no text, so they can go on it as they are. It would put every hole within about 0.1 mm, which helps most where two plates meet (the bearing stack) and at the large holes. Countersinks and threads stay hand work, and tests 0a and 2b still come first.
 
 **Do not cut `cut_drive_plate` or `cut_floor` before you have measured one real corner bracket** (test 2b), **nor any drive, motor, brake or outer plate before you have measured one real brake** (test 0a).
 
@@ -54,6 +59,7 @@ Countersink = widen the hole's mouth into a cone, so a flat screw head sits leve
 | File | Print | About |
 | --- | --- | --- |
 | `print_c1_stool.stl` | 1, top face down as in the file; needs support under the foot | 67 g |
+| `print_switch_panel.stl` | 1, flat. **Not before both real buttons and the main switch have been measured:** change the holes in the drawing first if they differ | 30 g |
 | `print_brake_cover.stl` | 2. Goes round the brake against splashes; the long opening faces down. **A brake coil makes 11.5 W of heat inside it: test 0a says if ASA stands that** | 10 g each |
 | `print_tof_block.stl` | 3: two for the cart, one to break in test 3; as it stands, little support | 43 g each |
 
@@ -79,7 +85,7 @@ Weights are for solid plastic. Use at least 5 walls and 50 % infill, or solid: t
 | under the anti-tip arms' lugs, **one end tapped M6** | 20 | 2 |
 <!-- /cad:saw -->
 
-One pack of ten 1 m bars gives all of it. **Lay it out like this,** or it does not fit (3 mm lost at each cut):
+One pack of ten 1 m bars gives all of it. **Lay it out like this,** or it does not fit (3 mm lost at each cut). There is hardly a spare: saw the 568, 600 and 640 pieces first, and if one goes wrong, stop and lay the rest out again before you go on:
 
 <!-- cad:bars -->
 | Bar of 1,000 mm | Saw these | Left over, mm |
@@ -117,7 +123,7 @@ Tap = cut a thread. For M6 in a rail's end: the bore is 5 mm as sold and M6 want
 | rail between the anti-tip arms (400) | tap both ends M6 |
 | rear mast (640) | tap its bore at the top end M6. **Two 5.5 mm holes straight through,** front to back, 10 and 190 mm from its lower end; the 235 rail beside it the same, clamped to it and drilled together |
 | the 2 front post rails (568) | two 5.5 mm holes straight through, front to back, 10 and 190 mm from the lower end. Clamp both rails side by side and drill them together |
-| 2 anti-tip angle pieces, the bucket's two angles | 5.5 mm holes; in the bucket's angles four each in the flat leg, 189 and 100 mm left and right of the middle |
+| 2 anti-tip angle pieces, the bucket's two angles | 5.5 mm holes; in the bucket's angles four each in the flat leg, 190 and 100 mm left and right of the middle |
 | 2 brake plates | six M4 taps each |
 | 3D LiDAR plate, GPS plate, motor and outer plates | countersink as in the table above |
 | box | four 5.5 mm holes in its floor, over the inner holes of the two angles; four in its side walls, 9 mm behind the foam block, 60 and 160 mm above the box's floor |
@@ -144,9 +150,9 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | M4 x 14 button | - | 8 | hub to wheel 8 |
 | M4 x 20 socket head | wedge-lock washer M4, a pair | 6 | inner bearing block, from the motor's side 6 |
 | M4 x 8 socket head, comes with the brake | - | 6 | brake to its plate 6 |
-| M5 x 8 button | - | 25 | webs into the front cross rail 8, 3D LiDAR's plate to its two rail pieces 4, 3D LiDAR's two side plates 10, switch panel 3 |
+| M5 x 8 button | - | 22 | webs into the front cross rail 8, 3D LiDAR's plate to its two rail pieces 4, 3D LiDAR's two side plates 10 |
+| M5 x 10 button | wide washer M5, 15 mm across | 21 | switch panel 3, battery stops, up through the floor 8, floor to the rails 10 |
 | M5 x 12 button | wedge-lock washer M5, a pair | 18 | anti-tip arms to the lower side rails 8, drive plates to the lower side rails 10 |
-| M5 x 10 button | wide washer M5, 15 mm across | 18 | battery stops, up through the floor 8, floor to the rails 10 |
 | M5 x 16 button, class 8.8 or better | M5 lock nut | 8 | anti-tip arm to its angle piece 4, angle piece to the web 4 |
 | M5 x 25 button | wide washer M5, 15 mm across | 8 | front post, straight through each rail into the two cross rails behind it 4, rear mast and the short rail beside it, straight through into the two rear cross rails 4 |
 | M5 x 10 button | steel washer M5, 20 mm across, 2 mm thick | 8 | casters, up into the rails 8 |
@@ -159,17 +165,17 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | M6 x 16 button, class 8.8 or better | - | 6 | anti-tip arm's lug into its block 2, web into the lower side rail's tapped end 2, anti-tip arms into the ends of the bumper's rail 2 |
 | M6 x 20 button, class 8.8 or better | - | 4 | drive plates into the ends of the two tie rails 4 |
 | M6 x 16 flat head | - | 1 | GPS plate into the mast's top end 1 |
-| M3 x 12 screw, nylon standoff 6 mm and nut, set | not drawn | 4 | RoboClaw, through the tray's sleeves |
-| M3 x 10 screw, 6 mm standoff and nut, set | not drawn | 8 | control board 4 from under the tray, radio board 4 from under the floor |
-| M3 x 10 screw, 10 mm standoff and nut, set | not drawn | 4 | brake board, from under the tray |
+| M3 x 16 screw, plain nylon spacer 6 mm and nut, set | not drawn | 12 | RoboClaw 4 through the tray's sleeves, control board 4 from under the tray, radio board 4 from under the floor |
+| M3 x 20 screw, plain nylon spacer 10 mm and nut, set | not drawn | 4 | brake board, from under the tray |
+| M3 x 25 screw and nut | not drawn | 2 | hold the four plates of a drive side together while they are drilled |
 | M2 x 12 screw, 4 mm spacer and nut, set | not drawn | 4 | the Pi's converter 2, the Jetson's converter 2, through the floor |
 | M4 x 12 flat head and nut, from under the tray | not drawn | 2 | fuse block; mark its holes with the block in hand |
 | M4 x 10, from below into the antenna | not drawn | 2 | GPS antenna to its plate, chosen with the antenna in hand |
 | M4 screws, nuts and washers for the E-stop's box, chosen with the box in hand | not drawn | 4 | E-stop box to its plate |
-| M4 x 35 screw and nut | not drawn | 4 | fan to the lid (draft) |
+| M4 x 35 screw and nut | not drawn | 4 | fan and its finger guard to the lid |
 <!-- /cad:screws -->
 
-20 wedge-lock washers M5 used, all drawn: one pack, **no spare**. They sit where a loose screw would let the cart drive on: drive plates, anti-tip arms, E-stop. 103 slot nuts, spares included; the ten spare brackets bring 20 of them. 21 thin M5 washers.
+20 wedge-lock washers M5 used, all drawn: one pack, **no spare**. They sit where a loose screw would let the cart drive on: drive plates, anti-tip arms, E-stop. 103 slot nuts, spares included; the ten spare brackets bring 20 of them. 16 thin M5 washers.
 Everywhere else in metal: one drop of medium threadlock and a paint line. **Never on plastic:** it makes polycarbonate and ABS crack.
 Sleeves, from one length of 7 / 5.2 mm tube: 12 long for the printed parts, 8 long through tray and floor, 4 long in the floor. File them to length against each other.
 
@@ -230,7 +236,7 @@ Taking a motor out later: wheel, hub, ring, four long screws, outer packet, coll
 
 ## Battery out
 
-Bucket on, electronics lid on. Pull its plug apart, open both straps, lift it 66 mm straight up between the box's two angles, back 46 mm, then out to the left over the Jetson's cover. The computer moves it along this way and it touches nothing (`cad run src/checks.py`, taking_apart). The lid comes off the same side: up 72 mm, forward 30, out to the left. The tray: up 32 mm, out to the left.
+Bucket on, electronics lid on. Pull its plug apart, open both straps, lift it 66 mm straight up between the box's two angles, back 46 mm, then out to the left over the Jetson's cover. The computer moves it along this way and it touches nothing (`cad run src/checks.py`, taking_apart). The lid comes off the same side, its three straps open and the fan's two wires unplugged: up 72 mm, forward 30, out to the left. The tray: up 32 mm, out to the left.
 
 ## What can be moved, so that a wrong guess does not cost a new part
 
@@ -240,7 +246,7 @@ The first five lines are tried out by the computer (`cad run src/checks.py`, adj
 | --- | --- | --- |
 | the battery's real size, or a 20 Ah one later | the two rear battery stops, in long holes | 23 mm back |
 | the 3D LiDAR's height | its side plates slide up and down the post on slot nuts | 30 mm down, 10 up |
-| the E-stop's height | its plate slides on the mast | 30 mm down, 45 up |
+| the E-stop's height | its plate slides on the mast | 5 mm down, 80 up |
 | the curb sensors' width | their printed blocks slide along the front cross rail | 10 mm inwards |
 | the box, if another one is bought | its two angles slide along the top side rails | 15 mm each way |
 | the brake's real length | a bolt-on brake plate; 38 mm spacers instead of 36 | up to 32.7 mm as drawn, about 34.7 with the longer spacers |

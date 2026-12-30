@@ -49,6 +49,7 @@ FLOOR_SCREW, TRAY_SCREW, STOP_SCREW = 10.0, 14.0, 10.0   # M5 lengths: floor to 
 TRAY_SCREW_X = (-345.0, -240.0)              # the tray's four screws: on tabs that reach the lower side rails, OUTSIDE the lid, so nothing on the tray can stand on one
 TRAY_TAB = 24.0                              # width of a tab
 SLEEVE_M5, SLEEVE_M3 = (7.0, 5.2), (5.0, 3.2)        # metal sleeves through the soft tray, so a screw clamps metal and not the sheet's flutes
+LID_STRAP = (-371.0, 177.0, 14.0)             # two slots in the floor beside the lid: x, +-y, length. A strap goes from one lower side rail over the lid to the other
 COVER_STRAP_X = 85.0                         # the two floor slots for the strap over the Raspberry Pi's splash cover
 EXPECT = {}                                  # cut-outs each flat part is meant to have, filled as the part is built: check_all.py compares them with the outline
 
@@ -157,7 +158,7 @@ def brackets():
     def add(name, *a):
         out[name] = named(wedge(*a), name, style.METAL)
     for sy, s in ((1, "l"), (-1, "r")):
-        for i, (x, d) in enumerate(((n["x0"] + 20, 1), (n["ux"][1] - 10, -1), (n["x1"] - 20, -1), (MID_RAIL_X - 10, -1), (MID_RAIL_X + 10, 1))):
+        for i, (x, d) in enumerate(((n["x0"] + 20, 1), (n["ux"][1] - 10, -1), (n["x1"] - 20, -1), (MID_RAIL_X - 10, -1))):          # one at each end of every cross rail. The rail under the battery had two until 30 Dec 2026
             add(f"br_low_{i}_{s}", (x, sy * y, zc), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
         for i, (x, d) in enumerate(((n["ux"][0] + 10, 1), (n["ux"][1] - 10, -1))):
             add(f"br_top_{i}_{s}", (x, sy * y, zt), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
@@ -202,11 +203,18 @@ def converter_holes(key):
 def tray_reliefs():
     """x, y, diameter of the room the floor leaves under a screw head below the tray, where the floor is solid there."""
     out = []
-    for x, y, _, kind in box_holes():
+    for x, y, _, kind in box_holes() + [(x, y, 0.0, "M3") for x, y in roboclaw_holes()]:
         over_window = FLOOR_WINDOW_X[0] + 4 < x < FLOOR_WINDOW_X[1] - 4 and FLOOR_WINDOW_Y[0] + 4 < abs(y) < FLOOR_WINDOW_Y[1] - 4
         if not over_window:
             out.append((x, y, {"M2": 6.0, "M3": 7.0, "M5": 11.0}[kind]))
     return out
+
+
+def cut_last():
+    """x, y of the floor's holes that hang on a part nobody has in hand yet: under the tray's screw heads, the radio board, the IMU, the small converters."""
+    c = load_components()
+    return [(x, y) for x, y, _ in tray_reliefs()] + boards.hole_places(c["power"]["radio_stop"], c["layout"]["radio_stop"]["at"]) + [(x, y) for x, y, _ in standoffs()] \
+        + converter_holes("dcdc_5v")
 
 
 def f14_tie():
@@ -257,6 +265,8 @@ def floor_holes(z):
     assert abs(cy - half_y - (half + 5.5)) < 6, "the Jetson's inner strap no longer meets the battery's slot: give it one of its own"
     out += [rod((MOTOR_LEADS_X, sy * 90, z - 1), (0, 0, 1), FLOOR_T + 2, 22) for sy in (1, -1)]      # the motor's leads come up here
     out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 2.4) for x, y in converter_holes("dcdc_5v")]  # the Pi's 5 V converter: two M2 with nuts
+    sx, sy, long = LID_STRAP
+    out += [strap(sx, s * sy, long, z, FLOOR_T) for s in (1, -1)]
     _, py, _ = layout["pi5"]["at"]                          # the strap over the Pi's splash cover
     return out + [strap(COVER_STRAP_X, y + (3.5 if y > py else -3.5), 22, z, FLOOR_T) for y in cover_pi_box()[2:4]]
 
@@ -290,6 +300,9 @@ def floor(z=None):
             y0, y1 = sorted((y, (1 if y > 0 else -1) * (FLOOR_WINDOW_Y[1] - 9)))
             s -= ext(min(x - d / 2, xc), max(x + d / 2, xc), y0, y1, z - 1, z + FLOOR_T + 1) \
                 + rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, d)
+        elif FLOOR_WINDOW_X[0] < x < FLOOR_WINDOW_X[1] and FLOOR_WINDOW_Y[0] - d < abs(y) < FLOOR_WINDOW_Y[0] + d:      # on the middle rib, at a window's edge: a bay of that window too
+            y0, y1 = sorted((y, (1 if y > 0 else -1) * (FLOOR_WINDOW_Y[0] + 9)))
+            s -= ext(x - d / 2, x + d / 2, y0, y1, z - 1, z + FLOOR_T + 1) + rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, d)
         else:
             s -= rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, d)
             inner += not (FLOOR_WINDOW_X[0] - d / 2 < x < FLOOR_WINDOW_X[1] + d / 2 and FLOOR_WINDOW_Y[0] - d / 2 < abs(y) < FLOOR_WINDOW_Y[1] + d / 2)     # one that opens into a window is part of it
@@ -376,7 +389,8 @@ def tray_screws():
     return [(x, sy * y) for x in TRAY_SCREW_X for sy in (1, -1)]
 
 
-TRAY_X = (-418.0, -180.0)         # the tray's rear and front edge
+TRAY_X = (-418.0, -175.0)         # the tray's rear and front edge
+TRAY_HALF = 174.0                  # half its width without the tabs: as wide as the lid
 ROBOCLAW_HOLES = (66.68, 45.72)   # read off BasicMicro's datasheet drawing, which does not label them: check on ours
 
 
@@ -391,7 +405,7 @@ def tray():
     one caster rail to the other. Four tabs reach out under the lid's side walls to the lower side rails: its screws are there, in the open."""
     n = numbers()
     z, at = n["z0"] + RAIL + FLOOR_T, {k: v["at"] for k, v in load_components()["layout"].items()}
-    s = bd.fillet(ext(*TRAY_X, -170, 170, z, z + TRAY_T).edges().filter_by(bd.Axis.Z), 6)
+    s = bd.fillet(ext(*TRAY_X, -TRAY_HALF, TRAY_HALF, z, z + TRAY_T).edges().filter_by(bd.Axis.Z), 6)
     for x in TRAY_SCREW_X:
         s += bd.fillet(ext(x - TRAY_TAB / 2, x + TRAY_TAB / 2, -n["half"] + 2, n["half"] - 2, z, z + TRAY_T).edges().filter_by(bd.Axis.Z), 4)
     inner = 0

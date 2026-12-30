@@ -81,7 +81,7 @@ def cut_drive_plate():
 
 @model
 def cut_antitip_arm():
-    """One arm of an anti-tip wheel, seen from outside on the left of the cart; turn the second one over."""
+    """One arm of an anti-tip wheel, drawn like all these plates with the cart's front to the right: the left one seen from the cart's middle, the right one from outside."""
     n = anti_tip.numbers()
     return outline(anti_tip.arm(), (0, n["half"] + n["t"] / 2, 0), m.X, m.neg(m.Y), "cut_antitip_arm")
 
@@ -101,7 +101,7 @@ def cut_motor_plate():
 
 @model
 def cut_brake_plate():
-    """Seen from the wheel's side on the left of the cart, like the other small plates. Six of its holes are tapped M4."""
+    """Front to the right: the left one is seen from the motor's side, the right one from the wheel's. Six of its holes are tapped M4."""
     n = d.numbers()
     return outline(d.brake_plate(), (0, n["brake_plate"] + n["thin"] / 2, 0), m.X, m.neg(m.Y), "cut_brake_plate")
 
@@ -110,12 +110,6 @@ def cut_brake_plate():
 def cut_outer_plate():
     n = d.numbers()
     return outline(d.outer_plate(sunk=False), (0, n["outer_plate"] + n["thin"] / 2, 0), m.X, m.neg(m.Y), "cut_outer_plate")
-
-
-@model
-def cut_switch_panel():
-    s = frame.switch_plate()
-    return outline(s, (0, s.bounding_box().center().Y, 0), m.X, m.neg(m.Y), "cut_switch_panel")
 
 
 if __name__ == "__main__":
@@ -132,4 +126,3 @@ if __name__ == "__main__":
     cut_motor_plate()
     cut_brake_plate()
     cut_outer_plate()
-    cut_switch_panel()

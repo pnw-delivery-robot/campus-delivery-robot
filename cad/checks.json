@@ -33,7 +33,7 @@
     "pass": true
   },
   "fit": {
-    "parts": 556,
+    "parts": 557,
     "overlapping": [],
     "pass": true
   },
@@ -45,7 +45,7 @@
   "screw_depth_mm": {
     "screws": 93,
     "least": 3.8,
-    "most": 5.02,
+    "most": 5.3,
     "limits": [
       3.5,
       5.5
@@ -111,8 +111,8 @@
       "(0, 0, 10)": {}
     },
     "E-stop on the mast": {
-      "(0, 0, -30)": {},
-      "(0, 0, 45)": {}
+      "(0, 0, -5)": {},
+      "(0, 0, 80)": {}
     },
     "left curb sensor": {
       "(0, -10, 0)": {}
@@ -135,6 +135,42 @@
       -55.0
     ],
     "metal_in_it": [],
+    "pass": true
+  },
+  "wire_room": {
+    "room_mm": {
+      "roboclaw_to_contactor": 24.0,
+      "relays_to_fuse_block": 17.0,
+      "relays_to_brake_board": 28.0,
+      "k6_to_control_board": 15.0,
+      "k6_to_fuse_block": 16.0,
+      "fuse_block_to_lid": 17.0,
+      "control_board_to_d1": 24.0,
+      "control_board_to_lid": 18.0,
+      "brake_board_to_lid": 20.0,
+      "fan_to_boards": 22.0
+    },
+    "need_mm": {
+      "roboclaw_to_contactor": 20.0,
+      "relays_to_fuse_block": 15.0,
+      "relays_to_brake_board": 15.0,
+      "k6_to_control_board": 15.0,
+      "k6_to_fuse_block": 15.0,
+      "fuse_block_to_lid": 15.0,
+      "control_board_to_d1": 15.0,
+      "control_board_to_lid": 15.0,
+      "brake_board_to_lid": 15.0,
+      "fan_to_boards": 20.0
+    },
+    "pass": true
+  },
+  "board_screws": {
+    "thread_to_spare_mm": {
+      "roboclaw": 1.5,
+      "board_control": 1.5,
+      "radio_stop": 1.5,
+      "board_brake": 1.5
+    },
     "pass": true
   },
   "bucket_stands_on": [
@@ -219,7 +255,7 @@
     "switch_panel": {
       "in_the_way": [],
       "panel_to_the_right_arm_mm": 113.0,
-      "panel_to_the_right_tyre_mm": 14.4
+      "panel_to_the_right_tyre_mm": 14.2
     },
     "hand_sum": {
       "load_n": 800,
@@ -275,7 +311,7 @@
   "ground_clearance_mm": 45.0,
   "bucket_litres": 26.4,
   "tip_angle_deg": {
-    "sideways": 42.2,
+    "sideways": 42.1,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []

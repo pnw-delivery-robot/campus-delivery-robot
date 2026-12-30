@@ -33,6 +33,7 @@ import build123d as bd
 
 import anti_tip
 import boards
+import frame
 import hybrid_frame as hf
 from cart import place_links
 from components import load as load_components
@@ -52,7 +53,7 @@ RAILS = ("lower_", "top_", "upright", "caster_rail", "post", "mast", "l2_head_ra
 LID_WAY = ((0, 0, 72), (30, 0, 72), (30, 420, 72))          # up, forward, out to the left
 # What can be moved when a guess was wrong, and how far (make/README.md, "What can be moved"): moving parts, parts they may touch (what they are screwed to), end points in mm
 ADJUST = {"3D LiDAR on the post": (("plate_l2", "sensor_l2", "l2_head_rail", "screw_l2", "screw_l2plate", "screw_cheek"), ("post_",), ((0, 0, -30), (0, 0, 10))),
-          "E-stop on the mast": (("plate_estop", "estop_box", "washer_estop", "screw_estop"), ("mast", "clip_mast"), ((0, 0, -30), (0, 0, 45))),
+          "E-stop on the mast": (("plate_estop", "estop_box", "washer_estop", "screw_estop"), ("mast", "clip_mast"), ((0, 0, -5), (0, 0, 80))),
           "left curb sensor": (("asa_tof_block_0", "sensor_tof_0", "sleeve_tof_0", "washer_tof_0", "screw_tof_0", "screw_tofm2_0"), ("lower_cross_2",), ((0, -10, 0),)),
           "box on the top side rails": (("bucket", "washer_angle", "screw_angle", "washer_bucket", "screw_bucket", "nut_bucket", "washer_blockstop", "nut_blockstop", "screw_blockstop"), ("top_rail",), ((-15, 0, 0), (15, 0, 0))),
           "rear battery stops, for the 20 Ah battery": (("battery_stop_2", "battery_stop_3", "washer_stop_4", "washer_stop_5", "washer_stop_6", "washer_stop_7", "screw_stop_4", "screw_stop_5", "screw_stop_6", "screw_stop_7"), ("floor_sheet",), ((-23, 0, 0),))}
@@ -393,6 +394,39 @@ def radio_antenna(named):
     return {"room_mm": [round(v, 1) for v in (x0, x1, y0, y1)], "metal_in_it": near, "pass": not near}, not near
 
 
+WIRE_ROOM_MM = {"roboclaw_to_contactor": 20.0, "relays_to_fuse_block": 15.0, "relays_to_brake_board": 15.0, "k6_to_control_board": 15.0, "k6_to_fuse_block": 15.0, "fuse_block_to_lid": 15.0,
+                "control_board_to_d1": 15.0, "control_board_to_lid": 15.0, "brake_board_to_lid": 15.0, "fan_to_boards": 20.0}      # 4 x a cable's thickness to bend it: 16 mm for 12 AWG, 12 for
+                # 16 AWG; 15 for a screwdriver (docs/reports/2026-12-24-whole-cart-check/details/wiring.md, Room)
+
+
+def wire_room(named):
+    """Is there room to bend a wire and turn a screwdriver at every row of terminals under the lid? Until 30 Dec 2026 nobody looked: six wires had 14 mm."""
+    b = {k: named[k].bounding_box() for k in ("roboclaw", "estop_contactor", "fuse_disconnect", "relay_k2", "relay_k6", "board_brake", "board_control", "d1", "electronics_cover_fan")}
+    inside = frame.COVER[2] - frame.LID_T
+    fan = b["electronics_cover_fan"]
+    before = [v for k, v in b.items() if k != "electronics_cover_fan" and v.min.X < fan.max.X and v.max.X > fan.min.X and v.max.Z > fan.min.Z]
+    got = {"roboclaw_to_contactor": b["roboclaw"].min.Y - b["estop_contactor"].max.Y, "relays_to_fuse_block": b["relay_k2"].min.Y - b["fuse_disconnect"].max.Y,
+           "relays_to_brake_board": b["board_brake"].min.Y - b["relay_k2"].max.Y, "k6_to_control_board": b["board_control"].min.Y - b["relay_k6"].max.Y,
+           "k6_to_fuse_block": b["relay_k6"].min.Y - b["fuse_disconnect"].max.Y, "fuse_block_to_lid": b["fuse_disconnect"].min.Y + inside,
+           "control_board_to_d1": b["board_control"].min.Y - b["d1"].max.Y, "control_board_to_lid": inside - b["board_control"].max.Y, "brake_board_to_lid": inside - b["board_brake"].max.Y,
+           "fan_to_boards": min(fan.min.Y - v.max.Y for v in before)}
+    got = {k: round(v, 1) for k, v in got.items()}
+    ok = all(got[k] >= need - 0.05 for k, need in WIRE_ROOM_MM.items())
+    return {"room_mm": got, "need_mm": WIRE_ROOM_MM, "pass": ok}, ok
+
+
+NUT_AND_END = 2.4 + 0.5  # an M3 nut and half a millimetre of thread past it
+
+
+def board_screws():
+    """Do the M3 sets that hold the boards reach through sheet, spacer, board and nut? They are not drawn, so nothing else would notice."""
+    power, got = load_components()["power"], {}
+    for key, foot, long, sheet in (("roboclaw", frame.ROBOCLAW_FEET, 16, hf.TRAY_T), ("board_control", None, 16, hf.TRAY_T), ("radio_stop", None, 16, hf.FLOOR_T), ("board_brake", None, 20, hf.TRAY_T)):
+        got[key] = round(long - (sheet + (foot or power[key]["standoff"]) + boards.THICK + NUT_AND_END), 1)
+    ok = all(0 <= v < 5 for v in got.values())
+    return {"thread_to_spare_mm": got, "pass": ok}, ok
+
+
 def bucket_stands_on(named):
     """Does the bucket stand on something? (until 2026-12-24 it hung in an open frame)"""
     pressed = bd.Pos(0, 0, -1) * named["bucket"]
@@ -427,6 +461,8 @@ def main():
     note("taking_apart", taking_apart(named))
     note("adjusts", adjusts(named))
     note("radio_antenna", radio_antenna(named))
+    note("wire_room", wire_room(named))
+    note("board_screws", board_screws())
     note("bucket_stands_on", bucket_stands_on(named))
     note("anti_tip_mm", anti_tip_checks(p, named, neutral), "anti_tip")
     note("ground_clearance_mm", ground_clearance(named), "ground_clearance")
