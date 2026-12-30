@@ -1,14 +1,15 @@
 # Reads the new Discord messages, then opens one private pull request per decision.
-# It starts only when someone presses "Run workflow". To run it every morning, uncomment the two schedule lines.
+# It starts when someone presses "Run workflow". To run it every morning, uncomment the two schedule lines. GitHub never started
+# ours (15 or so tries on 24 Dec 2026, no error), so a scheduled Claude task presses the button instead.
 name: Read the chat
 on:
+  # schedule:
+  #   - cron: "17 11 * * *"   # 11:17 UTC, early morning in Hammond
   workflow_dispatch:
     inputs:
       since:
         description: "Read from this day (like 2026-12-01). Leave empty for what's new."
         required: false
-  # schedule:
-  #   - cron: "17 11 * * *"   # 11:17 UTC, early morning in Hammond
 permissions:
   contents: write
   pull-requests: write

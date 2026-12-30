@@ -45,6 +45,8 @@ import campus_ground as cg  # noqa: E402
 import campus_furniture  # noqa: E402
 import campus_buildings as cb  # noqa: E402
 import campus_paint  # noqa: E402
+import campus_join  # noqa: E402 - see above
+import campus_ramp_links  # noqa: E402 - the path is set above
 import campus_looks  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -598,39 +600,48 @@ def main() -> None:
     walk_nodes = {n for p in paths if kind(p) in GRAPH_KINDS for n in p["n"]}
     cb.follow_buildings(osm["buildings"], nodes,
                         {n for n in walk_nodes if n < len(osm_nodes) and nodes[n] == osm_nodes[n]})
-    for ep in extra.get("extra_paths", []):
-        ids = []
-        for q in ep["pts"]:
-            nodes.append([float(q[0]), float(q[1])])
-            ids.append(len(nodes) - 1)
-        for end in (0, -1):  # join an end to the nearest walkway segment within 3 m (split that way there)
-            q = nodes[ids[end]]
-            best = None
-            for p in paths:
-                if kind(p) not in GRAPH_KINDS:
-                    continue
-                for k, (u, v) in enumerate(zip(p["n"][:-1], p["n"][1:])):
-                    a_, b_ = nodes[u], nodes[v]
-                    L2 = (b_[0] - a_[0]) ** 2 + (b_[1] - a_[1]) ** 2 or 1e-9
-                    t = max(0.0, min(1.0, ((q[0] - a_[0]) * (b_[0] - a_[0]) + (q[1] - a_[1]) * (b_[1] - a_[1])) / L2))
-                    pr = [a_[0] + t * (b_[0] - a_[0]), a_[1] + t * (b_[1] - a_[1])]
-                    d = math.dist(q, pr)
-                    if d < 3.0 and (best is None or d < best[0]):
-                        best = (d, p, k, t, pr)
-            if best:
-                _, p, k, t, pr = best
-                if t <= 0.0 or t >= 1.0:
-                    ids[end] = p["n"][k] if t <= 0.0 else p["n"][k + 1]
-                else:
-                    nodes[ids[end]] = pr
-                    p["n"].insert(k + 1, ids[end])
-        paths.append({"id": 10_000_000 + len(paths), "hw": "footway", "fw": "crossing" if ep.get("kind") == "crossing" else None, "name": ep["name"],
-                      "surface": None, "n": ids})
+    # `graph_paths`: walks and crossings for the route graph alone; the ground is not drawn from them
+    for only, eps in ((False, extra.get("extra_paths", [])), (True, extra.get("graph_paths", []))):
+        for ep in eps:
+            ids = []
+            for q in ep["pts"]:
+                nodes.append([float(q[0]), float(q[1])])
+                ids.append(len(nodes) - 1)
+            for end in (0, -1):  # join an end to the nearest walkway segment within 3 m (split that way there)
+                q = nodes[ids[end]]
+                best = None
+                for p in paths:
+                    if kind(p) not in GRAPH_KINDS:
+                        continue
+                    for k, (u, v) in enumerate(zip(p["n"][:-1], p["n"][1:])):
+                        a_, b_ = nodes[u], nodes[v]
+                        L2 = (b_[0] - a_[0]) ** 2 + (b_[1] - a_[1]) ** 2 or 1e-9
+                        t = max(0.0, min(1.0, ((q[0] - a_[0]) * (b_[0] - a_[0]) + (q[1] - a_[1]) * (b_[1] - a_[1])) / L2))
+                        pr = [a_[0] + t * (b_[0] - a_[0]), a_[1] + t * (b_[1] - a_[1])]
+                        d = math.dist(q, pr)
+                        if d < 3.0 and (best is None or d < best[0]):
+                            best = (d, p, k, t, pr)
+                if best:
+                    _, p, k, t, pr = best
+                    if t <= 0.0 or t >= 1.0:
+                        ids[end] = p["n"][k] if t <= 0.0 else p["n"][k + 1]
+                    else:
+                        nodes[ids[end]] = pr
+                        p["n"].insert(k + 1, ids[end])
+            paths.append({"id": 10_000_000 + len(paths), "graph_only": only, "hw": "footway", "fw": "crossing" if ep.get("kind") == "crossing" else None, "name": ep["name"],
+                          "surface": None, "n": ids})
+    crossed, joined = campus_join.join_lines([p for p in paths if kind(p) in GRAPH_KINDS], nodes,
+                                             lambda q: any(inside(q[0], q[1], b["pts"]) for b in buildings))
+    print(f"walkway lines joined: {crossed} where they cross, {joined} loose ends")
 
     details = {"buildings": {}, "furniture": [], "structures": []} if a.no_details else cb.load(Path(a.details))
 
     # --- route graph ----------------------------------------------------------------------
-    edges = build_graph(paths, nodes)
+    walk_lines = [(kind(p), WALK_WIDTH.get(kind(p), 2.0), [nodes[n] for n in p["n"]])
+                  for p in paths if kind(p) in GRAPH_KINDS and not p.get("graph_only")]
+    ground = cg.build(extra, walk_lines, buildings)
+    # the lines are the walks' middles; the graph's links go up the curb ramps beside them
+    edges, graph_nodes = campus_ramp_links.lead(build_graph(paths, nodes), nodes, ground.ramps, lambda x, y: ground.height(x, y) < ground.curb / 2)
     # Links that run through a building the cart cannot enter. OpenStreetMap maps PNW's indoor ways (Peregrine
     # Path north of the Student Union) as footways through the buildings. Jih, 9 Dec 2026: the cart never goes
     # indoors. Such a link keeps its id and gets `indoor: true`; no route is planned over it.
@@ -657,7 +668,7 @@ def main() -> None:
     def nearest_node(poly):
         best = None
         for n in gnodes:
-            x, y = nodes[n]
+            x, y = graph_nodes[n]
             d = min(seg_point_dist(a, b, (x, y)) for a, b in zip(poly[:-1], poly[1:]))
             if best is None or d < best[0]:
                 best = (d, n)
@@ -682,7 +693,7 @@ def main() -> None:
         if names:
             props["metadata"] = {"name": names[0]}
         feats.append({"type": "Feature", "properties": props,
-                      "geometry": {"type": "Point", "coordinates": [round(c, 2) for c in nodes[n]]}})
+                      "geometry": {"type": "Point", "coordinates": [round(c, 2) for c in graph_nodes[n]]}})
     eid = len(gnodes)
     adj = {}
     edge_rows = []
@@ -715,9 +726,7 @@ def main() -> None:
     sun, sdir, amb, bg = LIGHTING[a.lighting]
     links = []
     photo = a.ground == "photo"
-    walk_lines = [(kind(p), WALK_WIDTH.get(kind(p), 2.0), [nodes[n] for n in p["n"]])
-                  for p in paths if kind(p) in GRAPH_KINDS]
-    ground = cg.build(extra, walk_lines, buildings)
+    graph_lines = [[nodes[n] for n in p["n"]] for p in paths if p.get("graph_only")]
     rich = photo and not a.plain_looks           # building fronts, shaped tree crowns, a sky (looks only)
     unknown = set(details["buildings"]) - {b.get("name") for b in buildings}
     assert not unknown, f"building details for buildings that do not exist: {sorted(unknown)}"
@@ -727,7 +736,7 @@ def main() -> None:
 
     def in_building(x, y, pts, margin=0.0):      # a courtyard is not inside its building: its trees stay
         return inside(x, y, pts, margin) and not any(cb.inside(x, y, c) for c in yards)
-    trees = cg.load_trees(extra, walk_lines, buildings, ground, in_building)
+    trees = cg.load_trees(extra, walk_lines, buildings, ground, in_building, graph_lines)
     solid_trees = [t for t in trees if t[4] <= a.tree_collision_range]
     for x, y, h, _, _ in solid_trees:      # known static obstacles for the perception evaluation
         CLUTTER_LOG.append({"kind": "tree", "x": x, "y": y, "radius": round(cg.tree_shape(h)[0], 2)})
@@ -750,7 +759,7 @@ def main() -> None:
                                   "details": details} if rich else None, turf=turf)
     if a.levels_out:
         cg.save_levels(ground, Path(a.levels_out))
-    for i, p in enumerate(paths if not photo else []):
+    for i, p in enumerate([p for p in paths if not p.get('graph_only')] if not photo else []):
         k = kind(p)
         pts = [nodes[n] for n in p["n"]]
         rgb = (0.3, 0.3, 0.32) if k == "service" else (0.72, 0.71, 0.68)
@@ -928,7 +937,7 @@ def main() -> None:
         for _, poly, _ in route:
             ax.plot(*zip(*poly), color="#e63946", lw=3.2, zorder=4)
         for label, ep in endpoints.items():
-            x, y = nodes[ep["osm_node_index"]]
+            x, y = graph_nodes[ep["osm_node_index"]]
             ax.plot(x, y, "o", color="#1d3557", ms=7, zorder=6)
             ax.annotate(label, (x, y), xytext=(6, 6), textcoords="offset points", fontsize=8, weight="bold", zorder=6)
         ax.set_aspect("equal")

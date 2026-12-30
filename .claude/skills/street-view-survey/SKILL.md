@@ -28,8 +28,7 @@ newer and gives positions; the 2018 lidar gives heights. So:
    the lidar: about 15 cm is a full curb, about 0 is flush. Nothing rebuilt after 2018 is in it (the bell tower
    walk and its drive, the Calumet Hall site).
 3. `python tools/street_view_walk.py route --every 25` lists the stops of a walk with a panorama link each and
-   what the generated campus has there (`model_says`); `--views views.json` gives the same stops to
-   `tools/campus_snapshot.py` (Gazebo pictures, history at `gazebo-final`; in Unity use `CampusBatch.Screenshot`),
+   what the generated campus has there (`model_says`; for pictures of it use `CampusBatch.Screenshot` in Unity),
    `--rows rows.yaml` writes empty survey rows; `where "<link>"` turns the link a
    page ends up at into campus metres. The tool never contacts Google and saves no picture.
 4. Street View's coverage layer (`.../maps/@<lat>,<lon>,19z/data=!5m1!1e5`: the lines that light up when the

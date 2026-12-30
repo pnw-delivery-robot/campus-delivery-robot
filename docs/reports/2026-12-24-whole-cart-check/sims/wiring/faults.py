@@ -14,7 +14,7 @@ Every fault in MUST_HOLD has to end HELD when the stop button is pressed, whatev
 checks the circuit as it was before the review: it must then FAIL (exit code 1); that is how we know the new checks bite.
 It says what the design misses, not that it is safe. Water, loose strands and wrong assembly are not in it.
 
-    python faults.py > faults.txt        # some minutes; add --no-pairs for the single faults only (2 minutes); --round9 for the old circuit
+    python faults.py > faults.txt        # some minutes; add --no-pairs for the single faults only (half a minute); --round9 for the old circuit
 """
 import itertools
 import re
@@ -53,6 +53,11 @@ if not FIXED:                                               # round 9: two plain
     E.update(E1=("L1", "L2", "nc"), R1=("P", "RCB", "r"))
     del COIL["K11"], ARM["K11a"]
     COIL.update(K7=("B24", "GND"), BRL=("BL", "GND"), BRR=("BR", "GND"))
+# from each node, over which element the current can go on (DOWN) or come from (UP); True: only where the element conducts both ways
+DOWN, UP = {}, {}
+for name, (a, b, _) in E.items():
+    for links, p, q, both in ((DOWN, a, b, False), (DOWN, b, a, True), (UP, b, a, False), (UP, a, b, True)):
+        links.setdefault(p, []).append((name, q, both))
 STEP, HOLD = 0.05, 0.45                                      # s: one turn of the Pi's loop; K8 lets go this long after the last pulse (heartbeat.txt)
 
 
@@ -78,22 +83,26 @@ class Cart:
             return 0 if self.bridge("K10") else 2
         if n in ARM:
             return 2 if self.on[ARM[n]] or self.f.get(ARM[n]) == "stuck" else 0
-        return {"w": 2, "r": 3, "d": 1, "nc": 0 if n in given and self.f.get("HEAD") != "off" else 2, "btn": 2 if "green" in given else 0, "uv": 2 if self.bat else 0,
-                "held": 2 if "release" in given else 0}[kind]
+        if kind == "nc":
+            return 0 if n in given and self.f.get("HEAD") != "off" else 2
+        if kind == "btn":
+            return 2 if "green" in given else 0
+        if kind == "held":
+            return 2 if "release" in given else 0
+        if kind == "uv":
+            return 2 if self.bat else 0
+        return {"w": 2, "r": 3, "d": 1}[kind]
 
-    def reach(self, start, given, down, weak=False):
-        seen, go = set(start), True
-        while go:
-            go = False
-            for n, (a, b, _) in E.items():
-                c = self.cond(n, given)
-                if c == 0 or c == 3 and not weak:
-                    continue
-                for p, q in [(a, b)] + [(b, a)] * (c > 1):
-                    p, q = (p, q) if down else (q, p)
-                    if p in seen and q not in seen:
-                        seen.add(q)
-                        go = True
+    @staticmethod
+    def reach(start, links, now, weak=False):
+        """Every node with a path to one of `start`. now: what cond() says of each element at this moment; weak: through a large resistor too."""
+        seen, todo = set(start), list(start)
+        while todo:
+            for n, q, both in links.get(todo.pop(), ()):
+                c = now[n]
+                if c > both and (c != 3 or weak) and q not in seen:      # 0 opens both ways, 1 conducts from a to b only
+                    seen.add(q)
+                    todo.append(q)
         return seen
 
     def bridge(self, k):
@@ -108,7 +117,8 @@ class Cart:
         beating = self.f.get("Q3") != "short" and self.t - self.edge < HOLD or self.f.get("Q2") == "short" or self.f.get("R22") == "open"
         for _ in range(12):
             src = (["BAT"] if self.bat else []) + (["RCB"] if self.rolling and (self.bridge("K2") or self.bridge("K3")) else [])
-            hi, lo = self.reach(src, given, True), self.reach(["GND"], given, False)
+            now = {n: self.cond(n, given) for n in E}            # every round again: the relays have moved
+            hi, lo = self.reach(src, DOWN, now), self.reach(["GND"], UP, now)
             new = {k: int(a in hi and b in lo and self.f.get(k + " coil") != "open") for k, (a, b) in COIL.items()}
             new["K8"] = int(new["K8"] and beating and self.f.get("heartbeat board") != "dead" and self.f.get("TH1") != "open")
             new["K10"] = int(new["K10"] and self.f.get("Q4") == "short")        # the test itself is not in here
@@ -119,9 +129,11 @@ class Cart:
             if new == self.on:
                 break
             self.on = new
+        else:
+            raise RuntimeError(f"the relays do not come to rest with {self.f}")
         full = "RCB" in hi and "BUS" in hi and (self.cond("K1", ()) or self.f.get("D1") == "short")
         self.o = {"fed": bool(full), "motors": [self.bridge("K2"), self.bridge("K3")], "free": bool(self.on["K5"]), "clamped": 2 - self.on["BRL"] - self.on["BRR"],
-                  "before": "L3" in hi, "ok": "OK" in hi, "after": "OK" in hi or "L3" in hi and self.back(), "bus": "BUS" in hi, "b": (13.0 if self.bat else 8.3) if full else 11.6 if "RCB" in self.reach(src, given, True, True) and not self.on["K5"] else 0.0}     # a motor's first 0.05 A pulls the pre-charge down
+                  "before": "L3" in hi, "ok": "OK" in hi, "after": "OK" in hi or "L3" in hi and self.back(), "bus": "BUS" in hi, "b": (13.0 if self.bat else 8.3) if full else 11.6 if "RCB" in self.reach(src, DOWN, now, weak=True) and not self.on["K5"] else 0.0}     # a motor's first 0.05 A pulls the pre-charge down
 
     def turn(self, given=()):
         """One turn of the Pi's loop, then the circuit."""

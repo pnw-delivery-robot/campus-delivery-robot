@@ -92,6 +92,7 @@ class Kit:
         self.nodes, self.replaced, self.motions, self.notes = [], [], [], []
         self.open_fronts = []                 # places inside a truth outline that are open to the outdoors (open_front)
         self.eaves = {}                       # building id -> how far its walls stand inside the truth outline, and the walls
+        self.ramps = []                       # ramps a part builds itself, top and foot: tests/campus_ways_check.py rolls down them
         self.open_airs = []                              # outdoor places under a roof: open_air()
         self.part = ""
         self._signs = {}
@@ -232,6 +233,72 @@ class Kit:
                 s += L
         self.cap(m, top or mat, ring, z1, True)
         self.cap(m, bottom or mat, ring, z0, False)
+
+    def flight(self, meshes, mat, a, b, w, za, zb, base):
+        """A solid ramp, w wide, from the middle of its one end a (top at za) to b (zb), down to `base`, in each of `meshes`.
+        za = zb: a level landing."""
+        self.ramps.append({"part": self.part, "top": [*a, za], "foot": [*b, zb], "width_m": w})
+        L = math.dist(a, b)
+        nx, ny = -(b[1] - a[1]) / L * w / 2, (b[0] - a[0]) / L * w / 2
+        ring = [(a[0] + nx, a[1] + ny, za), (a[0] - nx, a[1] - ny, za), (b[0] - nx, b[1] - ny, zb), (b[0] + nx, b[1] + ny, zb)]
+        mt = self.mat(mat)
+        tw, th = self.tile(mt)
+        up = v3(((a[0] - b[0]) * (zb - za) / L, (a[1] - b[1]) * (zb - za) / L, L))
+        for m in meshes:
+            m.quad(mt, *ring, up / np.linalg.norm(up), [(0, 0), (w / tw, 0), (w / tw, L / th), (0, L / th)])
+            for p, q in zip(ring, ring[1:] + ring[:1]):
+                d = math.dist(p[:2], q[:2])
+                m.quad(mt, (p[0], p[1], base), (q[0], q[1], base), q, p, ((q[1] - p[1]) / d, (p[0] - q[0]) / d, 0),
+                       [(0, base / th), (d / tw, base / th), (d / tw, q[2] / th), (0, p[2] / th)])
+
+    def way(self, meshes, mat, pts, w, base, ramp=True):
+        """A solid ramp that bends: w wide along pts (x, y, height), from its top down to its foot, mitred at the bends.
+        ramp False: a wall with a sloping top, nothing to roll on. Returns its left and right edges."""
+        P, n = np.array(pts, float), len(pts)
+        d = np.diff(P[:, :2], axis=0)
+        d /= np.linalg.norm(d, axis=1)[:, None]
+        t = np.array([d[max(i - 1, 0)] + d[min(i, n - 2)] for i in range(n)])
+        t /= np.linalg.norm(t, axis=1)[:, None]
+        out = np.c_[-t[:, 1], t[:, 0], np.zeros(n)] * (w / 2 / np.array([t[i] @ d[min(i, n - 2)] for i in range(n)]))[:, None]
+        left, right = P + out, P - out
+        self.ramps += [{"part": self.part, "top": p.tolist(), "foot": q.tolist(), "width_m": w} for p, q in zip(P, P[1:]) if ramp]
+        self.ruled(meshes, mat, left, right)
+        for e, f in ((right, 1), (left, -1)):
+            foot = e * (1, 1, 0) + (0, 0, base)
+            self.ruled(meshes, mat, *((e, foot) if f > 0 else (foot, e)))
+        for i, j in ((0, 1), (-1, -2)):                       # its two ends
+            p, q = (left[i], right[i]) if i == 0 else (right[i], left[i])
+            u = P[i, :2] - P[j, :2]
+            for m in meshes:
+                m.quad(self.mat(mat), (*p[:2], base), (*q[:2], base), tuple(q), tuple(p), (*(u / np.linalg.norm(u)), 0.0))
+        return left, right
+
+    def ruled(self, meshes, mat, A, B):
+        """The strip between two lines of as many points (x, y, height) each: B is on the right of A, seen from the face's front."""
+        mt = self.mat(mat)
+        tw, th = self.tile(mt)
+        A, B = np.array(A, float), np.array(B, float)
+        s = 0.0
+        for i in range(len(A) - 1):
+            a, b, c, d = A[i], B[i], B[i + 1], A[i + 1]
+            e = s + float(np.linalg.norm((c + d - a - b) / 2))
+            wa, wb = np.linalg.norm(b - a) / tw, np.linalg.norm(c - d) / tw
+            for T, uv in (((a, b, c), ((0, s / th), (wa, s / th), (wb, e / th))), ((a, c, d), ((0, s / th), (wb, e / th), (0, e / th)))):
+                nn = np.cross(T[1] - T[0], T[2] - T[0])
+                if np.linalg.norm(nn) > 1e-6:
+                    for m in meshes:
+                        m.tri(mt, T, tuple(nn / np.linalg.norm(nn)), uv)
+            s = e
+
+    def pipe_rail(self, m, pts, mat="steel_dark"):
+        """A pipe railing over the points (x, y, height of the floor there): two rails and a post at least every 1.5 m."""
+        for p, q in zip(pts, pts[1:]):
+            for h in (0.5, 0.92):
+                self.beam(m, mat, (p[0], p[1], p[2] + h), (q[0], q[1], q[2] + h), 0.045, 0.045)
+            k = max(1, math.ceil(math.dist(p[:2], q[:2]) / 1.5))
+            for i in range(k + 1):
+                x, y, z = (p[j] + (q[j] - p[j]) * i / k for j in range(3))
+                self.beam(m, mat, (x, y, z - 0.03), (x, y, z + 0.92), 0.045, 0.045)
 
     def slab(self, m, mat, ring, z0, z1, soffit=None):
         self.prism(m, mat, ring, z0, z1, bottom=soffit or mat)
@@ -780,6 +847,14 @@ class Kit:
                 within[grp] = _solid_of(every)
             nd["mesh"].t = hollow(nd["mesh"].t, within[grp])
 
+    def _door_stop(self, m, mat, P, gap, yaw):
+        """A solid door closes against a stop on its inner side: without one the light came in all round the leaf (Nelson's
+        east door, seen in Unity on 25 Dec 2026)."""
+        lo, hi, a, top, r = gap
+        for s in (lo + STOP_W / 2 + 0.001, hi - STOP_W / 2 - 0.001):
+            self.box(m, mat, P(s, (a + top) / 2, r + STOP_D / 2), (STOP_W, STOP_D, top - a), yaw)
+        self.box(m, mat, P((lo + hi) / 2, top - STOP_W / 2, r + STOP_D / 2), (hi - lo - 2 * STOP_W - 0.002, STOP_D, STOP_W), yaw)
+
     def _make_door(self, pd, bid, k):
         """Frame pieces into the wall mesh, leaf nodes, the manifest entries. Returns the collision gaps to cut."""
         q, P, d, n, m, part = pd["q"], pd["P"], pd["d"], pd["n"], pd["m"], pd["part"]
@@ -825,6 +900,8 @@ class Kit:
             for s in [s0 + fw / 2, s1 - fw / 2] + [x for f in fixed for x in f if lo + 0.02 < x < hi - 0.02]:
                 self.box(m, fr, P(s, (a + b) / 2, r - fd / 2), (fw, fd, b - a), yaw)
             self.box(m, fr, P((s0 + s1) / 2, b - fw / 2, r - fd / 2), (s1 - s0, fd, fw), yaw)
+        if fr and not glass and not up and q.get("swing", "out") == "out" and not fixed:
+            self._door_stop(m, fr, P, (lo, hi, a, top, r), yaw)
         # the leaves: outer face on the old pane's plane less LEAF_T, hinge at the jamb, a few mm clear all round
         dep = r - LEAF_T / 2 - 0.002
         kind = "up" if up else "glass" if glass else "solid"
@@ -969,6 +1046,7 @@ class Kit:
 
 
 LEAF_T = 0.045                                   # door leaf thickness
+STOP_W, STOP_D = 0.025, 0.016                    # a solid door's stop: over the leaf's edge, and deep (chosen)
 LEAF_CLEAR = 0.004                               # leaf to frame and leaf to leaf, each side
 # The collision gap of a door reaches at least this high over its sill, above a low head too: Unity's walk-around
 # camera (a 1.8 m CharacterController with 0.08 m skin) rises by its 0.35 m step offset as it moves and would catch

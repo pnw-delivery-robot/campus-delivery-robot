@@ -268,7 +268,8 @@ def compare(base: str) -> int:
         print(f)
     print(f"\n{len(before)} findings at {base} ({commit[:7]}), {len(after)} now, {len(added)} new.")
     if added:
-        print("New ones have to go. If one is wrong, switch it off on its line and write why: `# noqa: RULE - reason`.")
+        print("New ones have to go. If one is wrong, switch it off on its line and write why: `# noqa: RULE - reason`, "
+              "for a COPY `# copy on purpose: reason` beside the function's name.")
     return 1 if added else 0
 
 

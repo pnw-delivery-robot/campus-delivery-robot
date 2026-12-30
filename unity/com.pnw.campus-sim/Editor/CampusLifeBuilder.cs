@@ -558,6 +558,55 @@ namespace Pnw.CampusSim.Editor
             return Rect.MinMaxRect(e0 - 60f, n0 - 60f, e1 + 60f, n1 + 60f);
         }
 
+        /// <summary>A point within a metre of the model's edge, moved along the street onto the edge; any other as it is.</summary>
+        static Vector3 ToEdge(Rect model, Vector3 p, Vector3 along)
+        {
+            float best = float.MaxValue;
+            if (Mathf.Abs(along.x) > 0.5f)
+            {
+                foreach (float x in new[] { model.xMin, model.xMax })
+                {
+                    float t = (x - p.x) / along.x;
+                    if (Mathf.Abs(t) < Mathf.Abs(best)) best = t;
+                }
+            }
+            else if (Mathf.Abs(along.z) > 0.5f)
+            {
+                foreach (float z in new[] { model.yMin, model.yMax })
+                {
+                    float t = (z - p.z) / along.z;
+                    if (Mathf.Abs(t) < Mathf.Abs(best)) best = t;
+                }
+            }
+
+            return Mathf.Abs(best) < 1f ? p + along * best : p;
+        }
+
+        /// <summary>One piece of a street beyond the model, as wide as the street is where it leaves the model. Its end that lies in the
+        /// model is put on the edge, each side for itself: a street that crosses the edge askew left a wedge of far grass there.</summary>
+        static void StreetPiece(Shape asphalt, Rect model, CampusLifeStreet street, bool first, Vector3 a, Vector3 da, Vector3 b, Vector3 db, Vector3 up)
+        {
+            float half = street.half_width_m > 0f ? street.half_width_m : 4f;
+            float left = first ? street.start_left_m : street.end_left_m, right = first ? street.start_right_m : street.end_right_m;
+            if (!(left > 0f)) left = half;
+            if (!(right > 0f)) right = half;
+            Vector3 ra = new Vector3(da.z, 0f, -da.x), rb = new Vector3(db.z, 0f, -db.x);
+            Vector3 al = a - ra * left, ar = a + ra * right, bl = b - rb * left, br = b + rb * right;
+            if (model.Contains(new Vector2(a.x, a.z)))
+            {
+                al = ToEdge(model, al, da);
+                ar = ToEdge(model, ar, da);
+            }
+
+            if (model.Contains(new Vector2(b.x, b.z)))
+            {
+                bl = ToEdge(model, bl, db);
+                br = ToEdge(model, br, db);
+            }
+
+            asphalt.Quad(al + up, bl + up, br + up, ar + up);
+        }
+
         static float DistanceToStreets(CampusPolyline[] streets, Vector3 p)
         {
             float best = float.MaxValue;
@@ -619,17 +668,20 @@ namespace Pnw.CampusSim.Editor
                 float half = street.half_width_m > 0f ? street.half_width_m : 4f;
                 halfWidths.Add(half);
                 int hint = 0;
-                const float step = 4f;
+                float step = 4f;
                 for (float s = 0f; s < line.Length; s += step)
                 {
+                    // Short steps where the street crosses the model's edge, so that it goes on from there and not up to 4 m later.
+                    int look = hint;
+                    Vector3 unused, start = line.Evaluate(s, ref look, out unused), end = line.Evaluate(Mathf.Min(line.Length, s + 4f), ref look, out unused);
+                    step = model.Contains(new Vector2(start.x, start.z)) != model.Contains(new Vector2(end.x, end.z)) ? 0.1f : 4f;
                     float sEnd = Mathf.Min(line.Length, s + step);
                     Vector3 da, db;
                     Vector3 a = line.Evaluate(s, ref hint, out da), b = line.Evaluate(sEnd, ref hint, out db);
-                    Vector3 mid = 0.5f * (a + b);
-                    if (model.Contains(new Vector2(mid.x, mid.z))) continue;
+                    // A piece that straddles the edge is drawn whole: left out, up to 5 cm of far grass showed across the street as a green line.
+                    if (model.Contains(new Vector2(a.x, a.z)) && model.Contains(new Vector2(b.x, b.z))) continue;
                     Vector3 ra = new Vector3(da.z, 0f, -da.x), rb = new Vector3(db.z, 0f, -db.x);
-                    Vector3 up = Vector3.up * (y + 0.03f);
-                    asphalt.Quad(a - ra * half + up, b - rb * half + up, b + rb * half + up, a + ra * half + up);
+                    StreetPiece(asphalt, model, street, s < 0.5f * line.Length, a, da, b, db, Vector3.up * (y + 0.03f));
                     if (street.traffic)
                     {
                         Vector3 higher = Vector3.up * (y + 0.045f);
@@ -721,15 +773,16 @@ namespace Pnw.CampusSim.Editor
             float hx = 0.5f * (ridgeAlongNorth ? w : d), hz = 0.5f * (ridgeAlongNorth ? d : w);
             Vector3 a = at + new Vector3(-hx, 0, -hz), b = at + new Vector3(-hx, 0, hz), c = at + new Vector3(hx, 0, hz), e = at + new Vector3(hx, 0, -hz);
             Vector3 up = Vector3.up * wallHeight;
-            walls.Quad(a, a + up, b + up, b);
-            walls.Quad(b, b + up, c + up, c);
-            walls.Quad(c, c + up, e + up, e);
-            walls.Quad(e, e + up, a + up, a);
+            // Corners clockwise as seen from outside (Unity's front faces): the other way round only the gables showed.
+            walls.Quad(b, b + up, a + up, a);
+            walls.Quad(c, c + up, b + up, b);
+            walls.Quad(e, e + up, c + up, c);
+            walls.Quad(a, a + up, e + up, e);
             // Ridge along north (z): it stands over x = 0.
             Vector3 r0 = at + new Vector3(0, wallHeight + rise, -hz - 0.4f), r1 = at + new Vector3(0, wallHeight + rise, hz + 0.4f);
             Vector3 over = new Vector3(0.45f, -0.45f * rise / hx, 0f), ends = new Vector3(0, 0, 0.4f);
-            roof.Quad(a + up - over - ends, r0, r1, b + up - over + ends);
-            roof.Quad(c + up + new Vector3(over.x, over.y, 0) + ends, r1, r0, e + up + new Vector3(over.x, over.y, 0) - ends);
+            roof.Quad(b + up - over + ends, r1, r0, a + up - over - ends);
+            roof.Quad(e + up + new Vector3(over.x, over.y, 0) - ends, r0, r1, c + up + new Vector3(over.x, over.y, 0) + ends);
             walls.Triangle(a + up, new Vector3(at.x, at.y + wallHeight + rise, a.z), e + up);
             walls.Triangle(c + up, new Vector3(at.x, at.y + wallHeight + rise, b.z), b + up);
         }

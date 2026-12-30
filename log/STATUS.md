@@ -1,6 +1,6 @@
 # Status
 
-_True on 27 December 2026. This page is short on purpose: what changed and when is in [LOG.md](LOG.md), newest first, and every test is in the
+_True on 30 December 2026. This page is short on purpose: what changed and when is in [LOG.md](LOG.md), newest first, and every test is in the
 [reports](../docs/reports/README.md). The long version of this page is in git before 27 December._
 
 **No cart is built, nothing is bought, and nothing has been tried on real hardware.** "Working" below means working on a computer, with proof.
@@ -15,15 +15,16 @@ nothing about Unity.
 | CAD | working: 635 parts drawn, with files to cut and print; every check in `tools/check_cart.py` passes |
 | Params to the simulated cart | working: `cart.json` is written from `params/cart.yaml` and checked. The front wheels are not in Unity's cart yet |
 | The simulator in Unity | in progress: the campus, people, traffic and the driving cart run. It has no LiDAR, curb sensor, IMU or GPS, and the link to Python was never connected |
-| The campus, one to one | working: last run in Unity on 25 December with no errors; about 70 places still look wrong ([accuracy](../docs/campus-accuracy.md)) |
+| The campus, one to one | working: round 7 (29 December, outdoors only) redraws streets, driveways, walks and wheelchair ramps; it ran in Unity on 30 December with no new failure and the cart drives the route, but its pictures showed nine faults. Round 8 (30 December) corrects seven of them, first the Student Union's east ramp, which ended in grass; it ran in Unity the same day with no new failure, but the pictures still show a thin green line at the edge of 173rd and 169th Street and kerb stubs beside ramps ([what changed, and what to look at on campus](../docs/reports/2026-12-27-what-marks-are-for/), [accuracy](../docs/campus-accuracy.md)) |
 | Interiors, render speed | working. The interiors themselves are private (D-027) |
-| Driving in Unity | working: route, curbs, ramps, braking, grass and a 20 mm lip pass. **Slow lips and hard tipping fail** ([tests](../docs/unity/python-bridge.md#the-cart-in-play-mode-tests)) |
+| Driving in Unity | working: route, curbs, ramps, braking and a 20 mm lip pass. **Slow lips and hard tipping fail.** Getting back off the grass passes only with a short motor burst (4.59 N.m, allowed by Jih), not at the 2.29 N.m a motor may give all day ([tests](../docs/unity/python-bridge.md#the-cart-in-play-mode-tests)) |
 | Driving by hand | working in code tests with a pretend gamepad: a dead or frozen pad stops the cart; with a dead LiDAR a person may creep it home at 0.2 m/s ([how](../docs/drive-by-hand.md)) |
 | Steering round things (`cart_navigation/`) | in progress: the real Nav2 with a made-up cart, lidar and people, not in Unity: 39 of 39 short drives arrive, long routes fail, 12 of 15 ([record](../docs/ideas/2026-12-26-nav2-steering.md)) |
 | Where the cart is (`cart_navigation/position.py`) | in progress: the 3D lidar on a saved map, with wheels, gyro and GPS, all made up: within 0.5 m in 45 of 47 runs, the whole route 2 of 2, long pieces fail, 18 of 21; 8 of 95 planted faults still fool it ([record](../docs/ideas/2026-12-26-position.md)) |
 | Seeing and stopping | in progress: worked in Gazebo; the newer rules only pass code tests. Position of a tracked person is 0.15 m off, the target is 0.10 |
 | Sensors | in progress: LiDAR and curb sensor sizes from datasheets; stereo depth and IMU noise not yet ([list](../docs/sensors.md)) |
 | Scoring how well it sees | in progress: compares with the truth in Gazebo; no real recordings, nothing to compare against |
+| Measuring the route | the sheet and the scripts that turn a walk into exam numbers pass their tests on made-up data; **nobody has walked it yet**, and no GPS receiver was tried ([how](../tools/campus_walk/README.md)) |
 | The cart's log | working with made-up messages ([how](../docs/cart-log.md)) |
 | ROS 2 launch files | working: hand driving and the choice of who drives. Nothing links ROS 2 to Unity |
 | Route map and rerouting | in progress: 285 nodes, 678 edges, 325.5 m from SULB to Calumet Hall on the map; Andre's code waits in a pull request in `rerouting` |

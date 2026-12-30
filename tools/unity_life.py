@@ -172,6 +172,36 @@ def read_graph(path):
     return nodes, list(edges.values())
 
 
+def edge_sides(ln, extent, z_mm):
+    """(left, right) metres from the line to the kerbs where it enters the model, seen along the line; None where no car surface
+    is read there. The streets beyond the edge are drawn as wide as they leave it (173rd Street: 17 m, not 2 x HALF_WIDTH)."""
+    res = (extent["e1"] - extent["e0"]) / z_mm.shape[1]
+
+    def road(p):
+        c, r = int((p[0] - extent["e0"]) / res), int((extent["n1"] - p[1]) / res)
+        return 0 <= r < z_mm.shape[0] and 0 <= c < z_mm.shape[1] and z_mm[r, c] < 30
+
+    found = []
+    for p, q in zip(ln, ln[1:]):
+        L = math.dist(p, q)
+        for k in range(int(L / 0.5) + 1 if L > 1e-6 else 0):
+            ux, uy = (q[0] - p[0]) / L, (q[1] - p[1]) / L
+            at = (p[0] + ux * 0.5 * k, p[1] + uy * 0.5 * k)
+            if min(at[0] - extent["e0"], extent["e1"] - at[0], at[1] - extent["n0"], extent["n1"] - at[1]) < 2.0:
+                continue                                        # the grid's outermost cells
+            sides = []
+            for side in (1, -1):
+                d = 0.0
+                while d < 15.0 and road((at[0] - uy * side * d, at[1] + ux * side * d)):
+                    d += 0.1
+                sides.append(d)
+            found.append(sides)
+            if len(found) == 24:                                # the least of 12 m: a side street or a driveway's mouth does not count
+                left, right = (round(float(v), 2) for v in np.min(found, axis=0))
+                return (left, right) if left > 0 and right > 0 and max(left, right) < 15.0 else None
+    return None
+
+
 def build(truth_dir: Path, work, out: Path, graph_path=None, osm_path=None) -> dict:
     osm = json.loads(Path(osm_path or ROOT / "worlds_src/pnw_hammond_osm.json").read_text())
     truth = json.loads((truth_dir / "campus_manifest.json").read_text())
@@ -183,8 +213,10 @@ def build(truth_dir: Path, work, out: Path, graph_path=None, osm_path=None) -> d
 
     # -- the model's edge: the box round the truth layer's buildings and route, grown to the generator's grid when given
     lv = next((p for p in ([Path(work) / "levels.npz", Path(work) / "campus/levels.npz"] if work else []) if p.exists()), None)
+    z_mm = None
     if lv is not None:
         z = np.load(lv)
+        z_mm = z["z_mm"]
         x0, y1, res = float(z["x0"]), float(z["y1"]), float(z["res"])
         rows, cols = z["z_mm"].shape
         extent = dict(e0=x0, e1=x0 + cols * res, n0=y1 - rows * res, n1=y1, source="levels.npz of the generator's run")
@@ -205,22 +237,26 @@ def build(truth_dir: Path, work, out: Path, graph_path=None, osm_path=None) -> d
     lines["169th Street"] = [w_n, k_n]
     notes.append("169th Street is not in the OpenStreetMap extract: its centre line is the straight line through the north "
                  f"ends of Woodmar Avenue ({w_n[0]:.1f}, {w_n[1]:.1f}) and Wicker Avenue ({k_n[0]:.1f}, {k_n[1]:.1f}); approximate")
-    streets = []
+    streets, read = [], []
     for name in sorted(lines):
         ln = [tuple(map(float, p)) for p in lines[name]]
         traffic = name in TRAFFIC
         if traffic:
             ln = carry_on(ln, CARRY_ON)
             ln = clip_to_box(ln, extent["e0"] - CARRY_ON, extent["e1"] + CARRY_ON, extent["n0"] - CARRY_ON, extent["n1"] + CARRY_ON)
+        sides = [edge_sides(ln, extent, z_mm), edge_sides(ln[::-1], extent, z_mm)] if traffic and z_mm is not None else [None, None]
+        read += [name] * any(sides)
+        (sl, sr), (er, el) = ((HALF_WIDTH, HALF_WIDTH) if v is None else v for v in sides)      # the line back sees left as right
         streets.append(dict(
-            name=name, traffic=traffic, approximate=name == "169th Street",
+            start_left_m=sl, start_right_m=sr, end_left_m=el, end_right_m=er, name=name, traffic=traffic, approximate=name == "169th Street",
             speed_mps=round(TRAFFIC[name][0], 3) if traffic else 0.0, speed_note=TRAFFIC[name][1] if traffic else "",
             half_width_m=HALF_WIDTH, lane_offset_m=LANE, length_m=round(arc(ln)[-1], 1),
             source="worlds_src/pnw_hammond_osm.json roads" + (f", carried on {CARRY_ON:.0f} m straight past both ends" if traffic else "")
             if name != "169th Street" else "the north ends of Woodmar and Wicker Avenues, carried on straight; not surveyed",
             points=[dict(e=round(x, 2), n=round(y, 2)) for x, y in ln]))
     notes.append(f"traffic streets are carried on {CARRY_ON:.0f} m straight past the extract so cars come and go out of sight; "
-                 f"half width {HALF_WIDTH} m and lane offset {LANE} m are chosen")
+                 f"half width {HALF_WIDTH} m and lane offset {LANE} m are chosen; beyond the model's edge a street is as wide as "
+                 f"the model has it there ({', '.join(read) or 'none read'})")
 
     # -- where the traffic streets cross each other
     junctions = []

@@ -62,5 +62,5 @@ def cart_json(sha: str, now: str) -> dict:
             "points_per_spoke_computed": int(l3["points_per_s"] / l3["spokes_per_s"]),
             "resolution_note": "int(spokes_per_s / rev_per_s) spokes per turn, int(points_per_s / spokes_per_s) points along each, as tools/gen_model.py",
             "range_min": l3["range_min"], "range_max": l3["range_max"], "noise_std": l3["noise_std"],
-            "status": "proposed part (Unitree L2, D-017): not bought, not bench-checked"}
+            "status": "approved part (Unitree L2, D-017): not bought, not bench-checked"}
     return out
