@@ -780,6 +780,14 @@ class Kit:
                 within[grp] = _solid_of(every)
             nd["mesh"].t = hollow(nd["mesh"].t, within[grp])
 
+    def _door_stop(self, m, mat, P, gap, yaw):
+        """A solid door closes against a stop on its inner side: without one the light came in all round the leaf (Nelson's
+        east door, seen in Unity on 25 Dec 2026)."""
+        lo, hi, a, top, r = gap
+        for s in (lo + STOP_W / 2 + 0.001, hi - STOP_W / 2 - 0.001):
+            self.box(m, mat, P(s, (a + top) / 2, r + STOP_D / 2), (STOP_W, STOP_D, top - a), yaw)
+        self.box(m, mat, P((lo + hi) / 2, top - STOP_W / 2, r + STOP_D / 2), (hi - lo - 2 * STOP_W - 0.002, STOP_D, STOP_W), yaw)
+
     def _make_door(self, pd, bid, k):
         """Frame pieces into the wall mesh, leaf nodes, the manifest entries. Returns the collision gaps to cut."""
         q, P, d, n, m, part = pd["q"], pd["P"], pd["d"], pd["n"], pd["m"], pd["part"]
@@ -825,6 +833,8 @@ class Kit:
             for s in [s0 + fw / 2, s1 - fw / 2] + [x for f in fixed for x in f if lo + 0.02 < x < hi - 0.02]:
                 self.box(m, fr, P(s, (a + b) / 2, r - fd / 2), (fw, fd, b - a), yaw)
             self.box(m, fr, P((s0 + s1) / 2, b - fw / 2, r - fd / 2), (s1 - s0, fd, fw), yaw)
+        if fr and not glass and not up and q.get("swing", "out") == "out" and not fixed:
+            self._door_stop(m, fr, P, (lo, hi, a, top, r), yaw)
         # the leaves: outer face on the old pane's plane less LEAF_T, hinge at the jamb, a few mm clear all round
         dep = r - LEAF_T / 2 - 0.002
         kind = "up" if up else "glass" if glass else "solid"
@@ -969,6 +979,7 @@ class Kit:
 
 
 LEAF_T = 0.045                                   # door leaf thickness
+STOP_W, STOP_D = 0.025, 0.016                    # a solid door's stop: over the leaf's edge, and deep (chosen)
 LEAF_CLEAR = 0.004                               # leaf to frame and leaf to leaf, each side
 # The collision gap of a door reaches at least this high over its sill, above a low head too: Unity's walk-around
 # camera (a 1.8 m CharacterController with 0.08 m skin) rises by its 0.35 m step offset as it moves and would catch

@@ -124,6 +124,12 @@ buying or spending, and never pass a safety check that fails.
   `tests/campus_streets_check.py`, `tests/campus_markings_check.py` and `tests/campus_paths_check.py` (no simulator; can the cart roll on
   pavement from door to door), and `tests/campus_rules_check.py` (Indiana's rules for walks, ramps, crossings and stop lines: it
   lists what the campus does not meet; never move a real kerb to meet a rule). The path check's rules are frozen at v1.0: never loosen one to lower the count; a real step stays a step.
+  After moving an outline also `tests/campus_kerb_evidence_check.py` (every kerb needs the photo, the lidar or a straight run between shown
+  stretches): its limit on guessed kerb only ever goes down. And
+  `tests/campus_kerb_jogs_check.py`: no straight kerb steps sideways but where the photo shows it (name what it shows). Lighten the shadows (local contrast) before calling a kerb invisible.
+  After touching a curb ramp, a walk's end or a crossing also `tests/campus_ramps_check.py` (each ramp in its kerb, whole, apart from the
+  others, facing its crossing), and after touching any of these or a walkway line `tests/campus_graph_check.py` (the route graph in one piece,
+  no end in a street, the cart's width clear along every link, no ledge where a link passes a ramp). `graph_paths` in `worlds_src/pnw_hammond_extra.yaml` are walks for the graph only.
 - After any change to building details (`worlds_src/pnw_hammond_building_details.yaml`,
   `tools/campus_buildings.py`), run `python tests/campus_buildings_check.py` (no simulator), then `build_all.py`
   (outlines, heights, hollow shells, doors). The cart under a roof, beside columns and stopping for a table: no

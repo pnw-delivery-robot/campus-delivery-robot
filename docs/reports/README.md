@@ -86,6 +86,7 @@ A new report gets a row here; `tests/docs_links_check.py` fails without it.
 | 10 Dec | [Buildings layer: hollow buildings with facades, windows, roof edges and opening doors](2026-12-10-unity-look/buildings.md) |
 | 10 Dec | [Grass tufts along the lawn edges read as grass in Unity](2026-12-10-unity-tufts/) |
 | 16 Dec | [Campus one to one](2026-12-16-campus-one-to-one/) |
+| 25 Dec | [Kerbs in the shade: round 6, a council's faults, the route map, and the Unity run of 27 Dec](2026-12-25-kerbs-in-the-shade/) |
 
 ## Other dated notes
 

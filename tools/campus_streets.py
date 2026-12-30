@@ -643,12 +643,29 @@ def _fillet(V, radius):
     return np.array(out)
 
 
+# Blocks the fit got wrong, read by hand on the photo with its shades lifted (tests/campus_streets_check.py holds the
+# campus to these too): (street, x of the block's middle +/- 25 m) -> width, middle line
+READ_BY_HAND = {
+    # 25 Dec 2026: kerbs at y -154.9 to -155.3 and -163.6 to -164.0, x 336 to 400; the fit had 6 kerb readings and
+    # took the dark strip of the parked cars' shade for street (10.05 m)
+    ("172nd Street", 367): (8.65, [[329.54, -160.9], [337.72, -159.25], [399.98, -159.65]]),
+}
+
+
+def _by_hand(b):
+    mid = (b["line"][0][0] + b["line"][-1][0]) / 2
+    for (street, x), (w, line) in READ_BY_HAND.items():
+        if b["street"] == street and abs(mid - x) < 25:
+            return dict(b, width_m=w, line=line)
+    return b
+
+
 def streets():
     """The fitted streets as one shape, their blocks, and the corners' radii."""
     import shapely
     doc = json.loads(FIT.read_text())
     blocks = []
-    for b in doc["blocks"]:
+    for b in map(_by_hand, doc["blocks"]):
         line = shapely.LineString(b["line"])
         if len(b["line"]) > 2:                                 # its bends as curves: straight, then circular, then straight
             P = np.array(b["line"])

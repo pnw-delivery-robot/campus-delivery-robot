@@ -674,6 +674,9 @@ def ramp_outlines(ramps: list, foot: float = 0.5, top: float = 0.0) -> list:
     top edge runs along its whole length, and the smoothed level edge wanders a few centimetres past it)."""
     out = []
     for rp in ramps:
+        if rp.get("cut"):                                          # a ramp askew to its walk has its own
+            out.append([list(q) for q in rp["cut"]])
+            continue
         if rp.get("outline"):                                      # a flare: its triangle, and the apron at its foot
             A, far, tp = rp["outline"]
             L_ = math.dist(A, tp)

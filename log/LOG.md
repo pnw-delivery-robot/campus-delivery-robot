@@ -8,6 +8,12 @@ a 130 mm foam block in the front of the cargo box, the 15 Ah battery, the brakes
 Evidence, on paper only: 3,125 USD, about 640 in lines with a guess; 20.57 kg (was 22.51); tipping 1.58 (was 1.12, aim 1.5); two brakes 2.00 (was 1.86, aim 2, nothing to spare); `cad/src/check_all.py` and `tools/check_cart.py` pass (not run: the boards' KiCad check, Unity's). Two other agents attacked it (`review.md`): nine faults, fixed or written down. In the 24 Dec simulation it fails as often as the cart before (12.2 and 12.1 % of 1,500 trips). Nothing built or weighed.
 Not done: the frozen exam on this cart; the remote stop's design; everything in the page of guesses, `docs/reports/2026-12-30-cad-buy-once/`.
 
+## 2026-12-30 (campus round 6 joined with main and merged) · Claude, the campus session in the cloud · feat/campus-round-6
+Goal: Jih chose "Merge both to main" on 30 Dec for round 6 (this repository and the private interiors).
+Did: joined with main at ddb6b2e, then at 7cbf41e (pull request 100: comments, settings and unused parts; the campus build does not read them). Clashes only in three Unity pages, this log, the status page and `state.yaml`: main's pages kept, every log entry of both sides kept.
+Evidence, SIMULATION ONLY: campus built again from the joined version and every check outside Unity run on it. Unity ran round 6 on 27 Dec, before the join, and round 7, which contains this join, on 30 Dec.
+Known: `Grass_HoldsTheCartBackAndItGetsBackOntoTheWalk` is red with the 22.5 kg cart; Jih allowed a short motor burst for one part of it, which follows with round 7. The route map's ids changed: whoever loads it (Andre's rerouting) must take the new file.
+
 ## 2026-12-27 (stale code, comments and settings) · Claude, for Jih · clean/stale
 Goal: Jih, 27 Dec (UTC): "look everywhere for stale code, stale everything, bad info anything". This is the code; the pages are another pull request.
 Removed: seven parts nobody uses any more from `params/components.yaml` (ultrasonics, rear camera, Teensy, USB-I2C bridge, LTE router, 24 V 50 Ah
@@ -49,6 +55,50 @@ the old 22 kg limit; "pull request 74" as a place to build from. On GitHub: the 
 16 (curb sensors, solved in simulation) and 4 (shell, D-012) closed.
 Evidence: `tests/docs_links_check.py`, route, speed and size checks, `tools/quality/check.py`. Words only: no code, number or test changed. Unity not run; its results are quoted from the entries of 25 Dec.
 Not touched: Thomas's and Andre's repos. Left for Jih: draft pull request 98 (four main pages).
+
+## 2026-12-27 (round 6 again in Unity: the cart drives the route) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-6
+Did: ran dad1fb2 in Unity on Jih's Mac, in the separate copy. `BuildAll` and `Report` 0 errors, EditMode 124 passed and 1 skipped.
+Route: Student Union to Calumet Hall reached in 536.8 s, 319.8 m driven, 0.00 m on lawn, at most 0.34 m off the line. Curbs and ramps 6 of 6; the bus lane ramp is climbed.
+Still red: the grass test (the cart's weight, 0.73 m in 10 s, not back onto the walk; Jih has the choice) and the two known `CartDriveTests`.
+Seen in the pictures: the ramp is one slope, the kerb across 173rd Street is gone. Left: a ledge of 15 to 54 mm at the ramp's west edge (x -74.6 to -75.0, y -34.5),
+about a metre from the route; a hairline of green on 173rd Street at x -280.
+Joined with `main` (b1ae5e0), which changed documents only: the tested model is the same. Render budget and frame times not run again.
+SIMULATION ONLY. Next: Jih decides about merging; then the 42 ledges beside ramps and the indoor leftovers.
+
+## 2026-12-27 (round 6 in Unity: a ledge at the bus lane ramp) · Claude, the campus session in the cloud and on Jih's Mac · feat/campus-round-6
+Did: ran round 6 (fb8ee45) in Unity on Jih's Mac, in a separate copy. `BuildAll` and `Report` 0 errors, EditMode 124 passed and 1 skipped, render budget and both
+Play mode walks pass, `CartDriveTests` only the two known failures. All three `CartCampusTests` failed; on 25 Dec all three passed.
+Ramp and route: the bus lane's curb ramp, moved to its kerb in this round, stood square to a kerb that runs askew across the walk, so its side cut the walk off with a
+ledge of 21 to 56 mm; the cart stopped there, 55.5 m into the Union to Calumet route. The ramp's sides now follow the walk (`along:` in `ground.curb_ramps`).
+Every cloud check had passed: `campus_paths_check` lists the step but never fails on it. New finding `ledge` in `tests/campus_graph_check.py`: a step over what the cart
+climbs on a wheel's line within 1 m of a curb ramp. It fails the pushed round 6 at that ramp. Limits: 0 on the route, 42 elsewhere (walk lines that pass beside the
+real ramp, mostly at street corners: next round).
+Grass: not the campus. The cart of tenth-round CAD weighs 22.51 kg (16.98 before), so at its all-day torque (2.29 N.m a motor, 47.7 N) it barely beats the lawn's chosen
+drag (44.2 N): 0.73 m in 10 s, and it doesn't get back onto the walk. The test is not changed; it stays red until Jih decides (`log/BLOCKERS.md`).
+Also: a kerb across 173rd Street at the model's west edge is gone. Seen in the pictures and good: the houses' walls and roofs, the walk edges on 173rd Street, the glazed
+link at Potter. Not good yet, indoors: light round Nelson's east door, pale strips in Griffin's ceiling, posts between some inner double doors.
+SIMULATION ONLY. Next: `CartCampusTests` again on the Mac with this version; Jih's choice about the grass test; the 42 ledges.
+
+## 2026-12-26 round 6 (kerbs in the shade, a council, the route map) · Claude, the campus session in the cloud · feat/campus-round-6
+Did: Jih, 25 Dec: "keep testing, council test, add rigurous harnesses". Report: `docs/reports/2026-12-25-kerbs-in-the-shade/`. Three people who built
+none of round 5 judged it apart from each other (photo, Indiana's rules, does the cart get through) and found about 70 faults every check had passed.
+Corrected on the photo with its shadows lifted: 162 curb ramps in their kerbs and apart, kerbs that stepped sideways, walks, islands and corners; every
+half metre of kerb has a source, 2.3 % is a guess. The route graph is joined (13 pieces to 4) and has the sidewalks and painted crossings of the streets.
+Unity scripts, NOT compiled or seen yet: `CampusLifeBuilder.cs` (stand-in houses have all walls and both roof sides, streets start at the model's
+edge); solid outside doors close against a stop.
+Two later looks by others found 15 more faults, then 2 made by the corrections; what the photo can settle is corrected. A last look, 26 Dec, at ten places: on the route, the
+curb ramp at the bus lane stood 0.8 m behind its kerb; corrected, with two smaller edges.
+Four new checks in CI, each with a planted fault: kerb evidence, curb ramps, route graph, kerbs that step sideways.
+`docs/unity/` and the wiki no longer say that Play mode was never run.
+Results, SIMULATION ONLY, cloud build: every `build_all.py` check and every check `CLAUDE.md` names passes, `unity_bridge` 63 passed. Paths (v1.0): Union to
+Calumet Hall 0 model faults, campus 29 (one is the fenced substation's pad, an island in earnest), 104 of 120 doors.
+Code: the new checks of pull request 77, tried on this round, found 19 things (long functions, unexplained `noqa`); corrected. The joining of
+walkway lines is `tools/campus_join.py` now; `_halls.py` no longer takes a step's bricks from whatever came before the loop. The graph, the
+landmarks GLB and the kerb readings are byte for byte the same before and after.
+Route graph: points and ids changed again (348 points, 850 links): tell Andre before a merge.
+27 Dec: joined with `main` (be6d2a8: split files, new cart, 0.55 and 0.60 m/s, driving by hand); every GLB is byte for byte the one of 26 Dec, all checks run again.
+Not run in Unity yet when this was written.
+Next: the Unity test on Jih's Mac (look at the houses' roofs, the streets' ends, 173rd Street's walk edges, Nelson's east door); the visit list.
 
 ## 2026-12-27 (which computer does what, and other outdated facts) · Claude, for Jih · docs/computers-and-status
 Goal: Jih, 27 Dec (UTC): the docs match tonight's decisions: "the Jetson runs the AI; the Raspberry Pi 5 does routing, the controller and
