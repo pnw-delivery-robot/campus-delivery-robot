@@ -140,7 +140,7 @@ radio pair.
 
 **Not good enough on paper:**
 
-- Two brakes hold 2.0 times what a steep ramp needs, just what we want, **with nothing to spare**: any extra weight and it is under. One alone does not hold: with one dead, do not drive.
+- Two brakes hold 2.0 times what a steep ramp needs, just what we want, **with nothing to spare**: any extra weight and it is under, and with the cart standing askew on the ramp the brakes alone give about 1.7. The tyres should bring the rest, which test 13 has to show. One alone does not hold: with one dead, do not drive.
 - Tipping forward with badly placed cargo, braking down a steep ramp: 1.60 times the brakes, we want 1.5. **Without the foam block in the box it is 1.2.**
 - A runaway motor is stopped in 0.5 to 0.8 m on the flat. Keep everyone 1.5 m away.
 
