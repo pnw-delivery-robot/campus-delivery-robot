@@ -9,11 +9,12 @@ import math
 from pathlib import Path
 from typing import NamedTuple
 
-from cart_navigation.route import Route
+from cart_navigation.route import Route, angle_between
 
 START, GOAL = "SULB", "Calumet Hall"                   # names of nodes in the graph
 ON_THE_LINE = 1.0                                      # m: a place of by_hand.json farther than this from the route belongs to another campus
-LOOKS, STANDS = math.radians(60), 0.9                  # turned so far, or so many m beside it, the cart is not on the route. route_feed's own limits: 60 degrees, 1 m
+LOOKS, STANDS = math.radians(55), 0.9                  # turned so far, or so many m beside it, the cart is not on the route. route_feed's own limits: 60 degrees, 1 m
+FREE = 0.5                                             # m between the cart and a stretch for a person, for the error of the cart's place
 SHORTEST = 3.0                                         # m: a shorter piece is not worth a press of Start
 
 
@@ -81,9 +82,9 @@ def _by_hand(file: Path, route: Route) -> list[ByHand]:
 
 
 class Way:
-    """The whole route one way, with the stretches that a person drives. nose: m from the cart's place to the front of its bumper"""
+    """The whole route one way, with the stretches that a person drives. nose, tail: m from the cart's place to its front and to its back"""
 
-    def __init__(self, graph: Path, by_hand: Path, back: bool, nose: float):
+    def __init__(self, graph: Path, by_hand: Path, back: bool, nose: float, tail: float):
         try:
             g = json.loads(graph.read_text(encoding="utf-8"))
             line = line_of(g, shortest(g))
@@ -94,23 +95,26 @@ class Way:
         self.route = Route(line[::-1]) if back else there
         self.to = START if back else GOAL
         self.by_hand = [ByHand(there.length - q.end, there.length - q.begin, q.why) for q in stretches[::-1]] if back else stretches
-        self.nose = nose
+        self.before, self.behind = nose + FREE, tail + FREE       # m: so far from a stretch the cart's place stays, the whole cart is outside then
 
     def from_here(self, x: float, y: float, heading: float) -> Piece | str:
         """The piece the cart may drive from where it stands to the next stretch for a person, or to the end; or why there is none, in words for that person"""
         whole = self.route.length
         s = self.route.nearest_along(x, y, heading, 0.0, whole, STANDS, LOOKS)
+        askew = "the cart does not look along the route to " + self.to
         if s is None:
             near, off = self.route.nearest(x, y)
-            return f"the cart does not stand on the route: {off:.1f} m beside it" if off > STANDS else f"the cart does not look along the route to {self.to}, at {near:.0f} m"
+            return f"the cart does not stand on the route: {off:.1f} m beside it" if off > STANDS else f"{askew}, at {near:.0f} m"
         for q in self.by_hand:
-            if s < q.end and s > q.begin - self.nose - .5 - SHORTEST:
-                there = "to the end" if q.end > whole - .2 else f"to {q.end:.0f} m"
+            if q.begin - self.before - SHORTEST < s < q.end + self.behind:
+                there = "to the end" if q.end > whole - .2 else f"to {math.ceil(q.end + self.behind)} m"
                 return f"drive by hand {there}, {q.why}"
         nxt = next((q for q in self.by_hand if q.begin > s), None)
-        end = nxt.begin - self.nose - .5 if nxt else whole      # the whole cart stays out of the stretch, half a metre more for the place's own error
+        end = nxt.begin - self.before if nxt else whole
         if end - s < SHORTEST:
             return f"the cart is at the end of the route to {self.to}"
+        if angle_between(heading, self.route.heading(s + 1.0)) > LOOKS:       # just before a corner. route_feed looks at this metre before a trip and would wait
+            return f"{askew}, at {s:.0f} m: turn it a little into the corner"
         a, b = round(s / .1), round(end / .1)
         points = [self.route.at(k * .1) for k in range(a, b + 1)]
         return Piece(s, end, points, f"then by hand: {nxt.why}" if nxt else f"then {self.to}")

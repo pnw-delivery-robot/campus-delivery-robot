@@ -9,7 +9,7 @@ from cart_navigation.route_graph import Way  # noqa: E402 - only where ROS is th
 from cart_navigation.route_sender import Seen, Sender  # noqa: E402 - only where ROS is there
 
 HERE = Path(__file__).resolve().parents[1]
-WAY = Way(HERE / "graphs/pnw_hammond.geojson", HERE / "config/by_hand.json", False, .26)
+WAY = Way(HERE / "graphs/pnw_hammond.geojson", HERE / "config/by_hand.json", False, .26, .51)
 NO_ROUTE, READY = "waiting for the route, someone to press Start", "waiting for someone to press Start"
 
 
@@ -86,7 +86,7 @@ def test_the_call_for_a_person_is_not_wiped_away_while_nobody_presses_start():
     assert len(w.sent) == 1
 
 
-@pytest.mark.parametrize(("s", "word"), [(30.0, "drive by hand to 55 m"), (300.0, "drive by hand to the end")])
+@pytest.mark.parametrize(("s", "word"), [(30.0, "drive by hand to 57 m"), (300.0, "drive by hand to the end")])
 def test_start_on_a_stretch_for_a_person_does_nothing(s, word):
     w = Walk(s).wait(5)
     assert not w.sent
@@ -152,7 +152,7 @@ def test_a_sensor_that_blinked_does_not_end_the_trip():
 
 
 def test_the_way_back_is_another_route():
-    back = Way(HERE / "graphs/pnw_hammond.geojson", HERE / "config/by_hand.json", True, .26)
+    back = Way(HERE / "graphs/pnw_hammond.geojson", HERE / "config/by_hand.json", True, .26, .51)
     s, sender, out = 325.5 - 100, Sender(), []
     for k in range(200):
         place = (*back.route.at(s), back.route.heading(s + .5))
@@ -160,3 +160,124 @@ def test_the_way_back_is_another_route():
         out += [what] if what is not None else []
     assert [p.then for p in out] == [f"then by hand: {back.by_hand[1].why}"]
     assert math.isclose(out[0].begin, s, abs_tol=.2)
+
+
+# ---- what an attacker tried, 30 December 2026. Each of these failed before
+BACK = Way(HERE / "graphs/pnw_hammond.geojson", HERE / "config/by_hand.json", True, .26, .51)
+DRIVING, FRESH = "driving to 108.0 of 191.0 m", "waiting for the program for driving by hand, lidar points, the walk map"
+
+
+class Stage:
+    """Says to the sender exactly what a test wants, 20 times a second; the lock obeys. what: everything that the sender did"""
+
+    def __init__(self, mission=NO_ROUTE, s=100.0):
+        self.sender, self.t, self.way, self.mission, self.locked, self.what = Sender(), 0.0, WAY, mission, True, []
+        self.stand(s)
+
+    def stand(self, s):
+        self.place = (*WAY.route.at(s), WAY.route.heading(s + .5))
+        return self
+
+    def wait(self, seconds, obeys=True):
+        for _ in range(round(seconds * 20)):
+            self.t += .05
+            what = self.sender.look(Seen(self.t, self.locked, self.mission, self.place), self.way)
+            self.what += [what] if what is not None else []
+            self.locked = self.locked or what == "hold" and obeys
+        return self
+
+    def trip(self):
+        self.wait(2).mission = READY
+        self.wait(5).locked = False
+        self.wait(1).mission = DRIVING
+        self.wait(2)
+        assert (len(self.what), self.locked, self.sender.word) == (1, False, "on the way to Calumet Hall")
+        return self
+
+
+def test_a_route_feed_that_started_anew_does_not_drive_on_an_old_press():
+    """It finds the old route on /route and the lock open. Within 1 m of the begin of that route it would drive off"""
+    w = Stage().trip()
+    w.mission = FRESH
+    assert w.wait(.1).locked
+
+
+@pytest.mark.parametrize("pressed", [False, True])
+def test_a_route_feed_that_is_gone_is_told(pressed):
+    w = Stage().trip() if pressed else Stage().wait(5)
+    w.mission = ""
+    w.wait(.1)
+    assert w.locked
+    assert "route_feed" in w.sender.word
+    w.wait(1).locked = False                           # Start does nothing now, or the new route_feed would drive off whenever it comes
+    assert w.wait(.1).locked
+
+
+def test_a_new_direction_with_the_cart_the_old_way_round_drives_nothing():
+    w = Stage().wait(2)
+    w.mission = READY                                  # for the way to Calumet Hall
+    w.wait(5).way = BACK
+    w.wait(2).locked = False
+    assert w.wait(.1).locked                           # route_feed starts a second after the press
+    assert "does not look along the route to SULB" in w.sender.word
+
+
+def test_a_new_direction_on_the_way_is_not_told_as_if_it_were_true():
+    w = Stage().trip()
+    w.way = BACK
+    assert w.wait(1).sender.word == "on the way to Calumet Hall"
+
+
+def test_driven_past_the_old_route_and_started_at_once_it_gets_a_new_one():
+    w = Stage(s=5.0).trip()
+    w.locked, w.mission = True, "waiting for the cart to stand on the route and look along it, someone to press Start"
+    w.wait(20).stand(60.0).wait(.5).locked = False
+    w.wait(.2)
+    assert [round(p.begin) for p in w.what] == [5, 60]
+    assert not w.locked
+
+
+def test_the_call_for_a_person_outlives_a_new_start_of_this_program():
+    w = Stage(mission="").wait(5)                      # on a busy computer route_feed's last word comes late
+    w.mission = "needs a person: no way through"
+    assert not w.wait(30).what
+
+
+def test_a_running_trip_outlives_a_new_start_of_this_program():
+    w = Stage(mission="")
+    w.locked = False
+    w.wait(2).mission = DRIVING
+    assert not w.wait(10).what
+
+
+def test_while_the_cart_waits_the_person_reads_what_for():
+    w = Stage().trip()
+    w.locked, w.mission = True, READY
+    w.wait(3).locked, w.mission = False, "waiting for lidar points"
+    assert w.wait(3).sender.word == "waiting for lidar points"
+    assert not w.locked
+
+
+def test_it_does_not_ask_for_the_lock_again_before_the_answer_can_be_there():
+    """A second ask would take the cart from a person who grabbed the pad after the first"""
+    w = Stage().trip()
+    w.mission = "arrived"
+    assert w.wait(.25, obeys=False).what.count("hold") == 1
+    assert w.wait(1, obeys=False).what.count("hold") > 2      # but one that got lost is asked again
+
+
+def test_a_new_route_feed_that_has_no_route_gets_it_with_the_press():
+    w = Stage().wait(2)
+    w.mission = READY
+    w.wait(8).locked, w.mission = False, "waiting for the route"
+    w.wait(.2)
+    assert [round(p.begin) for p in w.what] == [100, 100]
+
+
+def test_the_words_it_looks_for_are_the_words_route_feed_says():
+    said = (HERE / "cart_navigation/route_feed.py").read_text(encoding="utf-8")
+    for word in ('"the route"', 'STANDS, LOOKS = "the cart to stand ", "the cart to look ', '"waiting for " + ", ".join(', '_say(f"driving to ', '_say("standing: ',
+                 '_end("arrived")'):
+        assert word in said, f"route_feed does not say {word} any more: change route_sender too"
+    ends = [q.split(")")[0] for q in said.split("self._end(")[1:]]
+    assert all(q.startswith(('"arrived"', '"needs a person: ')) for q in ends)

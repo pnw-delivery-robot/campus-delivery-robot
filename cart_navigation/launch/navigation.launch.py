@@ -47,7 +47,7 @@ def generate_launch_description():
         DeclareLaunchArgument("unsure_for", default_value="30.0"),       # s the cart stands and waits for a sure position before it calls a person
         Node(package="cart_navigation", executable="walk_maps", parameters=[sim], condition=IfCondition(LaunchConfiguration("walk_maps")),
              respawn=True, respawn_delay=3.0),         # a latched map is gone with its sender: a Nav2 that is reset later would never get it
-        Node(package="cart_navigation", executable="route_sender", output="screen", parameters=[sim, {"nose": float(foot["x_max"])}],
+        Node(package="cart_navigation", executable="route_sender", output="screen", parameters=[sim, {"nose": float(foot["x_max"]), "tail": -float(foot["x_min"])}],
              condition=IfCondition(LaunchConfiguration("send_route")), respawn=True, respawn_delay=3.0),
         Node(package="cart_navigation", executable="ground_points",
              parameters=[sim, {"mount": [float(v) for v in lidar],

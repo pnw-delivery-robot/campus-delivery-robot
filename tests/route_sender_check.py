@@ -15,6 +15,8 @@ import sys
 import time
 from pathlib import Path
 
+from rcl_interfaces.srv import SetParameters
+from rclpy.parameter import Parameter
 from std_msgs.msg import Empty, String
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,9 +26,9 @@ import route_start_check as rsc  # noqa: E402 - the path is set above
 from cart_navigation.route_graph import Way  # noqa: E402 - the path is set above
 
 HERE = ROOT / "cart_navigation"
-NOSE = .2565                                           # footprint x_max in params/cart.yaml
-WAY = Way(HERE / "graphs/pnw_hammond.geojson", HERE / "config/by_hand.json", False, NOSE)
-SENDER = ["ros2", "run", "cart_navigation", "route_sender", "--ros-args", "-p", f"nose:={NOSE}"]
+NOSE, TAIL = .2565, .5035                              # footprint x_max and -x_min in params/cart.yaml
+WAY = Way(HERE / "graphs/pnw_hammond.geojson", HERE / "config/by_hand.json", False, NOSE, TAIL)
+SENDER = ["ros2", "run", "cart_navigation", "route_sender", "--ros-args", "-p", f"nose:={NOSE}", "-p", f"tail:={TAIL}"]
 
 
 class Campus(rsc.World):
@@ -49,7 +51,7 @@ class Campus(rsc.World):
     def _tick(self):
         before = self.moved
         super()._tick()
-        if any(q.begin - NOSE < self.s < q.end for q in WAY.by_hand):
+        if any(q.begin - NOSE < self.s < q.end + TAIL for q in WAY.by_hand):
             self.on_a_stretch += self.moved - before
 
     def _nav2(self):
@@ -82,6 +84,14 @@ class Run(rsc.Run):
     def tells(self, word, seconds=6.0):
         self.until(f"/route/state says '{word}'", lambda: word in self.world.said, seconds)
         self.expect(f"/route/state was '{self.world.said}'", word in self.world.said)
+
+    def to(self, name):
+        """As `ros2 param set /route_sender to ...`. -> taken or not; None: no answer"""
+        client = self.world.create_client(SetParameters, "/route_sender/set_parameters")
+        client.wait_for_service(10)
+        answer = client.call_async(SetParameters.Request(parameters=[Parameter("to", value=name).to_parameter_msg()]))
+        self.until("route_sender answers", answer.done, 10)
+        return answer.result().results[0].successful if answer.done() else None
 
     def press(self):
         """Start, whatever comes of it"""
@@ -116,9 +126,9 @@ def three_pieces(r):
     r.say("arrived", 20)
     r.expect("it stands before the drive", 15 < r.world.s < 16.2)
     r.locked_again()
-    r.tells("drive by hand to 55 m")
+    r.tells("drive by hand to 57 m")
     r.press()                                          # in front of the drive: nothing may come of it
-    r.tells("drive by hand to 55 m")
+    r.tells("drive by hand to 57 m")
     r.stands_still(4)
     r.locked_again()
     r.world.put(279.0)                                 # over the drive and most of the walk by hand
@@ -198,8 +208,51 @@ def route_feed_dies_on_the_way(r):
     r.drives()
 
 
+def a_new_route_feed_near_the_begin(r):
+    """It gets the old route from /route, and finds the lock open and the cart where that route begins"""
+    r.tells("press Start")
+    r.press()
+    r.until("it drives", lambda: r.world.moved > .1, 10)
+    r.stop("route_feed", signal.SIGKILL)
+    r.until("the pretend Nav2 ends its piece", lambda: r.world.driving is None, 10)
+    r.world.put(200.3)
+    r.run("route_feed", [sys.executable, "-c", rsc.ROUTE_FEED.format(rsc.RESTART)])
+    r.locked_again(10)
+    r.stands_still(5)
+    r.press()
+    r.drives()
+
+
+def route_feed_stays_dead(r):
+    r.tells("press Start")
+    r.press()
+    r.drives()
+    r.stop("route_feed")
+    r.tells("waiting for the program route_feed", 10)
+    r.locked_again()
+    r.press()
+    r.locked_again()
+    r.stands_still(3)
+
+
+def the_other_way_with_the_cart_not_turned(r):
+    r.tells("press Start")
+    r.expect("a `to` that does not exist is refused", r.to("Calumet") is False)
+    r.expect("SULB is taken", r.to("SULB") is True)
+    r.tells("does not look along the route to SULB")
+    r.press()
+    r.locked_again()
+    r.stands_still(4)
+    r.world.heading += math.pi
+    r.tells("press Start")
+    r.press()
+    begin = r.world.s
+    r.until("it drives to the Student Union", lambda: r.world.s < begin - 3, 10)
+
+
 STARTS = {three_pieces: 4.0, after_a_call_one_press_goes_on: 150.0, pressed_too_early: 200.0, the_sender_dies_and_comes_back: 200.0,
-          a_person_takes_it_on_the_way: 150.0, route_feed_dies_on_the_way: 200.0}
+          a_person_takes_it_on_the_way: 150.0, route_feed_dies_on_the_way: 200.0,
+          a_new_route_feed_near_the_begin: 200.0, route_feed_stays_dead: 200.0, the_other_way_with_the_cart_not_turned: 200.0}
 
 
 if __name__ == "__main__":
