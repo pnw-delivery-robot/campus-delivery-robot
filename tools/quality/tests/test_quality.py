@@ -70,6 +70,24 @@ def test_a_different_body_is_not_a_copy(change):
     assert list(fn.twins(fn.index([("a.py", a), ("b.py", b)]))) == []
 
 
+def facade(marker=""):
+    """Two times the same long function, in a project where most of its code is so common that it says nothing."""
+    common = "\n".join(f"    parts.append(kit.box{i}(x, y, z))" for i in range(12))
+    special = "\n".join(f"    special{i}(top, {i})" for i in range(4))
+    twin = f"def facade(kit, top):{marker}\n{common}\n{special}\n    return parts\n"
+    others = [(f"o{k}.py", f"def part{k}(kit):\n{common}\n    return only{k}(parts)\n") for k in range(45)]
+    return [(a.file, b.file) for a, b, _ in fn.twins(fn.index([("a.py", twin), ("b.py", twin), *others])) if {a.name, b.name} == {"facade"}]
+
+
+def test_an_exact_copy_made_of_common_code_is_found():
+    assert facade() == [("a.py", "b.py")]
+
+
+@pytest.mark.parametrize(("marker", "found"), [("  # copy on purpose: this check judges the tool with its own code", False), ("  # copy on purpose:", True)])
+def test_a_copy_on_purpose_needs_a_reason(marker, found):
+    assert bool(facade(marker)) is found
+
+
 def test_search_finds_a_function_by_what_it_does():
     source = 'def pip(x, y, ring):\n    """True when a point lies inside a polygon."""\n    return x\n\n\ndef load(path):\n    return path\n'
     assert [f.name for f in fn.search(fn.index([("a.py", source)]), "is a point inside the polygon")] == ["pip"]
