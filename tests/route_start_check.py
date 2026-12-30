@@ -6,6 +6,9 @@
 
 The pretend Nav2 drives straight to every goal it is given, on /cmd_vel_auto; the pretend cart moves only by what comes out of the mux. A
 person's 40 s of patience are 4 s here (GIVE_UP), and the cart does 2 m/s, so that a trip of 30 m is over soon.
+
+A case that fails while the pretend sensors were silent for 0.4 s says nothing about the programs: a computer that busy locks a real cart too. It
+is driven once more, alone, and that one counts. The line says how long they were silent.
 """
 from __future__ import annotations
 
@@ -33,6 +36,8 @@ from sensor_msgs.msg import PointCloud2
 from std_msgs.msg import Bool, Empty, String
 from tf2_msgs.msg import TFMessage
 
+DRIVE_AGAIN = 3                                        # exit code of a case that says nothing
+VOID = 0.4                                             # s that the pretend sensors may fall silent: from 0.5 s on hand_drive locks the cart, and is right
 GIVE_UP, LONG = 4.0, 9.0                               # s: route_feed's patience in this check, and well over twice that
 LENGTH, SPEED = 30.0, 2.0                              # m and m/s
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -56,7 +61,7 @@ class World(Node):
         super().__init__("pretend_world")
         self.x, self.y, self.heading, self.goals, self.cancelled, self.driving = 0.0, 0.0, 0.0, [], 0, None
         self.asked, self.asked_at, self.mission, self.locked, self.moved = 0.0, -math.inf, "", True, 0.0
-        self.points_on, self.word, self.safety_word = True, "sure", "clear"
+        self.points_on, self.word, self.safety_word, self.silent = True, "sure", "clear", 0.0
         group = ReentrantCallbackGroup()
         self.nav = ActionServer(self, NavigateToPose, "navigate_to_pose", self._drive, callback_group=group,
                                 handle_accepted_callback=self._accepted, cancel_callback=lambda _: CancelResponse.ACCEPT)
@@ -92,8 +97,16 @@ class World(Node):
         self.tf.publish(TFMessage(transforms=[t]))
         if self.points_on:
             self.points.publish(PointCloud2())
-        self.safety.publish(String(data=f"{self.safety_word} clear_m=5.00 by=-"))
         self.position.publish(String(data=self.word))
+
+    def heartbeat(self):
+        """The pretend safety monitor, 20 words a second in a thread of its own, and the longest it was ever silent"""
+        last = time.monotonic()
+        while rclpy.ok():
+            self.safety.publish(String(data=f"{self.safety_word} clear_m=5.00 by=-"))
+            now = time.monotonic()
+            self.silent, last = max(self.silent, now - last), now
+            time.sleep(.05)
 
     # ---- the pretend Nav2
     def _accepted(self, handle):
@@ -127,6 +140,7 @@ class Run:
         executor = MultiThreadedExecutor(6)
         executor.add_node(self.world)
         threading.Thread(target=self._spin, args=(executor,), daemon=True).start()
+        threading.Thread(target=self.world.heartbeat, daemon=True).start()
         self.run("control", ["ros2", "launch", "cart_bringup", "control.launch.py", "log:=false"])
         self.until("hand_drive speaks", lambda: self.world.count_publishers("/drive/auto_locked") > 0 and self.world.count_publishers("/cmd_vel_in") > 0, 20)
         self.run("route_feed", [sys.executable, "-c", ROUTE_FEED])
@@ -367,28 +381,37 @@ def one(name: str) -> int:
         {c.__name__: c for c in CASES}[name](r)
     finally:
         problems = r.end()
-    print(json.dumps({"case": name, "ok": not problems, "problems": problems}), flush=True)
-    os._exit(bool(problems))                           # rclpy can hang on the way out
+    void = bool(problems) and r.world.silent > VOID    # the computer stood still, not the programs
+    print(json.dumps({"case": name, "ok": not problems, "void": void, "pretend_sensors_silent_s": round(r.world.silent, 2), "problems": problems}), flush=True)
+    os._exit(DRIVE_AGAIN if void else bool(problems))  # rclpy can hang on the way out
 
 
 def main() -> int:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--case", choices=[c.__name__ for c in CASES])
     a.add_argument("--domain", type=int, default=60, help="first of the ROS domains it uses")
-    a.add_argument("--jobs", type=int, default=6)
+    a.add_argument("--jobs", type=int, default=4)
     args = a.parse_args()
     if args.case:
         return one(args.case)
-    waiting, running, failed = list(enumerate(CASES)), [], 0
+    waiting, running, failed, void = list(enumerate(CASES)), {}, 0, []
     while waiting or running:
         while waiting and len(running) < args.jobs:
             k, case = waiting.pop(0)
-            running.append(subprocess.Popen([sys.executable, __file__, "--case", case.__name__], env={**os.environ, "ROS_DOMAIN_ID": str(args.domain + k)}))
+            running[k] = start(case, args.domain + k)
         time.sleep(.1)
-        failed += sum(p.returncode != 0 for p in running if p.poll() is not None)
-        running = [p for p in running if p.returncode is None]
-    print(json.dumps({"cases": len(CASES), "failed": failed}))
+        for k in [k for k, p in running.items() if p.poll() is not None]:
+            code = running.pop(k).returncode
+            void += [k] * (code == DRIVE_AGAIN)
+            failed += code not in (0, DRIVE_AGAIN)
+    for k in void:                                     # once more, with nothing beside it, and that one counts
+        failed += start(CASES[k], args.domain + k).wait() != 0
+    print(json.dumps({"cases": len(CASES), "failed": failed, "driven_again": len(void)}))
     return int(failed > 0)
+
+
+def start(case, domain: int) -> subprocess.Popen:
+    return subprocess.Popen([sys.executable, __file__, "--case", case.__name__], env={**os.environ, "ROS_DOMAIN_ID": str(domain)})
 
 
 if __name__ == "__main__":
