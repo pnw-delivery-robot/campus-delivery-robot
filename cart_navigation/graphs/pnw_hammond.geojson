@@ -4476,8 +4476,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -25.79,
-     -259.73
+     -25.4,
+     -259.7
     ]
    }
   },
@@ -8284,7 +8284,7 @@
     "metadata": {
      "osm_way": 10000245,
      "kind": "footway",
-     "length_m": 32.61,
+     "length_m": 33.0,
      "surface": null,
      "name": "walk north of the main drive, to the crossing beside the route"
     }
@@ -8298,12 +8298,8 @@
        -259.8
       ],
       [
-       -27.0,
+       -25.4,
        -259.7
-      ],
-      [
-       -25.79,
-       -259.73
       ]
      ]
     ]
@@ -8318,7 +8314,7 @@
     "metadata": {
      "osm_way": 10000245,
      "kind": "footway",
-     "length_m": 32.61,
+     "length_m": 33.0,
      "surface": null,
      "name": "walk north of the main drive, to the crossing beside the route"
     }
@@ -8328,11 +8324,7 @@
     "coordinates": [
      [
       [
-       -25.79,
-       -259.73
-      ],
-      [
-       -27.0,
+       -25.4,
        -259.7
       ],
       [
@@ -8352,7 +8344,7 @@
     "metadata": {
      "osm_way": 10000246,
      "kind": "footway",
-     "length_m": 20.23,
+     "length_m": 19.84,
      "surface": null,
      "name": "main drive at the car park, crossing beside the route"
     }
@@ -8362,12 +8354,8 @@
     "coordinates": [
      [
       [
-       -25.79,
-       -259.73
-      ],
-      [
-       -21.9,
-       -259.68
+       -25.4,
+       -259.7
       ],
       [
        -11.0,
@@ -8394,7 +8382,7 @@
     "metadata": {
      "osm_way": 10000246,
      "kind": "footway",
-     "length_m": 20.23,
+     "length_m": 19.84,
      "surface": null,
      "name": "main drive at the car park, crossing beside the route"
     }
@@ -8416,12 +8404,8 @@
        -259.6
       ],
       [
-       -21.9,
-       -259.68
-      ],
-      [
-       -25.79,
-       -259.73
+       -25.4,
+       -259.7
       ]
      ]
     ]

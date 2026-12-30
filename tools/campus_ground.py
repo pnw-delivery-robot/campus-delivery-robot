@@ -272,6 +272,11 @@ def photo_ramps(entries, f, L):
                       "kind": "photo", "name": e["name"], "strip": bool(e.get("strip", True))})
         if e.get("along"):
             ramps[-1].update(_askew(B, t * w / 2, n, np.asarray(e["along"], float), L, e.get("past", (0.4, 0.4))))
+            if e.get("strip", True):                                # the warning strip lies along the askew foot
+                foot, top, top_b, foot_b = [np.array(q) for q in ramps[-1]["cut"]]
+                foot, foot_b = foot + 0.5 * n, foot_b + 0.5 * n      # (the cut's apron reaches 0.5 m into the road)
+                ramps[-1]["strip_outline"] = [[round(float(c), 3) for c in q] for q in (
+                    foot + (top - foot) * 0.05 / L, foot + (top - foot) * 0.66 / L, foot_b + (top_b - foot_b) * 0.66 / L, foot_b + (top_b - foot_b) * 0.05 / L)]
         if fl:
             for side in (-1, 1):
                 out = t * side
