@@ -1,6 +1,7 @@
 """/tof/left and /tof/right from the cart's two curb sensors, Pololu 3415 (ST VL53L1X). NOT TESTED ON HARDWARE, see docs/curb-sensors.md.
 
-    ros2 run cart_sensors tof --ros-args -p measure_flat:=true                   # first, once: the cart still on a flat floor, 10 s. Prints two lines for params/cart.yaml
+    ros2 run cart_sensors tof --ros-args -p measure_flat:=true                   # first, once: the cart still on a flat floor, 10 s. Prints a line for params/cart.yaml
+    ros2 run cart_sensors tof --ros-args -p measure_flat:=true -p seconds:=300.0  # the same in the sun: does it see well enough?
     ros2 run cart_sensors tof
 
 In:  /odom       only to see whether the cart rolls while a spot looks too high (dirt on the sensor)
@@ -28,14 +29,13 @@ from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
 
 from cart_sensors import i2c_bus, reset_pins
-from cart_sensors.tof_core import OWN, Door, Flat, Mount, Pair, Rules, Side, expected, judge, light
+from cart_sensors.tof_core import OWN, Door, Flat, Mount, Pair, Rules, Side, expected, judge, sight
 from cart_sensors.vl53l1x import ACROSS, FARTHEST, ZONES
 
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 PINS = {"left": 25, "right": 12}                       # GPIO numbers of the reset wires in the wiring files of 30 December: the Pi's pins 22 and 32
 AGAIN = 1.0                                            # s between two tries to open the bus and the pins
 NO_WORD = 0.3                                          # s after which "ok" is no longer true
-MEASURE = 10.0                                         # s
 OLD = 0.2                                              # s
 LISTEN = 0.02                                          # s between two looks for /odom while the sensors keep us busy
 JUMP = 0.5                                             # s between two /odom that count as one movement
@@ -54,7 +54,7 @@ class TofNode(Node):
         ask = lambda name, value: self.declare_parameter(name, value).value
         self.bus_path = ask("bus", i2c_bus.PATH)
         self.gpio = {side: ask(f"reset_{side}", pin) for side, pin in PINS.items()}
-        self.measuring = ask("measure_flat", False)
+        self.measuring, self.seconds = ask("measure_flat", False), ask("seconds", 10.0)
         said = {side: ask(side, str(known.get("flat", {}).get(side, ""))) for side in OWN}       # "top 0.447 0.667": which part sees the near spot, near, far
         pose, offset = known["poses"][0], math.radians(known["zone_offset_deg"])
         self.seat = pose[2], pose[4], offset           # height, pitch, and half the angle between the two spots
@@ -161,7 +161,7 @@ class TofNode(Node):
         if not self.open():
             print(self.why["left"])
             return False
-        until = time.monotonic() + MEASURE
+        until = time.monotonic() + self.seconds
         while rclpy.ok() and time.monotonic() < until:
             self.step()
         said = {name: self._floor(side) for name, side in self.sides.items()}
@@ -176,9 +176,10 @@ class TofNode(Node):
         try:
             flat = judge(rounds, *self.seat)
         except ValueError as e:
-            return None, f"refused, {e}"
-        return flat, (f"{len(rounds)} rounds; the drawing says {should[0]:.3f} and {should[1]:.3f} m; light {light(rounds, flat.zone):.1f} near and "
-                      f"{light(rounds, ACROSS[flat.zone]):.1f} far, under 1 it sees nothing")
+            return None, f"refused, {e}\n" + "\n".join(f"    {zone}: {sight(rounds, zone)}" for zone in ZONES)
+        near, far = (sight(rounds, zone) for zone in (flat.zone, ACROSS[flat.zone]))
+        return flat, (f"{len(rounds)} rounds; the drawing says {should[0]:.3f} and {should[1]:.3f} m; sees well enough here: {'yes' if near.enough and far.enough else 'NO'}\n"
+                      f"    near: {near}\n    far: {far}")
 
 
 def main():

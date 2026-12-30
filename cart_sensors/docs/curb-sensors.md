@@ -7,7 +7,7 @@ the ground ahead falls away.
 
 > **Try one outdoors before the big order.** ST itself calls this chip ["an indoor sensor, or at least a shade sensor"](https://community.st.com/imaging-sensors-49/has-anyone-tested-the-vl53l1x-to-measure-pastures-pointing-down-outdoors-with-sunlight-from-14-to-93-6-klux-5607).
 > Somebody who pointed three of them at grass in the sun got useful readings a third of the time, in short mode too. Then our cart stands still: a spot that sends no light back counts as a drop. That is safe, but it is no delivery.
-> The two boards cost $46. An hour with them on sunny concrete and asphalt tells whether another sensor is needed.
+> The two boards cost $46. An hour with them on sunny concrete and asphalt tells whether another sensor is needed. **What they have to reach is in the next chapter.**
 
 | Topic | What |
 | --- | --- |
@@ -28,6 +28,24 @@ python cart_sensors/test/edge_at_an_angle.py                              # sums
 | `tof_core.py` | Starts both, asks them in turn, decides what may go out, corrects for how they sit |
 | `i2c_bus.py`, `reset_pins.py` | The Pi's side: the I2C wires and the two reset wires |
 | `tof_node.py` | The ROS program |
+
+## The sun test: pass or fail
+
+Sensor 0.25 m above the ground, looking down 28 degrees, as on the cart. Full sun around noon, nobody's shadow on the two spots. One run of five minutes each on pale concrete, dark asphalt and wet ground, and one on the
+same concrete in the shade to compare:
+
+```bash
+ros2 run cart_sensors tof --ros-args -p measure_flat:=true -p seconds:=300.0        # says "sees well enough here: yes" or "NO"
+```
+
+| Both spots, near at 0.45 m and far at 0.67 m | Pass | Why |
+| --- | --- | --- |
+| good readings | **99.5 of 100 pairs with both spots good**, which is 17.9 of the 18 pairs a second that the cart gets while driving. For each spot by itself: 0.25 % lost at most | two lost pairs among three count as a drop. At 0.5 % the cart stops for nothing about once in a ten-minute trip, at 1 % some four times, at 2 % seventeen times |
+| tremble (one standard deviation) | **10 mm at most** | with 15 mm it takes a legal ramp for an edge about twice a trip |
+| the distance, compared with the shade | within 10 mm | more tilts what the cart believes about the ground |
+
+By sums, with losses that come by chance. If they come in bunches, as under moving leaves, each bunch is one stop. While it measures, the program looks at four spots in turn, so it makes some 4.5 rounds a second and not 18; the shares are the same.
+Another sensor has to reach the same numbers: a near and a far distance for each side, at least ten pairs a second.
 
 ## Nobody drives before the flat floor was measured
 
@@ -90,8 +108,8 @@ The tilt sensor on the same wires can hold them up; the page of `imu` recommends
 ## The first hour with the real parts
 
 1. **Pull the film off both sensors.** `i2cdetect -y 1` shows `29`.
-2. On a flat floor, cart still: `measure_flat`. It says how much light comes back: under 1 the chip sees nothing. Note the numbers.
-3. **The same on asphalt, on pale concrete, on wet ground, in the shade and in full sun at noon.** This decides whether the sensor stays.
+2. On a flat floor, cart still: `measure_flat`. It says how much light comes back (under 1 the chip sees nothing), how much is lost and how much it trembles. Note the numbers.
+3. **The sun test above.** This decides whether the sensor stays.
 4. Put the line into `params/cart.yaml`, start `tof`: `/tof/state` says `left=ok right=ok` within 2 s, `ros2 topic hz /tof/left` about 17.
 5. Cover the left one: `/perception/safety` says `drop-off`, `/perception/curb` says `left=drop`. The same on the right: are left and right the right way round?
 6. Pull one plug, then both: the cart stops, the state says why. Put them back: `ok` after 2 s.

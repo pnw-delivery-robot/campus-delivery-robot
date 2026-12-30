@@ -283,6 +283,29 @@ def test_a_board_turned_by_an_eighth_and_a_floor_that_moves_are_refused(sides, s
         core.judge(rounds, *SEAT)
 
 
+def test_how_well_a_spot_sees_is_counted():
+    rounds = [[echo(None if i % 100 == 0 else .447 + .02 * (i % 2)), echo(.5), echo(.667), echo(.5)] for i in range(1000)]
+    top, bottom = (core.sight(rounds, zone) for zone in ("top", "bottom"))
+    assert top.lost == pytest.approx(.01) and top.tremble == pytest.approx(.01, abs=1e-4) and not top.enough and bottom.enough
+    assert not core.sight([[echo(None)] * 4] * 20, "top").enough
+
+
+@pytest.mark.parametrize(("lost", "tremble", "fall", "stops"), [(2 * core.LOST, .003, 0.0, (.6, 1.6)), (0.0, core.TREMBLE, 1 / 12, (0.0, .2)), (.02, .003, 0.0, (13, 21)), (0.0, .02, 1 / 12, (4, 12))])
+def test_what_a_spot_may_lose_and_tremble_before_the_cart_stops_for_nothing(lost, tremble, fall, stops):
+    """Stops for nothing in a trip of ten minutes, both sides, chance losses, through curb_detector's rules: level ground, or ten seconds of it on a legal ramp down.
+    lost: share of the pairs"""
+    rng, trips, bad, was = random.Random(4), 40, [], False
+    down, count = (PITCH + OFFSET, PITCH - OFFSET), 0
+    looks = trips * 600 * 18 * 2 // (60 if fall else 1)
+    for _ in range(looks):
+        near, far = (Z / (math.sin(a) - fall * math.cos(a)) + rng.gauss(0, tremble) for a in down)
+        slope = None if rng.random() < lost else stop.tof_slope(near, far, Z, PITCH, OFFSET)
+        bad = [*bad[-2:], stop.classify_slope(slope) == "drop"]
+        count += (now := sum(bad) > 1) and not was
+        was = now
+    assert stops[0] <= count / trips <= stops[1]
+
+
 @pytest.mark.parametrize("text", ["", "top", "top 0.4", "up 0.447 0.667", "top 0.667 0.447", "top nan 0.667", "top 0 0.667", "top 0.447 inf", "top 0.2 0.667", "top 0.590 0.882"])
 def test_a_wrong_line_in_the_cart_file_is_refused(text):
     with pytest.raises((ValueError, ZeroDivisionError)):

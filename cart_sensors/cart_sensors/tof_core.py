@@ -35,6 +35,7 @@ RAISED, BLIND = 0.05, 1.0                              # m, m: ground that stays
 SHAKY, ASKEW = 0.02, 0.08                              # m, and share: how much a measured flat floor may tremble, and its two side spots may differ
 WALL, STEEPEST = 0.02, 0.35                            # m, as in curb_detector's core.tof_slope; fall per m that is an edge for sure (its limit is 0.12)
 NEAR_FAR = (0.75, 1.35)                                # how far a flat floor may be from the drawing's distances
+LOST, TREMBLE = 0.0025, 0.010                          # what one spot may lose, so 0.5 % of the pairs, and how much it may tremble: about one stop for nothing in a trip of ten minutes (test_tof.py)
 TURNED = math.radians(4)                               # how far a bracket may look up or down from the drawing. More: that floor lay 4 cm or more too low or too high
 BENT = 0.05                                            # share by which the middle of the view may miss a flat floor through the near and the far spot
 Wait = Generator[float, None, None]
@@ -225,9 +226,24 @@ class Rules:
         return None if self.why else Pair(when, *self.mount.as_drawn(*spots))
 
 
-def light(rounds: list[list[Echo]], zone: str) -> float:
-    """The middle strength of what came back from one of the ZONES"""
-    return median(r[list(ZONES).index(zone)].light for r in rounds)
+class Sight(NamedTuple):
+    """How well one of the ZONES sees this ground in this light"""
+    light: float                                       # million counts a second, the middle one
+    lost: float                                        # share of the looks that brought nothing
+    tremble: float                                     # m, one standard deviation
+
+    @property
+    def enough(self) -> bool:
+        return self.lost <= LOST and self.tremble <= TREMBLE
+
+    def __str__(self) -> str:
+        return f"light {self.light:.1f}, {100 * self.lost:.2f} % lost, trembles {1000 * self.tremble:.0f} mm"
+
+
+def sight(rounds: list[list[Echo]], zone: str) -> Sight:
+    echoes = [r[list(ZONES).index(zone)] for r in rounds]
+    good = [e.distance for e in echoes if e.distance is not None]
+    return Sight(median(e.light for e in echoes), 1 - len(good) / len(echoes), pstdev(good) if good else math.inf)
 
 
 def judge(rounds: list[list[Echo]], z: float, pitch: float, offset: float) -> Flat:
