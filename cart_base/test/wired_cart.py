@@ -11,7 +11,8 @@ from cart_base.wheels import Wheels
 from conftest import CART
 from fake_roboclaw import FakeRoboClaw
 
-M, YAW_I, T, R = 27.5, 2.5, CART["drivetrain"]["track_width"], CART["wheel"]["radius"]
+M = 25.56                                              # kg: the cart as drawn on 30 Dec 2026, 20.56, and 5 of cargo (tools/gen_model.py)
+YAW_I, T, R = 2.5, CART["drivetrain"]["track_width"], CART["wheel"]["radius"]
 OHM, KE, KT, FRICTION, ROTOR, ROLL, G = 1.30, 1.33, 1.03, 0.33, 0.05, 0.025, 9.81
 PER_M, TOP = 3305.17, 2775                             # counts a metre; counts/s that the board takes for full push
 DT = .001

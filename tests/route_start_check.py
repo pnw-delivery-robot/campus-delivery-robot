@@ -39,11 +39,16 @@ from tf2_msgs.msg import TFMessage
 
 AGAIN = 4
 DRIVE_AGAIN = 3                                        # exit code of a case that says nothing
+# Messages go over the network code of this computer, not through shared memory. With it Fast DDS held the pretend safety monitor for 1/3 to 2 s now and then, while it
+# looked at the memory of a program that had just started, and the programs then rightly saw a silent sensor. ROS adds shared memory by itself under LOCALHOST.
+# The cart's own safety monitor is held up the same way: that is a fault of the cart and has a check and a pull request of its own, not a matter of this check.
+NETWORK_ONLY = {"FASTDDS_BUILTIN_TRANSPORTS": "UDPv4", "ROS_AUTOMATIC_DISCOVERY_RANGE": "SUBNET"}
 VOID = 0.4                                             # s that the pretend sensors may fall silent: from 0.5 s on hand_drive locks the cart, and is right
 GIVE_UP, LONG = 4.0, 9.0                               # s: route_feed's patience in this check, and well over twice that
+RESTART = 20.0                                         # s: its patience where a launch file has to start again meanwhile, which alone takes 4 s on a busy computer
 LENGTH, SPEED = 30.0, 2.0                              # m and m/s
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
-ROUTE_FEED = f"import cart_navigation.route_feed as r; r.GIVE_UP = {GIVE_UP}; r.main()"
+ROUTE_FEED = "import cart_navigation.route_feed as r; r.GIVE_UP = {}; r.main()"
 START, STANDS = "waiting for someone to press Start", "the cart to stand on the route and look along it"
 
 
@@ -136,7 +141,7 @@ class World(Node):
 class Run:
     """One case: the programs, the world, and what a person does"""
 
-    def __init__(self):
+    def __init__(self, patience):
         rclpy.init()
         self.world, self.programs, self.problems = World(), {}, []
         executor = MultiThreadedExecutor(6)
@@ -145,7 +150,7 @@ class Run:
         threading.Thread(target=self.world.heartbeat, daemon=True).start()
         self.run("control", ["ros2", "launch", "cart_bringup", "control.launch.py", "log:=false"])
         self.until("hand_drive speaks", lambda: self.world.count_publishers("/drive/auto_locked") > 0 and self.world.count_publishers("/cmd_vel_in") > 0, 20)
-        self.run("route_feed", [sys.executable, "-c", ROUTE_FEED])
+        self.run("route_feed", [sys.executable, "-c", ROUTE_FEED.format(patience)])
 
     @staticmethod
     def _spin(executor):
@@ -197,7 +202,7 @@ class Run:
         self.expect("no goal and no movement meanwhile", len(self.world.goals) == goals and self.world.moved == moved)
 
     def arrives(self):
-        self.say("arrived", 25)
+        self.say("arrived", 60)                        # 13 s on an idle computer; a busy one moves the pretend cart more slowly
         self.expect("it is at the end of the route", self.world.x > LENGTH - 1.5)
         self.expect("no goal while the lock was on", not any(g[2] for g in self.world.goals))
 
@@ -302,7 +307,7 @@ def the_lock_goes_silent(r):
     r.until("Nav2's goal is cancelled", lambda: r.world.cancelled > cancelled, 2.5)
     r.say("waiting for the program for driving by hand", 1)
     r.run("control", ["ros2", "launch", "cart_bringup", "control.launch.py", "log:=false"])
-    r.say(START, GIVE_UP)
+    r.say(START, RESTART)
     r.stands(LONG)
     r.press_start()
     r.arrives()
@@ -378,7 +383,7 @@ CASES = [start_before_the_route, start_late, never_started_with_the_cart_elsewhe
 
 
 def one(name: str) -> int:
-    r = Run()
+    r = Run(RESTART if name == the_lock_goes_silent.__name__ else GIVE_UP)
     try:
         {c.__name__: c for c in CASES}[name](r)
     finally:
@@ -395,6 +400,7 @@ def main() -> int:
     a.add_argument("--jobs", type=int, default=4)
     args = a.parse_args()
     if args.case:
+        os.environ.update(NETWORK_ONLY)
         return one(args.case)
     waiting, running, failed, void = list(enumerate(CASES)), {}, 0, []
     while waiting or running:

@@ -2,8 +2,8 @@
 
     ros2 launch cart_navigation navigation.launch.py            # with control.launch.py and perception.launch.py running
 
-Needs: /lidar3d/points, /odom, tf (map -> odom -> base_link: nothing in this repo gives that on the real cart yet),
-/walk_map and /walk_map_wide (what is walkway; the wide one 0.10 m wider on each side), and /route.
+Needs: /lidar3d/points, /odom, tf map -> odom (cart_position, once it is fed) and odom -> base_link (nothing gives it yet),
+/walk_map and /walk_map_wide (what is walkway; the wide one 0.10 m wider on each side), and /route (nothing publishes it on the real cart yet).
 Nothing moves before a route comes in, and then only through twist_mux and the safety monitor.
 """
 import os
@@ -15,8 +15,10 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 from cart_navigation.settings import for_the_cart
+from cart_perception import messages
 
 NAV2 = (("nav2_controller", "controller_server"), ("nav2_planner", "planner_server"), ("nav2_behaviors", "behavior_server"),
         ("nav2_bt_navigator", "bt_navigator"), ("nav2_collision_monitor", "collision_monitor"),
@@ -36,11 +38,14 @@ def generate_launch_description():
         yaml.safe_dump(for_the_cart(read(config, "nav2_cart.yaml"), params, os.path.join(config, "nav2_cart_bt.xml")), f)
     sim = {"use_sim_time": LaunchConfiguration("use_sim_time")}
     return LaunchDescription([
+        *messages.on_this_computer(),
         DeclareLaunchArgument("use_sim_time", default_value="false"),
+        DeclareLaunchArgument("unsure_for", default_value="30.0"),       # s the cart stands and waits for a sure position before it calls a person
         Node(package="cart_navigation", executable="ground_points",
              parameters=[sim, {"mount": [float(v) for v in lidar],
                                "body": [float(foot[k]) for k in ("x_min", "x_max", "half_width")]}]),
-        Node(package="cart_navigation", executable="route_feed", parameters=[sim]),
+        Node(package="cart_navigation", executable="route_feed",
+             parameters=[sim, {"unsure_for": ParameterValue(LaunchConfiguration("unsure_for"), value_type=float)}]),
         *(Node(package=package, executable=executable, parameters=[f.name, sim],
                remappings=[("cmd_vel", "cmd_vel_nav")] if executable == "controller_server" else [])
           for package, executable in NAV2),

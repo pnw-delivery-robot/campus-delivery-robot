@@ -1,12 +1,23 @@
 # DRAFT wiring for the electrical team to review
 
+> **Older than the cart of 30 Dec 2026 (3,500 USD).** The circuit's idea holds; these parts changed. Buy from [`docs/parts-list.csv`](../../../parts-list.csv), wire from [`wire_list.csv`](../sims/wiring/wire_list.csv).
+> Battery BLF-1215A (not 1220A). One fuse block with its own minus bar, Blue Sea 5026 (not 5046 and 2304). RoboClaw 2x15A (not 2x30A). Converters: Pololu 5571 for the Pi, 2577 for the 3D LiDAR, 4984 for a borrowed Jetson.
+> Brake resistors: four of 3 ohm (not two of 1.5). A fourth relay, K12, opens the motors' other side. A radio stop. No lights, no camera, no network adapter.
+> **Three new circuit boards** (Electrical, 30 Dec): control 100 x 100 mm, brakes 100 x 94, radio stop 90 x 62. The two board files in this folder, `sims/wiring/control_board/` and `brake_board/`, are the older ones: **do not order them.** Electrical found their relays drawn as a mirror image.
+> The fault check in this folder still runs the circuit before K12 and the radio stop. **The wiring goes to electrical for review.** Do not wire the motors before that.
+> **Changed in the wire list on 30 Dec, evening:** the stop loop's two halves run in two separate cables (never in one: one squeeze could join them); the Pi commands the RoboClaw over a serial link with an isolator, USB only on the bench; the RoboClaw's minus has a screw of its own on the minus bar; the fan's wires end in lever splices, because it comes off with the lid. The boxes moved: see the three layouts.
+> **Second round, same evening:** the list says which wires may share a cable or sleeve (Electrical's own groups; 66 rubbing on 84 let the cart start by itself in their simulation). The amber lamp's minus is grey and never goes on the 0 V bar. D3, D10 and D24 are SB160, not 1N4007: warm relays pull in with 0.5 V less at the battery. The isolator's RoboClaw side runs through two 1N4007, so that the RoboClaw's 3.3 V counts as high; its Pi side hangs on a five-port splitter. K1's coil has two leads, no tabs. Where a test below says "pull the Pi's USB", unplug the serial link instead. **Set up the RoboClaw first, over USB with its maker's program, save, switch off and on, read it back:** control mode packet serial, address 0x80 (128, what our program calls), one speed for both ends (115200 proposed; the program's port must say the same), and its own serial timeout 0.3 s: from the factory the timeout is off, and then a dead link keeps the last speed. This version has no buttons to set it.
+> **Third round, same evening:** with the SB160 a battery fresh off the charger (14.6 V) puts 13.4 to 13.6 V on the relays' coils, over the 13.2 V they allow; at rest (13.6) it does not. In test S4 use a rested battery, or Electrical says otherwise. Wires 78 to 80 go to the five-port splitter, not to the Pi; the splitter comes without leads.
+> **Fourth round:** the bought relays (782-2C) number their second pole 41, 42, 44 where this page and the lists say 21, 22, 24: 21 is 41 (pin 12), 22 is 42 (pin 4), 24 is 44 (pin 8); 11, 12, 14 are pins 9, 1, 5. Look at the maker's sheet and check one relay with a meter in its socket first. K1 has threaded holes, M5, at most 7 turns deep, and **comes without screws**: they are on the list; choose the length with the real rings stacked. The stop button is IDEC's, one block with two opening contacts that open when it comes off the head: where a test below says "unclip the middle block", take that block off the head. The encoder leads are 0.9 m: two extensions in a row.
+
+
 **The electrical team decides.** Nothing here is built or tested. It is not certified, and nothing here says it is safe. The numbers are hand calculations unless a source is named; **(A)** marks my assumption. All parts are provisional picks (D-031).
 
 | To see | Open |
 |---|---|
 | How it works: the schematic, five panels | [`wiring.png`](../wiring.png), [`wiring.svg`](../wiring.svg) |
-| Where the boxes sit and the cables run, from above | [power](../sims/wiring/layout_1_power.png), [stop loop and brakes](../sims/wiring/layout_2_stop_loop.png), [signals](../sims/wiring/layout_3_signals.png) |
-| Every wire: both ends, gauge, colour, length, fuse | [`wire_list.csv`](../sims/wiring/wire_list.csv), 88 wires and cables |
+| Where the boxes sit and the cables run, from above | [power](../sims/wiring/layout_1_power.svg), [stop loop and brakes](../sims/wiring/layout_2_stop_loop.svg), [signals](../sims/wiring/layout_3_signals.svg) |
+| Every wire: both ends, gauge, colour, length, fuse | [`wire_list.csv`](../sims/wiring/wire_list.csv), 104 lines, 96 of them in the first build |
 | The control board, routed, rule check clean | [picture](../sims/wiring/control_board/control_board.png), [folder](../sims/wiring/control_board/) |
 | The brake board, new, routed, rule check clean | [picture](../sims/wiring/brake_board/brake_board.png), [folder](../sims/wiring/brake_board/) |
 | What each single fault does | [`faults.txt`](../sims/wiring/faults.txt) |
@@ -43,7 +54,7 @@ Also corrected: K6's contact rating (table in section 7), the flat side of Q1 an
 ## 1. In short
 
 - Pressing the button opens the contactor K1 first. Then one relay per motor (K2, K3) takes the motor off the RoboClaw and joins its leads through 1.5 ohm. A broken loop wire does the same.
-- On paper this slows the loaded cart (27.51 kg) at 2.0 m/s² from 0.60 m/s on the flat. On a 1:12 ramp it then **creeps at 8 to 15 cm/s; the resistors do not hold it**. The spring brakes do, about 0.6 s after the stop.
+- On paper this slows the loaded cart (25.56 kg since 30 Dec) at 2.1 m/s² from 0.60 m/s on the flat. On a 1:12 ramp it then **creeps at 7 to 13 cm/s; the resistors do not hold it**. The spring brakes do, about 0.6 s after the stop.
 - **The brakes' converter gets its plus through K9 and the brakes get their minus through K11. Both relays fall with the loop, each by its own wire.** Either one alone clamps the brakes. If the 24 V is missing, K7 keeps the RoboClaw stopped, so the motors never push against clamped brakes.
 - **If the Pi hangs, the brakes clamp too**, about 0.8 to 1.7 s later (section 12).
 - In the fault check, no single part that fails keeps the button from holding the cart any more. One thing still does: **the release button S5 jammed in with all three contacts**, which is the same as a person holding it. The motors still stop, and the test before each start refuses. Faults that stay hidden each have a test (section 12), so the tests are part of the design.
@@ -91,7 +102,7 @@ Read through a page summariser, not page by page. **Look at the wiring figures y
 
 ## 5. Resistor size
 
-The table was made for 24.03 kg; motor 1.30 ohm. Creep: normal friction / half friction (A). **At today's 27.51 kg loaded (D-032) the 1.5 ohm row reads 2.0 m/s² from 0.60, creep 8 / 15 cm/s** (`python tools/weight_checks.py`); the choice stays 1.5 ohm.
+The table was made for 24.03 kg; motor 1.30 ohm. Creep: normal friction / half friction (A). **At today's 25.56 kg loaded the 1.5 ohm row reads 2.1 m/s² from 0.60, creep 7 / 13 cm/s** (`python tools/weight_checks.py`); the choice stays 1.5 ohm.
 
 | Resistor | Slowing from 0.60, flat | From 1.0, flat | Creep, 1:12 | One side only | Peak | Energy per stop |
 |---|---|---|---|---|---|---|
@@ -252,7 +263,7 @@ F12 is gone: S5 now carries only a coil's current. Fuses are ATOF blade fuses: t
 | Six wires, 3.1 m of 20 and 24 AWG | 10 |
 | **Sum** | **about 75** |
 
-All of it is in the cart's 22.51 kg; the limit is 23.0 since 26 Dec (D-032). Charger, hand controller and its cable stay off the cart.
+All of it is in the cart's 20.56 kg (30 Dec); the limit is 23.0 since 26 Dec (D-032). Charger, hand controller and its cable stay off the cart.
 
 ## 8. Every symbol, its part, and whether it fits
 

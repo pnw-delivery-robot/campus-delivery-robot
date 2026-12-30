@@ -59,11 +59,6 @@ class SharedPins:
     def close(self): self.write(1, 1)
 
 
-# Not through shared memory: there a program that starts to listen to /odom holds up whoever sends it for 1/3 s and more, and K8 lets go after 0.074 s. Pull request 124
-# does this for the whole cart; without it, the cart stops for nothing now and then when another program starts.
-NETWORK_ONLY = {"FASTDDS_BUILTIN_TRANSPORTS": "UDPv4", "ROS_AUTOMATIC_DISCOVERY_RANGE": "SUBNET"}
-
-
 def program():
     stop_loop, wheels_node = (importlib.import_module(f"cart_base.{x}") for x in ("stop_loop", "wheels_node"))
     for part in (stop_loop, wheels_node):
@@ -77,6 +72,7 @@ if __name__ == "__main__" and "--program" in sys.argv[:2]:
     sys.exit()
 
 import rclpy  # noqa: E402 - the program under test above runs without these
+from cart_perception import messages  # noqa: E402 - the program under test above runs without these
 from geometry_msgs.msg import Twist  # noqa: E402 - the program under test above runs without these
 from rclpy.qos import DurabilityPolicy, QoSProfile  # noqa: E402 - the program under test above runs without these
 from std_msgs.msg import String  # noqa: E402 - the program under test above runs without these
@@ -138,7 +134,7 @@ class Cart:
 class Check:
     def __init__(self, folder):
         self.folder, self.results = folder, []
-        os.environ.update(NETWORK_ONLY)
+        os.environ.update(messages.environment())       # without it a program that starts to listen holds up the pulses, and K8 lets go
         rclpy.init()
         self.node = rclpy.create_node("broken_wires_check")
         self.cmd = self.node.create_publisher(Twist, "/cmd_vel", 1)

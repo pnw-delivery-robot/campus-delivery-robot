@@ -10,14 +10,14 @@ description: Branch, commit, pull request and secrets rules for the pnw-delivery
 - Branch from `main`: `feat/<topic>`, `fix/<topic>`, `cad/<topic>`, `sim/<topic>`, `docs/<topic>`, `spike/<topic>`.
 - Commit messages: imperative, under 72 characters for the first line, body says why.
   Reference the issue: `Add TF-Luna to sim (#12)`.
-- Never push to `main` directly; `main` is protected.
+- Never push to `main` directly. GitHub does not stop you: `main` is not protected.
 
 ## Pull requests
 
 - One topic per PR. Fill the template: what, why, evidence, log entry.
 - Evidence is required: test output, CAD renders, sim pictures or plots. "It should work" is not done.
 - The same PR updates `log/` (see the project-log skill). CI fails a PR that changes code without
-  a new `log/LOG.md` entry.
+  a new log entry (`log/entries/`).
 - One human review before merge.
 
 ## Never commit
@@ -35,7 +35,7 @@ description: Branch, commit, pull request and secrets rules for the pnw-delivery
 
 The team Discord's private resources channel holds real `.env` values, webhook URLs and keys.
 CI secrets go in GitHub Actions secrets. A leaked secret is rotated first, cleaned up second.
-Agents never print secret values in logs, LOG.md or PR text.
+Agents never print secret values in logs, log entries or PR text.
 
 ## Tools
 

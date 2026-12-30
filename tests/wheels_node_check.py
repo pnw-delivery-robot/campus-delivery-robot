@@ -24,6 +24,7 @@ from pathlib import Path
 
 import rclpy
 import yaml
+from cart_perception import messages
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
@@ -108,6 +109,7 @@ class Board:
 class Check:
     def __init__(self, folder):
         self.board, self.procs, self.results = Board(folder), [], []
+        os.environ.update(messages.environment())       # as the launch files do it: this check has to hear the cart's programs
         rclpy.init()
         self.node = n = rclpy.create_node("wheels_node_check")
         self.imu_on, self.imu_at, self.ask = True, 0.0, (0.0, 0.0)

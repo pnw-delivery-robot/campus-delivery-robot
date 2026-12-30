@@ -28,8 +28,8 @@ Unity.
   data; looks never move a collider, a height or a trunk.
 - **What moves** (doors opening, people walking, lawn drag): C# in `unity/com.pnw.campus-sim/Runtime/Life/`
   (`docs/unity/life.md`). How many people and how fast are ML-Agents environment parameters.
-- **Lighting:** one daytime sun from `CampusSceneBuilder`, chosen, not measured. No dusk or night preset in Unity
-  yet.
+- **Lighting:** the sun and the lamps follow the clock (`CampusDaylight.cs`, `CampusLamps.cs`; `CampusBatch.Screenshot -hour <h>`
+  for a picture). Chosen, not measured.
 
 ## How to verify
 
@@ -37,8 +37,8 @@ Unity.
 with no errors, `CampusBatch.Screenshot` looked at, `unity test unity/CampusSim --mode EditMode` exit 0. Then the
 checks `CLAUDE.md` section 6 lists for the files you touched. Simulation only.
 
-No test track or other scene exists in Unity yet. Driving tests on the campus (curbs, lawn, route) have no Unity
-version yet either: the Gazebo tests at `gazebo-final` were the last evidence.
+No test track or other scene exists in Unity yet. Driving tests on the campus: `CartCampusTests` (PlayMode): curbs,
+grass, route. Grass passes only with a short motor burst (`log/STATUS.md`).
 
 ## Gazebo worlds (finalized, history)
 

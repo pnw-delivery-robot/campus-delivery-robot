@@ -105,15 +105,16 @@ the motor board, right after its answers. A program that hangs, dies, or no long
 
 After the last pulse the pin OFF drops K8 in about 0.02 s instead of 0.2. A program that hangs or is killed can't switch that pin, so then K8 takes its own time (0.09 to 0.35 s here; the
 drawing allows 0.72 s with the slowest parts, which would be about 0.2 m more). **All on a pretend cart written by us** (`test/wired_cart.py`, 20 to 24 runs a row, slopes to 1:12, relays, brakes and
-speed loops drawn anew; `tests/broken_wires_check.py`: the real program in real time). 60 healthy carts, 90 s each, with slopes, curves and pushes up to 60 N: one stop for nothing, in a hard shove that turned it.
+speed loops drawn anew; `tests/broken_wires_check.py`: the real program in real time). The table is for 27.5 kg.
+With the cart as drawn on 30 Dec, 25.56 kg loaded and 20.56 empty, the wire, board, encoder, 12 V and hanging rows were run again: none gets longer. 60 healthy carts, 90 s each, with slopes, curves and pushes up to 60 N: one stop for nothing, in a hard shove that turned it.
 
 - **Not seen:** an encoder that skips a fifth of its counts or less, or a third below 0.3 m/s. The cart then drives faster than asked and pulls to one side. Self-driving, the tilt sensor sees
   the turn: `/odom` goes silent and the monitor stops the cart, unless both wheels skip the same share. By hand, the person sees it. Nor a board that keeps 0.55 m/s when asked for 0.4.
 - **After such a stop a person looks, calls `/wheels/reset` and presses green.** The program never closes the loop itself. An old command does not count: `/cmd_vel` has to say zero first.
 - **Green opens no brake while the board reports a fault.** If it does not take its settings within 2.5 s after green, the brakes close again and stay so.
 - **A line that spoils about one message in 30** (one round in five) is a fault too.
-- **Pull request 124 has to be in first.** Without it, another program that starts to listen to `/odom` holds this one up for 0.35 to 2 s, K8 lets go, and the cart stops for nothing: 2 of 7 pretend
-  carts within 4 such programs each. With its settings none of 8 carts did, 64 such programs.
+- **Start it with its launch file, or with `messages.environment()`** (`cart_perception`, pull request 124). Without, another program that starts to listen to `/odom` holds this one up for
+  0.35 to 2 s, K8 lets go, and the cart stops for nothing: 2 of 7 pretend carts within 4 such programs each. With it none of 8 carts did, 64 such programs.
 - **The computer must keep up.** K8 lets go 0.074 s after the last pulse in the worst case on paper, and one is due every 0.025 s: a tick may be 0.049 s late. So `wheels` asks for real-time
   priority. Without it, it says so, and another program can stop the cart for nothing. While it asks the board, pulses go on, for answers that take up to 7 ms each.
 - **Before the first drive, measure two things on the bench:** a motor's resistance (1.30 ohm from the maker; at 2.0 the watch stops healthy carts) and how late the board's current reading is
@@ -144,14 +145,14 @@ The circuit: [`wiring.md`](../docs/reports/2026-12-24-whole-cart-check/details/w
 
 The late ones: the driver asked for full voltage anyway, so the short changed nothing until it wanted less.
 
-Then the cart still rolls until K8, the relays and the brakes have acted (`test/sim_runaway.py`, loaded, 27.51 kg, one motor at full voltage, top 0.77 to 0.96 m/s). Metres of the faulty wheel from the fault to standstill, and how far the cart swings round; second figure: slow catch (0.35 s) and the slowest parts.
+Then the cart still rolls until K8, the relays and the brakes have acted (`test/sim_runaway.py`, loaded, 25.56 kg, one motor at full voltage, top 0.77 to 0.96 m/s). Metres of the faulty wheel from the fault to standstill, and how far the cart swings round; second figure: slow catch (0.35 s) and the slowest parts.
 
 | | From 0.55 m/s, flat | From rest, flat | From 0.55, down 1:12 |
 | --- | --- | --- | --- |
-| Pin left low after the last pulse | 0.68 to 1.19 m, 65 to 113° | 0.59 to 1.10 m | 0.84 to 1.46 m |
-| Pin left high (before) | **0.48 to 0.81 m, 42 to 67°** | **0.39 to 0.71 m** | **0.62 to 1.03 m** |
-| **Extra pin OFF (now)** | 0.32 to 0.50 m, 17 to 27° | 0.20 to 0.41 m | 0.43 to 0.69 m |
-| Pin high, C1 10 mF instead of 22 | 0.45 to 0.78 m | 0.35 to 0.69 m | 0.55 to 0.94 m |
+| Pin left low after the last pulse | 0.68 to 1.19 m, 65 to 113° | 0.59 to 1.10 m | 0.83 to 1.44 m |
+| Pin left high (before) | **0.48 to 0.80 m, 42 to 67°** | **0.39 to 0.72 m** | **0.60 to 1.01 m** |
+| **Extra pin OFF (now)** | 0.31 to 0.50 m, 17 to 27° | 0.21 to 0.41 m | 0.41 to 0.68 m |
+| Pin high, C1 10 mF instead of 22 | 0.44 to 0.78 m | 0.35 to 0.69 m | 0.54 to 0.92 m |
 
 - **Not good enough beside people:** half a metre and a 40° swing. Proposal: everyone 1.5 m away until test 15 says better.
 - **In the drawing since 25 Dec (pin OFF, Q3 on the control board), used since 30 Dec:** a second Pi pin through 10k to a 2N3904 (**4.7k** from its base to 0 V, not 100k) that pulls K8's gate low through 100 ohm. High = K8 lets go in about 0.02 s. Broken, the pulses still open the loop; the start test tries it before every start. With 100k a broken emitter wire would lift the gate to 2.3 V and **hold K8 in** just when it should let go; with 4.7k it is 0.5 V, under the 1 to 2 V it needs. Hand sum, for the bench.

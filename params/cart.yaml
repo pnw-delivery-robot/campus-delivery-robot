@@ -21,6 +21,9 @@ envelope:            # outer limits the whole cart must fit inside
   width: 0.560
   height: 0.875      # the GPS mast; the bucket rim is at 0.607
 
+budget:
+  all_in_max_usd: 3500  # the whole cart, tools, cutting and every stop included, no tax and no shipping (project lead, 29 Dec 2026). tools/budget_check.py fails over it
+
 mass_budget:
   all_up_max: 23.0   # cart without payload. D-032 (26 Dec 2026): raised from 22.0 with the rubber casters. The 22.0 came from a line of docs/design-v2.md that meant the cart WITH 5 kg of cargo
   payload_max: 5.0
@@ -28,7 +31,7 @@ mass_budget:
 wheel:               # the two driven wheels: goBILDA Wasteland 3616-0014-0192, rubber on a plastic core, no air. PROVISIONAL pick (RG-D1)
   radius: 0.096      # goBILDA: 192 mm across, 72 mm wide. Was a 200 x 60 mm wheel with no product
   width: 0.072
-  mass: 0.83         # goBILDA: wheel 788 g, hub 31 g, and four screws; ours not weighed
+  mass: 0.84         # goBILDA: wheel 788 g, hub 31 g, and four screws; a ring of corrugated sheet inside, 9 g (cad/src/wheel.py); ours not weighed
   friction: 0.9      # rubber on dry concrete, estimate
 
 # The two caster products that fit the same four holes. Everything that differs between them is in these two lines; the cart uses the one
@@ -40,13 +43,15 @@ caster_options:
     {option: nylon, part: "Blickle LKPA-POA 150G", radius: 0.075, width: 0.032, wheel_mass: 0.30, fork_mass: 0.50, friction: 0.4}
   rubber: &caster_rubber       # Blickle LKPA-VPA 150G: 150 x 30 mm grey rubber tyre (80 Shore A), 1.0 kg (blickle.co.uk/product/LKPA-VPA-150G-286971)
     {option: rubber, part: "Blickle LKPA-VPA 150G", radius: 0.075, width: 0.030, wheel_mass: 0.50, fork_mass: 0.50, friction: 0.8}
-  # wheel_mass + fork_mass is the maker's weight of the whole caster; how it splits is assumed (the heavier tyre is put on the wheel).
+  bought: &caster_bought       # Zoro Select 406P71: 6 in x 1-1/4 in rubber, 185.7 mm high, holes that take the drawn 75 x 45 mm, 20.29 USD (zoro.com, read 2026-12-29). Weight and
+    {option: rubber, part: "Zoro Select 406P71", radius: 0.075, width: 0.030, wheel_mass: 0.50, fork_mass: 0.50, friction: 0.8}   # offset are NOT published: weight a guess like the Blickle's; offset about 38 mm by a look-alike's swing. Weigh and measure the first one, then correct these two and `trail`
+  # wheel_mass + fork_mass is the weight of the whole caster (the maker's for the two Blickle ones); how it splits is assumed (the heavier tyre is put on the wheel).
   # friction: ESTIMATES, nothing measured and none from the maker. Hard nylon on concrete 0.4. Rubber 0.8: handbooks give 0.6 to 0.85 for
   # rubber on dry concrete (0.45 to 0.75 wet; engineeringtoolbox.com/friction-coefficients-d_778.html, as in numbers.md); the 80 Shore A tyre is harder than the drive wheels' (0.9), so a little under them.
   # A swivel caster rolls where it is pushed, so this matters little except sliding sideways. NOT simulated again
 
 caster:              # two swivel casters, 150 mm (6 in). 125 mm ones fail the 30 mm lip test. PROVISIONAL pick (D-031, ninth CAD round)
-  <<: *caster_rubber # THE ONE LINE (D-032: rubber): write *caster_nylon here for the nylon-wheel caster. Then run tools/check_cart.py (cad/src/check_all.py names the test figures in tests.md to correct)
+  <<: *caster_bought # THE ONE LINE (D-032: rubber): write *caster_nylon here for the nylon-wheel caster, *caster_rubber for the quote-only Blickle. Then run tools/check_cart.py (cad/src/check_all.py names the test figures in tests.md to correct)
   pin_x: -0.360      # the vertical swivel pin, behind the drive axle. PROVISIONAL (D-031), was -0.390: the frame stands 30 mm further forward on the axle (S30)
   pin_y: 0.1525      # left pin; the right one is mirrored. Was 0.155: the outer bolts are in the side rail's slot (0.190), the plate's holes are 75 mm apart
   trail: 0.040       # the wheel sits this far behind its pin when driving forward
@@ -79,12 +84,17 @@ body:                          # frame + deck + battery + electronics + bucket +
   frame: {x_min: -0.440, x_max: 0.160, y: 0.400, z_min: 0.185, z_max: 0.385}   # 2020 extrusion: lower rails, uprights, top rails. PROVISIONAL (D-031), was -0.470 to 0.130: the whole frame, and all that is bolted to it, 30 mm forward on the drive axle (S30), for weight on the driven wheels
   deck_z: 0.208                # top of the 3 mm deck plate on the lower rails
   uprights_x: [-0.430, 0.000]  # the front pair stands behind the sensor shelf so the LiDAR sees past it
-  bucket: {x_min: -0.420, x_max: -0.020, y: 0.300, z_min: 0.3866, z_max: 0.6066}  # cargo, on two angles across the top rails. PROVISIONAL (D-031): 3 mm higher than on the two rails it stood on.
-                               # Ninth round: a real box, Utz EUROWAVE 400 x 300 x 220 mm, 0.81 kg, 19.4 L inside (utzgroup.ch, article 21296082, read 2026-12-25); it was 250 high with a guessed 1.0 kg
-  mast: {x: -0.4532, y: 0.0, z_max: 0.825}  # rear post, 20 x 20 rail (20 x 40 until the ninth round): GPS antenna on top, E-stop button below it. PROVISIONAL (D-031): behind both rear cross rails, on a 1/8 in plate at each; 13.2 mm behind the frame's rear end (the task's -0.450 rounded)
+  # cargo, on two angles across the top rails. `inside` is the smallest inside (at the floor; the box widens upward). `block`: a stiff foam block fills this much of the
+  # box's front, full height, wall to wall, so that no load can stand over the drive axle: badly placed cargo then tips the cart at 1.5 x max_decel, not 1.1 x.
+  # PROVISIONAL (D-031); the block picked by the project lead, 29 Dec 2026 (130 mm; 125 since 30 Dec, so that a 9 in meal box, 229 mm, lies flat). Left for food: 231 x 256 mm, 215 high
+  bucket: {x_min: -0.420, x_max: -0.020, y: 0.300, z_min: 0.3866, z_max: 0.6066, inside: [0.356, 0.256, 0.215], block: 0.125}
+                               # The box: SSI Schaefer ELB4220.GY1, 399 x 299 x 220 outside, 356 x 256 x 215 inside at the floor (maker's catalogue), 0.59 kg (dealer's sheet). Utz EUROWAVE before: sold from 1,000 pieces
+  mast: {x: -0.450, y: 0.0, z_max: 0.825}   # rear post, 20 x 20 rail: GPS antenna on top, E-stop button below it. PROVISIONAL (D-031): straight against the back of both rear cross rails, one screw through it into each; its middle is 10 mm behind the frame's rear end. -0.4532 until 29 Dec, on two plates
   bumper: {thickness: 0.015, height: 0.020} # firm foam on the front face of the bar between the two anti-tip arms (anti_tip below), so foam and not an arm meets a leg. PROVISIONAL (D-031): its whole 15 mm stands ahead of the wheels, the arms and the bar; the strength review asked for 30 mm of foam
-  com: [-0.097, 0.0, 0.271]    # round 10: -0.096, 0.272 before (Electrical's additions, drawn screws, covers, rear light); from tools/placement_search.py: part masses, CAD volumes and the layout in components.yaml. PROVISIONAL (D-031); -0.115, 0.281 before the ninth CAD round (heavier anti-tip set in front, lighter floor, mast and bucket behind); was -0.152, 0.288 before the frame moved 30 mm forward and the anti-tip wheels came (S30); -0.156, 0.292 with the brakes and before the lighter parts, -0.165, 0.305 before the brakes
-  mass: 18.85                  # everything except the wheels and casters: the same sum, published weights and CAD volumes where there are any, nothing weighed. PROVISIONAL (D-031); round 10: the cart is 22.51 kg of 23.0 with rubber casters (D-032): Electrical's second brake relay, fuse F14 and wires, the floor's and tray's screws now drawn and counted, splash covers, rear light. 18.62 (cart 21.88) before. 18.87 before the ninth CAD round (cart 21.93 with casters guessed at 0.7 kg each); 18.14 before the anti-tip arms, wheels and bumper bar (0.76 kg; the cart is 21.93 of 22.0 kg); 18.07 before the heartbeat relay, the coil board and the 3D LiDAR's converter; 18.91 before a lighter lid, main switch, GPS plate, fuse block, buttons and bucket supports; 17.10 before the brakes
+  com: [-0.103, 0.0, 0.266]     # from tools/placement_search.py: part masses, CAD volumes and the layout in components.yaml. PROVISIONAL (D-031); [-0.097, 0, 0.271] until 27 Dec
+  mass: 16.88                  # everything except the wheels and casters: the same sum, published weights and CAD volumes where there are any, nothing weighed. PROVISIONAL (D-031).
+                               # 30 Dec 2026, the 3,500 USD redraw: 18.85 before (cart 22.51). Less: square tube and foot plates, floor of corrugated sheet, smaller battery, lighter rail and
+                               # box, no camera and no lights in the first build. More: the foam block, a fourth relay, two more brake resistors, slot nuts and brackets at a fairer weight
 
 footprint:                     # the rectangle the safety monitor and the scoring treat as "the cart"
   x_min: -0.5035               # the CAD's rear reach: GPS plate -0.5032, E-stop box -0.497; a trailing caster ends at -0.475. PROVISIONAL (D-031), was -0.535 before the frame moved 30 mm forward (S30)
@@ -100,17 +110,17 @@ anti_tip:
                                # It costs 5 of 91 N of push before the cart goes over; the trips were not simulated again
   axle_y: 0.1814               # left wheel; the right one is mirrored. The review asked for 0.170: the arm is a flat plate on the lower rail's
                                # outer face (0.200), and a large washer, a thin nut, a washer and half the wheel's 22 mm hub put its middle here (0.182 with the first wheel)
-  clearance: 0.032             # air under the wheels on level ground: a 30 mm lip passes with 2 mm to spare; they touch at 8.6 deg nose-down
-  wheel:                       # Blickle PO 50/8G: 50 x 18 mm, hard nylon 6, plain 8 mm bore, hub 22 mm (blickle.us/en-us/product/PO-50-8G-387316, read 2026-12-25).
-    radius: 0.025              # PROVISIONAL (D-031), ninth CAD round. It replaces the Alco AL-87501 (soft rubber, 80 lb), which was too weak for a hard shove
-    width: 0.018
-    mass: 0.10                 # the maker's page: 0.1 kg
-    rated_load_n: 1864         # standing: 190 kg on the maker's page. A shove that nearly tips the cart gives 560 to 1,000 N on each wheel for an instant
-    rolling_load_n: 736        # at 4 km/h: 75 kg on the maker's page. The loaded cart on one wheel is 270 N
+  clearance: 0.0316            # air under the wheels on level ground: a 30 mm lip passes with 1.6 mm to spare; they touch at 8.6 deg nose-down
+  wheel:                       # a disc 22 mm wide sawn from 2 in acetal rod, bored 8 mm (7.23 USD for both). Until 29 Dec: Blickle PO 50/8G, nylon, no price found; it still fits
+    radius: 0.0254             # PROVISIONAL (D-031)
+    width: 0.022
+    mass: 0.063                # sum: 1.41 kg a litre
+    rated_load_n: 1760         # standing: OUR sum, nobody rates it: 10 MPa on the 8 x 22 mm bore. A shove that nearly tips the cart gives 560 to 1,000 N on each wheel for an instant
+    rolling_load_n: 100        # OUR sum: a dry acetal bore at walking speed overheats above about this. It touches the ground for moments only; it must never carry the cart along
     friction: 0.4              # hard nylon on concrete, estimate (was 0.8 for soft rubber)
 
 cargo:
-  size: {x: 0.400, y: 0.300, z: 0.220}      # the bucket's outside, 26 L; the maker gives 19.4 L inside (360 x 260 x 218 mm). Was 0.250 high, a box with no product
+  size: {x: 0.400, y: 0.300, z: 0.220}      # the bucket's outside, 26 L; 356 x 256 x 215 mm inside at the floor, 19.6 L, of which 12.7 behind the foam block. Was 0.250 high, a box with no product
 
 sensors:
   imu:                         # Adafruit BNO085, on the deck near the axle, in front of the battery. PROVISIONAL: at -0.060 it was inside the battery
@@ -147,8 +157,8 @@ sensors:
     size: [0.075, 0.075, 0.065]      # Unitree L2 user manual, read 2026-12-23
     mass: 0.230
     power_w: [10, 13]          # typical, and with its self-heating on
-  camera:                      # Luxonis OAK-D Lite on the front top rail, colour camera only for now
-    pose: [0.030, 0.0, 0.445, 0.0, 0.0, 0.0]
+  camera:                      # NOT BOUGHT (29 Dec 2026, no money for it): the place and its view on the front post are kept free. Luxonis OAK-D Lite, colour only in the sim
+    pose: [0.051, 0.0, 0.445, 0.0, 0.0, 0.0]
     rate: 15
     width: 640
     height: 360
@@ -171,16 +181,17 @@ sensors:
     range_max: 1.3             # short-distance mode, the one that keeps its range in sunlight
     noise_std: 0.005           # assumption for short range; not measured by us
     size: [0.0127, 0.0178, 0.0022]   # Pololu carrier 0.5 x 0.7 in
-  lights:                      # two LED headlights on the front top rail, either side of the camera, tilted 5 deg down (night test: at 15 deg they light only legs)
+  lights:                      # LATER, not in the first build. Two LED headlights on the front top cross rail, either side of the camera, tilted 5 deg down (night test: at 15 deg they light only legs)
     poses:
-      - [0.026, 0.150, 0.415, 0.0, 0.09, 0.0]
-      - [0.026, -0.150, 0.415, 0.0, 0.09, 0.0]
+      - [0.000, 0.150, 0.415, 0.0, 0.09, 0.0]
+      - [0.000, -0.150, 0.415, 0.0, 0.09, 0.0]
     cone_deg: 70               # full beam angle: a flood, not a spot
     range: 12.0
     intensity: 1.0             # sim only; not a calibrated light output
     power_w: 3.0               # each
-  gnss:                        # SparkFun ZED-F9P: antenna on a 100 mm plate on top of the rear mast
-    antenna_pose: [-0.4532, 0.0, 0.825, 0.0, 0.0, 0.0]
+  gnss:                        # Waveshare LG290P: antenna on a 100 mm plate on top of the rear mast. 10 mm right of the middle since 30 Dec 2026: the plate stands to the right, clear of the hand that
+                               # comes down on the stop button. cart_navigation/position_node.py takes only x: the 1 cm is less than the receiver's own noise
+    antenna_pose: [-0.450, -0.010, 0.825, 0.0, 0.0, 0.0]
     rate: 5                    # Hz in the simulator; the receiver does up to 20 Hz with RTK
     noise_std_m: 0.014         # sim only: an ideal RTK fix (u-blox datasheet: 0.01 m + 1 ppm CEP). No multipath,
                                # no dropouts beside buildings, no float or plain-GPS periods: not real GPS behaviour
