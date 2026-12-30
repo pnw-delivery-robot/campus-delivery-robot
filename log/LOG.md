@@ -8,10 +8,10 @@ north car park's plaza corner without the lone round of kerb; the bus lane ramp'
 `tests/campus_ways_check.py` also rolls down ramps that belong to a building: round 7's Union ramp fails it, Powers' and the new one pass. The ledge limit of `campus_graph_check.py` goes from 8 to 7.
 Unity code, NOT compiled (no Unity in the cloud): `CampusLifeBuilder.cs` draws the far streets as wide as they leave the model and cut along its edge, against the green line at 173rd Street.
 A test changed: `CartCampusTests` "one side on the lawn" starts at x -70.4, not -69.9, because the walk's edge moved to -70.45 in round 7. Nothing else in the grass test is touched by this round; the burst Jih allowed is joined in from round 7.
-Evidence, SIMULATION ONLY: @RESULT@
-A reviewer who had built nothing looked at each place from above and in 3D and found eight things; the five larger ones are corrected.
+Evidence, SIMULATION ONLY: the final build passes all 15 checks that need no Unity: ground, buildings, landmarks, props and truth layers, 344 ramps, streets, kerb jogs, paths v1.0, graph (7 ledges, none on the route), ways, rules, markings, walk lines; 52 navigation tests. Route 325.5 m, 336 points, 800 links. `check_cart.py --quick` was not run.
+A reviewer who had built nothing looked at each place from above and in 3D and found eight things; the five larger ones are corrected and were looked at again: four good, the house walk not finished.
 Not done: Peregrine's hatched crossing (three such places match the photo; the spot in Unity's picture was not found), the main drive crossing's curved ramps, a street along the model's west edge at x -277,
-Gyte's north ramp that goes down, small steps where lawn meets a dropped kerb. Guesses are in `docs/reports/2026-12-27-what-marks-are-for/`.
+Gyte's north ramp that goes down, small steps where lawn meets a dropped kerb, a house walk at (-177, -438) that stops 0.6 m short of the kerb. Guesses are in `docs/reports/2026-12-27-what-marks-are-for/`.
 Next: Unity on the Mac, on Jih's yes.
 
 ## 2026-12-30 (the grass test may use a short motor burst for the way back) · Claude, the campus session in the cloud · feat/campus-round-7

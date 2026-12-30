@@ -30,9 +30,9 @@ The final build passes every check that needs no Unity (29 December, simulation 
 | Check | Round 6 | Now |
 | --- | --- | --- |
 | Crosswalks, access aisles and ramps that lead nowhere (`campus_ways_check.py`) | 67 | 2, both access aisles, listed below |
-| Ledges beside a ramp under a cart's wheels (`campus_graph_check.py`) | 42 | 8, none on the Student Union to Calumet Hall route |
-| Curb ramps, each whole and in its kerb (`campus_ramps_check.py`) | 162 | 343 |
-| Route map | 348 points, 850 links | 334 points, 792 links: what stood on one ramp is one point now; the route is 325.5 m |
+| Ledges beside a ramp under a cart's wheels (`campus_graph_check.py`) | 42 | 8, 7 after round 8, none on the Student Union to Calumet Hall route |
+| Curb ramps, each whole and in its kerb (`campus_ramps_check.py`) | 162 | 343, 344 after round 8 |
+| Route map | 348 points, 850 links | 334 points, 792 links (336 and 800 after round 8): what stood on one ramp is one point now; the route is 325.5 m |
 
 In Unity (30 December, simulation only): no error and no new test failure; the cart drives the 325.5 m route in 537 s, never on lawn, at most 0.34 m off the line.
 
@@ -66,7 +66,7 @@ Read again on the 2023 photo, and on the 2018 laser points for heights. In the m
 | 9 | The alley goes through to 173rd Street | drawn to the street with its own mouth; the notch in the walk west of the Student Union filled |
 
 A reviewer who had built nothing looked at every place. Left from that look: small steps where the lawn meets a dropped kerb, the alley south of
-y -430 about 0.7 m too narrow, a kerb jog at (-75, -33).
+y -430 about 0.7 m too narrow, a kerb jog at (-75, -33), a house walk at (-177, -438) that stops 0.6 m short of the kerb.
 
 Still missing: a north-south street along the model's west edge (its east kerb is at x -277, y -195 to -520 on the photo); the model has lawn there.
 
