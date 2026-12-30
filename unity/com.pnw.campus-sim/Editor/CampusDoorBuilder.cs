@@ -15,7 +15,7 @@
 // has no outside, so its swing side is the manifest's normal_e / normal_n when given, else the side the leaf's
 // hinge order gives, without a warning. The walk-around camera opens them as it opens the entrances.
 //
-// NEVER RUN IN UNITY. Unity API checked in UnityCsReference 6000.3.30f1: Modules/Physics/ScriptBindings/
+// Runs in Unity 6000.3.30f1 since 10 Dec 2026 (log/LOG.md). Unity API checked in UnityCsReference 6000.3.30f1: Modules/Physics/ScriptBindings/
 // BoxCollider.bindings.cs (center, size), Collider.bindings.cs (isTrigger), Rigidbody.bindings.cs (isKinematic,
 // useGravity); Editor/Mono/GameObjectUtility.bindings.cs (SetStaticEditorFlags).
 

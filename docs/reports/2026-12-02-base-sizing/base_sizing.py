@@ -12,7 +12,7 @@ Two parts:
 These are candidates under test, not the cart's parameters: the chosen numbers move into params/cart.yaml in
 the model pull request (Adrian reviews kinematics and mass).
 
-    python tools/base_sizing.py                      # hand numbers
+    python docs/reports/2026-12-02-base-sizing/base_sizing.py      # hand numbers
 """
 from __future__ import annotations
 
@@ -21,8 +21,7 @@ import json
 import math
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs/reports/2026-12-02-base-sizing"
+OUT = Path(__file__).resolve().parent
 G = 9.81
 RAMP = 1.0 / 12.0            # steepest legal curb ramp (ADA 405.2 / PROWAG), worlds_src/pnw_hammond_extra.yaml
 LONG_SLOPE = 0.03            # the route falls about 1 m; 3 % is a generous sustained grade

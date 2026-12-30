@@ -36,7 +36,7 @@ The private half (Purdue floor plans, room data, interiors) has its own guide:
 
 | # | Stage | Reads -> writes | Command | Time |
 |---|---|---|---|---|
-| 0 | Sources | by hand / agents: `worlds_src/` (campus YAML, `street_view/` notes, `assets/`), `params/cart.yaml` (Adrian approves kinematics and mass; never change its values in a campus round) | - | - |
+| 0 | Sources | by hand / agents: `worlds_src/` (campus YAML, `street_view/` notes, `assets/`), `params/cart.yaml` (never change its values in a campus round) | - | - |
 | 1 | Blender looks | `tools/blender/` -> `worlds_src/assets/` (facades, tree crowns), committed | `blender -b -P tools/blender/make_facades.py` / `make_trees.py`, then `tests/campus_looks_check.py` | 75 s a facade |
 | 2 | Generator | `worlds_src/` -> `build/campus/` (git-ignored) | run by stage 3 (`tools/gen_campus.py`) | - |
 | 3 | Unity layers | `build/campus/` -> `unity/com.pnw.campus-sim/Campus/` (GLBs git-ignored, manifests) | `python tools/unity_look/build_all.py [--out DIR --work DIR]` | 3.5 min |
