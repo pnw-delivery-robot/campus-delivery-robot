@@ -17,12 +17,14 @@ from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
 from cart_navigation.settings import POSITION_SWITCHES
+from cart_perception import messages
 
 
 def generate_launch_description():
     with open(os.path.join(get_package_share_directory("cart_description"), "params", "cart.yaml"), encoding="utf-8") as f:
         sensors = yaml.safe_load(f)["sensors"]
     return LaunchDescription([
+        *messages.on_this_computer(),
         DeclareLaunchArgument("map"),
         DeclareLaunchArgument("start"),
         DeclareLaunchArgument("use_sim_time", default_value="false"),

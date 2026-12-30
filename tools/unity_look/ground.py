@@ -82,6 +82,7 @@ ROUTE_MAP = (-150.0, -335.0, -30.0, 35.0)                      # where the 7.5 c
 CURB_TOP_W = 0.15            # m, the curb's own top (a 6 in curb); the rest of the generator's 0.4 m band is walk
 RAMP_STEP = 0.10             # m, the pieces of the curb line beside a ramp
 KERB_FADES = 0.025           # m, below this much face beside a ramp the kerb is one with the walk
+KERB_NARROWS = 0.075         # m, from this much face down to KERB_FADES the kerb's top narrows to nothing
 CHAMFER = 0.008              # m, the 45 degree chamfer on the curb's top edge (visual only, within the 0.01 m rule)
 PAINT_LIFT = 0.002           # m, paint above the asphalt (cut out of the asphalt, so nothing is coplanar)
 STRIP_LIFT = 0.002           # m, the warning strip above the ramp
@@ -339,7 +340,7 @@ def walk_segments(inp: Inputs):
 
 
 def kerb_lines(inp: Inputs, R, RAMPS, ramps):
-    """The kerb faces as (x0, y0, x1, y1), their normals to the street, and which still show enough to have a kerb top."""
+    """The kerb faces as (x0, y0, x1, y1), their normals to the street, and how wide the kerb's top is at both ends."""
     # curb faces: the raised ground's outline wherever a face shows (against a car surface, or beside a ramp
     # below its top), not along the edge of the generated ground
     inner = box(BOX[0] + 1e-3, BOX[1] + 1e-3, BOX[2] - 1e-3, BOX[3] - 1e-3)
@@ -368,14 +369,27 @@ def kerb_lines(inp: Inputs, R, RAMPS, ramps):
     out_pt = mid + nrm * 0.05
     rz = ramp_height_at(ramps, out_pt, inp.curb)                 # height of a ramp just outside, nan if none
     visible = ~(np.isfinite(rz) & (rz > inp.curb - 0.01))
-    shows = ~(np.isfinite(rz) & (rz > inp.curb - KERB_FADES))
+    # beside a ramp the kerb's top narrows with its face and is gone where the face is: at full width it ended bluntly on the walk
+    face = [inp.curb - np.nan_to_num(ramp_height_at(ramps, segs[:, k:k + 2] + nrm * 0.05, inp.curb)) for k in (0, 2)]
+    wide = np.stack([np.clip((f - KERB_FADES) / (KERB_NARROWS - KERB_FADES), 0, 1) * CURB_TOP_W for f in face], 1)
+    kind = np.where(wide.min(1) >= CURB_TOP_W, -1, np.where(wide.max(1) <= 0, -2, np.arange(len(wide))))
     # neighbouring pieces of one line that turned out alike are one piece again: the same shape with far fewer triangles
-    first = np.flatnonzero(np.r_[True, (of[1:] != of[:-1]) | (visible[1:] != visible[:-1]) | (shows[1:] != shows[:-1])])
+    first = np.flatnonzero(np.r_[True, (of[1:] != of[:-1]) | (visible[1:] != visible[:-1]) | (kind[1:] != kind[:-1])])
     segs = np.c_[segs[first, :2], segs[np.r_[first[1:], len(segs)] - 1, 2:]]
-    visible, shows, nrm, L = visible[first], shows[first], nrm[first], np.add.reduceat(L, first)
-    faces, face_n, shows = segs[visible], nrm[visible], shows[visible]
+    visible, wide, nrm, L = visible[first], wide[first], nrm[first], np.add.reduceat(L, first)
+    faces, face_n, wide = segs[visible], nrm[visible], wide[visible]
     log(f"curb faces: {len(faces)} segments, {L[visible].sum():.0f} m (dropped {np.sum(~visible)} at ramp tops)")
-    return faces, face_n, shows
+    return faces, face_n, wide
+
+
+def kerb_tops(R, faces, face_n, wide):
+    """The chamfer along the kerbs and the kerbs' own tops; neither where the ramp beside has all but reached the walk."""
+    whole, some = wide.min(1) >= CURB_TOP_W, wide.max(1) > 0
+    band = [MultiLineString([[(a, b), (c, e)] for a, b, c, e in faces[pick]]).buffer(w, cap_style="flat", join_style="mitre")
+            for pick, w in ((whole, CURB_TOP_W), (some, CHAMFER))]
+    ends = [Polygon([f[:2], f[2:], f[2:] - n * w[1], f[:2] - n * w[0]]) for f, n, w in zip(faces, face_n, wide) if 0 < w.max() and w.min() < CURB_TOP_W]
+    CHAMF = clean(shapely.intersection(R, band[1]), 1e-7)
+    return CHAMF, clean(shapely.difference(shapely.intersection(R, shapely.union_all([band[0], *ends])), CHAMF), 1e-5)
 
 
 def build_regions(inp: Inputs):
@@ -397,12 +411,9 @@ def build_regions(inp: Inputs):
     CAR = clean(shapely.difference(BOXG, shapely.union(R, RAMPS)), 1e-4)
     log(f"ramps {len(ramps)}: {RAMPS.area:.1f} m2; car surfaces {CAR.area:.0f} m2")
 
-    faces, face_n, shows = kerb_lines(inp, R, RAMPS, ramps)
+    faces, face_n, wide = kerb_lines(inp, R, RAMPS, ramps)
     FL = MultiLineString([[(a, b), (c, e)] for a, b, c, e in faces])
-    CHAMF = clean(shapely.intersection(R, FL.buffer(CHAMFER, cap_style="flat", join_style="mitre")), 1e-7)
-    # the kerb's own top beside a ramp only where its face still shows: carried on to the last centimetre it lay as a loose stub in the walk
-    top = MultiLineString([[(a, b), (c, e)] for a, b, c, e in faces[shows]])
-    CURB_TOP = clean(shapely.difference(shapely.intersection(R, top.buffer(CURB_TOP_W, cap_style="flat", join_style="mitre")), CHAMF), 1e-5)
+    CHAMF, CURB_TOP = kerb_tops(R, faces, face_n, wide)
     BAND = shapely.union(CURB_TOP, CHAMF)
 
     TURF = turf_region(inp)
@@ -475,14 +486,15 @@ def build_regions(inp: Inputs):
     log(f"building slabs: {len(SLABS)} buildings, {sum(s.area for s in SLABS.values()):.0f} m2; "
         f"lawn under open ground floors {OPEN_SLAB.area:.1f} m2")
     pads_src = [Polygon(sp["pts"]) for sp in inp.extra.get("site_patches", []) if sp.get("material") == "concrete_at_road_level"]
-    PADS = clean(shapely.intersection(CAR, shapely.union_all(pads_src)), 0.05) if pads_src else Polygon()
+    # 3 cm wider: drawn to a ramp's foot, a centimetre of asphalt was left before it as a dark line
+    PADS = clean(shapely.intersection(CAR, shapely.union_all(pads_src).buffer(0.03, join_style="mitre")), 0.05) if pads_src else Polygon()
     low_src = [Polygon(lp["pts"]) for lp in inp.extra["ground"].get("lawn_at_road_level") or []]
     LOWL = clean(shapely.intersection(shapely.difference(CAR, PADS), shapely.union_all(low_src)), 0.05) if low_src else Polygon()
     ASPH = clean(shapely.difference(CAR, shapely.union(PADS, LOWL)), 1e-4)
     PARK = shapely.union_all([shapely.make_valid(Polygon(p)) for p in inp.osm["parking"]])
     log(f"walk {WALK_ALL.area:.0f} m2, lawn {LAWN.area:.0f} m2 (+ turf), pads {PADS.area:.0f} m2  ({time.time() - t0:.1f} s)")
     return {"R": R, "R0": R0, "BOX": BOXG, "ramps": ramps, "CAR": CAR, "ASPH": ASPH, "PADS": PADS, "LOWL": LOWL, "PARK": PARK,
-            "faces": faces, "face_n": face_n, "CHAMF": CHAMF, "CURB_TOP": CURB_TOP, "TURF": TURF, "PAV": PAV,
+            "faces": faces, "face_n": face_n, "bare": wide.max(1) <= 0, "CHAMF": CHAMF, "CURB_TOP": CURB_TOP, "TURF": TURF, "PAV": PAV,
             "WALK_ALL": WALK_ALL, "LAWN": LAWN, "SLABS": SLABS, "OPEN_SLAB": OPEN_SLAB}
 
 
@@ -2103,7 +2115,10 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
     YK = yellow_kerbs(reg)
     fmid = (reg["faces"][:, :2] + reg["faces"][:, 2:]) / 2
     on_y = shapely.dwithin(YK, shapely.points(fmid), 0.02) if not YK.is_empty else np.zeros(len(fmid), bool)
-    cb.add(*curb_faces(reg["faces"][~on_y], reg["R"], curb - CHAMFER, tile["curb"]))
+    for bare in (False, True):                                       # a kerb without a top has no chamfer either: its face goes up to the walk
+        pick = ~on_y & (reg["bare"] == bare)
+        if pick.any():
+            cb.add(*curb_faces(reg["faces"][pick], reg["R"], curb - (0 if bare else CHAMFER), tile["curb"]))
     under, metres = ramp_faces(reg, curb, tile["curb"])
     cb.add(*under)
     notes.append(f"faces under the free edges of curb ramps, flared sides and slopes, down to the street: {metres:.0f} m")

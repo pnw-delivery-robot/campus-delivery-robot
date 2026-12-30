@@ -73,7 +73,7 @@ Unity's pictures also show, for the next round: kerb ends standing as stubs on t
 crossing with a ramp at one end only (`car_park`); a flat dark grass bank, a sliver of grass and bushes through the rail at the Student Union's ramp;
 the car park north of 169th Street cut off straight, with ragged lawn; a sharp ramp corner in the asphalt at the plaza corner.
 
-Round 9 (30 December) closes the open sides of ramps. In Unity the green line is gone, with a thin dark line in its place, and the kerb ends beside the ramps are shorter, not gone.
+Round 9 (30 December) closes the open sides of ramps. The green line at the street edges is gone, and a kerb narrows to nothing where the ramp beside it reaches the walk.
 The hatched crossing in the residence car park is as the photo has it: it leads to an island's kerb.
 
 Still missing: a north-south street along the model's west edge (its east kerb is at x -277, y -195 to -520 on the photo); the model has lawn there.

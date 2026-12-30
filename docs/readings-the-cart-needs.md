@@ -3,8 +3,8 @@
 **Nothing on this page has met a real part.** On 30 December 2026 all programs on `main` were started together with ROS 2 Jazzy on a cloud
 computer, without a simulator. The table lists what they waited for and nobody sent. In every simulated drive so far, a simulator sent it.
 
-Started: `control.launch.py`, `perception.launch.py`, `navigation.launch.py` and `position.launch.py`. No program on `main` drives the
-motors: `cart_base` is not a ROS package yet.
+Started: `control.launch.py`, `perception.launch.py`, `navigation.launch.py` and `position.launch.py`. The wheels program `cart_base` came
+later and was not among them.
 
 "Stops after" is the time from the last message until the cart is told to stop: the limit in the code. A run with pretend senders agreed
 within 0.05 s (not tried: `/joy`). The rates are what the programs were tested with; the sensors' own are in [`params/cart.yaml`](../params/cart.yaml).
@@ -13,8 +13,8 @@ within 0.05 s (not tried: `/joy`). The rates are what the programs were tested w
 
 | Reading | Who needs it | How often; stops after | What sends it on the real cart | State |
 | --- | --- | --- | --- | --- |
-| `/cmd_vel`, the other way: from the safety monitor to the wheels | the motors | 20 a second; the wheel program must stop by itself when it goes quiet | RoboClaw 2x15A, from `cart_base` | being written (its own pull request). Today only the logger listens |
-| `/odom` and the transform `odom` to `base_link` | safety monitor, `cart_position`, `lidar_obstacles`, Nav2 | 20 a second; **0.3 s**, but only once it was heard | the motors' encoders and the RoboClaw, from `cart_base` | being written (its own pull request) |
+| `/cmd_vel`, the other way: from the safety monitor to the wheels | the motors | 20 a second; the wheel program must stop by itself when it goes quiet | RoboClaw 2x15A, from [`cart_base`](../cart_base/README.md) | written, not tested on hardware; the motors stay off unless started with `drive:=true` |
+| `/odom` and the transform `odom` to `base_link` | safety monitor, `cart_position`, `lidar_obstacles`, Nav2 | 20 a second; **0.3 s**, but only once it was heard | the motors' encoders and the RoboClaw, from `cart_base` | written, not tested on hardware |
 | `/scan`, a full circle | safety monitor, `lidar_obstacles` | 10 a second; **0.4 s** | Slamtec RPLIDAR C1 | ready-made driver, not installed, needs Jih's yes |
 | `/lidar3d/points` | `front_clearance` (safety), `ground_points` (Nav2), `cart_position` | 5 a second; **0.5 s** | Unitree L2 | ready-made driver, not installed, needs Jih's yes |
 | `/tof/left`, `/tof/right`: near and far distance | `curb_detector` (safety) | 20 a second; **0.4 s** each | two Pololu 3415 boards (VL53L1X), package `cart_sensors` | being written (its own pull request) |

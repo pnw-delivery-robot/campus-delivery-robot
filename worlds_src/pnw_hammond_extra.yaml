@@ -2597,6 +2597,11 @@ site_patches:
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): the car park's exit to Woodmar Avenue, open at road level"
     pts: [[-156.8, -69.2], [-156.69, -69.2], [-156.49, -69.34], [-156.01, -69.74], [-153.0, -72.5], [-152.44, -72.95], [-152.03, -73.17], [-151.59, -73.33], [-151.06, -73.45], [-150.12, -73.6], [-149.58, -73.67], [-149.32, -73.7], [-149.1, -73.7], [-149.1, -80.2], [-156.8, -80.2], [-156.8, -69.2]]
+  - name: "corner of that exit, between the walk's ramp and the kerb"
+    material: concrete_at_road_level
+    exact: true
+    source: "2023 IndianaMap aerial at 15 cm, 30 Dec (+/- 0.3 m): concrete up to the kerb; the model showed asphalt there as a dark notch"
+    pts: [[-151.4, -80.15], [-150.75, -80.15], [-151.3, -80.6], [-151.4, -80.6], [-151.4, -80.15]]
   - name: "asphalt behind that exit"
     material: asphalt
     exact: true
