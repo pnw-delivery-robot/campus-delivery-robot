@@ -109,7 +109,7 @@ person is in [BLOCKERS.md](../log/BLOCKERS.md).
 | How the cart sees and stops | [cart_perception](../cart_perception/README.md) |
 | What comes next | [roadmap.md](roadmap.md) |
 | What was decided and why | [DECISIONS.md](../log/DECISIONS.md) |
-| What happened, day by day | [LOG.md](../log/LOG.md) |
+| What happened, day by day | the files in `log/entries/`, and [LOG.md](../log/LOG.md) up to 30 December |
 
 The team's other parts live in their own repos: [rerouting](https://github.com/pnw-delivery-robot/rerouting),
 [perception](https://github.com/pnw-delivery-robot/perception) and [firmware](https://github.com/pnw-delivery-robot/firmware).
