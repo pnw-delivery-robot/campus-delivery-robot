@@ -29,8 +29,11 @@ deliverables:
   ask_cart: working   # 26 Dec, computer only, pretend sensors: docs/ideas/2026-12-25-ros-mcp.md
   agent_skills: working   # 24 Dec: cad-orchestrator written, no round run yet (LOG)
   campus_crowds: in_progress   # 26 Dec: invented people from a partly guessed timetable, SUMO; cart stuck 0 of 60 trips; shape of a day fails; MiroFish's engine dropped; not in Unity; simulation only
+  trip_exam: working   # 30 Dec, exam/: frozen, one command; main at ddb6b2e lost 68 of 100 whole trips (95 % 58 to 76), 4 dangerous, line at most 4 and 0: not passed; docs/reports/2026-12-30-trip-exam/; simulation only
   robustness_dr: working   # simulation only
 known_issues:
+  - whole_trips_68_of_100_lost_4_dangerous_slab_edges_23_losing_its_place_34   # 30 Dec, trip exam, simulation only; the causes rest on unmeasured guesses: BLOCKERS
+  - cart_stands_for_good_when_the_curb_sensors_report_a_drop_at_a_kerb_ramp_or_a_tall_slab_edge   # 2 and 10 of 100 exam trips, simulation only
   - tipping_forward_with_badly_placed_cargo_downhill_1p12_times_the_brakes_aim_1p5   # 26 Dec, docs/reports/2026-12-26-cad-round-10/, BLOCKERS
   - two_brakes_hold_1p86_times_a_1_in_12_ramp_loaded_aim_2_one_alone_0p93   # 26 Dec, by hand
   - gps_receiver_board_and_usb_ethernet_adapter_have_no_place_in_the_drawing   # 26 Dec
