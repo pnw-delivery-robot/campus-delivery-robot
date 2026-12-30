@@ -32,6 +32,7 @@ from std_msgs.msg import String
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "cart_sensors/test"))
 from fake_bno import GREETING, Cart, Hub, rvc  # noqa: E402 - the path comes first
+from processor_time import cpu  # noqa: E402 - the path comes first
 
 PROGRAM = Path(get_package_prefix("cart_sensors")) / "lib/cart_sensors/imu"
 
@@ -123,12 +124,6 @@ class Listener:
 def silence(got: list) -> float:
     """s, the longest between two messages"""
     return max((b[0] - a[0] for a, b in zip(got, got[1:])), default=0.0)
-
-
-def cpu(pid: int) -> float:
-    """s of processor time so far"""
-    fields = Path(f"/proc/{pid}/stat").read_text().rsplit(") ", 1)[1].split()
-    return (int(fields[11]) + int(fields[12])) / os.sysconf("SC_CLK_TCK")
 
 
 class Run:

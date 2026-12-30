@@ -13,16 +13,13 @@ The program tries the sensor again every second by itself.
 """
 from __future__ import annotations
 
-import os
 import math
+import os
 import time
 from contextlib import suppress
-from pathlib import Path
 from statistics import fmean
 
 import rclpy
-import yaml
-from ament_index_python.packages import get_package_share_directory
 from rclpy.duration import Duration
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
@@ -31,6 +28,7 @@ from std_msgs.msg import String
 
 from cart_perception import messages
 from cart_sensors import imu_i2c, imu_rvc
+from cart_sensors.cart_file import sensor
 from cart_sensors.imu_core import G, Gate, Reading, mounting, to_rpy
 
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -43,15 +41,10 @@ LEVEL_VAR, YAW_VAR, GYRO_VAR, ACCEL_VAR = math.radians(2.5)**2, math.pi**2, math
 MEASURE, STILL = 5.0, math.radians(0.3)                # s, and rad between the most and the least while measuring
 
 
-def cart() -> dict:
-    """sensors.imu of params/cart.yaml. level_deg and chip_deg may be added there once they are measured"""
-    return yaml.safe_load((Path(get_package_share_directory("cart_description")) / "params/cart.yaml").read_text())["sensors"]["imu"]
-
-
 class ImuNode(Node):
     def __init__(self):
         super().__init__("imu", start_parameter_services=False)
-        known = cart()
+        known = sensor("imu")                         # level_deg and chip_deg may be added there once they are measured
         ask = lambda name, value: self.declare_parameter(name, value).value
         kind = ask("reader", "i2c")                    # i2c or rvc
         port, bus = ask("port", SERIAL), ask("bus", imu_i2c.PATH)
