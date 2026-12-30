@@ -13,7 +13,8 @@
 - fit: no part of the body is inside another one, except a screw in its thread and a shaft in its motor
 - bracket: it also fits when the corner brackets turn out to have 20 mm legs (the model draws 30, the largest they can be)
 - screw depth: how far each M5 screw stands in a rail's slot, for the screws that are drawn
-- taking apart: the electronics lid, and then the tray, come out with the bucket and its rails in place
+- adjusts: every "it can be moved that far" of the build guide, moved there, touches nothing; the 20 Ah battery fits too
+- taking apart: the electronics lid, then the tray, and the battery come out with the bucket and its rails in place
 - ground clearance: lowest point that is not a tyre or a caster
 - anti-tip wheels (since 2026-12-25): air under them, the nose-down angle at which they touch, what is left at the foot of a 1:12 ramp, what
   meets a 15 cm kerb first, that the foam leads, that no sensor sees them (2D LiDAR plane, curb sensors' beams, camera; the 3D LiDAR does see
@@ -31,6 +32,8 @@ from cad.build123d import leaves, overlap_volume
 import build123d as bd
 
 import anti_tip
+import boards
+import frame
 import hybrid_frame as hf
 from cart import place_links
 from components import load as load_components
@@ -45,9 +48,16 @@ HUB_GRIP_MM = 16.0       # least shaft inside the 20 mm hub, so both pinch bolts
 MOTOR_GAP_MM = 20.0      # least room between the backs of the two motors, for their plugs: chosen
 SLOT_MM = (3.5, 5.5)     # least and most screw past a rail's face: chosen. A generic 6 mm slot is 6.0 deep and the maker's was not found (test 2), so 0.5 mm is kept
                          # in hand since round 10: an M5 x 14 through a 1/4 in plate stood 5.85 in, and would have touched the bottom of a slot only 0.15 mm shallower
-IN_AN_END = ("screw_tie", "screw_post_axial", "screw_end_top", "screw_gps", "screw_bar", "screw_atlug", "screw_atwebend", "screw_atca", "screw_atcw")      # these go into a tapped end, not a slot
-RAILS = ("lower_", "top_", "upright", "lidar_rail", "caster_rail", "post", "mast", "l2_head_rail", "battery_stop")
+IN_AN_END = ("screw_tie", "screw_gps", "screw_estop_", "screw_bar", "screw_atlug", "screw_atwebend", "screw_atca", "screw_atcw")      # these go into a tapped end, not a slot
+RAILS = ("lower_", "top_", "upright", "caster_rail", "post", "mast", "l2_head_rail", "battery_stop")
 LID_WAY = ((0, 0, 72), (30, 0, 72), (30, 420, 72))          # up, forward, out to the left
+# What can be moved when a guess was wrong, and how far (make/README.md, "What can be moved"): moving parts, parts they may touch (what they are screwed to), end points in mm
+ADJUST = {"3D LiDAR on the post": (("plate_l2", "sensor_l2", "l2_head_rail", "screw_l2", "screw_l2plate", "screw_cheek"), ("post_",), ((0, 0, -30), (0, 0, 10))),
+          "E-stop on the mast": (("plate_estop", "estop_box", "estop", "mast_estop", "washer_estoppost", "screw_estoppost", "screw_estop"), ("mast", "clip_mast"), ((0, 0, -40), (0, 0, 60))),
+          "left curb sensor": (("asa_tof_block_0", "sensor_tof_0", "sleeve_tof_0", "washer_tof_0", "screw_tof_0", "screw_tofm2_0"), ("lower_cross_2",), ((0, -10, 0),)),
+          "box on the top side rails": (("bucket", "washer_angle", "screw_angle", "washer_bucket", "screw_bucket", "nut_bucket", "washer_blockstop", "nut_blockstop", "screw_blockstop"), ("top_rail",), ((-3, 0, 0), (15, 0, 0))),
+          "rear battery stops, for the 20 Ah battery": (("battery_stop_2", "battery_stop_3", "washer_stop_4", "washer_stop_5", "washer_stop_6", "washer_stop_7", "screw_stop_4", "screw_stop_5", "screw_stop_6", "screw_stop_7"), ("floor_sheet",), ((-23, 0, 0),))}
+BATTERY_WAY = ((0, 0, 66), (-46, 0, 66), (-46, 420, 66))      # up between the box's two angles, back, out to the left over the Jetson's cover
 TRAY_WAY = ((0, 0, 32), (0, 420, 32))                       # up over the frame's brackets, out to the left
 BRAKE_AIR_MM = 0.5       # least air between the brake and the collar, which turns: chosen
 NOT_SOLID = ("axle_left", "axle_right")     # the axle passes through its wheel on purpose
@@ -60,10 +70,12 @@ RAMP_AIR_MM = 8.0        # least air under the anti-tip wheels at the foot of th
 PLANE_GAP_MM = 30.0      # least height of the 2D LiDAR's plane over anything on the cart, as tools/placement_eval.py
 FOAM_LEAD_MM = 15.0      # least foam ahead of every hard part of the front: chosen, the whole strip
 BEAM_MARGIN_DEG = 5.0    # least angle between a sensor's field of view and the anti-tip parts: chosen
-TURNING_GAP_MM = 5.0     # least air round a turning tyre, caster or anti-tip wheel: chosen, as TYRE_GAP_MM
+TURNING_GAP_MM = 2.5     # least air round a turning tyre (its soft guard; fingers: finger_gaps), caster or anti-tip wheel: chosen, as TYRE_GAP_MM
 AXLE_STACK = ("pillow_", "axle_", "ring_hub", "screw_blockout", "nut_blockout", "outer_plate", "collar", "shim_collar", "brake", "spacer_", "screw_drive",
               "nut_drive", "screw_blockin", "washer_blockin", "screw_brake", "screw_motor", "motor_plate", "gearmotor")      # inside the hollow wheel: the drive_axle check
 CASTER_OWN = ("caster_plate", "screw_caster", "washer_caster", "lower_rail", "caster_rail")     # its still plate, 4 mm, lies between the fork and these rails
+FINGER_MM = (4.0, 25.0)  # beside a turning drive tyre: no gap between these two (spec.md R19; from ISO 13854, not read: 25 lets a finger go free, 4 keeps it out)
+HAND_MM = 56.0           # a small fist coming down on the stop button: across, chosen
 REACH_MM = 100.0         # room for a hand in front of the switch panel
 
 
@@ -175,6 +187,30 @@ def air_round_what_turns(named, tyres, wheels):
                 worst = min(worst, (d, f"{lbl} to {k}", deg))
     turning["casters, any swivel angle"] = worst
     return turning
+
+
+def finger_gaps(named, tyres):
+    """Beside a drive tyre: the soft guard on the rail leaves under 4 mm, everything else outside the frame's side is 25 mm away. The rail behind the guard is covered. What stays behind the frame's side
+    (uprights, brackets, drive plate, resistors) is left out: the way to it is open to the outside, or from below only."""
+    low, high = FINGER_MM
+    out, ok, f = {}, True, params.load()["body"]["frame"]
+    half = params.mm(f["y"]) / 2 + 0.1
+    beside = {k: s for k, s in named.items() if s.bounding_box().max.Y > half or s.bounding_box().min.Y < -half}
+    for lbl, t in tyres.items():
+        side = lbl[6:]
+        guard = round(t.distance_to(named[f"tyre_guard_{side}"]), 1)
+        d, k = nearest(t, beside, (*AXLE_STACK, f"tyre_guard_{side}", f"lower_rail_{side}"), high + 1)
+        out[side] = {"to_the_guard_mm": guard, "next_mm": d if d < 999 else f"over {high + 1:g}", "next": k}
+        ok = ok and 1.5 <= guard < low and d >= high
+    return {**out, "pass": ok}, ok
+
+
+def stop_button_room(named):
+    """A fist comes straight down on the stop button from above the GPS plate."""
+    b = named["estop"].bounding_box()
+    way = bd.Pos(b.center().X, b.center().Y, b.max.Z + 0.5) * bd.Cylinder(HAND_MM / 2, 300, align=hf.ALIGN_MIN)
+    hit = sorted(k for k, s in named.items() if k != "estop" and overlap_volume(way, s) > TOL_MM3)
+    return {"in_the_way": hit, "pass": not hit}, not hit
 
 
 def room_at_the_switch_panel(p, named, tyres):
@@ -309,7 +345,7 @@ def drive_axle(p, y, neutral):
     ok = (axle["tyre_to_the_frame"] >= TYRE_GAP_MM and axle["shaft_inside_the_hub"] >= HUB_GRIP_MM
           and axle["outer_block_to_the_hub"] >= HUB_GAP_MM and axle["between_the_two_motors"] >= MOTOR_GAP_MM
           and axle["brake_to_the_collar"] >= BRAKE_AIR_MM and abs(axle["wheel_can_move_out"]) < 0.05 and abs(axle["wheel_can_move_in"]) < 0.05)
-    return {**axle, "note": "provisional: goBILDA wheel, hub and blocks, StepperOnline brake (its length is assumed), a first pick", "pass": ok}, ok
+    return {**axle, "note": "provisional: goBILDA wheel, hub and blocks, StepperOnline brake (its length is from the maker's drawing, not measured), a first pick", "pass": ok}, ok
 
 
 def fit(named, allowed, y):
@@ -340,6 +376,8 @@ def screw_depth(named, allowed):
     for k, into in allowed.items():
         if k.startswith("screw_") and not k.startswith(IN_AN_END):
             for r in into:
+                if hf.only_passes(k, r):
+                    continue
                 if r.startswith(RAILS) and r in named and (v := overlap_volume(named[k], named[r])) > 1:
                     depth[k] = round(v / (math.pi * 2.5 ** 2), 2)
     wrong = {k: v for k, v in depth.items() if not SLOT_MM[0] <= v <= SLOT_MM[1] + 0.01}
@@ -349,10 +387,92 @@ def screw_depth(named, allowed):
 def taking_apart(named):
     """Can it be opened, bucket and rails in place?"""
     lid = way_out(named, ("electronics_cover", "electronics_cover_fan"), ("none",), LID_WAY)
-    on_tray = ("tray_hdpe", *(k for k in load_components()["layout"] if k not in hf.ON_FLOOR))
-    tray = way_out(named, on_tray, ("electronics_cover", "screw_", "washer_tray", "washer_d1"), TRAY_WAY)
-    ok = not lid and not tray
-    return {"lid_way_mm": LID_WAY, "lid_hits": lid, "tray_way_mm": TRAY_WAY, "tray_hits": tray, "pass": ok}, ok
+    on_tray = ("tray_sheet", *(k for k in load_components()["layout"] if k not in hf.ON_FLOOR))
+    tray = way_out(named, on_tray, ("electronics_cover", "screw_", "washer_tray"), TRAY_WAY)
+    battery = way_out(named, ("battery",), ("battery_strap",), BATTERY_WAY)
+    ok = not lid and not tray and not battery
+    return {"battery_way_mm": BATTERY_WAY, "battery_hits": battery, "lid_way_mm": LID_WAY, "lid_hits": lid, "tray_way_mm": TRAY_WAY, "tray_hits": tray, "pass": ok}, ok
+
+
+def adjusts(named):
+    """Every "it can be moved that far" of the build guide, moved there: what does it run into? And the 20 Ah battery in the 15 Ah one's place."""
+    out = {}
+    for what, (move, on, ends) in ADJUST.items():
+        moving = tuple(k for k in named if any(k == m or k.startswith(m + "_") for m in move) and k != "estop_contactor")
+        assert moving, f"ADJUST: the drawing has no part named {move}"
+        out[what] = {str(e): way_out(named, moving, on, (e,), step=1e3) for e in ends}
+    b = named["battery"].bounding_box()
+    big = max(load_components()["power"]["battery"]["fits"].values())
+    out["20 Ah battery"] = way_out({**named, "battery": bd.Pos(b.max.X - big[0] / 2, 0, b.min.Z + big[2] / 2) * bd.Box(*big)}, ("battery",), ("battery_strap", "battery_stop_2", "battery_stop_3", "screw_stop"), ((0, 0, 0.01),), step=1e3)
+    ok = not any(h for v in out.values() for h in (v.values() if v and isinstance(next(iter(v.values())), dict) else (v,)))
+    return {**out, "pass": ok}, ok
+
+
+PLASTIC = ("floor_sheet", "tray_sheet", "cover_", "asa_", "bucket", "electronics_cover", "radio_stop", "bumper_foam")
+
+
+def radio_antenna(named):
+    """No metal beside, in front of or above the radio board's antenna, up to the cargo box (Electrical, 30 Dec 2026). Plastic may be there."""
+    c = load_components()
+    x0, x1, y0, y1, z0 = boards.antenna_room(c["power"]["radio_stop"], c["layout"]["radio_stop"]["at"])
+    room = bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, z0) * bd.Box(x1 - x0, y1 - y0, 120, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    near = [k for k, s in named.items() if not k.startswith(PLASTIC) and (s & room) and (s & room).volume > TOL_MM3]
+    return {"room_mm": [round(v, 1) for v in (x0, x1, y0, y1)], "metal_in_it": near, "pass": not near}, not near
+
+
+WIRE_ROOM_MM = {"roboclaw_to_contactor": 20.0, "relays_to_fuse_block": 15.0, "relays_to_brake_board": 15.0, "k6_to_control_board": 15.0, "k6_to_fuse_block": 15.0, "fuse_block_to_lid": 15.0,
+                "control_board_to_d1": 15.0, "control_board_to_lid": 15.0, "brake_board_to_lid": 15.0, "fan_to_boards": 20.0}      # 4 x a cable's thickness to bend it: 16 mm for 12 AWG, 12 for
+                # 16 AWG; 15 for a screwdriver (docs/reports/2026-12-24-whole-cart-check/details/wiring.md, Room)
+
+
+STRAP_ROOM = 11.0        # least free width under each strap slot, for 10 mm hook-and-loop: chosen
+
+
+def strap_room(named):
+    """A strap must get out below the floor: under every slot, 11 mm of its length and 20 mm down, free of rails, brackets and caster plates."""
+    z, got, bad = params.mm(params.load()["body"]["frame"]["z_min"]) + hf.RAIL, {}, []
+    near = {k: (s, s.bounding_box()) for k, s in named.items() if k != "floor_sheet" and "strap" not in k}
+    for name, x, y, long in hf.strap_slots():
+        best, hit = 0.0, []
+        for k in range(int(long - STRAP_ROOM) + 1):
+            x0 = x - long / 2 + k
+            probe = hf.ext(x0, x0 + STRAP_ROOM, y - 1.5, y + 1.5, z - 20.5, z - 0.5)
+            hit = [n for n, (s, b) in near.items() if b.max.X > x0 and b.min.X < x0 + STRAP_ROOM and b.max.Y > y - 1.5 and b.min.Y < y + 1.5 and b.max.Z > z - 20.5 and b.min.Z < z - 0.5 and overlap_volume(s, probe) > 1]
+            if not hit:
+                best = STRAP_ROOM
+                break
+        got[name] = best or hit
+        if not best:
+            bad.append(name)
+    return {"slots": got, "pass": not bad}
+
+
+def wire_room(named):
+    """Is there room to bend a wire and turn a screwdriver at every row of terminals under the lid? Until 30 Dec 2026 nobody looked: six wires had 14 mm."""
+    b = {k: named[k].bounding_box() for k in ("roboclaw", "estop_contactor", "fuse_disconnect", "relay_k2", "relay_k6", "board_brake", "board_control", "d1", "electronics_cover_fan")}
+    inside = frame.COVER[2] - frame.LID_T
+    fan = b["electronics_cover_fan"]
+    before = [v for k, v in b.items() if k != "electronics_cover_fan" and v.min.X < fan.max.X and v.max.X > fan.min.X and v.max.Z > fan.min.Z]
+    got = {"roboclaw_to_contactor": b["roboclaw"].min.Y - b["estop_contactor"].max.Y, "relays_to_fuse_block": b["relay_k2"].min.Y - b["fuse_disconnect"].max.Y,
+           "relays_to_brake_board": b["board_brake"].min.Y - b["relay_k2"].max.Y, "k6_to_control_board": b["board_control"].min.Y - b["relay_k6"].max.Y,
+           "k6_to_fuse_block": b["relay_k6"].min.Y - b["fuse_disconnect"].max.Y, "fuse_block_to_lid": b["fuse_disconnect"].min.Y + inside,
+           "control_board_to_d1": b["board_control"].min.Y - b["d1"].max.Y, "control_board_to_lid": inside - b["board_control"].max.Y, "brake_board_to_lid": inside - b["board_brake"].max.Y,
+           "fan_to_boards": min(fan.min.Y - v.max.Y for v in before)}
+    got = {k: round(v, 1) for k, v in got.items()}
+    ok = all(got[k] >= need - 0.05 for k, need in WIRE_ROOM_MM.items())
+    return {"room_mm": got, "need_mm": WIRE_ROOM_MM, "pass": ok}, ok
+
+
+NUT_AND_END = 2.4 + 0.5  # an M3 nut and half a millimetre of thread past it
+
+
+def board_screws():
+    """Do the M3 sets that hold the boards reach through sheet, spacer, board and nut? They are not drawn, so nothing else would notice."""
+    power, got = load_components()["power"], {}
+    for key, foot, long, sheet in (("roboclaw", frame.ROBOCLAW_FEET, 16, hf.TRAY_T), ("board_control", None, 16, hf.TRAY_T), ("radio_stop", None, 16, hf.FLOOR_T), ("board_brake", None, 20, hf.TRAY_T)):
+        got[key] = round(long - (sheet + (foot or power[key]["standoff"]) + boards.THICK + NUT_AND_END), 1)
+    ok = all(0 <= v < 5 for v in got.values())
+    return {"thread_to_spare_mm": got, "pass": ok}, ok
 
 
 def bucket_stands_on(named):
@@ -387,6 +507,14 @@ def main():
     note("bracket_legs_mm", bracket_legs(named, allowed, y), "bracket_legs")
     note("screw_depth_mm", screw_depth(named, allowed), "screw_depth")
     note("taking_apart", taking_apart(named))
+    note("adjusts", adjusts(named))
+    note("radio_antenna", radio_antenna(named))
+    note("wire_room", wire_room(named))
+    got = strap_room(named)
+    note("strap_room", (got, got["pass"]))
+    note("board_screws", board_screws())
+    note("finger_gaps", finger_gaps(named, {lbl: next(s for s in leaves(sh) if s.label == "tyre") for lbl, sh in neutral if lbl.startswith("wheel_")}))
+    note("stop_button_room", stop_button_room(named))
     note("bucket_stands_on", bucket_stands_on(named))
     note("anti_tip_mm", anti_tip_checks(p, named, neutral), "anti_tip")
     note("ground_clearance_mm", ground_clearance(named), "ground_clearance")
