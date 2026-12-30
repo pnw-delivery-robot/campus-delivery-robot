@@ -40,8 +40,9 @@ def as_drawn(campus):
 def test_the_figure_does_not_depend_on_where_a_kerb_begins(campus, as_drawn, seed):
     shape, osm = campus
     rng = np.random.default_rng(seed)
-    again = shapely.multipolygons([shapely.Polygon(begun_elsewhere(p.exterior, rng, 1e-7), [begun_elsewhere(h, rng, 1e-7) for h in p.interiors])
-                                   for p in shapely.get_parts(shape)])
+    # from the tidied lines, so that a seed means the same redrawing on every computer
+    again = shapely.multipolygons([shapely.Polygon(begun_elsewhere(kerbs.tidy(p.exterior), rng, 1e-7),
+                                                   [begun_elsewhere(kerbs.tidy(h), rng, 1e-7) for h in p.interiors]) for p in shapely.get_parts(shape)])
     assert share(*kerbs.read_kerbs((again, osm))) == pytest.approx(share(*as_drawn), abs=3e-4)       # of all kerbs, 5.5 m
 
 
@@ -56,9 +57,9 @@ def test_the_listed_places_add_up_to_the_readings(campus, as_drawn):
     shape, osm = campus
     seen, read = kerbs.Sources(shape, osm), dict.fromkeys(("lidar", "straight", "guess"), 0.0)
     for ring in (kerbs.tidy(r) for r in shapely.get_rings(shapely.get_parts(shape)) if r.length >= 8):
-        for b in range(10):
-            for i, j, what in seen.read(ring, b * .05)[1]:
-                read[what] += (j - i) * .5 / 10
+        for b in range(kerbs.STARTS):
+            for i, j, what in seen.read(ring, b * kerbs.APART / kerbs.STARTS)[1]:
+                read[what] += (j - i) * kerbs.APART / kerbs.STARTS
     listed = {k: sum(q["length_m"] for q in as_drawn[1] if q["what"] == k) for k in read}
     assert listed == pytest.approx(read, abs=.1)
     assert all(0 < q["share"] <= 1 for q in as_drawn[1])
@@ -100,8 +101,9 @@ def test_a_stretch_is_whole_wherever_the_ring_begins():
 
 def test_places_keep_every_metre():
     ring = shapely.box(0, 0, 10, 5).exterior
-    count = np.zeros(600, int)
-    count[:80], count[560:], count[200:320] = 10, 10, 4
+    m = round(kerbs.STARTS / kerbs.APART)                        # readings begin this many times a metre
+    count = np.zeros(30 * m, int)
+    count[:4 * m], count[28 * m:], count[10 * m:16 * m] = kerbs.STARTS, kerbs.STARTS, round(.4 * kerbs.STARTS)
     found = kerbs.places(ring, count)
     assert sorted(round(q[0], 2) for q in found) == [2.4, 6.0]
     assert sorted(q[3] for q in found) == [.4, 1.0]
