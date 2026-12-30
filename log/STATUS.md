@@ -1,6 +1,6 @@
 # Status
 
-_True on 30 December 2026. This page is short on purpose: what changed and when is in [LOG.md](LOG.md), newest first, and every test is in the
+_True on 30 December 2026. This page is short on purpose: what changed and when is in `log/entries/` (up to 30 December in [LOG.md](LOG.md)), and every test is in the
 [reports](../docs/reports/README.md). The long version of this page is in git before 27 December._
 
 **No cart is built, nothing is bought, and nothing has been tried on real hardware.** "Working" below means working on a computer, with proof.
@@ -25,7 +25,8 @@ nothing about Unity.
 | Sensors | in progress: LiDAR and curb sensor sizes from datasheets; stereo depth and IMU noise not yet ([list](../docs/sensors.md)) |
 | Scoring how well it sees | in progress: compares with the truth in Gazebo; no real recordings, nothing to compare against |
 | Measuring the route | the sheet and the scripts that turn a walk into exam numbers pass their tests on made-up data; **nobody has walked it yet**, and no GPS receiver was tried ([how](../tools/campus_walk/README.md)) |
-| The cart's log | working with made-up messages ([how](../docs/cart-log.md)) |
+| The cart's log | working with made-up messages and on simulated drives; since 30 Dec it also holds what tells why a trip was lost ([how](../docs/cart-log.md)) |
+| Learning from every drive (`tools/drive_loop/`) | working on simulated drives: one small log for each, its cause, one page, cases for the simulator. From the cart's own log it named the cause in 21 of 27 new drives; **no real drive yet** ([report](../docs/reports/2026-12-30-drive-loop/README.md)) |
 | ROS 2 launch files | working: hand driving and the choice of who drives. Nothing links ROS 2 to Unity |
 | Route map and rerouting | in progress: 285 nodes, 678 edges, 325.5 m from SULB to Calumet Hall on the map; Andre's code waits in a pull request in `rerouting` |
 | People on campus | in progress: invented people walked by SUMO; no real count yet ([crowds](../docs/campus-crowds.md)) |

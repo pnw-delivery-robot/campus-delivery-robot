@@ -8,7 +8,7 @@
 
 ## Checklist
 
-- [ ] `log/LOG.md` entry added; `log/STATUS.md` and `log/state.yaml` updated if a state changed
+- [ ] Log entry added (a new file in `log/entries/`); `log/STATUS.md` and `log/state.yaml` updated if a state changed
 - [ ] New functions: searched for existing ones first (`python tools/quality/functions.py "what it does"`); what I found:
 - [ ] `python tools/quality/check.py` has no new findings
 - [ ] Changed geometry or mass? Changed `params/cart.yaml`, ran `cad run src/checks.py`; provisional choices are marked (D-031)
