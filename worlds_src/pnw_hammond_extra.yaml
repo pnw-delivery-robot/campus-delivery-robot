@@ -9883,6 +9883,12 @@ site_patches:
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 40 px/m, 30 Dec (+/- 0.3 m): lawn between the driveways; its corners at the street are round"
     pts: [[309.2, 458.4], [318.0, 458.2], [317.8, 455.1], [312.6, 455.1], [311.2, 455.9], [310.0, 457.2], [309.2, 458.4]]
+  - name: "169th Street, south walk, lawn beside it at the model's east edge"
+    material: grass
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, 30 Dec, read at 46 px/m (+/- 0.3 m): grass between the walk and the parked cars"
+    pts: [[396.2, 431.7], [396.2, 428.5], [400, 428.0], [400, 431.7], [396.2, 431.7]]
   - name: "walk to the Student Union's west forecourt, its east edge"
     material: concrete
     exact: true
@@ -10233,8 +10239,8 @@ ground:
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
     - {name: "Woodmar Avenue and 171st Street, west crossing, south end", from: [-181.4, 41.75], to: [-179.8, 41.55], flares: true,
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): red warning strip"}
-    - {name: "car park exit to Woodmar Avenue, south side", from: [-152.5, -80.2], to: [-151.05, -80.2],
-       source: "2023 IndianaMap aerial at 15 cm, read at 46 px/m, 30 Dec (+/- 0.2 m): red warning strip; the walk is 1.5 m wide and the kerb begins at its east edge"}
+    - {name: "car park exit to Woodmar Avenue, south side", from: [-152.5, -80.2], to: [-151.05, -80.2], strip_width_m: 0.8,
+       source: "2023 IndianaMap aerial at 15 cm, read at 46 px/m, 30 Dec (+/- 0.2 m): red warning strip 0.8 m wide in the middle of the walk, which is 1.5 m wide; the kerb begins at its east edge"}
     - {name: "car park exit to Woodmar Avenue, north side", from: [-152.62, -73.11], to: [-151.18, -73.49],
        source: "2023 IndianaMap aerial at 15 cm, read at 30 to 80 px/m (+/- 0.3 m): sidewalk ends at the paved exit"}
     - {name: "Nelson building, crossing south of the door, north kerb", from: [-11.55, -126.5], to: [-5.25, -126.5],

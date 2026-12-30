@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
+import shapely
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parents[1] / "unity_look")]
 import campus_ground as cg  # noqa: E402 - the path is set above
@@ -42,8 +44,17 @@ def test_the_strip_of_an_askew_ramp_is_square() -> None:
     assert a[0] >= 0.659 and d[0] <= 3.051                          # inside the leaning sides at every height of the strip
 
 
+def test_a_ramp_too_narrow_for_a_square_strip_is_refused() -> None:
+    t, n, lean = np.array([1.0, 0.0]), np.array([0.0, 1.0]), np.array([1.8, 1.8])
+    foot, foot_b = np.array([0.0, 0.0]), np.array([0.5, 0.0])
+    with pytest.raises(SystemExit):
+        cg._square_strip((foot, foot + lean, foot_b + lean, foot_b), t, n, 1.8)
+
+
 def test_concrete_reaches_the_kerb_beside_it() -> None:
-    street = box(0, 0, 10, 10)                                      # a kerb along y = 0
+    lane = box(20, 0, 20.2, 5)                                      # as narrow, but away from any pad: it stays asphalt
+    street = shapely.union(box(0, 0, 10, 10), lane)                 # a kerb along y = 0
     pads = ground.pads_to_the_kerb(street, box(2, 0.2, 6, 5))       # drawn 20 cm short of it
     assert pads.covers(box(2.2, 0.01, 5.8, 5))
+    assert not pads.intersects(lane)
     assert pads.bounds[0] > 1.7 and pads.bounds[2] < 6.3 and pads.bounds[3] < 5.01

@@ -247,7 +247,7 @@ def _kerb_near(f, mid, t, name):
 def photo_ramps(entries, f, L):
     """`ground.curb_ramps`: ramps where the photo shows one (its red warning strip or its paler apron). `from` and `to`:
     the ends of the ramp along the kerb. The ramp's foot is put on the model's own kerb, square to from -> to, and the
-    ramp rises towards the raised side; `flares`: its two sides slope as well (1:10 along the kerb) where a sidewalk
+    ramp rises towards the raised side; `strip_width_m`: a warning strip narrower than the ramp; `flares`: its two sides slope as well (1:10 along the kerb) where a sidewalk
     runs over it; `foot: photo`: the foot stays where it was read, and what the model has in front of it (a finger of walk
     the lines gave, `clear`) goes down to road level; `along: [x, y]`: the walk's direction where the kerb runs askew across
     it (`_askew`; two directions, one per end, where two ramps meet at a corner), with `past`: how far the slope runs on beyond each end, under the raised ground beside it. Returns (ramps, flares, clear)."""
@@ -270,6 +270,8 @@ def photo_ramps(entries, f, L):
         ramps.append({"bottom": [round(float(B[0]), 2), round(float(B[1]), 2)], "uphill": [round(float(n[0]), 4), round(float(n[1]), 4)],
                       "length_m": round(L, 2), "width_m": round(w, 2), "surface_width_m": round(w if fl else w + 0.8, 2),
                       "kind": "photo", "name": e["name"], "strip": bool(e.get("strip", True))})
+        if e.get("strip_width_m"):
+            ramps[-1]["strip_width_m"] = float(e["strip_width_m"])
         if e.get("along"):
             ramps[-1].update(_askew(B, t * w / 2, n, np.asarray(e["along"], float), L, e.get("past", (0.4, 0.4))))
             if e.get("strip", True):                                # the warning strip lies along the askew foot
@@ -296,6 +298,8 @@ def _square_strip(cut, t, n, L, depth=(0.05, 0.66)):
     foot, top, top_b, foot_b = cut
     a = max((foot + (top - foot) * d / L) @ t for d in depth)
     b = min((foot_b + (top_b - foot_b) * d / L) @ t for d in depth)
+    if a >= b:
+        raise SystemExit("ground.curb_ramps: an askew ramp too narrow for a square warning strip (`strip: false`, or read it again)")
     return [[round(float(c), 3) for c in t * s + n * (foot @ n + d)] for s, d in ((a, depth[0]), (a, depth[1]), (b, depth[1]), (b, depth[0]))]
 
 
@@ -1025,12 +1029,12 @@ def write_ground_meshes(g: Ground, trees, out_dir: Path, photos, blob_crowns=Tru
     o = Obj()
     _curb_walls(g, o, both_sides=False)                      # seen from the car side only: the back is inside the ground
     o.write(out_dir / "curbs.obj", "GENERATED: curb faces between car surfaces and the raised ground")
-    # detectable warning strips at the foot of each ramp (0.61 m = 24 in deep, full width)
+    # detectable warning strips at the foot of each ramp (0.61 m = 24 in deep, full width but where the photo shows less)
     o = Obj()
     for rp in g.ramps:
         if not rp.get("strip", True):
             continue
-        (bx, by), (ux, uy), L, wr = rp["bottom"], rp["uphill"], rp["length_m"], rp["width_m"]
+        (bx, by), (ux, uy), L, wr = rp["bottom"], rp["uphill"], rp["length_m"], rp.get("strip_width_m", rp["width_m"])
         nx, ny = -uy * wr / 2, ux * wr / 2
         d0, d1 = 0.05, 0.05 + 0.61
         q = [(bx + ux * d + s * nx, by + uy * d + s * ny, d / L * g.curb + 0.012) for d, s in ((d0, -1), (d1, -1), (d1, 1), (d0, 1))]

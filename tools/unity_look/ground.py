@@ -256,7 +256,7 @@ def ramp_geoms(inp: Inputs):
         lx, ly = tx + ux * 0.8, ty + uy * 0.8
         landing = Polygon([(tx - nx * ws / 2, ty - ny * ws / 2), (lx - nx * ws / 2, ly - ny * ws / 2),
                            (lx + nx * ws / 2, ly + ny * ws / 2), (tx + nx * ws / 2, ty + ny * ws / 2)])
-        hw = wr / 2                                            # the strip covers the ramp's whole width
+        hw = rp.get("strip_width_m", wr) / 2                   # the strip covers the ramp's whole width, but where the photo shows less
         d0, d1 = 0.05, 0.05 + float(inp.extra["ground"].get("warning_strip_depth_m", 0.61))
         strip = Polygon([(bx + ux * d0 - nx * hw, by + uy * d0 - ny * hw), (bx + ux * d1 - nx * hw, by + uy * d1 - ny * hw),
                          (bx + ux * d1 + nx * hw, by + uy * d1 + ny * hw), (bx + ux * d0 + nx * hw, by + uy * d0 + ny * hw)])
@@ -393,7 +393,7 @@ def kerb_tops(R, faces, face_n, wide):
 
 
 def pads_to_the_kerb(car, pads):
-    """The concrete pads at road level, with the asphalt under 0.3 m wide that is left between one and a kerb (a dark wedge otherwise)."""
+    """The concrete pads at road level, with the asphalt under 0.3 m wide that is left beside one, before a kerb or another pad (a dark wedge otherwise)."""
     pads = clean(shapely.intersection(car, pads), 0.05)
     rest = shapely.difference(car, pads)
     thin = shapely.difference(rest, rest.buffer(-0.15).buffer(0.151)).buffer(1e-3).intersection(car)
