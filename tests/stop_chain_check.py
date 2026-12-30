@@ -115,6 +115,84 @@ def look_inside(roots: list[int]) -> dict[str, list[str]]:
     return {k: sorted(v) for k, v in out.items()}
 
 
+class Cart:
+    """The launch files of the cart, the pretend rest of it, and this check's ear"""
+
+    def __init__(self, plain: dict[str, str], burn: int):
+        """plain: the environment of the newcomers and the launch files, which have to see to it themselves"""
+        self.started, self.logs = [], Path(tempfile.mkdtemp(prefix="stop_chain_"))
+        ours = {**plain, **messages.environment()}
+        os.environ.update(ours)                        # this check must not be held up either
+        self._start(["ros2", "launch", "cart_perception", "perception.launch.py", "ai:=false"], plain)
+        self._start(["ros2", "launch", "cart_bringup", "control.launch.py", f"log_folder:={self.logs / 'cart_logs'}"], plain)
+        self.launched = [p.pid for p in self.started]
+        self._start([sys.executable, str(ROOT / "tools/ask_cart/cart_stub.py"), str(ROOT / "params" / "cart.yaml")], ours, json.dumps({"faults": [], "goal_m": 1e6}))
+        self.others = [subprocess.Popen([sys.executable, "-c", "while True: pass"]) for _ in range(burn)]
+        rclpy.init()
+        self.ear, self.executor = Ear(), SingleThreadedExecutor()
+        self.executor.add_node(self.ear)
+
+    def _start(self, words, env, told=None):
+        with (self.logs / f"{len(self.started)}.txt").open("w") as out:
+            p = subprocess.Popen(words, env=env, stdin=subprocess.PIPE if told else subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+        self.started.append(p)
+        if told:
+            p.stdin.write(told.encode())
+            p.stdin.close()
+
+    def spin(self, seconds, until=lambda: False):
+        end = time.monotonic() + seconds
+        while time.monotonic() < end and not until():
+            self.executor.spin_once(timeout_sec=.05)
+
+    def drives(self) -> bool:
+        """The lock wants one press of Start once everything has been heard"""
+        for _ in range(40):
+            if self.ear.speed > .1:
+                self.spin(3)
+                return True
+            self.ear.resume.publish(Empty())
+            self.spin(1.5, lambda: self.ear.speed > .1)
+        return False
+
+    def visited(self, newcomers: int, together: int, crash: bool, plain: dict[str, str]) -> None:
+        running, k = [], 0
+        while k < newcomers or running:
+            running = [p for p in running if p.poll() is None]
+            if k < newcomers and len(running) < together:
+                words = [sys.executable, __file__, "--newcomer", str(k)] + (["--crash"] if crash and k % 3 == 0 else [])
+                running.append(subprocess.Popen(words, env=plain, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+                self.others.append(running[-1])
+                k += 1
+            self.spin(.1)
+        self.spin(1)
+
+    def end(self):
+        for p in self.others:
+            p.kill()
+        for p in self.started:
+            os.killpg(p.pid, signal.SIGINT)
+        time.sleep(1.5)
+        for p in self.started:
+            if p.poll() is None:
+                os.killpg(p.pid, signal.SIGKILL)
+
+
+def silences(ear: Ear) -> dict:
+    """What the ear says about the time in which the newcomers came. A silence during which this check itself was late says nothing"""
+    heard = [(a, b, t) for a, b, t in ear.silences if not any(c < b and a < d for c, d in ear.late)]
+    long = sorted((a, b, t) for a, b, t in heard if b - a - CHAIN[t][1] > LONGEST)
+    return {"silences": len(long), "moments": sum(i == 0 or q[0] - long[i - 1][0] > .5 for i, q in enumerate(long)), "longest": sorted((round(b - a, 3), t) for a, b, t in long)[-6:],
+            "longest_at_all_s": max((round(b - a, 3) for a, b, _ in heard), default=0.0), "check_itself_late_s": round(sum(b - a for a, b in ear.late), 1),
+            "silent_topics": [t for t in CHAIN if time.monotonic() - ear.last.get(t, -math.inf) > 1]}
+
+
+def passes(out: dict) -> bool:
+    if not out["drives"] or out["with_shared_memory"] or out["beyond_this_computer"]:
+        return False
+    return not out["silences"] and not out["silent_topics"] and out["check_itself_late_s"] < .05 * out["seconds"]         # too busy to hear anything is no pass
+
+
 def main() -> int:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--newcomers", type=int, default=60)
@@ -126,74 +204,19 @@ def main() -> int:
     args = a.parse_args()
     if args.newcomer is not None:
         newcomer(args.newcomer, args.crash)
-    os.environ["ROS_AUTOMATIC_DISCOVERY_RANGE"] = "LOCALHOST" if args.local else "SUBNET"
-    os.environ["RMW_IMPLEMENTATION"] = ""              # as good as not there
-    plain = dict(os.environ)                           # for the newcomers and the launch files, which have to see to it themselves
-    ours = {**plain, **messages.environment()}
-    os.environ.update(ours)                            # this check must not be held up either
-    params = ROOT / "params" / "cart.yaml"
-    started, logs = [], Path(tempfile.mkdtemp(prefix="stop_chain_"))
-
-    def start(words, env, told=None):
-        started.append(subprocess.Popen(words, env=env, stdin=subprocess.PIPE if told else subprocess.DEVNULL, stdout=(logs / f"{len(started)}.txt").open("w"), stderr=subprocess.STDOUT,
-                                        start_new_session=True))
-        if told:
-            started[-1].stdin.write(told.encode())
-            started[-1].stdin.close()
-
-    start(["ros2", "launch", "cart_perception", "perception.launch.py", "ai:=false"], plain)
-    start(["ros2", "launch", "cart_bringup", "control.launch.py", f"log_folder:={logs / 'cart_logs'}"], plain)
-    start([sys.executable, str(ROOT / "tools/ask_cart/cart_stub.py"), str(params)], ours, json.dumps({"faults": [], "goal_m": 1e6}))
-    burners = [subprocess.Popen([sys.executable, "-c", "while True: pass"]) for _ in range(args.burn)]
-    rclpy.init()
-    ear, executor = Ear(), SingleThreadedExecutor()
-    executor.add_node(ear)
-
-    def spin(seconds, until=lambda: False):
-        end = time.monotonic() + seconds
-        while time.monotonic() < end and not until():
-            executor.spin_once(timeout_sec=.05)
-        return until()
-
-    out, k, running = {}, 0, []
+    plain = {**os.environ, "ROS_AUTOMATIC_DISCOVERY_RANGE": "LOCALHOST" if args.local else "SUBNET", "RMW_IMPLEMENTATION": ""}      # empty: as good as not there
+    cart = Cart(plain, args.burn)
     try:
-        for _ in range(40):                            # the lock wants one press once everything has been heard
-            if ear.speed > .1:
-                break
-            ear.resume.publish(Empty())
-            spin(1.5, lambda: ear.speed > .1)
-        out["drives"] = ear.speed > .1
-        spin(3)
-        out |= look_inside([p.pid for p in started[:2]])
-        ear.on, began = True, time.monotonic()
-        while out["drives"] and (k < args.newcomers or running):
-            running = [p for p in running if p.poll() is None]
-            if k < args.newcomers and len(running) < args.together:
-                words = [sys.executable, __file__, "--newcomer", str(k)] + (["--crash"] if args.crash and k % 3 == 0 else [])
-                running.append(subprocess.Popen(words, env=plain, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-                k += 1
-            spin(.1)
-        spin(1)
-        out["seconds"] = round(time.monotonic() - began)
-        silences = [(a, b, t) for a, b, t in ear.silences if not any(c < b and a < d for c, d in ear.late)]
-        long = [(round(b - a, 3), t) for a, b, t in silences if b - a - CHAIN[t][1] > LONGEST]
-        silent = [t for t in CHAIN if time.monotonic() - ear.last.get(t, -math.inf) > 1]
-        moments = sorted(a for a, b, t in silences if b - a - CHAIN[t][1] > LONGEST)
-        out |= {"newcomers": k, "silences": len(long), "moments": sum(i == 0 or m - moments[i - 1] > .5 for i, m in enumerate(moments)), "longest": sorted(long)[-6:],
-                "longest_at_all_s": max((round(b - a, 3) for a, b, _ in silences), default=0.0), "check_itself_late_s": round(sum(b - a for a, b in ear.late), 1), "silent_topics": silent}
-        out["ok"] = (out["drives"] and not out["with_shared_memory"] and not out["beyond_this_computer"] and not long and not silent
-                     and out["check_itself_late_s"] < .05 * out["seconds"])      # too busy to hear anything is no pass
+        out = {"drives": cart.drives(), **look_inside(cart.launched), "newcomers": args.newcomers}
+        cart.ear.on, began = True, time.monotonic()
+        if out["drives"]:
+            cart.visited(args.newcomers, args.together, args.crash, plain)
+        out |= {"seconds": round(time.monotonic() - began), **silences(cart.ear)}
+        out["ok"] = passes(out)
     finally:
-        for p in burners + running:
-            p.kill()
-        for p in started:
-            os.killpg(p.pid, signal.SIGINT)
-        time.sleep(1.5)
-        for p in started:
-            if p.poll() is None:
-                os.killpg(p.pid, signal.SIGKILL)
+        cart.end()
     print(json.dumps(out), flush=True)
-    os._exit(not out.get("ok"))                        # rclpy can hang on the way out
+    os._exit(not out["ok"])                            # rclpy can hang on the way out
 
 
 if __name__ == "__main__":
