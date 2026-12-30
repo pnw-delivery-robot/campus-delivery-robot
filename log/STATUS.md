@@ -31,6 +31,7 @@ nothing about Unity.
 | Failure tests | working, **goal not met**: 15.8 % and 11.2 % of hard tests fail in two simulators, the goal is under 5 % ([report](../docs/reports/2026-12-25-failure-rate/README.md)) |
 | Ask the cart why it stopped | working on a pretend cart ([result](../docs/ideas/2026-12-25-ros-mcp.md)) |
 | Overview docs, agent skills, code checks, CI | working. GitHub does not protect `main` yet |
+| What the real cart still lacks | working: every reading with nobody to send it, on one page ([list](../docs/readings-the-cart-needs.md)) |
 | Computer setup | in progress: Linux checked, Mac partly, Windows not |
 | Team goals, decision logger | in progress: goals are GitHub issues; the logger reads the chat daily, and its first approved decision reached this log on 24 December |
 
