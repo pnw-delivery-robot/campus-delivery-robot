@@ -30,14 +30,14 @@ The circuit: [`wiring.md`](../docs/reports/2026-12-24-whole-cart-check/details/w
 
 The late ones: the driver asked for full voltage anyway, so the short changed nothing until it wanted less.
 
-Then the cart still rolls until K8, the relays and the brakes have acted (`test/sim_runaway.py`, loaded, 27.51 kg: the cart before 30 Dec 2026, not run again with the lighter one; one motor at full voltage, top 0.77 to 0.96 m/s). Metres of the faulty wheel from the fault to standstill, and how far the cart swings round; second figure: slow catch (0.35 s) and the slowest parts.
+Then the cart still rolls until K8, the relays and the brakes have acted (`test/sim_runaway.py`, loaded, 25.57 kg, one motor at full voltage, top 0.72 to 0.95 m/s; run again on 30 Dec 2026 for the lighter cart, which changed no figure by more than 2 cm). Metres of the faulty wheel from the fault to standstill, and how far the cart swings round; second figure: slow catch (0.35 s) and the slowest parts.
 
 | | From 0.55 m/s, flat | From rest, flat | From 0.55, down 1:12 |
 | --- | --- | --- | --- |
-| Pin left low after the last pulse (before) | 0.68 to 1.19 m, 65 to 113° | 0.59 to 1.10 m | 0.84 to 1.46 m |
-| **Pin left high (now, costs nothing)** | **0.48 to 0.81 m, 42 to 67°** | **0.39 to 0.71 m** | **0.62 to 1.03 m** |
-| Extra pin OFF, drawn, not in the code | 0.32 to 0.50 m, 17 to 27° | 0.20 to 0.41 m | 0.43 to 0.69 m |
-| Pin high, C1 10 mF instead of 22 | 0.45 to 0.78 m | 0.35 to 0.69 m | 0.55 to 0.94 m |
+| Pin left low after the last pulse (before) | 0.68 to 1.19 m, 65 to 113° | 0.59 to 1.10 m | 0.83 to 1.44 m |
+| **Pin left high (now, costs nothing)** | **0.48 to 0.80 m, 42 to 67°** | **0.39 to 0.72 m** | **0.60 to 1.01 m** |
+| Extra pin OFF, drawn, not in the code | 0.31 to 0.50 m, 17 to 27° | 0.21 to 0.41 m | 0.41 to 0.68 m |
+| Pin high, C1 10 mF instead of 22 | 0.44 to 0.78 m | 0.35 to 0.69 m | 0.54 to 0.92 m |
 
 - **Not good enough beside people:** half a metre and a 40° swing. Proposal: everyone 1.5 m away until test 15 says better.
 - **In the drawing since 25 Dec (pin OFF, Q3 on the control board), not yet used by this code:** a second Pi pin through 10k to a 2N3904 (**4.7k** from its base to 0 V, not 100k) that pulls K8's gate low through 100 ohm. High = K8 lets go in about 0.02 s. Broken, the pulses still open the loop, so the start test must try it before the program relies on it. Until then keep the pin low. With 100k a broken emitter wire would lift the gate to 2.3 V and **hold K8 in** just when it should let go; with 4.7k it is 0.5 V, under the 1 to 2 V it needs. Hand sum, for the bench.

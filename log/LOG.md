@@ -4,8 +4,9 @@
 Goal: Jih, 30 Dec: "update documentation, look for stale code". Pages that pull request 101 (the redrawn cart) left with the old one, and that no check can catch.
 Did: `cart_base/README.md` (the RoboClaw is the 2x15A, one brake alone only just balances, the runaway table is the heavier cart's, K12 has no message yet), `docs/sensors.md` and three skills (GPS is the
 LG290P, no camera in the first build, choose from `docs/parts-list.csv` and not from the old order plan). The CAD skill's list of 24 Dec is gone: all of it is drawn.
-Not done: `tools/campus_crowds/cart.py` still has the old half width (0.265 m) and clearance, and needs a new SUMO run; `cart_base/test/sim_runaway.py` was not run with the lighter cart.
-Evidence: words and one docstring only; `cart_base`'s 104 tests and the checks on links, sizes and speeds pass.
+The crowd simulation (`tools/campus_crowds/cart.py`) takes the cart's half width and braking from `params/cart.yaml` instead of two old copies (0.265 m, 2.5 m/s²).
+Evidence, simulation only: 60 class changes again, 0 stuck, middle trip 2.0 % slower than on an empty campus; old and new cart on the same campus agree within 0.1 %. `sim_runaway.py` again with the
+lighter cart: no figure moved by more than 2 cm. `cart_base`'s 104 tests and the checks on links, sizes and speeds pass.
 
 ## 2026-12-30 (three reviewers try to break the cart, and what tips it) · Claude, for Jih · cad/buy-once
 Goal: Jih, 30 Dec: "keep trying to break"; "i dont want the robot getting stuck or tipped".
