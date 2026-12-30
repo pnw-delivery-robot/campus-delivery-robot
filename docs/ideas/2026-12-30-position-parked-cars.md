@@ -68,9 +68,15 @@ turn). Work on those is separate from this. A cart that is stuck at an edge also
 in one point. Its GPS lies fill about 1.7 % of the time and half of them creep away by metres while the receiver still says 2 cm. Published drives in cities report wrong fixes 0.2 to 0.6 % of the time
 ([TEX-CUP](https://arxiv.org/abs/2201.11776)) and 2.4 % ([Humphreys](https://arxiv.org/abs/1906.09539)), mostly jumps of seconds; for the slow creep we found no measured example. The exam was not changed.
 
-WIDE
+**Over wide ranges.** 48 quick trips with every guess drawn anew, far past what we think is likely (`tools/position_trips/`, which leaves out tall lips and shoves): 40 arrive, 8 call a person while they are within
+0.8 m of the right place, none is sure of a wrong one. What the 8 have most in common is that the car parks on our list did not match the ones where cars stood: outlines were missing from it (p = 0.001) or up to
+3 m off. After that come the scatter of the GPS fixes and the size of its errors, both too weak in 48 trips to be sure of. How many cars had changed did not matter any more. So the list for January starts with
+where cars really stand.
 
-**What still fools it.** 124 planted faults on pieces of 60 m, ATTACKS
+**What still fools it.** 124 planted faults on pieces of 60 m, the same ones with the switches off and on: 33 arrive before and 72 after, 72 call a person before and 46 after, and **19 end sure of a wrong place before, 6 after**. Those six: pushed 1.4 m aside within
+seconds while GPS is gone (4) or wrong (1), and wheels that spin for 4 s while GPS is wrong (1). Somebody has to keep walking beside the cart.
+
+**What it costs the computer:** about 12 % more work for each lidar cloud (8.3 instead of 7.4 ms on the cloud computer). Not measured on a Pi.
 
 **Thrown away:** five smaller rules were taken out again because 16 of 16 test trips ended the same without them.
 
