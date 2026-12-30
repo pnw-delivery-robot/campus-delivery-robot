@@ -501,3 +501,10 @@ simulation only.
 Rejected: letting the AI back the cart off. Nothing looks behind the cart when it reverses.
 What this changes: D-015 put the rerouting on the Jetson. The rest of D-015 stays.
 Not measured: whether a Pi 5 can carry navigation and routing together.
+
+## D-034 · 2026-12-29 · The cart costs 3,500 USD in all, and is bought once (Jih)
+Everything counts inside it: both LiDARs, the stop circuit, a remote stop, cutting, and every tool the lab does not lend. Tax and shipping do not: the school buys.
+No brake and no stop is made cheaper to get there. On 30 Dec: the lab lends the tools, a band saw and a drill press.
+Picked for it: the LG290P GPS kit (not the ZED-F9P), the 15 Ah battery (not 20), a 130 mm foam block in the cargo box, aluminium from Zoro. The Jetson is hoped for as a loan. No camera in the first build.
+What this changes: plan v4 (D-017) and the 3,000 to 4,000 ceilings are out of date. `docs/parts-list.csv` is the list and `tools/budget_check.py` fails over the limit.
+What stays: the targets (23 kg, tipping 1.5, brakes 2), the 3D LiDAR (D-017), rubber casters (D-032; now a US shop's, not Blickle's), and every pick of a product stays provisional (D-031).

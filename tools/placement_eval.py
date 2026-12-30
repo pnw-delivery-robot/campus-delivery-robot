@@ -188,12 +188,13 @@ def layout_check(cart, comp):
         ("ToF right -> Pi", "I2C", run(mm(S["tof"]["poses"][1]), at["pi5"]), 0.5),
         ("IMU -> Pi", "I2C", run(mm(S["imu"]["pose"]), at["pi5"]), 0.5),
         ("RoboClaw -> Pi", "USB 2", run(at["roboclaw"], at["pi5"]), 1.0),
-        ("Pi <-> Jetson", "Ethernet", run(at["pi5"], at["jetson"]), 5.0),
-        *([("3D LiDAR -> Pi (through a USB-Ethernet adapter)", "Ethernet", run(mm(S["lidar3d"]["pose"]), at["pi5"]), 5.0)]
+        ("Pi <-> Jetson (its USB-C network link, not tried)", "USB 2", run(at["pi5"], at["jetson"]), 2.0),
+        ("GPS -> Pi", "USB 2", run(at["gnss"], at["pi5"]), 2.0),
+        *([("3D LiDAR -> Pi", "Ethernet", run(mm(S["lidar3d"]["pose"]), at["pi5"]), 5.0)]
           if S.get("lidar3d") else []),
         ("RoboClaw -> left motor and encoder", "motor + 5 V encoder", run(at["roboclaw"], motor["left"]), 1.5),
         ("RoboClaw -> right motor and encoder", "motor + 5 V encoder", run(at["roboclaw"], motor["right"]), 1.5),
-        ("battery -> main switch", "power", run(at["battery_20ah"], switch), 0.6),
+        ("battery -> main switch", "power", run(at["battery"], switch), 0.6),
         ("main switch -> fuse block", "power", run(switch, at["fuse_disconnect"]), 0.6),
         ("fuse block -> contactor", "power", run(at["fuse_disconnect"], at["estop_contactor"]), 0.6),
         ("contactor -> RoboClaw", "power", run(at["estop_contactor"], at["roboclaw"]), 0.6),
