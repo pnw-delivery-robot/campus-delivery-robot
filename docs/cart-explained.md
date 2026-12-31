@@ -11,8 +11,8 @@ One page for a new teammate: what it does, why each part is there, and how sure 
 | | | How we know |
 | --- | --- | --- |
 | Size | 757 x 554 x 868 mm | drawing |
-| Weight | 20.6 kg empty (limit 23), 5 kg of cargo | published weights and drawn volumes; about 2.6 kg guessed, the casters alone 2 kg |
-| Price | 3,410 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), 2,582 of it read at the shops on 30 and 31 Dec, 805 from their pages as stored earlier, 23 a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
+| Weight | 20.5 kg empty (limit 23), 5 kg of cargo | published weights and drawn volumes; about 2.6 kg guessed, the casters alone 2 kg |
+| Price | 3,407 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), 2,580 of it read at the shops on 30 and 31 Dec, 804 from their pages as stored earlier, 23 a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
 | Speed | 0.55 m/s, never over 0.60 | chosen: at more, simulated carts had no motor power left to steer |
 | Driving time | 1.8 h on the flat, 1.4 h up a steep ramp | calculated |
 
@@ -130,7 +130,7 @@ radio pair.
 
 - **Tested on real hardware: nothing.** Program tests run on a computer: motors, wheel sensors and stop circuit (`cart_base/`, 371), seeing and stopping (`cart_perception/`, 327), steering and position (`cart_navigation/`, 153), GPS, tilt and curb sensors (`cart_sensors/`, 246).
 - **Simulated:** driving the route, turning, curbs, furniture, shoves, faults. The trip exam of 30 Dec, with the cart's real software, lost 68 of 100 whole trips, 4 of them dangerous ([trip exam](reports/2026-12-30-trip-exam/README.md)). In the older frozen test of 25 Dec 11 to 16 % of the hard trips failed or were dangerous; the goal is under 5 % ([failure rate](reports/2026-12-25-failure-rate/README.md)). Both drove the cart from before the redrawing. The drawing of 26 Dec was tried on part of those trips and did no worse than that cart; the one of 30 Dec was tried on the 1,500 trips of 24 Dec and fails as often as the one before, about 12 of 100 ([the redrawn cart](reports/2026-12-30-cad-buy-once/README.md), [what tips it](reports/2026-12-30-cad-buy-once/tipping_and_edges.md)). If the walkways are as flat as Jih remembers them (nobody measured), about 95 of 100 simulated trips arrive alone, with steering that exists only in the simulators.
-- **Checked on the drawing:** 556 parts, none inside another; a tool reaches 176 of 184 screws (eight have no head drawn); everything drawn has a line on the shopping list; the stop circuit with one part broken at a time, and in pairs.
+- **Checked on the drawing:** 545 parts, none inside another; a tool reaches 169 of 177 screws (eight have no head drawn); everything drawn has a line on the shopping list; the stop circuit with one part broken at a time, and in pairs.
 - **Calculated:** weight, balance, tipping, brakes, motors, battery, arms ([30 Dec](reports/2026-12-30-cad-buy-once/README.md)).
 
 ## Not ready to build: what is left
@@ -145,7 +145,7 @@ radio pair.
 
 **Not good enough on paper:**
 
-- Two brakes hold 2.0 times what a steep ramp needs, just what we want, **with nothing to spare**: any extra weight and it is under, and with the cart standing askew on the ramp the brakes alone give about 1.7. The tyres should bring the rest, which test 13 has to show. One alone does not hold: with one dead, do not drive.
+- Two brakes hold 2.0 times what a steep ramp needs, just what we want, **with next to nothing to spare**: any extra weight and it is under, and with the cart standing askew on the ramp the brakes alone give about 1.7. The tyres should bring the rest, which test 13 has to show. One alone does not hold: with one dead, do not drive.
 - Tipping forward with badly placed cargo, braking down a steep ramp: 1.62 times the brakes, we want 1.5. **Without the foam block in the box it is 1.2.**
 - In simulation a runaway motor that is noticed in time is stopped in 0.3 to 0.5 m on the flat and up to 0.7 m down a steep ramp. **6 of 60 shorted motors were noticed late, and the worst wheel rolled 3 m first.** Keep everyone 1.5 m away, which does not cover that worst case.
 - A brake that stops holding on the way is not noticed: the watch for a rolling cart is written, not connected. Before the cart drives itself it tests both brakes standing, so far on a pretend cart only.

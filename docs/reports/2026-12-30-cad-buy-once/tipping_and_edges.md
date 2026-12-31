@@ -34,6 +34,8 @@ A short shove (0.3 s) takes about 105 N there. 5 kg of food adds 13 N or so. Gri
 
 So the redrawn cart goes over with about a tenth less push than the one before. The two back sensors and the holes made for them change nothing. Looked for something light and cheap that raises it, found nothing worth buying: small wheels beside the rear corners touch the ground too late (0 to 7 N more, 0.3 kg, and the brakes fall to 1.98), casters 9 mm further out give 1.4 N, drive wheels 20 mm further out on each side 3 N.
 
+Twelve screws fewer (20.53 kg, 31 Dec) take 0.1 to 0.2 N off each.
+
 **Off a kerb,** one wheel first ([`drops.py`](sims/drops.py)); the trips above have edges and bumps, no drops:
 
 | Drop | Forwards at 0.55 m/s, met at 10 to 45 degrees | Backwards at 0.2 m/s, 10 to 45 degrees |
