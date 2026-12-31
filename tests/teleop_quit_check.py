@@ -27,13 +27,8 @@ from pretend_laptop import Laptop
 TOOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "wasd_teleop.py")
 
 
-def run(node, how: str, raw: bool) -> dict:
-    topic = "/cmd_vel" if raw else "/cmd_vel_key"
-    seen: list[tuple[float, float]] = []
-    sub = node.create_subscription(Twist, topic, lambda m: seen.append((time.time(), m.linear.x)), 50)
-    laptop = Laptop()
-    before = termios.tcgetattr(laptop.program)
-    p = laptop.start(sys.executable, TOOL, *(["--raw"] if raw else []), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+def drive(node, sub, laptop):
+    """W held for 1.5 s, once everything is up"""
     t0 = time.time()
     # on a busy computer the program takes its time to start, and ROS up to 2 s to bring the two together
     while not (b"The keys drive" in laptop.shown and sub.get_publisher_count()) and time.time() - t0 < 20:
@@ -42,6 +37,16 @@ def run(node, how: str, raw: bool) -> dict:
     while time.time() - t0 < 2.5:
         rclpy.spin_once(node, timeout_sec=0.05)
         laptop.hold("w" if time.time() - t0 < 1.5 else "")
+
+
+def run(node, how: str, raw: bool) -> dict:
+    topic = "/cmd_vel" if raw else "/cmd_vel_key"
+    seen: list[tuple[float, float]] = []
+    sub = node.create_subscription(Twist, topic, lambda m: seen.append((time.time(), m.linear.x)), 50)
+    laptop = Laptop()
+    before = termios.tcgetattr(laptop.program)
+    p = laptop.start(sys.executable, TOOL, *(["--raw"] if raw else []), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    drive(node, sub, laptop)
     if how == "ctrl-c":
         os.killpg(p.pid, signal.SIGINT)                # what a terminal does on Ctrl-C
     else:
