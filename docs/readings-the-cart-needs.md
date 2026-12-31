@@ -28,7 +28,7 @@ within 0.05 s (not tried: `/joy`). The rates are what the programs were tested w
 | `/walk_map`, `/walk_map_wide` | `route_feed`, Nav2's two maps | sent once and kept; never | made from the campus map, `cart_navigation` | written, not tested on hardware; off unless started with `walk_maps:=true` ([how](../cart_navigation/README.md#the-walk-map)) |
 | `/route` | `route_feed` | before each piece of a trip; never | `route_sender` in `cart_navigation`, from the route graph | written, not tested on hardware; off unless started with `send_route:=true` ([how](../cart_navigation/README.md#the-route)) |
 | `/joy` | `hand_drive` | 20 a second; 0.2 s, only while driving by pad | the gamepad, with `gamepad:=true` and after `tools/check_pad.py` | ready-made (`joy`), started by our launch file; no real pad tried |
-| `/cmd_vel_key`, `/drive/resume` | the mux, `hand_drive` | only when a person wants something | `tools/wasd_teleop.py` on a laptop; Start on the pad does the second too | written, not tested on hardware |
+| `/cmd_vel_key`, `/drive/resume` | the mux, `hand_drive` | only when a person wants something | `tools/wasd_teleop.py`, on the cart through `ssh` from a laptop; Start on the pad does the second too | written, not tested on hardware |
 | `/drive/hold`: a stop button on a laptop, not the emergency stop | `hand_drive` | never | `route_sender`, after each trip, and `wheels`, when somebody presses Start without the remote stop; no button on a laptop yet | half written |
 | `/camera/image` | `camera_fusion` | never | no camera is planned: start perception with `ai:=false` | left out |
 
