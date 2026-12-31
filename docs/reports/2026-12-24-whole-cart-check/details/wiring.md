@@ -464,6 +464,11 @@ Somebody is in the building while it charges. Do not charge a battery that is sw
 | "the loop closed without the green button ..." | the green button stuck or pressed too early, or K4 stuck |
 | "no pre-charge: F14 blown, or R1 or D6 open" | as it says; look at F14 first |
 | "a brake coil has current while stopped: S5 stuck, or both K9 and K11" | also K11's pole 1 bridged together with a second fault |
+| "K8 or K11 is closed without pulses ... Or the board lets go too slowly ..." | since 31 Dec the pulses alone are tested with the pin low: C20 and C21 both shorted, perhaps R22 or R42 open (0.9 s on paper, just at the limit) |
+| "the brakes had current and the motor board stayed stopped ..." | S5 was held to push by hand: nothing is wrong. After green: K5, K7, their wires, or their supply (F8, D16, Z1) |
+| "the brakes opened, but the motors have no power ..." | F2 blown, K1 or its coil's wire |
+| "stop circuit open, but a brake coil still has current ..." | S5 held or jammed: **then the brakes stay open**. Or both K9 and K11, or a silent sensor |
+| "a brake coil's current sensor gave no answer ..." | the sensors' two wires to the Pi |
 
 **The test before every start and after every stop** (about 5 to 20 s, brakes clamped): pulses off, on, off, on. It names K8, K1, D1, K4 or the green button stuck, R1 or D6 open, and a brake coil that has current while stopped. Then the white lamp stays on: press green. If K4 or the green button is stuck, the brakes open for about half a second before the Pi opens the loop: **start on level ground**.
 
