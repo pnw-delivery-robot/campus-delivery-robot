@@ -274,7 +274,7 @@ def checks(c):
     os.killpg(idle.pid, signal.SIGINT)
     idle.wait(10)
 
-    wheels = c.start(*launch, "drive:=true")
+    wheels = c.start(*launch, "drive:=true", "remote_stop:=true")      # no hand_drive here
     c.ready()
     good_drive(c, wheels)
     red_button(c)
