@@ -5,8 +5,8 @@ Jih, 29 Dec: 3,500 USD in all, stop circuit, cutting and tools included, no tax 
 
 | | Before (27 Dec) | Now | Aim |
 | --- | --- | --- | --- |
-| Price of everything | about 4,000, cutting and tools not in it | **3,352 USD:** 2,756 read at the shops on 30 and 31 Dec, 574 from their pages as stored earlier, 22 a guess | 3,500 |
-| Empty weight | 22.51 kg | **20.31 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
+| Price of everything | about 4,000, cutting and tools not in it | **3,380 USD:** 2,775 read at the shops on 30 and 31 Dec, 582 from their pages as stored earlier, 23 a guess | 3,500 |
+| Empty weight | 22.51 kg | **20.32 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
 | Tipping: badly placed food behind the block, hard stop down a 1:12 ramp | 1.12 | **1.63** | 1.5 |
 | Two brakes holding the full cart on 1:12 | 1.86 | **2.02, 0.25 kg to spare** as long as a caster weighs 1.0 kg. Standing askew on the ramp about 1.7 by the brakes alone; the tyres' scrub should bring the rest: test 13 | 2 |
 | One brake alone | 0.93 | 1.01: does not hold | - |
@@ -46,7 +46,7 @@ On hold (Jih). If it comes: both casters (41), the motor controller, which is to
 | 2 | **The filed hub holds on the motor's shaft** | the drive side is drawn again | test 0a |
 | 3 | **The motor's shaft stands a sideways skid**; its steel is published nowhere | a new axle, a new drive side | test 0 |
 | 4 | **The radio stop exists on paper only** (Electrical, 30 Dec): it is to cover a lost signal while the cart drives itself. No radio, no ESP32 was tried | nobody may let it drive itself | Electrical, before the first drive by itself |
-| 5 | **The casters weigh 1.0 kg each**; the shop gives no weight. A reseller prints 1.12 kg for one in its box, so it cannot be more (read 31 Dec) | up to **1.12 kg each** the brakes still hold 2.0 times; without the borrowed Jetson up to 1.22 | the scale, on the day they come. Heavier: leave the Jetson off, or the Tente 2470PJP150P52 (same holes, price only on request) |
+| 5 | **The casters weigh 1.0 kg each**; the shop gives no weight. A reseller prints 1.12 kg for one in its box, so it cannot be more (read 31 Dec) | up to **1.12 kg each** the brakes still hold 2.0 times; without the borrowed Jetson up to 1.21 | the scale, on the day they come. Heavier: leave the Jetson off, or the Tente 2470PJP150P52 (same holes, price only on request) |
 | 6 | The rail's slot, bore and strength; the nuts and brackets that go with it. No maker's name, no figures | other rail or brackets (about 60 USD), before sawing | tests 2 and 2b |
 | 7 | The anti-tip wheels, sawn by us: 179 kg standing by our sum, no rating | they crack in the first real shove | press one in the vice; test 14 |
 | 8 | The three circuit boards and the wiring: go to electrical for review; some part shapes guessed. Tray, lid and switch panel are cut last. **A warm cart may not start again when its battery is below about 12.4 V:** warm relays need more voltage (three better diodes are in, 0.5 V gained) | it stands until it cools or is charged: it fails on the safe side | the bench, `wiring.md` section 9 |
@@ -54,7 +54,7 @@ On hold (Jih). If it comes: both casters (41), the motor controller, which is to
 | 9b | **How hard people push or lean on it** | a steady 60 to 85 N (6 to 9 kg) sideways at the box's rim tips it ([study](tipping_and_edges.md)) | a person beside it, the label "do not lean, sit or climb" |
 | 10 | The GPS antenna's size, holes and bands | another antenna, 78 USD | when it comes |
 | 11 | The foam block stays in the box, nothing on top of it | tipping 1.19 or 1.26 instead of 1.62 | the words on it, and a look before each drive |
-| 12 | 574 USD come from shop pages stored before 30 Dec, 22 are a guess | the 148 left cover a small rise, not a big surprise: stronger brakes, if test 0a asks for them, are about 325 more and would go over | the orders |
+| 12 | 582 USD come from shop pages stored before 30 Dec, 23 are a guess | the 120 left cover a small rise, not a big surprise: stronger brakes, if test 0a asks for them, are about 325 more and would go over | the orders |
 | 13 | The stop's soft start, capacitor C1. If it fails, brakes and resistors act together: 3.1 to 4.4 m/s2 on the flat, by how heavy the motors' insides turn, and badly placed food tips it from 4.35. Close: the small front wheels must catch it | a pitch forward onto the small wheels | test 13, and the Pi times every stop |
 
 ## 31 December: near sensors at the back
@@ -63,7 +63,7 @@ Jih, 31 Dec: ultrasonic sensors at the back, so that the cart does not back into
 
 - **Room for them, 109 g:** a 36.5 mm hole in each front arm, each of their webs, the three plates behind the 3D LiDAR, the stop button's shelf and the GPS plate. Same hole saw as the drive plates. Finite elements before and after: front arm 1.44 to 1.39 times its limit (one arm alone, wheel pushed up and in with 800 N), lidar plates 7.0 to 6.7 and 0.06 mm softer at 50 N. Thrown out: a second hole in the arms (2.2 times weaker), any hole in the drive plates (12 to 18 % softer).
 - **They weigh 88 g with holders, converter and cable if one sensor is 22 g: a guess from its size.** Up to 40 g each fits since the twelve screws below are gone.
-- **The money does not cover everything:** if the curb sensors fail in the sun, their fallback (136 USD) and these two leave 13 USD of the 3,500 (43 over it until the attack rounds below). So that test still comes first.
+- **The money does not cover everything:** if the curb sensors fail in the sun, their fallback costs 136 USD and only 120 are left, so it is 16 over the 3,500 (31 December, once the wiring's last parts were counted). Then something else has to go or get cheaper. So that test still comes first.
 
 ## 31 December: twelve screws fewer
 
@@ -86,10 +86,10 @@ Asked for by Jih. Agents who had built none of it attacked the build, the streng
 | Parts drawn | 545 | 518 |
 | Screws | 177 | 167 |
 | Build steps after sawing | 10 | 9 |
-| Weight | 20.53 kg | 20.31 kg |
+| Weight | 20.53 kg | 20.32 kg |
 | Brakes, full cart on 1:12 | 2.00, 44 g to spare | 2.02, 0.25 kg to spare |
 | Tipping | 1.62 | 1.63 |
-| Price | 3,407 USD | 3,352 USD |
+| Price | 3,407 USD | 3,380 USD |
 
 - **The curb sensors look straight ahead, 91 mm inside the tyres.** A kerb met almost along it (10 degrees or less) goes under a tyre first. Turned 18 degrees outward they caught it, but the simulated cart then drove into 32 of 180 holes 30 to 40 cm wide in the casters' track, 1 of 180 straight ahead. Both at once needs a third sensor in the middle; that is tried on a branch of its own. Until then: whoever walks beside it watches kerbs along the path.
 - **Gone:** two of four battery stops (the front post is the front one) and the long holes they could slide in, four corner brackets, two rear floor screws, two stops behind the foam block, eight small sleeves, one splash cover, edge trim and rubber rings that did not fit our sheet, one length each of M3, M5 and M6 screw.
