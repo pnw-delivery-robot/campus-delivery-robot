@@ -46,7 +46,8 @@ with. `main` has moved since, the route's map too.
 - **Pull request 127** at `afea50b`, `slab_edges` on, with its own limits for this cart: 20 mm up, 40 mm down. The exam's rule for edges is fitted on the old cart, which got over higher ones. So a stop at a step up of 20 to 28 mm is told
   by itself: it may cost trips here that it would not cost on the redrawn cart, or the other way round.
 - **Pull request 131** at `a1e0f1c`: one setting, 0.10 m in place of 0.03 m round the cart's outline.
-- **The guard** when it is merged, by the same rule.
+- **The guard, pull request 143,** at `1ff1504ff`, from its own branch before it is merged, so that Jih's word on it can rest on these drives. The two ultrasonic sensors at the back are not in it: they are not fitted
+  (`near.fitted: false`), and the exam has none. It is driven after 127 and 131. (Changed on 31 December at 08:55 UTC, before its first drive; until then the line said "when it is merged".)
 
 127 and 131 are driven in turns, 80 drives. Each is judged by itself. Trips made worse and dangerous ones are told one by one.
 
