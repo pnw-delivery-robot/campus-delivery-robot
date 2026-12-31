@@ -201,6 +201,10 @@ jobs:
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}
         run: source install/setup.bash && python tests/route_start_order_check.py && python tests/route_start_check.py
+      - name: The brakes are tested before the cart drives by itself, and one that does not hold is found
+        if: steps.diff.outputs.run == 'true'
+        shell: bash -eo pipefail -l {0}
+        run: source install/setup.bash && python tests/brake_test_check.py
       - name: The cart gets its route, waits for Start, and stays out of the stretches a person drives
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}

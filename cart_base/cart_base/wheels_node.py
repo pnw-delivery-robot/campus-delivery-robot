@@ -3,6 +3,7 @@
 In:  /imu           the tilt sensor's orientation and yaw rate (sensor_msgs/Imu, 100 Hz)
      /cmd_vel       only with drive:=true, from the safety monitor and nobody else (geometry_msgs/Twist)
      /drive/mode    only with drive:=true, hand_drive's word on who drives: by itself only after the brake test (std_msgs/String)
+     /cmd_vel_key   only with drive:=true: that somebody drives from the keyboard, not what it says (geometry_msgs/Twist)
      /perception/safety   only with drive:=true: the brake test pushes only with nothing in front (std_msgs/String)
 Out: /odom          distance by the wheels, heading by the gyro, 20 Hz (nav_msgs/Odometry, odom -> base_link), stamped when the counts were read
      /tf            the same as a transform
@@ -70,6 +71,7 @@ class WheelsNode(Node):
         if drive:
             self.create_subscription(Twist, "/cmd_vel", lambda m: self.wheels.command(m.linear.x, m.angular.z), 1)
             self.create_subscription(String, "/drive/mode", lambda m: self.wheels.mode(m.data), 1)
+            self.create_subscription(Twist, "/cmd_vel_key", lambda _: self.wheels.key(), 1)
             self.create_subscription(String, "/perception/safety", lambda m: self.wheels.safety(m.data), 1)
             self.hold, self.held_at = self.create_publisher(Empty, "/drive/hold", 10), -math.inf
             self.create_service(Trigger, "/wheels/test_brakes", self._test_brakes)

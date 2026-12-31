@@ -83,11 +83,14 @@ def test_nor_when_the_test_could_not_begin():
     assert c.board.way - way < .005 and not c.w.go
 
 
-def test_the_keyboard_has_the_cart_half_a_second_after_the_lock():
+def test_while_it_is_locked_only_the_keyboard_drives():
     c = cart()
+    assert drives(c) < .001, "not auto, and nobody at the gamepad or the keyboard: whose command is that?"
+    c.run(1)
     c.who = "auto"
     c.run(1, lambda: c.who == "hold:asked")
-    c.run(.6)
+    c.keys = True
+    c.run(.1)
     assert c.w.test and drives(c) > .2 and c.w.brakes == "not tested: somebody drove meanwhile"
 
 

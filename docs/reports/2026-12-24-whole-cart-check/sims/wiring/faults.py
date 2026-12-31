@@ -257,7 +257,7 @@ FOUND_BY = {
     "F14 short": (LOOK, "works as before, but the thin B+ wire and track are unprotected"),
     "K10a short": ("start test of the brakes", "left coil keeps its current"), "K10b short": ("start test of the brakes", "right coil keeps its current"),
     "K10 coil open": ("start test of the brakes", "both coils keep their current"), "Q4 open": ("start test of the brakes", "both coils keep their current"), "D17 open": ("start test of the brakes", "both coils keep their current"),
-    "BRL driver short": ("start test of the brakes", "one brake told off keeps its current (StartTest in brake_watch.py)"),
+    "BRL driver short": ("start test of the brakes", "one brake told off keeps its current (BrakeTest in brake_test.py)"),
     "BRR driver short": ("start test of the brakes", "as the left one"),
 }
 # with the DRV110 option only: the drivers keep the coils off before the start, so the start test sees no coil current through a bridged K9

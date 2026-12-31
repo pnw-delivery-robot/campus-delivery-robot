@@ -7,7 +7,7 @@ A push against a clamped brake says nothing alone: casters that stand askew hold
   3. brakes OPEN again: it turns again, as easily as before. So the sensor still lives and nothing that is still there held the wheel meanwhile.
 The left side to its end, then the right one: a push on one wheel turns the casters so that the other wheel is harder to turn.
 NOT SEEN: a hand that holds the cart back only while the brakes are clamped, and lets go before 3. Hence "hands off". Nor how a brake holds backwards.
-LOAD is what the brake has shown to hold, whatever the slope and the cargo: 1.36 A, 1.4 N.m by the motor's sheet (1.0 to 1.65 with its spread and a reading 10 % off).
+LOAD is what the brake has shown to hold, whatever the slope and the cargo: 1.36 A, 1.4 N.m by the motor's sheet (1.05 to 1.65 with its spread and a reading 10 % off).
 A loaded cart on 1:12 needs 1.0 of each brake. A healthy one has 1.8 to 2.4, so the push does not make it slip; one below 1.8 may be called dead.
 
 Forward only, never back. In all the cart moves some centimetres. BrakeTest only thinks: wheels.py runs it, right after each tick of the driver.

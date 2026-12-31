@@ -222,9 +222,7 @@ class Driver:
         v, w = self.cmd if go else (0.0, 0.0)
         s.slowed = self._limit(max(-c.v_max, min(c.v_max, v)), w, dt, go)
         target = (0.0, 0.0) if self.wheel_off else (self.v - self.w * c.track / 2, self.v + self.w * c.track / 2)
-        if self.wheel_off or not self.started or self.fault:
-            self.push = None
-        sent = self._send_off() if self.wheel_off else self._send_push(*self.push) if self.push else self._send(target)       # FIRST: the stop goes out whatever the reads do later
+        sent = self._send_word(target)                  # FIRST: the stop goes out whatever the reads do later
         s.target = target
         got, asked, faults, all_read = self._read_all(t, s) if sent else (None, t, [], False)
         s.odom_ok = self._odometry(got, asked, s)
@@ -334,6 +332,12 @@ class Driver:
 
     def _send_off(self):
         return self.link.write(DUTY_BOTH, struct.pack(">hh", 0, 0))
+
+    def _send_word(self, target):
+        """Motors off after a wheel fault, the brake test's push, or the two speeds"""
+        if self.wheel_off or not self.started or self.fault:
+            self.push = None
+        return self._send_off() if self.wheel_off else self._send_push(*self.push) if self.push else self._send(target)
 
     def _send_push(self, side, duty):
         other = 1 - side

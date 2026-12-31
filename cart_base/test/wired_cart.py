@@ -187,7 +187,7 @@ class WiredCart:
         self.loop = StopLoop(Pins(self.board))
         self.w = Wheels(lambda: self.board, Config.from_params(CART), lambda: (1.8e9 + self.board.now, self.board.now), True, self.loop)
         self.ask, self.hung, self.tilt = (0.0, 0.0), False, False          # tilt: the tilt sensor sends its heading
-        self.who, self.safety = "hand:walk", "clear"    # what hand_drive and the safety monitor say
+        self.who, self.safety, self.keys = "hand:walk", "clear", False           # what hand_drive and the safety monitor say; somebody is at the keyboard
 
     def _tilt(self):
         if self.tilt:
@@ -201,6 +201,8 @@ class WiredCart:
             if not self.hung:
                 self.w.mode(self.who)
                 self.w.safety(self.safety)
+                if self.keys:
+                    self.w.key()
                 self.w.command(*self.ask)
                 self.w.tick()
             self.board.step(max(DT, .025 - (self.board.now - began)))

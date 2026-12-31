@@ -69,11 +69,8 @@ class BrakedBoard(WiredBoard):
         """N.m of a clamped brake"""
         return self.brake[i]
 
-    def _step(self, dt):
-        self.now += dt
-        self._circuit(dt)
-        if self.timeout and self.now - self.last_rx > self.timeout / 10:
-            self.target, self.timed_out = [0, 0], True
+    def _loads(self, dt):
+        """N.m at each wheel: what turns it, and what holds it"""
         torque, hold = [], []
         for i in (0, 1):
             shut = (self.clamped or self.k10 and self.k10_works[i] and self.k4) and not self.sticks_open[i]
@@ -88,6 +85,14 @@ class BrakedBoard(WiredBoard):
             if still:                                   # the motor turns through the play before it moves anything
                 free = math.copysign(max(0.0, abs(motor) - self.rubs[i]), motor)
                 self.gap[i] = max(-self.play[i] / 2, min(self.play[i] / 2, self.gap[i] + 6 * free * dt))
+        return torque, hold
+
+    def _step(self, dt):
+        self.now += dt
+        self._circuit(dt)
+        if self.timeout and self.now - self.last_rx > self.timeout / 10:
+            self.target, self.timed_out = [0, 0], True
+        torque, hold = self._loads(dt)
         f = [(q - math.copysign(h, x)) / R if abs(x) > 1e-3 else math.copysign(max(0.0, abs(q) - h), q) / R for q, h, x in zip(torque, hold, self.v)]
         m, j = self.mass + 2 * ROTOR / R ** 2, YAW_I + ROTOR / R ** 2 * T ** 2 / 2
         a, b = (f[0] + f[1]) / m, (f[1] - f[0]) * T / 2 / j
@@ -166,22 +171,25 @@ def one(job):
                 force=c.board.most_force, faulted=c.w.driver.fault, drives=c.w.go)
 
 
+def row(r):
+    why = {}
+    for x in r:
+        if not x["passed"] and not x["dead"]:
+            w = x["words"].split(":")[1][:60]
+            why[w] = why.get(w, 0) + 1
+    most = {name: max(x[name] for x in r) for name in ("s", "way", "back", "force")}
+    dead = [x for x in r if x["dead"]]
+    return dict(passed=sum(x["passed"] for x in r), named_dead=len(dead), wrong_side=sum(x["side"] not in x["words"] for x in dead), not_tested=why,
+                longest_s=round(most["s"], 1), usual_s=round(sorted(x["s"] for x in r)[len(r) // 2], 1), farthest_cm=round(100 * most["way"], 1), back_cm=round(100 * most["back"], 1),
+                most_newton=round(most["force"]), drives=sum(x["drives"] for x in r), faults=sorted({x["faulted"] for x in r if x["faulted"]}))
+
+
 def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 200
-    out = {}
     with Pool() as pool:
         for casters in ("straight", "any way")[:1 if "--quick" in sys.argv else 2]:
             for fault in FAULTS:
-                r = pool.map(one, [(fault, casters, i) for i in range(n)], chunksize=4)
-                why = {}
-                for x in r:
-                    if not x["passed"] and not x["dead"]:
-                        w = x["words"].split(":")[1][:60]
-                        why[w] = why.get(w, 0) + 1
-                out[f"{fault}, casters {casters}"] = dict(passed=sum(x["passed"] for x in r), named_dead=sum(x["dead"] for x in r), wrong_side=sum(x["dead"] and x["side"] not in x["words"] for x in r),
-                    not_tested=why, longest_s=round(max(x["s"] for x in r), 1), usual_s=round(sorted(x["s"] for x in r)[n // 2], 1), farthest_cm=round(100 * max(x["way"] for x in r), 1),
-                    back_cm=round(100 * max(x["back"] for x in r), 1), most_newton=round(max(x["force"] for x in r)), drives=sum(x["drives"] for x in r), faults=sorted({x["faulted"] for x in r if x["faulted"]}))
-                print(f"{fault}, casters {casters}, of {n}:", json.dumps(out[f"{fault}, casters {casters}"]), flush=True)
+                print(f"{fault}, casters {casters}, of {n}:", json.dumps(row(pool.map(one, [(fault, casters, i) for i in range(n)], chunksize=4))), flush=True)
 
 
 if __name__ == "__main__":
