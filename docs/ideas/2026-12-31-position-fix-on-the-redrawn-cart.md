@@ -49,6 +49,10 @@ with. `main` has moved since, the route's map too.
 - **The guard, pull request 143,** at `1ff1504ff`, from its own branch before it is merged, so that Jih's word on it can rest on these drives. The two ultrasonic sensors at the back are not in it: they are not fitted
   (`near.fitted: false`), and the exam has none. It is driven after 127 and 131. (Changed on 31 December at 08:55 UTC, before its first drive; until then the line said "when it is merged".)
 
+**Added at 09:05 UTC, when 13 of the 80 drives with 127 and 131 had ended:** trip 8505 was lost after 5 m with either change, over the position, 5 cm from where the cart was. The change cannot be the reason, because neither touches
+the position program: it took the cart for pushed while GPS was not yet exact. With the same position program alone the trip had arrived. So every trip that ends differently with a change than without it, cured or lost, is driven
+once more with both sides. The lines are judged on the first drives, as planned. The second ones are told beside them.
+
 127 and 131 are driven in turns, 80 drives. Each is judged by itself. Trips made worse and dangerous ones are told one by one.
 
 ## The redrawn cart beside the old one, in single tests
