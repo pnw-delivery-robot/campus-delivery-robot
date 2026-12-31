@@ -53,7 +53,8 @@ def programs(context):
              parameters=[sim, {"unsure_for": ParameterValue(LaunchConfiguration("unsure_for"), value_type=float)}]),
         *([Node(package="cart_navigation", executable="edge_guide", respawn=True,
                 parameters=[sim, {"mount": [float(v) for v in lidar], "front": float(foot["x_max"]),
-                                  "climbs": float(LaunchConfiguration("edge_climbs").perform(context))}])] if edges else []),
+                                  "climbs": float(LaunchConfiguration("edge_climbs").perform(context)),
+                                  "drops": float(LaunchConfiguration("edge_drops").perform(context))}])] if edges else []),
         *(Node(package=package, executable=executable, parameters=[f.name, sim],
                remappings=[("cmd_vel", "cmd_vel_nav")] if executable == "controller_server" else [])
           for package, executable in NAV2),
@@ -70,5 +71,7 @@ def generate_launch_description():
         DeclareLaunchArgument("slab_edges", default_value="false"),      # true: go round edges between slabs (edge_guide.py). Never on the real cart yet
         DeclareLaunchArgument("edge_climbs", default_value="0.020"),     # m, the step up the cart takes at its usual speed: CAD's simulation of the
                                                                          # cart in params/cart.yaml. The trip exam's cart is the one before it: 0.028
+        DeclareLaunchArgument("edge_drops", default_value="0.040"),      # m, the step down over the whole walk it takes: at 0.050 it neither tips
+                                                                         # nor hangs in simulation (docs/reports/2026-12-30-slab-edges/steps_down.py)
         OpaqueFunction(function=programs),
     ])

@@ -5,6 +5,9 @@
 In the [trip exam](../2026-12-30-trip-exam/README.md) raised and sunken slabs ended 23 of 100 trips, more than anything else. Jih, 30 December: "i dont want the
 robot getting stuck or tipped".
 
+> **Repaired on 31 December.** Sixty whole trips driven by somebody else showed a fault in the first version: it stopped for good at steps down that the cart takes. The
+> tables here are the first version's; what changed, with its own numbers, is under [Steps down, repaired](#steps-down-repaired-31-december).
+
 ## The answer
 
 Yes, where part of the walk is level. That was 6 of the 23 lost trips. In 11 more the edge covers the whole walk and is too much for the cart: it now stops short of it and calls a
@@ -41,7 +44,11 @@ The walls go to the planner's and the controller's maps and nowhere else. The co
 
 What the cart takes at its usual speed is a setting, `edge_climbs`. **These drives were made with the exam's cart, the one before 30 December's redraw: 28 mm up.** CAD's
 simulation gives the redrawn cart 20 mm, so that is what the program starts with now. That cart will go round more edges, and call a person at more of them. It was not driven
-here. Down it is 24 mm for both: deeper, and the curb sensors rightly call it a drop.
+here. Down it was 24 mm for both. That was wrong: see the next part.
+
+## Steps down, repaired (31 December)
+
+REPAIR
 
 ## What was tried
 

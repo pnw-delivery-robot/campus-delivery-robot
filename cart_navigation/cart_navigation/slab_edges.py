@@ -14,6 +14,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from cart_navigation.sunken import BEFORE, BEHIND, SURE, beside_things, rise_behind
+
 NEAR, FAR, SIDE = 0.25, 5.5, 1.65                      # m in front of the drive axle and to each side: the ground that is looked at
 FLAT, DEEP = 0.10, 0.40                                # m over and under the ground's plane: a point farther off is not ground
 KEEP = 26                                              # turns that are remembered, about 5 s
@@ -23,6 +25,7 @@ GROUP = 4                                              # turns that are piled up
 REACH = 7                                              # bins on each side of a line that are compared: 0.35 m
 BESIDE = 3                                             # strips beside an edge, as far as they are in view, that must be level to call it an end
 ANGLES = np.radians(np.arange(-60, 61, 5))             # how an edge can lie to the cart's heading
+DEEP_ENOUGH = 0.018                                    # m: behind a step down of this and more it is asked whether the ground rises again
 MISSED = 5                                             # looks that should have shown an edge and did not, after which it is gone
 JUMPED = 0.5                                           # m between two turns: the wheels' program began anew
 WOBBLY = 1.3                                           # times the usual roughness: such a turn is left out
@@ -41,6 +44,8 @@ class Edge:
     level_left: bool = False                           # the ground beyond its left end was seen and has no step there
     level_right: bool = False
     seen: int = 1                                      # looks that found it
+    rises: float = 0.0                                 # m that the ground comes up again within 3 m behind a step down: a sunken slab, a gutter
+    rose: int = 0                                      # looks that said so, less those that didn't, 4 at most. It counts from 2
     missed: int = 0                                    # looks in a row that should have and did not
 
 
@@ -74,7 +79,25 @@ class SlabEdges:
         if self.count % AFTER or not self.turns:
             return False
         self._remember(self._look(pose), pose)
+        for e in self.edges:
+            if e.height < -DEEP_ENOUGH and (e.x - pose[0]) * math.cos(e.normal) + (e.y - pose[1]) * math.sin(e.normal) > NEAR:
+                self._ask_behind(e)
         return True
+
+    def _ask_behind(self, e: Edge) -> None:
+        """How far does the ground come up again behind this step down?"""
+        q = np.vstack(self.turns)
+        group = np.repeat([(len(self.turns) - 1 - k) // GROUP for k in range(len(self.turns))], [len(t) for t in self.turns])
+        c, s = math.cos(e.normal), math.sin(e.normal)
+        u, v = (q[:, 0] - e.x) * c + (q[:, 1] - e.y) * s, -(q[:, 0] - e.x) * s + (q[:, 1] - e.y) * c
+        there = (v > e.right) & (v < e.left) & (u > -BEFORE) & (u < BEHIND)
+        u, v, q, group = u[there], v[there], q[there], group[there]
+        ground = (q[:, 3] == 0) & ~beside_things(u, v, (q[:, 3] > 0) & (q[:, 2] > 0))
+        rise, sure = rise_behind(u[ground], v[ground], q[ground, 2], group[ground])
+        if sure > SURE:
+            e.rises, e.rose = (e.rises + rise) / 2 if e.rose else rise, min(e.rose + 1, 4)
+        else:
+            e.rose = max(e.rose - 1, 0)
 
     @staticmethod
     def _flatten(p: np.ndarray, pose) -> tuple[np.ndarray, float]:
