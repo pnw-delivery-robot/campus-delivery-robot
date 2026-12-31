@@ -35,6 +35,8 @@ class BrakedBoard(WiredBoard):
         self.one = [None, None]                         # duty that one motor was told by itself
         self.most_force = 0.0
 
+    battery = 13.0
+
     def carry_out(self, cmd, p):
         if cmd in (32, 33):
             self.one[cmd - 32] = struct.unpack(">h", p)[0] / 32767
@@ -55,9 +57,17 @@ class BrakedBoard(WiredBoard):
         duty = self.one[i] if self.one[i] is not None and not self.timed_out else 0.0 if self.one[i] is not None else self._duty(i, dt)
         if self.one[i] is not None:
             self.sum[i] = self.ref[i] = 0.0
-        amps = max(-6.0, min(6.0, (duty * 13.0 - KE * w) / self.ohm[i]))
-        self.given[i], self.current[i] = (amps * self.ohm[i] + KE * w) / 13.0, amps
+        amps = max(-6.0, min(6.0, (duty * self.battery - KE * w) / self.ohm[i]))
+        self.given[i], self.current[i] = (amps * self.ohm[i] + KE * w) / self.battery, amps
         return amps
+
+    def casters(self, i):
+        """N.m with which they hold this wheel"""
+        return self.askew[i] * math.exp(-self.gone[i] / .02)
+
+    def holds(self, i, dt):
+        """N.m of a clamped brake"""
+        return self.brake[i]
 
     def _step(self, dt):
         self.now += dt
@@ -67,13 +77,13 @@ class BrakedBoard(WiredBoard):
         torque, hold = [], []
         for i, side in enumerate(("left", "right")):
             shut = (self.clamped or self.k10 and self.k10_works[i] and self.k4) and not self.sticks_open[i]
-            self.catch[i] += ((self.brake[i] if shut else 0.0) - self.catch[i]) * min(1.0, dt / .04)
+            self.catch[i] += ((self.holds(i, dt) if shut else 0.0) - self.catch[i]) * min(1.0, dt / .04)
             still = abs(self.v[i]) <= 1e-3
             motor = self.kt[i] * self._amps(i, dt)
             self.most_force = max(self.most_force, abs(motor) / R)
             torque.append(motor + self.mass * G * self.slope * R / 2 + self.push[i] * R)
             self.gone[i] += abs(self.v[i]) * dt
-            casters = self.askew[i] * math.exp(-self.gone[i] / .02) + self.held_by[i]
+            casters = self.casters(i) + self.held_by[i]
             hold.append((self.rubs[i] + self.mass * G * ROLL * R / 2) * (self.stick if still else 1.0) + self.catch[i] + casters)
             if still:                                   # the motor turns through the play before it moves anything
                 free = math.copysign(max(0.0, abs(motor) - self.rubs[i]), motor)
@@ -99,8 +109,8 @@ class BrakedBoard(WiredBoard):
 
 
 class BrakedCart(WiredCart):
-    def __init__(self, seed=0, late=0.0, **board):
-        super().__init__(late, lambda **k: BrakedBoard(seed=seed, **k), seed, **board)
+    def __init__(self, seed=0, late=0.0, board=BrakedBoard, **more):
+        super().__init__(late, lambda **k: board(seed=seed, **k), seed, **more)
         self.held, self.farthest, self.nearest = 0, 0.0, 0.0
         tick = self.w.tick
 

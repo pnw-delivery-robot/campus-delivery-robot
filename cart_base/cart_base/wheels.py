@@ -29,6 +29,7 @@ EVERY = 0.02            # s between two pulses given while the board is being as
 OLD = 600.0             # s that a passed test of the brakes counts. A guess: about one trip
 WARM = 2.0              # s after the green button before the brakes are tested: C1 is full then
 SAID = 0.5              # s that a word of hand_drive or of the safety monitor counts
+LATE = 0.5              # s after the lock in which a command may still be Nav2's last one, on its way through mux and safety monitor
 ROLLS = 0.02            # m/s: a cart that rolls faster is not reset
 
 
@@ -90,6 +91,7 @@ class Wheels:
         self.state, self.not_ready, self.start_at, self.heard_zero = State(), ["not tried yet"], -math.inf, False
         self.test, self.passed_at, self.bad, self.brakes = None, None, False, "not tested"         # bad: a brake does not hold. brakes: words
         self.auto, self.go, self.mode_at, self.clear_at = False, False, -math.inf, -math.inf      # go: this press of Start came after a good test
+        self.hand, self.refused_at = False, -math.inf   # hand: a thumb is on the gamepad's button. refused_at: when the autopilot last had the cart without go
 
     # ---- what comes in
     def command(self, v: float, w: float) -> None:
@@ -97,7 +99,7 @@ class Wheels:
         if not self.drive:
             return
         now = self.clocks()[1]
-        person = not self.auto and now - self.mode_at < SAID
+        person = not self.auto and now - self.mode_at < SAID and (self.hand or now - self.refused_at > LATE)
         if self.test and person and not v == w == 0:
             self.test.stop("somebody drove meanwhile")
         self.heard_zero = self.heard_zero or v == w == 0
@@ -111,12 +113,16 @@ class Wheels:
             self.go = self.tested(now)
             if not self.go:
                 self.test_brakes()
-        self.auto, self.go, self.mode_at = auto, self.go and auto, now
+        self.auto, self.go, self.mode_at, self.hand = auto, self.go and auto, now, word.startswith("hand")
+        if self.wants_hold:
+            self.refused_at = now
+        if self.test and self.hand:                     # before the stick moves: whoever grabs the cart does not want it to push
+            self.test.stop("somebody drove meanwhile")
 
     def safety(self, word: str) -> None:
-        """/perception/safety: the test pushes the cart some centimetres forward, past the safety monitor. Only with nothing in front"""
-        if word.split(" ")[0] in ("clear", "slow", "no-command"):
-            self.clear_at = self.clocks()[1]
+        """/perception/safety: the test pushes the cart some centimetres forward, past the safety monitor. Only with nothing in front, and any other
+        word ends it at once"""
+        self.clear_at = self.clocks()[1] if word.split(" ")[0] in ("clear", "slow", "no-command") else -math.inf
 
     @property
     def wants_hold(self) -> bool:
@@ -137,7 +143,7 @@ class Wheels:
             if not self.test and not self.bad:
                 self.brakes = f"not tested: {why}"
             return False, why
-        self.test, self.passed_at = BrakeTest(), None
+        self.test, self.passed_at, self.go = BrakeTest(), None, False
         return True, "testing the brakes, hands off"
 
     def turn(self, stamp: float, q, rate: float | None) -> None:

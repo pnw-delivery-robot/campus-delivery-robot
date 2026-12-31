@@ -180,7 +180,7 @@ def test_it_waits_until_the_cart_is_ready():
 def test_a_wheel_sensor_that_dies_while_the_brakes_are_clamped_is_no_pass():
     c = cart()
     c.board.brake[0] = 0.1
-    until_it_pushes(c, ("open", 1))
+    until_it_pushes(c, ("open", 0))
     c.run(20, lambda: c.w.test.steps[0][0] == "clamp")
     c.board.counts_dead.add("left")
     c.run(30, lambda: not c.w.test)
@@ -193,7 +193,7 @@ def test_somebody_who_leans_on_the_cart_during_the_push_makes_no_bad_brake_good(
     for n in range(6):
         c = cart(seed=n)
         c.board.brake[0] = 0.1
-        until_it_pushes(c, ("open", 1))
+        until_it_pushes(c, ("open", 0))
         c.run(20, lambda c=c: c.w.test.steps[0][0] == "clamp")
         c.board.held_by[0] = g.uniform(2, 5)
         c.run(30, lambda c=c: not c.w.test)

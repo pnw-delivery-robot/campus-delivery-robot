@@ -19,9 +19,9 @@ SIDES = ("left", "right")
 
 @dataclass
 class Limits:
-    load: float = 1.2          # A that a brake must hold beyond what turns the wheel without it
+    load: float = 1.36         # A that a brake must hold beyond what turns the wheel without it
     turn: float = 0.105         # rad at the wheel that count as turned: 4 degrees of play in the gears and 2 more
-    moves: float = 0.02         # m/s: the push grows no more while the wheel turns
+    moves: float = 0.01         # m/s: the push grows no more while the wheel turns. Any faster and `peak` would hold the shove that set it going
     slip: float = 0.052         # rad that a clamped wheel may give, once the push has taken up the play
     play: float = 0.9           # A that surely turn the motor through the play in its gears
     back: float = 0.06          # rad backwards: it rolls, or the counts have the wrong sign
@@ -29,7 +29,7 @@ class Limits:
     peak: float = 3.0           # A: what turns the wheel may not need more, or a brake that slips could not be told from one that holds
     same: float = 0.3           # A between two pushes with the brakes open: then the casters have settled
     most: int = 5               # such pushes a side, at first
-    left_over: float = 0.8      # A of `load` that must remain after the third push
+    left_over: float = 1.0      # A of `load` that must remain after the third push: 0.8 let a brake of 0.84 N.m pass when casters helped it by 0.3
     ramp: float = 0.012         # of full duty a tick: about 2.4 A/s
     slowly: float = 0.4         # A before the full push from where it grows at a quarter of that
     duty: float = 0.7
@@ -54,7 +54,8 @@ class BrakeTest:
 
     def __init__(self, limits: Limits | None = None):
         self.l, self.result, self.dead, self.ran = limits or Limits(), None, False, False
-        self.steps = [("open", 0), ("open", 0), ("open", 1), ("open", 1), ("clamp", 0), ("clamp", 1), ("again", 0), ("again", 1)]
+        # one side to its end, then the other: a push on the other wheel turns the casters back, and `peak` would no longer be true
+        self.steps = [(kind, side) for side in (0, 1) for kind in ("open", "open", "clamp", "again")]
         self.peaks: tuple[list, list] = ([], [])
         self.t0 = self.t = self.home = self.mark = self.since = self.full_at = self.full_mark = self.coil_at = None
         self.phase, self.duty, self.amps, self.high, self.missing, self.hidden = "rest", 0.0, [], 0.0, 0, 0
