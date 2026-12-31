@@ -103,3 +103,7 @@ wire,sheet,what,from,terminal,end at from,to,terminal,end at to,cable or sleeve,
 102,2,5 V for the radio stop,5 V converter,VOUT,ferrule,RADIO STOP,1 +5V,ferrule,,22,red,1,0.45,converter
 103,2,radio stop's minus,RADIO STOP,2 0V,ferrule,"0 V BAR, in the fuse block",screw 1,ring #8 (shared),,22,black,1,0.70,-
 104,3,"motor commands, isolated: the second half of wire 71. Two 1N4007 in series, sleeved, in the 5 V core: the RoboClaw answers with 3.3 V, and the isolator on a full 5 V wants 3.5",isolator,the RoboClaw's side,2.54 mm crimp socket,ROBOCLAW,"S1, S2, 5 V, 0 V",2.54 mm crimp socket,,24,4 cores,4,0.20,-
+105,3,"near sensors: to their RS485 converter. Pin 32 was the right curb sensor's reset, which moves to pin 12",RASPBERRY PI,"serial pins 32 and 33; 3.3 V, 0 V",2.54 mm crimp socket,RS485,the 3.3 V side,soldered,,24,4 cores,4,0.25,-
+106,3,"near sensors: both answer on these two wires, one at a time",RS485,"A, B",soldered,near L,"white A, yellow B",butt splice,,22,"2 cores, twisted",2,0.90,-
+107,3,"5 V to the near sensors, 0.02 A; for an instant 0.15 A each",5 V converter,"VOUT, GND",soldered,near L,"red, black",butt splice,,22,2 cores,2,0.90,converter
+108,3,"on to the right near sensor: the two sensors' own leads, 0.32 m each, joined",near L,all four,butt splice,near R,all four,butt splice,,24,4 cores,4,0.50,-

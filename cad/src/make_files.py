@@ -29,15 +29,16 @@ PP = "4 mm corrugated polypropylene, cut with a knife from the outline printed 1
 CUTS = {"cut_l2_cheek": ("1/8 in 6061-T6", 2), "cut_l2_plate": ("1/8 in 6061-T6", 1), "cut_estop_plate": ("1/8 in 6061-T6", 1), "cut_gps_plate": ("1/8 in 6061-T6", 1),
         "cut_motor_plate": ("1/8 in 6061-T6", 2), "cut_brake_plate": ("1/8 in 6061-T6", 2), "cut_outer_plate": ("1/8 in 6061-T6", 2),
         "cut_drive_plate": ("1/4 in 6061-T6", 2), "cut_antitip_arm": ("1/4 in 6061-T6", 2), "cut_antitip_web": ("1/8 in 6061-T6", 2), "cut_floor": (PP, 1), "cut_tray": (PP, 1)}
-PRINTS = {"print_c1_stool": (sm, 1), "print_switch_panel": (frame, 1), "print_tof_block": (sm, 3), "print_brake_cover": (dm, 2)}
+PRINTS = {"print_c1_stool": (sm, 1), "print_switch_panel": (frame, 1), "print_tof_block": (sm, 3), "print_brake_cover": (dm, 2), "print_near_holder": (sm, 1)}
 # which drawn parts each made file is: check_all.py holds the counts to the model. SPARE = pieces made beyond the cart's own (test pieces)
 MADE = {"cut_l2_cheek": ("plate_l2_cheek_",), "cut_l2_plate": ("plate_l2$",), "cut_estop_plate": ("plate_estop",),
         "cut_gps_plate": ("gnss_ground_plate",), "cut_motor_plate": ("motor_plate_",), "cut_brake_plate": ("brake_plate_",),
         "cut_outer_plate": ("outer_plate_",), "cut_drive_plate": ("drive_plate_",), "cut_antitip_arm": ("plate_antitip_left", "plate_antitip_right"),
         "cut_antitip_web": ("plate_antitip_web_",), "cut_floor": ("floor_sheet",), "cut_tray": ("tray_sheet",),
-        "print_c1_stool": ("asa_c1_stool",), "print_switch_panel": ("plate_switches",), "print_tof_block": ("asa_tof_block_",), "print_brake_cover": ("brake_cover_",)}
+        "print_c1_stool": ("asa_c1_stool",), "print_switch_panel": ("plate_switches",), "print_tof_block": ("asa_tof_block_",), "print_brake_cover": ("brake_cover_",), "print_near_holder": ("asa_near_holder_",)}
 if frame.later_part("rear_light"):
     CUTS["cut_rear_light_plate"], MADE["cut_rear_light_plate"] = ("1/8 in 6061-T6", 1), ("plate_rear_light",)
+PER_FILE = {"print_near_holder": 2}      # a left and a right one lie together in one file
 SPARE = {"print_tof_block": 1}
 RAIL = "VEVOR 2020 rail, 10 x 1000 mm"
 SAWN = ("lower_", "top_", "upright", "caster_rail", "mast", "post", "l2_head_rail", "tie_rail", "battery_stop", "antitip_block", "bumper_bar")     # rail: the saw list
@@ -49,6 +50,7 @@ CASTER_WHAT = (f"swivel caster 150 mm, {'nylon wheel' if CASTER['option'] == 'ny
 BOUGHT = [
     ("gnss_ground_plate", "", ""), ("jetson", "Jetson for the detector: hoped for as a loan from the lab, not arranged, 0 USD. The cart drives and stops without it", "NVIDIA Jetson Orin Nano"), ("pi5", "robot computer, 4 GB, board only", "Raspberry Pi 5"),
     ("sensor_c1", "2D LiDAR", "Slamtec RPLIDAR C1"), ("sensor_l2", "3D LiDAR (approved, D-017; not ordered)", "Unitree 4D LiDAR L2"),
+    ("sensor_near", "near sensor at the back: ultrasonic, RS485, IP67. Buy the two after the curb sensors' sun test; try the first on a winter coat before the second goes on", "DFRobot SEN0591"), ("near_link", "serial to RS485 converter for the near sensors", E + "Waveshare TTL TO RS485 (C)"),
     ("sensor_tof", "curb sensor board", "Pololu VL53L1X time-of-flight carrier"), ("gnss_antenna", "GPS antenna with its lead: comes in the GPS kit; its plug and size are not published", "in the kit"), ("gnss", "GPS receiver with antenna, kit", "Waveshare LG290P kit"), 
     ("bno085", "IMU board", "Adafruit BNO085"),
     ("tyre_guard", "soft side of 20 mm adhesive hook-and-loop, 110 mm, on the lower rail beside the tyre: closes the gap to 3 mm, so no finger goes in", "any"),
@@ -81,11 +83,11 @@ BOUGHT = [
     (("nut_atca", "nut_atcw"), "M5 lock nut", "any"), ("washer_angle", "large washer M5, 20 mm across, 1.3 mm thick", "any, steel"),
     (("screw_atlug", "screw_atwebend", "screw_bar"), "M6 x 16 button, class 8.8 or better", "any"), (("screw_atca", "screw_atcw"), "M5 x 16 button, class 8.8 or better", "any"),
     (("washer_plate", "washer_antitip"), "wedge-lock washer M5, a pair", "Nord-Lock NL5"),
-    (("washer_stop", "washer_floor", "washer_tray", "washer_bucket", "washer_blockstop", "washer_foot", "washer_mast", "washer_estoppost", "washer_switch"), "wide washer M5, 15 mm across", "any"), ("washer_caster", "steel washer M5, 20 mm across, 1.3 mm thick", "any"),
+    (("washer_stop", "washer_floor", "washer_tray", "washer_bucket", "washer_blockstop", "washer_foot", "washer_mast", "washer_estoppost", "washer_switch", "washer_near"), "wide washer M5, 15 mm across", "any"), ("washer_caster", "steel washer M5, 20 mm across, 1.3 mm thick", "any"),
     (("washer_c1_", "washer_tof"), "washer M5, 1 mm thick, 10 mm across", "any"), ("shim_c1", "strip 96 x 18 x 1.6 mm under the 2D LiDAR's stool, sawn from what is left of the box's 1/16 in angle", "6061-T6"), ("washer_c1top", "washer M2.5, 0.5 mm thick", "any"),
     ("estop_box", "E-stop button in a box, twist to release, two opening contacts that also open when the block comes off the button", E + "IDEC XW1E-BV402M-R in box FB1W-111Y"), ("estop", "", ""),
     ("sleeve_tray", "metal sleeve 7 / 5.2 mm, 8 long, through tray and floor at each of the tray's screws", "cut from tube"), ("sleeve_floor", "metal sleeve 7 / 5.2 mm, 4 long, in the floor at each of its screws", "cut from tube"), ("sleeve_rc", "metal sleeve 5 / 3.2 mm, 4 long, in the tray under the RoboClaw's screws", "cut from tube"),
-    (("screw_foot", "screw_mast", "screw_estoppost"), "M5 x 25 button", "any"), (("screw_floor", "screw_stop", "screw_switch"), "M5 x 10 button", "any"), ("screw_tray", "M5 x 14 button", "any"),
+    (("screw_foot", "screw_mast", "screw_estoppost"), "M5 x 25 button", "any"), ("screw_nearear", "M2.5 x 8", "any"), (("screw_floor", "screw_stop", "screw_switch", "screw_near"), "M5 x 10 button", "any"), ("screw_tray", "M5 x 14 button", "any"),
     ("wheel_core", "", ""), ("wheel_shield", "", ""), ("gnss_ground_plate", "", ""), ("floor_sheet", "", ""), ("tray_sheet", "", ""), ("post_", "", ""), ("mast", "", ""), ("plate_", "", ""), ("asa_", "", ""), ("drive_plate", "", ""), ("motor_plate", "", ""), ("outer_plate", "", ""),
     ("axle_", "", ""), ("tie_rail", "", ""),
     ("gearmotor", "motor", "goBILDA 5204-8002-0071"), ("pillow_block", "pillow block, 8 mm REX", "goBILDA 1603-0032-4008"),
@@ -149,7 +151,7 @@ ELECTRICAL = [   # Electrical's list of the ninth round; reasons, prices and lin
     ("radio stop, hand unit: ESP32-DevKitC-32E, box, holder for 4 AA cells with a switch, red push button closed at rest", 1, "Espressif, any"), ("plug lead 3.5 x 1.35 mm: 12 V to the 3D LiDAR", 1, "any"), ("memory card, 64 GB, for the Raspberry Pi", 1, "Kingston SDCS3/64GB"), ("memory card for the borrowed Jetson, 64 GB, only if it comes without a disk", 1, "any"),
     ("I2C splitter, 5-way, with STEMMA QT leads: IMU, two curb sensors, the Pi, the isolator", 1, "Adafruit 5625"), ("beeper 5 V, 95 dB, with a transistor and a resistor", 1, "Same Sky CMI-1210-5-95T"), ("C24, C25, C34 and a spare: capacitor 100 uF 35 V", 4, "any"), ("isolator board, one line each way, in the serial link Pi to RoboClaw, and a spare", 2, "Pololu 5748"), ("coating for the three boards, one can", 1, "any"),
     ("wire 12 AWG, metres", 5, "from wire_list.csv, a third more"), ("wire 16 AWG, metres", 17, "from wire_list.csv, a third more"), ("wire 18 AWG, metres", 12, "from wire_list.csv, a third more"),
-    ("wire 20 AWG, metres", 36, "from wire_list.csv, a third more"), ("wire 22 AWG, metres", 11, "from wire_list.csv, a third more"), ("wire 24 AWG, metres", 32, "from wire_list.csv, a third more"),
+    ("wire 20 AWG, metres", 36, "from wire_list.csv, a third more"), ("wire 22 AWG, metres", 16, "from wire_list.csv, a third more"), ("wire 24 AWG, metres", 36, "from wire_list.csv, a third more"),
     ("ratchet crimper", 1, "any"),
     # small parts of Electrical's last issue (26 Dec): counts from the wire list, with spares. Their prices are guesses, so none is written here
     ("ferrules, insulated, assortment 0.25 to 1.5 mm2 and twin 2 x 0.5 (about 120 used)", 400, "any"), ("ring terminals: M5 for 12 AWG 10, #8 for 12 AWG 5, M5 for 16 AWG 4, #8 for 16 to 18 AWG 12, #8 for 20 AWG 12", 43, "any, insulated"),
@@ -232,8 +234,8 @@ def made_file_faults(parts):
     faults, counts = [], {k: v[1] for k, v in (CUTS | PRINTS).items()}
     for file, starts in MADE.items():
         drawn = sum(1 for n in parts if any(n == st[:-1] if st.endswith("$") else n.startswith(st) for st in starts))
-        if drawn + SPARE.get(file, 0) != counts[file]:
-            faults.append(f"{file}: the list says {counts[file]}, the drawing has {drawn} and {SPARE.get(file, 0)} spare")
+        if drawn + SPARE.get(file, 0) != counts[file] * PER_FILE.get(file, 1):
+            faults.append(f"{file}: the list says {counts[file] * PER_FILE.get(file, 1)}, the drawing has {drawn} and {SPARE.get(file, 0)} spare")
     return faults + [f"a made file with no drawn part named for it: {f}" for f in counts if f not in MADE]
 
 

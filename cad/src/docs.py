@@ -38,7 +38,7 @@ WHERE = {"plate": "drive plates to the lower side rails", "antitip": "anti-tip a
          "atlug": "anti-tip arm's lug into its block", "atca": "anti-tip arm to its angle piece", "atcw": "angle piece to the web", "atweb": "webs into the front cross rail",
          "atwebend": "web into the lower side rail's tapped end", "drive": "the four long screws of each drive side", "blockin": "inner bearing block, from the motor's side",
          "blockout": "outer bearing block to the outer plate", "motor": "motor plate to the motor", "brake": "brake to its plate", "res": "brake resistors to the drive plates", "wheel": "hub to wheel",
-         "l2": "3D LiDAR to its plate", "c1top": "2D LiDAR to its stool", "tofm2": "curb sensors to their blocks"}
+         "l2": "3D LiDAR to its plate", "c1top": "2D LiDAR to its stool", "tofm2": "curb sensors to their blocks", "near": "near sensors' holders under the rear top cross rail", "nearear": "near sensors to their holders"}
 RAIL_NAME = {"lower_rail_left": "left 600 rail", "lower_rail_right": "right 600 rail", "lower_cross_0": "rear cross rail (360)", "lower_cross_1": "cross rail at the drive axle (360)",
              "lower_cross_2": "front cross rail (360)", "lower_cross_3": "cross rail under the battery (360)", "caster_rail_left": "left 290 rail",
              "caster_rail_right": "right 290 rail", "top_rail_left": "left 450 rail", "top_rail_right": "right 450 rail", "top_cross_0": "rear top cross rail (360)", "top_cross_1": "front top cross rail (360)",

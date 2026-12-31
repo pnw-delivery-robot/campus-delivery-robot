@@ -40,7 +40,7 @@ BUCKET_ANGLE = (19.05, 1.5875) # 3/4 x 3/4 x 1/16 in, 6061-T6 (1/8 in until the 
                                # middle: 52 MPa of 241, 0.6 mm of sag
 BATTERY_STOP = (36.0, 40.0, (31.0, 49.0))    # rail offcut: length, where its middle is off the centre line, its two screws. The front pair stands beside the front post
 PI_UP, IMU_UP = 10.0, 5.0                     # height of the M2.5 stand-offs under the Raspberry Pi and the IMU
-ON_FLOOR = ("battery", "pi5", "gnss", "dcdc_24v", "dcdc_5v", "dcdc_l2", "fuse_f1", "jetson", "dcdc", "radio_stop")   # everything else in the layout stands on the tray
+ON_FLOOR = ("battery", "pi5", "gnss", "dcdc_24v", "dcdc_5v", "dcdc_l2", "fuse_f1", "jetson", "dcdc", "radio_stop", "near_link")   # everything else in the layout stands on the tray
 STRAP_X = (-90.0, -30.0)                     # the two battery straps, between the cross rails under it
 POST_ROOM = 1.5                              # air round the front post where it passes the floor
 MOTOR_LEADS_X = -158.0                       # two 22 mm holes in the floor, between the battery and the lid

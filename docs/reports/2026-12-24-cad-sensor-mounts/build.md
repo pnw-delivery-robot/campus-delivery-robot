@@ -127,8 +127,9 @@ Slot nuts for this step, before the rails are closed in:
 | left 450 rail | top | 2 | the bucket's two angles to the top side rails 2 |
 | right 450 rail | top | 2 | the bucket's two angles to the top side rails 2 |
 | rear top cross rail (360) | rear side | 1 | rear mast, straight through into the two rear cross rails 1 |
+| rear top cross rail (360) | underside | 2 | near sensors' holders under the rear top cross rail 2 |
 | front top cross rail (360) | front side | 2 | front post, straight through each rail into the two cross rails behind it 2 |
-| **all** | | **7** | |
+| **all** | | **9** | |
 <!-- /cad:nuts_top -->
 
 **Good when:** the top is square and level with the bottom.
@@ -166,6 +167,8 @@ On the mast, from the top down:
 
 Then the 3D LiDAR's holder. On the desk: the sensor plate on the two 140 rails with four M5 x 8, **without the LiDAR**. Then the two side plates, five M5 x 8 each with threadlock: three into the post, two into the 140 rail.
 **Do tests 4, 5 and 12 now,** with a 230 g stand-in on that plate, before anything that costs money goes on. Never pull the cart by the mast.
+
+**Near sensors, at the back** (test 7b first, with one of them). Each sensor goes into its printed holder from behind, two M2.5 x 8 through its ears, turned in by two fingers: they cut their own thread. The holder hooks over the rear edge of the rear top cross rail from below, 150 mm left and right of the middle: one M5 x 10 with a wide washer up into the rail's lower slot. The sound face looks straight back, 352 mm above the ground. Keep cables and straps out of its view, 40 degrees to every side.
 
 How high everything ends up, measured from the ground with the cart on its wheels (check with a tape measure after step 7):
 

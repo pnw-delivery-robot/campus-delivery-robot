@@ -19,6 +19,7 @@ from cad import model  # pyright: ignore[reportAttributeAccessIssue] - this is t
 import anti_tip
 import frame
 import hybrid_frame as hf
+from components import load as load_components
 from hybrid_frame import rod, tube
 from lib import params, style
 
@@ -203,6 +204,75 @@ def tof_block(i=0):
     return s
 
 
+# ---- the near sensors at the back -----------------------------------------------------------------------
+NEAR_T, NEAR_LIP = 3.0, 4.0            # the holder's plate, and how far it reaches up over the rail's rear face: that lip stops it from turning on its one screw
+NEAR_OPEN = (31.2, 16.2)               # the maker's own opening for a plate of 1 to 4 mm
+NEAR_ARM, NEAR_FOOT = 37.0, 3.5        # the screw's place beside the sensor, towards the cart's middle; the foot's thickness under the rail
+NEAR_SCREW, NEAR_EAR = 10.0, 8.0       # M5 up into the rail's lower slot, on a wide washer: 5.3 mm in; M2.5 through the sensor's ears, cuts its own thread
+
+
+def near_places():
+    """x of the sound face, y, z of the middle, and the way to the cart's middle, for each sensor."""
+    return [(params.mm(q[0]), params.mm(q[1]), params.mm(q[2]), -1 if q[1] > 0 else 1) for q in params.load()["sensors"]["near"]["poses"]]
+
+
+def oval(x0, x1, y, z, wide, high):
+    r = high / 2
+    e = wide / 2 - r
+    return ext(x0, x1, y - e, y + e, z - r, z + r) + rod((x0, y - e, z), X, x1 - x0, high) + rod((x0, y + e, z), X, x1 - x0, high)
+
+
+def near_sensor(i):
+    """The bought sensor by its maker's drawing: a step in front, the body, two ears."""
+    x, y, z, _ = near_places()[i]
+    c = load_components()["sensors"]["near"]
+    (fw, fh, fd), (bw, bh), e, deep = c["face"], c["body"], c["ears"], c["size"][0]
+    s = oval(x, x + fd, y, z, fw, fh) + oval(x + fd, x + deep, y, z, bw, bh)
+    a = x + e["behind_face"]
+    s += ext(a, a + e["thick"], y - e["holes"] / 2, y + e["holes"] / 2, z - 3.5, z + 3.5)
+    for sy in (1, -1):
+        s += rod((a, y + sy * e["holes"] / 2, z), X, e["thick"], 7)
+    for sy in (1, -1):
+        s -= rod((a - 1, y + sy * e["holes"] / 2, z), X, e["thick"] + 2, e["hole"])
+    return s
+
+
+def near_holder(i):
+    """A small printed plate across the rail's lower rear edge: the sensor's step sits in its opening, two bosses take the ears, a foot goes under the rail."""
+    x, y, z, m = near_places()[i]
+    n, e = hf.numbers(), load_components()["sensors"]["near"]["ears"]
+    rear, under = n["x0"], n["z1"] - hf.RAIL
+    a, b = sorted((y - m * 25.0, y + m * (NEAR_ARM + 11.0)))
+    s = rext(rear - NEAR_T, rear, a, b, z - 12, under + NEAR_LIP, bd.Axis.X)
+    s -= oval(rear - NEAR_T - 1, rear + 1, y, z, *NEAR_OPEN)
+    for sy in (1, -1):
+        s += rod((rear - 0.5, y + sy * e["holes"] / 2, z), X, x + e["behind_face"] - rear + 0.5, 6.4)
+    ys = y + m * NEAR_ARM
+    s += ext(rear - 0.5, rear + hf.RAIL, ys - 11, ys + 11, under - NEAR_FOOT, under)
+    for sy in (1, -1):                                       # two ribs from the foot to the plate, the screw's washer between them
+        s += prism([(rear - 0.5, under - 1), (rear + 13, under - 1), (rear + 13, under - NEAR_FOOT), (rear - 0.5, z - 9)], *sorted((ys + sy * 8.6, ys + sy * 11)))
+    s -= rod((rear + hf.RAIL / 2, ys, under - NEAR_FOOT - 1), Z, NEAR_FOOT + 2, 5.5)
+    for sy in (1, -1):
+        s -= rod((x + e["behind_face"], y + sy * e["holes"] / 2, z), neg(X), NEAR_EAR - e["thick"] + 1.5, 2.1)
+    return s
+
+
+def put_near(a):
+    n = hf.numbers()
+    e = load_components()["sensors"]["near"]["ears"]
+    for i, (x, y, z, m) in enumerate(near_places()):
+        a.put(f"sensor_near_{i}", near_sensor(i), "#1F5FA8")
+        h = near_holder(i)
+        assert len(h.solids()) == 1
+        a.put(f"asa_near_holder_{i}", h, ASA_COL)
+        seat = (n["x0"] + hf.RAIL / 2, y + m * NEAR_ARM, n["z1"] - hf.RAIL - NEAR_FOOT)
+        a.put(f"washer_near_{i}", tube(seat, neg(Z), hf.WIDE_T, 15, 5.4), style.METAL)
+        a.put(f"screw_near_{i}", screw(add(seat, neg(Z), hf.WIDE_T), Z, 5, NEAR_SCREW, 9.5, 2.75), style.DARK, ["top_cross_0"])
+        for k, sy in (("a", 1), ("b", -1)):
+            back = (x + e["behind_face"] + e["thick"], y + sy * e["holes"] / 2, z)
+            a.put(f"screw_nearear_{i}_{k}", screw(back, neg(X), 2.5, NEAR_EAR, 4.5, 2.0), style.DARK, [f"asa_near_holder_{i}", f"sensor_near_{i}"])
+
+
 # ---- everything in place -----------------------------------------------------------------------------
 class Assembly:
     """The parts by name, and for every screw the parts it may enter."""
@@ -335,6 +405,7 @@ def build():
     put_l2_hardware(a, p)
     put_upright_screws(a)
     put_curb_hardware(a, p)
+    put_near(a)
     return p, a.parts, a.allowed
 
 
@@ -459,7 +530,17 @@ def print_tof_block():
     return plate(tof_block(0), (0, 0, 0), "tof_block")       # as it stands
 
 
+@model
+def print_near_holder():
+    """Both holders, left and right, the plate flat on the printer, so that no layer is pulled off by a knock."""
+    left, right = (plate(near_holder(i), (0, -90, 0), "near_holder") for i in (0, 1))
+    pair = bd.Compound(children=[bd.Pos(22, 0, 0) * left, bd.Pos(-22, 0, 0) * right], label="near_holder")
+    pair.color = bd.Color(ASA_COL)
+    return pair
+
+
 if __name__ == "__main__":
     hybrid_draft()
     print_c1_stool()
     print_tof_block()
+    print_near_holder()
