@@ -197,7 +197,16 @@ class Drive:
         self.laptop = Laptop(**laptop)
         self.before = termios.tcgetattr(self.laptop.program)
         self.p = self.laptop.start(sys.executable, ROOT / "tools/wasd_teleop.py", *options, stdout=self.laptop.program, stderr=subprocess.PIPE, env=env)
-        self.wait(1.5)
+        end = time.monotonic() + 20         # a busy computer takes its time to start it
+        while not any(word in self.laptop.shown for word in (b"The keys drive", b"STOPPED")):
+            assert self.p.poll() is None and time.monotonic() < end, f"it did not start: {self.why_it_ended()}"
+            time.sleep(.01)
+
+    def why_it_ended(self):
+        """Its exit code and what it wrote as an error. Without this a failure on GitHub can't be explained afterwards"""
+        if self.p.poll() is None:
+            return "it still runs"
+        return f"exit code {self.p.returncode}, {self.p.stderr.read().decode(errors='replace') or 'no error text'}"
 
     def all_sent(self):
         return [json.loads(line)[1:] for line in self.log.read_text().splitlines()]
@@ -214,7 +223,7 @@ class Drive:
         self.p.wait(10)
         after = termios.tcgetattr(self.laptop.program)
         self.laptop.close()
-        assert (self.p.returncode, after) == (0, self.before), "it did not end well, or left the terminal changed"
+        assert (self.p.returncode, after) == (0, self.before), f"it did not end well, or left the terminal changed: {self.why_it_ended()}"
         return True
 
 
