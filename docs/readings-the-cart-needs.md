@@ -13,7 +13,7 @@ within 0.05 s (not tried: `/joy`). The rates are what the programs were tested w
 
 | Reading | Who needs it | How often; stops after | What sends it on the real cart | State |
 | --- | --- | --- | --- | --- |
-| `/cmd_vel`, the other way: from the safety monitor to the wheels | the motors | 20 a second; the wheel program must stop by itself when it goes quiet | RoboClaw 2x15A, from [`cart_base`](../cart_base/README.md) | written, not tested on hardware; the motors stay off unless started with `drive:=true` |
+| `/cmd_vel`, the other way: from the safety monitor to the wheels | the motors | 20 a second; the wheel program must stop by itself when it goes quiet | RoboClaw 2x15A, from [`cart_base`](../cart_base/README.md) | written, not tested on hardware; the motors stay off unless started with `drive:=true`, and obey only a person without `remote_stop:=true` |
 | `/odom` and the transform `odom` to `base_link` | safety monitor, `cart_position`, `lidar_obstacles`, Nav2 | 20 a second; **0.3 s**, but only once it was heard | the motors' encoders and the RoboClaw, from `cart_base` | written, not tested on hardware |
 | `/scan`, a full circle | safety monitor, `lidar_obstacles` | 10 a second; **0.4 s** | Slamtec RPLIDAR C1 | ready-made driver, not installed, needs Jih's yes |
 | `/lidar3d/points` | `front_clearance` (safety), `ground_points` (Nav2), `cart_position` | 5 a second; **0.5 s** | Unitree L2 | ready-made driver, not installed, needs Jih's yes |
@@ -113,7 +113,7 @@ Read in their source code, not run. "Computed" means our own functions were give
 2. **C1, L2 and curb sensors.** Now a person can drive with every stop working. Try the curb boards in the sun first: their maker calls the chip an indoor or shade sensor.
 3. **Tilt sensor and GPS.** Compare both with a hand-pushed drive.
 4. **The saved 3D map**, from a recording of one slow drive. The cart cannot find its place without it.
-5. **Walk maps, then `send_route:=true`.** Only now can it drive itself.
+5. **Walk maps, the remote stop, then `send_route:=true` and `remote_stop:=true`.** Only now can it drive itself.
 
 Before step 2 Jih says yes or no to one driver for each LiDAR. What the programs do with the readings:
 [cart_navigation](../cart_navigation/README.md), [cart_perception](../cart_perception/README.md). What the cart is as a whole: [how the robot works](how-it-works.md).

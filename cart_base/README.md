@@ -12,13 +12,15 @@ Nothing here ever talked to a real RoboClaw, brake or relay. Electrical and Comp
 | `cart_base/stop_loop.py` | the four pins and two current sensors of the stop circuit, and when the pulses may go on: next chapter but one |
 | `cart_base/brake_watch.py` | `CoilWatch`: does each brake coil have current. `RollWatch`: does the cart roll in the 60 s after a stop. `DragWatch`: does a brake rub. `StartTest`: do the brakes hold; needs the relay K10, now in the drawing, see below |
 | `cart_base/odometry.py` | puts wheel counts and the tilt sensor's yaw together, and says nothing when in doubt |
+| `cart_base/by_hand.py` | without `remote_stop:=true` the wheels obey only while a person has the cart: chapter "Without the remote stop" |
 | `cart_base/wheels.py`, `wheels_node.py` | the one program that holds the board's port: opens it, runs the driver at 20 Hz, start, reset; the second file is its ROS side |
 
 ## `wheels`: /odom from wheels and gyro
 
 ```
 ros2 launch cart_base wheels.launch.py                                              # tells where the cart is, obeys no /cmd_vel
-ros2 launch cart_base wheels.launch.py drive:=true sign:="[1, -1]"
+ros2 launch cart_base wheels.launch.py drive:=true sign:="[1, -1]"                   # only a person drives
+ros2 launch cart_base wheels.launch.py drive:=true remote_stop:=true sign:="[1, -1]" # the remote stop is in and was tried today: it may drive itself
 ros2 topic echo /wheels/state                                                       # what it does, or why it says nothing
 ros2 service call /wheels/reset std_srvs/srv/Trigger                                # a person has looked at the fault, the cart stands
 ```
@@ -84,6 +86,16 @@ The pretend board brakes at 2.1 m/s². The real one: nobody knows. The program u
 9. Watch the CPU share of `wheels` (`top`) with everything else running.
 
 **A person decides:** who calls `/wheels/reset` on a walk (no gamepad button does it yet), and that nobody drives on the ground before the bench list is done.
+
+### Without the remote stop only a person drives
+
+A cart that drives itself goes on when the gamepad is lost; the remote stop is there for that, and it is a drawing. So `wheels` obeys `/cmd_vel` only while `hand_drive` says that the
+autopilot is locked out (`/drive/auto_locked`). Somebody presses Start or `R`: the wheels stay still, `hand_drive` is asked to lock it again (`/drive/mode` says `hold:asked`), and
+`/wheels/state` says why. Nothing is remembered: `remote_stop:=true` has to be given at every start. The simulators don't run this program, so nothing changes there.
+
+- No word from `hand_drive` for 0.3 s stops the wheels, for the keyboard too. So with `drive:=true` `control.launch.py` has to run.
+- **Not seen:** a program that sends to `/cmd_vel_in` past the mux, and `remote_stop:=true` with the bridge still in. A wire that tells the Pi of the bridge is planned; it goes into `may_drive_itself`.
+- Tried with pretend parts only: `test/test_by_hand.py`, and `python tests/by_hand_only_check.py`, the real programs together: 12 presses of Start, 0 m; `hand_drive` killed while a person drives, standing after 0.4 s.
 
 ## Broken wires: the brakes have to close, and no wheel may run away
 
@@ -169,7 +181,7 @@ Then the cart still rolls until K8, the relays and the brakes have acted (`test/
 
 ## Tests
 
-`cd cart_base && python -m pytest -q test` (263, in CI). They use a pretend RoboClaw (`fake_roboclaw.py`) written by us from the same reading, so a wrong reading passes too, and `recorded_wheels.json.gz`, 135 pieces from simulator 1.
+`cd cart_base && python -m pytest -q test` (311, in CI). They use a pretend RoboClaw (`fake_roboclaw.py`) written by us from the same reading, so a wrong reading passes too, and `recorded_wheels.json.gz`, 135 pieces from simulator 1.
 `test_wheel_watch.py` holds `WheelWatch` against the older rule, `core.WheelFault` in `cart_perception`.
 
 `PYTHONPATH=. python test/sim_brake_watch.py`, a simple motor model with guessed spreads, simulation only:

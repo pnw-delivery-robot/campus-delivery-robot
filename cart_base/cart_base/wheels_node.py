@@ -2,9 +2,11 @@
 
 In:  /imu           the tilt sensor's orientation and yaw rate (sensor_msgs/Imu, 100 Hz)
      /cmd_vel       only with drive:=true, from the safety monitor and nobody else (geometry_msgs/Twist)
+     /drive/auto_locked  from hand_drive: without remote_stop:=true the wheels obey only while the autopilot is locked out (by_hand.py)
 Out: /odom          distance by the wheels, heading by the gyro, 20 Hz (nav_msgs/Odometry, odom -> base_link), stamped when the counts were read
      /tf            the same as a transform
      /wheels/state  what it does, or why it says nothing; kept for whoever comes late, repeated every second (std_msgs/String)
+     /drive/hold    asks hand_drive to lock the autopilot out again, when somebody lets it in without the remote stop
 Asks: /wheels/reset (std_srvs/Trigger): a person ends a fault, cart standing still
 When in doubt it sends no /odom and no /tf: the safety monitor then stops the cart after 0.3 s.
 """
@@ -30,10 +32,11 @@ from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
 from sensor_msgs.msg import Imu
-from std_msgs.msg import String
+from std_msgs.msg import Bool, Empty, String
 from std_srvs.srv import Trigger
 from tf2_msgs.msg import TFMessage
 
+from cart_base.by_hand import WHY, ByHand
 from cart_base.odometry import NOT_MEASURED
 from cart_base.roboclaw_core import Config
 from cart_base.stop_loop import Board, StopLoop
@@ -56,6 +59,7 @@ class WheelsNode(Node):
             raise ValueError(f"sign is {sign}, but it has to be two numbers, each 1 or -1")
         cfg = Config.from_params(yaml.safe_load(Path(cart).read_text()), sign=sign)
         loop = StopLoop(Board()) if self.declare_parameter("stop_loop", True).value else None        # false: on the bench, without that circuit
+        self.by_hand = ByHand(self.declare_parameter("remote_stop", False).value)
         self.wheels = Wheels(lambda: SerialPort(port, baud), cfg, self._clocks, drive, loop)
         self.said, self.said_at = "", -math.inf
         self.odom = self.create_publisher(Odometry, "/odom", 20)
@@ -64,10 +68,12 @@ class WheelsNode(Node):
         self.create_subscription(Imu, "/imu", self._imu, IMU)
         self.create_service(Trigger, "/wheels/reset", self._reset)
         if drive:
-            self.create_subscription(Twist, "/cmd_vel", lambda m: self.wheels.command(m.linear.x, m.angular.z), 1)
+            self.create_subscription(Twist, "/cmd_vel", self._command, 1)
+            self.create_subscription(Bool, "/drive/auto_locked", self._lock, 10)
+            self.hold = self.create_publisher(Empty, "/drive/hold", 10)
         self.get_logger().warning(
             f"NEVER TESTED ON HARDWARE. drive is {str(drive).lower()}: " + ("THE WHEELS OBEY /cmd_vel. " if drive else "/cmd_vel is not listened to, the wheels are told to stand. ")
-            + ("" if loop else "NO STOP LOOP: this program can't cut the motors and does not see a brake coil that fails. ")
+            + ("" if self.by_hand.may_drive_itself else f"{WHY}. ") + ("" if loop else "NO STOP LOOP: this program can't cut the motors and does not see a brake coil that fails. ")
             + "NOT CONNECTED: the roll watch and the brake test before a trip. Wheels in the air, a hand on the red button.")
         # the steady clock: one that is set right, or stands still, must not hold up the stop
         self.create_timer(0.025, self._tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
@@ -84,6 +90,18 @@ class WheelsNode(Node):
                          m.angular_velocity.z if has_rate else None)
         self._send()
 
+    def _command(self, m):
+        self.wheels.command(*self.by_hand.allows(m.linear.x, m.angular.z, time.monotonic()))
+
+    def _lock(self, m):
+        now = time.monotonic()
+        ask = self.by_hand.lock(m.data, now)
+        if self.by_hand.closed(now):
+            self.wheels.command(*self.by_hand.allows(0.0, 0.0, now))
+        if ask:
+            self.hold.publish(Empty())
+            self.get_logger().warning(WHY)
+
     def _reset(self, _, answer):
         answer.success, answer.message = self.wheels.reset()
         self.get_logger().warning(f"a person asked for a reset: {answer.message}")
@@ -96,7 +114,8 @@ class WheelsNode(Node):
             return
         self.wheels.tick()
         self._send()
-        words, now = self.wheels.words(), time.monotonic()
+        now = time.monotonic()
+        words = " | ".join(filter(None, (self.wheels.words(), self.by_hand.words(now) if self.wheels.drive else "")))
         kind = re.sub(r"[-+.\d]+", "", words)            # without its numbers: "silent for 1.2 s" and "for 1.3 s" are one message
         if kind != self.said or now - self.said_at >= 1:
             if kind != self.said:
