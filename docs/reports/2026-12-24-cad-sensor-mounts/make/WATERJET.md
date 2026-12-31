@@ -32,7 +32,7 @@ The files are in **millimetres** and hold cuts only. Names and colours are in th
 **4. Stop and measure** (bring a caliper, a motor, a brake and a bearing block)
 
 - **Test piece:** 110.0 x 50.0 mm, holes 36.5, 8.2, 6.4, 5.3, 4.5 and 3.4 mm, on both faces. Within 0.2 mm: go on. Otherwise correct the jet's width and cut the next piece only then. The motor's 36.0 mm gearbox must slip through the large hole; file the tab's stub first.
-- **Spare brake plate:** lay the bearing block on it, then the brake. In every hole of theirs you see a whole small hole with an even ring round it. One exception: the bearing block has four holes and we use three; its fourth, up on the brake's side, lies 1.4 mm beside one of the brake's. An uneven ring anywhere else: **stop,** the bought part is not as drawn, and the file must change.
+- **Spare brake plate:** lay the bearing block on it, then the brake. In every hole of theirs you see a whole small hole with an even ring round it. One exception: the bearing block has four holes and we use three; its fourth lies 1.4 mm beside one of the brake's. An uneven ring anywhere else: **stop,** the bought part is not as drawn, and the file must change.
 
 **5. After visit 1: STOP.** Mark the corner beside the lower left zero hole, and mark each plate with its name and LEFT or RIGHT ([`plates.html`](plates.html)). Visit 2 waits until one drive side is built and its motor shaft has passed [test 0](../tests.md#0-is-the-motors-shaft-strong-enough-one-motor-before-cutting-the-second-side).
 

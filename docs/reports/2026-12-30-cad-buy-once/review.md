@@ -153,8 +153,12 @@ Each round: new agents who had built nothing of it, told to break it, with every
 | B | Test 0a held the brake but not the motor; test 8 rolled a cart with locked brakes 500 m by hand; tests 4 and 5 stood the frame on rubber | the three tests rewritten |
 | B | After the red button the driver's page did not say how to start again | four lines: red out, white lamp, green, wait |
 | B | The Pi's cover had no air: over 80 °C on a warm day by a sum | windows below and above |
+| A | Tests 7, 12, 13 and 14 let a cart roll at a kerb without a rope, put the puller where the cart falls, or people below the ramp | rope, a long cord, everyone to the side |
+| B | The brake tests counted the motors' own drag as brake: one at 1.65 of 2.0 N.m would have passed. No test opened a hot brake | drag measured first and taken off; five openings hot |
 | B | The two visits to the waterjet shared no zero | three small holes as marks in both files; `waterjet.py` looks for them |
 | C | Board screws too short for a lock nut; edge trim and rings for thinner sheet; the brakes' US stock is gone; the 2D LiDAR as listed has no USB; the tube for the sleeves is sold out; fuses without a maker; solder that has to be washed | all changed on [the list](../../parts-list.csv) |
+
+**Six rounds.** In the drawing the last four found nothing in A to C. In the test pages each round still found something, fewer each time (10, 4, 3), so a person should read a test aloud with the team before doing it.
 
 **Tried and held:** ten bars with one wrong cut; brackets at 3 g; the drive plates' screws; the mast; the motors on 1:12; both brakes at speed; wheel screws (22 N.m by friction against 9 at most); water from the wheels; every tool to every screw in the new order; both waterjet visits; taking a motor, a brake, the battery, the tray or a curb sensor out again.
 
