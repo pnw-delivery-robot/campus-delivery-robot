@@ -14,7 +14,7 @@ You need: digital calipers, a luggage scale, a phone, a paint marker, hex keys, 
 
 The whole drive side is drawn around this brake. Its maker's drawing (picture dated 23 Aug 2023) says 32 mm long, a D-shaped hole, its own three M4 x 8. **Nobody has measured one.** Both are bought as test parts.
 
-- **You need:** the two SWB-03 brakes, the motor from test 0, the 24 V converter or a bench supply, a needle file, a scrap of 1/8 in sheet with a 16 mm hole and three M4 threads on a 48 mm circle.
+- **You need:** the two SWB-03 brakes, the motor from test 0, the 24 V converter or a bench supply, a needle file, a piece of any 3 mm metal scrap with a 16 mm hole and three M4 threads on a 48 mm circle (not from our own sheet, all of it is laid out).
 - **Measure and write down, on both:** its length over everything that sticks out; that the thin 3 mm plate is the side with the screw ends; how far the three screws stick out (we drew 4.0 mm); the flat inside the hub, from the middle (3.1 to 3.3 on the drawing); its two set screws, and that they are 60 degrees apart. Where the wire comes out.
 - **Do:**
   0. **Run it in first:** the maker's 2.0 N.m is a highest value, and a new brake often holds less. Six to eight times, let it slip round once, clamped, slowly, by the tyre (after step 3 of this list), then measure.
@@ -31,7 +31,7 @@ The whole drive side is drawn around this brake. Its maker's drawing (picture da
 
 The shaft is the axle, and goBILDA does not say which steel it is. If it is soft, a hard sideways skid bends it. So find out for the price of **one** side.
 
-- **You need:** one of the two motors, one wheel, one hub, two bearing blocks, one thin collar with its shim, one 3.5 mm ring, one pack of each spacer, and a brake from test 0a. Cut one of each drive-side plate. **There is no spare motor in the budget:** if the shaft bends here, a new one is about 57 USD and a week.
+- **You need:** one of the two motors, one wheel, one hub, two bearing blocks, one thin collar with its shim, one 3.5 mm ring, one pack of each spacer, and a brake from test 0a. One of each drive-side plate: the waterjet's first day, or the saw. **There is no spare motor in the budget:** if the shaft bends here, a new one is about 57 USD and a week.
 - **Do:** build the side and clamp its plate upright to a bench. Put 24 V on the brake. Run the motor at 12 V without load and write down the current. Turn the wheel by hand and measure how much its rim wobbles, against a fixed
   ruler or dial gauge. Then hook the luggage scale to the **bottom** of the tyre and pull **sideways, along the axle**: 11 kg for 10 seconds, away from the plate and then towards it. Measure again. Repeat at 22 kg. Keep hands and
   face out of line with the pull.
@@ -40,6 +40,8 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
   with care, check the wobble every 10 km.
 
 ## 1. Do the saw and the drill press cut to size? (one 3D LiDAR side plate)
+
+**Only if the plates are sawn.** From the waterjet: measure its test piece instead ([how](make/README.md#plates-on-the-waterjet)), and try the M4 threads on the spare brake plate.
 
 - **Make:** one `cut_l2_cheek` from the printed layout: the easiest plate, and the cheapest to lose.
 - **Do:** measure its five holes and the distances between them. Drop M5 screws through. Lay a piece of rail in its long edge. On the same scrap, drill 3.3 mm and tap M4 three times: these are the brake plate's threads.
@@ -50,7 +52,7 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 
 **The maker of this rail and of these nuts publishes neither the slot nor a load.** Six more parts hang on this test, so do it the day the pack arrives.
 
-- **Do:** measure the slot: its mouth (we drew 6 mm), its depth (6 mm), the bore in the end (5 mm). Weigh a bar (0.45 kg). Put a nut in, then an M5 x 8 through a 1/8 in plate, tighten to 4 N.m. Tap one end M6, 15 mm deep, tighten an M6 to 5 N.m. **Then the joint that holds the mast and the post:** an M5 x 25 with a wide washer straight through a piece of rail into a nut in a second piece, 4 N.m, ten times on and off; it goes only 3.8 mm into the slot, so few threads carry it. Hang 30 kg on the plate for a minute.
+- **Do:** measure the slot: its mouth (we drew 6 mm), its depth (6 mm), the bore in the end (5 mm). Weigh a bar (0.45 kg). Put a nut in, then an M5 x 8 through a 3.2 mm plate (any scrap, not our own sheet), tighten to 4 N.m. Tap one end M6, 15 mm deep, tighten an M6 to 5 N.m. **Then the joint that holds the mast and the post:** an M5 x 25 with a wide washer straight through a piece of rail into a nut in a second piece, 4 N.m, ten times on and off; it goes only 3.8 mm into the slot, so few threads carry it. Hang 30 kg on the plate for a minute.
 - **Pass:** each clamps hard, the screw does not touch the bottom of the slot, no thread comes out with the screw, the plate has not moved.
 - **Fail tells you:** if it feels tight but the plate still turns, the screw hit the bottom: 2 mm shorter, or a washer. The slot opens or the nut pulls through: other rail, before anything is sawn.
 
@@ -104,8 +106,8 @@ Two ultrasonic sensors look straight back from under the rear top rail. In simul
 - **When:** after the curb sensors have passed in full sun, test 7. Not bought before that: if those fail, their fallback needs this money.
 - **You need:** one sensor, its converter, the tested Raspberry Pi, a kitchen scale, a steel rule. Somebody in jeans, somebody in a thick winter coat, a child or a doll, a dog or a plush one, a pole 4 cm across.
 - **Do:** weigh the sensor with its lead. Clamp it 35 cm above the floor, looking level. Each of them comes from 1 m to 70, 50, 30 and 10 cm, standing and sitting on the ground, straight in front and 30 degrees to the side. Again with the sensor wet.
-- **Pass:** 26 g or less. Each one is seen in 19 of 20 readings from 70 to 10 cm, within 3 cm. Pull the plug: the program must say that nobody looks there, never that it is clear.
-- **Fail tells you:** it misses a coat: it stays off the cart. Heavier than 26 g: the brakes no longer hold twice the full cart on a ramp (test 13), something else has to get lighter.
+- **Pass:** 40 g or less. Each one is seen in 19 of 20 readings from 70 to 10 cm, within 3 cm. Pull the plug: the program must say that nobody looks there, never that it is clear.
+- **Fail tells you:** it misses a coat: it stays off the cart. Heavier than 40 g: the brakes no longer hold twice the full cart on a ramp (test 13), something else has to get lighter.
 
 ## 8. Does it survive a hot car and a rough path?
 
@@ -137,7 +139,7 @@ Two ultrasonic sensors look straight back from under the rear top rail. In simul
 
 ## 12. Can you hit the E-stop hard, and does the frame stay square?
 
-- **Danger first:** on paper about 61 N (6.2 kg on the scale) sideways at the button's height tips the empty cart over onto its side, and about 36 N forwards lifts its casters (test 14). This test pulls with 98 N. **So never do it on a cart that stands free.**
+- **Danger first:** on paper about 61 N (6.2 kg on the scale) sideways at the button's height tips the empty cart over onto its side, and about 35 N forwards lifts its casters (test 14). This test pulls with 98 N. **So never do it on a cart that stands free.**
 - **Set up:** brakes clamped. Hold the lower frame down: two bar clamps from the lower side rails to a heavy bench, or a ratchet strap over both lower side rails round the bench. Push at a top rail by hand: the frame must not lift or slide. One person pulls, one watches the clamps; nobody stands on the side the mast is pulled towards.
 - **Do:** pull 10 kg (98 N, 22 lb) backwards, forwards and sideways at the button's height with the luggage scale, slowly, and let go slowly. **On paper the offcut's two screws hold about 200 N forwards or backwards by friction; beyond that it turns by a degree in its holes and does not fall.** Then press the button from above with 20 kg (a hand and a bathroom scale), and slap it hard five times. Paint lines first: on the mast's screws, the offcut's, the shelf, **and every bracket of the four uprights,** which is where a sideways pull goes.
 - **Pass:** the mast moves less than 7 mm there (3.5 on paper for the mast alone, about 5 with the frame), comes back, and no paint line is broken. (By hand: pressed down with 200 N the mast bends to 15 MPa of 110. Hit from the side with 200 N, which the button no longer asks for and which tips a free cart first: 85 MPa, 1.3 times to yield, 1.2 before the joint slips. Friction 0.15 assumed, nothing measured. [`post_and_mast.py`](../2026-12-30-cad-buy-once/post_and_mast.py))
@@ -157,7 +159,7 @@ Pressing the E-stop cuts the power, the resistors slow the wheels, and about 0.6
 - **Do, no soft stop** (capacitor C1 on the brake board pulled out of its circuit, rope on, 0.3 m/s, then 0.55): brakes and resistors now act together. On paper it stops at 3.1 to 4.4 m/s2 and tips from 4.35 with badly placed food, close: the small front wheels must catch it. Write down how far it pitches.
 - **Do, a hanging computer** (wheels off the ground): while the wheels turn slowly, freeze the Pi's program, then in a second run pull the wire that carries its pulses. The motors must stop within 0.5 seconds and both brakes clamp within 1.7. Let the program run on: the wheels must stay still until the green button.
 - **Pass:** it **holds still: under 5 mm in 10 minutes**, also with the pull. From 0.6 m/s it stops within 0.35 m and the casters stay down.
-- **On paper:** each wheel needs 1.00 N.m to hold a loaded cart (25.55 kg) on 1:12, and a brake gives 2.0 by its maker's word: 2.0 times enough, **with nothing to spare: a cart 30 g heavier, or a brake that gives 1.9, is under it.** With 5 kg in the bucket it should slip at about 2.1 kg on the scale, just what is asked (empty: 2.54). Do not lower the 2.1: write down the pull at which it slips. **One brake alone just balances and is not enough** (2.00 against 2.00 needed), and the cart would swing round it. So if one brake fails, do not drive.
+- **On paper:** each wheel needs 1.00 N.m to hold a loaded cart (25.53 kg) on 1:12, and a brake gives 2.0 by its maker's word: 2.0 times enough, **with next to nothing to spare: a cart 50 g heavier, or a brake that gives 1.9, is under it.** With 5 kg in the bucket it should slip at about 2.1 kg on the scale, just what is asked (empty: 2.54). Do not lower the 2.1: write down the pull at which it slips. **One brake alone just balances and is not enough** (2.00 against 2.00 needed), and the cart would swing round it. So if one brake fails, do not drive.
 - **Fail tells you:** it creeps: a brake is wet, oily or worn, or its hub slips on the shaft (paint a line across hub and shaft). It rolls on for more than a second: the brakes still get power. It stops so hard that the casters lift: brakes and
   resistors act together; the delay (C1) is missing. It moves on release: the stop must stay latched. **Do not drive on any slope until this passes.**
 
@@ -168,7 +170,7 @@ Two small wheels in front catch the cart when it pitches forward (build step 10)
 - **Set up:** flat floor, brakes clamped (E-stop pressed), bucket empty, a folded blanket in front of the cart, **one person ready to catch the mast**. Hook the luggage scale on the rear mast 0.70 m above the floor and pull forward, level, slowly.
 - **Do, without the front wheels** (take both wheels off their bolts; the arms and the bar stay on): pull until both casters leave the floor, read the scale, let it down again. Three times. Do not go further: nothing catches it.
 - **Do, with the front wheels:** the same pull. Read the scale when the casters lift, keep pulling until the front wheels are on the floor (8.6 degrees, the casters about 60 mm up), then until the drive wheels start to lift, read again, and let it down. Three times. Then again with 2.5 kg in the middle of the bucket.
-- **Pass:** on paper (`python tools/gen_model.py`, forward_push_on_the_mast; nothing slides, rigid cart): casters lift at **36 N** (3.6 kg on the scale) either way; with the front wheels it then takes **82 N** (8.4 kg) to go over them. With 2.5 kg: 46 N and 96 N (these follow the drawing's weights; `cad/src/docs.py` fails when this line and the model differ).
+- **Pass:** on paper (`python tools/gen_model.py`, forward_push_on_the_mast; nothing slides, rigid cart): casters lift at **35 N** (3.6 kg on the scale) either way; with the front wheels it then takes **82 N** (8.3 kg) to go over them. With 2.5 kg: 46 N and 96 N (these follow the drawing's weights; `cad/src/docs.py` fails when this line and the model differ).
   Within 20 % of these is a pass. Afterwards no paint line on the arms' and webs' screws is broken and both wheels still spin.
 - **Fail tells you:** casters lift much earlier: the cart is more nose-heavy than the weights we assumed; weigh each caster (30 N each on paper with the bucket empty, 39 N with 2.5 kg in it) and tell the team. A broken paint line on a web screw: the web slipped in the cross rail's slot; clean, threadlock, 4 N.m; on any other screw: stop and look at the hole, those hold by their shanks.
   The drive tyres slide before it tips: note the pull, that is the brakes or the floor, not the arms.
@@ -184,5 +186,17 @@ Two small wheels in front catch the cart when it pitches forward (build step 10)
   At 0.3 m/s and 25 degrees off the simulators say it may stop with one caster at the board (it stalls there, simulation only): write down which runs stopped. No broken paint line on the arm screws afterwards.
 - **Fail tells you:** the front wheels hit the board on the way in: they are lower than drawn, or the frame's nose sags; measure the 31.6 mm. The cart pitches onto them and stays there: note the speed and the angle, that is the lip problem the review describes, not a fault of the arms.
   Then try a 25 mm and a 30 mm board, and the foot of the steepest ramp on the route (14 mm of air on paper at 1:12).
+
+## 16. Does it drive better with the wheels at the rear? (slowly backwards, for a second version)
+
+Driven backwards, this cart is one with its drive wheels at the rear. That answers part of the question whether a second version should have them there, and costs nothing. **By hand only, and only after test 13 has passed.**
+
+- **Safety, all of it, every run:** 0.3 m/s at most. A built ramp with **ground or a wall on both sides, no open side, no kerb or drop near. Not the plywood of test 13:** backwards off a 10 cm drop it tips over with badly placed food (simulation), and plywood is that high after 1.2 m. Empty, or 5 kg strapped low in the box. A rope on the lower frame, held by a second person who takes up the slack from uphill **and to the side, out of the cart's path: backwards up the ramp, uphill is where it is going.** Turn the casters round by pushing it a hand's width first: they swing its tail when it sets off. Whoever drives walks **beside** it, never behind: backwards, that is where it is heading. Nobody else behind it either. One person has a hand at the stop button.
+- **Set up:** a built ramp of 1:12 or flatter, dry, then wet. The 20 mm board of test 15 on level ground. The luggage scale.
+- **Do:** each of these three times forwards and three times backwards, at the same 0.3 m/s: up the ramp from a stand; down the ramp, letting go of the stick at a mark; down the ramp, pressing the stop at the mark; over the board, straight and turned 25 degrees.
+- **Write down:** how far it rolls after the mark, whether a drive wheel spins or slides (chalk on the tyre), whether the board stops it.
+- **On paper** (simulation, 5 kg, ramp down): from 0.3 m/s it stops in 4 cm forwards and 4 to 5 backwards at a grip of 0.45 or more, and in 4 against 8 at 0.30, a slippery ramp. Uphill it needs a grip of 0.18 backwards and 0.20 forwards; wet concrete gives 0.45 or more.
+- **Pass:** there is none. It is a comparison, nothing on this cart changes because of it.
+- **What it does NOT show: that rear wheels stop well at 0.55 m/s.** There the cart has more than three times the energy, and in simulation a stop on a wet ramp takes 14 cm with the wheels at the rear and 7 with them in front. Never try 0.55 backwards.
 
 **Every day after that:** press the stop. The amber lamp goes out. **Hook the luggage scale to the lower frame and pull it along to 3.5 kg, on level ground: it must not move** (not higher up: there 3.5 kg lifts the casters). Both brakes together slip at about 4.2 kg, one alone at 2.1: a gentle push would not show that one is gone. It does not prove the full 2.0: once a month pull until it slips and write the number down. Then spin the two small front wheels: they must turn and stand 31 mm off the ground. A step of 3 to 9 cm hits them and not the foam, and can bend their screws (on paper from about 1,580 N; a hit at full speed gives that much). Two spare screws are on the list. After the green button, wait 2 seconds before driving. Also daily: press the radio stop, and do test 5 of the [wiring draft](../2026-12-24-whole-cart-check/details/wiring.md), section 9.

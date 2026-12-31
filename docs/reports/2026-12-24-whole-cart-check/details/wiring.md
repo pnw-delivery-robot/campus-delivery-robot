@@ -54,7 +54,7 @@ Also corrected: K6's contact rating (table in section 7), the flat side of Q1 an
 ## 1. In short
 
 - Pressing the button opens the contactor K1 first. Then one relay per motor (K2, K3) takes the motor off the RoboClaw and joins its leads through 1.5 ohm. A broken loop wire does the same.
-- On paper this slows the loaded cart (25.56 kg since 30 Dec) at 2.1 m/s² from 0.60 m/s on the flat. On a 1:12 ramp it then **creeps at 7 to 13 cm/s; the resistors do not hold it**. The spring brakes do, about 0.6 s after the stop.
+- On paper this slows the loaded cart (25.53 kg since 31 Dec) at 2.1 m/s² from 0.60 m/s on the flat. On a 1:12 ramp it then **creeps at 7 to 13 cm/s; the resistors do not hold it**. The spring brakes do, about 0.6 s after the stop.
 - **The brakes' converter gets its plus through K9 and the brakes get their minus through K11. Both relays fall with the loop, each by its own wire.** Either one alone clamps the brakes. If the 24 V is missing, K7 keeps the RoboClaw stopped, so the motors never push against clamped brakes.
 - **If the Pi hangs, the brakes clamp too**, about 0.8 to 1.7 s later (section 12).
 - In the fault check, no single part that fails keeps the button from holding the cart any more. One thing still does: **the release button S5 jammed in with all three contacts**, which is the same as a person holding it. The motors still stop, and the test before each start refuses. Faults that stay hidden each have a test (section 12), so the tests are part of the design.
@@ -102,7 +102,7 @@ Read through a page summariser, not page by page. **Look at the wiring figures y
 
 ## 5. Resistor size
 
-The table was made for 24.03 kg; motor 1.30 ohm. Creep: normal friction / half friction (A). **At today's 25.56 kg loaded the 1.5 ohm row reads 2.1 m/s² from 0.60, creep 7 / 13 cm/s** (`python tools/weight_checks.py`); the choice stays 1.5 ohm.
+The table was made for 24.03 kg; motor 1.30 ohm. Creep: normal friction / half friction (A). **At today's 25.53 kg loaded the 1.5 ohm row reads 2.1 m/s² from 0.60, creep 7 / 13 cm/s** (`python tools/weight_checks.py`); the choice stays 1.5 ohm.
 
 | Resistor | Slowing from 0.60, flat | From 1.0, flat | Creep, 1:12 | One side only | Peak | Energy per stop |
 |---|---|---|---|---|---|---|
@@ -112,7 +112,7 @@ The table was made for 24.03 kg; motor 1.30 ohm. Creep: normal friction / half f
 | 2.0 ohm | 1.9 | 2.9 | 8 / 15 | 31 | 2.5 A | 1.8 J |
 
 - Tipping limit with badly placed cargo: 4.24 flat, 3.41 downhill (round 1). At 1.5 ohm the downhill figures are 1.6 (from 0.60) and 2.8 (from 1.0).
-- **Long creep: about 0.6 W per resistor.** Towing at 1.0 m/s: 37 W. Hence 50 W parts on metal.
+- **Long creep: about 0.6 W a wheel, 0.3 in each of its two resistors.** Towing at 1.0 m/s: 37 W a wheel, about 19 each. Hence 50 W parts on metal.
 - Relay NC contact: 7.5 A at 28 V DC (data sheet, read again on 25 Dec for the DC version). It carries 3.0 A, or 4.9 A from 1.0 m/s.
 
 ## 6. What happens when it breaks
@@ -263,7 +263,7 @@ F12 is gone: S5 now carries only a coil's current. Fuses are ATOF blade fuses: t
 | Six wires, 3.1 m of 20 and 24 AWG | 10 |
 | **Sum** | **about 75** |
 
-All of it is in the cart's 20.57 kg (31 Dec, with two near sensors at the back: wires 105 to 108 in the wire list; the right curb sensor's reset moved from the Pi's pin 32 to pin 12 for them); the limit is 23.0 since 26 Dec (D-032). Charger, hand controller and its cable stay off the cart.
+All of it is in the cart's 20.53 kg (31 Dec, with two near sensors at the back: wires 105 to 108 in the wire list; the right curb sensor's reset moved from the Pi's pin 32 to pin 12 for them); the limit is 23.0 since 26 Dec (D-032). Charger, hand controller and its cable stay off the cart.
 
 ## 8. Every symbol, its part, and whether it fits
 

@@ -13,7 +13,7 @@ Lowest of three directions. Goal chosen for this load: 2. Yield used: ASA 9 MPa 
 | 2D LiDAR stand, print | 3.1 | 2.9 | ok. It had a third foot then; on its two front feet alone, since 30 Dec: 4.4 MPa, 2.1 by hand ([sums](../2026-12-30-cad-buy-once/stool_and_block.py)) |
 | Curb-sensor block, print | 3.8 | 2.4 | ok. Hollow since 30 Dec: 4.2 MPa, 2.1 |
 | Camera plate | 41 | 5.9 | ok |
-| 3D LiDAR plate and cheeks, foot tee | under 30 | over 8 | ok |
+| 3D LiDAR plate and cheeks, foot tee | under 30 | over 8 | ok. On two screws a side to the post since 31 Dec (three before), and touching only under the screw heads: 28 MPa, 8.5; one of them lost: 69 MPa, 3.5 |
 | Post, 20 x 40 | 45 | 4.6 | ok |
 | Square tube | 37 | 3.0 | ok |
 | Side corner brackets | 81 | 1.8 (145 MPa assumed) | under 2 in one corner, only when the post's end is left loose |
