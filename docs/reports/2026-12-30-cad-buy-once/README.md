@@ -5,10 +5,10 @@ Jih, 29 Dec: 3,500 USD in all, stop circuit, cutting and tools included, no tax 
 
 | | Before (27 Dec) | Now | Aim |
 | --- | --- | --- | --- |
-| Price of everything | about 4,000, cutting and tools not in it | **3,357 USD:** 2,530 read at the shops on 30 Dec, 804 from their pages as stored earlier, 23 a guess | 3,500 |
-| Empty weight | 22.51 kg | **20.56 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
-| Tipping: badly placed food behind the block, hard stop down a 1:12 ramp | 1.12 | **1.60** | 1.5 |
-| Two brakes holding the full cart on 1:12 | 1.86 | **2.00, 10 g to spare.** Standing askew on the ramp about 1.7 by the brakes alone; the tyres' scrub should bring the rest: test 13 | 2 |
+| Price of everything | about 4,000, cutting and tools not in it | **3,410 USD:** 2,582 read at the shops on 30 and 31 Dec, 805 from their pages as stored earlier, 23 a guess | 3,500 |
+| Empty weight | 22.51 kg | **20.57 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
+| Tipping: badly placed food behind the block, hard stop down a 1:12 ramp | 1.12 | **1.62** | 1.5 |
+| Two brakes holding the full cart on 1:12 | 1.86 | **2.00, 8 g to spare.** Standing askew on the ramp about 1.7 by the brakes alone; the tyres' scrub should bring the rest: test 13 | 2 |
 | One brake alone | 0.93 | 1.00: does not hold | - |
 | Trips it tips over in, 1,500 simulated ones with something wrong in each | 12 (without the small front wheels in the model) | 0 (with them) | 0 |
 | Drop off a kerb that never tipped it, simulated | - | 8 cm. From 12 cm forwards, 10 backwards, it can tip with food in it: keep half a metre away | - |
@@ -53,9 +53,17 @@ On hold (Jih). If it comes: both casters (41), the motor controller, which is to
 | 9 | **Slab edges on the route,** nobody has measured them | over 20 mm the cart gets stuck, more often if it meets them askew or slowly ([study](tipping_and_edges.md)) | an hour with a ruler |
 | 9b | **How hard people push or lean on it** | a steady 60 to 85 N (6 to 9 kg) sideways at the box's rim tips it ([study](tipping_and_edges.md)) | a person beside it, the label "do not lean, sit or climb" |
 | 10 | The GPS antenna's size, holes and bands | another antenna, 78 USD | when it comes |
-| 11 | The foam block stays in the box, nothing on top of it | tipping 1.19 or 1.26 instead of 1.60 | the words on it, and a look before each drive |
-| 12 | 804 USD come from shop pages stored before 30 Dec, 23 are a guess | the 143 left cover a small rise, not a big surprise: stronger brakes, if test 0a asks for them, are about 325 more and would go over | the orders |
+| 11 | The foam block stays in the box, nothing on top of it | tipping 1.19 or 1.26 instead of 1.62 | the words on it, and a look before each drive |
+| 12 | 805 USD come from shop pages stored before 30 Dec, 23 are a guess | the 90 left cover a small rise, not a big surprise: stronger brakes, if test 0a asks for them, are about 325 more and would go over | the orders |
 | 13 | The stop's soft start, capacitor C1. If it fails, brakes and resistors act together: 3.1 to 4.4 m/s2 on the flat, by how heavy the motors' insides turn, and badly placed food tips it from 4.35. Close: the small front wheels must catch it | a pitch forward onto the small wheels | test 13, and the Pi times every stop |
+
+## 31 December: near sensors at the back
+
+Jih, 31 Dec: ultrasonic sensors at the back, so that the cart does not back into something. Two DFRobot SEN0591 look straight back from under the rear top rail, 352 mm up, 150 mm left and right of the middle; one small converter beside the Raspberry Pi. 52 USD with a small fuse, and 1 USD of screws. None at the sides: in simulation two more there changed nothing for people, and there is no weight left for them. They miss drop-offs, somebody sitting on the ground close behind, and perhaps a thick coat ([test 7b](../2026-12-24-cad-sensor-mounts/tests.md)).
+
+- **Room for them, 109 g:** a 36.5 mm hole in each front arm, each of their webs, the three plates behind the 3D LiDAR, the stop button's shelf and the GPS plate. Same hole saw as the drive plates. Finite elements before and after: front arm 1.44 to 1.39 times its limit (one arm alone, wheel pushed up and in with 800 N), lidar plates 7.0 to 6.7 and 0.06 mm softer at 50 N. Thrown out: a second hole in the arms (2.2 times weaker), any hole in the drive plates (12 to 18 % softer).
+- **They weigh 88 g with holders, converter and cable if one sensor is 22 g: a guess from its size.** At 40 g each the brakes hold 1.997, not 2.00.
+- **The money does not cover everything:** if the curb sensors fail in the sun, their fallback (136 USD) and these two are 46 USD over the 3,500. So that test comes first.
 
 ## Choices taken on the safe side, to be overruled
 
@@ -70,4 +78,4 @@ On hold (Jih). If it comes: both casters (41), the motor controller, which is to
 
 ## How it was checked
 
-`cad/src/check_all.py`: 556 parts, none inside another; every cut file read back; a hex key reaches 176 of 184 screws in the build order (the other eight have no head drawn: four on the 3D LiDAR, put in on the desk, four behind the foam block); every rail fits on ten bars and every plate on its sheet; battery, lid and tray come out; what can be adjusted was moved and touches nothing. `tools/check_cart.py`: wiring, lists, weight, tipping, brakes, power, money, program tests. [`review.md`](review.md): what other agents found when they tried to break it, round by round.
+`cad/src/check_all.py`: 569 parts, none inside another; every cut file read back; a hex key reaches 181 of 189 screws in the build order (the other eight have no head drawn: four on the 3D LiDAR, put in on the desk, four behind the foam block); every rail fits on ten bars and every plate on its sheet; battery, lid and tray come out; what can be adjusted was moved and touches nothing. `tools/check_cart.py`: wiring, lists, weight, tipping, brakes, power, money, program tests. [`review.md`](review.md): what other agents found when they tried to break it, round by round.
