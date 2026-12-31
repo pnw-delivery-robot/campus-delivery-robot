@@ -62,8 +62,16 @@ forward, or somebody takes the pad.
 
 In the corridor a caster still scrapes the wall in 11 of 12 drives, then and now: the cart backs past the place where it was switched on, and what stands there no lidar ever saw.
 
-**The Raspberry Pi 5** should carry it: on a cloud computer with every core at half speed, 150 s of a trip with all programs together, the safety monitor takes 20 % of one core (15 before), `front_clearance` 10 % (5 before),
-all four cores 45 % (43 before). From a 3D lidar picture to the monitor's word it took 0.15 s at worst (0.16 before; the line is 0.2). An estimate, never measured on a Pi.
+After a crowd of 14 has walked past and dawdled round it and left, the cart backs away freely in 5 of 8 drives. In 3 it refuses to back up for a little over 4 s of the 8 s tried. The programs of 30 December refused in 0 of 8. No drive hit anybody.
+
+Sixty drives of somebody pushing the stick anyhow among 3 to 8 things: 5 hits (19 before), all backing up. In 4 of them no lidar had ever seen the thing.
+In the fifth a lidar had seen one end of a board lying on two posts, and the cart backed into the part behind it, 0.41 m from the nearest point any lidar had seen. **The cart remembers places, not whole things**: seeing one end does not stop it at the other.
+
+**The Raspberry Pi 5** should carry it. On a cloud computer with every core at half speed, a whole trip of 325 m with all programs together passes all 13 lines of [the load test](../../../tools/pi5_load/):
+from a 3D lidar picture to the monitor's word 0.17 s at worst (the line is 0.2), memory grows by 42 MB an hour (the line is 100), all four cores 51 % in the busiest minute.
+Over the same 150 s of a trip, compared with the programs of 30 December: the safety monitor 20 % of one core (15 before), `front_clearance` 10 % (5 before), all four cores 45 % (43 before). An estimate, never measured on a Pi.
+
+An earlier whole trip failed two lines, 0.233 s and 0.246 s against 0.2. Other simulations had been started on the same computer in its last minute, and the late moments fall there, so it was driven again with nothing beside it. It does show how little room there is: a Pi that has something else to do is late.
 
 ## The attacks
 
