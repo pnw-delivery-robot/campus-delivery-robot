@@ -23,6 +23,7 @@ from cart_base.wheel_watch import WheelWatch
 SET_TIMEOUT, GET_TIMEOUT, GET_VERSION, GET_MBATT = 14, 15, 21, 24
 SPEED_ACCEL_BOTH, GET_CURRENTS, GET_ENCODERS, GET_ERROR = 40, 49, 78, 90
 DUTY_BOTH, GET_PWMS = 34, 48         # duty and PWM: signed 16 bit, 32767 = full
+DUTY_ONE, SPEED_ACCEL_ONE = (32, 33), (38, 39)      # left, right: the brake test pushes one wheel while the other holds
 WRITE_NVM = 94
 ESTOP = "E-stop input active"
 CREEP = 0.03                         # m/s: five times what one count in a tick reads as
@@ -120,7 +121,7 @@ class State:
     speed: tuple = (None, None)         # m/s measured, None when not read this time
     amps: tuple = (None, None)          # signed, + = drives forward
     duty: tuple = (None, None)          # -1 to 1, + = forward
-    wheel_rad: tuple = (None, None)     # for StartTest and RollWatch
+    wheel_rad: tuple = (None, None)     # for BrakeTest and RollWatch
     volts: float = None
     odom: tuple = (0.0, 0.0, 0.0)
     odom_ok: bool = False               # False: do not publish as fresh
@@ -142,6 +143,7 @@ class Driver:
         self.watch = [WheelWatch(), WheelWatch()]
         self.odom = (0.0, 0.0, 0.0)
         self.started = False
+        self.push = None                                # the brake test's: (0 left / 1 right, duty), while the other motor holds its wheel
         self._clear()
         self._watch_anew()
 
@@ -220,7 +222,9 @@ class Driver:
         v, w = self.cmd if go else (0.0, 0.0)
         s.slowed = self._limit(max(-c.v_max, min(c.v_max, v)), w, dt, go)
         target = (0.0, 0.0) if self.wheel_off else (self.v - self.w * c.track / 2, self.v + self.w * c.track / 2)
-        sent = self._send_off() if self.wheel_off else self._send(target)       # FIRST: the stop goes out whatever the reads do later
+        if self.wheel_off or not self.started or self.fault:
+            self.push = None
+        sent = self._send_off() if self.wheel_off else self._send_push(*self.push) if self.push else self._send(target)       # FIRST: the stop goes out whatever the reads do later
         s.target = target
         got, asked, faults, all_read = self._read_all(t, s) if sent else (None, t, [], False)
         s.odom_ok = self._odometry(got, asked, s)
@@ -331,6 +335,11 @@ class Driver:
     def _send_off(self):
         return self.link.write(DUTY_BOTH, struct.pack(">hh", 0, 0))
 
+    def _send_push(self, side, duty):
+        other = 1 - side
+        held = self.link.write(SPEED_ACCEL_ONE[other], struct.pack(">Ii", round(self.c.decel * self.per_m), 0))
+        return self.link.write(DUTY_ONE[side], struct.pack(">h", round(32767 * max(-1.0, min(1.0, duty))) * self.c.sign[side])) and held
+
     def _timeout_ok(self):
         """None: no good answer. Asked again at the next tick; three ticks without answers are a fault of the link anyway"""
         r = self.link.read(GET_TIMEOUT, 1)
@@ -386,6 +395,10 @@ class Driver:
 
     def _wheels(self, t, target, s):
         for i, name in enumerate(("left", "right")):
+            if self.push and self.push[0] == i:         # pushed without a speed: brake_test.py looks at this one
+                self.watch[i].reset()
+                self.dead_since[i] = None
+                continue
             try:
                 why = self.watch[i].update(target[i], s.speed[i], t, s.amps[i], s.duty[i], s.volts)
             except Exception as e:                      # noqa: BLE001 - a check that crashes is an alarm, not a reason to drive on without it
@@ -395,7 +408,10 @@ class Driver:
                 self.wheel_off = True
                 self._send_off()                        # now, not at the next tick. A shorted transistor does not listen: K8 is for that
             self._asleep(i, name, t, abs(target[i]), s)
-        self._creeps(t, target, s)
+        if self.push:
+            self.creeps_since = None
+        else:
+            self._creeps(t, target, s)
 
     # The speed rule is blind under 0.15 m/s. These two are not.
     def _asleep(self, i, name, t, target, s):

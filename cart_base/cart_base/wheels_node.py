@@ -2,10 +2,14 @@
 
 In:  /imu           the tilt sensor's orientation and yaw rate (sensor_msgs/Imu, 100 Hz)
      /cmd_vel       only with drive:=true, from the safety monitor and nobody else (geometry_msgs/Twist)
+     /drive/mode    only with drive:=true, hand_drive's word on who drives: by itself only after the brake test (std_msgs/String)
+     /perception/safety   only with drive:=true: the brake test pushes only with nothing in front (std_msgs/String)
 Out: /odom          distance by the wheels, heading by the gyro, 20 Hz (nav_msgs/Odometry, odom -> base_link), stamped when the counts were read
      /tf            the same as a transform
      /wheels/state  what it does, or why it says nothing; kept for whoever comes late, repeated every second (std_msgs/String)
+     /drive/hold    locks the autopilot when Start came without a good brake test, which then begins (std_msgs/Empty)
 Asks: /wheels/reset (std_srvs/Trigger): a person ends a fault, cart standing still
+      /wheels/test_brakes (std_srvs/Trigger): the brake test without a press of Start, for the bench
 When in doubt it sends no /odom and no /tf: the safety monitor then stops the cart after 0.3 s.
 """
 from __future__ import annotations
@@ -30,7 +34,7 @@ from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
 from sensor_msgs.msg import Imu
-from std_msgs.msg import String
+from std_msgs.msg import Empty, String
 from std_srvs.srv import Trigger
 from tf2_msgs.msg import TFMessage
 
@@ -65,10 +69,14 @@ class WheelsNode(Node):
         self.create_service(Trigger, "/wheels/reset", self._reset)
         if drive:
             self.create_subscription(Twist, "/cmd_vel", lambda m: self.wheels.command(m.linear.x, m.angular.z), 1)
+            self.create_subscription(String, "/drive/mode", lambda m: self.wheels.mode(m.data), 1)
+            self.create_subscription(String, "/perception/safety", lambda m: self.wheels.safety(m.data), 1)
+            self.hold, self.held_at = self.create_publisher(Empty, "/drive/hold", 10), -math.inf
+            self.create_service(Trigger, "/wheels/test_brakes", self._test_brakes)
         self.get_logger().warning(
             f"NEVER TESTED ON HARDWARE. drive is {str(drive).lower()}: " + ("THE WHEELS OBEY /cmd_vel. " if drive else "/cmd_vel is not listened to, the wheels are told to stand. ")
             + ("" if loop else "NO STOP LOOP: this program can't cut the motors and does not see a brake coil that fails. ")
-            + "NOT CONNECTED: the roll watch and the brake test before a trip. Wheels in the air, a hand on the red button.")
+            + "NOT CONNECTED: the roll watch. Wheels in the air, a hand on the red button.")
         # the steady clock: one that is set right, or stands still, must not hold up the stop
         self.create_timer(0.025, self._tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
         self.half = False
@@ -89,12 +97,23 @@ class WheelsNode(Node):
         self.get_logger().warning(f"a person asked for a reset: {answer.message}")
         return answer
 
+    def _test_brakes(self, _, answer):
+        answer.success, answer.message = self.wheels.test_brakes()
+        return answer
+
+    def _lock(self):
+        """hand_drive needs a moment to answer. A second ask could take the cart from a person who just grabbed it"""
+        if self.wheels.wants_hold and time.monotonic() - self.held_at > .3:
+            self.held_at = time.monotonic()
+            self.hold.publish(Empty())
+
     def _tick(self):
         self.half = not self.half
         if self.half:
             self.wheels.between()
             return
         self.wheels.tick()
+        self._lock()
         self._send()
         words, now = self.wheels.words(), time.monotonic()
         kind = re.sub(r"[-+.\d]+", "", words)            # without its numbers: "silent for 1.2 s" and "for 1.3 s" are one message

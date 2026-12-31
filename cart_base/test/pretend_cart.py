@@ -56,6 +56,7 @@ class PretendCart:
             while self.late and self.late[0][0] + self.imu_late <= self.clocks()[0] + 1e-9:
                 self.w.turn(*self.late.pop(0))
             if i % 5 == 0:
+                self.w.mode("hand:walk")
                 if not silent:
                     self.w.command(v, w)
                 self.w.tick()
