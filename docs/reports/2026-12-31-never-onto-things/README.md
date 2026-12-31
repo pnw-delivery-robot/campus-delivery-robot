@@ -82,7 +82,7 @@ hole is a test now ([`test_never_onto.py`](../../../cart_perception/test/test_ne
 | Low things passed 1.75 to 2.6 m away | 23 of 30 | 2 of 16, boxes 11 and 14 cm high, 2.4 to 2.5 m off |
 | Drive more than 6 m before backing | 9 of 30 | 0 of 16 |
 | Back to a curb that was passed 20 to 110 cm from the tyre | 41 of 61 | 0 of 32 |
-| An echo half a minute old, or heard while the cart crawls | hit | SONIC |
+| An echo half a minute old, or heard while the cart crawls | hit | 2 of 240, a shelf 55 to 70 cm up both times |
 | Creep under 3 cm/s: the distance shrinks to nothing | under 1 cm | 5 cm |
 | A sensor behind that always says the same number: no way back at all | stuck | drives on, slowly |
 | A sensor behind that says a number its sheet does not know, or never hears anything | "free" | "nobody looks" |
