@@ -37,7 +37,7 @@ sensors:
     part: Pololu VL53L1X time-of-flight carrier (ST VL53L1X)
     team: Mechanical
     status: verified
-    qty: 2
+    qty: 3                             # left, right and, since 31 Dec 2026, one in the middle
     size: [2.2, 17.8, 12.7]            # carrier board 0.5 x 0.7 in; the sensor itself is 4.9 x 2.5 x 1.56 mm
     mass: 0.001
     fov_deg: 27                        # typical full field of view (ST)

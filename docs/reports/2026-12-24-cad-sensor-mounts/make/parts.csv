@@ -13,7 +13,8 @@ cut,cut_floor.dxf,1,"4 mm corrugated polypropylene, cut with a knife from the ou
 cut,cut_tray.dxf,1,"4 mm corrugated polypropylene, cut with a knife from the outline printed 1:1"
 3D print,print_c1_stool.stl,1,ASA
 3D print,print_switch_panel.stl,1,ASA
-3D print,print_tof_block.stl,3,ASA
+3D print,print_tof_block_left.stl,2,ASA
+3D print,print_tof_block_right.stl,1,ASA
 3D print,print_brake_cover.stl,2,ASA
 3D print,print_near_holder.stl,1,ASA
 saw,"rail 20 x 20, 640 mm",1,"VEVOR 2020 rail, 10 x 1000 mm","vevor.com, 1000 mm 2020 T-slot, read 2026-12-29",65.90 USD for ten bars
@@ -50,7 +51,7 @@ buy,F14: in-line blade fuse holder with 16 AWG leads,1,Electrical decides: Litte
 buy,"F15: fuse 0.315 A slow, 5 x 20 mm, in a holder on the brake board",1,"Electrical decides: Littelfuse 218.315, Schurter 0031.8201",,
 buy,GPS antenna with its lead: comes in the GPS kit; its plug and size are not published,1,in the kit,,
 buy,"GPS receiver with antenna, kit",1,Waveshare LG290P kit,"waveshare.com/lg290p-gnss-rtk-module.htm, read 2026-12-29",89.99 USD
-buy,"I2C splitter, 5-way, with STEMMA QT leads: IMU, two curb sensors, the Pi, the isolator",1,Electrical decides: Adafruit 5625,,
+buy,"I2C splitter, 5-way, with STEMMA QT leads: IMU, two curb sensors (the third hangs on the right one's cable), the Pi, the isolator",1,Electrical decides: Adafruit 5625,,
 buy,IMU board,1,Adafruit BNO085,,
 buy,"Jetson for the detector: hoped for as a loan from the lab, not arranged, 0 USD. The cart drives and stops without it",1,NVIDIA Jetson Orin Nano,,
 buy,"K11: second brake relay, 12 V, two changeover contacts, 5 A",1,Electrical decides: Omron G2R-2 DC12,"uk.rs-online.com, 369-2539, read by Electrical 2026-12-26",4.81 GBP
@@ -60,7 +61,7 @@ buy,"K4, K5, K8, K10: signal relay 12 V",4,Electrical decides: Omron G5V-2-DC12,
 buy,K6: low-voltage relay,1,Electrical decides: Broyce LBVR/A 12-24VDC,,
 buy,"K7: signal relay 9 V, is the brakes' 24 V there",1,Electrical decides: Omron G5V-2-DC9,,
 buy,"M2 x 12 screw, 4 mm spacer and nut, set",5,any,,
-buy,"M2 x 5, cuts its own thread in the print",4,any,,
+buy,"M2 x 5, cuts its own thread in the print",6,any,,
 buy,M2.5 x 8,8,any,,
 buy,M3 lock nut,8,any,,
 buy,M3 x 20 button,8,any,,
@@ -154,7 +155,7 @@ buy,"control board 100 x 100, two layers",1,"Electrical decides: Electrical's ow
 buy,"converter of the borrowed Jetson, 12 V up and down: only with the Jetson",1,Electrical decides: Pololu S13V25F12 (4984),"pololu.com/product/4984, read 2026-12-30",18.95 USD
 buy,corner bracket 20 x 28 x 28 mm with 2 screws M5 x 8 and 2 nuts,22,"VXB 1121-1099, packs of 20","vxb.com, pack of 20, read 2026-12-29",18.94 USD a pack
 buy,"corrugated polypropylene sheet 4 mm, 36 x 24 in, the second of two: the lid and the four splash covers (draft)",1,any sign-board sheet,,
-buy,curb sensor board,2,Pololu VL53L1X time-of-flight carrier,,
+buy,curb sensor board,3,Pololu VL53L1X time-of-flight carrier,,
 buy,"current sensor board INA260, one per brake coil; the second one on address 0x41",2,Electrical decides: Adafruit 4226,"adafruit.com/product/4226, read 2026-12-24",9.95 USD each
 buy,"diodes 1N4007: D2, D4 to D6, D8, D9, D12 to D18, D22, D23, D25 to D28, D35, D39, two for the fan, two for the isolator: 25 on the cart, and spares",35,Electrical decides: any,,
 buy,drive wheel 192 x 72 mm,2,goBILDA 3616-0014-0192,"gobilda.com, 3616-0014-0192, read 2026-12-24",39.99 USD each

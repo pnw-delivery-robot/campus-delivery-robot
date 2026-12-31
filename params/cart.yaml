@@ -92,7 +92,7 @@ body:                          # frame + deck + battery + electronics + bucket +
   mast: {x: -0.450, y: 0.0, z_max: 0.825}   # rear post, 20 x 20 rail: GPS antenna on top, E-stop button below it. PROVISIONAL (D-031): straight against the back of both rear cross rails, one screw through it into each; its middle is 10 mm behind the frame's rear end. -0.4532 until 29 Dec, on two plates
   bumper: {thickness: 0.015, height: 0.020} # firm foam on the front face of the bar between the two anti-tip arms (anti_tip below), so foam and not an arm meets a leg. PROVISIONAL (D-031): its whole 15 mm stands ahead of the wheels, the arms and the bar; the strength review asked for 30 mm of foam
   com: [-0.106, 0.0, 0.266]     # from tools/placement_search.py: part masses, CAD volumes and the layout in components.yaml. PROVISIONAL (D-031); [-0.097, 0, 0.271] until 27 Dec
-  mass: 16.64                  # everything except the wheels and casters: the same sum, published weights and CAD volumes where there are any, nothing weighed. PROVISIONAL (D-031).
+  mass: 16.66                  # everything except the wheels and casters: the same sum, published weights and CAD volumes where there are any, nothing weighed. PROVISIONAL (D-031).
                                # 30 Dec 2026, the 3,500 USD redraw: 18.85 before (cart 22.51). Less: square tube and foot plates, floor of corrugated sheet, smaller battery, lighter rail and
                                # box, no camera and no lights in the first build. More: the foam block, a fourth relay, two more brake resistors, slot nuts and brackets at a fairer weight
 
@@ -164,14 +164,17 @@ sensors:
     height: 360
     hfov_deg: 69               # placeholder until the datasheet pass
     size: [0.091, 0.028, 0.0175]     # OAK-D Lite 91 x 28 x 17.5 mm, 75 mm stereo baseline (Luxonis DM9095 page)
-  tof:                         # Pololu VL53L1X x2 (ST VL53L1X), on the front rail of the frame, for curbs and drop-offs
+  tof:                         # Pololu VL53L1X x3 (ST VL53L1X), on the front rail of the frame, for curbs and drop-offs
     # Each sensor is read as TWO zones (its region of interest moved 6 deg down and 6 deg up): two ground
     # points, so the slope ahead, so a legal 1:12 ramp can be told from a drop. Pose and zones chosen with
     # tools/placement_eval.py (docs/reports/2026-12-02-placement, issue #16, D-011).
     part: vl53l1x
     poses:
-      - [0.152, 0.150, 0.250, 0.0, 0.4887, 0.0]        # pitch 28 deg down, straight ahead; 0.008 m behind the frame front. Turned 18 deg outward they caught a kerb met almost along it, but 32 of 180 simulated holes in the casters' track were missed (1 straight ahead): not without a third sensor in the middle (PR 146, 31 Dec 2026)
-      - [0.152, -0.150, 0.250, 0.0, 0.4887, 0.0]
+      - [0.152, 0.150, 0.250, 0.0, 0.4887, 0.3142]     # pitch 28 deg down, turned 18 deg outward; 0.008 m behind the frame front
+      - [0.152, -0.150, 0.250, 0.0, 0.4887, -0.3142]
+    # The third one, in the middle, straight ahead: turned outward the two others miss holes in the casters' track (32 of 180 simulated, 1 with this one).
+    # Not in `poses`, because the programs and the exam read exactly two there. NO PROGRAM READS IT YET: cart_sensors/docs/curb-sensors.md, "The third one"
+    middle: [0.156, 0.0, 0.250, 0.0, 0.4887, 0.0]
     fov_deg: 27                # typical full field of view (st.com)
     zone_fov_deg: 15           # smallest region of interest, 4 x 4 SPADs
     zone_offset_deg: 6

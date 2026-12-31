@@ -29,17 +29,17 @@ PP = "4 mm corrugated polypropylene, cut with a knife from the outline printed 1
 CUTS = {"cut_l2_cheek": ("1/8 in 6061-T6", 2), "cut_l2_plate": ("1/8 in 6061-T6", 1), "cut_estop_plate": ("1/8 in 6061-T6", 1), "cut_gps_plate": ("1/8 in 6061-T6", 1),
         "cut_motor_plate": ("1/8 in 6061-T6", 2), "cut_brake_plate": ("1/8 in 6061-T6", 2), "cut_outer_plate": ("1/8 in 6061-T6", 2),
         "cut_drive_plate": ("1/4 in 6061-T6", 2), "cut_antitip_arm": ("1/4 in 6061-T6", 2), "cut_antitip_web": ("1/8 in 6061-T6", 2), "cut_floor": (PP, 1), "cut_tray": (PP, 1)}
-PRINTS = {"print_c1_stool": (sm, 1), "print_switch_panel": (frame, 1), "print_tof_block": (sm, 3), "print_brake_cover": (dm, 2), "print_near_holder": (sm, 1)}
+PRINTS = {"print_c1_stool": (sm, 1), "print_switch_panel": (frame, 1), "print_tof_block_left": (sm, 2), "print_tof_block_right": (sm, 1), "print_brake_cover": (dm, 2), "print_near_holder": (sm, 1)}
 # which drawn parts each made file is: check_all.py holds the counts to the model. SPARE = pieces made beyond the cart's own (test pieces)
 MADE = {"cut_l2_cheek": ("plate_l2_cheek_",), "cut_l2_plate": ("plate_l2$",), "cut_estop_plate": ("plate_estop",),
         "cut_gps_plate": ("gnss_ground_plate",), "cut_motor_plate": ("motor_plate_",), "cut_brake_plate": ("brake_plate_",),
         "cut_outer_plate": ("outer_plate_",), "cut_drive_plate": ("drive_plate_",), "cut_antitip_arm": ("plate_antitip_left", "plate_antitip_right"),
         "cut_antitip_web": ("plate_antitip_web_",), "cut_floor": ("floor_sheet",), "cut_tray": ("tray_sheet",),
-        "print_c1_stool": ("asa_c1_stool",), "print_switch_panel": ("plate_switches",), "print_tof_block": ("asa_tof_block_",), "print_brake_cover": ("brake_cover_",), "print_near_holder": ("asa_near_holder_",)}
+        "print_c1_stool": ("asa_c1_stool",), "print_switch_panel": ("plate_switches",), "print_tof_block_left": ("asa_tof_block_0",), "print_tof_block_right": ("asa_tof_block_1",), "print_brake_cover": ("brake_cover_",), "print_near_holder": ("asa_near_holder_",)}
 if frame.later_part("rear_light"):
     CUTS["cut_rear_light_plate"], MADE["cut_rear_light_plate"] = ("1/8 in 6061-T6", 1), ("plate_rear_light",)
 PER_FILE = {"print_near_holder": 2}      # a left and a right one lie together in one file
-SPARE = {"print_tof_block": 1}      # test 3 breaks one
+SPARE = {"print_tof_block_left": 1}      # test 3 breaks one
 RAIL = "VEVOR 2020 rail, 10 x 1000 mm"
 SAWN = ("lower_", "top_", "upright", "caster_rail", "mast", "post", "l2_head_rail", "tie_rail", "battery_stop", "antitip_block", "bumper_bar")     # rail: the saw list
 E = "Electrical decides: "
@@ -149,7 +149,7 @@ ELECTRICAL = [   # Electrical's list of the ninth round; reasons, prices and lin
     ("blade fuse 5 A: F4, F5, F11", 3, "any ATOF, 32 V DC"), ("blade fuse 3 A: F6, F7", 2, "any ATOF, 32 V DC"), ("blade fuse 2 A: F13", 1, "any ATOF, 32 V DC"), ("blade fuse 1 A: F8, F14", 2, "any ATOF, 32 V DC"),
     ("radio stop, the board's parts: A13 (ESP32-DevKitC-32E), K13 (Omron G5V-2-DC5), Q5, Q6, Z6, R50 to R55, C30 to C33, D50 to D53, one lot", 1, "Espressif, any"),
     ("radio stop, hand unit: ESP32-DevKitC-32E, box, holder for 4 AA cells with a switch, red push button closed at rest", 1, "Espressif, any"), ("plug lead 3.5 x 1.35 mm: 12 V to the 3D LiDAR", 1, "any"), ("memory card, 64 GB, for the Raspberry Pi", 1, "Kingston SDCS3/64GB"), ("memory card for the borrowed Jetson, 64 GB, only if it comes without a disk", 1, "any"),
-    ("I2C splitter, 5-way, with STEMMA QT leads: IMU, two curb sensors, the Pi, the isolator", 1, "Adafruit 5625"), ("beeper 5 V, 95 dB, with a transistor and a resistor", 1, "Same Sky CMI-1210-5-95T"), ("C24, C25, C34 and a spare: capacitor 100 uF 35 V", 4, "any"), ("isolator board, one line each way, in the serial link Pi to RoboClaw, and a spare", 2, "Pololu 5748"), ("coating for the three boards, one can", 1, "any"),
+    ("I2C splitter, 5-way, with STEMMA QT leads: IMU, two curb sensors (the third hangs on the right one's cable), the Pi, the isolator", 1, "Adafruit 5625"), ("beeper 5 V, 95 dB, with a transistor and a resistor", 1, "Same Sky CMI-1210-5-95T"), ("C24, C25, C34 and a spare: capacitor 100 uF 35 V", 4, "any"), ("isolator board, one line each way, in the serial link Pi to RoboClaw, and a spare", 2, "Pololu 5748"), ("coating for the three boards, one can", 1, "any"),
     ("resetting fuse 0.17 A for the near sensors' 5 V, soldered in behind the Pi's converter: without it a crushed cable of theirs carries 5 A", 1, "Bourns MF-R017"),
     ("wire 12 AWG, metres", 5, "from wire_list.csv, a third more"), ("wire 16 AWG, metres", 17, "from wire_list.csv, a third more"), ("wire 18 AWG, metres", 12, "from wire_list.csv, a third more"),
     ("wire 20 AWG, metres", 36, "from wire_list.csv, a third more"), ("wire 22 AWG, metres", 16, "from wire_list.csv, a third more"), ("wire 24 AWG, metres", 36, "from wire_list.csv, a third more"),

@@ -153,7 +153,7 @@ def curb_sensors_look(p):
     near, far = (params.mm(y + z / math.tan(pitch + s * math.radians(S["zone_offset_deg"])) * math.sin(yaw)) for s in (1, -1))
     mirrored = all(abs(a - b) < 1e-6 for a, b in zip(S["poses"][1], (x, -y, z, 0.0, pitch, -yaw)))
     outside = middle + params.mm(w["width"]) / 2
-    ahead = any(abs(q[1]) < 1e-6 and abs(q[5]) < 1e-6 for q in S["poses"][2:])
+    ahead = "middle" in S and S["middle"][1] == S["middle"][5] == 0 and abs(S["middle"][2] - z) < 1e-6 and abs(S["middle"][4] - pitch) < 1e-6
     ok = mirrored and (yaw == 0 or near >= middle and far >= outside and ahead)
     return {"turned_deg": round(math.degrees(yaw), 1), "one_ahead_in_the_middle": ahead, "near_zone_y": round(near, 1), "tyre_middle_y": round(middle, 1), "far_zone_y": round(far, 1),
             "tyre_outside_y": round(outside, 1), "mirrored": mirrored, "pass": ok}, ok
@@ -210,7 +210,7 @@ def what_the_sensors_see(p, front, foam):
     """The front parts against the 2D LiDAR's plane, the curb sensors' beams, the camera and the 3D LiDAR. Returns (results, ok)."""
     S, pts = p["sensors"], {k: points_of(s) for k, s in front.items()}
     top, plane = max(q[2] for v in pts.values() for q in v), params.mm(S["lidar"]["pose"][2])
-    off_axis, nearest_beam = curb_sensor_margin(S["tof"]["poses"], pts)
+    off_axis, nearest_beam = curb_sensor_margin([*S["tof"]["poses"], S["tof"]["middle"]], pts)
     cam = [params.mm(v) for v in S["camera"]["pose"][:3]]
     vfov = max(load_components()["sensors"]["stereo_camera"][k]["v"] for k in ("colour_fov_deg", "stereo_fov_deg"))
     below = min(math.degrees(math.atan2(cam[2] - q[2], q[0] - cam[0])) for v in pts.values() for q in v if q[0] > cam[0])

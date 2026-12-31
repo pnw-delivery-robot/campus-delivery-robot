@@ -2,8 +2,8 @@
 
     python test/edge_at_an_angle.py
 
-Each sensor stands 0.15 m from the middle and looks straight ahead (TURN 0), but the tyre that goes over first stands 0.28 m from the middle. The flatter the angle, the later the news:
-at 75 degrees off square the tyre is at the edge, beyond that over it. Turned OUTWARD they catch it, but miss holes in the casters' track.
+Each sensor stands 0.15 m from the middle and looks TURN outward, but the tyre that goes over first stands 0.28 m from the middle. The flatter the angle, the later the news.
+Until 31 Dec 2026 they looked straight ahead (TURN 0): at 75 degrees off square the tyre was at the edge, beyond that over it.
 """
 from __future__ import annotations
 
@@ -24,7 +24,6 @@ from fake_tof import OFFSET, PITCH, TURN, Z, beam  # noqa: E402 - the same
 
 SENSOR_X, SENSOR_Y, TYRE = 0.152, 0.150, 0.277         # m from under the axle's middle (params/cart.yaml)
 SPEED, BRAKE = 0.55, 0.8                               # m/s; m/s2 as cart_perception assumes, measured by nobody
-OUTWARD = 0.3142                                       # rad, 18 degrees: tried on 31 Dec 2026
 ROUND, LATE = 0.054, 0.10                              # s between two pairs; from the last measurement to the motors: read, sent, decided at the monitor's next 0.05 s, sent
 
 
@@ -53,7 +52,7 @@ def worst(degrees: float, drop: float, tilt: float = 0.0, turn: float = TURN) ->
 
 
 if __name__ == "__main__":
-    for look in (TURN, OUTWARD):
+    for look in (TURN, 0.0):
         print(f"looking {math.degrees(look):.0f} degrees outward\ndegrees off square on | m left at a drop of 10 cm | 12 cm | 15 cm")
         for angle in (0, 30, 45, 60, 70, 75, 80, 85, 87):
             print(f"{angle:5} | " + " | ".join(f"{worst(angle, d, turn=look):.2f}" for d in (.10, .12, .15)))

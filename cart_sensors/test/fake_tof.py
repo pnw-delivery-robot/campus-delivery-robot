@@ -7,7 +7,7 @@ import random
 import struct
 from collections.abc import Callable
 
-Z, PITCH, OFFSET, TURN = 0.250, 0.4887, math.radians(6), 0.0      # params/cart.yaml, checked in test_tof.py
+Z, PITCH, OFFSET, TURN = 0.250, 0.4887, math.radians(6), 0.3142      # params/cart.yaml, checked in test_tof.py
 FIRST, OVERHEAD, BOOT = 0x29, 0.004, 0.0012            # s: what a measurement takes besides its budget; until it answers after power on
 
 

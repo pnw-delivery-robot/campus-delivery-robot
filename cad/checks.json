@@ -33,7 +33,7 @@
     "pass": true
   },
   "fit": {
-    "parts": 518,
+    "parts": 521,
     "overlapping": [],
     "pass": true
   },
@@ -201,11 +201,11 @@
     "pass": true
   },
   "curb_sensors_look": {
-    "turned_deg": 0.0,
-    "one_ahead_in_the_middle": false,
-    "near_zone_y": 150.0,
+    "turned_deg": 18.0,
+    "one_ahead_in_the_middle": true,
+    "near_zone_y": 264.5,
     "tyre_middle_y": 241.0,
-    "far_zone_y": 150.0,
+    "far_zone_y": 341.2,
     "tyre_outside_y": 277.0,
     "mirrored": true,
     "pass": true
@@ -286,9 +286,9 @@
       "need": 30.0
     },
     "curb_sensors": {
-      "nearest_point_off_the_beam_axis_deg": 28.9,
+      "nearest_point_off_the_beam_axis_deg": 22.7,
       "half_view_deg": 13.5,
-      "margin_deg": 15.4,
+      "margin_deg": 9.2,
       "nearest_part": "bumper_foam",
       "need_deg": 5.0
     },

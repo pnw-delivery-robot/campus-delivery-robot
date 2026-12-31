@@ -187,6 +187,7 @@ def layout_check(cart, comp):
         ("RPLIDAR C1 -> Pi", "USB 2", run(mm(S["lidar"]["pose"]), at["pi5"]), 5.0),
         ("ToF left -> Pi", "I2C", run(mm(S["tof"]["poses"][0]), at["pi5"]), 0.5),
         ("ToF right -> Pi", "I2C", run(mm(S["tof"]["poses"][1]), at["pi5"]), 0.5),
+        ("ToF middle -> Pi", "I2C", run(mm(S["tof"]["middle"]), at["pi5"]), 0.5),
         ("near sensors at the back -> Pi", "RS485", run(mm(S["near"]["poses"][0]), at["near_link"]), 10.0),
         ("IMU -> Pi", "I2C", run(mm(S["imu"]["pose"]), at["pi5"]), 0.5),
         ("RoboClaw -> Pi", "USB 2", run(at["roboclaw"], at["pi5"]), 1.0),

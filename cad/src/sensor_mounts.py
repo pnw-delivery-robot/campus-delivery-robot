@@ -81,7 +81,7 @@ def poses():
     below = l2[4] - math.pi / 2                               # 15 deg below level
     axis, up = (math.cos(below), 0, -math.sin(below)), (math.sin(below), 0, math.cos(below))
     eye = (mm(l2[0]), 0, mm(l2[2]))
-    tofs = [((mm(p[0]), mm(p[1]), mm(p[2])), p[4], p[5]) for p in s["tof"]["poses"]]
+    tofs = [((mm(p[0]), mm(p[1]), mm(p[2])), p[4], p[5]) for p in (*s["tof"]["poses"], s["tof"]["middle"])]      # left, right, middle
     return {"c1_x": mm(c1[0]), "c1_base": mm(c1[2]) - 29.8, "cam_z0": mm(cam[2]) - 19.0, "cam_x1": mm(cam[0]),
             "l2_eye": eye, "l2_base": add(eye, axis, -44.5), "l2_axis": axis, "l2_up": up, "tofs": tofs}
 
@@ -115,6 +115,22 @@ def c1_stool():
     for sx in (1, -1):
         for sy in (1, -1):
             s -= rod((x + sx * 21.5, sy * 21.5, z1 - 5), Z, 6, 2.9)
+    return middle_seat(p, s, x + 28)
+
+
+def middle_seat(p, s, wall):
+    """The third curb sensor's seat: a wedge on the front wall of the 2D LiDAR's stool, so it needs no bracket and no M5 screw of its own. Its upper side slopes 45
+    degrees back to the wall: the stool is printed upside down."""
+    def f(up, out):
+        q, _, _ = tof_face(p, 2, up, out)
+        return (q[0], q[2])
+    top, low = f(8, -2.2), f(-9, -2.2)
+    s += prism([(wall - 1, low[1] - 1), (wall - 1, top[1] + top[0] - wall + 1), top, low], -11, 11)
+    q, n, _ = tof_face(p, 2, -5.7, -2.2)                     # groove for the solder tails, as in the two blocks
+    s -= bd.Plane(origin=q, x_dir=Y, z_dir=n).location * bd.Box(30, 3.6, 5)
+    for sy in (6.35, -6.35):
+        q, n, _ = tof_face(p, 2, 3.3, -2.2)
+        s -= rod((q[0], sy, q[2]), neg(n), 5.5, 1.6)
     return s
 
 
@@ -180,9 +196,9 @@ def tof_face(p, i, s, t):
 
 
 def turned(p, i, shape):
-    """Turned about the upright line through the curb sensor's window, outward by its yaw in params/cart.yaml (0: straight ahead). Straight ahead they miss a kerb beside
-    the path: at 10 degrees and less the tyre, 127 mm further out than the sensor, is over the edge before the cart stands. Turned, two sensors miss holes in the casters'
-    track (tried on 31 Dec 2026, PR 146), so checks.py lets them turn only with a third one that looks straight ahead in the middle."""
+    """Turned about the upright line through the curb sensor's window, outward by its yaw in params/cart.yaml. Straight ahead they miss a kerb beside
+    the path: at 10 degrees and less the tyre, 127 mm further out than the sensor, is over the edge before the cart stands. Turned, the two alone miss holes in the casters'
+    track (31 Dec 2026, PR 146): the third one, in the middle on the 2D LiDAR's stool, sees those."""
     (x, y, _), _, yaw = p["tofs"][i]
     return bd.Pos(x, y, 0) * bd.Rot(0, 0, math.degrees(yaw)) * bd.Pos(-x, -y, 0) * shape
 
@@ -191,7 +207,7 @@ TOF_BOLT = 23.5
 
 
 def tof_block(i=0):
-    """The printed block under a curb sensor: a foot square on the rail, on it a hollow neck, turned with the sensor if its yaw is not 0. Straight ahead, left and right are the same print."""
+    """The printed block under a curb sensor: a foot square on the rail, on it a hollow neck turned outward with the sensor. Left and right are mirror images."""
     p = poses()
 
     def f(s, t):
@@ -324,7 +340,7 @@ def put_sensors(a, p):
     x, cz = p["c1_x"], p["c1_base"]
     a.put("sensor_c1", ext(x - 27.8, x + 27.8, -27.8, 27.8, cz, cz + 23.1) + rod((x, 0, cz + 23.1), Z, 18.2, 54), style.LENS)
     a.put("sensor_l2", rod(p["l2_base"], p["l2_axis"], 65, 75), style.DARK)
-    for i in range(2):
+    for i in range(3):
         q, n, _ = tof_face(p, i, -0.55, -2.2)
         board = bd.Plane(origin=add(q, n, 0.51), x_dir=Y, z_dir=n).location * bd.Box(17.8, 12.7, 1.02)
         q, n, _ = tof_face(p, i, 0, -0.6)
@@ -406,9 +422,15 @@ def put_curb_hardware(a, p):
             a.put(f"washer_tof_{t}", tube((FRONT - 10, y + sy, RAIL_TOP), Z, UNDER_SLEEVE, 10, 5.3), style.METAL)
             a.put(f"sleeve_tof_{t}", tube((FRONT - 10, y + sy, RAIL_TOP + UNDER_SLEEVE), Z, TOF_FOOT - UNDER_SLEEVE, M5_SLEEVE, M5_BORE), style.METAL)
             a.put(f"screw_tof_{t}", screw((FRONT - 10, y + sy, RAIL_TOP + TOF_FOOT), neg(Z), 5, FOOT_SCREW, 9.5, 2.75), style.DARK, ["lower_cross_2"])
-            q, nrm, _ = tof_face(p, i, 3.3, -2.2)
-            q = (q[0], y + sy * 6.35 / TOF_BOLT, q[2])
-            a.put(f"screw_tofm2_{t}", turned(p, i, screw(add(q, nrm, 1.02), neg(nrm), 2, 5, 3.8, 1.3)), style.DARK, [f"sensor_tof_{i}", f"asa_tof_block_{i}"])
+
+
+def put_curb_boards(a, p):
+    """Two M2 screws for each of the three boards: left and right into their blocks, the middle one into the 2D LiDAR's stool."""
+    for i, seat in enumerate(("asa_tof_block_0", "asa_tof_block_1", "asa_c1_stool")):
+        q, nrm, _ = tof_face(p, i, 3.3, -2.2)
+        for sy, t in ((6.35, "a"), (-6.35, "b")):
+            at = (q[0], p["tofs"][i][0][1] + sy, q[2])
+            a.put(f"screw_tofm2_{i}_{t}", turned(p, i, screw(add(at, nrm, 1.02), neg(nrm), 2, 5, 3.8, 1.3)), style.DARK, [f"sensor_tof_{i}", seat])
 
 
 def build():
@@ -421,6 +443,7 @@ def build():
     put_l2_hardware(a, p)
     put_upright_screws(a)
     put_curb_hardware(a, p)
+    put_curb_boards(a, p)
     put_near(a)
     return p, a.parts, a.allowed
 
@@ -542,8 +565,13 @@ def print_c1_stool():
 
 
 @model
-def print_tof_block():
-    return plate(tof_block(0), (0, 0, 0), "tof_block")       # as it stands
+def print_tof_block_left():
+    return plate(tof_block(0), (0, 0, 0), "tof_block_left")  # as it stands
+
+
+@model
+def print_tof_block_right():
+    return plate(tof_block(1), (0, 0, 0), "tof_block_right")
 
 
 @model
@@ -558,5 +586,6 @@ def print_near_holder():
 if __name__ == "__main__":
     hybrid_draft()
     print_c1_stool()
-    print_tof_block()
+    print_tof_block_left()
+    print_tof_block_right()
     print_near_holder()
