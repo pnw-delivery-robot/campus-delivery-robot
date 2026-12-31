@@ -47,6 +47,7 @@ def read(out: Path) -> tuple[dict[str, dict[str, dict]], list[str]]:
         arms[arm] = {d["name"].removesuffix(".again"): d for d in good}
         for d in arms[arm].values():
             d["cause"] = causes_after.cause(d["trip"], d["result"], d["track"]) if d["cause"] else None
+    spoiled += [f"{f.parent.name}, taken out" for f in sorted((out / "spoiled").glob("*/result.json"))]
     return {name: {arm: arms[arm][name] for arm in ARMS} for name in sorted(arms["before"].keys() & arms["after"].keys())}, spoiled
 
 
@@ -55,8 +56,10 @@ def standing(out: Path, pairs: dict, spoiled: list[str]) -> list[str]:
     about = (out / "about.txt").read_text(encoding="utf-8").splitlines() if (out / "about.txt").exists() else []
     planned = [f"trip-{seed}" for line in about if line.startswith("seeds ") for seed in range(int(line.split()[1]), int(line.split()[3]) + 1)]
     missing = [name for name in planned if name not in pairs]
+    if not planned:
+        return ["**No verdict**: there is no about.txt with a line 'seeds A to B', so nobody can say what was planned and what is missing."]
     said = f"{len(pairs)} of {len(planned)} planned trips have a result on both sides." + (f" **No verdict yet**, missing: {', '.join(missing[:5])}{f' and {len(missing) - 5} more' if len(missing) > 5 else ''}." if missing else "")
-    return [*(f"- {line}" for line in about), "", said, "", f"Drives that the exam itself spoiled or that were in doubt, driven again alone: {len(spoiled)}.", *(f"- {line}" for line in spoiled)]
+    return [*(f"- {line}" for line in about), "", said, "", f"Drives that the exam itself spoiled or that were in doubt, driven again: {len(spoiled)}.", *(f"- {line}" for line in spoiled)]
 
 
 def in_short(d: dict) -> str:

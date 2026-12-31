@@ -70,3 +70,10 @@ def test_pairs_are_weighed_like_mcnemar():
     pairs = module("pairs", EXAM / "version3" / "pairs.py")
     assert pairs.luck(0, 0) == 1 and pairs.luck(3, 3) == 1
     assert pairs.luck(6, 0) == pytest.approx(2 / 64) and pairs.luck(1, 9) == pytest.approx(22 / 1024)
+
+
+def test_a_comparison_without_a_plan_gives_no_verdict(tmp_path):
+    pairs = module("pairs", EXAM / "version3" / "pairs.py")
+    assert "No verdict" in pairs.standing(tmp_path, {}, [])[0]
+    (tmp_path / "about.txt").write_text("seeds 8500 to 8501", encoding="utf-8")
+    assert any("No verdict yet" in line and "trip-8501" in line for line in pairs.standing(tmp_path, {"trip-8500": {}}, []))

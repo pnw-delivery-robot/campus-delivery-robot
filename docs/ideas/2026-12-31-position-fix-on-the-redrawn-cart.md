@@ -25,8 +25,11 @@ looks into these recordings before it is driven.
 2. Not more trips than with `main` end sure of a place more than 1 m wrong.
 3. More trips cured than newly lost, by so much that chance alone would do it less than 5 times in 100 (exact McNemar test).
 
-For a later change line 3 is another one: not clearly more trips newly lost than cured (chance alone less than 5 times in 100), because 40 trips cannot show a small gain. For the guard the stops for nothing on every trip are
-counted too: per 100 m, with it and without it, with what stood there each time.
+For a later change line 3 is another one, because 40 trips cannot show a small gain: **at most two trips more newly lost than cured.** For the guard there is a fourth: **at most one stop for nothing more per trip on average**
+(40 on the 40 trips) than without it, each told with what stood there. Both numbers are a choice, made before any of these changes was driven. Three of 18 trips that were driven twice in the last run ended differently the second
+time, so a difference of one or two trips says nothing either way.
+
+**Added on 31 December at 02:02 UTC, as the first of the 80 drives ended and before I had read a result:** the two numbers above, and corrections to the section on the two carts, after a second reader. Lines 1 to 3 for the position fix are as they were.
 
 **We drop it if:** line 1 or 2 fails. If only line 3 fails, we cannot tell.
 
@@ -41,7 +44,8 @@ Written on 31 December 2026, commit: the one that added this page.
 
 Made before the run, SIMULATION ONLY. Neither says how a real cart behaves.
 
-**Edges:** the same 1,490 random edges in CAD's MuJoCo model hold the old cart 626 times and the redrawn one 590 times.
+**Edges:** the same 1,500 random steps up in CAD's MuJoCo model hold the old cart 626 times and the redrawn one 590 times; of 1,500 steps down, 92 and 86. The redrawn one is turned off its line a little more often, 41 times
+in all 3,000 against 28.
 
 **Shoves:** the exam's own body model, all 736 shoves of the 3,000 trips 20000 to 22999, each given to both carts with the same food on board.
 
@@ -57,7 +61,8 @@ Made before the run, SIMULATION ONLY. Neither says how a real cart behaves.
 - **How hard:** no bump (up to 90 N, 0.3 s) and no touch (up to 60 N, 1 s) tips either cart. What tips them are people who lean on them for seconds and hard shoves. The six are leans of 70 to 116 N for 5 to 9 s and shoves of 164
   and 170 N for a quarter of a second.
 - **How often:** the exam deals shoves seven times as often as we think they happen. At the assumed 36 in 1,000 real trips it is 1.9 tipped carts in 1,000 trips with the old cart and 2.2 with the redrawn one.
-- **What makes the difference: the weight.** The old cart with only the redrawn one's weight tips at the same 44 shoves. Its balance point along the cart (38), the height of that point (39) and the wheels' places (37) change next to nothing.
+- **What makes the difference: the weight.** The old cart with only the redrawn one's weight tips at the same 44 shoves. Its balance point along the cart (38), the height of that point (39) and the wheels' places (37) change
+  next to nothing.
 - **What would bring it back:** 1.9 kg more (39), and 2.4 kg, all that the 23 kg limit leaves, gives 36. Taking the balance point 3 cm lower does not help (47): a push so high up is held by weight times half the width between the wheels.
 - **The larger point:** the old cart tips too. Neither meets "no tipping" when a person leans on it hard for seconds.
 

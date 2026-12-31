@@ -1,4 +1,4 @@
-"""Holds exam version 3 as it was before its first run. It is version 2 (`../FROZEN.json`) with the files of this folder laid over it; see compose.py.
+"""Holds exam version 3; PASS_LINE.md says when it was frozen again and why. It is version 2 (`../FROZEN.json`) with the files of this folder laid over it; see compose.py.
 
     EXAM_PROGRAM=freeze.py bash exam/version3/run.sh     # says whether it is still the same
 """

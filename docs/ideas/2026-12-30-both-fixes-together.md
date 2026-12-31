@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| State | done, all three lines hold; the position fix does the work, the slab edge fix is not ready |
+| State | done, all three lines hold; by the logs the position fix does the work, the slab edge fix is not ready |
 | Who | Claude, for Jih, who asked for it on 29 December 2026: "A separate agent that did not write the fix reruns the exam on fresh seeds" |
 | Tool and version | our own [trip exam, version 3](../../exam/version3/PASS_LINE.md) |
 | Where it ran | computer only: the trip exam. Never on the cart |
@@ -48,7 +48,7 @@ trips that arrive as well.
 | --- | --- | --- |
 | Arrived | 20 (33 of 100, 95 % range 23 to 46) | **34** (57 of 100, 44 to 68) |
 | Dangerous (line 1: not more) | 0 (0 to 6) | 0 (0 to 6) |
-| Ended sure of a place more than 1 m wrong (line 2: not more) | 2, both casters or wheels that had slipped | 0 |
+| Ended sure of a place more than 1 m wrong (line 2: not more) | 2: 8328, jammed at an edge with its wheels turning; 8308, whose position jumped 2.1 m while it stood still, a moment after GPS had lied | 0 |
 | Cured, newly lost (line 3) | | 18 and 4; chance alone would do that 0.4 times in 100 |
 
 | Lost by | `main` | Both fixes |
@@ -62,13 +62,15 @@ trips that arrive as well.
 | A shove, lost its place after it | 1 | 1 |
 | Locked itself after a sensor was silent for a moment | 0 | 1 |
 
-**The gain is the position fix.** It took 26 lost trips down to none, on trips that neither its author nor its first examiner had seen.
+**By the logs the gain is the position fix.** `main` lost its place for good on 26 trips. With both fixes 16 of these arrive, 5 get past the place and are lost further on for another reason, and 5 (8309, 8314, 8317, 8318, 8341)
+stop before they come to it, so they say nothing about the position fix. No trip ends lost over the position. Neither fix was driven alone, so this is a reading of the logs and not a proof.
 
 **The slab edge fix is not ready, though the pair passes.** I read each of its 15 stops:
 
 - **5 times `main` drove over that very step** (8309, 8314, 8326, 8330, 8341). All five are steps *down* of 25 to 32 mm over the whole walk. The program takes 24 mm down as its limit. In the 60 trips `main`
-  met nine such steps of 25 to 34 mm and drove over seven. In a separate MuJoCo test of single edges about one in ten steps down of 25 to 35 mm holds the cart.
-- 6 times `main` was lost at the same edge as well: then the cart stands on level ground and not astride the edge, and calls a person either way.
+  met nine such steps of 25 to 34 mm and drove over seven. In a separate MuJoCo test of single
+  edges none of 204 steps down of 25 to 35 mm over the whole walk holds the cart. On one half of the walk 21 of 169 hold it, and 15 more turn it off its line.
+- 5 times `main` was lost at the same edge as well, and once (8317) at the same place because it had lost its position: then the cart stands on level ground and not astride the edge, and calls a person either way.
 - 4 times `main` never came that far, so nobody knows.
 - Once more (8354) it stopped for a step of 32 mm down where the exam had drawn 20 up and 15 down.
 - It helped at 3 places where `main` got stuck at a step on one half of the walk. One of those trips arrived.
@@ -83,9 +85,11 @@ for a moment, after which the cart waits for Start by design. The last two have 
 driven again, whatever their end. After the first 34 drives two ran side by side in place of three, the third only when there was room. The 11 spoiled by then were driven again among the others, not alone as the exam says; the
 last 7 two at a time, under the ordinary rule for doubtful drives.
 
-**What the exam is kind or harsh to:** it lets the cart go down any step that its curb sensors do not stop, and it parks cars by the very outlines that the position fix uses. The same trip does not always end the same: 8314 arrived in
-a spoiled drive of `main` and was lost in the one that counts.
+**What the exam is kind or harsh to:** it lets the cart go down any step that its curb sensors do not stop, and it parks cars by the very outlines that the position fix uses. The same trip does not always end the same.
+Of the 18 trips driven again 3 changed sides: 8314 with `main` arrived in the spoiled drive and was lost in the one that counts, 8308 with both fixes was lost and then arrived, 8316 with `main` was lost and then arrived. With the
+spoiled ends in their place it would be 18 cured and 5 newly lost, and line 3 would still hold.
 
-**Do it again:** `EXAM_PROGRAM=pairs.py bash exam/version3/run.sh --before MAIN --after BOTH --seeds 8300-8359 --out DIR`. The recordings, every spoiled drive too, are in the project files, `robot-exam/both-fixes/`.
+**Do it again:** `EXAM_PROGRAM=pairs.py bash exam/version3/run.sh --before MAIN --after BOTH --seeds 8300-8359 --out DIR`. The run itself was started by a small script of mine that
+puts a third drive beside two only when the computer has room; it is with the recordings (`gated.py`) and calls the same functions. The recordings, every spoiled drive too, are in the project files, `robot-exam/both-fixes/`.
 
 **Next:** [the position fix alone, on the redrawn cart](2026-12-31-position-fix-on-the-redrawn-cart.md).
