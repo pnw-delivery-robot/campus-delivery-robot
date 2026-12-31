@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import math
 import multiprocessing as mp
@@ -36,9 +37,8 @@ def one(job: tuple) -> dict:
     code, params, way, group, seed, extra = job
     p = read_params(Path(params))
     sys.path.insert(0, str(Path(code) / "cart_perception"))
-    d = p["drivetrain"]
-    speeds = {"full_speed": d["max_speed"], "walk_speed": round(d["max_speed"] / 1.5, 2), "inch_speed": d["inch_speed"]}
-    j = scenes.make(way, group, seed, speeds, d["service_speed"], p)
+    hand = importlib.import_module("cart_perception.hand")       # of the copy under test
+    j = scenes.make(way, group, seed, hand.speeds(p["drivetrain"]), p["drivetrain"]["service_speed"], p)
     row = {"way": way, "thing": group, "seed": seed, "who": j.who}
     if not j.seconds:
         return row | {"void": True}
