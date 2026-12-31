@@ -516,5 +516,5 @@ What stays open: 6 of 124 planted faults still end sure of a wrong place; withou
 
 ## D-036 · 2026-12-31 · The aluminium plates are cut on the university's waterjet (Jih)
 Free. The same two Zoro sheets, one new file for each. Threads, countersinks and the holes that must meet the real brakes and bearing blocks stay hand work: the jet cuts them small.
-Nothing is cut before one real brake and corner bracket are tested; then one drive side, for the shaft test, and only then the rest. Who runs the machine, and when, is not known, so the band saw files stay as the fallback.
+Nothing is cut before one real brake and corner bracket are tested; then one drive side, for the shaft test, and only then the rest. The team runs the machine itself (Jih, 30 Dec: "we run the water jet"); the band saw files stay as the fallback.
 The same day: twelve screws fewer (177), and a slow backwards test for a possible second version with its drive wheels at the rear.

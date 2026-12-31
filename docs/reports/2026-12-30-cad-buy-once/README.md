@@ -73,7 +73,7 @@ Asked for by the team, decided by Jih. 177 screws are drawn now, 189 before; 36 
 | --- | --- |
 | 8 on the four brake resistors | **the bought part has two ears, not four:** the maker's drawing of the 25 and 50 W sizes shows two holes, at opposite corners. The old drawing had four. Cooling: it takes 14 W with no metal behind it at all; long creep gives 0.3 W in each, being towed at 1 m/s about 19, and then the 1/4 in plate has to carry it off: two screws and heat paste, and no long towing with the motors dead and the brakes held open |
 | 2 on the floor, on the side rails | they stood 30 mm from two of the tray's screws, which clamp the same floor to the same rail |
-| 2 on the 3D LiDAR's side plates, the middle one of three on the post | 50 N on the LiDAR gives up to about 70 N on a screw that is left, and one starts to slip at about 750 N |
+| 2 on the 3D LiDAR's side plates, the middle one of three on the post | 50 N on the LiDAR gives up to about 70 N on a screw that is left, and one starts to slip at about 750 N; by strength simulation the side plates stay 8.5 times under their limit, and the LiDAR moves 0.39 mm instead of 0.38 |
 
 Also new: [test 16](../2026-12-24-cad-sensor-mounts/tests.md), slowly backwards, to compare drive wheels at the rear for a second version.
 
@@ -83,7 +83,7 @@ Also new: [test 16](../2026-12-24-cad-sensor-mounts/tests.md), slowly backwards,
 - With a dead battery the brakes stay locked: one person lifts the front by a rope on both ends of the bumper bar, about 9 kg, a second one holds the rim, and it rolls on its casters; not tried.
 - **No gap for a finger beside the turning tyres:** a soft strip on the rail (3 mm left), the front arms and the switch panel cut back to 25 mm, and a ring of corrugated sheet inside each wheel over its openings. The GPS plate moved 30 mm to the right, clear of a hand on the stop button.
 - The bumper bar may dent against a post (114 of 110 MPa on paper): it is the part meant to give, an offcut replaces it.
-- The metal plates are cut on the university's waterjet, free (Jih, 30 Dec). [Files and what to finish by hand](../2026-12-24-cad-sensor-mounts/make/README.md#plates-on-the-waterjet). Who runs it and when is not known, so the band saw files stay as the fallback; both ways use the same two sheets.
+- The metal plates are cut on the university's waterjet, free (Jih, 30 Dec). [Files and what to finish by hand](../2026-12-24-cad-sensor-mounts/make/README.md#plates-on-the-waterjet). The team runs it. The band saw files stay as the fallback; both ways use the same two sheets.
 - First orders, because they may run out: **both brakes at once (2 left in US stock on 30 Dec)**, relay K1 (3, then 14 weeks), the surge parts MOV1 (7) and TH1 (19), the main switch (5). Pololu shows no stock for the three converters and the pin housings: ask for a shipping date.
 
 **One thing the drawing cannot promise:** a cart that finishes its trips. In the 24 Dec simulation (1,500 trips, something wrong with the cart in each, same trips for both) this cart fails as often as the one before: 12.2 and 12.1 %; tipped or rolled away in 17 and 16. So the redraw made it no worse and no better. The frozen exam of the whole campus trip still has to judge it. [What tips it, what it gets stuck on](tipping_and_edges.md).

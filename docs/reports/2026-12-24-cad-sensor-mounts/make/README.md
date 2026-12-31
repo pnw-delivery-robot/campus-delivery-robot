@@ -1,40 +1,12 @@
 # Everything needed to make it
 
-Draft files for the cart of 31 Dec 2026 (3,500 USD in all, `docs/parts-list.csv`). [`parts.csv`](parts.csv) is counted by the model. Nothing has been ordered, cut or measured. **Everything here is made at the university:** the two aluminium sheets on its waterjet, free (Jih, 30 Dec), the rest with a band saw, a drill press and hand tools. If the waterjet falls through, [the band saw makes the plates too](#plates-band-saw-and-drill-press-the-fallback). Nothing goes to a cutting service.
+Draft files for the cart of 31 Dec 2026 (3,500 USD in all, `docs/parts-list.csv`). [`parts.csv`](parts.csv) is counted by the model. Nothing has been ordered, cut or measured. **Everything here is made by the team at the university:** the two aluminium sheets on its waterjet, free (Jih, 30 Dec), the rest with a band saw, a drill press and hand tools. If the waterjet falls through, [the band saw makes the plates too](#plates-band-saw-and-drill-press-the-fallback). Nothing goes to a cutting service.
 
 ## Plates: on the waterjet
 
-Files, true size, in **millimetres**:
+The team runs the university's waterjet itself. **[One page for whoever runs it](WATERJET.md):** the files in order, what to check on the machine, where to stop and measure. Two sheets, two files: [`waterjet_1_8_sheet.dxf`](waterjet_1_8_sheet.dxf) and [`waterjet_1_4_sheet.dxf`](waterjet_1_4_sheet.dxf). To lay the plates out anew, each one alone is in [`waterjet_single_plates/`](waterjet_single_plates): two of each, one of `l2_plate`, `gps_plate` and `estop_plate`.
 
-| Sheet | Give the operator | Which plate is which | All its cuts together measure |
-| --- | --- | --- | --- |
-| 1/8 x 12 x 24 in 6061-T6 | [`waterjet_1_8_sheet.dxf`](waterjet_1_8_sheet.dxf) | [picture](waterjet_1_8_sheet.svg) | 271.0 x 564.7 mm |
-| 1/4 x 12 x 24 in 6061-T6 | [`waterjet_1_4_sheet.dxf`](waterjet_1_4_sheet.dxf) | [picture](waterjet_1_4_sheet.svg) | 273.0 x 535.5 mm |
-
-An operator who prefers to lay the plates out: each one alone is in [`waterjet_single_plates/`](waterjet_single_plates). Two of each, one of `l2_plate`, `gps_plate` and `estop_plate`.
-
-**Two days on the machine, not one.** Test 0 bends the shaft of one finished drive side, and the second side must not exist yet if it fails.
-
-| Day | Cut | Before it |
-| --- | --- | --- |
-| 1 | only the red pieces, layer CUT_FIRST: a test piece, a spare brake plate, and one drive side (drive, motor, brake and outer plate) | tests 0a (both brakes, on a scrap plate), 2 (rail), 2b (corner bracket) and 9 (printed motor plate) passed; one motor's shaft and one bearing block measured |
-| 2 | everything else | test 0 (the motor's shaft) passed with the drive side of day 1 |
-
-**Tell the operator:**
-
-1. The files are in **mm**. Some programs read them as inches: check the size in the table above.
-2. The lines are the plates' own edges. The program must move the jet outwards by half its width; that is not in the files. Between two plates there are 3 mm, about four widths of a usual jet (0.76 mm). **No start hole in those strips:** start where there is waste.
-3. Clamps have 15 mm all round. That is little (another university's shop asks for 19): if it is not enough, the sheet has to be screwed or weighted down.
-4. Round cut-outs first, outlines last. **No tabs are drawn.** A loose disc of 36.5 mm can tip up into the nozzle: tab it, or stop and take it out. File the tab's stub away afterwards, or the motor does not pass.
-5. The smallest hole is 2.5 mm, in the 1/8 in sheet.
-6. Slow, fine cutting for the 1/4 in sheet. A jet leaves the edge a little slanted.
-7. The sheet comes back for a second day: which corner is zero? Up to 1 mm beside it does no harm, the strips allow that.
-
-**Bring:** both sheets, the files on a USB stick, [`plates.html`](plates.html) printed, a marker, a caliper, safety glasses; day 1 also the real motor, a brake, a bearing block and a bracket; day 2 the 3D LiDAR, the antenna and the stop button's box, if they are there.
-
-**On day 1, the test piece and the spare brake plate before the drive side.** Test piece: 110 x 50 mm, holes as in the picture, measured on both faces; the motor's 36.0 mm gearbox must slip through the 36.5 mm hole. Brake plate: lay the block and then the brake on it. **In every hole of theirs you must see a whole small hole with an even ring round it.** An uneven ring means the bought part is not as drawn: stop, that plate must change first. More than 0.2 mm off in size: let the operator set the jet's width anew. There is no money for a second sheet.
-
-**Before a plate leaves the table:** its name and LEFT or RIGHT on it ([plates.html](plates.html) says which face). At home rinse and dry them and brush every hole: **the jet's sand ruins bearings and brakes.**
+**Two visits, not one.** The first cuts a test piece, a spare brake plate and one drive side. Test 0 may bend the shaft of that side, and then the second one must not exist yet. Before the first visit tests 0a (both brakes, on a scrap plate), 2 (rail), 2b (corner bracket) and 9 (printed motor plate) have passed.
 
 **By hand afterwards.** A jet cuts no threads and no countersinks, and it knows our drawing, not the real brake. So these holes are cut small:
 
@@ -53,7 +25,7 @@ An operator who prefers to lay the plates out: each one alone is in [`waterjet_s
 - **Not needed any more:** the notch's corner holes, sawing on the dashed line, and drilling the plates as a stack. The bearings line up when a drive side is put together, by turning the shaft while the screws are tightened ([one drive side](#one-drive-side)).
 - Practise the M4 threads on the spare brake plate.
 
-**Not known yet:** which machine it is, who runs it, on which days, and how long its queue is in January. The university's page names an OMAX GlobalMAX 1530; its maker states 0.08 mm of positional error and a table of 3.1 x 1.65 m. The plastic floor and tray never go on it: water fills their channels.
+The plastic floor and tray never go on it: water fills their channels.
 
 ## Plates: band saw and drill press (the fallback)
 
