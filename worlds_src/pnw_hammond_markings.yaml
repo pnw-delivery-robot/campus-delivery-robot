@@ -60,6 +60,11 @@ markings:
   - {name: 'main drive, at the drive north of Calumet Hall, west side', kind: stop, colour: white, pts: [[-24.15, -267.45], [-24.15, -270.85]], width_m: 0.6, source: aerial_2023, read: 42.9}
   # ---- 173rd Street
   - {name: '173rd Street at the west edge, crossing', kind: crosswalk, colour: white, pts: [[-275.7, -346.2], [-275.6, -363.0]], width_m: 2.0, style: bars, bar_m: 0.6, pitch_m: 1.212, start_m: 0.45, source: aerial_2023, read: 53.6}
+  - {name: 'street at the west edge, crossing north of 173rd Street, north line', kind: line, colour: white, pts: [[-279.9, -344.3], [-277.6, -344.3]], style: solid, width_m: 0.15, source: aerial_2023, read: 19.3}
+  - {name: 'street at the west edge, crossing north of 173rd Street, south line', kind: line, colour: white, pts: [[-279.9, -346.2], [-276.8, -346.25]], style: solid, width_m: 0.15, source: aerial_2023, read: 26.1}
+  - {name: 'street at the west edge, crossing south of 173rd Street, north line', kind: line, colour: white, pts: [[-279.9, -363.95], [-276.8, -363.3]], style: solid, width_m: 0.15, source: aerial_2023, read: 26.6}
+  - {name: 'street at the west edge, crossing south of 173rd Street, south line', kind: line, colour: white, pts: [[-279.9, -366.0], [-277.2, -365.5]], style: solid, width_m: 0.15, source: aerial_2023, read: 25.9}
+  - {name: 'street at the west edge, at 173rd Street, northbound', kind: stop, colour: white, pts: [[-279.9, -368.25], [-277.5, -368.25]], width_m: 0.6, source: aerial_2023, read: 56.5}
   - {name: '173rd Street at Woodmar Avenue, west crossing', kind: crosswalk, colour: white, pts: [[-180.0, -349.9], [-179.9, -365.5]], width_m: 2.0, style: ladder, bar_m: 0.6, pitch_m: 1.216, start_m: 0.7, source: aerial_2023, read: 44.6}
   - {name: '173rd Street at Woodmar Avenue, east crossing', kind: crosswalk, colour: white, pts: [[-161.5, -350.0], [-161.4, -363.9]], width_m: 2.0, style: ladder, bar_m: 0.6, pitch_m: 1.224, start_m: 0.65, source: aerial_2023, read: 57.1}
   - {name: 'Woodmar Avenue at 173rd Street, north crossing', kind: crosswalk, colour: white, pts: [[-174.8, -345.7], [-165.9, -345.7]], width_m: 2.0, style: ladder, bar_m: 0.6, pitch_m: 1.216, start_m: 0.6, source: aerial_2023, read: 46.7}

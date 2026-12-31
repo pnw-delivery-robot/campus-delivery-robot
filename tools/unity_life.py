@@ -11,7 +11,8 @@ people walk the NavMesh at random, as before. Nothing here is a mesh and nothing
   streets   centre lines from the OpenStreetMap extract (worlds_src/pnw_hammond_osm.json "roads"), joined by name.
             Cars drive Woodmar Avenue, 173rd Street and 169th Street. 169th is NOT in the extract (it runs 8 m
             beyond its north edge): its line is the straight line through the north ends of Woodmar and Wicker,
-            marked approximate. Streets are carried on past the extract in a straight line so that cars come and
+            marked approximate, as are the streets the model's edge cuts lengthwise (worlds_src/pnw_hammond_extra.yaml
+            `ground.streets_past_the_edge`, `in_ground_layer` where the ground layer draws them already). Traffic streets are carried on past the extract in a straight line so that cars come and
             go out of sight. Speed limits are CHOSEN (25 mph, 30 mph on 173rd), not read off a sign.
   crossings where a walkway line of the route graph crosses one of those three centre lines.
   walk      the committed route graph (cart_navigation/graphs/pnw_hammond.geojson, or the built one in --from),
@@ -240,7 +241,9 @@ def build(truth_dir: Path, work, out: Path, graph_path=None, osm_path=None) -> d
                  f"ends of Woodmar Avenue ({w_n[0]:.1f}, {w_n[1]:.1f}) and Wicker Avenue ({k_n[0]:.1f}, {k_n[1]:.1f}); approximate")
     ground = yaml.safe_load((ROOT / "worlds_src/pnw_hammond_extra.yaml").read_text())["ground"]
     past = {f"{s['name']}, {k + 1}": ln for s in ground.get("streets_past_the_edge") or [] for k, ln in enumerate(s["goes_on"])}
-    lines.update(past)                            # (what the ground layer draws of them ends 22 m outside the model)
+    drawn = {f"{s['name']}, in the ground layer": s["middle"] for s in ground.get("streets_past_the_edge") or []}
+    past |= drawn
+    lines.update(past)
     streets, read = [], []
     for name in sorted(lines):
         ln = [tuple(map(float, p)) for p in lines[name]]
@@ -252,7 +255,8 @@ def build(truth_dir: Path, work, out: Path, graph_path=None, osm_path=None) -> d
         read += [name] * any(sides)
         (sl, sr), (er, el) = ((HALF_WIDTH, HALF_WIDTH) if v is None else v for v in sides)      # the line back sees left as right
         streets.append(dict(
-            start_left_m=sl, start_right_m=sr, end_left_m=el, end_right_m=er, name=name, traffic=traffic, approximate=name == "169th Street",
+            start_left_m=sl, start_right_m=sr, end_left_m=el, end_right_m=er, name=name, traffic=traffic, 
+            approximate=name == "169th Street" or name in past, in_ground_layer=name in drawn,
             speed_mps=round(TRAFFIC[name][0], 3) if traffic else 0.0, speed_note=TRAFFIC[name][1] if traffic else "",
             half_width_m=HALF_WIDTH, lane_offset_m=LANE, length_m=round(arc(ln)[-1], 1),
             source="worlds_src/pnw_hammond_osm.json roads" + (f", carried on {CARRY_ON:.0f} m straight past both ends" if traffic else "")

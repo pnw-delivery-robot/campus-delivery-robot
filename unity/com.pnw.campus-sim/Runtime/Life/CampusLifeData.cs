@@ -47,8 +47,10 @@ namespace Pnw.CampusSim
         public string name;
         /// <summary>Cars drive it.</summary>
         public bool traffic;
-        /// <summary>The line is not from a survey or a map (169th Street).</summary>
+        /// <summary>The line is not from a survey or a map (169th Street, the street at the model's west edge).</summary>
         public bool approximate;
+        /// <summary>The ground layer draws it, outside the model too: the backdrop only keeps its trees and houses off.</summary>
+        public bool in_ground_layer;
         public float speed_mps;
         public string speed_note;
         /// <summary>Kerb to centre line, metres (chosen).</summary>

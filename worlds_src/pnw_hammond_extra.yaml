@@ -6625,7 +6625,7 @@ site_patches:
     exact: true
     keep_trees: true
     source: "guess: a level landing behind the ramp, which is deeper than the sidewalk; the photo shows only the sidewalk"
-    pts: [[-277.6, -343.3], [-274.0, -343.3], [-271.8, -344.8], [-277.6, -344.8], [-277.6, -343.3]]
+    pts: [[-277.6, -344.0], [-273.6, -344.0], [-272.4, -344.8], [-277.6, -344.8], [-277.6, -344.0]]
   - name: "street at x -268 at 169th Street, east, walk to the south ramp"
     material: concrete
     exact: true
@@ -9938,13 +9938,13 @@ site_patches:
     exact: true
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 15 to 25 px/m, 31 Dec (+/- 0.3 m): as south of 173rd Street, up to y -138; from there the photo is in the shade of trees and the edge is the 2018 lidar's (dark returns and the low gutter, +/- 0.5 m): the street bends to the west and leaves the model at y -104"
-    pts: [[-281, -348], [-274.9, -348], [-274.9, -346.2], [-277.2, -344.0], [-277.4, -342.6], [-277.4, -335], [-277.5, -300], [-277.6, -200], [-277.7, -150], [-277.9, -138], [-278.2, -131], [-278.6, -124], [-279.0, -117], [-279.3, -111], [-279.5, -106.5], [-280.1, -103.5], [-281, -102.2], [-281, -348]]
+    pts: [[-281, -348], [-275.7, -348], [-275.7, -346.2], [-276.95, -344.5], [-277.3, -343.6], [-277.4, -342.6], [-277.4, -335], [-277.5, -300], [-277.6, -200], [-277.7, -150], [-277.9, -138], [-278.2, -131], [-278.6, -124], [-279.0, -117], [-279.3, -111], [-279.5, -106.5], [-280.1, -103.5], [-281, -102.2], [-281, -348]]
   - name: "street at the model's west edge, driveway at y -153"
     material: concrete
     exact: true
     keep_trees: true
-    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 15 to 25 px/m, 31 Dec (+/- 0.3 m): pale driveway from a house to the street, drawn as far as it shows; the houses are not in the model"
-    pts: [[-277.3, -151.1], [-276.2, -151.6], [-262, -151.6], [-262, -155.4], [-276.2, -155.4], [-277.3, -155.9], [-277.3, -151.1]]
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 15 to 25 px/m, 31 Dec (+/- 0.3 m): dark driveway that bends north-east further on, drawn as pale concrete and only as far as it is straight; the houses are not in the model"
+    pts: [[-277.3, -151.1], [-276.2, -151.6], [-269, -151.6], [-269, -155.4], [-276.2, -155.4], [-277.3, -155.9], [-277.3, -151.1]]
   - name: "street at the model's west edge, driveway at y -203"
     material: concrete
     exact: true
@@ -10645,8 +10645,8 @@ ground:
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 7 to 30 px/m, 27 Dec (+/- 0.4 m): the driveway meets the street without a kerb"}
     - {name: "169th Street, north side, driveway at x 306, dropped kerb", from: [300.0, 454.55], to: [311.2, 454.55], replaces_m: 0.5, strip: false,
        source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 7 to 30 px/m, 27 Dec (+/- 0.4 m): the driveway meets the street without a kerb"}
-    - {name: "173rd Street at the west edge, crossing, north end", from: [-274.9, -346.2], to: [-277.2, -344.0], foot: photo, along: [1, 0], past: [0.1, 0.1], replaces_m: 2.5,
-       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 24 px/m, 31 Dec (+/- 0.4 m): the walk ends at the corner with a red strip across it at x -275.9; a ramp across the corner, up to the walk; how it is bent there is a guess"}
+    - {name: "173rd Street at the west edge, crossing, north end", from: [-275.7, -346.2], to: [-276.95, -344.5], foot: photo, along: [1, 0], past: [0.1, 0.1], replaces_m: 2.5,
+       source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 24 px/m, 31 Dec (+/- 0.4 m): the walk ends at the corner with a red strip across it at x -275.9 and the kerb runs askew past its end; the ramp is as wide as the walk; its foot lies between that kerb and the crossing south of it, a guess"}
     - {name: "173rd Street at the west edge, crossing, south end", from: [-277.1, -365.9], to: [-274.9, -363.4], foot: photo, along: [1, 0], past: [0.1, 0.1], replaces_m: 2.5,
        source: "guess: the painted crossing ends at a round corner in the shade of a tree; a ramp across the corner, as at the main drive's corners, up to the walk that ends there (31 Dec; the corner's place is read on the photo)"}
     - {name: "173rd Street, north side, driveway at x -248, dropped kerb", from: [-251.8, -349.35], to: [-245.2, -349.35], replaces_m: 0.5, strip: false,
@@ -11056,10 +11056,11 @@ ground:
       lawn: [[309.3, 458.3], [309.8, 457.45], [310.5, 457.0], [311.4, 456.75], [312.0, 456.4], [312.4, 455.9], [312.95, 455.45], [313.7, 455.15], [315.0, 455.05], [315.0, 458.25]]
       source: "31 Dec: curve read on the 2023 IndianaMap aerial at 15 cm, shades lifted, at 21 px/m (+/- 0.3 m), 0.3 m wider where the driveway's ramp needs its side"
   # Streets the model's edge cuts lengthwise: whole, as wide as they are thought to be. Looks only outside the model: no level, no collider.
-  # `goes_on`: their middle beyond that, for Unity's backdrop (tools/unity_life.py).
+  # `middle`: their middle line, which Unity's backdrop keeps its trees and houses off; `goes_on`: beyond that, drawn by the backdrop (tools/unity_life.py).
   streets_past_the_edge:
     - name: street at the model's west edge
-      pts: [[-277.0, -545.0], [-277.0, -112.0], [-279.0, -103.0], [-281.0, -101.3], [-305.0, -101.3], [-305.0, -110.3], [-288.5, -110.3], [-287.2, -110.8], [-286.6, -112.0], [-286.6, -545.0]]
+      pts: [[-277.6, -545.0], [-277.6, -521.0], [-277.0, -521.0], [-277.0, -112.0], [-279.0, -103.0], [-281.0, -101.3], [-305.0, -101.3], [-305.0, -110.3], [-288.5, -110.3], [-287.2, -110.8], [-286.6, -112.0], [-286.6, -545.0]]
+      middle: [[-282.1, -545.0], [-282.1, -113.0], [-284.0, -107.5], [-287.0, -105.8], [-305.0, -105.8]]
       goes_on: [[[-282.1, -541.0], [-282.1, -1000.0]], [[-302.0, -105.8], [-720.0, -105.8]]]
       source: "guess: 9 m wide, the width of the residential streets measured here; the photo ends at x -280, the 2018 lidar at -282.6, still on asphalt; at its north end the lidar has the gutter turning west at y -101"
   # Lawn as low as the car surface beside it: at road level in the levels, so the model's step stands at the

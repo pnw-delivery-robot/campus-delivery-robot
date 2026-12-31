@@ -78,9 +78,15 @@ def lawn_north_of_a_kerb_at_y_10():
 
 @pytest.mark.parametrize(("flares", "ends"), [(True, {0.0, 4.0}), (["from"], {0.0}), (["to"], {4.0}), (None, set())])
 def test_flares_are_built_only_at_the_ends_asked_for(flares, ends) -> None:
-    e = {"name": "r", "from": [0.0, 10.0], "to": [4.0, 10.0], "flares": flares}
+    e = {"name": "r", "from": [0.0, 10.0], "to": [4.0, 10.0], "flares": flares, "along": [0, 1]}
     built = cg.photo_ramps([e], lawn_north_of_a_kerb_at_y_10(), 1.8)[1]
     assert {f["bottom"][0] for f in built} == ends
+
+
+@pytest.mark.parametrize("wrong", [{"flares": ["form"], "along": [0, 1]}, {"flares": ["from"]}])
+def test_flares_that_would_leave_a_gap_are_refused(wrong) -> None:
+    with pytest.raises(SystemExit):
+        cg.photo_ramps([{"name": "r", "from": [0.0, 10.0], "to": [4.0, 10.0], **wrong}], lawn_north_of_a_kerb_at_y_10(), 1.8)
 
 
 def test_a_flare_beside_an_askew_ramp_shares_its_side() -> None:
@@ -90,6 +96,13 @@ def test_a_flare_beside_an_askew_ramp_shares_its_side() -> None:
     assert np.allclose(foot, [0, 10], atol=0.02) and np.allclose(top, np.array(ramp["cut"])[1], atol=0.02)
     rise = [(p - foot) @ np.array(flare["uphill"]) / flare["length_m"] for p in (far, top)]
     assert np.allclose(rise, 1, atol=0.01)                          # one kerb up at both: no ledge against ramp or kerb
+
+
+def test_the_landing_of_a_flare_stays_behind_the_kerb() -> None:
+    e = {"name": "r", "from": [0.0, 10.0], "to": [4.0, 10.0], "flares": ["from"], "foot": "photo", "along": [-2, 1], "strip": False}
+    (flare,) = cg.photo_ramps([e], lawn_north_of_a_kerb_at_y_10(), 1.8)[1]
+    assert flare["uphill"][1] < 0                                   # its steepest way up leads over the street, y < 10
+    assert min(y for _, y in cg.slope_quads(flare)[1]) > 9.97
 
 
 def test_ramps_that_share_a_side_leave_no_kerb_between_them() -> None:

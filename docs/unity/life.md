@@ -316,7 +316,8 @@ from the layer's manifest at build time and writes only counts to the log.
 `python tools/unity_life.py --truth unity/com.pnw.campus-sim/Campus --from build/campus --out
 unity/com.pnw.campus-sim/Campus`; `build_all.py` runs it after the layers. No mesh, nothing that
 changes a collider or a height: the centre lines of Woodmar Avenue, 173rd Street and 169th Street (169th is not
-in the OpenStreetMap extract: a straight line, marked approximate) carried 420 m past the extract, their speed
+in the OpenStreetMap extract: a straight line, marked approximate) and of the street the model's west edge cuts
+(a guess; where the ground layer draws it, `in_ground_layer`, the backdrop only keeps its trees and houses off), the first three carried 420 m past the extract, their speed
 limits (25 and 30 mph, **chosen**, not read off a sign), the 7 places where a walkway line crosses them, the 2
 all-way stops where two of them meet, the committed route graph without its indoor links (424 lines), and the
 building doors joined to it. Without the file the scene has no traffic and people walk the NavMesh at random.

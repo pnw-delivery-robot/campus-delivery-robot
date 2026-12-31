@@ -691,6 +691,7 @@ namespace Pnw.CampusSim.Editor
                 for (int k = 0; k < street.points.Length; k++) points.Add(street.points[k].ToUnity());
                 CampusPolyline line = new CampusPolyline(points);
                 lines.Add(line);
+                if (street.in_ground_layer) continue;
                 float half = street.half_width_m > 0f ? street.half_width_m : 4f;
                 halfWidths.Add(half);
                 int hint = 0;
