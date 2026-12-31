@@ -31,6 +31,11 @@ The rule for people beside took more than the three tries that `PASS_LINE.md` al
 ## The frozen programs were tidied once
 
 The repository's quality check wants shorter functions, so `rig.py`, `missed.py` and `cases.py` were split into smaller ones. 105 of 105 pairs
-gave exactly the same numbers before and after. `frozen.sha256` holds the new sums; the first ones are in commit 4fe0d19.
+gave exactly the same numbers before and after. The first sums are in commit 4fe0d19; `frozen.sha256` holds the newest.
+
+## The curb sensors look where params/cart.yaml turns them
+
+31 December: `world.py` read a curb sensor's place and how far it looks down, and not how far it is turned to the side. Now it does. With a turn of 0 nothing changes, to the last digit. `outward.py` compares turns on
+kerbs, holes, walls and posts, `route.py` on the route itself: [the report](../../docs/reports/2026-12-31-curb-sensors-outward/README.md). They took seeds 0 to 7, 100 to 107 and 200 to 219 of their own.
 
 Seeds that are used up: 0 to 999, 5000 to 5039, 6000 to 6119, 7000 to 7039 and 8000 to 8999.

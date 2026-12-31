@@ -42,6 +42,8 @@ seeds and freeze again. Do not change it to make a fix look good, and do not com
 so version 2 stays as it was frozen. New runs use it: `bash exam/version3/run.sh`, with everything that `exam/run.sh` takes. `EXAM_PROGRAM=pairs.py bash exam/version3/run.sh` drives the same trips with two
 checkouts and compares them pair by pair.
 
+**Version 4 is in [`version4/`](version4/PASS_LINE.md)** and differs from version 3 in one thing: each curb sensor looks where `params/cart.yaml` turns it. Take it for a cart whose curb sensors are turned: `bash exam/version4/run.sh`.
+
 `python -m pytest exam/tests` checks the world, the referee and the count. The tests need the environment (`setup.sh`) but start no ROS programs. GitHub runs them on every change to
 `exam/`, `params/` or the cart's packages, and drives no trip.
 

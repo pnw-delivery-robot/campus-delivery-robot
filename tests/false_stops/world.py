@@ -96,6 +96,7 @@ class World:
         self.l2_up = math.radians(s["lidar3d"]["elevation_min_deg"]), math.pi / 2
         self.c1_at, self.c1_turn = np.array(s["lidar"]["pose"][:3]), turn(*noise.c1_tilt, 0.0)
         self.tof_at = [np.array(p[:3]) for p in s["tof"]["poses"]]
+        self.tof_out = [p[5] for p in s["tof"]["poses"]]         # rad, how far each looks to the left (negative: right)
         off = math.radians(s["tof"]["zone_offset_deg"])
         self.tof_down, self.tof_far = [s["tof"]["poses"][0][4] + off, s["tof"]["poses"][0][4] - off], s["tof"]["range_max"]
         frame, bucket, mast = body["frame"], body["bucket"], body["mast"]
@@ -233,8 +234,8 @@ class World:
         """[near, far] for the left and the right curb sensor"""
         out = []
         down = np.array(self.tof_down)
-        for at in self.tof_at:
-            rays = np.c_[np.cos(down), 0 * down, -np.sin(down)] @ self.rotation.T
+        for at, out_by in zip(self.tof_at, self.tof_out):
+            rays = np.c_[np.cos(down) * math.cos(out_by), np.cos(down) * math.sin(out_by), -np.sin(down)] @ self.rotation.T
             r, _ = self.cast(self.at + self.rotation @ at, rays)
             low = (self.at + self.rotation @ at)[2] + r * (rays @ [0, 0, 1]) < self.at[2] - .04
             r = np.where(self.g.random(2) < np.where(low, max(self.n.tof_lost, self.scene.dark_below), self.n.tof_lost), np.inf, r + self.g.normal(size=2) * self.n.tof)
