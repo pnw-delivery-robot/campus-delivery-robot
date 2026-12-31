@@ -35,9 +35,13 @@ def run(node, how: str, raw: bool) -> dict:
     before = termios.tcgetattr(laptop.program)
     p = laptop.start(sys.executable, TOOL, *(["--raw"] if raw else []), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     t0 = time.time()
-    while time.time() - t0 < 4.0:
+    # on a busy computer the program takes its time to start, and ROS up to 2 s to bring the two together
+    while not (b"The keys drive" in laptop.shown and sub.get_publisher_count()) and time.time() - t0 < 20:
         rclpy.spin_once(node, timeout_sec=0.05)
-        laptop.hold("w" if 1.5 < time.time() - t0 < 3.0 else "")
+    t0 = time.time()
+    while time.time() - t0 < 2.5:
+        rclpy.spin_once(node, timeout_sec=0.05)
+        laptop.hold("w" if time.time() - t0 < 1.5 else "")
     if how == "ctrl-c":
         os.killpg(p.pid, signal.SIGINT)                # what a terminal does on Ctrl-C
     else:
