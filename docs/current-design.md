@@ -69,7 +69,7 @@ curb runs drove off the edge before these rules and none after.
 - It has never run on a cart, and how hard the real cart brakes is assumed.
 - In simulation it still stops for nothing 21 to 58 times per 100 m with people beside it, depending on how noisy the sensors are guessed to be. Three
   rules against it were tried on 30 December and thrown away, because each missed something real ([report](reports/2026-12-30-false-stops/README.md)).
-- No sensor looks behind the cart: it does not see whoever steps in there. Glass, and things under 8 cm, it does not see at all.
+- No sensor looks behind the cart: it does not see whoever steps in there. Two ultrasonic sensors for that are drawn and programmed, not bought. Glass, and things under 8 cm, it does not see at all.
 
 The details are in [its README](../cart_perception/README.md). How a person drives the cart: [driving by hand](drive-by-hand.md). How to
 find out why it stopped: [the cart's log](cart-log.md).
