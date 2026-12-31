@@ -91,7 +91,7 @@ Asked for by Jih. Agents who had built none of it attacked the build, the streng
 | Tipping | 1.62 | 1.63 |
 | Price | 3,407 USD | 3,352 USD |
 
-- **The curb sensors look 18 degrees outward.** Straight ahead they sat 91 mm inside the tyres, and a kerb met almost along it went under a tyre first. **This changes when the cart stops.** The price: it also stops for a drop or a wall within some 10 cm beside a tyre, and holes 30 to 50 cm wide in the casters' track are noticed a little less often ([sums](../../../cart_sensors/docs/curb-sensors.md)). The exam and the false-stop test still simulate them looking straight ahead: both need a new version.
+- **The curb sensors look straight ahead, 91 mm inside the tyres.** A kerb met almost along it (10 degrees or less) goes under a tyre first. Turned 18 degrees outward they caught it, but the simulated cart then drove into 32 of 180 holes 30 to 40 cm wide in the casters' track, 1 of 180 straight ahead. Both at once needs a third sensor in the middle; that is tried on a branch of its own. Until then: whoever walks beside it watches kerbs along the path.
 - **Gone:** two of four battery stops (the front post is the front one) and the long holes they could slide in, four corner brackets, two rear floor screws, two stops behind the foam block, eight small sleeves, one splash cover, edge trim and rubber rings that did not fit our sheet, one length each of M3, M5 and M6 screw.
 - **New:** a thin washer under every sleeve that would have stood on a rail's slot, washers under the wheels' screws, air windows in the Pi's cover, 30 mm cut off the lower part of each drive plate.
 

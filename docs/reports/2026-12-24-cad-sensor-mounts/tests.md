@@ -67,7 +67,7 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 - **Also the 2D LiDAR's stool,** on its two screws, a wooden block in the LiDAR's place: 5 kg back, forward, left, right. On paper 65 % of its strength, so it must not crack.
 - **Make:** print one. Turn an M2 x 5 into each of its two small holes once, with two fingers, and out again. Bolt it to a rail with its sleeves.
 - **Do:** hook the luggage scale where the sensor sits. Pull back, forward, left, right: 5 kg (11 lb), 10 seconds each. Then pull until it breaks.
-- **Pass:** no crack or white line at 5 kg, and it breaks above 10 kg. The computer says it has about 2.5 times the strength needed (right at a bolt hole's edge, where the sum holds it rigid, 1.75).
+- **Pass:** no crack or white line at 5 kg, and it breaks above 10 kg. The computer says it has about 1.9 times the strength needed, right at a bolt hole's edge, where the sum holds it rigid.
 - **Fail tells you:** a clean flat break between layers means the layers did not bond: hotter nozzle, no fan, warm enclosure. A break at the foot means thicker foot.
 
 ## 4. Does the post hold? (the important one)
@@ -99,9 +99,9 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 
 - **First a rope** from the lower frame to something solid, too short for a tyre to reach the edge. Red button in, main switch on: one person holds the black "brakes off" button, a second one pushes slowly at the lower frame, a third reads. Nobody stands below the curb.
 - **Do:** put the cart on flat ground and write down the reading for one minute. Roll it slowly towards a real curb, by hand, until the rope stops it.
-- **Then almost along it:** push the cart by hand towards the curb at 5 and at 10 degrees, motors off, left side first, then right side. Each sensor looks 18 degrees outward for this.
-- **Pass:** steady on the flat within 18 mm, and a clear jump before the wheels get to the edge, **also at 5 and 10 degrees: the drop is reported before the tyre reaches the edge.**
-- **Fail tells you:** the jump comes only when a tyre is at the edge: the left and the right block are swapped. A steady reading that is off means the angle is off: about 18 mm for each degree. A jumpy one may be sun; repeat in the shade.
+- **Then almost along it, to see what they miss:** push the cart by hand towards the curb at 20 degrees, then at 10, motors off, the rope on, left side first, then right side. By sums the drop comes in time at 20 degrees and too late at 10.
+- **Pass:** steady on the flat within 18 mm, and a clear jump before the wheels get to the edge, square on and at 20 degrees. Write down what happens at 10.
+- **Fail tells you:** a steady reading that is off means the angle is off: about 18 mm for each degree. A jumpy one may be sun; repeat in the shade.
 
 ## 7a. Do they still see in full sun? (on the bench, before anything more is bought for the cart's nose or tail)
 

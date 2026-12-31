@@ -180,8 +180,9 @@ def tof_face(p, i, s, t):
 
 
 def turned(p, i, shape):
-    """Turned about the upright line through the curb sensor's window, outward by its yaw in params/cart.yaml. Straight ahead they missed a kerb beside the
-    path: at 10 degrees and less the tyre, 127 mm further out than the sensor, was over the edge before the cart stood (31 Dec 2026)."""
+    """Turned about the upright line through the curb sensor's window, outward by its yaw in params/cart.yaml (0: straight ahead). Straight ahead they miss a kerb beside
+    the path: at 10 degrees and less the tyre, 127 mm further out than the sensor, is over the edge before the cart stands. Turned, two sensors miss holes in the casters'
+    track (tried on 31 Dec 2026, PR 146), so checks.py lets them turn only with a third one that looks straight ahead in the middle."""
     (x, y, _), _, yaw = p["tofs"][i]
     return bd.Pos(x, y, 0) * bd.Rot(0, 0, math.degrees(yaw)) * bd.Pos(-x, -y, 0) * shape
 
@@ -190,7 +191,7 @@ TOF_BOLT = 23.5
 
 
 def tof_block(i=0):
-    """The printed block under a curb sensor: a foot square on the rail, on it a hollow neck turned outward with the sensor. Left and right are mirror images."""
+    """The printed block under a curb sensor: a foot square on the rail, on it a hollow neck, turned with the sensor if its yaw is not 0. Straight ahead, left and right are the same print."""
     p = poses()
 
     def f(s, t):
@@ -541,13 +542,8 @@ def print_c1_stool():
 
 
 @model
-def print_tof_block_left():
-    return plate(tof_block(0), (0, 0, 0), "tof_block_left")  # as it stands
-
-
-@model
-def print_tof_block_right():
-    return plate(tof_block(1), (0, 0, 0), "tof_block_right")
+def print_tof_block():
+    return plate(tof_block(0), (0, 0, 0), "tof_block")       # as it stands
 
 
 @model
@@ -562,6 +558,5 @@ def print_near_holder():
 if __name__ == "__main__":
     hybrid_draft()
     print_c1_stool()
-    print_tof_block_left()
-    print_tof_block_right()
+    print_tof_block()
     print_near_holder()

@@ -170,8 +170,8 @@ sensors:
     # tools/placement_eval.py (docs/reports/2026-12-02-placement, issue #16, D-011).
     part: vl53l1x
     poses:
-      - [0.152, 0.150, 0.250, 0.0, 0.4887, 0.3142]     # pitch 28 deg down, turned 18 deg outward; 0.008 m behind the frame front
-      - [0.152, -0.150, 0.250, 0.0, 0.4887, -0.3142]
+      - [0.152, 0.150, 0.250, 0.0, 0.4887, 0.0]        # pitch 28 deg down, straight ahead; 0.008 m behind the frame front. Turned 18 deg outward they caught a kerb met almost along it, but 32 of 180 simulated holes in the casters' track were missed (1 straight ahead): not without a third sensor in the middle (PR 146, 31 Dec 2026)
+      - [0.152, -0.150, 0.250, 0.0, 0.4887, 0.0]
     fov_deg: 27                # typical full field of view (st.com)
     zone_fov_deg: 15           # smallest region of interest, 4 x 4 SPADs
     zone_offset_deg: 6

@@ -13,8 +13,7 @@ cut,cut_floor.dxf,1,"4 mm corrugated polypropylene, cut with a knife from the ou
 cut,cut_tray.dxf,1,"4 mm corrugated polypropylene, cut with a knife from the outline printed 1:1"
 3D print,print_c1_stool.stl,1,ASA
 3D print,print_switch_panel.stl,1,ASA
-3D print,print_tof_block_left.stl,2,ASA
-3D print,print_tof_block_right.stl,1,ASA
+3D print,print_tof_block.stl,3,ASA
 3D print,print_brake_cover.stl,2,ASA
 3D print,print_near_holder.stl,1,ASA
 saw,"rail 20 x 20, 640 mm",1,"VEVOR 2020 rail, 10 x 1000 mm","vevor.com, 1000 mm 2020 T-slot, read 2026-12-29",65.90 USD for ten bars

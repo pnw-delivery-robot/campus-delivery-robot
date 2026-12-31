@@ -143,17 +143,20 @@ def curb_sensor_margin(poses, pts):
     return min(beams)
 
 
-def curb_sensors_beside_the_tyres(p):
-    """Where the middles of a curb sensor's two zones meet flat ground, sideways, against the tyre on that side. Until 31 Dec 2026 both looked straight ahead,
-    91 mm inside the tyre's middle: a kerb met at less than about 10 degrees went under the tyre before the sensor saw it."""
+def curb_sensors_look(p):
+    """Two curb sensors look straight ahead. Turned outward they must reach past the tyres AND a third one must look straight ahead in the middle: two turned ones
+    alone drove the simulated cart into 32 of 180 holes in the casters' track, 1 of 180 straight ahead (31 Dec 2026, PR 146). The price of straight ahead: a kerb met
+    at 10 degrees or less goes under the tyre, 91 mm further out, before a sensor sees it."""
     S, w = p["sensors"]["tof"], p["wheel"]
     x, y, z, _, pitch, yaw = S["poses"][0]
     middle = params.mm(p["drivetrain"]["track_width"]) / 2
     near, far = (params.mm(y + z / math.tan(pitch + s * math.radians(S["zone_offset_deg"])) * math.sin(yaw)) for s in (1, -1))
     mirrored = all(abs(a - b) < 1e-6 for a, b in zip(S["poses"][1], (x, -y, z, 0.0, pitch, -yaw)))
     outside = middle + params.mm(w["width"]) / 2
-    ok = near >= middle and far >= outside and mirrored
-    return {"near_zone_y": round(near, 1), "tyre_middle_y": round(middle, 1), "far_zone_y": round(far, 1), "tyre_outside_y": round(outside, 1), "mirrored": mirrored, "pass": ok}, ok
+    ahead = any(abs(q[1]) < 1e-6 and abs(q[5]) < 1e-6 for q in S["poses"][2:])
+    ok = mirrored and (yaw == 0 or near >= middle and far >= outside and ahead)
+    return {"turned_deg": round(math.degrees(yaw), 1), "one_ahead_in_the_middle": ahead, "near_zone_y": round(near, 1), "tyre_middle_y": round(middle, 1), "far_zone_y": round(far, 1),
+            "tyre_outside_y": round(outside, 1), "mirrored": mirrored, "pass": ok}, ok
 
 
 def sleeves_seated(named):
@@ -567,7 +570,7 @@ def main():
     got = strap_room(named)
     note("strap_room", (got, got["pass"]))
     note("board_screws", board_screws())
-    note("curb_sensors_beside_the_tyres", curb_sensors_beside_the_tyres(p))
+    note("curb_sensors_look", curb_sensors_look(p))
     note("sleeves_seated", sleeves_seated(named))
     note("battery_held", battery_held(named))
     got = behind_the_cart(p, named)
