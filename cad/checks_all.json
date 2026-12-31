@@ -113,13 +113,13 @@
         "need_mm": 2.0
       },
       "cut_floor": {
-        "cut_outs": 60,
-        "meant": 60,
+        "cut_outs": 53,
+        "meant": 53,
         "open_lines": 0,
-        "least_web_mm": 3.3,
+        "least_web_mm": 3.54,
         "at": [
-          10.0,
-          120.0
+          398.5,
+          372.0
         ],
         "need_mm": 3.0
       },
@@ -135,11 +135,14 @@
         "need_mm": 3.0
       }
     },
-    "faults": []
+    "faults": [
+      "cut_floor: the file in 2026-12-24-cad-sensor-mounts/make/ is not the one the model gives now: run make_files.py and copy it there",
+      "cut_tray: the file in 2026-12-24-cad-sensor-mounts/make/ is not the one the model gives now: run make_files.py and copy it there"
+    ]
   },
   "reach_and_order": {
     "result": {
-      "screws": 169,
+      "screws": 161,
       "driver_mm": [
         100.0,
         6.0
@@ -150,18 +153,64 @@
         "screw_l2_2",
         "screw_l2_3",
         "screw_blockstop_0",
-        "screw_blockstop_1",
-        "screw_blockstop_2",
-        "screw_blockstop_3"
+        "screw_blockstop_1"
       ]
     },
     "faults": []
   },
   "lists": {
     "result": {
-      "drawn_parts": 545
+      "drawn_parts": 518
     },
-    "faults": []
+    "faults": [
+      "parts.csv has an old line: 3D print | print_tof_block.stl | 3 | ASA",
+      "parts.csv has an old line: buy | M2 x 12 screw, 4 mm spacer and nut, set | 4 | any",
+      "parts.csv has an old line: buy | M3 x 16 screw, plain nylon spacer 6 mm and nut, set | 12 | any",
+      "parts.csv has an old line: buy | M3 x 20 screw, plain nylon spacer 10 mm and nut, set | 4 | any",
+      "parts.csv has an old line: buy | M5 lock nut | 16 | any",
+      "parts.csv has an old line: buy | M5 x 10 button | 29 | any",
+      "parts.csv has an old line: buy | M5 x 12 button | 22 | any",
+      "parts.csv has an old line: buy | M5 x 16 button, class 8.8 or better | 12 | any",
+      "parts.csv has an old line: buy | M5 x 20 | 6 | any",
+      "parts.csv has an old line: buy | M6 x 16 button, class 8.8 or better | 6 | any",
+      "parts.csv has an old line: buy | M6 x 20 button, class 8.8 or better | 4 | any",
+      "parts.csv has an old line: buy | corner bracket 20 x 28 x 28 mm with 2 screws M5 x 8 and 2 nuts | 26 | VXB 1121-1099, packs of 20",
+      "parts.csv has an old line: buy | corrugated polypropylene sheet 4 mm, 36 x 24 in, the second of two: the lid and the five splash covers (draft) | 1 | any sign-board sheet",
+      "parts.csv has an old line: buy | edge trim for the lid's cable notches, about 0.5 m | 1 | any",
+      "parts.csv has an old line: buy | in-line blade fuse holder: F1 (drawn), F9, F10 (in the wires) | 3 | Electrical decides: OptiFuse LPR-01B-12B",
+      "parts.csv has an old line: buy | metal sleeve 4.5 / 2.7 mm, 4 long | 4 | cut from tube",
+      "parts.csv has an old line: buy | metal sleeve 5 / 3.2 mm, 4 long, in the tray under the RoboClaw's screws | 4 | cut from tube",
+      "parts.csv has an old line: buy | metal sleeve 7 / 5.2 mm, 12 long | 6 | cut from tube",
+      "parts.csv has an old line: buy | metal sleeve 7 / 5.2 mm, 4 long, in the floor at each of its screws | 8 | cut from tube",
+      "parts.csv has an old line: buy | metal sleeve 7 / 5.2 mm, 8 long, through tray and floor at each of the tray's screws | 4 | cut from tube",
+      "parts.csv has an old line: buy | motor controller | 1 | Electrical decides: BasicMicro RoboClaw 2x15A",
+      "parts.csv has an old line: buy | rubber grommet for a 22 mm hole | 2 | any",
+      "parts.csv has an old line: buy | slot nut M5 for 6 mm slot, single ones | 99 | uxcell M5 roll-in spring nuts",
+      "parts.csv has an old line: buy | wide washer M5, 15 mm across | 41 | any",
+      "parts.csv has an old line: saw | rail 20 x 20, 36 mm | 4 | VEVOR 2020 rail, 10 x 1000 mm",
+      "parts.csv lacks a line: 3D print | print_tof_block_left.stl | 2 | ASA",
+      "parts.csv lacks a line: 3D print | print_tof_block_right.stl | 1 | ASA",
+      "parts.csv lacks a line: buy | M2 x 12 screw, 4 mm spacer and nut, set | 5 | any",
+      "parts.csv lacks a line: buy | M3 x 20 screw, plain nylon spacer 6 mm and lock nut, set | 12 | any",
+      "parts.csv lacks a line: buy | M3 x 25 screw, plain nylon spacer 10 mm and lock nut, set | 4 | any",
+      "parts.csv lacks a line: buy | M5 lock nut | 14 | any",
+      "parts.csv lacks a line: buy | M5 x 10 button | 21 | any",
+      "parts.csv lacks a line: buy | M5 x 12 button | 20 | any",
+      "parts.csv lacks a line: buy | M5 x 16 button, class 8.8 or better | 18 | any",
+      "parts.csv lacks a line: buy | M6 x 20 button, class 8.8 or better | 10 | any",
+      "parts.csv lacks a line: buy | corner bracket 20 x 28 x 28 mm with 2 screws M5 x 8 and 2 nuts | 22 | VXB 1121-1099, packs of 20",
+      "parts.csv lacks a line: buy | corrugated polypropylene sheet 4 mm, 36 x 24 in, the second of two: the lid and the four splash covers (draft) | 1 | any sign-board sheet",
+      "parts.csv lacks a line: buy | flat washer M4, 9 mm across | 8 | any",
+      "parts.csv lacks a line: buy | in-line blade fuse holder: F1 (drawn), F9, F10 (in the wires) | 3 | Electrical decides: OptiFuse LPR-01B-12R",
+      "parts.csv lacks a line: buy | metal sleeve 7 / 5.2 mm, 10 long (the 2D LiDAR's two filed 0.2 shorter) | 6 | cut from tube",
+      "parts.csv lacks a line: buy | metal sleeve 7 / 5.2 mm, 3 long, in the floor at each of its screws and of the battery stops' | 8 | cut from tube",
+      "parts.csv lacks a line: buy | metal sleeve 7 / 5.2 mm, 7 long, through tray and floor at each of the tray's screws | 4 | cut from tube",
+      "parts.csv lacks a line: buy | motor controller | 1 | Electrical decides: BasicMicro RoboClaw 2x15A",
+      "parts.csv lacks a line: buy | slot nut M5 for 6 mm slot, single ones | 91 | uxcell M5 roll-in spring nuts",
+      "parts.csv lacks a line: buy | soft side of the hook-and-loop, 20 mm wide, about 0.8 m: folded over the edges of the lid's notches and of the floor's two 22 mm holes | 1 | any",
+      "parts.csv lacks a line: buy | wide washer M5, 15 mm across | 31 | any",
+      "parts.csv lacks a line: saw | rail 20 x 20, 36 mm | 2 | VEVOR 2020 rail, 10 x 1000 mm"
+    ]
   },
   "sheets": {
     "result": {
@@ -183,8 +232,8 @@
         "buy": "4 mm corrugated, 36 x 24 in",
         "have": 2,
         "need": 2,
-        "pieces": 9,
-        "used": 0.63
+        "pieces": 8,
+        "used": 0.62
       }
     },
     "faults": []
@@ -234,8 +283,7 @@
         [
           360.0,
           360.0,
-          160.0,
-          36.0
+          160.0
         ],
         [
           360.0,
@@ -247,7 +295,6 @@
           290.0,
           160.0,
           160.0,
-          36.0,
           36.0
         ],
         [
@@ -295,17 +342,39 @@
   },
   "words": {
     "result": {},
-    "faults": []
+    "faults": [
+      "build.md: table 'nuts_frame' is not what the model gives (cad run src/docs.py --write)",
+      "README.md: table 'sheets' is not what the model gives (cad run src/docs.py --write)",
+      "README.md: table 'saw' is not what the model gives (cad run src/docs.py --write)",
+      "README.md: table 'bars' is not what the model gives (cad run src/docs.py --write)",
+      "README.md: table 'screws' is not what the model gives (cad run src/docs.py --write)",
+      "README.md: slot nuts: the text says ('99',), the model says ('91',)",
+      "tests.md: sideways pull that tips the empty cart: the text says ('61', '6.2'), the model says ('60', '6.1')",
+      "tests.md: test 14, empty: the text says ('35', '3.6', '82', '8.3'), the model says ('35', '3.6', '81', '8.3')"
+    ]
   },
   "step_pictures": {
     "result": {},
-    "faults": []
+    "faults": [
+      "the picture of step 1 is older than the drawing: cad run src/build_steps.py",
+      "the picture of step 3 is older than the drawing: cad run src/build_steps.py",
+      "the picture of step 4 is older than the drawing: cad run src/build_steps.py",
+      "the picture of step 5 is older than the drawing: cad run src/build_steps.py",
+      "the picture of step 7 is older than the drawing: cad run src/build_steps.py",
+      "the picture of step 8 is older than the drawing: cad run src/build_steps.py",
+      "the picture of step 9 is older than the drawing: cad run src/build_steps.py"
+    ]
   },
   "hardware_outside_the_anti_tip_set": {
-    "drawn_pieces": 295,
-    "kg": 0.557,
-    "slot_nuts_for_drawn_screws": 89,
-    "slot_nuts_kg_at_2p3_g": 0.205
+    "drawn_pieces": 275,
+    "kg": 0.504,
+    "slot_nuts_for_drawn_screws": 81,
+    "slot_nuts_kg_at_2p3_g": 0.186
   },
-  "failed": []
+  "failed": [
+    "cut_files",
+    "lists",
+    "words",
+    "step_pictures"
+  ]
 }

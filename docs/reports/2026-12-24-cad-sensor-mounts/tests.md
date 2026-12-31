@@ -8,7 +8,7 @@ The computer check assumes perfect parts, perfect joints and perfect material. A
 4. **Write down what you measured, also when it fails.** A photo with a ruler in it is enough. The number goes back into the CAD.
 5. **Load slowly, with a stand-in for the sensor.** A bag of rice or a printed block, never the real LiDAR.
 
-You need: digital calipers, a luggage scale, a phone, a paint marker, hex keys, a torque wrench, safety glasses. Tests are in the order to do them; 0a, 0, 1, 2, 2b and 9 come before the rest is cut.
+You need: digital calipers, a luggage scale, a phone, a paint marker, hex keys, a torque wrench, safety glasses. Tests are in the order to do them, but for test 9, which has two halves: its motor plate comes before anything is cut, its tray before the tray is cut. 0a, 0, 1, 2, 2b and that half of 9 come before the rest is cut.
 
 ## 0a. Is the brake what we think it is? (both brakes, before cutting any drive plate)
 
@@ -52,7 +52,7 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 
 **The maker of this rail and of these nuts publishes neither the slot nor a load.** Six more parts hang on this test, so do it the day the pack arrives.
 
-- **Do:** measure the slot: its mouth (we drew 6 mm), its depth (6 mm), the bore in the end (5 mm). Weigh a bar (0.45 kg). Put a nut in, then an M5 x 8 through a 3.2 mm plate (any scrap, not our own sheet), tighten to 4 N.m. Tap one end M6, 15 mm deep, tighten an M6 to 5 N.m. **Then the joint that holds the mast and the post:** an M5 x 25 with a wide washer straight through a piece of rail into a nut in a second piece, 4 N.m, ten times on and off; it goes only 3.8 mm into the slot, so few threads carry it. Hang 30 kg on the plate for a minute.
+- **Do:** measure the slot: its mouth (we drew 6 mm; **over 8 mm, tell the team:** a 10 mm washer then has nothing left to stand on), its depth (6 mm), the bore in the end (5 mm). Weigh a bar (0.45 kg). Put a nut in, then an M5 x 8 through a 3.2 mm plate (any scrap, not our own sheet), tighten to 4 N.m. Tap one end M6, 20 mm deep, tighten an M6 x 20 to 5 N.m. **Then the joint that holds the mast and the post:** an M5 x 25 with a wide washer straight through a piece of rail into a nut in a second piece, 4 N.m, ten times on and off; it goes only 3.8 mm into the slot, so few threads carry it. Hang 30 kg on the plate for a minute.
 - **Pass:** each clamps hard, the screw does not touch the bottom of the slot, no thread comes out with the screw, the plate has not moved.
 - **Fail tells you:** if it feels tight but the plate still turns, the screw hit the bottom: 2 mm shorter, or a washer. The slot opens or the nut pulls through: other rail, before anything is sawn.
 
@@ -67,7 +67,7 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 - **Also the 2D LiDAR's stool,** on its two screws, a wooden block in the LiDAR's place: 5 kg back, forward, left, right. On paper 65 % of its strength, so it must not crack.
 - **Make:** print one. Turn an M2 x 5 into each of its two small holes once, with two fingers, and out again. Bolt it to a rail with its sleeves.
 - **Do:** hook the luggage scale where the sensor sits. Pull back, forward, left, right: 5 kg (11 lb), 10 seconds each. Then pull until it breaks.
-- **Pass:** no crack or white line at 5 kg, and it breaks above 10 kg. The computer says it has about 2.1 times the strength needed (hollow since 30 Dec).
+- **Pass:** no crack or white line at 5 kg, and it breaks above 10 kg. The computer says it has about 2.5 times the strength needed (right at a bolt hole's edge, where the sum holds it rigid, 1.75).
 - **Fail tells you:** a clean flat break between layers means the layers did not bond: hotter nozzle, no fan, warm enclosure. A break at the foot means thicker foot.
 
 ## 4. Does the post hold? (the important one)
@@ -76,7 +76,7 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 - **Do:** draw a paint line across every joint, so slipping shows as a broken line. Stand a ruler next to the top. Pull 5 kg at the top with the scale: back,
   forward, left, right.
 - **Pass:** the top moves less than 4 mm (by hand 2.5 to 3.3, and bolts always give more), comes back to within 1 mm, and no paint line is broken.
-- **Fail tells you:** broken paint line: the joint slips; clean it, threadlock, 4 N.m, and one corner bracket beside each rail on the upper cross rail (14 are spare; each needs two M5 x 8 and two slot nuts). No broken line but it stays bent: the rail itself gave way; stop, stronger rail.
+- **Fail tells you:** broken paint line: the joint slips; clean it, threadlock, 4 N.m, and one corner bracket beside each rail on the upper cross rail (18 are spare; each needs two M5 x 8 and two slot nuts). No broken line but it stays bent: the rail itself gave way; stop, stronger rail.
   More than 4 mm but it comes back: strong but too soft; add a third screw between the two, into the same slots with a bracket, and measure again.
 
 ## 5. How fast does it shake? (same setup)
@@ -96,18 +96,39 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 ## 7. Do the curb sensors see a curb?
 
 - **Do:** put the cart on flat ground and write down the reading for one minute. Roll it slowly to a real curb, by hand.
-- **Pass:** steady on the flat within 18 mm, and a clear jump before the wheels get to the edge.
-- **Fail tells you:** a steady reading that is off means the angle is off: about 18 mm for each degree. A jumpy one may be sun; repeat in the shade.
+- **Then almost along it:** push the cart by hand towards the curb at 5 and at 10 degrees, motors off, left side first, then right side. Each sensor looks 18 degrees outward for this.
+- **Pass:** steady on the flat within 18 mm, and a clear jump before the wheels get to the edge, **also at 5 and 10 degrees: the drop is reported before the tyre reaches the edge.**
+- **Fail tells you:** the jump comes only when a tyre is at the edge: the left and the right block are swapped. A steady reading that is off means the angle is off: about 18 mm for each degree. A jumpy one may be sun; repeat in the shade.
+
+## 7a. Do they still see in full sun? (on the bench, before anything more is bought for the cart's nose or tail)
+
+A time-of-flight sensor sends light and times it. Sunlight can drown that. Nobody has measured it on our ground.
+
+- **You need:** one curb sensor on its lead, the Raspberry Pi, a bright day around noon, the darkest and the lightest paving of the route or pieces like them, dry and then wet.
+- **Do:** clamp the sensor 250 mm above the ground, 28 degrees down, as on the cart. Write down 5 minutes of readings on each surface, in the sun, then in the shade: `ros2 run cart_sensors measure_flat` says how much light comes back and how many readings are lost. Then push the edge of a board or a real kerb into its view.
+- **Pass:** on every surface, every run: 99.5 of 100 pairs of readings good, the near and the far spot together; it trembles 10 mm at most and stays within 10 mm of the reading in the shade; it reports every edge. At exactly 99.5 the cart still stops for nothing about once in a ten-minute trip, so write down the real number.
+- **Fail tells you:** one edge missed, or under these numbers: not for outdoors. **Stop: do not buy the near sensors.** The fallback, four longer-range sensors, needs that money. Tell the project lead.
 
 ## 7b. Do the near sensors see a person? (the first one, before the second goes on)
 
 Two ultrasonic sensors look straight back from under the rear top rail. In simulation they stop the cart in 64 to 70 of 72 backing drives onto something no other sensor had seen. How well a coat or a dog answers sound is a guess there.
 
-- **When:** after the curb sensors have passed in full sun, test 7. Not bought before that: if those fail, their fallback needs this money.
+- **When:** after the curb sensors have passed in full sun, test 7a. Not bought before that: if those fail, their fallback needs this money.
 - **You need:** one sensor, its converter, the tested Raspberry Pi, a kitchen scale, a steel rule. Somebody in jeans, somebody in a thick winter coat, a child or a doll, a dog or a plush one, a pole 4 cm across.
 - **Do:** weigh the sensor with its lead. Clamp it 35 cm above the floor, looking level. Each of them comes from 1 m to 70, 50, 30 and 10 cm, standing and sitting on the ground, straight in front and 30 degrees to the side. Again with the sensor wet.
-- **Pass:** 40 g or less. Each one is seen in 19 of 20 readings from 70 to 10 cm, within 3 cm. Pull the plug: the program must say that nobody looks there, never that it is clear.
-- **Fail tells you:** it misses a coat: it stays off the cart. Heavier than 40 g: the brakes no longer hold twice the full cart on a ramp (test 13), something else has to get lighter.
+- **Pass:** 60 g or less. Each one is seen in 19 of 20 readings from 70 to 10 cm, within 3 cm. Pull the plug: the program must say that nobody looks there, never that it is clear.
+- **Fail tells you:** it misses a coat: it stays off the cart. Heavier than 60 g: write it down, the brakes have 0.24 kg to spare in all; far heavier and they no longer hold twice the full cart on a ramp (test 13), something else has to get lighter.
+
+## 7c. Does the GPS still hear the satellites with everything running? (cart outdoors, wired, wheels off the ground)
+
+- **Do:** stand the cart under open sky, everything off but the Pi and the GPS. Wait 5 minutes, write down how many satellites it uses and what kind of fix it has. **Same spot:** switch on the 3D LiDAR, then the converters and the fan, then the motors, one after the other, one minute each.
+- **Pass:** never more than two satellites fewer, and the fix does not fall back.
+- **Fail tells you:** the last thing you switched on is the noisy one. Its wires away from the antenna's lead first, then a ring of ferrite on them.
+
+## 7d. Does the heat switch close again? (on the bench, a cup of warm water and a thermometer)
+
+- **Do:** TH1 in a thin plastic bag into water of 55 degrees: it must open at 47 to 53. Let the water cool and write down the temperature at which it closes.
+- **Pass:** it opens as said. When it closes is only written on the lid: **under 40 degrees the cart has to stand in the shade or indoors after a hot stop, or it will not start again.**
 
 ## 8. Does it survive a hot car and a rough path?
 
@@ -116,11 +137,11 @@ Two ultrasonic sensors look straight back from under the rear top rail. In simul
 - **Pass:** nothing sagged, no paint line broken.
 - **Fail tells you:** sagging: the plastic crept; check the metal sleeves are in. Broken lines: clean the joint, threadlock again, and put that screw on the daily look.
 
-## 9. Does the motor plate fit? (do this one early)
+## 9. Do the motor plate and the tray fit?
 
-- **Make:** print `cut_motor_plate` 3 mm thick in any plastic, before cutting metal. Print `cut_tray` on paper at 100 % and lay the RoboClaw on it.
-- **Do:** hold the plate on the motor and start all four screws by hand. Its holes come from goBILDA's drawing, so this should just work.
-- **Pass:** four holes line up with the motor's threads and the shaft sits in the middle of the large one. The RoboClaw's four holes line up.
+- **First half, before any metal is cut:** print `cut_motor_plate` 3 mm thick in any plastic. Hold it on the motor and start all four screws by hand. Its holes come from goBILDA's drawing, so this should just work.
+- **Second half, before the tray is cut:** print `cut_tray` on paper at 100 % and lay the real RoboClaw and the three boards on it.
+- **Pass:** four holes line up with the motor's threads and the shaft sits in the middle of the large one. The holes of the RoboClaw and of the boards line up.
 - **Fail tells you:** measure the real hole spacing with calipers; it is one number in `drive_mount.py` or `hybrid_frame.py`.
 
 ## 10. Is the motor squeezed? (one drive side on the desk)
@@ -133,13 +154,13 @@ Two ultrasonic sensors look straight back from under the rear top rail. In simul
 ## 11. Do the wheels stay straight? (cart on its wheels)
 
 - **Do:** put 5 kg in the bucket. Measure from the floor to the shaft's end, and hold a square against the wheel. Roll it by hand off a 30 mm board ten times. Measure again.
-  Then push the cart sideways by hand until the wheels slide, ten times, and measure once more: this is the worst load for the motor's shaft.
+  Then push the cart sideways by hand until the wheels slide, ten times, and measure once more: this is the worst load for the motor's shaft. **Last, look with a lamp for cracks round the four screws in each wheel,** and try the screws: 1 N.m, none may have come loose.
 - **Pass:** the wheel leans less than 1 degree (3.5 mm over its height), and nothing changed after the drops and the pushes. Spin the wheel: its rim wobbles less than 1 mm more than before.
 - **Fail tells you:** wobble that was not there before means the motor's shaft bent. **Stop and tell the team:** it needs its own thicker axle. A lean without wobble means a joint slipped.
 
 ## 12. Can you hit the E-stop hard, and does the frame stay square?
 
-- **Danger first:** on paper about 61 N (6.2 kg on the scale) sideways at the button's height tips the empty cart over onto its side, and about 35 N forwards lifts its casters (test 14). This test pulls with 98 N. **So never do it on a cart that stands free.**
+- **Danger first:** on paper about 60 N (6.1 kg on the scale) sideways at the button's height tips the empty cart over onto its side, and about 35 N forwards lifts its casters (test 14). This test pulls with 98 N. **So never do it on a cart that stands free.**
 - **Set up:** brakes clamped. Hold the lower frame down: two bar clamps from the lower side rails to a heavy bench, or a ratchet strap over both lower side rails round the bench. Push at a top rail by hand: the frame must not lift or slide. One person pulls, one watches the clamps; nobody stands on the side the mast is pulled towards.
 - **Do:** pull 10 kg (98 N, 22 lb) backwards, forwards and sideways at the button's height with the luggage scale, slowly, and let go slowly. **On paper the offcut's two screws hold about 200 N forwards or backwards by friction; beyond that it turns by a degree in its holes and does not fall.** Then press the button from above with 20 kg (a hand and a bathroom scale), and slap it hard five times. Paint lines first: on the mast's screws, the offcut's, the shelf, **and every bracket of the four uprights,** which is where a sideways pull goes.
 - **Pass:** the mast moves less than 7 mm there (3.5 on paper for the mast alone, about 5 with the frame), comes back, and no paint line is broken. (By hand: pressed down with 200 N the mast bends to 15 MPa of 110. Hit from the side with 200 N, which the button no longer asks for and which tips a free cart first: 85 MPa, 1.3 times to yield, 1.2 before the joint slips. Friction 0.15 assumed, nothing measured. [`post_and_mast.py`](../2026-12-30-cad-buy-once/post_and_mast.py))
@@ -159,18 +180,18 @@ Pressing the E-stop cuts the power, the resistors slow the wheels, and about 0.6
 - **Do, no soft stop** (capacitor C1 on the brake board pulled out of its circuit, rope on, 0.3 m/s, then 0.55): brakes and resistors now act together. On paper it stops at 3.1 to 4.4 m/s2 and tips from 4.35 with badly placed food, close: the small front wheels must catch it. Write down how far it pitches.
 - **Do, a hanging computer** (wheels off the ground): while the wheels turn slowly, freeze the Pi's program, then in a second run pull the wire that carries its pulses. The motors must stop within 0.5 seconds and both brakes clamp within 1.7. Let the program run on: the wheels must stay still until the green button.
 - **Pass:** it **holds still: under 5 mm in 10 minutes**, also with the pull. From 0.6 m/s it stops within 0.35 m and the casters stay down.
-- **On paper:** each wheel needs 1.00 N.m to hold a loaded cart (25.53 kg) on 1:12, and a brake gives 2.0 by its maker's word: 2.0 times enough, **with next to nothing to spare: a cart 50 g heavier, or a brake that gives 1.9, is under it.** With 5 kg in the bucket it should slip at about 2.1 kg on the scale, just what is asked (empty: 2.54). Do not lower the 2.1: write down the pull at which it slips. **One brake alone just balances and is not enough** (2.00 against 2.00 needed), and the cart would swing round it. So if one brake fails, do not drive.
+- **On paper:** each wheel needs 0.99 N.m to hold a loaded cart (25.34 kg) on 1:12, and a brake gives 2.0 by its maker's word: 2.02 times enough, **with little to spare: a cart 0.24 kg heavier, or a brake that gives 1.9, is under it.** With 5 kg in the bucket it should slip at about 2.1 kg on the scale, just what is asked (empty: 2.54). Do not lower the 2.1: write down the pull at which it slips. **One brake alone just balances and is not enough** (2.0 against 1.98 needed, the word of a maker), and the cart would swing round it. So if one brake fails, do not drive.
 - **Fail tells you:** it creeps: a brake is wet, oily or worn, or its hub slips on the shaft (paint a line across hub and shaft). It rolls on for more than a second: the brakes still get power. It stops so hard that the casters lift: brakes and
   resistors act together; the delay (C1) is missing. It moves on release: the stop must stay latched. **Do not drive on any slope until this passes.**
 
 ## 14. Do the front wheels catch it? (luggage scale on the mast)
 
-Two small wheels in front catch the cart when it pitches forward (build step 10). This test measures how hard a push it takes, without them and with them.
+Two small wheels in front catch the cart when it pitches forward (build step 3). This test measures how hard a push it takes, without them and with them.
 
 - **Set up:** flat floor, brakes clamped (E-stop pressed), bucket empty, a folded blanket in front of the cart, **one person ready to catch the mast**. Hook the luggage scale on the rear mast 0.70 m above the floor and pull forward, level, slowly.
 - **Do, without the front wheels** (take both wheels off their bolts; the arms and the bar stay on): pull until both casters leave the floor, read the scale, let it down again. Three times. Do not go further: nothing catches it.
 - **Do, with the front wheels:** the same pull. Read the scale when the casters lift, keep pulling until the front wheels are on the floor (8.6 degrees, the casters about 60 mm up), then until the drive wheels start to lift, read again, and let it down. Three times. Then again with 2.5 kg in the middle of the bucket.
-- **Pass:** on paper (`python tools/gen_model.py`, forward_push_on_the_mast; nothing slides, rigid cart): casters lift at **35 N** (3.6 kg on the scale) either way; with the front wheels it then takes **82 N** (8.3 kg) to go over them. With 2.5 kg: 46 N and 96 N (these follow the drawing's weights; `cad/src/docs.py` fails when this line and the model differ).
+- **Pass:** on paper (`python tools/gen_model.py`, forward_push_on_the_mast; nothing slides, rigid cart): casters lift at **35 N** (3.6 kg on the scale) either way; with the front wheels it then takes **81 N** (8.3 kg) to go over them. With 2.5 kg: 46 N and 96 N (these follow the drawing's weights; `cad/src/docs.py` fails when this line and the model differ).
   Within 20 % of these is a pass. Afterwards no paint line on the arms' and webs' screws is broken and both wheels still spin.
 - **Fail tells you:** casters lift much earlier: the cart is more nose-heavy than the weights we assumed; weigh each caster (30 N each on paper with the bucket empty, 39 N with 2.5 kg in it) and tell the team. A broken paint line on a web screw: the web slipped in the cross rail's slot; clean, threadlock, 4 N.m; on any other screw: stop and look at the hole, those hold by their shanks.
   The drive tyres slide before it tips: note the pull, that is the brakes or the floor, not the arms.

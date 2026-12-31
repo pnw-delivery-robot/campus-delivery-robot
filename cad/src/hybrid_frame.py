@@ -38,7 +38,7 @@ WEDGE_T = 1.8          # Nord-Lock NL5 wedge washer pair: 5.4 / 9.0 mm, 1.8 thic
 WIDE_T = 1.2           # wide M5 washer
 BUCKET_ANGLE = (19.05, 1.5875) # 3/4 x 3/4 x 1/16 in, 6061-T6 (1/8 in until the ninth round, 0.11 kg more): 5.8 kg of bucket and cargo at a 3 g bump, all in the
                                # middle: 52 MPa of 241, 0.6 mm of sag
-BATTERY_STOP = (36.0, 40.0, (31.0, 49.0))    # rail offcut: length, where its middle is off the centre line, its two screws. The front pair stands beside the front post
+BATTERY_STOP = (36.0, 40.0)    # rail offcut: length, and where its middle is off the centre line; one screw in its middle, the battery's end stops it from turning
 PI_UP, IMU_UP = 10.0, 5.0                     # height of the M2.5 stand-offs under the Raspberry Pi and the IMU
 ON_FLOOR = ("battery", "pi5", "gnss", "dcdc_24v", "dcdc_5v", "dcdc_l2", "fuse_f1", "jetson", "dcdc", "radio_stop", "near_link")   # everything else in the layout stands on the tray
 STRAP_X = (-90.0, -30.0)                     # the two battery straps, between the cross rails under it
@@ -48,7 +48,9 @@ ALIGN_MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 FLOOR_SCREW, TRAY_SCREW, STOP_SCREW = 10.0, 14.0, 10.0   # M5 lengths: floor to the rails, tray through the floor, battery stops from below
 TRAY_SCREW_X = (-345.0, -240.0)              # the tray's four screws: on tabs that reach the lower side rails, OUTSIDE the lid, so nothing on the tray can stand on one
 TRAY_TAB = 24.0                              # width of a tab
-SLEEVE_M5, SLEEVE_M3 = (7.0, 5.2), (5.0, 3.2)        # metal sleeves through the soft tray, so a screw clamps metal and not the sheet's flutes
+SLEEVE_M5 = (7.0, 5.2)                       # metal sleeves through the soft sheets, so a screw clamps metal and not the sheet's flutes
+SLEEVE_FOOT = (10.0, 5.3, 1.0, 10.6)         # a thin M5 washer between each sleeve and the rail: across, hole, thick, and the hole for it in the sheet. The sleeve alone (7 mm) stood on a 6 mm slot:
+                                             # two slivers of 2 mm2 in all, which sink in at a tenth of the screw's pull (31 Dec 2026)
 LID_STRAP = ((-320.0, 11.0), (-215.0, 14.0))   # the two straps over the lid, round the lower side rails: x and length of their slots in the floor. Free below there: not over a caster's plate, a bracket or the fan
 LID_STRAP_Y = 177.0
 COVER_STRAP_X = 85.0                         # the two floor slots for the strap over the Raspberry Pi's splash cover
@@ -165,7 +167,8 @@ def brackets():
     def add(name, *a):
         out[name] = named(wedge(*a), name, style.METAL)
     for sy, s in ((1, "l"), (-1, "r")):
-        for i, (x, d) in enumerate(((n["x0"] + 20, 1), (n["ux"][1] - 10, -1), (n["x1"] - 20, -1), (MID_RAIL_X - 10, -1))):          # one at each end of every cross rail. The rail under the battery had two until 30 Dec 2026
+        for i, (x, d) in enumerate(((n["x0"] + 20, 1), (n["ux"][1] - 10, -1), (MID_RAIL_X - 10, -1))):       # one at each end of every cross rail but the front one:
+            # four M5 of the anti-tip arms' two plates tie that one to the side rails at each end (31 Dec 2026)
             add(f"br_low_{i}_{s}", (x, sy * y, zc), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
         for i, (x, d) in enumerate(((n["ux"][0] + 10, 1), (n["ux"][1] - 10, -1))):
             add(f"br_top_{i}_{s}", (x, sy * y, zt), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
@@ -174,18 +177,17 @@ def brackets():
             else:                                            # the rear uprights' lower brackets lie ACROSS the cart, on the rear cross rail (30 Dec 2026): nothing else held the frame square sideways
                 add(f"br_up_{i}_{s}", (x - 10, sy * y, n["z0"] + RAIL), (0, -sy, 0), (0, 0, 1), (1, 0, 0))
             add(f"br_under_{i}_{s}", (x, sy * (y + 10), n["z1"] - RAIL), (d, 0, 0), (0, 0, -1), (0, 1, 0))
-        add(f"br_foot_front_{s}", (n["ux"][1] + 10, sy * (y + 10), n["z0"] + RAIL), (1, 0, 0), (0, 0, 1), (0, 1, 0))
         for i, (x, d) in enumerate(((n["x0"] + RAIL, 1), (MID_RAIL_X - 10, -1))):
             add(f"br_caster_{i}_{s}", (x, sy * (caster_rail_y() - 10), zc), (d, 0, 0), (0, -sy, 0), (0, 0, 1))
     return out
 
 
 def floor_screws():
-    """x, y, slot of the eight M5 screws that hold the floor to the rails: two round holes on the cross rail between the front uprights fix it, six slots let it grow.
-    Two more stood on the side rails at x -270 until 31 Dec 2026, 30 mm from the tray's screws, which clamp the same floor to the same rail."""
+    """x, y, slot of the six M5 screws that hold the floor to the rails: two round holes on the cross rail between the front uprights fix it, four slots let it grow.
+    Behind the battery the tray's four screws clamp the same floor to the side rails: two screws there and two on the rear cross rail went on 31 Dec 2026."""
     n = numbers()
     out = [(n["ux"][1], 80, 0), (n["ux"][1], -80, 0)]        # 80, not 60: a 15 mm washer at 60 stood 1.5 mm under the battery
-    out += [(x, sy * 80, 1) for x in (n["x0"] + 10, MID_RAIL_X) for sy in (1, -1)]
+    out += [(MID_RAIL_X, sy * 80, 1) for sy in (1, -1)]
     out += [(n["x1"] - 50, sy * (n["half"] - 10), 1) for sy in (1, -1)]
     return out
 
@@ -205,10 +207,10 @@ def box_holes():
 
 
 def converter_holes(key):
-    """The two M2 holes of a small Pololu converter, at opposite corners of its `hole_pattern`."""
+    """The M2 holes of a small Pololu converter: at opposite corners of its `hole_pattern`, or at `holes` of its corners."""
     c = load_components()
     (x, y, _), (a, b) = c["layout"][key]["at"], c["power"][key]["hole_pattern"]
-    return [(x - a / 2, y - b / 2), (x + a / 2, y + b / 2)]
+    return [(x - a / 2, y - b / 2), (x + a / 2, y + b / 2), (x - a / 2, y + b / 2)][: c["power"][key].get("holes", 2)]
 
 
 def tray_reliefs():
@@ -267,10 +269,10 @@ def strap_slots():
 
 def floor_holes(z):
     """Every hole and slot in the floor that must stay one of its own, as solids to take away. M5 screws into the rails: one round hole fixes the sheet,
-    slots let it grow (polypropylene: about 2.6 mm over 580 mm at 30 C). A metal sleeve in each, so that the screw clamps metal and not the soft sheet."""
+    slots let it grow (polypropylene: about 2.6 mm over 580 mm at 30 C). A metal sleeve on a thin washer in each, so that the screw clamps metal and not the soft sheet."""
     out = []
     for x, y, slot in floor_screws() + [(x, y, 1) for x, y in tray_screws()]:
-        d = SLEEVE_M5[0] + 0.4
+        d = SLEEVE_FOOT[3]
         cut = rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, d)
         if slot:
             cut = ext(x - 3, x + 3, y - d / 2, y + d / 2, z - 1, z + FLOOR_T + 1) + rod((x - 3, y, z - 1), (0, 0, 1), FLOOR_T + 2, d) \
@@ -287,7 +289,7 @@ def floor_holes(z):
     out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, boards.SCREW_ROOM) for x, y in boards.hole_places(load_components()["power"]["radio_stop"], layout["radio_stop"]["at"])]     # the radio board: M3 from below
     out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 2.8) for x, y, _ in standoffs()]      # M2.5 through the sheet, a nylon nut under it
     out += [rod((MOTOR_LEADS_X, sy * 90, z - 1), (0, 0, 1), FLOOR_T + 2, 22) for sy in (1, -1)]      # the motor's leads come up here
-    out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 2.4) for x, y in converter_holes("dcdc_5v")]  # the Pi's 5 V converter: two M2 with nuts
+    out += [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 2.4) for x, y in converter_holes("dcdc_5v")]  # the Pi's 5 V converter: three M2 with nuts
     return out
 
 
@@ -360,35 +362,30 @@ def battery():
 
 
 def battery_stops():
-    """Four rail offcuts across the cart, 1 mm from the battery's ends, so it cannot slide out of its straps. Middle left open for cables."""
-    x0, x1, _, _ = battery()
-    length, y, _ = BATTERY_STOP
+    """Two rail offcuts across the cart, 1 mm behind the battery, so it cannot slide out of its straps. In front the front post stops it, 4 mm away, a strip of
+    foam between them: two more offcuts there went on 31 Dec 2026. Middle left open for cables."""
+    x0, _, _, _ = battery()
+    length, y = BATTERY_STOP
     z = numbers()["z0"] + RAIL + FLOOR_T
-    at = [(x1 + 1, x1 + 1 + RAIL), (x0 - 1 - RAIL, x0 - 1)]
     sides = [sorted((sy * (y - length / 2), sy * (y + length / 2))) for sy in (1, -1)]
-    return [ext(a, b, y0, y1, z, z + RAIL) for a, b in at for y0, y1 in sides]
+    return [ext(x0 - 1 - RAIL, x0 - 1, y0, y1, z, z + RAIL) for y0, y1 in sides]
 
 
 def battery_stop_holes(z):
-    """The floor's holes for the stops' screws. The rear pair's are slots, so the same floor takes every battery length of `fits` in params/components.yaml:
-    the front end stays where it is and the rear stops slide back."""
+    """The floor's holes for the stops' screws: slots, so the same floor takes every battery length of `fits` in params/components.yaml:
+    the front end stays where it is and the stops slide back."""
     lengths = [v[0] for v in load_components()["power"]["battery"]["fits"].values()]
     x0, x1, _, _ = battery()
     slide = max(lengths) - (x1 - x0)
     assert min(lengths) >= x1 - x0 - 0.01, "the battery drawn must be the shortest one: the rear stops only slide back"
-    out = []
-    for x, y in stop_screws():
-        back = slide if x < x0 else 0.0
-        hole = rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.5)
-        if back:
-            hole = hole + rod((x - back, y, z - 1), (0, 0, 1), FLOOR_T + 2, 5.5) + ext(x - back, x, y - 2.75, y + 2.75, z - 1, z + FLOOR_T + 1)
-        out.append(hole)
-    return out
+    d = SLEEVE_FOOT[3]
+    return [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, d) + rod((x - slide, y, z - 1), (0, 0, 1), FLOOR_T + 2, d) + ext(x - slide, x, y - d / 2, y + d / 2, z - 1, z + FLOOR_T + 1)
+            for x, y in stop_screws()]
 
 
 def stop_screws():
     """x, y of their screws, up through the floor."""
-    return [(s.center().X, (1 if s.center().Y > 0 else -1) * y) for s in battery_stops() for y in BATTERY_STOP[2]]
+    return [(s.center().X, s.center().Y) for s in battery_stops()]
 
 
 def box_size(key):
@@ -435,7 +432,7 @@ def tray():
         s -= rod((x, y, z - 1), (0, 0, 1), TRAY_T + 2, SLEEVE_M5[0] + 0.2)
         inner += 1
     for x, y in roboclaw_holes():
-        s -= rod((x, y, z - 1), (0, 0, 1), TRAY_T + 2, SLEEVE_M3[0] + 0.2)
+        s -= rod((x, y, z - 1), (0, 0, 1), TRAY_T + 2, boards.SCREW_ROOM)
         inner += 1
     for x, y, d, _ in box_holes():                           # the two boards: punch these from the printed outline
         s -= rod((x, y, z - 1), (0, 0, 1), TRAY_T + 2, d)

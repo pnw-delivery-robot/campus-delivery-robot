@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="304.8mm" height="621.6mm" viewBox="0 -12 304.8 621.6" font-family="Arial, sans-serif">
-<rect x="0" y="-12" width="304.8" height="621.6" fill="#fff"/><text x="2" y="-4" font-size="5">1/4 x 12 x 24 in. Waterjet: which plate is which. Red: cut on the first day. Blue: hole cut small, finished by hand</text>
+<rect x="0" y="-12" width="304.8" height="621.6" fill="#fff"/><text x="2" y="-4" font-size="5">1/4 x 12 x 24 in. Waterjet: which plate is which. Red: cut on the first day. Blue: hole cut small, finished by hand. Green: the zero marks</text>
 <rect x="0" y="0" width="304.8" height="609.6" fill="#f4f6f8" stroke="#888" stroke-width="0.5"/>
 <rect x="15.0" y="15.0" width="274.8" height="579.6" fill="none" stroke="#bbb" stroke-width="0.3" stroke-dasharray="3 2"/>
+<circle cx="7.50" cy="602.10" r="1.5" fill="#fff" stroke="#1e8449" stroke-width="0.7"/><text x="10.5" y="603.5" font-size="4" fill="#1e8449">zero 1</text>
+<circle cx="297.30" cy="602.10" r="1.5" fill="#fff" stroke="#1e8449" stroke-width="0.7"/><text x="300.3" y="603.5" font-size="4" fill="#1e8449">zero 2</text>
+<circle cx="7.50" cy="69.60" r="1.5" fill="#fff" stroke="#1e8449" stroke-width="0.7"/><text x="10.5" y="71.0" font-size="4" fill="#1e8449">zero 3</text>
 <path d="M37.76 413.63A4.00 4.00 0 0 0 33.88 410.60L19.00 410.60A4.00 4.00 0 0 0 15.00 414.60L15.00 433.57A4.00 4.00 0 0 0 16.64 436.80L39.95 453.83A4.00 4.00 0 0 0 42.31 454.60L54.99 454.60A4.00 4.00 0 0 1 58.20 456.21L159.80 592.99A4.00 4.00 0 0 0 163.01 594.60L182.06 594.60A4.00 4.00 0 0 0 185.88 591.80L198.32 552.18A4.00 4.00 0 0 0 198.50 550.99L198.50 525.15A4.00 4.00 0 0 0 197.45 522.45L118.19 435.90A4.00 4.00 0 0 0 115.24 434.60L46.12 434.60A4.00 4.00 0 0 1 42.24 431.57L37.76 413.63Z" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <circle cx="26.00" cy="424.60" r="3.20" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
 <circle cx="43.00" cy="444.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>

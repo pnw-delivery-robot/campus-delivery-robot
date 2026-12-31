@@ -2,7 +2,8 @@
 
     python test/edge_at_an_angle.py
 
-Each side sees only the ground straight ahead of it, 0.15 m from the middle, but the tyre that goes over first stands 0.28 m from the middle. The flatter the angle, the later the news.
+Each sensor stands 0.15 m from the middle and looks TURN outward, but the tyre that goes over first stands 0.28 m from the middle. The flatter the angle, the later the news.
+Until 31 Dec 2026 they looked straight ahead (TURN 0): at 75 degrees off square the tyre was at the edge, beyond that over it.
 """
 from __future__ import annotations
 
@@ -19,21 +20,21 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "cart_perception"))
 from cart_perception import core as stop  # noqa: E402 - the path comes first
 from cart_sensors import tof_core as core  # noqa: E402 - the same
 from cart_sensors import vl53l1x  # noqa: E402 - the same
-from fake_tof import OFFSET, PITCH, Z, beam  # noqa: E402 - the same
+from fake_tof import OFFSET, PITCH, TURN, Z, beam  # noqa: E402 - the same
 
 SENSOR_X, SENSOR_Y, TYRE = 0.152, 0.150, 0.277         # m from under the axle's middle (params/cart.yaml)
 SPEED, BRAKE = 0.55, 0.8                               # m/s; m/s2 as cart_perception assumes, measured by nobody
 ROUND, LATE = 0.054, 0.10                              # s between two pairs; from the last measurement to the motors: read, sent, decided at the monitor's next 0.05 s, sent
 
 
-def left_over(degrees: float, drop: float, seed: int, tilt: float = 0.0) -> float:
-    """m from the tyre that is first to the edge when the cart stands. Negative: it is over. tilt: rad the cart's nose is down"""
+def left_over(degrees: float, drop: float, seed: int, tilt: float = 0.0, turn: float = TURN) -> float:
+    """m from the tyre that is first to the edge when the cart stands. Negative: it is over. tilt: rad the cart's nose is down; turn: rad each sensor looks outward"""
     rng, tan = random.Random(seed), math.tan(math.radians(degrees))
     down = PITCH + OFFSET, PITCH - OFFSET
     rules = core.Rules(core.Mount(core.Flat("top", *core.expected(Z, PITCH, OFFSET)), Z, PITCH, OFFSET))
     near, slopes = 1.5 + rng.random() * SPEED * ROUND, []
     while near > 0:                                    # near: the first tyre to the edge, straight ahead
-        edge = near + (TYRE - SENSOR_Y) * tan - SENSOR_X                          # ahead of the sensor on that side
+        edge = (near + (TYRE - SENSOR_Y) * tan - SENSOR_X) / (math.cos(turn) + math.sin(turn) * tan)     # along the sensor's own line over the ground
         reads = [beam(a + tilt, lambda x, e=edge: 0.0 if x < e else -drop) for a in down]
         echoes = [vl53l1x.Echo(r + rng.gauss(0, .005) if r < vl53l1x.FARTHEST else None, b"") for r in reads]
         if pair := rules.pair(0.0, echoes, 0.0):
@@ -46,11 +47,12 @@ def left_over(degrees: float, drop: float, seed: int, tilt: float = 0.0) -> floa
     return -math.inf
 
 
-def worst(degrees: float, drop: float, tilt: float = 0.0) -> float:
-    return min(left_over(degrees, drop, seed, tilt) for seed in range(12))
+def worst(degrees: float, drop: float, tilt: float = 0.0, turn: float = TURN) -> float:
+    return min(left_over(degrees, drop, seed, tilt, turn) for seed in range(12))
 
 
 if __name__ == "__main__":
-    print("degrees off square on | m left at a drop of 10 cm | 12 cm | 15 cm")
-    for angle in (0, 30, 45, 60, 70, 75, 80, 85):
-        print(f"{angle:5} | " + " | ".join(f"{worst(angle, d):.2f}" for d in (.10, .12, .15)))
+    for look in (TURN, 0.0):
+        print(f"looking {math.degrees(look):.0f} degrees outward\ndegrees off square on | m left at a drop of 10 cm | 12 cm | 15 cm")
+        for angle in (0, 30, 45, 60, 70, 75, 80, 85, 87):
+            print(f"{angle:5} | " + " | ".join(f"{worst(angle, d, turn=look):.2f}" for d in (.10, .12, .15)))

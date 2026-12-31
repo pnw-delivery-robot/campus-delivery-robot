@@ -13,7 +13,7 @@ from cart_sensors import tof_core as core
 from cart_sensors import vl53l1x
 from cart_sensors.reset_pins import REQUEST
 from edge_at_an_angle import worst
-from fake_tof import OFFSET, PITCH, Z, Clock, FakeBus, FakeChip, FakePins, beam
+from fake_tof import OFFSET, PITCH, TURN, Z, Clock, FakeBus, FakeChip, FakePins, beam
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(ROOT / "cart_perception"))
@@ -66,6 +66,7 @@ def spots(rounds: list) -> list[list[float | None]]:
 def test_the_made_up_cart_is_the_one_in_the_drawing():
     tof = yaml.safe_load((ROOT / "params/cart.yaml").read_text())["sensors"]["tof"]
     assert (tof["poses"][0][2], tof["poses"][0][4], math.radians(tof["zone_offset_deg"])) == (Z, PITCH, OFFSET)
+    assert [p[5] for p in tof["poses"]] == [TURN, -TURN]      # both look outward: a drop beside the path is seen before the tyre is over it
     assert vl53l1x.FARTHEST == tof["range_max"]
 
 
@@ -362,9 +363,9 @@ def test_an_echo_of_the_pulse_before_looks_like_level_ground_only_from_beyond_fo
 
 
 @pytest.mark.parametrize("drop", [.10, .12, .15])
-def test_the_cart_stands_before_an_edge_it_meets_up_to_seventy_degrees_off_square(drop):
-    assert min(worst(angle, drop) for angle in (0, 30, 45, 60, 70)) > .1
-    assert worst(80, drop) < 0                         # nearly along the edge a tyre goes over before any sensor sees it: docs/curb-sensors.md
+def test_the_cart_stands_before_an_edge_at_every_angle(drop):
+    assert min(worst(angle, drop) for angle in (0, 30, 45, 60, 70, 75, 80, 85, 87)) > .4
+    assert worst(80, drop, turn=0.0) < 0               # looking straight ahead, as until 31 Dec 2026: a tyre went over before any sensor saw it
 
 
 # ---- dirt

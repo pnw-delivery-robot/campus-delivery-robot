@@ -302,6 +302,7 @@ power:
     status: estimate
     qty: 2
     size: [30.0, 52.0, 42.0]            # x, whole depth, z (maker)
+    behind_panel: {panel_restart: 37.0, panel_release: 74.0}      # S5 has four contact blocks, two deep (Electrical, round 12, 31 Dec 2026); drawn 37 deep until then
     mass: 0.037
     size_source: "data sheet: Schneider XB5AA31, read 2026-12-24"
   dcdc:
@@ -332,9 +333,10 @@ power:
     team: Electrical
     status: estimate
     qty: 1
-    size: [30.0, 25.0, 16.0]            # the board is 17.8 x 20.3 x 8.8; drawn with its wires. Two M2 holes at opposite corners, 13.5 x 16.0 apart
-    hole_pattern: [13.5, 16.0]
-    mass: 0.010                         # 3 g and a small holder
+    size: [36.0, 25.4, 16.0]            # the board is 25.4 x 25.4 x 9 (maker's page, read 31 Dec 2026); drawn with its wires at both ends
+    hole_pattern: [21.0, 21.0]          # three M2 holes near its corners; which corners and how far apart is ASSUMED: mark them with the board in hand
+    holes: 3
+    mass: 0.015                         # ASSUMED: the 25 mm board with three screws, spacers and nuts
     size_source: "Electrical, from the maker's page"
   dcdc_l2:
     part: "12 V converter of its own for the 3D LiDAR: Pololu S18V20F12, 2.9 to 32 V in, about 2 A out, $29.95"
@@ -466,7 +468,7 @@ layout:
   jetson:          {rot90: true, at: [-63, 117, 225.4], why: "borrowed from the lab, not arranged yet: on the floor left of the battery, two straps, its own splash cover with open ends for its fan. Outside the lid since 29 Dec 2026, so the lid has room for relay K12; the cart drives and stops without it"}
   roboclaw:        {rot90: true, at: [-214, -43, 216.5], why: "in the box, in front: its big terminals face the contactor, close to the motor leads' holes; the Pi talks to it over a serial link with an isolator. Room for its big wires and their screws on both sides (30 Dec)"}
   fuse_disconnect: {rot90: true, at: [-330, -111, 227], why: "along the right wall, on the main switch's side: every plus wire starts here and every minus wire ends here (its own minus bar)"}
-  estop_contactor: {rot90: true, at: [-210, -133, 234.25], why: "in the motor feed only, right front corner: between the fuse block and the RoboClaw. Moved and turned on 30 Dec: the real control board is 38 mm deeper"}
+  estop_contactor: {rot90: true, at: [-209, -133, 234.25], why: "in the motor feed only, right front corner: between the fuse block and the RoboClaw. Moved and turned on 30 Dec: the real control board is 38 mm deeper"}
   relay_k2:        {rot90: true, part: "motor_relay", at: [-391, -12, 241], why: "left motor: RoboClaw or brake resistors"}
   relay_k3:        {rot90: true, part: "motor_relay", at: [-361, -12, 241], why: "right motor: RoboClaw or brake resistors"}
   relay_k9:        {rot90: true, part: "motor_relay", at: [-331, -12, 241], why: "beside K3: carries the brakes' 3 A. The row of five has room for a finger and a screwdriver on both sides (checks.py, wire_room)"}
@@ -478,7 +480,7 @@ layout:
   gnss:            {at: [61, -156.5, 215], why: "front right: 0.4 m of USB to the Raspberry Pi; on foam tape, under its own splash cover, its USB plug to the front"}
   radio_stop:      {at: [81, -96, 222], why: "front right, on the floor under its own splash cover: antenna edge to the cart's middle, clear of metal in front and above, reachable without opening the lid"}
   dcdc_l2:         {at: [-98, -121, 222], why: "right of the battery, outside the lidded box: close to the fuse block, less heat under the lid. Moved back on 30 Dec: the radio board needs the front corner"}
-  dcdc_5v:         {at: [15, 110, 222], why: "beside the Raspberry Pi: 5 V at 5 A runs 0.10 m, not 0.70 m"}
+  dcdc_5v:         {at: [18, 110, 222], why: "beside the Raspberry Pi: 5 V at 5 A runs 0.10 m, not 0.70 m"}
   d1:              {at: [-214, 13.5, 219.5], why: "between the RoboClaw and the control board: a cable tie through two slots in the tray holds it"}
   fuse_f1:         {at: [-62, -82, 220.5], why: "on the floor right of the battery, outside the lid: within 180 mm of the battery's plug, reachable without opening anything"}
   near_link:       {at: [22, 142, 210.4], why: "on foam tape beside the Pi, under its splash cover: 3.3 V signals stay under 0.1 m, the long wires to the back are the two that do not mind"}
