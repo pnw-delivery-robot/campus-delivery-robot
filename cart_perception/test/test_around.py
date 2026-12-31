@@ -174,6 +174,16 @@ def test_forward_stays_free_and_only_letting_go_and_inching_overrules_the_memory
     assert c.v == pytest.approx(0.3)
 
 
+def test_a_shaking_thumb_does_not_make_a_turn_into_backing():
+    """12 cm behind the middle is free for a turn on the spot, whether the stick says 0 or a hair less"""
+    for v in (0.0, -0.002):
+        g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 0.0)
+        for k in range(30):
+            g.scan(np.array([[-0.63, 0.0]]), STILL, k * 0.1, NOBODY)
+            w = g.limit(v, 0.4, k * 0.1, STILL)[1]
+        assert w == pytest.approx(0.4)
+
+
 def test_what_a_sensor_sees_now_is_not_overruled():
     c = Backing()
     c.run(12.0, -0.3)
@@ -242,6 +252,12 @@ def test_it_stops_before_something_that_only_the_ultrasonic_sensors_hear():
 
 def test_a_low_thing_that_leaves_the_cone_as_the_cart_comes_closer_still_stops_it():
     c = Listening(lambda x, _: board(x) if board(x) > 0.40 else math.inf)
+    c.run(10.0, -0.3)
+    assert c.v == 0.0 and 1.2 + c.x - 0.5035 > 0.05
+
+
+def test_a_shelf_that_leaves_the_cone_is_not_forgotten_for_the_wall_behind_it():
+    c = Listening(lambda x, _: board(x) if board(x) > 0.40 else board(x) + 0.80)
     c.run(10.0, -0.3)
     assert c.v == 0.0 and 1.2 + c.x - 0.5035 > 0.05
 

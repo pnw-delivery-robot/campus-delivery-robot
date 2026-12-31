@@ -140,7 +140,7 @@ class SafetyMonitor(Node):
         self.create_subscription(Float32, "/perception/clear_3d", self._clear3d, 10)
         self.create_subscription(Float32, "/perception/clear_3d_near", self._near3d, 10)
         self.create_subscription(PointCloud2, "/perception/near_3d", self._near_things, 10)
-        self.create_subscription(Range, "/near/ranges", self._echo, 20)
+        self.create_subscription(Range, "/near/ranges", self._echo, qos_profile_sensor_data)
         self.create_subscription(Bool, "/drive/inch", self._inch, 10)
         self.create_subscription(Bool, "/drive/creep", self._creep, 10)
         self.create_subscription(Odometry, "/odom", self._odom, 20)
@@ -334,8 +334,8 @@ class SafetyMonitor(Node):
         self._log(problem)
         edge_near = refused and self.guard.why.startswith("edge")
         reason = self._first((drop or edge_near, "drop-off"), (ahead.scale == 0.0, "obstacle"), (walking_in, "walking-in"),
-                             (no_data or blocked, "resuming"), (not has_cmd, "no-command"), (too_close or refused in ("left", "right"), "too-close-to-turn"),
-                             (refused == "back", "too-close-behind"),
+                             (no_data or blocked, "resuming"), (not has_cmd, "no-command"), (too_close or refused and v >= 0, "too-close-to-turn"),
+                             (refused, "too-close-behind"),
                              (min(ahead.scale, self.guard.share) < 1, "slow"), (True, "clear"))
         creep_word = self._first((not creep, "off"), (reason in ("slow", "clear", "no-command"), "on"), (True, reason))
         self._tell(problem or reason, ahead, now, creep_word)
@@ -438,7 +438,7 @@ class SafetyMonitor(Node):
             f"{reason} clear_m={c2} clear3d_m={c3} by={ahead.by} stop_m={ahead.stop_d:.2f} scale={ahead.scale:.2f} "
             f"predict={'off' if self._pose(now) is None else 'on'} odom={odom} turn={turn + '-blocked' if turn else 'ok'} "
             f"curb_limit={'none' if limit >= 99 else f'{limit:.2f}'}{'' if fresh else '(old)'} "
-            f"round={self.guard.share:.2f}{':' + self.guard.why if self.guard.share < 1 else ''} inch={'on' if ahead.inch else 'off'} creep={creep} stops={self.no_data.stops + self.blocked.stops}")))
+            f"round={self.guard.share:.2f}{':' + self.guard.why if self.guard.share < 1 else ''} inch={'on' if ahead.inch else 'off'} creep={creep} behind={'heard' if self.guard.echoes.listening(now) else 'nobody-looks'} stops={self.no_data.stops + self.blocked.stops}")))
 
 
 def main():

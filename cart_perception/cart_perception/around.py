@@ -144,8 +144,8 @@ class Echoes:
     """The ultrasonic sensors at the back and the sides. They tell how far the nearest thing in their cone is, not where in the cone; so it is taken
     to stand all along that arc, until a later echo from elsewhere shows a part of the arc empty.
 
-    What stands low or hangs high leaves the cone as the cart comes closer. So silence only frees a place when the cart stands where it still heard
-    the thing, or is farther from it than then; an echo from farther off, through that place, frees it always.
+    What stands low or hangs high leaves the cone as the cart comes closer. So when the echo of a thing is lost, its place is only free if the
+    cart stands where it still heard it, or is farther from it than then. While the echo lasts and comes closer, the rest of the older arcs is free.
 
     An echo counts when two of a sensor's last three agree: rain and other sounds are heard once. No echo is not a promise: thin poles, and cloth
     far to the side, answer badly. So the echoes can stop the cart, and never clear what a lidar saw."""
@@ -158,6 +158,7 @@ class Echoes:
         self.mounts, self.half_angle, self.use = mounts, half_angle, use             # use: farther than this the ground answers too
         self.forget_after, self.forget_s = forget_after, forget_s
         self.last = {name: [] for name in mounts}       # the newest three (range, time)
+        self.track = dict.fromkeys(mounts, math.inf)    # how far off the thing was that it heard last
         self.kept = np.zeros((0, 6))                    # x, y in the fixed frame, when heard, metres driven then, how far off it was, which sensor
 
     def listening(self, t: float) -> bool:
@@ -183,12 +184,14 @@ class Echoes:
             p = turned(self.kept[:, :2], pose, back=True) - ear
             r, off = np.hypot(p[:, 0], p[:, 1]), np.abs(np.angle(np.exp(1j * (np.arctan2(p[:, 1], p[:, 0]) - yaw))))
             empty = (off < self.half_angle + 0.02) & (r > 0.10) & (r < near - self.SLACK)       # closer than 10 cm: it may be too near to be heard
-            if near == math.inf:
+            if near > self.track[name] + self.AGREE:                                 # it lost the thing that it heard, or never heard one
                 own = self.kept[:, 5] == number
                 left = (own & (driven - self.kept[:, 3] < 0.005)).any()              # heard from this very spot, and not any more: it went away
                 empty = own if left else empty & (r > self.kept[:, 4])
+                self.track[name] = math.inf if left else self.track[name]
             self.kept = self.kept[~empty & (t - self.kept[:, 2] < self.forget_s) & (driven - self.kept[:, 3] < self.forget_after)]
         if near <= self.use:
+            self.track[name] = near
             arc = turned(self._arc(name, near), pose)
             heard = np.concatenate([np.c_[arc, np.tile([t, driven, near, number], (len(arc), 1))], self.kept])
             self.kept = heard[np.unique(np.round(heard[:, :2] / FINE), axis=0, return_index=True)[1]]        # of each place the newest
@@ -228,7 +231,7 @@ def time_to_touch(p: np.ndarray, v: float, w: float, outline, margin, horizon: f
     if not len(p):
         return math.inf
     longer = (outline[0] - room_behind, *outline[1:])
-    t = np.linspace(0.0, horizon, max(2, math.ceil(horizon * speed / 0.025)) + 1)[1:]
+    t = np.linspace(0.0, horizon, max(2, math.ceil(horizon * speed / 0.012)) + 1)[1:]
     a = w * t
     cx, cy = (v * t, 0.0 * t) if abs(w) < 1e-6 else (v / w * np.sin(a), v / w * (1 - np.cos(a)))
     dx, dy, c, s = p[:, 0] - cx[:, None], p[:, 1] - cy[:, None], np.cos(a)[:, None], np.sin(a)[:, None]
@@ -261,7 +264,8 @@ class Guard:
     out stays open. What is only remembered stops the cart too. The way out, should that memory be wrong: let go, then hold the inch button and
     drive again; then only what the sensors see now counts, at `blind_speed` at most."""
 
-    LEAST = 0.25                                        # less of the asked speed than this is a stop
+    LEAST = 0.15                                        # less of the asked speed than this is a stop
+    SHAKE = 0.03                                        # m/s backwards that is a thumb on a stick, and no backing: a turn on the spot needs no room behind
     FRESH = 0.6                                         # s: what a lidar saw longer ago is not "now". The monitor stops by itself when one goes silent
 
     def __init__(self, outline, decel: float, react: float, margin: float, back_room: float, resume_after: float, blind_speed: float = 0.15,
@@ -331,7 +335,7 @@ class Guard:
             """corridor_watches: what is straight ahead is not this guard's business"""
             if corridor_watches and not w:
                 return 1.0
-            touch = time_to_touch(p, v, w, self.outline, self.margin + doubt, horizon, corridor_watches, self.back_room if v < 0 else 0.0)
+            touch = time_to_touch(p, v, w, self.outline, np.maximum(self.margin, self.margin - 0.02 + doubt), horizon, corridor_watches, self.back_room if v < -self.SHAKE else 0.0)
             return slow_down(touch, speed, self.react, self.decel)
         old = t - self.cloud_at > self.FRESH
         now = {kind: self.raw[kind][:0] if old else self.raw[kind] if pose is None else self.around.newest(kind, pose) for kind in ("thing", "drop")}
