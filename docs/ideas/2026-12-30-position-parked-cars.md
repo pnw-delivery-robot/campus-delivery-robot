@@ -111,6 +111,6 @@ the slab edge change of pull request 127.
 - **The three switches without the slab edge change have only the 24 pairs of part 2 behind them.** The exam's next run, with the redrawn cart, checks exactly that.
 - **6 of 124 planted faults still end sure of a wrong place** (19 with the switches off): somebody pushes the cart 1.4 m aside, or its wheels spin for seconds, just while GPS is gone or wrong.
 - Whether cars stand where `config/car_parks.json` says, and how long GPS errors last. Nobody has measured either.
-- The Raspberry Pi 5. The load test is being run again with the switches on.
+- The Raspberry Pi 5 itself. The load test on a cloud computer passes with the switches on, and they cost nothing that shows ([numbers](2026-12-30-pi5-load.md#again-with-the-position-fix-on)). No Pi has run it.
 
 **To go back:** `cars_out:=false witnesses:=false` for `position.launch.py` and `unsure_for:=30.0` for `navigation.launch.py`. The cart then does exactly what it did before.
