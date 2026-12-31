@@ -103,8 +103,10 @@ def checks(c):
     began = b.way
     c.press()
     c.case("the right brake does not hold, down a ramp: found, and named", "THE RIGHT BRAKE DOES NOT HOLD" in c.words and c.locked and b.way - began < .1, way_m=b.way - began)
+    c.run(1)                                           # a cart that has only just come to rest is not tested
+    again = b.way
     c.press()
-    c.case("another press does not drive either", "THE RIGHT BRAKE DOES NOT HOLD" in c.words and c.locked and b.way - began < .2, way_m=b.way - began)
+    c.case("another press tests again and does not drive either", "THE RIGHT BRAKE DOES NOT HOLD" in c.words and c.locked and .005 < b.way - again < .1, way_m=b.way - again)
 
 
 def main():

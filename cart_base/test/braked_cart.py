@@ -12,7 +12,7 @@ from multiprocessing import Pool
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from wired_cart import DT, FRICTION, KE, KT, PER_M, ROLL, ROTOR, YAW_I, G, R, T, WiredBoard, WiredCart  # noqa: E402 - the path is set above
+from wired_cart import FRICTION, KE, KT, PER_M, ROLL, ROTOR, YAW_I, G, R, T, WiredBoard, WiredCart  # noqa: E402 - the path is set above
 
 NEEDS = 25.56 * G * math.sin(math.atan(1 / 12)) * R / 2          # N.m that each brake has to hold: loaded, 1:12
 
@@ -65,7 +65,7 @@ class BrakedBoard(WiredBoard):
         """N.m with which they hold this wheel"""
         return self.askew[i] * math.exp(-self.gone[i] / .02)
 
-    def holds(self, i, dt):
+    def holds(self, i, dt):  # noqa: ARG002 - test_brake_attacks.py has brakes that need it
         """N.m of a clamped brake"""
         return self.brake[i]
 
@@ -75,7 +75,7 @@ class BrakedBoard(WiredBoard):
         if self.timeout and self.now - self.last_rx > self.timeout / 10:
             self.target, self.timed_out = [0, 0], True
         torque, hold = [], []
-        for i, side in enumerate(("left", "right")):
+        for i in (0, 1):
             shut = (self.clamped or self.k10 and self.k10_works[i] and self.k4) and not self.sticks_open[i]
             self.catch[i] += ((self.holds(i, dt) if shut else 0.0) - self.catch[i]) * min(1.0, dt / .04)
             still = abs(self.v[i]) <= 1e-3
@@ -162,7 +162,7 @@ def one(job):
     FAULTS[fault](c.board, k, g)
     t = c.board.now
     words = c.start()
-    return dict(passed=c.w.passed_at is not None, dead=c.w.bad, words=words, side=("LEFT", "RIGHT")[k], s=c.board.now - t, way=c.farthest, back=-c.nearest,
+    return dict(passed=c.w.passed_at is not None, dead=bool(c.w.bad), words=words, side=("LEFT", "RIGHT")[k], s=c.board.now - t, way=c.farthest, back=-c.nearest,
                 force=c.board.most_force, faulted=c.w.driver.fault, drives=c.w.go)
 
 

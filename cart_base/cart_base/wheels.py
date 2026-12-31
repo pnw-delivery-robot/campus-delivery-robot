@@ -90,7 +90,7 @@ class Wheels:
         self.driver = Driver(self.port, cfg, lambda: clocks()[1])
         self.odometry = Odometry(cfg.track, cfg.v_max, 2 ** 32 / self.driver.per_m)
         self.state, self.not_ready, self.start_at, self.heard_zero = State(), ["not tried yet"], -math.inf, False
-        self.test, self.passed_at, self.bad, self.brakes = None, None, False, "not tested"         # bad: a brake does not hold. brakes: words
+        self.test, self.passed_at, self.bad, self.brakes = None, None, "", "not tested"         # bad: which brake does not hold. brakes: words
         self.auto, self.go, self.mode_at, self.clear_at = False, False, -math.inf, -math.inf      # go: this press of Start came after a good test
         self.hand, self.refused_at, self.moves_at = False, -math.inf, math.inf     # hand: a thumb is on the gamepad's button. refused_at: when the autopilot
                                                         # last had the cart without go. moves_at: since when /cmd_vel wants it to move
@@ -143,8 +143,8 @@ class Wheels:
                "a moment after green, press Start again" if now - self.loop.running_since < WARM else
                "let the cart stand first, then press Start again" if not self.state.standstill else "")
         if why:
-            if not self.test and not self.bad:
-                self.brakes = f"not tested: {why}"
+            if not self.test:
+                self.brakes = f"{self.bad}. No new test: {why}" if self.bad else f"not tested: {why}"
             return False, why
         self.test, self.passed_at, self.go = BrakeTest(), None, False
         return True, "testing the brakes, hands off"
@@ -220,10 +220,11 @@ class Wheels:
         if test.ran:
             self.driver.stop_for(test.result)
         if not test.result:
-            self.passed_at, self.bad, self.brakes = now, False, "hold, both. Press Start"
+            self.passed_at, self.bad, self.brakes = now, "", "hold, both. Press Start"
         else:
-            self.bad = self.bad or test.dead
-            self.brakes = (f"{test.result}. Nothing drives until a test passes: press Start to test again" if self.bad else f"not tested: {test.result}")
+            self.bad = test.result if test.dead else self.bad
+            self.brakes = (f"{self.bad}. {'' if test.dead else f'The new test says nothing: {test.result}. '}Nothing drives until a test passes: press Start to test again"
+                           if self.bad else f"not tested: {test.result}")
 
     def _refuses(self, now: float) -> None:
         """Green has opened the brakes, and the board does not take its settings: nothing says how the motors behave"""

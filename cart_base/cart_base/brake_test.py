@@ -40,7 +40,7 @@ class Limits:
     sags: float = 0.1           # A that the full push may lack before it grows again: answering every dip of a noisy reading, it grew by 0.3 and good brakes slipped
     rest: float = 0.3           # s of standing between two pushes
     settle: float = 2.0         # s that this may take
-    relay: float = 1.0          # s for K10 and the coils to follow
+    relay: float = 0.6          # s for K10 and the coils to follow. Under the 0.7 after which the coil watch opens the circuit, or nobody would hear of K10
     coil_on: float = 0.30       # A, full voltage without the drivers, as in brake_watch.WITHOUT_DRIVERS
     coil_off: float = 0.05      # A
     ohm_most: float = 1.8       # of a warm motor, with a reading 10 % low
