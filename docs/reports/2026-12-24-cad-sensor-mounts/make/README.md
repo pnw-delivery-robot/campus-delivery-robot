@@ -1,6 +1,6 @@
 # Everything needed to make it
 
-Draft files for the cart of 30 Dec 2026 (3,500 USD in all, `docs/parts-list.csv`). [`parts.csv`](parts.csv) is counted by the model. Nothing has been ordered, cut or measured. **Everything here is made in the lab, with a band saw, a drill press and hand tools;** nothing goes to a cutting service.
+Draft files for the cart of 31 Dec 2026 (3,500 USD in all, `docs/parts-list.csv`). [`parts.csv`](parts.csv) is counted by the model. Nothing has been ordered, cut or measured. **Everything here is made in the lab, with a band saw, a drill press and hand tools;** nothing goes to a cutting service.
 
 ## Plates: band saw and drill press
 
@@ -16,12 +16,12 @@ Two sheets of aluminium give every metal plate. **Print [`plates.html`](plates.h
 | `cut_motor_plate.dxf` | 2 | 1/8 in | stack. Countersink the four holes nearest the middle, on the wheel's side |
 | `cut_brake_plate.dxf` | 2 | 1/8 in | stack. **Tap the six 3.3 mm holes M4,** straight, right through |
 | `cut_outer_plate.dxf` | 2 | 1/8 in | stack. 1 in hole saw for the large hole, then two saw cuts for the slot below it. Countersink the four inner holes, on the motor's side |
-| `cut_antitip_arm.dxf` | 2, one turned over | 1/4 in | the 8.2 mm hole is for the wheel's M8 screw |
-| `cut_antitip_web.dxf` | 2, one turned over | 1/8 in | |
-| `cut_l2_cheek.dxf` | 2, one turned over | 1/8 in | clamp the two together and drill both at once: they set the 3D LiDAR's tilt |
-| `cut_l2_plate.dxf` | 1 | 1/8 in | countersink the four small holes for M3, on the back. Screw the LiDAR on before the plate goes on its rails |
-| `cut_estop_plate.dxf` | 1 | 1/8 in | **countersink its one hole for M6, on top;** the page says which face and which end goes to the rear. Hold the button's box on it, mark its holes, drill them, and take screws that fit |
-| `cut_gps_plate.dxf` | 1 | 1/8 in | countersink its one hole, 20 mm from an edge, for M6, on top. The four 25 mm holes only save weight. The antenna's magnet does not hold on aluminium. Its size and holes are published nowhere: mark them with the antenna in hand |
+| `cut_antitip_arm.dxf` | 2, one turned over | 1/4 in | the 8.2 mm hole is for the wheel's M8 screw. The 36.5 mm hole near the front only saves weight: one, where it is drawn; nearer the wheel the arm would be twice as weak |
+| `cut_antitip_web.dxf` | 2, one turned over | 1/8 in | one 36.5 mm hole, only to save weight |
+| `cut_l2_cheek.dxf` | 2, one turned over | 1/8 in | clamp the two together and drill both at once: they set the 3D LiDAR's tilt. One 36.5 mm hole in each, only to save weight |
+| `cut_l2_plate.dxf` | 1 | 1/8 in | countersink the four small holes for M3, on the back. Screw the LiDAR on before the plate goes on its rails. The 36.5 mm hole in its middle only saves weight |
+| `cut_estop_plate.dxf` | 1 | 1/8 in | **countersink its one hole for M6, on top;** the page says which face and which end goes to the rear. Hold the button's box on it, mark its holes, drill them, and take screws that fit. Its 36.5 mm hole only saves weight: drill it after the box's own holes, clear of them |
+| `cut_gps_plate.dxf` | 1 | 1/8 in | countersink its one hole, 20 mm from an edge, for M6, on top. The four 25 mm holes and the 36.5 mm one only save weight; **drill the 36.5 mm one last, with the antenna in hand,** its screws may need that metal. The antenna's magnet does not hold on aluminium. Its size and holes are published nowhere: mark them with the antenna in hand |
 | `flat_electronics_cover.dxf` (the lid), `flat_cover_*.dxf` | 1 each | same | the lid and five splash covers, unfolded: cut the solid lines, fold on the dashed ones (run a blunt edge along the fold first), tape the corners. **The lid last,** with the tray |
 | `cut_floor.dxf` | 1 | 4 mm corrugated polypropylene | print at 100 %, cut with a knife, flutes along the cart. The holes: a sharp drill turned by hand, or a hollow punch. **The orange holes, for the small boards, come last,** when the boards lie on it |
 | `cut_tray.dxf` | 1 | same | flutes across the cart. **Last, when the real circuit boards lie on the print.** Check their holes and the RoboClaw's on the real parts first. The fuse block's are not drawn: lay the block down, mark, drill |
@@ -64,6 +64,7 @@ Countersink = widen the hole's mouth into a cone, so a flat screw head sits leve
 | `print_switch_panel.stl` | 1, flat. **Not before both real buttons and the main switch have been measured:** change the holes in the drawing first if they differ | 35 g |
 | `print_brake_cover.stl` | 2. Goes round the brake against splashes; the long opening faces down. **A brake coil makes 11.5 W of heat inside it: test 0a says if ASA stands that** | 10 g each |
 | `print_tof_block.stl` | 3: two for the cart, one to break in test 3; as it stands, hollow and open below, little support | 30 g each |
+| `print_near_holder.stl` | 1 file, both holders on it, flat side down as in the file, no support | 8 g each |
 
 Weights are for solid plastic. Use at least 5 walls and 50 % infill, or solid: the strength check assumed solid. A printer bed of 180 x 180 mm is enough for all of them.
 
@@ -148,6 +149,7 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | --- | --- | --- | --- |
 | M2 x 5, cuts its own thread in the print | - | 4 | curb sensors to their blocks 4 |
 | M2.5 x 8 | washer M2.5, 0.5 mm thick | 4 | 2D LiDAR to its stool 4 |
+| M2.5 x 8 | - | 4 | near sensors to their holders 4 |
 | M3 x 16 button | M3 lock nut | 16 | brake resistors to the drive plates 16 |
 | M3 x 8 flat head | - | 4 | 3D LiDAR to its plate 4 |
 | M4 x 65 socket head | M4 lock nut | 8 | the four long screws of each drive side 8 |
@@ -156,8 +158,8 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | M4 x 16 button | - | 8 | hub to wheel 8 |
 | M4 x 20 socket head | wedge-lock washer M4, a pair | 6 | inner bearing block, from the motor's side 6 |
 | M4 x 8 socket head, comes with the brake | - | 6 | brake to its plate 6 |
+| M5 x 10 button | wide washer M5, 15 mm across | 23 | near sensors' holders under the rear top cross rail 2, switch panel 3, battery stops, up through the floor 8, floor to the rails 10 |
 | M5 x 8 button | - | 22 | webs into the front cross rail 8, 3D LiDAR's plate to its two rail pieces 4, 3D LiDAR's two side plates 10 |
-| M5 x 10 button | wide washer M5, 15 mm across | 21 | switch panel 3, battery stops, up through the floor 8, floor to the rails 10 |
 | M5 x 12 button | wedge-lock washer M5, a pair | 18 | anti-tip arms to the lower side rails 8, drive plates to the lower side rails 10 |
 | M5 x 16 button, class 8.8 or better | M5 lock nut | 8 | anti-tip arm to its angle piece 4, angle piece to the web 4 |
 | M5 x 25 button | wide washer M5, 15 mm across | 8 | front post, straight through each rail into the two cross rails behind it 4, rear mast, straight through into the two rear cross rails 2, stop button's rail piece to the mast 2 |
@@ -183,7 +185,7 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | M5 x 14 button, spare: for a caster with 3 mm of shims | not drawn | 4 | any |
 <!-- /cad:screws -->
 
-18 wedge-lock washers M5 used, all drawn: one pack of 20, two spare. They sit where a loose screw would let the cart drive on: drive plates and anti-tip arms. 101 slot nuts, spares included; the 14 spare brackets bring 28 of them. 16 thin M5 washers.
+18 wedge-lock washers M5 used, all drawn: one pack of 20, two spare. They sit where a loose screw would let the cart drive on: drive plates and anti-tip arms. 103 slot nuts, spares included; the 14 spare brackets bring 28 of them. 16 thin M5 washers.
 Everywhere else in metal: one drop of medium threadlock and a paint line. **Never on plastic:** it makes polycarbonate and ABS crack.
 Sleeves, from one length of 7 / 5.2 mm tube: 12 long for the printed parts, 8 long through tray and floor, 4 long in the floor. File them to length against each other.
 

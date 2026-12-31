@@ -49,6 +49,26 @@ sensors:
     note: >-
       Confirmed as the part on 2026-12-01 (D-011). In the sim since then: params/cart.yaml `tof`, read as two
       zones per sensor (near and far), 0.25 m high, 28 deg down.
+  near:
+    part: "DFRobot SEN0591, ultrasonic, RS485, IP67 (a DYP A22)"
+    team: Electrical
+    status: estimate
+    qty: 2
+    size: [22.5, 47.0, 18.0]           # depth, over its two ears, height. The body is 33 across with round ends
+    face: [31.0, 16.0, 4.0]            # the step in front that goes through an opening: across, high, deep (maker: opening 31.2 x 16.2 in a plate of 1 to 4 mm)
+    body: [33.0, 18.0]
+    ears: {holes: 40.0, hole: 3.0, thick: 2.0, behind_face: 10.0}      # two holes on its long axis; the ears' front side lies 10 mm behind the face
+    lead_m: 0.32                       # four wires of 24 AWG, plug HY2.0 with four pins
+    mass: 0.022                        # GUESS from its volume, 0.32 m of lead in it. Nobody prints it: 50 g is a shop's packed weight. Weigh both when they come
+    size_source: "maker's drawing: DYP A22 data sheet, page 4, and DFRobot's drawing of the SEN0591, read 2026-12-31"
+  near_link:
+    part: "Waveshare TTL TO RS485 (C): the two near sensors' two wires to the Pi's serial pins"
+    team: Electrical
+    status: estimate
+    qty: 1
+    size: [42.8, 15.2, 4.75]
+    mass: 0.003
+    size_source: "the seller's page, read by the task that picked it, 2026-12-31"
   lidar3d:
     part: Unitree 4D LiDAR L2, forward-looking on a post above the camera (approved to buy, D-017)
     team: Perception
@@ -460,6 +480,7 @@ layout:
   dcdc_5v:         {at: [15, 110, 222], why: "beside the Raspberry Pi: 5 V at 5 A runs 0.10 m, not 0.70 m"}
   d1:              {at: [-214, 13.5, 219.5], why: "between the RoboClaw and the control board: a cable tie through two slots in the tray holds it"}
   fuse_f1:         {at: [-62, -82, 220.5], why: "on the floor right of the battery, outside the lid: within 180 mm of the battery's plug, reachable without opening anything"}
+  near_link:       {at: [22, 142, 210.4], why: "on foam tape beside the Pi, under its splash cover: 3.3 V signals stay under 0.1 m, the long wires to the back are the two that do not mind"}
   dcdc_24v:        {rot90: true, at: [-34, -135, 219], why: "on the floor right of the battery, outside the box: sealed, and it warms up while the brakes are held off"}
 
 # The main switch, the green restart button and the brake release, on a printed panel 3.5 mm thick outside the right lower rail: reachable with the lid on
