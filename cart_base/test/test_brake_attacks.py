@@ -104,7 +104,7 @@ def test_a_test_from_the_bench_takes_the_earlier_leave_to_drive_with_it():
     c.run(.5)
     c.safety = "obstacle"
     c.run(.3)
-    assert not c.w.test and c.w.passed_at is None and not c.w.go and drives(c) < .01
+    assert not c.w.test and c.w.passed_at is None and not c.w.go and c.who == "hold:asked", "without the last two it drove on, untested"
 
 
 def test_something_in_front_ends_the_push_at_once():
@@ -114,3 +114,23 @@ def test_something_in_front_ends_the_push_at_once():
     c.safety = "obstacle clear_m=0.2"
     c.run(.1)
     assert not c.w.test and c.w.driver.push is None
+
+
+class Tires(BrakedBoard):
+    """The left brake creeps under load, some mm a second, or lets go after a while of it"""
+    creeps, tires_after, loaded = 0.0, 99.0, 0.0
+
+    def holds(self, i, dt):
+        if i or not self.k10:
+            return self.brake[i]
+        self.loaded += dt * (self.current[0] > 1.5)
+        if self.loaded > self.tires_after:
+            return .1
+        return min(self.brake[i], self.brake[i] * abs(self.v[i]) / self.creeps + .3) if self.creeps else self.brake[i]
+
+
+@pytest.mark.parametrize("what", [dict(creeps=.004), dict(creeps=.006), dict(tires_after=.9)])
+def test_a_brake_that_creeps_or_soon_lets_go_does_not_hold(what):
+    c = BrakedCart(board=Tires).ready()
+    vars(c.board).update(what)
+    assert "LEFT BRAKE DOES NOT HOLD" in c.start()

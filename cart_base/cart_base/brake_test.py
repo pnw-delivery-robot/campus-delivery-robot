@@ -33,7 +33,9 @@ class Limits:
     ramp: float = 0.012         # of full duty a tick: about 2.4 A/s
     slowly: float = 0.4         # A before the full push from where it grows at a quarter of that
     duty: float = 0.7
-    keep: float = 0.4           # s that the full push lasts
+    keep: float = 1.0           # s that the full push lasts
+    creep: float = 0.012        # rad that a clamped wheel may move in the last 0.7 s of that: 1.6 mm/s of road, four counts
+    sags: float = 0.1           # A that the full push may lack before it grows again: answering every dip of a noisy reading, it grew by 0.3 and good brakes slipped
     rest: float = 0.3           # s of standing between two pushes
     settle: float = 2.0         # s that this may take
     relay: float = 1.0          # s for K10 and the coils to follow
@@ -57,7 +59,7 @@ class BrakeTest:
         # one side to its end, then the other: a push on the other wheel turns the casters back, and `peak` would no longer be true
         self.steps = [(kind, side) for side in (0, 1) for kind in ("open", "open", "clamp", "again")]
         self.peaks: tuple[list, list] = ([], [])
-        self.t0 = self.t = self.home = self.mark = self.since = self.full_at = self.full_mark = self.coil_at = None
+        self.t0 = self.t = self.home = self.mark = self.since = self.full_at = self.full_mark = self.creep_mark = self.coil_at = None
         self.phase, self.duty, self.amps, self.high, self.missing, self.hidden = "rest", 0.0, [], 0.0, 0, 0
 
     @property
@@ -113,7 +115,7 @@ class BrakeTest:
         elif t - self.coil_at >= self.l.rest:
             side = self.steps[0][1]
             self.phase, self.mark, self.duty = "push", tuple(s.wheel_rad), s.duty[side]      # from what holds it now: on a slope that is not zero
-            self.amps, self.high, self.full_at, self.full_mark = [s.amps[side]], s.amps[side], None, None
+            self.amps, self.high, self.full_at, self.full_mark, self.creep_mark = [s.amps[side]], s.amps[side], None, None, None
 
     def _push(self, t, s, coils):
         kind, side = self.steps[0]
@@ -169,11 +171,16 @@ class BrakeTest:
             self.full_mark = s.wheel_rad[side]
         if x > self.l.turn or self.full_mark is not None and s.wheel_rad[side] - self.full_mark > self.l.slip:
             return self.stop(f"THE {name.upper()} BRAKE DOES NOT HOLD: its wheel turned at {amps:.1f} A, and it has to stand up to {peak + self.l.load:.1f}", dead=True)
-        if amps < peak + self.l.load:
-            self.duty += self.l.ramp if amps < peak + self.l.load - self.l.slowly else self.l.ramp / 4
+        if self.creep_mark is not None and s.wheel_rad[side] - self.creep_mark > self.l.creep:
+            return self.stop(f"THE {name.upper()} BRAKE DOES NOT HOLD: its wheel creeps at {amps:.1f} A", dead=True)
+        lacks = peak + self.l.load - amps
+        if lacks > (0.0 if self.full_at is None else self.l.sags):
+            self.duty += self.l.ramp if lacks > self.l.slowly else self.l.ramp / 4
             if self.full_at is None:
                 return None
         self.full_at = t if self.full_at is None else self.full_at
+        if self.creep_mark is None and t - self.full_at >= self.l.rest:
+            self.creep_mark = s.wheel_rad[side]
         if t - self.full_at < self.l.keep:
             return None
         if amps > self.l.play and not self.l.ohm[0] <= s.volts * self.duty / amps <= self.l.ohm[1]:
