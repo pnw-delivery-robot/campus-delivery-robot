@@ -62,6 +62,11 @@ class Chain(Check):
         return wheels
 
 
+def pid(launch, program):
+    """Of the program itself, below `ros2 launch`"""
+    return int(subprocess.run(["pgrep", "-g", str(launch.pid), "-f", f"lib/.*/{program}"], capture_output=True, text=True, check=True).stdout.split()[0])
+
+
 def checks(c):
     c.start("ros2", "run", "cart_perception", "safety_monitor", "--ros-args", "-p", "require_odom:=true")
     c.start("ros2", "launch", "cart_bringup", "control.launch.py", "log:=false")
@@ -88,23 +93,39 @@ def checks(c):
     fast, way = c.drives(3)
     c.case("and the person drives on", way > .5, metres=way)
 
+    hand_drive = pid(c.procs[1], "hand_drive")
+    os.kill(hand_drive, signal.SIGSTOP)
+    c.run(.6)
+    held_up = c.board.place()[3]
+    os.kill(hand_drive, signal.SIGCONT)
+    c.run(1.5)
+    fast, way = c.drives(3)
+    c.case("hand_drive hangs for 0.6 s while a person holds a key: it stops, then drives on", held_up < .02 and way > .5, speed_meanwhile=held_up, metres=way)
+
     c.stood = None
-    subprocess.run(["pkill", "-9", "-g", str(c.procs[1].pid), "-f", "hand_drive"], check=False)          # ours only
+    os.kill(hand_drive, signal.SIGKILL)
     at = time.monotonic()
     c.run(2)
     took = c.stood - at if c.stood else 99.0
-    c.case("hand_drive is killed while the person drives: it stands", took < 1.0 and c.board.place()[3] == 0, stands_after_s=took, state=c.words[-1])
+    c.case("hand_drive is killed while the person drives: it stands", took < .65 and c.board.place()[3] == 0, stands_after_s=took, state=c.words[-1])
 
     c.keys = False
     for p in (wheels, c.procs[1]):
         os.killpg(p.pid, signal.SIGINT)
         p.wait(10)
+    alone = c.start("ros2", "run", "cart_base", "wheels", "--ros-args", "-p", f"port:={c.board.link}", "-p", "stop_loop:=false", "-p", "drive:=true")
+    c.words.clear()
+    c.run(20, lambda: c.words)
+    c.case("started without its launch file it says no too", "self-driving is off" in c.words[-1], state=c.words[-1])
+    os.killpg(alone.pid, signal.SIGINT)
+    alone.wait(10)
+
     c.mode = ""
     c.start("ros2", "launch", "cart_bringup", "control.launch.py", "log:=false")
     c.up("remote_stop:=true")
     c.press_start()
     fast, way = c.drives(4)
-    c.case("with the remote stop Start lets it drive itself", way > .8 and c.mode == "auto" and "self-driving" not in c.words[-1], metres=way, mode=c.mode, state=c.words[-1])
+    c.case("with the remote stop Start lets it drive itself", way > .8 and c.mode == "auto" and "MAY DRIVE ITSELF" in c.words[-1], metres=way, mode=c.mode, state=c.words[-1])
 
 
 def main():
@@ -117,7 +138,7 @@ def main():
                 with suppress(ProcessLookupError):
                     os.killpg(p.pid, sig)
             time.sleep(wait)
-    good = len(c.results) == 7 and all(r["pass"] for r in c.results)
+    good = len(c.results) == 9 and all(r["pass"] for r in c.results)
     print(json.dumps({"all_pass": good, "cases": c.results}, indent=1))
     sys.stdout.flush()
     os._exit(0 if good else 1)

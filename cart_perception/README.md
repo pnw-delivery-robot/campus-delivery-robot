@@ -205,7 +205,7 @@ second, and things that stand still beside a curve.
 Changed topics: `/perception/drop_left` and `/perception/drop_right` (Bool) are new and are what the monitor reads.
 `/perception/drop_ahead` is now also true while a side is silent or calibrating. `/perception/curb` can say
 `calibrating` and `silent`. `/perception/clear_3d` is no longer sent for an empty cloud. Do not run
-`tools/wasd_teleop.py --raw` beside the monitor: both would write to `/cmd_vel`.
+`tools/wasd_teleop.py --raw` beside the monitor: both would write to `/cmd_vel`. On the real cart `--raw` moves nothing without `hand_drive` or `remote_stop:=true`.
 
 **What the RoboClaw driver must do** (`cart_base` does it since 30 Dec 2026, tried with a pretend controller only). If the monitor, the Pi or the USB cable dies,
 nobody is left to send zero, so the motors must stop by themselves:

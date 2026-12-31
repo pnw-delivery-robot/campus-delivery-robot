@@ -93,8 +93,10 @@ A cart that drives itself goes on when the gamepad is lost; the remote stop is t
 autopilot is locked out (`/drive/auto_locked`). Somebody presses Start or `R`: the wheels stay still, `hand_drive` is asked to lock it again (`/drive/mode` says `hold:asked`), and
 `/wheels/state` says why. Nothing is remembered: `remote_stop:=true` has to be given at every start. The simulators don't run this program, so nothing changes there.
 
-- No word from `hand_drive` for 0.3 s stops the wheels, for the keyboard too. So with `drive:=true` `control.launch.py` has to run.
-- **Not seen:** a program that sends to `/cmd_vel_in` past the mux, and `remote_stop:=true` with the bridge still in. A wire that tells the Pi of the bridge is planned; it goes into `may_drive_itself`.
+- No word from `hand_drive` for 0.3 s stops the wheels, for the keyboard too, until it speaks again. So with `drive:=true` `control.launch.py` has to run.
+- After a refused Start let go of everything for 0.3 s, then drive on. With a route loaded, `/route/state` goes on asking for Start: `send_route:=true` needs `remote_stop:=true`.
+- `ros2 param set` can't change it: stop the program and start it again. With `remote_stop:=true` the state says IT MAY DRIVE ITSELF.
+- **Not seen:** a program that sends to `/cmd_vel_in` past the mux or straight to `/cmd_vel`, and `remote_stop:=true` with the bridge still in. A wire that tells the Pi of the bridge is planned; it goes into `may_drive_itself`.
 - Tried with pretend parts only: `test/test_by_hand.py`, and `python tests/by_hand_only_check.py`, the real programs together: 12 presses of Start, 0 m; `hand_drive` killed while a person drives, standing after 0.4 s.
 
 ## Broken wires: the brakes have to close, and no wheel may run away

@@ -50,15 +50,23 @@ def test_the_autopilots_last_command_does_not_move_the_wheels_after_the_lock(g):
     assert g.allows(*STOP, 1.3) == STOP and g.allows(*GO, 1.31) == GO
 
 
-def test_a_silent_hand_drive_stops_the_wheels_and_its_return_needs_a_zero(g):
-    assert g.allows(*GO, FRESH - .01) == GO and g.allows(*GO, FRESH + .01) == STOP
+def test_a_silent_hand_drive_stops_the_wheels_and_who_holds_a_key_then_drives_on(g):
+    assert FRESH <= .3, "the stop chain's limit"
+    assert g.allows(*GO, .29) == GO and g.allows(*GO, .31) == STOP
     g.lock(True, 1.0)
-    assert g.allows(*GO, 1.0) == STOP and g.allows(*STOP, 1.05) == STOP and g.allows(*GO, 1.1) == GO
+    assert g.allows(*GO, 1.0) == GO
+
+
+def test_a_hand_drive_that_was_silent_after_it_let_the_autopilot_in_needs_a_zero(g):
+    g.lock(False, .1)
+    assert g.allows(*GO, 5.0) == STOP
+    g.lock(True, 5.0)
+    assert g.allows(*GO, 5.0) == STOP and g.allows(*STOP, 5.05) == STOP and g.allows(*GO, 5.1) == GO
 
 
 def test_with_the_remote_stop_nothing_changes():
     b = ByHand(remote_stop=True)
-    assert b.lock(False, 1.0) is False and b.allows(*GO, 99.0) == GO and b.words(99.0) == "" and b.closed(99.0) == ""
+    assert b.lock(False, 1.0) is False and b.allows(*GO, 99.0) == GO and "MAY DRIVE ITSELF" in b.words(99.0) and b.closed(99.0) == ""
 
 
 class Chain:

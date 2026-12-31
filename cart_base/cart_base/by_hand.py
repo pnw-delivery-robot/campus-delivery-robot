@@ -4,7 +4,7 @@ A cart that drives itself goes on when the gamepad is lost; the remote stop is t
 `wheels` obeys /cmd_vel only while hand_drive says that the autopilot is locked out (/drive/auto_locked, 20 times a second). It sits in the last program before the motors:
 only the real cart runs that one, so no simulator has to know.
 
-    no word from hand_drive for `FRESH`     the wheels stop
+    no word from hand_drive for `FRESH`     the wheels stop until it speaks again; who holds a key then drives on
     the autopilot is let in (Start, R)      the wheels stop, and hand_drive is asked to lock it again
     locked again                            nothing moves until /cmd_vel has said zero: the safety monitor repeats the last command for 0.3 s, and that one may be the autopilot's
 
@@ -35,7 +35,9 @@ class ByHand:
         """What of a command goes to the wheels"""
         if self.may_drive_itself:
             return v, w
-        self.said_zero = self.closed(t) == "" and (self.said_zero or v == w == 0)
+        if self.closed(t):
+            return 0.0, 0.0
+        self.said_zero = self.said_zero or v == w == 0
         return (v, w) if self.said_zero else (0.0, 0.0)
 
     def closed(self, t: float) -> str:
@@ -48,4 +50,4 @@ class ByHand:
 
     def words(self, t: float) -> str:
         closed = self.closed(t)
-        return "" if self.may_drive_itself else WHY + (f". Now nobody can: {closed}" if closed else "")
+        return "IT MAY DRIVE ITSELF, somebody said that the remote stop is in" if self.may_drive_itself else WHY + (f". Now nobody can: {closed}" if closed else "")

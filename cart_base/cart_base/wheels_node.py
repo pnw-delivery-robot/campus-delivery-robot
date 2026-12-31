@@ -26,6 +26,7 @@ from ament_index_python.packages import get_package_share_directory
 from cart_sensors.serial_port import SerialPort
 from geometry_msgs.msg import TransformStamped, Twist
 from nav_msgs.msg import Odometry
+from rcl_interfaces.msg import ParameterDescriptor
 from rclpy.clock import Clock, ClockType
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
@@ -59,7 +60,7 @@ class WheelsNode(Node):
             raise ValueError(f"sign is {sign}, but it has to be two numbers, each 1 or -1")
         cfg = Config.from_params(yaml.safe_load(Path(cart).read_text()), sign=sign)
         loop = StopLoop(Board()) if self.declare_parameter("stop_loop", True).value else None        # false: on the bench, without that circuit
-        self.by_hand = ByHand(self.declare_parameter("remote_stop", False).value)
+        self.by_hand = ByHand(self.declare_parameter("remote_stop", False, ParameterDescriptor(read_only=True)).value)      # `ros2 param set` would change nothing
         self.wheels = Wheels(lambda: SerialPort(port, baud), cfg, self._clocks, drive, loop)
         self.said, self.said_at = "", -math.inf
         self.odom = self.create_publisher(Odometry, "/odom", 20)
@@ -73,7 +74,7 @@ class WheelsNode(Node):
             self.hold = self.create_publisher(Empty, "/drive/hold", 10)
         self.get_logger().warning(
             f"NEVER TESTED ON HARDWARE. drive is {str(drive).lower()}: " + ("THE WHEELS OBEY /cmd_vel. " if drive else "/cmd_vel is not listened to, the wheels are told to stand. ")
-            + ("" if self.by_hand.may_drive_itself else f"{WHY}. ") + ("" if loop else "NO STOP LOOP: this program can't cut the motors and does not see a brake coil that fails. ")
+            + f"{self.by_hand.words(-math.inf) if self.by_hand.may_drive_itself else WHY}. " + ("" if loop else "NO STOP LOOP: this program can't cut the motors and does not see a brake coil that fails. ")
             + "NOT CONNECTED: the roll watch and the brake test before a trip. Wheels in the air, a hand on the red button.")
         # the steady clock: one that is set right, or stands still, must not hold up the stop
         self.create_timer(0.025, self._tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
