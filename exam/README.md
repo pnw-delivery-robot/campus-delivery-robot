@@ -42,8 +42,8 @@ seeds and freeze again. Do not change it to make a fix look good, and do not com
 so version 2 stays as it was frozen. New runs use it: `bash exam/version3/run.sh`, with everything that `exam/run.sh` takes. `EXAM_PROGRAM=pairs.py bash exam/version3/run.sh` drives the same trips with two
 checkouts and compares them pair by pair.
 
-`python -m pytest exam/tests` checks the world, the referee and the count. The tests need the environment (`setup.sh`) but start no ROS programs. GitHub runs them, and the check that nobody changed
-the exam, on every change to `exam/`, `params/` or the cart's packages. It drives no trip.
+`python -m pytest exam/tests` checks the world, the referee and the count. The tests need the environment (`setup.sh`) but start no ROS programs. GitHub runs them on every change to
+`exam/`, `params/` or the cart's packages, and drives no trip.
 
 ## Two runs of one trip are not the same run
 

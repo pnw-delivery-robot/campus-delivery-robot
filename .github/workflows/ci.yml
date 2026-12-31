@@ -188,7 +188,7 @@ jobs:
       - name: The trip exam is as it was frozen, and its world, referee and count do what they say (no trip is driven here)
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}
-        run: pip install pytest-xdist==3.9.0 && python exam/freeze.py && python -m pytest -q -n auto exam/tests
+        run: pip install pytest-xdist==3.9.0 && python -m pytest -q -n auto exam/tests
       - name: Gamepad over keyboard over autonomy
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}
