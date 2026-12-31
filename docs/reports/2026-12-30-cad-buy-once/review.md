@@ -158,7 +158,7 @@ Each round: new agents who had built nothing of it, told to break it, with every
 | B | The two visits to the waterjet shared no zero | three small holes as marks in both files; `waterjet.py` looks for them |
 | C | Board screws too short for a lock nut; edge trim and rings for thinner sheet; the brakes' US stock is gone; the 2D LiDAR as listed has no USB; the tube for the sleeves is sold out; fuses without a maker; solder that has to be washed | all changed on [the list](../../parts-list.csv) |
 
-**Six rounds.** In the drawing the last four found nothing in A to C. In the test pages each round still found something, fewer each time (10, 4, 3), so a person should read a test aloud with the team before doing it.
+**Seven rounds.** In the drawing the last five found nothing in A to C. In the test pages each round still found something (10, 4, 3 and 4; the last ones were sums about brake forces), so read a test aloud with the team before doing it, and stop when a reading does not fit.
 
 **Tried and held:** ten bars with one wrong cut; brackets at 3 g; the drive plates' screws; the mast; the motors on 1:12; both brakes at speed; wheel screws (22 N.m by friction against 9 at most); water from the wheels; every tool to every screw in the new order; both waterjet visits; taking a motor, a brake, the battery, the tray or a curb sensor out again.
 
