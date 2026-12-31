@@ -14,8 +14,8 @@ run that was broken off goes on where it stopped. The result is `~/exam-runs/mai
 |---|---|
 | know the rules | read `PASS_LINE.md` |
 | know what was guessed | read `guesses.yaml` |
-| test a fix | `bash exam/run.sh --repo ../my-fix --seeds 0-19 --out ~/exam-runs/my-fix`: this exam, the other checkout, development seeds |
-| confirm a fix | the same on seeds nobody used, from 7200 on. Not by whoever wrote it |
+| test a fix | `EXAM_PROGRAM=pairs.py bash exam/version3/run.sh --before ../main --after ../my-fix --seeds 0-19 --out ~/exam-runs/my-fix`: the same trips with both, development seeds |
+| confirm a fix | the same on seeds nobody used, from 8600 on. Not by whoever wrote it |
 | see whether a cause is the cause | `--without lies` (or `lips`, `gaps`, `shoves`, `things`, `people`): the same trips without it |
 | add a case | write it as `cases/FORMAT.md` says, then `--cases FILE` |
 | put measured numbers in | `--survey FILE`, also in `cases/FORMAT.md` |
@@ -37,6 +37,10 @@ run that was broken off goes on where it stopped. The result is `~/exam-runs/mai
 
 A run belongs to one version. To change a rule, a guess or the world, raise `VERSION` in `freeze.py`, say in `PASS_LINE.md` what changed, take new exam
 seeds and freeze again. Do not change it to make a fix look good, and do not compare results across versions.
+
+**Version 3 is in [`version3/`](version3/PASS_LINE.md)** and mends one fault: version 2 drew a lifted slab otherwise than the wheels felt it. It holds only the files that differ and takes the rest from here,
+so version 2 stays as it was frozen. New runs use it: `bash exam/version3/run.sh`, with everything that `exam/run.sh` takes. `EXAM_PROGRAM=pairs.py bash exam/version3/run.sh` drives the same trips with two
+checkouts and compares them pair by pair.
 
 `python -m pytest exam/tests` checks the world, the referee and the count. The tests need the environment (`setup.sh`) but start no ROS programs.
 

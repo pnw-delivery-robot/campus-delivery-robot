@@ -20,7 +20,7 @@ The rules: [`exam/PASS_LINE.md`](../../../exam/PASS_LINE.md). The full tables: [
 | No way through | 5 | Three times it drove right up to a parked object and stood there with 0 to 2 cm to spare; once it gave up before a bicycle. All four left enough room. Once on an open walk at 290 m, cause unknown |
 | Shoves | 4, all dangerous | Three tipped over; one was leaned on, rolled along and drove on without knowing where it was |
 | Lost its place: GPS gap | 3 | After gaps of 5 to 40 s |
-| Stopped for nothing | 2 | Both at the top of the first kerb ramp, 14 m from the start: the slope down was taken for a drop |
+| Stopped for nothing | 2 | Both at the top of the first kerb ramp, 14 m from the start: the slope down was taken for a drop. At both the exam had drawn a slab by the ramp wrongly ([below](#added-afterwards-a-fault-in-how-the-exam-drew-slabs)) |
 | Lost its place, GPS fine | 1 | The map pulled the position 0.8 m aside |
 
 **Losing its place costs 34 trips where nothing else came first: more than the slab edges.** (Eight more ended that way after an edge or a shove; they are counted there.) In
@@ -57,6 +57,28 @@ GPS lied 14, stopped for nothing 12, changed view 10, slab edges 9, lost its pla
 lost, and which were dangerous, is the same in both.** The corrected rules were written after the run, by whoever ran it, so they are
 worth less than frozen ones. One height in the frozen table is wrong too: "12 mm" is the edge beside the one that jammed, which was 15.
 
+## Added afterwards: a fault in how the exam drew slabs
+
+*30 December, after the result above was final. The result was not changed.*
+
+Whoever worked on the slab edges found that three of the 68 lost trips may say nothing about the cart (7131, 7137 and 7192). I checked. **The fault is real, but it explains at most
+two of the three. Two more, 7188 and 7196, may have been touched by it.** The count stays 68 of 100, because a frozen result is not changed afterwards, and because most of these trips are lost with the
+drawing mended as well. Without the three it would be 65 of 97, 67 per 100.
+
+The exam drew each lifted slab as one straight board, for the lidars and the curb sensors only. The simulated wheels felt the ground plus every slab there. Over the top of a kerb
+ramp the board stuck out by up to 11 cm, and where two slabs overlap the sensors saw one of them and the wheels climbed both. In 90 of the 100 trips the two differ somewhere by 8 mm or more, mostly
+by 8 to 15 mm at the foot of a ramp. [Version 3 of the exam](../../../exam/version3/PASS_LINE.md) draws what the wheels feel. In it I drove the places again, with the same code as then:
+
+| Trip | Then | With the drawing mended | So |
+| --- | --- | --- | --- |
+| 7137, 198 m | stopped by the curb sensors at two slabs over each other, 45 mm | stopped at the same place, 3 of 3 | not the exam's fault: the edge is real there |
+| 7192, 14 m | stood at the top of the first ramp for good | gets past, 3 of 3, and jams 10 m further on at an edge of 28 mm, 3 of 3 | the exam's fault there, lost all the same |
+| 7131, 290 m | gave up on an open walk at the top of a ramp | 1 of 2 stood there again, stopped for a drop that is none; 1 of 2 went on | can't tell |
+
+Two more trips had such a place where they ended. 7188 (14 m, the top of the first ramp) stood there once more and went on once. 7196 (100 m) jammed once more at its edge of 29 mm and got over it
+once, which is as close to the limit as it was before. 7124 and 7185 were lost again in 2 of 2. All this is pieces of 30 to 50 m, few repeats, simulation only; one drive each of 7137 and 7192 was
+a whole trip, on a computer that was too busy for the exam's own rules.
+
 ## Cases that were set, not drawn
 
 14 cases, two drives each, apart from the 100 ([table](result.md)). **Right in both drives, 9:** the whole trip with nothing on it, a GPS gap of 40 s, a slab edge of
@@ -92,4 +114,4 @@ bash exam/quick.sh RUN --out DIR --repo ../my-fix         # only the stretches w
 Checked on unchanged code, the quick loop's first form ended as the whole trip did in 6 of 7 pieces. The present one, which starts further before a GPS lie, did in 3 of 7,
 on a harder set. So it is a rough guide, least of all to be trusted for GPS lies: drive each piece several times, with and without the fix, and count.
 The recordings of all drives are in the project files (`robot-exam/run-main/`), not in this repo.
-Whoever confirms a fix did not write it, and takes seeds from 7200 on.
+Whoever confirms a fix did not write it, and takes seeds that nobody has used: [exam/README.md](../../../exam/README.md) says from where on.
