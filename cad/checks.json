@@ -33,7 +33,7 @@
     "pass": true
   },
   "fit": {
-    "parts": 556,
+    "parts": 569,
     "overlapping": [],
     "pass": true
   },
@@ -43,7 +43,7 @@
     "pass": true
   },
   "screw_depth_mm": {
-    "screws": 91,
+    "screws": 93,
     "least": 3.8,
     "most": 5.3,
     "limits": [
@@ -194,6 +194,16 @@
     },
     "pass": true
   },
+  "behind_the_cart": {
+    "free_to_every_side_deg": 40.0,
+    "in_the_view": {},
+    "behind_the_frame_mm": {
+      "mast": 20.0,
+      "sensor_near_0": 4.0,
+      "sensor_near_1": 4.0
+    },
+    "pass": true
+  },
   "finger_gaps": {
     "left": {
       "to_the_guard_mm": 3.2,
@@ -262,8 +272,8 @@
       "need_deg": 5.0
     },
     "lidar_3d": {
-      "points_inside_its_view": 5610,
-      "points": 5610,
+      "points_inside_its_view": 5678,
+      "points": 5678,
       "all_inside_the_footprint": true,
       "note": "the 3D LiDAR looks down on the arms and the bumper; cart_perception drops returns inside params footprint, which now ends at the foam"
     },
@@ -349,7 +359,7 @@
   "ground_clearance_mm": 45.0,
   "bucket_litres": 26.4,
   "tip_angle_deg": {
-    "sideways": 42.2,
+    "sideways": 42.3,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []

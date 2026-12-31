@@ -3,7 +3,7 @@ from pathlib import Path
 
 import yaml
 
-from cart_navigation.settings import for_the_cart
+from cart_navigation.settings import POSITION_SWITCHES, UNSURE_FOR, for_the_cart
 
 PACKAGE = Path(__file__).resolve().parents[1]
 PARAMS = yaml.safe_load((PACKAGE.parent / "params/cart.yaml").read_text(encoding="utf-8"))
@@ -41,3 +41,8 @@ def test_faults_found_in_long_drives_stay_fixed():
     assert s["global_costmap"]["global_costmap"]["ros__parameters"]["always_send_full_costmap"]        # else 1 start in 5 waited for a map sent once
     planned = s["planner_server"]["ros__parameters"]["GridBased"]["minimum_turning_radius"]
     assert planned > s["controller_server"]["ros__parameters"]["FollowPath"]["AckermannConstraints"]["min_turning_r"]        # room to steer in a U-turn
+
+
+def test_the_cart_keeps_its_place_as_jih_switched_it_on():
+    """31 Dec 2026, "Switch 128 on". Off again is a decision about driving: docs/ideas/2026-12-30-position-parked-cars.md"""
+    assert POSITION_SWITCHES == {"cars_out": True, "witnesses": True} and UNSURE_FOR == 90

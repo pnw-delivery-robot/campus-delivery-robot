@@ -17,7 +17,7 @@ route_sender ─► /route ─► route_feed ─► goals, at most 10 m ahead �
 | --- | --- |
 | `ground_points` | Turns the 3D lidar's points into heights over the ground around them, so that a ramp is not a wall. Marks steps and drops from 5 cm. Takes falling snow out |
 | `route_feed` | Starts a trip only when the map, the position, the lidar and the safety monitor are all there. Hands the route to Nav2 in pieces, takes a new route on the way, and stops the cart when it calls a person. Waits for Start, and again after somebody drove by hand |
-| `edge_guide` | **Off unless started with `slab_edges:=true`.** Finds steps between slabs from about 1.5 cm in the 3D lidar's points, 3 to 4 m ahead, and shows the planner those it should go round. It never reaches what stops the cart. `slab_edges.py` finds them, `edge_marks.py` decides ([report](../docs/reports/2026-12-30-slab-edges/README.md)) |
+| `edge_guide` | **Off unless started with `slab_edges:=true`.** Finds steps between slabs from about 1.5 cm in the 3D lidar's points, 3 to 4 m ahead, and shows the planner those it should go round. It never reaches what stops the cart. `slab_edges.py` finds them, `edge_marks.py` decides (20 mm up, 40 mm down), `sunken.py` keeps it out of slabs it could not leave ([report](../docs/reports/2026-12-30-slab-edges/README.md)) |
 | `route_sender`, `route_graph.py` | Gives the cart its route, from where it stands to the next stretch that a person drives: see [below](#the-route). Off unless you ask for it |
 | `config/nav2_cart.yaml` | Nav2's settings, each odd one with its reason. No reverse and no turning on the spot: nothing looks behind the cart |
 | `settings.py` | Fills in the cart's speed and outline from `params/cart.yaml` |
@@ -31,7 +31,7 @@ route_sender ─► /route ─► route_feed ─► goals, at most 10 m ahead �
 /imu (roll, pitch) ───┤
 /gps (campus metres) ─┼─► cart_position ─► map -> odom, /position/pose
 /lidar3d/points ──────┘        ▲       └─► /position/state: "sure", or "unsure: GPS, wheels and the map disagree"
-                     saved 3D map of the campus            └─► route_feed: stands while it isn't sure, calls a person after 30 s
+                     saved 3D map of the campus            └─► route_feed: stands while it isn't sure, calls a person after 90 s
 ```
 
 | Part | What it does |
@@ -152,16 +152,23 @@ python tests/route_sender_check.py             # the real programs with a preten
 python tests/route_drive_check.py --at 4       # one piece with the real Nav2 on an empty, flat campus; its help lists the others
 ```
 
-### Three switches, off by default
+### Three switches, on by default
 
-| Switch | On | Why |
+On since 31 December 2026, on Jih's word, after 60 simulated trips: 26 were lost over the position with all three off, none with them on. Set to `false`, `false` and `30.0` the cart does
+exactly what it did before.
+
+| Switch | What it does when on | Why |
 | --- | --- | --- |
 | `cars_out:=true` for `position.launch.py` | Parked cars are no landmarks, on the map or today | Other cars stand there than on the day of the map: the cart doubted a right place, or leapt one stall over |
 | `witnesses:=true` for `position.launch.py` | When GPS and the wheels part, the saved map or what stands round the cart now says which is wrong | GPS can be metres off while it claims 2 cm |
-| `unsure_for:=90.0` for `navigation.launch.py` | The cart stands up to 90 s, not 30 s, before it calls a person | Many GPS errors are over by then |
+| `unsure_for:=90.0` (s) for `navigation.launch.py` | The cart stands up to 90 s, not 30 s, before it calls a person | Many GPS errors are over by then |
 
-They were tried together. `witnesses` needs a GPS fix at least three times a second: with fewer, a jump looks like a gap. **What still fools it:** somebody pushes the cart more than a metre, or its wheels
-spin for seconds, just while GPS is wrong or gone; or the gyro starts to drift by 0.2 degrees a second in a gap. So someone keeps walking beside the cart.
+They were tried together, and on those 60 trips together with a fourth change that is still off (steering round slab edges, pull request 127).
+Without that one only 24 pairs of trips stand behind them, until the next run. `witnesses` needs a GPS fix at least three times a second: with fewer, a jump looks like a gap.
+
+**What still fools it:** in 6 of 124 planted faults the cart ends sure of a wrong place (19 with the three off), all six
+because somebody pushes the cart more than a metre, or its wheels spin for seconds, just while GPS is wrong or gone. A gyro that starts to drift by 0.2 degrees a second in a gap can do it too.
+So someone keeps walking beside the cart.
 A new car park, or one that OpenStreetMap does not draw, has to go into `config/car_parks.json`.
 
 ## Try it

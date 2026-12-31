@@ -263,7 +263,7 @@ F12 is gone: S5 now carries only a coil's current. Fuses are ATOF blade fuses: t
 | Six wires, 3.1 m of 20 and 24 AWG | 10 |
 | **Sum** | **about 75** |
 
-All of it is in the cart's 20.56 kg (30 Dec); the limit is 23.0 since 26 Dec (D-032). Charger, hand controller and its cable stay off the cart.
+All of it is in the cart's 20.57 kg (31 Dec, with two near sensors at the back: wires 105 to 108 in the wire list; the right curb sensor's reset moved from the Pi's pin 32 to pin 12 for them); the limit is 23.0 since 26 Dec (D-032). Charger, hand controller and its cable stay off the cart.
 
 ## 8. Every symbol, its part, and whether it fits
 
@@ -453,7 +453,7 @@ Somebody is in the building while it charges. Do not charge a battery that is sw
 
 **The off pin: in, on the board.** A second Pi pin, OFF, pulls K8's gate low at once (0.02 s instead of 0.20). For a motor at full voltage that is 0.31 to 0.50 m of the faulty wheel instead of 0.48 to 0.80 (simulation and hand sums, [`cart_base/README.md`](../../../../cart_base/README.md)). It can only stop. Two resistors matter: **4.7k**, not 100k, from Q3's base to 0 V, else a broken emitter wire holds K8 in; and a new 4.7k (R26) at Q1's base, so that a loose pulse wire cannot pick up noise that looks like pulses. The program does not use the pin yet: leave it low until test 7e passes.
 
-**The brake-test relay K10: in, on the brake board.** One closed-at-rest pole per brake coil. Its coil hangs on RUN behind **D17**, never on the battery side and never without the diode: see mistake 2 at the top. The program's `StartTest` uses it.
+**The brake-test relay K10: in, on the brake board.** One closed-at-rest pole per brake coil. Its coil hangs on RUN behind **D17**, never on the battery side and never without the diode: see mistake 2 at the top. The program's [`BrakeTest`](../../../../cart_base/README.md#the-brake-test-before-a-trip) uses it.
 
 **How the start test finds K9 and K11.** K11 pulls in as soon as K8 does, before the green button; K9 only after it. So for a moment K11 is on and K9 off: if a brake coil has current then, K9 is bridged. And K11's second pole reports to the Pi: it joins the "before K8" line through R34 to the Pi's "after K8" pin. With the pulses off K11 must have let go, so that pin must be low; if it is not, K8 **or K11** is stuck. This needed no new Pi pin. Since 26 Dec the program's words name every part one reading can mean:
 

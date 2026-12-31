@@ -61,7 +61,7 @@ no new test failure, and the cart drives the route as before.
 | 3 | The two drives share one paved mouth | one mouth, one dropped kerb |
 | 4 | The slope stopped short of the kerb beside it | it runs on under the kerb; the ledge is at most 14 mm |
 | 3, 173rd Street | The street carried on beyond the model with one fixed width and a square end | it leaves with the width it has at the edge, cut along the edge (`CampusLifeBuilder.cs`). **Not good yet:** Unity still shows a thin green line across the road there and at 169th Street |
-| 5 | The photo's ramps curve with the corner; the model can only draw straight ones | round 9: the west corner's foot follows the corner as a straight line; the east corner is still square |
+| 5 | The photo's ramps curve with the corner; the model can only draw straight ones | the foot of the ramp follows the corner as a straight line: the west corner since round 9, the east since round 10 |
 | 6 | Mouths too wide, with ragged lawn; a kerb closed off the car park behind the middle one | three mouths with the photo's curves, and a slope down into the car park |
 | 7 | A round of kerb stood alone between two ramps at (-38, 280) | the two ramps meet at the plaza's corner, as the paving on the photo does. Whether this was the picture's spot is not certain |
 | 9 | The alley goes through to 173rd Street | drawn to the street with its own mouth; the notch in the walk west of the Student Union filled |
@@ -75,6 +75,9 @@ the car park north of 169th Street cut off straight, with ragged lawn; a sharp r
 
 Round 9 (30 December) closes the open sides of ramps. The green line at the street edges is gone, and a kerb narrows to nothing where the ramp beside it reaches the walk.
 The hatched crossing in the residence car park is as the photo has it: it leads to an island's kerb.
+
+Round 10 (30 December): the pale line across the lawns at the model's edge was a kerb with 25 cm of asphalt that the model drew round its own rim; the lawn reaches the rim now.
+Warning strips on askew ramps end square, and concrete reaches the kerb at the car park exit on Woodmar Avenue. The alley at x -119 lies where the photo has it south of y -430.
 
 Still missing: a north-south street along the model's west edge (its east kerb is at x -277, y -195 to -520 on the photo); the model has lawn there.
 
@@ -105,7 +108,7 @@ the campus frame's origin.
 | Round court (105, -385) | paving or mulch |
 | Fitness Center, east doors (52, -438 to -462) | the paths to them |
 | Calumet Hall | the plaza's and the east terrace's edges; built after the photo |
-| Main drive crossing (-24 and -12, -260) | on the photo the red strips go round the corner; the model's ramps are drawn square to the crossing |
+| Main drive crossing (-24 and -12, -260) | on the photo the red strips go round the corner in a curve; the model's are straight along it |
 | Housing car park islands (211 and 219, -496) | ramps through the island, or level |
 | Kerbs beside doors: Gyte Annex (-9, 136), Porter's service door (70, 102), Fitness Center (46, -483) | a 15 cm step or level |
 | Student Union (55, 8), Powers walk (70, 4), Gyte (76, 42), (-76, 42), (10, 23), (-24, 77), (-24, 130) | which strips are walk and which are planting |

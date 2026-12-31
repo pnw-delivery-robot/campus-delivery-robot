@@ -20,7 +20,7 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
-from cart_navigation.settings import for_the_cart
+from cart_navigation.settings import UNSURE_FOR, for_the_cart
 from cart_perception import messages
 
 NAV2 = (("nav2_controller", "controller_server"), ("nav2_planner", "planner_server"), ("nav2_behaviors", "behavior_server"),
@@ -67,7 +67,7 @@ def generate_launch_description():
         DeclareLaunchArgument("use_sim_time", default_value="false"),
         DeclareLaunchArgument("walk_maps", default_value="false"),
         DeclareLaunchArgument("send_route", default_value="false"),
-        DeclareLaunchArgument("unsure_for", default_value="30.0"),       # s the cart stands and waits for a sure position before it calls a person
+        DeclareLaunchArgument("unsure_for", default_value=str(UNSURE_FOR)),
         DeclareLaunchArgument("slab_edges", default_value="false"),      # true: go round edges between slabs (edge_guide.py). Never on the real cart yet
         DeclareLaunchArgument("edge_climbs", default_value="0.020"),     # m, the step up the cart takes at its usual speed: CAD's simulation of the
                                                                          # cart in params/cart.yaml. The trip exam's cart is the one before it: 0.028

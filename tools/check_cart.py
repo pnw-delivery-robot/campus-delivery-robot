@@ -35,7 +35,7 @@ PASS, AIM, SKIP, FAIL = "PASS", "BELOW AIM", "SKIP", "FAIL"
 NEAR = 2.0                   # mm a box on the wiring drawing may stand from its place in the CAD
 # the wiring drawing's box -> its line in params/components.yaml, layout
 SAME = {"BAT": "battery", "F1": "fuse_f1", "FB": "fuse_disconnect", "K1": "estop_contactor", "D1": "d1", "RC": "roboclaw", "K2": "relay_k2", "K3": "relay_k3", "K9": "relay_k9", "K12": "relay_k12",
-        "K6": "relay_k6", "CB": "board_control", "BB": "board_brake", "CJ": "dcdc", "JET": "jetson", "C24": "dcdc_24v", "C5": "dcdc_5v", "PI": "pi5", "CL": "dcdc_l2", "RAD": "radio_stop", "GPS": "gnss"}
+        "K6": "relay_k6", "CB": "board_control", "BB": "board_brake", "CJ": "dcdc", "JET": "jetson", "C24": "dcdc_24v", "C5": "dcdc_5v", "PI": "pi5", "CL": "dcdc_l2", "RAD": "radio_stop", "GPS": "gnss", "NL": "near_link"}
 # ready-made cables of the wire list -> the words of their line in parts.csv
 CABLES = {("PI", "RC"): r"Pi to RoboClaw", ("PI", "LID"): r"2D LiDAR's adapter", ("PI", "GPS"): r"Pi to the GPS board", ("PI", "JET"): r"Pi to Jetson", ("PI", "L2"): r"Ethernet lead of the 3D LiDAR",
           ("PI", "PAD"): r"for the gamepad"}

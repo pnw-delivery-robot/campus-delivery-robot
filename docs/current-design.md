@@ -13,8 +13,8 @@ wheels at the very front hang above the ground and only touch it when the cart t
 | | On paper |
 | --- | --- |
 | Size | 757 x 554 x 868 mm |
-| Price | 3,357 USD of 3,500, with the lab's tools ([shopping list](parts-list.csv)) |
-| Weight | 20.5 kg empty, limit 23.0 kg ([D-032](../log/DECISIONS.md)); up to 5 kg of cargo on top of that |
+| Price | 3,410 USD of 3,500, with the lab's tools ([shopping list](parts-list.csv)) |
+| Weight | 20.6 kg empty, limit 23.0 kg ([D-032](../log/DECISIONS.md)); up to 5 kg of cargo on top of that |
 | Drive wheels | goBILDA, 192 mm, rubber on a plastic core, no air |
 | Rear casters | 6 in, rubber |
 | Motors | 2 x goBILDA 5204 ([D-030](../log/DECISIONS.md)) |
@@ -69,7 +69,8 @@ curb runs drove off the edge before these rules and none after.
 - In simulation it still stops for nothing 21 to 58 times per 100 m with people beside it, depending on how noisy the sensors are guessed to be. Three
   rules against it were tried on 30 December and thrown away, because each missed something real ([report](reports/2026-12-30-false-stops/README.md)).
 - Raised and sunken slabs stop it more than anything else in simulation: 23 of the trip exam's 100 trips. A program that sees them ahead and steers round them
-  is built and **switched off** ([report](reports/2026-12-30-slab-edges/README.md)).
+  is built and **switched off** ([report](reports/2026-12-30-slab-edges/README.md)). It drives steps down to 40 mm and up to 20; a higher one over the whole walk needs a
+  smoother route or a person.
 - Nothing looks behind the cart.
 
 The details are in [its README](../cart_perception/README.md). How a person drives the cart: [driving by hand](drive-by-hand.md). How to

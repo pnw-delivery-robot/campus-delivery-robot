@@ -6,7 +6,9 @@ from __future__ import annotations
 MARGIN = 0.15                                          # m beside the cart that the safety monitor keeps free, and so does the planner
 TOUCH = 0.03                                           # m round the cart for Nav2's own collision check
 
-POSITION_SWITCHES = ("cars_out", "witnesses")          # launch arguments of position.launch.py, off until somebody turns them on: see README.md
+# how the cart keeps its place when parked cars change and GPS lies: launch arguments, on since 31 Dec 2026 (Jih), see README.md
+POSITION_SWITCHES = {"cars_out": True, "witnesses": True}
+UNSURE_FOR = 90.0                                      # s the cart stands and waits for a sure position before it calls a person
 
 
 def outline(x_min: float, x_max: float, half: float) -> str:

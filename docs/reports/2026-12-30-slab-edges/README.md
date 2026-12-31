@@ -48,7 +48,62 @@ here. Down it was 24 mm for both. That was wrong: see the next part.
 
 ## Steps down, repaired (31 December)
 
-REPAIR
+The trip exam's author drove 60 fresh whole trips with this program and the position fix, old cart, against the main of that day ([pull request
+127](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/127)). 34 arrived, 20 without. But 15 ended stopped short of an edge, and at five of those, steps down of 25 to 32 mm,
+the other side simply drove over.
+
+**What was wrong:** one limit of 24 mm for steps down, taken from what the curb sensors might call a drop. It is not what the cart can take, and the curb sensors do their own stopping.
+
+**The limits now,** for the redrawn cart in `params/cart.yaml`, simulation only:
+
+| | Limit | Why |
+| --- | --- | --- |
+| Step up | 20 mm (`edge_climbs`), as before | casters, small front wheels and drive wheels jam above it ([CAD's drives](../2026-12-30-cad-buy-once/tipping_and_edges.md#slab-edges)) |
+| Step down over the whole walk | **40 mm** (`edge_drops`), was 24 | see the next table |
+| Step down that ends on the walk, no room beside it | 24 mm, as before | one side stands low, the other high: of 240 drives for each height 3 to 20 in 100 hung at the low part's border, at any height |
+| Step down into a sunken slab or a gutter that comes up again by more than 18 mm | 20 mm | it would roll in and not get out |
+
+Driven off a step in MuJoCo ([`steps_down.py`](steps_down.py)): slopes to 1:12, 40 degrees askew, grip 0.4 to 0.9, 5 kg of badly placed food, hard braking with the wheels
+on both sides of the edge and on again from a stand, two hardnesses of contact.
+
+| Step down | Got off it | Largest tilt |
+| --- | --- | --- |
+| 15 to 40 mm | 1,200 of 1,200 | 8 degrees |
+| 50 mm | 200 of 200 | 10 degrees |
+| 60 mm | 163 of 200, the rest hung at it | 12 degrees |
+| 80 mm | 111 of 200, the rest hung at it | 17 degrees |
+
+None tipped. In a second set with everything bad at once (1:12 downhill, badly placed food, hard braking) 40 mm gave 9 degrees. The cart before the redraw does the same.
+
+**It must not roll into a hole.** The first checker found that: the ordinary sidewalk slab that has sunk by 3 cm. The cart rolls in and hangs at the far edge. So `sunken.py` asks, once a step down is
+found, whether a step up behind it is needed to explain the ground. A ramp explains it better? Then it is none.
+
+| Made-up drives with rough, sloping ground and people ([`sunken_drives.py`](sunken_drives.py)) | |
+| --- | --- |
+| Slabs sunk by 27 to 40 mm, 0.3 to 2.5 m long: a wall until the end | 62 of 65 |
+| Single steps down of 22 to 38 mm: no wall | 99 of 100 |
+
+**In the whole chain,** with Nav2 and the exam's people and sensors, pieces of about 20 to 35 m:
+
+| | Today's code | This, before the repair | Now |
+| --- | --- | --- | --- |
+| The 9 stretches of the 60 trips where it stopped at a step down (the exam's cart): got past | not driven in pieces | 0 of 9 | **8 of 9,** 16 of 16 drives; the ninth loses its place before the step |
+| 20 fresh steps down of 22 to 49 mm over the whole walk (redrawn cart): arrived | 14 | 6 | **14** |
+| 16 more, 22 to 36 mm | 11 | not driven | **11** |
+| 10 fresh steps, up or down, on one half of the walk: arrived | 8 | not driven | 8 |
+| 6 sunken slabs of 28 to 33 mm, 1 to 2 m long | 4 hung at the far edge, 1 got over, 1 stopped before it | not driven | **5 stopped before it,** 1 rolled in |
+
+**What still stops it, of the 15 trips.** Six are steps up of 31 to 58 mm over the whole walk: 8315, 8317, 8319, 8328, 8352, 8358. **No steering saves those.** Four are too high for that cart at any speed, the
+other two are a matter of luck with the grip. They need a smoother route or a person. The other nine were eight steps down and one that was not there: two crossing edges, 20 mm up and 15 down, read as one of 33 mm.
+Eight of these nine are passed now, among them two edges that cross, 43 mm together (8311). The ninth is 8309.
+
+**Not touched:** the curb sensors' drop-off stop, the safety monitor, the collision monitor. Above about 34 mm the curb sensors often stop the cart at a step down, with this program or without.
+
+**Who tried to break it:** two more agents. The first found the sunken slab and that a step of 60 mm can hang the cart on hard ground (40 keeps its margin). In about 3,000 drives nothing tipped it but
+shoves of 100 N. The second made the check for sunken slabs miss 38 of 100 on rough, askew ground and see one in short ramps; both are repaired, with its own drives as the measure.
+
+**Still wrong:** a sunken slab longer than 2.5 m is seen only from inside. One of six in the whole chain was seen too late. A ramp of 30 cm or shorter behind a step looks like a step up. A half step with less than 0.5 m of level
+walk beside it counts as a whole one.
 
 ## What was tried
 
@@ -102,6 +157,7 @@ a 2 cm board on the floor 3 m ahead, and look at `/nav/edges_seen`.
 
 ```bash
 cd cart_navigation && python -m pytest -q test/test_slab_edges.py
+python docs/reports/2026-12-30-slab-edges/sunken_drives.py slab 600 635     # from the repository's top folder
 # RUN: the exam's recorded trips. CHECKOUT: with slab_edges "true" and edge_climbs "0.028" as defaults in navigation.launch.py, for the exam's cart
 bash exam/quick.sh RUN --out OUT --repo CHECKOUT --jobs 2 --trips 7102 7115 7124 7135 7144 7148
 ```
