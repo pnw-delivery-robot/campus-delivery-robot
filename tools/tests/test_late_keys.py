@@ -180,6 +180,28 @@ def test_who_answers_for_the_laptop(tmp_path):
 
 
 # ---- the real program
+class SlowLaptop(Laptop):
+    """Its link needs a moment for the keys it has already picked up"""
+    @staticmethod
+    def _due(queue, now):
+        keys = list(Laptop._due(queue, now))
+        time.sleep(.05)
+        return keys
+
+
+def test_a_closed_laptop_types_into_nobody_elses_file(tmp_path):
+    """Before: a key still on its way went into the file that got the closed terminal's number, now and then a piece of the next test's pretend ROS. The program then ended with an error"""
+    laptop = SlowLaptop()
+    laptop.hold("w")
+    time.sleep(.2)
+    laptop.close()
+    files = [(tmp_path / str(i)).open("w") for i in range(5)]
+    time.sleep(.3)
+    for file in files:
+        file.close()
+    assert [Path(file.name).read_text() for file in files] == [""] * 5
+
+
 def with_pretend_ros(folder):
     """The environment for a program that finds ROS in `folder`"""
     for file, text in ROS.items():
