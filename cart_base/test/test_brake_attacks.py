@@ -134,3 +134,14 @@ def test_a_brake_that_creeps_or_soon_lets_go_does_not_hold(what):
     c = BrakedCart(board=Tires).ready()
     vars(c.board).update(what)
     assert "LEFT BRAKE DOES NOT HOLD" in c.start()
+
+
+def test_a_command_that_comes_before_the_word_of_the_start_is_not_a_person():
+    """Start is pressed, and Nav2's first commands overtake hand_drive's word: they neither drive the cart nor make the test refuse a cart that rolls"""
+    c = cart()
+    c.ask = (.5, 0.0)
+    c.run(.1)
+    c.who = "auto"
+    c.run(.3)
+    assert c.w.test and c.w.brakes != "not tested: let the cart stand first, then press Start again", c.w.words()
+    assert abs(c.board.way) < .01

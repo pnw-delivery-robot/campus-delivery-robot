@@ -187,8 +187,8 @@ def test_a_wheel_sensor_that_dies_while_the_brakes_are_clamped_is_no_pass():
     assert c.w.passed_at is None and c.farthest < .15
 
 
-def test_somebody_who_leans_on_the_cart_during_the_push_makes_no_bad_brake_good():
-    """The casters or a hand hold it only while the brakes are clamped: the push afterwards shows it, or it turns easily again and the doubt stays"""
+def test_somebody_who_leans_on_the_cart_from_the_push_on_makes_no_bad_brake_good():
+    """The casters or a hand begin to hold it while the brakes are clamped: the push afterwards shows it. A hand that lets go before that is NOT seen"""
     g = random.Random(3)
     for n in range(6):
         c = cart(seed=n)

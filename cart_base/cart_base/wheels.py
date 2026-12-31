@@ -29,6 +29,7 @@ EVERY = 0.02            # s between two pulses given while the board is being as
 OLD = 600.0             # s that a passed test of the brakes counts. A guess: about one trip
 WARM = 2.0              # s after the green button before the brakes are tested: C1 is full then
 SAID = 0.5              # s that a word of hand_drive or of the safety monitor counts
+WORDS = 0.15            # s, three words of hand_drive: a command without a thumb on the gamepad may have come before the word "auto" that belongs to it
 LATE = 0.5              # s after the lock in which a command may still be Nav2's last one, on its way through mux and safety monitor
 ROLLS = 0.02            # m/s: a cart that rolls faster is not reset
 
@@ -91,7 +92,8 @@ class Wheels:
         self.state, self.not_ready, self.start_at, self.heard_zero = State(), ["not tried yet"], -math.inf, False
         self.test, self.passed_at, self.bad, self.brakes = None, None, False, "not tested"         # bad: a brake does not hold. brakes: words
         self.auto, self.go, self.mode_at, self.clear_at = False, False, -math.inf, -math.inf      # go: this press of Start came after a good test
-        self.hand, self.refused_at = False, -math.inf   # hand: a thumb is on the gamepad's button. refused_at: when the autopilot last had the cart without go
+        self.hand, self.refused_at, self.moves_at = False, -math.inf, math.inf     # hand: a thumb is on the gamepad's button. refused_at: when the autopilot
+                                                        # last had the cart without go. moves_at: since when /cmd_vel wants it to move
 
     # ---- what comes in
     def command(self, v: float, w: float) -> None:
@@ -99,8 +101,9 @@ class Wheels:
         if not self.drive:
             return
         now = self.clocks()[1]
-        person = not self.auto and now - self.mode_at < SAID and (self.hand or now - self.refused_at > LATE)
-        if self.test and person and not v == w == 0:
+        self.moves_at = math.inf if v == w == 0 else min(self.moves_at, now)
+        person = not self.auto and now - self.mode_at < SAID and (self.hand or now - self.moves_at > WORDS and now - self.refused_at > LATE)
+        if self.test and person:
             self.test.stop("somebody drove meanwhile")
         self.heard_zero = self.heard_zero or v == w == 0
         may = self.heard_zero and not self.bad and not self.test and (person or self.go)

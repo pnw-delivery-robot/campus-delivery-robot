@@ -4,9 +4,11 @@ A push against a clamped brake says nothing alone: casters that stand askew hold
   1. brakes OPEN, the other motor holding its wheel: the push grows until this wheel has turned 7 degrees, 12 mm of road. The current that took is `peak`: slope,
      load, casters, friction, all of it. No turn: the test can't tell, and the cart does not start. A wheel sensor that is dead ends here.
   2. both brakes CLAMPED by relay K10: the same push, and LOAD more. The wheel must stand. If its brake were dead, it would turn long before.
-  3. brakes OPEN again: it turns again, as easily as before. So the sensor still lives and nothing else held the wheel meanwhile.
+  3. brakes OPEN again: it turns again, as easily as before. So the sensor still lives and nothing that is still there held the wheel meanwhile.
+The left side to its end, then the right one: a push on one wheel turns the casters so that the other wheel is harder to turn.
+NOT SEEN: a hand that holds the cart back only while the brakes are clamped, and lets go before 3. Hence "hands off". Nor how a brake holds backwards.
 LOAD is what the brake has shown to hold, whatever the slope and the cargo: 1.36 A, 1.4 N.m by the motor's sheet (1.0 to 1.65 with its spread and a reading 10 % off).
-A loaded cart on 1:12 needs 1.0 of each brake. A healthy one has 1.7 to 2.4, so the push does not make it slip.
+A loaded cart on 1:12 needs 1.0 of each brake. A healthy one has 1.8 to 2.4, so the push does not make it slip; one below 1.8 may be called dead.
 
 Forward only, never back. In all the cart moves some centimetres. BrakeTest only thinks: wheels.py runs it, right after each tick of the driver.
 """
@@ -44,7 +46,7 @@ class Limits:
     ohm_most: float = 1.8       # of a warm motor, with a reading 10 % low
     ohm: tuple = (0.9, 2.4)     # volts x duty over amps, standing: outside, the current reading or the motor is not what it should be
     unseen: float = 1.0         # V that a push takes more than a standing motor explains: it turns, and the wheel sensor says it stands
-    fast: float = 0.25          # m/s: no push gives that
+    fast: float = 0.16          # m/s: no push gives that, 0.11 was the most in 240 pretend carts
     way: float = 0.9            # rad in all, 9 cm
     blind: int = 2              # ticks in a row that may lack a reading
     all: float = 45.0           # s
@@ -154,12 +156,12 @@ class BrakeTest:
         return None
 
     def _needs(self, side):
-        """A that turn this wheel while its brake is open"""
-        return sum(self.peaks[side][-2:]) / len(self.peaks[side][-2:])
+        """A that turn this wheel while its brake is open: the last push, because casters that come round turn easier each time"""
+        return self.peaks[side][-1]
 
     def _stuck(self, name, kind):
         self.stop(f"the {name} wheel does not turn although its brake is open: casters askew, something against the wheel, a brake that does not let go, or a dead "
-                  "wheel sensor. Drive the cart a metre straight ahead by hand, then press Start again" if kind == "open" else
+                  "wheel sensor. Set the casters straight, by lifting that end or a metre straight ahead by hand, then press Start again" if kind == "open" else
                   f"the {name} wheel turned less easily after the test than before, so it does not count. Press Start again")
 
     def _clamped(self, t, s, coils, name, x, amps):
