@@ -41,6 +41,8 @@ TYRE_GUARD = (110.0, 2.0)              # soft side of the hook-and-loop, stuck o
 PANEL_CUT = (28.0, 20.0)               # the switch panel's lower front corner is cut away, along x and up: 25 mm to the turning tyre, room for a finger to go free
 GPS_LIGHT = 28.0                       # where the middles of its four lightening holes are, along and across
 GPS_SCREWS = (0.0,)                    # y of the screws through the GPS plate into the mast's end: one bore in a 20 x 20 rail, tapped M6
+AIR_OUT = 14.0                          # height of the Pi cover's windows under its roof
+REAR_NOTCHES = ((40.0, 30.0, 18.0), (-111.0, 30.0, 36.0))       # in the lid's rear wall, y, width, height: the stop button's cable from the mast; the big minus wire (wire 4) from the fuse block's rear stud, which stands 1 mm from the wall
 LID_NOTCH = (-205.0, 40.0, 15.0)       # cable notch low in the lid's left wall: middle x, length, height (Electrical: 40 x 15, the Pi's trunk). The one on the right went on 30 Dec: the contactor stands there
 REAR_LIGHT = (560.0, -33.0, 19.0)      # the rear light on its small plate on the rear mast: z, y of its middle, hole (Optronics MCL10RKB, grommet)
 REAR_LIGHT_PLATE = (-52.0, 10.0, 44.0) # that plate: from y, to y, height. Two M5 into the mast's rear slot
@@ -137,9 +139,9 @@ def switch_panel():
     (x, z), (w, deep, h) = s["main_switch"], power["main_switch"]["size"]
     out.append(part(box(w, deep, h, x, y1 + deep / 2, z), style.BLACK, "main_switch"))
     out.append(part(bd.Pos(x, y1 - 10, z) * turn * bd.Cylinder(4, 20), style.BLACK, "main_switch_toggle"))
-    w, deep, tall = power["panel_button"]["size"]
+    w, _, tall = power["panel_button"]["size"]
     for (x, z), name, colour in zip(s["buttons"], ("panel_restart", "panel_release"), ("#2E9E4F", style.BLACK)):
-        body = box(w, deep - 15, tall, x, y1 + (deep - 15) / 2, z)
+        body = box(w, power["panel_button"]["behind_panel"][name], tall, x, y1 + power["panel_button"]["behind_panel"][name] / 2, z)
         out.append(part(body, style.BOXGREY, f"{name}_body"))
         out.append(part(bd.Pos(x, y1 - PANEL_T - 6, z) * turn * bd.Cylinder(20 if name == "panel_release" else 14.5, 12), colour, name))
     if later_part("headlights"):
@@ -165,8 +167,8 @@ def rear_light_plate():
 
 
 def splash_covers():
-    """Five open-bottom covers of 4 mm corrugated plastic, DRAFT like the lid: over the Raspberry Pi and its 5 V converter, the 3D LiDAR's
-    converter, the GPS receiver's board, the radio stop's board, and the Jetson. Plastic, never metal: the Pi's Bluetooth antenna is under the first. Its wall on the cart's middle side is open low down for the USB,
+    """Four open-bottom covers of 4 mm corrugated plastic, DRAFT like the lid: over the Raspberry Pi and its 5 V converter, the 3D LiDAR's
+    converter, the GPS board with the radio stop's board, and the Jetson. Plastic, never metal: the Pi's Bluetooth antenna is under the first. Its wall on the cart's middle side is open low down for the USB,
     Ethernet and pin cables, so a socket stays reachable with the cover on; a strap through two floor slots holds it. Returns label -> shape."""
     c = load_components()
     floor = params.mm(params.load()["body"]["frame"]["z_min"]) + RAIL + hf.FLOOR_T
@@ -174,27 +176,30 @@ def splash_covers():
     t = COVER_T
     pi = box(x1 - x0, y1 - y0, high, (x0 + x1) / 2, (y0 + y1) / 2, floor + high / 2) - box(x1 - x0 - 2 * t, y1 - y0 - 2 * t, high, (x0 + x1) / 2, (y0 + y1) / 2, floor + high / 2 - t)
     px, _, _ = c["layout"]["pi5"]["at"]
-    pi -= box(64, 3 * t, 2 * 24, px, y0, floor)                 # cables out towards the cart's middle: 64 wide, 24 high, open below
+    pi -= box(64, 3 * t, 2 * 30, px, y0, floor)                 # cables out towards the cart's middle: 64 wide, 30 high for a plug in the upper USB row, open below
     pi -= box(3 * t, 30, 2 * 12, x0, c["layout"]["dcdc_5v"]["at"][1], floor)      # the 12 V wire in, at the rear
     pi -= box(3 * t, 40, 2 * 12, x1, (y0 + y1) / 2, floor)      # the wires to the curb sensors and the IMU, at the front
+    for x in (x1, x0):                                          # warm air out: windows under the roof, front and rear. Closed at the top, the air under it would be about 46 K warmer than outside (Electrical's sum, 31 Dec 2026)
+        pi -= box(3 * t, y1 - y0 - 6 * t, AIR_OUT, x, (y0 + y1) / 2, floor + high - t - AIR_OUT / 2)
     (lx, ly, _), (sx, sy, sz) = c["layout"]["dcdc_l2"]["at"], c["power"]["dcdc_l2"]["size"]
     l2 = box(sx + 20, sy + 20, sz + 16, lx, ly, floor + (sz + 16) / 2) - box(sx + 20 - 2 * t, sy + 20 - 2 * t, sz + 16, lx, ly, floor + (sz + 16) / 2 - t)
     for sgn in (1, -1):
         l2 -= box(3 * t, 16, 2 * 10, lx + sgn * (sx + 20) / 2, ly, floor)
+        l2 -= box(3 * t, sy + 20 - 4 * t, 6, lx + sgn * (sx + 20) / 2, ly, floor + sz + 16 - t - 3)
     out = {}
-    (gx, gy, _), (sx, sy, sz) = c["layout"]["gnss"]["at"], c["sensors"]["gnss"]["place"]
-    gps = box(sx, sy, sz, gx, gy, floor + sz / 2) - box(sx - 2 * t, sy - 2 * t, sz, gx, gy, floor + sz / 2 - t)
-    gps -= box(3 * t, sy - 6 * t, 2 * 18, gx + sx / 2, gy, floor)       # USB cable out at the front, open below
+    (_, gy, _), (_, gwide, ghigh) = c["layout"]["gnss"]["at"], c["sensors"]["gnss"]["place"]
     (rx, ry, _), (sx, sy, sz) = c["layout"]["radio_stop"]["at"], c["power"]["radio_stop"]["size"]
-    x0, x1, high = rx - sx / 2 - 18, rx + sx / 2 + 6, sz + 8                        # 14 mm for the five wires behind its terminals; 2 mm of air elsewhere
-    radio = box(x1 - x0, sy + 12, high, (x0 + x1) / 2, ry, floor + high / 2) - box(x1 - x0 - 2 * t, sy + 12 - 2 * t, high, (x0 + x1) / 2, ry, floor + high / 2 - t)
-    radio -= box(3 * t, 24, 2 * 10, x0, ry - sy / 2 + 14, floor)                    # its wires in, at the rear
+    x0, x1, high = rx - sx / 2 - 18, rx + sx / 2 + 6, max(ghigh, sz + 8)            # 14 mm for the five wires behind the radio board's terminals; 2 mm of air elsewhere
+    y0, y1 = gy - gwide / 2, ry + sy / 2 + 6                                        # one cover over the GPS board and the radio board beside it: two until 31 Dec 2026
+    radio = box(x1 - x0, y1 - y0, high, (x0 + x1) / 2, (y0 + y1) / 2, floor + high / 2) - box(x1 - x0 - 2 * t, y1 - y0 - 2 * t, high, (x0 + x1) / 2, (y0 + y1) / 2, floor + high / 2 - t)
+    a, b = gy - 15, ry - sy / 2 + 26                                                # one window for the GPS board's USB and antenna leads and the radio board's wires, at the rear, open below
+    radio -= box(3 * t, b - a, 2 * 18, x0, (a + b) / 2, floor)                      # until 31 Dec 2026 the USB window was in front, 0.5 mm from the right curb sensor's block: no lead fits there
     (jx, jy, _), (sx, sy, sz) = c["layout"]["jetson"]["at"], hf.box_size("jetson")
     sx, sy, high = sx + t, sy + 2 * t + 1, sz + 25                                 # 20 of air over its fan
     jet = box(sx, sy, high, jx, jy, floor + high / 2) - box(sx - 2 * t, sy - 2 * t, high, jx, jy, floor + high / 2 - t)
     for sgn in (1, -1):
         jet -= box(3 * t, sy - 2 * t, 2 * (high - 3 * t), jx + sgn * sx / 2, jy, floor)     # both ends open under a lip: its fan breathes, its plugs stay reachable
-    for name, shape in (("cover_pi", pi), ("cover_l2", l2), ("cover_gps", gps), ("cover_radio", radio), ("cover_jetson", jet)):
+    for name, shape in (("cover_pi", pi), ("cover_l2", l2), ("cover_radio", radio), ("cover_jetson", jet)):
         shape.color, shape.label = bd.Color(style.BOXGREY, 0.3), name
         out[name] = shape
     return out
@@ -232,7 +237,7 @@ def cargo_block(K):
                 s -= bd.Pos(x, sy * 100, top - iz) * bd.Cylinder(d / 2, 2 * deep)
     out = [part(s, "#E8A0B8", "bucket_block"), part(box(x1 - x0, iy, BLOCK_TOP, (x0 + x1) / 2, 0, rim - BLOCK_TOP / 2), "#FFFDF2", "bucket_top_sheet")]
     wall = (params.mm(K["y"]) - iy) / 2
-    for i, (sy, z) in enumerate(((1, 60), (1, 160), (-1, 60), (-1, 160))):
+    for i, (sy, z) in enumerate(((1, 110), (-1, 110))):
         at = bd.Pos(x0 - 9.0, sy * iy / 2, top - iz + z) * bd.Rot(90 * sy, 0, 0)          # z points into the box
         out.append(part(at * bd.Pos(0, 0, 0.6) * (bd.Cylinder(7.5, 1.2) - bd.Cylinder(2.7, 1.2)), style.METAL, f"washer_blockstop_{i}"))
         out.append(part(at * bd.Pos(0, 0, 1.2 + 2.5) * (bd.Cylinder(4.6, 5) - bd.Cylinder(2.45, 5)), style.DARK, f"nut_blockstop_{i}"))
@@ -330,13 +335,14 @@ def lights_and_imu(sens, z0, z1):
 
 
 def battery_holders(z0):
-    """What holds the battery: four rail offcuts at its ends, two straps round it and under the floor."""
+    """What holds the battery: two rail offcuts behind it, the front post ahead of it, two straps round it and under the floor."""
     parts = []
     for i, s in enumerate(hf.battery_stops()):
         parts.append(part(s, style.ALU, f"battery_stop_{i}"))
     for i, (x, y) in enumerate(hf.stop_screws()):
         at, w = bd.Pos(x, y, z0 + RAIL), hf.WIDE_T
         parts.append(part(at * bd.Pos(0, 0, -w / 2) * (bd.Cylinder(7.5, w) - bd.Cylinder(2.7, w)), style.METAL, f"washer_stop_{i}"))
+        parts += sleeve_on_washer(f"stop_{i}", x, y, z0 + RAIL, hf.FLOOR_T, -1)
         parts.append(part(at * bd.Pos(0, 0, -w) * (bd.Cylinder(2.5, hf.STOP_SCREW, align=hf.ALIGN_MIN) + bd.Pos(0, 0, -1.375) * bd.Cylinder(4.75, 2.75)), style.DARK, f"screw_stop_{i}"))
     _, _, half, top = hf.battery()
     for i, x in enumerate(hf.STRAP_X):
@@ -346,8 +352,16 @@ def battery_holders(z0):
     return parts
 
 
+def sleeve_on_washer(name, x, y, z, long, up=1):
+    """A metal sleeve through soft sheet `long` thick, standing on a thin washer on the rail. `z`: where the sheet begins; up = 1: the rail is below, -1: above."""
+    (d, inner), (wide, hole, t, _) = hf.SLEEVE_M5, hf.SLEEVE_FOOT
+    low, high = (z, z + t) if up > 0 else (z + long - t, z)
+    return [part(bd.Pos(x, y, low + t / 2) * (bd.Cylinder(wide / 2, t) - bd.Cylinder(hole / 2, t)), style.METAL, f"washer_{name}_under"),
+            part(bd.Pos(x, y, high + (long - t) / 2) * (bd.Cylinder(d / 2, long - t) - bd.Cylinder(inner / 2, long - t)), style.METAL, f"sleeve_{name}")]
+
+
 def floor_and_tray_screws(floor_top):
-    """The screws of the floor and the tray, with their wide washers; the sleeves in the soft tray (all drawn since round 10, so the fit check sees them)."""
+    """The screws of the floor and the tray, with their wide washers; the sleeves in the soft sheets (all drawn since round 10, so the fit check sees them)."""
     parts = []
 
     def down(name, x, y, top_z, length):
@@ -357,13 +371,10 @@ def floor_and_tray_screws(floor_top):
         parts.append(part(bd.Pos(x, y, top_z + w) * (bd.Pos(0, 0, -length / 2) * bd.Cylinder(2.5, length) + bd.Pos(0, 0, 1.375) * bd.Cylinder(4.75, 2.75)), style.DARK, f"screw_{name}"))
     for i, (x, y, _) in enumerate(hf.floor_screws()):
         down(f"floor_{i}", x, y, floor_top, hf.FLOOR_SCREW)
-        parts.append(part(bd.Pos(x, y, floor_top - hf.FLOOR_T / 2) * (bd.Cylinder(hf.SLEEVE_M5[0] / 2, hf.FLOOR_T) - bd.Cylinder(hf.SLEEVE_M5[1] / 2, hf.FLOOR_T)), style.METAL, f"sleeve_floor_{i}"))
+        parts += sleeve_on_washer(f"floor_{i}", x, y, floor_top - hf.FLOOR_T, hf.FLOOR_T)
     for i, (x, y) in enumerate(hf.tray_screws()):
         down(f"tray_{i}", x, y, floor_top + hf.TRAY_T, hf.TRAY_SCREW)
-        long = hf.TRAY_T + hf.FLOOR_T                          # through both soft sheets, down to the rail
-        parts.append(part(bd.Pos(x, y, floor_top + hf.TRAY_T - long / 2) * (bd.Cylinder(hf.SLEEVE_M5[0] / 2, long) - bd.Cylinder(hf.SLEEVE_M5[1] / 2, long)), style.METAL, f"sleeve_tray_{i}"))
-    for i, (x, y) in enumerate(hf.roboclaw_holes()):
-        parts.append(part(bd.Pos(x, y, floor_top + hf.TRAY_T / 2) * (bd.Cylinder(hf.SLEEVE_M3[0] / 2, hf.TRAY_T) - bd.Cylinder(hf.SLEEVE_M3[1] / 2, hf.TRAY_T)), style.METAL, f"sleeve_rc_{i}"))
+        parts += sleeve_on_washer(f"tray_{i}", x, y, floor_top - hf.FLOOR_T, hf.TRAY_T + hf.FLOOR_T)          # through both soft sheets, down to the rail
     return parts
 
 
@@ -406,7 +417,8 @@ def cover():
             s -= box(40, 10, 5, x0 + 34 + 56 * i, -half, z + high - 14 - 12 * k)
     for y, wide in CABLE_NOTCHES:
         s -= box(10, wide, 36, x1, y, z)                     # 18 high, open below
-    s -= box(10, 30, 36, x0, 40, z)                          # the E-stop's cable, from the mast
+    for y, wide, tall in REAR_NOTCHES:
+        s -= box(10, wide, 2 * tall, x0, y, z)
     nx, nl, nh = LID_NOTCH
     s -= box(nl, 10, 2 * nh, nx, half, z)                    # low in the left wall, open below: the trunk to the Raspberry Pi
     s.color, s.label = bd.Color(style.BOXGREY, 0.25), "electronics_cover"
@@ -440,14 +452,14 @@ def build_parts():
             allowed[f"screw_bucket_{i}_{sy}"] = {f"nut_bucket_{i}_{sy}"}
         for side in ("left", "right"):
             allowed[f"screw_angle_{i}_{side}"] = {f"top_rail_{side}"}
-    for i in range(4):
+    for i in range(2):
         allowed[f"screw_blockstop_{i}"] = {f"nut_blockstop_{i}", "bucket"}          # the real wall is about 3 mm; the drawn one is the box's widest outside
     for i in range(3):
         allowed[f"screw_switch_{i}"] = {"lower_rail_right"}
     for i in range(8):
         allowed[f"standoff_{i}"] = {"floor_sheet", f"nut_standoff_{i}"}
-    for i in range(8):
-        allowed[f"screw_stop_{i}"] = {f"battery_stop_{i // 2}"}
+    for i in range(2):
+        allowed[f"screw_stop_{i}"] = {f"battery_stop_{i}"}
     rails = ("lower_cross_1", "lower_cross_0", "lower_cross_3", "lower_rail_left", "lower_rail_right")
     for i in range(len(hf.floor_screws())):
         allowed[f"screw_floor_{i}"] = set(rails)

@@ -4,8 +4,8 @@ The cart's shape is Python ([build123d](https://build123d.readthedocs.io/en/late
 `params/cart.yaml` as the simulation. Change a number in params, re-run, and the STEP file, the renders,
 the meshes and the design checks all follow. The simulator is Unity (D-022): its cart is built from primitives
 sized by `cart.json`, which `tools/unity_export.py` writes from the same params. The meshes below were for the
-Gazebo model, finalized at the tag `gazebo-final`. Adrian owns the mechanical design; this is the
-starting point he edits or replaces. **This is the newest drawing, and it is not ready to build:
+Gazebo model, finalized at the tag `gazebo-final`. Jih decides on the cart's shape and weight for now; this is the
+first version, for the team to change. **This is the newest drawing, and it is not ready to build:
 [the cart, explained](../docs/cart-explained.md).**
 
 ![The cart, CAD v2](renders/cart_iso.png)
@@ -69,7 +69,7 @@ python ../tools/unity_look/build_all.py    # the Unity campus and cart.json rebu
 | --- | --- |
 | Envelope (mast, antenna and bumper included) | 757 × 554 × 868 mm (756.5 long), inside 760 × 560 × 875; the bucket rim is at 607 mm. The length limit was 680 until 25 Dec: the anti-tip wheels stand ahead of the frame (provisional, D-031) |
 | Caster sweep | no caster touches the frame, a deck part or a driven wheel at any of 12 swivel angles |
-| Fit (since 2026-12-24) | none of 556 parts is inside another, every drawn screw and washer included; the same with corner brackets of 20 and of 30 mm legs |
+| Fit (since 2026-12-24) | none of 518 parts is inside another, every drawn screw and washer included; the same with corner brackets of 20 and of 30 mm legs |
 | Screw depth | 93 M5 screws stand 3.8 to 5.0 mm in their slots (limits 3.5 and 5.5; the slot itself is not measured yet) |
 | Taking apart | the battery; the draft lid, then the electronics tray, come out with the bucket and its two angles in place |
 | Adjusts (since 2026-12-30) | battery stops, 3D LiDAR, E-stop, curb sensors and box, moved as far as the build guide says: nothing touches. The 20 Ah battery fits too |
@@ -77,8 +77,8 @@ python ../tools/unity_look/build_all.py    # the Unity campus and cart.json rebu
 | Ground clearance | 45 mm under the anti-tip arms (needs ≥ 40); 66 mm under the rest; the anti-tip wheels themselves are 32 mm up |
 | Anti-tip wheels (since 2026-12-25, provisional; stronger since the ninth round) | 51 × 22 mm acetal discs of our own, axle at x 216, y ±181.4, z 57; they touch at 8.5° nose-down; 13.8 mm left at the foot of a 1:12 ramp (needs ≥ 8); the foam is 15 mm ahead of the wheels, arms and bar (needs 15) and is what meets a 15 cm kerb; the 2D LiDAR's plane is 71 mm over the arms, the curb sensors' beams pass 15.4° clear of them, the camera's kept place 29.3°; the 3D LiDAR sees them, inside the footprint; 5.1 mm round the drive tyres, 5.6 round the anti-tip wheels, 16.0 round the casters at any angle; nothing in front of the switch panel. **One arm alone at 800 N up and 480 N sideways, by hand: every factor must be ≥ 1.5 (least 1.69, the web's four slot screws before one slips, the only joint by friction, 3.67 on the slot's lip after; 1.98 the M8 axle screw); the wheel's static strength must be ≥ 1.4 × 800 N (1,760 N by our sum, no maker's rating: 2.20).** Rolling it stands about 100 N, far under the peak. The linear FEA is in `docs/reports/2026-12-25-cad-round-9/` |
 | Bucket | 26.4 L outside; about 12.4 L for food, behind the foam block |
-| Cut files, build order, lists, sheets, lifting, the guide's numbers (since 2026-12-26) | `check_all.py`: 13 DXFs read back, every cut-out counted, least material 2.1 mm in metal and 3.3 in plastic; a driver reaches 176 of 184 screw heads in build order, the other eight have no head drawn; 230 list lines against 556 drawn parts; ten bars give every rail; the sheets to buy hold every piece with 3 mm gaps; lifted by the bucket at 2 g the least factor is 16 |
-| Weight | 20.57 kg on paper with rubber casters, limit 23.0 (D-032); nothing weighed. What this weight does to brakes, motors and tipping: `docs/reports/2026-12-30-cad-buy-once/` |
+| Cut files, build order, lists, sheets, lifting, the guide's numbers (since 2026-12-26) | `check_all.py`: 13 DXFs read back, every cut-out counted, least material 2.1 mm in metal and 3.3 in plastic; a driver reaches 169 of 177 screw heads in build order, the other eight have no head drawn; 230 list lines against 556 drawn parts; ten bars give every rail; the sheets to buy hold every piece with 3 mm gaps; lifted by the bucket at 2 g the least factor is 16 |
+| Weight | 20.32 kg on paper with rubber casters, limit 23.0 (D-032); nothing weighed. What this weight does to brakes, motors and tipping: `docs/reports/2026-12-30-cad-buy-once/` |
 | Static tip-over, sideways | 42.2° (from params masses, not weighed; with badly placed cargo and casters turned in about 28°, `tools/gen_model.py`) |
 
 Fit and cable lengths of the deck parts are checked by `tools/placement_eval.py`; forward tip under braking by

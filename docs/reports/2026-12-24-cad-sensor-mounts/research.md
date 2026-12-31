@@ -8,7 +8,7 @@ Read 2026-12-24 from the makers' own drawings unless a line says otherwise. Mill
 | --- | --- | --- | --- | --- |
 | Outer size | 55.6 x 55.6 x 41.3 | 91 wide, 28 high, 17.5 deep | 12.7 x 17.8 board, 1.02 thick, 2.2 with parts | 75 dia. at the base x 65 high |
 | Mass | 110 g | 61 g | 0.5 g without pins | 230 g |
-| Screw holes | 4 x M2.5, **at most 4 deep**, 43 x 43 square | 2 x M4, 6.5 deep, 75 apart, 18.5 above its bottom, on the back; one 1/4"-20, 6 deep, on the bottom, off centre | 2 holes 2.2 dia. (M2 or #2), 12.8 apart by the edge distances (Pololu's page says 0.5 in, 12.7), 2.5 from the edges, both along the long side without pins | 4 x M3, 6 deep, on a 51 circle, 90 deg apart, 22.5 deg off the outlet line |
+| Screw holes | 4 x M2.5, **at most 4 deep**, 43 x 43 square | 2 x M4, 6.5 deep, 75 apart, 18.5 above its bottom, on the back; one 1/4"-20, 6 deep, on the bottom, off centre | 2 holes 2.2 dia. (M2 or #2), 12.8 apart by the edge distances (Pololu's page says 0.5 in, 12.7), 2.5 from the edges, both along the long side without pins | 4 x M3, 6 deep, on a 51 circle, 90 deg apart; seen from below, the nearest is 22.5 deg counterclockwise of the cable outlet (page 8). The unit's +X points away from the outlet (page 10) |
 | Where it "sees" from | laser 29.8 above its base | lenses 19 above its bottom (not 14, the middle) | chip centre 8.9 from the short edges, 6.9 from the pin edge | 44.5 above its base |
 | Cable | from one side near the base, XH2.54-5P plug; the UART-to-USB board is separate | USB-C on the **bottom** face | 7 pins at 2.54 along one long side | from the rim at the base: power, RJ45 and a 4-pin plug |
 | Air temperature | -10 to 40 C | about 40 C at most at full load | not read | -10 to 50 C, base at most 85 C |

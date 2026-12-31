@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="304.8mm" height="621.6mm" viewBox="0 -12 304.8 621.6" font-family="Arial, sans-serif">
+<rect x="0" y="-12" width="304.8" height="621.6" fill="#fff"/><text x="2" y="-4" font-size="5">1/8 x 12 x 24 in. Waterjet: which plate is which. Red: cut on the first day. Blue: hole cut small, finished by hand. Green: the zero marks</text>
+<rect x="0" y="0" width="304.8" height="609.6" fill="#f4f6f8" stroke="#888" stroke-width="0.5"/>
+<rect x="15.0" y="15.0" width="274.8" height="579.6" fill="none" stroke="#bbb" stroke-width="0.3" stroke-dasharray="3 2"/>
+<circle cx="7.50" cy="602.10" r="1.5" fill="#fff" stroke="#1e8449" stroke-width="0.7"/><text x="10.5" y="603.5" font-size="4" fill="#1e8449">zero 1</text>
+<circle cx="297.30" cy="602.10" r="1.5" fill="#fff" stroke="#1e8449" stroke-width="0.7"/><text x="300.3" y="603.5" font-size="4" fill="#1e8449">zero 2</text>
+<circle cx="7.50" cy="69.60" r="1.5" fill="#fff" stroke="#1e8449" stroke-width="0.7"/><text x="10.5" y="71.0" font-size="4" fill="#1e8449">zero 3</text>
+<path d="M184.00 487.60L18.00 487.60A3.00 3.00 0 0 0 15.00 490.60L15.00 502.60A3.00 3.00 0 0 0 18.00 505.60L85.46 505.60A3.00 3.00 0 0 1 87.90 506.85L150.10 593.35A3.00 3.00 0 0 0 152.54 594.60L184.00 594.60A3.00 3.00 0 0 0 187.00 591.60L187.00 490.60A3.00 3.00 0 0 0 184.00 487.60Z" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<circle cx="169.00" cy="566.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="169.00" cy="522.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="177.00" cy="495.60" r="3.20" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="147.00" cy="495.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="137.00" cy="525.60" r="18.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="107.00" cy="495.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="67.00" cy="495.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="27.00" cy="495.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<text x="101.0" y="591.6" font-size="4" text-anchor="middle" fill="#c0392b">antitip web</text>
+<path d="M184.00 377.60L18.00 377.60A3.00 3.00 0 0 0 15.00 380.60L15.00 392.60A3.00 3.00 0 0 0 18.00 395.60L85.46 395.60A3.00 3.00 0 0 1 87.90 396.85L150.10 483.35A3.00 3.00 0 0 0 152.54 484.60L184.00 484.60A3.00 3.00 0 0 0 187.00 481.60L187.00 380.60A3.00 3.00 0 0 0 184.00 377.60Z" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<circle cx="169.00" cy="456.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="169.00" cy="412.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="177.00" cy="385.60" r="3.20" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="147.00" cy="385.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="137.00" cy="415.60" r="18.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="107.00" cy="385.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="67.00" cy="385.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="27.00" cy="385.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<text x="101.0" y="481.6" font-size="4" text-anchor="middle" fill="#c0392b">antitip web</text>
+<path d="M18.00 374.60L122.00 374.60A3.00 3.00 0 0 0 125.00 371.60L125.00 314.21A3.00 3.00 0 0 1 128.93 311.36L148.75 317.81A3.00 3.00 0 0 0 152.58 315.73L155.90 303.33A3.00 3.00 0 0 0 153.78 299.65L106.61 287.02A3.00 3.00 0 0 0 103.33 288.27L60.89 353.24A3.00 3.00 0 0 1 58.38 354.60L18.00 354.60A3.00 3.00 0 0 0 15.00 357.60L15.00 371.60A3.00 3.00 0 0 0 18.00 374.60Z" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<circle cx="145.39" cy="307.76" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="111.59" cy="298.70" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="100.00" cy="337.60" r="18.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="107.00" cy="364.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="27.00" cy="364.60" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<text x="85.5" y="371.6" font-size="4" text-anchor="middle" fill="#c0392b">l2 cheek</text>
+<path d="M102.69 280.91L102.69 176.91A3.00 3.00 0 0 0 99.69 173.91L42.30 173.91A3.00 3.00 0 0 1 39.45 169.99L45.89 150.17A3.00 3.00 0 0 0 43.81 146.34L31.41 143.02A3.00 3.00 0 0 0 27.74 145.14L15.10 192.30A3.00 3.00 0 0 0 16.36 195.59L81.33 238.03A3.00 3.00 0 0 1 82.69 240.54L82.69 280.91A3.00 3.00 0 0 0 85.69 283.91L99.69 283.91A3.00 3.00 0 0 0 102.69 280.91Z" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<circle cx="35.85" cy="153.52" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="26.79" cy="187.33" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="65.69" cy="198.91" r="18.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="92.69" cy="191.91" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="92.69" cy="271.91" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<text x="58.8" y="280.9" font-size="4" text-anchor="middle" fill="#c0392b">l2 cheek</text>
+<path d="M21.00 139.91L71.00 139.91A6.00 6.00 0 0 0 77.00 133.91L77.00 35.91A6.00 6.00 0 0 0 71.00 29.91L21.00 29.91A6.00 6.00 0 0 0 15.00 35.91L15.00 133.91A6.00 6.00 0 0 0 21.00 139.91Z" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<circle cx="69.56" cy="94.67" r="1.70" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="56.00" cy="130.91" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="55.76" cy="61.36" r="1.70" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="56.00" cy="38.91" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="36.00" cy="130.91" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="46.00" cy="84.91" r="18.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="36.24" cy="108.47" r="1.70" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="36.00" cy="38.91" r="2.65" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="22.44" cy="75.16" r="1.70" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<text x="46.0" y="136.9" font-size="4" text-anchor="middle" fill="#c0392b">l2 plate</text>
+<path d="M205.69 263.91L205.69 203.91L185.69 183.91L125.69 183.91L105.69 203.91L105.69 263.91L125.69 283.91L185.69 283.91L205.69 263.91Z" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<circle cx="127.69" cy="261.91" r="12.70" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="183.69" cy="261.91" r="12.70" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="127.69" cy="205.91" r="12.70" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="155.69" cy="203.91" r="3.23" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="183.69" cy="205.91" r="12.70" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<text x="155.7" y="280.9" font-size="4" text-anchor="middle" fill="#c0392b">gps plate</text>
+<path d="M213.69 207.91A5.00 5.00 0 0 0 208.69 212.91L208.69 278.91A5.00 5.00 0 0 0 213.69 283.91L279.69 283.91A5.00 5.00 0 0 0 284.69 278.91L284.69 212.91A5.00 5.00 0 0 0 279.69 207.91L213.69 207.91Z" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<circle cx="259.69" cy="274.91" r="3.23" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<text x="246.7" y="280.9" font-size="4" text-anchor="middle" fill="#c0392b">estop plate</text>
+<path d="M213.00 309.60A5.00 5.00 0 0 0 208.00 304.60L164.00 304.60A5.00 5.00 0 0 0 159.00 309.60L159.00 369.60A5.00 5.00 0 0 0 164.00 374.60L208.00 374.60A5.00 5.00 0 0 0 213.00 369.60L213.00 309.60Z" fill="#fff" stroke="#c0392b" stroke-width="0.4"/>
+<circle cx="206.00" cy="311.60" r="2.50" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="202.00" cy="323.60" r="2.50" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="194.00" cy="331.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="166.00" cy="311.60" r="2.50" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="178.00" cy="331.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="202.00" cy="355.60" r="2.50" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="194.00" cy="347.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="206.00" cy="367.60" r="2.50" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="186.00" cy="339.60" r="6.00" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="178.00" cy="347.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="170.00" cy="355.60" r="2.50" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="166.00" cy="367.60" r="2.50" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<text x="186.0" y="371.6" font-size="4" text-anchor="middle" fill="#c0392b">FIRST: motor plate</text>
+<path d="M221.00 320.60A5.00 5.00 0 0 0 216.00 325.60L216.00 369.60A5.00 5.00 0 0 0 221.00 374.60L281.00 374.60A5.00 5.00 0 0 0 286.00 369.60L286.00 325.60A5.00 5.00 0 0 0 281.00 320.60L221.00 320.60Z" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<circle cx="223.00" cy="327.60" r="2.50" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="235.00" cy="331.60" r="2.50" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="243.00" cy="339.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="223.00" cy="367.60" r="2.50" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="243.00" cy="355.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="267.00" cy="331.60" r="2.50" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="259.00" cy="339.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="279.00" cy="327.60" r="2.50" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="251.00" cy="347.60" r="6.00" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="259.00" cy="355.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="267.00" cy="363.60" r="2.50" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="279.00" cy="367.60" r="2.50" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<text x="251.0" y="371.6" font-size="4" text-anchor="middle" fill="#c0392b">motor plate</text>
+<path d="M195.00 534.60A5.00 5.00 0 0 0 190.00 539.60L190.00 589.60A5.00 5.00 0 0 0 195.00 594.60L255.00 594.60A5.00 5.00 0 0 0 260.00 589.60L260.00 539.60A5.00 5.00 0 0 0 255.00 534.60L195.00 534.60Z" fill="#fff" stroke="#c0392b" stroke-width="0.4"/>
+<circle cx="197.00" cy="544.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="209.00" cy="548.60" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="218.79" cy="541.42" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="197.00" cy="584.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="208.03" cy="581.57" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="241.00" cy="548.60" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="253.00" cy="544.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="225.00" cy="564.60" r="8.00" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="241.00" cy="580.60" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="248.18" cy="570.81" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="253.00" cy="584.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<text x="225.0" y="591.6" font-size="4" text-anchor="middle" fill="#c0392b">FIRST: brake plate</text>
+<path d="M195.00 424.60A5.00 5.00 0 0 0 190.00 429.60L190.00 479.60A5.00 5.00 0 0 0 195.00 484.60L255.00 484.60A5.00 5.00 0 0 0 260.00 479.60L260.00 429.60A5.00 5.00 0 0 0 255.00 424.60L195.00 424.60Z" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<circle cx="197.00" cy="434.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="209.00" cy="438.60" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="218.79" cy="431.42" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="197.00" cy="474.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="208.03" cy="471.57" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="241.00" cy="438.60" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="253.00" cy="434.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="225.00" cy="454.60" r="8.00" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="241.00" cy="470.60" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="248.18" cy="460.81" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="253.00" cy="474.60" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<text x="225.0" y="481.6" font-size="4" text-anchor="middle" fill="#c0392b">brake plate</text>
+<path d="M159.69 115.91A5.00 5.00 0 0 0 154.69 110.91L110.69 110.91A5.00 5.00 0 0 0 105.69 115.91L105.69 148.91L120.34 148.91A12.70 12.70 0 1 1 124.86 155.91L105.69 155.91L105.69 175.91A5.00 5.00 0 0 0 110.69 180.91L154.69 180.91A5.00 5.00 0 0 0 159.69 175.91L159.69 115.91Z" fill="#fff" stroke="#c0392b" stroke-width="0.4"/>
+<circle cx="152.69" cy="117.91" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="148.69" cy="129.91" r="1.90" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="112.69" cy="117.91" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="116.69" cy="129.91" r="1.90" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="148.69" cy="161.91" r="1.90" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="152.69" cy="173.91" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="116.69" cy="161.91" r="1.90" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="112.69" cy="173.91" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<text x="132.7" y="177.9" font-size="4" text-anchor="middle" fill="#c0392b">FIRST: outer plate</text>
+<path d="M159.69 42.91A5.00 5.00 0 0 0 154.69 37.91L110.69 37.91A5.00 5.00 0 0 0 105.69 42.91L105.69 75.91L120.34 75.91A12.70 12.70 0 1 1 124.86 82.91L105.69 82.91L105.69 102.91A5.00 5.00 0 0 0 110.69 107.91L154.69 107.91A5.00 5.00 0 0 0 159.69 102.91L159.69 42.91Z" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<circle cx="152.69" cy="44.91" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="148.69" cy="56.91" r="1.90" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="112.69" cy="44.91" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="116.69" cy="56.91" r="1.90" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="148.69" cy="88.91" r="1.90" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="152.69" cy="100.91" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="116.69" cy="88.91" r="1.90" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="112.69" cy="100.91" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<text x="132.7" y="104.9" font-size="4" text-anchor="middle" fill="#c0392b">outer plate</text>
+<path d="M167.69 120.91A5.00 5.00 0 0 0 162.69 125.91L162.69 175.91A5.00 5.00 0 0 0 167.69 180.91L227.69 180.91A5.00 5.00 0 0 0 232.69 175.91L232.69 125.91A5.00 5.00 0 0 0 227.69 120.91L167.69 120.91Z" fill="#fff" stroke="#c0392b" stroke-width="0.4"/>
+<circle cx="169.69" cy="130.91" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="181.69" cy="134.91" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="191.47" cy="127.73" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="169.69" cy="170.91" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="180.71" cy="167.89" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="213.69" cy="134.91" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="225.69" cy="130.91" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="197.69" cy="150.91" r="8.00" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<circle cx="213.69" cy="166.91" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="220.87" cy="157.13" r="1.25" fill="#f4f6f8" stroke="#1f5fa8" stroke-width="0.7"/>
+<circle cx="225.69" cy="170.91" r="2.25" fill="#f4f6f8" stroke="#000" stroke-width="0.3"/>
+<text x="197.7" y="177.9" font-size="4" text-anchor="middle" fill="#c0392b">FIRST: spare brake plate</text>
+</svg>

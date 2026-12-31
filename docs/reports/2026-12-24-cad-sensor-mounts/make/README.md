@@ -1,8 +1,34 @@
 # Everything needed to make it
 
-Draft files for the cart of 31 Dec 2026 (3,500 USD in all, `docs/parts-list.csv`). [`parts.csv`](parts.csv) is counted by the model. Nothing has been ordered, cut or measured. **Everything here is made in the lab, with a band saw, a drill press and hand tools;** nothing goes to a cutting service.
+Draft files for the cart of 31 Dec 2026, after the first attack round (3,500 USD in all, `docs/parts-list.csv`). [`parts.csv`](parts.csv) is counted by the model. Nothing has been ordered, cut or measured. **Everything here is made by the team at the university:** the two aluminium sheets on its waterjet, free (Jih, 30 Dec), the rest with a band saw, a drill press and hand tools. If the waterjet falls through, [the band saw makes the plates too](#plates-band-saw-and-drill-press-the-fallback). Nothing goes to a cutting service.
 
-## Plates: band saw and drill press
+## Plates: on the waterjet
+
+The team runs the university's waterjet itself. **[One page for whoever runs it](WATERJET.md):** the files in order, what to check on the machine, where to stop and measure. Two sheets, two files: [`waterjet_1_8_sheet.dxf`](waterjet_1_8_sheet.dxf) and [`waterjet_1_4_sheet.dxf`](waterjet_1_4_sheet.dxf). To lay the plates out anew, each one alone is in [`waterjet_single_plates/`](waterjet_single_plates): two of each, one of `l2_plate`, `gps_plate` and `estop_plate`.
+
+**Two visits, not one.** The first cuts a test piece, a spare brake plate and one drive side. Test 0 may bend the shaft of that side, and then the second one must not exist yet. Before the first visit tests 0a (both brakes, on a scrap plate), 2 (rail), 2b (corner bracket) and 9 (printed motor plate) have passed.
+
+**By hand afterwards.** A jet cuts no threads and no countersinks, and it knows our drawing, not the real brake. So these holes are cut small:
+
+<!-- cad:waterjet -->
+| Plate | Holes, each plate | The jet cuts | Finished size | Finish with |
+| --- | --- | --- | --- | --- |
+| brake plate | 6 | 2.5 mm | 3.3 mm | mark through the real block (4.0 mm) and the real brake (4.2 mm), then drill 3.3 mm and tap M4 |
+| outer plate | 4 | 3.8 mm | 4.5 mm | the four inner ones: mark through the real block (4.0 mm), take it off, drill 4.5 mm, countersink |
+<!-- /cad:waterjet -->
+
+- **Marking:** lay the real part on so that all its rings are even, block first, brake after it, and clamp it. Turn a drill of **the part's own hole size** by hand until it has just broken the small hole's edge, about 0.3 mm deep. Deeper spoils the thread. **Never a larger drill through a block or a brake:** it would ream them out. Take the part off, then drill to size. Clamp every plate you drill: a drill that catches spins it like a blade.
+- **Hole saw, later:** the 36.5 mm hole in the stop button's shelf and in the GPS plate only saves weight. It is not in the files: cut it once the box and the antenna have marked their screws, clear of them.
+- **Every other hole in the 1/4 in plates:** run a drill of its own size through once (3.4, 4.5, 5.3, 6.4, 8.2 mm). The jet leaves them a little narrower on one face.
+- **Countersinks:** as in the table of the next section.
+- **Every edge:** break it with a file, all round, both faces, holes too. The jet leaves the lower edge like a knife.
+- **Brake resistors:** each has four small holes in the plate, use the two that meet its ears.
+- **Not needed any more:** the notch's corner holes, sawing on the dashed line, and drilling the plates as a stack. The bearings line up when a drive side is put together, by turning the shaft while the screws are tightened ([one drive side](#one-drive-side)).
+- Practise the M4 threads on the spare brake plate.
+
+The plastic floor and tray never go on it: water fills their channels.
+
+## Plates: band saw and drill press (the fallback)
 
 Two sheets of aluminium give every metal plate. **Print [`plates.html`](plates.html) at 100 %** (open it in a browser, letter paper, margins as they are, scale 100): one page for each metal plate, with its centre crosses, hole sizes and LEFT or RIGHT; the floor and the tray come as pages to join at their blue lines. Check the 100 mm bar on every page with a ruler. How the pieces lie on the sheets: [1/8 in](layout_1_8_sheet.svg), [1/4 in](layout_1_4_sheet.svg). Then, glue them on, centre-punch every cross, drill, then saw. A flat plate has no left or right until it is countersunk: turn it over as the table says.
 
@@ -12,17 +38,17 @@ Two sheets of aluminium give every metal plate. **Print [`plates.html`](plates.h
 
 | File | Cut | Sheet | Special |
 | --- | --- | --- | --- |
-| `cut_drive_plate.dxf` | 2, one turned over | 1/4 in | 36.5 mm hole: 1-7/16 in hole saw, slow, with oil (or 1-3/8 in and a half-round file). The motor's 36.0 mm gearbox must slip through; it does not guide it |
+| `cut_drive_plate.dxf` | 2, one turned over | 1/4 in | All four small holes of each brake resistor may be drilled; use the two that meet the real part's ears. 36.5 mm hole: 1-7/16 in hole saw, slow, with oil (or 1-3/8 in and a half-round file). The motor's 36.0 mm gearbox must slip through; it does not guide it |
 | `cut_motor_plate.dxf` | 2 | 1/8 in | stack. Countersink the four holes nearest the middle, on the wheel's side |
 | `cut_brake_plate.dxf` | 2 | 1/8 in | stack. **Tap the six 3.3 mm holes M4,** straight, right through |
 | `cut_outer_plate.dxf` | 2 | 1/8 in | stack. 1 in hole saw for the large hole, then two saw cuts for the slot below it. Countersink the four inner holes, on the motor's side |
 | `cut_antitip_arm.dxf` | 2, one turned over | 1/4 in | the 8.2 mm hole is for the wheel's M8 screw. The 36.5 mm hole near the front only saves weight: one, where it is drawn; nearer the wheel the arm would be twice as weak |
 | `cut_antitip_web.dxf` | 2, one turned over | 1/8 in | one 36.5 mm hole, only to save weight |
 | `cut_l2_cheek.dxf` | 2, one turned over | 1/8 in | clamp the two together and drill both at once: they set the 3D LiDAR's tilt. One 36.5 mm hole in each, only to save weight |
-| `cut_l2_plate.dxf` | 1 | 1/8 in | countersink the four small holes for M3, on the back. Screw the LiDAR on before the plate goes on its rails. The 36.5 mm hole in its middle only saves weight |
+| `cut_l2_plate.dxf` | 1 | 1/8 in | countersink the four small holes for M3, on the back: **the drawing shows the LiDAR's side, and turned over the holes do not match the LiDAR's cable any more.** Screw the LiDAR on before the plate goes on its rails, its cable straight up. The 36.5 mm hole in its middle only saves weight |
 | `cut_estop_plate.dxf` | 1 | 1/8 in | **countersink its one hole for M6, on top;** the page says which face and which end goes to the rear. Hold the button's box on it, mark its holes, drill them, and take screws that fit. Its 36.5 mm hole only saves weight: drill it after the box's own holes, clear of them |
 | `cut_gps_plate.dxf` | 1 | 1/8 in | countersink its one hole, 20 mm from an edge, for M6, on top. The four 25 mm holes and the 36.5 mm one only save weight; **drill the 36.5 mm one last, with the antenna in hand,** its screws may need that metal. The antenna's magnet does not hold on aluminium. Its size and holes are published nowhere: mark them with the antenna in hand |
-| `flat_electronics_cover.dxf` (the lid), `flat_cover_*.dxf` | 1 each | same | the lid and five splash covers, unfolded: cut the solid lines, fold on the dashed ones (run a blunt edge along the fold first), tape the corners. **The lid last,** with the tray |
+| `flat_electronics_cover.dxf` (the lid), `flat_cover_*.dxf` | 1 each | same | the lid and four splash covers, unfolded and **seen from outside** (fold the walls away from you), front to the right: cut the solid lines, fold on the dashed ones (run a blunt edge along the fold first), tape the corners. **The lid last,** with the tray |
 | `cut_floor.dxf` | 1 | 4 mm corrugated polypropylene | print at 100 %, cut with a knife, flutes along the cart. The holes: a sharp drill turned by hand, or a hollow punch. **The orange holes, for the small boards, come last,** when the boards lie on it |
 | `cut_tray.dxf` | 1 | same | flutes across the cart. **Last, when the real circuit boards lie on the print.** Check their holes and the RoboClaw's on the real parts first. The fuse block's are not drawn: lay the block down, mark, drill |
 
@@ -49,10 +75,8 @@ Countersink = widen the hole's mouth into a cone, so a flat screw head sits leve
 | --- | --- | --- | --- | --- |
 | 1/8 in 6061-T6 | 1/8 x 12 x 24 in | 1 | 13 | 60 % |
 | 1/4 in 6061-T6 | 1/4 x 12 x 24 in | 1 | 4 | 60 % |
-| 4 mm corrugated polypropylene, cut with a knife from the outline printed 1:1 | 4 mm corrugated, 36 x 24 in | 2 | 9 | 63 % |
+| 4 mm corrugated polypropylene, cut with a knife from the outline printed 1:1 | 4 mm corrugated, 36 x 24 in | 2 | 8 | 62 % |
 <!-- /cad:sheets -->
-
-**If the lab's waterjet may be used** (not confirmed, not planned, not in the price): the metal DXFs have closed outlines, true hole sizes and no text, so they can go on it as they are. It would put every hole within about 0.1 mm, which helps most where two plates meet (the bearing stack) and at the large holes. Countersinks and threads stay hand work, and tests 0a and 2b still come first.
 
 **Do not cut `cut_drive_plate` or `cut_floor` before you have measured one real corner bracket** (test 2b), **nor any drive, motor, brake or outer plate before you have measured one real brake** (test 0a).
 
@@ -60,10 +84,10 @@ Countersink = widen the hole's mouth into a cone, so a flat screw head sits leve
 
 | File | Print | About |
 | --- | --- | --- |
-| `print_c1_stool.stl` | 1, top face down as in the file; needs support under the foot | 74 g |
-| `print_switch_panel.stl` | 1, flat. **Not before both real buttons and the main switch have been measured:** change the holes in the drawing first if they differ | 35 g |
-| `print_brake_cover.stl` | 2. Goes round the brake against splashes; the long opening faces down. **A brake coil makes 11.5 W of heat inside it: test 0a says if ASA stands that** | 10 g each |
-| `print_tof_block.stl` | 3: two for the cart, one to break in test 3; as it stands, hollow and open below, little support | 30 g each |
+| `print_c1_stool.stl` | 1, top face down as in the file; needs support under the foot | 71 g |
+| `print_switch_panel.stl` | 1, flat. **It fits turned over too, and that is wrong:** the cut-away corner goes low and to the cart's front. **Not before both real buttons and the main switch have been measured:** change the holes in the drawing first if they differ | 35 g |
+| `print_brake_cover.stl` | 2. The same print fits left and right. Goes round the brake against splashes; the long opening faces down, towards the outer plate. **A brake coil makes 11.5 W of heat inside it: test 0a says if ASA stands that** | 10 g each |
+| `print_tof_block.stl` | 3: left, right (the same part) and one to break in test 3. As they stand, hollow and open below, little support | 32 g each |
 | `print_near_holder.stl` | 1 file, both holders on it, flat side down as in the file, no support | 8 g each |
 
 Weights are for solid plastic. Use at least 5 walls and 50 % infill, or solid: the strength check assumed solid. A printer bed of 180 x 180 mm is enough for all of them.
@@ -84,7 +108,7 @@ Weights are for solid plastic. Use at least 5 walls and 50 % infill, or solid: t
 | upright | 160 | 4 |
 | behind the 3D LiDAR | 140 | 2 |
 | under the stop button, beside the rear mast, **one end tapped M6** | 80 | 1 |
-| battery stops, offcuts will do | 36 | 4 |
+| battery stops, offcuts will do | 36 | 2 |
 | under the anti-tip arms' lugs, **one end tapped M6** | 20 | 2 |
 <!-- /cad:saw -->
 
@@ -99,26 +123,28 @@ One pack of ten 1 m bars gives all of it. **Lay it out like this,** or it does n
 | 4 | 568 + 400 + 20 | 3 |
 | 5 | 568 + 360 + 36 + 20 | 4 |
 | 6 | 450 + 450 + 80 | 11 |
-| 7 | 360 + 360 + 160 + 36 | 72 |
+| 7 | 360 + 360 + 160 | 111 |
 | 8 | 360 + 347.3 + 160 | 124 |
-| 9 | 290 + 290 + 160 + 160 + 36 + 36 | 10 |
+| 9 | 290 + 290 + 160 + 160 + 36 | 49 |
 | 10 | 140 + 140 | 714 |
 <!-- /cad:bars -->
 
-Band saw with a fine blade, the bar square against a stop, then file the end. The rails that must be equal (the two 600, the six 360, the two 347.3, the four 160): file them against each other. **6063-T5 is softer than the rail the first drawings had:** never more than 4 N.m on a slot screw.
+Band saw with a fine blade, the bar square against a stop, then file the end. **Saw the two 347.3 last:** build the lower frame first, measure between its two 600 rails, inside to inside at the axle (360), take off both drive plates (12.7) and saw to that; 1 mm too long or short bends each plate by half of it. The rails that must be equal (the two 600, the six 360, the two 347.3, the four 160): file them against each other. **6063-T5 is softer than the rail the first drawings had:** never more than 4 N.m on a slot screw.
 
 Also to saw:
 
 - one strip 96 x 18 mm from what is left of the 3/4 x 1/16 in angle, two 5.5 mm holes 76 mm apart, 9 mm from its long edges: it lies under the 2D LiDAR's stool;
 - 168 mm of 1-1/4 x 1-1/4 x 1/8 in angle: two 84 mm pieces, four 5.5 mm holes each, for the anti-tip arms. All 18 mm from the outer corner; from the piece's lower end, one leg (to the web) at 28 and 72 mm, the other (to the arm) at 12 and 52 mm. The second piece is the mirror image;
 - **the bucket's two angles**: 3/4 x 3/4 x 1/16 in, 398 mm long each. On each, cut the upright leg away for 19.5 mm at both ends, so the flat leg lies on the rails and the upright one hangs between them;
-- **the two anti-tip wheels**: two discs 22 mm wide from the 2 in acetal rod. Find the middle with a centre square, drill 8 mm **on the drill press, the disc flat on its table**; a crooked hole makes the wheel wobble;
+- **the two anti-tip wheels**: two discs 22 mm wide from the 2 in acetal rod, **the rod clamped in a vise or a V-block for the saw: round stock held by hand rolls into the blade.** Find the middle with a centre square, drill 8 mm **on the drill press, the disc flat on parallels in its vice, never held by hand**; a crooked hole makes the wheel wobble;
 - **two rings from the corrugated sheet's offcuts,** 136 mm across, 60 mm hole: they close the drive wheels' openings from inside;
 - sleeves from the thin tube, see the end of the screw list.
 
+**At the saw, the drill press and the waterjet: safety glasses, sleeves and hair tied back, and no gloves near anything that turns.** Clamp every piece; a plate held by hand spins with the drill.
+
 ## Drill and tap
 
-Tap = cut a thread. For M6 in a rail's end: the bore is 5 mm as sold and M6 wants exactly that, so no drill; oil, one turn in, half a turn back, at least 15 mm deep. **Do all of this before step 1 of the build guide,** and brush the chips out: no chips near the electronics.
+Tap = cut a thread. For M6 in a rail's end: the bore is 5 mm as sold and M6 wants exactly that, so no drill; oil, one turn in, half a turn back, **20 mm deep.** **Do all of this before step 1 of the build guide,** and brush the chips out: no chips near the electronics.
 
 | Part | What |
 | --- | --- |
@@ -133,7 +159,7 @@ Tap = cut a thread. For M6 in a rail's end: the bore is 5 mm as sold and M6 want
 | 2 brake plates | six M4 taps each |
 | 3D LiDAR plate, GPS plate, stop button's shelf, motor and outer plates | countersink as in the table above |
 | the mast's top end and the 80 mm offcut's tapped end | break the edge of the bore 1 mm deep with the countersink: a flat head sunk a little too deep would sit on the rail and leave the plate loose |
-| box | four 5.5 mm holes in its floor, over the inner holes of the two angles; four in its side walls, 9 mm behind the foam block, 60 and 160 mm above the box's floor |
+| box | four 5.5 mm holes in its floor, over the inner holes of the two angles; two in its side walls, one each, 9 mm behind the foam block, 110 mm above the box's floor |
 
 **Tools, lent by the lab:** band saw, drill press, vice and clamps; drills 1.6, 2.4, 2.8, 3.3, 3.4, 4.0, 4.2, 4.5, 5.0, 5.3, 5.5, 6.4, 7, 8 and 8.2 mm, hole saws 1 and 1-7/16 in, a step drill to 22 mm, 90 degree countersink; taps M4 and M6; files, a needle file for the brake's hub; caliper, square, centre punch; hex keys 1.5 (a **long** one, for the thin collar), 2, 2.5, 3 and 4 mm; 5.5, 7 and 8 mm wrenches, **two 13 mm wrenches** (the anti-tip wheels' M8);
 torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a steel rule, safety glasses.
@@ -150,7 +176,7 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | M2 x 5, cuts its own thread in the print | - | 4 | curb sensors to their blocks 4 |
 | M2.5 x 8 | washer M2.5, 0.5 mm thick | 4 | 2D LiDAR to its stool 4 |
 | M2.5 x 8 | - | 4 | near sensors to their holders 4 |
-| M3 x 16 button | M3 lock nut | 16 | brake resistors to the drive plates 16 |
+| M3 x 20 button | M3 lock nut | 8 | brake resistors to the drive plates 8 |
 | M3 x 8 flat head | - | 4 | 3D LiDAR to its plate 4 |
 | M4 x 65 socket head | M4 lock nut | 8 | the four long screws of each drive side 8 |
 | M4 x 16 flat head | M4 lock nut | 8 | outer bearing block to the outer plate 8 |
@@ -158,36 +184,35 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | M4 x 16 button | - | 8 | hub to wheel 8 |
 | M4 x 20 socket head | wedge-lock washer M4, a pair | 6 | inner bearing block, from the motor's side 6 |
 | M4 x 8 socket head, comes with the brake | - | 6 | brake to its plate 6 |
-| M5 x 10 button | wide washer M5, 15 mm across | 23 | near sensors' holders under the rear top cross rail 2, switch panel 3, battery stops, up through the floor 8, floor to the rails 10 |
-| M5 x 8 button | - | 22 | webs into the front cross rail 8, 3D LiDAR's plate to its two rail pieces 4, 3D LiDAR's two side plates 10 |
+| M5 x 8 button | - | 20 | webs into the front cross rail 8, 3D LiDAR's plate to its two rail pieces 4, 3D LiDAR's two side plates 8 |
 | M5 x 12 button | wedge-lock washer M5, a pair | 18 | anti-tip arms to the lower side rails 8, drive plates to the lower side rails 10 |
+| M5 x 10 button | wide washer M5, 15 mm across | 13 | near sensors' holders under the rear top cross rail 2, switch panel 3, battery stops, up through the floor 2, floor to the rails 6 |
 | M5 x 16 button, class 8.8 or better | M5 lock nut | 8 | anti-tip arm to its angle piece 4, angle piece to the web 4 |
 | M5 x 25 button | wide washer M5, 15 mm across | 8 | front post, straight through each rail into the two cross rails behind it 4, rear mast, straight through into the two rear cross rails 2, stop button's rail piece to the mast 2 |
 | M5 x 10 button | steel washer M5, 20 mm across, 1.3 mm thick | 8 | casters, up into the rails 8 |
-| M5 x 20 | washer M5, 1 mm thick, 10 mm across | 6 | 2D LiDAR's printed stool to the rails 2, curb-sensor blocks to the front cross rail 4 |
-| M5 x 12 button | M5 lock nut + wide washer M5, 15 mm across | 4 | stops behind the foam block, through the box's side walls 4 |
+| M5 x 16 button, class 8.8 or better | washer M5, 1 mm thick, 10 mm across | 4 | curb-sensor blocks to the front cross rail 4 |
 | M5 x 8 button | large washer M5, 20 mm across, 1.3 mm thick | 4 | the bucket's two angles to the top side rails 4 |
 | M5 x 16 button, class 8.8 or better | M5 lock nut + wide washer M5, 15 mm across | 4 | bucket's floor to its two angles 4 |
 | M5 x 14 button | wide washer M5, 15 mm across | 4 | electronics tray, through its tabs and the floor into the lower side rails 4 |
-| M6 x 16 button, class 8.8 or better | - | 6 | anti-tip arm's lug into its block 2, web into the lower side rail's tapped end 2, anti-tip arms into the ends of the bumper's rail 2 |
-| M6 x 20 button, class 8.8 or better | - | 4 | drive plates into the ends of the two tie rails 4 |
+| M5 x 16 button, class 8.8 or better | - | 2 | 2D LiDAR's printed stool to the rails 2 |
+| M5 x 12 button | M5 lock nut + wide washer M5, 15 mm across | 2 | stops behind the foam block, through the box's side walls 2 |
+| M6 x 20 button, class 8.8 or better | - | 10 | anti-tip arm's lug into its block 2, web into the lower side rail's tapped end 2, anti-tip arms into the ends of the bumper's rail 2, drive plates into the ends of the two tie rails 4 |
 | M6 x 16 flat head | - | 2 | GPS plate into the mast's top end 1, stop button's shelf into its rail piece 1 |
 | M5 x 8, 10 and 12 steel screws with split washers, for relay K1's two contacts | not drawn | 6 | K1 comes without them. Its threads are 5.6 mm deep: pick the length with the real rings stacked, 3 to 4 N.m |
-| M3 x 16 screw, plain nylon spacer 6 mm and nut, set | not drawn | 12 | RoboClaw 4 through the tray's sleeves, control board 4 from under the tray, radio board 4 from under the floor |
-| M3 x 20 screw, plain nylon spacer 10 mm and nut, set | not drawn | 4 | brake board, from under the tray |
+| M3 x 20 screw, plain nylon spacer 6 mm and lock nut, set | not drawn | 16 | RoboClaw 4, control board 4 and brake board 4 from under the tray, radio board 4 from under the floor. x 16 until 31 Dec 2026: the lock nut's nylon ring got no thread |
 | M3 x 25 screw and nut | not drawn | 2 | hold the four plates of a drive side together while they are drilled |
-| M2 x 12 screw, 4 mm spacer and nut, set | not drawn | 4 | the Pi's converter 2, the Jetson's converter 2, through the floor |
+| M2 x 12 screw, 4 mm spacer and nut, set | not drawn | 5 | the Pi's converter 3, the Jetson's converter 2, through the floor |
 | M4 x 12 flat head and nut, from under the tray | not drawn | 2 | fuse block; mark its holes with the block in hand |
 | M4 x 10, from below into the antenna | not drawn | 2 | GPS antenna to its plate, chosen with the antenna in hand |
 | M4 screws, nuts and washers for the E-stop's box, chosen with the box in hand | not drawn | 4 | E-stop box to its plate |
-| M4 x 35 screw and nut | not drawn | 4 | fan and its finger guard to the lid |
+| M4 x 40 screw and lock nut | not drawn | 4 | fan and its finger guard to the lid. x 35 until 31 Dec 2026: the lock nut's ring got no thread |
 | M5 x 12 button, spare: for a caster with 1 or 2 mm of shims | not drawn | 8 | any |
 | M5 x 14 button, spare: for a caster with 3 mm of shims | not drawn | 4 | any |
 <!-- /cad:screws -->
 
-18 wedge-lock washers M5 used, all drawn: one pack of 20, two spare. They sit where a loose screw would let the cart drive on: drive plates and anti-tip arms. 103 slot nuts, spares included; the 14 spare brackets bring 28 of them. 16 thin M5 washers.
+18 wedge-lock washers M5 used, all drawn: one pack of 20, two spare. They sit where a loose screw would let the cart drive on: drive plates and anti-tip arms. 91 slot nuts, spares included; the 18 spare brackets bring 36 more. 16 thin M5 washers.
 Everywhere else in metal: one drop of medium threadlock and a paint line. **Never on plastic:** it makes polycarbonate and ABS crack.
-Sleeves, from one length of 7 / 5.2 mm tube: 12 long for the printed parts, 8 long through tray and floor, 4 long in the floor. File them to length against each other.
+Sleeves, from aluminium tube 5/16 in outside with a wall of 0.035 in (7.9 / 6.1 mm; the 7 mm tube listed before is sold out): 10 long for the printed parts (6), all six filed 0.2 mm shorter than the print is thick, so that the screw clamps the print too, 7 long through tray and floor (4), 3 long in the floor and at the battery stops (8). File them to length against each other. **Under each one goes a thin M5 washer,** 10 mm across, between it and the rail (under the 2D LiDAR's two lies the metal strip instead): a sleeve alone stands on the lips of the slot and sinks in.
 
 Counted from the model: a screw that is in this table and "not drawn" has no solid in the drawing, so nothing checks that it fits. "With each" is what goes on every screw of that row.
 
@@ -199,14 +224,15 @@ Counted from the model: a screw that is in this table and "not drawn" has no sol
 | --- | --- | --- |
 | M5 into slot nuts | 4, not more | the rail is 6063-T5 of an unnamed maker, softer than the MISUMI one whose reference is 6.8: assumed |
 | M5 x 25 through the front post and the mast | 4 | the same; the rail in between is hollow, so a wide washer goes under each head |
-| M6 into a tapped rail end | about 5, with medium threadlock | 15 mm of thread in soft aluminium: assumed |
+| M6 into a tapped rail end | about 5, with medium threadlock | 13 to 17 mm of thread in soft aluminium: assumed |
 | M5 on plastic (floor, tray, box) | snug, about 1.5 | assumed; plastic creeps, so check again after a week |
-| M3 flat heads into the 3D LiDAR, M2.5 into the 2D LiDAR, M2 | about 0.6, 0.4 and 0.2: two fingers on the key | assumed; the makers give none |
+| hub to wheel, M4 into the plastic wheel, a 9 mm washer under each head | 1, no threadlock on the plastic | assumed; goBILDA gives none. Check after the first kilometre |
+| M3 flat heads into the 3D LiDAR, M2.5 into the 2D LiDAR, M2 | about 0.6, 0.2 and 0.2: two fingers on the key | assumed; the makers give none |
 | M4 x 65 | about 3 | usual for M4 steel, class 8.8 |
 | M4 x 20 into the brake plate | about 1.5, no threadlock: the wedge washers hold it | only 2.7 mm of thread in aluminium. By hand about 2.4 times what the brake's 2 N.m needs |
 | the brake's own M4 x 8 into the brake plate | about 1.5, with medium threadlock | the same thread |
 | M4 flat heads in the thin plates | about 2, with medium threadlock | assumed |
-| M4 into the motor, M4 hub to wheel | about 2, with medium threadlock | assumed; goBILDA gives none |
+| M4 into the motor | about 2, with medium threadlock | assumed; goBILDA gives none |
 | thin collar (M2 screw), hub clamp, brake's own set screws | firm by hand on the short end of the key | not published. The collar is the smallest screw that holds a wheel on: test 0 pulls on it |
 
 Draw a paint line over every screw and look at the lines after the first kilometre, then every week.
@@ -254,7 +280,7 @@ The first five lines are tried out by the computer (`cad run src/checks.py`, adj
 
 | We do not know yet | What moves | How far |
 | --- | --- | --- |
-| the battery's real size, or a 20 Ah one later | the two rear battery stops, in long holes | 23 mm back |
+| the battery's real size, or a 20 Ah one later | the two rear battery stops, in a second pair of holes to be punched | 23 mm back |
 | the 3D LiDAR's height | its side plates slide up and down the post on slot nuts | 30 mm down, 10 up |
 | the E-stop's height | its rail offcut slides on the mast | 40 mm down, 60 up |
 | the curb sensors' width | their printed blocks slide along the front cross rail | 10 mm inwards |

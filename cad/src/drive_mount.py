@@ -11,6 +11,8 @@ stops it going out, the hub with a ring stops it going in. Two pieces of rail (t
 the ground does not twist the side rails. The numbers
 are params/components.yaml drive_axle and power.brake. Drawn for the left side and mirrored. Millimetres, base_link.
 """
+import math
+
 import build123d as bd
 from cad import model  # pyright: ignore[reportAttributeAccessIssue] - this is the installed cad tool; pyright takes it for this repo's cad/ folder
 
@@ -104,7 +106,7 @@ def drive_plate():
     cross = hf.numbers()["ux"][1]
     n0, n1, back = cross - 43, cross + 10.5, hf.MID_RAIL_X + 42        # the notch clears a bracket with 30 mm legs behind the cross rail; its FRONT edge is the stop: push the plate back until it touches the rail (14 until 30 Dec: 4 mm of play)
     assert -55 > back and n0 - back >= 30 and n1 <= 30, (back, n0, n1)  # room for the screws at each end of the notch
-    outline = [(-55, r - 28), (55, r - 28), (55, 150), (77, 176), (77, 203), (n1, 203), (n1, 182), (n0, 182), (n0, 203), (back, 203), (back, 182), (-85, 176), (-85, 110), (-55, 102)]      # the rear lobe carries the second brake resistor
+    outline = [(-40, r - 28), (40, r - 28), (40, 108), (55, 120), (55, 150), (77, 176), (77, 203), (n1, 203), (n1, 182), (n0, 182), (n0, 203), (back, 203), (back, 182), (-85, 176), (-85, 110), (-55, 104), (-40, 98)]      # the rear lobe carries the second brake resistor. 40 wide below since 31 Dec 2026 (55 before): 20 g a plate
     s = bd.Pos(0, b, 0) * bd.extrude(bd.Plane.XZ * bd.Polygon(*outline, align=None), n["plate_t"], dir=(0, -1, 0))
     s = bd.fillet(list(s.edges().filter_by(bd.Axis.Y)), 4)
     cuts = [((x, n["rail_z"]), 5.3) for x in RAIL_SCREWS] + [((x, TIE_Z), hf.END_HOLE) for x in TIE_X] + [((0, r), MOTOR_HOLE)]
@@ -116,8 +118,17 @@ def drive_plate():
 
 
 def resistor_holes():
+    """The plate's holes for the resistors, four places each. The bought part has two ears, at opposite corners (maker's drawing), and it is the same part on both
+    sides of the cart, so the left plate uses one pair and the right plate the other. All four are in the file, because both plates are cut from it."""
     px, pz = load_components()["power"]["brake_resistor"]["hole_pattern"]
     return [(x0 + (z if up else x), z0 + (x if up else z)) for x0, z0, up in RESISTORS for x, z in corners(px / 2, pz / 2)]
+
+
+def resistor_ears(hand):
+    """Which of `resistor_holes` a resistor's two ears sit on, one list for each resistor. hand: 1 left side, -1 right side (drawn on the left, then mirrored)."""
+    px, pz = load_components()["power"]["brake_resistor"]["hole_pattern"]
+    pairs = [[i for i, (x, z) in enumerate(corners(px / 2, pz / 2)) if x * z * hand * (-1 if up else 1) > 0] for _, _, up in RESISTORS]
+    return [[4 * k + i for i in pair] for k, pair in enumerate(pairs)]
 
 
 def small_plate(y0, outline="outline"):
@@ -178,7 +189,8 @@ def brake_cover():
     y0 = n["brake_in"] + (n["spacer"] - long) / 2
     s = tube((0, y0, n["r"]), Y, long, d_out, d_in)
     s -= hf.ext(-6, 6, y0 - 1, y0 + 9, n["r"] - d_out, n["r"])
-    return s - hf.ext(KEY_SLOT[0] - 1, KEY_SLOT[1] + 1, y0 + long - 6, y0 + long + 1, n["r"] - d_out, n["r"])
+    wide = KEY_SLOT[1] + 1                                    # as wide to the front as to the rear: one file is printed twice, and the right side needs the slot mirrored (until 31 Dec 2026 its key hit plastic)
+    return s - hf.ext(-wide, wide, y0 + long - 6, y0 + long + 1, n["r"] - d_out, n["r"])
 
 
 def block(y0):
@@ -197,8 +209,34 @@ def nut(x, y0, z, way, high=5.0):
     return bd.extrude(at, high, dir=way) - hf.rod((x, y0 + way[1], z), way, high + 3, 3.9)
 
 
-def one_side():
-    """name -> (shape, colour, names it may enter) for the left side."""
+def resistors(n, hand):
+    """The two brake resistors of a side with their screws, as `one_side` lists parts."""
+    out, inward, dark = {}, (0, -1, 0), style.DARK
+    res = load_components()["power"]["brake_resistor"]["size"]
+    y0, foot = n["plate_in"], 2.6                                              # its feet are this thick (maker); its screws pass there
+
+    def bar(half, deep, y1, tall):
+        return hf.ext(-half, half, y1 - deep, y1, -tall, tall)
+    holes, ears = resistor_holes(), resistor_ears(hand)
+    for k, (x, z, up) in enumerate(RESISTORS):
+        s = bar(24.5, res[1], y0, 7.1) + bar(res[0] / 2, 4, y0 - 6, 2.5)
+        s = bd.Pos(x, 0, z) * (bd.Rot(0, 90, 0) * s if up else s)
+        for a, b in (holes[i] for i in ears[k]):             # an ear 10 mm wide from the body's edge to 14 mm from its middle
+            (u, v), wide = ((b - z, a - x) if up else (a - x, b - z)), 5.0
+            u0, u1 = sorted((u - wide, u + wide))
+            v0, v1 = sorted((0.0, math.copysign(res[2] / 2, v)))
+            s += hf.ext(*((x + v0, x + v1) if up else (x + u0, x + u1)), y0 - foot, y0, *((z + u0, z + u1) if up else (z + v0, z + v1)))
+            s -= hf.rod((a, y0 - 20, b), Y, 30, 3.4)
+        out[f"brake_resistor_{k}"] = (s, style.COPPER, ())
+    for i, (a, b) in enumerate(holes[i] for pair in ears for i in pair):
+        q = hf.rod((a, y0 - foot, b), Y, 20, 3)                 # one length with the boards since 31 Dec 2026; 16 was enough
+        out[f"screw_res_{i}"] = (q + hf.rod((a, y0 - foot, b), inward, 1.8, 5.7), dark, (f"nut_res_{i}",))
+        out[f"nut_res_{i}"] = (hf.rod((a, n["plate_out"], b), Y, 4, 6) - hf.rod((a, n["plate_out"] - 1, b), Y, 6, 2.9), dark, (f"screw_res_{i}",))
+    return out
+
+
+def one_side(hand=1):
+    """name -> (shape, colour, names it may enter), drawn as the left side. hand=-1: as the right side needs it before it is mirrored; only the resistors differ."""
     n = numbers()
     r, out, inward, dark = n["r"], {}, (0, -1, 0), style.DARK
     out["drive_plate"] = (drive_plate(), PLATE_COL, ())
@@ -242,21 +280,7 @@ def one_side():
         length = 8.0 if abs(z) > n["size"][2] / 2 or abs(x) > n["size"][0] / 2 else 7.0
         stick -= 8.0 - length
         out[f"screw_brake_{i}"] = (hf.rod((x, n["brake_in"] - stick, r + z), Y, length, 4) + hf.rod((x, n["brake_in"] - stick + length, r + z), Y, 4, 7), dark, ("brake", "brake_plate"))
-    res = load_components()["power"]["brake_resistor"]["size"]
-    y0, foot = n["plate_in"], 2.6                                              # its feet are this thick (maker); its screws pass there
-
-    def bar(half, deep, y1, tall):
-        return hf.ext(-half, half, y1 - deep, y1, -tall, tall)
-    for k, (x, z, up) in enumerate(RESISTORS):
-        s = bar(24.5, foot, y0, res[2] / 2) + bar(24.5, res[1], y0, 7.5) + bar(res[0] / 2, 4, y0 - 6, 2.5)
-        s = bd.Pos(x, 0, z) * (bd.Rot(0, 90, 0) * s if up else s)
-        for a, b in resistor_holes()[4 * k:4 * k + 4]:
-            s -= hf.rod((a, y0 - 20, b), Y, 30, 3.4)
-        out[f"brake_resistor_{k}"] = (s, style.COPPER, ())
-    for i, (a, b) in enumerate(resistor_holes()):
-        q = hf.rod((a, y0 - foot, b), Y, 16, 3)
-        out[f"screw_res_{i}"] = (q + hf.rod((a, y0 - foot, b), inward, 1.8, 5.7), dark, (f"nut_res_{i}",))
-        out[f"nut_res_{i}"] = (hf.rod((a, n["plate_out"], b), Y, 4, 6) - hf.rod((a, n["plate_out"] - 1, b), Y, 6, 2.9), dark, (f"screw_res_{i}",))
+    out.update(resistors(n, hand))
     for i, x in enumerate(RAIL_SCREWS):
         seat = n["plate_in"] - hf.WEDGE_T
         out[f"washer_plate_{i}"] = (tube((x, seat, n["rail_z"]), Y, hf.WEDGE_T, 9, 5.4), style.METAL, ())
@@ -284,9 +308,8 @@ def build():
     """Both sides and the two ties: parts and, per part, the parts it may enter (a screw in its thread)."""
     n = numbers()
     parts, allowed = {}, {}
-    side = one_side()
     for name, sign in (("left", 1), ("right", -1)):
-        for key, (shape, colour, into) in side.items():
+        for key, (shape, colour, into) in one_side(sign).items():
             s = shape if sign > 0 else bd.mirror(shape, about=bd.Plane.XZ)
             full = f"{key}_{name}"
             parts[full] = hf.named(s.moved(bd.Location()), full, colour)

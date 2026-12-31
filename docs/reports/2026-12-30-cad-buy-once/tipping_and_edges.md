@@ -34,6 +34,8 @@ A short shove (0.3 s) takes about 105 N there. 5 kg of food adds 13 N or so. Gri
 
 So the redrawn cart goes over with about a tenth less push than the one before. The two back sensors and the holes made for them change nothing. Looked for something light and cheap that raises it, found nothing worth buying: small wheels beside the rear corners touch the ground too late (0 to 7 N more, 0.3 kg, and the brakes fall to 1.98), casters 9 mm further out give 1.4 N, drive wheels 20 mm further out on each side 3 N.
 
+Twelve screws fewer take 0.1 to 0.2 N off each, and the attack rounds of 31 Dec (20.32 kg) as much as 1 N in all.
+
 **Off a kerb,** one wheel first ([`drops.py`](sims/drops.py)); the trips above have edges and bumps, no drops:
 
 | Drop | Forwards at 0.55 m/s, met at 10 to 45 degrees | Backwards at 0.2 m/s, 10 to 45 degrees |
@@ -44,7 +46,7 @@ So the redrawn cart goes over with about a tenth less push than the one before. 
 | 15 cm, a usual kerb (6 in) | empty stays up; **with 5 kg it tips in 7 of 8** | with 5 kg 7 of 8, empty 2 of 4 |
 | 20 cm | **tips, empty or loaded** | tips nearly always |
 
-Straight off (90 degrees) it stays up forwards from all of these; backwards it does not from 15 cm with badly placed food. **8 cm is the last height that never tipped it.** Stopping the motors once it leans does not save it. The curb sensors look ahead in two spots, 0.52 and 0.77 m in front: when it drifts over an edge at under about 7 degrees, the wheel is over before they see it. **So the route keeps half a metre from every drop over 8 cm, kerbs are crossed at ramps only, and nobody drives it backwards near one: nothing looks behind.** The model leaves out the drive plates' low edges: take the heights as rough.
+Straight off (90 degrees) it stays up forwards from all of these; backwards it does not from 15 cm with badly placed food. **8 cm is the last height that never tipped it.** Stopping the motors once it leans does not save it. Until 31 Dec the curb sensors looked straight ahead, and when it drifted over an edge at under about 10 degrees, the wheel was over before they saw it. Now they look 18 degrees outward and by the sums the cart stands in time at every angle ([how](../../../cart_sensors/docs/curb-sensors.md)); nobody has tried it. **So the route still keeps half a metre from every drop over 8 cm, kerbs are crossed at ramps only, and nobody drives it backwards near one: nothing looks behind.** The model leaves out the drive plates' low edges: take the heights as rough.
 
 **With a rider it runs away:** both brakes balance about 51 kg in all on 1:12. An empty cart with a 31 kg child on it rolls down; a 20 kg child leaves a factor of 1.26 on 1:12, 0.85 on 1:8.
 

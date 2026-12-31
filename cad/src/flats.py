@@ -1,7 +1,7 @@
 # /// script
 # dependencies = ["pyyaml", "ezdxf"]
 # ///
-"""The folded plastic boxes laid flat: the electronics lid and the five splash covers, each as one piece of 4 mm corrugated sheet with its fold lines.
+"""The folded plastic boxes laid flat: the electronics lid and the four splash covers, each as one piece of 4 mm corrugated sheet with its fold lines.
 
 A flat piece is the box's top with its four walls folded out. It is sliced from the same solids as the drawing, so it cannot drift from it. The left and right walls go
 the full length; the front and rear ones are 2 x 4 mm narrower and stand between them. Seen from outside.

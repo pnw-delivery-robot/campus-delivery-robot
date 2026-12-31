@@ -3,8 +3,8 @@
   "cut_files": {
     "result": {
       "cut_l2_cheek": {
-        "cut_outs": 6,
-        "meant": 6,
+        "cut_outs": 5,
+        "meant": 5,
         "open_lines": 0,
         "least_web_mm": 5.87,
         "at": [
@@ -19,8 +19,8 @@
         "open_lines": 0,
         "least_web_mm": 5.55,
         "at": [
-          49.0,
-          37.0
+          21.2,
+          31.4
         ],
         "need_mm": 2.0
       },
@@ -113,13 +113,13 @@
         "need_mm": 2.0
       },
       "cut_floor": {
-        "cut_outs": 62,
-        "meant": 62,
+        "cut_outs": 55,
+        "meant": 55,
         "open_lines": 0,
-        "least_web_mm": 3.3,
+        "least_web_mm": 3.54,
         "at": [
-          10.0,
-          120.0
+          398.5,
+          372.0
         ],
         "need_mm": 3.0
       },
@@ -127,10 +127,10 @@
         "cut_outs": 28,
         "meant": 28,
         "open_lines": 0,
-        "least_web_mm": 4.4,
+        "least_web_mm": 3.93,
         "at": [
           73.0,
-          388.0
+          8.0
         ],
         "need_mm": 3.0
       }
@@ -139,7 +139,7 @@
   },
   "reach_and_order": {
     "result": {
-      "screws": 181,
+      "screws": 161,
       "driver_mm": [
         100.0,
         6.0
@@ -150,16 +150,14 @@
         "screw_l2_2",
         "screw_l2_3",
         "screw_blockstop_0",
-        "screw_blockstop_1",
-        "screw_blockstop_2",
-        "screw_blockstop_3"
+        "screw_blockstop_1"
       ]
     },
     "faults": []
   },
   "lists": {
     "result": {
-      "drawn_parts": 569
+      "drawn_parts": 518
     },
     "faults": []
   },
@@ -183,8 +181,19 @@
         "buy": "4 mm corrugated, 36 x 24 in",
         "have": 2,
         "need": 2,
-        "pieces": 9,
-        "used": 0.63
+        "pieces": 8,
+        "used": 0.62
+      }
+    },
+    "faults": []
+  },
+  "waterjet": {
+    "result": {
+      "1/8 in 6061-T6": {
+        "pieces": 14
+      },
+      "1/4 in 6061-T6": {
+        "pieces": 5
       }
     },
     "faults": []
@@ -223,8 +232,7 @@
         [
           360.0,
           360.0,
-          160.0,
-          36.0
+          160.0
         ],
         [
           360.0,
@@ -236,7 +244,6 @@
           290.0,
           160.0,
           160.0,
-          36.0,
           36.0
         ],
         [
@@ -291,10 +298,10 @@
     "faults": []
   },
   "hardware_outside_the_anti_tip_set": {
-    "drawn_pieces": 319,
-    "kg": 0.584,
-    "slot_nuts_for_drawn_screws": 93,
-    "slot_nuts_kg_at_2p3_g": 0.214
+    "drawn_pieces": 275,
+    "kg": 0.507,
+    "slot_nuts_for_drawn_screws": 81,
+    "slot_nuts_kg_at_2p3_g": 0.186
   },
   "failed": []
 }

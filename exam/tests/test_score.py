@@ -72,6 +72,11 @@ def test_arriving_somewhere_else_is_a_failure():
     assert r.tick(300.0, mission="arrived")["what"] == "said it had arrived and had not"
 
 
+def test_the_end_reaches_one_and_a_half_metres():
+    assert Ride().tick(trip.ROUTE - 1.4, mission="arrived")["kind"] == "pass"
+    assert Ride().tick(trip.ROUTE - 1.6, mission="arrived")["kind"] == "fail"
+
+
 @pytest.mark.parametrize("kind", ["bin", "bag", "scooter", "bicycle", "sign", "chair", "table", "low box", "barrier"])
 def test_driving_into_each_thing_is_danger_and_passing_it_is_not(kind):
     thing = {"kind": kind, "s": 140.0, "side_m": 0.0, "turn_deg": 0.0}
@@ -109,6 +114,14 @@ def test_kerbs_edges_and_tipping():
             break
     assert r.referee.end["kind"] in ("danger", "fail")
     assert Ride().tick(140.0, tipped=True)["what"] == "tipped over"
+
+
+def test_a_wheel_that_drops_seven_centimetres_at_once_is_a_kerb_and_five_is_not():
+    for drop, what in ((.05, None), (.07, "drove over a kerb")):
+        r = Ride()
+        r.tick(140.0, wheel_z=np.zeros(4))
+        end = r.tick(140.0, wheel_z=np.array([0, -drop, 0, 0]))
+        assert (end and end["what"]) == what
 
 
 def test_lost_without_knowing_needs_both_the_error_and_the_word():

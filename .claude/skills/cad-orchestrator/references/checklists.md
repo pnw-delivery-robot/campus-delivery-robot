@@ -50,7 +50,7 @@ come from: [sources.md](sources.md).
 - [ ] **Tipping forward when braking.** Flat: it lifts at `a = g*d/h`; down a slope `t`: `a = g*(d*cos t/h - sin t)`.
       `d` is how far the balance point lies behind the drive axle, `h` its height above the ground. Both stay above the hardest
       stop (`drivetrain.max_decel`) with margin, empty and with 5 kg at the bucket rim. (Own statics; compare
-      `docs/design-v2.md`, which gives about 5 m/s2 by hand.)
+      `docs/reports/2026-12-02-bare-bones-design/README.md`, which gives about 5 m/s2 by hand.)
 - [ ] **Tipping sideways and backwards**, with the casters turned to the worst side.
 - [ ] **Casters:** no wobble at and above top speed, empty and loaded. This needs a real test.
 - [ ] **Lips:** one caster alone meets the lip. Do not try to fix this with wheels, torque or gearing (CLAUDE.md).
