@@ -157,7 +157,7 @@ def curb_sensors_beside_the_tyres(p):
 
 
 def sleeves_seated(named):
-    """No sleeve stands on a rail by itself: it is 7 mm across and the slot is 6 mm wide. A 10 mm washer or a strip goes between them. Found by a reviewer on 31 Dec 2026."""
+    """No sleeve stands on a rail by itself: it is 8 mm across and the slot is 6 mm wide. A 10 mm washer or a strip goes between them. Found by a reviewer on 31 Dec 2026."""
     rails = {k: s for k, s in named.items() if k.startswith(("lower_", "top_", "upright", "caster_rail", "battery_stop", "post_", "mast"))}
     bare = sorted(k for k, s in named.items() if k.startswith("sleeve_") and any(boxes_touch(s.bounding_box(), r.bounding_box(), 0.3) and s.distance_to(r) < 0.3 for r in rails.values()))
     return {"standing_on_a_slot": bare, "sleeves": sum(k.startswith("sleeve_") for k in named), "pass": not bare}, not bare
@@ -171,8 +171,9 @@ def battery_held(named):
     b, posts = named["battery"].bounding_box(), [named[k] for k in ("post_l", "post_r")]
     front = min(s.bounding_box().min.X for s in posts) - b.max.X
     behind = b.min.X - max(named[f"battery_stop_{i}"].bounding_box().max.X for i in (0, 1))
-    ok = POST_GAP_MM[0] <= front <= POST_GAP_MM[1] and 0 <= behind <= 1.5 and all(s.bounding_box().max.Z > b.max.Z for s in posts)
-    return {"to_the_post_mm": round(front, 1), "to_the_rear_stops_mm": round(behind, 1), "pass": ok}, ok
+    play = max(hole.bounding_box().size.X for hole in hf.battery_stop_holes(0)) - hf.SLEEVE_M5[0]            # how far a stop can slide in its hole: 23 mm when it was a slot (31 Dec 2026)
+    ok = POST_GAP_MM[0] <= front <= POST_GAP_MM[1] and 0 <= behind <= 1.5 and play <= 3 and all(s.bounding_box().max.Z > b.max.Z for s in posts)
+    return {"to_the_post_mm": round(front, 1), "to_the_rear_stops_mm": round(behind, 1), "a_stop_can_slide_mm": round(play, 1), "pass": ok}, ok
 
 
 def seen_by_lidar_3d(l3, pts, foam, x_max):
@@ -522,7 +523,7 @@ NUT_AND_END = 4.0 + 0.3  # an M3 LOCK nut, and its nylon ring full of thread. Co
 def board_screws():
     """Do the M3 sets that hold the boards reach through sheet, spacer, board and nut? They are not drawn, so nothing else would notice."""
     power, got = load_components()["power"], {}
-    for key, foot, long, sheet in (("roboclaw", frame.ROBOCLAW_FEET, 20, hf.TRAY_T), ("board_control", None, 20, hf.TRAY_T), ("radio_stop", None, 20, hf.FLOOR_T), ("board_brake", None, 25, hf.TRAY_T)):
+    for key, foot, long, sheet in (("roboclaw", frame.ROBOCLAW_FEET, 20, hf.TRAY_T), ("board_control", None, 20, hf.TRAY_T), ("radio_stop", None, 20, hf.FLOOR_T), ("board_brake", None, 20, hf.TRAY_T)):
         got[key] = round(long - (sheet + (foot or power[key]["standoff"]) + boards.THICK + NUT_AND_END), 1)
     ok = all(0 <= v < 6 for v in got.values())
     return {"thread_to_spare_mm": got, "pass": ok}, ok

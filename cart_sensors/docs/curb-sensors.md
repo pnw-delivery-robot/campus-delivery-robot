@@ -86,6 +86,9 @@ starts anew and the cart stands for some 3 s. After each new start the first ten
 - **Turning on the spot beside an edge** is not covered. An edge met almost along it is, since 31 Dec 2026: each sensor looks 18 degrees outward, so its near spot lies 2 cm outside the middle of the tyre and its far one 6 cm outside
   the whole cart. By sums, at 0.55 m/s and with the braking `cart_perception` assumes (nobody has measured it), the cart stands 0.44 m before a 10 to 15 cm edge met square on, and further from it at every other angle. Looking straight ahead it stood 0.47 m before,
   0.12 m at 70 degrees off square, and at 75 and beyond a tyre went over. The price: a drop that runs along the path closer than about 10 cm to the tyre stops the cart, and so may a wall or a hedge that close.
+- **A narrow hole in the casters' track.** Turned outward, the two views leave a strip in the middle of the cart that nobody looks at, up to about 23 cm to each side, and the casters roll in it (15 cm). A copy of the simulation
+  with turned sensors drove over 96 holes 30 to 50 cm wide within 20 cm of the middle: 12 were noticed too late or not at all, 2 with the sensors straight ahead. Wider holes, steps and kerbs are caught as before. It is the price
+  for not going over a kerb met almost along it; 22 degrees misses 17 of the 96, 12 degrees 7, but 12 misses kerbs again. **Look for such holes, like a missing grate, on the walk of the route.**
 - **Dirt in the first metre**, dirt without `/odom`, and dirt that happens to read like flat ground with a little tremble.
 - **A window of a building or a reflector far below** (over 1 m deep): from some 2.3 m on a strong echo can come back as a short distance ([ST community](https://community.st.com/imaging-sensors-49/vl53l1x-uld-short-range-behaviour-when-target-is-located-outside-of-measurement-range-39377)). Ground
   would have to throw enough light back over 4.5 and 6.5 m; ST's reach is a third of that.

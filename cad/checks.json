@@ -196,7 +196,7 @@
       "roboclaw": 4.1,
       "board_control": 4.1,
       "radio_stop": 4.1,
-      "board_brake": 5.1
+      "board_brake": 4.1
     },
     "pass": true
   },
@@ -216,6 +216,7 @@
   "battery_held": {
     "to_the_post_mm": 3.0,
     "to_the_rear_stops_mm": 1.0,
+    "a_stop_can_slide_mm": 2.7,
     "pass": true
   },
   "behind_the_cart": {
@@ -383,7 +384,7 @@
   "ground_clearance_mm": 45.0,
   "bucket_litres": 26.4,
   "tip_angle_deg": {
-    "sideways": 42.3,
+    "sideways": 42.2,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []

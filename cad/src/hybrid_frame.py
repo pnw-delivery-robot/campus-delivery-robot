@@ -48,8 +48,8 @@ ALIGN_MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 FLOOR_SCREW, TRAY_SCREW, STOP_SCREW = 10.0, 14.0, 10.0   # M5 lengths: floor to the rails, tray through the floor, battery stops from below
 TRAY_SCREW_X = (-345.0, -240.0)              # the tray's four screws: on tabs that reach the lower side rails, OUTSIDE the lid, so nothing on the tray can stand on one
 TRAY_TAB = 24.0                              # width of a tab
-SLEEVE_M5 = (7.0, 5.2)                       # metal sleeves through the soft sheets, so a screw clamps metal and not the sheet's flutes
-SLEEVE_FOOT = (10.0, 5.3, 1.0, 10.6)         # a thin M5 washer between each sleeve and the rail: across, hole, thick, and the hole for it in the sheet. The sleeve alone (7 mm) stood on a 6 mm slot:
+SLEEVE_M5 = (7.94, 6.15)                     # 5/16 in tube, wall 0.035 in (7 x 5 mm until 31 Dec 2026: sold out). Metal sleeves through the soft sheets, so a screw clamps metal and not the sheet's flutes
+SLEEVE_FOOT = (10.0, 5.3, 1.0, 10.6)         # a thin M5 washer between each sleeve and the rail: across, hole, thick, and the hole for it in the sheet. The sleeve alone (7 mm then) stood on a 6 mm slot:
                                              # two slivers of 2 mm2 in all, which sink in at a tenth of the screw's pull (31 Dec 2026)
 LID_STRAP = ((-320.0, 11.0), (-215.0, 14.0))   # the two straps over the lid, round the lower side rails: x and length of their slots in the floor. Free below there: not over a caster's plate, a bracket or the fan
 LID_STRAP_Y = 177.0
@@ -372,15 +372,15 @@ def battery_stops():
 
 
 def battery_stop_holes(z):
-    """The floor's holes for the stops' screws: slots, so the same floor takes every battery length of `fits` in params/components.yaml:
-    the front end stays where it is and the stops slide back."""
+    """The floor's holes for the stops' screws: two round ones for each stop, for the shortest and the longest battery of `fits` in params/components.yaml: the front end stays where it is.
+    They were one long slot until 31 Dec 2026: the sleeve and its washer are as thick as the sheet, so the screw clamped metal only and the stop could slide 23 mm back."""
     lengths = [v[0] for v in load_components()["power"]["battery"]["fits"].values()]
     x0, x1, _, _ = battery()
     slide = max(lengths) - (x1 - x0)
     assert min(lengths) >= x1 - x0 - 0.01, "the battery drawn must be the shortest one: the rear stops only slide back"
     d = SLEEVE_FOOT[3]
-    return [rod((x, y, z - 1), (0, 0, 1), FLOOR_T + 2, d) + rod((x - slide, y, z - 1), (0, 0, 1), FLOOR_T + 2, d) + ext(x - slide, x, y - d / 2, y + d / 2, z - 1, z + FLOOR_T + 1)
-            for x, y in stop_screws()]
+    assert slide - d >= 10, "the two holes would run into each other: leave 10 mm of sheet between them"
+    return [rod((x - back, y, z - 1), (0, 0, 1), FLOOR_T + 2, d) for x, y in stop_screws() for back in (0, slide)]
 
 
 def stop_screws():

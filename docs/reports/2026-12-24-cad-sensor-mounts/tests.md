@@ -14,12 +14,12 @@ You need: digital calipers, a luggage scale, a phone, a paint marker, hex keys, 
 
 The whole drive side is drawn around this brake. Its maker's drawing (picture dated 23 Aug 2023) says 32 mm long, a D-shaped hole, its own three M4 x 8. **Nobody has measured one.** Both are bought as test parts.
 
-- **You need:** the two SWB-03 brakes, the motor from test 0, the 24 V converter or a bench supply, a needle file, a piece of any 3 mm metal scrap with a 16 mm hole and three M4 threads on a 48 mm circle (not from our own sheet, all of it is laid out).
+- **You need:** the two SWB-03 brakes, the motor from test 0, the 24 V converter or a bench supply, a needle file, a piece of any 3 mm metal scrap with a 16 mm hole and three M4 threads on a 48 mm circle (not from our own sheet, all of it is laid out), **and four 4.5 mm holes, countersunk on the back, at the corners of a 16 mm square round the same middle:** they hold the motor.
 - **Measure and write down, on both:** its length over everything that sticks out; that the thin 3 mm plate is the side with the screw ends; how far the three screws stick out (we drew 4.0 mm); the flat inside the hub, from the middle (3.1 to 3.3 on the drawing); its two set screws, and that they are 60 degrees apart. Where the wire comes out.
 - **Do:**
   0. **Run it in first:** the maker's 2.0 N.m is a highest value, and a new brake often holds less. Six to eight times, let it slip round once, clamped, slowly, by the tyre (after step 3 of this list), then measure.
   1. 24 V off: try to turn the hub by hand. 24 V on: it must turn freely, and the current is 0.48 A, plus or minus 10 %. Turn the supply down to 21.6 V: it must still let go. Then turn it down slowly and **write down the voltage where it clamps**: the delay depends on it (we assumed 8 V).
-  2. File the hub's flat about 0.4 mm deeper until the motor's shaft slides in without a hammer. Put the hub on, tighten its two set screws on flats, threadlock. Then slide the brake over it and screw it to the scrap plate.
+  2. File the hub's flat about 0.4 mm deeper until the motor's shaft slides in without a hammer. Put the hub on, tighten its two set screws on flats, threadlock. Before that, screw the motor to the back of the scrap plate with four M4 x 10 flat heads: with nothing holding it, it would turn with the shaft and the reading with the brake open would mean nothing. Then slide the brake over the shaft and screw it to the front. Clamp the plate in a vice.
   3. Fix the wheel to the shaft and pull at the edge of the tyre with the luggage scale, along the direction it rolls: **once with the brake open (24 V on), once clamped.** The difference is the brake. Five times each way. Then mist the brake with water and do it again.
   4. Paint a line across hub and shaft. **50 reversals at 2 N.m:** still clamped, pull the tyre to 2.1 kg one way, then the other way; that is one. Fifty of them.
   5. With its printed cover on, leave it at 24 V for one hour. Measure the coil and the plastic.
@@ -72,7 +72,7 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 
 ## 4. Does the post hold? (the important one)
 
-- **Make:** the finished frame with both front post rails on it (four M5 x 25, 4 N.m), the frame clamped to a table. Put a 230 g stand-in on the 3D LiDAR plate.
+- **Make:** the finished frame with both front post rails on it (four M5 x 25, 4 N.m), the frame clamped to a table: **both lower side rails on wood 190 mm high or more, wheels hanging free, a clamp near each end of both.** Standing on its rubber tyres the frame rocks, and that alone can use up the last 0.7 mm. Put a 230 g stand-in on the 3D LiDAR plate.
 - **Do:** draw a paint line across every joint, so slipping shows as a broken line. Stand a ruler next to the top. Pull 5 kg at the top with the scale: back,
   forward, left, right.
 - **Pass:** the top moves less than 4 mm (by hand 2.5 to 3.3, and bolts always give more), comes back to within 1 mm, and no paint line is broken.
@@ -105,7 +105,7 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 A time-of-flight sensor sends light and times it. Sunlight can drown that. Nobody has measured it on our ground.
 
 - **You need:** one curb sensor on its lead, the Raspberry Pi, a bright day around noon, the darkest and the lightest paving of the route or pieces like them, dry and then wet.
-- **Do:** clamp the sensor 250 mm above the ground, 28 degrees down, as on the cart. Write down 5 minutes of readings on each surface, in the sun, then in the shade: `ros2 run cart_sensors measure_flat` says how much light comes back and how many readings are lost. Then push the edge of a board or a real kerb into its view.
+- **Do:** clamp the sensor 250 mm above the ground, 28 degrees down, as on the cart. Write down 5 minutes of readings on each surface, in the sun, then in the shade: `ros2 run cart_sensors tof --ros-args -p measure_flat:=true` says how much light comes back and how many readings are lost. Then push the edge of a board or a real kerb into its view.
 - **Pass:** on every surface, every run: 99.5 of 100 pairs of readings good, the near and the far spot together; it trembles 10 mm at most and stays within 10 mm of the reading in the shade; it reports every edge. At exactly 99.5 the cart still stops for nothing about once in a ten-minute trip, so write down the real number.
 - **Fail tells you:** one edge missed, or under these numbers: not for outdoors. **Stop: do not buy the near sensors.** The fallback, four longer-range sensors, needs that money. Tell the project lead.
 
@@ -132,8 +132,8 @@ Two ultrasonic sensors look straight back from under the rear top rail. In simul
 
 ## 8. Does it survive a hot car and a rough path?
 
-- **Do:** leave the printed parts bolted to a rail in a sunny car for an afternoon, then repeat test 3 at 5 kg. Then roll the cart by hand over 500 m of the real path
-  with the stand-ins on, and look at every paint line.
+- **Do:** leave the printed parts bolted to a rail in a sunny car for an afternoon, then repeat test 3 at 5 kg. **After test 13 has passed,** not before (the brakes are locked without power, and nobody holds the release for 500 m): drive it by gamepad over 500 m of the real path
+  with the 230 g stand-in in place of the 3D LiDAR and the 2D one taken off, and look at every paint line.
 - **Pass:** nothing sagged, no paint line broken.
 - **Fail tells you:** sagging: the plastic crept; check the metal sleeves are in. Broken lines: clean the joint, threadlock again, and put that screw on the daily look.
 
@@ -146,7 +146,7 @@ Two ultrasonic sensors look straight back from under the rear top rail. In simul
 
 ## 10. Is the motor squeezed? (one drive side on the desk)
 
-- **Do:** put 24 V on the brake for the whole test. Run the bare motor at 12 V with no wheel and read the current. Build the side, tighten it, read again.
+- **Do:** put 24 V on the brake for the whole test. **Before the side is built,** run the bare motor at 12 V with no wheel and read the current. Build the side, tighten it, read again.
 - **Pass:** the shaft turns by hand without a tight spot, and the current goes up by less than 0.15 A (goBILDA gives 0.25 A for the bare motor).
 - **Fail tells you:** the bearings and the motor are not in line. A brake that rubs does the same: listen for it. Loosen the nuts, turn the shaft, tighten again. If it stays, make the motor plate's outer
   holes 0.5 mm bigger.
@@ -154,7 +154,7 @@ Two ultrasonic sensors look straight back from under the rear top rail. In simul
 ## 11. Do the wheels stay straight? (cart on its wheels)
 
 - **Do:** put 5 kg in the bucket. Measure from the floor to the shaft's end, and hold a square against the wheel. Roll it by hand off a 30 mm board ten times. Measure again.
-  Then push the cart sideways by hand until the wheels slide, ten times, and measure once more: this is the worst load for the motor's shaft. **Last, look with a lamp for cracks round the four screws in each wheel,** and try the screws: 1 N.m, none may have come loose.
+  Then push the cart sideways by hand until the wheels slide, ten times, and measure once more: this is the worst load for the motor's shaft. **Push only at the lower side rail, never at the bucket or the top rails:** sliding takes 90 N or more, and at the bucket's rim the cart falls over at about 70 (sums). A second person holds the top side rail on the pusher's side, and nobody stands on the far side. **Last, look with a lamp for cracks round the four screws in each wheel,** and try the screws: 1 N.m, none may have come loose.
 - **Pass:** the wheel leans less than 1 degree (3.5 mm over its height), and nothing changed after the drops and the pushes. Spin the wheel: its rim wobbles less than 1 mm more than before.
 - **Fail tells you:** wobble that was not there before means the motor's shaft bent. **Stop and tell the team:** it needs its own thicker axle. A lean without wobble means a joint slipped.
 
@@ -191,7 +191,7 @@ Two small wheels in front catch the cart when it pitches forward (build step 3).
 - **Set up:** flat floor, brakes clamped (E-stop pressed), bucket empty, a folded blanket in front of the cart, **one person ready to catch the mast**. Hook the luggage scale on the rear mast 0.70 m above the floor and pull forward, level, slowly.
 - **Do, without the front wheels** (take both wheels off their bolts; the arms and the bar stay on): pull until both casters leave the floor, read the scale, let it down again. Three times. Do not go further: nothing catches it.
 - **Do, with the front wheels:** the same pull. Read the scale when the casters lift, keep pulling until the front wheels are on the floor (8.6 degrees, the casters about 60 mm up), then until the drive wheels start to lift, read again, and let it down. Three times. Then again with 2.5 kg in the middle of the bucket.
-- **Pass:** on paper (`python tools/gen_model.py`, forward_push_on_the_mast; nothing slides, rigid cart): casters lift at **35 N** (3.6 kg on the scale) either way; with the front wheels it then takes **81 N** (8.3 kg) to go over them. With 2.5 kg: 46 N and 96 N (these follow the drawing's weights; `cad/src/docs.py` fails when this line and the model differ).
+- **Pass:** on paper (`python tools/gen_model.py`, forward_push_on_the_mast; nothing slides, rigid cart): casters lift at **35 N** (3.6 kg on the scale) either way; with the front wheels it then takes **81 N** (8.3 kg) to go over them. With 2.5 kg: 46 N and 95 N (these follow the drawing's weights; `cad/src/docs.py` fails when this line and the model differ).
   Within 20 % of these is a pass. Afterwards no paint line on the arms' and webs' screws is broken and both wheels still spin.
 - **Fail tells you:** casters lift much earlier: the cart is more nose-heavy than the weights we assumed; weigh each caster (30 N each on paper with the bucket empty, 39 N with 2.5 kg in it) and tell the team. A broken paint line on a web screw: the web slipped in the cross rail's slot; clean, threadlock, 4 N.m; on any other screw: stop and look at the hole, those hold by their shanks.
   The drive tyres slide before it tips: note the pull, that is the brakes or the floor, not the arms.

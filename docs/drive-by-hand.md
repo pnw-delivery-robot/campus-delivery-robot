@@ -7,6 +7,32 @@ at all times, also when it drives itself, so the controller only has to work fro
 faked pad (26 Dec 2026). The red E-stop on the mast cuts motor power and is the only real stop; a pad, a keyboard and a
 laptop button are not.
 
+## Before you drive
+
+- **The [weather card](reports/2026-12-24-whole-cart-check/details/weather_card.md) says yes:** 0 to 26 °C, dry, no wet leaves or ice on ramps, daylight.
+- **Wipe** both lidars and the two curb sensors behind the bumper with a soft dry cloth.
+- **It can tip over.** Keep half a metre from any drop higher than 8 cm. Cross a kerb only at a ramp, straight on. **Never drive backwards near an edge:** in simulation it goes over
+  off a 10 cm one. Nobody leans on it, sits or rides on it.
+- **Where to walk:** one person, behind on the left, beside the mast with the red button, never ahead of the wheels. **Backwards: beside it, never behind,** it stops for nobody there. Everyone else stays 1.5 m away.
+- **On a ramp somebody stays with it,** and the black button, "brakes off", is never pressed there: it lets the cart roll.
+- Battery: 75 minutes switched on at worst, then [charge it](reports/2026-12-24-whole-cart-check/details/wiring.md#11-charging-and-the-hand-controller) (a sum).
+- In a van: stand it on its wheels, brakes locked, two straps over the lower side rails, never over the bucket or the mast.
+
+### Switch it on, and start again after a stop
+
+**On level ground.** With one relay stuck the brakes may open for half a second when green is pressed, up to 2.5 if the motor board does not answer. On a ramp a second person holds the lower frame from uphill first.
+
+1. Main switch on, on the panel at the right side.
+2. Twist the **red** button on the mast until it springs out.
+3. On the cart's computer: the two programs under [Drive](#drive), and `ros2 launch cart_base wheels.launch.py drive:=true sign:="[1, -1]"`. Without that last one the white lamp never comes.
+4. Wait until the **white** lamp stays on. The cart tests its stop circuit first, 5 to 20 seconds, and after switching on its computer has to start before that. If it doesn't come, the start test has found a fault, and the program says which: don't drive. Once a person
+   has looked and mended it: `ros2 service call /wheels/reset std_srvs/srv/Trigger`.
+5. Press the **green** button. The amber lamp (brakes off) and the red one (motors live) come on. Wait 2 seconds, then drive.
+
+**To push it by hand,** two people, level ground, motors stopped: red button **in,** main switch on. One holds the black "brakes off" button, the other pushes **slowly at the lower frame,** not at the bucket: the motors drag, and a push of
+40 N at the rim lifts the casters. Never hold black with the red button out: the start test takes it for a stuck button. With an empty battery that does not work; [how to move it then](reports/2026-12-24-cad-sensor-mounts/build.md).
+Before hands go into the box: red button in, **amber lamp off,** main switch off.
+
 ## Before the remote stop is there
 
 The remote stop is only a drawing. Until it is built and tried, **the cart does not drive itself** (Jih, 30 Dec 2026, [D-036](../log/DECISIONS.md)): it would go on when the gamepad is

@@ -76,6 +76,8 @@ all the grip one wheel has. Good gearbox steel would hold it, soft steel would b
 Peaks at glued edges still rose with a finer mesh, so read them as "about". Plates touch the rail only at their screws; screws do not slip in the model. The long M4
 screws are drawn as 6 mm posts: factor 3.3 in the bump, about 2.4 for the screw's own thinner core. They must be tight.
 
+31 Dec 2026: the plate is 80 mm wide below the middle, 110 before, 20 g lighter. Run again side by side: a one-wheel bump leaves the ties at 2.6 instead of 2.9 (a peak at a glued edge) and the plate itself at 5.9 instead of 6.6; a skid and braking change nothing that counts.
+
 Second round, 24 Dec: the plate's top notch is wider (it clears a corner bracket with 30 mm legs) and two rail screws moved. Run again: one-wheel bump 3.4 at the long screws, thin plate 3.5; skid 0.61 at the
 shaft, tie 3.9. The drive plate itself is not among the nine weakest parts (over 4.2). The shaft result is unchanged: only test 0 settles it.
 

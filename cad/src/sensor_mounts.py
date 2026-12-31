@@ -29,12 +29,13 @@ RAIL_TOP = 205.0       # top of the front rail: C1 and curb feet stand on metal,
 FOOT = 10.0            # thickness of the 2D LiDAR stool's printed foot, on its 1.6 mm strip
 TOF_FOOT = 11.0        # the same of a curb sensor's block, which stands on the rail itself
 FOOT_SCREW = 16.0      # M5 x 16, the head straight on the sleeve: 4.4 and 5 mm into the rail. M5 x 20 on two and three thin washers until 31 Dec 2026
-UNDER_SLEEVE = 1.0     # a thin M5 washer, 10 mm across, under a sleeve that would stand on a rail: the sleeve is 7 mm across, the slot below it 6 mm wide, so it stood on two slivers of 2 mm2
+UNDER_SLEEVE = 1.0     # a thin M5 washer, 10 mm across, under a sleeve that would stand on a rail: the sleeve is 8 mm across, the slot below it 6 mm wide
 PLATE_COL = "#6FA8DC"
 ASA_G_CM3 = 1.07       # typical ASA datasheet value, 100 % solid
 SHIM = 1.6             # one flat strip under the C1 stool's whole foot, from the spare piece of the box's 1/16 in angle: the foot stands on its full depth, not on two washers
 SHORT = 0.2            # the C1 sleeves are filed this much shorter than the print, so the screws clamp the print too and the stool cannot rock
-M5_HOLE, M5_SLEEVE = 7.2, 7.0       # hole in the plastic / outside of the metal sleeve
+M5_SLEEVE, M5_BORE = hf.SLEEVE_M5
+M5_HOLE = M5_SLEEVE + 0.2           # in the print
 ROUND = 2.0            # outside edges a hand can touch (R19)
 ASA_COL = "#D9772B"
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
@@ -367,7 +368,7 @@ def put_c1_hardware(a, p):
         strip -= rod((fx, fy, RAIL_TOP - 1), Z, SHIM + 2, 5.5)
     a.put("shim_c1", strip, style.METAL)
     for i, (fx, fy) in enumerate(C1_FEET):
-        a.put(f"sleeve_c1_{i}", tube((fx, fy, RAIL_TOP + SHIM), Z, FOOT - SHORT, M5_SLEEVE, 5.2), style.METAL)
+        a.put(f"sleeve_c1_{i}", tube((fx, fy, RAIL_TOP + SHIM), Z, FOOT - SHORT, M5_SLEEVE, M5_BORE), style.METAL)
         a.put(f"screw_c1_{i}", screw((fx, fy, RAIL_TOP + SHIM + FOOT), neg(Z), 5, FOOT_SCREW, 9.5, 2.75), style.DARK, ["lower_cross_2"])
     n, x, cz = 0, p["c1_x"], p["c1_base"]
     for sx in (1, -1):
@@ -400,7 +401,7 @@ def put_curb_hardware(a, p):
         for sy in (TOF_BOLT, -TOF_BOLT):
             t = f"{i}_{'a' if sy > 0 else 'b'}"
             a.put(f"washer_tof_{t}", tube((FRONT - 10, y + sy, RAIL_TOP), Z, UNDER_SLEEVE, 10, 5.3), style.METAL)
-            a.put(f"sleeve_tof_{t}", tube((FRONT - 10, y + sy, RAIL_TOP + UNDER_SLEEVE), Z, TOF_FOOT - UNDER_SLEEVE, M5_SLEEVE, 5.2), style.METAL)
+            a.put(f"sleeve_tof_{t}", tube((FRONT - 10, y + sy, RAIL_TOP + UNDER_SLEEVE), Z, TOF_FOOT - UNDER_SLEEVE, M5_SLEEVE, M5_BORE), style.METAL)
             a.put(f"screw_tof_{t}", screw((FRONT - 10, y + sy, RAIL_TOP + TOF_FOOT), neg(Z), 5, FOOT_SCREW, 9.5, 2.75), style.DARK, ["lower_cross_2"])
             q, nrm, _ = tof_face(p, i, 3.3, -2.2)
             q = (q[0], y + sy * 6.35 / TOF_BOLT, q[2])

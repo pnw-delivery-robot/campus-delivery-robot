@@ -36,7 +36,7 @@ The files are in **millimetres** and hold cuts only. Names and colours are in th
 
 **5. After visit 1: STOP.** Mark the corner beside the lower left zero hole, and mark each plate with its name and LEFT or RIGHT ([`plates.html`](plates.html)). Visit 2 waits until one drive side is built and its motor shaft has passed [test 0](../tests.md#0-is-the-motors-shaft-strong-enough-one-motor-before-cutting-the-second-side).
 
-**Visit 2, before the first cut:** put the nozzle over the lower left zero hole and make that point 7.5, 7.5. Then, **jet off,** drive to the lower right one (297.3, 7.5), to the upper left one (7.5, 540) and to a hole visit 1 has cut. Over the middle of all of them, within half a millimetre: go. If not, the sheet lies turned: straighten it, never guess.
+**Visit 2, before the first cut:** put the nozzle over the lower left zero hole and make that point 7.5, 7.5. Then, **jet off,** drive to the lower right one (297.3, 7.5), and to the upper left one (7.5, 540). Over the middle of both, within half a millimetre: go. If not, the sheet lies turned: straighten it, never guess.
 
 **6. Stays hand work:** six M4 threads in each brake plate (cut 2.5 mm), four holes in each outer plate (cut 3.8 mm), all countersinks, **every edge broken with a file,** and the 36.5 mm holes in the GPS plate and the stop button's shelf, which are not in the files. How: [by hand afterwards](README.md#plates-on-the-waterjet).
 

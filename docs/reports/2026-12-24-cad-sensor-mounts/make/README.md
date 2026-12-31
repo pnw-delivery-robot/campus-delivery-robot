@@ -129,7 +129,7 @@ One pack of ten 1 m bars gives all of it. **Lay it out like this,** or it does n
 | 10 | 140 + 140 | 714 |
 <!-- /cad:bars -->
 
-Band saw with a fine blade, the bar square against a stop, then file the end. The rails that must be equal (the two 600, the six 360, the two 347.3, the four 160): file them against each other. **6063-T5 is softer than the rail the first drawings had:** never more than 4 N.m on a slot screw.
+Band saw with a fine blade, the bar square against a stop, then file the end. **Saw the two 347.3 last:** build the lower frame first, measure between its two 600 rails, inside to inside at the axle (360), take off both drive plates (12.7) and saw to that; 1 mm too long or short bends each plate by half of it. The rails that must be equal (the two 600, the six 360, the two 347.3, the four 160): file them against each other. **6063-T5 is softer than the rail the first drawings had:** never more than 4 N.m on a slot screw.
 
 Also to saw:
 
@@ -174,7 +174,7 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | M2 x 5, cuts its own thread in the print | - | 4 | curb sensors to their blocks 4 |
 | M2.5 x 8 | washer M2.5, 0.5 mm thick | 4 | 2D LiDAR to its stool 4 |
 | M2.5 x 8 | - | 4 | near sensors to their holders 4 |
-| M3 x 16 button | M3 lock nut | 8 | brake resistors to the drive plates 8 |
+| M3 x 20 button | M3 lock nut | 8 | brake resistors to the drive plates 8 |
 | M3 x 8 flat head | - | 4 | 3D LiDAR to its plate 4 |
 | M4 x 65 socket head | M4 lock nut | 8 | the four long screws of each drive side 8 |
 | M4 x 16 flat head | M4 lock nut | 8 | outer bearing block to the outer plate 8 |
@@ -197,21 +197,20 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | M6 x 20 button, class 8.8 or better | - | 10 | anti-tip arm's lug into its block 2, web into the lower side rail's tapped end 2, anti-tip arms into the ends of the bumper's rail 2, drive plates into the ends of the two tie rails 4 |
 | M6 x 16 flat head | - | 2 | GPS plate into the mast's top end 1, stop button's shelf into its rail piece 1 |
 | M5 x 8, 10 and 12 steel screws with split washers, for relay K1's two contacts | not drawn | 6 | K1 comes without them. Its threads are 5.6 mm deep: pick the length with the real rings stacked, 3 to 4 N.m |
-| M3 x 20 screw, plain nylon spacer 6 mm and lock nut, set | not drawn | 12 | RoboClaw 4, control board 4 from under the tray, radio board 4 from under the floor. x 16 until 31 Dec 2026: the lock nut's nylon ring got no thread |
-| M3 x 25 screw, plain nylon spacer 10 mm and lock nut, set | not drawn | 4 | brake board, from under the tray |
+| M3 x 20 screw, plain nylon spacer 6 mm and lock nut, set | not drawn | 16 | RoboClaw 4, control board 4 and brake board 4 from under the tray, radio board 4 from under the floor. x 16 until 31 Dec 2026: the lock nut's nylon ring got no thread |
 | M3 x 25 screw and nut | not drawn | 2 | hold the four plates of a drive side together while they are drilled |
 | M2 x 12 screw, 4 mm spacer and nut, set | not drawn | 5 | the Pi's converter 3, the Jetson's converter 2, through the floor |
 | M4 x 12 flat head and nut, from under the tray | not drawn | 2 | fuse block; mark its holes with the block in hand |
 | M4 x 10, from below into the antenna | not drawn | 2 | GPS antenna to its plate, chosen with the antenna in hand |
 | M4 screws, nuts and washers for the E-stop's box, chosen with the box in hand | not drawn | 4 | E-stop box to its plate |
-| M4 x 35 screw and nut | not drawn | 4 | fan and its finger guard to the lid |
+| M4 x 40 screw and lock nut | not drawn | 4 | fan and its finger guard to the lid. x 35 until 31 Dec 2026: the lock nut's ring got no thread |
 | M5 x 12 button, spare: for a caster with 1 or 2 mm of shims | not drawn | 8 | any |
 | M5 x 14 button, spare: for a caster with 3 mm of shims | not drawn | 4 | any |
 <!-- /cad:screws -->
 
 18 wedge-lock washers M5 used, all drawn: one pack of 20, two spare. They sit where a loose screw would let the cart drive on: drive plates and anti-tip arms. 91 slot nuts, spares included; the 18 spare brackets bring 36 more. 16 thin M5 washers.
 Everywhere else in metal: one drop of medium threadlock and a paint line. **Never on plastic:** it makes polycarbonate and ABS crack.
-Sleeves, from one length of 7 mm tube with a bore of 5.0 to 5.2: 10 long for the printed parts (6), 7 long through tray and floor (4), 3 long in the floor and at the battery stops (8). File them to length against each other. **Under each one goes a thin M5 washer,** 10 mm across, between it and the rail (under the 2D LiDAR's two lies the metal strip instead): a sleeve alone stands on the lips of the slot and sinks in.
+Sleeves, from aluminium tube 5/16 in outside with a wall of 0.035 in (7.9 / 6.1 mm; the 7 mm tube listed before is sold out): 10 long for the printed parts (6), all six filed 0.2 mm shorter than the print is thick, so that the screw clamps the print too, 7 long through tray and floor (4), 3 long in the floor and at the battery stops (8). File them to length against each other. **Under each one goes a thin M5 washer,** 10 mm across, between it and the rail (under the 2D LiDAR's two lies the metal strip instead): a sleeve alone stands on the lips of the slot and sinks in.
 
 Counted from the model: a screw that is in this table and "not drawn" has no solid in the drawing, so nothing checks that it fits. "With each" is what goes on every screw of that row.
 
@@ -279,7 +278,7 @@ The first five lines are tried out by the computer (`cad run src/checks.py`, adj
 
 | We do not know yet | What moves | How far |
 | --- | --- | --- |
-| the battery's real size, or a 20 Ah one later | the two rear battery stops, in long holes | 23 mm back |
+| the battery's real size, or a 20 Ah one later | the two rear battery stops, in a second pair of holes to be punched | 23 mm back |
 | the 3D LiDAR's height | its side plates slide up and down the post on slot nuts | 30 mm down, 10 up |
 | the E-stop's height | its rail offcut slides on the mast | 40 mm down, 60 up |
 | the curb sensors' width | their printed blocks slide along the front cross rail | 10 mm inwards |

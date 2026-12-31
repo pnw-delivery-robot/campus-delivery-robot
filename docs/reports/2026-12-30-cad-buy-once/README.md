@@ -5,11 +5,11 @@ Jih, 29 Dec: 3,500 USD in all, stop circuit, cutting and tools included, no tax 
 
 | | Before (27 Dec) | Now | Aim |
 | --- | --- | --- | --- |
-| Price of everything | about 4,000, cutting and tools not in it | **3,407 USD:** 2,580 read at the shops on 30 and 31 Dec, 804 from their pages as stored earlier, 23 a guess | 3,500 |
-| Empty weight | 22.51 kg | **20.53 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
-| Tipping: badly placed food behind the block, hard stop down a 1:12 ramp | 1.12 | **1.62** | 1.5 |
-| Two brakes holding the full cart on 1:12 | 1.86 | **2.00, 44 g to spare.** Standing askew on the ramp about 1.7 by the brakes alone; the tyres' scrub should bring the rest: test 13 | 2 |
-| One brake alone | 0.93 | 1.00: does not hold | - |
+| Price of everything | about 4,000, cutting and tools not in it | **3,352 USD:** 2,756 read at the shops on 30 and 31 Dec, 574 from their pages as stored earlier, 22 a guess | 3,500 |
+| Empty weight | 22.51 kg | **20.31 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
+| Tipping: badly placed food behind the block, hard stop down a 1:12 ramp | 1.12 | **1.63** | 1.5 |
+| Two brakes holding the full cart on 1:12 | 1.86 | **2.02, 0.25 kg to spare** as long as a caster weighs 1.0 kg. Standing askew on the ramp about 1.7 by the brakes alone; the tyres' scrub should bring the rest: test 13 | 2 |
+| One brake alone | 0.93 | 1.01: does not hold | - |
 | Trips it tips over in, 1,500 simulated ones with something wrong in each | 12 (without the small front wheels in the model) | 0 (with them) | 0 |
 | Drop off a kerb that never tipped it, simulated | - | 8 cm. From 12 cm forwards, 10 backwards, it can tip with food in it: keep half a metre away | - |
 | Slab edge it gets over, simulated | - | 20 mm moving, 15 mm from a stand | not known: the route is not measured |
@@ -46,7 +46,7 @@ On hold (Jih). If it comes: both casters (41), the motor controller, which is to
 | 2 | **The filed hub holds on the motor's shaft** | the drive side is drawn again | test 0a |
 | 3 | **The motor's shaft stands a sideways skid**; its steel is published nowhere | a new axle, a new drive side | test 0 |
 | 4 | **The radio stop exists on paper only** (Electrical, 30 Dec): it is to cover a lost signal while the cart drives itself. No radio, no ESP32 was tried | nobody may let it drive itself | Electrical, before the first drive by itself |
-| 5 | **The casters weigh 1.0 kg each**; the shop gives no weight | a few grams more in all and the brakes are under 2 | the scale, on the first day |
+| 5 | **The casters weigh 1.0 kg each**; the shop gives no weight. A reseller prints 1.12 kg for one in its box, so it cannot be more (read 31 Dec) | up to **1.12 kg each** the brakes still hold 2.0 times; without the borrowed Jetson up to 1.22 | the scale, on the day they come. Heavier: leave the Jetson off, or the Tente 2470PJP150P52 (same holes, price only on request) |
 | 6 | The rail's slot, bore and strength; the nuts and brackets that go with it. No maker's name, no figures | other rail or brackets (about 60 USD), before sawing | tests 2 and 2b |
 | 7 | The anti-tip wheels, sawn by us: 179 kg standing by our sum, no rating | they crack in the first real shove | press one in the vice; test 14 |
 | 8 | The three circuit boards and the wiring: go to electrical for review; some part shapes guessed. Tray, lid and switch panel are cut last. **A warm cart may not start again when its battery is below about 12.4 V:** warm relays need more voltage (three better diodes are in, 0.5 V gained) | it stands until it cools or is charged: it fails on the safe side | the bench, `wiring.md` section 9 |
@@ -54,7 +54,7 @@ On hold (Jih). If it comes: both casters (41), the motor controller, which is to
 | 9b | **How hard people push or lean on it** | a steady 60 to 85 N (6 to 9 kg) sideways at the box's rim tips it ([study](tipping_and_edges.md)) | a person beside it, the label "do not lean, sit or climb" |
 | 10 | The GPS antenna's size, holes and bands | another antenna, 78 USD | when it comes |
 | 11 | The foam block stays in the box, nothing on top of it | tipping 1.19 or 1.26 instead of 1.62 | the words on it, and a look before each drive |
-| 12 | 804 USD come from shop pages stored before 30 Dec, 23 are a guess | the 93 left cover a small rise, not a big surprise: stronger brakes, if test 0a asks for them, are about 325 more and would go over | the orders |
+| 12 | 574 USD come from shop pages stored before 30 Dec, 22 are a guess | the 148 left cover a small rise, not a big surprise: stronger brakes, if test 0a asks for them, are about 325 more and would go over | the orders |
 | 13 | The stop's soft start, capacitor C1. If it fails, brakes and resistors act together: 3.1 to 4.4 m/s2 on the flat, by how heavy the motors' insides turn, and badly placed food tips it from 4.35. Close: the small front wheels must catch it | a pitch forward onto the small wheels | test 13, and the Pi times every stop |
 
 ## 31 December: near sensors at the back
@@ -63,11 +63,11 @@ Jih, 31 Dec: ultrasonic sensors at the back, so that the cart does not back into
 
 - **Room for them, 109 g:** a 36.5 mm hole in each front arm, each of their webs, the three plates behind the 3D LiDAR, the stop button's shelf and the GPS plate. Same hole saw as the drive plates. Finite elements before and after: front arm 1.44 to 1.39 times its limit (one arm alone, wheel pushed up and in with 800 N), lidar plates 7.0 to 6.7 and 0.06 mm softer at 50 N. Thrown out: a second hole in the arms (2.2 times weaker), any hole in the drive plates (12 to 18 % softer).
 - **They weigh 88 g with holders, converter and cable if one sensor is 22 g: a guess from its size.** Up to 40 g each fits since the twelve screws below are gone.
-- **The money does not cover everything:** if the curb sensors fail in the sun, their fallback (136 USD) and these two are 43 USD over the 3,500. So that test comes first.
+- **The money does not cover everything:** if the curb sensors fail in the sun, their fallback (136 USD) and these two leave 13 USD of the 3,500 (43 over it until the attack rounds below). So that test still comes first.
 
 ## 31 December: twelve screws fewer
 
-Asked for by the team, decided by Jih. 177 screws are drawn now, 189 before; 36 g and 3 USD less. Nothing on brakes, wheels, motors, casters, catch wheels or the stop button changed.
+Asked for by the team, decided by Jih. 177 screws were drawn then, 189 before; 36 g and 3 USD less. Nothing on brakes, wheels, motors, casters, catch wheels or the stop button changed.
 
 | Gone | Why it can go |
 | --- | --- |
@@ -77,17 +77,35 @@ Asked for by the team, decided by Jih. 177 screws are drawn now, 189 before; 36 
 
 Also new: [test 16](../2026-12-24-cad-sensor-mounts/tests.md), slowly backwards, to compare drive wheels at the rear for a second version.
 
+## 31 December: attacked again and again, and made lighter
+
+Asked for by Jih. Agents who had built none of it attacked the build, the strength, the wires, the shopping list, daily use and the place of every part; [what they found](review.md#the-attack-rounds-of-31-december). In short:
+
+| | Morning of 31 Dec | After |
+| --- | --- | --- |
+| Parts drawn | 545 | 518 |
+| Screws | 177 | 167 |
+| Build steps after sawing | 10 | 9 |
+| Weight | 20.53 kg | 20.31 kg |
+| Brakes, full cart on 1:12 | 2.00, 44 g to spare | 2.02, 0.25 kg to spare |
+| Tipping | 1.62 | 1.63 |
+| Price | 3,407 USD | 3,352 USD |
+
+- **The curb sensors look 18 degrees outward.** Straight ahead they sat 91 mm inside the tyres, and a kerb met almost along it went under a tyre first. **This changes when the cart stops.** The price: it also stops for a drop or a wall within some 10 cm beside a tyre, and holes 30 to 50 cm wide in the casters' track are noticed a little less often ([sums](../../../cart_sensors/docs/curb-sensors.md)). The exam and the false-stop test still simulate them looking straight ahead: both need a new version.
+- **Gone:** two of four battery stops (the front post is the front one) and the long holes they could slide in, four corner brackets, two rear floor screws, two stops behind the foam block, eight small sleeves, one splash cover, edge trim and rubber rings that did not fit our sheet, one length each of M3, M5 and M6 screw.
+- **New:** a thin washer under every sleeve that would have stood on a rail's slot, washers under the wheels' screws, air windows in the Pi's cover, 30 mm cut off the lower part of each drive plate.
+
 ## Choices taken on the safe side, to be overruled
 
-- **On day one the radio stop holds up all driving,** by hand too: its contact sits in the stop loop. Until its board exists, a marked bridge between wires 40 and 41 closes the loop on the bench only.
+- **On day one the radio stop holds up all driving,** by hand too: its contact sits in the stop loop. Until its board exists, a marked bridge between wires 40 and 41 closes the loop, on the bench and for a person driving with the gamepad ([D-036](../../../log/DECISIONS.md)), never for the cart driving itself.
 - With a dead battery the brakes stay locked: one person lifts the front by a rope on both ends of the bumper bar, about 9 kg, a second one holds the rim, and it rolls on its casters; not tried.
 - **No gap for a finger beside the turning tyres:** a soft strip on the rail (3 mm left), the front arms and the switch panel cut back to 25 mm, and a ring of corrugated sheet inside each wheel over its openings. The GPS plate moved 30 mm to the right, clear of a hand on the stop button.
 - The bumper bar may dent against a post (114 of 110 MPa on paper): it is the part meant to give, an offcut replaces it.
 - The metal plates are cut on the university's waterjet, free (Jih, 30 Dec). [Files and what to finish by hand](../2026-12-24-cad-sensor-mounts/make/README.md#plates-on-the-waterjet). The team runs it. The band saw files stay as the fallback; both ways use the same two sheets.
-- First orders, because they may run out: **both brakes at once (2 left in US stock on 30 Dec)**, relay K1 (3, then 14 weeks), the surge parts MOV1 (7) and TH1 (19), the main switch (5). Pololu shows no stock for the three converters and the pin housings: ask for a shipping date.
+- First orders, because they may run out: **both brakes at once, from the China warehouse by express (none left in the US on 31 Dec)**, relay K1 (3, then 14 weeks), the stop button (124, no longer made), the yellow lamp (6), the surge parts MOV1 (7) and TH1 (19), the main switch (5), the 3D LiDAR only after a written yes that it is in stock. Pololu shows no stock for the three converters and the pin housings: ask for a shipping date.
 
 **One thing the drawing cannot promise:** a cart that finishes its trips. In the 24 Dec simulation (1,500 trips, something wrong with the cart in each, same trips for both) this cart fails as often as the one before: 12.2 and 12.1 %; tipped or rolled away in 17 and 16. So the redraw made it no worse and no better. The frozen exam of the whole campus trip still has to judge it. [What tips it, what it gets stuck on](tipping_and_edges.md).
 
 ## How it was checked
 
-`cad/src/check_all.py`: 545 parts, none inside another; every cut file read back; a hex key reaches 169 of 177 screws in the build order (the other eight have no head drawn: four on the 3D LiDAR, put in on the desk, four behind the foam block); every rail fits on ten bars and every plate on its sheet; battery, lid and tray come out; what can be adjusted was moved and touches nothing. `tools/check_cart.py`: wiring, lists, weight, tipping, brakes, power, money, program tests. [`review.md`](review.md): what other agents found when they tried to break it, round by round.
+`cad/src/check_all.py`: 518 parts, none inside another; every cut file read back; a hex key reaches 159 of 167 screws in the build order (the other eight have no head drawn: four on the 3D LiDAR, put in on the desk, four behind the foam block); every rail fits on ten bars and every plate on its sheet; battery, lid and tray come out; what can be adjusted was moved and touches nothing. `tools/check_cart.py`: wiring, lists, weight, tipping, brakes, power, money, program tests. [`review.md`](review.md): what other agents found when they tried to break it, round by round.
