@@ -72,7 +72,7 @@ hole is a test now ([`test_never_onto.py`](../../../cart_perception/test/test_ne
 
 | What they did | Then | Now |
 | --- | --- | --- |
-| **Drive up to it, back off, turn round, back up** | 21 of 40 hit | 0 of BACKOFF |
+| **Drive up to it, back off, turn round, back up** | 21 of 40 hit | 0 of 40 |
 | Let go for a second, hold the inch button, pull again | 30 of 30 | 0 of 16 |
 | Be refused while inching, look round for 3 s with the thumb on the button, pull again | 7 of 12 | 0 of 12 |
 | Hold the button somewhere else, come back | 4 of 12 | 0 of 12 |
@@ -98,7 +98,7 @@ python tests/drive_onto/drive_onto.py --seeds 100:112                           
 python tests/drive_onto/drive_onto.py --seeds 100:112 --extra '{"near": {"layout": "two, straight back"}}'
 ```
 
-The programs of 30 December fail the pass line: CHECKMAIN of its 104 drives end in a hit.
+The programs of 30 December fail the pass line: 54 of its 104 drives end in a hit.
 
 ## Not known
 
