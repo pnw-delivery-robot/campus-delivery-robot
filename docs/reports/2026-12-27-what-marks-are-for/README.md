@@ -93,13 +93,14 @@ the campus frame's origin.
 | Car park north of 169th Street (286 to 299, 461) | how it gets up to the sidewalk |
 | North car park's plaza corner (-38, 280) | whether both sides of the corner slope down to the car park |
 | Powers, west door | how high the ramp rises |
-| Gyte, north side (-67, 135) | the 2018 lidar shows a ramp going DOWN here, from the walk to about 1.3 m below it, under a low roof; it is not in the model yet (next round) |
+| Gyte, north side (-67, 135) | the 2018 lidar shows a ramp going DOWN here, from the walk to about 1.3 m below it, under a low roof; it is not in the model yet (it needs ground below street level, which the generator does not have) |
 | Gyte, north-east landing | a step or level |
 | Access aisles at (-81, 338), (148, 314) | the aisle ends at a kerb and the photo shows no ramp |
 | All 21 aisles that got a ramp | a ramp, or level with the car park |
 | Residence car park, island at (235, -496) | whether the kerb is lowered where the hatched crossing meets it |
 | 169th Street, north crossings (x -268, -172, -72, 27, 127, 226, 328) | red warning strips at the ramps, yes or no |
-| 173rd Street, west edge (-276, -364) | ramp and landing under the tree |
+| 173rd Street, west edge (-276, -345) and (-276, -364) | how the ramp is bent round the corner; the southern one, under the tree, is a guess as a whole |
+| Street at the model's west edge (x -277, y -104 to -520) | the street's width (9 m is a guess), an upright kerb or a flat gutter, the ten driveways, and its bend to the west at y -104 |
 | 172nd Street at Ontario and Wicker, 171st at Ontario | sidewalk and ramps under the trees |
 | 171st Street, north side, x 76 to 215 | paving or lawn beside the kerb |
 | Schneider Avenue (east y 265, 254, 118, 80; west y 280, -100) | driveways in the shade |
@@ -108,7 +109,8 @@ the campus frame's origin.
 | Round court (105, -385) | paving or mulch |
 | Fitness Center, east doors (52, -438 to -462) | the paths to them |
 | Calumet Hall | the plaza's and the east terrace's edges; built after the photo |
-| Main drive crossing (-24 and -12, -260) | on the photo the red strips go round the corner in a curve; the model's are straight along it |
+| Main drive crossing (-24, -260) | the red strip goes round the corner in a curve on the photo; the model's is straight along it |
+| Main drive, corner east of it (-13 to -4, -258 to -261) | whether the kerb is lowered all along the red strip, as drawn since 31 Dec |
 | Housing car park islands (211 and 219, -496) | ramps through the island, or level |
 | Kerbs beside doors: Gyte Annex (-9, 136), Porter's service door (70, 102), Fitness Center (46, -483) | a 15 cm step or level |
 | Student Union (55, 8), Powers walk (70, 4), Gyte (76, 42), (-76, 42), (10, 23), (-24, 77), (-24, 130) | which strips are walk and which are planting |

@@ -24,7 +24,7 @@ Where things are comes from the measured data, never from how they look:
   * which streets are jointed concrete: CONCRETE_STREETS below (tools/campus_lidar.py's list and Ontario Avenue),
     drawn in the roads' node with their own material; every other car surface is asphalt;
   * lawn at road level: worlds_src/pnw_hammond_extra.yaml `ground.lawn_at_road_level`;
-  * lawn edges drawn by hand: `ground.drawn_lawns` there;
+  * lawn edges drawn by hand: `ground.drawn_lawns` there; a street the model's edge cuts lengthwise: `ground.streets_past_the_edge`;
   * car parks: OpenStreetMap's parking areas (worlds_src/pnw_hammond_osm.json);
   * painted lines: worlds_src/pnw_hammond_markings.yaml (tools/campus_markings.py): lane, centre and stop lines,
     crosswalks, stalls, turn arrows and hatched areas of every street, drive and car park, only where the 2023 15 cm
@@ -780,12 +780,18 @@ CONCRETE_STREETS = {"Woodmar Avenue": 9.2, "171st Street": 9.3, "172nd Street": 
 STREET_169 = LineString([(-300.0, 450.6), (420.0, 445.5)])
 
 
+def streets_past_the_edge(inp: Inputs):
+    """`ground.streets_past_the_edge`: streets the model's edge cuts lengthwise, whole. Inside the model their kerb is a site patch's;
+    outside they are drawn on the far ground, where only the lines of OpenStreetMap's streets are carried on (Unity's backdrop)."""
+    return [Polygon(s["pts"]) for s in inp.extra["ground"].get("streets_past_the_edge") or []]
+
+
 def street_corridors(inp: Inputs):
     """The public streets' ground, by OpenStreetMap's lines: 11.5 m each side of a tertiary street, half the width
-    and 2 m of a jointed concrete one, 6 m of any other, and 169th Street."""
+    and 2 m of a jointed concrete one, 6 m of any other, 169th Street, and the streets that run on past the model's edge."""
     return shapely.union_all([LineString(r_["pts"]).buffer(
         11.5 if r_["hw"] == "tertiary" else CONCRETE_STREETS.get(r_["name"], 8.0) / 2 + 2.0, cap_style="flat")
-        for r_ in inp.osm["roads"] if r_["hw"] != "service"] + [STREET_169.buffer(11.5)])
+        for r_ in inp.osm["roads"] if r_["hw"] != "service"] + [STREET_169.buffer(11.5), *streets_past_the_edge(inp)])
 
 
 def concrete_streets(inp: Inputs, road):
@@ -2006,10 +2012,14 @@ def build(src: Path, truth_dir: Path, out_dir: Path, seed: int = 0, tufts: bool 
     notes.append(f"building slabs: the ground inside {len(reg['SLABS'])} building outlines ({slab_area:.0f} m2, courtyards "
                  f"and open ground floors left out) is plain concrete (ground_slab_<building id>), not lawn; "
                  f"{reg['OPEN_SLAB'].area:.1f} m2 of lawn under open ground floors is concrete too (ground_slab_open_floors)")
-    far = Part()
-    far.add(*flat(tri_geom(shapely.difference(box(*PLANE), box(*BOX))), 0.0, uv_g,
+    far, far_road = Part(), Part()
+    outside = shapely.difference(box(*PLANE), box(*BOX))
+    streets_out = clean(shapely.intersection(outside, shapely.union_all(streets_past_the_edge(inp))), 0.01)
+    far.add(*flat(tri_geom(shapely.difference(outside, streets_out)), 0.0, uv_g,
                   lambda e, n: np.c_[np.full((len(e), 3), 0.84), np.ones(len(e))]))
-    add_node("ground_far", "ground_far", "none", [(far, M["grass"])])
+    if not streets_out.is_empty:
+        far_road.add(*flat(triangulate_cells(streets_out, ROAD_CELL), 0.0, planar_uv(tile["asphalt"]), road_tint(seed + 12)))
+    add_node("ground_far", "ground_far", "none", [(far, M["grass"])] + ([(far_road, M["road"])] if len(far_road) else []))
 
     # walks along their runs, plazas and what no run claims
     pieces, rest = walk_pieces(reg["WALK_ALL"], segs)

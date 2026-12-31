@@ -138,13 +138,14 @@ def building_model(i, b, defaults, plan=None, fronts=False):
 
 
 def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roofs=(), walks=(), campus=(), paved=(),
-                       open_sky=(), campus_paths=(), patches=(), markings=(), looks=None, turf=None, houses=()):
+                       open_sky=(), campus_paths=(), patches=(), markings=(), looks=None, turf=None, houses=(), drawn=()):
     """The 2023 IndianaMap aerial photo (CC0) draped over the two ground levels and the curb ramps, the curb
     faces, the warning strips on the ramps and the trees. Visual only; collisions are in the world file.
     look "clear": the photo repainted so that grass, walkways and car surfaces can be told apart
     (tools/campus_paint.py); "photo": the photo as it is.
     looks: None for flat walls and eight-sided tree crowns, or what tools/campus_looks.py needs to add building
-    fronts and shaped crowns to this model: {buildings, plans, defaults, details}."""
+    fronts and shaped crowns to this model: {buildings, plans, defaults, details}.
+    drawn: `ground.drawn_lawns`, which the turf keeps to."""
     meta = json.loads((SRC / "indiana" / "meta.json").read_text())
     lat0, lon0 = meta["lat0"], meta["lon0"]
     kx, ky = math.cos(math.radians(lat0)) * 111320, 110574
@@ -202,7 +203,7 @@ def write_ground_model(out: Path, ground, trees, solid_trees, look="clear", roof
                 v = np.clip(((y1 - Y) / (y1 - y0) * h).astype(int), 0, h - 1)
                 res = np.where(inside, a[v, u], res)
             return res
-        cells = cg.turf_cells(ground, surface_at, [list(map(tuple, p)) for p in roofs])
+        cells = cg.turf_cells(ground, surface_at, [list(map(tuple, p)) for p in roofs], drawn)
         n = cg.write_turf_mesh(ground, cells, turf_obj, turf["above_walk_m"])
         cg.save_turf_cells(cells, out / "pnw_ground" / "turf.npz")
         print(f"turf: {int(cells.sum()) * cg.RES ** 2:.0f} m2 of lawn, {n} triangles, "
@@ -756,7 +757,8 @@ def main() -> None:
                                     if sp.get("picture") is not False],
                            markings=extra.get("markings", []), houses=[b["pts"] for b in extra.get("house_blocks", [])],
                            looks={"buildings": buildings, "plans": plans, "defaults": extra["defaults"],
-                                  "details": details} if rich else None, turf=turf)
+                                  "details": details} if rich else None, turf=turf,
+                           drawn=extra["ground"].get("drawn_lawns") or [])
     if a.levels_out:
         cg.save_levels(ground, Path(a.levels_out))
     for i, p in enumerate([p for p in paths if not p.get('graph_only')] if not photo else []):

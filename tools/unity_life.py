@@ -32,6 +32,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 GEN = "tools/unity_life.py"
@@ -237,6 +238,9 @@ def build(truth_dir: Path, work, out: Path, graph_path=None, osm_path=None) -> d
     lines["169th Street"] = [w_n, k_n]
     notes.append("169th Street is not in the OpenStreetMap extract: its centre line is the straight line through the north "
                  f"ends of Woodmar Avenue ({w_n[0]:.1f}, {w_n[1]:.1f}) and Wicker Avenue ({k_n[0]:.1f}, {k_n[1]:.1f}); approximate")
+    ground = yaml.safe_load((ROOT / "worlds_src/pnw_hammond_extra.yaml").read_text())["ground"]
+    past = {f"{s['name']}, {k + 1}": ln for s in ground.get("streets_past_the_edge") or [] for k, ln in enumerate(s["goes_on"])}
+    lines.update(past)                            # (what the ground layer draws of them ends 22 m outside the model)
     streets, read = [], []
     for name in sorted(lines):
         ln = [tuple(map(float, p)) for p in lines[name]]
@@ -252,7 +256,8 @@ def build(truth_dir: Path, work, out: Path, graph_path=None, osm_path=None) -> d
             speed_mps=round(TRAFFIC[name][0], 3) if traffic else 0.0, speed_note=TRAFFIC[name][1] if traffic else "",
             half_width_m=HALF_WIDTH, lane_offset_m=LANE, length_m=round(arc(ln)[-1], 1),
             source="worlds_src/pnw_hammond_osm.json roads" + (f", carried on {CARRY_ON:.0f} m straight past both ends" if traffic else "")
-            if name != "169th Street" else "the north ends of Woodmar and Wicker Avenues, carried on straight; not surveyed",
+            if name != "169th Street" and name not in past else "worlds_src/pnw_hammond_extra.yaml ground.streets_past_the_edge: a guess"
+            if name in past else "the north ends of Woodmar and Wicker Avenues, carried on straight; not surveyed",
             points=[dict(e=round(x, 2), n=round(y, 2)) for x, y in ln]))
     notes.append(f"traffic streets are carried on {CARRY_ON:.0f} m straight past the extract so cars come and go out of sight; "
                  f"half width {HALF_WIDTH} m and lane offset {LANE} m are chosen; beyond the model's edge a street is as wide as "

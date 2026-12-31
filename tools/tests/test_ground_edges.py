@@ -68,3 +68,48 @@ def test_a_drawn_lawn_replaces_the_maps_inside_its_box_only() -> None:
     assert pav.contains(shapely.Point(0.5, 0.5)) and pav.contains(shapely.Point(2.5, 3.5))   # the rest of the box is paving
     assert pav.contains(shapely.Point(5, 5)) and not pav.intersects(shapely.Point(5, 1))     # outside the box nothing changes
     assert ground.drawn_lawns(SimpleNamespace(extra={"ground": {}}), box(0, 0, 1, 1)).equals(box(0, 0, 1, 1))
+
+
+def lawn_north_of_a_kerb_at_y_10():
+    """The share of road field of ground that is raised north of y = 10."""
+    y = cg.Y1 - (np.arange(cg.H) + 0.5) * cg.RES
+    return np.repeat(np.clip(0.5 + (y - 10) / cg.RES, 0, 1)[:, None], cg.W, axis=1)
+
+
+@pytest.mark.parametrize(("flares", "ends"), [(True, {0.0, 4.0}), (["from"], {0.0}), (["to"], {4.0}), (None, set())])
+def test_flares_are_built_only_at_the_ends_asked_for(flares, ends) -> None:
+    e = {"name": "r", "from": [0.0, 10.0], "to": [4.0, 10.0], "flares": flares}
+    built = cg.photo_ramps([e], lawn_north_of_a_kerb_at_y_10(), 1.8)[1]
+    assert {f["bottom"][0] for f in built} == ends
+
+
+def test_a_flare_beside_an_askew_ramp_shares_its_side() -> None:
+    e = {"name": "r", "from": [0.0, 10.0], "to": [4.0, 10.0], "flares": ["from"], "foot": "photo", "along": [1, 1], "strip": False}
+    (ramp,), (flare,), _ = cg.photo_ramps([e], lawn_north_of_a_kerb_at_y_10(), 1.8)
+    foot, far, top = np.array(flare["outline"])
+    assert np.allclose(foot, [0, 10], atol=0.02) and np.allclose(top, np.array(ramp["cut"])[1], atol=0.02)
+    rise = [(p - foot) @ np.array(flare["uphill"]) / flare["length_m"] for p in (far, top)]
+    assert np.allclose(rise, 1, atol=0.01)                          # one kerb up at both: no ledge against ramp or kerb
+
+
+def test_ramps_that_share_a_side_leave_no_kerb_between_them() -> None:
+    a, b, c = np.array([0.0, 10.0]), np.array([3.0, 10.0]), np.array([5.0, 9.0])
+    ups = [np.array([-(q - p)[1], (q - p)[0]]) / np.hypot(*(q - p)) for p, q in ((a, b), (b, c))]
+    side = [float(v) for v in ups[0] + ups[1]]                      # half way between the two ways up
+    near = [cg._askew((p + q) / 2, (q - p) / 2, n, [along, along_b], 1.8, (0, 0))["outline"]
+            for p, q, n, along, along_b in ((a, b, ups[0], [0, 1], side), (b, c, ups[1], side, list(ups[1])))]
+    assert np.allclose(near[0][2:], [near[1][1], near[1][0]], atol=0.002)   # same foot, same top
+
+
+def test_turf_stays_inside_a_drawn_lawn() -> None:
+    g = cg.Ground.__new__(cg.Ground)
+    g.raised, g._cut, g.ramps, g.flares = np.ones((cg.H, cg.W), np.float32), None, [], []
+    drawn = [{"within": [[0, 0], [4, 0], [4, 4], [0, 4]], "lawn": [[0, 0], [4, 0], [0, 4]]}]
+    lawn_everywhere = lambda xs, ys: np.zeros(np.broadcast(xs, ys).shape, int)  # noqa: E731 - a stub of one line
+    free, kept = (cg.turf_cells(g, lawn_everywhere, (), d) for d in ((), drawn))
+    x, y = np.meshgrid(cg.X0 + (np.arange(cg.W) + 0.5) * cg.RES, cg.Y1 - (np.arange(cg.H) + 0.5) * cg.RES)
+    lost = free & ~kept
+    assert lost.any() and not (kept & ~free).any()
+    assert (x[lost] + y[lost] > 3.4).all() and (x[lost].max() < 4.3) and (y[lost].max() < 4.3)
+    inside = kept & (x > 0) & (x < 4) & (y > 0) & (y < 4)
+    assert (x[inside] + y[inside] <= 3.5 + 1e-6).all()              # a cell's far corner is 0.5 m further on

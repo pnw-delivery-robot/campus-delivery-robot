@@ -4238,7 +4238,7 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -278.0,
+     -272.5,
      -364.0
     ]
    }
@@ -4490,8 +4490,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -5.79,
-     -259.19
+     -4.99,
+     -260.6
     ]
    }
   },
@@ -7360,7 +7360,7 @@
     "metadata": {
      "osm_way": 10000234,
      "kind": "footway",
-     "length_m": 99.04,
+     "length_m": 92.47,
      "surface": null,
      "name": "173rd Street, south walk west of Woodmar Avenue"
     }
@@ -7370,20 +7370,8 @@
     "coordinates": [
      [
       [
-       -278.0,
+       -272.5,
        -364.0
-      ],
-      [
-       -276.05,
-       -365.59
-      ],
-      [
-       -275.25,
-       -365.59
-      ],
-      [
-       -273.1,
-       -364.04
       ],
       [
        -208.1,
@@ -7414,7 +7402,7 @@
     "metadata": {
      "osm_way": 10000234,
      "kind": "footway",
-     "length_m": 99.04,
+     "length_m": 92.47,
      "surface": null,
      "name": "173rd Street, south walk west of Woodmar Avenue"
     }
@@ -7440,19 +7428,7 @@
        -364.6
       ],
       [
-       -273.1,
-       -364.04
-      ],
-      [
-       -275.25,
-       -365.59
-      ],
-      [
-       -276.05,
-       -365.59
-      ],
-      [
-       -278.0,
+       -272.5,
        -364.0
       ]
      ]
@@ -8344,7 +8320,7 @@
     "metadata": {
      "osm_way": 10000246,
      "kind": "footway",
-     "length_m": 19.84,
+     "length_m": 20.49,
      "surface": null,
      "name": "main drive at the car park, crossing beside the route"
     }
@@ -8362,12 +8338,8 @@
        -259.6
       ],
       [
-       -7.95,
-       -260.11
-      ],
-      [
-       -5.79,
-       -259.19
+       -4.99,
+       -260.6
       ]
      ]
     ]
@@ -8382,7 +8354,7 @@
     "metadata": {
      "osm_way": 10000246,
      "kind": "footway",
-     "length_m": 19.84,
+     "length_m": 20.49,
      "surface": null,
      "name": "main drive at the car park, crossing beside the route"
     }
@@ -8392,12 +8364,8 @@
     "coordinates": [
      [
       [
-       -5.79,
-       -259.19
-      ],
-      [
-       -7.95,
-       -260.11
+       -4.99,
+       -260.6
       ],
       [
        -11.0,
@@ -11580,7 +11548,7 @@
     "metadata": {
      "osm_way": 40024233,
      "kind": "footway",
-     "length_m": 136.89,
+     "length_m": 138.07,
      "surface": null,
      "name": null
     }
@@ -11739,11 +11707,7 @@
       ],
       [
        -4.99,
-       -257.9
-      ],
-      [
-       -5.79,
-       -259.19
+       -260.6
       ]
      ]
     ]
@@ -11758,7 +11722,7 @@
     "metadata": {
      "osm_way": 40024233,
      "kind": "footway",
-     "length_m": 136.89,
+     "length_m": 138.07,
      "surface": null,
      "name": null
     }
@@ -11768,12 +11732,8 @@
     "coordinates": [
      [
       [
-       -5.79,
-       -259.19
-      ],
-      [
        -4.99,
-       -257.9
+       -260.6
       ],
       [
        -4.99,
@@ -11936,7 +11896,7 @@
     "metadata": {
      "osm_way": 40024233,
      "kind": "footway",
-     "length_m": 81.98,
+     "length_m": 80.49,
      "surface": null,
      "name": null
     }
@@ -11946,12 +11906,12 @@
     "coordinates": [
      [
       [
-       -5.79,
-       -259.19
+       -4.99,
+       -260.6
       ],
       [
        -4.99,
-       -263.0
+       -261.4
       ],
       [
        -4.99,
@@ -12066,7 +12026,7 @@
     "metadata": {
      "osm_way": 40024233,
      "kind": "footway",
-     "length_m": 81.98,
+     "length_m": 80.49,
      "surface": null,
      "name": null
     }
@@ -12177,11 +12137,11 @@
       ],
       [
        -4.99,
-       -263.0
+       -261.4
       ],
       [
-       -5.79,
-       -259.19
+       -4.99,
+       -260.6
       ]
      ]
     ]

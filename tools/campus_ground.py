@@ -248,7 +248,7 @@ def photo_ramps(entries, f, L):
     """`ground.curb_ramps`: ramps where the photo shows one (its red warning strip or its paler apron). `from` and `to`:
     the ends of the ramp along the kerb. The ramp's foot is put on the model's own kerb, square to from -> to, and the
     ramp rises towards the raised side; `strip_width_m`: a warning strip narrower than the ramp; `flares`: its two sides slope as well (1:10 along the kerb) where a sidewalk
-    runs over it; `foot: photo`: the foot stays where it was read, and what the model has in front of it (a finger of walk
+    runs over it, or `[from]`, `[to]` for one of them; `foot: photo`: the foot stays where it was read, and what the model has in front of it (a finger of walk
     the lines gave, `clear`) goes down to road level; `along: [x, y]`: the walk's direction where the kerb runs askew across
     it (`_askew`; two directions, one per end, where two ramps meet at a corner), with `past`: how far the slope runs on beyond each end, under the raised ground beside it. Returns (ramps, flares, clear)."""
     ramps, flares, clear = [], [], []
@@ -266,7 +266,8 @@ def photo_ramps(entries, f, L):
                 h = t * (w / 2 + 0.8)
                 clear.append([tuple(q) for q in (mid - h, mid + h, mid + h + n * (s - 1), mid - h + n * (s - 1))])
             B = mid
-        fl = bool(e.get("flares"))
+        fl = e.get("flares") or []
+        fl = [k for k in ("from", "to") if fl is True or k in fl]
         ramps.append({"bottom": [round(float(B[0]), 2), round(float(B[1]), 2)], "uphill": [round(float(n[0]), 4), round(float(n[1]), 4)],
                       "length_m": round(L, 2), "width_m": round(w, 2), "surface_width_m": round(w if fl else w + 0.8, 2),
                       "kind": "photo", "name": e["name"], "strip": bool(e.get("strip", True))})
@@ -279,12 +280,17 @@ def photo_ramps(entries, f, L):
                 foot, foot_b = foot + 0.5 * n, foot_b + 0.5 * n      # (the cut's apron reaches 0.5 m into the road)
                 ramps[-1]["strip_outline"] = _square_strip((foot, top, top_b, foot_b), t, n, L)
         if fl:
-            for side in (-1, 1):
+            ups = np.broadcast_to(np.asarray(e["along"], float), (2, 2)) if e.get("along") else (n, n)     # uphill along the ramp's side, at each end
+            for side, end, up in zip((-1, 1), ("from", "to"), ups):
+                if end not in fl:
+                    continue
                 out = t * side
                 A = B + out * w / 2                                 # foot corner of the ramp
-                far, top = A + out * FLARE * L, A + n * L
-                g = np.array([(far - A) @ out, L])                  # the plane is 0 at A and one kerb up at far and top
-                u = out / g[0] + n / g[1]
+                far, top = A + out * FLARE * L, A + up / (up @ n) * L
+                if e["flares"] is not True:                         # beside this end the model's kerb may bend away from the ramp's foot: on to it
+                    off, way = _kerb_near(f, far, t, e["name"])
+                    far = far + way * off
+                u = np.linalg.solve(np.array([far - A, top - A]), np.ones(2))   # the plane is 0 at A and one kerb up at far and top
                 k = float(np.hypot(*u))
                 flares.append({"bottom": [round(float(A[0]), 3), round(float(A[1]), 3)], "uphill": [round(float(c), 5) for c in u / k],
                                "length_m": round(1 / k, 4), "width_m": 0.0, "surface_width_m": 0.0, "kind": "flare",
@@ -927,10 +933,11 @@ def write_collision_mesh(g: Ground, path: Path, solid_trees=(), max_edge=40.0):
 TURF = {"above_walk_m": 0.015, "crr": 0.2, "crr_per_mps": 0.2}
 
 
-def turf_cells(g: Ground, surface_at, buildings=()) -> np.ndarray:
+def turf_cells(g: Ground, surface_at, buildings=(), drawn=()) -> np.ndarray:
     """Grid cells (the ground's own 0.5 m grid) that get turf: lawn all over the cell, on raised ground away
     from every curb and ramp, outside buildings.
-    surface_at(xs, ys) -> array of surface classes, 0 where lawn (tools/campus_paint.py SURFACE)."""
+    surface_at(xs, ys) -> array of surface classes, 0 where lawn (tools/campus_paint.py SURFACE).
+    drawn: `ground.drawn_lawns`: inside their boxes no cell reaches over the drawn edge, so the lawn's steps do not show."""
     xs = X0 + (np.arange(W) + 0.5) * RES
     ys = Y1 - (np.arange(H) + 0.5) * RES
     lawn = np.ones((H, W), bool)
@@ -960,6 +967,16 @@ def turf_cells(g: Ground, surface_at, buildings=()) -> np.ndarray:
             d.polygon([((x - X0) / RES, (Y1 - y) / RES) for x, y in poly], fill=1, outline=1)
         solid &= ~np.asarray(im, bool)
     cells = lawn & solid
+    if drawn:
+        import shapely
+    for d in drawn:
+        within, inner = shapely.Polygon(d["within"]), shapely.Polygon(d["lawn"])
+        paved = shapely.difference(within, inner)
+        x0, y0, x1, y1 = within.bounds
+        near = np.argwhere(cells & (np.abs(xs - (x0 + x1) / 2) < (x1 - x0) / 2 + RES)[None, :] & (np.abs(ys - (y0 + y1) / 2) < (y1 - y0) / 2 + RES)[:, None])
+        for r, c in near:
+            if shapely.intersection(shapely.box(xs[c] - RES / 2, ys[r] - RES / 2, xs[c] + RES / 2, ys[r] + RES / 2), paved).area > 1e-6:
+                cells[r, c] = False
     # np.roll wraps round the edge of the grid; and the painted maps' outermost half metre is not trusted (the
     # walk layer vectorises a sliver of pavement along it, which would then meet the turf edge to edge)
     cells[:2, :] = cells[-2:, :] = False
