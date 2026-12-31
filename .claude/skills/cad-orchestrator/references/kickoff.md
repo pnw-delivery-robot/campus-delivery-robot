@@ -26,6 +26,8 @@ its own subagents; the steps, briefs and gates stay the same.
 
 ### The message to send Duet
 
+An example: the round of 24 Dec 2026, which is done. That bracket for the camera is not needed any more.
+
 ```text
 You are the orchestrator of a CAD round for our campus delivery cart.
 Repo: github.com/pnw-delivery-robot/campus-delivery-robot, branch main.

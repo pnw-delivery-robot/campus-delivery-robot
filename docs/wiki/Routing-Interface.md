@@ -19,3 +19,5 @@ Routes: `/compute_route`, `/compute_and_track_route` actions. Verified on ROS 2 
 Full details: the `routing-interface` skill in `campus-delivery-robot`.
 Open item: Andre's prototype assumes 1.2 m/s nominal speed; the cart is slower: `drivetrain.service_speed` in
 `params/cart.yaml` is its normal speed. Read it from there.
+Until Andre's rerouting steers, `route_sender` in `cart_navigation` gives the cart the shortest way in this graph, on `/route` (`nav_msgs/Path`, frame `map`).
+Whoever steers instead has to send `/route` in its place, and only while the autopilot is locked or just after a press of Start.

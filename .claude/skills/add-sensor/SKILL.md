@@ -31,11 +31,11 @@ A sensor touches five places. Do them in this order.
 | Sensor | params | CAD | Unity | Gazebo (history, `gazebo-final`) | datasheet cited |
 | --- | --- | --- | --- | --- | --- |
 | RPLIDAR C1 | yes | yes | no (planned) | yes | partly (range, size) |
-| OAK-D Lite | colour only | yes | colour camera `ego` | colour only | no: needs stereo baseline, depth FOV, depth noise |
+| OAK-D Lite (not in the first build) | colour only | yes | colour camera `ego` | colour only | no: needs stereo baseline, depth FOV, depth noise |
 | Unitree L2 (3D LiDAR, D-017) | yes | yes | no (planned) | yes (ideal model) | partly (`log/BLOCKERS.md`: the scan pattern disagrees with the SDK) |
 | VL53L1X ×2 (curb, two zones) | yes | yes | no | yes | partly |
 | BNO085 | yes | yes | no | yes | no: needs noise density |
-| ZED-F9P GPS | yes | yes | no | ideal fix | no |
+| LG290P GPS | yes | yes | no | ideal fix (of the ZED-F9P) | no |
 
 ## Pitfalls
 
