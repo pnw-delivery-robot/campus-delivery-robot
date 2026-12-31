@@ -85,7 +85,7 @@ buying or spending, and never pass a safety check that fails.
   briefly, and the casters stay down, so `tests/brake_tip_test.py` at the tag `gazebo-final` stays the evidence.
 - After any change to who may command the real cart (`cart_bringup/config/`, `control.launch.py`, a teleop tool),
   run `python tests/teleop_mux_check.py` (ROS 2, no simulator): gamepad over keyboard over autonomy, all through
-  the safety monitor. After a change to `tools/wasd_teleop.py`, also `python tests/teleop_quit_check.py`: Ctrl-C
+  the safety monitor. After a change to `tools/wasd_teleop.py`, also `python tests/teleop_quit_check.py` and `cd tools && python -m pytest -q tests/test_late_keys.py`: Ctrl-C
   and X must both end with a stop command (with `--raw` nothing else stops the cart).
 - After any change to the campus ground (`tools/campus_ground.py`, `tools/campus_lidar.py`, `tools/campus_roads.py`,
   `worlds_src/`), run `build_all.py`: its truth check holds Unity's curbs, raised ground and collision mesh to the

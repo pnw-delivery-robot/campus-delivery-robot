@@ -42,7 +42,7 @@ ODOM_LIMIT, LATE, STEP = .3, .15, .05       # s: the safety monitor's limit for 
 DRIVE = (.3, .2)                            # m/s, rad/s
 
 
-PAYLOAD = {14: 1, 34: 4, 40: 12, 94: 4, 133: 8, 134: 8}       # bytes after address and command, before the 2 of the checksum; the others only ask
+PAYLOAD = {14: 1, 32: 2, 33: 2, 34: 4, 38: 8, 39: 8, 40: 12, 94: 4, 133: 8, 134: 8}       # bytes after address and command, before the 2 of the checksum; the others only ask
 
 
 def packets(data):
@@ -122,7 +122,7 @@ class Check:
         self.pub = {name: n.create_publisher(kind, name, qos) for name, kind, qos in (
             ("/imu", Imu, qos_profile_sensor_data), ("/scan", LaserScan, qos_profile_sensor_data), ("/perception/clear_3d", Float32, 10),
             ("/perception/drop_left", Bool, 10), ("/perception/drop_right", Bool, 10), ("/perception/curb_speed_limit", Float32, 10),
-            ("/cmd_vel_in", Twist, 10))}
+            ("/cmd_vel_in", Twist, 10), ("/drive/mode", String, 10))}
         self.reset = n.create_client(Trigger, "/wheels/reset")
 
     def _cmd(self, m):
@@ -169,6 +169,7 @@ class Check:
         t = Twist()
         t.linear.x, t.angular.z = self.ask
         self.pub["/cmd_vel_in"].publish(t)
+        self.pub["/drive/mode"].publish(String(data="hand:walk"))        # a person drives: by itself it would test its brakes first (tests/brake_test_check.py)
 
     def ready(self):
         """Stand for a moment, then drive"""
@@ -274,7 +275,7 @@ def checks(c):
     os.killpg(idle.pid, signal.SIGINT)
     idle.wait(10)
 
-    wheels = c.start(*launch, "drive:=true")
+    wheels = c.start(*launch, "drive:=true", "remote_stop:=true")      # no hand_drive here
     c.ready()
     good_drive(c, wheels)
     red_button(c)

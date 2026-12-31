@@ -11,7 +11,7 @@ nothing about Unity.
 
 | Deliverable | State |
 | --- | --- |
-| The cart's design | working on paper and in simulation, **not ready to build**: two driven wheels, two casters, two small front wheels, goBILDA 5204 motors, 12 V 15 Ah battery, 20.56 kg on paper, limit 23.0, 3,357 USD of the 3,500 it may cost ([why not ready](../docs/cart-explained.md)). The owners have not reviewed it |
+| The cart's design | working on paper and in simulation, **not ready to build**: two driven wheels, two casters, two small front wheels, goBILDA 5204 motors, 12 V 15 Ah battery, 20.57 kg on paper, limit 23.0, 3,410 USD of the 3,500 it may cost ([why not ready](../docs/cart-explained.md)). The owners have not reviewed it |
 | CAD | working: 556 parts drawn, with files to cut and print and a [shopping list](../docs/parts-list.csv) that a check holds to the drawing and to 3,500 USD; the checks in `tools/check_cart.py` pass (the circuit boards' own check and Unity's were not run on 30 Dec) |
 | Params to the simulated cart | working: `cart.json` is written from `params/cart.yaml` and checked. The front wheels are not in Unity's cart yet |
 | The simulator in Unity | in progress: the campus, people, traffic and the driving cart run. It has no LiDAR, curb sensor, IMU or GPS, and the link to Python was never connected |
@@ -32,7 +32,7 @@ nothing about Unity.
 | The cart's log | working with made-up messages and on simulated drives; since 30 Dec it also holds what tells why a trip was lost ([how](../docs/cart-log.md)) |
 | Learning from every drive (`tools/drive_loop/`) | working on simulated drives: one small log for each, its cause, one page, cases for the simulator. From the cart's own log it named the cause in 21 of 27 new drives; **no real drive yet** ([report](../docs/reports/2026-12-30-drive-loop/README.md)) |
 | ROS 2 launch files | working: hand driving and the choice of who drives. Nothing links ROS 2 to Unity |
-| Wheels: where they went, and the motors | in progress: `cart_base` sends `/odom` and can drive a pretend motor board; motors off by default; wires that break end the pulses for the brake relay and so close the brakes; roll watch and brake test not connected; never on hardware ([how](../cart_base/README.md)) |
+| Wheels: where they went, and the motors | in progress: `cart_base` sends `/odom` and can drive a pretend motor board; motors off by default; wires that break end the pulses for the brake relay and so close the brakes; before it drives by itself it tests both brakes standing, each by itself; roll watch not connected; never on hardware ([how](../cart_base/README.md)) |
 | Route map and rerouting | in progress: 285 nodes, 678 edges, 325.5 m from SULB to Calumet Hall on the map; Andre's code waits in a pull request in `rerouting` |
 | The walk map | in progress: made from the campus model, the whole route fits; not measured on site, no drive on it yet ([how](../cart_navigation/README.md)) |
 | The route on the real cart | in progress: `route_sender` gives it piece by piece and leaves two stretches to a person; simulation only ([how](../cart_navigation/README.md#the-route)) |
@@ -54,7 +54,7 @@ nothing about Unity.
 
 ## Known problems
 
-- Two brakes hold a loaded cart on a 1:12 ramp 2.0 times over, just our aim, with 10 g to spare. Badly placed cargo tips it at 1.60 times the brakes' most
+- Two brakes hold a loaded cart on a 1:12 ramp 2.0 times over, just our aim, with 8 g to spare. Badly placed cargo tips it at 1.62 times the brakes' most
   (aim 1.5), but only with the foam block in the front of the box: 1.19 without it (sums, not tests).
 - The remote stop is a drawing (30 Dec, Electrical; about 49 USD and its circuit board): until it is built and tried, losing the gamepad while the cart drives itself does not stop it.
 - **A hard push by a person tips the cart:** a steady 60 to 85 N sideways at the box's rim on paper, whatever the drawing does inside our limits. Bumps, gusts and nudges did not, in 1,500 simulated trips ([study](../docs/reports/2026-12-30-cad-buy-once/tipping_and_edges.md)).

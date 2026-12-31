@@ -82,6 +82,7 @@ def estop_plate():
     mx, (x, y, e, z) = params.mm(params.load()["body"]["mast"]["x"]), estop_box()
     s = box(e["wide"], e["wide"], ESTOP_T, x, y, z - ESTOP_T / 2)
     s = bd.fillet(s.edges().filter_by(bd.Axis.Z), 5)
+    s -= bd.Pos(x + 4, y + 4, z) * bd.Cylinder(18.25, 20)          # under the closed box: only saves weight, 9 g. The 1-7/16 in hole saw of the drive plates
     at = bd.Pos(mx, hf.MAST_Y + hf.RAIL / 2, z)
     return s - at * bd.Cylinder(3.2, 20) - at * bd.Pos(0, 0, -3.1) * bd.Cone(3.2, 6.3, 3.1, align=hf.ALIGN_MIN)
 
@@ -95,6 +96,7 @@ def gps_plate():
     s = at * bd.extrude(bd.Polygon(*[(sx * a, sy * b) for sx, sy, turn in ((1, 1, 0), (-1, 1, 1), (-1, -1, 0), (1, -1, 1)) for a, b in (((50, 30), (30, 50)) if not turn else ((30, 50), (50, 30)))], align=None), ESTOP_T)
     for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1)):         # four 1 in holes, 17 g less at the top of the mast. For the antenna the plate is still closed: 25 mm is an eighth of its wave
         s -= at * bd.Pos(a * GPS_LIGHT, b * GPS_LIGHT, 0) * bd.Cylinder(12.7, 10)
+    s -= at * bd.Cylinder(18.25, 10)                          # and one of 36.5 mm in the middle, under the antenna, 9 g (31 Dec 2026, room for the near sensors)
     for y in GPS_SCREWS:
         s -= at * bd.Pos(0, y - GPS_PLATE_Y, -1) * bd.Cylinder(3.2, 9, align=hf.ALIGN_MIN)
         s -= at * bd.Pos(0, y - GPS_PLATE_Y, ESTOP_T - 3.1) * bd.Cone(3.2, 6.3, 3.1, align=hf.ALIGN_MIN)
@@ -463,7 +465,7 @@ def build_parts():
 GROUPS = {
     "5_small_hardware": ("screw_", "washer_", "nut_", "sleeve_", "shim_", "insert_", "spacer_", "ring_", "standoff_", "clip_"),
     "2_drive_and_casters": ("drive_plate", "motor_plate", "brake", "outer_plate", "pillow_", "gearmotor", "axle", "collar", "tie_rail", "caster_plate", "plate_antitip", "antitip_"),
-    "3_electronics": ("tray", "battery", "pi5", "jetson", "roboclaw", "dcdc", "fuse", "estop_contactor", "electronics_cover", "bno", "relay_", "board_", "bus_minus", "d1", "plate_switches", "main_switch", "panel_", "cover_", "light_switch"),
+    "3_electronics": ("tray", "battery", "pi5", "jetson", "roboclaw", "dcdc", "fuse", "estop_contactor", "electronics_cover", "bno", "relay_", "board_", "near_link", "bus_minus", "d1", "plate_switches", "main_switch", "panel_", "cover_", "light_switch"),
     "1_frame": ("lower_", "top_", "upright", "caster_rail", "mast", "br_low", "br_top", "br_up", "br_under", "br_foot", 
                 "br_caster", "plate_mast", "tyre_guard", "floor", "bucket", "bumper"),
     "4_sensors_and_lights": ("",),
