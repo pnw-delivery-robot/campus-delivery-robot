@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| State | planned |
+| State | position fix: done, all three lines hold; later changes: running |
 | Who | Claude, for Jih, who asked on 29 December 2026 for "a separate agent that did not write the fix" on fresh seeds |
 | Tool and version | our own [trip exam, version 3](../../exam/version3/PASS_LINE.md) |
 | Where it ran | computer only: the trip exam. Never on the cart |
@@ -78,4 +78,34 @@ in all 3,000 against 28.
 
 ## Part 2: after the run
 
-Not run yet.
+### The position fix
+
+**Simulation only. All three lines hold: passed.** All 40 trips have a result on both sides, no drive was spoiled.
+
+| 40 trips each, redrawn cart | `main` at `84afbca` | With the position fix |
+| --- | --- | --- |
+| Arrived | 9 (22 of 100, 95 % range 12 to 38) | **21** (52 of 100, 38 to 67) |
+| Dangerous (line 1: not more) | 0 (0 to 9) | 0 (0 to 9) |
+| Ended sure of a place more than 1 m wrong (line 2: not more) | 2 (8506, 8512, both at an edge with wheels turning) | 0 |
+| Cured, newly lost (line 3) | | 13 and 1; chance alone would do that 0.2 times in 100 |
+
+| Lost by | `main` | With the position fix |
+| --- | --- | --- |
+| Its own position | 11 | **0** |
+| A slab edge: stuck at it, or held by the curb sensors | 15 | **17** |
+| A parked thing or people in the way | 4 | 1 |
+| A ramp taken for a drop, 14 m from the start (8535) | 1 | 1 |
+
+- **Eight of the 13 cures are the fix's own:** trips where `main` lost its place. Three more of those (8501, 8502, 8531) got past the place and were lost at an edge further on. The other five cures (8509, 8514, 8515, 8538, 8539) are trips
+  where `main` failed at an edge, at a parked thing or at people and the second drive did not. That is mostly chance, because the same trip does not always end the same. With the eight alone it is 8 to 1, which chance would do 4 times in
+  100.
+- **The one made worse, 8537:** two people stood in the way one metre before the goal. By the log it has nothing to do with the fix.
+- **What is left is edges:** 17 of the 19 lost trips. Steps up of 25 to 48 mm hold 12 of them, one is a step of 19 mm, and four are steps down of 34 to 42 mm where the curb sensors stop the cart, as they should. All these heights are
+  guesses. Nobody has measured one on the walk.
+- One cause is corrected by reading the log: 8510 stood astride a step up of 31 mm, where the frozen rules say "stopped for nothing".
+
+The interruption: the cloud computer was restarted during the last drive (8539 with the fix). It had no result yet and was driven again from the start.
+
+### The later changes
+
+Pull requests 127 and 131 are being driven.
