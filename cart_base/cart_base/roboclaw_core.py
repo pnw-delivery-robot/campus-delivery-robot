@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 
 from cart_base.wheel_watch import WheelWatch
 
-SET_TIMEOUT, GET_TIMEOUT, GET_VERSION, GET_MBATT = 14, 15, 21, 24
+SET_TIMEOUT, GET_TIMEOUT, GET_VERSION, GET_MBATT, GET_LBATT = 14, 15, 21, 24, 25      # MBATT: the motors' supply. LBATT: the board's own, before K1
 SPEED_ACCEL_BOTH, GET_CURRENTS, GET_ENCODERS, GET_ERROR = 40, 49, 78, 90
 DUTY_BOTH, GET_PWMS = 34, 48         # duty and PWM: signed 16 bit, 32767 = full
 DUTY_ONE, SPEED_ACCEL_ONE = (32, 33), (38, 39)      # left, right: the brake test pushes one wheel while the other holds
@@ -123,6 +123,7 @@ class State:
     duty: tuple = (None, None)          # -1 to 1, + = forward
     wheel_rad: tuple = (None, None)     # for BrakeTest and RollWatch
     volts: float = None
+    battery: float = None               # V at the board's own supply: the battery, also while the motors' relay is open. None when not read
     odom: tuple = (0.0, 0.0, 0.0)
     odom_ok: bool = False               # False: do not publish as fresh
     standstill: bool = False            # stopped for 0.5 s: the brakes may clamp
@@ -189,6 +190,8 @@ class Driver:
             why.append("no battery voltage")
         elif not self.c.volts[0] < self.volts < self.c.volts[1]:
             why.append(f"battery {self.volts:.1f} V")
+        if self.link.read(GET_LBATT, 2) is None:        # without it heartbeat.py can't see on a full battery that the motors have no power
+            why.append("no voltage of its own supply")
         if self._read_encoders() is None:
             why.append("no encoder reading")
         self.started = not why
@@ -268,7 +271,8 @@ class Driver:
             s.wheel_rad = tuple(x * 2 * math.pi / c.counts_per_rev for x in got)
         volts_ok = self._read_volts()
         faults, s.notes = self._status()
-        s.amps, s.volts = self.amps, self.volts if volts_ok else None
+        s.amps, s.volts, own = self.amps, self.volts if volts_ok else None, self.link.read(GET_LBATT, 2)
+        s.battery = struct.unpack(">H", own)[0] / 10 if own else None
         s.stopped = None if "no status" in faults else ESTOP in faults
         return got, asked, faults, None not in (got, currents, pwms) and volts_ok and "no status" not in faults
 
