@@ -143,7 +143,7 @@ class Wheels:
                "a moment after green, press Start again" if now - self.loop.running_since < WARM else
                "let the cart stand first, then press Start again" if not self.state.standstill else "")
         if why:
-            if not self.test:
+            if not self.test and not self.tested(now):
                 self.brakes = f"{self.bad}. No new test: {why}" if self.bad else f"not tested: {why}"
             return False, why
         self.test, self.passed_at, self.go = BrakeTest(), None, False

@@ -265,3 +265,11 @@ def test_a_brake_that_was_found_stays_named_and_a_press_without_a_test_says_why(
     c.who, c.safety = "hold:start", "obstacle"
     c.start()
     assert "RIGHT BRAKE" in c.w.brakes and "something is in front" in c.w.brakes
+
+
+def test_a_refused_ask_leaves_a_good_test_and_its_words():
+    c = cart()
+    c.start(); c.run(1)
+    c.who = "auto"
+    drives(c, .5)
+    assert not c.w.test_brakes()[0] and c.w.go and c.w.brakes.startswith("hold")
