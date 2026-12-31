@@ -2,6 +2,7 @@
 import os
 import pty
 import re
+import select
 import subprocess
 import threading
 import time
@@ -15,8 +16,10 @@ class Laptop:
         self.delay, self.answers, self.up, self.held, self.shown, self.reads = delay, answers, True, "", b"", True
         self.device, self.program = pty.openpty()
         self.to_cart, self.to_laptop, self.lock, self.next_repeat, self.over = deque(), deque(), threading.Lock(), 0.0, False
-        for work in (self._read, self._link):
-            threading.Thread(target=work, daemon=True).start()
+        os.set_blocking(self.device, False)     # a program that reads nothing must not hold up close()
+        self.threads = [threading.Thread(target=work, daemon=True) for work in (self._read, self._link)]
+        for thread in self.threads:
+            thread.start()
 
     def start(self, *command, **how):
         return subprocess.Popen(command, stdin=self.program, start_new_session=True, **how)
@@ -34,8 +37,6 @@ class Laptop:
         self.reads = False
         time.sleep(.1)
         full = os.open(os.ttyname(self.program), os.O_WRONLY | os.O_NOCTTY | os.O_NONBLOCK)
-        os.write(full, b".")            # the read that was already waiting takes this
-        time.sleep(.1)
         for size in (512, 1):
             with suppress(BlockingIOError):
                 while True:
@@ -43,14 +44,20 @@ class Laptop:
         os.close(full)
 
     def close(self):
+        """The threads end first: the next file that is opened gets the closed terminal's number, and a thread that still ran would type its keys into that file"""
+        if self.over:
+            return
         self.over = True
-        with suppress(OSError):
-            os.close(self.device)
+        for thread in self.threads:
+            thread.join()
+        os.close(self.device)
 
     def _read(self):
         while not self.over:
             if not self.reads:
                 time.sleep(.01)
+                continue
+            if not select.select([self.device], [], [], .02)[0]:
                 continue
             try:
                 data = os.read(self.device, 4096)
