@@ -128,7 +128,7 @@ ros2 launch cart_bringup control.launch.py gamepad:=true      # add pad_link:=us
 | hold **A / Cross** instead | inches: 0.3 m/s at most, and it stops closer to things (next section) |
 | hold **X / Square** | creeps: 0.2 m/s at most, and **only while a LiDAR is silent**. You are the lookout ([below](#the-lidar-is-dead-creep-home)) |
 | let go | stops and **stays stopped**. Autonomy does not take over |
-| press **Start** (Menu / Options) with nothing held | go again: autonomy may drive (also: `R` in the keyboard tool, or `/drive/resume`) |
+| press **Start** (Menu / Options) with nothing held | go again: autonomy may drive (also: `R` in the keyboard tool, or `/drive/resume`). On the real cart only with the remote stop in; without it the wheels stay still and `/drive/mode` says `hold:asked`: let go of everything for 0.3 s before you drive on |
 
 Holding a dead-man button always takes the cart from autonomy (a pad that was not let go first only stops it). The cart also starts stopped, with autonomy locked out.
 
@@ -191,7 +191,7 @@ Tested in code only (`cart_perception/test/test_creep.py`) and with the real pro
 | cable pulled out | stops | plug in, let go, press again |
 | pad battery dies or the pad goes away **while the cart drives itself** | it drives on: the pad was not driving | connect it again, or press the **E-stop** |
 | you steer towards something close | stops: that turn is refused (`too-close-to-turn`) | stick straight or the other way |
-| the hand-drive program crashes | a hand-driven cart is told to stop after 0.3 s; autonomy is shut out after 0.5 s. The keyboard still works | restart the launch file |
+| the hand-drive program crashes | a hand-driven cart is told to stop after 0.3 s; autonomy is shut out after 0.5 s. The keyboard still works in a simulator; on the real cart the wheels need `hand_drive`'s word, so nobody drives ([`cart_base`](../cart_base/README.md#without-the-remote-stop-only-a-person-drives)) | restart the launch file |
 | after a crash and a restart nobody can drive, and `/drive/mode` says nothing | seen when programs were killed hard in the cloud: the new one hung at its start. The cart stays stopped | restart the computer |
 | the safety monitor crashes | **not solved**: nothing tells the motors to stop. The driver code (`cart_base/`) is meant to stop by itself when commands end, but it is connected to nothing and has never run on hardware (`log/BLOCKERS.md`) | **press the E-stop** |
 | another pad is switched on or plugged in | nothing: it is ignored | |
