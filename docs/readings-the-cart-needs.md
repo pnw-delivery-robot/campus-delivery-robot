@@ -88,9 +88,9 @@ Read in their source code, not run. "Computed" means our own functions were give
   Set `cloud_scan_num` to 39, or the Pi gets twice the clouds with half the points in each.
 - **Measured from another point.** Unitree counts from the unit's base plate. `params/cart.yaml` gives the point it sees from, 44.5 mm further
   out. Unchanged, everything seems 43 mm farther away and 11 mm lower than it is (computed). The programs need the base plate's place.
-- **Turned on its plate.** Our programs assume the cable leaves straight up. By our notes the screw holes in the CAD on `main` turn it by
-  at least 22.5 degrees. Computed for 22.5: flat ground reads as a thing at most 0.11 m ahead, and the cart never moves. Turn the plate's
-  holes, or put the turn into the pose.
+- **Which way up.** Our programs assume the cable leaves straight up. Until 31 December the plate's holes in the CAD turned the unit by
+  22.5 degrees. Computed for 22.5: flat ground reads as a thing at most 0.11 m ahead, and the cart never moves. The holes now put the
+  cable straight up, by the maker's drawing (manual v1.1, pages 8 and 10). They still fit in four positions, so check it on the cart.
 - **Its own motion sensor** is measured in the LiDAR's frame. Never feed it to `/imu`. In `l2lidar_node` set
   `imu_adjust` to false, or the points are levelled twice.
 

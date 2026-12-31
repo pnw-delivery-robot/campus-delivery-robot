@@ -176,7 +176,7 @@ def splash_covers():
     t = COVER_T
     pi = box(x1 - x0, y1 - y0, high, (x0 + x1) / 2, (y0 + y1) / 2, floor + high / 2) - box(x1 - x0 - 2 * t, y1 - y0 - 2 * t, high, (x0 + x1) / 2, (y0 + y1) / 2, floor + high / 2 - t)
     px, _, _ = c["layout"]["pi5"]["at"]
-    pi -= box(64, 3 * t, 2 * 24, px, y0, floor)                 # cables out towards the cart's middle: 64 wide, 24 high, open below
+    pi -= box(64, 3 * t, 2 * 30, px, y0, floor)                 # cables out towards the cart's middle: 64 wide, 30 high for a plug in the upper USB row, open below
     pi -= box(3 * t, 30, 2 * 12, x0, c["layout"]["dcdc_5v"]["at"][1], floor)      # the 12 V wire in, at the rear
     pi -= box(3 * t, 40, 2 * 12, x1, (y0 + y1) / 2, floor)      # the wires to the curb sensors and the IMU, at the front
     for x in (x1, x0):                                          # warm air out: windows under the roof, front and rear. Closed at the top, the air under it would be about 46 K warmer than outside (Electrical's sum, 31 Dec 2026)
@@ -192,8 +192,8 @@ def splash_covers():
     x0, x1, high = rx - sx / 2 - 18, rx + sx / 2 + 6, max(ghigh, sz + 8)            # 14 mm for the five wires behind the radio board's terminals; 2 mm of air elsewhere
     y0, y1 = gy - gwide / 2, ry + sy / 2 + 6                                        # one cover over the GPS board and the radio board beside it: two until 31 Dec 2026
     radio = box(x1 - x0, y1 - y0, high, (x0 + x1) / 2, (y0 + y1) / 2, floor + high / 2) - box(x1 - x0 - 2 * t, y1 - y0 - 2 * t, high, (x0 + x1) / 2, (y0 + y1) / 2, floor + high / 2 - t)
-    radio -= box(3 * t, 30, 2 * 18, x1, gy, floor)                                  # the GPS board's USB cable out at the front, open below
-    radio -= box(3 * t, 24, 2 * 10, x0, ry - sy / 2 + 14, floor)                    # the radio board's wires in, at the rear
+    a, b = gy - 15, ry - sy / 2 + 26                                                # one window for the GPS board's USB and antenna leads and the radio board's wires, at the rear, open below
+    radio -= box(3 * t, b - a, 2 * 18, x0, (a + b) / 2, floor)                      # until 31 Dec 2026 the USB window was in front, 0.5 mm from the right curb sensor's block: no lead fits there
     (jx, jy, _), (sx, sy, sz) = c["layout"]["jetson"]["at"], hf.box_size("jetson")
     sx, sy, high = sx + t, sy + 2 * t + 1, sz + 25                                 # 20 of air over its fan
     jet = box(sx, sy, high, jx, jy, floor + high / 2) - box(sx - 2 * t, sy - 2 * t, high, jx, jy, floor + high / 2 - t)

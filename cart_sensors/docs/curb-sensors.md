@@ -103,7 +103,7 @@ starts anew and the cart stands for some 3 s. After each new start the first ten
 
 ## Wiring
 
-I2C on the Pi's pins 3 and 5, 400 kHz (`dtparam=i2c_arm_baudrate=400000`). Reset wires (XSHUT): left GPIO25, pin 22; right GPIO12, pin 32. Both chips start with the same address, so the program switches both off and wakes them one by one.
+I2C on the Pi's pins 3 and 5, 400 kHz (`dtparam=i2c_arm_baudrate=400000`). Reset wires (XSHUT): left GPIO25, pin 22; right GPIO18, pin 12 (GPIO12, pin 32, until 31 December: that pin now belongs to the rear sensors' serial port and would put 3.3 V on an input that takes 2.8). Both chips start with the same address, so the program switches both off and wakes them one by one.
 **The Pi must never drive a reset wire high:** that input is not level shifted and the board pulls it up to 2.8 V itself ([Pololu](https://www.pololu.com/product/3415)). The program only pulls it low or lets go.
 
 The tilt sensor on the same wires can hold them up; the page of `imu` recommends another wire for it. This program works with either.

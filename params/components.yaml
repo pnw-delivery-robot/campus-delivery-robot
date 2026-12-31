@@ -477,7 +477,7 @@ layout:
   board_brake:     {at: [-361, 103, 238], why: "rear left: its terminals face the relays, room there in checks.py, wire_room; the tall capacitor stands beside the fan's jet"}
   relay_k6:        {rot90: true, part: "low_voltage_relay", at: [-274.5, -8, 242], why: "low battery: opens the stop loop. The fifth of the relays' row since the boards have their real sizes"}
   dcdc:            {at: [-147, 131, 218.5], why: "the Jetson's converter, beside it on the floor; bought only when the Jetson is really lent"}
-  gnss:            {at: [61, -156.5, 215], why: "front right: 0.4 m of USB to the Raspberry Pi; on foam tape, under its own splash cover, its USB plug to the front"}
+  gnss:            {at: [61, -156.5, 215], why: "front right: 0.4 m of USB to the Raspberry Pi; on foam tape, under its own splash cover, its USB plug to the rear: in front stands the right curb sensor's block"}
   radio_stop:      {at: [81, -96, 222], why: "front right, on the floor under its own splash cover: antenna edge to the cart's middle, clear of metal in front and above, reachable without opening the lid"}
   dcdc_l2:         {at: [-98, -121, 222], why: "right of the battery, outside the lidded box: close to the fuse block, less heat under the lid. Moved back on 30 Dec: the radio board needs the front corner"}
   dcdc_5v:         {at: [18, 110, 222], why: "beside the Raspberry Pi: 5 V at 5 A runs 0.10 m, not 0.70 m"}

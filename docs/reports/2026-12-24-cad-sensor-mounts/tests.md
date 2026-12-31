@@ -92,6 +92,8 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
   Measure its height at the LiDAR and at the wall. Do not stare into any laser.
 - **Pass:** the two heights differ by less than 52 mm (1 degree over 3 m).
 - **Fail tells you:** the stool stands on two screws in one rail, on a metal strip 18 mm deep. Beam too high at the wall: put kitchen foil under the strip's rear edge; too low: under its front edge. 0.1 mm turns it by about 0.3 degrees, 17 mm at the wall.
+- **Then: does each LiDAR look the right way?** Put a box 1 m in front of the cart's middle, nothing else within 2 m, and look at both pictures. The box must be straight ahead and the floor flat. 2D LiDAR turned: set its yaw ([how](../../readings-the-cart-needs.md)). 3D LiDAR turned: it is screwed on in the wrong one of its four positions; its cable must leave straight up.
+- **And the tilt sensor, screwed down, motors off:** lift the nose by hand: pitch goes negative. Lift the left side: roll goes positive. The other way round: the board is turned on its place, its x arrow must point to the front ([steps](../../../cart_sensors/docs/tilt-sensor.md)).
 
 ## 7. Do the curb sensors see a curb?
 

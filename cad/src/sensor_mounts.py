@@ -86,7 +86,7 @@ def poses():
             "l2_eye": eye, "l2_base": add(eye, axis, -44.5), "l2_axis": axis, "l2_up": up, "tofs": tofs}
 
 
-L2_HOLES = [45 + 90 * k for k in range(4)]     # deg from "up": the unit is turned so the screws clear the rail behind
+L2_HOLES = [22.5 + 90 * k for k in range(4)]   # deg from "up", towards the left: the holes that put the cable outlet straight up, as our programs assume. The maker's drawing of the bottom (manual v1.1, page 8) has the outlet at 6 o'clock and the nearest hole 22.5 deg counterclockwise of it. Until 31 Dec 2026 they stood at 45: the whole picture would have been turned by 22.5 deg
 
 
 def l2_point(p, deg, r, t):
@@ -385,6 +385,8 @@ def put_l2_hardware(a, p):
     for i, deg in enumerate(L2_HOLES):
         a.put(f"screw_l2_{i}", rod(l2_point(p, deg, 25.5, -T), axis, 8, 3), style.DARK, ["sensor_l2"])
     assert 4 <= 8 - T <= 6                                     # M3x8 flat head, length counted over the head
+    first = l2_point(p, L2_HOLES[0], 25.5, 0)                  # the hole beside the outlet: high, and to the left. Mirrored or turned, the LiDAR would look askew
+    assert abs(first[1] - 25.5 * math.sin(math.radians(22.5))) < 0.01 and first[2] > p["l2_base"][2] + 20
     for i, t in enumerate((-46, 46)):
         x3, z3 = l2_at(0, t)
         for y in ROWS:

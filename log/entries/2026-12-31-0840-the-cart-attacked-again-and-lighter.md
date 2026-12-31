@@ -9,3 +9,4 @@
 - **The shopping list:** wrong or sold-out parts replaced after another group attacked it line by line. The brakes come from the China warehouse; there are none left in the US.
 - **How heavy a caster may be:** 1.12 kg each. A reseller prints that for one in its box, so the real one should pass; weigh both on the day they come.
 - What was found, fixed, held and thrown out: [review](../../docs/reports/2026-12-30-cad-buy-once/review.md#the-attack-rounds-of-31-december).
+- **Later the same morning:** the 3D LiDAR was screwed on 22.5 degrees askew in the drawing, and the cart would never have moved. The GPS cable had no way out of its cover, one print was made for the wrong side, and the program used another pin than the wire list for the right curb sensor. All four are fixed. They were found by asking whether the drawing agrees with the programs, the cables and the printed files.

@@ -45,10 +45,10 @@ Two sheets of aluminium give every metal plate. **Print [`plates.html`](plates.h
 | `cut_antitip_arm.dxf` | 2, one turned over | 1/4 in | the 8.2 mm hole is for the wheel's M8 screw. The 36.5 mm hole near the front only saves weight: one, where it is drawn; nearer the wheel the arm would be twice as weak |
 | `cut_antitip_web.dxf` | 2, one turned over | 1/8 in | one 36.5 mm hole, only to save weight |
 | `cut_l2_cheek.dxf` | 2, one turned over | 1/8 in | clamp the two together and drill both at once: they set the 3D LiDAR's tilt. One 36.5 mm hole in each, only to save weight |
-| `cut_l2_plate.dxf` | 1 | 1/8 in | countersink the four small holes for M3, on the back. Screw the LiDAR on before the plate goes on its rails. The 36.5 mm hole in its middle only saves weight |
+| `cut_l2_plate.dxf` | 1 | 1/8 in | countersink the four small holes for M3, on the back: **the drawing shows the LiDAR's side, and turned over the holes do not match the LiDAR's cable any more.** Screw the LiDAR on before the plate goes on its rails, its cable straight up. The 36.5 mm hole in its middle only saves weight |
 | `cut_estop_plate.dxf` | 1 | 1/8 in | **countersink its one hole for M6, on top;** the page says which face and which end goes to the rear. Hold the button's box on it, mark its holes, drill them, and take screws that fit. Its 36.5 mm hole only saves weight: drill it after the box's own holes, clear of them |
 | `cut_gps_plate.dxf` | 1 | 1/8 in | countersink its one hole, 20 mm from an edge, for M6, on top. The four 25 mm holes and the 36.5 mm one only save weight; **drill the 36.5 mm one last, with the antenna in hand,** its screws may need that metal. The antenna's magnet does not hold on aluminium. Its size and holes are published nowhere: mark them with the antenna in hand |
-| `flat_electronics_cover.dxf` (the lid), `flat_cover_*.dxf` | 1 each | same | the lid and four splash covers, unfolded: cut the solid lines, fold on the dashed ones (run a blunt edge along the fold first), tape the corners. **The lid last,** with the tray |
+| `flat_electronics_cover.dxf` (the lid), `flat_cover_*.dxf` | 1 each | same | the lid and four splash covers, unfolded and **seen from outside** (fold the walls away from you), front to the right: cut the solid lines, fold on the dashed ones (run a blunt edge along the fold first), tape the corners. **The lid last,** with the tray |
 | `cut_floor.dxf` | 1 | 4 mm corrugated polypropylene | print at 100 %, cut with a knife, flutes along the cart. The holes: a sharp drill turned by hand, or a hollow punch. **The orange holes, for the small boards, come last,** when the boards lie on it |
 | `cut_tray.dxf` | 1 | same | flutes across the cart. **Last, when the real circuit boards lie on the print.** Check their holes and the RoboClaw's on the real parts first. The fuse block's are not drawn: lay the block down, mark, drill |
 
@@ -85,8 +85,8 @@ Countersink = widen the hole's mouth into a cone, so a flat screw head sits leve
 | File | Print | About |
 | --- | --- | --- |
 | `print_c1_stool.stl` | 1, top face down as in the file; needs support under the foot | 71 g |
-| `print_switch_panel.stl` | 1, flat. **Not before both real buttons and the main switch have been measured:** change the holes in the drawing first if they differ | 35 g |
-| `print_brake_cover.stl` | 2. Goes round the brake against splashes; the long opening faces down. **A brake coil makes 11.5 W of heat inside it: test 0a says if ASA stands that** | 10 g each |
+| `print_switch_panel.stl` | 1, flat. **It fits turned over too, and that is wrong:** the cut-away corner goes low and to the cart's front. **Not before both real buttons and the main switch have been measured:** change the holes in the drawing first if they differ | 35 g |
+| `print_brake_cover.stl` | 2. The same print fits left and right. Goes round the brake against splashes; the long opening faces down, towards the outer plate. **A brake coil makes 11.5 W of heat inside it: test 0a says if ASA stands that** | 10 g each |
 | `print_tof_block_left.stl`, `print_tof_block_right.stl` | left 2 (one to break in test 3), right 1. **Not the same part:** each looks outward. As they stand, hollow and open below, little support | 32 g each |
 | `print_near_holder.stl` | 1 file, both holders on it, flat side down as in the file, no support | 8 g each |
 

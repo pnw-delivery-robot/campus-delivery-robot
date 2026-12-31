@@ -189,7 +189,8 @@ def brake_cover():
     y0 = n["brake_in"] + (n["spacer"] - long) / 2
     s = tube((0, y0, n["r"]), Y, long, d_out, d_in)
     s -= hf.ext(-6, 6, y0 - 1, y0 + 9, n["r"] - d_out, n["r"])
-    return s - hf.ext(KEY_SLOT[0] - 1, KEY_SLOT[1] + 1, y0 + long - 6, y0 + long + 1, n["r"] - d_out, n["r"])
+    wide = KEY_SLOT[1] + 1                                    # as wide to the front as to the rear: one file is printed twice, and the right side needs the slot mirrored (until 31 Dec 2026 its key hit plastic)
+    return s - hf.ext(-wide, wide, y0 + long - 6, y0 + long + 1, n["r"] - d_out, n["r"])
 
 
 def block(y0):
