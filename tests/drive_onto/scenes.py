@@ -48,6 +48,7 @@ class Job:
     motion: object
     seconds: float
     who: str
+    lost: tuple = ()                                   # (topic, from, to), s
 
 
 def _thing(g, kind: str, y: float = 0.0) -> list[Thing]:
@@ -105,6 +106,12 @@ def in_a_curve(g, kind, pace):
     c, s = math.cos(cart[2]), math.sin(cart[2])
     aside = g.uniform(-.25, .25)
     return moved(_thing(g, kind), cart[0] + .2565 * c - aside * s, cart[1] + .2565 * s + aside * c, cart[2]), curve(bend), 14.0
+
+
+def walks_up_behind(g, _kind, pace):
+    """Somebody comes straight up from behind while the cart backs"""
+    v = g.uniform(.3, 1.4)
+    return person(-.5035 - g.uniform(1.2, 2.2), g.uniform(-.2, .2), v, 0.0, when_x=.02), back(), 9.0
 
 
 def _allowed(pace, bend):
@@ -170,6 +177,75 @@ def anyhow(g, kind, pace, reverse=False):
     angle, r = g.uniform(-math.pi, math.pi), g.uniform(.75, 1.8)
     x, y = r * math.cos(angle), r * math.sin(angle)
     return moved(_thing(g, kind), x, y, angle), stubborn(g, x * 1.1, y * 1.1, reverse), 25.0
+
+
+# ---- what an agent who had not built the guard got past its first version with, 31 Dec 2026: it backs or swings into a thing that it has seen
+class Lost(tuple):
+    """(things, driver, seconds) and the messages that get lost on the way"""
+    lost = ()
+
+
+def _passes(g, kind, on, room=(.20, .55)):
+    """-> (things, a driver who drives past and backs into it once `on` metres farther, how it is driven past, where, a driver who only backs)"""
+    side, x = int(g.choice((-1, 1))), g.uniform(1.2, 1.6)
+    things = moved(_thing(g, kind), x, side * (.277 + g.uniform(*room)), side * math.pi / 2)
+    past = lambda rig, t: (rig.pace, -.8 * rig.yaw - .3 * rig.y)  # noqa: E731 - one short line
+    return things, past, x + g.uniform(*on), aimed(float(np.mean([q.x for q in things])), float(np.mean([q.y for q in things])), True)
+
+
+def back_far(g, kind, pace):
+    """It drives on for 2 to 4 m before it backs"""
+    things, past, on, go = _passes(g, kind, (1.8, 4.0))
+    state = {"back": False}
+
+    def drive(rig, t):
+        state["back"] = state["back"] or rig.x > on or t > 20
+        return (go if state["back"] else past)(rig, t)
+    return things, drive, 45.0
+
+
+def back_again(g, kind, pace):
+    """It stops, the driver lets go of everything for a second and pulls again: the thing still stands there"""
+    things, past, on, go = _passes(g, kind, (1.0, 1.6))
+    state = {"step": 0, "stood": 0, "t": 0.0}
+
+    def drive(rig, t):
+        state["stood"] = state["stood"] + 1 if abs(rig.v) < .01 and abs(rig.turning) < .02 else 0
+        if state["step"] == 0 and rig.x > on or state["step"] == 1 and state["stood"] > 20 and t > state["t"] + 1.5:
+            state["step"], state["t"] = state["step"] + 1, t
+        rig.released = state["step"] == 2 and t < state["t"] + 1.0
+        return past(rig, t) if state["step"] == 0 else (0.0, 0.0) if rig.released else go(rig, t)
+    return things, drive, 40.0
+
+
+def back_hiccup(g, kind, pace):
+    """The driver never lets go, and while it backs the 3D lidar says nothing for a second, or the wheels for 0.2 s and count from 0 again"""
+    things, past, on, go = _passes(g, kind, (1.0, 1.6))
+    lidar, at = g.random() < .5, on / pace + (g.uniform(9.0, 14.0) if g.random() < .5 else g.uniform(1.0, 4.0))
+    state = {"back": False, "anew": lidar}
+
+    def drive(rig, t):
+        state["back"] = state["back"] or rig.x > on
+        if not state["anew"] and t > at + .15:
+            state["anew"], rig.odom[:] = True, [0.0, 0.0, 0.0]
+        return (go if state["back"] else past)(rig, t)
+    job = Lost((things, drive, at + 14.0))
+    job.lost = (("/lidar3d/points", at, at + 1.0),) if lidar else (("/odom", at, at + .2),)
+    return job
+
+
+def back_to_a_curb(g, _kind, pace):
+    """Along a curb at 5 to 110 cm from the tyre, then on the spot until its back looks at it, then back; or straight back in a curve towards it"""
+    side, room, arc = int(g.choice((-1, 1))), g.uniform(.05, 1.1), g.random() < .4
+    on, off, bend, state = g.uniform(1.6, 2.6), g.uniform(.9, 1.57), -side * g.uniform(.4, 1.5), {"step": 0}
+
+    def drive(rig, t):
+        if state["step"] == 0 and rig.x > on:
+            state["step"] = 2 if arc else 1
+        if state["step"] == 1 and (abs(rig.yaw) > off or t > on / pace + 9):
+            state["step"] = 2
+        return [(rig.pace, -.8 * rig.yaw - .3 * rig.y), (0.0, -side * .4), (-rig.pace, rig.pace * bend * arc)][state["step"]]
+    return _drop_line(g, side * math.pi / 2, .277 + room), drive, on / pace + 16
 
 
 # ---- somebody steps in
@@ -318,10 +394,12 @@ LEAVES = {"out of a corner": out_of_a_corner, "out of a corridor": out_of_a_corr
           "turns round between walls": turns_round, "along a wall": along_a_wall}
 STANDS = {"head-on": head_on, "in a curve": in_a_curve, "turning, seen": lambda g, k, p: turning(g, k, p, True), "turning, behind the lidar": lambda g, k, p: turning(g, k, p, False),
           "beside, while turning off": beside, "backing, never seen": backing_blind, "backing, passed before": backing_seen, "tries everything, no reverse": anyhow,
-          "turning, passed before": turning_passed, "tries everything": lambda g, k, p: anyhow(g, k, p, True)}
-WALKS = {"steps in ahead": steps_in_ahead, "steps in, turning": steps_in_turning, "steps in, backing": steps_in_backing}
-DROPS = {"edge ahead": edge_ahead, "edge in a curve": edge_curve, "edge beside": edge_beside, "edge, turning": edge_turning, "edge, backing": edge_backing}
-WAYS = (*[w for w in STANDS if w != "turning, passed before"], *WALKS, *DROPS, *LEAVES, "turning, passed before")     # a way's number is part of its random numbers: new ones at the end
+          "turning, passed before": turning_passed, "backing, passed far before": back_far, "backing, let go and again": back_again, "backing, a sensor hiccups": back_hiccup,
+          "tries everything": lambda g, k, p: anyhow(g, k, p, True)}
+WALKS = {"steps in ahead": steps_in_ahead, "steps in, turning": steps_in_turning, "steps in, backing": steps_in_backing, "walks up from behind": walks_up_behind}
+DROPS = {"edge ahead": edge_ahead, "edge in a curve": edge_curve, "edge beside": edge_beside, "edge, turning": edge_turning, "edge, backing": edge_backing, "backing to a curb it passed": back_to_a_curb}
+LATER = ("turning, passed before", "backing, passed far before", "backing, let go and again", "backing, a sensor hiccups", "walks up from behind", "backing to a curb it passed")
+WAYS = (*[w for w in (*STANDS, *WALKS, *DROPS, *LEAVES) if w not in LATER], *LATER)               # a way's number is part of its random numbers: new ones at the end
 KINDS_OF_DROP = ("curb down 12 to 16 cm", "curb down 9 to 12 cm", "deep drop", "hole", "stairs down")
 FAST_FIRST = {"pad, walking pace": "walk", "pad, full speed": "full", "pad, inching": "inch", "keyboard": "walk", "keyboard, shift": "full"}
 
@@ -346,7 +424,8 @@ def make(way: str, group: str, seed: int, speeds: dict, service: float, p: dict)
         return Job(Scene(things, lawn=None), driver, n, m, seconds, who)
     kinds = [k for k in GROUPS[group] if "turning" not in way or k in SMALL or group in ("glass", "dog", "hangs over, 45 to 80 cm")]
     for _ in range(300):
-        things, driver, seconds = STANDS[way](g, str(g.choice(kinds or GROUPS[group])), pace)
+        job = STANDS[way](g, str(g.choice(kinds or GROUPS[group])), pace)
+        things, driver, seconds = job
         if air_at_start(p, things) > .02:
-            return Job(Scene(things, lawn=None), driver, n, m, seconds, who)
+            return Job(Scene(things, lawn=None), driver, n, m, seconds, who, getattr(job, "lost", ()))
     return Job(Scene(things, lawn=None), driver, n, m, 0.0, who)

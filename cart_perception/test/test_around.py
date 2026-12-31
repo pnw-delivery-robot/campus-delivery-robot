@@ -103,6 +103,18 @@ def test_a_look_at_the_empty_place_ends_the_memory_and_so_does_driving_far():
     assert not len(a.key)
 
 
+def test_a_curb_that_it_passes_at_full_speed_is_remembered_all_along():
+    """Found on 31 Dec with the attack's drives: from a rolling cart each look puts the edge a few centimetres elsewhere, and it was kept only where the cart had stood"""
+    a, rng = around.Surroundings(), np.random.default_rng(5)
+    for k in range(40):
+        x = 0.06 * k
+        squares = np.arange(-0.25, 2.5, 0.10)           # base_link squares, as near_things gives them
+        a.look("drop", np.c_[squares, rng.choice([-1.05, -1.15], len(squares))], (x, 0.0, 0.0), k * 0.1, True, x)
+        a.forget((x, 0.0, 0.0), k * 0.1, x, NOBODY)
+    along = a.remembered("drop", STILL, 6.0, 2.34)[0][:, 0]
+    assert np.diff(np.sort(along[along < 2.2])).max() < 0.10
+
+
 def test_places_far_from_where_odometry_began_keep_their_centimetre():
     a = around.Surroundings()
     at = (-320.0, 415.0, 2.0)

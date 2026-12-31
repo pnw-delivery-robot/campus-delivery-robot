@@ -35,6 +35,7 @@ def one(job: tuple) -> dict:
     if not j.seconds:
         return row | {"void": True}
     rig = cart.Pushed(Path(code), p, j.scene, j.noise, j.motion, seed, j.who, extra)
+    rig.lost = j.lost
     r = rig.go(j.driver, j.seconds)
     finite = lambda q: round(q, 3) if math.isfinite(q) else 9.0  # noqa: E731 - one short line
     return row | {"hit": r.hit, "speed": round(r.speed, 2), "air": finite(r.air), "end": finite(r.end_air), "t": r.t, "metres": round(r.metres, 2), "swung": round(r.swung, 2),

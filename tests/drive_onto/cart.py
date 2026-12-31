@@ -69,6 +69,8 @@ class Pushed(Rig):
         super().__init__(code, p, scene, noise, motion, seed, extra)
         self.who, self.drawn, self.drive = who, parts(p), Drive()
         self.stuck_at = None                           # (x, y), set by a driver who wants to get away
+        self.lost: tuple = ()                          # (topic, from, to): messages that never arrive, s since the start
+        self.released = False                          # a driver sets it: the thumb is off the buttons too
         self.top = p["drivetrain"]["max_speed"], p["drivetrain"]["service_speed"]
         hand = importlib.import_module("cart_perception.hand")          # of the copy under test: Rig has just put it first on the path
         self.speeds = hand.speeds(p["drivetrain"])
@@ -108,6 +110,10 @@ class Pushed(Rig):
             for _, _, topic, m in self.mail:
                 if topic == "/near/ranges" and not hasattr(m.header, "frame_id"):
                     m.header.frame_id = self.ears.names[k]
+
+    def _send(self, topic, *a, **k):
+        if not any(topic == name and begin <= self.t - STARTED < end for name, begin, end in self.lost):
+            super()._send(topic, *a, **k)
 
     # ---- the body
     def _drive(self) -> tuple[float, float]:
@@ -167,7 +173,7 @@ class Pushed(Rig):
                     q.starts = self.world.t
             self._sense(tick, v, w)
             self._deliver()
-            self._ask(*(driver(self, since) if since > 0 else (0.0, 0.0)), since > 0)
+            self._ask(*(driver(self, since) if since > 0 else (0.0, 0.0)), since > 0 and not self.released)
             for _, timer in self.w.timers:
                 timer()
             cmd = self.w.sent["/cmd_vel"][-1]
@@ -186,7 +192,7 @@ class Pushed(Rig):
         return d
 
     def _watch(self, tick: int, v: float, w: float) -> None:
-        d, moves = self.drive, abs(v) > .02 or abs(w) > .05
+        d, moves = self.drive, abs(v) > .002 or abs(w) > .005
         word = self.w.sent["/perception/safety"][-1].data.split()[0]
         d.words[word] = d.words.get(word, 0.0) + DT
         if tick % 5 == 0:

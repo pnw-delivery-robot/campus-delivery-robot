@@ -112,8 +112,9 @@ def turned(p: np.ndarray, pose, back: bool = False) -> np.ndarray:
 class Surroundings:
     """Points round the cart that count now. Places in the fixed frame of /odom, so they stay where they are while the cart moves.
 
-    Remembered is only what stood still for `still` seconds before it left the view, so that people who walk by leave nothing behind. It is
-    forgotten when a lidar looks at the place again and sees nothing there, or when the wheels have rolled `forget_after` metres since (their
+    Remembered is only what stood still for `still` seconds before it left the view, so that people who walk by leave nothing behind. Still means:
+    the lidars found something in the same square of 10 cm all that time. (Not at the same point: from a cart that rolls every turn of the lidar hits
+    other points of a thing.) It is forgotten when a lidar looks at the place again and sees nothing there, or when the wheels have rolled `forget_after` metres since (their
     count drifts). It is not forgotten by time: a wall does not walk off."""
 
     DOUBT, DRIFT = 0.02, 0.04                           # m about a remembered place: the lidar's few points on it, and the wheels' count for each metre since
@@ -128,11 +129,13 @@ class Surroundings:
     def clear(self) -> None:
         self.now_3d = {kind: np.zeros((0, 2)) for kind in self.KINDS}                # of the newest cloud, in the fixed frame
         self.key = np.zeros(0, np.int64)                # sorted: kind and place, in steps of FINE
-        self.kept = np.zeros((0, 5))                    # first seen, last seen, way at the last look, looks, by the 3D lidar?
+        self.kept = np.zeros((0, 4))                    # last seen, way at the last look, by the 3D lidar?, did something stand still there?
+        self.square = np.zeros(0, np.int64)             # the same for the squares of 10 cm in which something was seen just now
+        self.stood = np.zeros((0, 3))                   # first seen, last seen, looks
 
     @staticmethod
-    def _keys(kind: int, p: np.ndarray) -> np.ndarray:
-        q = np.round(p / FINE).astype(np.int64) + (1 << 20)
+    def _keys(kind: int, p: np.ndarray, size: float = FINE) -> np.ndarray:
+        q = np.round(p / size).astype(np.int64) + (1 << 20)
         return (kind << 42) + (q[:, 0] << 21) + q[:, 1]
 
     def _places(self) -> np.ndarray:
@@ -143,29 +146,39 @@ class Surroundings:
         fixed = turned(p[np.hypot(p[:, 0], p[:, 1]) < self.reach], pose)
         if from_3d:
             self.now_3d[kind] = fixed
-        seen = np.unique(self._keys(self.KINDS.index(kind), fixed))
-        at = np.searchsorted(self.key, seen)
-        known = at < len(self.key)
-        known[known] = self.key[at[known]] == seen[known]
-        old = at[known]
-        anew = old[t - self.kept[old, 1] > self.PAUSE]  # gone in between: somebody else's foot
-        self.kept[anew, 0], self.kept[anew, 3] = t, 0
-        self.kept[old, 1:3], self.kept[old, 3], self.kept[old, 4] = (t, way), self.kept[old, 3] + 1, np.maximum(self.kept[old, 4], from_3d)
-        if not known.all():
-            self._sort(np.concatenate([self.key, seen[~known]]), np.concatenate([self.kept, np.tile([t, t, way, 1, from_3d], ((~known).sum(), 1))]))
+        number = self.KINDS.index(kind)
+        self._watch(np.unique(self._keys(number, fixed, CELL)), t)
+        seen = np.unique(self._keys(number, fixed))
+        old, new = _find(self.key, seen)
+        self.kept[old, :2], self.kept[old, 2] = (t, way), np.maximum(self.kept[old, 2], from_3d)
+        if len(new):
+            self._sort(np.concatenate([self.key, new]), np.concatenate([self.kept, np.tile([t, way, from_3d, 0], (len(new), 1))]))
+        still = self.square[(self.stood[:, 1] - self.stood[:, 0] >= self.still) & (self.stood[:, 2] >= self.LOOKS)]
+        self.kept[np.isin(self._squares(), still), 3] = 1
+
+    def _squares(self) -> np.ndarray:
+        """The square of 10 cm in which each remembered place lies"""
+        return self._keys(0, self._places(), CELL) + (self.key >> 42 << 42)
+
+    def _watch(self, seen: np.ndarray, t: float) -> None:
+        """Counts for how long something has been in each square"""
+        fresh = t - self.stood[:, 1] <= self.PAUSE
+        self.square, self.stood = self.square[fresh], self.stood[fresh]
+        old, new = _find(self.square, seen)
+        self.stood[old, 1:] = np.stack([np.full(len(old), t), self.stood[old, 2] + 1], 1)
+        square = np.concatenate([self.square, new])
+        order = np.argsort(square)
+        self.square, self.stood = square[order], np.concatenate([self.stood, np.tile([t, t, 1], (len(new), 1))])[order]
 
     def _sort(self, key: np.ndarray, kept: np.ndarray) -> None:
         self.key, first = np.unique(key, return_index=True)
         self.kept = kept[first]
 
-    def _still(self) -> np.ndarray:
-        return (self.kept[:, 1] - self.kept[:, 0] >= self.still) & (self.kept[:, 3] >= self.LOOKS)
-
     def forget(self, pose, t: float, way: float, seen_free) -> None:
         """seen_free(x, y, by_3d) of base_link points -> does that lidar look at the place now, and past it?"""
-        p, old, by_3d = turned(self._places(), pose, back=True), t - self.kept[:, 1], self.kept[:, 4] > 0
+        p, old, by_3d = turned(self._places(), pose, back=True), t - self.kept[:, 0], self.kept[:, 2] > 0
         gone = (old > np.where(by_3d, self.PAUSE, .5)) & seen_free(p[:, 0], p[:, 1], by_3d)
-        gone |= (way - self.kept[:, 2] > self.forget_after) | (old > self.PAUSE) & ~self._still()            # or it moved, or was noise
+        gone |= (way - self.kept[:, 1] > self.forget_after) | (old > self.PAUSE) & (self.kept[:, 3] == 0)   # or it moved, or was noise
         self.key, self.kept = self.key[~gone], self.kept[~gone]
 
     def move(self, old, new) -> None:
@@ -174,6 +187,7 @@ class Surroundings:
             self.now_3d[kind] = turned(turned(p, old, back=True), new)
         kind, p = self.key >> 42, turned(turned(self._places(), old, back=True), new)
         self._sort(self._keys(0, p) + (kind << 42), self.kept)
+        self.square, self.stood = self.square[:0], self.stood[:0]
 
     def empty(self, spot: np.ndarray, radius: float) -> None:
         """Somebody says that nothing stands there: no thing is remembered within `radius` of these places in the fixed frame. An edge stays"""
@@ -186,8 +200,16 @@ class Surroundings:
 
     def remembered(self, kind: str, pose, t: float, way: float) -> tuple[np.ndarray, np.ndarray]:
         """What nobody sees any more, in base_link of now, and the doubt about each place in metres"""
-        which = (self.key >> 42 == self.KINDS.index(kind)) & (t - self.kept[:, 1] > .3) & self._still()
-        return turned(self._places()[which], pose, back=True), self.DOUBT + self.DRIFT * (way - self.kept[which, 2])
+        which = (self.key >> 42 == self.KINDS.index(kind)) & (t - self.kept[:, 0] > .3) & (self.kept[:, 3] > 0)
+        return turned(self._places()[which], pose, back=True), self.DOUBT + self.DRIFT * (way - self.kept[which, 1])
+
+
+def _find(known: np.ndarray, seen: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Both sorted -> (where in `known` the ones of `seen` are that it holds, the ones that it does not hold)"""
+    at = np.searchsorted(known, seen)
+    there = at < len(known)
+    there[there] = known[at[there]] == seen[there]
+    return at[there], seen[~there]
 
 
 def _nearest(p: np.ndarray, spot: np.ndarray) -> np.ndarray:
