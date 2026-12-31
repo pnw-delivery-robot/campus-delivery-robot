@@ -263,7 +263,7 @@ F12 is gone: S5 now carries only a coil's current. Fuses are ATOF blade fuses: t
 | Six wires, 3.1 m of 20 and 24 AWG | 10 |
 | **Sum** | **about 75** |
 
-All of it is in the cart's 20.32 kg (31 Dec, with two near sensors at the back: wires 105 to 108 in the wire list; the right curb sensor's reset moved from the Pi's pin 32 to pin 12 for them); the limit is 23.0 since 26 Dec (D-032). Charger, hand controller and its cable stay off the cart.
+All of it is in the cart's 20.34 kg (31 Dec, with two near sensors at the back: wires 105 to 108 in the wire list; the right curb sensor's reset moved from the Pi's pin 32 to pin 12 for them); the limit is 23.0 since 26 Dec (D-032). Charger, hand controller and its cable stay off the cart.
 
 ## 8. Every symbol, its part, and whether it fits
 
