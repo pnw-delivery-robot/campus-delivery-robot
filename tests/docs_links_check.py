@@ -5,7 +5,7 @@
 Read: the pages that describe today, and the skills written here. A path in `backticks` counts when it starts with a
 folder of this repository; it may also lead there from the page's own folder. Files a tool builds (git ignores them)
 may be named, and so may a file that is gone, when its paragraph says it is at the tag `gazebo-final`. The log, the
-decisions and the dated reports describe their own day and are not read; `docs/reports/README.md` has to list every report.
+decisions, the dated reports and a frozen pass line describe their own day and are not read; `docs/reports/README.md` has to list every report.
 """
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATED = ("log/", "docs/reports/", "docs/spikes/", "docs/unity/research/", "docs/survey/")
+DATED = ("log/", "docs/reports/", "docs/spikes/", "docs/unity/research/", "docs/survey/",
+         "tests/false_stops/PASS_LINE.md")            # frozen by checksum on 30 Dec 2026, so it keeps the names of that day
 INDEX = "docs/reports/README.md"
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 PATH = re.compile(r"`([\w.\-]+/[\w.\-/]*)`")

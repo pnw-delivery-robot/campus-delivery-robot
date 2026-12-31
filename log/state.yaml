@@ -32,12 +32,12 @@ deliverables:
   team_goals: in_progress   # GitHub issues + Discord webhook channel
   decision_logger: in_progress   # D-028; read every morning since 24 Dec; its first entry reached log/DECISIONS.md the same day (PR 70)
   code_checks: working   # 26 Dec: tools/quality/, new findings only; planted faults found (LOG)
-  overview_docs: working   # GOAL, how-it-works, ideas (25 Dec), current-design (26 Dec); links checked; computer split corrected 27 Dec
+  overview_docs: working   # GOAL, how-it-works, ideas (25 Dec), cart-explained, how-we-test, roadmap (four main pages, 27 Dec); links checked; computer split corrected 27 Dec
   readings_list: working   # 30 Dec: docs/readings-the-cart-needs.md, from the running programs without a simulator
   ask_cart: working   # 26 Dec, computer only, pretend sensors: docs/ideas/2026-12-25-ros-mcp.md
   agent_skills: working   # 24 Dec: cad-orchestrator written, no round run yet (LOG)
   campus_crowds: in_progress   # 26 Dec: invented people from a partly guessed timetable, SUMO; cart stuck 0 of 60 trips; shape of a day fails; MiroFish's engine dropped; not in Unity; simulation only
-  trip_exam: working   # 30 Dec, exam/: frozen, one command; main at ddb6b2e lost 68 of 100 whole trips (95 % 58 to 76), 4 dangerous, line at most 4 and 0: not passed; docs/reports/2026-12-30-trip-exam/; simulation only
+  trip_exam: working   # 30 Dec, exam/: frozen, one command; main at ddb6b2e lost 68 of 100 whole trips (95 % 58 to 76), 4 dangerous, line at most 4 and 0: not passed; docs/reports/2026-12-30-trip-exam/; simulation only. Version 3 (exam/version3/) draws slabs as the wheels feel them; on it 34 of 60 trips arrive with the position and the slab edge fix, 20 with main, none dangerous; by the logs the position fix does it, the slab edge fix is not ready
   robustness_dr: working   # simulation only
 known_issues:
   - two_brakes_hold_2p0_times_a_1_in_12_ramp_loaded_nothing_to_spare_one_alone_1p0   # 30 Dec, by hand
@@ -68,7 +68,7 @@ known_issues:
   - campus_permission_not_requested   # Purdue's autonomous device form, at least 30 days before use; BLOCKERS
   - motor_controller_timeout_not_set_by_the_ros2_driver   # set it ourselves; bench test: pull the USB cable
   - heartbeat_relay_coil_sensors_and_cart_base_code_only_on_paper   # drawn and tested against pretend parts, since 25 Dec with a runaway and brake check, never on hardware; cart_base/README.md
-  - cart_may_roll_on_a_ramp_after_an_estop   # hand estimate, docs/design-v2.md risks
+  - cart_may_roll_on_a_ramp_after_an_estop   # hand estimate, docs/reports/2026-12-02-bare-bones-design/README.md risks
   - two_zone_curb_sensing_untested_on_hardware
   - braking_at_2p2_mps2_untested_on_hardware
   - real_cart_would_drive_under_a_bench_seat_until_the_3d_lidar_is_bought_and_checked   # Unitree L2 approved (D-017), not ordered, driver unverified
