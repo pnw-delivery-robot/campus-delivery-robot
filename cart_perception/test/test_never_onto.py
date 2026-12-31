@@ -84,10 +84,43 @@ def test_the_way_out_of_a_wrong_memory(rolling):
     backs_until_it_stops(r)
     r.boxes.clear()                                     # somebody took it away behind the cart's back
     assert r.go(3.0, v=-0.3) == (0.0, 0.0)
+    r.go(0.2)
     r.inch = True
     r.go(3.3)                                           # the button, and the stick in the middle
     r.go(1.5, v=-0.3)
     assert -0.16 < r.told[0] < -0.1
+
+
+def test_it_does_not_forget_what_it_backed_off_from(rolling):
+    """The second attack, 31 Dec: drive up to it, back off, turn round, back up. From 2 m off nothing was found any more, and that was taken for empty"""
+    r = rolling([(2.2, 2.6, -0.3, 0.3, LOW)], edge=5.0)
+    r.go(8.0, v=0.4)
+    assert r.at[0] > 0.3 and r.told[0] < 0.1
+    r.go(7.0, v=-0.3)
+    r.go(15.0, w=0.4, until=lambda s: s.at[2] > math.pi - 0.03)
+    r.go(1.0)
+    backs_until_it_stops(r, most=30.0)
+
+
+def test_a_wall_seen_from_four_metres_is_remembered(rolling):
+    r = behind(rolling, (4.0, 4.1, -1.0, 1.0, POST))
+    backs_until_it_stops(r, most=30.0)
+
+
+@pytest.mark.parametrize("pause", ["thumb stays on the button", "said somewhere else"])
+def test_a_pause_is_no_word_that_the_place_is_empty(rolling, pause):
+    """The second attack: 7 of 12 and 4 of 12 hit"""
+    r = behind(rolling)
+    r.inch = pause.startswith("thumb")
+    backs_until_it_stops(r)
+    if r.inch:
+        r.go(4.0)
+    else:
+        r.go(4.0, v=0.4)
+        r.inch = True
+        r.go(4.0)
+        r.inch = False
+    backs_until_it_stops(r, most=30.0)
 
 
 def test_the_ultrasonic_sensors_stop_it_before_what_no_lidar_ever_saw(rolling):

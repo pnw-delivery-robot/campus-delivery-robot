@@ -105,6 +105,11 @@ def main() -> None:
         check("both speak in turn", 12 < sum(n.values()) / 5 < 21 and abs(n["near_1"] - n["near_2"]) < 3 and far == {"near_1": {.5}, "near_2": {float("inf")}},
               a_second=sum(n.values()) / 5, oldest_ms=round(1e3 * max(a for _, _, a in got)))
         check("widest cone, 1.5 m", two.settings == {(k, r): v for k in (1, 2) for r, v in ((ANGLE, 4), (REACH, 2))})
+        check("one that never heard anything counts for nothing", "behind=nobody-looks" in ear.safety, safety=ear.safety[-40:])
+        two.mm[2] = 300                                 # a hand in front of it
+        ear.hear(1.0)
+        two.mm[2] = NOTHING
+        ear.hear(1.0)
         check("the safety monitor hears them", "behind=heard" in ear.safety, safety=ear.safety[-40:])
         two.mm[1] = None
         ear.hear(1.0)
@@ -131,7 +136,7 @@ def main() -> None:
         check("the port is pulled and comes back", not n and "port" in said and back["near_1"] > 6 and back["near_2"] > 6, said=said)
         for p in programs:
             p.kill()
-    ok = all(r["pass"] for r in out) and len(out) == 8
+    ok = all(r["pass"] for r in out) and len(out) == 9
     print(json.dumps({"all_pass": ok, "on": "a cloud computer, not the cart's", "cases": out}, indent=1))
     sys.stdout.flush()
     os._exit(0 if ok else 1)

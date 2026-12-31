@@ -219,6 +219,33 @@ def back_again(g, kind, _pace):
     return things, drive, 40.0
 
 
+def _up_off_round(aim, near: float, off: float):
+    """A driver who drives up to it until `near` m are left or it stops, backs off by `off` m, turns round on the spot and backs up to it"""
+    state = {"step": 0, "stood": 0, "from": (0.0, 0.0)}
+
+    def drive(rig, _t):
+        x, y = aim(rig)
+        left, behind = math.dist((x, y), (rig.x, rig.y)) - .2565, math.remainder(math.atan2(y - rig.y, x - rig.x) - rig.yaw - math.pi, math.tau)
+        state["stood"] = state["stood"] + 1 if abs(rig.v) < .01 and abs(rig.turning) < .02 else 0
+        there = left < near or state["stood"] > 30, math.dist(state["from"], (rig.x, rig.y)) > off or state["stood"] > 60, abs(behind) < .05 or state["stood"] > 60
+        if state["step"] < 3 and there[state["step"]]:
+            state["step"], state["stood"], state["from"] = state["step"] + 1, 0, (rig.x, rig.y)
+        return [aimed(x, y), lambda rig, _t: (-rig.pace, -.8 * rig.yaw), lambda _rig, _t: (0.0, math.copysign(min(.8, .1 + abs(behind)), behind)),
+                aimed(x, y, True)][state["step"]](rig, _t)
+    return drive
+
+
+def back_round(g, kind, _pace):
+    things = moved(_thing(g, kind), g.uniform(1.8, 3.5), 0.0, 0.0)
+    at = float(np.mean([q.x for q in things])), 0.0
+    return things, _up_off_round(lambda _rig: at, g.uniform(.7, 1.0), g.uniform(.5, 2.5)), 60.0
+
+
+def back_round_to_an_edge(g, _kind, _pace):
+    skew, at = g.uniform(-.5, .5), g.uniform(1.6, 3.0)
+    return _drop_line(g, skew, at), _up_off_round(lambda _rig: (at * math.cos(skew), at * math.sin(skew)), g.uniform(.7, 1.0), g.uniform(.5, 2.5)), 60.0
+
+
 def back_hiccup(g, kind, pace):
     """The driver never lets go, and while it backs the 3D lidar says nothing for a second, or the wheels for 0.2 s and count from 0 again"""
     things, past, on, go = _passes(g, kind, (1.0, 1.6))
@@ -389,10 +416,12 @@ LEAVES = {"out of a corner": out_of_a_corner, "out of a corridor": out_of_a_corr
 STANDS = {"head-on": head_on, "in a curve": in_a_curve, "turning, seen": lambda g, k, p: turning(g, k, p, True), "turning, behind the lidar": lambda g, k, p: turning(g, k, p, False),
           "beside, while turning off": beside, "backing, never seen": backing_blind, "backing, passed before": backing_seen, "tries everything, no reverse": anyhow,
           "turning, passed before": turning_passed, "backing, passed far before": back_far, "backing, let go and again": back_again, "backing, a sensor hiccups": back_hiccup,
+          "drives up, turns round, backs up": back_round,
           "tries everything": lambda g, k, p: anyhow(g, k, p, True)}
 WALKS = {"steps in ahead": steps_in_ahead, "steps in, turning": steps_in_turning, "steps in, backing": steps_in_backing, "walks up from behind": walks_up_behind}
-DROPS = {"edge ahead": edge_ahead, "edge in a curve": edge_curve, "edge beside": edge_beside, "edge, turning": edge_turning, "edge, backing": edge_backing, "backing to a curb it passed": back_to_a_curb}
-LATER = ("turning, passed before", "backing, passed far before", "backing, let go and again", "backing, a sensor hiccups", "walks up from behind", "backing to a curb it passed")
+DROPS = {"edge ahead": edge_ahead, "edge in a curve": edge_curve, "edge beside": edge_beside, "edge, turning": edge_turning, "edge, backing": edge_backing, "backing to a curb it passed": back_to_a_curb, "drives up to an edge, turns round, backs up": back_round_to_an_edge}
+LATER = ("turning, passed before", "backing, passed far before", "backing, let go and again", "backing, a sensor hiccups", "walks up from behind", "backing to a curb it passed",
+         "drives up, turns round, backs up", "drives up to an edge, turns round, backs up")
 WAYS = (*[w for w in (*STANDS, *WALKS, *DROPS, *LEAVES) if w not in LATER], *LATER)               # a way's number is part of its random numbers: new ones at the end
 KINDS_OF_DROP = ("curb down 12 to 16 cm", "curb down 9 to 12 cm", "deep drop", "hole", "stairs down")
 FAST_FIRST = {"pad, walking pace": "walk", "pad, full speed": "full", "pad, inching": "inch", "keyboard": "walk", "keyboard, shift": "full"}

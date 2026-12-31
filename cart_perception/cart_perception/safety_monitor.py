@@ -72,6 +72,9 @@ from std_msgs.msg import Bool, Float32, String
 
 from cart_perception import around, core, sweep3d
 
+STEPS = math.ceil(200 * math.pi)                        # directions round the cart, 0.01 rad each
+SURE = 1.2                                              # m ahead and to each side: so near the 3D LiDAR finds every edge from 10 cm and every low thing (simulation, 31 Dec 2026)
+
 
 @dataclass
 class Ahead:
@@ -214,10 +217,16 @@ class SafetyMonitor(Node):
         angle, far = np.arctan2(flat[:, 1] - mount[1], flat[:, 0] - mount[0]), np.hypot(flat[:, 0] - mount[0], flat[:, 1] - mount[1])
         half_arc = self._get("open_arc") / 2 - 0.05
 
+        nearest = np.full(STEPS, np.inf)                # by direction, in steps of 0.01 rad: the nearest point within 0.05 rad
+        for k in range(-5, 6):
+            np.minimum.at(nearest, (np.floor(angle * 100).astype(int) + k) % STEPS, far)
+
         def seen_free(x, y, by_3d):
             a, r = np.arctan2(y - mount[1], x - mount[0]), np.hypot(x - mount[0], y - mount[1])
-            hidden = ((np.abs(a[:, None] - angle) < 0.05) & (far < r[:, None] - 0.10)).any(1)
-            return np.where(by_3d, x > 0.10, np.abs(a) < half_arc) & ~hidden
+            hidden = nearest[np.floor(a * 100).astype(int) % STEPS] < r - 0.10
+            # The 3D lidar finds low things and edges for sure only close by. Farther off "not found" is not "gone"
+            close = (x > 0.10) & (x < SURE) & (np.abs(y) < SURE)
+            return np.where(by_3d, close, np.abs(a) < half_arc) & ~hidden
         self.guard.scan(flat, self._place(t), t, seen_free if whole else None)
 
     def _near_things(self, m):
@@ -311,7 +320,7 @@ class SafetyMonitor(Node):
         gone = max(0.0, t - at)
         self.guard.rolled(v, w, min(gone, self._get("odom_timeout")))
         turn = abs(math.remainder(pose[2] - old[2], math.tau))
-        if math.dist(pose[:2], old[:2]) > 0.05 + 1.5 * max(abs(v), abs(v0)) * gone or turn > 0.05 + 1.5 * max(abs(w), abs(w0)) * gone:
+        if math.dist(pose[:2], old[:2]) > 0.12 + 1.5 * max(abs(v), abs(v0)) * gone or turn > 0.12 + 1.5 * max(abs(w), abs(w0)) * gone:
             dx, dy, a = core.driven(v0, w0, min(gone, self._get("odom_timeout")))
             self.guard.move((*core.to_fixed(dx, dy, old), old[2] + a), pose)
             self.poses.clear()                          # these were counted from the old place

@@ -332,6 +332,7 @@ class Listening(Backing):
 
     def __init__(self, far):
         self.g, self.far = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, around.Echoes(EARS)), far
+        self.g.echoes.proven = set(EARS)                # somebody held a hand in front of each
         self.t = self.x = self.v = 0.0
         self.speeds = []
         self.run(1.5, 0.0)                              # a stop ends when the way was free for a second, also the one at the start
@@ -391,6 +392,7 @@ def test_one_made_up_echo_stops_nothing():
 def test_a_silent_sensor_is_not_a_free_way():
     """It counts as nobody looking: slower where that is asked for, and what a lidar remembers still stops the cart"""
     g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, around.Echoes(EARS))
+    g.echoes.proven = set(EARS)
     for k in range(20):
         g.echo("left", math.inf, STILL, k * 0.1)
         g.limit(-0.3, 0.0, k * 0.1, STILL)
@@ -454,3 +456,23 @@ def test_a_person_can_overrule_an_echo_until_the_sensor_says_something_else():
     says[0] = 0.05
     c.run(1.0, -0.3, inch=True)
     assert c.v == 0.0
+
+
+def test_a_sensor_that_has_heard_nothing_yet_is_not_listening():
+    e = around.Echoes(EARS)
+    for k in range(30):
+        for name in EARS:
+            e.hear(name, math.inf, STILL, k * 0.1, 0.0, 0.0)
+    assert not e.listening(2.9)
+    for name in EARS:
+        e.hear(name, 0.3, STILL, 3.0, 0.0, 0.0)
+        e.hear(name, math.inf, STILL, 3.1, 0.0, 0.0)
+    assert e.listening(3.1)
+
+
+def test_a_turn_before_a_round_thing_does_not_make_the_sensor_a_broken_one():
+    g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, around.Echoes(EARS))
+    for k in range(40):
+        g.rolled(0.0, 0.4, 0.1)
+        g.echo("left", 0.5, None, k * 0.1)
+    assert not g.echoes.stuck

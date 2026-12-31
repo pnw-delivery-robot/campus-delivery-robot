@@ -22,7 +22,10 @@ class Rolling:
         self.told, self.wheels_count, self.sees_3d, self.closest, self.inch = (0.0, 0.0), True, True, math.inf, False
         if ears:
             cart.w.params["safety_monitor"].update(EARS)
-        self.go(4.0)
+        self.hand = True                                # somebody holds a hand in front of both ultrasonic sensors
+        self.go(1.0)
+        self.hand = False
+        self.go(3.0)
 
     def _cloud(self):
         rng = np.random.default_rng(1)
@@ -83,7 +86,7 @@ class Rolling:
 
     def hears(self, name):
         ear, yaw = core.to_fixed(-0.444, 0.15 if name == "near_1" else -0.15, self.at), self.at[2]
-        out = math.inf
+        out = 0.2 if self.hand else math.inf
         for x0, x1, y0, y1, _ in self.boxes:
             for px in np.linspace(x0, x1, 9):
                 for py in np.linspace(y0, y1, 9):

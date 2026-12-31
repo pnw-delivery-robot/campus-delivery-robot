@@ -14,7 +14,7 @@ READ, WRITE = 3, 6
 NEWEST = 0x0101                                        # the distance of one sound, mm: it measures when it is asked, 20 to 90 ms at the 1.5 m setting
 ADDRESS, ANGLE, REACH = 0x0200, 0x0208, 0x021F         # settings
 WIDEST, REACH_150 = 4, 2                               # about 60 degrees; hears up to 1.5 m
-NEAREST, FARTHEST = 0.02, 1.60                         # m
+NEAREST, FARTHEST, LONGEST = 0.02, 1.60, 3.20           # m: what it can hear, what the cart asks for, and more than its sheet promises at any setting
 NOTHING, DISTURBED = 0xFFFD, 0xFFFE                    # GUESS: the maker's other sheets have FFFE for another one's sound. First hour with the part: see what it says to open air
 ANSWER = 0.12                                          # s to wait for one
 
@@ -51,6 +51,8 @@ def metres(mm: int) -> float:
     """inf: it heard no echo. ValueError: it says that it doesn't know"""
     if mm == DISTURBED or mm < NEAREST * 1000:
         raise ValueError("another sound disturbs it" if mm == DISTURBED else f"it says {mm} mm, which it cannot measure")
+    if mm != NOTHING and mm > LONGEST * 1000:
+        raise ValueError(f"it says {mm} mm, which it cannot measure")
     return mm / 1000 if mm <= FARTHEST * 1000 else math.inf
 
 

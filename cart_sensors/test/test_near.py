@@ -22,6 +22,9 @@ def test_a_broken_answer_is_no_distance(answer):
 def test_what_a_number_means():
     assert metres(20) == 0.02 and metres(1600) == 1.6
     assert metres(1601) == metres(NOTHING) == math.inf
+    for strange in (0x1388, 0x7FFF, 0x8000, 0xFFFC, 0xFFFF):         # a number that its sheet does not know is no free way
+        with pytest.raises(ValueError, match="cannot measure"):
+            metres(strange)
     for mm in (0, 19, DISTURBED):                      # "I don't know" is not "nothing there"
         with pytest.raises(ValueError):
             metres(mm)

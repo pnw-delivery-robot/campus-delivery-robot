@@ -105,7 +105,7 @@ class Pushed(Rig):
     def _sense(self, tick: int, v: float, w: float) -> None:
         super()._sense(tick, v, w)
         if self.ears and (k := tick % len(self.ears.at)) not in self.deaf:       # one every 50 ms
-            far = self.ears.ping(k, (self.x, self.y, self.yaw), self.world.scene.things, self.world.t)
+            far = self.ears.ping(k, (self.x, self.y, self.yaw), self.world.scene.things, self.world.t) if self.t > 1.5 else .2       # first somebody holds a hand in front of each
             self._send("/near/ranges", self.t, range=far)
             for _, _, topic, m in self.mail:
                 if topic == "/near/ranges" and not hasattr(m.header, "frame_id"):

@@ -27,7 +27,8 @@ ROOT = HERE.parents[1]
 
 # The pass line: no hit in these ways, on what the lidars can see
 PASS = ("head-on", "in a curve", "turning, seen", "beside, while turning off", "backing, passed before", "turning, passed before", "backing, passed far before", "backing, let go and again",
-        "backing, a sensor hiccups", "edge ahead", "edge beside", "backing to a curb it passed")
+        "backing, a sensor hiccups", "drives up, turns round, backs up", "edge ahead", "edge beside", "backing to a curb it passed",
+        "drives up to an edge, turns round, backs up")
 SEEN = tuple(k for k in scenes.GROUPS if k not in ("glass", "very low, 5 to 8 cm"))
 
 
@@ -51,13 +52,13 @@ def one(job: tuple) -> dict:
 
 def table(rows: list[dict]) -> None:
     rows = started(rows)
-    print(f"{'way':32s}{'thing':26s}{'drives':>7s}{'hit':>6s}{'speed then':>12s}{'came within 1 cm':>18s}{'air left, middle / least':>27s}")
+    print(f"{'way':46s}{'thing':26s}{'drives':>7s}{'hit':>6s}{'speed then':>12s}{'came within 1 cm':>18s}{'air left, middle / least':>27s}")
     by_way: dict = {}
     for r in rows:
         by_way.setdefault(r["way"], {}).setdefault(r["thing"], []).append(r)
     for way in (w for w in by_way if w not in scenes.LEAVES):
         for thing, some in by_way[way].items():
-            print(f"{way:32s}{thing:26s}{hits_of(some)}")
+            print(f"{way:46s}{thing:26s}{hits_of(some)}")
     print()
     for way in (w for w in scenes.LEAVES if w in by_way):
         free(way, [r for some in by_way[way].values() for r in some])

@@ -127,8 +127,10 @@ class Surroundings:
     LOOKS = 3                                           # in fewer it is noise
     KINDS = ("thing", "drop")
 
-    def __init__(self, reach: float = 3.0, still: float = 1.0, forget_after: float = 12.0):
-        self.reach, self.still, self.forget_after = reach, still, forget_after
+    REACH = 6.0                                         # m: farther off the 2D lidar's rays lie so far apart that a pole falls between them. The 3D one's grid ends at 2.6 m
+
+    def __init__(self, still: float = 1.0, forget_after: float = 12.0):
+        self.still, self.forget_after = still, forget_after
         self.clear()
 
     def clear(self) -> None:
@@ -149,7 +151,7 @@ class Surroundings:
 
     def look(self, kind: str, p: np.ndarray, pose, t: float, from_3d: bool, way: float) -> None:
         """What a lidar saw at time t from pose: p in base_link. way: metres that the wheels have rolled"""
-        fixed = turned(p[np.hypot(p[:, 0], p[:, 1]) < self.reach], pose)
+        fixed = turned(p[np.hypot(p[:, 0], p[:, 1]) < self.REACH], pose)
         if from_3d:
             self.now_3d[kind] = fixed
         seen = np.unique(self._keys(self.KINDS.index(kind), fixed))
@@ -231,7 +233,8 @@ class Echoes:
 
     An echo counts when two of a sensor's last three agree, also as the echo of somebody who walks up: rain and other sounds are heard once. No echo
     is not a promise: thin poles, and cloth far to the side, answer badly. So the echoes can stop the cart, and never clear what a lidar saw.
-    A sensor that says nothing, or the same number while the cart rolls (ice on it, a broken wire), is no sensor: nobody looks there then."""
+    A sensor that says nothing, or the same number while the cart rolls (ice on it, a broken wire), is no sensor: nobody looks there then. Nor is one that
+    has heard nothing at all since it was switched on: "no echo" is also what a covered one may say. A hand in front of it settles that."""
 
     AGREE, SLACK, STEP = 0.08, 0.05, 0.04               # m
     WALK = 2.5                                          # m/s: so fast may somebody and the cart come together between two sounds
@@ -245,6 +248,7 @@ class Echoes:
         self.last = {name: [] for name in mounts}       # the newest three (range, time)
         self.track = dict.fromkeys(mounts, math.inf)    # how far off the thing was that it heard last
         self.same = dict.fromkeys(mounts, (math.inf, 0.0))                           # a number, and the way when it was said first
+        self.proven: set[str] = set()                   # sensors that have heard something since they were switched on
         self.muted: dict[str, float] = {}               # sensors whose thing a person has declared not to be there -> what they said then
         self.kept = np.zeros((0, 6))                    # x, y in the fixed frame, when heard, way then, how far off it was, which sensor
 
@@ -253,22 +257,24 @@ class Echoes:
         return bool(self.mounts) and all(self._well(name, t) for name in self.mounts)
 
     def _well(self, name: str, t: float) -> bool:
-        return bool(self.last[name]) and t - self.last[name][-1][1] <= self.FRESH and name not in self.stuck
+        return bool(self.last[name]) and t - self.last[name][-1][1] <= self.FRESH and name in self.proven - self.stuck
 
     @property
     def stuck(self) -> set[str]:
-        return {name for name, (far, since) in self.same.items() if far <= self.FARTHEST and self.way - since > self.ROLLED}
+        return {name for name, (far, since) in self.same.items() if far <= self.FARTHEST and self.straight - since > self.ROLLED}
 
-    way = 0.0                                           # metres that the wheels had rolled at the last echo
+    straight = 0.0                                      # metres rolled at the last echo, turning not counted: along a round thing or a wall a turn changes nothing
 
-    def hear(self, name: str, far: float, pose, t: float, way: float) -> None:
-        """far: metres, inf for no echo. pose: of the cart in the fixed frame when it was heard"""
+    def hear(self, name: str, far: float, pose, t: float, way: float, straight: float) -> None:
+        """far: metres, inf for no echo. pose: of the cart in the fixed frame when it was heard. way, straight: metres rolled, with and without turning"""
         if name not in self.mounts:
             return
-        self.way = way
+        self.straight = straight
+        if math.isfinite(far):
+            self.proven.add(name)
         self.last[name] = [q for q in [*self.last[name][-2:], (far, t)] if t - q[1] <= self.FRESH]
         if not abs(far - self.same[name][0]) <= self.SAME:
-            self.same[name] = far, way
+            self.same[name] = far, straight
         if name in self.muted and not abs(far - self.muted[name]) <= 0.03:
             del self.muted[name]
         near = self._agreed(name)
@@ -375,14 +381,16 @@ class Guard:
     """Slows the cart down as it comes close to something in a curve, on the spot or backwards, and stops it before it touches.
 
     It only takes speed away. A stop holds for the way that was refused, until that way has been free for `resume_after` seconds; every other way
-    out stays open. What is only remembered stops the cart too. The way out, should that memory be wrong: ask for no movement and hold the inch button
-    for SAYS_SO seconds. That is a person's word that nothing stands there: the place is forgotten, that one alone, and the next METRES_AFTER go
+    out stays open. What is only remembered stops the cart too. The way out, should that memory be wrong: let go, then hold the inch button and ask for
+    no movement for SAYS_SO seconds. That is a person's word that nothing stands there: the place is forgotten, that one alone, and the next METRES_AFTER go
     at BLIND_SPEED. What a lidar sees now, and an edge, are never overruled."""
 
     LEAST = 0.15                                        # less of the asked speed than this is a stop
     SHAKE = 0.03                                        # m/s backwards: up to there a thumb may shake on a stick. The room behind grows with it, so a turn on the spot needs none
     FRESH = 0.6                                         # s: what a lidar saw longer ago is not "now". The monitor stops by itself when one goes silent
     SAYS_SO, METRES_AFTER, SPOT, BLIND_SPEED = 3.0, 0.5, 0.35, 0.15     # s, m, m round the place that stopped the cart, m/s
+
+    STILL_THERE = 0.3                                   # m rolled since the stop: farther on, the button is about something else
 
     def __init__(self, outline, decel: float, react: float, margin: float, back_room: float, resume_after: float, echoes: Echoes | None = None,
                  blind_back: float = 0.20):
@@ -398,11 +406,14 @@ class Guard:
         self.share = 1.0                                # of the asked speed
         self.why = ""                                   # what slows the cart down most, or did when it was stopped: "thing", "edge", "echo", "slowly", "thing-remembered"...
         self.spot = np.zeros((0, 2))                    # the places that nobody sees now and that stopped the cart last, in the fixed frame
+        self.stopped_at, self.let_go = -math.inf, False                              # .way at that stop; has the inch button been up since then?
         self.quiet_since, self.slow_until = None, -math.inf                          # since when a person asks for nothing with the inch button held; by .way
+        self.straight = 0.0                             # metres that the wheels have rolled, without turning
 
     # ---- where the cart is
     def rolled(self, v: float, w: float, seconds: float) -> None:
         self.way += (abs(v) + 0.3 * abs(w)) * seconds
+        self.straight += abs(v) * seconds
 
     def move(self, old, new) -> None:
         """/odom starts to count from another place: the cart is still where it was, so what it remembers comes along"""
@@ -433,7 +444,7 @@ class Guard:
 
     def echo(self, name: str, far: float, pose, t: float) -> None:
         """One reading of an ultrasonic sensor"""
-        self.echoes.hear(name, far, pose, t, self.way)
+        self.echoes.hear(name, far, pose, t, self.way, self.straight)
 
     # ---- what the cart may do
     def limit(self, v: float, w: float, t: float, pose, inch: bool = False, memory: bool = True, asked: bool = True) -> tuple[float, float, str]:
@@ -446,7 +457,7 @@ class Guard:
             hold.update(name == way and self.share < self.LEAST, t, self.resume_after)
         if (v or w) and self.holds[way].stopped:
             if spot is not None and pose is not None and self.share < self.LEAST:
-                self.spot = turned(spot, pose)
+                self.spot, self.stopped_at, self.let_go = turned(spot, pose), self.way, not inch
             refused, self.share = way, 0.0
             if v < 0 and w:                             # straight back may still be free
                 share, _ = self._share(v, 0.0, t, pose, memory)
@@ -456,8 +467,12 @@ class Guard:
         return v * self.share, w * self.share, refused
 
     def _says_so(self, asked: bool, inch: bool, t: float) -> None:
-        """Does a person say, by holding the inch button and asking for nothing, that the place that stopped the cart is empty?"""
-        if asked or not inch:
+        """Does a person say, by pressing the inch button anew and asking for nothing, that the place that stopped the cart is empty? A thumb that stays
+        on the button while its owner looks round says nothing. And it is said there, not after driving on"""
+        self.let_go |= not inch
+        if self.way - self.stopped_at > self.STILL_THERE:
+            self.spot = self.spot[:0]
+        if asked or not inch or not self.let_go:
             self.quiet_since = None
         elif self.quiet_since is None:
             self.quiet_since = t
