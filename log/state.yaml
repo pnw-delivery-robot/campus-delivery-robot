@@ -1,5 +1,5 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
-updated: 2026-12-30
+updated: 2026-12-31
 deliverables:
   gazebo_simulator: removed   # D-024 (finalized D-022, frozen D-018): only at the tag gazebo-final and branch gazebo-archived (0449e7f); the states below that say "working" in simulation are Gazebo results, history
   unity_simulator: in_progress   # D-022; Play mode, people, traffic and the cart run since 17-18 Dec; 25 Dec: EditMode 124/0/1, CartCampus 3/3, CartDrive 2/4 (slow lips, hard tipping fail); no LiDAR, curb sensor, IMU or GPS in it; the Python link never connected
@@ -37,7 +37,7 @@ deliverables:
   ask_cart: working   # 26 Dec, computer only, pretend sensors: docs/ideas/2026-12-25-ros-mcp.md
   agent_skills: working   # 24 Dec: cad-orchestrator written, no round run yet (LOG)
   campus_crowds: in_progress   # 26 Dec: invented people from a partly guessed timetable, SUMO; cart stuck 0 of 60 trips; shape of a day fails; MiroFish's engine dropped; not in Unity; simulation only
-  trip_exam: working   # 30 Dec, exam/: frozen, one command; main at ddb6b2e lost 68 of 100 whole trips (95 % 58 to 76), 4 dangerous, line at most 4 and 0: not passed; docs/reports/2026-12-30-trip-exam/; simulation only
+  trip_exam: working   # 30 Dec, exam/: frozen, one command; main at ddb6b2e lost 68 of 100 whole trips (95 % 58 to 76), 4 dangerous, line at most 4 and 0: not passed; docs/reports/2026-12-30-trip-exam/; simulation only. Version 3 (exam/version3/) draws slabs as the wheels feel them; on it 34 of 60 trips arrive with the position and the slab edge fix, 20 with main, none dangerous; by the logs the position fix does it, the slab edge fix is not ready
   robustness_dr: working   # simulation only
 known_issues:
   - two_brakes_hold_2p0_times_a_1_in_12_ramp_loaded_nothing_to_spare_one_alone_1p0   # 30 Dec, by hand
