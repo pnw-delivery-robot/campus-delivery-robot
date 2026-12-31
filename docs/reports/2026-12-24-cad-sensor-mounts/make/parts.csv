@@ -207,6 +207,7 @@ buy,"radio stop, hand unit: ESP32-DevKitC-32E, box, holder for 4 AA cells with a
 buy,"radio stop, the board's parts: A13 (ESP32-DevKitC-32E), K13 (Omron G5V-2-DC5), Q5, Q6, Z6, R50 to R55, C30 to C33, D50 to D53, one lot",1,"Electrical decides: Espressif, any",,
 buy,ratchet crimper,1,Electrical decides: any,,
 buy,"red lamp 12 V, 8 mm hole, MOTOR POWER ON",1,Electrical decides: Tayda A-8394,,
+buy,"resetting fuse 0.1 A for the near sensors' 5 V, soldered in behind the Pi's converter: without it a crushed cable of theirs carries 5 A",1,Electrical decides: Bourns MF-R010,,
 buy,"ring terminals: M5 for 12 AWG 10, #8 for 12 AWG 5, M5 for 16 AWG 4, #8 for 16 to 18 AWG 12, #8 for 20 AWG 12",43,"Electrical decides: any, insulated",,
 buy,"robot computer, 4 GB, board only",1,Raspberry Pi 5,,
 buy,"round plug (the male end) 5.5 x 2.5 mm with leads, 18 AWG: Jetson",1,"Electrical decides: any; NOT Jameco 2229714, that is the socket",,
