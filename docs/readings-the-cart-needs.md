@@ -18,6 +18,7 @@ within 0.05 s (not tried: `/joy`). The rates are what the programs were tested w
 | `/scan`, a full circle | safety monitor, `lidar_obstacles` | 10 a second; **0.4 s** | Slamtec RPLIDAR C1 | ready-made driver, not installed, needs Jih's yes |
 | `/lidar3d/points` | `front_clearance` (safety), `ground_points` (Nav2), `cart_position` | 5 a second; **0.5 s** | Unitree L2 | ready-made driver, not installed, needs Jih's yes |
 | `/tof/left`, `/tof/right`: near and far distance | `curb_detector` (safety) | 20 a second; **0.4 s** each | two Pololu 3415 boards (VL53L1X), package `cart_sensors` | written, not tested on hardware ([how](../cart_sensors/docs/curb-sensors.md)) |
+| `/near/ranges`: how far to the nearest thing behind | safety monitor, once `sensors.near.fitted` is true | 16 a second for two; after **0.6 s** it backs at 0.2 m/s at most, it does not stop | two DFRobot SEN0591, package `cart_sensors` | written, not tested on hardware, not bought ([how](../cart_sensors/docs/near-sensors.md)) |
 | `/imu`: roll and pitch | `cart_position`, `lidar_obstacles` | 10 a second; never | Adafruit BNO085, package `cart_sensors` | written, not tested on hardware ([how](../cart_sensors/docs/tilt-sensor.md)) |
 | `/gps`: metres on the campus map | `cart_position` | 5 a second; never | Waveshare LG290P, package `cart_sensors` | written, not tested on hardware ([how](../cart_sensors/docs/gps.md)) |
 | `/gps/fix`: latitude and longitude | only the [log](cart-log.md) | never | the same package | written, not tested on hardware |
@@ -88,9 +89,9 @@ Read in their source code, not run. "Computed" means our own functions were give
   Set `cloud_scan_num` to 39, or the Pi gets twice the clouds with half the points in each.
 - **Measured from another point.** Unitree counts from the unit's base plate. `params/cart.yaml` gives the point it sees from, 44.5 mm further
   out. Unchanged, everything seems 43 mm farther away and 11 mm lower than it is (computed). The programs need the base plate's place.
-- **Turned on its plate.** Our programs assume the cable leaves straight up. By our notes the screw holes in the CAD on `main` turn it by
-  at least 22.5 degrees. Computed for 22.5: flat ground reads as a thing at most 0.11 m ahead, and the cart never moves. Turn the plate's
-  holes, or put the turn into the pose.
+- **Which way up.** Our programs assume the cable leaves straight up. Until 31 December the plate's holes in the CAD turned the unit by
+  22.5 degrees. Computed for 22.5: flat ground reads as a thing at most 0.11 m ahead, and the cart never moves. The holes now put the
+  cable straight up, by the maker's drawing (manual v1.1, pages 8 and 10). They still fit in four positions, so check it on the cart.
 - **Its own motion sensor** is measured in the LiDAR's frame. Never feed it to `/imu`. In `l2lidar_node` set
   `imu_adjust` to false, or the points are levelled twice.
 
