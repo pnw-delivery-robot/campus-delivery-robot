@@ -9,19 +9,26 @@ Who may do what:
   * A lost port is opened again every second. A driver that had started then still needs the person.
   * With a stop loop (stop_loop.py) the pulses that hold the motors' power and the brakes come from this same loop, and only while the driver says so. Without
     `drive` there are none: the motors have no power and the brakes stay clamped. The green button also ends a fault that only said "E-stop".
-NOT CONNECTED HERE: the roll watch, and the test of the brakes before a trip (brake_watch.py).
+  * It drives by itself only after the test of both brakes (brake_test.py), not older than OLD and with the stop circuit closed ever since. Who drives is
+    hand_drive's word: mode(). A press of Start without such a test locks the autopilot again (wants_hold) and starts the test; the next press drives.
+    A person may drive without it, unless a brake was found that does not hold: then nothing drives until a test passes.
+NOT CONNECTED HERE: the roll watch (brake_watch.py).
 """
 from __future__ import annotations
 
 import math
 from contextlib import suppress
 
+from cart_base.brake_test import BrakeTest
 from cart_base.odometry import Odometry
 from cart_base.roboclaw_core import ESTOP, GET_ENCODERS, Config, Driver, State
 
 AGAIN = 1.0             # s between two tries to open the port or to start the driver
 REFUSES = 2.5           # s that the board may take to start after green: two tries
 EVERY = 0.02            # s between two pulses given while the board is being asked
+OLD = 600.0             # s that a passed test of the brakes counts. A guess: about one trip
+WARM = 2.0              # s after the green button before the brakes are tested: C1 is full then
+SAID = 0.5              # s that a word of hand_drive or of the safety monitor counts
 ROLLS = 0.02            # m/s: a cart that rolls faster is not reset
 
 
@@ -81,14 +88,65 @@ class Wheels:
         self.driver = Driver(self.port, cfg, lambda: clocks()[1])
         self.odometry = Odometry(cfg.track, cfg.v_max, 2 ** 32 / self.driver.per_m)
         self.state, self.not_ready, self.start_at, self.heard_zero = State(), ["not tried yet"], -math.inf, False
+        self.test, self.passed_at, self.bad, self.brakes = None, None, "", "not tested"         # bad: which brake does not hold. brakes: words
+        self.auto, self.go, self.mode_at, self.clear_at = False, False, -math.inf, -math.inf      # go: this press of Start came after a good test
+        self.hand, self.key_at = False, -math.inf       # hand: a thumb is on the gamepad's button. key_at: when the keyboard last said something
 
     # ---- what comes in
     def command(self, v: float, w: float) -> None:
         """/cmd_vel, m/s and rad/s."""
         if not self.drive:
             return
+        now = self.clocks()[1]
+        # Not auto is not enough: Nav2's last command may still be on its way when hand_drive has locked it
+        person = not self.auto and now - self.mode_at < SAID and (self.hand or now - self.key_at < SAID)
+        if self.test and person and not v == w == 0:
+            self.test.stop("somebody drove meanwhile")
         self.heard_zero = self.heard_zero or v == w == 0
-        self.driver.command(*((v, w) if self.heard_zero else (0.0, 0.0)), self.clocks()[1])
+        may = self.heard_zero and not self.bad and not self.test and (person or self.go)
+        self.driver.command(*((v, w) if may else (0.0, 0.0)), now)
+
+    def mode(self, word: str) -> None:
+        """/drive/mode: hand_drive says who has the cart. No word at all counts as driving by itself"""
+        auto, now = word.startswith("auto"), self.clocks()[1]
+        if auto and not self.auto and not self.test:
+            self.go = self.tested(now)
+            if not self.go:
+                self.test_brakes()
+        self.auto, self.go, self.mode_at, self.hand = auto, self.go and auto, now, word.startswith("hand")
+        if self.test and self.hand:                     # before the stick moves: whoever grabs the cart does not want it to push
+            self.test.stop("somebody drove meanwhile")
+
+    def key(self) -> None:
+        """/cmd_vel_key: somebody drives from the keyboard. In the mux it goes before Nav2, so what comes through now is theirs"""
+        self.key_at = self.clocks()[1]
+
+    def safety(self, word: str) -> None:
+        """/perception/safety: the test pushes the cart some centimetres forward, past the safety monitor. Only with nothing in front, and any other
+        word ends it at once"""
+        self.clear_at = self.clocks()[1] if word.split(" ")[0] in ("clear", "slow", "no-command") else -math.inf
+
+    @property
+    def wants_hold(self) -> bool:
+        """The autopilot is on and may not drive: hand_drive has to lock it"""
+        return self.drive and self.auto and not self.go
+
+    def tested(self, now: float) -> bool:
+        return self.passed_at is not None and not self.bad and now - self.passed_at < OLD
+
+    def test_brakes(self) -> tuple[bool, str]:
+        """Begins the test. (Did it, words)"""
+        now = self.clocks()[1]
+        why = ("drive is false" if not self.drive else "no stop circuit, so no relay that clamps them" if not self.loop else "it is running" if self.test else
+               "press the green button first" if not self.loop.running else "the motors are not ready" if not self.state.ready else
+               "a moment after green, press Start again" if now - self.loop.running_since < WARM else
+               "let the cart stand first, then press Start again" if not self.state.standstill else "")
+        if why:
+            if not self.test and not self.tested(now):
+                self.brakes = f"{self.bad}. No new test: {why}" if self.bad else f"not tested: {why}"
+            return False, why
+        self.test, self.passed_at, self.go = BrakeTest(), None, False
+        return True, "testing the brakes, hands off"
 
     def turn(self, stamp: float, q, rate: float | None) -> None:
         """/imu: ROS time in s, x y z w, rad/s or None"""
@@ -116,6 +174,7 @@ class Wheels:
             self._pulse(s)
         self._start_driver(now)
         self._refuses(now)
+        self._test_brakes(self.clocks()[1], s)
         self.heard_zero = self.heard_zero and s.ready
         self.odometry.look(*self.clocks())
         if self._wheels_lie(s):
@@ -138,6 +197,33 @@ class Wheels:
             self.not_ready, self.starting = (self.not_ready, None) if why is None else (why or self.not_ready, self.starting)
             if self.driver.started:
                 self.not_ready, self.starting = [], None
+
+    def _test_brakes(self, now: float, s: State) -> None:
+        """One tick of the test, and what ends it or makes it old"""
+        if not self.loop:
+            return
+        closed = self.loop.running and s.ready
+        if not closed:
+            self.passed_at, self.go = None, False
+        if self.test:
+            if not closed:
+                self.test.stop(s.fault or "the stop circuit opened")
+            self.driver.push, self.loop.test = self.test.update(now, s, self.loop.coils_now, now - self.clear_at < SAID)
+            if self.test.result is not None:
+                self._end_test(now)
+        elif not self.bad and self.brakes.startswith("hold") and not self.tested(now):
+            self.brakes = "not tested: the last test is too old, or the stop circuit was open since"
+
+    def _end_test(self, now: float) -> None:
+        test, self.test = self.test, None
+        if test.ran:
+            self.driver.stop_for(test.result)
+        if not test.result:
+            self.passed_at, self.bad, self.brakes = now, "", "hold, both. Press Start"
+        else:
+            self.bad = test.result if test.dead else self.bad
+            self.brakes = (f"{self.bad}. {'' if test.dead else f'The new test says nothing: {test.result}. '}Nothing drives until a test passes: press Start to test again"
+                           if self.bad else f"not tested: {test.result}")
 
     def _refuses(self, now: float) -> None:
         """Green has opened the brakes, and the board does not take its settings: nothing says how the motors behave"""
@@ -171,6 +257,9 @@ class Wheels:
 
     def stop(self) -> None:
         """One tick of coming to rest, for a program that is asked to end. The brakes stay open until the ramp is done"""
+        if self.test:
+            self.test.stop("the program was asked to end")
+        self.driver.push = None
         self.driver.command(0.0, 0.0, self.clocks()[1])
         self.tick()
 
@@ -182,7 +271,8 @@ class Wheels:
     # ---- what goes out
     def words(self) -> str:
         why = "the wheel counts can't be trusted" if self._wheels_lie(self.state) else self.odometry.why(self.clocks()[1])
-        return (f"no /odom: {why}" if why else "/odom ok") + f" | motors: {self._motors()}" + (f" | {self.loop.words()}" if self.loop else "")
+        return (f"no /odom: {why}" if why else "/odom ok") + f" | motors: {self._motors()}" + (f" | {self.loop.words()}" if self.loop else "") + (
+            f" | brakes: {'testing, hands off' if self.test else self.brakes}" if self.drive else "")
 
     def _motors(self) -> str:
         s = self.state

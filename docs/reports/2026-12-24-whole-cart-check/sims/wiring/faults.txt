@@ -283,7 +283,7 @@ TH1 stuck closed | drives on, hidden | held | held | held | held | no | no | mon
 S5 contacts 1 and 2 stuck | drives on, hidden | held | held | held | held | no | no | monthly: with the DRV110 option only: test 7d by hand (bridge K9: the brake start test must refuse); K11 still opens
 K11's tell-back contact never closes | drives on, hidden | held | held | held | held | no | no | monthly: white lamp on, green not pressed: 12 V on terminal K11 BACK b; without it a stuck K11 would stay hidden
 K11's tell-back contact stuck closed | drives on, hidden | held | held | held | held | no | no | start test: K8 or K11 is closed without pulses. Pull the plug 'K11 back' off the control board: if this message goes away it is K11 (or S5's third contact, or 12 V on K11's coil wire); if it stays, K8's contact or its transistor is stuck
-BRL driver short | drives on, hidden | held | held | held | held | no | no | start test of the brakes: one brake told off keeps its current (StartTest in brake_watch.py)
+BRL driver short | drives on, hidden | held | held | held | held | no | no | start test of the brakes: one brake told off keeps its current (BrakeTest in brake_test.py)
 BRL driver dead | stops, held (left brake coil: open wire or driver, brake is CLAMPED) | held | held | held | held | no | no | -
 BRR driver short | drives on, hidden | held | held | held | held | no | no | start test of the brakes: as the left one
 BRR driver dead | stops, held (right brake coil: open wire or driver, brake is CLAMPED) | held | held | held | held | no | no | -

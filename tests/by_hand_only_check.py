@@ -4,7 +4,7 @@
     source install/setup.bash && python tests/by_hand_only_check.py
 
 An autopilot asks for 0.3 m/s all the time. A person drives with the keyboard's topic, presses Start again and again, hand_drive is killed; then the same Start with
-remote_stop:=true. Prints JSON; exit code 0 when every case passes.
+remote_stop:=true, which now wants tested brakes: that it does drive itself after the test is in brake_test_check.py. Prints JSON; exit code 0 when every case passes.
 """
 from __future__ import annotations
 
@@ -37,6 +37,7 @@ class Chain(Check):
 
     def _rest(self):
         self.pub["/cmd_vel_in"].publish = lambda _: None            # the mux sends it here
+        self.pub["/drive/mode"].publish = lambda _: None            # and hand_drive this
         super()._rest()
         self.fastest = max(self.fastest, self.board.place()[3])
         for name, v, on in (("/cmd_vel_auto", AUTOPILOT, True), ("/cmd_vel_key", KEYS, self.keys)):
@@ -125,7 +126,8 @@ def checks(c):
     c.up("remote_stop:=true")
     c.press_start()
     fast, way = c.drives(4)
-    c.case("with the remote stop Start lets it drive itself", way > .8 and c.mode == "auto" and "MAY DRIVE ITSELF" in c.words[-1], metres=way, mode=c.mode, state=c.words[-1])
+    c.case("with the remote stop it would, but not with brakes it can't test: no stop circuit here", way < .05 and c.mode == "hold:asked" and "MAY DRIVE ITSELF" in c.words[-1]
+           and "no stop circuit" in c.words[-1], metres=way, mode=c.mode, state=c.words[-1])
 
 
 def main():
