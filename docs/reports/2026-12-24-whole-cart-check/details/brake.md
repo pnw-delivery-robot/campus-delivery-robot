@@ -86,7 +86,7 @@ If C1 itself shorts, R5 gets 26 W for as long as the cart is on, five times its 
 | --- | --- | --- |
 | Driving, flat, day | 95 W, 2.4 h | 76 W, **3.0 h** |
 | C1 | 22 mF: clamps after 0.58 s (0.36 to 0.94) | **15 mF: 0.63 s (0.48 to 0.88)**; with 22 it would be 0.92 s |
-| Test the brakes before a start | both together, by relay K10 (`StartTest.ONE_SWITCH` in `cart_base/`) | each alone (`StartTest`) |
+| Test the brakes before a start | both clamped by relay K10, each motor pushes its own ([`BrakeTest`](../../../../cart_base/README.md#the-brake-test-before-a-trip)) | the same |
 | Coil current that counts as open | under 0.30 A | under 0.17 A |
 
 - Its EN pin, left open, means **on**. So 10k from EN to 0 V, or a broken wire keeps that brake open until the loop opens.

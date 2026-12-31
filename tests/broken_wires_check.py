@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "cart_base/test"), str(ROOT / "tests")]
-PINS = struct.Struct("=dBBBBffQ")                      # last change of the pulse pin (steady clock), pulse, off; back: before, after, A, A; number of changes
+PINS = struct.Struct("=dBBBBffQB")                     # last change of the pulse pin (steady clock), pulse, off; back: before, after, A, A; number of changes; relay K10
 SIZE, KEPT = 65536, 8000                               # bytes; changes of the pin that are remembered: 200 s
 EARLY = 0.074                                          # s without a change after which the worst K8 lets go (cart-electrical, notes/pi-program.md)
 
@@ -56,6 +56,7 @@ class SharedPins:
 
     def read(self): return tuple(bool(b) for b in self.m[10:12])
     def coils(self): return struct.unpack_from("=ff", self.m, 12)
+    def clamp(self, on): put(self.m, 32, "=B", on)
     def close(self): self.write(1, 1)
 
 
@@ -84,12 +85,12 @@ from wired_cart import WiredBoard  # noqa: E402 - the program under test above r
 class Cart:
     """WiredBoard in real time, behind a pseudo terminal and the shared pins"""
 
-    def __init__(self, folder):
+    def __init__(self, folder, board=WiredBoard, **more):
         self.lock, self.zero, self.pins, self.over = threading.Lock(), time.monotonic(), folder / f"pins{time.monotonic_ns()}", False
         self.pins.write_bytes(bytes(SIZE))
         self.fd, program_side = os.openpty()
         self.port, self.m = os.ttyname(program_side), mmap.mmap(os.open(self.pins, os.O_RDWR), SIZE)
-        self.b = WiredBoard(k8=(EARLY, .02))
+        self.b = board(k8=(EARLY, .02), **more)
         for loop in (self._serve, self._world):
             threading.Thread(target=loop, daemon=True).start()
 
@@ -100,9 +101,9 @@ class Cart:
             self.b.edge = edge - self.zero if edge else -9.0
             if off and not self.b.off:
                 self.b.off_at = self.b.now
-            self.b.pin, self.b.off = pulse, off
+            self.b.pin, self.b.off, self.b.k10 = pulse, off, bool(self.m[32])
             self.b.step(.002)
-        put(self.m, 10, "=BBff", not self.b.button, self.b.k8(), *((.40, .41) if self.b.k4 else (0.0, 0.0)))
+        put(self.m, 10, "=BBff", not self.b.button, self.b.k8(), *self.b.coils())
 
     def _world(self):
         while not self.over:
@@ -137,7 +138,7 @@ class Check:
         os.environ.update(messages.environment())       # without it a program that starts to listen holds up the pulses, and K8 lets go
         rclpy.init()
         self.node = rclpy.create_node("broken_wires_check")
-        self.cmd = self.node.create_publisher(Twist, "/cmd_vel", 1)
+        self.cmd, self.mode = self.node.create_publisher(Twist, "/cmd_vel", 1), self.node.create_publisher(String, "/drive/mode", 1)
         self.words = ""
         self.node.create_subscription(String, "/wheels/state", lambda m: setattr(self, "words", m.data), QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.reset = self.node.create_client(Trigger, "/wheels/reset")
@@ -147,7 +148,7 @@ class Check:
         """A new cart and a new program, tested, green pressed, driving"""
         self.end()
         self.cart, self.words, self.ask = Cart(self.folder), "", (0.0, 0.0)
-        params = ["--ros-args", "-p", f"port:={self.cart.port}", "-p", "drive:=true"]
+        params = ["--ros-args", "-p", f"port:={self.cart.port}", "-p", "drive:=true", "-p", "remote_stop:=true"]
         self.p = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--program", *params], env={**os.environ, "PRETEND_PINS": str(self.cart.pins)},
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.run(60, lambda: "press the green button" in self.words)
@@ -174,6 +175,7 @@ class Check:
                 m = Twist()
                 m.linear.x, m.angular.z = self.ask
                 self.cmd.publish(m)
+                self.mode.publish(String(data="hand:walk"))        # a person drives: by itself it would test its brakes first (tests/brake_test_check.py)
             rclpy.spin_once(self.node, timeout_sec=.005)
 
     def case(self, name, passed, **more):

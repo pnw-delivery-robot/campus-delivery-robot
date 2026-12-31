@@ -64,7 +64,7 @@ class CartPosition(Node):
         start = self.declare_parameter("start", [0.0, 0.0, 0.0]).value     # x, y, heading, within 0.3 m and 4 degrees
         antenna_x = self.declare_parameter("antenna_x", 0.0).value
         self.mount = list(self.declare_parameter("mount", [0.0, 0.0, 0.8, 0.0, 1.8326, 0.0]).value)
-        cars_out, witnesses = (bool(self.declare_parameter(name, False).value) for name in POSITION_SWITCHES)
+        cars_out, witnesses = (bool(self.declare_parameter(name, on).value) for name, on in POSITION_SWITCHES.items())
         car_parks = CarParks.read(Path(get_package_share_directory("cart_navigation"), "config", "car_parks.json")) if cars_out else None
         with np.load(saved) as f:
             self.position = Position(SavedMap(f["points"], car_parks), start, (.3, .3, math.radians(4)), antenna_x, self.mount[:3], witnesses)

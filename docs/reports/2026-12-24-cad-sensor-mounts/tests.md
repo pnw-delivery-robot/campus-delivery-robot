@@ -97,6 +97,16 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 - **Pass:** steady on the flat within 18 mm, and a clear jump before the wheels get to the edge.
 - **Fail tells you:** a steady reading that is off means the angle is off: about 18 mm for each degree. A jumpy one may be sun; repeat in the shade.
 
+## 7b. Do the near sensors see a person? (the first one, before the second goes on)
+
+Two ultrasonic sensors look straight back from under the rear top rail. In simulation they stop the cart in 64 to 70 of 72 backing drives onto something no other sensor had seen. How well a coat or a dog answers sound is a guess there.
+
+- **When:** after the curb sensors have passed in full sun, test 7. Not bought before that: if those fail, their fallback needs this money.
+- **You need:** one sensor, its converter, the tested Raspberry Pi, a kitchen scale, a steel rule. Somebody in jeans, somebody in a thick winter coat, a child or a doll, a dog or a plush one, a pole 4 cm across.
+- **Do:** weigh the sensor with its lead. Clamp it 35 cm above the floor, looking level. Each of them comes from 1 m to 70, 50, 30 and 10 cm, standing and sitting on the ground, straight in front and 30 degrees to the side. Again with the sensor wet.
+- **Pass:** 26 g or less. Each one is seen in 19 of 20 readings from 70 to 10 cm, within 3 cm. Pull the plug: the program must say that nobody looks there, never that it is clear.
+- **Fail tells you:** it misses a coat: it stays off the cart. Heavier than 26 g: the brakes no longer hold twice the full cart on a ramp (test 13), something else has to get lighter.
+
 ## 8. Does it survive a hot car and a rough path?
 
 - **Do:** leave the printed parts bolted to a rail in a sunny car for an afternoon, then repeat test 3 at 5 kg. Then roll the cart by hand over 500 m of the real path
@@ -127,7 +137,7 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 
 ## 12. Can you hit the E-stop hard, and does the frame stay square?
 
-- **Danger first:** on paper about 61 N (6.2 kg on the scale) sideways at the button's height tips the empty cart over onto its side, and about 35 N forwards lifts its casters (test 14). This test pulls with 98 N. **So never do it on a cart that stands free.**
+- **Danger first:** on paper about 61 N (6.2 kg on the scale) sideways at the button's height tips the empty cart over onto its side, and about 36 N forwards lifts its casters (test 14). This test pulls with 98 N. **So never do it on a cart that stands free.**
 - **Set up:** brakes clamped. Hold the lower frame down: two bar clamps from the lower side rails to a heavy bench, or a ratchet strap over both lower side rails round the bench. Push at a top rail by hand: the frame must not lift or slide. One person pulls, one watches the clamps; nobody stands on the side the mast is pulled towards.
 - **Do:** pull 10 kg (98 N, 22 lb) backwards, forwards and sideways at the button's height with the luggage scale, slowly, and let go slowly. **On paper the offcut's two screws hold about 200 N forwards or backwards by friction; beyond that it turns by a degree in its holes and does not fall.** Then press the button from above with 20 kg (a hand and a bathroom scale), and slap it hard five times. Paint lines first: on the mast's screws, the offcut's, the shelf, **and every bracket of the four uprights,** which is where a sideways pull goes.
 - **Pass:** the mast moves less than 7 mm there (3.5 on paper for the mast alone, about 5 with the frame), comes back, and no paint line is broken. (By hand: pressed down with 200 N the mast bends to 15 MPa of 110. Hit from the side with 200 N, which the button no longer asks for and which tips a free cart first: 85 MPa, 1.3 times to yield, 1.2 before the joint slips. Friction 0.15 assumed, nothing measured. [`post_and_mast.py`](../2026-12-30-cad-buy-once/post_and_mast.py))
@@ -158,7 +168,7 @@ Two small wheels in front catch the cart when it pitches forward (build step 10)
 - **Set up:** flat floor, brakes clamped (E-stop pressed), bucket empty, a folded blanket in front of the cart, **one person ready to catch the mast**. Hook the luggage scale on the rear mast 0.70 m above the floor and pull forward, level, slowly.
 - **Do, without the front wheels** (take both wheels off their bolts; the arms and the bar stay on): pull until both casters leave the floor, read the scale, let it down again. Three times. Do not go further: nothing catches it.
 - **Do, with the front wheels:** the same pull. Read the scale when the casters lift, keep pulling until the front wheels are on the floor (8.6 degrees, the casters about 60 mm up), then until the drive wheels start to lift, read again, and let it down. Three times. Then again with 2.5 kg in the middle of the bucket.
-- **Pass:** on paper (`python tools/gen_model.py`, forward_push_on_the_mast; nothing slides, rigid cart): casters lift at **35 N** (3.6 kg on the scale) either way; with the front wheels it then takes **82 N** (8.3 kg) to go over them. With 2.5 kg: 45 N and 96 N (these follow the drawing's weights; `cad/src/docs.py` fails when this line and the model differ).
+- **Pass:** on paper (`python tools/gen_model.py`, forward_push_on_the_mast; nothing slides, rigid cart): casters lift at **36 N** (3.6 kg on the scale) either way; with the front wheels it then takes **82 N** (8.4 kg) to go over them. With 2.5 kg: 46 N and 96 N (these follow the drawing's weights; `cad/src/docs.py` fails when this line and the model differ).
   Within 20 % of these is a pass. Afterwards no paint line on the arms' and webs' screws is broken and both wheels still spin.
 - **Fail tells you:** casters lift much earlier: the cart is more nose-heavy than the weights we assumed; weigh each caster (30 N each on paper with the bucket empty, 39 N with 2.5 kg in it) and tell the team. A broken paint line on a web screw: the web slipped in the cross rail's slot; clean, threadlock, 4 N.m; on any other screw: stop and look at the hole, those hold by their shanks.
   The drive tyres slide before it tips: note the pull, that is the brakes or the floor, not the arms.
