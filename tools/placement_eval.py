@@ -60,9 +60,10 @@ def cone_reading(z, pitch, fov, kind, start, h=CURB, n=31):
     return float((rs * w).sum() / w.sum())
 
 
-def tof_candidate(name, x, z, pitch_deg, fov_deg, zones, noise, rate, front_edge, v_service, accel, front_axle, nose):
+def tof_candidate(name, x, z, pitch_deg, fov_deg, zones, noise, rate, front_edge, v_service, accel, front_axle, nose, yaw=0.0):
     """zones = 1: one reading. zones = 2: the VL53L1X region of interest moved to a near and a far zone
-    (+/- 6 deg), two readings per sensor; the slope between the two ground points is the test."""
+    (+/- 6 deg), two readings per sensor; the slope between the two ground points is the test. `yaw`: how far the sensor
+    is turned outward, radians; what it sees lies that much less far ahead."""
     p, f = math.radians(pitch_deg), math.radians(fov_deg)
     # the cart stands level until its front wheels reach the ramp or the edge: nothing starts behind the front axle
     starts = np.arange(front_axle - x, 2.0, 0.02)
@@ -96,11 +97,11 @@ def tof_candidate(name, x, z, pitch_deg, fov_deg, zones, noise, rate, front_edge
         if max(stat("drop", s, h) for s in starts) > threshold:
             smallest = round(float(h), 3)
             break
-    lookahead = x + hit - front_edge                                             # ahead of the front tyre
+    lookahead = x + hit * math.cos(yaw) - front_edge                                             # ahead of the front tyre
     # fastest speed at which the cart still stops before the tyre reaches what the sensor just saw
     t = 1 / (rate / zones) + LATENCY
     v_max = max(0.0, -accel * t + math.sqrt((accel * t) ** 2 + 2 * accel * max(lookahead, 0)))
-    near_hit = x + z / math.tan(p + f / 2 + (math.radians(6) if zones == 2 else 0))
+    near_hit = x + math.cos(yaw) * z / math.tan(p + f / 2 + (math.radians(6) if zones == 2 else 0))
     return {"name": name, "x_m": x, "z_m": z, "pitch_deg": pitch_deg, "fov_deg": fov_deg, "zones": zones,
             "flat_range_m": round(flat, 3), "lookahead_past_front_tyre_m": round(lookahead, 3),
             "legal_ramp_reads_as": round(ramp, 3), "unit": "m of extra range" if zones == 1 else "slope",
@@ -243,7 +244,7 @@ def main():
     tp = math.degrees(S["tof"]["poses"][0][4])
     vl = comp["sensors"]["tof"]
     # look-ahead is measured from the front of the driven tyres: they are the first wheels to reach a drop
-    K = dict(front_edge=w["radius"], v_service=v, accel=S["tof"].get("brake", d.get("max_decel", acc)), front_axle=0.0, nose=front_edge)
+    K = dict(front_edge=w["radius"], v_service=v, accel=S["tof"].get("brake", d.get("max_decel", acc)), front_axle=0.0, nose=front_edge, yaw=S["tof"]["poses"][0][5])
     tof = [tof_candidate("B  VL53L1X, full 27 deg cone, one reading", tx, tz, round(tp), vl["fov_deg"], 1, 0.005, 50, **K),
            tof_candidate("D  in the sim now (params/cart.yaml): VL53L1X, two zones", tx, tz, round(tp), vl["roi_fov_deg"], 2, 0.005, 50, **K)]
     best = tof[-1]

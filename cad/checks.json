@@ -33,7 +33,7 @@
     "pass": true
   },
   "fit": {
-    "parts": 545,
+    "parts": 518,
     "overlapping": [],
     "pass": true
   },
@@ -43,7 +43,7 @@
     "pass": true
   },
   "screw_depth_mm": {
-    "screws": 89,
+    "screws": 81,
     "least": 3.8,
     "most": 5.3,
     "limits": [
@@ -148,7 +148,8 @@
       "control_board_to_d1": 24.0,
       "control_board_to_lid": 18.0,
       "brake_board_to_lid": 20.0,
-      "fan_to_boards": 22.0
+      "fan_to_boards": 22.0,
+      "fuse_block_front_to_contactor": 15.9
     },
     "need_mm": {
       "roboclaw_to_contactor": 20.0,
@@ -160,7 +161,12 @@
       "control_board_to_d1": 15.0,
       "control_board_to_lid": 15.0,
       "brake_board_to_lid": 15.0,
-      "fan_to_boards": 20.0
+      "fan_to_boards": 20.0,
+      "fuse_block_front_to_contactor": 15.0
+    },
+    "fuse_block_rear_stud": {
+      "to_the_lid_mm": 1.0,
+      "wire_goes_out_through_a_notch": true
     },
     "pass": true
   },
@@ -187,11 +193,32 @@
   },
   "board_screws": {
     "thread_to_spare_mm": {
-      "roboclaw": 1.5,
-      "board_control": 1.5,
-      "radio_stop": 1.5,
-      "board_brake": 1.5
+      "roboclaw": 4.1,
+      "board_control": 4.1,
+      "radio_stop": 4.1,
+      "board_brake": 4.1
     },
+    "pass": true
+  },
+  "curb_sensors_look": {
+    "turned_deg": 0.0,
+    "one_ahead_in_the_middle": false,
+    "near_zone_y": 150.0,
+    "tyre_middle_y": 241.0,
+    "far_zone_y": 150.0,
+    "tyre_outside_y": 277.0,
+    "mirrored": true,
+    "pass": true
+  },
+  "sleeves_seated": {
+    "standing_on_a_slot": [],
+    "sleeves": 18,
+    "pass": true
+  },
+  "battery_held": {
+    "to_the_post_mm": 3.0,
+    "to_the_rear_stops_mm": 1.0,
+    "a_stop_can_slide_mm": 2.7,
     "pass": true
   },
   "behind_the_cart": {
@@ -359,7 +386,7 @@
   "ground_clearance_mm": 45.0,
   "bucket_litres": 26.4,
   "tip_angle_deg": {
-    "sideways": 42.3,
+    "sideways": 42.2,
     "note": "rigid-body estimate from the params body centre of mass; cargo in the bucket raises it. Forward tip under braking: tools/gen_model.py"
   },
   "failed": []

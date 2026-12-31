@@ -172,7 +172,7 @@ jobs:
           else
             changed=$(git diff --name-only "$BEFORE" HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD)
           fi
-          if grep -qE '^(cart_[a-z_]+/|tools/(wasd_teleop|late_keys)\.py$|tests/(pretend|teleop|ros|route|by_hand_only|wheels_node|walk_maps_ros|stop_chain)_|tools/ask_cart/cart_stub\.py$|environment\.yml$|params/|\.github/workflows/)' <<< "$changed"; then
+          if grep -qE '^(cart_[a-z_]+/|exam/|tools/(wasd_teleop|late_keys)\.py$|tests/(pretend|teleop|ros|route|by_hand_only|wheels_node|walk_maps_ros|stop_chain)_|tools/ask_cart/cart_stub\.py$|environment\.yml$|params/|\.github/workflows/)' <<< "$changed"; then
             echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - uses: mamba-org/setup-micromamba@v2
         if: steps.diff.outputs.run == 'true'
@@ -187,6 +187,10 @@ jobs:
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}
         run: source install/setup.bash && python tests/ros_programs_import_check.py
+      - name: The trip exam is as it was frozen, and its world, referee and count do what they say (no trip is driven here)
+        if: steps.diff.outputs.run == 'true'
+        shell: bash -eo pipefail -l {0}
+        run: pip install pytest-xdist==3.9.0 && python -m pytest -q -n auto exam/tests
       - name: Gamepad over keyboard over autonomy
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}

@@ -15,6 +15,7 @@ from lib import params, style
 
 OPENING = (48.0, 24.0)         # the eight openings: from the axle, across. By eye: measure the real ones
 SHIELD = (136.0, 60.0, 4.0)    # a ring of the corrugated sheet inside the wheel, over those openings, tied through them: a finger does not get through the turning wheel. Across, hole, thickness
+WASHER = (9.0, 4.3, 0.8)       # M4 washer under each screw head: across, hole, thickness
 MIN = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 
 
@@ -53,8 +54,9 @@ def wheel_body(side: int):
     for i, (x, z) in enumerate(corners):
         core -= at(ring(inner - 1, outer + 1, 4.2), x, z)
         grip -= at(ring(inner - 10, inner + 1, 4), x, z)
-        s = at(ring(outer - 16, outer, 4) + ring(outer, outer + 2.2, 7.6), x, z)
+        s = at(ring(outer + WASHER[2] - 16, outer + WASHER[2], 4) + ring(outer + WASHER[2], outer + WASHER[2] + 2.2, 7.6), x, z)
         screws.append((s, f"screw_wheel_{i}", style.DARK))
+        screws.append((at(ring(outer, outer + WASHER[2], WASHER[0], WASHER[1]), x, z), f"washer_wheel_{i}", style.METAL))      # the web is plastic: the bare head pressed on 33 mm2 of it
     kids = []
     for s, label, colour in [(tyre, "tyre", style.TYRE), (core, "wheel_core", style.HUB), (grip, "wheel_hub", style.METAL), (shield, "wheel_shield", "#FFFDF2"), *screws]:
         s = s if side > 0 else bd.mirror(s, about=bd.Plane.XZ)

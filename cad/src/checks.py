@@ -56,7 +56,7 @@ ADJUST = {"3D LiDAR on the post": (("plate_l2", "sensor_l2", "l2_head_rail", "sc
           "E-stop on the mast": (("plate_estop", "estop_box", "estop", "mast_estop", "washer_estoppost", "screw_estoppost", "screw_estop"), ("mast", "clip_mast"), ((0, 0, -40), (0, 0, 60))),
           "left curb sensor": (("asa_tof_block_0", "sensor_tof_0", "sleeve_tof_0", "washer_tof_0", "screw_tof_0", "screw_tofm2_0"), ("lower_cross_2",), ((0, -10, 0),)),
           "box on the top side rails": (("bucket", "washer_angle", "screw_angle", "washer_bucket", "screw_bucket", "nut_bucket", "washer_blockstop", "nut_blockstop", "screw_blockstop"), ("top_rail",), ((-3, 0, 0), (15, 0, 0))),
-          "rear battery stops, for the 20 Ah battery": (("battery_stop_2", "battery_stop_3", "washer_stop_4", "washer_stop_5", "washer_stop_6", "washer_stop_7", "screw_stop_4", "screw_stop_5", "screw_stop_6", "screw_stop_7"), ("floor_sheet",), ((-23, 0, 0),))}
+          "rear battery stops, for the 20 Ah battery": (("battery_stop_0", "battery_stop_1", "washer_stop_0", "washer_stop_1", "screw_stop_0", "screw_stop_1"), ("floor_sheet",), ((-23, 0, 0),))}
 BATTERY_WAY = ((0, 0, 66), (-46, 0, 66), (-46, 420, 66))      # up between the box's two angles, back, out to the left over the Jetson's cover
 TRAY_WAY = ((0, 0, 32), (0, 420, 32))                       # up over the frame's brackets, out to the left
 BRAKE_AIR_MM = 0.5       # least air between the brake and the collar, which turns: chosen
@@ -133,14 +133,50 @@ def curb_sensor_margin(poses, pts):
     """(least angle between a curb sensor's axis and a point of the front parts, that part's name)."""
     beams = []
     for pose in poses:
-        o, pitch = [params.mm(v) for v in pose[:3]], pose[4]
-        d = (math.cos(pitch), 0.0, -math.sin(pitch))
+        o, pitch, yaw = [params.mm(v) for v in pose[:3]], pose[4], pose[5]
+        d = (math.cos(pitch) * math.cos(yaw), math.cos(pitch) * math.sin(yaw), -math.sin(pitch))
         for k, v in pts.items():
             for q in v:
                 w = [b - c for b, c in zip(q, o)]
                 L = math.sqrt(sum(c * c for c in w))
                 beams.append((math.degrees(math.acos(max(-1.0, min(1.0, sum(b * c for b, c in zip(w, d)) / L)))), k))
     return min(beams)
+
+
+def curb_sensors_look(p):
+    """Two curb sensors look straight ahead. Turned outward they must reach past the tyres AND a third one must look straight ahead in the middle: two turned ones
+    alone drove the simulated cart into 32 of 180 holes in the casters' track, 1 of 180 straight ahead (31 Dec 2026, PR 146). The price of straight ahead: a kerb met
+    at 10 degrees or less goes under the tyre, 91 mm further out, before a sensor sees it."""
+    S, w = p["sensors"]["tof"], p["wheel"]
+    x, y, z, _, pitch, yaw = S["poses"][0]
+    middle = params.mm(p["drivetrain"]["track_width"]) / 2
+    near, far = (params.mm(y + z / math.tan(pitch + s * math.radians(S["zone_offset_deg"])) * math.sin(yaw)) for s in (1, -1))
+    mirrored = all(abs(a - b) < 1e-6 for a, b in zip(S["poses"][1], (x, -y, z, 0.0, pitch, -yaw)))
+    outside = middle + params.mm(w["width"]) / 2
+    ahead = any(abs(q[1]) < 1e-6 and abs(q[5]) < 1e-6 for q in S["poses"][2:])
+    ok = mirrored and (yaw == 0 or near >= middle and far >= outside and ahead)
+    return {"turned_deg": round(math.degrees(yaw), 1), "one_ahead_in_the_middle": ahead, "near_zone_y": round(near, 1), "tyre_middle_y": round(middle, 1), "far_zone_y": round(far, 1),
+            "tyre_outside_y": round(outside, 1), "mirrored": mirrored, "pass": ok}, ok
+
+
+def sleeves_seated(named):
+    """No sleeve stands on a rail by itself: it is 8 mm across and the slot is 6 mm wide. A 10 mm washer or a strip goes between them. Found by a reviewer on 31 Dec 2026."""
+    rails = {k: s for k, s in named.items() if k.startswith(("lower_", "top_", "upright", "caster_rail", "battery_stop", "post_", "mast"))}
+    bare = sorted(k for k, s in named.items() if k.startswith("sleeve_") and any(boxes_touch(s.bounding_box(), r.bounding_box(), 0.3) and s.distance_to(r) < 0.3 for r in rails.values()))
+    return {"standing_on_a_slot": bare, "sleeves": sum(k.startswith("sleeve_") for k in named), "pass": not bare}, not bare
+
+
+POST_GAP_MM = (2.0, 6.0)      # between the battery's front end and the front post: a strip of foam tape fills it
+
+
+def battery_held(named):
+    """The front post is the battery's front stop since 31 Dec 2026: it must stand close, as high as the battery, and the two rear offcuts behind."""
+    b, posts = named["battery"].bounding_box(), [named[k] for k in ("post_l", "post_r")]
+    front = min(s.bounding_box().min.X for s in posts) - b.max.X
+    behind = b.min.X - max(named[f"battery_stop_{i}"].bounding_box().max.X for i in (0, 1))
+    play = max(hole.bounding_box().size.X for hole in hf.battery_stop_holes(0)) - hf.SLEEVE_M5[0]            # how far a stop can slide in its hole: 23 mm when it was a slot (31 Dec 2026)
+    ok = POST_GAP_MM[0] <= front <= POST_GAP_MM[1] and 0 <= behind <= 1.5 and play <= 3 and all(s.bounding_box().max.Z > b.max.Z for s in posts)
+    return {"to_the_post_mm": round(front, 1), "to_the_rear_stops_mm": round(behind, 1), "a_stop_can_slide_mm": round(play, 1), "pass": ok}, ok
 
 
 def seen_by_lidar_3d(l3, pts, foam, x_max):
@@ -419,7 +455,7 @@ def adjusts(named):
         out[what] = {str(e): way_out(named, moving, on, (e,), step=1e3) for e in ends}
     b = named["battery"].bounding_box()
     big = max(load_components()["power"]["battery"]["fits"].values())
-    out["20 Ah battery"] = way_out({**named, "battery": bd.Pos(b.max.X - big[0] / 2, 0, b.min.Z + big[2] / 2) * bd.Box(*big)}, ("battery",), ("battery_strap", "battery_stop_2", "battery_stop_3", "screw_stop"), ((0, 0, 0.01),), step=1e3)
+    out["20 Ah battery"] = way_out({**named, "battery": bd.Pos(b.max.X - big[0] / 2, 0, b.min.Z + big[2] / 2) * bd.Box(*big)}, ("battery",), ("battery_strap", "battery_stop_0", "battery_stop_1", "screw_stop"), ((0, 0, 0.01),), step=1e3)
     ok = not any(h for v in out.values() for h in (v.values() if v and isinstance(next(iter(v.values())), dict) else (v,)))
     return {**out, "pass": ok}, ok
 
@@ -437,7 +473,7 @@ def radio_antenna(named):
 
 
 WIRE_ROOM_MM = {"roboclaw_to_contactor": 20.0, "relays_to_fuse_block": 15.0, "relays_to_brake_board": 15.0, "k6_to_control_board": 15.0, "k6_to_fuse_block": 15.0, "fuse_block_to_lid": 15.0,
-                "control_board_to_d1": 15.0, "control_board_to_lid": 15.0, "brake_board_to_lid": 15.0, "fan_to_boards": 20.0}      # 4 x a cable's thickness to bend it: 16 mm for 12 AWG, 12 for
+                "control_board_to_d1": 15.0, "control_board_to_lid": 15.0, "brake_board_to_lid": 15.0, "fan_to_boards": 20.0, "fuse_block_front_to_contactor": 15.0}      # 4 x a cable's thickness to bend it: 16 mm for 12 AWG, 12 for
                 # 16 AWG; 15 for a screwdriver (docs/reports/2026-12-24-whole-cart-check/details/wiring.md, Room)
 
 
@@ -474,20 +510,25 @@ def wire_room(named):
            "k6_to_fuse_block": b["relay_k6"].min.Y - b["fuse_disconnect"].max.Y, "fuse_block_to_lid": b["fuse_disconnect"].min.Y + inside,
            "control_board_to_d1": b["board_control"].min.Y - b["d1"].max.Y, "control_board_to_lid": inside - b["board_control"].max.Y, "brake_board_to_lid": inside - b["board_brake"].max.Y,
            "fan_to_boards": min(fan.min.Y - v.max.Y for v in before)}
+    fuse, notch = b["fuse_disconnect"], [(y - w / 2, y + w / 2) for y, w, h in frame.REAR_NOTCHES if h >= 30]
+    got["fuse_block_front_to_contactor"] = b["estop_contactor"].min.X - fuse.max.X
+    stud = (fuse.min.Y + fuse.max.Y) / 2                                    # the studs stand on its long middle line, one at each end
+    behind = fuse.min.X - (frame.COVER[0] + frame.LID_T)                    # 1 mm: nobody looked at the block's two ends until 31 Dec 2026
     got = {k: round(v, 1) for k, v in got.items()}
-    ok = all(got[k] >= need - 0.05 for k, need in WIRE_ROOM_MM.items())
-    return {"room_mm": got, "need_mm": WIRE_ROOM_MM, "pass": ok}, ok
+    out = behind >= 15 or any(a <= stud - 15 and stud + 15 <= z for a, z in notch)
+    ok = out and all(got[k] >= need - 0.05 for k, need in WIRE_ROOM_MM.items())
+    return {"room_mm": got, "need_mm": WIRE_ROOM_MM, "fuse_block_rear_stud": {"to_the_lid_mm": round(behind, 1), "wire_goes_out_through_a_notch": out}, "pass": ok}, ok
 
 
-NUT_AND_END = 2.4 + 0.5  # an M3 nut and half a millimetre of thread past it
+NUT_AND_END = 4.0 + 0.3  # an M3 LOCK nut, and its nylon ring full of thread. Counted as a plain nut (2.4) until 31 Dec 2026: the ring got none
 
 
 def board_screws():
     """Do the M3 sets that hold the boards reach through sheet, spacer, board and nut? They are not drawn, so nothing else would notice."""
     power, got = load_components()["power"], {}
-    for key, foot, long, sheet in (("roboclaw", frame.ROBOCLAW_FEET, 16, hf.TRAY_T), ("board_control", None, 16, hf.TRAY_T), ("radio_stop", None, 16, hf.FLOOR_T), ("board_brake", None, 20, hf.TRAY_T)):
+    for key, foot, long, sheet in (("roboclaw", frame.ROBOCLAW_FEET, 20, hf.TRAY_T), ("board_control", None, 20, hf.TRAY_T), ("radio_stop", None, 20, hf.FLOOR_T), ("board_brake", None, 20, hf.TRAY_T)):
         got[key] = round(long - (sheet + (foot or power[key]["standoff"]) + boards.THICK + NUT_AND_END), 1)
-    ok = all(0 <= v < 5 for v in got.values())
+    ok = all(0 <= v < 6 for v in got.values())
     return {"thread_to_spare_mm": got, "pass": ok}, ok
 
 
@@ -529,6 +570,9 @@ def main():
     got = strap_room(named)
     note("strap_room", (got, got["pass"]))
     note("board_screws", board_screws())
+    note("curb_sensors_look", curb_sensors_look(p))
+    note("sleeves_seated", sleeves_seated(named))
+    note("battery_held", battery_held(named))
     got = behind_the_cart(p, named)
     note("behind_the_cart", (got, got["pass"]))
     note("finger_gaps", finger_gaps(named, {lbl: next(s for s in leaves(sh) if s.label == "tyre") for lbl, sh in neutral if lbl.startswith("wheel_")}))
