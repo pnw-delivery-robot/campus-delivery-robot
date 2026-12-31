@@ -9,6 +9,9 @@ permissions:
 env:
   DO_NOT_TRACK: "1"            # cad CLI telemetry off
   COLCON_LOG_PATH: build/colcon_log
+defaults:
+  run:
+    shell: bash                # GitHub then adds -eo pipefail. Without it "check | tee file" passes whatever the check says (tests/ci_no_hidden_failure_test.py)
 jobs:
   log-updated:
     # Rule 1 in CLAUDE.md: a PR that changes code or params also brings a log entry, a file of its own so that no two PRs clash.
@@ -22,11 +25,11 @@ jobs:
           changed=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
           echo "$changed"
           name='^log/entries/20[0-9]{2}-[01][0-9]-[0-3][0-9]-[0-2][0-9][0-5][0-9]-[a-z0-9-]+\.md$'
-          if echo "$changed" | grep -E '^"?log/entries/' | grep -qvE "$name"; then
+          if grep -E '^"?log/entries/' <<< "$changed" | grep -vE "$name" > /dev/null; then      # not grep -q behind a pipe: it hangs up early, and pipefail calls that a failure
             echo "::error::Name it log/entries/YYYY-MM-DD-HHMM-what.md, in small letters"; exit 1
           fi
-          if echo "$changed" | grep -qE '^(params|cad/src|tools|tests|cart_[a-z_]+)/'; then
-            git diff --name-only --diff-filter=A origin/${{ github.base_ref }}...HEAD | grep -qE "$name" || { echo "::error::Add a log entry: a new file log/entries/YYYY-MM-DD-HHMM-what.md, not log/LOG.md (CLAUDE.md rule 1)"; exit 1; }
+          if grep -qE '^(params|cad/src|tools|tests|cart_[a-z_]+)/' <<< "$changed"; then
+            git diff --name-only --diff-filter=A origin/${{ github.base_ref }}...HEAD | grep -E "$name" > /dev/null || { echo "::error::Add a log entry: a new file log/entries/YYYY-MM-DD-HHMM-what.md, not log/LOG.md (CLAUDE.md rule 1)"; exit 1; }
           fi
 
   secrets:
@@ -93,8 +96,8 @@ jobs:
         run: cd cart_sensors && python -m pytest -q test
       - name: Parts of the campus tools
         run: cd tools && python -m pytest -q tests
-      - name: The wiki job never replaces an edit made on the wiki
-        run: python -m pytest -q tests/wiki_sync_test.py
+      - name: The wiki job never replaces an edit made on the wiki, and no step here can hide a failure
+        run: python -m pytest -q tests/wiki_sync_test.py tests/ci_no_hidden_failure_test.py
       - name: The cart's logger keeps to its limits, tools/read_log.py says why the cart stopped, and the drive loop names why a trip was lost
         run: pip install mcap-ros2-support && python -m pytest -q tests/test_cart_log.py tools/tests/test_drive_loop.py
       - name: Links and file paths in the docs lead somewhere, and every report is in the index
@@ -167,7 +170,7 @@ jobs:
           else
             changed=$(git diff --name-only "$BEFORE" HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD)
           fi
-          if echo "$changed" | grep -qE '^(cart_[a-z_]+/|tools/wasd_teleop\.py$|tests/(teleop|ros|route_start|stop_chain)_|tools/ask_cart/cart_stub\.py$|environment\.yml$|params/|\.github/workflows/)'; then
+          if grep -qE '^(cart_[a-z_]+/|tools/wasd_teleop\.py$|tests/(teleop|ros|route|walk_maps_ros|stop_chain)_|tools/ask_cart/cart_stub\.py$|environment\.yml$|params/|\.github/workflows/)' <<< "$changed"; then
             echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - uses: mamba-org/setup-micromamba@v2
         if: steps.diff.outputs.run == 'true'
@@ -176,23 +179,23 @@ jobs:
           cache-environment: true
       - name: Build
         if: steps.diff.outputs.run == 'true'
-        shell: bash -el {0}
+        shell: bash -eo pipefail -l {0}
         run: colcon build
-      - name: Every program of cart_perception and cart_navigation loads with the packages of environment.yml
+      - name: Every program of our ROS packages loads with the packages of environment.yml
         if: steps.diff.outputs.run == 'true'
-        shell: bash -el {0}
+        shell: bash -eo pipefail -l {0}
         run: source install/setup.bash && python tests/ros_programs_import_check.py
       - name: Gamepad over keyboard over autonomy
         if: steps.diff.outputs.run == 'true'
-        shell: bash -el {0}
+        shell: bash -eo pipefail -l {0}
         run: source install/setup.bash && python tests/teleop_mux_check.py | tee mux.json
       - name: Quitting the keyboard teleop ends with a stop
         if: steps.diff.outputs.run == 'true'
-        shell: bash -el {0}
+        shell: bash -eo pipefail -l {0}
         run: source install/setup.bash && python tests/teleop_quit_check.py | tee teleop_quit.json
       - name: No other program can hold up the programs that stop the cart
         if: steps.diff.outputs.run == 'true'
-        shell: bash -el {0}
+        shell: bash -eo pipefail -l {0}
         run: source install/setup.bash && python tests/stop_chain_check.py --crash && python tests/stop_chain_check.py --crash --local
       - name: A trip waits for Start, and goes on after somebody drove by hand
         if: steps.diff.outputs.run == 'true'
@@ -201,7 +204,7 @@ jobs:
       - name: The cart gets its route, waits for Start, and stays out of the stretches a person drives
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}
-        run: source install/setup.bash && python tests/route_sender_check.py
+        run: source install/setup.bash && (cd cart_navigation && python -m pytest -q test/test_route_sender.py) && python tests/route_sender_check.py
 
   cad:
     runs-on: ubuntu-latest
