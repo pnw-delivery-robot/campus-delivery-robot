@@ -149,7 +149,7 @@ PAIRED = {"cut_motor_plate": ("LEFT side: sink the BACK face", "RIGHT side: sink
 
 FRONT_RIGHT = (*PAIRED, "cut_floor", "cut_tray", "cut_estop_plate", "cut_gps_plate", "cut_l2_cheek")      # their drawings have the cart's front to the right (cut_files.py)
 NOTES = {"cut_estop_plate": ("TOP: sink this face, M6.", "Long end to the cart's REAR"), "cut_gps_plate": ("TOP: sink this face, M6.", "Long end to the cart's RIGHT"),
-         "cut_floor": ("TOP, this side up",), "cut_tray": ("TOP, this side up",)}
+         "cut_l2_plate": ("The LiDAR's side.", "Sink the BACK, M3"), "cut_floor": ("TOP, this side up",), "cut_tray": ("TOP, this side up",)}
 
 
 def piece(name, n, x, y, w, h, H):

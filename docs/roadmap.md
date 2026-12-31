@@ -65,7 +65,7 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 - [ ] Wheel, hub, caster and bearing (#6, firmware#1): first picks drawn, Jih to decide, Mechanical and Mechatronics review; the motor is the goBILDA 5204 (D-030)
 - [ ] Frame and mounts reviewed by working in the CAD file (D-031)
 - [ ] What must be tested before the big orders: motor shaft and brake ([why](cart-explained.md#not-ready-to-build-what-is-left))
-- [x] [The new parts list](parts-list.csv) fits $3,500: $3,407 (31 December)
+- [x] [The new parts list](parts-list.csv) fits $3,500: $3,380 (31 December)
 - [ ] The teams have reviewed it and Jih has said yes
 - [ ] Route surveyed on foot (#14): not walked yet; field guide in `docs/survey/`
 
@@ -115,5 +115,5 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 - GPS beside the buildings: both doors are next to walls.
 - Curb sensing by two-zone VL53L1X and braking at the params' limit exist only in simulation.
 - Without a shell the electronics are in the weather.
-- The ceiling is $3,500 in all since 29 Dec 2026; [the parts list](parts-list.csv) adds up to $3,407: a quarter of it from shop pages stored before 30 Dec, $23 a guess.
+- The ceiling is $3,500 in all since 29 Dec 2026; [the parts list](parts-list.csv) adds up to $3,380: a sixth of it from shop pages stored before 30 Dec, $23 a guess.
 - No Jetson is in hand and no camera is bought: nothing names what is in the way. The cart stops for it all the same.

@@ -11,7 +11,7 @@ Lowest of three directions. Goal chosen for this load: 2. Yield used: ASA 9 MPa 
 | Part | Peak, MPa | Safety factor | |
 | --- | --- | --- | --- |
 | 2D LiDAR stand, print | 3.1 | 2.9 | ok. It had a third foot then; on its two front feet alone, since 30 Dec: 4.4 MPa, 2.1 by hand ([sums](../2026-12-30-cad-buy-once/stool_and_block.py)) |
-| Curb-sensor block, print | 3.8 | 2.4 | ok. Hollow since 30 Dec: 4.2 MPa, 2.1 |
+| Curb-sensor block, print | 3.8 | 2.4 | ok. Hollow since 30 Dec: 4.2 MPa, 2.1. On a foot of 11 mm since 31 Dec: 4.7 MPa, 1.9, at the very edge of a bolt hole, which the sum holds rigid |
 | Camera plate | 41 | 5.9 | ok |
 | 3D LiDAR plate and cheeks, foot tee | under 30 | over 8 | ok. On two screws a side to the post since 31 Dec (three before), and touching only under the screw heads: 28 MPa, 8.5; one of them lost: 69 MPa, 3.5 |
 | Post, 20 x 40 | 45 | 4.6 | ok |
@@ -75,6 +75,8 @@ all the grip one wheel has. Good gearbox steel would hold it, soft steel would b
 
 Peaks at glued edges still rose with a finer mesh, so read them as "about". Plates touch the rail only at their screws; screws do not slip in the model. The long M4
 screws are drawn as 6 mm posts: factor 3.3 in the bump, about 2.4 for the screw's own thinner core. They must be tight.
+
+31 Dec 2026: the plate is 80 mm wide below the middle, 110 before, 20 g lighter. Run again side by side: a one-wheel bump leaves the ties at 2.6 instead of 2.9 (a peak at a glued edge) and the plate itself at 5.9 instead of 6.6; a skid and braking change nothing that counts.
 
 Second round, 24 Dec: the plate's top notch is wider (it clears a corner bracket with 30 mm legs) and two rail screws moved. Run again: one-wheel bump 3.4 at the long screws, thin plate 3.5; skid 0.61 at the
 shaft, tie 3.9. The drive plate itself is not among the nine weakest parts (over 4.2). The shaft result is unchanged: only test 0 settles it.

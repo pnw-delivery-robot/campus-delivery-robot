@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 HOLD = {"fea_mast": [], "fea_mast_clamped": [], "fea_camera": [(-18.4, y, z) for y in (-10, 10) for z in (466, 492)],
-        "fea_c1": [(120, 38, 212), (120, -38, 212), (52, 0, 212)], "fea_tof": [(120, 128, 211), (120, 172, 211)]}
+        "fea_c1": [(120, 38, 212), (120, -38, 212), (52, 0, 212)], "fea_tof": [(150, 126.5, 211), (150, 173.5, 211)]}
 ASA = {"name": "ASA, across the layers", "E_MPa": 2000, "nu": 0.38, "yield_MPa": 9.0}
 A6061 = {"name": "6061-T6, least yield", "E_MPa": 69000, "nu": 0.33, "yield_MPa": 241}
 A6063 = {"name": "cast or 6063 aluminium", "E_MPa": 69000, "nu": 0.33, "yield_MPa": 145}      # brackets: judge by the maker's load
