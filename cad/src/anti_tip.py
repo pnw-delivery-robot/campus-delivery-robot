@@ -38,6 +38,8 @@ CLEAT_SCREW = 16.0         # M5 with a lock nut: arm and web to the cleat
 WEB_SCREW = 8.0            # M5: web to the front cross rail's slot
 REAR_CUT = (26.0, 19.0)    # the arm's lower rear corner is cut away, along x and up: a finger (25 mm) between the turning tyre and the arm goes free. 12 mm until 30 Dec 2026
 BLOCK = 20.0               # length of the rail offcut on the lug
+ARM_HOLES = ((143.0, 166.0, 36.5),)     # x, z, across: a hole that only saves weight, 18 g an arm, with the hole saw of the drive plates (31 Dec 2026, room for the near sensors). Nearer the wheel none: two more there made the arm 2.2 times weaker (finite elements)
+WEB_HOLE = (150.0, 165.0, 36.5)     # y, z, across: the same in the web, 9 g
 CLEAT_ANGLE = (31.75, 3.175)   # 1-1/4 x 1-1/4 x 1/8 in angle, 6061-T6: sold by the foot
 YIELD_6061 = 275.0         # MPa, 6061-T6, handbook
 BOLT_YIELD = 940.0         # MPa, class 10.9: the axle screw
@@ -97,6 +99,7 @@ def arm():
     assert not n["leg"], "a window in the arm was not studied: leave leg at 0"
     cuts = [((x, n["z0"] + SLOT_Z), 5.3) for x in n["screws_x"]] + [((n["x"], n["z"]), n["axle"]["diameter"] + 0.2), ((n["bar_x"], n["bar_z"]), hf.END_HOLE)]
     cuts += [((n["lug"]["block_x"], n["z0"] + hf.RAIL + BLOCK / 2), hf.END_HOLE)] + [((w["arm_x"], z), 5.3) for z in w["arm_z"]]
+    cuts += [((x, z), d) for x, z, d in ARM_HOLES]
     for (x, z), d in cuts:
         s -= hf.rod((x, y0 - 1, z), Y, t + 2, d)
     assert len(s.solids()) == 1
@@ -114,6 +117,7 @@ def web():
     s = bd.fillet(s.edges().filter_by(bd.Axis.X), 3)
     for y, z in [(y, w["slot_z"]) for y in (w["end_y"], *w["screws_y"])] + [(w["web_y"], z) for z in w["web_z"]]:
         s -= hf.rod((x0 - 1, y, z), (1, 0, 0), x1 - x0 + 2, hf.END_HOLE if y == w["end_y"] else 5.3)
+    s -= hf.rod((x0 - 1, *WEB_HOLE[:2]), (1, 0, 0), x1 - x0 + 2, WEB_HOLE[2])
     assert len(s.solids()) == 1
     return s
 
