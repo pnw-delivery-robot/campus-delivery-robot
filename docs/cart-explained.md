@@ -52,7 +52,8 @@ stop.
 | A silent sensor comes back | It lets a person drive again. Driving itself waits until someone presses Start ([driving by hand](drive-by-hand.md)) |
 | Something is in front | It slows down, then stops, whoever drives. The one exception: with **both** LiDARs dead and a person creeping it home, only a drop-off stops it, so that person is the brake |
 | Very close to a curb | It sees the drop, and only lets the cart back away |
-| Something close beside it | It refuses a turn that would swing the cart into it |
+| Something close beside it, or a curb down | It slows down, then refuses the turn or curve that would bring it there. Every other way stays free |
+| Backing towards something it has seen | It slows down, then stops: it remembers what stood there, whoever drives ([how](../cart_perception/README.md#never-onto-something)) |
 | Someone walks in from the side | It stops if they would meet within 1.8 s. This needs wheel speeds: our wheel program sends them, tried with a pretend controller only |
 
 **What is proven:** the code tests pass, and silent sensors stopped it in the real robot software (ROS 2) on a computer. In simulation, 6 of 200
@@ -63,7 +64,8 @@ curb runs drove off the edge before these rules and none after.
 - It has never run on a cart, and how hard the real cart brakes is assumed.
 - In simulation it still stops for nothing 21 to 58 times per 100 m with people beside it, depending on how noisy the sensors are guessed to be. Three
   rules against it were tried on 30 December and thrown away, because each missed something real ([report](reports/2026-12-30-false-stops/README.md)).
-- Two sensors that look behind the cart are drawn; no program uses them yet.
+- **Straight behind it nothing looks.** It backs into whoever steps in there, and into what stood there when it was switched on. Two ultrasonic sensors for that are drawn and programmed,
+  not bought. In simulation the cart then hit 8 of 96 such things instead of all ([report](reports/2026-12-31-never-onto-things/README.md)).
 
 The details: [cart_perception](../cart_perception/README.md). Driving it by hand: [drive-by-hand.md](drive-by-hand.md). Finding out why it
 stopped: [cart-log.md](cart-log.md).

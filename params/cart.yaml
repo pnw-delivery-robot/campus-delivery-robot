@@ -183,12 +183,15 @@ sensors:
     size: [0.0127, 0.0178, 0.0022]   # Pololu carrier 0.5 x 0.7 in
   near:                        # two ultrasonic sensors at the back, looking straight back: what stands or steps in behind the cart. The lidars see nothing there (31 Dec 2026, Jih)
     part: dfrobot_sen0591
-    poses:                     # the middle of the sound face; under the rear top cross rail, 4 mm behind the frame, less than the mast stands out
+    fitted: false              # true once they are on the cart and one of them heard somebody in a winter coat (cart_sensors/docs/near-sensors.md): then the safety monitor listens to them
+    port: /dev/ttyAMA4         # the Pi 5's pins 32 and 33 with dtoverlay=uart4-pi5, through the converter
+    poses:                     # left, right: number 1 and 2 on the wires. The middle of the sound face; under the rear top cross rail, 4 mm behind the frame, less than the mast stands out
       - [-0.444, 0.150, 0.352, 0.0, 0.0, 3.14159]
       - [-0.444, -0.150, 0.352, 0.0, 0.0, 3.14159]
     cone_deg: 60               # its widest setting, the maker's own word for the whole angle. The drawing keeps 40 deg to every side free
     range_min: 0.02
     range_max: 1.5             # set to that; the sensor can 3 m
+    use_to: 0.70               # m: the safety monitor takes no echo from farther off, there the ground answers too
   lights:                      # LATER, not in the first build. Two LED headlights on the front top cross rail, either side of the camera, tilted 5 deg down (night test: at 15 deg they light only legs)
     poses:
       - [0.000, 0.150, 0.415, 0.0, 0.09, 0.0]
