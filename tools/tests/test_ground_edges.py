@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -58,3 +59,12 @@ def test_concrete_reaches_the_kerb_beside_it() -> None:
     assert pads.covers(box(2.2, 0.01, 5.8, 5))
     assert not pads.intersects(lane)
     assert pads.bounds[0] > 1.7 and pads.bounds[2] < 6.3 and pads.bounds[3] < 5.01
+
+
+def test_a_drawn_lawn_replaces_the_maps_inside_its_box_only() -> None:
+    inp = SimpleNamespace(extra={"ground": {"drawn_lawns": [{"within": box(0, 0, 4, 4).exterior.coords, "lawn": box(1, 0, 4, 3).exterior.coords}]}})
+    pav = ground.drawn_lawns(inp, box(2, 2, 6, 6))
+    assert not pav.intersects(shapely.Point(2.5, 2.5))              # the maps had paving here, the drawing lawn
+    assert pav.contains(shapely.Point(0.5, 0.5)) and pav.contains(shapely.Point(2.5, 3.5))   # the rest of the box is paving
+    assert pav.contains(shapely.Point(5, 5)) and not pav.intersects(shapely.Point(5, 1))     # outside the box nothing changes
+    assert ground.drawn_lawns(SimpleNamespace(extra={"ground": {}}), box(0, 0, 1, 1)).equals(box(0, 0, 1, 1))

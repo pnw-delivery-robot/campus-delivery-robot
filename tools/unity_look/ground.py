@@ -24,6 +24,7 @@ Where things are comes from the measured data, never from how they look:
   * which streets are jointed concrete: CONCRETE_STREETS below (tools/campus_lidar.py's list and Ontario Avenue),
     drawn in the roads' node with their own material; every other car surface is asphalt;
   * lawn at road level: worlds_src/pnw_hammond_extra.yaml `ground.lawn_at_road_level`;
+  * lawn edges drawn by hand: `ground.drawn_lawns` there;
   * car parks: OpenStreetMap's parking areas (worlds_src/pnw_hammond_osm.json);
   * painted lines: worlds_src/pnw_hammond_markings.yaml (tools/campus_markings.py): lane, centre and stop lines,
     crosswalks, stalls, turn arrows and hatched areas of every street, drive and car park, only where the 2023 15 cm
@@ -402,6 +403,15 @@ def pads_to_the_kerb(car, pads):
     return clean(shapely.union_all([pads, *slivers]), 0.05)
 
 
+def drawn_lawns(inp: Inputs, pav):
+    """The pavement `pav`, but inside each of `ground.drawn_lawns` exactly what its lawn outline leaves: for a curve that the
+    surface maps' 0.17 m pixels, or the seam between the two maps, turn into steps."""
+    for d in inp.extra["ground"].get("drawn_lawns") or []:
+        within = Polygon(d["within"])
+        pav = shapely.union(shapely.difference(pav, within), shapely.difference(within, Polygon(d["lawn"])))
+    return pav
+
+
 def build_regions(inp: Inputs):
     t0 = time.time()
     R0 = raised_region(inp)
@@ -436,7 +446,7 @@ def build_regions(inp: Inputs):
     kerb = shapely.intersection(R, shapely.line_merge(FL).buffer(0.4, cap_style="flat", join_style="mitre"))
     if grass:
         kerb = shapely.difference(kerb, shapely.union_all(grass))
-    PAV = shapely.union(PAV, kerb)
+    PAV = drawn_lawns(inp, shapely.union(PAV, kerb))
     # walks where the maps say pavement, but never on the generator's turf (its lawn collision): where the two
     # rasters disagree by a few centimetres, the turf wins
     WALK_ALL = clean(shapely.difference(shapely.intersection(rest, PAV), TURF), 0.02)
