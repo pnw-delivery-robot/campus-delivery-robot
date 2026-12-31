@@ -19,7 +19,7 @@ from cart_perception.sweep3d import RAMP_SLOPE_MAX
 
 CELL, X0, X1, Y1 = 0.10, -0.80, 1.70, 1.25             # m: the grid round the cart
 NX, NY = round((X1 - X0) / CELL), round(2 * Y1 / CELL)
-FINE = 0.04                                            # m: points closer together than this are passed on as one
+FINE = 0.03                                            # m: points closer together than this are passed on as one
 
 
 def outline_gap(x: np.ndarray, y: np.ndarray, outline) -> np.ndarray:
@@ -83,6 +83,7 @@ class Surroundings:
     forgotten when a lidar looks at the place again and sees nothing there, or when the cart has driven `forget_after` metres since (the wheels'
     count drifts). It is not forgotten by time: a wall does not walk off."""
 
+    DOUBT, DRIFT = 0.02, 0.04                           # m about a remembered place: the lidar's few points on it, and the wheels' count for each metre since
     PAUSE = 1.5                                         # s that a place may be missed by the lidars in between; the 3D one hits a small thing now and then
 
     def __init__(self, reach: float = 1.6, still: float = 1.0, forget_after: float = 6.0):
@@ -132,32 +133,37 @@ class Surroundings:
         """What the 3D lidar saw in its newest cloud, in base_link of now"""
         return turned(self.now_3d[kind], pose, back=True)
 
-    def remembered(self, kind: str, pose, t: float) -> np.ndarray:
-        """What nobody sees any more, in base_link of now"""
+    def remembered(self, kind: str, pose, t: float) -> tuple[np.ndarray, np.ndarray]:
+        """What nobody sees any more, in base_link of now, and the doubt about each place in metres"""
         rows = self._rows()[[k[0] == kind for k in self.kept]] if self.kept else np.zeros((0, 7))
-        return turned(rows[(t - rows[:, 3] > .3) & self._still(rows), :2], pose, back=True)
+        rows = rows[(t - rows[:, 3] > .3) & self._still(rows)]
+        return turned(rows[:, :2], pose, back=True), self.DOUBT + self.DRIFT * (self.driven - rows[:, 4])
 
 
-def time_to_touch(p: np.ndarray, v: float, w: float, outline, margin: float, horizon: float, straight_is_watched: bool) -> float:
-    """Seconds until the outline, driven at (v, w), comes to within `margin` of one of the points; inf if not within `horizon`.
+def time_to_touch(p: np.ndarray, v: float, w: float, outline, margin, horizon: float, straight_is_watched: bool,
+                  room_behind: float = 0.0) -> float:
+    """Seconds until the outline, driven at (v, w), comes to within `margin` (one number, or one for each point) of one of the points; inf if not
+    within `horizon`.
 
     Only what the drive brings closer counts: a point that is inside the margin already blocks the way towards it and no other. straight_is_watched:
-    what driving straight on would touch as well is left out, because the corridor checks stop for it."""
+    what driving straight on would touch as well is left out, because the corridor checks stop for it. room_behind: so much more is kept free behind."""
     corner = math.hypot(max(-outline[0], outline[1]), outline[2])
     speed = abs(v) + abs(w) * corner
     if not len(p) or speed < 1e-6:
         return math.inf
     now = outline_gap(p[:, 0], p[:, 1], outline)
-    near = now <= margin + speed * horizon
-    p, now = p[near], now[near]
+    near = now <= margin + room_behind + speed * horizon
+    p, now, margin = p[near], now[near], np.broadcast_to(margin, now.shape)[near]
     if not len(p):
         return math.inf
+    longer = (outline[0] - room_behind, *outline[1:])
     t = np.linspace(0.0, horizon, max(2, math.ceil(horizon * speed / 0.025)) + 1)[1:]
     a = w * t
     cx, cy = (v * t, 0.0 * t) if abs(w) < 1e-6 else (v / w * np.sin(a), v / w * (1 - np.cos(a)))
     dx, dy, c, s = p[:, 0] - cx[:, None], p[:, 1] - cy[:, None], np.cos(a)[:, None], np.sin(a)[:, None]
-    gap = outline_gap(dx * c + dy * s, dy * c - dx * s, outline)                    # (time, point)
-    touches = (gap < margin) & (gap < now - 0.005)
+    x, y = dx * c + dy * s, dy * c - dx * s                                         # (time, point): where the points are, seen from the cart then
+    gap = outline_gap(x, y, outline)
+    touches = (outline_gap(x, y, longer) < margin) & (gap < now - 0.005) | (gap < 0.01) & (gap < now - 0.001)
     if straight_is_watched:
         touches &= gap < outline_gap(p[:, 0] - (v * t)[:, None], np.broadcast_to(p[:, 1], gap.shape), outline).min(0) - 0.001
     hit = touches.any(1)
@@ -189,8 +195,7 @@ class Guard:
 
     def __init__(self, outline, decel: float, react: float, margin: float, back_room: float, resume_after: float, blind_speed: float = 0.15):
         self.outline, self.decel, self.react, self.margin = outline, 0.6 * decel, react, margin     # softer than a stop
-        # backing goes by memory and the wheels' count: more room behind, but not at the sides, or it could not back out of a door
-        self.longer = (outline[0] - back_room, *outline[1:])
+        self.back_room = back_room                      # backing goes by memory and the wheels' count. Not at the sides, or it could not back out of a door
         self.resume_after, self.blind_speed = resume_after, blind_speed
         self.around, self.raw = Surroundings(), {"thing": np.zeros((0, 2)), "drop": np.zeros((0, 2))}
         self.holds = {way: core.StopHold() for way in ("left", "right", "back", "ahead")}
@@ -245,11 +250,11 @@ class Guard:
         speed = abs(v) + abs(w) * math.hypot(max(-self.outline[0], self.outline[1]), self.outline[2])
         horizon = 1.5 * (self.react + speed / (2 * self.decel))
 
-        def share(p: np.ndarray, corridor_watches: bool) -> float:
+        def share(p: np.ndarray, corridor_watches: bool, doubt=0.0) -> float:
             """corridor_watches: what is straight ahead is not this guard's business"""
             if corridor_watches and not w:
                 return 1.0
-            touch = time_to_touch(p, v, w, self.longer if v < 0 else self.outline, self.margin, horizon, corridor_watches)
+            touch = time_to_touch(p, v, w, self.outline, self.margin + doubt, horizon, corridor_watches, self.back_room if v < 0 else 0.0)
             return slow_down(touch, speed, self.react, self.decel)
         old = t - self.cloud_at > self.FRESH
         now = {kind: self.raw[kind][:0] if old else self.raw[kind] if pose is None else self.around.newest(kind, pose) for kind in ("thing", "drop")}
@@ -260,8 +265,9 @@ class Guard:
             if self.lifted:
                 shares["slowly"] = self.blind_speed / speed
             else:
-                shares["thing-remembered"] = share(self.around.remembered("thing", pose, t), v > 0)
-                shares["edge-remembered"] = share(self.around.remembered("drop", pose, t), False)
+                for name, kind, watched in (("thing-remembered", "thing", v > 0), ("edge-remembered", "drop", False)):
+                    places, doubt = self.around.remembered(kind, pose, t)
+                    shares[name] = share(places, watched, doubt)
                 self.by_memory |= min(shares.values()) < self.LEAST <= min(shares["thing"], shares["edge"])
         least = min(shares, key=lambda name: shares[name])
         if shares[least] < 1:

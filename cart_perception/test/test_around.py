@@ -69,13 +69,13 @@ def kept_after(look_for, moves=0.0):
 def test_what_stood_still_is_remembered_beside_a_cart_that_has_driven_on():
     a, t = kept_after(1.5)
     pose = (1.0, 0.0, math.pi / 2)
-    assert a.remembered("thing", pose, t + 60.0) == pytest.approx(np.array([[0.5, 0.5]]), abs=0.03)
+    assert a.remembered("thing", pose, t + 60.0)[0] == pytest.approx(np.array([[0.5, 0.5]]), abs=0.03)
 
 
 def test_who_walks_by_or_stands_for_a_moment_is_not_remembered():
     for look_for, moves in ((3.0, 0.5), (0.6, 0.0)):
         a, t = kept_after(look_for, moves)
-        assert len(a.remembered("thing", (0.0, 0.0, 0.0), t + 0.5)) == 0
+        assert len(a.remembered("thing", (0.0, 0.0, 0.0), t + 0.5)[0]) == 0
 
 
 def test_a_look_at_the_empty_place_ends_the_memory_and_so_does_driving_far():
@@ -102,9 +102,10 @@ def test_time_to_touch_agrees_with_the_sum_by_hand():
 
 
 def test_a_point_that_is_inside_the_room_behind_already_still_stops_the_way_towards_it():
-    longer = (BODY[0] - 0.10, *BODY[1:])
-    assert around.time_to_touch(np.array([[-0.55, 0.0]]), -0.3, 0.0, longer, 0.05, 1.0, False) == 0.0
-    assert around.time_to_touch(np.array([[-0.55, 0.0]]), 0.3, 0.0, longer, 0.05, 1.0, False) == math.inf
+    for y in (0.0, 0.2, BODY[2] - 0.005, BODY[2] + 0.02):             # near its side edge too: found on 31 Dec with somebody lying there
+        p = np.array([[-0.55, y]])
+        assert around.time_to_touch(p, -0.3, 0.0, BODY, 0.05, 1.0, False, 0.10) == 0.0
+        assert around.time_to_touch(p, 0.3, 0.0, BODY, 0.05, 1.0, False, 0.10) == math.inf
 
 
 def test_straight_on_is_left_to_the_corridor_but_not_for_an_edge():

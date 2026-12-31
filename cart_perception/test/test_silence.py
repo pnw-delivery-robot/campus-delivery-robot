@@ -171,7 +171,7 @@ class Cart:
                 x, y, yaw = self.pose
                 q = Msg(x=0.0, y=0.0, z=math.sin(yaw / 2), w=math.cos(yaw / 2))
                 self.w.publish("/odom", Msg(pose=Msg(pose=Msg(position=Msg(x=x, y=y), orientation=q)),
-                                            twist=Msg(twist=Msg(linear=Msg(x=self.odom_v))), header=self.header("odom")))
+                                            twist=Msg(twist=Msg(linear=Msg(x=self.odom_v), angular=Msg(z=0.0))), header=self.header("odom")))
             if self.sensors["scan"] is not None and i % 2 == 0:
                 scan = self.sensors["scan"]
                 self.w.publish("/scan", Msg(ranges=scan(i * DT) if callable(scan) else scan, angle_min=-math.radians(115),

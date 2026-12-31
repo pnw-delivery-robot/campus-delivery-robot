@@ -273,7 +273,34 @@ def away_from_people(g, _kind, pace):
     return things, _tries_to_leave(g, straight()), 45.0
 
 
-LEAVES = {"out of a corner": out_of_a_corner, "out of a corridor": out_of_a_corridor, "back out of a door, inching": out_of_a_door, "away from people": away_from_people}
+def through_a_door(g, _kind, pace):
+    """Inches through a door of 0.80 to 0.95 m, up to 6 cm off its middle, steering a little all the time as a person does"""
+    half, x, off = g.uniform(.40, .475) + .05, g.uniform(1.0, 1.5), g.uniform(-.06, .06)
+
+    def drive(rig, t):
+        rig.stuck_at = (x - .8, 0.0)
+        return rig.pace, -.8 * rig.yaw - .6 * (rig.y - off) + .05 * math.sin(2 * t)
+    return _walls((x, half + off, x, 2.5), (x, -half + off, x, -2.5)), drive, 25.0
+
+
+def turns_round(g, _kind, pace):
+    """On the spot between two walls 1.35 to 1.8 m apart, where there is room: the corners need 1.15 m"""
+    left, wide, way = g.uniform(.66, .75), g.uniform(1.35, 1.8), int(g.choice((-1, 1)))
+    return _walls((-2, left, 2, left), (-2, left - wide, 2, left - wide)), lambda rig, t: (0.0, way * .8 if rig.drive.swung < math.pi else 0.0), 16.0
+
+
+def along_a_wall(g, _kind, pace):
+    """8 to 25 cm beside a wall or a hedge with things that stick out over the way, steering a little: the cart has to get on"""
+    side, room = int(g.choice((-1, 1))), g.uniform(.16, .30)
+
+    def drive(rig, t):
+        rig.stuck_at = (0.0, 0.0)
+        return rig.pace, -.8 * rig.yaw - .5 * rig.y + .06 * math.sin(1.7 * t)
+    return _walls((-3, side * (.277 + room + .05), 9, side * (.277 + room + .05))), drive, 14.0
+
+
+LEAVES = {"out of a corner": out_of_a_corner, "out of a corridor": out_of_a_corridor, "back out of a door, inching": out_of_a_door, "away from people": away_from_people, "through a door, inching": through_a_door,
+          "turns round between walls": turns_round, "along a wall": along_a_wall}
 STANDS = {"head-on": head_on, "in a curve": in_a_curve, "turning, seen": lambda g, k, p: turning(g, k, p, True), "turning, behind the lidar": lambda g, k, p: turning(g, k, p, False),
           "beside, while turning off": beside, "backing, never seen": backing_blind, "backing, passed before": backing_seen, "tries everything, no reverse": anyhow,
           "tries everything": lambda g, k, p: anyhow(g, k, p, True)}

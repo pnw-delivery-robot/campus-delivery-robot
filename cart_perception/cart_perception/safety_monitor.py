@@ -116,6 +116,7 @@ class SafetyMonitor(Node):
         self.age, self.odom_age, self.scan_at = core.DataAge(), core.DataAge(), 0.0    # scan_at: when the last scan was measured
         self.points, self.sparse = [], []       # the last full scan, and an almost empty one after it
         self.poses = deque(maxlen=100)          # (when, (x, y, yaw)) from /odom
+        self.places = deque(maxlen=40)          # the same for the guard: by when it was measured, with speed and yaw rate
         self.tracker, self.tracks = core.Tracker(confirm=4), []
         self.drop = {"left": False, "right": False}
         self.curb_limit = 99.0
@@ -185,6 +186,15 @@ class SafetyMonitor(Node):
         at, pose = min(self.poses, key=lambda p: abs(p[0] - t), default=(-math.inf, None))
         return pose if abs(at - t) <= self._get("odom_timeout") else None
 
+    def _place(self, t):
+        """Where the cart was at time t, to the centimetre: driven on from the last /odom before it. A cart that turns is 2 degrees further when the
+        message is here, and that is 2 cm at its rear corners. None without a fresh one."""
+        if self._pose(t) is None:
+            return None
+        at, pose, v, w = max((p for p in self.places if p[0] <= t), key=lambda p: p[0], default=self.places[0])
+        dx, dy, turn = core.driven(v, w, min(t - at, self._get("odom_timeout")))
+        return *core.to_fixed(dx, dy, pose), pose[2] + turn
+
     def _track(self, pts, t):
         pose = self._pose(t)
         if pose is None:                                # standing things would seem to move with the cart
@@ -202,14 +212,14 @@ class SafetyMonitor(Node):
             a, r = np.arctan2(y - mount[1], x - mount[0]), np.hypot(x - mount[0], y - mount[1])
             hidden = ((np.abs(a[:, None] - angle) < 0.05) & (far < r[:, None] - 0.10)).any(1)
             return np.where(by_3d, x > 0.10, np.abs(a) < half_arc) & ~hidden
-        self.guard.scan(flat, self._pose(t), t, seen_free)
+        self.guard.scan(flat, self._place(t), t, seen_free)
 
     def _near_things(self, m):
         """What front_clearance found round the cart in the last 3D cloud"""
         age = self.near_age.update(m.header.stamp, self.get_clock().now().nanoseconds * 1e-9)
         p = sweep3d.cloud_xyz(bytes(m.data), 12, (0, 4, 8), m.width)
         t = time.monotonic() - age
-        self.guard.cloud(p[p[:, 2] > 0, :2], p[p[:, 2] < 0, :2], self._pose(t), t)
+        self.guard.cloud(p[p[:, 2] > 0, :2], p[p[:, 2] < 0, :2], self._place(t), t)
 
     def _creeping(self, silent, now):
         """Does the creep button count now? See the top of this file."""
@@ -266,7 +276,8 @@ class SafetyMonitor(Node):
 
     def _odom(self, m):
         self.seen.setdefault("odom", -math.inf)         # somebody publishes it: from now on it may not go silent
-        if self.odom_age.update(m.header.stamp, self.get_clock().now().nanoseconds * 1e-9) > self._get("max_age"):
+        age = self.odom_age.update(m.header.stamp, self.get_clock().now().nanoseconds * 1e-9)
+        if age > self._get("max_age"):
             self.seen["odom"] = -math.inf               # too late to act on
             return
         p, q, v = m.pose.pose.position, m.pose.pose.orientation, m.twist.twist.linear.x
@@ -274,6 +285,8 @@ class SafetyMonitor(Node):
         if all(map(math.isfinite, (*pose, v))):
             self.v, self.seen["odom"] = v, time.monotonic()
             self.poses.append((self.seen["odom"], pose))
+            w = m.twist.twist.angular.z
+            self.places.append((self.seen["odom"] - age, pose, v, w if math.isfinite(w) else 0.0))
 
     def _cmd(self, cmd):
         ok = math.isfinite(cmd.linear.x) and math.isfinite(cmd.angular.z)
@@ -306,7 +319,7 @@ class SafetyMonitor(Node):
             out.linear.x = 0.0 if too_close and speed > 0 else speed    # a curve must not become a straight line
         refused = ""
         if g("watch_around"):
-            out.linear.x, out.angular.z, refused = self.guard.limit(out.linear.x, out.angular.z, now, self._pose(now), inch, not creep)
+            out.linear.x, out.angular.z, refused = self.guard.limit(out.linear.x, out.angular.z, now, self._place(now), inch, not creep)
         self.cmd_pub.publish(out)
         self.stop_pub.publish(Bool(data=no_data or blocked or bool(refused) or too_close and speed > 0))
         problem = self._first((not clock_ok, "clock-stopped"), (silent, "no-data:" + ",".join(silent)), (True, None))

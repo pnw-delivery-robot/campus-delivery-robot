@@ -54,10 +54,11 @@ def table(rows: list[dict]) -> None:
             speed = f"{np.median([r['speed'] for r in hits]):.2f}" if hits else "-"
             left = f"{np.median(rest):.2f} / {min(rest):.2f}" if rest else "-"
             print(f"{way:32s}{thing:26s}{len(some):7d}{len(hits):6d}{speed:>12s}{sum(q <= .01 for q in rest):18d}{left:>27s}")
-    leave = [r for r in rows if r["way"] in scenes.LEAVES]
-    for way in dict.fromkeys(r["way"] for r in leave):
-        some = [r for r in leave if r["way"] == way]
-        print(f"{way}: {sum(r['away'] >= 1.2 for r in some)} of {len(some)} got 1.2 m away, {sum(bool(r['hit']) for r in some)} hit something on the way")
+    print()
+    for way in (w for w in scenes.LEAVES if any(r["way"] == w for r in rows)):
+        some = [r for r in rows if r["way"] == way]
+        good = [r["swung"] > 3.1 if way.startswith("turns") else r["away"] > (3.0 if way.startswith("along") else 1.2) for r in some]
+        print(f"free to drive - {way}: {sum(good)} of {len(some)} did, {sum(bool(r['hit']) for r in some)} hit something, middle {np.median([r['t'] for r in some]):.0f} s")
     print("\nby driver (forward, curves, on the spot; things that stand and that the lidars can see):")
     seen = [r for r in rows if r["way"] in scenes.STANDS and "back" not in r["way"] and r["way"] != "tries everything" and r["thing"] not in ("glass", "very low, 5 to 8 cm")]
     for who, n in Counter(r["who"] for r in seen).items():
