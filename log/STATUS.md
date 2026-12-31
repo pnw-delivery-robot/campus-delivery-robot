@@ -11,7 +11,7 @@ nothing about Unity.
 
 | Deliverable | State |
 | --- | --- |
-| The cart's design | working on paper and in simulation, **not ready to build**: two driven wheels, two casters, two small front wheels, goBILDA 5204 motors, 12 V 15 Ah battery, 20.57 kg on paper, limit 23.0, 3,409 USD of the 3,500 it may cost ([why not ready](../docs/cart-explained.md)). The owners have not reviewed it |
+| The cart's design | working on paper and in simulation, **not ready to build**: two driven wheels, two casters, two small front wheels, goBILDA 5204 motors, 12 V 15 Ah battery, 20.57 kg on paper, limit 23.0, 3,410 USD of the 3,500 it may cost ([why not ready](../docs/cart-explained.md)). The owners have not reviewed it |
 | CAD | working: 556 parts drawn, with files to cut and print and a [shopping list](../docs/parts-list.csv) that a check holds to the drawing and to 3,500 USD; the checks in `tools/check_cart.py` pass (the circuit boards' own check and Unity's were not run on 30 Dec) |
 | Params to the simulated cart | working: `cart.json` is written from `params/cart.yaml` and checked. The front wheels are not in Unity's cart yet |
 | The simulator in Unity | in progress: the campus, people, traffic and the driving cart run. It has no LiDAR, curb sensor, IMU or GPS, and the link to Python was never connected |

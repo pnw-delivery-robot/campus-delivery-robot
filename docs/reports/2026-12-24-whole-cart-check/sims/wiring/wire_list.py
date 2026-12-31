@@ -143,7 +143,7 @@ W = [
     # added 31 Dec: the two near sensors at the back (agreed between the tasks that picked, wired and drew them; not reviewed by Electrical)
     (S, "PI", "serial pins 32 and 33; 3.3 V, 0 V", "NL", "the 3.3 V side", 24, "4 cores", "-", DP, "soldered", "near sensors: to their RS485 converter. Pin 32 was the right curb sensor's reset, which moves to pin 12"),
     (S, "NL", "A, B", "NRL", "white A, yellow B", 22, "2 cores, twisted", "-", "soldered", "butt splice", "near sensors: both answer on these two wires, one at a time"),
-    (S, "C5", "VOUT, GND", "NRL", "red, black", 22, "2 cores", "converter", "soldered", "butt splice", "5 V to the near sensors, 0.02 A; for an instant 0.15 A each. A resetting fuse of 0.1 A sits in it, at the converter"),
+    (S, "C5", "VOUT, GND", "NRL", "red, black", 22, "2 cores", "converter", "soldered", "butt splice", "5 V to the near sensors, 0.02 A; for an instant 0.15 A each. A resetting fuse of 0.17 A sits in it, at the converter"),
     (S, "NRL", "all four", "NRR", "all four", 24, "4 cores", "-", "butt splice", "butt splice", "on to the right near sensor: the two sensors' own leads, 0.32 m each, joined"),
 ]
 LATER = ("LATER", "NOT USED")                                                          # wires whose text starts so are not in the first build (30 Dec 2026, 3,500 USD): no wire, no length, not drawn
