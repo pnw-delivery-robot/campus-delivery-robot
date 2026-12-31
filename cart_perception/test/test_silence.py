@@ -145,7 +145,7 @@ class Cart:
         self.late = {"scan": 0.0, "cloud": 0.0, "left": 0.0, "right": 0.0, "odom": 0.0}      # how old each message is when it arrives
         self.stamp = lambda t: t                # ROS time on the sensors' clock
         self.pose = None                        # (x, y, yaw) of the cart in /odom; None: nobody publishes it
-        self.odom_v = 0.0
+        self.odom_v = self.odom_w = 0.0
         world.params = {k: dict(v) for k, v in PARAMS.items()}
 
     def start(self):
@@ -171,7 +171,7 @@ class Cart:
                 x, y, yaw = self.pose
                 q = Msg(x=0.0, y=0.0, z=math.sin(yaw / 2), w=math.cos(yaw / 2))
                 self.w.publish("/odom", Msg(pose=Msg(pose=Msg(position=Msg(x=x, y=y), orientation=q)),
-                                            twist=Msg(twist=Msg(linear=Msg(x=self.odom_v), angular=Msg(z=0.0))), header=self.header("odom")))
+                                            twist=Msg(twist=Msg(linear=Msg(x=self.odom_v), angular=Msg(z=self.odom_w))), header=self.header("odom")))
             if self.sensors["scan"] is not None and i % 2 == 0:
                 scan = self.sensors["scan"]
                 self.w.publish("/scan", Msg(ranges=scan(i * DT) if callable(scan) else scan, angle_min=-math.radians(115),

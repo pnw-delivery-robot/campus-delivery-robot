@@ -59,11 +59,11 @@ class FrontClearance(Node):
                                            underside=g("underside"), min_cloud=g("min_cloud"))
         res = sweep(g("margin"))
         if res["kind"] != "no-data":
+            self._round(pts, m.header.stamp, g)         # first: if this fails, nothing goes out, and the safety monitor stops the cart for a silent 3D lidar
             near = sweep(min(g("inch_margin"), g("margin")))
             # an almost empty narrow corridor: NaN, and the monitor uses the wide one
             self.near_pub.publish(Float32(data=math.nan if near["kind"] == "no-data" else float(near["clear_m"])))
             self.pub.publish(Float32(data=float(res["clear_m"])))
-            self._round(pts, m.header.stamp, g)
         self.spub.publish(String(data=f"{res['kind']} clear_m={res['clear_m']:.2f} points={res['points']} "
                                       f"above_ground={res['obstacle_points']} returns={len(pts)}"))
 

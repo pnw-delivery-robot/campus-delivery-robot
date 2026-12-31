@@ -58,9 +58,8 @@ class Wires:
 def test_they_are_asked_in_turn_and_a_dead_one_stays_silent():
     wires = Wires({1: 500, 2: None, 3: NOTHING})
     ring = Ring(wires, ["rear", "left", "right"], lambda: wires.now)
-    ring.settle()
-    assert {k: v for k, v in wires.settings.items() if k[0] == 1} == {(1, ANGLE): 4, (1, REACH): 2}
     heard = [ring.next() for _ in range(6)]
+    assert {k: v for k, v in wires.settings.items() if k[0] == 1} == {(1, ANGLE): 4, (1, REACH): 2}
     assert [h and h[:2] for h in heard] == [("rear", .5), None, ("right", math.inf)] * 2
     assert ring.why == {"rear": "ok", "left": "no answer", "right": "ok"}
     assert wires.now < 4 * ANSWER + .3                 # a dead one costs no more than its own time
@@ -72,3 +71,16 @@ def test_a_late_answer_does_not_count_for_the_next_sensor():
     wires.out = b"\x01\x03\x02\x02\xef\xf8\xa8"         # from before
     assert ring.next()[1] == .3
     assert ring.next()[1] == .9
+
+
+def test_a_sensor_that_comes_to_life_later_is_set_up_first():
+    wires = Wires({1: None})
+    ring = Ring(wires, ["rear"], lambda: wires.now)
+    assert ring.next() is None and not wires.settings
+    wires.says[1] = 400
+    assert ring.next()[1] == .4 and wires.settings == {(1, ANGLE): 4, (1, REACH): 2}
+    wires.says[1], wires.settings = None, {}            # its power is gone for a moment
+    ring.next()
+    wires.says[1] = 400
+    ring.next()
+    assert len(wires.settings) == 2

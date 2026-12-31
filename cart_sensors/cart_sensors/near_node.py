@@ -3,11 +3,11 @@
     ros2 run cart_sensors near
     ros2 run cart_sensors near --ros-args -p give_address:=2     # once for each sensor, that one alone on the wires: from the factory all are number 1
 
-Out: /near/ranges  sensor_msgs/Range, one message for each sound, header.frame_id = the sensor's name in params/cart.yaml, stamped with when the sound went out.
+Out: /near/ranges  sensor_msgs/Range, one message for each sound, header.frame_id near_1 (left) or near_2, its number on the wires, stamped with when the sound went out.
                    inf: it heard no echo. Not a promise that nothing is there: thin poles and slanted boards answer badly
-     /near/state   "near_rear=ok", or why one is silent; at every change and once a second, kept for whoever comes late
+     /near/state   "near_1=ok near_2=ok", or why one is silent; at every change and once a second, kept for whoever comes late
 
-A sensor that doesn't know says nothing. The safety monitor then takes the space behind for not looked at, never for free.
+A sensor that doesn't know says nothing. The safety monitor then takes the space behind for not looked at, never for free, and backs more slowly.
 """
 from __future__ import annotations
 
@@ -38,12 +38,12 @@ class NearNode(Node):
         known = sensor("near")
         self.path = self.declare_parameter("port", known["port"]).value
         self.new_address = self.declare_parameter("give_address", 0).value
-        self.names = list(known["poses"])
+        self.names = [f"near_{k + 1}" for k in range(len(known["poses"]))]       # by their number on the wires
         self.ring, self.port, self.why = None, None, "starting"
         self.said, self.said_at = "", -math.inf
         self.state = self.create_publisher(String, "/near/state", LATCHED)
         self.pub = self.create_publisher(Range, "/near/ranges", qos_profile_sensor_data)
-        self.message = Range(radiation_type=Range.ULTRASOUND, field_of_view=math.radians(known["cone_deg"]), min_range=near_core.NEAREST, max_range=near_core.FARTHEST)
+        self.message = Range(radiation_type=Range.ULTRASOUND, field_of_view=math.radians(known["cone_deg"]), min_range=float(known["range_min"]), max_range=float(known["range_max"]))
 
     def step(self) -> None:
         """One question and its answer, 0.12 s at most"""
@@ -51,7 +51,6 @@ class NearNode(Node):
             if self.ring is None:
                 self.port = SerialPort(self.path, near_core.BAUD)
                 self.ring = near_core.Ring(self.port, self.names)
-                self.ring.settle()
             heard = self.ring.next()
         except OSError as e:
             if self.port:

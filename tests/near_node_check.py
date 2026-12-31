@@ -97,19 +97,19 @@ def main() -> None:
         two = TwoSensors(Path(folder) / "near")
         two.start()
         programs = [subprocess.Popen([LIB["cart_sensors"] / "near", "--ros-args", "-p", f"port:={two.path}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL),
-                    subprocess.Popen([LIB["cart_perception"] / "safety_monitor", "--ros-args", "-p", "near_names:=[near_left, near_right]",
-                                      "-p", "near_poses:=[-0.465, 0.15, 3.1416, -0.465, -0.15, 3.1416]"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)]
+                    subprocess.Popen([LIB["cart_perception"] / "safety_monitor", "--ros-args", "-p", "near_names:=[near_1, near_2]",
+                                      "-p", "near_poses:=[-0.444, 0.15, 3.1416, -0.444, -0.15, 3.1416]"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)]
         ear.hear(3.0)
         n, got = ear.hear(5.0)
         far = {name: {round(r, 3) for q, r, _ in got if q == name} for name in n}
-        check("both speak in turn", 12 < sum(n.values()) / 5 < 21 and abs(n["near_left"] - n["near_right"]) < 3 and far == {"near_left": {.5}, "near_right": {float("inf")}},
+        check("both speak in turn", 12 < sum(n.values()) / 5 < 21 and abs(n["near_1"] - n["near_2"]) < 3 and far == {"near_1": {.5}, "near_2": {float("inf")}},
               a_second=sum(n.values()) / 5, oldest_ms=round(1e3 * max(a for _, _, a in got)))
         check("widest cone, 1.5 m", two.settings == {(k, r): v for k in (1, 2) for r, v in ((near_core.ANGLE, 4), (near_core.REACH, 2))})
         check("the safety monitor hears them", "behind=heard" in ear.safety, safety=ear.safety[-40:])
         two.mm[1] = None
         ear.hear(1.0)
         n, _ = ear.hear(3.0)
-        check("one is dead: it is silent, the other goes on", n["near_left"] == 0 and n["near_right"] > 12 and "near_left=no answer" in ear.word, heard=dict(n))
+        check("one is dead: it is silent, the other goes on", n["near_1"] == 0 and n["near_2"] > 12 and "near_1=no answer" in ear.word, heard=dict(n))
         check("and the safety monitor knows that nobody looks there", "behind=nobody-looks" in ear.safety)
         two.mm[1], two.wrong_sum = 500, True
         ear.hear(1.0)
@@ -119,7 +119,7 @@ def main() -> None:
         two.mm[1] = near_core.DISTURBED
         ear.hear(1.0)
         n, _ = ear.hear(2.0)
-        check("another sound disturbs it: silence, never 'free'", n["near_left"] == 0 and n["near_right"] > 6)
+        check("another sound disturbs it: silence, never 'free'", n["near_1"] == 0 and n["near_2"] > 6)
         two.mm[1] = 500
         two.pull()
         ear.hear(1.0)
@@ -128,7 +128,7 @@ def main() -> None:
         two.plug()
         ear.hear(3.0)
         back, _ = ear.hear(2.0)
-        check("the port is pulled and comes back", not n and "port" in said and back["near_left"] > 6 and back["near_right"] > 6, said=said)
+        check("the port is pulled and comes back", not n and "port" in said and back["near_1"] > 6 and back["near_2"] > 6, said=said)
         for p in programs:
             p.kill()
     ok = all(r["pass"] for r in out) and len(out) == 8

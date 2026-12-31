@@ -10,8 +10,8 @@ BODY = (-0.5035, 0.2565, 0.277)
 TOP = 0.90
 
 
-def ground(rng, slope=0.0, noise=0.012, n=6000):
-    p = np.stack([rng.uniform(-0.3, 1.7, n), rng.uniform(-1.25, 1.25, n)], 1)
+def ground(rng, slope=0.0, noise=0.012, n=9000):
+    p = np.stack([rng.uniform(-0.3, 1.7, n), rng.uniform(-1.8, 1.8, n)], 1)
     return np.c_[p, slope * np.maximum(p[:, 0] - BODY[1], 0) + rng.normal(0, noise, n)]
 
 
@@ -47,53 +47,77 @@ def test_a_wall_does_not_become_its_own_ground():
     assert len(things) > 20 and things[:, 1].min() > 0.5
 
 
-def test_a_curb_down_beside_the_cart_is_a_drop():
-    p = ground(np.random.default_rng(3))
-    p[p[:, 1] > 0.5, 2] -= 0.13
+@pytest.mark.parametrize("deep", [0.10, 0.13, 0.16])
+@pytest.mark.parametrize("away", [0.40, 0.60, 0.95, 1.40])
+def test_a_curb_down_beside_the_cart_is_a_drop_also_farther_away(deep, away):
+    """Found by the attack of 31 Dec: more than 35 cm from the tyre no curb was found"""
+    p = ground(np.random.default_rng(3), n=20000)
+    p[p[:, 1] > away, 2] -= deep
+    p = p[(p[:, 1] < away) | (p[:, 1] > away * (1 + deep / (0.8 - deep)))]               # the lidar, 0.8 m up, does not see the foot of the step
     _, drops = seen(p)
-    assert len(drops) and drops[:, 1].min() > 0.45
+    beside = drops[np.abs(drops[:, 0]) < 0.25]
+    assert len(beside) and away - 0.16 < beside[:, 1].min() < away + 0.03
+
+
+def test_a_legal_ramp_down_and_grass_lower_than_the_walk_are_no_drops():
+    p = ground(np.random.default_rng(4), n=20000)
+    p[:, 2] -= np.maximum(p[:, 1] - 0.4, 0) / 12
+    p[p[:, 1] < -0.6, 2] -= 0.04
+    assert not len(seen(p)[1])
 
 
 # ---------------------------------------------------------------- memory
 NOBODY = lambda x, y, by_3d: np.zeros(len(x), bool)  # noqa: E731 - no lidar looks at the place
+STILL, NONE = (0.0, 0.0, 0.0), np.zeros((0, 2))
 
 
 def kept_after(look_for, moves=0.0):
     a = around.Surroundings()
     for k in range(round(look_for / 0.1) + 1):
-        a.look("thing", np.array([[0.5 + moves * k * 0.1, 0.5]]), (0.0, 0.0, 0.0), k * 0.1, False)
-        a.forget((0.0, 0.0, 0.0), k * 0.1, NOBODY)
+        a.look("thing", np.array([[0.5 + moves * k * 0.1, 0.5]]), STILL, k * 0.1, False, 0.0)
+        a.forget(STILL, k * 0.1, 0.0, NOBODY)
     return a, look_for
 
 
 def test_what_stood_still_is_remembered_beside_a_cart_that_has_driven_on():
     a, t = kept_after(1.5)
     pose = (1.0, 0.0, math.pi / 2)
-    assert a.remembered("thing", pose, t + 60.0)[0] == pytest.approx(np.array([[0.5, 0.5]]), abs=0.03)
+    assert a.remembered("thing", pose, t + 60.0, 1.0)[0] == pytest.approx(np.array([[0.5, 0.5]]), abs=0.03)
+    assert not len(a.remembered("drop", pose, t + 60.0, 1.0)[0])
 
 
 def test_who_walks_by_or_stands_for_a_moment_is_not_remembered():
     for look_for, moves in ((3.0, 0.5), (0.6, 0.0)):
         a, t = kept_after(look_for, moves)
-        assert len(a.remembered("thing", (0.0, 0.0, 0.0), t + 0.5)[0]) == 0
+        assert len(a.remembered("thing", STILL, t + 0.5, 0.0)[0]) == 0
 
 
 def test_a_look_at_the_empty_place_ends_the_memory_and_so_does_driving_far():
     a, t = kept_after(1.5)
-    a.forget((0.0, 0.0, 0.0), t + 1.0, lambda x, y, by_3d: np.ones(len(x), bool))
-    assert not a.kept
+    a.forget(STILL, t + 1.0, 0.0, lambda x, y, by_3d: np.ones(len(x), bool))
+    assert not len(a.key)
     a, t = kept_after(1.5)
-    a.look("thing", np.zeros((0, 2)), (7.0, 0.0, 0.0), t + 9.0, False)
-    a.forget((7.0, 0.0, 0.0), t + 9.0, NOBODY)
-    assert not a.kept
+    a.forget(STILL, t + 9.0, 11.0, NOBODY)
+    assert len(a.key)
+    a.forget(STILL, t + 9.0, 13.0, NOBODY)
+    assert not len(a.key)
+
+
+def test_places_far_from_where_odometry_began_keep_their_centimetre():
+    a = around.Surroundings()
+    at = (-320.0, 415.0, 2.0)
+    for k in range(15):
+        a.look("drop", np.array([[-0.4, -0.5], [0.3, 0.9]]), at, k * 0.1, True, 0.0)
+    back = a.remembered("drop", at, 3.0, 0.0)[0]
+    assert sorted(map(tuple, back)) == [pytest.approx(p, abs=0.03) for p in ((-0.4, -0.5), (0.3, 0.9))]
 
 
 # ---------------------------------------------------------------- how long it can go on
 def touch(p, v, w, watched=None):
-    return around.time_to_touch(np.array([p], float), v, w, BODY, 0.05, 4.0, v > 0 if watched is None else watched)
+    return around.until_touch(np.array([p], float), v, w, BODY, 0.05, 4.0, v > 0 if watched is None else watched)[0]
 
 
-def test_time_to_touch_agrees_with_the_sum_by_hand():
+def test_until_touch_agrees_with_the_sum_by_hand():
     assert touch((-1.0, 0.0), -0.3, 0.0) == pytest.approx((1.0 - 0.5035 - 0.05) / 0.3, abs=0.1)
     corner = math.hypot(BODY[0], BODY[2])
     at = math.atan2(BODY[2], BODY[0]) + 0.5                                             # half a radian on from the rear left corner
@@ -104,8 +128,8 @@ def test_time_to_touch_agrees_with_the_sum_by_hand():
 def test_a_point_that_is_inside_the_room_behind_already_still_stops_the_way_towards_it():
     for y in (0.0, 0.2, BODY[2] - 0.005, BODY[2] + 0.02):             # near its side edge too: found on 31 Dec with somebody lying there
         p = np.array([[-0.55, y]])
-        assert around.time_to_touch(p, -0.3, 0.0, BODY, 0.05, 1.0, False, 0.10) == 0.0
-        assert around.time_to_touch(p, 0.3, 0.0, BODY, 0.05, 1.0, False, 0.10) == math.inf
+        assert around.until_touch(p, -0.3, 0.0, BODY, 0.05, 1.0, False, 0.10)[0] == 0.0
+        assert around.until_touch(p, 0.3, 0.0, BODY, 0.05, 1.0, False, 0.10)[0] == math.inf
 
 
 def test_straight_on_is_left_to_the_corridor_but_not_for_an_edge():
@@ -125,10 +149,13 @@ def test_slowing_down_leaves_room_to_stop():
     assert around.slow_down(math.inf, 0.5, 0.3, 0.5) == 1.0 and around.slow_down(0.0, 0.5, 0.3, 0.5) == pytest.approx(0.0, abs=1e-9)
 
 
+def test_a_cart_that_crawls_keeps_its_distance_too():
+    """Found by the attack of 31 Dec: under 3 mm/s nothing counted as closer"""
+    for v in (-0.3, -0.03, -0.003):
+        assert touch((-0.56, 0.0), v, 0.0) < 0.02 / -v + 1e-6
+
+
 # ---------------------------------------------------------------- the guard
-STILL, NONE = (0.0, 0.0, 0.0), np.zeros((0, 2))
-
-
 class Backing:
     """A cart that backs towards something it has passed, on a guard alone"""
 
@@ -142,8 +169,9 @@ class Backing:
 
     def step(self, v, inch=False):
         self.t += 0.1
-        self.v = self.g.limit(v, 0.0, self.t, (self.x, 0.0, 0.0), inch)[0]
+        self.v = self.g.limit(v, 0.0, self.t, (self.x, 0.0, 0.0), inch, asked=v != 0)[0]
         self.x += self.v * 0.1
+        self.g.rolled(self.v, 0.0, 0.1)
 
     def run(self, seconds, v, inch=False):
         for _ in range(round(seconds * 10)):
@@ -159,19 +187,74 @@ def test_it_slows_down_in_steps_and_stops_before_what_it_remembers():
     assert len(between) >= 3 and between == sorted(between, reverse=True)
 
 
-def test_forward_stays_free_and_only_letting_go_and_inching_overrules_the_memory():
+def test_forward_stays_free_and_only_a_persons_word_empties_the_place():
     c = Backing()
     c.run(12.0, -0.3)
-    c.run(3.0, -0.3, inch=True)                         # the inch button alone, without letting go, changes nothing
-    assert c.v == 0.0
-    c.run(1.0, 0.0)
-    c.run(2.0, -0.3)                                    # nor does letting go and pulling again
-    assert c.v == 0.0
-    c.run(1.0, 0.0)
+    c.run(5.0, -0.3, inch=True)                         # the inch button while pulling on changes nothing
+    c.run(1.5, 0.0, inch=True)                          # nor does letting go for a moment, as everybody does who inches
     c.run(2.0, -0.3, inch=True)
-    assert c.v == pytest.approx(-0.15)
+    c.run(5.0, 0.0)                                     # nor a long rest without the button
+    c.run(2.0, -0.3)
+    assert c.v == 0.0
     c.run(1.5, 0.3)
     assert c.v == pytest.approx(0.3)
+    c.run(4.0, -0.3)
+    assert c.v == 0.0
+    c.run(3.2, 0.0, inch=True)                          # 3 s of holding it and asking for nothing do
+    c.run(2.5, -0.3, inch=True)
+    assert c.v == pytest.approx(-0.15)
+    c.run(4.0, -0.3, inch=True)
+    assert c.v == pytest.approx(-0.3)
+
+
+def test_the_persons_word_holds_for_that_place_alone_and_never_for_an_edge():
+    g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 0.0)
+    things, edge = np.array([[-0.60, 0.0], [-1.40, 0.0]]), np.array([[-0.60, 0.2]])
+    for k in range(15):
+        g.cloud(things, edge, STILL, k * 0.1)
+    assert g.limit(-0.3, 0.0, 3.0, STILL)[0] == 0.0
+    g.spot = things[:1]
+    for k in range(40):
+        g.limit(0.0, 0.0, 3.0 + k * 0.1, STILL, inch=True, asked=False)
+    left = g.around.remembered("thing", STILL, 8.0, 0.0)[0]
+    assert left == pytest.approx(things[1:], abs=0.03)
+    assert g.limit(-0.3, 0.0, 8.0, STILL)[0] == 0.0 and g.why == "edge-remembered"
+
+
+def test_a_stop_by_the_monitor_is_no_letting_go():
+    """Found by the attack of 31 Dec: a second without the 3D lidar, and the cart went on into the chair that it remembered"""
+    c = Backing()
+    c.run(12.0, -0.3, inch=True)
+    for _ in range(60):
+        c.t += 0.1
+        c.g.limit(0.0, 0.0, c.t, (c.x, 0.0, 0.0), True, asked=True)
+    c.run(3.0, -0.3, inch=True)
+    assert c.v == 0.0
+
+
+def test_without_odometry_for_a_moment_and_after_it_starts_anew_the_memory_is_there():
+    c = Backing()
+    c.run(2.0, -0.3)
+    for _ in range(8):
+        c.t += 0.1
+        c.g.scan(NONE, None, c.t, NOBODY)
+    new = (5.0, -3.0, 1.0)
+    c.g.move((c.x, 0.0, 0.0), new)
+    p = c.g.around.remembered("thing", new, c.t, c.g.way)[0]
+    assert p == pytest.approx(np.array([[-1.3 - c.x, 0.0]]), abs=0.05)
+
+
+def test_a_silent_3d_lidar_has_not_seen_that_a_place_is_empty():
+    g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 0.0)
+    everywhere = lambda x, y, by_3d: np.ones(len(x), bool)  # noqa: E731 - as if it looked there
+    for k in range(15):
+        g.cloud(np.array([[1.0, 0.8]]), NONE, STILL, k * 0.1)
+    for k in range(15, 60):
+        g.scan(NONE, STILL, k * 0.1, everywhere)
+    assert len(g.around.key) == 1
+    g.cloud(NONE, NONE, STILL, 6.0)
+    g.scan(NONE, STILL, 6.0, everywhere)
+    assert not len(g.around.key)
 
 
 def test_a_shaking_thumb_does_not_make_a_turn_into_backing():
@@ -201,7 +284,7 @@ def test_without_odometry_it_goes_by_what_is_seen_now():
         way = 0.4 if k < 30 else -0.4
         g.cloud(np.array([[-0.3, 0.33]]), NONE, None, k * 0.1)
         turned[way] = g.limit(0.0, way, k * 0.1, None)[1]
-    assert not g.around.kept and turned == {0.4: 0.4, -0.4: 0.0}
+    assert not len(g.around.key) and turned == {0.4: 0.4, -0.4: 0.0}
 
 
 def test_a_lidar_that_went_silent_leaves_nothing_that_moves_along_with_the_cart():
@@ -215,7 +298,7 @@ def test_a_lidar_that_went_silent_leaves_nothing_that_moves_along_with_the_cart(
 
 
 # ---------------------------------------------------------------- the ultrasonic sensors behind
-EARS = {"left": (-0.465, 0.15, math.pi), "right": (-0.465, -0.15, math.pi)}
+EARS = {"left": (-0.444, 0.15, math.pi), "right": (-0.444, -0.15, math.pi)}
 
 
 class Listening(Backing):
@@ -239,7 +322,7 @@ class Listening(Backing):
 
 def board(x):
     """A wide board 1.2 m behind the axle, square to the way"""
-    return 1.2 - 0.465 + x
+    return 1.2 - 0.444 + x
 
 
 def test_it_stops_before_something_that_only_the_ultrasonic_sensors_hear():
@@ -281,7 +364,7 @@ def test_one_made_up_echo_stops_nothing():
 
 def test_a_silent_sensor_is_not_a_free_way():
     """It counts as nobody looking: slower where that is asked for, and what a lidar remembers still stops the cart"""
-    g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, near=EARS, blind_back=0.2)
+    g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, near=EARS, )
     for k in range(20):
         g.echo("left", math.inf, STILL, k * 0.1)
         g.limit(-0.3, 0.0, k * 0.1, STILL)
@@ -303,7 +386,45 @@ def test_echoes_never_free_what_a_lidar_saw():
 
 def test_without_odometry_the_newest_echo_still_stops_the_cart():
     g = around.Guard(BODY, 0.8, 0.3, 0.05, 0.10, 1.0, near=EARS)
-    for k in range(5):
-        g.echo("left", 0.15, None, k * 0.1)
-    g.holds["ahead"].stopped = False
-    assert g.limit(-0.3, 0.0, 0.5, None)[0] == 0.0 and g.limit(0.3, 0.0, 0.5, None)[0] == 0.3
+    for k in range(40):
+        g.echo("left", math.inf if k < 20 else 0.15, None, k * 0.1)
+        v = g.limit(-0.3 if k % 20 < 15 else 0.3, 0.0, k * 0.1, None)[0]
+        assert k not in (14, 34) or v == pytest.approx(-0.2 if k == 14 else 0.0)         # free before it was heard: at 0.2, for the right one says nothing
+
+
+@pytest.mark.parametrize("speed", [0.2, 0.4, 0.7, 1.0, 1.5])
+def test_somebody_who_walks_up_from_behind_is_heard(speed):
+    """Found by the review of 31 Dec: from 0.4 m/s on no two readings were alike, and the cart backed on"""
+    c = Listening(lambda _x, _: math.inf)
+    x, sees = [-1.9], []
+    for _ in range(60):
+        x[0] += speed * 0.1
+        c.far = lambda at, _: x[0] * -1 + at - 0.444 if x[0] * -1 + at - 0.444 < 1.5 else math.inf
+        c.step(-0.3)
+        sees.append((-x[0] + c.x - 0.5035, c.v))
+        if sees[-1][0] < 0.05:
+            break
+    assert abs(sees[-1][1]) < 0.12, sees
+
+
+def test_a_sensor_that_says_the_same_number_while_the_cart_rolls_is_broken_and_traps_nobody():
+    c = Listening(lambda _x, name: 0.12 if name == "left" else math.inf)
+    c.run(3.0, -0.3)
+    assert c.v == 0.0                                   # it could be true
+    c.run(1.0, 0.3)
+    assert c.g.echoes.stuck == {"left"} and not c.g.echoes.listening(c.t)
+    c.run(3.0, -0.3)
+    assert c.v == pytest.approx(-0.2)                   # nobody looks there: slowly
+
+
+def test_a_person_can_overrule_an_echo_until_the_sensor_says_something_else():
+    says = [0.12]
+    c = Listening(lambda _x, name: says[0] if name == "left" else math.inf)
+    c.run(3.0, -0.3)
+    assert c.v == 0.0
+    c.run(3.5, 0.0, inch=True)
+    c.run(2.0, -0.3, inch=True)
+    assert c.v < -0.1
+    says[0] = 0.05
+    c.run(1.0, -0.3, inch=True)
+    assert c.v == 0.0

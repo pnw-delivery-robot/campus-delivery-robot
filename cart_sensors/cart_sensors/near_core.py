@@ -61,12 +61,12 @@ class Ring:
         """The first name is the sensor with address 1, the next one 2"""
         self.port, self.names, self.clock = port, names, clock
         self.turn, self.why = 0, dict.fromkeys(names, "starting")
+        self.set_up: set[str] = set()
 
-    def settle(self) -> None:
-        """Widest cone, 1.5 m, on every start: whether the sensor keeps a setting without power is not in its sheet"""
-        for k in range(len(self.names)):
-            for register, value in ((ANGLE, WIDEST), (REACH, REACH_150)):
-                self._say(tell(k + 1, register, value), 8)
+    def _settle(self, k: int) -> bool:
+        """Widest cone, 1.5 m, before the first question and after every silence: its sheet does not say whether it keeps a setting without power"""
+        orders = [tell(k + 1, register, value) for register, value in ((ANGLE, WIDEST), (REACH, REACH_150))]
+        return all(self._say(order, 8) == order for order in orders)
 
     def _say(self, order: bytes, size: int) -> bytes:
         self.port.flush_input()                        # a late answer to an older question must not count for this one
@@ -81,10 +81,18 @@ class Ring:
         k = self.turn
         self.turn = (k + 1) % len(self.names)
         name, when = self.names[k], self.clock()
+        if name not in self.set_up:
+            if not self._settle(k):
+                self.why[name] = "no answer"
+                return None
+            self.set_up.add(name)
+            when = self.clock()
         try:
             far = metres(number(self._say(ask(k + 1), 7), k + 1))
         except ValueError as e:
             self.why[name] = str(e)
+            if self.why[name] == "no answer":
+                self.set_up.discard(name)
             return None
         self.why[name] = "ok"
         return name, far, when

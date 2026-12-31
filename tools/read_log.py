@@ -39,7 +39,7 @@ HOLD = {"start": "nobody has taken the cart since it was switched on", "released
         "creep-not-needed": "someone pressed the creep button, which only drives while a LiDAR is silent",
         "press-start": "the sensor is back; self-driving waits for Start on the gamepad (or R on the keyboard)",
         "let-go-first": "the gamepad's button was held before the pad was let go once: let go, press again",
-        "keyboard": "the keyboard went quiet", "asked": "someone pressed the laptop's stop button (/drive/hold)"}
+        "keyboard": "the keyboard went quiet", "asked": "something asked for a stop: the laptop's stop button, the end of a trip, or the wheels, which refuse self-driving without the remote stop (/drive/hold)"}
 WHO = {"hand:walk": "a person drives, gamepad, walking pace", "hand:full": "a person drives, gamepad, full speed",
        "hand:inch": "a person drives, gamepad, inching",
        "hand:creep": "a person creeps the cart along WITH A SILENT LIDAR (creep button held); they are the lookout",
@@ -224,7 +224,7 @@ class Story:
 
     def on_drive_hold(self, _):
         if self.ago("said hold") > 1:
-            self.add("the laptop's stop button was pressed (/drive/hold)")
+            self.add("something asked for a stop (/drive/hold): the laptop's stop button, the end of a trip, or the wheels, which refuse self-driving without the remote stop")
         self.at["said hold"] = self.t
 
     def on_odom(self, m):
