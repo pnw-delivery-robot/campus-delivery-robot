@@ -196,7 +196,7 @@ def test_no_cable_at_the_start_then_one():
     cart = PretendCart(); cart.unplug(); cart.drive(2)
     assert "no port" in cart.words() and not cart.places
     cart.plugged = True; cart.drive(3); cart.drive(1, .5)
-    assert cart.board.speed[0] > 1000 and cart.words() == "/odom ok | motors: ready"                 # nothing had been latched
+    assert cart.board.speed[0] > 1000 and cart.words() == "/odom ok | motors: ready | brakes: not tested"                 # nothing had been latched
 
 
 def test_the_board_starts_again_and_counts_from_zero(cart):
@@ -274,7 +274,7 @@ def test_a_loop_that_hangs_inside_a_tick_is_no_fault_of_a_wheel(cart, seconds):
         for _ in range(round(seconds * 100)): cart.board.step(.01); cart.imu(0.0)
         return send(data)
     cart.board.write = hangs_first; cart.drive(2, .5)
-    assert cart.words() == "/odom ok | motors: ready" and max(p.v for p in cart.spoke(start)) < .52
+    assert cart.words() == "/odom ok | motors: ready | brakes: not tested" and max(p.v for p in cart.spoke(start)) < .52
     assert seconds > .3 or cart.places[-1][1].x == pytest.approx(cart.board.enc[0] / 3305.17, abs=.03)       # and none of the way is missing
 
 
