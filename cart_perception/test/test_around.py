@@ -66,6 +66,14 @@ def test_a_legal_ramp_down_and_grass_lower_than_the_walk_are_no_drops():
     assert not len(seen(p)[1])
 
 
+@pytest.mark.parametrize("at", [0.05, 0.3, 0.6, 1.0])
+def test_the_top_of_a_ramp_is_no_drop_for_a_cart_whose_lidar_sits_a_little_crooked(at):
+    """Found with the drives on ramps, 31 Dec: 1:12 down, 1.5 degrees of mounting error, and the lidar's lines leave cells empty"""
+    p = ground(np.random.default_rng(6), n=2500)
+    p[:, 2] -= np.maximum(p[:, 0] - at, 0) / 12 + math.radians(1.5) * np.abs(p[:, 1]) + math.radians(1.0) * np.maximum(p[:, 0], 0)
+    assert not len(seen(p)[1])
+
+
 # ---------------------------------------------------------------- memory
 NOBODY = lambda x, y, by_3d: np.zeros(len(x), bool)  # noqa: E731 - no lidar looks at the place
 STILL, NONE = (0.0, 0.0, 0.0), np.zeros((0, 2))

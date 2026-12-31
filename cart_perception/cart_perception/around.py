@@ -33,23 +33,28 @@ def outline_gap(x: np.ndarray, y: np.ndarray, outline) -> np.ndarray:
 
 def _level_ground(low: np.ndarray, body, slope: float, rough: float = 0.03) -> np.ndarray:
     """The height of the ground that the cart stands on, in every cell of the grid. Followed outward from the wheels, ring by ring: a cell belongs to it
-    if its low points lie within a ramp's slope of the ground next to it, nearer to the cart. Behind a curb or under a table it goes on level.
+    if its low points lie within a ramp's slope of the ground next to it, nearer to the cart. Behind a curb or under a table it goes on level. Where the
+    lidar's lines leave cells empty the slope counts from the last one that had points: at the top of a ramp the flat ground falls away from a cart that still leans back.
 
     cart_navigation/local_ground.py does this for the route planner, over 7 x 6 m and three turns of the lidar. Here one turn has to do, on a finer
     grid, and the stop chain must not wait for the planner's package."""
     ring = [_ring(axis, lo, hi) for axis, lo, hi in ((np.arange(NX), body[0] - X0, body[1] - X0), (np.arange(NY), Y1 - body[2], Y1 + body[2]))]
     ring = np.maximum(ring[0][:, None], ring[1][None, :])
     g = np.zeros((NX + 2, NY + 2))                      # with a border, so that every cell has eight neighbours
-    done = np.zeros_like(g, bool)
+    done, gap = np.zeros_like(g, bool), np.zeros_like(g)                             # gap: how many empty cells lie before this one
     done[1:-1, 1:-1] = ring == 0
+    gap[1:-1, 1:-1] = np.maximum(X0 / CELL + np.arange(NX) + .5, 0)[:, None]         # the nose hangs over: known is only where the wheels stand, from x = 0 back
     around = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
     for k in range(1, ring.max() + 1):
         i, j = np.nonzero(ring == k)
         near = np.stack([done[i + 1 + a, j + 1 + b] for a, b in around])
         z = np.stack([g[i + 1 + a, j + 1 + b] for a, b in around])
         expected = (z * near).sum(0) / np.maximum(near.sum(0), 1)
-        here = low[i, j]
-        g[i + 1, j + 1] = np.where(np.abs(here - expected) <= slope * CELL + rough, expected + np.clip(here - expected, -slope * CELL, slope * CELL), expected)
+        far = np.where(near, np.stack([gap[i + 1 + a, j + 1 + b] for a, b in around]), np.inf).min(0) + 1
+        here, most = low[i, j], slope * CELL * np.minimum(far, 4)
+        ground = np.abs(here - expected) <= most + rough
+        g[i + 1, j + 1] = np.where(ground, expected + np.clip(here - expected, -most, most), expected)
+        gap[i + 1, j + 1] = np.where(ground, 0, far)
         done[i + 1, j + 1] = True
     return g[1:-1, 1:-1]
 
