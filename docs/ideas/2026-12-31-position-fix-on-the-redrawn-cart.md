@@ -122,42 +122,55 @@ The interruption: the cloud computer was restarted during the last drive (8539 w
 | Pull request 131, more distance to parked things | 21 | 3 | 3 | **hold** |
 | Pull request 127, round slab edges | 17 | 3 | 7 | **line 3 fails** (4 more newly lost than cured, 2 allowed) |
 
-**The guard (143).** The three newly lost trips are edges, not the guard: 8509 and 8515 stopped by the curb sensors before steps down of 34 mm, 8514 stuck at a step up of 27 mm. In 9.2 km it refused a turn 10 times, in three trips, for 35 s
-in all and 5.4 s at most, each time for a thing that the cart had passed and could no longer see. That is 0.25 for each trip; the line was one. None of these ended a trip. It ran without the two ultrasonic sensors at the back. What it
-is for,
-people and things beside and behind the cart, these trips hardly test, because no trip has the cart backing up. So they show that it does little harm, not that it protects.
+Pull request 143 was merged in the meantime, from a later commit (`87c7636`) than the one driven here (`1ff1504ff`).
 
-**Parked things (131).** Whole trips show neither harm nor gain. With the fix alone only one of the 40 trips had ended at a parked thing or person. Of its three newly lost trips 8514 is an edge, 8505 the false alarm below, and 8532
-stood for good
-at 16.6 m with nothing over 14 mm near it.
+**The guard (143).** The three newly lost trips are edges, not the guard: 8509 and 8515 stopped by the curb sensors before steps down of 34 mm, 8514 stuck at a step up of 27 mm.
 
-**Slab edges (127).** It cured 8511 and 8512, steps of 32 and 48 mm on one half of the walk that it went round. (8537 is chance: people.) It lost five by itself in the first drives: it stood for good before steps up over the whole walk
-of 24 (8514), 24 (8530), 23
-(8538) and 33 mm (8539), and in 8515 at a corner before a step down of 34 mm on one half. Its limit of 20 mm up is too low here: without it the cart drove over every one of the 26 full-width steps of 20 to 25 mm that it met. In CAD's
-MuJoCo model the redrawn
-cart, moving, sticks at 7 of 71 full-width steps of 20 to 25 mm, 10 of 67 of 25 to 30 and 31 of 67 of 30 to 35. Where there is no way round, driving at it is better than standing for good up to about 30 mm.
+- **Its own refusals:** in 9.2 km it refused to turn 10 times, 28 s in all and 5.4 s at most, each time for a thing it remembered and could no longer see. Seven were within half a minute
+  at one spot beside a parked thing (8520 at 33 m), one more in 8520 and one in 8507 came with nothing near but the person who walks along, and one in 8507 near a walker. In 8533 it only slowed the cart. None ended a trip.
+- **Its line:** the plan counts stops for nothing with it against without it. Over the same stretches of the same trips the cart stood 0.4 s or more 242 times with it and 249 without, 142 and 153 of these with no walker, high edge or
+  parked thing near. So it adds none.
+- **What it does not show:** it ran without the two ultrasonic sensors at the back, and no trip has the cart backing up, which is what the guard is most for. These trips show that it does little harm, not that it protects.
 
-**A false alarm in the position fix.** 8505 (with 127 and with 131) and 8518 (with 127) were lost after 5 m: the position program said "the cart moved, and not by its wheels", stood 90 s and called a person, while it knew its place to 5
-cm. It
-happens where GPS has not yet settled at the start. I drove the first 14 m of these two trips again: 0 of 8 times with the fix alone, 1 of 8 with 127, 0 of 8 with 131. So it is rare and comes and goes. None of the 54 whole drives with
-the fix alone had it. The second drives that ended "not sure where the cart is" (8511, 8512, 8514) are another thing: there the cart hung at an edge of 27 to 48 mm with its wheels turning, and the program was right.
+**Parked things (131).** Whole trips show neither harm nor gain. With the fix alone none of the 40 first drives had ended at a parked thing. Of its three newly lost trips 8514 is an edge and 8505 the false alarm below. **8532 may be its own:**
+at 16.6 m Nav2 found "no valid path" 39 times in a row and the cart stood for good, with nothing near but a step of 14 mm. 131 widens the outline that Nav2 plans with. The second drive
+stood there for 9 s and went on. I drove the first 26 m of this trip eight more times with 131 and eight without: all 16 got past, and the cart stood there 2 s or longer 5 times with 131 and once without. So it happens at most seldom, and 40 trips cannot say how
+seldom.
+
+**Slab edges (127).** It cured 8511 and 8512, steps of 32 and 48 mm on one half of the walk that it went round. (8537 is chance: people.)
+
+- **Lost by itself:** 8514, 8530 and 8538, where it stood for good before steps up over the whole walk of 24, 24 and 23 mm, and 8539, before one of 33 mm just past the goal. In 8515 it stood at a corner before a step down of 34 mm on one
+  half; the guard's first drive, without 127, stopped there too.
+- **Its limit of 20 mm up is too low here.** Seven of its stops are at steps up of 21 to 25 mm: the three above, and 8500, 8517, 8520 and 8528, which were lost further on without it. Without it the cart drove over every one of the 26
+  full-width steps of 20 to 25 mm that it met.
+- **By CAD's MuJoCo model it is less clear.** Of the full-width steps of 20 to 25, 25 to 30 and 30 to 35 mm the redrawn cart, moving, sticks at 7 of 71, 10 of 67 and 31 of 67, and from a standstill at 11 of 39, 22 of 32 and 30 of 38. So
+  where there is no way round, driving at it without stopping is better up to about 30 mm. Once the cart has stopped there, only up to about 25.
+
+**A false alarm in the position fix.** 8505 (with 127 and with 131) and 8518 (with 127) were lost after 5 m: the position program said "the cart moved, and not by its wheels", stood 90 s and called a person, while it knew its place to 5 cm.
+The same alarm came in other drives too, with the fix alone twice (8507 at 36 m in a GPS gap, 8511 at 8 m in its second drive), and passed after 5 to 31 s. I drove the first 14 m of 8505 and 8518 again: it ended 0 of 8 with the fix
+alone, 1 of 8 with 127 and 0 of 8 with 131. So it belongs to the fix, not to 127 or 131, and seldom costs a trip: none of the 54 drives with the fix alone, 3 of 80 first drives with 127 or 131. It wants mending. The second drives that ended "not
+sure where the cart is" (8511, 8512, 8514) are another thing: there the cart hung at an edge of 27 to 48 mm with its wheels turning, and the program was right.
 
 ### The second drives
 
-The same trip does not always end the same, so every trip that ended differently was driven once more with both sides. A trip counts as repeated when both drives with the change end one way and both drives without it the other way.
+The same trip does not always end the same, so every trip that ended differently was driven once more with both sides.
 
-| | Cured both times | Lost both times | The rest |
+| | Cured both times | Lost both times, without it neither time | The rest |
 | --- | --- | --- | --- |
-| The guard (143) | 8537 | none | 8509 and 8515 arrived, 8514 was lost on both sides, 8512 was lost on both sides |
-| Parked things (131) | 8537 | none | 8505 and 8532 arrived, 8514, 8517 and 8528 were lost on both sides |
-| Slab edges (127) | 8511, 8512, 8537 | 8515, 8530, 8538 | 8505 and 8518 arrived; 8514 and 8539 were lost again at the same edges, but this time also without the change: 8514 stuck at the next edge, 8539 at a bin |
+| The guard (143) | 8537 | none | 8509 and 8515 arrived; 8512 and 8514 were lost on both sides |
+| Parked things (131) | 8537 | none | 8505 and 8532 arrived; 8514, 8517 and 8528 were lost on both sides |
+| Slab edges (127) | 8511, 8512, 8537 | 8515, 8530, 8538 | 8505 and 8518 arrived; 8514 and 8539 were lost again at the same edges, but this time also without it: 8514 stuck at an edge further on, 8539 at a bin |
 
-So nothing that the guard or the parked things change made worse came back, and what 127 breaks does. The position fix alone was lost at a parked thing in three of its fourteen second drives (8517 and 8539 at a bin, 8537 at a sign), against
-none of its 40 first ones (8537 was people then). With 131 the cart got past the bin and the sign both times, on 8517 and 8537. That speaks for 131, but it is two trips.
+- **The guard and 131:** no trip was lost twice only with them. 8514 was lost again at the same 27 mm edge with both, but this time also without them.
+- **127:** three of its losses came back.
+- **Parked things:** the fix alone was lost at one in three of its fourteen second drives (8517 and 8539 at a bin, 8537 at a sign). On 8517 the cart with 131 got past the bin both times. That is one trip, and proves nothing.
+
+**Spoiled drives,** where the computer was too slow, were thrown out and driven again as planned: five first ones (guard 8515, 8516, 8517; 131 8509; 127 8508) and five second ones (fix alone 8505; 131 8505, 8514; 127 8505, 8512). Two had gone
+another way than the drive that counts: the guard's 8515 had got past the corner where the counted one stopped, and 131's second 8514 had arrived.
 
 ### Which edges cost the trips
 
-The three runs without 127 (120 drives, 58 lost). 51 were lost at an edge. The same 40 trips are in it three times, so these are not 120 separate cases.
+The three runs without 127 (120 drives, 58 lost). 51 were lost at an edge, 44 of these at 30 mm or more. The same 40 trips are in it three times, so these are not 120 separate cases.
 
 | Height of the edge | Up, whole walk: lost, of those met | Down, whole walk | Up, one half | Down, one half |
 | --- | --- | --- | --- | --- |
@@ -168,4 +181,5 @@ The three runs without 127 (120 drives, 58 lost). 51 were lost at an edge. The s
 | 35 to 40 mm | 6 of 6 | 5 of 5 | none met | none met |
 | over 40 mm | none met | 3 of 3 | 5 of 6 | 0 of 6 |
 
-**So on the walk every edge over 25 mm is what to look for.** How often they stand there is a guess, and the exam's rule for climbing is fitted on the cart before the redraw.
+**So on the walk look for edges over 25 mm: steps up across the whole walk above all, then steps down over 30 mm.** Below that only one place cost a trip, a step up of 19 mm (8524, in all three runs). How often they stand there is a
+guess, and the exam's rule for climbing is fitted on the cart before the redraw.
