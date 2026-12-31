@@ -5,8 +5,8 @@ Jih, 29 Dec: 3,500 USD in all, stop circuit, cutting and tools included, no tax 
 
 | | Before (27 Dec) | Now | Aim |
 | --- | --- | --- | --- |
-| Price of everything | about 4,000, cutting and tools not in it | **3,352 USD:** 2,756 read at the shops on 30 and 31 Dec, 574 from their pages as stored earlier, 22 a guess | 3,500 |
-| Empty weight | 22.51 kg | **20.31 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
+| Price of everything | about 4,000, cutting and tools not in it | **3,383 USD:** 2,779 read at the shops on 30 and 31 Dec, 582 from their pages as stored earlier, 22 a guess | 3,500 |
+| Empty weight | 22.51 kg | **20.32 kg**, about 2.6 of it guessed; the borrowed Jetson (0.18) is in it | 23 |
 | Tipping: badly placed food behind the block, hard stop down a 1:12 ramp | 1.12 | **1.63** | 1.5 |
 | Two brakes holding the full cart on 1:12 | 1.86 | **2.02, 0.25 kg to spare** as long as a caster weighs 1.0 kg. Standing askew on the ramp about 1.7 by the brakes alone; the tyres' scrub should bring the rest: test 13 | 2 |
 | One brake alone | 0.93 | 1.01: does not hold | - |
@@ -54,7 +54,7 @@ On hold (Jih). If it comes: both casters (41), the motor controller, which is to
 | 9b | **How hard people push or lean on it** | a steady 60 to 85 N (6 to 9 kg) sideways at the box's rim tips it ([study](tipping_and_edges.md)) | a person beside it, the label "do not lean, sit or climb" |
 | 10 | The GPS antenna's size, holes and bands | another antenna, 78 USD | when it comes |
 | 11 | The foam block stays in the box, nothing on top of it | tipping 1.19 or 1.26 instead of 1.62 | the words on it, and a look before each drive |
-| 12 | 574 USD come from shop pages stored before 30 Dec, 22 are a guess | the 148 left cover a small rise, not a big surprise: stronger brakes, if test 0a asks for them, are about 325 more and would go over | the orders |
+| 12 | 582 USD come from shop pages stored before 30 Dec, 22 are a guess | the 117 left cover a small rise, not a big surprise: stronger brakes, if test 0a asks for them, are about 325 more and would go over | the orders |
 | 13 | The stop's soft start, capacitor C1. If it fails, brakes and resistors act together: 3.1 to 4.4 m/s2 on the flat, by how heavy the motors' insides turn, and badly placed food tips it from 4.35. Close: the small front wheels must catch it | a pitch forward onto the small wheels | test 13, and the Pi times every stop |
 
 ## 31 December: near sensors at the back
@@ -63,7 +63,7 @@ Jih, 31 Dec: ultrasonic sensors at the back, so that the cart does not back into
 
 - **Room for them, 109 g:** a 36.5 mm hole in each front arm, each of their webs, the three plates behind the 3D LiDAR, the stop button's shelf and the GPS plate. Same hole saw as the drive plates. Finite elements before and after: front arm 1.44 to 1.39 times its limit (one arm alone, wheel pushed up and in with 800 N), lidar plates 7.0 to 6.7 and 0.06 mm softer at 50 N. Thrown out: a second hole in the arms (2.2 times weaker), any hole in the drive plates (12 to 18 % softer).
 - **They weigh 88 g with holders, converter and cable if one sensor is 22 g: a guess from its size.** Up to 40 g each fits since the twelve screws below are gone.
-- **The money does not cover everything:** if the curb sensors fail in the sun, their fallback (136 USD) and these two leave 13 USD of the 3,500 (43 over it until the attack rounds below). So that test still comes first.
+- **The money does not cover everything:** if the curb sensors fail in the sun, their fallback for two places (136 USD) fits only while the third one, below, is not bought: 12 USD would be left, and 19 USD too little with it. With three places the fallback would cost about 204 USD: 56 over. So the sun test comes first, and the third sensor is bought after it.
 
 ## 31 December: twelve screws fewer
 
@@ -86,12 +86,12 @@ Asked for by Jih. Agents who had built none of it attacked the build, the streng
 | Parts drawn | 545 | 518 |
 | Screws | 177 | 167 |
 | Build steps after sawing | 10 | 9 |
-| Weight | 20.53 kg | 20.31 kg |
+| Weight | 20.53 kg | 20.32 kg |
 | Brakes, full cart on 1:12 | 2.00, 44 g to spare | 2.02, 0.25 kg to spare |
 | Tipping | 1.62 | 1.63 |
-| Price | 3,407 USD | 3,352 USD |
+| Price | 3,407 USD | 3,383 USD |
 
-- **The curb sensors look straight ahead, 91 mm inside the tyres.** A kerb met almost along it (10 degrees or less) goes under a tyre first. Turned 18 degrees outward they caught it, but the simulated cart then drove into 32 of 180 holes 30 to 40 cm wide in the casters' track, 1 of 180 straight ahead. Both at once needs a third sensor in the middle; that is tried on a branch of its own. Until then: whoever walks beside it watches kerbs along the path.
+- **Three curb sensors: two look 18 degrees outward, a third one straight ahead in the middle.** A draft, for a test. Two looking straight ahead let a tyre go over a kerb met at 10 degrees or less; two turned outward drove into 32 of 180 simulated holes in the casters' track. The third one sits on the front of the 2D LiDAR's stool: no bracket, no M5 screw. It costs 31 USD (22.95 the board, 8.35 a pack of leads) and 14 g by sums. **This changes when the cart stops, and no program reads the third one yet** ([what is missing](../../../cart_sensors/docs/curb-sensors.md)).
 - **Gone:** two of four battery stops (the front post is the front one) and the long holes they could slide in, four corner brackets, two rear floor screws, two stops behind the foam block, eight small sleeves, one splash cover, edge trim and rubber rings that did not fit our sheet, one length each of M3, M5 and M6 screw.
 - **New:** a thin washer under every sleeve that would have stood on a rail's slot, washers under the wheels' screws, air windows in the Pi's cover, 30 mm cut off the lower part of each drive plate.
 

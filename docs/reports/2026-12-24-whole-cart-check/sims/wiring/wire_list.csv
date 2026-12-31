@@ -107,3 +107,4 @@ wire,sheet,what,from,terminal,end at from,to,terminal,end at to,cable or sleeve,
 106,3,"near sensors: both answer on these two wires, one at a time",RS485,"A, B",soldered,near L,"white A, yellow B",butt splice,,22,"2 cores, twisted",2,0.90,-
 107,3,"5 V to the near sensors, 0.02 A; for an instant 0.15 A each. A resetting fuse of 0.17 A sits in it, at the converter",5 V converter,"VOUT, GND",soldered,near L,"red, black",butt splice,,22,2 cores,2,0.90,converter
 108,3,"on to the right near sensor: the two sensors' own leads, 0.32 m each, joined",near L,all four,butt splice,near R,all four,butt splice,,24,4 cores,4,0.50,-
+109,3,middle curb sensor,RASPBERRY PI,"3.3 V, 0 V, SDA, SCL spliced into the right curb sensor's cable (the I2C splitter's five ports are full); reset from pin 35, GPIO19",2.54 mm crimp socket,curb M,header,2.54 mm crimp socket,,24,5 cores,5,0.40,-

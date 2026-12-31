@@ -84,10 +84,10 @@ Countersink = widen the hole's mouth into a cone, so a flat screw head sits leve
 
 | File | Print | About |
 | --- | --- | --- |
-| `print_c1_stool.stl` | 1, top face down as in the file; needs support under the foot | 71 g |
+| `print_c1_stool.stl` | 1, top face down as in the file; needs support under the foot. The slanted seat on its front is for the third curb sensor | 74 g |
 | `print_switch_panel.stl` | 1, flat. **It fits turned over too, and that is wrong:** the cut-away corner goes low and to the cart's front. **Not before both real buttons and the main switch have been measured:** change the holes in the drawing first if they differ | 35 g |
 | `print_brake_cover.stl` | 2. The same print fits left and right. Goes round the brake against splashes; the long opening faces down, towards the outer plate. **A brake coil makes 11.5 W of heat inside it: test 0a says if ASA stands that** | 10 g each |
-| `print_tof_block.stl` | 3: left, right (the same part) and one to break in test 3. As they stand, hollow and open below, little support | 32 g each |
+| `print_tof_block_left.stl`, `print_tof_block_right.stl` | left 2 (one to break in test 3), right 1. **Not the same part:** each looks outward. As they stand, hollow and open below, little support | 32 g each |
 | `print_near_holder.stl` | 1 file, both holders on it, flat side down as in the file, no support | 8 g each |
 
 Weights are for solid plastic. Use at least 5 walls and 50 % infill, or solid: the strength check assumed solid. A printer bed of 180 x 180 mm is enough for all of them.
@@ -173,7 +173,7 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 <!-- cad:screws -->
 | Screw | With each | Count | Where |
 | --- | --- | --- | --- |
-| M2 x 5, cuts its own thread in the print | - | 4 | curb sensors to their blocks 4 |
+| M2 x 5, cuts its own thread in the print | - | 6 | curb sensors to their blocks 6 |
 | M2.5 x 8 | washer M2.5, 0.5 mm thick | 4 | 2D LiDAR to its stool 4 |
 | M2.5 x 8 | - | 4 | near sensors to their holders 4 |
 | M3 x 20 button | M3 lock nut | 8 | brake resistors to the drive plates 8 |

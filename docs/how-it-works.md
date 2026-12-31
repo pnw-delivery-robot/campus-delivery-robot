@@ -4,7 +4,7 @@
 What exists is a design, a model of the campus, simulators, and software that has only met pretend sensors.
 
 The cart is two driven wheels, two casters, an open frame and a cargo box. [The cart, explained](cart-explained.md) shows the
-newest drawing, redrawn on 30 and 31 December to cost $3,352 of the $3,500 we may spend. It is not ready to build.
+newest drawing, redrawn on 30 and 31 December to cost $3,383 of the $3,500 we may spend. It is not ready to build.
 
 This page is the overview in plain words. Each part links to the page that has the details.
 

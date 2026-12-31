@@ -81,13 +81,23 @@ a bracket that sits 3 degrees off, 6 cm lower is too.
 A single question without an answer costs one reading and stops nothing. One wrong bit does the same, except in the answer to "are you ready" before a measurement and to "which part do you use": then that sensor
 starts anew and the cart stands for some 3 s. After each new start the first ten rounds are thrown away, so a stuck sensor does not get its old numbers out once a second.
 
+## The third one, in the middle (drawn, not programmed)
+
+`params/cart.yaml`, `sensors.tof.middle`: on the front of the 2D LiDAR's stool, straight ahead, as high and as steep as the other two. It closes the strip between them (a quick simulation: 1 of 180 holes missed, no kerb).
+
+- **Wires, a proposal the wiring task has not looked at:** 3.3 V, 0 V, SDA and SCL spliced into the right sensor's cable, because the splitter's five ports are full. Reset: GPIO19, pin 35, which nothing uses. Not pin 24: that one stays empty on purpose.
+- **Address:** 0x2C. The other two move to 0x2A and 0x2B; nothing else is on this bus.
+- **What the programs still need, all of it stop code:** `tof_core.OWN` and `tof_node.PINS` a third side; `curb_detector` a third state, its own drop and "silent" for it; `safety_monitor` must stop when the middle one is silent, as for the others.
+  `measure_flat` once for three. The two programs that make readings up (`exam/`, `tests/false_stops/`) a third ray fan.
+- **Buy it after the sun test** (test 7a, with the first two). If those fail in the sun, this one would too, and their fallback needs the money.
+
 ## What it does not see
 
-- **An edge that the cart meets almost along it.** Each sensor looks straight ahead, 13 cm further in than the outside of the tyre. By sums, at 0.55 m/s and with the braking `cart_perception` assumes (nobody has measured it): it stands
-  0.47 m before a 10 to 15 cm edge met square on, 0.25 m at 60 degrees off square, 0.12 m at 70. **At 75 the tyre is at the edge, beyond that it goes over.** That is for a sensor that sits as drawn: one that looks 3 degrees too far down sees the edge 9 cm later, measured floor or not, and then
-  0.12 m at 70 degrees is 0.03. Turning on the spot beside an edge is not covered either.
-- **Why they aren't simply turned outward:** tried on 31 December. At 18 degrees no such edge was missed any more, but the middle of the cart then sees nothing: the simulated cart drove into 32 of 180 holes 30 to 40 cm wide
-  in the casters' track, 1 of 180 straight ahead. Both at once needs a third sensor in the middle, which is neither drawn nor bought here.
+- **Turning on the spot beside an edge** is not covered. An edge met almost along it is, in this drawing: each sensor looks 18 degrees outward, so its near spot lies 2 cm outside the middle of the tyre and its far one 6 cm outside
+  the whole cart. By sums, at 0.55 m/s and with the braking `cart_perception` assumes (nobody has measured it), the cart stands 0.44 m before a 10 to 15 cm edge met square on, and further from it at every other angle. Looking straight ahead it stood 0.47 m before,
+  0.12 m at 70 degrees off square, and at 75 and beyond a tyre went over. The price: a drop that runs along the path closer than about 10 cm to the tyre stops the cart, and so may a wall or a hedge that close.
+- **A hole in the casters' track, until the programs know the third sensor.** Turned outward, the two views leave a strip in the middle of the cart that nobody looks at, up to about 23 cm to each side, and the casters roll in it (15 cm).
+  With these two alone the simulated cart drove into 32 of 180 holes 30 to 40 cm wide, 1 of 180 looking straight ahead. **So nobody may drive with turned sensors before the third one is read.**
 - **Dirt in the first metre**, dirt without `/odom`, and dirt that happens to read like flat ground with a little tremble.
 - **A window of a building or a reflector far below** (over 1 m deep): from some 2.3 m on a strong echo can come back as a short distance ([ST community](https://community.st.com/imaging-sensors-49/vl53l1x-uld-short-range-behaviour-when-target-is-located-outside-of-measurement-range-39377)). Ground
   would have to throw enough light back over 4.5 and 6.5 m; ST's reach is a third of that.
@@ -117,7 +127,7 @@ The tilt sensor on the same wires can hold them up; the page of `imu` recommends
 6. Pull one plug, then both: the cart stops, the state says why. Put them back: `ok` after 2 s.
 7. Let it stand for ten minutes: how often does the state change? A living sensor should never be called stuck.
 8. Motors on, wheels in the air: does it still say `ok`?
-9. Push the cart by hand to a real curb, square on, and at 45 degrees, motors off: at what distance does `drop` come?
+9. Push the cart by hand to a real curb, square on, at 45 degrees and almost along it (5 and 10 degrees), motors off: at what distance does `drop` come? It must come before the tyre reaches the edge.
 10. `top` on the Pi. Here it took 8 % of one core of a cloud computer, the pretend sensors included.
 
 ## Guesses in it

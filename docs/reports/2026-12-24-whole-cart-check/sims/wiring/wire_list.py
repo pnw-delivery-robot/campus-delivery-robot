@@ -22,12 +22,12 @@ B = {
     "BTN": ("S3 green\nS5 brakes", -80, -222, 259, 40, 44), "LMP": ("lamps", -110, -290, 257, 60, 30), "S2": ("S2\nlights", -40, -262, 250, 32, 30),
     "ES": ("E-STOP\n(rear mast)", -463, 60, 670, 40, 60), "RAD": ("RADIO\nSTOP", 81, -96, 222, 90, 62), "REAR": ("rear\nlight", -440, -200, 380, 34, 30), "HL": ("headlights", 0, 0, 415, 0, 0),
     "HLL": ("light L", 60, 185, 415, 34, 28), "HLR": ("light R", 60, -185, 415, 34, 28), "L2": ("3D LIDAR\n(post)", 30, 0, 800, 44, 50), "CAM": ("CAMERA\n(front rail)", 30, 0, 445, 34, 50),
-    "LID": ("2D\nLIDAR", 120, 0, 300, 40, 50), "GPS": ("GPS", 61, -156.5, 215, 50, 33), "IMU": ("IMU", 50, 0, 215, 26, 24), "TL": ("curb L", 152, 150, 250, 30, 26), "TR": ("curb R", 152, -150, 250, 30, 26),
+    "LID": ("2D\nLIDAR", 120, 0, 300, 40, 50), "GPS": ("GPS", 61, -156.5, 215, 50, 33), "IMU": ("IMU", 50, 0, 215, 26, 24), "TL": ("curb L", 152, 150, 250, 30, 26), "TR": ("curb R", 152, -150, 250, 30, 26), "TM": ("curb M", 156, 0, 250, 30, 26),
     "NL": ("RS485", 22, 142, 210, 42.8, 15.2), "NRL": ("near L", -434, 150, 352, 22, 47), "NRR": ("near R", -434, -150, 352, 22, 47),
 }
-DRAW = {"L2": (62, -45), "CAM": (62, 25), "LID": (125, 30), "IMU": (55, 76), "TL": (170, 150), "TR": (170, -150), "HLL": (63, 163), "HLR": (60, -160), "ES": (-458, 75),
+DRAW = {"L2": (62, -45), "CAM": (62, 25), "LID": (125, 30), "IMU": (55, 76), "TL": (170, 150), "TR": (170, -150), "TM": (184, 4), "HLL": (63, 163), "HLR": (60, -160), "ES": (-458, 75),
         "LD": (0, 210), "RD": (0, -210), "PI": (108, 100), "C5": (15, 118), "FAN": (-325, 195), "BTN": (-78, -222), "S2": (-30, -290), "REAR": (-440, -220), "PAD": (150, 240), "NL": (22, 146), "NRL": (-466, 150), "NRR": (-466, -150)}
-SIZE = {"LD": (90, 66), "RD": (90, 66), "BTN": (44, 44), "LMP": (60, 30), "TL": (36, 26), "TR": (36, 26), "CAM": (44, 40), "L2": (44, 44), "NL": (43, 20), "NRL": (36, 47), "NRR": (36, 47)}
+SIZE = {"LD": (90, 66), "RD": (90, 66), "BTN": (44, 44), "LMP": (60, 30), "TL": (36, 26), "TR": (36, 26), "TM": (36, 26), "CAM": (44, 40), "L2": (44, 44), "NL": (43, 20), "NRL": (36, 47), "NRR": (36, 47)}
 F, R8, RM5, T63, BL, DP, WG, PIG = "ferrule", "ring #8", "ring M5", "push-on 6.3 mm", "3.5 mm bullet", "2.54 mm crimp socket", "5-way lever splice", "butt splice on the holder's lead"
 # (sheet, from, terminal, to, terminal, gauge, colour, fuse, end at from, end at to, what)
 P, L, S = 1, 2, 3
@@ -145,6 +145,8 @@ W = [
     (S, "NL", "A, B", "NRL", "white A, yellow B", 22, "2 cores, twisted", "-", "soldered", "butt splice", "near sensors: both answer on these two wires, one at a time"),
     (S, "C5", "VOUT, GND", "NRL", "red, black", 22, "2 cores", "converter", "soldered", "butt splice", "5 V to the near sensors, 0.02 A; for an instant 0.15 A each. A resetting fuse of 0.17 A sits in it, at the converter"),
     (S, "NRL", "all four", "NRR", "all four", 24, "4 cores", "-", "butt splice", "butt splice", "on to the right near sensor: the two sensors' own leads, 0.32 m each, joined"),
+    # PROPOSED 31 Dec by the CAD task, not yet looked at by the task that keeps the wiring: the third curb sensor, in the middle
+    (S, "PI", "3.3 V, 0 V, SDA, SCL spliced into the right curb sensor's cable (the I2C splitter's five ports are full); reset from pin 35, GPIO19", "TM", "header", 24, "5 cores", "-", DP, DP, "middle curb sensor"),
 ]
 LATER = ("LATER", "NOT USED")                                                          # wires whose text starts so are not in the first build (30 Dec 2026, 3,500 USD): no wire, no length, not drawn
 BUILT = [w for w in W if not w[10].startswith(LATER)]

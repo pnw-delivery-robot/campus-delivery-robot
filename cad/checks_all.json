@@ -139,7 +139,7 @@
   },
   "reach_and_order": {
     "result": {
-      "screws": 161,
+      "screws": 163,
       "driver_mm": [
         100.0,
         6.0
@@ -157,7 +157,7 @@
   },
   "lists": {
     "result": {
-      "drawn_parts": 518
+      "drawn_parts": 521
     },
     "faults": []
   },
@@ -298,8 +298,8 @@
     "faults": []
   },
   "hardware_outside_the_anti_tip_set": {
-    "drawn_pieces": 275,
-    "kg": 0.507,
+    "drawn_pieces": 277,
+    "kg": 0.508,
     "slot_nuts_for_drawn_screws": 81,
     "slot_nuts_kg_at_2p3_g": 0.186
   },

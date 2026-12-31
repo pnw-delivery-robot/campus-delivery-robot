@@ -144,7 +144,7 @@ Each round: new agents who had built nothing of it, told to break it, with every
 
 | Rank | Found | Changed |
 | --- | --- | --- |
-| A | A kerb met at 10 degrees or less goes under the tyre before a curb sensor sees it | **not fixed.** Both were turned 18 degrees outward and turned back the same day: the simulated cart then missed 32 of 180 holes in the casters' track (1 straight ahead). It needs a third sensor in the middle. `checks.py` curb_sensors_look lets nobody turn two alone; the test page tries it on purpose |
+| A | A kerb met at 10 degrees or less goes under the tyre before a curb sensor sees it | both sensors turned 18 degrees outward and a third one in the middle, straight ahead: without it the simulated cart missed 32 of 180 holes in the casters' track (1 before). `checks.py` curb_sensors_look lets nobody turn two alone |
 | A | Test 11 pushes the cart over: sliding sideways takes 90 N, at the box's rim it tips at 72 | push at the lower side rail, a second person holds |
 | A | The page for the driver has no rule on kerbs, ramps, rain or where to stand; the button that opens the brakes has no name on it | a box "Before you drive" on [that page](../../drive-by-hand.md); names on the panel |
 | A | Nothing said when hands may go into the box | red button in, amber lamp off, main switch off |
