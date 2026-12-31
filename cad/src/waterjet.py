@@ -189,13 +189,18 @@ def sizes():
     return "\n".join(rows)
 
 
+def zero_marks_in_a_plate(W, H, laid):
+    """The zero marks that are not in the waste."""
+    return [(x, y) for x, y in ZERO
+            if min(x, y, W - x, H - y) < 2 * ZERO_HOLE or any(a - ZERO_HOLE < x < a + w + ZERO_HOLE and b - ZERO_HOLE < y < b + h + ZERO_HOLE for _, a, b, w, h, _ in laid)]
+
+
 def faults():
     """What would spoil a sheet: a plate missing, two too close, a plate in the clamps' margin, a hole too small to cut or left with too little to finish."""
     bad = []
     for material, laid in plan().items():
         W, H = sheets.BUY[material][0]
-        bad += [f"{material}: the zero mark at {x}, {y} is not in the waste" for x, y in ZERO
-                if min(x, y, W - x, H - y) < 2 * ZERO_HOLE or any(a - ZERO_HOLE < x < a + w + ZERO_HOLE and b - ZERO_HOLE < y < b + h + ZERO_HOLE for _, a, b, w, h, _ in laid)]
+        bad += [f"{material}: the zero mark at {x}, {y} is not in the waste" for x, y in zero_marks_in_a_plate(W, H, laid)]
         have = Counter(base(n) for n, *_ in laid if "extra_" not in n)
         want = {n: c for n, (m, c) in mf.CUTS.items() if m == material}
         if have != want:

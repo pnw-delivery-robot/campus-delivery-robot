@@ -179,7 +179,7 @@ def splash_covers():
     pi -= box(64, 3 * t, 2 * 24, px, y0, floor)                 # cables out towards the cart's middle: 64 wide, 24 high, open below
     pi -= box(3 * t, 30, 2 * 12, x0, c["layout"]["dcdc_5v"]["at"][1], floor)      # the 12 V wire in, at the rear
     pi -= box(3 * t, 40, 2 * 12, x1, (y0 + y1) / 2, floor)      # the wires to the curb sensors and the IMU, at the front
-    for sgn, x in ((1, x1), (-1, x0)):                          # warm air out: windows under the roof, front and rear. Closed at the top, the air under it would be about 46 K warmer than outside (Electrical's sum, 31 Dec 2026)
+    for x in (x1, x0):                                          # warm air out: windows under the roof, front and rear. Closed at the top, the air under it would be about 46 K warmer than outside (Electrical's sum, 31 Dec 2026)
         pi -= box(3 * t, y1 - y0 - 6 * t, AIR_OUT, x, (y0 + y1) / 2, floor + high - t - AIR_OUT / 2)
     (lx, ly, _), (sx, sy, sz) = c["layout"]["dcdc_l2"]["at"], c["power"]["dcdc_l2"]["size"]
     l2 = box(sx + 20, sy + 20, sz + 16, lx, ly, floor + (sz + 16) / 2) - box(sx + 20 - 2 * t, sy + 20 - 2 * t, sz + 16, lx, ly, floor + (sz + 16) / 2 - t)
@@ -187,7 +187,7 @@ def splash_covers():
         l2 -= box(3 * t, 16, 2 * 10, lx + sgn * (sx + 20) / 2, ly, floor)
         l2 -= box(3 * t, sy + 20 - 4 * t, 6, lx + sgn * (sx + 20) / 2, ly, floor + sz + 16 - t - 3)
     out = {}
-    (gx, gy, _), (_, gwide, ghigh) = c["layout"]["gnss"]["at"], c["sensors"]["gnss"]["place"]
+    (_, gy, _), (_, gwide, ghigh) = c["layout"]["gnss"]["at"], c["sensors"]["gnss"]["place"]
     (rx, ry, _), (sx, sy, sz) = c["layout"]["radio_stop"]["at"], c["power"]["radio_stop"]["size"]
     x0, x1, high = rx - sx / 2 - 18, rx + sx / 2 + 6, max(ghigh, sz + 8)            # 14 mm for the five wires behind the radio board's terminals; 2 mm of air elsewhere
     y0, y1 = gy - gwide / 2, ry + sy / 2 + 6                                        # one cover over the GPS board and the radio board beside it: two until 31 Dec 2026

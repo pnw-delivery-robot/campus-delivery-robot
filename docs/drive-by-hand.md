@@ -38,7 +38,7 @@ Before hands go into the box: red button in, **amber lamp off,** main switch off
 The remote stop is only a drawing. Until it is built and tried, **the cart does not drive itself** (Jih, 30 Dec 2026, [D-036](../log/DECISIONS.md)): it would go on when the gamepad is
 lost. A person may drive it by hand before that, because then a lost gamepad stops it, in simulation within 0.3 m. Three conditions:
 
-1. **First on blocks, all wheels in the air:** hold the stick, then take the pad's radio away (pull its battery, or wrap it in foil). The real wheels have to stop. Not before that on the ground.
+1. **First on blocks, all wheels 1 to 3 cm in the air** (higher, and the curb sensors never find the ground and nothing turns): hold the stick, then take the pad's radio away (pull its battery, or wrap it in foil). The real wheels have to stop. Not before that on the ground.
 2. **On the ground only with the gamepad.** The keyboard's guard against late key presses was only tried with a pretend laptop ([below](#keys-that-come-late)).
 3. **A marked bridge stands in for the remote stop's contact**, because without it the motors get no power. While it is in, nobody presses Start or R, and nobody starts the wheels
    with `remote_stop:=true`: without those words they obey only a person ([how](../cart_base/README.md#without-the-remote-stop-only-a-person-drives)), but they believe them. It comes out when the remote stop goes in.

@@ -136,9 +136,11 @@ Also to saw:
 - one strip 96 x 18 mm from what is left of the 3/4 x 1/16 in angle, two 5.5 mm holes 76 mm apart, 9 mm from its long edges: it lies under the 2D LiDAR's stool;
 - 168 mm of 1-1/4 x 1-1/4 x 1/8 in angle: two 84 mm pieces, four 5.5 mm holes each, for the anti-tip arms. All 18 mm from the outer corner; from the piece's lower end, one leg (to the web) at 28 and 72 mm, the other (to the arm) at 12 and 52 mm. The second piece is the mirror image;
 - **the bucket's two angles**: 3/4 x 3/4 x 1/16 in, 398 mm long each. On each, cut the upright leg away for 19.5 mm at both ends, so the flat leg lies on the rails and the upright one hangs between them;
-- **the two anti-tip wheels**: two discs 22 mm wide from the 2 in acetal rod. Find the middle with a centre square, drill 8 mm **on the drill press, the disc flat on its table**; a crooked hole makes the wheel wobble;
+- **the two anti-tip wheels**: two discs 22 mm wide from the 2 in acetal rod, **the rod clamped in a vise or a V-block for the saw: round stock held by hand rolls into the blade.** Find the middle with a centre square, drill 8 mm **on the drill press, the disc flat on parallels in its vice, never held by hand**; a crooked hole makes the wheel wobble;
 - **two rings from the corrugated sheet's offcuts,** 136 mm across, 60 mm hole: they close the drive wheels' openings from inside;
 - sleeves from the thin tube, see the end of the screw list.
+
+**At the saw, the drill press and the waterjet: safety glasses, sleeves and hair tied back, and no gloves near anything that turns.** Clamp every piece; a plate held by hand spins with the drill.
 
 ## Drill and tap
 

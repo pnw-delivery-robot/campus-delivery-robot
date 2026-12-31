@@ -14,7 +14,7 @@ You need: digital calipers, a luggage scale, a phone, a paint marker, hex keys, 
 
 The whole drive side is drawn around this brake. Its maker's drawing (picture dated 23 Aug 2023) says 32 mm long, a D-shaped hole, its own three M4 x 8. **Nobody has measured one.** Both are bought as test parts.
 
-- **You need:** the two SWB-03 brakes, the motor from test 0, the 24 V converter or a bench supply, a needle file, a piece of any 3 mm metal scrap with a 16 mm hole and three M4 threads on a 48 mm circle (not from our own sheet, all of it is laid out), **and four 4.5 mm holes, countersunk on the back, at the corners of a 16 mm square round the same middle:** they hold the motor.
+- **You need:** the two SWB-03 brakes, the motor from test 0, the 24 V converter or a bench supply, a needle file, a piece of any 3 mm metal scrap with a 16 mm hole and three M4 threads on a 48 mm circle (not from our own sheet, all of it is laid out), **and four 4.5 mm holes, countersunk **on the brake's side** so that no head stands proud under the brake, at the corners of a 16 mm square round the same middle:** they hold the motor.
 - **Measure and write down, on both:** its length over everything that sticks out; that the thin 3 mm plate is the side with the screw ends; how far the three screws stick out (we drew 4.0 mm); the flat inside the hub, from the middle (3.1 to 3.3 on the drawing); its two set screws, and that they are 60 degrees apart. Where the wire comes out.
 - **Do:**
   0. **Run it in first:** the maker's 2.0 N.m is a highest value, and a new brake often holds less. Six to eight times, let it slip round once, clamped, slowly, by the tyre (after step 3 of this list), then measure.
@@ -22,8 +22,8 @@ The whole drive side is drawn around this brake. Its maker's drawing (picture da
   2. File the hub's flat about 0.4 mm deeper until the motor's shaft slides in without a hammer. Put the hub on, tighten its two set screws on flats, threadlock. Before that, screw the motor to the back of the scrap plate with four M4 x 10 flat heads: with nothing holding it, it would turn with the shaft and the reading with the brake open would mean nothing. Then slide the brake over the shaft and screw it to the front. Clamp the plate in a vice.
   3. Fix the wheel to the shaft and pull at the edge of the tyre with the luggage scale, along the direction it rolls: **once with the brake open (24 V on), once clamped.** The difference is the brake. Five times each way. Then mist the brake with water and do it again.
   4. Paint a line across hub and shaft. **50 reversals at 2 N.m:** still clamped, pull the tyre to 2.1 kg one way, then the other way; that is one. Fifty of them.
-  5. With its printed cover on, leave it at 24 V for one hour. Measure the coil and the plastic.
-- **Pass:** 32.7 mm long or less; it goes on the filed hub; nothing slips under a difference of **2.1 kg** at the tyre, dry and wet (that is the 2.0 N.m its maker gives, and what holds a loaded cart twice over on a 1:12 ramp); after the 50 reversals the paint line is whole and there is no play; the plastic stays under 70 degrees.
+  5. With its printed cover on, leave it at 24 V for one hour. Measure the coil and the plastic. **Still hot:** write down the current, 0.33 A or more at 24 V (the cart stops itself under 0.30). Off for 5 seconds, then on at 21.8 V: the hub must turn freely. Five times. A brake that opens cold may stay shut warm, and then the motors push against it.
+- **Pass:** 32.7 mm long or less; it goes on the filed hub; nothing slips under a difference of **2.1 kg** at the tyre, dry and wet (that is the 2.0 N.m its maker gives, and what holds a loaded cart twice over on a 1:12 ramp); after the 50 reversals the paint line is whole and there is no play; the plastic stays under 70 degrees; hot, it opens five times out of five.
 - **Fail tells you:** 33 to 34 mm long: it still fits with 38 mm spacers ([`CHANGE-IT.md`](../../../cad/CHANGE-IT.md)). Longer: stop, the drive side must be drawn again. It slips earlier than 2.1 kg: **the brakes hold less than twice the cart's pull; write the number down and tell the project lead, do not lower the target.** Under 1.05 kg two of them do not hold the loaded cart at all. What twice over still allows: at 1.9 N.m 3.7 kg of food instead of 5, at 1.8 2.5 kg, at 1.5 none.
   The hub slips on the shaft: stop, see "One drive side" in [`make/README.md`](make/README.md#one-drive-side). **Do not drill a hole through the shaft:** it is the axle. Too hot: more openings, or no cover.
 
@@ -95,7 +95,8 @@ The shaft is the axle, and goBILDA does not say which steel it is. If it is soft
 
 ## 7. Do the curb sensors see a curb?
 
-- **Do:** put the cart on flat ground and write down the reading for one minute. Roll it slowly to a real curb, by hand.
+- **First a rope** from the lower frame to something solid, too short for a tyre to reach the edge. Red button in, main switch on: one person holds the black "brakes off" button, a second one pushes slowly at the lower frame, a third reads. Nobody stands below the curb.
+- **Do:** put the cart on flat ground and write down the reading for one minute. Roll it slowly towards a real curb, by hand, until the rope stops it.
 - **Then almost along it:** push the cart by hand towards the curb at 5 and at 10 degrees, motors off, left side first, then right side. Each sensor looks 18 degrees outward for this.
 - **Pass:** steady on the flat within 18 mm, and a clear jump before the wheels get to the edge, **also at 5 and 10 degrees: the drop is reported before the tyre reaches the edge.**
 - **Fail tells you:** the jump comes only when a tyre is at the edge: the left and the right block are swapped. A steady reading that is off means the angle is off: about 18 mm for each degree. A jumpy one may be sun; repeat in the shade.
@@ -127,13 +128,13 @@ Two ultrasonic sensors look straight back from under the rear top rail. In simul
 
 ## 7d. Does the heat switch close again? (on the bench, a cup of warm water and a thermometer)
 
-- **Do:** TH1 in a thin plastic bag into water of 55 degrees: it must open at 47 to 53. Let the water cool and write down the temperature at which it closes.
+- **Do:** TH1 in a thin plastic bag into water of 58 degrees: it must open somewhere between 45 and 55, which is what its maker allows. Let the water cool and write down the temperature at which it closes.
 - **Pass:** it opens as said. When it closes is only written on the lid: **under 40 degrees the cart has to stand in the shade or indoors after a hot stop, or it will not start again.**
 
 ## 8. Does it survive a hot car and a rough path?
 
 - **Do:** leave the printed parts bolted to a rail in a sunny car for an afternoon, then repeat test 3 at 5 kg. **After test 13 has passed,** not before (the brakes are locked without power, and nobody holds the release for 500 m): drive it by gamepad over 500 m of the real path
-  with the 230 g stand-in in place of the 3D LiDAR and the 2D one taken off, and look at every paint line.
+  with the 230 g stand-in in place of the 3D LiDAR, the 2D one on (without any LiDAR the cart only creeps) and `lidar3d:=false` at the start, at 0.55 m/s, and look at every paint line.
 - **Pass:** nothing sagged, no paint line broken.
 - **Fail tells you:** sagging: the plastic crept; check the metal sleeves are in. Broken lines: clean the joint, threadlock again, and put that screw on the daily look.
 
@@ -153,7 +154,7 @@ Two ultrasonic sensors look straight back from under the rear top rail. In simul
 
 ## 11. Do the wheels stay straight? (cart on its wheels)
 
-- **Do:** put 5 kg in the bucket. Measure from the floor to the shaft's end, and hold a square against the wheel. Roll it by hand off a 30 mm board ten times. Measure again.
+- **Do:** put 5 kg in the bucket. The 230 g stand-in stands in for the 3D LiDAR. Measure from the floor to the shaft's end, and hold a square against the wheel. For the rolling: red button in, main switch on, one person holds the black "brakes off" button. Roll it by hand off a 30 mm board ten times. Measure again.
   Then push the cart sideways by hand until the wheels slide, ten times, and measure once more: this is the worst load for the motor's shaft. **Push only at the lower side rail, never at the bucket or the top rails:** sliding takes 90 N or more, and at the bucket's rim the cart falls over at about 70 (sums). A second person holds the top side rail on the pusher's side, and nobody stands on the far side. **Last, look with a lamp for cracks round the four screws in each wheel,** and try the screws: 1 N.m, none may have come loose.
 - **Pass:** the wheel leans less than 1 degree (3.5 mm over its height), and nothing changed after the drops and the pushes. Spin the wheel: its rim wobbles less than 1 mm more than before.
 - **Fail tells you:** wobble that was not there before means the motor's shaft bent. **Stop and tell the team:** it needs its own thicker axle. A lean without wobble means a joint slipped.
@@ -170,9 +171,9 @@ Two ultrasonic sensors look straight back from under the rear top rail. In simul
 
 Pressing the E-stop cuts the power, the resistors slow the wheels, and about 0.6 seconds later the two brakes clamp and stay clamped. The same must happen when the battery is dead. Do this only after test 0a, and when Electrical says the stop circuit is ready.
 
-- **Set up:** a 1:12 ramp (8 cm up over 1 m, a sheet of plywood will do), nobody below it, a soft wall at its foot. **A rope from the lower frame to something solid at the top, too short for the cart to reach the end.** One person only holds the rope's
-  spare end, one presses the button.
-- **Do, standing:** cart empty, nose uphill. Press. Put a mark on the ground at a tyre and wait 10 minutes. Then hook the scale on and pull downhill with 2.1 kg. Do it again with the nose downhill, and both again with 5 kg in the bucket, once with the food at the very rear. **Then standing askew, about 35 degrees across the ramp, wet too:** there the weight behind the axle also tries to turn the cart, and only the brakes and the tyres' scrub hold that. On paper 1.7 times by the brakes alone, about 2 with the scrub.
+- **Set up:** a built ramp of 1:12, at least 2 m long and with ground or a wall on both sides, as in test 16; standing tests may use a sheet of plywood, 8 cm up over 1 m, on which the cart has no room to run. Nobody below it, a soft wall at its foot. **A rope from the lower frame to something solid at the top, too short for the cart to reach the end, and visibly slack all the time: a run or a wait in which it goes tight does not count,** the rope held the cart and not the brakes.
+  One person only watches the rope, one presses the button.
+- **Do, standing:** cart empty, nose uphill. Press. Put a mark on the ground at a tyre and wait 10 minutes. Then hook the scale on and pull downhill with 2.1 kg, by a long cord from the side, never standing below the cart. Do it again with the nose downhill, and both again with 5 kg in the bucket, once with the food at the very rear. **Then standing askew, about 35 degrees across the ramp, wet too:** there the weight behind the axle also tries to turn the cart, and only the brakes and the tyres' scrub hold that. On paper 1.7 times by the brakes alone, about 2 with the scrub.
 - **Do, moving:** drive down at 0.2 m/s and press, then 0.4, then 0.6. Mark where it stops. Do it again with 5 kg.
 - **Do, a dead cart:** main switch off, on level ground, empty. One person lifts the front by a rope tied to both ends of the bumper bar and rolls it 5 m on its casters, a second one holds the bucket's rim. Write down how heavy it was (9 to 10 kg on paper).
 - **Do, dead battery:** switch the main switch off instead of pressing, standing and at 0.2 m/s. Release the button at the end: the cart must not start by itself.
@@ -188,7 +189,7 @@ Pressing the E-stop cuts the power, the resistors slow the wheels, and about 0.6
 
 Two small wheels in front catch the cart when it pitches forward (build step 3). This test measures how hard a push it takes, without them and with them.
 
-- **Set up:** flat floor, brakes clamped (E-stop pressed), bucket empty, a folded blanket in front of the cart, **one person ready to catch the mast**. Hook the luggage scale on the rear mast 0.70 m above the floor and pull forward, level, slowly.
+- **Set up:** flat floor, brakes clamped (E-stop pressed), bucket empty, the 230 g stand-in in place of the 3D LiDAR, a folded blanket in front of the cart, **one person beside it ready to catch the mast**. The front post stands in the way of a straight pull: lay a loop of the rope round the rear mast 0.70 m above the floor, one side of it to the left and one to the right of the front post, 3 m long. **The puller stands 2 m or more ahead of the bumper,** out of reach of a falling cart. Hook the luggage scale on there and pull forward, level, slowly.
 - **Do, without the front wheels** (take both wheels off their bolts; the arms and the bar stay on): pull until both casters leave the floor, read the scale, let it down again. Three times. Do not go further: nothing catches it.
 - **Do, with the front wheels:** the same pull. Read the scale when the casters lift, keep pulling until the front wheels are on the floor (8.6 degrees, the casters about 60 mm up), then until the drive wheels start to lift, read again, and let it down. Three times. Then again with 2.5 kg in the middle of the bucket.
 - **Pass:** on paper (`python tools/gen_model.py`, forward_push_on_the_mast; nothing slides, rigid cart): casters lift at **35 N** (3.6 kg on the scale) either way; with the front wheels it then takes **81 N** (8.3 kg) to go over them. With 2.5 kg: 46 N and 95 N (these follow the drawing's weights; `cad/src/docs.py` fails when this line and the model differ).
