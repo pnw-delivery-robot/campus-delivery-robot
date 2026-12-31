@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| State | done, both lines hold; simulation only |
+| State | kept, both lines hold; on by default since 31 December 2026 on Jih's word; simulation only |
 | Who | Claude, for Jih ("i dont want the robot getting stuck or tipped. say 5-10 for every 100 trips", 30 December 2026) |
 | Tool and version | our own position program, changed; no new package |
 | Where it ran | computer only: a quick simulator without ROS for trying things out, and the [trip exam](../../exam/README.md) version 2 for the result. Never on the cart |
@@ -88,4 +88,29 @@ seconds while GPS is gone (4) or wrong (1), and wheels that spin for 4 s while G
 
 **Thrown away:** five smaller rules were taken out again because 16 of 16 test trips ended the same without them.
 
-**Verdict:** kept, behind switches that stay off until Jih says otherwise. What to measure first is in [BLOCKERS](../../log/BLOCKERS.md).
+**Verdict:** kept, behind switches that stayed off until Jih said otherwise, on 31 December (part 3). What to measure first is in [BLOCKERS](../../log/BLOCKERS.md).
+
+## Part 3: switched on
+
+**Jih, 31 December 2026: "Switch 128 on".** `cars_out` and `witnesses` are now true and `unsure_for` is 90 s wherever the programs start. Nothing else about driving changed.
+
+**What it rests on. Simulation only, with the cart as it was drawn before 30 December.** Another agent, who wrote the exam and neither fix, drove 60 new trips (seeds 8300 to 8359) twice: with `main`, and with these three switches and
+the slab edge change of pull request 127.
+
+| 60 trips each | `main` | With both changes |
+| --- | --- | --- |
+| Lost over the position | 26 | **0** |
+| Ended sure of a place more than 1 m wrong | 2 | 0 |
+| Dangerous | 0 | 0 |
+| Arrived | 20 | 34 |
+
+18 trips were cured and 4 newly lost. The slab edge change stays off: it stopped for good at steps down that `main` drives over.
+
+**Still open:**
+
+- **The three switches without the slab edge change have only the 24 pairs of part 2 behind them.** The exam's next run, with the redrawn cart, checks exactly that.
+- **6 of 124 planted faults still end sure of a wrong place** (19 with the switches off): somebody pushes the cart 1.4 m aside, or its wheels spin for seconds, just while GPS is gone or wrong.
+- Whether cars stand where `config/car_parks.json` says, and how long GPS errors last. Nobody has measured either.
+- The Raspberry Pi 5 itself. The load test on a cloud computer passes with the switches on, and they cost nothing that shows ([numbers](2026-12-30-pi5-load.md#again-with-the-position-fix-on)). No Pi has run it.
+
+**To go back:** `cars_out:=false witnesses:=false` for `position.launch.py` and `unsure_for:=30.0` for `navigation.launch.py`. The cart then does exactly what it did before.

@@ -22,10 +22,10 @@ TOO_LONG, STOOD = 1200.0, 120.0                        # s of a whole trip; s wi
 
 @dataclass
 class Switches:
-    """What position.launch.py and navigation.launch.py can turn on"""
-    cars_out: bool = False
-    witnesses: bool = False
-    unsure_for: float = 30.0
+    """What position.launch.py and navigation.launch.py can turn off; on as the programs start by default (cart_navigation/settings.py)"""
+    cars_out: bool = True
+    witnesses: bool = True
+    unsure_for: float = 90.0
 
 
 @dataclass

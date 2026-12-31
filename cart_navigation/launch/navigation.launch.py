@@ -19,7 +19,7 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
-from cart_navigation.settings import for_the_cart
+from cart_navigation.settings import UNSURE_FOR, for_the_cart
 from cart_perception import messages
 
 NAV2 = (("nav2_controller", "controller_server"), ("nav2_planner", "planner_server"), ("nav2_behaviors", "behavior_server"),
@@ -44,7 +44,7 @@ def generate_launch_description():
         DeclareLaunchArgument("use_sim_time", default_value="false"),
         DeclareLaunchArgument("walk_maps", default_value="false"),
         DeclareLaunchArgument("send_route", default_value="false"),
-        DeclareLaunchArgument("unsure_for", default_value="30.0"),       # s the cart stands and waits for a sure position before it calls a person
+        DeclareLaunchArgument("unsure_for", default_value=str(UNSURE_FOR)),
         Node(package="cart_navigation", executable="walk_maps", parameters=[sim], condition=IfCondition(LaunchConfiguration("walk_maps")),
              respawn=True, respawn_delay=3.0),         # a latched map is gone with its sender: a Nav2 that is reset later would never get it
         Node(package="cart_navigation", executable="route_sender", output="screen", parameters=[sim, {"nose": float(foot["x_max"]), "tail": -float(foot["x_min"])}],
