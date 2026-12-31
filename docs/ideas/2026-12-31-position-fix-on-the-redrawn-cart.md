@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| State | position fix: done, all three lines hold; later changes: running |
+| State | done: the position fix, the guard (143) and the distance to parked things (131) hold their lines, the slab edge fix (127) does not |
 | Who | Claude, for Jih, who asked on 29 December 2026 for "a separate agent that did not write the fix" on fresh seeds |
 | Tool and version | our own [trip exam, version 3](../../exam/version3/PASS_LINE.md) |
 | Where it ran | computer only: the trip exam. Never on the cart |
@@ -111,6 +111,42 @@ in all 3,000 against 28.
 
 The interruption: the cloud computer was restarted during the last drive (8539 with the fix). It had no result yet and was driven again from the start.
 
-### The later changes
+### The later changes: the guard, parked things, slab edges
 
-Pull requests 127 and 131 are being driven.
+**Simulation only.** Each alone, against the position fix alone, on the same 40 trips. No trip is dangerous on any side, and none ends sure of a wrong place.
+
+| | Arrived | Cured | Newly lost | Lines |
+| --- | --- | --- | --- | --- |
+| Position fix alone | 21 of 40 | | | |
+| Pull request 143, the guard against driving onto things | 20 | 2 | 3 | **hold** |
+| Pull request 131, more distance to parked things | 21 | 3 | 3 | **hold** |
+| Pull request 127, round slab edges | 17 | 3 | 7 | **line 3 fails** (4 more newly lost than cured, 2 allowed) |
+
+**The guard (143).** The three newly lost trips are edges, not the guard: 8509 and 8515 stopped by the curb sensors before steps down of 34 mm, 8514 stuck at a step up of 27 mm. In 9.2 km it refused a turn 10 times, in three trips, for 35 s
+in all and 5.4 s at most, each time for a thing that the cart had passed and could no longer see. That is 0.25 for each trip; the line was one. None of these ended a trip. It ran without the two ultrasonic sensors at the back. What it is for,
+people and things beside and behind the cart, these trips hardly test, because no trip has the cart backing up. So they show that it does little harm, not that it protects.
+
+**Parked things (131).** Whole trips show neither harm nor gain. With the fix alone only one of the 40 trips had ended at a parked thing or person. Of its three newly lost trips 8514 is an edge, 8505 the false alarm below, and 8532 stood for good
+at 16.6 m with nothing over 14 mm near it.
+
+**Slab edges (127).** It cured 8511 and 8512, steps of 32 and 48 mm on one half of the walk that it went round. (8537 is chance: people.) It lost five by itself: it stood for good before steps up over the whole walk of 24 (8514), 24 (8530), 23
+(8538) and 33 mm (8539), and in 8515 at a corner before a step down of 34 mm on one half. Its limit of 20 mm up is too low here: without it the cart drove over every one of the 26 full-width steps of 20 to 25 mm that it met. In CAD's MuJoCo model the redrawn
+cart, moving, sticks at 7 of 71 full-width steps of 20 to 25 mm, 10 of 67 of 25 to 30 and 31 of 67 of 30 to 35. Where there is no way round, driving at it is better than standing for good up to about 30 mm.
+
+**A false alarm in the position fix.** 8505 (with 127 and with 131) and 8518 (with 127) were lost after 5 m: the position program said "the cart moved, and not by its wheels", stood 90 s and called a person, while it knew its place to 5 cm. It
+happens where GPS has not yet settled at the start. I drove the first 14 m of these two trips again: 0 of 8 times with the fix alone, 1 of 8 with 127, 0 of 8 with 131. So it is rare and comes and goes. None of the 40 whole trips with the fix alone had it.
+
+### Which edges cost the trips
+
+The three runs without 127 (120 drives, 58 lost). 51 were lost at an edge. The same 40 trips are in it three times, so these are not 120 separate cases.
+
+| Height of the edge | Up, whole walk: lost, of those met | Down, whole walk | Up, one half | Down, one half |
+| --- | --- | --- | --- | --- |
+| 15 to 20 mm | 3 of 51 | 0 of 46 | 0 of 16 | 0 of 12 |
+| 20 to 25 mm | 0 of 26 | 0 of 17 | 0 of 3 | 0 of 6 |
+| 25 to 30 mm | 4 of 14 | 0 of 20 | 0 of 5 | 0 of 4 |
+| 30 to 35 mm | **15 of 16** | 4 of 9 | 3 of 3 | 3 of 6 |
+| 35 to 40 mm | 6 of 6 | 5 of 5 | none met | none met |
+| over 40 mm | none met | 3 of 3 | 5 of 6 | 0 of 6 |
+
+**So on the walk every edge over 25 mm is what to look for.** How often they stand there is a guess, and the exam's rule for climbing is fitted on the cart before the redraw.
