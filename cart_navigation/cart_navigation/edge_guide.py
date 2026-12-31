@@ -41,8 +41,7 @@ class EdgeGuide(Node):
         super().__init__("edge_guide")
         self.mount = list(self.declare_parameter("mount", [0.0, 0.0, 0.8, 0.0, 1.8326, 0.0]).value)
         front = self.declare_parameter("front", 0.130).value
-        climbs, drops = self.declare_parameter("climbs", 0.020).value, self.declare_parameter("drops", 0.040).value
-        self.finder, self.marks = SlabEdges(), EdgeMarks(climbs, drops, front)
+        self.finder, self.marks = SlabEdges(), EdgeMarks(front)
         self.odom: deque[tuple[float, float, float, float, float, float]] = deque(maxlen=100)     # t, x, y, heading, v, w
         self.walk: OccupancyGrid | None = None
         self.said, self.last, self.ordered, self.mission = "", None, -math.inf, ""

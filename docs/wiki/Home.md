@@ -5,9 +5,15 @@ Purdue University Northwest (Hammond), first route **SULB → Calumet Hall**, no
 MVP by May 2027: autonomous driving on one route, plus time-sensitive rerouting.
 
 **The goal:** a working robot that tries new technology in the open, documented well enough that anyone can see how it works.
-Read [the goal](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/main/docs/GOAL.md),
-[how the robot works](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/main/docs/how-it-works.md) and
-[the ideas we tested](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/main/docs/ideas/README.md).
+
+| You want to know | Read |
+| --- | --- |
+| why we do this | [the goal](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/main/docs/GOAL.md) |
+| how one delivery works, and what is proven | [how the robot works](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/main/docs/how-it-works.md) |
+| the cart itself, part by part | [the cart, explained](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/main/docs/cart-explained.md) |
+| which tests count, and which become real tests | [how we test](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/main/docs/how-we-test.md) |
+| what is missing and who does it | [what comes next](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/main/docs/roadmap.md) |
+| what we tried | [the ideas we tested](https://github.com/pnw-delivery-robot/campus-delivery-robot/blob/main/docs/ideas/README.md) |
 
 ## Start here
 

@@ -21,6 +21,7 @@ import build123d as bd
 import hybrid_frame as hf
 import make_files as mf
 import sheets
+import waterjet
 from lib import params
 
 REPO = Path(__file__).resolve().parents[2]
@@ -201,6 +202,7 @@ def blocks(parts, allowed):
     b["bars"] = bar_table(parts)
     b["heights"] = heights_table(parts)
     b["sheets"] = sheets.table(sheets.plan())
+    b["waterjet"] = waterjet.table()
     return b, {"stop_nuts": stops, "rail_m": metres}
 
 

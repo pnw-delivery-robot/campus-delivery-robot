@@ -1,9 +1,11 @@
-# Spending plan under a $3,000–4,000 ceiling (2026-12-01)
+# Spending plan
 
-> **Out of date since 29 December 2026.** The cart may cost **3,500 USD in all**, and the list to buy from is [`parts-list.csv`](parts-list.csv):
-> `python tools/budget_check.py` adds it up and fails over 3,500. This page and `order-plan-v4.csv` stay as the record of the plans before.
+> **The budget is $3,500 in all** (29 December 2026), without tax and shipping, because the school buys. Jih decides every purchase.
+> The list to buy from is [`parts-list.csv`](parts-list.csv): `python tools/budget_check.py` adds it up and fails over 3,500.
+>
+> **The plans below are history**, and so is `order-plan-v4.csv`. They were made for the older $3,000 to $4,000 ceiling.
 
-> **Plan v4 is the approved one** (D-017, 2026-12-02): plan v3 plus a forward 3D LiDAR and one corrected price.
+> Plan v4 was approved on 2 December (D-017): plan v3 plus a forward 3D LiDAR and one corrected price.
 >
 > **Do not order the cart's parts from this page.** The drawing has changed since: other wheels and casters, and brakes that are not in this
 > total. As drawn on 24 December the cart comes to about $4,010, of which about $1,130 is guessed:
@@ -90,7 +92,7 @@ About $943 stays under the $4,000 ceiling. The candidates listed under plan v2 s
 
 Decided by Jih (co-lead) on 2026-12-02, drafted by Claude. Prices are the team sheet's unless marked;
 "estimate" means no product is chosen. No shipping or tax (bought through the school). **The team sheet itself
-is unchanged.** Design: `docs/design-v2.md`. Proof for the base and motors: `docs/reports/2026-12-02-base-sizing/`.
+is unchanged.** Design: `docs/reports/2026-12-02-bare-bones-design/README.md`. Proof for the base and motors: `docs/reports/2026-12-02-base-sizing/`.
 
 | Team line | Items | Cost |
 | --- | --- | --- |
@@ -108,7 +110,7 @@ About $1,151 stays under the $4,000 ceiling. It is not allocated. Candidates, no
 | Option | Cost | Why |
 | --- | --- | --- |
 | A pair of goBILDA 5203 50.9:1 motors | $109.98 | same mounting; about 1.2 m/s instead of 0.85 once the lip survey and first drives are in (Claude's recommendation) |
-| Our own GPS base station: second ZED-F9P + antenna, plus a 915 MHz serial radio pair | $344.95 + radios (price not checked) | corrections with no internet (`docs/design-v2.md`) |
+| Our own GPS base station: second ZED-F9P + antenna, plus a 915 MHz serial radio pair | $344.95 + radios (price not checked) | corrections with no internet (`docs/reports/2026-12-02-bare-bones-design/README.md`) |
 | A gamepad | about $30, estimate | manual driving; any Xbox or PlayStation pad the team already owns works |
 | Rear camera | $30 | nothing looks behind the cart now |
 | A 3D LiDAR | not priced | later research |
