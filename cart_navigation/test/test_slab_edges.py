@@ -108,7 +108,7 @@ def test_a_low_edge_is_nothing(height):
     assert len(walls(step(height, left=.2))) == 0
 
 
-@pytest.mark.parametrize(("height", "patience"), [(.022, 8), (-.026, 8), (.045, 20), (-.040, 20)])
+@pytest.mark.parametrize(("height", "patience"), [(.022, 8), (-.026, 8), (.045, 10), (-.040, 10)])
 def test_without_a_way_it_drives_over_it_after_all_and_waits_longer_at_a_high_one(height, patience):
     marks, edge = EdgeMarks(front=.13), step(height, left=.2)
     there = [len(walls(edge, stuck=True, marks=marks)) > 0 for _ in range(5 * patience + 5)]
@@ -119,7 +119,22 @@ def test_without_a_way_it_drives_over_it_after_all_and_waits_longer_at_a_high_on
 def test_the_wall_comes_back_when_lifting_it_gave_no_way():
     marks, edge = EdgeMarks(front=.13), step(.022, left=.2)
     there = [len(walls(edge, stuck=True, marks=marks)) > 0 for _ in range(150)]      # 30 s behind somebody who stands in the way
-    assert there[0] and not there[45] and there[80] and not there[-35] and there[-1]
+    assert there[0] and not there[45] and not there[75] and there[90] and not there[-15]
+
+
+def test_short_orders_in_between_do_not_keep_the_wall_for_ever():
+    """The planner finds a gap that the controller can't drive: 4 s without a way, 2 s of orders, and so on"""
+    marks, edge = EdgeMarks(front=.13), step(.045, left=.2)
+    there = [len(walls(edge, stuck=k % 30 < 20, marks=marks)) > 0 for k in range(100)]
+    assert all(there[:60]) and not any(there[-20:])
+
+
+def test_an_edge_it_goes_over_is_no_wall_again_when_the_cart_turns():
+    marks, askew = EdgeMarks(front=.13), step(.022, left=.2, normal=math.radians(30))
+    for _ in range(45):
+        walls(askew, stuck=True, marks=marks)
+    marks.walls([askew], (0.0, 0.0, -.4), lambda p: np.abs(p[:, 1]) < 1.35, False, .2)
+    assert not len(walls(askew, marks=marks))
 
 
 def test_a_stop_for_a_person_lifts_no_wall():
@@ -133,12 +148,12 @@ def test_an_edge_that_turns_out_to_cross_the_whole_walk_is_no_wall_any_more():
     assert len(walls(e, marks=marks))
     e.level_left = e.level_right = False
     assert len(walls(e, marks=marks))                  # only hidden for a moment
-    e.left = 1.2
+    e.y, e.left, e.right = .3, .2, -1.6                 # its end is .3 m farther, and so is the middle it is measured from
     assert not len(walls(e, marks=marks))
 
 
 def test_no_new_wall_right_in_front_of_the_bumper_or_along_the_way():
-    assert len(walls(step(.045, left=.2, x=.30))) == 0 and len(walls(step(.045, left=.2, normal=math.radians(70)))) == 0
+    assert len(walls(step(.045, left=.2, x=.90))) == 0 and len(walls(step(.045, left=.2, normal=math.radians(70)))) == 0
 
 
 def test_beside_the_edge_the_cart_has_room_with_the_planners_margins():

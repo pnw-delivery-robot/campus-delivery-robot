@@ -1,163 +1,87 @@
 # Can the cart steer round the edges between slabs?
 
-30 December 2026. **Simulation only, not tested on hardware.** It is off: `slab_edges:=true` switches it on. Nothing that stops the cart was changed.
+30 December 2026, rewritten on 31 December after the trip exam's 40 trips. **Simulation only, not tested on hardware.** It is off: `slab_edges:=true` switches it on. Nothing that stops the cart was changed.
 
-In the [trip exam](../2026-12-30-trip-exam/README.md) raised and sunken slabs ended 23 of 100 trips, more than anything else. Jih, 30 December: "i dont want the
-robot getting stuck or tipped".
-
-> **Repaired on 31 December.** Sixty whole trips driven by somebody else showed a fault in the first version: it stopped for good at steps down that the cart takes. The
-> tables here are the first version's; what changed, with its own numbers, is under [Steps down, repaired](#steps-down-repaired-31-december).
+Raised and sunken slabs end more of the [trip exam's](../2026-12-30-trip-exam/README.md) trips than anything else. Jih, 30 December: "i dont want the robot getting stuck or tipped".
 
 ## The answer
 
-Yes, where part of the walk is level. That was 6 of the 23 lost trips. In 11 more the edge covers the whole walk and is too much for the cart: it now stops short of it and calls a
-person. Those trips still fail, but no wheel is stuck. Five are smaller edges over the whole walk, which it meets as before, and one is a fault of the exam (below).
+**Where level walk lies beside the edge, yes. Where the edge crosses the whole walk, no program can help,** and trying to was a mistake.
 
-| Where the exam's trips were lost | Today's code | With the edges |
-| --- | --- | --- |
-| Edge on part of the walk, 6 places: got past it | 1 of 18 drives | **24 of 24** |
-| The same drives: arrived 20 m further on | 1 of 18 | 21 of 24 |
-| Edge over the whole walk, too high or too deep, 12 places, one drive each | 11 ended at the edge, most of them on top of it; 1 arrived | **12 of 12 stopped with the wheels 1.0 to 4.0 m before it** and called a person |
-| 32 places where the exam's trip had gone well | 26 of 32 arrived | 24 of 32 arrived |
+| Fresh stretches of 26 m, each driven once with and once without | Without: arrive | With: arrive | Won, lost |
+| --- | --- | --- | --- |
+| 24 edges of 22 mm and more on half of the walk | 16 | **20** | 5, 1 |
+| 14 steps up of 18 to 42 mm over the whole walk | 10 | 9 | 1, 2 |
+| 12 stretches without such an edge | 8 | 9 (no false wall) | 1, 0 |
+| 29 more edges on half of the walk, before the last repairs | 18 | 21 | 4, 1 |
 
-The twelfth place is trip 7185, which the exam counts as "no way through" beside a parked object; it is a step of 58 mm. The one that arrived with today's code is a step down of 33 mm (trip
-7163), near the limit of what the curb sensors call a drop. There the new program gives up a trip that can go well.
+At the 53 edges on half of the walk the cart got stuck at 13 without the program and at 3 with it. **On whole trips that is worth about 5 of 100 trips at most:** a made-up trip has 0.37 such edges. So 40 whole trips can't show it, and no exam was asked for.
 
-The three drives that did not arrive lost their place 14 m after the edge, all in trip 7148, where 73 % of the parked cars had changed. In the last row six
-drives fail either way: they begin in the middle of a trip and lose their place. **One of the other two is a real loss:** the cart waited 30 s before a 25 mm step down that
-it took in the end, came to the next edge, 27 mm up, too slowly and jammed. Today's code took both (trip 7118). The other (7179) had no edge near it: people stood where the
-piece ends, and Nav2 gave up on the last metres.
-
-These are pieces of the exam's trips, 30 m or so around the place, not whole trips, and the program was built while looking at these same trips. The fair
-test is somebody else's, on fresh seeds from 7200 on.
+**Advice: leave it off and stop working on it** until the route walk finds an edge over 20 mm with level walk beside it.
 
 ## What it does
 
-1. **Finds the step.** The 3D lidar's points of the last 5 s are laid on each other with the wheels' help. Along many lines across the way it asks: does the ground
-   on the far side lie higher or lower than on the near side? Averaging makes 2 cm visible under 1.2 cm of noise. It sees a step from about 1.5 cm, 3 to 4 m ahead.
-2. **Decides.** An edge with level walk beside it becomes a wall for the planner, so the cart passes on the level side. An edge the cart cannot take becomes a wall
-   even if nothing is free beside it: the planner finds no way and a person is called, metres before a wheel stands against it. An edge it can take, over the whole
-   walk, is no wall.
-3. **Gives way.** If something else blocks the level side and Nav2 finds no way for 8 s, the walls of edges it can take go for 6 s.
+1. **Finds the step.** The 3D lidar's points of the last 5 s are laid on each other with the wheels' help. Along many lines across the way it asks: does the ground on the far side lie higher or lower than on the near side?
+   Averaging makes 2 cm visible under 1.2 cm of noise. It sees a step from about 1.5 cm, 3 to 4 m ahead.
+2. **Decides.** An edge with 0.95 m of level walk beside it, seen by the lidar and on the walk map, becomes a wall for the planner, so the cart passes on the level side. From 16 mm up and 20 mm down. Every other edge is nothing, however
+   high: the cart meets it as it does without this program.
+3. **Gives way.** If Nav2 finds no way for 8 s, the walls go for 6 s, those of edges over 30 mm after 10 s. If that gives it a way, it drives over the edge, as it would have without the program. A short order in between doesn't start the
+   count anew. No new wall appears less than 0.8 m before the bumper: the cart would have no run-up left if it goes over the edge after all.
 
-The walls go to the planner's and the controller's maps and nowhere else. The collision monitor and the safety monitor never hear of them.
+The walls go to the planner's and the controller's maps and nowhere else. The collision monitor and the safety monitor never hear of them. If the program dies, Nav2 stops the cart after 2 s and the program starts again.
 
-What the cart takes at its usual speed is a setting, `edge_climbs`. **These drives were made with the exam's cart, the one before 30 December's redraw: 28 mm up.** CAD's
-simulation gives the redrawn cart 20 mm, so that is what the program starts with now. That cart will go round more edges, and call a person at more of them. It was not driven
-here. Down it was 24 mm for both. That was wrong: see the next part.
+## What the cart climbs
 
-## Steps down, repaired (31 December)
+From 1,500 random steps up in CAD's MuJoCo model of the redrawn cart, driven by the author of the trip exam. Edge over the whole walk, up to 40 degrees askew: how many stuck.
 
-The trip exam's author drove 60 fresh whole trips with this program and the position fix, old cart, against the main of that day ([pull request
-127](https://github.com/pnw-delivery-robot/campus-delivery-robot/pull/127)). 34 arrived, 20 without. But 15 ended stopped short of an edge, and at five of those, steps down of 25 to 32 mm,
-the other side simply drove over.
-
-**What was wrong:** one limit of 24 mm for steps down, taken from what the curb sensors might call a drop. It is not what the cart can take, and the curb sensors do their own stopping.
-
-**The limits now,** for the redrawn cart in `params/cart.yaml`, simulation only:
-
-| | Limit | Why |
-| --- | --- | --- |
-| Step up | 20 mm (`edge_climbs`), as before | casters, small front wheels and drive wheels jam above it ([CAD's drives](../2026-12-30-cad-buy-once/tipping_and_edges.md#slab-edges)) |
-| Step down over the whole walk | **40 mm** (`edge_drops`), was 24 | see the next table |
-| Step down that ends on the walk, no room beside it | 24 mm, as before | one side stands low, the other high: of 240 drives for each height 3 to 20 in 100 hung at the low part's border, at any height |
-| Step down into a sunken slab or a gutter that comes up again by more than 18 mm | 20 mm | it would roll in and not get out |
-
-Driven off a step in MuJoCo ([`steps_down.py`](steps_down.py)): slopes to 1:12, 40 degrees askew, grip 0.4 to 0.9, 5 kg of badly placed food, hard braking with the wheels
-on both sides of the edge and on again from a stand, two hardnesses of contact.
-
-| Step down | Got off it | Largest tilt |
-| --- | --- | --- |
-| 15 to 40 mm | 1,200 of 1,200 | 8 degrees |
-| 50 mm | 200 of 200 | 10 degrees |
-| 60 mm | 163 of 200, the rest hung at it | 12 degrees |
-| 80 mm | 111 of 200, the rest hung at it | 17 degrees |
-
-None tipped. In a second set with everything bad at once (1:12 downhill, badly placed food, hard braking) 40 mm gave 9 degrees. The cart before the redraw does the same.
-
-**It must not roll into a hole.** The first checker found that: the ordinary sidewalk slab that has sunk by 3 cm. The cart rolls in and hangs at the far edge. So `sunken.py` asks, once a step down is
-found, whether a step up behind it is needed to explain the ground. A ramp explains it better? Then it is none.
-
-| Made-up drives with rough, sloping ground and people ([`sunken_drives.py`](sunken_drives.py)) | |
-| --- | --- |
-| Slabs sunk by 27 to 40 mm, 0.3 to 2.5 m long: a wall until the end | 62 of 65 |
-| Single steps down of 22 to 38 mm: no wall | 99 of 100 |
-
-**In the whole chain,** with Nav2 and the exam's people and sensors, pieces of about 20 to 35 m:
-
-| | Today's code | This, before the repair | Now |
+| Step up | At 0.55 m/s | At 0.3 m/s | From a stand |
 | --- | --- | --- | --- |
-| The 9 stretches of the 60 trips where it stopped at a step down (the exam's cart): got past | not driven in pieces | 0 of 9 | **8 of 9,** 16 of 16 drives; the ninth loses its place before the step |
-| 20 fresh steps down of 22 to 49 mm over the whole walk (redrawn cart): arrived | 14 | 6 | **14** |
-| 16 more, 22 to 36 mm | 11 | not driven | **11** |
-| 10 fresh steps, up or down, on one half of the walk: arrived | 8 | not driven | 8 |
-| 6 sunken slabs of 28 to 33 mm, 1 to 2 m long | 4 hung at the far edge, 1 got over, 1 stopped before it | not driven | **5 stopped before it,** 1 rolled in |
+| 10 to 20 mm | 0 of 83 | 0 of 44 | 1 of 70 |
+| 20 to 22 mm | 0 of 14 | 1 of 8 | 7 of 19 |
+| 22 to 25 mm | 0 of 31 | 6 of 18 | 4 of 20 |
+| 25 to 30 mm | **0 of 51** | 10 of 16 | 22 of 32 |
+| 30 to 35 mm | 12 of 46 | 19 of 21 | 30 of 38 |
+| 35 to 40 mm | 29 of 47 | 28 of 28 | 37 of 39 |
 
-**What still stops it, of the 15 trips.** Six are steps up of 31 to 58 mm over the whole walk: 8315, 8317, 8319, 8328, 8352, 8358. **No steering saves those.** Four are too high for that cart at any speed, the
-other two are a matter of luck with the grip. They need a smoother route or a person. The other nine were eight steps down and one that was not there: two crossing edges, 20 mm up and 15 down, read as one of 33 mm.
-Eight of these nine are passed now, among them two edges that cross, 43 mm together (8311). The ninth is 8309.
+**So the limit is a speed, not only a height:** 30 mm at full speed, 20 mm at 0.3 m/s or from a stand. Standing still before an edge, as the version before did, is the worst way to meet it. In the exam the casters come to an edge at 0.3 to 0.5 m/s,
+because the drive wheels have just lost speed on it. In 40 trips three of the ten carts that stuck fast came at about 0.2 m/s.
 
-**Not touched:** the curb sensors' drop-off stop, the safety monitor, the collision monitor. Above about 34 mm the curb sensors often stop the cart at a step down, with this program or without.
+## What was thrown away
 
-**Who tried to break it:** two more agents. The first found the sunken slab and that a step of 60 mm can hang the cart on hard ground (40 keeps its margin). In about 3,000 drives nothing tipped it but
-shoves of 100 N. The second made the check for sunken slabs miss 38 of 100 on rough, askew ground and see one in short ramps; both are repaired, with its own drives as the measure.
+| | What happened |
+| --- | --- |
+| **Standing before an edge that is too high for the cart,** and calling a person | On the exam's 60 and 40 whole trips it stood for good before edges that the cart gets over: first steps down of 25 to 32 mm, then, with that repaired, steps up of 21 to 33 mm. A trip that ends before an edge is as lost as one that ends on it. 17 of 40 trips arrived, 21 without the program |
+| Limits for what the cart takes, up and down | Not needed when nothing is refused. The step down it can take is 50 mm: 1,400 of 1,400 simulated drives, none tipped; at 60 mm 37 of 200 hung |
+| A check for sunken slabs that the cart rolls into and can't leave | The same: it only helped to refuse. It saw 62 of 65. Commit `afea50b` has it |
+| Meeting an edge squarely through a "gate" | An attacker's drives stopped at it in 17 of 18, and it gained nothing in 15 |
 
-**Still wrong:** a sunken slab longer than 2.5 m is seen only from inside. One of six in the whole chain was seen too late. A ramp of 30 cm or shorter behind a step looks like a step up. A half step with less than 0.5 m of level
-walk beside it counts as a whole one.
-
-## What was tried
+## Finding edges
 
 | | Result |
 | --- | --- |
-| Finding edges: 136 made-up drives with the exam's sensors | 132 right. One 30 mm edge is a wall by design; three times a wall was invented just behind an edge of 40 to 48 mm |
+| 136 made-up drives with the exam's sensors | 132 right. One 30 mm edge was a wall by the rule of that day; three times an edge was invented just behind one of 40 to 48 mm |
 | Drives without any edge, past ramps, bins and bicycles | no wall in 48 |
-| An edge the cart cannot take, over the whole walk | stopped short of it in 40 of 40 made-up drives |
-| Meeting an edge squarely through a "gate" | **thrown away:** an attacker's drives stopped at it in 17 of 18, and it gained nothing in 15 |
+| The 6 places where the first exam lost trips at an edge on part of the walk (30 December, first version) | past it in 24 of 24 drives, today's code in 1 of 18 |
 
-## Three lost trips that say nothing about the cart
+**Who tried to break it, 30 December:** two agents who had not written it. What they found and what still holds: somebody who stands on the level side for 9 s made the cart drive over the edge in 9 of 10, then 1 of 10 (not driven again since); a board that is taken
+away left its wall, now gone in 2 of 2; a stone 6 cm high closed a walk with a metre free beside it in 11 of 16, now 0 of 16.
 
-While looking for causes, a fault in the exam's made-up campus turned up. It draws a lifted slab as one straight board.
-
-- **Trips 7131 and 7192:** the board reaches over the top of a kerb ramp and hangs in the air, up to 5 cm over the ground that the wheels feel. The sensors see its end as a drop, rightly.
-- **Trip 7137:** two boards lie over each other. The wheels climb both, 45 mm; the sensors see one, 28 mm.
-
-The exam is frozen and stays as it is. In its next version the boards have to follow the ground.
-
-## Who tried to break it
-
-Two agents who had not written it. The first broke a good deal. The worst four, repaired and tried again with its own scripts:
-
-| What broke | Before | Now |
-| --- | --- | --- |
-| Someone stands in the way for 9 s, then the cart drives over the edge after all | 9 of 10 | 1 of 10 |
-| A board is taken away and its wall stays | stayed | gone, 2 of 2 |
-| A stone 6 cm high closes a walk with a metre free beside it | 11 of 16 | 0 of 16 |
-| The program dies and its last walls stay for good | stayed | Nav2 stops the cart after 2 s, the program starts again |
-
-The second found nothing that weakens a stop, and three small faults: an edge read too low at first stayed no wall, one read too high at first stayed a wall, and
-a crash when no ground is in sight. They are corrected and are tests now. It also compared Nav2's settings with the switch off: the same as before, to the byte.
+**31 December:** a third agent attacked the new rule by reading and small scripts. The worst find: any short order of Nav2 began the count anew, so a wall could stay for minutes; two of the drives show 41 s. Also a high edge's wall
+that lasted longer than `route_feed` waits near the end of a route, walls that came up 0.2 m before the bumper, room beside an edge that was believed after it was gone, and a wall that came back when the cart turned. All five are repaired.
 
 ## What is still wrong
 
-- **Tall steps read 3 to 5 mm low** while the cart drives. An edge of 33 to 36 mm can pass for one it takes.
-- **Uneven paving:** waves of 4 mm (rms) gave no false wall in 14 drives, 6 mm gave some in 3 of 14. None closed the walk. A smooth hump of 5 cm with a slope of 12 to
-  17 % does close it, 4 of 4: a person is called.
-- **Two different steps side by side,** say 60 mm up on the right and 35 mm down on the left: only the surer one is told. The cart still stopped a metre short, 3 of 3.
-- A wall that is lifted stays in somebody's shadow until they leave.
-- **Slanted edges it can take** are met as they come. CAD's rule says that costs 0.4 mm of height for each degree over 15.
+- **An edge that isn't there** cost one of the 24: at a sharp bend it found steps of 17 to 25 mm down that no slab makes, went round them and met the real edge askew.
+- **An edge over the whole walk can look like half of one** for a moment. In one of the 14 the cart slowed down for it, came to the 32 mm step at 0.26 m/s and stuck; without the program it came at 0.41 m/s and got over.
+- **A second step close by hides the level side.** One of the 24 was never marked, with a step of 12 mm 1.1 m before it. The cart got stuck there, with and without the program.
+- **Edges over the whole walk** are most of what stops the cart: 0.74 steps up of 18 to 42 mm on each made-up trip, against 0.37 edges of 22 mm and more on half of the walk. They need a smoother route, a person, or a cart with bigger wheels.
+- **Tall steps read 3 to 5 mm low** while the cart drives.
+- **Uneven paving:** waves of 6 mm (rms) gave a false wall in 3 of 14 drives. With level walk beside it the cart goes round nothing, else it waits 8 s.
+- **Two different steps side by side,** say 60 mm up on the right and 35 mm down on the left: only the surer one is told.
 - It takes 22 ms for each turn of the lidar here, 0.12 to 0.35 s on a Raspberry Pi 5 by estimate. **Never measured on a Pi.**
 
 ## What the simulation flatters
 
-The slabs are perfectly flat, the lidar's noise has no bias, and the pavement has no real roughness. How high real edges stand on the route nobody has measured; the
-exam's heights are guesses. **The Unitree L2 was never tried on a real 2 cm step. That test comes before this is switched on:** put the lidar on a table 0.8 m up,
-a 2 cm board on the floor 3 m ahead, and look at `/nav/edges_seen`.
-
-## Do it again
-
-```bash
-cd cart_navigation && python -m pytest -q test/test_slab_edges.py
-python docs/reports/2026-12-30-slab-edges/sunken_drives.py slab 600 635     # from the repository's top folder
-# RUN: the exam's recorded trips. CHECKOUT: with slab_edges "true" and edge_climbs "0.028" as defaults in navigation.launch.py, for the exam's cart
-bash exam/quick.sh RUN --out OUT --repo CHECKOUT --jobs 2 --trips 7102 7115 7124 7135 7144 7148
-```
+The slabs are perfectly flat, the lidar's noise has no bias, and the pavement has no real roughness. How high real edges stand on the route nobody has measured; the exam's heights are guesses. **The route walk answers that for less than any
+of this:** if no edge over 20 mm stands on it, this program is not needed. **The Unitree L2 was never tried on a real 2 cm step.** That test comes before this is switched on: put the lidar on a table 0.8 m up, a 2 cm board on the floor 3 m
+ahead, and look at `/nav/edges_seen`.
