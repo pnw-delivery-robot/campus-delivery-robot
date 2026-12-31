@@ -69,6 +69,7 @@ KERB_MM = 150.0
 RAMP_AIR_MM = 8.0        # least air under the anti-tip wheels at the foot of that ramp: chosen (the review found 8 at a 12 % ramp)
 PLANE_GAP_MM = 30.0      # least height of the 2D LiDAR's plane over anything on the cart, as tools/placement_eval.py
 FOAM_LEAD_MM = 15.0      # least foam ahead of every hard part of the front: chosen, the whole strip
+NEAR_FREE_DEG = 40.0     # the near sensors at the back: their maker draws an echo from up to 30 deg off for a pipe, 45 for a board at 0.8 m
 BEAM_MARGIN_DEG = 5.0    # least angle between a sensor's field of view and the anti-tip parts: chosen
 TURNING_GAP_MM = 2.5     # least air round a turning tyre (its soft guard; fingers: finger_gaps), caster or anti-tip wheel: chosen, as TYRE_GAP_MM
 AXLE_STACK = ("pillow_", "axle_", "ring_hub", "screw_blockout", "nut_blockout", "outer_plate", "collar", "shim_collar", "brake", "spacer_", "screw_drive",
@@ -152,6 +153,21 @@ def seen_by_lidar_3d(l3, pts, foam, x_max):
     return {"points_inside_its_view": sum(1 for v in ang if v < 90 - l3["elevation_min_deg"]), "points": len(ang),
             "all_inside_the_footprint": foam.max.X <= x_max + 0.01,
             "note": "the 3D LiDAR looks down on the arms and the bumper; cart_perception drops returns inside params footprint, which now ends at the foam"}
+
+
+def behind_the_cart(p, named):
+    """Is the near sensors' view free: a cone of NEAR_FREE_DEG to every side of each sound face, 400 mm long, no part of the cart in it? The casters end lower, at every angle."""
+    S, inside = p["sensors"]["near"], {}
+    reach = 400.0
+    for i, q in enumerate(S["poses"]):
+        at = [params.mm(v) for v in q[:3]]
+        cone = bd.Plane(origin=(at[0] - 0.5, at[1], at[2]), z_dir=(-1, 0, 0)).location * bd.Cone(8.0, 8.0 + reach * math.tan(math.radians(NEAR_FREE_DEG)), reach, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+        box = cone.bounding_box()
+        for k, s in named.items():
+            if k != f"sensor_near_{i}" and boxes_touch(s.bounding_box(), box, 0.0) and s.distance_to(cone) < 0.01:
+                inside.setdefault(k, []).append(i)
+    proud = {k: round(params.mm(p["body"]["frame"]["x_min"]) - s.bounding_box().min.X, 1) for k, s in named.items() if k in ("mast", "sensor_near_0", "sensor_near_1")}
+    return {"free_to_every_side_deg": NEAR_FREE_DEG, "in_the_view": inside, "behind_the_frame_mm": proud, "pass": not inside and proud["mast"] > max(proud["sensor_near_0"], proud["sensor_near_1"])}
 
 
 def what_the_sensors_see(p, front, foam):
@@ -513,6 +529,8 @@ def main():
     got = strap_room(named)
     note("strap_room", (got, got["pass"]))
     note("board_screws", board_screws())
+    got = behind_the_cart(p, named)
+    note("behind_the_cart", (got, got["pass"]))
     note("finger_gaps", finger_gaps(named, {lbl: next(s for s in leaves(sh) if s.label == "tyre") for lbl, sh in neutral if lbl.startswith("wheel_")}))
     note("stop_button_room", stop_button_room(named))
     note("bucket_stands_on", bucket_stands_on(named))
