@@ -7,6 +7,8 @@ ROS is replaced by a few lines that write down what is published. No real Wi-Fi,
 import json
 import os
 import random
+import select
+import signal
 import subprocess
 import sys
 import termios
@@ -26,7 +28,7 @@ import json, os, time
 log = open(os.environ["PUBLISHED"], "a", buffering=1)
 class Publisher:
     def __init__(self, topic): self.topic_name = topic
-    def publish(self, m): log.write(json.dumps([time.monotonic(), self.topic_name, m.linear.x if hasattr(m, "linear") else None]) + "\\n")
+    def publish(self, m): log.write(json.dumps([time.monotonic(), self.topic_name, *([m.linear.x, m.angular.z] if hasattr(m, "linear") else [None, None])]) + "\\n")
 class Node:
     def create_publisher(self, kind, topic, queue): return Publisher(topic)
     def destroy_node(self): pass
@@ -86,6 +88,13 @@ def test_a_link_that_gets_slow_stops_and_needs_the_keys_let_go():
     assert len(link.run(LET_GO + .2).run(1, b"w").drove) > n + 15
 
 
+def test_keys_a_third_of_a_second_apart_are_not_let_go():
+    k = Keys()
+    for i in range(30):
+        k.ask(i * .3, lambda q: True)
+        assert k.read(b"w" + OK, i * .3) == ""
+
+
 def test_stop_and_quit_are_never_too_late():
     assert Keys().read(b"wW xr\x03X", 5.0) == " x\x03X"
 
@@ -97,6 +106,16 @@ def test_arrow_keys_are_no_letters_however_the_bytes_are_cut(cut):
     k.read(OK, 1.01)
     data = b"\x1b[A\x1b[1;5D\x1bOBw"
     assert k.read(data[:cut], 1.1) + k.read(data[cut:], 1.12) == "w"
+
+
+@pytest.mark.parametrize("before", [b"\x1b", b"\x1b\x1b", b"\x1b[", b"\x1bO"])
+def test_esc_takes_neither_the_answer_nor_the_next_key_with_it(before):
+    k = Keys()
+    k.ask(1.0, lambda q: True)
+    k.read(before, 1.0)
+    k.read(OK, 1.05)
+    assert not k.waiting and k.fresh_to == 1.0
+    assert k.read(b"\x1b", 1.1) + k.read(b" ", 1.2) + k.read(b"\x1b", 1.3) + k.read(b"x", 1.4) == " x"
 
 
 def test_an_answer_nobody_asked_for_proves_nothing():
@@ -161,25 +180,33 @@ def test_who_answers_for_the_laptop(tmp_path):
 
 
 # ---- the real program
+def with_pretend_ros(folder):
+    """The environment for a program that finds ROS in `folder`"""
+    for file, text in ROS.items():
+        (folder / file).parent.mkdir(exist_ok=True)
+        (folder / file).write_text(text)
+    (folder / "published").touch()
+    env = {k: v for k, v in os.environ.items() if k not in ("TMUX", "STY")}
+    return {**env, "PUBLISHED": str(folder / "published"), "PYTHONPATH": f"{folder}:{ROOT / 'cart_perception'}"}
+
+
 class Drive:
     def __init__(self, tmp_path, *options, **laptop):
-        for file, text in ROS.items():
-            (tmp_path / file).parent.mkdir(exist_ok=True)
-            (tmp_path / file).write_text(text)
+        env = with_pretend_ros(tmp_path)
         self.log = tmp_path / "published"
-        self.log.touch()
         self.laptop = Laptop(**laptop)
         self.before = termios.tcgetattr(self.laptop.program)
-        env = {k: v for k, v in os.environ.items() if k not in ("TMUX", "STY")}
-        self.p = self.laptop.start(sys.executable, ROOT / "tools/wasd_teleop.py", *options, stdout=self.laptop.program, stderr=subprocess.PIPE,
-                                   env={**env, "PUBLISHED": str(self.log), "PYTHONPATH": f"{tmp_path}:{ROOT / 'cart_perception'}"})
+        self.p = self.laptop.start(sys.executable, ROOT / "tools/wasd_teleop.py", *options, stdout=self.laptop.program, stderr=subprocess.PIPE, env=env)
         self.wait(1.5)
+
+    def all_sent(self):
+        return [json.loads(line)[1:] for line in self.log.read_text().splitlines()]
 
     def wait(self, seconds):
         """The speeds that it sent meanwhile: (s since then, m/s)"""
         began = time.monotonic()
         time.sleep(seconds)
-        return [(t - began, v) for t, topic, v in map(json.loads, self.log.read_text().splitlines()) if t >= began and topic == "/cmd_vel_key"]
+        return [(t - began, v) for t, topic, v, _ in map(json.loads, self.log.read_text().splitlines()) if t >= began and topic == "/cmd_vel_key"]
 
     def quit(self):
         self.laptop.up, self.laptop.delay, self.laptop.held = True, 0.0, ""
@@ -246,7 +273,7 @@ def test_raw_sends_zeros_while_the_keys_are_late(tmp_path):
     d = Drive(tmp_path, "--raw", delay=1.0)
     d.laptop.hold("w")
     d.wait(3)
-    speeds = [json.loads(line)[2] for line in d.log.read_text().splitlines()]
+    speeds = [forward for _, forward, _ in d.all_sent()]
     assert len(speeds) > 40 and set(speeds) == {0.0}
     assert d.quit()
 
@@ -259,3 +286,126 @@ def test_the_question_waits_for_its_answer():
     k.read(OK, 5.0)
     k.ask(5.0 + ASK_EVERY, lambda q: sent.append(q) or True)
     assert len(sent) == 2
+
+
+def test_esc_does_not_switch_the_keys_off(drive):
+    d = drive(delay=.02)
+    d.laptop.press("\x1b")
+    d.wait(.5)
+    d.laptop.hold("w")
+    assert last_push(d.wait(1)) > .5
+
+
+def test_every_key_does_what_the_help_says(drive):
+    d = drive(delay=.02)
+    asked = {}
+    for key in "wsadqeW":
+        n = len(d.all_sent())
+        d.laptop.press(key)
+        d.wait(.3)
+        asked[key] = next((v, w) for _, v, w in d.all_sent()[n:] if v or w)
+        d.wait(.4)
+    walk, fast = asked["w"][0], asked["W"][0]
+    assert 0 < walk < fast and asked["w"][1] == 0
+    assert asked == {"w": (walk, 0), "s": (-walk / 2, 0), "a": (0, 1), "d": (0, -1), "q": (walk, .6), "e": (walk, -.6), "W": (fast, 0)}
+
+
+def test_space_goes_on_sending_stop_and_a_let_go_key_goes_quiet(drive):
+    d = drive(delay=.02)
+    d.laptop.press("w")
+    d.wait(1.3)
+    assert d.wait(.5) == []
+    d.laptop.press(" ")
+    d.wait(1.3)
+    held = d.wait(.5)
+    assert len(held) > 5 and not any(v for _, v in held)
+
+
+def test_r_lets_the_autopilot_in_and_no_old_key_drives_behind_it(drive):
+    """Before: each R waited 0.1 s, and a W behind a row of them drove 0.9 s after it was pressed"""
+    d = drive(delay=.02)
+    d.laptop.up = False
+    d.laptop.press("rrrrrrrrrw")
+    d.wait(.3)
+    d.laptop.up = True
+    n = len(d.all_sent())
+    assert last_push(d.wait(1)) == 0
+    assert ["/drive/resume", None, None] in d.all_sent()[n:]
+    d.laptop.press("r ")
+    n = len(d.all_sent())
+    d.wait(.5)
+    assert not any(topic == "/drive/resume" for topic, _, _ in d.all_sent()[n:]), "Space takes it back"
+
+
+def test_a_laptop_that_reads_nothing_does_not_hold_up_the_program(drive):
+    """The way to the laptop is full: a question that waits for room would leave the last speed standing"""
+    d = drive(delay=.02)
+    d.laptop.hold("w")
+    d.wait(.5)
+    d.laptop.fill()
+    d.wait(1)
+    sent = d.wait(1)
+    assert not any(v for _, v in sent)
+    d.laptop.press("x")
+    assert d.p.wait(3) == 0
+
+
+def test_ctrl_s_does_not_silence_it(drive):
+    d = drive(delay=.02)
+    d.laptop.press("\x13")
+    d.wait(.3)
+    d.laptop.hold("w")
+    assert last_push(d.wait(1)) > .5
+
+
+@pytest.mark.parametrize("gap", [.01, .05, .1, .2])
+def test_ctrl_c_twice_ends_with_a_stop_and_an_intact_terminal(tmp_path, gap):
+    d = Drive(tmp_path, delay=.02)
+    d.laptop.hold("w")
+    d.wait(.5)
+    d.p.send_signal(signal.SIGINT)
+    time.sleep(gap)
+    d.p.send_signal(signal.SIGINT)
+    d.p.wait(5)
+    d.laptop.hold("")
+    assert termios.tcgetattr(d.laptop.program) == d.before
+    assert d.all_sent()[-1] == ["/cmd_vel_key", 0.0, 0.0]
+    d.laptop.close()
+
+
+@pytest.mark.parametrize("why, laptop", [("tmux", True), ("terminal", False)])
+def test_it_refuses_where_nobody_can_tell_how_old_a_key_is(tmp_path, why, laptop):
+    screen = Laptop()
+    env = {**with_pretend_ros(tmp_path), "TMUX": "/tmp/x"}
+    p = subprocess.run([sys.executable, ROOT / "tools/wasd_teleop.py"], stdin=screen.program if laptop else subprocess.DEVNULL, env=env, capture_output=True, text=True, timeout=20, check=False)
+    screen.close()
+    assert p.returncode == 1 and p.stderr.startswith(("not inside tmux", "this needs a terminal")) and why in p.stderr
+
+
+def test_the_answers_stop_while_the_keys_go_on(drive):
+    d = drive(delay=.02)
+    d.laptop.hold("w")
+    d.wait(1)
+    d.laptop.answers = False
+    assert last_push(d.wait(2)) < .75, "0.5 s and a round or two, not 0.4 s more"
+
+
+def test_a_terminal_that_is_gone_ends_it_with_a_stop(tmp_path):
+    d = Drive(tmp_path, delay=.02)
+    d.laptop.hold("w")
+    d.wait(.5)
+    d.laptop.close()
+    os.close(d.laptop.program)
+    assert d.p.wait(3) == 0
+    assert d.all_sent()[-1] == ["/cmd_vel_key", 0.0, 0.0]
+
+
+def test_late_keys_are_no_commands_for_the_shell(tmp_path):
+    laptop = Laptop()
+    p = laptop.start(sys.executable, "-c", "import time, termios, wasd_teleop as w; old = termios.tcgetattr(0); w.key_by_key(0); time.sleep(1); w.give_back(0, old, w.late_keys.Keys())",
+                     env=with_pretend_ros(tmp_path), cwd=ROOT / "tools")
+    time.sleep(.6)
+    laptop.press("reboot\n")
+    assert p.wait(5) == 0
+    assert not select.select([laptop.program], [], [], .2)[0]
+    laptop.close()

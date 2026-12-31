@@ -12,7 +12,7 @@ from contextlib import suppress
 class Laptop:
     def __init__(self, delay=0.0, answers=True):
         """delay: s each way"""
-        self.delay, self.answers, self.up, self.held, self.shown = delay, answers, True, "", b""
+        self.delay, self.answers, self.up, self.held, self.shown, self.reads = delay, answers, True, "", b"", True
         self.device, self.program = pty.openpty()
         self.to_cart, self.to_laptop, self.lock, self.next_repeat, self.over = deque(), deque(), threading.Lock(), 0.0, False
         for work in (self._read, self._link):
@@ -29,6 +29,19 @@ class Laptop:
         """"" lets go. A held key repeats 30 times a second"""
         self.held = key
 
+    def fill(self):
+        """It reads nothing more, and what is on its way fills the way"""
+        self.reads = False
+        time.sleep(.1)
+        full = os.open(os.ttyname(self.program), os.O_WRONLY | os.O_NOCTTY | os.O_NONBLOCK)
+        os.write(full, b".")            # the read that was already waiting takes this
+        time.sleep(.1)
+        for size in (512, 1):
+            with suppress(BlockingIOError):
+                while True:
+                    os.write(full, b"." * size)
+        os.close(full)
+
     def close(self):
         self.over = True
         with suppress(OSError):
@@ -36,6 +49,9 @@ class Laptop:
 
     def _read(self):
         while not self.over:
+            if not self.reads:
+                time.sleep(.01)
+                continue
             try:
                 data = os.read(self.device, 4096)
             except OSError:

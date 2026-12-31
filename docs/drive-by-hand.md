@@ -92,7 +92,7 @@ short of the end, or use a USB cable, where this rule is off because pulling the
 | DualSense (PS5) over Bluetooth | about $75 | yes, driver in the kernel | 0.35 s by the frozen-pad rule | also has a motion sensor that could serve as a true heartbeat later |
 | Xbox Wireless Controller over Bluetooth | about $65 | needs the `xpadneo` driver built on the Pi, again after kernel updates | 0.35 s by the frozen-pad rule | known pairing and reconnect trouble on some adapters |
 | 8BitDo pad (Bluetooth or its own 2.4 GHz USB dongle) | about $30 to $50 | depends on the pad's mode | Bluetooth: as above; dongle: not known, must be tested | cheapest; the dongle may stay "present" when the pad is off |
-| Laptop keyboard over the Pi's own Wi-Fi | $0 | yes (`tools/wasd_teleop.py` on the Pi, through `ssh`) | told to stop 0.45 s after the last key; no key older than 0.5 s counts | lost Wi-Fi means silence, and silence stops the cart. The laptop's terminal has to answer in time ([below](#keys-that-come-late)); not inside tmux, screen or mosh; no feel for speed |
+| Laptop keyboard over the Pi's own Wi-Fi | $0 | yes (`tools/wasd_teleop.py` on the Pi, through `ssh`) | told to stop 0.45 s after the last key came in; no key older than 0.5 s counts, so at worst about 0.9 s after the press | lost Wi-Fi means silence, and silence stops the cart. The laptop's terminal has to answer in time ([below](#keys-that-come-late)); not inside tmux, screen or mosh; no feel for speed |
 
 Campus Wi-Fi is not a good link between laptop and cart: such networks often keep devices from talking to each
 other, and we have not asked. Use the Pi's own hotspot on 5 GHz (the Pi's one radio chip does Wi-Fi and Bluetooth,
@@ -104,7 +104,7 @@ A key press carries no time. Over slow Wi-Fi one that was let go long ago still 
 `tools/wasd_teleop.py` asks the laptop's terminal "are you there?" ten times a second. The answer comes back in line behind the keys, so a key that follows it can't be older than the
 question. No answer for 0.5 s: the cart is told to stop, and every key but Space and X is thrown away. It drives again by itself once the answers come in time and all keys were let go for 0.4 s.
 
-A round trip of more than about 0.25 s is too slow to drive with. **What it can't see:** a key that sticks; a keyboard paired with the Pi over Bluetooth, where Linux may go on repeating a held key
+A round trip of 0.25 s or more is too slow to drive with: it keeps stopping. **What it can't see:** a key that sticks; a keyboard paired with the Pi over Bluetooth, where Linux may go on repeating a held key
 after the link is gone (read, not tried); a program between the laptop and the cart that answers for the laptop, other than tmux, screen and mosh. Tried with a pretend laptop only.
 
 ## Pair it (Bluetooth), once
