@@ -200,7 +200,7 @@ Tested in code only (`cart_perception/test/test_creep.py`) and with the real pro
 | cable pulled out | stops | plug in, let go, press again |
 | pad battery dies or the pad goes away **while the cart drives itself** | it drives on: the pad was not driving | connect it again, or press the **E-stop** |
 | you steer towards something close | slows down, then stops: that turn is refused (`too-close-to-turn`) | stick straight or the other way |
-| you back towards something the cart has passed, or that the sensors behind hear | slows down, then stops (`too-close-behind`) | drive forward. If nothing stands there: stick to the middle, hold the inch button (A / Cross) for 3 s, then pull back again; it goes on at 0.15 m/s for half a metre |
+| you back towards something the cart has passed, or that the sensors behind hear | slows down, then stops (`too-close-behind`) | drive forward. If nothing stands there: let go of everything, press the inch button (A / Cross) and hold it 3 s without the stick, then pull back again; it goes on at 0.15 m/s for half a metre |
 | you drift towards a curb beside the cart | stops with a gap (`drop-off`) | steer away, or straight back |
 | the hand-drive program crashes | a hand-driven cart is told to stop after 0.3 s; autonomy is shut out after 0.5 s. The keyboard still works in a simulator; on the real cart the wheels need `hand_drive`'s word, so nobody drives ([`cart_base`](../cart_base/README.md#without-the-remote-stop-only-a-person-drives)) | restart the launch file |
 | after a crash and a restart nobody can drive, and `/drive/mode` says nothing | seen when programs were killed hard in the cloud: the new one hung at its start. The cart stays stopped | restart the computer |

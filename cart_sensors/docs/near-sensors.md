@@ -28,14 +28,15 @@ A sensor that says nothing for 0.6 s, or the same number while the cart rolls 10
 at 0.2 m/s at most, and stops for what it remembers. Every sensor gets its settings before the first question and again after each silence.
 
 **What it misses.** Drop-offs. Things under about 15 cm close behind. Boards that stand slanted send the sound away. Thin poles and thick cloth answer weakly: car makers warn of both. A sensor
-with snow, ice or mud on it may say "no echo": wipe it and hold a hand in front of it before each trip.
+with snow, ice or mud on it may say "no echo". So wipe both and **hold a hand in front of each before each trip**: until a sensor has heard something since it was switched on, it counts for
+nothing and the cart backs at 0.2 m/s at most.
 
 **Wires.** RS485: both sensors on the same two wires (white A, yellow B), red 5 V, black 0 V. A 3.3 V converter (Waveshare TTL TO RS485 (C)) sits at the Pi's pins 32 (send) and 33 (receive), with
 `dtoverlay=uart4-pi5` in `config.txt`. Pin 32 resets the right curb sensor today, so that wire moves to pin 12 first and `tof` starts with `reset_right:=18`.
 
 ## Guesses to settle in the first hour with one real sensor
 
-1. **What does it say to open air?** The maker prints no number for "no echo". The program takes 65533 and everything over 1.6 m for it. If it is 0, the program stays silent, which stops nothing and frees nothing.
+1. **What does it say to open air?** The maker prints no number for "no echo". The program takes 65533 and everything from 1.6 to 3.2 m for it; any higher number is a fault and makes it silent. If it is 0, the program stays silent, which stops nothing and frees nothing.
 2. **Does it hear people?** 0.1 to 0.7 m, dry and wet: somebody in a thick winter coat, a child, a dog, a 4 cm pole. Two of three readings must be right, or it does not go on the cart.
 3. How wide is the cone for a leg at 0.3 m and at 0.6 m? The code takes 30 degrees to each side.
 4. Closer than 2 cm: what does it say? The outline that the cart keeps free ends 4 cm behind the sensor.

@@ -105,6 +105,7 @@ def test_it_does_not_forget_what_it_backed_off_from(rolling):
 def test_a_wall_seen_from_four_metres_is_remembered(rolling):
     r = behind(rolling, (4.0, 4.1, -1.0, 1.0, POST))
     backs_until_it_stops(r, most=30.0)
+    assert r.word == "too-close-behind"
 
 
 @pytest.mark.parametrize("pause", ["thumb stays on the button", "said somewhere else"])
@@ -121,6 +122,7 @@ def test_a_pause_is_no_word_that_the_place_is_empty(rolling, pause):
         r.go(4.0)
         r.inch = False
     backs_until_it_stops(r, most=30.0)
+    assert r.word == "too-close-behind"
 
 
 def test_the_ultrasonic_sensors_stop_it_before_what_no_lidar_ever_saw(rolling):
