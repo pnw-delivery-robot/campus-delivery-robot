@@ -7,6 +7,16 @@ at all times, also when it drives itself, so the controller only has to work fro
 faked pad (26 Dec 2026). The red E-stop on the mast cuts motor power and is the only real stop; a pad, a keyboard and a
 laptop button are not.
 
+## Before the remote stop is there
+
+The remote stop is only a drawing. Until it is built and tried, **the cart does not drive itself** (Jih, 30 Dec 2026, [D-036](../log/DECISIONS.md)): it would go on when the gamepad is
+lost. A person may drive it by hand before that, because then a lost gamepad stops it, in simulation within 0.3 m. Three conditions:
+
+1. **First on blocks, all wheels in the air:** hold the stick, then take the pad's radio away (pull its battery, or wrap it in foil). The real wheels have to stop. Not before that on the ground.
+2. **On the ground only with the gamepad.** The keyboard's guard against late key presses was only tried with a pretend laptop ([below](#keys-that-come-late)).
+3. **A marked bridge stands in for the remote stop's contact**, because without it the motors get no power. While it is in, nobody presses Start or R, and nobody starts the wheels
+   with `remote_stop:=true`: without those words they obey only a person ([how](../cart_base/README.md#without-the-remote-stop-only-a-person-drives)), but they believe them. It comes out when the remote stop goes in.
+
 ## One controller only
 
 The pad is Jih's Flydigi Vader 5 Pro. The cart listens to **one** pad, and a new pad moves nothing until a person has
@@ -204,7 +214,8 @@ Tested in code only (`cart_perception/test/test_creep.py`) and with the real pro
 | you drift towards a curb beside the cart | stops with a gap (`drop-off`) | steer away, or straight back |
 | the hand-drive program crashes | a hand-driven cart is told to stop after 0.3 s; autonomy is shut out after 0.5 s. The keyboard still works in a simulator; on the real cart the wheels need `hand_drive`'s word, so nobody drives ([`cart_base`](../cart_base/README.md#without-the-remote-stop-only-a-person-drives)) | restart the launch file |
 | after a crash and a restart nobody can drive, and `/drive/mode` says nothing | seen when programs were killed hard in the cloud: the new one hung at its start. The cart stays stopped | restart the computer |
-| the safety monitor crashes | **not solved**: nothing tells the motors to stop. The driver code (`cart_base/`) is meant to stop by itself when commands end, but it is connected to nothing and has never run on hardware (`log/BLOCKERS.md`) | **press the E-stop** |
+| the safety monitor crashes | the wheel program (`cart_base/`) stops the wheels when it has heard no command for 0.3 s. Tried with a pretend motor board only | **press the E-stop** |
+| you drive with the laptop's keys and the Wi-Fi is slow | it is told to stop when the laptop has not answered for 0.5 s, and late keys are thrown away ([how](#keys-that-come-late)) | let go of the keys; it drives again once the answers come in time. On the ground use the gamepad |
 | another pad is switched on or plugged in | nothing: it is ignored | |
 | the pad was put in another mode or connected another way | it cannot drive | `tools/check_pad.py` again |
 | the launch file runs twice, so two programs read pads | no pad drives | stop one of them |

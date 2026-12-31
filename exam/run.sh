@@ -7,4 +7,4 @@ mamba="${MAMBA_EXE:-$(command -v micromamba || echo "$MAMBA_ROOT_PREFIX/bin/micr
 if ! "$mamba" run -n cart-sim python -c "import rclpy, small_gicp, vision_msgs" 2>/dev/null; then
     bash "$here/setup.sh"
 fi
-exec "$mamba" run -n cart-sim python "$here/${EXAM_PROGRAM:-run_exam.py}" "$@"
+exec "$mamba" run -n cart-sim python "${EXAM_FOLDER:-$here}/${EXAM_PROGRAM:-run_exam.py}" "$@"
