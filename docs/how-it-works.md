@@ -4,7 +4,7 @@
 What exists is a design, a model of the campus, simulators, and software that has only met pretend sensors.
 
 The cart is two driven wheels, two casters, an open frame and a cargo box. [The cart, explained](cart-explained.md) shows the
-newest drawing, redrawn on 30 December to cost $3,357 of the $3,500 we may spend. It is not ready to build.
+newest drawing, redrawn on 30 and 31 December to cost $3,410 of the $3,500 we may spend. It is not ready to build.
 
 This page is the overview in plain words. Each part links to the page that has the details.
 
@@ -70,7 +70,7 @@ also drive from a Raspberry Pi ([sources](reports/2026-12-02-bare-bones-design/R
 - **Rerouting is not AI.** Andre's method averages how long each stretch of walk took before, per 15 minutes of the day, and compares
   routes with that.
 - **The AI is for a stuck cart.** It chooses between waiting, going round, taking another route or calling the person. It never reverses
-  the cart, because nothing looks behind it. Whatever it picks goes through the safety monitor. It is being tested in simulation only,
+  the cart: the two sensors that look behind it are only drawn. Whatever it picks goes through the safety monitor. It is being tested in simulation only,
   and nothing in this repo does it yet.
 - **Not measured on a real Pi 5: whether it is fast enough** for everything together. On a cloud computer slowed to its likely speed, a recorded trip played back kept every limit and used 1.6 GB, so 4 GB is
   probably enough. The real sensors' drivers were not in it, and the slowdown may be too kind. At the slow end of the estimate the stops were still in time, but the processor was over our limit ([record](ideas/2026-12-30-pi5-load.md)). The old way out was to move Nav2's

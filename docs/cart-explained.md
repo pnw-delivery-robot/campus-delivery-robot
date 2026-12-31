@@ -12,7 +12,7 @@ One page for a new teammate: what it does, why each part is there, and how sure 
 | --- | --- | --- |
 | Size | 757 x 554 x 868 mm | drawing |
 | Weight | 20.6 kg empty (limit 23), 5 kg of cargo | published weights and drawn volumes; about 2.6 kg guessed, the casters alone 2 kg |
-| Price | 3,357 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), 2,530 of it read at the shops on 30 Dec, 804 from their pages as stored earlier, 23 a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
+| Price | 3,410 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), 2,582 of it read at the shops on 30 and 31 Dec, 805 from their pages as stored earlier, 23 a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
 | Speed | 0.55 m/s, never over 0.60 | chosen: at more, simulated carts had no motor power left to steer |
 | Driving time | 1.8 h on the flat, 1.4 h up a steep ramp | calculated |
 
@@ -63,7 +63,7 @@ curb runs drove off the edge before these rules and none after.
 - It has never run on a cart, and how hard the real cart brakes is assumed.
 - In simulation it still stops for nothing 21 to 58 times per 100 m with people beside it, depending on how noisy the sensors are guessed to be. Three
   rules against it were tried on 30 December and thrown away, because each missed something real ([report](reports/2026-12-30-false-stops/README.md)).
-- Nothing looks behind the cart.
+- Two sensors that look behind the cart are drawn; no program uses them yet.
 
 The details: [cart_perception](../cart_perception/README.md). Driving it by hand: [drive-by-hand.md](drive-by-hand.md). Finding out why it
 stopped: [cart-log.md](cart-log.md).
@@ -95,6 +95,7 @@ Worst case on paper: 28.2 A of the battery's 30.
 | Battery: Bioenno 12 V 15 Ah, 30 A | matches the 12 V motors; 1.9 kg; same 30 A as the 20 Ah one, which still fits | the 20 Ah one: 0.5 kg more; a pack with a 20 A limit: too small ([D-015](../log/DECISIONS.md)) | maker (weight, limit); time calculated |
 | Flat laser scanner: RPLIDAR C1, 0.30 m up | the lowest height at which it does not see the cart itself | 0.26 m: it saw its own brackets and stopped for good ([D-015](../log/DECISIONS.md)) | simulated |
 | 3D laser scanner: Unitree L2, 0.80 m up | sees the benches and tables the flat one passes under | a depth camera: blind at night; Livox Mid-360: $899 or more ([D-016, D-017](../log/DECISIONS.md)) | 14 of 14 kinds of furniture, simulated with an ideal sensor |
+| Near sensors: 2 DFRobot SEN0591, ultrasonic, at the back | see what stands or steps in behind the cart when it backs up; the lidars are blind there | two more at the sides: in simulation no difference for people, and no weight left for them | 64 to 70 of 72 backing drives stopped in simulation; whether a thick coat answers is a guess: test 7b |
 | Curb sensors: 2 VL53L1X | see a drop 0.64 m ahead of the wheels; work without the camera | TF-Luna, one beam: a ramp reads as a drop ([D-011](../log/DECISIONS.md)) | 4 of 4 curb stops simulated |
 | GPS: Waveshare LG290P kit | centimetres, with free corrections from InCORS | leaving it for later: nothing else tells the cart where it is ([D-013](../log/DECISIONS.md)) | maker. How often it drops out on campus: guess, and it decides many trips |
 | Anti-tip wheels: two discs of acetal, sawn and bored by us | catch the cart; $7 for both | Blickle PO 50/8G, nylon: price only by quote; a soft rubber wheel: rated too low for a hard shove ([ninth round](reports/2026-12-25-cad-round-9/README.md)) | **no maker's rating**, 179 kg standing by our sum. Arm: calculated, factor 1.69. Fewer dangerous trips: simulated |
@@ -143,7 +144,7 @@ radio pair.
 **Not good enough on paper:**
 
 - Two brakes hold 2.0 times what a steep ramp needs, just what we want, **with nothing to spare**: any extra weight and it is under, and with the cart standing askew on the ramp the brakes alone give about 1.7. The tyres should bring the rest, which test 13 has to show. One alone does not hold: with one dead, do not drive.
-- Tipping forward with badly placed cargo, braking down a steep ramp: 1.60 times the brakes, we want 1.5. **Without the foam block in the box it is 1.2.**
+- Tipping forward with badly placed cargo, braking down a steep ramp: 1.62 times the brakes, we want 1.5. **Without the foam block in the box it is 1.2.**
 - In simulation a runaway motor that is noticed in time is stopped in 0.3 to 0.5 m on the flat and up to 0.7 m down a steep ramp. **6 of 60 shorted motors were noticed late, and the worst wheel rolled 3 m first.** Keep everyone 1.5 m away, which does not cover that worst case.
 - A brake that has current and still does not hold is not noticed: the watch for it and the brake test before a trip are written, not connected.
 

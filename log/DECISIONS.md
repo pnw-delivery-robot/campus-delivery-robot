@@ -512,6 +512,6 @@ What stays: the targets (23 kg, tipping 1.5, brakes 2), the 3D LiDAR (D-017), ru
 ## D-035 · 2026-12-30 · Only self-driving waits for the remote stop (Jih)
 The cart does not drive itself until the remote stop is built, tried and in the stop loop: until then a lost gamepad does not stop a cart that drives itself.
 A person may drive it by hand before that. In simulation a lost gamepad stops it within 0.3 m from full speed; nothing was tried on hardware.
-The conditions: (1) on blocks, with the gamepad's radio taken away and the stick held, the real wheels stop; (2) on the ground only the gamepad, because key presses from a laptop can arrive late and still drive the cart;
+The conditions: (1) on blocks, with the gamepad's radio taken away and the stick held, the real wheels stop; (2) on the ground only the gamepad, because the keyboard's guard against late key presses was only tried with a pretend laptop;
 (3) a marked bridge stands in for the remote stop's contact, and nobody presses Start or R while it is in.
-Not solved: nothing in the code keeps the cart from driving itself while the bridge is in.
+Since 31 Dec the wheels obey only a person unless they are started with `remote_stop:=true`. Not solved: somebody who says that with the bridge still in.

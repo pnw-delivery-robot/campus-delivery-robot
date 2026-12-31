@@ -65,7 +65,7 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 - [ ] Wheel, hub, caster and bearing (#6, firmware#1): first picks drawn, Jih to decide, Mechanical and Mechatronics review; the motor is the goBILDA 5204 (D-030)
 - [ ] Frame and mounts reviewed by working in the CAD file (D-031)
 - [ ] What must be tested before the big orders: motor shaft and brake ([why](cart-explained.md#not-ready-to-build-what-is-left))
-- [x] [The new parts list](parts-list.csv) fits $3,500: $3,357 (30 December)
+- [x] [The new parts list](parts-list.csv) fits $3,500: $3,410 (31 December)
 - [ ] The teams have reviewed it and Jih has said yes
 - [ ] Route surveyed on foot (#14): not walked yet; field guide in `docs/survey/`
 
@@ -109,11 +109,11 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 ## Open risks
 - Lips on the real route are unmeasured; in simulation an edge over 20 mm stops the cart, over 15 mm from a stand (#14).
 - The motor shaft may bend in a hard sideways skid, and nobody has measured the spring brake ([what is left](cart-explained.md#not-ready-to-build-what-is-left)).
-- Nothing looks behind the cart; an open frame keeps no rain off the electronics.
+- Two sensors that look behind the cart are drawn; no program uses them yet. An open frame keeps no rain off the electronics.
 - goBILDA publishes no continuous rating for the motor: one motor on a bench for 10 minutes, current and temperature.
 - Whether a real Raspberry Pi 5 carries Nav2, position and routing together. On a slowed cloud computer: probably ([record](ideas/2026-12-30-pi5-load.md)).
 - GPS beside the buildings: both doors are next to walls.
 - Curb sensing by two-zone VL53L1X and braking at the params' limit exist only in simulation.
 - Without a shell the electronics are in the weather.
-- The ceiling is $3,500 in all since 29 Dec 2026; [the parts list](parts-list.csv) adds up to $3,357: a quarter of it from shop pages stored before 30 Dec, $23 a guess.
+- The ceiling is $3,500 in all since 29 Dec 2026; [the parts list](parts-list.csv) adds up to $3,410: a quarter of it from shop pages stored before 30 Dec, $23 a guess.
 - No Jetson is in hand and no camera is bought: nothing names what is in the way. The cart stops for it all the same.

@@ -11,7 +11,7 @@ nothing about Unity.
 
 | Deliverable | State |
 | --- | --- |
-| The cart's design | working on paper and in simulation, **not ready to build**: two driven wheels, two casters, two small front wheels, goBILDA 5204 motors, 12 V 15 Ah battery, 20.56 kg on paper, limit 23.0, 3,357 USD of the 3,500 it may cost ([why not ready](../docs/cart-explained.md)). Jih decides; the teams have not reviewed it |
+| The cart's design | working on paper and in simulation, **not ready to build**: two driven wheels, two casters, two small front wheels, goBILDA 5204 motors, 12 V 15 Ah battery, 20.57 kg on paper, limit 23.0, 3,410 USD of the 3,500 it may cost ([why not ready](../docs/cart-explained.md)). Jih decides; the teams have not reviewed it |
 | CAD | working: 556 parts drawn, with files to cut and print and a [shopping list](../docs/parts-list.csv) that a check holds to the drawing and to 3,500 USD; the checks in `tools/check_cart.py` pass (the circuit boards' own check and Unity's were not run on 30 Dec) |
 | Params to the simulated cart | working: `cart.json` is written from `params/cart.yaml` and checked. The front wheels are not in Unity's cart yet |
 | The simulator in Unity | in progress: the campus, people, traffic and the driving cart run. It has no LiDAR, curb sensor, IMU or GPS, and the link to Python was never connected |
@@ -54,7 +54,7 @@ nothing about Unity.
 
 ## Known problems
 
-- Two brakes hold a loaded cart on a 1:12 ramp 2.0 times over, just our aim, with 10 g to spare. Badly placed cargo tips it at 1.60 times the brakes' most
+- Two brakes hold a loaded cart on a 1:12 ramp 2.0 times over, just our aim, with 8 g to spare. Badly placed cargo tips it at 1.62 times the brakes' most
   (aim 1.5), but only with the foam block in the front of the box: 1.19 without it (sums, not tests).
 - The remote stop is a drawing (30 Dec, Electrical; about 46 USD and its circuit board): until it is built and tried, losing the gamepad while the cart drives itself does not stop it. So it does not drive itself before that; by hand it may, on three conditions (D-035).
 - **A hard push by a person tips the cart:** a steady 60 to 85 N sideways at the box's rim on paper, whatever the drawing does inside our limits. Bumps, gusts and nudges did not, in 1,500 simulated trips ([study](../docs/reports/2026-12-30-cad-buy-once/tipping_and_edges.md)).
