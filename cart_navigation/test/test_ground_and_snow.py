@@ -46,6 +46,15 @@ def test_a_real_step_right_before_the_bumper_is_still_seen(scene):
     assert (seen(Scene(**scene), body=CART) < .6).all()
 
 
+def test_a_box_of_4_cm_on_such_a_slope_keeps_its_points():
+    """lost two thirds of them in an earlier version, which measured the box from its own cell"""
+    scene, ground, n = Scene(ramp=(0.0, 8.0, .119), boxes=[(.5, .62, -.2, 0, 0, .107)]), LocalGround(CART, MOUNT[:3]), []
+    for _ in range(12):
+        q = ground.run(to_base(scene.cloud(), MOUNT))
+        n.append(((q[:, 2] > .08) & (np.abs(q[:, 0] - .575) < .125) & (np.abs(q[:, 1] + .1) < .15)).sum())
+    assert min(n[3:]) >= 25
+
+
 @pytest.mark.parametrize("scene", [{"posts": LEGS}, CHAIR, {"boxes": [(1.2, 1.35, -.5, .5, 0, .12)]}, {"boxes": [(1.2, 3, -2, 2, 0, .07)]},
                                    {"hole": (1.2, 1.9, -.6, .6, .15)}, {"hole": (1.2, 3.5, -2, 2, .07)}],
                          ids=["legs", "chair", "wheel stop", "7 cm step up", "hole", "7 cm step down"])

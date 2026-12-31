@@ -72,7 +72,8 @@ class LocalGround:
             edge = edge | more
         unsure = self._unsure(p, key, h)
         if slopes is not None:                         # only now, so that a small thing on the slope counts as many points as it did
-            h, on_it = np.where(on_it.ravel()[key] & (np.abs(h2) < THING / 2), h2, h), on_it & ~more
+            off = p[:, 2] - p[:, 0] * np.pad(slopes, (self.lane.start, NY - self.lane.stop))[key % NY]
+            h, on_it = np.where(on_it.ravel()[key] & (np.abs(off) < 2 * LINE), off, h), on_it & ~more
         keep = ~unsure & (h < TOO_HIGH)
         points = np.stack([p[keep, 0], p[keep, 1], np.maximum(h[keep], -0.4)], 1)
         # an edge must have been there in 2 of the 3 turns before too: mirrors in puddles move, holes do not

@@ -32,9 +32,9 @@ The trip exam drove 40 whole trips with this change: 21 arrive, 21 without it, 3
 | --- | --- | --- | --- |
 | Put on that place, turned and shifted a little, stood there for good | 10 of 20 | 11 of 20 | **0 of 20** |
 | Driven there from the start, 26 m, arrived | 10 of 10 | 10 of 10 | 10 of 10 |
-| Short stands in those ten drives, 1.5 to 10 s | 24 | 19 | 23 |
+| Short stands in those ten drives, 1.5 to 10 s | 24 | 19 | 20 |
 | 1,200 made-up places near slopes, with steps, drops, boxes and legs: marked | 872 | the same | 892, none of them lost |
-| The same places: marks where nothing is | 63 | the same | 44 |
+| The same places: marks where nothing is | 63 | the same | 53 |
 
 The exam's record saw more short stands there with this change than without. In these thirty drives that did not come back.
 
@@ -42,8 +42,8 @@ The exam's record saw more short stands there with this change than without. In 
 
 **One thing is marked less than before:** a rounded hump 12 cm high and more than 2.2 m long, when the cart stands with its wheels right at its start. `main` marks it only from there, never from further away, and drives onto it.
 
-**Six repairs were thrown away,** because each lost something real that `main` marks. The first followed the slope cell by cell and lost 22 of 890 steps and things. An agent who had not written it showed that others left real steps on such a slope unmarked
-while the cart stood. A second agent found rounded humps under the bumper marked too late. Both cases are tests now, and one of those tests caught the sixth.
+**Seven repairs were thrown away,** because each lost something real that `main` marks. The first followed the slope cell by cell and lost 22 of 890 steps and things. An agent who had not written it showed that others left real steps on such a slope unmarked
+while the cart stood. A second agent found rounded humps under the bumper marked too late. Both cases are tests now, and one of those tests caught the sixth. A third agent found that the seventh saw a 4 cm box on such a slope with a third of its points; that is a test too.
 
 ## The five trips
 
