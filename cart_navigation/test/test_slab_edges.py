@@ -17,11 +17,12 @@ LIDAR = 0.8                                            # m above the ground
 TURN = 0.2                                             # s
 
 
-def turns(height: float, at: float = 5.0, left: float = 3.0, slope: float = 0.0, thing: bool = False, speed: float = 0.45, tilt: float = 0.01, seed: int = 1,
-          stop: float = 0.4, again: float | None = None):
+def turns(height: float, at: float | tuple[float, float] = 5.0, left: float = 3.0, slope: float = 0.0, thing: bool = False, speed: float = 0.45, tilt: float = 0.01, seed: int = 1,
+          stop: float = 0.4):
     """A cart that rolls towards an edge `at` metres ahead which reaches from the right border to `left` metres beside its line. Yields the points
-    in base_link and the pose; stops `stop` metres before the edge. speed 0: it stands there for 16 s. again: m behind the edge at which the
-    ground is as high as before: a sunken slab, for height below 0"""
+    in base_link and the pose; stops `stop` metres before the edge. speed 0: it stands there for 16 s.
+    at: with a second number, the ground is as high as before from that many m behind the edge on: a sunken slab, for height below 0"""
+    at, again = at if isinstance(at, tuple) else (at, None)
     g = np.random.default_rng(seed)
     for k in range(int((at - stop) / (speed * TURN)) if speed else 80):
         x0 = k * speed * TURN if speed else at - stop
@@ -140,7 +141,7 @@ def test_a_step_down_over_the_whole_walk_is_driven_and_one_that_ends_on_it_is_no
 def test_it_does_not_roll_into_a_sunken_slab_it_cannot_climb_out_of(height, again, wall):
     """One step down of 3 cm is driven. The same step into a sidewalk panel (1.5 m) that has sunk is a wall, more than a metre before it"""
     finder, marks, seen = SlabEdges(), EdgeMarks(climbs=.020, drops=.040, front=.26), []
-    for p, pose in turns(height=height, again=again, stop=.5):
+    for p, pose in turns(height=height, at=(5.0, again) if again else 5.0, stop=.5):
         finder.add(p, pose)
         seen.append(len(marks.walls(finder.edges, pose, lambda q: np.abs(q[:, 1]) < 1.35, False, TURN)) > 0)
     near = seen[-round(.7 / (.45 * TURN)):]            # the last 0.7 m
