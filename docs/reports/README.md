@@ -37,6 +37,7 @@ A new report gets a row here; `tests/docs_links_check.py` fails without it.
 | 2 Dec | [Two shapes from Jih's campus videos: does the cart stop for them?](2026-12-02-campus-video-furniture/) |
 | 4 Dec | [A forward 3D LiDAR to see what the 2D LiDAR misses (issue #23)](2026-12-04-front-3d-lidar/) |
 | 30 Dec | [Can the cart stop less often for nothing? Three rules tried, all three thrown away](2026-12-30-false-stops/) |
+| 31 Dec | [Can the cart be driven onto something? Not any more, if it has seen it](2026-12-31-never-onto-things/) |
 
 ## Where the cart may drive: walks, doors, routes
 
