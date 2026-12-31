@@ -13,6 +13,7 @@ import subprocess
 import sys
 import termios
 import time
+from contextlib import suppress
 from pathlib import Path
 
 import pytest
@@ -184,9 +185,8 @@ class SlowLaptop(Laptop):
     """Its link needs a moment for the keys it has already picked up"""
     @staticmethod
     def _due(queue, now):
-        keys = list(Laptop._due(queue, now))
+        yield from Laptop._due(queue, now)
         time.sleep(.05)
-        return keys
 
 
 def test_a_closed_laptop_types_into_nobody_elses_file(tmp_path):
@@ -221,14 +221,18 @@ class Drive:
         self.p = self.laptop.start(sys.executable, ROOT / "tools/wasd_teleop.py", *options, stdout=self.laptop.program, stderr=subprocess.PIPE, env=env)
         end = time.monotonic() + 20         # a busy computer takes its time to start it
         while not any(word in self.laptop.shown for word in (b"The keys drive", b"STOPPED")):
-            assert self.p.poll() is None and time.monotonic() < end, f"it did not start: {self.why_it_ended()}"
+            if self.p.poll() is not None or time.monotonic() > end:
+                self.laptop.close()
+                pytest.fail(f"it did not start: {self.why_it_ended()}")
             time.sleep(.01)
 
     def why_it_ended(self):
         """Its exit code and what it wrote as an error. Without this a failure on GitHub can't be explained afterwards"""
-        if self.p.poll() is None:
-            return "it still runs"
-        return f"exit code {self.p.returncode}, {self.p.stderr.read().decode(errors='replace') or 'no error text'}"
+        ran = "" if self.p.poll() is not None else "it still ran and was killed, "
+        self.p.kill()
+        self.p.wait()
+        errors = self.p.stderr.read().decode(errors="replace")
+        return f"{ran}exit code {self.p.returncode}, errors: {errors or 'none'}, on the screen: {self.laptop.shown[-300:]!r}"
 
     def all_sent(self):
         return [json.loads(line)[1:] for line in self.log.read_text().splitlines()]
@@ -242,7 +246,8 @@ class Drive:
     def quit(self):
         self.laptop.up, self.laptop.delay, self.laptop.held = True, 0.0, ""
         self.laptop.press("x")
-        self.p.wait(10)
+        with suppress(subprocess.TimeoutExpired):
+            self.p.wait(10)
         after = termios.tcgetattr(self.laptop.program)
         self.laptop.close()
         assert (self.p.returncode, after) == (0, self.before), f"it did not end well, or left the terminal changed: {self.why_it_ended()}"
@@ -397,7 +402,9 @@ def test_ctrl_c_twice_ends_with_a_stop_and_an_intact_terminal(tmp_path, gap):
     d.p.send_signal(signal.SIGINT)
     time.sleep(gap)
     d.p.send_signal(signal.SIGINT)
-    d.p.wait(5)
+    with suppress(subprocess.TimeoutExpired):
+        d.p.wait(5)
+    assert d.p.poll() == 0, d.why_it_ended()
     d.laptop.hold("")
     assert termios.tcgetattr(d.laptop.program) == d.before
     assert d.all_sent()[-1] == ["/cmd_vel_key", 0.0, 0.0]
@@ -427,7 +434,9 @@ def test_a_terminal_that_is_gone_ends_it_with_a_stop(tmp_path):
     d.wait(.5)
     d.laptop.close()
     os.close(d.laptop.program)
-    assert d.p.wait(3) == 0
+    with suppress(subprocess.TimeoutExpired):
+        d.p.wait(3)
+    assert d.p.poll() == 0, d.why_it_ended()
     assert d.all_sent()[-1] == ["/cmd_vel_key", 0.0, 0.0]
 
 
