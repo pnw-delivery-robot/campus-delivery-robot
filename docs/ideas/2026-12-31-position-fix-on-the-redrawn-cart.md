@@ -123,18 +123,24 @@ The interruption: the cloud computer was restarted during the last drive (8539 w
 | Pull request 127, round slab edges | 17 | 3 | 7 | **line 3 fails** (4 more newly lost than cured, 2 allowed) |
 
 **The guard (143).** The three newly lost trips are edges, not the guard: 8509 and 8515 stopped by the curb sensors before steps down of 34 mm, 8514 stuck at a step up of 27 mm. In 9.2 km it refused a turn 10 times, in three trips, for 35 s
-in all and 5.4 s at most, each time for a thing that the cart had passed and could no longer see. That is 0.25 for each trip; the line was one. None of these ended a trip. It ran without the two ultrasonic sensors at the back. What it is for,
+in all and 5.4 s at most, each time for a thing that the cart had passed and could no longer see. That is 0.25 for each trip; the line was one. None of these ended a trip. It ran without the two ultrasonic sensors at the back. What it
+is for,
 people and things beside and behind the cart, these trips hardly test, because no trip has the cart backing up. So they show that it does little harm, not that it protects.
 
-**Parked things (131).** Whole trips show neither harm nor gain. With the fix alone only one of the 40 trips had ended at a parked thing or person. Of its three newly lost trips 8514 is an edge, 8505 the false alarm below, and 8532 stood for good
+**Parked things (131).** Whole trips show neither harm nor gain. With the fix alone only one of the 40 trips had ended at a parked thing or person. Of its three newly lost trips 8514 is an edge, 8505 the false alarm below, and 8532
+stood for good
 at 16.6 m with nothing over 14 mm near it.
 
-**Slab edges (127).** It cured 8511 and 8512, steps of 32 and 48 mm on one half of the walk that it went round. (8537 is chance: people.) It lost five by itself in the first drives: it stood for good before steps up over the whole walk of 24 (8514), 24 (8530), 23
-(8538) and 33 mm (8539), and in 8515 at a corner before a step down of 34 mm on one half. Its limit of 20 mm up is too low here: without it the cart drove over every one of the 26 full-width steps of 20 to 25 mm that it met. In CAD's MuJoCo model the redrawn
+**Slab edges (127).** It cured 8511 and 8512, steps of 32 and 48 mm on one half of the walk that it went round. (8537 is chance: people.) It lost five by itself in the first drives: it stood for good before steps up over the whole walk
+of 24 (8514), 24 (8530), 23
+(8538) and 33 mm (8539), and in 8515 at a corner before a step down of 34 mm on one half. Its limit of 20 mm up is too low here: without it the cart drove over every one of the 26 full-width steps of 20 to 25 mm that it met. In CAD's
+MuJoCo model the redrawn
 cart, moving, sticks at 7 of 71 full-width steps of 20 to 25 mm, 10 of 67 of 25 to 30 and 31 of 67 of 30 to 35. Where there is no way round, driving at it is better than standing for good up to about 30 mm.
 
-**A false alarm in the position fix.** 8505 (with 127 and with 131) and 8518 (with 127) were lost after 5 m: the position program said "the cart moved, and not by its wheels", stood 90 s and called a person, while it knew its place to 5 cm. It
-happens where GPS has not yet settled at the start. I drove the first 14 m of these two trips again: 0 of 8 times with the fix alone, 1 of 8 with 127, 0 of 8 with 131. So it is rare and comes and goes. None of the 54 whole drives with the fix alone had it. The second drives that ended "not sure where the cart is" (8511, 8512, 8514) are another thing: there the cart hung at an edge of 27 to 48 mm with its wheels turning, and the program was right.
+**A false alarm in the position fix.** 8505 (with 127 and with 131) and 8518 (with 127) were lost after 5 m: the position program said "the cart moved, and not by its wheels", stood 90 s and called a person, while it knew its place to 5
+cm. It
+happens where GPS has not yet settled at the start. I drove the first 14 m of these two trips again: 0 of 8 times with the fix alone, 1 of 8 with 127, 0 of 8 with 131. So it is rare and comes and goes. None of the 54 whole drives with
+the fix alone had it. The second drives that ended "not sure where the cart is" (8511, 8512, 8514) are another thing: there the cart hung at an edge of 27 to 48 mm with its wheels turning, and the program was right.
 
 ### The second drives
 
