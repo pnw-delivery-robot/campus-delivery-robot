@@ -7,19 +7,20 @@ from fake_l2 import BODY, MOUNT, Scene
 from cart_navigation.local_ground import LocalGround
 from cart_navigation.snow import SnowFilter
 
+CART = (-0.5035, 0.2565, 0.277)                        # the drawn cart's outline
 LANE = BODY[2] + 0.15
 LEGS = [(1.3, y, .06, 0, .8) for y in (-.1, .1)]
 CHAIR = {"posts": [(x, y, .015, 0, .45) for x in (1.3, 1.7) for y in (-.2, .2)], "boxes": [(1.28, 1.72, -.22, .22, .42, .46)]}
 
 
-def seen(scene, turns=12, snow_filter=False):
+def seen(scene, turns=12, snow_filter=False, body=BODY):
     """in each turn after the first three: how near is the first thing in the cart's lane? inf: nothing"""
-    ground, flakes, out = LocalGround(BODY, MOUNT[:3]), SnowFilter(MOUNT, BODY), []
+    ground, flakes, out = LocalGround(body, MOUNT[:3]), SnowFilter(MOUNT, BODY), []
     for _ in range(turns):
         p = scene.cloud()
         q = ground.run(to_base(flakes.run(p) if snow_filter else p, MOUNT))
-        ahead = q[(q[:, 2] > .08) & (q[:, 0] > BODY[1]) & (q[:, 0] < 4.0) & (np.abs(q[:, 1]) < LANE), 0]
-        out.append(ahead.min() - BODY[1] if len(ahead) else np.inf)
+        ahead = q[(q[:, 2] > .08) & (q[:, 0] > body[1]) & (q[:, 0] < 4.0) & (np.abs(q[:, 1]) < LANE), 0]
+        out.append(ahead.min() - body[1] if len(ahead) else np.inf)
     return np.array(out[3:])
 
 
@@ -27,6 +28,22 @@ def seen(scene, turns=12, snow_filter=False):
                          ids=["flat", "ramp up", "ramp down", "lidar 1 degree low", "lidar 1 degree high"])
 def test_ground_is_not_a_thing(scene):
     assert np.isinf(seen(Scene(**scene))).all()
+
+
+@pytest.mark.parametrize("slope", [-.119, -.10, .10, .119])
+def test_a_slope_that_begins_under_the_wheels_is_not_a_step(slope):
+    """The exam's trip 8532 of 31 December: the drive wheels at the foot of a ramp, the casters still on it, the lidar 1.2 degrees low. Level ground 0.5 m ahead was a
+    step of 5 cm, Nav2 found no way 39 times in a row and the cart stood for good, with nothing there"""
+    assert np.isinf(seen(Scene(ramp=(0.0, 8.0, slope)), body=CART)).all()
+
+
+@pytest.mark.parametrize("scene", [{"boxes": [(x, 4, -2, 2, 0, .07)]} for x in (.32, .40, .50)] + [{"hole": (x, 4, -2, 2, .07)} for x in (.32, .40, .50)] +
+                         [{"ramp": (0.0, 8.0, .10), "boxes": [(.6, .75, -.2, .2, 0, .20)]}, {"ramp": (0.0, 8.0, .10), "hole": (.4, 4, 0, 2, .08)}] +
+                         [{"boxes": [(x, x + .025, -2, 2, 0, .12 * np.sin(np.pi * (x - .107) / 2)) for x in np.arange(.257, 2.1, .025)]}],
+                         ids=["step up at 32 cm", "at 40 cm", "at 50 cm", "step down at 32 cm", "at 40 cm", "at 50 cm", "box on a slope", "a slope with its left half missing", "a rounded hump"])
+def test_a_real_step_right_before_the_bumper_is_still_seen(scene):
+    """the last three are what earlier versions of that repair lost"""
+    assert (seen(Scene(**scene), body=CART) < .6).all()
 
 
 @pytest.mark.parametrize("scene", [{"posts": LEGS}, CHAIR, {"boxes": [(1.2, 1.35, -.5, .5, 0, .12)]}, {"boxes": [(1.2, 3, -2, 2, 0, .07)]},
