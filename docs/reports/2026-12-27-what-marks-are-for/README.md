@@ -93,9 +93,9 @@ the campus frame's origin.
 | Car park north of 169th Street (286 to 299, 461) | how it gets up to the sidewalk |
 | North car park's plaza corner (-38, 280) | whether both sides of the corner slope down to the car park |
 | Powers, west door | how high the ramp rises |
-| Gyte, basement door by the car park (-69, 137) | since 31 Dec a stair of eight risers and a ramp that turns once go down to it, about 1.3 m (2018 lidar): count the risers, and look at the rails and the door |
+| Gyte, basement door by the car park (-69, 137) | since 31 Dec a stair of eight risers and a ramp that turns once go down to it, about 1.3 m (2018 lidar): count the risers, and look at the rails, the door, and the ground right before the stair, where the lidar is already one step down (y 133.0 to 133.9) |
 | Gyte, west yard (-94, 127) | a yard 2.7 m below the lawn with a stair and a door: which way the stair runs, and its rails |
-| Gyte, window wells (north, west and south walls, courtyard) | 1.4 to 2.05 m deep, an open drop beside the lawn: is there a rail or a grating on each? |
+| Gyte, window wells (north, west and south walls, courtyard) | 1.4 to 2.05 m deep, an open drop beside the lawn: is there a rail or a grating on each, and do the basement windows reach down into them (the model's end above the edge)? |
 | Gyte, south door (-115.5, 75) | a landing 1.4 m up with steps: they end on the lawn in the model; is there a path? |
 | Gyte, courtyard's west side (-75.5, 91 to 104) | the ramp up to the door, about 1 m: slope, rails, and whether it is the accessible way in |
 | Gyte, north-east landing | a step or level |

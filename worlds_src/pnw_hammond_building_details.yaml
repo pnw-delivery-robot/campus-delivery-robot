@@ -185,8 +185,8 @@ buildings:
         pts: [[-90.95, 125], [-76, 125], [-76, 122.5], [-73.3, 122.5], [-73.3, 137], [-90.95, 137]]
         source: "measured: 2018 lidar, flat roof 2.4 to 2.8 m above the ground; still on the 2023 aerial at 15 cm; wall line: floor plan, exterior only"
       - name: lower block west of it
-        pts: [[-97.6, 128.75], [-90.95, 128.75], [-90.95, 137], [-97.6, 137]]
-        source: "measured: 2018 lidar, flat roof 1.2 to 1.4 m above the ground; 2023 aerial; wall line: floor plan, exterior only"
+        pts: [[-98.4, 128.75], [-90.95, 128.75], [-90.95, 137], [-98.4, 137]]
+        source: "measured: 2018 lidar, flat roof 1.2 to 1.4 m above the ground, its west edge at x -98.4 there and on the 2023 aerial; the other walls: floor plan, exterior only"
       - name: link going north
         pts: [[-73.3, 122.5], [-70.2, 122.5], [-70.2, 139.5], [-73.3, 139.5]]
         source: "measured: 2018 lidar, roof 5.9 m above the ground; 2023 aerial; wall line: floor plan, exterior only"
@@ -198,7 +198,7 @@ buildings:
     # retaining walls inside `pts`. depth_m: the floor below the ground beside it. The cart keeps out: every open edge has a rail.
     sunken:
       - name: basement door north of Gyte, its stair and its ramp
-        pts: [[-70.2, 133.85], [-67.8, 133.85], [-67.8, 134.4], [-56.8, 134.4], [-56.8, 137.5], [-67.8, 137.5], [-67.8, 139.5], [-70.2, 139.5]]
+        pts: [[-70.2, 133.0], [-67.8, 133.0], [-67.8, 134.4], [-56.8, 134.4], [-56.8, 137.5], [-67.8, 137.5], [-67.8, 139.5], [-70.2, 139.5]]
         depth_m: 1.41
         source: "stated: Jih, 31 Dec 2026 (the door and stairs in the parking lot go down to the basement). Outline: floor plan, exterior only. Depth: 2018 lidar, the ramp 1.28 m below the asphalt at x -67.5; its head lies level with the asphalt, no kerb (2023 aerial, 2018 lidar)"
       - name: sunken yard west of the low block, its stair and its door
@@ -206,9 +206,9 @@ buildings:
         depth_m: 2.7
         source: "measured: 2018 lidar, floor 2.64 to 2.73 m below the ground (+/- 0.05); outline: floor plan, exterior only"
       - name: shaft at the lower block's north-west corner
-        pts: [[-99.35, 135.0], [-97.6, 135.0], [-97.6, 137.0], [-99.35, 137.0]]
+        pts: [[-100.15, 135.0], [-98.4, 135.0], [-98.4, 137.0], [-100.15, 137.0]]
         depth_m: 2.55
-        source: "measured: 2018 lidar, 2.54 to 2.55 m below the ground; outline: floor plan, exterior only"
+        source: "measured: 2018 lidar, 2.54 to 2.55 m below the ground, x -100.0 to -98.5; its size: floor plan, exterior only"
       - name: window well along the west block's north wall
         pts: [[-116.85, 125.0], [-98.1, 125.0], [-98.1, 126.5], [-116.85, 126.5]]
         depth_m: 1.8
@@ -230,9 +230,9 @@ buildings:
         depth_m: 1.4
         source: "measured: 2018 lidar, 1.36 to 1.42 m below the courtyard; its ends: floor plan, exterior only"
       - name: window well along the courtyard's east wall
-        pts: [[-33.4, 95.0], [-32.5, 95.0], [-32.5, 104.2], [-33.4, 104.2]]
+        pts: [[-33.4, 101.0], [-32.5, 101.0], [-32.5, 104.2], [-33.4, 104.2]]
         depth_m: 1.4
-        source: "measured: 2018 lidar, 1.37 to 1.39 m below the courtyard at its north end; outline: floor plan, exterior only"
+        source: "measured: 2018 lidar, 1.36 to 1.39 m below the courtyard from y 101.5 on, level ground south of y 101; its width: floor plan, exterior only"
     seen_not_built:
       - "one framed brick paver panel per bay down the middle of the open floor; a flat white ceiling with round lights"
       - "the glass lobby (G-3) at the north-west corner of the open floor; a short handrail near it on the courtyard side"

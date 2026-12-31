@@ -15,6 +15,7 @@ campus_landmarks.glb is read with pygltflib by code of its own. Exits 1 and prin
     0.5 m of every metre of the truth layer's outline (open ground floors and doorways excepted), its top reaches
     the wall height within 0.3 m, and what it adds (towers, canopies, entrance bays) stays within 5 m of the
     outline's box;
+  * every opening in the ground beside a building (`sunken`) has a collision floor under all of it;
   * nothing of the layer, seen or collision, stands in the delivery route's corridor (0.45 m either side of the
     centreline, from 5 cm to 2.2 m over the waypoints' level): the cart must still get through;
   * every motion names a node that exists and is not static, with a unit axis and a period over 0.2 s;
@@ -45,6 +46,7 @@ from pathlib import Path
 
 import numpy as np
 import pygltflib
+import shapely
 from scipy.spatial import cKDTree
 
 import unity_look_flicker
@@ -296,7 +298,6 @@ def main() -> int:
         # a porch or an arcade that is open at the ground (kit.open_front): the walls stand behind it, all the way round
         fronts = [q for q in man.get("open_fronts") or [] if q["building_id"] == bid]
         if fronts and not eaves:
-            import shapely
             cut = shapely.Polygon(fp).buffer(0).difference(shapely.union_all(
                 [shapely.Polygon([(p["e"], p["n"]) for p in q["outline"]]).buffer(0.02, join_style="mitre") for q in fronts]))
             cut = max(getattr(cut, "geoms", [cut]), key=lambda q: q.area)
@@ -337,6 +338,17 @@ def main() -> int:
         if miss or out > 5.0 or top < b["height_m"] - 0.3:
             worst.append((b["name"], f"{miss} of {len(probes)} outline points with no wall within 0.5 m (worst {gap:.2f} m), "
                                      f"{out:.1f} m outside the outline, top {top:.2f} m against {b['height_m']}"))
+    holes = {}
+    for b in truth["buildings"]:
+        floors = [t[:, :2] for n, q in mn.items() if q.get("building_id") == b["id"] and q.get("collider") != "none" and n in nodes
+                  for t in nodes[n][3] if t[:, 2].max() < b["ground_u"] + 0.2]
+        for o in b.get("sunken") or []:
+            pit = shapely.Polygon([(p["e"], p["n"]) for p in o["outline"]]).buffer(-0.02)
+            near = [q for q in shapely.make_valid(shapely.polygons(np.array(floors))) if q.intersects(pit)] if floors else []
+            open_m2 = pit.difference(shapely.union_all(near)).area
+            if open_m2 > 0.05:
+                holes[f"{b['name']}: {o['name']}"] = round(open_m2, 2)
+    check(not holes, "openings: a floor, a wall or a step to stand on under every opening in the ground (`sunken`)", open_m2=holes)
     check(not worst, "buildings: a replaced building's collision walls follow its whole outline, or the walls its eaves stand over (0.5 m, or enclose it), reach its height "
           "(0.3 m), and add nothing more than 5 m outside it and its low_parts", buildings=len(replaced_ids), bad=worst[:5])
 

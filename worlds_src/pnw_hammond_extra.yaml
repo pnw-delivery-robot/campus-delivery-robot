@@ -8853,6 +8853,18 @@ site_patches:
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, shades lifted, read at 24 to 45 px/m, 27 Dec (+/- 0.3 m): walk 2.8 m wide, cut askew by the kerb"
     pts: [[-74.9, -31.23], [-72.1, -27.32], [-72.1, -38.2], [-74.9, -38.2], [-74.9, -31.23]]
+  - name: "walk at the bus lane, the lowered kerb's west side"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "2023 IndianaMap aerial at 15 cm, shades lifted (+/- 0.2 m), 31 Dec: kerb and walk meet without lawn between them"
+    pts: [[-74.9, -31.23], [-76.2, -33.04], [-75.9, -33.4], [-74.9, -33.4], [-74.9, -31.23]]
+  - name: "head of the stair into Gyte's sunken yard"
+    material: concrete
+    exact: true
+    keep_trees: true
+    source: "the walk's end leads to the stair (2018 lidar: the stair begins at x -96.5 to -97); the photo is in shade there, so the paving is a guess"
+    pts: [[-98.05, 125], [-97.1, 125], [-97.1, 126.7], [-98.05, 126.7], [-98.05, 125]]
   - name: "Woodmar Avenue car park exit, north corner, lawn"
     material: grass
     exact: true
@@ -8948,7 +8960,7 @@ site_patches:
     exact: true
     keep_trees: true
     source: "2023 IndianaMap aerial at 15 cm, shades lifted (+/- 0.2 m), 31 Dec: one straight edge at y 134.4 from the building to the walk at x -55, no kerb before the ramp's head; 2018 lidar: asphalt and ramp head within 0.1 m. The opening in the ground (`sunken` of Gyte in pnw_hammond_building_details.yaml) lies in it"
-    pts: [[-70.2, 128], [-70.2, 137.5], [-66, 137.5], [-66, 134.4], [-54.2, 134.4], [-54.2, 132], [-58.3, 132], [-58.3, 128], [-70.2, 128]]
+    pts: [[-70.2, 128], [-70.2, 136], [-66, 136], [-66, 134.4], [-54.2, 134.4], [-54.2, 132], [-58.3, 132], [-58.3, 128], [-70.2, 128]]
   - name: "drop-off loop south-east of the Student Union, lawn corner"
     material: grass
     exact: true

@@ -3,7 +3,7 @@
 Orange-red brick piers the full height of the long sides with pale panels and dark slits between them, a tan
 ribbed band under the roof, the open walkway along the north side (the cart's route starts there), the glazed
 south entrances under their low roof, the curved drop-off roof on square brick piers, the dock roof, the roof
-plant block, the silver sculpture in the loop (its flagpole is drawn by signs.py). Walls, the open floor, its nine piers, the south
+plant block, the silver sculpture in the loop (its flagpole is drawn by signs.py). Walls, the open floor, its eight piers, the south
 pier row and the low roof stand where the truth layer has them. Heights: 2018 lidar. Where slits, windows and
 doors are along the outer wall: "floor plan, exterior only". The rest: public photos and the 2023 aerial, looked
 at, never copied. Simulation only.
@@ -32,7 +32,7 @@ BAND, ROOF, TOP = 12.3, 13.3, 14.0       # foot of the ribbed band (seen), roof,
 E_ROOF, E_TOP, WELL = 11.3, 11.6, 8.7    # east block; the sunk roof of its north part
 PH = (-25.5, 16.0, -17.0, 3.5, 17.65)    # roof plant block: x0, x1, y0, y1, top
 # The front's twelve piers, evenly over the model's outline (the plan's stand 7.95 m apart, at most 0.75 m off these); the
-# truth layer has the first nine, those of the walkway (worlds_src/pnw_hammond_building_details.yaml).
+# truth layer has the first eight, those of the walkway (worlds_src/pnw_hammond_building_details.yaml); the ninth stands on its end wall.
 PIERS_N = tuple(round(-49.05 + 8.055 * i, 2) for i in range(12))
 PIERS_BACK = (-40.6, -32.6, -24.7, -16.8, -8.9)       # on the walkway's back wall: "floor plan, exterior only"
 WEST_BAY = 12.2                           # south edge of the west wall's panel bay

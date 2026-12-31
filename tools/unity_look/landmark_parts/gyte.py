@@ -80,6 +80,10 @@ ROOF_STEP = 88.5                                         # the south wing's roof
 PIT_W, PIT_TOP = 0.2, 0.1                                # and their tops over the ground (lidar: 0.06 to 0.1 m)
 CROSS = {"window well along the west block's north wall": (-110.8, -104.2),         # walls across the wells (floor plan)
          "window well along the west block's south wall": (-121.4, -113.5, -90.25)}
+# the side of each window well that the building stands on: 0 west, 1 east, 2 south, 3 north
+HOUSE = {"window well along the west block's north wall": 2, "window well along the west wall, north of the entrance": 1,
+         "window well along the west wall, south of the entrance": 1, "window well along the west block's south wall": 3,
+         "window well along the courtyard's north wall": 3, "window well along the courtyard's east wall": 1}
 LOT = -0.15                                              # the car park's asphalt, a kerb below the ground beside the building
 TURN = -0.71                                             # the basement ramp's turn (lidar 0.55 to 0.57 m below its head)
 LINK_BASE = (136.65, 137.65)                             # the basement door in the link's east wall
@@ -147,10 +151,10 @@ class Wall:
             if s0 + 0.4 < s < s1 - 0.4:
                 self.box(STONE, s - 0.22, s + 0.22, z[0], z[1], -0.14, 0.04)
 
-    def door(self, a, b, z0, z1, leaves=2, glass=True, stone=False):
+    def door(self, a, b, z0, z1, leaves=2, glass=True, stone=False, recess=0.14):
         s0, s1 = self.span(a, b)
         kw = dict(cols=leaves, fw=0.08, leaf=True) if glass else dict(fill="door", door="door_grey", cols=leaves, leaf=True)
-        self.ops.append(dict(s0=s0, s1=s1, z0=z0, z1=z1, recess=0.14, frame="frame_dark", **kw))
+        self.ops.append(dict(s0=s0, s1=s1, z0=z0, z1=z1, recess=recess, frame="frame_dark", **kw))
         if stone:
             for u0, u1, v0, v1 in ((s0 - 0.2, s0, z0, z1 + 0.2), (s1, s1 + 0.2, z0, z1 + 0.2), (s0, s1, z1, z1 + 0.2)):
                 self.box(STONE, u0, u1, v0, v1, -0.05, 0.04)
@@ -282,6 +286,8 @@ def basement_ramp(kit, bl, g, d):
     basement door in the link's east wall."""
     low = -d - 0.15
     bl.block((-70.2, -67.8, 136.0, 139.5), low, -d)                                  # the landing at the door
+    bl.block((-70.2, -68.0, 133.0, 133.05), low, LOT)                                # the top riser, at the asphalt
+    bl.block((-70.2, -68.0, 133.05, 133.85), low, -d + (d + LOT) * 7 / 8)            # a step's depth down before the flight (lidar)
     for k in range(1, 8):                                                            # eight risers up to the car park
         y1 = 136.0 - (136.0 - 133.85) * (k - 1) / 7
         bl.block((-70.2, -68.0, y1 - (136.0 - 133.85) / 7, y1), low, -d + (d + LOT) * k / 8)
@@ -290,12 +296,12 @@ def basement_ramp(kit, bl, g, d):
     bl.block((-67.8, -66.0, 134.4, 135.9), low, LOT)                                  # its head, level with the asphalt
     bl.block((-58.9, -57.0, 134.65, 137.3), low, TURN)
     for r in ((-66.0, -56.8, 134.4, 134.65), (-57.0, -56.8, 134.65, 137.3), (-67.8, -56.8, 137.3, 137.5), (-67.8, -58.9, 135.9, 136.1),
-              (-68.0, -67.8, 133.85, 136.1), (-68.0, -67.8, 137.3, 139.3), (-70.2, -67.8, 139.3, 139.5)):
+              (-68.0, -67.8, 133.0, 136.1), (-68.0, -67.8, 137.3, 139.3), (-70.2, -67.8, 139.3, 139.5)):
         bl.block(r, low, PIT_TOP)
     bl.rail((-66.0, 134.52), (-56.9, 134.52), (-56.9, 137.4), (-67.9, 137.4), (-67.9, 139.4), (-70.15, 139.4))
-    bl.rail((-58.9, 136.0), (-67.9, 136.0), (-67.9, 133.9))
-    bl.face((-70.2, 133.85), (-70.2, 139.5), -d, 0.9, LINK_BRICK,
-            lambda w: w.door(*LINK_BASE, g - d + 0.01, g - d + 2.1, leaves=1, glass=False, stone=True))
+    bl.rail((-58.9, 136.0), (-67.9, 136.0), (-67.9, 133.05))
+    bl.face((-70.2, 133.0), (-70.2, 139.5), -d, 0.9, LINK_BRICK,
+            lambda w: w.door(*LINK_BASE, g - d + 0.01, g - d + 2.1, leaves=1, glass=False, stone=True, recess=0.04))      # its leaf before the floor slab's edge
 
 
 def yard(bl, r, d):
@@ -360,8 +366,7 @@ def below_ground(kit, b, g, x_court):
         elif name.startswith("shaft"):
             shaft(bl, r, d)
         else:
-            side = 1 if "west wall" in name or "courtyard's east" in name else 3
-            window_well(bl, name, r, d, side, [(S_FOOT, S_LAND[1])] if "south wall" in name else ())
+            window_well(bl, name, r, d, HOUSE[name], [(S_FOOT, S_LAND[1])] if "south wall" in name else ())
     court_ramp(kit, bl, g, x_court)
     south_door(bl)
     for (x0, x1, y0, y1), rim, soil in PLANTERS:
@@ -630,7 +635,7 @@ def build(kit):
     def link_east(w):
         windows(LINK_E)(w)
         w.door(*LINK_SIDE, Z(UP), Z(UP + 2.1), leaves=1, glass=False, stone=True)
-        s0, s1 = w.span(133.85, 139.5)                   # below, the wall down to the basement door (basement_ramp)
+        s0, s1 = w.span(133.0, 139.5)                   # below, the wall down to the basement door (basement_ramp)
         w.ops.append(dict(s0=s0, s1=s1, z0=w.z0, z1=Z(0.9), fill="hole", frame=None, recess=0.0))
 
     def entrance(w):

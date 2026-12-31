@@ -128,20 +128,20 @@ truth manifest's `buildings[].ground_node`), at exactly the heights it had: with
 the people touch changes, and a landmark with no floor of its own still stands on it. With the interiors loaded,
 `CampusInteriorsBuilder` hides that node of every furnished building together with its slab (`HideReplaced`: no
 collider, inactive; `interiors.groundCollidersHidden`), so the interiors' own floors are the only floors there.
-
-### Openings beside a building (31 Dec 2026)
-
-Window wells, sunken yards and the stair down to a basement door lie below the ground outside a building's outline. They are the
-building's `sunken` list in `worlds_src/pnw_hammond_building_details.yaml` (`pts`, `depth_m` below the ground beside it, `source`),
-and the truth manifest repeats them. The truth layer cuts all ground collision out along `pts`, the ground layer leaves lawn and
-walks out there, and the building's landmark part builds floor, walls and rails inside. An opening without a landmark part is a hole.
-`tests/unity_export_check.py` fails when ground collision is left over one. The cart keeps out: every open edge has a rail.
 Courtyards, open ground floors and every walk, step and landing outside the walls keep their ground; a door's sill
 meets the building's node at the outline. `tests/unity_export_check.py` holds it (no shared ground face more than
 0.05 m inside an outline, no curb face deeper than the wall; each building's node covers its outline at the
 generator's heights), and `GroundSlabProblems` (Report) and the same EditMode test check the hiding. The landmarks'
 own collision floors (the Student Union's and Gyte's, 0.16 m) are part of their envelopes and are not hidden by this.
 Simulation only.
+
+### Openings beside a building (31 Dec 2026)
+
+Window wells, sunken yards and the stair down to a basement door lie below the ground outside a building's outline. They are the
+building's `sunken` list in `worlds_src/pnw_hammond_building_details.yaml` (`pts`, `depth_m` below the ground beside it, `source`),
+and the truth manifest repeats them. The truth layer cuts all ground collision out along `pts`, the ground layer leaves lawn and
+walks out there, and the building's landmark part builds floor, walls and rails inside. An opening without a landmark part would be a hole:
+`tests/unity_look_landmarks_check.py` fails when no floor is under one, `tests/unity_export_check.py` when ground collision is left over one. The cart keeps out: every open edge has a rail.
 
 ## Interiors (optional, private; 17 Dec 2026)
 

@@ -1,5 +1,5 @@
 # Machine-readable mirror of log/STATUS.md. Keep both in the same PR.
-updated: 2026-12-30
+updated: 2026-12-31
 deliverables:
   gazebo_simulator: removed   # D-024 (finalized D-022, frozen D-018): only at the tag gazebo-final and branch gazebo-archived (0449e7f); the states below that say "working" in simulation are Gazebo results, history
   unity_simulator: in_progress   # D-022; Play mode, people, traffic and the cart run since 17-18 Dec; 25 Dec: EditMode 124/0/1, CartCampus 3/3, CartDrive 2/4 (slow lips, hard tipping fail); no LiDAR, curb sensor, IMU or GPS in it; the Python link never connected

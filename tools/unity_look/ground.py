@@ -413,6 +413,13 @@ def drawn_lawns(inp: Inputs, pav):
     return pav
 
 
+def lawn_chips(lawn, ramps, paved):
+    """The lawn's pieces under 0.3 m2 shut in between a ramp's sloping side, the kerb and the walk (31 Dec 2026: bus lane ramp)."""
+    beside = paved.buffer(0.02)
+    shapely.prepare(beside)
+    return [q for q in shapely.get_parts(lawn) if q.area < 0.3 and q.distance(ramps) < 0.05 and q.boundary.intersection(beside).length > 0.9 * q.length]
+
+
 def build_regions(inp: Inputs):
     t0 = time.time()
     R0 = raised_region(inp)
@@ -499,6 +506,7 @@ def build_regions(inp: Inputs):
     shapely.prepare(near)
     trunks = shapely.multipoints([(r[0], r[1]) for r in inp.tree_rows])       # (a tree in a paved place keeps its pit)
     bits = [q for q in shapely.get_parts(LAWN) if q.area < 2.0 and q.distance(trunks) > 0.5 and q.boundary.intersection(near).length > 0.5 * q.length]
+    bits += [q for q in lawn_chips(LAWN, RAMPS, shapely.union_all([WALK_ALL, BAND, RAMPS])) if q not in bits]
     thin = shapely.difference(LAWN.intersection(ENCL.buffer(0.25)), LAWN.buffer(-0.1).buffer(0.101))
     walls_ = ENCL.buffer(0.02)
     thin = [q for q in shapely.get_parts(thin) if q.area > 0.005 and q.intersects(near) and q.intersects(walls_)]

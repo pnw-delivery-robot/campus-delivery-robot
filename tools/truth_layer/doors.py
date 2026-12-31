@@ -14,6 +14,7 @@ DOOR_W, DOOR_H = 1.8, 2.1     # m, default opening (task)
 DOOR_SNAP = 0.75              # m: a written position counts as "on a wall" within this distance. Positions in
 #                               the street-view notes are whole metres, so up to 0.71 m of rounding
 DOOR_END_GAP = 0.05           # m of wall left between an opening and the end of its wall's inner face
+BUILDING_KEYS = {"canopies", "columns", "courtyards", "doors", "furniture", "low_parts", "open_ground_floor", "seen_not_built", "sunken"}
 FACING = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 
 
@@ -24,6 +25,10 @@ def collect_beside(kind: str, root: Path = ROOT) -> dict:
     sunken: openings in the ground, such as window wells and a stair down to a basement door (depth_m; 0 for a low part):
     the ground is left out there."""
     det = yaml.safe_load((root / "worlds_src" / "pnw_hammond_building_details.yaml").read_text()) or {}
+    for n, d in (det.get("buildings") or {}).items():
+        if set(d) - BUILDING_KEYS or not all(p.get("depth_m", 0) > 0 for p in d.get("sunken") or []):
+            raise SystemExit(f"pnw_hammond_building_details.yaml, {n}: an unknown key {sorted(set(d) - BUILDING_KEYS)} "
+                             "or an opening in `sunken` without a depth_m")
     return {n: [{"name": str(p["name"]), "depth_m": float(p.get("depth_m", 0.0)),
                  "outline": [{"e": float(x), "n": float(y)} for x, y in p["pts"]]} for p in d[kind]]
             for n, d in (det.get("buildings") or {}).items() if d.get(kind)}

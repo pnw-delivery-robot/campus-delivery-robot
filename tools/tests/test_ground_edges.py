@@ -149,3 +149,12 @@ def test_a_line_loses_the_end_that_leads_nowhere():
     assert paths == [{"n": [1, 2]}]
     with pytest.raises(SystemExit):
         gen_campus.correct_paths([{"drop_end": [5.0, 0.0]}], paths, nodes)      # its last two points stay
+
+
+@pytest.mark.parametrize("wrong", ["sunkn: []", "sunken: [{name: well, pts: [[0, 0], [1, 0], [1, 1]], depth: 1.0}]"])
+def test_a_misspelt_opening_stops_the_build(tmp_path, wrong):
+    from truth_layer.doors import collect_beside
+    (tmp_path / "worlds_src").mkdir()
+    (tmp_path / "worlds_src" / "pnw_hammond_building_details.yaml").write_text("buildings:\n  Gyte:\n    " + wrong + "\n")
+    with pytest.raises(SystemExit):
+        collect_beside("sunken", tmp_path)
