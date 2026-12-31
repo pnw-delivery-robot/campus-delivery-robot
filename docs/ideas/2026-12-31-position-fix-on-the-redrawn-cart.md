@@ -129,12 +129,25 @@ people and things beside and behind the cart, these trips hardly test, because n
 **Parked things (131).** Whole trips show neither harm nor gain. With the fix alone only one of the 40 trips had ended at a parked thing or person. Of its three newly lost trips 8514 is an edge, 8505 the false alarm below, and 8532 stood for good
 at 16.6 m with nothing over 14 mm near it.
 
-**Slab edges (127).** It cured 8511 and 8512, steps of 32 and 48 mm on one half of the walk that it went round. (8537 is chance: people.) It lost five by itself: it stood for good before steps up over the whole walk of 24 (8514), 24 (8530), 23
+**Slab edges (127).** It cured 8511 and 8512, steps of 32 and 48 mm on one half of the walk that it went round. (8537 is chance: people.) It lost five by itself in the first drives: it stood for good before steps up over the whole walk of 24 (8514), 24 (8530), 23
 (8538) and 33 mm (8539), and in 8515 at a corner before a step down of 34 mm on one half. Its limit of 20 mm up is too low here: without it the cart drove over every one of the 26 full-width steps of 20 to 25 mm that it met. In CAD's MuJoCo model the redrawn
 cart, moving, sticks at 7 of 71 full-width steps of 20 to 25 mm, 10 of 67 of 25 to 30 and 31 of 67 of 30 to 35. Where there is no way round, driving at it is better than standing for good up to about 30 mm.
 
 **A false alarm in the position fix.** 8505 (with 127 and with 131) and 8518 (with 127) were lost after 5 m: the position program said "the cart moved, and not by its wheels", stood 90 s and called a person, while it knew its place to 5 cm. It
-happens where GPS has not yet settled at the start. I drove the first 14 m of these two trips again: 0 of 8 times with the fix alone, 1 of 8 with 127, 0 of 8 with 131. So it is rare and comes and goes. None of the 40 whole trips with the fix alone had it.
+happens where GPS has not yet settled at the start. I drove the first 14 m of these two trips again: 0 of 8 times with the fix alone, 1 of 8 with 127, 0 of 8 with 131. So it is rare and comes and goes. None of the 54 whole drives with the fix alone had it. The second drives that ended "not sure where the cart is" (8511, 8512, 8514) are another thing: there the cart hung at an edge of 27 to 48 mm with its wheels turning, and the program was right.
+
+### The second drives
+
+The same trip does not always end the same, so every trip that ended differently was driven once more with both sides. A trip counts as repeated when both drives with the change end one way and both drives without it the other way.
+
+| | Cured both times | Lost both times | The rest |
+| --- | --- | --- | --- |
+| The guard (143) | 8537 | none | 8509 and 8515 arrived, 8514 was lost on both sides, 8512 was lost on both sides |
+| Parked things (131) | 8537 | none | 8505 and 8532 arrived, 8514, 8517 and 8528 were lost on both sides |
+| Slab edges (127) | 8511, 8512, 8537 | 8515, 8530, 8538 | 8505 and 8518 arrived; 8514 and 8539 were lost again at the same edges, but this time also without the change: 8514 stuck at the next edge, 8539 at a bin |
+
+So nothing that the guard or the parked things change made worse came back, and what 127 breaks does. The position fix alone was lost at a parked thing in three of its fourteen second drives (8517 and 8539 at a bin, 8537 at a sign), against
+none of its 40 first ones (8537 was people then). With 131 the cart got past the bin and the sign both times, on 8517 and 8537. That speaks for 131, but it is two trips.
 
 ### Which edges cost the trips
 
