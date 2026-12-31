@@ -1,6 +1,6 @@
 # What each team has to find out so the CAD can be real
 
-Rewritten 26 December 2026 for the [current design](current-design.md): two driven wheels, two casters, an open frame. That design is
+Rewritten 26 December 2026 for the [current cart](cart-explained.md): two driven wheels, two casters, an open frame. That design is
 not ready to build, and this list is what stands in the way. The first version (2 December) was for an earlier cart and is in git history.
 
 **Done, for every item, means:** the exact product (link), its datasheet or drawing, outer size, mass, mounting holes, where its cables
