@@ -1,8 +1,61 @@
 # Everything needed to make it
 
-Draft files for the cart of 31 Dec 2026 (3,500 USD in all, `docs/parts-list.csv`). [`parts.csv`](parts.csv) is counted by the model. Nothing has been ordered, cut or measured. **Everything here is made in the lab, with a band saw, a drill press and hand tools;** nothing goes to a cutting service.
+Draft files for the cart of 31 Dec 2026 (3,500 USD in all, `docs/parts-list.csv`). [`parts.csv`](parts.csv) is counted by the model. Nothing has been ordered, cut or measured. **Everything here is made at the university:** the two aluminium sheets on its waterjet, free (Jih, 30 Dec), the rest with a band saw, a drill press and hand tools. If the waterjet falls through, [the band saw makes the plates too](#plates-band-saw-and-drill-press-the-fallback). Nothing goes to a cutting service.
 
-## Plates: band saw and drill press
+## Plates: on the waterjet
+
+Files, true size, in **millimetres**:
+
+| Sheet | Give the operator | Which plate is which | All its cuts together measure |
+| --- | --- | --- | --- |
+| 1/8 x 12 x 24 in 6061-T6 | [`waterjet_1_8_sheet.dxf`](waterjet_1_8_sheet.dxf) | [picture](waterjet_1_8_sheet.svg) | 271.0 x 564.7 mm |
+| 1/4 x 12 x 24 in 6061-T6 | [`waterjet_1_4_sheet.dxf`](waterjet_1_4_sheet.dxf) | [picture](waterjet_1_4_sheet.svg) | 273.0 x 535.5 mm |
+
+An operator who prefers to lay the plates out: each one alone is in [`waterjet_single_plates/`](waterjet_single_plates). Two of each, one of `l2_plate`, `gps_plate` and `estop_plate`.
+
+**Two days on the machine, not one.** Test 0 bends the shaft of one finished drive side, and the second side must not exist yet if it fails.
+
+| Day | Cut | Before it |
+| --- | --- | --- |
+| 1 | only the red pieces, layer CUT_FIRST: a test piece, a spare brake plate, and one drive side (drive, motor, brake and outer plate) | tests 0a (both brakes, on a scrap plate), 2 (rail), 2b (corner bracket) and 9 (printed motor plate) passed; one motor's shaft and one bearing block measured |
+| 2 | everything else | test 0 (the motor's shaft) passed with the drive side of day 1 |
+
+**Tell the operator:**
+
+1. The files are in **mm**. Some programs read them as inches: check the size in the table above.
+2. The lines are the plates' own edges. The program must move the jet outwards by half its width; that is not in the files. Between two plates there are 3 mm, about four widths of a usual jet (0.76 mm). **No start hole in those strips:** start where there is waste.
+3. Clamps have 15 mm all round. That is little (another university's shop asks for 19): if it is not enough, the sheet has to be screwed or weighted down.
+4. Round cut-outs first, outlines last. **No tabs are drawn.** A loose disc of 36.5 mm can tip up into the nozzle: tab it, or stop and take it out. File the tab's stub away afterwards, or the motor does not pass.
+5. The smallest hole is 2.5 mm, in the 1/8 in sheet.
+6. Slow, fine cutting for the 1/4 in sheet. A jet leaves the edge a little slanted.
+7. The sheet comes back for a second day: which corner is zero? Up to 1 mm beside it does no harm, the strips allow that.
+
+**Bring:** both sheets, the files on a USB stick, [`plates.html`](plates.html) printed, a marker, a caliper, safety glasses; day 1 also the real motor, a brake, a bearing block and a bracket; day 2 the 3D LiDAR, the antenna and the stop button's box, if they are there.
+
+**On day 1, the test piece and the spare brake plate before the drive side.** Test piece: 110 x 50 mm, holes as in the picture, measured on both faces; the motor's 36.0 mm gearbox must slip through the 36.5 mm hole. Brake plate: lay the block and then the brake on it. **In every hole of theirs you must see a whole small hole with an even ring round it.** An uneven ring means the bought part is not as drawn: stop, that plate must change first. More than 0.2 mm off in size: let the operator set the jet's width anew. There is no money for a second sheet.
+
+**Before a plate leaves the table:** its name and LEFT or RIGHT on it ([plates.html](plates.html) says which face). At home rinse and dry them and brush every hole: **the jet's sand ruins bearings and brakes.**
+
+**By hand afterwards.** A jet cuts no threads and no countersinks, and it knows our drawing, not the real brake. So these holes are cut small:
+
+<!-- cad:waterjet -->
+| Plate | Holes, each plate | The jet cuts | Finished size | Finish with |
+| --- | --- | --- | --- | --- |
+| brake plate | 6 | 2.5 mm | 3.3 mm | mark through the real block (4.0 mm) and the real brake (4.2 mm), then drill 3.3 mm and tap M4 |
+| outer plate | 4 | 3.8 mm | 4.5 mm | the four inner ones: mark through the real block (4.0 mm), take it off, drill 4.5 mm, countersink |
+<!-- /cad:waterjet -->
+
+- **Marking:** lay the real part on so that all its rings are even, block first, brake after it, and clamp it. Turn a drill of **the part's own hole size** by hand until it has just broken the small hole's edge, about 0.3 mm deep. Deeper spoils the thread. **Never a larger drill through a block or a brake:** it would ream them out. Take the part off, then drill to size. Clamp every plate you drill: a drill that catches spins it like a blade.
+- **Hole saw, later:** the 36.5 mm hole in the stop button's shelf and in the GPS plate only saves weight. It is not in the files: cut it once the box and the antenna have marked their screws, clear of them.
+- **Every other hole in the 1/4 in plates:** run a drill of its own size through once (3.4, 4.5, 5.3, 6.4, 8.2 mm). The jet leaves them a little narrower on one face.
+- **Countersinks:** as in the table of the next section.
+- **Brake resistors:** each has four small holes in the plate, use the two that meet its ears.
+- **Not needed any more:** the notch's corner holes, sawing on the dashed line, and drilling the plates as a stack. The bearings line up when a drive side is put together, by turning the shaft while the screws are tightened ([one drive side](#one-drive-side)).
+- Practise the M4 threads on the spare brake plate.
+
+**Not known yet:** which machine it is, who runs it, on which days, and how long its queue is in January. The university's page names an OMAX GlobalMAX 1530; its maker states 0.08 mm of positional error and a table of 3.1 x 1.65 m. The plastic floor and tray never go on it: water fills their channels.
+
+## Plates: band saw and drill press (the fallback)
 
 Two sheets of aluminium give every metal plate. **Print [`plates.html`](plates.html) at 100 %** (open it in a browser, letter paper, margins as they are, scale 100): one page for each metal plate, with its centre crosses, hole sizes and LEFT or RIGHT; the floor and the tray come as pages to join at their blue lines. Check the 100 mm bar on every page with a ruler. How the pieces lie on the sheets: [1/8 in](layout_1_8_sheet.svg), [1/4 in](layout_1_4_sheet.svg). Then, glue them on, centre-punch every cross, drill, then saw. A flat plate has no left or right until it is countersunk: turn it over as the table says.
 
@@ -12,7 +65,7 @@ Two sheets of aluminium give every metal plate. **Print [`plates.html`](plates.h
 
 | File | Cut | Sheet | Special |
 | --- | --- | --- | --- |
-| `cut_drive_plate.dxf` | 2, one turned over | 1/4 in | 36.5 mm hole: 1-7/16 in hole saw, slow, with oil (or 1-3/8 in and a half-round file). The motor's 36.0 mm gearbox must slip through; it does not guide it |
+| `cut_drive_plate.dxf` | 2, one turned over | 1/4 in | All four small holes of each brake resistor may be drilled; use the two that meet the real part's ears. 36.5 mm hole: 1-7/16 in hole saw, slow, with oil (or 1-3/8 in and a half-round file). The motor's 36.0 mm gearbox must slip through; it does not guide it |
 | `cut_motor_plate.dxf` | 2 | 1/8 in | stack. Countersink the four holes nearest the middle, on the wheel's side |
 | `cut_brake_plate.dxf` | 2 | 1/8 in | stack. **Tap the six 3.3 mm holes M4,** straight, right through |
 | `cut_outer_plate.dxf` | 2 | 1/8 in | stack. 1 in hole saw for the large hole, then two saw cuts for the slot below it. Countersink the four inner holes, on the motor's side |
@@ -51,8 +104,6 @@ Countersink = widen the hole's mouth into a cone, so a flat screw head sits leve
 | 1/4 in 6061-T6 | 1/4 x 12 x 24 in | 1 | 4 | 60 % |
 | 4 mm corrugated polypropylene, cut with a knife from the outline printed 1:1 | 4 mm corrugated, 36 x 24 in | 2 | 9 | 63 % |
 <!-- /cad:sheets -->
-
-**If the lab's waterjet may be used** (not confirmed, not planned, not in the price): the metal DXFs have closed outlines, true hole sizes and no text, so they can go on it as they are. It would put every hole within about 0.1 mm, which helps most where two plates meet (the bearing stack) and at the large holes. Countersinks and threads stay hand work, and tests 0a and 2b still come first.
 
 **Do not cut `cut_drive_plate` or `cut_floor` before you have measured one real corner bracket** (test 2b), **nor any drive, motor, brake or outer plate before you have measured one real brake** (test 0a).
 
@@ -150,7 +201,7 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | M2 x 5, cuts its own thread in the print | - | 4 | curb sensors to their blocks 4 |
 | M2.5 x 8 | washer M2.5, 0.5 mm thick | 4 | 2D LiDAR to its stool 4 |
 | M2.5 x 8 | - | 4 | near sensors to their holders 4 |
-| M3 x 16 button | M3 lock nut | 16 | brake resistors to the drive plates 16 |
+| M3 x 16 button | M3 lock nut | 8 | brake resistors to the drive plates 8 |
 | M3 x 8 flat head | - | 4 | 3D LiDAR to its plate 4 |
 | M4 x 65 socket head | M4 lock nut | 8 | the four long screws of each drive side 8 |
 | M4 x 16 flat head | M4 lock nut | 8 | outer bearing block to the outer plate 8 |
@@ -158,8 +209,8 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | M4 x 16 button | - | 8 | hub to wheel 8 |
 | M4 x 20 socket head | wedge-lock washer M4, a pair | 6 | inner bearing block, from the motor's side 6 |
 | M4 x 8 socket head, comes with the brake | - | 6 | brake to its plate 6 |
-| M5 x 10 button | wide washer M5, 15 mm across | 23 | near sensors' holders under the rear top cross rail 2, switch panel 3, battery stops, up through the floor 8, floor to the rails 10 |
-| M5 x 8 button | - | 22 | webs into the front cross rail 8, 3D LiDAR's plate to its two rail pieces 4, 3D LiDAR's two side plates 10 |
+| M5 x 10 button | wide washer M5, 15 mm across | 21 | near sensors' holders under the rear top cross rail 2, switch panel 3, battery stops, up through the floor 8, floor to the rails 8 |
+| M5 x 8 button | - | 20 | webs into the front cross rail 8, 3D LiDAR's plate to its two rail pieces 4, 3D LiDAR's two side plates 8 |
 | M5 x 12 button | wedge-lock washer M5, a pair | 18 | anti-tip arms to the lower side rails 8, drive plates to the lower side rails 10 |
 | M5 x 16 button, class 8.8 or better | M5 lock nut | 8 | anti-tip arm to its angle piece 4, angle piece to the web 4 |
 | M5 x 25 button | wide washer M5, 15 mm across | 8 | front post, straight through each rail into the two cross rails behind it 4, rear mast, straight through into the two rear cross rails 2, stop button's rail piece to the mast 2 |
@@ -185,7 +236,7 @@ torque wrench for 1.5 to 5 N.m, crimpers, soldering iron, a sharp knife and a st
 | M5 x 14 button, spare: for a caster with 3 mm of shims | not drawn | 4 | any |
 <!-- /cad:screws -->
 
-18 wedge-lock washers M5 used, all drawn: one pack of 20, two spare. They sit where a loose screw would let the cart drive on: drive plates and anti-tip arms. 103 slot nuts, spares included; the 14 spare brackets bring 28 of them. 16 thin M5 washers.
+18 wedge-lock washers M5 used, all drawn: one pack of 20, two spare. They sit where a loose screw would let the cart drive on: drive plates and anti-tip arms. 99 slot nuts, spares included; the 14 spare brackets bring 28 of them. 16 thin M5 washers.
 Everywhere else in metal: one drop of medium threadlock and a paint line. **Never on plastic:** it makes polycarbonate and ABS crack.
 Sleeves, from one length of 7 / 5.2 mm tube: 12 long for the printed parts, 8 long through tray and floor, 4 long in the floor. File them to length against each other.
 

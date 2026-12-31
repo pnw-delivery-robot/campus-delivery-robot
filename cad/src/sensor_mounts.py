@@ -134,7 +134,7 @@ POST_Y = 20.0          # half width: the post and the piece behind the L2 are ea
 ROWS = (-10.0, 10.0)   # their middles
 THROUGH = 25.0         # M5 screw straight through a rail on a wide washer, into the slot of the cross rail behind it: 3.8 mm in
 CHEEK_HOLE = (-7.0, 728.0)      # x, z of a 36.5 mm hole that only saves weight
-CHEEK_POST_Z, CHEEK_HEAD_T = (655.0, 695.0, 735.0), (-78.0, -43.0)
+CHEEK_POST_Z, CHEEK_HEAD_T = (655.0, 735.0), (-78.0, -43.0)     # a third screw stood between the two on the post until 31 Dec 2026: 25 N on each of these at 50 N on the lidar, one starts to slip at about 750
 
 
 def l2_cheek(sy=1):

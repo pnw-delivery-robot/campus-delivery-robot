@@ -200,7 +200,8 @@ power:
     size: [93.0, 14.8, 28.0]            # with its two solder tags, as mounted on the drive plate's inner face
     hole_pattern: [39.7, 21.4]
     mass: 0.032
-    size_source: "datasheet: HS series table (RS), read 2026-12-24; the table's letters matched to the shape by us"
+    ears: 2                             # at opposite corners, so TWO screws each: the maker's drawing of the 25 and 50 W sizes (Ohmite HS(M) sheet, rev 4/24, page 131, read 2026-12-31). Until then four were drawn
+    size_source: "datasheet: HS series table (RS), read 2026-12-24; hole places by the drawing on page 131, 2026-12-31"
   motor_relay:
     part: "K2, K3 and K9 (K9 carries the brakes' 3 A, so that the E-stop contact does not): bought: AutomationDirect 782-2C-12D in a 782-2C-SKT socket, 12 V coil, two changeover contacts (the second one is the interlock). Drawn to the size of the Schneider RPM22JD in a RPZF2 socket: measure one before the lid is cut"
     team: Electrical

@@ -26,7 +26,6 @@
 <circle cx="99.59" cy="310.70" r="2.65" fill="none" stroke="#c0392b" stroke-width="0.25"/><path d="M96.59 310.70h6M99.59 307.70v6" stroke="#c0392b" stroke-width="0.15"/><text x="101.59" y="308.70" font-size="2.6" fill="#c0392b">5.3</text>
 <circle cx="88.00" cy="349.60" r="18.25" fill="none" stroke="#c0392b" stroke-width="0.25"/><path d="M85.00 349.60h6M88.00 346.60v6" stroke="#c0392b" stroke-width="0.15"/><text x="90.00" y="347.60" font-size="2.6" fill="#c0392b">36.5</text>
 <circle cx="95.00" cy="376.60" r="2.65" fill="none" stroke="#c0392b" stroke-width="0.25"/><path d="M92.00 376.60h6M95.00 373.60v6" stroke="#c0392b" stroke-width="0.15"/><text x="97.00" y="374.60" font-size="2.6" fill="#c0392b">5.3</text>
-<circle cx="55.00" cy="376.60" r="2.65" fill="none" stroke="#c0392b" stroke-width="0.25"/><path d="M52.00 376.60h6M55.00 373.60v6" stroke="#c0392b" stroke-width="0.15"/><text x="57.00" y="374.60" font-size="2.6" fill="#c0392b">5.3</text>
 <circle cx="15.00" cy="376.60" r="2.65" fill="none" stroke="#c0392b" stroke-width="0.25"/><path d="M12.00 376.60h6M15.00 373.60v6" stroke="#c0392b" stroke-width="0.15"/><text x="17.00" y="374.60" font-size="2.6" fill="#c0392b">5.3</text>
 <text x="73.5" y="349.8" font-size="3.6" text-anchor="middle" fill="#1f5fa8">l2 cheek</text>
 <g transform="translate(73.5 330.8) rotate(90)" fill="#1f5fa8" stroke="#1f5fa8"><path d="M-9 1.5h16m-3 -2l3 2l-3 2" fill="none" stroke-width="0.4"/><text x="-1" y="0" font-size="3" text-anchor="middle" stroke="none">FRONT</text></g>
@@ -35,7 +34,6 @@
 <circle cx="243.59" cy="310.70" r="2.65" fill="none" stroke="#c0392b" stroke-width="0.25"/><path d="M240.59 310.70h6M243.59 307.70v6" stroke="#c0392b" stroke-width="0.15"/><text x="245.59" y="308.70" font-size="2.6" fill="#c0392b">5.3</text>
 <circle cx="232.00" cy="349.60" r="18.25" fill="none" stroke="#c0392b" stroke-width="0.25"/><path d="M229.00 349.60h6M232.00 346.60v6" stroke="#c0392b" stroke-width="0.15"/><text x="234.00" y="347.60" font-size="2.6" fill="#c0392b">36.5</text>
 <circle cx="239.00" cy="376.60" r="2.65" fill="none" stroke="#c0392b" stroke-width="0.25"/><path d="M236.00 376.60h6M239.00 373.60v6" stroke="#c0392b" stroke-width="0.15"/><text x="241.00" y="374.60" font-size="2.6" fill="#c0392b">5.3</text>
-<circle cx="199.00" cy="376.60" r="2.65" fill="none" stroke="#c0392b" stroke-width="0.25"/><path d="M196.00 376.60h6M199.00 373.60v6" stroke="#c0392b" stroke-width="0.15"/><text x="201.00" y="374.60" font-size="2.6" fill="#c0392b">5.3</text>
 <circle cx="159.00" cy="376.60" r="2.65" fill="none" stroke="#c0392b" stroke-width="0.25"/><path d="M156.00 376.60h6M159.00 373.60v6" stroke="#c0392b" stroke-width="0.15"/><text x="161.00" y="374.60" font-size="2.6" fill="#c0392b">5.3</text>
 <text x="217.5" y="349.8" font-size="3.6" text-anchor="middle" fill="#1f5fa8">l2 cheek</text>
 <g transform="translate(217.5 330.8) rotate(90)" fill="#1f5fa8" stroke="#1f5fa8"><path d="M-9 1.5h16m-3 -2l3 2l-3 2" fill="none" stroke-width="0.4"/><text x="-1" y="0" font-size="3" text-anchor="middle" stroke="none">FRONT</text></g>

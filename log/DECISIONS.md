@@ -513,3 +513,8 @@ What stays: the targets (23 kg, tipping 1.5, brakes 2), the 3D LiDAR (D-017), ru
 Jih: "Switch 128 on". Cars in a car park are no landmarks (`cars_out`), the map or what stands round the cart judges GPS against the wheels (`witnesses`), and the cart waits 90 s, not 30, for a sure position before it calls a person (`unsure_for`).
 Why: in 60 simulated trips 26 were lost over the position without them and none with them, together with the slab edge change of pull request 127, which stays off.
 What stays open: 6 of 124 planted faults still end sure of a wrong place; without the slab edge change only 24 pairs of trips stand behind it until the exam's next run. `docs/ideas/2026-12-30-position-parked-cars.md`, part 3.
+
+## D-036 · 2026-12-31 · The aluminium plates are cut on the university's waterjet (Jih)
+Free. The same two Zoro sheets, one new file for each. Threads, countersinks and the holes that must meet the real brakes and bearing blocks stay hand work: the jet cuts them small.
+Nothing is cut before one real brake and corner bracket are tested; then one drive side, for the shaft test, and only then the rest. Who runs the machine, and when, is not known, so the band saw files stay as the fallback.
+The same day: twelve screws fewer (177), and a slow backwards test for a possible second version with its drive wheels at the rear.

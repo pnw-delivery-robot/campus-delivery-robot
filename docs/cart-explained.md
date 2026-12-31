@@ -12,7 +12,7 @@ One page for a new teammate: what it does, why each part is there, and how sure 
 | --- | --- | --- |
 | Size | 757 x 554 x 868 mm | drawing |
 | Weight | 20.5 kg empty (limit 23), 5 kg of cargo | published weights and drawn volumes; about 2.6 kg guessed, the casters alone 2 kg |
-| Price | 3,410 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), 2,582 of it read at the shops on 30 and 31 Dec, 805 from their pages as stored earlier, 23 a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
+| Price | 3,407 USD of 3,500, tools lent by the lab, no tax, no shipping | [the shopping list](parts-list.csv), 2,580 of it read at the shops on 30 and 31 Dec, 804 from their pages as stored earlier, 23 a guess; `python tools/budget_check.py` adds it up and fails over 3,500 |
 | Speed | 0.55 m/s, never over 0.60 | chosen: at more, simulated carts had no motor power left to steer |
 | Driving time | 1.8 h on the flat, 1.4 h up a steep ramp | calculated |
 
@@ -73,7 +73,7 @@ Worst case on paper: 28.2 A of the battery's 30.
 
 - **Tested on real hardware: nothing.** Program tests run on a computer: motor driver, start test and brake watch (`cart_base/`, 104) and seeing (`cart_perception/`, 153). `cart_base` is not connected to the cart's software yet.
 - **Simulated:** driving the route, turning, curbs, furniture, shoves, faults. In the last frozen test of 25 Dec about 32 of 100 whole trips did not arrive without help, and 11 to 16 % of the hard trips failed or were dangerous; the goal is under 5 % ([failure rate](reports/2026-12-25-failure-rate/README.md)). The drawing of 26 Dec was tried on part of those trips and did no worse than that cart; the one of 30 Dec has not been simulated yet. If the walkways are as flat as Jih remembers them (nobody measured), about 95 of 100 simulated trips arrive alone, with steering that exists only in the simulators.
-- **Checked on the drawing:** 556 parts, none inside another; a tool reaches 176 of 184 screws (eight have no head drawn); everything drawn has a line on the shopping list; the stop circuit with one part broken at a time, and in pairs.
+- **Checked on the drawing:** 545 parts, none inside another; a tool reaches 169 of 177 screws (eight have no head drawn); everything drawn has a line on the shopping list; the stop circuit with one part broken at a time, and in pairs.
 - **Calculated:** weight, balance, tipping, brakes, motors, battery, arms ([30 Dec](reports/2026-12-30-cad-buy-once/README.md)).
 
 ## Not ready to build: what is left
@@ -88,7 +88,7 @@ Worst case on paper: 28.2 A of the battery's 30.
 
 **Not good enough on paper:**
 
-- Two brakes hold 2.0 times what a steep ramp needs, just what we want, **with nothing to spare**: any extra weight and it is under. One alone does not hold: with one dead, do not drive.
+- Two brakes hold 2.0 times what a steep ramp needs, just what we want, **with next to nothing to spare**: any extra weight and it is under. One alone does not hold: with one dead, do not drive.
 - Tipping forward with badly placed cargo, braking down a steep ramp: 1.62 times the brakes, we want 1.5. **Without the foam block in the box it is 1.2.**
 - A runaway motor is stopped in 0.5 to 0.8 m on the flat. Keep everyone 1.5 m away.
 
