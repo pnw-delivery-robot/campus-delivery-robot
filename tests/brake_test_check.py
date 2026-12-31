@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The real programs `wheels` and `hand_drive` in real time with a pretend cart: does a press of Start test the brakes, and does it drive only when both hold?
+"""The real programs `wheels` and `hand_drive` in real time with a pretend cart: does a press of Start test the brakes, and does it drive only when both hold? And without the remote stop neither.
 NO HARDWARE: a pass says nothing about a real brake. The pretend cart is that of cart_base/test/braked_cart.py.
 
     colcon build --packages-select cart_base cart_sensors cart_description cart_perception && source install/setup.bash
@@ -26,7 +26,10 @@ from cart_perception import messages  # noqa: E402 - the path is set above
 from geometry_msgs.msg import Twist  # noqa: E402 - the path is set above
 from rclpy.qos import DurabilityPolicy, QoSProfile  # noqa: E402 - the path is set above
 from std_msgs.msg import Bool, Empty, String  # noqa: E402 - the path is set above
+from std_srvs.srv import Trigger  # noqa: E402 - the path is set above
 from wheels_node_check import case  # noqa: E402 - the path is set above
+
+REMOTE = ("-p", "remote_stop:=true")
 
 
 class Check:
@@ -43,11 +46,11 @@ class Check:
     def _lock(self, m):
         self.locked = m.data
 
-    def begin(self, **board):
+    def begin(self, *extra, **board):
         """A new cart and new programs, the circuit tested, green pressed. Nobody drives"""
         self.end()
         self.cart, self.words = wires.Cart(self.folder, BrakedBoard, seed=5, **board), ""
-        params = ["--ros-args", "-p", f"port:={self.cart.port}", "-p", "drive:=true"]
+        params = ["--ros-args", "-p", f"port:={self.cart.port}", "-p", "drive:=true", *extra]
         env = {**os.environ, "PRETEND_PINS": str(self.cart.pins)}
         self.programs = [subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True) for command in (
             [sys.executable, wires.__file__, "--program", *params], [sys.executable, "-c", "from cart_perception.hand_drive import main; main()"])]
@@ -83,12 +86,21 @@ class Check:
         self.run(40, lambda: "testing" not in self.words)
         self.run(.5)
 
+    def bench(self):
+        """The test without a press of Start"""
+        ask = self.node.create_client(Trigger, "/wheels/test_brakes")
+        self.run(10, ask.service_is_ready)
+        ask.call_async(Trigger.Request())
+        self.run(1.5)
+        self.run(40, lambda: "testing" not in self.words)
+        self.run(.5)
+
     def case(self, name, passed, **more):
         self.results.append(case(name, passed, {**more, "state": self.words}))
 
 
 def checks(c):
-    b = c.begin().b
+    b = c.begin(*REMOTE).b
     began = b.way
     c.run(2)
     c.case("before Start it stands", abs(b.way - began) < .003 and "brakes: not tested" in c.words)
@@ -98,7 +110,7 @@ def checks(c):
     c.press()
     c.run(1)
     c.case("the second press drives", not c.locked and b.way - began > .5, way_m=b.way - began)
-    b = c.begin(slope=1 / 12).b
+    b = c.begin(*REMOTE, slope=1 / 12).b
     c.cart.do(lambda b: b.brake.__setitem__(1, .2))
     began = b.way
     c.press()
@@ -109,13 +121,21 @@ def checks(c):
     c.case("another press tests again and does not drive either", "THE RIGHT BRAKE DOES NOT HOLD" in c.words and c.locked and .005 < b.way - again < .1, way_m=b.way - again)
 
 
+    b = c.begin().b
+    began = b.way
+    c.press()
+    c.case("without the remote stop Start neither tests nor drives", c.locked and "self-driving is off" in c.words and "brakes: not tested" in c.words and abs(b.way - began) < .003, way_m=b.way - began)
+    c.bench()
+    c.case("but the test itself can be asked for", "brakes: hold" in c.words and c.locked and .005 < b.way - began < .1, way_m=b.way - began)
+
+
 def main():
     c = Check(Path(tempfile.mkdtemp(prefix="brake_test_")))
     try:
         checks(c)
     finally:
         c.end()
-    good = len(c.results) == 5 and all(r["pass"] for r in c.results)
+    good = len(c.results) == 7 and all(r["pass"] for r in c.results)
     print(json.dumps({"all_pass": good, "cases": c.results}, indent=1))
     sys.stdout.flush()
     os._exit(0 if good else 1)

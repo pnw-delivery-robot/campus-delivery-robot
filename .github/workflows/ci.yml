@@ -170,7 +170,7 @@ jobs:
           else
             changed=$(git diff --name-only "$BEFORE" HEAD 2>/dev/null || git diff --name-only HEAD~1 HEAD)
           fi
-          if grep -qE '^(cart_[a-z_]+/|tools/wasd_teleop\.py$|tests/(teleop|ros|route|walk_maps_ros|stop_chain)_|tools/ask_cart/cart_stub\.py$|environment\.yml$|params/|\.github/workflows/)' <<< "$changed"; then
+          if grep -qE '^(cart_[a-z_]+/|tools/(wasd_teleop|late_keys)\.py$|tests/(pretend|teleop|ros|route|by_hand_only|wheels_node|walk_maps_ros|stop_chain)_|tools/ask_cart/cart_stub\.py$|environment\.yml$|params/|\.github/workflows/)' <<< "$changed"; then
             echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - uses: mamba-org/setup-micromamba@v2
         if: steps.diff.outputs.run == 'true'
@@ -193,6 +193,10 @@ jobs:
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}
         run: source install/setup.bash && python tests/teleop_quit_check.py | tee teleop_quit.json
+      - name: The wheel program with a pretend motor board stops when something dies, and without the remote stop only a person drives
+        if: steps.diff.outputs.run == 'true'
+        shell: bash -eo pipefail -l {0}
+        run: source install/setup.bash && python tests/wheels_node_check.py && python tests/by_hand_only_check.py
       - name: No other program can hold up the programs that stop the cart
         if: steps.diff.outputs.run == 'true'
         shell: bash -eo pipefail -l {0}

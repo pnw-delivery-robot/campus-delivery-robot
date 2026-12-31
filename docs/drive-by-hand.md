@@ -92,11 +92,20 @@ short of the end, or use a USB cable, where this rule is off because pulling the
 | DualSense (PS5) over Bluetooth | about $75 | yes, driver in the kernel | 0.35 s by the frozen-pad rule | also has a motion sensor that could serve as a true heartbeat later |
 | Xbox Wireless Controller over Bluetooth | about $65 | needs the `xpadneo` driver built on the Pi, again after kernel updates | 0.35 s by the frozen-pad rule | known pairing and reconnect trouble on some adapters |
 | 8BitDo pad (Bluetooth or its own 2.4 GHz USB dongle) | about $30 to $50 | depends on the pad's mode | Bluetooth: as above; dongle: not known, must be tested | cheapest; the dongle may stay "present" when the pad is off |
-| Laptop keyboard over the Pi's own Wi-Fi | $0 | yes (`tools/wasd_teleop.py` on the Pi, through `ssh`) | 0.3 s after the last key or packet | lost Wi-Fi means silence, and silence stops the cart; no feel for speed |
+| Laptop keyboard over the Pi's own Wi-Fi | $0 | yes (`tools/wasd_teleop.py` on the Pi, through `ssh`) | told to stop 0.45 s after the last key came in; no key older than 0.5 s counts, so at worst about 0.9 s after the press | lost Wi-Fi means silence, and silence stops the cart. The laptop's terminal has to answer in time ([below](#keys-that-come-late)); not inside tmux, screen or mosh; no feel for speed |
 
 Campus Wi-Fi is not a good link between laptop and cart: such networks often keep devices from talking to each
 other, and we have not asked. Use the Pi's own hotspot on 5 GHz (the Pi's one radio chip does Wi-Fi and Bluetooth,
 and both crowd 2.4 GHz).
+
+### Keys that come late
+
+A key press carries no time. Over slow Wi-Fi one that was let go long ago still arrives, and until 31 Dec 2026 it drove the cart: 1.8 s longer in a test with a pretend link 1.5 s late. Now
+`tools/wasd_teleop.py` asks the laptop's terminal "are you there?" ten times a second. The answer comes back in line behind the keys, so a key that follows it can't be older than the
+question. No answer for 0.5 s: the cart is told to stop, and every key but Space and X is thrown away. It drives again by itself once the answers come in time and all keys were let go for 0.4 s.
+
+A round trip of 0.25 s or more is too slow to drive with: it keeps stopping. **What it can't see:** a key that sticks; a keyboard paired with the Pi over Bluetooth, where Linux may go on repeating a held key
+after the link is gone (read, not tried); a program between the laptop and the cart that answers for the laptop, other than tmux, screen and mosh. Tried with a pretend laptop only.
 
 ## Pair it (Bluetooth), once
 
@@ -128,7 +137,7 @@ ros2 launch cart_bringup control.launch.py gamepad:=true      # add pad_link:=us
 | hold **A / Cross** instead | inches: 0.3 m/s at most, and it stops closer to things (next section) |
 | hold **X / Square** | creeps: 0.2 m/s at most, and **only while a LiDAR is silent**. You are the lookout ([below](#the-lidar-is-dead-creep-home)) |
 | let go | stops and **stays stopped**. Autonomy does not take over |
-| press **Start** (Menu / Options) with nothing held | go again: autonomy may drive (also: `R` in the keyboard tool, or `/drive/resume`). On the real cart the first press tests the brakes for about 15 s, hands off, and the next one drives ([how](../cart_base/README.md#the-brake-test-before-a-trip)) |
+| press **Start** (Menu / Options) with nothing held | go again: autonomy may drive (also: `R` in the keyboard tool, or `/drive/resume`). On the real cart only with the remote stop in; without it the wheels stay still and `/drive/mode` says `hold:asked`: let go of everything for 0.3 s before you drive on. With it, the first press tests the brakes for about 15 s, hands off, and the next one drives ([how](../cart_base/README.md#the-brake-test-before-a-trip)) |
 
 Holding a dead-man button always takes the cart from autonomy (a pad that was not let go first only stops it). The cart also starts stopped, with autonomy locked out.
 
@@ -191,7 +200,7 @@ Tested in code only (`cart_perception/test/test_creep.py`) and with the real pro
 | cable pulled out | stops | plug in, let go, press again |
 | pad battery dies or the pad goes away **while the cart drives itself** | it drives on: the pad was not driving | connect it again, or press the **E-stop** |
 | you steer towards something close | stops: that turn is refused (`too-close-to-turn`) | stick straight or the other way |
-| the hand-drive program crashes | a hand-driven cart is told to stop after 0.3 s; autonomy is shut out after 0.5 s. The keyboard still works | restart the launch file |
+| the hand-drive program crashes | a hand-driven cart is told to stop after 0.3 s; autonomy is shut out after 0.5 s. The keyboard still works in a simulator; on the real cart the wheels need `hand_drive`'s word, so nobody drives ([`cart_base`](../cart_base/README.md#without-the-remote-stop-only-a-person-drives)) | restart the launch file |
 | after a crash and a restart nobody can drive, and `/drive/mode` says nothing | seen when programs were killed hard in the cloud: the new one hung at its start. The cart stays stopped | restart the computer |
 | the safety monitor crashes | **not solved**: nothing tells the motors to stop. The driver code (`cart_base/`) is meant to stop by itself when commands end, but it is connected to nothing and has never run on hardware (`log/BLOCKERS.md`) | **press the E-stop** |
 | another pad is switched on or plugged in | nothing: it is ignored | |

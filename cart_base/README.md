@@ -13,13 +13,15 @@ Nothing here ever talked to a real RoboClaw, brake or relay. Electrical and Comp
 | `cart_base/brake_test.py` | `BrakeTest`: do both brakes hold, each by itself, before the cart drives by itself: [below](#a-brake-that-does-not-hold) |
 | `cart_base/brake_watch.py` | `CoilWatch`: does each brake coil have current. Not connected: `RollWatch`: does the cart roll in the 60 s after a stop. `DragWatch`: does a brake rub |
 | `cart_base/odometry.py` | puts wheel counts and the tilt sensor's yaw together, and says nothing when in doubt |
+| `cart_base/by_hand.py` | without `remote_stop:=true` the wheels obey only while a person has the cart: chapter "Without the remote stop" |
 | `cart_base/wheels.py`, `wheels_node.py` | the one program that holds the board's port: opens it, runs the driver at 20 Hz, start, reset; the second file is its ROS side |
 
 ## `wheels`: /odom from wheels and gyro
 
 ```
 ros2 launch cart_base wheels.launch.py                                              # tells where the cart is, obeys no /cmd_vel
-ros2 launch cart_base wheels.launch.py drive:=true sign:="[1, -1]"
+ros2 launch cart_base wheels.launch.py drive:=true sign:="[1, -1]"                   # only a person drives
+ros2 launch cart_base wheels.launch.py drive:=true remote_stop:=true sign:="[1, -1]" # the remote stop is in and was tried today: it may drive itself
 ros2 topic echo /wheels/state                                                       # what it does, or why it says nothing
 ros2 service call /wheels/reset std_srvs/srv/Trigger                                # a person has looked at the fault, the cart stands
 ```
@@ -85,6 +87,19 @@ The pretend board brakes at 2.1 m/s². The real one: nobody knows. The program u
 9. Watch the CPU share of `wheels` (`top`) with everything else running.
 
 **A person decides:** who calls `/wheels/reset` on a walk (no gamepad button does it yet), and that nobody drives on the ground before the bench list is done.
+
+### Without the remote stop only a person drives
+
+A cart that drives itself goes on when the gamepad is lost; the remote stop is there for that, and it is a drawing. So `wheels` obeys `/cmd_vel` only while `hand_drive` says that the
+autopilot is locked out (`/drive/auto_locked`). Somebody presses Start or `R`: the wheels stay still, `hand_drive` is asked to lock it again (`/drive/mode` says `hold:asked`), and
+`/wheels/state` says why. Nothing is remembered: `remote_stop:=true` has to be given at every start. The simulators don't run this program, so nothing changes there.
+
+- No word from `hand_drive` for 0.3 s stops the wheels, for the keyboard too, until it speaks again. So with `drive:=true` `control.launch.py` has to run.
+- After a refused Start let go of everything for 0.3 s, then drive on. With a route loaded, `/route/state` goes on asking for Start: `send_route:=true` needs `remote_stop:=true`.
+- `ros2 param set` can't change it: stop the program and start it again. With `remote_stop:=true` the state says IT MAY DRIVE ITSELF.
+- **Not seen:** a program that sends to `/cmd_vel_in` past the mux or straight to `/cmd_vel`, and `remote_stop:=true` with the bridge still in. A wire that tells the Pi of the bridge is planned; it goes into `may_drive_itself`.
+- Tried with pretend parts only: `test/test_by_hand.py`, and `python tests/by_hand_only_check.py`, the real programs together: 12 presses of Start, 0 m; `hand_drive` killed while a person drives, standing after 0.4 s.
+  It drives itself with `remote_stop:=true` once the brakes are tested: `tests/brake_test_check.py`.
 
 ## Broken wires: the brakes have to close, and no wheel may run away
 
@@ -170,7 +185,7 @@ Then the cart still rolls until K8, the relays and the brakes have acted (`test/
 
 ## The brake test before a trip
 
-**Press Start: the cart tests its brakes for about 15 s, hands off, and stays locked. Press Start again: it drives.** `/wheels/state` says what it does and why not. The next presses need
+**With the remote stop in ([below](#without-the-remote-stop)), press Start: the cart tests its brakes for about 15 s, hands off, and stays locked. Press Start again: it drives.** `/wheels/state` says what it does and why not. The next presses need
 no new test for 10 minutes (a guess), unless the stop circuit was open since: the red button, a fault, the battery.
 
 A push against a clamped brake alone says nothing: casters that stand askew hold the cart too. So first the left wheel, then the right one:
@@ -190,7 +205,7 @@ A push against a clamped brake alone says nothing: casters that stand askew hold
   word ends it. The gamepad's button, the keyboard and the red button end it at once. `/drive/hold` does not.
 - **"Does not turn although its brake is open"** mostly means casters that stand askew: set them straight, by lifting that end or a metre straight ahead by hand.
 - Who drives is `hand_drive`'s word (`/drive/mode`), and a command while it is locked counts only from the keyboard (`/cmd_vel_key`). Without that word nothing drives.
-- On the bench: `ros2 service call /wheels/test_brakes std_srvs/srv/Trigger`.
+- Without the remote stop Start is refused and tests nothing. The test alone, on the bench too: `ros2 service call /wheels/test_brakes std_srvs/srv/Trigger`.
 
 **Simulation only**, `cart_base/test/braked_cart.py`, 100 pretend carts a row, slopes to 1:12, empty to loaded, motors, gears, readings and speed loops drawn anew. Every spread is a guess:
 
@@ -201,7 +216,7 @@ A push against a clamped brake alone says nothing: casters that stand askew hold
 | one holds 1.0 to 1.4 N·m: enough for the ramp, under a healthy one | 5 | 1 |
 
 A separate agent attacked it: seven kinds of faults, mended with tests (`test_brake_attacks.py`). The worst let a brake of 0.84 N·m pass. 160 random orders of Start, gamepad, keyboard, red
-and green button, with words up to 0.3 s late: no untested command of the autopilot got through. `tests/brake_test_check.py`: the real programs `wheels` and `hand_drive` in real time, 5 of 5.
+and green button, with words up to 0.3 s late: no untested command of the autopilot got through. `tests/brake_test_check.py`: the real programs `wheels` and `hand_drive` in real time, 7 of 7.
 
 **What it can't show before the real brakes exist**
 - How strong the SWB-03 is, cold, warm, wet or worn, and whether it holds the push: nobody has loaded one. A good brake under 1.8 N·m may be called dead.
@@ -213,7 +228,7 @@ After a restart of the program a brake that was found is forgotten: Start still 
 
 ## Tests
 
-`cd cart_base && python -m pytest -q test` (322, in CI). They use a pretend RoboClaw (`fake_roboclaw.py`) written by us from the same reading, so a wrong reading passes too, and `recorded_wheels.json.gz`, 135 pieces from simulator 1.
+`cd cart_base && python -m pytest -q test` (371, in CI). They use a pretend RoboClaw (`fake_roboclaw.py`) written by us from the same reading, so a wrong reading passes too, and `recorded_wheels.json.gz`, 135 pieces from simulator 1.
 `test_wheel_watch.py` holds `WheelWatch` against the older rule, `core.WheelFault` in `cart_perception`.
 
 `PYTHONPATH=. python test/sim_brake_watch.py`, a simple motor model with guessed spreads, simulation only: `DragWatch` sees 67 % of light rubs (0.8 to 1.2 N·m) within a minute, and stops
