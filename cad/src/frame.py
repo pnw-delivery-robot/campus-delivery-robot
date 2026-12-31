@@ -82,6 +82,7 @@ def estop_plate():
     mx, (x, y, e, z) = params.mm(params.load()["body"]["mast"]["x"]), estop_box()
     s = box(e["wide"], e["wide"], ESTOP_T, x, y, z - ESTOP_T / 2)
     s = bd.fillet(s.edges().filter_by(bd.Axis.Z), 5)
+    s -= bd.Pos(x + 4, y + 4, z) * bd.Cylinder(18.25, 20)          # under the closed box: only saves weight, 9 g. The 1-7/16 in hole saw of the drive plates
     at = bd.Pos(mx, hf.MAST_Y + hf.RAIL / 2, z)
     return s - at * bd.Cylinder(3.2, 20) - at * bd.Pos(0, 0, -3.1) * bd.Cone(3.2, 6.3, 3.1, align=hf.ALIGN_MIN)
 

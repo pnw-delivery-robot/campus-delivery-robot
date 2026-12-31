@@ -132,6 +132,7 @@ POST_TOP = 753.0
 POST_Y = 20.0          # half width: the post and the piece behind the L2 are each two 20 x 20 rails side by side, 40 across the cart
 ROWS = (-10.0, 10.0)   # their middles
 THROUGH = 25.0         # M5 screw straight through a rail on a wide washer, into the slot of the cross rail behind it: 3.8 mm in
+CHEEK_HOLE = (-7.0, 728.0)      # x, z of a 36.5 mm hole that only saves weight
 CHEEK_POST_Z, CHEEK_HEAD_T = (655.0, 695.0, 735.0), (-78.0, -43.0)
 
 
@@ -145,7 +146,7 @@ def l2_cheek(sy=1):
     for t in CHEEK_HEAD_T:
         x, z = l2_at(-T - 10, t)
         s -= rod((x, y0 - 1, z), Y, T + 2, 5.3)
-    return s
+    return s - rod((CHEEK_HOLE[0], y0 - 1, CHEEK_HOLE[1]), Y, T + 2, 36.5)
 
 
 def l2_plate():
@@ -156,6 +157,7 @@ def l2_plate():
         s -= rod(l2_point(p, deg, 25.5, -T - 1), p["l2_axis"], T + 2, 3.4)
         s -= bd.Plane(origin=l2_point(p, deg, 25.5, -T), z_dir=p["l2_axis"]).location * bd.Cone(
             3.3, 1.7, 1.6, align=hf.ALIGN_MIN)
+    s -= rod(l2_point(p, 0, 0, -T - 1), p["l2_axis"], T + 2, 36.5)     # these three holes, here and in the cheeks, only save weight: 27 g, with the drive plates' 1-7/16 in hole saw (31 Dec 2026, room for the near sensors)
     for t in (-46, 46):
         x, z = l2_at(-T - 1, t)
         for y in ROWS:
