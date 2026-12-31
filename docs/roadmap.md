@@ -10,7 +10,7 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 1. **The real cart does not know where it is.** A position program and Nav2's settings are in [`cart_navigation/`](../cart_navigation/README.md)
    since 27 December, tried only in a light simulator of their own. The programs that feed them are written since
    30 December, for wheels, motion sensor, GPS and curb sensors, and have met pretend parts only. The 3D LiDAR's driver is not chosen. There is no saved map from a real drive. [What each program waits for](readings-the-cart-needs.md) is listed. In Unity and Gazebo the cart was told its true position.
-2. **Nobody sends the cart its route, and nothing has turned a real motor.** The program that asks the Route Server for a route is not written. The motor program drives a pretend
+2. **Nothing has turned a real motor, and the route is sent in simulation only.** `route_sender` gives the cart its route in pieces, off by default. The motor program drives a pretend
    controller only. That stays simulated until a motor controller and one motor are on a bench.
 3. **No stop circuit on a bench.** The wiring is a draft, checked on paper with one part broken at a time. Nothing may drive near people
    before it exists.
@@ -74,7 +74,7 @@ The cart itself: [the cart, explained](cart-explained.md). What each test must s
 - [ ] One motor turning from the RoboClaw over USB from a laptop; the cable-pull stop test done
 - [ ] Battery, fuse, converters and E-stop working on a bench
 - [ ] On blocks, wheels in the air: the gamepad's radio is taken away with the stick held, and the real wheels stop. Nobody drives on the ground before that
-- [ ] Radio stop built, tested and in the stop loop: the cart does not drive itself before that ([D-035](../log/DECISIONS.md)). By hand it may, on [three conditions](drive-by-hand.md#before-the-remote-stop-is-there)
+- [ ] Radio stop built, tested and in the stop loop: the cart does not drive itself before that ([D-036](../log/DECISIONS.md)). By hand it may, on [three conditions](drive-by-hand.md#before-the-remote-stop-is-there)
 - [ ] Raspberry Pi 5 running ROS 2 Jazzy with the LiDAR. If a Jetson is there: the two talk over USB, a link that has to be built first
 - [ ] VL53L1X two-zone test done on the Pi's I2C pins
 - [ ] 3D LiDAR: driver running on the Pi under Jazzy; a plank at seat height stopped for in sun and at night

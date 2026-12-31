@@ -9,7 +9,7 @@ laptop button are not.
 
 ## Before the remote stop is there
 
-The remote stop is only a drawing. Until it is built and tried, **the cart does not drive itself** (Jih, 30 Dec 2026, [D-035](../log/DECISIONS.md)): it would go on when the gamepad is
+The remote stop is only a drawing. Until it is built and tried, **the cart does not drive itself** (Jih, 30 Dec 2026, [D-036](../log/DECISIONS.md)): it would go on when the gamepad is
 lost. A person may drive it by hand before that, because then a lost gamepad stops it, in simulation within 0.3 m. Three conditions:
 
 1. **First on blocks, all wheels in the air:** hold the stick, then take the pad's radio away (pull its battery, or wrap it in foil). The real wheels have to stop. Not before that on the ground.
@@ -147,7 +147,7 @@ ros2 launch cart_bringup control.launch.py gamepad:=true      # add pad_link:=us
 | hold **A / Cross** instead | inches: 0.3 m/s at most, and it stops closer to things (next section) |
 | hold **X / Square** | creeps: 0.2 m/s at most, and **only while a LiDAR is silent**. You are the lookout ([below](#the-lidar-is-dead-creep-home)) |
 | let go | stops and **stays stopped**. Autonomy does not take over |
-| press **Start** (Menu / Options) with nothing held | go again: autonomy may drive (also: `R` in the keyboard tool, or `/drive/resume`). On the real cart only with the remote stop in; without it the wheels stay still and `/drive/mode` says `hold:asked`: let go of everything for 0.3 s before you drive on |
+| press **Start** (Menu / Options) with nothing held | go again: autonomy may drive (also: `R` in the keyboard tool, or `/drive/resume`). On the real cart only with the remote stop in; without it the wheels stay still and `/drive/mode` says `hold:asked`: let go of everything for 0.3 s before you drive on. With it, the first press tests the brakes for about 15 s, hands off, and the next one drives ([how](../cart_base/README.md#the-brake-test-before-a-trip)) |
 
 Holding a dead-man button always takes the cart from autonomy (a pad that was not let go first only stops it). The cart also starts stopped, with autonomy locked out.
 

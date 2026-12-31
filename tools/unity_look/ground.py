@@ -24,6 +24,7 @@ Where things are comes from the measured data, never from how they look:
   * which streets are jointed concrete: CONCRETE_STREETS below (tools/campus_lidar.py's list and Ontario Avenue),
     drawn in the roads' node with their own material; every other car surface is asphalt;
   * lawn at road level: worlds_src/pnw_hammond_extra.yaml `ground.lawn_at_road_level`;
+  * lawn edges drawn by hand: `ground.drawn_lawns` there;
   * car parks: OpenStreetMap's parking areas (worlds_src/pnw_hammond_osm.json);
   * painted lines: worlds_src/pnw_hammond_markings.yaml (tools/campus_markings.py): lane, centre and stop lines,
     crosswalks, stalls, turn arrows and hatched areas of every street, drive and car park, only where the 2023 15 cm
@@ -256,7 +257,7 @@ def ramp_geoms(inp: Inputs):
         lx, ly = tx + ux * 0.8, ty + uy * 0.8
         landing = Polygon([(tx - nx * ws / 2, ty - ny * ws / 2), (lx - nx * ws / 2, ly - ny * ws / 2),
                            (lx + nx * ws / 2, ly + ny * ws / 2), (tx + nx * ws / 2, ty + ny * ws / 2)])
-        hw = wr / 2                                            # the strip covers the ramp's whole width
+        hw = rp.get("strip_width_m", wr) / 2                   # the strip covers the ramp's whole width, but where the photo shows less
         d0, d1 = 0.05, 0.05 + float(inp.extra["ground"].get("warning_strip_depth_m", 0.61))
         strip = Polygon([(bx + ux * d0 - nx * hw, by + uy * d0 - ny * hw), (bx + ux * d1 - nx * hw, by + uy * d1 - ny * hw),
                          (bx + ux * d1 + nx * hw, by + uy * d1 + ny * hw), (bx + ux * d0 + nx * hw, by + uy * d0 + ny * hw)])
@@ -392,6 +393,25 @@ def kerb_tops(R, faces, face_n, wide):
     return CHAMF, clean(shapely.difference(shapely.intersection(R, shapely.union_all([band[0], *ends])), CHAMF), 1e-5)
 
 
+def pads_to_the_kerb(car, pads):
+    """The concrete pads at road level, with the asphalt under 0.3 m wide that is left beside one, before a kerb or another pad (a dark wedge otherwise)."""
+    pads = clean(shapely.intersection(car, pads), 0.05)
+    rest = shapely.difference(car, pads)
+    thin = shapely.difference(rest, rest.buffer(-0.15).buffer(0.151)).buffer(1e-3).intersection(car)
+    near = pads.buffer(5e-3)
+    slivers = [q for q in shapely.get_parts(thin) if q.geom_type == "Polygon" and q.area > 1e-3 and q.intersects(near)]
+    return clean(shapely.union_all([pads, *slivers]), 0.05)
+
+
+def drawn_lawns(inp: Inputs, pav):
+    """The pavement `pav`, but inside each of `ground.drawn_lawns` exactly what its lawn outline leaves: for a curve that the
+    surface maps' 0.17 m pixels, or the seam between the two maps, turn into steps."""
+    for d in inp.extra["ground"].get("drawn_lawns") or []:
+        within = Polygon(d["within"])
+        pav = shapely.union(shapely.difference(pav, within), shapely.difference(within, Polygon(d["lawn"])))
+    return pav
+
+
 def build_regions(inp: Inputs):
     t0 = time.time()
     R0 = raised_region(inp)
@@ -426,7 +446,7 @@ def build_regions(inp: Inputs):
     kerb = shapely.intersection(R, shapely.line_merge(FL).buffer(0.4, cap_style="flat", join_style="mitre"))
     if grass:
         kerb = shapely.difference(kerb, shapely.union_all(grass))
-    PAV = shapely.union(PAV, kerb)
+    PAV = drawn_lawns(inp, shapely.union(PAV, kerb))
     # walks where the maps say pavement, but never on the generator's turf (its lawn collision): where the two
     # rasters disagree by a few centimetres, the turf wins
     WALK_ALL = clean(shapely.difference(shapely.intersection(rest, PAV), TURF), 0.02)
@@ -487,7 +507,7 @@ def build_regions(inp: Inputs):
         f"lawn under open ground floors {OPEN_SLAB.area:.1f} m2")
     pads_src = [Polygon(sp["pts"]) for sp in inp.extra.get("site_patches", []) if sp.get("material") == "concrete_at_road_level"]
     # 3 cm wider: drawn to a ramp's foot, a centimetre of asphalt was left before it as a dark line
-    PADS = clean(shapely.intersection(CAR, shapely.union_all(pads_src).buffer(0.03, join_style="mitre")), 0.05) if pads_src else Polygon()
+    PADS = pads_to_the_kerb(CAR, shapely.union_all(pads_src).buffer(0.03, join_style="mitre")) if pads_src else Polygon()
     low_src = [Polygon(lp["pts"]) for lp in inp.extra["ground"].get("lawn_at_road_level") or []]
     LOWL = clean(shapely.intersection(shapely.difference(CAR, PADS), shapely.union_all(low_src)), 0.05) if low_src else Polygon()
     ASPH = clean(shapely.difference(CAR, shapely.union(PADS, LOWL)), 1e-4)

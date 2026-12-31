@@ -509,7 +509,12 @@ Picked for it: the LG290P GPS kit (not the ZED-F9P), the 15 Ah battery (not 20),
 What this changes: plan v4 (D-017) and the 3,000 to 4,000 ceilings are out of date. `docs/parts-list.csv` is the list and `tools/budget_check.py` fails over the limit.
 What stays: the targets (23 kg, tipping 1.5, brakes 2), the 3D LiDAR (D-017), rubber casters (D-032; now a US shop's, not Blickle's), and every pick of a product stays provisional (D-031).
 
-## D-035 · 2026-12-30 · Only self-driving waits for the remote stop (Jih)
+## D-035 · 2026-12-31 · The cart keeps its place by three rules that are on by default (Jih)
+Jih: "Switch 128 on". Cars in a car park are no landmarks (`cars_out`), the map or what stands round the cart judges GPS against the wheels (`witnesses`), and the cart waits 90 s, not 30, for a sure position before it calls a person (`unsure_for`).
+Why: in 60 simulated trips 26 were lost over the position without them and none with them, together with the slab edge change of pull request 127, which stays off.
+What stays open: 6 of 124 planted faults still end sure of a wrong place; without the slab edge change only 24 pairs of trips stand behind it until the exam's next run. `docs/ideas/2026-12-30-position-parked-cars.md`, part 3.
+
+## D-036 · 2026-12-30 · Only self-driving waits for the remote stop (Jih)
 The cart does not drive itself until the remote stop is built, tried and in the stop loop: until then a lost gamepad does not stop a cart that drives itself.
 A person may drive it by hand before that. In simulation a lost gamepad stops it within 0.3 m from full speed; nothing was tried on hardware.
 The conditions: (1) on blocks, with the gamepad's radio taken away and the stick held, the real wheels stop; (2) on the ground only the gamepad, because the keyboard's guard against late key presses was only tried with a pretend laptop;

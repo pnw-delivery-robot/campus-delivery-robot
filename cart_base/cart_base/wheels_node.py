@@ -2,12 +2,16 @@
 
 In:  /imu           the tilt sensor's orientation and yaw rate (sensor_msgs/Imu, 100 Hz)
      /cmd_vel       only with drive:=true, from the safety monitor and nobody else (geometry_msgs/Twist)
+     /drive/mode    only with drive:=true, hand_drive's word on who drives: by itself only after the brake test (std_msgs/String)
+     /cmd_vel_key   only with drive:=true: that somebody drives from the keyboard, not what it says (geometry_msgs/Twist)
+     /perception/safety   only with drive:=true: the brake test pushes only with nothing in front (std_msgs/String)
      /drive/auto_locked  from hand_drive: without remote_stop:=true the wheels obey only while the autopilot is locked out (by_hand.py)
 Out: /odom          distance by the wheels, heading by the gyro, 20 Hz (nav_msgs/Odometry, odom -> base_link), stamped when the counts were read
      /tf            the same as a transform
      /wheels/state  what it does, or why it says nothing; kept for whoever comes late, repeated every second (std_msgs/String)
-     /drive/hold    asks hand_drive to lock the autopilot out again, when somebody lets it in without the remote stop
+     /drive/hold    locks the autopilot again when somebody lets it in without the remote stop, or without a good brake test, which then begins (std_msgs/Empty)
 Asks: /wheels/reset (std_srvs/Trigger): a person ends a fault, cart standing still
+      /wheels/test_brakes (std_srvs/Trigger): the brake test without a press of Start, for the bench
 When in doubt it sends no /odom and no /tf: the safety monitor then stops the cart after 0.3 s.
 """
 from __future__ import annotations
@@ -71,11 +75,15 @@ class WheelsNode(Node):
         if drive:
             self.create_subscription(Twist, "/cmd_vel", self._command, 1)
             self.create_subscription(Bool, "/drive/auto_locked", self._lock, 10)
-            self.hold = self.create_publisher(Empty, "/drive/hold", 10)
+            self.create_subscription(String, "/drive/mode", self._mode, 1)
+            self.create_subscription(Twist, "/cmd_vel_key", lambda _: self.wheels.key(), 1)
+            self.create_subscription(String, "/perception/safety", lambda m: self.wheels.safety(m.data), 1)
+            self.hold, self.held_at = self.create_publisher(Empty, "/drive/hold", 10), -math.inf
+            self.create_service(Trigger, "/wheels/test_brakes", self._test_brakes)
         self.get_logger().warning(
             f"NEVER TESTED ON HARDWARE. drive is {str(drive).lower()}: " + ("THE WHEELS OBEY /cmd_vel. " if drive else "/cmd_vel is not listened to, the wheels are told to stand. ")
             + f"{self.by_hand.words(-math.inf) if self.by_hand.may_drive_itself else WHY}. " + ("" if loop else "NO STOP LOOP: this program can't cut the motors and does not see a brake coil that fails. ")
-            + "NOT CONNECTED: the roll watch and the brake test before a trip. Wheels in the air, a hand on the red button.")
+            + "NOT CONNECTED: the roll watch. Wheels in the air, a hand on the red button.")
         # the steady clock: one that is set right, or stands still, must not hold up the stop
         self.create_timer(0.025, self._tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
         self.half = False
@@ -108,12 +116,27 @@ class WheelsNode(Node):
         self.get_logger().warning(f"a person asked for a reset: {answer.message}")
         return answer
 
+    def _mode(self, m):
+        """Without the remote stop a press of Start is refused above, so it begins no brake test either"""
+        self.wheels.mode(m.data if self.by_hand.may_drive_itself else m.data.replace("auto", "hold", 1))
+
+    def _test_brakes(self, _, answer):
+        answer.success, answer.message = self.wheels.test_brakes()
+        return answer
+
+    def _untested(self):
+        """hand_drive needs a moment to answer. A second ask could take the cart from a person who just grabbed it"""
+        if self.wheels.wants_hold and time.monotonic() - self.held_at > .3:
+            self.held_at = time.monotonic()
+            self.hold.publish(Empty())
+
     def _tick(self):
         self.half = not self.half
         if self.half:
             self.wheels.between()
             return
         self.wheels.tick()
+        self._untested()
         self._send()
         now = time.monotonic()
         words = " | ".join(filter(None, (self.wheels.words(), self.by_hand.words(now) if self.wheels.drive else "")))

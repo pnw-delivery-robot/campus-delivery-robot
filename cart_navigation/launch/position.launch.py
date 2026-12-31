@@ -3,7 +3,7 @@
     ros2 launch cart_navigation position.launch.py map:=/path/to/campus_cloud.npz start:="[12.0, 3.5, 1.57]"
 
 map: a .npz with `points`, (N, 3) in campus metres, from an earlier drive. start: x, y (m) and heading (rad), within 0.3 m and 4 degrees.
-cars_out:=true, witnesses:=true: two changes that are off by default, see README.md.
+cars_out:=false, witnesses:=false: without the two things that keep the place when parked cars change and GPS lies, see README.md.
 Needs: /odom, /imu, /lidar3d/points, and /gps in campus metres. Nothing in this repo gives /odom, /imu and /gps on the real cart yet.
 """
 import os
@@ -28,7 +28,7 @@ def generate_launch_description():
         DeclareLaunchArgument("map"),
         DeclareLaunchArgument("start"),
         DeclareLaunchArgument("use_sim_time", default_value="false"),
-        *(DeclareLaunchArgument(name, default_value="false") for name in POSITION_SWITCHES),
+        *(DeclareLaunchArgument(name, default_value=str(on).lower()) for name, on in POSITION_SWITCHES.items()),
         Node(package="cart_navigation", executable="cart_position", output="screen",
              parameters=[{"map": ParameterValue(LaunchConfiguration("map"), value_type=str),
                           "start": ParameterValue(LaunchConfiguration("start"), value_type=list[float]),

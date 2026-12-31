@@ -77,7 +77,7 @@ class WiredBoard(FakeRoboClaw):
         self.sum[i] = max(-1.0, min(1.0, self.sum[i] + self.ki * err * dt))
         return max(-1.0, min(1.0, self.ref[i] / TOP + self.kp * err + self.sum[i]))
 
-    duty_only = False
+    duty_only = k10 = False
     seen = (0.0, 0.0)
 
     def carry_out(self, cmd, p):
@@ -140,6 +140,7 @@ class WiredBoard(FakeRoboClaw):
         self.seen = [s + k * ((e - b) / dt - s) for s, e, b in zip(self.seen, self.enc, before)]
         self.speed = [x * PER_M for x in self.v]
 
+    def coils(self): return (.40, .41) if self.k4 else (.0, .0)
     def real_amps(self): return list(self.current)
     def duty(self): return list(self.given)
     def shown(self):
@@ -173,7 +174,8 @@ class Pins:
     def __init__(self, board): self.b = board
     def write(self, pulse, off): self.b.write_pins(pulse, off)
     def read(self): return not self.b.button, self.b.k8()
-    def coils(self): return (None, None) if self.b.i2c_dead else (.40, .41) if self.b.k4 else (.0, .0)
+    def coils(self): return (None, None) if self.b.i2c_dead else self.b.coils()
+    def clamp(self, on): self.b.k10 = on
 
 
 class WiredCart:
@@ -185,6 +187,7 @@ class WiredCart:
         self.loop = StopLoop(Pins(self.board))
         self.w = Wheels(lambda: self.board, Config.from_params(CART), lambda: (1.8e9 + self.board.now, self.board.now), True, self.loop)
         self.ask, self.hung, self.tilt = (0.0, 0.0), False, False          # tilt: the tilt sensor sends its heading
+        self.who, self.safety, self.keys = "hand:walk", "clear", False           # what hand_drive and the safety monitor say; somebody is at the keyboard
 
     def _tilt(self):
         if self.tilt:
@@ -196,6 +199,10 @@ class WiredCart:
         while self.board.now < end - 1e-9 and not until():
             began = self.board.now
             if not self.hung:
+                self.w.mode(self.who)
+                self.w.safety(self.safety)
+                if self.keys:
+                    self.w.key()
                 self.w.command(*self.ask)
                 self.w.tick()
             self.board.step(max(DT, .025 - (self.board.now - began)))
