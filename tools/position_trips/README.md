@@ -4,9 +4,9 @@
 position program alone, about ten times faster than real time on each core, so a change can be tried on forty trips in ten minutes.
 
 ```bash
-python tools/position_trips/run.py --seeds 0-39 --on          # the exam's kind of trips; without --on: as the program starts by default
-python tools/position_trips/run.py --attacks --on             # 124 planted faults: GPS that creeps away, a cart pushed aside, spinning wheels, a drifting gyro
-python tools/position_trips/run.py --wide 9000-9047 --on      # every number that nobody has measured, drawn anew over a wide range for each trip
+python tools/position_trips/run.py --seeds 0-39          # the exam's kind of trips; with --off: without the three switches of cart_navigation
+python tools/position_trips/run.py --attacks             # 124 planted faults: GPS that creeps away, a cart pushed aside, spinning wheels, a drifting gyro
+python tools/position_trips/run.py --wide 9000-9047      # every number that nobody has measured, drawn anew over a wide range for each trip
 ```
 
 It takes the campus, the sensors, GPS, the people and the cart's body from the exam's folder `exam/` and needs the exam's environment (`exam/setup.sh`). `--repo` drives the position program of another checkout, `--out FILE.jsonl` keeps every event.

@@ -44,7 +44,7 @@ ignore the frame name in its messages.
 - **`/imu`: nothing.** `cart_position` keeps the last tilt for ever and never says so. A tilt sensor that dies on a ramp leaves the
   position wrong. `lidar_obstacles` does drop an old tilt after 0.3 s.
 - **`/gps`: nothing at first.** The LiDAR on the saved map carries on. "Unsure" comes once GPS has been silent for 2 s **and** the map match for 4 s, or
-  when the guess gets too wide. Then `route_feed` stands still, and calls a person after 30 s.
+  when the guess gets too wide. Then `route_feed` stands still, and calls a person after 90 s.
 - **Walk maps, route, position: no trip starts.** `route_feed` says what it waits for and gives up after 40 s.
 - **No `/odom` when Nav2 starts: no trip at all.** Nav2 waits 60 s for `odom` to `base_link`, then gives up for good, even if `/odom` comes later (tried: at 20 s it
   started, at 75 s it did not). Start the wheel program first.
