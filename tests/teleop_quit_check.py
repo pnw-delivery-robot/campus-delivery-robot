@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 import os
-import pty
 import signal
 import subprocess
 import sys
@@ -23,6 +22,7 @@ import time
 
 import rclpy
 from geometry_msgs.msg import Twist
+from pretend_laptop import Laptop
 
 TOOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "wasd_teleop.py")
 
@@ -31,29 +31,27 @@ def run(node, how: str, raw: bool) -> dict:
     topic = "/cmd_vel" if raw else "/cmd_vel_key"
     seen: list[tuple[float, float]] = []
     sub = node.create_subscription(Twist, topic, lambda m: seen.append((time.time(), m.linear.x)), 50)
-    master, slave = pty.openpty()
-    before = termios.tcgetattr(slave)
-    p = subprocess.Popen([sys.executable, TOOL] + (["--raw"] if raw else []), stdin=slave, stdout=subprocess.PIPE,
-                         stderr=subprocess.STDOUT, preexec_fn=os.setsid)
+    laptop = Laptop()
+    before = termios.tcgetattr(laptop.program)
+    p = laptop.start(sys.executable, TOOL, *(["--raw"] if raw else []), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     t0 = time.time()
     while time.time() - t0 < 4.0:
         rclpy.spin_once(node, timeout_sec=0.05)
-        if 1.5 < time.time() - t0 < 3.0:
-            os.write(master, b"w")                     # hold W
+        laptop.hold("w" if 1.5 < time.time() - t0 < 3.0 else "")
     if how == "ctrl-c":
         os.killpg(p.pid, signal.SIGINT)                # what a terminal does on Ctrl-C
     else:
-        os.write(master, b"x")
+        laptop.press("x")
     t_quit = time.time()
     while time.time() - t_quit < 2.0:
         rclpy.spin_once(node, timeout_sec=0.05)
     try:
-        out = p.communicate(timeout=5)[0].decode()
+        out = str(p.communicate(timeout=5)[0])
     except subprocess.TimeoutExpired:
         os.killpg(p.pid, signal.SIGKILL)
         out = "DID NOT EXIT"
-    restored = termios.tcgetattr(slave) == before
-    os.close(master), os.close(slave)
+    restored = termios.tcgetattr(laptop.program) == before
+    laptop.close()
     node.destroy_subscription(sub)
     r = {"quit_with": how, "topic": topic, "exit_code": p.returncode, "traceback": "Traceback" in out or "DID NOT" in out,
          "drove_forward": max((v for _, v in seen), default=0.0) > 0.1,

@@ -1,0 +1,69 @@
+"""A pretend laptop that runs tools/wasd_teleop.py through ssh: a pseudo terminal, a link that is slow, stalls or drops, and a terminal that answers ESC[5n. For tests."""
+import os
+import pty
+import re
+import subprocess
+import threading
+import time
+from collections import deque
+from contextlib import suppress
+
+
+class Laptop:
+    def __init__(self, delay=0.0, answers=True):
+        """delay: s each way"""
+        self.delay, self.answers, self.up, self.held, self.shown = delay, answers, True, "", b""
+        self.device, self.program = pty.openpty()
+        self.to_cart, self.to_laptop, self.lock, self.next_repeat, self.over = deque(), deque(), threading.Lock(), 0.0, False
+        for work in (self._read, self._link):
+            threading.Thread(target=work, daemon=True).start()
+
+    def start(self, *command, **how):
+        return subprocess.Popen(command, stdin=self.program, start_new_session=True, **how)
+
+    def press(self, keys):
+        with self.lock:
+            self.to_cart.append((time.monotonic() + self.delay, keys.encode()))
+
+    def hold(self, key):
+        """"" lets go. A held key repeats 30 times a second"""
+        self.held = key
+
+    def close(self):
+        self.over = True
+        with suppress(OSError):
+            os.close(self.device)
+
+    def _read(self):
+        while not self.over:
+            try:
+                data = os.read(self.device, 4096)
+            except OSError:
+                return
+            with self.lock:
+                self.to_laptop.append((time.monotonic() + self.delay, data))
+
+    def _link(self):
+        """Each way in order. A stalled link gives everything at once when it is back, as TCP does"""
+        while not self.over:
+            time.sleep(.002)
+            now = time.monotonic()
+            if self.held and now >= self.next_repeat:
+                self.next_repeat = now + .033
+                self.press(self.held)
+            if not self.up:
+                continue
+            with self.lock:
+                came = b"".join(self._due(self.to_laptop, now))
+                self.shown += came
+                if self.answers:
+                    self.to_cart.extend((now + self.delay, b"\x1b[0n") for _ in re.findall(rb"\x1b\[5n", came))
+                goes = b"".join(self._due(self.to_cart, now))
+            if goes:
+                with suppress(OSError):
+                    os.write(self.device, goes)
+
+    @staticmethod
+    def _due(queue, now):
+        while queue and queue[0][0] <= now:
+            yield queue.popleft()[1]
