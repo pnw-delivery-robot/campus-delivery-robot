@@ -181,11 +181,12 @@ def brackets():
 
 
 def floor_screws():
-    """x, y, slot of the ten M5 screws that hold the floor to the rails: two round holes on the cross rail between the front uprights fix it, eight slots let it grow."""
+    """x, y, slot of the eight M5 screws that hold the floor to the rails: two round holes on the cross rail between the front uprights fix it, six slots let it grow.
+    Two more stood on the side rails at x -270 until 31 Dec 2026, 30 mm from the tray's screws, which clamp the same floor to the same rail."""
     n = numbers()
     out = [(n["ux"][1], 80, 0), (n["ux"][1], -80, 0)]        # 80, not 60: a 15 mm washer at 60 stood 1.5 mm under the battery
     out += [(x, sy * 80, 1) for x in (n["x0"] + 10, MID_RAIL_X) for sy in (1, -1)]
-    out += [(x, sy * (n["half"] - 10), 1) for x in (-270.0, n["x1"] - 50) for sy in (1, -1)]
+    out += [(n["x1"] - 50, sy * (n["half"] - 10), 1) for sy in (1, -1)]
     return out
 
 

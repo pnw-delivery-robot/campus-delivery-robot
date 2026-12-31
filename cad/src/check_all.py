@@ -16,6 +16,7 @@ What it runs:
 - the DXFs and parts.csv in the build guide's make/ folder are the ones the model gives now;
 - lists: every drawn part is in parts.csv or the saw list, every list line has a drawn part or is declared as not drawn, the counts of made files match;
 - sheets: the flat parts fit the sheets the list says to buy, 3 mm apart (sheets.py);
+- waterjet: every metal plate is on its waterjet sheet, clear of its neighbours and of the clamps, and no hole is too small to cut or to finish (waterjet.py);
 - rail: every length fits on the bars the list buys, saw cuts counted;
 - lifting: the cart lifted by the bucket's rim at 2 g does not bend the tabs of the bucket's angles or pull a screw through the bucket's floor;
 - the Raspberry Pi's antenna corner has no metal within 20 mm above the floor;
@@ -40,6 +41,7 @@ import frame
 import hybrid_frame as hf
 import make_files as mf
 import sheets
+import waterjet
 from lib import params
 
 sys.path.insert(0, str(docs.REPO / "tools"))
@@ -49,7 +51,7 @@ OUT = Path(__file__).resolve().parents[1] / "checks_all.json"
 WEB = {"6061": 2.0, "polypropylene": 3.0}      # least material between two cut-outs, or a cut-out and the edge, mm: chosen
 # cut-outs each plate is meant to have (inner closed lines). The floor's and the tray's are counted while they are built (hybrid_frame.EXPECT)
 CUTOUTS = {"cut_antitip_arm": 10, "cut_antitip_web": 8, "cut_brake_plate": 11, "cut_drive_plate": 23, "cut_estop_plate": 2,
-           "cut_gps_plate": 6, "cut_l2_cheek": 6, "cut_l2_plate": 9, "cut_motor_plate": 12, "cut_outer_plate": 8,
+           "cut_gps_plate": 6, "cut_l2_cheek": 5, "cut_l2_plate": 9, "cut_motor_plate": 12, "cut_outer_plate": 8,
            "cut_rear_light_plate": 3}
 DRIVER = (100.0, 6.0)     # length and thickness of the straight tool that must reach a screw's head: a hex key's long leg or a driver's blade
 LIFT_G = 2.0              # a jerk when two people lift the loaded cart by the bucket's rim
@@ -248,6 +250,7 @@ def main():
     plan = sheets.plan()
     run("sheets", ({m: {k: v[k] for k in ("buy", "have", "need", "pieces")} | {"used": round(v["used"], 2)} for m, v in plan.items()},
                    [f"{m}: the parts need {v['need']} sheet(s) of {v['buy']} with {sheets.GAP:g} mm gaps, the list buys {v['have']}" for m, v in plan.items() if v["need"] > v["have"]]))
+    run("waterjet", ({m: {"pieces": len(v)} for m, v in waterjet.plan().items()}, waterjet.faults()))
     bars = sheets.pack_bars([length for length, n in mf.shopping(parts)[1] for _ in range(n)])
     run("rail", ({"bars": bars}, [f"the rails need {len(bars)} bars of {hf.BAR_MM:g} mm, the pack has {hf.BARS}"] if len(bars) > hf.BARS else []))
     run("lifting", lift_check(parts))

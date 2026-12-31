@@ -520,3 +520,8 @@ A person may drive it by hand before that. In simulation a lost gamepad stops it
 The conditions: (1) on blocks, with the gamepad's radio taken away and the stick held, the real wheels stop; (2) on the ground only the gamepad, because the keyboard's guard against late key presses was only tried with a pretend laptop;
 (3) a marked bridge stands in for the remote stop's contact, and nobody presses Start or R while it is in.
 Since 31 Dec the wheels obey only a person unless they are started with `remote_stop:=true`. Not solved: somebody who says that with the bridge still in.
+
+## D-037 · 2026-12-31 · The aluminium plates are cut on the university's waterjet (Jih)
+Free. The same two Zoro sheets, one new file for each. Threads, countersinks and the holes that must meet the real brakes and bearing blocks stay hand work: the jet cuts them small.
+Nothing is cut before one real brake and corner bracket are tested; then one drive side, for the shaft test, and only then the rest. The team runs the machine itself (Jih, 30 Dec: "we run the water jet"); the band saw files stay as the fallback.
+The same day: twelve screws fewer (177), and a slow backwards test for a possible second version with its drive wheels at the rear.

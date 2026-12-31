@@ -17,7 +17,7 @@ New parts are orange in the pictures. **Drawing of 30 Dec 2026: the cart for 3,5
 
 ## 0. Before step 1: saw, tap, drill, sort
 
-Do the dirty work first. Metal chips and cutting oil must stay away from the electronics.
+**The metal plates come from the waterjet:** [what to bring, check and finish](make/README.md#plates-on-the-waterjet). Do the dirty work first. Metal chips and cutting oil must stay away from the electronics.
 
 1. **Try one bar first:** a slot nut, a bracket and an M5 x 8 on a piece cut from the bar with the most left over (bar 10). If the nut does not go in, or an M5 x 8 through a 1/8 in plate touches the slot's bottom, stop and tell the team. Then saw every rail as the [bar table](make/README.md#saw) lays them out, file the ends square and write each length on it.
 2. **Tap every rail end the list marks, now, all M6:** both 600 rails at one end (that end is the front), the 640 mast at one end (top), the 400 rail and both 347.3 rails at both ends, the two 20 mm offcuts and the 80 mm offcut at one end. How: [drill and tap](make/README.md#drill-and-tap).
@@ -51,11 +51,11 @@ A flat ladder of eight rails, all lying on the table. Work on a flat table, righ
 | --- | --- | --- | --- |
 | left 600 rail | inner side | 5 | drive plates to the lower side rails 5 |
 | left 600 rail | outer side | 4 | anti-tip arms to the lower side rails 4 |
-| left 600 rail | top | 4 | floor to the rails 2, electronics tray, through its tabs and the floor into the lower side rails 2 |
+| left 600 rail | top | 3 | floor to the rails 1, electronics tray, through its tabs and the floor into the lower side rails 2 |
 | left 600 rail | underside | 2 | casters, up into the rails 2 |
 | right 600 rail | inner side | 5 | drive plates to the lower side rails 5 |
 | right 600 rail | outer side | 7 | anti-tip arms to the lower side rails 4, switch panel 3 |
-| right 600 rail | top | 4 | floor to the rails 2, electronics tray, through its tabs and the floor into the lower side rails 2 |
+| right 600 rail | top | 3 | floor to the rails 1, electronics tray, through its tabs and the floor into the lower side rails 2 |
 | right 600 rail | underside | 2 | casters, up into the rails 2 |
 | rear cross rail (360) | rear side | 1 | rear mast, straight through into the two rear cross rails 1 |
 | rear cross rail (360) | top | 2 | floor to the rails 2 |
@@ -66,7 +66,7 @@ A flat ladder of eight rails, all lying on the table. Work on a flat table, righ
 | cross rail under the battery (360) | top | 2 | floor to the rails 2 |
 | left 290 rail | underside | 2 | casters, up into the rails 2 |
 | right 290 rail | underside | 2 | casters, up into the rails 2 |
-| **all** | | **60** | |
+| **all** | | **58** | |
 <!-- /cad:nuts_frame -->
 
 The eight nuts for the battery stops are not in this table: they go into the stops themselves, in step 4.
@@ -82,7 +82,7 @@ Each side now has a **brake**: a spring clamps the shaft, and only electricity l
 Build each side on the desk first, **in the order of** [one drive side](make/README.md#one-drive-side). No nut is hidden behind the brake. Do test 10 on it.
 To turn the shaft by hand, the brake needs its 24 V from a bench supply (0.5 A). Without it, it should not turn: that is the brake working.
 Then bolt both plates to the 600 rails, and join them with the two 347.3 rails (one M6 x 20 with threadlock through the plate into each tapped end). Each plate is held to its 600 rail by five M5 x 12 with wedge washers, into the five nuts of the rail's inner slot. The notch in a plate's top goes over the cross rail right above the motor, two of its five screws are behind the notch and three in front.
-Screw two brown resistors to the inside of each drive plate, one lying above the motor, one standing behind it, four M3 x 16 with lock nuts each, with heat paste under them. Two and not one: if a wire comes off one of them, the cart still stops nearly straight. They get hot when they slow the cart: keep wires off them.
+Screw two brown resistors to the inside of each drive plate, one lying above the motor, one standing behind it, **two** M3 x 16 with lock nuts each, with heat paste under them. A resistor has two ears, at opposite corners. The plate's file has four holes for each, because the left and the right plate use different ones: use the two under the real resistor's ears. Two and not one: if a wire comes off one of them, the cart still stops nearly straight. They get hot when they slow the cart: keep wires off them.
 **Good when:** with the brake's 24 V on, each shaft turns by hand without a tight spot. With it off, neither turns.
 
 ## 3. Wheels and casters (still upside down)
@@ -105,7 +105,7 @@ Casters: four M5 x 10 each, **one large washer, 20 mm across and about 1.3 mm th
 The floor is one sheet of 4 mm corrugated plastic, 572 x 400 mm, flutes along the cart, cut with a knife from `cut_floor` printed at 100 %, with two windows under the electronics tray. The battery stands over two cross rails; the tray lies on the 290 rails and on the rib between the windows.
 
 1. On the desk: screw the four 36 mm battery stops on the floor's top, two M5 x 10 each **from below**, a wide washer under each head, into two slot nuts in the stop. The stops keep the battery from sliding. The two rear stops stand in long holes: for the 15 Ah battery (137 mm) push them forward, for a 20 Ah one (160 mm) 23 mm back.
-2. Lay the floor on the frame. Put a metal sleeve (7 mm outside, 4 long) in each of its ten screw holes, so the screw presses on metal and not on the soft sheet. Ten M5 x 10 with wide washers: two in the round holes over the cross rail at the drive axle, eight in long holes.
+2. Lay the floor on the frame. Put a metal sleeve (7 mm outside, 4 long) in each of its eight screw holes, so the screw presses on metal and not on the soft sheet. Eight M5 x 10 with wide washers: two in the round holes over the cross rail at the drive axle, six in long holes.
 3. A nut that is not under its hole: push it along with a small screwdriver through the hole.
 4. Put a rubber ring in each 22 mm hole. The motors' wires go through them.
 
@@ -144,13 +144,13 @@ Slot nuts first:
 | Rail | Slot | Nuts | For |
 | --- | --- | --- | --- |
 | rear mast | left side | 2 | stop button's rail piece to the mast 2 |
-| front post, left rail | left side | 3 | 3D LiDAR's two side plates 3 |
+| front post, left rail | left side | 2 | 3D LiDAR's two side plates 2 |
 | left 140 piece behind the 3D LiDAR | front side | 2 | 3D LiDAR's plate to its two rail pieces 2 |
 | left 140 piece behind the 3D LiDAR | left side | 2 | 3D LiDAR's two side plates 2 |
-| front post, right rail | right side | 3 | 3D LiDAR's two side plates 3 |
+| front post, right rail | right side | 2 | 3D LiDAR's two side plates 2 |
 | right 140 piece behind the 3D LiDAR | front side | 2 | 3D LiDAR's plate to its two rail pieces 2 |
 | right 140 piece behind the 3D LiDAR | right side | 2 | 3D LiDAR's two side plates 2 |
-| **all** | | **16** | |
+| **all** | | **14** | |
 <!-- /cad:nuts_posts -->
 
 **Front post:** two **568** rails side by side, 40 mm across together. They stand on nothing: they lean flat against the **front** of two cross rails, the lower one at the drive axle and the front top one, their feet level with the underside of the frame; the floor has a window for them. Each rail is held by two M5 x 25, straight through it from the front, a wide washer under each head, into a nut in the slot of the cross rail behind: one 10 mm above the foot, one 180 mm higher. The low two are reached straight from the front, below the floor: 110 mm are free ahead of them. The front post has 4 M5 x 25 in all.
@@ -165,7 +165,7 @@ On the mast, from the top down:
 2. **The stop button faces UP,** on the mast's left side, so a hard slap pushes the cart onto the ground and not over. The 80 mm rail offcut goes against the mast's left face, its tapped end up, 554 mm above the ground: two M5 x 25 straight through it into the mast's left slot, a wide washer under each head. On top the stop button's shelf with one flat-head M6 x 16, threadlock, **its long end to the rear, its sunk face up**; the shelf's straight edge lies against the mast, so it cannot turn. Then the box on the shelf with the screws that fit the real one, its two cable glands towards the left. The button's top is 655 mm above the ground; Above it the way is free for a fist: the GPS plate stands to the right of the mast. A narrow hand comes straight down; a flat one comes from the left or from behind; from the right the mast is in the way.
 3. Three cable clips in the mast's left slot, 435, 340 and 245 mm above the ground, for the cables of the E-stop and the antenna.
 
-Then the 3D LiDAR's holder. On the desk: the sensor plate on the two 140 rails with four M5 x 8, **without the LiDAR**. Then the two side plates, five M5 x 8 each with threadlock: three into the post, two into the 140 rail.
+Then the 3D LiDAR's holder. On the desk: the sensor plate on the two 140 rails with four M5 x 8, **without the LiDAR**. Then the two side plates, four M5 x 8 each with threadlock: two into the post, two into the 140 rail.
 **Do tests 4, 5 and 12 now,** with a 230 g stand-in on that plate, before anything that costs money goes on. Never pull the cart by the mast.
 
 **Near sensors, at the back** (test 7b first, with one of them). Each sensor goes into its printed holder from behind, two M2.5 x 8 through its ears, turned in by two fingers: they cut their own thread. The holder hooks over the rear edge of the rear top cross rail from below, 150 mm left and right of the middle: one M5 x 10 with a wide washer up into the rail's lower slot. The sound face looks straight back, 352 mm above the ground. Keep cables and straps out of its view, 40 degrees to every side.

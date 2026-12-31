@@ -287,6 +287,8 @@ def main(folder):
     import sheets                                            # it imports this file
     for name, material in (("layout_1_8_sheet.svg", "1/8 in 6061-T6"), ("layout_1_4_sheet.svg", "1/4 in 6061-T6")):
         (folder / name).write_text(sheets.layout_svg(material))
+    import waterjet                                          # it imports this file too
+    waterjet.write_all(folder)
     for i in range(len(sheets.plan()[PP]["sheets"])):
         (folder / f"layout_plastic_{i + 1}.svg").write_text(sheets.layout_svg(PP, i))
     (folder / "plates.html").write_text(sheets.plates_html())
