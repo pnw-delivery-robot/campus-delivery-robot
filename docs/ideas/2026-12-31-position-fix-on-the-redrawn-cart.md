@@ -40,6 +40,16 @@ not show it; the section on the two carts below has single tests instead. The ex
 
 Written on 31 December 2026, commit: the one that added this page.
 
+**Added on 31 December at 05:45 UTC, before a drive with any later change:** which code is driven. Everything stays on `84afbca` with the position fix on, so that only the change itself differs from the 40 drives it is compared
+with. `main` has moved since, the route's map too.
+
+- **Pull request 127** at `afea50b`, `slab_edges` on, with its own limits for this cart: 20 mm up, 40 mm down. The exam's rule for edges is fitted on the old cart, which got over higher ones. So a stop at a step up of 20 to 28 mm is told
+  by itself: it may cost trips here that it would not cost on the redrawn cart, or the other way round.
+- **Pull request 131** at `a1e0f1c`: one setting, 0.10 m in place of 0.03 m round the cart's outline.
+- **The guard** when it is merged, by the same rule.
+
+127 and 131 are driven in turns, 80 drives. Each is judged by itself. Trips made worse and dangerous ones are told one by one.
+
 ## The redrawn cart beside the old one, in single tests
 
 Made before the run, SIMULATION ONLY. Neither says how a real cart behaves.
